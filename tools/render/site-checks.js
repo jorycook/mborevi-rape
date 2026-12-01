@@ -1338,7 +1338,8 @@ async function pagesLike() {
   }
 
   // 36. a browser that keeps nothing (site data blocked, a full phone): the app is played as usual, and the engine says
-  //     the progress cannot be kept, so the grown-ups' screen does not promise that it is
+  //     the progress cannot be kept, so the grown-ups' screen (opened by holding its icon) does not promise that it is,
+  //     and says what to do instead
   for (const mode of ['blocked', 'full']) {
     const ctx = await b.newContext(phone);
     await ctx.addInitScript((mode) => {
@@ -1349,9 +1350,10 @@ async function pagesLike() {
     await toPath(p);
     const t = await screenText(p);
     const said = await p.evaluate(() => ({ keeps: window.tpCourse.keeps(), cannot: window.tpCourse.cannotKeep() }));
-    await clickName(p, 'link', /Para grandes/);
+    await holdGrownups(p);
+    const st = await appState(p);
     const g = await p.evaluate(() => document.getElementById('frame').innerText);
-    check('site data ' + (mode === 'blocked' ? 'blocked' : 'full') + ': the path opens, and nobody is told the progress is kept', /^1\.º grado/.test(t) && !said.keeps && said.cannot && !/Se guarda solo en este aparato/.test(g), JSON.stringify(said) + ' | ' + t.slice(0, 30));
+    check('site data ' + (mode === 'blocked' ? 'blocked' : 'full') + ': the path opens, and the grown-ups\' screen says the progress cannot be kept here, not that it is', /^1\.º grado/.test(t) && !said.keeps && said.cannot && st && st.screen === 'Grownups' && /En este navegador no se puede guardar lo jugado/.test(g) && !/Se guarda solo en este aparato/.test(g), JSON.stringify(said) + ' | ' + t.slice(0, 30) + ' | ' + (st && st.screen));
     await ctx.close();
   }
 
@@ -1431,8 +1433,8 @@ async function pagesLike() {
     } finally { await pc.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); }
   }
 
-  // 39. the voice turned off: the path says so with a chip that opens the grown-ups' screen at once (on a grade played by
-  //     ear their screen says a grown-up must then say each word), and tonight's words show no speaker
+  // 39. the voice turned off: the path says so with a chip that opens the grown-ups' screen at once (on a grade, or in a
+  //     unit, played by ear their screen says a grown-up must then say each word), and tonight's words show no speaker
   {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await seeded(p, `const s = C.sample('g1', 'L2', 5); s.voice = false; return s;`);
@@ -1450,6 +1452,12 @@ async function pagesLike() {
     await clickName(p, 'link', /¡Vamos!/);
     const back = await p.locator('#frame button[aria-label^="Ehendu:"]').count();
     check('…with the voice on again, the chip goes and the speakers come back', after === 0 && back > 0, `chip ${after}, word buttons ${back}`);
+    /* 1.º grado's first unit is played by ear on every track: with Guarani at home too, while tonight is in it, the
+       grown-ups' screen says a grown-up must then say each word */
+    await seeded(p, `const s = C.sample('g1', 'L1', 0); s.voice = false; return s;`);
+    await clickName(p, 'link', /Voz apagada/);
+    const st5 = await appState(p), t5 = await frameText(p);
+    check('…in 1.º grado\'s first unit, played by ear on every track, the same with Guarani at home («En esta unidad»)', st5.screen === 'Grownups' && /En esta unidad se juega de oído/.test(t5), st5.screen + ' | ' + (t5.match(/En est[ae] [a-z]+ se juega de oído/) || ['no note'])[0]);
     await ctx.close();
   }
 
@@ -1594,7 +1602,7 @@ async function pagesLike() {
   // 45. what the grown-ups read about where the progress is kept: Safari on an iPhone or iPad (not from the home-screen
   //     icon) gets the advice to add the app to the home screen on the first screen, before anything is chosen; other
   //     browsers do not; opened from the icon, the grown-ups' screen says its progress is kept there. With a browser
-  //     that cannot keep it (when the engine can tell: tpCourse.cannotKeep), their screen says so and what to do
+  //     that cannot keep it (the engine tells: tpCourse.cannotKeep), their screen says so and what to do
   {
     const visit = async (init, then) => {
       const ctx = await b.newContext(phone); const p = await ctx.newPage();
@@ -1623,8 +1631,7 @@ async function pagesLike() {
       await p.waitForTimeout(800);
       return frameText(p);
     });
-    if (blocked === null) skip('a browser that cannot keep the progress: the grown-ups\' screen says so', 'this engine has no tpCourse.cannotKeep yet');
-    else check('a browser that cannot keep the progress: the grown-ups\' screen says so, and what to do', /En este navegador no se puede guardar lo jugado/.test(blocked) && !/Se guarda solo en este aparato/.test(blocked), (blocked.match(/En este navegador[^.]*\./) || ['?'])[0]);
+    check('a browser that cannot keep the progress: the grown-ups\' screen says so, and what to do', blocked !== null && /En este navegador no se puede guardar lo jugado/.test(blocked) && !/Se guarda solo en este aparato/.test(blocked), blocked === null ? 'the engine has no tpCourse.cannotKeep' : (blocked.match(/En este navegador[^.]*\./) || ['?'])[0]);
   }
 
   await b.close();

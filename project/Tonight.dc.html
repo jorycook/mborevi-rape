@@ -133,10 +133,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 /* Tonight's spread: the night's words with their pictures, and its three games in order. A game played shows its
    star (a game can be played again); the next one is lit and the button opens it. A word that has a voice can be
    tapped to hear it (its tile has a small speaker; Mborevi'i says it); while the grown-ups' switch has the voice off,
-   no tile shows a speaker. Back from a game, its star drops into its row
+   no tile shows a speaker. Each row names the ability its game trains. Back from a game, its star drops into its row
    with a ring and a chime (in the app), Mborevi'i hops, and the next game's row nudges: one done, the next one there.
-   The rows come in one after another. On its own the artboard shows 1.º grado, unit 2, night 2 for a child with
-   Spanish at home: the first game done, «Ehendu ha eiporavo» next. */
+   The rows come in one after another. On its own the artboard shows 1.º grado, unit 3 (the family), night 1 for a
+   child with Spanish at home: the first game done, «Ehendu ha eiporavo» next. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -163,9 +163,9 @@ view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
 if (!this.sample) {
-const st = C.sample('g1', 'L2', 5);
-st.cur = 'g1u02n2';
-st.done.g1u02n2 = { meet: 1 };
+const st = C.sample('g1', 'L2', 8);
+st.cur = 'g1u03n1';
+st.done.g1u03n1 = { meet: 1 };
 this.sample = C.view(st);
 }
 return this.sample;
@@ -190,7 +190,9 @@ const games = keys.map((k, i) => {
 const G = C.GAMES[k];
 const done = !!had[k];
 const on = k === nextKey;
-const sk = C.SKILLS[C.skillOf(k, s, app.track || 'L2')];
+/* the ability: a game played counts as it was played (by ear or reading: the night's record), one to play as the
+   track plays it now */
+const sk = C.SKILLS[C.skillOf(k, s, app.track || 'L2', done ? had : null)];
 return {
 gn: G.gn, es: (i + 1) + '. ' + G.es,
 skillGn: sk.gn + ' · ' + sk.es,

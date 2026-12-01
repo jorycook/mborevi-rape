@@ -253,7 +253,9 @@ node tests/flow-test.js L2 g1
 ```
 
 `flow-test.js` plays a whole grade like a child would: every night, every game, with replays and a change of home
-language. Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`. It prints `no problems` when all is well.
+language, which must change neither the progress nor how the games played count (the grown-ups' bars of the four
+abilities, tonight's list). Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`. It prints `no problems` when all is
+well.
 `flow-test2.js` plays chosen nights and games one by one and lists any game that does not reach its end.
 
 ```bash

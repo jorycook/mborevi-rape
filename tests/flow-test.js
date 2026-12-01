@@ -124,6 +124,19 @@ if (doneNight) {
     const p = C.progress(Object.assign({}, app.state, { track: t }), GRADE);
     if (p.lit !== lit0 || p.done !== done0) problems.push('switching to ' + t + ' changed progress ' + done0 + '->' + p.done);
   });
+  /* ...nor how what was played counts: the grown-ups' bars of the four abilities, and the ability tonight's list gives a
+     game played, go by how each night was played (its record: by ear or reading), not by the language of home now */
+  const asIf = (name, t, more) => { const { Cls } = load(name); return new Cls({ app: C.view(Object.assign({}, app.state, { track: t }, more || {})), act: app.act }).renderVals(); };
+  const bars = (t) => asIf('Grownups', t).skills.map((x) => x.gn + ' ' + x.n).join(' | ');
+  /* a night played whose catch, pairs or story would count otherwise on another track (heard on one, read on another) */
+  const heardOrRead = C.sessions(GRADE).find((s) => s.kind === 'night' && C.complete(app.state, s) && ['catch', 'pairs', 'story'].some((k) => (app.state.done[s.id] || {})[k])
+    && ['L1', 'L2', 'BI'].some((t) => C.isOral(s, t) !== C.isOral(s, TRACK)));
+  const chips = (t) => (heardOrRead ? asIf('Tonight', t, { cur: heardOrRead.id }).games.filter((x) => /hecho/.test(x.aria)).map((x) => x.gn + ': ' + x.skillGn).join(' | ') : '');
+  const bars0 = bars(TRACK), chips0 = chips(TRACK);
+  ['L1', 'L2', 'BI'].filter((t) => t !== TRACK).forEach((t) => {
+    if (bars(t) !== bars0) problems.push('switching to ' + t + ' changed the grown-ups\' count of the abilities: ' + bars0 + ' -> ' + bars(t));
+    if (chips(t) !== chips0) problems.push('switching to ' + t + ' changed the abilities of the games played on ' + heardOrRead.id + ': ' + chips0 + ' -> ' + chips(t));
+  });
   app.act.go('Main');
   if (app.state.cur) problems.push('back on the path the replayed step stayed open');
 }
