@@ -637,7 +637,7 @@ pic('ovetã', [['#9FD8FF', RR(14, 14, 72, 72, 6)], ['#FFFFFF', 'M14 50h72v4H14ZM
 }
 /* ---------- body (shown on a child's face) ---------- */
 // these reuse the child; the lesson highlights a part with a glow ring defined per word
-/* ---------- asking for help (1.º grado, unit 5) ---------- */
+/* ---------- asking for help (1.º grado, «Ikatúpa?», unit 6) ---------- */
 // turns a path made only of absolute M/L/C/Z pairs (like hand()) about a point, by deg degrees
 function turn(d, cx, cy, deg) {
   const a = (deg * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);

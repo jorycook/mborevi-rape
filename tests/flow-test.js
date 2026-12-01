@@ -1,6 +1,7 @@
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 // Plays the App board's logic end to end in Node (no rendering): onboarding, then every step of a grade, game by game,
-// on one track. Usage: node flow-test.js [track] [grade]. Also checks replays and a change of home language.
+// on one track. Usage: node flow-test.js [track] [grade]. Also checks replays (and a unit reopened on the path) and a
+// change of home language.
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 /* the same game at every play, so that a run can be compared with the last (the site gives each play its own salt) */
 window.__tpSalt = '';
@@ -117,6 +118,26 @@ if (doneNight) {
     app.act.go('Main'); app.act.open(lit.id);
     r = playGame('Check'); r.v.done(E);
     if (app.state.screen !== 'Main' || app.state.walk) problems.push('a replayed big star went to ' + app.state.screen + (app.state.walk ? ' with a walk' : ''));
+  }
+  /* a lit unit reopened on the path (the sky's card): its big star played again brings back words of the lit units
+     before it only, and ends on that unit again, not on tonight's */
+  const unitsOf = {};
+  C.units(GRADE).forEach((u) => (u.nights || []).forEach((n) => (n.words || []).forEach((w) => { (unitsOf[C.fold(w.gn)] = unitsOf[C.fold(w.gn)] || []).push(u.n); })));
+  const reopen = C.units(GRADE).filter((u) => u.n > 1 && C.complete(app.state, C.sessions(GRADE).find((s) => s.unit === u.n && s.kind === 'check')));
+  const re = reopen[Math.floor(reopen.length / 2)];
+  if (re) {
+    app.act.go('Main'); app.act.view(re.n, GRADE);
+    if (app.state.view !== re.n) problems.push('unit ' + re.n + ' was not reopened: view ' + app.state.view);
+    else {
+      app.act.open(C.checkId(GRADE, re.n));
+      r = playGame('Check');
+      const back = (r.c.qList || []).filter((w) => w.review);
+      const from = (w) => (unitsOf[C.fold(w.gn)] || []).filter((n) => n < re.n && app.state.checks[C.checkId(GRADE, n)]);
+      if (!back.length || back.length > C.REVIEW(re.n) || back.some((w) => !from(w).length)) problems.push('the big star of reopened unit ' + re.n + ' brought back ' + back.map((w) => w.gn + ' (units ' + (unitsOf[C.fold(w.gn)] || []).join(', ') + ')').join('; '));
+      r.v.done(E);
+      if (app.state.screen !== 'Main' || app.state.view !== re.n || app.state.walk) problems.push('the big star of reopened unit ' + re.n + ' played again ended on ' + app.state.screen + ', unit shown ' + C.view(app.state).path.unit.n);
+      app.act.view(null);
+    }
   }
   // the home language changes: nothing played is undone
   const lit0 = C.progress(app.state, GRADE).lit, done0 = C.progress(app.state, GRADE).done;

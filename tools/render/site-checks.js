@@ -6,7 +6,10 @@
 // another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de nuevo»
 // offline), no JavaScript, the iPhone's silent switch (simulated), the early sound file, a voice file late, stalled or
 // with a damaged clip, the loading screen and its one wave of boards, the fonts a first visit loads, the share tags,
-// a few runtime details. A context whose requests page.route rewrites blocks the service worker, which would hide them.
+// a few runtime details; and the screens around the path: the grown-ups' press-and-hold, «Voz apagada», the child's
+// own grade and the sky's pick, a grade still being written, a unit reopened, the home language changed from the
+// grown-ups' screen, «Palabras para practicar», the iPhone advice and where the progress is kept. A context whose
+// requests page.route rewrites blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -1273,7 +1276,8 @@ async function pagesLike() {
   }
 
   // 34. the voice file late (a slow line): a word due before its grade's file has arrived plays when it comes, with
-  //     no tap; a stalled download is asked for again when the phone is back online, and after a minute with nothing
+  //     no tap (with the voice off it shows at once); a stalled download is asked for again when the phone is back
+  //     online, and after a minute with nothing
   {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.addInitScript(() => {
@@ -1317,6 +1321,20 @@ async function pagesLike() {
     for (let i = 0; i < 90 && !got; i++) { await p.waitForTimeout(1000); got = await p.evaluate(() => Object.keys(window.__tpClips).filter((k) => /^w:/.test(k)).length); }
     const secs = Math.round((Date.now() - t0) / 1000);
     check('a voice file whose download hangs is asked for again after a minute with nothing coming', got > 0 && asked === 2 && secs >= 55, `${got} clips after ${secs} s; asked ${asked} times`);
+    await p.unroute('**/project/tp-sound-pre.js*');
+    /* with the voice turned off (the grown-ups' switch, «Voz apagada» on the path) nothing waits for a voice file: a
+       word due while its grade's file is still coming shows written at once */
+    await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const s = C.sample('pre', 'L2', 0); s.voice = false; C.store(s); });
+    let freeOff; const heldOff = new Promise((ok) => { freeOff = ok; });
+    await p.route('**/project/tp-sound-pre.js*', async (route) => { await heldOff; route.continue().catch(() => {}); });
+    await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(800);
+    await p.evaluate(() => { window.__due = []; const C = window.tpCourse; const listen = C.listen; C.listen = function (board, key) { window.__due.push(key); return listen.apply(this, arguments); }; });
+    await clickName(p, 'link', /¡Vamos!/);
+    await clickName(p, 'link', /^Jaha!/);
+    await p.waitForTimeout(2000);
+    const off = await p.evaluate(() => ({ coming: window.tpSound.pending('pre'), words: window.__due.filter((k) => /^w:/.test(k)) }));
+    freeOff();
+    check('with the voice off, a word due while its grade\'s voice file is still coming shows at once, without waiting for it', off.coming && off.words.length >= 1, JSON.stringify(off));
     await ctx.close();
   }
 

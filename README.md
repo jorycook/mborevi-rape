@@ -252,10 +252,11 @@ node tests/test-engine.js
 node tests/flow-test.js L2 g1
 ```
 
-`flow-test.js` plays a whole grade like a child would: every night, every game, with replays and a change of home
-language, which must change neither the progress nor how the games played count (the grown-ups' bars of the four
-abilities, tonight's list). Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`. It prints `no problems` when all is
-well.
+`flow-test.js` plays a whole grade like a child would: every night, every game, with replays (also the big star of a
+unit reopened on the path, which brings back words of the units before it and ends on that unit again) and a change
+of home language, which must change neither the progress nor how the games played count (the grown-ups' bars of the
+four abilities, tonight's list). Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`. It prints `no problems` when all
+is well.
 `flow-test2.js` plays chosen nights and games one by one and lists any game that does not reach its end.
 
 ```bash
@@ -340,8 +341,8 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
   iPhone's silent switch (simulated), the share tags, the grown-ups' press-and-hold (also held by touch, with the
   browser's own Back), «Voz apagada», the child's own grade and the sky's pick then «Jaha!», a grade still being
   written and everything written played, a unit reopened and Back from it, the language of home changed from the
-  grown-ups' screen, «Palabras para practicar», the iPhone advice. It takes about twenty minutes. It runs its checks
-  without a connection on a server of its own, which serves the repository as GitHub Pages does.
+  grown-ups' screen, «Palabras para practicar», the iPhone advice. It takes fifteen to twenty minutes. It runs its
+  checks without a connection on a server of its own, which serves the repository as GitHub Pages does.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 
