@@ -196,8 +196,10 @@ project/          the app as published on the canvas
   tp-pics.js      the drawings
   tp-sound*.js    the voice player and the clips (MP3, base64)
   canvas.json     where the boards sit on the canvas
-tests/            the app's logic run in Node, no browser, and the lesson names the site has used
+tests/            the app's logic run in Node, no browser, and the lesson names the site has used (test-clips.js
+                  decodes every voice clip in Chromium)
 index.html        the public site's start page (and manifest.webmanifest, for the home screen)
+sw.js             the site's service worker: the app opens without a connection after one visit
 runtime/          the runtime that plays the boards in any browser (dc.js, board.html, vendor/, fonts/)
 site/             the site's icons and share picture
 tools/render/     screenshots and layout checks with Playwright
@@ -226,10 +228,21 @@ node tests/flow-test.js L2 g1
 
 `flow-test.js` plays a whole grade like a child would: every night, every game, with replays and a change of home
 language. Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`. It prints `no problems` when all is well.
+`flow-test2.js` plays chosen nights and games one by one and lists any game that does not reach its end.
 
 ```bash
 node tests/runlogic.js project/Home.dc.html
 ```
+
+`runlogic.js` runs one board's logic and lists the holes of its template that the logic leaves empty. Every test here
+exits with code 1 when it finds a problem (and 0 when all is well), so a script or a CI can tell.
+
+```bash
+node tests/test-boards.js
+```
+
+`test-boards.js` checks that the boards `index.html` asks for at once (`BOARDS`) are the boards `App.dc.html` imports,
+directly or through another board: a board added to the app must be added there too.
 
 ```bash
 node tests/test-names.js
@@ -257,6 +270,14 @@ node tests/test-ear.js
 few plays, and checks that every round asked by ear has a clip, and that a child who does not read yet is never given a
 round to read while a word of the night can be heard.
 
+```bash
+node tests/test-clips.js
+```
+
+`test-clips.js` decodes every clip of every sound file (and of the listening page) with the Web Audio API in Chromium,
+and checks each clip's length against the one written beside it, so that a clip damaged on its way into a file never
+ships. It needs Playwright's Chromium, as the tools in `tools/render/` do, but no server.
+
 ## Previewing locally
 
 Serve the repository and open it in a browser:
@@ -276,10 +297,13 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page.
 - `node tools/render/site-checks.js` checks what the site adds: progress kept (also across lessons put in, taken out
-  and renamed, and with two copies of the app open), the phone's Back (also with Chrome's own Back button, through a
-  small test extension), short windows and phones held sideways, a screen that fails to load or breaks, «Empezar de
-  cero», a slow connection (also one that sends the boards one after another, over HTTP/2), no JavaScript, the
-  iPhone's silent switch (simulated), the share tags. It takes about fifteen minutes.
+  and renamed, with two copies of the app open, and in a browser that keeps nothing), the phone's Back (also with
+  Chrome's own Back button, through a small test extension), short windows and phones held sideways, a screen that
+  fails to load or breaks, «Empezar de cero», a slow connection (also one that sends the boards one after another,
+  over HTTP/2), no connection at all (a second visit, a reload, a deploy, the kill switch, «Probar de nuevo»), a voice
+  file late, stalled or with a damaged clip, the loading screen, the fonts a first visit loads, no JavaScript, the
+  iPhone's silent switch (simulated), the share tags. It takes about twenty minutes. It runs its checks without a
+  connection on a server of its own, which serves the repository as GitHub Pages does.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 
@@ -293,6 +317,21 @@ type. `parity.js`, then `parity_diff.py`, use it to render every board on both r
 then transcribes each clip back with MMS speech recognition (`facebook/mms-1b-all`, Guarani adapter) and keeps the
 take that comes back closest to the text. Needs Python 3 (made with 3.13), ffmpeg and about 4 GB for the models,
 which go in `tools/hf/` (git ignores it).
+
+The check (`judge` in `make_sound.py`) judges each word of a clip on its own, against the limit for its length (none
+wrong up to 4 letters, a fifth up to 12, a quarter beyond), so a short word inside a phrase (*Che akã*) counts as
+much as alone. The nasal vowels (ã ẽ ĩ õ ũ ỹ, and g̃) are letters of their own (*pytũ* heard «pytu» fails); every
+puso of the text must be heard; a word of up to 6 letters must keep its first letter (*kamby* heard «hamby» fails).
+What it forgives is the recognizer's own spelling: the acute accent, its spacing (a break where the text has a puso
+stands for it), *c* for *k*, a puso before a vowel at the start of a word or between two vowels («po'apy» for
+*poapy*, «he'ẽ» for *Héẽ*), and one vowel for the same vowel ending a word and starting the next («ikatúpa guapy»). A
+clip gets three takes, and up to six (the last three with a pause first) when it is a word of up to 6 letters that
+fails, or when its best take lost a nasal vowel or a word's first letter. `report.json` says why a take was held
+(`why`). The check runs without the models, and is tested on the transcripts the recognizer gave for the app's clips:
+
+```bash
+python3 tools/audio/test_make_sound.py
+```
 
 ```bash
 python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/audio/requirements.txt
