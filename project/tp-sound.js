@@ -7,6 +7,7 @@
 window.__tpSoundFiles = window.__tpSoundFiles || ["tp-sound-g1.js", "tp-sound-g2.js", "tp-sound-pre.js", "tp-sound-ui.js"];
 window.__tpSoundVoices = window.__tpSoundVoices || {"grn": {"name": "MMS-TTS guaraní (Meta AI)", "kind": "synthetic", "licence": "CC BY-NC 4.0 (Meta MMS-TTS: non-commercial use only; Pratap et al. 2023)", "model": "facebook/mms-tts-grn", "checked": "each clip transcribed back with MMS speech recognition (facebook/mms-1b-all, Guarani adapter)"}};
 window.__tpVoiced = window.__tpVoiced || {"s:rape:1":1,"s:rape:2":1,"s:rape:3":1,"s:rape:4":1,"s:rape:5":1,"s:rape:6":1,"s:rape:7":1,"u:eha'ã jey":1,"u:iporãite":1,"u:maitei! che réra mborevi'i":1,"u:mbyja guasu omimbi":1,"u:rehupyty peteĩ mbyja":1,"w:aguereko poteĩ ary":1,"w:aguereko … ary":1,"w:aguyje":1,"w:aguyje, mbo'ehára":1,"w:aguyjevete":1,"w:aguyjevete, che irũ":1,"w:aikotevẽ mbogueha":1,"w:akaruse":1,"w:akã, tesa, tĩ, juru":1,"w:ama":1,"w:apyka":1,"w:arai":1,"w:aranduka":1,"w:avati":1,"w:che akã":1,"w:che jarýi":1,"w:che juru":1,"w:che nambi":1,"w:che paraguaigua":1,"w:che po":1,"w:che py":1,"w:che ramói":1,"w:che resa":1,"w:che ru":1,"w:che réra mborevi'i":1,"w:che réra…":1,"w:che sy":1,"w:che tĩ":1,"w:chepytyvõ":1,"w:eipe'amína ovetã":1,"w:eiporu che haiha":1,"w:ejapyhy":1,"w:ejapyhy che mbogueha":1,"w:ejapyhy ko mbujape":1,"w:eme'ẽmína chéve kuatia":1,"w:eme'ẽmína chéve mbujape":1,"w:guasu":1,"w:guyra":1,"w:haiha":1,"w:hay'use":1,"w:hovy":1,"w:héẽ, eike. eguapy":1,"w:héẽ, ejapyhy":1,"w:héẽ, ikatu":1,"w:héẽ, roipytyvõta":1,"w:ikatúpa aguapy":1,"w:ikatúpa ahecha":1,"w:ikatúpa aike":1,"w:ikatúpa aiporu nde haiha":1,"w:ikatúpa akaru":1,"w:ikatúpa asẽ sapy'aite":1,"w:ikatúpa añembosarái":1,"w:ikatúpa hay'u":1,"w:iporã":1,"w:iporã, ha nde":1,"w:irundy":1,"w:ita":1,"w:jagua":1,"w:jaguarete":1,"w:jajotopáta":1,"w:ka'aru porã":1,"w:kamby":1,"w:kavaju":1,"w:ko'ẽ porã":1,"w:kuarahy":1,"w:kuatia":1,"w:kóva ha'e che ru":1,"w:kóva ha'e che sy":1,"w:maitei":1,"w:maitei! mba'éichapa":1,"w:mandi'o":1,"w:mba'éichapa":1,"w:mba'éichapa nde réra":1,"w:mbarakaja":1,"w:mbeju":1,"w:mbo'ehao":1,"w:mbo'ehára":1,"w:mbo'ehára, akaruse":1,"w:mbo'ehára, chepytyvõmína":1,"w:mbogueha":1,"w:mbohapy":1,"w:mborevi":1,"w:mborevi rape":1,"w:mboy arýpa reguereko":1,"w:mbujape":1,"w:mbyja":1,"w:mbyja sa'yju":1,"w:mokõi":1,"w:morotĩ":1,"w:nambi":1,"w:ovetã":1,"w:pakova":1,"w:panambi":1,"w:peteĩ":1,"w:poapy":1,"w:pokõi":1,"w:porundy":1,"w:poteĩ":1,"w:pyhare":1,"w:pyhare porã":1,"w:pyhareve":1,"w:pytã":1,"w:pytũ":1,"w:ryguasu":1,"w:sa'yju":1,"w:tapỹi":1,"w:tereguahẽ porãite":1,"w:tupa":1,"w:urukure'a":1,"w:y":1,"w:ype":1,"w:ñandu guasu":1,"w:ñandu pysã":1,"w:ñañembosarái":1,"w:ñe'ẽ":1,"w:óga":1};
+window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"223871e3a7","tp-sound-g2.js":"2655117b34","tp-sound-pre.js":"001f8899b0","tp-sound-ui.js":"16dda3b8b5"};
 (function () {
   var clips = window.__tpClips = window.__tpClips || {};
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -281,24 +282,108 @@ window.__tpVoiced = window.__tpVoiced || {"s:rape:1":1,"s:rape:2":1,"s:rape:3":1
   };
 
 
-  /* a grade's sound file: asked for once (again after a failure, at the next screen that wants it), from the folder
-     this file came from; a screen that is open hears about it through the 'tpsound' event */
-  var asked = {};
+  /* A grade's sound file, asked for once, from the folder this file came from; a screen that is open hears about it
+     through the 'tpsound' event.
+     - On the site (window.__tpSite) it is fetched, with the file's version in its address (window.__tpSoundHashes,
+       written by tools/audio/voiced.js), so that a copy the browser keeps never lags behind the index of the clips. A
+       download that brings nothing for a minute, counting the page's other downloads (on a slow line they share it and
+       come one after another), is given up and asked for again at once.
+     - Elsewhere (the design canvas, which serves its files by name) it is a plain <script>.
+     A file that failed is asked for again at the next screen that wants it, and as soon as the phone is back online. */
+  var asked = {};       /* each file asked for: 'coming', then 'in' (none while it is not asked, or after a failure) */
+  var wanted = {};      /* each file a screen has wanted, by its grade: asked for again when the phone is back online */
+  var loads = {};       /* each download under way on the site: its abort switch and when it last brought something */
+  var STALL = 60000;
+  var lastByte = 0;     /* when any download of the page last ended: the line is busy, not dead */
+  try {
+    if (typeof PerformanceObserver === 'function') new PerformanceObserver(function () { lastByte = Date.now(); }).observe({ type: 'resource' });
+  } catch (e) {}
+  function arrived(f) {
+    asked[f] = 'in';
+    try { document.dispatchEvent(new CustomEvent('tpsound', { detail: { file: f } })); } catch (e) {}
+  }
+  /* a download's text, read as it comes: each piece counts as progress */
+  function readText(r, tick) {
+    if (!r.body || typeof r.body.getReader !== 'function' || typeof TextDecoder !== 'function') return r.text();
+    var reader = r.body.getReader(), dec = new TextDecoder('utf-8'), parts = [];
+    var pump = function () {
+      return reader.read().then(function (got) {
+        tick();
+        if (got.done) { parts.push(dec.decode()); return parts.join(''); }
+        parts.push(dec.decode(got.value, { stream: true }));
+        return pump();
+      });
+    };
+    return pump();
+  }
+  function fetchFile(f, url, grade) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var load = loads[f] = { ctl: ctl, last: Date.now(), stalled: false };
+    var dog = setInterval(function () {
+      if (!ctl || Date.now() - Math.max(load.last, lastByte) < STALL) return;
+      load.stalled = true;
+      ctl.abort();
+    }, 5000);
+    fetch(url, { signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      load.last = Date.now();
+      if (!r.ok) throw new Error(url + ' answered ' + r.status);
+      return readText(r, function () { load.last = Date.now(); });
+    }).then(function (text) {
+      clearInterval(dog);
+      if (loads[f] === load) delete loads[f];
+      /* the file's text runs as its <script> would have (the site's security policy allows it) */
+      var el = document.createElement('script');
+      el.text = text;
+      (document.head || document.body || document.documentElement).appendChild(el);
+      arrived(f);
+    }).catch(function () {
+      clearInterval(dog);
+      if (loads[f] === load) delete loads[f];
+      delete asked[f];
+      /* a download that stalled: asked for again at once (a minute has gone by already) */
+      if (load.stalled) api.need(grade);
+    });
+  }
   api.need = function (grade) {
     var f = grade ? 'tp-sound-' + grade + '.js' : '';
-    if (!f || (window.__tpSoundFiles || []).indexOf(f) < 0 || asked[f]) return;
+    if (!f || (window.__tpSoundFiles || []).indexOf(f) < 0) return;
+    wanted[f] = grade;
+    if (asked[f]) return;
     if (typeof document === 'undefined' || !document.createElement || !document.getElementsByTagName) return;
     asked[f] = 'coming';
     var base = '';
     var tags = document.getElementsByTagName('script');
     for (var i = 0; i < tags.length; i++) { var s = tags[i].getAttribute('src') || ''; if (/(^|\/)tp-sound\.js$/.test(s)) base = s.replace(/tp-sound\.js$/, ''); }
+    var v = (window.__tpSoundHashes || {})[f];
+    if (window.__tpSite && typeof fetch === 'function') return fetchFile(f, base + f + (v ? '?v=' + v : ''), grade);
     var el = document.createElement('script');
     el.async = true;
     el.src = base + f;
-    el.onload = function () { asked[f] = 'in'; try { document.dispatchEvent(new CustomEvent('tpsound', { detail: { file: f } })); } catch (e) {} };
+    el.onload = function () { arrived(f); };
     el.onerror = function () { delete asked[f]; try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e) {} };
     (document.head || document.body || document.documentElement).appendChild(el);
   };
+  /* Is a sound file asked for still coming? The grade's ('pre', 'g1'…), or any when no grade is given. */
+  api.pending = function (grade) {
+    if (grade) return asked['tp-sound-' + grade + '.js'] === 'coming';
+    for (var f in asked) if (asked[f] === 'coming') return true;
+    return false;
+  };
+  /* Is this clip on its way? It has a voice (the index says so), it is not here yet, a sound file is still coming, and
+     it could be played once it is in (sound, and the voice on). */
+  api.coming = function (key) {
+    var index = window.__tpVoiced;
+    return !!(AC && !quiet && !failed && index && index[key] && !clips[key] && api.pending());
+  };
+  /* back online: each file a screen wanted that is not in is asked for again (a download that has brought nothing for
+     a while is given up first: it may hang on a connection that is gone) */
+  if (typeof window.addEventListener === 'function') window.addEventListener('online', function () {
+    Object.keys(loads).forEach(function (f) {
+      var load = loads[f];
+      if (load.ctl && Date.now() - load.last > 5000) { load.stalled = true; load.ctl.abort(); }
+    });
+    Object.keys(wanted).forEach(function (f) { if (!asked[f]) api.need(wanted[f]); });
+  });
   /* A little sound that is not a voice: 'right' (two notes up), 'wrong' (one soft low note), 'pair' and 'star' (a
      sparkle). It plays on the same output and never stops a word that is playing; it sounds with the synthetic voice
      off too, so the games still answer a tap; nothing while the page is put aside or without an audio output. */
