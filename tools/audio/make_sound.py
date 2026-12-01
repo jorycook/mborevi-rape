@@ -12,9 +12,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, '..', 'hf')
 
 # ---------- the check: a take passes when its transcript says the text ----------
-# What counts is what tells Guarani words apart: the nasal vowels (ã ẽ ĩ õ ũ ỹ, and g̃) are letters of their own, the
-# puso (') must be heard where the text has it, and a word of up to 6 letters must keep its first letter (kamby heard as
-# «hamby» is another word). Each word is judged on its own, against the limit for its length, so a short word inside
+# What counts is what tells Guarani words apart: the nasal vowels (ã ẽ ĩ õ ũ ỹ, and g̃) are letters of their own, and a
+# word of up to 6 letters must keep them (tapỹi heard as «tapýi» is not the word the nasal night asks for), the puso (')
+# must be heard where the text has it, and a word of up to 6 letters must keep its first letter (kamby heard as «hamby»
+# is another word). Each word is judged on its own, against the limit for its length, so a short word inside
 # a phrase (Che akã) is held to the same standard as alone. What does not count: case, punctuation, the acute accent
 # (Héẽ and heẽ are the same), the recognizer's spacing (it runs words together; a break it hears where the text has a
 # puso stands for it), its Spanish c for k (cuatía is kuatia), a puso it writes before a vowel, between two vowels or
@@ -79,8 +80,9 @@ def limit(n):
 def judge(text, heard):
     """How the transcript of a take compares with its text, word by word.
     Returns score (the share of the text's letters that came back wrong), ok (every word within its limit, every puso
-    there, and the first letter of every word of up to 6 letters kept), and what went wrong: bad (the numbers of the
-    words over their limit), lost_nasal (a nasal letter heard without its mark, or not at all), lost_first, lost_puso."""
+    there, and the first letter and the nasal letters of every word of up to 6 letters kept), and what went wrong: bad
+    (the numbers of the words over their limit), lost_nasal (a nasal letter heard without its mark, or not at all, in
+    any word), lost_first, lost_puso."""
     ref = []                                   # the text's letters, each with its word's number
     for k, w in enumerate(words(text.replace('…', ' '))):
         ref.extend((x, k) for x in w)
@@ -138,12 +140,14 @@ def judge(text, heard):
     # after it, whose first letter it changes)
     nwords = (ref[-1][1] + 1) if ref else 0
     errors, first_ok, lost = [0] * nwords, [True] * nwords, {'nasal': False, 'puso': False}
+    nasal_lost = set()                         # the words whose nasal letter did not come back
 
     def wrong(i):
         x, k = ref[i]
         errors[k] += 1
         if nasal(x):
             lost['nasal'] = True
+            nasal_lost.add(k)
         if x == "'":
             lost['puso'] = True
         if i in firsts:
@@ -172,9 +176,10 @@ def judge(text, heard):
             letters[k] += 1
     bad = [k for k in range(nwords) if errors[k] > limit(letters[k]) * letters[k]]
     lost_first = [k for k in range(nwords) if letters[k] <= 6 and not first_ok[k]]
+    short_nasal = [k for k in nasal_lost if letters[k] <= 6]
     total = sum(letters)
     score = (d[n][m] / total) if total else 0.0
-    return {'score': round(score, 3), 'ok': bool(nwords) and not bad and not lost_first and not lost['puso'],
+    return {'score': round(score, 3), 'ok': bool(nwords) and not bad and not lost_first and not short_nasal and not lost['puso'],
             'bad': bad, 'lost_nasal': lost['nasal'], 'lost_first': bool(lost_first), 'lost_puso': lost['puso']}
 
 

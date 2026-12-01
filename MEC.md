@@ -99,7 +99,7 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | Where | Source |
 | --- | --- |
 | Home and Grownups, «Más guaraní» note | Programa p. 28 |
-| Home and Grownups, «Más castellano» note: «en 1.º grado el guaraní es sobre todo oral; leer y escribir se empiezan en 1.º y cuentan para pasar de grado desde 2.º» | Programa pp. 30, 49; Priorización p. 26 and item 17 (p. 28) |
+| Home and Grownups, «Más castellano» note: «en 1.º grado el guaraní es sobre todo oral; leer y escribir se empiezan en 1.º (en la app, con las vocales) y cuentan para pasar de grado desde 2.º» | Programa pp. 30, 49; Priorización p. 26 and item 17 (p. 28) |
 | Home and Grownups, «Las dos por igual» note | Programa p. 31 |
 | Home, the subtitle («el camino se parece a uno de los tres modelos bilingües del MEC») and the Propuesta A, B or C beside each option (also on Grownups) | Programa p. 28 (the three models; each school, even each grade, picks its own) |
 | Home, the law note | Ley 1264/98, art. 31 |
@@ -119,7 +119,9 @@ gave a verdict on each statement, and a fourth agent challenged each verdict.
 - **«Más castellano» note.** It now says L2 1.º grado is «sobre todo oral». It used to say that reading and writing
   start in 2.º grado, then that they are asked for from 2.º grado; but they start in 1.º grado (Programa p. 30;
   Priorización item 17, p. 28) and only count for passing the grade from 2.º. It now says «leer y escribir se empiezan
-  en 1.º y cuentan para pasar de grado desde 2.º».
+  en 1.º (en la app, con las vocales) y cuentan para pasar de grado desde 2.º»: in L2 1.º grado the app's written part
+  is the vowels' letter game, so on Home the «Ahai · Escribo» chip of «Más castellano» is lit in 1.º grado and «Amoñe'ẽ
+  · Leo» is not.
 - **Home's subtitle.** It said the path follows «el modelo bilingüe de la escuela», but the school picks its model by
   the children of each grade (Programa p. 28) while the app asks about the child's home. It now says the path is like
   one of the MEC's three models, and names the Propuesta closest to each option.

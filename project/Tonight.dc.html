@@ -49,7 +49,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="position: relative; display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
 <a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF; line-height: 1.3">{{ kicker }}</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF; line-height: 1.3">{{ kicker }}<span lang="gn">{{ kickerGn }}</span></div>
 </div>
 <div style="position: relative; display: flex; flex-direction: column; flex-shrink: 0">
 <h1 lang="gn" style="margin: 0; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1">{{ title }}</h1>
@@ -179,7 +179,7 @@ const s = app.step || C.next(app, app.grade);
 const field = C.starfield('tonight', 390, 40, 760, 50);
 const talk = !!(this.state.said && this.state.voiced);
 if (!s || s.kind !== 'night') {
-return { field, kicker: '', title: 'Esta noche no hay juegos', sub: 'Volvé al camino.', words: [], games: [], pose: 'stand', talk, cta: { gn: 'Jaha!', es: '¡Vamos!', href: 'Main.dc.html', go: nav('Main') }, toMain: nav('Main') };
+return { field, kicker: '', kickerGn: '', title: 'Esta noche no hay juegos', sub: 'Volvé al camino.', words: [], games: [], pose: 'stand', talk, cta: { gn: 'Jaha!', es: '¡Vamos!', href: 'Main.dc.html', go: nav('Main') }, toMain: nav('Main') };
 }
 const landing = this.landed(app);
 const unit = C.unit(s.grade, s.unit) || { gn: '', es: '', nights: [] };
@@ -233,7 +233,9 @@ listen: () => { this.setState({ on: i }); C.listen(this, 'w:' + C.fold(x.gn)); }
 const nextG = nextKey ? C.GAMES[nextKey] : null;
 return {
 field,
-kicker: ('Noche ' + s.night + ' de ' + unit.nights.length + ' · unidad ' + s.unit + (unit.gn ? ' · ' + unit.gn : '')).toUpperCase(),
+/* the night's place in Spanish, then the unit's name, marked as Guarani */
+kicker: ('Noche ' + s.night + ' de ' + unit.nights.length + ' · unidad ' + s.unit + (unit.gn ? ' · ' : '')).toUpperCase(),
+kickerGn: C.norm(unit.gn || '').toUpperCase(),
 title: C.norm(s.gn), sub: s.es,
 words, games,
 pose: nextKey && !this.state.joy ? 'stand' : 'happy',

@@ -5,9 +5,11 @@
    (a game kept from before can still be opened there): where none of the night's words can be heard, Pick's rounds
    are read, never asked by ear, and Say takes the unit's words that can be heard. The big star brings back words of
    the grade's earlier units whose big star is lit: one in a grade's second unit, two from its third on, never with a
-   picture already in the attempt. Say's «Ehendu» shows only on a line that has a clip, on every night. Fails on a
-   round that asks a word with no clip, on a round to read where a word could be heard, on a game with no round at
-   all, and on a big star that does not mix as it should. */
+   picture already in the attempt, and the other pictures of such a question are of its own unit (so it is not the
+   one picture from elsewhere among this unit's). Say's «Ehendu» shows only on a line that has a clip, on every night,
+   and «Upéi» does not go from working to waiting while a line's clip is still on its way. Fails on a round that asks
+   a word with no clip, on a round to read where a word could be heard, on a game with no round at all, and on a big
+   star that does not mix as it should. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -24,7 +26,7 @@ const SALTS = 8;
 const ROUNDS = 5;
 const heard = (gn) => !!window.__tpVoiced['w:' + C.fold(gn)];
 const problems = [];
-let rounds = 0, mixed = 0;
+let rounds = 0, mixed = 0, odd = 0;
 const bad = (s, track, game, what) => { if (problems.length < 200) problems.push(s.id + ' ' + track + ' ' + game + ': ' + what); };
 
 /* Pick and the big star, played round by round: every card tapped, so each round ends on its right answer. A child
@@ -36,8 +38,14 @@ function playRounds(Board, app, s, track, game) {
   let v = c.renderVals();
   if (game === 'check') checkMix(c, app, s, track);
   let n = 0;
+  const own = new Set(C.unitWords(s.grade, s.unit).map((w) => w.pic || w.gn));
   for (let i = 0; i < 30 && !v.finished; i++) {
     n++;
+    /* a word brought back: its other pictures are not all of this unit, which would make it the odd one out */
+    if (game === 'check' && v.target.review) {
+      const others = v.options.map((o) => o.key).filter((k) => k !== v.target.picKey);
+      if (others.length && others.every((k) => own.has(k))) { odd++; bad(s, track, game, 'brings back «' + v.target.gn + '» among this unit\'s pictures only: ' + others.join(', ')); }
+    }
     if (v.listenMode) { rounds++; if (!heard(v.target.gn)) bad(s, track, game, 'asks «' + v.target.gn + '» by ear, which has no clip'); }
     else if (some) bad(s, track, game, 'gives «' + v.target.gn + '» to read to a child who does not read yet');
     now += 1000;
@@ -146,6 +154,27 @@ for (const g of C.ORDER()) {
       }
     });
   }
+}
+
+/* Say on a slow line: while a line's clip is on its way, «Upéi» waits (it does not work at first and then stop while
+   the late clip plays); once the line has been asked for and shows written, it works, and keeps working when the clip
+   comes after all */
+{
+  const S = window.tpSound, was = { has: S.has, coming: S.coming, play: S.play, ms: S.ms };
+  const s = C.session('preu01n1');
+  const app = C.view(Object.assign(C.sample('pre', 'L2', 0), { cur: s.id, game: 'say' }));
+  let came = false;
+  S.has = () => came; S.coming = () => !came; S.play = () => true; S.ms = () => 800;
+  window.__tpSalt = '';
+  const c = new B.Say({ app, act });
+  const before = c.renderVals().fwdOff;
+  c.renderVals().listen();
+  const written = c.renderVals().fwdOff;
+  came = true;
+  const after = c.renderVals().fwdOff;
+  if (before !== 'true' || written !== 'false' || after !== 'false') problems.push('Say on a slow line: «Upéi» ' + [before, written, after].map((x) => (x === 'true' ? 'waits' : 'works')).join(', then ') + ' (waits while the clip is coming, then works once the line shows written, and still once the clip comes)');
+  timers.length = 0;
+  Object.assign(S, was);
 }
 
 console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units');

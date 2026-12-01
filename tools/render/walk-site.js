@@ -1,16 +1,19 @@
 // Drives the App board like a child would (SITE=1: through the site's start page, index.html) and screenshots the states the standalone boards never show.
 const { chromium } = require('playwright');
 const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ? '/render/site-' : '/render/walk-');
+// It exits with code 1 when the walk stopped (or could not start) or the page threw an error, so that a script or a CI
+// can tell.
 (async () => {
-  const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const log = [];
-  p.on('pageerror', (e) => log.push('pageerror: ' + String(e).slice(0, 200)));
+  let b = null, p = null;
   const wait = (ms) => p.waitForTimeout(ms);
   const shot = async (name) => { await p.screenshot({ path: OUT + name + '.png' }); log.push('shot ' + name); };
   const click = async (role, name, opts) => { const el = p.getByRole(role, { name }).first(); await el.click(opts); await wait(650); };
   const visible = async (role, name) => (await p.getByRole(role, { name }).count()) > 0 && p.getByRole(role, { name }).first().isVisible();
   try {
+    b = await chromium.launch();
+    p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    p.on('pageerror', (e) => log.push('pageerror: ' + String(e).slice(0, 200)));
     await p.goto(process.env.SITE ? require('./url.js').BASE + 'index.html' : require('./url.js')('App.dc.html'), { waitUntil: 'networkidle' });
     await wait(1200);
     await click('link', /Epáy/); await wait(900);
@@ -73,8 +76,9 @@ const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ?
     await shot('12-grownups-voice');
   } catch (e) {
     log.push('stopped: ' + String(e).split('\n')[0].slice(0, 300));
-    await shot('zz-stopped');
+    if (p) await shot('zz-stopped').catch(() => {});
   }
   console.log(log.join('\n'));
-  await b.close();
+  if (b) await b.close().catch(() => {});
+  process.exitCode = log.some((l) => /^(stopped|pageerror)/.test(l)) ? 1 : 0;
 })();

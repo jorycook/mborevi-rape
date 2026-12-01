@@ -204,6 +204,18 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i + 1] || null;
     return null;
   };
+  /* where the tapir walks once a step is done (state: with that step done): the next step after it that is not done
+     yet, so that he passes by steps already done (progress kept from before a unit moved up, as the alphabet unit
+     did); with none after it, the grade's next step (C.next), if any */
+  C.onward = function (state, id) {
+    var list = C.sessions(C.gradeOf(id));
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id !== id) continue;
+      for (var j = i + 1; j < list.length; j++) if (!C.complete(state, list[j])) return list[j];
+      break;
+    }
+    return C.next(state, C.gradeOf(id));
+  };
   /* the words met so far in a unit, up to and including a night (the big star asks about all of them) */
   C.unitWords = function (g, n) {
     var u = C.unit(g, n);
@@ -213,14 +225,23 @@
   };
   /* The big star brings words back: C.REVIEW(n) of its questions (one in a grade's second unit, two from its third
      on) are about words of the grade's earlier units whose big star is lit, so that a word met in one unit is asked
-     again later. C.reviewWords: those words, by ear (oral) only the ones that can be heard. */
+     again later. C.reviewWords: those words (each with the unit it comes from, unitN), by ear (oral) only the ones that
+     can be heard; never a word, or a picture, that this unit teaches too (the alphabet unit borrows a few words of
+     later units early: they are this unit's own here, not brought back). */
   C.REVIEW = function (unitN) { return unitN >= 3 ? 2 : unitN === 2 ? 1 : 0; };
   C.reviewWords = function (state, g, unitN, oral) {
     var lit = (state && state.checks) || {};
+    var mine = {};
+    C.unitWords(g, unitN).forEach(function (w) { mine['w:' + bare(w.gn)] = 1; mine['p:' + (w.pic || w.gn)] = 1; });
     var out = [];
     C.units(g).forEach(function (u) {
       if (u.n >= unitN || !lit[C.checkId(g, u.n)]) return;
-      (u.nights || []).forEach(function (x) { (x.words || []).forEach(function (w) { if (!oral || C.voiced(w)) out.push(C.word(w)); }); });
+      (u.nights || []).forEach(function (x) {
+        (x.words || []).forEach(function (w) {
+          if ((oral && !C.voiced(w)) || mine['w:' + bare(w.gn)] || mine['p:' + (w.pic || w.gn)]) return;
+          out.push(Object.assign(C.word(w), { unitN: u.n }));
+        });
+      });
     });
     return out;
   };
@@ -255,7 +276,7 @@
   /* the three tracks, each the MEC's bilingual model it is closest to (model: Programa 2.º grado, pp. 28-31) */
   C.TRACKS = {
     L1: { gn: 'Guarani', es: 'Más guaraní', short: 'Guaraní, lengua materna (L1)', model: 'Propuesta A', note: 'En casa se habla más guaraní: lee y escribe en guaraní desde 1.º grado.' },
-    L2: { gn: "Karaiñe'ẽ", es: 'Más castellano', short: 'Guaraní como segunda lengua (L2)', model: 'Propuesta B', note: 'En casa se habla más castellano: en 1.º grado el guaraní es sobre todo oral; leer y escribir se empiezan en 1.º y cuentan para pasar de grado desde 2.º.' },
+    L2: { gn: "Karaiñe'ẽ", es: 'Más castellano', short: 'Guaraní como segunda lengua (L2)', model: 'Propuesta B', note: 'En casa se habla más castellano: en 1.º grado el guaraní es sobre todo oral; leer y escribir se empiezan en 1.º (en la app, con las vocales) y cuentan para pasar de grado desde 2.º.' },
     BI: { gn: 'Mokõivéva', es: 'Las dos por igual', short: 'Las dos lenguas maternas', model: 'Propuesta C', note: 'En casa se hablan las dos: escucha, habla, lee y escribe en guaraní desde 1.º grado.' }
   };
   C.GAMES = GAMES;
@@ -307,10 +328,10 @@
   /* A word heard now (a listen button, or a word that plays as its card opens): the sound wakes; the board shows that
      it is playing (said; voiced when a clip plays) until the clip has ended, or for a moment when there is none, while
      the written stand-in shows. A word whose clip is still on its way (its grade's voice file is coming) shows written
-     meanwhile, and plays once the file is in if the board still says it then: the board is still there (its timers
-     run), no other word was asked for since, and it has not moved on (said). The timers go in board.timers, which
-     every game board clears when it goes. */
-  var HOLD = 12000;
+     meanwhile, for as long as the file is coming (however slow the line: the voice's own loader gives a stalled file up
+     after a minute), and plays once the file is in if the board still says it then: the board is still there (its
+     timers run), no other word was asked for since, and it has not moved on (said: each board turns it off when it
+     goes to its next round or card). The timers go in board.timers, which every game board clears when it goes. */
   C.listen = function (board, key) {
     var S = window.tpSound;
     if (S && S.unlock) S.unlock();
@@ -319,9 +340,12 @@
     var timers = board.timers = board.timers || [];
     board.setState({ said: true, voiced: played });
     clearTimeout(board.saidT);
-    board.saidT = setTimeout(function () { board.setState({ said: false }); }, played && S.ms ? Math.max(900, S.ms(key) + 300) : coming ? HOLD : 1800);
-    timers.push(board.saidT);
-    var due = board.dueWord = coming ? { key: key, until: Date.now() + HOLD } : null;
+    board.saidT = 0;
+    if (!coming) {
+      board.saidT = setTimeout(function () { board.setState({ said: false }); }, played && S.ms ? Math.max(900, S.ms(key) + 300) : 1800);
+      timers.push(board.saidT);
+    }
+    var due = board.dueWord = coming ? { key: key } : null;
     if (!due) return played;
     var poll = function () {
       if (board.dueWord !== due || board.gone) return;
@@ -330,8 +354,8 @@
         if (board.state && board.state.said && !board.state.voiced) C.listen(board, key);
         return;
       }
-      if (S.coming(key) && Date.now() < due.until) { (board.timers = board.timers || []).push(setTimeout(poll, 200)); return; }
-      /* the file did not come (it failed, or is too slow): the written word stays a moment longer, as without a voice */
+      if (S.coming(key)) { (board.timers = board.timers || []).push(setTimeout(poll, 200)); return; }
+      /* the file did not come (it failed): the written word stays a moment longer, as without a voice */
       board.dueWord = null;
       clearTimeout(board.saidT);
       board.saidT = setTimeout(function () { board.setState({ said: false }); }, 1800);
@@ -558,7 +582,8 @@
      clear of the header above and of tonight's card below */
   C.MAIN_STOPS = [0.1685, 0.3185, 0.439, 0.587, 0.68, 0.827];
   /* the unit the path shows instead of tonight's, when one was reopened to play its nights again (state.view: a lit
-     unit of the grade, other than tonight's); 0 when the path shows tonight's unit */
+     unit of the grade on screen, other than tonight's unless it is of another grade than the one in play, viewFrom);
+     0 when the path shows tonight's unit */
   C.viewOf = function (state, g) {
     var n = state && state.view;
     if (!n || state.walk) return 0;
@@ -623,17 +648,17 @@
     return null;
   };
   /* The grade to play in while a grade's nights are being written (its path offers «Mientras tanto»): the child's
-     own grade (state.home) when it still has nights to play, else the lowest written grade that has (for a child
-     whose own grade is itself still being written, the nearest written one below it that has, closer to their age);
-     never one with nothing left to play, so that the path's big button cannot send a child round in a circle. null
-     when every written night is played. */
+     own grade (state.home) when it still has nights to play, else the nearest written grade below it that has
+     (closest to the child's age: a 2.º grado child goes to 1.º grado before Preescolar), else the lowest written grade
+     that has; never one with nothing left to play, so that the path's big button cannot send a child round in a
+     circle. null when every written night is played. */
   C.meanwhile = function (state, g) {
     load();
     var list = C.grades();
     var left = function (x) { return x.code !== g && x.ready && !!C.next(state, x.code); };
     var at = ORDER.indexOf(state && state.home), home = at >= 0 ? list[at] : null;
     if (home && left(home)) return home;
-    if (home && !home.ready) for (var k = at - 1; k >= 0; k--) if (left(list[k])) return list[k];
+    for (var k = at - 1; k >= 0; k--) if (left(list[k])) return list[k];
     for (var i = 0; i < list.length; i++) if (left(list[i])) return list[i];
     return null;
   };
@@ -683,10 +708,12 @@
   /* ---------- state ---------- */
   C.now = function () { return window.__tpNow || Date.now(); };
   /* home: the child's own grade (chosen while starting, and moved on when a grade that shines is left for a later one);
-     view: a lit unit the path shows to play again; from: the screen that opened this one, when its back button goes
+     view: a lit unit the path shows to play again; viewFrom: when that unit is of another grade than the one in play
+     (reopened from the sky), the grade in play, which the path comes back to (grade is then the unit's, for the
+     screens; the record keeps the grade in play); from: the screen that opened this one, when its back button goes
      there instead (the home language changed from the grown-ups' screen) */
   C.fresh = function () {
-    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, cur: null, game: null, walk: null, view: null, from: null };
+    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, cur: null, game: null, walk: null, view: null, viewFrom: null, from: null };
   };
   /* Where each screen's own back button goes; the phone's Back does the same on the site. The path (Main) and the
      first screen have none: there Back leaves. */
@@ -694,8 +721,14 @@
     Check: 'Main', Shine: 'Main', Meet: 'Tonight', Pick: 'Tonight', Pairs: 'Tonight', Build: 'Tonight', Say: 'Tonight',
     Letters: 'Tonight', Story: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight' };
   /* where Back goes from a state: as C.UP, except the home language opened from the grown-ups' screen, which goes back
-     there; on the path, a unit reopened to play again goes back to tonight's (null: Back leaves) */
+     there; on the path, a unit reopened to play again goes back to tonight's, in the grade in play (null: Back leaves) */
   function viewing(st) { load(); return !!(st && st.view && C.viewOf(st, st.grade || ORDER[0])); }
+  /* a unit reopened put down: tonight's path again, in the grade it was reopened from */
+  function unview(st) {
+    var out = { view: null, viewFrom: null };
+    if (st && st.viewFrom && st.viewFrom !== st.grade) out.grade = st.viewFrom;
+    return out;
+  }
   C.up = function (st) {
     if (!st) return null;
     if (st.screen === 'Main') return viewing(st) ? 'Main' : null;
@@ -969,7 +1002,8 @@
   C.store = function (state) {
     var key = keyOf();
     if (!key || !state) return;
-    var mine = { started: !!state.started, grade: state.grade || null, home: state.home || null, track: state.track || null,
+    /* the grade in play: not the grade of a unit reopened from the sky, which a visit to come does not open on */
+    var mine = { started: !!state.started, grade: state.viewFrom || state.grade || null, home: state.home || null, track: state.track || null,
       done: state.done || {}, checks: state.checks || {}, voice: state.voice !== false };
     try {
       var text = JSON.stringify(mine);
@@ -1169,44 +1203,55 @@
           return;
         }
         set(function (st) {
-          if (st.screen === 'Main' && viewing(st)) return { view: null };
+          if (st.screen === 'Main' && viewing(st)) return unview(st);
           var to = C.up(st);
           return to ? moveTo(st, to) : null;
         });
       },
       save: function (patch) { set(function () { return patch; }); },
-      /* a grade picked on the sky: its own path comes back, kept per grade. A child who leaves a grade that shines for
-         a later written one has moved on: that is their own grade now */
+      /* a grade picked on the sky: its own path comes back, kept per grade (a unit reopened is put down). A child who
+         leaves a grade that shines for a later written one, later than their own too, has moved on: that is their own
+         grade now (a grade played meanwhile, below their own, does not move it back) */
       grade: function (g) {
         if (!guard()) return;
         set(function (st) {
-          var out = { grade: g, cur: null, game: null, walk: null, view: null, screen: st.track ? 'Main' : 'Home' };
-          var at = st.grade, written = C.grades().some(function (x) { return x.code === g && x.ready; });
-          if (at && written && ORDER.indexOf(g) > ORDER.indexOf(at) && C.progress(st, at).shines) out.home = g;
+          var out = { grade: g, cur: null, game: null, walk: null, view: null, viewFrom: null, screen: st.track ? 'Main' : 'Home' };
+          var at = st.viewFrom || st.grade, written = C.grades().some(function (x) { return x.code === g && x.ready; });
+          if (at && written && ORDER.indexOf(g) > ORDER.indexOf(at) && ORDER.indexOf(g) > ORDER.indexOf(st.home) && C.progress(st, at).shines) out.home = g;
           return out;
         });
       },
       /* a grade picked while starting: the child's own; then the language of home */
-      startGrade: function (g) { if (!guard()) return; set(function () { return { grade: g, home: g, cur: null, game: null, walk: null, view: null, screen: 'Home' }; }); },
+      startGrade: function (g) { if (!guard()) return; set(function () { return { grade: g, home: g, cur: null, game: null, walk: null, view: null, viewFrom: null, screen: 'Home' }; }); },
       /* the language of home: then the figure of the grade, or back to the grown-ups' screen that opened it */
       track: function (t) { if (!guard()) return; set(function (st) { return { track: t, screen: st.from === 'Grownups' ? 'Grownups' : 'Ready', from: null }; }); },
       /* a lit unit's nights shown on the path to play again (in grade g, when given: from the sky), or tonight's again
-         (null); nothing is added to the grade's steps */
+         (null); nothing is added to the grade's steps. A unit of another grade than the one in play is shown in its
+         grade, and the path comes back to the grade in play when it is put down (viewFrom); tonight's own unit, or a
+         unit not lit, is no unit to reopen: the path of the grade in play, as it is */
       view: function (n, g) {
         if (!guard()) return;
         wake();
         set(function (st) {
-          var grade = g || st.grade || ORDER[0];
-          var out = { screen: 'Main', cur: null, game: null, walk: null, earned: null, from: null, view: n || null };
+          var home = st.viewFrom || st.grade || ORDER[0];
+          var out = { screen: 'Main', cur: null, game: null, walk: null, earned: null, from: null, view: null, viewFrom: null };
+          var grade = home;
+          if (n) {
+            var at = g || st.grade || ORDER[0];
+            var probe = Object.assign({}, st, out, { grade: at, view: n });
+            var tonight = (C.path(Object.assign({}, probe, { view: null }), at).unit || {}).n;
+            if (C.viewOf(probe, at) && (at !== home || tonight !== n)) {
+              grade = at;
+              out.view = n;
+              if (at !== home) out.viewFrom = home;
+            }
+          }
           if (grade !== st.grade) out.grade = grade;
-          var probe = Object.assign({}, st, out);
-          /* tonight's own unit, or one not lit: the path as it is */
-          if (out.view && (!C.viewOf(probe, grade) || (C.path(Object.assign({}, probe, { view: null }), grade).unit || {}).n === out.view)) out.view = null;
           return out;
         });
       },
       /* a step opened: a night or big star played again keeps the unit reopened (Back from it comes back there);
-         tonight's step puts it down */
+         tonight's step puts it down, and the grade it is in is the one in play then */
       open: function (id, game) {
         if (!guard()) return;
         wake();
@@ -1214,7 +1259,7 @@
           var s = C.session(id);
           var screen = s && s.kind === 'check' ? 'Check' : game ? (GAMES[game] || {}).screen || 'Tonight' : 'Tonight';
           var out = { cur: id, game: game || null, screen: screen, walk: null, earned: null };
-          if (!C.complete(st, s)) out.view = null;
+          if (!C.complete(st, s)) { out.view = null; out.viewFrom = null; }
           return out;
         });
       },
@@ -1246,8 +1291,8 @@
           /* a night played again: back to its games; there is nowhere new to walk */
           if (was) return { done: done, game: null, screen: 'Tonight', earned: earned };
           if (rest.length) return { done: done, game: rest[0], screen: 'Tonight', earned: earned };
-          var nx = C.after(id);
-          return { done: done, game: null, cur: null, screen: 'Main', earned: null, view: null, walk: { from: id, to: nx ? nx.id : null, at: C.now() } };
+          var nx = C.onward(Object.assign({}, st, { done: done }), id);
+          return { done: done, game: null, cur: null, screen: 'Main', earned: null, view: null, viewFrom: null, walk: { from: id, to: nx ? nx.id : null, at: C.now() } };
         });
       },
       /* the big star: one to three stars by the score; it always lights, a star is never taken away (the guard is
@@ -1263,8 +1308,8 @@
           if (!had || had.stars <= stars) checks[id] = { score: score, of: of, stars: stars };
           /* a big star played again was already lit: nothing new lights, back to the path */
           if (had) return { checks: checks, cur: null, game: null, screen: 'Main', walk: null };
-          var nx = C.after(id);
-          return { checks: checks, cur: null, game: null, screen: 'Shine', view: null, walk: { from: id, to: nx ? nx.id : null, at: C.now() } };
+          var nx = C.onward(Object.assign({}, st, { checks: checks }), id);
+          return { checks: checks, cur: null, game: null, screen: 'Shine', view: null, viewFrom: null, walk: { from: id, to: nx ? nx.id : null, at: C.now() } };
         });
       },
       walked: function () { set(function () { return { walk: null }; }); }

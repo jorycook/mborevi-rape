@@ -135,7 +135,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="width: 4px; height: 15px; border-radius: 2px; background: #2A1B3D; transform: scaleY(.7); transform-origin: 50% 100%; animation: tp-wave 520ms ease-in-out 260ms infinite"></div>
 </sc-if>
 <sc-if value="{{ ear.still }}" hint-placeholder-val="{{ true }}">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ ear.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ ear.arcs }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ ear.mute }}"/></svg>
 </sc-if>
 </div>
 </sc-if>
@@ -415,7 +415,8 @@ playing, finished,
 stars,
 starD: C.puffyD(66, 70, 62, 0.7),
 say,
-ear: { on: listen && !caught, wave: playingWord, still: !playingWord },
+/* with the voice off the speaker is crossed out */
+ear: { on: listen && !caught, wave: playingWord, still: !playingWord, arcs: app.voice === false ? 0 : 1, mute: app.voice === false ? 1 : 0 },
 canAsk: playing && listen,
 ask: () => { this.askN++; this.listenNow(); },
 bubble: {

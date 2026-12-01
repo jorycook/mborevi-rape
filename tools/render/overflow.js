@@ -11,8 +11,8 @@ const canvas = JSON.parse(fs.readFileSync(S + '/project/canvas.json', 'utf8'));
 const only = process.argv.slice(2);
 const SIZES = [[360, 560], [390, 664]];
 /* the screens visited in each window, through the App's own handlers (as a tap would), from 1.º grado with unit 1
-   lit */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Sky', 'Tonight', 'Grownups', 'Words'];
+   lit; 'Sky+units' is the sky with its sheet of units open («Jugar otra vez»), whose stars a child taps */
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Sky', 'Sky+units', 'Tonight', 'Grownups', 'Words'];
 const APP = `(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
   if (!k) return null; const stack = [el[k].stateNode.current]; const seen = new Set();
   while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n);
@@ -78,8 +78,9 @@ const MEASURE = `(() => {
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 5); st.home = 'g1'; C.store(st); });
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
       for (const screen of SCREENS) {
-        await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.go(${JSON.stringify(screen)}); })()`);
+        await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.go(${JSON.stringify(screen.split('+')[0])}); })()`);
         await p.waitForTimeout(700);
+        if (screen === 'Sky+units') { await p.locator('#frame button[aria-label^="Jugar otra vez"]').first().click(); await p.waitForTimeout(500); }
         const m = await p.evaluate(MEASURE);
         console.log(`${w}x${h} ${screen.padEnd(9)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}`);
       }

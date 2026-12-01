@@ -66,9 +66,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 /* The language spoken most at home picks the track, as the MEC's bilingual models do: Guarani first (L1, closest to
    Propuesta A) reads and writes Guarani from 1.º grado; Spanish first (Guarani L2, Propuesta B) listens and speaks
    before reading and writing; both (bilingual, Propuesta C) mixes them. The four chips are the four abilities of the
-   programs, as a child says them: the ones the track plays in the grade picked are lit, the others dashed. Preescolar
-   is oral on every track; with Guarani as a second language reading and writing join from 2.º grado; with Guarani at
-   home, or both, all four are played from 1.º grado (reading and writing first in the chips, for Guarani at home).
+   programs, as a child says them: the ones the track plays in the grade picked are lit (first), the others dashed.
+   Preescolar is oral on every track; with Guarani as a second language 1.º grado adds the vowels' letter game (Ahai)
+   to listening and speaking, and reading joins from 2.º grado; with Guarani at home, or both, all four are played from
+   1.º grado (reading and writing first in the chips, for Guarani at home).
    Opened from the grown-ups' screen, its back button and «Jaha!» go back there. On its own the artboard has «Más
    castellano» picked, the most common case in towns, and 1.º grado. */
 const ORDER = ['L1', 'L2', 'BI'];
@@ -88,7 +89,10 @@ const options = ORDER.map((k) => {
 const t = C.TRACKS[k];
 const on = k === pick;
 const first = g === 'pre' ? FIRST.L2 : FIRST[k];
-const many = g === 'pre' || (k === 'L2' && g === 'g1') ? 2 : 4;
+/* the abilities the track plays in the grade: all four, but in Preescolar (by ear) and in 1.º grado with Guarani as a
+   second language (by ear, and the vowels' letter game) */
+const plays = g === 'pre' ? ['ahendu', "añe'ẽ"] : k === 'L2' && g === 'g1' ? ['ahendu', "añe'ẽ", 'ahai'] : first;
+const order = first.filter((x) => plays.indexOf(x) >= 0).concat(first.filter((x) => plays.indexOf(x) < 0));
 return {
 es: t.es, short: t.short, model: t.model, note: t.note,
 pill: on ? '#FFF7EC' : '#FFE7A3',
@@ -97,8 +101,8 @@ dotO: on ? 1 : 0,
 border: on ? '3px solid #3B2418' : '2px solid #3B2418',
 bg: on ? '#FFD34E' : '#FFF7EC',
 shadow: on ? '0 4px 0 #3B2418' : 'none',
-skills: first.map((s, i) => {
-const lit = i < many;
+skills: order.map((s) => {
+const lit = plays.indexOf(s) >= 0;
 return { gn: C.SKILLS[s].gn, es: C.SKILLS[s].es, bg: lit ? (on ? '#FFF7EC' : '#FFE7A3') : 'transparent', border: lit ? '2px solid #3B2418' : '1.5px dashed #8F80E6', weight: lit ? 800 : 700 };
 }),
 pick: () => this.setState({ pick: k })

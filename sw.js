@@ -4,19 +4,37 @@
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
      its ?v=), and it answers only when the network does not answer at all: no connection.
    - A page that cannot be reached is answered with its copy; the start page ('./', which the home-screen icon opens,
-     or index.html, which a shared link may open) with the copy of either.
+     or index.html, which a shared link may open) is kept under both addresses at once, so that offline either one
+     opens the same version as the rest of the files.
    - The page hands over the files its first visit loaded before this worker was in charge (index.html does, once the
      app has started), so one visit is enough.
-   index.html asks for it once the app has started. Never delete this file: a browser keeps a worker whose file has
-   gone. To turn it off, publish the kill switch in its place (README, «Without a connection»). */
+   index.html asks for it once the app has started, and hands the list over again to each new worker that takes
+   charge. Never delete this file: a browser keeps a worker whose file has gone. To turn it off, publish the kill
+   switch in its place (README, «Without a connection»). CACHE may be renamed: the copies kept under the earlier name
+   come along to the new one before that name goes, so a phone is never left without them. */
 var CACHE = 'mborevi-rape-1';
 var PREFIX = 'mborevi-rape-';
 
-/* a new version takes over at once (it changes no answer the site gives), and old copies of an earlier scheme go */
+/* a new version takes over at once (it changes no answer the site gives); the copies kept under an earlier name come
+   along (each file this name has no copy of yet), then that name goes */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    var old = keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; });
+    return caches.open(CACHE).then(function (mine) {
+      return Promise.all(old.map(function (k) {
+        return caches.open(k).then(function (c) {
+          return c.keys().then(function (reqs) {
+            return Promise.all(reqs.map(function (r) {
+              return mine.match(r, { ignoreVary: true }).then(function (hit) {
+                if (hit) return null;
+                return c.match(r, { ignoreVary: true }).then(function (res) { if (res) return mine.put(r, res); });
+              }).catch(function () {});
+            }));
+          });
+        }).then(function () { return caches.delete(k); });
+      }));
+    });
   }).catch(function () {}).then(function () { return self.clients.claim(); }));
 });
 
@@ -27,9 +45,22 @@ function ours(url) { return url.indexOf(self.registration.scope) === 0; }
    page may not be answered with) */
 function good(res) { return !!res && res.status === 200 && res.type === 'basic' && !res.redirected; }
 
-/* the copy of an answer, kept: it replaces the file's earlier copy, whatever its address's ?v= */
+/* the start page, under either of its addresses ('./' or index.html, whatever their ?query): null for any other file */
+function startOf(url) {
+  var start = self.registration.scope, path = url.split('#')[0].split('?')[0];
+  return path === start || path === start + 'index.html' ? [start, start + 'index.html'] : null;
+}
+
+/* the copy of an answer, kept: it replaces the file's earlier copy, whatever its address's ?v=; the start page's
+   replaces the copies under both of its addresses */
 function keep(req, res) {
+  var both = startOf(req.url);
   return caches.open(CACHE).then(function (c) {
+    if (both) {
+      return Promise.all(both.map(function (u) {
+        return c.delete(u, { ignoreSearch: true, ignoreVary: true }).then(function () { return c.put(u, res.clone()); });
+      }));
+    }
     return c.delete(req, { ignoreSearch: true, ignoreVary: true }).then(function () { return c.put(req, res); });
   }).catch(function () {});
 }
@@ -42,10 +73,9 @@ function copy(req) {
     return c.match(req, { ignoreVary: true }).then(function (hit) {
       return hit || c.match(req, loose);
     }).then(function (hit) {
-      if (hit || req.mode !== 'navigate') return hit;
-      var start = self.registration.scope, path = req.url.split('#')[0].split('?')[0];
-      if (path !== start && path !== start + 'index.html') return hit;
-      return c.match(start, loose).then(function (h) { return h || c.match(start + 'index.html', loose); });
+      var both = startOf(req.url);
+      if (hit || req.mode !== 'navigate' || !both) return hit;
+      return c.match(both[0], loose).then(function (h) { return h || c.match(both[1], loose); });
     });
   });
 }

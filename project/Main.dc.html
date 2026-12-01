@@ -86,7 +86,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 <div aria-hidden="true" style="position: absolute; right: 16px; top: 97px; font-size: 12px; font-weight: 800; line-height: 1.2; color: {{ gate.ink }}; text-align: right; white-space: nowrap; pointer-events: none">{{ gate.label }}</div>
 <sc-if value="{{ mute.on }}" hint-placeholder-val="{{ false }}">
-<a href="Grownups.dc.html" onClick="{{ mute.go }}" aria-label="Voz apagada: abrir Para grandes para prenderla" style="position: absolute; right: 16px; top: 116px; height: 44px; display: flex; align-items: center">
+<a href="Grownups.dc.html" onClick="{{ mute.go }}" aria-label="Voz apagada: abrir Para grandes para prenderla" style="position: absolute; right: 16px; top: 106px; height: 64px; display: flex; align-items: center">
 <div style="height: 32px; box-sizing: border-box; padding: 0 12px 0 8px; border-radius: 16px; background: #FFF7EC; border: 2px solid #3B2418; display: flex; align-items: center; gap: 6px; color: #2A1B3D; font-size: 13px; font-weight: 800; white-space: nowrap">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFC2D4"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
 Voz apagada
@@ -95,7 +95,7 @@ Voz apagada
 </sc-if>
 
 <div style="position: absolute; left: 20px; top: 108px; width: 210px; display: flex; flex-direction: column; gap: 1px">
-<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ unitKicker }}</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ unitKicker }}<span lang="gn">{{ unitKickerGn }}</span></div>
 <sc-if value="{{ hasUnitGn }}" hint-placeholder-val="{{ true }}">
 <h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; color: #FFF7EC">{{ unitGn }}</h1>
 </sc-if>
@@ -144,7 +144,7 @@ Voz apagada
 <div style="font-size: 13px; font-weight: 800; color: #5C4E86">{{ card.gamesLabel }}</div>
 </div>
 </sc-if>
-<a href="{{ card.href }}" onClick="{{ card.go }}" style="height: 56px; border-radius: 28px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
+<a href="{{ card.href }}" onClick="{{ card.go }}" style="height: 58px; border-radius: 29px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="{{ card.btnLang }}" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">{{ card.btn }}</span>
 <span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ card.btnEs }}</span>
 </a>
@@ -161,9 +161,12 @@ Voz apagada
    With reduced motion he is simply on the next star. His tap area lies under the stars, so a tap where it meets
    tonight's star opens the night.
    A lit unit can be reopened (from the sky, or from the card when everything written has been played): the path then
-   shows that unit's stars to play again, Mborevi'i waits by its big star, and its card leads back to tonight's.
+   shows that unit's stars to play again, Mborevi'i waits by its big star, and its card leads back to tonight's. A unit
+   of another grade (from the sky) shows in its grade, only its own lit stars open, and the card leads back to
+   tonight's in the grade in play.
    On the top bar: the grade (it opens the sky), the stars, and the grown-ups' screen, which opens only after a
-   press-and-hold (the ring around it fills; let go once it is full), so that a child does not land there by chance.
+   press-and-hold (the ring around it fills, a third at a time with reduced motion; let go once it is full), so that a
+   child does not land there by chance.
    While the voice is off, a «Voz apagada» chip under it opens the grown-ups' screen at once.
    While the grade's next nights are being written, the card offers a grade with nights left to play (tpCourse.
    meanwhile: the child's own first), else to play this grade's nights again, else the sky.
@@ -186,7 +189,7 @@ const FACE = 'M-7 -1q2.6-3.6 5.2 0M1.8 -1q2.6-3.6 5.2 0M-3.6 4.6q3.6 3.6 7.2 0';
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { f: null, flip: false, pose: null, hold: false, full: false, hint: false };
+this.state = { f: null, flip: false, pose: null, hold: false, full: false, hint: false, part: 0 };
 this.timers = [];
 this.walkAt = null;
 }
@@ -199,15 +202,22 @@ componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeo
 holdStart() {
 if (this.state.hold) return;
 clearTimeout(this.holdT);
-this.setState({ hold: true, full: false, hint: false });
+this.setState({ hold: true, full: false, hint: false, part: 0 });
 this.holdT = setTimeout(() => { if (!this.gone) this.setState({ full: true }); }, HOLD_MS);
 this.timers.push(this.holdT);
+/* with reduced motion the ring does not slide: it fills a third at a time */
+if (this.still()) {
+this.parts = (this.parts || 0) + 1;
+const k = this.parts;
+[1, 2].forEach((n) => this.timers.push(setTimeout(() => { if (!this.gone && this.parts === k && this.state.hold) this.setState({ part: n }); }, n * HOLD_MS / 3)));
+}
 }
 holdEnd(open) {
 if (!this.state.hold) return;
 clearTimeout(this.holdT);
+this.parts = (this.parts || 0) + 1;
 const full = this.state.full;
-this.setState({ hold: false, full: false, hint: !full && open });
+this.setState({ hold: false, full: false, hint: !full && open, part: 0 });
 if (full && open && this.props.act) { this.props.act.go('Grownups'); return; }
 /* a short tap: the label under the icon says to hold it, for a moment */
 clearTimeout(this.hintT);
@@ -272,12 +282,15 @@ const field = C.starfield('main-' + g, 390, 40, 640, 64, [[0, 112, 300, 216]]);
 const pending = !!(app.walk && app.walk.to && this.walkAt !== app.walk.at);
 const moving = !!(app.walk && app.walk.to) && (pending || this.state.f != null);
 const dust = C.dust(band, 'dust-' + g, 170, 76);
+/* a unit of another grade reopened from the sky: only its own lit stars open (that grade's next night is not
+   tonight's: the card and Back lead back to the grade in play) */
+const visiting = !!(path.view && app.viewFrom && app.viewFrom !== g);
 let nowIx = -1;
 const stops = path.stops.map((st, i) => {
 const p = band.at(C.MAIN_STOPS[i]);
 const s = st.s;
 const done = s ? C.complete(app, s) : false;
-const isNow = !!(s && cur && s.id === cur.id);
+const isNow = !!(s && cur && s.id === cur.id) && !visiting;
 if (isNow) nowIx = i;
 let look = 'locked';
 let r = 17;
@@ -356,12 +369,14 @@ const units = C.units(g).length;
 const seen = path.view || 0;
 let card;
 if (seen) {
+/* tonight's night, in the grade in play (the one the unit was reopened from, when it is of another grade) */
+const tonight = visiting ? C.next(app, app.viewFrom) : cur;
 card = {
-kickerGn: '', kicker: 'JUGAR OTRA VEZ · UNIDAD ' + seen, kickerInk: '#6B4FD8',
+kickerGn: '', kicker: 'JUGAR OTRA VEZ · ' + (visiting ? meta.label.toUpperCase() + ' · ' : '') + 'UNIDAD ' + seen, kickerInk: '#6B4FD8',
 title: C.norm(unit.gn || unit.es), lang: unit.gn ? 'gn' : 'es',
 sub: 'Tocá una estrella encendida para jugarla otra vez.',
 hasGames: false, games: [], gamesLabel: '', gamesAria: '',
-btn: 'Jaha!', btnLang: 'gn', btnEs: cur ? 'Volver a esta noche' : 'Volver al camino',
+btn: 'Jaha!', btnLang: 'gn', btnEs: tonight ? 'Volver a esta noche' : 'Volver al camino',
 href: 'Main.dc.html', go: (e) => { if (act) { e.preventDefault(); act.view(null); } }
 };
 } else if (cur && cur.kind === 'night') {
@@ -418,7 +433,8 @@ cancel: () => this.holdEnd(false),
 click: (e) => { if (act) e.preventDefault(); },
 key: (e) => { if (!act || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); if (!e.repeat) this.holdStart(); },
 keyUp: (e) => { if (e.key === 'Enter' || e.key === ' ') this.holdEnd(true); },
-off: this.state.hold ? 0 : 151,
+/* held: the ring slides full in HOLD_MS; with reduced motion (no transition) it fills a third at a time */
+off: this.state.full ? 0 : this.state.hold ? (this.still() ? 151 - Math.round(151 * this.state.part / 3) : 0) : 151,
 ms: this.state.hold ? HOLD_MS + 'ms' : '160ms',
 o: this.state.hold ? 1 : 0,
 label: this.state.full ? 'Soltá para abrir' : this.state.hint ? 'Mantené apretado' : 'Para grandes',
@@ -434,7 +450,8 @@ gradeAria: meta.label + ', ' + sky.gn + ': ' + prog.lit + ' de ' + prog.total + 
 stars: String(app.stars != null ? app.stars : C.stars(app)),
 starsAria: (app.stars != null ? app.stars : C.stars(app)) + ' estrellas ganadas',
 starIcon: C.puffyD(10, 10.5, 8.6),
-unitKicker: 'UNIDAD ' + unit.n + ' DE ' + units + ' · ' + sky.gn.toUpperCase(),
+/* the unit's kicker: its place in Spanish, then the figure's name, marked as Guarani */
+unitKicker: 'UNIDAD ' + unit.n + ' DE ' + units + ' · ', unitKickerGn: sky.gn.toUpperCase(),
 hasUnitGn: !!unit.gn, unitGn: C.norm(unit.gn || ''), unitEs: unit.es || '',
 toSky: nav('Sky'),
 talk: !!(this.state.said && this.state.voiced),

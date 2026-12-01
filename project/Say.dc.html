@@ -163,7 +163,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    the friend's words: then he listens). Once the model of the child's own line has played to its end, the
    microphone bounces once. «Upéi» never waits for the microphone: it works once the line has played to its end, or
    at once when there is no clip that can play (the voice off: the line is marked, and the child's own line shows in
-   Mborevi'i's bubble). The microphone is for trying it out loud: one tap, a chime, and Mborevi'i listens, which ends
+   Mborevi'i's bubble); a line whose clip is still on its way (a slow line) is waited for as the voice waits for it,
+   until it has played or shows written instead, so that «Upéi» never turns off under the child's finger. The microphone is for trying it out loud: one tap, a chime, and Mborevi'i listens, which ends
    by itself (a tap ends it sooner) with a chime and «Iporãite!», said and written. Nothing is recorded or graded: the
    canvas grants no microphone and the app trusts the child. After the last line it becomes «Jaha!», with the star.
    On its own (silent): 1.º grado, unit 6, night 2: asking for permission, and the teacher's answer. */
@@ -266,9 +267,10 @@ const mine = !by;
 const step = mine ? st.step : 'ready';
 const key = 'w:' + C.fold(it.gn);
 const id = finished ? '' : (s ? s.id : '') + ':' + i;
-/* «Upéi» works once the line has played to its end, or at once when it has no clip that can play (no clip, the
-   voice off, no sound on the device), and on the child's own line once they have said it into the microphone */
-const can = () => { const now = this.state; return now.ok === id || !(S && S.has && S.has(key)) || (mine && now.step === 'heard'); };
+/* «Upéi» works once the line has played to its end (or showed written, its clip not coming in time), or at once when
+   it has no clip that can play (no clip, the voice off, no sound on the device), and on the child's own line once they
+   have said it into the microphone; a clip still on its way counts as one that can play */
+const can = () => { const now = this.state; return now.ok === id || !(S && S.has && (S.has(key) || (S.coming && S.coming(key)))) || (mine && now.step === 'heard'); };
 /* the line, now: by itself once it is in, or on «Ehendu» (which ends the microphone's listening, to hear the model).
    Once the model of the child's own line has played to its end, the microphone bounces once (not when the child has
    used it meanwhile, nor on the next line) */

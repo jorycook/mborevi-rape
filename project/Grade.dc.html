@@ -75,7 +75,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 8px; box-sizing: border-box; padding: 10px 14px 12px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0">
 <div style="display: flex; align-items: center; gap: 10px">
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
-<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ sel.kicker }}</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ sel.kicker }}<span lang="gn">{{ sel.kickerGn }}</span></div>
 <sc-if value="{{ sel.hasGn }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px; line-height: 1.15">{{ sel.gn }}</div></sc-if>
 </div>
 <svg viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" style="flex-shrink: 0">
@@ -146,7 +146,9 @@ const fig = C.figure(m.sky, 0);
 const written = C.writtenLine(m.code);
 const sel = {
 fig,
-kicker: (m.label + ' · ' + fig.gn).toUpperCase(),
+/* the grade in Spanish, then its figure's name, marked as Guarani */
+kicker: (m.label + ' · ').toUpperCase(),
+kickerGn: (fig.gn || '').toUpperCase(),
 gn: m.gn,
 hasGn: !!m.gn,
 can: C.canOf(m.code),

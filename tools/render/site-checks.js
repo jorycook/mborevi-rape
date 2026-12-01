@@ -195,14 +195,19 @@ async function slowH2(b0, pause) {
 /* A server of the repository that behaves as GitHub Pages does for caching (max-age, a strong ETag, 304), for the
    checks without a connection: set({ maxAge }) changes the time the browser may keep a file, set({ down: true }) drops
    every connection (no network at all, whatever asks: the page, its service worker or the browser), and
-   set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch). */
+   set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch), set({ hang: '/path' })
+   leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists when each ask
+   for the watched file came (set({ watch: '/path' }): its address with its query, and the time). */
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
-  const opts = { maxAge: 600, down: false, files: {} };
+  const opts = { maxAge: 600, down: false, files: {}, hang: '' };
+  const asks = [];
   const srv = http.createServer((req, res) => {
     if (opts.down) { req.socket.destroy(); return; }
     let u = decodeURIComponent(req.url.split('?')[0]);
+    if (opts.watch && u === opts.watch) asks.push({ url: req.url, at: Date.now() });
+    if (opts.hang && u === opts.hang) { opts.hang = ''; return; }
     if (u.endsWith('/')) u += 'index.html';
     const file = path.join(ROOT, u);
     if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
@@ -217,7 +222,7 @@ async function pagesLike() {
     res.end(body);
   });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
-  return { url: 'http://127.0.0.1:' + srv.address().port + '/', set: (o) => Object.assign(opts, o),
+  return { url: 'http://127.0.0.1:' + srv.address().port + '/', set: (o) => Object.assign(opts, o), asks: () => asks.slice(),
     close: () => { srv.closeAllConnections(); return new Promise((ok) => srv.close(ok)); } };
 }
 
@@ -1152,9 +1157,9 @@ async function pagesLike() {
       return false;
     };
     /* a new page on the site: what its screen shows once the app is there (or why there is no page) */
-    const visit = async (ctx) => {
+    const visit = async (ctx, at) => {
       const p = await ctx.newPage();
-      try { await p.goto(START, { waitUntil: 'load', timeout: 20000 }); } catch (e) { return { p, t: 'no page: ' + e.message.split('\n')[0] }; }
+      try { await p.goto(at || START, { waitUntil: 'load', timeout: 20000 }); } catch (e) { return { p, t: 'no page: ' + e.message.split('\n')[0] }; }
       let t = '';
       for (let i = 0; i < 40 && !/NOCHE|Epáy|No se pudo/.test(t); i++) { await p.waitForTimeout(300); t = await text(p); }
       return { p, t };
@@ -1248,6 +1253,91 @@ async function pagesLike() {
         }
         await ctx.close();
       }
+      {
+        /* the start page deployed again and seen through './' (the home-screen icon): without a connection, index.html
+           (a bookmark, a shared link) opens that same version too, not the one kept from the first visit. The browser's
+           own copies last 2 s here (they last ten minutes on GitHub Pages), so offline only the worker answers */
+        site.set({ files: {}, maxAge: 2 });
+        const ctx = await b.newContext(phone);
+        const { p } = await firstVisit(ctx);
+        await p.close();
+        const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('<title>', '<title data-deployed="two">');
+        site.set({ files: { '/index.html': index } });
+        await new Promise((ok) => setTimeout(ok, 3000));
+        const mark = (q) => q.evaluate(() => document.querySelector('title').getAttribute('data-deployed') || 'old').catch(() => 'no page');
+        const v5 = await visit(ctx, site.url);
+        const online = await mark(v5.p);
+        await copied(v5.p);
+        await v5.p.close();
+        await new Promise((ok) => setTimeout(ok, 3000));
+        await offline(ctx, true);
+        const marks = [];
+        for (const at of [START, site.url]) {
+          const v = await visit(ctx, at);
+          marks.push((await mark(v.p)) + (/NOCHE/.test(v.t) ? '' : ' (' + v.t.slice(0, 30) + ')'));
+          await v.p.close();
+        }
+        check('a start page deployed and seen online through \'./\' (the icon) is the one both addresses open without a connection', online === 'two' && marks.join(' ') === 'two two', 'online ' + online + ' | offline ' + marks.join(' | '));
+        await offline(ctx, false);
+        await ctx.close();
+      }
+      {
+        /* a new sw.js whose copies go under another name: the copies kept under the old name come along before it goes,
+           so the next visit without a connection still opens. The new worker is fetched from a page that is not the
+           app (README.md, which loads none of its files: only what came along can fill the new copies), and the
+           browser's own copies last 2 s here */
+        site.set({ files: {}, maxAge: 2 });
+        const ctx = await b.newContext(phone);
+        const { p } = await firstVisit(ctx);
+        await p.close();
+        const renamed = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').replace(/var CACHE = 'mborevi-rape-1';/, "var CACHE = 'mborevi-rape-2';");
+        site.set({ files: { '/sw.js': renamed } });
+        const side = await ctx.newPage();
+        await side.goto(site.url + 'README.md', { waitUntil: 'load' });
+        let names = [];
+        for (let i = 0; i < 40; i++) {
+          names = await side.evaluate(async () => {
+            const r = await navigator.serviceWorker.getRegistration();
+            if (r) await r.update().catch(() => {});
+            const out = []; for (const n of (await caches.keys()).filter((k) => k.indexOf('mborevi-rape-') === 0)) out.push(n + ':' + (await (await caches.open(n)).keys()).length); return out;
+          }).catch(() => []);
+          if (names.length === 1 && /^mborevi-rape-2:/.test(names[0])) break;
+          await side.waitForTimeout(500);
+        }
+        await side.close();
+        await new Promise((ok) => setTimeout(ok, 3000));
+        await offline(ctx, true);
+        const v7 = await visit(ctx);
+        check('a new sw.js with its copies under another name: they come along to the new name, and the next visit without a connection still opens on the path',
+          /NOCHE/.test(v7.t) && names.length === 1 && /^mborevi-rape-2:/.test(names[0]) && parseInt(names[0].split(':')[1], 10) >= 30, names.join(', ') + ' | ' + v7.t.slice(0, 60));
+        await v7.p.close();
+        await offline(ctx, false);
+        await ctx.close();
+        site.set({ files: {}, maxAge: 600 });
+      }
+      {
+        /* the worker in charge, and the grade's voice file hangs at the server: back online, it is asked for again at
+           once, at an address of its own (the worker may still hold the one that hangs) */
+        site.set({ files: {}, maxAge: 2 });
+        const ctx = await b.newContext(phone);
+        const { p } = await firstVisit(ctx);
+        await p.close();
+        await new Promise((ok) => setTimeout(ok, 3000));
+        site.set({ watch: '/project/tp-sound-pre.js', hang: '/project/tp-sound-pre.js' });
+        const v = await visit(ctx);
+        await v.p.waitForTimeout(2500);
+        const stalled = await v.p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => -1);
+        await ctx.setOffline(true); await v.p.waitForTimeout(300); await ctx.setOffline(false);
+        const back = Date.now();
+        let got = 0;
+        for (let i = 0; i < 40 && !got; i++) { await v.p.waitForTimeout(250); got = await v.p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => 0); }
+        const asks = site.asks();
+        const again = asks.length >= 2 ? asks[1].at - back : -1;
+        check('with the worker in charge, a voice file that hangs is asked for again as soon as the phone is back online (an address of its own)', !stalled && got > 0 && again >= 0 && again < 4000 && /r=2/.test(asks[1].url),
+          `${stalled} clips while it hung, ${got} after; asks: ${asks.map((a) => a.url.split('/').pop()).join(', ')}; again ${again} ms after`);
+        site.set({ watch: '', hang: '', maxAge: 600 });
+        await ctx.close();
+      }
     } finally {
       await site.close();
     }
@@ -1272,6 +1362,44 @@ async function pagesLike() {
     for (let i = 0; i < 30 && !/Epáy/.test(t2); i++) { await p.waitForTimeout(300); t2 = await screenText(p); }
     const same = await p.evaluate(() => window.__samePage === 1).catch(() => false);
     check('…and back online the app starts in place, without a reload', /Epáy/.test(t2) && same, t2.slice(0, 60) + ' | same page: ' + same);
+    await ctx.close();
+  }
+  {
+    /* both buttons tapped while offline (the slow note's, then the failure's): one wait for the connection, and back
+       online the app starts in place, not by a reload */
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
+    let hung = null;
+    await p.route('**/project/Meet.dc.html*', (route) => { if (!hung) { hung = route; return; } route.abort().catch(() => {}); });
+    await p.goto(SITE, { waitUntil: 'commit' });
+    await p.waitForSelector('#loading', { timeout: 10000 }).catch(() => {});
+    await p.evaluate(() => { window.__samePage = 1; });
+    for (let i = 0; i < 40 && !/lenta/.test(await screenText(p)); i++) await p.waitForTimeout(1000);
+    await ctx.setOffline(true);
+    await p.getByRole('button', { name: 'Probar de nuevo' }).first().click(); await p.waitForTimeout(500);
+    if (hung) await hung.abort().catch(() => {});
+    for (let i = 0; i < 30 && !/No se pudo/.test(await screenText(p)); i++) await p.waitForTimeout(500);
+    const t1 = await screenText(p);
+    await p.getByRole('button', { name: 'Probar de nuevo' }).first().click(); await p.waitForTimeout(500);
+    await p.unroute('**/project/Meet.dc.html*');
+    await ctx.setOffline(false);
+    let t2 = '';
+    for (let i = 0; i < 30 && !/Epáy/.test(t2); i++) { await p.waitForTimeout(300); t2 = await screenText(p).catch(() => ''); }
+    const same = await p.evaluate(() => window.__samePage === 1).catch(() => false);
+    check('…also when both «Probar de nuevo» (the slow note\'s, then the failure\'s) were tapped offline', /No se pudo/.test(t1) && /Epáy/.test(t2) && same, t1.slice(0, 40) + ' → ' + t2.slice(0, 30) + ' | same page: ' + same);
+    await ctx.close();
+  }
+  {
+    /* a line that answers nothing: the runtime's revalidation hangs; it is given up once nothing at all has come for
+       45 s, and the runtime then runs from its own <script> (a copy the browser keeps may answer it), instead of the
+       page staying on «cargando» */
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
+    await p.route('**/runtime/dc.js*', (route) => { if (route.request().resourceType() === 'fetch') return; route.continue().catch(() => {}); });
+    const t0 = Date.now();
+    await p.goto(SITE, { waitUntil: 'commit' });
+    let t = '';
+    for (let i = 0; i < 80 && !/Epáy/.test(t); i++) { await p.waitForTimeout(1000); t = await screenText(p).catch(() => ''); }
+    const secs = Math.round((Date.now() - t0) / 1000);
+    check('a revalidation of the runtime that never answers is given up after 45 s with nothing coming, and the app starts', /Epáy/.test(t) && secs >= 44, `${secs} s: ${t.slice(0, 50)}`);
     await ctx.close();
   }
 
@@ -1335,6 +1463,24 @@ async function pagesLike() {
     const off = await p.evaluate(() => ({ coming: window.tpSound.pending('pre'), words: window.__due.filter((k) => /^w:/.test(k)) }));
     freeOff();
     check('with the voice off, a word due while its grade\'s voice file is still coming shows at once, without waiting for it', off.coming && off.words.length >= 1, JSON.stringify(off));
+    await p.unroute('**/project/tp-sound-pre.js*');
+    /* Build and Letters too: a round's word whose grade's file comes after the 9 s the voice waits for it shows written
+       meanwhile (Letters: no word, its letter is the question), and plays when the file comes */
+    for (const [g, id, game] of [['g2', 'g2u01n1', 'build'], ['g1', 'g1u02n1', 'letters']]) {
+      await p.evaluate(({ g, id }) => { localStorage.clear(); const C = window.tpCourse; const s = C.sample(g, 'L2', C.sessions(g).findIndex((x) => x.id === id)); s.home = g; C.store(s); }, { g, id });
+      let free; const late = new Promise((ok) => { free = ok; });
+      await p.route(`**/project/tp-sound-${g}.js*`, async (route) => { await late; route.continue().catch(() => {}); });
+      await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(800);
+      await p.evaluate(`(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer')); const stack = [el[k].stateNode.current]; const seen = new Set(); while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n); const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) { s.act.open(${JSON.stringify(id)}, ${JSON.stringify(game)}); return; } if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); } })()`);
+      await p.waitForTimeout(12000);
+      const before = await p.evaluate(() => window.__played.filter((x) => /^w:/.test(x[0])).length);
+      const at = Date.now();
+      free(); await p.waitForTimeout(3000);
+      const after = await p.evaluate((at) => window.__played.filter((x) => /^w:/.test(x[0]) && x[1] >= at).map((x) => x[0]), at);
+      const st = await p.evaluate(APPSTATE);
+      check(`${game === 'build' ? 'Build' : 'Letters'}: a round\'s word whose voice file comes 12 s late (after the 9 s wait) plays when the file comes`, st && st.screen === (game === 'build' ? 'Build' : 'Letters') && !before && after.length >= 1, (st && st.screen) + ' | before the file: ' + before + ' | after: ' + after.join(', '));
+      await p.unroute(`**/project/tp-sound-${g}.js*`);
+    }
     await ctx.close();
   }
 
@@ -1376,22 +1522,26 @@ async function pagesLike() {
   }
 
   // 37. loading: every board is asked for at once, before App's own text has come; meanwhile the page shows Mborevi'i
-  //     asleep on the moon and a bar that fills; the first word card loads no latin-ext font (ĩ, ũ and ỹ come from the
-  //     small Vietnamese file); the share text says the app is free and needs no account
+  //     asleep on the moon and a bar that fills as the files come, one by one (here App and the engine's scripts, which
+  //     every board needs, are held back, as on a slow line where they come last: the bar still moves with the boards);
+  //     the first word card loads no latin-ext font (ĩ, ũ and ỹ come from the small Vietnamese file); the share text
+  //     says the app is free and needs no account
   {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     const asked = []; let appAt = 0; const t0 = Date.now();
     p.on('request', (r) => { const m = /project\/([A-Za-z]+)\.dc\.html/.exec(r.url()); if (m) asked.push([m[1], Date.now() - t0]); });
-    await p.route('**/project/App.dc.html*', async (route) => { await new Promise((ok) => setTimeout(ok, 1500)); appAt = Date.now() - t0; route.continue(); });
+    await p.route('**/project/App.dc.html*', async (route) => { await new Promise((ok) => setTimeout(ok, 2500)); appAt = Date.now() - t0; route.continue(); });
+    await p.route(/\/project\/tp-(course|grades|pics|sky)\.js/, async (route) => { await new Promise((ok) => setTimeout(ok, 2500)); route.continue(); });
     const fonts = [];
     p.on('request', (r) => { if (/\.woff2/.test(r.url())) fonts.push(r.url().split('/').pop()); });
-    await p.goto(SITE, { waitUntil: 'commit' }); await p.waitForTimeout(900);
+    await p.goto(SITE, { waitUntil: 'commit' }); await p.waitForTimeout(1500);
     const shown = await p.evaluate(() => { const l = document.getElementById('loading'); const bar = document.getElementById('bar'); return { pic: !!(l && l.querySelector('svg')), bar: bar ? bar.style.width : '' }; });
     await p.waitForSelector('text=Epáy', { timeout: 30000 });
+    await p.unroute(/\/project\/tp-(course|grades|pics|sky)\.js/);
     const early = asked.filter((x) => x[1] < appAt).map((x) => x[0]);
     const all = [...new Set(asked.map((x) => x[0]))];
     check('every board is asked for at once, before App\'s own text has come', all.length >= 21 && early.length === all.length, `${early.length} of ${all.length} before App came at ${appAt} ms`);
-    check('while it loads: Mborevi\'i asleep on the moon, and a bar that fills', shown.pic && /%$/.test(shown.bar) && parseInt(shown.bar, 10) > 0, JSON.stringify(shown));
+    check('while it loads: Mborevi\'i asleep on the moon, and a bar that fills as the files come (past half with the boards in, the engine still on its way)', shown.pic && /%$/.test(shown.bar) && parseInt(shown.bar, 10) >= 50 && parseInt(shown.bar, 10) < 100, JSON.stringify(shown));
     await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500);
     await clickName(p, 'link', /Jaha, vamos/);
     await clickName(p, 'button', /^1\.º grado/);
@@ -1420,6 +1570,19 @@ async function pagesLike() {
     await holdGrownups(p, 1700);
     const st3 = await appState(p);
     check('…a short press does not either; a hold of 1.5 s opens it', st2.screen === 'Main' && st3.screen === 'Grownups', st2.screen + ' then ' + st3.screen);
+    /* with reduced motion the ring does not slide: it is empty when pressed, then fills a third at a time */
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await clickName(p, 'link', /Volver al camino/);
+    const ring = () => p.evaluate(() => { const c = document.querySelector('#frame a[aria-label^="Para grandes"] svg[width="52"] circle'); return c ? Math.round(parseFloat(getComputedStyle(c).strokeDashoffset)) : null; });
+    const r = await p.locator('#frame a[aria-label^="Para grandes"]').first().boundingBox();
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await p.mouse.down();
+    await p.waitForTimeout(250); const o1 = await ring();
+    await p.waitForTimeout(600); const o2 = await ring();
+    await p.waitForTimeout(950); const o3 = await ring();
+    await p.mouse.up(); await p.waitForTimeout(700);
+    const st4 = await appState(p);
+    check('…with reduced motion its ring is empty when pressed and fills a third at a time, and the hold still opens the screen', o1 === 151 && o2 > 0 && o2 < 151 && o3 === 0 && st4.screen === 'Grownups', [o1, o2, o3].join(' → ') + ' | ' + st4.screen);
     await ctx.close();
     const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-ext-'));
     fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
@@ -1460,6 +1623,11 @@ async function pagesLike() {
     await clickName(p, 'link', /¡Vamos!/);
     const speakers = await p.locator('#frame button[aria-label^="Ehendu:"]').count();
     check('voice off: the path shows «Voz apagada», and tonight\'s words no speaker', chip === 1 && speakers === 0, `chip ${chip}, word buttons ${speakers}`);
+    /* in a game, the listen button's speaker is crossed out, and says so */
+    await clickName(p, 'link', /^Jaha!/);
+    const meet = await p.evaluate(() => { const b = [...document.querySelectorAll('#frame button')].find((x) => /Voz apagada/.test(x.getAttribute('aria-label') || '')); const x = b && b.querySelector('path[d^="M16 9l5 6"]'); return { aria: b ? b.getAttribute('aria-label') : '', cross: x ? getComputedStyle(x).opacity : '' }; });
+    check('…and in a game the listen button\'s speaker is crossed out (Meet)', /^Voz apagada/.test(meet.aria) && meet.cross === '1', JSON.stringify(meet));
+    await p.goBack(); await p.waitForTimeout(800);
     await clickName(p, 'link', /Volver al camino/);
     await clickName(p, 'link', /Voz apagada/);
     const st = await appState(p), t = await frameText(p);
@@ -1510,6 +1678,10 @@ async function pagesLike() {
     await seeded(p, `const s = C.sample('g5', 'L2', 0); s.home = 'g5'; return s;`);
     const t3 = await frameText(p);
     check('…and for a child whose own grade is still being written (5.º grado), the nearest written grade below it', /Mientras tanto, jugá en 2\.º grado/.test(t3), (t3.match(/Mientras tanto[^.]*\./) || [''])[0]);
+    /* a 2.º grado child with everything written of 2.º grado played: 1.º grado, closer to their age, before Preescolar */
+    await seeded(p, `const s = C.sample('g2', 'L1', C.sessions('g2').filter((x) => x.ready).length); s.home = 'g2'; return s;`);
+    const t4 = await frameText(p);
+    check('…and a 2.º grado child whose own grade has nothing left to play, the nearest grade below with nights left (1.º grado, not Preescolar)', /Mientras tanto, jugá en 1\.º grado/.test(t4), (t4.match(/Mientras tanto[^.]*\./) || [''])[0]);
     await ctx.close();
   }
 
@@ -1531,16 +1703,23 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 42. a lit unit reopened from the sky's card: the path shows its nights to play again; Back from a night played again
-  //     comes back to it, then to tonight's unit, then leaves; «Volver a esta noche» puts it down too
+  // 42. a lit unit reopened from the sky («Jugar otra vez», then its star in the sheet of the grade's units): the path
+  //     shows its nights to play again; Back from a night played again comes back to it, then to tonight's unit, then
+  //     leaves; «Volver a esta noche» puts it down too. A unit of another grade (Preescolar, from 1.º grado) shows in
+  //     its grade, and «Volver a esta noche», the phone's Back and a reload all lead back to 1.º grado's tonight. Each
+  //     unit's star in the sheet is at least 64 px of the drawing
   {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.goto('about:blank');
     await seeded(p, `const s = C.sample('g1', 'L2', 9); s.home = 'g1'; return s;`);
     await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
+    await clickName(p, 'button', /^Jugar otra vez/);
+    const sizes = await p.evaluate(() => { const fr = document.getElementById('frame'); const s = +(/scale\(([0-9.]+)\)/.exec(fr.style.transform) || [0, 1])[1];
+      return [...fr.querySelectorAll('[role="dialog"] button')].map((e) => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) / s; }); });
+    check('the sky\'s «Jugar otra vez» opens a sheet of the grade\'s units, each lit one a target of 64 px or more', sizes.length >= 2 && sizes.every((x) => x >= 63.5), sizes.map((x) => Math.round(x)).join(', '));
     await clickName(p, 'button', /^Unidad 1, [^:]*: jugar otra vez/);
     const st1 = await appState(p), t1 = await frameText(p);
-    check('a lit unit\'s star in the sky\'s card reopens its nights on the path', st1.screen === 'Main' && st1.view === 1 && /JUGAR OTRA VEZ · UNIDAD 1/.test(t1) && /Volver a esta noche/.test(t1), st1.screen + ' view ' + st1.view);
+    check('a lit unit\'s star in the sky\'s sheet reopens its nights on the path', st1.screen === 'Main' && st1.view === 1 && /JUGAR OTRA VEZ · UNIDAD 1/.test(t1) && /Volver a esta noche/.test(t1), st1.screen + ' view ' + st1.view);
     await clickName(p, 'link', /Noche 1 de la unidad 1: hecha/);
     const st2 = await appState(p);
     await p.goBack(); await p.waitForTimeout(800);
@@ -1552,11 +1731,38 @@ async function pagesLike() {
       [st2.screen, st3.screen + ':' + st3.view, st4.screen + ':' + st4.view, p.url()].join(' → '));
     await p.goForward(); await p.waitForTimeout(1500);
     await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
+    await clickName(p, 'button', /^Jugar otra vez/);
     await clickName(p, 'button', /^Unidad 2, [^:]*: jugar otra vez/);
     await clickName(p, 'link', /Volver a esta noche/);
     const st5 = await appState(p);
     await p.goBack(); await p.waitForTimeout(900);
     check('…«Volver a esta noche» shows tonight\'s unit, and Back then leaves', st5.screen === 'Main' && !st5.view && p.url() === 'about:blank', st5.screen + ':' + st5.view + ' → ' + p.url());
+    /* a unit of another grade: Preescolar's units 1 to 3 lit, tonight in 1.º grado's unit 3 */
+    await p.goForward(); await p.waitForTimeout(1500);
+    await seeded(p, `const P = C.sessions('pre'), G = C.sessions('g1'); const a = C.sample('pre', 'L2', P.findIndex((s) => s.unit === 4));
+      const s = C.sample('g1', 'L2', G.findIndex((s) => s.unit === 3)); Object.assign(s.done, a.done); Object.assign(s.checks, a.checks); s.home = 'g1'; return s;`);
+    const tonight = await p.evaluate(`(() => { const C = window.tpCourse; return C.next(${APPSTATE}, 'g1').id; })()`);
+    const pre = async (n) => {
+      await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
+      await clickName(p, 'button', /^Preescolar/);
+      await clickName(p, 'button', /^Jugar otra vez/);
+      await clickName(p, 'button', new RegExp('^Unidad ' + n + ', [^:]*: jugar otra vez'));
+    };
+    const at = (st) => st.screen + ' ' + st.grade + (st.view ? ' unit ' + st.view : '') + (st.viewFrom ? ' from ' + st.viewFrom : '');
+    await pre(2);
+    const v1 = await appState(p), t6 = await frameText(p), k6 = await kept(p);
+    await clickName(p, 'link', /Volver a esta noche/);
+    const v2 = await appState(p);
+    check('a Preescolar unit reopened from 1.º grado shows in Preescolar; «Volver a esta noche» goes back to 1.º grado\'s tonight, and the grade kept stays 1.º grado',
+      v1.grade === 'pre' && v1.view === 2 && /JUGAR OTRA VEZ · PREESCOLAR · UNIDAD 2/.test(t6) && k6.grade === 'g1' && v2.grade === 'g1' && !v2.view && (await p.evaluate(`window.tpCourse.next(${APPSTATE}, 'g1').id`)) === tonight,
+      at(v1) + ' (kept ' + k6.grade + ') → ' + at(v2));
+    await pre(1);
+    await p.goBack(); await p.waitForTimeout(900);
+    const v3 = await appState(p);
+    await pre(3);
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    const v4 = await appState(p);
+    check('…the phone\'s Back from it, and a reload, lead to 1.º grado\'s tonight too', v3.screen === 'Main' && v3.grade === 'g1' && !v3.view && v4.screen === 'Main' && v4.grade === 'g1' && !v4.view, at(v3) + ' | after a reload: ' + at(v4));
     await ctx.close();
   }
 
@@ -1633,6 +1839,28 @@ async function pagesLike() {
     const safari = await visit(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => false, configurable: true }); }, frameText);
     const other = await visit(null, frameText);
     check('Safari on an iPhone: the first screen says to add the app to the home screen first; other browsers do not', /agregá la app a la pantalla de inicio/.test(safari) && !/pantalla de inicio/.test(other), (safari.match(/En iPhone[^.]*\./) || ['?'])[0]);
+    /* the note fits between the title's line and the start button, asleep and awake, also on a small phone */
+    const boxes = async (p) => p.evaluate(() => {
+      const fr = document.getElementById('frame'), s = +(/scale\(([0-9.]+)\)/.exec(fr.style.transform) || [0, 1])[1], top = fr.getBoundingClientRect().top;
+      const at = (el) => { const r = el.getBoundingClientRect(); return [Math.round((r.top - top) / s), Math.round((r.bottom - top) / s)]; };
+      const note = fr.querySelector('[role="note"]'), sub = [...fr.querySelectorAll('div')].find((d) => !d.children.length && /^El camino del tapir/.test(d.textContent.trim()));
+      const btn = [...fr.querySelectorAll('a')].find((a) => /Epáy|Jaha/.test(a.getAttribute('aria-label') || ''));
+      return note && sub && btn ? { sub: at(sub), note: at(note), btn: at(btn) } : null;
+    });
+    const fits = (m) => !!m && m.note[0] >= m.sub[1] && m.note[1] <= m.btn[0];
+    const placed = [];
+    for (const [w, h] of [[390, 844], [360, 560]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+      await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => false, configurable: true }); });
+      const p = await ctx.newPage();
+      await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+      const asleep = await boxes(p);
+      await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500);
+      const awake = await boxes(p);
+      placed.push([w + 'x' + h, asleep, awake]);
+      await ctx.close();
+    }
+    check('…and the note overlaps neither the line above it nor the button below, asleep and awake (390×844, 360×560)', placed.every((x) => fits(x[1]) && fits(x[2])), JSON.stringify(placed));
     const icon = await visit(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }); }, async (p) => {
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('g1', 'L2', 5)); });
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);

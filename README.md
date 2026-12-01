@@ -54,7 +54,8 @@ night. Each unit ends with its big star, a quiz.
   letter games, the key that goes next rings); nothing is lost. The other pictures are words the child has met
   (tonight's first), and never two drawings that look alike.
 - **Words come back.** The big star of a unit asks one word (two from a grade's third unit on) of the grade's earlier
-  units whose big star is lit, never with a picture already asked.
+  units whose big star is lit, never with a picture already asked nor a word the unit teaches too, and shows it among
+  pictures of its own unit, so that it is not the one picture from elsewhere.
 - **A new game at every play.** Rounds, options, cards and the big star's questions change each time a game is
   played, and stay put while it is played.
 - **Motion.** One vocabulary of animations (`tests/keyframes.css`; `tests/test-keyframes.js` checks every board uses
@@ -65,13 +66,16 @@ night. Each unit ends with its big star, a quiz.
 - **Small sounds** that are not a voice answer each tap (right, wrong, a pair, a star), also with the synthetic voice
   turned off.
 - **The child's own grade** is the one chosen at the start; it moves on when a grade whose stars are all lit is left for
-  a later one. In the sky of grades a tap on a grade only picks it (the card below names it) and «Jaha!» goes there;
-  the child's own grade is marked «tu grado». A grade whose nights are still being written offers the child's own
-  grade meanwhile, else the lowest grade with nights left to play (the nearest one below, when the child's own grade is
-  itself still being written), else to play its own nights again, so the big button never sends a child round in a
-  circle; the sky picks the next grade only while it has nights to play.
-- **Playing a unit again.** The sky's card shows the grade's units as stars: a lit one reopens that unit's nights on
-  the path, to play again, without adding steps; the card and Back lead back to tonight's.
+  a later one (not for a grade below it played meanwhile). In the sky of grades a tap on a grade only picks it (the
+  card below names it) and «Jaha!» goes there; the child's own grade is marked «tu grado». A grade whose nights are
+  still being written offers the child's own grade meanwhile, else the nearest grade below it with nights left to play
+  (a 2.º grado child goes to 1.º grado before Preescolar), else the lowest one that has, else to play its own nights
+  again, so the big button never sends a child round in a circle; the sky picks the next grade only while it has
+  nights to play.
+- **Playing a unit again.** In the sky, «Jugar otra vez» on the card of a grade with lit units opens a sheet of its
+  units, one big star each: a lit one reopens that unit's nights on the path, to play again, without adding steps; the
+  card and Back lead back to tonight's. A unit of another grade shows in its grade, and they lead back to tonight's in
+  the grade in play, which stays the one kept.
 - **For grown-ups («Para grandes»).** The people icon on the path opens their screen only after a press-and-hold of
   about a second and a half (its ring fills; letting go once it is full opens it; a tap says to hold it), so a child
   does not land there by chance. It says what the program asks for and what the app does, how much of the grade is
@@ -80,8 +84,9 @@ night. Each unit ends with its big star, a quiz.
   app; the code, the voice's licence, the version, where to report a mistake in the Guarani) and a link to «Palabras
   para practicar»: the words and dialogue lines of the nights played, latest unit first, with their meaning and a
   button that plays the clip (a word still waiting for approval says «sin voz todavía»), and three tips on saying
-  them. While the voice is off, the path shows «Voz apagada» (a tap opens the grown-ups' screen) and tonight's words
-  show no speaker.
+  them. While the voice is off, the path shows «Voz apagada» (a tap opens the grown-ups' screen), tonight's words show
+  no speaker, and in the games the listen buttons' speaker is crossed out (a tap shows the word written, for a grown-up
+  to say).
 
 ## Play it online
 
@@ -120,15 +125,16 @@ What the site adds to the boards:
     grown-ups' screen says its progress is kept there.
 - **The phone's Back does what the screen's own back or close button does**: a game → tonight's games → the path, and a
   game or big star that is over keeps its star (a big star lit for the first time shows Shine, its celebration, first).
-  A unit reopened on the path goes back to tonight's, and the language of home changed from the grown-ups' screen goes
-  back there. On the path and the first screen it leaves the site. The page keeps one browser history entry per step
+  A unit reopened on the path goes back to tonight's (in the grade in play, for a unit of another grade), and the
+  language of home changed from the grown-ups' screen goes back there. On the path and the first screen it leaves the site. The page keeps one browser history entry per step
   back (the big star has two, so that Back on its end stops on Shine), added only by a tap, because Chrome's Back skips
   entries a page adds without one.
 - **When something fails**, the page says so in Spanish and offers to try again.
   - A screen that cannot load stops the start with «No se pudo abrir la app»: «Revisá la conexión a internet» when a
     request did not come through, «Probá de nuevo en un rato» when the fault is the app's own (a file the site answers
     with an error, a mistake in the code). «Probar de nuevo» loads the page again; without a connection, where a reload
-    would land on the browser's own error page, it waits for the connection and then tries again in place.
+    would land on the browser's own error page, it waits for the connection and then tries again in place (once, also
+    when the slow note's button and the failure's were both tapped).
   - A screen that breaks while playing shows «Algo no salió bien»; «Volver a empezar» draws the app again from what is
     already loaded (offline too) and goes back to the path. If it breaks again at once, «Empezar de cero» is offered.
     It does not erase the saved progress: it sets it aside (under `mborevi-rape-aside`) and the app starts from the
@@ -138,14 +144,18 @@ What the site adds to the boards:
     of the app open at the time starts over too.
   - A slow connection is told apart from a failure: a download is only given up after 45 s in which nothing arrives for
     any of the page's downloads (on a slow line they come one after another, and a weak signal can pause), and after
-    25 s the page says it is still loading. A download of the page's own files that breaks off is asked for again.
+    25 s the page says it is still loading. A download of the page's own files that breaks off is asked for again. The
+    runtime's own check for a newer version is given up the same way, so a line that answers nothing at all ends in the
+    message above, or in the app from what the browser keeps, not in an endless «cargando».
   - Meanwhile the page shows Mborevi'i asleep on the moon, as on the first screen, with a bar that fills as the files
-    come. Every board the app shows is asked for at once, as soon as the runtime runs (the list `BOARDS` in
-    `index.html`; `tests/test-boards.js` checks it is the boards `App.dc.html` imports), not in three waves.
+    come (a step as each of the page's own files arrives). Every board the app shows is asked for at once, as soon as
+    the runtime runs (the list `BOARDS` in `index.html`; `tests/test-boards.js` checks it is the boards `App.dc.html`
+    imports), not in three waves.
   - A grade's voice file (`project/tp-sound-<grade>.js`) is fetched with its version in its address (`?v=`, written
     by `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips. A download of it
     that brings nothing for a minute is given up and asked for again, and one that failed is asked for again as soon as
-    the phone is back online. (The canvas loads it by name, as a plain script.)
+    the phone is back online, each time at an address of its own (`&r=2`…), which a download still hanging in the
+    service worker cannot hold up. (The canvas loads it by name, as a plain script.)
 - **On iPhones the silent switch does not mute the voice**: the page says it plays media (`navigator.audioSession`, or a
   silent `<audio>` on older iPhones), only once a clip can actually be heard, since media playback stops other music.
 - **Sharing the link** shows a picture of the app (`site/og.png`), and the browser tab and the home screen get its icon
@@ -165,10 +175,12 @@ on the path where the child left off, with the voice of the grade in play. `sw.j
   always runs what `main` has now: **a deploy reaches everyone at their next visit with a connection**, as before.
 - It keeps a copy of each good answer (one per file, in the browser's Cache Storage) and answers with the copy only
   when the network does not answer at all. A page that cannot be reached gets its copy; the start page (`./`, which
-  the icon opens, or `index.html`) gets the copy of either.
+  the icon opens, or `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
 - `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the
-  first visit loaded before it was in charge. Opened from the home screen, the page also asks the browser to keep the
-  site's data when the phone runs short of space (`navigator.storage.persist()`).
+  first visit loaded before it was in charge, and again to each new worker that takes charge. A new `sw.js` whose
+  copies go under another name carries the earlier copies over before that name goes. Opened from the home screen,
+  the page also asks the browser to keep the site's data when the phone runs short of space
+  (`navigator.storage.persist()`).
 - A file never loaded with a connection (another grade's voice) is not there offline: that grade's words show
   written.
 
@@ -209,7 +221,10 @@ Both are private until you share them from claude.ai.
 | 3.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
 There are 128 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. 23 more are held
-back until a person approves them on the listening page.
+back until a person approves them on the listening page. The check has since become stricter (see [Making the voice
+clips](#making-the-voice-clips)): judged by it on their stored transcripts, 23 of the 128 would not pass (among them
+four of the five words the nasal-vowel night asks by ear: *pytã*, *ñe'ẽ*, *pytũ*, *tapỹi*). They stay in the app until
+the clips are made again with the new check.
 
 ## Layout
 
@@ -290,9 +305,13 @@ node tests/test-keyframes.js
 still without a voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and
 that no round puts look-alike pictures side by side (against a list of its own, so a group taken out of
 `C.LOOKALIKE` is caught). It checks 1.º grado's order too: the alphabet unit second, nothing to read before it on any
-track, progress kept from before the move still on the same lessons; that BI builds words as often as L2; that how a
-night was played (by ear or reading) is kept with it and counted by it; that the letter game is never given by ear
-with fewer than two words heard; and the big star's review words.
+track, progress kept from before the move still on the same lessons, and the tapir walking past steps already done
+once the moved unit's big star lights; that BI builds words as often as L2; that how a night was played (by ear or
+reading) is kept with it and counted by it; that the letter game is never given by ear with fewer than two words
+heard; the big star's review words (also on a big star played again with every unit lit: only words of the units
+before it, never one the unit teaches too); «Mientras tanto» (the nearest grade below the child's own with nights
+left); a unit of another grade reopened from the sky (Back and «Volver a esta noche» lead back to the grade in play,
+which is the one kept); and a word due while its voice file is still coming (kept written however long, then played).
 
 ```bash
 node tests/test-ear.js
@@ -301,8 +320,9 @@ node tests/test-ear.js
 `test-ear.js` plays Pick, the big star, YesNo, Catch, Say and the letter game as the boards deal them, on every night
 heard by ear and over a few plays, and checks that every round asked by ear has a clip, that a child who does not read
 yet is never given a round to read while a word of the night can be heard, that Say's listen button shows only on a
-line with a clip, and that the big star brings back one or two words of the grade's earlier units, never a picture
-already asked.
+line with a clip, that «Upéi» does not turn off under the child's finger while a line's clip is still coming, and that
+the big star brings back one or two words of the grade's earlier units, never a picture already asked, among pictures
+of the word's own unit.
 
 ```bash
 node tests/test-clips.js
@@ -331,17 +351,21 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
   (360×560 and 390×664), each screen's scale, its smallest text and the controls whose tap area is under 64 px of the
   drawing.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
-  tools/render/walk-site.js` does the same through the site's start page.
+  tools/render/walk-site.js` does the same through the site's start page. Both exit with code 1 when the walk stops
+  (or cannot start) or the page throws an error.
 - `node tools/render/site-checks.js` checks what the site adds: progress kept (also across lessons put in, taken out
   and renamed, with two copies of the app open, and in a browser that keeps nothing), the phone's Back (also with
   Chrome's own Back button, through a small test extension), short windows and phones held sideways, a screen that
   fails to load or breaks, «Empezar de cero», a slow connection (also one that sends the boards one after another,
-  over HTTP/2), no connection at all (a second visit, a reload, a deploy, the kill switch, «Probar de nuevo»), a voice
-  file late, stalled or with a damaged clip, the loading screen, the fonts a first visit loads, no JavaScript, the
-  iPhone's silent switch (simulated), the share tags, the grown-ups' press-and-hold (also held by touch, with the
-  browser's own Back), «Voz apagada», the child's own grade and the sky's pick then «Jaha!», a grade still being
-  written and everything written played, a unit reopened and Back from it, the language of home changed from the
-  grown-ups' screen, «Palabras para practicar», the iPhone advice. It takes fifteen to twenty minutes. It runs its
+  over HTTP/2), no connection at all (a second visit, a reload, a deploy, the start page under either address, a new
+  `sw.js` whose copies go under another name, the kill switch, «Probar de nuevo», also tapped twice), a line that
+  answers nothing, a voice file late (in Meet, Build and Letters), stalled (also with the service worker in charge) or
+  with a damaged clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's
+  silent switch (simulated), the share tags, the grown-ups' press-and-hold (also held by touch, with the browser's own
+  Back, and with reduced motion), «Voz apagada» and the crossed-out speakers, the child's own grade and the sky's pick
+  then «Jaha!», a grade still being written and everything written played, a unit reopened from the sky's sheet and
+  Back from it (also a unit of another grade), the language of home changed from the grown-ups' screen, «Palabras para
+  practicar», the iPhone advice (and that it covers nothing). It takes fifteen to twenty minutes. It runs its
   checks without a connection on a server of its own, which serves the repository as GitHub Pages does.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
@@ -359,8 +383,10 @@ which go in `tools/hf/` (git ignores it).
 
 The check (`judge` in `make_sound.py`) judges each word of a clip on its own, against the limit for its length (none
 wrong up to 4 letters, a fifth up to 12, a quarter beyond), so a short word inside a phrase (*Che akã*) counts as
-much as alone. The nasal vowels (ã ẽ ĩ õ ũ ỹ, and g̃) are letters of their own (*pytũ* heard «pytu» fails); every
-puso of the text must be heard; a word of up to 6 letters must keep its first letter (*kamby* heard «hamby» fails).
+much as alone. The nasal vowels (ã ẽ ĩ õ ũ ỹ, and g̃) are letters of their own (*pytũ* heard «pytu» fails), and a
+word of up to 6 letters must keep them (*tapỹi* heard «tapýi» fails, though one letter in five is within its limit);
+every puso of the text must be heard; a word of up to 6 letters must keep its first letter (*kamby* heard «hamby»
+fails).
 What it forgives is the recognizer's own spelling: the acute accent, its spacing (a break where the text has a puso
 stands for it), *c* for *k*, a puso before a vowel at the start of a word or between two vowels («po'apy» for
 *poapy*, «he'ẽ» for *Héẽ*), and one vowel for the same vowel ending a word and starting the next («ikatúpa guapy»). A

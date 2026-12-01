@@ -236,8 +236,10 @@ const bang = (t) => (/[!?…]$/.test(t) ? t : t + '!');
 /* the round's word, now: by itself as the round opens, on «Ehendu», after a wrong key, and once it is built */
 const id = finished ? '' : sid + ':' + r;
 const key = 'w:' + C.fold(w.gn);
+/* the word can be heard: it has a clip (here, or still on its way: C.listen plays it once it comes, and the bubble
+   writes it only once it is built) and the voice is on */
 const canHear = !!w.gn && C.voiced(w) && app.voice !== false;
-const listen = () => { this.heardIn = id; if (S && S.has && S.has(key)) C.listen(this, key); };
+const listen = () => { this.heardIn = id; if (canHear) C.listen(this, key); };
 this.roundId = id;
 this.listenNow = listen;
 /* after two misses on this box, one key not used yet with the syllable that goes there rings */
@@ -267,7 +269,7 @@ this.beep('right');
 this.setState({ got: g2, used: now.used.concat([j]), bad: null, done: complete, boxMiss: 0 });
 if (complete) {
 /* the word built: Mborevi'i says it while its syllables are read out */
-if (S && S.has && S.has(key)) listen();
+listen();
 this.timers.push(setTimeout(() => {
 const later = this.state;
 if (later.r !== r || later.finished) return;

@@ -92,7 +92,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 <sc-if value="{{ c.showSound }}" hint-placeholder-val="{{ false }}">
 <div aria-hidden="true" style="width: 76px; height: 76px; box-sizing: border-box; border-radius: 38px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center">
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ c.wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ c.wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a2 }}"/></svg>
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ c.wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ c.wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ c.wave.mute }}"/></svg>
 </div>
 </sc-if>
 </button>
@@ -273,7 +273,8 @@ size: Math.min(26, Math.floor(96 / (0.6 * lw))) + 'px',
 bg: got ? '#B8F0E0' : up ? '#FFF7EC' : '#2E2272',
 shadow: got ? '0 4px 0 #3B2418' : up ? '0 3px 0 #3B2418' : '0 3px 0 #120B3B',
 anim: got ? (turn ? turn + ', ' : '') + 'tp-yes 420ms cubic-bezier(.2,.8,.2,1) 240ms' : turn || 'none',
-wave: { arcs: wave ? 0 : 1, bars: wave ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+/* with the voice off a sound card's speaker is crossed out */
+wave: { arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0, mute: app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 off: got ? 'true' : 'false',
 aria: got ? 'Par encontrado: ' + c.w.gn : up ? (c.kind === 'word' ? 'Palabra: ' + c.w.gn : c.kind === 'sound' ? 'Sonido, carta ' + (k + 1) : 'Dibujo: ' + c.w.es) : 'Carta ' + (k + 1) + ', boca abajo',
 flip: flip(k)

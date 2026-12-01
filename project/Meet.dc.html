@@ -86,7 +86,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-if>
 <button type="button" onClick="{{ listen }}" aria-label="{{ card.listenAria }}" style="margin-top: 2px; height: 56px; box-sizing: border-box; padding: 0 20px; border-radius: 28px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">Ehendu</span>
 <span style="font-size: 13px; font-weight: 800; color: #2A1B3D">Escuchá</span>
 </button>
@@ -225,6 +225,7 @@ const again = !!(s && ((app.done || {})[s.id] || {}).meet);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* a word playing: the speaker's bars move (still under reduced motion) and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;
+const quiet = app.voice === false;
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
 const filled = finished ? n - 1 : i - 1;
@@ -244,11 +245,12 @@ size: len > 16 ? '28px' : len > 10 ? '34px' : '42px',
 hasSyl: readers && w.syl && w.syl.length > 1,
 syl: (w.syl || []).map((t) => ({ t })),
 sylAria: 'Sílabas: ' + (w.syl || []).join(', '),
-listenAria: 'Ehendu, escuchá: ' + w.gn,
+listenAria: (quiet ? 'Voz apagada. Mostrar la palabra escrita: ' : 'Ehendu, escuchá: ') + w.gn,
 /* each card comes in the same way (a and b take turns, so that the motion starts again) */
 anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
 },
-wave: { arcs: talk ? 0 : 1, bars: talk ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+/* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
+wave: { arcs: talk || quiet ? 0 : 1, bars: talk ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 talk,
 nudge: !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 bubble: { on: st.said && !st.voiced && !finished, text: w.gn },

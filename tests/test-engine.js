@@ -251,7 +251,117 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
     const dark = Object.assign({}, st, { checks: {} });
     if (C.reviewWords(dark, g, u.n, false).length) problems.push(C.checkId(g, u.n) + ': review words from units whose big star is not lit');
     if (C.reviewWords(st, g, u.n, false).every((w) => mine.has(w.gn))) problems.push(C.checkId(g, u.n) + ': every review word is also one of the unit\'s own');
+    /* the big star played again with every unit lit (reopened from the sky): still only words of the units before it,
+       never one this unit teaches too (nor its picture), each with the unit it comes from */
+    const lit = C.sample(g, 'L2', 999);
+    const pics = new Set(C.unitWords(g, u.n).map((w) => w.pic || w.gn));
+    [true, false].forEach((oral) => C.reviewWords(lit, g, u.n, oral).forEach((w) => {
+      if (!before.has(w.gn) || !(w.unitN < u.n)) problems.push(C.checkId(g, u.n) + ' played again, every unit lit: a review word not from an earlier unit: ' + w.gn + ' (unit ' + w.unitN + ')');
+      if (mine.has(w.gn) || pics.has(w.picKey)) problems.push(C.checkId(g, u.n) + ': a review word (or its picture) that this unit teaches too: ' + w.gn);
+      if (!C.unitWords(g, w.unitN).some((x) => C.norm(x.gn) === w.gn)) problems.push(C.checkId(g, u.n) + ': a review word whose unit is not the one given: ' + w.gn + ' (unit ' + w.unitN + ')');
+    }));
   }));
+}
+
+/* ---------- where the tapir walks once a step is done: the next step not done yet ---------- */
+{
+  /* progress kept before the alphabet unit moved up to unit 2 (it was unit 7): units 1, 3 to 6 lit, the alphabet
+     unit's nights done but not its big star; once it is lit, he walks to the next step to play, not into unit 3 */
+  const all = C.sample('g1', 'L2', 999);
+  let state = Object.assign(C.fresh(), { started: true, grade: 'g1', home: 'g1', track: 'L2', screen: 'Main', done: {}, checks: {} });
+  C.sessions('g1').forEach((s) => {
+    if (s.unit >= 7) return;
+    if (s.kind === 'check') { if (s.unit !== 2) state.checks[s.id] = all.checks[s.id]; } else state.done[s.id] = all.done[s.id];
+  });
+  const H = C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); });
+  const ach = C.next(state, 'g1');
+  state.cur = ach.id; H.checked(5, 5);
+  const nx = C.next(state, 'g1');
+  if (ach.id !== C.checkId('g1', 2) || !state.walk || !nx || state.walk.to !== nx.id) problems.push('after the alphabet unit\'s big star (progress from before it moved), the walk goes to ' + (state.walk && state.walk.to) + ', not to the next step to play, ' + (nx && nx.id));
+  /* and as usual: a night finished walks to the next one */
+  state = Object.assign(C.fresh(), { started: true, grade: 'pre', home: 'pre', track: 'L2', screen: 'Main' });
+  const first = C.sessions('pre')[0];
+  state.cur = first.id; C.gamesFor(first, 'L2').forEach((k) => H.finish(k));
+  if (!state.walk || state.walk.to !== C.sessions('pre')[1].id) problems.push('a night finished does not walk to the next night: ' + JSON.stringify(state.walk));
+}
+
+/* ---------- «Mientras tanto»: the child's own grade, else the nearest written grade below it with nights left ---------- */
+{
+  const g2 = C.sample('g2', 'L1', 999);
+  const two = Object.assign({}, g2, { grade: 'g2', home: 'g2' });
+  if ((C.meanwhile(two, 'g2') || {}).code !== 'g1') problems.push('a 2.º grado child with 1.º grado left to play is sent to ' + (C.meanwhile(two, 'g2') || {}).code + ' meanwhile, not to 1.º grado');
+  const g1 = C.sample('g1', 'L1', 999);
+  const both = Object.assign({}, two, { done: Object.assign({}, g1.done, g2.done), checks: Object.assign({}, g1.checks, g2.checks) });
+  if ((C.meanwhile(both, 'g2') || {}).code !== 'pre') problems.push('with 1.º grado all played, a 2.º grado child is sent to ' + (C.meanwhile(both, 'g2') || {}).code + ', not to Preescolar');
+  const pre = C.sample('pre', 'L1', 0);
+  if ((C.meanwhile(Object.assign({}, pre, { home: 'pre' }), 'g9') || {}).code !== 'pre') problems.push('a grade still being written does not offer the child\'s own grade (Preescolar) meanwhile');
+}
+
+/* ---------- a unit of another grade reopened from the sky: the path comes back to the grade in play ---------- */
+{
+  window.__tpSite = { key: 'tp-test' };
+  const P = C.sessions('pre'), G = C.sessions('g1');
+  const a = C.sample('pre', 'L2', P.findIndex((s) => s.unit === 4)), b = C.sample('g1', 'L2', G.findIndex((s) => s.unit === 3));
+  let state = Object.assign(C.fresh(), b, { done: Object.assign({}, a.done, b.done), checks: Object.assign({}, a.checks, b.checks), grade: 'g1', home: 'g1', screen: 'Main', started: true });
+  /* each tap a moment after the one before (a second tap within 400 ms is taken for the same tap) */
+  const realNow = Date.now; let t = realNow();
+  Date.now = () => (t += 500);
+  const H = C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); });
+  const tonight = C.next(state, 'g1').id;
+  H.view(2, 'pre');
+  if (state.grade !== 'pre' || state.view !== 2 || state.viewFrom !== 'g1' || C.depth(state) !== 1) problems.push('a Preescolar unit reopened from 1.º grado: ' + JSON.stringify({ grade: state.grade, view: state.view, viewFrom: state.viewFrom, depth: C.depth(state) }));
+  C.store(state);
+  const kept = JSON.parse(STORE['tp-test'] || 'null');
+  if (!kept || kept.grade !== 'g1') problems.push('while a unit of another grade is reopened, the record keeps that grade: ' + (kept && kept.grade));
+  H.back();
+  if (state.grade !== 'g1' || state.view || state.viewFrom || C.next(state, 'g1').id !== tonight) problems.push('Back from a Preescolar unit reopened from 1.º grado does not lead to 1.º grado\'s tonight: ' + JSON.stringify({ grade: state.grade, view: state.view, viewFrom: state.viewFrom }));
+  H.view(3, 'pre');
+  H.view(1, 'pre');
+  if (state.viewFrom !== 'g1' || state.view !== 1) problems.push('another unit of the same grade reopened forgets the grade in play: ' + state.viewFrom);
+  H.view(null);
+  if (state.grade !== 'g1' || state.view || state.viewFrom) problems.push('«Volver a esta noche» from a Preescolar unit does not lead back to 1.º grado: ' + state.grade);
+  /* a grade played meanwhile, below the child's own, does not move the child's own grade back */
+  const preAll = C.sample('pre', 'L2', 999);
+  state = Object.assign({}, state, { grade: 'pre', view: null, viewFrom: null, home: 'g2', done: Object.assign({}, state.done, preAll.done), checks: Object.assign({}, state.checks, preAll.checks) });
+  H.grade('g1');
+  if (state.home !== 'g2') problems.push('a grade below the child\'s own, left once it shines, moves the child\'s own grade to ' + state.home);
+  Date.now = realNow;
+  delete window.__tpSite;
+  Object.keys(STORE).forEach((k) => delete STORE[k]);
+}
+
+/* ---------- a word due while its voice file is still coming: written meanwhile, however long, and played once in ---------- */
+{
+  const S = window.tpSound, was = { has: S.has, coming: S.coming, play: S.play, unlock: S.unlock, ms: S.ms };
+  const realSet = global.setTimeout, realClear = global.clearTimeout, realNow = Date.now;
+  const queue = []; let now = 1e12;
+  global.setTimeout = (fn, ms) => { queue.push({ fn, at: now + (ms || 0) }); return queue.length; };
+  global.clearTimeout = () => {};
+  Date.now = () => now;
+  const run = (until) => { while (true) { queue.sort((x, y) => x.at - y.at); const t = queue[0]; if (!t || t.at > until) break; queue.shift(); now = t.at; t.fn(); } now = until; };
+  let inAt = now + 40000;
+  const played = [];
+  S.unlock = () => true;
+  S.has = () => now >= inAt;
+  S.coming = () => now < inAt;
+  S.play = (k) => { played.push(k); return true; };
+  S.ms = () => 600;
+  const board = { state: { said: false, voiced: false }, setState(x) { this.state = Object.assign({}, this.state, x); } };
+  C.listen(board, 'w:maitei');
+  run(now + 30000);
+  const written = board.state.said && !board.state.voiced && !played.length;
+  run(now + 15000);
+  if (!written || played.join() !== 'w:maitei') problems.push('a word due 40 s before its voice file comes is not kept written and then played: written ' + written + ', played ' + played.join());
+  /* a board that moved on meanwhile (said turned off) plays nothing when the file comes */
+  played.length = 0; inAt = now + 20000;
+  const board2 = { state: { said: false, voiced: false }, setState(x) { this.state = Object.assign({}, this.state, x); } };
+  C.listen(board2, 'w:maitei');
+  run(now + 5000);
+  board2.setState({ said: false });
+  run(now + 30000);
+  if (played.length) problems.push('a word whose board moved on is played when its voice file comes');
+  Object.assign(S, was);
+  global.setTimeout = realSet; global.clearTimeout = realClear; Date.now = realNow;
 }
 
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');

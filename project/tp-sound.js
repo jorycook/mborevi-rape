@@ -287,10 +287,13 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"223871e3a7
      - On the site (window.__tpSite) it is fetched, with the file's version in its address (window.__tpSoundHashes,
        written by tools/audio/voiced.js), so that a copy the browser keeps never lags behind the index of the clips. A
        download that brings nothing for a minute, counting the page's other downloads (on a slow line they share it and
-       come one after another), is given up and asked for again at once.
+       come one after another), is given up and asked for again at once. Each ask after the first has an address of its
+       own (&r=2, 3…): a download given up here can still hang in the site's service worker, which would hold the next
+       one at the same address behind it.
      - Elsewhere (the design canvas, which serves its files by name) it is a plain <script>.
      A file that failed is asked for again at the next screen that wants it, and as soon as the phone is back online. */
   var asked = {};       /* each file asked for: 'coming', then 'in' (none while it is not asked, or after a failure) */
+  var tries = {};       /* how many times each file has been asked for on the site */
   var wanted = {};      /* each file a screen has wanted, by its grade: asked for again when the phone is back online */
   var loads = {};       /* each download under way on the site: its abort switch and when it last brought something */
   var STALL = 60000;
@@ -355,7 +358,11 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"223871e3a7
     var tags = document.getElementsByTagName('script');
     for (var i = 0; i < tags.length; i++) { var s = tags[i].getAttribute('src') || ''; if (/(^|\/)tp-sound\.js$/.test(s)) base = s.replace(/tp-sound\.js$/, ''); }
     var v = (window.__tpSoundHashes || {})[f];
-    if (window.__tpSite && typeof fetch === 'function') return fetchFile(f, base + f + (v ? '?v=' + v : ''), grade);
+    if (window.__tpSite && typeof fetch === 'function') {
+      var n = tries[f] = (tries[f] || 0) + 1;
+      var q = [v ? 'v=' + v : '', n > 1 ? 'r=' + n : ''].filter(Boolean).join('&');
+      return fetchFile(f, base + f + (q ? '?' + q : ''), grade);
+    }
     var el = document.createElement('script');
     el.async = true;
     el.src = base + f;

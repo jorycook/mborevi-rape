@@ -49,7 +49,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ field.sparks }}" fill="#FFF6DD" style="animation: tp-tw 2.4s .8s ease-in-out infinite"/>
 </svg>
 
-<div style="position: relative; margin-top: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #CFC6FF; text-align: center">{{ kicker }}</div>
+<div style="position: relative; margin-top: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #CFC6FF; text-align: center">{{ kicker }}<span lang="gn">{{ kickerGn }}</span></div>
 <h1 lang="gn" style="margin: 0; position: relative; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.05; text-align: center; animation: tp-pop-big 520ms ease-out">{{ title }}</h1>
 <div style="position: relative; margin-top: 2px; font-size: 15px; font-weight: 700; color: #E4DDFF; text-align: center; max-width: 320px; line-height: 1.4">{{ sub }}</div>
 
@@ -156,7 +156,9 @@ const next = C.nextGrade(g);
 const nm = next ? C.meta(next) : null;
 return {
 field: C.starfield('shine-' + g, 390, 30, 760, 80),
-kicker: (meta.gn ? meta.label + ' · ' + meta.gn : meta.label).toUpperCase(),
+/* the grade in Spanish, then its Guarani name, marked as Guarani */
+kicker: (meta.gn ? meta.label + ' · ' : meta.label).toUpperCase(),
+kickerGn: (meta.gn || '').toUpperCase(),
 title: all ? fig.gn + ' omimbi!' : "Vy'apavẽ!",
 sub: all ? '¡Encendiste todas las estrellas de ' + fig.gn + '! Terminaste ' + meta.label + '.' : '¡Felicitaciones! Se encendió una estrella de ' + fig.gn + '.',
 fig,

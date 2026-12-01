@@ -24,13 +24,32 @@ class Judge(unittest.TestCase):
         self.assertTrue(v['lost_nasal'])
         self.fails('Pytã', 'pyta')
 
+    def test_a_nasal_vowel_heard_oral_fails_a_word_of_up_to_six_letters(self):
+        # tapỹi has 5 letters: one wrong would be within its limit, but it is the nasal the nasal night asks for
+        for text, heard in (('Tapỹi', 'tapýi'), ('Mokõi', 'mokoi'), ('Ovetã', 'oveta')):
+            v = self.fails(text, heard)
+            self.assertTrue(v['lost_nasal'])
+            self.assertEqual(v['bad'], [])
+        v = self.fails('Eipe\'amína ovetã', "eipe'amína oveta")
+        self.assertTrue(v['lost_nasal'])
+
     def test_a_nasal_vowel_heard_oral_in_a_longer_word_is_one_letter_wrong_and_more_takes_are_made(self):
-        # tapỹi has 5 letters: one wrong is within its limit, but the take lost a nasal, so takes 4 to 6 are made
-        # (in the review's run, takes 1 and 2 were heard «tapỹi»)
-        v = ms.judge('Tapỹi', 'tapýi')
+        # a word of 13 letters may have one wrong, its nasal too; takes 4 to 6 are still made for the nasal
+        v = ms.judge("Mbo'ehára, chepytyvõmína.", "mbo'ehára chepytyvomína")
         self.assertTrue(v['ok'] and v['lost_nasal'])
-        self.assertTrue(ms.keep_trying(3, 5, v))
-        self.assertFalse(ms.done(5, v))
+        self.assertTrue(ms.keep_trying(3, 22, v))
+        self.assertFalse(ms.done(22, v))
+
+    def test_a_word_heard_without_its_nasal_on_every_take_ends_excluded(self):
+        # six takes of tapỹi, each heard «tapýi»: the best of them still fails, so the clip is held (not in the app)
+        best, n = None, 0
+        while best is None or ms.keep_trying(n, ms.size('Tapỹi'), best):
+            v = ms.judge('Tapỹi', 'tapýi')
+            n += 1
+            if ms.better(v, best):
+                best = v
+        self.assertEqual(n, 6)
+        self.assertFalse(best['ok'])
 
     def test_a_puso_the_recognizer_adds_between_vowels_does_not_count(self):
         self.passes('Héẽ', "he'ẽ")

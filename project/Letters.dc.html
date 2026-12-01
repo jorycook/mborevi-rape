@@ -159,7 +159,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    it comes back once «Eha'ã jey» has been said. By ear (1.º grado with Guarani as a second language) only the words
    that can be heard are asked (tpCourse.letterWords; the night's games never give this game by ear with fewer than
    two). For a child who reads, a word with no voice yet has no «Ehendu» (a written stand-in would give the answer
-   away), and its place stays empty so that the keys do not move. The rounds come in a new order at every play (the
+   away), nor has any word while the voice is off, and its place stays empty so that the keys do not move. A word
+   whose clip is still on its way (a slow line) plays when it comes, if its round is still open. The rounds come in a new order at every play (the
    vowel keys stay in the alphabet's order), and the rule above them never shows a word of the night. Letters are
    counted as a reader sees them: mb, nd, ch and the puso are one letter each. A screen reader hears the word spelled,
    with the empty space, and the keys say «nasal» or «con puso» out loud. The right key bounces and its letter lands
@@ -261,9 +262,11 @@ const right = st.right;
    once it is answered */
 const id = finished ? '' : (s ? s.id : '') + ':' + r;
 const key = 'w:' + C.fold(w.gn);
-const voiced = !!w.gn && C.voiced(w);
+/* a word that can be heard: it has a clip (here, or still on its way: C.listen plays it once it comes) and the voice
+   is on */
+const voiced = !!w.gn && C.voiced(w) && app.voice !== false;
 const listen = () => { this.heardIn = id; C.listen(this, key); };
-const replay = () => { if (voiced && S && S.has && S.has(key)) listen(); };
+const replay = () => { if (voiced) listen(); };
 this.roundId = id;
 this.listenNow = replay;
 const advance = () => {

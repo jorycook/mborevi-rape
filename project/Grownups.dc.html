@@ -81,15 +81,17 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 14px; font-weight: 800; color: #5C4E86; line-height: 1.3">Se parece a la {{ track.model }} del MEC</div>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">{{ track.note }}</div>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">En la escuela, la lengua materna de cada niño se identifica con el Test de Competencia Lingüística antes de empezar a leer y escribir.</div>
-<a href="Home.dc.html" onClick="{{ toHome }}" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">Cambiar la lengua de casa</a>
+<a href="Home.dc.html" onClick="{{ toHome }}" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">Cambiar la lengua de casa</a>
 </section>
 
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LA VOZ</h2>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Mborevi'i dice las palabras con una voz sintética del guaraní, hecha por computadora (MMS-TTS de Meta). Puede sonar distinta de una persona: lo mejor es que un grande las diga también.</div>
-<button type="button" onClick="{{ voice.toggle }}" aria-pressed="{{ voice.pressed }}" style="align-self: flex-start; min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: {{ voice.bg }}; color: #2A1B3D; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
+<button type="button" onClick="{{ voice.toggle }}" aria-pressed="{{ voice.pressed }}" style="align-self: flex-start; min-height: 64px; margin: -10px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
+<div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: {{ voice.bg }}; color: #2A1B3D; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="{{ voice.wave }}"/></svg>
 <span>Voz sintética: {{ voice.label }}</span>
+</div>
 </button>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Los juegos de escuchar necesitan la voz. Sin ella, Mborevi'i muestra la palabra escrita.</div>
 <sc-if value="{{ voice.oral }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 800; color: #8A3F00; line-height: 1.4">{{ voice.where }} se juega de oído: con la voz apagada, un grande tiene que decir cada palabra en voz alta.</div></sc-if>
@@ -129,11 +131,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; background: #EDE6FF; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">SOBRE MBOREVI RAPE</h2>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">No es una app oficial del MEC: es un proyecto independiente y de código abierto. Es gratis, no pide cuenta, y lo jugado no sale de este aparato.</div>
-<a href="https://github.com/jorycook/mborevi-rape" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">El código de la app</a>
+<a href="https://github.com/jorycook/mborevi-rape" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">El código de la app</a>
 <div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.45">Voz: MMS-TTS guaraní de Meta AI (Pratap et al., 2023), licencia CC BY-NC 4.0: solo uso no comercial.</div>
-<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">La licencia CC BY-NC 4.0</a>
+<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">La licencia CC BY-NC 4.0</a>
 <sc-if value="{{ about.hasMade }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Versión publicada el {{ about.made }}.</div></sc-if>
-<a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</a>
+<a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</a>
 </section>
 
 </div>

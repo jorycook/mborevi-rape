@@ -148,21 +148,47 @@
      tests/test-boards.js checks that this is the list of boards App.dc.html imports, directly or through another. */
   var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick',
     'Pairs', 'Build', 'Say', 'Letters', 'Story', 'YesNo', 'Catch', 'Check', 'Shine', 'Mborevi'];
-  /* the loading picture (Mborevi'i asleep on the moon), whose bar fills as React, the runtime and each board come in;
-     kept, so that a try again in place shows it once more */
+  /* the loading picture (Mborevi'i asleep on the moon), whose bar fills as the page's own files come in, one step each
+     as it arrives (React's two, the runtime, the boards and the engine's scripts, not the voice files): on a slow line
+     they come one after another, and the bar moves with them. Without a way to see the files arrive (an old browser),
+     a step when React, the runtime and each board with what it imports is in. Kept, so that a try again in place shows
+     it once more */
   var loading = document.getElementById('loading'), bar = document.getElementById('bar'), note = null;
+  var SCRIPTS = ['tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js', 'tp-sound.js'];
+  var byFile = false, came = {}, lastByte = Date.now();
   var steps = 0, total = 2 + BOARDS.length;
-  function step() { steps = Math.min(total, steps + 1); if (bar) bar.style.width = Math.round(100 * steps / total) + '%'; }
+  function show() { if (bar) bar.style.width = Math.round(100 * Math.min(total, steps) / total) + '%'; }
+  function step() { if (!byFile) { steps++; show(); } }
+  try {
+    if (typeof PerformanceObserver === 'function' && (PerformanceObserver.supportedEntryTypes || []).indexOf('resource') >= 0) {
+      new PerformanceObserver(function (list) {
+        lastByte = Date.now();
+        list.getEntries().forEach(function (r) {
+          var path = String(r.name).split('#')[0].split('?')[0];
+          if (!/\/(runtime\/(vendor\/)?[^\/]+\.js|project\/[^\/]+\.(dc\.html|js))$/.test(path) || /tp-sound-[^\/]*\.js$/.test(path) || came[path]) return;
+          came[path] = 1;
+          steps++;
+          show();
+        });
+      }).observe({ type: 'resource', buffered: true });
+      byFile = true;
+      total = 3 + BOARDS.length + SCRIPTS.length;
+    }
+  } catch (e) { byFile = false; }
   /* «Probar de nuevo»: the page is loaded again. Without a connection a reload would land on the browser's own error
      page, so the page waits for the connection instead: then a start that failed is tried again in place, and one
-     still loading is loaded again (unless the app has started meanwhile) */
-  var failed = false;
+     still loading is loaded again (unless the app has started meanwhile). Only one wait at a time: a second button
+     tapped meanwhile (the slow note's, then the failure's) waits with the first one */
+  var failed = false, waiting = false;
   function retry(p, b) {
     if (navigator.onLine !== false) { location.reload(); return; }
     b.disabled = true;
     p.textContent = 'No hay conexión a internet. La app se abre sola cuando vuelva.';
+    if (waiting) return;
+    waiting = true;
     var back = function () {
       window.removeEventListener('online', back);
+      waiting = false;
       if (failed) again();
       else if (!started) location.reload();
     };
@@ -218,8 +244,9 @@
     frame.textContent = '';
     if (note && note.parentNode) note.parentNode.removeChild(note);
     note = null;
-    steps = 0;
-    if (bar) bar.style.width = '0';
+    /* what came already stays in the bar; without the files seen, it starts again */
+    steps = byFile ? Object.keys(came).length : 0;
+    show();
     frame.appendChild(loading);
     clearTimeout(slow);
     slow = setTimeout(slowNote, 25000);
@@ -228,14 +255,34 @@
   /* the runtime is revalidated before it runs, as the boards and their scripts are, so after a deploy a returning
      visitor gets the new one and not a copy the browser may keep for ten minutes (React's version never changes). A
      runtime the site answers with an error is the site's fault, not the connection's; a download that does not come
-     through is left to the <script>, which asks again. Its text goes into the app's version mark (DC.build): read
-     again from the browser's cache when this download did not come through */
+     through is left to the <script>, which asks again (a copy the browser keeps may answer it), and so is one that
+     hangs: it is given up, as the boards' are, once nothing at all has come for 45 s (a line that answers nothing).
+     Its text goes into the app's version mark (DC.build): read again from the browser's cache when this download did
+     not come through */
   var runtimeText = '';
   function fetchRuntime() {
-    return fetch('runtime/dc.js', { cache: 'no-cache' }).then(function (r) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var since = Date.now(), dog = ctl ? setInterval(function () { if (Date.now() - Math.max(since, lastByte) >= 45000) ctl.abort(); }, 1000) : 0;
+    var done = function () { clearInterval(dog); };
+    /* its text, read as it comes: each piece counts as progress */
+    var read = function (r) {
+      if (!r.body || typeof r.body.getReader !== 'function' || typeof TextDecoder !== 'function') return r.text();
+      var reader = r.body.getReader(), dec = new TextDecoder('utf-8'), parts = [];
+      var pump = function () {
+        return reader.read().then(function (got) {
+          since = Date.now();
+          if (got.done) { parts.push(dec.decode()); return parts.join(''); }
+          parts.push(dec.decode(got.value, { stream: true }));
+          return pump();
+        });
+      };
+      return pump();
+    };
+    return fetch('runtime/dc.js', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      since = Date.now();
       if (!r.ok) { var e = new Error('runtime/dc.js answered ' + r.status); e.answered = true; throw e; }
-      return r.text().then(function (t) { runtimeText = t; });
-    }).catch(function (e) { if (e && e.answered) throw e; });
+      return read(r).then(function (t) { runtimeText = t; });
+    }).then(done, function (e) { done(); if (e && e.answered) throw e; });
   }
   var runtime = fetchRuntime();
   /* React's two files: one that did not come through is asked for once more (a drop on a weak line); one that still
@@ -318,20 +365,25 @@
      answer. It is asked for once the app has started, so that it never slows the start, and handed the files this
      visit loaded before it was in charge, so that one visit is enough. Opened from the home screen, the browser is
      also asked to keep the site's data (the progress, the copies) when the phone runs short of space. */
-  var handed = false;
+  var handed = null, watching = false;
   function keepOffline() {
     try {
       var sw = navigator.serviceWorker;
       if (!sw || !window.isSecureContext) return;
       sw.register('sw.js').then(function () {
+        /* each worker that takes charge of the page gets the list once (a new version of sw.js whose copies start
+           afresh, under another name, fills them from it) */
         var hand = function () {
-          if (handed || !sw.controller) return;
-          handed = true;
+          var to = sw.controller;
+          if (!to || handed === to) return;
+          handed = to;
           var since = performance.now();
           var urls = [location.href.split('#')[0]];
           try { performance.getEntriesByType('resource').forEach(function (r) { urls.push(r.name); }); } catch (e) {}
-          sw.controller.postMessage({ keep: urls });
+          to.postMessage({ keep: urls });
           /* a download asked for before the worker was in charge that ends after this (a voice file on a slow line) */
+          if (watching) return;
+          watching = true;
           try {
             new PerformanceObserver(function (list) {
               var late = list.getEntries().filter(function (r) { return r.startTime < since; }).map(function (r) { return r.name; });
@@ -339,8 +391,8 @@
             }).observe({ type: 'resource' });
           } catch (e) {}
         };
-        if (sw.controller) hand();
-        else sw.addEventListener('controllerchange', hand);
+        hand();
+        sw.addEventListener('controllerchange', hand);
       }).catch(function () {});
       var home = media('(display-mode: standalone)') || navigator.standalone === true;
       if (home && navigator.storage && navigator.storage.persist && navigator.storage.persisted) {

@@ -82,9 +82,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ card.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ card.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 </div>
-<button type="button" onClick="{{ listen }}" aria-label="Escuchar otra vez" style="width: 64px; height: 64px; padding: 0; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<button type="button" onClick="{{ listen }}" aria-label="{{ speaker.aria }}" style="width: 64px; height: 64px; padding: 0; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <sc-if value="{{ speaker.still }}" hint-placeholder-val="{{ true }}">
-<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ speaker.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ speaker.arcs }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ speaker.mute }}"/></svg>
 </sc-if>
 <sc-if value="{{ speaker.wave }}" hint-placeholder-val="{{ false }}">
 <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
@@ -386,7 +386,9 @@ anim: (finished ? k === n - 1 : k === r - 1) ? 'tp-dot 300ms cubic-bezier(.2,.8,
 dotsAria: 'Ronda ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 card: { pic: word.pic, es: word.es, anim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)' },
-speaker: { wave: !!(st.said && st.voiced), still: !(st.said && st.voiced) },
+/* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
+speaker: { wave: !!(st.said && st.voiced), still: !(st.said && st.voiced), arcs: app.voice === false ? 0 : 1, mute: app.voice === false ? 1 : 0,
+aria: app.voice === false ? 'Voz apagada: mostrar otra vez la palabra escrita' : 'Escuchar otra vez' },
 listen: () => this.speak(this.state.r),
 answers, say,
 bubble: { on: !finished && st.quiet && (st.said || (st.heard && !st.right)), text: now.gn },

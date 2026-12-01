@@ -68,14 +68,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-if>
 
-<div style="position: absolute; left: 24px; right: 24px; top: 520px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+<div style="position: absolute; left: 24px; right: 24px; top: {{ head.top }}; bottom: {{ head.bottom }}; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
 <h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">Mborevi Rape</h1>
 <div style="font-size: 16px; font-weight: 700; color: #CFC6FF; line-height: 1.35">El camino del tapir es la Vía Láctea. Caminalo noche a noche y aprendé guaraní.</div>
-</div>
-
 <sc-if value="{{ ios }}" hint-placeholder-val="{{ false }}">
-<div role="note" style="position: absolute; left: 24px; right: 24px; top: 602px; box-sizing: border-box; padding: 9px 12px; border-radius: 18px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); font-size: 14px; font-weight: 700; line-height: 1.35; color: #FFF7EC; text-align: center">En iPhone o iPad: antes de empezar, agregá la app a la pantalla de inicio y abrila desde el ícono. Así no se borra lo jugado.</div>
+<div role="note" style="align-self: stretch; margin-top: 4px; box-sizing: border-box; padding: 7px 12px; border-radius: 18px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); font-size: 14px; font-weight: 700; line-height: 1.3; color: #FFF7EC; text-align: center">En iPhone o iPad: antes de empezar, agregá la app a la pantalla de inicio y abrila desde el ícono. Así no se borra lo jugado.</div>
 </sc-if>
+</div>
 
 <a href="Grade.dc.html" onClick="{{ main }}" aria-label="{{ mainAria }}" style="position: absolute; left: 24px; right: 24px; bottom: 96px; height: 64px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <sc-if value="{{ asleep }}" hint-placeholder-val="{{ true }}">
@@ -97,7 +96,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    his name in Guarani (out loud too, once the shared sound file is in), and the button becomes «Jaha!», which goes on
    to choose the grade. On the site in Safari on an iPhone or iPad (not opened from the home-screen icon), a note asks
    the grown-ups to add the app to the home screen before starting: Safari erases what a site keeps after some days
-   without a visit, and the icon keeps its own, so after the first night it would be too late. */
+   without a visit, and the icon keeps its own, so after the first night it would be too late. The note goes under the
+   title, and the title with it stands on the button instead of at its usual height, so that nothing overlaps. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -128,6 +128,8 @@ const ios = !!(window.__tpSite && typeof navigator !== 'undefined' && navigator.
 return {
 field: C.starfield('welcome', 390, 30, 600, 72),
 ios,
+/* the title at its height; with the note under it, the two stand above the button (12 px clear of it) */
+head: ios ? { top: 'auto', bottom: '172px' } : { top: '520px', bottom: 'auto' },
 awake,
 asleep: !awake,
 moonEyes: awake ? 'M88 248q10-8 20 0' : 'M88 250q10 8 20 0',
