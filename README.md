@@ -47,9 +47,10 @@ night. Each unit ends with its big star, a quiz.
   9 s at most, then shows written, and still plays when the file comes if the screen still shows it; a tap on the
   speaker meanwhile does the same. A word with no voice clip yet is never asked by ear: the listening games, the
   speaking game and the letter game choose among the words that have one (`window.__tpVoiced`, written from the clip
-  files by `tools/audio/voiced.js`), the speaking, building and letter games show their listen button only on a line
-  or word that has one, and the building game never writes a word before it is built. `tests/unvoiced.json` lists the
-  words of nights played by ear that still have none (held clips that a Guarani speaker has to approve).
+  files by `tools/audio/voiced.js`), and a dialogue by ear keeps only its lines that have one; the speaking, building
+  and letter games show their listen button only on a line or word that has one, and the building game never writes a
+  word before it is built. `tests/unvoiced.json` lists the words of nights played by ear that still have none (held
+  clips that a Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings); nothing is lost. The other pictures are words the child has met
   (tonight's first), and never two drawings that look alike.

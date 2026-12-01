@@ -155,7 +155,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 /* Say it aloud with Mborevi'i: the night's phrases (say), or else its words, one line at a time. By ear (a child who
    does not read yet) the words are only those that can be heard; on a night where none can, the unit's words with
    tonight's pictures that can («Che akã» for «akã»), else any of the unit's words that can (the grade's sound file has
-   them). In a dialogue the child says only their own lines; the other's line is said by Mborevi'i (his card is his
+   them). By ear a dialogue keeps only its lines that can be heard (the words instead, when none of the child's own
+   is left). In a dialogue the child says only their own lines; the other's line is said by Mborevi'i (his card is his
    speech bubble), the teacher or a friend (their picture, «La maestra dice:», «Tu amiga dice:»), with no microphone.
    In the app every line plays by itself a moment after it comes in: the other's line, or the model of the child's
    own line; «Ehendu» plays it again, and is there only for a line that has a clip while the voice is on (its place
@@ -221,9 +222,12 @@ const C = window.tpCourse;
 const key = (s ? s.id : '') + '|' + !!oral;
 if (this.linesKey === key) return this.linesList;
 const data = (s && s.data) || {};
+/* by ear, the dialogue's lines that can be heard: a line with no clip would be one the child cannot read; a dialogue
+   left with none of the child's own lines would have nothing to say, so the words come instead */
+const say = (data.say || []).filter((p) => !oral || C.voiced({ gn: p.gn }));
 let list;
-if (data.say && data.say.length) {
-list = data.say.map((p) => { const by = WHO[p.who] ? p.who : ''; const pk = by ? WHO[by].pic : ''; return { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96' }; });
+if (say.length && (!oral || say.some((p) => !WHO[p.who]))) {
+list = say.map((p) => { const by = WHO[p.who] ? p.who : ''; const pk = by ? WHO[by].pic : ''; return { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96' }; });
 } else {
 let words = (data.words || []).map((w) => C.word(w));
 if (oral && s) {
