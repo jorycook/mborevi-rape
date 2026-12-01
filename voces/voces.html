@@ -54,6 +54,7 @@ h1 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-s
 .es { color: var(--muted); font-size: 14px; }
 .heard { font-size: 13px; color: var(--muted); }
 .heard span { font-family: var(--font-gn); color: var(--ink); }
+.why { font-size: 13px; font-weight: 700; color: var(--held); }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .pill { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
 .pill.app { background: var(--ok-bg); color: var(--ok); }
@@ -113,6 +114,9 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 (function () {
   var GRADES = { pre: 'Preescolar', g1: '1.º grado', g2: '2.º grado', ui: "Mborevi'i" };
   var KINDS = { word: 'palabra', phrase: 'frase', story: 'cuento', line: "frase de Mborevi'i" };
+  /* what the check found wrong with a clip's take (its «why»), said for the listener */
+  var WHY = { lost_nasal: 'no oyó el sonido nasal (~)', lost_first: 'oyó otro sonido al comienzo de una palabra',
+    lost_puso: "no oyó el puso (')", letters: 'oyó otros sonidos' };
   var clips = [];
   var marks = {};       // clip id -> {verdict, note}
   var db = null;
@@ -122,6 +126,12 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function score(c) { return c.cer === 0 ? 'exacto' : 'diferencia ' + c.cer.toFixed(2); }
+  function why(c) {
+    var r = (c.why || []).map(function (w) { return WHY[w]; }).filter(Boolean);
+    if (c.status === 'held' && !r.length) r = [WHY.letters];
+    if (!r.length) return '';
+    return (c.status === 'held' ? 'Retenido porque el reconocedor ' : 'Escuchá con atención: el reconocedor ') + r.join(' y ') + '.';
+  }
 
   function tally() {
     var t = document.getElementById('tally');
@@ -177,6 +187,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     var h = el('div', 'heard', 'El reconocedor oyó: ');
     var hs = el('span', null, '«' + (c.heard || '—') + '»'); hs.lang = 'gn'; h.appendChild(hs);
     w.appendChild(h);
+    if (why(c)) w.appendChild(el('div', 'why', why(c)));
     var meta = el('div', 'meta');
     meta.appendChild(el('span', 'pill ' + (c.status === 'held' ? 'held' : 'app'), c.status === 'held' ? 'Retenido' : 'En la app'));
     meta.appendChild(el('span', 'pill plain', score(c)));

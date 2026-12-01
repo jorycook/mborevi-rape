@@ -47,9 +47,10 @@ night. Each unit ends with its big star, a quiz.
   9 s at most, then shows written, and still plays when the file comes if the screen still shows it; a tap on the
   speaker meanwhile does the same. A word with no voice clip yet is never asked by ear: the listening games, the
   speaking game and the letter game choose among the words that have one (`window.__tpVoiced`, written from the clip
-  files by `tools/audio/voiced.js`), the speaking, building and letter games show their listen button only on a line
-  or word that has one, and the building game never writes a word before it is built. `tests/unvoiced.json` lists the
-  words of nights played by ear that still have none (held clips that a Guarani speaker has to approve).
+  files by `tools/audio/voiced.js`), and a dialogue by ear keeps only its lines that have one; the speaking, building
+  and letter games show their listen button only on a line or word that has one, and the building game never writes a
+  word before it is built. `tests/unvoiced.json` lists the words of nights played by ear that still have none (held
+  clips that a Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings); nothing is lost. The other pictures are words the child has met
   (tonight's first), and never two drawings that look alike.
@@ -220,11 +221,9 @@ Both are private until you share them from claude.ai.
 | 2.º grado | 6 | Units 1–3 written; 4–6 outlined |
 | 3.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
-There are 128 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. 23 more are held
-back until a person approves them on the listening page. The check has since become stricter (see [Making the voice
-clips](#making-the-voice-clips)): judged by it on their stored transcripts, 23 of the 128 would not pass (among them
-four of the five words the nasal-vowel night asks by ear: *pytã*, *ñe'ẽ*, *pytũ*, *tapỹi*). They stay in the app until
-the clips are made again with the new check.
+There are 138 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
+app had was heard again from its MP3 with the stricter check of [Making the voice clips](#making-the-voice-clips), and
+those that failed it were made again or held. 34 more are held back until a person approves them on the listening page.
 
 ## Layout
 
@@ -392,7 +391,8 @@ stands for it), *c* for *k*, a puso before a vowel at the start of a word or bet
 *poapy*, «he'ẽ» for *Héẽ*), and one vowel for the same vowel ending a word and starting the next («ikatúpa guapy»). A
 clip gets three takes, and up to six (the last three with a pause first) when it is a word of up to 6 letters that
 fails, or when its best take lost a nasal vowel or a word's first letter. `report.json` says why a take was held
-(`why`). The check runs without the models, and is tested on the transcripts the recognizer gave for the app's clips:
+(`why`) and keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the
+models, and is tested on the transcripts the recognizer gave for the app's clips:
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -442,6 +442,59 @@ python3 tools/audio/merge_clips.py tools/audio/out-unit project g1
 ```bash
 python3 tools/audio/merge_review.py tools/audio/out-unit/report.json tools/audio/unit.json voces/clips.json
 ```
+
+`merge_review.py` lists the held clips first on the listening page, then the clips of the run, each with what the check
+found wrong with its take (`why`), which the page says to the listener.
+
+When the check changes, the clips already in the app are checked again with `recheck.py`. It decodes every clip of
+`project/tp-sound-*.js`, transcribes it with the same recognizer, fed as `make_sound.py` feeds it, and judges it against
+its text from the inventory (it runs `inventory.js`; `--items` adds the strings of lessons still being written). A clip
+whose key the inventory no longer lists is reported as unused, not taken out. For a text with a nasal vowel it adds a
+second signal, `nasal`: for each nasal letter, how much better the recognizer explains the text as written than with
+that letter said oral (above 0 the nasal is heard; *pytã* heard «pyta» scores about −4, *mokõi* about +12). The judge
+decides. A word of up to 6 letters that lost a nasal vowel fails it outright: *ovetã* («oveta», −7), and story page 3,
+whose *hag̃ua* the voice cannot say (it has no g̃). In a longer word, which may lose one letter in five, a clip the
+judge passes whose nasal vowel both signals find oral (lost, and a ratio below 0) is held all the same until a listener
+approves it. The re-check hears the MP3, the sound the app plays, while `make_sound.py` hears a take before it becomes
+an MP3: the two transcripts differ for about one clip in eight (*óga* «oga» and «ola»), unless `make_sound.py` runs with
+`--mp3`, which judges each take by its MP3.
+
+```bash
+tools/venv/bin/python tools/audio/recheck.py tools/audio/out-recheck/installed.json
+```
+
+The clips that fail, and those the lessons ask for that no sound file has yet, are then made again in a re-take run:
+with `--takes 12`, a clip that still fails, or whose best take lost a nasal vowel, gets up to twelve takes (past the
+sixth, the same three rates come back with new seeds, every other three after a pause). `recheck.py --run` re-checks
+every take of the run and gives its nasal ratio; with `--pick`, it writes for each clip the take to install: of the
+takes that pass (not one whose nasal vowel both signals find oral), one that kept every nasal vowel, then the judge's
+own order, then the clearest nasal (a ratio of 2 or more). A clip with no such take is listed in `held.json`. Its
+`report.json` says what the re-check found, not what the run had found: a chosen take is in the app, and a held clip
+comes with its closest take, as the listener will hear it.
+
+```bash
+tools/venv/bin/python tools/audio/make_sound.py tools/audio/retake.json tools/audio/out-retake --takes 12 --mp3
+```
+
+```bash
+tools/venv/bin/python tools/audio/recheck.py tools/audio/out-retake/takes.json --run tools/audio/out-retake/report.json --pick tools/audio/out-pick
+```
+
+`swap_clips.py` then does the two steps `merge_clips.py` (which only adds) does not: a clip made again replaces the old
+one in every sound file that has its key, and the keys of a JSON list (the clips that still fail after every take, and
+those held as above) are taken out of every file, so their words are shown written until a listener approves a clip.
+`merge_clips.py` adds the new ones, `copy_clips.py` copies them into the other grades that ask for them, and
+`merge_review.py` puts the run on the listening page.
+
+```bash
+python3 tools/audio/swap_clips.py project --clips tools/audio/out-pick --hold tools/audio/out-pick/held.json
+```
+
+```bash
+python3 tools/audio/merge_review.py tools/audio/out-pick/report.json tools/audio/inventory.json voces/clips.json
+```
+
+On a machine shared with other work, `OMP_NUM_THREADS=2` keeps `make_sound.py` and `recheck.py` to two cores.
 
 ## Pictures
 

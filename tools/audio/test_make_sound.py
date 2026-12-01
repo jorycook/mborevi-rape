@@ -1,10 +1,12 @@
-# Tests the clip check of make_sound.py (judge, keep_trying) with plain Python: no model, no venv. The transcripts are
-# the ones the recognizer gave for the app's clips (docs: the review of the voice check), and what each must give.
+# Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule), and the report recheck.py --pick
+# writes for the takes it chooses, with plain Python: no model, no venv. The transcripts are the ones the recognizer gave
+# for the app's clips (docs: the review of the voice check), and what each must give.
 # Usage: python3 tools/audio/test_make_sound.py
-import os, sys, unittest
+import contextlib, io, json, os, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_sound as ms  # noqa: E402  (only the check is loaded: the models load in main())
+import recheck as rc  # noqa: E402  (likewise: the recognizer loads in Ear())
 
 
 class Judge(unittest.TestCase):
@@ -149,6 +151,97 @@ class Takes(unittest.TestCase):
     def test_done_only_without_a_lost_nasal(self):
         self.assertTrue(ms.done(5, ms.judge('Kamby', 'kamby')))
         self.assertFalse(ms.done(20, dict(self.nasal, score=0)))
+
+    def test_a_retake_run_goes_on_to_its_most_while_the_best_take_fails_or_lost_a_nasal(self):
+        self.assertTrue(ms.keep_trying(6, 5, self.wrong, 12))
+        self.assertTrue(ms.keep_trying(11, 5, self.wrong, 12))
+        self.assertFalse(ms.keep_trying(12, 5, self.wrong, 12))
+        # a longer text that fails: three takes in a default run, up to the most in a re-take run
+        self.assertFalse(ms.keep_trying(3, 20, self.wrong))
+        self.assertTrue(ms.keep_trying(3, 20, self.wrong, 12))
+        self.assertTrue(ms.keep_trying(8, 20, self.nasal, 12))
+        self.assertFalse(ms.keep_trying(3, 20, self.ok, 12))
+
+
+class Schedule(unittest.TestCase):
+    word = {'key': 'w:pytũ', 'kind': 'word'}
+    page = {'key': 's:rape:5', 'kind': 'story'}
+
+    def test_the_first_six_takes_are_those_of_before(self):
+        # the rate, seed and pause of takes 0-5 as make_sound.py made them before --takes: a default run makes the same clips
+        self.assertEqual([ms.schedule(self.word, n) for n in range(6)], [
+            (0.85, 2778398780, ''), (0.7905, 3533451434, ''), (0.901, 1268080912, ''),
+            (0.85, 1016222086, '— '), (0.7905, 2734081061, '— '), (0.901, 3589403827, '— ')])
+        self.assertEqual([ms.schedule(self.page, n) for n in range(6)], [
+            (0.92, 4192813202, ''), (0.8556, 2397990916, ''), (0.9752000000000001, 401023422, ''),
+            (0.92, 1625297192, '— '), (0.8556, 4270097547, '— '), (0.9752000000000001, 2307109917, '— ')])
+
+    def test_takes_beyond_six_cycle_the_rates_with_new_seeds(self):
+        takes = [ms.schedule(self.word, n) for n in range(12)]
+        self.assertEqual([t[0] for t in takes[6:]], [t[0] for t in takes[:6]])
+        self.assertEqual(len({t[1] for t in takes}), 12)
+        self.assertEqual([t[2] for t in takes[6:]], ['', '', '', '— ', '— ', '— '])
+
+
+class Pick(unittest.TestCase):
+    """recheck.py --pick on a run made without --mp3, whose own verdicts (from the voice's samples) differ from the
+    re-check's (from each take's MP3): the report it writes for merge_review.py agrees with the clips and held.json"""
+
+    @staticmethod
+    def take(key, n, heard, score, **kw):
+        t = {'key': key, 'take': n, 'heard': heard, 'ok': score == 0, 'score': score, 'bad': [] if score == 0 else [0],
+             'why': [] if score == 0 else ['letters'], 'lost_nasal': False, 'nasal_min': None, 'ms': 500, 'b64': f'{key}#{n}'}
+        t.update(kw)
+        return t
+
+    def test_the_report_says_what_the_recheck_found(self):
+        report = [
+            # held by the run, but its second take passes from its MP3
+            {'grade': 'g1', 'key': 'w:po', 'text': 'po', 'heard': 'ko', 'cer': 0.5, 'takes': 1, 'excluded': True,
+             'why': ['lost_first'], 'ms': 500, 'b64': 'w:po#0', 'tries': []},
+            # kept by the run, but no take passes from its MP3
+            {'grade': 'g1', 'key': 'w:py', 'text': 'py', 'heard': 'py', 'cer': 0.0, 'takes': 1, 'why': [], 'ms': 500,
+             'bytes': 3, 'b64': 'w:py#0', 'tries': []},
+        ]
+        rows = [self.take('w:po', 0, 'ko', 0.5, why=['lost_first']), self.take('w:po', 1, 'po', 0),
+                self.take('w:py', 0, 'u', 1.0), self.take('w:py', 1, 'pu', 0.5)]
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
+            rc.pick(report, rows, out)
+            chosen = {e['key']: e for e in json.load(open(os.path.join(out, 'report.json'), encoding='utf-8'))}
+            held = json.load(open(os.path.join(out, 'held.json'), encoding='utf-8'))
+            clips = open(os.path.join(out, 'tp-sound-g1.js'), encoding='utf-8').read()
+        self.assertEqual(held, ['w:py'])
+        # the take that passes is installed, and the page is told so (not «excluded»: «En la app»)
+        self.assertIn('c["w:po"] = { b: "w:po#1", ms: 500, kind: "synthetic" };', clips)
+        self.assertNotIn('excluded', chosen['w:po'])
+        self.assertEqual((chosen['w:po']['heard'], chosen['w:po']['b64'], chosen['w:po']['why']), ('po', 'w:po#1', []))
+        # the clip with no passing take is held, and the page is told so, with its closest take as the re-check heard it
+        self.assertNotIn('"w:py"', clips)
+        self.assertIs(chosen['w:py']['excluded'], True)
+        self.assertEqual((chosen['w:py']['heard'], chosen['w:py']['b64'], chosen['w:py']['why']), ('pu', 'w:py#1', ['letters']))
+        self.assertNotIn('bytes', chosen['w:py'])
+        self.assertNotIn('tries', chosen['w:po'])
+
+    def test_a_take_whose_nasal_both_signals_find_oral_is_not_installed(self):
+        # ovetã: five letters, so «oveta» is within the judge's limit; but the nasal is lost and its ratio is below 0
+        oral = dict(lost_nasal=True, nasal_min=-7.2, why=['lost_nasal'])
+        report = [{'grade': 'g1', 'key': k, 'text': 'ovetã', 'heard': 'oveta', 'cer': 0.2, 'takes': 1, 'why': ['lost_nasal'],
+                   'ms': 500, 'b64': k + '#0', 'tries': []} for k in ('w:ovetã', 'w:ovetã 2')]
+        rows = [self.take('w:ovetã', 0, 'oveta', 0.2, bad=[], ok=True, **oral),
+                self.take('w:ovetã', 1, "o'ovepa", 0.6, why=['lost_nasal', 'lost_first'], lost_nasal=True, nasal_min=-1.1),
+                # the same, with one more take: it kept the nasal (a weak one), so it is the one installed
+                self.take('w:ovetã 2', 0, 'oveta', 0.2, bad=[], ok=True, **oral),
+                self.take('w:ovetã 2', 1, 'oveã', 0.2, bad=[], ok=True, nasal_min=0.34)]
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
+            rc.pick(report, rows, out)
+            chosen = {e['key']: e for e in json.load(open(os.path.join(out, 'report.json'), encoding='utf-8'))}
+            held = json.load(open(os.path.join(out, 'held.json'), encoding='utf-8'))
+            clips = open(os.path.join(out, 'tp-sound-g1.js'), encoding='utf-8').read()
+        self.assertEqual(held, ['w:ovetã'])
+        self.assertNotIn('"w:ovetã"', clips)
+        self.assertIs(chosen['w:ovetã']['excluded'], True)
+        self.assertEqual((chosen['w:ovetã']['heard'], chosen['w:ovetã']['why']), ('oveta', ['lost_nasal']))
+        self.assertIn('c["w:ovetã 2"] = { b: "w:ovetã 2#1"', clips)
 
 
 if __name__ == '__main__':

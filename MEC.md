@@ -197,8 +197,9 @@ haiha?» (¿Puedo usar tu lápiz?). It is the attested form, and it repeats nigh
 - «aiporu» or «aipuru» («uso»): both are correct and the MEC writes both; the Tatoeba sentence has «Ikatúpa aipuru nde
   haiha?».
 - «Ikatúpa ahecha?» is the least common of the four permission cards.
-- The synthetic voice: 17 of the unit's 18 clips passed the speech-recognition check and are on the listening page for a
-  person to confirm. «irũ» has had no clip since the first review.
+- The synthetic voice: 16 of the unit's 18 clips passed the speech-recognition check and are on the listening page for a
+  person to confirm. «irũ» has had no clip since the first review; the teacher's «Héẽ, roipytyvõta.» is held, since
+  each of twelve takes lost a nasal vowel («hér oipytyvõta»), so by ear night 1's dialogue is played without it.
 
 ## Added: basic needs in 2.º grado
 
@@ -237,8 +238,9 @@ All three passed every string unchanged; the record is `docs/g2-unit3-check.json
 - «mbogueha» (borrador): a regular school word, made like «haiha», but children often say «borrador» or «goma».
 - «hay'u» / «Hay'use»: the first person of «y'u»; «ay'u» is also heard.
 - «Héẽ», as in 1.º grado.
-- The voice: the unit's 17 lines all have a synthetic voice that passed the speech-recognition check; they are on the
-  listening page for a person to confirm.
+- The voice: 16 of the unit's 17 lines have a synthetic voice that passed the speech-recognition check; they are on the
+  listening page for a person to confirm. The teacher's «Héẽ, ikatu.» is held there: none of twelve takes passed (the
+  first was heard «he'ẽ hikatu»), so the line shows written, with no listen button.
 
 ## In the program, not in the app yet
 
