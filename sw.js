@@ -23,6 +23,10 @@ self.addEventListener('activate', function (e) {
 /* a file of this site, under this worker's folder (another project on the same host is none of its business) */
 function ours(url) { return url.indexOf(self.registration.scope) === 0; }
 
+/* an answer worth a copy: a whole answer from this site (not an error, and not one that came by a redirect, which a
+   page may not be answered with) */
+function good(res) { return !!res && res.status === 200 && res.type === 'basic' && !res.redirected; }
+
 /* the copy of an answer, kept: it replaces the file's earlier copy, whatever its address's ?v= */
 function keep(req, res) {
   return caches.open(CACHE).then(function (c) {
@@ -50,7 +54,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || req.headers.has('range') || !ours(req.url)) return;
   e.respondWith(fetch(req).then(function (res) {
-    if (res && res.status === 200 && res.type === 'basic') e.waitUntil(keep(req, res.clone()));
+    if (good(res)) e.waitUntil(keep(req, res.clone()));
     return res;
   }, function (err) {
     return copy(req).then(function (hit) {
@@ -73,7 +77,7 @@ self.addEventListener('message', function (e) {
       var req = new Request(href);
       return c.match(req, { ignoreVary: true }).then(function (hit) {
         if (hit) return null;
-        return fetch(req).then(function (res) { if (res.status === 200 && res.type === 'basic') return keep(req, res); });
+        return fetch(req).then(function (res) { if (good(res)) return keep(req, res); });
       }).catch(function () {});
     }));
   }).catch(function () {}));
