@@ -1,22 +1,35 @@
 {
+ "pre:Che rete / Che akã": [
+  "Che akã",
+  "Che tĩ"
+ ],
+ "pre:Che rete / Che po": [
+  "Che juru"
+ ],
+ "pre:Che rete / Japurahéi": [
+  "Che akã",
+  "Che juru"
+ ],
+ "pre:Mymba / Jagua ha mbarakaja": [
+  "jagua"
+ ],
  "pre:Mymba / Kavaju ha vaka": [
-  "vaka"
+  "vaka",
+  "kavaju"
  ],
  "pre:Mymba / Pira ha panambi": [
   "pira",
   "kururu"
  ],
+ "pre:Sa'y / Pytã, sa'yju, hovy": [
+  "pytã"
+ ],
  "pre:Sa'y / Morotĩ ha hũ": [
   "hũ"
  ],
  "pre:Sa'y / Sa'ykuéra": [
+  "pytã",
   "hũ"
- ],
- "pre:Papapy / Irundy ha po": [
-  "po"
- ],
- "pre:Papapy / Mboýpa?": [
-  "po"
  ],
  "pre:Jasy ha mbyja / Kuarahy ha jasy": [
   "jasy"
@@ -24,18 +37,25 @@
  "pre:Jasy ha mbyja / Mborevi Rape": [
   "jasy"
  ],
+ "g1:Achegety / Ã, ẽ, ĩ, õ, ũ, ỹ": [
+  "pytã",
+  "ñe'ẽ",
+  "tĩ",
+  "pytũ"
+ ],
+ "g1:Achegety / Puso": [
+  "so'o"
+ ],
  "g1:Che rogaygua / Che sy ha che ru": [
   "mitã"
  ],
  "g1:Che rete / Akã ha tesa": [
   "akã",
   "tesa",
-  "tĩ",
-  "juru"
+  "tĩ"
  ],
- "g1:Che rete / Nambi, po ha py": [
-  "po",
-  "py"
+ "g1:Che rete / Che resa": [
+  "Che akã"
  ],
  "g1:Che mbo'ehao / Mbo'ehao": [
   "irũ"
@@ -46,24 +66,11 @@
  "g1:Ikatúpa? / Aguyjevete": [
   "irũ"
  ],
- "g1:Papapy / 1 – 5": [
-  "po"
- ],
  "g1:Papapy / 6 – 10": [
   "pa"
  ],
  "g1:Papapy / Mboy arýpa?": [
   "pa"
- ],
- "g1:Achegety / A, e, i, o, u, y": [
-  "Eichu"
- ],
- "g1:Achegety / Ã, ẽ, ĩ, õ, ũ, ỹ": [
-  "tĩ"
- ],
- "g1:Achegety / Puso": [
-  "ka'i",
-  "so'o"
  ],
  "g1:Ñande yvága / Kuarahy ha jasy": [
   "jasy"
@@ -72,6 +79,6 @@
   "ka'aru"
  ],
  "g1:Ñande yvága / Mborevi Rape": [
-  "Eichu"
+  "Ñandu Pysã"
  ]
 }
