@@ -131,8 +131,8 @@ gave a verdict on each statement, and a fourth agent challenged each verdict.
 
 ## Added: asking for things in 1.º grado
 
-Unit 5 of 1.º grado, «Ikatúpa?» (Pedir con cortesía y agradecer), teaches two capacities of the Priorización's 1.º
-grado Guarani program:
+Unit 6 of 1.º grado, «Ikatúpa?» (Pedir con cortesía y agradecer; unit 5 until the alphabet unit moved up to unit 2),
+teaches two capacities of the Priorización's 1.º grado Guarani program:
 
 - **Item 16 (p. 28):** «Expresa sus necesidades tales como pedir ayuda, favor, permiso, préstamo de algún objeto o
   material conforme a contextos comunicativos usuales.»

@@ -45,9 +45,9 @@ night. Each unit ends with its big star, a quiz.
   answer tapped before its word was heard says the word first, and a word that comes due while the phone is put away
   waits until it is back. A word with no voice clip yet is never asked by ear: the listening games, the speaking game
   and the letter game choose among the words that have one (`window.__tpVoiced`, written from the clip files by
-  `tools/audio/voiced.js`), a listen button shows only where a clip can play, and the building game never writes a
-  word before it is built. `tests/unvoiced.json` lists the words of nights played by ear that still have none (held
-  clips that a Guarani speaker has to approve).
+  `tools/audio/voiced.js`), the speaking, building and letter games show their listen button only on a line or word
+  that has one, and the building game never writes a word before it is built. `tests/unvoiced.json` lists the words
+  of nights played by ear that still have none (held clips that a Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings); nothing is lost. The other pictures are words the child has met
   (tonight's first), and never two drawings that look alike.
@@ -80,7 +80,8 @@ What the site adds to the boards:
 
 - **Progress is kept on the device.** The grade, the language of home, the nights and big stars done and the voice switch
   are saved in the browser (`localStorage`, under `mborevi-rape`) as they happen, each night with how it was played (by
-  ear or reading); a child who comes back starts on their path. Nothing is sent anywhere. Clearing the site's data in the browser starts again from the Moon.
+  ear or reading); a child who comes back starts on their path. Nothing is sent anywhere. Clearing the site's data in
+  the browser starts again from the Moon.
   - Each step is saved under its grade and the name of its lesson, never its number, so a unit put in between, taken
     out or replaced later does not move the stars onto other lessons. A lesson renamed, or moved to another grade, is
     written in `window.__tpRenamed` (`project/tp-grades.js`); `tests/test-names.js` fails when a name the site has used
@@ -166,7 +167,7 @@ docs/
   screens/        screenshots of the app
   mec-check.json  claim-by-claim check against the Priorización curricular 2021
   guarani-audit.json  review of every Guarani string in the app
-  unit5-check.json  how the Guarani of 1.º grado, unit 5 («Ikatúpa?») was drafted and checked
+  unit5-check.json  how the Guarani of 1.º grado's unit «Ikatúpa?» (unit 5 then, unit 6 now) was drafted and checked
   g2-unit3-check.json  the same for 2.º grado, unit 3 («Aikotevẽ»)
 ```
 
