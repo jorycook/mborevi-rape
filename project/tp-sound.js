@@ -375,15 +375,19 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"223871e3a7
     var index = window.__tpVoiced;
     return !!(AC && !quiet && !failed && index && index[key] && !clips[key] && api.pending());
   };
-  /* back online: each file a screen wanted that is not in is asked for again (a download that has brought nothing for
-     a while is given up first: it may hang on a connection that is gone) */
-  if (typeof window.addEventListener === 'function') window.addEventListener('online', function () {
-    Object.keys(loads).forEach(function (f) {
-      var load = loads[f];
-      if (load.ctl && Date.now() - load.last > 5000) { load.stalled = true; load.ctl.abort(); }
+  /* back online: each file a screen wanted that is not in is asked for again (a download that has brought nothing since
+     the connection went, or for a while, is given up first: it may hang on a connection that is gone) */
+  var dropped = 0;
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('offline', function () { dropped = Date.now(); });
+    window.addEventListener('online', function () {
+      Object.keys(loads).forEach(function (f) {
+        var load = loads[f];
+        if (load.ctl && (load.last <= dropped || Date.now() - load.last > 5000)) { load.stalled = true; load.ctl.abort(); }
+      });
+      Object.keys(wanted).forEach(function (f) { if (!asked[f]) api.need(wanted[f]); });
     });
-    Object.keys(wanted).forEach(function (f) { if (!asked[f]) api.need(wanted[f]); });
-  });
+  }
   /* A little sound that is not a voice: 'right' (two notes up), 'wrong' (one soft low note), 'pair' and 'star' (a
      sparkle). It plays on the same output and never stops a word that is playing; it sounds with the synthetic voice
      off too, so the games still answer a tap; nothing while the page is put aside or without an audio output. */
