@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
 <title>Mborevi Rape · guaraní para chicos</title>
-<meta name="description" content="Una app para aprender guaraní siguiendo los grados del MEC del Paraguay: Mborevi'i, un tapir, camina por la Vía Láctea de lección en lección. Ya se juegan Preescolar, 1.º grado y las tres primeras unidades de 2.º grado.">
+<meta name="description" content="Una app para aprender guaraní siguiendo los grados del MEC del Paraguay: Mborevi'i, un tapir, camina por la Vía Láctea de lección en lección. Gratis, sin cuenta. Ya se juegan Preescolar, 1.º grado y las tres primeras unidades de 2.º grado.">
 <link rel="canonical" href="https://jorycook.github.io/mborevi-rape/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jorycook.github.io/mborevi-rape/">
 <meta property="og:site_name" content="Mborevi Rape">
 <meta property="og:locale" content="es_PY">
 <meta property="og:title" content="Mborevi Rape · guaraní para chicos">
-<meta property="og:description" content="Aprender guaraní con Mborevi'i, un tapir que camina por la Vía Láctea, siguiendo los grados del MEC del Paraguay. Ya se juegan Preescolar, 1.º grado y parte de 2.º.">
+<meta property="og:description" content="Aprender guaraní con Mborevi'i, un tapir que camina por la Vía Láctea, siguiendo los grados del MEC del Paraguay. Gratis, sin cuenta. Ya se juegan Preescolar, 1.º grado y parte de 2.º.">
 <meta property="og:image" content="https://jorycook.github.io/mborevi-rape/site/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,8 +38,24 @@
   #frame a { -webkit-touch-callout: none; }
   .msg { color: #FFF7EC; font: 700 17px/1.45 system-ui, sans-serif; padding: 120px 28px; text-align: center; }
   .msg p { margin: 0; }
-  .msg button { margin-top: 18px; padding: 14px 26px; border-radius: 999px; border: 3px solid #3B2418;
+  .msg button, #loading button { margin-top: 18px; padding: 14px 26px; border-radius: 999px; border: 3px solid #3B2418;
     background: #FFD34E; color: #3B2418; font: 800 17px system-ui, sans-serif; cursor: pointer; }
+  .msg button:disabled { opacity: 0.6; cursor: default; }
+  /* while the app loads: Mborevi'i asleep on the moon (as on the first screen), breathing, and a bar that fills as the
+     app's files come; no motion when the system asks for less */
+  #loading { color: #FFF7EC; font: 700 17px/1.45 system-ui, sans-serif; padding: 96px 28px 0; text-align: center;
+    display: flex; flex-direction: column; align-items: center; }
+  #loading p { margin: 0; }
+  #loading .nap { display: block; margin-bottom: 18px; overflow: visible; }
+  #loading .small { font-size: 15px; font-weight: 600; color: #CFC6FF; }
+  #loading .note { margin-top: 18px; }
+  #loading .track { width: 200px; height: 10px; margin-top: 16px; border-radius: 5px; background: #2E2470; overflow: hidden; }
+  #loading .fill { width: 0; height: 100%; border-radius: 5px; background: #FFD34E; transition: width 300ms ease-out; }
+  #loading .breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: tp-nap-breathe 3.2s ease-in-out infinite; }
+  #loading .zz { animation: tp-nap-zz 3.2s ease-in-out infinite; }
+  @keyframes tp-nap-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  @keyframes tp-nap-zz { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.45; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { #loading * { animation: none !important; transition: none !important; } }
   #turn { position: fixed; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); color: #FFF7EC; text-align: center;
     font: 700 15px/1.35 system-ui, sans-serif; }
   #turn[hidden] { display: none; }
@@ -52,7 +68,11 @@
 </head>
 <body>
 <div id="box"><div id="frame">
-<div id="loading" class="msg" role="status">Mborevi'i ojupi yvágape…<br>(cargando)</div>
+<div id="loading" role="status"><svg class="nap" viewBox="36 96 330 372" width="250" height="282" aria-hidden="true"><defs><filter id="tp-nap-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter></defs><path d="M60 300C60 190 150 110 262 118C200 150 168 214 176 290C184 362 236 410 300 418C230 470 128 450 86 392C70 370 60 336 60 300Z" fill="#FFE7A3" opacity=".55" filter="url(#tp-nap-glow)"/><path d="M60 300C60 190 150 110 262 118C200 150 168 214 176 290C184 362 236 410 300 418C230 470 128 450 86 392C70 370 60 336 60 300Z" fill="#FFE7A3" stroke="#3B2418" stroke-width="4" stroke-linejoin="round"/><circle cx="130" cy="200" r="7" fill="#F2CF78"/><circle cx="110" cy="360" r="9" fill="#F2CF78"/><circle cx="150" cy="392" r="5" fill="#F2CF78"/><path d="M88 250q10 8 20 0M96 300q12 10 24 0" fill="none" stroke="#3B2418" stroke-width="4" stroke-linecap="round"/><ellipse cx="96" cy="282" rx="10" ry="6" fill="#FF8FAB" opacity=".7"/><g transform="rotate(-14 245 326.9) translate(150 250) scale(.904762)"><g class="breathe"><defs><clipPath id="tp-nap-body"><path d="M34 98C34 68 64 56 96 60C122 63 136 78 134 98C132 118 110 126 84 126C56 126 34 120 34 98Z"/></clipPath></defs><ellipse cx="104" cy="138" rx="64" ry="6" fill="#0B0726" opacity="0.4"/><g transform="translate(0 8)"><path d="M37 88C28 85 24 94 29 98C32 100 35 99 37 97" fill="#A0704E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M34 98C34 68 64 56 96 60C122 63 136 78 134 98C132 118 110 126 84 126C56 126 34 120 34 98Z" fill="#A0704E" stroke="#3B2418" stroke-width="3"/><g clip-path="url(#tp-nap-body)"><ellipse cx="86" cy="126" rx="52" ry="15" fill="#B98A64"/><path d="M38 86C58 76 76 90 96 82C110 77 122 82 136 78" fill="none" stroke="#FFF0D9" stroke-width="5" stroke-linecap="round"/><path d="M36 103C56 95 78 107 100 99C114 94 126 99 138 95" fill="none" stroke="#FFF0D9" stroke-width="5" stroke-linecap="round"/><path d="M46 117C66 111 86 121 106 114" fill="none" stroke="#FFF0D9" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="71" r="3" fill="#FFF0D9"/><circle cx="82" cy="67" r="3.4" fill="#FFF0D9"/><circle cx="104" cy="69" r="2.8" fill="#FFF0D9"/><circle cx="70" cy="93" r="2.6" fill="#FFF0D9"/><circle cx="116" cy="88" r="2.6" fill="#FFF0D9"/><circle cx="88" cy="108" r="2.4" fill="#FFF0D9"/><ellipse cx="78" cy="66" rx="22" ry="5" fill="#FFFFFF" opacity="0.16"/></g><g><path d="M52 122c0-6 16-6 16 0s-16 6-16 0z" fill="#A0704E" stroke="#3B2418" stroke-width="3"/><path d="M106 122c0-6 18-6 18 0s-18 6-18 0z" fill="#A0704E" stroke="#3B2418" stroke-width="3"/></g><g transform="translate(150 86) scale(1.12) translate(-150 -86)"><g transform="rotate(-24 132 54)"><ellipse cx="132" cy="50" rx="11" ry="15" fill="#A0704E" stroke="#3B2418" stroke-width="3"/><ellipse cx="132" cy="51.5" rx="6" ry="9.5" fill="#F4A6B6"/><path d="M123.5 44a11 15 0 0 1 17 0" fill="none" stroke="#FFF0D9" stroke-width="2" stroke-linecap="round"/></g><path d="M120 104C111 90 114 66 134 56C150 48 168 52 176 62C186 65 197 74 198 86C199 94 193 99 187 97C183 95 182 91 178 91C176 100 167 110 153 112C138 114 125 111 120 104Z" fill="#A0704E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M182 80C186 81 189 84 190 88" fill="none" stroke="#3B2418" stroke-width="2" stroke-linecap="round" opacity="0.5"/><ellipse cx="193.5" cy="90" rx="1.7" ry="2.4" fill="#3B2418"/><circle cx="134" cy="74" r="2.6" fill="#FFF0D9"/><circle cx="128" cy="90" r="2.2" fill="#FFF0D9"/><circle cx="142" cy="62" r="2" fill="#FFF0D9"/><g><path d="M151 80q7 6 14 0" fill="none" stroke="#3B2418" stroke-width="3" stroke-linecap="round"/></g><ellipse cx="153" cy="92" rx="7.2" ry="4.4" fill="#FF8FAB" opacity="0.85"/><g><path d="M160 99.5q3.5 2 7 0" fill="none" stroke="#3B2418" stroke-width="2.4" stroke-linecap="round"/></g><path d="M121 33.5L123.1 38.1L128.1 38.7L124.4 42.1L125.4 47.1L121 44.6L116.6 47.1L117.6 42.1L113.9 38.7L118.9 38.1Z" fill="#FFD34E" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/></g><g class="zz"><path d="M168 40h9l-9 10h9M184 26h7l-7 8h7" fill="none" stroke="#FFF0D9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g></svg>
+<p lang="gn">Mborevi'i ojupi yvágape…</p>
+<p class="small">(cargando)</p>
+<div class="track" aria-hidden="true"><div class="fill" id="bar"></div></div>
+</div>
 <noscript><p class="msg">Mborevi Rape necesita JavaScript: activalo en el navegador para jugar.</p></noscript>
 </div></div>
 <div id="turn" hidden><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="10" width="22" height="40" rx="5" stroke="#FFF7EC" stroke-width="4"/><path d="M34 44h6" stroke="#FFF7EC" stroke-width="4"/><path d="M9 40A22 22 0 0 1 12 15" stroke="#FFD34E" stroke-width="4"/><path d="M5 21l7-6 6 7" stroke="#FFD34E" stroke-width="4"/></svg><p>Girá el teléfono para verlo más grande.</p></div>
@@ -123,7 +143,32 @@
     var t = e.target;
     if (t && t.closest && t.closest('a[href]')) e.preventDefault();
   });
-  /* a message in place of the app, with a button that loads the page again */
+  /* Every board the app shows, asked for at once as soon as the runtime runs (App, its screens, and Mborevi'i, whom
+     they show), rather than in three waves (App, then its screens, then him) one after another on a slow line.
+     tests/test-boards.js checks that this is the list of boards App.dc.html imports, directly or through another. */
+  var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Meet', 'Pick', 'Pairs',
+    'Build', 'Say', 'Letters', 'Story', 'YesNo', 'Catch', 'Check', 'Shine', 'Mborevi'];
+  /* the loading picture (Mborevi'i asleep on the moon), whose bar fills as React, the runtime and each board come in;
+     kept, so that a try again in place shows it once more */
+  var loading = document.getElementById('loading'), bar = document.getElementById('bar'), note = null;
+  var steps = 0, total = 2 + BOARDS.length;
+  function step() { steps = Math.min(total, steps + 1); if (bar) bar.style.width = Math.round(100 * steps / total) + '%'; }
+  /* «Probar de nuevo»: the page is loaded again. Without a connection a reload would land on the browser's own error
+     page, so the page waits for the connection instead: then a start that failed is tried again in place, and one
+     still loading is loaded again (unless the app has started meanwhile) */
+  var failed = false;
+  function retry(p, b) {
+    if (navigator.onLine !== false) { location.reload(); return; }
+    b.disabled = true;
+    p.textContent = 'No hay conexión a internet. La app se abre sola cuando vuelva.';
+    var back = function () {
+      window.removeEventListener('online', back);
+      if (failed) again();
+      else if (!started) location.reload();
+    };
+    window.addEventListener('online', back);
+  }
+  /* a message in place of the app, with a button that tries again */
   function say(text, role) {
     frame.textContent = '';
     var msg = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button');
@@ -132,7 +177,7 @@
     p.textContent = text;
     b.type = 'button';
     b.textContent = 'Probar de nuevo';
-    b.onclick = function () { location.reload(); };
+    b.onclick = function () { retry(p, b); };
     msg.appendChild(p);
     msg.appendChild(b);
     frame.appendChild(msg);
@@ -143,26 +188,56 @@
   function fail(e) {
     if (started) return;
     started = true;
+    failed = true;
     clearTimeout(slow);
     if (e) console.error(e);
     var net = (e && e.network) || navigator.onLine === false;
     say(net ? 'No se pudo abrir la app. Revisá la conexión a internet.' : 'No se pudo abrir la app. Probá de nuevo en un rato.', 'alert');
   }
-  /* a slow connection is not a failure: after a while the page says it is still loading (the app replaces the
-     message when it starts); only a request that fails ends in the message above */
-  var slow = setTimeout(function () {
-    if (!started) say('La conexión anda lenta: la app sigue cargando. Si no aparece, podés probar de nuevo.', 'status');
-  }, 25000);
+  /* a slow connection is not a failure: after a while the page says, under the picture, that it is still loading (the
+     app replaces the picture when it starts); only a request that fails ends in the message above */
+  function slowNote() {
+    if (started || note || !loading.parentNode) return;
+    note = document.createElement('div');
+    var p = document.createElement('p'), b = document.createElement('button');
+    p.className = 'note';
+    p.textContent = 'La conexión anda lenta: la app sigue cargando. Si no aparece, podés probar de nuevo.';
+    b.type = 'button';
+    b.textContent = 'Probar de nuevo';
+    b.onclick = function () { retry(p, b); };
+    note.appendChild(p);
+    note.appendChild(b);
+    loading.appendChild(note);
+  }
+  var slow = setTimeout(slowNote, 25000);
+  /* trying again in place (back online after a failure): the loading picture again, and the start from where it
+     stopped; what already came in is not asked for again */
+  function again() {
+    started = false;
+    failed = false;
+    frame.textContent = '';
+    if (note && note.parentNode) note.parentNode.removeChild(note);
+    note = null;
+    steps = 0;
+    if (bar) bar.style.width = '0';
+    frame.appendChild(loading);
+    clearTimeout(slow);
+    slow = setTimeout(slowNote, 25000);
+    start(window.DC ? Promise.resolve() : fetchRuntime());
+  }
   /* the runtime is revalidated before it runs, as the boards and their scripts are, so after a deploy a returning
      visitor gets the new one and not a copy the browser may keep for ten minutes (React's version never changes). A
      runtime the site answers with an error is the site's fault, not the connection's; a download that does not come
      through is left to the <script>, which asks again. Its text goes into the app's version mark (DC.build): read
      again from the browser's cache when this download did not come through */
   var runtimeText = '';
-  var runtime = fetch('runtime/dc.js', { cache: 'no-cache' }).then(function (r) {
-    if (!r.ok) { var e = new Error('runtime/dc.js answered ' + r.status); e.answered = true; throw e; }
-    return r.text().then(function (t) { runtimeText = t; });
-  }).catch(function (e) { if (e && e.answered) throw e; });
+  function fetchRuntime() {
+    return fetch('runtime/dc.js', { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) { var e = new Error('runtime/dc.js answered ' + r.status); e.answered = true; throw e; }
+      return r.text().then(function (t) { runtimeText = t; });
+    }).catch(function (e) { if (e && e.answered) throw e; });
+  }
+  var runtime = fetchRuntime();
   /* React's two files: one that did not come through is asked for once more (a drop on a weak line); one that still
      does not come is the connection */
   function vendor() {
@@ -181,41 +256,98 @@
       });
     }, Promise.resolve());
   }
-  document.addEventListener('DOMContentLoaded', function () {
-    runtime.then(vendor).then(function () {
-      return new Promise(function (ok, no) {
-        var s = document.createElement('script');
-        s.src = 'runtime/dc.js';
-        s.onload = ok;
-        s.onerror = function () { var e = new Error('runtime/dc.js did not load'); e.network = true; no(e); };
-        document.head.appendChild(s);
-      });
+  /* the runtime's own file, run once its revalidation is done (and again on a try again in place, if it never ran) */
+  function runRuntime() {
+    if (window.DC) return Promise.resolve();
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = 'runtime/dc.js';
+      s.onload = ok;
+      s.onerror = function () { var e = new Error('runtime/dc.js did not load'); e.network = true; no(e); };
+      document.head.appendChild(s);
+    });
+  }
+  /* the runtime set up for the site, once */
+  var setUp = false;
+  function setUpRuntime() {
+    if (setUp) return;
+    setUp = true;
+    if (!runtimeText) {
+      fetch('runtime/dc.js', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        if (t) { runtimeText = t; DC.configure({ also: [t] }); }
+      }, function () {});
+    }
+    /* a link between boards opens the app again; the fonts come from this site, not from Google; a screen that keeps
+       failing at once may be broken by what is kept: the page can then offer to start from scratch, which sets it
+       aside until the app has changed */
+    DC.configure({ boardLinks: 'app', fonts: { 'https://fonts.googleapis.com/css2': 'runtime/fonts/fonts.css' },
+      also: [runtimeText], startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
+    /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere */
+    window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); } };
+  }
+  /* every board at once (a board that fails here is asked for again by the one that imports it, which then fails the
+     start: the page says so) */
+  function loadBoards() {
+    BOARDS.forEach(function (name) { DC.load('project/' + name + '.dc.html').then(step, function () {}); });
+  }
+  function start(first) {
+    first.then(vendor).then(function () {
+      step();
+      return runRuntime();
     }).then(function () {
       if (!window.DC || !window.React || !window.ReactDOM) {
         var e = new Error('runtime/dc.js or React did not load');
         if (window.__tpShellCut) e.network = true;
         throw e;
       }
-      if (!runtimeText) {
-        fetch('runtime/dc.js', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-          if (t) { runtimeText = t; DC.configure({ also: [t] }); }
-        }, function () {});
-      }
-      /* a link between boards opens the app again; the fonts come from this site, not from Google; a screen that keeps
-         failing at once may be broken by what is kept: the page can then offer to start from scratch, which sets it
-         aside until the app has changed */
-      DC.configure({ boardLinks: 'app', fonts: { 'https://fonts.googleapis.com/css2': 'runtime/fonts/fonts.css' },
-        also: [runtimeText], startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
-      /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere */
-      window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); } };
+      step();
+      setUpRuntime();
+      loadBoards();
       return settled;
     }).then(function () {
       return DC.mount('project/App.dc.html', frame);
     }).then(function () {
       started = true;
       clearTimeout(slow);
+      keepOffline();
     }, fail);
-  });
+  }
+  document.addEventListener('DOMContentLoaded', function () { start(runtime); });
+  /* The site's files kept on the phone, so that the app opens without a connection: sw.js answers every request from
+     the network, as before, and keeps a copy of each good answer, which it uses only when the network does not
+     answer. It is asked for once the app has started, so that it never slows the start, and handed the files this
+     visit loaded before it was in charge, so that one visit is enough. Opened from the home screen, the browser is
+     also asked to keep the site's data (the progress, the copies) when the phone runs short of space. */
+  var handed = false;
+  function keepOffline() {
+    try {
+      var sw = navigator.serviceWorker;
+      if (!sw || !window.isSecureContext) return;
+      sw.register('sw.js').then(function () {
+        var hand = function () {
+          if (handed || !sw.controller) return;
+          handed = true;
+          var since = performance.now();
+          var urls = [location.href.split('#')[0]];
+          try { performance.getEntriesByType('resource').forEach(function (r) { urls.push(r.name); }); } catch (e) {}
+          sw.controller.postMessage({ keep: urls });
+          /* a download asked for before the worker was in charge that ends after this (a voice file on a slow line) */
+          try {
+            new PerformanceObserver(function (list) {
+              var late = list.getEntries().filter(function (r) { return r.startTime < since; }).map(function (r) { return r.name; });
+              if (late.length && sw.controller) sw.controller.postMessage({ keep: late });
+            }).observe({ type: 'resource' });
+          } catch (e) {}
+        };
+        if (sw.controller) hand();
+        else sw.addEventListener('controllerchange', hand);
+      }).catch(function () {});
+      var home = media('(display-mode: standalone)') || navigator.standalone === true;
+      if (home && navigator.storage && navigator.storage.persist && navigator.storage.persisted) {
+        navigator.storage.persisted().then(function (yes) { if (!yes) return navigator.storage.persist(); }).catch(function () {});
+      }
+    } catch (e) {}
+  }
 })();
 </script>
 </body>

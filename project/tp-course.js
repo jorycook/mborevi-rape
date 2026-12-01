@@ -281,21 +281,63 @@
   };
   /* A word heard now (a listen button, or a word that plays as its card opens): the sound wakes; the board shows that
      it is playing (said; voiced when a clip plays) until the clip has ended, or for a moment when there is none, while
-     the written stand-in shows. The timer goes in board.timers, which every game board clears when it goes. */
+     the written stand-in shows. A word whose clip is still on its way (its grade's voice file is coming) shows written
+     meanwhile, and plays once the file is in if the board still says it then: the board is still there (its timers
+     run), no other word was asked for since, and it has not moved on (said). The timers go in board.timers, which
+     every game board clears when it goes. */
+  var HOLD = 12000;
   C.listen = function (board, key) {
     var S = window.tpSound;
     if (S && S.unlock) S.unlock();
     var played = !!(S && S.has && S.has(key) && S.play(key));
+    var coming = !played && !!(S && S.coming && S.coming(key));
+    var timers = board.timers = board.timers || [];
     board.setState({ said: true, voiced: played });
     clearTimeout(board.saidT);
-    board.saidT = setTimeout(function () { board.setState({ said: false }); }, played && S.ms ? Math.max(900, S.ms(key) + 300) : 1800);
-    (board.timers = board.timers || []).push(board.saidT);
+    board.saidT = setTimeout(function () { board.setState({ said: false }); }, played && S.ms ? Math.max(900, S.ms(key) + 300) : coming ? HOLD : 1800);
+    timers.push(board.saidT);
+    var due = board.dueWord = coming ? { key: key, until: Date.now() + HOLD } : null;
+    if (!due) return played;
+    var poll = function () {
+      if (board.dueWord !== due || board.gone) return;
+      if (S.has(key)) {
+        board.dueWord = null;
+        if (board.state && board.state.said && !board.state.voiced) C.listen(board, key);
+        return;
+      }
+      if (S.coming(key) && Date.now() < due.until) { (board.timers = board.timers || []).push(setTimeout(poll, 200)); return; }
+      /* the file did not come (it failed, or is too slow): the written word stays a moment longer, as without a voice */
+      board.dueWord = null;
+      clearTimeout(board.saidT);
+      board.saidT = setTimeout(function () { board.setState({ said: false }); }, 1800);
+      (board.timers = board.timers || []).push(board.saidT);
+    };
+    timers.push(setTimeout(poll, 200));
     return played;
   };
-  /* A word a board plays by itself (as a round opens, or again after a miss) comes due: now, or, while the page is
+  /* A word a board plays by itself (as a round opens, or again after a miss) comes due: now; or, while the page is
      hidden (a call, the lock screen, another app), a moment after it is back, so that a word nobody heard is not
-     counted as heard. fn checks again, when it runs, that its round is still open. */
+     counted as heard; or, while the grade's voice file is still coming (with the voice on), once the file is in, or
+     after WAIT at most, when the word shows written as without a voice and plays if the file comes while the board
+     still says it (C.listen). After a wait in vain, the next words do not wait for the same file again. fn checks
+     again, when it runs, that its round is still open. */
+  var WAIT = 9000, waited = {};
   C.shown = function (board, fn) {
+    var S = window.tpSound, app = board && board.props && board.props.app;
+    var g = (app && app.step && app.step.grade) || '';
+    var coming = function () { return !!(S && S.pending && S.pending(g) && (!S.synthetic || S.synthetic())); };
+    if (!coming()) delete waited[g];
+    else if (!waited[g]) {
+      var until = Date.now() + WAIT;
+      var poll = function () {
+        if (board.gone) return;
+        if (coming() && Date.now() < until) { (board.timers = board.timers || []).push(setTimeout(poll, 200)); return; }
+        if (coming()) waited[g] = true;
+        C.shown(board, fn);
+      };
+      (board.timers = board.timers || []).push(setTimeout(poll, 200));
+      return;
+    }
     if (typeof document === 'undefined' || !document.addEventListener || document.visibilityState !== 'hidden') return fn();
     var back = function () {
       if (document.visibilityState === 'hidden') return;
@@ -553,12 +595,33 @@
        and the voice are written by the copy that last changed them, so a copy left open does not put its own back.
      - «Empezar de cero» (the page offers it when the path keeps breaking on what was kept) sets the record aside, and
        every copy open at the time starts over with it. The record comes back the first time the app opens after it
-       has changed (a new version, which may mend what broke); with the same app it stays aside. */
+       has changed (a new version, which may mend what broke); with the same app it stays aside.
+     - A browser can refuse to keep anything (site data blocked, a full phone, a web view without storage): the page
+       finds out once, by writing a test entry and taking it away, and again whenever a write of the record fails. */
   var KEEP = 2, kept = '', base = null, wipes = 0;
   var FRESH = { grade: null, track: null, voice: true };
   function keyOf() { var site = window.__tpSite; return site && typeof site.key === 'string' && site.key ? site.key : ''; }
+  /* can this browser keep the record? null until the first time it is asked (a test entry written and taken away);
+     false too once a write of the record failed, true again once one works */
+  var writes = null;
+  function writable() {
+    var key = keyOf();
+    if (!key) return false;
+    if (writes === null) {
+      try {
+        var ls = window.localStorage;
+        ls.setItem(key + '-probe', '1');
+        ls.removeItem(key + '-probe');
+        writes = true;
+      } catch (e) { writes = false; }
+    }
+    return writes;
+  }
   /* does this page keep the progress? (the grown-ups' screen says where and how) */
-  C.keeps = function () { return !!keyOf(); };
+  C.keeps = function () { return writable(); };
+  /* does the page want to keep the progress, but this browser cannot? (the grown-ups' screen then says so, and what to
+     do about it) */
+  C.cannotKeep = function () { return !!keyOf() && !writable(); };
   function plain(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function get(k) { return window.localStorage.getItem(k); }
@@ -793,15 +856,26 @@
       var b = base || FRESH;
       ['grade', 'track', 'voice'].forEach(function (f) { if (!had || mine[f] !== b[f]) r[f] = mine[f]; });
       var out = textOf(r);
-      if (out !== was) window.localStorage.setItem(key, out);
+      if (out !== was) {
+        /* the phone is full, or keeping is blocked: the game goes on, unkept, and the next change tries again */
+        try { window.localStorage.setItem(key, out); } catch (e) { writes = false; return; }
+        writes = true;
+      }
       kept = text;
       base = { grade: mine.grade, track: mine.track, voice: mine.voice };
-    } catch (e) { /* storage full, blocked or private: the game goes on, unkept */ }
+    } catch (e) {
+      /* the record cannot even be read (keeping blocked, or no storage at all): the game goes on, unkept; whether
+         this browser can keep anything is asked again */
+      writes = null;
+      writable();
+    }
   };
   /* what was kept, as the state to start from (on the path); null when nothing usable was kept */
   C.restore = function () {
     var key = keyOf();
     if (!key) return null;
+    writes = null;
+    writable();
     kept = '';
     base = FRESH;
     wipes = 0;

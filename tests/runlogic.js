@@ -29,3 +29,5 @@ for (const h of holes) {
   if (val === undefined) missing.add(h);
 }
 console.log(file.split('/').pop(), 'OK', 'missing holes:', [...missing].join(', ') || 'none');
+/* a hole the logic leaves empty fails the run (exit code 1) */
+if (missing.size) process.exitCode = 1;
