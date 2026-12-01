@@ -442,10 +442,10 @@ The clips that fail, and those the lessons ask for that no sound file has yet, a
 with `--takes 12`, a clip that still fails, or whose best take lost a nasal vowel, gets up to twelve takes (past the
 sixth, the same three rates come back with new seeds, every other three after a pause). `recheck.py --run` re-checks
 every take of the run and gives its nasal ratio; with `--pick`, it writes for each clip the take to install: of the
-takes that pass, one that kept every nasal vowel, then the judge's own order, then the clearest nasal (a ratio of 2 or
-more). A clip no take of which passes is listed in `held.json`. Its `report.json` says what the re-check found, not
-what the run had found: a chosen take is in the app, and a held clip comes with its closest take, as the listener will
-hear it.
+takes that pass (not one whose nasal vowel both signals find oral), one that kept every nasal vowel, then the judge's
+own order, then the clearest nasal (a ratio of 2 or more). A clip with no such take is listed in `held.json`. Its
+`report.json` says what the re-check found, not what the run had found: a chosen take is in the app, and a held clip
+comes with its closest take, as the listener will hear it.
 
 ```bash
 tools/venv/bin/python tools/audio/make_sound.py tools/audio/retake.json tools/audio/out-retake --takes 12 --mp3

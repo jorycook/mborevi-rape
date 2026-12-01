@@ -11,7 +11,8 @@
 # For a text with a nasal vowel (ã ẽ ĩ õ ũ ỹ, g̃) it also gives a second signal: for each nasal letter, how much better
 # the recognizer explains the text as written than the same text with that letter said oral (the difference of the two
 # CTC log-likelihoods; above 0 the nasal is heard, below 0 the oral word fits the sound better). The judge decides; the
-# ratio tells a clear nasal from a doubtful one (pytã heard as «pyta» scores about -4, mokõi about +12).
+# ratio tells a clear nasal from a doubtful one (pytã heard as «pyta» scores about -4, mokõi about +12), and a take the
+# judge passes though both find its nasal oral is not installed (see oral).
 # With --run, it re-checks every take of a make_sound.py run (report.json, whose takes each keep their MP3) instead, so
 # that a take can be chosen by what the MP3 the app would get says, and by how clear its nasal is; with --pick DIR, it
 # writes that choice for each clip (see rank) as a run writes its own clips, for swap_clips.py and merge_clips.py, and
@@ -158,6 +159,13 @@ class Ear:
 CLEAR = 2.0   # a nasal ratio from which the nasal is clearly heard (the app's clips heard oral score below 0)
 
 
+def oral(t):
+    """a take the judge passes though both signals find a nasal vowel of it oral: the transcript lost it and the ratio
+    is below 0 (ovetã heard «oveta», -7; one letter in five is within the judge's limit). It would teach a wrong sound,
+    so it is not installed: a clip with no other take that passes is held for a listener"""
+    return t['lost_nasal'] and t['nasal_min'] is not None and t['nasal_min'] < 0
+
+
 def rank(t):
     """the order of a clip's passing takes, the one to install first: a take that lost a nasal vowel last, then the
     judge's own order (fewest words over their limit, the lowest score), then a clear nasal, the clearer the better. An
@@ -175,14 +183,14 @@ def closest(t):
 def pick(report, rows, out):
     """for each clip of a run, the take to install, written as the run writes its own (tp-sound-<grade>.js and
     report.json, for swap_clips.py, merge_clips.py and merge_review.py); held.json lists the clips no take of which
-    passes. Each report entry says what the re-check found, not the run's own verdict, which a run made without --mp3
-    can contradict (a clip it held whose MP3 passes, or one it kept whose MP3 fails): a chosen take is not marked
-    excluded, and a held clip is, with its closest take (its transcript, why and MP3), so that merge_review.py shows
-    on the listening page what is in the app and what is held"""
+    passes, but for takes whose nasal is heard oral (see oral). Each report entry says what the re-check found, not the
+    run's own verdict, which a run made without --mp3 can contradict (a clip it held whose MP3 passes, or one it kept
+    whose MP3 fails): a chosen take is not marked excluded, and a held clip is, with its closest take (its transcript,
+    why and MP3), so that merge_review.py shows on the listening page what is in the app and what is held"""
     files, chosen, held = {}, [], []
     for r in report:
         takes = [t for t in rows if t['key'] == r['key']]
-        passing = [t for t in takes if t['ok']]
+        passing = [t for t in takes if t['ok'] and not oral(t)]
         entry = {k: v for k, v in r.items() if k not in ('tries', 'excluded', 'bytes')}
         if passing:
             t = min(passing, key=rank)
@@ -204,7 +212,8 @@ def pick(report, rows, out):
         open(os.path.join(out, f'tp-sound-{g}.js'), 'w', encoding='utf-8').write('\n'.join(src) + '\n')
     json.dump(chosen, open(os.path.join(out, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(held, open(os.path.join(out, 'held.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'{sum(len(x) for x in files.values())} takes chosen, {len(held)} clips with no passing take: {", ".join(held) or "none"}')
+    print(f'{sum(len(x) for x in files.values())} takes chosen, {len(held)} clips held (no take passes, or only with a '
+          f'nasal heard oral): {", ".join(held) or "none"}')
 
 
 def main():

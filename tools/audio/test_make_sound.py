@@ -203,6 +203,27 @@ class Pick(unittest.TestCase):
         self.assertNotIn('bytes', chosen['w:py'])
         self.assertNotIn('tries', chosen['w:po'])
 
+    def test_a_take_whose_nasal_both_signals_find_oral_is_not_installed(self):
+        # ovetã: five letters, so «oveta» is within the judge's limit; but the nasal is lost and its ratio is below 0
+        oral = dict(lost_nasal=True, nasal_min=-7.2, why=['lost_nasal'])
+        report = [{'grade': 'g1', 'key': k, 'text': 'ovetã', 'heard': 'oveta', 'cer': 0.2, 'takes': 1, 'why': ['lost_nasal'],
+                   'ms': 500, 'b64': k + '#0', 'tries': []} for k in ('w:ovetã', 'w:ovetã 2')]
+        rows = [self.take('w:ovetã', 0, 'oveta', 0.2, bad=[], ok=True, **oral),
+                self.take('w:ovetã', 1, "o'ovepa", 0.6, why=['lost_nasal', 'lost_first'], lost_nasal=True, nasal_min=-1.1),
+                # the same, with one more take: it kept the nasal (a weak one), so it is the one installed
+                self.take('w:ovetã 2', 0, 'oveta', 0.2, bad=[], ok=True, **oral),
+                self.take('w:ovetã 2', 1, 'oveã', 0.2, bad=[], ok=True, nasal_min=0.34)]
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
+            rc.pick(report, rows, out)
+            chosen = {e['key']: e for e in json.load(open(os.path.join(out, 'report.json'), encoding='utf-8'))}
+            held = json.load(open(os.path.join(out, 'held.json'), encoding='utf-8'))
+            clips = open(os.path.join(out, 'tp-sound-g1.js'), encoding='utf-8').read()
+        self.assertEqual(held, ['w:ovetã'])
+        self.assertNotIn('"w:ovetã"', clips)
+        self.assertIs(chosen['w:ovetã']['excluded'], True)
+        self.assertEqual((chosen['w:ovetã']['heard'], chosen['w:ovetã']['why']), ('oveta', ['lost_nasal']))
+        self.assertIn('c["w:ovetã 2"] = { b: "w:ovetã 2#1"', clips)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)
