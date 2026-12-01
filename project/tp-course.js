@@ -553,12 +553,33 @@
        and the voice are written by the copy that last changed them, so a copy left open does not put its own back.
      - «Empezar de cero» (the page offers it when the path keeps breaking on what was kept) sets the record aside, and
        every copy open at the time starts over with it. The record comes back the first time the app opens after it
-       has changed (a new version, which may mend what broke); with the same app it stays aside. */
+       has changed (a new version, which may mend what broke); with the same app it stays aside.
+     - A browser can refuse to keep anything (site data blocked, a full phone, a web view without storage): the page
+       finds out once, by writing a test entry and taking it away, and again whenever a write of the record fails. */
   var KEEP = 2, kept = '', base = null, wipes = 0;
   var FRESH = { grade: null, track: null, voice: true };
   function keyOf() { var site = window.__tpSite; return site && typeof site.key === 'string' && site.key ? site.key : ''; }
+  /* can this browser keep the record? null until the first time it is asked (a test entry written and taken away);
+     false too once a write of the record failed, true again once one works */
+  var writes = null;
+  function writable() {
+    var key = keyOf();
+    if (!key) return false;
+    if (writes === null) {
+      try {
+        var ls = window.localStorage;
+        ls.setItem(key + '-probe', '1');
+        ls.removeItem(key + '-probe');
+        writes = true;
+      } catch (e) { writes = false; }
+    }
+    return writes;
+  }
   /* does this page keep the progress? (the grown-ups' screen says where and how) */
-  C.keeps = function () { return !!keyOf(); };
+  C.keeps = function () { return writable(); };
+  /* does the page want to keep the progress, but this browser cannot? (the grown-ups' screen then says so, and what to
+     do about it) */
+  C.cannotKeep = function () { return !!keyOf() && !writable(); };
   function plain(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function get(k) { return window.localStorage.getItem(k); }
@@ -793,15 +814,26 @@
       var b = base || FRESH;
       ['grade', 'track', 'voice'].forEach(function (f) { if (!had || mine[f] !== b[f]) r[f] = mine[f]; });
       var out = textOf(r);
-      if (out !== was) window.localStorage.setItem(key, out);
+      if (out !== was) {
+        /* the phone is full, or keeping is blocked: the game goes on, unkept, and the next change tries again */
+        try { window.localStorage.setItem(key, out); } catch (e) { writes = false; return; }
+        writes = true;
+      }
       kept = text;
       base = { grade: mine.grade, track: mine.track, voice: mine.voice };
-    } catch (e) { /* storage full, blocked or private: the game goes on, unkept */ }
+    } catch (e) {
+      /* the record cannot even be read (keeping blocked, or no storage at all): the game goes on, unkept; whether
+         this browser can keep anything is asked again */
+      writes = null;
+      writable();
+    }
   };
   /* what was kept, as the state to start from (on the path); null when nothing usable was kept */
   C.restore = function () {
     var key = keyOf();
     if (!key) return null;
+    writes = null;
+    writable();
     kept = '';
     base = FRESH;
     wipes = 0;
