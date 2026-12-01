@@ -3,10 +3,15 @@
 # keeps the take whose transcript is closest to the text (3 takes: other seed, a little slower or faster; up to 6, the
 # last three with a pause first, for a short word, and for any clip whose best take lost a nasal vowel or a word's
 # first letter). Writes one JS file per grade (tp-sound-<grade>.js) that registers the clips in window.__tpClips as
-# MP3 base64, plus report.json with the score of every clip.
+# MP3 base64, plus report.json with the score of every clip and every take tried (its transcript and its MP3).
+# With --takes N (a re-take run), a clip that still fails, or whose best take lost a nasal vowel, gets up to N takes:
+# beyond the sixth, the same rates again with new seeds (see schedule). With --mp3, each take is judged by its MP3, the
+# sound the app plays (the recognizer can hear the MP3 otherwise than the voice's own samples), as recheck.py judges the
+# clips already made. Without them, the takes and the clips are those of before.
 # The check (judge, below) needs no model: tools/audio/test_make_sound.py tests it with plain Python.
-# Usage: venv/bin/python make_sound.py inventory.json OUT_DIR
-import json, sys, os, re, zlib, base64, subprocess, unicodedata, tempfile, glob
+# Torch uses every core, or OMP_NUM_THREADS of them when that is set (a machine shared with other work).
+# Usage: venv/bin/python make_sound.py inventory.json OUT_DIR [--takes N] [--mp3]
+import argparse, json, os, re, zlib, base64, subprocess, unicodedata, tempfile, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, '..', 'hf')
@@ -185,22 +190,44 @@ def better(a, b):
     return (not a['ok'], len(a['bad']), a['score']) < (not b['ok'], len(b['bad']), b['score'])
 
 
-def keep_trying(n, letters, best):
+def keep_trying(n, letters, best, most=6):
     """after n takes, with the best verdict so far: is another take worth making? Three takes, or six (the last three
     with a pause first, which can free a first consonant) for a word of up to 6 letters, and for any text whose best
-    take still lost a nasal vowel or a word's first letter"""
-    if n >= 6:
+    take still lost a nasal vowel or a word's first letter. A re-take run (most above 6, --takes) goes on to its most
+    for any text whose best take still fails or lost a nasal vowel"""
+    if n >= most:
         return False
     if n < 3:
         return True
     if best['ok'] and not best['lost_nasal']:
         return False
-    return letters <= 6 or best['lost_nasal'] or best['lost_first']
+    return letters <= 6 or best['lost_nasal'] or best['lost_first'] or (most > 6 and not best['ok'])
+
+
+def schedule(item, n):
+    """take n of an item: its speaking rate, its seed and what is said before the text. Takes 0-2: the voice at its
+    rate, a little slower, a little faster; 3-5: the same with a pause token first; beyond (--takes): those two blocks
+    again, with new seeds (6-8 without the pause, 9-11 with it, and so on)"""
+    rate = (0.85 if item['kind'] == 'word' else 0.92) * [1.0, 0.93, 1.06][n % 3]
+    seed = zlib.crc32((item['key'] + '#' + str(n)).encode())
+    lead = '— ' if (n // 3) % 2 else ''
+    return rate, seed, lead
 
 
 def done(letters, v):
     """a take good enough that no other is tried: exact, or a long text nearly so"""
     return v['ok'] and not v['lost_nasal'] and (v['score'] == 0 or (letters > 12 and v['score'] <= 0.12))
+
+
+def decode_mp3(data, sr):
+    """a clip's MP3 decoded to mono samples at the voice's rate: what --mp3 and recheck.py hand the recognizer"""
+    import numpy as np
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'a.mp3')
+        open(p, 'wb').write(data)
+        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', p, '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'],
+                             capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
 
 
 # ---------- the voice and the recognizer ----------
@@ -210,10 +237,17 @@ def main():
     from scipy.io import wavfile
     from transformers import VitsModel, AutoTokenizer, Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor, Wav2Vec2CTCTokenizer, Wav2Vec2Processor
 
-    inv = json.load(open(sys.argv[1]))
-    OUT = sys.argv[2]
+    ap = argparse.ArgumentParser(description='Speak and check every clip of an inventory.')
+    ap.add_argument('inventory')
+    ap.add_argument('out')
+    ap.add_argument('--takes', type=int, default=6, help='the most takes a clip gets (default 6)')
+    ap.add_argument('--mp3', action='store_true', help="judge each take by its MP3, the sound the app plays and the "
+                    "re-check (recheck.py) hears, rather than by the voice's own samples")
+    args = ap.parse_args()
+    inv = json.load(open(args.inventory))
+    OUT = args.out
     os.makedirs(OUT, exist_ok=True)
-    torch.set_num_threads(max(1, os.cpu_count() or 1))
+    torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS') or 0) or max(1, os.cpu_count() or 1))
 
     # the models, from the local snapshots (downloaded once; no Hub look-ups at run time)
     TTS_DIR = glob.glob(os.path.join(CACHE, 'models--facebook--mms-tts-grn', 'snapshots', '*'))[0]
@@ -241,9 +275,7 @@ def main():
         return w[max(0, idx[0] - int(0.03 * SR)): min(len(w), idx[-1] + int(0.08 * SR))]
 
     def take(item, n):
-        rate = (0.85 if item['kind'] == 'word' else 0.92) * [1.0, 0.93, 1.06][n % 3]
-        seed = zlib.crc32((item['key'] + '#' + str(n)).encode())
-        lead = '— ' if n >= 3 else ''   # takes 4-6: a pause token first, which can free a first consonant
+        rate, seed, lead = schedule(item, n)   # takes 4-6 (and 10-12): a pause token first, which can free a first consonant
         segs = []
         # a «…» is the child's own part of the phrase (Che réra… «me llamo…»): a pause is left for it
         for i, part in enumerate(item['text'].split('…')):
@@ -272,11 +304,16 @@ def main():
     for k, item in enumerate(inv):
         letters = size(item['text'])
         best = None   # (verdict, wave, transcript, take)
+        tries = []    # every take: what was heard, the verdict, the MP3 (another take can be chosen from the report)
         n = 0
-        while best is None or keep_trying(n, letters, best[0]):
+        while best is None or keep_trying(n, letters, best[0], args.takes):
             w = take(item, n)
-            heard = hear(w)
+            data = mp3(w)
+            heard = hear(decode_mp3(data, SR) if args.mp3 else w)
             v = judge(item['text'], heard)
+            tries.append({'take': n, 'heard': heard, 'score': v['score'], 'ok': v['ok'],
+                          'why': [m for m in ('lost_nasal', 'lost_first', 'lost_puso') if v[m]],
+                          'ms': int(round(len(w) / SR * 1000)), 'b64': base64.b64encode(data).decode()})
             n += 1
             if best is None or better(v, best[0]): best = (v, w, heard, n - 1)
             if done(letters, v): break
@@ -285,14 +322,15 @@ def main():
         if not v['ok']:
             report.append({'grade': item['grade'], 'key': item['key'], 'text': item['text'], 'heard': heard, 'cer': v['score'],
                            'takes': n + 1, 'excluded': True, 'why': why, 'ms': int(round(len(w) / SR * 1000)),
-                           'b64': base64.b64encode(mp3(w)).decode()})
+                           'b64': base64.b64encode(mp3(w)).decode(), 'tries': tries})
             print(f"{k + 1}/{len(inv)} {item['grade']} {item['text'][:40]!r} EXCLUDED score={v['score']:.2f} {' '.join(why)} heard={heard[:40]!r}", flush=True)
             continue
         data = mp3(w)
         ms = int(round(len(w) / SR * 1000))
         files.setdefault(item['grade'], []).append((item['key'], base64.b64encode(data).decode(), ms))
         report.append({'grade': item['grade'], 'key': item['key'], 'text': item['text'], 'heard': heard, 'cer': v['score'],
-                       'takes': n + 1, 'why': why, 'ms': ms, 'bytes': len(data), 'b64': base64.b64encode(data).decode()})
+                       'takes': n + 1, 'why': why, 'ms': ms, 'bytes': len(data), 'b64': base64.b64encode(data).decode(),
+                       'tries': tries})
         print(f"{k + 1}/{len(inv)} {item['grade']} {item['text'][:40]!r} score={v['score']:.2f} {' '.join(why)} heard={heard[:40]!r}", flush=True)
 
     NOTE = ('synthetic: MMS-TTS guaraní (Meta AI, facebook/mms-tts-grn), CC BY-NC 4.0 (non-commercial use only; '

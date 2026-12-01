@@ -366,7 +366,8 @@ stands for it), *c* for *k*, a puso before a vowel at the start of a word or bet
 *poapy*, «he'ẽ» for *Héẽ*), and one vowel for the same vowel ending a word and starting the next («ikatúpa guapy»). A
 clip gets three takes, and up to six (the last three with a pause first) when it is a word of up to 6 letters that
 fails, or when its best take lost a nasal vowel or a word's first letter. `report.json` says why a take was held
-(`why`). The check runs without the models, and is tested on the transcripts the recognizer gave for the app's clips:
+(`why`) and keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the
+models, and is tested on the transcripts the recognizer gave for the app's clips:
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -416,6 +417,54 @@ python3 tools/audio/merge_clips.py tools/audio/out-unit project g1
 ```bash
 python3 tools/audio/merge_review.py tools/audio/out-unit/report.json tools/audio/unit.json voces/clips.json
 ```
+
+`merge_review.py` lists the held clips first on the listening page, then the clips of the run, each with what the check
+found wrong with its take (`why`), which the page says to the listener.
+
+When the check changes, the clips already in the app are checked again with `recheck.py`. It decodes every clip of
+`project/tp-sound-*.js`, transcribes it with the same recognizer, fed as `make_sound.py` feeds it, and judges it against
+its text from the inventory (it runs `inventory.js`; `--items` adds the strings of lessons still being written). A clip
+whose key the inventory no longer lists is reported as unused, not taken out. For a text with a nasal vowel it adds a
+second signal, `nasal`: for each nasal letter, how much better the recognizer explains the text as written than with
+that letter said oral (above 0 the nasal is heard; *pytã* heard «pyta» scores about −4, *mokõi* about +12). The judge
+decides. The re-check hears the MP3, the sound the app plays, while `make_sound.py` hears a take before it becomes an
+MP3: the two transcripts differ for about one clip in eight (*óga* «oga» and «ola»), unless `make_sound.py` runs with
+`--mp3`, which judges each take by its MP3.
+
+```bash
+tools/venv/bin/python tools/audio/recheck.py tools/audio/out-recheck/installed.json
+```
+
+The clips that fail, and those the lessons ask for that no sound file has yet, are then made again in a re-take run:
+with `--takes 12`, a clip that still fails, or whose best take lost a nasal vowel, gets up to twelve takes (past the
+sixth, the same three rates come back with new seeds, every other three after a pause). `recheck.py --run` re-checks
+every take of the run and gives its nasal ratio; with `--pick`, it writes for each clip the take to install: of the
+takes that pass, one that kept every nasal vowel, then the judge's own order, then the clearest nasal (a ratio of 2 or
+more). A clip no take of which passes is listed in `held.json`.
+
+```bash
+tools/venv/bin/python tools/audio/make_sound.py tools/audio/retake.json tools/audio/out-retake --takes 12 --mp3
+```
+
+```bash
+tools/venv/bin/python tools/audio/recheck.py tools/audio/out-retake/takes.json --run tools/audio/out-retake/report.json --pick tools/audio/out-pick
+```
+
+`swap_clips.py` then does the two steps `merge_clips.py` (which only adds) does not: a clip made again replaces the old
+one in every sound file that has its key, and the keys of a JSON list (the clips that still fail after every take) are
+taken out of every file, so their words are shown written until a listener approves a clip. `merge_clips.py` adds the
+new ones, `copy_clips.py` copies them into the other grades that ask for them, and `merge_review.py` puts the run on
+the listening page.
+
+```bash
+python3 tools/audio/swap_clips.py project --clips tools/audio/out-pick --hold tools/audio/out-pick/held.json
+```
+
+```bash
+python3 tools/audio/merge_review.py tools/audio/out-pick/report.json tools/audio/inventory.json voces/clips.json
+```
+
+On a machine shared with other work, `OMP_NUM_THREADS=2` keeps `make_sound.py` and `recheck.py` to two cores.
 
 ## Pictures
 

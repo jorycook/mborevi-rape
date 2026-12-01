@@ -1,5 +1,6 @@
-# Tests the clip check of make_sound.py (judge, keep_trying) with plain Python: no model, no venv. The transcripts are
-# the ones the recognizer gave for the app's clips (docs: the review of the voice check), and what each must give.
+# Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule) with plain Python: no model, no
+# venv. The transcripts are the ones the recognizer gave for the app's clips (docs: the review of the voice check), and
+# what each must give.
 # Usage: python3 tools/audio/test_make_sound.py
 import os, sys, unittest
 
@@ -130,6 +131,36 @@ class Takes(unittest.TestCase):
     def test_done_only_without_a_lost_nasal(self):
         self.assertTrue(ms.done(5, ms.judge('Kamby', 'kamby')))
         self.assertFalse(ms.done(20, dict(self.nasal, score=0)))
+
+    def test_a_retake_run_goes_on_to_its_most_while_the_best_take_fails_or_lost_a_nasal(self):
+        self.assertTrue(ms.keep_trying(6, 5, self.wrong, 12))
+        self.assertTrue(ms.keep_trying(11, 5, self.wrong, 12))
+        self.assertFalse(ms.keep_trying(12, 5, self.wrong, 12))
+        # a longer text that fails: three takes in a default run, up to the most in a re-take run
+        self.assertFalse(ms.keep_trying(3, 20, self.wrong))
+        self.assertTrue(ms.keep_trying(3, 20, self.wrong, 12))
+        self.assertTrue(ms.keep_trying(8, 20, self.nasal, 12))
+        self.assertFalse(ms.keep_trying(3, 20, self.ok, 12))
+
+
+class Schedule(unittest.TestCase):
+    word = {'key': 'w:pytũ', 'kind': 'word'}
+    page = {'key': 's:rape:5', 'kind': 'story'}
+
+    def test_the_first_six_takes_are_those_of_before(self):
+        # the rate, seed and pause of takes 0-5 as make_sound.py made them before --takes: a default run makes the same clips
+        self.assertEqual([ms.schedule(self.word, n) for n in range(6)], [
+            (0.85, 2778398780, ''), (0.7905, 3533451434, ''), (0.901, 1268080912, ''),
+            (0.85, 1016222086, '— '), (0.7905, 2734081061, '— '), (0.901, 3589403827, '— ')])
+        self.assertEqual([ms.schedule(self.page, n) for n in range(6)], [
+            (0.92, 4192813202, ''), (0.8556, 2397990916, ''), (0.9752000000000001, 401023422, ''),
+            (0.92, 1625297192, '— '), (0.8556, 4270097547, '— '), (0.9752000000000001, 2307109917, '— ')])
+
+    def test_takes_beyond_six_cycle_the_rates_with_new_seeds(self):
+        takes = [ms.schedule(self.word, n) for n in range(12)]
+        self.assertEqual([t[0] for t in takes[6:]], [t[0] for t in takes[:6]])
+        self.assertEqual(len({t[1] for t in takes}), 12)
+        self.assertEqual([t[2] for t in takes[6:]], ['', '', '', '— ', '— ', '— '])
 
 
 if __name__ == '__main__':
