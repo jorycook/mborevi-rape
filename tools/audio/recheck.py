@@ -14,7 +14,8 @@
 # ratio tells a clear nasal from a doubtful one (pytã heard as «pyta» scores about -4, mokõi about +12).
 # With --run, it re-checks every take of a make_sound.py run (report.json, whose takes each keep their MP3) instead, so
 # that a take can be chosen by what the MP3 the app would get says, and by how clear its nasal is; with --pick DIR, it
-# writes that choice for each clip (see rank) as a run writes its own clips, for swap_clips.py and merge_clips.py.
+# writes that choice for each clip (see rank) as a run writes its own clips, for swap_clips.py and merge_clips.py, and
+# a report that says what the re-check found (see pick), for merge_review.py.
 # Writes OUT.json: one row per clip and file (or per take): key, file, grade, text, heard, ok, score, why, nasal, unused.
 # Usage: tools/venv/bin/python tools/audio/recheck.py OUT.json [--items more.json] [--run OUT_DIR/report.json [--pick DIR]]
 import argparse, base64, glob, hashlib, json, os, re, subprocess, sys, unicodedata
@@ -102,8 +103,9 @@ class Ear:
         return self.proc.decode(torch.argmax(logits, dim=-1)[0]), torch.log_softmax(logits[0], -1)
 
     def ids(self, text):
-        """the text as the recognizer's letters (a word break is «|»); a letter it has no sign for is left out"""
-        t = re.sub(r'\s+', ' ', ms.clean(text.replace('…', ' ')).replace(chr(0x2bc), "'")).strip()
+        """the text as the recognizer's letters (a word break is «|»); a letter it has no sign for is left out. It has a
+        sign for each way of writing the puso (' and ʼ), so each spelling keeps its own"""
+        t = re.sub(r'\s+', ' ', ms.clean(text.replace('…', ' '))).strip()
         out = []
         for ch in t:
             if ch == ' ':
@@ -164,24 +166,37 @@ def rank(t):
     return (t['lost_nasal'], len(t['bad']), t['score'], not clear, -(t['nasal_min'] or 0), t['take'])
 
 
+def closest(t):
+    """the order of the takes of a clip that is held, the one the listening page plays first: the judge's own (fewest
+    words over their limit, the lowest score), as make_sound.py keeps the best take of a clip it holds"""
+    return (len(t['bad']), t['score'], t['take'])
+
+
 def pick(report, rows, out):
     """for each clip of a run, the take to install, written as the run writes its own (tp-sound-<grade>.js and
     report.json, for swap_clips.py, merge_clips.py and merge_review.py); held.json lists the clips no take of which
-    passes, whose report entry stays the run's own (its best take, held)"""
+    passes. Each report entry says what the re-check found, not the run's own verdict, which a run made without --mp3
+    can contradict (a clip it held whose MP3 passes, or one it kept whose MP3 fails): a chosen take is not marked
+    excluded, and a held clip is, with its closest take (its transcript, why and MP3), so that merge_review.py shows
+    on the listening page what is in the app and what is held"""
     files, chosen, held = {}, [], []
     for r in report:
-        passing = [t for t in rows if t['key'] == r['key'] and t['ok']]
-        entry = {k: v for k, v in r.items() if k != 'tries'}
-        if not passing:
+        takes = [t for t in rows if t['key'] == r['key']]
+        passing = [t for t in takes if t['ok']]
+        entry = {k: v for k, v in r.items() if k not in ('tries', 'excluded', 'bytes')}
+        if passing:
+            t = min(passing, key=rank)
+        else:
             held.append(r['key'])
-            chosen.append(entry)
-            continue
-        t = min(passing, key=rank)
-        entry.update({'heard': t['heard'], 'cer': t['score'], 'takes': t['take'] + 1, 'why': t['why'], 'ms': t['ms'],
-                      'b64': t['b64'], 'nasal': t['nasal_min']})
+            entry['excluded'] = True
+            t = min(takes, key=closest, default=None)   # none when the run kept no take's MP3: its own entry stays
+        if t:
+            entry.update({'heard': t['heard'], 'cer': t['score'], 'takes': t['take'] + 1, 'why': t['why'], 'ms': t['ms'],
+                          'b64': t['b64'], 'nasal': t['nasal_min']})
+        if passing:
+            files.setdefault(r['grade'], []).append(
+                f'  c[{json.dumps(r["key"], ensure_ascii=False)}] = {{ b: "{t["b64"]}", ms: {t["ms"]}, kind: "synthetic" }};')
         chosen.append(entry)
-        files.setdefault(r['grade'], []).append(
-            f'  c[{json.dumps(r["key"], ensure_ascii=False)}] = {{ b: "{t["b64"]}", ms: {t["ms"]}, kind: "synthetic" }};')
     os.makedirs(out, exist_ok=True)
     for g, lines in files.items():
         src = [f'/* takes chosen by recheck.py --pick, the sound of one grade ({g}), {len(lines)} clips */', '(function () {',

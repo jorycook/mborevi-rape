@@ -275,7 +275,8 @@ def main():
         return w[max(0, idx[0] - int(0.03 * SR)): min(len(w), idx[-1] + int(0.08 * SR))]
 
     def take(item, n):
-        rate, seed, lead = schedule(item, n)   # takes 4-6 (and 10-12): a pause token first, which can free a first consonant
+        # the 4th to 6th takes (and the 10th to 12th) have a pause token first, which can free a first consonant
+        rate, seed, lead = schedule(item, n)
         segs = []
         # a «…» is the child's own part of the phrase (Che réra… «me llamo…»): a pause is left for it
         for i, part in enumerate(item['text'].split('…')):
