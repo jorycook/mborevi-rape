@@ -48,7 +48,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
-<a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="width: 44px; height: 44px; margin-left: -8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF; line-height: 1.3">{{ kicker }}</div>
 </div>
 <div style="position: relative; display: flex; flex-direction: column; flex-shrink: 0">
@@ -132,7 +132,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Tonight's spread: the night's words with their pictures, and its three games in order. A game played shows its
    star (a game can be played again); the next one is lit and the button opens it. A word that has a voice can be
-   tapped to hear it (its tile has a small speaker; Mborevi'i says it). Back from a game, its star drops into its row
+   tapped to hear it (its tile has a small speaker; Mborevi'i says it); while the grown-ups' switch has the voice off,
+   no tile shows a speaker. Back from a game, its star drops into its row
    with a ring and a chime (in the app), Mborevi'i hops, and the next game's row nudges: one done, the next one there.
    The rows come in one after another. On its own the artboard shows 1.º grado, unit 2, night 2 for a child with
    Spanish at home: the first game done, «Ehendu ha eiporavo» next. */
@@ -213,11 +214,11 @@ open: (e) => { if (act) { e.preventDefault(); act.open(s.id, k); } }
 };
 });
 /* a phrase gets a smaller picture and type, so it fits on two lines in the same tile; a word with a voice is a
-   button that says it */
+   button that says it (none while the voice is off) */
 const words = (s.data.words || []).map((w, i) => {
 const long = Array.from(C.norm(w.gn)).length > 11;
 const x = C.word(w);
-const can = C.voiced(x);
+const can = app.voice !== false && C.voiced(x);
 const playing = this.state.said && this.state.on === i;
 return Object.assign(x, {
 fs: long ? '13px' : '14px', ps: long ? 44 : 52,

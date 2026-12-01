@@ -60,7 +60,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: absolute; left: 16px; right: 16px; top: 50px; height: 44px; display: flex; align-items: center; gap: 8px">
-<a href="Sky.dc.html" onClick="{{ toSky }}" aria-label="{{ gradeAria }}" style="height: 44px; box-sizing: border-box; padding: 0 16px 0 6px; border-radius: 22px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; display: flex; align-items: center; gap: 6px; color: #2A1B3D; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; white-space: nowrap">
+<a href="Sky.dc.html" onClick="{{ toSky }}" aria-label="{{ gradeAria }}" style="position: relative; z-index: 1; padding: 10px 0; margin: -10px 0; display: flex; color: #2A1B3D">
+<div style="height: 44px; box-sizing: border-box; padding: 0 16px 0 6px; border-radius: 22px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; display: flex; align-items: center; gap: 6px; color: #2A1B3D; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; white-space: nowrap">
 <svg viewBox="0 0 100 100" width="32" height="32" aria-hidden="true" style="flex-shrink: 0">
 <circle cx="50" cy="50" r="48" fill="#1E1460"/>
 <path d="{{ fig.lines }}" stroke="#6E5FD0" stroke-width="3" stroke-linecap="round" fill="none"/>
@@ -69,16 +70,29 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ fig.on }}" fill="#FFD34E"/>
 </svg>
 {{ gradeLabel }}
+</div>
 </a>
 <div style="flex-grow: 1"></div>
 <div role="img" aria-label="{{ starsAria }}" style="height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 22px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px">
 <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="{{ starIcon }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.4" stroke-linejoin="round"/></svg>
 {{ stars }}
 </div>
-<a href="Grownups.dc.html" onClick="{{ toGrownups }}" aria-label="Para grandes: lo que pide el MEC y cómo va" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); display: flex; align-items: center; justify-content: center">
+<a href="Grownups.dc.html" onClick="{{ gate.click }}" onPointerDown="{{ gate.down }}" onPointerUp="{{ gate.up }}" onPointerLeave="{{ gate.cancel }}" onPointerCancel="{{ gate.cancel }}" onKeyDown="{{ gate.key }}" onKeyUp="{{ gate.keyUp }}" aria-label="{{ gate.aria }}" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px; display: flex; align-items: center; justify-content: center; -webkit-user-select: none; user-select: none">
+<div style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); display: flex; align-items: center; justify-content: center">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.4c2.8-.6 5.5 1.4 5.5 4.6"/></svg>
+</div>
+<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" style="position: absolute; left: 6px; top: 6px; transform: rotate(-90deg); pointer-events: none"><circle cx="26" cy="26" r="24" fill="none" stroke="#FFD34E" stroke-width="4" stroke-linecap="round" stroke-dasharray="151 151" style="stroke-dashoffset: {{ gate.off }}; opacity: {{ gate.o }}; transition: stroke-dashoffset {{ gate.ms }} linear"/></svg>
 </a>
 </div>
+<div aria-hidden="true" style="position: absolute; right: 16px; top: 97px; font-size: 12px; font-weight: 800; line-height: 1.2; color: {{ gate.ink }}; text-align: right; white-space: nowrap; pointer-events: none">{{ gate.label }}</div>
+<sc-if value="{{ mute.on }}" hint-placeholder-val="{{ false }}">
+<a href="Grownups.dc.html" onClick="{{ mute.go }}" aria-label="Voz apagada: abrir Para grandes para prenderla" style="position: absolute; right: 16px; top: 116px; height: 44px; display: flex; align-items: center">
+<div style="height: 32px; box-sizing: border-box; padding: 0 12px 0 8px; border-radius: 16px; background: #FFF7EC; border: 2px solid #3B2418; display: flex; align-items: center; gap: 6px; color: #2A1B3D; font-size: 13px; font-weight: 800; white-space: nowrap">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFC2D4"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+Voz apagada
+</div>
+</a>
+</sc-if>
 
 <div style="position: absolute; left: 20px; top: 108px; width: 210px; display: flex; flex-direction: column; gap: 1px">
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ unitKicker }}</div>
@@ -87,6 +101,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.3">{{ unitEs }}</div>
 </div>
+
+<button type="button" onClick="{{ hop }}" aria-label="{{ tap.aria }}" style="position: absolute; left: 0; top: 0; width: 104px; height: 84px; padding: 0; border: 0; background: none; transform: {{ tap.t }}; transition: transform 200ms linear"></button>
 
 <sc-for list="{{ stops }}" as="s" hint-placeholder-count="6">
 <a href="{{ s.href }}" onClick="{{ s.open }}" aria-label="{{ s.aria }}" aria-disabled="{{ s.off }}" style="position: absolute; left: {{ s.left }}; top: {{ s.top }}; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; animation: {{ s.pop }}">
@@ -106,17 +122,17 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </a>
 </sc-for>
 
-<button type="button" onClick="{{ hop }}" aria-label="{{ tap.aria }}" style="position: absolute; left: 0; top: 0; width: 104px; height: 84px; padding: 0; border: 0; background: none; transform: {{ tap.t }}; transition: transform 200ms linear">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 104px; height: 84px; pointer-events: none; transform: {{ tap.t }}; transition: transform 200ms linear">
 <div style="animation: {{ tap.anim }}">
 <dc-import name="Mborevi" pose="{{ tap.pose }}" size="104" flip="{{ tap.flip }}" talk="{{ talk }}" hint-size="104px,84px"></dc-import>
 </div>
-</button>
+</div>
 
 
 
 <div style="position: absolute; left: 16px; right: 16px; bottom: 34px; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 28px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; flex-direction: column; gap: 10px; animation: {{ cardIn }}">
 <div style="display: flex; flex-direction: column; gap: 2px">
-<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: {{ card.kickerInk }}">{{ card.kicker }}</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: {{ card.kickerInk }}"><span lang="gn">{{ card.kickerGn }}</span>{{ card.kicker }}</div>
 <div lang="{{ card.lang }}" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.15">{{ card.title }}</div>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.35">{{ card.sub }}</div>
 </div>
@@ -142,10 +158,21 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    sends a walk (from, to): the star of the night just finished pops with a ring and a chime (in the app), then the
    tapir walks along the band to the next star, in steps whose movements overlap (a transform that a phone moves
    without laying out the page), and when he gets there the card comes in again and the next star starts to ring.
-   With reduced motion he is simply on the next star. On its own, this artboard shows 1.º grado with unit 1 lit and
-   the first night of unit 2 done, and plays that walk once when it opens. */
+   With reduced motion he is simply on the next star. His tap area lies under the stars, so a tap where it meets
+   tonight's star opens the night.
+   A lit unit can be reopened (from the sky, or from the card when everything written has been played): the path then
+   shows that unit's stars to play again, Mborevi'i waits by its big star, and its card leads back to tonight's.
+   On the top bar: the grade (it opens the sky), the stars, and the grown-ups' screen, which opens only after a
+   press-and-hold (the ring around it fills; let go once it is full), so that a child does not land there by chance.
+   While the voice is off, a «Voz apagada» chip under it opens the grown-ups' screen at once.
+   While the grade's next nights are being written, the card offers the child's own grade, else the lowest grade with
+   nights left to play, else to play this grade's nights again, else the sky.
+   On its own, this artboard shows 1.º grado with unit 1 lit and the first night of unit 2 done, and plays that walk
+   once when it opens. */
 /* a step every 160 ms, each moving for 200 ms: the next one starts before he stops, so he never halts mid-walk */
 const STEP_MS = 160;
+/* how long the grown-ups' icon is held before it opens */
+const HOLD_MS = 1500;
 const LOOK = {
   done: { fill: '#FFD34E', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.2, ringO: 0, numInk: '#3B2418' },
   now: { fill: '#FFF3C4', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.34, ringO: 1, numInk: '#3B2418' },
@@ -159,13 +186,34 @@ const FACE = 'M-7 -1q2.6-3.6 5.2 0M1.8 -1q2.6-3.6 5.2 0M-3.6 4.6q3.6 3.6 7.2 0';
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { f: null, flip: false, pose: null };
+this.state = { f: null, flip: false, pose: null, hold: false, full: false, hint: false };
 this.timers = [];
 this.walkAt = null;
 }
 componentDidMount() { this.walk(); }
 componentDidUpdate() { this.walk(); }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); }
+/* the grown-ups' icon held down: the ring fills, and once it is full letting go opens the screen. The screen opens on
+   the release, not by a timer, so that the page adds its history entry inside a tap (Chrome's Back skips one added
+   without) */
+holdStart() {
+if (this.state.hold) return;
+clearTimeout(this.holdT);
+this.setState({ hold: true, full: false, hint: false });
+this.holdT = setTimeout(() => { if (!this.gone) this.setState({ full: true }); }, HOLD_MS);
+this.timers.push(this.holdT);
+}
+holdEnd(open) {
+if (!this.state.hold) return;
+clearTimeout(this.holdT);
+const full = this.state.full;
+this.setState({ hold: false, full: false, hint: !full && open });
+if (full && open && this.props.act) { this.props.act.go('Grownups'); return; }
+/* a short tap: the label under the icon says to hold it, for a moment */
+clearTimeout(this.hintT);
+this.hintT = setTimeout(() => { if (!this.gone) this.setState({ hint: false }); }, 2600);
+this.timers.push(this.hintT);
+}
 /* with reduced motion the tapir does not walk: he is simply on the next star */
 still() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
 view() {
@@ -282,6 +330,8 @@ fig: st.role === 'gate' && nextMeta ? C.figure(nextMeta.sky, 0) : { lines: 'M0 0
 let at = nowIx;
 if (at < 0) { for (let i = stops.length - 1; i >= 0; i--) { const s = path.stops[i].s; if (s && C.complete(app, s)) { at = i; break; } } }
 if (at < 0) at = 0;
+/* on a unit reopened to play again he waits by its big star */
+if (path.view) { const k = path.stops.findIndex((x) => x.role === 'check'); if (k >= 0) at = k; }
 /* a walk not started yet: the tapir waits on the star it comes from */
 if (pending) { for (let i = 0; i < path.stops.length; i++) { const s = path.stops[i].s; if (s && s.id === app.walk.from) { at = i; break; } } }
 const walking = this.state.f != null;
@@ -300,15 +350,26 @@ if (this.state.f != null) return;
 this.setState({ pose: 'happy' });
 this.timers.push(setTimeout(() => this.setState({ pose: null }), 900));
 };
-/* tonight's card */
+/* tonight's card: the night, the big star, the grade done, a unit reopened, or nights still being written. kickerGn:
+   the Guarani part of its kicker, marked as Guarani */
 const units = C.units(g).length;
+const seen = path.view || 0;
 let card;
-if (cur && cur.kind === 'night') {
+if (seen) {
+card = {
+kickerGn: '', kicker: 'JUGAR OTRA VEZ · UNIDAD ' + seen, kickerInk: '#6B4FD8',
+title: C.norm(unit.gn || unit.es), lang: unit.gn ? 'gn' : 'es',
+sub: 'Tocá una estrella encendida para jugarla otra vez.',
+hasGames: false, games: [], gamesLabel: '', gamesAria: '',
+btn: 'Jaha!', btnLang: 'gn', btnEs: cur ? 'Volver a esta noche' : 'Volver al camino',
+href: 'Main.dc.html', go: (e) => { if (act) { e.preventDefault(); act.view(null); } }
+};
+} else if (cur && cur.kind === 'night') {
 const games = C.gamesFor(cur, app.track || 'L2', cur ? (app.done || {})[cur.id] : null);
 const had = (app.done || {})[cur.id] || {};
 const n = games.filter((k) => had[k]).length;
 card = {
-kicker: 'NOCHE ' + cur.night + ' DE ' + C.unit(g, cur.unit).nights.length + ' · 3 JUEGOS', kickerInk: '#6B4FD8',
+kickerGn: '', kicker: 'NOCHE ' + cur.night + ' DE ' + C.unit(g, cur.unit).nights.length + ' · 3 JUEGOS', kickerInk: '#6B4FD8',
 title: C.norm(cur.gn), lang: 'gn', sub: cur.es,
 hasGames: true,
 games: games.map((k) => ({ d: C.puffyD(12, 12.5, 10), fill: had[k] ? '#FFD34E' : '#FFFFFF' })),
@@ -319,7 +380,7 @@ href: 'Tonight.dc.html', go: (e) => { if (act) { e.preventDefault(); act.open(cu
 };
 } else if (cur && cur.kind === 'check') {
 card = {
-kicker: 'MBYJA GUASU · LA ESTRELLA GRANDE', kickerInk: '#B4235C',
+kickerGn: 'MBYJA GUASU', kicker: ' · LA ESTRELLA GRANDE', kickerInk: '#B4235C',
 title: C.norm(unit.gn || unit.es), lang: unit.gn ? 'gn' : 'es',
 sub: 'Preguntas de toda la unidad para encender una estrella de ' + sky.gn + '.',
 hasGames: false, games: [], gamesLabel: '', gamesAria: '',
@@ -328,25 +389,46 @@ href: 'Check.dc.html', go: (e) => { if (act) { e.preventDefault(); act.open(cur.
 };
 } else if (prog.shines) {
 card = {
-kicker: "¡VY'APAVẼ! · " + meta.label.toUpperCase(), kickerInk: '#B4235C',
+kickerGn: "VY'APAVẼ!", kicker: ' · ' + meta.label.toUpperCase(), kickerInk: '#B4235C',
 title: sky.gn + ' omimbi!', lang: 'gn', sub: 'Encendiste todas las estrellas de ' + sky.gn + '. Mirá el cielo: Mborevi\'i sigue caminando.',
 hasGames: false, games: [], gamesLabel: '', gamesAria: '',
 btn: 'Yvága', btnLang: 'gn', btnEs: 'Ver el cielo',
 href: 'Sky.dc.html', go: nav('Sky')
 };
 } else {
-const there = C.nearestReady(g);
+/* the child's own grade, else the lowest with nights left; with every written night played, this grade's last
+   written unit to play again; with none written here either, the sky */
+const there = C.meanwhile(app, g);
+const again = there ? 0 : prog.units.filter((u) => u.lit).map((u) => u.n).pop() || 0;
 card = {
-kicker: 'EN PREPARACIÓN', kickerInk: '#5C4E86',
+kickerGn: '', kicker: 'EN PREPARACIÓN', kickerInk: '#5C4E86',
 title: 'Noches en preparación', lang: 'es',
-sub: there ? 'Mientras tanto, jugá en ' + there.label + '.' : 'Cada noche se abre cuando está escrita.',
+sub: there ? 'Mientras tanto, jugá en ' + there.label + '.' : again ? 'Ya jugaste todo lo que está escrito. Mientras tanto, jugá otra vez las noches de ' + meta.label + '.' : 'Cada noche se abre cuando está escrita.',
 hasGames: false, games: [], gamesLabel: '', gamesAria: '',
-btn: there ? 'Jaha!' : 'Yvága', btnLang: 'gn', btnEs: there ? 'Ir a ' + there.label : 'Ver el cielo',
-href: 'Sky.dc.html', go: (e) => { if (act && there) { e.preventDefault(); act.grade(there.code); } else nav('Sky')(e); }
+btn: there || again ? 'Jaha!' : 'Yvága', btnLang: 'gn', btnEs: there ? 'Ir a ' + there.label : again ? 'Jugar otra vez' : 'Ver el cielo',
+href: there || again ? 'Main.dc.html' : 'Sky.dc.html',
+go: (e) => { if (!act) return; e.preventDefault(); if (there) act.grade(there.code); else if (again) act.view(again); else act.go('Sky'); }
 };
 }
+/* the grown-ups' icon: held, its ring fills; a short tap says to hold it */
+const gate = {
+down: (e) => { if (!act || (e && e.button > 0)) return; this.holdStart(); },
+up: () => this.holdEnd(true),
+cancel: () => this.holdEnd(false),
+click: (e) => { if (act) e.preventDefault(); },
+key: (e) => { if (!act || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); if (!e.repeat) this.holdStart(); },
+keyUp: (e) => { if (e.key === 'Enter' || e.key === ' ') this.holdEnd(true); },
+off: this.state.hold ? 0 : 151,
+ms: this.state.hold ? HOLD_MS + 'ms' : '160ms',
+o: this.state.hold ? 1 : 0,
+label: this.state.full ? 'Soltá para abrir' : this.state.hint ? 'Mantené apretado' : 'Para grandes',
+ink: this.state.full || this.state.hint ? '#FFD34E' : '#CFC6FF',
+aria: 'Para grandes: lo que pide el MEC y cómo va. Mantené apretado para abrir'
+};
+/* the voice is off (the grown-ups' switch): a chip says so, and opens their screen to turn it back on */
+const mute = { on: !!act && app.voice === false, go: nav('Grownups') };
 return {
-field, dust, band: band.d, stops, tap, hop, fig: sky, card,
+field, dust, band: band.d, stops, tap, hop, fig: sky, card, gate, mute,
 gradeLabel: meta.label,
 gradeAria: meta.label + ', ' + sky.gn + ': ' + prog.lit + ' de ' + prog.total + ' estrellas encendidas. Abrí el cielo de los grados',
 stars: String(app.stars != null ? app.stars : C.stars(app)),
@@ -354,7 +436,7 @@ starsAria: (app.stars != null ? app.stars : C.stars(app)) + ' estrellas ganadas'
 starIcon: C.puffyD(10, 10.5, 8.6),
 unitKicker: 'UNIDAD ' + unit.n + ' DE ' + units + ' · ' + sky.gn.toUpperCase(),
 hasUnitGn: !!unit.gn, unitGn: C.norm(unit.gn || ''), unitEs: unit.es || '',
-toSky: nav('Sky'), toGrownups: nav('Grownups'),
+toSky: nav('Sky'),
 talk: !!(this.state.said && this.state.voiced),
 /* the card comes in when the path opens, and stays while the tapir walks: it already shows the night he walks to */
 cardIn: 'tp-in 260ms ease-out'

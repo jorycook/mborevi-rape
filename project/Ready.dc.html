@@ -44,7 +44,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
-<a href="Home.dc.html" onClick="{{ toHome }}" aria-label="Volver" style="width: 44px; height: 44px; margin-left: -8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a href="Home.dc.html" onClick="{{ toHome }}" aria-label="Volver" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ kicker }}</div>
 </div>
 <div style="position: relative; display: flex; flex-direction: column; gap: 0; flex-shrink: 0">
@@ -69,17 +69,17 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </div>
 
-<div style="position: relative; margin-top: 10px; box-sizing: border-box; padding: 12px 14px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0">
+<div style="position: relative; margin-top: 8px; box-sizing: border-box; padding: 11px 14px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0">
 <div style="font-size: 14px; font-weight: 700; line-height: 1.4">{{ fig.note }}</div>
 <div style="font-size: 12px; font-weight: 800; color: #5C4E86; line-height: 1.35">Cuándo se ve: {{ fig.when }}. Lo cuentan: {{ fig.who }}.</div>
 </div>
 
-<div style="position: relative; margin-top: 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF; flex-shrink: 0">CADA ESTRELLA ES UNA UNIDAD · {{ unitCount }}</div>
+<div style="position: relative; margin-top: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF; flex-shrink: 0">CADA ESTRELLA ES UNA UNIDAD · {{ unitCount }}</div>
 <div style="position: relative; margin-top: 6px; display: flex; flex-direction: column; flex-shrink: 0">
 <sc-for list="{{ units }}" as="u" hint-placeholder-count="7">
-<div style="height: 18px; display: flex; align-items: center; gap: 6px; min-width: 0">
-<div aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; background: {{ u.dot }}; color: #2A1B3D; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 11px; line-height: 16px; text-align: center; flex-shrink: 0">{{ u.n }}</div>
-<div style="min-width: 0; font-size: 13px; font-weight: 700; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span lang="gn" style="font-weight: 800">{{ u.gn }}</span> {{ u.es }}</div>
+<div style="height: 18px; display: flex; align-items: center; gap: 6px; min-width: 0; opacity: {{ u.o }}">
+<div aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 8px; border: {{ u.ring }}; background: {{ u.dot }}; color: {{ u.ink }}; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 11px; line-height: {{ u.lh }}; text-align: center; flex-shrink: 0">{{ u.n }}</div>
+<div style="min-width: 0; font-size: 13px; font-weight: 700; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span lang="gn" style="font-weight: 800">{{ u.gn }}</span>{{ u.soon }} {{ u.es }}</div>
 </div>
 </sc-for>
 </div>
@@ -94,9 +94,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Before the first night: the grade's figure of the Guarani sky, with its stars numbered. Each star is one unit of the
-   grade; the big star at the end of each unit lights one (coming back here later, the lit ones show). Then «Jaguata!»
-   («¡A caminar!») opens the path. On its own the artboard shows 1.º grado: Eichu, the Pleiades, eight stars for eight
-   units, all still dark. */
+   grade; the big star at the end of each unit lights one (coming back here later, the lit ones show). A unit whose
+   nights are still being written has a dashed dot and says so («en preparación»). Then «Jaguata!» («¡A caminar!»)
+   opens the path. On its own the artboard shows 1.º grado: Eichu, the Pleiades, eight stars for eight units, all
+   still dark. */
 class Component extends DCLogic {
 renderVals() {
 const C = window.tpCourse;
@@ -119,7 +120,19 @@ const b = spots.filter(clear)[0] || spots[0];
 placed.push(b);
 return { n: String(i + 1), left: Math.round(b.x - 10) + 'px', top: Math.round(b.y - 10) + 'px' };
 });
-const units = C.units(g).map((u, i) => ({ n: String(u.n), gn: C.norm(u.gn || ''), es: u.gn ? '· ' + u.es : u.es, dot: i < lit ? '#FFD34E' : '#FFE7A3' }));
+const written = C.writtenUnits(g).now;
+const units = C.units(g).map((u, i) => {
+const ready = written.indexOf(u.n) >= 0;
+return {
+n: String(u.n), gn: C.norm(u.gn || ''), es: u.gn || !ready ? '· ' + u.es : u.es,
+soon: ready ? '' : (u.gn ? ' · ' : '') + 'en preparación',
+dot: !ready ? 'transparent' : i < lit ? '#FFD34E' : '#FFE7A3',
+ring: ready ? '0' : '1.5px dashed #CFC6FF',
+ink: ready ? '#2A1B3D' : '#CFC6FF',
+lh: ready ? '16px' : '13px',
+o: ready ? 1 : 0.8
+};
+});
 return {
 field: C.starfield('ready-' + g, 390, 40, 760, 60),
 kicker: (meta.gn ? meta.label + ' · ' + meta.gn : meta.label).toUpperCase(),

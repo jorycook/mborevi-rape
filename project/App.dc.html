@@ -89,6 +89,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ at.Tonight }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Tonight" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Sky }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Sky" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Grownups }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Grownups" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Words }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Words" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Meet }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Meet" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Pick }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Pick" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Pairs }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Pairs" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -104,33 +105,30 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 /* The whole app on one board: one shared memory (tpCourse.fresh()), one screen at a time, every screen given the same
-   two props: app (what tpCourse.view() reads from the memory) and act (its handlers: go, grade, track, open, finish,
-   checked, walked, save), as Epu'ã's prototype does. From the Moon to the grade, the home language, the figure of the
-   grade, then night after night: three games, and Mborevi'i walks the Milky Way to the next star. The boards that are
-   only brand moments (the mascot sheet, the component, the icon, the sky poster, the rules) are not played here.
+   two props: app (what tpCourse.view() reads from the memory) and act (its handlers: go, grade, track, view, open,
+   finish, checked, walked, save), as Epu'ã's prototype does. From the Moon to the grade, the home language, the
+   figure of the grade, then night after night: three games, and Mborevi'i walks the Milky Way to the next star. The
+   grown-ups' screen and its «Palabras para practicar» are here too. The boards that are only brand moments (the mascot
+   sheet, the component, the icon, the sky poster, the rules) are not played here.
    When the screen changes, the focus moves to the new screen's heading (or the screen itself), so a keyboard or a
    screen reader starts there and is not left on a button that is gone.
    On the public site (window.__tpSite):
    - the progress is kept on the device as it is made (tpCourse.store, from every change the screens ask for) and comes
      back at the next visit, on the path; what another copy of the app keeps meanwhile (another tab) is added in, and
      «Empezar de cero» used in another copy starts this one over too;
-   - the phone's Back does what the screen's own back or close button does (tpCourse.UP; a game or the big star that
-     is over keeps its star), and on the path and the first screen it leaves the site. The page keeps one history
-     entry for each step back the screen has (Main 0, Tonight 1, a game 2…; the big star 2, so that Back on its end
-     stops on Shine, as its close button does), added by the tap that goes a step deeper: nothing is ever added while
-     Back is handled, because Chrome jumps over an entry a page adds without a tap, and the next Back would leave the
-     site;
+   - the phone's Back does what the screen's own back or close button does (tpCourse.up; a game or the big star that
+     is over keeps its star), and on the path and the first screen it leaves the site; on a unit of the path reopened
+     to play again, it goes back to tonight's. The page keeps one history entry for each step back the screen has
+     (tpCourse.depth: Main 0, Tonight 1, a game 2…; a unit reopened on the path 1 more; the big star 2, so that Back on
+     its end stops on Shine, as its close button does), added by the tap that goes a step deeper: nothing is ever
+     added while Back is handled, because Chrome jumps over an entry a page adds without a tap, and the next Back
+     would leave the site;
    - each new screen starts at its top, so that a window too short for the whole screen shows its heading first.
    On the canvas none of this happens. */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'YesNo', 'Catch', 'Check', 'Shine'];
-/* how many steps back a screen has before the path or the first screen; the big star has one more, so that Back on its
-   end lights it and stops on Shine (as its close button does), not on the path */
-function depthOf(screen) {
-const up = window.tpCourse.UP;
-let n = 0;
-for (let s = screen; up[s] && n < 9; s = up[s]) n++;
-return screen === 'Check' ? n + 1 : n;
-}
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'YesNo', 'Catch', 'Check', 'Shine'];
+/* how many steps back a state has before the path or the first screen (tpCourse.depth); the big star has one more, so
+   that Back on its end lights it and stops on Shine (as its close button does), not on the path */
+function depthOf(st) { return window.tpCourse.depth(st); }
 /* which of those steps the page's history is on: the page's own entry is 0 */
 function depthNow() {
 const s = window.history.state;
@@ -167,10 +165,10 @@ this.onPop = () => {
 const asked = !!travel && Date.now() - travel.at < 1500 && depthNow() === travel.to;
 travel = null;
 const want = depthNow();
-for (let k = 0; !asked && k < 9 && depthOf(this.state.screen) > want; k++) {
-const was = this.state.screen;
+for (let k = 0; !asked && k < 9 && depthOf(this.state) > want; k++) {
+const was = depthOf(this.state);
 this.act.back();
-if (this.state.screen === was) break;
+if (depthOf(this.state) >= was) break;
 }
 this.sync();
 };
@@ -199,7 +197,7 @@ sync() {
 if (!this.onPop) return;
 if (pending()) return; /* the browser is still going back: the popstate will sync */
 travel = null;
-const want = depthOf(this.state.screen), have = depthNow();
+const want = depthOf(this.state), have = depthNow();
 try {
 if (want > have) for (let d = have + 1; d <= want; d++) window.history.pushState({ tpDepth: d }, '');
 else if (want < have) goTo(want);
@@ -223,17 +221,19 @@ this.sync();
 /* how the screen comes in: the first one fades up; then from the side the child is going (deeper from the right, back
    from the left), and a night, the big star and its celebration grow from the middle. Chosen once per change of
    screen, so that a screen drawn again does not start over */
-entrance(to) {
+entrance(st) {
+const to = st.screen;
 if (this.enterFor === to) return this.enterAnim;
-const from = this.enterFor;
+const from = this.enterFor, deep = this.enterDepth;
 this.enterFor = to;
+this.enterDepth = depthOf(st);
 const ease = ' 260ms cubic-bezier(.2,.8,.2,1)';
 if (!from) this.enterAnim = 'tp-screen 220ms ease-out';
 else if (to === 'Shine' || (from === 'Main' && (to === 'Tonight' || to === 'Check'))) this.enterAnim = 'tp-enter-zoom' + ease;
 /* the last step of the setup goes on to the path: forward, though the path is the first screen of the history */
 else if (from === 'Ready' && to === 'Main') this.enterAnim = 'tp-enter-fwd' + ease;
-else if (depthOf(to) > depthOf(from)) this.enterAnim = 'tp-enter-fwd' + ease;
-else if (depthOf(to) < depthOf(from)) this.enterAnim = 'tp-enter-back' + ease;
+else if (this.enterDepth > deep) this.enterAnim = 'tp-enter-fwd' + ease;
+else if (this.enterDepth < deep) this.enterAnim = 'tp-enter-back' + ease;
 else this.enterAnim = 'tp-screen 220ms ease-out';
 return this.enterAnim;
 }
@@ -241,7 +241,7 @@ renderVals() {
 const s = this.state;
 const at = {};
 SCREENS.forEach((n) => { at[n] = s.screen === n; });
-return { at, app: window.tpCourse.view(s), act: this.act, screenRef: this.screenRef, enter: this.entrance(s.screen) };
+return { at, app: window.tpCourse.view(s), act: this.act, screenRef: this.screenRef, enter: this.entrance(s) };
 }
 }
 </script>
