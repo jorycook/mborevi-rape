@@ -129,3 +129,5 @@ if (doneNight) {
 }
 ['Main', 'Sky', 'Grownups', 'Tonight'].forEach((n) => { app.act.go(n); render(n); });
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
+/* a run that found problems fails (exit code 1), so that a script or a CI can tell */
+process.exitCode = problems.length ? 1 : 0;

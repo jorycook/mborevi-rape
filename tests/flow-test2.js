@@ -9,6 +9,12 @@ const flush = () => { while (timers.length) timers.shift()(); };
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
 const E = { preventDefault() {} };
 let finished = [];
+/* a game that does not reach its end is a problem: they are listed at the end, and the run then fails (exit code 1) */
+const problems = [];
+process.on('exit', () => {
+  console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
+  if (problems.length) process.exitCode = 1;
+});
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish: (k) => finished.push(k), checked: (a, b) => finished.push('checked ' + a + '/' + b), go: () => {}, open: () => {} });
 let now = 1e12; Date.now = () => now;
 function play(track, grade, id, game, check) {
@@ -32,7 +38,9 @@ function play(track, grade, id, game, check) {
     flush(); v = c.renderVals();
   }
   (v.done || v.forward)(E);
-  console.log(track, id, scr, '->', finished[finished.length - 1], v.finished === undefined ? '' : (v.finished ? 'finished' : (v.last ? 'last page' : 'NOT FINISHED')), v.announce ? '| ' + v.announce : '');
+  const end = v.finished === undefined ? '' : (v.finished ? 'finished' : (v.last ? 'last page' : 'NOT FINISHED'));
+  if (end === 'NOT FINISHED') problems.push(track + ' ' + id + ' ' + scr + ' NOT FINISHED');
+  console.log(track, id, scr, '->', finished[finished.length - 1], end, v.announce ? '| ' + v.announce : '');
 }
 const oralPairs = (v) => {
   const kinds = [...new Set(v.cards.map((c) => c.kind || (c.showWord ? 'word' : 'pic')))].sort().join(' + ');
