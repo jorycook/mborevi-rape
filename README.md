@@ -209,7 +209,7 @@ Both are private until you share them from claude.ai.
 | 2.º grado | 6 | Units 1–3 written; 4–6 outlined |
 | 3.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
-There are 128 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. 23 more are held
+There are 138 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. 34 more are held
 back until a person approves them on the listening page.
 
 ## Layout
@@ -428,8 +428,10 @@ its text from the inventory (it runs `inventory.js`; `--items` adds the strings 
 whose key the inventory no longer lists is reported as unused, not taken out. For a text with a nasal vowel it adds a
 second signal, `nasal`: for each nasal letter, how much better the recognizer explains the text as written than with
 that letter said oral (above 0 the nasal is heard; *pytã* heard «pyta» scores about −4, *mokõi* about +12). The judge
-decides. The re-check hears the MP3, the sound the app plays, while `make_sound.py` hears a take before it becomes an
-MP3: the two transcripts differ for about one clip in eight (*óga* «oga» and «ola»), unless `make_sound.py` runs with
+decides, but a clip it passes whose nasal vowel both signals find oral (lost, and a ratio below 0) is held all the same
+until a listener approves it: *ovetã* («oveta», −7), and story page 3, whose *hag̃ua* the voice cannot say (it has no
+g̃). The re-check hears the MP3, the sound the app plays, while `make_sound.py` hears a take before it becomes an MP3:
+the two transcripts differ for about one clip in eight (*óga* «oga» and «ola»), unless `make_sound.py` runs with
 `--mp3`, which judges each take by its MP3.
 
 ```bash
@@ -454,10 +456,10 @@ tools/venv/bin/python tools/audio/recheck.py tools/audio/out-retake/takes.json -
 ```
 
 `swap_clips.py` then does the two steps `merge_clips.py` (which only adds) does not: a clip made again replaces the old
-one in every sound file that has its key, and the keys of a JSON list (the clips that still fail after every take) are
-taken out of every file, so their words are shown written until a listener approves a clip. `merge_clips.py` adds the
-new ones, `copy_clips.py` copies them into the other grades that ask for them, and `merge_review.py` puts the run on
-the listening page.
+one in every sound file that has its key, and the keys of a JSON list (the clips that still fail after every take, and
+those held as above) are taken out of every file, so their words are shown written until a listener approves a clip.
+`merge_clips.py` adds the new ones, `copy_clips.py` copies them into the other grades that ask for them, and
+`merge_review.py` puts the run on the listening page.
 
 ```bash
 python3 tools/audio/swap_clips.py project --clips tools/audio/out-pick --hold tools/audio/out-pick/held.json
