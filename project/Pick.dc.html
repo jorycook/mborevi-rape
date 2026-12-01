@@ -53,7 +53,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</div>
 <div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
@@ -147,14 +147,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    among three. In the app each round to hear plays its word by itself as it opens; the big speaker plays it again,
    and shows while it plays. By ear (Preescolar, 1.º grado with Guarani as a second language) only the words that
    can be heard are asked, one per picture; a child who reads gets a word with no voice yet to read. Right: the card
-   turns mint and Mborevi'i jumps («Iporãite!»), and the next round comes once that line is over. Not yet: the card
+   turns mint and Mborevi'i jumps («Iporãite!»; in a round to read he says the word instead, when it has a clip), and
+   the next round comes once that is over. Not yet: the card
    shakes, Mborevi'i is surprised for a moment, «Eha'ã jey» (try again), then the word again; after two misses the
    right card glows. The round goes on: nothing is lost. The other pictures are tonight's words first, never two
    that look alike. A new game at every play (the order of the rounds, the other pictures), the same during it.
    A right picture tapped before its word was heard says the word first, and the next round comes after it. Where a
    clip is missing or the voice is off, Mborevi'i shows the word in his bubble instead. At the end, a star
    (a game played again keeps the one it had); the end is announced and the button to go on takes the focus.
-   On its own (silent, the same game every time): listening, 1.º grado, unit 6 (the numbers), night 1. */
+   On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -165,7 +166,7 @@ this.salt = window.tpCourse.salt(props);
 this.misses = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -212,7 +213,7 @@ return list;
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
-if (!this.sample) { const st = C.sample('g1', 'L2', 20); st.cur = 'g1u06n1'; st.done.g1u06n1 = { meet: 1 }; st.game = 'pick'; this.sample = C.view(st); }
+if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u07n1')); st.cur = 'g1u07n1'; st.done.g1u07n1 = { meet: 1 }; st.game = 'pick'; this.sample = C.view(st); }
 return this.sample;
 }
 renderVals() {
@@ -267,11 +268,11 @@ const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
 if (isT) {
 this.beep('right');
-/* answered before its word was heard (a quick tap): the word now, after the chime, and the next round once it has
-   been said; otherwise «Iporãite!» */
-const unheard = !read && this.heardIn !== id && !!(S && S.has && S.has(key));
-if (unheard) listen(); else C.say(C.VOICE.good);
-const wait = unheard && S.ms ? Math.max(1100, S.ms(key) + 400) : 1100;
+/* answered before its word was heard (a quick tap), or a round to read: the word now, after the chime, when it has a
+   clip, and the next round once it has been said; otherwise «Iporãite!» */
+const word = (read || this.heardIn !== id) && !!(S && S.has && S.has(key));
+if (word) listen(); else C.say(C.VOICE.good);
+const wait = word && S.ms ? Math.max(1100, S.ms(key) + 400) : 1100;
 this.setState({ right: true, oops: false, first: now.first + (now.wrong.length ? 0 : 1) });
 /* the next round once «Iporãite!» is over: its word then plays by itself */
 this.timers.push(setTimeout(() => {
@@ -299,7 +300,7 @@ const say = st.right
 ? { gn: 'Iporãite!', es: '¡Muy bien! «' + target.gn + '»: ' + stop(target.es), ink: '#B8F0E0' }
 : wrong.length
 ? { gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
-: { gn: read ? "Emoñe'ẽ" : 'Ehendu', es: read ? '¿Qué dice?' : '¿Qué dice Mborevi\'i?', ink: '#FFF7EC' };
+: { gn: read ? "Emoñe'ẽ" : 'Ehendu', es: read ? 'Leé: ¿qué dice?' : 'Escuchá: ¿qué dice Mborevi\'i?', ink: '#FFF7EC' };
 const len = C.chars(target.gn).length;
 /* a word playing: the speaker rings and its bars move, and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;

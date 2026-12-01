@@ -54,7 +54,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</div>
 <div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
@@ -189,7 +189,7 @@ this.salt = window.tpCourse.salt(props);
 this.asked = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); this.timers = []; this.offBack(); }
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.timers = []; this.offBack(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoplay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -357,7 +357,7 @@ const say = st.right && st.fix
 ? { gn: 'Iporãite!', es: '¡Muy bien! «' + word.gn + '»: ' + stop(word.es), ink: '#B8F0E0' }
 : st.miss
 ? { gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
-: { gn: 'Ehendu', es: '¿Lo dijo bien?', ink: '#FFF7EC' };
+: { gn: 'Ehendu', es: 'Escuchá: ¿lo dijo bien?', ink: '#FFF7EC' };
 say.size = C.chars(say.gn).length > 12 ? '20px' : '24px';
 const rightK = round.right ? 0 : 1;
 const answers = [

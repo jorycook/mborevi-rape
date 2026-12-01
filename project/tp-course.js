@@ -34,7 +34,8 @@
   C.nextGrade = function (g) { load(); var i = ORDER.indexOf(g); return i >= 0 && i < ORDER.length - 1 ? ORDER[i + 1] : null; };
 
   /* ---------- Guarani text ----------
-     One puso everywhere (U+0027); tildes are letters (a and ã differ); g̃ is g + U+0303, so text is counted by graphemes. */
+     One puso everywhere (U+0027); a vowel with the nasal mark is a letter of its own (a and ã differ); g̃ is g + U+0303,
+     so text is counted by graphemes. */
   var PUSO = /[’‘ʼ´`ʹʻ]/g;
   C.norm = function (s) { var t = String(s == null ? '' : s); if (t.normalize) t = t.normalize('NFC'); return t.replace(PUSO, "'"); };
   C.fold = function (s) { return C.norm(s).toLowerCase().replace(/\s+/g, ' ').replace(/^[\s¿¡"«]+|[\s.,;:!?"»]+$/g, ''); };
@@ -179,15 +180,17 @@
   C.unit = function (g, n) { var us = C.units(g); for (var i = 0; i < us.length; i++) if (us[i].n === n) return us[i]; return null; };
   C.nightId = function (g, u, k) { return g + 'u' + pad(u) + 'n' + k; };
   C.checkId = function (g, u) { return g + 'u' + pad(u) + 'c'; };
-  /* every step of a grade in order: for each unit its nights, then its big star (the unit check) */
+  /* every step of a grade in order: for each unit its nights, then its big star (the unit check); ear: the unit is
+     played by ear on every track (its ear: true in tp-grades.js) */
   C.sessions = function (g) {
     var list = [];
     C.units(g).forEach(function (u) {
+      var ear = !!u.ear;
       (u.nights || []).forEach(function (n, k) {
-        list.push({ id: C.nightId(g, u.n, k + 1), grade: g, unit: u.n, night: k + 1, kind: 'night', ready: !!(n.words && n.words.length), gn: n.gn || '', es: n.es || '', data: n });
+        list.push({ id: C.nightId(g, u.n, k + 1), grade: g, unit: u.n, night: k + 1, kind: 'night', ready: !!(n.words && n.words.length), gn: n.gn || '', es: n.es || '', ear: ear, data: n });
       });
       var nw = (u.nights || []).some(function (n) { return n.words && n.words.length; });
-      list.push({ id: C.checkId(g, u.n), grade: g, unit: u.n, night: 0, kind: 'check', ready: nw, gn: 'Mbyja guasu', es: 'La estrella grande', data: u });
+      list.push({ id: C.checkId(g, u.n), grade: g, unit: u.n, night: 0, kind: 'check', ready: nw, gn: 'Mbyja guasu', es: 'La estrella grande', ear: ear, data: u });
     });
     return list;
   };
@@ -208,6 +211,19 @@
     if (u) (u.nights || []).forEach(function (x) { (x.words || []).forEach(function (w) { out.push(w); }); });
     return out;
   };
+  /* The big star brings words back: C.REVIEW(n) of its questions (one in a grade's second unit, two from its third
+     on) are about words of the grade's earlier units whose big star is lit, so that a word met in one unit is asked
+     again later. C.reviewWords: those words, by ear (oral) only the ones that can be heard. */
+  C.REVIEW = function (unitN) { return unitN >= 3 ? 2 : unitN === 2 ? 1 : 0; };
+  C.reviewWords = function (state, g, unitN, oral) {
+    var lit = (state && state.checks) || {};
+    var out = [];
+    C.units(g).forEach(function (u) {
+      if (u.n >= unitN || !lit[C.checkId(g, u.n)]) return;
+      (u.nights || []).forEach(function (x) { (x.words || []).forEach(function (w) { if (!oral || C.voiced(w)) out.push(C.word(w)); }); });
+    });
+    return out;
+  };
 
   /* ---------- the games of a night ----------
      The MEC way (Programa de estudio, 2.º grado, the three bilingual proposals): with Guarani as the mother tongue
@@ -215,8 +231,8 @@
      abilities, but reading and writing "no inciden en la promoción" there, so the app plays 1.º grado L2 by ear, with
      the vowels' letter game as the one written part (the vowels are a 1.º grado topic of the 2021 planning guide); from
      2.º grado reading and writing count. Bilingual children (BI, the third proposal, both languages as L1) read and
-     write from 1.º grado. Every night has three games: meet
-     the words, then two to practise them. */
+     write from 1.º grado. On every track 1.º grado's first unit is played by ear and its second is the vowels, so that
+     reading starts after them. Every night has three games: meet the words, then two to practise them. */
   var GAMES = {
     meet: { gn: 'Ehecha ha ehendu', es: 'Mirá y escuchá', screen: 'Meet', skill: 'ahendu' },
     pick: { gn: 'Ehendu ha eiporavo', es: 'Escuchá y elegí', screen: 'Pick', skill: 'ahendu' },
@@ -242,15 +258,23 @@
     BI: { gn: 'Mokõivéva', es: 'Las dos por igual', short: 'Las dos lenguas maternas', note: 'En casa se hablan las dos: escucha, habla, lee y escribe en guaraní desde 1.º grado.' }
   };
   C.GAMES = GAMES;
-  /* is a night played by ear only? Preescolar always; 1.º grado too for a child with Guarani as second language (the
-     alphabet unit still gives that child the vowels' letter game: see its nights' games) */
+  /* is a night played by ear only? Preescolar always; a unit marked to be played by ear on every track (1.º grado's
+     first: reading starts after the vowels, its second unit); 1.º grado too for a child with Guarani as second
+     language (the alphabet unit still gives that child the vowels' letter game: see its nights' games) */
   C.isOral = function (s, track) {
     if (!s) return true;
-    return s.grade === 'pre' || (s.grade === 'g1' && (track || 'L2') === 'L2');
+    return s.grade === 'pre' || !!s.ear || (s.grade === 'g1' && (track || 'L2') === 'L2');
   };
-  /* the ability a game trains: the story, the pairs and the catch are heard when the night is oral, read otherwise */
-  C.skillOf = function (key, s, track) {
-    if ((key === 'story' || key === 'pairs' || key === 'catch') && C.isOral(s, track)) return 'ahendu';
+  /* the ability a game trains: the story, the pairs and the catch are heard when the night was played by ear, read
+     otherwise. had, the night's record (optional): how it was played (ear, eye: handlers.finish) decides, so that a
+     change of home language does not count games already played again; a record without it (or with both) goes by
+     the track given */
+  C.skillOf = function (key, s, track, had) {
+    if (key === 'story' || key === 'pairs' || key === 'catch') {
+      var h = had || {};
+      var ear = h.ear && !h.eye ? true : h.eye && !h.ear ? false : C.isOral(s, track);
+      if (ear) return 'ahendu';
+    }
     if (key === 'catch') return "amoñe'ẽ";
     return (GAMES[key] || {}).skill || 'ahendu';
   };
@@ -347,12 +371,26 @@
     };
     document.addEventListener('visibilitychange', back);
   };
+  /* The words the alphabet game (Letters) asks on a night of the alphabet unit, in the night's mode (data.letters:
+     'first', 'nasal' or 'puso'): «¿con qué vocal empieza?» asks only the words that start with a vowel, and by ear
+     (oral) only the words that can be heard, since a word with no voice would be a guess there. */
+  var VOWELS = ['a', 'e', 'i', 'o', 'u', 'y'];
+  var PLAIN = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y' };
+  C.letterWords = function (s, oral) {
+    var n = (s && s.data) || {};
+    var mode = n.letters || 'first';
+    return (n.words || []).map(C.word).filter(function (w) {
+      if (mode === 'first') { var l = (C.letters(w.gn)[0] || '').toLowerCase(); if (VOWELS.indexOf(PLAIN[l] || l) < 0) return false; }
+      return !oral || C.voiced(w);
+    });
+  };
   /* A night's three games: meet the words, then two that change with the night's place in its unit (k), so that no
      two nights in a row are alike and every track trains the four abilities (L1 speaks on the nights with dialogues).
      A listening game needs two words that can be heard (else pairs, or read on readers' nights); build needs two words
-     to build (else pairs); the second and third are never the same. had, the night's record: a game already played
-     there (under an earlier rotation, or on another track) keeps a place, so that a night half played is finished
-     with one more game and never asks again for one already played. */
+     to build (else pairs); the alphabet game by ear needs two words of its question that can be heard (else pick, or
+     pairs with fewer than two heard); the second and third are never the same. had, the night's record: a game
+     already played there (under an earlier rotation, or on another track) keeps a place, so that a night half played
+     is finished with one more game and never asks again for one already played. */
   C.gamesFor = function (s, track, had) {
     if (!s || s.kind !== 'night') return [];
     var n = s.data || {};
@@ -366,7 +404,7 @@
       var second, third;
       if (oral) { second = ['pick', 'catch', 'yesno'][k]; third = hasSay ? 'say' : ['say', 'pairs', 'say'][k]; }
       else if (t === 'L1') { second = k === 1 ? 'catch' : 'read'; third = hasSay ? 'say' : ['build', 'pairs', 'build'][k]; }
-      else if (t === 'BI') { second = ['pick', 'read', 'catch'][k]; third = hasSay ? 'say' : ['build', 'say', 'pairs'][k]; }
+      /* L2 and BI: with both languages at home the child builds words as often as with Guarani as a second language */
       else { second = ['pick', 'read', 'catch'][k]; third = hasSay ? 'say' : ['build', 'say', 'build'][k]; }
       list = ['meet', second, third];
     }
@@ -378,6 +416,7 @@
       var listening = g === 'pick' || g === 'yesno' || (g === 'catch' && oral);
       if (listening && heard < 2) list[i] = oral ? 'pairs' : 'read';
       else if (g === 'build' && buildable < 2) list[i] = 'pairs';
+      else if (g === 'letters' && oral && C.letterWords(s, true).length < 2) list[i] = heard >= 2 ? 'pick' : 'pairs';
     }
     if (list.length > 2 && list[2] === list[1]) list[2] = list[1] === 'say' ? 'pairs' : 'say';
     if (had) {
@@ -768,7 +807,8 @@
       });
     });
   }
-  /* what a record means for this copy: the steps it has, by number (the others stay out of play) */
+  /* what a record means for this copy: the steps it has, by number (the others stay out of play), each night with its
+     games played and how it was played (ear, eye) */
   function read(key) {
     var r = recordOf(get(key));
     if (!r || r === 'newer') return null;
@@ -779,7 +819,7 @@
         var s = C.keptStep(g + ':' + n, 'night');
         if (!s) return;
         var flags = {};
-        Object.keys(r.done[g][n]).forEach(function (k) { if (k === 'ok' || has(GAMES, k)) flags[k] = 1; });
+        Object.keys(r.done[g][n]).forEach(function (k) { if (k === 'ok' || k === 'ear' || k === 'eye' || has(GAMES, k)) flags[k] = 1; });
         if (Object.keys(flags).length) out.done[s.id] = games(out.done[s.id], flags);
       });
     });
@@ -1056,6 +1096,9 @@
           var had = Object.assign({}, done[id] || {});
           var fresh = !had[kind];
           had[kind] = 1;
+          /* how the night is played, by ear or reading (it stays with its record, so that the grown-ups' count of the
+             four abilities does not change with a later change of home language: C.skillOf) */
+          had[C.isOral(s, st.track || 'L2') ? 'ear' : 'eye'] = 1;
           var gs = C.gamesFor(s, st.track || 'L2', had);
           var rest = gs.filter(function (k) { return !had[k]; });
           if (!rest.length || was) had.ok = 1;

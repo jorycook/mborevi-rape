@@ -29,27 +29,32 @@ night. Each unit ends with its big star, a quiz.
 | Ehendu porã · *Escuchá bien: ¿sí o no?* | hears Mborevi'i name a picture, sometimes wrongly on purpose, and answers Héẽ or Nahániri | Ahendu |
 | Mbyja joja · *Estrellas iguales* | turns cards over to match each sound (or written word) with its picture | Ahendu, Amoñe'ẽ |
 | Emopu'ã ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
-| Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit) | Ahai |
+| Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second) | Ahai |
 | Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend | Añe'ẽ |
 | Yvága mombe'u · *Cuento del cielo* | listens to the sky story, read aloud page by page | Ahendu, Amoñe'ẽ |
-| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit | Ahendu, Amoñe'ẽ |
+| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit, one or two of them about words of the grade's earlier units | Ahendu, Amoñe'ẽ |
 
 - **A night's three games** (`gamesFor` in `project/tp-course.js`) change with the night's place in its unit, so no
   two nights in a row are alike, and every track trains the four abilities: the L1 track says the dialogues too. A
   listening game is given only when the night has two words with a voice, and a building game only when it has two
   words to build. A game already played keeps its place, so a night half played under an earlier rotation
-  (`tests/games-v1.json`) finishes with one more game.
-- **Every word is heard.** Each card, round, line and story page plays its word by itself, and every game has a
-  listen button. A quick tap does not skip it: a right answer tapped before its word was heard says the word first,
-  and a word that comes due while the phone is put away waits until it is back. A word that comes due before its
-  grade's voice file has arrived (a slow line) waits for it, 9 s at most, then shows written, and still plays when the
-  file comes if the screen still shows it; a tap on the speaker meanwhile does the same. A word with no voice clip yet
-  is never asked by ear: the listening games choose among the words that have one (`window.__tpVoiced`, written from
-  the clip files by `tools/audio/voiced.js`), and the building game never writes a word before it is built.
-  `tests/unvoiced.json` lists the words of nights played by ear that still have none (held clips that a Guarani
-  speaker has to approve).
-- **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows; nothing is lost.
-  The other pictures are words the child has met (tonight's first), and never two drawings that look alike.
+  (`tests/games-v1.json`) finishes with one more game. 1.º grado's first unit is played by ear on every track and its
+  second is the alphabet unit, so a child who reads at home starts reading and building words after the vowels.
+- **Every word is heard.** Each card, line, story page and round to hear plays its word by itself, with a listen
+  button to hear it again; a round to read says its word once it is answered. A quick tap does not skip it: a right
+  answer tapped before its word was heard says the word first, and a word that comes due while the phone is put away
+  waits until it is back. A word that comes due before its grade's voice file has arrived (a slow line) waits for it,
+  9 s at most, then shows written, and still plays when the file comes if the screen still shows it; a tap on the
+  speaker meanwhile does the same. A word with no voice clip yet is never asked by ear: the listening games, the
+  speaking game and the letter game choose among the words that have one (`window.__tpVoiced`, written from the clip
+  files by `tools/audio/voiced.js`), the speaking, building and letter games show their listen button only on a line
+  or word that has one, and the building game never writes a word before it is built. `tests/unvoiced.json` lists the
+  words of nights played by ear that still have none (held clips that a Guarani speaker has to approve).
+- **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
+  letter games, the key that goes next rings); nothing is lost. The other pictures are words the child has met
+  (tonight's first), and never two drawings that look alike.
+- **Words come back.** The big star of a unit asks one word (two from a grade's third unit on) of the grade's earlier
+  units whose big star is lit, never with a picture already asked.
 - **A new game at every play.** Rounds, options, cards and the big star's questions change each time a game is
   played, and stay put while it is played.
 - **Motion.** One vocabulary of animations (`tests/keyframes.css`; `tests/test-keyframes.js` checks every board uses
@@ -78,11 +83,11 @@ repository's `main` branch as it is, with no build step:
 What the site adds to the boards:
 
 - **Progress is kept on the device.** The grade, the language of home, the nights and big stars done and the voice switch
-  are saved in the browser (`localStorage`, under `mborevi-rape`) as they happen; a child who comes back starts on their
-  path. Nothing is sent anywhere. Clearing the site's data in the browser starts again from the Moon. A browser that
-  keeps nothing (site data blocked, a full phone) is found out: the page writes a test entry once at the start, and
-  every write of the progress is checked, so the grown-ups' screen does not say the progress is kept
-  (`C.keeps()` false, `C.cannotKeep()` true).
+  are saved in the browser (`localStorage`, under `mborevi-rape`) as they happen, each night with how it was played (by
+  ear or reading); a child who comes back starts on their path. Nothing is sent anywhere. Clearing the site's data in
+  the browser starts again from the Moon. A browser that keeps nothing (site data blocked, a full phone) is found out:
+  the page writes a test entry once at the start, and every write of the progress is checked, so the grown-ups' screen
+  does not say the progress is kept (`C.keeps()` false, `C.cannotKeep()` true).
   - Each step is saved under its grade and the name of its lesson, never its number, so a unit put in between, taken
     out or replaced later does not move the stars onto other lessons. A lesson renamed, or moved to another grade, is
     written in `window.__tpRenamed` (`project/tp-grades.js`); `tests/test-names.js` fails when a name the site has used
@@ -210,7 +215,7 @@ docs/
   screens/        screenshots of the app
   mec-check.json  claim-by-claim check against the Priorización curricular 2021
   guarani-audit.json  review of every Guarani string in the app
-  unit5-check.json  how the Guarani of 1.º grado, unit 5 («Ikatúpa?») was drafted and checked
+  unit5-check.json  how the Guarani of 1.º grado's unit «Ikatúpa?» (unit 5 then, unit 6 now) was drafted and checked
   g2-unit3-check.json  the same for 2.º grado, unit 3 («Aikotevẽ»)
 ```
 
@@ -260,15 +265,20 @@ node tests/test-keyframes.js
 `tests/keyframes.css`. `test-engine.js` also checks the voice index against the clip files, the words of oral nights
 still without a voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and
 that no round puts look-alike pictures side by side (against a list of its own, so a group taken out of
-`C.LOOKALIKE` is caught).
+`C.LOOKALIKE` is caught). It checks 1.º grado's order too: the alphabet unit second, nothing to read before it on any
+track, progress kept from before the move still on the same lessons; that BI builds words as often as L2; that how a
+night was played (by ear or reading) is kept with it and counted by it; that the letter game is never given by ear
+with fewer than two words heard; and the big star's review words.
 
 ```bash
 node tests/test-ear.js
 ```
 
-`test-ear.js` plays Pick, the big star, YesNo and Catch as the boards deal them, on every night heard by ear and over a
-few plays, and checks that every round asked by ear has a clip, and that a child who does not read yet is never given a
-round to read while a word of the night can be heard.
+`test-ear.js` plays Pick, the big star, YesNo, Catch, Say and the letter game as the boards deal them, on every night
+heard by ear and over a few plays, and checks that every round asked by ear has a clip, that a child who does not read
+yet is never given a round to read while a word of the night can be heard, that Say's listen button shows only on a
+line with a clip, and that the big star brings back one or two words of the grade's earlier units, never a picture
+already asked.
 
 ```bash
 node tests/test-clips.js

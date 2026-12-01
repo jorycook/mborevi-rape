@@ -58,7 +58,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Main.dc.html" onClick="{{ close }}" aria-label="Volver al camino" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Main.dc.html" onClick="{{ close }}" aria-label="Volver al camino" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Mbyja guasu</div>
 <div style="font-size: 12px; font-weight: 700; color: #E4DDFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ unitLine }}</div>
@@ -163,13 +163,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* The big star at the end of a unit: five questions on the unit's words (fewer where fewer pictures can be heard),
-   heard or read as the child's track says (while the grade is oral, Preescolar and 1.º grado with Guarani as a
-   second language, they are all heard, and only words that can be heard are asked; a child with Guarani at home
-   reads them; otherwise heard and read take turns, and a word with no voice yet is read). Each attempt asks a new
-   set: one word per picture, one from each night in turn, in a new order. In the app a question to hear plays its
-   word by itself as it opens (a right card tapped before it was heard says it first); after a miss the word comes
-   back, and after two the right card glows. It is a celebration, not an exam: the star always lights, and one
+/* The big star at the end of a unit: five questions (fewer where fewer pictures can be heard), heard or read as the
+   child's track says (while the unit is played by ear, as in Preescolar and in 1.º grado with Guarani as a second
+   language, they are all heard, and only words that can be heard are asked; a child with Guarani at home reads them;
+   otherwise heard and read take turns, and a word with no voice yet is read). Most are on the unit's words; one (two
+   from the grade's third unit on) brings back a word of the grade's earlier units whose big star is lit. Each
+   attempt asks a new set: one word per picture, one from each night in turn, in a new order. In the app a question
+   to hear plays its word by itself as it opens (a right card tapped before it was heard says it first), and a
+   question to read says its word once it is answered (when it has a clip); after a miss the word comes back, and
+   after two the right card glows. It is a celebration, not an exam: the star always lights, and one
    to three small stars, counted out one by one, say how it went at the first try. At the end the result is
    announced and the button to light the star takes the focus (it works at once, while the stars still come).
    On its own (silent, the same questions every time): 1.º grado, unit 1 (Maitei), Spanish at home. */
@@ -184,7 +186,7 @@ this.salt = window.tpCourse.salt(props);
 this.misses = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -212,9 +214,12 @@ if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.righ
 }
 /* The questions of this attempt: each night's words in a new order (by ear only those that can be heard), then
    one word from each night in turn (the first night a new one too) up to five, never a picture or a word already
-   asked (so a night whose pictures came earlier in the unit still gets its own turn: «Che akã» after «akã»), in a
-   new order. A new set at every attempt, the same during it. */
-questions(s, g, unitN, oral) {
+   asked (so a night whose pictures came earlier in the unit still gets its own turn: «Che akã» after «akã»). Of the
+   five, tpCourse.REVIEW(unit) are words of the grade's earlier units whose big star is lit (state: what has been
+   played), by ear only those that can be heard, never with a picture or a word already in the attempt; where there
+   are fewer, the unit's own words fill their place. All in a new order. A new set at every attempt, the same during
+   it. */
+questions(s, g, unitN, oral, state) {
 const C = window.tpCourse;
 const salt = this.salt || '';
 const key = g + '|' + unitN + '|' + oral + '|' + salt;
@@ -240,8 +245,16 @@ break;
 }
 }
 }
+const review = [];
+const want = Math.min(C.REVIEW(unitN), ROUNDS);
+C.shuffle(want ? C.reviewWords(state, g, unitN, oral) : [], seed + 'r').forEach((w) => {
+const p = 'p:' + w.picKey, t = 't:' + C.fold(w.gn);
+if (review.length >= want || seen[p] || seen[t]) return;
+seen[p] = 1; seen[t] = 1;
+review.push(Object.assign(w, { review: true }));
+});
 this.qKey = key;
-this.qList = C.shuffle(out, seed + 'o');
+this.qList = C.shuffle(out.slice(0, ROUNDS - review.length).concat(review), seed + 'o');
 return this.qList;
 }
 view() {
@@ -263,7 +276,7 @@ const unit = C.unit(g, unitN) || { gn: '', es: '', nights: [] };
 const track = app.track || 'L2';
 const oral = C.isOral(s, track);
 const salt = this.salt || '';
-const words = this.questions(s, g, unitN, oral);
+const words = this.questions(s, g, unitN, oral, app);
 const n = words.length;
 const r = Math.min(st.r, Math.max(0, n - 1));
 const target = words[r] || C.word({ gn: '', es: '', pic: '' });
@@ -302,11 +315,11 @@ const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
 if (isT) {
 this.beep('right');
-/* answered before its word was heard (a quick tap): the word now, after the chime, and the next round once it has
-   been said; otherwise «Iporãite!» */
-const unheard = !read && this.heardIn !== id && !!(S && S.has && S.has(key));
-if (unheard) listen(); else C.say(C.VOICE.good);
-const wait = unheard && S.ms ? Math.max(1000, S.ms(key) + 400) : 1000;
+/* answered before its word was heard (a quick tap), or a question to read: the word now, after the chime, when it
+   has a clip, and the next round once it has been said; otherwise «Iporãite!» */
+const word = (read || this.heardIn !== id) && !!(S && S.has && S.has(key));
+if (word) listen(); else C.say(C.VOICE.good);
+const wait = word && S.ms ? Math.max(1000, S.ms(key) + 400) : 1000;
 this.setState({ right: true, oops: false, first: now.first + (now.wrong.length ? 0 : 1) });
 /* the next question once «Iporãite!» is over: its word then plays by itself */
 this.timers.push(setTimeout(() => {
@@ -364,7 +377,7 @@ ask: read ? '¿Qué dibujo es?' : 'Escuchá y tocá el dibujo',
 options, listen,
 wave: { on: wave, arcs: wave ? 0 : 1, bars: wave ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 talk,
-say: st.right ? { gn: 'Iporãite!', es: '«' + target.gn + '»: ' + (/[.!?…]$/.test(target.es) ? target.es : target.es + '.') } : wrong.length ? { gn: "Eha'ã jey", es: 'Probá otra vez.' } : { gn: 'Nde katupyry!', es: '¡Vos sabés!' },
+say: st.right ? { gn: 'Iporãite!', es: '«' + target.gn + '»: ' + (/[.!?…]$/.test(target.es) ? target.es : target.es + '.') } : wrong.length ? { gn: "Eha'ã jey", es: 'Probá otra vez.' } : { gn: 'Nde katupyry!', es: '¡Qué hábil!' },
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: target.gn },
 pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 bigStar: C.puffyD(95, 98, 78),

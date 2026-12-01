@@ -39,6 +39,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+@keyframes tp-nudge{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -50,7 +51,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Ere Mborevi'i ndive</div>
 <div style="font-size: 12px; font-weight: 700; color: #CFC6FF">Decilo en voz alta con Mborevi'i</div>
@@ -85,7 +86,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 <div lang="gn" style="margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ item.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ item.size }}; line-height: 1.15; transition: background 300ms ease">{{ item.gn }}</div>
 <div style="font-size: 16px; font-weight: 800; color: #5C4E86; line-height: 1.3">{{ item.es }}</div>
-<button type="button" onClick="{{ listen }}" aria-label="{{ item.listenAria }}" style="height: 56px; box-sizing: border-box; padding: 0 20px; border-radius: 28px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
+<button type="button" onClick="{{ listen }}" aria-label="{{ item.listenAria }}" aria-hidden="{{ ear.hidden }}" tabindex="{{ ear.tab }}" style="visibility: {{ ear.vis }}; height: 56px; box-sizing: border-box; padding: 0 20px; border-radius: 28px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px">{{ item.listenGn }}</span>
 <span style="font-size: 13px; font-weight: 800">{{ item.listenEs }}</span>
@@ -102,7 +103,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ item.mine }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0">
-<div style="position: relative; width: 112px; height: 112px">
+<div style="position: relative; width: 112px; height: 112px; animation: {{ mic.anim }}">
 <sc-if value="{{ mic.live }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -10px; border-radius: 66px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
 <button type="button" onClick="{{ mic.tap }}" aria-label="{{ mic.aria }}" style="position: absolute; inset: 0; border-radius: 56px; background: {{ mic.bg }}; border: 4px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center">
 <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M9 21h6"/></svg>
@@ -151,17 +152,21 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* Say it aloud with Mborevi'i: the night's phrases (say), or else its words, one line at a time. In a dialogue the
-   child says only their own lines; the other's line is said by Mborevi'i (his card is his speech bubble), the
-   teacher or a friend (their picture, «La maestra dice:», «Tu amiga dice:»), with no microphone. In the app every
-   line plays by itself a moment after it comes in: the other's line, or the model of the child's own line; «Ehendu»
-   plays it again. While it plays the line is marked, the speaker's bars move and Mborevi'i talks (not over the
-   teacher's or the friend's words: then he listens). «Upéi» never waits for the microphone: it works once the line
-   has played to its end, or at once when there is no clip that can play (the voice off: the line is marked, and the
-   child's own line shows in Mborevi'i's bubble). The microphone is for trying it out loud: one tap and Mborevi'i
-   listens, which ends by itself (a tap ends it sooner) with «Iporãite!». Nothing is recorded or graded: the canvas
-   grants no microphone and the app trusts the child. After the last line it becomes «Jaha!», with the star.
-   On its own (silent): 1.º grado, unit 5, night 2: asking for permission, and the teacher's answer. */
+/* Say it aloud with Mborevi'i: the night's phrases (say), or else its words, one line at a time. By ear (a child who
+   does not read yet) the words are only those that can be heard; on a night where none can, the unit's words with
+   tonight's pictures that can («Che akã» for «akã»), else any of the unit's words that can (the grade's sound file has
+   them). In a dialogue the child says only their own lines; the other's line is said by Mborevi'i (his card is his
+   speech bubble), the teacher or a friend (their picture, «La maestra dice:», «Tu amiga dice:»), with no microphone.
+   In the app every line plays by itself a moment after it comes in: the other's line, or the model of the child's
+   own line; «Ehendu» plays it again, and is there only for a line that has a clip while the voice is on (its place
+   stays). While it plays the line is marked, the speaker's bars move and Mborevi'i talks (not over the teacher's or
+   the friend's words: then he listens). Once the model of the child's own line has played to its end, the
+   microphone bounces once. «Upéi» never waits for the microphone: it works once the line has played to its end, or
+   at once when there is no clip that can play (the voice off: the line is marked, and the child's own line shows in
+   Mborevi'i's bubble). The microphone is for trying it out loud: one tap, a chime, and Mborevi'i listens, which ends
+   by itself (a tap ends it sooner) with a chime and «Iporãite!», said and written. Nothing is recorded or graded: the
+   canvas grants no microphone and the app trusts the child. After the last line it becomes «Jaha!», with the star.
+   On its own (silent): 1.º grado, unit 6, night 2: asking for permission, and the teacher's answer. */
 /* who says a line that is not the child's own (the say lines' who in tp-grades.js) */
 const WHO = {
 mborevi: { label: "Mborevi'i dice:", pic: '' },
@@ -171,13 +176,13 @@ mborevi: { label: "Mborevi'i dice:", pic: '' },
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { i: 0, step: 'ready', said: false, voiced: false, finished: false, ok: '' };
+this.state = { i: 0, step: 'ready', said: false, voiced: false, finished: false, ok: '', nudge: '' };
 this.timers = [];
 this.mics = 0;
 this.moves = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); this.offBack(); if (document.removeEventListener) document.removeEventListener('tpsound', this.onSound); }
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); if (document.removeEventListener) document.removeEventListener('tpsound', this.onSound); }
 /* the phone's Back on the site (App) asks this screen what its close button would do; a sound file that arrives
    while the board is open changes whether a line can be heard, so the board is drawn again */
 componentDidMount() { this.onBack(); this.autoPlay(); this.onSound = () => this.setState({}); document.addEventListener('tpsound', this.onSound); }
@@ -207,9 +212,41 @@ if (this.spoken === id && this.lineId === id && this.heardIn !== id && st.step =
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
-if (!this.sample) { const st = C.sample('g1', 'L2', 17); st.cur = 'g1u05n2'; st.done.g1u05n2 = { meet: 1, pick: 1 }; st.game = 'say'; this.sample = C.view(st); }
+if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u06n2')); st.cur = 'g1u06n2'; st.done.g1u06n2 = { meet: 1, pick: 1 }; st.game = 'say'; this.sample = C.view(st); }
 return this.sample;
 }
+/* the lines of this night, made once: its phrases, or else its words (by ear: those that can be heard, see above) */
+linesOf(s, oral) {
+const C = window.tpCourse;
+const key = (s ? s.id : '') + '|' + !!oral;
+if (this.linesKey === key) return this.linesList;
+const data = (s && s.data) || {};
+let list;
+if (data.say && data.say.length) {
+list = data.say.map((p) => { const by = WHO[p.who] ? p.who : ''; const pk = by ? WHO[by].pic : ''; return { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96' }; });
+} else {
+let words = (data.words || []).map((w) => C.word(w));
+if (oral && s) {
+const heard = words.filter((w) => C.voiced(w));
+if (heard.length) words = heard;
+else {
+const pics = {};
+words.forEach((w) => { pics[w.picKey] = 1; });
+const seen = {};
+const unit = C.unitWords(s.grade, s.unit).map((w) => C.word(w)).filter((w) => C.voiced(w) && !seen[w.gn] && (seen[w.gn] = 1));
+const same = unit.filter((w) => pics[w.picKey]);
+if (same.length) words = same;
+else if (unit.length) words = unit;
+}
+}
+list = words.map((x) => ({ gn: x.gn, es: x.es, by: '', pic: x.pic, hasPic: x.pic.has, picSize: '120' }));
+}
+this.linesKey = key;
+this.linesList = list;
+return list;
+}
+/* listening ends (by itself, or at a second tap): a chime and «Iporãite!», said as well as written */
+praise() { this.beep('right'); window.tpCourse.say(window.tpCourse.VOICE.good); }
 renderVals() {
 const C = window.tpCourse;
 const S = window.tpSound;
@@ -217,10 +254,7 @@ const act = this.props.act;
 const app = this.view();
 const s = app.step;
 const st = this.state;
-const data = (s && s.data) || {};
-const items = data.say && data.say.length
-? data.say.map((p) => { const by = WHO[p.who] ? p.who : ''; const pk = by ? WHO[by].pic : ''; return { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96' }; })
-: (data.words || []).map((w) => { const x = C.word(w); return { gn: x.gn, es: x.es, by: '', pic: x.pic, hasPic: x.pic.has, picSize: '120' }; });
+const items = this.linesOf(s, !!s && C.isOral(s, app.track || 'L2'));
 const n = items.length;
 const i = Math.min(st.i, Math.max(0, n - 1));
 const it = items[i] || { gn: '', es: '', by: '', pic: C.pic(''), hasPic: false, picSize: '120' };
@@ -235,30 +269,39 @@ const id = finished ? '' : (s ? s.id : '') + ':' + i;
 /* «Upéi» works once the line has played to its end, or at once when it has no clip that can play (no clip, the
    voice off, no sound on the device), and on the child's own line once they have said it into the microphone */
 const can = () => { const now = this.state; return now.ok === id || !(S && S.has && S.has(key)) || (mine && now.step === 'heard'); };
-/* the line, now: by itself once it is in, or on «Ehendu» (which ends the microphone's listening, to hear the model) */
+/* the line, now: by itself once it is in, or on «Ehendu» (which ends the microphone's listening, to hear the model).
+   Once the model of the child's own line has played to its end, the microphone bounces once (not when the child has
+   used it meanwhile, nor on the next line) */
 const hear = () => {
 if (this.state.finished) return;
 this.heardIn = id;
 if (mine && this.state.step === 'listening') { this.mics++; this.setState({ step: 'ready' }); }
 const played = C.listen(this, key);
 if (!played) { if (this.state.ok !== id) this.setState({ ok: id }); return; }
-this.timers.push(setTimeout(() => { if (this.lineId === id && this.state.ok !== id) this.setState({ ok: id }); }, Math.max(900, S.ms(key) + 300)));
+const m = this.mics;
+this.timers.push(setTimeout(() => {
+if (this.lineId !== id) return;
+if (this.state.ok !== id) this.setState({ ok: id });
+if (mine && this.mics === m && this.bounced !== id && this.state.step === 'ready' && !this.state.finished) { this.bounced = id; this.setState({ nudge: id }); }
+}, Math.max(900, S.ms(key) + 300)));
 };
 this.lineId = id;
 this.listenNow = hear;
-/* the microphone (the child's own lines): one tap and Mborevi'i listens; it ends by itself once the line could have
-   been said (at least 2.5 s, 1.6 times the model), or at a second tap; the model stops, the child speaks now */
+/* the microphone (the child's own lines): one tap, a chime, and Mborevi'i listens; it ends by itself once the line
+   could have been said (at least 2.5 s, 1.6 times the model), or at a second tap, with a chime and «Iporãite!»; the
+   model stops, the child speaks now */
 const tap = () => {
 const now = this.state;
 if (!mine || now.finished || now.i !== i) return;
-if (now.step === 'listening') { this.mics++; this.setState({ step: 'heard' }); return; }
+if (now.step === 'listening') { this.mics++; this.setState({ step: 'heard' }); this.praise(); return; }
 if (now.said && now.voiced && S && S.stop) S.stop();
 const m = ++this.mics;
-this.setState({ step: 'listening', said: false, voiced: false });
+this.beep('pair');
+this.setState({ step: 'listening', said: false, voiced: false, nudge: '' });
 const ms = Math.max(2500, 1.6 * ((S && S.ms && S.ms(key)) || 0));
 this.timers.push(setTimeout(() => {
 const later = this.state;
-if (this.mics === m && later.step === 'listening' && later.i === i && !later.finished) this.setState({ step: 'heard' });
+if (this.mics === m && later.step === 'listening' && later.i === i && !later.finished) { this.setState({ step: 'heard' }); this.praise(); }
 }, ms));
 };
 /* the next line: a moment passes before «Upéi» answers again, so that a double tap never skips a line (with the voice
@@ -281,6 +324,8 @@ const mic = step === 'listening'
 ? { gn: 'Iporãite!', es: '¡Muy bien! Podés decirlo otra vez o seguir.', bg: '#B8F0E0', live: false, aria: 'Decirlo otra vez' }
 : { gn: 'Ere!', es: 'Tocá el micrófono y decilo en voz alta. Nadie te graba.', bg: '#FFD34E', live: false, aria: 'Empezar a decirlo' };
 const go = finished || can();
+/* «Ehendu» is there only for a line that can play: it has a clip and the voice is on (its place stays) */
+const canHear = !!it.gn && C.voiced({ gn: it.gn }) && app.voice !== false;
 /* a line playing: it is marked, the speaker's bars move (still under reduced motion), and Mborevi'i talks, but not
    over the teacher's or the friend's words */
 const sounding = !!(st.said && st.voiced) && !finished;
@@ -319,7 +364,8 @@ listenAria: (mine ? 'Ehendu raẽ, escuchá primero: ' : 'Ehendu, escuchá: ') +
 anim: 'tp-in-' + (i % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)'
 }),
 lay: { drop: his ? 1 : 0, rest: his ? 0 : 1, below: his ? '46px' : '0px' },
-mic: Object.assign(mic, { tap }),
+mic: Object.assign(mic, { tap, anim: mine && step === 'ready' && !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none' }),
+ear: { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1 },
 wave: { arcs: sounding ? 0 : 1, bars: sounding ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listen: hear, next,
 talk,

@@ -497,7 +497,8 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 14. progress kept before a unit was put in the middle of a grade keeps its stars on the same lessons
+  // 14. progress kept before a unit was put in the middle of a grade (and before the alphabet unit moved up to unit 2)
+  //     keeps its stars on the same lessons
   {
     let old = null;
     try { old = execSync('git show cd96199~1:project/tp-grades.js', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) {}
@@ -513,7 +514,7 @@ async function pagesLike() {
         const C = window.tpCourse; const st = eval(expr);
         return C.units('g1').map((u) => u.gn + ' ' + C.sessions('g1').filter((s) => s.unit === u.n && (s.kind === 'night' ? (st.done[s.id] || {}).ok : st.checks[s.id])).length);
       }, APPSTATE);
-      check('lessons renumbered: the stars stay on their lessons (Papapy, Achegety), the new unit is not lit', units.join(' | ') === "Maitei 4 | Che rogaygua 4 | Che rete 4 | Che mbo'ehao 4 | Ikatúpa? 0 | Papapy 4 | Achegety 4 | Ñande yvága 0", units.join(' | '));
+      check('lessons renumbered: the stars stay on their lessons (Papapy, Achegety), the new unit is not lit', units.join(' | ') === "Maitei 4 | Achegety 4 | Che rogaygua 4 | Che rete 4 | Che mbo'ehao 4 | Ikatúpa? 0 | Papapy 4 | Ñande yvága 0", units.join(' | '));
       await ctx.close();
     }
   }
@@ -810,16 +811,16 @@ async function pagesLike() {
     await p.route('**/project/tp-grades.js*', lessons('var u = window.__tpGrades.g1.units; u.splice(4, 1); u.forEach(function (x, i) { x.n = i + 1; });'));
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const out = await p.evaluate(UNITS);
-    check('a unit taken out: the unit after it is not lit in its place', out === "Maitei 4 | Che rogaygua 4 | Che rete 4 | Che mbo'ehao 4 | Papapy 0 | Achegety 0 | Ñande yvága 0", out);
+    check('a unit taken out: the unit after it is not lit in its place', out === "Maitei 4 | Achegety 4 | Che rogaygua 4 | Che rete 4 | Ikatúpa? 0 | Papapy 0 | Ñande yvága 0", out);
     await p.unroute('**/project/tp-grades.js*');
-    await p.route('**/project/tp-grades.js*', lessons("window.__tpGrades.g1.units[2].gn = 'Che retekuéra';"));
+    await p.route('**/project/tp-grades.js*', lessons("window.__tpGrades.g1.units[3].gn = 'Che retekuéra';"));
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const dark = await p.evaluate(UNITS);
     await p.unroute('**/project/tp-grades.js*');
-    await p.route('**/project/tp-grades.js*', lessons("window.__tpGrades.g1.units[2].gn = 'Che retekuéra'; window.__tpRenamed['g1:Che rete'] = 'g1:Che retekuéra';"));
+    await p.route('**/project/tp-grades.js*', lessons("window.__tpGrades.g1.units[3].gn = 'Che retekuéra'; window.__tpRenamed['g1:Che rete'] = 'g1:Che retekuéra';"));
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const lit = await p.evaluate(UNITS);
-    check('a unit renamed: dark until __tpRenamed says so, then lit again (and the unit taken out before is back too)', /Che retekuéra 0/.test(dark) && /Che retekuéra 4/.test(lit) && /Ikatúpa\? 4/.test(lit), dark + ' → ' + lit);
+    check('a unit renamed: dark until __tpRenamed says so, then lit again (and the unit taken out before is back too)', /Che retekuéra 0/.test(dark) && /Che retekuéra 4/.test(lit) && /Che mbo'ehao 4/.test(lit), dark + ' → ' + lit);
     await ctx.close();
   }
   {
@@ -835,7 +836,7 @@ async function pagesLike() {
     const k = await kept(old);
     await neu.reload({ waitUntil: 'networkidle' }); await neu.waitForTimeout(800);
     const st = await neu.evaluate(APPSTATE);
-    check('two copies with different lessons: each lights only what was played', st && st.done.g1u03n1 && !st.done.g1u04n1 && k && k.done.g1['Ñañembosarái / Ñañembosarái 1'] && !k.done.g1['Che rete / Akã ha tesa'], JSON.stringify(st && st.done) + ' | kept ' + JSON.stringify(k && k.done));
+    check('two copies with different lessons: each lights only what was played', st && st.done.g1u03n1 && !st.done.g1u04n1 && k && k.done.g1['Ñañembosarái / Ñañembosarái 1'] && !k.done.g1['Che rogaygua / Che sy ha che ru'], JSON.stringify(st && st.done) + ' | kept ' + JSON.stringify(k && k.done));
     await ctx.close();
   }
 
