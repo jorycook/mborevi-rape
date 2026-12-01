@@ -15,7 +15,10 @@ window.__tpVoiced = window.__tpVoiced || {"s:rape:1":1,"s:rape:2":1,"s:rape:3":1
   var current = null;
   var turn = 0;
   var gen = 0;          /* counts the audio outputs made: an answer that comes back for an old one is ignored */
-  var failed = false;   /* this output could not decode a clip: stop offering sound until there is a new output */
+  var failed = false;   /* this output cannot decode clips at all: no sound is offered until there is a new output */
+  var bad = {};         /* the clips this output could not decode (a damaged clip): those alone count as missing */
+  var good = false;     /* a clip has been decoded on this output: a failure after that is the clip's, not the output's */
+  var trying = false;   /* another clip is being decoded to tell a damaged clip from an output that cannot decode */
   var stale = false;    /* the output may be dead (it went quiet, or a screen gave up on it): the next tap makes a new one */
   var ran = false;      /* this output has been seen running */
   var worked = false;   /* some output has been seen running since the page opened: this device can play sound */
@@ -51,6 +54,9 @@ window.__tpVoiced = window.__tpVoiced || {"s:rape:1":1,"s:rape:2":1,"s:rape:3":1
     moved = false;
     ran = false;
     failed = false;
+    bad = {};
+    good = false;
+    trying = false;
   }
 
   /* inside a tap, after a silence: start again with a new audio output */
@@ -150,14 +156,34 @@ window.__tpVoiced = window.__tpVoiced || {"s:rape:1":1,"s:rape:2":1,"s:rape:3":1
         fail(e);
       }
     });
-    /* a failure counts against the output that was asked, not against one made since */
-    task.catch(function () { if (mine === gen) { delete decoded[key]; failed = true; } });
+    /* a failure counts against the output that was asked, not against one made since, and against that clip alone
+       once another clip has decoded on it; before that, another clip is tried (see tryOther) */
+    task.then(function () { if (mine === gen) good = true; }, function () {
+      if (mine !== gen) return;
+      delete decoded[key];
+      bad[key] = true;
+      if (!good) tryOther(key);
+    });
     return task;
   }
 
+  /* A clip that does not decode, on an output that has decoded none yet: is the clip damaged, or can this output not
+     decode at all (a browser without MP3)? Another clip is decoded to tell: when it fails too, no sound is offered
+     until there is a new output; when it works, only the damaged clip counts as missing. */
+  function tryOther(except) {
+    if (trying) return;
+    var other = null;
+    for (var k in clips) if (k !== except && !bad[k] && clipOf(k)) { other = k; break; }
+    if (!other) { failed = true; return; }
+    trying = true;
+    var mine = gen;
+    decode(other).then(function () { if (mine === gen) trying = false; }, function () { if (mine === gen) { trying = false; failed = true; } });
+  }
+
   var api = window.tpSound = {
-    /* is there a clip under this name, and a way to play it? An output that failed gets another try once it is due to be replaced */
-    has: function (key) { return !!(AC && clipOf(key) && (!failed || stale)); },
+    /* is there a clip under this name, and a way to play it? Not a clip this output could not decode; and none on an
+       output that cannot decode at all, which gets another try once it is due to be replaced */
+    has: function (key) { return !!(AC && clipOf(key) && !bad[key] && (!failed || stale)); },
     /* length of a clip in milliseconds, known before it is decoded */
     ms: function (key) { var c = clipOf(key); return c ? c.ms : 0; },
     /* what made the clip: 'human' (a recording) or 'synthetic' (a voice model, which the screens say so about); '' when there is no clip */
