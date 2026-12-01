@@ -60,8 +60,9 @@ night. Each unit ends with its big star, a quiz.
 - **The child's own grade** is the one chosen at the start; it moves on when a grade whose stars are all lit is left for
   a later one. In the sky of grades a tap on a grade only picks it (the card below names it) and «Jaha!» goes there;
   the child's own grade is marked «tu grado». A grade whose nights are still being written offers the child's own
-  grade meanwhile, else the lowest grade with nights left to play, else to play its own nights again, so the big button
-  never sends a child round in a circle; the sky picks the next grade only while it has nights to play.
+  grade meanwhile, else the lowest grade with nights left to play (the nearest one below, when the child's own grade is
+  itself still being written), else to play its own nights again, so the big button never sends a child round in a
+  circle; the sky picks the next grade only while it has nights to play.
 - **Playing a unit again.** The sky's card shows the grade's units as stars: a lit one reopens that unit's nights on
   the path, to play again, without adding steps; the card and Back lead back to tonight's.
 - **For grown-ups («Para grandes»).** The people icon on the path opens their screen only after a press-and-hold of

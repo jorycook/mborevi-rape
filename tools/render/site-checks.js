@@ -1157,7 +1157,8 @@ async function slowH2(b0, pause) {
 
   // 34. the child's own grade: chosen while starting and kept; in the sky a medallion tap only picks a grade (the card
   //     names it) and «Jaha!» goes there; a grade still being written sends the child back to their own grade, not to
-  //     the nearest written one below
+  //     the nearest written one below (when their own grade is itself still being written: the nearest written grade
+  //     below it, not the lowest)
   {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -1182,6 +1183,9 @@ async function slowH2(b0, pause) {
     await clickName(p, 'link', /Ir a Preescolar/); await p.waitForTimeout(700);
     const k2 = await kept(p);
     check('…and goes back there', k2.grade === 'pre' && k2.home === 'pre', JSON.stringify({ grade: k2.grade, home: k2.home }));
+    await seeded(p, `const s = C.sample('g5', 'L2', 0); s.home = 'g5'; return s;`);
+    const t3 = await frameText(p);
+    check('…and for a child whose own grade is still being written (5.º grado), the nearest written grade below it', /Mientras tanto, jugá en 2\.º grado/.test(t3), (t3.match(/Mientras tanto[^.]*\./) || [''])[0]);
     await ctx.close();
   }
 

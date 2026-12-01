@@ -165,8 +165,8 @@ Voz apagada
    On the top bar: the grade (it opens the sky), the stars, and the grown-ups' screen, which opens only after a
    press-and-hold (the ring around it fills; let go once it is full), so that a child does not land there by chance.
    While the voice is off, a «Voz apagada» chip under it opens the grown-ups' screen at once.
-   While the grade's next nights are being written, the card offers the child's own grade, else the lowest grade with
-   nights left to play, else to play this grade's nights again, else the sky.
+   While the grade's next nights are being written, the card offers a grade with nights left to play (tpCourse.
+   meanwhile: the child's own first), else to play this grade's nights again, else the sky.
    On its own, this artboard shows 1.º grado with unit 1 lit and the first night of unit 2 done, and plays that walk
    once when it opens. */
 /* a step every 160 ms, each moving for 200 ms: the next one starts before he stops, so he never halts mid-walk */
@@ -396,8 +396,8 @@ btn: 'Yvága', btnLang: 'gn', btnEs: 'Ver el cielo',
 href: 'Sky.dc.html', go: nav('Sky')
 };
 } else {
-/* the child's own grade, else the lowest with nights left; with every written night played, this grade's last
-   written unit to play again; with none written here either, the sky */
+/* a grade with nights left (the child's own first: tpCourse.meanwhile); with every written night played, this grade's
+   last written unit to play again; with none written here either, the sky */
 const there = C.meanwhile(app, g);
 const again = there ? 0 : prog.units.filter((u) => u.lit).map((u) => u.n).pop() || 0;
 card = {

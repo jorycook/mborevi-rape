@@ -542,15 +542,17 @@
     return null;
   };
   /* The grade to play in while a grade's nights are being written (its path offers «Mientras tanto»): the child's
-     own grade (state.home) when it still has nights to play, else the lowest written grade that has; never one with
-     nothing left to play, so that the path's big button cannot send a child round in a circle. null when every
-     written night is played. */
+     own grade (state.home) when it still has nights to play, else the lowest written grade that has (for a child
+     whose own grade is itself still being written, the nearest written one below it that has, closer to their age);
+     never one with nothing left to play, so that the path's big button cannot send a child round in a circle. null
+     when every written night is played. */
   C.meanwhile = function (state, g) {
     load();
     var list = C.grades();
     var left = function (x) { return x.code !== g && x.ready && !!C.next(state, x.code); };
-    var home = list.filter(function (x) { return x.code === (state && state.home); })[0];
+    var at = ORDER.indexOf(state && state.home), home = at >= 0 ? list[at] : null;
     if (home && left(home)) return home;
+    if (home && !home.ready) for (var k = at - 1; k >= 0; k--) if (left(list[k])) return list[k];
     for (var i = 0; i < list.length; i++) if (left(list[i])) return list[i];
     return null;
   };
