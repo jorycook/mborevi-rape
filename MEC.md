@@ -97,12 +97,13 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | Where | Source |
 | --- | --- |
 | Home and Grownups, «Más guaraní» note | Programa p. 28 |
-| Home and Grownups, «Más castellano» note: «en 1.º grado el guaraní es sobre todo oral; leer y escribir se piden desde 2.º grado» | Programa pp. 30, 49; Priorización p. 26 |
+| Home and Grownups, «Más castellano» note: «en 1.º grado el guaraní es sobre todo oral; leer y escribir se empiezan en 1.º y cuentan para pasar de grado desde 2.º» | Programa pp. 30, 49; Priorización p. 26 and item 17 (p. 28) |
 | Home and Grownups, «Las dos por igual» note | Programa p. 31 |
+| Home, the subtitle («el camino se parece a uno de los tres modelos bilingües del MEC») and the Propuesta A, B or C beside each option (also on Grownups) | Programa p. 28 (the three models; each school, even each grade, picks its own) |
 | Home, the law note | Ley 1264/98, art. 31 |
 | Grownups, the TCL line | Programa p. 31; Jornada Escolar Extendida draft |
 | Preescolar, «Lo que pide el programa» | Ley 1264/98, art. 31; Programa p. 31 |
-| 1.º grado, «Lo que pide el programa» | Programa pp. 28, 30, 49. Priorización items 4–5 (p. 26), 10 and 14 (p. 27), 16–17 (p. 28). Planning guide weeks 4 and 12 |
+| 1.º grado, «Lo que pide el programa» | Programa pp. 28, 30, 49. Priorización items 4–5 (p. 26), 10 and 14 (p. 27), 16–17 (p. 28). Planning guide weeks 4 and 12, and weeks 16 and 19 (p. 55) for «las consonantes» |
 | 2.º grado, «Lo que pide el programa» | Priorización p. 23 (mother tongue), p. 26 (the 2.º grado scope), item 3 (p. 26), item 12 (p. 27), items 16–17 (p. 28). Planning guide week 12 («Abecedario», p. 61) |
 | 3.º grado, «Lo que pide el programa» | Priorización p. 23 (mother-tongue scope and item 4), p. 24 (item 9), p. 26 (L2 scope and item 3), item 6 and item 11 (p. 27) |
 | 4.º–6.º grado, «Lo que pide el programa» | Priorización, the 2.º ciclo Guarani scope of each grade, p. 45 (written in Guarani) |
@@ -114,7 +115,20 @@ gave a verdict on each statement, and a fourth agent challenged each verdict.
 ## What changed after the check
 
 - **«Más castellano» note.** It now says L2 1.º grado is «sobre todo oral». It used to say that reading and writing
-  start in 2.º grado, but they start in 1.º grado and only count from 2.º.
+  start in 2.º grado, then that they are asked for from 2.º grado; but they start in 1.º grado (Programa p. 30;
+  Priorización item 17, p. 28) and only count for passing the grade from 2.º. It now says «leer y escribir se empiezan
+  en 1.º y cuentan para pasar de grado desde 2.º».
+- **Home's subtitle.** It said the path follows «el modelo bilingüe de la escuela», but the school picks its model by
+  the children of each grade (Programa p. 28) while the app asks about the child's home. It now says the path is like
+  one of the MEC's three models, and names the Propuesta closest to each option.
+- **1.º grado, the consonants.** The planning guide has «Las consonantes orales» (week 16) and «Las consonantes nasales»
+  (week 19, p. 55) in 1.º grado; the Temas under «Lo que pide el programa» now name them. The app leaves them to 2.º
+  grado, unit 4 («Pundie»), which is still being written; «En la app» names only the vowels.
+- **«En la app» of 2.º grado** says only what is written, and «Pronto:» for the units still being written, built from
+  the units' nights so that it changes as they are written; «frases cortas» is gone until such phrases are in the app.
+  The grade card of the setup and Grownups say «Ya se juegan las unidades 1 a 3; las unidades 4 a 6 se están
+  escribiendo», and for a grade with nothing written yet «Este grado todavía se está escribiendo: esto es lo que va a
+  tener».
 - **Vowels for L2.** L2 1.º grado now plays the letter game in the two vowel nights.
 - **«Lo que pide el programa» for Preescolar to 6.º grado** was rewritten from the documents. Dropped as unsupported:
   - «palabras que se escriben igual en castellano y en guaraní»
