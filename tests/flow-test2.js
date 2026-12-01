@@ -38,29 +38,35 @@ const oralPairs = (v) => {
   const kinds = [...new Set(v.cards.map((c) => c.kind || (c.showWord ? 'word' : 'pic')))].sort().join(' + ');
   console.log('   pairs deck: ' + ({ 'pic + sound': 'sound + picture (by ear)', pic: 'picture + picture', 'pic + word': 'picture + word (reading)' }[kinds] || kinds));
 };
-play('L1', 'g1', 'g1u01n1', 'read');
-play('L1', 'g1', 'g1u01n1', 'build');
-/* the alphabet unit is unit 7 since «Ikatúpa?» was put in as unit 5 */
-play('L1', 'g1', 'g1u07n1', 'letters');
-play('L1', 'g1', 'g1u07n2', 'letters');
-play('BI', 'g1', 'g1u07n3', 'letters');
+/* 1.º grado: its first unit is played by ear on every track, the alphabet unit is unit 2, and a child with Guarani
+   at home reads and builds from unit 3 (the family) */
+play('L1', 'g1', 'g1u01n1', 'pick');
+play('L1', 'g1', 'g1u03n1', 'read');
 play('L1', 'g1', 'g1u03n3', 'build');
-play('BI', 'g1', 'g1u05n2', 'build');
+play('L1', 'g1', 'g1u02n1', 'letters');
+play('L1', 'g1', 'g1u02n2', 'letters');
+play('BI', 'g1', 'g1u02n3', 'letters');
+play('L1', 'g1', 'g1u04n3', 'build');
+play('BI', 'g1', 'g1u06n2', 'build');
 play('L2', 'g1', 'g1u01n1', 'say');
-play('L2', 'g1', 'g1u02n1', 'say');
-play('L2', 'g1', 'g1u07n3', 'story');
-play('L2', 'g1', 'g1u07n3', 'pairs', oralPairs);
-play('L1', 'g1', 'g1u07n3', 'pairs', oralPairs);
+play('L2', 'g1', 'g1u03n1', 'say');
+/* by ear, a night with no word heard: the unit's words with the night's pictures */
+play('L2', 'g1', 'g1u04n1', 'say');
+play('L2', 'g1', 'g1u08n3', 'story');
+/* the puso night by ear has one word heard: the same picture twice; read, a picture and its word */
+play('L2', 'g1', 'g1u02n3', 'pairs', oralPairs);
+play('L1', 'g1', 'g1u02n3', 'pairs', oralPairs);
 play('L2', 'g2', 'g2u01n1', 'pick');
 play('L2', 'pre', 'preu01n1', 'pick');
 play('L2', 'pre', 'preu02n2', 'pairs', oralPairs);
 play('L2', 'pre', 'preu06n3', 'story');
-play('L1', 'g1', 'g1u04c', null, (v) => console.log('   big star mode: ' + (v.readMode ? 'read' : 'listen')));
-play('L2', 'g1', 'g1u04c', null, (v) => console.log('   big star mode: ' + (v.readMode ? 'read' : 'listen')));
+play('L1', 'g1', 'g1u05c', null, (v) => console.log('   big star mode: ' + (v.readMode ? 'read' : 'listen')));
+play('L2', 'g1', 'g1u05c', null, (v) => console.log('   big star mode: ' + (v.readMode ? 'read' : 'listen')));
+play('L1', 'g1', 'g1u01c', null, (v) => console.log('   big star mode: ' + (v.readMode ? 'read' : 'listen') + ' (unit 1 is played by ear)'));
 play('L2', 'pre', 'preu05c', null);
 /* the new games: by ear and, for the catch, reading */
 play('L2', 'pre', 'preu01n3', 'yesno');
 play('L1', 'pre', 'preu03n3', 'yesno');
-play('L2', 'g1', 'g1u05n3', 'yesno');
-play('L2', 'g1', 'g1u02n2', 'catch');
-play('L1', 'g1', 'g1u02n2', 'catch');
+play('L2', 'g1', 'g1u06n3', 'yesno');
+play('L2', 'g1', 'g1u03n2', 'catch');
+play('L1', 'g1', 'g1u03n2', 'catch');

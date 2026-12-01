@@ -41,6 +41,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-land{0%{transform:translateY(-14px) scale(1.15);opacity:.3}60%{transform:translateY(2px) scale(.97);opacity:1}100%{transform:none;opacity:1}}
 @keyframes tp-read{0%,100%{transform:none}50%{transform:translateY(-8px)}}
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
+@keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -53,7 +54,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Emopu'ã ñe'ẽ</div>
 <div style="font-size: 12px; font-weight: 700; color: #CFC6FF">Armá la palabra, sílaba por sílaba</div>
@@ -95,6 +96,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; flex-shrink: 0">
 <sc-for list="{{ keys }}" as="k" hint-placeholder-count="4">
 <button type="button" onClick="{{ k.tap }}" aria-label="{{ k.aria }}" aria-disabled="{{ k.off }}" style="position: relative; width: 78px; height: 78px; padding: 0; border: 0; background: none; animation: {{ k.anim }}">
+<sc-if value="{{ k.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 45px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
 <span style="position: absolute; left: 0; top: 0; width: 78px; height: 78px; display: block; transform: {{ k.tf }}; opacity: {{ k.opacity }}; transition: transform 160ms ease-out, opacity 160ms ease-out">
 <svg viewBox="0 0 78 78" width="78" height="78" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="{{ k.star }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/></svg>
 <span lang="gn" style="position: relative; display: block; text-align: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 19px; color: #2A1B3D; line-height: 78px">{{ k.t }}</span>
@@ -148,20 +150,21 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    its meaning, the empty boxes, and star keys in lowercase with the syllables plus one or two that do not belong (a
    capital would give the first one away); each box takes the syllable as the word writes it, capital included. Guarani syllables end in a vowel, and the digraphs (mb, nd, ch…) and the puso stay inside
    them as one letter: mba·ra·ka·ja, ma·ndi·'o. A syllable lands in its box and its key sinks; a wrong key shakes and
-   nothing is lost; the finished word is read out syllable by syllable while it plays. Three of the night's words to
-   build, chosen anew at every play with the order of the keys and the extra ones, the same during it. At the end, a
-   star (a game played again keeps the one it had). On its own (silent, the same game every time): 1.º grado, a child
-   with Guarani at home (L1), unit 6 (the numbers), night 1. */
+   nothing is lost; after two misses on the same box, a key with the syllable that goes there rings (a key wrong for
+   one box can be right for the next, so no key is ever put out of play); the finished word is read out syllable by
+   syllable while it plays. Three of the night's words to build, chosen anew at every play with the order of the keys
+   and the extra ones, the same during it. At the end, a star (a game played again keeps the one it had). On its own
+   (silent, the same game every time): 1.º grado, a child with Guarani at home (L1), unit 7 (the numbers), night 1. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { r: 0, got: [], used: [], bad: null, miss: 0, done: false, finished: false, said: false, voiced: false };
+this.state = { r: 0, got: [], used: [], bad: null, miss: 0, boxMiss: 0, done: false, finished: false, said: false, voiced: false };
 this.timers = [];
 /* mixed into every seed: a new game at every play, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -201,7 +204,7 @@ return this.wordsList;
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
-if (!this.sample) { const st = C.sample('g1', 'L1', 20); st.cur = 'g1u06n1'; st.done.g1u06n1 = { meet: 1, read: 1 }; st.game = 'build'; this.sample = C.view(st); }
+if (!this.sample) { const st = C.sample('g1', 'L1', C.sessions('g1').findIndex((x) => x.id === 'g1u07n1')); st.cur = 'g1u07n1'; st.done.g1u07n1 = { meet: 1, read: 1 }; st.game = 'build'; this.sample = C.view(st); }
 return this.sample;
 }
 renderVals() {
@@ -237,6 +240,8 @@ const canHear = !!w.gn && C.voiced(w) && app.voice !== false;
 const listen = () => { this.heardIn = id; if (S && S.has && S.has(key)) C.listen(this, key); };
 this.roundId = id;
 this.listenNow = listen;
+/* after two misses on this box, one key not used yet with the syllable that goes there rings */
+const hintAt = !st.done && !finished && st.boxMiss >= 2 ? pool.findIndex((k, j) => k.t === low(w.syl[got.length]) && st.used.indexOf(j) < 0) : -1;
 const keys = pool.map((k, j) => {
 const used = st.used.indexOf(j) >= 0;
 const bad = st.bad === j;
@@ -245,6 +250,7 @@ t: k.t,
 star: C.puffyD(39, 41, 36, 0.62),
 aria: 'Sílaba ' + k.t,
 off: used || st.done ? 'true' : 'false',
+hint: j === hintAt,
 /* a key used sinks and fades (its button keeps the press and the shake) */
 tf: used ? 'scale(.86)' : 'none',
 opacity: used ? 0.25 : 1,
@@ -258,14 +264,14 @@ if (k.t === low(w.syl[now.got.length])) {
 const g2 = now.got.concat([w.syl[now.got.length]]);
 const complete = g2.length === w.syl.length;
 this.beep('right');
-this.setState({ got: g2, used: now.used.concat([j]), bad: null, done: complete });
+this.setState({ got: g2, used: now.used.concat([j]), bad: null, done: complete, boxMiss: 0 });
 if (complete) {
 /* the word built: Mborevi'i says it while its syllables are read out */
 if (S && S.has && S.has(key)) listen();
 this.timers.push(setTimeout(() => {
 const later = this.state;
 if (later.r !== r || later.finished) return;
-if (r + 1 < n) this.setState({ r: r + 1, got: [], used: [], bad: null, done: false, said: false, voiced: false });
+if (r + 1 < n) this.setState({ r: r + 1, got: [], used: [], bad: null, done: false, boxMiss: 0, said: false, voiced: false });
 else this.setState({ finished: true, said: false, voiced: false });
 }, 1300));
 }
@@ -273,7 +279,7 @@ else this.setState({ finished: true, said: false, voiced: false });
 this.beep('wrong');
 C.say(C.VOICE.again);
 const m = now.miss + 1;
-this.setState({ bad: j, miss: m });
+this.setState({ bad: j, miss: m, boxMiss: now.boxMiss + 1 });
 this.timers.push(setTimeout(() => { if (this.state.miss === m) this.setState({ bad: null }); }, 700));
 /* the word again once «Eha'ã jey» has been said, if the round is still open */
 this.timers.push(setTimeout(() => {

@@ -58,7 +58,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; border-radius: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; border-radius: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</div>
 <div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
@@ -190,7 +190,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    The motion is CSS only: each star floats on an inner wrapper and flies on its outer one with a transform transition,
    and the next round puts every wrapper back with no transition, so nothing flies back. Nothing is drawn frame by
    frame, and nothing waits for a motion to end. With reduced motion the stars stand still and the flight is instant.
-   On its own: by ear, 1.º grado, unit 2 (the family), night 2. */
+   On its own: by ear, 1.º grado, unit 3 (the family), night 2. */
 /* the centres of the stars (in the 390 × 844 screen), by how many there are */
 const ZONES = { 3: [[100, 250], [290, 250], [195, 470]], 4: [[102, 220], [288, 262], [96, 468], [292, 510]] };
 /* each zone floats its own way: name, seconds, start (a negative delay, so they are never in step) */
@@ -232,8 +232,8 @@ view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
 if (!this.sample) {
-const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u02n2'));
-st.cur = 'g1u02n2'; st.done.g1u02n2 = { meet: 1 }; st.game = 'catch';
+const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u03n2'));
+st.cur = 'g1u03n2'; st.done.g1u03n2 = { meet: 1 }; st.game = 'catch';
 this.sample = C.view(st);
 }
 return this.sample;
@@ -394,7 +394,7 @@ const say = caught
 ? { gn: 'Iporãite!', es: '«' + target.gn + '»: ' + stop(target.es), ink: '#B8F0E0' }
 : st.wrong.length
 ? { gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
-: { gn: listen ? 'Ehendu' : "Emoñe'ẽ", es: listen ? '¿Cuál dice? Atrapala.' : '¿Qué dice? Atrapala.', ink: '#FFF7EC' };
+: { gn: listen ? 'Ehendu' : "Emoñe'ẽ", es: listen ? 'Escuchá: ¿cuál dice? Atrapala.' : 'Leé: ¿qué dice? Atrapala.', ink: '#FFF7EC' };
 const playingWord = !!(st.said && st.voiced);
 const len = C.chars(target.gn).length;
 /* stars in the jar: one per round done, and this round's once it has landed */

@@ -50,7 +50,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; border-radius: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; border-radius: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Ehecha ha ehendu</div>
 <div style="font-size: 12px; font-weight: 700; color: #CFC6FF">Mirá y escuchá</div>
@@ -139,7 +139,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    a word plays the speaker's bars move and Mborevi'i talks. The sound is a recorded clip, keyed «w:» + the word
    (tp-sound.js, one file per grade); where a clip is missing or the voice is off, Mborevi'i says the word in a
    bubble instead. After the last card, a star (a game played again keeps the one it had), and the button to go on
-   takes the focus. On its own (silent): 1.º grado, unit 5 (asking for help, permission and to borrow), night 1. */
+   takes the focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -149,7 +149,7 @@ this.calm = 0;
 this.listens = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -177,7 +177,7 @@ if (this.spoken === id && this.cardId === id && this.heardIn !== id && !this.sta
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
-if (!this.sample) { const st = C.sample('g1', 'L2', 16); st.cur = 'g1u05n1'; this.sample = C.view(st); }
+if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u06n1')); st.cur = 'g1u06n1'; this.sample = C.view(st); }
 return this.sample;
 }
 renderVals() {

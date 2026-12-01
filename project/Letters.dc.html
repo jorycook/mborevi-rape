@@ -41,6 +41,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-yes{0%{transform:scale(1)}35%{transform:scale(1.1)}65%{transform:scale(.97)}100%{transform:scale(1)}}
 @keyframes tp-land{0%{transform:translateY(-14px) scale(1.15);opacity:.3}60%{transform:translateY(2px) scale(.97);opacity:1}100%{transform:none;opacity:1}}
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
+@keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -53,7 +54,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Achegety</div>
 <div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ subtitle }}</div>
@@ -112,6 +113,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; flex-shrink: 0">
 <sc-for list="{{ keys }}" as="k" hint-placeholder-count="6">
 <button type="button" onClick="{{ k.tap }}" aria-label="{{ k.aria }}" aria-disabled="{{ k.off }}" style="position: relative; min-width: {{ k.w }}; height: 64px; box-sizing: border-box; padding: 0 14px; border-radius: 32px; border: 3px solid #3B2418; background: {{ k.bg }}; box-shadow: 0 4px 0 #3B2418; color: #2A1B3D; animation: {{ k.anim }}; opacity: {{ k.opacity }}">
+<sc-if value="{{ k.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 36px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
 <span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ k.size }}">{{ k.t }}</span>
 </button>
 </sc-for>
@@ -151,37 +153,39 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* The achegety (the Guarani alphabet of the Academia) in three nights: the six oral vowels, y included («¿con qué
-   vocal empieza?»), the six nasal vowels with their tilde («¿qué vocal falta?»), and the puso, the little catch in the
-   voice («¿cuál está bien escrita?»). They are questions about sound: in the app each word plays by itself as its
-   round opens, «Ehendu» plays it again (its bars move while it plays, and Mborevi'i talks), and after a wrong key it
-   comes back once «Eha'ã jey» has been said. By ear (1.º grado with Guarani as a second language) only the words
-   that can be heard are asked. For a child who reads, a word with no voice yet has no «Ehendu» (a written stand-in
-   would give the answer away), and its place stays empty so that the keys do not move. The rounds come in a new order
-   at every play (the vowel keys stay in the alphabet's order), and the rule above them never shows a word of the
-   night. Letters are counted as a reader sees them: mb, nd, ch and the puso are one letter each. A screen reader
-   hears the word spelled, with the empty space, and the keys say «con tilde» or «con puso» out loud. The right key
-   bounces and its letter lands in the space; a wrong key shakes and nothing is lost. On its own (silent, the same game
-   every time): 1.º grado, unit 7, night 1 (the vowels), Guarani at home. */
+   vocal empieza?»), the six nasal vowels with their nasal mark («¿qué vocal falta?»), and the puso, the little catch
+   in the voice («¿cuál está bien escrita?»). They are questions about sound: in the app each word plays by itself as
+   its round opens, «Ehendu» plays it again (its bars move while it plays, and Mborevi'i talks), and after a wrong key
+   it comes back once «Eha'ã jey» has been said. By ear (1.º grado with Guarani as a second language) only the words
+   that can be heard are asked (tpCourse.letterWords; the night's games never give this game by ear with fewer than
+   two). For a child who reads, a word with no voice yet has no «Ehendu» (a written stand-in would give the answer
+   away), and its place stays empty so that the keys do not move. The rounds come in a new order at every play (the
+   vowel keys stay in the alphabet's order), and the rule above them never shows a word of the night. Letters are
+   counted as a reader sees them: mb, nd, ch and the puso are one letter each. A screen reader hears the word spelled,
+   with the empty space, and the keys say «nasal» or «con puso» out loud. The right key bounces and its letter lands
+   in the space; a wrong key shakes and stays out of play for the round, nothing is lost, and after two misses the
+   right key rings. «Tilde» is kept for the written accent (óga), as the MEC's «la tilde y la marca de nasalidad».
+   On its own (silent, the same game every time): 1.º grado, unit 2, night 1 (the vowels), Guarani at home. */
 const ORAL = ['a', 'e', 'i', 'o', 'u', 'y'];
 const NASAL = ['ã', 'ẽ', 'ĩ', 'õ', 'ũ', 'ỹ'];
 const BASE = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y' };
 const PAIR = { 'ã': 'a', 'ẽ': 'e', 'ĩ': 'i', 'õ': 'o', 'ũ': 'u', 'ỹ': 'y' };
 /* the rule of each night; its examples are words of other nights of the app, never one asked tonight */
 const RULES = {
-first: { sub: 'Las vocales', strip: ORAL, rule: { a: 'El guaraní tiene seis vocales. La y también es vocal: no se dice como la i del castellano.', gn: '', b: '' }, ask: '¿Con qué vocal empieza?' },
-nasal: { sub: 'Las vocales nasales', strip: NASAL, rule: { a: 'Con la tilde (~) la vocal suena por la nariz, como en ', gn: 'akã', b: ', «cabeza».' }, ask: '¿Qué vocal falta?' },
+first: { sub: 'Las vocales', strip: ORAL, rule: { a: 'El guaraní tiene seis vocales orales: a, e, i, o, u, y. La y no se dice como la i del castellano.', gn: '', b: '' }, ask: '¿Con qué vocal empieza?' },
+nasal: { sub: 'Las vocales nasales', strip: NASAL, rule: { a: 'Con la marca nasal (~) la vocal suena por la nariz, como en ', gn: 'akã', b: ', «cabeza».' }, ask: '¿Qué vocal falta?' },
 puso: { sub: "El puso ( ' )", strip: ["'"], rule: { a: 'El puso es un cortecito en la voz, y se escribe con un apóstrofo, como en ', gn: "urukure'a", b: ', «lechuza».' }, ask: '¿Cuál está bien escrita?' }
 };
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { r: 0, bad: null, miss: 0, right: false, finished: false, first: 0, missed: false, said: false, voiced: false };
+this.state = { r: 0, bad: null, miss: 0, tried: [], right: false, finished: false, first: 0, missed: false, said: false, voiced: false };
 this.timers = [];
 /* mixed into every seed: a new game at every play, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -209,23 +213,20 @@ if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.righ
 }
 /* the rounds of this play: the night's words in a new order (only those the question fits: «¿con qué vocal
    empieza?» asks words that start with a vowel). By ear (1.º grado with Guarani as a second language) only the words
-   that can be heard, as long as there are two: a word with no voice yet would be a guess there */
+   that can be heard: a word with no voice yet would be a guess there */
 wordsOf(s, mode, oral) {
 const C = window.tpCourse;
 const salt = this.salt || '';
 const key = (s ? s.id : '') + '|' + mode + '|' + !!oral + '|' + salt;
 if (this.wordsKey === key) return this.wordsList;
-let list = (s && s.data && s.data.words ? s.data.words : []).map((w) => C.word(w));
-if (mode === 'first') list = list.filter((w) => { const l = (C.letters(w.gn)[0] || '').toLowerCase(); return ORAL.indexOf(BASE[l] || l) >= 0; });
-if (oral) { const heard = list.filter((w) => C.voiced(w)); if (heard.length >= 2) list = heard; }
 this.wordsKey = key;
-this.wordsList = C.shuffle(list, (s ? s.id : '') + 'letters' + salt);
+this.wordsList = C.shuffle(C.letterWords(s, oral), (s ? s.id : '') + 'letters' + salt);
 return this.wordsList;
 }
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
-if (!this.sample) { const st = C.sample('g1', 'L1', 24); st.cur = 'g1u07n1'; st.done.g1u07n1 = { meet: 1 }; st.game = 'letters'; this.sample = C.view(st); }
+if (!this.sample) { const st = C.sample('g1', 'L1', C.sessions('g1').findIndex((x) => x.id === 'g1u02n1')); st.cur = 'g1u02n1'; st.done.g1u02n1 = { meet: 1 }; st.game = 'letters'; this.sample = C.view(st); }
 return this.sample;
 }
 renderVals() {
@@ -269,27 +270,30 @@ const advance = () => {
 this.timers.push(setTimeout(() => {
 const later = this.state;
 if (later.r !== r || later.finished) return;
-if (r + 1 < n) this.setState({ r: r + 1, bad: null, right: false, missed: false, said: false, voiced: false });
+if (r + 1 < n) this.setState({ r: r + 1, bad: null, tried: [], right: false, missed: false, said: false, voiced: false });
 else this.setState({ finished: true, right: false, said: false, voiced: false });
 }, 1200));
 };
 const keys = options.map((o, j) => {
 const isRight = mode === 'puso' ? o === w.gn : o === wantKey;
 const bad = st.bad === j;
+/* a key tried this round stays orange and out of play until the next word; after two, the right key rings */
+const tried = st.tried.indexOf(j) >= 0;
 return {
 t: o,
 w: mode === 'puso' ? '140px' : mode === 'first' ? '96px' : '64px',
 size: mode === 'puso' ? '26px' : '30px',
-bg: right && isRight ? '#B8F0E0' : bad ? '#FFB98A' : '#FFD34E',
+bg: right && isRight ? '#B8F0E0' : bad || tried ? '#FFB98A' : '#FFD34E',
 /* a and b take turns, so that a second wrong tap shakes again; the right key bounces */
 anim: bad ? 'tp-shake-' + (st.miss % 2 ? 'a' : 'b') + ' 420ms ease-out' : right && isRight ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : 'none',
 opacity: right && !isRight ? 0.4 : 1,
-off: right ? 'true' : 'false',
-aria: mode === 'puso' ? 'Se escribe ' + o + (o.indexOf("'") >= 0 ? ', con puso' : ', sin puso') : 'Letra ' + (PAIR[o] ? PAIR[o] + ' con tilde' : o),
-/* a tap reads the round as it is when it comes: one after the right answer does nothing */
+off: right || tried ? 'true' : 'false',
+hint: isRight && !right && !finished && st.tried.length >= 2,
+aria: mode === 'puso' ? 'Se escribe ' + o + (o.indexOf("'") >= 0 ? ', con puso' : ', sin puso') : 'Letra ' + (PAIR[o] ? PAIR[o] + ' nasal' : o),
+/* a tap reads the round as it is when it comes: one after the right answer, or on a key already tried, does nothing */
 tap: () => {
 const now = this.state;
-if (now.finished || now.right || now.r !== r) return;
+if (now.finished || now.right || now.r !== r || now.tried.indexOf(j) >= 0) return;
 if (isRight) {
 this.beep('right');
 replay();
@@ -299,7 +303,7 @@ advance();
 this.beep('wrong');
 C.say(C.VOICE.again);
 const m = now.miss + 1;
-this.setState({ bad: j, missed: true, miss: m });
+this.setState({ bad: j, missed: true, miss: m, tried: now.tried.concat([j]) });
 this.timers.push(setTimeout(() => { if (this.state.miss === m) this.setState({ bad: null }); }, 700));
 /* the word again once «Eha'ã jey» has been said, if the round is still open */
 this.timers.push(setTimeout(() => {

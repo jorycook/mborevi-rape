@@ -50,7 +50,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
-<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 56px; height: 56px; margin: -6px -6px -6px -12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Mbyja joja</div>
 <div style="font-size: 12px; font-weight: 700; color: #CFC6FF">Estrellas iguales: encontrá los pares</div>
@@ -146,7 +146,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    play (which three words, where they lie), the same during it. A found pair bounces and chimes and its mark in the
    header fills; the end card comes once the last pair's word has been said. The line under the cards names what
    each card shows, for a screen reader too. Where a clip is missing or the voice is off, Mborevi'i shows a sound
-   star's word in his bubble. On its own (silent, the same game every time): 1.º grado, unit 6 (the numbers), night 2,
+   star's word in his bubble. On its own (silent, the same game every time): 1.º grado, unit 7 (the numbers), night 2,
    by ear. */
 class Component extends DCLogic {
 constructor(props) {
@@ -172,7 +172,7 @@ beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
-if (!this.sample) { const st = C.sample('g1', 'L2', 21); st.cur = 'g1u06n2'; st.done.g1u06n2 = { meet: 1, pick: 1 }; st.game = 'pairs'; this.sample = C.view(st); }
+if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u07n2')); st.cur = 'g1u07n2'; st.done.g1u07n2 = { meet: 1, pick: 1 }; st.game = 'pairs'; this.sample = C.view(st); }
 return this.sample;
 }
 /* This play's cards. mode: 'sound' (by ear, two or more words that can be heard: a sound star and a picture),
@@ -294,7 +294,7 @@ return pic.length === 1 ? 'Probá otra vez. Ese sonido no es del dibujo «' + de
 const one = open.length === 1 ? deck[open[0]] : null;
 const say = last ? { gn: bang(last.gn), es: last.es }
 : miss ? { gn: "Eha'ã jey", es: missLine() }
-: one && one.kind === 'sound' ? { gn: 'Ehendu', es: 'Abriste un sonido: ¿de qué dibujo es?' }
+: one && one.kind === 'sound' ? { gn: 'Ehendu', es: 'Escuchá: abriste un sonido. ¿De qué dibujo es?' }
 : one ? { gn: 'Ehecha porã', es: 'Mirá bien. Abriste: ' + shown[0] + '.' }
 : sound ? { gn: 'Ehendu', es: 'Escuchá bien y acordate.' }
 : { gn: 'Ehecha porã', es: 'Mirá bien y acordate.' };

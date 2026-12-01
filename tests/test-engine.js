@@ -1,9 +1,13 @@
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = global.document || { addEventListener() {} }; global.navigator = global.navigator || {};
+/* a device's storage, in memory (the progress kept by name is checked below; the site key is set only there) */
+const STORE = {};
+window.localStorage = { getItem: (k) => (Object.prototype.hasOwnProperty.call(STORE, k) ? STORE[k] : null), setItem: (k, v) => { STORE[k] = String(v); }, removeItem: (k) => { delete STORE[k]; } };
 require('../project/tp-sound.js'); /* its index of the voice clips (window.__tpVoiced) */
 require('../project/tp-course.js');
 require('../project/tp-grades.js');
 require('../project/tp-pics.js');
+require('../project/tp-sky.js'); /* the figures, which light a star per unit */
 const C = window.tpCourse;
 console.log('grades', C.ORDER().join(','));
 console.log(C.grades().map(g => g.code + ':' + g.units + 'u/' + g.written + 'w').join(' '));
@@ -50,7 +54,9 @@ nights.filter((s) => ORAL_TRACKS.some((t) => C.isOral(s, t))).forEach((s) => {
 const LIST = 'tests/unvoiced.json';
 if (process.argv.includes('--write')) fs.writeFileSync(LIST, JSON.stringify(silent, null, 1) + '\n');
 const listed = fs.existsSync(LIST) ? JSON.parse(fs.readFileSync(LIST, 'utf8')) : {};
-if (JSON.stringify(listed) !== JSON.stringify(silent)) problems.push('the words of oral nights with no voice are not the ones in ' + LIST + ' (a new silent word, or a clip approved: then run with --write): ' + JSON.stringify(silent).slice(0, 300));
+/* compared whatever the order of the lessons (a unit moved within its grade changes the order, not the words) */
+const canon = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]));
+if (canon(listed) !== canon(silent)) problems.push('the words of oral nights with no voice are not the ones in ' + LIST + ' (a new silent word, or a clip approved: then run with --write): ' + JSON.stringify(silent).slice(0, 300));
 console.log('oral words with no voice yet:', Object.values(silent).reduce((n, l) => n + l.length, 0));
 
 /* the rotation */
@@ -127,6 +133,126 @@ nights.forEach((s) => {
     if (fromTonight < Math.min(2, could)) problems.push(s.id + ' round ' + (r + 1) + ': other pictures not from tonight though it has enough: ' + keys.join(', '));
   });
 });
+
+/* ---------- 1.º grado: the vowels come second, and its first unit is played by ear on every track ---------- */
+{
+  const units = C.units('g1');
+  if (!units[1] || units[1].gn !== 'Achegety' || units[1].n !== 2) problems.push('1.º grado: the alphabet unit («Achegety») is not unit 2: ' + units.map((u) => u.n + ' ' + u.gn).join(', '));
+  const g1 = C.sessions('g1').filter((s) => s.ready);
+  const vowels = g1.findIndex((s) => s.unit === 2);
+  ['L1', 'L2', 'BI'].forEach((t) => {
+    g1.slice(0, vowels).forEach((s) => {
+      if (!C.isOral(s, t)) problems.push(s.id + ' ' + t + ': before the vowels, but not played by ear');
+      const gs = C.gamesFor(s, t);
+      if (gs.some((k) => k === 'read' || k === 'build' || k === 'letters')) problems.push(s.id + ' ' + t + ': asks to read or write before the vowels: ' + gs.join('+'));
+    });
+  });
+  /* reading and writing still start in 1.º grado for L1 and BI: right after the vowels */
+  ['L1', 'BI'].forEach((t) => {
+    const after = g1.filter((s) => s.unit > 2);
+    if (C.isOral(after[0], t)) problems.push('1.º grado ' + t + ': the unit after the vowels is played by ear');
+    if (!after.some((s) => C.gamesFor(s, t).includes('read')) || !after.some((s) => C.gamesFor(s, t).includes('build'))) problems.push('1.º grado ' + t + ': no reading or building after the vowels');
+  });
+}
+
+/* ---------- progress is kept by the lesson's name: what was played before the alphabet unit moved stays on it ---------- */
+{
+  window.__tpSite = { key: 'tp-test' };
+  /* the first kind of record (steps by number, their names beside them) written when «Achegety» was unit 7 and
+     «Papapy» unit 6; and one of today's kind (by name) */
+  STORE['tp-test'] = JSON.stringify({ v: 1, started: true, grade: 'g1', track: 'L1', done: { g1u07n1: { meet: 1, letters: 1, build: 1 }, g1u06n2: { meet: 1, read: 1 } },
+    checks: { g1u07c: { score: 5, of: 5, stars: 3 } }, what: { g1u07n1: 'Achegety / A, e, i, o, u, y', g1u06n2: 'Papapy / 6 – 10', g1u07c: 'Achegety' } });
+  let st = C.restore();
+  const ach = C.sessions('g1').find((s) => s.unit === 2 && s.night === 1), pap = C.sessions('g1').find((s) => C.keptName(s) === 'g1:Papapy / 6 – 10');
+  if (!st || !(st.done[ach.id] || {}).letters || !(st.done[pap.id] || {}).read || !st.checks[C.checkId('g1', 2)]) problems.push('a record kept before the alphabet unit moved does not light the same lessons: ' + JSON.stringify(st && { done: st.done, checks: st.checks }));
+  else {
+    const p = C.progress(st, 'g1');
+    if (p.lit !== 1 || !p.units[1].lit || C.figure(C.meta('g1').sky, p.lit).on === C.figure(C.meta('g1').sky, 0).on) problems.push('the moved unit\'s star does not light one star of the figure: ' + JSON.stringify(p.units.map((u) => u.lit)));
+  }
+  STORE['tp-test'] = JSON.stringify({ v: 2, started: true, grade: 'g1', track: 'BI', done: { g1: { 'Achegety / Puso': { meet: 1, letters: 1, build: 1, ok: 1 } } }, checks: {} });
+  st = C.restore();
+  if (!st || !(st.done[C.nightId('g1', 2, 3)] || {}).ok) problems.push('a night kept by name is not found in the alphabet unit\'s new place: ' + JSON.stringify(st && st.done));
+
+  /* ---------- how a night was played (by ear or reading) is kept with it, and the grown-ups' count follows it ---------- */
+  delete STORE['tp-test'];
+  C.restore();
+  let state = Object.assign(C.fresh(), { started: true, grade: 'g1', track: 'L2', screen: 'Main' });
+  const H = C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); });
+  const night = C.sessions('g1').find((s) => s.unit === 3 && s.night === 2); /* catch on both tracks */
+  const other = C.sessions('g1').find((s) => s.unit === 4 && s.night === 2);
+  if (!C.gamesFor(night, 'L2').includes('catch') || !C.gamesFor(other, 'L1').includes('catch')) problems.push('the nights chosen for the ear/eye check have no catch: ' + C.gamesFor(night, 'L2') + ' / ' + C.gamesFor(other, 'L1'));
+  state.cur = night.id; H.finish('catch');
+  state.track = 'L1'; state.cur = other.id; H.finish('catch');
+  if (!(state.done[night.id] || {}).ear || (state.done[night.id] || {}).eye) problems.push('a night played by ear is not marked so: ' + JSON.stringify(state.done[night.id]));
+  if (!(state.done[other.id] || {}).eye || (state.done[other.id] || {}).ear) problems.push('a night played reading is not marked so: ' + JSON.stringify(state.done[other.id]));
+  C.store(state);
+  const back = C.restore();
+  const h1 = (back && back.done[night.id]) || {}, h2 = (back && back.done[other.id]) || {};
+  if (!h1.ear || !h2.eye) problems.push('how a night was played is lost when it is kept: ' + JSON.stringify(back && back.done));
+  if (C.stars(back || {}) !== 2) problems.push('the marks of how a night was played are counted as stars: ' + C.stars(back || {}));
+  ['L1', 'L2', 'BI'].forEach((t) => {
+    if (C.skillOf('catch', night, t, h1) !== 'ahendu') problems.push('a catch played by ear counts as ' + C.skillOf('catch', night, t, h1) + ' on ' + t);
+    if (C.skillOf('catch', other, t, h2) !== "amoñe'ẽ") problems.push('a catch played reading counts as ' + C.skillOf('catch', other, t, h2) + ' on ' + t);
+  });
+  /* a record from before (no mark) goes by the track given, as it always did */
+  if (C.skillOf('catch', night, 'L2', { catch: 1 }) !== 'ahendu' || C.skillOf('catch', night, 'L1', { catch: 1 }) !== "amoñe'ẽ") problems.push('a night kept without its mark is not counted by the track');
+  delete window.__tpSite;
+  Object.keys(STORE).forEach((k) => delete STORE[k]);
+}
+
+/* ---------- with both languages at home the child builds words as often as with Guarani as a second language ---------- */
+C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
+  if (C.isOral(s, 'BI') || C.isOral(s, 'L2')) return;
+  const bi = C.gamesFor(s, 'BI').join('+'), l2 = C.gamesFor(s, 'L2').join('+');
+  if (bi !== l2) problems.push(s.id + ': BI plays ' + bi + ', L2 ' + l2 + ' (BI builds as often as L2 from 2.º grado)');
+});
+['g1', 'g2'].forEach((g) => {
+  const builds = C.sessions(g).filter((s) => s.kind === 'night' && s.ready && C.gamesFor(s, 'BI').includes('build')).length;
+  const reads = C.sessions(g).filter((s) => s.kind === 'night' && s.ready && !C.isOral(s, 'BI')).length;
+  if (reads && builds < Math.floor(reads / 3)) problems.push(g + ' BI: builds on ' + builds + ' of ' + reads + ' reading nights');
+});
+
+/* ---------- the alphabet game by ear: never dealt with fewer than two words of its question that can be heard ---------- */
+{
+  const was = window.__tpVoiced;
+  C.sessions('g1').filter((s) => s.kind === 'night' && s.ready && s.data.letters).forEach((s) => {
+    ['L1', 'L2', 'BI'].forEach((t) => {
+      if (C.gamesFor(s, t).includes('letters') && C.isOral(s, t) && C.letterWords(s, true).length < 2) problems.push(s.id + ' ' + t + ': Letters by ear with ' + C.letterWords(s, true).length + ' words that can be heard');
+    });
+    /* the same night with all but one of its words unvoiced (clips held after a check) */
+    const fewer = Object.assign({}, was);
+    s.data.words.slice(1).forEach((w) => { delete fewer['w:' + C.fold(w.gn)]; });
+    window.__tpVoiced = fewer;
+    const gs = C.gamesFor(s, 'L2');
+    if (gs.includes('letters')) problems.push(s.id + ' L2: Letters by ear dealt with one word that can be heard: ' + gs.join('+'));
+    if (new Set(gs).size !== gs.length) problems.push(s.id + ' L2: the same game twice once Letters is replaced: ' + gs.join('+'));
+    window.__tpVoiced = was;
+  });
+  ['g1u02n1', 'g1u02n2'].forEach((id) => { if (!C.gamesFor(C.session(id), 'L2').includes('letters')) problems.push(id + ' L2: the vowels night lost its letter game: ' + C.gamesFor(C.session(id), 'L2').join('+')); });
+}
+
+/* ---------- the big star's review words: from the grade's earlier units that are lit, by ear only those heard ---------- */
+{
+  if (C.REVIEW(1) !== 0 || C.REVIEW(2) !== 1 || C.REVIEW(3) !== 2 || C.REVIEW(8) !== 2) problems.push('C.REVIEW: ' + [1, 2, 3, 8].map(C.REVIEW).join(','));
+  ['pre', 'g1', 'g2'].forEach((g) => C.units(g).forEach((u) => {
+    if (u.n < 2 || !C.unitWords(g, u.n).length) return;
+    const st = C.sample(g, 'L2', C.sessions(g).findIndex((s) => s.id === C.checkId(g, u.n)));
+    const before = new Set([].concat(...C.units(g).filter((x) => x.n < u.n).map((x) => C.unitWords(g, x.n).map((w) => C.norm(w.gn)))));
+    const mine = new Set(C.unitWords(g, u.n).map((w) => C.norm(w.gn)));
+    [true, false].forEach((oral) => {
+      const ws = C.reviewWords(st, g, u.n, oral);
+      if (!ws.length && before.size) problems.push(C.checkId(g, u.n) + ': no review words though the units before are lit');
+      ws.forEach((w) => {
+        if (!before.has(w.gn)) problems.push(C.checkId(g, u.n) + ': a review word not from an earlier unit: ' + w.gn);
+        if (oral && !C.voiced(w)) problems.push(C.checkId(g, u.n) + ': a review word by ear with no clip: ' + w.gn);
+      });
+    });
+    /* a unit whose big star is not lit gives none */
+    const dark = Object.assign({}, st, { checks: {} });
+    if (C.reviewWords(dark, g, u.n, false).length) problems.push(C.checkId(g, u.n) + ': review words from units whose big star is not lit');
+    if (C.reviewWords(st, g, u.n, false).every((w) => mine.has(w.gn))) problems.push(C.checkId(g, u.n) + ': every review word is also one of the unit\'s own');
+  }));
+}
 
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
