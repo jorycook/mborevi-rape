@@ -1,9 +1,12 @@
 // Checks what the public site (index.html) does beyond drawing the screens, which the walks and parity.js cover:
 // progress kept on the device (and kept right when lessons are put in, taken out or renamed, or two copies of the app
-// are open), «Empezar de cero», the phone's Back (also with the browser's own Back, which skips entries a page adds
-// without a tap), windows too short for the app and phones held sideways, a board that fails to load or to draw, a
-// file missing from the site, a slow connection (also over HTTP/2, the boards one after another), no JavaScript, the
-// iPhone's silent switch (simulated), the early sound file, the share tags, a few runtime details.
+// are open, or when the browser keeps nothing), «Empezar de cero», the phone's Back (also with the browser's own Back,
+// which skips entries a page adds without a tap), windows too short for the app and phones held sideways, a board that
+// fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards one after
+// another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de nuevo»
+// offline), no JavaScript, the iPhone's silent switch (simulated), the early sound file, a voice file late, stalled or
+// with a damaged clip, the loading screen and its one wave of boards, the fonts a first visit loads, the share tags,
+// a few runtime details. A context whose requests page.route rewrites blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -170,9 +173,40 @@ async function slowH2(b0, pause) {
   }
 }
 
+/* A server of the repository that behaves as GitHub Pages does for caching (max-age, a strong ETag, 304), for the
+   checks without a connection: set({ maxAge }) changes the time the browser may keep a file, set({ down: true }) drops
+   every connection (no network at all, whatever asks: the page, its service worker or the browser), and
+   set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch). */
+async function pagesLike() {
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
+  const opts = { maxAge: 600, down: false, files: {} };
+  const srv = http.createServer((req, res) => {
+    if (opts.down) { req.socket.destroy(); return; }
+    let u = decodeURIComponent(req.url.split('?')[0]);
+    if (u.endsWith('/')) u += 'index.html';
+    const file = path.join(ROOT, u);
+    if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
+    const own = opts.files[u];
+    let body;
+    try { body = own != null ? Buffer.from(own) : fs.readFileSync(file); } catch (e) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
+    const etag = '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"';
+    const head = { 'cache-control': 'max-age=' + opts.maxAge, etag, 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); res.end(); return; }
+    head['content-length'] = body.length;
+    res.writeHead(200, head);
+    res.end(body);
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  return { url: 'http://127.0.0.1:' + srv.address().port + '/', set: (o) => Object.assign(opts, o),
+    close: () => { srv.closeAllConnections(); return new Promise((ok) => srv.close(ok)); } };
+}
+
 (async () => {
   const b = await chromium.launch();
   const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true };
+  /* a context whose requests page.route rewrites has no service worker: a worker in charge of the page hides its requests from page.route */
+  const routed = { ...phone, serviceWorkers: 'block' };
 
   // 1. progress kept: on the path, a night's first game played, then the page is opened again
   {
@@ -247,7 +281,7 @@ async function slowH2(b0, pause) {
 
   // 4. a board that cannot load: the page says so and offers to try again (it does not open with a hole)
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     let tries = 0;
     await p.route('**/project/Meet.dc.html*', (route) => { tries++; route.abort(); });
     await p.goto(SITE); await p.waitForTimeout(4000);
@@ -258,7 +292,7 @@ async function slowH2(b0, pause) {
 
   // 5. a board that throws while drawing: a message and a way back, progress kept
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Meet.dc.html*', async (route) => {
       const r = await route.fetch(); let body = await r.text();
       body = body.replace(/(<script type="text\/x-dc"[^>]*>)([\s\S]*?)(<\/script>)/, (m, a, src, c) => a + src +
@@ -281,7 +315,7 @@ async function slowH2(b0, pause) {
 
   // 6. a slow connection: after 25 s the page says it is still loading, and the app replaces that when it comes
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     let release; const held = new Promise((ok) => { release = ok; });
     await p.route('**/project/App.dc.html*', async (route) => { await held; route.continue(); });
     await p.goto(SITE); await p.waitForTimeout(26000);
@@ -316,7 +350,7 @@ async function slowH2(b0, pause) {
     await ctx.close();
   }
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'iPhone', configurable: true });
       window.__plays = [];
@@ -380,7 +414,7 @@ async function slowH2(b0, pause) {
   // 11. runtime details on a test board: inert follows its hole, an option keeps its value, a relative url() in a
   //     board's style points next to the board
   {
-    const ctx = await b.newContext(); const p = await ctx.newPage();
+    const ctx = await b.newContext({ serviceWorkers: 'block' }); const p = await ctx.newPage();
     const board = `<!doctype html><html><head><meta charset="utf-8"><style>.bg{background-image:url(pics/a.png)}</style></head><body><x-dc>
 <div id="off" inert="{{ no }}"><button>a</button></div><div id="on" inert="{{ yes }}"><button>b</button></div><div id="bare" inert><button>c</button></div>
 <select id="sel"><option value="1">one</option><option value="2" selected>two</option></select>
@@ -469,7 +503,7 @@ async function slowH2(b0, pause) {
     try { old = execSync('git show cd96199~1:project/tp-grades.js', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) {}
     if (!old) skip('progress across renumbered lessons', 'no git history here');
     else {
-      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      const ctx = await b.newContext(routed); const p = await ctx.newPage();
       await p.route('**/project/tp-grades.js*', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: old }));
       await p.goto(SITE, { waitUntil: 'networkidle' });
       await p.evaluate(() => { const C = window.tpCourse; C.store(C.sample('g1', 'L2', C.sessions('g1').findIndex((s) => s.unit === 7))); });
@@ -501,7 +535,7 @@ async function slowH2(b0, pause) {
 
   // 16. a star is kept even when the screen after it fails to draw
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Tonight.dc.html*', breaking('window.__boom'));
     await toPath(p);
     await clickName(p, 'link', /¡Vamos!/); await playMeet(p);
@@ -515,7 +549,7 @@ async function slowH2(b0, pause) {
   // 17. «Volver a empezar» draws the app again from what is loaded (offline too); Back after a failure leaves at once;
   //     a failure again while drawing anew offers to start from scratch, which sets what is kept aside (25 has more)
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Meet.dc.html*', breaking('window.__boom'));
     await p.goto('about:blank');
     await toPath(p);
@@ -535,7 +569,7 @@ async function slowH2(b0, pause) {
     await ctx.close();
   }
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Main.dc.html*', breaking("localStorage.getItem('zz-break-main') && this.props.app && this.props.app.gradeSet"));
     await toPath(p);
     await p.evaluate(() => localStorage.setItem('zz-break-main', '1'));
@@ -554,7 +588,7 @@ async function slowH2(b0, pause) {
 
   // 18. a board with a mistake in its code: the page does not send the visitor to check the connection
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Letters.dc.html*', async (route) => {
       const r = await route.fetch(); const body = (await r.text()).replace(/(<script type="text\/x-dc"[^>]*>)/, '$1\nconst = ;\n');
       route.fulfill({ response: r, body });
@@ -726,7 +760,7 @@ async function slowH2(b0, pause) {
   {
     /* Mborevi'i's lines are asked for when the engine runs, not when the whole app has loaded: with one board late, the
        request still goes out long before the first screen */
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     let uiAt = 0; const t0 = Date.now();
     p.on('request', (r) => { if (/tp-sound-ui\.js/.test(r.url()) && !uiAt) uiAt = Date.now() - t0; });
     await p.route('**/project/Sky.dc.html*', async (route) => { await new Promise((ok) => setTimeout(ok, 3000)); route.continue(); });
@@ -770,7 +804,7 @@ async function slowH2(b0, pause) {
   //     renamed is dark until window.__tpRenamed says so, then lit (its stars were kept meanwhile); two copies with
   //     different lessons open at once (a deploy that put a unit in) light only what was played
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' });
     await p.evaluate(() => { const C = window.tpCourse; C.store(C.sample('g1', 'L2', C.sessions('g1').findIndex((s) => s.unit === 6))); });
     await p.route('**/project/tp-grades.js*', lessons('var u = window.__tpGrades.g1.units; u.splice(4, 1); u.forEach(function (x, i) { x.n = i + 1; });'));
@@ -789,7 +823,7 @@ async function slowH2(b0, pause) {
     await ctx.close();
   }
   {
-    const ctx = await b.newContext(phone);
+    const ctx = await b.newContext(routed);
     const insert = "var u = window.__tpGrades.g1.units; u.splice(2, 0, { n: 0, gn: 'Ñañembosarái', es: 'Jugamos', nights: [{ gn: 'Ñañembosarái 1', es: 'Jugamos 1', words: u[0].nights[0].words }] }); u.forEach(function (x, i) { x.n = i + 1; });";
     const old = await ctx.newPage(); await toPath(old); /* the copy left open from before the deploy */
     const neu = await ctx.newPage();
@@ -828,7 +862,7 @@ async function slowH2(b0, pause) {
   // 25. «Empezar de cero»: a copy open at the time starts over too and puts nothing back; opened again with the same
   //     app, the progress stays aside; once the app has changed (a new version) it comes back
   {
-    const ctx = await b.newContext(phone);
+    const ctx = await b.newContext(routed);
     const other = await ctx.newPage(); await toPath(other);
     await clickName(other, 'link', /¡Vamos!/); await playMeet(other); await clickName(other, 'link', /Al juego que sigue/);
     /* the pages from here on are served the same files (the path made to break while 'zz-break-main' is set), so that
@@ -873,7 +907,7 @@ async function slowH2(b0, pause) {
   //     above the page's own are taken back before the app starts); a game that breaks, then «Volver a empezar» and
   //     «¡Vamos!» straight away: tonight still gets its own entry, so Back goes to the path
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Main.dc.html*', breaking("localStorage.getItem('zz-break-main') && this.props.app && this.props.app.gradeSet"));
     await p.goto('about:blank');
     await toPath(p); await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Jaha!/);
@@ -887,7 +921,7 @@ async function slowH2(b0, pause) {
     await ctx.close();
   }
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Meet.dc.html*', breaking('window.__boom'));
     await toPath(p); await clickName(p, 'link', /¡Vamos!/);
     await p.evaluate(() => { window.__boom = true; });
@@ -919,7 +953,7 @@ async function slowH2(b0, pause) {
   // 28. a file the site does not have (a deploy that left it out) is the site's fault: «Probá de nuevo en un rato»,
   //     not «Revisá la conexión»
   for (const f of ['project/tp-sky.js', 'runtime/dc.js']) {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/' + f + '*', (r) => r.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' }));
     await p.goto(SITE);
     let t = '';
@@ -936,7 +970,7 @@ async function slowH2(b0, pause) {
     fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
     fs.writeFileSync(path.join(ext, 'bg.js'), "self.uiBack = async () => { const [t] = await chrome.tabs.query({ active: true }); try { await chrome.tabs.goBack(t.id); return 'ok'; } catch (e) { return 'refused: ' + e.message; } };");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-prof-'));
-    const ctx = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, viewport: { width: 390, height: 844 },
+    const ctx = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, serviceWorkers: 'block', viewport: { width: 390, height: 844 },
       args: ['--disable-extensions-except=' + ext, '--load-extension=' + ext] });
     try {
       let [sw] = ctx.serviceWorkers();
@@ -1069,6 +1103,269 @@ async function slowH2(b0, pause) {
     await clickName(p, 'link', /^Jaha!/);
     const st3 = await p.evaluate(APPSTATE);
     check('a night half played under the earlier rotation finishes with the one game left', st3 && st3.screen === 'Say', st3 && st3.screen);
+    await ctx.close();
+  }
+
+  // 32. without a connection (sw.js): after one visit with a connection the app opens offline, on the path and with
+  //     the voice of its grade: a new visit while the browser may still keep its files (A), one after they expired (B),
+  //     a reload (C). A deploy is picked up at the next visit with a connection, and kept for the next one without.
+  //     The kill switch shown in README takes the worker and its copies away. Our own server, as GitHub Pages serves;
+  //     «without a connection» is the browser offline and the server dropping every connection
+  {
+    const site = await pagesLike();
+    const START = site.url + 'index.html';
+    const text = (p) => p.evaluate(() => { const f = document.getElementById('frame'); return f ? f.innerText.replace(/\s+/g, ' ').slice(0, 120) : ''; }).catch((e) => 'no page: ' + e.message.split('\n')[0]);
+    /* the worker in charge of the page, with a copy of every file the page loaded */
+    const copied = async (p) => {
+      for (let i = 0; i < 40; i++) {
+        const ok = await p.evaluate(async () => {
+          if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
+          const names = (await caches.keys()).filter((n) => n.indexOf('mborevi-rape-') === 0);
+          if (!names.length) return false;
+          const have = new Set((await (await caches.open(names[0])).keys()).map((r) => r.url));
+          const want = [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map((r) => r.name.split('#')[0]));
+          return want.every((u) => have.has(u));
+        }).catch(() => false);
+        if (ok) return true;
+        await p.waitForTimeout(500);
+      }
+      return false;
+    };
+    /* a new page on the site: what its screen shows once the app is there (or why there is no page) */
+    const visit = async (ctx) => {
+      const p = await ctx.newPage();
+      try { await p.goto(START, { waitUntil: 'load', timeout: 20000 }); } catch (e) { return { p, t: 'no page: ' + e.message.split('\n')[0] }; }
+      let t = '';
+      for (let i = 0; i < 40 && !/NOCHE|Epáy|No se pudo/.test(t); i++) { await p.waitForTimeout(300); t = await text(p); }
+      return { p, t };
+    };
+    const offline = async (ctx, on) => { site.set({ down: on }); await ctx.setOffline(on); };
+    const words = async (p) => {
+      let n = 0;
+      for (let i = 0; i < 20 && !n; i++) { n = await p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => 0); if (!n) await p.waitForTimeout(250); }
+      return n;
+    };
+    /* the first visit, with a connection: Preescolar, its third night */
+    const firstVisit = async (ctx) => {
+      const { p } = await visit(ctx);
+      await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('pre', 'L2', 2)); });
+      await p.reload({ waitUntil: 'load' });
+      await p.waitForSelector('text=NOCHE', { timeout: 20000 });
+      const kept = await copied(p);
+      return { p, kept };
+    };
+    try {
+      {
+        const ctx = await b.newContext(phone);
+        const { p, kept } = await firstVisit(ctx);
+        check('one visit with a connection: the service worker is in charge, with a copy of every file the page loaded', kept);
+        await p.close();
+        await offline(ctx, true);
+        const a = await visit(ctx);
+        const voice = await words(a.p);
+        check('without a connection, a new visit opens on the path (A: files the browser may still keep)', /NOCHE 3 DE 3/.test(a.t), a.t);
+        check('…with the voice of its grade', voice > 0, voice + ' word clips');
+        try { await a.p.reload({ waitUntil: 'load', timeout: 20000 }); } catch (e) {}
+        let c = '';
+        for (let i = 0; i < 30 && !/NOCHE|No se pudo/.test(c); i++) { await a.p.waitForTimeout(300); c = await text(a.p); }
+        check('without a connection, a reload opens on the path (C)', /NOCHE 3 DE 3/.test(c), c);
+        await offline(ctx, false);
+        await ctx.close();
+      }
+      {
+        site.set({ maxAge: 2 });
+        const ctx = await b.newContext(phone);
+        const { p } = await firstVisit(ctx);
+        await p.close();
+        await new Promise((ok) => setTimeout(ok, 3500));
+        await offline(ctx, true);
+        const v = await visit(ctx);
+        check('without a connection, a visit after the browser\'s own copies expired opens on the path (B)', /NOCHE 3 DE 3/.test(v.t), v.t);
+        await offline(ctx, false);
+        site.set({ maxAge: 600 });
+        await ctx.close();
+      }
+      {
+        const ctx = await b.newContext(phone);
+        const { p } = await firstVisit(ctx);
+        await p.close();
+        const sky = fs.readFileSync(path.join(ROOT, 'project', 'tp-sky.js'), 'utf8');
+        site.set({ files: { '/project/tp-sky.js': sky + '\nwindow.__tpDeployed = "two";\n' } });
+        const v1 = await visit(ctx);
+        const d1 = await v1.p.evaluate(() => window.__tpDeployed || '').catch(() => '');
+        check('a deploy is picked up at the next visit with a connection', d1 === 'two', d1 || 'the old file: ' + v1.t);
+        await copied(v1.p);
+        await v1.p.close();
+        await offline(ctx, true);
+        const v2 = await visit(ctx);
+        const d2 = await v2.p.evaluate(() => window.__tpDeployed || '').catch(() => '');
+        check('…and kept for the next visit without one', /NOCHE/.test(v2.t) && d2 === 'two', d2 + ' | ' + v2.t);
+        await v2.p.close();
+        await offline(ctx, false);
+        /* the kill switch, as README shows it, published as sw.js */
+        const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+        const kill = (/```js\n(\/\* Mborevi Rape's service worker, turned off[\s\S]*?)```/.exec(readme) || [])[1];
+        if (!kill) check('README shows the kill switch', false);
+        else {
+          site.set({ files: { '/sw.js': kill } });
+          const v3 = await visit(ctx);
+          let left = null, calm = 0;
+          for (let i = 0; i < 40 && calm < 2; i++) {
+            await v3.p.waitForTimeout(500);
+            left = await v3.p.evaluate(async () => {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              regs.forEach((r) => r.update().catch(() => {}));
+              return { workers: regs.length, copies: (await caches.keys()).filter((n) => n.indexOf('mborevi-rape-') === 0).length };
+            }).catch(() => null);
+            calm = left && !left.workers && !left.copies ? calm + 1 : 0;
+          }
+          check('the kill switch: at the next visit with a connection the app runs, and the worker and its copies go', /NOCHE/.test(v3.t) && calm >= 2, v3.t.slice(0, 40) + ' | ' + JSON.stringify(left));
+          await v3.p.close();
+          await offline(ctx, true);
+          const v4 = await visit(ctx);
+          check('…after which a visit without a connection no longer opens the app', !/NOCHE/.test(v4.t), v4.t.slice(0, 80));
+          await offline(ctx, false);
+        }
+        await ctx.close();
+      }
+    } finally {
+      await site.close();
+    }
+  }
+
+  // 33. «Probar de nuevo» without a connection does not reload the page onto the browser's error page: it waits for
+  //     the connection, then tries again in place
+  {
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
+    await p.route('**/project/Meet.dc.html*', (route) => route.abort());
+    await p.goto(SITE); await p.waitForTimeout(4000);
+    const t0 = await screenText(p);
+    await p.evaluate(() => { window.__samePage = 1; });
+    await ctx.setOffline(true);
+    await p.getByRole('button', { name: 'Probar de nuevo' }).click();
+    await p.waitForTimeout(1500);
+    const t1 = await screenText(p);
+    check('offline, «Probar de nuevo» stays on the site and waits for the connection', /No se pudo abrir/.test(t0) && p.url().startsWith(BASE) && /No hay conexión/.test(t1), p.url() + ' | ' + t1);
+    await p.unroute('**/project/Meet.dc.html*');
+    await ctx.setOffline(false);
+    let t2 = '';
+    for (let i = 0; i < 30 && !/Epáy/.test(t2); i++) { await p.waitForTimeout(300); t2 = await screenText(p); }
+    const same = await p.evaluate(() => window.__samePage === 1).catch(() => false);
+    check('…and back online the app starts in place, without a reload', /Epáy/.test(t2) && same, t2.slice(0, 60) + ' | same page: ' + same);
+    await ctx.close();
+  }
+
+  // 34. the voice file late (a slow line): a word due before its grade's file has arrived plays when it comes, with
+  //     no tap; a stalled download is asked for again when the phone is back online, and after a minute with nothing
+  {
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
+    await p.addInitScript(() => {
+      window.__played = [];
+      const wrap = () => { const S = window.tpSound; if (!S || S.__wrapped) return; const play = S.play; S.play = function (k) { window.__played.push([k, Date.now()]); return play.apply(this, arguments); }; S.__wrapped = 1; };
+      document.addEventListener('DOMContentLoaded', () => { const t = setInterval(wrap, 50); setTimeout(() => clearInterval(t), 30000); });
+      document.addEventListener('tpsound', (e) => { if (/tp-sound-pre/.test(e.detail.file)) window.__fileAt = Date.now(); });
+    });
+    await p.goto(SITE, { waitUntil: 'networkidle' });
+    await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('pre', 'L2', 0)); });
+    let release; const held = new Promise((ok) => { release = ok; });
+    let asked = 0;
+    await p.route('**/project/tp-sound-pre.js*', async (route) => { asked++; await held; route.continue().catch(() => {}); });
+    await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(800);
+    await clickName(p, 'link', /¡Vamos!/);
+    await clickName(p, 'link', /^Jaha!/);
+    await p.waitForTimeout(3000);
+    const before = await p.evaluate(() => window.__played.filter((x) => /^w:/.test(x[0])).length);
+    release(); await p.waitForTimeout(2500);
+    const r = await p.evaluate(() => ({ at: window.__fileAt || 0, words: window.__played.filter((x) => /^w:/.test(x[0]) && x[1] >= (window.__fileAt || 0)).map((x) => x[0]) }));
+    const st = await p.evaluate(APPSTATE);
+    check('a word due before its voice file has arrived plays when the file comes, with no tap (Meet)', st && st.screen === 'Meet' && !before && r.at && r.words.length === 1, (st && st.screen) + ' | before the file: ' + before + ' | after: ' + r.words.join(', '));
+    await p.unroute('**/project/tp-sound-pre.js*');
+    /* a download that never answers (the page opens again on Preescolar's path, as kept): back online, it is asked
+       for again at once */
+    let hang = true; asked = 0;
+    await p.route('**/project/tp-sound-pre.js*', async (route) => { asked++; if (hang) { hang = false; return; } route.continue().catch(() => {}); });
+    await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(3000);
+    const stalled = await p.evaluate(() => Object.keys(window.__tpClips).filter((k) => /^w:/.test(k)).length);
+    await ctx.setOffline(true); await p.waitForTimeout(300); await ctx.setOffline(false);
+    let got = 0;
+    for (let i = 0; i < 20 && !got; i++) { await p.waitForTimeout(250); got = await p.evaluate(() => Object.keys(window.__tpClips).filter((k) => /^w:/.test(k)).length); }
+    check('a voice file whose download hangs is asked for again as soon as the phone is back online', !stalled && got > 0 && asked === 2, `before ${stalled} clips, after ${got}; asked ${asked} times`);
+    /* …and, with no change of connection, once a minute has gone by with nothing coming */
+    await p.unroute('**/project/tp-sound-pre.js*');
+    hang = true; asked = 0;
+    await p.route('**/project/tp-sound-pre.js*', async (route) => { asked++; if (hang) { hang = false; return; } route.continue().catch(() => {}); });
+    await p.reload({ waitUntil: 'load' });
+    const t0 = Date.now();
+    got = 0;
+    for (let i = 0; i < 90 && !got; i++) { await p.waitForTimeout(1000); got = await p.evaluate(() => Object.keys(window.__tpClips).filter((k) => /^w:/.test(k)).length); }
+    const secs = Math.round((Date.now() - t0) / 1000);
+    check('a voice file whose download hangs is asked for again after a minute with nothing coming', got > 0 && asked === 2 && secs >= 55, `${got} clips after ${secs} s; asked ${asked} times`);
+    await ctx.close();
+  }
+
+  // 35. one clip that does not decode silences only itself: the other words still play
+  {
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
+    await p.route('**/project/tp-sound-pre.js*', async (route) => {
+      const r = await route.fetch(); const body = await r.text();
+      route.fulfill({ response: r, body: body.replace(/(c\["w:aguyje"\] = \{ b: ")[^"]*/, (m, a) => a + Buffer.from('not an mp3 file at all '.repeat(40)).toString('base64')) });
+    });
+    await p.goto(SITE, { waitUntil: 'networkidle' });
+    await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('pre', 'L2', 0)); });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1000);
+    await p.evaluate(() => { const S = window.tpSound; S.unlock(); S.play('w:aguyje'); });
+    await p.waitForTimeout(1500);
+    const s = await p.evaluate(() => { const S = window.tpSound; return { bad: S.has('w:aguyje'), other: S.has("w:mba'éichapa"), plays: S.play("w:mba'éichapa") }; });
+    check('a clip that does not decode silences only itself: the other words still play', !s.bad && s.other && s.plays, JSON.stringify(s));
+    await ctx.close();
+  }
+
+  // 36. a browser that keeps nothing (site data blocked, a full phone): the app is played as usual, and the engine says
+  //     the progress cannot be kept, so the grown-ups' screen does not promise that it is
+  for (const mode of ['blocked', 'full']) {
+    const ctx = await b.newContext(phone);
+    await ctx.addInitScript((mode) => {
+      if (mode === 'blocked') Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } });
+      else Storage.prototype.setItem = function () { throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); };
+    }, mode);
+    const p = await ctx.newPage();
+    await toPath(p);
+    const t = await screenText(p);
+    const said = await p.evaluate(() => ({ keeps: window.tpCourse.keeps(), cannot: window.tpCourse.cannotKeep() }));
+    await clickName(p, 'link', /Para grandes/);
+    const g = await p.evaluate(() => document.getElementById('frame').innerText);
+    check('site data ' + (mode === 'blocked' ? 'blocked' : 'full') + ': the path opens, and nobody is told the progress is kept', /^1\.º grado/.test(t) && !said.keeps && said.cannot && !/Se guarda solo en este aparato/.test(g), JSON.stringify(said) + ' | ' + t.slice(0, 30));
+    await ctx.close();
+  }
+
+  // 37. loading: every board is asked for at once, before App's own text has come; meanwhile the page shows Mborevi'i
+  //     asleep on the moon and a bar that fills; the first word card loads no latin-ext font (ĩ, ũ and ỹ come from the
+  //     small Vietnamese file); the share text says the app is free and needs no account
+  {
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
+    const asked = []; let appAt = 0; const t0 = Date.now();
+    p.on('request', (r) => { const m = /project\/([A-Za-z]+)\.dc\.html/.exec(r.url()); if (m) asked.push([m[1], Date.now() - t0]); });
+    await p.route('**/project/App.dc.html*', async (route) => { await new Promise((ok) => setTimeout(ok, 1500)); appAt = Date.now() - t0; route.continue(); });
+    const fonts = [];
+    p.on('request', (r) => { if (/\.woff2/.test(r.url())) fonts.push(r.url().split('/').pop()); });
+    await p.goto(SITE, { waitUntil: 'commit' }); await p.waitForTimeout(900);
+    const shown = await p.evaluate(() => { const l = document.getElementById('loading'); const bar = document.getElementById('bar'); return { pic: !!(l && l.querySelector('svg')), bar: bar ? bar.style.width : '' }; });
+    await p.waitForSelector('text=Epáy', { timeout: 30000 });
+    const early = asked.filter((x) => x[1] < appAt).map((x) => x[0]);
+    const all = [...new Set(asked.map((x) => x[0]))];
+    check('every board is asked for at once, before App\'s own text has come', all.length >= 21 && early.length === all.length, `${early.length} of ${all.length} before App came at ${appAt} ms`);
+    check('while it loads: Mborevi\'i asleep on the moon, and a bar that fills', shown.pic && /%$/.test(shown.bar) && parseInt(shown.bar, 10) > 0, JSON.stringify(shown));
+    await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500);
+    await clickName(p, 'link', /Jaha, vamos/);
+    await clickName(p, 'button', /^1\.º grado/);
+    await clickName(p, 'link', /Elegir 1\.º grado/);
+    await clickName(p, 'link', /¡Vamos!/);
+    await clickName(p, 'link', /A caminar/);
+    await clickName(p, 'link', /¡Vamos!/);
+    await clickName(p, 'link', /^Jaha!/);
+    check('the first word card loads no latin-ext font file', fonts.length > 0 && !fonts.some((f) => /latin-ext/.test(f)), fonts.join(', '));
+    const share = await p.evaluate(() => (document.querySelector('meta[property="og:description"]') || {}).content || '');
+    check('the share text says the app is free and needs no account', /gratis, sin cuenta/i.test(share), share);
     await ctx.close();
   }
 

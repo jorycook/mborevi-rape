@@ -41,9 +41,11 @@ night. Each unit ends with its big star, a quiz.
   (`tests/games-v1.json`) finishes with one more game.
 - **Every word is heard.** Each card, round, line and story page plays its word by itself, and every game has a
   listen button. A quick tap does not skip it: a right answer tapped before its word was heard says the word first,
-  and a word that comes due while the phone is put away waits until it is back. A word with no voice clip yet is never
-  asked by ear: the listening games choose among the words that have one (`window.__tpVoiced`, written from the clip
-  files by `tools/audio/voiced.js`), and the building game never writes a word before it is built.
+  and a word that comes due while the phone is put away waits until it is back. A word that comes due before its
+  grade's voice file has arrived (a slow line) waits for it, 9 s at most, then shows written, and still plays when the
+  file comes if the screen still shows it; a tap on the speaker meanwhile does the same. A word with no voice clip yet
+  is never asked by ear: the listening games choose among the words that have one (`window.__tpVoiced`, written from
+  the clip files by `tools/audio/voiced.js`), and the building game never writes a word before it is built.
   `tests/unvoiced.json` lists the words of nights played by ear that still have none (held clips that a Guarani
   speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows; nothing is lost.
@@ -70,12 +72,17 @@ repository's `main` branch as it is, with no build step:
 - `runtime/dc.js` is this project's own runtime for the `.dc.html` boards, written from the format's specification.
 - React 18.3.1 runs it (`runtime/vendor/`, MIT licence in `LICENSE-react.txt`). The fonts are served by the site too
   (`runtime/fonts/`), so a visit asks nothing of any other server.
+- `sw.js` keeps the site's files on the phone, so that after one visit the app opens without a connection too (see
+  [Without a connection](#without-a-connection)).
 
 What the site adds to the boards:
 
 - **Progress is kept on the device.** The grade, the language of home, the nights and big stars done and the voice switch
   are saved in the browser (`localStorage`, under `mborevi-rape`) as they happen; a child who comes back starts on their
-  path. Nothing is sent anywhere. Clearing the site's data in the browser starts again from the Moon.
+  path. Nothing is sent anywhere. Clearing the site's data in the browser starts again from the Moon. A browser that
+  keeps nothing (site data blocked, a full phone) is found out: the page writes a test entry once at the start, and
+  every write of the progress is checked, so the grown-ups' screen does not say the progress is kept
+  (`C.keeps()` false, `C.cannotKeep()` true).
   - Each step is saved under its grade and the name of its lesson, never its number, so a unit put in between, taken
     out or replaced later does not move the stars onto other lessons. A lesson renamed, or moved to another grade, is
     written in `window.__tpRenamed` (`project/tp-grades.js`); `tests/test-names.js` fails when a name the site has used
@@ -94,7 +101,8 @@ What the site adds to the boards:
 - **When something fails**, the page says so in Spanish and offers to try again.
   - A screen that cannot load stops the start with «No se pudo abrir la app»: «Revisá la conexión a internet» when a
     request did not come through, «Probá de nuevo en un rato» when the fault is the app's own (a file the site answers
-    with an error, a mistake in the code).
+    with an error, a mistake in the code). «Probar de nuevo» loads the page again; without a connection, where a reload
+    would land on the browser's own error page, it waits for the connection and then tries again in place.
   - A screen that breaks while playing shows «Algo no salió bien»; «Volver a empezar» draws the app again from what is
     already loaded (offline too) and goes back to the path. If it breaks again at once, «Empezar de cero» is offered.
     It does not erase the saved progress: it sets it aside (under `mborevi-rape-aside`) and the app starts from the
@@ -105,6 +113,13 @@ What the site adds to the boards:
   - A slow connection is told apart from a failure: a download is only given up after 45 s in which nothing arrives for
     any of the page's downloads (on a slow line they come one after another, and a weak signal can pause), and after
     25 s the page says it is still loading. A download of the page's own files that breaks off is asked for again.
+  - Meanwhile the page shows Mborevi'i asleep on the moon, as on the first screen, with a bar that fills as the files
+    come. Every board the app shows is asked for at once, as soon as the runtime runs (the list `BOARDS` in
+    `index.html`; `tests/test-boards.js` checks it is the boards `App.dc.html` imports), not in three waves.
+  - A grade's voice file (`project/tp-sound-<grade>.js`) is fetched with its version in its address (`?v=`, written
+    by `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips. A download of it
+    that brings nothing for a minute is given up and asked for again, and one that failed is asked for again as soon as
+    the phone is back online. (The canvas loads it by name, as a plain script.)
 - **On iPhones the silent switch does not mute the voice**: the page says it plays media (`navigator.audioSession`, or a
   silent `<audio>` on older iPhones), only once a clip can actually be heard, since media playback stops other music.
 - **Sharing the link** shows a picture of the app (`site/og.png`), and the browser tab and the home screen get its icon
@@ -114,6 +129,38 @@ What the site adds to the boards:
 
 Every push to `main` updates the site within a minute or two. To turn the site on, or back on: in the repository's
 Settings, open Pages, choose «Deploy from a branch», then the branch `main` and the folder `/ (root)`, and save.
+
+## Without a connection
+
+After one visit with a connection, the app opens without one: from the home-screen icon, a bookmark or a shared link,
+on the path where the child left off, with the voice of the grade in play. `sw.js`, a service worker, does it:
+
+- Every request for a file of the site goes to the network first, exactly as without it, so a visit with a connection
+  always runs what `main` has now: **a deploy reaches everyone at their next visit with a connection**, as before.
+- It keeps a copy of each good answer (one per file, in the browser's Cache Storage) and answers with the copy only
+  when the network does not answer at all. A page that cannot be reached gets its copy; the start page (`./`, which
+  the icon opens, or `index.html`) gets the copy of either.
+- `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the
+  first visit loaded before it was in charge. Opened from the home screen, the page also asks the browser to keep the
+  site's data when the phone runs short of space (`navigator.storage.persist()`).
+- A file never loaded with a connection (another grade's voice) is not there offline: that grade's words show
+  written.
+
+**Never delete `sw.js`**: a browser keeps a service worker whose file has gone. If it ever misbehaves, publish this
+kill switch as `sw.js` instead; at each phone's next visit with a connection it deletes the copies and unregisters
+itself, and pages load from the network as if it had never been there (`index.html` may keep registering it: it
+removes itself again each time). `tools/render/site-checks.js` tests this very text.
+
+```js
+/* Mborevi Rape's service worker, turned off: it deletes the copies it kept and unregisters itself; the site's pages
+   load from the network again, as before it existed. */
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k.indexOf('mborevi-rape-') === 0; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.registration.unregister(); }));
+});
+```
 
 ## See it on the canvas
 
