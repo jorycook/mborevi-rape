@@ -69,7 +69,9 @@ The Priorización curricular 2021 agrees:
 ### How the app follows this
 
 - Preescolar is oral on every track.
-- With Guarani as mother tongue (L1) or with both languages (BI), the child reads and writes Guarani from 1.º grado.
+- With Guarani as mother tongue (L1) or with both languages (BI), the child reads and writes Guarani from 1.º grado,
+  after the vowels: the grade's first unit («Maitei») is played by ear on every track, and its second is the alphabet
+  unit («Achegety»), before the first game to read or to build words.
 - With Guarani as second language (L2), 1.º grado is played mostly by ear, since speaking and listening are what count
   for passing the grade. The one exception is the alphabet unit's letter game for the oral and nasal vowels. The 2021
   planning guide puts the vowels in 1.º grado: «Las vocales orales» (week 4, p. 52) and «Las vocales nasales» (week 12,
@@ -241,10 +243,16 @@ All three passed every string unchanged; the record is `docs/g2-unit3-check.json
 
 ## Order of topics
 
-These differ from the 2021 planning guide. They were left as they are, because the guide is a suggested weekly order
-for one school year, not a requirement.
+The app's order of topics next to the 2021 planning guide's. The guide is a suggested weekly order for one school year,
+not a requirement: the vowels were moved up to follow it (a child who reads at home met reading games before them),
+the other differences were left as they are.
 
-- **Colours:** the guide has them in 1.º grado (week 18, p. 55); the app has them in Preescolar.
+- **The vowels:** the guide has the oral vowels in 1.º grado's week 4 (p. 52) and the nasal vowels in week 12 (p. 54);
+  the app teaches both in 1.º grado's second unit, «Achegety», right after the greetings (it was the seventh unit).
+- **The consonants:** the guide has the oral and nasal consonants in 1.º grado (weeks 16 and 19, p. 55); the app leaves
+  them to 2.º grado's unit 4, «Pundie».
+- **Colours:** the guide has them in 1.º grado (week 18, p. 55); the app has them in Preescolar, so a child who starts
+  in 1.º grado (the grade screen's first choice) meets no colours.
 - **The puso:** the guide has it in 2.º grado (week 19, p. 62); the app teaches it in 1.º grado.
 - **The double letters mb, nd, ng, nt, rr:** the guide has them in 3.º grado (weeks 12 and 19, pp. 67 and 69); the
   app plans them for 2.º grado.
