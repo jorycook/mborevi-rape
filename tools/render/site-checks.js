@@ -81,6 +81,22 @@ async function playMeet(p) {
   await clickName(p, 'link', /^Jaha!/);
   for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await clickName(p, 'button', /Upéi/);
 }
+/* the grown-ups' icon on the path opens their screen only after a press-and-hold: its ring fills, and letting go once
+   it is full opens it (ms: how long it is held) */
+async function holdGrownups(p, ms) {
+  const r = await p.locator('#frame a[aria-label^="Para grandes"]').first().boundingBox();
+  await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await p.mouse.down(); await p.waitForTimeout(ms || 1700); await p.mouse.up();
+  await p.waitForTimeout(700);
+}
+/* the site opened again with progress kept: the state a function of tpCourse (C) makes */
+async function seeded(p, src) {
+  await p.goto(SITE, { waitUntil: 'networkidle' });
+  await p.evaluate((src) => { localStorage.clear(); const C = window.tpCourse; C.store((new Function('C', src))(C)); }, src);
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+}
+const appState = (p) => p.evaluate(APPSTATE);
+const frameText = (p) => p.evaluate(() => document.getElementById('frame').innerText.replace(/\s+/g, ' '));
 
 /* A first visit over HTTP/2 on a slow line: our own server over TLS (gzip, ETag, max-age=600, as GitHub Pages serves),
    behind a relay below TLS that paces it at KBPS with 400 ms there and back, so the server's own HTTP/2 stack decides
@@ -528,7 +544,7 @@ async function pagesLike() {
     await a.waitForTimeout(500);
     const seen = await a.evaluate(APPSTATE);
     check('the other copy learns of the game at once', seen && Object.values(seen.done || {}).some((d) => d.meet), JSON.stringify(seen && seen.done));
-    await clickName(a, 'link', /Para grandes/); await clickName(a, 'button', /Voz sintética/);
+    await holdGrownups(a); await clickName(a, 'button', /Voz sintética/);
     const k = await kept(a);
     check('a change in the other copy keeps the game played here', k && k.voice === false && keptGames(k).some((d) => d.meet), JSON.stringify(k));
     await ctx.close();
@@ -832,7 +848,7 @@ async function pagesLike() {
     await neu.goto(SITE, { waitUntil: 'networkidle' }); await neu.waitForTimeout(600);
     await neu.evaluate(() => { const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.done = { g1u03n1: { meet: 1 } }; C.store(st); });
     await old.waitForTimeout(600);
-    await clickName(old, 'link', /Para grandes/); await clickName(old, 'button', /Voz sintética/); /* the old copy writes */
+    await holdGrownups(old); await clickName(old, 'button', /Voz sintética/); /* the old copy writes */
     const k = await kept(old);
     await neu.reload({ waitUntil: 'networkidle' }); await neu.waitForTimeout(800);
     const st = await neu.evaluate(APPSTATE);
@@ -852,7 +868,7 @@ async function pagesLike() {
     let k = await kept(a);
     check('a copy left open on the Moon learns of the game, and does not undo the grade chosen in the other', k && k.grade === 'g1' && k.track && seen && Object.keys(seen.done || {}).length === 1, JSON.stringify(k));
     await a.goBack(); await a.waitForTimeout(800);
-    await clickName(a, 'link', /Para grandes/); await clickName(a, 'button', /Voz sintética/);
+    await holdGrownups(a); await clickName(a, 'button', /Voz sintética/);
     await idle.waitForTimeout(600);
     const third = await ctx.newPage(); await third.goto(SITE, { waitUntil: 'networkidle' }); await third.waitForTimeout(800);
     k = await kept(third);
@@ -1368,6 +1384,247 @@ async function pagesLike() {
     const share = await p.evaluate(() => (document.querySelector('meta[property="og:description"]') || {}).content || '');
     check('the share text says the app is free and needs no account', /gratis, sin cuenta/i.test(share), share);
     await ctx.close();
+  }
+
+  // 38. the grown-ups' screen opens only after a press-and-hold on its icon: a tap says to hold it, a short press
+  //     does not open it, a hold opens it once let go; held by touch on a page whose first touch it is, the screen
+  //     still gets a history entry that the browser's own Back keeps (it returns to the path, then leaves)
+  {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await seeded(p, `const s = C.sample('g1', 'L2', 5); s.home = 'g1'; return s;`);
+    await p.locator('#frame a[aria-label^="Para grandes"]').first().click(); await p.waitForTimeout(500);
+    const st1 = await appState(p), t1 = await frameText(p);
+    check('a tap on the grown-ups\' icon does not open their screen, and says to hold it', st1.screen === 'Main' && /Mantené apretado/.test(t1), st1.screen + ' | ' + (t1.match(/Mantené apretado|Para grandes/) || [''])[0]);
+    await holdGrownups(p, 700);
+    const st2 = await appState(p);
+    await holdGrownups(p, 1700);
+    const st3 = await appState(p);
+    check('…a short press does not either; a hold of 1.5 s opens it', st2.screen === 'Main' && st3.screen === 'Grownups', st2.screen + ' then ' + st3.screen);
+    await ctx.close();
+    const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-ext-'));
+    fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
+    fs.writeFileSync(path.join(ext, 'bg.js'), "self.uiBack = async () => { const [t] = await chrome.tabs.query({ active: true }); try { await chrome.tabs.goBack(t.id); return 'ok'; } catch (e) { return 'refused: ' + e.message; } };");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-prof-'));
+    const pc = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, viewport: { width: 390, height: 844 }, hasTouch: true,
+      args: ['--disable-extensions-except=' + ext, '--load-extension=' + ext] });
+    try {
+      let [sw] = pc.serviceWorkers();
+      if (!sw) sw = await pc.waitForEvent('serviceworker', { timeout: 15000 });
+      const p2 = pc.pages()[0] || await pc.newPage();
+      const cdp = await pc.newCDPSession(p2);
+      /* everything but the touch runs without a user gesture, so that nothing else counts as one */
+      const run = (expression) => cdp.send('Runtime.evaluate', { expression, userGesture: false, returnByValue: true }).then((r) => r.result.value);
+      const where = async () => (p2.url().startsWith(SITE) ? run(APPSTATE + '.screen') : 'left');
+      await p2.goto(BASE + 'README.md');
+      await p2.goto(SITE, { waitUntil: 'networkidle' });
+      await run(`(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('g1', 'L2', 5)); })()`);
+      await p2.reload({ waitUntil: 'networkidle' }); await p2.waitForTimeout(900);
+      const box = JSON.parse(await run(`JSON.stringify(document.querySelector('#frame a[aria-label^="Para grandes"]').getBoundingClientRect())`));
+      const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+      await p2.waitForTimeout(1700);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await p2.waitForTimeout(900);
+      const seen = [await where()];
+      for (let i = 0; i < 2 && seen[seen.length - 1] !== 'left'; i++) { await sw.evaluate(() => self.uiBack()); await p2.waitForTimeout(900); seen.push(await where()); }
+      check('held by touch as the page\'s first touch, the grown-ups\' screen opens, and the browser\'s own Back returns to the path, then leaves', seen.join(' → ') === 'Grownups → Main → left', seen.join(' → '));
+    } finally { await pc.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); }
+  }
+
+  // 39. the voice turned off: the path says so with a chip that opens the grown-ups' screen at once (on a grade played by
+  //     ear their screen says a grown-up must then say each word), and tonight's words show no speaker
+  {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await seeded(p, `const s = C.sample('g1', 'L2', 5); s.voice = false; return s;`);
+    const chip = await p.getByRole('link', { name: /Voz apagada/ }).count();
+    await clickName(p, 'link', /¡Vamos!/);
+    const speakers = await p.locator('#frame button[aria-label^="Ehendu:"]').count();
+    check('voice off: the path shows «Voz apagada», and tonight\'s words no speaker', chip === 1 && speakers === 0, `chip ${chip}, word buttons ${speakers}`);
+    await clickName(p, 'link', /Volver al camino/);
+    await clickName(p, 'link', /Voz apagada/);
+    const st = await appState(p), t = await frameText(p);
+    check('…one tap on the chip opens the grown-ups\' screen, which says a grown-up must then say each word', st.screen === 'Grownups' && /un grande tiene que decir cada palabra en voz alta/.test(t), st.screen);
+    await clickName(p, 'button', /Voz sintética/);
+    await clickName(p, 'link', /Volver al camino/);
+    const after = await p.getByRole('link', { name: /Voz apagada/ }).count();
+    await clickName(p, 'link', /¡Vamos!/);
+    const back = await p.locator('#frame button[aria-label^="Ehendu:"]').count();
+    check('…with the voice on again, the chip goes and the speakers come back', after === 0 && back > 0, `chip ${after}, word buttons ${back}`);
+    await ctx.close();
+  }
+
+  // 40. the child's own grade: chosen while starting and kept; in the sky a medallion tap only picks a grade (the card
+  //     names it) and «Jaha!» goes there; a grade still being written sends the child back to their own grade, not to
+  //     the nearest written one below (when their own grade is itself still being written: the nearest written grade
+  //     below it, not the lowest)
+  {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto(SITE, { waitUntil: 'networkidle' });
+    await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500);
+    await clickName(p, 'link', /Jaha, vamos/);
+    await clickName(p, 'button', /^Preescolar/);
+    await clickName(p, 'link', /Elegir Preescolar/);
+    await clickName(p, 'link', /¡Vamos!/);
+    await clickName(p, 'link', /A caminar/);
+    const k0 = await kept(p);
+    check('the grade chosen at the start is kept as the child\'s own', k0 && k0.home === 'pre' && k0.grade === 'pre', JSON.stringify(k0 && { grade: k0.grade, home: k0.home }));
+    await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
+    const mine = await p.locator('#frame button[aria-label*="tu grado"]').getAttribute('aria-label');
+    await p.locator('#frame button[aria-label^="9.º grado"]').click(); await p.waitForTimeout(1200);
+    const st1 = await appState(p), k1 = await kept(p), t1 = await frameText(p);
+    check('in the sky the child\'s own grade is marked, and a medallion tap only picks a grade: the card names it, nothing moves', /^Preescolar/.test(mine || '') && st1.screen === 'Sky' && k1.grade === 'pre' && /9\.º GRADO/.test(t1), (mine || '').slice(0, 30) + ' | ' + st1.screen + ' ' + k1.grade);
+    await clickName(p, 'link', /Jaha! Ir al camino de 9\.º grado/); await p.waitForTimeout(900);
+    const st2 = await appState(p), t2 = await frameText(p);
+    check('…«Jaha!» goes there', st2.screen === 'Main' && st2.grade === 'g9', st2.screen + ' ' + st2.grade);
+    check('a grade still being written offers the child\'s own grade meanwhile, not the nearest below', /Mientras tanto, jugá en Preescolar/.test(t2) && /Ir a Preescolar/.test(t2), (t2.match(/Mientras tanto[^.]*\./) || [''])[0]);
+    await clickName(p, 'link', /Ir a Preescolar/); await p.waitForTimeout(700);
+    const k2 = await kept(p);
+    check('…and goes back there', k2.grade === 'pre' && k2.home === 'pre', JSON.stringify({ grade: k2.grade, home: k2.home }));
+    await seeded(p, `const s = C.sample('g5', 'L2', 0); s.home = 'g5'; return s;`);
+    const t3 = await frameText(p);
+    check('…and for a child whose own grade is still being written (5.º grado), the nearest written grade below it', /Mientras tanto, jugá en 2\.º grado/.test(t3), (t3.match(/Mientras tanto[^.]*\./) || [''])[0]);
+    await ctx.close();
+  }
+
+  // 41. everything written played: no circle between the written grades and the one still being written. Its card offers
+  //     to play its own nights again, and the sky picks the next grade only while that one has nights to play
+  {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await seeded(p, `const all = ['pre', 'g1', 'g2'].map((g) => C.sample(g, 'BI', C.sessions(g).filter((s) => s.ready).length));
+      const s = all[2]; all.forEach((x) => { Object.assign(s.done, x.done); Object.assign(s.checks, x.checks); }); s.home = 'g2'; return s;`);
+    const t1 = await frameText(p);
+    await clickName(p, 'link', /^Jaha! Jugar otra vez/);
+    const st1 = await appState(p), t2 = await frameText(p);
+    check('everything written played: the card offers to play this grade again, and the path shows its last unit', /Ya jugaste todo lo que está escrito/.test(t1) && st1.screen === 'Main' && st1.view === 3 && /JUGAR OTRA VEZ · UNIDAD 3/.test(t2), (t1.match(/Ya jugaste[^.]*\./) || ['?'])[0] + ' | view ' + st1.view);
+    await p.evaluate(`(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer')); const stack = [el[k].stateNode.current]; const seen = new Set(); while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n); const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) { s.act.grade('g1'); return; } if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); } })()`);
+    await p.waitForTimeout(800);
+    await clickName(p, 'link', /Ver el cielo/);
+    const t3 = await frameText(p);
+    check('…and from 1.º grado, all lit, the sky picks 1.º grado again (2.º grado has nothing left to play)', /1\.º GRADO · 1\.ER CICLO/.test(t3), (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0]);
+    await ctx.close();
+  }
+
+  // 42. a lit unit reopened from the sky's card: the path shows its nights to play again; Back from a night played again
+  //     comes back to it, then to tonight's unit, then leaves; «Volver a esta noche» puts it down too
+  {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await p.goto('about:blank');
+    await seeded(p, `const s = C.sample('g1', 'L2', 9); s.home = 'g1'; return s;`);
+    await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
+    await clickName(p, 'button', /^Unidad 1, [^:]*: jugar otra vez/);
+    const st1 = await appState(p), t1 = await frameText(p);
+    check('a lit unit\'s star in the sky\'s card reopens its nights on the path', st1.screen === 'Main' && st1.view === 1 && /JUGAR OTRA VEZ · UNIDAD 1/.test(t1) && /Volver a esta noche/.test(t1), st1.screen + ' view ' + st1.view);
+    await clickName(p, 'link', /Noche 1 de la unidad 1: hecha/);
+    const st2 = await appState(p);
+    await p.goBack(); await p.waitForTimeout(800);
+    const st3 = await appState(p);
+    await p.goBack(); await p.waitForTimeout(800);
+    const st4 = await appState(p);
+    await p.goBack(); await p.waitForTimeout(900);
+    check('…Back from a night played again returns to it, then to tonight\'s unit, then leaves', st2.screen === 'Tonight' && st3.screen === 'Main' && st3.view === 1 && st4.screen === 'Main' && !st4.view && p.url() === 'about:blank',
+      [st2.screen, st3.screen + ':' + st3.view, st4.screen + ':' + st4.view, p.url()].join(' → '));
+    await p.goForward(); await p.waitForTimeout(1500);
+    await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
+    await clickName(p, 'button', /^Unidad 2, [^:]*: jugar otra vez/);
+    await clickName(p, 'link', /Volver a esta noche/);
+    const st5 = await appState(p);
+    await p.goBack(); await p.waitForTimeout(900);
+    check('…«Volver a esta noche» shows tonight\'s unit, and Back then leaves', st5.screen === 'Main' && !st5.view && p.url() === 'about:blank', st5.screen + ':' + st5.view + ' → ' + p.url());
+    await ctx.close();
+  }
+
+  // 43. the home language changed from the grown-ups' screen: its back arrow, the phone's Back and «Jaha!» (the language
+  //     saved) all go back there, not into the setup
+  {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await seeded(p, `return C.sample('g1', 'L2', 5);`);
+    await holdGrownups(p);
+    await clickName(p, 'link', /Cambiar la lengua de casa/);
+    await clickName(p, 'link', /Volver a Para grandes/);
+    const st1 = await appState(p);
+    await clickName(p, 'link', /Cambiar la lengua de casa/);
+    await p.goBack(); await p.waitForTimeout(800);
+    const st2 = await appState(p);
+    await clickName(p, 'link', /Cambiar la lengua de casa/);
+    await clickName(p, 'button', /Más guaraní/);
+    await clickName(p, 'link', /¡Vamos!/);
+    const st3 = await appState(p), k = await kept(p);
+    await p.goBack(); await p.waitForTimeout(800);
+    const st4 = await appState(p);
+    check('the home language opened from Para grandes: back arrow, phone\'s Back and «Jaha!» return there; Back then goes to the path',
+      st1.screen === 'Grownups' && st2.screen === 'Grownups' && st3.screen === 'Grownups' && k.track === 'L1' && st4.screen === 'Main',
+      [st1.screen, st2.screen, st3.screen + ' ' + k.track, st4.screen].join(' → '));
+    await ctx.close();
+  }
+
+  // 44. «Palabras para practicar», from the grown-ups' screen: the words of the nights played, latest unit first; a word
+  //     with a voice plays it, one still waiting for approval says «sin voz todavía»; with the voice off nothing plays and
+  //     the screen says so; Back returns to the grown-ups' screen
+  {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await p.addInitScript(() => {
+      window.__played = [];
+      const wrap = () => { const S = window.tpSound; if (!S || S.__wrapped) return; const play = S.play; S.play = function (k) { window.__played.push(k); return play.apply(this, arguments); }; S.__wrapped = 1; };
+      document.addEventListener('DOMContentLoaded', () => { const t = setInterval(wrap, 50); setTimeout(() => clearInterval(t), 20000); });
+    });
+    await seeded(p, `return C.sample('g1', 'L2', 9);`);
+    await holdGrownups(p);
+    await clickName(p, 'link', /Palabras para practicar/);
+    const st = await appState(p), t = await frameText(p);
+    const u3 = t.indexOf('UNIDAD 3'), u2 = t.indexOf('UNIDAD 2'), u1 = t.indexOf('UNIDAD 1');
+    check('«Palabras para practicar» lists the words of the nights played, latest unit first', st.screen === 'Words' && u3 >= 0 && u3 < u2 && u2 < u1 && /Maitei/.test(t), st.screen + ' units at ' + [u3, u2, u1].join(', '));
+    const held = await p.evaluate(`(() => { const C = window.tpCourse; const st = ${APPSTATE}; return C.sessions('g1').filter((s) => s.kind === 'night' && st.done[s.id]).flatMap((s) => s.data.words || []).filter((w) => !C.voiced(w)).map((w) => C.norm(w.gn)); })()`);
+    const heldTags = await p.getByText('sin voz todavía').count();
+    const heldButtons = held.length ? await p.locator(`#frame button[aria-label="Escuchar: ${held[0]}"]`).count() : 0;
+    await p.evaluate(() => { window.__played = []; });
+    await clickName(p, 'button', /^Escuchar: Maitei$/);
+    await p.waitForTimeout(600);
+    const played = await p.evaluate(() => window.__played.slice());
+    check('…a word with a voice plays its clip; one waiting for approval says «sin voz todavía» and has no button', played.includes('w:maitei') && (!held.length || (heldTags >= 1 && heldButtons === 0)), 'played ' + played.join(', ') + ' | held ' + held.join(', ') + ': ' + heldTags + ' tags, ' + heldButtons + ' buttons');
+    await p.goBack(); await p.waitForTimeout(800);
+    const st2 = await appState(p);
+    await clickName(p, 'button', /Voz sintética/);
+    await clickName(p, 'link', /Palabras para practicar/);
+    const buttons = await p.locator('#frame button[aria-label^="Escuchar:"]').count(), t2 = await frameText(p);
+    check('…Back returns to the grown-ups\' screen; with the voice off no word has a button, and the screen says so', st2.screen === 'Grownups' && buttons === 0 && /La voz está apagada/.test(t2), st2.screen + ', ' + buttons + ' buttons');
+    await ctx.close();
+  }
+
+  // 45. what the grown-ups read about where the progress is kept: Safari on an iPhone or iPad (not from the home-screen
+  //     icon) gets the advice to add the app to the home screen on the first screen, before anything is chosen; other
+  //     browsers do not; opened from the icon, the grown-ups' screen says its progress is kept there. With a browser
+  //     that cannot keep it (when the engine can tell: tpCourse.cannotKeep), their screen says so and what to do
+  {
+    const visit = async (init, then) => {
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      if (init) await p.addInitScript(init);
+      await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+      const out = await then(p);
+      await ctx.close();
+      return out;
+    };
+    const safari = await visit(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => false, configurable: true }); }, frameText);
+    const other = await visit(null, frameText);
+    check('Safari on an iPhone: the first screen says to add the app to the home screen first; other browsers do not', /agregá la app a la pantalla de inicio/.test(safari) && !/pantalla de inicio/.test(other), (safari.match(/En iPhone[^.]*\./) || ['?'])[0]);
+    const icon = await visit(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }); }, async (p) => {
+      await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('g1', 'L2', 5)); });
+      await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      await holdGrownups(p);
+      return frameText(p);
+    });
+    check('…opened from the icon, the grown-ups\' screen says its progress is kept there', /Abriste la app desde el ícono/.test(icon) && !/Safari borra/.test(icon), (icon.match(/Abriste[^.]*\./) || ['?'])[0]);
+    const blocked = await visit(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (String(k).indexOf('mborevi-rape') === 0) throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); };
+    }, async (p) => {
+      if (!(await p.evaluate(() => typeof window.tpCourse.cannotKeep === 'function'))) return null;
+      await p.evaluate(`(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer')); const stack = [el[k].stateNode.current]; const seen = new Set(); while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n); const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) { s.act.save({ grade: 'g1', home: 'g1', track: 'L2', started: true }); s.act.go('Grownups'); return; } if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); } })()`);
+      await p.waitForTimeout(800);
+      return frameText(p);
+    });
+    if (blocked === null) skip('a browser that cannot keep the progress: the grown-ups\' screen says so', 'this engine has no tpCourse.cannotKeep yet');
+    else check('a browser that cannot keep the progress: the grown-ups\' screen says so, and what to do', /En este navegador no se puede guardar lo jugado/.test(blocked) && !/Se guarda solo en este aparato/.test(blocked), (blocked.match(/En este navegador[^.]*\./) || ['?'])[0]);
   }
 
   await b.close();

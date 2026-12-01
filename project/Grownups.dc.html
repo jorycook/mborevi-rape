@@ -23,12 +23,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="width: 390px; height: 844px; box-sizing: border-box; padding: 50px 16px 0; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; overflow: hidden">
 
 <div style="display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
-<a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="width: 44px; height: 44px; margin-left: -8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">Para grandes</h1>
 </div>
-<div style="font-size: 13px; font-weight: 700; color: #5C4E86; line-height: 1.4; flex-shrink: 0">Cómo sigue Mborevi Rape la enseñanza del guaraní que organiza el MEC, y cómo va tu hija o tu hijo.</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4; flex-shrink: 0">Cómo sigue Mborevi Rape la enseñanza del guaraní que organiza el MEC, y cómo va tu hija o tu hijo.</div>
 
-<div style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: 10px -16px 0; padding: 2px 16px 34px; display: flex; flex-direction: column; gap: 12px">
+<div style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: 10px -16px 0; padding: 2px 16px 34px; display: flex; flex-direction: column; gap: 14px">
 
 <section style="box-sizing: border-box; padding: 14px; border-radius: 22px; background: #1E1460; color: #FFF7EC; display: flex; gap: 12px; align-items: center; flex-shrink: 0">
 <svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true" style="flex-shrink: 0">
@@ -39,89 +39,124 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ fig.on }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.8" stroke-linejoin="round"/>
 </svg>
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<div style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ gradeKicker }}</div>
+<div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ gradeKicker }}</div>
 <div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1">{{ gradeTitle }}</div>
-<div style="font-size: 13px; font-weight: 700; color: #E4DDFF; line-height: 1.35">{{ progressLine }}</div>
+<div style="font-size: 15px; font-weight: 700; color: #E4DDFF; line-height: 1.35">{{ progressLine }}</div>
 </div>
 </section>
 
+<a href="Words.dc.html" onClick="{{ toWords }}" style="box-sizing: border-box; min-height: 64px; padding: 10px 14px; border-radius: 22px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; gap: 12px; color: #2A1B3D; flex-shrink: 0">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFF7EC"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Palabras para practicar</span>
+<span style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.3">Las de lo jugado, para decirlas juntos en casa</span>
+</div>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"/></svg>
+</a>
+
 <section style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
-<h2 style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO QUE PIDE EL PROGRAMA</h2>
-<div style="font-size: 14px; font-weight: 700; line-height: 1.45">{{ mec }}</div>
-<div style="font-size: 13px; font-weight: 700; color: #5C4E86; line-height: 1.4">En la app: {{ can }}</div>
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO QUE PIDE EL PROGRAMA</h2>
+<div style="font-size: 16px; font-weight: 700; line-height: 1.45">{{ mec }}</div>
+<sc-if value="{{ hasWritten }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 800; color: #8A3F00; line-height: 1.4">{{ written }}</div></sc-if>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">En la app: {{ can }}</div>
 </section>
 
 <section style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
-<h2 style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS CUATRO CAPACIDADES</h2>
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS CUATRO CAPACIDADES</h2>
 <sc-for list="{{ skills }}" as="k" hint-placeholder-count="4">
 <div role="img" aria-label="{{ k.aria }}" style="display: flex; align-items: center; gap: 10px">
-<div style="width: 104px; flex-shrink: 0; display: flex; flex-direction: column">
+<div style="width: 112px; flex-shrink: 0; display: flex; flex-direction: column">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; line-height: 1.1">{{ k.gn }}</div>
-<div style="font-size: 11.5px; font-weight: 700; color: #5C4E86; line-height: 1.2">{{ k.mec }}</div>
+<div style="font-size: 13px; font-weight: 700; color: #5C4E86; line-height: 1.2">{{ k.mec }}</div>
 </div>
 <div style="flex-grow: 1; height: 14px; border-radius: 7px; background: #EDE6FF; overflow: hidden"><div style="height: 14px; border-radius: 7px; background: #6B4FD8; width: {{ k.w }}"></div></div>
-<div style="width: 64px; flex-shrink: 0; text-align: right; font-size: 12.5px; font-weight: 800">{{ k.n }}</div>
+<div style="width: 68px; flex-shrink: 0; text-align: right; font-size: 14px; font-weight: 800">{{ k.n }}</div>
 </div>
 </sc-for>
 </section>
 
-<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0">
-<h2 style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LA LENGUA DE CASA</h2>
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LA LENGUA DE CASA</h2>
 <div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px; line-height: 1.15">{{ track.short }}</div>
-<div style="font-size: 13px; font-weight: 700; color: #4A3D72; line-height: 1.4">{{ track.note }}</div>
-<div style="font-size: 12.5px; font-weight: 700; color: #5C4E86; line-height: 1.4">En la escuela, la lengua materna de cada niño se identifica con el Test de Competencia Lingüística antes de empezar a leer y escribir.</div>
-<a href="Home.dc.html" onClick="{{ toHome }}" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">Cambiar la lengua de casa</a>
+<div style="font-size: 14px; font-weight: 800; color: #5C4E86; line-height: 1.3">Se parece a la {{ track.model }} del MEC</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">{{ track.note }}</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">En la escuela, la lengua materna de cada niño se identifica con el Test de Competencia Lingüística antes de empezar a leer y escribir.</div>
+<a href="Home.dc.html" onClick="{{ toHome }}" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">Cambiar la lengua de casa</a>
 </section>
 
-<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
-<h2 style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LA VOZ</h2>
-<div style="font-size: 13px; font-weight: 700; color: #4A3D72; line-height: 1.4">Mborevi'i dice las palabras con una voz sintética del guaraní, hecha por computadora (MMS-TTS de Meta). Puede sonar distinta de una persona: lo mejor es que un grande las diga también.</div>
-<button type="button" onClick="{{ voice.toggle }}" aria-pressed="{{ voice.pressed }}" style="align-self: flex-start; min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: {{ voice.bg }}; color: #2A1B3D; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px">
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LA VOZ</h2>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Mborevi'i dice las palabras con una voz sintética del guaraní, hecha por computadora (MMS-TTS de Meta). Puede sonar distinta de una persona: lo mejor es que un grande las diga también.</div>
+<button type="button" onClick="{{ voice.toggle }}" aria-pressed="{{ voice.pressed }}" style="align-self: flex-start; min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: {{ voice.bg }}; color: #2A1B3D; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="{{ voice.wave }}"/></svg>
 <span>Voz sintética: {{ voice.label }}</span>
 </button>
-<div style="font-size: 12.5px; font-weight: 700; color: #5C4E86; line-height: 1.4">Los juegos de escuchar necesitan la voz. Sin ella, Mborevi'i muestra la palabra escrita.</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Los juegos de escuchar necesitan la voz. Sin ella, Mborevi'i muestra la palabra escrita.</div>
+<sc-if value="{{ voice.oral }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 800; color: #8A3F00; line-height: 1.4">En este grado se juega de oído: con la voz apagada, un grande tiene que decir cada palabra en voz alta.</div></sc-if>
 </section>
-<sc-if value="{{ kept }}" hint-placeholder-val="{{ false }}">
-<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
-<h2 style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO JUGADO</h2>
-<div style="font-size: 13px; font-weight: 700; color: #4A3D72; line-height: 1.4">Se guarda solo en este aparato, en este navegador: no se manda a ningún lado. Si se borran los datos del sitio, se borra también.</div>
-<div style="font-size: 12.5px; font-weight: 700; color: #5C4E86; line-height: 1.4">En iPhone y iPad, agregá la app a la pantalla de inicio antes de empezar y abrila siempre desde el ícono: Safari borra lo guardado tras unos 7 días de uso sin abrir la app, y el ícono guarda lo suyo aparte.</div>
+<sc-if value="{{ kept.on }}" hint-placeholder-val="{{ false }}">
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO JUGADO</h2>
+<sc-if value="{{ kept.cannot }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">En este navegador no se puede guardar lo jugado: al cerrar la app, se pierde. Para que se guarde, permití los datos de los sitios en el navegador o liberá espacio en el aparato; si no, abrí la app desde el ícono de la pantalla de inicio o en otro navegador.</div></sc-if>
+<sc-if value="{{ kept.can }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Se guarda solo en este aparato, en este navegador: no se manda a ningún lado. Si se borran los datos del sitio, se borra también.</div></sc-if>
+<sc-if value="{{ kept.icon }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Abriste la app desde el ícono de la pantalla de inicio: lo jugado se guarda ahí, aparte de Safari.</div></sc-if>
+<sc-if value="{{ kept.safari }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">En iPhone y iPad, Safari borra lo guardado tras unos 7 días de uso sin abrir la app. El ícono de la pantalla de inicio guarda lo suyo aparte: si lo agregás ahora, empieza de cero.</div></sc-if>
 </section>
 </sc-if>
 
 <section style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
-<h2 style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LOS GRADOS DEL MEC</h2>
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LOS GRADOS DEL MEC</h2>
 <div style="display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid #E4DCF2">
-<div style="width: 112px; flex-shrink: 0; font-weight: 800; font-size: 13px">Educación Inicial</div>
-<div style="flex-grow: 1; font-size: 13px; font-weight: 700; color: #4A3D72; line-height: 1.35">Preescolar, a los 5 años. Sobre todo oral.</div>
+<div style="width: 120px; flex-shrink: 0; font-weight: 800; font-size: 14px">Educación Inicial</div>
+<div style="flex-grow: 1; font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.4">Preescolar, a los 5 años. Sobre todo oral.</div>
 </div>
 <div style="display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid #E4DCF2">
-<div style="width: 112px; flex-shrink: 0; font-weight: 800; font-size: 13px">1.er ciclo</div>
-<div style="flex-grow: 1; font-size: 13px; font-weight: 700; color: #4A3D72; line-height: 1.35">1.º, 2.º y 3.º grado, de 6 a 8 años. Empiezan a leer y escribir.</div>
+<div style="width: 120px; flex-shrink: 0; font-weight: 800; font-size: 14px">1.er ciclo</div>
+<div style="flex-grow: 1; font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.4">1.º, 2.º y 3.º grado, de 6 a 8 años. Empiezan a leer y escribir.</div>
 </div>
 <div style="display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid #E4DCF2">
-<div style="width: 112px; flex-shrink: 0; font-weight: 800; font-size: 13px">2.º ciclo</div>
-<div style="flex-grow: 1; font-size: 13px; font-weight: 700; color: #4A3D72; line-height: 1.35">4.º, 5.º y 6.º grado, de 9 a 11 años.</div>
+<div style="width: 120px; flex-shrink: 0; font-weight: 800; font-size: 14px">2.º ciclo</div>
+<div style="flex-grow: 1; font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.4">4.º, 5.º y 6.º grado, de 9 a 11 años.</div>
 </div>
 <div style="display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid #E4DCF2">
-<div style="width: 112px; flex-shrink: 0; font-weight: 800; font-size: 13px">3.er ciclo</div>
-<div style="flex-grow: 1; font-size: 13px; font-weight: 700; color: #4A3D72; line-height: 1.35">7.º, 8.º y 9.º grado, de 12 a 14 años: <span lang="gn">Guarani Ñe'ẽ ha Iñe'ẽporãhaipyre</span>.</div>
+<div style="width: 120px; flex-shrink: 0; font-weight: 800; font-size: 14px">3.er ciclo</div>
+<div style="flex-grow: 1; font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.4">7.º, 8.º y 9.º grado, de 12 a 14 años: <span lang="gn">Guarani Ñe'ẽ ha Iñe'ẽporãhaipyre</span>.</div>
 </div>
 </section>
 
-<div style="font-size: 12px; font-weight: 700; color: #5C4E86; line-height: 1.5; flex-shrink: 0">La app sigue los grados, los modelos bilingües y las cuatro capacidades de los programas de estudio del MEC. Los temas de cada unidad son una propuesta de la app: la escuela sigue su programa oficial. Las estrellas son del juego, no una nota escolar.</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.5; flex-shrink: 0">La app sigue los grados, los modelos bilingües y las cuatro capacidades de los programas de estudio del MEC. Los temas de cada unidad son una propuesta de la app: la escuela sigue su programa oficial. Las estrellas son del juego, no una nota escolar.</div>
+
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; background: #EDE6FF; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">SOBRE MBOREVI RAPE</h2>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">No es una app oficial del MEC: es un proyecto independiente y de código abierto. Es gratis, no pide cuenta, y lo jugado no sale de este aparato.</div>
+<a href="https://github.com/jorycook/mborevi-rape" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">El código de la app</a>
+<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.45">Voz: MMS-TTS guaraní de Meta AI (Pratap et al., 2023), licencia CC BY-NC 4.0: solo uso no comercial.</div>
+<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">La licencia CC BY-NC 4.0</a>
+<sc-if value="{{ about.hasMade }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Versión publicada el {{ about.made }}.</div></sc-if>
+<a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</a>
+</section>
 
 </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* For parents and teachers: the grade as the MEC places it, what its program asks for, the four abilities the games
-   train (a bar per ability, counting the games played in this grade; the story and the pairs count as listening while
-   the grade is oral), the home-language track, the voice (synthetic, with a switch, and what the listening games do
-   without it), where the progress is kept (only where the page keeps it: the public site; with what iPhones do to
-   it), and the grades of the system.
+/* For parents and teachers: the grade as the MEC places it, the words played to practise at home (their own screen),
+   what the grade's program asks for and what the app does of it (with how much of the grade is written yet, and what
+   is coming), the four abilities the games train (a bar per ability, counting the games played in this grade; the
+   story and the pairs count as listening while the grade is oral), the home-language track (the MEC's model it is
+   closest to; changing it comes back here), the voice (synthetic, with a switch, and what the listening games do
+   without it: on a grade played by ear a grown-up then says each word), where the progress is kept (only where the
+   page keeps it: the public site; what iPhones do to it, or that this browser cannot keep it), the grades of the
+   system, and about the app (not the MEC's; its code, the voice's licence, the version, where to report a mistake in
+   the Guarani). Opened from the path by holding the grown-ups' icon (or, while the voice is off, from its chip).
    On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2 played. */
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/* the day the site's page was published (its Last-Modified), as said in Spanish; '' off the site */
+function published() {
+if (!window.__tpSite || typeof document === 'undefined' || !document.lastModified) return '';
+const d = new Date(document.lastModified);
+return isNaN(d.getTime()) ? '' : d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
+}
 class Component extends DCLogic {
 view() {
 const C = window.tpCourse;
@@ -153,24 +188,37 @@ return { gn: S.gn, mec: S.mec, n: n + (n === 1 ? ' juego' : ' juegos'), w: Math.
 const learned = C.learned(app, g).length;
 const track = C.TRACKS[app.track || 'L2'];
 const voiceOn = app.voice !== false;
+const can = C.canOf(g);
+const written = C.writtenLine(g);
+/* where the progress is kept: only where the page keeps it (the site), and whether this browser can */
+const cannot = !!(C.cannotKeep && C.cannotKeep());
+const site = !!this.props.app && (C.keeps() || cannot);
+const standalone = typeof navigator !== 'undefined' ? navigator.standalone : undefined;
+const made = published();
 return {
 fig,
 gradeKicker: (meta.cycle + ' · ' + meta.age).toUpperCase(),
 gradeTitle: meta.label + ' · ' + fig.gn,
 progressLine: prog.lit + ' de ' + prog.total + ' estrellas de ' + fig.gn + ' · ' + prog.done + ' de ' + prog.steps + ' pasos · ' + learned + ' palabras',
 mec: meta.mec,
-can: meta.can.charAt(0).toLowerCase() + meta.can.slice(1),
+can: can.charAt(0).toLowerCase() + can.slice(1),
+written, hasWritten: !!written,
 skills, track,
 voice: {
 pressed: voiceOn ? 'true' : 'false',
 label: voiceOn ? 'sí' : 'no',
 bg: voiceOn ? '#FFD34E' : '#FFFFFF',
 wave: voiceOn ? 'M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12' : 'M16 9l5 6M21 9l-5 6',
+/* a grade played by ear (Preescolar, and 1.º grado with Spanish at home) */
+oral: C.isOral({ grade: g }, app.track || 'L2'),
 toggle: () => { if (act) act.save({ voice: !voiceOn }); }
 },
-kept: !!(this.props.app && C.keeps()),
+kept: { on: site, cannot: site && cannot, can: site && !cannot, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false },
+about: { made, hasMade: !!made },
 toMain: nav('Main'),
-toHome: nav('Home')
+toWords: nav('Words'),
+/* the home language: its screen comes back here */
+toHome: (e) => { if (act) { e.preventDefault(); act.go('Home', 'Grownups'); } }
 };
 }
 }

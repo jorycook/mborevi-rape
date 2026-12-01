@@ -21,7 +21,9 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render/mec-';
     await click('link', /¡Vamos!/);
     await click('link', /A caminar/); await wait(800);
     await shot('main-g2');
-    await click('link', /Para grandes|grandes/i).catch(async () => { await click('button', /Para grandes|grandes/i); });
+    /* the grown-ups' icon opens on a press-and-hold (its ring fills; letting go once it is full opens their screen) */
+    const icon = await p.locator('a[aria-label^="Para grandes"]').first().boundingBox();
+    await p.mouse.move(icon.x + icon.width / 2, icon.y + icon.height / 2); await p.mouse.down(); await wait(1700); await p.mouse.up(); await wait(650);
     await wait(500); await shot('grownups-g2');
     await scrollAll(260); await wait(300); await shot('grownups-g2-b');
   } catch (e) {

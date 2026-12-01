@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Palabras para practicar</title>
+<script src="./support.js"></script>
+<script src="./tp-sound.js"></script>
+<script src="./tp-course.js"></script>
+<script src="./tp-grades.js"></script>
+<script src="./tp-pics.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
+button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 50px 16px 0; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
+<a href="Grownups.dc.html" onClick="{{ toGrownups }}" aria-label="Volver a Para grandes" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; white-space: nowrap">Palabras para practicar</h1>
+</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4; flex-shrink: 0">{{ sub }}</div>
+
+<div style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: 10px -16px 0; padding: 2px 16px 34px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{ quiet }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="box-sizing: border-box; padding: 10px 14px; border-radius: 18px; background: #FFE7A3; border: 2px solid #3B2418; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: #2A1B3D; line-height: 1.4; flex-shrink: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFC2D4"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+<span>La voz está apagada, así que las palabras no suenan: se prende en Para grandes, en «La voz».</span>
+</div>
+</sc-if>
+
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">CÓMO SE DICEN</h2>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El guaraní tiene seis vocales orales: a, e, i, o, u, y. La y no se dice como la i del castellano.</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Con la marca nasal (~) la vocal suena por la nariz, como en <span lang="gn">akã</span>, «cabeza».</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El puso es un cortecito en la voz, y se escribe con un apóstrofo, como en <span lang="gn">urukure'a</span>, «lechuza».</div>
+</section>
+
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.45; flex-shrink: 0">Todavía no hay palabras: aparecen acá cuando se juega la primera noche.</div>
+</sc-if>
+
+<sc-for list="{{ groups }}" as="grp" hint-placeholder-count="2">
+<section aria-label="{{ grp.aria }}" style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<div style="display: flex; flex-direction: column; gap: 1px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ grp.kicker }}</h2>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.3"><span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 18px; font-weight: 800; color: #2A1B3D">{{ grp.gn }}</span>{{ grp.es }}</div>
+</div>
+<sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="4">
+<div style="min-height: 60px; box-sizing: border-box; padding: 4px 6px 4px 4px; border-radius: 18px; background: {{ it.bg }}; border: 2px solid #E4DCF2; display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ it.hasPic }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 100 100" width="46" height="46">
+<path d="{{ it.pic.f0.d }}" fill="{{ it.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ it.pic.rule }}"/>
+<path d="{{ it.pic.f1.d }}" fill="{{ it.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ it.pic.f2.d }}" fill="{{ it.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ it.pic.f3.d }}" fill="{{ it.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ it.pic.f4.d }}" fill="{{ it.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ it.pic.f5.d }}" fill="{{ it.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ it.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ it.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ it.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ it.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ it.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-if>
+<sc-if value="{{ it.isLine }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#6B4FD8" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v10H10l-4 4v-4H4z" fill="#EDE6FF"/></svg>
+</sc-if>
+</div>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2">{{ it.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ it.es }}</div>
+</div>
+<sc-if value="{{ it.can }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ it.listen }}" aria-label="{{ it.aria }}" style="width: 48px; height: 48px; flex-shrink: 0; padding: 0; border-radius: 24px; border: 2px solid #3B2418; background: {{ it.btnBg }}; box-shadow: 0 3px 0 #3B2418; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFF7EC"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+</button>
+</sc-if>
+<sc-if value="{{ it.held }}" hint-placeholder-val="{{ false }}">
+<div style="flex-shrink: 0; box-sizing: border-box; max-width: 86px; padding: 3px 8px; border-radius: 12px; border: 1.5px dashed #8F80E6; font-size: 13px; font-weight: 800; color: #5C4E86; line-height: 1.2; text-align: center">sin voz todavía</div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+</sc-for>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
+/* «Palabras para practicar», for the grown-ups (opened from their screen): the words and the dialogue lines of every
+   night the child has played (a game of it, at least), unit by unit, the latest unit first (the grade in play first,
+   then the others from the highest), each once, with its picture and what it means in Spanish. A word or line with a
+   voice clip has a button that plays it (through the same voice the games use, so it follows the voice switch: while
+   the voice is off the buttons go, and the screen says so); one whose clip is still waiting for a Guarani speaker's
+   approval says «sin voz todavía». Above them, three tips on saying them, in the words of the alphabet game: the y,
+   the nasal mark and the puso. The clips of a grade other than the one in play are asked for when the screen opens.
+   On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2 played. */
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { said: false, voiced: false, on: '' };
+this.timers = [];
+}
+componentDidMount() {
+const S = window.tpSound;
+if (S && typeof S.need === 'function') this.lists(this.view()).grades.forEach((g) => S.need(g));
+}
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); }
+view() {
+const C = window.tpCourse;
+if (this.props.app) return this.props.app;
+if (!this.sample) this.sample = C.view(C.sample('g1', 'L2', 5));
+return this.sample;
+}
+/* the units played, latest first, each with its words and lines; every word or line once */
+lists(app) {
+const C = window.tpCourse;
+const played = (id) => { const had = (app.done || {})[id] || {}; return Object.keys(had).some((k) => had[k] && (k === 'ok' || C.GAMES[k])); };
+const order = C.ORDER().slice().reverse();
+const grades = [app.grade].concat(order.filter((g) => g !== app.grade)).filter((g) => g);
+const seen = {};
+const groups = [];
+const used = [];
+grades.forEach((g) => {
+const sessions = C.sessions(g);
+C.units(g).slice().reverse().forEach((u) => {
+const nights = sessions.filter((s) => s.unit === u.n && s.kind === 'night' && played(s.id));
+if (!nights.length) return;
+const items = [];
+const add = (gn, es, pic) => {
+const k = C.fold(gn);
+if (!k || seen[k]) return;
+seen[k] = 1;
+items.push({ gn: C.norm(gn), es, pic, key: 'w:' + k });
+};
+nights.forEach((s) => (s.data.words || []).forEach((w) => add(w.gn, w.es, w.pic || w.gn)));
+nights.forEach((s) => (s.data.say || []).forEach((l) => add(l.gn, l.es, null)));
+if (!items.length) return;
+if (used.indexOf(g) < 0) used.push(g);
+groups.push({ grade: g, unit: u, items });
+});
+});
+return { groups, grades: used };
+}
+renderVals() {
+const C = window.tpCourse;
+const act = this.props.act;
+const app = this.view();
+const quiet = app.voice === false;
+const L = this.lists(app);
+const groups = L.groups.map((x) => {
+const meta = C.meta(x.grade);
+const gn = C.norm(x.unit.gn || '');
+return {
+kicker: (meta.label + ' · unidad ' + x.unit.n).toUpperCase(),
+gn,
+es: (gn ? ' · ' : '') + (x.unit.es || ''),
+aria: meta.label + ', unidad ' + x.unit.n + (gn ? ', ' + gn : ''),
+items: x.items.map((it) => {
+const voiced = C.voiced({ gn: it.gn });
+const playing = this.state.said && this.state.on === it.key;
+return {
+gn: it.gn, es: it.es,
+hasPic: !!it.pic, isLine: !it.pic,
+pic: C.pic(it.pic || ''),
+can: voiced && !quiet,
+held: !voiced,
+bg: playing ? '#CFE6FF' : '#FFFFFF',
+btnBg: playing ? '#8EC5FF' : '#FFD34E',
+aria: 'Escuchar: ' + it.gn,
+listen: () => { this.setState({ on: it.key }); C.listen(this, it.key); }
+};
+})
+};
+});
+return {
+sub: 'Las palabras y frases de las noches que ya jugó tu hija o tu hijo, con lo que quieren decir, para decirlas juntos en casa.',
+quiet,
+groups,
+empty: !groups.length,
+toGrownups: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } }
+};
+}
+}
+</script>
+</body>
+</html>

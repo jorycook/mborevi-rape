@@ -73,6 +73,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 16px; font-weight: 700; color: #CFC6FF; line-height: 1.35">El camino del tapir es la Vía Láctea. Caminalo noche a noche y aprendé guaraní.</div>
 </div>
 
+<sc-if value="{{ ios }}" hint-placeholder-val="{{ false }}">
+<div role="note" style="position: absolute; left: 24px; right: 24px; top: 602px; box-sizing: border-box; padding: 9px 12px; border-radius: 18px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); font-size: 14px; font-weight: 700; line-height: 1.35; color: #FFF7EC; text-align: center">En iPhone o iPad: antes de empezar, agregá la app a la pantalla de inicio y abrila desde el ícono. Así no se borra lo jugado.</div>
+</sc-if>
+
 <a href="Grade.dc.html" onClick="{{ main }}" aria-label="{{ mainAria }}" style="position: absolute; left: 24px; right: 24px; bottom: 96px; height: 64px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <sc-if value="{{ asleep }}" hint-placeholder-val="{{ true }}">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 24px">Epáy, Mborevi'i!</span>
@@ -91,7 +95,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* The first screen: Mborevi'i sleeps on the crescent moon (Jasy). «Epáy, Mborevi'i!» wakes him: he jumps down, says
    his name in Guarani (out loud too, once the shared sound file is in), and the button becomes «Jaha!», which goes on
-   to choose the grade. */
+   to choose the grade. On the site in Safari on an iPhone or iPad (not opened from the home-screen icon), a note asks
+   the grown-ups to add the app to the home screen before starting: Safari erases what a site keeps after some days
+   without a visit, and the icon keeps its own, so after the first night it would be too late. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -117,8 +123,11 @@ return;
 if (Date.now() - (this.wokeAt || 0) < 600) { e.preventDefault(); return; }
 if (act) { e.preventDefault(); act.go('Grade'); }
 };
+/* Safari on an iPhone or iPad, outside the home-screen icon (navigator.standalone is false only there), on the site */
+const ios = !!(window.__tpSite && typeof navigator !== 'undefined' && navigator.standalone === false);
 return {
 field: C.starfield('welcome', 390, 30, 600, 72),
+ios,
 awake,
 asleep: !awake,
 moonEyes: awake ? 'M88 248q10-8 20 0' : 'M88 250q10 8 20 0',

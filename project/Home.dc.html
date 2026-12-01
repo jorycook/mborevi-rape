@@ -16,19 +16,6 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-@keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
-@keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
-@keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
-@keyframes tp-talk-a{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
-@keyframes tp-talk-b{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
-@keyframes tp-hop-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
-@keyframes tp-hop-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
-@keyframes tp-hop2-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
-@keyframes tp-hop2-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
-@keyframes tp-recoil-a{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
-@keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
-@keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -41,40 +28,31 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: relative; display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
-<a href="Grade.dc.html" onClick="{{ toGrade }}" aria-label="Volver a los grados" style="width: 44px; height: 44px; margin-left: -8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a href="{{ back.href }}" onClick="{{ back.go }}" aria-label="{{ back.aria }}" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; white-space: nowrap">¿Qué se habla en casa?</h1>
 </div>
-<div style="position: relative; margin-top: 2px; font-size: 13px; font-weight: 700; color: #CFC6FF; line-height: 1.4">Para grandes: así el camino sigue el modelo bilingüe de la escuela.</div>
+<div style="position: relative; margin-top: 2px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35">Para grandes: según la lengua de casa, el camino se parece a uno de los tres modelos bilingües del MEC.</div>
 
-<div style="position: relative; height: 84px; margin-top: 4px; flex-shrink: 0">
-<div style="position: absolute; left: 134px; top: 6px">
-<dc-import name="Mborevi" pose="listen" size="90" hint-size="90px,73px"></dc-import>
-</div>
-<div lang="gn" style="position: absolute; left: 6px; top: 10px; padding: 6px 12px; border-radius: 16px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 16px; transform: rotate(-5deg)">Mba'éichapa?</div>
-<div lang="es" style="position: absolute; right: 6px; top: 4px; padding: 6px 12px; border-radius: 16px; background: #B8F0E0; color: #2A1B3D; border: 2px solid #3B2418; font-weight: 800; font-size: 15px; transform: rotate(5deg)">¿Cómo estás?</div>
-</div>
-
-<div role="group" aria-label="La lengua que más se habla en casa" style="position: relative; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<div role="group" aria-label="La lengua que más se habla en casa" style="position: relative; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <sc-for list="{{ options }}" as="op" hint-placeholder-count="3">
-<button type="button" aria-pressed="{{ op.checked }}" onClick="{{ op.pick }}" style="box-sizing: border-box; width: 100%; padding: 8px 12px 10px; border-radius: 22px; text-align: left; display: flex; flex-direction: column; gap: 5px; border: {{ op.border }}; background: {{ op.bg }}; box-shadow: {{ op.shadow }}; color: #2A1B3D">
+<button type="button" aria-pressed="{{ op.checked }}" onClick="{{ op.pick }}" style="box-sizing: border-box; width: 100%; padding: 7px 12px 8px; border-radius: 22px; text-align: left; display: flex; flex-direction: column; gap: 4px; border: {{ op.border }}; background: {{ op.bg }}; box-shadow: {{ op.shadow }}; color: #2A1B3D">
 <div style="display: flex; align-items: center; gap: 10px">
 <div aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 3px solid #3B2418; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><div style="width: 10px; height: 10px; border-radius: 50%; background: #3B2418; opacity: {{ op.dotO }}"></div></div>
-<div style="flex-grow: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap">
-<span style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.1">{{ op.es }}</span>
-<span style="font-size: 12px; font-weight: 800; color: #5C4E86">{{ op.short }}</span>
+<span style="flex-grow: 1; min-width: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.1">{{ op.es }}</span>
+<span style="flex-shrink: 0; padding: 1px 8px; border-radius: 10px; border: 1.5px solid #3B2418; background: {{ op.pill }}; font-size: 12px; font-weight: 800; line-height: 1.3; color: #2A1B3D">{{ op.model }}</span>
 </div>
-</div>
-<div style="font-size: 12.5px; font-weight: 700; color: #4A3D72; line-height: 1.35">{{ op.note }}</div>
+<div style="font-size: 13px; font-weight: 800; color: #5C4E86; line-height: 1.25">{{ op.short }}</div>
+<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.3">{{ op.note }}</div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{ op.skills }}" as="sk" hint-placeholder-count="4">
-<div style="min-width: 0; box-sizing: border-box; padding: 3px 4px 4px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; border: {{ sk.border }}; background: {{ sk.bg }}; color: #2A1B3D"><span lang="gn" style="font-size: 12px; font-weight: {{ sk.weight }}">{{ sk.gn }}</span><span style="font-size: 11px; font-weight: 700; color: #5C4E86">{{ sk.es }}</span></div>
+<div style="min-width: 0; box-sizing: border-box; padding: 2px 4px 3px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; border: {{ sk.border }}; background: {{ sk.bg }}; color: #2A1B3D"><span lang="gn" style="font-size: 13px; font-weight: {{ sk.weight }}">{{ sk.gn }}</span><span style="font-size: 12px; font-weight: 700; color: #5C4E86">{{ sk.es }}</span></div>
 </sc-for>
 </div>
 </button>
 </sc-for>
 </div>
 
-<div style="position: relative; margin-top: 8px; font-size: 12px; font-weight: 700; color: #CFC6FF; line-height: 1.45; flex-shrink: 0">La ley 1264/98 (art. 31) pide enseñar en la lengua materna desde el comienzo, y la otra lengua oficial también desde el inicio, como segunda lengua. Acá lo elegís vos y lo podés cambiar; en Preescolar todo es oral.</div>
+<div style="position: relative; margin-top: 6px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; flex-shrink: 0">La ley 1264/98 (art. 31) pide enseñar en la lengua materna desde el comienzo, y la otra lengua oficial también desde el inicio, como segunda lengua. Acá lo elegís vos y lo podés cambiar; en Preescolar todo es oral.</div>
 
 <div style="flex-grow: 1"></div>
 <a href="Ready.dc.html" onClick="{{ next }}" style="position: relative; height: 60px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; flex-shrink: 0">
@@ -85,15 +63,16 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* The language spoken most at home picks the track, as the MEC's bilingual models do: Guarani first (L1) reads and
-   writes Guarani from 1.º grado; Spanish first (Guarani L2) listens and speaks before reading and writing; both
-   (bilingual) mixes them. The four chips are the four abilities of the programs, as a child says them: the ones the
-   track starts with are lit, for the grade picked: Preescolar is oral on every track, and with Guarani as a second
-   language reading and writing join from 2.º grado. On its own the artboard has «Más castellano» picked, the most
-   common case in towns, and 1.º grado. */
+/* The language spoken most at home picks the track, as the MEC's bilingual models do: Guarani first (L1, closest to
+   Propuesta A) reads and writes Guarani from 1.º grado; Spanish first (Guarani L2, Propuesta B) listens and speaks
+   before reading and writing; both (bilingual, Propuesta C) mixes them. The four chips are the four abilities of the
+   programs, as a child says them: the ones the track plays in the grade picked are lit, the others dashed. Preescolar
+   is oral on every track; with Guarani as a second language reading and writing join from 2.º grado; with Guarani at
+   home, or both, all four are played from 1.º grado (reading and writing first in the chips, for Guarani at home).
+   Opened from the grown-ups' screen, its back button and «Jaha!» go back there. On its own the artboard has «Más
+   castellano» picked, the most common case in towns, and 1.º grado. */
 const ORDER = ['L1', 'L2', 'BI'];
 const FIRST = { L1: ["amoñe'ẽ", 'ahai', 'ahendu', "añe'ẽ"], L2: ['ahendu', "añe'ẽ", "amoñe'ẽ", 'ahai'], BI: ['ahendu', "añe'ẽ", "amoñe'ẽ", 'ahai'] };
-const LIT = { L1: 2, L2: 2, BI: 4 };
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -109,9 +88,10 @@ const options = ORDER.map((k) => {
 const t = C.TRACKS[k];
 const on = k === pick;
 const first = g === 'pre' ? FIRST.L2 : FIRST[k];
-const many = g === 'pre' ? 2 : k === 'L2' && g !== 'g1' ? 4 : LIT[k];
+const many = g === 'pre' || (k === 'L2' && g === 'g1') ? 2 : 4;
 return {
-es: t.es, short: t.short, note: t.note,
+es: t.es, short: t.short, model: t.model, note: t.note,
+pill: on ? '#FFF7EC' : '#FFE7A3',
 checked: on ? 'true' : 'false',
 dotO: on ? 1 : 0,
 border: on ? '3px solid #3B2418' : '2px solid #3B2418',
@@ -124,10 +104,13 @@ return { gn: C.SKILLS[s].gn, es: C.SKILLS[s].es, bg: lit ? (on ? '#FFF7EC' : '#F
 pick: () => this.setState({ pick: k })
 };
 });
+const fromGrownups = !!(app && app.from === 'Grownups');
 return {
 field: C.starfield('home', 390, 40, 760, 46),
 options,
-toGrade: (e) => { if (act) { e.preventDefault(); act.go('Grade'); } },
+back: fromGrownups
+? { href: 'Grownups.dc.html', aria: 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } } }
+: { href: 'Grade.dc.html', aria: 'Volver a los grados', go: (e) => { if (act) { e.preventDefault(); act.go('Grade'); } } },
 next: (e) => { if (act) { e.preventDefault(); act.track(pick); } }
 };
 }

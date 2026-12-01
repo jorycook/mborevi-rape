@@ -29,9 +29,16 @@ window.__tpMeta = [
     mec: 'La ley pide enseñar desde el comienzo en la lengua materna del niño, y también desde el inicio la otra lengua oficial, como segunda lengua (Ley 1264/98, art. 31). En Preescolar o al empezar 1.º grado, la escuela puede aplicar el Test de Competencia Lingüística, oral, para saber qué lengua domina mejor cada niño.' },
   { code: 'g1', label: '1.º grado', gn: "Peteĩha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '6 años', sky: 'eichu',
     can: 'Saluda, dice su nombre y su edad, nombra su cuerpo, su familia, su casa y su escuela, pide ayuda y permiso, cuenta hasta 10 y conoce las vocales. Si el guaraní es su lengua materna, empieza a leer y escribir.',
-    mec: '1.er ciclo. Como lengua materna, el guaraní se empieza a leer y escribir. Como segunda lengua, sobre todo se escucha y se habla, y se empiezan a escribir textos cortos; para pasar de grado cuenta lo oral. Temas: saludos, datos personales (nombre, edad, grado), su cuerpo, su familia, su casa, su escuela y su país, las actividades del día, las vocales, pedir ayuda o permiso.' },
+    mec: '1.er ciclo. Como lengua materna, el guaraní se empieza a leer y escribir. Como segunda lengua, sobre todo se escucha y se habla, y se empiezan a escribir textos cortos; para pasar de grado cuenta lo oral. Temas: saludos, datos personales (nombre, edad, grado), su cuerpo, su familia, su casa, su escuela y su país, las actividades del día, las vocales y las consonantes, pedir ayuda o permiso.' },
+  /* canBy: the can text unit by unit ([units, what the child does, what is coming]): the screens say what the written
+     units do and «Pronto:» the others, so that a unit moves over by itself once its nights are written */
   { code: 'g2', label: '2.º grado', gn: "Mokõiha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '7 años', sky: 'nandupysa',
-    can: 'Lee y escribe palabras y frases cortas de animales y comida, pide lo que necesita, aprende las consonantes, sigue instrucciones para ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.',
+    can: 'Lee y escribe palabras de animales y comida, pide lo que necesita, aprende las consonantes, sigue instrucciones para ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.',
+    canBy: [[[1, 2], 'lee y escribe palabras de animales y comida', 'palabras de animales y comida'],
+      [[3], 'pide lo que necesita', 'pedir lo que necesita'],
+      [[4], 'aprende las consonantes', 'las consonantes'],
+      [[5], 'sigue instrucciones para ubicar cosas e ir a un lugar', 'instrucciones para ubicar cosas e ir a un lugar'],
+      [[6], 'aprende canciones, rimas y trabalenguas', 'canciones, rimas y trabalenguas']],
     mec: '1.er ciclo. Como segunda lengua, el guaraní ya se usa en forma oral y escrita: se leen y se escriben textos cortos, como tarjetas, adivinanzas y poemas. Como lengua materna, se sigue desarrollando la lectoescritura. Temas: presentarse y presentar a otros, pedir lo que necesita (ir al baño, tomar agua, comida, permiso), seguir instrucciones, el abecedario.' },
   { code: 'g3', label: '3.º grado', gn: "Mbohapyha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '8 años', sky: 'nanduguasu',
     can: 'Sigue instrucciones, lee cuentos, fábulas y leyendas, y escribe adivinanzas y descripciones.',
@@ -178,9 +185,9 @@ window.__tpRenamed = {};
         { gn: 'Mymba yvágape', es: 'Animales que están en el cielo', words: [w('ñandu guasu', 'ñandú', 'ñandu guasu'), w('guasu', 'venado', 'guasu', ['gua', 'su']), w('mborevi', 'tapir', 'mborevi', ['mbo', 're', 'vi'])] }
       ] },
       { n: 2, gn: "Tembi'u", es: 'La comida', nights: [
-        { gn: "Chipa ha mandi'o", es: 'Chipa y mandioca', words: [w('chipa', 'chipá', 'chipa', ['chi', 'pa']), w("mandi'o", 'mandioca', "mandi'o", ['ma', 'ndi', "'o"]), w('avati', 'maíz', 'avati', ['a', 'va', 'ti'])] },
+        { gn: "Chipa ha mandi'o", es: 'Chipa y mandioca', words: [w('chipa', 'chipa', 'chipa', ['chi', 'pa']), w("mandi'o", 'mandioca', "mandi'o", ['ma', 'ndi', "'o"]), w('avati', 'maíz', 'avati', ['a', 'va', 'ti'])] },
         { gn: 'Y ha kamby', es: 'Agua y leche', words: [w('y', 'agua', 'y'), w('kamby', 'leche', 'kamby', ['ka', 'mby']), w('mbujape', 'pan', 'mbujape', ['mbu', 'ja', 'pe'])] },
-        { gn: 'Yva ha mbeju', es: 'Frutas y mbeju', words: [w('narã', 'naranja', 'narã', ['na', 'rã']), w('pakova', 'banana', 'pakova', ['pa', 'ko', 'va']), w('mbeju', 'mbejú', 'mbeju', ['mbe', 'ju'])] }
+        { gn: 'Yva ha mbeju', es: 'Frutas y mbejú', words: [w('narã', 'naranja', 'narã', ['na', 'rã']), w('pakova', 'banana', 'pakova', ['pa', 'ko', 'va']), w('mbeju', 'mbejú', 'mbeju', ['mbe', 'ju'])] }
       ] },
       { n: 3, gn: 'Aikotevẽ', es: 'Pedir lo que necesito', nights: [
         { gn: "Hay'use, akaruse", es: 'Pedir agua y comida', words: [w("Hay'use", 'Quiero tomar agua', 'y', ['Ha', 'y', "'u", 'se']), w('Akaruse', 'Quiero comer', 'karu', ['A', 'ka', 'ru', 'se']), w("Eme'ẽmína chéve mbujape", 'Dame pan, por favor', 'mbujape')],

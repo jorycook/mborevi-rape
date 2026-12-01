@@ -54,7 +54,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 
 <div style="position: absolute; left: 16px; right: 16px; top: 46px; box-sizing: border-box; padding: 6px 14px 8px 4px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; align-items: center; gap: 2px">
-<a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <div style="display: flex; flex-direction: column; min-width: 0">
 <h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 22px; font-weight: 800; line-height: 1.1">El cielo de los grados</h1>
 <div style="font-size: 12.5px; font-weight: 700; color: #5C4E86; line-height: 1.3">De la Luna al Sol, Mborevi'i camina toda la noche.</div>
@@ -62,18 +62,21 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 
 <sc-for list="{{ stops }}" as="s" hint-placeholder-count="10">
-<button type="button" onClick="{{ s.pick }}" aria-label="{{ s.aria }}" aria-pressed="{{ s.pressed }}" style="position: absolute; left: {{ s.left }}; top: {{ s.top }}; width: 56px; height: 56px; padding: 0; border-radius: 28px; box-sizing: border-box; border: {{ s.ring }}; background: #1E1460; box-shadow: {{ s.shadow }}">
-<svg viewBox="0 0 100 100" width="50" height="50" aria-hidden="true" style="display: block; margin: 0 auto">
+<button type="button" onClick="{{ s.pick }}" aria-label="{{ s.aria }}" aria-pressed="{{ s.pressed }}" style="position: absolute; left: {{ s.left }}; top: {{ s.top }}; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 32px; background: none; display: flex; align-items: center; justify-content: center">
+<div style="width: 56px; height: 56px; border-radius: 28px; box-sizing: border-box; border: {{ s.ring }}; background: #1E1460; box-shadow: {{ s.shadow }}; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="50" height="50" aria-hidden="true" style="display: block">
 <path d="{{ s.fig.outline }}" fill="#FFE7A3" fill-opacity="{{ s.fig.fillO }}" stroke="{{ s.outlineInk }}" stroke-width="3" stroke-dasharray="{{ s.dash }}" stroke-linejoin="round" opacity="{{ s.fig.outlineO }}"/>
 <path d="{{ s.fig.lines }}" stroke="#6E5FD0" stroke-width="3.4" stroke-linecap="round" fill="none"/>
 <path d="{{ s.fig.linesOn }}" stroke="#FFE7A3" stroke-width="3.6" stroke-linecap="round" fill="none"/>
 <path d="{{ s.fig.off }}" fill="#4B3D9A" stroke="#B4A8F2" stroke-width="2" stroke-linejoin="round"/>
 <path d="{{ s.fig.on }}" fill="#FFD34E" stroke="#3B2418" stroke-width="2.2" stroke-linejoin="round"/>
 </svg>
+</div>
 </button>
 <div aria-hidden="true" style="position: absolute; left: {{ s.labelLeft }}; top: {{ s.labelTop }}; width: 112px; box-sizing: border-box; padding: 3px 7px; border-radius: 12px; background: rgba(17, 10, 56, 0.6); display: flex; flex-direction: column; align-items: {{ s.align }}; text-align: {{ s.textAlign }}; pointer-events: none">
 <div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 15px; line-height: 1.1; color: #FFF7EC">{{ s.label }}</div>
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 13px; line-height: 1.15; color: #D9D0FF">{{ s.figName }}</div>
+<sc-if value="{{ s.mine }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 800; line-height: 1.15; letter-spacing: 0.04em; color: #FFD34E">TU GRADO</div></sc-if>
 </div>
 </sc-for>
 
@@ -85,9 +88,27 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="position: absolute; left: 16px; right: 16px; bottom: 34px; box-sizing: border-box; padding: 12px 12px 12px 16px; border-radius: 26px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; gap: 12px">
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
-<div style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ sel.kicker }}</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ sel.kicker }}</div>
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.15">{{ sel.title }}</div>
-<div style="font-size: 12.5px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ sel.line }}</div>
+<sc-if value="{{ sel.hasUnits }}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="{{ sel.line }}" style="display: flex; align-items: center; margin: 0 0 -4px -3px">
+<sc-for list="{{ sel.units }}" as="u" hint-placeholder-count="8">
+<sc-if value="{{ u.lit }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ u.open }}" aria-label="{{ u.aria }}" style="position: relative; width: {{ u.w }}; height: 40px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><path d="{{ u.star }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.8" stroke-linejoin="round"/></svg>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 11px; line-height: 14px; color: #3B2418">{{ u.n }}</div>
+</button>
+</sc-if>
+<sc-if value="{{ u.off }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: relative; width: {{ u.w }}; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg viewBox="0 0 30 30" width="28" height="28"><path d="{{ u.star }}" fill="{{ u.fill }}" stroke="{{ u.stroke }}" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="{{ u.dash }}"/></svg>
+<div style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 11px; line-height: 14px; color: #6E5FD0">{{ u.n }}</div>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ sel.noUnits }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12.5px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ sel.line }}</div></sc-if>
 </div>
 <a href="Main.dc.html" onClick="{{ sel.go }}" aria-label="{{ sel.goAria }}" style="width: 64px; height: 64px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; color: #2A1B3D"><span lang="gn">Jaha!</span></a>
 </div>
@@ -97,9 +118,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* The ten grades, each a figure of the Guarani sky, along the Milky Way from the Moon (Preescolar) at the bottom to
    the Sun (9.º grado) at dawn. A figure lights a star per unit finished and shines when all are lit. Mborevi'i stands
-   by the grade in play; picking another grade makes him walk there along the band, star by star, and then (in the app)
-   the path of that grade opens. When the grade in play shines, the next one is already picked. On its own: Preescolar
-   finished (the Moon shines) and 1.º grado with one star lit. */
+   by the grade in play, and the child's own grade says so («tu grado»). A tap on a medallion only picks its grade (the
+   card below names it, with its units: a lit one opens its nights on the path to play again); «Jaha!» makes him walk
+   there along the band, star by star, and then (in the app) the path of that grade opens. Picked at first: the grade
+   in play; the next one when the grade in play shines and the next still has nights to play; from a grade still
+   being written, the grade its path offers meanwhile, never one still being written. On its own: Preescolar finished
+   (the Moon shines) and 1.º grado, the child's own, with one star lit. */
 const N = 10;
 const XL = 104, XR = 286;
 const Y0 = 662, DY = 57;
@@ -118,7 +142,7 @@ if (this.props.app) return this.props.app;
 if (!this.sample) {
 const a = C.sample('pre', 'L2', 999);
 const b = C.sample('g1', 'L2', 4);
-this.sample = C.view(Object.assign({}, b, { done: Object.assign({}, a.done, b.done), checks: Object.assign({}, a.checks, b.checks), grade: 'g1' }));
+this.sample = C.view(Object.assign({}, b, { done: Object.assign({}, a.done, b.done), checks: Object.assign({}, a.checks, b.checks), grade: 'g1', home: 'g1' }));
 }
 return this.sample;
 }
@@ -130,10 +154,20 @@ const nav = (to) => (e) => { if (act) { e.preventDefault(); act.go(to); } };
 const grades = C.grades();
 const pts = grades.map((g, i) => [i % 2 ? XR : XL, Y0 - i * DY]);
 const band = C.chain(C.smooth([[40, 860], [XL - 20, Y0 + 70]].concat(pts).concat([[XR + 30, 80], [360, 10]])));
-const home = Math.max(0, grades.findIndex((g) => g.code === app.grade));
-const at = this.state.at != null ? this.state.at : home;
-const homeDone = C.progress(app, grades[home].code).shines && home < grades.length - 1;
-const pickIx = this.state.pick != null ? this.state.pick : homeDone ? home + 1 : home;
+const ix = (code) => grades.findIndex((g) => g.code === code);
+const here = Math.max(0, ix(app.grade));
+const mine = ix(app.home);
+const at = this.state.at != null ? this.state.at : here;
+/* the grade picked at first (see above) */
+let first = here;
+const nextIx = here + 1 < grades.length ? here + 1 : -1;
+if (C.progress(app, grades[here].code).shines && nextIx >= 0 && grades[nextIx].ready && C.next(app, grades[nextIx].code)) first = nextIx;
+else if (!grades[here].ready) {
+const m = C.meanwhile(app, grades[here].code);
+const below = C.nearestReady(grades[here].code);
+first = m ? ix(m.code) : mine >= 0 && grades[mine].ready ? mine : below ? ix(below.code) : here;
+}
+const pickIx = this.state.pick != null ? this.state.pick : first;
 /* beside his medallion; at the Sun, kept clear of the header card */
 const tapAt = (i) => {
 const p = pts[i];
@@ -180,7 +214,7 @@ const p = pts[i];
 const on = i === pickIx;
 const right = i % 2 === 1;
 return {
-left: (p[0] - 28) + 'px', top: (p[1] - 28) + 'px',
+left: (p[0] - 32) + 'px', top: (p[1] - 32) + 'px',
 fig,
 ring: on ? '4px solid #FFD34E' : g.ready ? '3px solid #FFF7EC' : '2px dashed #8F80E6',
 shadow: on ? '0 0 0 6px rgba(255, 211, 78, 0.28)' : fig.all ? '0 0 18px rgba(255, 231, 163, 0.75)' : 'none',
@@ -193,8 +227,10 @@ labelTop: (p[1] - 18) + 'px',
 align: right ? 'flex-end' : 'flex-start',
 textAlign: right ? 'right' : 'left',
 pressed: on ? 'true' : 'false',
-aria: g.label + ', ' + fig.gn + ': ' + prog.lit + ' de ' + prog.total + ' estrellas' + (fig.all ? ', la figura brilla' : '') + (g.ready ? '' : ', en preparación'),
-pick: () => go(i)
+mine: i === mine,
+aria: g.label + ', ' + fig.gn + (i === mine ? ', tu grado' : '') + ': ' + prog.lit + ' de ' + prog.total + ' estrellas' + (fig.all ? ', la figura brilla' : '') + (g.ready ? '' : ', en preparación'),
+/* a tap picks the grade; «Jaha!» goes (while he walks, the taps wait) */
+pick: () => { if (!this.state.walking) this.setState({ pick: i }); }
 };
 });
 const pose = this.state.pose || 'stand';
@@ -203,10 +239,25 @@ const tap = Object.assign(tapAt(at), { pose, flip: pose === 'walk' ? this.state.
 const g = grades[pickIx];
 const pg = C.progress(app, g.code);
 const fig = C.figure(g.sky, pg.lit);
+/* the picked grade's units, one star each: lit (a tap opens its nights on the path to play again), written, or still
+   being written (dashed) */
+const written = C.writtenUnits(g.code).now;
+/* as wide as the card's text column allows (8 units: 31 px each; 6 or fewer: 41 px) */
+const wide = Math.max(31, Math.min(44, Math.floor(248 / Math.max(1, pg.units.length)))) + 'px';
+const units = g.ready ? pg.units.map((u) => ({
+n: String(u.n), lit: u.lit, off: !u.lit, w: wide,
+star: C.puffyD(15, 15.5, 13),
+fill: written.indexOf(u.n) >= 0 ? '#E4DDFF' : 'none',
+stroke: written.indexOf(u.n) >= 0 ? '#9C8BF0' : '#B9A6FF',
+dash: written.indexOf(u.n) >= 0 ? 'none' : '3 3',
+aria: 'Unidad ' + u.n + (u.gn ? ', ' + C.norm(u.gn) : '') + ': jugar otra vez',
+open: () => { if (act && !this.state.walking) act.view(u.n, g.code); }
+})) : [];
 const sel = {
 kicker: (g.label + ' · ' + g.cycle).toUpperCase(),
 title: g.gn ? fig.gn + ' · ' + g.gn : fig.gn,
-line: g.ready ? pg.lit + ' de ' + pg.total + ' estrellas encendidas.' : 'Sus noches se están escribiendo.',
+line: g.ready ? pg.lit + ' de ' + pg.total + ' estrellas encendidas' + (pg.lit ? ': tocá una para jugar otra vez sus noches.' : '.') : 'Sus noches se están escribiendo.',
+units, hasUnits: units.length > 0, noUnits: !units.length,
 goAria: 'Jaha! Ir al camino de ' + g.label,
 go: (e) => { if (act) { e.preventDefault(); if (pickIx !== at) go(pickIx); else act.grade(g.code); } }
 };

@@ -64,7 +64,9 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render2/walk-';
     await click('link', /Seguir/);
     await wait(1800);
     await shot('11-main-walked');
-    await click('link', /Para grandes|grandes/i).catch(async () => { await click('button', /Para grandes|grandes/i); });
+    /* the grown-ups' icon opens on a press-and-hold (its ring fills; letting go once it is full opens their screen) */
+    const icon = await p.locator('a[aria-label^="Para grandes"]').first().boundingBox();
+    await p.mouse.move(icon.x + icon.width / 2, icon.y + icon.height / 2); await p.mouse.down(); await wait(1700); await p.mouse.up(); await wait(650);
     await wait(500);
     await p.evaluate(() => { document.querySelectorAll('*').forEach((el) => { const s = getComputedStyle(el); if (s.overflowY === 'auto' && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; }); });
     await wait(400);

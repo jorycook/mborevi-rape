@@ -64,6 +64,24 @@ night. Each unit ends with its big star, a quiz.
   setting) all of it is off, and nothing a child needs waits for an animation.
 - **Small sounds** that are not a voice answer each tap (right, wrong, a pair, a star), also with the synthetic voice
   turned off.
+- **The child's own grade** is the one chosen at the start; it moves on when a grade whose stars are all lit is left for
+  a later one. In the sky of grades a tap on a grade only picks it (the card below names it) and «Jaha!» goes there;
+  the child's own grade is marked «tu grado». A grade whose nights are still being written offers the child's own
+  grade meanwhile, else the lowest grade with nights left to play (the nearest one below, when the child's own grade is
+  itself still being written), else to play its own nights again, so the big button never sends a child round in a
+  circle; the sky picks the next grade only while it has nights to play.
+- **Playing a unit again.** The sky's card shows the grade's units as stars: a lit one reopens that unit's nights on
+  the path, to play again, without adding steps; the card and Back lead back to tonight's.
+- **For grown-ups («Para grandes»).** The people icon on the path opens their screen only after a press-and-hold of
+  about a second and a half (its ring fills; letting go once it is full opens it; a tap says to hold it), so a child
+  does not land there by chance. It says what the program asks for and what the app does, how much of the grade is
+  written yet (from the units' nights) and what is coming, the four abilities, the language of home (with the MEC
+  model it is closest to), the voice switch, where the progress is kept, «Sobre Mborevi Rape» (not an official MEC
+  app; the code, the voice's licence, the version, where to report a mistake in the Guarani) and a link to «Palabras
+  para practicar»: the words and dialogue lines of the nights played, latest unit first, with their meaning and a
+  button that plays the clip (a word still waiting for approval says «sin voz todavía»), and three tips on saying
+  them. While the voice is off, the path shows «Voz apagada» (a tap opens the grown-ups' screen) and tonight's words
+  show no speaker.
 
 ## Play it online
 
@@ -82,27 +100,30 @@ repository's `main` branch as it is, with no build step:
 
 What the site adds to the boards:
 
-- **Progress is kept on the device.** The grade, the language of home, the nights and big stars done and the voice switch
-  are saved in the browser (`localStorage`, under `mborevi-rape`) as they happen, each night with how it was played (by
-  ear or reading); a child who comes back starts on their path. Nothing is sent anywhere. Clearing the site's data in
-  the browser starts again from the Moon. A browser that keeps nothing (site data blocked, a full phone) is found out:
-  the page writes a test entry once at the start, and every write of the progress is checked, so the grown-ups' screen
-  does not say the progress is kept (`C.keeps()` false, `C.cannotKeep()` true).
+- **Progress is kept on the device.** The grade, the child's own grade, the language of home, the nights and big stars
+  done and the voice switch are saved in the browser (`localStorage`, under `mborevi-rape`) as they happen, each night
+  with how it was played (by ear or reading); a child who comes back starts on their path. Nothing is sent anywhere.
+  Clearing the site's data in the browser starts again from the Moon. A browser that keeps nothing (site data blocked,
+  a full phone) is found out: the page writes a test entry once at the start, and every write of the progress is
+  checked (`C.keeps()` false, `C.cannotKeep()` true), so the grown-ups' screen says that this browser cannot keep what
+  is played, and what to do, instead of saying that it is kept.
   - Each step is saved under its grade and the name of its lesson, never its number, so a unit put in between, taken
     out or replaced later does not move the stars onto other lessons. A lesson renamed, or moved to another grade, is
     written in `window.__tpRenamed` (`project/tp-grades.js`); `tests/test-names.js` fails when a name the site has used
     disappears without that.
   - Progress is only ever added: two copies of the app open at once (an old tab, the app on the home screen) do not wipe
     what the other saved, and a step one copy does not have (an older or newer version of the app) is kept as it is.
-    The grade, the language of home and the voice are saved by the copy that last changed them.
+    The grade, the child's own grade, the language of home and the voice are saved by the copy that last changed them.
   - On iPhone and iPad, Safari erases a site's saved data after about 7 days of Safari use without opening it, and an app
-    added to the home screen keeps its own data apart from Safari's. The grown-ups' screen tells parents to add the app
-    to the home screen before the child starts, and to open it from there.
+    added to the home screen keeps its own data apart from Safari's. In Safari there, the first screen tells parents to
+    add the app to the home screen before the child starts, and to open it from there; opened from the icon, the
+    grown-ups' screen says its progress is kept there.
 - **The phone's Back does what the screen's own back or close button does**: a game → tonight's games → the path, and a
   game or big star that is over keeps its star (a big star lit for the first time shows Shine, its celebration, first).
-  On the path and the first screen it leaves the site. The page keeps one browser history entry per step back (the big
-  star has two, so that Back on its end stops on Shine), added only by a tap, because Chrome's Back skips entries a page
-  adds without one.
+  A unit reopened on the path goes back to tonight's, and the language of home changed from the grown-ups' screen goes
+  back there. On the path and the first screen it leaves the site. The page keeps one browser history entry per step
+  back (the big star has two, so that Back on its end stops on Shine), added only by a tap, because Chrome's Back skips
+  entries a page adds without one.
 - **When something fails**, the page says so in Spanish and offers to try again.
   - A screen that cannot load stops the start with «No se pudo abrir la app»: «Revisá la conexión a internet» when a
     request did not come through, «Probá de nuevo en un rato» when the fault is the app's own (a file the site answers
@@ -303,7 +324,9 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
 `render/`:
 
 - `node tools/render/render-one.js Home.dc.html` takes a screenshot of one board.
-- `node tools/render/overflow.js` reports anything a board clips.
+- `node tools/render/overflow.js` reports anything a board clips; then, in two phone windows smaller than the drawing
+  (360×560 and 390×664), each screen's scale, its smallest text and the controls whose tap area is under 64 px of the
+  drawing.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page.
 - `node tools/render/site-checks.js` checks what the site adds: progress kept (also across lessons put in, taken out
@@ -312,8 +335,11 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
   fails to load or breaks, «Empezar de cero», a slow connection (also one that sends the boards one after another,
   over HTTP/2), no connection at all (a second visit, a reload, a deploy, the kill switch, «Probar de nuevo»), a voice
   file late, stalled or with a damaged clip, the loading screen, the fonts a first visit loads, no JavaScript, the
-  iPhone's silent switch (simulated), the share tags. It takes about twenty minutes. It runs its checks without a
-  connection on a server of its own, which serves the repository as GitHub Pages does.
+  iPhone's silent switch (simulated), the share tags, the grown-ups' press-and-hold (also held by touch, with the
+  browser's own Back), «Voz apagada», the child's own grade and the sky's pick then «Jaha!», a grade still being
+  written and everything written played, a unit reopened and Back from it, the language of home changed from the
+  grown-ups' screen, «Palabras para practicar», the iPhone advice. It takes about twenty minutes. It runs its checks
+  without a connection on a server of its own, which serves the repository as GitHub Pages does.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 
@@ -400,7 +426,8 @@ node -e "require('./tools/art/pics.js').exportJs('project/tp-pics.js')"
 ## Licences and credits
 
 - **Voice:** the clips in `project/tp-sound-*.js` and `voces/clips.json` were made with MMS-TTS Guarani by Meta AI
-  (Pratap et al., 2023). It is licensed **CC BY-NC 4.0**, so the clips are for **non-commercial use only**.
+  (Pratap et al., 2023). It is licensed **CC BY-NC 4.0**, so the clips are for **non-commercial use only**. The
+  grown-ups' screen says so too («Sobre Mborevi Rape»), with a link to the licence.
 - **React** 18.3.1 by Meta is included in `runtime/vendor/` under the MIT licence, which is in `LICENSE-react.txt` next to it.
   The runtime that plays the boards (`runtime/dc.js`) is this project's own code.
 - **Fonts** (`runtime/fonts/`), all under the SIL Open Font License 1.1, whose texts are next to them: Andika by SIL
