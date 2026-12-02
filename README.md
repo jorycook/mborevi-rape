@@ -352,7 +352,8 @@ node tests/test-keyframes.js
 ```
 
 `test-keyframes.js` checks that every animation a board uses is defined in its own helmet (and App's), as in
-`tests/keyframes.css`. `test-engine.js` also checks the voice index against the clip files, the words of oral nights
+`tests/keyframes.css`. `test-engine.js` also checks the voice index against the clip files (and that a word in the
+sound files of two grades is one clip, on the listening page as the app plays it), the words of oral nights
 still without a voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and
 that no round puts look-alike pictures side by side (against a list of its own, so a group taken out of
 `C.LOOKALIKE` is caught), nor a scene beside a picture it shows (the dog beside the bed, and the dog), while no

@@ -44,6 +44,25 @@ const nights = [].concat(...C.ORDER().map((g) => C.sessions(g))).filter((s) => s
 try { require('child_process').execFileSync(process.execPath, ['tools/audio/voiced.js', '--check'], { stdio: 'pipe' }); }
 catch (e) { problems.push(String(e.stderr || e.message).trim()); }
 
+/* a key in the sound files of two grades is one clip in both (the listening page, voces/clips.json, has one entry per
+   key, which a listener approves for every grade), and every clip the app plays is on that page as it plays (status
+   «app», the same MP3): what a listener approves is what the child hears */
+{
+  const LINE = /^ {2}c\[(".*?")\] = \{ b: "(.*)", ms: \d+, kind: "\w+" \};$/gm;
+  const inFiles = {};
+  fs.readdirSync('project').filter((f) => /^tp-sound-.+\.js$/.test(f)).forEach((f) => {
+    for (const m of fs.readFileSync('project/' + f, 'utf8').matchAll(LINE)) { const k = JSON.parse(m[1]); (inFiles[k] = inFiles[k] || []).push([f, m[2]]); }
+  });
+  const onPage = {};
+  JSON.parse(fs.readFileSync('voces/clips.json', 'utf8')).forEach((c) => { if (c.status === 'app') onPage[c.key] = c.b64; });
+  Object.keys(inFiles).forEach((k) => {
+    const list = inFiles[k];
+    if (new Set(list.map((x) => x[1])).size > 1) problems.push('«' + k + '» is a different clip in ' + list.map((x) => x[0]).join(' and ') + ': the listening page has one per key (tools/audio/swap_clips.py makes them one)');
+    list.forEach(([f, b]) => { if (onPage[k] !== b) problems.push('«' + k + '» of ' + f + (onPage[k] ? ' is not the clip' : ' is not') + ' on the listening page (voces/clips.json)'); });
+  });
+  if (!Object.keys(inFiles).length) problems.push('no clip found in project/tp-sound-*.js');
+}
+
 /* the words of the nights played by ear that have no voice yet: tests/unvoiced.json lists them, so that a new unit
    cannot add a silent word unnoticed (node tests/test-engine.js --write updates the list once clips are approved) */
 const silent = {};
