@@ -892,7 +892,7 @@ const AJAKA_DOWN = {
     pink: [], white: [], ink: sch(C(50, 38, 4.2)), line: sch('M50 12V2M50 2h10l-3 3 3 3H50'), lineW: 3,
   };
   /* the path: the ground they walk on, under their feet, turning up to the school's door and narrowing as it goes */
-  const way = { f: [], pink: [], white: [], ink: [], line: T('M3 90.5H54C72 90.5 84 72 81 32.5M3 98.5H64C88 98.5 99 70 85.5 32.5M1.5 57H7.5M0.5 65H8.5M1.5 73H7.5'), lineW: 3 };
+  const way = { f: [], pink: [], white: [], ink: [], line: T('M3 90.5H54C72 90.5 84 72 81 32.5M3 98.5H64C88 98.5 99 70 85.5 32.5M1 60H8M1 69H8'), lineW: 3 };
   const mascot = { s: 0.31, tx: 37 - 25 * 0.31, ty: 94.5 - 145 * 0.31 };
   compose('jaha', [[school, null], [way, null], [tapir, mascot], [child, null]], { lineW: 2.6 });
 }
