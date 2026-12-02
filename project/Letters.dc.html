@@ -392,7 +392,8 @@ glossVis: start && !right ? 'hidden' : 'visible',
 /* each word's picture comes in (a and b take turns, so that it does again at the next word) */
 picAnim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
 listen,
-listenAria: 'Ehendu, escuchá: ' + w.gn,
+/* the word itself is not in the label: a screen reader would say the answer (its first letter, its marks) */
+listenAria: 'Ehendu: escuchá la palabra',
 /* a word with no voice yet has no «Ehendu», and keeps its place: the keys stay where the child found them */
 canHear: voiced, noHear: !voiced,
 wave: { arcs: talk ? 0 : 1, bars: talk ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },

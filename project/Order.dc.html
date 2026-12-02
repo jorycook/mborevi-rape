@@ -117,7 +117,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="M296 258C334 226 300 160 236 118" fill="none" stroke="#FFE7A3" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
 </g>
 </svg>
-<div style="position: absolute; left: {{ c.tap.left }}; top: {{ c.tap.top }}">
+<div aria-hidden="true" style="position: absolute; left: {{ c.tap.left }}; top: {{ c.tap.top }}">
 <dc-import name="Mborevi" pose="{{ c.tap.pose }}" size="{{ c.tap.size }}" flip="{{ c.tap.flip }}" talk="{{ c.tap.talk }}" hint-size="120px,97px"></dc-import>
 </div>
 </div>
@@ -417,7 +417,8 @@ ear: {
 x: px(at.x + (CARD_W - EAR) / 2), y: px(at.y + CARD_H + EAR_GAP),
 vis: can ? 'visible' : 'hidden', hidden: can ? 'false' : 'true', tab: can ? 0 : -1,
 bg: playing ? '#CFE6FF' : '#8EC5FF',
-aria: 'Ehendu: escuchá qué pasa en este dibujo',
+/* named after its card's page, so that each speaker can be told from the others out of their place */
+aria: 'Ehendu: ' + page.es,
 anim: deal + k * 70 + 'ms backwards'
 },
 wave: { arcs: wave ? 0 : 1, bars: wave ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },

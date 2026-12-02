@@ -318,7 +318,8 @@ word: w, slots, keys,
 /* each word's picture comes in (a and b take turns, so that it does again at the next word) */
 picAnim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
 listen,
-listenAria: 'Ehendu, escuchá: ' + w.gn,
+/* the word itself is not in the label: a screen reader would spell the word to build */
+listenAria: 'Ehendu: escuchá la palabra',
 wave: { arcs: talk ? 0 : 1, bars: talk ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 talk,
 /* the word built, written, when its clip could not play: in his bubble, above the line (which can take two rows);
