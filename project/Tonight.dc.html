@@ -176,7 +176,11 @@ const act = this.props.act;
 const app = this.view();
 const nav = (to) => (e) => { if (act) { e.preventDefault(); act.go(to); } };
 const s = app.step || C.next(app, app.grade);
-const field = C.starfield('tonight', 390, 40, 760, 50);
+/* no star on the title and the line under it (from y 94; a title of over 20 letters may take two lines): a dot by
+   a letter would read as one more mark (over the ẽ of «Ã, ẽ, ĩ, õ, ũ, ỹ», under the a of «Á ha ã»), on the very
+   nights that teach the letters and their marks */
+const sky = (title) => C.starfield('tonight', 390, 40, 760, 50, [[0, 90, 390, Array.from(title).length > 20 ? 182 : 148]]);
+const field = sky(s && s.kind === 'night' ? C.norm(s.gn) : 'Esta noche no hay juegos');
 const talk = !!(this.state.said && this.state.voiced);
 if (!s || s.kind !== 'night') {
 return { field, kicker: '', kickerGn: '', title: 'Esta noche no hay juegos', sub: 'Volvé al camino.', words: [], games: [], pose: 'stand', talk, cta: { gn: 'Jaha!', es: '¡Vamos!', href: 'Main.dc.html', go: nav('Main') }, toMain: nav('Main') };
