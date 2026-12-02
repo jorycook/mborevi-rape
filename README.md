@@ -672,6 +672,9 @@ out.png 1400 1000` takes its picture.
 - **Voice:** the clips in `project/tp-sound-*.js` and `voces/clips.json` were made with MMS-TTS Guarani by Meta AI
   (Pratap et al., 2023). It is licensed **CC BY-NC 4.0**, so the clips are for **non-commercial use only**. The
   grown-ups' screen says so too («Sobre Mborevi Rape»), with a link to the licence.
+- **Recognizer:** the transcripts on the listening page (`voces/clips.json`, `heard`) come from MMS speech recognition
+  by Meta AI (`facebook/mms-1b-all`, Guarani adapter), CC BY-NC 4.0; it is a tool of `tools/audio` and is not part of
+  the app.
 - **React** 18.3.1 by Meta is included in `runtime/vendor/` under the MIT licence, which is in `LICENSE-react.txt` next to it.
   The runtime that plays the boards (`runtime/dc.js`) is this project's own code.
 - **Fonts** (`runtime/fonts/`), all under the SIL Open Font License 1.1, whose texts are next to them: Andika by SIL
