@@ -15,7 +15,7 @@
    request for permission is asked beside the same thing wished, as Pick, the big star and the catch game deal it, and
    YesNo never names the wish for it. And no speaker looks live on a word or page that has no clip at all, on any
    night, track and game that can be opened there (also one kept from before), with the voice on: Meet, the story and
-   the catch game cross it out and say «Sin voz todavía», the others leave it out or never ask it by ear; on a slow
+   the catch game cross it out, labelled «Sin voz todavía», the others leave it out or never ask it by ear; on a slow
    line a clip still on its way keeps its speaker live. Fails on a round that asks a word with no clip, on a round to
    read where a word could be heard, on a game with no round at all, on a big star that does not mix as it should, on
    an order game that does not deal, say or end as it should, on a request for permission asked without its wish, and
@@ -550,7 +550,7 @@ if (!quietLetters) problems.push('no letter game by ear with the voice off: the 
    voice index does not list it, so no sound file will ever bring it). On every night and big star of every grade
    and track, in every game that can be opened there (the rotation's on any track, or the earlier rotation's: a game
    kept from before), with the voice on, over a few plays: Meet, the story and the catch game cross such a speaker
-   out, as with the voice off, and say so («Sin voz todavía»; a tap writes the word, or a grown-up reads the page);
+   out, as with the voice off, labelled so («Sin voz todavía»; a tap writes the word, or a grown-up reads the page);
    the others leave it out (Say, Build, the order game, the letter game for a child who reads, tonight's words), or
    never ask such a word by ear (Pick and the big star read it, the pairs and ¿sí o no? take only words that can be
    heard). A key whose clip is only on its way (its grade's sound file on a slow line) keeps a live speaker: it plays

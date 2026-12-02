@@ -71,12 +71,14 @@ night. Each unit ends with its big star, a quiz.
   words only on a grade's very first night, where nothing met before can be heard). The speaking, building and letter
   games show their listen button only on a line or word that has one and while the voice is on (the letter game played
   by ear crosses it out instead), and the building game never writes a word before it is built. No speaker looks live
-  where nothing can play: in the night's first game and the story, a word or page with no clip at all (story pages 3 and
-  5 for now) gets the crossed-out speaker of the voice turned off, which says «Sin voz todavía» (a tap writes the word
-  in Mborevi'i's bubble; a grown-up reads the page aloud), and so does the catch game where it is kept from before on a
-  night with fewer than two words heard; a word or page whose clip is only on its way (a slow line) keeps its speaker,
-  and plays when it comes. `tests/unvoiced.json` lists the words of nights played by ear that still have none (held
-  clips that a Guarani speaker has to approve).
+  on a word or page that has no clip at all: in the night's first game and the story, such a word or page (story pages
+  3 and 5 for now) gets the crossed-out speaker of the voice turned off, still marked «Ehendu», whose label (what a
+  screen reader reads) says «Sin voz todavía» (a tap writes the word in Mborevi'i's bubble; a grown-up reads the page
+  aloud), and so does the catch game where it is kept from before on a night with fewer than two words heard. A word or
+  page whose clip may still come keeps a live speaker: on a slow line it plays when its file comes, and offline, on a
+  grade whose voice file was never loaded, a tap writes the word until the file comes (it is asked for again once the
+  phone is back online). `tests/unvoiced.json` lists the words of nights played by ear that still have none (held clips
+  that a Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
   answer is one miss, and nothing is lost. The
@@ -414,8 +416,8 @@ of ¿sí o no?, is one miss (the key that goes there rings only after a second),
 meaning quoted. The letter game with the voice off: by ear, its speaker is crossed out and a tap writes the round's word
 in Mborevi'i's line; for a child who reads, it is not there. And on every night, track and game that can be opened there
 (also a game kept from before), with the voice on, no speaker looks live on a word or page that has no clip: the night's
-first game, the story and the catch game cross it out and say «Sin voz todavía», the others leave it out or never ask
-such a word by ear; on a slow line, one whose clip is still on its way keeps its speaker. Say's last fallback, the
+first game, the story and the catch game cross it out, labelled «Sin voz todavía», the others leave it out or never
+ask such a word by ear; on a slow line, one whose clip is still on its way keeps its speaker. Say's last fallback, the
 unit's words on a grade's very first night where nothing of tonight's can be heard, is tried with those clips taken
 out of the index, since no night reaches it with today's clips.
 

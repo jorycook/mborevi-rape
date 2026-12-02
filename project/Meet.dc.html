@@ -139,10 +139,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    a word plays the speaker's bars move and Mborevi'i talks. The sound is a recorded clip, keyed «w:» + the word
    (tp-sound.js, one file per grade); where a clip is missing or the voice is off, Mborevi'i says the word in a
    bubble instead. With the voice off, and on a word that has no clip at all (held until a listener approves it: the
-   voice index does not list it), the speaker is crossed out, and says so («Sin voz todavía»); a word whose clip is
-   only on its way (a slow line) keeps its speaker, and plays when it comes. After the last card, a star (a game played
-   again keeps the one it had), and the button to go on takes the focus. On its own (silent): 1.º grado, unit 6
-   (asking for help, permission and to borrow), night 1. */
+   voice index does not list it), the speaker is crossed out, and its label says why («Voz apagada…», «Sin voz
+   todavía…»: what a screen reader reads; the button still shows «Ehendu»); a word whose clip may still come (a slow
+   line, or offline a grade whose file was never loaded) keeps its speaker, and on a slow line plays when its file
+   comes. After the last card, a star (a game played again keeps the one it had), and the button to go on takes the
+   focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
