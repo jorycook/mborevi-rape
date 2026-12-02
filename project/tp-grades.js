@@ -1,8 +1,8 @@
 /* Mborevi Rape: the grades and their lessons.
  * The levels are the grades of Paraguayan schooling in which the MEC teaches Guarani: Preescolar (Educación Inicial)
  * and the nine grades of the Educación Escolar Básica in three cycles. Each grade is a figure of the Guarani sky and
- * has as many units as the figure has stars. Preescolar and 1.º grado are written, and three units of 2.º grado; the
- * other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
+ * has as many units as the figure has stars. Preescolar and 1.º grado are written, and the first four units of 2.º
+ * grado; the other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
  * What the MEC asks for, checked against the MEC's own documents (Ley 1264/98; Programa de estudio 2.º grado;
  * Priorización curricular 2021; Guía para la planificación de clases, 1.er ciclo, 2021):
  * - Programa de estudio, the three bilingual proposals: in the mother tongue (L1) a child reads and writes from 1.º
@@ -28,20 +28,20 @@ window.__tpMeta = [
     can: 'Escucha, canta y dice saludos y palabras de todos los días, todo de oído.',
     mec: 'La ley pide enseñar desde el comienzo en la lengua materna del niño, y también desde el inicio la otra lengua oficial, como segunda lengua (Ley 1264/98, art. 31). En Preescolar o al empezar 1.º grado, la escuela puede aplicar el Test de Competencia Lingüística, oral, para saber qué lengua domina mejor cada niño.' },
   { code: 'g1', label: '1.º grado', gn: "Peteĩha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '6 años', sky: 'eichu',
-    can: 'Saluda, dice su nombre y su edad, nombra su cuerpo, su familia, su casa y su escuela, pide ayuda y permiso, cuenta hasta 10 y conoce las vocales. Si el guaraní es su lengua materna, empieza a leer y escribir.',
+    can: 'Saluda, dice su nombre, su edad y su grado, nombra su cuerpo, su familia, su casa y su escuela, pide ayuda y permiso, cuenta hasta 10 y conoce las vocales. Si el guaraní es su lengua materna, empieza a leer y escribir.',
     mec: '1.er ciclo. Como lengua materna, el guaraní se empieza a leer y escribir. Como segunda lengua, sobre todo se escucha y se habla, y se empiezan a escribir textos cortos; para pasar de grado cuenta lo oral. Temas: saludos, datos personales (nombre, edad, grado), su cuerpo, su familia, su casa, su escuela y su país, las actividades del día, las vocales y las consonantes, pedir ayuda o permiso.' },
   /* canBy: the can text unit by unit ([units, what the child does, what is coming]): the screens say what the written
      units do and «Pronto:» the others, so that a unit moves over by itself once its nights are written */
   { code: 'g2', label: '2.º grado', gn: "Mokõiha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '7 años', sky: 'nandupysa',
-    can: 'Lee y escribe palabras de animales y comida, pide lo que necesita, aprende las consonantes, sigue instrucciones para ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.',
+    can: 'Lee y escribe palabras de animales y comida, pide lo que necesita, aprende las letras k, ch, s, j y h, la tilde y la marca nasal, sigue instrucciones para ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.',
     canBy: [[[1, 2], 'lee y escribe palabras de animales y comida', 'palabras de animales y comida'],
       [[3], 'pide lo que necesita', 'pedir lo que necesita'],
-      [[4], 'aprende las consonantes', 'las consonantes'],
+      [[4], 'aprende las letras k, ch, s, j y h, la tilde y la marca nasal', 'las letras k, ch, s, j y h, la tilde y la marca nasal'],
       [[5], 'sigue instrucciones para ubicar cosas e ir a un lugar', 'instrucciones para ubicar cosas e ir a un lugar'],
       [[6], 'aprende canciones, rimas y trabalenguas', 'canciones, rimas y trabalenguas']],
     mec: '1.er ciclo. Como segunda lengua, el guaraní ya se usa en forma oral y escrita: se leen y se escriben textos cortos, como tarjetas, adivinanzas y poemas. Como lengua materna, se sigue desarrollando la lectoescritura. Temas: presentarse y presentar a otros, pedir lo que necesita (ir al baño, tomar agua, comida, permiso), seguir instrucciones, el abecedario.' },
   { code: 'g3', label: '3.º grado', gn: "Mbohapyha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '8 años', sky: 'nanduguasu',
-    can: 'Sigue instrucciones, lee cuentos, fábulas y leyendas, y escribe adivinanzas y descripciones.',
+    can: 'Sigue instrucciones, lee cuentos, fábulas y leyendas, aprende las letras dobles, cuenta su día, y lee y escribe poesías, adivinanzas y descripciones.',
     mec: '1.er ciclo. Como lengua materna, al terminar 3.º grado se logra la competencia del ciclo: tema e idea principal, orden de los hechos, instrucciones como reglas de juegos y recetas. Como segunda lengua, se lee y se escribe en guaraní: orden de los hechos; personajes, acciones, lugar y tiempo de un cuento; instrucciones breves. Todavía puede haber errores propios de quien aprende una segunda lengua.' },
   { code: 'g4', label: '4.º grado', gn: "Irundyha mbo'esyry", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '9 años', sky: 'guasu',
     can: 'Escribe cartas y esquelas, describe, y sigue instrucciones orales y escritas.',
@@ -71,10 +71,11 @@ window.__tpMeta = [
 window.__tpRenamed = {};
 
 (function () {
-  /* a word: gn as written, es as said in Spanish, the picture, its syllables (for armar la palabra). A night's say
+  /* a word: gn as written, es as said in Spanish, the picture, its syllables (for armar la palabra), and on a night
+     that asks how a word is written («¿Cuál está bien escrita?»), the wrong spelling set beside it. A night's say
      lines are what the child practises aloud; in a dialogue, who says each line that is not the child's own:
      'mborevi' (Mborevi'i), "mbo'ehára" (the teacher), 'irũ' (a friend) */
-  function w(gn, es, pic, syl) { var o = { gn: gn, es: es, pic: pic || gn }; if (syl) o.syl = syl; return o; }
+  function w(gn, es, pic, syl, wrong) { var o = { gn: gn, es: es, pic: pic || gn }; if (syl) o.syl = syl; if (wrong) o.wrong = wrong; return o; }
   /* a unit not written yet: its title and as many empty nights as it will have. (A unit with ear: true is played by
      ear on every track: C.isOral in tp-course.js) */
   function soon(n, gn, es) { return { n: n, gn: gn, es: es, nights: [{}, {}, {}] }; }
@@ -127,8 +128,9 @@ window.__tpRenamed = {};
       { n: 1, gn: 'Maitei', es: 'Saludar, presentarse y despedirse', ear: true, nights: [
         { gn: 'Maitei', es: 'Saludar', words: [w('Maitei', '¡Hola! (un saludo)', 'maitei', ['Mai', 'tei']), w("Mba'éichapa?", '¿Cómo estás?', 'porandu', ['Mba', "'éi", 'cha', 'pa']), w('Iporã', 'Bien', 'iporã', ['I', 'po', 'rã']), w('Tereguahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'óga')],
           say: [{ gn: "Maitei! Mba'éichapa?", es: '¡Hola! ¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?' }] },
-        { gn: 'Che réra', es: 'Mi nombre', words: [w('Che réra…', 'Me llamo…', 'réra'), w('Aguereko poteĩ ary', 'Tengo seis años', 'n6'), w('Che paraguaigua', 'Soy de Paraguay', 'poyvi')],
-          say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)' }, { gn: 'Mboy arýpa reguereko?', es: '¿Cuántos años tenés?', who: 'mborevi' }, { gn: 'Aguereko … ary.', es: 'Tengo … años. (decí tu edad)' }] },
+        { gn: 'Che réra', es: 'Mi nombre', words: [w('Che réra…', 'Me llamo…', 'réra'), w('Aguereko poteĩ ary', 'Tengo seis años', 'n6'), w("Aime mbo'esyry peteĩhápe", 'Estoy en primer grado', "mbo'ehao"), w('Che paraguaigua', 'Soy de Paraguay', 'poyvi')],
+          say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)' }, { gn: 'Mboy arýpa reguereko?', es: '¿Cuántos años tenés?', who: 'mborevi' }, { gn: 'Aguereko … ary.', es: 'Tengo … años. (decí tu edad)' },
+            { gn: "Mba'e mbo'esyrýpepa reime?", es: '¿En qué grado estás?', who: 'mborevi' }, { gn: "Aime mbo'esyry peteĩhápe.", es: 'Estoy en primer grado.' }] },
         { gn: 'Jajotopáta', es: 'Despedirse', words: [w('Aguyje', 'Gracias', 'aguyje', ['A', 'guy', 'je']), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta', ['Ja', 'jo', 'to', 'pá', 'ta']), w('Pyhare porã', 'Buenas noches', 'pyhare')] }
       ] },
       { n: 2, gn: 'Achegety', es: 'El alfabeto: las vocales y el puso', nights: [
@@ -177,7 +179,8 @@ window.__tpRenamed = {};
       ] }
     ] },
 
-    /* ---------- 2.º grado · Ñandu Pysã: animals, food and needs are written; for L2, reading and writing count from here ---------- */
+    /* ---------- 2.º grado · Ñandu Pysã: animals, food, needs and the letters (k, ch, s, j, h, the tilde and the nasal
+       mark) are written; for L2, reading and writing count from here ---------- */
     g2: { units: [
       { n: 1, gn: 'Mymbakuéra', es: 'Los animales', nights: [
         { gn: 'Mymba ógape', es: 'Animales de la casa', words: [w('jagua', 'perro', 'jagua', ['ja', 'gua']), w('mbarakaja', 'gato', 'mbarakaja', ['mba', 'ra', 'ka', 'ja']), w('ryguasu', 'gallina', 'ryguasu', ['ry', 'gua', 'su']), w('ype', 'pato', 'ype', ['y', 'pe'])] },
@@ -197,19 +200,42 @@ window.__tpRenamed = {};
         { gn: 'Ejapyhy', es: 'Prestar algo', words: [w('mbogueha', 'borrador', 'mbogueha', ['mbo', 'gue', 'ha']), w('Ejapyhy', 'Tomá', 'ejapyhy', ['E', 'ja', 'py', 'hy']), w('Eiporu che haiha', 'Usá mi lápiz', 'haiha')],
           say: [{ gn: 'Aikotevẽ mbogueha.', es: 'Necesito un borrador.' }, { gn: 'Ejapyhy che mbogueha.', es: 'Tomá mi borrador.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!' }] }
       ] },
-      soon(4, 'Pundie', 'Las consonantes: ch, mb, nd, ng, nt, rr, g̃'),
+      /* the consonants a reader of Spanish writes or says otherwise, in the planning guide's 2.º grado weeks: k, ch
+         and s (week 16), j and h (week 19), then the tilde and the nasal mark (week 20). The letter game asks «¿Con
+         qué letra empieza?» on the first two nights and «¿Cuál está bien escrita?» on the third, with each night's
+         keys, rule and ask; the double letters (mb, nd, ng, nt, rr) and the g̃ are 3.º grado's («Pundiekõi») */
+      { n: 4, gn: 'Pundie', es: 'Consonantes, tilde y marca nasal', nights: [
+        { gn: 'K, ch ha s', es: 'Las letras k, ch y s', letters: 'start', keys: ['k', 'ch', 's'],
+          rule: { a: 'La ch suena casi «shhh», no como en castellano; la s, «sss»; y la k, como la c de «casa»: ', gn: 'kururu', b: ', «sapo».' }, ask: '¿Con qué letra empieza?',
+          words: [w('kuarahy', 'sol', 'kuarahy', ['kua', 'ra', 'hy']), w('kavaju', 'caballo', 'kavaju', ['ka', 'va', 'ju']), w('Chepytyvõ', 'Ayudame', 'pytyvõ', ['Che', 'py', 'ty', 'võ']), w('chipa', 'chipa', 'chipa', ['chi', 'pa']), w("sa'yju", 'amarillo', "c-sa'yju", ['sa', "'y", 'ju']), w("so'o", 'carne', "so'o", ['so', "'o"])],
+          say: [{ gn: "Kóva ha'e che sy.", es: 'Esta es mi mamá.' }, { gn: "Kóva ha'e che ru.", es: 'Este es mi papá.' }],
+          games: { all: ['meet', 'letters', 'say'] } },
+        { gn: 'J ha h', es: 'Las letras j y h', letters: 'start', keys: ['j', 'h', 'y'],
+          rule: { a: 'La h no es muda: suena como una j suave. La j, casi como la y de «yo». La y es vocal: ', gn: 'pyhare', b: ', «noche».' }, ask: '¿Con qué letra empieza?',
+          words: [w('jaguarete', 'yaguareté', 'jaguarete', ['ja', 'gua', 're', 'te']), w('jasy', 'luna', 'jasy', ['ja', 'sy']), w('hovy', 'azul', 'c-hovy', ['ho', 'vy']), w('haiha', 'lápiz', 'haiha', ['hai', 'ha']), w('ype', 'pato', 'ype', ['y', 'pe']), w('y', 'agua', 'y')],
+          say: [{ gn: "Hay'use.", es: 'Quiero tomar agua.' }, { gn: 'Héẽ, ejapyhy.', es: 'Sí, tomá.', who: 'irũ' }, { gn: 'Aguyje!', es: '¡Gracias!' }],
+          games: { all: ['meet', 'letters', 'say'] } },
+        { gn: 'Á ha ã', es: 'La tilde y la marca nasal', letters: 'marks', keys: ['´', '~'],
+          rule: { a: 'Si la voz no carga al final, lleva tilde (´): ', gn: 'Ikatúpa', b: '; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).' }, ask: '¿Cuál está bien escrita?',
+          words: [w('óga', 'casa', 'óga', ['ó', 'ga'], 'oga'), w("mbo'ehára", 'maestra, maestro', "mbo'ehára", ['mbo', "'e", 'há', 'ra'], "mbo'ehara"), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta', ['Ja', 'jo', 'to', 'pá', 'ta'], 'Jajotopata'), w('mokõi', 'dos', 'n2', ['mo', 'kõi'], 'mokoi'), w('morotĩ', 'blanco', 'c-morotĩ', ['mo', 'ro', 'tĩ'], 'moroti'), w('Iporã', 'Bien', 'iporã', ['I', 'po', 'rã'], 'Iporá')],
+          say: [{ gn: "Mba'éichapa?", es: '¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?' }],
+          games: { all: ['meet', 'letters', 'say'] } }
+      ] },
       soon(5, 'Moõpa?', 'Instrucciones: ubicar cosas e ir a un lugar'),
       soon(6, 'Purahéi ha kũjererã', 'Canciones, rimas y trabalenguas')
     ] },
 
-    /* ---------- 3.º to 9.º grado: their units, nights in preparation ---------- */
+    /* ---------- 3.º to 9.º grado: their units, nights in preparation ----------
+       3.º grado's follow its planning guide: instructions for objects and appliances (week E), stories: who, where,
+       when and what happened (weeks 6 and 11), the double letters and the g̃ («Digramas», «Digramas nasales»: weeks
+       12 and 19), the day (weeks 4, 14 and 16), legends, then poems, riddles and descriptions (weeks 7, 17 and 22) */
     g3: { units: [
-      soon(1, '', 'Instrucciones: usar objetos y aparatos'),
-      soon(2, "Mombe'u", 'Cuentos y fábulas'),
-      soon(3, "Mombe'ugua'u", 'Leyendas'),
-      soon(4, "Ñe'ẽpoty ha purahéi", 'Poesías y canciones'),
-      soon(5, '', 'Adivinanzas y trabalenguas'),
-      soon(6, '', 'Describir personas, animales y lugares')
+      soon(1, "Mba'éichapa ojeporu?", 'Instrucciones: usar objetos y aparatos'),
+      soon(2, "Mombe'u", 'Cuentos y fábulas: quién, dónde, cuándo y qué pasó'),
+      soon(3, 'Pundiekõi', 'Las letras dobles mb, nd, ng, nt y rr, y la g̃'),
+      soon(4, 'Che ára', 'Mi día: saludos, lo que hago, quiero y necesito'),
+      soon(5, "Mombe'ugua'u", 'Leyendas, también las del cielo guaraní'),
+      soon(6, "Ñe'ẽpoty ha maravichu", 'Poesías, adivinanzas y descripciones')
     ] },
     g4: { units: [
       soon(1, "Kuatiañe'ẽ", 'Cartas y esquelas'),

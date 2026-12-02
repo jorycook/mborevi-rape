@@ -40,9 +40,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">CÓMO SE DICEN</h2>
-<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El guaraní tiene seis vocales orales: a, e, i, o, u, y. La y no se dice como la i del castellano.</div>
-<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Con la marca nasal (~) la vocal suena por la nariz, como en <span lang="gn">akã</span>, «cabeza».</div>
-<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El puso es un cortecito en la voz, y se escribe con un apóstrofo, como en <span lang="gn">urukure'a</span>, «lechuza».</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra <span lang="gn">y</span>, «agua».</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La tilde nasal (~) marca una vocal nasal: al decirla, el aire sale también por la nariz, como en <span lang="gn">pytã</span>, «rojo». Cada vocal tiene su nasal: ã, ẽ, ĩ, õ, ũ, ỹ.</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El puso (') es una letra: un cortecito en la voz entre dos vocales. En <span lang="gn">mandi'o</span>, «mandioca», la voz se corta un instante antes de la o.</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La j suena parecido a la y de «yo», no como la jota: <span lang="gn">jagua</span>, «perro», suena casi «yaguá». La h no es muda: suena como una jota suave, y <span lang="gn">haiha</span>, «lápiz», suena casi «jaijá».</div>
 </section>
 
 <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
@@ -104,8 +105,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    then the others from the highest), each once, with its picture and what it means in Spanish. A word or line with a
    voice clip has a button that plays it (through the same voice the games use, so it follows the voice switch: while
    the voice is off the buttons go, and the screen says so); one whose clip is still waiting for a Guarani speaker's
-   approval says «sin voz todavía». Above them, three tips on saying them, in the words of the alphabet game: the y,
-   the nasal mark and the puso. The clips of a grade other than the one in play are asked for when the screen opens.
+   approval says «sin voz todavía». Above them, four tips on saying them, checked by the Guarani team like the
+   lessons: the y, the nasal mark, the puso, and the j and the h, each with a word of the app as its example (in a
+   Guarani span, so that a screen reader says it in Guarani). The clips of a grade other than the one in play are asked
+   for when the screen opens.
    On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2 played. */
 class Component extends DCLogic {
 constructor(props) {
