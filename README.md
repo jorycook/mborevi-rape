@@ -122,7 +122,8 @@ night. Each unit ends with its big star, a quiz.
   card and Back lead back to tonight's. A unit of another grade shows in its grade, and they lead back to tonight's in
   the grade in play, which stays the one kept.
 - **For grown-ups («Para grandes»).** The people icon on the path opens their screen only after a press-and-hold of
-  about a second and a half (its ring fills; letting go once it is full opens it; a tap says to hold it), so a child
+  about a second and a half (its ring fills; letting go once it is full opens it; a tap says to hold it; Enter or Space
+  held does the same, and a hold whose key is let go after the focus has moved on ends unopened), so a child
   does not land there by chance. It says what the program asks for and what the app does, how much of the grade is
   written yet (from the units' nights) and what is coming, the four abilities, the language of home (with the MEC
   model it is closest to), the voice switch, where the progress is kept, «Sobre Mborevi Rape» (not an official MEC
@@ -494,7 +495,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   answers nothing, a voice file late (in Meet, Build and Letters), stalled (also with the service worker in charge) or
   with a damaged clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's
   silent switch (simulated), the share tags, the grown-ups' press-and-hold (also held by touch, with the browser's own
-  Back, and with reduced motion), «Voz apagada» (a hold opens, a tap does not) and the crossed-out speakers, the
+  Back, with reduced motion, and by the keyboard, whose hold let go elsewhere opens nothing), «Voz apagada» (a hold
+  opens, filling its own ring, also with reduced motion; a tap does not) and the crossed-out speakers, the
   child's own grade and the sky's pick then «Jaha!», a grade still being written and everything written played, a unit
   reopened from the sky's sheet and Back from it (also a unit of another grade), the language of home changed from the
   grown-ups' screen, «Palabras para practicar», the iPhone advice (and that it covers nothing), and the newer games

@@ -1581,8 +1581,9 @@ async function pagesLike() {
   }
 
   // 38. the grown-ups' screen opens only after a press-and-hold on its icon: a tap says to hold it, a short press
-  //     does not open it, a hold opens it once let go; held by touch on a page whose first touch it is, the screen
-  //     still gets a history entry that the browser's own Back keeps (it returns to the path, then leaves)
+  //     does not open it, a hold opens it once let go (also with reduced motion, and Enter held); a hold begun with the
+  //     keyboard whose key is let go elsewhere ends unopened; held by touch on a page whose first touch it is, the
+  //     screen still gets a history entry that the browser's own Back keeps (it returns to the path, then leaves)
   {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await seeded(p, `const s = C.sample('g1', 'L2', 5); s.home = 'g1'; return s;`);
@@ -1607,6 +1608,22 @@ async function pagesLike() {
     await p.mouse.up(); await p.waitForTimeout(700);
     const st4 = await appState(p);
     check('…with reduced motion its ring is empty when pressed and fills a third at a time, and the hold still opens the screen', o1 === 151 && o2 > 0 && o2 < 151 && o3 === 0 && st4.screen === 'Grownups', [o1, o2, o3].join(' → ') + ' | ' + st4.screen);
+    /* the keyboard: a hold begun with Space whose key is let go elsewhere (Tab first, so the keyup lands on the next
+       control) ends there, unopened: it does not stay on, full, for the next tap to open the screen; Enter held on
+       the icon opens it */
+    await clickName(p, 'link', /Volver al camino/);
+    const ICON = '#frame a[aria-label^="Para grandes"]';
+    await p.locator(ICON).first().focus();
+    await p.keyboard.down(' '); await p.waitForTimeout(200); await p.keyboard.press('Tab'); await p.keyboard.up(' ');
+    await p.waitForTimeout(1700);
+    const t5 = await frameText(p);
+    await p.locator(ICON).first().click(); await p.waitForTimeout(600);
+    const st5 = await appState(p);
+    if (st5.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    await p.locator(ICON).first().focus();
+    await p.keyboard.down('Enter'); await p.waitForTimeout(1700); await p.keyboard.up('Enter'); await p.waitForTimeout(700);
+    const st6 = await appState(p);
+    check('…by the keyboard: a hold whose key is let go elsewhere (Tab first) ends unopened, and a tap after it does not open the screen; Enter held on the icon does', !/Soltá para abrir/.test(t5) && st5.screen === 'Main' && st6.screen === 'Grownups', (t5.match(/Soltá para abrir|Mantené apretado|Para grandes/) || [''])[0] + ', then a tap: ' + st5.screen + ' | Enter held: ' + st6.screen);
     await ctx.close();
     const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-ext-'));
     fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
@@ -1640,7 +1657,8 @@ async function pagesLike() {
 
   // 39. the voice turned off: the path says so with a chip, a second handle of the grown-ups' gate: a tap does not open
   //     their screen (it says to hold), a hold does (on a grade, or in a unit, played by ear their screen says a
-  //     grown-up must then say each word), and tonight's words show no speaker
+  //     grown-up must then say each word), filling the chip's own ring (a third at a time with reduced motion), Space
+  //     held on it too, and a hold whose key is let go elsewhere ends unopened; tonight's words show no speaker
   {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await seeded(p, `const s = C.sample('g1', 'L2', 5); s.voice = false; return s;`);
@@ -1663,9 +1681,53 @@ async function pagesLike() {
     await holdGrownups(p, 700, CHIP);
     const st1 = await appState(p);
     if (st1.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
-    await holdGrownups(p, 1700, CHIP);
+    /* the two rings, the chip's (a path 324 long around it) and the icon's (a circle 151 long): how much of each is
+       left to fill, and whether it shows */
+    const rings = () => p.evaluate(() => {
+      const at = (sel) => { const x = document.querySelector(sel); if (!x) return { off: null, o: null }; const cs = getComputedStyle(x); return { off: Math.round(parseFloat(cs.strokeDashoffset)), o: cs.opacity }; };
+      return { chip: at('#frame a[aria-label^="Voz apagada"] svg[width="142"] path'), icon: at('#frame a[aria-label^="Para grandes"] svg[width="52"] circle') };
+    });
+    const holdChip = async (times) => {
+      const r = await p.locator(CHIP).first().boundingBox();
+      await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await p.mouse.down();
+      const seen = [];
+      for (const ms of times) { await p.waitForTimeout(ms); seen.push(Object.assign(await rings(), { text: await frameText(p) })); }
+      await p.mouse.up(); await p.waitForTimeout(700);
+      return seen;
+    };
+    const [h1, h2] = await holdChip([300, 1300]);
     const st = await appState(p), t = await frameText(p);
-    check('…nor a short press; a hold of 1.5 s on it opens their screen, which says a grown-up must then say each word', st1.screen === 'Main' && st.screen === 'Grownups' && /un grande tiene que decir cada palabra en voz alta/.test(t), st1.screen + ' then ' + st.screen);
+    check('…nor a short press; held, the chip\'s own ring fills (the icon\'s stays off) and says «Soltá para abrir» once full; let go, their screen opens, which says a grown-up must then say each word',
+      st1.screen === 'Main' && h1.chip.o === '1' && h1.chip.off > 0 && h1.chip.off < 324 && h1.icon.o === '0' && h2.chip.off === 0 && /Soltá para abrir/.test(h2.text) &&
+      st.screen === 'Grownups' && /un grande tiene que decir cada palabra en voz alta/.test(t),
+      st1.screen + ' | chip ring ' + [h1.chip.off, h2.chip.off].join(' → ') + ' (shown ' + h1.chip.o + ', the icon\'s ' + h1.icon.o + ') | ' + st.screen);
+    /* with reduced motion the chip's ring does not slide: it is empty when pressed, then fills a third at a time */
+    await clickName(p, 'link', /Volver al camino/);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    const [q1, q2, q3] = await holdChip([250, 600, 750]);
+    const st2 = await appState(p);
+    check('…with reduced motion the chip\'s ring is empty when pressed and fills a third at a time, and the hold opens their screen',
+      q1.chip.off === 324 && q1.chip.o === '1' && q2.chip.off > 0 && q2.chip.off < 324 && q3.chip.off === 0 && st2.screen === 'Grownups',
+      [q1.chip.off, q2.chip.off, q3.chip.off].join(' → ') + ' | ' + st2.screen);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    /* the keyboard: a hold begun with Space whose key is let go elsewhere (Tab first) ends there, unopened, and a tap
+       after it does not open their screen; Space held on the chip does */
+    if (st2.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    await p.locator(CHIP).first().focus();
+    await p.keyboard.down(' '); await p.waitForTimeout(200); await p.keyboard.press('Tab'); await p.keyboard.up(' ');
+    await p.waitForTimeout(1700);
+    const k1 = Object.assign(await rings(), { text: await frameText(p) });
+    await p.locator(CHIP).first().click(); await p.waitForTimeout(600);
+    const st3 = await appState(p);
+    if (st3.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    await p.locator(CHIP).first().focus();
+    await p.keyboard.down(' '); await p.waitForTimeout(1700); await p.keyboard.up(' '); await p.waitForTimeout(700);
+    const st4 = await appState(p);
+    check('…by the keyboard: a hold whose key is let go elsewhere (Tab first) ends unopened, and a tap after it does not open their screen; Space held on the chip does',
+      !/Soltá para abrir/.test(k1.text) && k1.chip.o === '0' && st3.screen === 'Main' && st4.screen === 'Grownups',
+      (k1.text.match(/Soltá para abrir|Mantené apretado|Para grandes/) || [''])[0] + ' (ring shown ' + k1.chip.o + '), then a tap: ' + st3.screen + ' | Space held: ' + st4.screen);
+    if (st4.screen !== 'Grownups') await holdGrownups(p, 1700, CHIP);
     await clickName(p, 'button', /Voz sintética/);
     await clickName(p, 'link', /Volver al camino/);
     const after = await p.getByRole('link', { name: /Voz apagada/ }).count();
