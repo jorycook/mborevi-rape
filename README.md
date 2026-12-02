@@ -337,7 +337,10 @@ node tests/test-boards.js
 `test-boards.js` checks that the boards `index.html` asks for at once (`BOARDS`) are the boards `App.dc.html` imports,
 directly or through another board: a board added to the app must be added there too. It also checks that the order
 game's cards draw the story's scenes as `Story.dc.html` does (`Order.dc.html` repeats that art, smaller): the same
-scenes, drawing, stars and Milky Way.
+scenes, drawing, stars and Milky Way. And that `index.html`'s two descriptions (search results, a shared link) say
+what can be played as the lessons have it (each grade written in full by name, a grade written in part as «parte de»
+it, no count of units), that no screen calls the app «código abierto» while the repository has no licence, and that
+every page says it is UTF-8 within its first 1024 bytes.
 
 ```bash
 node tests/test-names.js

@@ -43,6 +43,39 @@ if (listed[0] !== 'App') problems.push('index.html should ask for App first: ' +
   const art = [/C\.starfield\('story'[^)]*\)/, /C\.chain\(\[\[\[-20[^;]*\]\]\)/, /C\.dust\(mw, 'story-mw'[^)]*\)\.a/, /\[\[40, 266\][^\n]*?\.join\(''\)/];
   art.forEach((re) => { const m = re.exec(story); if (!m || order.indexOf(m[0]) < 0) problems.push('Order.dc.html does not make ' + (m ? m[0].slice(0, 40) : re) + ' as Story.dc.html does'); });
 }
+/* index.html's two descriptions (the one search results show, and the one a shared link shows) say what can be played
+   as the lessons have it: each grade with all its units written by name, a grade with some written as «parte de» it,
+   no grade not written yet, and no count of units, which goes stale as units are written */
+{
+  global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
+  ['tp-sound.js', 'tp-course.js', 'tp-grades.js'].forEach((f) => require('../project/' + f));
+  const C = window.tpCourse;
+  [['description', /<meta name="description" content="([^"]*)"/], ['og:description', /<meta property="og:description" content="([^"]*)"/]].forEach(([name, re]) => {
+    const d = (re.exec(page) || [])[1] || '';
+    const played = d.split(/Ya se juegan? /)[1] || '';
+    if (!played) problems.push('index.html\'s ' + name + ' does not say what can be played: «' + d + '»');
+    if (/\bunidad/.test(d)) problems.push('index.html\'s ' + name + ' counts units, which goes stale: «' + d + '»');
+    C.ORDER().forEach((g) => {
+      const w = C.writtenUnits(g), label = C.meta(g).label, short = label.replace(' grado', '');
+      const named = played.indexOf(short) >= 0, part = played.indexOf('parte de ' + short) >= 0;
+      if (w.now.length && !w.soon.length && (!named || part)) problems.push('index.html\'s ' + name + ' does not say all of ' + label + ' can be played: «' + played + '»');
+      if (w.now.length && w.soon.length && !part) problems.push('index.html\'s ' + name + ' does not say part of ' + label + ' can be played: «' + played + '»');
+      if (!w.now.length && named) problems.push('index.html\'s ' + name + ' names ' + label + ', which is not written yet: «' + played + '»');
+    });
+  });
+}
+/* «código abierto» (open source) is a promise that others may reuse the code: no screen makes it while the repository
+   has no licence of its own (README, «Licences and credits») */
+if (!fs.readdirSync('.').some((f) => /^(LICEN[CS]E|COPYING)/i.test(f))) {
+  fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
+    if (/c[oó]digo abierto|open source/i.test(fs.readFileSync('project/' + f, 'utf8'))) problems.push(f + ' calls the app «código abierto», but the repository has no licence');
+  });
+}
+/* every page of the site says it is UTF-8 within its first 1024 bytes, where a browser looks: a server that sends no
+   charset (python's http.server, a local preview) would otherwise show «REVISIÃ³N» for «REVISIÓN» */
+['index.html', 'runtime/board.html', 'voces/voces.html'].concat(fs.readdirSync('project').filter((f) => /\.html$/.test(f)).map((f) => 'project/' + f)).forEach((f) => {
+  if (!/<meta charset="utf-8">/i.test(fs.readFileSync(f).slice(0, 1024).toString('latin1'))) problems.push(f + ' does not say it is UTF-8 within its first 1024 bytes');
+});
 console.log(listed.length + ' boards asked for at once; App shows ' + want.length);
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
