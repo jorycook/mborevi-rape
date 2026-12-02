@@ -377,7 +377,7 @@ const now = st.fix ? word : round.said;
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('yesno'); else act.go('Tonight'); };
 return {
-field: C.starfield('yesno', 390, 40, 760, 46),
+field: C.starfield('yesno', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
 dots: rounds.map((x, k) => ({
 bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent',

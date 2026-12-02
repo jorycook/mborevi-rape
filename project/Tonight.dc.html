@@ -205,7 +205,9 @@ starFill: done ? '#FFD34E' : on ? '#FFF3C4' : '#2E2272',
 starStroke: done || on ? '#3B2418' : '#9C8BF0',
 face: done ? 'M14.5 22q2.6-3.6 5.2 0M24.3 22q2.6-3.6 5.2 0M19 27.4q3 3 6 0' : 'M0 0',
 border: on ? '3px solid #3B2418' : done ? '2px solid #3B2418' : '2px solid #6E5FD0',
-bg: on ? '#FFD34E' : done ? '#FFF7EC' : 'rgba(255, 247, 236, 0.08)',
+/* a game still to play: the sky a little lighter, as a white of 8 % over it would show, but opaque, so that no star
+   shows through by its words */
+bg: on ? '#FFD34E' : done ? '#FFF7EC' : '#332771',
 shadow: on ? '0 4px 0 #3B2418' : 'none',
 ink: on || done ? '#2A1B3D' : '#E4DDFF',
 chipLine: on || done ? '#3B2418' : '#8F80E6',

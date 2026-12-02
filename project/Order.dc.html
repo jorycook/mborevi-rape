@@ -495,7 +495,7 @@ const filledDot = finished ? R - 1 : st.done ? r : r - 1;
    whose last round is put together while its end card is still to come) */
 this.leave = () => { if (finished || (st.done && r + 1 >= R)) act.finish('order'); else act.go('Tonight'); };
 return {
-field: C.starfield('order', 390, 40, 760, 46),
+field: C.starfield('order', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
 dots: P.rounds.map((x, k) => ({ bg: finished || k < r || (k === r && st.done) ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filledDot ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Ronda ' + Math.min(r + 1, R) + ' de ' + R,

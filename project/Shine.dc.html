@@ -154,12 +154,15 @@ const cx = p[0] * 3, cy = p[1] * 3;
 const SPARK = ['#FFD34E', '#FFC2D4', '#B8F0E0', '#FFF6DD'];
 const next = C.nextGrade(g);
 const nm = next ? C.meta(next) : null;
+const title = all ? fig.gn + ' omimbi!' : "Vy'apavẽ!";
 return {
-field: C.starfield('shine-' + g, 390, 30, 760, 80),
+/* no star on the kicker, the title and the two lines under it (a title of over 20 letters takes two lines): a dot by
+   a letter would read as one more mark */
+field: C.starfield('shine-' + g, 390, 30, 760, 80, [[24, 50, 366, Array.from(title).length > 20 ? 196 : 160]]),
 /* the grade in Spanish, then its Guarani name, marked as Guarani */
 kicker: (meta.gn ? meta.label + ' · ' : meta.label).toUpperCase(),
 kickerGn: (meta.gn || '').toUpperCase(),
-title: all ? fig.gn + ' omimbi!' : "Vy'apavẽ!",
+title,
 sub: all ? '¡Encendiste todas las estrellas de ' + fig.gn + '! Terminaste ' + meta.label + '.' : '¡Felicitaciones! Se encendió una estrella de ' + fig.gn + '.',
 fig,
 outlineInk: all ? '#FFE7A3' : '#B9A6FF',

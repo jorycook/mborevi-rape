@@ -126,7 +126,8 @@ if (act) { e.preventDefault(); act.go('Grade'); }
 /* Safari on an iPhone or iPad, outside the home-screen icon (navigator.standalone is false only there), on the site */
 const ios = !!(window.__tpSite && typeof navigator !== 'undefined' && navigator.standalone === false);
 return {
-field: C.starfield('welcome', 390, 30, 600, 72),
+/* no star on the title and the lines under it (with the iPhone note under them, the three stand higher) */
+field: C.starfield('welcome', 390, 30, 600, 72, [[20, ios ? 484 : 500, 370, 640]]),
 ios,
 /* the title at its height; with the note under it, the two stand above the button (12 px clear of it) */
 head: ios ? { top: 'auto', bottom: '172px' } : { top: '520px', bottom: 'auto' },

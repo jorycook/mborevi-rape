@@ -110,7 +110,9 @@ pick: () => this.setState({ pick: k })
 });
 const fromGrownups = !!(app && app.from === 'Grownups');
 return {
-field: C.starfield('home', 390, 40, 760, 46),
+/* no star on the title and the line under it, nor on the law's note under the options: a dot by a letter would read
+   as one more mark */
+field: C.starfield('home', 390, 40, 760, 46, [[16, 46, 374, 138], [16, 626, 374, 731]]),
 options,
 back: fromGrownups
 ? { href: 'Grownups.dc.html', aria: 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } } }

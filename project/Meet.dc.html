@@ -232,7 +232,7 @@ const filled = finished ? n - 1 : i - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star) */
 this.leave = () => { if (finished) act.finish('meet'); else act.go('Tonight'); };
 return {
-field: C.starfield('meet', 390, 40, 760, 46),
+field: C.starfield('meet', 390, 40, 760, 46, C.SKY_CLEAR),
 dots: words.map((x, k) => ({ bg: finished || k < i ? '#FFD34E' : k === i ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Palabra ' + (Math.min(i + 1, n)) + ' de ' + n,
 playing: !finished,

@@ -162,6 +162,9 @@
     }
     return { dots: dots || 'M0 0', sparks: sparks || 'M0 0', dim: dim || 'M0 0' };
   };
+  /* the boxes every game screen keeps clear of stars (390 × 844): its title, and what Mborevi'i says beside him at the
+     bottom (a word or a page, then up to three lines of Spanish); a dot by a letter would read as one more mark */
+  C.SKY_CLEAR = [[60, 46, 340, 92], [118, 700, 390, 806]];
   /* dust inside the Milky Way band: tiny dots scattered along the curve */
   C.dust = function (band, seed, count, spread) {
     var r = C.rng(seed), a = '', b = '';

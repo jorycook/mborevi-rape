@@ -310,7 +310,7 @@ const filled = finished ? n - 1 : r - 1;
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.done && r + 1 >= n)) act.finish('build'); else act.go('Tonight'); };
 return {
-field: C.starfield('build', 390, 40, 760, 46),
+field: C.starfield('build', 390, 40, 760, 46, C.SKY_CLEAR),
 dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Palabra ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,

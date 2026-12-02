@@ -134,7 +134,9 @@ o: ready ? 1 : 0.8
 };
 });
 return {
-field: C.starfield('ready-' + g, 390, 40, 760, 60),
+/* no star on the title (two lines for a long name) nor on the list of units, which comes lower or higher with the
+   figure's note: a dot by a letter would read as one more mark */
+field: C.starfield('ready-' + g, 390, 40, 760, 60, [[16, 58, 374, Array.from('Tu cielo: ' + fig.gn).length > 22 ? 190 : 150], [16, 512, 374, 747]]),
 /* the grade in Spanish, then its Guarani name, marked as Guarani */
 kicker: (meta.gn ? meta.label + ' · ' : meta.label).toUpperCase(),
 kickerGn: (meta.gn || '').toUpperCase(),

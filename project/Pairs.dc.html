@@ -304,7 +304,8 @@ const heardCard = st.heard >= 0 ? deck[st.heard] : null;
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (words.length > 0 && matched.length === deck.length)) act.finish('pairs'); else act.go('Tonight'); };
 return {
-field: C.starfield('pairs', 390, 40, 760, 46),
+/* the title, Mborevi'i's lines and the instruction under the title (one line) are kept clear of stars */
+field: C.starfield('pairs', 390, 40, 760, 46, C.SKY_CLEAR.concat([[16, 98, 374, 124]])),
 hint: sound ? 'Tocá dos estrellas: juntá cada sonido con su dibujo.' : oral ? 'Tocá dos estrellas: buscá dos dibujos iguales.' : 'Tocá dos estrellas: juntá cada dibujo con su palabra.',
 /* the mark that has just filled pops */
 marks: words.map((w, i) => ({ d: C.puffyD(10, 10.5, 8.6), fill: i < pairs ? '#FFD34E' : 'transparent', anim: i === pairs - 1 ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),

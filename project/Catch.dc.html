@@ -404,7 +404,7 @@ const got = finished ? n : Math.min(n, r + (st.landed ? 1 : 0));
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (caught && r + 1 >= n)) act.finish('catch'); else act.go('Tonight'); };
 return {
-field: C.starfield('catch', 390, 40, 760, 46),
+field: C.starfield('catch', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
 dots: P.rounds.map((x, k) => {
 const full = finished || k < r || (k === r && !!st.landed);

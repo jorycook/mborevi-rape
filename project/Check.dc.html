@@ -371,7 +371,7 @@ const filled = finished ? n - 1 : r - 1;
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.checked(first, n); else act.go('Main'); };
 return {
-field: C.starfield('check', 390, 40, 760, 60),
+field: C.starfield('check', 390, 40, 760, 60, C.SKY_CLEAR),
 unitLine: (unit.gn ? C.norm(unit.gn) : 'Unidad ' + unitN) + ' · ' + fig.gn,
 dots: words.map((x, k) => ({ star: C.puffyD(10, 10.5, 8.6), fill: finished || k < r ? '#FFD34E' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Pregunta ' + Math.min(r + 1, n) + ' de ' + n,

@@ -378,9 +378,10 @@ const filled = finished ? n - 1 : r - 1;
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('letters'); else act.go('Tonight'); };
 return {
-/* no star on the title and on the lines Mborevi'i says (where the word answered is written, two lines of Spanish at
-   most): a dot by a letter would read as one more mark, on the nights that teach the letters and their marks */
-field: C.starfield('letters', 390, 40, 760, 46, [[60, 46, 290, 92], [118, 725, 390, 800]]),
+/* no star on the title, on the lines Mborevi'i says (where the word answered is written) and behind the rule's
+   see-through panel (up to four lines of rule): a dot by a letter would read as one more mark, on the nights that
+   teach the letters and their marks */
+field: C.starfield('letters', 390, 40, 760, 46, C.SKY_CLEAR.concat([[16, 100, 374, 230]])),
 subtitle: R.sub,
 /* a mark on its own is a small glyph drawn high (´) or low (~): bigger, and moved to the middle of its box */
 strip: R.strip.map((t) => ({ t, bg: lit(t) ? '#B8F0E0' : '#FFE7A3', size: MARK_DY[t] ? '34px' : '19px', dy: MARK_DY[t] || '0' })),

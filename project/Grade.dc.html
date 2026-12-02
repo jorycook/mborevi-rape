@@ -132,7 +132,9 @@ sub: g.code === 'pre' ? 'escolar · ' + g.age : g.age,
 fig,
 discO: on ? 1 : 0.7,
 border: on ? '3px solid #3B2418' : written ? '2px solid #3B2418' : '2px dashed #8F80E6',
-bg: on ? '#FFD34E' : written ? '#FFF7EC' : 'rgba(255, 247, 236, 0.08)',
+/* a grade still being written: the sky a little lighter, as a white of 8 % over it would show, but opaque, so that
+   no star shows through by its name */
+bg: on ? '#FFD34E' : written ? '#FFF7EC' : '#2F2569',
 shadow: on ? '0 4px 0 #3B2418' : 'none',
 ink: on || written ? '#2A1B3D' : '#E4DDFF',
 pressed: on ? 'true' : 'false',
@@ -156,7 +158,9 @@ soon: !!written,
 written
 };
 return {
-field: C.starfield('grade', 390, 40, 760, 46),
+/* no star on the title and the lines under it, nor on the labels of the cycles: a dot by a letter would read as one
+   more mark */
+field: C.starfield('grade', 390, 40, 760, 46, [[16, 46, 374, 156], [16, 159, 200, 179], [16, 249, 200, 269], [16, 339, 200, 359], [16, 429, 200, 449]]),
 groups, sel,
 selLabel: m.label,
 toWelcome: (e) => { if (act) { e.preventDefault(); act.go('Welcome'); } },
