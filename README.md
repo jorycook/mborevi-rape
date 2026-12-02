@@ -64,9 +64,10 @@ night. Each unit ends with its big star, a quiz.
   speaker meanwhile does the same. A word with no voice clip yet is never asked by ear: the listening games, the
   speaking game and the letter game choose among the words that have one (`window.__tpVoiced`, written from the clip
   files by `tools/audio/voiced.js`), and a dialogue by ear keeps only its lines that have one; the speaking, building
-  and letter games show their listen button only on a line or word that has one, and the building game never writes a
-  word before it is built. `tests/unvoiced.json` lists the words of nights played by ear that still have none (held
-  clips that a Guarani speaker has to approve).
+  and letter games show their listen button only on a line or word that has one and while the voice is on (the letter
+  game played by ear crosses it out instead), and the building game never writes a word before it is built.
+  `tests/unvoiced.json` lists the words of nights played by ear that still have none (held clips that a Guarani
+  speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
   answer is one miss, and nothing is lost. The
@@ -120,8 +121,12 @@ night. Each unit ends with its big star, a quiz.
   para practicar»: the words and dialogue lines of the nights played, latest unit first, with their meaning and a
   button that plays the clip (a word still waiting for approval says «sin voz todavía»), and four tips on saying
   them (the y, the nasal mark, the puso, the j and the h). While the voice is off, the path shows «Voz apagada» (a tap
-  opens the grown-ups' screen), tonight's words show no speaker, and in the games the listen buttons' speaker is
-  crossed out (a tap shows the word written, for a grown-up to say).
+  opens the grown-ups' screen) and tonight's words show no speaker. In the night's first game, the listening games
+  (Pick and its place game, the catch, ¿sí o no?, the pairs), the story, the big star and the letter game played by
+  ear, the listen buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (the story's
+  page is written already, for a grown-up to read aloud). The speaking, building and order games, and the letter game
+  for a child who reads, hide theirs: the speaking game's line is written, the order game writes each page as its card
+  goes in, and a word written before it is built or answered would give the answer away.
 
 ## Play it online
 
@@ -387,7 +392,8 @@ round is put together; with the voice off, each page written as its card goes in
 leave («Ikatúpa hay'u?», «Ikatúpa akaru?») as Pick, the big star and the catch game deal them, on every track: the
 same thing wished is always beside them, and YesNo never names it for them. A double tap on a wrong key of the
 building game, or on the wrong answer of ¿sí o no?, is one miss (the key that goes there rings only after a second),
-and the word built is praised with its meaning quoted.
+and the word built is praised with its meaning quoted. The letter game with the voice off: by ear, its speaker is
+crossed out and a tap writes the round's word in Mborevi'i's line; for a child who reads, it is not there.
 
 ```bash
 node tests/test-place.js

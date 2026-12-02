@@ -428,6 +428,33 @@ let doubles = 0;
   timers.length = 0;
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss');
+/* The letter game with the voice off: by ear (1.º grado with Guarani as a second language) its speaker is there,
+   crossed out, and a tap writes the round's word in Mborevi'i's line until the round is answered, for a grown-up to
+   say it aloud; for a child who reads it is not there (the written word would give the answer away) */
+let quietLetters = 0;
+for (const [track, oral] of [['L2', true], ['L1', false]]) {
+  const list = C.sessions('g1');
+  list.forEach((s, at) => {
+    if (s.kind !== 'night' || !C.gamesFor(s, track).includes('letters') || C.isOral(s, track) !== oral) return;
+    window.__tpSalt = '';
+    const c = new B.Letters({ app: C.view(Object.assign(C.sample('g1', track, at), { cur: s.id, game: 'letters', voice: false })), act });
+    let v = c.renderVals();
+    for (let i = 0; i < 20 && !v.finished; i++) {
+      const w = v.word, where = s.id + ' ' + track + ' letters, voice off, «' + w.gn + '»';
+      if (oral) {
+        quietLetters++;
+        if (!v.canHear || v.noHear || v.wave.mute !== 1 || v.wave.arcs !== 0 || !/^Voz apagada/.test(v.listenAria)) problems.push(where + ': no crossed-out speaker');
+        if (v.say.gn === w.gn) problems.push(where + ': the word is written before the speaker is tapped');
+        v.listen(); v = c.renderVals();
+        if (v.say.gn !== w.gn || !/^Voz apagada/.test(v.say.es)) problems.push(where + ': the crossed-out speaker writes «' + v.say.gn + '», not the word');
+      } else if (v.canHear || !v.noHear) problems.push(where + ': a speaker shows for a child who reads, with the voice off');
+      now += 1000; v.keys.forEach((k) => k.tap()); flush(); v = c.renderVals();
+    }
+    if (!v.finished) problems.push(s.id + ' ' + track + ' letters, voice off: not finished');
+  });
+}
+if (!quietLetters) problems.push('no letter game by ear with the voice off: the check found nothing to check');
+
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

@@ -92,7 +92,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 15px; font-weight: 800; color: #5C4E86; visibility: {{ glossVis }}">{{ word.es }}</div>
 <sc-if value="{{ canHear }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; flex-shrink: 0">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">Ehendu</span>
 <span style="font-size: 13px; font-weight: 800; color: #2A1B3D">Escuchá</span>
 </button>
@@ -169,7 +169,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    by ear with fewer than two). For a child who reads, a word with no voice yet has no «Ehendu» (a written stand-in
    would give the answer away), nor has any word while the voice is off, and its place stays empty so that the keys
    do not move: such a round is read (in «Pundie», kavaju, chipa, so'o and jasy, whose clips the voice cannot say
-   right). A word whose clip is still on its way (a slow line) plays when it comes, if its round is still open. The
+   right). By ear with the voice off the speaker is there, crossed out, and a tap writes the word in Mborevi'i's line
+   until the round is answered, for a grown-up to say it aloud (the grown-ups' screen asks them to): a child who
+   matches shapes may find the letter asked in it, which is still better than a word nobody can say. A word whose
+   clip is still on its way (a slow line) plays when it comes, if its round is still open. The
    rounds come in a new order at every play (the letter keys stay in their order, and the two spellings come in a new
    order each round), and the rule above them never shows a word of the night. Letters are counted as a reader sees
    them: mb, nd, ch and the puso are one letter each. A screen reader hears the word spelled, with the empty space, and
@@ -205,7 +208,7 @@ puso: { sub: "El puso ( ' )", strip: ["'"], rule: { a: 'El puso es un cortecito 
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { r: 0, bad: null, miss: 0, tried: [], right: false, finished: false, first: 0, missed: false, said: false, voiced: false };
+this.state = { r: 0, bad: null, miss: 0, tried: [], right: false, finished: false, first: 0, missed: false, said: false, voiced: false, wrote: -1 };
 this.timers = [];
 /* mixed into every seed: a new game at every play, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
@@ -302,6 +305,9 @@ const key = 'w:' + C.fold(w.gn);
    is on */
 const voiced = !!w.gn && C.voiced(w) && app.voice !== false;
 const listen = () => { this.heardIn = id; C.listen(this, key); };
+/* by ear with the voice off: the speaker crossed out, which writes the word in his line (wrote: this round) */
+const quiet = !!s && C.isOral(s, app.track || 'L2') && app.voice === false;
+const wrote = quiet && st.wrote === r && !right;
 const replay = () => { if (voiced) listen(); };
 this.roundId = id;
 this.listenNow = replay;
@@ -396,19 +402,20 @@ word: w,
 glossVis: start && !right ? 'hidden' : 'visible',
 /* each word's picture comes in (a and b take turns, so that it does again at the next word) */
 picAnim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
-listen,
+listen: quiet ? () => { if (!this.state.right && !this.state.finished) this.setState({ wrote: r }); } : listen,
 /* the word itself is not in the label: a screen reader would say the answer (its first letter, its marks) */
-listenAria: 'Ehendu: escuchá la palabra',
-/* a word with no voice yet has no «Ehendu», and keeps its place: the keys stay where the child found them */
-canHear: voiced, noHear: !voiced,
-wave: { arcs: talk ? 0 : 1, bars: talk ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+listenAria: quiet ? 'Voz apagada: mostrar la palabra escrita' : 'Ehendu: escuchá la palabra',
+/* a word with no voice yet has no «Ehendu», and keeps its place: the keys stay where the child found them (by ear with
+   the voice off, the crossed-out speaker is there) */
+canHear: voiced || quiet, noHear: !voiced && !quiet,
+wave: { arcs: talk || quiet ? 0 : 1, bars: talk ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 talk,
 tilesMode: !spelt,
 tiles,
 tilesAria: right ? w.gn : 'La palabra, letra por letra: ' + letters.map((l, k) => (k === gap ? 'espacio vacío' : l === "'" ? 'puso' : l)).join(', '),
 ask: R.ask,
 keys,
-say: right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: mirá bien la palabra.' } : { gn: "Ehecha porã", es: 'Mirá bien. ' + R.ask },
+say: right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: mirá bien la palabra.' } : wrote ? { gn: w.gn, es: 'Voz apagada: un grande dice la palabra en voz alta.' } : { gn: "Ehecha porã", es: 'Mirá bien. ' + R.ask },
 pose: finished || right ? 'happy' : st.bad != null ? 'oops' : st.said ? 'listen' : 'stand',
 doneLine: st.first + ' de ' + n + ' a la primera.',
 fresh: !again,
