@@ -12,9 +12,10 @@ const only = process.argv.slice(2);
 const SIZES = [[360, 560], [390, 664]];
 /* the screens visited in each window, through the App's own handlers (as a tap would), from 1.º grado with unit 1
    lit; 'Sky+units' is the sky with its sheet of units open («Jugar otra vez»), whose stars a child taps; a game is
-   opened on its night (GAMES), as from tonight's list */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Sky', 'Sky+units', 'Tonight', 'Grownups', 'Words', 'Order'];
-const GAMES = { Order: ['g1u08n3', 'order'] };
+   opened on its night (GAMES), as from tonight's list: the order game, and the games with a listen button under the
+   picture, each on a round whose word has a clip (the same game at every run) */
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Sky', 'Sky+units', 'Tonight', 'Grownups', 'Words', 'Order', 'Meet', 'Letters', 'Build', 'Say', 'Story'];
+const GAMES = { Order: ['g1u08n3', 'order'], Meet: ['g1u06n1', 'meet'], Letters: ['g1u02n1', 'letters'], Build: ['g1u05n2', 'build'], Say: ['g1u06n3', 'say'], Story: ['g1u08n3', 'story'] };
 const APP = `(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
   if (!k) return null; const stack = [el[k].stateNode.current]; const seen = new Set();
   while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n);
@@ -79,6 +80,7 @@ const MEASURE = `(() => {
       await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 5); st.home = 'g1'; C.store(st); });
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+      await p.evaluate(() => { window.__tpSalt = ''; });
       for (const screen of SCREENS) {
         if (GAMES[screen]) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.open(${JSON.stringify(GAMES[screen][0])}, ${JSON.stringify(GAMES[screen][1])}); })()`);
         else await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.go(${JSON.stringify(screen.split('+')[0])}); })()`);

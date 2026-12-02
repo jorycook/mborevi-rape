@@ -91,14 +91,14 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 <div style="font-size: 15px; font-weight: 800; color: #5C4E86; visibility: {{ glossVis }}">{{ word.es }}</div>
 <sc-if value="{{ canHear }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="height: 56px; box-sizing: border-box; padding: 0 20px; border-radius: 28px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; flex-shrink: 0">
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; flex-shrink: 0">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">Ehendu</span>
 <span style="font-size: 13px; font-weight: 800; color: #2A1B3D">Escuchá</span>
 </button>
 </sc-if>
 <sc-if value="{{ noHear }}" hint-placeholder-val="{{ false }}">
-<div aria-hidden="true" style="height: 56px; flex-shrink: 0"></div>
+<div aria-hidden="true" style="height: 64px; flex-shrink: 0"></div>
 </sc-if>
 <sc-if value="{{ tilesMode }}" hint-placeholder-val="{{ true }}">
 <div role="img" aria-label="{{ tilesAria }}" style="display: flex; gap: 4px; flex-wrap: nowrap; justify-content: center">

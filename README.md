@@ -426,7 +426,8 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
 - `node tools/render/render-one.js Home.dc.html` takes a screenshot of one board.
 - `node tools/render/overflow.js` reports anything a board clips; then, in two phone windows smaller than the drawing
   (360×560 and 390×664), each screen's scale, its smallest text and the controls whose tap area is under 64 px of the
-  drawing (the screens around the path, and the order game on 1.º grado's story night).
+  drawing (the screens around the path, the order game on 1.º grado's story night, and the games with a listen button
+  under the picture: Meet, Letters, Build, Say and Story).
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page. Both exit with code 1 when the walk stops
   (or cannot start) or the page throws an error.
