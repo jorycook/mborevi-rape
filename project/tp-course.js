@@ -396,16 +396,23 @@
     };
     document.addEventListener('visibilitychange', back);
   };
-  /* The words the alphabet game (Letters) asks on a night of the alphabet unit, in the night's mode (data.letters:
-     'first', 'nasal' or 'puso'): «¿con qué vocal empieza?» asks only the words that start with a vowel, and by ear
-     (oral) only the words that can be heard, since a word with no voice would be a guess there. */
+  /* The words the alphabet game (Letters) asks on a letter night, in the night's mode (data.letters): 'first', 'nasal'
+     and 'puso' in 1.º grado's alphabet unit, 'start' and 'marks' in 2.º grado's «Pundie». «¿Con qué vocal empieza?»
+     asks only the words that start with a vowel, «¿Con qué letra empieza?» only those whose first letter (ch is one)
+     is one of the night's keys, and «¿Cuál está bien escrita?» on the tilde and the nasal mark only those written
+     beside a wrong spelling (data.words[].wrong). By ear (oral) only the words that can be heard, since a word with no
+     voice would be a guess there. */
   var VOWELS = ['a', 'e', 'i', 'o', 'u', 'y'];
   var PLAIN = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y' };
   C.letterWords = function (s, oral) {
     var n = (s && s.data) || {};
     var mode = n.letters || 'first';
+    var keys = n.keys || [];
     return (n.words || []).map(C.word).filter(function (w) {
-      if (mode === 'first') { var l = (C.letters(w.gn)[0] || '').toLowerCase(); if (VOWELS.indexOf(PLAIN[l] || l) < 0) return false; }
+      var l = (C.letters(w.gn)[0] || '').toLowerCase();
+      if (mode === 'first' && VOWELS.indexOf(PLAIN[l] || l) < 0) return false;
+      if (mode === 'start' && keys.indexOf(PLAIN[l] || l) < 0) return false;
+      if (mode === 'marks' && !(w.wrong && w.wrong !== w.gn)) return false;
       return !oral || C.voiced(w);
     });
   };
