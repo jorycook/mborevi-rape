@@ -433,6 +433,14 @@ repository (there is no `package.json`); from its root, this gets it, and the Ch
 npm install --no-save playwright@1.63.0 && npx playwright install chromium
 ```
 
+GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
+`test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js` and `runlogic.js` on every board,
+the voice check's tests (`tools/audio/test_make_sound.py`), then, in Chromium, `test-clips.js` and a night played
+through the site's start page (`SITE=1 tools/render/walk-site.js`). `tools/render/site-checks.js` (about twenty minutes)
+runs there on demand: Actions, «CI», «Run workflow», with its box ticked. Canvas parity cannot run there, since the
+canvas's runtime is not in the repository. The workflow publishes nothing: GitHub Pages serves the branch as it is, so a
+check that fails never keeps the site from going live.
+
 ## Previewing locally
 
 Serve the repository and open it in a browser:

@@ -1,0 +1,77 @@
+# The checks, on every push (main's too) and every pull request, and on demand: the app's logic in Node (every
+# tests/test-*.js but test-clips.js, which has its own step), the voice check's tests, then a browser: every voice clip
+# decoded, and a night played through the site's start page. Canvas parity cannot run here (the canvas's runtime is not
+# in the repository). tools/render/site-checks.js (about twenty minutes) runs on demand: Actions, «CI», «Run
+# workflow», with it ticked. GitHub Pages publishes the site from the branch itself («Deploy from a branch»), not from
+# this workflow, so a check that fails never keeps the site from going live.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      site_checks:
+        description: Also run tools/render/site-checks.js (about twenty minutes)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # bash with -eo pipefail (GitHub's default shell has no pipefail): a command that fails inside a pipe, as the walk
+    # piped through tee, fails its step
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # the whole history: site-checks.js reads the lessons as they were before the alphabet unit moved (check 14)
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: The app's logic, in Node (each test exits 1 on a problem)
+        run: |
+          for t in tests/test-*.js; do
+            if [ "$t" != tests/test-clips.js ]; then echo "== $t"; node "$t"; fi
+          done
+          node tools/audio/voiced.js --check
+          for track in L1 L2 BI; do
+            for grade in pre g1 g2; do QUIET=1 node tests/flow-test.js "$track" "$grade"; done
+          done
+          node tests/flow-test2.js
+          for board in project/*.dc.html; do node tests/runlogic.js "$board"; done
+
+      - name: The voice check (no models needed)
+        run: python3 tools/audio/test_make_sound.py
+
+      - name: A browser (Playwright's Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Every voice clip decodes
+        run: node tests/test-clips.js
+
+      - name: A night played through the site's start page (walk-site.js exits 1 on a stop or a page error)
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8766/index.html > /dev/null && break; sleep 1; done
+          SITE=1 node tools/render/walk-site.js | tee walk.log
+          if grep -E '^(stopped|pageerror)' walk.log; then echo 'the walk did not get through'; exit 1; fi
+
+      - name: What the site adds (tools/render/site-checks.js)
+        if: ${{ inputs.site_checks }}
+        run: node tools/render/site-checks.js
