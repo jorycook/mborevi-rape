@@ -260,11 +260,15 @@ tf: used ? 'scale(.86)' : 'none',
 opacity: used ? 0.25 : 1,
 /* a and b take turns, so that a second wrong tap shakes again */
 anim: bad ? 'tp-shake-' + (st.miss % 2 ? 'a' : 'b') + ' 420ms ease-out' : 'none',
-/* a tap reads the round as it is when it comes: one after the word is built, or on a key used, does nothing */
+/* a tap reads the round as it is when it comes: one after the word is built, or on a key used, does nothing; nor
+   does a second tap on a key that has just missed, with no other tap between (a double tap is one miss, so that one
+   slip of the finger does not ring the key that goes there) */
 tap: () => {
 const now = this.state;
 if (now.finished || now.done || now.r !== r || now.used.indexOf(j) >= 0) return;
+if (this.missed && this.missed.j === j && this.missed.r === r && Date.now() - this.missed.at < 450) return;
 if (k.t === low(w.syl[now.got.length])) {
+this.missed = null;
 const g2 = now.got.concat([w.syl[now.got.length]]);
 const complete = g2.length === w.syl.length;
 this.beep('right');
@@ -283,6 +287,7 @@ else this.setState({ finished: true, said: false, voiced: false });
 this.beep('wrong');
 C.say(C.VOICE.again);
 const m = now.miss + 1;
+this.missed = { j, r, at: Date.now() };
 this.setState({ bad: j, miss: m, boxMiss: now.boxMiss + 1 });
 this.timers.push(setTimeout(() => { if (this.state.miss === m) this.setState({ bad: null }); }, 700));
 /* the word again once «Eha'ã jey» has been said, if the round is still open */

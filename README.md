@@ -68,7 +68,8 @@ night. Each unit ends with its big star, a quiz.
   word before it is built. `tests/unvoiced.json` lists the words of nights played by ear that still have none (held
   clips that a Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
-  letter games, the key that goes next rings; in the order game, the card that comes next); nothing is lost. The
+  letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
+  answer is one miss, and nothing is lost. The
   other pictures are words the child has met (tonight's first), and never two drawings that look alike. A request for
   permission is asked beside the same thing wished, the difference 2.º grado's «Aikotevẽ» teaches: «Ikatúpa hay'u?» (a
   raised hand and a glass) beside «Hay'use» (a drop of water).
@@ -384,7 +385,9 @@ end card's star given once (by Back on it too), and none when the game is played
 checks what Mborevi'i says: his question once as the game opens, each page as its card goes in, and «Iporãite!» once a
 round is put together; with the voice off, each page written as its card goes in. It also plays the rounds that ask
 leave («Ikatúpa hay'u?», «Ikatúpa akaru?») as Pick, the big star and the catch game deal them, on every track: the
-same thing wished is always beside them, and YesNo never names it for them.
+same thing wished is always beside them, and YesNo never names it for them. A double tap on a wrong key of the
+building game, or on the wrong answer of ¿sí o no?, is one miss (the key that goes there rings only after a second),
+and the word built is praised with its meaning quoted.
 
 ```bash
 node tests/test-place.js

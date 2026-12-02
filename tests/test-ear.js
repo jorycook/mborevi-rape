@@ -23,7 +23,7 @@ global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {};
 const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; global.clearTimeout = () => {};
 const flush = () => { let n = 0; while (timers.length && n++ < 10000) timers.shift()(); };
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
-const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order') };
+const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order'), Build: load('Build') };
 let now = 1e12; Date.now = () => now;
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
 const SALTS = 8;
@@ -385,6 +385,49 @@ let contrasts = 0;
   if (!contrasts) problems.push('no round asks a request for permission (C.CONTRAST): the check found nothing to check');
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished');
+/* A double tap on a wrong answer is one miss, as in the order game: one slip of the finger does not ring the key that
+   goes there (Build) nor make the other answer glow (YesNo); a second tap on another key in between, or one after the
+   double tap's moment, is a miss of its own */
+let doubles = 0;
+{
+  window.__tpSalt = '';
+  for (const g of C.ORDER()) {
+    const list = C.sessions(g);
+    const at = list.findIndex((x) => x.kind === 'night' && C.gamesFor(x, 'L1').includes('build'));
+    if (at < 0) continue;
+    const s = list[at];
+    const c = new B.Build({ app: C.view(Object.assign(C.sample(g, 'L1', at), { cur: s.id, game: 'build' })), act });
+    let v = c.renderVals();
+    const want = String(v.word.syl[0]).toLowerCase();
+    const wrong = v.keys.findIndex((k) => k.t !== want);
+    if (wrong < 0) continue;
+    doubles++;
+    now += 1000; v.keys[wrong].tap(); now += 70; c.renderVals().keys[wrong].tap();
+    v = c.renderVals();
+    if (c.state.boxMiss !== 1 || v.keys.some((k) => k.hint)) problems.push(s.id + ' L1 build: a double tap on «' + v.keys[wrong].t + '» counts ' + c.state.boxMiss + ' misses' + (v.keys.some((k) => k.hint) ? ', and a key rings' : ''));
+    now += 1000; v.keys[wrong].tap(); v = c.renderVals();
+    if (c.state.boxMiss !== 2 || !v.keys.some((k) => k.hint)) problems.push(s.id + ' L1 build: a second miss later (' + c.state.boxMiss + ' counted) does not ring the key that goes there');
+    /* the word built: Mborevi'i praises, then gives its meaning quoted (bare, a gloss would read as his own words) */
+    v.word.syl.forEach((t, i) => { now += 1000; const k = c.renderVals().keys.findIndex((x, j) => x.t === String(t).toLowerCase() && c.state.used.indexOf(j) < 0); if (k >= 0) c.renderVals().keys[k].tap(); });
+    v = c.renderVals();
+    if (!c.state.done || v.say.es !== '¡Muy bien! «' + v.word.es + '».') problems.push(s.id + ' L1 build: the word built, Mborevi\'i says «' + v.say.es + '», not its meaning quoted');
+    c.componentWillUnmount();
+    timers.length = 0;
+  }
+  const s = C.session('preu01n3');
+  const app = C.view(Object.assign(C.sample('pre', 'L2', C.sessions('pre').findIndex((x) => x.id === s.id)), { cur: s.id, game: 'yesno' }));
+  const y = new B.YesNo({ app, act });
+  const round = y.plan()[0];
+  y.state = Object.assign({}, y.state, { heard: true });
+  const k = round.right ? 1 : 0;
+  doubles++;
+  now += 1000; y.answer(k); now += 70; y.answer(k);
+  if (y.state.miss !== 1) problems.push('preu01n3 L2 yesno: a double tap on the wrong answer counts ' + y.state.miss + ' misses');
+  now += 1000; y.answer(k);
+  if (y.state.miss !== 2) problems.push('preu01n3 L2 yesno: a second miss later counts ' + y.state.miss + ' misses, not 2');
+  timers.length = 0;
+}
+
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

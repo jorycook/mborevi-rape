@@ -284,8 +284,9 @@ this.setState({ nudge: true, nudged: true });
 }
 return { played, ms };
 }
-/* k: 0 «Héẽ», 1 «Nahániri». The state is read when the tap comes: a tap after the right one does nothing, and a tap
-   before he has named the picture is not an answer yet: he names it now */
+/* k: 0 «Héẽ», 1 «Nahániri». The state is read when the tap comes: a tap after the right one does nothing, a tap
+   before he has named the picture is not an answer yet: he names it now; and a second tap on the answer that has just
+   missed, with no other tap between, is the same slip (a double tap is one miss) */
 answer(k) {
 const C = window.tpCourse;
 const S = window.tpSound;
@@ -294,6 +295,8 @@ const r = st.r;
 const round = this.plan()[r];
 if (!round || st.right || st.finished) return;
 if (!st.heard) { this.speak(r); return; }
+if (this.missed && this.missed.k === k && this.missed.r === r && Date.now() - this.missed.at < 450) return;
+this.missed = null;
 if ((k === 0) === round.right) {
 this.beep('right');
 const first = st.first + (st.miss === 0 ? 1 : 0);
@@ -320,6 +323,7 @@ return;
 this.beep('wrong');
 C.say(C.VOICE.again);
 const miss = st.miss + 1;
+this.missed = { k, r, at: Date.now() };
 this.setState({ miss, nudge: false });
 this.later(() => {
 const now = this.state;
