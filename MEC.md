@@ -226,6 +226,12 @@ It comes right after «Tembi'u» (food), whose words it uses, and it builds on 1
 picture (a toilet) and the gloss say where. The room itself is called by the Spanish loanword «baño», even in written
 Guarani, and Guarani spelling has no b.
 
+**Asking leave, told apart.** Night 2's requests have pictures of their own, a raised hand beside the glass or the
+plate, and the games that ask them (the night's «Emoñe'ẽ ha eiporavo» or catch game, and the big star) show beside
+each the same thing wished on night 1: «Ikatúpa hay'u?» beside «Hay'use», «Ikatúpa akaru?» beside «Akaruse». A child
+who catches only the water or the food does not find the answer: «solicitar permiso» is told apart from saying what
+one wants.
+
 **How the Guarani was checked.** The same way as 1.º grado's unit:
 
 - two drafts, a merge;

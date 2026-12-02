@@ -69,7 +69,9 @@ night. Each unit ends with its big star, a quiz.
   clips that a Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings; in the order game, the card that comes next); nothing is lost. The
-  other pictures are words the child has met (tonight's first), and never two drawings that look alike.
+  other pictures are words the child has met (tonight's first), and never two drawings that look alike. A request for
+  permission is asked beside the same thing wished, the difference 2.º grado's «Aikotevẽ» teaches: «Ikatúpa hay'u?» (a
+  raised hand and a glass) beside «Hay'use» (a drop of water).
 - **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys, the rule shown
   above them (with an example that is not a word of the night) and its question. On «¿Con qué letra empieza?» the
   keys are the night's letters in their order (ch is one key) and the Spanish under the picture waits for the right
@@ -347,8 +349,9 @@ node tests/test-keyframes.js
 still without a voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and
 that no round puts look-alike pictures side by side (against a list of its own, so a group taken out of
 `C.LOOKALIKE` is caught), nor a scene beside a picture it shows (the dog beside the bed, and the dog), while no
-contrast a lesson teaches is kept apart (the open and the closed door). It checks 1.º grado's order too: the alphabet
-unit second, nothing to read before it on any track, progress kept from before the move still on the same lessons,
+contrast a lesson teaches is kept apart (the open and the closed door), and that a request for permission is asked
+beside the same thing wished (`C.CONTRAST`). It checks 1.º grado's order too: the alphabet unit second, nothing to
+read before it on any track, progress kept from before the move still on the same lessons,
 and the tapir walking past steps already done
 once the moved unit's big star lights; that BI builds words as often as L2; that how a night was played (by ear or
 reading) is kept with it and counted by it; that the letter game is never given by ear with fewer than two words
@@ -378,7 +381,9 @@ pages in a row in a round, the story's first and last page in a round, never dea
 speaker only on a page with a clip; a double tap on a wrong card is one miss, two misses make the right card ring; the
 end card's star given once (by Back on it too), and none when the game is played again. With its clips there, it
 checks what Mborevi'i says: his question once as the game opens, each page as its card goes in, and «Iporãite!» once a
-round is put together; with the voice off, each page written as its card goes in.
+round is put together; with the voice off, each page written as its card goes in. It also plays the rounds that ask
+leave («Ikatúpa hay'u?», «Ikatúpa akaru?») as Pick, the big star and the catch game deal them, on every track: the
+same thing wished is always beside them, and YesNo never names it for them.
 
 ```bash
 node tests/test-place.js

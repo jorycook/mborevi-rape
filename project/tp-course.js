@@ -572,9 +572,17 @@
     return false;
   }
   C.alike = alike;
+  /* A request for permission and the same thing wished, which the lessons teach apart (2.º grado's «Aikotevẽ»: night 1
+     says what one wants, «Hay'use», a drop of water; night 2 asks leave, «Ikatúpa hay'u?», a raised hand and a glass):
+     a round that asks the request shows the wish beside it, so that a child who catches only «y'u» or «karu» does not
+     find the answer, and must hear «Ikatúpa». Never the other way round: beside «Hay'use», the raised hand with a glass
+     could be read as «quiero agua» too (by picture key: the request's, then the wish's) */
+  C.CONTRAST = { 'ikatu-y': 'y', 'ikatu-karu': 'karu' };
   /* Taken in bands, each shuffled with the seed: the words met tonight (night: its number in the unit), then the
      unit's earlier nights, then the grade's earlier units, and only if still short the nights and units to come, so
-     that a child is mostly asked to tell apart words already met. opts.voiced keeps only words that can be heard. */
+     that a child is mostly asked to tell apart words already met. opts.voiced keeps only words that can be heard.
+     opts.contrast (the games where the child picks a picture for what is said: Pick, the big star, the catch game)
+     puts first the word a lesson contrasts with this one (C.CONTRAST), when the child has met it. */
   C.distractors = function (word, g, unitN, n, seed, night, opts) {
     opts = opts || {};
     var bands = [[], [], [], []];
@@ -588,6 +596,18 @@
     var target = bare(word.gn), tpic = word.picKey || (typeof word.pic === 'string' ? word.pic : '') || word.gn;
     seen['p:' + tpic] = 1;
     seen['w:' + target] = 1;
+    var pair = opts.contrast && C.CONTRAST[tpic];
+    if (pair) {
+      /* the first word met with that picture: tonight's, then the unit's earlier nights', then the earlier units' */
+      bands[0].concat(bands[1], bands[2]).some(function (w) {
+        var t = bare(w.gn);
+        if ((w.pic || w.gn) !== pair || seen['w:' + t] || within(t, target) || within(target, t) || alike(pair, tpic)) return false;
+        if (opts.voiced && !C.voiced(w)) return false;
+        seen['p:' + pair] = 1; seen['w:' + t] = 1;
+        out.push(w);
+        return true;
+      });
+    }
     bands.forEach(function (band, bi) {
       var cands = [];
       band.forEach(function (w) {

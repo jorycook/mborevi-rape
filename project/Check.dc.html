@@ -285,12 +285,13 @@ const read = !!s && !oral && (track === 'L1' || r % 2 === 1 || !C.voiced(target)
 this.endLine = C.VOICE.big;
 const finished = st.finished || n === 0;
 const sid = s ? s.id : '';
-/* the other pictures: the unit's last night first, then its earlier ones, never two that look alike; for a word
-   brought back from an earlier unit, that unit's, so that it is not the one picture from elsewhere among this unit's */
+/* the other pictures: the unit's last night first, then its earlier ones, never two that look alike (beside a request
+   for permission, the same thing wished first: tpCourse.CONTRAST); for a word brought back from an earlier unit, that
+   unit's, so that it is not the one picture from elsewhere among this unit's */
 const from = target.review && target.unitN ? C.unit(g, target.unitN) : null;
 const opts = n ? C.shuffle([target].concat(from
-? C.distractors(target, g, from.n, 2, sid + r + salt, (from.nights || []).length)
-: C.distractors(target, g, unitN, 2, sid + r + salt, (unit.nights || []).length)), sid + 'co' + r + salt) : [];
+? C.distractors(target, g, from.n, 2, sid + r + salt, (from.nights || []).length, { contrast: true })
+: C.distractors(target, g, unitN, 2, sid + r + salt, (unit.nights || []).length, { contrast: true })), sid + 'co' + r + salt) : [];
 const key = 'w:' + C.fold(target.gn);
 const id = finished ? '' : sid + ':' + r;
 const listen = () => { this.heardIn = id; C.listen(this, key); };

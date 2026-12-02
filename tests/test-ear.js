@@ -9,10 +9,11 @@
    one picture from elsewhere among this unit's). Say's «Ehendu» shows only on a line that has a clip, on every night,
    and «Upéi» does not go from working to waiting while a line's clip is still on its way. The order game of the story
    nights is played too, on every track (playOrder, below: a card's speaker only on a page with a clip), once with its
-   clips there (what Mborevi'i says, in order) and once with the voice off (each page written as its card goes in).
-   Fails on a round that asks a word with no clip, on a round to read where a word could be heard, on a game with no
-   round at all, on a big star that does not mix as it should, and on an order game that does not deal, say or end as
-   it should. */
+   clips there (what Mborevi'i says, in order) and once with the voice off (each page written as its card goes in). A
+   request for permission is asked beside the same thing wished, as Pick, the big star and the catch game deal it, and
+   YesNo never names the wish for it. Fails on a round that asks a word with no clip, on a round to read where a word
+   could be heard, on a game with no round at all, on a big star that does not mix as it should, on an order game that
+   does not deal, say or end as it should, and on a request for permission asked without its wish. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -340,6 +341,50 @@ for (const g of C.ORDER()) {
   Object.assign(S, was);
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end');
+/* A request for permission, as the boards deal it on every track: Pick (by ear and to read), the big star and the
+   catch game show the same thing wished beside it (tpCourse.CONTRAST: «Hay'use», a drop of water, beside «Ikatúpa
+   hay'u?»), so that catching «y'u» alone does not find it; YesNo never names the wish for the request's picture,
+   which the raised hand with a glass would fit too */
+let contrasts = 0;
+{
+  const want = C.CONTRAST || {};
+  const list = C.sessions('g2');
+  const at = (id) => list.findIndex((x) => x.id === id);
+  const asked = (s, track, game, target, keys) => {
+    const pair = want[target];
+    if (!pair) return;
+    contrasts++;
+    if (keys.indexOf(pair) < 0) bad(s, track, game, 'asks «' + target + '» without «' + pair + '» beside it: ' + keys.join(', '));
+  };
+  for (const track of ['L1', 'L2', 'BI']) {
+    for (let k = 0; k < SALTS; k++) {
+      window.__tpSalt = 'contrast' + k;
+      const s = C.session('g2u03n2'), sc = C.session('g2u03c');
+      ['pick', 'read'].forEach((game) => {
+        const c = new B.Pick({ app: C.view(Object.assign(C.sample('g2', track, at(s.id)), { cur: s.id, game })), act });
+        for (let r = 0; r < (s.data.words || []).length; r++) {
+          c.state = Object.assign({}, c.state, { r });
+          const v = c.renderVals();
+          asked(s, track, game, v.target.picKey, v.options.map((o) => o.key));
+        }
+      });
+      const app = C.view(Object.assign(C.sample('g2', track, at(s.id)), { cur: s.id, game: 'catch' }));
+      new B.Catch({ app, act }).plan(app).rounds.forEach((R) => asked(s, track, 'catch', R.target.picKey, R.stars.filter(Boolean).map((x) => x.picKey)));
+      const ch = new B.Check({ app: C.view(Object.assign(C.sample('g2', track, at(sc.id)), { cur: sc.id })), act });
+      for (let r = 0; r < ROUNDS; r++) {
+        ch.state = Object.assign({}, ch.state, { r });
+        const v = ch.renderVals();
+        asked(sc, track, 'check', v.target.picKey, v.options.map((o) => o.key));
+      }
+      new B.YesNo({ app: C.view(Object.assign(C.sample('g2', track, at(s.id)), { cur: s.id, game: 'yesno' })), act }).plan().forEach((q) => {
+        if (!q.right && want[q.word.picKey] && q.said.picKey === want[q.word.picKey]) bad(s, track, 'yesno', 'names «' + q.said.gn + '», the wish, for the picture of «' + q.word.gn + '»');
+      });
+    }
+  }
+  window.__tpSalt = '';
+  if (!contrasts) problems.push('no round asks a request for permission (C.CONTRAST): the check found nothing to check');
+}
+
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

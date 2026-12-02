@@ -160,8 +160,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    turns mint and Mborevi'i jumps («Iporãite!»; in a round to read he says the word instead, when it has a clip), and
    the next round comes once that is over. Not yet: the card
    shakes, Mborevi'i is surprised for a moment, «Eha'ã jey» (try again), then the word again; after two misses the
-   right card glows. The round goes on: nothing is lost. The other pictures are tonight's words first, never two
-   that look alike. A new game at every play (the order of the rounds, the other pictures), the same during it.
+   right card glows. The round goes on: nothing is lost. The other pictures are tonight's words first (beside a
+   request for permission, the same thing wished: tpCourse.CONTRAST), never two that look alike. A new game at every
+   play (the order of the rounds, the other pictures), the same during it.
    A right picture tapped before its word was heard says the word first, and the next round comes after it. Where a
    clip is missing or the voice is off, Mborevi'i shows the word in his bubble instead. At the end, a star
    (a game played again keeps the one it had); the end is announced and the button to go on takes the focus.
@@ -257,7 +258,7 @@ this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const read = mode === 'read' || !C.voiced(target);
 /* the pictures: the target among two others, or in the place game its scene among the same things placed otherwise */
 const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
-: C.shuffle([target].concat(C.distractors(target, s.grade, s.unit, 2, s.id + r + salt, s.night)), s.id + 'o' + r + salt);
+: C.shuffle([target].concat(C.distractors(target, s.grade, s.unit, 2, s.id + r + salt, s.night, { contrast: true })), s.id + 'o' + r + salt);
 /* two pictures (near or far) are drawn bigger, side by side */
 const two = opts.length === 2;
 const key = 'w:' + C.fold(target.gn);

@@ -124,6 +124,29 @@ Object.keys(window.__tpPics).filter((k) => parts(k).length).forEach((k) => parts
 [["eipe'a", 'okẽ'], ['y', 'ikatu-y'], ['karu', 'ikatu-karu'], ['ikatu-y', 'ikatu-karu'], ['jagua@near@mborevi', 'jagua@far@mborevi'], ['aranduka@on@apyka', 'mbarakaja@under@apyka']].forEach(([a, b]) => {
   if (C.alike(a, b) || GROUPS.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0)) problems.push('«' + a + '» and «' + b + '», a contrast a lesson teaches, are kept apart as look-alikes');
 });
+/* a request for permission is shown beside the same thing wished, which the lesson teaches apart from it, in the
+   games where the child picks a picture (opts.contrast), once the wish has been met: tonight, on an earlier night of
+   the unit or in an earlier unit. The pairs are written here too, so that one taken out of C.CONTRAST is caught; a
+   wish is never given its request in turn (beside «Hay'use», the raised hand with a glass would be right too) */
+const CONTRAST = [['ikatu-y', 'y'], ['ikatu-karu', 'karu']];
+CONTRAST.forEach(([ask, wish]) => { if ((C.CONTRAST || {})[ask] !== wish) problems.push('C.CONTRAST no longer shows «' + wish + '» beside «' + ask + '»'); });
+Object.keys(C.CONTRAST || {}).forEach((k) => { if (C.CONTRAST[C.CONTRAST[k]]) problems.push('C.CONTRAST gives the wish «' + C.CONTRAST[k] + '» its request in turn'); });
+C.ORDER().forEach((g) => C.units(g).forEach((u) => {
+  const met = (n) => C.units(g).filter((x) => x.n < u.n).concat([u]).reduce((a, x) => a.concat(...(x.nights || []).filter((nt, k) => x.n < u.n || k < n).map((nt) => nt.words || [])), []);
+  (u.nights || []).forEach((nt, k) => (nt.words || []).forEach((w0) => {
+    const pair = CONTRAST.find((q) => q[0] === w0.pic);
+    if (!pair) return;
+    const w = C.word(w0);
+    /* on its night, and in the unit's big star (dealt from its last night) */
+    [[k + 1, 'night ' + (k + 1)], [(u.nights || []).length, 'big star']].forEach(([night, where]) => {
+      if (!met(night).some((x) => x.pic === pair[1])) return;
+      ['', 'a', 'b', 'c'].forEach((salt) => {
+        const keys = C.distractors(w, g, u.n, 2, g + u.n + where + salt, night, { contrast: true }).map((o) => o.picKey);
+        if (keys.indexOf(pair[1]) < 0) problems.push(g + ' unit ' + u.n + ' ' + where + ': «' + w.gn + '» is asked without «' + pair[1] + '» beside it: ' + keys.join(', '));
+      });
+    });
+  }));
+}));
 nights.forEach((s) => {
   const words = (s.data.words || []).map(C.word);
   words.forEach((w, r) => {

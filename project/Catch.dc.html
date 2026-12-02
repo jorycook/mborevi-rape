@@ -185,7 +185,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    small star lands in the jar. A star that is not the one shakes and dims for the round, Mborevi'i is surprised,
    «Eha'ã jey», and the word comes again; after two misses the right star rings. Nothing is lost.
    One round per word of the night (by ear: the words that can be heard), one per picture, three at least; the other
-   stars are tonight's words first, and never two pictures that look alike. After the last star the jar jumps, then a
+   stars are tonight's words first (beside a request for permission, the same thing wished: tpCourse.CONTRAST), and
+   never two pictures that look alike. After the last star the jar jumps, then a
    star (a game played again keeps the one it had), and the button to go on takes the focus.
    The motion is CSS only: each star floats on an inner wrapper and flies on its outer one with a transform transition,
    and the next round puts every wrapper back with no transition, so nothing flies back. Nothing is drawn frame by
@@ -262,7 +263,7 @@ list.push(pool.filter((w) => w.picKey !== prev.picKey)[0] || pool[0]);
 }
 let before = -1;
 const rounds = list.map((target, r) => {
-const others = C.distractors(target, s.grade, s.unit, many - 1, s.id + 'c' + r + salt, s.night);
+const others = C.distractors(target, s.grade, s.unit, many - 1, s.id + 'c' + r + salt, s.night, { contrast: true });
 const rnd = C.rng(s.id + 'z' + r + salt);
 let tz = Math.floor(rnd() * many);
 if (tz === before) tz = (tz + 1 + Math.floor(rnd() * (many - 1))) % many;
