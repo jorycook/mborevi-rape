@@ -231,6 +231,64 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   ['g1u02n1', 'g1u02n2'].forEach((id) => { if (!C.gamesFor(C.session(id), 'L2').includes('letters')) problems.push(id + ' L2: the vowels night lost its letter game: ' + C.gamesFor(C.session(id), 'L2').join('+')); });
 }
 
+/* ---------- 2.º grado's «Pundie»: the letter nights that carry their own keys, rule and ask ----------
+   «¿Con qué letra empieza?» (start): every word starts with one of the keys (ch is one letter) and every key starts a
+   word; «¿Cuál está bien escrita?» (marks): every word has a wrong spelling that is the same word with its tilde or
+   nasal mark changed. The rule's example is never a word of its night, every word is a round, the nights are read
+   on every track with their dialogue, and every string is NFC with the ASCII puso (the ´ of the marks night's keys
+   and rule is the tilde shown, not a puso) */
+{
+  const ACUTE = /[áéíóúýÁÉÍÓÚÝ]/, NASAL = /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/, PUSO_LIKE = /[’‘ʼ´`ʹʻ]/;
+  /* a spelling with its tilde and nasal marks taken off: óga and oga → oga; Iporã and Iporá → Ipora */
+  const bare = (t) => t.normalize('NFD').replace(/[\u0301\u0303]/g, '').normalize('NFC');
+  const u = C.unit('g2', 4);
+  const modes = ((u && u.nights) || []).map((n) => n.letters).join(',');
+  if (!u || u.gn !== 'Pundie' || modes !== 'start,start,marks') problems.push('2.º grado unit 4 is not «Pundie» with two «¿Con qué letra empieza?» nights and one «¿Cuál está bien escrita?»: ' + (u && u.gn) + ' ' + modes);
+  const lettered = [].concat(...C.ORDER().map((g) => C.sessions(g))).filter((s) => s.kind === 'night' && s.ready && /^(start|marks)$/.test(s.data.letters || ''));
+  lettered.forEach((s) => {
+    const n = s.data, keys = n.keys || [], words = n.words || [], rule = n.rule || {};
+    const at = s.id + ' (' + n.letters + ')';
+    if (!keys.length || !rule.gn || !n.ask) problems.push(at + ': no keys, rule example or ask for the letter game');
+    if (words.some((w) => C.fold(w.gn) === C.fold(rule.gn || ''))) problems.push(at + ': the rule\'s example «' + rule.gn + '» is a word asked that night');
+    if (n.letters === 'start') {
+      const firsts = words.map((w) => (C.letters(w.gn)[0] || '').toLowerCase());
+      words.forEach((w, i) => { if (keys.indexOf(firsts[i]) < 0) problems.push(at + ': «' + w.gn + '» starts with «' + firsts[i] + '», not one of the keys ' + keys.join(' ')); });
+      keys.forEach((k) => { if (firsts.indexOf(k) < 0) problems.push(at + ': the key «' + k + '» starts no word of the night'); });
+    } else {
+      if (keys.join(' ') !== '´ ~') problems.push(at + ': the keys shown are ' + keys.join(' ') + ', not the tilde and the nasal mark');
+      words.forEach((w) => {
+        if (!w.wrong || w.wrong === w.gn) problems.push(at + ': «' + w.gn + '» has no wrong spelling beside it');
+        else if (bare(w.wrong) !== bare(w.gn)) problems.push(at + ': «' + w.wrong + '» is not «' + w.gn + '» with a tilde or nasal mark changed');
+        else if (ACUTE.test(w.gn) === ACUTE.test(w.wrong) && NASAL.test(w.gn) === NASAL.test(w.wrong)) problems.push(at + ': «' + w.wrong + '» has the same marks as «' + w.gn + '»');
+      });
+    }
+    if (C.letterWords(s, false).length !== words.length) problems.push(at + ': the letter game asks ' + C.letterWords(s, false).length + ' of the night\'s ' + words.length + ' words');
+    ['L1', 'L2', 'BI'].forEach((t) => {
+      const gs = C.gamesFor(s, t).join('+');
+      if (C.isOral(s, t) || gs !== 'meet+letters+say' || !(n.say || []).length) problems.push(at + ' ' + t + ': ' + (C.isOral(s, t) ? 'by ear, ' : '') + gs + ' (meet, the letter game and the dialogue, read)');
+    });
+    const gn = [n.gn, rule.gn].concat(...words.map((w) => [w.gn, w.wrong || ''].concat(w.syl || [])), (n.say || []).map((l) => l.gn));
+    const es = [n.es, n.ask, rule.a, rule.b].concat(words.map((w) => w.es), (n.say || []).map((l) => l.es));
+    gn.concat(es, keys, [u.gn, u.es]).forEach((t) => { if (typeof t !== 'string' || t.normalize('NFC') !== t) problems.push(at + ': «' + t + '» is not an NFC string'); });
+    gn.concat(es.filter((t) => !(n.letters === 'marks' && (t === rule.a || t === rule.b)))).forEach((t) => { if (PUSO_LIKE.test(t || '')) problems.push(at + ': «' + t + '» has a puso (or an accent) that is not the ASCII \''); });
+  });
+  if (lettered.length < 3) problems.push('only ' + lettered.length + ' letter nights carry their own keys («Pundie» has three)');
+}
+
+/* ---------- 1.º grado: the grade among the personal data (name, age and grade, Priorización item 5) ----------
+   «Che réra»'s card «Aime mbo'esyry peteĩhápe» (the school's picture) comes right after the age, and its dialogue
+   ends with Mborevi'i's question and the child's answer, which shares the card's clip: unit 1 is played by ear */
+{
+  const s = C.sessions('g1').find((x) => x.unit === 1 && x.night === 2);
+  const words = (s && s.data.words) || [], say = (s && s.data.say) || [];
+  const at = words.findIndex((w) => w.gn === "Aime mbo'esyry peteĩhápe");
+  const card = words[at] || {};
+  if (at < 0 || at !== words.findIndex((w) => w.gn === 'Aguereko poteĩ ary') + 1 || card.pic !== "mbo'ehao" || card.syl) problems.push('1.º grado «Che réra»: the grade card is not right after the age, with the school\'s picture: ' + words.map((w) => w.gn).join(' | '));
+  const q = say[say.length - 2] || {}, a = say[say.length - 1] || {};
+  if (q.gn !== "Mba'e mbo'esyrýpepa reime?" || q.who !== 'mborevi' || a.gn !== "Aime mbo'esyry peteĩhápe." || a.who) problems.push('1.º grado «Che réra»: the dialogue does not end with the grade question and its answer: ' + say.map((l) => l.gn).join(' | '));
+  if (C.fold(a.gn || '') !== C.fold(card.gn || '') || !C.voiced(card) || !C.voiced(q)) problems.push('1.º grado «Che réra»: the grade card, its question and its answer cannot all be heard (one clip for the card and the answer)');
+}
+
 /* ---------- the big star's review words: from the grade's earlier units that are lit, by ear only those heard ---------- */
 {
   if (C.REVIEW(1) !== 0 || C.REVIEW(2) !== 1 || C.REVIEW(3) !== 2 || C.REVIEW(8) !== 2) problems.push('C.REVIEW: ' + [1, 2, 3, 8].map(C.REVIEW).join(','));

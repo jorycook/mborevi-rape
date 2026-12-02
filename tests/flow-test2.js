@@ -78,3 +78,65 @@ play('L1', 'pre', 'preu03n3', 'yesno');
 play('L2', 'g1', 'g1u06n3', 'yesno');
 play('L2', 'g1', 'g1u03n2', 'catch');
 play('L1', 'g1', 'g1u03n2', 'catch');
+/* 2.º grado's letter nights («Pundie»): «¿Con qué letra empieza?» twice, then «¿Cuál está bien escrita?» */
+play('L2', 'g2', 'g2u04n1', 'letters');
+play('BI', 'g2', 'g2u04n2', 'letters');
+play('L1', 'g2', 'g2u04n3', 'letters');
+
+/* The same nights round by round, as the board deals them, over a few plays: «¿Con qué letra empieza?» shows the
+   night's keys in their order and they are the keys, the space is the first letter and the right key is that letter
+   (ch is one), and the Spanish under the picture waits for it; «¿Cuál está bien escrita?» offers exactly the word
+   and its wrong spelling, each said with the marks that tell them apart, with no tiles, and the right key is the
+   word, not always on the same side. Every word is asked once a play; the misses come first, and after two the right
+   key rings. */
+const ACUTE = /[áéíóúýÁÉÍÓÚÝ]/, NASAL = /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/;
+const Letters = load('Letters');
+function letterRounds(track, grade, id) {
+  const s = C.session(id), n = s.data;
+  const sides = new Set();
+  ['', 'a', 'b', 'c'].forEach((salt) => {
+    window.__tpSalt = salt;
+    const st = Object.assign(C.sample(grade, track, C.sessions(grade).findIndex((x) => x.id === id)), { cur: id, game: 'letters' });
+    const c = new Letters({ app: C.view(st), act });
+    let v = c.renderVals();
+    const asked = [];
+    for (let i = 0; i < 20 && !v.finished; i++) {
+      const w = v.word, where = track + ' ' + id + ' «' + w.gn + '»';
+      asked.push(w.gn);
+      const strip = v.strip.map((x) => x.t), keys = v.keys.map((k) => k.t);
+      if (strip.join(' ') !== n.keys.join(' ') || v.subtitle !== n.es || v.ask !== n.ask || v.rule.gn !== n.rule.gn) problems.push(where + ': the strip, title, ask or rule are not the night\'s: ' + strip.join(' ') + ' | ' + v.subtitle + ' | ' + v.ask);
+      let want;
+      if (n.letters === 'start') {
+        want = (C.letters(w.gn)[0] || '').toLowerCase();
+        if (keys.join(' ') !== n.keys.join(' ')) problems.push(where + ': the keys are ' + keys.join(' ') + ', not the night\'s');
+        if (!v.tilesMode || v.tiles[0].t !== '' || v.tiles.slice(1).some((x) => !x.t)) problems.push(where + ': the space is not the first letter: ' + v.tiles.map((x) => x.t || '_').join(''));
+        if (v.glossVis !== 'hidden') problems.push(where + ': the Spanish «' + w.es + '» shows before the right key');
+      } else {
+        want = w.gn;
+        sides.add(keys.indexOf(w.gn));
+        if (keys.length !== 2 || keys.slice().sort().join('|') !== [w.gn, w.wrong].sort().join('|')) problems.push(where + ': offers ' + keys.join(', ') + ', not the word and «' + w.wrong + '»');
+        if (v.tilesMode) problems.push(where + ': tiles on «¿Cuál está bien escrita?»');
+        v.keys.forEach((k, j) => {
+          const o = keys[1 - j] || '';
+          const said = [['tilde', ACUTE], ['marca nasal', NASAL]].filter((m) => m[1].test(k.t) !== m[1].test(o));
+          if (!said.length || k.aria.indexOf('Se escribe ' + k.t + ', ') !== 0 || said.some((m) => k.aria.indexOf((m[1].test(k.t) ? 'con ' : 'sin ') + m[0]) < 0)) problems.push(where + ': the key «' + k.t + '» is said «' + k.aria + '»');
+        });
+      }
+      /* the wrong keys first: each shakes and stays out of play; after two misses the right key rings */
+      const right = v.keys.findIndex((k) => k.t === want);
+      v.keys.forEach((k, j) => { if (j !== right) { k.tap(); flush(); } });
+      v = c.renderVals();
+      if (c.state.right || right < 0 || v.keys.some((k, j) => j !== right && k.off !== 'true') || (v.keys.length > 2) !== !!v.keys[right].hint) problems.push(where + ': after the wrong keys, the right key «' + want + '» is ' + (right < 0 ? 'missing' : (v.keys[right].hint ? '' : 'not ') + 'ringing'));
+      if (right >= 0) v.keys[right].tap();
+      v = c.renderVals();
+      if (!c.state.right) problems.push(where + ': «' + want + '» is not the right key');
+      if (v.glossVis !== 'visible' || (n.letters === 'start' && v.tiles[0].t !== C.letters(w.gn)[0])) problems.push(where + ': after the right key, the Spanish or the letter does not show');
+      flush(); v = c.renderVals();
+    }
+    if (!v.finished || asked.length !== n.words.length || new Set(asked).size !== asked.length) problems.push(track + ' ' + id + ' salt «' + salt + '»: asked ' + asked.join(', ') + (v.finished ? '' : ' and did not finish'));
+  });
+  if (n.letters === 'marks' && sides.size < 2) problems.push(track + ' ' + id + ': the right spelling is always on the same side');
+  window.__tpSalt = '';
+  console.log(track, id, 'Letters round by round (' + n.letters + '): checked');
+}
+['L1', 'L2', 'BI'].forEach((t) => ['g2u04n1', 'g2u04n2', 'g2u04n3'].forEach((id) => letterRounds(t, 'g2', id)));

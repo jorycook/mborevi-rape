@@ -78,9 +78,9 @@ The Priorización curricular 2021 agrees:
   p. 54). From 2.º grado the L2 track reads and writes too.
 - Every track trains all four abilities, as the Programa lists them for each proposal (pp. 28, 30, 31). In particular
   the L1 track, which reads and writes from 1.º grado, also speaks: it says the dialogues of the units that have them
-  («Ikatúpa?» in 1.º grado, «Aikotevẽ» in 2.º grado). It listens in each night's first game and in the sky story;
-  the listening games for single words are left to the other tracks, since a child who speaks Guarani at home already
-  knows those words by ear.
+  («Ikatúpa?» in 1.º grado, «Aikotevẽ» and «Pundie» in 2.º grado). It listens in each night's first game and in the
+  sky story; the listening games for single words are left to the other tracks, since a child who speaks Guarani at
+  home already knows those words by ear.
 
 ### Who decides the track
 
@@ -106,10 +106,13 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | Grownups, the TCL line | Programa p. 31; Jornada Escolar Extendida draft |
 | Preescolar, «Lo que pide el programa» | Ley 1264/98, art. 31; Programa p. 31 |
 | 1.º grado, «Lo que pide el programa» | Programa pp. 28, 30, 49. Priorización items 4–5 (p. 26), 10 and 14 (p. 27), 16–17 (p. 28). Planning guide weeks 4 and 12, and weeks 16 and 19 (p. 55) for «las consonantes» |
+| 1.º grado, «En la app»: «dice su nombre, su edad y su grado» | Priorización item 5 (p. 26); planning guide week 5 (p. 52) |
 | 2.º grado, «Lo que pide el programa» | Priorización p. 23 (mother tongue), p. 26 (the 2.º grado scope), item 3 (p. 26), item 12 (p. 27), items 16–17 (p. 28). Planning guide week 12 («Abecedario», p. 61) |
+| 2.º grado, unit 4 («Pundie») and «aprende las letras k, ch, s, j y h, la tilde y la marca nasal» | Planning guide, 2.º grado weeks 16 and 19 (p. 62) and 20 (p. 63); Priorización items 19–20 (p. 28) |
 | 3.º grado, «Lo que pide el programa» | Priorización p. 23 (mother-tongue scope and item 4), p. 24 (item 9), p. 26 (L2 scope and item 3), item 6 and item 11 (p. 27) |
+| 3.º grado, the six units of its outline | Planning guide, 3.º grado: week E (p. 64), weeks 4, 6 and 7 (pp. 65–66), 11 and 12 (p. 67), 14, 16 and 17 (p. 68), 19 (p. 69) and 22 (p. 70); Priorización items 3, 6, 7, 11, 14 (pp. 26–27) and 16–17 (p. 28) |
 | 4.º–6.º grado, «Lo que pide el programa» | Priorización, the 2.º ciclo Guarani scope of each grade, p. 45 (written in Guarani) |
-| Units of 2.º grado 4–5 and of 3.º grado 1 | Priorización item 3 (p. 26) and item 7 (p. 27); «kũjererã» is the document's own word (item 11, p. 46) |
+| Units of 2.º grado 5–6 and of 3.º grado 1 | Priorización item 3 (p. 26) and item 7 (p. 27); «kũjererã» is the document's own word (item 11, p. 46) |
 
 The full check of the Priorización is in `docs/mec-check.json`. Three agents read the document independently, a judge
 gave a verdict on each statement, and a fourth agent challenged each verdict.
@@ -126,11 +129,12 @@ gave a verdict on each statement, and a fourth agent challenged each verdict.
   the children of each grade (Programa p. 28) while the app asks about the child's home. It now says the path is like
   one of the MEC's three models, and names the Propuesta closest to each option.
 - **1.º grado, the consonants.** The planning guide has «Las consonantes orales» (week 16) and «Las consonantes nasales»
-  (week 19, p. 55) in 1.º grado; the Temas under «Lo que pide el programa» now name them. The app leaves them to 2.º
-  grado, unit 4 («Pundie»), which is still being written; «En la app» names only the vowels.
+  (week 19, p. 55) in 1.º grado; the Temas under «Lo que pide el programa» now name them. The app leaves the
+  consonants to 2.º grado, unit 4 («Pundie», see «Added: the letters in 2.º grado»); «En la app» of 1.º grado names
+  only the vowels.
 - **«En la app» of 2.º grado** says only what is written, and «Pronto:» for the units still being written, built from
   the units' nights so that it changes as they are written; «frases cortas» is gone until such phrases are in the app.
-  The grade card of the setup and Grownups say «Ya se juegan las unidades 1 a 3; las unidades 4 a 6 se están
+  The grade card of the setup and Grownups say «Ya se juegan las unidades 1 a 4; las unidades 5 y 6 se están
   escribiendo», and for a grade with nothing written yet «Este grado todavía se está escribiendo: esto es lo que va a
   tener».
 - **Vowels for L2.** L2 1.º grado now plays the letter game in the two vowel nights.
@@ -242,6 +246,96 @@ All three passed every string unchanged; the record is `docs/g2-unit3-check.json
   listening page for a person to confirm. The teacher's «Héẽ, ikatu.» is held there: none of twelve takes passed (the
   first was heard «he'ẽ hikatu»), so the line shows written, with no listen button.
 
+## Added: the letters in 2.º grado
+
+Unit 4 of 2.º grado, «Pundie» (Consonantes, tilde y marca nasal), follows the planning guide's 2.º grado letter weeks:
+
+- **Week 16** (p. 62): «El uso de la K. El uso de la Ch. El uso de S.» Its orientations describe the unit's game:
+  «Presentación de objetos cuyas iníciales correspondan a la letra a trabajar… Identificación del sonido de la
+  consonante».
+- **Week 19** (p. 62): «El uso de la J y H. El uso del puso (’).»
+- **Week 20** (p. 63): «Aplica normas acerca del uso de: Las letras. Las mayúsculas. La tilde y la marca de
+  nasalidad.»
+
+The Priorización asks the same in 2.º grado (items 19–20, p. 28): «Utiliza la grafía correspondiente para representar
+sonidos» and «Aplica normas acerca del uso de: […] La tilde y la marca de nasalidad». The unit's outline used to be the
+double letters (ch, mb, nd, ng, nt, rr, g̃); the guide has those in 3.º grado («Digramas», week 12, p. 67; «Digramas
+nasales», week 19, p. 69), so they moved to 3.º grado's unit 3, «Pundiekõi», with the g̃. The ch stays here, since
+week 16 names it.
+
+| Night | Letter game | Words | Dialogue (Say) |
+| --- | --- | --- | --- |
+| K, ch ha s · Las letras k, ch y s | ¿Con qué letra empieza? k · ch · s | kuarahy, kavaju, Chepytyvõ, chipa, sa'yju, so'o | Kóva ha'e che sy. — Kóva ha'e che ru. |
+| J ha h · Las letras j y h | ¿Con qué letra empieza? j · h · y | jaguarete, jasy, hovy, haiha, ype, y | Hay'use. — Héẽ, ejapyhy. — Aguyje! |
+| Á ha ã · La tilde y la marca nasal | ¿Cuál está bien escrita? | óga, mbo'ehára, Jajotopáta (tilde); mokõi, morotĩ, Iporã (marca nasal) | Mba'éichapa? — Iporã, ha nde? |
+
+- **Every word is one the child has met**, with its gloss and picture: no new word and no new picture. The third key
+  of night 2 is y, because Spanish writes the Guarani j's sound with y (the app's own gloss «yaguareté»), and y is a
+  vowel in Guarani.
+- **The rule above the keys** says how each letter sounds, with an example that is not a word of the night: «La ch
+  suena casi «shhh», no como en castellano; la s, «sss»; y la k, como la c de «casa»: kururu, «sapo».» Night 3's is
+  the Academia's rule on the written accent, as the Secretaría de Políticas Lingüísticas states it (no tilde on a
+  stressed vowel at the end, always one before the end, none on a nasal vowel): «Si la voz no carga al final, lleva
+  tilde (´): Ikatúpa; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).»
+- **The wrong spellings** drop the word's one mark (oga, mbo'ehara, Jajotopata, mokoi, moroti); «Iporá» puts the
+  tilde where the nasal mark goes, as a reader of Spanish writes a stressed last vowel (sofá).
+- **On «¿Con qué letra empieza?» the Spanish waits** for the right key: «sol», «chipa» or «carne» would give a letter
+  away, or point to the k, which the rule says sounds like the c of «casa».
+- **Every night is read on every track**: the words, the letter game and the dialogue.
+
+**How the Guarani was checked.** As for the other units: two drafts (one from the planning guide, one built only from
+what the child already has in the app), a merge, three independent checks (spelling and syllables; meaning, grammar and
+truth; usage, with a search for published uses), a settle step and a re-check. One change came from the checks: night
+3's rule ends «no lleva tilde (´)», since the app's 1.º grado had called ~ «tilde». The record is
+`docs/g2-unit4-check.json`. Found in published sources:
+
+- the Academia's rules on the tilde and the nasal mark, in the Secretaría's text (Jojajovai);
+- óga and mbo'ehára as examples of the written accent in David Galeano Olivera's Guarani grammar (Guarani Wikipedia);
+- «Pundie» as the school word for the consonants (Jojajovai, Guarani Wikipedia, Common Voice);
+- oga, mbo'ehara and mokoi as misspellings in real texts.
+
+**Still open, for a Guarani teacher:**
+
+- The title: one check proposed «Jahai porã» («Escribamos bien»), since «Pundie» names only nights 1 and 2; the
+  other two kept «Pundie».
+- The rules' wording: whether schools describe the ch as «shhh»; «La j, casi como la y de «yo»», which holds for
+  Paraguayan Spanish; how «al final» is taught (Che ramói and Purahéi carry the tilde before a final i).
+- «Iporá»: if every pair should differ by one dropped mark, «Ipora».
+- The voice: kavaju, chipa, so'o and jasy have no clip (held: the voice does not say them right), so their rounds are
+  read, with no «Ehendu». A speaker should confirm that the clips of óga, mbo'ehára and Jajotopáta carry the stress
+  where the tilde says, and the nasal vowels of mokõi, morotĩ and Iporã.
+- «Las mayúsculas» (week 20) has no night yet.
+
+## Added: the grade in 1.º grado
+
+1.º grado's personal data now has the grade (Priorización item 5, p. 26: «Comprende el significado de preguntas acerca
+de los datos personales: nombre, edad y grado»; planning guide week 5, p. 52). In unit 1, night 2 «Che réra», the card
+«Aime mbo'esyry peteĩhápe» («Estoy en primer grado», with the school's picture) comes after the age, and the dialogue
+ends with Mborevi'i's «Mba'e mbo'esyrýpepa reime?» («¿En qué grado estás?») and the child's «Aime mbo'esyry
+peteĩhápe.». The three strings went through two drafts, a merge and the three checks (record:
+`docs/strings6-check.json`). One change came from the checks: the ordinal goes after the noun, the order David Galeano
+Olivera's grammar gives with this very sentence («Mbo'esyry mbohapyhápe aime»); the phrase is attested («…oikéva
+mbo'esyry peteĩhápe…», Jojajovai). Still open: -pe or -me (the corpora write peteĩháme more often), and the app's own
+grade names, which put the ordinal first («Peteĩha mbo'esyry»).
+
+## The 3.º grado outline
+
+3.º grado's units are not written yet; their titles now follow its planning guide, and were checked like the lessons
+(`docs/strings6-check.json`):
+
+| Unit | Title | Source |
+| --- | --- | --- |
+| 1 | Mba'éichapa ojeporu? · Instrucciones: usar objetos y aparatos | week E (p. 64); Priorización item 3 (p. 26) |
+| 2 | Mombe'u · Cuentos y fábulas: quién, dónde, cuándo y qué pasó | weeks 6 and 11 (pp. 66–67); items 6 and 11 (p. 27) |
+| 3 | Pundiekõi · Las letras dobles mb, nd, ng, nt y rr, y la g̃ | «Digramas», week 12 (p. 67); «Digramas nasales», week 19 (p. 69) |
+| 4 | Che ára · Mi día: saludos, lo que hago, quiero y necesito | weeks 4, 14 and 16 (pp. 65, 68); items 14 (p. 27) and 16 (p. 28) |
+| 5 | Mombe'ugua'u · Leyendas, también las del cielo guaraní | item 7 (p. 27) |
+| 6 | Ñe'ẽpoty ha maravichu · Poesías, adivinanzas y descripciones | weeks 7, 17 and 22 (pp. 66, 68, 70); item 17 (p. 28) |
+
+Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿Cómo se usa?», not as the greeting;
+«Mombe'u» or the MEC's «mombe'urã»; «Pundiekõi» is Guarani Wikipedia's word, and a teacher may know only «digramas»;
+«Che ára», for which one check proposed «Ko'ẽ guive pyhare peve».
+
 ## In the program, not in the app yet
 
 - **Asking for things, 3.º grado.** 1.º and 2.º grado now have their own units (see «Added»). Still missing: 3.º
@@ -252,11 +346,11 @@ All three passed every string unchanged; the record is `docs/g2-unit3-check.json
   sky story; the app's one song is in Preescolar.
 - **Dialogues, agreeing and disagreeing, and what one does in the day** (items 13–15, p. 27). The sky unit teaches the
   words for morning, afternoon and night, but not the day's activities.
-- **The child's grade** among the personal data (item 5, p. 26). Name, age and country are in the app.
 - **Writing short texts:** cards, riddles, dialogues (item 17, p. 28). The L1 and BI tracks build words, not texts.
 - **2.º grado:**
   - introducing classmates and family (item 12)
-  - capital letters, the accent mark and the nasal mark (item 20, p. 28)
+  - capital letters (item 20, p. 28; planning guide week 20, p. 63): the tilde and the nasal mark of the same item are
+    in unit 4
   - short texts read
 
 ## Order of topics
@@ -268,12 +362,16 @@ the other differences were left as they are.
 - **The vowels:** the guide has the oral vowels in 1.º grado's week 4 (p. 52) and the nasal vowels in week 12 (p. 54);
   the app teaches both in 1.º grado's second unit, «Achegety», right after the greetings (it was the seventh unit).
 - **The consonants:** the guide has the oral and nasal consonants in 1.º grado (weeks 16 and 19, p. 55); the app leaves
-  them to 2.º grado's unit 4, «Pundie».
+  them to 2.º grado's unit 4, «Pundie», which follows the guide's 2.º grado weeks: k, ch and s (week 16, p. 62), j and h
+  (week 19, p. 62).
+- **The tilde and the nasal mark:** in the guide's 2.º grado week 20 (p. 63), after the consonants; in the app, the
+  last night of the same unit.
 - **Colours:** the guide has them in 1.º grado (week 18, p. 55); the app has them in Preescolar, so a child who starts
   in 1.º grado (the grade screen's first choice) meets no colours.
-- **The puso:** the guide has it in 2.º grado (week 19, p. 62); the app teaches it in 1.º grado.
-- **The double letters mb, nd, ng, nt, rr:** the guide has them in 3.º grado (weeks 12 and 19, pp. 67 and 69); the
-  app plans them for 2.º grado.
+- **The puso:** the guide has it in 2.º grado (week 19, p. 62); the app teaches it in 1.º grado, and 2.º grado's unit 4
+  says it again in its dialogue («Hay'use»).
+- **The double letters mb, nd, ng, nt, rr:** the guide has them in 3.º grado (weeks 12 and 19, pp. 67 and 69), and so
+  does the app: 3.º grado's unit 3, «Pundiekõi», with the g̃.
 
 ## Not checked
 

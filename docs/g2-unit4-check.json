@@ -1,0 +1,2556 @@
+{
+ "about": "How the Guarani of 2.º grado, unit 4 («Pundie»: the letters k, ch and s, j and h, then the tilde and the nasal mark) was written: two independent drafts (fidelity to the MEC's planning guide; only words, glosses and pictures the child already has in the app), a merge, three independent checks of every string (spelling and syllables; meaning, grammar and truth; usage, register and attestation), a settle step that applied what two checks agreed on («final.changes»), and a re-check of what it changed. «final» is the unit as it is in project/tp-grades.js: the night's mode is written there as «letters» ('start' or 'marks'), and chipa's gloss is «chipa», as 2.º grado unit 2 writes it (the Paraguayan spelling, the MEC's too), where the team's files had «chipá». What the team asked of the app (the gloss hidden on «¿Con qué letra empieza?», the read-only rounds of the words the voice cannot say, the strip of ´ and ~ kept away from the puso) is in «final.notes» and «final.doubts»; MEC.md says what was done.",
+ "drafts": [
+  {
+   "unit": {
+    "gn": "Jahai porã",
+    "es": "Escribamos bien: letras, tilde y marca nasal"
+   },
+   "nights": [
+    {
+     "gn": "K, ch ha s",
+     "es": "La k, la ch y la s",
+     "mode": "start",
+     "keys": [
+      "k",
+      "ch",
+      "s"
+     ],
+     "rule": {
+      "a": "La ch suena más suave que en castellano, casi «shhh», y la s, «sss». La k suena como la c de «casa»: ",
+      "gn": "kururu",
+      "b": ", «sapo»."
+     },
+     "ask": "¿Con qué letra empieza?",
+     "words": [
+      {
+       "gn": "kavaju",
+       "es": "caballo",
+       "pic": "kavaju",
+       "syl": [
+        "ka",
+        "va",
+        "ju"
+       ],
+       "note": "Its Spanish gloss «caballo» has a c. In Guarani that sound is always written k."
+      },
+      {
+       "gn": "kuarahy",
+       "es": "sol",
+       "pic": "kuarahy",
+       "syl": [
+        "kua",
+        "ra",
+        "hy"
+       ]
+      },
+      {
+       "gn": "Chepytyvõ",
+       "es": "Ayudame",
+       "pic": "pytyvõ",
+       "syl": [
+        "Che",
+        "py",
+        "ty",
+        "võ"
+       ],
+       "note": "The only single word starting with ch that has a clip, so the child hears the soft ch."
+      },
+      {
+       "gn": "chipa",
+       "es": "chipá",
+       "pic": "chipa",
+       "syl": [
+        "chi",
+        "pa"
+       ],
+       "note": "Its clip is held, so this round has no «Ehendu» yet. The gloss «chipá» shows the ch, which makes this round easy."
+      },
+      {
+       "gn": "sa'yju",
+       "es": "amarillo",
+       "pic": "c-sa'yju",
+       "syl": [
+        "sa",
+        "'y",
+        "ju"
+       ],
+       "note": "The only single word starting with s that has a clip."
+      },
+      {
+       "gn": "so'o",
+       "es": "carne",
+       "pic": "so'o",
+       "syl": [
+        "so",
+        "'o"
+       ],
+       "note": "Its clip is held (tests/unvoiced.json). The child reads this round instead of hearing it until the clip is approved."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Kóva ha'e che sy.",
+       "es": "Esta es mi mamá."
+      }
+     ]
+    },
+    {
+     "gn": "J ha h",
+     "es": "La j y la h",
+     "mode": "start",
+     "keys": [
+      "j",
+      "h",
+      "y"
+     ],
+     "rule": {
+      "a": "La j suena parecido a la y de «yo». La h no es muda: suena como una j suave. Y la y es vocal: ",
+      "gn": "Ejapyhy",
+      "b": ", «tomá»."
+     },
+     "ask": "¿Con qué letra empieza?",
+     "words": [
+      {
+       "gn": "jagua",
+       "es": "perro",
+       "pic": "jagua",
+       "syl": [
+        "ja",
+        "gua"
+       ]
+      },
+      {
+       "gn": "jaguarete",
+       "es": "yaguareté",
+       "pic": "jaguarete",
+       "syl": [
+        "ja",
+        "gua",
+        "re",
+        "te"
+       ],
+       "note": "Deliberate: its gloss «yaguareté» starts with y, which is one of tonight's keys. Spanish writes the Guarani j sound with y, and the rule line explains why the answer is j."
+      },
+      {
+       "gn": "haiha",
+       "es": "lápiz",
+       "pic": "haiha",
+       "syl": [
+        "hai",
+        "ha"
+       ]
+      },
+      {
+       "gn": "hovy",
+       "es": "azul",
+       "pic": "c-hovy",
+       "syl": [
+        "ho",
+        "vy"
+       ]
+      },
+      {
+       "gn": "ype",
+       "es": "pato",
+       "pic": "ype",
+       "syl": [
+        "y",
+        "pe"
+       ]
+      },
+      {
+       "gn": "y",
+       "es": "agua",
+       "pic": "y",
+       "syl": [],
+       "note": "A one-letter word, so the gap is the whole word. 1.º grado's vowels night already does the same with y."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Hay'use.",
+       "es": "Quiero tomar agua."
+      },
+      {
+       "gn": "Héẽ, ejapyhy.",
+       "es": "Sí, tomá.",
+       "who": "mbo'ehára"
+      },
+      {
+       "gn": "Aguyje!",
+       "es": "¡Gracias!"
+      }
+     ]
+    },
+    {
+     "gn": "Á ha ã",
+     "es": "La tilde y la marca nasal",
+     "mode": "marks",
+     "keys": [
+      "´",
+      "~"
+     ],
+     "rule": {
+      "a": "La tilde (´) solo va si la sílaba fuerte no es la última: ",
+      "gn": "mbo'ehára",
+      "b": ", «maestra». La marca nasal (~) hace sonar la vocal por la nariz."
+     },
+     "ask": "¿Cuál está bien escrita?",
+     "words": [
+      {
+       "gn": "óga",
+       "es": "casa",
+       "pic": "óga",
+       "syl": [
+        "ó",
+        "ga"
+       ],
+       "wrong": "oga",
+       "note": "Without the mark it would be read o-GA."
+      },
+      {
+       "gn": "Jajotopáta",
+       "es": "¡Nos vemos!",
+       "pic": "jajotopáta",
+       "syl": [
+        "Ja",
+        "jo",
+        "to",
+        "pá",
+        "ta"
+       ],
+       "wrong": "Jajotopata",
+       "note": "The suffix -ta is unstressed, so the stress stays on pá and needs the acute."
+      },
+      {
+       "gn": "Mba'éichapa?",
+       "es": "¿Cómo estás?",
+       "pic": "porandu",
+       "syl": [
+        "Mba",
+        "'éi",
+        "cha",
+        "pa"
+       ],
+       "wrong": "Mba'eichapa?",
+       "note": "Uses the porandu picture, as in 1.º grado unit 1."
+      },
+      {
+       "gn": "ovetã",
+       "es": "ventana",
+       "pic": "ovetã",
+       "syl": [
+        "o",
+        "ve",
+        "tã"
+       ],
+       "wrong": "oveta"
+      },
+      {
+       "gn": "mokõi",
+       "es": "dos",
+       "pic": "n2",
+       "syl": [
+        "mo",
+        "kõi"
+       ],
+       "wrong": "mokoi"
+      },
+      {
+       "gn": "Iporã",
+       "es": "Bien",
+       "pic": "iporã",
+       "syl": [
+        "I",
+        "po",
+        "rã"
+       ],
+       "wrong": "Iporá",
+       "note": "This is the one wrong-acute misspelling. A Spanish reader marks a strong last syllable with an acute (sofá, and the app's own glosses chipá, mbejú, yaguareté). Guarani never does that: the Academia says «No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra». Here the strong last vowel is nasal, so its mark is ~ («Sobre las vocales nasales no se usa la tilde acentual»). The round puts the MEC's two marks side by side, and both halves of the rule line decide it."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Mba'éichapa?",
+       "es": "¿Cómo estás?",
+       "who": "mborevi"
+      },
+      {
+       "gn": "Iporã, ha nde?",
+       "es": "Bien, ¿y vos?"
+      }
+     ]
+    }
+   ],
+   "notes": "MEC PAGES, CHECKED IN THE TEXTS\n- Planning guide (sources/mec-text/25531b74-Pages_from_…GUADELELAB_1CICLO….txt), Comunicación Guaraní, 2.º grado:\n  - Week 12, «Abecedario» (p. 61).\n  - Week 16, «El uso de la K. El uso de la Ch. El uso de S» (p. 62). Its suggested approach is the «start» game: «Presentación de objetos cuyas iniciales correspondan a la letra a trabajar… Identificación del sonido de la consonante. Identificación de otras palabras con la misma consonante».\n  - Week 19 has more than the outline said: «El uso de la J y H. El uso del puso (’)» (p. 62).\n  - Week 20, «Aplica normas acerca del uso de: Las letras. Las mayúsculas. La tilde y la marca de nasalidad» (p. 63). The guide works it through describing a pet.\n- Same guide, 3.º grado: week 12 «Digramas» (p. 67), week 19 «Digramas nasales» (p. 69). Week 20 repeats letras, mayúsculas, tilde y marca de nasalidad (p. 69).\n- Same guide, 1.º grado: it already lists «Las consonantes orales» and «Las consonantes nasales» (weeks 16 and 19, p. 55).\n- Programa 2.º grado (7e820984), Lengua Materna table, p. 54: «Sonidos diferenciados a los del castellano: j; h; ’(puso)» and «Reconoce la marca de nasalidad». The same page also lists «Digramas en el caso del guaraní», so for L1 children the digraphs are 2.º grado content.\n- Programa 2.º grado, L1 p. 55 and L2 p. 58: «La tilde y la marca de nasalidad, en el caso del guaraní».\n- Programa 2.º grado, L2 p. 57: «Reconoce los sonidos y grafemas que las palabras contienen». L2 p. 58: «Asocia los sonidos con las letras…» and «Lee oralmente considerando la buena pronunciación de los sonidos».\n- Priorización 2021, Comunicación Guaraní, 2.º grado, items 19 «Utiliza la grafía correspondiente para representar sonidos» and 20 «Las letras. Las mayúsculas. La tilde y la marca de nasalidad» (printed p. 22 = PDF p. 28).\n- ch is a digraph, but it stays in 2.º grado because week 16 names it. mb, nd, ng, nt, rr and g̃ go to 3.º grado.\n\nCONTENT\n- No new words and no new pictures. All 18 words and the 6 say lines are app items, with the app's meanings and pictures.\n- 16 of the 18 words have clips (chipa and so'o are held), and all 6 say lines do.\n- The «start» nights use single words only. Letters.dc.html draws every character as a tile, so a phrase like «Che sy» would show its space as a second blank box next to the gap.\n- Night 1 has two words per key. The second ch and s words are held clips because no other voiced single word starts with ch or s.\n- Night 2's third key is y:\n  - The puso, week 19's third item, starts no word.\n  - The keys j · h · y are exactly a Spanish reader's confusion. The y sound of «yo» is written j in Guarani, which is why Spanish writes yaguareté for jaguarete. The Spanish j sound is written h. And y is a vowel.\n  - y starts two known words that have clips (ype, y).\n- Night 3 has three acute words and three nasal ones, with exactly one mark each.\n- The say lines practise the night's sounds:\n  - Night 1: «Kóva ha'e che sy.» (k, ch, s).\n  - Night 2: «Hay'use. / Héẽ, ejapyhy. / Aguyje!» (h, j, y, plus week 19's puso).\n  - Night 3: «Mba'éichapa? / Iporã, ha nde?» (é, ã).\n- Every rule example comes from another unit and is not asked that night: kururu, Ejapyhy, mbo'ehára.\n\nSOURCES FOR THE RULES\n- Academia de la Lengua Guaraní, Reglas ortográficas, as published by the SPL (dl-jojajovai/all.tsv l.19281–19288, l.25322):\n  - «no existen letras mudas», so the h is pronounced;\n  - «tampoco existen fonemas que se representan por medio de más de una letra»;\n  - «No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra»;\n  - «cuando se halla ubicada antes del final se debe usar indefectiblemente»;\n  - «Sobre las vocales nasales no se usa la tilde acentual».\n  \n  So night 3's rule says «solo va si…», a condition that stays true for stressed nasal vowels too.\n- Galeano Olivera, «Ñe'ẽpukuaa» (dl-gnwiki/gnwiki.txt l.23): ka…ky are written with k («ndaipóri c térã q»), sa…sy with s («ndaipóri c térã z»).\n- How the sounds compare with Spanish, from web-search summaries:\n  - ch is a fricative close to English «sh», not the Spanish affricate.\n  - j is [dʒ], also heard as [ɟ ʒ j], and older spelling wrote it with y.\n  - Paraguayan Spanish y is mostly [dʒ].\n  - h is [h], for some speakers [x], «muy parecido a la J del español».\n  \n  Pages: [Guarani alphabet](https://en.wikipedia.org/wiki/Guarani_alphabet), [Wikibooks](https://en.wikibooks.org/wiki/Guarani/Orthography_and_pronunciation), [Polyglot Club](https://polyglotclub.com/wiki/Language/Guarani/Pronunciation/Alphabet-and-Pronunciation), [Estigarribia 2020](https://discovery.ucl.ac.uk/10107709/1/A-Grammar-of-Paraguayan-Guarani.pdf), [Paraguayan Spanish](https://en.wikipedia.org/wiki/Paraguayan_Spanish). I could not open en.wikipedia.org or linguistics.berkeley.edu from this session; they would have to be allowed in the session's network settings. I did not fetch the other pages either, so all of these rest on search summaries.\n\nFOR THE TEAM\n1. Unit renamed Pundie → Jahai porã. Pundie was never playable (it is not in tests/lesson-names.json), so no __tpRenamed entry is needed.\n2. The g2 «can» text still says «aprende las consonantes». Suggested: «aprende a escribir la k, la ch, la s, la j y la h, la tilde y la marca nasal».\n3. Two places call ~ «tilde», but the MEC calls ´ «la tilde» and ~ «la marca de nasalidad»:\n   - 1.º grado's nasal rule says «Con la tilde (~)…».\n   - The Letters aria label says «Letra a con tilde».\n   \n   Say «marca nasal» in both.\n4. Marks mode: the strip shows ´ and ~ (the keys given); the two buttons are gn and wrong.\n5. «Las mayúsculas» (week 20, item 20) has no night in this unit.\n\nScratch files: scratchpad/gn6/draft.json, scratchpad/gn6/check.js (checks the data against tp-grades.js and the voice index).",
+   "doubts": [
+    {
+     "gn": "Chepytyvõ",
+     "doubt": "The ch rule's «casi shhh» rests on reference descriptions (a fricative close to English sh), not on the Academia's Gramática, which I could not open. Some speakers, and Corrientes Guarani, say a Spanish-like [tʃ]. Listen to the synthetic clip of Chepytyvõ, and to chipa's when it is approved. If they say [tʃ], the rule contradicts what the child hears: then drop «casi shhh» and keep only «más suave»."
+    },
+    {
+     "gn": "chipa",
+     "doubt": "Its clip is held, and its gloss «chipá» starts with ch, so a «start» round that shows the Spanish gives the answer away. That is fine if the new mode hides the gloss. Otherwise, use «Che sy» (it has a clip) once the start screen draws a space as a gap instead of a blank tile."
+    },
+    {
+     "gn": "so'o",
+     "doubt": "Its clip is held (tests/unvoiced.json, 1.º grado Puso night). The round is read, not heard, until a Guarani speaker approves it."
+    },
+    {
+     "gn": "jaguarete",
+     "doubt": "This is a deliberate trap: its gloss «yaguareté» starts with y, and y is one of tonight's keys. The rule line explains why the answer is j. If the team finds it unfair, use jasy («luna»; its clip is held) instead."
+    },
+    {
+     "gn": "jagua",
+     "doubt": "«Parecido a la y de «yo»» assumes the Paraguayan affricate y [dʒ]. That holds for most Paraguayan children, less for a child who says a Rioplatense «sho»."
+    },
+    {
+     "gn": "haiha",
+     "doubt": "For «como una j suave», I found no source saying whether Paraguayan Spanish j is [x] or [h]. «Una j suave» is true either way; «como la j de «jugo»» might not be."
+    },
+    {
+     "gn": "óga",
+     "doubt": "The acute rounds (óga, Jajotopáta, Mba'éichapa?) only work if the clips' stress is audible. The clips passed a speech-recognition check, which does not test stress. A Guarani speaker should confirm Ó-ga, ja-jo-to-PÁ-ta and mba-'ÉI-cha-pa, and the nasal vowels of ovetã, mokõi and Iporã."
+    },
+    {
+     "gn": "Iporã",
+     "doubt": "The misspelling Iporá puts an acute where the nasal mark goes (explained in the word's note). The alternative is mbeju / mbejú: it has a clip, carries no mark at all, and its gloss is «mbejú», but it tests only «no acute on the last syllable»."
+    },
+    {
+     "gn": "Jahai porã",
+     "doubt": "This new unit title is attested: the Academia named a spelling workshop «Jahai porã haĝua guaraníme» (Jojajovai all.tsv l.18036). If continuity matters more, keep «Pundie», gloss it «Las consonantes: k, ch, s, j y h», and accept that night 3 falls outside it."
+    },
+    {
+     "gn": "Á ha ã",
+     "doubt": "This night 3 title lists letters, like 1.º grado's «Ã, ẽ, ĩ, õ, ũ, ỹ». The Academia's terms (muanduhe rechaukaha, tĩgua rechaukaha) are too technical for 7-year-olds. «´ ha ~» would be another option."
+    },
+    {
+     "gn": "´ ~",
+     "doubt": "The keys of the marks night are my assumption about what its strip shows. In this mode the child taps the right spelling, not a key."
+    },
+    {
+     "gn": "Hay'use.",
+     "doubt": "Week 19's puso gets no round here, because no word starts with it. It appears in this say line, and 1.º grado's Puso night covers it. If it must be practised again in 2.º grado, that needs a marks-style round such as so'o / soo."
+    }
+   ]
+  },
+  {
+   "unit": {
+    "gn": "Pundie",
+    "es": "Consonantes, tilde y marca nasal"
+   },
+   "nights": [
+    {
+     "gn": "K, ch, s",
+     "es": "Las letras k, ch y s",
+     "mode": "start",
+     "keys": [
+      "k",
+      "ch",
+      "s"
+     ],
+     "rule": {
+      "a": "La ch suena suave, parecido a «shhh», como en ",
+      "gn": "Mba'éichapa",
+      "b": ". Y la c de «casa», en guaraní, es k."
+     },
+     "ask": "¿Con qué letra empieza?",
+     "words": [
+      {
+       "gn": "kuarahy",
+       "es": "sol",
+       "pic": "kuarahy",
+       "syl": [
+        "kua",
+        "ra",
+        "hy"
+       ],
+       "note": "Preescolar u6 n1 and 1.º grado u8 n1: same gloss, picture and syllables. Clip approved; the recognizer heard «kuarahy», a clean k. First letter k."
+      },
+      {
+       "gn": "kavaju",
+       "es": "caballo",
+       "pic": "kavaju",
+       "syl": [
+        "ka",
+        "va",
+        "ju"
+       ],
+       "note": "Preescolar u3 n2: same gloss and picture. Preescolar gave it no syllables, so ka·va·ju is added here. Clip approved, but the recognizer heard «ỹkavaju» (see doubts). Its Spanish label «caballo» shows the rule in play: c in Spanish, k in Guarani. First letter k."
+      },
+      {
+       "gn": "Chepytyvõ",
+       "es": "Ayudame",
+       "pic": "pytyvõ",
+       "syl": [
+        "Che",
+        "py",
+        "ty",
+        "võ"
+       ],
+       "note": "1.º grado u5 n1: same gloss, picture and syllables. Clip heard «che pytyvõ». It is a single word, so ch is plainly its first letter."
+      },
+      {
+       "gn": "chipa",
+       "es": "chipá",
+       "pic": "chipa",
+       "syl": [
+        "chi",
+        "pa"
+       ],
+       "note": "2.º grado u2 n1: same gloss, picture and syllables. Its clip is held (heard «héva»), so this round is read only, with no «Ehendu», which is what the board already does for a word without a clip. It is the object a class would show for ch."
+      },
+      {
+       "gn": "sa'yju",
+       "es": "amarillo",
+       "pic": "c-sa'yju",
+       "syl": [
+        "sa",
+        "'y",
+        "ju"
+       ],
+       "note": "Preescolar u4: same gloss and picture. Syllables sa·'y·ju are added; the puso begins its syllable. Clip heard «sa'ydu»: the j is off, but the s, which is what this round asks about, is clean. First letter s."
+      },
+      {
+       "gn": "so'o",
+       "es": "carne",
+       "pic": "so'o",
+       "syl": [
+        "so",
+        "'o"
+       ],
+       "note": "1.º grado Achegety, puso night: same gloss, picture and syllables. Its clip is held (heard «joo»), so this round is read only. It is the only other s-word the child knows."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Kóva ha'e che sy.",
+       "es": "Esta es mi mamá."
+      },
+      {
+       "gn": "Kóva ha'e che ru.",
+       "es": "Este es mi papá."
+      }
+     ]
+    },
+    {
+     "gn": "J ha h",
+     "es": "Las letras j y h",
+     "mode": "start",
+     "keys": [
+      "j",
+      "h",
+      "y"
+     ],
+     "rule": {
+      "a": "La j suena como la y de «yo», como en ",
+      "gn": "mbujape",
+      "b": ", «pan». Y la h no es muda: suena como una j suave."
+     },
+     "ask": "¿Con qué letra empieza?",
+     "words": [
+      {
+       "gn": "jaguarete",
+       "es": "yaguareté",
+       "pic": "jaguarete",
+       "syl": [
+        "ja",
+        "gua",
+        "re",
+        "te"
+       ],
+       "note": "2.º grado u1 n2: same gloss, picture and syllables. Clip heard «jagua rete», a clean j. Its Spanish label «yaguareté» sits beside the y key on purpose: Spanish writes with y what Guarani writes with j."
+      },
+      {
+       "gn": "jasy",
+       "es": "luna",
+       "pic": "jasy",
+       "syl": [
+        "ja",
+        "sy"
+       ],
+       "note": "Preescolar u6 n1 and 1.º grado u8 n1: same gloss, picture and syllables. Its clip is held (the voice said «tasy»), so this round is read only. In a first-letter night, no sound is better than a wrong first sound. The voiced j-words were left out for that reason: jagua is heard «ragua», and Jajotopáta is heard «ñajotopáta»."
+      },
+      {
+       "gn": "hovy",
+       "es": "azul",
+       "pic": "c-hovy",
+       "syl": [
+        "ho",
+        "vy"
+       ],
+       "note": "Preescolar u4: same gloss and picture. Syllables ho·vy are added. Clip heard «hovy». A Spanish reader would say «ovy». First letter h."
+      },
+      {
+       "gn": "haiha",
+       "es": "lápiz",
+       "pic": "haiha",
+       "syl": [
+        "hai",
+        "ha"
+       ],
+       "note": "1.º grado u4 n2: same gloss, picture and syllables. Clip heard «haiha». Both of its h's are said. First letter h."
+      },
+      {
+       "gn": "Hay'use",
+       "es": "Quiero tomar agua",
+       "pic": "y",
+       "syl": [
+        "Ha",
+        "y",
+        "'u",
+        "se"
+       ],
+       "note": "2.º grado u3 n1: same gloss, picture (the water drop) and syllables, Ha·y·'u·se as settled there. Clip heard «hay'use». Without its h a Spanish reader says «ay'use». First letter h."
+      },
+      {
+       "gn": "ype",
+       "es": "pato",
+       "pic": "ype",
+       "syl": [
+        "y",
+        "pe"
+       ],
+       "note": "2.º grado u1 n1: same gloss, picture and syllables. Clip heard «ype». It is the word for the third key: y is the Guarani vowel of 1.º grado, which does not sound like the y of «yo». First letter y."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Hay'use.",
+       "es": "Quiero tomar agua."
+      },
+      {
+       "gn": "Héẽ, ejapyhy.",
+       "es": "Sí, tomá.",
+       "who": "irũ"
+      },
+      {
+       "gn": "Aguyje!",
+       "es": "¡Gracias!"
+      }
+     ]
+    },
+    {
+     "gn": "Á ha ã",
+     "es": "La tilde y la marca nasal",
+     "mode": "marks",
+     "keys": [],
+     "rule": {
+      "a": "Si la voz no carga al final, lleva tilde (´): ",
+      "gn": "Ikatúpa",
+      "b": ". La marca nasal (~) hace sonar la vocal por la nariz."
+     },
+     "ask": "¿Cuál está bien escrita?",
+     "words": [
+      {
+       "gn": "óga",
+       "es": "casa",
+       "pic": "óga",
+       "syl": [
+        "ó",
+        "ga"
+       ],
+       "wrong": "oga",
+       "note": "1.º grado u2 n3 and Achegety n1: same gloss, picture and syllables. One acute, on ó. Spanish leaves «oga» unmarked, because Spanish already reads it ó-ga. Guarani must mark it, because an unmarked Guarani word carries the voice at the end. The Guarani Wikipedia grammar article gives óga as its first example of the written accent (muanduhe hai)."
+      },
+      {
+       "gn": "mbo'ehára",
+       "es": "maestra, maestro",
+       "pic": "mbo'ehára",
+       "syl": [
+        "mbo",
+        "'e",
+        "há",
+        "ra"
+       ],
+       "wrong": "mbo'ehara",
+       "note": "1.º grado u4 n1 and u5 n1: same gloss, picture and syllables. One acute, on há. It is the same article's second example. Clip heard «mbo'ehára»."
+      },
+      {
+       "gn": "Jajotopáta",
+       "es": "¡Nos vemos!",
+       "pic": "jajotopáta",
+       "syl": [
+        "Ja",
+        "jo",
+        "to",
+        "pá",
+        "ta"
+       ],
+       "wrong": "Jajotopata",
+       "note": "Preescolar u1 n1 and 1.º grado u1 n3: same gloss, picture and syllables. One acute, on pá. Its clip is heard «ñajotopáta», but that does not matter for this question. It is the widest pair (171 px per key) and still fits one row at 390 px."
+      },
+      {
+       "gn": "mokõi",
+       "es": "dos",
+       "pic": "n2",
+       "syl": [
+        "mo",
+        "kõi"
+       ],
+       "wrong": "mokoi",
+       "note": "Preescolar u5, 1.º grado u6 n1 and Achegety n2: same gloss, picture and syllables. One nasal mark. Its clip clearly keeps the nasal: heard «mokõi», +12.0 in review 6's nasal scoring."
+      },
+      {
+       "gn": "morotĩ",
+       "es": "blanco",
+       "pic": "c-morotĩ",
+       "syl": [
+        "mo",
+        "ro",
+        "tĩ"
+       ],
+       "wrong": "moroti",
+       "note": "Preescolar u4: same gloss and picture. Syllables mo·ro·tĩ are added. One nasal mark. Clip heard «morotĩ», so the nasal is kept. It is used instead of pytã, whose clip is heard «pyta»."
+      },
+      {
+       "gn": "Iporã",
+       "es": "Bien",
+       "pic": "iporã",
+       "syl": [
+        "I",
+        "po",
+        "rã"
+       ],
+       "wrong": "Iporá",
+       "note": "Preescolar u1 n1 and 1.º grado u1 n1: same gloss, picture and syllables. One nasal mark. It is the night's one wrong-acute pair. «Iporá» is how a Spanish reader marks a stress at the end: papá, and the app's own Spanish glosses chipá, mbejú, tatú. In Guarani a stressed final vowel never takes the acute, and neither does a nasal vowel (the Academia: Jojajovai allnorm l. 19287 and 25322). The rule line rules it out: the voice carries at the end, so there is no tilde, and the vowel sounds through the nose. Its clip keeps the nasal (+4.9)."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Tereguahẽ porãite!",
+       "es": "¡Bienvenida! ¡Bienvenido!",
+       "who": "mbo'ehára"
+      },
+      {
+       "gn": "Aguyje, mbo'ehára.",
+       "es": "Gracias, maestra."
+      }
+     ]
+    }
+   ],
+   "notes": "WHAT THIS IS\n2.º grado unit 4, rescoped to the planning guide's 2.º grado letter weeks. Following the reuse angle, it is built only from items the child already has in the app:\n- 18 rounds, all different items;\n- 0 new words, 0 new pictures;\n- every gloss and picture is the app's own (Hay'use keeps its water drop, Chepytyvõ its helping hands).\n\nSources and checks:\n- The repo was read from main @ ffdbaae through git. The copies already in gn6/ are byte-identical to main.\n- The unit was checked with the app's own code: tp-course.js (C.letters, C.fold, C.voiced) and the picture keys in tp-pics.js.\n- Scratch files are in scratchpad/gn6/reuse/: check.js (the checker), final.json (this unit) and measure*.js (Chrome measurements with the app's fonts).\n\nTHE MEC (each page checked in the text files)\n- Planning guide 2021, Comunicación Guaraní, 2.º grado:\n  - p. 62, week 16 «El uso de la K. El uso de la Ch. El uso de S.» Its orientations ask for objects whose first letter is the letter, the consonant's sound, and other words that have it: exactly the «start» game.\n  - p. 62, week 19 «El uso de la J y H. El uso del puso (’).»\n  - p. 63, week 20 «Aplica normas acerca del uso de: Las letras. Las mayúsculas. La tilde y la marca de nasalidad.» Its theme is «Redacción».\n  - p. 61, week 12 «Abecedario».\n- Priorización 2021, Comunicación Guaraní, 2.º grado (printed p. 22 = PDF p. 28):\n  - item 19 «Utiliza la grafía correspondiente para representar sonidos»;\n  - item 20 «Las letras. Las mayúsculas. La tilde y la marca de nasalidad».\n- Programa 2.º grado, Lengua materna table:\n  - p. 54: «Sonidos diferenciados a los del castellano: j; h; ’(puso)», «Digramas en el caso del guaraní», «Reconoce la marca de nasalidad»;\n  - p. 55: «La tilde y la marca de nasalidad, en el caso del guaraní».\n- Programa 2.º grado, Segunda lengua table:\n  - p. 57: «Reconoce los sonidos y grafemas que las palabras contienen»;\n  - p. 58: «Asocia los sonidos con las letras…», «Utiliza la grafía…», «Aplica normas acerca del uso de: … La tilde y la marca de nasalidad».\n  - I located the pages by the form feeds in the text file.\n- The digraphs belong to 3.º grado: week 12 «Digramas» (p. 67) and week 19 «Digramas nasales» (p. 69).\n- 1.º grado has «consonantes orales» and «consonantes nasales» in weeks 16 and 19 (p. 55).\n\nCLIPS\n- 15 of the 18 rounds and all 7 say lines are in window.__tpVoiced.\n- The 3 rounds without a clip are held clips: chipa, so'o and jasy. Every track reads in 2.º grado, so these rounds are read only, with no «Ehendu», as the board already does.\n- I chose among the voiced words using two sources: the recognizer's transcripts in voces/clips.json, and review 6's re-scoring of the shipped clips (digest, «voice-check»).\n- A first-letter night must never play a wrong first sound. So nights 1–2 do not ask:\n  - kamby (heard «hamby»);\n  - jagua («ragua»);\n  - Jajotopáta («ñajotopáta»).\n- The marks night avoids nasal words whose clips lost the nasal: pytã, pytũ, ovetã, tapỹi, ñe'ẽ.\n- It uses nasal words whose clips keep it: mokõi (+12.0), Iporã (+4.9), and morotĩ (its transcript keeps the ĩ).\n\nNIGHT 1 «K, ch, s» (mode start, keys k · ch · s)\n- First letters by C.letters, which counts ch as one letter:\n  - kuarahy k, kavaju k;\n  - Chepytyvõ ch, chipa ch;\n  - sa'yju s, so'o s.\n  - Two words per key, all single words. A phrase would show its space as an empty tile box.\n- Rule, first sentence (the ch):\n  - Guarani ch is a fricative, [ʃ] or [ɕ]: «muy similar a la SH del inglés» (Logos.it Guarani course). It is not the Spanish affricate [tʃ] (Wikipedia, «Guarani alphabet»).\n  - Hence «suena suave, parecido a «shhh»».\n  - The example is Mba'éichapa: the app's first word, heard in Preescolar and 1.º grado, and absent from this unit.\n- Rule, second sentence (the k):\n  - The Academia's 33 letters have no c, q or z (Jojajovai allnorm l. 13633). They have «no … letras mudas ni con doble función» (l. 19281). So the sound of the Spanish c in «casa» is written k.\n  - kavaju's label «caballo» shows this during the game.\n- The Programa does not list ch among the sounds that differ from Spanish; it lists only j, h and the puso. But the guide asks for «Identificación del sonido de la consonante», and ch is the letter a Spanish reader would say differently.\n- Say: «Kóva ha'e che sy.» / «Kóva ha'e che ru.» These are the 1.º grado u2 n1 lines, with existing clips; together they hold k, ch and s.\n\nNIGHT 2 «J ha h» (mode start, keys j · h · y)\n- First letters:\n  - jaguarete j, jasy j;\n  - hovy h, haiha h, Hay'use h;\n  - ype y.\n  - That gives j 2, h 3, y 1.\n- Why y is the third key:\n  - y is how a Spanish reader writes the Guarani j. Spanish took jaguarete as «yaguareté» (RAE; it is also the app's own gloss), and older books wrote the Guarani j as y.\n  - With y among the keys, the jaguarete round asks for exactly that choice, since its label reads «yaguareté».\n  - ype gives the y key its own word: y is the Guarani vowel of 1.º grado.\n- Rule, the j:\n  - Guarani j is [dʒ ~ ɟ ~ ʒ ~ j] (Wikipedia).\n  - Paraguayan Spanish says the y of «yo» as an affricate: Mackenzie, «Spanish in Paraguay», gives [ˈmadʒo] for mayo. He notes that Guarani «has a voiced palatal phoneme that is also normally pronounced as an affricate».\n- Rule, the h:\n  - Guarani h is [h], «bastante parecido a la J del español» (Logos.it).\n  - Guarani has no silent letters (Academia, l. 19281).\n- The rule's example is mbujape («pan»), from 2.º grado u2–u3, absent from this unit.\n- Say: «Hay'use.» / «Héẽ, ejapyhy.» (irũ) / «Aguyje!» All three are existing clips, and they hold h and j.\n\nNIGHT 3 «Á ha ã» (mode marks)\n- Every word carries exactly one mark:\n  - an acute on óga, mbo'ehára, Jajotopáta;\n  - a nasal mark on mokõi, morotĩ, Iporã.\n- The misspellings drop the mark: oga, mbo'ehara, Jajotopata, mokoi, moroti. Iporá swaps it for an acute (see that word's note and the doubts).\n- The three acute words are stressed on the second-last syllable, a pattern Spanish leaves unmarked. Spanish already reads «oga», «mbo'ehara» and «jajotopata» with that stress, so a Spanish reader needs the Guarani rule: an unmarked word carries the voice at the end.\n- Rule:\n  - It is the Academia's rule 2 (Jojajovai allnorm l. 19287–19288): no acute on a final stressed vowel, always one before the end.\n  - The example is Ikatúpa: from 1.º grado u5 and 2.º grado u3, absent from this unit. It is the app's own moving accent: «Héẽ, ikatu.» becomes Ikatúpa.\n  - The nasal part is worded like 1.º grado's corrected rule (plan 6, letters-rule-terms).\n  - The Guarani Wikipedia grammar article gives the same examples: óga and mbo'ehára for «muanduhe hai», porã for «muanduhe tĩgua».\n- keys is empty because this mode has no letter keys: the two choices are the word and its «wrong». The strip above the rule could show «´» and «~».\n- Say: «Tereguahẽ porãite!» (mbo'ehára) / «Aguyje, mbo'ehára.» Both lines have existing clips, and together they hold both marks.\n\nRULE EXAMPLES\nMba'éichapa, mbujape and Ikatúpa appear nowhere in unit 4, neither among the words nor in the say lines.\n\nLAYOUT (measured in Chrome with the app's Nunito and Andika at the board's 390 px; the site scales that board)\n- Each rule takes 2 lines, like the 1.º grado rules. They are 94, 96 and 107 characters long.\n- Each marks pair fits in one row. The widest is Jajotopáta / Jajotopata, at 171 px per key.\n- The widest start tile rows are kuarahy, jaguarete and Hay'use, at 304 of the card's 320 px.\n\nGAMES (a suggestion; wave 2 decides)\n- Every night has 6 words with syllables, for Build.\n- Every night has at least 4 voiced words with different pictures, for Pick and Read.\n- Every night has say lines, so it can follow 1.º grado's letter nights: L1 and BI play meet + letters + build, and L2 plays meet + letters + say.\n\nLEFT OUT\n- The puso of week 19: 1.º grado's Achegety already teaches it, and it comes back here in passing (sa'yju, so'o, Hay'use, mbo'ehára).\n- Capitals (week 20): neither mode asks about them. Jajotopáta and Iporã keep the app's capitals.\n- The digraphs and g̃: 3.º grado.\n\nTITLE\n«Pundie» (consonantes) is kept. It is the school term, and it fits two nights of three; the Spanish title adds the marks.",
+   "doubts": [
+    {
+     "gn": "kavaju",
+     "doubt": "Its clip is in the voice index, but the recognizer heard «ỹkavaju»: a sound before the k. In a first-letter round the first sound is the whole point, so a Guarani speaker should listen to this clip. If the sound before the k is audible, there are two fixes: re-take the clip, or use kuatia. kuatia's clip is heard «cuatía», a clean k, but the app gives kuatia no syllables, so those would have to be settled first. kamby was left out because it is heard «hamby»."
+    },
+    {
+     "gn": "chipa",
+     "doubt": "Its clip is held (heard «héva»), so this round is read only. I kept it because chipa is the object a class would show for ch: the guide asks for «objetos cuyas iniciales correspondan a la letra» (p. 62). If every round of night 1 must have sound, «Che sy» has a clean clip («chesy»). It could replace chipa only if the new mode shows a phrase's space as a plain gap, not as an empty letter box."
+    },
+    {
+     "gn": "so'o",
+     "doubt": "Its clip is held (heard «joo»), so this round is read only. It is the only other s-word the child knows. Without it, s starts just one word (sa'yju). A re-take in wave 2 is worth trying."
+    },
+    {
+     "gn": "jasy",
+     "doubt": "Its clip is held (heard «tasy»), so this round is read only. I chose it over the two voiced j-words because both are misheard: jagua as «ragua», Jajotopáta as «ñajotopáta». If a listener finds that Jajotopáta clearly starts with j, it can take this place and give the round a sound. Its 10 letters then make the widest tile row: 339 px against the card's 320 px. That is still inside the card's padding."
+    },
+    {
+     "gn": "jaguarete",
+     "doubt": "Its Spanish label «yaguareté» shows under the picture while y is one of the keys. That is on purpose, because it is the spelling a Spanish reader would choose. But a child who reads the label may tap y first, which costs one «Eha'ã jey». If the team finds this unfair, there are two fixes. One is to hide the Spanish label in start rounds. The other is to make jaguarete the rule's example («como en jaguarete, «yaguareté»») and ask jagua instead, once its clip is re-taken."
+    },
+    {
+     "gn": "La ch suena suave, parecido a «shhh»",
+     "doubt": "Three sources agree that Guarani ch is a fricative close to English sh ([ʃ] or [ɕ]): Logos.it's Guarani course, Wikipedia's «Guarani alphabet», and Wikibooks. One page says the Guarani of Argentina uses the affricate [tʃ] instead. I read these sources only through search summaries, because en.wikipedia.org and en.wikibooks.org were not reachable from this session. Two things still need confirming. The synthetic voice must say ch as «sh» in Chepytyvõ, Mba'éichapa and «Kóva ha'e che sy.». And a teacher should confirm that «shhh» is how Paraguayan schools describe the sound."
+    },
+    {
+     "gn": "La j suena como la y de «yo»",
+     "doubt": "This holds for Paraguayan Spanish, where y is an affricate (Mackenzie). Wikibooks describes the Guarani j as «a weak d followed by a y», which agrees. Near the Argentine border, children may say «yo» as [ʃo] or [ʒo], and there the comparison is less exact."
+    },
+    {
+     "gn": "la h no es muda: suena como una j suave",
+     "doubt": "Guarani h is [h]. Some speakers vary it with the Spanish j [x] (Wikipedia), and Logos.it calls it «bastante parecido a la J del español». «Suave» contrasts [h] with the scraping [x]. Paraguayan Spanish often says its j as [h] already, which brings the comparison closer still. A teacher should confirm the wording."
+    },
+    {
+     "gn": "Si la voz no carga al final, lleva tilde (´)",
+     "doubt": "This simplifies the Academia's rule 2 (Jojajovai allnorm l. 19287–19288). Read by syllables, as a child reads, it fits every word in this unit: mokõi carries the voice in its last syllable, kõi. The Academia, though, states the rule by vowels. That brings two cases the line does not mention. First, the acute can fall in the last syllable when a vowel follows it (Che ramói and Che jarýi in 1.º grado). Second, a nasal vowel never takes the acute (l. 25322). To make the line exact, add «salvo en vocal nasal»; it would then take three lines."
+    },
+    {
+     "gn": "Iporã",
+     "doubt": "This is the night's one misspelling that is not simply the word without its mark: «Iporá» swaps the nasal mark for an acute. I chose it because it is the spelling a Spanish reader gives a final stress (papá, and the app's own Spanish glosses chipá, mbejú, tatú), and the rule line rules it out. If the team wants every pair to differ by a single dropped mark, use «Ipora». Words whose Spanish gloss itself ends in an acute were avoided on purpose: in mbeju / «mbejú» the label would show the wrong spelling."
+    },
+    {
+     "gn": "morotĩ",
+     "doubt": "Its clip's transcript keeps the nasal («morotĩ»), but review 6 did not score this clip. The nasal-aware check should confirm that the voice really says ĩ. It was chosen over pytã, which is heard «pyta»: the same-seed test showed that the voice barely nasalizes pytã."
+    },
+    {
+     "gn": "Jajotopáta",
+     "doubt": "In night 3 its «ñajotopáta» onset does not affect the question, which is about the acute. If the clip is re-taken, check that the stress falls on pá."
+    },
+    {
+     "gn": "Á ha ã",
+     "doubt": "The title shows the two marks on one vowel, the way 1.º grado's letter nights show their letters («A, e, i, o, u, y»; «Ã, ẽ, ĩ, õ, ũ, ỹ»). The school terms are muanduhe (hai) for the accent and tĩgua for the nasal one: the Guarani Wikipedia grammar article uses them, and the Academia's text says «muanduhe rechaukaha» and «tĩgua rechaukaha». A 7-year-old will not know these words. If the team wants words, the alternative is «Muanduhe ha tĩgua»."
+    },
+    {
+     "gn": "Pundie",
+     "doubt": "«Pundie» means 'consonantes' and is a school term: Jojajovai l. 15591 lists it among the words of education. It names nights 1–2. Night 3 is about two marks over vowels, which the Spanish title adds («Consonantes, tilde y marca nasal»). A title for all three nights, such as «Jahai porã» ('escribamos bien'), is attested only twice in the corpora."
+    },
+    {
+     "gn": "Hay'use.",
+     "doubt": "In unit 3, «Hay'use» was a card said to the teacher. Here it opens a dialogue with a friend, who hands over the water saying «Héẽ, ejapyhy.» (that answer comes from 1.º grado u5). Both clips exist. A Guarani speaker should confirm that the exchange sounds natural."
+    },
+    {
+     "gn": "Y la c de «casa», en guaraní, es k.",
+     "doubt": "I shortened this so the rule keeps to two lines. The fuller form, «El sonido de la c de «casa» se escribe con k.», takes three. Check that a 7-year-old reads «la c de «casa» … es k» as being about the sound, not the letter."
+    }
+   ]
+  }
+ ],
+ "merged": {
+  "unit": {
+   "gn": "Pundie",
+   "es": "Consonantes, tilde y marca nasal"
+  },
+  "nights": [
+   {
+    "gn": "K, ch ha s",
+    "es": "Las letras k, ch y s",
+    "mode": "start",
+    "keys": [
+     "k",
+     "ch",
+     "s"
+    ],
+    "rule": {
+     "a": "La ch suena casi «shhh», no como en castellano; la s, «sss»; y la k, como la c de «casa»: ",
+     "gn": "kururu",
+     "b": ", «sapo»."
+    },
+    "ask": "¿Con qué letra empieza?",
+    "words": [
+     {
+      "gn": "kuarahy",
+      "es": "sol",
+      "pic": "kuarahy",
+      "syl": [
+       "kua",
+       "ra",
+       "hy"
+      ],
+      "note": "Preescolar u6 n1 and 1.º grado u8 n1: same gloss, picture and syllables. Clip approved and heard «kuarahy», a clean k. Its gloss «sol» starts with s, one of tonight's keys (see doubts)."
+     },
+     {
+      "gn": "kavaju",
+      "es": "caballo",
+      "pic": "kavaju",
+      "syl": [
+       "ka",
+       "va",
+       "ju"
+      ],
+      "note": "Preescolar u3 n2: same gloss and picture; Preescolar gives no syllables, so ka·va·ju is added. Its gloss «caballo» shows the rule at work: Spanish writes this sound with c, Guarani always with k. Clip approved, but heard «ỹkavaju» (see doubts)."
+     },
+     {
+      "gn": "Chepytyvõ",
+      "es": "Ayudame",
+      "pic": "pytyvõ",
+      "syl": [
+       "Che",
+       "py",
+       "ty",
+       "võ"
+      ],
+      "note": "1.º grado u5 n1: same gloss, picture and syllables. The only voiced single word that starts with ch (heard «che pytyvõ»). It is one word, so ch is plainly its first letter."
+     },
+     {
+      "gn": "chipa",
+      "es": "chipá",
+      "pic": "chipa",
+      "syl": [
+       "chi",
+       "pa"
+      ],
+      "note": "2.º grado u2 n1: same gloss, picture and syllables. Its clip is held (heard «héva»), so this round is read only, with no «Ehendu», as the board already does for a word without a clip. It is the object a class would show for ch (guide p. 62: «objetos cuyas iniciales correspondan a la letra»). Its gloss «chipá» shows the ch (see doubts)."
+     },
+     {
+      "gn": "sa'yju",
+      "es": "amarillo",
+      "pic": "c-sa'yju",
+      "syl": [
+       "sa",
+       "'y",
+       "ju"
+      ],
+      "note": "Preescolar u4: same gloss and picture; syllables sa·'y·ju added (the puso begins its syllable). The only voiced single word that starts with s. Its clip is heard «sa'ydu»: the j is off, but the s this round asks about is clean."
+     },
+     {
+      "gn": "so'o",
+      "es": "carne",
+      "pic": "so'o",
+      "syl": [
+       "so",
+       "'o"
+      ],
+      "note": "1.º grado u7 n3 (Puso): same gloss, picture and syllables. Its clip is held (heard «joo»), so this round is read only. It is the only other single word starting with s that the child knows."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Kóva ha'e che sy.",
+      "es": "Esta es mi mamá."
+     },
+     {
+      "gn": "Kóva ha'e che ru.",
+      "es": "Este es mi papá."
+     }
+    ]
+   },
+   {
+    "gn": "J ha h",
+    "es": "Las letras j y h",
+    "mode": "start",
+    "keys": [
+     "j",
+     "h",
+     "y"
+    ],
+    "rule": {
+     "a": "La h no es muda: suena como una j suave. La j, casi como la y de «yo». La y es vocal: ",
+     "gn": "pyhare",
+     "b": ", «noche»."
+    },
+    "ask": "¿Con qué letra empieza?",
+    "words": [
+     {
+      "gn": "jaguarete",
+      "es": "yaguareté",
+      "pic": "jaguarete",
+      "syl": [
+       "ja",
+       "gua",
+       "re",
+       "te"
+      ],
+      "note": "2.º grado u1 n2: same gloss, picture and syllables. Clip heard «jagua rete», a clean j. Its gloss «yaguareté» sits beside the y key on purpose: Spanish writes with y the sound Guarani writes with j, and the rule line says why the answer is j."
+     },
+     {
+      "gn": "jasy",
+      "es": "luna",
+      "pic": "jasy",
+      "syl": [
+       "ja",
+       "sy"
+      ],
+      "note": "Preescolar u6 n1 and 1.º grado u8 n1: same gloss, picture and syllables. Its clip is held (heard «tasy»), so this round is read only. It replaces the voiced j-words whose clips start with a wrong sound: jagua (heard «ragua»; review 6 scored «ragua» over «jagua» by 10.1) and Jajotopáta (heard «ñajotopáta»). In a first-letter round, no sound is better than a wrong first sound."
+     },
+     {
+      "gn": "hovy",
+      "es": "azul",
+      "pic": "c-hovy",
+      "syl": [
+       "ho",
+       "vy"
+      ],
+      "note": "Preescolar u4: same gloss and picture; syllables ho·vy added. Clip heard «hovy». A Spanish reader would say «ovy»."
+     },
+     {
+      "gn": "haiha",
+      "es": "lápiz",
+      "pic": "haiha",
+      "syl": [
+       "hai",
+       "ha"
+      ],
+      "note": "1.º grado u4 n2: same gloss, picture and syllables. Clip heard «haiha»: both of its h's are said."
+     },
+     {
+      "gn": "ype",
+      "es": "pato",
+      "pic": "ype",
+      "syl": [
+       "y",
+       "pe"
+      ],
+      "note": "2.º grado u1 n1: same gloss, picture and syllables. Clip heard «ype». Here y is the Guarani vowel of 1.º grado, not the y of «yo»."
+     },
+     {
+      "gn": "y",
+      "es": "agua",
+      "pic": "y",
+      "syl": [],
+      "note": "2.º grado u2 n2 and 1.º grado u7 n1: same gloss and picture. A one-letter word, so the gap is the whole word, as in 1.º grado's vowels night. Clip heard «y». It gives the y key its second word."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Hay'use.",
+      "es": "Quiero tomar agua."
+     },
+     {
+      "gn": "Héẽ, ejapyhy.",
+      "es": "Sí, tomá.",
+      "who": "irũ"
+     },
+     {
+      "gn": "Aguyje!",
+      "es": "¡Gracias!"
+     }
+    ]
+   },
+   {
+    "gn": "Á ha ã",
+    "es": "La tilde y la marca nasal",
+    "mode": "marks",
+    "keys": [
+     "´",
+     "~"
+    ],
+    "rule": {
+     "a": "Si la voz no carga al final, lleva tilde (´): ",
+     "gn": "Ikatúpa",
+     "b": "; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde."
+    },
+    "ask": "¿Cuál está bien escrita?",
+    "words": [
+     {
+      "gn": "óga",
+      "es": "casa",
+      "pic": "óga",
+      "syl": [
+       "ó",
+       "ga"
+      ],
+      "wrong": "oga",
+      "note": "1.º grado u2 n3 and u7 n1: same gloss, picture and syllables. One acute. Spanish would read «oga» as ó-ga with no mark; Guarani reads an unmarked word with the voice at the end, so «óga» needs its acute. The Guarani Wikipedia grammar gives óga as its first example of the written accent (muanduhe hai)."
+     },
+     {
+      "gn": "mbo'ehára",
+      "es": "maestra, maestro",
+      "pic": "mbo'ehára",
+      "syl": [
+       "mbo",
+       "'e",
+       "há",
+       "ra"
+      ],
+      "wrong": "mbo'ehara",
+      "note": "1.º grado u4 n1 and u5 n1: same gloss, picture and syllables. One acute, on há; it is the same grammar's second example. Clip heard «mbo'ehára»."
+     },
+     {
+      "gn": "Jajotopáta",
+      "es": "¡Nos vemos!",
+      "pic": "jajotopáta",
+      "syl": [
+       "Ja",
+       "jo",
+       "to",
+       "pá",
+       "ta"
+      ],
+      "wrong": "Jajotopata",
+      "note": "Preescolar u1 n1 and 1.º grado u1 n3: same gloss, picture and syllables. One acute, on pá: the suffix -ta is unstressed, so the stress stays before it. Its clip is heard «ñajotopáta», which does not touch a question about the acute."
+     },
+     {
+      "gn": "mokõi",
+      "es": "dos",
+      "pic": "n2",
+      "syl": [
+       "mo",
+       "kõi"
+      ],
+      "wrong": "mokoi",
+      "note": "Preescolar u5 and 1.º grado u6 n1 and u7 n2: same gloss, picture and syllables. One nasal mark. Its clip clearly keeps the nasal: heard «mokõi», +12.0 in review 6's nasal scoring."
+     },
+     {
+      "gn": "morotĩ",
+      "es": "blanco",
+      "pic": "c-morotĩ",
+      "syl": [
+       "mo",
+       "ro",
+       "tĩ"
+      ],
+      "wrong": "moroti",
+      "note": "Preescolar u4: same gloss and picture; syllables mo·ro·tĩ added. One nasal mark. Clip heard «morotĩ» (the transcript keeps the ĩ). Used instead of ovetã and pytã, whose clips lost the nasal in review 6's scoring (ovetã −7.1, pytã −4.1)."
+     },
+     {
+      "gn": "Iporã",
+      "es": "Bien",
+      "pic": "iporã",
+      "syl": [
+       "I",
+       "po",
+       "rã"
+      ],
+      "wrong": "Iporá",
+      "note": "Preescolar u1 n1 and 1.º grado u1 n1: same gloss, picture and syllables. One nasal mark; its clip keeps it (+4.9). This is the night's one wrong-acute pair. «Iporá» is how a Spanish reader marks a stressed last vowel (sofá, and the app's own Spanish glosses chipá, mbejú, tatú, yaguareté). Guarani never puts the acute on a final stressed vowel («No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra», Academia, Jojajovai all.tsv l. 19287), nor on a nasal vowel («Sobre las vocales nasales no se usa la tilde acentual», l. 25322). Both halves of the rule line rule it out: «si carga al final, no» and «La vocal con marca nasal (~) … no lleva tilde»."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Mba'éichapa?",
+      "es": "¿Cómo estás?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Iporã, ha nde?",
+      "es": "Bien, ¿y vos?"
+     }
+    ]
+   }
+  ],
+  "notes": "HOW THE TWO DRAFTS WERE MERGED\n- Night 1: both drafts ask the same six words (kuarahy, kavaju, Chepytyvõ, chipa, sa'yju, so'o), so they are kept. The say lines are the 1.º grado u2 n1 pair «Kóva ha'e che sy.» / «Kóva ha'e che ru.» (draft 1 had only the first line).\n- Night 2:\n  - It keeps the four words both drafts use: jaguarete, hovy, haiha, ype.\n  - jasy (draft 2) replaces jagua (draft 1). Review 6's first-letter scoring heard jagua's clip as «ragua» (−10.1), and a first-letter round must not play a wrong first sound.\n  - y «agua» (draft 1) replaces Hay'use (draft 2), so every key starts two words (j 2, h 2, y 2). Hay'use and y share the water-drop picture, so only one of them can be in the night. Hay'use stays as the first say line.\n  - Both drafts have the dialogue «Hay'use. / Héẽ, ejapyhy. / Aguyje!». «Héẽ, ejapyhy.» goes to irũ, who says it in 1.º grado u5 n3.\n- Night 3:\n  - It keeps the four words both drafts use: óga, Jajotopáta, mokõi, Iporã.\n  - mbo'ehára and morotĩ (draft 2) replace Mba'éichapa? and ovetã (draft 1). Review 6 heard ovetã's clip without its nasal (−7.1).\n  - Mba'éichapa? moves into the say lines, which are draft 1's «Mba'éichapa? / Iporã, ha nde?»: the app's first dialogue, with one acute and one nasal mark.\n- Title: «Pundie» (draft 2) is kept, as the task asks when it fits.\n  - It is the school term for the consonants, and far more common in the corpora than «Jahai porã» (draft 1): Jojajovai 4, Guarani Wikipedia 37 and Common Voice 1, against Jojajovai 1.\n  - The Spanish title (draft 2's) adds the two marks.\n- Rules: rewritten from both drafts so that each is true and the two start rules fit two lines with room to spare. Their examples (kururu, pyhare, Ikatúpa) appear nowhere in unit 4.\n  - Night 2's rule names h before j, so that «una j suave» (both drafts' words) is read as the Spanish j before the Guarani j is explained.\n  - Draft 1's Ejapyhy was in its own night's say line.\n  - Draft 2's Mba'éichapa is now in night 3's say lines.\n\nTHE MEC (each page checked in the text files)\n- Planning guide (sources/mec-text/25531b74-…GUADELELAB_1CICLO….txt), Comunicación Guaraní, 2.º grado, pp. 57–63:\n  - week 12 «Abecedario» (p. 61);\n  - week 16 «El uso de la K. El uso de la Ch. El uso de S.» (p. 62, line 2823). Its orientations describe the «start» game: «Presentación de objetos cuyas iníciales correspondan a la letra a trabajar… Identificación del sonido de la consonante. Identificación de otras palabras con la misma consonante»;\n  - week 19 «El uso de la J y H. El uso del puso (’).» (p. 62, line 2843);\n  - week 20 «Aplica normas acerca del uso de: Las letras. Las mayúsculas. La tilde y la marca de nasalidad.» (p. 63, lines 2857–2862). Its theme is «Redacción»: describing a pet.\n- Same guide, 3.º grado: week 12 «Digramas» (p. 67, line 3037) and week 19 «Digramas nasales» (p. 69, line 3099).\n- Same guide, 1.º grado: «Las consonantes orales» and «Las consonantes nasales», weeks 16 and 19 (p. 55).\n- Programa 2.º grado (7e820984-Pages_from_4933.txt). Pages were found by form feed: even page numbers are printed at the top, odd ones at the bottom.\n  - Lengua materna, p. 54: «Sonidos diferenciados a los del castellano: j; h; ’(puso), en el caso del guaraní», «Digramas en el caso del guaraní», «Reconoce la marca de nasalidad».\n  - Lengua materna, p. 55: «La tilde y la marca de nasalidad, en el caso del guaraní».\n  - Segunda lengua, p. 57: «Reconoce los sonidos y grafemas que las palabras contienen».\n  - Segunda lengua, p. 58: «Asocia los sonidos con las letras…», «Lee oralmente considerando la buena pronunciación…», and the tilde and nasal mark again.\n  - So the L1 table puts the digraphs in 2.º grado, while the guide (L2) puts them in 3.º grado.\n- Priorización 2021, Comunicación Guaraní, 2.º grado (PDF p. 28 = printed p. 22):\n  - item 19 «Utiliza la grafía correspondiente para representar sonidos»;\n  - item 20 «Aplica normas acerca del uso de: Las letras. Las mayúsculas. La tilde y la marca de nasalidad».\n- The Programa's list of sounds that differ from Spanish names j, h and the puso, not ch. ch is in this unit because week 16 names it, and a Spanish reader says it differently.\n\nCONTENT\n- 18 rounds, all of them app items with the app's glosses, pictures and syllables: 0 new words and 0 new pictures.\n- Syllables added where the app has none: ka·va·ju, sa·'y·ju, ho·vy, mo·ro·tĩ. y is one syllable, so it gets [].\n- 15 of the 18 rounds are in window.__tpVoiced. chipa, so'o and jasy are «held» in voces/clips.json, so those three rounds are read only, as the board already does for a word without a clip. All 7 say lines have clips.\n- Night 1 (start; keys k · ch · s):\n  - First letters by C.letters, which counts ch as one letter: k kuarahy, kavaju; ch Chepytyvõ, chipa; s sa'yju, so'o.\n  - The second ch-word and the second s-word are held clips, because no other voiced single word starts with ch or s.\n  - The start nights use single words only. Letters draws every character as a tile, so a phrase's space would show as an empty box next to the gap.\n- Night 2 (start; keys j · h · y): j jaguarete, jasy; h hovy, haiha; y ype, y. The third key is y because:\n  - the puso, week 19's third item, starts no word;\n  - Spanish writes the Guarani j sound with y («yaguareté», also the app's own gloss), so j · h · y are exactly a Spanish reader's confusion;\n  - y starts two known, voiced words.\n- Night 3 (marks):\n  - Acute: óga, mbo'ehára, Jajotopáta. All are stressed before the end, which Spanish leaves unmarked.\n  - Nasal mark: mokõi, morotĩ, Iporã, chosen because their clips keep the nasal.\n  - Each word carries exactly one mark. The misspellings drop it (oga, mbo'ehara, Jajotopata, mokoi, moroti); Iporá swaps it for an acute (see that word's note).\n  - pytã, pytũ, ovetã, tapỹi and ñe'ẽ were avoided: their clips lost the nasal in review 6.\n- Say lines practise the night's sounds:\n  - n1: k, ch, s;\n  - n2: h, j, y, plus week 19's puso in Hay'use;\n  - n3: one acute and one nasal mark.\n- Pictures are all different within each night, and no C.LOOKALIKE pair falls in the same night.\n\nSOURCES FOR THE RULES\n- k and s:\n  - the Academia's 33 letters have no c, q or z (Jojajovai all.tsv l. 13633);\n  - «no existen letras mudas ni con doble función» (l. 19281);\n  - David Galeano Olivera's «Guarani Ñe'ẽpukuaa» (Guarani Wikipedia, gnwiki.txt l. 23): ka…ky are written with k («Guarani achegetýpe ndaipóri “c” térã “q”»), sa…sy with s («ndaipóri “c” térã “z”»), ha…hy with h and ja…jy with j.\n- ch: a fricative [ʃ] or [ɕ], not the Spanish affricate [tʃ]:\n  - Wikipedia, «Guarani alphabet»;\n  - the Logos.it Guarani course: «Sonido muy similar a la «SH» del inglés»;\n  - Polyglot Club.\n  Both drafts called it «suave», but no source words it so. The line says only what the sources say: «suena casi «shhh», no como en castellano». Its verb is positive, so the short clauses after it («la s, «sss»; y la k, como la c de «casa»») read as «suena».\n- j and y:\n  - Guarani j is [dʒ], or [ɟ ʒ j] depending on the dialect (Wikipedia);\n  - Paraguayan Spanish keeps y apart from ll and says y mostly as an affricate [dʒ] (Wikipedia, «Paraguayan Spanish»; Mackenzie, «Spanish in Paraguay»);\n  - y is a vowel in the Academia's alphabet.\n  Hence «La j, casi como la y de «yo»».\n- h: [h], or the Spanish j [x] for some speakers (Wikipedia). The Academia allows no silent letters.\n- The written accent:\n  - the Academia's rule 2: «No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra» and «cuando se halla ubicada antes del final se debe usar indefectiblemente» (l. 19287–19288);\n  - «Sobre las vocales nasales no se usa la tilde acentual» (l. 25322);\n  - Galeano Olivera: on a stressed nasal vowel, ~ takes the place of ´ (mokõi, pytũma).\n  - The night 3 rule says all three, so it holds for every app item: «Héẽ, roipytyvõta.» and «Moõpa?» take no acute, and Ñañembosarái, Che ramói and Che jarýi carry theirs before a final i.\n- I read the web sources only through search summaries. en.wikipedia.org, en.wikibooks.org and logos.it could not be opened from this session; they would have to be allowed in the session's network settings.\n\nLAYOUT (measured in Chrome with the app's Nunito and Andika at the board's 390 px)\n- The rules are 105, 102 and 143 characters long: 2, 2 and 3 lines.\n  - The two start rules keep their two lines down to a 339 and a 338 px box (the board's is 358), so a slightly wider font will not push them to three. The drafts' versions fit with no room at all, or took three lines.\n  - Night 3's mode has no tile row, like the Puso night, so its third line costs no more height than a 2-line rule above tiles.\n- The widest tile rows are kuarahy and jaguarete, 304 of the card's 320 px, the same as urukure'a in 1.º grado.\n- Every marks pair fits one row. The widest is Jajotopáta / Jajotopata, at 171 px per key.\n\nFOR THE TEAM\n1. The g2 «can» text still says «aprende las consonantes». Suggested: «aprende a escribir la k, la ch, la s, la j y la h, la tilde y la marca nasal».\n2. The MEC calls ´ «la tilde» and ~ «la marca de nasalidad», but the app calls ~ «tilde» in two places:\n   - 1.º grado's nasal rule says «Con la tilde (~)…»;\n   - the Letters key label says «Letra a con tilde».\n   Say «marca nasal» in both, as this unit does.\n3. Marks mode: the strip shows ´ and ~ (the keys given), and the two buttons are gn and wrong. C.norm maps U+00B4 (´) to the puso, so the strip and the rule text must not pass through C.norm, C.fold or C.letters.\n4. The Letters board shows the Spanish gloss under the picture during a round. In start mode the gloss interacts with the keys:\n   - «chipá» gives the ch away;\n   - «yaguareté» invites y, on purpose;\n   - «sol» invites s;\n   - «carne» invites k.\n   Consider hiding the gloss until the right key is tapped (see doubts).\n5. Not covered here:\n   - «Las mayúsculas» (week 20, item 20) has no night. Jajotopáta and Iporã keep the app's capitals.\n   - The digraphs mb, nd, ng, nt, rr and g̃ go to 3.º grado's outline.\n6. Games (a suggestion):\n   - every night has 6 words with syllables, for Build;\n   - every night has at least 4 voiced words with different pictures, for Pick and Read;\n   - every night has say lines.\n   So each night can follow 1.º grado's letter nights: L1 and BI play meet + letters + build, and L2 plays meet + letters + say.\n7. Pundie was never playable (it is not in tests/lesson-names.json), so its new night names need no __tpRenamed entry.\n\nFILES\nIn scratchpad/gn6/merge/:\n- final.json: this unit;\n- check.js: checks it against main's tp-grades.js, tp-course.js, the voice index and voces/clips.json (0 problems);\n- rules.js, tiles.js and pairs.js: the Chrome measurements.",
+  "doubts": [
+   {
+    "gn": "kuarahy",
+    "doubt": "The Letters board shows the Spanish gloss under the picture during a round (Letters.dc.html, {{ word.es }}), and in this mode the glosses touch the keys. «sol» starts with s, one of tonight's keys. so'o's «carne» starts with the c of «casa», which the rule line maps to k. chipa's «chipá» gives the ch away, and jaguarete's «yaguareté» invites y on purpose. A child who reads the Spanish may tap a wrong key once («Eha'ã jey»). If the team finds that unfair, hide the gloss in «start» rounds until the right key is tapped. Draft 2 proposed this for jaguarete."
+   },
+   {
+    "gn": "kavaju",
+    "doubt": "Its clip is in the voice index, but the recognizer heard «ỹkavaju»: a sound before the k. In a first-letter round the first sound is the whole point, so a Guarani speaker should listen to this clip. If the sound before the k is audible, there are two fixes. One is to re-take the clip. The other is to use kuatia («hoja de papel»), whose clip is heard «cuatía», a clean k. But the app gives kuatia no syllables, so kua·ti·a or kua·tia would have to be settled first. kamby was left out because it is heard «hamby» (review 6's first-letter score −16.0)."
+   },
+   {
+    "gn": "chipa",
+    "doubt": "Its clip is held (heard «héva»), so this round is read only, with no «Ehendu». Its gloss «chipá» starts with ch, so a start round that shows the Spanish gives the answer away. That is fine if the new mode hides the gloss. chipa was kept because it is the object a class would show for ch (guide p. 62). If every night-1 round must have sound, «Che sy» has a clean clip («chesy») and could replace chipa. That works only once the start screen draws a phrase's space as a plain gap, not as an empty letter box."
+   },
+   {
+    "gn": "so'o",
+    "doubt": "Its clip is held (heard «joo», 1.º grado Puso night), so this round is read, not heard, until a Guarani speaker approves a clip. A re-take is worth trying. so'o is the only other s-word the child knows; without it, s starts only one word (sa'yju)."
+   },
+   {
+    "gn": "jasy",
+    "doubt": "Its clip is held (heard «tasy»), so this round is read only. Draft 1 asked jagua here, which has a clip. Draft 2 chose jasy because jagua's clip is heard «ragua» (review 6: −10.1) and Jajotopáta's «ñajotopáta». If a listener finds that jagua or Jajotopáta clearly starts with j, either can take this place and give the round a sound. Jajotopáta's 10 letters would make the widest tile row: 339 px against the card's 320 px, which is still inside the card's padding (draft 2's measurement)."
+   },
+   {
+    "gn": "jaguarete",
+    "doubt": "This is deliberate. Its Spanish label «yaguareté» shows under the picture while y is one of the keys, because that is the spelling a Spanish reader would choose, and the rule line explains why the answer is j. A child who reads the label may tap y first, which costs one «Eha'ã jey». If the team finds this unfair, there are two fixes. One is to hide the Spanish label in start rounds. The other is to make jaguarete the rule's example and ask jagua instead, once its clip is re-taken."
+   },
+   {
+    "gn": "La ch suena casi «shhh», no como en castellano",
+    "doubt": "Three references agree that Guarani ch is a fricative close to English sh ([ʃ] or [ɕ]), not the Spanish affricate [tʃ]: Wikipedia «Guarani alphabet», the Logos.it course («muy similar a la «SH» del inglés») and Polyglot Club. Draft 2 also found a page that says the Guarani of Argentina uses [tʃ]. I read these sources only through search summaries, because en.wikipedia.org, en.wikibooks.org and logos.it were not reachable from this session. Both drafts called the ch «suave» («más suave que en castellano», «suena suave»). No source words it so, so the line keeps to what they say. Two things still need confirming. The synthetic voice must say ch as «sh» in Chepytyvõ and «Kóva ha'e che sy.»: if it says [tʃ], the line contradicts what the child hears. And a teacher should confirm that Paraguayan schools describe the sound as «shhh»."
+   },
+   {
+    "gn": "La j, casi como la y de «yo»",
+    "doubt": "This holds for Paraguayan Spanish, which keeps y apart from ll and says y mostly as an affricate [dʒ] (Wikipedia «Paraguayan Spanish»). Draft 2 also cites Mackenzie, «Spanish in Paraguay»: [ˈmadʒo] for mayo, and a Guarani voiced palatal that is «also normally pronounced as an affricate». I could not open either page myself. Near the Argentine border a child may say «yo» as [ʃo] or [ʒo] (the Rioplatense «sho»), and there the comparison is looser."
+   },
+   {
+    "gn": "La h no es muda: suena como una j suave",
+    "doubt": "Guarani h is [h], and some speakers vary it with the Spanish j [x] (Wikipedia). Draft 2 cites Logos.it: «bastante parecido a la J del español». «Una j suave» is true whether a child's Spanish j is [x] or [h]; «como la j de «jugo»» might not be. I found no source on how Paraguayan Spanish says its j. A teacher should confirm the wording. The line names h before j so that «una j suave» is read as the Spanish j, before the Guarani j is compared with the y of «yo»."
+   },
+   {
+    "gn": "Si la voz no carga al final, lleva tilde (´)",
+    "doubt": "The line gives the Academia's rule 2 both ways (Jojajovai all.tsv l. 19287–19288) and the nasal clause (l. 25322). So it holds for every app item, including «Héẽ, roipytyvõta.» and «Moõpa?», whose stressed nasal vowel comes before the end and takes no acute. «Al final» has to be read by vowels, as the Academia states it: Che ramói, Che jarýi and Ñañembosarái carry the acute in their last syllable, before a final i. «Cargar la voz» is the school phrase for the stressed syllable; a teacher may prefer «la sílaba que suena más fuerte». The line takes 3 lines; the other rules take 2. Neither draft's shorter form is true: draft 2's 2-line «Si la voz no carga al final, lleva tilde (´): Ikatúpa. La marca nasal (~) hace sonar la vocal por la nariz.» implies an acute on a stressed nasal vowel before the end, and draft 1's «La tilde (´) solo va si la sílaba fuerte no es la última» counts by syllables, which fails on Ñañembosarái."
+   },
+   {
+    "gn": "óga",
+    "doubt": "The acute rounds (óga, mbo'ehára, Jajotopáta) only work if the clips' stress is audible. The clips passed a speech-recognition check, which does not test stress. A Guarani speaker should confirm Ó-ga, mbo-'e-HÁ-ra and ja-jo-to-PÁ-ta, and the nasal vowels of mokõi, morotĩ and Iporã."
+   },
+   {
+    "gn": "morotĩ",
+    "doubt": "Its clip's transcript keeps the nasal («morotĩ»), but review 6 did not score this clip. The nasal-aware check should confirm that the voice really says ĩ. morotĩ replaces draft 1's ovetã, whose clip review 6 heard without its nasal (−7.1). pytã (−4.1) was left out for the same reason."
+   },
+   {
+    "gn": "Jajotopáta",
+    "doubt": "Its «ñajotopáta» onset does not affect a question about the acute. If the clip is re-taken, check that the stress falls on pá."
+   },
+   {
+    "gn": "Iporã",
+    "doubt": "Its misspelling «Iporá» puts an acute where the nasal mark goes (see the word's note). If the team wants every pair to differ by a single dropped mark, use «Ipora». Draft 1's other option was mbeju / mbejú: it has a clip and carries no mark, but it tests only «no acute at the end», and its Spanish label «mbejú» would show the wrong spelling beside it."
+   },
+   {
+    "gn": "Á ha ã",
+    "doubt": "This night title shows the two marks on one vowel, the way 1.º grado's letter nights list their letters («A, e, i, o, u, y»; «Ã, ẽ, ĩ, õ, ũ, ỹ»). The Guarani terms are muanduhe hai and muanduhe tĩgua in the Guarani Wikipedia grammar, and «muanduhe rechaukaha» and «tĩgua rechaukaha» in the Academia's text. They are too technical for 7-year-olds. Other options: «´ ha ~» or «Muanduhe ha tĩgua»."
+   },
+   {
+    "gn": "´ ~",
+    "doubt": "The keys of the marks night are an assumption about what its strip shows. In this mode the child taps one of two spellings, not a key, and draft 2 left the keys empty. C.norm turns U+00B4 (´) into the puso, so the strip must not go through C.norm, C.fold or C.letters."
+   },
+   {
+    "gn": "Pundie",
+    "doubt": "«Pundie» means 'consonantes'. It is a school term: Jojajovai l. 15591 lists it among the education terms in use, and the Academia's rules use it (l. 19283). It names nights 1–2. Night 3 is about two marks over vowels, which the Spanish title adds. A title for all three nights is draft 1's «Jahai porã» ('escribamos bien'). It is attested once in the corpora: the Academia's spelling workshop «Jahai porã haĝua guaraníme» (l. 18036)."
+   },
+   {
+    "gn": "Hay'use.",
+    "doubt": "Week 19 also asks for «El uso del puso (’)», which gets no round here because no word starts with it. It is practised in this say line (and appears in sa'yju, so'o and mbo'ehára), and 1.º grado's Puso night teaches it. If it must be practised again in 2.º grado, that needs a marks-style round such as so'o / soo. In unit 3, «Hay'use» was said to the teacher. Here a friend answers with «Héẽ, ejapyhy.», the line irũ says in 1.º grado u5 n3; draft 1 gave it to the teacher. A Guarani speaker should confirm that the exchange sounds natural."
+   },
+   {
+    "gn": "y",
+    "doubt": "y is a one-letter word, so in «¿Con qué letra empieza?» its gap is the whole word, as in 1.º grado's vowels night. If the team prefers no one-letter round, Hay'use (voiced, heard «hay'use»; it starts with h) can replace it. y would then start only ype. Hay'use and y share the water-drop picture, so they cannot both be in the night."
+   }
+  ]
+ },
+ "verdicts": [
+  {
+   "lens": "SPELLING AND SYLLABLES",
+   "items": [
+    {
+     "where": "unit title",
+     "gn": "Pundie",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The spelling is right. «Pundie» is the school word for 'consonant' (pu + ndie, from ndive) and the title main already gives this unit. It has no acute because it is stressed on the last syllable. My doubt is about fit, not spelling: the Guarani names only nights 1–2, while the Spanish «Consonantes, tilde y marca nasal» also covers night 3. If the Guarani should cover night 3 too, «Pundie ha muanduhe» uses the grammar's own word for both marks (muanduhe hai ´, muanduhe tĩgua ~), but it is no easier for a 7-year-old. That choice is for the meaning lens. The Spanish has no article, like unit 6 «Canciones, rimas y trabalenguas».",
+     "evidence": "Jojajovai all.tsv l. 15591 (education terms in use: «… aponde'a, pundie, pu'ae …») and l. 19283. Galeano Olivera, gnwiki.txt l. 23: «Pundie he'ise ipúva ambue ndive», «Muanduhe hai ( ´ )», «Muanduhe tĩgua ( ~ )». Saguier's list «achegety, pu'ae, pundie, muanduhe» (gnwiki l. 1139). Counts: Jojajovai 4, gnwiki 39, CV 1; «pundíe» never."
+    },
+    {
+     "where": "night 1 title",
+     "gn": "K, ch ha s",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The title uses sentence case, like 1.º grado's letter nights («A, e, i, o, u, y»), and counts ch as one letter. «ha» is used as in «Nambi, po ha py». The title lists exactly the night's three keys. The Spanish «Las letras k, ch y s» is fine."
+    },
+    {
+     "where": "night 1 rule",
+     "gn": "kururu",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is spelled and glossed as in Preescolar u3 n3 and 2.º grado u1 n2 («sapo»). It is stressed on the last syllable, so it has no acute. No round or say line in unit 4 uses it. It starts with k, so it shows the k the line describes. The Spanish a and b have no spelling problems (105 characters, 2 lines at 390 px, as measured)."
+    },
+    {
+     "where": "night 1 ask",
+     "gn": "¿Con qué letra empieza?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The Spanish is correctly punctuated with ¿?. «letra» fits the consonant keys, as «vocal» does in 1.º grado's «¿Con qué vocal empieza?»."
+    },
+    {
+     "where": "night 1 key",
+     "gn": "k",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "By C.letters, k starts kuarahy and kavaju. Galeano: ka…ky are written with k, «Guarani achegetýpe ndaipóri c térã q»."
+    },
+    {
+     "where": "night 1 key",
+     "gn": "ch",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "ch is one letter (Academia l. 19283), and C.letters matches digraphs without regard to case. So the first letter of Chepytyvõ («Ch») and of chipa equals this key."
+    },
+    {
+     "where": "night 1 key",
+     "gn": "s",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "s starts sa'yju and so'o. Galeano: sa…sy are written with s, «ndaipóri c térã z»."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "kuarahy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Spelling and syllables match 1.º grado u8 n1: kua·ra·hy, with ua kept in one syllable as in Galeano's «uaa (kua / a)». The syllables join exactly and each ends in a vowel. It is stressed on the last syllable, so it has no acute. Its first letter is k, and it has a clip (w:kuarahy)."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "kavaju",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The spelling matches Preescolar u3 n2. The new syllables ka·va·ju join exactly to the word and each ends in a vowel. Its first letter is k. Spanish writes this sound with c, Guarani always with k."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Chepytyvõ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 1.º grado u5 n1 exactly: a capital, one word, and the syllables Che·py·ty·võ. The object prefix che- is written joined to the verb (Academia rule 4, l. 19291), and the corpora agree: Chepytyvõ/chepytyvõ 13 against «che pytyvõ» 3. The stress falls on the nasal võ, so it needs no acute. C.letters gives Ch·e·p·y·t·y·v·õ, so the first letter is ch."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "chipa",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 2.º grado u2 n1, with the syllables chi·pa and ch as one letter. The Guarani has no acute because it is stressed on the last syllable, unlike the Spanish gloss «chipá»."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "sa'yju",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The spelling matches Preescolar u4, with an ASCII puso. The new syllables sa·'y·ju join exactly, and the puso begins its syllable. Its first letter is s."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "so'o",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 1.º grado u7 n3: so·'o, with the puso beginning the second syllable. Its first letter is s."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Kóva ha'e che sy.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is exactly 1.º grado u2 n1's line, and it has a clip. Kóva keeps its acute before the atonic -va. ha'e is stressed on the last syllable. The possessive che is written apart from sy. The line starts with a capital and ends with a period, and it gives k, ch and s in one line."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Kóva ha'e che ru.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is exactly 1.º grado u2 n1's line, and it has a clip. The spelling notes for the line above apply here too."
+    },
+    {
+     "where": "night 2 title",
+     "gn": "J ha h",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The spelling and sentence case are right. Unlike 1.º grado's letter nights, the title leaves out one key (y). «J, h ha y» would list all three, but the MEC topic is «El uso de la J y H», and the matching Spanish «Las letras j, h e y» reads badly. So keep «J ha h» and «Las letras j y h»."
+    },
+    {
+     "where": "night 2 rule",
+     "gn": "pyhare",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The spelling matches Preescolar u6 n2 and 1.º grado u8 n2 («noche»). It shows both the vowel y and an h that is said. It is stressed on the last syllable, and no round in unit 4 uses it. The Spanish a and b have no spelling problems (102 characters, 2 lines at 390 px). «La y es vocal» agrees with 1.º grado's rule «La y también es vocal»."
+    },
+    {
+     "where": "night 2 ask",
+     "gn": "¿Con qué letra empieza?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Same as night 1; correct Spanish."
+    },
+    {
+     "where": "night 2 key",
+     "gn": "j",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "j starts jaguarete and jasy (Galeano: ja…jy are written with j)."
+    },
+    {
+     "where": "night 2 key",
+     "gn": "h",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "h starts hovy and haiha (Galeano: ha…hy are written with h). The Academia allows no silent letters (l. 19281)."
+    },
+    {
+     "where": "night 2 key",
+     "gn": "y",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "y starts ype and y. The puso, week 19's third item, cannot be a key, because it never starts a word (Galeano: «Puso jaipuruva'erã mokõi pu'ae pa'ũme año»)."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "jaguarete",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 2.º grado u1 n2: ja·gua·re·te, with gua (g + ua) as one syllable. The syllables join exactly. Its first letter is j."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "jasy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 1.º grado u8 n1: ja·sy, first letter j. A small note: with the h key, «_asy» also spells «hasy» ('duele, difícil'), a word children know. This round has no clip, so the moon picture alone tells the child which word it is. That is acceptable, but the team should know. jagua is not a cleaner swap: «_agua» with h gives «hagua»."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "hovy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The spelling matches Preescolar u4. The new syllables ho·vy join exactly. Its first letter is h."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "haiha",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 1.º grado u4 n2: hai·ha, with ai as a diphthong. Its first letter is h."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "ype",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 2.º grado u1 n1: y·pe. Its first letter is the vowel y."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "y",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 2.º grado u2 n2. It is one syllable, so syl [] is right. The whole word is its first letter, as in 1.º grado's vowels night."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Hay'use.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is the app's item from 2.º grado u3 n1, with a period because it is a say line, and it has a clip (w:hay'use). It is one word, with the puso between two vowels. The desiderative -se is stressed, so it has no acute, like the app's «Akaruse»."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Héẽ, ejapyhy.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is exactly 1.º grado u5 n3's line, and it has a clip. Héẽ has one acute, on the stressed oral é, and none on the nasal ẽ. That is the Academia's rule: one acute per word and none on a nasal vowel (l. 25322–25323). So it agrees with what night 3 teaches. ejapyhy is lowercase after the comma.",
+     "evidence": "Corpora: Héẽ/héẽ 18, Heẽ/heẽ 9, Hẽe 2."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Aguyje!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is exactly the app's say line. It uses «!» only, with no «¡», and is stressed on the last syllable."
+    },
+    {
+     "where": "night 3 title",
+     "gn": "Á ha ã",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The characters are correct and in NFC, and the title uses sentence case like «Ã, ẽ, ĩ, õ, ũ, ỹ». It is better than «´ ha ~», for two reasons: C.norm turns a bare U+00B4 into the puso, and marks with no letter under them read as punctuation. The grammar terms (muanduhe hai / muanduhe tĩgua) would be too technical for a child."
+    },
+    {
+     "where": "night 3 rule",
+     "gn": "Ikatúpa",
+     "verdict": "fix",
+     "confidence": "medium",
+     "reason": "The Guarani needs no change. Ikatúpa is spelled right: the acute is on tú because -pa is atonic, and the capital follows the app's item «Ikatúpa?». It comes from 1.º grado u5 and 2.º grado u3 and appears nowhere in unit 4. The rule also holds for every word and say line of the unit. The fix is to the Spanish only. This is the one rule line with no gloss (compare kururu «sapo», pyhare «noche», akã «cabeza», urukure'a «lechuza»), so a child meets a Guarani word with no explanation. The new b adds «¿se puede?», since ikatu means 'se puede'. It is 147 characters and stays at 3 lines, at both 390 and 360 px, measured in Chrome with Nunito 700 at 13 px. Adding the gloss to the current wording instead gives 157 characters and 4 lines at 360 px. Another option keeps «La vocal con marca nasal (~) no lleva tilde.» and drops «suena por la nariz» (136 characters, 3 lines). The «(´)» in part a is U+00B4, which C.norm maps to the puso, so the rule text must stay out of C.norm and C.fold. Letters.dc.html renders rule text raw today (rule: R.rule).",
+     "fix": "Ikatúpa",
+     "esFix": "a unchanged («Si la voz no carga al final, lleva tilde (´): »); b → «, «¿se puede?». Si carga al final, no. La vocal nasal (~) suena por la nariz y no lleva tilde.»",
+     "evidence": "Chrome measurement (my scratch rules-m.js, rules-in2.json): 147 characters, 3 lines at 390 and 360 px; the current line is 143 characters, 3 lines. Academia l. 19287–19288 and l. 25322 support each clause."
+    },
+    {
+     "where": "night 3 ask",
+     "gn": "¿Cuál está bien escrita?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same ask as the app's Puso night, with correct Spanish."
+    },
+    {
+     "where": "night 3 key",
+     "gn": "´",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "It is U+00B4, the spacing acute, which is fine to show. But C.norm's puso class /[’‘ʼ´`ʹʻ]/ contains it. So if the strip, the button text or the key's aria label is ever built through C.norm, C.fold or C.letters, the key turns into a puso. Today's strips are rendered raw (strip: R.strip.map), and the new mode must keep it that way. Its aria label should say «tilde», not «Letra ´»."
+    },
+    {
+     "where": "night 3 key",
+     "gn": "~",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "An ASCII tilde, the same character the app's own nasal rule uses in «(~)»."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "óga",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 1.º grado u2 n3 and u7 n1: ó·ga. It has exactly one acute, on the stressed first syllable, which the Academia requires when the stress falls before the end (l. 19288). It is Galeano's first example of muanduhe hai. Its «wrong», oga, drops only that mark."
+    },
+    {
+     "where": "night 3 wrong",
+     "gn": "oga",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The «wrong» of óga. It removes the only mark and changes nothing else."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "mbo'ehára",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches 1.º grado u4 n1: mbo·'e·há·ra. It has exactly one acute (Galeano's second example). The puso is a letter, not one of the night's marks, and it stays in both spellings."
+    },
+    {
+     "where": "night 3 wrong",
+     "gn": "mbo'ehara",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The «wrong» of mbo'ehára. It drops only the acute and keeps the puso."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jajotopáta",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches Preescolar u1 n1 and 1.º grado u1 n3: Ja·jo·to·pá·ta. The future suffix -ta is atonic, so pá keeps the stress and the acute. It has one mark and keeps the app's capital.",
+     "evidence": "Common Voice: «Jajotopáta ko pyhare.», «Jajotopáta kurive.», «… jajotopáta katuete.»"
+    },
+    {
+     "where": "night 3 wrong",
+     "gn": "Jajotopata",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The «wrong» of Jajotopáta. It drops the acute and keeps the capital. This is the common informal spelling, which is exactly the error the night should catch."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "mokõi",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches Preescolar u5 and 1.º grado: mo·kõi, with õi as a diphthong (Galeano's own split). It has one nasal mark and no acute, even though the stressed õ comes before a final i. Galeano gives this very word as his example of ~ replacing ´ on a stressed nasal vowel («Mokõi – Mo / kõi»)."
+    },
+    {
+     "where": "night 3 wrong",
+     "gn": "mokoi",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The «wrong» of mokõi. It drops only the nasal mark."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "morotĩ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The spelling matches Preescolar u4. The new syllables mo·ro·tĩ join exactly. It has one nasal mark, on the final stressed vowel. Galeano lists «Morotĩ» among the nasal words to practise."
+    },
+    {
+     "where": "night 3 wrong",
+     "gn": "moroti",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The «wrong» of morotĩ. It drops only the nasal mark."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Iporã",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It matches Preescolar u1 n1 and 1.º grado u1 n1: I·po·rã, with a capital. It has one nasal mark, on the final stressed vowel, and no acute."
+    },
+    {
+     "where": "night 3 wrong",
+     "gn": "Iporá",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "This is the one wrong-acute pair the brief allows (porã / porá). By the night's own rule it is wrong twice: a final stressed vowel takes no acute (Academia l. 19287), and a nasal vowel never takes one (l. 25322). It is also exactly what a Spanish reader would write, by the rule that agudas ending in a vowel take a tilde (sofá; the app's glosses chipá, mbejú, tatú, yaguareté). If the team wants every pair to differ by one dropped mark, use «Ipora» instead.",
+     "evidence": "gnwiki.txt l. 16982: «guarani ñe'ẽme noñemoĩriva'erã muanduhe pu'atã ñe'ẽpehẽ pahápe (… ojehaíva'erã \"vaka\", ndaha'éi \"vaká\"), ha oĩramo ñe'ẽpehẽ tĩgua ojeiporúva'erã muanduhe tĩgua»."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Mba'éichapa?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is exactly the app's line from Preescolar u1 n1, and it has a clip. The suffixes -icha and -pa are atonic, so 'é keeps the acute (one mark). It ends with «?» only."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Iporã, ha nde?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is exactly the app's line, and it has a clip. It has one nasal mark. «ha nde» is two words, lowercase after the comma, and the line ends with «?» only."
+    }
+   ],
+   "general": "I checked every Guarani string of the job, and all of them pass. I verify-ran these checks with a script (scratchpad/gn6/spell-u4/check_spell.py) against main's tp-grades.js and voice index:\n- All 18 rounds and 7 say lines are existing app items, spelled character for character as in main. All strings are NFC, and every puso is the ASCII apostrophe.\n- Every syl list joins exactly to its gn, every syllable ends in a vowel, ch and mb are never split, and the puso always begins its syllable. y alone gets [].\n- The 4 new syllable lists are correct: ka·va·ju, sa·'y·ju, ho·vy, mo·ro·tĩ.\n\nThe «start» nights work as designed. Counting letters with main's C.letters (ch is one letter, case ignored), every word starts with a key and every key starts exactly two words:\n- k: kuarahy, kavaju; ch: Chepytyvõ, chipa; s: sa'yju, so'o\n- j: jaguarete, jasy; h: hovy, haiha; y: ype, y\n\nThe «marks» night works too:\n- óga, mbo'ehára and Jajotopáta each have exactly one acute; mokõi, morotĩ and Iporã each have exactly one nasal mark. So both marks are used.\n- Each «wrong» drops its mark. Iporá is the one allowed swap; it is the vaka/vaká error the Guarani Wikipedia itself cites.\n\nEvery word and say line of the unit also follows the rule night 3 teaches.\n- Atonic suffixes in this unit: -pa (Ikatúpa, Mba'éichapa), -icha (Mba'éicha-), -ta (Jajotopáta) and -va (Kóva).\n- -se is stressed, so Hay'use takes no acute.\n- Word breaks: the object prefix in Chepytyvõ is joined to the verb; the possessive in che sy and che ru is written apart.\n- Capitals and «?»/«!» follow the app, with no «¿» or «¡» in the Guarani.\n\nChanges I suggest:\n1. Night 3 rule, Spanish only: gloss Ikatúpa like every other rule line. Use b = «, «¿se puede?». Si carga al final, no. La vocal nasal (~) suena por la nariz y no lleva tilde.» It measures 3 lines at both 390 and 360 px.\n2. Keep the ´ key, its aria label and the rule's «(´)» out of C.norm, C.fold and C.letters. C.norm's puso class includes U+00B4, so passing through it would turn the acute into a puso.\n\nNotes for the other lenses:\n- «Pundie» names only the consonant nights. If the Guarani title should cover night 3, «Pundie ha muanduhe» is one option.\n- In jasy's round, «_asy» with the h key also spells «hasy». The round has no clip, so the moon picture alone decides.\n- The app's 1.º grado nasal rule still calls ~ «la tilde» («Con la tilde (~)…», and the aria «Letra a con tilde»). Night 3 calls ´ «tilde» and ~ «marca nasal», as the MEC does. Change the 1.º grado wording, as the job's team note 2 says.\n- Low confidence: «al final» in night 3's rule must be read by vowels, as the Academia states it (l. 19287). Read by syllables, Purahéi (the unit 6 title), Japurahéi, Che ramói, Che jarýi and Ñañembosarái would break the rule. Read by vowels, Maitei (syllables Mai·tei) and avei, which the corpora write without an acute, hold only if their stress falls on the final i. I could not confirm that. A teacher should settle how «al final» is explained before unit 6 is written; unit 4's own words are fine either way.\n\nThe Spanish strings are fine: «Ayudame» and «tomá» are the app's voseo, and the Spanish uses ¿? and ¡! correctly. The measurements are in the same folder as the script: rules-m.js, rules-in.json and rules-in2.json."
+  },
+  {
+   "lens": "MEANING, GRAMMAR AND TRUTH",
+   "items": [
+    {
+     "where": "unit title",
+     "gn": "Pundie",
+     "verdict": "fix",
+     "confidence": "medium",
+     "fix": "Jahai porã",
+     "reason": "«Pundie» means 'consonante(s)', and only nights 1–2 teach consonants. Night 3 teaches the acute and the nasal mark, which are marks on vowels. The Academia calls them «muanduhe rechaukaha» and «tĩgua rechaukaha»; Galeano Olivera calls them muanduhe hai and muanduhe tĩgua. So the Guarani title names a third less than its Spanish line «Consonantes, tilde y marca nasal». «Jahai porã» ('Escribamos bien') covers all three nights. It is ja- (1.ª plural inclusiva, hortative like the app's «Japurahéi», «Ñañembosarái!») + hai 'escribir' + porã. The child already knows hai from haiha «lápiz» and porã from Iporã, so the title is transparent. The Spanish title can stay. «Pundie» is not wrong (the Spanish names the marks), so keeping it for continuity is defensible.",
+     "evidence": "Pundie = consonante: Jojajovai all.tsv l. 15591 (education terms «pundie, pu'ae»), l. 19283; gnwiki.txt l. 23 («21 tai hembýva ha'ehína pundie (consonantes)»). «Jahai porã» in the Academia's orthography workshop: «Jahai porã haĝua guaraníme» = «Normas Ortográficas del Guaraní», all.tsv l. 18036."
+    },
+    {
+     "where": "night 1 title",
+     "gn": "K, ch ha s",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "«ha» = 'y'. The title lists the night's three keys in the app's letter-night style («A, e, i, o, u, y»). The Spanish «Las letras k, ch y s» is correct: lowercase letter names, and ch is one letter of the achegety."
+    },
+    {
+     "where": "night 1 keys",
+     "gn": "[\"k\",\"ch\",\"s\"]",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "By C.letters (ch is one letter), every key starts two of the night's words: k kuarahy/kavaju, ch Chepytyvõ/chipa, s sa'yju/so'o. All three are achegety letters.",
+     "evidence": "scratchpad/gn6/lens-meaning/scripts/chk.js output: all six first letters are keys."
+    },
+    {
+     "where": "night 1 rule",
+     "gn": "La ch suena casi «shhh», no como en castellano; la s, «sss»; y la k, como la c de «casa»: kururu, «sapo».",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Every claim is true. Guarani ch is a fricative [ʃ]/[ɕ] like English sh, not the Spanish affricate [tʃ]. Guarani s is [s], and Guarani writes no c or z. Guarani k is [k], like the c of «casa». The app's own voice agrees (my acoustic check). In «Kóva ha'e che sy.» and «Kóva ha'e che ru.», the ch is continuous noise straight out of the preceding vowel, with no silent closure; an affricate would show one. Its noise is centred near 4.2 kHz, against 5.5 kHz for the s of «sy». Chepytyvõ's onset rises gradually over about 80 ms. So the clips really say «shhh». kururu «sapo» is the app's gloss (Preescolar u3 n3, 2.º grado u1 n2) and is not asked tonight. The Spanish elides «suena» in a grammatical way.",
+     "evidence": "WebSearch summaries of Wikipedia «Guarani alphabet» ([ɕ], «not the Spanish affricate [tʃ]»), SAPhon Paraguayan Guaraní (ch among fricatives), logos.it («muy similar a la SH del inglés»). gnwiki.txt l. 23: «ndaipóri “c” térã “q”», «ndaipóri “c” térã “z”». Clip analysis: scratchpad/gn6/lens-meaning/scripts/fric.py on voces/clips.json. In «…che sy», the vowel ends at 680 ms, the ch noise runs 700–820 ms with no dip below −22 dB, and the s runs 930–1080 ms at a 5.5 kHz centroid."
+    },
+    {
+     "where": "night 1 ask",
+     "gn": "¿Con qué letra empieza?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct Spanish, and it matches the mode («¿Con qué vocal empieza?» is the vowels-night form)."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "kuarahy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «sol», picture and syllables kua·ra·hy as 1.º grado u8 n1; the syllables join to the word. Starts with k."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "kavaju",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «caballo» and picture as Preescolar u3 n2. ka·va·ju is correct. kavaju is the standard Guarani word, an old loan fully adapted. The note's claim is true: Spanish writes this sound with c («caballo»), Guarani with k."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Chepytyvõ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «Ayudame», picture and syllables as 1.º grado u5 n1. The grammar is correct: with a 1st-person object, che- replaces the imperative e- (pytyvõ 'ayudar'), written as one word. «Ayudame» is correct voseo. Note for the board, not the string: after a right tap, the Letters bubble shows bang(gn) and «¡Muy bien! » + es, so Mborevi'i would say «Chepytyvõ!» / «¡Muy bien! Ayudame.», which reads as a plea for help (see general)."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "chipa",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «chipá» (the DLE spelling), picture and syllables chi·pa as 2.º grado u2 n1. The Guarani ch is [ʃ]; the Spanish «chipá» has [tʃ], which is exactly the rule's contrast."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "sa'yju",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «amarillo» and picture c-sa'yju as Preescolar u4. sa·'y·ju is correct: the puso begins its syllable, and the syllables join to the word."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "so'o",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The string is right: the same gloss «carne», picture and syllables so·'o as 1.º grado u7 n3. A concrete trap in the round, which comes from the board, not the word: the clip is held, so this round is read only. The child sees only the picture, the gloss «carne» and «_o'o». Tonight's own rule says k sounds like «la c de «casa»», so a child who does not recall so'o is steered to k by the gloss. Hiding the gloss in start rounds until the right tap (the team note) removes this."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Kóva ha'e che sy.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Identical to 1.º grado u2 n1 («Esta es mi mamá.»). kóva is 'este, esta (cerca)'. ha'e as a copula is accepted in school texts (docs/guarani-audit.json). The possessive «che» is written apart from the noun. It practises k, ch and s."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Kóva ha'e che ru.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Identical to 1.º grado u2 n1 («Este es mi papá.»). che ru is the 1st-person form of túva, and «Este» is correctly masculine."
+    },
+    {
+     "where": "night 2 title",
+     "gn": "J ha h",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "'J y h'. The Spanish «Las letras j y h» is correct («y» stays before «hache», which starts with /a/). y is a contrast key, not a new letter, so leaving it out of the title is fine."
+    },
+    {
+     "where": "night 2 keys",
+     "gn": "[\"j\",\"h\",\"y\"]",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The justification is true. Spanish writes the Guarani j sound with y (yaguareté, which is the app's own gloss; Yasy Yateré for Jasy Jatere). Guarani y is a vowel [ɨ], taught in 1.º grado. Each key starts two words (j jaguarete/jasy, h hovy/haiha, y ype/y), and the puso starts none. The trap is deliberate, and the rule line resolves it."
+    },
+    {
+     "where": "night 2 rule",
+     "gn": "La h no es muda: suena como una j suave. La j, casi como la y de «yo». La y es vocal: pyhare, «noche».",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "True. The Academia allows no silent letters. Guarani h is [h], a softer sound than the velar [x] of the Paraguayan Spanish jota. Guarani j is [dʒ] (or [ɟ ʒ j] by dialect), and Paraguayan Spanish says the y of «yo» mostly as [dʒ], keeping it apart from ll. So «casi como la y de «yo»» is apt; it is looser near the Argentine border, which is why «casi» is there. The app's clips say the h: hovy has aspiration noise at 70–110 ms before voicing, and haiha at 60–80 ms. pyhare «noche» matches the app's gloss and is not asked tonight. Minor: «La j, casi como la y de «yo». La y es vocal» uses y first as Spanish, then as Guarani. «En guaraní, la y es vocal» would be clearer, but it measured 3 lines in Chrome, so I keep the 2-line text.",
+     "evidence": "all.tsv l. 19281 («no existen letras mudas»). WebSearch summaries: Wikipedia «Paraguayan Spanish» (y «articulated most of the time as an affricate [dʒ]»; /x/ velar); Mackenzie, Spanish in Paraguay ([ˈmadʒo]); Wikipedia «Guarani language» (/ɟ/ ~ [dʒ ɟ ʒ j]). Clips analysed with scratchpad/gn6/lens-meaning/scripts/fric.py."
+    },
+    {
+     "where": "night 2 ask",
+     "gn": "¿Con qué letra empieza?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. It is trivially true for the one-letter word y, as in the 1.º grado vowels night."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "jaguarete",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «yaguareté» (DLE), picture and syllables ja·gua·re·te as 2.º grado u1 n2."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "jasy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «luna», picture and syllables ja·sy as 1.º grado u8 n1."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "hovy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «azul» and picture c-hovy as Preescolar u4. ho·vy is correct. hovy also covers green in traditional usage, but the app consistently glosses it «azul», and that is kept."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "haiha",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «lápiz», picture and syllables hai·ha as 1.º grado u4 n2 (hai 'escribir' + -ha 'instrumento')."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "ype",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «pato», picture and syllables y·pe as 2.º grado u1 n1. Here y is the vowel [ɨ], as the rule says."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "y",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «agua» and picture as 2.º grado u2 n2 and 1.º grado u7 n1. Its syl is [], as the rules require for a one-syllable word."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Hay'use.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "«Quiero tomar agua.» is the app's gloss (2.º grado u3 n1). The form is correct: ha- (1sg of 'u) + incorporated y 'agua' + 'u + -se (desiderative). It practises h, y and the puso."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Héẽ, ejapyhy.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Identical to 1.º grado u5 n3 («Sí, tomá.», who irũ). e- is the 2sg imperative of japyhy. As an answer to «Hay'use.» it is natural: a friend handing over the water bottle, «—Quiero tomar agua. —Sí, tomá.». Héẽ also agrees with night 3's rule: the acute is on the stressed é, and the nasal ẽ has none."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Aguyje!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "«¡Gracias!», as in the app's say lines (1.º grado u5 n1, 2.º grado u3 n1). It uses «!» only."
+    },
+    {
+     "where": "night 3 title",
+     "gn": "Á ha ã",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "'Á y ã': the two marks shown on one vowel, in the app's letter-night title style («Ã, ẽ, ĩ, õ, ũ, ỹ»). It is not a claim that á is an achegety letter, and the Spanish «La tilde y la marca nasal» (the MEC's names, shortened) says what it is. A child might at first read it as being about the letter a, but the Spanish line resolves that."
+    },
+    {
+     "where": "night 3 keys",
+     "gn": "[\"´\",\"~\"]",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "They are the two marks the rule names: U+00B4 for the tilde, and the ASCII ~ as 1.º grado's nasal rule writes it. As the drafters say, U+00B4 must not pass through C.norm, because PUSO maps ´ to the apostrophe."
+    },
+    {
+     "where": "night 3 rule",
+     "gn": "Si la voz no carga al final, lleva tilde (´): Ikatúpa; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde.",
+     "verdict": "fix",
+     "confidence": "medium",
+     "fix": "Si la voz no carga al final, lleva tilde (´): Ikatúpa; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).",
+     "reason": "The content is true and matches the Academia's rule both ways, plus the nasal clause; Ikatúpa (stressed tú, with atonic -pa, from 1.º grado u5) is a good example. But the app itself calls ~ «tilde». The live 1.º grado rule says «Con la tilde (~) la vocal suena por la nariz», and the Letters keys read «Letra a con tilde» for ã. A child who learned that reads the last clause as «the vowel with ~ has no ~». Repeating the symbol makes the line unambiguous on this screen, whether or not team note 2 renames ~ in 1.º grado. Change only b, to «; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).». Measured in Chrome with the app's Nunito, it keeps 3 lines with the same 39 px slack (319 of 358 px). «Al final» must be read as the last vowel, as the Academia words it: ramói and jarýi carry the acute before a final i. The line holds for every item in this unit.",
+     "evidence": "all.tsv l. 19287 «No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra», l. 19288 «antes del final se debe usar indefectiblemente», l. 25322 «Sobre las vocales nasales no se usa la tilde acentual». gnwiki.txt l. 23 §5.1, 5.3 and 2.3 («Muanduhe tĩgua (~) omyengovia muanduhe haípe (´)»: mokõi, pytũma). Letters.dc.html l. 172 and l. 288. Measurement: scratchpad/gn6/lens-meaning/scripts/slack.js with rules-try.json."
+    },
+    {
+     "where": "night 3 ask",
+     "gn": "¿Cuál está bien escrita?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The app's Puso-night question. «escrita» agrees with an implied «palabra»."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "óga",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «casa», picture and syllables ó·ga as 1.º grado. It has exactly one acute. The wrong form «oga» is a real misspelling with no other meaning; corpus hits are inconsistent spellings of óga (11 in Jojajovai, 31 in gnwiki, 5 in CV). The clip's first vowel is more prominent (pitch about 168 Hz against 140, and higher energy), which fits Ó-ga; that is weak evidence. One correction to the note: in Galeano Olivera §2.1 the examples are oguatáva, óga, mbo'ehára, so óga is the second, not the first; it is first only in §5.1."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "mbo'ehára",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «maestra, maestro», picture and syllables mbo·'e·há·ra as 1.º grado u4 and u5 (mbo'e 'enseñar' + -hára, the agent). It has one acute, and the wrong form «mbo'ehara» only drops it. mbo'ehára is the third of Galeano Olivera's §2.1 examples, not the second as the note says."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jajotopáta",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Identical to Preescolar u1 and 1.º grado u1: ja- (1pl incl.) + jotopa + atonic future -ta = '¡Nos vemos!'. It has one acute, before the atonic suffix, and «Jajotopata» has no other meaning (0 corpus hits). Board note: the right-tap bubble would read «¡Muy bien! ¡Nos vemos!», which sounds like a goodbye in the middle of the game (see general)."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "mokõi",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «dos», picture n2 and syllables mo·kõi as 1.º grado. The stressed nasal õ takes ~ in place of ´ (Galeano Olivera's own example). «mokoi» drops the only mark."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "morotĩ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The same gloss «blanco» and picture c-morotĩ as Preescolar u4. mo·ro·tĩ is correct, and the word has one nasal mark (also Galeano Olivera's nasal list). «moroti» drops it."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Iporã",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The same gloss «Bien», picture and syllables I·po·rã as 1.º grado u1 n1: i- (3rd person) + porã. The wrong form «Iporá» has no other meaning (0 hits in all corpora), and both halves of the rule exclude it: no acute on a final stressed vowel, and the nasal mark is missing. So it is a true, well-explained Spanish-reader trap («sofá»). Board note: the right-tap bubble would read «¡Muy bien! Bien.»."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Mba'éichapa?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Identical to Preescolar u1 n1 (who mborevi, «¿Cómo estás?»): mba'éicha + interrogative -pa, with the acute before the atonic -pa. It uses «?» only."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Iporã, ha nde?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Identical to Preescolar u1 n1 and 1.º grado u1 n1: «Bien, ¿y vos?», in voseo. It has one nasal mark, and «ha» practises the h."
+    }
+   ],
+   "general": "Every word and say line in this unit is reused from Preescolar, 1.º grado or 2.º grado with the app's own gloss, picture and syllables. scratchpad/gn6/lens-meaning/scripts/chk.js checks this: every syl joins to its word, every first letter is a key, and every night 3 word has exactly one mark. The Guarani grammar is correct throughout:\n- imperatives e- and che- (Chepytyvõ);\n- ha- + incorporated y + -se (Hay'use);\n- ja- + -ta (Jajotopáta);\n- interrogative -pa;\n- demonstrative kóva and the copula ha'e, which the app's earlier audits accept;\n- possessive che written apart from the noun.\n\nNo word gets a new meaning, and none of the misspellings (oga, mbo'ehara, Jajotopata, mokoi, moroti, Iporá) is another word.\n\nThe three rule lines are true for Paraguayan Guarani. The app's own clips match them: in «Kóva ha'e che sy/ru.» the ch is a fricative with no stop closure, and the h is audible in hovy and haiha. I measured the audio myself with scripts/fric.py.\n\nTwo fixes:\n1. The unit title. «Pundie» means 'consonantes' and does not name night 3. I suggest «Jahai porã» ('Escribamos bien'), attested in the Academia's orthography workshop.\n2. Night 3's last clause: add «(´)», because 1.º grado's live rule calls ~ «tilde». The line stays 3 lines.\n\nBoard issues for the new modes. The strings are fine; the Letters code is not.\n- After a right tap, Letters.dc.html l. 354 shows bang(gn) + «¡Muy bien! » + es. With this unit's sentence-like items that gives «Chepytyvõ!» / «¡Muy bien! Ayudame.», «¡Muy bien! ¡Nos vemos!» and «¡Muy bien! Bien.». Quote the word and its gloss instead (e.g. «¡Muy bien! «Ayudame».»).\n- The gloss under the picture (l. 91) interacts with the keys. The worst case is so'o: its round is read only, and «carne» plus the rule's «la c de «casa»» point to k. That supports hiding the gloss in start rounds until the right tap.\n\nSmaller points:\n- The notes misstate Galeano Olivera's example order. §2.1 lists oguatáva, óga, mbo'ehára.\n- «Al final» works only when read by vowels, as the Academia states it (ramói, jarýi). I could not settle whether the app's «Maitei», which has no acute, is stressed on e or on the final i. It is not in this unit.\n\nUnverified:\n- Whether Paraguayan teachers word the h as «una j suave» and the stress as «cargar la voz».\n- en.wikipedia.org and linguistics.berkeley.edu are blocked from this session; they must be allowed in the session's network settings to read those pages directly. I relied on WebSearch summaries of Wikipedia (Guarani alphabet, Paraguayan Spanish), SAPhon, logos.it, Polyglot Club and Mackenzie, plus the corpora.\n\nScratch files are in scratchpad/gn6/lens-meaning/: scripts/chk.js, scripts/fric.py, scripts/stress.py, scripts/slack.js and rules-try.json."
+  },
+  {
+   "lens": "USAGE, REGISTER AND ATTESTATION",
+   "items": [
+    {
+     "where": "unit title",
+     "gn": "Pundie",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Attested. This is the school term for 'consonante': pu 'sonido' + ndie, from ndive 'con'. It is an established coinage, not one invented for this app: a seminar text lists it among education terms 'que han logrado sanción de uso', and the Academia's spelling rules use it. It names nights 1–2 exactly, because k, ch, s, j and h are oral consonants (pundie jurugua). It does not name night 3: the tilde and the nasal mark go on vowels (pu'ae). So the Guarani title says less than the Spanish subtitle, which covers night 3 the way «El alfabeto: las vocales y el puso» covers 1.º grado's «Achegety». An L2 7-year-old will not know the word in advance, but the same is true of Achegety. If the team wants the Guarani itself to cover all three nights, «Jahai porã» ('escribamos bien') is natural and easy for a child to say. It mirrors the app's own night title «Japurahéi» ('Cantemos') and is attested once, in the Academia's spelling workshop. No MEC text uses either form, because the MEC documents use Spanish terms.",
+     "evidence": "Jojajovai all.tsv l.15591 (school-term list: «…aponde'a, pundie, pu'ae, ñe'ẽpykuaa…»); l.19283 «Pundie itaipukõiva ojerereko peteĩ taipu añóramo.»; l.25328–25329 (Academia rule 3); gnwiki.txt l.23 (Galeano Olivera: «…ha'ehína pundie (consonantes)… Pundie réra ou mokõi ñe'ẽgui: 'pu' ha 'ndie'. 'Ndie' ou 'ndive'gui»); Common Voice norm.txt l.2015 «Ko tai pundie tĩguaitéva.». Whole-word line counts: Jojajovai 4, Wikipedia 37, CV 1, Tatoeba 0, MEC texts 0. «Jahai porã»: Jojajovai l.18035–18036 only (2 lines, the same event). tp-grades.js pre u2 n3 «Japurahéi» / 'Cantemos'."
+    },
+    {
+     "where": "unit title",
+     "gn": "Consonantes, tilde y marca nasal",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Natural Spanish. «tilde» (´) and «marca nasal» (~) follow the MEC's own pair of terms. «Consonantes» is broader than the five letters taught, but that is acceptable for a subtitle. «Las consonantes, la tilde y la marca nasal» would match the article style of the app's other subtitles; this is optional.",
+     "evidence": "Guide 25531b74 p.63 l.2857–2862 «La tilde y la marca de nasalidad»; Priorización 2021 PDF p.28 item 20."
+    },
+    {
+     "where": "night 1 title",
+     "gn": "K, ch ha s",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Letters joined by ha 'y', as in the app's «Nambi, po ha py», with the capital-first letter-list style of «A, e, i, o, u, y». The order follows the MEC's week 16 (K, Ch, S). Read aloud, the letters are ke, che and se, the Guarani letter names.",
+     "evidence": "Guide 25531b74 p.62 l.2823–2825; gnwiki.txt l.23 (letter names «che, ge, he, je, ke … se»)."
+    },
+    {
+     "where": "night 1 title",
+     "gn": "Las letras k, ch y s",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Plain, correct Spanish. In Guarani ch is one of the Academia's 33 letters, so «letras» is right here.",
+     "evidence": "Jojajovai all.tsv l.13633 (the 33 letters, Ch included)."
+    },
+    {
+     "where": "night 1 keys",
+     "gn": "[\"k\",\"ch\",\"s\"]",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Every key starts two of the night's words when counted with C.letters, which treats ch as one letter: k starts kuarahy and kavaju, ch starts Chepytyvõ and chipa, s starts sa'yju and so'o. These are exactly the letters of the MEC's week 16.",
+     "evidence": "My check of the job against main's tp-grades.js and voice index (scratchpad gn6/u4usage/chk.js): every first letter is in its night's keys."
+    },
+    {
+     "where": "night 1 rule",
+     "gn": "La ch suena casi «shhh», no como en castellano; la s, «sss»; y la k, como la c de «casa»: ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "True, useful, and in natural Spanish. Guarani ch is a fricative close to English sh, not the Spanish affricate, and «casi» covers variation between speakers. A Paraguayan child knows «shhh» as the hush sound. The app's own voice agrees with the line. In «Kóva ha'e che sy» the ch follows the vowel with no stop closure, and its noise peaks near 3.9 kHz, against about 5.7 kHz for the s of «sy» in the same clip: [ʃ] against [s]. In «Chepytyvõ» the ch rises gradually over about 100 ms with no burst, which is a fricative. So the line does not contradict what the child hears. The s and k comparisons are exact. A possible refinement for the MEC's «uso» is to add that Guarani never writes these sounds with c, q or z, but the keys k, ch and s already make that choice for the child.",
+     "evidence": "Search summaries: Wikipedia «Guarani alphabet» (ch [ʃ]/[ɕ], not Spanish ch); logos.it lesson 2 (ch «muy similar a la SH del inglés»); the «Hablemos el Guaraní» manual (ch like English sh). gnwiki.txt l.23 (§3.3–3.4: ka…ky with k, «ndaipóri c térã q»; sa…sy with s, «ndaipóri c térã z»). Acoustic check of main's tp-sound-g1.js w:kóva ha'e che sy: ch 0.71–0.82 s, spectral peak about 3850 Hz, no energy dip below the frication level; s 0.93–1.08 s, peak about 5650 Hz. w:chepytyvõ: ch peak about 4450 Hz, rising from −47 to −19 dB between 0.04 and 0.14 s (scratchpad gn6/u4usage/prof.py, fric.py)."
+    },
+    {
+     "where": "night 1 rule",
+     "gn": "kururu",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "An app word with the same meaning («sapo», Preescolar u3 n3 and 2.º grado u1 n2). It is not asked tonight, and it starts with the k it illustrates. It is attested and everyday. Its clip is held, but rule examples are never played.",
+     "evidence": "Jojajovai all.tsv l.7255 («…y ky'a ha kururu…» = 'agua sucia y sapos'), l.11367; Common Voice l.8 «Aguapyhápevoi aju he'i kururu…», l.168 «Amangýpe kururu osẽva»."
+    },
+    {
+     "where": "night 1 rule",
+     "gn": ", «sapo».",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Matches the app's gloss of kururu and the gloss style of the existing rules («lechuza», «cabeza»).",
+     "evidence": "tp-grades.js pre u3 n3, g2 u1 n2; Letters.dc.html RULES."
+    },
+    {
+     "where": "night 1 ask",
+     "gn": "¿Con qué letra empieza?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Natural, short Spanish, built like the app's «¿Con qué vocal empieza?». It uses no verb form that would need voseo.",
+     "evidence": "Letters.dc.html RULES.first.ask."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "kuarahy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested and everyday. It has the app's gloss («sol»), picture and syllables. Its clip starts with a clean k: there is no audible sound before the release.",
+     "evidence": "Jojajovai 30 hits; Wikipedia 438; CV 16 (l.336 «Arambépe jahecha kuarahy»); Tatoeba l.919 «Kuarahy oguejypota.» (The sun is about to sink). Clip transcript «kuarahy»; its onset stays below −40 dB before the release at 0.07 s."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "kavaju",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The string is right. It is an old loan, fully adapted, and it is the everyday Guarani word, so it is not needless jopara. Its gloss «caballo» nicely shows Spanish c against Guarani k. Medium only because of the clip, which matters in a «which letter does it start with» round. The ASR's «ỹkavaju» is real: I measured a voiced, vowel-loud, nasal-like sound of about 120 ms before the k. With the keys k, ch and s that lead-in does not point to a wrong key, and the child also sees «_avaju» and the horse, so the round works. But it is not a clean model of an initial k. Re-take the clip if possible. kuatia is not clearly better: its clip is heard «cuatía», which suggests a moved stress.",
+     "evidence": "Jojajovai 12 (l.12694 «Kavaju retyma ikangypa»); CV 25 (l.374 «Arúma ñane renda kavaju.»); Tatoeba l.229. Acoustic check of main's tp-sound-pre.js w:kavaju: voiced low-frequency segment at 0.07–0.19 s (centroid 230–450 Hz) reaching −4.8 dB of the clip's maximum; closure at 0.21–0.28 s (about −24 dB); release into «a» at 0.29 s."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Chepytyvõ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested. It is the plain imperative with a first-person object, written as one word as the Academia writes person prefixes. It has the app's gloss, picture and syllables. As a bare word card in a letter game it is fine; the app keeps the polite «chepytyvõmína» for its say lines. Its clip has a clean fricative ch onset.",
+     "evidence": "Jojajovai all.tsv l.12149 «Eñangarekóke cherehe ha chepytyvõ» = 'Protégeme y ayúdame'; l.22846 «Néi, upépe ndaipóri avave ikatuva'erã chepytyvõ.»; CV l.643–645 «Chepytyvõmína…»; Tatoeba l.255 «Aikuaa che ru chepytyvõtaha.». Clip: see the night 1 rule."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "chipa",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested and the most familiar ch word, with the app's gloss, picture and syllables. Its clip is held, so the round is read only. One register note for the team, outside this unit: Paraguayan Spanish, including the MEC's own Spanish, writes «la chipa», while the app glosses «chipá». Keep the app's gloss here for consistency.",
+     "evidence": "CV l.534 «Che ha'use chipa héva.», l.669 «Chipa andai ha chipa kavure»; Jojajovai l.4547 «Chipa Rape, jueves santo…»; MEC 4.º grado guide 7de07406 l.171 «comiendo la chipa con cocido»."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "sa'yju",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, with the app's gloss and picture. Its clip starts with clean s-noise. The clip's j comes out as «d» («sa'ydu»), which is harmless tonight, but do not reuse this clip in the j night.",
+     "evidence": "Jojajovai l.12188 «…hovy, sa'yju térã apatĩ…»; CV l.1886 «Jehe'a pytã ha sa'yju.», l.2775 «Ndaje iñakãrague sa'yju…». Clip: frication at 0.07–0.13 s, mostly above 4 kHz."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "so'o",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested everyday word, with the app's gloss, picture and syllables. Its clip is held, so the round is read only.",
+     "evidence": "Jojajovai l.861 «…ha ndorouvéi so'o» = 'ya no tenemos carne'; CV l.3387 «Opa so'o, opa yva, opa temitỹ.»; Galeano Olivera's s examples (sái, sevo'i, soso…) are the same pattern."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Kóva ha'e che sy.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "This is the app's 1.º grado line, with the same gloss, and its pattern is attested. The copula ha'e is everyday school Guarani («Kóva che sy» is also natural but not needed). Galeano Olivera uses kóva as his example of k. The line practises all three of tonight's letters, and the clip says ch as [ʃ] and s as [s].",
+     "evidence": "CV l.468 «Añetehápe kóva ha'e che membykuña», l.2159 «Kóva ha'e jopói che reindýpe g̃uarã.»; «che sy» in 21 CV lines (l.48 «Ahecha che sy»); the app story's «Kóva ha'e mborevi.» (audited); gnwiki.txt l.23 §3.3 «ka'a / kerana / Kirito / kóva…»."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Kóva ha'e che ru.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Same frame, same app line and gloss. It practises k and ch. The clip transcribes cleanly.",
+     "evidence": "Jojajovai l.12569 «Aguyje, che ru...»; CV l.578 «Che ru oke gueteri.»; clip transcript «kóva ha'e che ru»."
+    },
+    {
+     "where": "night 2 title",
+     "gn": "J ha h",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Same pattern as night 1, in the MEC's order (week 19, «J y H»). Leaving y out of the title is right: y is a distractor key and a 1.º grado vowel.",
+     "evidence": "Guide p.62 l.2843."
+    },
+    {
+     "where": "night 2 title",
+     "gn": "Las letras j y h",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Plain Spanish that matches the Guarani title.",
+     "evidence": ""
+    },
+    {
+     "where": "night 2 keys",
+     "gn": "[\"j\",\"h\",\"y\"]",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Every key starts two words: j starts jaguarete and jasy, h starts hovy and haiha, y starts ype and y. Choosing y fits usage well. Spanish writes the Guarani j sound with y (the app's own gloss «yaguareté»), so j, h and y are a Spanish reader's real confusion set. Week 19's third item, the puso, starts no word. y as a vowel key matches 1.º grado («La y también es vocal»). Medium only because the y words test a 1.º grado vowel rather than a new letter.",
+     "evidence": "tp-grades.js g2 u1 n2 jaguarete / 'yaguareté'; Letters.dc.html RULES.first."
+    },
+    {
+     "where": "night 2 rule",
+     "gn": "La h no es muda: suena como una j suave. La j, casi como la y de «yo». La y es vocal: ",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "True and child-sized. «La h no es muda» uses the Castellano class phrase the child knows. Guarani h is [h], and for some speakers the Spanish j. Paraguayan Spanish says its j at the velum, so a glottal [h] is fairly a «j suave». The Guarani j is a voiced palatal, normally affricated, and Paraguayan Spanish affricates y, so «casi como la y de «yo»» holds for Paraguayan children (it is looser near the Argentine border). The app's voice matches. jaguarete's j is a voiced palatal with no friction, close to a Spanish y. hovy, haiha and Hay'use start with 40–80 ms of soft breathy noise before the vowel: a soft h that a Spanish reader could miss, which is exactly the lesson. Medium because «La y es vocal» follows «la y de «yo»» directly. «En guaraní la y es vocal» would separate the two y's, but I measured that it pushes the rule to 3 lines at 390 px (113 characters), so I do not propose it.",
+     "evidence": "Jojajovai all.tsv l.19281 «…no existen letras mudas ni con doble función»; search summaries: Wikipedia «Guarani alphabet» (h [h], for some speakers free variation with Spanish [x]); logos.it (h, a voiceless glottal fricative very similar to Spanish J); Wikipedia «Paraguayan Spanish» (velar rather than glottal /x/; no yeísmo); Mackenzie, «Spanish in Paraguay» (staff.ncl.ac.uk: y in mayo affricated; Guarani's voiced palatal 'normally pronounced as an affricate'). Clips: w:jaguarete onset 0.06–0.11 s, energy below 1 kHz only; w:hovy weak onset 0.06–0.11 s (−38 to −25 dB) before the vowel; w:hay'use noisy onset 0.04–0.11 s. Line measure: scratchpad gn6/u4usage/rules-in.json run with the merge's rules.js."
+    },
+    {
+     "where": "night 2 rule",
+     "gn": "pyhare",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "An app word, «noche» (Preescolar u6 n2; 1.º grado u8 n2), not asked tonight. It shows the vowel y and an inner h. Attested and everyday.",
+     "evidence": "Jojajovai 201 hits; CV 52 (l.520 «Che apuraheisetereíkuri ange pyhare.»); Tatoeba l.460 «Jajohecháta ko pyhare.»."
+    },
+    {
+     "where": "night 2 rule",
+     "gn": ", «noche».",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The app's gloss of pyhare.",
+     "evidence": "tp-grades.js pre u6 n2."
+    },
+    {
+     "where": "night 2 ask",
+     "gn": "¿Con qué letra empieza?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Same as night 1.",
+     "evidence": ""
+    },
+    {
+     "where": "night 2 word",
+     "gn": "jaguarete",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, written without an acute (final stress), with the app's gloss, picture and syllables. Its clip begins with a j that has no friction, so a Spanish ear hears something like y, which is exactly the rule's point. The «yaguareté» label next to the y key is a deliberate trap, already discussed in the doubts.",
+     "evidence": "Jojajovai l.13236 «Jaguarete katu, pyhareve asajévo…» = 'El jaguar…'; CV l.4511 «Upéi katu oĩ jaguarete, kure ka'aguy, mborevi…»; Tatoeba l.38."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "jasy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, with the app's gloss, picture and syllables. It also means 'mes' in the news, but the moon picture settles it. The canonical j example is jagua (Galeano Olivera: «J = jagua»). Its clip starts with a wrong sound, though, so a read-only jasy is the right choice until a clip is re-taken.",
+     "evidence": "CV l.261 «Animba'éna jasy renyhẽ hína.»; Jojajovai l.1190 «10 jasy rupi» = '10 meses'; gnwiki.txt l.23 («J = jagua»)."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "hovy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, with the app's gloss and picture. Its clip says a soft but present h before the o.",
+     "evidence": "Tatoeba l.139 «Yvága hovy hína.» (The sky is blue); CV l.3904 «Pytã ha hovy.»; clip onset 0.06–0.11 s."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "haiha",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested as the everyday school word for a pencil or pen, with the app's gloss, picture and syllables. Its clip says both h's; the first is short (about 40 ms).",
+     "evidence": "Tatoeba l.75 «Ikatúpa aipuru nde haiha?» (May I use your pencil?); Jojajovai l.9312 «…kuatiahai, haiha…» = 'cuadernos y lápices'; l.15591 (school-term list)."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "ype",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested as 'pato', with the app's gloss, picture and syllables. It is a homograph of ype 'en el agua' (y + -pe), and this night also has y 'agua' and Hay'use, but the duck picture keeps it unambiguous.",
+     "evidence": "CV l.5283 «mytũ, ype, uru, urume, ovecha, kavara…»; gnwiki.txt («…upéicha avei ype, pávo, ganso…»; bird list «ype guasu Cairina moschata»); Jojajovai l.6791 «…combustible oĩ ype» = 'estaba en el agua'."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "y",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "A basic, attested word with the app's gloss and picture, and its clip is clean. Medium only because a one-letter round makes the gap the whole word; 1.º grado's vowels night already does this.",
+     "evidence": "tp-grades.js g1 u7 n1, g2 u2 n2; clip transcript «y»."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Hay'use.",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The app's word (2.º grado u3 n1) with the same gloss, here with a say line's final period. The exact form has no hit in the four corpora, but its pattern does. It is natural for a child, and it practises h, the vowel y and the puso of week 19.",
+     "evidence": "CV l.1553 «Hoy'usetereíningo.», l.4050 «Roy'usemínteko ikatumírõ.», l.5118 «hay'u ha aguapy…»; docs/g2-unit3-check.json (usage lens on Hay'use). Clip: clear h noise, 0.04–0.11 s."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Héẽ, ejapyhy.",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The app's 1.º grado line, with the same speaker (irũ) and gloss. «Héẽ» is the dominant spelling. Following «Hay'use», it reads naturally as a friend handing over a water bottle. The imperative ejapyhy appears only in a software glossary, but the verb japyhy is common.",
+     "evidence": "Héẽ: Jojajovai 49, CV 12, Tatoeba l.192; Jojajovai l.29495 «Ejapyhy» = 'Capturar'; CV l.3189 «Ojapyhy ha ogueraha hendive.»; tp-grades.js g1 u5 n3."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Aguyje!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested and already an app line. It practises j.",
+     "evidence": "CV l.16 «Aguyje mama»; Tatoeba l.556 «Aguyje reime haguére ko'ápe.»."
+    },
+    {
+     "where": "night 3 title",
+     "gn": "Á ha ã",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "It shows each mark on a vowel, consistent with 1.º grado's letter-night titles. The Guarani terms are too technical for 7-year-olds: muanduhe hai and muanduhe tĩgua (Galeano Olivera), or muanduhe rechaukaha and tĩgua rechaukaha (Academia). There is one small cost: the lone «Á» shows an acute on a word's only, final vowel, which is the very spelling the night marks wrong in «Iporá». That is harmless in a title of letters, but «´ ha ~» is the alternative.",
+     "evidence": "gnwiki.txt l.23; Jojajovai l.19285, l.25322."
+    },
+    {
+     "where": "night 3 title",
+     "gn": "La tilde y la marca nasal",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The MEC's own two terms, shortened naturally.",
+     "evidence": "Guide p.63 l.2857–2862; Programa p.54 l.3151 «Reconoce la marca de nasalidad»."
+    },
+    {
+     "where": "night 3 keys",
+     "gn": "[\"´\",\"~\"]",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "These are the MEC's two marks, and every word carries exactly one of them. At small sizes the spacing acute (U+00B4) looks much like the puso, and C.norm turns it into one. Draw the strip from the raw string, as the notes say.",
+     "evidence": "tp-course.js C.norm (PUSO includes ´)."
+    },
+    {
+     "where": "night 3 rule",
+     "gn": "Si la voz no carga al final, lleva tilde (´): ",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "True: this is the Academia's rule 2. «Cargar la voz» is a common Spanish school phrase for stress. Read by vowels, «al final» also covers Ñañembosarái, Che ramói and Héẽ. A teacher may prefer «Si la voz no carga en la última vocal». Stress is hard for 7-year-olds, but the MEC asks for the tilde in 2.º grado.",
+     "evidence": "Jojajovai all.tsv l.19287 «No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra», l.19288 «…antes del final se debe usar indefectiblemente»; gnwiki.txt l.23 §5.1–5.3."
+    },
+    {
+     "where": "night 3 rule",
+     "gn": "Ikatúpa",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "An app word: 1.º grado u5's title «Ikatúpa?» and the «Ikatúpa aike?» items, and 2.º grado u3 n2. It is not asked tonight. Stress falls before the unstressed -pa, the textbook case for the acute. Attested. It has no gloss, unlike the other rules, which is fine because it is a 1.º grado unit title.",
+     "evidence": "CV l.1638 «Ikatúpa ahasami», l.1639 «Ikatúpa aike.»; Tatoeba l.75 «Ikatúpa aipuru nde haiha?»."
+    },
+    {
+     "where": "night 3 rule",
+     "gn": "; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde.",
+     "verdict": "fix",
+     "confidence": "medium",
+     "fix": "; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).",
+     "reason": "The rule is true, but «tilde» is ambiguous in this app. 1.º grado teaches «Con la tilde (~) la vocal suena por la nariz», its keys are read «Letra a con tilde», and everyday Paraguayan Spanish also calls the ~ «tilde» («tilde nasal»; «la tilde de la ñ»). A child coming from 1.º grado can read «La vocal con marca nasal (~)… no lleva tilde» as a contradiction. Repeating the symbol removes the ambiguity. This is worth doing even if the team adopts its own note 2 (call ~ «marca nasal» in 1.º grado), because children who played 1.º grado earlier heard «tilde» used for ~. In Chrome with the board's font, the fixed rule is still 3 lines at both 390 and 360 px (147 characters).",
+     "evidence": "Jojajovai all.tsv l.25322 «Sobre las vocales nasales no se usa la tilde acentual»; gnwiki.txt l.23 (Galeano Olivera §2.3: ~ «omyengovia» ´ on stressed nasal vowels: Mokõi, Pytũma); Letters.dc.html RULES.nasal «Con la tilde (~)…» and key aria «Letra … con tilde»; measured with the merge's rules.js and measure.html, input in scratchpad gn6/u4usage/rules-in.json."
+    },
+    {
+     "where": "night 3 ask",
+     "gn": "¿Cuál está bien escrita?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The app's question for its puso night, in natural Spanish.",
+     "evidence": "Letters.dc.html RULES.puso.ask."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "óga",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested and everyday, with the app's gloss, picture and syllables. The clip's stress is audible: the first vowel is louder and higher than the second. Note correction: in the Guarani Wikipedia grammar óga is the second example of muanduhe hai in §2.1 (after oguatáva) and the first example of rule §5.1.",
+     "evidence": "Jojajovai 143; CV 28; Tatoeba l.118 «Upe óga iguasu.»; gnwiki.txt l.23 §2.1 «oguatáva / óga / mbo'ehára», §5.1 «óga / áva / ýva». Clip: ó 0 dB, F0 peak about 174 Hz; a −3 dB, about 143 Hz (scratchpad gn6/u4usage/pitch.py)."
+    },
+    {
+     "where": "night 3 word (wrong)",
+     "gn": "oga",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "A realistic misspelling: unaccented «oga» occurs in real texts.",
+     "evidence": "Jojajovai all.tsv l.13434 «amo oga ituicha», l.28516 «Rova peteĩ oga pyahúpe.»."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "mbo'ehára",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested; it is the school word. Note correction: it is the third example of muanduhe hai in Galeano Olivera §2.1, not the second. In its clip, há is the longest vowel (about 230 ms) and has a rise-fall in pitch.",
+     "evidence": "Jojajovai 302; CV l.129 «Aju voive, mbo'ehára»; MEC 5.º grado guide 88065dde l.4424; gnwiki.txt l.23 §2.1."
+    },
+    {
+     "where": "night 3 word (wrong)",
+     "gn": "mbo'ehara",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "A realistic misspelling that occurs in news Guarani.",
+     "evidence": "Jojajovai all.tsv l.643 «…estatuto mbo'ehara oiporúva.» (ABC)."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jajotopáta",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested as an everyday farewell, with the app's gloss and capital. In the clip the final «ta» is weaker, lower and shorter than «pá», so the stress audibly does not fall at the end. The pitch peak is on «jo», so the listener check asked for in the doubts is still worthwhile.",
+     "evidence": "CV l.1849 «Jajotopáta ko pyhare.», l.1850 «Jajotopáta kurive.». Clip: pá at 0.55–0.68 s (−2 dB, about 135 Hz); ta at 0.77–0.86 s (−6 to −14 dB, about 100 Hz)."
+    },
+    {
+     "where": "night 3 word (wrong)",
+     "gn": "Jajotopata",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The natural Spanish-reader spelling, which has no written stress mark. I found no corpus hits for either form apart from the correct one in CV.",
+     "evidence": ""
+    },
+    {
+     "where": "night 3 word",
+     "gn": "mokõi",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested. It is Galeano Olivera's own example of ~ taking the acute's place on a stressed nasal vowel, so it fits the night 3 rule perfectly.",
+     "evidence": "Jojajovai 475; CV 34; Tatoeba l.151 «Paraguái niko iñe'ẽ tee mokõi…»; gnwiki.txt l.23 «Mokõi - Mo / kõi»."
+    },
+    {
+     "where": "night 3 word (wrong)",
+     "gn": "mokoi",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "A real misspelling.",
+     "evidence": "Jojajovai all.tsv l.9143 «…oimeháme mokoi representante…» (ABC); gnwiki 4 lines."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "morotĩ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, with the app's gloss and picture. It is in Galeano Olivera's nasal-practice list.",
+     "evidence": "CV l.1225 «Hague hũ ha morotĩ, ipara.»; Tatoeba l.749; gnwiki.txt l.23 («-Morotĩ»)."
+    },
+    {
+     "where": "night 3 word (wrong)",
+     "gn": "moroti",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "A real misspelling.",
+     "evidence": "gnwiki 2 lines."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Iporã",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested; porã is Galeano Olivera's first example of the nasal mark. It has the app's gloss and capital.",
+     "evidence": "Jojajovai iporã 49 + Iporã 31; CV l.517 «Che amiga iporã.»; Tatoeba l.49; gnwiki.txt l.23 «Muanduhe tĩgua… porã / okẽ / ko'ẽ»."
+    },
+    {
+     "where": "night 3 word (wrong)",
+     "gn": "Iporá",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "A well-chosen error. It has no hits in Guarani text, but Spanish writers really do replace ã with á: on Jojajovai's Spanish side, Guarani porã is written «Porá» 3 times out of 13 («Aime Porá», «barrio Arroyo Porá», «Programa Teko Porá»). Both halves of the rule exclude it.",
+     "evidence": "Jojajovai all.tsv Spanish column l.20011, l.26464, l.26511 (counted in scratchpad gn6/u4usage/jj-es.txt)."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Mba'éichapa?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The standard greeting and an app line, spoken by mborevi as in Preescolar. It carries one acute.",
+     "evidence": "Jojajovai 469; CV 88; Tatoeba l.93 «Mba'éichapa ndepyhareve!»."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Iporã, ha nde?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The app's first dialogue; both parts are attested. It carries one nasal mark.",
+     "evidence": "CV l.1031 «Ha nde?»; Jojajovai l.28950 «… Ha nde?»; clip transcript «iporã ha nde»."
+    }
+   ],
+   "general": "RESULT\nI checked 54 strings. 53 pass this lens and 1 needs a fix. There are no drops. I did not touch the repository; my scratch files are in scratchpad/gn6/u4usage/.\n- The fix is to the end of night 3's rule: «…y no lleva tilde (´).» The app's 1.º grado calls ~ «tilde» («Con la tilde (~)…», «Letra a con tilde»), and Paraguayan everyday Spanish does too. Without the symbol, «La vocal con marca nasal (~) … no lleva tilde» can read as a contradiction. Measured in Chrome with the board's font, the fixed rule still takes 3 lines at 390 and 360 px.\n- Every round word is an app word with the app's gloss and picture, and every one is attested in the corpora.\n- The six misspellings are realistic. oga, mokoi, mbo'ehara and moroti occur in real texts. The á-for-ã habit behind «Iporá» shows on Jojajovai's Spanish side: «Teko Porá», «Arroyo Porá» and «Aime Porá».\n- Hay'use and «Héẽ, ejapyhy.» are unattested word for word, but their patterns are attested.\n- Register: there is no needless jopara (kavaju is the established word). «Pundie» is a learned school coinage, but an established one, not invented here.\n\nNEW EVIDENCE: THE APP'S OWN CLIPS\nI decoded main's clips with ffmpeg and measured them with numpy (prof.py, fric.py, pitch.py).\n- ch: the voice says it as a fricative. In «Kóva ha'e che sy» there is no stop closure before ch, and its noise peaks near 3.9 kHz, against about 5.7 kHz for the s in the same clip. So «suena casi «shhh»» matches what the child hears.\n- j: jaguarete's j is a voiced palatal with no friction, close to a Paraguayan y. That fits «casi como la y de «yo»».\n- h: hovy, haiha and Hay'use start with 40–80 ms of soft breath. That fits «una j suave».\n- kavaju: the clip really starts with a vowel-loud, nasal-like sound of about 120 ms before the k (the ASR heard «ỹkavaju»). It points to no wrong key among k, ch and s, so the round works, but a re-take is advisable.\n- Stress: óga's stress is audible. In Jajotopáta the final «ta» is clearly unstressed.\n\nSOUND CLAIMS IN THE RULES\nWeb search summaries back the rule lines:\n- ch is like English sh: Wikipedia «Guarani alphabet», logos.it and the «Hablemos el Guaraní» manual.\n- h is like a soft Spanish j: logos.it, and Wikipedia's note that Paraguayan /x/ is velar.\n- Paraguayan Spanish affricates y, and Guarani's palatal is normally an affricate: Mackenzie, «Spanish in Paraguay».\n- The Academia's spelling rules are quoted from Jojajovai l.19281–19288 and l.25322. Galeano Olivera's grammar is in gnwiki.txt l.23.\n\nMEC PAGES VERIFIED\n- Planning guide (25531b74):\n  - 2.º grado Guarani starts on p.57, l.2623.\n  - Week 16, «K / Ch / S»: p.62, l.2823–2825.\n  - Week 19, «J y H», with the puso: p.62, l.2843–2844.\n  - Week 20, letters, capitals, tilde and nasal mark: p.63, l.2857–2862.\n- Programa 2.º grado, L1 table: «Sonidos diferenciados… j; h; ’(puso)» is at l.3149. The page that starts at l.3118 is headed 54, so it is printed p.54.\n- Priorización 2021: item 20 is on PDF p.28 (printed 22).\n\nCORRECTIONS TO THE NOTES\n- In Galeano Olivera §2.1, óga is the second example of the written accent (after oguatáva) and mbo'ehára the third. óga is the first example only in §5.1.\n- «Jahai porã» has 2 Jojajovai lines (l.18035–18036), both about one event.\n\nOPEN CHOICES FOR THE TEAM\n- «Pundie» fits nights 1–2 but not night 3, which is about marks on vowels. The subtitle covers night 3. «Jahai porã» ('escribamos bien') would cover all three nights.\n- Night 2's rule could say «En guaraní la y es vocal», but that costs a third line at 390 px.\n- The app's gloss «chipá» differs from Paraguayan written usage («la chipa», as the MEC's own Spanish writes it). That is an app-wide question, not one for this unit.\n- Not my lens, but worth knowing: at 360 px both start rules wrap to 3 lines.\n\nLIMITS\n- WebFetch could not reach en.wikipedia.org or kwx.liehendr.com (a Wikibooks mirror). Both are outside this session's network and would have to be allowed in its settings. I used WebSearch summaries instead.\n- No Paraguayan 2.º grado Guarani textbook was available.\n- The MEC texts contain no Guarani terms for letters or marks.\n- A Guarani speaker should still listen to the kavaju, Jajotopáta and mbo'ehára clips."
+  }
+ ],
+ "final": {
+  "unit": {
+   "gn": "Pundie",
+   "es": "Consonantes, tilde y marca nasal"
+  },
+  "nights": [
+   {
+    "gn": "K, ch ha s",
+    "es": "Las letras k, ch y s",
+    "mode": "start",
+    "keys": [
+     "k",
+     "ch",
+     "s"
+    ],
+    "rule": {
+     "a": "La ch suena casi «shhh», no como en castellano; la s, «sss»; y la k, como la c de «casa»: ",
+     "gn": "kururu",
+     "b": ", «sapo»."
+    },
+    "ask": "¿Con qué letra empieza?",
+    "words": [
+     {
+      "gn": "kuarahy",
+      "es": "sol",
+      "pic": "kuarahy",
+      "syl": [
+       "kua",
+       "ra",
+       "hy"
+      ],
+      "note": "Preescolar u6 n1 and 1.º grado u8 n1: same gloss, picture and syllables. Clip approved and heard «kuarahy», a clean k. Its gloss «sol» starts with s, one of tonight's keys (see doubts)."
+     },
+     {
+      "gn": "kavaju",
+      "es": "caballo",
+      "pic": "kavaju",
+      "syl": [
+       "ka",
+       "va",
+       "ju"
+      ],
+      "note": "Preescolar u3 n2: same gloss and picture; Preescolar gives no syllables, so ka·va·ju is added. Its gloss «caballo» shows the rule at work: Spanish writes this sound with c, Guarani always with k. Clip approved, but heard «ỹkavaju»: the usage lens measured about 120 ms of voiced sound before the k (see doubts)."
+     },
+     {
+      "gn": "Chepytyvõ",
+      "es": "Ayudame",
+      "pic": "pytyvõ",
+      "syl": [
+       "Che",
+       "py",
+       "ty",
+       "võ"
+      ],
+      "note": "1.º grado u5 n1: same gloss, picture and syllables. The only voiced single word that starts with ch (heard «che pytyvõ»). It is one word, so ch is plainly its first letter."
+     },
+     {
+      "gn": "chipa",
+      "es": "chipá",
+      "pic": "chipa",
+      "syl": [
+       "chi",
+       "pa"
+      ],
+      "note": "2.º grado u2 n1: same gloss, picture and syllables. Its clip is held (heard «héva»), so this round is read only, with no «Ehendu», as the board already does for a word without a clip. It is the object a class would show for ch (guide p. 62: «objetos cuyas iniciales correspondan a la letra»). Its gloss «chipá» shows the ch (see doubts)."
+     },
+     {
+      "gn": "sa'yju",
+      "es": "amarillo",
+      "pic": "c-sa'yju",
+      "syl": [
+       "sa",
+       "'y",
+       "ju"
+      ],
+      "note": "Preescolar u4: same gloss and picture; syllables sa·'y·ju added (the puso begins its syllable). The only voiced single word that starts with s. Its clip is heard «sa'ydu»: the j is off, but the s this round asks about is clean."
+     },
+     {
+      "gn": "so'o",
+      "es": "carne",
+      "pic": "so'o",
+      "syl": [
+       "so",
+       "'o"
+      ],
+      "note": "1.º grado u7 n3 (Puso): same gloss, picture and syllables. Its clip is held (heard «joo»), so this round is read only. It is the only other single word starting with s that the child knows. Read only, with the gloss «carne» under the picture, it can pull a child toward k (see doubts)."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Kóva ha'e che sy.",
+      "es": "Esta es mi mamá."
+     },
+     {
+      "gn": "Kóva ha'e che ru.",
+      "es": "Este es mi papá."
+     }
+    ]
+   },
+   {
+    "gn": "J ha h",
+    "es": "Las letras j y h",
+    "mode": "start",
+    "keys": [
+     "j",
+     "h",
+     "y"
+    ],
+    "rule": {
+     "a": "La h no es muda: suena como una j suave. La j, casi como la y de «yo». La y es vocal: ",
+     "gn": "pyhare",
+     "b": ", «noche»."
+    },
+    "ask": "¿Con qué letra empieza?",
+    "words": [
+     {
+      "gn": "jaguarete",
+      "es": "yaguareté",
+      "pic": "jaguarete",
+      "syl": [
+       "ja",
+       "gua",
+       "re",
+       "te"
+      ],
+      "note": "2.º grado u1 n2: same gloss, picture and syllables. Clip heard «jagua rete», a clean j. Its gloss «yaguareté» sits beside the y key on purpose: Spanish writes with y the sound Guarani writes with j, and the rule line says why the answer is j."
+     },
+     {
+      "gn": "jasy",
+      "es": "luna",
+      "pic": "jasy",
+      "syl": [
+       "ja",
+       "sy"
+      ],
+      "note": "Preescolar u6 n1 and 1.º grado u8 n1: same gloss, picture and syllables. Its clip is held (heard «tasy»), so this round is read only. It replaces the voiced j-words whose clips start with a wrong sound: jagua (heard «ragua»; review 6 scored «ragua» over «jagua» by 10.1) and Jajotopáta (heard «ñajotopáta»). In a first-letter round, no sound is better than a wrong first sound. With the h key, «_asy» also spells «hasy» (see doubts)."
+     },
+     {
+      "gn": "hovy",
+      "es": "azul",
+      "pic": "c-hovy",
+      "syl": [
+       "ho",
+       "vy"
+      ],
+      "note": "Preescolar u4: same gloss and picture; syllables ho·vy added. Clip heard «hovy». A Spanish reader would say «ovy»."
+     },
+     {
+      "gn": "haiha",
+      "es": "lápiz",
+      "pic": "haiha",
+      "syl": [
+       "hai",
+       "ha"
+      ],
+      "note": "1.º grado u4 n2: same gloss, picture and syllables. Clip heard «haiha»: both of its h's are said."
+     },
+     {
+      "gn": "ype",
+      "es": "pato",
+      "pic": "ype",
+      "syl": [
+       "y",
+       "pe"
+      ],
+      "note": "2.º grado u1 n1: same gloss, picture and syllables. Clip heard «ype». Here y is the Guarani vowel of 1.º grado, not the y of «yo»."
+     },
+     {
+      "gn": "y",
+      "es": "agua",
+      "pic": "y",
+      "syl": [],
+      "note": "2.º grado u2 n2 and 1.º grado u7 n1: same gloss and picture. A one-letter word, so the gap is the whole word, as in 1.º grado's vowels night. Clip heard «y». It gives the y key its second word."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Hay'use.",
+      "es": "Quiero tomar agua."
+     },
+     {
+      "gn": "Héẽ, ejapyhy.",
+      "es": "Sí, tomá.",
+      "who": "irũ"
+     },
+     {
+      "gn": "Aguyje!",
+      "es": "¡Gracias!"
+     }
+    ]
+   },
+   {
+    "gn": "Á ha ã",
+    "es": "La tilde y la marca nasal",
+    "mode": "marks",
+    "keys": [
+     "´",
+     "~"
+    ],
+    "rule": {
+     "a": "Si la voz no carga al final, lleva tilde (´): ",
+     "gn": "Ikatúpa",
+     "b": "; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´)."
+    },
+    "ask": "¿Cuál está bien escrita?",
+    "words": [
+     {
+      "gn": "óga",
+      "es": "casa",
+      "pic": "óga",
+      "syl": [
+       "ó",
+       "ga"
+      ],
+      "wrong": "oga",
+      "note": "1.º grado u2 n3 and u7 n1: same gloss, picture and syllables. One acute. Spanish would read «oga» as ó-ga with no mark; Guarani reads an unmarked word with the voice at the end, so «óga» needs its acute. The Guarani Wikipedia grammar (Galeano Olivera, gnwiki.txt l. 23) gives óga as an example of the written accent (muanduhe hai): second in §2.1 (oguatáva, óga, mbo'ehára), first in §5.1, the rule for a stress before the end (óga, áva, ýva)."
+     },
+     {
+      "gn": "mbo'ehára",
+      "es": "maestra, maestro",
+      "pic": "mbo'ehára",
+      "syl": [
+       "mbo",
+       "'e",
+       "há",
+       "ra"
+      ],
+      "wrong": "mbo'ehara",
+      "note": "1.º grado u4 n1 and u5 n1: same gloss, picture and syllables. One acute, on há; it is the third example in the same grammar's §2.1. Clip heard «mbo'ehára»."
+     },
+     {
+      "gn": "Jajotopáta",
+      "es": "¡Nos vemos!",
+      "pic": "jajotopáta",
+      "syl": [
+       "Ja",
+       "jo",
+       "to",
+       "pá",
+       "ta"
+      ],
+      "wrong": "Jajotopata",
+      "note": "Preescolar u1 n1 and 1.º grado u1 n3: same gloss, picture and syllables. One acute, on pá: the suffix -ta is unstressed, so the stress stays before it. Its clip is heard «ñajotopáta», which does not touch a question about the acute."
+     },
+     {
+      "gn": "mokõi",
+      "es": "dos",
+      "pic": "n2",
+      "syl": [
+       "mo",
+       "kõi"
+      ],
+      "wrong": "mokoi",
+      "note": "Preescolar u5 and 1.º grado u6 n1 and u7 n2: same gloss, picture and syllables. One nasal mark. Its clip clearly keeps the nasal: heard «mokõi», +12.0 in review 6's nasal scoring."
+     },
+     {
+      "gn": "morotĩ",
+      "es": "blanco",
+      "pic": "c-morotĩ",
+      "syl": [
+       "mo",
+       "ro",
+       "tĩ"
+      ],
+      "wrong": "moroti",
+      "note": "Preescolar u4: same gloss and picture; syllables mo·ro·tĩ added. One nasal mark. Clip heard «morotĩ» (the transcript keeps the ĩ). Used instead of ovetã and pytã, whose clips lost the nasal in review 6's scoring (ovetã −7.1, pytã −4.1)."
+     },
+     {
+      "gn": "Iporã",
+      "es": "Bien",
+      "pic": "iporã",
+      "syl": [
+       "I",
+       "po",
+       "rã"
+      ],
+      "wrong": "Iporá",
+      "note": "Preescolar u1 n1 and 1.º grado u1 n1: same gloss, picture and syllables. One nasal mark; its clip keeps it (+4.9). This is the night's one wrong-acute pair. «Iporá» is how a Spanish reader marks a stressed last vowel (sofá, and the app's own Spanish glosses chipá, mbejú, tatú, yaguareté). Guarani never puts the acute on a final stressed vowel («No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra», Academia, Jojajovai all.tsv l. 19287), nor on a nasal vowel («Sobre las vocales nasales no se usa la tilde acentual», l. 25322). Both halves of the rule line rule it out: «si carga al final, no» and «La vocal con marca nasal (~) … no lleva tilde (´)»."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Mba'éichapa?",
+      "es": "¿Cómo estás?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Iporã, ha nde?",
+      "es": "Bien, ¿y vos?"
+     }
+    ]
+   }
+  ],
+  "notes": "VERIFICATION (three lenses: spelling and syllables; meaning, grammar and truth; usage, register and attestation)\n- Applied, because two lenses agree: night 3's rule now closes with «… y no lleva tilde (´)».\n  - The meaning and usage lenses both found that the app's 1.º grado calls ~ «tilde» («Con la tilde (~) la vocal suena por la nariz», Letters.dc.html l. 172; the keys read «Letra a con tilde», l. 288), and so does everyday Paraguayan Spanish. «La vocal con marca nasal (~) … no lleva tilde» could then read as a contradiction.\n  - Re-measured: 147 characters, still 3 lines at 390 px.\n- Not applied (one lens, medium confidence, contradicted by another). Both are recorded in doubts:\n  - the unit title «Jahai porã» (meaning lens). The spelling and usage lenses judged «Pundie» ok, so it is kept (see the Pundie doubt);\n  - a gloss for night 3's example, «Ikatúpa, «¿se puede?»» (spelling lens). The usage lens judged the example fine without one, and the app never glosses Ikatúpa alone (see the Ikatúpa doubt).\n- No item was dropped. Every word, say line, key, syllable list, misspelling and rule example passed all three lenses.\n- Optional suggestions, not fixes, kept as they are:\n  - «Las consonantes, la tilde y la marca nasal» would match the articles of most unit subtitles (usage lens). The spelling lens notes that unit 6's «Canciones, rimas y trabalenguas» has none.\n  - Night 2's rule could say «En guaraní, la y es vocal», but that costs a third line (see the «La y es vocal» doubt).\n- Corrections to the earlier notes (the first from the meaning and usage lenses, the second from the usage lens; both re-checked):\n  - In Galeano Olivera's grammar (gnwiki.txt l. 23), §2.1 lists oguatáva, óga, mbo'ehára. So óga is its second example of the written accent and mbo'ehára its third; óga is the first example only in §5.1.\n  - «Jahai porã» is 2 Jojajovai lines (l. 18035–18036): the headline and body of one news item.\n- New evidence from the lenses, which decoded and measured the app's own clips:\n  - the voice says ch as a fricative with no stop closure («Kóva ha'e che sy/ru.», Chepytyvõ);\n  - the s of «sy» is higher (about 5.5–5.7 kHz, against 3.9–4.2 kHz for the ch);\n  - jaguarete's j is a voiced palatal with no friction;\n  - hovy, haiha and Hay'use start with 40–80 ms of soft breath;\n  - óga's first vowel is louder and higher, and Jajotopáta's final ta is weaker than pá.\n  So the three rule lines agree with what the child hears. kavaju's clip really does have a voiced lead-in of about 120 ms before the k (see doubts).\n\nHOW THE TWO DRAFTS WERE MERGED\n- Night 1: both drafts ask the same six words (kuarahy, kavaju, Chepytyvõ, chipa, sa'yju, so'o), so they are kept. The say lines are the 1.º grado u2 n1 pair «Kóva ha'e che sy.» / «Kóva ha'e che ru.» (draft 1 had only the first line).\n- Night 2:\n  - It keeps the four words both drafts use: jaguarete, hovy, haiha, ype.\n  - jasy (draft 2) replaces jagua (draft 1). Review 6's first-letter scoring heard jagua's clip as «ragua» (−10.1), and a first-letter round must not play a wrong first sound.\n  - y «agua» (draft 1) replaces Hay'use (draft 2), so every key starts two words (j 2, h 2, y 2). Hay'use and y share the water-drop picture, so only one of them can be in the night. Hay'use stays as the first say line.\n  - Both drafts have the dialogue «Hay'use. / Héẽ, ejapyhy. / Aguyje!». «Héẽ, ejapyhy.» goes to irũ, who says it in 1.º grado u5 n3.\n- Night 3:\n  - It keeps the four words both drafts use: óga, Jajotopáta, mokõi, Iporã.\n  - mbo'ehára and morotĩ (draft 2) replace Mba'éichapa? and ovetã (draft 1). Review 6 heard ovetã's clip without its nasal (−7.1).\n  - Mba'éichapa? moves into the say lines, which are draft 1's «Mba'éichapa? / Iporã, ha nde?»: the app's first dialogue, with one acute and one nasal mark.\n- Title: «Pundie» (draft 2) is kept, as the task asks when it fits; two of the three lenses judged that it does.\n  - It is the school term for the consonants, and far more common in the corpora than «Jahai porã» (draft 1): Jojajovai 4, Guarani Wikipedia 37 and Common Voice 1 lines, against one Jojajovai news item (2 lines).\n  - The Spanish title (draft 2's) adds the two marks.\n- Rules: rewritten from both drafts so that each is true and the two start rules fit two lines with room to spare. Their examples (kururu, pyhare, Ikatúpa) appear nowhere in unit 4.\n  - Night 2's rule names h before j, so that «una j suave» (both drafts' words) is read as the Spanish j before the Guarani j is explained.\n  - Draft 1's Ejapyhy was in its own night's say line.\n  - Draft 2's Mba'éichapa is now in night 3's say lines.\n\nTHE MEC (each page checked in the text files; the usage lens re-checked them)\n- Planning guide (sources/mec-text/25531b74-…GUADELELAB_1CICLO….txt), Comunicación Guaraní, 2.º grado, pp. 57–63:\n  - week 12 «Abecedario» (p. 61);\n  - week 16 «El uso de la K. El uso de la Ch. El uso de S.» (p. 62, line 2823). Its orientations describe the «start» game: «Presentación de objetos cuyas iníciales correspondan a la letra a trabajar… Identificación del sonido de la consonante. Identificación de otras palabras con la misma consonante»;\n  - week 19 «El uso de la J y H. El uso del puso (’).» (p. 62, line 2843);\n  - week 20 «Aplica normas acerca del uso de: Las letras. Las mayúsculas. La tilde y la marca de nasalidad.» (p. 63, lines 2857–2862). Its theme is «Redacción»: describing a pet.\n- Same guide, 3.º grado: week 12 «Digramas» (p. 67, line 3037) and week 19 «Digramas nasales» (p. 69, line 3099).\n- Same guide, 1.º grado: «Las consonantes orales» and «Las consonantes nasales», weeks 16 and 19 (p. 55).\n- Programa 2.º grado (7e820984-Pages_from_4933.txt). Pages were found by form feed: even page numbers are printed at the top, odd ones at the bottom.\n  - Lengua materna, p. 54: «Sonidos diferenciados a los del castellano: j; h; ’(puso), en el caso del guaraní» (line 3149), «Digramas en el caso del guaraní», «Reconoce la marca de nasalidad».\n  - Lengua materna, p. 55: «La tilde y la marca de nasalidad, en el caso del guaraní».\n  - Segunda lengua, p. 57: «Reconoce los sonidos y grafemas que las palabras contienen».\n  - Segunda lengua, p. 58: «Asocia los sonidos con las letras…», «Lee oralmente considerando la buena pronunciación…», and the tilde and nasal mark again.\n  - So the L1 table puts the digraphs in 2.º grado, while the guide (L2) puts them in 3.º grado.\n- Priorización 2021, Comunicación Guaraní, 2.º grado (PDF p. 28 = printed p. 22):\n  - item 19 «Utiliza la grafía correspondiente para representar sonidos»;\n  - item 20 «Aplica normas acerca del uso de: Las letras. Las mayúsculas. La tilde y la marca de nasalidad».\n- The Programa's list of sounds that differ from Spanish names j, h and the puso, not ch. ch is in this unit because week 16 names it, and a Spanish reader says it differently.\n\nCONTENT\n- 18 rounds, all of them app items with the app's glosses, pictures and syllables: 0 new words and 0 new pictures.\n- Syllables added where the app has none: ka·va·ju, sa·'y·ju, ho·vy, mo·ro·tĩ. y is one syllable, so it gets [].\n- 15 of the 18 rounds are in window.__tpVoiced. chipa, so'o and jasy are «held» in voces/clips.json, so those three rounds are read only, as the board already does for a word without a clip. All 7 say lines have clips.\n- Night 1 (start; keys k · ch · s):\n  - First letters by C.letters, which counts ch as one letter: k kuarahy, kavaju; ch Chepytyvõ, chipa; s sa'yju, so'o.\n  - The second ch-word and the second s-word are held clips, because no other voiced single word starts with ch or s.\n  - The start nights use single words only. Letters draws every character as a tile, so a phrase's space would show as an empty box next to the gap.\n- Night 2 (start; keys j · h · y): j jaguarete, jasy; h hovy, haiha; y ype, y. The third key is y because:\n  - the puso, week 19's third item, starts no word;\n  - Spanish writes the Guarani j sound with y («yaguareté», also the app's own gloss), so j · h · y are exactly a Spanish reader's confusion;\n  - y starts two known, voiced words.\n- Night 3 (marks):\n  - Acute: óga, mbo'ehára, Jajotopáta. All are stressed before the end, which Spanish leaves unmarked.\n  - Nasal mark: mokõi, morotĩ, Iporã, chosen because their clips keep the nasal.\n  - Each word carries exactly one mark. The misspellings drop it (oga, mbo'ehara, Jajotopata, mokoi, moroti); Iporá swaps it for an acute (see that word's note). The usage lens found oga, mbo'ehara and mokoi (and moroti, on Wikipedia) in real texts, and the á-for-ã habit behind «Iporá» on Jojajovai's Spanish side («Teko Porá», «Arroyo Porá»); none of the six is another word.\n  - pytã, pytũ, ovetã, tapỹi and ñe'ẽ were avoided: their clips lost the nasal in review 6.\n- Say lines practise the night's sounds:\n  - n1: k, ch, s;\n  - n2: h, j, y, plus week 19's puso in Hay'use;\n  - n3: one acute and one nasal mark.\n- Pictures are all different within each night, and no C.LOOKALIKE pair falls in the same night.\n\nSOURCES FOR THE RULES\n- k and s:\n  - the Academia's 33 letters have no c, q or z (Jojajovai all.tsv l. 13633);\n  - «no existen letras mudas ni con doble función» (l. 19281);\n  - David Galeano Olivera's «Guarani Ñe'ẽpukuaa» (Guarani Wikipedia, gnwiki.txt l. 23): ka…ky are written with k («Guarani achegetýpe ndaipóri “c” térã “q”»), sa…sy with s («ndaipóri “c” térã “z”»), ha…hy with h and ja…jy with j.\n- ch: a fricative [ʃ] or [ɕ], not the Spanish affricate [tʃ]:\n  - Wikipedia, «Guarani alphabet»;\n  - the Logos.it Guarani course: «Sonido muy similar a la «SH» del inglés»;\n  - Polyglot Club, and the «Hablemos el Guaraní» manual (usage lens);\n  - the app's own clips (meaning and usage lenses, see VERIFICATION).\n  Both drafts called it «suave», but no source words it so. The line says only what the sources say: «suena casi «shhh», no como en castellano». Its verb is positive, so the short clauses after it («la s, «sss»; y la k, como la c de «casa»») read as «suena».\n- j and y:\n  - Guarani j is [dʒ], or [ɟ ʒ j] depending on the dialect (Wikipedia);\n  - Paraguayan Spanish keeps y apart from ll and says y mostly as an affricate [dʒ] (Wikipedia, «Paraguayan Spanish»; Mackenzie, «Spanish in Paraguay»);\n  - y is a vowel in the Academia's alphabet.\n  Hence «La j, casi como la y de «yo»».\n- h: [h], or the Spanish j [x] for some speakers (Wikipedia); Paraguayan Spanish says its j at the velum, so a glottal [h] is fairly «una j suave». The Academia allows no silent letters.\n- The written accent:\n  - the Academia's rule 2: «No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra» and «cuando se halla ubicada antes del final se debe usar indefectiblemente» (l. 19287–19288);\n  - «Sobre las vocales nasales no se usa la tilde acentual» (l. 25322);\n  - Galeano Olivera: on a stressed nasal vowel, ~ takes the place of ´ (mokõi, pytũma); and gnwiki.txt l. 16982 gives the vaka / «vaká» error that «Iporá» stands for.\n  - The night 3 rule says all three, so it holds for every app item: «Héẽ, roipytyvõta.» and «Moõpa?» take no acute, and Ñañembosarái, Che ramói and Che jarýi carry theirs before a final i.\n- The web sources were read only through search summaries. en.wikipedia.org, en.wikibooks.org and logos.it could not be opened from these sessions; they would have to be allowed in the session's network settings.\n\nLAYOUT (measured in Chrome with the app's Nunito and Andika at the board's 390 px; re-measured for this version)\n- The rules are 105, 102 and 147 characters long: 2, 2 and 3 lines.\n  - The two start rules keep their two lines down to a 339 and a 338 px box (the board's is 358), so a slightly wider font will not push them to three. The drafts' versions fit with no room at all, or took three lines.\n  - Night 3's rule keeps its three lines down to a 319 px box; its «(´)» added no line. Its mode has no tile row, like the Puso night, so the third line costs no more height than a 2-line rule above tiles.\n  - The site scales the whole 390×844 board to the window (index.html, the #frame transform in fit()), so these line breaks hold on every phone. Reflowed in a narrower box, as a 360 px screen would give without the scaling, the two start rules would take 3 lines.\n- The widest tile rows are kuarahy and jaguarete, 304 of the card's 320 px, the same as urukure'a in 1.º grado.\n- Every marks pair fits one row. The widest is Jajotopáta / Jajotopata, at 171 px per key.\n\nFOR THE TEAM\n1. The g2 «can» text still says «aprende las consonantes». Suggested: «aprende a escribir la k, la ch, la s, la j y la h, la tilde y la marca nasal».\n2. The MEC calls ´ «la tilde» and ~ «la marca de nasalidad», but the app calls ~ «tilde» in two places:\n   - 1.º grado's nasal rule says «Con la tilde (~)…» (Letters.dc.html l. 172);\n   - the Letters key label says «Letra a con tilde» (l. 288).\n   Say «marca nasal» in both, as this unit does. Night 3's rule now repeats «(´)», so it reads right either way, and for children who already learned «tilde» for ~.\n3. Marks mode: the strip shows ´ and ~ (the keys given), and the two buttons are gn and wrong. C.norm maps U+00B4 (´) to the puso, so the strip, the key labels and aria text, and the rule text (which now has «(´)» twice) must not pass through C.norm, C.fold or C.letters. Today's boards render strips and rules raw. The ´ key's aria label should say «tilde», not «Letra ´».\n4. The Letters board shows the Spanish gloss under the picture during a round (l. 91). In start mode the gloss interacts with the keys:\n   - «chipá» gives the ch away;\n   - «yaguareté» invites y, on purpose;\n   - «sol» invites s;\n   - «carne» invites k: the worst case, because so'o's round has no sound and the rule says the k sounds like «la c de «casa»».\n   Consider hiding the gloss until the right key is tapped (see doubts). The meaning lens supports this.\n5. The success line after a right tap is bang(gn) + «¡Muy bien! » + stop(es) (l. 354). With this unit's sentence-like items it reads «Chepytyvõ!» / «¡Muy bien! Ayudame.» (a plea for help), «¡Muy bien! ¡Nos vemos!» (a goodbye in the middle of the game) and «¡Muy bien! Bien.». Quote the word and its gloss instead, e.g. «¡Muy bien! «Ayudame».» (meaning lens).\n6. Not covered here:\n   - «Las mayúsculas» (week 20, item 20) has no night. Jajotopáta and Iporã keep the app's capitals.\n   - The digraphs mb, nd, ng, nt, rr and g̃ go to 3.º grado's outline.\n7. Games (a suggestion):\n   - every night has 6 words with syllables, for Build;\n   - every night has at least 4 voiced words with different pictures, for Pick and Read;\n   - every night has say lines.\n   So each night can follow 1.º grado's letter nights: L1 and BI play meet + letters + build, and L2 plays meet + letters + say.\n8. Pundie was never playable (it is not in tests/lesson-names.json), so its new night names need no __tpRenamed entry.\n9. App-wide, not for this unit: the app glosses chipa «chipá», while Paraguayan written Spanish, the MEC's own included, writes «la chipa» (usage lens). It is kept here for consistency.\n10. Re-takes worth asking for: kavaju (voiced lead-in before the k), and the held so'o, chipa and jasy, so that every first-letter round can be heard.\n\nFILES\nIn scratchpad/gn6/u4final/:\n- final.json: this version, built from the merge's final.json by build.py, with notes.txt;\n- check.js: the merge's checker, run on final.json against a fresh snapshot of main in main/; its output is in check-out.txt (0 new words, 0 problems);\n- rules-final.json, rules-y.json, rules.js, slack.js and measure.html: the Chrome re-measurement of the rules.\nThe merge's own files are in scratchpad/gn6/merge/.",
+  "doubts": [
+   {
+    "gn": "kuarahy",
+    "doubt": "The Letters board shows the Spanish gloss under the picture during a round (Letters.dc.html l. 91, {{ word.es }}), and in this mode the glosses touch the keys. «sol» starts with s, one of tonight's keys. so'o's «carne» starts with the c of «casa», which the rule line maps to k; that is the worst case, because so'o's round has no sound (see its doubt). chipa's «chipá» gives the ch away, and jaguarete's «yaguareté» invites y on purpose. A child who reads the Spanish may tap a wrong key once («Eha'ã jey»). If the team finds that unfair, hide the gloss in «start» rounds until the right key is tapped; the meaning lens supports this."
+   },
+   {
+    "gn": "kavaju",
+    "doubt": "Its clip is in the voice index, but the recognizer heard «ỹkavaju», and the usage lens measured why: a voiced, vowel-loud, nasal-like sound of about 120 ms (0.07–0.19 s) before the k closure. It points to none of tonight's keys (k, ch, s), and the child also sees «_avaju» and the horse, so the round works; but in a first-letter round the first sound is the point, so a re-take is advisable and a Guarani speaker should listen to it. kuatia («hoja de papel») is not clearly better: its clip is heard «cuatía», which suggests a moved stress, and the app gives kuatia no syllables (kua·ti·a or kua·tia would have to be settled). kamby was left out because it is heard «hamby» (review 6's first-letter score −16.0)."
+   },
+   {
+    "gn": "chipa",
+    "doubt": "Its clip is held (heard «héva»), so this round is read only, with no «Ehendu». Its gloss «chipá» starts with ch, so a start round that shows the Spanish gives the answer away. That is fine if the new mode hides the gloss. chipa was kept because it is the object a class would show for ch (guide p. 62). If every night-1 round must have sound, «Che sy» has a clean clip («chesy») and could replace chipa. That works only once the start screen draws a phrase's space as a plain gap, not as an empty letter box."
+   },
+   {
+    "gn": "so'o",
+    "doubt": "Its clip is held (heard «joo», 1.º grado Puso night), so this round is read, not heard, until a Guarani speaker approves a clip. The child then sees only the meat picture, «_o'o» and the gloss «carne», while tonight's rule says the k sounds «como la c de «casa»»: a child who does not recall so'o is steered to k (meaning lens). Hiding the gloss in start rounds until the right tap removes this; a re-take of the clip is worth trying too. so'o is the only other s-word the child knows; without it, s starts only one word (sa'yju)."
+   },
+   {
+    "gn": "jasy",
+    "doubt": "Its clip is held (heard «tasy»), so this round is read only. Draft 1 asked jagua here, which has a clip. Draft 2 chose jasy because jagua's clip is heard «ragua» (review 6: −10.1) and Jajotopáta's «ñajotopáta». If a listener finds that jagua or Jajotopáta clearly starts with j, either can take this place and give the round a sound. Jajotopáta's 10 letters would make the widest tile row: 339 px against the card's 320 px, which is still inside the card's padding (draft 2's measurement). The spelling lens adds a trap: with the h key, «_asy» also spells «hasy» ('duele', 'difícil'), a word children know, and with no sound only the moon picture decides. jagua is no cleaner: «_agua» with h gives «hagua»."
+   },
+   {
+    "gn": "jaguarete",
+    "doubt": "This is deliberate. Its Spanish label «yaguareté» shows under the picture while y is one of the keys, because that is the spelling a Spanish reader would choose, and the rule line explains why the answer is j. A child who reads the label may tap y first, which costs one «Eha'ã jey». If the team finds this unfair, there are two fixes. One is to hide the Spanish label in start rounds. The other is to make jaguarete the rule's example and ask jagua instead, once its clip is re-taken."
+   },
+   {
+    "gn": "La ch suena casi «shhh», no como en castellano",
+    "doubt": "Three references agree that Guarani ch is a fricative close to English sh ([ʃ] or [ɕ]), not the Spanish affricate [tʃ]: Wikipedia «Guarani alphabet», the Logos.it course («muy similar a la «SH» del inglés») and Polyglot Club; the usage lens adds the «Hablemos el Guaraní» manual. Draft 2 also found a page that says the Guarani of Argentina uses [tʃ]. These sources were read only through search summaries (en.wikipedia.org, en.wikibooks.org and logos.it were not reachable from these sessions). The app's own voice now checks out: the meaning and usage lenses decoded the clips and found that «Kóva ha'e che sy.» and «Kóva ha'e che ru.» go from the vowel into the ch noise with no stop closure, its noise centred near 3.9–4.2 kHz against 5.5–5.7 kHz for the s of «sy», and that Chepytyvõ's ch rises gradually over 80–100 ms with no burst: a fricative, as the line says. That is an acoustic measurement, not a listener's judgement. Both drafts called the ch «suave»; no source words it so, so the line keeps to what the sources say. A teacher should still confirm that Paraguayan schools describe the sound as «shhh»."
+   },
+   {
+    "gn": "La j, casi como la y de «yo»",
+    "doubt": "This holds for Paraguayan Spanish, which keeps y apart from ll and says y mostly as an affricate [dʒ] (Wikipedia «Paraguayan Spanish»; Mackenzie, «Spanish in Paraguay»: [ˈmadʒo] for mayo, and a Guarani voiced palatal that is «also normally pronounced as an affricate»), read through search summaries. The app's jaguarete clip fits it: its j is a voiced palatal with no friction (usage lens). Near the Argentine border a child may say «yo» as [ʃo] or [ʒo] (the Rioplatense «sho»), and there the comparison is looser; «casi» covers it."
+   },
+   {
+    "gn": "La y es vocal",
+    "doubt": "In night 2's rule, «La j, casi como la y de «yo». La y es vocal» uses y first as the Spanish letter and then as the Guarani vowel (meaning and usage lenses). «En guaraní, la y es vocal» or «La y guaraní es vocal» would be clearer, but both take a third line at 390 px (re-measured), and «…; la j, casi como la y de «yo». Pero la y es vocal…» keeps 2 lines with only 2 px to spare; so the 2-line text is kept. The y key and the rounds ype and y show the vowel at once, and 1.º grado's rule already says «La y también es vocal»."
+   },
+   {
+    "gn": "La h no es muda: suena como una j suave",
+    "doubt": "Guarani h is [h], and some speakers vary it with the Spanish j [x] (Wikipedia). Logos.it: «bastante parecido a la J del español»; Wikipedia «Paraguayan Spanish» describes its j as velar, so a glottal [h] is fairly «una j suave». «Una j suave» is true whether a child's Spanish j is [x] or [h]; «como la j de «jugo»» might not be. The app's clips say it: hovy, haiha and Hay'use start with 40–80 ms of soft breath before the vowel (meaning and usage lenses), soft enough for a Spanish reader to miss, which is the lesson. A teacher should confirm the wording. The line names h before j so that «una j suave» is read as the Spanish j, before the Guarani j is compared with the y of «yo»."
+   },
+   {
+    "gn": "Si la voz no carga al final, lleva tilde (´)",
+    "doubt": "The line gives the Academia's rule 2 both ways (Jojajovai all.tsv l. 19287–19288) and the nasal clause (l. 25322), so it holds for every app item, including «Héẽ, roipytyvõta.» and «Moõpa?», whose stressed nasal vowel comes before the end and takes no acute. «Al final» has to be read by vowels, as the Academia states it: Che ramói, Che jarýi, Ñañembosarái and Purahéi (unit 6's title) carry the acute in their last syllable, before a final i. Read so, the app's «Maitei» (Mai·tei) and the common «avei» hold only if their stress falls on the final i: the corpora never write «Maitéi» (58 times «Maitei» in the four corpora) and write «avéi» 13 times against about 8,800 «avei», while they write purahéi, jarýi, ramói and ñañembosarái with the acute. A teacher should settle how «al final» is explained before unit 6 is written; unit 4's own words are fine either way. «Cargar la voz» is the school phrase for the stressed syllable; a teacher may prefer «la sílaba que suena más fuerte» or «la última vocal». The line takes 3 lines; the start rules take 2. Neither draft's shorter form was true: draft 2's 2-line «Si la voz no carga al final, lleva tilde (´): Ikatúpa. La marca nasal (~) hace sonar la vocal por la nariz.» implies an acute on a stressed nasal vowel before the end, and draft 1's «La tilde (´) solo va si la sílaba fuerte no es la última» counts by syllables, which fails on Ñañembosarái."
+   },
+   {
+    "gn": "Ikatúpa",
+    "doubt": "Night 3's rule gives its example with no gloss, unlike the other rule lines (kururu «sapo», pyhare «noche», akã «cabeza», urukure'a «lechuza»). The spelling lens (medium confidence) proposed glossing it: b = «, «¿se puede?». Si carga al final, no. La vocal nasal (~) suena por la nariz y no lleva tilde.» The usage lens judged it fine unglossed, because «Ikatúpa?» is the title of 1.º grado's unit 5. Not applied: one lens at medium confidence, and contradicted. Also, the app never glosses Ikatúpa alone: it glosses «Ikatúpa …?» as «¿Puedo …?» (1.º grado u5 n2–n3, 2.º grado u3 n2) and the unit title as «Pedir con cortesía y agradecer», so «¿se puede?» would be a gloss new to the app, though it is the literal meaning (i-katu 'se puede' + -pa). If the team wants it, the glossed line with this unit's closing «(´)» is 151 characters and still 3 lines at 390 px (re-measured: it fits down to a 323 px box)."
+   },
+   {
+    "gn": "óga",
+    "doubt": "The acute rounds (óga, mbo'ehára, Jajotopáta) only work if the clips' stress is audible. The clips passed a speech-recognition check, which does not test stress. The lenses measured them: óga's first vowel is louder and higher (pitch about 168–174 Hz against 140–143 Hz); mbo'ehára's há is its longest vowel (about 230 ms), with a rise and fall in pitch; in Jajotopáta the final ta is weaker, lower and shorter than pá. That is weak acoustic evidence, not a listener's judgement: a Guarani speaker should still confirm Ó-ga, mbo-'e-HÁ-ra and ja-jo-to-PÁ-ta, and the nasal vowels of mokõi, morotĩ and Iporã."
+   },
+   {
+    "gn": "morotĩ",
+    "doubt": "Its clip's transcript keeps the nasal («morotĩ»), but review 6 did not score this clip. The nasal-aware check should confirm that the voice really says ĩ. morotĩ replaces draft 1's ovetã, whose clip review 6 heard without its nasal (−7.1). pytã (−4.1) was left out for the same reason."
+   },
+   {
+    "gn": "Jajotopáta",
+    "doubt": "Its «ñajotopáta» onset does not affect a question about the acute. Its final ta is audibly weaker than pá (usage lens), but the clip's pitch peaks on jo, so the listener check asked for under óga is still worthwhile; if the clip is re-taken, check that the stress falls on pá."
+   },
+   {
+    "gn": "Iporã",
+    "doubt": "Its misspelling «Iporá» puts an acute where the nasal mark goes (see the word's note). If the team wants every pair to differ by a single dropped mark, use «Ipora». Draft 1's other option was mbeju / mbejú: it has a clip and carries no mark, but it tests only «no acute at the end», and its Spanish label «mbejú» would show the wrong spelling beside it."
+   },
+   {
+    "gn": "Á ha ã",
+    "doubt": "This night title shows the two marks on one vowel, the way 1.º grado's letter nights list their letters («A, e, i, o, u, y»; «Ã, ẽ, ĩ, õ, ũ, ỹ»). The Guarani terms are muanduhe hai and muanduhe tĩgua in the Guarani Wikipedia grammar, and «muanduhe rechaukaha» and «tĩgua rechaukaha» in the Academia's text; they are too technical for 7-year-olds. The usage lens notes a small cost: a lone «Á» is an acute on a final vowel, the very spelling the night marks wrong in «Iporá»; harmless in a title of letters. The alternative «´ ha ~» is worse for the spelling lens: C.norm turns a bare U+00B4 into the puso, and marks with no letter under them read as punctuation. Another option: «Muanduhe ha tĩgua»."
+   },
+   {
+    "gn": "´ ~",
+    "doubt": "The keys of the marks night are an assumption about what its strip shows. In this mode the child taps one of two spellings, not a key, and draft 2 left the keys empty. C.norm turns U+00B4 (´) into the puso, so the strip must not go through C.norm, C.fold or C.letters."
+   },
+   {
+    "gn": "Pundie",
+    "doubt": "The lenses disagree on the unit's Guarani title. The meaning lens (medium confidence) proposed «Jahai porã» ('Escribamos bien': ja- as in Japurahéi, hai as in haiha, porã as in Iporã), because «Pundie» means 'consonantes' and names only nights 1–2, while night 3 is about two marks over vowels. The spelling and usage lenses (medium) judged «Pundie» ok: it is an established school term (Jojajovai l. 15591 lists it among the education terms in use; the Academia's rules use it, l. 19283; Galeano Olivera explains it, gnwiki.txt l. 23), main already gives this unit that title, and the Spanish title names the two marks, the way «El alfabeto: las vocales y el puso» covers more than «Achegety». «Pundie» is kept: two lenses against one, a fix at medium confidence, and stronger attestation (Guarani Wikipedia 37 lines, Jojajovai 4, Common Voice 1; «Jahai porã» appears only in one news item about the Academia's spelling workshop «Jahai porã haĝua guaraníme», Jojajovai l. 18035–18036). If the team wants the Guarani title to cover night 3 too, «Jahai porã» is natural and easy to say; «Pundie ha muanduhe» (spelling lens) is no easier."
+   },
+   {
+    "gn": "Hay'use.",
+    "doubt": "Week 19 also asks for «El uso del puso (’)», which gets no round here because no word starts with it. It is practised in this say line (and appears in sa'yju, so'o and mbo'ehára), and 1.º grado's Puso night teaches it. If it must be practised again in 2.º grado, that needs a marks-style round such as so'o / soo. In unit 3, «Hay'use» was said to the teacher. Here a friend answers with «Héẽ, ejapyhy.», the line irũ says in 1.º grado u5 n3; draft 1 gave it to the teacher. A Guarani speaker should confirm that the exchange sounds natural. The usage lens found neither line word for word in the corpora, but both patterns are attested («Hoy'usetereíningo», «Roy'usemínteko»; «Ojapyhy ha ogueraha hendive»)."
+   },
+   {
+    "gn": "y",
+    "doubt": "y is a one-letter word, so in «¿Con qué letra empieza?» its gap is the whole word, as in 1.º grado's vowels night. If the team prefers no one-letter round, Hay'use (voiced, heard «hay'use»; it starts with h) can replace it. y would then start only ype. Hay'use and y share the water-drop picture, so they cannot both be in the night."
+   }
+  ],
+  "changes": [
+   {
+    "where": "night 3 (Á ha ã), rule, Spanish part b",
+    "from": "; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde.",
+    "to": "; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).",
+    "why": "The meaning and usage lenses agree (medium confidence each). The app's 1.º grado calls ~ «tilde» (Letters.dc.html l. 172 «Con la tilde (~) la vocal suena por la nariz»; the keys read «Letra a con tilde», l. 288), and so does everyday Paraguayan Spanish. So «La vocal con marca nasal (~) … no lleva tilde» could read as 'the vowel with ~ has no ~'. Naming the symbol makes the clause unambiguous on this screen. Re-measured in Chrome with the app's Nunito: 147 characters, still 3 lines at 390 px (it fits down to a 319 px box; the board's is 358). The site scales the whole 390-px board to the phone (index.html, fit()), so the line breaks hold on every screen. The rule text must stay out of C.norm, which maps ´ to the puso."
+   }
+  ]
+ },
+ "rechecks": [
+  {
+   "lens": "SPELLING AND SYLLABLES + MEANING, GRAMMAR AND TRUTH + USAGE (all three)",
+   "items": [
+    {
+     "where": "night 3 rule",
+     "gn": "; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "SPELLING: The Spanish is correct. The added «(´)» is U+00B4, the same character as in part a's «tilde (´)», and «(~)» is U+007E (both checked in u4final/final.json). The string has no Guarani, so it needs no syllables. Board rules are shown raw (Letters.dc.html l. 74). C.norm, which turns ´ into the puso, only touches a word's gn (tp-course.js l. 38–39, l. 413), so the team note to keep rule text away from C.norm is enough. In Chrome with main's Nunito 700 at 13 px, the ´ is drawn as a slanted stroke, easy to tell from the straight puso.\nTRUTH: «si carga al final, no» is the Academia's rule 2, and the last sentence is its nasal rule, stated on both sides of the text: the Guarani says the acute is not written on a nasal vowel that carries the nasal mark. Galeano Olivera §2.3 says the same: «~ omyengovia muanduhe haípe (´)» on a stressed nasal vowel (Mokõi, Pytũma, Ñasẽva). The line says «La vocal», not «la palabra», and that matters. Héẽ, Chepytyvõmína, Eme'ẽmína and the planned Ñe'ẽtéva have ´ and ~ on different vowels, and the line allows them. No app item has both marks on one vowel (I checked tp-grades.js). «suena por la nariz» repeats 1.º grado's own wording.\nTHE CHANGE: It is needed. 1.º grado calls ~ «tilde» («Con la tilde (~)…», l. 172; the key aria reads «Letra a con tilde», l. 288). Without «(´)», the clause could read as 'the vowel with ~ has no ~'. Naming the mark, as part a does, links each word to one of the strip's two keys.\nUSAGE: Intransitive «cargar» for stress is standard Spanish (DLE sense 39). «marca nasal» is the MEC's «marca de nasalidad» in short.\nLAYOUT: I re-rendered it in the board's 358 px box and still get 3 lines. «(´).» stays on the last line with «tilde», and it is still 3 lines in a 320 px box.\nLEFT OVER, NOT FROM THIS CHANGE (already in the doubts): «al final» has to be read by vowels, because Che ramói, Che jarýi and Ñañembosarái carry an acute before a final i. Unit 4's words are right either way.\nOPTIONAL POLISH: Line 1 ends on the clause's «si» («…Ikatúpa; si / carga al final, no.»). A no-break space in «si carga» moves the whole clause «si carga al final, no.» to line 2 and still gives 3 lines at 358, 340, 330 and 320 px (measured).",
+     "evidence": "Jojajovai all.tsv l. 19287 «No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra», l. 19288 (before the end, «indefectiblemente»), l. 25322 «Pu'ae tĩguáva ári ndojehaíri muanduhe rechaukaha, ogueraháramo tĩgua rechaukaha.» / «Sobre las vocales nasales no se usa la tilde acentual.». gnwiki.txt l. 23 (Galeano Olivera), Muanduhe tĩgua §2.3: «Muanduhe tĩgua ( ~ ) omyengovia muanduhe haípe ( ´ ), umi puꞌae atã tĩguávape. Techapyrã: Mokõi - Mo / kõi; Pytũma – Py / tũ / ma; Ñasẽva – Ña / sẽ / va». main:project/Letters.dc.html l. 74 (raw rule rendering), l. 172 («Con la tilde (~) la vocal suena por la nariz»), l. 288 («' con tilde'»). main:project/tp-course.js l. 38–39 (PUSO regex includes ´; C.norm), l. 413 (only w.gn is normalized). main:project/tp-grades.js l. 140–144, 182, 209, 224 (Chepytyvõmína, Héẽ, Eme'ẽmína, Ñe'ẽtéva: ´ and ~ on different vowels of one word). MEC term «La tilde y la marca de nasalidad»: planning guide 2.º grado week 20 (p. 63, l. 2861–2862), Programa l. 3151, 3224, 3394, Priorización l. 1018–1020, 1157. DLE «cargar» sense 39 (intr., Fon.): «Dicho del acento tónico o de la intensidad de la voz: Recaer sobre un sonido o una sílaba» (from a search summary; dle.rae.es cannot be reached from this session). My Chrome render (main's runtime/fonts/nunito-700-normal.woff2, 13px/1.4, 358px box with 14px padding and 2px border) gives these lines: «Si la voz no carga al final, lleva tilde (´): Ikatúpa; si» | «carga al final, no. La vocal con marca nasal (~) suena» | «por la nariz y no lleva tilde (´).». The string is 147 characters in all and still 3 lines in a 320px box."
+    }
+   ],
+   "general": "I reviewed one string: part b of night 3's rule after «(´)» was added. Verdict: ok, high confidence.\\n- Truth: every claim is backed by the Academia's own rules (Jojajovai all.tsv l. 19287 and l. 25322, read on both the Guarani and Spanish sides) and by Galeano Olivera's grammar (gnwiki.txt l. 23, §2.3: on a stressed nasal vowel the ~ replaces the ´).\\n- The line says «La vocal» (not «la palabra»), so it stays true for the app's items that carry ´ and ~ on different vowels of one word: Héẽ, Chepytyvõmína, Eme'ẽmína, Ñe'ẽtéva.\\n- The change fixes a real ambiguity: 1.º grado calls ~ «tilde» (Letters.dc.html l. 172 and l. 288).\\n- Rendering: it adds no line in Chrome with the app's font, and the ´ is easy to tell from the puso.\\n- The one remaining issue is not new and is already in the doubts: «al final» must be read by vowels (Che ramói, Che jarýi, Ñañembosarái). Unit 4's words are right either way.\\n- Optional polish: a no-break space in «si carga» keeps «si carga al final, no.» on one line, still in 3 lines (measured).\\nI made no repository changes. My scratch files, for the render and the line-break measurements, are in scratchpad/gn6/rev-u4-ruleb/ (page.html, run.js, run2.js, rule.png). dle.rae.es cannot be reached from this session, so the DLE sense comes from a search summary."
+  }
+ ]
+}
