@@ -263,10 +263,13 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   const bi = C.gamesFor(s, 'BI').join('+'), l2 = C.gamesFor(s, 'L2').join('+');
   if (bi !== l2) problems.push(s.id + ': BI plays ' + bi + ', L2 ' + l2 + ' (BI builds as often as L2 from 2.º grado)');
 });
+/* the rotation gives BI a word to build on at least a third of the reading nights whose games it picks. A night with
+   games of its own is left out: its unit chose them (the letter nights of «Pundie», the place nights of «Moõpa?», the
+   story nights), and no rotation reaches it */
 ['g1', 'g2'].forEach((g) => {
-  const builds = C.sessions(g).filter((s) => s.kind === 'night' && s.ready && C.gamesFor(s, 'BI').includes('build')).length;
-  const reads = C.sessions(g).filter((s) => s.kind === 'night' && s.ready && !C.isOral(s, 'BI')).length;
-  if (reads && builds < Math.floor(reads / 3)) problems.push(g + ' BI: builds on ' + builds + ' of ' + reads + ' reading nights');
+  const turns = C.sessions(g).filter((s) => s.kind === 'night' && s.ready && !s.data.games && !C.isOral(s, 'BI'));
+  const builds = turns.filter((s) => C.gamesFor(s, 'BI').includes('build')).length;
+  if (turns.length && builds < Math.floor(turns.length / 3)) problems.push(g + ' BI: builds on ' + builds + ' of the ' + turns.length + ' reading nights the rotation gives games to');
 });
 
 /* ---------- the alphabet game by ear: never dealt with fewer than two words of its question that can be heard ---------- */
