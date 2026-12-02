@@ -415,7 +415,9 @@ meaning quoted. The letter game with the voice off: by ear, its speaker is cross
 in Mborevi'i's line; for a child who reads, it is not there. And on every night, track and game that can be opened there
 (also a game kept from before), with the voice on, no speaker looks live on a word or page that has no clip: the night's
 first game, the story and the catch game cross it out and say «Sin voz todavía», the others leave it out or never ask
-such a word by ear; on a slow line, one whose clip is still on its way keeps its speaker.
+such a word by ear; on a slow line, one whose clip is still on its way keeps its speaker. Say's last fallback, the
+unit's words on a grade's very first night where nothing of tonight's can be heard, is tried with those clips taken
+out of the index, since no night reaches it with today's clips.
 
 ```bash
 node tests/test-place.js

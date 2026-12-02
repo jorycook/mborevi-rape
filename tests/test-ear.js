@@ -3,10 +3,12 @@
    Pick, the big star, YesNo, Catch and Say on every night heard by ear, and Letters where the night gives it by ear,
    every track, over a few plays (salts). Pick and Say are also played on the nights the rotation gives another game
    (a game kept from before can still be opened there): where none of the night's words can be heard, Pick's rounds
-   are read, never asked by ear, and Say adds other words that can be heard (sayRule). The big star brings back words of
-   the grade's earlier units whose big star is lit: one in a grade's second unit, two from its third on, never with a
-   picture already in the attempt, and the other pictures of such a question are of its own unit (so it is not the
-   one picture from elsewhere among this unit's). Say's «Ehendu» shows only on a line that has a clip, on every night,
+   are read, never asked by ear, and Say adds other words that can be heard (sayRule; its last fallback, the unit's
+   words on a grade's very first night where nothing of tonight's can be heard, is tried with those clips taken out of
+   the index, since no night reaches it with today's clips). The big star brings back words of the grade's earlier
+   units whose big star is lit: one in a grade's second unit, two from its third on, never with a picture already in
+   the attempt, and the other pictures of such a question are of its own unit (so it is not the one picture from
+   elsewhere among this unit's). Say's «Ehendu» shows only on a line that has a clip, on every night,
    and «Upéi» does not go from working to waiting while a line's clip is still on its way. The order game of the story
    nights is played too, on every track (playOrder, below: a card's speaker only on a page with a clip), once with its
    clips there (what Mborevi'i says, in order) and once with the voice off (each page written as its card goes in). A
@@ -144,6 +146,10 @@ function sayRule(app, s, track) {
   const byText = new Map();
   unit.concat(...nights.map((x) => ((x.data && x.data.words) || []).map((w) => C.word(w)))).forEach((W) => byText.set(C.fold(W.gn), W));
   const fallback = !first.length && !more;
+  /* nothing of tonight's, nothing met before and nothing with tonight's pictures can be heard (the grade's very first
+     night): the unit's words that can be heard, two wherever two can be */
+  const unitCan = new Set(unit.filter((W) => heard(W.gn)).map((W) => W.picKey)).size;
+  if (fallback && gns.length < Math.min(2, unitCan)) bad(s, track, where, (gns.length ? 'one line' : 'no line') + ' where nothing met before nor with tonight\'s pictures can be heard, though ' + unitCan + ' of the unit\'s words (by picture) can be');
   lines.slice(first.length).forEach((x) => {
     const W = byText.get(C.fold(x.gn));
     if (!W) { bad(s, track, where, '«' + x.gn + '» is no word of the lessons'); return; }
@@ -310,6 +316,35 @@ for (const g of C.ORDER()) {
       }
     });
   }
+}
+
+/* Say's last fallback, which no night reaches with today's clips: on a grade's very first night (nothing met before),
+   by ear, with none of tonight's lines and no word with tonight's pictures heard (simulated: those clips taken out of
+   the index, as test-engine.js holds clips), Say says the unit's words that can be heard, by the rule above (sayRule:
+   two wherever two can be, three at most, never two of the same text or picture) */
+let firsts = 0;
+{
+  const was = window.__tpVoiced, thinWas = thin;
+  for (const g of C.ORDER()) {
+    const s = C.sessions(g).filter((x) => x.kind === 'night')[0];
+    if (!s || !s.ready) continue;
+    const tonight = ((s.data && s.data.words) || []).map((w) => C.word(w));
+    const pics = new Set(tonight.map((w) => w.picKey));
+    const fewer = Object.assign({}, was);
+    C.unitWords(g, s.unit).map((w) => C.word(w)).concat(tonight).forEach((w) => { if (pics.has(w.picKey)) delete fewer['w:' + C.fold(w.gn)]; });
+    ((s.data && s.data.say) || []).forEach((p) => { delete fewer['w:' + C.fold(p.gn)]; });
+    window.__tpVoiced = fewer;
+    window.__tpSalt = '';
+    const at = C.sessions(g).findIndex((x) => x.id === s.id);
+    for (const track of ['L1', 'L2', 'BI']) {
+      if (!C.isOral(s, track)) continue;
+      firsts++;
+      sayRule(C.view(Object.assign(C.sample(g, track, at), { cur: s.id, game: 'say' })), s, track);
+    }
+    window.__tpVoiced = was;
+  }
+  thin = thinWas;
+  if (!firsts) problems.push('Say\'s fallback to the unit\'s words: no grade\'s first night heard by ear to try it on');
 }
 
 /* Say on a slow line: while a line's clip is on its way, «Upéi» waits (it does not work at first and then stop while
@@ -622,6 +657,6 @@ let crossed = 0;
   if (!crossed) problems.push('no key without a clip met: the check found nothing to check');
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should');
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
