@@ -97,6 +97,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ at.Say }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Say" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Letters }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Letters" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Story }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Story" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Order }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Order" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.YesNo }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="YesNo" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Catch }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Catch" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Check }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Check" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -125,7 +126,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
      would leave the site;
    - each new screen starts at its top, so that a window too short for the whole screen shows its heading first.
    On the canvas none of this happens. */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'YesNo', 'Catch', 'Check', 'Shine'];
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'YesNo', 'Catch', 'Check', 'Shine'];
 /* how many steps back a state has before the path or the first screen (tpCourse.depth); the big star has one more, so
    that Back on its end lights it and stops on Shine (as its close button does), not on the path */
 function depthOf(st) { return window.tpCourse.depth(st); }

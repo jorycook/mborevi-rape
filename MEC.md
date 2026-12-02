@@ -78,9 +78,9 @@ The Priorización curricular 2021 agrees:
   p. 54). From 2.º grado the L2 track reads and writes too.
 - Every track trains all four abilities, as the Programa lists them for each proposal (pp. 28, 30, 31). In particular
   the L1 track, which reads and writes from 1.º grado, also speaks: it says the dialogues of the units that have them
-  («Ikatúpa?» in 1.º grado, «Aikotevẽ» in 2.º grado). It listens in each night's first game and in the sky story;
-  the listening games for single words are left to the other tracks, since a child who speaks Guarani at home already
-  knows those words by ear.
+  («Ikatúpa?» in 1.º grado, «Aikotevẽ» in 2.º grado). It listens in each night's first game, in the sky story and
+  in putting the story's pictures in order; the listening games for single words are left to the other tracks, since
+  a child who speaks Guarani at home already knows those words by ear.
 
 ### Who decides the track
 
@@ -242,6 +242,40 @@ All three passed every string unchanged; the record is `docs/g2-unit3-check.json
   listening page for a person to confirm. The teacher's «Héẽ, ikatu.» is held there: none of twelve takes passed (the
   first was heard «he'ẽ hikatu»), so the line shows written, with no listen button.
 
+## Added: the order of a story's events
+
+The Priorización's Guarani program asks the child to understand texts (items 1, 2, 6, 8, 9 and 11, pp. 26–27). One of
+those capacities is in the app now, the order of the events (orden de los hechos), on the sky story of Preescolar and
+1.º grado:
+
+- **Item 6 (p. 27):** in 1.º grado «Reconoce la secuencia de las ideas en un texto breve.»; in 2.º and 3.º grado
+  «Secuencia los hechos ocurridos en textos leídos.»
+- **The planning guide, week 6** (pp. 52, 59, 66, in each grade of the cycle): «Secuencia de los hechos ocurridos a
+  través de imágenes».
+
+The two nights with the sky story («Mborevi Rape», Preescolar's unit 6 and 1.º grado's unit 8) end with a game after
+the story, on every track: «Mba'épa ojehu raẽ?» (¿Qué pasó primero?). The child puts the story's pictures in order,
+three and then four, each card a page's scene with its own button to hear that page; each card put in its place reads
+its page, so the story is told again in order. It counts as listening («Ahendu») on every track: the cards are
+pictures, not text. The game takes the place of Preescolar's speaking game and 1.º grado's pairs on those nights.
+
+**How the Guarani was checked.** The title, «Mba'épa ojehu raẽ?» («¿Qué pasó primero?»), and the instruction under
+it, «Emohenda umi ta'ãnga» («Ordená los dibujos»), went through the process of the units above: two drafts, a merge,
+and three independent checks (spelling and syllables; meaning and grammar; usage and attestation). Found in published
+sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» for «primero», as in the app's own «Ehendu raẽ»
+(«Escuchá primero»); and the MEC's own frame for putting cards in order, «Emohenda jey umi kuatia'atã'i tysýipe…»
+(a bilingual 5.º grado guide), here without «jey» («otra vez»). The title as a whole is not attested.
+
+**Still open, for a Guarani teacher:**
+
+- «raẽ» («primero») sounds close to the evidential «ra'e»; the written forms differ.
+- «mohenda»: in the news it mostly means «ubicar, colocar»; the sense «poner en orden» comes from the game and its
+  title (the MEC adds «tysýipe», «en línea», to say it outright).
+- «ta'ãnga» or «ta'anga»: both spellings are common; the app writes «ta'ãnga».
+- The voice: «Mba'épa ojehu raẽ?» has a clip that passed the speech-recognition check; the instruction is written
+  only. Two of the story's seven pages are still held (3 and 5: the voice loses the nasal of «hag̃ua», and the first
+  letter of «Jasy»), so their cards have no button to hear them; the others do.
+
 ## In the program, not in the app yet
 
 - **Asking for things, 3.º grado.** 1.º and 2.º grado now have their own units (see «Added»). Still missing: 3.º
@@ -250,6 +284,16 @@ All three passed every string unchanged; the record is `docs/g2-unit3-check.json
   determinado y trasladarse de un lugar a otro». Planned for 2.º and 3.º grado; not in 1.º grado.
 - **Short texts heard in 1.º grado** (item 7, p. 27): rhymes, tongue twisters, poems, songs, stories. 1.º grado has one
   sky story; the app's one song is in Preescolar.
+- **Understanding a text** (items 1, 2, 6, 8, 9 and 11, pp. 26–27). The order of the events is in the app now (see
+  «Added»), on its one story. Still missing:
+  - new stories, one for each grade: the same sky story is told in Preescolar and 1.º grado, and 2.º grado has none;
+  - predicting a text from its pictures before hearing it (items 1–2, p. 26: «Anticipa posibles informaciones
+    contenidas en un texto antes de escucharlo o leerlo, a partir de imágenes…», «Predice el contenido de los textos a
+    partir de láminas»; the planning guide's week 1). A step before the story's first page, «¿Qué va a pasar?» over its
+    first picture, was planned with the order game and is left out for now;
+  - questions about the text, its characters and its places (items 8, 9 and 11, p. 27: «Responde preguntas sencillas
+    sobre el contenido del texto.», «Reconoce personajes y lugares mencionados en textos escuchados.», «Identifica los
+    personajes del texto y su actitud emocional.»).
 - **Dialogues, agreeing and disagreeing, and what one does in the day** (items 13–15, p. 27). The sky unit teaches the
   words for morning, afternoon and night, but not the day's activities.
 - **The child's grade** among the personal data (item 5, p. 26). Name, age and country are in the app.

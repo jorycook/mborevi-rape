@@ -263,6 +263,9 @@
     say: { gn: "Ere Mborevi'i ndive", es: "Decilo con Mborevi'i", screen: 'Say', skill: "añe'ẽ" },
     letters: { gn: 'Achegety', es: 'Las letras', screen: 'Letters', skill: 'ahai' },
     story: { gn: "Yvága mombe'u", es: 'Cuento del cielo', screen: 'Story', skill: "amoñe'ẽ" },
+    /* the story's pictures put in order (the MEC's «secuencia de los hechos»), after the story on the nights that have
+       one */
+    order: { gn: "Mba'épa ojehu raẽ?", es: '¿Qué pasó primero?', screen: 'Order', skill: 'ahendu' },
     yesno: { gn: 'Ehendu porã', es: 'Escuchá bien: ¿sí o no?', screen: 'YesNo', skill: 'ahendu' },
     catch: { gn: 'Ejapyhy mbyja', es: 'Atrapá la estrella', screen: 'Catch', skill: 'ahendu' }
   };
@@ -288,9 +291,10 @@
     return s.grade === 'pre' || !!s.ear || (s.grade === 'g1' && (track || 'L2') === 'L2');
   };
   /* the ability a game trains: the story, the pairs and the catch are heard when the night was played by ear, read
-     otherwise. had, the night's record (optional): how it was played (ear, eye: handlers.finish) decides, so that a
-     change of home language does not count games already played again; a record without it (or with both) goes by
-     the track given */
+     otherwise; the order game is heard on every track (its cards are pictures, each page heard from its card), as its
+     GAMES entry says. had, the night's record (optional): how it was played (ear, eye: handlers.finish) decides, so
+     that a change of home language does not count games already played again; a record without it (or with both)
+     goes by the track given */
   C.skillOf = function (key, s, track, had) {
     if (key === 'story' || key === 'pairs' || key === 'catch') {
       var h = had || {};
@@ -307,6 +311,13 @@
     var v = window.__tpVoiced;
     if (!v || typeof v !== 'object') return true;
     return !!(w && w.gn && v['w:' + C.fold(w.gn)]);
+  };
+  /* the same for any clip by its key, such as a story page's ('s:rape:3'): the order game shows a page's speaker only
+     when the page has a clip */
+  C.voicedKey = function (key) {
+    var v = window.__tpVoiced;
+    if (!v || typeof v !== 'object') return true;
+    return !!v[key];
   };
   /* how many different pictures there are among the words that can be heard */
   C.heard = function (words) {
@@ -413,9 +424,11 @@
      two nights in a row are alike and every track trains the four abilities (L1 speaks on the nights with dialogues).
      A listening game needs two words that can be heard (else pairs, or read on readers' nights); build needs two words
      to build (else pairs); the alphabet game by ear needs two words of its question that can be heard (else pick, or
-     pairs with fewer than two heard); the second and third are never the same. had, the night's record: a game
-     already played there (under an earlier rotation, or on another track) keeps a place, so that a night half played
-     is finished with one more game and never asks again for one already played. */
+     pairs with fewer than two heard); the order game puts the night's story in order, so a night with no story plays
+     pairs instead; the second and third are never the same. had, the night's record: a game already played there
+     (under an earlier rotation, or on another track) keeps a place, so that a night half played is finished with one
+     more game and never asks again for one already played. It takes the order game's place first: a story night half
+     played before the order game came keeps its story. */
   C.gamesFor = function (s, track, had) {
     if (!s || s.kind !== 'night') return [];
     var n = s.data || {};
@@ -442,11 +455,14 @@
       if (listening && heard < 2) list[i] = oral ? 'pairs' : 'read';
       else if (g === 'build' && buildable < 2) list[i] = 'pairs';
       else if (g === 'letters' && oral && C.letterWords(s, true).length < 2) list[i] = heard >= 2 ? 'pick' : 'pairs';
+      else if (g === 'order' && !n.story) list[i] = 'pairs';
     }
     if (list.length > 2 && list[2] === list[1]) list[2] = list[1] === 'say' ? 'pairs' : 'say';
     if (had) {
       Object.keys(had).forEach(function (g) {
         if (!had[g] || g === 'meet' || g === 'ok' || !has(GAMES, g) || list.indexOf(g) >= 0) return;
+        var at = list.indexOf('order');
+        if (at > 0 && !had.order) { list[at] = g; return; }
         for (var j = 1; j < list.length; j++) if (!had[list[j]]) { list[j] = g; return; }
       });
     }
@@ -719,7 +735,7 @@
      first screen have none: there Back leaves. */
   C.UP = { Grade: 'Welcome', Home: 'Grade', Ready: 'Home', Tonight: 'Main', Sky: 'Main', Grownups: 'Main', Words: 'Grownups',
     Check: 'Main', Shine: 'Main', Meet: 'Tonight', Pick: 'Tonight', Pairs: 'Tonight', Build: 'Tonight', Say: 'Tonight',
-    Letters: 'Tonight', Story: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight' };
+    Letters: 'Tonight', Story: 'Tonight', Order: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight' };
   /* where Back goes from a state: as C.UP, except the home language opened from the grown-ups' screen, which goes back
      there; on the path, a unit reopened to play again goes back to tonight's, in the grade in play (null: Back leaves) */
   function viewing(st) { load(); return !!(st && st.view && C.viewOf(st, st.grade || ORDER[0])); }
@@ -1129,7 +1145,9 @@
     again: "Eha'ã jey",
     star: 'Rehupyty peteĩ mbyja.',
     big: 'Mbyja guasu omimbi!',
-    joy: "Vy'apavẽ!"
+    joy: "Vy'apavẽ!",
+    /* the order game's question, as it opens */
+    first: "Mba'épa ojehu raẽ?"
   };
   C.say = function (line) {
     var S = window.tpSound;

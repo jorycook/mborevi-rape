@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Qué pasó primero?</title>
+<script src="./support.js"></script>
+<script src="./tp-sound.js"></script>
+<script src="./tp-course.js"></script>
+<script src="./tp-grades.js"></script>
+<script src="./tp-sky.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
+button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+@keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+@keyframes tp-talk-a{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes tp-talk-b{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes tp-hop-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop2-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-hop2-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-recoil-a{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-shake-a{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-shake-b{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-deal-a{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tp-deal-b{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
+@keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+@keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+
+<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
+<path d="{{ field.dots }}" fill="#FFF6DD" opacity="0.8" style="animation: tp-tw 3.6s ease-in-out infinite"/>
+</svg>
+<svg width="0" height="0" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<defs>
+<linearGradient id="tp-order-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140D45"/><stop offset="1" stop-color="#3B2585"/></linearGradient>
+<filter id="tp-order-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+</svg>
+
+<div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</div>
+<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
+</div>
+<div role="img" aria-label="{{ dotsAria }}" style="display: flex; gap: 5px; flex-shrink: 0">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="2">
+<div style="width: 12px; height: 12px; border-radius: 6px; background: {{ d.bg }}; border: 2px solid #FFF7EC; box-sizing: border-box; animation: {{ d.anim }}"></div>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; margin-top: 16px; width: 358px; height: {{ table.h }}; flex-shrink: 0">
+<sc-for list="{{ slots }}" as="s" hint-placeholder-count="3">
+<div aria-hidden="true" style="position: absolute; left: {{ s.x }}; top: 0; width: {{ s.w }}; height: {{ s.h }}; box-sizing: border-box; border-radius: 16px; border: 3px {{ s.line }} {{ s.ink }}; background: {{ s.bg }}; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; color: {{ s.ink }}">{{ s.n }}</div>
+</sc-for>
+<sc-for list="{{ cards }}" as="c" hint-placeholder-count="3">
+<div style="position: absolute; left: {{ c.x }}; top: {{ c.y }}; width: {{ card.w }}; height: {{ card.h }}; transform: {{ c.fly }}; transform-origin: 0 0; transition: {{ c.flyT }}; z-index: {{ c.z }}">
+<button type="button" onClick="{{ c.pick }}" aria-label="{{ c.aria }}" aria-disabled="{{ c.off }}" style="position: relative; display: block; width: 100%; height: 100%; box-sizing: border-box; padding: 0; border-radius: 20px; border: 4px solid {{ c.rim }}; background: #140D45; box-shadow: 0 0 0 3px #3B2418, 0 6px 0 3px #3B2418; animation: {{ c.anim }}">
+<sc-if value="{{ c.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -12px; border-radius: 30px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
+<div style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 16px; overflow: hidden">
+<div style="position: absolute; left: 0; top: 0; width: 352px; height: 294px; transform: scale({{ card.k }}); transform-origin: 0 0">
+<svg viewBox="0 0 352 294" width="352" height="294" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<rect width="352" height="294" fill="url(#tp-order-sky)"/>
+<path d="{{ art.stars.dots }}" fill="#FFF6DD" opacity="0.85"/>
+<path d="{{ art.stars.sparks }}" fill="#FFF6DD" style="animation: tp-tw 2.6s ease-in-out infinite"/>
+<g opacity="{{ c.sc.mw }}">
+<path d="M-20 196C60 150 120 122 190 102C260 82 320 50 380 18" fill="none" stroke="#A996FF" stroke-width="90" stroke-linecap="round" opacity="0.32" filter="url(#tp-order-blur)"/>
+<path d="M-20 196C60 150 120 122 190 102C260 82 320 50 380 18" fill="none" stroke="#FFF1D0" stroke-width="22" stroke-linecap="round" opacity="0.4" filter="url(#tp-order-blur)"/>
+<path d="{{ art.mwDust }}" fill="#FFF3D6" opacity="0.8"/>
+</g>
+<g opacity="{{ c.sc.moon }}">
+<path d="M300 26C280 28 264 44 264 64C264 84 280 100 300 102C291 95 285 82 285 64C285 46 291 33 300 26Z" fill="#FFE7A3" stroke="#3B2418" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M272 60q4 3 8 0" fill="none" stroke="#3B2418" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+<path d="M0 236C60 218 120 226 180 234C240 242 300 228 352 222V294H0Z" fill="#241A55"/>
+<g opacity="{{ c.sc.forest }}">
+<rect x="34" y="196" width="10" height="44" rx="4" fill="#5A3B2E"/>
+<circle cx="39" cy="182" r="30" fill="#2E7D6A" stroke="#123A33" stroke-width="3"/>
+<rect x="86" y="206" width="9" height="34" rx="4" fill="#5A3B2E"/>
+<circle cx="90" cy="194" r="22" fill="#3A947D" stroke="#123A33" stroke-width="3"/>
+<rect x="318" y="190" width="10" height="44" rx="4" fill="#5A3B2E"/>
+<circle cx="323" cy="176" r="28" fill="#2E7D6A" stroke="#123A33" stroke-width="3"/>
+</g>
+<g opacity="{{ c.sc.stream }}">
+<path d="M228 294C238 270 290 258 352 254V294Z" fill="#3F8CF0" stroke="#1B3E7A" stroke-width="3"/>
+<path d="M262 278q10-6 20 0t20 0M292 268q8-5 16 0t16 0" fill="none" stroke="#CDE6FF" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+<g opacity="{{ c.sc.trail }}">
+<path d="M14 270C70 258 130 268 190 260C230 255 262 262 296 258" fill="none" stroke="#E8C98A" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+</g>
+<g opacity="{{ c.sc.shine }}">
+<path d="{{ art.leaves }}" fill="#FFE7A3" style="animation: tp-tw 1.6s ease-in-out infinite"/>
+</g>
+<g opacity="{{ c.sc.skyTrail }}">
+<path d="M296 258C334 226 300 160 236 118" fill="none" stroke="#FFE7A3" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+</g>
+</svg>
+<div style="position: absolute; left: {{ c.tap.left }}; top: {{ c.tap.top }}">
+<dc-import name="Mborevi" pose="{{ c.tap.pose }}" size="{{ c.tap.size }}" flip="{{ c.tap.flip }}" talk="{{ c.tap.talk }}" hint-size="120px,97px"></dc-import>
+</div>
+</div>
+</div>
+</button>
+</div>
+<button type="button" onClick="{{ c.listen }}" aria-label="{{ c.ear.aria }}" aria-hidden="{{ c.ear.hidden }}" tabindex="{{ c.ear.tab }}" style="position: absolute; left: {{ c.ear.x }}; top: {{ c.ear.y }}; width: 64px; height: 64px; box-sizing: border-box; padding: 0; border-radius: 32px; background: {{ c.ear.bg }}; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; visibility: {{ c.ear.vis }}; animation: {{ c.ear.anim }}">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ c.wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ c.wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a2 }}"/></svg>
+</button>
+</sc-for>
+<sc-for list="{{ badges }}" as="b" hint-placeholder-count="0">
+<div aria-hidden="true" style="position: absolute; left: {{ b.x }}; top: -8px; width: 30px; height: 30px; box-sizing: border-box; border-radius: 15px; background: #FFD34E; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; color: #2A1B3D; z-index: 4; animation: tp-pop 300ms ease-out 300ms backwards">{{ b.n }}</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
+<sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ doneLine }}</div>
+</div>
+</sc-if>
+
+<div style="flex-grow: 1"></div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0">
+<div style="flex-shrink: 0; animation: tp-bob 2.6s ease-in-out infinite">
+<dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="96" hint-size="96px,78px"></dc-import>
+</div>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div role="status" style="flex-grow: 1; min-width: 0; margin-bottom: 8px; display: flex; flex-direction: column">
+<sc-if value="{{ line.said }}" hint-placeholder-val="{{ true }}">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; color: {{ line.ink }}">{{ line.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.3">{{ line.es }}</div>
+</sc-if>
+<sc-if value="{{ line.page }}" hint-placeholder-val="{{ false }}">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.2">{{ line.gn }}</div>
+<div style="margin-top: 2px; font-size: 13.5px; font-weight: 700; color: #CFC6FF; line-height: 1.3">{{ line.es }}</div>
+</sc-if>
+<sc-if value="{{ line.ask }}" hint-placeholder-val="{{ true }}">
+<div lang="gn" style="margin-top: 8px; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.15">{{ ask.gn }}</div>
+<div style="font-size: 13.5px; font-weight: 700; color: #CFC6FF; line-height: 1.3">{{ ask.es }}</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 64px; margin-bottom: 8px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Seguir</span>
+</a>
+</sc-if>
+</div>
+
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
+/* Mba'épa ojehu raẽ? («¿Qué pasó primero?»): the sky story's pictures put in order, the MEC's «secuencia de los
+   hechos a través de imágenes» (planning guide, week 6; Priorización item 6). It is played after the story, on the
+   nights that have one. Two rounds at every play: three of the story's pages, then four, chosen with the salt so that
+   the pictures of a round look clearly different: never two pages that look alike on a small card (ALIKE), and spread
+   over the story, never three pages in a row. The first round always has the story's first and last page; the second
+   takes the pages the first left out before the others. Each card is the page's scene drawn small, Mborevi'i placed
+   and posed as he stands on that page and facing the way he came, and the cards come in a new order, never already
+   the story's.
+   - Each card has its own speaker below it that plays its page (the clip «s:» + story + «:» + page, as in the story),
+     shown only when the page has a clip and the voice is on; without one the speaker is not there and its place stays,
+     so the cards never move. While a page plays its card's rim turns blue, its tapir talks, the line below shows the
+     page written, and Mborevi'i listens.
+   - A tap on the card that comes next flies it into the next numbered slot with a chime, and its page is read (or
+     «Iporãite!» for a page with no clip): the story is told again in order as the child puts it together.
+   - A tap on another card: it shakes, a soft note, «Eha'ã jey» (try again), Mborevi'i is surprised for a moment, and
+     nothing is lost (the card stays where it was, and may well be the one after). After two misses for one slot the
+     card that comes next rings.
+   - A round put together: Mborevi'i is happy, the last page is read, he says «Iporãite!» and the next round comes;
+     after the second, the end card and its star (a game played again keeps the one it had), said and announced, and
+     «Jaha!», which takes the focus.
+   Mborevi'i asks the question once as the game opens (C.VOICE.first, «Mba'épa ojehu raẽ?»; written only, while the
+   voice is off or its clip is missing), and the instruction stays written under it. The close button, and the phone's
+   Back, go back to tonight's games, keeping the star once the game is over. The cards' scenes are the same art as
+   Story's (Story.dc.html: its SCENES and the scene's SVG), drawn here smaller: change both together
+   (tests/test-boards.js checks that they match). With reduced motion the cards are put in their slots at once.
+   On its own (silent, the same game every time): Preescolar, unit 6, night 3, the story heard. */
+const SCENES = {
+forest: { moon: 0, mw: 0, forest: 1, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 118, top: 168, pose: 'stand', size: 120 } },
+night: { moon: 1, mw: 0, forest: 1, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 40, top: 170, pose: 'walk', size: 120 } },
+stream: { moon: 1, mw: 0, forest: 1, stream: 1, trail: 0, shine: 0, skyTrail: 0, tap: { left: 150, top: 168, pose: 'walk', size: 120 } },
+trail: { moon: 1, mw: 0, forest: 1, stream: 1, trail: 1, shine: 0, skyTrail: 0, tap: { left: 70, top: 170, pose: 'walk', size: 120 } },
+shine: { moon: 1, mw: 0, forest: 1, stream: 1, trail: 1, shine: 1, skyTrail: 0, tap: { left: 132, top: 168, pose: 'listen', size: 120 } },
+sky: { moon: 1, mw: 1, forest: 0.45, stream: 0.6, trail: 1, shine: 1, skyTrail: 1, tap: { left: 56, top: 170, pose: 'listen', size: 120 } },
+together: { moon: 1, mw: 1, forest: 0, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 128, top: 46, pose: 'happy', size: 110 } }
+};
+/* scenes that look alike on a small card: told apart only by a thin dashed trail or small sparkles (the arroyo, the
+   caminito, the hojas that shine), or with Mborevi'i in the same place and facing the same way (the night, the
+   caminito): never two of a group in one round */
+const ALIKE = [['stream', 'trail', 'shine'], ['night', 'trail']];
+/* the table, in px of the drawing: the numbered slots on top, the cards below, two by two (the third of three in the
+   middle), each with its speaker under it. A card is the scene (352 by 294) drawn at K, in a 4 px rim */
+const TABLE_W = 358;
+const CARD_W = 173;
+const RIM = 4;
+const K = (CARD_W - 2 * RIM) / 352;
+const CARD_H = 294 * K + 2 * RIM;
+const EAR = 64;
+const EAR_GAP = 8;
+const COL_GAP = 12;
+const ROW_GAP = 12;
+const SLOTS_GAP = 20;
+/* the gap between slots: three are wider apart than four */
+const slotGap = (n) => (n > 3 ? 8 : 12);
+const px = (v) => Math.round(v * 100) / 100 + 'px';
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { r: 0, placed: [], miss: 0, bad: -1, shakes: {}, oops: false, yay: 0, done: false, finished: false, said: false, voiced: false, on: -1, intro: false };
+this.timers = [];
+/* mixed into every seed: a new game at every play, '' on its own and in the tests */
+this.salt = window.tpCourse.salt(props);
+this.misses = 0;
+this.yays = 0;
+this.doneRef = (el) => { this.doneEl = el; };
+}
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+/* the phone's Back on the site (App) asks this screen what its close button would do */
+componentDidMount() { this.onBack(); this.ask(); }
+onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
+offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+componentDidUpdate() {
+const f = !!this.state.finished;
+if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+this.wasFinished = f;
+}
+/* a little sound that is not a voice (it answers with the voice off too), in the app only */
+beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
+/* Mborevi'i asks the question a moment after the game opens, once, in the app only (on its own the board stays
+   silent), unless the child was quicker: a card or a speaker tapped first. He talks while its clip plays. */
+ask() {
+if (!this.props.act) return;
+const C = window.tpCourse;
+this.timers.push(setTimeout(() => C.shown(this, () => {
+if (this.asked || this.state.finished) return;
+this.asked = true;
+const S = window.tpSound;
+if (!C.say(C.VOICE.first)) return;
+const ms = S && S.ms ? S.ms('u:' + C.fold(C.VOICE.first)) : 0;
+this.setState({ intro: true });
+this.timers.push(setTimeout(() => this.setState({ intro: false }), Math.max(900, ms + 300)));
+}), 450));
+}
+view() {
+const C = window.tpCourse;
+if (this.props.app) return this.props.app;
+if (!this.sample) {
+const id = 'preu06n3';
+const st = C.sample('pre', 'L2', Math.max(0, C.sessions('pre').findIndex((x) => x.id === id)));
+st.cur = id; st.done[id] = { meet: 1, story: 1 }; st.game = 'order';
+this.sample = C.view(st);
+}
+return this.sample;
+}
+/* this play's two rounds, made once: the pages of each (in the story's order) and its cards (in the order dealt) */
+plan() {
+const C = window.tpCourse;
+const s = this.view().step;
+const storyId = (s && s.data && s.data.story) || 'rape';
+const id = (s ? s.id : '') + '|' + storyId + '|' + (this.salt || '');
+if (this.made && this.made.id === id) return this.made;
+const story = (window.__tpStories || {})[storyId] || { pages: [] };
+const pages = story.pages || [];
+const n = pages.length;
+const seed = (s ? s.id : '') + 'order' + (this.salt || '');
+const alike = (a, b) => ALIKE.some((g) => g.indexOf(pages[a].scene) >= 0 && g.indexOf(pages[b].scene) >= 0);
+/* page i would make three pages in a row with those chosen: the round would bunch up in one part of the story */
+const bunched = (out, i) => [[i - 2, i - 1], [i - 1, i + 1], [i + 1, i + 2]].some((q) => out.indexOf(q[0]) >= 0 && out.indexOf(q[1]) >= 0);
+/* k pages, no two alike and never three in a row: those given first, then in the seed's order, the pages of `later`
+   last */
+const choose = (k, first, later, tag) => {
+const all = C.shuffle(pages.map((x, i) => i), seed + tag);
+const rest = all.filter((i) => first.indexOf(i) < 0);
+const ranked = first.concat(rest.filter((i) => later.indexOf(i) < 0), rest.filter((i) => later.indexOf(i) >= 0));
+const out = [];
+const take = (ok) => ranked.forEach((i) => { if (out.length < k && out.indexOf(i) < 0 && ok(i)) out.push(i); });
+take((i) => !out.some((o) => alike(o, i)) && !bunched(out, i));
+/* a story too short or too alike for that: pages in a row, then two that look alike, rather than fewer cards */
+take((i) => !out.some((o) => alike(o, i)));
+take(() => true);
+return out.sort((a, b) => a - b);
+};
+const one = n >= 2 ? choose(Math.min(3, n), [0, n - 1], [], 'one') : [];
+const two = n >= 2 ? choose(Math.min(4, n), [], one, 'two') : [];
+const rounds = [one, two].filter((x) => x.length >= 2);
+/* the cards of a round in a new order, never already the story's */
+const decks = rounds.map((list, r) => {
+const same = (d) => d.every((p, i) => p === list[i]);
+let deck = C.shuffle(list, seed + 'deal' + r);
+for (let t = 0; t < 6 && same(deck); t++) deck = C.shuffle(list, seed + 'deal' + r + t);
+return same(deck) ? deck.slice(1).concat(deck.slice(0, 1)) : deck;
+});
+/* the way Mborevi'i faces on each page: as in the story, the way he walked to get there */
+const flips = [];
+pages.forEach((pg, i) => {
+const at = (SCENES[pg.scene] || SCENES.forest).tap.left;
+const was = i ? (SCENES[pages[i - 1].scene] || SCENES.forest).tap.left : at;
+flips.push(at < was ? true : at > was ? false : i ? flips[i - 1] : false);
+});
+this.made = { id, storyId, pages, rounds, decks, flips };
+return this.made;
+}
+renderVals() {
+const C = window.tpCourse;
+const S = window.tpSound;
+const act = this.props.act;
+const app = this.view();
+const s = app.step;
+const st = this.state;
+const G = C.GAMES.order;
+const P = this.plan();
+const pages = P.pages;
+const R = P.rounds.length;
+const r = Math.min(st.r, Math.max(0, R - 1));
+const list = P.rounds[r] || [];
+const deck = P.decks[r] || [];
+const n = deck.length;
+const finished = st.finished || R === 0;
+const again = !!(s && ((app.done || {})[s.id] || {}).order);
+this.endLine = again ? C.VOICE.good : C.VOICE.star;
+const keyOf = (p) => 's:' + P.storyId + ':' + (p + 1);
+/* a page can be heard: it has a clip (here, or its voice file still on its way) and the voice is on */
+const hearable = (p) => app.voice !== false && C.voicedKey(keyOf(p));
+/* the scenes' stars, the Milky Way's dust and the shining leaves: the same on every card, made once */
+if (!this.art) {
+const mw = C.chain([[[-20, 196], [60, 150], [120, 122], [190, 102]], [[190, 102], [260, 82], [320, 50], [380, 18]]]);
+this.art = {
+stars: C.starfield('story', 352, 0, 200, 46),
+mwDust: C.dust(mw, 'story-mw', 90, 50).a,
+leaves: [[40, 266], [74, 262], [110, 266], [150, 264], [186, 260], [222, 257], [262, 260]].map((q) => C.sparkleD(q[0], q[1] - 6, 5)).join('')
+};
+}
+/* the table: n slots across the top, the cards below them */
+const sg = slotGap(n);
+const slotW = n ? (TABLE_W - (n - 1) * sg) / n : 0;
+const f = slotW / CARD_W;
+const slotH = CARD_H * f;
+const top = slotH + SLOTS_GAP;
+const rows = Math.ceil(n / 2);
+const block = CARD_H + EAR_GAP + EAR;
+const spot = (k) => ({
+x: n % 2 && k === n - 1 ? (TABLE_W - CARD_W) / 2 : (k % 2) * (CARD_W + COL_GAP),
+y: top + Math.floor(k / 2) * (block + ROW_GAP)
+});
+const slotX = (j) => j * (slotW + sg);
+const placed = st.placed;
+const want = list[placed.length];
+const hint = st.miss >= 2 && !st.done && !finished;
+/* a page now: on its speaker, or once its card is in its place (his question, if it is still being asked, stops) */
+const hear = (p) => { this.asked = true; this.setState({ on: p, intro: false }); return C.listen(this, keyOf(p)); };
+/* the next round, or the end card, once the round's last page has been read (or a moment after it) */
+const next = (wait) => {
+this.timers.push(setTimeout(() => {
+const later = this.state;
+if (later.r !== r || later.finished) return;
+if (r + 1 < R) this.setState({ r: r + 1, placed: [], miss: 0, bad: -1, shakes: {}, oops: false, yay: 0, done: false, said: false, voiced: false, on: -1 });
+else this.setState({ finished: true, done: false, said: false, voiced: false, on: -1, oops: false, yay: 0 });
+}, wait));
+};
+/* the cards come in one after another, the same motion again at the next round (a and b take turns); a card that
+   has shaken keeps its shake (a and b again, so that a second miss shakes it again) and never deals again */
+const deal = 'tp-deal-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
+const cards = deck.map((p, k) => {
+const page = pages[p];
+const sc = SCENES[page.scene] || SCENES.forest;
+const at = spot(k);
+const j = placed.indexOf(k);
+const isIn = j >= 0;
+const isNext = p === want;
+const shook = st.shakes[k] || 0;
+const playing = st.said && st.on === p && !finished;
+const can = hearable(p) && !isIn;
+const wave = playing && st.voiced;
+const bar = (ms) => (wave ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+const anim = shook ? 'tp-shake-' + (shook % 2 ? 'a' : 'b') + ' 420ms ease-out' : deal + k * 70 + 'ms backwards';
+return {
+x: px(at.x), y: px(at.y),
+/* in its slot the card is the same card, drawn smaller: it flies there (at once with reduced motion) */
+fly: isIn ? 'translate(' + px(slotX(j) - at.x) + ', ' + px(-at.y) + ') scale(' + Math.round(f * 10000) / 10000 + ')' : 'none',
+flyT: isIn ? 'transform 480ms cubic-bezier(.2,.8,.2,1)' : 'none',
+z: isIn ? 3 : 1,
+sc,
+tap: { left: sc.tap.left + 'px', top: sc.tap.top + 'px', pose: sc.tap.pose === 'walk' ? 'stand' : sc.tap.pose, size: String(sc.tap.size), flip: P.flips[p] ? 'true' : 'false', talk: wave ? 'true' : 'false' },
+rim: isIn ? '#B8F0E0' : st.bad === k ? '#FFB98A' : playing ? '#8EC5FF' : hint && isNext ? '#FFD34E' : '#FFF7EC',
+anim,
+hint: hint && isNext && !isIn,
+aria: isIn ? 'Dibujo ' + (j + 1) + ', en su lugar: ' + page.es : 'Dibujo: ' + page.es,
+off: isIn || st.done || finished ? 'true' : 'false',
+ear: {
+x: px(at.x + (CARD_W - EAR) / 2), y: px(at.y + CARD_H + EAR_GAP),
+vis: can ? 'visible' : 'hidden', hidden: can ? 'false' : 'true', tab: can ? 0 : -1,
+bg: playing ? '#CFE6FF' : '#8EC5FF',
+aria: 'Ehendu: escuchá qué pasa en este dibujo',
+anim: deal + k * 70 + 'ms backwards'
+},
+wave: { arcs: wave ? 0 : 1, bars: wave ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+listen: () => { const now = this.state; if (!can || now.finished || now.r !== r) return; hear(p); },
+/* a tap reads the round as it is when it comes: on a card already in its place, or once the round is put
+   together, it does nothing; nor does a second tap on a card that has just missed, with no other tap between (a
+   double tap is one miss) */
+pick: () => {
+const now = this.state;
+if (now.finished || now.done || now.r !== r || now.placed.indexOf(k) >= 0) return;
+if (this.missed && this.missed.k === k && this.missed.r === r && Date.now() - this.missed.at < 450) return;
+this.asked = true;
+if (now.intro) this.setState({ intro: false });
+if (p === list[now.placed.length]) {
+this.missed = null;
+this.beep('right');
+const all = now.placed.concat([k]);
+const done = all.length === n;
+this.setState({ placed: all, miss: 0, bad: -1, oops: false, yay: 0, done, said: false, on: -1 });
+/* its page now (the story told again in order); a page with no clip: «Iporãite!» */
+let played = false;
+if (hearable(p)) played = hear(p);
+else {
+C.say(C.VOICE.good);
+const y = ++this.yays;
+this.setState({ yay: y });
+this.timers.push(setTimeout(() => { if (this.state.yay === y) this.setState({ yay: 0 }); }, 1300));
+}
+/* the round put together: once its last page has been read, «Iporãite!» and then the next round (the end card,
+   after the last round, says its own line) */
+if (done && played && S && S.ms && r + 1 < R) {
+const read = Math.max(900, S.ms(keyOf(p)) + 300);
+this.timers.push(setTimeout(() => { const later = this.state; if (later.r === r && later.done && !later.finished) C.say(C.VOICE.good); }, read));
+next(read + 1300);
+} else if (done) next(played && S && S.ms ? Math.max(1500, S.ms(keyOf(p)) + 700) : 1500);
+} else {
+this.beep('wrong');
+C.say(C.VOICE.again);
+const m = ++this.misses;
+this.missed = { k, r, at: Date.now() };
+const shakes = Object.assign({}, now.shakes);
+shakes[k] = (shakes[k] || 0) + 1;
+this.setState({ miss: now.miss + 1, bad: k, shakes, oops: true, yay: 0, said: false, on: -1 });
+/* surprised for a moment, then the card is as it was */
+this.timers.push(setTimeout(() => { if (this.misses === m) this.setState({ oops: false, bad: -1 }); }, 900));
+}
+}
+};
+});
+const slots = list.map((x, j) => {
+const filled = j < placed.length;
+const nextSlot = j === placed.length && !st.done && !finished;
+return {
+x: px(slotX(j)), w: px(slotW), h: px(slotH), n: String(j + 1),
+line: nextSlot ? 'solid' : 'dashed',
+ink: nextSlot ? '#FFD34E' : filled ? 'rgba(255, 247, 236, 0.2)' : 'rgba(255, 247, 236, 0.55)',
+bg: nextSlot ? 'rgba(255, 211, 78, 0.12)' : 'rgba(255, 247, 236, 0.06)'
+};
+});
+const badges = placed.map((k, j) => ({ x: px(slotX(j) - 8), n: String(j + 1) }));
+/* what Mborevi'i says: a page while it is heard (written, while its clip is on its way); the round put together;
+   «Eha'ã jey» after a miss; «Iporãite!» for a page with no clip; else his question, with the instruction under it */
+const heard = st.said && st.on >= 0 && pages[st.on] && !finished ? pages[st.on] : null;
+const line = heard ? { page: true, said: false, ask: false, gn: C.norm(heard.gn), es: heard.es, ink: '#FFF7EC' }
+: st.done ? { page: false, said: true, ask: false, gn: 'Iporãite!', es: '¡Muy bien! Así va el cuento.', ink: '#B8F0E0' }
+: st.miss ? { page: false, said: true, ask: true, gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
+: st.yay ? { page: false, said: true, ask: true, gn: 'Iporãite!', es: '¡Muy bien!', ink: '#B8F0E0' }
+: { page: false, said: true, ask: true, gn: C.VOICE.first, es: G.es, ink: '#FFF7EC' };
+/* the dot that has just filled: the round just put together */
+const filledDot = finished ? R - 1 : st.done ? r : r - 1;
+/* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
+   whose last round is put together while its end card is still to come) */
+this.leave = () => { if (finished || (st.done && r + 1 >= R)) act.finish('order'); else act.go('Tonight'); };
+return {
+field: C.starfield('order', 390, 40, 760, 46),
+titleGn: G.gn, titleEs: G.es,
+dots: P.rounds.map((x, k) => ({ bg: finished || k < r || (k === r && st.done) ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filledDot ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
+dotsAria: 'Ronda ' + Math.min(r + 1, R) + ' de ' + R,
+playing: !finished, finished,
+table: { h: px(top + rows * block + Math.max(0, rows - 1) * ROW_GAP) },
+card: { w: px(CARD_W), h: px(CARD_H), k: Math.round(K * 100000) / 100000 },
+art: this.art,
+slots, cards, badges,
+line,
+ask: { gn: "Emohenda umi ta'ãnga", es: 'Ordená los dibujos' },
+pose: finished || st.done ? 'happy' : st.oops ? 'oops' : heard ? 'listen' : st.yay ? 'happy' : 'stand',
+talk: !!st.intro && !finished,
+doneLine: 'Ordenaste el cuento del cielo.',
+fresh: !again,
+announce: finished && R ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + 'Ordenaste el cuento del cielo.' : '',
+doneRef: this.doneRef,
+bigStar: C.puffyD(32, 33.5, 28),
+close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
+done: (e) => { if (act) { e.preventDefault(); act.finish('order'); } }
+};
+}
+}
+</script>
+</body>
+</html>

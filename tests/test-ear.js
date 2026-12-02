@@ -7,9 +7,11 @@
    the grade's earlier units whose big star is lit: one in a grade's second unit, two from its third on, never with a
    picture already in the attempt, and the other pictures of such a question are of its own unit (so it is not the
    one picture from elsewhere among this unit's). Say's «Ehendu» shows only on a line that has a clip, on every night,
-   and «Upéi» does not go from working to waiting while a line's clip is still on its way. Fails on a round that asks
-   a word with no clip, on a round to read where a word could be heard, on a game with no round at all, and on a big
-   star that does not mix as it should. */
+   and «Upéi» does not go from working to waiting while a line's clip is still on its way. The order game of the story
+   nights is played too, on every track (playOrder, below: a card's speaker only on a page with a clip), and once with
+   its clips there (what Mborevi'i says, in order). Fails on a round that asks a word with no clip, on a round to read
+   where a word could be heard, on a game with no round at all, on a big star that does not mix as it should, and on
+   an order game that does not deal, say or end as it should. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -19,7 +21,7 @@ global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {};
 const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; global.clearTimeout = () => {};
 const flush = () => { let n = 0; while (timers.length && n++ < 10000) timers.shift()(); };
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
-const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters') };
+const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order') };
 let now = 1e12; Date.now = () => now;
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
 const SALTS = 8;
@@ -113,11 +115,107 @@ function playLetters(app, s, track) {
   if (n < 2) bad(s, track, 'letters', n + ' rounds by ear');
 }
 
+/* The order game of a story night, as the board deals it, played to its end: two rounds, three cards and then four,
+   each a page of the story, never two pages of a round that look alike (the scenes told apart only by a thin trail or
+   small sparkles, or with Mborevi'i in the same place: written here, not taken from the board) nor three pages in a
+   row, the story's first and last page in a round, the cards never dealt in the story's order. A card's speaker shows
+   exactly when its page has a clip (its place kept otherwise). Two wrong taps for a slot place nothing and make the
+   right card ring (a double tap is one); the right ones, in the story's order, fill the slots, and the round ends with
+   all of them in. The plays differ (the salt). With the app's own handlers (star: the first play of the night), the
+   end card gives the star once: «Rehupyty peteĩ mbyja.» and one star more on the first play (by Back on it), none when
+   it is played again. */
+const LOOKS = [['stream', 'trail', 'shine'], ['night', 'trail']];
+const dealt = {};
+let orders = 0;
+function playOrder(st, s, track, star) {
+  const story = window.__tpStories[s.data.story];
+  const pages = story.pages;
+  const alike = (a, b) => a !== b && LOOKS.some((x) => x.includes(pages[a].scene) && x.includes(pages[b].scene));
+  let state = Object.assign({}, st, { screen: 'Order' });
+  const H = star ? C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); }) : null;
+  const c = new B.Order({ app: C.view(state), act: H || act });
+  c.componentDidMount();
+  let v = c.renderVals();
+  const P = c.plan();
+  const sizes = P.rounds.map((x) => x.length).join(',');
+  if (sizes !== '3,4') bad(s, track, 'order', 'rounds of ' + sizes + ' cards, not 3 then 4');
+  const seen = new Set();
+  P.rounds.forEach((list, r) => {
+    list.forEach((p) => seen.add(p));
+    if (new Set(list).size !== list.length || list.some((a) => list.some((b) => alike(a, b)))) bad(s, track, 'order', 'round ' + (r + 1) + ' has pages that look alike: ' + list.map((p) => p + 1).join(', '));
+    if (list.some((p, i) => i && p <= list[i - 1])) bad(s, track, 'order', 'round ' + (r + 1) + ' pages not in the story\'s order: ' + list.join(','));
+    if (list.some((p, i) => i >= 2 && list[i - 1] === p - 1 && list[i - 2] === p - 2)) bad(s, track, 'order', 'round ' + (r + 1) + ' has three pages in a row: ' + list.map((p) => p + 1).join(', '));
+    const deck = P.decks[r];
+    if (deck.slice().sort((a, b) => a - b).join() !== list.join()) bad(s, track, 'order', 'round ' + (r + 1) + ' cards are not its pages: ' + deck.join(','));
+    if (deck.join() === list.join()) bad(s, track, 'order', 'round ' + (r + 1) + ' cards dealt in the story\'s order');
+  });
+  if (!seen.has(0) || !seen.has(pages.length - 1)) bad(s, track, 'order', 'the story\'s first or last page is in no round: ' + [...seen].join(','));
+  (dealt[s.id + track] = dealt[s.id + track] || new Set()).add(P.decks.map((d) => d.join('-')).join('|'));
+  for (let r = 0; r < P.rounds.length; r++) {
+    v = c.renderVals();
+    const list = P.rounds[r], deck = P.decks[r];
+    if (v.cards.length !== deck.length || v.slots.length !== list.length) { bad(s, track, 'order', 'round ' + (r + 1) + ' shows ' + v.cards.length + ' cards and ' + v.slots.length + ' slots'); break; }
+    /* a card's speaker: exactly when its page has a clip */
+    v.cards.forEach((card, k) => {
+      const has = !!window.__tpVoiced['s:' + s.data.story + ':' + (deck[k] + 1)];
+      if (card.ear.vis !== (has ? 'visible' : 'hidden') || card.ear.hidden !== (has ? 'false' : 'true')) bad(s, track, 'order', 'the speaker is ' + card.ear.vis + ' on page ' + (deck[k] + 1) + (has ? ', which has a clip' : ', which has none'));
+    });
+    /* the second page's card tapped for the first slot: nothing placed (a double tap is one miss); tapped again, the
+       first page's card rings, alone */
+    const right = deck.indexOf(list[0]);
+    const wrong = deck.indexOf(list[1]);
+    now += 1000; v.cards[wrong].pick(); v.cards[wrong].pick(); v = c.renderVals();
+    if (v.badges.length || !/^tp-shake-/.test(v.cards[wrong].anim) || v.line.gn !== "Eha'ã jey") bad(s, track, 'order', 'a wrong card: ' + v.badges.length + ' placed, ' + v.cards[wrong].anim + ', «' + v.line.gn + '»');
+    if (v.cards.some((x) => x.hint)) bad(s, track, 'order', 'a card rings after one miss (or a double tap)');
+    now += 1000; v.cards[wrong].pick(); flush(); v = c.renderVals();
+    if (v.badges.length || !v.cards[right].hint || v.cards.filter((x) => x.hint).length !== 1) bad(s, track, 'order', 'after two misses the right card does not ring alone');
+    /* the right cards, in the story's order: the first two at once after that miss (the second is the card that has
+       just missed: another tap came between, so it is no double tap) */
+    v.cards[right].pick(); v = c.renderVals(); v.cards[wrong].pick();
+    if (c.state.placed.length !== 2) bad(s, track, 'order', 'a card that has just missed, right once another is placed, is not taken: ' + c.state.placed.length + ' placed');
+    list.slice(2).forEach((p) => { now += 1000; v = c.renderVals(); v.cards[deck.indexOf(p)].pick(); });
+    v = c.renderVals();
+    if (v.badges.length !== list.length || v.cards.some((x) => x.off !== 'true')) bad(s, track, 'order', 'round ' + (r + 1) + ' put together, but ' + v.badges.length + ' of ' + list.length + ' cards are in');
+    flush();
+  }
+  v = c.renderVals();
+  if (!v.finished) { bad(s, track, 'order', 'not finished after its rounds'); return; }
+  orders++;
+  if (!star) return;
+  /* the first play: a new star on the end card, given by the phone's Back there as by «Jaha!» (the screen then goes,
+     and with it what Back asks of it) */
+  const before = C.stars(state);
+  if (!v.fresh || c.endLine !== C.VOICE.star) bad(s, track, 'order', 'the first play\'s end card shows no new star');
+  now += 1000; H.back();
+  c.componentWillUnmount();
+  if (C.stars(state) !== before + 1 || !(state.done[s.id] || {}).order) bad(s, track, 'order', 'Back on the end card gave ' + (C.stars(state) - before) + ' stars');
+  /* played again: its end card shows no new star, and «Jaha!» gives none */
+  now += 1000; H.open(s.id, 'order');
+  const again = new B.Order({ app: C.view(state), act: H });
+  again.componentDidMount();
+  let w = again.renderVals();
+  for (let i = 0; i < 40 && !w.finished; i++) { now += 1000; w.cards.forEach((x) => x.pick()); flush(); w = again.renderVals(); }
+  if (!w.finished || w.fresh || again.endLine !== C.VOICE.good) bad(s, track, 'order', 'played again, the end card shows a new star');
+  now += 1000; w.done({ preventDefault() {} });
+  again.componentWillUnmount();
+  if (C.stars(state) !== before + 1) bad(s, track, 'order', 'played again, the end card gave another star');
+}
+
 for (const g of C.ORDER()) {
   const sessions = C.sessions(g);
   for (const track of ['L1', 'L2', 'BI']) {
     sessions.forEach((s, at) => {
       if (!s.ready) return;
+      /* the order game, on every track (its pictures and speakers are the same by ear and reading) */
+      if (s.kind === 'night' && C.gamesFor(s, track).includes('order')) {
+        for (let k = 0; k < SALTS; k++) {
+          window.__tpSalt = 'order' + k;
+          const st = Object.assign(C.sample(g, track, at), { cur: s.id, game: 'order' });
+          st.done[s.id] = { meet: 1, story: 1 };
+          playOrder(st, s, track, k === 0);
+        }
+        if ((dealt[s.id + track] || new Set()).size < 2) bad(s, track, 'order', 'the same cards at every play');
+      }
       /* a night read: only Say's «Ehendu», where the rotation gives Say */
       if (!C.isOral(s, track)) {
         if (s.kind === 'night' && C.gamesFor(s, track).includes('say')) {
@@ -177,6 +275,38 @@ for (const g of C.ORDER()) {
   Object.assign(S, was);
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units');
+/* The order game with its clips there: Mborevi'i asks his question once as it opens, each card put in its place reads
+   its page («Iporãite!» for a page with no clip), and a round put together ends with «Iporãite!» once its last page
+   has been read; the last round goes to the end card instead, which says its own line */
+{
+  const S = window.tpSound, was = { has: S.has, coming: S.coming, play: S.play, ms: S.ms };
+  const played = [];
+  S.has = () => true; S.coming = () => false; S.play = (k) => { played.push(k); return true; }; S.ms = () => 800;
+  window.__tpSalt = 'order-voice';
+  const s = C.session('g1u08n3');
+  const st = Object.assign(C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === s.id)), { cur: s.id, game: 'order' });
+  st.done[s.id] = { meet: 1, story: 1 };
+  const c = new B.Order({ app: C.view(st), act });
+  c.componentDidMount();
+  flush();
+  const asked = played.slice();
+  if (asked.join() !== "u:mba'épa ojehu raẽ") problems.push('order game: as it opens, Mborevi\'i says ' + (asked.join(', ') || 'nothing') + ', not his question once');
+  const P = c.plan();
+  const key = (p) => 's:' + s.data.story + ':' + (p + 1);
+  P.rounds.forEach((list, r) => {
+    played.length = 0;
+    list.forEach((p) => { now += 1000; c.renderVals().cards[P.decks[r].indexOf(p)].pick(); });
+    flush();
+    const want = list.map((p) => (window.__tpVoiced[key(p)] ? key(p) : 'u:iporãite'));
+    if (r + 1 < P.rounds.length && window.__tpVoiced[key(list[list.length - 1])]) want.push('u:iporãite');
+    if (played.join() !== want.join()) problems.push('order game, round ' + (r + 1) + ': said ' + played.join(', ') + ', not ' + want.join(', '));
+  });
+  if (!c.renderVals().finished) problems.push('order game with its clips: not finished after its rounds');
+  c.componentWillUnmount();
+  timers.length = 0;
+  Object.assign(S, was);
+}
+
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

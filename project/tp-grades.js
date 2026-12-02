@@ -117,7 +117,7 @@ window.__tpRenamed = {};
         { gn: 'Kuarahy ha jasy', es: 'El sol y la luna', words: [w('kuarahy', 'sol'), w('jasy', 'luna'), w('mbyja', 'estrella')] },
         { gn: 'Arai ha ama', es: 'Las nubes y la lluvia', words: [w('arai', 'nube'), w('ama', 'lluvia'), w('pyhare', 'noche')] },
         { gn: 'Mborevi Rape', es: 'El camino del tapir', story: 'rape', words: [w('Mborevi Rape', 'la Vía Láctea', 'mborevirape'), w('mborevi', 'tapir'), w('jasy', 'luna')],
-          games: { all: ['meet', 'story', 'say'] } }
+          games: { all: ['meet', 'story', 'order'] } }
       ] }
     ] },
 
@@ -173,7 +173,7 @@ window.__tpRenamed = {};
         { gn: 'Kuarahy ha jasy', es: 'El sol y la luna', words: [w('kuarahy', 'sol', 'kuarahy', ['kua', 'ra', 'hy']), w('jasy', 'luna', 'jasy', ['ja', 'sy']), w('mbyja', 'estrella', 'mbyja', ['mby', 'ja'])] },
         { gn: 'Pyhareve, ka\'aru, pyhare', es: 'La mañana, la tarde y la noche', words: [w('pyhareve', 'la mañana', "ko'ẽ", ['py', 'ha', 're', 've']), w("ka'aru", 'la tarde', "ka'aru", ['ka', "'a", 'ru']), w('pyhare', 'la noche', 'pyhare', ['py', 'ha', 're'])] },
         { gn: 'Mborevi Rape', es: 'El camino del tapir', story: 'rape', words: [w('Mborevi Rape', 'la Vía Láctea', 'mborevirape'), w('Eichu', 'las Cabrillas (Pléyades)', 'eichu', ['Ei', 'chu']), w('Ñandu Pysã', 'la Cruz del Sur', 'nandupysa')],
-          games: { all: ['meet', 'story', 'pairs'] } }
+          games: { all: ['meet', 'story', 'order'] } }
       ] }
     ] },
 

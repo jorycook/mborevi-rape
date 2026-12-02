@@ -32,6 +32,7 @@ night. Each unit ends with its big star, a quiz.
 | Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second) | Ahai |
 | Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend | Añe'ẽ |
 | Yvága mombe'u · *Cuento del cielo* | listens to the sky story, read aloud page by page | Ahendu, Amoñe'ẽ |
+| Mba'épa ojehu raẽ? · *¿Qué pasó primero?* | puts the sky story's pictures in order, three and then four, each page heard from its card (after the story, on the two nights that have it) | Ahendu |
 | Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit, one or two of them about words of the grade's earlier units | Ahendu, Amoñe'ẽ |
 
 - **A night's three games** (`gamesFor` in `project/tp-course.js`) change with the night's place in its unit, so no
@@ -40,6 +41,20 @@ night. Each unit ends with its big star, a quiz.
   words to build. A game already played keeps its place, so a night half played under an earlier rotation
   (`tests/games-v1.json`) finishes with one more game. 1.º grado's first unit is played by ear on every track and its
   second is the alphabet unit, so a child who reads at home starts reading and building words after the vowels.
+- **The story's events in order.** The two nights with the sky story (Preescolar's unit 6 and 1.º grado's unit 8, both
+  «Mborevi Rape») play «Mba'épa ojehu raẽ?» after it on every track, in place of the speaking game (Preescolar) and the
+  pairs (1.º grado). Two rounds at every play: three of the story's pages, then four, each a card with the page's scene
+  drawn small (the same art as the story's, Mborevi'i placed and posed as on that page), dealt in a new order. The
+  rounds are spread over the story (the first has its first and last page, and no round has three pages in a row) and
+  never hold two scenes that look alike on a small card (told apart only by a thin trail or small sparkles, or with
+  Mborevi'i standing in the same place). Mborevi'i asks the question as it opens, with the instruction («Emohenda umi
+  ta'ãnga») written under it; each card's speaker plays its page, only on a page with a clip (pages 3 and 5 have none
+  yet: their speaker's place stays empty); a tap on the card that comes next flies it into the next numbered slot and
+  reads its page, so that the story is told again in order; a round put together ends with Mborevi'i's «Iporãite!». A
+  night half played before the game came keeps the game played and still has its story; a night played through stays
+  done.
+  The step before the story that asks «¿Qué va a pasar?» over its first picture is left out for now: predicting,
+  questions about who and where, and new stories per grade are not in the app yet ([MEC.md](MEC.md)).
 - **Every word is heard.** Each card, line, story page and round to hear plays its word by itself, with a listen
   button to hear it again; a round to read says its word once it is answered. A quick tap does not skip it: a right
   answer tapped before its word was heard says the word first, and a word that comes due while the phone is put away
@@ -52,8 +67,8 @@ night. Each unit ends with its big star, a quiz.
   word before it is built. `tests/unvoiced.json` lists the words of nights played by ear that still have none (held
   clips that a Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
-  letter games, the key that goes next rings); nothing is lost. The other pictures are words the child has met
-  (tonight's first), and never two drawings that look alike.
+  letter games, the key that goes next rings; in the order game, the card that comes next); nothing is lost. The
+  other pictures are words the child has met (tonight's first), and never two drawings that look alike.
 - **Words come back.** The big star of a unit asks one word (two from a grade's third unit on) of the grade's earlier
   units whose big star is lit, never with a picture already asked nor a word the unit teaches too, and shows it among
   pictures of its own unit, so that it is not the one picture from elsewhere.
@@ -206,7 +221,9 @@ self.addEventListener('activate', function (e) {
 The app also lives on claude.ai as a Claude Design canvas, which keeps the published copy of everything in `project/`:
 
 - App: https://claude.ai/artifact/2gWEiYnoDjxVwaZC7dnMtx. The **App** board is the whole app, playable in place.
-  The other boards show each screen on its own.
+  The other boards show each screen on its own. The order game («26 · Mba'épa ojehu raẽ: ordená el cuento») sits
+  next to the story it orders, in the row of the games (`project/canvas.json` places every board): on its own it
+  deals the first round of Preescolar's story night, silent, and can be played there.
 - Listening page for the voice clips: https://claude.ai/artifact/MD3owciKYk1epggzWcbMhr. A Guarani speaker can mark
   each clip as good or not.
 
@@ -285,7 +302,9 @@ node tests/test-boards.js
 ```
 
 `test-boards.js` checks that the boards `index.html` asks for at once (`BOARDS`) are the boards `App.dc.html` imports,
-directly or through another board: a board added to the app must be added there too.
+directly or through another board: a board added to the app must be added there too. It also checks that the order
+game's cards draw the story's scenes as `Story.dc.html` does (`Order.dc.html` repeats that art, smaller): the same
+scenes, drawing, stars and Milky Way.
 
 ```bash
 node tests/test-names.js
@@ -310,7 +329,10 @@ reading) is kept with it and counted by it; that the letter game is never given 
 heard; the big star's review words (also on a big star played again with every unit lit: only words of the units
 before it, never one the unit teaches too); «Mientras tanto» (the nearest grade below the child's own with nights
 left); a unit of another grade reopened from the sky (Back and «Volver a esta noche» lead back to the grade in play,
-which is the one kept); and a word due while its voice file is still coming (kept written however long, then played).
+which is the one kept); a word due while its voice file is still coming (kept written however long, then played); and
+the order game on the two story nights: after the story on every track, a listening game whatever the track, never on
+a night without a story, and a night half played before it came keeps its game and its story (a night played through
+stays done).
 
 ```bash
 node tests/test-ear.js
@@ -321,7 +343,13 @@ heard by ear and over a few plays, and checks that every round asked by ear has 
 yet is never given a round to read while a word of the night can be heard, that Say's listen button shows only on a
 line with a clip, that «Upéi» does not turn off under the child's finger while a line's clip is still coming, and that
 the big star brings back one or two words of the grade's earlier units, never a picture already asked, among pictures
-of the word's own unit.
+of the word's own unit. It also plays the order game of the story nights as the board deals it, on every track and
+over a few plays: two rounds (three cards, then four) that differ from play to play, no two pictures alike nor three
+pages in a row in a round, the story's first and last page in a round, never dealt in the story's order; a card's
+speaker only on a page with a clip; a double tap on a wrong card is one miss, two misses make the right card ring; the
+end card's star given once (by Back on it too), and none when the game is played again. With its clips there, it
+checks what Mborevi'i says: his question once as the game opens, each page as its card goes in, and «Iporãite!» once a
+round is put together.
 
 ```bash
 node tests/test-clips.js
@@ -348,7 +376,7 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
 - `node tools/render/render-one.js Home.dc.html` takes a screenshot of one board.
 - `node tools/render/overflow.js` reports anything a board clips; then, in two phone windows smaller than the drawing
   (360×560 and 390×664), each screen's scale, its smallest text and the controls whose tap area is under 64 px of the
-  drawing.
+  drawing (the screens around the path, and the order game on 1.º grado's story night).
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page. Both exit with code 1 when the walk stops
   (or cannot start) or the page throws an error.
@@ -364,8 +392,10 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
   Back, and with reduced motion), «Voz apagada» and the crossed-out speakers, the child's own grade and the sky's pick
   then «Jaha!», a grade still being written and everything written played, a unit reopened from the sky's sheet and
   Back from it (also a unit of another grade), the language of home changed from the grown-ups' screen, «Palabras para
-  practicar», the iPhone advice (and that it covers nothing). It takes fifteen to twenty minutes. It runs its
-  checks without a connection on a server of its own, which serves the repository as GitHub Pages does.
+  practicar», the iPhone advice (and that it covers nothing), and the newer games played to their end with Back
+  keeping their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it opens). It takes
+  fifteen to twenty minutes. It runs its checks without a connection on a server of its own, which serves the
+  repository as GitHub Pages does.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 
