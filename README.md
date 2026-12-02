@@ -29,7 +29,7 @@ night. Each unit ends with its big star, a quiz.
 | Ehendu porã · *Escuchá bien: ¿sí o no?* | hears Mborevi'i name a picture, sometimes wrongly on purpose, and answers Héẽ or Nahániri | Ahendu |
 | Mbyja joja · *Estrellas iguales* | turns cards over to match each sound (or written word) with its picture | Ahendu, Amoñe'ẽ |
 | Emopu'ã ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
-| Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second) | Ahai |
+| Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «¿Con qué letra empieza?» (k, ch, s; j, h, y) and «¿Cuál está bien escrita?» (the word, or the word with its tilde or nasal mark wrong) | Ahai |
 | Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend | Añe'ẽ |
 | Yvága mombe'u · *Cuento del cielo* | listens to the sky story, read aloud page by page | Ahendu, Amoñe'ẽ |
 | Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit, one or two of them about words of the grade's earlier units | Ahendu, Amoñe'ẽ |
@@ -54,6 +54,12 @@ night. Each unit ends with its big star, a quiz.
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings); nothing is lost. The other pictures are words the child has met
   (tonight's first), and never two drawings that look alike.
+- **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys, the rule shown
+  above them (with an example that is not a word of the night) and its question. On «¿Con qué letra empieza?» the
+  keys are the night's letters in their order (ch is one key) and the Spanish under the picture waits for the right
+  key, since «sol» or «carne» would point to a wrong letter; on «¿Cuál está bien escrita?» the two keys are the word
+  and its wrong spelling, in a new order each round, and a screen reader says what each has («con tilde», «sin marca
+  nasal»).
 - **Words come back.** The big star of a unit asks one word (two from a grade's third unit on) of the grade's earlier
   units whose big star is lit, never with a picture already asked nor a word the unit teaches too, and shows it among
   pictures of its own unit, so that it is not the one picture from elsewhere.
@@ -84,10 +90,10 @@ night. Each unit ends with its big star, a quiz.
   model it is closest to), the voice switch, where the progress is kept, «Sobre Mborevi Rape» (not an official MEC
   app; the code, the voice's licence, the version, where to report a mistake in the Guarani) and a link to «Palabras
   para practicar»: the words and dialogue lines of the nights played, latest unit first, with their meaning and a
-  button that plays the clip (a word still waiting for approval says «sin voz todavía»), and three tips on saying
-  them. While the voice is off, the path shows «Voz apagada» (a tap opens the grown-ups' screen), tonight's words show
-  no speaker, and in the games the listen buttons' speaker is crossed out (a tap shows the word written, for a grown-up
-  to say).
+  button that plays the clip (a word still waiting for approval says «sin voz todavía»), and four tips on saying
+  them (the y, the nasal mark, the puso, the j and the h). While the voice is off, the path shows «Voz apagada» (a tap
+  opens the grown-ups' screen), tonight's words show no speaker, and in the games the listen buttons' speaker is
+  crossed out (a tap shows the word written, for a grown-up to say).
 
 ## Play it online
 
@@ -218,7 +224,7 @@ Both are private until you share them from claude.ai.
 | --- | --- | --- |
 | Preescolar | 6 | All nights written, all oral |
 | 1.º grado | 8 | All nights written |
-| 2.º grado | 6 | Units 1–3 written; 4–6 outlined |
+| 2.º grado | 6 | Units 1–4 written; 5–6 outlined |
 | 3.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
 There are 138 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
@@ -252,6 +258,9 @@ docs/
   guarani-audit.json  review of every Guarani string in the app
   unit5-check.json  how the Guarani of 1.º grado's unit «Ikatúpa?» (unit 5 then, unit 6 now) was drafted and checked
   g2-unit3-check.json  the same for 2.º grado, unit 3 («Aikotevẽ»)
+  g2-unit4-check.json  the same for 2.º grado, unit 4 («Pundie»: the letters, the tilde and the nasal mark)
+  strings6-check.json  the same for 1.º grado's grade line, 3.º grado's unit titles, the new games' prompts and the
+                    tips of «Palabras para practicar»
 ```
 
 ## Tests
@@ -271,7 +280,10 @@ unit reopened on the path, which brings back words of the units before it and en
 of home language, which must change neither the progress nor how the games played count (the grown-ups' bars of the
 four abilities, tonight's list). Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`. It prints `no problems` when all
 is well.
-`flow-test2.js` plays chosen nights and games one by one and lists any game that does not reach its end.
+`flow-test2.js` plays chosen nights and games one by one and lists any game that does not reach its end. It also
+plays 2.º grado's letter nights round by round, over a few plays, as the board deals them: the night's keys in their
+order, the right key the word's first letter (ch is one), the Spanish that waits for it, the ring after two misses,
+and on «¿Cuál está bien escrita?» exactly the word and its wrong spelling, each said with its marks.
 
 ```bash
 node tests/runlogic.js project/Home.dc.html
@@ -307,10 +319,14 @@ that no round puts look-alike pictures side by side (against a list of its own, 
 track, progress kept from before the move still on the same lessons, and the tapir walking past steps already done
 once the moved unit's big star lights; that BI builds words as often as L2; that how a night was played (by ear or
 reading) is kept with it and counted by it; that the letter game is never given by ear with fewer than two words
-heard; the big star's review words (also on a big star played again with every unit lit: only words of the units
-before it, never one the unit teaches too); «Mientras tanto» (the nearest grade below the child's own with nights
-left); a unit of another grade reopened from the sky (Back and «Volver a esta noche» lead back to the grade in play,
-which is the one kept); and a word due while its voice file is still coming (kept written however long, then played).
+heard; 2.º grado's letter nights (every word starts with one of the night's keys and every key starts a word; every
+wrong spelling is its word with a tilde or nasal mark changed; the rule's example is never a word of its night; the
+strings are NFC with the ASCII puso; each night is read, with its dialogue); 1.º grado's grade card, right after the
+age, and its question and answer; the big star's review words (also on a big star played again with every unit lit:
+only words of the units before it, never one the unit teaches too); «Mientras tanto» (the nearest grade below the
+child's own with nights left); a unit of another grade reopened from the sky (Back and «Volver a esta noche» lead back
+to the grade in play, which is the one kept); and a word due while its voice file is still coming (kept written
+however long, then played).
 
 ```bash
 node tests/test-ear.js

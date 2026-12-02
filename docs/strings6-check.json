@@ -1,0 +1,1361 @@
+{
+ "about": "How the 18 short Guarani strings of this round were written: 1.º grado's grade line (the card «Aime mbo'esyry peteĩhápe», Mborevi'i's question and the child's answer), the titles of 3.º grado's six units, the prompts of two new games (the place game «Moõpa oĩ?» and the story-order game «Mba'épa ojehu raẽ?»), and the four tips of «Palabras para practicar». Two independent drafts (the MEC's documents and the app's own words; how a Paraguayan speaker says it), a merge, three independent checks of every string (spelling and syllables; meaning, grammar and truth; usage, register and attestation), a settle step that applied what two checks agreed on («final.changes»), and a re-check of what it changed. «final.items» are the strings the app uses, by id: the grade line in 1.º grado unit 1, night 2 «Che réra»; the 3.º grado titles in project/tp-grades.js; the tips in project/Words.dc.html; the games' prompts where those games are built.",
+ "drafts": [
+  {
+   "items": [
+    {
+     "id": "g1-grade-card",
+     "gn": "Aime peteĩha mbo'esyrýpe",
+     "es": "Estoy en primer grado",
+     "pic": "mbo'ehao",
+     "syl": [],
+     "note": "A card for 1.º grado unit 1, night 2 «Che réra». Picture: mbo'ehao. syl: []. Like the existing cards «Aguereko poteĩ ary» and «Che paraguaigua», it has a capital and no final period. Aime is the first person of oĩ, «estar (en un lugar)»: aime has 71 hits in the four corpora against 2 for aĩ, and Tatoeba l.263 has «Aime kuatiarogue mbohapýpe.» = «I'm on page three». The grade is named as the app names it (__tpMeta «Peteĩha mbo'esyry»), plus -pe, which gives mbo'esyrýpe: the stress stays on -ry before the unstressed -pe, so the accent is needed. The MEC's own Guarani programs for 7.º and 8.º grado write «ko pokõiha mbo'esyrýpe» (search snippet only). The pattern is also the one in Common Voice l.5272 «mbo'esyry porundyhápema oĩ» and Jojajovai l.23416 «Becky oî mbo'esyry 8hápe» = «estudiante de 8.º grado». MEC sources: Priorización, 1.º grado item 5 (PDF p. 26), «Comprende el significado de preguntas acerca de los datos personales: nombre, edad y grado»; planning guide, 1.º grado week 5 (p. 52), the same capacity taught through «Presentación de un diálogo entre dos personas». It needs a new voice clip: nothing in this item is in __tpVoiced."
+    },
+    {
+     "id": "g1-grade-q",
+     "gn": "Mba'e mbo'esyrýpepa reime?",
+     "es": "¿En qué grado estás?",
+     "who": "mborevi",
+     "syl": [],
+     "note": "A say line, who: 'mborevi', placed before the child's answer (as «Mboy arýpa reguereko?» comes before «Aguereko … ary.»). It is built as mba'e + noun + -pe + -pa, with -pa closing the asked phrase as in the app's «Mboy arýpa reguereko?». The same pattern is attested in Jojajovai l.28272 «Avave ndoikuaái mba'e ógapepa oho» = «Nadie sabía a cuál casa iban», in Guarani Wikipedia «mba'e árapepa», and with reime and a school in Common Voice l.2290 «Mba'e aravorã reimeva'erã mbo'ehaópe». The accent goes on ý because -pe and -pa are both unstressed. It uses the same word as the answer (mbo'esyrýpe), so the child hears the question and copies its last word. syl: []. It needs a new clip."
+    },
+    {
+     "id": "g1-grade-a",
+     "gn": "Aime … mbo'esyrýpe.",
+     "es": "Estoy en … grado. (decí tu grado)",
+     "syl": [],
+     "note": "The child's say line, with a slot like «Aguereko … ary.» / «Tengo … años. (decí tu edad)». The ordinal goes before the noun, so the slot works: peteĩha (1.º, shown on the card), mokõiha, mbohapyha… (the numbers of unit 6 + -ha). If the slot is not wanted, the 1.º grado answer is «Aime peteĩha mbo'esyrýpe.» / «Estoy en primer grado.». MEC sources: Programa de estudio 2.º grado, L2 (p. 57), «Pide y da informaciones personales: nombres, edad, grado…»; Priorización 2.º and 3.º grado item 5 (PDF p. 26), «responde sobre sus datos personales: nombre, edad y grado». syl: []. It needs a new clip, like the age line."
+    },
+    {
+     "id": "g3-u1",
+     "gn": "Mba'éichapa ojeporu?",
+     "es": "Instrucciones: usar objetos y aparatos",
+     "syl": [],
+     "note": "«¿Cómo se usa?»: a question title, as the 2.º grado instructions unit is «Moõpa?». The verb is poru, as the app uses it (aiporu, eiporu, Ikatúpa aiporu…?), so the impersonal form is ojeporu, «se usa». The phrase «mba'éichapa ojeporu» is attested in Jojajovai l.2768 and l.5000. The es is kept word for word: MEC.md says this title was matched to Priorización item 3. MEC 3.º grado: planning guide week E (p. 64), «Nombre de electrodomésticos. Instrucciones de manipulaciones»; Priorización item 3 (PDF p. 26). A noun title would also work: «Tembiporu», objects of use (Jojajovai l.4967 «umi electrodoméstico ha tembiporu» = «sus electrodomésticos y demás enseres»)."
+    },
+    {
+     "id": "g3-u2",
+     "gn": "Mombe'u",
+     "es": "Cuentos y fábulas: quién, dónde, cuándo y qué pasó",
+     "syl": [
+      "Mo",
+      "mbe",
+      "'u"
+     ],
+     "note": "The app's own title, kept. The audit refuted «Mombe'urã» for it (docs/guarani-audit.json g242). The es adds what the MEC asks for in 3.º grado: Priorización item 11 (PDF p. 27), «Analiza un texto narrativo considerando personajes, acciones, lugar y tiempo», and item 6, «Secuencia los hechos ocurridos en textos leídos»; planning guide weeks 6 and 11 (pp. 66–67). syl: Mo-mbe-'u (mb is one letter; the puso starts its syllable)."
+    },
+    {
+     "id": "g3-u3",
+     "gn": "Pundiekõi",
+     "es": "Las letras mb, nd, ng, nt, rr y g̃",
+     "syl": [
+      "Pu",
+      "ndi",
+      "e",
+      "kõi"
+     ],
+     "note": "pundie («consonante», the title of 2.º grado unit 4 «Pundie») + kõi («par»): the Guarani name for the digraphs in Guarani Wikipedia's orthography text (l.23): «Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año. Pundiekõi ñamoñeꞌẽpehẽvaꞌerã puꞌae… hapykuerigua ndive», that is, each digraph is one letter and goes with the vowel after it. That is the app's own syllable rule. MEC 3.º grado: planning guide week 12 «Digramas» (p. 67) and week 19 «Digramas nasales» (p. 69). The app's MEC.md already notes that the guide puts them in 3.º grado. ch stays in 2.º grado («Pundie», rescoped to k, ch, s; j and h). syl uncertain, see doubts."
+    },
+    {
+     "id": "g3-u4",
+     "gn": "Che ára",
+     "es": "Mi día: saludos, lo que hago y lo que quiero y necesito",
+     "syl": [],
+     "note": "«Mi día», built like «Che rete» and «Che mbo'ehao», and the name the plan already uses. Attested: Jojajovai l.22950 «Upéva che ára.» = «…y ese fue mi día»; also l.25080-area «Mba'etekópa nde ára?» = «¿Cómo va tu día?». MEC 3.º grado: planning guide week 4 (p. 65), «El saludo en diferentes tiempos del día» (with the song «Mba'éichapa»); week 14 (p. 68), «Horarios del día: Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche»; week 16 (p. 68), «Comunica sus deseos y necesidades en situaciones sociales cotidianas». Priorización items 4, 14 and 16 (PDF pp. 26–28)."
+    },
+    {
+     "id": "g3-u5",
+     "gn": "Mombe'ugua'u",
+     "es": "Leyendas, también las del cielo guaraní",
+     "syl": [
+      "Mo",
+      "mbe",
+      "'u",
+      "gua",
+      "'u"
+     ],
+     "note": "The app's own title, kept; today it is unit 3 and it moves to unit 5. Lesson names go by title, and tests/lesson-names.json records no 3.º grado names, so no __tpRenamed entry is needed. 175 corpus hits for the one-word spelling. Priorización 3.º grado item 7 (PDF p. 27) lists «leyendas» among the texts. syl: gua as in ryguasu ['ry','gua','su']."
+    },
+    {
+     "id": "g3-u6",
+     "gn": "Ñe'ẽpoty ha maravichu",
+     "es": "Poesías, adivinanzas y descripciones",
+     "syl": [],
+     "note": "Keeps «Ñe'ẽpoty» from the app's old 3.º grado title «Ñe'ẽpoty ha purahéi»; the songs now belong to 2.º grado unit 6 «Purahéi ha kũjererã». It adds «maravichu», the usual name for riddles. The Secretaría de Políticas Lingüísticas lists genres in Jojajovai l.18102: «…ñe'ẽyvoty, ñe'ẽnga, maravichu, kũjererã, mombe'ugua'u…» = «…poesías, dichos populares, adivinanzas, trabalenguas, mitos, leyendas…»; kũjererã is the app's own word for trabalenguas. Common Voice uses it as a noun: l.851 «Ere oréve ne maravichu ñembohovái», l.873. Feliciano Acosta's book of Guarani riddles at the Biblioteca Nacional del Paraguay is called «Maravichu, maravichu» (search result). MEC: Priorización 3.º grado item 17 (PDF p. 28), «Redacta esquelas, tarjetas, adivinanzas, poemas, acrósticos, diálogos, descripciones…»; planning guide weeks 7, 17 and 22 (pp. 66, 68, 70): rimas y poesías, descripción."
+    },
+    {
+     "id": "place-title",
+     "gn": "Moõpa oĩ?",
+     "es": "¿Dónde está?",
+     "syl": [],
+     "note": "The question word of 2.º grado unit 5 «Moõpa?» + oĩ; the plan already calls the game «Moõpa oĩ?». Attested: Common Voice l.2612 «Moõpa oĩ.», and a Guarani Wikipedia section header «Moõpa oĩ». Moõpa has 71 corpus hits, against 22 for mamópa. MEC: Priorización item 3 (PDF p. 26), «…ubicarlos en un lugar determinado…»; Programa 2.º grado L2 (p. 56), «Ubica objetos con relación a la persona que habla». It is a different string from Pick's title, so the two games keep different names on tonight's list."
+    },
+    {
+     "id": "place-ask",
+     "gn": "Ehendu ha eiporavo",
+     "es": "Escuchá y elegí",
+     "syl": [],
+     "note": "Reused unchanged from the app (GAMES.pick). The child hears where something is and taps the scene that shows it, which is exactly «listen and choose». Here it is the instruction inside the game, while the game's title is «Moõpa oĩ?». The MEC's bilingual 5.º grado guide uses the same verb: «Eiporavo mbohovái oĩporãva. Elige la respuesta correcta.» (l.2319). For a reading round the app's «Emoñe'ẽ ha eiporavo» / «Leé y elegí» fits as well."
+    },
+    {
+     "id": "order-title",
+     "gn": "Mba'épa ojehu raẽ?",
+     "es": "¿Qué pasó primero?",
+     "syl": [],
+     "note": "«Mba'épa ojehu?» is the usual «¿Qué pasó?». Guarani Wikipedia l.16463 gives it first among the questions a news story answers («Mba'épa ojehu? Mávape ojehu?…»), and Jojajovai l.26305 has «…ojekuaáta mba'épa ojehu» = «…saber qué fue lo que pasó». raẽ means «primero», as in the app's own «Ehendu raẽ» («escuchá primero», Say.dc.html:315) and Jojajovai l.19470 «Catedral pe raẽ oiko… ha upéi oiko desfile» (first…, then…). MEC: Priorización item 6 (PDF p. 27): 1.º grado «Reconoce la secuencia de las ideas en un texto breve», 2.º–3.º grado «Secuencia los hechos ocurridos en textos leídos». Planning guide week 6 (pp. 52, 59, 66): «Secuencia de los hechos ocurridos a través de imágenes»."
+    },
+    {
+     "id": "order-ask",
+     "gn": "Emohenda umi ta'ãnga",
+     "es": "Ordená los dibujos",
+     "syl": [],
+     "note": "The MEC's own bilingual instruction for putting cards in order: «Reordena las tarjetas en línea… Emohenda jey umi kuatia'atã'i tysýipe…» (5.º grado bilingual math guide, ll.1395–1401). It is the same frame without jey («again»): e- + mohenda «ordenar, poner en su lugar» + umi + the noun. ta'ãnga means «imagen, dibujo» (Common Voice l.5086 «peteĩ ta'ãnga»). Under the app's rule the stress is on the nasal 'ã, which needs no acute. The gloss says what the Guarani says; «Tocá los dibujos en orden» would add «tocá», which the Guarani does not have. The alternative in the app's two-verb style is «Ehecha ha emohenda» / «Mirá y ordená»."
+    },
+    {
+     "id": "order-predict",
+     "gn": "Mba'épa ojehúta?",
+     "es": "¿Qué va a pasar?",
+     "syl": [],
+     "note": "ojehu + -ta (future). -ta is unstressed, so the stressed hú takes the accent. Attested: Guarani Wikipedia l.13388 «…jaikuaa porã hag̃ua mba'épa ojehúta…». MEC: Priorización items 1–2 (PDF p. 26), «Anticipa posibles informaciones contenidas en un texto antes de escucharlo o leerlo, a partir de imágenes…» and «Predice el contenido de los textos a partir de láminas». Planning guide week 1 (pp. 51, 58, 65) describes the same steps: observe the pictures, ask what may happen, present the text, then compare the guesses with the text. That matches showing this question over the first picture before the story starts."
+    },
+    {
+     "id": "tip-y",
+     "gn": "y",
+     "es": "La y es una vocal, distinta de la i. Con los labios como para decir i, llevá la lengua un poco hacia atrás, como para la u: así suena y, «agua».",
+     "syl": [],
+     "note": "The example word y = «agua» is in the app (1.º grado unit 7, 2.º grado unit 2) and is voiced. Sources: the app's own Letters rule («La y también es vocal: no se dice como la i del castellano»). Tadeo Zarratea describes it as a vocal central alta whose point of articulation is between /i/ and /u/ (search summary). The Berkeley SAPhon inventory of Paraguayan Guarani gives the close central unrounded vowel ɨ (search summary). The advice on lips and tongue is a plain rendering of «central, unrounded». The MEC teaches the oral vowels in 1.º grado, planning guide week 4 (p. 52)."
+    },
+    {
+     "id": "tip-nasal",
+     "gn": "pytã",
+     "es": "La tilde (~) marca una vocal nasal: al decirla, el aire sale también por la nariz, como en pytã, «rojo». Cada una de las seis vocales tiene su nasal: ã, ẽ, ĩ, õ, ũ, ỹ.",
+     "syl": [
+      "py",
+      "tã"
+     ],
+     "note": "pytã = «rojo» is in the app (Preescolar unit 4, 1.º grado unit 7) and is voiced. syl as in the app: ['py','tã']. Sources: the app's own Letters rule («Con la tilde (~) la vocal suena por la nariz»); Guarani Wikipedia l.6152 «Muanduhe tĩgua… pu'ae tĩgua avañe'ẽme (ã - ẽ - ĩ - õ - ũ - ỹ)», where tĩgua literally means «of the nose». The MEC teaches it in 1.º grado, planning guide week 12 «Las vocales nasales» (p. 54), and in 2.º grado, «La tilde y la marca de nasalidad» (week 20, p. 63). Nothing is said about stress, because the tilde does not always fall on the stressed syllable (e.g. Mokõivéva)."
+    },
+    {
+     "id": "tip-puso",
+     "gn": "mandi'o",
+     "es": "El puso (') es un cortecito en la voz entre dos vocales: en mandi'o, «mandioca», la voz se corta un instante antes de la o.",
+     "syl": [
+      "ma",
+      "ndi",
+      "'o"
+     ],
+     "note": "mandi'o = «mandioca» is in the app and is voiced, and syl is as in the app. Spanish «mandioca» joins «dio» into one syllable, so the word shows the cut clearly. Sources: the app's Letters rule («un cortecito en la voz»). Guarani Wikipedia's orthography text (l.23) says the puso is a glottal consonant («pundie hay'opy'agua»), written only between two vowels, and separates them («Puso jaipuruva'erã mokõi pu'ae pa'ũme año… ñamopa'ũ mokõi pu'ae»). Search summaries add that the apostrophe is the glottal stop [ʔ]. MEC: 2.º grado, planning guide week 19, «El uso del puso (')» (p. 62)."
+    },
+    {
+     "id": "tip-jh",
+     "gn": "jagua",
+     "es": "La j suena parecido a la y de «yo», y la h, como una j suave: jagua, «perro», suena casi «yaguá», y haiha, «lápiz», casi «jaijá».",
+     "syl": [
+      "ja",
+      "gua"
+     ],
+     "note": "jagua = «perro» and haiha = «lápiz» are both in the app and both voiced. syl as in the app: ['ja','gua']. Sources: the app itself spells the Guarani j with a Spanish y in a gloss: jaguarete = «yaguareté» (2.º grado unit 1). Search summaries of Wikipedia «Guarani alphabet» give j as [ᵈj], often [dʒ], [ɟ], [ʒ] or [j] by speaker, note that older books wrote it ⟨y⟩, and give h as [h ~ x], like Spanish j. The respellings carry an accent to show the final stress. MEC: 2.º grado, planning guide week 19, «El uso de la J y H» (p. 62)."
+    }
+   ],
+   "notes": "I wrote all 18 items, working from the MEC documents and the app's own titles and instructions. I edited nothing in the repository: I read main @ ffdbaae through git show only. The draft is in scratchpad/gn6/mecv2/draft-items.json. A script confirmed that every gn is NFC, uses the ASCII puso, has no ¿ or ¡, and that each syl list joins back to its gn.\n\n**What was kept from the app:**\n- «Mombe'u» and «Mombe'ugua'u» (3.º grado units 2 and 5).\n- «Ñe'ẽpoty», from the old 3.º grado title «Ñe'ẽpoty ha purahéi».\n- The 3.º grado unit 1 es, word for word.\n- «Ehendu ha eiporavo» / «Escuchá y elegí» as the place game's instruction.\n- «Moõpa», the word of 2.º grado unit 5, in the place game's title.\n- raẽ, from the Say board's «Ehendu raẽ», in the order game's title.\n- For the grade, the app's own name «Peteĩha mbo'esyry» (__tpMeta), plus -pe. With the ordinal first, the answer can take a slot, like «Aguereko … ary.».\n\n**MEC support** (pages are printed pages of the 1.er ciclo planning guide; Priorización pages are PDF pages, as the app's MEC.md cites them):\n- **Grade line:** Priorización item 5 (p. 26); guide week 5 (pp. 52, 59, 65): name, age and grade through a dialogue. Programa 2.º grado L2 (p. 57): «Pide y da informaciones personales: nombres, edad, grado…».\n- **Place game:** Priorización item 3 (p. 26); Programa 2.º grado (p. 56), «Ubica objetos con relación a la persona que habla».\n- **Order game:** Priorización item 6 (p. 27); guide week 6 (pp. 52, 59, 66), «Secuencia de los hechos ocurridos a través de imágenes».\n- **Predict question:** Priorización items 1–2 (p. 26); guide week 1 (pp. 51, 58, 65): pictures, guesses, the text, then compare.\n- **3.º grado outline:** guide pp. 64–70:\n  - week E (p. 64): electrodomésticos and instructions;\n  - weeks 6 and 11 (pp. 66–67): sequence, characters, place and time;\n  - weeks 12 and 19 (pp. 67, 69): «Digramas» and «Digramas nasales»;\n  - weeks 4, 14 and 16 (pp. 65, 68): greetings by time of day, the day's activities, wishes and needs;\n  - weeks 7, 17 and 22 (pp. 66, 68, 70): poems and descriptions.\n  - Priorización 3.º grado item 17 (p. 28) adds «adivinanzas».\n- **Tips:** the MEC teaches these sounds in 1.º grado (oral vowels, week 4, p. 52; nasal vowels, week 12, p. 54) and in 2.º grado (j, h and the puso, week 19, p. 62).\n- **The verb «Emohenda»:** it is the MEC's own instruction for «Reordena las tarjetas» in its bilingual 5.º grado guide.\n\n**Source files:**\n- Planning guide: scratchpad/sources/mec-text/25531b74-Pages_from_2722769-2-GUADELELAB_1CICLODGDEFINALreempl3pdf-2-GUADELELAB_1CICLO.DGDE.FINAL.reempl3.txt\n- Programa de estudio 2.º grado: scratchpad/sources/mec-text/7e820984-Pages_from_4933.txt\n- Priorización 2021: scratchpad/sources/priorizacion-2021.txt\n- MEC bilingual 5.º grado guide: scratchpad/sources/mec-text/88065dde-5G_GD_TOMO_A_OK_JDocente020622MAGUA.txt (ll.1395–1401, 2319)\n- MEC Guía alimentaria, header «Segundo curso - Mbo’esyry mokõiha», l.4: scratchpad/sources/mec-text/10dc0cf9-6.1._ESTUDIANTE__Gu_a_alimentariaa_del_Paraguay.txt\n- Corpus lines cited in the item notes, as «l.N», refer to:\n  - Jojajovai: scratchpad/dl-jojajovai/all.tsv\n  - Guarani Wikipedia: scratchpad/dl-gnwiki/gnwiki.txt\n  - Common Voice: scratchpad/dl-cv-gn/sentences.txt (same lines as norm.txt)\n  - Tatoeba: scratchpad/sources/dl-biling/grn.csv\n\n**For whoever builds this:**\n- None of the new Guarani is in __tpVoiced, so the three grade lines need new clips.\n- The four tip words (y, pytã, mandi'o, jagua) and haiha already have clips.\n- The place game's title «Moõpa oĩ?» differs from Pick's title, so the instruction can reuse Pick's title without the two games sharing a name.\n- tests/lesson-names.json records no 3.º grado names, so re-titling and reordering the 3.º grado outline needs no __tpRenamed entry.\n- The new 3.º grado order moves «Mombe'ugua'u» from unit 3 to unit 5 and drops the old titles «Ñe'ẽpoty ha purahéi» and «Adivinanzas y trabalenguas».\n\n**Not reachable from this session:** dspacereva.conacyt.gov.py (the MEC's 7.º and 8.º grado Guarani programs), en.wikipedia.org and en.wikibooks.org could not be opened. They have to be allowed in the session's network settings to read them directly. What I cite from them comes from search summaries only, and is marked as such in the notes and doubts.",
+   "doubts": [
+    {
+     "gn": "Aime peteĩha mbo'esyrýpe",
+     "doubt": "Word order. Both orders are used.\n- Ordinal first: the app's __tpMeta («Peteĩha mbo'esyry»), the MEC's 7.º/8.º grado Guarani programs («ko pokõiha mbo'esyrýpe», «ko poapyha mbo'esyrýpe»; search snippets only, the PDFs could not be opened), and Guarani Wikipedia l.11960 «irundyha mbo'esyry peve».\n- Noun first: the MEC's own Guía alimentaria header «Mbo’esyry mokõiha», the Guarani Wikipedia grammar example «Mbo'esyry peteĩha» (l.12527), Jojajovai l.16326 «oikéva mbo'esyry peteĩhápe», and Common Voice l.5272 and l.5671.\nI followed the app, which also lets the answer take a slot. If a teacher prefers noun first: «Aime mbo'esyry peteĩhápe» (then no slot), and __tpMeta should then read «Mbo'esyry peteĩha» to match. I found no source with the whole sentence."
+    },
+    {
+     "gn": "Mba'e mbo'esyrýpepa reime?",
+     "doubt": "The whole question is not attested. It is built on attested patterns: Jojajovai l.28272 «mba'e ógapepa oho» and Common Voice l.2290 «Mba'e aravorã reimeva'erã mbo'ehaópe». mbo'esyrýpepa is a long word for a 6-year-old, but only Mborevi'i says it. A teacher may prefer the spoken «Mba'e mbo'esyrýpe piko reime?». I kept -pa because the app uses it in every question."
+    },
+    {
+     "gn": "Aime … mbo'esyrýpe.",
+     "doubt": "The slot asks the child for an ordinal, which the app never teaches. It teaches the cardinals 1–10; the ordinal is the number + -ha. A 1.º grado child can copy «peteĩha» from the card. If that is too much, use the full answer «Aime peteĩha mbo'esyrýpe.» / «Estoy en primer grado.»."
+    },
+    {
+     "gn": "Pundiekõi",
+     "doubt": "Found only in Guarani Wikipedia's orthography text (l.23); a web search found no other use.\n- The Secretaría de Políticas Lingüísticas writes «pundie itaipukõiva» for «dígrafos» (Jojajovai), and the MEC guide uses the Spanish «Digramas».\n- g̃ is not a digraph: the title names mb, nd, ng, nt and rr, and only the es adds g̃.\n- The syllables [Pu, ndi, e, kõi] are my guess: I could not confirm whether «ie» is one syllable or two. The app avoids syl for «kuatia», which has the same problem.\nA Guarani teacher should confirm the title. Fallback: '' or the letters «Mb, nd, ng, nt, rr, g̃», as the app titles its vowel nights."
+    },
+    {
+     "gn": "Che ára",
+     "doubt": "«Upéva che ára» = «ese fue mi día» (Jojajovai l.22950) supports it. But hi'ára also names a special day or anniversary («PÑS oguerovy'a hi'ára» = «SPL celebra su aniversario»), so some may hear «mi día de fiesta». It is not «mi cumpleaños»: the birthday greeting found uses arambotyre. Low risk, since the es says what the unit is about."
+    },
+    {
+     "gn": "Ñe'ẽpoty ha maravichu",
+     "doubt": "«maravichu» comes from Spanish «maravilla». It is still the established Guarani word for riddles: the SPL genre list, Common Voice, and the title of Feliciano Acosta's book. The only Guarani-built alternative found, «ñe'ẽñemiguerojera» (Guarani Wikipedia l.7988), is a long technical coinage. The SPL writes «ñe'ẽyvoty» for poesía; I kept the app's «ñe'ẽpoty», which is far more frequent. The Guarani title does not name the descriptions; only the es does."
+    },
+    {
+     "gn": "Emohenda umi ta'ãnga",
+     "doubt": "«mohenda» = «ordenar» is attested in the MEC only in a 5.º grado math guide, not in early-grade materials. «ta'ãnga» is a word the child has not met in the app, and many texts spell it «ta'anga» (1,537 hits against 633). Under the app's accent rule «ta'ãnga» is the right spelling. If a known verb is preferred: «Ehecha ha emohenda» / «Mirá y ordená». The gloss is «Ordená los dibujos», not «Tocá los dibujos en orden», because the Guarani has no «tocá»."
+    },
+    {
+     "gn": "Mba'épa ojehu raẽ?",
+     "doubt": "The whole question is not attested; its parts are («Mba'épa ojehu?» = «¿Qué pasó?»; raẽ = «primero»). ojehu has no tense mark, so it covers «pasó» without -kuri, which would only make it heavier."
+    },
+    {
+     "gn": "Mba'éichapa ojeporu?",
+     "doubt": "A question as a unit title is the app's style («Moõpa?», «Ikatúpa?»), but this one is long (20 characters). A child who knows «Mba'éichapa?» only as a greeting reads it in a new sense here, which is the point, but a teacher may prefer the noun title «Tembiporu» («objetos de uso»)."
+    },
+    {
+     "gn": "y",
+     "doubt": "The advice on lips and tongue is my plain rendering of «vocal central alta, entre /i/ y /u/» (Tadeo Zarratea) and of «close central unrounded» (Berkeley SAPhon). I read both only as search summaries: Wikipedia and Wikibooks could not be opened from this session. Some descriptions also call it «gutural»; I did not use that word."
+    },
+    {
+     "gn": "jagua",
+     "doubt": "How j sounds varies by speaker ([dʒ], [ɟ], [ʝ], [j], per search summaries of Wikipedia «Guarani alphabet»), hence «parecido a la y de «yo»». «yaguá» and «jaijá» are approximate respellings. A grown-up reading «jaijá» in a non-Paraguayan accent will make the j harsher than the Guarani h."
+    },
+    {
+     "gn": "mandi'o",
+     "doubt": "The tip says the puso goes between two vowels, which is the writing rule. Search summaries note that a glottal catch is also heard before vowel-initial words, though it is never written there. The tip does not claim otherwise, but a teacher may want to add it."
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "id": "g1-grade-card",
+     "gn": "Aime peteĩha mbo'esyrýpe",
+     "es": "Estoy en primer grado",
+     "note": "syl: []. A card for g1 unit 1, night 2 «Che réra» (tp-grades.js l.119): w(\"Aime peteĩha mbo'esyrýpe\", 'Estoy en primer grado', \"mbo'ehao\"). It has no final period, like the night's «Aguereko poteĩ ary». How it is built: aime 'estoy' (1sg of -ime; 2sg reime, 3sg oĩ) + the app's grade name «Peteĩha mbo'esyry» (__tpMeta l.28) + the atonic locative -pe. Because -pe is atonic, the stress on ry is now written: mbo'esyrýpe. Attested pattern (verb + grade + -pe): Common Voice norm.txt l.5272 «mbo'esyry porundyhápema oĩ.»; Jojajovai allnorm.tsv l.23416 «Becky oĩ mbo'esyry 8hápe.» = «Becky es una estudiante de 8° grado»; l.13399 «ko árape aime che rógape» = «hoy estoy en mi casa». The ordinal comes before mbo'esyry, as in the app's label. That order is attested in gn Wikipedia l.11960 «Oñemoarandu irundyha mbo'esyry peve» (estudió hasta cuarto grado) and Jojajovai l.11689 «poha mbo'esyrypegua», and ordinal + noun-pe is common in news Guarani («Peteĩha Divisiõme», 22 hits in gnwiki). MEC: Priorización 2021, Comunicación Guaraní 1.º grado cap. 5 (printed p.20): «datos personales: nombre, edad y grado»; Guía 1.er ciclo, 1.º grado week 5 (p.52). Needs a new clip: w:aime peteĩha mbo'esyrýpe."
+    },
+    {
+     "id": "g1-grade-q",
+     "gn": "Mba'e mbo'esyrýpepa reime?",
+     "es": "¿En qué grado estás?",
+     "note": "syl: []. who: 'mborevi'. Goes after «Aguereko … ary.» in the night's say list. mba'e + a noun means 'qué/cuál (noun)', and -pa closes the whole question phrase mba'e mbo'esyrýpe. The same pattern is attested: Jojajovai l.28272 «Avave ndoikuaái mba'e ógapepa oho.» = «Nadie sabía a cuál casa iban»; l.19112 «…mba'e ñe'ẽmepa ojehekombo'e…» (en qué lengua); Common Voice l.5247 «mba'e yvýrepa reime». reime is used as in Common Voice l.2217 «Mamópa reime». Both -pe and -pa are atonic, so the written accent stays on ý. It takes -pa like the night's «Mboy arýpa reguereko?», which the audit settled for school Guarani. The whole sentence is not attested anywhere I could search. Needs a new clip."
+    },
+    {
+     "id": "g1-grade-a",
+     "gn": "Aime … mbo'esyrýpe.",
+     "es": "Estoy en … grado. (decí tu grado)",
+     "note": "syl: []. Child's say line, built like «Aguereko … ary.». The slot works because the ordinal goes before the noun, as in the app's grade labels. The child fills in peteĩha (1.º), mokõiha (2.º), mbohapyha (3.º)…, so a first-grader says «Aime peteĩha mbo'esyrýpe.». If the noun went first, -pe would fall on the ordinal (mbo'esyry peteĩhápe) and a slot would split a word. In that case the answer would have to be the full 1.º grado line. Needs a new clip: w:aime … mbo'esyrýpe."
+    },
+    {
+     "id": "g3-u1",
+     "gn": "Mba'éichapa ojeporu?",
+     "es": "Instrucciones: cómo se usan los objetos y los aparatos de la casa",
+     "note": "syl: []. Replaces '' in soon(1, …) (tp-grades.js l.196). It means 'How is it used?': mba'éicha 'cómo' + -pa + o-je-poru 'se usa'. ojeporu is impersonal je- + poru, the verb the app already uses in «Eiporu che haiha» and «Ikatúpa aiporu nde haiha?». Mba'éichapa keeps the literal 'cómo' it has in the app's «Mba'éichapa nde réra?». Attested as an embedded question: Jojajovai l.2768 «…ohechauka mba'éichapa ojeporu bono…» (mostró cómo se usa la plata de los bonos) and l.5000. It is a question title, like «Ikatúpa?» and «Moõpa?». MEC: 3.º grado week E «Nombre de electrodomésticos. Instrucciones de manipulaciones» (Guía p.64); Priorización cap. 3."
+    },
+    {
+     "id": "g3-u2",
+     "gn": "Mombe'u",
+     "es": "Cuentos y fábulas: el orden de los hechos, los personajes, el lugar y el tiempo",
+     "note": "syl: [\"Mo\",\"mbe\",\"'u\"]. The app's title is kept (l.197). The audit kept «Mombe'u» for «Cuentos y fábulas» (g260) and refuted «Mombe'urã» (g242, g339). MEC 3.º grado: week 6 «Secuencia los hechos ocurridos en textos leídos» (Guía p.66); week 11 «Analiza un texto narrativo considerando personajes, acciones, lugar y tiempo» (p.67)."
+    },
+    {
+     "id": "g3-u3",
+     "gn": "Pundiekõi",
+     "es": "Las letras dobles (mb, nd, ng, nt, rr) y la g̃",
+     "note": "syl: [\"Pu\",\"ndie\",\"kõi\"]. pundie 'consonante' (2.º grado's title «Pundie», l.189) + kõi 'par' = 'dígrafo'. Source: gn Wikipedia l.23, the spelling lesson taken from the Ateneo de Lengua y Cultura Guaraní: «Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año… Nañambojaꞌóivaꞌerã pundiekõi arakaꞌeve». It says a digraph is one letter and must never be split, which is also the app's syl rule. g̃ is one letter, not a digraph, so only the Spanish names it. The title also keeps this unit distinct from 2.º grado's «Pundie». MEC 3.º grado weeks 12 «Digramas» (Guía p.67) and 19 «Digramas nasales» (p.69). The Spanish uses a single precomposed-free g̃ (g + U+0303), as in the app."
+    },
+    {
+     "id": "g3-u4",
+     "gn": "Ko'ẽ guive pyhare peve",
+     "es": "Mi día: saludos de la mañana a la noche, lo que hago, lo que quiero y lo que necesito",
+     "note": "syl: []. It means 'from dawn until night': ko'ẽ (as in «Ko'ẽ porã») + guive 'desde' + pyhare (as in «Pyhare porã») + peve 'hasta'. Both nouns are words the child already knows. It is a set phrase: gn Wikipedia l.9110 (a Kachíke joke in «Pukarã guaraníme») «…ambohyru péra, ko'ẽ guive pyhare peve»; Jojajovai l.10992 «…ome'ẽ hekove ko'ẽ guive pyhare peve…» (spelt ko'è there). MEC 3.º grado: week 4 «El saludo en diferentes tiempos del día» (Guía p.65); week 14 «Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche» and week 16 «Comunica sus deseos y necesidades» (p.68)."
+    },
+    {
+     "id": "g3-u5",
+     "gn": "Mombe'ugua'u",
+     "es": "Leyendas, también las del cielo guaraní",
+     "note": "syl: [\"Mo\",\"mbe\",\"'u\",\"gua\",\"'u\"]. The app's title is kept (today unit 3, l.198). mombe'u + gua'u = 'leyenda'. It is very common (167 corpus hits), and Jojajovai l.18102 (Secretaría de Políticas Lingüísticas) pairs it with «mitos, leyendas». 5.º grado's «Mborevi Rape» unit stays the deeper study of the sky legends."
+    },
+    {
+     "id": "g3-u6",
+     "gn": "Ñe'ẽpoty ha maravichu",
+     "es": "Poesías, adivinanzas y descripciones",
+     "note": "syl: []. ñe'ẽpoty 'poema, poesía' (as in today's unit 4 title «Ñe'ẽpoty ha purahéi», l.199) + maravichu 'adivinanza'. Jojajovai l.18102 pairs «…ñe'ẽyvoty, ñe'ẽnga, maravichu, kũjererã, mombe'ugua'u…» with «…poesías, dichos populares, adivinanzas, trabalenguas, mitos, leyendas…». More uses: Common Voice l.851 «Ere oréve ne maravichu ñembohovái.» and l.2228 «Maravichu, maravichu, mba'émotepa.» (the riddle's opening). Descriptions are named only in the Spanish, because the Guarani word (ta'ãngahai) is a grammar term. MEC 3.º grado weeks 7, 17, 22 (Guía pp. 66, 68, 70)."
+    },
+    {
+     "id": "place-title",
+     "gn": "Moõpa oĩ?",
+     "es": "¿Dónde está?",
+     "note": "syl: []. moõ 'dónde' + atonic -pa: the stressed vowel õ is nasal, so it takes no acute, as in the app's 2.º grado title «Moõpa?». oĩ 'está' is the verb of the story's «Yvágape oĩ avei Mborevi Rape». Attested whole: Common Voice l.2612 «Moõpa oĩ.»; also l.1027 «Ha nde chipa kavurépa moõ oĩ.». MEC: Priorización cap. 3 («ubicarlos en un lugar determinado»); Guía 1.º grado week E «elementos que nos indiquen cercanía y lejanía» (p.51)."
+    },
+    {
+     "id": "place-ask",
+     "gn": "Ehendu ha eiporavo",
+     "es": "Escuchá y elegí",
+     "note": "syl: []. Reused unchanged from GAMES.pick (tp-course.js l.222). The child hears a sentence and chooses a scene, which is exactly what it says. If the scenes are ever shown with written sentences on readers' nights, use GAMES.read «Emoñe'ẽ ha eiporavo» / «Leé y elegí»."
+    },
+    {
+     "id": "order-title",
+     "gn": "Mba'épa ojehu raẽ?",
+     "es": "¿Qué pasó primero?",
+     "note": "syl: []. mba'e + -pa 'qué' + ojehu 'pasa, sucede' + raẽ 'primero, antes'. raẽ is the word the app already uses in Say's «Ehendu raẽ» (escuchá primero). It goes after the verb, as in gn Wikipedia l.6359 «…oipuru raẽkuri hembipurukuéra ha upéi…» (primero usaron sus herramientas y después…). Guarani needs no past marker here. Tatoeba grn.csv l.297 renders «They told you what happened» with «…mba'épa ojehu…», and Common Voice l.3976 has «Reikuaápa mba'épa ojehu chéve kueheambue.». The story itself is told in the present, so the title fits either reading. The whole title is not attested. MEC: Priorización cap. 6 (secuencia de los hechos, all three grades); Guía 1.º grado week 6 «Secuencia de los hechos ocurridos a través de imágenes» (p.52)."
+    },
+    {
+     "id": "order-ask",
+     "gn": "Emohenda ta'ãngakuéra",
+     "es": "Ordená los dibujos",
+     "note": "syl: []. e- + mohenda 'ordenar, poner en su lugar' + ta'ãnga 'dibujo, imagen' + -kuéra (plural, written é as in Mymbakuéra). Jojajovai l.14322 is a glossary line from a Guarani book: «Emohenda — Ordenar». Software strings have «mohenda arange rupi» = «Ordenar por fecha de creación». It is the usual school instruction. I changed the Spanish to «Ordená los dibujos» so that it translates the Guarani; the child still does it by tapping the pictures in order. ta'ãnga is a new word for the child (678 corpus hits)."
+    },
+    {
+     "id": "order-predict",
+     "gn": "Mba'épa ojehúta?",
+     "es": "¿Qué va a pasar?",
+     "note": "syl: []. ojehu + the atonic future -ta, so the accent is written: ojehúta. Attested: Tatoeba grn.csv l.250 «Avave ndoikuaái mba'épa ojehúta chupe ko'ẽrõ.» (No one knows what will strike one tomorrow); Jojajovai «…jaikuaa porã hag̃ua mba'épa ojehúta umi hasývape». MEC: Priorización caps. 1–2 «Anticipa posibles informaciones… a partir de imágenes» / «Predice el contenido de los textos a partir de láminas»; Guía 1.º grado weeks 1–2 «Indagación sobre posibles hechos ocurridos en el texto» (p.51)."
+    },
+    {
+     "id": "tip-y",
+     "gn": "y",
+     "es": "La y del guaraní es siempre una vocal, no la «y» de «yo». Se dice como una «i», pero con la lengua más atrás y sin redondear los labios: suena entre la «i» y la «u». Así se dice y (agua).",
+     "note": "syl: [] (one syllable). The example is the app's y 'agua', which has a clip (w:y). Sources: en.wikipedia «Guarani alphabet» / «Guarani language» (read through search summaries) give y = [ɨ], the close central unrounded vowel. SAPhon (Berkeley), Paraguayan Guaraní inventory, lists ɨ and nasal ɨ̃. gn Wikipedia l.23 (the Ateneo spelling lesson) counts y among the six oral vowels: «Poteĩ (6) puꞌae jurugua: a, e, i, o, u, y». «Entre la i y la u, sin redondear los labios» is the plain-language form of [ɨ]. MEC: the oral vowels, Guía 1.º grado week 4 (p.52)."
+    },
+    {
+     "id": "tip-nasal",
+     "gn": "pytũ",
+     "es": "Una vocal con ~ (ã, ẽ, ĩ, õ, ũ, ỹ) es nasal: se dice dejando salir el aire también por la nariz. La ~ cambia el significado: pytũ (oscuro) no es pytu (aliento).",
+     "note": "syl: [\"py\",\"tũ\"]. The example is pytũ 'oscuro', from the app's 1.º grado nasal-vowels night; it has a clip. gn Wikipedia l.23: «Poteĩ puꞌae tĩgua: ã, ẽ, ĩ, õ, ũ, ỹ», literally 'nose vowels' (tĩ 'nariz'). Its minimal pairs include «Pytu = Haimete ñandepytupa / Pytũ = Ore róga iñipytũmba» (casi nos quedamos sin aliento / nuestra casa está toda oscura) and «Oke / Okẽ». en.wikipedia «Guarani alphabet»: the tilde marks nasal vowels. The tip does not claim that the tilde marks stress, because that is not true in compounds. MEC: Guía 1.º grado week 12 «Las vocales nasales» (p.54); 2.º grado week 20 «la tilde y la marca de nasalidad» (p.63)."
+    },
+    {
+     "id": "tip-puso",
+     "gn": "mandi'o",
+     "es": "El puso (') es una letra: un cortecito de la voz entre dos vocales, como el de «¡oh-oh!». No lo saltees: mandi'o (mandioca) tiene un corte antes de la última o. Cambia el significado: ku'a (cintura) no es kua (agujero).",
+     "note": "syl: [\"ma\",\"ndi\",\"'o\"]. The example is mandi'o 'mandioca'; it has a clip. gn Wikipedia l.23: «Puso haꞌe avei peteĩ pundie. Ichupe oñembohéra pundie hayꞌopyꞌagua» (it is a consonant, made in the glottis). It is written «mokõi puꞌae paꞌũme año» (only between two vowels), with the pairs «Kuꞌa – kua, Poꞌi – poi, Mboꞌi – mboi». en.wikipedia «Guarani alphabet»: the apostrophe, called puso ('sound cut off'), is a glottal stop. The meanings ku'a 'cintura' and kua 'agujero' come from the standard dictionaries (Guasch), not from a local file. «¡oh-oh!» is my own everyday comparison. MEC: Guía 2.º grado week 19 «El uso del puso» (p.62)."
+    },
+    {
+     "id": "tip-jh",
+     "gn": "jagua",
+     "es": "La j se dice como la «y» de «yo», nunca como la jota castellana: jagua (perro) suena «yaguá», y jaguarete, «yaguareté». La h no es muda: suena como una jota suave, y haiha (lápiz) suena «jaijá».",
+     "note": "syl: [\"ja\",\"gua\"]. Examples, all with the app's meanings and clips: jagua 'perro', haiha 'lápiz', and jaguarete, which the app glosses 'yaguareté'. en.wikipedia «Guarani alphabet» (search summary) gives H [h] and J [dʒ], 'as in hand and jelly'. Older books wrote them jh and y, and for some speakers [h] varies with the Spanish [x] of José. en.wikipedia «Guarani language»: oral j is [dʒ], [ɟ], [ʒ] or [j], depending on the dialect. All of these are close to the Paraguayan «y» of «yo», and none is the Spanish jota. MEC: Guía 2.º grado week 19 «El uso de la J y H» (p.62)."
+    }
+   ],
+   "notes": "I read the repository only through git (main): tp-grades.js (Preescolar, 1.º grado, 2.º grado units 1–3, __tpMeta), tp-course.js (GAMES), tp-sky.js (the Mborevi Rape story, told in the present), the voice index in tp-sound.js, tests/unvoiced.json and the four Guarani check/audit docs. I also read the MEC planning guide, Comunicación Guaraní 1.º–3.º grado (printed pp. 50–70; text extracted to scratchpad/gn6/w18/guide_all.txt), and the Priorización 2021 L2 table (printed pp. 20–21). I grepped Common Voice, Jojajovai, gn Wikipedia and Tatoeba (merged copy: scratchpad/gn6/w18/allcorp.txt). The final draft is at scratchpad/gn6/w18/items.json.\n\nDecisions:\n(a) The grade phrase uses the order of the app's own label («Peteĩha mbo'esyry»), so the answer can take a slot («Aime … mbo'esyrýpe.»). The corpus-majority order is given in the doubts.\n(b) I kept the app's 3.º grado titles where the new outline still fits them: «Mombe'u» and «Mombe'ugua'u». Units 1, 3, 4 and 6 get new short titles. Unit 6 replaces «Ñe'ẽpoty ha purahéi», because the new unit has no songs.\n(c) The place game reuses «Ehendu ha eiporavo». For the order game I changed the Spanish instruction to «Ordená los dibujos», so that it translates the Guarani; the audit treats the Spanish under a Guarani title as its translation.\n(d) The tips use only app words, with the app's meanings. Each example word already has a clip (w:y, w:pytũ, w:mandi'o, w:jagua; haiha too). None of the other new Guarani strings is in __tpVoiced, so they all need clips.\n(e) The output has no syl field, so syl is given at the start of each item's note.\n(f) The 3.º grado units are 'soon' (not playable), so renaming or reordering them needs no __tpRenamed entry: tests/test-names.js only names ready steps.\n\nNetwork: WebFetch could not resolve discovery.ucl.ac.uk (Estigarribia's open-access grammar) or es.wikipedia.org. They have to be allowed in the session's network settings to be read directly. The en.wikipedia, SAPhon and Wikibooks facts behind the tips came through WebSearch summaries.\n\nAt the start I saved copies of main files into the gn6/ root (tp-grades.js, tp-course.js, docs_*.json, project_*.js, tests_unvoiced.json, MEC.md, README.md), and everything after that is in gn6/w18. tp-grades.js and tp-course.js may already have been there from another agent; my copies are the main content, and the other agent's subfolder copies of main had the same size.",
+   "doubts": [
+    {
+     "gn": "Aime peteĩha mbo'esyrýpe",
+     "doubt": "Word order. For this noun, the corpora put the ordinal after it about three times as often: «mbo'esyry peteĩhápe» (Jojajovai l.16326, children entering first grade), «mbo'esyry 8hápe» (l.23416), «mbo'esyry porundyhápema» (CV l.5272), «mbo'esyry mbohapyha» (CV l.5671), and MEC's own «Mbo'esyry mokõiha» in the Guía alimentaria. Ordinal-first appears in gnwiki l.11960 «irundyha mbo'esyry» and Jojajovai l.11689 «poha mbo'esyrypegua». I followed the app's label and kept the slot. If a native reviewer prefers the majority order, use «Aime mbo'esyry peteĩhápe» for the card and as the say answer (with no slot), and decide whether the __tpMeta labels should follow."
+    },
+    {
+     "gn": "Mba'e mbo'esyrýpepa reime?",
+     "doubt": "The whole sentence is not attested. It is built on the attested pattern mba'e + noun + postposition + -pa. At 10 syllables it is long for a six-year-old L2 child. Everyday speech often drops -pa («Mba'e mbo'esyrýpe reime?») or uses jopara («Mba'e gradope piko reime?»). A Paraguayan teacher should hear it once."
+    },
+    {
+     "gn": "Aime … mbo'esyrýpe.",
+     "doubt": "To fill the slot the child needs an ordinal (peteĩha), and L2 first-graders meet ordinals only here. If the slot is judged too hard, use the full 1.º grado line «Aime peteĩha mbo'esyrýpe.»."
+    },
+    {
+     "gn": "Pundiekõi",
+     "doubt": "Its only source is the Ateneo-based spelling lesson on gn Wikipedia (l.23, 3 hits); MEC's Spanish texts say «digramas». The term covers mb, nd, ng, nt, rr (and ch) but not g̃. If it is judged too technical, the title could be the letters themselves («Mb, nd, ng, nt, rr, g̃»). In the syl, «ndie» treats ie as one syllable (an unstressed i before e, like kua in kuarahy); I am not sure of that."
+    },
+    {
+     "gn": "Ko'ẽ guive pyhare peve",
+     "doubt": "At four words it is longer than most unit titles. A shorter calque, «Che ára» (Mi día), would match Che rete and Che mbo'ehao, but I found «che ára» only as a grammar example, never meaning 'my day'."
+    },
+    {
+     "gn": "Mba'éichapa ojeporu?",
+     "doubt": "Children know «Mba'éichapa?» as the greeting. As a title it should read as '¿Cómo se usa?' (like «Mba'éichapa nde réra?»), but a teacher should confirm that it does. «Mba'éichapa jaiporu?» ('¿Cómo lo usamos?') would also be correct."
+    },
+    {
+     "gn": "Mba'épa ojehu raẽ?",
+     "doubt": "The exact title is not attested. raẽ 'primero, antes' is the app's own (Ehendu raẽ). The past tense is unmarked: Tatoeba and CV use «mba'épa ojehu» for past events. If the past must show, use «Mba'épa ojehúkuri raẽ?»."
+    },
+    {
+     "gn": "Emohenda ta'ãngakuéra",
+     "doubt": "mohenda also means 'ubicar, colocar' (news use oñemohenda for 'se ubica'). In an ordering game it reads 'ordená'. A fuller version would be «Emohenda ta'ãngakuéra ojehuhaguéicha» ('como pasó'; ojehuhaguéicha has 5 corpus hits). I changed the Spanish from «Tocá los dibujos en orden» to «Ordená los dibujos»: I could not attest a Guarani phrase for 'en orden' with a verb for tocar."
+    },
+    {
+     "gn": "Ñe'ẽpoty ha maravichu",
+     "doubt": "maravichu is the everyday word (CV, SPL). Some texts call a riddle ñe'ẽñemi (2 hits, one of them a riddle that opens «maravichu maravichúpe»). Descriptions are named only in the Spanish."
+    },
+    {
+     "gn": "mandi'o",
+     "doubt": "The «¡oh-oh!» comparison is mine, the usual illustration of a glottal stop; no Guarani source gives it. In fast everyday speech the puso can be weak, and the tip teaches the careful school pronunciation. The meanings of ku'a and kua come from the dictionaries (Guasch), not from a local file."
+    },
+    {
+     "gn": "jagua",
+     "doubt": "The j varies from speaker to speaker: [dʒ], [ʒ], [ɟ], [j]. «Como la y de yo» fits Paraguayan Spanish, where yo has [ʝ]/[dʒ], not the Rioplatense [ʃ]. Some speakers say the h as [x], and «jota suave» covers both. I read the sources through search summaries only, because es.wikipedia.org and discovery.ucl.ac.uk are blocked in this session."
+    },
+    {
+     "gn": "y",
+     "doubt": "«Entre la i y la u, sin redondear los labios» simplifies [ɨ]; some describe it further back, as [ɯ]. Wikibooks also calls it schwa-like with some rounding, and I did not follow that. The phonetic sources were read only through search summaries."
+    },
+    {
+     "gn": "Moõpa oĩ?",
+     "doubt": "If the place game is played before 2.º grado's «Moõpa?» unit, moõ is new to the child. The title itself is attested whole (CV l.2612)."
+    }
+   ]
+  }
+ ],
+ "merged": {
+  "items": [
+   {
+    "id": "g1-grade-card",
+    "gn": "Aime peteĩha mbo'esyrýpe",
+    "es": "Estoy en primer grado",
+    "pic": "mbo'ehao",
+    "syl": [],
+    "note": "syl: []. pic: mbo'ehao. The card of 1.º grado unit 1, night 2 «Che réra», after «Aguereko poteĩ ary»: w(\"Aime peteĩha mbo'esyrýpe\", 'Estoy en primer grado', \"mbo'ehao\"). Like that card, it has a capital and no final period. Both drafts gave this form. aime is the first person of oĩ, «estar (en un lugar)» (aime, reime, oĩ): Tatoeba grn.csv l.263 «Aime kuatiarogue mbohapýpe.» = «I'm on page three»; Jojajovai l.13399 «ko árape aime che rógape» = «hoy estoy en mi casa». The grade is named as the app names it (__tpMeta «Peteĩha mbo'esyry»), plus the atonic -pe, so the stress on -ry is now written: mbo'esyrýpe. Verb + grade + -pe is attested: Jojajovai l.23416 «Becky oĩ mbo'esyry 8hápe.» = «Becky es una estudiante de 8° grado»; Common Voice l.5272 «mbo'esyry porundyhápema oĩ.». MEC: Priorización, 1.º grado item 5 (PDF p. 26), «Comprende el significado de preguntas acerca de los datos personales: nombre, edad y grado»; planning guide, 1.º grado week 5 (p. 52), taught through «Presentación de un diálogo entre dos personas». MEC.md lists the grade as the one piece of personal data not yet in the app. Needs a new clip (w:aime peteĩha mbo'esyrýpe)."
+   },
+   {
+    "id": "g1-grade-q",
+    "gn": "Mba'e mbo'esyrýpepa reime?",
+    "es": "¿En qué grado estás?",
+    "who": "mborevi",
+    "syl": [],
+    "note": "syl: []. who: 'mborevi'. A say line after «Aguereko … ary.», so the night's say list runs: «Che réra…», «Mboy arýpa reguereko?», «Aguereko … ary.», this question, the child's answer. mba'e + noun asks «qué/cuál (noun)», and -pa closes the asked phrase, as in the night's «Mboy arýpa reguereko?». The same pattern: Jojajovai l.28272 «Avave ndoikuaái mba'e ógapepa oho.» = «Nadie sabía a cuál casa iban»; Common Voice l.5247 «mba'e yvýrepa reime»; reime with school: Common Voice l.2290 «Mba'e aravorã reimeva'erã mbo'ehaópe.». -pe and -pa are both atonic, so the accent stays on ý. The question ends on the word of the answer (mbo'esyrýpe), so the child hears what to say back. Both drafts gave this form. Needs a new clip."
+   },
+   {
+    "id": "g1-grade-a",
+    "gn": "Aime … mbo'esyrýpe.",
+    "es": "Estoy en … grado. (decí tu grado)",
+    "syl": [],
+    "note": "syl: []. The child's say line, with a slot like «Aguereko … ary.» / «Tengo … años. (decí tu edad)» (U+2026 between spaces, as there). The slot works because the ordinal comes before the noun, as in the app's grade names: peteĩha (1.º, on the card), mokõiha (2.º), mbohapyha (3.º)…, the numbers of 1.º grado unit 6 + -ha. With the noun first (mbo'esyry peteĩhápe), -pe would fall on the ordinal and a slot would split a word. Without the slot, the 1.º grado line is «Aime peteĩha mbo'esyrýpe.» / «Estoy en primer grado.». MEC: Priorización 2.º and 3.º grado item 5 (PDF p. 26), «responde sobre sus datos personales: nombre, edad y grado»; Programa de estudio 2.º grado, L2 (p. 57), «Pide y da informaciones personales: nombres, edad, grado…». Needs a new clip, as the age line has one (w:aguereko … ary)."
+   },
+   {
+    "id": "g3-u1",
+    "gn": "Mba'éichapa ojeporu?",
+    "es": "Instrucciones: usar objetos y aparatos",
+    "syl": [],
+    "note": "syl: []. Fills soon(1, '', …) of 3.º grado. «¿Cómo se usa?»: a question title, like 2.º grado's «Moõpa?» and 1.º grado's «Ikatúpa?»; both drafts gave it. mba'éicha «cómo» + -pa + ojeporu, the impersonal je- of poru, the verb of the app's «Eiporu che haiha» and «Ikatúpa aiporu nde haiha?»; Mba'éichapa keeps the «cómo» it has in «Mba'éichapa nde réra?». Attested as an embedded question: Jojajovai l.2768 «…ohechauka mba'éichapa ojeporu bono…» (mostró cómo se usa la plata de los bonos) and l.5000. The es is the app's own, word for word: MEC.md records it among the three outlined units retitled to match the program. MEC 3.º grado: planning guide week E (p. 64), «Nombre de electrodomésticos. Instrucciones de manipulaciones»; Priorización item 3 (PDF p. 26), «…manipular objetos y electrodomésticos…». A noun title would be «Tembiporu», objects of use (Jojajovai l.4967 «umi electrodoméstico ha tembiporu» = «sus electrodomésticos y demás enseres»)."
+   },
+   {
+    "id": "g3-u2",
+    "gn": "Mombe'u",
+    "es": "Cuentos y fábulas: quién, dónde, cuándo y qué pasó",
+    "syl": [
+     "Mo",
+     "mbe",
+     "'u"
+    ],
+    "note": "syl: [\"Mo\", \"mbe\", \"'u\"]. mb is one letter; the puso begins its syllable. The app's title, kept: the audit refuted the proposals to change it to «Mombe'urã» (docs/guarani-audit.json g242, and g339 for the story). The es keeps the app's «Cuentos y fábulas» and adds, in plain words, what the MEC asks for in 3.º grado: Priorización item 11 (PDF p. 27) and planning guide week 11 (p. 67), «Analiza un texto narrativo considerando personajes, acciones, lugar y tiempo»; item 6 (PDF p. 27) and week 6 (p. 66), «Secuencia los hechos ocurridos en textos leídos». The other draft's es, «Cuentos y fábulas: el orden de los hechos, los personajes, el lugar y el tiempo», says the same in the MEC's terms, but at 79 characters it is far longer than the app's unit descriptions (47 at most today)."
+   },
+   {
+    "id": "g3-u3",
+    "gn": "Pundiekõi",
+    "es": "Las letras dobles mb, nd, ng, nt y rr, y la g̃",
+    "syl": [
+     "Pu",
+     "ndie",
+     "kõi"
+    ],
+    "note": "syl: [\"Pu\", \"ndie\", \"kõi\"]. pundie «consonante» (2.º grado's unit title «Pundie») + kõi «par»: the Guarani name for the digraphs in Guarani Wikipedia's spelling lesson by David Galeano Olivera (gnwiki l.23): «Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año. Pundiekõi ñamoñeꞌẽpehẽvaꞌerã puꞌae térã puꞌaekuéra hapykuerigua ndive. Nañambojaꞌóivaꞌerã pundiekõi arakaꞌeve», that is, each one is a single letter, goes with the vowel or vowels after it and is never split, which is the app's own syllable rule. Syllables: the same author's article on vowel groups, «Pu'ae aty guaraníme» (gnwiki l.9116), counts ie as a diphthong, with the example «ne / ndie», and õi as in «mo / kõi» (the app's mo·kõi). So Pu·ndie·kõi; the other draft's Pu·ndi·e·kõi is not used. The es calls them «letras dobles», as MEC.md calls them «double letters», and names g̃ apart because it is one letter, not a digraph (g + U+0303, as in the app). MEC 3.º grado: planning guide week 12, «Digramas» (p. 67), and week 19, «Digramas nasales» (p. 69)."
+   },
+   {
+    "id": "g3-u4",
+    "gn": "Che ára",
+    "es": "Mi día: saludos, lo que hago, quiero y necesito",
+    "syl": [],
+    "note": "syl: []. «Mi día», built like «Che rete», «Che róga» and «Che mbo'ehao»; ára means «día», as in the app's picture 'ára' (a sunny day, tools/art/pics.js). Attested: Jojajovai l.22950 «Upéva che ára.» = «…y ese fue mi día»; l.28988 «Mba'etekópa nde ára?» = «¿Cómo va tu día?»; l.11756 «Kóva niko ñande ára» = «Este es nuestro día». Chosen over the other draft's «Ko'ẽ guive pyhare peve» («de la mañana a la noche»), which is attested too (gnwiki l.9110; Jojajovai l.10992) and uses words the child knows, but has four words. MEC 3.º grado: planning guide week 4 (p. 65), «El saludo en diferentes tiempos del día» (with the song «Mba'éichapa»); week 14 (p. 68) and Priorización item 14 (PDF p. 27), «Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche»; week 16 (p. 68) and item 16 (PDF p. 28), «Comunica sus deseos y necesidades en situaciones sociales cotidianas»."
+   },
+   {
+    "id": "g3-u5",
+    "gn": "Mombe'ugua'u",
+    "es": "Leyendas, también las del cielo guaraní",
+    "syl": [
+     "Mo",
+     "mbe",
+     "'u",
+     "gua",
+     "'u"
+    ],
+    "note": "syl: [\"Mo\", \"mbe\", \"'u\", \"gua\", \"'u\"]. gua as in the app's ry·gua·su. The app's title, kept; today it is unit 3 and it moves to unit 5, and its es grows from «Leyendas». mombe'u + gua'u = «leyenda»: 167 corpus hits for the one-word spelling, against 5 for «mombe'u gua'u». Jojajovai l.18102 (Secretaría de Políticas Lingüísticas) lists it among the genres it renders as «…mitos, leyendas…». Priorización item 7 (PDF p. 27) lists «leyendas» among the texts heard or read in every grade of the cycle. 5.º grado's unit «Mborevi Rape» stays the longer study of the sky legends."
+   },
+   {
+    "id": "g3-u6",
+    "gn": "Ñe'ẽpoty ha maravichu",
+    "es": "Poesías, adivinanzas y descripciones",
+    "syl": [],
+    "note": "syl: []. ñe'ẽpoty «poesía» is kept from today's unit 4 title «Ñe'ẽpoty ha purahéi» (210 corpus hits, against 42 for ñe'ẽyvoty); the songs now belong to 2.º grado unit 6, «Purahéi ha kũjererã». maravichu «adivinanza»: Jojajovai l.18102 (Secretaría de Políticas Lingüísticas) «…ñe'ẽyvoty, ñe'ẽnga, maravichu, kũjererã, mombe'ugua'u…» = «…poesías, dichos populares, adivinanzas, trabalenguas, mitos, leyendas…» (kũjererã is the app's own word for trabalenguas); Common Voice l.851 «Ere oréve ne maravichu ñembohovái.» and l.2228 «Maravichu, maravichu, mba'émotepa.», the riddle's opening; Feliciano Acosta's book of Guarani riddles at the Biblioteca Nacional del Paraguay is «Maravichu, maravichu» (search result). Descriptions are named only in the es. MEC 3.º grado: Priorización item 17 (PDF p. 28), «Redacta esquelas, tarjetas, adivinanzas, poemas, acrósticos, diálogos, descripciones…»; planning guide week 7 (p. 66, «Rimas y poesías») and weeks 17 and 22 (pp. 68, 70, «Descripción»). Both drafts gave this title."
+   },
+   {
+    "id": "place-title",
+    "gn": "Moõpa oĩ?",
+    "es": "¿Dónde está?",
+    "syl": [],
+    "note": "syl: []. moõ «dónde» + the atonic -pa: the stressed õ is nasal, so it takes no acute, as in 2.º grado's title «Moõpa?»; oĩ «está» is the verb of the story's «Yvágape oĩ avei Mborevi Rape». Attested whole: Common Voice l.2612 «Moõpa oĩ.»; also l.1027 «Ha nde chipa kavurépa moõ oĩ.». moõpa has 100 corpus hits, against 22 for mamópa. It is a different string from Pick's title, so the two games keep different names on tonight's list. MEC: Priorización item 3 (PDF p. 26), «…ubicarlos en un lugar determinado…»; Programa de estudio 2.º grado, L2 (p. 56), «Ubica objetos con relación a la persona que habla»; planning guide 1.º grado week E (p. 51), «Presentación de elementos que nos indiquen cercanía y lejanía»."
+   },
+   {
+    "id": "place-ask",
+    "gn": "Ehendu ha eiporavo",
+    "es": "Escuchá y elegí",
+    "syl": [],
+    "note": "syl: []. Reused unchanged from the app (GAMES.pick, tp-course.js l.222): the child hears where something is and taps the scene that shows it, which is exactly «listen and choose». Here it is the instruction inside the game, whose title is «Moõpa oĩ?». The MEC's bilingual 5.º grado guide uses the same verb: «Eiporavo mbohovái oĩporãva. Elige la respuesta correcta.» (88065dde-5G_GD_TOMO_A…, l.2319). For a round with written sentences on readers' nights, the app's «Emoñe'ẽ ha eiporavo» / «Leé y elegí» (GAMES.read) fits instead. This line has no clip in __tpVoiced; a game played by ear needs one."
+   },
+   {
+    "id": "order-title",
+    "gn": "Mba'épa ojehu raẽ?",
+    "es": "¿Qué pasó primero?",
+    "syl": [],
+    "note": "syl: []. «Mba'épa ojehu?» is the usual «¿Qué pasó?»: Guarani Wikipedia l.16463 gives it first among the questions a news story answers («Mba'épa ojehu? Mávape ojehu?…»); Jojajovai l.26305 «…ojekuaáta mba'épa ojehu.» = «…saber qué fue lo que pasó»; Tatoeba l.297 and Common Voice l.3976 use it for past events with no tense mark. raẽ «primero» is the app's own word (the Say game's «Ehendu raẽ», escuchá primero) and goes after the verb, as in gnwiki l.6359 «…oipuru raẽkuri hembipurukuéra ha upéi…» (primero usaron sus herramientas y después…). The whole title is not attested. Both drafts gave it. MEC: Priorización item 6 (PDF p. 27): 1.º grado «Reconoce la secuencia de las ideas en un texto breve», 2.º and 3.º grado «Secuencia los hechos ocurridos en textos leídos»; planning guide week 6 (pp. 52, 59, 66), «Secuencia de los hechos ocurridos a través de imágenes»."
+   },
+   {
+    "id": "order-ask",
+    "gn": "Emohenda umi ta'ãnga",
+    "es": "Ordená los dibujos",
+    "syl": [],
+    "note": "syl: []. The MEC's own frame for putting cards in order: «Emohenda jey umi kuatia’atã’i tysýipe…» (bilingual 5.º grado guide, 88065dde-5G_GD_TOMO_A…, ll.1395–1401, «Reordena las tarjetas…»), here without jey («otra vez»): e- + mohenda «ordenar» (Jojajovai l.14322, a glossary line from a Guarani book: «Emohenda – Ordenar») + umi + ta'ãnga «dibujo, imagen» (Common Voice l.5086 «peteĩ ta'ãnga»). The stress falls on the nasal 'ã, so the app's rule writes no acute. Chosen over the other draft's «Emohenda ta'ãngakuéra» because it follows the MEC's frame; the corpora have both about equally (umi ta'ãnga 38, ta'ãngakuéra 33, counting both spellings). The es says what the Guarani says: «Ordená los dibujos», not «Tocá los dibujos en orden», because the Guarani has no «tocá»; the child still does it by tapping the pictures in order. Needs a new clip."
+   },
+   {
+    "id": "order-predict",
+    "gn": "Mba'épa ojehúta?",
+    "es": "¿Qué va a pasar?",
+    "syl": [],
+    "note": "syl: []. ojehu + the atonic future -ta, so the accent is written: ojehúta. Attested: Tatoeba grn.csv l.250 «Avave ndoikuaái mba'épa ojehúta chupe ko'ẽrõ.» = «No one knows what will strike one tomorrow»; gnwiki l.13388 «…jaikuaa porã hag̃ua mba'épa ojehúta…». MEC: Priorización items 1–2 (PDF p. 26), «Anticipa posibles informaciones contenidas en un texto antes de escucharlo o leerlo, a partir de imágenes…» and «Predice el contenido de los textos a partir de láminas»; planning guide week 1 (pp. 51, 58, 65): observe the pictures, ask what may happen, present the text, then compare the guesses with it. That is this question, over the first picture, before the story starts. Both drafts gave it. Needs a new clip."
+   },
+   {
+    "id": "tip-y",
+    "gn": "y",
+    "es": "La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en y, «agua».",
+    "syl": [],
+    "note": "syl: []. One syllable. The example y = «agua» is in the app (1.º grado unit 7, 2.º grado unit 2) and has a clip (w:y). Sources: the app's Letters rule, «La y también es vocal: no se dice como la i del castellano»; Guarani Wikipedia's spelling lesson (gnwiki l.23) counts y among the six oral vowels («Poteĩ (6) puꞌae jurugua: a – e – i – o – u – y»), and Galeano Olivera's vowel-group article (l.9116) puts it with i and u among the closed («kangy») vowels; SAPhon (Berkeley), Paraguayan Guaraní, gives /ɨ/, high and central, between /i/ and /u/ (search summary). «Labios como para la i, sin redondearlos; la lengua un poco hacia atrás» is the plain form of a close central unrounded vowel. The two drafts' texts are merged. MEC: the oral vowels, planning guide 1.º grado week 4 (p. 52)."
+   },
+   {
+    "id": "tip-nasal",
+    "gn": "pytã",
+    "es": "La tilde nasal (~) marca una vocal nasal: al decirla, el aire sale también por la nariz, como en pytã, «rojo». Cada vocal tiene su nasal: ã, ẽ, ĩ, õ, ũ, ỹ.",
+    "syl": [
+     "py",
+     "tã"
+    ],
+    "note": "syl: [\"py\", \"tã\"]. As in the app. pytã = «rojo» is in the app (Preescolar unit 4, 1.º grado unit 7) and has a clip (w:pytã); it was chosen over the other draft's pytũ because the child and the grown-up meet it first. The Letters game's own example, akã, has its clip held (tests/unvoiced.json). Sources: the app's Letters rule, «Con la tilde (~) la vocal suena por la nariz»; Guarani Wikipedia's spelling lesson (gnwiki l.23), «Poteĩ puꞌae tĩgua: ã – ẽ – ĩ – õ – ũ – ỹ», literally «nose vowels» (tĩ «nariz»). Nothing is said about stress, because the tilde does not always fall on the stressed syllable (Mokõivéva). It says «tilde nasal», not just «tilde», because in Paraguayan school Spanish «tilde» is the written accent: the MEC names «la tilde» and «la marca de nasalidad» as two things (Priorización item 20, below); the app's Letters rule writes «la tilde (~)», with the sign. Left out to keep the tip short: the pair pytu «aliento» / pytũ «oscuro» from the same lesson, which shows that the tilde changes the meaning. MEC: planning guide 1.º grado week 12, «Las vocales nasales» (p. 54); Priorización item 20, 2.º and 3.º grado (PDF p. 28), «La tilde y la marca de nasalidad»."
+   },
+   {
+    "id": "tip-puso",
+    "gn": "mandi'o",
+    "es": "El puso (') es una letra: un cortecito en la voz entre dos vocales. En mandi'o, «mandioca», la voz se corta un instante antes de la o.",
+    "syl": [
+     "ma",
+     "ndi",
+     "'o"
+    ],
+    "note": "syl: [\"ma\", \"ndi\", \"'o\"]. As in the app. mandi'o = «mandioca» is in the app (1.º grado unit 7, 2.º grado unit 2) and has a clip; Spanish «mandioca» joins «dio» into one syllable, so the word shows the cut well. Sources: the app's Letters rule, «El puso es un cortecito en la voz»; Guarani Wikipedia's spelling lesson (gnwiki l.23): «Puso haꞌe avei peteĩ pundie… pundie hayꞌopyꞌagua» (it is a letter, a consonant made in the throat), written «mokõi puꞌae paꞌũme año» (only between two vowels), where it separates them («ñamopaꞌũ mokõi pu‘ae»); search summaries add that it is a glottal stop. Left out: the other draft's «¡oh-oh!» comparison (no source gives it) and the pair ku'a / kua (not app words). MEC: planning guide 2.º grado week 19, «El uso del puso» (p. 62)."
+   },
+   {
+    "id": "tip-jh",
+    "gn": "jagua",
+    "es": "La j suena parecido a la y de «yo», no como la jota: jagua, «perro», suena casi «yaguá». La h no es muda: suena como una jota suave, y haiha, «lápiz», suena casi «jaijá».",
+    "syl": [
+     "ja",
+     "gua"
+    ],
+    "note": "syl: [\"ja\", \"gua\"]. As in the app. jagua = «perro» and haiha = «lápiz» are in the app and both have clips. Sources: the app itself glosses jaguarete as «yaguareté», the Spanish spelling with y; Guarani Wikipedia's alphabet examples give «J = jagua» and «H = heta» (gnwiki l.23); search summaries of Wikipedia «Guarani alphabet» give h [h] and j [dʒ], say that older books wrote this j as ⟨y⟩, and that for some speakers h varies with the Spanish jota [x]; a summary of a Spanish glossary whose source could not be identified likens j to «la Y del español de Paraguay». The respellings carry an accent to show the final stress. MEC: planning guide 2.º grado week 19, «El uso de la J y H» (p. 62)."
+   }
+  ],
+  "notes": "I merged the two drafts into one set of 18 items, each with its exact id. I edited nothing in the repository: I read main @ ffdbaae through git show only.\n\n**Files** (all in scratchpad/gn6/merge18-final/):\n- items.json: the final output.\n- tools/build.py: builds items.json.\n- tools/check.py: checks the format rules: the 18 ids in order, NFC, the ASCII puso, no ¿ or ¡ in any gn, and g̃ as g + U+0303. It also checks that every syl joins back to its gn, that each syllable ends in a vowel and that a puso begins its syllable.\n- The copies of main that the notes cite: tp-grades.js, tp-course.js, tp-sound.js, unvoiced.json.\n\nOne mistake: before I made that folder, I wrote the same four copies of main into gn6/merge/, another agent's folder. They are byte-identical to main and to that folder's own main/ copies. Nothing else there was touched.\n\n**Fields.** Each item carries syl as a field, pic on the card and who on the question, as one draft did. The output schema has no syl field, so each note also starts with its syl.\n\n**Where the drafts agreed.** They gave the same gn for 15 of the 18 items. I kept those forms and re-checked every corpus line and MEC page cited in the final notes.\n\n**Where they differed:**\n- **g3-u4: «Che ára», not «Ko'ẽ guive pyhare peve».**\n  - It is shorter and built like «Che rete» and «Che mbo'ehao».\n  - It is attested as «mi día»: Jojajovai l.22950 «Upéva che ára.» and l.28988 «Mba'etekópa nde ára?». This disproves one draft's claim that it appears only as a grammar example.\n  - The app's picture 'ára' is a sunny day.\n- **g3-u3 syllables: [\"Pu\",\"ndie\",\"kõi\"].** Galeano Olivera's article on vowel groups in Guarani Wikipedia (l.9116) lists ie as a diphthong («ne / ndie») and õi too («mo / kõi»). This settles the doubt both drafts had.\n- **order-ask: «Emohenda umi ta'ãnga», not «Emohenda ta'ãngakuéra».** It is the MEC's own frame («Emohenda jey umi kuatia'atã'i…»).\n- **tip-nasal: pytã.** It is in Preescolar and 1.º grado and has a clip. akã, the Letters game's example, has its clip held.\n- **The es of the units** are short, like the app's own (47 characters at most today):\n  - g3-u1 keeps the app's «Instrucciones: usar objetos y aparatos» word for word, because MEC.md records it as retitled to match the program.\n  - g3-u3 says «letras dobles», as MEC.md says «double letters», and names g̃ apart.\n- **The tips** are the shortest true merge of both drafts. I dropped the «¡oh-oh!» comparison, which no source gives. I also dropped the minimal pairs made with words that are not in the app (pytu/pytũ, ku'a/kua); they are noted for a teacher.\n\n**Citations in the drafts that I corrected:**\n- «Mba'etekópa nde ára?» is Jojajovai l.28988.\n- «ñe'ẽñemiguerojera» is gnwiki l.13100.\n- «pundie itaipukõiva» is not in the local corpora.\n- Audit g260 is about the story game's title, now «Yvága mombe'u». For the unit «Mombe'u», g242 and g339 refuted «Mombe'urã».\n- The guide's week E «Electrodomésticos de casa» is 2.º grado (p. 58). The 3.º grado week E is on p. 64.\n\n**Page numbers.** Planning guide pages are printed pages. Priorización pages are PDF pages (printed + 6), as MEC.md cites them: items 1–5 are on p. 26, 6–15 on p. 27 and 16–20 on p. 28.\n\n**Clips:**\n- None of the new Guarani strings is in __tpVoiced: the three grade lines, the unit titles, and the new games' titles, instructions and prediction question.\n- «Ehendu ha eiporavo» has no clip either. If the place game is played by ear (Preescolar, 1.º grado L2), it needs one.\n- The tip words y, pytã, mandi'o and jagua have clips, and so does haiha.\n\n**For the builder:**\n- The new 3.º grado order moves «Mombe'ugua'u» from unit 3 to unit 5. It drops «Ñe'ẽpoty ha purahéi», 'Adivinanzas y trabalenguas' and 'Describir personas, animales y lugares'.\n- tests/lesson-names.json records no 3.º grado names, and tests/test-names.js checks only ready steps, so no __tpRenamed entry is needed.\n\n**Outside this task, for the syllable game:** the same vowel-group article gives pe·te·ĩ as a hiatus, where the app writes ['pe','teĩ'] and ['po','teĩ']. I changed nothing.\n\n**Not reachable from this session:** omniglot.com did not resolve. It has to be allowed in the session's network settings to be read directly. What the tips say about how y, j and h sound comes from web search summaries (Wikipedia, Wikibooks, SAPhon), as the doubts note.",
+  "doubts": [
+   {
+    "gn": "Aime peteĩha mbo'esyrýpe",
+    "doubt": "Word order. Both drafts kept the app's order, ordinal first, which also lets the answer take a slot. But with this noun the corpora put the ordinal after it more often: Jojajovai l.16326 «…oikéva mbo'esyry peteĩhápe…» (children entering first grade), l.23416 «mbo'esyry 8hápe», Common Voice l.5272 «mbo'esyry porundyhápema» and l.5671 «mbo'esyry mbohapyha», the MEC's own Guía alimentaria header «Mbo'esyry mokõiha», and the grammar example «Mbo'esyry peteĩha» (gnwiki l.12527). Ordinal first: the app's __tpMeta, gnwiki l.11960 «irundyha mbo'esyry peve», Jojajovai l.11689 «irundy ha poha mbo'esyrypegua», and the MEC's 7.º and 8.º grado Guarani programs («ko pokõiha mbo'esyrýpe»; search snippets only, the PDFs could not be opened). No source has the whole sentence. If a teacher prefers noun first: the card «Aime mbo'esyry peteĩhápe», the answer the same full line (no slot), and decide whether __tpMeta should follow."
+   },
+   {
+    "gn": "Mba'e mbo'esyrýpepa reime?",
+    "doubt": "The whole question is not attested; it is built on the attested pattern mba'e + noun + postposition + -pa (Jojajovai l.28272, Common Voice l.5247). At ten syllables it is long for a six-year-old, but only Mborevi'i says it. Everyday speech often uses piko or drops -pa («Mba'e mbo'esyrýpe piko reime?», «Mba'e mbo'esyrýpe reime?»), and the jopara «Mba'e gradope piko reime?» is heard; -pa is kept because every question in the app uses it. A Paraguayan teacher should hear it once."
+   },
+   {
+    "gn": "Aime … mbo'esyrýpe.",
+    "doubt": "To fill the slot the child needs an ordinal (peteĩha, mokõiha…), which the app never teaches: it teaches the cardinals 1–10, and the ordinal is the number + -ha. A first-grader can copy «peteĩha» from the card. If that is too much, use the full line «Aime peteĩha mbo'esyrýpe.» / «Estoy en primer grado.»."
+   },
+   {
+    "gn": "Pundiekõi",
+    "doubt": "The term is found only in Guarani Wikipedia's spelling lesson (gnwiki l.23); the MEC's Spanish texts say «Digramas». One draft reported, from a web search, that the Secretaría de Políticas Lingüísticas writes «pundie itaipukõiva» for «dígrafos»; that is not in the local corpora. The source's list includes ch, which stays in 2.º grado, and g̃ is not a digraph (only the es names it). A Guarani teacher should confirm the title; fallback: '' or the letters themselves («Mb, nd, ng, nt, rr, g̃»), as the app titles its vowel nights. The syllables are settled by the same author's vowel list (ie as in ne·ndie); that article also gives pe·te·ĩ as hiatus where the app writes pe·teĩ, so the app does not follow it in every word."
+   },
+   {
+    "gn": "Che ára",
+    "doubt": "ára also means «tiempo» (Jojajovai l.28783 «Nde ára ojupive…» = «Tu tiempo sigue aumentando…»), and hi'ára can be a special day or an anniversary (l.20044 «PÑS oguerovy'a hi'ára» = «SPL celebra su aniversario»), so a reader could take «Che ára» as «mi tiempo» or «mi día especial». It is not «mi cumpleaños», which is (hi')aramboty. Low risk, since the es says what the unit is about. The alternative is the other draft's «Ko'ẽ guive pyhare peve» («de la mañana a la noche»): attested, all words the child knows, but four words for a unit title."
+   },
+   {
+    "gn": "Ñe'ẽpoty ha maravichu",
+    "doubt": "maravichu is the Guarani form of the Spanish riddle opener «maravilla, maravilla» (Lehmann-Nitsche's Paraguayan riddles open «Maravilla, maravilla. Mbaé motepá?», per search results). It is still the established Guarani word: the Secretaría's genre list, Common Voice (24 corpus hits in all) and Feliciano Acosta's book. The Guarani-built alternatives are rare or technical: ñe'ẽñemi, ñe'ẽñemiguerojera (gnwiki l.13100). The Secretaría writes ñe'ẽyvoty for poesía; the app's ñe'ẽpoty is kept (210 hits against 42). The Guarani title does not name the descriptions; only the es does."
+   },
+   {
+    "gn": "Emohenda umi ta'ãnga",
+    "doubt": "mohenda «ordenar» appears in MEC material only in a 5.º grado math guide, and it also means «ubicar, colocar» (the news use oñemohenda for «se ubica»). ta'ãnga is a word the child has not met in the app, and the corpora spell it ta'anga more often (1,545 against 678); ta'ãnga follows the app's accent rule. Alternatives: «Emohenda ta'ãngakuéra» (the other draft), «Ehecha ha emohenda» / «Mirá y ordená» (two verbs, the app's style), or the fuller «Emohenda umi ta'ãnga ojehuhaguéicha» («como pasó»). The es is «Ordená los dibujos», not «Tocá los dibujos en orden», because the Guarani has no «tocá»."
+   },
+   {
+    "gn": "Mba'épa ojehu raẽ?",
+    "doubt": "The whole title is not attested; its parts are («Mba'épa ojehu?» = «¿Qué pasó?»; raẽ = «primero»). ojehu has no tense mark, which covers «pasó» (Tatoeba l.297 and Common Voice l.3976 use it for past events). If the past must show: «Mba'épa ojehúkuri raẽ?»."
+   },
+   {
+    "gn": "Mba'éichapa ojeporu?",
+    "doubt": "A question as a unit title is the app's style («Moõpa?», «Ikatúpa?»), but this one is long (20 characters), and children know «Mba'éichapa?» as the greeting: here it must read as «¿Cómo se usa?», as in «Mba'éichapa nde réra?». A teacher should confirm it. Alternatives: the noun title «Tembiporu» («objetos de uso») or «Mba'éichapa jaiporu?» («¿Cómo lo usamos?»)."
+   },
+   {
+    "gn": "Moõpa oĩ?",
+    "doubt": "If the place game is played before 2.º grado's unit 5 «Moõpa?», moõ is new to the child. The title itself is attested whole (Common Voice l.2612)."
+   },
+   {
+    "gn": "y",
+    "doubt": "«Con los labios como para decir i, sin redondearlos, la lengua un poco hacia atrás» is a plain rendering of /ɨ/ (close central unrounded), read only through search summaries (SAPhon, Wikipedia, Wikibooks); those pages, and omniglot.com, could not be opened from this session. Some describe the vowel further back or as «gutural», and Wikibooks calls it schwa-like and dialect-dependent; the tip uses none of those words."
+   },
+   {
+    "gn": "mandi'o",
+    "doubt": "The tip states the writing rule: the puso goes between two vowels. A glottal catch is also heard before vowel-initial words, where it is never written (search summaries), and in fast speech the puso can be weak; the tip teaches the careful school pronunciation. A teacher may want to add the pair ku'a «cintura» / kua «agujero» (gnwiki l.23 lists «Ku'a – kua»; the meanings are from the dictionaries, not checked in a local file)."
+   },
+   {
+    "gn": "jagua",
+    "doubt": "The j varies by speaker ([dʒ], [ɟ], [ʒ], [j], per search summaries of Wikipedia), hence «parecido a la y de «yo»». That fits Paraguayan Spanish, where yo has [ʝ] or [dʒ], not the Rioplatense [ʃ]. «yaguá» and «jaijá» are approximate respellings: a grown-up with a non-Paraguayan accent may make the j of «jaijá» harsher than the Guarani h, and for some speakers the Guarani h itself is [x]; «jota suave» covers both. The sources were read through search summaries only."
+   }
+  ]
+ },
+ "verdicts": [
+  {
+   "lens": "SPELLING AND SYLLABLES",
+   "items": [
+    {
+     "where": "g1-grade-card",
+     "gn": "Aime peteĩha mbo'esyrýpe",
+     "verdict": "fix",
+     "confidence": "medium",
+     "fix": "Aime mbo'esyry peteĩhápe",
+     "reason": "Each word is spelled correctly. mbo'esyry + atonic -pe puts the acute on ý (the MEC itself writes «Ko mbo'esyrýpe»). peteĩha is peteĩ + the tonic ordinal -ha. The capital and the missing final period match «Aguereko poteĩ ary», and syl [] is right for a phrase. The problem is the word order, which decides where -pe and the acute go. Galeano Olivera's grammar article on fixed word order gives this very construction as wrong: ordinals are the one determiner placed after the noun («Ja'ekuaa: Mbo'esyry mbohapyhápe aime / Ndaja'ekuaái: Mbohapyha mbo'esyrýpe aime»). With the noun first, -pe joins the ordinal and the acute moves to the tonic -ha: peteĩhápe. That form is attested in exactly this phrase. More support: with mbo'esyry the corpora put the noun first in 16 lines against 5, the MEC's Guía alimentaria writes «Mbo'esyry mokõiha», and both examples the task cites are noun-first. The MEC also writes ordinal-first in places (the 7.º/8.º program snippets in the merge's doubts), so usage is split, but the rule and the majority agree. Nasal harmony: peteĩhápe (the stressed -ha is oral, and this is the attested phrase) and peteĩháme (more frequent for this word: 119 lines against 38) are both written. Pick one for the whole app; the acute on há stays either way. Putting the verb first keeps the card parallel to «Aguereko poteĩ ary»; Galeano's verb-last «Mbo'esyry peteĩhápe aime» is also correct. If the team keeps ordinal-first to match __tpMeta «Peteĩha mbo'esyry», the given string is spelled correctly, but __tpMeta then needs the same review. New clip key: w:aime mbo'esyry peteĩhápe.",
+     "evidence": "gnwiki l.5711 (David Galeano Olivera, Ateneo de Lengua y Cultura Guarani): «Ja'ekuaa: *Ko mitã iñakuã *Che róga morotĩ *Mbo'esyry mbohapyhápe aime. Ndaja'ekuaái: *Mitã ko iñakuã *Róga che morotĩ *Mbohapyha mbo'esyrýpe aime. Jesarekopyrã: Teroja moteĩva papapy papyháva añoite, teroja moteĩva apytépe, oñemohendáva tero rire. Techapyrã: Mbo'esyry mbohapyha.» gnwiki l.12527 (grammar): «Mbo'esyry peteĩha / Óga mokõiha iporãve / Apyka mbohapyha chemba'e». Jojajovai l.16326: «…mitã ha mitãkuña oikéva mbo'esyry peteĩhápe…». Common Voice l.5272 «mbo'esyry porundyhápema oĩ.», l.5671 «omohu'ãkuri mbo'esyry mbohapyha». MEC Guía alimentaria (mec-text 10dc0cf9 and bc1159de): «Segundo curso - Mbo'esyry mokõiha». Priorización 2021 p.45 (PDF): «Ko mbo'esyrýpe oñeha'ãrõ temimbo'ekuéra…». Ordinal-first lines: gnwiki l.3050 «poteĩha mbo'esyrýpe», l.11960 «irundyha mbo'esyry peve»."
+    },
+    {
+     "where": "g1-grade-q",
+     "gn": "Mba'e mbo'esyrýpepa reime?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. Mba'e is the interrogative determiner: a separate word, stressed on the last syllable, with no acute. mbo'esyry + atonic -pe + atonic -pa leaves the stress on ry, now third from the end, so the acute on ý is required (SPL rule: a stressed vowel before the end always takes the acute). Both suffixes are joined. reime is the 2sg of oĩ, with final stress. Capital M, «?» only, syl []. Corpus writers put the acute in the same place in the same pattern (mba'e + noun + postposition + -pa). The question has no ordinal, so the word-order fix of the card and the answer does not touch it, and it fits the noun-first answer «Aime mbo'esyry peteĩhápe.» as well.",
+     "evidence": "Jojajovai l.16106 «mba'e rendýpepa cheresapéva»; Common Voice l.5247 «mba'e yvýrepa reime»; gnwiki l.15890 «Ndojekuaái mba'e árapepa…»; Jojajovai l.28272 «mba'e ógapepa oho»; Common Voice l.2290 «Mba'e aravorã reimeva'erã mbo'ehaópe.». SPL rules (Jojajovai l.19287–19288): «No se debe usar, en ningún caso la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra. Sin embargo, cuando se halla ubicada antes del final se debe usar indefectiblemente.»"
+    },
+    {
+     "where": "g1-grade-a",
+     "gn": "Aime … mbo'esyrýpe.",
+     "verdict": "fix",
+     "confidence": "medium",
+     "fix": "Aime mbo'esyry peteĩhápe.",
+     "esFix": "Estoy en primer grado.",
+     "reason": "As given it is spelled correctly: U+2026 between ASCII spaces and a final period, as in «Aguereko … ary.». But it keeps the ordinal-first order that the grammar marks as wrong (see g1-grade-card). In the noun-first order -pe joins the ordinal (mbo'esyry peteĩhápe), so a slot would stand for an inflected word (…hápe) and would split it. By the job's own rule, the answer is then the 1.º grado line. A side benefit: C.fold drops the final period, so «Aime mbo'esyry peteĩhápe.» gets the same voice key as the card, and one clip serves both. If the team keeps ordinal-first, this slot line is correct as given.",
+     "evidence": "gnwiki l.5711 (see g1-grade-card); tp-grades.js g1 unit 1 night 2 «Aguereko … ary.» / «Tengo … años. (decí tu edad)»; tp-course.js l.40, C.fold strips the final [.,;:!?]."
+    },
+    {
+     "where": "g3-u1",
+     "gn": "Mba'éichapa ojeporu?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. Mba'éichapa matches the app code point for code point: mba'e + atonic -icha + atonic -pa, with the acute on é. ojeporu is o- + impersonal je- + poru, the verb of the app's «Eiporu» and «aiporu». je- stays oral before the oral root and replaces the i of the aireal verb, as in ojekuaa. The stress is final, so no acute. ojeporu is the majority spelling: 268 corpus lines against 73 for ojeiporu. Two words, a capital, «?» only, syl [].",
+     "evidence": "Jojajovai l.14540 «Mba'éichapa ojeporuva'erã Facebook»; l.2768 «…ohechauka mba'éichapa ojeporu bono…»; l.5000. tp-grades.js «Mba'éichapa?», «Eiporu che haiha», «Ikatúpa aiporu nde haiha?»."
+    },
+    {
+     "where": "g3-u2",
+     "gn": "Mombe'u",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct; this is the app's current title. The syl list joins exactly to Mombe'u, and every syllable ends in a vowel. mb stays whole, like the app's na·mbi, ka·mby and ma·ndi·'o. The puso begins 'u. The capital stays on the first tile, as the app does (Mai·tei, A·guy·je). The stress is final, so no acute. The es is spelled correctly (quién, dónde, cuándo, qué).",
+     "evidence": "tp-grades.js g3 soon(2, \"Mombe'u\", …); gnwiki l.23 (Galeano Olivera): «Nañambojaꞌóivaꞌerã pundiekõi arakaꞌeve… omondoho = o / mo / ndo / ho»."
+    },
+    {
+     "where": "g3-u3",
+     "gn": "Pundiekõi",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Spelling and syllables are correct. It is a one-word compound of pundie (the app's «Pundie») + kõi, written exactly as in Galeano Olivera's spelling lesson. õ is U+00F5, and the stress falls on the final nasal kõi, so no acute. Syllables: nd stays whole. ie is a rising diphthong in the same author's list of vowel groups («ie (ne / ndie)»), and õi is one syllable as in the app's mo·kõi («õi (mo / kõi)»). The list joins exactly, and every syllable ends in a vowel. In the es, g̃ is g + U+0303, as in the app. Two notes. Galeano's pundiekõi are ch, mb, nd, ng, nt and rr (ch included, g̃ not), so the es rightly names the unit's own letters. And, correcting the merge notes, the SPL's term «pundie itaipukõiva» is in the local corpora (Jojajovai l.19283); it is too long for a title, so Pundiekõi remains the better choice.",
+     "evidence": "gnwiki l.23: «Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año.»; gnwiki l.9116 (vowel groups): «ie (ne / ndie)», «õi (mo / kõi)», «ua (o / gua / ta)»; Jojajovai l.19283 (source spl): «Pundie itaipukõiva ojerereko peteĩ taipu añóramo.» = «Los dígrafos o letras bilíteras representan un solo fonema.»; tp-grades.js g2 soon(4, 'Pundie', 'Las consonantes: ch, mb, nd, ng, nt, rr, g̃')."
+    },
+    {
+     "where": "g3-u4",
+     "gn": "Che ára",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. ára is not a t-/r-/h- noun, so its possessed forms are che ára, nde ára and hi'ára, exactly as Galeano's grammar lists them. The acute on á is needed because the stress is not final. Capital Che and lower-case ára, as in «Che rete» and «Che róga». It is spelled the same as the picture key 'ára'. syl [] for two words.",
+     "evidence": "gnwiki l.12527: «\"HI\" puru: … Techapyrã: Che ára Che áva Nde ára Nde áva Hi'ára Hi'áva»; Jojajovai l.22950 «Upéva che ára.»; gnwiki l.5048 «che ára reñói ha che ára mano»."
+    },
+    {
+     "where": "g3-u5",
+     "gn": "Mombe'ugua'u",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct; this is the app's title (today g3 unit 3 and g5 unit 2). It is one word, as the corpora write it: 86 lines, against about 4 for «mombe'u gua'u». The syl list joins exactly. mb stays whole. gua is one syllable, as in the app's ja·gua and ry·gua·su. Each puso begins its syllable, and every syllable ends in a vowel. The stress is final, so no acute.",
+     "evidence": "tp-grades.js g3 soon(3, \"Mombe'ugua'u\", 'Leyendas'), g5 soon(2, …); gnwiki l.9116 «ua (o / gua / ta)»; corpus counts: mombe'ugua'u gnwiki 79, Jojajovai 6, Common Voice 1."
+    },
+    {
+     "where": "g3-u6",
+     "gn": "Ñe'ẽpoty ha maravichu",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. Ñe'ẽpoty is written as in the app (Ñ U+00D1, ẽ U+1EBD, ASCII puso). maravichu has final stress and no acute. The corpora always write it this way, and the riddle formula «maravichu maravichúpe» puts the acute on ú before the atonic -pe, which confirms the final stress. ha is lower case between the two nouns. syl [] for three words.",
+     "evidence": "gnwiki l.7988 «Ñe'ẽñemiguerojera (adivinanza) niko ñe'ẽporandu oñepyrũva maravichu maravichúpe…»; gnwiki l.13100 (same); Common Voice l.2228 «Maravichu, maravichu, mba'émotepa.»; Jojajovai l.18102 (spl) «…ñe'ẽnga, maravichu, kũjererã, mombe'ugua'u…»; tp-grades.js g3 «Ñe'ẽpoty ha purahéi», g5 «Ñe'ẽpoty»."
+    },
+    {
+     "where": "place-title",
+     "gn": "Moõpa oĩ?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. Moõpa is written as in the app's 2.º grado title: moõ + atonic -pa. The stressed õ is nasal, so it takes no acute (the app's rule). oĩ is written as in the app's story («Yvágape oĩ avei Mborevi Rape»). moõ is the standard spelling (85 corpus lines; mo'õpa has 3). The whole phrase is attested. Capital, «?» only, syl [].",
+     "evidence": "Common Voice l.2612 «Moõpa oĩ.»; gnwiki l.8168, section heading «== Moõpa oĩ ==»; Jojajovai l.28422 «ahecha moõpa oĩ Ramona»; tp-grades.js g2 soon(5, 'Moõpa?', …); tp-sky.js «Yvágape oĩ avei Mborevi Rape.»."
+    },
+    {
+     "where": "place-ask",
+     "gn": "Ehendu ha eiporavo",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. It is identical, code point for code point, to the app's GAMES.pick line: capital E, lower-case eiporavo, ha as a separate word, and no final punctuation, like the app's other instruction lines. syl [].",
+     "evidence": "tp-course.js l.222: pick: { gn: 'Ehendu ha eiporavo', es: 'Escuchá y elegí' }."
+    },
+    {
+     "where": "order-title",
+     "gn": "Mba'épa ojehu raẽ?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The spelling is correct. Mba'épa is mba'e + atonic -pa with the acute on é, as every corpus line writes it. ojehu has final stress. raẽ is written as a separate word after the verb, like the app's «Ehendu raẽ» and the corpus «oiko raẽ», «ou raẽ», «oho raẽ». Its final syllable is nasal, so no acute. It must not be confused with ra'e (the evidential), which has a puso and no tilde. Capital, «?» only, syl []. If the past is ever marked, write «Mba'épa ojehúkuri raẽ?»: -kuri is atonic, so the acute goes on ú.",
+     "evidence": "Say.dc.html l.315 listenGn 'Ehendu raẽ'; gnwiki l.398 «Oiko raẽ mbokakuéra», l.5693 «ou raẽ Amérika-pe», l.13463 «oho raẽ»; Tatoeba l.297 «…mba'épa ojehu, ajépa?»; Common Voice l.3976 «Reikuaápa mba'épa ojehu chéve kueheambue.»; Jojajovai l.11573 «ojehúkuri»."
+    },
+    {
+     "where": "order-ask",
+     "gn": "Emohenda umi ta'ãnga",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. Emohenda is e- + mohenda, with mo-, the causative's nasal form before the nasal root henda (as in the MEC's «Emohenda jey…» and ñemohenda). Its stress is final. umi is a separate word. ta'ãnga with the tilde is the spelling of Guarani Wikipedia (598 lines against 194 for ta'anga) and of Common Voice; Jojajovai prefers ta'anga (145 against 31). Keep one form throughout the app. It needs no acute. One correction to the note: the stress of ta'ãnga falls on its last syllable, not on 'ã. Writers who use the tilde put the acute on gá before an atonic suffix (ta'ãngáre, ta'ãngáramo, ra'ãngágui), so here the tilde only marks nasality; one gnwiki line writes ta'ãngape. If a suffix is ever added, write ta'ãngápe. No final punctuation and a capital E, like «Ehendu ha eiporavo». syl [].",
+     "evidence": "MEC 5.º grado guide (mec-text 88065dde): «Emohenda jey umi kuatia'atã'i tysýipe…»; Jojajovai l.14322 «Emohenda – Ordenar»; gnwiki l.1847 and l.2825 «umi ta'ãnga»; Jojajovai l.14126 «Eñongatu ta'ãngáramo» = «Guardar como imagen»; gnwiki l.3266, l.12770, l.17570 «ta'ãngáre»; Common Voice l.5433 «ta'ãngáre», l.3681 «ra'ãngágui»."
+    },
+    {
+     "where": "order-predict",
+     "gn": "Mba'épa ojehúta?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. ojehu + the atonic future -ta puts the acute on ú, like the app's Jajotopáta. Mba'épa is written as in order-title. Capital, «?» only, syl [].",
+     "evidence": "Tatoeba l.250 «Avave ndoikuaái mba'épa ojehúta chupe ko'ẽrõ.»; gnwiki l.13388 «…jaikuaa porã hag̃ua mba'épa ojehúta…»; Common Voice l.4451 «Upeichaite avei ojehúta…»; tp-grades.js «Jajotopáta» ['Ja','jo','to','pá','ta']."
+    },
+    {
+     "where": "tip-y",
+     "gn": "y",
+     "verdict": "fix",
+     "confidence": "medium",
+     "fix": "y",
+     "esFix": "La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra y, «agua».",
+     "reason": "gn y is the app's word, and it has a clip (w:y). It has one syllable, so syl [] is right. The facts are true and agree with the app's Letters rule («La y también es vocal: no se dice como la i del castellano») and with Galeano's six oral vowels. One problem with how it is written: the Guarani word y stands bare in a Spanish sentence that has just used «y» as the conjunction («entre la i y la u, como en y, «agua»»), so «como en y,» reads like a broken sentence. Marking it as a word fixes this. Alternatively, show the Guarani word in the app's gn style, as the Letters rule shows its example in a separate gn field.",
+     "evidence": "Letters.dc.html l.171 (rule a: 'El guaraní tiene seis vocales. La y también es vocal…'); l.172 (the rule's example in a separate gn field); gnwiki l.23 «Poteĩ (6) puꞌae jurugua: a – e – i – o – u – y»; tp-grades.js w('y', 'agua', 'y')."
+    },
+    {
+     "where": "tip-nasal",
+     "gn": "pytã",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. pytã and its syl ['py','tã'] match the app exactly (1.º grado unit 7), and the word has a clip. The six nasal vowels in the es are precomposed NFC: ã U+00E3, ẽ U+1EBD, ĩ U+0129, õ U+00F5, ũ U+0169, ỹ U+1EF9. There are six nasal vowels, as in Galeano's list. «tilde nasal (~)» keeps the sign apart from the written accent. The tip makes no claim about stress, which is right, because the tilde is not always on the stressed syllable (Mokõivéva, and ta'ãnga, see order-ask).",
+     "evidence": "gnwiki l.23 «Poteĩ puꞌae tĩgua: ã – ẽ – ĩ – õ – ũ – ỹ»; tp-grades.js g1 unit 7 w('pytã', 'rojo', 'c-pytã', ['py', 'tã']); Letters.dc.html l.172 'Con la tilde (~) la vocal suena por la nariz'."
+    },
+    {
+     "where": "tip-puso",
+     "gn": "mandi'o",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. mandi'o and its syl ['ma','ndi',\"'o\"] match the app exactly, with the ASCII puso, nd whole and the puso beginning 'o. The claims match Galeano's lesson (the puso is a consonant letter, written only between two vowels) and the app's Letters rule («El puso es un cortecito en la voz»).",
+     "evidence": "gnwiki l.23: «Puso haꞌe avei peteĩ pundie… Puso jaipuruvaꞌerã mokõi puꞌae paꞌũme año.»; tp-grades.js g1 unit 7 and g2 unit 2 w(\"mandi'o\", 'mandioca', \"mandi'o\", ['ma', 'ndi', \"'o\"])."
+    },
+    {
+     "where": "tip-jh",
+     "gn": "jagua",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Correct. jagua and its syl ['ja','gua'] match the app exactly, and haiha is spelled as in the app. The Spanish respellings follow Spanish accent rules for final stress: «yaguá» for ja·GUA, and «jaijá» for hai·HA, where ai is one syllable as in the app's hai·ha. The comma-and-«y» sentence has no ambiguity here, because the Guarani word after the conjunction is haiha.",
+     "evidence": "tp-grades.js g2 unit 1 w('jagua', 'perro', 'jagua', ['ja', 'gua']), g1 unit 4 w('haiha', 'lápiz', 'haiha', ['hai', 'ha']); gnwiki l.23 «J = jagua», «H = heta»."
+    }
+   ],
+   "general": "Lens: spelling and syllables. I checked all 18 items (gn, es and syl) against the Academia's rules and against the app's own forms. The rules are as the Secretaría de Políticas Lingüísticas states them (Jojajovai l.19276–19295): no acute on a final stressed vowel, always an acute on a non-final one, one-syllable postpositions joined to their word, longer ones written apart. I edited nothing in the repository: I read main @ ffdbaae through git show only. My scratch copies and two scripts are in scratchpad/gn6/lens-spell/q7k/: tools/cp.py checks code points and syllables, tools/g.py greps the corpora.\n\n**Mechanical checks** (run on merge18-final/items.json, which matches the job):\n- Every gn and es is NFC.\n- ASCII puso only; no ¿ or ¡ in any gn.\n- The slot is U+2026 between ASCII spaces, as in «Aguereko … ary.».\n- g̃ is g + U+0303, as in the app.\n- No stray spaces.\n- Every syl joins exactly to its gn. Every syllable ends in a vowel, mb and nd stay whole, and each puso begins its syllable.\n- syl is [] for every phrase and for the one-syllable y.\n- Shared words match the app code point for code point: Mba'éichapa, Moõpa, oĩ, Ehendu ha eiporavo, raẽ, Mombe'u, Mombe'ugua'u, Ñe'ẽpoty, ára, pytã, mandi'o, jagua, haiha, y, mbo'esyry and peteĩ(ha).\n- The unit 4 checks (start keys, marks and wrong forms) do not apply: the job has no unit 4 nights.\n\n**Accents and word boundaries.**\n- Atonic suffixes here: -pe, -pa, -ta and -icha. They give the acutes in mbo'esyrýpe(pa), Mba'éichapa, Mba'épa and ojehúta.\n- Moõpa takes no acute: its stressed syllable is nasal.\n- The ordinal -ha is tonic, so peteĩhápe and mbohapyhápe take the acute.\n- Separate words: Mba'e (the interrogative determiner), umi, ha, and raẽ (a two-syllable particle, as in the app's «Ehendu raẽ»).\n\n**Main finding: the grade card and answer** (g1-grade-card, g1-grade-a). They put the ordinal before the noun. Galeano Olivera's grammar article on fixed word order (gnwiki l.5711) lists this exact sentence, «Mbohapyha mbo'esyrýpe aime», as wrong and gives «Mbo'esyry mbohapyhápe aime» as right: ordinals go after the noun. The corpora agree (16 lines against 5), and so does the MEC's Guía alimentaria («Mbo'esyry mokõiha»).\n- The fix: the card «Aime mbo'esyry peteĩhápe», and the same line with a period as the answer.\n- No slot: -pe now falls on the ordinal, so a slot would split a word.\n- One clip then serves both, because C.fold drops the final period.\n- The question «Mba'e mbo'esyrýpepa reime?» stays as it is.\n- __tpMeta «Peteĩha mbo'esyry» … «Porundyha mbo'esyry» has the same order. «Mbo'esyry peteĩha» and so on would follow the grammar, but that is outside this job.\n- Nasal harmony: peteĩhápe and peteĩháme are both written. I recommend -pe (the stressed -ha is oral, and that is the attested phrase), but either works if the whole app uses one.\n\n**Corrections to the merge notes.**\n- «pundie itaipukõiva» is in the local corpora: Jojajovai l.19283 (spl), «Pundie itaipukõiva ojerereko peteĩ taipu añóramo.» = «Los dígrafos o letras bilíteras representan un solo fonema.».\n- ta'ãnga is stressed on its last syllable, not on 'ã: corpus writers have ta'ãngáre, ta'ãngáramo and ra'ãngágui. The string needs no acute either way.\n- Galeano's pundiekõi includes ch and not g̃. The es already names the unit's letters, so nothing needs to change.\n\n**Doubt alternatives.** All are spelled correctly if adopted: «Aime mbo'esyry peteĩhápe», «Mba'e mbo'esyrýpe piko reime?», «Ko'ẽ guive pyhare peve», «Tembiporu», «Mba'éichapa jaiporu?», «Emohenda ta'ãngakuéra», «Ehecha ha emohenda», «…ojehuhaguéicha», «Mba'épa ojehúkuri raẽ?», «Mb, nd, ng, nt, rr, g̃» and «ku'a / kua». The jopara «Mba'e gradope piko reime?» would need a spelling for the Spanish loan (grádope or grado-pe); I do not recommend it.\n\n**Outside the job.** The app splits peteĩ and poteĩ as ['pe','teĩ'] and ['po','teĩ']. Galeano's vowel-group article (gnwiki l.9116, «eĩ (pe / te / ĩ)») makes eĩ a hiatus. Nothing in this job depends on it.\n\n**Not reachable.** discovery.ucl.ac.uk did not resolve, so Estigarribia's open-access grammar could not be read for its section on ordinals. That host has to be allowed in the session's network settings to check it."
+  },
+  {
+   "lens": "meaning, grammar and truth",
+   "items": [
+    {
+     "where": "g1-grade-card",
+     "gn": "Aime peteĩha mbo'esyrýpe",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "It means exactly «Estoy en primer grado». aime is the 1st person of oĩ, «estar (en un lugar)», and a grade is treated as a place, the way the corpora use oĩ with mbo'esyry. The grade is named as in __tpMeta («Peteĩha mbo'esyry»). mbo'esyry is an oral stem, so it takes -pe, not -me. -pe is atonic, so the stress mark on -rý is right. The picture mbo'ehao is acceptable: the app already gives a sentence card the picture of its key noun (Ikatúpa aike? → okẽ, Ikatúpa aguapy? → apyka), and its games never show two look-alike pictures in one round. Nothing here clashes with another meaning in the app. The one open point is style, not meaning: the order with the noun first (mbo'esyry peteĩhápe) is more frequent and is the grammar-book example. Both orders are attested, and keeping the ordinal first is what lets the answer line take a slot.",
+     "evidence": "Tatoeba grn.csv l.263 «Aime kuatiarogue mbohapýpe.» (I'm on page three); Jojajovai l.13399 «ko árape aime che rógape» = «hoy estoy en mi casa»; l.23416 «Becky oĩ mbo'esyry 8hápe.» = «estudiante de 8° grado»; l.16326 «oikéva mbo'esyry peteĩhápe» (entering 1st grade); CV l.5272 «mbo'esyry porundyhápema oĩ.». Ordinal first: gnwiki l.11960 «irundyha mbo'esyry peve»; Jojajovai l.11689. Noun first: gnwiki l.12527 (Galeano Olivera's grammar example) «Mbo'esyry peteĩha, Óga mokõiha, Apyka mbohapyha» and the MEC Guía alimentaria header «Mbo'esyry mokõiha». Priorización 1.º grado item 5 (PDF p. 26) checked."
+    },
+    {
+     "where": "g1-grade-q",
+     "gn": "Mba'e mbo'esyrýpepa reime?",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "It means exactly «¿En qué grado estás?». mba'e + noun + postposition + -pa asks «¿en qué/cuál N?», and -pa closes the questioned phrase, as in the app's «Mboy arýpa reguereko?». reime is the 2nd person of oĩ, so the child changes re- to a- for the answer (aime), just as reguereko becomes aguereko. -pe and -pa are both atonic, so the stress mark stays on ý. who: 'mborevi' fits. One correction to the draft's note, not to the string: the question does not «end on the word of the answer». It ends on reime; mbo'esyrýpe is inside it.",
+     "evidence": "Jojajovai l.28272 «Avave ndoikuaái mba'e ógapepa oho.» = «a cuál casa iban»; the same frame in Jojajovai «mba'e ñe'ẽmepa ojehekombo'e» and in gnwiki «mba'e árapepa»; CV l.5247 «mba'e yvýrepa reime»; CV l.2290 «Mba'e aravorã reimeva'erã mbo'ehaópe.»."
+    },
+    {
+     "where": "g1-grade-a",
+     "gn": "Aime … mbo'esyrýpe.",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "This is the card's frame with the ordinal slot before the noun, so every grade fits without splitting a word: Aime mokõiha / mbohapyha mbo'esyrýpe. The es mirrors the app's «Tengo … años. (decí tu edad)», with voseo «decí». The Guarani and the Spanish slots fall in the same place. Two remarks on use, not meaning: the child only knows peteĩha, from the card, since the app teaches the cardinals and an ordinal is cardinal + -ha. And in a 1.º grado night the answer is almost always peteĩha, so the full line «Aime peteĩha mbo'esyrýpe.» / «Estoy en primer grado.» is an equally correct alternative.",
+     "evidence": "tp-grades.js g1 u1 n2 say line «Aguereko … ary.» / «Tengo … años. (decí tu edad)»; __tpMeta ordinals peteĩha…porundyha; Priorización 2.º–3.º grado item 5 (PDF p. 26) «responde sobre sus datos personales: nombre, edad y grado»."
+    },
+    {
+     "where": "g3-u1",
+     "gn": "Mba'éichapa ojeporu?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It means exactly «¿Cómo se usa?». mba'éicha («cómo») + -pa + ojeporu, the impersonal je- form of poru, the app's own verb (Eiporu, aiporu); the stem's i- drops after je-. The corpora use this exact phrase for using an object. As a question title it matches «Moõpa?» and «Ikatúpa?». The es («Instrucciones: usar objetos y aparatos») is the app's own description and fits the MEC topic. Mba'éichapa keeps the «cómo» it has in «Mba'éichapa nde réra?», so no meaning clashes.",
+     "evidence": "Jojajovai l.28299 «Ndaikuaái mba'éichapa ojeporuva'erã upe mba'e.» = «No sé cómo se suponía que debía usar el artilugio»; 12 hits of «mba'éichapa ojeporu» (e.g. l.2768, l.5000); ojeporu 596 hits against ojepuru 333 across Jojajovai, gnwiki and CV. Planning guide 3.º grado week E (p. 64) «Instrucciones de manipulaciones»."
+    },
+    {
+     "where": "g3-u2",
+     "gn": "Mombe'u",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "mombe'u is «relato, contar». It is the app's existing title for this description, which the audit called correct; the proposal to change it to Mombe'urã was refuted (g242, g339). It is not a relational noun. syl Mo·mbe·'u follows the app's rules (mb is one letter, and the puso begins its syllable). The es is true: quién, dónde, cuándo y qué pasó are the MEC's personajes, lugar, tiempo and acciones (Priorización 3.º grado item 11). It does not name the order of events (item 6), but «qué pasó» covers the events, and the new order game trains the sequence.",
+     "evidence": "docs/guarani-audit.json g260 (Mombe'u = «Cuentos y fábulas» «is correct there»), refuted g242 and g339; gnwiki l.16463 frames a story the same way: «Mba'épa ojehu? Mávape ojehu? … Araka'épa ojehu? Moõpa ojehu?»; planning guide 3.º grado week 11 (p. 67)."
+    },
+    {
+     "where": "g3-u3",
+     "gn": "Pundiekõi",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "pundie («consonante», the app's 2.º grado title) + kõi («par, doble», as in mokõi and ñe'ẽkõi, «bilingüe») gives «consonante doble». The source defines it as the digraphs: each is one letter and is never split. That is true of mb, nd, ng, nt and rr, so «letras dobles» is accurate in the sense of one letter written with two signs. The es rightly names g̃ apart: it is a single nasal consonant, not a digraph. The syllables Pu·ndie·kõi follow the same author's diphthong list (ie as in ne·ndie, õi as in mo·kõi). Caveats: there is only one source for the term, and its list also includes ch, which stays in 2.º grado. Neither caveat makes the title wrong.",
+     "evidence": "gnwiki l.23 (Galeano Olivera) «Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año… Nañambojaꞌóivaꞌerã pundiekõi arakaꞌeve»; the same lesson lists g̃ among the 8 «pundie tĩgua» and mb, nd, ng, nt as «pundie tĩjuruguáva»; gnwiki l.9116 diphthongs «ie (ne / ndie)», «õi (mo / kõi)»; Jojajovai l.16913 «ñaneñe'ẽkõi» (bilingüismo); planning guide 3.º grado weeks 12 and 19 (pp. 67, 69)."
+    },
+    {
+     "where": "g3-u4",
+     "gn": "Che ára",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "It is literally «Mi día». ára is not a relational noun (che ára, nde ára, hi'ára), and nothing in the app gives it another meaning: the 'ára' picture, a sky with sun and cloud, is unused. One concrete caveat: when possessed, ára also means one's special day or one's time. Children's school poems use «nde ára» for Mother's Day and Teacher's Day, and corpora have «che ára reñói» (the day I was born) and «ñande ára» (our era). A reader may first think of a celebration or a birthday. The Spanish «Mi día» has the same double sense, and the es («saludos, lo que hago, quiero y necesito») settles it, so I keep it. If a teacher reads it as a birthday, «Ára ha ára» (día a día) is the unambiguous alternative.",
+     "evidence": "Routine sense: Jojajovai l.22950 «Upéva che ára.» = «ese fue mi día», l.28988 «Mba'etekópa nde ára?» = «¿Cómo va tu día?». Other senses: gnwiki «nde ára ko'ẽme» (poem «Che sy»), «Oguahẽvo nde ára» (poem «Che mbo'ehára»), «che ára reñói ha che ára mano», «ñande ára mboyve» (a.C.); Jojajovai l.28783 «Nde ára ojupive…» = «Tu tiempo…». Possessive paradigm: gnwiki l.12527 «Che ára, Nde ára, Hi'ára». Alternative: «ára ha ára» has 113 hits (Jojajovai l.922 «Ára ha ára romotenonde…» = «Todos los días…»)."
+    },
+    {
+     "where": "g3-u5",
+     "gn": "Mombe'ugua'u",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "mombe'ugua'u is the standard word for «leyenda», and also for «mito». It is the app's existing title, and it stays distinct from Mombe'u and from the story game «Yvága mombe'u». The syl Mo·mbe·'u·gua·'u is right: gua is one syllable, as in ry·gua·su, and each puso begins its syllable. The es is true: the app's sky stories are Guarani sky legends, in the same words as 5.º grado's «leyendas del cielo guaraní».",
+     "evidence": "Jojajovai l.18102 (SPL genre list): «…kũjererã, mombe'ugua'u, mombe'upyrusu…» = «…trabalenguas, mitos, leyendas, ensayos…»; the gnwiki category «Mombe'ugua'ukuéra guarani»; tp-grades.js g5 u1 es."
+    },
+    {
+     "where": "g3-u6",
+     "gn": "Ñe'ẽpoty ha maravichu",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "ñe'ẽpoty means «poesía» (the app's own word for it, in 3.º and 5.º grado), and maravichu means «adivinanza», the established word for the riddle itself and not only its opening formula. The es adds «descripciones», which the Guarani title does not name. The app already pairs titles and descriptions this way (2.º grado «Purahéi ha kũjererã» · «Canciones, rimas y trabalenguas»), so the es reads as a description, not a gloss. The audit's g244 did flag an extra item in a gloss («Ñe'ẽpoty» · «Poesías y canciones»), though. If the team wants the title and the description to match strictly, «Poesías y adivinanzas, y describir» marks the descriptions as an activity.",
+     "evidence": "Jojajovai l.18102 (SPL) «ñe'ẽyvoty, ñe'ẽnga, maravichu, kũjererã» = «poesías, dichos populares, adivinanzas, trabalenguas»; gnwiki l.13100 «Ñe'ẽñemiguerojera ojeikuaavéva ha'e pe maravichu…» (the best-known riddle); CV l.2228 «Maravichu, maravichu, mba'émotepa.», l.851; docs/guarani-audit.json g244."
+    },
+    {
+     "where": "place-title",
+     "gn": "Moõpa oĩ?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It means exactly «¿Dónde está?»: moõ («dónde») + atonic -pa + oĩ, the 3rd person of estar. The stressed õ is nasal, so it takes no acute, as in the app's «Moõpa?». oĩ has the same meaning as in the story's «Yvágape oĩ avei Mborevi Rape». The title fits a game where the child hears where something is and taps it.",
+     "evidence": "CV l.2612 «Moõpa oĩ.»; CV l.1027 «Ha nde chipa kavurépa moõ oĩ.»; tp-sky.js story page 6."
+    },
+    {
+     "where": "place-ask",
+     "gn": "Ehendu ha eiporavo",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "These are two 2nd-person imperatives: e-hendu, and e-iporavo, the i- verb poravo (aiporavo, reiporavo). Together they mean exactly «Escuchá y elegí», which is what the child does. The string is reused unchanged from GAMES.pick, so it has the same meaning in the app. It has no clip in __tpVoiced, but no game title or instruction has one today.",
+     "evidence": "tp-course.js l.222; the MEC 5.º grado guide 88065dde l.2319 «Eiporavo mbohovái oĩporãva. Elige la respuesta correcta.»; __tpVoiced has no 'w:ehendu ha eiporavo'."
+    },
+    {
+     "where": "order-title",
+     "gn": "Mba'épa ojehu raẽ?",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "«Mba'épa ojehu?» is the usual «¿Qué pasó?», and a verb followed by raẽ means «do it first». raẽ keeps the meaning it has in the app's «Ehendu raẽ», «escuchá primero». ojehu has no tense mark, so it covers «pasó». The story is told mostly in the habitual present («Opa pyhare oho ysyrýpe…»), but «¿Qué pasó primero?» is still the normal question for retelling it. Caveats: spoken aloud, raẽ sounds close to the common evidential ra'e («Mba'épa ojehu ra'e?» ≈ «¿Qué había pasado?»); the written forms differ. raẽve («primero que todo») is a stronger alternative if the team wants it.",
+     "evidence": "gnwiki l.16463 «Mba'épa ojehu? Mávape ojehu?…»; Jojajovai l.26305 «…ojekuaáta mba'épa ojehu.» = «qué fue lo que pasó»; Tatoeba l.297, CV l.3976 (past events). V + raẽ = «first»: gnwiki «ñambopupu raẽ y, ha upéi…», «ou raẽ Amérika-pe», «ojehai raẽ», l.6359 «oipuru raẽkuri… ha upéi»; Jojajovai «ha'e raẽvete omohu'ãva'ekue» (the first to finish); Say.dc.html l.315 «Ehendu raẽ»."
+    },
+    {
+     "where": "order-ask",
+     "gn": "Emohenda umi ta'ãnga",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "e- + mohenda («ordenar, poner en su lugar») + umi + ta'ãnga means «Ordená los dibujos», and the es says the same. ta'ãnga is a relational noun (ta'ãnga, che ra'ãnga, ha'ãnga), and the absolute t- form is right here because the pictures belong to no one. Caveat: in the news, mohenda mostly means «ubicar, colocar». The sense «in sequence» comes from the game and its title; the MEC adds «tysýipe» (en línea) to say it outright. That is not an error for an instruction under «Mba'épa ojehu raẽ?».",
+     "evidence": "MEC 5.º grado guide 88065dde l.1401 «Emohenda jey umi kuatia'atã'i tysýipe…» = «Reordena las tarjetas en línea…»; Jojajovai l.14322 «Emohenda – Ordenar»; Jojajovai news lines (l.271, l.519) omohenda = «se ubica», «colocaron»; CV l.5086 «peteĩ ta'ãnga»; gnwiki «mymba ra'ãngajehe'áva» (the r- form after a possessor)."
+    },
+    {
+     "where": "order-predict",
+     "gn": "Mba'épa ojehúta?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It means exactly «¿Qué va a pasar?»: ojehu + the atonic future -ta, so the stress is written as ojehúta. It is the MEC's prediction step before a text, asked over the first picture.",
+     "evidence": "Tatoeba l.250 «Avave ndoikuaái mba'épa ojehúta chupe ko'ẽrõ.»; gnwiki l.13388 «…jaikuaa porã hag̃ua mba'épa ojehúta…»; Priorización items 1–2 (PDF p. 26); planning guide week 1 (pp. 51, 65)."
+    },
+    {
+     "where": "tip-y",
+     "gn": "y",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Every claim is true. In the official alphabet y is only a vowel: it is among the six oral vowels and is absent from the 21 consonants. It is distinct from i. The articulation given (lips unrounded as for i, tongue pulled back toward u) produces the close central unrounded vowel [ɨ], and «suena entre la i y la u» is the plain description of it. «sin redondearlos» stops a Spanish speaker from saying a rounded ü. «llevá» is correct voseo. The example y = «agua» is the app's word and has a clip. The phonetic description rests on search summaries; no source used in the tip contradicts it.",
+     "evidence": "gnwiki l.23 (Galeano Olivera): «Poteĩ (6) puꞌae jurugua: a – e – i – o – u – y»; the consonant lists there have no y. gnwiki l.9116: y is among the closed vowels with i and u. Search summaries: /ɨ/ (SAPhon; batatokuko), «like the i in police only pronounced further back» (Polyglot Club). Letters.dc.html rule «La y también es vocal: no se dice como la i del castellano»."
+    },
+    {
+     "where": "tip-nasal",
+     "gn": "pytã",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Every claim is true. The ~ marks a nasal vowel. A nasal vowel lets air out through the nose as well as the mouth, and its Guarani name, «pu'ae tĩgua», says «nose vowel». There are exactly six nasal vowels, one for each oral vowel. pytã = «rojo» matches the app and has a clip. Saying «tilde nasal» with the sign avoids the school sense of «tilde», the acute accent. The tip makes no claim about stress, which is right: the tilde is not always on the stressed syllable (Mokõivéva). syl py·tã matches the app.",
+     "evidence": "gnwiki l.23: «Poteĩ puꞌae tĩgua: ã – ẽ – ĩ – õ – ũ – ỹ»; «Muanduhe tĩgua (acento nasal) … ( ~ )»; rule 2.1, examples «Pytã – py / tã»; search summary (Wikipedia): the tilde marks nasal vowels, with nasal harmony. Priorización item 20 (PDF p. 28) «La tilde y la marca de nasalidad»."
+    },
+    {
+     "where": "tip-puso",
+     "gn": "mandi'o",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Every claim is true and sourced. The puso is a letter, one of the 33 in the alphabet, and a consonant. It is a short cut in the voice, a glottal stop. In writing it goes only between two vowels. mandi'o is said with that stop before the o. mandi'o = «mandioca» matches the app and has a clip, and syl ma·ndi·'o is the app's own.",
+     "evidence": "gnwiki l.23: the alphabet ends «ꞌ (puso)»; «Puso haꞌe avei peteĩ pundie… Puso jaipuruvaꞌerã mokõi puꞌae paꞌũme año. Arakaꞌeve ndajaipuruivaꞌerã mokõi pundie paꞌũme, térã peteĩ puꞌae ha peteĩ pundie paꞌũme»; search summary (Wikipedia): «puso» = glottal stop, written only between vowels; Letters.dc.html «El puso es un cortecito en la voz»; planning guide 2.º grado week 19 (p. 62) «El uso del puso (’)»."
+    },
+    {
+     "where": "tip-jh",
+     "gn": "jagua",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Every claim is true for Paraguayan Guarani and Paraguayan Spanish. j is [dʒ]~[ʝ], close to the y of «yo» as Paraguayans say it, and not the jota. h is pronounced [h], and for some speakers it varies with the jota [x], hence «jota suave». The respellings «yaguá» and «jaijá» show the final stress correctly. The glosses match the app (jagua = perro, haiha = lápiz); both words have clips, and syl ja·gua is the app's. «yo» is a good model only for Paraguayan readers (a Rioplatense «yo» is [ʃo]), which is the app's audience.",
+     "evidence": "Search summaries (Wikipedia «Guarani alphabet»): j [dʒ], also [ɟ], [ʒ], [j] depending on dialect; older books wrote it with y; h [h], for some speakers varying with [x]. gnwiki l.23 examples «J = jagua», «H = heta». tp-grades.js «jaguarete» = «yaguareté». Planning guide 2.º grado week 19 (p. 62) «El uso de la J y H»."
+    }
+   ],
+   "general": "Through this lens, none of the 18 strings needs a change. Each Guarani string says what its Spanish says.\n\n**Grammar checked and right:**\n- Person and mood: aime/reime are the 1st/2nd person of oĩ; ehendu, eiporavo and emohenda are 2nd-person imperatives; ojeporu is the impersonal je- form of the app's verb poru, ojehu is 3rd person, and ojehúta is its future.\n- Nouns: ta'ãnga is a relational noun, so the absolute t- form is right in «umi ta'ãnga»; ára is not relational (che ára / hi'ára).\n- Suffixes and postpositions: -pe follows oral stems; -pe, -pa and -ta are atonic, hence the written stress in mbo'esyrýpe, mbo'esyrýpepa and ojehúta.\n- Questions: mba'e + noun + -pe + -pa is the attested pattern for «en qué N».\n\n**Consistency with the app:** no word takes a meaning that differs from the one it has in the app: raẽ «primero» (Ehendu raẽ), oĩ «está» (the story), Mba'éichapa «cómo», mbo'esyry «grado» (__tpMeta), pundie «consonante», ñe'ẽpoty «poesía».\n\n**Tips:** the four tips are true and supported by sources, mainly Galeano Olivera's spelling lesson in Guarani Wikipedia (l.23):\n- y is only ever a vowel;\n- there are six nasal vowels, marked with ~;\n- the puso is a letter and a consonant, written only between two vowels;\n- j/h: the sound descriptions rest on search summaries.\n\nThe MEC pages and items cited in the drafts' notes check out: planning guide pp. 50–56 and 64–70, Priorización PDF pp. 26–28, Programa 2.º grado pp. 56–58, and guide p. 62, week 19.\n\n**Points I kept as ok but a teacher may want to weigh:**\n1. **Word order of the grade lines.** With mbo'esyry, the noun-first order (mbo'esyry peteĩhápe) is more frequent and is the grammar-book example. The ordinal-first order is also attested and matches __tpMeta.\n2. **«Che ára».** Possessed ára often means one's special day or one's time (school poems use «nde ára» for Mother's Day and Teacher's Day). The es settles the meaning. «Ára ha ára» is the unambiguous alternative.\n3. **«raẽ» heard aloud.** It is close to the evidential ra'e; raẽve is the stronger form.\n4. **«mohenda».** It mostly means «ubicar/colocar» in the news. The sequencing sense comes from the game, as in the MEC's «Emohenda jey … tysýipe».\n5. **g3-u6.** Its es names descriptions, which the title does not. The app already does this with «Purahéi ha kũjererã».\n6. **«Pundiekõi»** has a single source. Its list there also includes ch.\n\n**One factual slip in the drafts' notes (the strings are unaffected):** the g1-grade-q note says the question ends on mbo'esyrýpe. It ends on reime.\n\n**Not reachable from this session:** en.wikipedia.org did not resolve. It has to be allowed in the session's network settings to be read directly. Until then, the Wikipedia points above come from search summaries.\n\n**Files:** I edited nothing in the repository. My scratch copies of main are in scratchpad/gn6/lens-mgt18/."
+  },
+  {
+   "lens": "Usage, register and attestation",
+   "items": [
+    {
+     "where": "g1-grade-card",
+     "gn": "Aime peteĩha mbo'esyrýpe",
+     "verdict": "fix",
+     "confidence": "high",
+     "fix": "Aime mbo'esyry peteĩhápe",
+     "reason": "Doubtful as written: the word order is the one a published Guarani grammar rejects explicitly. David Galeano Olivera's lesson on fixed word order (Ateneo de Lengua y Cultura Guaraní, copied in Guarani Wikipedia) says that, of all determiners, only the ordinal goes after the noun. Its own example pair is «Ja'ekuaa: Mbo'esyry mbohapyhápe aime» (correct) against «Ndaja'ekuaái: Mbohapyha mbo'esyrýpe aime» (incorrect), and the draft card follows the rejected pattern. Usage agrees:\n- In natural sentences the ordinal follows the noun: Common Voice «Ha ára peteĩháme…», «Upe pyhare mbohapyhápe…», «pe vore mokõiha»; Tatoeba «táva tuichave mokõiha».\n- With mbo'esyry, 16 corpus lines put the noun first and 5 put the ordinal first (gnwiki l.3050 «poteĩha mbo'esyrýpe», l.11960 «irundyha mbo'esyry peve», l.7085 «7ha mbo'esyry», and l.8207 = Jojajovai l.11689 «irundy ha poha mbo'esyrypegua»).\n\nThe fixed card is attested almost word for word: Jojajovai l.16326 «…mitã ha mitãkuña oikéva mbo'esyry peteĩhápe…» (children entering first grade). The same frame with oĩ appears in gnwiki l.3692, Jojajovai l.23416 and Common Voice l.5272. The verb aime is right. With the fix the card is attested. The es and the pic stay.\n\nTwo things are left to other lenses:\n- The postposition: corpora write peteĩháme more often (102 lines) than peteĩhápe (30). -pe follows the oral stressed há and is the form in l.16326.\n- Ordinal-first is not unheard of: a search snippet of the MEC 7.º grado program has «ko pokõiha mbo'esyrýpe», and the app's __tpMeta has «Peteĩha mbo'esyry». Still, a school app should not teach the form a grammar marks as wrong.",
+     "evidence": "Guarani Wikipedia, gnwiki.txt:\n- l.5711, «Ñe'ẽ omyi'ỹ ha omýiva hendágui», signed «Por David Galeano Olivera (ATENEO DE LENGUA Y CULTURA GUARANI)»: «Moteĩva omyi'ỹva puru… Katuete ojepuru ha ojehaiva'erã tero mboyve… Ja'ekuaa: *Ko mitã iñakuã *Che róga morotĩ *Mbo'esyry mbohapyhápe aime Ndaja'ekuaái: *Mitã ko iñakuã *Róga che morotĩ *Mbohapyha mbo'esyrýpe aime Jesarekopyrã: Teroja moteĩva papapy papyháva añoite, teroja moteĩva apytépe, oñemohendáva tero rire. Techapyrã: Mbo'esyry mbohapyha.»\n- l.12527, same author: «Mbo'esyry peteĩha / Óga mokõiha iporãve / Apyka mbohapyha chemba'e / Kóva ha'e kuatia poha».\n- l.3692 «oĩ jave mbo'esyry mokõiháme»; l.4619 «mbo'esyry irundyhápe»; l.15551 «omohu'ãkuri mbo'esyry mbohapyha».\n\nJojajovai all.tsv:\n- l.16326 (quoted above);\n- l.23416 «Becky oî mbo'esyry 8hápe.» = «Becky es una estudiante de 8° grado.»;\n- l.28545 «Ahayhu mbo'esyry irundyha.» = «Me gustaba el cuarto grado.».\n\nCommon Voice norm.txt:\n- l.5272 «mbo'esyry porundyhápema oĩ.»; l.5671 «upépe omohu'ãkuri mbo'esyry mbohapyha»;\n- l.1143 «Ha ára peteĩháme…»; l.4417 «Upe pyhare mbohapyhápe…».\n\nTatoeba grn.csv:\n- l.21 «…táva tuichave mokõiha…»;\n- l.263 «Aime kuatiarogue mbohapýpe.» = «I'm on page three.» (aime + -pe).\n\nMEC:\n- Guía alimentaria (mec-text/10dc0cf9…, l.4): «Segundo curso - Mbo'esyry mokõiha»;\n- Priorización 2021, 2.º ciclo Guarani table (PDF p. 45; priorizacion-2021.txt l.1856): «Ko mbo'esyrýpe oñeha'ãrõ temimbo'ekuéra…», the MEC's own mbo'esyry for «grado», with ý before -pe."
+    },
+    {
+     "where": "g1-grade-q",
+     "gn": "Mba'e mbo'esyrýpepa reime?",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible but unattested as a whole. Its frame is well attested: mba'e + noun + postposition + -pa asks «which (noun)». The question does not depend on the ordinal's position, and it fits the corrected answer «Aime mbo'esyry peteĩhápe.»: the child hears mbo'esyry in the question.\n\nWhy it is fine:\n- reime pairs with aime.\n- -pa is how every question in the app is built («Mboy arýpa reguereko?»).\n- It is polite, and a teacher could say it to a child.\n\nEveryday speech would often use piko, or the jopara «Mba'e grádope piko reime?». The -pa form keeps the app's school register and avoids the loanword. It is ten syllables long, but Mborevi'i says it, not the child. The es is natural.",
+     "evidence": "Jojajovai all.tsv:\n- l.28272 «Avave ndoikuaái mba'e ógapepa oho.» = «Nadie sabía a cuál casa iban»;\n- l.19112 «…mba'e ñe'ẽmepa ojehekombo'e ñepyrũta mitãme…»;\n- l.18666 «…mba'e ñe'ẽteépepa…»;\n- l.24301 «…mba'e toguépepa reikera'e».\n\nGuarani Wikipedia, gnwiki.txt l.15890: «Ndojekuaái mba'e árapepa ko'ãva ombo'a».\n\nCommon Voice norm.txt:\n- l.5247 «mba'e yvýrepa reime»;\n- l.2290 «Mba'e aravorã reimeva'erã mbo'ehaópe.».\n\nThe exact phrase found nothing on the web."
+    },
+    {
+     "where": "g1-grade-a",
+     "gn": "Aime … mbo'esyrýpe.",
+     "verdict": "fix",
+     "confidence": "high",
+     "fix": "Aime mbo'esyry peteĩhápe.",
+     "esFix": "Estoy en primer grado.",
+     "reason": "Follows g1-grade-card. The slot exists only because the ordinal was put before the noun, the order Galeano Olivera's grammar rejects («Ndaja'ekuaái: Mbohapyha mbo'esyrýpe aime», gnwiki l.5711). With the noun first, the postposition falls on the ordinal (mbo'esyry peteĩhápe / mokõihápe / mbohapyhápe). A slot would then either split a word («…hápe») or keep the rejected order. So the form does not allow a slot, and the job's fallback applies: the 1.º grado answer.\n\nThis has two benefits:\n- It spares a 6-year-old an ordinal the app never teaches (unit 6 teaches cardinals only).\n- The line is the card plus a period, so the child can copy it, and both share one clip key (w:aime mbo'esyry peteĩhápe).\n\nCaveat: a child who is not in 1.º grado practises a line that is not true for them. That is acceptable in a 1.º grado unit, and later grades can repeat the dialogue with mokõihápe and mbohapyhápe. With the fix the line is attested, as for g1-grade-card.",
+     "evidence": "gnwiki.txt l.5711 (Galeano Olivera, as quoted under g1-grade-card); Jojajovai all.tsv l.16326 «…oikéva mbo'esyry peteĩhápe…». The app's say lines follow the same pattern: in main:project/tp-grades.js the age card is «Aguereko poteĩ ary», and its say line «Aguereko … ary.» has a slot because the number comes before an invariable noun."
+    },
+    {
+     "where": "g3-u1",
+     "gn": "Mba'éichapa ojeporu?",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Attested as an embedded question, and natural as a question title, after the app's «Moõpa?» and «Ikatúpa?». The MEC's own Guarani for this very topic uses the same two words: «mba'éichapa oiporuva'erã tembiporu ogapypegua».\n\n- poru and puru are both current. The draft's ojeporu has 268 corpus lines; ojepuru and ojeipuru have 330 together. poru matches the app's aiporu and eiporu.\n- mba'éichapa followed by a verb reads as «cómo», as in the app's «Mba'éichapa nde réra?». The greeting reading does not arise.\n\nThe whole title as a standalone question is unattested. The es is the app's own.",
+     "evidence": "Jojajovai all.tsv:\n- l.2768 «…ohechauka mba'éichapa ojeporu bono…» (mostró cómo se usa la plata de los bonos);\n- l.5000 «…ohecha haguã mba'éichapa ojeporu pytyvõ…»;\n- 14 Jojajovai lines with «mba'éichapa oje(i)p[ou]ru» in all.\n\nGuarani Wikipedia, gnwiki.txt l.4445: «…odependévo mba'éichapa ojeporu».\n\nMEC Priorización 2021, 2.º ciclo item 15, 5.º grado (PDF p. 46; priorizacion-2021.txt l.1923ff.): «Oikũmby omoñe'ẽva he'ihápe mba'éichapa ohugava'erã, mba'éichapa oiporuva'erã tembiporu ogapypegua…»."
+    },
+    {
+     "where": "g3-u2",
+     "gn": "Mombe'u",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Attested as the noun «relato, cuento» and as a heading, and the audit refuted replacing it (g242, g339). Keep it.\n\nFor the record, the MEC's Guarani table and the Secretaría de Políticas Lingüísticas use mombe'urã for «cuento/relato», in the triad «mombe'urã, ñe'ẽpoty ha mombe'ugua'u». «Mombe'urã» is therefore the school term a teacher may prefer. «Mombe'u» is still correct, and it is the app's title.\n\nThe es is plain Paraguayan Spanish, and the syllables are right.",
+     "evidence": "Jojajovai all.tsv:\n- l.13030 «Peteĩ mombe'u ymaiteguarépe ndaje…»;\n- l.18554 «MOMBE'U MBYKY JEHAI GUARANÍME ÑEHA'Ã…» (concurso de cuentos cortos);\n- l.18387 «MOMBE'U MBYKY, YPYKUÉRA MÉXICO PEGUA ÑE'ẼME» = «CUENTOS INDÍGENAS MEXICANOS…».\n\nGuarani Wikipedia, gnwiki.txt l.1700: the section «=== Mombe'u ===» lists Jorge Amado's stories.\n\nMombe'urã:\n- Priorización 2.º ciclo item 14 (PDF p. 46) «Oikũmby mombe'urã térã ñe'ẽpoty…»;\n- item 22 (PDF p. 47) «Omombe'ujey ohaikuévo mombe'urã, ñe'ẽpoty ha mombe'ugua'u…»;\n- Jojajovai l.18102 [SPL] «mombe'urã, mitã ha kakuaaápe g̃uarã» = «cuentos infantiles, cuentos para adultos».\n\nCounts: mombe'urã 52 lines; mombe'u 71 lines."
+    },
+    {
+     "where": "g3-u3",
+     "gn": "Pundiekõi",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible but narrowly attested. It is grammar metalanguage, not a word coined by the app: it is found in Galeano Olivera's spelling lesson and in one Wikipedia table.\n\nCorrection to the draft's doubt: the Academia's term IS in the local corpora. The SPL's summary of the ALG's Reglas Ortográficas has «Pundie itaipukõiva ojerereko peteĩ taipu añóramo.» (Jojajovai l.19283).\n\nBoth terms are technical. Pundiekõi is the one that works as a title:\n- three syllables;\n- it pairs with 2.º grado's «Pundie» and the app's «Achegety»;\n- the es names the letters.\n\nThe doubt for a teacher to settle: a teacher not trained at the Ateneo may know only «digramas», the MEC's Spanish word. The syllables are right: the same author lists «ie (ne / ndie)» among the vowel groups (gnwiki l.9116). The es is plain Spanish.",
+     "evidence": "Guarani Wikipedia, gnwiki.txt:\n- l.23 «5.4) Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año. Pundiekõi ñamoñe'ẽpehẽva'erã pu'ae térã pu'aekuéra hapykuerigua ndive.»;\n- l.11936 table heading «Pu'ae puku pundiekõi»;\n- l.9116 «ie (ne / ndie)».\n\nJojajovai all.tsv l.19283 [spl]: «Pundie itaipukõiva ojerereko peteĩ taipu añóramo.» = «Los dígrafos o letras bilíteras representan un solo fonema.», under the heading «GUARANI ÑE'Ẽ JEHAIRÃ MBOJOJAHAKUÉRA» = «LAS REGLAS ORTOGRÁFICAS DEL GUARANÍ» (l.19276).\n\nMEC planning guide, 3.º grado: weeks 12 and 19, «Digramas» and «Digramas nasales» (pp. 67, 69).\n\nA web search for «pundiekõi» found nothing."
+    },
+    {
+     "where": "g3-u4",
+     "gn": "Che ára",
+     "verdict": "fix",
+     "confidence": "medium",
+     "fix": "Ko'ẽ guive pyhare peve",
+     "reason": "Grammatical, but in Guarani-original texts a possessed ára mostly means «one's special day», «one's time» or «one's lifespan». So «Che ára» invites the reading «mi día especial» or «mi tiempo». The «mi día» sense appears only in two translated lines of the anlp set (Jojajovai l.22950, l.28988). The app's 'ára' picture, a sun over a cloud, also reads as «weather» (ára porã).\n\n«Ko'ẽ guive pyhare peve» («de la mañana a la noche») avoids that:\n- It is idiomatic and attested.\n- It uses words the child knows: ko'ẽ from «Ko'ẽ porã» and the picture 'ko'ẽ', and pyhare.\n- It is the unit's own frame in the MEC: «a la mañana, a la tarde y a la noche», which the MEC's Guarani table says as «pyhareve, ka'aru ha pyharekue».\n\nFour words is fine for a unit title: 4.º grado already has «Mba'e porã ha mba'e vai». If brevity wins, «Che ára» can stay; it is not wrong, and the es explains it.\n\nThe es is unchanged and syl stays []. With the fix the title is attested.",
+     "evidence": "Possessed ára as a special day, a time or a lifespan:\n- gnwiki.txt l.4619, a poem «CHE MBO'EHÁRA»: «Oguahẽvo nde ára hory che korasõ»;\n- gnwiki l.5048: «che ára reñói ha che ára mano»;\n- gnwiki l.5999 and l.7010: «nde ára paha»;\n- Jojajovai l.20044: «PÑS oguerovy'a hi'ára» = «SPL celebra su aniversario»;\n- Jojajovai l.28783: «Nde ára ojupive…» = «Tu tiempo sigue aumentando…»;\n- Tatoeba l.950: «Aikuaa hepyiteha nde ára» = «I know your time is valuable».\n\n«Mi día»: Jojajovai l.22950 «Upéva che ára.», l.28988 «Mba'etekópa nde ára?» (both anlp).\n\nThe fix:\n- gnwiki l.15947: «…omba'apoha ko'ẽ guive pyhare peve hogayguakuérandi»;\n- Jojajovai l.10992 [abc]: «…ome'ẽ hekove ko'ẽ guive pyhare peve…».\n\nMEC:\n- planning guide 3.º grado week 14 (p. 68);\n- Priorización 2.º ciclo item 9, 4.º grado (PDF p. 46): «He'i mba'épa ojapo hógape pyhareve, ka'aru ha pyharekue.»\n\nThe app: tools/art/pics.js l.601 «ára (day): a sunny day — sun over a cloud in a blue sky»."
+    },
+    {
+     "where": "g3-u5",
+     "gn": "Mombe'ugua'u",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, current and the MEC's own word for «leyenda». The one-word spelling dominates: 86 corpus lines, against 5 for «mombe'u gua'u». It is the app's existing title. The es is clear, plain Spanish, and the syllables are right.",
+     "evidence": "MEC Priorización 2021, 2.º ciclo item 22, 5.º and 6.º grado (PDF p. 47): «Omombe'ujey ohaikuévo mombe'urã, ñe'ẽpoty ha mombe'ugua'u omoñe'ẽva térã ohendúva.».\n\nJojajovai all.tsv l.18102 [SPL]: «…kũjererã, mombe'ugua'u…» = «…trabalenguas, mitos, leyendas…».\n\nGuarani Wikipedia: 79 lines, including the category «Mombe'ugua'ukuéra guarani» (gnwiki l.7010)."
+    },
+    {
+     "where": "g3-u6",
+     "gn": "Ñe'ẽpoty ha maravichu",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Attested, natural and neither loan-heavy nor purist.\n\n- ñe'ẽpoty is the MEC's word for poesía (186 lines, against 29 for ñe'ẽyvoty).\n- maravichu is the everyday noun for a riddle. Common Voice uses it as a noun: a riddle one throws or knows, and whose answer one tells. The SPL lists it among the genres.\n- Galeano Olivera calls the genre «ñe'ẽñemiguerojera», with «maravichu maravichu» as its opening formula. That is the purist option: long and rare.\n\nmaravichu began as a borrowing of the Spanish riddle opener, but it is the settled Guarani word, so it is not «needlessly Spanish». Descriptions appear only in the es, which is fine.",
+     "evidence": "MEC Priorización 2.º ciclo (PDF p. 46):\n- item 11 «He'ijey kũjererã, ñe'ẽpoty, purahéi ha hetave mba'e»;\n- item 14 «…mombe'urã térã ñe'ẽpoty…».\n\nJojajovai all.tsv l.18102 [SPL]: «…ñe'ẽyvoty, ñe'ẽnga, maravichu, kũjererã…» = «…poesías, dichos populares, adivinanzas, trabalenguas…».\n\nCommon Voice norm.txt:\n- l.702 «…mba'épa pe maravichu oitýva chéve…»;\n- l.851 «Ere oréve ne maravichu ñembohovái.»;\n- l.2142 «Kuña oikuaáva maravichu…»;\n- l.3712 «Peity chupe pene maravichu.»;\n- l.2228 «Maravichu, maravichu, mba'émotepa.».\n\nGuarani Wikipedia, gnwiki.txt l.7988 and l.13100: «Ñe'ẽñemiguerojera (adivinanza) niko ñe'ẽporandu oñepyrũva maravichu maravichúpe…»."
+    },
+    {
+     "where": "place-title",
+     "gn": "Moõpa oĩ?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested as a whole, in direct speech and as a heading. It is also in the MEC's own Guarani. It is the everyday question, short and easy to hear. moõpa is far more common than mamópa (85 lines against 21). The es is natural.",
+     "evidence": "- Common Voice norm.txt l.2612 «Moõpa oĩ.».\n- Guarani Wikipedia, gnwiki.txt l.8168: the section heading «== Moõpa oĩ ==»; l.9110, a folk tale: «“Moõpa oĩ hyrurã”, he'i chupe ñemuha jára.».\n- Jojajovai all.tsv l.28422 «…ahecha moõpa oĩ Ramona…» = «…descubro dónde está Ramona…»; l.28424.\n- MEC Priorización 2.º ciclo item 8, 5.º grado (PDF p. 46; priorizacion-2021.txt l.1901): «Ombojoavy imaitei ohechakuaávo máva ndivépa oñe'ẽ ha moõpa oĩ hikuái.»"
+    },
+    {
+     "where": "place-ask",
+     "gn": "Ehendu ha eiporavo",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is the app's own instruction (GAMES.pick) and it says exactly what the child does. eiporavo is the MEC's and the SPL's imperative for «elegí». «Ehendu ha» + a second imperative is a natural frame. The line has no clip yet ('u:' keys), so oral nights need one.",
+     "evidence": "MEC 5.º grado bilingual guide (mec-text/88065dde…, l.2319): «Eiporavo mbohovái oĩporãva. Elige la respuesta correcta.»\n\nJojajovai all.tsv:\n- l.14022 «Eiporavo peteĩva Paraguái ñe'ẽtee» = «Elija una de las lenguas oficiales»;\n- l.14023 «Eiporavo peteĩ ñe'ẽ».\n\nTatoeba grn.csv l.374: «Ehendu ha ekirirĩ!» = «Listen quietly!».\n\nThe app: main:project/tp-course.js l.222."
+    },
+    {
+     "where": "order-title",
+     "gn": "Mba'épa ojehu raẽ?",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible but unattested as a whole; both parts are attested.\n- «Mba'épa ojehu?» is the usual «¿Qué pasó?»/«¿Qué pasa?». It appears as a direct question and covers past events with no tense mark.\n- raẽ is «primero» in sequences, the same way as the app's «Ehendu raẽ».\n\nNatural and short. raẽ can also mean «por ahora», but over pictures of a story to be ordered, «first» is the only sensible reading. If the past must show: «Mba'épa ojehúkuri raẽ?». The es is natural.",
+     "evidence": "Guarani Wikipedia, gnwiki.txt:\n- l.16463 «*Mba'épa ojehu? *Mávape ojehu? *Mba'éichapa ojehu?…»;\n- raẽ: l.3248 «ñambopupu raẽ y, ha upéi japoi pype ñande avati»; l.12677 «ojejapo kuajara raẽ ha upéi pe kesu»; l.8735 «…oguahẽ raẽ».\n\nCommon Voice norm.txt: l.2414 «Mba'épa ojehu ndéve»; l.3976 «Reikuaápa mba'épa ojehu chéve kueheambue.».\n\nTatoeba grn.csv l.297.\n\nThe app: main:project/Say.dc.html l.315 «Ehendu raẽ»."
+    },
+    {
+     "where": "order-ask",
+     "gn": "Emohenda umi ta'ãnga",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible and in MEC style: the MEC's bilingual guide uses the same frame for re-ordering cards. mohenda is broad: in news text it also means «establecer, ubicar, regular». Under the title «Mba'épa ojehu raẽ?» and over the pictures, though, the sequence reading is clear.\n\nOn ta'ãnga:\n- The child has not met it in the app, but it is a common school word.\n- Its spelling follows the ALG accent rule. Whole-word counts are 180 lines for ta'ãnga and 274 for ta'anga. The draft's 1,545 and 678 must have counted substrings.\n\n«umi ta'ãnga» is attested in 25 lines. The instruction is a bare imperative like the app's others. The es «Ordená» is correct Paraguayan voseo and matches the Guarani.",
+     "evidence": "MEC 5.º grado bilingual guide (mec-text/88065dde…, l.1401): «Emohenda jey umi kuatia'atã'i tysýipe…» = «Reordena las tarjetas en línea…».\n\nJojajovai all.tsv:\n- l.14322 [libro_gn] «Emohenda» = «Ordenar»;\n- l.1522 «…omohenda porã límite urbano» = «…regulariza sus límites urbanos» (the broad sense).\n\nMEC Priorización 2.º ciclo item 10 (PDF p. 46): «Omohenda porã pe he'íva…».\n\nCommon Voice norm.txt l.5086: «…ohechaukákuri chupe peteĩ ta'ãnga»."
+    },
+    {
+     "where": "order-predict",
+     "gn": "Mba'épa ojehúta?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, embedded in other sentences; it is the natural way to ask «¿Qué va a pasar?», and it is short and easy to hear. It is exactly the MEC's anticipation question asked before a text (planning guide week 1). The es is natural.",
+     "evidence": "Tatoeba grn.csv l.250: «Avave ndoikuaái mba'épa ojehúta chupe ko'ẽrõ.».\n\nGuarani Wikipedia, gnwiki.txt l.13388: «…jaikuaa porã hag̃ua mba'épa ojehúta…».\n\nCommon Voice norm.txt l.2730: «Ndaikuaái mba'épa ojehúkuri chéve» (the same frame)."
+    },
+    {
+     "where": "tip-y",
+     "gn": "y",
+     "verdict": "fix",
+     "confidence": "medium",
+     "esFix": "La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra y, «agua».",
+     "reason": "The content is true and simple, but the last clause is hard to read. In «Suena entre la i y la u, como en y, «agua»» the letter y appears three times in two roles: the Spanish conjunction, then the Guarani word. A grown-up can read «como en y» as «like in and». «como en la palabra y» removes that; nothing else changes.\n\nThe facts:\n- y is one of the six oral vowels.\n- The lip and tongue description is the plain form of a close central unrounded vowel.\n- Rightly, the tip avoids the folk descriptions «gutural» and «como la ü alemana» (logos.it, per a search summary). The ü comparison is wrong, since ü is rounded.\n\nThe voseo «llevá» is right. The example word has a clip (w:y).",
+     "evidence": "Guarani Wikipedia, gnwiki.txt l.23 (Galeano Olivera): «Poteĩ (6) pu'ae jurugua: a – e – i – o – u – y».\n\nWeb search summaries only: en.wikibooks Guarani/Orthography and pronunciation (close to the i of «bit», with some u-like articulation); logos.it/corso_gn/02.htm («vocal débil central oral… sonido gutural… parecido a la ü alemana»)."
+    },
+    {
+     "where": "tip-nasal",
+     "gn": "pytã",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "True and simple. Saying «tilde nasal (~)» is a good choice: in Paraguayan school Spanish «la tilde» is the written accent, and the MEC names «la tilde y la marca de nasalidad» as two things. The six nasal vowels match the alphabet. pytã is a first-grade word with a clip. The Spanish is natural. The syllables are right.",
+     "evidence": "- Guarani Wikipedia, gnwiki.txt l.23: «Poteĩ pu'ae tĩgua: ã – ẽ – ĩ – õ – ũ – ỹ», and the pair «Pytu = Haimete ñandepytupa / Pytũ = Ore róga iñipytũmba».\n- MEC Priorización item 20, 2.º and 3.º grado (PDF p. 28): «La tilde y la marca de nasalidad».\n- __tpVoiced has «w:pytã»."
+    },
+    {
+     "where": "tip-puso",
+     "gn": "mandi'o",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "True and simple. The puso is a letter of the alphabet, a consonant made in the throat, and it is written only between two vowels. «Un cortecito en la voz» is the app's own phrase. mandi'o is a good example because Spanish «mandioca» runs «dio» together. The Spanish is natural, and the syllables are right.",
+     "evidence": "Guarani Wikipedia, gnwiki.txt l.23: «Puso ha'e avei peteĩ pundie. Ichupe oñembohéra pundie hay'opy'agua. Puso jaipuruva'erã mokõi pu'ae pa'ũme año.» It also lists 33 letters, including «' (puso)».\n\n__tpVoiced has «w:mandi'o»."
+    },
+    {
+     "where": "tip-jh",
+     "gn": "jagua",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "True for Paraguayan Guarani and simple, with honest approximations (casi). On the j:\n- Its sound is [dʒ], sometimes [ɟ]/[ʝ], close to the y of Paraguayan «yo».\n- Older spelling wrote it ⟨y⟩, and the app itself glosses jaguarete as «yaguareté».\n\nOn the h: it is [h], for some speakers [x], so «jota suave» fits the Paraguayan jota. «Yaguá» and «jaijá» carry an accent that rightly shows final stress.\n\nThe pronunciation sources were read only as search summaries, hence medium confidence. The Spanish is natural, the syllables are right, and jagua and haiha both have clips.",
+     "evidence": "Search summaries:\n- Wikipedia «Guarani alphabet»: j [dʒ], written ⟨y⟩ in older works; h [h], varying with Spanish [x] for some speakers;\n- polyglotclub: j «a y-like occlusive», h «raspy, like the j in jalapeño».\n\nGuarani Wikipedia, gnwiki.txt l.23: «J = jagua», «H = heta».\n\nThe app: main:project/tp-grades.js l.173 w('jaguarete', 'yaguareté'); __tpVoiced has «w:jagua» and «w:haiha»."
+    }
+   ],
+   "general": "I read main @ ffdbaae through git show only and changed nothing in the repository. My scratch files are in scratchpad/gn6/lens-usage/: copies of the main files, plus tools/cg.py and tools/kw.py, which search the corpora after normalising NFC, puso variants and the circumflex nasals of Jojajovai's all.tsv. Corpus line numbers are those of dl-jojajovai/all.tsv (allnorm.tsv has the same lines), dl-gnwiki/gnwiki.txt, dl-cv-gn/norm.txt and sources/dl-biling/grn.csv.\n\n**Results:** 14 strings ok, 3 Guarani fixes, 1 Spanish fix.\n\n**1. The main finding: ordinal word order (g1-grade-card, g1-grade-a).**\n- Galeano Olivera's grammar on Guarani Wikipedia (gnwiki l.5711) uses this very sentence as its example. It lists «Mbohapyha mbo'esyrýpe aime» as what one cannot say, and «Mbo'esyry mbohapyhápe aime» as the correct form. Natural sentences and the mbo'esyry lines (16 against 5) agree with it.\n- Fix: «Aime mbo'esyry peteĩhápe», attested in Jojajovai l.16326. The answer then cannot take a slot, so it is the 1.º grado line.\n- Outside this job, no change made: __tpMeta names every grade ordinal-first («Peteĩha mbo'esyry» … «Porundyha mbo'esyry»), the order that grammar rejects. Usage is mixed (gnwiki l.3050, l.11960; a search snippet of the MEC 7.º grado program has «pokõiha mbo'esyrýpe»). A Guarani teacher should decide; if __tpMeta changes, the ready-step names may need __tpRenamed.\n- Left to the spelling lens: after peteĩha the corpora write -me more often (peteĩháme 102 lines, peteĩhápe 30).\n\n**2. Che ára → Ko'ẽ guive pyhare peve (medium confidence).** In Guarani-original texts, a possessed ára mostly means one's special day, one's time or one's lifespan. «Che ára» can stay if brevity matters.\n\n**3. Corrections to the draft's notes:**\n- «pundie itaipukõiva» IS in the local corpora: Jojajovai l.19283, the SPL's summary of the ALG's orthographic rules.\n- Some counts look like substring counts. Whole-word line counts:\n  - ta'ãnga 180, ta'anga 274;\n  - moõpa 85, mamópa 21;\n  - mombe'ugua'u 86, mombe'u gua'u 5;\n  - ñe'ẽpoty 186, ñe'ẽyvoty 29;\n  - maravichu 14.\n\n**4. A strong usage source the drafts did not use:** the MEC's own Guarani-language table, Priorización 2021, 2.º ciclo (PDF pp. 45–47; priorizacion-2021.txt l.1854–1985). It attests:\n- «Ko mbo'esyrýpe»;\n- «moõpa oĩ hikuái»;\n- «mba'éichapa oiporuva'erã tembiporu ogapypegua»;\n- «He'i mba'épa ojapo hógape pyhareve, ka'aru ha pyharekue»;\n- «Omohenda porã pe he'íva»;\n- «He'ijey kũjererã, ñe'ẽpoty, purahéi»;\n- «mombe'urã, ñe'ẽpoty ha mombe'ugua'u». The MEC writes mombe'urã for «cuento». I kept «Mombe'u», since the audit refuted the change and it is a correct noun, but a teacher may prefer mombe'urã.\n\n**5. Not reachable from this session:** dspacereva.conacyt.gov.py (the MEC's 7.º–9.º grado Guarani programs) and www.abc.com.py (ABC Escolar Guarani pages). Both have to be allowed in the session's network settings to be read; what I say of them comes from search snippets only.\n\n**6. Clips:** none of the new Guarani strings has one, including «Ehendu ha eiporavo». The tip words y, pytã, mandi'o and jagua have clips, and so does haiha."
+  }
+ ],
+ "final": {
+  "items": [
+   {
+    "id": "g1-grade-card",
+    "gn": "Aime mbo'esyry peteĩhápe",
+    "es": "Estoy en primer grado",
+    "pic": "mbo'ehao",
+    "syl": [],
+    "note": "syl: []. pic: mbo'ehao. The card of 1.º grado unit 1, night 2 «Che réra», after «Aguereko poteĩ ary»: w(\"Aime mbo'esyry peteĩhápe\", 'Estoy en primer grado', \"mbo'ehao\"). Like that card, it has a capital and no final period. aime is the first person of oĩ, «estar (en un lugar)»: Tatoeba grn.csv l.263 «Aime kuatiarogue mbohapýpe.» = «I'm on page three», the same frame (aime + noun + number + -pe); Jojajovai l.13399 «ko árape aime che rógape» = «hoy estoy en mi casa». Word order, changed after the verification: the ordinal goes after the noun and takes the -pe. Galeano Olivera's grammar of fixed word order (Guarani Wikipedia l.5711, Ateneo de Lengua y Cultura Guaraní) uses this very sentence: «Ja'ekuaa: … Mbo'esyry mbohapyhápe aime» (correct) against «Ndaja'ekuaái: … Mbohapyha mbo'esyrýpe aime» (wrong), because the ordinal is the one determiner placed after the noun; the same author writes «Mbo'esyry peteĩha» (l.12527). The phrase is attested: Jojajovai l.16326 «…mitã ha mitãkuña oikéva mbo'esyry peteĩhápe…» (the children who enter first grade). With mbo'esyry the corpora put the noun first in about 16 lines against 5; the SPL writes «Mbojojaha peteĩha.» = «Primera regla.» (Jojajovai l.19277) and the MEC's Guía alimentaria «Mbo'esyry mokõiha». The ordinal -ha is tonic, so before the atonic -pe it takes the acute: peteĩhápe, like Galeano's mbohapyhápe. -pe, not -me: the stressed syllable ha is oral, and l.16326 has -pe (see doubts). The app's grade name in __tpMeta, «Peteĩha mbo'esyry», keeps the other order (outside this job; see notes). MEC: Priorización, 1.º grado item 5 (PDF p. 26), «Comprende el significado de preguntas acerca de los datos personales: nombre, edad y grado»; planning guide, 1.º grado week 5 (p. 52), «Presentación de un diálogo entre dos personas». Needs a new clip, w:aime mbo'esyry peteĩhápe, which the answer line shares."
+   },
+   {
+    "id": "g1-grade-q",
+    "gn": "Mba'e mbo'esyrýpepa reime?",
+    "es": "¿En qué grado estás?",
+    "who": "mborevi",
+    "syl": [],
+    "note": "syl: []. who: 'mborevi'. A say line after «Aguereko … ary.», so the night's say list runs: «Che réra…», «Mboy arýpa reguereko?», «Aguereko … ary.», this question, and the child's answer «Aime mbo'esyry peteĩhápe.». mba'e + noun + postposition + -pa asks «en qué (noun)», and -pa closes the asked phrase, as in the night's «Mboy arýpa reguereko?»: Jojajovai l.28272 «Avave ndoikuaái mba'e ógapepa oho.» = «Nadie sabía a cuál casa iban»; Common Voice l.5247 «mba'e yvýrepa reime»; reime with school: Common Voice l.2290 «Mba'e aravorã reimeva'erã mbo'ehaópe.». -pe and -pa are both atonic, so the acute stays on ý; the MEC writes «Ko mbo'esyrýpe» (Priorización, 2.º ciclo Guarani table, PDF p. 45). The question ends on reime: the child turns re- into a- (aime), as reguereko becomes aguereko, and hears mbo'esyry, the noun of the answer. It has no ordinal, so the word-order change of the card and the answer leaves it as it was; all three lenses passed it. Both drafts gave this form. Needs a new clip."
+   },
+   {
+    "id": "g1-grade-a",
+    "gn": "Aime mbo'esyry peteĩhápe.",
+    "es": "Estoy en primer grado.",
+    "syl": [],
+    "note": "syl: []. The child's say line, now without a slot (changed after the verification). With the noun first (see g1-grade-card), -pe falls on the ordinal (mbo'esyry peteĩhápe, mokõihápe, mbohapyhápe), so a slot would split a word or bring back the order the grammar marks as wrong; by the job's rule the answer is then the 1.º grado line. It is the card plus a final period, so the child can copy it, and C.fold (tp-course.js) drops the final period, so the card and the answer share one clip, w:aime mbo'esyry peteĩhápe. It also spares a six-year-old an ordinal the app never teaches (1.º grado unit 6 teaches the cardinals). MEC: Priorización 2.º and 3.º grado item 5 (PDF p. 26), «responde sobre sus datos personales: nombre, edad y grado»; Programa de estudio 2.º grado, L2 (p. 57), «Pide y da informaciones personales: nombres, edad, grado…». Later grades can repeat the dialogue with mokõihápe and mbohapyhápe."
+   },
+   {
+    "id": "g3-u1",
+    "gn": "Mba'éichapa ojeporu?",
+    "es": "Instrucciones: usar objetos y aparatos",
+    "syl": [],
+    "note": "syl: []. Fills soon(1, '', …) of 3.º grado. «¿Cómo se usa?»: a question title, like 2.º grado's «Moõpa?» and 1.º grado's «Ikatúpa?»; both drafts gave it. mba'éicha «cómo» + -pa + ojeporu, the impersonal je- form of poru, the verb of the app's «Eiporu che haiha» and «Ikatúpa aiporu nde haiha?»; Mba'éichapa keeps the «cómo» it has in «Mba'éichapa nde réra?». Attested as an embedded question: Jojajovai l.28299 «Ndaikuaái mba'éichapa ojeporuva'erã upe mba'e.» = «No sé cómo se suponía que debía usar el artilugio»; l.2768 «…ohechauka mba'éichapa ojeporu bono…» (mostró cómo se usa la plata de los bonos) and l.5000. The MEC's own Guarani for the same capacity in 5.º grado uses the same two words: Priorización, 2.º ciclo Guarani table, item 15 (PDF p. 46), «…mba'éichapa oiporuva'erã tembiporu ogapypegua…». The es is the app's own, word for word: MEC.md records it among the outlined units retitled to match the program. MEC 3.º grado: planning guide week E (p. 64), «Nombre de electrodomésticos. Instrucciones de manipulaciones»; Priorización item 3 (PDF p. 26), «…manipular objetos y electrodomésticos…». A noun title would be «Tembiporu», objects of use (Jojajovai l.4967 «umi electrodoméstico ha tembiporu» = «sus electrodomésticos y demás enseres»)."
+   },
+   {
+    "id": "g3-u2",
+    "gn": "Mombe'u",
+    "es": "Cuentos y fábulas: quién, dónde, cuándo y qué pasó",
+    "syl": [
+     "Mo",
+     "mbe",
+     "'u"
+    ],
+    "note": "syl: [\"Mo\", \"mbe\", \"'u\"]. mb is one letter; the puso begins its syllable. The app's title, kept: the audit refuted the proposals to change it to «Mombe'urã» (docs/guarani-audit.json g242, and g339 for the story), and its g260 calls «Mombe'u» with «Cuentos y fábulas» correct. The MEC's Guarani table writes mombe'urã for «cuento» (see doubts). The es keeps the app's «Cuentos y fábulas» and adds, in plain words, what the MEC asks for in 3.º grado: Priorización item 11 (PDF p. 27) and planning guide week 11 (p. 67), «Analiza un texto narrativo considerando personajes, acciones, lugar y tiempo»; item 6 (PDF p. 27) and week 6 (p. 66), «Secuencia los hechos ocurridos en textos leídos». The other draft's es, «Cuentos y fábulas: el orden de los hechos, los personajes, el lugar y el tiempo», says the same in the MEC's terms, but at 79 characters it is far longer than the app's unit descriptions (47 at most today; this one has 50)."
+   },
+   {
+    "id": "g3-u3",
+    "gn": "Pundiekõi",
+    "es": "Las letras dobles mb, nd, ng, nt y rr, y la g̃",
+    "syl": [
+     "Pu",
+     "ndie",
+     "kõi"
+    ],
+    "note": "syl: [\"Pu\", \"ndie\", \"kõi\"]. pundie «consonante» (2.º grado's unit title «Pundie») + kõi «par»: the Guarani name for the digraphs in Guarani Wikipedia's spelling lesson by David Galeano Olivera (gnwiki l.23): «Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año. Pundiekõi ñamoñe'ẽpehẽva'erã pu'ae térã pu'aekuéra hapykuerigua ndive. Nañamboja'óiva'erã pundiekõi araka'eve», that is, each one is a single letter, goes with the vowel or vowels after it and is never split, which is the app's own syllable rule. The Academia's rules, as the SPL sums them up, call the digraphs «pundie itaipukõiva» (Jojajovai l.19283, «Pundie itaipukõiva ojerereko peteĩ taipu añóramo.» = «Los dígrafos o letras bilíteras representan un solo fonema.»): the same idea, but too long for a title. Syllables: the same author's article on vowel groups, «Pu'ae aty guaraníme» (gnwiki l.9116), counts ie as a diphthong, with the example «ne / ndie», and õi as in «mo / kõi» (the app's mo·kõi). So Pu·ndie·kõi; the other draft's Pu·ndi·e·kõi is not used. The es calls them «letras dobles», as MEC.md calls them «double letters», and names g̃ apart because it is one letter, not a digraph (g + U+0303, as in the app); Galeano's list also has ch, which stays in 2.º grado. MEC 3.º grado: planning guide week 12, «Digramas» (p. 67), and week 19, «Digramas nasales» (p. 69)."
+   },
+   {
+    "id": "g3-u4",
+    "gn": "Che ára",
+    "es": "Mi día: saludos, lo que hago, quiero y necesito",
+    "syl": [],
+    "note": "syl: []. «Mi día», built like «Che rete», «Che róga» and «Che mbo'ehao»; ára means «día», as in the app's picture 'ára' (a sunny day, tools/art/pics.js). Attested: Jojajovai l.22950 «Upéva che ára.» = «…y ese fue mi día»; l.28988 «Mba'etekópa nde ára?» = «¿Cómo va tu día?». ára is not a t-/r-/h- noun: che ára, nde ára, hi'ára (Galeano Olivera, gnwiki l.12527). Kept after the verification: the spelling lens (high) and the meaning lens (medium) passed it; the usage lens proposed «Ko'ẽ guive pyhare peve» with medium confidence, because a possessed ára often means one's special day or one's time (see doubts). That form is attested too (gnwiki l.9110, l.15947; Jojajovai l.10992) and uses words the child knows, but it has four words. MEC 3.º grado: planning guide week 4 (p. 65), «El saludo en diferentes tiempos del día» (with the song «Mba'éichapa»); week 14 (p. 68) and Priorización item 14 (PDF p. 27), «Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche»; week 16 (p. 68) and item 16 (PDF p. 28), «Comunica sus deseos y necesidades en situaciones sociales cotidianas»."
+   },
+   {
+    "id": "g3-u5",
+    "gn": "Mombe'ugua'u",
+    "es": "Leyendas, también las del cielo guaraní",
+    "syl": [
+     "Mo",
+     "mbe",
+     "'u",
+     "gua",
+     "'u"
+    ],
+    "note": "syl: [\"Mo\", \"mbe\", \"'u\", \"gua\", \"'u\"]. gua is one syllable, as in the app's ry·gua·su (gnwiki l.9116 «ua (o / gua / ta)»); each puso begins its syllable. The app's title, kept; today it is unit 3 and it moves to unit 5, and its es grows from «Leyendas». mombe'u + gua'u = «leyenda», written as one word: about 100 corpus lines, against 5 for «mombe'u gua'u». The SPL's genre list (Jojajovai l.18102) has it where its Spanish says «…mitos, leyendas…», and the MEC's Guarani table writes «mombe'urã, ñe'ẽpoty ha mombe'ugua'u» (Priorización, 2.º ciclo item 22, PDF p. 47). Priorización item 7 (PDF p. 27) lists «leyendas» among the texts heard or read in every grade of the cycle. 5.º grado's unit «Mborevi Rape» stays the longer study of the sky legends."
+   },
+   {
+    "id": "g3-u6",
+    "gn": "Ñe'ẽpoty ha maravichu",
+    "es": "Poesías, adivinanzas y descripciones",
+    "syl": [],
+    "note": "syl: []. ñe'ẽpoty «poesía» is kept from today's unit 4 title «Ñe'ẽpoty ha purahéi» and from 5.º grado's «Ñe'ẽpoty» (about 195 corpus lines, against about 40 for ñe'ẽyvoty; the MEC's Guarani table writes ñe'ẽpoty, Priorización PDF p. 46); the songs now belong to 2.º grado unit 6, «Purahéi ha kũjererã». maravichu «adivinanza»: Jojajovai l.18102 (Secretaría de Políticas Lingüísticas) «…ñe'ẽyvoty, ñe'ẽnga, maravichu, kũjererã, mombe'ugua'u…» = «…poesías, dichos populares, adivinanzas, trabalenguas, mitos, leyendas…» (kũjererã is the app's own word for trabalenguas); Common Voice l.851 «Ere oréve ne maravichu ñembohovái.» and l.2228 «Maravichu, maravichu, mba'émotepa.», the riddle's opening; Guarani Wikipedia l.7988 «Ñe'ẽñemiguerojera (adivinanza) niko ñe'ẽporandu oñepyrũva maravichu maravichúpe…», whose acute before -pe confirms the final stress. Feliciano Acosta's book of Guarani riddles at the Biblioteca Nacional del Paraguay is «Maravichu, maravichu» (search result). Descriptions are named only in the es, as 2.º grado's «Purahéi ha kũjererã» · «Canciones, rimas y trabalenguas» names rhymes only in its es. MEC 3.º grado: Priorización item 17 (PDF p. 28), «Redacta esquelas, tarjetas, adivinanzas, poemas, acrósticos, diálogos, descripciones…»; planning guide week 7 (p. 66, «Rimas y poesías») and weeks 17 and 22 (pp. 68, 70, «Descripción»). Both drafts gave this title."
+   },
+   {
+    "id": "place-title",
+    "gn": "Moõpa oĩ?",
+    "es": "¿Dónde está?",
+    "syl": [],
+    "note": "syl: []. moõ «dónde» + the atonic -pa: the stressed õ is nasal, so it takes no acute, as in 2.º grado's title «Moõpa?»; oĩ «está» is the verb of the story's «Yvágape oĩ avei Mborevi Rape». Attested whole: Common Voice l.2612 «Moõpa oĩ.»; Guarani Wikipedia l.8168, the heading «Moõpa oĩ»; also Common Voice l.1027 «Ha nde chipa kavurépa moõ oĩ.» and the MEC's own Guarani table, «…ha moõpa oĩ hikuái» (Priorización, 2.º ciclo item 8, PDF p. 46). moõpa has 85 corpus lines, against 21 for mamópa. It is a different string from Pick's title, so the two games keep different names on tonight's list. MEC: Priorización item 3 (PDF p. 26), «…ubicarlos en un lugar determinado…»; Programa de estudio 2.º grado, L2 (p. 56), «Ubica objetos con relación a la persona que habla»; planning guide 1.º grado week E (p. 51), «Presentación de elementos que nos indiquen cercanía y lejanía»."
+   },
+   {
+    "id": "place-ask",
+    "gn": "Ehendu ha eiporavo",
+    "es": "Escuchá y elegí",
+    "syl": [],
+    "note": "syl: []. Reused unchanged from the app (GAMES.pick, tp-course.js l.222): the child hears where something is and taps the scene that shows it, which is exactly «listen and choose». Here it is the instruction inside the game, whose title is «Moõpa oĩ?». The MEC's bilingual 5.º grado guide uses the same verb: «Eiporavo mbohovái oĩporãva. Elige la respuesta correcta.» (88065dde-5G_GD_TOMO_A…, l.2319). For a round with written sentences on readers' nights, the app's «Emoñe'ẽ ha eiporavo» / «Leé y elegí» (GAMES.read) fits instead. No game title or instruction has a clip today (__tpVoiced holds word, story and five interface lines); a game played by ear (Preescolar, 1.º grado L2) needs one for this line."
+   },
+   {
+    "id": "order-title",
+    "gn": "Mba'épa ojehu raẽ?",
+    "es": "¿Qué pasó primero?",
+    "syl": [],
+    "note": "syl: []. «Mba'épa ojehu?» is the usual «¿Qué pasó?»: Guarani Wikipedia l.16463 gives it first among the questions a news story answers («Mba'épa ojehu? Mávape ojehu?…»); Jojajovai l.26305 «…ojekuaáta mba'épa ojehu.» = «…saber qué fue lo que pasó»; Tatoeba l.297 and Common Voice l.3976 use it for past events with no tense mark. raẽ «primero» is the app's own word (the Say game's «Ehendu raẽ», escuchá primero, Say.dc.html l.315) and goes after the verb, as in gnwiki l.6359 «…oipuru raẽkuri hembipurukuéra ha upéi…» (primero usaron sus herramientas y después…). It is a separate word with no acute (its last syllable is nasal), not the evidential ra'e. The whole title is not attested. Both drafts gave it. MEC: Priorización item 6 (PDF p. 27): 1.º grado «Reconoce la secuencia de las ideas en un texto breve», 2.º and 3.º grado «Secuencia los hechos ocurridos en textos leídos»; planning guide week 6 (pp. 52, 59, 66), «Secuencia de los hechos ocurridos a través de imágenes»."
+   },
+   {
+    "id": "order-ask",
+    "gn": "Emohenda umi ta'ãnga",
+    "es": "Ordená los dibujos",
+    "syl": [],
+    "note": "syl: []. The MEC's own frame for putting cards in order: «Emohenda jey umi kuatia'atã'i tysýipe…» (bilingual 5.º grado guide, 88065dde-5G_GD_TOMO_A…, l.1401, «Reordena las tarjetas en línea…»), here without jey («otra vez»): e- + mohenda «ordenar» (Jojajovai l.14322, a glossary line from a Guarani book: «Emohenda – Ordenar») + umi + ta'ãnga «dibujo, imagen» (Common Voice l.5086 «peteĩ ta'ãnga»), in its absolute t- form because the pictures belong to no one. ta'ãnga is stressed on its last syllable: writers who add an atonic suffix put the acute on -gá (Common Voice l.5433 «ta'ãngáre»; Jojajovai l.3753 «Ko ta'angápe…»), so it takes no acute here, and the tilde marks only the nasal vowel. Chosen over the other draft's «Emohenda ta'ãngakuéra» because it follows the MEC's frame; both are natural («ta'ãngakuéra» has 41 corpus lines and «umi ta'ãnga» 21, both spellings counted). The es says what the Guarani says: «Ordená los dibujos», not «Tocá los dibujos en orden», because the Guarani has no «tocá»; the child still does it by tapping the pictures in order. Needs a new clip."
+   },
+   {
+    "id": "order-predict",
+    "gn": "Mba'épa ojehúta?",
+    "es": "¿Qué va a pasar?",
+    "syl": [],
+    "note": "syl: []. ojehu + the atonic future -ta, so the accent is written: ojehúta, like the app's Jajotopáta. Attested: Tatoeba grn.csv l.250 «Avave ndoikuaái mba'épa ojehúta chupe ko'ẽrõ.» = «No one knows what will strike one tomorrow»; gnwiki l.13388 «…jaikuaa porã hag̃ua mba'épa ojehúta…». MEC: Priorización items 1–2 (PDF p. 26), «Anticipa posibles informaciones contenidas en un texto antes de escucharlo o leerlo, a partir de imágenes…» and «Predice el contenido de los textos a partir de láminas»; planning guide week 1 (pp. 51, 58, 65): observe the pictures, ask what may happen, present the text, then compare the guesses with it. That is this question, over the first picture, before the story starts. Both drafts gave it. Needs a new clip."
+   },
+   {
+    "id": "tip-y",
+    "gn": "y",
+    "es": "La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra y, «agua».",
+    "syl": [],
+    "note": "syl: []. One syllable. The example y = «agua» is in the app (1.º grado unit 7, 2.º grado unit 2) and has a clip (w:y). After the verification the tip says «como en la palabra y, «agua»», so the Guarani word is not read as the Spanish conjunction just before it. Sources: the app's Letters rule, «La y también es vocal: no se dice como la i del castellano»; Guarani Wikipedia's spelling lesson (gnwiki l.23) counts y among the six oral vowels («Poteĩ (6) pu'ae jurugua: a – e – i – o – u – y») and not among the consonants, and Galeano Olivera's vowel-group article (l.9116) puts it with i and u among the closed («kangy») vowels; SAPhon (Berkeley), Paraguayan Guaraní, gives /ɨ/, high and central, between /i/ and /u/ (search summary). «Labios como para la i, sin redondearlos; la lengua un poco hacia atrás» is the plain form of a close central unrounded vowel; «sin redondearlos» keeps a Spanish speaker from saying a rounded ü. The two drafts' texts are merged. MEC: the oral vowels, planning guide 1.º grado week 4 (p. 52)."
+   },
+   {
+    "id": "tip-nasal",
+    "gn": "pytã",
+    "es": "La tilde nasal (~) marca una vocal nasal: al decirla, el aire sale también por la nariz, como en pytã, «rojo». Cada vocal tiene su nasal: ã, ẽ, ĩ, õ, ũ, ỹ.",
+    "syl": [
+     "py",
+     "tã"
+    ],
+    "note": "syl: [\"py\", \"tã\"]. As in the app. pytã = «rojo» is in the app (Preescolar unit 4, 1.º grado unit 7) and has a clip (w:pytã); it was chosen over the other draft's pytũ because the child and the grown-up meet it first. The Letters game's own example, akã, has its clip held (tests/unvoiced.json). Sources: the app's Letters rule, «Con la tilde (~) la vocal suena por la nariz»; Guarani Wikipedia's spelling lesson (gnwiki l.23), «Poteĩ pu'ae tĩgua: ã – ẽ – ĩ – õ – ũ – ỹ», literally «nose vowels» (tĩ «nariz»). Nothing is said about stress, because the tilde does not always fall on the stressed syllable (Mokõivéva, ta'ãnga). It says «tilde nasal», not just «tilde», because in Paraguayan school Spanish «tilde» is the written accent: the MEC names «la tilde» and «la marca de nasalidad» as two things (Priorización item 20, 2.º and 3.º grado, PDF p. 28); the app's Letters rule writes «la tilde (~)», with the sign. Left out to keep the tip short: the pair pytu «aliento» / pytũ «oscuro» from the same lesson, which shows that the tilde changes the meaning. MEC: planning guide 1.º grado week 12, «Las vocales nasales» (p. 54)."
+   },
+   {
+    "id": "tip-puso",
+    "gn": "mandi'o",
+    "es": "El puso (') es una letra: un cortecito en la voz entre dos vocales. En mandi'o, «mandioca», la voz se corta un instante antes de la o.",
+    "syl": [
+     "ma",
+     "ndi",
+     "'o"
+    ],
+    "note": "syl: [\"ma\", \"ndi\", \"'o\"]. As in the app. mandi'o = «mandioca» is in the app (1.º grado unit 7, 2.º grado unit 2) and has a clip; Spanish «mandioca» joins «dio» into one syllable, so the word shows the cut well. Sources: the app's Letters rule, «El puso es un cortecito en la voz»; Guarani Wikipedia's spelling lesson (gnwiki l.23): «Puso ha'e avei peteĩ pundie… pundie hay'opy'agua» (it is a letter, a consonant made in the throat), written «mokõi pu'ae pa'ũme año» (only between two vowels), where it separates them («Puso jaipuruhápe katuete ñamopa'ũ mokõi pu'ae»); search summaries add that it is a glottal stop. Left out: the other draft's «¡oh-oh!» comparison (no source gives it) and the pair ku'a / kua (not app words). MEC: planning guide 2.º grado week 19, «El uso del puso» (p. 62)."
+   },
+   {
+    "id": "tip-jh",
+    "gn": "jagua",
+    "es": "La j suena parecido a la y de «yo», no como la jota: jagua, «perro», suena casi «yaguá». La h no es muda: suena como una jota suave, y haiha, «lápiz», suena casi «jaijá».",
+    "syl": [
+     "ja",
+     "gua"
+    ],
+    "note": "syl: [\"ja\", \"gua\"]. As in the app. jagua = «perro» and haiha = «lápiz» are in the app and both have clips. Sources: the app itself glosses jaguarete as «yaguareté», the Spanish spelling with y; Guarani Wikipedia's alphabet examples give «J = jagua» and «H = heta» (gnwiki l.23); search summaries of Wikipedia «Guarani alphabet» give h [h] and j [dʒ], say that older books wrote this j as ⟨y⟩, and that for some speakers h varies with the Spanish jota [x]; a summary of a Spanish glossary whose source could not be identified likens j to «la Y del español de Paraguay». The respellings carry an accent to show the final stress: «yaguá» for ja·gua, «jaijá» for hai·ha (ai is one syllable, as in the app's hai·ha). MEC: planning guide 2.º grado week 19, «El uso de la J y H» (p. 62)."
+   }
+  ],
+  "notes": "I applied the three lenses (spelling and syllables; meaning, grammar and truth; usage, register and attestation) to the 18 items and return them with their exact ids. I edited nothing in the repository: I read main @ ffdbaae through git show only.\n\n**Files** (all in scratchpad/gn6/apply18/):\n- items.json: the final output.\n- tools/build.py builds it, from tools/notes.md for these notes.\n- tools/check.py checks the format rules: the 18 ids in order, NFC, the ASCII puso, no ¿ or ¡ in any gn, a capital on every sentence-like gn, g̃ as g + U+0303, every syl joining back to its gn with each syllable ending in a vowel and each puso beginning its syllable, and syl [] for phrases and one-syllable words.\n- tools/g.py greps the corpora with the puso variants and Jojajovai's circumflex nasals normalised.\n- main/: the copies of main that the notes cite.\n\n**Applied (two lenses agree, one of them with high confidence):**\n- g1-grade-card and g1-grade-a: the noun now comes first, «Aime mbo'esyry peteĩhápe». Galeano Olivera's grammar on Guarani Wikipedia (l.5711) uses this very sentence and marks the ordinal-first «Mbohapyha mbo'esyrýpe aime» as wrong.\n  - The answer can no longer take a slot, so it is the 1.º grado line «Aime mbo'esyry peteĩhápe.» / «Estoy en primer grado.».\n  - It shares the card's clip key, since C.fold drops the final period.\n  - I re-checked the grammar line, the counts (with mbo'esyry, the noun comes first in about 16 lines and the ordinal in 5) and the attested phrase (Jojajovai l.16326). I found one more noun-first line, from the SPL: «Mbojojaha peteĩha.» = «Primera regla.» (Jojajovai l.19277).\n  - The question «Mba'e mbo'esyrýpepa reime?» stays: it has no ordinal, and all three lenses passed it.\n- tip-y: «como en la palabra y, «agua»», so the Guarani word is not read as the conjunction (spelling and usage lenses, both medium).\n\n**Not applied (one lens, medium confidence):**\n- g3-u4: the usage lens proposed «Ko'ẽ guive pyhare peve» for «Che ára»; the spelling and meaning lenses passed «Che ára». It stays; the disagreement and both alternatives are in the doubts.\n\n**Notes corrected (no change to the strings):**\n- g3-u3: the SPL's «pundie itaipukõiva» is in the local corpora (Jojajovai l.19283); the spelling and usage lenses both found it.\n- order-ask: ta'ãnga is stressed on its last syllable, not on 'ã (writers write ta'ãngáre, ta'angápe); it takes no acute either way.\n- g1-grade-q: the question ends on reime, not on mbo'esyrýpe.\n- Counts are now corpus lines on the Guarani side, which I recounted: moõpa 85 / mamópa 21; mombe'ugua'u about 100 / mombe'u gua'u 5; ñe'ẽpoty about 195 / ñe'ẽyvoty about 40; maravichu 14; ta'anga 244 / ta'ãnga 151.\n- Added the evidence the usage lens found in the MEC's own Guarani table (Priorización 2021, 2.º ciclo, PDF pp. 45–47): «Ko mbo'esyrýpe», «moõpa oĩ hikuái», «mba'éichapa oiporuva'erã tembiporu ogapypegua», «mombe'urã, ñe'ẽpoty ha mombe'ugua'u».\n\n**For the builder:**\n- New clips: w:aime mbo'esyry peteĩhápe (card and answer) and w:mba'e mbo'esyrýpepa reime. If the new games are played by ear, also their titles, instructions and the prediction question. No game title or instruction has a clip today, «Ehendu ha eiporavo» included. The tip words y, pytã, mandi'o and jagua have clips, and so does haiha.\n- The night's say list grows from three lines to five: «Che réra…», «Mboy arýpa reguereko?», «Aguereko … ary.», the question and the answer.\n- The new 3.º grado order moves «Mombe'ugua'u» from unit 3 to unit 5 and drops «Ñe'ẽpoty ha purahéi», 'Adivinanzas y trabalenguas' and 'Describir personas, animales y lugares'. tests/lesson-names.json records no 3.º grado names, so no __tpRenamed entry is needed.\n- Outside this job: __tpMeta names the grades ordinal-first («Peteĩha mbo'esyry» … «Porundyha mbo'esyry»), the order the grammar marks as wrong, and the Grade screen shows it, so the child meets both orders. A Guarani teacher should decide whether it becomes «Mbo'esyry peteĩha» and so on. Progress is kept under the grade code and the unit and night names, so that change would need no __tpRenamed entry.\n- Also outside: Galeano's vowel-group article gives pe·te·ĩ as a hiatus where the app writes ['pe','teĩ'] and ['po','teĩ']. Nothing here depends on it.\n\n**Not reachable from the lens sessions:** omniglot.com, discovery.ucl.ac.uk, en.wikipedia.org, dspacereva.conacyt.gov.py and www.abc.com.py did not resolve. They have to be allowed in the session's network settings to be read. What the tips say about how y, j and h sound rests on search summaries, as the doubts say.",
+  "doubts": [
+   {
+    "gn": "Aime mbo'esyry peteĩhápe",
+    "doubt": "Two points. (1) The postposition after the ordinal: the corpora write peteĩháme more often than peteĩhápe (103 lines against 31; mokõiháme 33 against mokõihápe 27). -pe is kept because the stressed syllable ha is oral and the attested phrase has it (Jojajovai l.16326 «mbo'esyry peteĩhápe»); the spelling and usage lenses both recommend -pe. A Guarani teacher should confirm it, and the app should then use the same form for every grade. (2) The order: the meaning lens passed the earlier ordinal-first «Aime peteĩha mbo'esyrýpe», which is also attested (gnwiki l.3050 «poteĩha mbo'esyrýpe», l.11960 «irundyha mbo'esyry peve»; a search snippet of the MEC 7.º grado program has «pokõiha mbo'esyrýpe»), matches __tpMeta and let the answer take a slot. The spelling lens (medium) and the usage lens (high) changed it, because Galeano Olivera's grammar marks exactly that sentence as wrong and most corpus lines put the noun first. The app's grade names (__tpMeta, shown on the Grade screen) still say «Peteĩha mbo'esyry» … «Porundyha mbo'esyry», so the child meets both orders; whether __tpMeta should follow («Mbo'esyry peteĩha» …) is for a teacher to decide, outside this job."
+   },
+   {
+    "gn": "Mba'e mbo'esyrýpepa reime?",
+    "doubt": "The whole question is not attested; it is built on the attested pattern mba'e + noun + postposition + -pa (Jojajovai l.28272, Common Voice l.5247). At ten syllables it is long for a six-year-old, but only Mborevi'i says it. Everyday speech often uses piko or drops -pa («Mba'e mbo'esyrýpe piko reime?», «Mba'e mbo'esyrýpe reime?»), and the jopara «Mba'e grádope piko reime?» is heard; -pa is kept because every question in the app uses it. A Paraguayan teacher should hear it once."
+   },
+   {
+    "gn": "Aime mbo'esyry peteĩhápe.",
+    "doubt": "The answer has no slot now, so a child who is not in 1.º grado practises a line that is not true for them. That is acceptable in a 1.º grado unit, and later grades can repeat the dialogue with «Aime mbo'esyry mokõihápe.» and «…mbohapyhápe.». If the team keeps the ordinal-first order after all, the earlier slot line «Aime … mbo'esyrýpe.» / «Estoy en … grado. (decí tu grado)» was correct in that order, but the child would need ordinals the app never teaches."
+   },
+   {
+    "gn": "Mba'éichapa ojeporu?",
+    "doubt": "A question as a unit title is the app's style («Moõpa?», «Ikatúpa?»), but this one is long (20 characters), and children know «Mba'éichapa?» as the greeting: here it must read as «¿Cómo se usa?», as in «Mba'éichapa nde réra?». A teacher should confirm it. Alternatives: the noun title «Tembiporu» («objetos de uso») or «Mba'éichapa jaiporu?» («¿Cómo lo usamos?»)."
+   },
+   {
+    "gn": "Mombe'u",
+    "doubt": "The MEC's Guarani table and the SPL write mombe'urã for «cuento» (Priorización, 2.º ciclo items 14 and 22, PDF pp. 46–47, «mombe'urã, ñe'ẽpoty ha mombe'ugua'u»; Jojajovai l.18102 «mombe'urã, mitã ha kakuaaápe g̃uarã» = «cuentos infantiles, cuentos para adultos»), so a teacher may prefer «Mombe'urã». «Mombe'u» is kept: it is a correct noun for «relato, cuento», it is the app's title, and the audit refuted the change (g242, g339). Raised by the usage lens, which kept the title."
+   },
+   {
+    "gn": "Pundiekõi",
+    "doubt": "In the local sources the term is found only in Guarani Wikipedia (Galeano Olivera's spelling lesson, l.23, and a table heading, l.11936). The MEC's Spanish texts say «Digramas», and the Academia's rules, as the SPL sums them up, say «pundie itaipukõiva» (Jojajovai l.19283; the earlier note was wrong to say it is not in the local corpora). A teacher not trained in that lesson may know only «digramas». Galeano's list includes ch, which stays in 2.º grado, and g̃ is not a digraph (only the es names it). A Guarani teacher should confirm the title; fallback: '' or the letters themselves («Mb, nd, ng, nt, rr, g̃»), as the app titles its vowel nights. The syllables are settled by the same author's vowel list (ie as in ne·ndie); that article also gives pe·te·ĩ as a hiatus where the app writes pe·teĩ, so the app does not follow it in every word."
+   },
+   {
+    "gn": "Che ára",
+    "doubt": "The lenses disagree. The spelling lens (high) and the meaning lens (medium) passed it; the usage lens proposed «Ko'ẽ guive pyhare peve» («de la mañana a la noche», medium confidence), because in Guarani-original texts a possessed ára mostly means one's special day, one's time or one's lifespan (gnwiki l.4619, the poem «Che mbo'ehára»: «Oguahẽvo nde ára…»; l.5048 «che ára reñói ha che ára mano»; Jojajovai l.28783 «Nde ára ojupive…» = «Tu tiempo sigue aumentando…»; l.20044 «PÑS oguerovy'a hi'ára» = «SPL celebra su aniversario»), and the «mi día» sense is found only in two translated lines (Jojajovai l.22950, l.28988). «Che ára» is kept because one lens at medium confidence does not change a form two lenses passed, it is attested as «mi día», and the es says what the unit is about. It is not «mi cumpleaños», which is (hi')aramboty. Alternatives: «Ko'ẽ guive pyhare peve» (attested: gnwiki l.9110, l.15947, Jojajovai l.10992; words the child knows; four words, like 4.º grado's «Mba'e porã ha mba'e vai») and «Ára ha ára» («día a día», the meaning lens's choice). A teacher should choose."
+   },
+   {
+    "gn": "Ñe'ẽpoty ha maravichu",
+    "doubt": "maravichu is the Guarani form of the Spanish riddle opener «maravilla, maravilla» (Lehmann-Nitsche's Paraguayan riddles open «Maravilla, maravilla. Mbaé motepá?», per search results). It is still the established Guarani word: the SPL's genre list, Common Voice (14 corpus lines in all, most of them in Common Voice) and Feliciano Acosta's book. The Guarani-built alternatives are rare or technical: ñe'ẽñemi, ñe'ẽñemiguerojera (gnwiki l.13100). The SPL writes ñe'ẽyvoty for poesía; the app's ñe'ẽpoty is kept (about 195 lines against 40, and the MEC's Guarani table writes it). The Guarani title does not name the descriptions; only the es does. The meaning lens notes that the audit once flagged a gloss that added an item to its title (g244: «Ñe'ẽpoty» · «Poesías y canciones»); if title and description must match strictly, «Poesías y adivinanzas, y describir» marks the descriptions as an activity."
+   },
+   {
+    "gn": "Emohenda umi ta'ãnga",
+    "doubt": "mohenda «ordenar» appears in MEC material only in a 5.º grado math guide, and in the news it mostly means «ubicar, colocar, regular» (Jojajovai l.1522 «…omohenda porã límite urbano» = «…regulariza sus límites urbanos»); here the game's title and pictures give it the sense «put in order» (the MEC adds «tysýipe», en línea). ta'ãnga is a word the child has not met in the app. Spelling: in running text the corpora write ta'anga more often than ta'ãnga (whole-word lines 244 against 151: Jojajovai 119 against 26, Guarani Wikipedia about even, where «Ta'ãnga:» also names the image pages, Common Voice 2 against 0); the drafts' and lenses' counts differ because they counted substrings or tokens. Whichever spelling the app chooses, it should use it everywhere; if a suffix is ever added, the acute goes on -gá (ta'ãngápe). Alternatives: «Emohenda ta'ãngakuéra» (the other draft), «Ehecha ha emohenda» / «Mirá y ordená» (two verbs, the app's style), or the fuller «Emohenda umi ta'ãnga ojehuhaguéicha» («como pasó»). The es is «Ordená los dibujos», not «Tocá los dibujos en orden», because the Guarani has no «tocá»."
+   },
+   {
+    "gn": "Mba'épa ojehu raẽ?",
+    "doubt": "The whole title is not attested; its parts are («Mba'épa ojehu?» = «¿Qué pasó?»; raẽ = «primero»). ojehu has no tense mark, which covers «pasó» (Tatoeba l.297 and Common Voice l.3976 use it for past events). If the past must show: «Mba'épa ojehúkuri raẽ?». The meaning lens adds that, spoken aloud, raẽ is close to the common evidential ra'e («Mba'épa ojehu ra'e?» ≈ «¿Qué había pasado?»), though the written forms differ; raẽve («primero que todo») is a stronger alternative if the team wants one."
+   },
+   {
+    "gn": "Moõpa oĩ?",
+    "doubt": "If the place game is played before 2.º grado's unit 5 «Moõpa?», moõ is new to the child. The title itself is attested whole (Common Voice l.2612)."
+   },
+   {
+    "gn": "y",
+    "doubt": "«Con los labios como para decir i, sin redondearlos, la lengua un poco hacia atrás» is a plain rendering of /ɨ/ (close central unrounded), read only through search summaries (SAPhon, Wikipedia, Wikibooks); those pages, and omniglot.com, could not be opened from the sessions that checked them. Some describe the vowel further back or as «gutural», and Wikibooks calls it schwa-like and dialect-dependent; the tip uses none of those words."
+   },
+   {
+    "gn": "mandi'o",
+    "doubt": "The tip states the writing rule: the puso goes between two vowels. A glottal catch is also heard before vowel-initial words, where it is never written (search summaries), and in fast speech the puso can be weak; the tip teaches the careful school pronunciation. A teacher may want to add the pair ku'a «cintura» / kua «agujero» (gnwiki l.23 lists «Ku'a – kua»; the meanings are from the dictionaries, not checked in a local file)."
+   },
+   {
+    "gn": "jagua",
+    "doubt": "The j varies by speaker ([dʒ], [ɟ], [ʒ], [j], per search summaries of Wikipedia), hence «parecido a la y de «yo»». That fits Paraguayan Spanish, where yo has [ʝ] or [dʒ], not the Rioplatense [ʃ]. «yaguá» and «jaijá» are approximate respellings: a grown-up with a non-Paraguayan accent may make the j of «jaijá» harsher than the Guarani h, and for some speakers the Guarani h itself is [x]; «jota suave» covers both. The sources were read through search summaries only."
+   }
+  ],
+  "changes": [
+   {
+    "where": "g1-grade-card · gn",
+    "from": "Aime peteĩha mbo'esyrýpe",
+    "to": "Aime mbo'esyry peteĩhápe",
+    "why": "Spelling lens (medium) and usage lens (high) agree. Galeano Olivera's grammar on Guarani Wikipedia (gnwiki l.5711) gives «Mbo'esyry mbohapyhápe aime» as correct and «Mbohapyha mbo'esyrýpe aime» as wrong, because the ordinal is the one determiner placed after the noun; with mbo'esyry the corpora put the noun first in about 16 lines against 5; the phrase is attested (Jojajovai l.16326 «…oikéva mbo'esyry peteĩhápe…»). -pe now joins the tonic ordinal, so the acute moves to peteĩhápe and mbo'esyry loses its ý. The meaning lens had passed the old order (recorded in doubts)."
+   },
+   {
+    "where": "g1-grade-card · voice clip key",
+    "from": "w:aime peteĩha mbo'esyrýpe",
+    "to": "w:aime mbo'esyry peteĩhápe",
+    "why": "Follows the gn change (spelling and usage lenses). The clip is still to be made."
+   },
+   {
+    "where": "g1-grade-a · gn",
+    "from": "Aime … mbo'esyrýpe.",
+    "to": "Aime mbo'esyry peteĩhápe.",
+    "why": "Spelling lens (medium) and usage lens (high) agree. In the noun-first order -pe joins the ordinal, so a slot would split a word (…hápe) or keep the order the grammar marks as wrong (gnwiki l.5711); by the job's rule the answer is then the 1.º grado line. It is the card plus a final period."
+   },
+   {
+    "where": "g1-grade-a · es",
+    "from": "Estoy en … grado. (decí tu grado)",
+    "to": "Estoy en primer grado.",
+    "why": "Follows the gn: the line has no slot now (spelling and usage lenses)."
+   },
+   {
+    "where": "g1-grade-a · voice clip key",
+    "from": "w:aime … mbo'esyrýpe",
+    "to": "w:aime mbo'esyry peteĩhápe",
+    "why": "C.fold (tp-course.js) drops the final period, so the answer now shares the card's clip: one clip to make instead of two (spelling and usage lenses)."
+   },
+   {
+    "where": "tip-y · es",
+    "from": "La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en y, «agua».",
+    "to": "La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra y, «agua».",
+    "why": "Spelling lens and usage lens agree (both medium). Right after the Spanish conjunction «y», the bare Guarani word in «como en y,» reads like a broken sentence («like in and»); «como en la palabra y» marks it as a word. Nothing else changes."
+   }
+  ]
+ },
+ "rechecks": [
+  {
+   "lens": "SPELLING AND SYLLABLES + MEANING, GRAMMAR AND TRUTH + USAGE (all three)",
+   "items": [
+    {
+     "where": "g1-grade-card · gn",
+     "gn": "Aime mbo'esyry peteĩhápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Passes all three lenses. SPELLING: the string is NFC (ĩ U+0129, á U+00E1) and uses the ASCII puso. It has a capital and no final period, like the night's card «Aguereko poteĩ ary». aime and mbo'esyry keep their final stress, so they take no acute. The ordinal -ha is tonic: writers put the acute on -há before -pe/-me in 158 of 166 corpus lines for peteĩha, and in 29 of 30 for mbohapyha. So with the atonic -pe it is peteĩhápe. It is -pe and not -me because the stressed syllable há is oral, the same rule that gives the app's mbo'ehaópe. syl [] is right for a phrase. MEANING AND GRAMMAR: aime is the first person singular of oĩ, «estar». Galeano Olivera's grammar puts the noun before the ordinal and uses this very sentence with this verb (gnwiki l.5711, which I read: «Ja'ekuaa: … Mbo'esyry mbohapyhápe aime» against «Ndaja'ekuaái: … Mbohapyha mbo'esyrýpe aime»). The MEC writes «Mbo'esyry mokõiha». The phrase means exactly «Estoy en primer grado», and it gives no app word a new meaning. USAGE: the frame oĩ + mbo'esyry + ordinal-hápe occurs in everyday sentences: Common Voice l.5272 «mbo'esyry porundyhápema oĩ.» and gnwiki l.3692 «oĩ jave mbo'esyry mokõiháme». The exact phrase is in Jojajovai l.16326, «…oikéva mbo'esyry peteĩhápe…». The -pe/-me variation is real but does not make -pe wrong. Raw counts favour peteĩháme (gnwiki 105 against 27), but most of those are the adverb «por primera vez» («ohasa/osẽ peteĩháme»). In Jojajovai, noun phrases split about evenly: the news texts write -me, while the SPL and academic texts write -pe («Ára peteĩhápe» twice, «aty peteĩhápe», «mbo'esyry peteĩhápe»). The job already lists this as a doubt for a teacher. No change.",
+     "evidence": "gnwiki.txt l.5711; Common Voice norm.txt l.5272; gnwiki l.3692; Jojajovai all.tsv l.16326, l.18083, l.25027, l.19983 (-pe) against l.7409, l.22368 and others (-me, news); Tatoeba grn.csv l.263 «Aime kuatiarogue mbohapýpe.»; tp-grades.js l.119 (the card «Aguereko poteĩ ary»)."
+    },
+    {
+     "where": "g1-grade-card · voice key",
+     "gn": "w:aime mbo'esyry peteĩhápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "I ran main's own PUSO, C.norm and C.fold (tp-course.js l.38–40) on the item's gn. 'w:' + fold(«Aime mbo'esyry peteĩhápe») gives this key exactly: NFC, ASCII puso, lower case. Every game builds a card's key the same way ('w:' + C.fold(w.gn) in Pick, Meet, YesNo, Build and the others). The key is not yet in __tpVoiced, so it needs a new clip, as the note says. Until the clip exists, C.voiced() is false for the card, so the card stays out of the listening games. Also, tests/test-engine.js (1.º grado L2 is an oral night) will then expect the card in tests/unvoiced.json under «g1:Maitei / Che réra». That is a builder step, not a fault in the key.",
+     "evidence": "tp-course.js l.38–40 (PUSO, C.norm, C.fold) and l.263 (C.voiced); computed with scratchpad/gn6/rev-strict6/fold.js; tests/test-engine.js l.43–53; tp-course.js C.isOral (g1 L2 oral)."
+    },
+    {
+     "where": "g1-grade-a · gn",
+     "gn": "Aime mbo'esyry peteĩhápe.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "It is the card plus a final period, the form of the night's other say lines («Aguereko … ary.», «Kóva ha'e che sy.»). Spelling and grammar are as for the card. Leaving out the slot is right. In the noun-first order the part that changes is the inflected ordinal (peteĩhápe, mokõihápe). No lesson teaches an ordinal: 1.º grado unit 6 «Papapy» teaches only the cardinals 1–10. So «Aime mbo'esyry ….» would ask a six-year-old for a form they cannot make, and by the job's rule the answer is then the 1.º grado line. It answers «Mba'e mbo'esyrýpepa reime?» naturally: reime becomes aime, and the -pe moves onto the ordinal, as the noun-first grammar requires. The note says a slot «would split a word»; that is true only of a slot for the bare number. A slot for the whole «peteĩhápe» is the other option, and it is rightly rejected for the reason above.",
+     "evidence": "tp-grades.js l.119–120 (the say lines of the «Che réra» night); the unit titles of 1.º grado (unit 6 «Papapy», los números del 1 al 10); no ordinal appears in any lesson (only in __tpMeta)."
+    },
+    {
+     "where": "g1-grade-a · es",
+     "gn": "Estoy en primer grado.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "This is natural Paraguayan Spanish and says exactly what the Guarani says. The period matches the Spanish of the other say lines («Esta es mi mamá.», «Tengo … años. (decí tu edad)»). The line needs no «(decí tu grado)» because it has no slot. It is the card's Spanish plus the period."
+    },
+    {
+     "where": "g1-grade-a · voice key",
+     "gn": "w:aime mbo'esyry peteĩhápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Say.dc.html l.233 builds a say line's key as 'w:' + C.fold(it.gn), the same way as for cards. Say lines are indexed with w: keys: __tpVoiced holds «w:aguereko … ary» and «w:mboy arýpa reguereko». C.fold strips trailing [\\s.,;:!?\"»], so «Aime mbo'esyry peteĩhápe.» folds to this key exactly, which I computed with main's own fold. The card and the answer therefore share one clip, and one clip has to be made.",
+     "evidence": "Say.dc.html l.221–233; tp-sound.js __tpVoiced; tp-course.js l.40; computed with scratchpad/gn6/rev-strict6/fold.js."
+    },
+    {
+     "where": "tip-y · es",
+     "gn": "La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra y, «agua».",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The tip is true and simple, and it uses the app's voseo («llevá»). «Siempre una vocal» holds: in Guarani spelling y is only a vowel. gnwiki l.23 has «Poteĩ (6) pu'ae jurugua: a – e – i – o – u – y». gnwiki l.1712, the article on the letter Y, calls it «pu'ae jurugua» in the Guarani alphabet, where in Spanish it is «pundie térã pu'ae». The app's Letters rule says the same. The articulation (lips unrounded, tongue a little back toward u, a sound between i and u) is the plain form of /ɨ/, the close central unrounded vowel. SAPhon gives that vowel for Paraguayan Guaraní, high and central between i and u, though I read it only through a search summary. Some pages compare the vowel to German ü or French u, which would lead to a rounded vowel; the tip rightly avoids that, and «sin redondearlos» guards against it. The example y «agua» is the app's own word (tp-grades.js l.154, l.178) and has a clip (w:y). «la palabra y» stops it being read as the conjunction just before it. At 200 characters it is the longest of the four tips (the others run 134–170), but both sentences carry needed content. No change.",
+     "evidence": "gnwiki.txt l.23 and l.1712; Letters.dc.html l.171; tp-grades.js l.154, l.178; __tpVoiced «w:y»; SAPhon, Paraguayan Guaraní (linguistics.berkeley.edu/saphon/en/inv/GuaraniP.html, search summary)."
+    }
+   ],
+   "general": "All six strings pass the three lenses: there is nothing to fix or drop. I read main @ ffdbaae through git show only and changed nothing in the repository.\n\nChecked directly:\n- Galeano Olivera's word-order rule, with this very sentence (gnwiki l.5711).\n- The cited lines: Jojajovai l.16326, Tatoeba l.263, Common Voice l.5272 «mbo'esyry porundyhápema oĩ.» (the same frame with oĩ) and gnwiki l.3692.\n- The tonic ordinal: the acute on -há appears in 158 of 166 peteĩha lines.\n- Both voice keys, computed with main's own C.fold. Say lines use 'w:' keys (Say.dc.html l.233), so the card and the answer share one clip.\n\nOpen doubt: -pe against -me after peteĩha. peteĩháme is commoner in Wikipedia, mostly as the adverb «por primera vez». In noun phrases Jojajovai splits about evenly, with news writing -me and the SPL and academic texts writing -pe. -pe follows the rule on the stressed syllable and is correct; a teacher may still choose -me. This is already among the doubts.\n\nFor the builder:\n- The new clip «w:aime mbo'esyry peteĩhápe» is needed. Until it exists, tests/test-engine.js needs the card listed in tests/unvoiced.json under «g1:Maitei / Che réra», because 1.º grado L2 is an oral night.\n- Outside these strings: __tpMeta still writes the grades ordinal first («Peteĩha mbo'esyry»).\n\nNot reachable: www.cambridge.org did not resolve. It hosts Russell (2025, Phonology 42, e20), a corpus study of Paraguayan Guarani progressive nasalisation that bears on -pe/-me; it has to be allowed in the session's network settings to be read.\n\nScratch files are in scratchpad/gn6/rev-strict6/: g.py (corpus grep), fold.js (the app's fold) and tp-course.main.js (a copy of main)."
+  }
+ ]
+}
