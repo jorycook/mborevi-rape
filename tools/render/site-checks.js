@@ -1340,8 +1340,11 @@ async function pagesLike() {
         const v = await visit(ctx);
         await v.p.waitForTimeout(2500);
         const stalled = await v.p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => -1);
-        await ctx.setOffline(true); await v.p.waitForTimeout(300); await ctx.setOffline(false);
+        await ctx.setOffline(true); await v.p.waitForTimeout(300);
+        /* the clock starts before the phone is back online: the page's new request can reach the server before
+           setOffline() has returned here */
         const back = Date.now();
+        await ctx.setOffline(false);
         let got = 0;
         for (let i = 0; i < 40 && !got; i++) { await v.p.waitForTimeout(250); got = await v.p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => 0); }
         const asks = site.asks();
