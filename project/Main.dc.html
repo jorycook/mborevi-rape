@@ -17,6 +17,9 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+/* the «Voz apagada» chip: its keyboard focus ring goes round the pill, not round its 64 px tap area,
+   which reaches under «Para grandes» */
+a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz apagada: mant"]:focus-visible>div{outline:2px solid #FFF7EC;outline-offset:2px}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
