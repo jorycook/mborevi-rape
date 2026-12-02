@@ -110,6 +110,7 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | 3.º grado, «Lo que pide el programa» | Priorización p. 23 (mother-tongue scope and item 4), p. 24 (item 9), p. 26 (L2 scope and item 3), item 6 and item 11 (p. 27) |
 | 4.º–6.º grado, «Lo que pide el programa» | Priorización, the 2.º ciclo Guarani scope of each grade, p. 45 (written in Guarani) |
 | Units of 2.º grado 4–5 and of 3.º grado 1 | Priorización item 3 (p. 26) and item 7 (p. 27); «kũjererã» is the document's own word (item 11, p. 46) |
+| 2.º grado unit 5 («Moõpa?»): its nights and the place game | Programa 2.º grado, Segunda Lengua, pp. 56–58; Priorización item 3 (p. 26); planning guide 1.º grado week E (p. 51), 2.º grado weeks 7 and 22 (pp. 59, 63) |
 
 The full check of the Priorización is in `docs/mec-check.json`. Three agents read the document independently, a judge
 gave a verdict on each statement, and a fourth agent challenged each verdict.
@@ -130,9 +131,9 @@ gave a verdict on each statement, and a fourth agent challenged each verdict.
   grado, unit 4 («Pundie»), which is still being written; «En la app» names only the vowels.
 - **«En la app» of 2.º grado** says only what is written, and «Pronto:» for the units still being written, built from
   the units' nights so that it changes as they are written; «frases cortas» is gone until such phrases are in the app.
-  The grade card of the setup and Grownups say «Ya se juegan las unidades 1 a 3; las unidades 4 a 6 se están
-  escribiendo», and for a grade with nothing written yet «Este grado todavía se está escribiendo: esto es lo que va a
-  tener».
+  The grade card of the setup and Grownups say which units can be played and which are being written, from the same
+  nights (with unit 5 written, «Ya se juegan las unidades 1, 2, 3 y 5; las unidades 4 y 6 se están escribiendo.»), and
+  for a grade with nothing written yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
 - **Vowels for L2.** L2 1.º grado now plays the letter game in the two vowel nights.
 - **«Lo que pide el programa» for Preescolar to 6.º grado** was rewritten from the documents. Dropped as unsupported:
   - «palabras que se escriben igual en castellano y en guaraní»
@@ -242,12 +243,96 @@ All three passed every string unchanged; the record is `docs/g2-unit3-check.json
   listening page for a person to confirm. The teacher's «Héẽ, ikatu.» is held there: none of twelve takes passed (the
   first was heard «he'ẽ hikatu»), so the line shows written, with no listen button.
 
+## Added: instructions and places in 2.º grado
+
+Unit 5 of 2.º grado, «Moõpa?» (Instrucciones y lugares), teaches what the Programa de estudio of 2.º grado asks of
+Guarani as a second language, Comprensión de textos orales (p. 56):
+
+- «Sigue instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos,
+  ubicarlos en un lugar determinado y trasladarse de un lugar a otro.»
+- «Ubica objetos con relación a la persona que habla.»
+- «Asocia las palabras a dibujos, mímicas, pinturas u otros.»
+
+Its dialogues add the Expresión oral of p. 57, «Realiza preguntas sobre situaciones dadas, objetos, lugares, estados de
+ánimo y sentimientos.» The Priorización 2021 has the first capacity word for word for 1.º, 2.º and 3.º grado (item 3,
+p. 26). The planning guide lists «instrucciones breves» among 2.º grado's texts (weeks 7 and 22, pp. 59 and 63) and,
+in 1.º grado, «Presentación de elementos que nos indiquen cercanía y lejanía» (week E, p. 51).
+
+| Night | Cards | Dialogue (Say) |
+| --- | --- | --- |
+| Epu'ã, eguapy · Seguir instrucciones en la clase | Eguapy · Eju ko'ápe · Eipe'a okẽ · Emboty okẽ | Epu'ã ha egueru nde kuatia. — Héẽ, mbo'ehára. — Aguyje. Eguapy. |
+| Ári ha guýpe · Sobre y debajo | Aranduka oĩ apyka ári · Mbarakaja oĩ apyka guýpe · Narã oĩ ajaka ryepýpe · Jagua oĩ tupa ykére | Emoĩ ne aranduka apyka ári. — Oĩma, mbo'ehára. — Iporã! |
+| Ko'ápe ha amo · Acá y allá | Jagua oĩ ko'ápe · Jagua oĩ amo · Jaha mbo'ehaópe! | Moõpa oĩ che haiha? — Oĩ pépe, nde ykére. — Aguyjevete, che irũ! |
+
+**Places shown, and found.** A card that places something shows it as a scene made of the app's own pictures: the
+child seated on the chair (Eguapy) or come up to Mborevi'i (Eju ko'ápe), the book on the chair, the cat under it, the
+orange in a basket, the dog beside the bed, the dog near Mborevi'i (acá) or far from him (allá). Mborevi'i stands for
+the one who speaks, so acá and allá are placed «con relación a la persona que habla». A command is shown by what it
+leaves (the child seated, the door open); the miming the program suggests is left to the class. Each night is played
+in the place game («Moõpa oĩ?»): the child hears a card (or reads it) and finds its scene among the same things placed
+otherwise, on, under or beside the chair, in, on or beside the basket, beside, on or under the bed, near or far from
+Mborevi'i: the program's «ubica objetos». The open door is always shown with the closed one, the pair night 1 is
+about.
+
+**How the Guarani was checked.** As for unit 3, with one more step:
+
+- two drafts (one aimed at the MEC capacity, one at how a Paraguayan child says it), a merge;
+- three independent checks of every string: spelling and syllables; meaning, grammar and truth; usage, with a search
+  for published uses;
+- a settle step that applied the checks, and a re-check of what it changed, twice.
+
+The record is `docs/g2-unit5-check.json`; `tests/test-place.js` checks the app's unit against it, string by string. The
+checks changed three things:
+
+- the teacher's line became «Emoĩ ne aranduka apyka ári.», with ne before a nasal word (the Programa's Expresión
+  escrita, p. 58, lists «Aplica normas de armonización nasal»);
+- night 2's Spanish title became «Sobre y debajo»;
+- the brief of the jaha picture: Mborevi'i drawn whole and walking beside the child, both mid-stride.
+
+Found in published sources:
+
+- «Moõpa oĩ.» (Common Voice), and the MEC's own «moõpa oĩ hikuái» (Priorización, 2.º ciclo)
+- «eju ko'ápe», and the three place words together: «Ko'ápe pytã, pépe sa'yju ha amo morotĩ» (Common Voice)
+- «Aipe'a okẽ…», «Oipe'a okẽ…» (Common Voice) and «Emboty ovetã» (Jojajovai)
+- «…apyka puku ári» and «Tom oĩ mesa guýpe» (Tatoeba), «…oike yno'õ ryepýpe» and «Tupa ykére…» (Common Voice)
+- «jaha mbo'ehaópe», in Common Voice and in a school poem (Guarani Wikipedia)
+- «Oĩma.» = Done. (Tatoeba)
+
+**Still open, for a Guarani teacher:**
+
+- «Moõpa» or «Mamópa»: both are current; moõpa is the outline's title and the MEC's own form.
+- «Jagua oĩ amo»: correct, but in running text amo seldom ends a clause; a speaker may prefer «amoite» (allá lejos).
+  The clip must stress its last syllable, a-MO.
+- «Narã oĩ ajaka ryepýpe»: «ajakápe» is also correct and more usual; ryepýpe is kept because it tells in from on.
+  ajaka (canasta) is the unit's one new noun, and children in town may only say «canasta».
+- «Emoĩ ne aranduka apyka ári.»: the bare «Emoĩ aranduka apyka ári.» is the alternative if ne is to wait.
+- «Oĩma, mbo'ehára.»: the everyday «ya está»; a teacher may want the verb echoed, «Amoĩma».
+- «Oĩ pépe, nde ykére.»: pépe as «ahí, cerca de vos»; «Oĩ nde ykére.» says the same.
+- «Emboty okẽ» shows the app's closed door, which reads as «cerrá» only next to the open one (so the place game shows
+  them together).
+- «Héẽ», as in the other units.
+- The pictures: under the bed, the dog is drawn small and wholly under the frame (the bed's legs drawn longer), so
+  that it cannot be taken for beside; on the basket, the orange sits on the basket turned upside down, never on its
+  rim, where it would read as in.
+- The voice: «Jagua oĩ tupa ykére» is held (the voice says tupã for tupa), so the place game gives its round to read.
+
+**Not in the unit:**
+
+- The appliances («manipular … electrodomésticos»): the guide repeats them in 3.º grado (week E, p. 64), so they stay
+  in 3.º grado's first unit, «Instrucciones: usar objetos y aparatos».
+- «Comprende carteles, indicadores, mapas, croquis» (Programa p. 58).
+- Moving around the school beyond «Jaha mbo'ehaópe!» and «Eju ko'ápe» (no instruction to go to a named place), and
+  places in front of or behind something.
+- ko, pe and amo as demonstratives (este, ese, aquel): the unit has them as place words.
+- The big star asks the unit's cards with one picture each, as in the other units, not among their scenes.
+
 ## In the program, not in the app yet
 
 - **Asking for things, 3.º grado.** 1.º and 2.º grado now have their own units (see «Added»). Still missing: 3.º
   grado, planning guide week 16 (p. 68): «Comunica sus deseos y necesidades en situaciones sociales cotidianas».
 - **Following short instructions** (item 3, p. 26): «manipular objetos y electrodomésticos, ubicarlos en un lugar
-  determinado y trasladarse de un lugar a otro». Planned for 2.º and 3.º grado; not in 1.º grado.
+  determinado y trasladarse de un lugar a otro». 2.º grado now places things and goes to a place (see «Added»); the
+  appliances are planned for 3.º grado; not in 1.º grado.
 - **Short texts heard in 1.º grado** (item 7, p. 27): rhymes, tongue twisters, poems, songs, stories. 1.º grado has one
   sky story; the app's one song is in Preescolar.
 - **Dialogues, agreeing and disagreeing, and what one does in the day** (items 13–15, p. 27). The sky unit teaches the
