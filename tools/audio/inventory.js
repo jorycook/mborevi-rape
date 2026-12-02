@@ -10,7 +10,7 @@ function add(grade, key, text, kind, es) {
   if (seen[id]) return; seen[id] = 1;
   out.push({ grade, key, text: C.norm(text), kind, es: es || '' });
 }
-const VOICE_ES = { hello: "¡Hola! Me llamo Mborevi'i.", good: '¡Muy bien!', again: 'Probá otra vez.', star: 'Ganaste una estrella.', big: '¡La estrella grande brilla!', joy: '¡Felicitaciones!' };
+const VOICE_ES = { hello: "¡Hola! Me llamo Mborevi'i.", good: '¡Muy bien!', again: 'Probá otra vez.', star: 'Ganaste una estrella.', big: '¡La estrella grande brilla!', joy: '¡Felicitaciones!', first: '¿Qué pasó primero?' };
 C.grades().forEach((g) => {
   C.sessions(g.code).forEach((s) => {
     if (!s.ready) return;

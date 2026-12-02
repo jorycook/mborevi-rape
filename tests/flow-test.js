@@ -64,6 +64,9 @@ function playGame(scr) {
        board's state when it comes, so the taps after the right one are ignored) */
     else if (scr === 'YesNo') { (r.v.answers || []).forEach((o) => o.pick()); flush(); }
     else if (scr === 'Catch') { (r.v.stars || []).forEach((o) => o.pick()); flush(); }
+    /* the order game: every card of the round tapped (the one that comes next goes into its slot, the others shake),
+       then the round's timers run */
+    else if (scr === 'Order') { (r.v.cards || []).forEach((o) => o.pick()); flush(); }
   }
   r.v = r.c.renderVals();
   if (scr !== 'Story' && !r.v.finished) problems.push('did not finish ' + scr + ' at ' + app.state.cur);

@@ -1067,7 +1067,8 @@ async function pagesLike() {
     srv.close();
   }
 
-  // 31. the games: a round's word plays by itself (no speaker tap); the two new games played to their end, where the
+  // 31. the games: a round's word plays by itself (no speaker tap); the new games (¿sí o no?, the catch, and the
+  //     story's pictures put in order, whose question Mborevi'i asks as it opens) played to their end, where the
   //     phone's Back keeps their star; a night half played under the earlier rotation finishes with one more game
   {
     /* progress with tonight's first game played on night `id`, the next one ready to open from tonight's list */
@@ -1122,6 +1123,18 @@ async function pagesLike() {
     await p.goBack(); await p.waitForTimeout(800);
     const k2 = await kept(p);
     check('«Ejapyhy mbyja» played to its end; Back there keeps its star', st2 && st2.screen === 'Catch' && ended2 && k2 && k2.done.pre && Object.values(k2.done.pre).some((d) => d.catch), (st2 && st2.screen) + ' ended ' + ended2 + ' | ' + JSON.stringify(k2 && k2.done.pre).slice(0, 120));
+    /* «Mba'épa ojehu raẽ?» (the story's pictures put in order), after the story: Mborevi'i asks it as it opens, and
+       it is played to its end, where Back keeps its star */
+    await seed(p, 'pre', 'preu06n3', { meet: 1, story: 1 });
+    await p.evaluate(() => { window.__played = []; });
+    await clickName(p, 'link', /^Jaha!/);
+    await p.waitForTimeout(1500);
+    const st4 = await p.evaluate(APPSTATE);
+    const asked4 = await p.evaluate(() => window.__played.map((x) => x[0]));
+    const ended4 = await playToEnd(p, '#frame button[aria-label^="Dibujo:"]');
+    await p.goBack(); await p.waitForTimeout(800);
+    const k4 = await kept(p);
+    check('«Mba\'épa ojehu raẽ?» asked as it opens, played to its end; Back there keeps its star', st4 && st4.screen === 'Order' && asked4.includes("u:mba'épa ojehu raẽ") && ended4 && k4 && k4.done.pre && Object.values(k4.done.pre).some((d) => d.order), (st4 && st4.screen) + ' | played ' + asked4.join(', ') + ' | ended ' + ended4 + ' | ' + JSON.stringify(k4 && k4.done.pre).slice(0, 120));
     /* a night half played under the earlier rotation (meet and pick, where the rotation now gives the catch game):
        the game played keeps its place, and one game is left, the one still to play */
     await seed(p, 'pre', 'preu01n2', { meet: 1, pick: 1 });

@@ -34,6 +34,7 @@ function play(track, grade, id, game, check) {
     else if (scr === 'Story') v.forward(E);
     else if (scr === 'YesNo') v.answers.forEach((o) => o.pick());
     else if (scr === 'Catch') v.stars.forEach((o) => o.pick());
+    else if (scr === 'Order') v.cards.forEach((o) => o.pick());
     else if (scr === 'Pairs') { const n = v.cards.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { v = c.renderVals(); v.cards[a].flip(); v = c.renderVals(); v.cards[b].flip(); flush(); } }
     flush(); v = c.renderVals();
   }
@@ -68,6 +69,10 @@ play('L2', 'g2', 'g2u01n1', 'pick');
 play('L2', 'pre', 'preu01n1', 'pick');
 play('L2', 'pre', 'preu02n2', 'pairs', oralPairs);
 play('L2', 'pre', 'preu06n3', 'story');
+/* the story's pictures put in order, after the story: by ear (Preescolar), and on a night read (1.º grado, Guarani at
+   home) */
+play('L2', 'pre', 'preu06n3', 'order');
+play('L1', 'g1', 'g1u08n3', 'order');
 play('L1', 'g1', 'g1u05c', null, (v) => console.log('   big star mode: ' + (v.readMode ? 'read' : 'listen')));
 play('L2', 'g1', 'g1u05c', null, (v) => console.log('   big star mode: ' + (v.readMode ? 'read' : 'listen')));
 play('L1', 'g1', 'g1u01c', null, (v) => console.log('   big star mode: ' + (v.readMode ? 'read' : 'listen') + ' (unit 1 is played by ear)'));

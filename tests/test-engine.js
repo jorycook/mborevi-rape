@@ -144,6 +144,53 @@ nights.forEach((s) => {
   });
 });
 
+/* ---------- the order game: after the story, on the two story nights. A night half played before it came keeps the
+   game played and still has its story; one played through stays done ---------- */
+{
+  ['preu06n3', 'g1u08n3'].forEach((id) => {
+    const s = C.session(id);
+    const name = C.keptName(s);
+    ['L1', 'L2', 'BI'].forEach((t) => {
+      const where = name + ' ' + t;
+      const now = C.gamesFor(s, t);
+      if (now.join('+') !== 'meet+story+order') problems.push(where + ': the story night plays ' + now.join('+') + ', not meet+story+order');
+      if (C.skillOf('order', s, t) !== 'ahendu' || C.skillOf('order', s, t, { ear: 1 }) !== 'ahendu' || C.skillOf('order', s, t, { eye: 1 }) !== 'ahendu') problems.push(where + ': the order game does not count as listening');
+      const old = (v1[name] || {})[t] || [];
+      const third = old[2];
+      if (!third || third === 'order') { problems.push(where + ': no earlier game in tests/games-v1.json'); return; }
+      /* meet and the third game played before: the story is still to play, then the night is done */
+      let had = { meet: 1 }; had[third] = 1;
+      let gs = C.gamesFor(s, t, had);
+      if (gs.join('+') !== 'meet+story+' + third) problems.push(where + ': with meet and ' + third + ' played before, the night plays ' + gs.join('+') + ' (the story lost?)');
+      const st = { track: t, done: {} };
+      st.done[id] = Object.assign({ story: 1 }, had);
+      if (!C.complete(st, s)) problems.push(where + ': meet, ' + third + ' and then the story played, the night is not done');
+      /* meet and the story played before: one game left, the order game */
+      had = { meet: 1, story: 1 };
+      gs = C.gamesFor(s, t, had).filter((k) => !had[k]);
+      if (gs.join('+') !== 'order') problems.push(where + ': with meet and the story played before, the games left are ' + gs.join('+'));
+      /* played through before, with its mark (ok) and without it: still done, and nothing asked again */
+      [{ meet: 1, story: 1, ok: 1 }, { meet: 1, story: 1 }].forEach((h) => {
+        const done = Object.assign({}, h); done[third] = 1;
+        const st2 = { track: t, done: {} }; st2.done[id] = done;
+        if (!C.complete(st2, s)) problems.push(where + ': a night played through before the order game came is no longer done (' + Object.keys(done).join(', ') + ')');
+      });
+    });
+    /* through the handlers, as the app plays it: meet and the third game kept from before, then the story: the night is
+       done, and the tapir walks on */
+    let state = Object.assign(C.fresh(), { started: true, grade: s.grade, home: s.grade, track: 'L2', screen: 'Tonight', cur: id });
+    const third = ((v1[name] || {}).L2 || [])[2];
+    state.done[id] = { meet: 1 }; state.done[id][third] = 1;
+    const H = C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); });
+    H.finish('story');
+    if (!(state.done[id] || {}).ok || state.screen !== 'Main' || !state.walk) problems.push(name + ': meet and ' + third + ' kept from before, then the story: the night is not done (' + JSON.stringify(state.done[id]) + ', ' + state.screen + ')');
+  });
+  /* a night with no story is never given the order game: pairs there */
+  const plain = Object.assign({}, C.session('preu01n1'));
+  plain.data = Object.assign({}, plain.data, { games: { all: ['meet', 'pick', 'order'] } });
+  if (C.gamesFor(plain, 'L2').includes('order')) problems.push('a night with no story is given the order game: ' + C.gamesFor(plain, 'L2').join('+'));
+}
+
 /* ---------- 1.º grado: the vowels come second, and its first unit is played by ear on every track ---------- */
 {
   const units = C.units('g1');
