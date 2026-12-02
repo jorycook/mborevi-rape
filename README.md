@@ -442,7 +442,11 @@ The screenshot tools in `tools/render/` use Playwright, open the boards with thi
 - `node tools/render/overflow.js` reports anything a board clips; then, in two phone windows smaller than the drawing
   (360×560 and 390×664), each screen's scale, its smallest text and the controls whose tap area is under 64 px of the
   drawing (the screens around the path, the order game on 1.º grado's story night, and the games with a listen button
-  under the picture: Meet, Letters, Build, Say and Story).
+  under the picture: Meet, Letters, Build, Say and Story). On every board and screen it also looks for a star of the
+  sky on a line of text (a dot by a letter reads as one more mark; the path and the sky of grades, whose Milky Way
+  carries its dust under their labels, are left out) and for a line Mborevi'i says that something is drawn over (his
+  bubble in the catch game, on a night to read and by ear with the voice off). It exits with code 1 when it finds
+  anything clipped, a tap area under 64 px, a star on a line or a line covered.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page. Both exit with code 1 when the walk stops
   (or cannot start) or the page throws an error.
@@ -468,6 +472,9 @@ The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points t
 With `CANVAS=1`, the tools open the boards the way the design canvas does instead. That needs the canvas's own runtime
 saved locally as `project/support.js`, which is not in this repository; a Claude session can fetch it from the canvas
 type. `parity.js`, then `parity_diff.py`, use it to render every board on both runtimes and compare them pixel by pixel.
+`parity.js` exits with code 1 when a board throws on this project's runtime; `parity_diff.py` when a pair differs by
+more than 1 % of its pixels (sub-pixel text alone differs by up to about 0.3 %), when its two screenshots differ in
+size, or when the board threw.
 
 ## Making the voice clips
 

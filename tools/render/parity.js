@@ -2,6 +2,7 @@
 // present locally) and with this repo's runtime (runtime/board.html?b=X.dc.html), and writes both screenshots plus a
 // pixel diff report (tools/render/parity_diff.py). Usage: node tools/render/parity.js [Board.dc.html ...]
 // Needs a server on 8766 at the repository root: python3 -m http.server 8766 (or BASE=http://127.0.0.1:<port>/)
+// Exits with code 1 when a board throws on this repo's runtime (the report keeps each error).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -35,5 +36,7 @@ fs.mkdirSync(OUT, { recursive: true });
   }
   fs.writeFileSync(OUT + 'report.json', JSON.stringify(report, null, 1));
   await b.close();
-  console.log(report.length + ' boards rendered both ways');
+  const broken = report.filter((r) => r.ours.errors.length || r.ours.error);
+  console.log(report.length + ' boards rendered both ways' + (broken.length ? '; errors on our runtime: ' + broken.map((r) => r.name).join(', ') : ''));
+  process.exitCode = broken.length ? 1 : 0;
 })();
