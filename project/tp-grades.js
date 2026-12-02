@@ -1,8 +1,8 @@
 /* Mborevi Rape: the grades and their lessons.
  * The levels are the grades of Paraguayan schooling in which the MEC teaches Guarani: Preescolar (Educación Inicial)
  * and the nine grades of the Educación Escolar Básica in three cycles. Each grade is a figure of the Guarani sky and
- * has as many units as the figure has stars. Preescolar and 1.º grado are written, and three units of 2.º grado; the
- * other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
+ * has as many units as the figure has stars. Preescolar and 1.º grado are written, and units 1 to 3 and 5 of 2.º grado;
+ * the other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
  * What the MEC asks for, checked against the MEC's own documents (Ley 1264/98; Programa de estudio 2.º grado;
  * Priorización curricular 2021; Guía para la planificación de clases, 1.er ciclo, 2021):
  * - Programa de estudio, the three bilingual proposals: in the mother tongue (L1) a child reads and writes from 1.º
@@ -75,6 +75,10 @@ window.__tpRenamed = {};
      lines are what the child practises aloud; in a dialogue, who says each line that is not the child's own:
      'mborevi' (Mborevi'i), "mbo'ehára" (the teacher), 'irũ' (a friend) */
   function w(gn, es, pic, syl) { var o = { gn: gn, es: es, pic: pic || gn }; if (syl) o.syl = syl; return o; }
+  /* a card whose picture is a scene: a thing (obj) put somewhere by a relation (rel) to another (ref), as on, under,
+     in, beside, near or far; its picture is the scene obj@rel@ref (tools/art/pics.js draws one for every relation the
+     ref allows, and the place game shows them side by side) */
+  function scene(gn, es, obj, rel, ref, syl) { var o = w(gn, es, obj + '@' + rel + '@' + ref, syl); o.scene = { obj: obj, rel: rel, ref: ref }; return o; }
   /* a unit not written yet: its title and as many empty nights as it will have. (A unit with ear: true is played by
      ear on every track: C.isOral in tp-course.js) */
   function soon(n, gn, es) { return { n: n, gn: gn, es: es, nights: [{}, {}, {}] }; }
@@ -84,10 +88,10 @@ window.__tpRenamed = {};
     pre: { units: [
       { n: 1, gn: 'Maitei', es: '¡Hola!', nights: [
         { gn: "Mba'éichapa?", es: '¡Hola! ¿Cómo estás?', words: [
-          w("Mba'éichapa?", '¡Hola! ¿Cómo estás?', 'maitei'), w('Iporã', 'Bien', 'iporã'), w('Aguyje', 'Gracias', 'aguyje'), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta')],
+          w("Mba'éichapa?", '¡Hola! ¿Cómo estás?', 'porandu'), w('Iporã', 'Bien', 'iporã'), w('Aguyje', 'Gracias', 'aguyje'), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta')],
           say: [{ gn: "Mba'éichapa?", es: '¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?' }] },
         { gn: 'Che réra', es: 'Me llamo…', words: [
-          w("Che réra Mborevi'i", "Me llamo Mborevi'i", 'réra'), w("Mba'éichapa nde réra?", '¿Cómo te llamás?', 'porandu'), w('Tereguahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'óga')],
+          w("Che réra Mborevi'i", "Me llamo Mborevi'i", 'réra'), w("Mba'éichapa nde réra?", '¿Cómo te llamás?', 'nde-réra'), w('Tereguahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'óga')],
           say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)' }, { gn: "Mba'éichapa nde réra?", es: '¿Cómo te llamás?' }] },
         { gn: 'Pyhare porã', es: 'Buenas noches', words: [
           w("Ko'ẽ porã", 'Buen día', "ko'ẽ"), w("Ka'aru porã", 'Buenas tardes', "ka'aru"), w('Pyhare porã', 'Buenas noches', 'pyhare')] }
@@ -177,7 +181,8 @@ window.__tpRenamed = {};
       ] }
     ] },
 
-    /* ---------- 2.º grado · Ñandu Pysã: animals, food and needs are written; for L2, reading and writing count from here ---------- */
+    /* ---------- 2.º grado · Ñandu Pysã: animals, food, needs, and instructions and places are written (unit 5, whose
+       cards show where things are as scenes); for L2, reading and writing count from here ---------- */
     g2: { units: [
       { n: 1, gn: 'Mymbakuéra', es: 'Los animales', nights: [
         { gn: 'Mymba ógape', es: 'Animales de la casa', words: [w('jagua', 'perro', 'jagua', ['ja', 'gua']), w('mbarakaja', 'gato', 'mbarakaja', ['mba', 'ra', 'ka', 'ja']), w('ryguasu', 'gallina', 'ryguasu', ['ry', 'gua', 'su']), w('ype', 'pato', 'ype', ['y', 'pe'])] },
@@ -192,13 +197,29 @@ window.__tpRenamed = {};
       { n: 3, gn: 'Aikotevẽ', es: 'Pedir lo que necesito', nights: [
         { gn: "Hay'use, akaruse", es: 'Pedir agua y comida', words: [w("Hay'use", 'Quiero tomar agua', 'y', ['Ha', 'y', "'u", 'se']), w('Akaruse', 'Quiero comer', 'karu', ['A', 'ka', 'ru', 'se']), w("Eme'ẽmína chéve mbujape", 'Dame pan, por favor', 'mbujape')],
           say: [{ gn: "Mbo'ehára, akaruse.", es: 'Maestra, quiero comer.' }, { gn: 'Ejapyhy ko mbujape.', es: 'Tomá este pan.', who: "mbo'ehára" }, { gn: 'Aguyje!', es: '¡Gracias!' }] },
-        { gn: 'Ikatúpa asẽ?', es: 'Ir al baño y pedir permiso', words: [w("Ikatúpa asẽ sapy'aite?", '¿Puedo salir un ratito? (al baño)', 'baño'), w("Ikatúpa hay'u?", '¿Puedo tomar agua?', 'y'), w('Ikatúpa akaru?', '¿Puedo comer?', 'karu')],
+        { gn: 'Ikatúpa asẽ?', es: 'Ir al baño y pedir permiso', words: [w("Ikatúpa asẽ sapy'aite?", '¿Puedo salir un ratito? (al baño)', 'baño'), w("Ikatúpa hay'u?", '¿Puedo tomar agua?', 'ikatu-y'), w('Ikatúpa akaru?', '¿Puedo comer?', 'ikatu-karu')],
           say: [{ gn: "Ikatúpa asẽ sapy'aite?", es: '¿Puedo salir un ratito? (al baño)' }, { gn: 'Héẽ, ikatu.', es: 'Sí, podés.', who: "mbo'ehára" }, { gn: "Aguyje, mbo'ehára.", es: 'Gracias, maestra.' }] },
         { gn: 'Ejapyhy', es: 'Prestar algo', words: [w('mbogueha', 'borrador', 'mbogueha', ['mbo', 'gue', 'ha']), w('Ejapyhy', 'Tomá', 'ejapyhy', ['E', 'ja', 'py', 'hy']), w('Eiporu che haiha', 'Usá mi lápiz', 'haiha')],
           say: [{ gn: 'Aikotevẽ mbogueha.', es: 'Necesito un borrador.' }, { gn: 'Ejapyhy che mbogueha.', es: 'Tomá mi borrador.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!' }] }
       ] },
       soon(4, 'Pundie', 'Las consonantes: ch, mb, nd, ng, nt, rr, g̃'),
-      soon(5, 'Moõpa?', 'Instrucciones: ubicar cosas e ir a un lugar'),
+      { n: 5, gn: 'Moõpa?', es: 'Instrucciones y lugares', nights: [
+        { gn: "Epu'ã, eguapy", es: 'Seguir instrucciones en la clase', words: [
+          scene('Eguapy', 'Sentate', 'mitã', 'on', 'apyka', ['E', 'gua', 'py']), scene("Eju ko'ápe", 'Vení acá', 'mitã', 'near', 'mborevi'),
+          w("Eipe'a okẽ", 'Abrí la puerta', "eipe'a"), w('Emboty okẽ', 'Cerrá la puerta', 'okẽ')],
+          say: [{ gn: "Epu'ã ha egueru nde kuatia.", es: 'Levantate y traé tu hoja.', who: "mbo'ehára" }, { gn: "Héẽ, mbo'ehára.", es: 'Sí, maestra.' }, { gn: 'Aguyje. Eguapy.', es: 'Gracias. Sentate.', who: "mbo'ehára" }],
+          games: { all: ['meet', 'place', 'say'] } },
+        { gn: 'Ári ha guýpe', es: 'Sobre y debajo', words: [
+          scene('Aranduka oĩ apyka ári', 'El libro está sobre la silla', 'aranduka', 'on', 'apyka'), scene('Mbarakaja oĩ apyka guýpe', 'El gato está debajo de la silla', 'mbarakaja', 'under', 'apyka'),
+          scene('Narã oĩ ajaka ryepýpe', 'La naranja está dentro de la canasta', 'narã', 'in', 'ajaka'), scene('Jagua oĩ tupa ykére', 'El perro está al lado de la cama', 'jagua', 'beside', 'tupa')],
+          say: [{ gn: 'Emoĩ ne aranduka apyka ári.', es: 'Poné tu libro sobre la silla.', who: "mbo'ehára" }, { gn: "Oĩma, mbo'ehára.", es: 'Ya está, maestra.' }, { gn: 'Iporã!', es: '¡Bien!', who: "mbo'ehára" }],
+          games: { all: ['meet', 'place', 'say'] } },
+        { gn: "Ko'ápe ha amo", es: 'Acá y allá', words: [
+          scene("Jagua oĩ ko'ápe", 'El perro está acá', 'jagua', 'near', 'mborevi'), scene('Jagua oĩ amo', 'El perro está allá', 'jagua', 'far', 'mborevi'),
+          w("Jaha mbo'ehaópe!", '¡Vamos a la escuela!', 'jaha')],
+          say: [{ gn: 'Moõpa oĩ che haiha?', es: '¿Dónde está mi lápiz?' }, { gn: 'Oĩ pépe, nde ykére.', es: 'Está ahí, a tu lado.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!' }],
+          games: { all: ['meet', 'place', 'say'] } }
+      ] },
       soon(6, 'Purahéi ha kũjererã', 'Canciones, rimas y trabalenguas')
     ] },
 

@@ -1,0 +1,1719 @@
+{
+ "about": "How the Guarani of 2.º grado, unit 5 («Moõpa?», Instrucciones y lugares) was written: two independent drafts (MEC fidelity; how a Paraguayan child says it), a merge, three independent checks of every string (spelling and syllables; meaning, grammar and truth; usage, register and attestation), a settle step that applied them, and two re-checks of what each later step changed («rechecks»: what was changed, then the verdict of one combined lens). «final» is the unit as it is in project/tp-grades.js, string for string (tests/test-place.js checks it): there, a card whose «pic» is «scene» has the picture obj@rel@ref of its scene (Eguapy: mitã@on@apyka), and the new pictures are keyed without «new:» (eipe'a, ajaka, jaha); tools/art/pics.js draws them from the «newPic» briefs, and every night plays meet, the place game and say.",
+ "drafts": [
+  {
+   "unit": {
+    "gn": "Moõpa?",
+    "es": "Instrucciones y lugares"
+   },
+   "nights": [
+    {
+     "gn": "Ehendu ha ejapo",
+     "es": "Seguir instrucciones en la clase",
+     "words": [
+      {
+       "gn": "Eguapy",
+       "es": "Sentate",
+       "pic": "scene",
+       "scene": {
+        "obj": "mitã",
+        "rel": "on",
+        "ref": "apyka"
+       },
+       "syl": [
+        "E",
+        "gua",
+        "py"
+       ],
+       "note": "guapy 'sentarse'. The app already glosses it «Sentate» in «Héẽ, eike. Eguapy.». CV 36292828: «Ehasána nde Juan, eguapy, jakaru che memby.» Scene: the child sitting on the chair."
+      },
+      {
+       "gn": "Eju ko'ápe",
+       "es": "Vení acá",
+       "pic": "scene",
+       "scene": {
+        "obj": "mitã",
+        "rel": "near",
+        "ref": "mborevi"
+       },
+       "syl": [],
+       "note": "ju 'venir' + ko'ápe 'acá' (ko 'este' + -pe). CV 34148518: «eju ko'ápe ha eitykua chéve terere». Scene: the child beside Mborevi'i, who is speaking, so «come here» is shown as having come. This is the MEC's «trasladarse», and it previews night 3's ko'ápe."
+      },
+      {
+       "gn": "Eipe'a okẽ",
+       "es": "Abrí la puerta",
+       "pic": "new:eipe'a",
+       "newPic": "eipe'a: the okẽ door swung half open on its hinge, with a bright doorway behind it and a short curved arrow at its edge showing it opening.",
+       "syl": [],
+       "note": "pe'a 'abrir' is an i-verb (aipe'a, oipe'a), as in the app's «Eipe'amína ovetã». CV 26722665: «Aipe'a okẽ…». Jojajovai 28098: «oipe'a okẽ» = abrió la puerta."
+      },
+      {
+       "gn": "Emboty okẽ",
+       "es": "Cerrá la puerta",
+       "pic": "okẽ",
+       "syl": [],
+       "note": "mboty 'cerrar'. Jojajovai 24157: «Emboty ovetã» = Cerrar ventana. CV 26655986: «Okẽ oñembotyva'erã». The app's okẽ picture is a closed door. Next to the open door of «Eipe'a okẽ», the picture rather than the noun tells the two commands apart."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Epu'ã ha egueru nde kuatia.",
+       "es": "Levantate y traé tu hoja.",
+       "who": "mbo'ehára"
+      },
+      {
+       "gn": "Héẽ, mbo'ehára.",
+       "es": "Sí, maestra."
+      },
+      {
+       "gn": "Aguyje. Eguapy.",
+       "es": "Gracias. Sentate.",
+       "who": "mbo'ehára"
+      }
+     ]
+    },
+    {
+     "gn": "Ári ha guýpe",
+     "es": "Sobre, debajo, dentro y al lado",
+     "words": [
+      {
+       "gn": "Aranduka oĩ apyka ári",
+       "es": "El libro está sobre la silla",
+       "pic": "scene",
+       "scene": {
+        "obj": "aranduka",
+        "rel": "on",
+        "ref": "apyka"
+       },
+       "syl": [],
+       "note": "ári 'sobre' follows its noun and is stressed on its first syllable. The frame «X oĩ Y + posposición» is in CV 26912250, «Mbarakaja oĩ mesa renondépe.», and Tatoeba 734 has «apyka puku ári». This card shows the result of the night's instruction «Emoĩ nde aranduka apyka ári.»."
+      },
+      {
+       "gn": "Mbarakaja oĩ apyka guýpe",
+       "es": "El gato está debajo de la silla",
+       "pic": "scene",
+       "scene": {
+        "obj": "mbarakaja",
+        "rel": "under",
+        "ref": "apyka"
+       },
+       "syl": [],
+       "note": "guy 'la parte de abajo' + atonic -pe gives guýpe. Tatoeba 233: «Tom oĩ mesa guýpe». CV 34915121: «jagua oñehe'ỹi mesa guýpe». The chair has room underneath (rendered check: the cat fits)."
+      },
+      {
+       "gn": "Narã oĩ ajaka ryepýpe",
+       "es": "La naranja está dentro de la canasta",
+       "pic": "scene",
+       "scene": {
+        "obj": "narã",
+        "rel": "in",
+        "ref": "new:ajaka"
+       },
+       "newPic": "ajaka: a low, round, straw-coloured woven basket with an open top and no handle, seen a little from above, so that a thing put in it sinks behind the front rim and only its top shows.",
+       "syl": [],
+       "note": "ryepy 'interior' takes its r- form after the possessor ajaka (on its own it would be hyepýpe), + -pe. CV has «…oike yno'õ ryepýpe» and «Ojuhu pe radio ryepýpe…». ajaka 'canasta': CV 26357994 «Eipyhy pe ajaka…», Tatoeba 239 «ajaka henyhẽva ka'avógui», Guarani Wikipedia «Ajaka () mba'yru ojejapóva karanda'y térã takuarembo ha kapi'ígui». narã is used as in unit 2. The basket is a new picture and the ref of this scene."
+      },
+      {
+       "gn": "Jagua oĩ tupa ykére",
+       "es": "El perro está al lado de la cama",
+       "pic": "scene",
+       "scene": {
+        "obj": "jagua",
+        "rel": "beside",
+        "ref": "tupa"
+       },
+       "syl": [],
+       "note": "ykére 'al lado de' (yke 'costado' + atonic -re). CV: «Tupa ykére hendy tata akuete». CV 33931219: «ovetã ykére». tupa 'cama' comes from 1.º grado. A bed, like a chair, has room for on, under and beside. A flat book does not, so «Haiha oĩ aranduka ykére» was dropped."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Emoĩ nde aranduka apyka ári.",
+       "es": "Poné tu libro sobre la silla.",
+       "who": "mbo'ehára"
+      },
+      {
+       "gn": "Oĩma, mbo'ehára.",
+       "es": "Ya está, maestra."
+      },
+      {
+       "gn": "Iporã!",
+       "es": "¡Bien!",
+       "who": "mbo'ehára"
+      }
+     ]
+    },
+    {
+     "gn": "Ko'ápe ha amo",
+     "es": "Acá y allá",
+     "words": [
+      {
+       "gn": "Jagua oĩ ko'ápe",
+       "es": "El perro está acá",
+       "pic": "scene",
+       "scene": {
+        "obj": "jagua",
+        "rel": "near",
+        "ref": "mborevi"
+       },
+       "syl": [],
+       "note": "ko'ápe 'acá' is near the one who speaks, Mborevi'i in the scene. Jojajovai 29398: «che róga oime ko'ápe» = mi casa está aquí."
+      },
+      {
+       "gn": "Jagua oĩ amo",
+       "es": "El perro está allá",
+       "pic": "scene",
+       "scene": {
+        "obj": "jagua",
+        "rel": "far",
+        "ref": "mborevi"
+       },
+       "syl": [],
+       "note": "amo 'allá' is far from both speakers. It is also the demonstrative «aquel» (Tatoeba 112 «Amo jagua opopókuri»), which is the guide's «adjetivo demostrativo». CV 32380786: «Ko'ápe pytã, pépe sa'yju ha amo morotĩ». It is the same dog as the card before, so only the place word changes."
+      },
+      {
+       "gn": "Aha mbo'ehaópe",
+       "es": "Voy a la escuela",
+       "pic": "new:aha",
+       "newPic": "aha: the child of mitã, full body with a school bag on the back, walking along a short path toward a small school like mbo'ehao at the right, with two motion lines behind.",
+       "syl": [],
+       "note": "ho 'ir' (aha, reho, oho) with mbo'ehao + -pe, giving mbo'ehaópe. Tatoeba 137: «Mitãnguéra oho mbo'ehaópe pyharevekue.» This is the MEC's «trasladarse de un lugar a otro»."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Moõpa oĩ che haiha?",
+       "es": "¿Dónde está mi lápiz?",
+       "who": "irũ"
+      },
+      {
+       "gn": "Oĩ pépe, nde ykére.",
+       "es": "Está ahí, a tu lado."
+      },
+      {
+       "gn": "Aguyje!",
+       "es": "¡Gracias!",
+       "who": "irũ"
+      }
+     ]
+    }
+   ],
+   "notes": "ANGLE: fidelity to the MEC. The unit uses what a 2.º grado teacher says and asks in class, and every card's meaning is carried by its picture or scene. This was read-only: nothing in the repository was changed, and the repository was read with git show main: (main's lesson files are unchanged since 22 Nov). Scratch files are in scratchpad/gn6/mecangle/:\n- unit.json: this unit.\n- check.js: the rules check, which also runs the unit through the real tp-course.js.\n- g.sh: the corpus grep.\n- sheet.js and sheet2.png: rough scene renders made from the real pictures.\nAt the start I also re-exported tp-grades.js, tp-sound.js, tp-course.js and unvoiced.json into gn6/ itself. They are byte-identical to the copies that were already there.\n\nMEC FIT (checked in the texts)\n1. Programa 2.º grado, Segunda Lengua, Comprensión de textos orales, p. 56 (7e820984-Pages_from_4933.txt):\n- «Sigue instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos, ubicarlos en un lugar determinado y trasladarse de un lugar a otro.»\n- «Ubica objetos con relación a la persona que habla.»\n- «Asocia las palabras a dibujos, mímicas, pinturas u otros.»\nExpresión oral (pp. 56–57) adds «Sostiene diálogos breves sobre temas relacionados con su contexto», «Realiza preguntas sobre situaciones dadas, objetos, lugares…» and «Dramatiza escenas que respondan a situaciones cotidianas». The L1 table (pp. 52–55) names instructions only as a text type: «instrucciones breves como reglas de juego y recetas de cocina» (p. 52).\n2. Priorización 2021, Comunicación Guaraní, 2.º grado, item 3 (printed p. 20 = PDF p. 26) has the same wording. «Ubica objetos con relación a la persona que habla» is in the Programa only. The MEC's own Guarani writes «moõpa oĩ hikuái» (2.º ciclo table, 5.º grado item 8, printed p. 40).\n3. Planning guide (25531b74-…GUADELELAB_1CICLO…):\n- In 2.º grado the capacity gets a single nivelación week, E (29–30 marzo, p. 58), with the tema «Electrodomésticos de casa».\n- Weeks 7 and 22 (pp. 59, 63) list «instrucciones breves» among the texts to understand.\n- The fullest orientations are in 1.º grado. Week E (p. 51): «Vocabulario sobre instrucciones de manejo. Adjetivo demostrativo», with «Presentación de imágenes y vocabulario con diferentes acciones. Ejecución de las distintas acciones presentadas. Presentación de elementos que nos indiquen cercanía y lejanía». Week 3 (p. 52): «Manipulación de objetos que utilizamos en la casa y en la escuela».\n- 3.º grado week E (p. 64) repeats the appliances.\n\nHOW THE NIGHTS FOLLOW THE CAPACITY\n- Night 1, «realizar acciones / manipular objetos». The cards are Eguapy, Eju ko'ápe, and open and close the same door. The dialogue adds Epu'ã (stand up) and egueru (bring) with the app's kuatia.\n- Night 2, «ubicarlos en un lugar determinado». The teacher says «Emoĩ nde aranduka apyka ári.», the child answers «Oĩma», and four «X oĩ Y + posposición» cards follow: on, under, in, beside.\n- Night 3, «con relación a la persona que habla» and «cercanía y lejanía». ko'ápe is near Mborevi'i, the speaker; amo is far, and is also the demonstrative «aquel». pépe, the place by the listener, comes in the classmates' dialogue. «Trasladarse» is Aha mbo'ehaópe here and Eju ko'ápe in night 1.\n- Appliances are left to 3.º grado unit 1, «Instrucciones: usar objetos y aparatos», where the app already plans them and where the guide repeats them.\n- The commands can be mimed (the Programa's «mímicas»; the class game «Mbo'ehára he'i», like «Simón dice»).\n- The app's own game titles are already commands of this kind: Ehecha ha ehendu, Ehendu ha eiporavo, Ere Mborevi'i ndive, Ejapyhy mbyja. Night 1's title, «Ehendu ha ejapo», joins them.\n\nPICTURES AND SCENES\n- Reused: apyka, okẽ, aranduka, mbarakaja, jagua, tupa, narã, mitã, mborevi. kuatia and haiha appear only in dialogues, because on their own they show no instruction.\n- ovetã is not used. Its picture (glass between open curtains) shows neither open nor closed, and 1.º grado already uses it for «Eipe'amína ovetã».\n- New pictures, 3 of the 4 allowed:\n  - eipe'a: the open door.\n  - ajaka: the basket, used as the ref of the «in» scene. I wrote it as ref \"new:ajaka\", with its newPic on that card.\n  - aha: a child going to school.\n- Relations: night 1 uses on and near; night 2 on, under, in and beside; night 3 near and far. No relation repeats within a night.\n- apyka and tupa each have room for three relations (on, under, beside).\n- Rough renders from the real pictures (sheet2.png) are clear: the cat fits under the chair, and the bed works for beside.\n- Engine notes:\n  - tpCourse.distractors keys pictures by w.pic, so every scene card shares the key \"scene\". Run on this unit, it offered «Aranduka oĩ apyka ári» only non-scene distractors (Emboty okẽ, Eipe'a okẽ, mbujape). A scene needs its own key, such as obj/rel/ref.\n  - okẽ and eipe'a must stay out of C.LOOKALIKE, because their contrast is the point of night 1.\n\nGUARANI\n- Postpositions follow their noun: ári, guýpe, ykére. ryepy is a relational noun and takes its r- form after the possessor: ajaka ryepýpe (on its own, hyepýpe).\n- The acute marks the stressed syllable before an atonic -pe or -re: guýpe, ryepýpe, ykére, ko'ápe, pépe, mbo'ehaópe. ári is stressed on its first syllable.\n- No -pe falls after a nasal word in this unit. If it did, it would become -me, as in tapỹime. -ma (Oĩma) and -pa (Moõpa) keep their form, and a stressed nasal (oĩ, moõ) needs no acute.\n- okẽ is relational (CV «nde koty rokẽ»). With no possessor it is okẽ, as the app writes it.\n- Imperatives are singular, because the app speaks to one child: Eguapy, Eju, Eipe'a (an i-verb: aipe'a), Emboty, Epu'ã, Egueru, Emoĩ.\n- Meanings are the app's own: apyka silla, aranduka libro, haiha lápiz, kuatia hoja, okẽ puerta, tupa cama, narã naranja, mbo'ehao escuela, Eguapy Sentate, Iporã Bien, Héẽ Sí, Aguyje Gracias. The Spanish uses voseo and «maestra», as the app's dialogues do.\n- syl is given only for Eguapy (E·gua·py, like ja·gua). Every other card is several words.\n\nATTESTATION\nMost evidence is in each card's note. Sources are the scratchpad corpora: CV is a Common Voice clip id, Tatoeba a line of grn.csv, Jojajovai a line of allnorm.tsv. Beyond the cards:\n- The dialogue lines: «Epu'ã ha eñembo'y porã.» (Jojajovai 29011), «Eguerumína chéve che vosa rejukuévo.» (CV), «omoĩ hi'ári ijaokuéra» (Jojajovai 11862), «Done. = Oĩma.» (Tatoeba 702), «Moõpa oĩ.» (CV 34152076), «Pépe ahasékuri» (Tatoeba 830), «Eñemoĩke che ykére.» (CV 34049448).\n- The three places together: «Ko'ápe pytã, pépe sa'yju ha amo morotĩ» (CV 32380786).\n- Web grammars (UCL's Estigarribia grammar, Wikibooks) were blocked by the network. To read them, discovery.ucl.ac.uk and en.wikibooks.org would have to be allowed in this session's network settings. Web search found nothing that contradicts the forms used here.\n\nCHECKS (check.js)\n- No errors on: NFC; ASCII puso; no ¿ or ¡ in Guarani; capitals; at most one acute per word and never on the last vowel; syl joins; 3–4 cards and 2–3 lines per night; a different picture or scene per card; no relation twice in a night; under only with apyka or tupa; near and far only with mborevi; at most 4 new pictures.\n- Inserted as 2.º grado unit 5 in the real tp-course.js, the games are:\n\n| Night | L2 and BI | L1 |\n|---|---|---|\n| 1 | meet + read + say | meet + read + say |\n| 2 | meet + read + say | meet + catch + say |\n| 3 | meet + catch + say | meet + read + say |\n\n- Night 1 plays read instead of pick only until the new clips exist. Of the new lines, only «Iporã!» and «Aguyje!» are already voiced.",
+   "doubts": [
+    {
+     "gn": "Jagua oĩ amo",
+     "doubt": "Locative amo is attested (CV 32380786; «Ha'éniko oime amo okápe»; «Amo rejuhúta»), but no corpus line ends exactly in «oĩ amo». Some speakers would say «amoite» (allá lejos) or put amo first («Amo oĩ jagua», which also means «allá hay un perro»). Before a number amo means «unos» (oĩ amo 200…), which is not the case here."
+    },
+    {
+     "gn": "Oĩ pépe, nde ykére.",
+     "doubt": "Reading pépe as «ahí, cerca de vos» rests on the set ko'ápe/pépe/amo (CV 32380786) and on «ápe ha pépe». Some texts use pépe for «allí». «nde ykére» fixes the place. If pépe is challenged, «Oĩ nde ykére.» says the same without it."
+    },
+    {
+     "gn": "Héẽ, mbo'ehára.",
+     "doubt": "Héẽ keeps the app's spelling from 1.º grado unit 5, which is still to be confirmed with the Academia. An earlier unit also found that the voice struggles with this final nasal."
+    },
+    {
+     "gn": "Ehendu ha ejapo",
+     "doubt": "This night title is modelled on Tatoeba 374 «Ehendu ha ekirirĩ!» and on the app's «Ehendu ha eiporavo». ejapo with no object means «hacelo». I did not find it as a set phrase. Other nights use a card as their title; «Eju ko'ápe» would work here."
+    },
+    {
+     "gn": "Emboty okẽ",
+     "doubt": "The closed door means «cerrá» only beside the open door of «Eipe'a okẽ», so the two must not be grouped as look-alikes. The 1.º grado card «okẽ» uses the same picture and its clip is held (tests/unvoiced.json). Both sentences end in okẽ, so check those clips first."
+    },
+    {
+     "gn": "Eju ko'ápe",
+     "doubt": "The scene shows the child having come, standing next to Mborevi'i. With ref mborevi only near and far really differ; beside would look like near. So this card's three-scene round, and night 3's two dog rounds, need a third scene that is clearly neither."
+    },
+    {
+     "gn": "Narã oĩ ajaka ryepýpe",
+     "doubt": "ajaka is the one new noun, and urban children may only say «canasta». «Narã oĩ ajakápe» is also correct and shorter, but ryepýpe contrasts better with ári, guýpe and ykére. In an open basket, the «on» scene must show the orange sitting fully on the rim, or it will look like «in»."
+    },
+    {
+     "gn": "Aha mbo'ehaópe",
+     "doubt": "The verb is shown only if the new aha picture is drawn; the plain mbo'ehao picture would show just the place. It is the child's statement, not an instruction. The instruction form «Tereho nde rendápe» (andá a tu lugar) has no clear picture. Its question, «Moõpa reho?», could be added to a dialogue."
+    },
+    {
+     "gn": "Epu'ã ha egueru nde kuatia.",
+     "doubt": "Teachers use both Epu'ã (levantate) and Eñembo'y (ponete de pie). egueru (traé, trayéndolo) fits a sheet the child carries over. eru also exists (CV «Eru ñande renda kavaju»)."
+    },
+    {
+     "gn": "Oĩma, mbo'ehára.",
+     "doubt": "Oĩma is the everyday «ya está / listo» (Tatoeba 702 «Done.»). Literally it means «ya está ahí», which is what card 1 shows. A teacher may want the verb echoed back: «Amoĩma» (ya lo puse)."
+    },
+    {
+     "gn": "Moõpa?",
+     "doubt": "I shortened the unit's Spanish title from the outline's «Instrucciones: ubicar cosas e ir a un lugar» to «Instrucciones y lugares». Either fits 2.º grado's «can» text, which already says «sigue instrucciones para ubicar cosas e ir a un lugar»."
+    }
+   ]
+  },
+  {
+   "unit": {
+    "gn": "Moõpa?",
+    "es": "Seguir instrucciones y ubicar cosas"
+   },
+   "nights": [
+    {
+     "gn": "Epu'ã, eguapy",
+     "es": "Lo que pide la maestra",
+     "words": [
+      {
+       "gn": "Epu'ã",
+       "es": "Levantate",
+       "pic": "scene",
+       "scene": {
+        "obj": "mitã",
+        "rel": "beside",
+        "ref": "apyka"
+       },
+       "syl": [
+        "E",
+        "pu",
+        "'ã"
+       ],
+       "note": "e- + pu'ã 'levantarse, ponerse de pie'. This is the teacher's everyday command to one child (to the whole class: Pepu'ã). The stress falls on the nasal 'ã, so no acute. Common Voice norm.txt l.845 «Epu'ã ha eñembo'y porã.»; the same line is in Jojajovai l.29011, glossed «Póngase en posición de firmes». Scene: the child standing next to the chair. It uses the same child and chair as Eguapy, so the two commands can only be told apart by ear."
+      },
+      {
+       "gn": "Eguapy",
+       "es": "Sentate",
+       "pic": "scene",
+       "scene": {
+        "obj": "mitã",
+        "rel": "on",
+        "ref": "apyka"
+       },
+       "syl": [
+        "E",
+        "gua",
+        "py"
+       ],
+       "note": "Already in the app with this meaning (1.º grado: «Héẽ, eike. Eguapy.» = «Sí, pasá. Sentate.»). Common Voice l.747 «Ehasána nde Juan, eguapy, jakaru che memby.» The scene is the one the brief proposes: mitã on apyka."
+      },
+      {
+       "gn": "Eju ko'ápe",
+       "es": "Vení acá",
+       "pic": "scene",
+       "scene": {
+        "obj": "mitã",
+        "rel": "near",
+        "ref": "mborevi"
+       },
+       "syl": [],
+       "note": "e- + ju 'venir' + ko'ápe 'acá'. Common Voice l.4901 «eju ko'ápe ha eitykua chéve terere», l.798 «Ejumi ko'ápe sapy'aite.» The shorter «Eju ápe» is also said (l.796). It introduces ko'ápe, which night 3 builds on. The scene puts the child next to Mborevi'i, who stands for the speaker."
+      },
+      {
+       "gn": "Emboty okẽ",
+       "es": "Cerrá la puerta",
+       "pic": "okẽ",
+       "syl": [],
+       "note": "e- + mboty 'cerrar' + okẽ 'puerta'. okẽ is in its absolute form: it has no possessor, so no r-/h-. Common Voice l.296 «Aníntena emboty nde koty rokẽ.», l.822 «Emboty la puerta.»; Guarani Wikipedia l.23 (a spelling lesson) «Nati ombotýkuri okẽ». The app's okẽ picture is a closed door, so it shows the result. The opposite verb, eipe'a 'abrí', is in the dialogue (Eipe'amína okẽ), like 1.º grado's Eipe'amína ovetã."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Eipe'amína okẽ.",
+       "es": "Abrí la puerta, por favor.",
+       "who": "mbo'ehára"
+      },
+      {
+       "gn": "Oĩma, mbo'ehára.",
+       "es": "Listo, maestra."
+      },
+      {
+       "gn": "Aguyje. Eguapy.",
+       "es": "Gracias. Sentate.",
+       "who": "mbo'ehára"
+      }
+     ]
+    },
+    {
+     "gn": "Ári ha guýpe",
+     "es": "Dónde están las cosas",
+     "words": [
+      {
+       "gn": "Aranduka oĩ mesa ári",
+       "es": "El libro está sobre la mesa",
+       "pic": "scene",
+       "scene": {
+        "obj": "aranduka",
+        "rel": "on",
+        "ref": "new:mesa"
+       },
+       "syl": [],
+       "newPic": "mesa: a small wooden table seen from the front, four legs with open space beneath it and an empty top, no text.",
+       "note": "ári 'sobre' is a two-syllable postposition, so it is written apart, with its acute (Á-ri). mesa is the everyday word: a loan that no common Guarani word replaces. Common Voice l.2463 «Mbarakaja oguapy mesa ári.»; Tatoeba grn.csv l.236 «Ahejákuri che ndavoka mesa ári.» = «I left my keys on the table»; Guarani Wikipedia l.4475 «ñamoĩ peteĩ pakova mesa ári»."
+      },
+      {
+       "gn": "Mbarakaja oĩ tupa guýpe",
+       "es": "El gato está debajo de la cama",
+       "pic": "scene",
+       "scene": {
+        "obj": "mbarakaja",
+        "rel": "under",
+        "ref": "tupa"
+       },
+       "syl": [],
+       "note": "guy 'la parte de abajo' + -pe. -pe is atonic, so the stress on guy is written: guýpe. It is written apart from tupa. Tatoeba l.233 «Tom oĩ mesa guýpe, oheka hína hesairũ.» = «Tom is under the table, looking for his glasses»; Common Voice l.5192 «jagua oñehe'ỹi mesa guýpe»."
+      },
+      {
+       "gn": "Chipa oĩ ajaka ryepýpe",
+       "es": "La chipá está dentro de la canasta",
+       "pic": "scene",
+       "scene": {
+        "obj": "chipa",
+        "rel": "in",
+        "ref": "new:ajaka"
+       },
+       "syl": [],
+       "newPic": "ajaka: a round woven straw basket with a handle, seen from the front and open at the top, so that what is inside shows only its upper half above the rim.",
+       "note": "ryepy 'el interior' takes r- after a noun (óga ryepýpe; 3rd person hyepýpe). With atonic -pe it becomes ryepýpe. Common Voice l.2492 «…oike yno'õ ryepýpe.», l.3246 «Ojuhu pe radio ryepýpe…»; Guarani Wikipedia l.2399 «oĩ ita ryepýpe térã yvy guýpe». ajaka 'canasta' is the unit's one new noun: Tatoeba l.240 «Ko'ápe hína peteĩ ajaka henyhẽva ka'avógui.» = «Here is a basket full of vegetables»; Jojajovai l.22486, ajaka = «canasta (básica)»; Guarani Wikipedia l.26 shows the chipera with her chipa basket (ijajaka). chipa keeps the app's gloss «chipá»."
+      },
+      {
+       "gn": "Jagua oĩ apyka ykére",
+       "es": "El perro está al lado de la silla",
+       "pic": "scene",
+       "scene": {
+        "obj": "jagua",
+        "rel": "beside",
+        "ref": "apyka"
+       },
+       "syl": [],
+       "note": "yke 'costado' + atonic -re, written joined and with the acute: ykére (3rd person ijykére). Common Voice l.2540 «Mitã oguapy itúva ykére.», l.878 «Eñemoĩke che ykére.», l.4300 «Tupa ykére hendy tata akuete»."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Eheka mbarakaja!",
+       "es": "¡Buscá al gato!",
+       "who": "mborevi"
+      },
+      {
+       "gn": "Oĩ tupa guýpe!",
+       "es": "¡Está debajo de la cama!"
+      }
+     ]
+    },
+    {
+     "gn": "Ko'ápe ha amo",
+     "es": "Acá y allá",
+     "words": [
+      {
+       "gn": "Jagua oĩ ko'ápe",
+       "es": "El perro está acá",
+       "pic": "scene",
+       "scene": {
+        "obj": "jagua",
+        "rel": "near",
+        "ref": "mborevi"
+       },
+       "syl": [],
+       "note": "ko'ápe 'acá': near the person speaking. One Common Voice line has all three place words: l.2053 «Ko'ápe pytã, pépe sa'yju ha amo morotĩ». It uses the same dog as the next card, so only the place word tells the two apart."
+      },
+      {
+       "gn": "Jagua oĩ amo",
+       "es": "El perro está allá",
+       "pic": "scene",
+       "scene": {
+        "obj": "jagua",
+        "rel": "far",
+        "ref": "mborevi"
+       },
+       "syl": [],
+       "note": "amo 'allá': far from the person speaking. It is stressed on the last syllable, so no accent. amo as an adverb: Guarani Wikipedia l.7973 «amo ou Ñandejára» (a folk tale); Common Voice l.205 «Amo rejuhúta»; Common Voice l.210 and Jojajovai l.12948 «Amoite oĩ pindo.» = «Allá hay plantas de pindó». See the doubts on where amo goes in the sentence."
+      },
+      {
+       "gn": "Moõpa?",
+       "es": "¿Dónde?",
+       "pic": "porandu",
+       "syl": [
+        "Mo",
+        "õ",
+        "pa"
+       ],
+       "note": "moõ 'dónde' + atonic -pa. The stressed syllable õ is nasal, so no acute (as in the audited unit title). Mo·õ·pa: õ is a syllable of its own. Common Voice l.2612 «Moõpa oĩ.»; Guarani Wikipedia l.9110 «Moõpa oĩ hyrurã». It uses the question picture, as Mba'éichapa? does in 1.º grado."
+      },
+      {
+       "gn": "Jaha mbo'ehaópe!",
+       "es": "¡Vamos a la escuela!",
+       "pic": "mbo'ehao",
+       "syl": [],
+       "note": "ja- (nosotros, con vos) + ha 'ir' + mbo'ehao + atonic -pe. The stress stays on the o, which is now written: mbo'ehaópe. The app's own button «Jaha!» means «¡Vamos!». Tatoeba l.137 «Mitãnguéra oho mbo'ehaópe pyharevekue.» = «The children go to school in the morning»."
+      }
+     ],
+     "say": [
+      {
+       "gn": "Moõpa oĩ che haiha?",
+       "es": "¿Dónde está mi lápiz?"
+      },
+      {
+       "gn": "Oĩ pépe, nde ykére.",
+       "es": "Está ahí, a tu lado.",
+       "who": "irũ"
+      },
+      {
+       "gn": "Aguyjevete, che irũ!",
+       "es": "¡Muchas gracias, amiga!"
+      }
+     ]
+    }
+   ],
+   "notes": "FILES. The unit is saved at scratchpad/gn6/unit5-moopa.json. My validator, scratchpad/gn6/check.py, passes. It checks:\n- every string is NFC, uses the ASCII puso and has no ¿ or ¡;\n- the syllables join to the word and each ends in a vowel;\n- every picture key exists (or is marked new:);\n- no picture, scene or relation repeats within a night.\nCorpus searcher: scratchpad/gn6/cg.py. It folds ’ ʼ ´ into '. Line numbers are file lines; Jojajovai lines match in all.tsv and allnorm.tsv.\n\nMEC, checked in the texts:\n- Programa de estudio, 2.º grado, Segunda Lengua, «Comprensión de textos orales», p. 56 (7e820984-Pages_from_4933.txt l.3251–3255): «Sigue instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos, ubicarlos en un lugar determinado y trasladarse de un lugar a otro.» and «Ubica objetos con relación a la persona que habla.»\n- Same program, «Expresión oral», p. 57: «Realiza preguntas sobre situaciones dadas, objetos, lugares…». This backs the child's own «Moõpa oĩ che haiha?».\n- The L1 table (pp. 52–55) names only «instrucciones breves como reglas de juego y recetas de cocina».\n- Priorización 2021, Comunicación Guaraní, item 3, PDF p. 26 (printed p. 20): the same capacity, word for word, for 1.º, 2.º and 3.º grado.\n- Planning guide (25531b74-…GUADELELAB_1CICLO…txt), 2.º grado Guarani, week E (29–30 March), printed p. 58: the same capacity, with the theme «Electrodomésticos de casa». Its activities: name the appliances, then «Ejecución de instrucciones con respecto a los electrodomésticos». Weeks 7 (p. 59) and 22 (p. 63) also list «instrucciones breves» among the short texts.\n- I did not draw appliances. They fit 3.º grado unit 1, «Instrucciones: usar objetos y aparatos»: the guide's 3.º grado week E (p. 64) repeats the capacity with «Nombre de electrodomésticos / Instrucciones de manipulaciones».\n- MEC.md dropped «preguntar por un lugar… dar direcciones», so the unit only asks where objects are and gives no directions.\n\nDESIGN.\n- Night 1: the teacher's commands, with Epu'ã and Eguapy on the same child-and-chair scene, so only the ear tells them apart. Eju ko'ápe uses the near relation. Emboty okẽ uses the closed-door picture, and its opposite (Eipe'amína okẽ) is in the dialogue.\n- Night 2: «X oĩ Y + postposition». Each item has one relation and its own thing and place: ári on mesa, guýpe under tupa, ryepýpe in ajaka, ykére beside apyka.\n- Night 3: ko'ápe and amo, near and far from Mborevi'i. Both cards use the same dog, so only the place word differs. Then the question word, and going to a place with -pe. pépe ('ahí', near the listener) cannot be drawn as a scene, so it is in the friend's answer.\n- The three dialogues:\n  - Night 1: the teacher asks a favour, the child says «Oĩma» (done), the teacher answers «Aguyje. Eguapy.».\n  - Night 2: Mborevi'i's hide-and-seek, «Eheka mbarakaja!». The child answers with the night's own sentence, «Oĩ tupa guýpe!».\n  - Night 3: the child has lost a pencil and asks «Moõpa oĩ che haiha?». The friend answers «Oĩ pépe, nde ykére.» and the child thanks her with «Aguyjevete, che irũ!», the app's voiced line, reused.\n- Two words carry over between nights: ko'ápe (night 1 → night 3) and ykére (night 2 → night 3's dialogue).\n\nPICTURES. Two new pictures, mesa and ajaka. Both are used only as scene refs, written \"new:mesa\" and \"new:ajaka\", with newPic on the item that uses them. The 4-picture limit is not reached. All the others already exist: mitã, apyka, mborevi, okẽ, aranduka, mbarakaja, tupa, chipa, jagua, porandu, mbo'ehao.\n- Each scene ref has room for the relation: tupa and apyka have space beneath, ajaka is a container, and only near/far use mborevi.\n- Relations per night:\n  - night 1: beside, on, near;\n  - night 2: on, under, in, beside;\n  - night 3: near, far.\n\nSPELLING AND POSTPOSITIONS.\n- The postpositions of two or more syllables are written apart: mesa ári, tupa guýpe, ajaka ryepýpe, apyka ykére.\n- One-syllable -pe is joined: mbo'ehaópe takes its acute because -pe is atonic.\n- Corpus counts back the acutes: ryepýpe 613 against ryepype 11, and ykére 209 against ykere 4.\n- Relational forms:\n  - ryepy takes r- after a noun (3rd person hyepýpe);\n  - the 3rd persons are hi'ári, iguýpe and ijykére (all attested);\n  - here they are used only after a noun or nde.\n- Nasal words: none of the place words is nasal, so -pe stays -pe. After a nasal word it would be -me (okẽme: Common Voice l.4652 «osẽmakatu okẽme»). The separate postpositions never change.\n- Oĩma and Moõpa take no acute, because their stressed syllable is nasal.\n- Word cards have no final period, as in the app; say lines do.\n\nGAMES AND VOICE.\n- syl is given only for Epu'ã and Eguapy (night 1 has two words to build) and for Moõpa (night 3 has one, so the engine falls back from Build). Night 2 has none.\n- Only «Aguyjevete, che irũ!» already has a clip. The other 19 strings need new ones, keyed w:epu'ã … w:jaha mbo'ehaópe.\n\nWEB.\n- Searches gave only partial support. A Scribd grammar summary (https://es.scribd.com/document/197836941/Guarani-Gramatica) pairs ko'ápe/aquí, pépe/allí and amo/allá, but its scan is garbled.\n- I could not open Estigarribia's A Grammar of Paraguayan Guarani (https://discovery.ucl.ac.uk/10107709/1/A-Grammar-of-Paraguayan-Guarani.pdf): discovery.ucl.ac.uk has to be allowed in the session's network settings.\n- So the verdicts rest on the four local corpora and the app's audited strings.",
+   "doubts": [
+    {
+     "gn": "Jagua oĩ amo",
+     "doubt": "amo at the end of a clause is not attested in any corpus I searched (0 hits). Where amo is an adverb, it comes first: «Amo rejuhúta», «Amoite oĩ pindo», «amo ou Ñandejára». Also, «oĩ amo» before a number means «hay unos…». I kept «Jagua oĩ amo» to mirror «Jagua oĩ ko'ápe» and the night 2 pattern. A native speaker should choose between it, «Amo oĩ jagua» and «Jagua oĩ mombyry» («lejos»)."
+    },
+    {
+     "gn": "Epu'ã",
+     "doubt": "The scene shows the child standing beside the chair. It reads as «levantate» only next to Eguapy and only if the child is drawn taller than the chair, and the mitã picture is a bust. A full-body child may be needed for Epu'ã and Eguapy. «Parate» is an equally Paraguayan gloss."
+    },
+    {
+     "gn": "Chipa oĩ ajaka ryepýpe",
+     "doubt": "I chose ryepýpe so «in» can't be mistaken for ári; in everyday speech the shorter «ajakápe» is probably more common. ajaka is new to the child (well attested as «canasta»). A chipa ring half hidden by the rim may be hard to recognise; narã («La naranja está dentro de la canasta») would be the safe swap."
+    },
+    {
+     "gn": "Aranduka oĩ mesa ári",
+     "doubt": "mesa is a Spanish loan and needs a new picture. It is the natural word, since Guarani has no common native one. If either is unwanted, use «Aranduka oĩ apyka ári» and move the beside card to the bed: «Jagua oĩ tupa ykére»."
+    },
+    {
+     "gn": "Oĩma, mbo'ehára.",
+     "doubt": "«Oĩma» as «listo, ya está» is attested: Tatoeba «Oĩma.» = «Done.», «Oĩma piko?» = «Done?». No source shows a pupil saying it to a teacher, though. The safe alternative is «Héẽ, mbo'ehára.». «Néi, mbo'ehára.» is very common but casual."
+    },
+    {
+     "gn": "Oĩ pépe, nde ykére.",
+     "doubt": "In the corpora pépe comes before the verb more often: «Pépe oĩ» 6 times, «oĩ pépe» 2. I kept «Oĩ pépe» to match «Oĩ tupa guýpe!». pépe means «ahí, near you» (upépe is «allí»/the place already mentioned); a speaker should confirm both the word and the order."
+    },
+    {
+     "gn": "Eheka mbarakaja!",
+     "doubt": "The bare object is read as «el gato» from context; «Eheka pe mbarakaja» is also possible. The instruction is Mborevi'i's game rather than the teacher's. If a placing instruction is wanted here (the program's «ubicarlos en un lugar determinado»), use mbo'ehára «Emoĩ nde aranduka mesa ári.» → «Oĩma, mbo'ehára.». The child would then not say the night's sentence."
+    },
+    {
+     "gn": "Jaha mbo'ehaópe!",
+     "doubt": "The school picture shows only where they go, not the going. That follows the app's convention for sentence cards, but the meaning is not fully drawn."
+    },
+    {
+     "gn": "Eju ko'ápe",
+     "doubt": "This is a question for the engine. With ref mborevi only near and far are defined, so the scene game needs a third relation that does not look like near (on, rather than beside). The two night 3 scenes show the same dog, so they may count as look-alike pictures for Pick."
+    },
+    {
+     "gn": "Emboty okẽ",
+     "doubt": "This is about the voice clip. The single-word okẽ clip is held (tests/unvoiced.json), so check by ear that the new clips «Emboty okẽ» and «Eipe'amína okẽ» keep the nasal ẽ."
+    },
+    {
+     "gn": "Moõpa?",
+     "doubt": "Mamópa is an equally common variant: the corpora have 13 hits for mamópa against 40 for moõpa, or 33 against 85 counting every corpus. I kept Moõpa because it is the unit's title."
+    }
+   ]
+  }
+ ],
+ "merged": {
+  "unit": {
+   "gn": "Moõpa?",
+   "es": "Instrucciones y lugares"
+  },
+  "nights": [
+   {
+    "gn": "Epu'ã, eguapy",
+    "es": "Seguir instrucciones en la clase",
+    "words": [
+     {
+      "gn": "Eguapy",
+      "es": "Sentate",
+      "pic": "scene",
+      "scene": {
+       "obj": "mitã",
+       "rel": "on",
+       "ref": "apyka"
+      },
+      "syl": [
+       "E",
+       "gua",
+       "py"
+      ],
+      "note": "guapy 'sentarse'. The app already glosses it «Sentate» (1.º grado: «Héẽ, eike. Eguapy.»). CV 747 «Ehasána nde Juan, eguapy, jakaru che memby.» Scene: the child sitting on the chair, the brief's own example. Both drafts."
+     },
+     {
+      "gn": "Eju ko'ápe",
+      "es": "Vení acá",
+      "pic": "scene",
+      "scene": {
+       "obj": "mitã",
+       "rel": "near",
+       "ref": "mborevi"
+      },
+      "syl": [],
+      "note": "ju 'venir' + ko'ápe 'acá'. CV 4901 «eju ko'ápe ha eitykua chéve terere». Scene: the child beside Mborevi'i, who stands for the speaker, so «come here» is shown as having come. It is the MEC's «trasladarse» and previews night 3's ko'ápe. Both drafts."
+     },
+     {
+      "gn": "Eipe'a okẽ",
+      "es": "Abrí la puerta",
+      "pic": "new:eipe'a",
+      "newPic": "eipe'a: the okẽ door swung half open on its hinge, with a bright doorway behind it and a short curved arrow at its edge showing it opening.",
+      "syl": [],
+      "note": "pe'a 'abrir' is an i-verb (aipe'a, oipe'a), as in the app's «Eipe'amína ovetã». CV 106, 307, 3163, 3868: «Aipe'a okẽ…», «Oipe'a okẽ…». The app's own check (docs/unit5-check.json) calls «Eipe'a okẽ / Emboty okẽ» the classic textbook pair. Draft A's card (B had it in its dialogue as «Eipe'amína okẽ»). New picture: the open door."
+     },
+     {
+      "gn": "Emboty okẽ",
+      "es": "Cerrá la puerta",
+      "pic": "okẽ",
+      "syl": [],
+      "note": "mboty 'cerrar'. Jojajovai 24157 «Emboty ovetã» = Cerrar ventana; CV 296 «Aníntena emboty nde koty rokẽ.» okẽ has no possessor, so no r-/h-. The app's okẽ picture is a closed door; next to the open door of «Eipe'a okẽ», the picture tells the two commands apart. Both drafts."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Epu'ã ha egueru nde kuatia.",
+      "es": "Levantate y traé tu hoja.",
+      "who": "mbo'ehára"
+     },
+     {
+      "gn": "Héẽ, mbo'ehára.",
+      "es": "Sí, maestra."
+     },
+     {
+      "gn": "Aguyje. Eguapy.",
+      "es": "Gracias. Sentate.",
+      "who": "mbo'ehára"
+     }
+    ]
+   },
+   {
+    "gn": "Ári ha guýpe",
+    "es": "Sobre, debajo, dentro y al lado",
+    "words": [
+     {
+      "gn": "Aranduka oĩ apyka ári",
+      "es": "El libro está sobre la silla",
+      "pic": "scene",
+      "scene": {
+       "obj": "aranduka",
+       "rel": "on",
+       "ref": "apyka"
+      },
+      "syl": [],
+      "note": "ári 'sobre' follows its noun and is stressed on its first syllable. Tatoeba 734 «…apyka puku ári»; CV 2463 «Mbarakaja oguapy mesa ári.» The card shows the result of the night's instruction «Emoĩ nde aranduka apyka ári.». Draft A's card, and draft B's own fallback for its «mesa ári» (a loan and a new picture)."
+     },
+     {
+      "gn": "Mbarakaja oĩ apyka guýpe",
+      "es": "El gato está debajo de la silla",
+      "pic": "scene",
+      "scene": {
+       "obj": "mbarakaja",
+       "rel": "under",
+       "ref": "apyka"
+      },
+      "syl": [],
+      "note": "guy 'la parte de abajo' + atonic -pe gives guýpe. Tatoeba 233 «Tom oĩ mesa guýpe…» = Tom is under the table; CV 5192 «jagua oñehe'ỹi mesa guýpe». The chair has room underneath (rounds.png: the cat fits between its legs); the bed has less, so A's apyka was kept over B's tupa."
+     },
+     {
+      "gn": "Narã oĩ ajaka ryepýpe",
+      "es": "La naranja está dentro de la canasta",
+      "pic": "scene",
+      "scene": {
+       "obj": "narã",
+       "rel": "in",
+       "ref": "new:ajaka"
+      },
+      "newPic": "ajaka: a low, round, straw-coloured woven basket with an open top and no handle, seen a little from above, so that a thing put in it sinks behind the front rim and only its top shows.",
+      "syl": [],
+      "note": "ryepy 'el interior' takes r- after its possessor (alone, hyepýpe), + atonic -pe. CV 2492 «…oike yno'õ ryepýpe.», CV 3246 «Ojuhu pe radio ryepýpe…». ajaka 'canasta': Tatoeba 239–240 «…peteĩ ajaka henyhẽva ka'avógui», CV 776 «Eipyhy pe ajaka…», Guarani Wikipedia «…omoĩ ichupe peteĩ ajakápe». narã keeps its 2.º grado unit 2 meaning; it replaces B's chipa, as B itself proposed. The basket is a new picture and the scene's ref."
+     },
+     {
+      "gn": "Jagua oĩ tupa ykére",
+      "es": "El perro está al lado de la cama",
+      "pic": "scene",
+      "scene": {
+       "obj": "jagua",
+       "rel": "beside",
+       "ref": "tupa"
+      },
+      "syl": [],
+      "note": "yke 'costado' + atonic -re gives ykére. CV 4300 «Tupa ykére hendy tata akuete» has the exact phrase; CV 2540 «Mitã oguapy itúva ykére.» tupa 'cama' comes from 1.º grado. Draft A's card, and B's own fallback."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Emoĩ nde aranduka apyka ári.",
+      "es": "Poné tu libro sobre la silla.",
+      "who": "mbo'ehára"
+     },
+     {
+      "gn": "Oĩma, mbo'ehára.",
+      "es": "Ya está, maestra."
+     },
+     {
+      "gn": "Iporã!",
+      "es": "¡Bien!",
+      "who": "mbo'ehára"
+     }
+    ]
+   },
+   {
+    "gn": "Ko'ápe ha amo",
+    "es": "Acá y allá",
+    "words": [
+     {
+      "gn": "Jagua oĩ ko'ápe",
+      "es": "El perro está acá",
+      "pic": "scene",
+      "scene": {
+       "obj": "jagua",
+       "rel": "near",
+       "ref": "mborevi"
+      },
+      "syl": [],
+      "note": "ko'ápe 'acá': by the one who speaks, Mborevi'i in the scene. CV 2053 has the three place words together: «Ko'ápe pytã, pépe sa'yju ha amo morotĩ». It is the same dog as the next card, so only the place word changes. Both drafts."
+     },
+     {
+      "gn": "Jagua oĩ amo",
+      "es": "El perro está allá",
+      "pic": "scene",
+      "scene": {
+       "obj": "jagua",
+       "rel": "far",
+       "ref": "mborevi"
+      },
+      "syl": [],
+      "note": "amo 'allá': far from the one who speaks. It is also the demonstrative «aquel» (Tatoeba 112 «Amo jagua opopókuri»), the guide's «adjetivo demostrativo» (1.º grado week E, p. 51). Stressed on its last syllable, so no accent. Both drafts; see the doubt on word order."
+     },
+     {
+      "gn": "Jaha mbo'ehaópe!",
+      "es": "¡Vamos a la escuela!",
+      "pic": "new:jaha",
+      "newPic": "jaha: the child of mitã, full body with a school bag on the back, walking along a short path toward a small school like mbo'ehao at the right, with two motion lines behind.",
+      "syl": [],
+      "note": "ha 'ir' with ja- 'nosotros, con vos': «¡Vamos!», the app's own button «Jaha!». mbo'ehao + atonic -pe gives mbo'ehaópe. CV 3810 «Pevarã natekotevẽi jaha mbo'ehaópe»; a school poem in Guarani Wikipedia: «Néike mitãnguéra jaha mbo'ehaópe». It is the MEC's «trasladarse de un lugar a otro». Draft B's words with draft A's new picture, so the going is drawn and not only the school."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Moõpa oĩ che haiha?",
+      "es": "¿Dónde está mi lápiz?"
+     },
+     {
+      "gn": "Oĩ pépe, nde ykére.",
+      "es": "Está ahí, a tu lado.",
+      "who": "irũ"
+     },
+     {
+      "gn": "Aguyjevete, che irũ!",
+      "es": "¡Muchas gracias, amiga!"
+     }
+    ]
+   }
+  ],
+  "notes": "MERGE OF THE TWO DRAFTS. This was read-only: nothing in the repository was changed, and the repository was read with git show main:. Scratch files:\n- scratchpad/gn6/moopa-merge-u5x/unit.json: the merged unit.\n- scratchpad/gn6/moopa-merge-u5x/final.json: this whole answer.\n- scratchpad/gn6/moopa-merge-u5x/check.js: the rules check. It also runs the unit through main's real tp-course.js as 2.º grado unit 5.\n- scratchpad/gn6/moopa-merge-u5x/rounds.png: rough renders, made from the real pictures, of every scene card's three-scene round.\n- scratchpad/gn6/moopa-merge-u5x/sheet.png: the same, for the single pictures.\nI first opened scratchpad/gn6/merge/, but another agent writes there, so I moved to the folder above. The files I left there are unchanged exports of main.\n\nWHERE THE DRAFTS AGREED (kept as they were)\n- The title Moõpa?\n- Night 1: Eguapy (mitã on apyka), Eju ko'ápe (mitã near Mborevi'i), Emboty okẽ, and the teacher's «Aguyje. Eguapy.».\n- Night 2: the title Ári ha guýpe and the frame «X oĩ Y + posposición»: aranduka on, mbarakaja under, a thing in an ajaka (ryepýpe), jagua beside.\n- Night 3: the title Ko'ápe ha amo, Jagua oĩ ko'ápe and Jagua oĩ amo, and the exchange «Moõpa oĩ che haiha?» → «Oĩ pépe, nde ykére.».\n\nWHERE THEY DIFFERED (the choice made, and why)\nNight 1\n- Title: B's «Epu'ã, eguapy». It is two attested commands that the night uses. A's «Ehendu ha ejapo» was not found as a set phrase (A's own doubt). The Spanish is A's, «Seguir instrucciones en la clase».\n- Cards: A's set.\n  - Eipe'a okẽ is a card (B had it in its dialogue). The open door against the closed door is the classic pair, as the app's own check says (docs/unit5-check.json).\n  - B's Epu'ã card (mitã beside apyka) moved to the dialogue. The mitã picture is a bust, and beside the chair it does not show standing up (B's own doubt, and rounds.png).\n- Dialogue: A's. It adds Epu'ã, egueru and the app's kuatia. The child answers «Héẽ, mbo'ehára.», which keeps «Oĩma» for night 2, where it means exactly «ya está (ahí)».\nNight 2\n- Cards: A's set, which is also B's own fallback.\n  - «apyka ári», not «mesa ári»: no Spanish loan and no new picture.\n  - narã in the basket, not chipa: B's own safer swap, since a chipa half hidden by the rim is hard to recognise.\n  - The cat under the chair, not under the bed: the tupa picture has little room beneath (rounds.png).\n- Dialogue: A's teacher instruction, «Emoĩ nde aranduka apyka ári.» → «Oĩma, mbo'ehára.» → «Iporã!». B's doubts name this same exchange as the option faithful to «ubicarlos en un lugar determinado». B's «Eheka mbarakaja!» was dropped.\nNight 3\n- Going to a place: B's words, «Jaha mbo'ehaópe!», with A's new picture of the child walking to the school, so the going is drawn and not only the school.\n  - «Jaha mbo'ehaópe» has two corpus hits, one of them in a school poem.\n  - «Jaha!» is already the app's button, «¡Vamos!».\n  - A's «Aha mbo'ehaópe» has no hit.\n- B's «Moõpa?» card was dropped. The porandu picture shows a question, not «where», so it does not fully show the card's meaning. The question stays as the unit title and as the child's dialogue line.\n- Dialogue: B's speakers.\n  - The child asks «Moõpa oĩ che haiha?». This is the Programa's expresión oral, p. 57: «Realiza preguntas sobre situaciones dadas, objetos, lugares…».\n  - The friend places the pencil from where she stands. That is the comprensión capacity of p. 56, «Ubica objetos con relación a la persona que habla».\n  - The child thanks her with the voiced «Aguyjevete, che irũ!».\nUnit\n- The Spanish title is A's, «Instrucciones y lugares»: short, as the brief asks, and it covers both placing things and going somewhere.\n\nMEC FIT (re-checked in the texts)\nPrograma 2.º grado, Segunda Lengua (7e820984-Pages_from_4933.txt):\n- Comprensión de textos orales, p. 56:\n  - «Sigue instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos, ubicarlos en un lugar determinado y trasladarse de un lugar a otro.»\n  - «Ubica objetos con relación a la persona que habla.»\n  - «Asocia las palabras a dibujos, mímicas, pinturas u otros.»\n- Expresión oral, p. 57: «Realiza preguntas sobre situaciones dadas, objetos, lugares, estados de ánimo y sentimientos.»\nPriorización 2021, Comunicación Guaraní, item 3 (printed p. 20 = PDF p. 26):\n- The same capacity, word for word, for 1.º, 2.º and 3.º grado.\nPlanning guide (GUADELELAB_1CICLO):\n- 2.º grado, week E (29–30 marzo, p. 58): the theme is «Electrodomésticos de casa».\n- 2.º grado, weeks 7 (p. 59) and 22 (p. 63): «instrucciones breves» among the texts.\n- 1.º grado, week E (p. 51): «Vocabulario sobre instrucciones de manejo. Adjetivo demostrativo» and «Presentación de elementos que nos indiquen cercanía y lejanía».\n- 1.º grado, week 3 (p. 52): objects of the home and the school.\n- 3.º grado, week E (p. 64): it repeats the appliances, so they stay in 3.º grado unit 1, «Instrucciones: usar objetos y aparatos».\nHow the nights follow the capacity:\n- Night 1: acting on instructions. The cards are sit, come, open and close; the dialogue adds stand up and bring.\n- Night 2: «ubicarlos en un lugar determinado».\n- Night 3:\n  - near and far from the speaker: ko'ápe and amo on cards, pépe in the dialogue; amo is also the guide's demonstrative.\n  - asking where something is.\n  - «trasladarse»: Jaha mbo'ehaópe!, and Eju ko'ápe in night 1.\n- The commands can be mimed, as the program's «mímicas» suggests.\n\nPICTURES AND SCENES\n- Reused pictures: mitã, apyka, mborevi, okẽ, aranduka, mbarakaja, narã, tupa, jagua.\n  - kuatia and haiha appear only in the dialogues.\n  - ovetã is not used: its picture shows neither open nor closed, and 1.º grado already has «Eipe'amína ovetã».\n- New pictures, 3 of the 4 allowed:\n  - eipe'a: the open door.\n  - ajaka: the basket, the ref of the «in» scene. It is written as ref \"new:ajaka\", with its newPic on that card.\n  - jaha: the child walking to the school. This is A's «aha», renamed after the merged words.\n- Relations:\n  - night 1: on, near.\n  - night 2: on, under, in, beside.\n  - night 3: near, far.\n  - None repeats within a night. under is only with apyka, in only with ajaka, and near and far only with mborevi.\n- Rough renders (rounds.png):\n  - The apyka rounds are clear (on, under and beside, for the child, the book and the cat).\n  - «jagua beside tupa» is clear, but «jagua under tupa» reads as «in front of the bed».\n  - With ref mborevi, «beside» looks the same as «near».\n\nGUARANI\n- Postpositions follow their noun.\n  - ári is stressed on its first syllable.\n  - guýpe and ykére take the acute before the atonic -pe and -re.\n  - ryepy is a relational noun and takes r- after its possessor: ajaka ryepýpe (on its own, hyepýpe).\n- The acute marks the stress before an atonic suffix: guýpe, ryepýpe, ykére, ko'ápe, pépe, mbo'ehaópe. In the corpora the accented form wins every time:\n\n| Form | With acute | Without |\n|---|---|---|\n| ko'ápe | 635 | 17 |\n| ári | 953 | 23 |\n| guýpe | 144 | 8 |\n| ykére | 209 | 4 |\n| mbo'ehaópe | 218 | 4 |\n| pépe | 85 | 18 |\n\n- No -pe falls after a nasal word in this unit (it would become -me).\n- Oĩma, Moõpa and Epu'ã take no acute, because their stressed syllable is nasal.\n- okẽ has no possessor here, so it takes no r- or h-.\n- Every imperative is singular, for one child: Eguapy, Eju, Eipe'a (an i-verb: aipe'a), Emboty, Epu'ã, Egueru, Emoĩ.\n- Every meaning is the app's own:\n  - apyka silla, aranduka libro, haiha lápiz, kuatia hoja, okẽ puerta, tupa cama;\n  - narã naranja, mbo'ehao escuela, jagua perro, mbarakaja gato, irũ amiga/amigo;\n  - Eguapy Sentate, Iporã Bien, Héẽ Sí, Aguyje Gracias, Jaha ¡Vamos!.\n- ajaka (canasta) is the one new noun.\n- The Spanish uses voseo and «maestra», as the app's dialogues do. Cards have no final period, as in the app.\n- syl is given only for Eguapy (E·gua·py, like ja·gua). Every other card is several words.\n\nATTESTATION\nSources: CV = a line of Common Voice norm.txt, Tatoeba = a line of grn.csv, Jojajovai = a line of allnorm.tsv. Each card's note gives its own evidence. For the dialogue lines:\n- «Epu'ã ha eñembo'y porã.» (CV 845, Jojajovai 29011).\n- «Apu'ã, aipe'a okẽ…» (CV 307).\n- «Egueru erekomíva…» and «Eguerumína chéve che vosa…» (CV 740, 742).\n- «Emoĩ asuka michimi…» (Guarani Wikipedia, a recipe).\n- «Oĩma.» = Done. (Tatoeba 702).\n- «Moõpa oĩ.» (CV 2612), and «ahecha moõpa oĩ Ramona» = descubro dónde está Ramona (Jojajovai 28422). The MEC's own Guarani writes «moõpa oĩ hikuái» (Priorización, 2.º ciclo table).\n- «Pépe oĩ marandu…» (Jojajovai 23293): «ahí», on the listener's phone.\n- «nde ykére» (Jojajovai 23961, 29010).\nThe drafts could not reach the web grammars (discovery.ucl.ac.uk and en.wikibooks.org are blocked), and I did not search the web again.\n\nCHECKS (check.js): no errors.\nChecked:\n- NFC, the ASCII puso, and no ¿ or ¡.\n- Capitals.\n- At most one acute per word, never on the last vowel.\n- syl joins to the word.\n- 3–4 cards and 2–3 lines per night.\n- A different picture or scene for each card.\n- No relation twice in a night.\n- The ref rules.\n- 3 new pictures.\nInserted as g2 unit 5 in main's tp-course.js, with scene cards keyed obj/rel/ref, the games are:\n\n| Night | L1 | L2 | BI |\n|---|---|---|---|\n| 1 | meet + read + say | meet + read + say | meet + read + say |\n| 2 | meet + catch + say | meet + read + say | meet + read + say |\n| 3 | meet + read + say | meet + catch + say | meet + catch + say |\n\nOnce every new line has a clip, night 1 plays pick instead of read on L2 and BI.\nVoice: «Iporã!» and «Aguyjevete, che irũ!» already have clips. The other 18 strings need new ones, keyed w:eguapy … w:oĩ pépe, nde ykére.\n\nENGINE NOTES\n- tpCourse.distractors keys pictures by w.pic, so every scene card would share the key \"scene\" (A's finding). With the key obj/rel/ref, each card gets the night's other cards as distractors.\n- okẽ and eipe'a must stay out of C.LOOKALIKE, because their contrast is the point of night 1.\n- The scene round (three scenes of one obj and ref) is not yet in C.gamesFor's rotation.\n- For ref mborevi, only two relations look different (see the doubts).",
+  "doubts": [
+   {
+    "gn": "Jagua oĩ amo",
+    "doubt": "The corpora rarely put locative amo at the end of a clause. No line ends in «oĩ amo», and before a number «oĩ amo» means «hay unos…» (26 Guarani Wikipedia lines). There is partial support: CV 2053 «Ko'ápe pytã, pépe sa'yju ha amo morotĩ», Jojajovai 3717 «pepe ha amo», and a verb followed by amo in Jojajovai 2015, «ipehengue opytáva amo». Where amo is an adverb it usually comes first (CV 206 «Amo yvatete ahecha…», Jojajovai 12948 «Amoite oĩ pindo.»). Both night 3 cards put the place word last, to mirror night 2's frame, although the corpora front it more often (Ko'ápe oĩ 15 lines, oĩ ko'ápe 4). A native speaker should choose between «Jagua oĩ amo», «Amo oĩ jagua» (which can also mean «allá hay un perro») and «Jagua oĩ amoite» (allá lejos, well attested and a good fit for the far scene)."
+   },
+   {
+    "gn": "Oĩ pépe, nde ykére.",
+    "doubt": "Reading pépe as «ahí, cerca de vos» rests on the set ko'ápe/pépe/amo (CV 2053) and on Jojajovai 23293 («Pépe oĩ marandu…», about a message on the listener's phone). In the corpora pépe mostly appears in «ápe ha pépe» (aquí y allá) or as an anaphoric «allí», and upépe is far more common (962 lines against 85). «Pépe oĩ» is also more frequent than «Oĩ pépe» (6 against 2); «Oĩ pépe» was kept to match the order of the cards. «nde ykére» fixes the place, so if pépe is challenged, «Oĩ nde ykére.» says the same."
+   },
+   {
+    "gn": "Héẽ, mbo'ehára.",
+    "doubt": "Héẽ keeps the app's spelling from 1.º grado unit 5 and 2.º grado unit 3. That spelling is still to be confirmed with the Academia: Tatoeba has both «Héẽ.» and «Hẽe.» (docs/g2-unit3-check.json). Any change must apply to every Héẽ line together. An earlier unit also found that the voice struggles with this final nasal."
+   },
+   {
+    "gn": "Epu'ã, eguapy",
+    "doubt": "This night title names Epu'ã, which the night has only in its first dialogue line. As a card, Epu'ã would need a full-body child picture (the 4th and last new picture allowed): the mitã picture is a bust, and «mitã beside apyka» does not show standing up (rounds.png). If a night title must come from its cards, «Eguapy» or «Eju ko'ápe» works. Draft A's «Ehendu ha ejapo» was not found as a set phrase."
+   },
+   {
+    "gn": "Emboty okẽ",
+    "doubt": "Its picture is the plain closed door, which means «cerrá» only next to the open door of «Eipe'a okẽ», so okẽ and eipe'a must stay out of C.LOOKALIKE. If that is not enough, a door swinging shut with an arrow could be the 4th new picture. The same closed door is 1.º grado's «okẽ» and «Ikatúpa aike?». The single-word okẽ clip is held (tests/unvoiced.json), and both new sentences end in okẽ, so check by ear that «Eipe'a okẽ» and «Emboty okẽ» keep the nasal ẽ."
+   },
+   {
+    "gn": "Eju ko'ápe",
+    "doubt": "A question for the engine. With ref mborevi only near and far are defined, and «beside» draws the same picture as «near» (rounds.png). So this card's three-scene round and night 3's two dog rounds need a third scene that is clearly neither, or a two-scene round. The scene shows the result: the child already beside Mborevi'i, who stands for the speaker."
+   },
+   {
+    "gn": "Narã oĩ ajaka ryepýpe",
+    "doubt": "ajaka (canasta) is the unit's one new noun. It is well attested (Tatoeba 239–240, CV 776, Guarani Wikipedia «omoĩ ichupe peteĩ ajakápe»), but urban children may only say «canasta». «Narã oĩ ajakápe» is also correct, shorter and probably more usual in speech. Both drafts chose ryepýpe because it contrasts better with ári, guýpe and ykére. In this card's round, the «on» scene must show the orange sitting fully on the rim of the open basket, or it will look like «in». The basket has no room beneath, so the round is in, on and beside."
+   },
+   {
+    "gn": "Jagua oĩ tupa ykére",
+    "doubt": "The tupa picture has little room under its frame. In the rough render, the «under» scene of this card's round («jagua under tupa») shows the dog in front of the bed, which is close to «beside». The scene composer must draw the dog small between the bed's legs, or leave «under» out of this round. Fallback: B's «Jagua oĩ apyka ykére», since the chair shows on, under and beside clearly. The night would then use apyka three times."
+   },
+   {
+    "gn": "Jaha mbo'ehaópe!",
+    "doubt": "The going is shown only if the new «jaha» picture is drawn; the plain mbo'ehao picture would show only the place. No picture can show who goes: «ja-» (vos y yo) is carried by the words, and Mborevi'i could walk beside the child if the team wants it drawn. It is an invitation, not the teacher's instruction. The instruction form would be «Tereho…» (andá), as in «Tereho nde rendápe» (andá a tu lugar), which has no clear picture. Draft A had «Aha mbo'ehaópe» (voy a la escuela), which is correct but has no hit in the corpora."
+   },
+   {
+    "gn": "Epu'ã ha egueru nde kuatia.",
+    "doubt": "Teachers use both Epu'ã (levantate) and Eñembo'y (ponete de pie). egueru (traé, trayéndolo vos) fits a sheet the child carries over. eru also exists (CV 854 «Eru ñande renda kavaju»)."
+   },
+   {
+    "gn": "Oĩma, mbo'ehára.",
+    "doubt": "Oĩma is the everyday «ya está / listo» (Tatoeba 702 «Oĩma.» = Done., Tatoeba 710 «Oĩma piko?» = Done?). Literally it means «ya está (ahí)», which is what the night's first card shows. No source shows a pupil saying it to a teacher, though. A teacher may want the verb echoed back, «Amoĩma» (ya lo puse). The safe fallback is «Héẽ, mbo'ehára.», which night 1 already uses."
+   },
+   {
+    "gn": "Moõpa?",
+    "doubt": "The unit's Spanish title was shortened from the outline's «Instrucciones: ubicar cosas e ir a un lugar» to «Instrucciones y lugares». The 2.º grado «can» text («sigue instrucciones para ubicar cosas e ir a un lugar») fits either. Mamópa is a common variant of moõpa (21 corpus lines against 85). Moõpa was kept because it is the outline's title and the MEC's own form («moõpa oĩ hikuái», Priorización)."
+   }
+  ]
+ },
+ "verdicts": [
+  {
+   "lens": "Spelling and syllables (the Academia's alphabet as main:project/tp-grades.js writes it: nasal vowels and nasal harmony, the puso, the acute before atonic suffixes, word boundaries, capitals and marks, syl lists)",
+   "items": [
+    {
+     "where": "unit title",
+     "gn": "Moõpa?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "moõ ('dónde') plus the interrogative -pa, which is atonic and joined to the word. The stressed syllable õ is nasal, so no acute is needed (the same rule as Oĩma). Capital M, and «?» with no «¿». The string is the same as main's outline soon(5, 'Moõpa?', …), so the unit keeps its progress key. es «Instrucciones y lugares» is fine.",
+     "evidence": "moõpa appears in 60 corpus lines (CV 2606 «Moõpa nde róga.», CV 2612 «Moõpa oĩ.», JJ 28422 «ahecha moõpa oĩ Ramona»). Priorización 2021 writes «moõpa oĩ hikuái». Other spellings: «Mo'õpa» 2 lines (gnwiki only), «moopa» 0."
+    },
+    {
+     "where": "night 1 title",
+     "gn": "Epu'ã, eguapy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "e- (imperative) + pu'ã, with the puso inside and a stressed final nasal ã. With no suffix it needs no acute. eguapy is lowercase after the comma and there is no final mark, the same pattern as main's night title «Hay'use, akaruse». es is fine.",
+     "evidence": "JJ 29011 and gnwiki 8207 «Epu'ã ha eñembo'y porã.»; CV 4905 «epu'ã ha eñepyrũjey»; gnwiki 2291 (a song) «Epu'ã, tereho»; CV 307 «Apu'ã…»."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eguapy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "syl [\"E\",\"gua\",\"py\"] joins exactly to «Eguapy», and every syllable ends in a vowel. «gua» is one syllable, as in main's ja·gua, ry·gua·su and A·guy·je, and there is no digraph or puso to keep together. The stress falls on the last syllable (py), so there is no acute. es «Sentate» matches main's gloss.",
+     "evidence": "main 1.º grado unit 5: «Héẽ, eike. Eguapy.» = «Sí, pasá. Sentate.»; main «Ikatúpa aguapy?»; CV 747 «…eguapy, jakaru che memby.»; gnwiki 4619 «eguapy»."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eju ko'ápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "eju is the imperative of ju. ko'ápe is one word: ko'a + -pe, and -pe is atonic, so the acute goes on á. syl [] is correct because the item has two words. es «Vení acá» is fine.",
+     "evidence": "CV 4901 «eju ko'ápe ha eitykua chéve terere»; CV 798 «Ejumi ko'ápe sapy'aite.» ko'ápe 631 lines, ko'ape 17, koápe 3."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eipe'a okẽ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "e- + i- (pe'a is an i-verb: aipe'a, oipe'a) + pe'a, as in main's «Eipe'amína ovetã». The stress falls on the final 'a, so there is no acute. okẽ has no possessor, so it has no r-/h- (rokẽ only follows a possessor). The final nasal ẽ is written. syl [] is correct. es is fine.",
+     "evidence": "CV 106 «Aipe'a okẽ…», CV 307, CV 3163 «Oipe'a okẽ…», CV 3868; imperative «Eipe'a» in gnwiki 6191 and JJ 29670; possessed «nde koty rokẽ» in CV 296."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Emboty okẽ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "e- + mboty. The stress falls on the last syllable, so there is no acute; mb is one letter. Unpossessed okẽ as above. syl [] is correct. es «Cerrá la puerta» is fine.",
+     "evidence": "JJ 13861 «Emboty» = Cerrar; JJ 24157 «Emboty ovetã» = Cerrar ventana; CV 296 «Aníntena emboty nde koty rokẽ.»"
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Epu'ã ha egueru nde kuatia.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "kuatia has no nasal vowel and no nasal consonant, so the 2nd-person possessive stays «nde» (not «ne»), written as a separate word. egueru (gueru) is spelled correctly. The line starts with a capital and ends with a period, as main's say lines do. es «Levantate y traé tu hoja.» uses correct voseo.",
+     "evidence": "The Ateneo grammar text in Guarani Wikipedia (gnwiki 12527) gives exactly «Nde jagua / Ne mbarakaja / Nde kuatia». JJ 18516 «…NDE KUATIA…»; CV 740 «Egueru erekomíva…»."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Héẽ, mbo'ehára.",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Héẽ is spelled as main writes it in four voiced lines (w:héẽ, eike. eguapy; w:héẽ, ejapyhy; w:héẽ, ikatu; w:héẽ, roipytyvõta). It has two syllables, hé·ẽ. The acute is needed because the stress is on the first, oral syllable, while a final syllable is stressed by default. In mbo'ehára, the agentive -hára is stressed on há, so it takes the acute, as in main. The lowercase vocative after the comma matches «Aguyje, mbo'ehára.». Medium confidence only because the Academia's own spelling of «sí» could not be read here; any change must apply to every Héẽ line together. es «Sí, maestra.» matches the app.",
+     "evidence": "héẽ 19 corpus lines, heẽ 7, hẽe 3. Tatoeba 192–193 «Héẽ.», but Tatoeba 194 «Hẽe.». The same open doubt is in docs/unit5-check.json and docs/g2-unit3-check.json."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Aguyje. Eguapy.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Two words from the app, written as two sentences with a capital after the period, the same pattern as main's «Héẽ, eike. Eguapy.». No accent is needed: both words are stressed on the last syllable. es «Gracias. Sentate.» is fine.",
+     "evidence": "main: w('Aguyje','Gracias'…), «Héẽ, eike. Eguapy.»"
+    },
+    {
+     "where": "night 2 title",
+     "gn": "Ári ha guýpe",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The spelling is right. ári carries its own stress on the first syllable, hence the acute. guýpe is guy + atonic -pe, with the acute on ý. The title begins with a capital Á. The only reservation is grammar, not spelling: on their own, without a noun, these postpositions take a possessor (hi'ári, iguýpe). As a title that cites the night's two postpositions («Sobre y debajo»), the bare forms are acceptable. If the team wants a phrase that stands alone, it would be «Hi'ári ha iguýpe», but I would keep the citation, since the cards show ári and guýpe. es is fine.",
+     "evidence": "ári 887 lines vs ari 19; guýpe 144 vs guype 7; free-standing forms hi'ári (79 lines) and iguýpe (27)."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Aranduka oĩ apyka ári",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Postpositions of two or more syllables are written apart after their noun, so «apyka ári» is two words, and ári has its acute. Capital A, no final period (the card style). syl [] is correct. es is fine.",
+     "evidence": "CV 2463 «Mbarakaja oguapy mesa ári.»; Tatoeba 236 «…mesa ári»; gnwiki 10481 «peteĩ apyka ári»."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Mbarakaja oĩ apyka guýpe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "guy + atonic -pe gives guýpe, written apart from apyka. guy is not a pluriform noun (on its own it is iguýpe), so it takes no r-. -pe stays -pe because guy is oral. syl [] is correct. es is fine.",
+     "evidence": "Tatoeba 233 «Tom oĩ mesa guýpe…»; CV 5192 «jagua oñehe'ỹi mesa guýpe»; guýpe 144 vs guype 7."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Narã oĩ ajaka ryepýpe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "ryepy is a pluriform relational noun. It takes r- directly after its possessor noun (on its own, hyepýpe), and ryepy + atonic -pe gives the acute on ý. It is written apart from ajaka. ajaka is stressed on its last syllable, so it has no acute. narã is spelled as in main's 2.º grado unit 2. syl [] is correct. The scene ref key new:ajaka is fine. es is fine.",
+     "evidence": "ryepýpe 613 lines vs ryepype 11; CV 2492 «…oike yno'õ ryepýpe.», CV 3246 «Ojuhu pe radio ryepýpe…»; hyepýpe 73. ajaka: Tatoeba 239–240, CV 776; the stress lesson in gnwiki line 23 lists «ajaka» among the unaccented words."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Jagua oĩ tupa ykére",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "yke + atonic -re gives ykére. yke is oral and not pluriform (on its own, ijykére), so there is no r-/h-, and it is written apart. syl [] is correct. es is fine.",
+     "evidence": "CV 4300 «Tupa ykére hendy tata akuete» has the exact phrase; ykére 208 lines vs ykere 4; rykére 0; ijykére 63."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Emoĩ nde aranduka apyka ári.",
+     "verdict": "fix",
+     "confidence": "high",
+     "fix": "Emoĩ ne aranduka apyka ári.",
+     "reason": "Nasal harmony. aranduka contains the nasal consonant nd, so it is a nasal noun («tero tĩgua»: a noun with a nasal vowel or with g̃, m, mb, n, nd, ng, nt or ñ). Before a nasal noun the 2nd-person possessive is «ne», not «nde», in the same way that ñande becomes ñane, pende becomes pene, and the 3rd person takes iñ- (iñaranduka). The suffix side is not affected: the -pe/-me choice depends only on the stressed last syllable, so «arandukápe» stays correct. The rest of the line is right: Emoĩ (the nasal causative mo- + ĩ), «apyka ári» written apart, and the period. es «Poné tu libro sobre la silla.» stays. The note on night 2's first card quotes this line and must change too. The line is not voiced yet, so no clip key changes.",
+     "evidence": "iñaranduka 38 lines vs ijaranduka 0; iñarandu 42 vs 0; «ne aranduka» JJ 23135 («…ne aranduka rehe»), «nde aranduka» 0; ñane aranduka 2 vs ñande aranduka 1. The grammar note in JJ 13638 (libro_gn): «Ne akã mbytépe … ne (nde rãngue)» = «adjetivo posesivo ne (en vez de nde) representa una armonización regresiva». The Ateneo grammar text in gnwiki 12527 defines nasal nouns by nasal vowels or consonants including mb and nd, with the examples «Ne mbarakaja / Nde kuatia». The same pattern with nasal consonants inside the word: ne rembiapo 6 vs 0, ne mbo'ehao 1 vs 0. arandukápe 46 vs arandukáme 0."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Oĩma, mbo'ehára.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "oĩ + atonic -ma. The stressed ĩ is nasal, so no acute is needed. Lowercase vocative after the comma, then a period. es «Ya está, maestra.» is fine.",
+     "evidence": "oĩma 62 lines vs oima 1; Tatoeba 702 «Oĩma.» = Done.; JJ 13198 «– Oĩma, che irũ.»"
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Iporã!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The app's own word, written with «!» only. Its voice key w:iporã exists in __tpVoiced (the final «!» is dropped from the key). es «¡Bien!» matches the app's gloss «Bien»."
+    },
+    {
+     "where": "night 3 title",
+     "gn": "Ko'ápe ha amo",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "ko'ápe as above. amo is stressed on its last syllable, so it has no acute. Capital K. es «Acá y allá» is fine.",
+     "evidence": "CV 2053 «Ko'ápe pytã, pépe sa'yju ha amo morotĩ»; «ámo» appears 0 times in the corpora."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jagua oĩ ko'ápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Spelled correctly (ko'ápe: acute before the atonic -pe). syl [] is correct. es is fine.",
+     "evidence": "«oĩ ko'ápe» 4 lines, «ko'ápe oĩ» 13."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jagua oĩ amo",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Spelled correctly: amo has no acute and is a separate word. syl [] is correct. There is new evidence for the word-order doubt: a Guarani teaching text has clause-final locative amo right after oĩ, «Hetaite apyka oĩ amo» (= hay muchísimas sillas allá), so the card's order is attested. es is fine.",
+     "evidence": "gnwiki 12527 (the Ateneo grammar text, its section on degree) «* Hetaite apyka oĩ amo *»; amoite 41 lines (JJ 12948 «Amoite oĩ pindo.»)."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jaha mbo'ehaópe!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "ja- + ha. mbo'ehao + atonic -pe is joined into one word (one-syllable postposition), with the acute on ó. It is -pe and not -me because the stressed last syllable o is oral; the mb at the start matters only for prefixes. Exclamation with «!» only and a capital J. syl [] is correct. es «¡Vamos a la escuela!» is fine.",
+     "evidence": "mbo'ehaópe 216 lines vs mbo'ehaope 4; mbo'ehaóme 0; CV 3810 and gnwiki 4619 «jaha mbo'ehaópe»; Tatoeba 137."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Moõpa oĩ che haiha?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Moõpa as in the unit title. «che» never alternates, and haiha keeps its h when possessed (main has «Eiporu che haiha» and «Ikatúpa aiporu nde haiha?»). «?» with no «¿», capital M. es is fine.",
+     "evidence": "Tatoeba 615 «Okañy chehegui che haiha.»; CV 2612 «Moõpa oĩ.»"
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Oĩ pépe, nde ykére.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "pe + atonic -pe gives pépe. yke is oral (its 3rd person is ijykére), so the possessive is «nde» and not «ne», written apart. Comma, then a period. es «Está ahí, a tu lado.» is fine.",
+     "evidence": "CV 2053 (the ko'ápe/pépe/amo set); JJ 23961 and 29010 «nde ykére»; «ne ykére» 0; pépe 85 lines."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Aguyjevete, che irũ!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The app's own voiced line (w:aguyjevete, che irũ), with the same gloss, «¡Muchas gracias, amiga!». Aguyjevete is stressed on its last syllable, so it has no acute. «che» is invariant before the nasal irũ."
+    },
+    {
+     "where": "night 1 word (pic key)",
+     "gn": "new:eipe'a",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The key uses the ASCII puso and lowercase, the same style as existing verb keys such as «ejapyhy» and keys with a puso such as «ka'i»."
+    },
+    {
+     "where": "night 2 word (scene ref key)",
+     "gn": "new:ajaka",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "ajaka is spelled correctly (stress on the last syllable, no acute)."
+    },
+    {
+     "where": "night 3 word (pic key)",
+     "gn": "new:jaha",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "jaha is spelled correctly. It matches the card's verb (renamed from draft A's «aha»)."
+    }
+   ],
+   "general": "I checked all 24 Guarani strings and the 3 new picture keys. All are NFC, use the ASCII puso, have no ¿ or ¡, and have their capitals and final marks right. A mechanical check on scratchpad/gn6/moopa-merge-u5x/unit.json, which matches the job, found no error. That check covered: at most one acute per word and never on the last vowel, capitals, inverted marks, and that syl joins to its word. The verdict is one fix and everything else ok.\n\nTHE FIX: nasal harmony. «Emoĩ nde aranduka apyka ári.» should be «Emoĩ ne aranduka apyka ári.».\n- aranduka contains nd. A nasal vowel or a nasal consonant anywhere in the stem (g̃ m mb n nd ng nt ñ) nasalises the prefix side: ne, ñane, pene, iñ-, ñe-.\n- The corpora agree: iñaranduka 38:0 against ijaranduka; ne rembiapo 6:0; ne irũ, ne angirũ, ne ñe'ẽ.\n- JJ 13638, a grammar note, says it outright: «ne (en vez de nde) representa una armonización regresiva».\n- The suffix side looks only at the stressed last syllable, so -pe stays -pe: arandukápe (46:0) and mbo'ehaópe are right.\n- The oral nouns in the unit correctly keep «nde»: nde kuatia (the Ateneo's own example), nde ykére (ijykére). «che» never changes.\n- Also update the note on night 2's first card, which quotes the line.\n\nACCENTS: the atonic suffixes in this unit are:\n- -pe: ko'ápe, guýpe, ryepýpe, mbo'ehaópe, pépe\n- -re: ykére\n- -pa: Moõpa\n- -ma: Oĩma\n\nThe acute goes on the stressed syllable before one of these suffixes, except when that syllable is nasal (Moõpa, Oĩma). ári and mbo'ehára have lexical penultimate stress, so they always carry the acute. Héẽ carries it because its stress is on the first, oral syllable.\n\nWORD BOUNDARIES:\n- One-syllable postpositions are joined to their word: mbo'ehaópe, ko'ápe, pépe.\n- Postpositions of two or more syllables are written apart: apyka ári, apyka guýpe, ajaka ryepýpe, tupa ykére, nde ykére.\n- The pluriform ryepy takes r- after its noun (hyepýpe when alone). guy and yke are not pluriform.\n- An unpossessed okẽ takes no r-.\n\nSYLLABLES: only Eguapy has a syl list, [\"E\",\"gua\",\"py\"], and it is correct. Every other card has several words and correctly has []. The unit 4 checks (start keys, marks/wrong) do not apply to this job.\n\nFALLBACK STRINGS in the notes and doubts. All are spelled correctly except one:\n- Spelled correctly: Narã oĩ ajakápe; Jagua oĩ amoite; Amo oĩ jagua; Oĩ nde ykére.; Amoĩma; Eñembo'y (ñe- before mb, the same harmony); eru; Aha mbo'ehaópe; Jagua oĩ apyka ykére; Mamópa; Eipe'amína okẽ (-na is atonic, so the acute is on mí); Ehendu ha ejapo; Eheka mbarakaja!.\n- Needs a fix: «Tereho nde rendápe» → «Tereho ne rendápe». tenda has nd: compare the classic song «Ne rendápe aju»; ne rendápe 6 lines against nde rendápe 3.\n- Keep the app's Héẽ over Hẽe unless the Academia's text says otherwise, and change all Héẽ lines together.\n\nEvidence for the word-order doubt on «Jagua oĩ amo»: the Ateneo grammar text in Guarani Wikipedia (gnwiki line 12527) has «Hetaite apyka oĩ amo», a clause-final locative amo after oĩ.\n\nI spot-checked the corpus citations in the notes, and they hold. CV 845 is written with a doubled puso, «Epu''ã ha eñembo''y porã.», which is a Common Voice artifact.\n\nLIMITS: en.wiktionary.org and www.ultimahora.com do not resolve in this session; they would have to be allowed in its network settings. So the Academia's own text on Héẽ and on ne/nde was not read. The evidence above comes from the corpora and the grammar texts inside them. The corpus counter I used is scratchpad/gn6/spell-u5/tools/cg.py. Nothing in the repository was changed."
+  },
+  {
+   "lens": "MEANING, GRAMMAR AND TRUTH",
+   "items": [
+    {
+     "where": "unit title",
+     "gn": "Moõpa?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "moõ 'dónde' + interrogative -pa = «¿Dónde?», a full question on its own. The stressed õ is nasal, so it takes no acute before the atonic -pa. The Spanish «Instrucciones y lugares» describes the unit instead of translating it, as the app's other unit titles do («Ikatúpa?» → «Pedir con cortesía y agradecer», «Aikotevẽ» → «Pedir lo que necesito»), and it is true of all three nights. Progress is saved under the unit's gn (tp-course.js what()/C.keptName), so shortening the outline's Spanish renames nothing.",
+     "evidence": "CV 2612 «Moõpa oĩ.»; Jojajovai 28422 «ahecha moõpa oĩ Ramona» = descubro dónde está Ramona; Priorización 2021 (2.º ciclo table, l. 1901) «moõpa oĩ hikuái»; main:project/tp-course.js l. 566–574."
+    },
+    {
+     "where": "night 1 title",
+     "gn": "Epu'ã, eguapy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Two singular imperatives: e- + pu'ã 'levantarse' and e- + guapy 'sentarse' («Levantate, sentate»). Both are spelled right; pu'ã is stressed on its nasal 'ã, so no acute. The Spanish names the theme, not the words, which is the app's convention for night titles made of expressions («Ejapyhy» → «Prestar algo», «Hay'use, akaruse» → «Pedir agua y comida», «Chepytyvõmína» → «Pedir ayuda y favores»). Epu'ã appears only in the night's first dialogue line. That is acceptable, though only Eguapy is a card. 'Epu'ã' is also the name of the sibling adult app, but only in code comments, so no child sees a clash.",
+     "evidence": "Jojajovai 29011 «Epu'ã ha eñembo'y porã.»; Jojajovai 12437 «Epu'ã ha ejesareko…» = «Levántate y mira…»; CV 4905 «epu'ã ha eñepyrũjey»; CV 747 «…eguapy, jakaru che memby»; main:project/tp-grades.js g1 u5, g2 u3 night titles."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eguapy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "e- + guapy 'sentarse' = «Sentate». The word and its gloss are the app's own from 1.º grado («Héẽ, eike. Eguapy.» = «Sí, pasá. Sentate.»). The last syllable is stressed, so it takes no accent. syl E·gua·py joins exactly to the word, and gua is one syllable, as in the app's ja·gua, gua·su and ry·gua·su. The scene (mitã on apyka) shows the command's result, a child seated on the chair. Its round (on / under / beside apyka) contrasts sitting with standing beside the chair.",
+     "evidence": "main:project/tp-grades.js g1 u5 n2 say; g2 u1 'jagua' ['ja','gua']; CV 747; gn6/moopa-merge-u5x/rounds.png («mitã on apyka»)."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eju ko'ápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "e- + ju 'venir' (aju, reju, ou) + ko'ápe 'acá' = «Vení acá», exact, natural and in voseo. The scene (mitã near mborevi) shows the result: the child already next to Mborevi'i, who stands for the speaker. That is the same convention Eguapy uses. Round caveat: with ref mborevi, «beside» draws the same picture as «near». If «mitã beside mborevi» is offered as a wrong answer, two scenes show «acá». This round must be near vs far only.",
+     "evidence": "CV 4901 «eju ko'ápe ha eitykua chéve terere»; rounds.png: «mitã near mborevi» and «mitã beside mborevi» are the same drawing."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eipe'a okẽ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "pe'a 'abrir' is an i-verb (aipe'a, oipe'a), so its imperative is eipe'a, as in the app's «Eipe'amína ovetã» = «Abrí la ventana, por favor». okẽ keeps its 1.º grado meaning, 'puerta', and has no possessor, so it takes no r-/h-. The line is exactly «Abrí la puerta». The new picture (the door swinging open, with an arrow) shows the action itself.",
+     "evidence": "CV 106 «Aipe'a okẽ ndaikuaaivoi mba'éichapa.»; CV 3163 «Oipe'a okẽ ha ojuhu…»; main:project/tp-grades.js g1 u5 n1; main:docs/unit5-check.json verdicts[1].items[4] («Eipe'a okẽ / Emboty okẽ … the classic textbook pair»)."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Emboty okẽ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "e- + mboty 'cerrar' + okẽ 'puerta' = «Cerrá la puerta». Exact and natural; the string needs no change. The weak point is the picture. The plain okẽ door shows a closed door: «cerrá» reads only by contrast with the open door of «Eipe'a okẽ». In the app this same picture already stands for «okẽ» (puerta, g1 u4) and «Ikatúpa aike?» (g1 u5), so this would be its third meaning. Suggestion: spend the 4th allowed new picture on «emboty», the door swinging shut with an arrow, which mirrors «eipe'a». If okẽ is kept, okẽ and eipe'a must stay out of C.LOOKALIKE.",
+     "evidence": "Jojajovai 24157 «Emboty ovetã» = Cerrar ventana; CV 3323 «Omboty porã pe okẽ»; CV 296 «Aníntena emboty nde koty rokẽ.»; main:project/tp-grades.js g1 u4 «okẽ» and g1 u5 «Ikatúpa aike?» (both pic okẽ)."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Epu'ã ha egueru nde kuatia.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Epu'ã 'levantate' + ha + egueru 'traé' (gueru: agueru, ogueru; eru is a synonym) + nde kuatia 'tu hoja'. kuatia is an oral word, so the possessive is rightly nde and not ne. kuatia keeps the app's meaning, 'hoja de papel'. The line is exactly «Levantate y traé tu hoja.», in voseo, and it is rightly the teacher's line.",
+     "evidence": "CV 740 «Egueru erekomíva ha eme'ẽ…»; Jojajovai 29011 «Epu'ã ha eñembo'y porã.»; main:project/tp-grades.js g1 u4 kuatia = 'hoja de papel'."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Héẽ, mbo'ehára.",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "«Sí, maestra.» It is the right reply to a command. Héẽ matches the app's four existing answers code point for code point (H, é U+00E9, ẽ U+1EBD). mbo'ehára is a vocative, in lower case after the comma, as in «Aguyje, mbo'ehára.». Medium only because of the app-wide caveat: Tatoeba also has «Hẽe.», and the Academia's form is still unconfirmed. Any change must apply to every Héẽ line at once.",
+     "evidence": "main:project/tp-grades.js «Héẽ, roipytyvõta.», «Héẽ, eike. Eguapy.», «Héẽ, ejapyhy.», «Héẽ, ikatu.»; main:docs/g2-unit3-check.json verdicts[0].items[13]."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Aguyje. Eguapy.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Two of the app's own words, each with its app meaning (Aguyje 'Gracias', Eguapy 'Sentate'). It has the same shape as the voiced «Héẽ, eike. Eguapy.». It matches «Gracias. Sentate.» exactly and is rightly the teacher's line.",
+     "evidence": "main:project/tp-grades.js Aguyje = 'Gracias'; g1 u5 «Héẽ, eike. Eguapy.» = «Sí, pasá. Sentate.»."
+    },
+    {
+     "where": "night 2 title",
+     "gn": "Ári ha guýpe",
+     "verdict": "fix",
+     "confidence": "high",
+     "reason": "The Guarani names two postpositions, ári 'sobre' and guýpe 'debajo', but the Spanish lists four («Sobre, debajo, dentro y al lado»). A child reading the pair will look for «dentro» and «al lado» in the Guarani and not find them. The app's night titles that list words translate exactly those words, even when the night has more cards: «Chipa ha mandi'o» → «Chipa y mandioca» with avati as a third card, and «Jagua ha mbarakaja» → «El perro y el gato» with ryguasu. The Guarani stays unchanged. It works as a label naming the two forms the cards use. Bare ári and guýpe need a noun before them in a sentence, so as a phrase the title would be «Hi'ári ha iguýpe», both attested. The fix is in the Spanish: «Sobre y debajo», or, in the style of «Che resa» → «Mis ojos: tesa con che», «Sobre y debajo: dónde están las cosas».",
+     "fix": "Ári ha guýpe",
+     "esFix": "Sobre y debajo",
+     "evidence": "main:project/tp-grades.js pre u3 n1, g2 u2 n1, g1 u3 n3; hi'ári: CV 5005 «ha ojeitýmakatu hi'ári.»; iguýpe: Jojajovai 10173 «noĩrĩ iguýpe» = no estaban bajo el tinglado."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Aranduka oĩ apyka ári",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The frame is «X oĩ Y ári». ári 'sobre, encima de' follows its noun and is stressed on á, so the acute is required. aranduka 'libro' and apyka 'silla' keep their 1.º grado meanings. Guarani has no article, so «El libro está sobre la silla» is exact. The scene (aranduka on apyka) shows it, and its round (on / under / beside) is clear in the renders.",
+     "evidence": "Tatoeba 734 «…reñeno apyka puku ári»; Guarani Wikipedia «oĩ juru guýpe ha ajúra ári», «itĩngua oĩ itĩ ári»; rounds.png."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Mbarakaja oĩ apyka guýpe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "guy 'la parte de abajo' + atonic -pe = guýpe, with the acute on the stressed ý, after its noun: «debajo de la silla». The line is exactly «El gato está debajo de la silla». The chair has room beneath it, and in the render the cat fits between the legs, so the scene and its round are clear.",
+     "evidence": "Tatoeba 233 «Tom oĩ mesa guýpe, oheka…» = Tom is under the table; Guarani Wikipedia «oĩ tembo guýpe», «oĩ y guýpe»; rounds.png."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Narã oĩ ajaka ryepýpe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "tyepy 'interior' is a t/r/h noun: it takes r- after a noun possessor (ajaka ryepy) and h- alone (hyepýpe). With atonic -pe it gives ryepýpe, «dentro de», which is more exact than the shorter ajakápe («en la canasta»). ajaka is the ordinary word for 'canasta, canasto'. It is new to the app and clashes with no other word. narã keeps 'naranja'. The line is exactly «La naranja está dentro de la canasta». Round caveat: in this card's round, the «on» scene must show the whole orange plainly on top of the basket. If it sits on the rim of the open basket, it looks like «in». The alternative is to play in vs beside only, since a basket has no space beneath for «under».",
+     "evidence": "CV 2492 «…oho oike yno'õ ryepýpe.»; Jojajovai 19951 «…oĩ Conadis ryepýpe»; Tatoeba 239 «Na'ápe peteĩ ajaka henyhẽva ka'avógui.» = Here is a basket full of vegetables; CV 776 «Eipyhy pe ajaka…»."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Jagua oĩ tupa ykére",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "yke 'costado' + atonic -re = ykére, after its noun: «al lado de la cama». tupa keeps its 1.º grado meaning, 'cama'. The line is exact, and the scene (jagua beside tupa) shows it. Round caveat: in rounds.png, the distractor «jagua under tupa» shows the dog in front of the bed's foot. That also reads as «beside», so a child who understood ykére could pick a scene the game marks wrong. Draw the dog small and wholly under the frame, as sheet.png draws «mbarakaja under tupa», or leave «under» out of this round.",
+     "evidence": "CV 4300 «Tupa ykére hendy tata akuete»; CV 2540 «Mitã oguapy itúva ykére.»; rounds.png («jagua under tupa»); sheet.png («mbarakaja under tupa»)."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Emoĩ nde aranduka apyka ári.",
+     "verdict": "fix",
+     "confidence": "medium",
+     "reason": "e- + moĩ 'poner' + … + apyka ári is right and natural, but the possessive is doubtful. aranduka contains the nasal consonant nd, and Paraguayan Guarani's regressive nasal harmony gives the 2nd-person possessive its nasal form, ne, before such words. It is the same rule that gives nendive 'contigo'. In the corpora, ne wins before words with a nasal consonant inside them: ne aranduka 1 vs nde aranduka 0; ne remiandu 8 vs 0; ne rembiapo 7 vs 0; ne rendápe 10 vs 3; nendive 42 vs 1. Usage varies, though: nde tekorenda 4 vs 0. So «nde aranduka» is at best a variant. The child has met only oral nde so far (nde réra, nde haiha), and a 2.º grado L2 dialogue is no place to bring in ne. Dropping the possessive removes the doubt, and the instruction then matches the card «Aranduka oĩ apyka ári» word for word, which «Oĩma» answers exactly. If «tu libro» matters, write «Emoĩ ne aranduka apyka ári.» and keep the Spanish.",
+     "fix": "Emoĩ aranduka apyka ári.",
+     "esFix": "Poné el libro sobre la silla.",
+     "evidence": "Counts over Jojajovai + Common Voice + Guarani Wikipedia + Tatoeba, e.g. Jojajovai 23135 «Mba'ére nereñe'ẽimi oréve ne aranduka rehe.» = ¿Por qué no nos explicas tu libro…?; CV 740 «…eme'ẽ ne pehẽnguépe». Russell 2025, Phonology 42 (abstract via web search): regressive nasalisation in Paraguayan Guarani is productive nasal harmony. moĩ + ári: Guarani Wikipedia «…omoĩva kuarahy'ã mba'e sỹi ári», «oñemoĩva tata ári»."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Oĩma, mbo'ehára.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "oĩ 'está' + -ma 'ya' = «ya está». The stressed ĩ is nasal, so there is no acute before the atonic -ma. It is the everyday «listo, ya está», and literally «it is already there», which is exactly the result of the teacher's «Emoĩ … apyka ári». The line is exactly «Ya está, maestra.».",
+     "evidence": "Tatoeba 702 «Oĩma.» = Done.; Tatoeba 710 «Oĩma piko?» = Done?; Tatoeba 386 «Oĩma, ehendúna.» = OK, listen up."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Iporã!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "This is the app's «Iporã» = «Bien», with the meaning unchanged and already voiced (w:iporã). As the teacher's praise, it is exactly «¡Bien!». It uses «!» only.",
+     "evidence": "main:project/tp-grades.js pre u1 'Iporã' = 'Bien'; main:project/tp-sound.js __tpVoiced \"w:iporã\"."
+    },
+    {
+     "where": "night 3 title",
+     "gn": "Ko'ápe ha amo",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "ko'ápe 'acá' (where the speaker is) and amo 'allá' (far from speaker and listener) are free place adverbs, so the title is a well-formed phrase: exactly «Acá y allá». amo is stressed on its last syllable, so it takes no accent. pépe 'ahí', the middle term, comes in the dialogue.",
+     "evidence": "CV 2053 «Ko'ápe pytã, pépe sa'yju ha amo morotĩ»; Guarani grammar on Scribd lists amo 'allá' and pépe among place adverbs (es.scribd.com/document/197836941/Guarani-Gramatica)."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jagua oĩ ko'ápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "«El perro está acá». The line is exact. The scene (jagua near Mborevi'i, who stands for the speaker) shows it, and it pairs with the next card: same dog, only the place word changes. The «Eju ko'ápe» round caveat applies here too: «jagua beside mborevi» is the same drawing as «near», so it must not be a wrong option. The round must be near vs far.",
+     "evidence": "CV 2053; rounds.png («jagua near mborevi» and «jagua beside mborevi» are the same drawing)."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jagua oĩ amo",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "The meaning is exact. amo is the place adverb 'allá': far from both the speaker and the listener, but still visible. That fits the far scene, the dog small in the distance. The subject–oĩ–place order mirrors «Jagua oĩ ko'ápe». The doubt is usage, not grammar. Bare amo at the end of a clause is rare in the corpora; the one clear case is CV 418. Locative amo usually comes first or before a place word («Amo rejuhúta», «…oĩ amo táva mboypýri»). Nothing follows amo here, so it cannot be read as «aquel …» or as «unos» before a number. A native speaker may prefer «Jagua oĩ amoite» («allá lejos»).",
+     "evidence": "CV 418 «Avavépe ndoikuaái amo.»; CV 205 «Amo rejuhúta»; Jojajovai 28038 «…oĩ amo táva mboypýri.» = está en la otra punta de la ciudad; CV 2053."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jaha mbo'ehaópe!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "ja- (nosotros, incluyendo a quien escucha) + the irregular ho/ha 'ir' (aha, reho, oho, jaha) = «¡Vamos!», the same as the app's button «Jaha!» = «¡Vamos!». mbo'ehao + atonic -pe gives mbo'ehaópe; the last syllable is oral, so the suffix is -pe, not -me. The line is exactly «¡Vamos a la escuela!». Picture note: ja- includes the listener, so new:jaha should show Mborevi'i walking beside the child. A child walking alone reads as «voy / va a la escuela».",
+     "evidence": "CV 3810 «Pevarã natekotevẽi jaha mbo'ehaópe»; Tatoeba 137 «Mitãnguéra oho mbo'ehaópe pyharevekue.»; main:project/Main.dc.html btn 'Jaha!' / '¡Vamos!'."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Moõpa oĩ che haiha?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Moõpa 'dónde' + oĩ 'está' + che haiha 'mi lápiz'. che does not change before any word, and haiha keeps 'lápiz'. The line is exactly «¿Dónde está mi lápiz?». It ends with «?» only.",
+     "evidence": "CV 2612 «Moõpa oĩ.»; Jojajovai 28422 «ahecha moõpa oĩ Ramona»; Tatoeba 615 «Okañy chehegui che haiha.» = I have lost my pencil."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Oĩ pépe, nde ykére.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "pépe is the middle place word, 'ahí' (by the listener). That is right here: the friend places the pencil next to the child who asked. nde ykére 'a tu lado' rightly takes oral nde, since yke is oral. The line is exactly «Está ahí, a tu lado.». In texts pépe is often an anaphoric «allí», but nde ykére fixes the place either way.",
+     "evidence": "CV 2053 (ko'ápe / pépe / amo); Tatoeba 830 «Pépe ahasékuri.» = I wanted to go there; Jojajovai 11658 «…ndahi'aremo'ãi nde ykére.» = …a tu lado; Jojajovai 23961."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Aguyjevete, che irũ!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Already in the app with this exact Spanish (g1 u5 and g2 u3), and already voiced. The meaning is unchanged.",
+     "evidence": "main:project/tp-grades.js g1 u5 n3 and g2 u3 n3 say; main:project/tp-sound.js \"w:aguyjevete, che irũ\"."
+    }
+   ],
+   "general": "I checked all 24 strings of the unit. 22 are ok, 2 need a fix, and none needs dropping.\n\n**What is right**\n- Every Guarani string means what its Spanish says.\n- **Verbs:** the commands are singular imperatives with e-; jaha uses the inclusive ja-; oĩ and oĩma are 3rd person.\n- **Postpositions:** ári, guýpe and ykére follow their noun, with the acute before the atonic -pe and -re. ryepýpe takes r- after its noun. mbo'ehaópe keeps -pe because its last syllable is oral.\n- **Accents:** Moõpa, Oĩma, Epu'ã and Emoĩ rightly take no acute.\n- **Meanings:** every reused word keeps its app meaning: okẽ, apyka, aranduka, kuatia, haiha, tupa, narã, jagua, mbarakaja, mbo'ehao, irũ, mbo'ehára, Eguapy, Iporã, Héẽ, Aguyje(vete) and Jaha!. ajaka is the only new noun.\n- **Spanish:** short and Paraguayan, with voseo used correctly.\n- **Code points:** in the merged unit.json every string is NFC with the ASCII puso, and Héẽ matches the app's.\n\n**The two fixes**\n1. **Night 2 title.** The Spanish lists four relations, but the Guarani names two. Change the Spanish to «Sobre y debajo» and keep the Guarani.\n2. **«Emoĩ nde aranduka apyka ári.»** aranduka contains the nasal consonant nd, so nasal harmony would make the possessive ne. The corpora mostly have ne before such words, though usage varies. Drop the possessive: «Emoĩ aranduka apyka ári.» / «Poné el libro sobre la silla.». The instruction then matches the night's first card word for word.\n\n**Scene problems** (the strings are right, but a round could mark a right answer wrong)\n- **(a) ref mborevi:** «beside» draws the same picture as «near». The rounds for «Eju ko'ápe» and «Jagua oĩ ko'ápe» must not offer it as a wrong answer, so play near vs far only.\n- **(b) «jagua under tupa»:** it renders as the dog in front of the bed, which also reads as «ykére». Draw the dog small and wholly under the frame, or leave «under» out of that round.\n- **(c) The ajaka round:** the «on» scene must show the orange plainly on top, or it reads as «in».\n\n**Picture suggestions**\n- The plain okẽ door would now have a third meaning in the app (okẽ, «Ikatúpa aike?», «Emboty okẽ»). A new «emboty» picture, the door swinging shut with an arrow, would pair with eipe'a and be the 4th and last new picture allowed.\n- new:jaha should show Mborevi'i walking with the child, so the picture shows the inclusive ja- (vos y yo).\n\n**Other doubts**\n- «Jagua oĩ amo» is grammatical and means «allá», but amo is rare at the end of a clause in the corpora. A native speaker may prefer «amoite».\n- Héẽ keeps the app-wide caveat about its spelling.\n\n**Limits of the check**\n- discovery.ucl.ac.uk (Estigarribia's grammar) and www.cambridge.org (Russell 2025, Phonology) are not reachable from this session, so I saw them only through search summaries. Those hosts must be allowed in the session's network settings to read them in full.\n- Nothing in the repository was changed; the repository was read with git show main:.\n- My only scratch file is scratchpad/gn6/u5-meaning-lens/g.sh, a helper that greps the four corpora.\n\nSources:\n- [Guarani-Gramatica (Scribd)](https://es.scribd.com/document/197836941/Guarani-Gramatica)\n- [Russell 2025, Phonology (Cambridge)](https://www.cambridge.org/core/journals/phonology/article/corpusbased-study-of-variation-in-and-extension-of-two-paraguayan-guarani-nasalisation-patterns/383155A8CDAD934993D2BF80B41E69A6)\n- [Russell 2025 (eScholarship)](https://escholarship.org/uc/item/8bk4270q)\n- [aranduka (Wiktionary)](https://en.wiktionary.com/wiki/aranduka)\n- [A Grammar of Paraguayan Guarani (UCL, not reachable)](https://discovery.ucl.ac.uk/10107709/1/A-Grammar-of-Paraguayan-Guarani.pdf)"
+  },
+  {
+   "lens": "USAGE, REGISTER AND ATTESTATION",
+   "items": [
+    {
+     "where": "unit title",
+     "gn": "Moõpa?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested. Moõpa is the everyday school word for «¿dónde?»: short and polite. It is already the app's placeholder title and the form the MEC itself writes. Mamópa is an equally current variant (21 corpus lines against 85), so there is no need to switch. «Instrucciones y lugares» is a fair short topic line. It follows the app's pattern of a Guarani title with a Spanish topic, as in Ikatúpa? / «Pedir con cortesía y agradecer».",
+     "evidence": "CV norm.txt 2606–2615: «Moõpa nde róga.», «Moõpa oĩ.», «Moõpa reiko.». Jojajovai allnorm.tsv 28422: «…ahecha moõpa oĩ Ramona…» = descubro dónde está Ramona. Priorización 2021, its Guarani table (priorizacion-2021.txt l.1901): «…ha moõpa oĩ hikuái». gnwiki 9110, a Kachíke joke: «Moõpa oimehína»."
+    },
+    {
+     "where": "night 1 title",
+     "gn": "Epu'ã, eguapy",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible. Both commands are attested; the pair is not. Two bare imperatives joined by a comma read like a teacher's call or a «Simón dice» game. The title follows the app's own night title «Hay'use, akaruse». It is natural, short and easy to say. Epu'ã appears only in the night's first dialogue line, which is enough for a title.",
+     "evidence": "Jojajovai 29011 = CV 845: «Epu'ã ha eñembo'y porã.» (norm.txt writes it with doubled apostrophes). CV 843: «Epu'ãke che angirũ». CV 4905: «epu'ã ha eñepyrũjey». CV 747 has commands in a comma list: «Ehasána nde Juan, eguapy, jakaru che memby.». No corpus line pairs Epu'ã with eguapy."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eguapy",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested. It is the plain singular command a teacher gives one child, and the app already glosses it «Sentate» (1.º grado: «Héẽ, eike. Eguapy.», voiced). It is neither Spanish nor purist. The syllables E·gua·py are right.",
+     "evidence": "CV 747: «…eguapy, jakaru che memby.». gnwiki 4619: «…eguata mbeguekatu eguapy epytu'u…». Other persons of guapy (aguapy, oguapy, reguapy…) have 338 corpus lines. Voice index: «w:héẽ, eike. eguapy»."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eju ko'ápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested word for word as the everyday «vení acá». The grammar's textbook example uses ápe («Eju ápe»); both ápe and ko'ápe are fine, and ko'ápe is the better choice because night 3 teaches it. A plain imperative is normal for a short instruction; the polite -mína was a 1.º grado topic.",
+     "evidence": "CV 4901: «eju ko'ápe ha eitykua chéve terere». CV 798: «Ejumi ko'ápe sapy'aite.». CV 796: «Eju ápe toroañua.». gnwiki 3437, grammar section «Ñe'ẽjoajuteĩ apoukapýva»: «Eju ápe / Ejumína ápe / Ejumíkena ápe». Tatoeba 501: «Eju ha ehecha kóva.» = Come and see this."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Eipe'a okẽ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested in its parts: it is the imperative of the attested «aipe'a okẽ» / «oipe'a okẽ». pe'a is the usual verb for opening a door; the other verb, mbojuruja, is rare. With Emboty okẽ it makes the classic pair. Voice caveat: the single word okẽ came back garbled and is held (tests/unvoiced.json, g1 «Okẽ ha ovetã»). Check that this clip keeps the final nasal ẽ.",
+     "evidence": "CV 106: «Aipe'a okẽ ndaikuaaivoi mba'éichapa.». CV 307: «Apu'ã, aipe'a okẽ…». CV 3868: «Pya'éko aipe'a okẽ…». CV 3163: «Oipe'a okẽ ha ojuhu upépe…». The only line with mbojuruja: Jojajovai 16062 «Ambojuruja rire okẽ…»."
+    },
+    {
+     "where": "night 1 word",
+     "gn": "Emboty okẽ",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested in its parts. It is the usual «cerrá la puerta», with no loan. CV 822 «Emboty la puerta.» shows the jopara a child may hear, so the Guarani form is worth teaching. The same voice caveat on okẽ applies.",
+     "evidence": "Jojajovai 24157: «Emboty ovetã» = Cerrar ventana. CV 296: «Aníntena emboty nde koty rokẽ.». CV 3323: «Omboty porã pe okẽ». Jojajovai 27086: «…oñeha'ã omboty okẽ…»."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Epu'ã ha egueru nde kuatia.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Plausible, and attested in its parts: a natural teacher instruction. egueru means «traé, trayéndolo vos», which fits a sheet the child carries to the teacher's desk; eru is also current. nde stays nde before kuatia because kuatia is an oral word, as the school grammar's own table shows.",
+     "evidence": "Jojajovai 29011: «Epu'ã ha eñembo'y porã.». CV 740: «Egueru erekomíva ha eme'ẽ…». CV 742: «Eguerumína chéve che vosa…». CV 854: «Eru ñande renda kavaju.». gnwiki 12527, grammar table: «Nde jagua / Ne mbarakaja / Nde kuatia». nde kuatia has 3 lines, ne kuatia 0."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Héẽ, mbo'ehára.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested in its parts. It is the polite pupil's answer, with the app's spelling of Héẽ and its vocative, as in «Aguyje, mbo'ehára.». Voice: four voiced lines already begin with Héẽ, but the voice has trouble with final nasals, so listen to this clip.",
+     "evidence": "Tatoeba 192–193: «Héẽ.» = Yes (Tatoeba 194 has «Hẽe.»). CV 1582–1591: 13 lines beginning «Héẽ…». Jojajovai: 46 lines. Voice index: «w:héẽ, eike. eguapy», «w:héẽ, ejapyhy», «w:héẽ, ikatu», «w:héẽ, roipytyvõta»."
+    },
+    {
+     "where": "night 1 say",
+     "gn": "Aguyje. Eguapy.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested in its parts. It is a natural, short and polite teacher line, and both words are already in the app with these meanings.",
+     "evidence": "Voice index: «w:aguyje». Jojajovai 12569: «Aguyje, che ru…». CV 747 (eguapy)."
+    },
+    {
+     "where": "night 2 title",
+     "gn": "Ári ha guýpe",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible as a title. It names two of the night's postpositions in their citation form, like the app's word-pair titles («Okẽ ha ovetã», «Ko'ápe ha amo»). Nobody says it as a phrase: «encima / debajo de eso» on its own would be hi'ári / iguýpe. School grammar does cite the ñe'ẽriregua bare, though. The Spanish names four relations against the title's two. As a description of the night that is acceptable, in the app's pattern for night titles («Hay'use, akaruse» / «Pedir agua y comida»).",
+     "evidence": "No corpus line pairs the two words. The standalone forms are hi'ári (82 lines, e.g. CV 3769 «…oñemyatymói hi'ári.») and iguýpe (27 lines)."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Aranduka oĩ apyka ári",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The frame is attested; the whole sentence is not. It is correct and natural: noun + oĩ + noun + ári. apyka ári avoids the loan in «mesa ári», and nothing in it is Spanish.",
+     "evidence": "gnwiki 10481: «Ojupíva peteĩ apyka ári…». Tatoeba 734: «…reñeno apyka puku ári…». CV 2463: «Mbarakaja oguapy mesa ári.». gnwiki 11384: «Táva mbyte oĩ yvyty ári». gnwiki 9491: «…oĩ juru guýpe ha ajúra ári»."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Mbarakaja oĩ apyka guýpe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The frame is attested: X oĩ Y guýpe. The sentence is correct and natural.",
+     "evidence": "Tatoeba 233: «Tom oĩ mesa guýpe, oheka hína hesairũ.» = Tom is under the table…. CV 5192: «jagua oñehe'ỹi mesa guýpe». guýpe has 144 lines against 8 without the acute."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Narã oĩ ajaka ryepýpe",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible, but the phrase itself is unattested. It is correct: ryepy takes r- after its noun, and ryepýpe is the form taught together with ári, guýpe and ykére. In everyday speech, a thing in a container is more often just X-pe («ajakápe»). In the night's three-scene round, though, -pe would not tell «in» from «on», so ryepýpe is the better teaching choice. ajaka is a common word, not a purist one, and it is new to the app. Voice: «Narã oĩ» puts two nasal vowels side by side; check that the clip keeps them apart.",
+     "evidence": "ryepýpe in a concrete sense: CV 2492 «…oho oike yno'õ ryepýpe.», CV 3246 «Ojuhu pe radio ryepýpe…», gnwiki 2399 «…oĩ ita ryepýpe térã yvy guýpe». ajaka: Tatoeba 239–240 «…peteĩ ajaka henyhẽva ka'avógui», CV 776 «Eipyhy pe ajaka…», gnwiki 14585 «omoĩ ichupe peteĩ ajakápe». Containers usually take plain -pe: mba'yrúpe 22 lines against mba'yru ryepýpe 1; kotýpe 111 against koty ryepýpe 1."
+    },
+    {
+     "where": "night 2 word",
+     "gn": "Jagua oĩ tupa ykére",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested: «tupa ykére» occurs word for word. The sentence is natural.",
+     "evidence": "CV 4300: «Tupa ykére hendy tata akuete». CV 2540: «Mitã oguapy itúva ykére.». CV 878: «Eñemoĩke che ykére.». ykére has 209 lines against 4 without the acute."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Emoĩ nde aranduka apyka ári.",
+     "verdict": "fix",
+     "confidence": "high",
+     "fix": "Emoĩ ne aranduka apyka ári.",
+     "reason": "Nasal harmony. aranduka counts as a nasal word for the possessive prefixes because of its nd, so «tu libro» is ne aranduka, as the corpora write it; «nde aranduka» never occurs. It is the same pattern as the school grammar's «Ne mbarakaja» against «Nde kuatia». The rest of the line is natural: Emoĩ is the current imperative of moĩ «poner», and the line serves the MEC's «ubicarlos en un lugar determinado». The Spanish stays as it is. The card «Aranduka oĩ apyka ári» has no possessive and is unaffected.",
+     "evidence": "iñaranduka has 53 lines, ijaranduka 0 (e.g. Jojajovai 12271 «…Roa omboguapýkuri iñaranduka Hijo de Hombre-pe»). Jojajovai 23135: «Mba'ére nereñe'ẽimi oréve ne aranduka rehe.» = ¿Por qué no nos explicas tu libro…?. nde aranduka: 0 lines. ñane aranduka 2 against ñande aranduka 1; ñane arandupy 12 against 0. CV 2889: «Nearandu che irũ.». ne also comes before other words with an inner nasal consonant: ne rembiapo 7/0, ne rendápe 8/3, ne reindy 1/0. gnwiki 12527: «Nde jagua / Ne mbarakaja / Nde kuatia». Emoĩ: gnwiki 6416 «Emoĩ asuka michimi peteĩ japepópe…»; Jojajovai 14375 «Emoĩ koꞌã votõ asu gotyo» = Poner estos botones a la izquierda."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Oĩma, mbo'ehára.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested. Oĩma is the everyday Paraguayan «listo / ya está», exactly what a child says after putting the book down. Short and polite.",
+     "evidence": "Tatoeba 702: «Oĩma.» = Done. Tatoeba 710: «Oĩma piko?» = Done?. Tatoeba 386: «Oĩma, ehendúna.» = OK, listen up. Jojajovai 29558: «Oĩma» = Hecho. CV 3633: «Oĩma.». gnwiki 9110: «Oĩma. Ameꞌẽta ndéve…»."
+    },
+    {
+     "where": "night 2 say",
+     "gn": "Iporã!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, and already voiced with the meaning «Bien». It is natural praise from a teacher. «Iporãite!», Mborevi'i's own praise, would be warmer but would need a new w: clip.",
+     "evidence": "Voice index: «w:iporã». CV 1708: «Iporã.». tp-course.js C.VOICE: good = 'Iporãite!'."
+    },
+    {
+     "where": "night 3 title",
+     "gn": "Ko'ápe ha amo",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Plausible. It is a transparent title naming the night's two place words, like the app's other «X ha Y» titles. The set phrase for «aquí y allá» is «ápe ha pépe», but it means «all over the place», so naming ko'ápe and amo works better here.",
+     "evidence": "CV 2053 gives the deictic set: «Ko'ápe pytã, pépe sa'yju ha amo morotĩ». «ápe ha pépe» has 25 lines (e.g. Jojajovai 12386 «Ha ápe ha pépe» = Y aquí y allá). The exact pair has no hit."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jagua oĩ ko'ápe",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "The frame is attested. It is a natural «el perro está acá». Keeping night 2's frame (X oĩ + place) helps the child. «Ko'ápe oĩ jagua» would lean towards «acá hay un perro».",
+     "evidence": "Jojajovai 28278: «Héẽ, upe mitã oĩ ápe.» = el chico está aquí. Jojajovai 28020: «Fannie Flono oĩ ápe…» = está aquí. «oĩ ko'ápe» has 4 lines, «ko'ápe oĩ» 19."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jagua oĩ amo",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible. Clause-final amo is rare in running text, but Guarani Wikipedia's school-grammar pages use exactly this order in their examples. In a folk joke, «Moõpa oimehína?» is answered «Oime amo…». The card mirrors «Jagua oĩ ko'ápe», which suits the pick game. «Amo oĩ jagua» would lean towards «allá hay un perro». Voice: check that the clip stresses a·MÓ and does not sound like Spanish «amo».",
+     "evidence": "gnwiki 12527, teroja examples: «Hetaite apyka oĩ amo». gnwiki 13664, ñe'ẽteja tendaguáva (adverbios de lugar): «Oguata mombyry / oguata agui *Oike ko'ápe / osẽ amo». CV 1220: «Ha'éniko oime amo okápe». CV 3140: «Oime amo ka'aguy yképe.». gnwiki 9110: «Moõpa oimehína» → «Oime amo kaꞌaguy yképe, okarúhina». No corpus line ends in «oĩ amo»."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "Jaha mbo'ehaópe!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested. It is a natural invitation: the app's own «Jaha!» with a place in -pe.",
+     "evidence": "CV 3810: «Pevarã natekotevẽi jaha mbo'ehaópe». gnwiki.txt 4619, a school poem: «Néike mitãnguéra jaha mbo'ehaópe / Javy'a ñañembokatupyry». gnwiki.norm.txt writes that line with tripled apostrophes, so a plain grep there misses it. Jojajovai 13425: «Jaha che rógape» = vayamos a mi casa. Tatoeba 137: «Mitãnguéra oho mbo'ehaópe pyharevekue.»."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Moõpa oĩ che haiha?",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested in its parts. It is the natural question for a lost pencil, and polite enough between classmates.",
+     "evidence": "CV 2612: «Moõpa oĩ.». Jojajovai 28422: «…ahecha moõpa oĩ Ramona…». Tatoeba 615: «Okañy chehegui che haiha.» = I have lost my pencil. Tatoeba 489: «…mamópa Tom oĩ ko'ãgaite.»."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Oĩ pépe, nde ykére.",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "Plausible. pépe is the «ahí» near the listener, which is exactly where the pencil is. nde (not ne) is right before ykére, an oral word. upépe is far more frequent in running text (962 lines against 85) but is less clearly deictic. The answer pattern «verb + deictic + place» is attested in the wiki joke. «Pépe oĩ» is the commoner order, but «Oĩ pépe» matches the night's cards.",
+     "evidence": "CV 2053: «Ko'ápe pytã, pépe sa'yju ha amo morotĩ». Tatoeba 830: «Pépe ahasékuri.» = I wanted to go there. Jojajovai 23293: «Pépe oĩ marandu…». nde ykére: Jojajovai 23961 and 29010. gnwiki 9110: «Oime amo kaꞌaguy yképe». ijykére has 65 lines, ne ykére 0."
+    },
+    {
+     "where": "night 3 say",
+     "gn": "Aguyjevete, che irũ!",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Attested, and already in the app twice with a voiced clip. Natural thanks between friends.",
+     "evidence": "Voice index: «w:aguyjevete, che irũ». tp-grades.js: 1.º grado unit 5 night 3 and 2.º grado unit 3 night 3. «che irũ» has 19 corpus lines (e.g. CV 2889 «Nearandu che irũ.»)."
+    }
+   ],
+   "general": "This step was read-only. Nothing in the repository was changed; the repository was read with git show main:.\n\nVerdict: 23 of the 24 strings are ok and 1 needs a fix. The unit's Guarani is natural, current and polite school Guarani that a Paraguayan teacher would teach a 7-year-old:\n- plain singular imperatives;\n- the frame «X oĩ + noun + postposition»;\n- no Spanish loans (apyka ári, not mesa ári);\n- no purist coinages (ajaka is a common word).\n\nThe one fix:\n- «Emoĩ nde aranduka apyka ári.» → «Emoĩ ne aranduka apyka ári.»\n- Reason: nasal harmony. aranduka takes the nasal prefixes: iñaranduka has 53 corpus lines, ijaranduka 0. «ne aranduka» is attested (Jojajovai 23135); «nde aranduka» never occurs.\n- No other possessive is affected: nde kuatia and nde ykére are oral words; che does not change.\n\nAttestation:\n- Word for word: Eju ko'ápe, tupa ykére, Oĩma, Jaha mbo'ehaópe, Moõpa oĩ.\n- Attested in their parts or frames: all the other strings.\n- Doubtful: none.\n\nSupport for the merge's open doubts:\n- Clause-final amo. Guarani Wikipedia's school-grammar pages have «Hetaite apyka oĩ amo» and «Oike ko'ápe / osẽ amo». A folk joke answers «Moõpa oimehína?» with «Oime amo ka'aguy yképe».\n- pépe as «ahí, near you». CV 2053 has the set «Ko'ápe pytã, pépe sa'yju ha amo morotĩ».\n\nRegister notes:\n- ryepýpe is more formal than plain -pe («ajakápe» is commoner). It is kept because it tells «in» from «on» in the scene game.\n- Ári ha guýpe and Ko'ápe ha amo are titles that name the words they teach.\n\nVoice checks for the new clips:\n- okẽ in «Eipe'a okẽ» and «Emboty okẽ»: the single-word okẽ clip is held.\n- Héẽ.\n- «Narã oĩ».\n- The final stress of amo.\n\nHow I searched:\n- All four named corpora, with a helper that folds apostrophe variants and the doubled or tripled apostrophes in the normalised files. Without that folding, a plain grep misses «Epu'ã ha eñembo'y» (CV 845) and «Néike mitãnguéra jaha mbo'ehaópe» (gnwiki line 4619).\n- Every corpus line the job cites was re-checked and found.\n- The MEC texts carry almost no Guarani on this topic. The only hit is the Priorización's «moõpa oĩ hikuái».\n\nLimits:\n- WebSearch found nothing decisive.\n- WebFetch could not reach discovery.ucl.ac.uk (Estigarribia's grammar) or epub.uni-regensburg.de (transcripts of Paraguayan speech). Both hosts would have to be allowed in the session's network settings.\n\nScratch files, in scratchpad/gn6/u5-usage-lens/:\n- g.py: the corpus grep helper.\n- q-*.txt: the saved search outputs."
+  }
+ ],
+ "final": {
+  "unit": {
+   "gn": "Moõpa?",
+   "es": "Instrucciones y lugares"
+  },
+  "nights": [
+   {
+    "gn": "Epu'ã, eguapy",
+    "es": "Seguir instrucciones en la clase",
+    "words": [
+     {
+      "gn": "Eguapy",
+      "es": "Sentate",
+      "pic": "scene",
+      "scene": {
+       "obj": "mitã",
+       "rel": "on",
+       "ref": "apyka"
+      },
+      "syl": [
+       "E",
+       "gua",
+       "py"
+      ],
+      "note": "guapy 'sentarse'. The app already glosses it «Sentate» (1.º grado: «Héẽ, eike. Eguapy.»). CV 747 «Ehasána nde Juan, eguapy, jakaru che memby.» Scene: the child sitting on the chair, the brief's own example. Both drafts."
+     },
+     {
+      "gn": "Eju ko'ápe",
+      "es": "Vení acá",
+      "pic": "scene",
+      "scene": {
+       "obj": "mitã",
+       "rel": "near",
+       "ref": "mborevi"
+      },
+      "syl": [],
+      "note": "ju 'venir' + ko'ápe 'acá'. CV 4901 «eju ko'ápe ha eitykua chéve terere». Scene: the child close to Mborevi'i, who stands for the speaker, so «come here» is shown as having come. It is the MEC's «trasladarse» and previews night 3's ko'ápe. Both drafts."
+     },
+     {
+      "gn": "Eipe'a okẽ",
+      "es": "Abrí la puerta",
+      "pic": "new:eipe'a",
+      "newPic": "eipe'a: the okẽ door swung half open on its hinge, with a bright doorway behind it and a short curved arrow at its edge showing it opening.",
+      "syl": [],
+      "note": "pe'a 'abrir' is an i-verb (aipe'a, oipe'a), as in the app's «Eipe'amína ovetã». CV 106, 307, 3163, 3868: «Aipe'a okẽ…», «Oipe'a okẽ…». The app's own check (docs/unit5-check.json) calls «Eipe'a okẽ / Emboty okẽ» the classic textbook pair. Draft A's card (B had it in its dialogue as «Eipe'amína okẽ»). New picture: the open door."
+     },
+     {
+      "gn": "Emboty okẽ",
+      "es": "Cerrá la puerta",
+      "pic": "okẽ",
+      "syl": [],
+      "note": "mboty 'cerrar'. Jojajovai 24157 «Emboty ovetã» = Cerrar ventana; CV 296 «Aníntena emboty nde koty rokẽ.» okẽ has no possessor, so no r-/h-. The app's okẽ picture is a closed door; next to the open door of «Eipe'a okẽ», the picture tells the two commands apart. Both drafts."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Epu'ã ha egueru nde kuatia.",
+      "es": "Levantate y traé tu hoja.",
+      "who": "mbo'ehára"
+     },
+     {
+      "gn": "Héẽ, mbo'ehára.",
+      "es": "Sí, maestra."
+     },
+     {
+      "gn": "Aguyje. Eguapy.",
+      "es": "Gracias. Sentate.",
+      "who": "mbo'ehára"
+     }
+    ]
+   },
+   {
+    "gn": "Ári ha guýpe",
+    "es": "Sobre y debajo",
+    "words": [
+     {
+      "gn": "Aranduka oĩ apyka ári",
+      "es": "El libro está sobre la silla",
+      "pic": "scene",
+      "scene": {
+       "obj": "aranduka",
+       "rel": "on",
+       "ref": "apyka"
+      },
+      "syl": [],
+      "note": "ári 'sobre' follows its noun and is stressed on its first syllable. Tatoeba 734 «…apyka puku ári»; CV 2463 «Mbarakaja oguapy mesa ári.» The card shows the result of the night's instruction «Emoĩ ne aranduka apyka ári.». Draft A's card, and draft B's own fallback for its «mesa ári» (a loan and a new picture)."
+     },
+     {
+      "gn": "Mbarakaja oĩ apyka guýpe",
+      "es": "El gato está debajo de la silla",
+      "pic": "scene",
+      "scene": {
+       "obj": "mbarakaja",
+       "rel": "under",
+       "ref": "apyka"
+      },
+      "syl": [],
+      "note": "guy 'la parte de abajo' + atonic -pe gives guýpe. Tatoeba 233 «Tom oĩ mesa guýpe…» = Tom is under the table; CV 5192 «jagua oñehe'ỹi mesa guýpe». The chair has room underneath (rounds.png: the cat fits between its legs); the bed has less, so A's apyka was kept over B's tupa."
+     },
+     {
+      "gn": "Narã oĩ ajaka ryepýpe",
+      "es": "La naranja está dentro de la canasta",
+      "pic": "scene",
+      "scene": {
+       "obj": "narã",
+       "rel": "in",
+       "ref": "new:ajaka"
+      },
+      "newPic": "ajaka: a low, round, straw-coloured woven basket with an open top and no handle, seen a little from above, so that a thing put in it sinks behind the front rim and only its top shows.",
+      "syl": [],
+      "note": "ryepy 'el interior' takes r- after its possessor (alone, hyepýpe), + atonic -pe. CV 2492 «…oike yno'õ ryepýpe.», CV 3246 «Ojuhu pe radio ryepýpe…». ajaka 'canasta': Tatoeba 239–240 «…peteĩ ajaka henyhẽva ka'avógui», CV 776 «Eipyhy pe ajaka…», Guarani Wikipedia «…omoĩ ichupe peteĩ ajakápe». narã keeps its 2.º grado unit 2 meaning; it replaces B's chipa, as B itself proposed. The basket is a new picture and the scene's ref."
+     },
+     {
+      "gn": "Jagua oĩ tupa ykére",
+      "es": "El perro está al lado de la cama",
+      "pic": "scene",
+      "scene": {
+       "obj": "jagua",
+       "rel": "beside",
+       "ref": "tupa"
+      },
+      "syl": [],
+      "note": "yke 'costado' + atonic -re gives ykére. CV 4300 «Tupa ykére hendy tata akuete» has the exact phrase; CV 2540 «Mitã oguapy itúva ykére.» tupa 'cama' comes from 1.º grado. Draft A's card, and B's own fallback."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Emoĩ ne aranduka apyka ári.",
+      "es": "Poné tu libro sobre la silla.",
+      "who": "mbo'ehára"
+     },
+     {
+      "gn": "Oĩma, mbo'ehára.",
+      "es": "Ya está, maestra."
+     },
+     {
+      "gn": "Iporã!",
+      "es": "¡Bien!",
+      "who": "mbo'ehára"
+     }
+    ]
+   },
+   {
+    "gn": "Ko'ápe ha amo",
+    "es": "Acá y allá",
+    "words": [
+     {
+      "gn": "Jagua oĩ ko'ápe",
+      "es": "El perro está acá",
+      "pic": "scene",
+      "scene": {
+       "obj": "jagua",
+       "rel": "near",
+       "ref": "mborevi"
+      },
+      "syl": [],
+      "note": "ko'ápe 'acá': by the one who speaks, Mborevi'i in the scene. CV 2053 has the three place words together: «Ko'ápe pytã, pépe sa'yju ha amo morotĩ». It is the same dog as the next card, so only the place word changes. Both drafts."
+     },
+     {
+      "gn": "Jagua oĩ amo",
+      "es": "El perro está allá",
+      "pic": "scene",
+      "scene": {
+       "obj": "jagua",
+       "rel": "far",
+       "ref": "mborevi"
+      },
+      "syl": [],
+      "note": "amo 'allá': far from the one who speaks. It is also the demonstrative «aquel» (Tatoeba 112 «Amo jagua opopókuri»), the guide's «adjetivo demostrativo» (1.º grado week E, p. 51). Stressed on its last syllable, so no accent. Both drafts; see the doubt on word order."
+     },
+     {
+      "gn": "Jaha mbo'ehaópe!",
+      "es": "¡Vamos a la escuela!",
+      "pic": "new:jaha",
+      "newPic": "jaha: Mborevi'i drawn full body in his walk pose, facing right, as the mascot is drawn in project/Mborevi.dc.html (the mborevi picture is only his head), his legs frozen mid-stride because that file swings them only by animation, and the child of the mitã picture drawn full body and mid-stride, a school bag on the back, the two walking side by side along a short path toward a small school like mbo'ehao at the right, two motion lines behind the pair, all of it within a picture's six outlined fills.",
+      "syl": [],
+      "note": "ha 'ir' with ja- 'nosotros, con vos': «¡Vamos!», the app's own button «Jaha!». mbo'ehao + atonic -pe gives mbo'ehaópe; its last syllable is oral, so -pe and not -me. CV 3810 «Pevarã natekotevẽi jaha mbo'ehaópe»; a school poem in Guarani Wikipedia: «Néike mitãnguéra jaha mbo'ehaópe»; Tatoeba 137 «Mitãnguéra oho mbo'ehaópe…». It is the MEC's «trasladarse de un lugar a otro». Draft B's words with draft A's new picture, now drawn with Mborevi'i walking beside the child, so the picture shows both the going and the «we». Both are drawn full body: Mborevi'i as the walking mascot of project/Mborevi.dc.html, since the mborevi picture is only his head, and the child of the mitã picture, a bust. Both are frozen mid-stride, since that file swings his legs only by animation, and the whole picture keeps to six outlined fills (re-check 2)."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Moõpa oĩ che haiha?",
+      "es": "¿Dónde está mi lápiz?"
+     },
+     {
+      "gn": "Oĩ pépe, nde ykére.",
+      "es": "Está ahí, a tu lado.",
+      "who": "irũ"
+     },
+     {
+      "gn": "Aguyjevete, che irũ!",
+      "es": "¡Muchas gracias, amiga!"
+     }
+    ]
+   }
+  ],
+  "notes": "VERIFICATION APPLIED (re-check round 2)\nThis step was read-only: nothing in the repository was changed, and the repository was read with git show main: (main at ffdbaae). Main's tp-grades.js, tp-course.js, tp-sound.js, tp-pics.js, tests/unvoiced.json and project/Mborevi.dc.html are byte for byte the copies re-check 1 used.\nOne combined lens (spelling and syllables; meaning, grammar and truth; usage) re-checked the one item re-check 1 had changed, the brief of the jaha new picture (night 3, «Jaha mbo'ehaópe!»):\n- Verdict: fix, medium confidence. The rule applies one lens's fix at high confidence; this one was applied at medium because no lens opposed it, it changes no Guarani, Spanish, key, scene or count, and this step re-verified on main every fact behind it:\n  - The walk pose cannot be copied as drawn. In project/Mborevi.dc.html the walk legs are the stand pose's own rects (lines 39–54 and 80–95), swung only by the tp-legA and tp-legB keyframes, ±14° (lines 13–14 and 256–257), and with reduced motion no animation runs (line 26). Copied as still shapes into tools/art/pics.js, he would stand.\n  - A picture holds at most six outlined fills. tpCourse.pic keeps f0–f5 and drops the rest without a word (project/tp-course.js, lines 396–404), while the preview sheet of tools/art/pics.js draws every layer (lines 699–716), and no test counts them. irũ already uses six; mitã uses three and mbo'ehao four, so the child and the school alone would take seven unless they share colours (fills.js).\n  - The rest of the brief holds: the walk pose is labelled «Mborevi'i camina» and faces right unless flipped (Mborevi.dc.html, lines 180–192); the mborevi picture is only an ear and the head (tools/art/pics.js, lines 499–520); mitã is a bust (lines 237–254).\n- The brief now asks for both figures frozen mid-stride, puts the two motion lines behind the pair, and keeps the whole picture within six outlined fills. Key, card and count are unchanged: new:jaha, 3 of the 4 new pictures, and the brief is still one sentence (502 characters, NFC, ASCII apostrophes).\n- The lens's advisory notes, outside its verdict, are in the jaha doubt (layout and sizes) and in ENGINE NOTES (C.LOOKALIKE).\n\nRe-check round 1:\nOne combined lens (spelling and syllables; meaning, grammar and truth; usage) re-checked the three items the first apply step had changed:\n1. Night 2, the teacher's line «Emoĩ ne aranduka apyka ári.»: ok, high confidence. Kept.\n   - Spelling, grammar and meaning pass; ne is the nasal-harmony form before aranduka (iñaranduka 38 lines, ijaranduka 0; «ne aranduka» Jojajovai 23135, «nde aranduka» 0).\n   - The MEC answers the meaning lens's worry that ne comes too early. The Programa de 2.º grado, Segunda Lengua, Expresión escrita, p. 58 (7e820984-Pages_from_4933.txt, line 3397), lists «Aplica normas de armonización nasal, en el caso del guaraní». Re-found in re-check 1.\n   - The bare «Emoĩ aranduka apyka ári.» stays in the doubts as the alternative.\n2. Night 2's Spanish title «Sobre y debajo»: ok, medium confidence. Kept. The lens's note on «Encima y debajo», the textbook adverb pair, is in the doubts.\n3. The jaha new picture: fix, high confidence. Applied.\n   - The brief said «Mborevi'i, as drawn in mborevi». The mborevi picture of main:project/tp-pics.js is only his head: its data hold an ear and a head, no body or legs, as the lens's render shows. A head cannot walk.\n   - The brief now points to the full-body mascot of main:project/Mborevi.dc.html, which already walks (pose walk, labelled «Mborevi'i camina», facing right unless flipped, 210 by 170). It asks for the child of the mitã picture, a bust, drawn full body.\n   - Key, card and count are unchanged: new:jaha, 3 of the 4 new pictures, and the brief is still one sentence.\nThe first apply step had changed: «Emoĩ nde aranduka…» → «Emoĩ ne aranduka…»; night 2's Spanish title «Sobre, debajo, dentro y al lado» → «Sobre y debajo»; and the jaha picture, from the child alone to Mborevi'i walking with the child.\nCounts. The lens warned that counts made in the shell's POSIX locale are inflated. Every corpus count in these notes and in the doubts was redone in re-check 1 with recount.py: lines per corpus, case-insensitive, NFC, the puso variants read as ', and a word ends at any character that is not a letter, a combining mark or a puso. The first step's «iñaranduka 57 lines» is 38 (ijaranduka still 0), «mba'yrúpe 22» is 25, and the acute table under GUARANI was updated. No conclusion changed.\n\nScratch files are in scratchpad/gn6/moopa-recheck2-u5/:\n- probe.js checks that re-check 1's answer (../moopa-recheck1-u5/final.json) is the job given to this round.\n- build.js applies this round to it. unit.json is the final unit; final.json is this whole answer.\n- check.js is the same rules check, rerun here on main's files. It also runs the unit through main's tp-course.js as 2.º grado unit 5.\n- fills.js counts the fill layers of main's pictures; catch.js lists the jaha card's distractors in Catch.\n- Re-check 1's corpus recount is ../moopa-recheck1-u5/recount.py.\nNo scene changed, so the merge's renders still hold:\n- scratchpad/gn6/moopa-merge-u5x/rounds.png\n- scratchpad/gn6/moopa-merge-u5x/sheet.png\nThe new pictures are not drawn in them. The re-check 2 lens's rough mocks of the jaha brief, at 196, 84 and 64 px:\n- scratchpad/gn6/jaha-check/mock.png\n- scratchpad/gn6/jaha-check/mock2.png\nRe-check 1's render of main's pictures (mborevi, the head; mitã, the bust) is scratchpad/gn6/rev-u5-final/pics.png.\n\nTHE UNIT\nNight 1, «Epu'ã, eguapy» (Seguir instrucciones en la clase):\n- Cards: Eguapy (mitã on apyka); Eju ko'ápe (mitã near Mborevi'i); Eipe'a okẽ (new picture: the door opening); Emboty okẽ (okẽ).\n- Dialogue: the teacher's «Epu'ã ha egueru nde kuatia.», the child's «Héẽ, mbo'ehára.», the teacher's «Aguyje. Eguapy.».\nNight 2, «Ári ha guýpe» (Sobre y debajo):\n- Cards in the frame «X oĩ Y + posposición»: ári (aranduka on apyka); guýpe (mbarakaja under apyka); ryepýpe (narã in the new ajaka); ykére (jagua beside tupa).\n- Dialogue: the teacher's «Emoĩ ne aranduka apyka ári.», the child's «Oĩma, mbo'ehára.», the teacher's «Iporã!».\nNight 3, «Ko'ápe ha amo» (Acá y allá):\n- Cards: Jagua oĩ ko'ápe (near Mborevi'i); Jagua oĩ amo (far); Jaha mbo'ehaópe! (new picture: Mborevi'i and the child, both full body and mid-stride, walking to the school).\n- Dialogue: the child's «Moõpa oĩ che haiha?», the friend's «Oĩ pépe, nde ykére.», the child's «Aguyjevete, che irũ!».\n\nMEC FIT\nThe merge checked these in the texts; the first apply step re-found the four Programa lines below (pp. 56–57) and the Priorización capacity.\nPrograma 2.º grado, Segunda Lengua (7e820984-Pages_from_4933.txt):\n- Comprensión de textos orales, p. 56:\n  - «Sigue instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos, ubicarlos en un lugar determinado y trasladarse de un lugar a otro.»\n  - «Ubica objetos con relación a la persona que habla.»\n  - «Asocia las palabras a dibujos, mímicas, pinturas u otros.»\n- Expresión oral, p. 57: «Realiza preguntas sobre situaciones dadas, objetos, lugares, estados de ánimo y sentimientos.»\n- Expresión escrita, p. 58: «Aplica normas de armonización nasal, en el caso del guaraní» (re-found in re-check 1: the ne of «Emoĩ ne aranduka…»).\nPriorización 2021, Comunicación Guaraní, item 3 (printed p. 20 = PDF p. 26): the same capacity, word for word, for 1.º, 2.º and 3.º grado.\nPlanning guide (GUADELELAB_1CICLO):\n- 2.º grado, week E (29–30 marzo, p. 58): the theme is «Electrodomésticos de casa».\n- 2.º grado, weeks 7 (p. 59) and 22 (p. 63): «instrucciones breves» among the texts.\n- 1.º grado, week E (p. 51): «Vocabulario sobre instrucciones de manejo. Adjetivo demostrativo» and «Presentación de elementos que nos indiquen cercanía y lejanía».\n- 1.º grado, week 3 (p. 52): objects of the home and the school.\n- 3.º grado, week E (p. 64): it repeats the appliances, so they stay in 3.º grado unit 1, «Instrucciones: usar objetos y aparatos».\nHow the nights follow the capacity:\n- Night 1: acting on instructions. The cards are sit, come, open and close; the dialogue adds stand up and bring.\n- Night 2: «ubicarlos en un lugar determinado», with the teacher's «Emoĩ…» as the instruction.\n- Night 3:\n  - near and far from the speaker: ko'ápe and amo on cards, pépe in the dialogue. amo is also the guide's demonstrative.\n  - asking where something is.\n  - «trasladarse»: Jaha mbo'ehaópe!, and Eju ko'ápe in night 1.\n- The commands can be mimed, as the program's «mímicas» suggests.\n\nPICTURES AND SCENES\n- Reused pictures: mitã, apyka, mborevi, okẽ, aranduka, mbarakaja, narã, tupa, jagua.\n  - kuatia and haiha appear only in the dialogues.\n  - ovetã is not used: its picture shows neither open nor closed, and 1.º grado already has «Eipe'amína ovetã».\n- New pictures, 3 of the 4 allowed:\n  - eipe'a: the open door.\n  - ajaka: the basket, the ref of the «in» scene. It is written as ref \"new:ajaka\", with its newPic on that card.\n  - jaha: Mborevi'i and the child walking side by side to the school, both full body: Mborevi'i in the walk pose of project/Mborevi.dc.html (the mborevi picture is only his head), the child as the mitã picture (a bust) drawn full body. Both are frozen mid-stride, because that file swings his legs only by animation, and the picture keeps to six outlined fills (re-check 2).\n- Relations:\n  - night 1: on, near.\n  - night 2: on, under, in, beside.\n  - night 3: near, far.\n  - None repeats within a night. under is only with apyka, in only with ajaka, and near and far only with mborevi.\n- The scene rounds (three scenes of one obj and ref; see rounds.png):\n  - The apyka rounds are clear (on, under and beside, for the child, the book and the cat).\n  - ref mborevi: «beside» draws the same picture as «near», so those rounds play near against far only.\n  - tupa: «jagua under tupa» reads as «in front of the bed». Draw the dog small and wholly under the frame, or leave «under» out of that round.\n  - ajaka: the «on» scene must show the orange plainly on top, not on the rim; or play in against beside.\n\nGUARANI\n- Postpositions follow their noun.\n  - ári is stressed on its first syllable.\n  - guýpe and ykére take the acute before the atonic -pe and -re.\n  - ryepy is a relational noun and takes r- after its possessor: ajaka ryepýpe (on its own, hyepýpe).\n  - Postpositions of two or more syllables are written apart (apyka ári, tupa ykére, nde ykére). The one-syllable -pe is joined (ko'ápe, pépe, mbo'ehaópe).\n- The acute marks the stress before an atonic suffix: guýpe, ryepýpe, ykére, ko'ápe, pépe, mbo'ehaópe. In the corpora the accented form wins every time (lines, recounted in re-check 1; ári counted alone, not in hi'ári):\n\n| Form | With acute | Without |\n|---|---|---|\n| ko'ápe | 655 | 19 |\n| ári | 887 | 19 |\n| guýpe | 144 | 7 |\n| ykére | 208 | 4 |\n| mbo'ehaópe | 228 | 4 |\n| pépe | 85 | 18 |\n\n- No -pe falls after a stressed nasal syllable in this unit (it would become -me). mbo'ehaópe keeps -pe.\n- Oĩma, Moõpa and Epu'ã take no acute, because their stressed syllable is nasal. Héẽ carries one because its stress is on the first, oral syllable.\n- The 2nd-person possessive follows nasal harmony:\n  - nde before oral words: nde kuatia, nde ykére.\n  - ne before nasal ones: ne aranduka, since nd counts, as iñaranduka shows.\n  - The school grammar's own table (Guarani Wikipedia, line 12527): «Nde jagua / Ne mbarakaja / Nde kuatia».\n  - che never changes: che haiha, che irũ.\n- okẽ has no possessor here, so it takes no r- or h-.\n- Every imperative is singular, for one child: Eguapy, Eju, Eipe'a (an i-verb: aipe'a), Emboty, Epu'ã, Egueru, Emoĩ.\n- Every meaning is the app's own:\n  - apyka silla, aranduka libro, haiha lápiz, kuatia hoja, okẽ puerta, tupa cama;\n  - narã naranja, mbo'ehao escuela, jagua perro, mbarakaja gato, irũ amiga/amigo, mitã niña/niño;\n  - Eguapy Sentate, Iporã Bien, Héẽ Sí, Aguyje Gracias, Aguyjevete Muchas gracias, Jaha ¡Vamos!.\n- ajaka (canasta) is the one new noun.\n- The Spanish uses voseo and «maestra», as the app's dialogues do. Cards have no final period, as in the app.\n- syl is given only for Eguapy (E·gua·py, like ja·gua). Every other card is several words.\n\nATTESTATION\nSources: CV = a line of Common Voice norm.txt, Tatoeba = a line of grn.csv, Jojajovai = a line of allnorm.tsv. Each card's note gives its own evidence. For the dialogue lines:\n- «Epu'ã ha eñembo'y porã.» (CV 845, Jojajovai 29011).\n- «Apu'ã, aipe'a okẽ…» (CV 307).\n- «Egueru erekomíva…» and «Eguerumína chéve che vosa…» (CV 740, 742).\n- «Emoĩ asuka michimi…» (Guarani Wikipedia, a recipe) and «Emoĩ ko'ã votõ asu gotyo» = Poner estos botones a la izquierda (Jojajovai 14375).\n- «ne aranduka» (Jojajovai 23135).\n- «Oĩma.» = Done. (Tatoeba 702).\n- «Moõpa oĩ.» (CV 2612), and «ahecha moõpa oĩ Ramona» = descubro dónde está Ramona (Jojajovai 28422). The MEC's own Guarani writes «moõpa oĩ hikuái» (Priorización, 2.º ciclo table).\n- «Pépe oĩ marandu…» (Jojajovai 23293): «ahí», on the listener's phone.\n- «nde ykére» (Jojajovai 23961, 29010).\n- Clause-final amo: «Hetaite apyka oĩ amo» and «Oike ko'ápe / osẽ amo» (Guarani Wikipedia, lines 12527 and 13664, school-grammar examples). «oĩ amo» before a place: Jojajovai 28038 «…oĩ amo táva mboypýri.» = «…está en la otra punta de la ciudad.» (amo may there also be «aquella» before táva).\nThe lenses could not reach the web sources (discovery.ucl.ac.uk, www.cambridge.org, en.wiktionary.org, epub.uni-regensburg.de) from this session, so the Academia's own text on Héẽ and on ne/nde was not read.\n\nCHECKS (check.js, rerun on the final unit in re-check 2, on main's files): no errors.\nChecked:\n- NFC, the ASCII puso, and no ¿ or ¡.\n- Capitals.\n- At most one acute per word, never on the last vowel.\n- syl joins to the word.\n- 3–4 cards and 2–3 lines per night.\n- A different picture or scene for each card.\n- No relation twice in a night.\n- The ref rules.\n- 3 new pictures.\nHéẽ has the same code points as the app's (H, U+00E9, U+1EBD).\nInserted as g2 unit 5 in main's tp-course.js, with scene cards keyed obj/rel/ref, the games are:\n\n| Night | L1 | L2 | BI |\n|---|---|---|---|\n| 1 | meet + read + say | meet + read + say | meet + read + say |\n| 2 | meet + catch + say | meet + read + say | meet + read + say |\n| 3 | meet + read + say | meet + catch + say | meet + catch + say |\n\nOnce every new line has a clip, night 1 plays pick instead of read on L2 and BI.\nVoice:\n- «Iporã!» and «Aguyjevete, che irũ!» already have clips.\n- The other 18 strings need new ones, keyed w:eguapy … w:oĩ pépe, nde ykére. The teacher's line is now w:emoĩ ne aranduka apyka ári.\n- Listen for: the nasal ẽ of okẽ (its single-word clip is held), Héẽ, the two nasals of «Narã oĩ», and the final stress of amo.\n\nENGINE NOTES\n- tpCourse.distractors keys pictures by w.pic, so every scene card would share the key \"scene\". With the key obj/rel/ref, each card gets the night's other cards as distractors.\n- okẽ and eipe'a must stay out of C.LOOKALIKE, because their contrast is the point of night 1.\n- Add ['jaha', 'mborevi'] and ['jaha', \"mbo'ehao\"] to C.LOOKALIKE (re-check 2 lens, advisory): the jaha picture holds both a tapir and a school. mborevi is a 2.º grado unit 1 word, and C.distractors offers the grade's earlier units in its third band; mbo'ehao may come into unit 4 (Pundie: mb).\n- In Catch a 2.º grado round shows four pictures, so the jaha card (night 3, L2 and BI) gets night 3's two other cards and one card of nights 1–2. In 500 seeds that card was the «Eju ko'ápe» scene 70 times (catch.js). That scene also shows the child with Mborevi'i; the school and the walk tell the two apart, so both must stay legible at 64 px.\n- tpCourse.pic draws at most six outlined fills and drops the rest without a word, while the preview sheet of tools/art/pics.js draws every layer and no test counts them: count the new pictures' fills before export.\n- The scene round (three scenes of one obj and ref) is not yet in C.gamesFor's rotation.\n- With ref mborevi only two relations look different, and the ajaka and tupa rounds have limits (see PICTURES AND SCENES and the doubts).\n\nFROM THE MERGE OF DRAFTS A AND B\n- Night 1:\n  - A's cards, with Eipe'a okẽ as a card: the open door against the closed door is the classic pair (docs/unit5-check.json).\n  - B's title.\n  - A's dialogue. B's Epu'ã card moved to the dialogue, because the mitã picture is a bust.\n- Night 2:\n  - A's cards, which were also B's own fallback: apyka ári (no loan, no new picture), narã in the basket (not chipa), and the cat under the chair (not the bed).\n  - A's dialogue.\n- Night 3:\n  - B's «Jaha mbo'ehaópe!» (two corpus hits; A's «Aha mbo'ehaópe» has none), with A's new picture.\n  - B's «Moõpa?» card was dropped, because the porandu picture does not show «where».\n  - B's dialogue.",
+  "doubts": [
+   {
+    "gn": "Moõpa?",
+    "doubt": "The unit's Spanish title was shortened from the outline's «Instrucciones: ubicar cosas e ir a un lugar» to «Instrucciones y lugares». The 2.º grado «can» text («sigue instrucciones para ubicar cosas e ir a un lugar») fits either, and progress is kept under the unit's gn, so the shorter Spanish renames nothing. Mamópa is a common variant of moõpa (21 corpus lines against 85). Moõpa was kept because it is the outline's title and the MEC's own form («moõpa oĩ hikuái», Priorización)."
+   },
+   {
+    "gn": "Epu'ã, eguapy",
+    "doubt": "This night title names Epu'ã, which the night has only in its first dialogue line. As a card, Epu'ã would need a full-body child picture (the 4th and last new picture allowed): the mitã picture is a bust, and «mitã beside apyka» does not show standing up (rounds.png). Both commands are attested, but no corpus line pairs them (usage lens, medium confidence). If a night title must come from its cards, «Eguapy» or «Eju ko'ápe» works. Draft A's «Ehendu ha ejapo» was not found as a set phrase."
+   },
+   {
+    "gn": "Eju ko'ápe",
+    "doubt": "For the engine. With ref mborevi only near and far are defined, and «beside» draws the same picture as «near» (rounds.png). So the scene rounds of this card and of night 3's «Jagua oĩ ko'ápe» and «Jagua oĩ amo» must not offer «beside» as a wrong answer, or two scenes would show «acá» (meaning lens): play near against far (a two-scene round), or find a third scene that clearly reads as neither. The scene shows the result: the child already next to Mborevi'i, who stands for the speaker."
+   },
+   {
+    "gn": "Emboty okẽ",
+    "doubt": "Its picture is the app's plain closed door. That is the result of the command, as the Eguapy and Eju ko'ápe scenes show results, but it reads as «cerrá» only next to the open door of «Eipe'a okẽ», so okẽ and eipe'a must stay out of C.LOOKALIKE. The meaning lens suggests spending the 4th and last new picture on «emboty» (the door swinging shut, with an arrow, to mirror eipe'a), because otherwise the okẽ picture carries a third meaning in the app, after 1.º grado's «okẽ» and «Ikatúpa aike?». It offered keeping okẽ as an alternative, and all three lenses passed the card, so the picture was not changed. The single-word okẽ clip is held (tests/unvoiced.json), and both new sentences end in okẽ, so check by ear that «Eipe'a okẽ» and «Emboty okẽ» keep the nasal ẽ."
+   },
+   {
+    "gn": "Epu'ã ha egueru nde kuatia.",
+    "doubt": "Teachers use both Epu'ã (levantate) and Eñembo'y (ponete de pie). egueru (traé, trayéndolo vos) fits a sheet the child carries over; eru also exists (CV 854 «Eru ñande renda kavaju»). kuatia is an oral word, so nde (not ne) is right here: it is the school grammar's own example, «Nde kuatia»."
+   },
+   {
+    "gn": "Héẽ, mbo'ehára.",
+    "doubt": "Héẽ keeps the app's spelling from 1.º grado unit 5 and 2.º grado unit 3 (four voiced lines). That spelling is still to be confirmed with the Academia: Tatoeba has both «Héẽ.» and «Hẽe.» (docs/g2-unit3-check.json), and the spelling and meaning lenses gave the line medium confidence for that reason only. Any change must apply to every Héẽ line together. An earlier unit also found that the voice struggles with this final nasal, so listen to the new clip."
+   },
+   {
+    "gn": "Ári ha guýpe",
+    "doubt": "Lenses disagreed on the night's Spanish title. It was changed to «Sobre y debajo» (meaning lens: the app's «X ha Y» titles translate exactly their two words). The spelling and usage lenses had found the earlier «Sobre, debajo, dentro y al lado» acceptable as a description of a night that also teaches ryepýpe and ykére. If the team wants the whole night named, «Sobre y debajo: dónde están las cosas» follows the app's «Mis ojos: tesa con che». The Guarani names the two postpositions in their citation form. Standing alone in a sentence they would take a possessor (hi'ári, iguýpe), so «Hi'ári ha iguýpe» is the free-standing phrase; all three lenses kept the citation form, because the cards show ári and guýpe. Re-check 1 passed «Sobre y debajo» (medium confidence): a faithful gloss of ári and guýpe, in the app's pattern, and it echoes the cards' «sobre la silla» and «debajo de la silla». Its one note is style: sobre is a preposition and debajo an adverb, and the textbook pair is the adverbs «Encima y debajo» (the MEC's texts pair spatial notions as adverbs: dentro-fuera, arriba-abajo). That pair would stop echoing the cards, so «Sobre y debajo» was kept."
+   },
+   {
+    "gn": "Narã oĩ ajaka ryepýpe",
+    "doubt": "ajaka (canasta) is the unit's one new noun. It is well attested (Tatoeba 239–240, CV 776, Guarani Wikipedia «omoĩ ichupe peteĩ ajakápe»), but urban children may only say «canasta». In everyday speech a thing in a container usually takes plain -pe (mba'yrúpe 25 lines against mba'yru ryepýpe 1), so «Narã oĩ ajakápe» is also correct, shorter and more usual. ryepýpe was kept because it tells «in» from «on» in the scene round and contrasts with ári, guýpe and ykére (usage lens, medium confidence). In this card's round the «on» scene must show the whole orange plainly on top of the basket, not on its rim, or it will look like «in»; the basket has no room beneath, so the round is in, on and beside, or only in against beside (meaning lens). «Narã oĩ» puts two nasal vowels side by side: check that the clip keeps them apart."
+   },
+   {
+    "gn": "Jagua oĩ tupa ykére",
+    "doubt": "The tupa picture has little room under its frame. In the rough render, the «under» scene of this card's round («jagua under tupa») shows the dog in front of the bed, which also reads as «beside», so a child who understood ykére could pick a scene the game marks wrong (meaning lens). The scene composer must draw the dog small and wholly under the frame, as sheet.png draws «mbarakaja under tupa», or leave «under» out of this round. Fallback: «Jagua oĩ apyka ykére», since the chair shows on, under and beside clearly; the night would then use apyka three times."
+   },
+   {
+    "gn": "Emoĩ ne aranduka apyka ári.",
+    "doubt": "The possessive was changed from nde to ne (spelling and usage lenses, high confidence). The meaning lens agreed that nde is wrong, but it would rather drop the possessive: «Emoĩ aranduka apyka ári.» / «Poné el libro sobre la silla.». Its reasons: so far the app has only oral nde (nde réra, nde haiha), so this is the first ne a 2.º grado L2 child meets, and the bare form matches the card «Aranduka oĩ apyka ári» word for word. Usage also varies a little before a nasal consonant inside the word (nde tekorenda 4 lines against 0). Both forms are correct. If ne should wait for 5.º grado's «Mío, tuyo, nuestro: los posesivos», use the bare form. Re-check 1 passed ne with high confidence. The MEC answers the worry that ne comes too early: the Programa de 2.º grado, Segunda Lengua, Expresión escrita (p. 58), lists «Aplica normas de armonización nasal, en el caso del guaraní», and the unit itself sets nde kuatia and nde ykére beside ne aranduka. Recount (lines): ne before a nasal root and never nde (ne memby 10:0, ne angirũ 6:0, ne rembiapo 6:0); nde before an oral root and never ne (nde réra 15:0, nde róga 10:0, nde kuatia 3:0)."
+   },
+   {
+    "gn": "Oĩma, mbo'ehára.",
+    "doubt": "Oĩma is the everyday «ya está / listo» (Tatoeba 702 «Oĩma.» = Done., Tatoeba 710 «Oĩma piko?» = Done?). Literally it means «ya está (ahí)», which is what the night's first card shows. No source shows a pupil saying it to a teacher, though. A teacher may want the verb echoed back, «Amoĩma» (ya lo puse). The safe fallback is «Héẽ, mbo'ehára.», which night 1 already uses."
+   },
+   {
+    "gn": "Jagua oĩ amo",
+    "doubt": "All three lenses found it correct and its meaning exact, and two school-grammar examples in Guarani Wikipedia put locative amo last, right after the verb: «Hetaite apyka oĩ amo» (line 12527) and «Oike ko'ápe / osẽ amo» (line 13664). In running text, though, clause-final amo is rare. Apart from that first example, no corpus sentence ends in «oĩ amo»: of its 28 lines, 26 have a number after it, where it means «hay unos…», and one goes on with a place (Jojajovai 28038 «…oĩ amo táva mboypýri.» = «…está en la otra punta de la ciudad.», though amo may there be «aquella» before táva); and where amo is an adverb it usually comes first (CV 206 «Amo yvatete ahecha…», Jojajovai 12948 «Amoite oĩ pindo.»). The card keeps the place word last to mirror «Jagua oĩ ko'ápe» and night 2's frame. A native speaker may prefer «Jagua oĩ amoite» (allá lejos), well attested and a good fit for the far scene; «Amo oĩ jagua» leans towards «allá hay un perro». The clip must stress the last syllable, a-MO, and not sound like Spanish «amo»."
+   },
+   {
+    "gn": "Jaha mbo'ehaópe!",
+    "doubt": "The going and the «we» are shown only once the new jaha picture is drawn, now with Mborevi'i walking beside the child (meaning lens); the plain mbo'ehao picture would show only the place. If the team prefers the child alone, the picture reads as «voy / va», and only the words carry ja- (vos y yo). It is an invitation, not the teacher's instruction; an instruction would use tereho (andá) with a place, which has no clear picture. Draft A had «Aha mbo'ehaópe» (voy a la escuela), which is correct but has no hit in the corpora. Re-check 1: the brief now names the full-body walking mascot of project/Mborevi.dc.html (pose walk, «Mborevi'i camina», facing right unless flipped), because the mborevi picture is only his head and a head cannot walk; the child is drawn full body too, since the mitã picture is a bust. A 100×100 icon is tight for two full figures and a school: the school can stay small at the right edge, and the two figures may overlap a little, side by side. Re-check 2: the combined lens asked, at medium confidence, for both figures frozen mid-stride and for the six-fill limit. It was applied because no lens opposed it and its facts hold on main (see the notes). By the lens's count the picture fits in six fills only if Mborevi'i is one brown silhouette, with the school's door in the same brown, and the roof, windows and bag share one blue; the path and the motion lines can be ink lines. Its advisory notes, outside the verdict: keep both figures wholly visible. The child in front of his head hides the tapir, and the child directly behind his body, legs hidden, reads as riding; the child a step behind him, overlapping only his rump, reads best. The card is shown at 196 px in Meet, 84 in Pick, 64 in Catch (night 3's game on L2 and BI) and 44–52 on the Tonight list. The lens's rough mocks read at 196 and 84 px and only just at 64, so the figures should fill the box, with the school small at the upper right, at the end of a path drawn in perspective. If the team would rather keep engine limits out of the briefs, re-check 1's brief stands and the two limits go to whoever draws the picture."
+   },
+   {
+    "gn": "Oĩ pépe, nde ykére.",
+    "doubt": "Reading pépe as «ahí, cerca de vos» rests on the set ko'ápe/pépe/amo (CV 2053) and on Jojajovai 23293 («Pépe oĩ marandu…», about a message on the listener's phone). In the corpora pépe mostly appears in «ápe ha pépe» (aquí y allá) or as an anaphoric «allí», and upépe is far more common (962 lines against 85). «Pépe oĩ» is also more frequent than «Oĩ pépe» (6 against 2); «Oĩ pépe» was kept to match the order of the cards. «nde ykére» fixes the place, so if pépe is challenged, «Oĩ nde ykére.» says the same. yke is oral (ijykére), so nde and not ne is right (ne ykére 0 lines)."
+   }
+  ],
+  "changes": [
+   {
+    "where": "Night 3, card «Jaha mbo'ehaópe!», new picture new:jaha (newPic)",
+    "from": "jaha: Mborevi'i drawn full body in his walk pose, facing right, as the mascot is drawn in project/Mborevi.dc.html (the mborevi picture is only his head), and the child of the mitã picture drawn full body, the two walking side by side along a short path toward a small school like mbo'ehao at the right, the child with a school bag on the back and two motion lines behind them.",
+    "to": "jaha: Mborevi'i drawn full body in his walk pose, facing right, as the mascot is drawn in project/Mborevi.dc.html (the mborevi picture is only his head), his legs frozen mid-stride because that file swings them only by animation, and the child of the mitã picture drawn full body and mid-stride, a school bag on the back, the two walking side by side along a short path toward a small school like mbo'ehao at the right, two motion lines behind the pair, all of it within a picture's six outlined fills.",
+    "why": "Re-check lens (spelling and syllables + meaning, grammar and truth + usage), fix, medium confidence. Applied although the bar for one lens is high confidence: no lens opposed it, it touches only the drawing brief, and its concrete reason was re-verified here on main. (1) The walk pose cannot be copied as drawn: in main:project/Mborevi.dc.html the walk legs (legs-far-walk and legs-near-walk, lines 45–54 and 86–95) use exactly the stand pose's rects and swing only by the tp-legA/tp-legB keyframes, ±14° (lines 13–14 and 256–257), and with reduced motion no animation runs (line 26). Copied as still shapes, Mborevi'i would stand beside a walking child, so the brief asks for his legs, and the child's, frozen mid-stride. (2) tpCourse.pic keeps only six outlined fills, f0–f5, and drops the rest without a word (main:project/tp-course.js, lines 396–404), while the preview sheet of main:tools/art/pics.js draws every layer (lines 699–716) and no test on main counts them. The mitã bust already uses 3 fills and mbo'ehao 4 (irũ uses all 6), so two figures and a school overflow unless colours are shared; the brief now names the limit. The motion lines now go behind the pair, not the child alone. Every other element is kept. Key, card and count are unchanged (new:jaha, 3 of the 4 new pictures), and the brief is one sentence of 502 characters, NFC, with ASCII apostrophes."
+   }
+  ]
+ },
+ "rechecks": [
+  {
+   "round": 1,
+   "changed": [
+    {
+     "where": "Night 2, say line 1 (the teacher's instruction), gn",
+     "from": "Emoĩ nde aranduka apyka ári.",
+     "to": "Emoĩ ne aranduka apyka ári.",
+     "why": "Nasal harmony: aranduka has the nasal consonant nd, so the 2nd-person possessive takes its nasal form ne, as ñande becomes ñane and the 3rd person takes iñ-. Corpora: iñaranduka 57 lines, ijaranduka 0; «ne aranduka» Jojajovai 23135 (= tu libro), «nde aranduka» 0; the school grammar in Guarani Wikipedia (line 12527) gives «Nde jagua / Ne mbarakaja / Nde kuatia». The spelling lens and the usage lens propose this exact fix (both high confidence). The meaning lens also rejected nde and accepted ne as its alternative, though it preferred dropping the possessive (recorded in doubts). The Spanish «Poné tu libro sobre la silla.» stays. No clip existed; the new key is w:emoĩ ne aranduka apyka ári."
+    },
+    {
+     "where": "Night 2 title, es",
+     "from": "Sobre, debajo, dentro y al lado",
+     "to": "Sobre y debajo",
+     "why": "Meaning lens (high confidence): the Guarani title names only ári and guýpe, and all 17 «X ha Y» night titles in main:project/tp-grades.js translate exactly their two words, even when the night has more cards («Jagua ha mbarakaja» → «El perro y el gato», with ryguasu; «Chipa ha mandi'o» → «Chipa y mandioca», with avati; «Aranduka ha haiha» → «El libro y el lápiz», with kuatia), as this unit's own «Ko'ápe ha amo» → «Acá y allá» does. The spelling and usage lenses had found the four-relation Spanish acceptable; the app's pattern is the stronger evidence, and the disagreement is recorded in doubts. The Guarani title is unchanged, so no progress key moves."
+    },
+    {
+     "where": "Night 3, card «Jaha mbo'ehaópe!», new picture new:jaha (newPic)",
+     "from": "jaha: the child of mitã, full body with a school bag on the back, walking along a short path toward a small school like mbo'ehao at the right, with two motion lines behind.",
+     "to": "jaha: Mborevi'i, as drawn in mborevi, and the child of mitã, full body, walking side by side along a short path toward a small school like mbo'ehao at the right, the child with a school bag on the back and two motion lines behind them.",
+     "why": "Meaning lens: ja- is «nosotros, con vos», so a child walking alone reads as «voy / va a la escuela», not «¡Vamos!». Drawing Mborevi'i, who stands for the speaker in this unit's scenes, walking beside the child shows the inclusive we, and the brief asks that each card's meaning be fully shown by its picture. The job's own doubt had offered this option, and no lens objected. The key stays new:jaha, and the unit still has 3 of the 4 new pictures allowed."
+    }
+   ],
+   "lens": "SPELLING AND SYLLABLES + MEANING, GRAMMAR AND TRUTH + USAGE",
+   "items": [
+    {
+     "where": "night 2 say",
+     "gn": "Emoĩ ne aranduka apyka ári.",
+     "verdict": "ok",
+     "confidence": "high",
+     "reason": "Spelling: Emoĩ uses precomposed U+0129 and needs no acute, because its stressed syllable is the nasal last one. ári carries the acute because it is stressed on its first syllable. A postposition of two syllables is written apart after its noun. The line opens with a capital and ends with a period, it is NFC, and syl does not apply to a say line. Grammar: Emoĩ is the 2nd-person singular imperative of moĩ «poner». The order is object (ne aranduka), then place (apyka ári), and the meaning matches «Poné tu libro sobre la silla.». The possessive ne is the nasal-harmony form, which is right here: aranduka is a nasal word, because the nd of its unstressed third syllable nasalizes the vowels before it. The 3rd person shows the same thing: iñaranduka in 41 corpus lines, ijaranduka in none. The corpora apply nde→ne before nasal roots every time, with no exception in the cases checked, and keep nde before oral ones. The line is also true to the night: its result is exactly the first card, «Aranduka oĩ apyka ári». Usage: imperative Emoĩ is attested. The meaning lens worried that this is the first ne a 2.º grado L2 child meets. The MEC answers that worry: its 2.º grado Segunda Lengua table lists nasal harmony as a capacity. The unit itself then contrasts nde kuatia and nde ykére with ne aranduka. The bare «Emoĩ aranduka apyka ári.» would also be correct, but nothing requires the change.",
+     "evidence": "All counts were made in a UTF-8 locale, with word boundaries, over Jojajovai allnorm, gnwiki, CV norm.txt and Tatoeba grn.csv.\n- «ne aranduka»: 1 line, Jojajovai 23135 «…ne aranduka rehe.» = «…tu libro». «nde aranduka»: 0.\n- ne before a nasal root, against nde: ne memby 13:0, ne rembiapo 6:0, ne angirũ 6:0, ne akã 4:0, ne rembireko 2:0.\n- nde before an oral root, against ne: nde réra 15:0, nde róga 10:0, nde ykére 4:0, nde kuatia 2:0.\n- The school grammar in gnwiki, line 12527, gives the table «Nde jagua / Ne mbarakaja / Nde kuatia».\n- The Programa de 2.º grado, Segunda Lengua, Expresión escrita, p. 58 (7e820984-Pages_from_4933.txt, line 3397), has «Aplica normas de armonización nasal, en el caso del guaraní».\n- The project's own check, main:docs/unit5-check.json, says «only nde- becomes ne- before a nasal root».\n- Imperative Emoĩ: Jojajovai 14375 «Emoĩ koꞌã votõ asu gotyo», 28956 «Emoĩ marandu…», 28957 «Emoĩ Coca Cola ñekuave'ẽ upépe.».\n- ári: 781 lines with the acute against 8 without; «mesa ári» 8 lines; «apyka ári» 1 line."
+    },
+    {
+     "where": "night 2 title",
+     "gn": "Sobre y debajo",
+     "verdict": "ok",
+     "confidence": "medium",
+     "reason": "It is a faithful gloss of the Guarani night title «Ári ha guýpe»: ári means «sobre, encima de» and guýpe means «debajo de». It follows the app's own pattern for «X ha Y» night titles, which translate exactly their two words even when the night has more cards. For example, «Aranduka ha haiha» → «El libro y el lápiz» (with kuatia), «Okẽ ha ovetã» → «La puerta y la ventana» (with Ñañembosarái!), and «Akã ha tesa» → «La cabeza y los ojos» (with tĩ and juru). It also echoes the night's own Spanish (the cards' «sobre la silla» and «debajo de la silla», and the teacher's «sobre la silla»), so a child sees the title's words on the cards. It parallels this unit's «Ko'ápe ha amo» → «Acá y allá». The form is right: a capital, no final period, short. One style note, not a defect: sobre is a preposition and debajo an adverb. The RAE and school materials pair the adverbs «encima / debajo», and the MEC's Paraguayan texts list spatial notions as adverb pairs (dentro-fuera, arriba-abajo). «Encima y debajo» is a fine alternative if the team wants the textbook pair, but it would stop echoing the cards' «sobre». As a title that names the night's two words, «Sobre y debajo» reads clearly.",
+     "evidence": "- The night titles in main:project/tp-grades.js, Preescolar to 2.º grado unit 3: every «X ha Y» night title has a literal Spanish.\n- The MEC texts in sources/mec-text pair spatial notions only as adverbs («dentro -fuera, arriba-abajo»).\n- The RAE groups encima/debajo, like dentro/fuera, as adverbs of place (rae.es, «adverbios de lugar»)."
+    },
+    {
+     "where": "night 3 word",
+     "gn": "jaha: Mborevi'i, as drawn in mborevi, and the child of mitã, full body, walking side by side along a short path toward a small school like mbo'ehao at the right, the child with a school bag on the back and two motion lines behind them.",
+     "verdict": "fix",
+     "confidence": "high",
+     "reason": "«Mborevi'i, as drawn in mborevi» points at the picture key mborevi. Rendered from main:project/tp-pics.js, that picture is only the tapir's head: no body and no legs. A head cannot walk, and the brief asks for full body only for the child. An artist who follows it literally would draw a floating head next to a walking child. The card would then lose what this change was meant to show: the two going together, which is what ja- («nosotros, con vos») means. The app already draws a full-body Mborevi'i who walks: the mascot in main:project/Mborevi.dc.html has the pose walk («Mborevi'i camina»), is 210×170, and faces right unless flipped. The brief should name that drawing. Also, «the child of mitã» is ambiguous wording; the mitã picture is a bust (head, shoulders, yellow shirt), so «the child of the mitã picture, drawn full body» is clearer. Everything else is right: the path, the school like mbo'ehao, the school bag, the motion lines and no text. The new key stays new:jaha (3 of 4 new pictures), and the brief stays one sentence. A 100×100 icon is tight for two full figures and a school, so the school can be small at the right edge and the two figures may overlap a little, side by side.",
+     "evidence": "- A render of main's tp-pics.js, scratchpad/gn6/rev-u5-final/pics.png, shows mborevi as a head and mitã as a bust.\n- No existing picture shows a full-body child.\n- The rough scenes in moopa-merge-u5x/sheet.png also show the mborevi head in «mitã near mborevi».\n- main:project/Mborevi.dc.html, from its props and comments: the poses are stand, walk, happy, oops, sleep, listen and cheer; «flip turns it to face left»; the height follows from the width, 210 by 170.",
+     "fix": "jaha: Mborevi'i drawn full body in his walk pose, facing right, as the mascot is drawn in project/Mborevi.dc.html (the mborevi picture is only his head), and the child of the mitã picture drawn full body, the two walking side by side along a short path toward a small school like mbo'ehao at the right, the child with a school bag on the back and two motion lines behind them."
+    }
+   ],
+   "general": "Two of the three changed strings pass and one needs a fix.\n\n- **«Emoĩ ne aranduka apyka ári.»: ok, high confidence.** The spelling, the nasal-harmony possessive ne, the grammar and the meaning are all right. The corpora always write ne before a nasal root and nde before an oral one. The MEC's 2.º grado Segunda Lengua table (Programa p. 58) lists «Aplica normas de armonización nasal», which answers the meaning lens's worry about teaching ne this early.\n- **«Sobre y debajo»: ok, medium confidence.** It is a faithful gloss and follows the app's literal «X ha Y» titles. The only note is stylistic: «Encima y debajo» is the textbook adverb pair, but it would stop echoing the cards' «sobre».\n- **The jaha newPic: fix, high confidence.** «as drawn in mborevi» names a head-only picture, which cannot walk. The brief should point to the full-body walking mascot in main:project/Mborevi.dc.html (pose walk, facing right) and ask for the child drawn full body.\n\nThis was read-only: nothing in the repository was changed. Scratch files are in scratchpad/gn6/rev-u5-final/:\n- tp-grades.js, tp-course.js and tp-pics.js, copied from main.\n- pics.svg and pics.png, the picture render.\n\nEvery corpus count was redone in a UTF-8 locale: the shell's default POSIX locale makes grep -P \\p{L} match byte-wise and inflates counts."
+  },
+  {
+   "round": 2,
+   "changed": [
+    {
+     "where": "Night 3, card «Jaha mbo'ehaópe!», new picture new:jaha (newPic)",
+     "from": "jaha: Mborevi'i, as drawn in mborevi, and the child of mitã, full body, walking side by side along a short path toward a small school like mbo'ehao at the right, the child with a school bag on the back and two motion lines behind them.",
+     "to": "jaha: Mborevi'i drawn full body in his walk pose, facing right, as the mascot is drawn in project/Mborevi.dc.html (the mborevi picture is only his head), and the child of the mitã picture drawn full body, the two walking side by side along a short path toward a small school like mbo'ehao at the right, the child with a school bag on the back and two motion lines behind them.",
+     "why": "Re-check lens (spelling and syllables + meaning, grammar and truth + usage), fix with high confidence and a concrete reason: «as drawn in mborevi» names the mborevi picture of main:project/tp-pics.js, which is only the tapir's head (checked here in its data: an ear and a head, no body or legs; the lens's render rev-u5-final/pics.png shows the same). A head cannot walk, so an artist following the brief would draw a floating head beside a walking child, and the card would lose the «we go together» that ja- needs and that the first apply step's change was for. The brief now names the full-body mascot that already walks in main:project/Mborevi.dc.html (pose walk, labelled «Mborevi'i camina», facing right unless flipped, 210 by 170), facing the school at the right, and asks for the child of the mitã picture, a bust (head, shoulders and yellow shirt), drawn full body; «the child of mitã» was ambiguous. Key, card and count are unchanged: new:jaha, 3 of the 4 new pictures, one sentence."
+    }
+   ],
+   "lens": "SPELLING AND SYLLABLES + MEANING, GRAMMAR AND TRUTH + USAGE",
+   "items": [
+    {
+     "where": "night 3 word «Jaha mbo'ehaópe!»: newPic of new:jaha",
+     "gn": "jaha: Mborevi'i drawn full body in his walk pose, facing right, as the mascot is drawn in project/Mborevi.dc.html (the mborevi picture is only his head), and the child of the mitã picture drawn full body, the two walking side by side along a short path toward a small school like mbo'ehao at the right, the child with a school bag on the back and two motion lines behind them.",
+     "verdict": "fix",
+     "confidence": "medium",
+     "reason": "Spelling passes. The string is NFC, its ã is U+00E3, the puso in Mborevi'i and mbo'ehao is ASCII, and the keys match tp-pics.js. It is one sentence in the «key: description» form the other briefs use.\n\nEvery claim is true on main:\n- Mborevi.dc.html has a walk pose, labelled «Mborevi'i camina», and «flip turns it to face left», so unflipped he faces right: his head is at about x 106–205 of the 210×170 box.\n- The mborevi picture is only an ear and the head.\n- mitã is person()'s bust.\n- mbo'ehao exists.\n\nThe meaning is fully shown. Mborevi'i stands for the speaker, as he does in the ref 'mborevi' scenes. Him walking with the child toward the school shows ja- (vos y yo), ha and -pe.\n\nTwo concrete doubts about drawing it, both cheap to fix in the brief:\n(1) The walk pose cannot be copied as drawn. Its four leg rects have exactly the stand pose's coordinates and swing only through the tp-legA/tp-legB keyframes (±14°). With reduced motion, or copied as static paths into tools/art/pics.js, he stands still. So the brief must ask for the stride, and for the child's too.\n(2) A picture holds at most six outlined fills. C.pic keeps f0–f5 and silently drops the rest. Meanwhile the preview sheet in pics.js draws every layer, and no test counts them. irũ (two busts) already uses all six. The child and the school add five colours (skin, hair or trousers, shirt, wall, roof with windows and bag), so the picture fits only if Mborevi'i is one brown silhouette, with the door in the same brown. Read literally, «as the mascot is drawn» in that file means far legs, tail, body, near legs, ear and head as separately outlined shapes, so the brief should name the limit.\n\nThe fix keeps every element of the brief and adds only these points. It also attaches the motion lines to the pair rather than to the child.",
+     "evidence": "main:project/Mborevi.dc.html:\n- l.39–55 and 80–95: legs-*-walk use the same rects as legs-*-stand, with the animations legA/legB.\n- l.13–14: tp-legA/B rotate ±14deg.\n- l.26: prefers-reduced-motion sets the animation to none.\n- l.182: «210 by 170», «flip turns it to face left».\n- l.192: walk is labelled «Mborevi'i camina».\n- The head group spans x≈106–205.\n\nmain:tools/art/pics.js:\n- l.4: «Layer slots… f0..f5».\n- l.500–515: «tapi'i: the mascot's own head», pic mborevi = [ear, HEAD].\n- l.237–254: person() bust, mitã.\n- l.338: mbo'ehao.\n- l.701–705: the preview draws all p.f.\n\nmain:project/tp-course.js:\n- l.396: «A picture is up to six outlined fills».\n- l.404: if (i < 6).\n\nmain:project/tp-pics.js fill counts: irũ 6, mborevi 2, mitã 3, mbo'ehao 4.\n\nThe given string in moopa-recheck1-u5/final.json is NFC, with U+00E3 and U+0027.\n\nMock renders of the brief, at the app's outline widths: scratchpad/gn6/jaha-check/mock.png and scratchpad/gn6/jaha-check/mock2.png.",
+     "fix": "jaha: Mborevi'i drawn full body in his walk pose, facing right, as the mascot is drawn in project/Mborevi.dc.html (the mborevi picture is only his head), his legs frozen mid-stride because that file swings them only by animation, and the child of the mitã picture drawn full body and mid-stride, a school bag on the back, the two walking side by side along a short path toward a small school like mbo'ehao at the right, two motion lines behind the pair, all of it within a picture's six outlined fills."
+    }
+   ],
+   "general": "This was a read-only check: I read the repository with git show main: and wrote scratch files only to scratchpad/gn6/jaha-check/ (dump.js, maxf.js, helpers.js, mock.js, mock2.js, shot.js, fix.txt and the renders mock.png and mock2.png). The proposed fix is checked: NFC, ASCII puso, a single sentence, 502 characters.\n\nThe previous round's fix holds: every reference in the new brief is correct, and a head-only picture cannot walk.\n\nAdvisory notes, not part of the verdict:\n\n(a) Size.\n- The card is shown at 196 px in Meet, 84 px in Pick, 64 px in Catch (night 3's game for L2 and BI) and 44–52 px on the Tonight list.\n- My rough mocks read at 196 px and 84 px, and only just at 64 px.\n- With two full figures and a school on one ground line, everything is squeezed into a strip in the lower half. With the school small at the upper right, at the end of a path drawn in perspective, the two figures can fill the box.\n\n(b) Side by side: both figures must stay wholly visible.\n- With the child in front of his head, the tapir is lost.\n- With the child directly behind his body, the hidden legs read as riding.\n- The child a step behind him, overlapping only his rump, reads best.\n\n(c) Engine. The picture contains both a tapir and a school, so add ['jaha', 'mborevi'] and ['jaha', \"mbo'ehao\"] to C.LOOKALIKE:\n- mborevi (tapir) is a 2.º grado unit 1 word, and C.distractors offers unit 1 words to unit 5 in its third band.\n- mbo'ehao may come into unit 4 (Pundie, mb)."
+  }
+ ]
+}

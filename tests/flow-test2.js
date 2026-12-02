@@ -78,3 +78,11 @@ play('L1', 'pre', 'preu03n3', 'yesno');
 play('L2', 'g1', 'g1u06n3', 'yesno');
 play('L2', 'g1', 'g1u03n2', 'catch');
 play('L1', 'g1', 'g1u03n2', 'catch');
+/* 2.º grado unit 5 («Moõpa?»), every step before it done (C.sample), whether or not the path reaches it yet: the place
+   game on each night (night 2's card with no voice is read), its scene cards met, a dialogue */
+play('L2', 'g2', 'g2u05n1', 'place');
+play('BI', 'g2', 'g2u05n2', 'place');
+play('L1', 'g2', 'g2u05n3', 'place');
+play('L2', 'g2', 'g2u05n2', 'meet');
+play('L1', 'g2', 'g2u05n1', 'say');
+play('BI', 'g2', 'g2u05c', null);
