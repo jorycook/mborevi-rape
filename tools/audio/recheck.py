@@ -18,7 +18,10 @@
 # writes that choice for each clip (see rank) as a run writes its own clips, for swap_clips.py and merge_clips.py, and
 # a report that says what the re-check found (see pick), for merge_review.py.
 # Writes OUT.json: one row per clip and file (or per take): key, file, grade, text, heard, ok, score, why, nasal, unused.
-# Usage: tools/venv/bin/python tools/audio/recheck.py OUT.json [--items more.json] [--run OUT_DIR/report.json [--pick DIR]]
+# With --retake FILE (not with --run), it also writes what a re-take run makes again (see retake), as make_sound.py
+# reads it.
+# Usage: tools/venv/bin/python tools/audio/recheck.py OUT.json [--items more.json] [--retake retake.json]
+#        tools/venv/bin/python tools/audio/recheck.py OUT.json --run OUT_DIR/report.json [--pick DIR]
 import argparse, base64, glob, hashlib, json, os, re, subprocess, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -166,6 +169,15 @@ def oral(t):
     return t['lost_nasal'] and t['nasal_min'] is not None and t['nasal_min'] < 0
 
 
+def retake(rows, asked):
+    """what a re-take run makes again (make_sound.py's input: one item per key, as inventory.js writes it, in its
+    order): each key the lessons ask for whose clip fails the check in any sound file, or passes it with a nasal vowel
+    both signals find oral (see oral: held until a listener approves it), or that no sound file has yet"""
+    have = {r['key'] for r in rows}
+    redo = {r['key'] for r in rows if 'ok' in r and (not r['ok'] or oral(r))}
+    return [x for k, x in asked.items() if k in redo or k not in have]
+
+
 def rank(t):
     """the order of a clip's passing takes, the one to install first: a take that lost a nasal vowel last, then the
     judge's own order (fewest words over their limit, the lowest score), then a clear nasal, the clearer the better. An
@@ -222,6 +234,7 @@ def main():
     ap.add_argument('--items', help='more items the app will ask for (JSON list of {grade, key, text, kind})')
     ap.add_argument('--run', help="a make_sound.py run's report.json: re-check each of its takes instead")
     ap.add_argument('--pick', help='with --run: a folder to write the take to install of each clip into')
+    ap.add_argument('--retake', help='without --run: also write the items a re-take run makes again (JSON)')
     a = ap.parse_args()
     asked = {} if a.run else inventory(a.items)
     ear = Ear()
@@ -255,6 +268,10 @@ def main():
     json.dump(rows, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     judged = [r for r in rows if 'ok' in r]
     print(f"{len(rows)} clips, {sum(1 for r in judged if not r['ok'])} fail, {sum(1 for r in rows if r.get('unused'))} unused")
+    if a.retake and not a.run:
+        items = retake(rows, asked)
+        json.dump(items, open(a.retake, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(f"{len(items)} items to make again: {a.retake}")
 
 
 if __name__ == '__main__':

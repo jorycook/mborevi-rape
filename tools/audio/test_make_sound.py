@@ -1,5 +1,6 @@
-# Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule), and the report recheck.py --pick
-# writes for the takes it chooses, with plain Python: no model, no venv. The transcripts are the ones the recognizer gave
+# Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule), the report recheck.py --pick
+# writes for the takes it chooses, and the list recheck.py --retake writes for a re-take run, with plain Python: no
+# model, no venv. The transcripts are the ones the recognizer gave
 # for the app's clips (docs: the review of the voice check), and what each must give.
 # Usage: python3 tools/audio/test_make_sound.py
 import contextlib, io, json, os, sys, tempfile, unittest
@@ -242,6 +243,30 @@ class Pick(unittest.TestCase):
         self.assertIs(chosen['w:ovetã']['excluded'], True)
         self.assertEqual((chosen['w:ovetã']['heard'], chosen['w:ovetã']['why']), ('oveta', ['lost_nasal']))
         self.assertIn('c["w:ovetã 2"] = { b: "w:ovetã 2#1"', clips)
+
+
+class Retake(unittest.TestCase):
+    """recheck.py --retake: the items a re-take run makes again, from the re-check of the clips installed"""
+
+    def test_the_clips_that_fail_are_held_or_missing_and_nothing_else(self):
+        asked = {k: {'grade': 'g1', 'key': k, 'text': k[2:], 'kind': 'word'} for k in ('w:a', 'w:b', 'w:c', 'w:d', 'w:e', 'w:f')}
+        rows = [
+            {'key': 'w:a', 'file': 'tp-sound-g1.js', 'ok': True, 'lost_nasal': False, 'nasal_min': None},  # passes: kept
+            {'key': 'w:b', 'file': 'tp-sound-g1.js', 'ok': False, 'lost_nasal': False, 'nasal_min': None},  # fails
+            # passes, but its nasal vowel both signals find oral (ovetã heard «oveta», -7): held until a listener says
+            {'key': 'w:c', 'file': 'tp-sound-g1.js', 'ok': True, 'lost_nasal': True, 'nasal_min': -7.0},
+            # passes, the nasal lost by the transcript but heard by the ratio: kept
+            {'key': 'w:d', 'file': 'tp-sound-g1.js', 'ok': True, 'lost_nasal': True, 'nasal_min': 0.4},
+            # in two files, failing in one of them
+            {'key': 'w:f', 'file': 'tp-sound-pre.js', 'ok': True, 'lost_nasal': False, 'nasal_min': None},
+            {'key': 'w:f', 'file': 'tp-sound-g1.js', 'ok': False, 'lost_nasal': False, 'nasal_min': None},
+            # a clip no lesson asks for any more: reported, not made again
+            {'key': 'w:z', 'file': 'tp-sound-g1.js', 'unused': True, 'text': None},
+        ]
+        # w:e has no clip in any sound file: it is made too
+        got = rc.retake(rows, asked)
+        self.assertEqual([x['key'] for x in got], ['w:b', 'w:c', 'w:e', 'w:f'])
+        self.assertEqual(got[0], asked['w:b'])
 
 
 if __name__ == '__main__':
