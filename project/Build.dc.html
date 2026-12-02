@@ -231,7 +231,9 @@ const got = st.got;
 const finished = st.finished || n === 0;
 const again = !!(s && ((app.done || {})[s.id] || {}).build);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
-const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
+/* the word's meaning, quoted after the praise: bare, a gloss such as «Ayudame» or «¡Nos vemos!» would read as
+   Mborevi'i's own words */
+const meant = (t) => '«' + t + '».';
 const bang = (t) => (/[!?…]$/.test(t) ? t : t + '!');
 /* the round's word, now: by itself as the round opens, on «Ehendu», after a wrong key, and once it is built */
 const id = finished ? '' : sid + ':' + r;
@@ -327,7 +329,7 @@ talk,
 bubble: { on: !!(st.said && !st.voiced && st.done && !finished), text: w.gn },
 earVis: canHear ? 'visible' : 'hidden', earHidden: canHear ? 'false' : 'true', earTab: canHear ? 0 : -1,
 slotsAria: (got.length ? 'Armaste: ' + got.join(' ') + '. ' : '') + (w.syl.length - got.length ? 'Cajas vacías: ' + (w.syl.length - got.length) + ' de ' + w.syl.length : 'Palabra completa'),
-say: st.done ? { gn: bang(w.gn), es: '¡Muy bien! ' + stop(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' },
+say: st.done ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' },
 pose: finished || st.done ? 'happy' : st.bad != null ? 'oops' : st.said ? 'listen' : 'stand',
 builtLine: 'Armaste ' + n + (n === 1 ? ' palabra' : ' palabras') + ' en guaraní.',
 fresh: !again,

@@ -314,7 +314,8 @@ is well.
 `flow-test2.js` plays chosen nights and games one by one and lists any game that does not reach its end. It also
 plays 2.º grado's letter nights round by round, over a few plays, as the board deals them: the night's keys in their
 order, the right key the word's first letter (ch is one), the Spanish that waits for it, the ring after two misses,
-and on «¿Cuál está bien escrita?» exactly the word and its wrong spelling, each said with its marks.
+and on «¿Cuál está bien escrita?» exactly the word and its wrong spelling, each said with its marks; after the right
+key, Mborevi'i's praise with the word's meaning quoted («¡Muy bien! «Ayudame».», never as his own words).
 
 ```bash
 node tests/runlogic.js project/Home.dc.html

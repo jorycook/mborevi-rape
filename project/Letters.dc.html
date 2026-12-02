@@ -278,7 +278,9 @@ const letters = C.letters(w.gn);
 const finished = st.finished || n === 0;
 const again = !!(s && ((app.done || {})[s.id] || {}).letters);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
-const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
+/* the word's meaning, quoted after the praise: bare, a gloss such as «Ayudame» or «¡Nos vemos!» would read as
+   Mborevi'i's own words */
+const meant = (t) => '«' + t + '».';
 const bang = (t) => (/[!?…]$/.test(t) ? t : t + '!');
 let gap = 0;
 if (mode === 'nasal') { gap = letters.findIndex((l) => NASAL.indexOf(l.toLowerCase()) >= 0); if (gap < 0) gap = 0; }
@@ -406,7 +408,7 @@ tiles,
 tilesAria: right ? w.gn : 'La palabra, letra por letra: ' + letters.map((l, k) => (k === gap ? 'espacio vacío' : l === "'" ? 'puso' : l)).join(', '),
 ask: R.ask,
 keys,
-say: right ? { gn: bang(w.gn), es: '¡Muy bien! ' + stop(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: mirá bien la palabra.' } : { gn: "Ehecha porã", es: 'Mirá bien. ' + R.ask },
+say: right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: mirá bien la palabra.' } : { gn: "Ehecha porã", es: 'Mirá bien. ' + R.ask },
 pose: finished || right ? 'happy' : st.bad != null ? 'oops' : st.said ? 'listen' : 'stand',
 doneLine: st.first + ' de ' + n + ' a la primera.',
 fresh: !again,

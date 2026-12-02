@@ -136,6 +136,8 @@ function letterRounds(track, grade, id) {
       v = c.renderVals();
       if (!c.state.right) problems.push(where + ': «' + want + '» is not the right key');
       if (v.glossVis !== 'visible' || (n.letters === 'start' && v.tiles[0].t !== C.letters(w.gn)[0])) problems.push(where + ': after the right key, the Spanish or the letter does not show');
+      /* Mborevi'i praises, then gives the word's meaning quoted: bare, «Ayudame» or «¡Nos vemos!» would be his words */
+      if (v.say.es !== '¡Muy bien! «' + w.es + '».') problems.push(where + ': after the right key Mborevi\'i says «' + v.say.es + '», not the meaning quoted');
       flush(); v = c.renderVals();
     }
     if (!v.finished || asked.length !== n.words.length || new Set(asked).size !== asked.length) problems.push(track + ' ' + id + ' salt «' + salt + '»: asked ' + asked.join(', ') + (v.finished ? '' : ' and did not finish'));
