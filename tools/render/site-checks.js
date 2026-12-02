@@ -1692,9 +1692,11 @@ async function pagesLike() {
     await seeded(p, `const all = ['pre', 'g1', 'g2'].map((g) => C.sample(g, 'BI', C.sessions(g).filter((s) => s.ready).length));
       const s = all[2]; all.forEach((x) => { Object.assign(s.done, x.done); Object.assign(s.checks, x.checks); }); s.home = 'g2'; return s;`);
     const t1 = await frameText(p);
+    /* 2.º grado's last unit with nights, as the lessons have it now (it moves on as units are written) */
+    const last = await p.evaluate(() => Math.max(...window.tpCourse.units('g2').filter((u) => (u.nights || []).some((n) => n.words && n.words.length)).map((u) => u.n)));
     await clickName(p, 'link', /^Jaha! Jugar otra vez/);
     const st1 = await appState(p), t2 = await frameText(p);
-    check('everything written played: the card offers to play this grade again, and the path shows its last unit', /Ya jugaste todo lo que está escrito/.test(t1) && st1.screen === 'Main' && st1.view === 3 && /JUGAR OTRA VEZ · UNIDAD 3/.test(t2), (t1.match(/Ya jugaste[^.]*\./) || ['?'])[0] + ' | view ' + st1.view);
+    check('everything written played: the card offers to play this grade again, and the path shows its last unit', /Ya jugaste todo lo que está escrito/.test(t1) && st1.screen === 'Main' && st1.view === last && t2.indexOf('JUGAR OTRA VEZ · UNIDAD ' + last) >= 0, (t1.match(/Ya jugaste[^.]*\./) || ['?'])[0] + ' | view ' + st1.view + ' of the last written unit ' + last);
     await p.evaluate(`(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer')); const stack = [el[k].stateNode.current]; const seen = new Set(); while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n); const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) { s.act.grade('g1'); return; } if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); } })()`);
     await p.waitForTimeout(800);
     await clickName(p, 'link', /Ver el cielo/);
