@@ -120,13 +120,14 @@ night. Each unit ends with its big star, a quiz.
   app; the code, the voice's licence, the version, where to report a mistake in the Guarani) and a link to «Palabras
   para practicar»: the words and dialogue lines of the nights played, latest unit first, with their meaning and a
   button that plays the clip (a word still waiting for approval says «sin voz todavía»), and four tips on saying
-  them (the y, the nasal mark, the puso, the j and the h). While the voice is off, the path shows «Voz apagada» (a tap
-  opens the grown-ups' screen) and tonight's words show no speaker. In the night's first game, the listening games
-  (Pick and its place game, the catch, ¿sí o no?, the pairs), the story, the big star and the letter game played by
-  ear, the listen buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (the story's
-  page is written already, for a grown-up to read aloud). The speaking, building and order games, and the letter game
-  for a child who reads, hide theirs: the speaking game's line is written, the order game writes each page as its card
-  goes in, and a word written before it is built or answered would give the answer away.
+  them (the y, the nasal mark, the puso, the j and the h). While the voice is off, the path shows «Voz apagada», a
+  second handle of the same press-and-hold (a ring of its own fills around it; a tap says to hold it), and tonight's
+  words show no speaker. In the night's first game, the listening games (Pick and its place game, the catch, ¿sí o
+  no?, the pairs), the story, the big star and the letter game played by ear, the listen buttons' speaker is crossed
+  out: a tap shows the word written, for a grown-up to say (the story's page is written already, for a grown-up to
+  read aloud). The speaking, building and order games, and the letter game for a child who reads, hide theirs: the
+  speaking game's line is written, the order game writes each page as its card goes in, and a word written before it
+  is built or answered would give the answer away.
 
 ## Play it online
 
@@ -477,13 +478,13 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   answers nothing, a voice file late (in Meet, Build and Letters), stalled (also with the service worker in charge) or
   with a damaged clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's
   silent switch (simulated), the share tags, the grown-ups' press-and-hold (also held by touch, with the browser's own
-  Back, and with reduced motion), «Voz apagada» and the crossed-out speakers, the child's own grade and the sky's pick
-  then «Jaha!», a grade still being written and everything written played, a unit reopened from the sky's sheet and
-  Back from it (also a unit of another grade), the language of home changed from the grown-ups' screen, «Palabras para
-  practicar», the iPhone advice (and that it covers nothing), and the newer games played to their end with Back
-  keeping their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it opens). It takes
-  fifteen to twenty minutes. It runs its checks without a connection on a server of its own, which serves the
-  repository as GitHub Pages does.
+  Back, and with reduced motion), «Voz apagada» (a hold opens, a tap does not) and the crossed-out speakers, the
+  child's own grade and the sky's pick then «Jaha!», a grade still being written and everything written played, a unit
+  reopened from the sky's sheet and Back from it (also a unit of another grade), the language of home changed from the
+  grown-ups' screen, «Palabras para practicar», the iPhone advice (and that it covers nothing), and the newer games
+  played to their end with Back keeping their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i
+  asks as it opens). It takes fifteen to twenty minutes. It runs its checks without a connection on a server of its
+  own, which serves the repository as GitHub Pages does.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 

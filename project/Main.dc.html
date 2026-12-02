@@ -81,15 +81,16 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); display: flex; align-items: center; justify-content: center">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.4c2.8-.6 5.5 1.4 5.5 4.6"/></svg>
 </div>
-<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" style="position: absolute; left: 6px; top: 6px; transform: rotate(-90deg); pointer-events: none"><circle cx="26" cy="26" r="24" fill="none" stroke="#FFD34E" stroke-width="4" stroke-linecap="round" stroke-dasharray="151 151" style="stroke-dashoffset: {{ gate.off }}; opacity: {{ gate.o }}; transition: stroke-dashoffset {{ gate.ms }} linear"/></svg>
+<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" style="position: absolute; left: 6px; top: 6px; transform: rotate(-90deg); pointer-events: none"><circle cx="26" cy="26" r="24" fill="none" stroke="#FFD34E" stroke-width="4" stroke-linecap="round" stroke-dasharray="151 151" style="stroke-dashoffset: {{ gate.icon.off }}; opacity: {{ gate.icon.o }}; transition: stroke-dashoffset {{ gate.ms }} linear"/></svg>
 </a>
 </div>
 <div aria-hidden="true" style="position: absolute; right: 16px; top: 97px; font-size: 12px; font-weight: 800; line-height: 1.2; color: {{ gate.ink }}; text-align: right; white-space: nowrap; pointer-events: none">{{ gate.label }}</div>
 <sc-if value="{{ mute.on }}" hint-placeholder-val="{{ false }}">
-<a href="Grownups.dc.html" onClick="{{ mute.go }}" aria-label="Voz apagada: abrir Para grandes para prenderla" style="position: absolute; right: 16px; top: 106px; height: 64px; display: flex; align-items: center">
-<div style="height: 32px; box-sizing: border-box; padding: 0 12px 0 8px; border-radius: 16px; background: #FFF7EC; border: 2px solid #3B2418; display: flex; align-items: center; gap: 6px; color: #2A1B3D; font-size: 13px; font-weight: 800; white-space: nowrap">
+<a href="Grownups.dc.html" onClick="{{ gate.click }}" onPointerDown="{{ gate.chipDown }}" onPointerUp="{{ gate.up }}" onPointerLeave="{{ gate.cancel }}" onPointerCancel="{{ gate.cancel }}" onKeyDown="{{ gate.chipKey }}" onKeyUp="{{ gate.keyUp }}" aria-label="Voz apagada: mantené apretado para abrir Para grandes y prenderla" style="position: absolute; right: 16px; top: 106px; height: 64px; display: flex; align-items: center; -webkit-user-select: none; user-select: none">
+<div style="position: relative; width: 128px; height: 32px; box-sizing: border-box; padding: 0 12px 0 8px; border-radius: 16px; background: #FFF7EC; border: 2px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 6px; color: #2A1B3D; font-size: 13px; font-weight: 800; white-space: nowrap">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFC2D4"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
 Voz apagada
+<svg width="142" height="46" viewBox="0 0 142 46" aria-hidden="true" style="position: absolute; left: -9px; top: -9px; pointer-events: none"><path d="M71 2H119A21 21 0 0 1 119 44H23A21 21 0 0 1 23 2Z" fill="none" stroke="#FFD34E" stroke-width="4" stroke-linecap="round" stroke-dasharray="324 324" style="stroke-dashoffset: {{ gate.chip.off }}; opacity: {{ gate.chip.o }}; transition: stroke-dashoffset {{ gate.ms }} linear"/></svg>
 </div>
 </a>
 </sc-if>
@@ -167,14 +168,15 @@ Voz apagada
    On the top bar: the grade (it opens the sky), the stars, and the grown-ups' screen, which opens only after a
    press-and-hold (the ring around it fills, a third at a time with reduced motion; let go once it is full), so that a
    child does not land there by chance.
-   While the voice is off, a «Voz apagada» chip under it opens the grown-ups' screen at once.
+   While the voice is off, a «Voz apagada» chip under it is a second handle of the same gate: held, a ring of its own
+   fills around it, and letting go once it is full opens the grown-ups' screen; a tap says to hold it, as on the icon.
    While the grade's next nights are being written, the card offers a grade with nights left to play (tpCourse.
    meanwhile: the child's own first), else to play this grade's nights again, else the sky.
    On its own, this artboard shows 1.º grado with unit 1 lit and the first night of unit 2 done, and plays that walk
    once when it opens. */
 /* a step every 160 ms, each moving for 200 ms: the next one starts before he stops, so he never halts mid-walk */
 const STEP_MS = 160;
-/* how long the grown-ups' icon is held before it opens */
+/* how long the grown-ups' gate (their icon, or the «Voz apagada» chip) is held before it opens */
 const HOLD_MS = 1500;
 const LOOK = {
   done: { fill: '#FFD34E', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.2, ringO: 0, numInk: '#3B2418' },
@@ -196,13 +198,13 @@ this.walkAt = null;
 componentDidMount() { this.walk(); }
 componentDidUpdate() { this.walk(); }
 componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); }
-/* the grown-ups' icon held down: the ring fills, and once it is full letting go opens the screen. The screen opens on
-   the release, not by a timer, so that the page adds its history entry inside a tap (Chrome's Back skips one added
-   without) */
-holdStart() {
+/* the grown-ups' gate held down (by: the handle, their icon or the «Voz apagada» chip): its ring fills, and once it is
+   full letting go opens the screen. The screen opens on the release, not by a timer, so that the page adds its
+   history entry inside a tap (Chrome's Back skips one added without) */
+holdStart(by) {
 if (this.state.hold) return;
 clearTimeout(this.holdT);
-this.setState({ hold: true, full: false, hint: false, part: 0 });
+this.setState({ hold: true, full: false, hint: false, part: 0, by: by || 'icon' });
 this.holdT = setTimeout(() => { if (!this.gone) this.setState({ full: true }); }, HOLD_MS);
 this.timers.push(this.holdT);
 /* with reduced motion the ring does not slide: it fills a third at a time */
@@ -425,24 +427,32 @@ href: there || again ? 'Main.dc.html' : 'Sky.dc.html',
 go: (e) => { if (!act) return; e.preventDefault(); if (there) act.grade(there.code); else if (again) act.view(again); else act.go('Sky'); }
 };
 }
-/* the grown-ups' icon: held, its ring fills; a short tap says to hold it */
+/* the grown-ups' gate: held, a handle's ring fills; a short tap says to hold it. Two handles, the same gate: their
+   icon, and while the voice is off the «Voz apagada» chip (each fills its own ring, around what the finger holds) */
+const press = (by) => (e) => { if (!act || (e && e.button > 0)) return; this.holdStart(by); };
+const keyed = (by) => (e) => { if (!act || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); if (!e.repeat) this.holdStart(by); };
+/* held: a ring (len long) slides full in HOLD_MS; with reduced motion (no transition) it fills a third at a time */
+const ring = (by, len) => {
+const on = this.state.hold && this.state.by === by;
+return { off: !on ? len : this.state.full ? 0 : this.still() ? len - Math.round(len * this.state.part / 3) : 0, o: on ? 1 : 0 };
+};
 const gate = {
-down: (e) => { if (!act || (e && e.button > 0)) return; this.holdStart(); },
+down: press('icon'), key: keyed('icon'),
+chipDown: press('chip'), chipKey: keyed('chip'),
 up: () => this.holdEnd(true),
 cancel: () => this.holdEnd(false),
 click: (e) => { if (act) e.preventDefault(); },
-key: (e) => { if (!act || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); if (!e.repeat) this.holdStart(); },
 keyUp: (e) => { if (e.key === 'Enter' || e.key === ' ') this.holdEnd(true); },
-/* held: the ring slides full in HOLD_MS; with reduced motion (no transition) it fills a third at a time */
-off: this.state.full ? 0 : this.state.hold ? (this.still() ? 151 - Math.round(151 * this.state.part / 3) : 0) : 151,
+/* the icon's circle is 151 long, the path around the chip (138 × 42, its ends round) 324 */
+icon: ring('icon', 151), chip: ring('chip', 324),
 ms: this.state.hold ? HOLD_MS + 'ms' : '160ms',
-o: this.state.hold ? 1 : 0,
 label: this.state.full ? 'Soltá para abrir' : this.state.hint ? 'Mantené apretado' : 'Para grandes',
 ink: this.state.full || this.state.hint ? '#FFD34E' : '#CFC6FF',
 aria: 'Para grandes: lo que pide el MEC y cómo va. Mantené apretado para abrir'
 };
-/* the voice is off (the grown-ups' switch): a chip says so, and opens their screen to turn it back on */
-const mute = { on: !!act && app.voice === false, go: nav('Grownups') };
+/* the voice is off (the grown-ups' switch): a chip says so; held, it opens their screen (the gate's second handle),
+   where the voice is turned back on */
+const mute = { on: !!act && app.voice === false };
 return {
 field, dust, band: band.d, stops, tap, hop, fig: sky, card, gate, mute,
 gradeLabel: meta.label,

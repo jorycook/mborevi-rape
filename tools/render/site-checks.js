@@ -85,13 +85,14 @@ async function playMeet(p) {
   for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await clickName(p, 'button', /Upéi/);
 }
 /* the grown-ups' icon on the path opens their screen only after a press-and-hold: its ring fills, and letting go once
-   it is full opens it (ms: how long it is held) */
-async function holdGrownups(p, ms) {
-  const r = await p.locator('#frame a[aria-label^="Para grandes"]').first().boundingBox();
+   it is full opens it (ms: how long it is held; handle: the «Voz apagada» chip, the gate's other handle, instead) */
+async function holdGrownups(p, ms, handle) {
+  const r = await p.locator(handle || '#frame a[aria-label^="Para grandes"]').first().boundingBox();
   await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await p.mouse.down(); await p.waitForTimeout(ms || 1700); await p.mouse.up();
   await p.waitForTimeout(700);
 }
+const CHIP = '#frame a[aria-label^="Voz apagada"]';
 /* the site opened again with progress kept: the state a function of tpCourse (C) makes */
 async function seeded(p, src) {
   await p.goto(SITE, { waitUntil: 'networkidle' });
@@ -1637,8 +1638,9 @@ async function pagesLike() {
     } finally { await pc.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); }
   }
 
-  // 39. the voice turned off: the path says so with a chip that opens the grown-ups' screen at once (on a grade, or in a
-  //     unit, played by ear their screen says a grown-up must then say each word), and tonight's words show no speaker
+  // 39. the voice turned off: the path says so with a chip, a second handle of the grown-ups' gate: a tap does not open
+  //     their screen (it says to hold), a hold does (on a grade, or in a unit, played by ear their screen says a
+  //     grown-up must then say each word), and tonight's words show no speaker
   {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await seeded(p, `const s = C.sample('g1', 'L2', 5); s.voice = false; return s;`);
@@ -1652,9 +1654,18 @@ async function pagesLike() {
     check('…and in a game the listen button\'s speaker is crossed out (Meet)', /^Voz apagada/.test(meet.aria) && meet.cross === '1', JSON.stringify(meet));
     await p.goBack(); await p.waitForTimeout(800);
     await clickName(p, 'link', /Volver al camino/);
-    await clickName(p, 'link', /Voz apagada/);
+    const aria = await p.locator(CHIP).first().getAttribute('aria-label');
+    await p.locator(CHIP).first().click(); await p.waitForTimeout(500);
+    const st0 = await appState(p), t0 = await frameText(p);
+    check('…a tap on the chip does not open the grown-ups\' screen: it says to hold it, as their icon does', st0.screen === 'Main' && /Mantené apretado/.test(t0) && /mantené apretado para abrir Para grandes/.test(aria || ''), st0.screen + ' | ' + (t0.match(/Mantené apretado|Para grandes/) || [''])[0] + ' | ' + aria);
+    if (st0.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    await p.waitForTimeout(2800);
+    await holdGrownups(p, 700, CHIP);
+    const st1 = await appState(p);
+    if (st1.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    await holdGrownups(p, 1700, CHIP);
     const st = await appState(p), t = await frameText(p);
-    check('…one tap on the chip opens the grown-ups\' screen, which says a grown-up must then say each word', st.screen === 'Grownups' && /un grande tiene que decir cada palabra en voz alta/.test(t), st.screen);
+    check('…nor a short press; a hold of 1.5 s on it opens their screen, which says a grown-up must then say each word', st1.screen === 'Main' && st.screen === 'Grownups' && /un grande tiene que decir cada palabra en voz alta/.test(t), st1.screen + ' then ' + st.screen);
     await clickName(p, 'button', /Voz sintética/);
     await clickName(p, 'link', /Volver al camino/);
     const after = await p.getByRole('link', { name: /Voz apagada/ }).count();
@@ -1664,7 +1675,7 @@ async function pagesLike() {
     /* 1.º grado's first unit is played by ear on every track: with Guarani at home too, while tonight is in it, the
        grown-ups' screen says a grown-up must then say each word */
     await seeded(p, `const s = C.sample('g1', 'L1', 0); s.voice = false; return s;`);
-    await clickName(p, 'link', /Voz apagada/);
+    await holdGrownups(p, 1700, CHIP);
     const st5 = await appState(p), t5 = await frameText(p);
     check('…in 1.º grado\'s first unit, played by ear on every track, the same with Guarani at home («En esta unidad»)', st5.screen === 'Grownups' && /En esta unidad se juega de oído/.test(t5), st5.screen + ' | ' + (t5.match(/En est[ae] [a-z]+ se juega de oído/) || ['no note'])[0]);
     await ctx.close();
