@@ -202,11 +202,6 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   };
-  C.after = function (id) {
-    var list = C.sessions(C.gradeOf(id));
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i + 1] || null;
-    return null;
-  };
   /* where the tapir walks once a step is done (state: with that step done): the next step after it that is not done
      yet, so that he passes by steps already done (progress kept from before a unit moved up, as the alphabet unit
      did); with none after it, the grade's next step (C.next), if any */
