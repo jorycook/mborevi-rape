@@ -138,8 +138,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    comes sooner says it first), and once that word has been heard «Upéi» bounces once to say what comes next; while
    a word plays the speaker's bars move and Mborevi'i talks. The sound is a recorded clip, keyed «w:» + the word
    (tp-sound.js, one file per grade); where a clip is missing or the voice is off, Mborevi'i says the word in a
-   bubble instead. After the last card, a star (a game played again keeps the one it had), and the button to go on
-   takes the focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1. */
+   bubble instead. With the voice off, and on a word that has no clip at all (held until a listener approves it: the
+   voice index does not list it), the speaker is crossed out, and says so («Sin voz todavía»); a word whose clip is
+   only on its way (a slow line) keeps its speaker, and plays when it comes. After the last card, a star (a game played
+   again keeps the one it had), and the button to go on takes the focus. On its own (silent): 1.º grado, unit 6
+   (asking for help, permission and to borrow), night 1. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -226,6 +229,10 @@ this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* a word playing: the speaker's bars move (still under reduced motion) and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;
 const quiet = app.voice === false;
+/* a word with no clip at all (held until a listener approves it, or never voiced: the voice index does not list it)
+   can never play: its speaker is crossed out as with the voice off, and a tap writes it in his bubble. Not a word whose
+   clip is still on its way (its grade's sound file on a slow line): that one stays live, and plays when it comes */
+const none = !quiet && !!w.gn && !C.voicedKey(key);
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
 const filled = finished ? n - 1 : i - 1;
@@ -245,12 +252,13 @@ size: len > 16 ? '28px' : len > 10 ? '34px' : '42px',
 hasSyl: readers && w.syl && w.syl.length > 1,
 syl: (w.syl || []).map((t) => ({ t })),
 sylAria: 'Sílabas: ' + (w.syl || []).join(', '),
-listenAria: (quiet ? 'Voz apagada. Mostrar la palabra escrita: ' : 'Ehendu, escuchá: ') + w.gn,
+listenAria: (quiet ? 'Voz apagada. Mostrar la palabra escrita: ' : none ? 'Sin voz todavía. Mostrar la palabra escrita: ' : 'Ehendu, escuchá: ') + w.gn,
 /* each card comes in the same way (a and b take turns, so that the motion starts again) */
 anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
 },
-/* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
-wave: { arcs: talk || quiet ? 0 : 1, bars: talk ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+/* with the voice off, or for a word with no clip, the speaker is crossed out (a tap writes the word in his bubble, for
+   a grown-up to say) */
+wave: { arcs: talk || quiet || none ? 0 : 1, bars: talk ? 1 : 0, mute: quiet || none ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 talk,
 nudge: !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 bubble: { on: st.said && !st.voiced && !finished, text: w.gn },

@@ -158,7 +158,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    The scene changes with each page and Mborevi'i walks it, facing the way he goes, and stands still once there. In
    the app each page reads itself a moment after it opens (the clip keyed «s:» + the story + «:» + the page number,
    s:rape:1…), the Guarani line marked while it plays; when that reading has ended «Upéi» bounces once. «Ehendu» reads
-   the page again; where a clip is missing or the voice is off, the line is only marked. «Opa!» on the last page
+   the page again; where a clip is missing or the voice is off, the line is only marked. With the voice off, and on a
+   page that has no clip at all (held until a listener approves it: pages 3 and 5 for now), the speaker is crossed out
+   and says that a grown-up reads the page («Sin voz todavía»); a page whose clip is only on its way (a slow line)
+   keeps its speaker, and plays when it comes. «Opa!» on the last page
    brings the end card of every game: the star (a story heard again keeps the one it had), said and announced, and
    «Jaha!», which takes the focus. «Upéi», «Opa!» and «Jaha!» are one button, so the focus stays on it. The close
    button, and the phone's Back, go back to tonight's games, keeping the star once the story is over. On its own: the
@@ -263,6 +266,11 @@ const rest = sc.tap.pose === 'walk' ? 'stand' : sc.tap.pose;
 /* a page being read: its line is marked, the speaker's bars move (still under reduced motion), Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+const quiet = !!app && app.voice === false;
+/* a page with no clip at all (held until a listener approves it: the voice index does not list it) can never be
+   heard: its speaker is crossed out as with the voice off, and a grown-up reads it. Not a page whose clip is still on
+   its way (its grade's sound file on a slow line): that one stays live, and plays when it comes */
+const none = !quiet && n > 0 && !C.voicedKey(key);
 /* the dot that has just filled: the page just reached going forward */
 const filled = st.fwd ? p : -1;
 /* what the close button does, which the phone's Back does too (a story that is over keeps its star) */
@@ -279,9 +287,9 @@ talk,
 page: { gn: C.norm(page.gn), es: page.es, mark: st.said && !finished ? '#FFE7A3' : 'transparent' },
 /* each page's text comes in the same way (a and b take turns, so that the motion starts again) */
 textAnim: 'tp-in-' + (p % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
-/* with the voice off the speaker is crossed out (the page is read aloud by a grown-up) */
-wave: { arcs: talk || (app && app.voice === false) ? 0 : 1, bars: talk ? 1 : 0, mute: app && app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
-listenAria: app && app.voice === false ? 'Voz apagada: un grande lee la página en voz alta' : 'Ehendu: escuchá esta página',
+/* with the voice off, or on a page with no clip, the speaker is crossed out (the page is read aloud by a grown-up) */
+wave: { arcs: talk || quiet || none ? 0 : 1, bars: talk ? 1 : 0, mute: quiet || none ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+listenAria: quiet ? 'Voz apagada: un grande lee la página en voz alta' : none ? 'Sin voz todavía: un grande lee la página en voz alta' : 'Ehendu: escuchá esta página',
 nudge: !finished && id && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 listen,
 credit: story.credit,

@@ -11,9 +11,13 @@
    nights is played too, on every track (playOrder, below: a card's speaker only on a page with a clip), once with its
    clips there (what Mborevi'i says, in order) and once with the voice off (each page written as its card goes in). A
    request for permission is asked beside the same thing wished, as Pick, the big star and the catch game deal it, and
-   YesNo never names the wish for it. Fails on a round that asks a word with no clip, on a round to read where a word
-   could be heard, on a game with no round at all, on a big star that does not mix as it should, on an order game that
-   does not deal, say or end as it should, and on a request for permission asked without its wish. */
+   YesNo never names the wish for it. And no speaker looks live on a word or page that has no clip at all, on any
+   night, track and game that can be opened there (also one kept from before), with the voice on: Meet, the story and
+   the catch game cross it out and say «Sin voz todavía», the others leave it out or never ask it by ear; on a slow
+   line a clip still on its way keeps its speaker live. Fails on a round that asks a word with no clip, on a round to
+   read where a word could be heard, on a game with no round at all, on a big star that does not mix as it should, on
+   an order game that does not deal, say or end as it should, on a request for permission asked without its wish, and
+   on a speaker that looks live with nothing to play (or crossed out with a clip on its way). */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -23,7 +27,8 @@ global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {};
 const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; global.clearTimeout = () => {};
 const flush = () => { let n = 0; while (timers.length && n++ < 10000) timers.shift()(); };
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
-const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order'), Build: load('Build') };
+const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order'), Build: load('Build'),
+  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight') };
 let now = 1e12; Date.now = () => now;
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
 const SALTS = 8;
@@ -455,6 +460,117 @@ for (const [track, oral] of [['L2', true], ['L1', false]]) {
 }
 if (!quietLetters) problems.push('no letter game by ear with the voice off: the check found nothing to check');
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker');
+/* No speaker looks live on a key that has no clip at all (held until a listener approves it, or never voiced: the
+   voice index does not list it, so no sound file will ever bring it). On every night and big star of every grade
+   and track, in every game that can be opened there (the rotation's on any track, or the earlier rotation's: a game
+   kept from before), with the voice on, over a few plays: Meet, the story and the catch game cross such a speaker
+   out, as with the voice off, and say so («Sin voz todavía»; a tap writes the word, or a grown-up reads the page);
+   the others leave it out (Say, Build, the order game, the letter game for a child who reads, tonight's words), or
+   never ask such a word by ear (Pick and the big star read it, the pairs and ¿sí o no? take only words that can be
+   heard). A key whose clip is only on its way (its grade's sound file on a slow line) keeps a live speaker: it plays
+   when it comes. */
+let crossed = 0;
+{
+  const E = { preventDefault() {} };
+  const v1 = JSON.parse(fs.readFileSync('tests/games-v1.json', 'utf8'));
+  const has = (k) => !!window.__tpVoiced[k];
+  const W = (gn) => 'w:' + C.fold(gn);
+  const SIN = /^Sin voz todavía\. Mostrar la palabra escrita: /;
+  /* one board, round by round, card by card or page by page, as it deals them */
+  const look = (game, s, track, app, kept) => {
+    const say = (g, what) => { if (problems.length < 200) problems.push(s.id + ' ' + track + ' ' + g + (kept ? ' (kept from before)' : '') + ': ' + what); };
+    const scr = game === 'check' ? 'Check' : C.GAMES[game].screen;
+    const c = new B[scr]({ app, act });
+    let v = c.renderVals();
+    for (let i = 0; i < 60 && !v.finished; i++) {
+      const st = c.state;
+      if (scr === 'Meet' && v.card.gn && !has(W(v.card.gn))) {
+        crossed++;
+        if (v.wave.mute !== 1 || v.wave.arcs !== 0 || !SIN.test(v.card.listenAria)) say(game, 'the speaker on «' + v.card.gn + '», which has no clip, is not crossed out (' + v.card.listenAria + ')');
+        v.listen(); v = c.renderVals();
+        if (!v.bubble.on || v.bubble.text !== v.card.gn) say(game, 'a tap on the crossed-out speaker does not write «' + v.card.gn + '» in his bubble');
+      } else if (scr === 'Meet' && v.card.gn && (v.wave.mute !== 0 || SIN.test(v.card.listenAria))) say(game, 'the speaker on «' + v.card.gn + '», which has a clip, is crossed out');
+      if (scr === 'Story') {
+        const key = 's:' + ((s.data && s.data.story) || 'rape') + ':' + ((st.p || 0) + 1);
+        if (!has(key)) { crossed++; if (v.wave.mute !== 1 || v.wave.arcs !== 0 || v.listenAria !== 'Sin voz todavía: un grande lee la página en voz alta') say(game, 'the speaker of ' + key + ', which has no clip, is not crossed out (' + v.listenAria + ')'); }
+        else if (v.wave.mute !== 0 || v.listenAria !== 'Ehendu: escuchá esta página') say(game, 'the speaker of ' + key + ', which has a clip, is crossed out');
+      }
+      if (scr === 'Catch') {
+        const R = c.plan(app).rounds[st.r || 0];
+        if (R && v.ear.on && !has(W(R.target.gn))) { crossed++; if (v.ear.mute !== 1 || v.ear.arcs !== 0 || !/^Sin voz todavía/.test(v.askAria)) say(game, 'the speaker on «' + R.target.gn + '», which has no clip, is not crossed out'); }
+      }
+      if ((scr === 'Pick' || scr === 'Check') && v.listenMode && !has(W(v.target.gn))) say(game, 'a speaker asks «' + v.target.gn + '», which has no clip');
+      if (scr === 'Say' && v.ear.vis !== 'hidden' && !has(W(v.item.gn))) say(game, '«Ehendu» on «' + v.item.gn + '», which has no clip');
+      if (scr === 'Build' && v.earVis !== 'hidden' && !has(W(v.word.gn))) say(game, '«Ehendu» on «' + v.word.gn + '», which has no clip');
+      if (scr === 'Letters' && v.canHear && v.wave.mute !== 1 && !has(W(v.word.gn))) say(game, '«Ehendu» on «' + v.word.gn + '», which has no clip');
+      if (scr === 'YesNo') { const q = c.plan()[st.r || 0]; if (q && !has(W(q.said.gn))) say(game, 'names «' + q.said.gn + '», which has no clip'); }
+      if (scr === 'Pairs') v.cards.forEach((x) => { if (x.kind === 'sound' && !has(W(x.gn || (x.w && x.w.gn) || ''))) say(game, 'a sound card with no clip'); });
+      if (scr === 'Order') { const P = c.plan(); const deck = P.decks[Math.min(st.r || 0, P.decks.length - 1)] || []; v.cards.forEach((x, k) => { const key = 's:' + P.storyId + ':' + (deck[k] + 1); if (x.ear.vis !== 'hidden' && !has(key)) say(game, 'a speaker on ' + key + ', which has no clip'); }); }
+      now += 1000;
+      if (scr === 'Meet' || scr === 'Say') v.next();
+      else if (scr === 'Pick' || scr === 'Check') v.options.forEach((o) => o.pick());
+      else if (scr === 'Build' || scr === 'Letters') v.keys.forEach((k) => k.tap());
+      else if (scr === 'Story') { if (v.last) break; v.forward(E); }
+      else if (scr === 'YesNo') v.answers.forEach((o) => o.pick());
+      else if (scr === 'Catch') v.stars.forEach((o) => o.pick());
+      else if (scr === 'Order') v.cards.forEach((o) => o.pick());
+      else if (scr === 'Pairs') { const n = v.cards.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { v = c.renderVals(); v.cards[a].flip(); v = c.renderVals(); v.cards[b].flip(); flush(); } }
+      flush(); v = c.renderVals();
+    }
+    timers.length = 0;
+  };
+  for (const g of C.ORDER()) {
+    C.sessions(g).forEach((s, at) => {
+      if (!s.ready) return;
+      for (const track of ['L1', 'L2', 'BI']) {
+        if (s.kind === 'check') {
+          for (let k = 0; k < 3; k++) { window.__tpSalt = 'none' + k; look('check', s, track, C.view(Object.assign(C.sample(g, track, at), { cur: s.id, game: null })), false); }
+          continue;
+        }
+        const t = new B.Tonight({ app: C.view(Object.assign(C.sample(g, track, at), { cur: s.id })), act }).renderVals();
+        (t.words || []).forEach((x) => { if (x.can && !has(W(x.gn))) bad(s, track, 'tonight', 'a speaker on «' + x.gn + '», which has no clip'); });
+        const given = C.gamesFor(s, track);
+        const could = new Set(given);
+        ['L1', 'L2', 'BI'].forEach((x) => C.gamesFor(s, x).forEach((y) => could.add(y)));
+        ((v1[C.keptName(s)] || {})[track] || []).forEach((y) => could.add(y));
+        could.forEach((game) => {
+          if (!C.GAMES[game]) return;
+          for (let k = 0; k < 3; k++) {
+            window.__tpSalt = 'none' + k;
+            const st = Object.assign(C.sample(g, track, at), { cur: s.id, game });
+            if (game === 'order') st.done[s.id] = { meet: 1, story: 1 };
+            look(game, s, track, C.view(st), !given.includes(game));
+            if (game === 'meet' || game === 'story' || game === 'say') break;
+          }
+        });
+      }
+    });
+  }
+  /* a slow line: every clip of the index still on its way (the grade's file is coming), none here yet. A word or page
+     that has a clip keeps a live speaker meanwhile, and only one that has none is crossed out */
+  const S = window.tpSound, was = { has: S.has, coming: S.coming };
+  S.has = () => false; S.coming = (k) => has(k);
+  window.__tpSalt = '';
+  [['preu03n2', 'meet'], ['preu06n3', 'story'], ['g1u05n3', 'catch']].forEach(([id, game]) => {
+    const s = C.session(id), g = s.grade, at = C.sessions(g).findIndex((x) => x.id === id);
+    const c = new B[C.GAMES[game].screen]({ app: C.view(Object.assign(C.sample(g, 'L2', at), { cur: id, game })), act });
+    const live = [];
+    let v = c.renderVals();
+    for (let i = 0; i < 12 && !v.finished; i++) {
+      if (game === 'meet' && has(W(v.card.gn))) live.push(v.wave.mute === 0 && /^Ehendu, escuchá: /.test(v.card.listenAria));
+      if (game === 'story' && has('s:rape:' + (c.state.p + 1))) live.push(v.wave.mute === 0 && v.listenAria === 'Ehendu: escuchá esta página');
+      if (game === 'catch') { const R = c.plan(c.props.app).rounds[c.state.r || 0]; if (R && has(W(R.target.gn))) live.push(v.ear.mute === 0 && v.askAria === 'Ehendu, escuchá otra vez'); }
+      now += 1000;
+      if (game === 'meet') v.next(); else if (game === 'story') { if (v.last) break; v.forward(E); } else v.stars.forEach((o) => o.pick());
+      flush(); v = c.renderVals();
+    }
+    if (!live.length || live.some((x) => !x)) problems.push(id + ' ' + game + ' on a slow line: a speaker whose clip is on its way is crossed out (' + live.join(', ') + ')');
+  });
+  timers.length = 0;
+  Object.assign(S, was);
+  if (!crossed) problems.push('no key without a clip met: the check found nothing to check');
+}
+
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

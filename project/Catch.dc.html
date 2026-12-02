@@ -151,7 +151,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </a>
 </sc-if>
 <sc-if value="{{ canAsk }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ ask }}" aria-label="Ehendu, escuchá otra vez" style="position: absolute; left: -6px; top: -6px; right: 0; bottom: 0; margin: 0; padding: 0; border: 0; border-radius: 24px; background: transparent"></button>
+<button type="button" onClick="{{ ask }}" aria-label="{{ askAria }}" style="position: absolute; left: -6px; top: -6px; right: 0; bottom: 0; margin: 0; padding: 0; border: 0; border-radius: 24px; background: transparent"></button>
 </sc-if>
 </div>
 
@@ -181,6 +181,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    - By ear (Preescolar, and 1.º grado with Guarani as a second language): the word plays by itself as each round
      opens (in the app), and a tap on Mborevi'i or on «Ehendu» says it again.
    - On a readers' night the word is written in his bubble, and it is heard only once its star is caught.
+   - With the voice off, the speaker is crossed out and the word is written in his bubble; so too for a word with no
+     clip at all, which is asked by ear only where the game was kept from before on a night with fewer than two words
+     that can be heard (a word whose clip is still on its way keeps its speaker, and plays when it comes).
    The right star turns mint and flies into the jar, the word plays, and the line gives its meaning; a moment later a
    small star lands in the jar. A star that is not the one shakes and dims for the round, Mborevi'i is surprised,
    «Eha'ã jey», and the word comes again; after two misses the right star rings. Nothing is lost.
@@ -397,6 +400,12 @@ const say = caught
 ? { gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
 : { gn: listen ? 'Ehendu' : "Emoñe'ẽ", es: listen ? 'Escuchá: ¿cuál dice? Atrapala.' : 'Leé: ¿qué dice? Atrapala.', ink: '#FFF7EC' };
 const playingWord = !!(st.said && st.voiced);
+const quiet = app.voice === false;
+/* a word with no clip at all (held until a listener approves it: the voice index does not list it) is asked by ear
+   only on a night with fewer than two words that can be heard, where the game was kept from before (played on
+   another track, or under an earlier rotation): it can never play, so its speaker looks as with the voice off. Not a
+   word whose clip is still on its way (a slow line): that one plays when it comes */
+const none = !quiet && listen && !!target.gn && !C.voiced(target);
 const len = C.chars(target.gn).length;
 /* stars in the jar: one per round done, and this round's once it has landed */
 const got = finished ? n : Math.min(n, r + (st.landed ? 1 : 0));
@@ -416,9 +425,10 @@ playing, finished,
 stars,
 starD: C.puffyD(66, 70, 62, 0.7),
 say,
-/* with the voice off the speaker is crossed out */
-ear: { on: listen && !caught, wave: playingWord, still: !playingWord, arcs: app.voice === false ? 0 : 1, mute: app.voice === false ? 1 : 0 },
+/* with the voice off, or on a word with no clip at all, the speaker is crossed out (the word shows in his bubble) */
+ear: { on: listen && !caught, wave: playingWord, still: !playingWord, arcs: quiet || none ? 0 : 1, mute: quiet || none ? 1 : 0 },
 canAsk: playing && listen,
+askAria: quiet ? 'Voz apagada: mostrar la palabra escrita' : none ? 'Sin voz todavía. Mostrar la palabra escrita' : 'Ehendu, escuchá otra vez',
 ask: () => { this.askN++; this.listenNow(); },
 bubble: {
 on: playing && !caught && (!listen || st.shown === r || (!!st.said && !st.voiced)),
