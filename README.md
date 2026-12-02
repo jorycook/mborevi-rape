@@ -27,6 +27,7 @@ night. Each unit ends with its big star, a quiz.
 | Emoñe'ẽ ha eiporavo · *Leé y elegí* | reads a word and taps its picture | Amoñe'ẽ |
 | Ejapyhy mbyja · *Atrapá la estrella* | catches the floating star whose picture Mborevi'i names (on reading nights he writes it) | Ahendu, Amoñe'ẽ |
 | Ehendu porã · *Escuchá bien: ¿sí o no?* | hears Mborevi'i name a picture, sometimes wrongly on purpose, and answers Héẽ or Nahániri | Ahendu |
+| Moõpa oĩ? · *¿Dónde está?* | hears where a thing is (or reads it) and taps the scene that shows it, among the same things placed otherwise: on, under or beside the chair, near or far from Mborevi'i (2.º grado unit 5) | Ahendu |
 | Mbyja joja · *Estrellas iguales* | turns cards over to match each sound (or written word) with its picture | Ahendu, Amoñe'ẽ |
 | Emopu'ã ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
 | Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «¿Con qué letra empieza?» (k, ch, s; j, h, y) and «¿Cuál está bien escrita?» (the word, or the word with its tilde or nasal mark wrong) | Ahai |
@@ -60,6 +61,15 @@ night. Each unit ends with its big star, a quiz.
   key, since «sol» or «carne» would point to a wrong letter; on «¿Cuál está bien escrita?» the two keys are the word
   and its wrong spelling, in a new order each round, and a screen reader says what each has («con tilde», «sin marca
   nasal»).
+- **Where things are** (2.º grado's «Moõpa?»). A card that says where something is shows it as a scene: the book on the
+  chair, the cat under it, the orange in the basket, the dog beside the bed, near Mborevi'i (who stands for the one who
+  speaks) or far from him. The place game, a mode of «Ehendu ha eiporavo» (`project/Pick.dc.html`), asks each card of
+  the night once, by ear (a card with no voice yet is read), and shows its scene among the scenes of every relation its
+  thing of reference allows, the same things placed otherwise: on, under and beside the chair; in, on (turned upside
+  down) and beside the basket; beside, on and under the bed; near and far from Mborevi'i (two pictures, drawn bigger).
+  A card that is not a scene (the door opened, the door closed, going to school) is answered among the night's other
+  pictures, the open door always beside the closed one. A screen reader hears each scene in Spanish («el libro sobre la
+  silla»).
 - **Words come back.** The big star of a unit asks one word (two from a grade's third unit on) of the grade's earlier
   units whose big star is lit, never with a picture already asked nor a word the unit teaches too, and shows it among
   pictures of its own unit, so that it is not the one picture from elsewhere.
@@ -224,7 +234,7 @@ Both are private until you share them from claude.ai.
 | --- | --- | --- |
 | Preescolar | 6 | All nights written, all oral |
 | 1.º grado | 8 | All nights written |
-| 2.º grado | 6 | Units 1–4 written; 5–6 outlined |
+| 2.º grado | 6 | Units 1–5 written (4 «Pundie», the letters; 5 «Moõpa?», instructions and places); 6 outlined |
 | 3.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
 There are 138 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
@@ -250,7 +260,8 @@ runtime/          the runtime that plays the boards in any browser (dc.js, board
 site/             the site's icons and share picture
 tools/render/     screenshots and layout checks with Playwright
 tools/audio/      makes the voice clips
-tools/art/        draws the word pictures (writes project/tp-pics.js)
+tools/art/        draws the word pictures and the scenes (pics.js writes project/tp-pics.js; paths.js reads,
+                  moves and joins their shapes)
 voces/            the listening page and its clips
 docs/
   screens/        screenshots of the app
@@ -261,6 +272,7 @@ docs/
   g2-unit4-check.json  the same for 2.º grado, unit 4 («Pundie»: the letters, the tilde and the nasal mark)
   strings6-check.json  the same for 1.º grado's grade line, 3.º grado's unit titles, the new games' prompts and the
                     tips of «Palabras para practicar»
+  g2-unit5-check.json  the same for 2.º grado, unit 5 («Moõpa?»), with the re-checks of what was changed
 ```
 
 ## Tests
@@ -315,8 +327,10 @@ node tests/test-keyframes.js
 `tests/keyframes.css`. `test-engine.js` also checks the voice index against the clip files, the words of oral nights
 still without a voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and
 that no round puts look-alike pictures side by side (against a list of its own, so a group taken out of
-`C.LOOKALIKE` is caught). It checks 1.º grado's order too: the alphabet unit second, nothing to read before it on any
-track, progress kept from before the move still on the same lessons, and the tapir walking past steps already done
+`C.LOOKALIKE` is caught), nor a scene beside a picture it shows (the dog beside the bed, and the dog), while no
+contrast a lesson teaches is kept apart (the open and the closed door). It checks 1.º grado's order too: the alphabet
+unit second, nothing to read before it on any track, progress kept from before the move still on the same lessons,
+and the tapir walking past steps already done
 once the moved unit's big star lights; that BI builds words as often as L2; that how a night was played (by ear or
 reading) is kept with it and counted by it; that the letter game is never given by ear with fewer than two words
 heard; 2.º grado's letter nights (every word starts with one of the night's keys and every key starts a word; every
@@ -338,6 +352,27 @@ yet is never given a round to read while a word of the night can be heard, that 
 line with a clip, that «Upéi» does not turn off under the child's finger while a line's clip is still coming, and that
 the big star brings back one or two words of the grade's earlier units, never a picture already asked, among pictures
 of the word's own unit.
+
+```bash
+node tests/test-place.js
+```
+
+`test-place.js` checks 2.º grado's unit 5 («Moõpa?») against its settled text (`docs/g2-unit5-check.json`, string for
+string, NFC with the ASCII puso) and plays its place game as Pick deals it, on each night, every track, over several
+plays: each card once, in a new order at each play; a scene card's own scene among the scenes of every relation its
+thing of reference allows (two with Mborevi'i, three otherwise), in a new order; beside a card that is not a scene, the
+night's other cards that are not scenes; never two pictures that look alike; a card with no voice read, the others
+heard; the right picture the one the board takes as right, and the ring after two misses.
+
+```bash
+node tests/test-pics.js
+```
+
+`test-pics.js` checks the pictures as the app draws them: at most six outlined fills each (`tpCourse.pic` drops a
+seventh without a word); a picture for every word, and for every scene a card shows and each scene the place game shows
+beside it; `project/tp-pics.js` as `tools/art/pics.js` writes it now; asking leave («Ikatúpa hay'u?», «Ikatúpa
+akaru?») drawn apart from the thing and the wish; and a word written the same drawn the same in every grade
+(Preescolar's «Mba'éichapa?» is 1.º grado's question picture; «Mba'éichapa nde réra?» has its own).
 
 ```bash
 node tests/test-clips.js
@@ -514,12 +549,35 @@ On a machine shared with other work, `OMP_NUM_THREADS=2` keeps `make_sound.py` a
 
 ## Pictures
 
-The word pictures are drawn in code, in `tools/art/pics.js`, as layers in a 100×100 box. After adding or changing
-one, write the app's file again:
+The word pictures are drawn in code, in `tools/art/pics.js`, as layers in a 100×100 box: at most six outlined fills,
+then cheeks, highlights, solid ink and ink lines above them all (`tpCourse.pic` drops a seventh fill without a word, so
+the export refuses one and `tests/test-pics.js` fails on it). After adding or changing one, write the app's file again:
 
 ```bash
 node -e "require('./tools/art/pics.js').exportJs('project/tp-pics.js')"
 ```
+
+`node tools/art/pics.js` writes a preview sheet, `tools/art/pics.html`, drawn as the app draws (through `tpCourse.pic`).
+With `--sizes 196,84,64,48` and some keys (or the start of one, `jagua@`), it draws those at the sizes the screens use
+(Meet, Pick, Catch, tonight's list), each with that board's outline; `node tools/render/shot.js tools/art/pics.html
+out.png 1400 1000` takes its picture.
+
+- **Scenes.** A card that says where something is shows a scene: its thing (obj) put by a relation (on, under, in,
+  beside, near, far) to another thing (ref), keyed obj@rel@ref (`aranduka@on@apyka`, the book on the chair; in
+  `project/tp-grades.js`, `scene(…)`). `compose()` makes the two one picture: each moved and scaled into its place and
+  layered as the relation asks (the cat behind the chair's legs, the orange behind the basket's front rim), a part's
+  details hidden where a part in front of it covers them (the blanket's lines under the dog), fills of one colour
+  joined in one layer where that changes nothing that shows. Each ref allows the relations the Guarani team found to
+  read clearly (`SCENE_RELS`, exported as `window.__tpScenes`): on, under and beside the chair (apyka); in, on and
+  beside the basket (ajaka; on is on the basket turned upside down, so the thing sits plainly on top, never on the rim,
+  where it would read as in); beside, on and under the bed (tupa, its legs drawn longer so that the thing fits wholly
+  under the frame); near and far from Mborevi'i (mborevi, who stands for the one who speaks; far is small and away at
+  the top right). For every scene a card uses, the scene of every relation its ref allows is drawn, since the place
+  game shows them side by side.
+- **Made of the mascot.** `jaha` («Jaha mbo'ehaópe!») is composed the same way: the walking mascot's own shapes from
+  `project/Mborevi.dc.html`, frozen mid-stride, his body, head and ear one silhouette (`union` in
+  `tools/art/paths.js`), mitã's child drawn whole a step behind him, and a small school at the end of the path, in six
+  fills.
 
 ## Licences and credits
 

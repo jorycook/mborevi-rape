@@ -1,6 +1,8 @@
-// Word pictures for Mborevi Rape: each picture is drawn in a 100x100 box as layers.
+// Word pictures for Mborevi Rape: each picture is drawn in a 100x100 box as layers; the scenes and the pictures made
+// of other pictures are put together from them (compose(), with the path tools of paths.js).
 // Usage: node -e "require('./tools/art/pics.js').exportJs('project/tp-pics.js')" writes the app's pictures;
-// node tools/art/pics.js writes a preview sheet (pics.html) next to this file.
+// node tools/art/pics.js writes a preview sheet (pics.html) next to this file, drawn as the app draws; with
+// --sizes 196,84,64,48 and some keys, those pictures at the sizes the screens use (see the end of this file).
 // Layer slots (drawing order): f0..f5 = filled shapes outlined in ink; pink = cheeks/tongue (no outline);
 // white = highlights (no outline); ink = solid ink shapes (eyes, noses); line = ink strokes only (mouths, details).
 const INK = '#2A1B3D';
@@ -688,29 +690,344 @@ function turn(d, cx, cy, deg) {
   pic('mbogueha', [['#FF8FAB', er], ['#6EC6FF', band]],
     { ...f, white: f.white + E(52, 42, 5, 2), pink: E(80, 76, 2.6, 1.7) + E(87, 71, 2, 1.4) + E(73, 80, 1.8, 1.2) });
 }
-module.exports = { PICS, INK, C, E, RR, P, STAR };
-function exportJs(file) {
+/* ---------- pictures made of other pictures ----------
+   compose() puts parts together, back to front, each one a picture (or a part of one) moved and scaled into its
+   place. The app draws a picture as at most six outlined fills and then every detail (cheeks, highlights, ink, lines)
+   above them all, so a part's details are hidden here where a part in front of it covers them: a filled detail whole
+   or not at all, a line cut where it goes under (the blanket's lines under the dog, the path under the walkers). Fills
+   of one colour are taken into one layer when nothing they overlap comes between them; a picture that still needs
+   more than six is an error, since the app would drop the seventh without a word. */
+const PATH = require('./paths.js');
+/* a picture as geometry: its fills and its details, each as subpaths */
+function geom(p) {
+  const sp = (d) => PATH.parse(d || '');
+  return { f: p.f.map((l) => ({ fill: l.fill, subs: sp(l.d) })), pink: sp(p.pink), white: sp(p.white), ink: sp(p.ink), line: sp(p.line), lineW: p.lineW || 3 };
+}
+/* the same geometry moved (m: { s or sx, sy, tx, ty }) and, first, its legs made longer (longer: [y0, dy]) */
+function moved(g, m, longer) {
+  const go = (subs) => { let s = subs; if (longer) s = PATH.lengthen(s, longer[0], longer[1]); return m ? PATH.move(s, m) : s; };
+  return { f: g.f.map((l) => ({ fill: l.fill, subs: go(l.subs) })), pink: go(g.pink), white: go(g.white), ink: go(g.ink), line: go(g.line), lineW: g.lineW };
+}
+/* the box a geometry's fills take, with half their outline */
+function fillBox(g) {
+  const b = PATH.box([].concat(...g.f.map((l) => l.subs)));
+  return [b[0] - 1.5, b[1] - 1.5, b[2] + 1.5, b[3] + 1.5];
+}
+function compose(key, parts, opts = {}) {
+  const ps = parts.map(([g, m]) => moved(g, m));
+  let layers = [];
+  ps.forEach((q, i) => q.f.forEach((l) => layers.push({ fill: l.fill, subs: l.subs, at: i, polys: l.subs.map((s) => PATH.points(s, 0.5)) })));
+  const covered = (i, x, y) => layers.some((l) => l.at > i && PATH.inside(l.polys, x, y));
+  const det = { pink: [], white: [], ink: [], line: [] };
+  ps.forEach((q, i) => {
+    ['pink', 'white', 'ink'].forEach((slot) => q[slot].forEach((s) => {
+      if (PATH.points(s, 0.5).every(([x, y]) => !covered(i, x, y))) det[slot].push(s);
+    }));
+    q.line.forEach((s) => {
+      let pts = PATH.points(s, 0.4);
+      let vis = pts.map(([x, y]) => !covered(i, x, y));
+      if (vis.every(Boolean)) { det.line.push(s); return; }
+      /* a closed line starts again where it is hidden, so that a run going round its start stays one */
+      if (s.closed) { const h = vis.indexOf(false); pts = pts.slice(h).concat(pts.slice(0, h)); vis = vis.slice(h).concat(vis.slice(0, h)); }
+      let run = [];
+      const flush = () => {
+        if (run.length > 1) { const r = PATH.simplify(run, 0.12); det.line.push({ x: r[0][0], y: r[0][1], closed: false, segs: r.slice(1).map(([x, y]) => ({ t: 'L', x, y })) }); }
+        run = [];
+      };
+      pts.forEach((p, k) => { if (vis[k]) run.push(p); else flush(); });
+      flush();
+    });
+  });
+  /* one colour, one layer, where that changes nothing that shows: two layers of a colour that do not overlap each
+     other, when nothing between them overlaps the one that moves */
+  const clear = (a, b) => !PATH.overlap(a.subs, b.subs);
+  for (let guard = 0; layers.length > 6 && guard < 20; guard++) {
+    let done = false;
+    for (let a = 0; a < layers.length && !done; a++) for (let b = a + 1; b < layers.length && !done; b++) {
+      const A = layers[a], B = layers[b];
+      if (A.fill !== B.fill || !clear(A, B)) continue;
+      const mid = layers.slice(a + 1, b);
+      if (mid.every((x) => clear(x, A))) { B.subs = A.subs.concat(B.subs); layers.splice(a, 1); done = true; }
+      else if (mid.every((x) => clear(x, B))) { A.subs = A.subs.concat(B.subs); layers.splice(b, 1); done = true; }
+    }
+    if (!done) break;
+  }
+  if (layers.length > 6) throw new Error(key + ': ' + layers.length + ' outlined fills; the app draws six');
+  const w = (subs) => PATH.write(subs);
+  pic(key, layers.map((l) => [l.fill, w(l.subs)]), { pink: w(det.pink), white: w(det.white), ink: w(det.ink), line: w(det.line) });
+  const lw = opts.lineW || Math.max(...ps.map((q) => q.lineW));
+  if (lw !== 3) PICS[key].lineW = lw;
+  return PICS[key];
+}
+
+/* ---------- asking for permission (2.º grado, unit 3, night 2) ----------
+   «Ikatúpa hay'u?» and «Ikatúpa akaru?» ask leave: a child's hand raised in class, with the glass of water or the plate.
+   So the thing itself (y, the water), the wish (Hay'use, Akaruse: the drop of water, the child eating) and asking
+   leave each have a picture of their own. */
+function raised() {
+  /* the child's hand up, the yellow sleeve of mitã's shirt coming from below */
+  return { sleeve: 'M18 60L41 60L45 100L15 100Z', hand: hand(29, 40, 0.86) };
+}
+{
+  const r = raised();
+  const glass = 'M57 42L91 42L86.5 94L61.5 94Z', water = 'M58.4 58L89.6 58L86.5 94L61.5 94Z';
+  pic('ikatu-y', [['#FFD34E', r.sleeve], ['#F2C08F', r.hand], ['#E6F3FF', glass], ['#5AB8FF', water]], { white: RR(64, 63, 5, 24, 2.5) });
+}
+{
+  const r = raised();
+  const plate = E(73, 84, 25, 9), food = 'M57 82C57 69 64 62 73 62C82 62 89 69 89 82C83 86 63 86 57 82Z';
+  pic('ikatu-karu', [['#FFD34E', r.sleeve], ['#F2C08F', r.hand], ['#FFFFFF', plate], ['#E5A15A', food]], {
+    line: 'M65 56q-3-4 0-8q3-4 0-8M75 54q-3-4 0-8q3-4 0-8M84 57q-3-4 0-8', white: E(67, 69, 4, 2.4),
+  });
+}
+
+/* ---------- «¿Cómo te llamás?» (Preescolar, unit 1, night 2) ----------
+   a question: a speech bubble holding a name tag with no name on it yet, only a question mark; apart from réra (the
+   name tag with a name) and porandu (the question bubble of «Mba'éichapa?») */
+{
+  const bub = 'M20 14h60c8 0 12 4 12 12v36c0 8-4 12-12 12H44L28 90l2-16h-10c-8 0-12-4-12-12V26c0-8 4-12 12-12Z';
+  pic('nde-réra', [['#FFE7A3', bub], ['#FFFFFF', RR(20, 24, 60, 40, 9)], ['#FF8FAB', RR(20, 24, 60, 13, 6.5)]], {
+    line: 'M44 46c0-6 12-6 12 0c0 5-6 4-6 9', ink: C(50, 59.5, 2.3),
+  });
+  PICS['nde-réra'].lineW = 3.6;
+}
+
+/* ---------- moving and placing («Moõpa?», 2.º grado, unit 5) ---------- */
+{
+  // eipe'a: «abrí»: okẽ's door swung half open on its hinge, toward us, the doorway bright behind it, and a short
+  // curved arrow at its free edge showing which way it opens
+  const doorway = RR(34, 10, 48, 84, 6);
+  const leaf = 'M36 12L14 4C11.5 3.1 10 4.5 10 7L10 93C10 95.5 11.5 96.9 14 96L36 92Z';
+  const panels = 'M31.5 19L16 13.5L16 45L31.5 46.5ZM31.5 54L16 53.5L16 87L31.5 84.5Z';
+  pic("eipe'a", [['#FFE7A3', doorway], ['#B9773F', leaf], ['#D08F55', panels]], {
+    ink: E(14.5, 51, 1.8, 2.6),
+    line: 'M58 30C56 20 46 13 34 12M41 7L34 12L41 17',
+  });
+}
+/* ajaka: a low round woven basket, open, no handle, seen a little from above: its inside (the opening) and its body,
+   whose front rim hides the lower part of a thing put in it. The scenes take the two apart (the inside behind the
+   thing, the body in front); turned upside down (ajakaDown, scenes only) its base is a top a thing can sit on whole */
+const AJAKA = {
+  inside: E(50, 44, 40, 12),
+  body: 'M10 44C10 70 26 88 50 88C74 88 90 70 90 44A40 12 0 0 1 10 44Z',
+  weave: 'M11.5 58C24 71 76 71 88.5 58M17 73C30 84 70 84 83 73M28 62.5V73.5M50 65.5V78.5M72 62.5V73.5M39 77V83.5M61 77V83.5',
+};
+pic('ajaka', [['#C9A04E', AJAKA.inside], ['#E5C08A', AJAKA.body]], { line: AJAKA.weave });
+const AJAKA_DOWN = {
+  body: 'M10 84C10 62 24 46 50 46C76 46 90 62 90 84A40 12 0 0 1 10 84Z',
+  weave: 'M17 61C30 52 70 52 83 61M11.5 75C25 65 75 65 88.5 75M32 50.5V56M68 50.5V56M24 61V70M41 57.5V67M59 57.5V67M76 61V70M31 71.5V84M50 69.5V86M69 71.5V84',
+};
+{
+  /* jaha: «¡vamos!»: Mborevi'i and the child walking side by side along a path to a small school at the top right, two
+     motion lines behind them. Mborevi'i is the walking mascot of project/Mborevi.dc.html (the mborevi picture is only
+     his head), the child is mitã's drawn whole, a school bag on the back, a step behind him, overlapping only his rump
+     so that both show whole; both are frozen mid-stride, since the mascot's legs swing only by animation. Six fills: he
+     is one brown silhouette (his far legs a darker brown behind it, the school's door the same brown), and the roof,
+     the windows and the bag share one blue */
+  const T = (d) => PATH.parse(d);
+  /* the mascot's shapes in its own 210 by 170 box: the head and the ear grown by 1.12 about (150, 86) as it draws them,
+     the ear tilted as when he walks, each leg swung about its hip */
+  const big = (subs) => PATH.move(PATH.move(subs, { tx: -150, ty: -86 }), { s: 1.12, tx: 150, ty: 86 });
+  const oval = (cx, cy, rx, ry) => T(E(cx, cy, rx, ry));
+  const legAt = (x, y, w, h, deg) => PATH.turn(T(RR(x, y, w, h, 10)), x + w / 2, y + 4, deg);
+  const body = T('M34 98C34 68 64 56 96 60C122 63 136 78 134 98C132 118 110 126 84 126C56 126 34 120 34 98Z');
+  const tail = T('M37 88C28 85 24 94 29 98C32 100 35 99 37 97Z');
+  const head = big(T('M120 104C111 90 114 66 134 56C150 48 168 52 176 62C186 65 197 74 198 86C199 94 193 99 187 97C183 95 182 91 178 91C176 100 167 110 153 112C138 114 125 111 120 104Z'));
+  const ear = big(PATH.turn(oval(132, 50, 11, 15), 132, 54, -24));
+  const inEar = big(PATH.turn(oval(132, 51.5, 6, 9.5), 132, 54, -24));
+  const nearLegs = [legAt(46, 110, 20, 34, 20), legAt(110, 108, 20, 36, -20)];
+  const farLegs = [legAt(62, 108, 20, 34, -16), legAt(125, 106, 20, 36, 16)];
+  /* his silhouette: body, tail, ear, head and near legs as one outline; the head's own outline where it lies over his
+     body and ear (his neck, the base of his ear) drawn as a line, as the mascot shows it */
+  const sil = PATH.union([body, tail, ear, head].concat(nearLegs), 0.5, 0.35);
+  const headPts = head.map((s) => PATH.points(s, 0.4))[0];
+  const under = [body, ear].map((g) => g.map((s) => PATH.points(s, 0.5)));
+  const neck = [];
+  let run = [];
+  headPts.concat([headPts[0]]).forEach((p) => {
+    if (under.some((polys) => PATH.inside(polys, p[0], p[1]))) run.push(p);
+    else { if (run.length > 2) neck.push(run); run = []; }
+  });
+  if (run.length > 2) neck.push(run);
+  const neckD = neck.map((r) => PATH.simplify(r, 0.35)).map((r) => 'M' + r.map(([x, y]) => PATH.n(x) + ' ' + PATH.n(y)).join('L')).join('');
+  /* his cream stripes and spots (white here), kept on his body where the head and the near legs do not cover them */
+  const onBody = (x, y) => PATH.inside(body.map((s) => PATH.points(s, 0.5)), x, y) && ![head, ear].concat(nearLegs).some((g) => PATH.inside(g.map((s) => PATH.points(s, 0.5)), x, y));
+  const stripe = (d) => {
+    const pts = PATH.points(T(d)[0], 0.5).filter(([x, y]) => onBody(x, y));
+    return pts.length > 3 ? PATH.band([{ x: pts[0][0], y: pts[0][1], closed: false, segs: pts.slice(1).map(([x, y]) => ({ t: 'L', x, y })) }], 4.6) : [];
+  };
+  const stripes = [].concat(stripe('M38 86C58 76 76 90 96 82C110 77 122 82 136 78'), stripe('M36 103C56 95 78 107 100 99C114 94 126 99 138 95'));
+  const spots = [[60, 71, 3], [82, 67, 3.4], [104, 69, 2.8], [88, 108, 2.4]].filter(([x, y]) => onBody(x, y)).map(([x, y, r]) => C(x, y, r)).join('');
+  const headSpots = big(T(C(134, 74, 2.6) + C(142, 62, 2)));
+  const tapir = {
+    f: [{ fill: '#7F5236', subs: [].concat(...farLegs) }, { fill: '#A0704E', subs: sil }],
+    pink: [].concat(inEar, big(oval(153, 92, 7.2, 4.4))),
+    white: [].concat(stripes, T(spots), headSpots, big(T(C(160.6, 74.4, 2.8) + C(155.6, 81.6, 1.4)))),
+    ink: [].concat(big(oval(158, 78, 7, 8.2)), big(oval(193.5, 90, 1.7, 2.4))),
+    line: [].concat(T(neckD), big(T('M158 98.5q5 5 10 0M182 80C186 81 189 84 190 88'))),
+    lineW: 3,
+  };
+  /* the child, drawn in the 100 box: mitã's head, hair and face, a shirt, an arm reaching forward to his rump, legs in
+     stride (ink, as dark trousers), the bag on the back */
+  const hc = [27, 38], hr = 10.5;
+  const hairD = PATH.write(PATH.move(T('M30 40C28 24 40 16 50 18C58 14 70 22 70 40C66 30 58 26 50 30C44 26 34 30 30 40Z'), { s: hr / 20, tx: hc[0] - (50 * hr) / 20, ty: hc[1] - (42 * hr) / 20 }));
+  const f = face(hc[0] + 2, hc[1] + 2.5, 0.42);
+  const arm = PATH.union([T('M33 50L39 48.5L48.5 59L44.5 62.5Z'), T(C(47.5, 61, 3.6))]);
+  const child = {
+    f: [
+      { fill: '#3FA7F5', subs: T(RR(9.5, 47, 10.5, 21, 3.5)) },
+      { fill: '#FFD34E', subs: T('M17 53C17 49.5 19.5 47.5 23.5 47.5L32.5 47.5C36.5 47.5 38.5 49.5 38.5 53L39.5 72L16 72Z') },
+      { fill: '#E0A47A', subs: [].concat(T(C(hc[0], hc[1], hr)), arm) },
+    ],
+    pink: T(f.pink), white: T(f.white),
+    ink: [].concat(T(hairD), T(f.ink), PATH.band(T('M22 72L14.5 90.5'), 6.4), PATH.band(T('M33 72L40.5 90.5'), 6.4), T(E(12.8, 92, 4.6, 2.6) + E(42.2, 92, 4.6, 2.6))),
+    line: T(f.line + 'M20 49.5Q25.5 55 22.5 64'),
+    lineW: 3,
+  };
+  /* the school, as mbo'ehao but small, at the top right; the path to it, and the motion lines behind the pair */
+  const sm = { s: 0.3, tx: 69 - 14 * 0.3, ty: 4 - 2 * 0.3 };
+  const sch = (d) => PATH.move(T(d), sm);
+  const school = {
+    f: [{ fill: '#FFF0D2', subs: sch('M14 50h72v40H14ZM38 26h24v24H38Z') }, { fill: '#3FA7F5', subs: sch('M34 28L50 12L66 28Z' + RR(20, 58, 12, 12, 2) + RR(68, 58, 12, 12, 2)) }, { fill: '#A0704E', subs: sch(RR(43, 66, 14, 24, 6)) }],
+    pink: [], white: [], ink: sch(C(50, 38, 4.2)), line: sch('M50 12V2M50 2h10l-3 3 3 3H50'), lineW: 3,
+  };
+  /* the path: the ground they walk on, under their feet, turning up to the school's door and narrowing as it goes */
+  const way = { f: [], pink: [], white: [], ink: [], line: T('M3 90.5H54C72 90.5 84 72 81 32.5M3 98.5H64C88 98.5 99 70 85.5 32.5M1 60H8M1 69H8'), lineW: 3 };
+  const mascot = { s: 0.31, tx: 37 - 25 * 0.31, ty: 94.5 - 145 * 0.31 };
+  compose('jaha', [[school, null], [way, null], [tapir, mascot], [child, null]], { lineW: 2.6 });
+}
+
+/* ---------- scenes: a thing put somewhere («Moõpa?», 2.º grado, unit 5) ----------
+   A scene shows a thing (obj) placed by a relation to another (ref): on, under, in, beside, near, far, as one picture
+   of the two, keyed obj@rel@ref («aranduka@on@apyka», the book on the chair). The relations each ref allows are those
+   that read clearly with it (the Guarani team's checks): on, under and beside the chair; in, on and beside the basket
+   (on the basket turned upside down, so that the thing sits plainly on top and never on the rim, where it would read
+   as in); beside, on and under the bed, the thing small and wholly under its frame, between its legs (made longer for
+   that); and near and far from Mborevi'i, who stands for the one who speaks (far: small and away at the top right).
+   Every relation its ref allows is drawn for every scene a lesson uses, since the place game (Pick) shows them side by
+   side. */
+const SCENE_RELS = { apyka: ['on', 'under', 'beside'], ajaka: ['in', 'on', 'beside'], tupa: ['beside', 'on', 'under'], mborevi: ['near', 'far'] };
+const REF = {
+  apyka: geom(PICS.apyka),
+  tupa: moved(geom(PICS.tupa), null, [78, 16]),
+  mborevi: geom(PICS.mborevi),
+  ajaka: geom(PICS.ajaka),
+  ajakaBack: geom({ f: [{ fill: '#C9A04E', d: AJAKA.inside }] }),
+  ajakaFront: geom({ f: [{ fill: '#E5C08A', d: AJAKA.body }], line: AJAKA.weave }),
+  ajakaDown: geom({ f: [{ fill: '#E5C08A', d: AJAKA_DOWN.body }], line: AJAKA_DOWN.weave }),
+};
+/* the scale that fits a geometry's fills into w by h; a move that puts them at a scale, centred on cx, standing on
+   `bottom` (or hanging from `top`) */
+const fitIn = (g, w, h) => { const b = fillBox(g); return Math.min(w / (b[2] - b[0]), h / (b[3] - b[1])); };
+const at = (g, s, cx, bottom) => { const b = fillBox(g); return { s, tx: cx - (s * (b[0] + b[2])) / 2, ty: bottom - s * b[3] }; };
+const atTop = (g, s, cx, top) => { const b = fillBox(g); return { s, tx: cx - (s * (b[0] + b[2])) / 2, ty: top - s * b[1] }; };
+const yOf = (m, y) => y * m.s + m.ty;
+/* each relation as parts, back to front ([geometry, move]); o: the thing's geometry */
+const LAYOUT = {
+  apyka: {
+    on(o) { const r = REF.apyka, m = at(r, 0.92, 46, 97); return [[r, m], [o, at(o, fitIn(o, 46, 50), 51, yOf(m, 50) + 1.5)]]; },
+    /* behind the chair, under its seat, between its legs */
+    under(o) { const r = REF.apyka, m = at(r, 1, 50, 96); return [[o, at(o, fitIn(o, 40, 29), 50, 96)], [r, m]]; },
+    beside(o) { const r = REF.apyka; return [[r, at(r, 0.72, 25, 96)], [o, at(o, fitIn(o, 44, 54), 72, 96)]]; },
+  },
+  ajaka: {
+    /* the thing behind the basket's front: only its top shows above the rim */
+    in(o) {
+      const m = at(REF.ajaka, 0.95, 50, 97), s = fitIn(o, 50, 60), h = s * (fillBox(o)[3] - fillBox(o)[1]);
+      return [[REF.ajakaBack, m], [o, at(o, s, 50, yOf(m, 56) + 0.42 * h)], [REF.ajakaFront, m]];
+    },
+    on(o) { const r = REF.ajakaDown, m = at(r, 0.95, 50, 97); return [[r, m], [o, at(o, fitIn(o, 40, 46), 50, yOf(m, 46) + 2.5)]]; },
+    beside(o) { const r = REF.ajaka; return [[r, at(r, 0.6, 28, 95)], [o, at(o, fitIn(o, 40, 46), 73, 95)]]; },
+  },
+  tupa: {
+    on(o) { const r = REF.tupa, m = at(r, 0.94, 50, 97); return [[r, m], [o, at(o, fitIn(o, 44, 40), 60, yOf(m, 48) + 6)]]; },
+    /* small and wholly under the frame, between the legs: it cannot be taken for beside */
+    under(o) {
+      const r = REF.tupa, m = at(r, 0.94, 50, 97), top = yOf(m, 74) + 3, floor = yOf(m, 102) + 1.5;
+      return [[o, at(o, fitIn(o, 44, floor - top), 50, floor)], [r, m]];
+    },
+    beside(o) { const r = REF.tupa; return [[r, at(r, 0.66, 30, 96)], [o, at(o, fitIn(o, 38, 36), 77, 96)]]; },
+  },
+  mborevi: {
+    near(o) { const r = REF.mborevi; return [[r, at(r, 0.6, 30, 90)], [o, at(o, fitIn(o, 40, 48), 76, 92)]]; },
+    far(o) { const r = REF.mborevi; return [[r, at(r, 0.6, 30, 90)], [o, atTop(o, fitIn(o, 30, 30), 81, 4)]]; },
+  },
+};
+/* the scenes the lessons use (project/tp-grades.js: a card's scene { obj, rel, ref }), each with every relation its
+   ref allows */
+function lessonScenes() {
+  const sb = {};
+  sb.window = sb;
+  require('vm').runInNewContext(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'project', 'tp-grades.js'), 'utf8'), sb);
   const out = {};
-  Object.keys(PICS).forEach((k) => { const p = PICS[k]; const o = { f: p.f.map((l) => ({ fill: l.fill, d: l.d })) }; ['pink', 'white', 'ink', 'line'].forEach((x) => { if (p[x]) o[x] = p[x]; }); if (p.lineW) o.lineW = p.lineW; if (p.evenodd) o.evenodd = true; out[k] = o; });
-  require('fs').writeFileSync(file, '/* Mborevi Rape word pictures: made by tools/art/pics.js, drawn in a 100x100 box as ten layers (see tpCourse.pic) */\nwindow.__tpPics = ' + JSON.stringify(out) + ';\n');
+  Object.keys(sb.__tpGrades || {}).forEach((g) => (sb.__tpGrades[g].units || []).forEach((u) => (u.nights || []).forEach((nt) => (nt.words || []).forEach((w) => {
+    const sc = w.scene;
+    if (!sc) return;
+    if (!SCENE_RELS[sc.ref] || SCENE_RELS[sc.ref].indexOf(sc.rel) < 0) throw new Error('scene «' + w.gn + '»: ' + sc.ref + ' allows ' + (SCENE_RELS[sc.ref] || []).join(', ') + ', not ' + sc.rel);
+    if (w.pic !== sc.obj + '@' + sc.rel + '@' + sc.ref) throw new Error('scene «' + w.gn + '»: its picture is ' + w.pic + ', not ' + sc.obj + '@' + sc.rel + '@' + sc.ref);
+    out[sc.obj + '@' + sc.ref] = { obj: sc.obj, ref: sc.ref };
+  }))));
+  return Object.keys(out).map((k) => out[k]);
+}
+function drawScene(obj, rel, ref) {
+  if (!PICS[obj]) throw new Error('scene ' + obj + '@' + rel + '@' + ref + ': no picture ' + obj);
+  return compose(obj + '@' + rel + '@' + ref, LAYOUT[ref][rel](geom(PICS[obj])));
+}
+lessonScenes().forEach((sc) => SCENE_RELS[sc.ref].forEach((rel) => drawScene(sc.obj, rel, sc.ref)));
+
+module.exports = { PICS, INK, C, E, RR, P, STAR, SCENE_RELS, compose, geom };
+/* what project/tp-pics.js holds: the pictures, and the relations each scene's ref allows (the place game shows them) */
+function exportData() {
+  const out = {};
+  Object.keys(PICS).forEach((k) => {
+    const p = PICS[k];
+    if (p.f.length > 6) throw new Error(k + ': ' + p.f.length + ' outlined fills; the app draws six');
+    const o = { f: p.f.map((l) => ({ fill: l.fill, d: l.d })) };
+    ['pink', 'white', 'ink', 'line'].forEach((x) => { if (p[x]) o[x] = p[x]; });
+    if (p.lineW) o.lineW = p.lineW;
+    if (p.evenodd) o.evenodd = true;
+    out[k] = o;
+  });
+  return { pics: out, scenes: SCENE_RELS };
+}
+function exportJs(file) {
+  const d = exportData();
+  require('fs').writeFileSync(file, '/* Mborevi Rape word pictures: made by tools/art/pics.js, drawn in a 100x100 box as ten layers (see tpCourse.pic) */\nwindow.__tpPics = ' + JSON.stringify(d.pics) + ';\n' +
+    '/* the relations each scene\'s ref allows: a scene obj@rel@ref is drawn for each, and the place game shows them */\nwindow.__tpScenes = ' + JSON.stringify(d.scenes) + ';\n');
 }
 module.exports.exportJs = exportJs;
+module.exports.exportData = exportData;
 
+/* The preview sheet (pics.html, next to this file) draws what the app draws: each picture through the engine's own
+   tpCourse.pic (project/tp-course.js), which keeps six outlined fills and the even-odd rule on the first only, with
+   the outline each board gives it at that size (Meet 2.6 at 196 px, Pick 3 at 84, Catch 3.4 at 64, Tonight 3 at 48).
+   node tools/art/pics.js                              every picture at 120 px
+   node tools/art/pics.js --sizes 196,84,64,48 [key…]  the pictures named (a key, or the start of one: "jagua@") at
+                                                     each size */
 if (require.main === module) {
-  const keys = Object.keys(PICS);
-  const svg = (k) => {
-    const p = PICS[k];
-    const lw = p.lineW || 3;
-    return `<svg viewBox="0 0 100 100" width="120" height="120">` +
-      p.f.map((l) => `<path d="${l.d}" fill="${l.fill}" stroke="${INK}" stroke-width="3" stroke-linejoin="round" ${p.evenodd ? 'fill-rule="evenodd"' : ''}/>`).join('') +
-      `<path d="${p.pink || 'M0 0'}" fill="#FF8FAB" opacity=".75"/>` +
-      `<path d="${p.white || 'M0 0'}" fill="#FFFFFF"/>` +
-      `<path d="${p.ink || 'M0 0'}" fill="${INK}"/>` +
-      `<path d="${p.line || 'M0 0'}" fill="none" stroke="${INK}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `</svg>`;
+  const args = process.argv.slice(2);
+  const si = args.indexOf('--sizes');
+  const sizes = si >= 0 ? args[si + 1].split(',').map(Number) : [120];
+  const names = args.filter((a, i) => a !== '--sizes' && i !== si + 1);
+  const STROKE = { 196: 2.6, 84: 3, 64: 3.4, 48: 3 };
+  const sb = { Intl, Date, Math };
+  sb.window = sb;
+  require('vm').runInNewContext(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'project', 'tp-course.js'), 'utf8'), sb);
+  sb.__tpPics = exportData().pics;
+  const keys = Object.keys(PICS).filter((k) => !names.length || names.some((x) => k === x || k.indexOf(x) === 0));
+  const svg = (k, size) => {
+    const p = sb.tpCourse.pic(k), sw = STROKE[size] || 3;
+    return `<svg viewBox="0 0 100 100" width="${size}" height="${size}">` +
+      [0, 1, 2, 3, 4, 5].map((i) => `<path d="${p['f' + i].d}" fill="${p['f' + i].fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"${i ? '' : ` fill-rule="${p.rule}"`}/>`).join('') +
+      `<path d="${p.pink}" fill="#FF8FAB" opacity="0.75"/><path d="${p.white}" fill="#FFFFFF"/><path d="${p.ink}" fill="${INK}"/>` +
+      `<path d="${p.line}" fill="none" stroke="${INK}" stroke-width="${p.lineW}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   };
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#FFF7EC;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:12px;font-family:sans-serif;width:1100px}div{background:#fff;border:2px solid #eee;border-radius:16px;text-align:center;font-size:13px;padding:4px}</style></head><body>` +
-    keys.map((k) => `<div>${svg(k)}<br>${k}</div>`).join('') + `</body></html>`;
+  const one = sizes.length === 1;
+  const css = one
+    ? 'body{margin:0;background:#FFF7EC;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:12px;font-family:sans-serif;width:1100px}div{background:#fff;border:2px solid #eee;border-radius:16px;text-align:center;font-size:13px;padding:4px}'
+    : 'body{margin:0;background:#FFF7EC;display:flex;flex-wrap:wrap;gap:10px;padding:12px;font-family:sans-serif;width:1380px}div{background:#FFF7EC;border:2px solid #e4dccd;border-radius:14px;padding:6px 8px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px}span{display:flex;align-items:flex-end;gap:8px}svg{background:#FFF7EC}';
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>` +
+    keys.map((k) => `<div><span>${sizes.map((s) => svg(k, s)).join('')}</span>${k}</div>`).join('') + `</body></html>`;
   require('fs').writeFileSync(__dirname + '/pics.html', html);
   console.log(keys.length + ' pictures');
 }

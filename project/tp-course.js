@@ -264,7 +264,10 @@
     letters: { gn: 'Achegety', es: 'Las letras', screen: 'Letters', skill: 'ahai' },
     story: { gn: "Yvága mombe'u", es: 'Cuento del cielo', screen: 'Story', skill: "amoñe'ẽ" },
     yesno: { gn: 'Ehendu porã', es: 'Escuchá bien: ¿sí o no?', screen: 'YesNo', skill: 'ahendu' },
-    catch: { gn: 'Ejapyhy mbyja', es: 'Atrapá la estrella', screen: 'Catch', skill: 'ahendu' }
+    catch: { gn: 'Ejapyhy mbyja', es: 'Atrapá la estrella', screen: 'Catch', skill: 'ahendu' },
+    /* where something is: a card heard (or read, with no voice yet), and its scene tapped among the scenes of the same
+       things placed otherwise (the book on, under or beside the chair): Pick's place mode */
+    place: { gn: 'Moõpa oĩ?', es: '¿Dónde está?', screen: 'Pick', skill: 'ahendu' }
   };
   /* the four abilities of the MEC programs, said the way a child says them */
   C.SKILLS = {
@@ -288,7 +291,8 @@
     return s.grade === 'pre' || !!s.ear || (s.grade === 'g1' && (track || 'L2') === 'L2');
   };
   /* the ability a game trains: the story, the pairs and the catch are heard when the night was played by ear, read
-     otherwise. had, the night's record (optional): how it was played (ear, eye: handlers.finish) decides, so that a
+     otherwise; the others train their own (the place game listens, as Pick does, also when a card with no voice yet
+     is read). had, the night's record (optional): how it was played (ear, eye: handlers.finish) decides, so that a
      change of home language does not count games already played again; a record without it (or with both) goes by
      the track given */
   C.skillOf = function (key, s, track, had) {
@@ -308,7 +312,8 @@
     if (!v || typeof v !== 'object') return true;
     return !!(w && w.gn && v['w:' + C.fold(w.gn)]);
   };
-  /* how many different pictures there are among the words that can be heard */
+  /* how many different pictures there are among the words that can be heard (a scene card's picture is its own
+     scene, obj@rel@ref, so two cards placing the same thing differently count as two) */
   C.heard = function (words) {
     var seen = {}, n = 0;
     (words || []).forEach(function (w) {
@@ -418,9 +423,10 @@
   };
   /* A night's three games: meet the words, then two that change with the night's place in its unit (k), so that no
      two nights in a row are alike and every track trains the four abilities (L1 speaks on the nights with dialogues).
-     A listening game needs two words that can be heard (else pairs, or read on readers' nights); build needs two words
-     to build (else pairs); the alphabet game by ear needs two words of its question that can be heard (else pick, or
-     pairs with fewer than two heard); the second and third are never the same. had, the night's record: a game
+     A listening game (pick, place, yesno; catch by ear) needs two words that can be heard (else pairs, or read on
+     readers' nights); build needs two words to build (else pairs); the alphabet game by ear needs two words of its
+     question that can be heard (else pick, or pairs with fewer than two heard); the second and third are never the
+     same. had, the night's record: a game
      already played there (under an earlier rotation, or on another track) keeps a place, so that a night half played
      is finished with one more game and never asks again for one already played. */
   C.gamesFor = function (s, track, had) {
@@ -445,7 +451,7 @@
     var buildable = words.filter(function (w) { return w.syl && w.syl.length > 1; }).length;
     for (var i = 1; i < list.length; i++) {
       var g = list[i];
-      var listening = g === 'pick' || g === 'yesno' || (g === 'catch' && oral);
+      var listening = g === 'pick' || g === 'place' || g === 'yesno' || (g === 'catch' && oral);
       if (listening && heard < 2) list[i] = oral ? 'pairs' : 'read';
       else if (g === 'build' && buildable < 2) list[i] = 'pairs';
       else if (g === 'letters' && oral && C.letterWords(s, true).length < 2) list[i] = heard >= 2 ? 'pick' : 'pairs';
@@ -530,14 +536,27 @@
      nor one that holds the target or is held in it (po «cinco» and che po «mi mano» would both be right) */
   function bare(s) { return C.fold(s).replace(/[.,;:!?¿¡…"«»]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function within(a, b) { return (' ' + a + ' ').indexOf(' ' + b + ' ') >= 0; }
-  /* Pictures that look alike (by picture key): never two of one group side by side. */
+  /* Pictures that look alike (by picture key): never two of one group side by side. jaha shows Mborevi'i walking to
+     the school, so it is kept from the tapir and the school; the water asked leave for (ikatu-y) is a glass, kept from
+     the glass of milk. A contrast a lesson teaches is never one group: the open and the closed door (eipe'a, okẽ), the
+     water and the water asked leave for (y, ikatu-y), eating and eating asked leave for (karu, ikatu-karu), one thing
+     placed two ways (the scenes of one card). */
   C.LOOKALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape'],
-    ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói']];
+    ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby']];
+  /* a scene's key, obj@rel@ref, as its parts (null for a picture that is not a scene) */
+  C.sceneOf = function (key) {
+    var m = /^(.+)@([a-z]+)@(.+)$/.exec(key || '');
+    return m ? { obj: m[1], rel: m[2], ref: m[3] } : null;
+  };
   function alike(a, b) {
     if (a === b) return true;
+    /* a scene looks like each of the two pictures it is made of (the dog beside the bed, the dog, the bed) */
+    var sa = C.sceneOf(a), sb = C.sceneOf(b);
+    if ((sa && (sa.obj === b || sa.ref === b)) || (sb && (sb.obj === a || sb.ref === a))) return true;
     for (var i = 0; i < C.LOOKALIKE.length; i++) if (C.LOOKALIKE[i].indexOf(a) >= 0 && C.LOOKALIKE[i].indexOf(b) >= 0) return true;
     return false;
   }
+  C.alike = alike;
   /* Taken in bands, each shuffled with the seed: the words met tonight (night: its number in the unit), then the
      unit's earlier nights, then the grade's earlier units, and only if still short the nights and units to come, so
      that a child is mostly asked to tell apart words already met. opts.voiced keeps only words that can be heard. */
@@ -571,6 +590,48 @@
       });
     });
     return out.slice(0, n).map(C.word);
+  };
+
+  /* ---------- scenes: where something is («Moõpa?», 2.º grado unit 5) ----------
+     A scene card's picture shows a thing (obj) put somewhere by a relation (rel) to another thing (ref): its scene
+     { obj, rel, ref }, drawn as the picture obj@rel@ref. Each ref allows only the relations that read clearly with it
+     (window.__tpScenes, written with the pictures by tools/art/pics.js: on, under and beside the chair; in, on and
+     beside the basket; beside, on and under the bed; near and far from Mborevi'i, who stands for the one who speaks),
+     and the place game shows a card's scene among those of every relation its ref allows. */
+  C.sceneRels = function (ref) { var s = window.__tpScenes; return (s && s[ref]) || []; };
+  C.sceneKey = function (sc) { return sc.obj + '@' + sc.rel + '@' + sc.ref; };
+  /* a scene in Spanish, for a screen reader and under a picture once tapped: «el libro sobre la silla», or only where,
+     «sobre la silla» (short) */
+  var REL_ES = { on: 'sobre', under: 'debajo de', 'in': 'dentro de', beside: 'al lado de', near: 'cerca de', far: 'lejos de' };
+  var THING_ES = { 'mitã': 'una niña o un niño', aranduka: 'el libro', mbarakaja: 'el gato', 'narã': 'la naranja', jagua: 'el perro',
+    apyka: 'la silla', ajaka: 'la canasta', tupa: 'la cama', mborevi: "Mborevi'i" };
+  C.sceneEs = function (sc, short) {
+    var where = (REL_ES[sc.rel] || sc.rel) + ' ' + (THING_ES[sc.ref] || sc.ref);
+    return short ? where : (THING_ES[sc.obj] || sc.obj) + ' ' + where;
+  };
+  /* The pictures of a round of the place game (Pick), in a new order for each seed. A scene card: its scene among the
+     scenes of every relation its ref allows (two with Mborevi'i, three otherwise), the same things placed otherwise.
+     Another card: the night's other pictures as in Pick, those that are not scenes first, so that the open door always
+     comes with the closed one (the pair night 1 is about). Each: what the board draws and says (picKey, pic; es, what
+     it shows in Spanish; place, only where, for a scene) and right, whether it is the card's own. */
+  C.placeOptions = function (target, s, seed) {
+    /* the card as a word (a board passes one already made: its picture is drawn, its key is picKey) */
+    var w = target.picKey ? target : C.word(target), sc = target.scene;
+    if (sc) {
+      var rels = C.sceneRels(sc.ref);
+      if (rels.indexOf(sc.rel) < 0) rels = rels.concat([sc.rel]);
+      return C.shuffle(rels.map(function (rel) {
+        var x = { obj: sc.obj, rel: rel, ref: sc.ref }, key = C.sceneKey(x);
+        return { picKey: key, pic: C.pic(key), es: C.sceneEs(x), place: C.sceneEs(x, true), scene: x, right: rel === sc.rel };
+      }), seed);
+    }
+    var mine = ((s && s.data && s.data.words) || []).map(function (x) { return x.pic || x.gn; });
+    var all = C.distractors(w, s.grade, s.unit, 99, seed, s.night);
+    var first = all.filter(function (x) { return mine.indexOf(x.picKey) >= 0 && !x.scene; });
+    var rest = all.filter(function (x) { return first.indexOf(x) < 0; });
+    return C.shuffle([w].concat(first.concat(rest).slice(0, 2)), seed + 'o').map(function (x) {
+      return { picKey: x.picKey, pic: x.pic, es: x.es, place: x.es, scene: x.scene || null, right: x === w };
+    });
   };
 
   /* ---------- the Milky Way path of the grade screen (Main) ----------

@@ -74,19 +74,29 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 </button>
 </div>
+<sc-if value="{{ askOne }}" hint-placeholder-val="{{ true }}">
 <div style="font-size: 16px; font-weight: 800; text-align: center"><span lang="gn">Ehendu</span> y tocá el dibujo</div>
+</sc-if>
+<sc-if value="{{ askTwo }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-size: 16px; font-weight: 800">{{ ask.gn }}</div><div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ ask.es }}</div></div>
+</sc-if>
 </sc-if>
 <sc-if value="{{ readMode }}" hint-placeholder-val="{{ false }}">
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ wordSize }}; line-height: 1.1; text-align: center">{{ target.gn }}</div>
+<sc-if value="{{ askOne }}" hint-placeholder-val="{{ true }}">
 <div style="font-size: 16px; font-weight: 800; text-align: center; color: #5C4E86">Leé y tocá el dibujo</div>
+</sc-if>
+<sc-if value="{{ askTwo }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-size: 16px; font-weight: 800">{{ ask.gn }}</div><div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ ask.es }}</div></div>
+</sc-if>
 </sc-if>
 </div>
 
-<div style="position: relative; margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
+<div style="position: relative; margin-top: 16px; display: grid; grid-template-columns: repeat({{ cols }}, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
 <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
-<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: 132px; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
+<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: {{ o.h }}; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
 <sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
-<svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">
+<svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
 <path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ o.pic.f2.d }}" fill="{{ o.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -155,6 +165,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    A right picture tapped before its word was heard says the word first, and the next round comes after it. Where a
    clip is missing or the voice is off, Mborevi'i shows the word in his bubble instead. At the end, a star
    (a game played again keeps the one it had); the end is announced and the button to go on takes the focus.
+   The place game («Moõpa oĩ?», 2.º grado unit 5) is a mode of this one: the same rounds, one per card of the night in
+   a new order, each heard (or read, a card with no voice yet: 2.º grado reads on every track), and «Ehendu ha
+   eiporavo» (or the read game's «Emoñe'ẽ ha eiporavo») under its title. A card that shows where something is (a
+   scene: the book on the chair) is answered among the scenes of every relation its thing of reference allows, the
+   same things placed otherwise (on, under or beside the chair; near or far from Mborevi'i, two pictures, drawn
+   bigger), in a new order; another card (the door opened, the door closed, going to school) among the night's other
+   pictures as here, those that are not scenes first, so that the open door always comes with the closed one
+   (tpCourse.placeOptions). A screen reader hears each scene said in Spanish (sobre, debajo de, dentro de, al lado de,
+   cerca de, lejos de), and a scene tapped shows where under it.
    On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1. */
 class Component extends DCLogic {
 constructor(props) {
@@ -223,7 +242,8 @@ const act = this.props.act;
 const app = this.view();
 const s = app.step;
 const st = this.state;
-const mode = app.game === 'read' ? 'read' : 'pick';
+const mode = app.game === 'read' ? 'read' : app.game === 'place' ? 'place' : 'pick';
+const place = mode === 'place';
 const G = C.GAMES[mode];
 const salt = this.salt || '';
 const words = this.wordsOf(s, mode, C.isOral(s, app.track || 'L2'));
@@ -235,7 +255,11 @@ const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* read: the game to read, or (for a child who reads) a word that has no voice yet */
 const read = mode === 'read' || !C.voiced(target);
-const opts = n ? C.shuffle([target].concat(C.distractors(target, s.grade, s.unit, 2, s.id + r + salt, s.night)), s.id + 'o' + r + salt) : [];
+/* the pictures: the target among two others, or in the place game its scene among the same things placed otherwise */
+const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
+: C.shuffle([target].concat(C.distractors(target, s.grade, s.unit, 2, s.id + r + salt, s.night)), s.id + 'o' + r + salt);
+/* two pictures (near or far) are drawn bigger, side by side */
+const two = opts.length === 2;
 const key = 'w:' + C.fold(target.gn);
 const id = finished ? '' : s.id + ':' + r;
 const listen = () => { this.heardIn = id; C.listen(this, key); };
@@ -249,13 +273,17 @@ const hint = wrong.length >= 2 && !st.right && !finished;
 /* the cards come in one after another, the same motion again at each new round (a and b take turns) */
 const deal = 'tp-deal-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
 const options = opts.map((o, k) => {
-const isT = o.gn === target.gn;
+const isT = place ? o.right : o.gn === target.gn;
 const bad = wrong.indexOf(k) >= 0;
 const good = st.right && isT;
+/* what the picture shows, in Spanish (a scene: «el libro sobre la silla»; under it once tapped, only where) */
+const said = o.es.charAt(0).toUpperCase() + o.es.slice(1);
 return {
-pic: o.pic,
-label: good || bad ? o.es : '',
-aria: read ? o.es : 'Dibujo: ' + o.es,
+pic: o.pic, key: o.picKey,
+size: two ? 108 : 84,
+h: two ? '156px' : '132px',
+label: good || bad ? (place ? o.place : o.es) : '',
+aria: read ? said : 'Dibujo: ' + o.es,
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
 anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : deal + k * 70 + 'ms backwards',
@@ -318,8 +346,13 @@ dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF
 dotsAria: 'Ronda ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 listenMode: !read, readMode: read,
+/* what to do, under the title: Pick's own line, or the place game's in Guarani and Spanish (to hear, or the read
+   game's line in a round to read) */
+askOne: !place, askTwo: place,
+ask: read ? { gn: C.GAMES.read.gn, es: C.GAMES.read.es } : { gn: C.GAMES.pick.gn, es: C.GAMES.pick.es },
 target, wordSize: len > 14 ? '30px' : '42px',
 options, listen, say,
+cols: two ? 2 : 3,
 /* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
 wave: { on: wave, arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0, mute: app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: app.voice === false ? 'Voz apagada: mostrar la palabra escrita' : 'Escuchar la palabra',

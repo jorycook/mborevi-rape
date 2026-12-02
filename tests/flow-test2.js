@@ -140,3 +140,11 @@ function letterRounds(track, grade, id) {
   console.log(track, id, 'Letters round by round (' + n.letters + '): checked');
 }
 ['L1', 'L2', 'BI'].forEach((t) => ['g2u04n1', 'g2u04n2', 'g2u04n3'].forEach((id) => letterRounds(t, 'g2', id)));
+/* 2.º grado unit 5 («Moõpa?»), every step before it done (C.sample): the place game on each night (night 2's card
+   with no voice is read), its scene cards met, a dialogue */
+play('L2', 'g2', 'g2u05n1', 'place');
+play('BI', 'g2', 'g2u05n2', 'place');
+play('L1', 'g2', 'g2u05n3', 'place');
+play('L2', 'g2', 'g2u05n2', 'meet');
+play('L1', 'g2', 'g2u05n1', 'say');
+play('BI', 'g2', 'g2u05c', null);

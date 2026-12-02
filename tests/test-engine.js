@@ -110,17 +110,27 @@ window.__tpSalt = saltWas;
    written here too, so that a group taken out of C.LOOKALIKE (project/tp-course.js) is caught: a group may be added
    there (and then here), never dropped */
 const ALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape'],
-  ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói']];
+  ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby']];
 ALIKE.forEach((grp) => grp.forEach((a) => grp.forEach((b) => {
   if (a < b && !C.LOOKALIKE.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0)) problems.push('C.LOOKALIKE no longer keeps «' + a + '» and «' + b + '» apart');
 })));
 const GROUPS = ALIKE.concat(C.LOOKALIKE);
+/* a scene (obj@rel@ref) looks like each of the two pictures it is made of, written here too */
+const parts = (k) => { const m = /^(.+)@([a-z]+)@(.+)$/.exec(k); return m ? [m[1], m[3]] : []; };
+const sceneAlike = (a, b) => parts(a).indexOf(b) >= 0 || parts(b).indexOf(a) >= 0;
+Object.keys(window.__tpPics).filter((k) => parts(k).length).forEach((k) => parts(k).forEach((p) => { if (!C.alike(k, p)) problems.push('the scene ' + k + ' is not kept from ' + p + ', which it shows'); }));
+/* a contrast a lesson teaches is never kept apart: the open and the closed door, the water and asking leave to drink,
+   eating and asking leave to eat, one thing placed two ways */
+[["eipe'a", 'okẽ'], ['y', 'ikatu-y'], ['karu', 'ikatu-karu'], ['ikatu-y', 'ikatu-karu'], ['jagua@near@mborevi', 'jagua@far@mborevi'], ['aranduka@on@apyka', 'mbarakaja@under@apyka']].forEach(([a, b]) => {
+  if (C.alike(a, b) || GROUPS.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0)) problems.push('«' + a + '» and «' + b + '», a contrast a lesson teaches, are kept apart as look-alikes');
+});
 nights.forEach((s) => {
   const words = (s.data.words || []).map(C.word);
   words.forEach((w, r) => {
     ['', 'a', 'b', 'c'].forEach((salt) => {
       const keys = [w].concat(C.distractors(w, s.grade, s.unit, 3, s.id + r + salt, s.night)).map((o) => o.picKey);
       GROUPS.forEach((grp) => { if (keys.filter((k) => grp.indexOf(k) >= 0).length > 1) problems.push(s.id + ' round ' + (r + 1) + ': look-alike pictures together: ' + keys.join(', ')); });
+      keys.forEach((a, x) => keys.forEach((b, y) => { if (x < y && sceneAlike(a, b)) problems.push(s.id + ' round ' + (r + 1) + ': a scene beside a picture it shows: ' + a + ', ' + b); }));
     });
     const opts = [w].concat(C.distractors(w, s.grade, s.unit, 2, s.id + r, s.night));
     const keys = opts.map((o) => o.picKey);
