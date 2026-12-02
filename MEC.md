@@ -425,7 +425,8 @@ it, «Emohenda umi ta'ãnga» («Ordená los dibujos»), went through the proces
 and three independent checks (spelling and syllables; meaning and grammar; usage and attestation). Found in published
 sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» for «primero», as in the app's own «Ehendu raẽ»
 («Escuchá primero»); and the MEC's own frame for putting cards in order, «Emohenda jey umi kuatia'atã'i tysýipe…»
-(a bilingual 5.º grado guide), here without «jey» («otra vez»). The title as a whole is not attested.
+(a bilingual 5.º grado guide), here without «jey» («otra vez»). The title as a whole is not attested. The record is
+`docs/strings6-check.json`, with the other short strings checked in the same round.
 
 **Still open, for a Guarani teacher:**
 
