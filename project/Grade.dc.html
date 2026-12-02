@@ -53,10 +53,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <sc-for list="{{ groups }}" as="grp" hint-placeholder-count="4">
 <div role="group" aria-label="{{ grp.aria }}" style="display: flex; flex-direction: column; gap: 3px">
-<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #CFC6FF">{{ grp.title }}</div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.1; color: #CFC6FF">{{ grp.title }}</div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="3">
-<button type="button" onClick="{{ it.pick }}" aria-pressed="{{ it.pressed }}" aria-label="{{ it.aria }}" style="height: 72px; box-sizing: border-box; padding: 4px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: {{ it.border }}; background: {{ it.bg }}; box-shadow: {{ it.shadow }}; color: {{ it.ink }}">
+<button type="button" onClick="{{ it.pick }}" aria-pressed="{{ it.pressed }}" aria-label="{{ it.aria }}" style="height: 68px; box-sizing: border-box; padding: 2px 4px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: {{ it.border }}; background: {{ it.bg }}; box-shadow: {{ it.shadow }}; color: {{ it.ink }}">
 <svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true">
 <circle cx="50" cy="50" r="48" fill="#1E1460" opacity="{{ it.discO }}"/>
 <path d="{{ it.fig.outline }}" fill="none" stroke="#B9A6FF" stroke-width="3" stroke-dasharray="5 5" stroke-linejoin="round" opacity="0.6"/>
