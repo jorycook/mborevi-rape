@@ -289,7 +289,7 @@ tools/art/        draws the word pictures and the scenes (pics.js writes project
                   moves and joins their shapes)
 voces/            the listening page and its clips
 docs/
-  screens/        screenshots of the app
+  screens/        screenshots of the app as it was on 18 November 2026 (older than the app: 1.º grado had 7 units)
   mec-check.json  claim-by-claim check against the Priorización curricular 2021
   guarani-audit.json  review of every Guarani string in the app
   unit5-check.json  how the Guarani of 1.º grado's unit «Ikatúpa?» (unit 5 then, unit 6 now) was drafted and checked
@@ -426,7 +426,12 @@ node tests/test-clips.js
 
 `test-clips.js` decodes every clip of every sound file (and of the listening page) with the Web Audio API in Chromium,
 and checks each clip's length against the one written beside it, so that a clip damaged on its way into a file never
-ships. It needs Playwright's Chromium, as the tools in `tools/render/` do, but no server.
+ships. It needs Playwright's Chromium, as the tools in `tools/render/` do, but no server. Playwright is not in the
+repository (there is no `package.json`); from its root, this gets it, and the Chromium it drives:
+
+```bash
+npm install --no-save playwright@1.63.0 && npx playwright install chromium
+```
 
 ## Previewing locally
 
@@ -439,8 +444,9 @@ python3 -m http.server 8766
 - http://127.0.0.1:8766/ is the whole app, as on the public site.
 - http://127.0.0.1:8766/runtime/board.html?b=Meet.dc.html is one board on its own.
 
-The screenshot tools in `tools/render/` use Playwright, open the boards with this project's runtime, and write to
-`render/`:
+The screenshot tools in `tools/render/` use Playwright (see [Tests](#tests) for how to get it), open the boards with
+this project's runtime, and write to `render/`. Their Python helpers, `parity_diff.py` and `site_icons.py`, need Pillow
+(`pip install pillow`).
 
 - `node tools/render/render-one.js Home.dc.html` takes a screenshot of one board.
 - `node tools/render/overflow.js` reports anything a board clips; then, in two phone windows smaller than the drawing

@@ -77,11 +77,12 @@ The Priorización curricular 2021 agrees:
   planning guide puts the vowels in 1.º grado: «Las vocales orales» (week 4, p. 52) and «Las vocales nasales» (week 12,
   p. 54). From 2.º grado the L2 track reads and writes too.
 - Every track trains all four abilities, as the Programa lists them for each proposal (pp. 28, 30, 31). In particular
-  the L1 track, which reads and writes from 1.º grado, also speaks: it says the dialogues of the units that have them
-  («Ikatúpa?» in 1.º grado, «Aikotevẽ», «Pundie» and «Moõpa?» in 2.º grado). It listens in each night's first game,
-  in the sky story, in putting the story's pictures in order and in finding where things are («Moõpa?»); the
-  listening games for single words are left to the other tracks, since a child who speaks Guarani at home already
-  knows those words by ear.
+  the L1 track, which reads and writes from 1.º grado, also speaks: it says the dialogues and lines of the units that
+  have them («Maitei», the presentation lines of «Che rogaygua», «Ikatúpa?» and the last night of «Papapy» in 1.º
+  grado; «Aikotevẽ», «Pundie» and «Moõpa?» in 2.º grado). It listens in each night's first game, in the sky story, in
+  putting the story's pictures in order and in finding where things are («Moõpa?»). Apart from 1.º grado's first unit
+  («Maitei»), which every track plays by ear, with its listening games, the listening games for single words are left
+  to the other tracks, since a child who speaks Guarani at home already knows those words by ear.
 
 ### Who decides the track
 
@@ -313,6 +314,10 @@ truth; usage, with a search for published uses), a settle step and a re-check. O
   read, with no «Ehendu». A speaker should confirm that the clips of óga, mbo'ehára and Jajotopáta carry the stress
   where the tilde says, and the nasal vowels of mokõi, morotĩ and Iporã.
 - «Las mayúsculas» (week 20) has no night yet.
+- The tip of «Palabras para practicar» on the nasal mark says «La tilde nasal (~)…», while the unit's rule, the letter
+  game and the grown-ups' screen call ~ the «marca nasal» and keep «tilde» for ´ (the MEC's «la tilde y la marca de
+  nasalidad»). Its record in `docs/strings6-check.json` rests on a letter-game rule that said «la tilde (~)», which now
+  says «la marca nasal (~)». The tip is a checked string: it stays as it is until the team decides.
 
 ## Added: instructions and places in 2.º grado
 
