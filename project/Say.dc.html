@@ -153,11 +153,14 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Say it aloud with Mborevi'i: the night's phrases (say), or else its words, one line at a time. By ear (a child who
-   does not read yet) the words are only those that can be heard; on a night where none can, the unit's words with
-   tonight's pictures that can («Che akã» for «akã»), else any of the unit's words that can (the grade's sound file has
-   them). By ear a dialogue keeps only its lines that can be heard (the words instead, when none of the child's own
-   is left). In a dialogue the child says only their own lines; the other's line is said by Mborevi'i (his card is his
-   speech bubble), the teacher or a friend (their picture, «La maestra dice:», «Tu amiga dice:»), with no microphone.
+   does not read yet) the words are only those that can be heard, and a dialogue keeps only its lines that can be
+   heard (the words instead, when none of the child's own is left). Where fewer than two of tonight's lines can be
+   heard (their clips held), more words that can be heard come after them, up to three lines (fill, below): those
+   with one of tonight's pictures («Che akã» for «akã»), then those of the nights already played, the latest first;
+   never one of a later night but for its picture, and the unit's words only where nothing met before can be heard
+   (the grade's very first night). In a dialogue the child says only their own lines; the other's line is said by
+   Mborevi'i (his card is his speech bubble), the teacher or a friend (their picture, «La maestra dice:», «Tu amiga
+   dice:»), with no microphone.
    In the app every line plays by itself a moment after it comes in: the other's line, or the model of the child's
    own line; «Ehendu» plays it again, and is there only for a line that has a clip while the voice is on (its place
    stays). While it plays the line is marked, the speaker's bars move and Mborevi'i talks (not over the teacher's or
@@ -223,32 +226,54 @@ const C = window.tpCourse;
 const key = (s ? s.id : '') + '|' + !!oral;
 if (this.linesKey === key) return this.linesList;
 const data = (s && s.data) || {};
+const item = (x) => ({ gn: x.gn, es: x.es, by: '', pic: x.pic, hasPic: x.pic.has, picSize: '120' });
 /* by ear, the dialogue's lines that can be heard: a line with no clip would be one the child cannot read; a dialogue
    left with none of the child's own lines would have nothing to say, so the words come instead */
 const say = (data.say || []).filter((p) => !oral || C.voiced({ gn: p.gn }));
-let list;
+let list, have;
 if (say.length && (!oral || say.some((p) => !WHO[p.who]))) {
 list = say.map((p) => { const by = WHO[p.who] ? p.who : ''; const pk = by ? WHO[by].pic : ''; return { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96' }; });
+have = say.map((p) => ({ gn: p.gn, picKey: '' }));
 } else {
 let words = (data.words || []).map((w) => C.word(w));
-if (oral && s) {
-const heard = words.filter((w) => C.voiced(w));
-if (heard.length) words = heard;
-else {
-const pics = {};
-words.forEach((w) => { pics[w.picKey] = 1; });
-const seen = {};
-const unit = C.unitWords(s.grade, s.unit).map((w) => C.word(w)).filter((w) => C.voiced(w) && !seen[w.gn] && (seen[w.gn] = 1));
-const same = unit.filter((w) => pics[w.picKey]);
-if (same.length) words = same;
-else if (unit.length) words = unit;
+if (oral && s) words = words.filter((w) => C.voiced(w));
+list = words.map(item);
+have = words;
 }
-}
-list = words.map((x) => ({ gn: x.gn, es: x.es, by: '', pic: x.pic, hasPic: x.pic.has, picSize: '120' }));
-}
+/* by ear, fewer than two lines that can be heard: more words to say, which can be heard (see fill) */
+if (oral && s && list.length < 2) list = list.concat(this.fill(s, have).map(item));
 this.linesKey = key;
 this.linesList = list;
 return list;
+}
+/* By ear, on a night where fewer than two of tonight's lines can be heard (their clips held), after them: the words
+   that can be heard showing one of tonight's pictures (tonight's own, then the unit's: «Che akã» for «akã», also from
+   a later night, the same picture), then the words of the nights the child has already been through (this unit's
+   earlier nights, then the grade's earlier units, the latest night first), never two lines of the same text or the
+   same picture, three lines in all. A word of a later night is never taken but for its picture; only where nothing
+   the child has met can be heard (the grade's very first night) the unit's words come. No Guarani is added: each is a
+   word of the lessons, with its own clip. */
+fill(s, have) {
+const C = window.tpCourse;
+const tonight = ((s.data && s.data.words) || []).map((w) => C.word(w));
+const unit = C.unitWords(s.grade, s.unit).map((w) => C.word(w));
+const pics = {};
+tonight.forEach((w) => { pics[w.picKey] = 1; });
+const nights = C.sessions(s.grade).filter((x) => x.kind === 'night');
+const at = nights.findIndex((x) => x.id === s.id);
+const met = nights.slice(0, Math.max(0, at)).reverse().reduce((all, x) => all.concat(((x.data && x.data.words) || []).map((w) => C.word(w))), []);
+const text = {}, pic = {}, out = [];
+have.forEach((w) => { text[C.fold(w.gn)] = 1; if (w.picKey) pic[w.picKey] = 1; });
+const add = (w) => {
+if (have.length + out.length >= 3 || !w.gn || !C.voiced(w) || text[C.fold(w.gn)] || pic[w.picKey]) return;
+text[C.fold(w.gn)] = 1;
+pic[w.picKey] = 1;
+out.push(w);
+};
+tonight.concat(unit).filter((w) => pics[w.picKey]).forEach(add);
+met.forEach(add);
+if (!have.length && !out.length) unit.forEach(add);
+return out;
 }
 /* listening ends (by itself, or at a second tap): a chime and «Iporãite!», said as well as written */
 praise() { this.beep('right'); window.tpCourse.say(window.tpCourse.VOICE.good); }

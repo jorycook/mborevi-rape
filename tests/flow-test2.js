@@ -59,7 +59,8 @@ play('L1', 'g1', 'g1u04n3', 'build');
 play('BI', 'g1', 'g1u06n2', 'build');
 play('L2', 'g1', 'g1u01n1', 'say');
 play('L2', 'g1', 'g1u03n1', 'say');
-/* by ear, a night with no word heard: the unit's words with the night's pictures */
+/* by ear, a night with one word heard (the others held): that word, then words heard with the night's pictures or met
+   on the nights before */
 play('L2', 'g1', 'g1u04n1', 'say');
 play('L2', 'g1', 'g1u08n3', 'story');
 /* the puso night by ear has one word heard: the same picture twice; read, a picture and its word */

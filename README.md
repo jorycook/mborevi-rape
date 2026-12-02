@@ -56,22 +56,27 @@ night. Each unit ends with its big star, a quiz.
   came keeps the game played and still has its story; a night played through stays done.
   The step before the story that asks «¿Qué va a pasar?» over its first picture is left out for now: predicting,
   questions about who and where, and new stories per grade are not in the app yet ([MEC.md](MEC.md)).
-- **Every word is heard.** Each card, line, story page and round to hear plays its word by itself, with a listen
-  button to hear it again; a round to read says its word once it is answered. A quick tap does not skip it: a right
-  answer tapped before its word was heard says the word first, and a word that comes due while the phone is put away
-  waits until it is back. A word that comes due before its grade's voice file has arrived (a slow line) waits for it,
-  9 s at most, then shows written, and still plays when the file comes if the screen still shows it; a tap on the
-  speaker meanwhile does the same. A word with no voice clip yet is never asked by ear: the listening games, the
-  speaking game and the letter game choose among the words that have one (`window.__tpVoiced`, written from the clip
-  files by `tools/audio/voiced.js`), and a dialogue by ear keeps only its lines that have one; the speaking, building
-  and letter games show their listen button only on a line or word that has one and while the voice is on (the letter
-  game played by ear crosses it out instead), and the building game never writes a word before it is built. No
-  speaker looks live where nothing can play: in the night's first game and the story, a word or page with no clip at
-  all (story pages 3 and 5 for now) gets the crossed-out speaker of the voice turned off, which says «Sin voz
-  todavía» (a tap writes the word in Mborevi'i's bubble; a grown-up reads the page aloud), and so does the catch game
-  where it is kept from before on a night with fewer than two words heard; a word or page whose clip is only on its
-  way (a slow line) keeps its speaker, and plays when it comes. `tests/unvoiced.json` lists the words of nights played
-  by ear that still have none (held clips that a Guarani speaker has to approve).
+- **Every word is heard.** Each card, line, story page and round to hear plays its word by itself, with a listen button
+  to hear it again; a round to read says its word once it is answered. A quick tap does not skip it: a right answer
+  tapped before its word was heard says the word first, and a word that comes due while the phone is put away waits
+  until it is back. A word that comes due before its grade's voice file has arrived (a slow line) waits for it, 9 s at
+  most, then shows written, and still plays when the file comes if the screen still shows it; a tap on the speaker
+  meanwhile does the same. A word with no voice clip yet is never asked by ear: the listening games, the speaking game
+  and the letter game choose among the words that have one (`window.__tpVoiced`, written from the clip files by
+  `tools/audio/voiced.js`), and a dialogue by ear keeps only its lines that have one. Where fewer than two of a night's
+  lines can be heard by ear (clips held: for now «Che akã», «Japurahéi», «Kavaju ha vaka», «Akã ha tesa» and «Okẽ ha
+  ovetã»), the speaking game says those, then words that can be heard, up to three lines: first those with one of
+  tonight's pictures (the unit's «Che resa» for «tesa»), then words of the nights already played, the latest first,
+  never two of the same text or picture, and never a word met only on a later night but for its picture (the unit's
+  words only on a grade's very first night, where nothing met before can be heard). The speaking, building and letter
+  games show their listen button only on a line or word that has one and while the voice is on (the letter game played
+  by ear crosses it out instead), and the building game never writes a word before it is built. No speaker looks live
+  where nothing can play: in the night's first game and the story, a word or page with no clip at all (story pages 3 and
+  5 for now) gets the crossed-out speaker of the voice turned off, which says «Sin voz todavía» (a tap writes the word
+  in Mborevi'i's bubble; a grown-up reads the page aloud), and so does the catch game where it is kept from before on a
+  night with fewer than two words heard; a word or page whose clip is only on its way (a slow line) keeps its speaker,
+  and plays when it comes. `tests/unvoiced.json` lists the words of nights played by ear that still have none (held
+  clips that a Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
   answer is one miss, and nothing is lost. The
@@ -388,25 +393,27 @@ node tests/test-ear.js
 
 `test-ear.js` plays Pick, the big star, YesNo, Catch, Say and the letter game as the boards deal them, on every night
 heard by ear and over a few plays, and checks that every round asked by ear has a clip, that a child who does not read
-yet is never given a round to read while a word of the night can be heard, that Say's listen button shows only on a
-line with a clip, that «Upéi» does not turn off under the child's finger while a line's clip is still coming, and that
-the big star brings back one or two words of the grade's earlier units, never a picture already asked, among pictures
-of the word's own unit. It also plays the order game of the story nights as the board deals it, on every track and
-over a few plays: two rounds (three cards, then four) that differ from play to play, no two pictures alike nor three
-pages in a row in a round, the story's first and last page in a round, never dealt in the story's order; a card's
-speaker only on a page with a clip; a double tap on a wrong card is one miss, two misses make the right card ring; the
-end card's star given once (by Back on it too), and none when the game is played again. With its clips there, it
-checks what Mborevi'i says: his question once as the game opens, each page as its card goes in, and «Iporãite!» once a
-round is put together; with the voice off, each page written as its card goes in. It also plays the rounds that ask
-leave («Ikatúpa hay'u?», «Ikatúpa akaru?») as Pick, the big star and the catch game deal them, on every track: the
-same thing wished is always beside them, and YesNo never names it for them. A double tap on a wrong key of the
-building game, or on the wrong answer of ¿sí o no?, is one miss (the key that goes there rings only after a second),
-and the word built is praised with its meaning quoted. The letter game with the voice off: by ear, its speaker is
-crossed out and a tap writes the round's word in Mborevi'i's line; for a child who reads, it is not there. And on every
-night, track and game that can be opened there (also a game kept from before), with the voice on, no speaker looks
-live on a word or page that has no clip: the night's first game, the story and the catch game cross it out and say
-«Sin voz todavía», the others leave it out or never ask such a word by ear; on a slow line, one whose clip is still on
-its way keeps its speaker.
+yet is never given a round to read while a word of the night can be heard, that Say's listen button shows only on a line
+with a clip, that Say by ear, where fewer than two of tonight's lines can be heard, says those first and then words that
+can be heard, three lines at most and two wherever two already met or with tonight's pictures can be heard, never a word
+met only on a later night but for one with tonight's picture (and says exactly tonight's lines where two or more can be
+heard), that «Upéi» does not turn off under the child's finger while a line's clip is still coming, and that the big
+star brings back one or two words of the grade's earlier units, never a picture already asked, among pictures of the
+word's own unit. It also plays the order game of the story nights as the board deals it, on every track and over a few
+plays: two rounds (three cards, then four) that differ from play to play, no two pictures alike nor three pages in a row
+in a round, the story's first and last page in a round, never dealt in the story's order; a card's speaker only on a
+page with a clip; a double tap on a wrong card is one miss, two misses make the right card ring; the end card's star
+given once (by Back on it too), and none when the game is played again. With its clips there, it checks what Mborevi'i
+says: his question once as the game opens, each page as its card goes in, and «Iporãite!» once a round is put together;
+with the voice off, each page written as its card goes in. It also plays the rounds that ask leave («Ikatúpa hay'u?»,
+«Ikatúpa akaru?») as Pick, the big star and the catch game deal them, on every track: the same thing wished is always
+beside them, and YesNo never names it for them. A double tap on a wrong key of the building game, or on the wrong answer
+of ¿sí o no?, is one miss (the key that goes there rings only after a second), and the word built is praised with its
+meaning quoted. The letter game with the voice off: by ear, its speaker is crossed out and a tap writes the round's word
+in Mborevi'i's line; for a child who reads, it is not there. And on every night, track and game that can be opened there
+(also a game kept from before), with the voice on, no speaker looks live on a word or page that has no clip: the night's
+first game, the story and the catch game cross it out and say «Sin voz todavía», the others leave it out or never ask
+such a word by ear; on a slow line, one whose clip is still on its way keeps its speaker.
 
 ```bash
 node tests/test-place.js

@@ -3,7 +3,7 @@
    Pick, the big star, YesNo, Catch and Say on every night heard by ear, and Letters where the night gives it by ear,
    every track, over a few plays (salts). Pick and Say are also played on the nights the rotation gives another game
    (a game kept from before can still be opened there): where none of the night's words can be heard, Pick's rounds
-   are read, never asked by ear, and Say takes the unit's words that can be heard. The big star brings back words of
+   are read, never asked by ear, and Say adds other words that can be heard (sayRule). The big star brings back words of
    the grade's earlier units whose big star is lit: one in a grade's second unit, two from its third on, never with a
    picture already in the attempt, and the other pictures of such a question are of its own unit (so it is not the
    one picture from elsewhere among this unit's). Say's «Ehendu» shows only on a line that has a clip, on every night,
@@ -103,6 +103,57 @@ function playSay(app, s, track, byEar) {
     v = c.renderVals();
   }
   if (!n) bad(s, track, 'say', 'no line at all');
+}
+
+/* Say by ear on a night where fewer than two of tonight's lines can be heard (their clips held): tonight's lines that
+   can be heard come first, then words that can be heard, three lines at most, and two at least wherever two words
+   with one of tonight's pictures or of a night already played can be heard; never two lines of the same text or
+   picture; never a word met only on a later night, but for one with tonight's picture (the unit's words only on the
+   grade's very first night, where nothing met before can be heard). A night where two or more of tonight's lines can
+   be heard says exactly those. Written here, not taken from the board: tonight's lines are its dialogue's lines that
+   can be heard when one of them is the child's own (those of Mborevi'i, the teacher and a friend are not), else its
+   words that can be heard */
+const OTHERS = ['mborevi', "mbo'ehára", 'irũ'];
+let thin = 0;
+function sayRule(app, s, track) {
+  const lines = new B.Say({ app, act }).linesOf(s, true);
+  const gns = lines.map((x) => x.gn);
+  const data = s.data || {};
+  const said = (data.say || []).filter((p) => heard(p.gn));
+  const own = said.length && said.some((p) => OTHERS.indexOf(p.who) < 0);
+  const words = (data.words || []).map((w) => C.word(w));
+  const first = own ? said.map((p) => C.norm(p.gn)) : words.filter((w) => heard(w.gn)).map((w) => w.gn);
+  const where = 'say by ear (' + gns.join(' | ') + ')';
+  if (first.length >= 2) { if (gns.join('|') !== first.join('|')) bad(s, track, where, 'not tonight\'s ' + first.length + ' lines that can be heard: ' + first.join(' | ')); return; }
+  thin++;
+  if (gns.slice(0, first.length).join('|') !== first.join('|')) bad(s, track, where, 'tonight\'s lines that can be heard do not come first: ' + first.join(' | '));
+  if (gns.length > 3) bad(s, track, where, gns.length + ' lines, more than three');
+  /* what the grade's nights before tonight, tonight and its pictures allow */
+  const nights = C.sessions(s.grade).filter((x) => x.kind === 'night');
+  const at = nights.findIndex((x) => x.id === s.id);
+  const metText = new Set(), pics = new Set(words.map((w) => w.picKey));
+  nights.slice(0, at + 1).forEach((x) => ((x.data && x.data.words) || []).forEach((w) => metText.add(C.fold(C.word(w).gn))));
+  const unit = C.unitWords(s.grade, s.unit).map((w) => C.word(w));
+  const can = new Map();
+  nights.slice(0, at).forEach((x) => ((x.data && x.data.words) || []).forEach((w) => { const W = C.word(w); if (heard(W.gn)) can.set(W.picKey, W); }));
+  unit.concat(words).forEach((W) => { if (pics.has(W.picKey) && heard(W.gn)) can.set(W.picKey, W); });
+  const firstPics = new Set(own ? [] : words.filter((w) => heard(w.gn)).map((w) => w.picKey));
+  const more = [...can.keys()].filter((k) => !firstPics.has(k)).length;
+  if (first.length + more >= 2 && gns.length < 2) bad(s, track, where, 'one line, though ' + more + ' words already met or with tonight\'s pictures can be heard');
+  const seenText = new Set(), seenPic = new Set();
+  const byText = new Map();
+  unit.concat(...nights.map((x) => ((x.data && x.data.words) || []).map((w) => C.word(w)))).forEach((W) => byText.set(C.fold(W.gn), W));
+  const fallback = !first.length && !more;
+  lines.slice(first.length).forEach((x) => {
+    const W = byText.get(C.fold(x.gn));
+    if (!W) { bad(s, track, where, '«' + x.gn + '» is no word of the lessons'); return; }
+    if (!heard(W.gn)) bad(s, track, where, '«' + x.gn + '» has no clip');
+    if (!metText.has(C.fold(W.gn)) && !pics.has(W.picKey) && !(fallback && unit.some((u) => u.gn === W.gn))) bad(s, track, where, '«' + x.gn + '» is met only on a later night, and has none of tonight\'s pictures');
+    if (seenPic.has(W.picKey)) bad(s, track, where, 'two lines with the picture of «' + x.gn + '»');
+    seenPic.add(W.picKey);
+  });
+  lines.forEach((x) => { const t = C.fold(x.gn); if (seenText.has(t)) bad(s, track, where, '«' + x.gn + '» twice'); seenText.add(t); });
+  words.filter((w) => heard(w.gn) && !own).forEach((w) => { if (lines.slice(first.length).some((x) => byText.get(C.fold(x.gn)) && byText.get(C.fold(x.gn)).picKey === w.picKey)) bad(s, track, where, 'a line with the picture of tonight\'s «' + w.gn + '» again'); });
 }
 
 /* Letters by ear, key by key: every round asks a word that can be heard, and there are two rounds at least */
@@ -240,7 +291,7 @@ for (const g of C.ORDER()) {
           const app = C.view(st);
           if (game === 'check') return playRounds(B.Check, app, s, track, game);
           if (game === 'pick') return playRounds(B.Pick, app, s, track, game);
-          if (game === 'say') return k ? null : playSay(app, s, track, true);
+          if (game === 'say') return k ? null : (playSay(app, s, track, true), sayRule(app, s, track));
           if (game === 'letters') return playLetters(app, s, track);
           if (game === 'yesno') {
             const list = new B.YesNo({ app, act }).plan();
@@ -571,6 +622,6 @@ let crossed = 0;
   if (!crossed) problems.push('no key without a clip met: the check found nothing to check');
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out');
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
