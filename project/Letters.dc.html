@@ -162,7 +162,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    mokoi, Iporã and Iporá), and no tiles. Those nights carry their keys, rule and ask (tp-grades.js) and the subtitle
    is the night's own; the alphabet unit's are written here. On «¿Con qué letra empieza?» the Spanish under the
    picture stays hidden (its place kept) until the right key: «sol», «chipa» or «carne» would give a first letter away
-   or point to a wrong one, the c of «casa» being the Guarani k. They are questions about sound: in the app each word
+   or point to a wrong one, the c of «casa» being the Guarani k. So it does on the vowels' «¿con qué vocal empieza?»,
+   where «agua» under «y» would point to the a. They are questions about sound: in the app each word
    plays by itself as its round opens, «Ehendu» plays it again (its bars move while it plays, and Mborevi'i talks),
    and after a wrong key it comes back once «Eha'ã jey» has been said. By ear (1.º grado with Guarani as a second
    language) only the words that can be heard are asked (tpCourse.letterWords; the night's games never give this game
@@ -272,6 +273,9 @@ const mode = night.letters || 'first';
    puso night, the keys are two spellings of the word */
 const start = mode === 'start';
 const marks = mode === 'marks';
+/* the Spanish under the picture waits for the right key where it could point to a key: on «¿Con qué letra empieza?»
+   («sol», «carne») and on the vowels' «¿Con qué vocal empieza?» («agua» under «y» points to the a) */
+const hideGloss = start || mode === 'first';
 const spelt = marks || mode === 'puso';
 const words = this.wordsOf(s, mode, !!s && C.isOral(s, app.track || 'L2'));
 const n = words.length;
@@ -398,8 +402,8 @@ dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF
 dotsAria: 'Palabra ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 word: w,
-/* «¿Con qué letra empieza?»: the Spanish waits for the right key, in its place */
-glossVis: start && !right ? 'hidden' : 'visible',
+/* «¿Con qué letra empieza?» and «¿Con qué vocal empieza?»: the Spanish waits for the right key, in its place */
+glossVis: hideGloss && !right ? 'hidden' : 'visible',
 /* each word's picture comes in (a and b take turns, so that it does again at the next word) */
 picAnim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
 listen: quiet ? () => { if (!this.state.right && !this.state.finished) this.setState({ wrote: r }); } : listen,

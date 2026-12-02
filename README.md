@@ -86,9 +86,9 @@ night. Each unit ends with its big star, a quiz.
 - **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys, the rule shown
   above them (with an example that is not a word of the night) and its question. On «¿Con qué letra empieza?» the
   keys are the night's letters in their order (ch is one key) and the Spanish under the picture waits for the right
-  key, since «sol» or «carne» would point to a wrong letter; on «¿Cuál está bien escrita?» the two keys are the word
-  and its wrong spelling, in a new order each round, and a screen reader says what each has («con tilde», «sin marca
-  nasal»).
+  key, since «sol» or «carne» would point to a wrong letter (so it does on 1.º grado's «¿Con qué vocal empieza?»,
+  where «agua» under «y» would point to the a); on «¿Cuál está bien escrita?» the two keys are the word and its wrong
+  spelling, in a new order each round, and a screen reader says what each has («con tilde», «sin marca nasal»).
 - **Where things are** (2.º grado's «Moõpa?»). A card that says where something is shows it as a scene: the book on the
   chair, the cat under it, the orange in the basket, the dog beside the bed, near Mborevi'i (who stands for the one who
   speaks) or far from him. The place game, a mode of «Ehendu ha eiporavo» (`project/Pick.dc.html`), asks each card of
@@ -328,10 +328,11 @@ of home language, which must change neither the progress nor how the games playe
 four abilities, tonight's list). Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`. It prints `no problems` when all
 is well.
 `flow-test2.js` plays chosen nights and games one by one and lists any game that does not reach its end. It also
-plays 2.º grado's letter nights round by round, over a few plays, as the board deals them: the night's keys in their
-order, the right key the word's first letter (ch is one), the Spanish that waits for it, the ring after two misses,
-and on «¿Cuál está bien escrita?» exactly the word and its wrong spelling, each said with its marks; after the right
-key, Mborevi'i's praise with the word's meaning quoted («¡Muy bien! «Ayudame».», never as his own words).
+plays 2.º grado's letter nights, and 1.º grado's vowels, round by round, over a few plays, as the board deals them:
+the night's keys in their order, the right key the word's first letter (ch is one; ó is o), the Spanish that waits for
+it (shown nowhere and said by no label before it), the ring after two misses, and on «¿Cuál está bien escrita?»
+exactly the word and its wrong spelling, each said with its marks; after the right key, Mborevi'i's praise with the
+word's meaning quoted («¡Muy bien! «Ayudame».», never as his own words).
 
 ```bash
 node tests/runlogic.js project/Home.dc.html

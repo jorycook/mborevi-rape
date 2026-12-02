@@ -93,12 +93,20 @@ play('L1', 'g2', 'g2u04n3', 'letters');
    night's keys in their order and they are the keys, the space is the first letter and the right key is that letter
    (ch is one), and the Spanish under the picture waits for it; «¿Cuál está bien escrita?» offers exactly the word
    and its wrong spelling, each said with the marks that tell them apart, with no tiles, and the right key is the
-   word, not always on the same side. Every word is asked once a play; the misses come first, and after two the right
-   key rings. */
+   word, not always on the same side. 1.º grado's vowels («¿Con qué vocal empieza?», whose keys, title and question
+   the board writes itself) the same as «¿Con qué letra empieza?»: the six vowels, the space the first letter, the
+   right key its vowel (ó is o), and the Spanish waits for it too («agua» under «y» would point to the a). Every word
+   is asked once a play (by ear, every word that can be heard); the misses come first, and after two the right key
+   rings. */
 const ACUTE = /[áéíóúýÁÉÍÓÚÝ]/, NASAL = /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/;
+const VOWELS = { keys: ['a', 'e', 'i', 'o', 'u', 'y'], es: 'Las vocales', ask: '¿Con qué vocal empieza?' };
 const Letters = load('Letters');
 function letterRounds(track, grade, id) {
-  const s = C.session(id), n = s.data;
+  const s = C.session(id);
+  /* the vowels' night carries no keys, title nor question of its own (the board writes them) */
+  const n = s.data.keys ? s.data : Object.assign({}, s.data, { keys: VOWELS.keys, es: VOWELS.es, ask: VOWELS.ask, rule: { gn: '' } });
+  const vowels = n.letters === 'first';
+  const asks = C.letterWords(s, C.isOral(s, track)).length;
   const sides = new Set();
   ['', 'a', 'b', 'c'].forEach((salt) => {
     window.__tpSalt = salt;
@@ -112,11 +120,16 @@ function letterRounds(track, grade, id) {
       const strip = v.strip.map((x) => x.t), keys = v.keys.map((k) => k.t);
       if (strip.join(' ') !== n.keys.join(' ') || v.subtitle !== n.es || v.ask !== n.ask || v.rule.gn !== n.rule.gn) problems.push(where + ': the strip, title, ask or rule are not the night\'s: ' + strip.join(' ') + ' | ' + v.subtitle + ' | ' + v.ask);
       let want;
-      if (n.letters === 'start') {
+      if (n.letters === 'start' || vowels) {
         want = (C.letters(w.gn)[0] || '').toLowerCase();
+        if (vowels) want = want.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         if (keys.join(' ') !== n.keys.join(' ')) problems.push(where + ': the keys are ' + keys.join(' ') + ', not the night\'s');
         if (!v.tilesMode || v.tiles[0].t !== '' || v.tiles.slice(1).some((x) => !x.t)) problems.push(where + ': the space is not the first letter: ' + v.tiles.map((x) => x.t || '_').join(''));
         if (v.glossVis !== 'hidden') problems.push(where + ': the Spanish «' + w.es + '» shows before the right key');
+        /* nor does a screen reader hear it before then: not in the status line, the tiles, the speaker nor a key */
+        const heardAs = [v.say.gn, v.say.es, v.tilesAria, v.listenAria, v.dotsAria].concat(v.keys.map((k) => k.aria)).join(' | ');
+        const gloss = new RegExp('(^|[^\\p{L}])' + w.es.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'iu');
+        if (gloss.test(heardAs)) problems.push(where + ': the Spanish «' + w.es + '» is said before the right key: ' + heardAs);
       } else {
         want = w.gn;
         sides.add(keys.indexOf(w.gn));
@@ -136,18 +149,19 @@ function letterRounds(track, grade, id) {
       if (right >= 0) v.keys[right].tap();
       v = c.renderVals();
       if (!c.state.right) problems.push(where + ': «' + want + '» is not the right key');
-      if (v.glossVis !== 'visible' || (n.letters === 'start' && v.tiles[0].t !== C.letters(w.gn)[0])) problems.push(where + ': after the right key, the Spanish or the letter does not show');
+      if (v.glossVis !== 'visible' || ((n.letters === 'start' || vowels) && v.tiles[0].t !== C.letters(w.gn)[0])) problems.push(where + ': after the right key, the Spanish or the letter does not show');
       /* Mborevi'i praises, then gives the word's meaning quoted: bare, «Ayudame» or «¡Nos vemos!» would be his words */
       if (v.say.es !== '¡Muy bien! «' + w.es + '».') problems.push(where + ': after the right key Mborevi\'i says «' + v.say.es + '», not the meaning quoted');
       flush(); v = c.renderVals();
     }
-    if (!v.finished || asked.length !== n.words.length || new Set(asked).size !== asked.length) problems.push(track + ' ' + id + ' salt «' + salt + '»: asked ' + asked.join(', ') + (v.finished ? '' : ' and did not finish'));
+    if (!v.finished || asked.length !== (vowels ? asks : n.words.length) || !asked.length || new Set(asked).size !== asked.length) problems.push(track + ' ' + id + ' salt «' + salt + '»: asked ' + asked.join(', ') + (v.finished ? '' : ' and did not finish'));
   });
   if (n.letters === 'marks' && sides.size < 2) problems.push(track + ' ' + id + ': the right spelling is always on the same side');
   window.__tpSalt = '';
   console.log(track, id, 'Letters round by round (' + n.letters + '): checked');
 }
 ['L1', 'L2', 'BI'].forEach((t) => ['g2u04n1', 'g2u04n2', 'g2u04n3'].forEach((id) => letterRounds(t, 'g2', id)));
+['L1', 'L2', 'BI'].forEach((t) => letterRounds(t, 'g1', 'g1u02n1'));
 /* 2.º grado unit 5 («Moõpa?»), every step before it done (C.sample): the place game on each night (night 2's card
    with no voice is read), its scene cards met, a dialogue */
 play('L2', 'g2', 'g2u05n1', 'place');
