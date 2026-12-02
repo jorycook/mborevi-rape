@@ -438,9 +438,11 @@ this.beep('right');
 const all = now.placed.concat([k]);
 const done = all.length === n;
 this.setState({ placed: all, miss: 0, bad: -1, oops: false, yay: 0, done, said: false, on: -1 });
-/* its page now (the story told again in order); a page with no clip: «Iporãite!» */
+/* its page now (the story told again in order); a page with no clip: «Iporãite!». With the voice off the page is
+   written below instead, for a grown-up to read aloud (C.listen writes it when nothing can play) */
 let played = false;
 if (hearable(p)) played = hear(p);
+else if (app.voice === false) hear(p);
 else {
 C.say(C.VOICE.good);
 const y = ++this.yays;

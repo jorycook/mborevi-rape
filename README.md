@@ -51,9 +51,9 @@ night. Each unit ends with its big star, a quiz.
   Mborevi'i standing in the same place). Mborevi'i asks the question as it opens, with the instruction («Emohenda umi
   ta'ãnga») written under it; each card's speaker plays its page, only on a page with a clip (pages 3 and 5 have none
   yet: their speaker's place stays empty); a tap on the card that comes next flies it into the next numbered slot and
-  reads its page, so that the story is told again in order; a round put together ends with Mborevi'i's «Iporãite!». A
-  night half played before the game came keeps the game played and still has its story; a night played through stays
-  done.
+  reads its page (with the voice off, writes it under the cards, for a grown-up to read aloud), so that the story is
+  told again in order; a round put together ends with Mborevi'i's «Iporãite!». A night half played before the game
+  came keeps the game played and still has its story; a night played through stays done.
   The step before the story that asks «¿Qué va a pasar?» over its first picture is left out for now: predicting,
   questions about who and where, and new stories per grade are not in the app yet ([MEC.md](MEC.md)).
 - **Every word is heard.** Each card, line, story page and round to hear plays its word by itself, with a listen
@@ -378,7 +378,7 @@ pages in a row in a round, the story's first and last page in a round, never dea
 speaker only on a page with a clip; a double tap on a wrong card is one miss, two misses make the right card ring; the
 end card's star given once (by Back on it too), and none when the game is played again. With its clips there, it
 checks what Mborevi'i says: his question once as the game opens, each page as its card goes in, and «Iporãite!» once a
-round is put together.
+round is put together; with the voice off, each page written as its card goes in.
 
 ```bash
 node tests/test-place.js

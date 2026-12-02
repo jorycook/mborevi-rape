@@ -8,10 +8,11 @@
    picture already in the attempt, and the other pictures of such a question are of its own unit (so it is not the
    one picture from elsewhere among this unit's). Say's «Ehendu» shows only on a line that has a clip, on every night,
    and «Upéi» does not go from working to waiting while a line's clip is still on its way. The order game of the story
-   nights is played too, on every track (playOrder, below: a card's speaker only on a page with a clip), and once with
-   its clips there (what Mborevi'i says, in order). Fails on a round that asks a word with no clip, on a round to read
-   where a word could be heard, on a game with no round at all, on a big star that does not mix as it should, and on
-   an order game that does not deal, say or end as it should. */
+   nights is played too, on every track (playOrder, below: a card's speaker only on a page with a clip), once with its
+   clips there (what Mborevi'i says, in order) and once with the voice off (each page written as its card goes in).
+   Fails on a round that asks a word with no clip, on a round to read where a word could be heard, on a game with no
+   round at all, on a big star that does not mix as it should, and on an order game that does not deal, say or end as
+   it should. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -304,6 +305,38 @@ for (const g of C.ORDER()) {
   if (!c.renderVals().finished) problems.push('order game with its clips: not finished after its rounds');
   c.componentWillUnmount();
   timers.length = 0;
+  Object.assign(S, was);
+}
+
+/* The order game with the voice off: no speaker, no clip asked, and each card put in its place writes its page below,
+   for a grown-up to read aloud (with the voice on, a page with no clip says «Iporãite!» instead) */
+{
+  const S = window.tpSound, was = { has: S.has, coming: S.coming, play: S.play, ms: S.ms };
+  const played = [];
+  S.has = () => false; S.coming = () => false; S.play = (k) => { played.push(k); return false; }; S.ms = () => 0;
+  window.__tpSalt = 'order-quiet';
+  const s = C.session('preu06n3');
+  const st = Object.assign(C.sample('pre', 'L2', C.sessions('pre').findIndex((x) => x.id === s.id)), { cur: s.id, game: 'order', voice: false });
+  st.done[s.id] = { meet: 1, story: 1 };
+  const c = new B.Order({ app: C.view(st), act });
+  c.componentDidMount();
+  flush();
+  const P = c.plan();
+  P.rounds.forEach((list, r) => {
+    if (c.renderVals().cards.some((x) => x.ear.vis !== 'hidden')) problems.push('order game, voice off: a speaker shows in round ' + (r + 1));
+    list.forEach((p) => {
+      now += 1000;
+      c.renderVals().cards[P.decks[r].indexOf(p)].pick();
+      const line = c.renderVals().line;
+      if (!line.page || line.gn !== C.norm(P.pages[p].gn)) problems.push('order game, voice off: page ' + (p + 1) + ' put in its place shows «' + line.gn + '», not the page written');
+    });
+    flush();
+  });
+  if (played.some((k) => /^s:/.test(k))) problems.push('order game, voice off: a page\'s clip was asked for: ' + played.join(', '));
+  if (!c.renderVals().finished) problems.push('order game, voice off: not finished after its rounds');
+  c.componentWillUnmount();
+  timers.length = 0;
+  window.__tpSalt = '';
   Object.assign(S, was);
 }
 
