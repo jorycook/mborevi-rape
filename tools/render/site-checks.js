@@ -1465,8 +1465,15 @@ async function pagesLike() {
     check('with the voice off, a word due while its grade\'s voice file is still coming shows at once, without waiting for it', off.coming && off.words.length >= 1, JSON.stringify(off));
     await p.unroute('**/project/tp-sound-pre.js*');
     /* Build and Letters too: a round's word whose grade's file comes after the 9 s the voice waits for it shows written
-       meanwhile (Letters: no word, its letter is the question), and plays when the file comes */
-    for (const [g, id, game] of [['g2', 'g2u01n1', 'build'], ['g1', 'g1u02n1', 'letters']]) {
+       meanwhile (Letters: no word, its letter is the question), and plays when the file comes. Build deals its words
+       in a new order at every play, so it is opened on a 2.º grado night whose words to build all have a clip (a held
+       one, as jagua in the first night, stays written and plays nothing) */
+    const buildNight = await p.evaluate(() => {
+      const C = window.tpCourse;
+      const s = C.sessions('g2').find((x) => { const ws = ((x.data || {}).words || []).filter((w) => w.syl && w.syl.length > 1); return x.kind === 'night' && x.ready && ws.length >= 2 && ws.every((w) => C.voiced(w)); });
+      return s ? s.id : 'g2u01n1';
+    });
+    for (const [g, id, game] of [['g2', buildNight, 'build'], ['g1', 'g1u02n1', 'letters']]) {
       await p.evaluate(({ g, id }) => { localStorage.clear(); const C = window.tpCourse; const s = C.sample(g, 'L2', C.sessions(g).findIndex((x) => x.id === id)); s.home = g; C.store(s); }, { g, id });
       let free; const late = new Promise((ok) => { free = ok; });
       await p.route(`**/project/tp-sound-${g}.js*`, async (route) => { await late; route.continue().catch(() => {}); });
