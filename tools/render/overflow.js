@@ -198,9 +198,12 @@ const U6 = [
     for (let k = 0; k < 4 && !(await u.finished()); k++) { await u.next(); if (await u.has('Empezar a decirlo')) { await u.mic('Empezar a decirlo'); await u.mic('Terminé de decirlo'); } }
     await u.look('end');
   }],
-  /* the tongue twister: its first round, a run under way (the count-in, then the groups lit), its end card */
+  /* the tongue twister: its first round, a run under way (the count-in, then the groups lit), its end card. With the
+     voice on, the first round's model plays by itself and «Upéi» waits for it (a run stopped half way does not count
+     for it): the run starts once the model has played, as a child who listens first */
   ['Twister', 'g2u06n2', 'twister', async (u) => {
     await u.look('round 1');
+    await u.heard();
     await u.mic('Decilo con las luces', 1600); await u.look('a run');
     await u.mic('Parar');
     for (let k = 0; k < 4 && !(await u.finished()); k++) await u.next();
@@ -267,6 +270,8 @@ async function unit6(b) {
           },
           /* «Upéi» (a link in the games, a button in the first game) */
           next: async (ms) => { await p.locator('#frame a:has-text("Upéi"), #frame button:has-text("Upéi")').first().click(); await wait(ms || 700); },
+          /* «Upéi» on: at once, or once what it waits for has played (a first round's model, with the voice on) */
+          heard: () => p.waitForSelector('#frame a:has-text("Upéi"):not([aria-disabled="true"]), #frame button:has-text("Upéi"):not([aria-disabled="true"])', { timeout: 20000 }),
           mic: async (label, ms) => { await button(label).first().click(); await wait(ms || 500); },
           has: async (label) => (await button(label).count()) > 0,
           finished: async () => (await p.locator('#frame a:has-text("Jaha!"), #frame button:has-text("Jaha!")').count()) > 0,
