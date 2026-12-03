@@ -406,7 +406,10 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 9. the share tags and the files they point at
+  // 9. the share tags and the files they point at; the share picture (site/og.png, which site-images.js draws) names
+  //    what can be played as the lessons have it, as index.html's two descriptions do (test-boards.js): each grade
+  //    written in full by name, a grade written in part as «Parte de» it. Its address has a version (?v=), changed with
+  //    each new picture: a messaging app keeps a link's picture by its address
   {
     const ctx = await b.newContext(); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' });
@@ -421,6 +424,14 @@ async function pagesLike() {
     const man = await (await p.request.get(BASE + 'manifest.webmanifest')).json();
     for (const i of man.icons) { const r = await p.request.get(BASE + i.src); got.push(r.status() + ' ' + i.src); }
     check('share tags and icons: every file is there', got.every((g) => g.startsWith('200')) && tags.card === 'summary_large_image' && tags.locale === 'es_PY' && /^https:\/\//.test(tags.image), got.join(', '));
+    const chips = (/<div class="chips">([\s\S]*?)<\/div>/.exec(fs.readFileSync(path.join(ROOT, 'tools', 'render', 'site-images.js'), 'utf8')) || [])[1] || '';
+    const drawn = [...chips.matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1]);
+    const written = await p.evaluate(() => { const C = window.tpCourse; return C.ORDER().map((g) => { const w = C.writtenUnits(g), label = C.meta(g).label;
+      return !w.now.length ? '' : w.soon.length ? 'Parte de ' + label : label; }).filter(Boolean); });
+    const pic = await p.request.get(local(tags.image));
+    const same = pic.ok() && Buffer.compare(await pic.body(), fs.readFileSync(path.join(ROOT, 'site', 'og.png'))) === 0;
+    check('the share picture names what can be played, as the lessons have it, and its address (site/og.png) has a version', drawn.length > 0 && drawn.join(' · ') === written.join(' · ') && /^https:\/\/[^?#]*\/site\/og\.png\?(.*&)?v=[^&#]+/.test(tags.image) && same,
+      `picture: ${drawn.join(' · ')} | lessons: ${written.join(' · ')} | ${tags.image.replace(/^.*\//, '')}`);
     await ctx.close();
   }
 
