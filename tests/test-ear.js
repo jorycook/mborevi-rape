@@ -680,7 +680,8 @@ let crossed = 0;
      round has a clip, the cue's word is not written, and as the round opens the cue plays, then each card is named,
      left to right, its border lit while its name plays and its word still hidden; the right card plays the cue and
      the word found again. With the voice off: every card's word written from the start, nothing named, the speaker
-     crossed out, and a tap on it writes the cue in Mborevi'i's bubble.
+     crossed out, a tap on it writes the cue in Mborevi'i's bubble, and each round opens asking to read («Emoñe'ẽ» ·
+     «Leé: ¿qué dice?»), not to listen to a voice that is off («Ehendu» · «Escuchá: ¿qué dice Mborevi'i?»).
    - The big star (Check) on every track, over a few attempts: its questions mixed as checkMix says, a rhyme heard on
      every track (the cue, then the three cards named), its words written with the voice off and nothing named; a line
      question read where its line has no clip (today, every line), and with line clips (simulated) heard or read by a
@@ -728,6 +729,8 @@ let rhymes = 0, texts6 = 0;
           const words = [R.cue].concat(R.options);
           words.forEach((w) => { if (!heard(w.gn)) bad(s, track, where, 'round ' + (r + 1) + ' shows «' + w.gn + '», which has no clip to be named with'); });
           if (v.cue.wordOn === ear) bad(s, track, where, 'round ' + (r + 1) + ': the cue\'s word is ' + (ear ? '' : 'not ') + 'written');
+          const ask = quiet ? "Emoñe'ẽ · Leé: ¿qué dice?" : "Ehendu · Escuchá: ¿qué dice Mborevi'i?";
+          if (v.say.gn + ' · ' + v.say.es !== ask) bad(s, track, where, 'round ' + (r + 1) + ' opens with «' + v.say.gn + ' · ' + v.say.es + '», not «' + ask + '»');
           if (quiet) {
             /* the voice off: every word written, nothing named, the speaker crossed out and writing the cue */
             run(4000);
@@ -853,6 +856,41 @@ let rhymes = 0, texts6 = 0;
   Object.assign(S, was);
   window.__tpSalt = '';
   if (!rhymes || !texts6) problems.push('unit 6: nothing played (' + rhymes + ' rhyme rounds, ' + texts6 + ' big-star questions)');
+}
+
+/* The rhyme game's wrong cards over many plays, as Pick deals them (tpCourse.rhymeRounds):
+   - beside a right word that begins with a vowel (apyka, aranduka, ype), the wrong cards begin with that vowel too (its
+     marks set aside: a-, á-, ã-) wherever the grade has such words left to deal, as they begin with mb- beside
+     mbujape, so that the start of a word never gives the answer away;
+   - one picture never shows under two names in one play (the glass, «y» in one round and «Hay'use» in another): a
+     round deals no wrong card with a picture an earlier round of the play showed. */
+let foilRounds = 0;
+{
+  const s = C.session('g2u06n1');
+  const first = (w) => C.fold(w.gn).normalize('NFD').charAt(0);
+  let vowelRights = 0;
+  for (let k = 0; k < 1500; k++) {
+    const salt = 'foils' + k;
+    const rounds = C.rhymeRounds(s, 'L2', salt);
+    const shown = {}, names = {};
+    rounds.forEach((r, i) => {
+      const where = 'the rhyme game, salt «' + salt + '» round ' + (i + 1);
+      const foils = r.options.filter((o) => !o.right);
+      foilRounds++;
+      foils.forEach((f) => { if (shown[f.picKey]) bad(s, 'L2', 'rhyme', where + ': the wrong card «' + f.gn + '» shows a picture an earlier round showed (' + f.picKey + ')'); });
+      const letter = first(r.right);
+      if ('aeiouy'.indexOf(letter) >= 0) {
+        vowelRights++;
+        /* every wrong card that round could have had (the pictures shown before it set aside), in the deal's order */
+        const could = C.rhymeFoils(r.cue, r.right, s, 99, 'all', Object.keys(shown)).filter((f) => first(f) === letter).length;
+        const got = foils.filter((f) => first(f) === letter).length;
+        if (got < Math.min(foils.length, could)) bad(s, 'L2', 'rhyme', where + ': beside «' + r.right.gn + '» ' + got + ' of ' + foils.length + ' wrong cards begin with ' + letter + '- (' + foils.map((f) => f.gn).join(', ') + '), though ' + could + ' words of the grade do');
+      }
+      [r.cue].concat(r.options).forEach((w) => { shown[w.picKey] = 1; (names[w.picKey] = names[w.picKey] || new Set()).add(C.fold(w.gn)); });
+    });
+    Object.keys(names).forEach((p) => { if (names[p].size > 1) bad(s, 'L2', 'rhyme', 'the rhyme game, salt «' + salt + '»: the picture ' + p + ' shows as «' + [...names[p]].join('» and «') + '»'); });
+  }
+  if (!vowelRights) problems.push('the rhyme game: no round over 1500 plays whose right word begins with a vowel');
 }
 
 console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');

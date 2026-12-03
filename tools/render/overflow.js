@@ -356,9 +356,13 @@ async function ends(b) {
    pass (U6SIZES). Each unit is shown as one reopened to play again, with every unit up to it lit: Mborevi'i then waits
    by its big star, as on its big star's night and on a grade finished, where he stands closest to the header; the
    voice is off, so that the «Voz apagada» chip is there too. A line of the header (as the browser lays it out: its
-   text's boxes) may not reach what is drawn of him (the box of his shapes, raised by the 4 px of his bob), a star of
-   the path (its 64 px tap area) or any other control (his own tap area, the box his drawing sits in, is left to the
-   box of his shapes). Only the units that do are listed; HEADS_ALL=1 lists every one. */
+   text's boxes) may not reach what is drawn of him (the box of his shapes, raised by the 4 px of his bob or by his
+   hop, whichever is more: HOP, the most Main's tp-hop keyframes raise the box his pose moves, in % of its height, as
+   he hops when tapped or when he lands on the star), a star of the path (its 64 px tap area) or any other control (his own tap area, the
+   box his drawing sits in, is left to the box of his shapes). The title is on one line, at 18 px or more (a long one is
+   drawn smaller to fit its line, never on two). Only the units that do not are listed; HEADS_ALL=1 lists every one. */
+const HOP = Math.max(0, ...[...fs.readFileSync(S + '/project/Main.dc.html', 'utf8').matchAll(/@keyframes tp-hop[\w-]*\{((?:[^{}]*\{[^{}]*\})*)\}/g)]
+  .flatMap((m) => [...m[1].matchAll(/translateY\((-?[\d.]+)%\)/g)].map((t) => -parseFloat(t[1]))));
 const HEAD = `(() => {
   const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
   const rb = fr.getBoundingClientRect();
@@ -378,15 +382,25 @@ const HEAD = `(() => {
     const q = box(e.getBoundingClientRect()); if (q.x1 - q.x0 <= 0 || q.y1 - q.y0 <= 0) return;
     him = him ? { x0: Math.min(him.x0, q.x0), y0: Math.min(him.y0, q.y0), x1: Math.max(him.x1, q.x1), y1: Math.max(him.y1, q.y1) } : q;
   });
-  him.y0 -= 4;
+  /* his bob (4 px, while he stands) or his hop, never both (he hops in another pose, which stops the bob) */
+  const hop = ${HOP} / 100 * svg.parentElement.getBoundingClientRect().height / s;
+  him.y0 -= Math.max(4, hop);
   const things = [Object.assign(him, { t: 'Mborevi\\'i' })].concat([...fr.querySelectorAll('a, button')].filter((e) => !/^Mborevi'i/.test(e.getAttribute('aria-label') || ''))
     .map((e) => Object.assign(box(e.getBoundingClientRect()), { t: (e.getAttribute('aria-label') || e.textContent || e.tagName).replace(/\\s+/g, ' ').trim().slice(0, 26) })).filter((q) => q.x1 > q.x0));
   const hits = [];
   lines.forEach((L) => things.forEach((T) => { const ox = Math.min(L.x1, T.x1) - Math.max(L.x0, T.x0), oy = Math.min(L.y1, T.y1) - Math.max(L.y0, T.y0);
     if (ox > 0.5 && oy > 0.5) hits.push('«' + L.t.slice(0, 26) + '» on ' + (T === things[0] ? 'Mborevi\\'i' : '«' + T.t + '»') + ' (' + Math.round(ox) + '×' + Math.round(oy) + ')'); }));
   const h1 = head.querySelector('h1');
+  /* the title: its line boxes (its text's boxes by their tops) and its size */
+  if (h1) {
+    const rg = document.createRange(); rg.selectNodeContents(h1);
+    const rows = new Set([...rg.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top / s)));
+    const px = parseFloat(getComputedStyle(h1).fontSize), t = h1.textContent.trim().slice(0, 26);
+    if (rows.size > 1) hits.push('the title «' + t + '» on ' + rows.size + ' lines');
+    if (px < 18) hits.push('the title «' + t + '» at ' + px + ' px, under 18');
+  }
   return { kick: kick.textContent.trim(), title: h1 ? h1.textContent.trim() : '', size: h1 ? getComputedStyle(h1).fontSize : '', es: head.lastElementChild.textContent.trim(),
-    bottom: Math.round(Math.max(...lines.map((L) => L.y1)) * 10) / 10, him: [him.x0, him.y0 + 4, him.x1, him.y1].map(Math.round), hits };
+    bottom: Math.round(Math.max(...lines.map((L) => L.y1)) * 10) / 10, him: [him.x0, him.y0 + Math.max(4, hop), him.x1, him.y1].map(Math.round), hop: Math.round(hop * 10) / 10, hits };
 })()`;
 async function heads(b) {
   for (const [w, h] of U6SIZES) {
@@ -413,7 +427,7 @@ async function heads(b) {
       if (hits.length || process.env.HEADS_ALL) console.log(`${w}x${h} ${(g + ' unit ' + n).padEnd(11)} «${r.title || r.es}»` + (r.title ? ` ${r.size}` : '') + (r.err ? '' : ` | header to y ${r.bottom}, Mborevi'i [${r.him.join(', ')}]`) +
         (hits.length ? ' | ' + hits.join(', ') : ''));
     }
-    console.log(`${w}x${h} the path's header with ${units.length} units: ` + (bad ? bad + ' reach Mborevi\'i, a star or a control' : 'none reaches Mborevi\'i, a star or a control'));
+    console.log(`${w}x${h} the path's header with ${units.length} units (Mborevi'i's hop ${HOP} % of his box): ` + (bad ? bad + ' reach Mborevi\'i, a star or a control, or draw the title on two lines or under 18 px' : 'none reaches Mborevi\'i, a star or a control; every title on one line, at 18 px or more'));
     if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
     await ctx.close();
   }

@@ -187,7 +187,9 @@ return { field, kicker: '', kickerGn: '', title: 'Esta noche no hay juegos', sub
 }
 const landing = this.landed(app);
 const unit = C.unit(s.grade, s.unit) || { gn: '', es: '', nights: [] };
-const keys = C.gamesFor(s, app.track || 'L2', (app.done || {})[s.id]);
+/* the night's games, but a game the engine does not know (an older engine, which a phone's copy of the site can run
+   beside these lessons): it cannot be opened, so it is not listed */
+const keys = C.gamesFor(s, app.track || 'L2', (app.done || {})[s.id]).filter((k) => C.GAMES[k]);
 const had = (app.done || {})[s.id] || {};
 const nextKey = keys.filter((k) => !had[k])[0] || null;
 const games = keys.map((k, i) => {

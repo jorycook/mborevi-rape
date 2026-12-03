@@ -917,11 +917,14 @@
     for (var i = cs.length - 1; i >= 0; i--) if (vowel(cs[i])) return (cs[i].normalize ? cs[i].normalize('NFD') : cs[i]).charAt(0).toLowerCase();
     return '';
   };
-  /* the consonants that begin the word, up to its first vowel: 'mb' for mbujape, 'h' for haiha, '' for ype */
+  /* how the word begins: the consonants up to its first vowel ('mb' for mbujape, 'h' for haiha), or for a word that
+     begins with a vowel, that vowel, its tilde or nasal mark set aside ('a' for apyka and aranduka, 'y' for ype, 'o'
+     for óga), so that the wrong cards beside aranduka begin with a- as those beside mbujape begin with mb- */
   C.onset = function (w) {
     var first = w && w.syl && w.syl.length ? w.syl[0] : (w && w.gn) || '';
     var cs = C.chars(C.fold(first)), out = '';
     for (var i = 0; i < cs.length && !vowel(cs[i]); i++) out += cs[i];
+    if (!out && cs.length) return (cs[0].normalize ? cs[0].normalize('NFD') : cs[0]).charAt(0).toLowerCase();
     return out;
   };
   /* a word as screens use it, once (a word already made keeps its picture key) */
@@ -952,9 +955,9 @@
      never the cue's or the right word's text or picture, nor a picture in exclude (already shown), nor a word that ends
      in the cue's vowel (a nasal vowel counts as its plain one: no near rhyme), nor one that holds either word or is
      held in it, nor a look-alike of the cue, of the right word or of another card chosen, and never a picture twice.
-     First the words met that begin like the right one (its onset: mb- beside mbujape), so that the start of a word
-     tells nothing; then tonight's words; then the grade's earlier ones (the bands of C.distractors); the nights to come
-     only if still short. s: the night (the session) the rhyme is asked on. */
+     First the words met that begin like the right one (its onset: mb- beside mbujape, a- beside aranduka), so that the
+     start of a word tells nothing; then tonight's words; then the grade's earlier ones (the bands of C.distractors);
+     the nights to come only if still short. s: the night (the session) the rhyme is asked on. */
   C.rhymeFoils = function (cue, right, s, n, seed, exclude) {
     if (!s) return [];
     var cw = asWord(cue), rw = asWord(right), ex = keySet(exclude), pics = window.__tpPics;
@@ -989,9 +992,11 @@
   /* The rounds of the rhyme game (Pick's rhyme mode), C.RHYME_ROUNDS of them, a new deal for each salt and the same
      on every track (it is heard on all of them): first the poem's pairs, then pairs of the bank chosen by the seed;
      with fewer pairs that can be heard than rounds, the pairs come back with their other word as the cue. Round 1 has
-     one wrong card beside the right one, the others two. Each round { cue, right, options, taught }: cue, the word
-     heard (and written: every 2.º grado track reads); right, its partner; options, the right word and the wrong cards
-     in a new order, each with right true or false; taught, a pair of the poem. Only pairs whose words can be heard. */
+     one wrong card beside the right one, the others two, never with a picture an earlier round of the play showed (so
+     one picture never shows under two names in a play: the glass is «y» or «Hay'use», never both). Each round { cue,
+     right, options, taught }: cue, the word heard (and written: every 2.º grado track reads); right, its partner;
+     options, the right word and the wrong cards in a new order, each with right true or false; taught, a pair of the
+     poem. Only pairs whose words can be heard. */
   C.rhymeRounds = function (s, track, salt) {
     if (!s || !s.data) return [];
     var pairs = C.rhymePairs(s, true);
@@ -1000,16 +1005,17 @@
     var r = C.rng(seed + 'c');
     var plan = C.shuffle(pairs.filter(function (p) { return p.taught; }), seed + 't')
       .concat(C.shuffle(pairs.filter(function (p) { return !p.taught; }), seed + 'b'));
-    var flips = [], rounds = [];
+    var flips = [], rounds = [], shown = {};
     for (var k = 0; k < C.RHYME_ROUNDS; k++) {
       var again = k >= plan.length;
       var p = again ? plan[(k - plan.length) % plan.length] : plan[k];
       var flip = again ? !flips[k - plan.length] : r() < 0.5;
       flips.push(flip);
       var cue = flip ? p.b : p.a, right = flip ? p.a : p.b;
-      var foils = C.rhymeFoils(cue, right, s, k === 0 ? 1 : 2, seed + 'f' + k, null);
+      var foils = C.rhymeFoils(cue, right, s, k === 0 ? 1 : 2, seed + 'f' + k, shown);
       var options = C.shuffle([right].concat(foils), seed + 'o' + k).map(function (x) { return Object.assign({}, x, { right: x === right }); });
       rounds.push({ cue: cue, right: right, options: options, taught: p.taught });
+      [cue, right].concat(foils).forEach(function (x) { shown[x.picKey] = 1; });
     }
     return rounds;
   };
@@ -1289,7 +1295,8 @@
      step, the game opened there, the language of home, and voice false for the voice turned off), as C.view gives it,
      with every step before it done (C.sample): each board shows it before its own sample, so that the tools can open
      any game in any mode (the rhyme game, the tongue twister) on both runtimes. null when none is asked for, or the
-     step or the game is not one of the app's (a game is opened on a night only). */
+     step is not one of the app's, or the game is not one the night plays on that track (C.gamesFor: a game is opened
+     on a night only), so that a board never shows another mode in its place unnoticed. */
   var sampled = { key: '', view: null };
   C.sampleOf = function () {
     var want = window.__tpSample;
@@ -1297,10 +1304,12 @@
     var key = JSON.stringify(want);
     if (sampled.key === key) return sampled.view;
     var s = C.session(want.id);
-    if (!s || s.id !== want.id || !s.ready || (want.game && (s.kind !== 'night' || !has(GAMES, want.game)))) return null;
+    var track = want.track === 'L1' || want.track === 'BI' ? want.track : 'L2';
+    if (!s || s.id !== want.id || !s.ready) return null;
+    if (want.game && (s.kind !== 'night' || !has(GAMES, want.game) || C.gamesFor(s, track).indexOf(want.game) < 0)) return null;
     var list = C.sessions(s.grade), at = 0;
     while (at < list.length && list[at].id !== s.id) at++;
-    var st = C.sample(s.grade, want.track === 'L1' || want.track === 'BI' ? want.track : 'L2', at);
+    var st = C.sample(s.grade, track, at);
     st.cur = s.id;
     st.home = s.grade;
     st.game = s.kind === 'night' ? want.game || null : null;
@@ -1382,9 +1391,10 @@
      view: a lit unit the path shows to play again; viewFrom: when that unit is of another grade than the one in play
      (reopened from the sky), the grade in play, which the path comes back to (grade is then the unit's, for the
      screens; the record keeps the grade in play); from: the screen that opened this one, when its back button goes
-     there instead (the home language changed from the grown-ups' screen) */
+     there instead (the home language changed from the grown-ups' screen); sheet: the grade whose sheet of units the
+     sky opens on (act.go) */
   C.fresh = function () {
-    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, cur: null, game: null, walk: null, view: null, viewFrom: null, from: null };
+    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, cur: null, game: null, walk: null, view: null, viewFrom: null, from: null, sheet: null };
   };
   /* Where each screen's own back button goes; the phone's Back does the same on the site. The path (Main) and the
      first screen have none: there Back leaves. */
@@ -1847,7 +1857,7 @@
     var last = 0, free = false;
     function guard() { if (free) return true; var t = Date.now(); if (t - last < 400) return false; last = t; return true; }
     function moveTo(st, to) {
-      var out = { screen: to, started: st.started || to !== 'Welcome', earned: null, from: null };
+      var out = { screen: to, started: st.started || to !== 'Welcome', earned: null, from: null, sheet: null };
       if (to === 'Main') { out.cur = null; out.game = null; } else out.walk = null;
       return out;
     }
@@ -1856,11 +1866,17 @@
     var api = {
       /* to the path: the step opened there is put down (a night played again is not tonight's); a walk only lives on
          the path. from: the screen that opens this one, when this one's back button is to go back there (the home
-         language opened from the grown-ups' screen) */
-      go: function (to, from) {
+         language opened from the grown-ups' screen). more.sheet: to the sky, a grade whose sheet of units it opens
+         on («Jugar otra vez», from a path where nothing is left to play anywhere); any other move closes it */
+      go: function (to, from, more) {
         if (!guard()) return;
         wake();
-        set(function (st) { var out = moveTo(st, to); if (typeof from === 'string') out.from = from; return out; });
+        set(function (st) {
+          var out = moveTo(st, to);
+          if (typeof from === 'string') out.from = from;
+          if (to === 'Sky' && more && typeof more.sheet === 'string') out.sheet = more.sheet;
+          return out;
+        });
       },
       /* the phone's Back (on the site): what the screen's own close button does, when the screen says so (act.leave,
          set by a game or the big star while it is open: one that is over keeps its star), else one screen back, where

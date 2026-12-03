@@ -246,10 +246,11 @@ hush() { this.listN = (this.listN || 0) + 1; if (this.seq && this.seq.stop) this
    rhyme's cards, each card's border lit while its name plays). While a word plays Mborevi'i talks and the speaker shows
    it; one that cannot play (no clip yet, its file late) shows written: the rhyme's word in his bubble, a card's word on
    its card, the line in the question's card. Only for the question it was asked in (id), while nothing newer was
-   asked. */
+   asked (and never beside an older engine, which has no listenSeq: it asks no rhyme nor line). */
 hear(id, first, names) {
 const C = window.tpCourse;
 this.hush();
+if (!C.listenSeq) return;
 const mine = this.listN;
 const say = (list, done) => C.listenSeq(this, list, {
 gap: 250,
@@ -383,9 +384,11 @@ return this.qList;
    that answers it among two others). Every picture they show (cue, answer and cards) goes into seen, so that none
    comes back in the attempt; the rhyme's cards are never the lines' answers, so that the lines can still be asked.
    None of the kind can be made (a clip held: the rhyme needs its four words heard; by ear a line with no clip): its
-   night gets a word question instead. Nothing for a unit with no text. */
+   night gets a word question instead. Nothing for a unit with no text, nor beside an older engine that knows no texts
+   (a phone's copy of the site can run one beside this board): its big stars ask words, as they always did. */
 textQuestions(g, unitN, oral, seed, seen) {
 const C = window.tpCourse;
+if (!C.textOf || !C.rhymeQuestion || !C.lineQuestion) return [];
 const nights = C.sessions(g).filter((x) => x.unit === unitN && x.kind === 'night' && x.ready && C.textOf(x));
 if (!nights.length) return [];
 const out = [];
