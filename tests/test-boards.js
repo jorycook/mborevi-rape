@@ -76,6 +76,14 @@ if (!fs.readdirSync('.').some((f) => /^(LICEN[CS]E|COPYING)/i.test(f))) {
 ['index.html', 'runtime/board.html', 'voces/voces.html'].concat(fs.readdirSync('project').filter((f) => /\.html$/.test(f)).map((f) => 'project/' + f)).forEach((f) => {
   if (!/<meta charset="utf-8">/i.test(fs.readFileSync(f).slice(0, 1024).toString('latin1'))) problems.push(f + ' does not say it is UTF-8 within its first 1024 bytes');
 });
+/* The grown-ups' screen says what the voice does with 2.º grado's songs and tongue twisters as it was settled: it
+   neither sings nor keeps the beat, it says the words and the app marks the beat, and a grown-up says them too, with
+   the child (the line once spoke to the grown-up reading it as «ustedes», those a grown-up says it with) */
+{
+  const LINE = 'Las canciones y los trabalenguas: la voz sintética no canta ni lleva el ritmo; dice el texto y la app marca el ritmo con golpecitos. Lo mejor es que un grande lo diga también, con la niña o el niño.';
+  const said = [...fs.readFileSync('project/Grownups.dc.html', 'utf8').matchAll(/>\s*(Las canciones y los trabalenguas[^<]*?)\s*</g)].map((m) => m[1].replace(/\s+/g, ' '));
+  if (said.length !== 1 || said[0] !== LINE) problems.push('Grownups.dc.html\'s line on the songs and tongue twisters is not the settled one: ' + (said.length ? said.map((t) => '«' + t + '»').join(', ') : 'none'));
+}
 console.log(listed.length + ' boards asked for at once; App shows ' + want.length);
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
