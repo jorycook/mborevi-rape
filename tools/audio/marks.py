@@ -6,16 +6,19 @@
 # This reads such a folder and the page's entries (voces/clips.json), and applies the page's rule:
 #   - a held clip marked «Suena bien» enters the app: its clip is added to the sound file of every grade whose lessons
 #     ask for its key (the inventory, tools/audio/inventory.js), as merge_clips.py adds a clip, and voiced.js writes
-#     the index of the clips again, so the boards give its word a speaker; its entry's status becomes «app», and its id
-#     stays (it is the same audio);
+#     the index of the clips again, so the boards give its word a speaker; its entry's status becomes «app», its id
+#     stays (it is the same audio), and approved says when the listener marked it, so that recheck.py, which may still
+#     fail it, does not make it again;
 #   - a clip of the app marked «Suena mal» is held: it is taken out of every sound file, as swap_clips.py --hold takes
 #     a clip out, so the boards show its word written, without a speaker; its entry's status becomes «held», and its why
 #     says that a listener marked it «Suena mal» (marked_bad);
 #   - an alternate marked «Suena bien» is reported, not installed: which take replaces the app's is a re-take's choice
 #     (swap_clips.py, merge_review.py);
+#   - a clip of the app marked «Suena bien» stays in it, approved (as a clip that enters it): recheck.py will not make
+#     it again;
 #   - a mark whose entry is not on the page, or whose entry has another key than the mark says, is reported;
-#   - the others change nothing: a held clip marked «Suena mal» stays held, a clip of the app marked «Suena bien» stays
-#     in it, a mark taken back (no verdict) counts as none.
+#   - the others change nothing: a held clip marked «Suena mal» stays held, a mark taken back (no verdict) counts as
+#     none.
 # A note is shown with its mark. It runs dry: it says what it would do. With --apply it writes the sound files, the
 # index and the page; with --check it fails (exit code 1) when a mark is still to be applied.
 # Usage: python3 tools/audio/marks.py MARKS_DIR [--page voces/clips.json] [--inventory inventory.json] [--apply|--check]
@@ -51,10 +54,10 @@ def sound_files(project=PROJECT):
 
 
 def plan(marks, page, asked, sounds):
-    """what the marks do: {'enter': [(entry, mark, grades)], 'hold': [(entry, mark, grades)], 'alt_ok': [...],
-    'not_found': [(id, mark, why)], 'same': [(entry, mark)]}"""
+    """what the marks do: {'enter': [(entry, mark, grades)], 'hold': [(entry, mark, grades)], 'approve': [(entry,
+    mark)], 'alt_ok': [...], 'not_found': [(id, mark, why)], 'same': [(entry, mark)]}"""
     by_id = {c['id']: c for c in page}
-    out = {'enter': [], 'hold': [], 'alt_ok': [], 'not_found': [], 'same': []}
+    out = {'enter': [], 'hold': [], 'approve': [], 'alt_ok': [], 'not_found': [], 'same': []}
     for mid, m in sorted(marks.items(), key=lambda x: (x[1].get('at') or '', x[0])):
         c = by_id.get(mid)
         verdict = m.get('verdict') or ''
@@ -71,6 +74,8 @@ def plan(marks, page, asked, sounds):
             out['hold'].append((c, m, sorted(g for g, keys in sounds.items() if c['key'] in keys)))
         elif verdict == 'ok' and c['status'] == 'alt':
             out['alt_ok'].append((c, m))
+        elif verdict == 'ok' and c['status'] == 'app' and not c.get('approved'):
+            out['approve'].append((c, m))
         else:
             out['same'].append((c, m))
     return out
@@ -108,6 +113,8 @@ def main():
         print(f"enters the app: {c['key']} ({c['id']}, held, «Suena bien»){note(m)}: into {', '.join(files) or 'no sound file: no lesson asks for it'}")
     for c, m, grades in p['hold']:
         print(f"held: {c['key']} ({c['id']}, in the app, «Suena mal»){note(m)}: out of {', '.join(f'tp-sound-{g}.js' for g in grades)}")
+    for c, m in p['approve']:
+        print(f"approved: {c['key']} ({c['id']}, in the app, «Suena bien»){note(m)}: stays in the app, not made again")
     for c, m in p['alt_ok']:
         print(f"an alternate marked «Suena bien», not installed (a re-take chooses the app's take): {c['key']} ({c['id']}){note(m)}")
     for mid, m, why in p['not_found']:
@@ -122,7 +129,7 @@ def main():
     clash = [(c['key'], g) for c, m, grades in p['enter'] for g in grades if c['key'] in sounds[g] and sounds[g][c['key']] != c['b64']]
     if clash:
         sys.exit('a sound file already has another clip of the key: ' + ', '.join(f'{k} in tp-sound-{g}.js' for k, g in clash))
-    pending = [c for c, m, grades in p['enter'] if grades] + [c for c, m, grades in p['hold']]
+    pending = [c for c, m, grades in p['enter'] if grades] + [c for c, m, grades in p['hold']] + [c for c, m in p['approve']]
     if a.check:
         print(f'{len(pending)} marks still to apply' + (': ' + ', '.join(c['key'] for c in pending) if pending else ''))
         sys.exit(1 if pending else 0)
@@ -145,14 +152,17 @@ def main():
         if held:
             json.dump(held, open(os.path.join(d, 'hold.json'), 'w', encoding='utf-8'), ensure_ascii=False)
             run([sys.executable, os.path.join(HERE, 'swap_clips.py'), PROJECT, '--hold', os.path.join(d, 'hold.json')])
-    entering = {c['id'] for c, m, grades in p['enter'] if grades}
+    entering = {c['id']: m for c, m, grades in p['enter'] if grades}
+    approving = {c['id']: m for c, m in p['approve']}
     holding = {c['id'] for c, m, grades in p['hold']}
     for c in page:
-        if c['id'] in entering:
+        if c['id'] in entering or c['id'] in approving:
             c['status'] = 'app'
+            c['approved'] = (entering.get(c['id']) or approving.get(c['id'])).get('at') or True
         elif c['id'] in holding:
             c['status'] = 'held'
             c['why'] = [w for w in c.get('why', []) if w != BAD] + [BAD]
+            c.pop('approved', None)
     page.sort(key=lambda c: c['status'] != 'held')   # stable: the held clips first, as the page lists them
     json.dump(page, open(a.page, 'w', encoding='utf-8'), ensure_ascii=False)
     after = sound_files()
@@ -161,7 +171,7 @@ def main():
             assert after[g].get(c['key']) == c['b64'], (c['key'], g)
     for c, m, grades in p['hold']:
         assert not any(c['key'] in keys for keys in after.values()), c['key']
-    print(f"written: {len(entering)} into the app, {len(holding)} held; the page has {sum(1 for c in page if c['status'] == 'app')} "
+    print(f"written: {len(entering)} into the app, {len(approving)} approved in it, {len(holding)} held; the page has {sum(1 for c in page if c['status'] == 'app')} "
           f"in the app, {sum(1 for c in page if c['status'] == 'held')} held, {sum(1 for c in page if c['status'] == 'alt')} alternates"
           + (f"; not installed (no lesson asks for it): {', '.join(unplaced)}" if unplaced else ''))
 

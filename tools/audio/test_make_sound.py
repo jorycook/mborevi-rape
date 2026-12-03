@@ -1113,6 +1113,9 @@ class Marks(unittest.TestCase):
         page = read_json(self.page)
         got = [c for c in page if c['key'] == 'w:che tĩ']
         self.assertEqual([(c['status'], c['id'], c['b64']) for c in got], [('app', review.key_id('w:che tĩ'), 'Q0hFVEk=')])
+        # and approved, when the listener marked it: recheck.py will not make it again, whatever the recognizer says
+        self.assertEqual(got[0]['approved'], '2026-12-03T15:57:18.549Z')
+        self.assertEqual(rc.approvals(self.page), {('w:che tĩ', 'Q0hFVEk='): '2026-12-03T15:57:18.549Z'})
         # held first, then the rest in the order they had
         self.assertEqual([c['key'] for c in page], ['w:jasy', 'w:che tĩ', 'w:pira', 'w:kururu', 'w:tesa', 'w:tesa#antes'])
         # applied twice, nothing more happens
@@ -1131,6 +1134,7 @@ class Marks(unittest.TestCase):
         self.assertNotIn('w:pira', self.voiced())
         c = next(x for x in read_json(self.page) if x['key'] == 'w:pira')
         self.assertEqual((c['status'], c['why'], c['id']), ('held', ['marked_bad'], review.key_id('w:pira')))
+        self.assertNotIn('approved', c)
 
     def test_an_alternate_marked_ok_is_only_reported(self):
         self.mark('w:tesa#antes', 'ok', listed=True)
@@ -1148,18 +1152,54 @@ class Marks(unittest.TestCase):
         self.assertIn('the entry with this id is w:jasy, the mark says w:jasy#3', said)
         self.assertEqual(read_json(self.page), self.before)
 
-    def test_the_other_marks_change_nothing(self):
-        # a held clip marked bad stays held (today's eleven «Suena mal»), an app clip marked ok stays, a mark taken back
+    def test_the_other_marks_change_no_sound_file(self):
+        # a held clip marked bad stays held (today's eleven «Suena mal»), a mark taken back counts as none; an app clip
+        # marked ok stays, approved on the page (once)
         self.mark('w:jasy', 'bad')
         self.mark('w:kururu', 'ok')
         self.mark('w:tesa', '')
         before = self.files()
         said = self.marks_py('--apply')
         self.assertIn('no change (held, «Suena mal»): 1: w:jasy', said)
-        self.assertIn('no change (app, «Suena bien»): 1: w:kururu', said)
+        self.assertIn('approved: w:kururu (' + review.key_id('w:kururu') + ', in the app, «Suena bien»): stays in the app', said)
         self.assertIn('no change (app, no verdict): 1: w:tesa', said)
         self.assertEqual(self.files(), before)
-        self.assertEqual(read_json(self.page), self.before)
+        page = read_json(self.page)
+        self.assertEqual(page, [dict(c, approved='2026-12-03T15:57:18.549Z') if c['key'] == 'w:kururu' else c for c in self.before])
+        self.assertIn('no change (app, «Suena bien»): 1: w:kururu', self.marks_py('--apply'))
+        self.assertEqual(read_json(self.page), page)
+
+
+class Approved(unittest.TestCase):
+    """a clip a listener let into the app (marks.py: approved on its listening page entry) is judged, reported apart when
+    it fails, and never made again; merge_review.py keeps the approval while the audio is the same"""
+
+    def test_an_approved_clip_is_not_made_again(self):
+        asked = {k: {'grade': 'pre', 'key': k, 'text': k[2:], 'kind': 'word'} for k in ('w:che tĩ', 'w:jasy')}
+        rows = [{'key': 'w:che tĩ', 'file': 'tp-sound-pre.js', 'ok': False, 'lost_nasal': True, 'nasal_min': -3.4,
+                 'approved': '2026-12-03T15:57:18.549Z'},
+                {'key': 'w:jasy', 'file': 'tp-sound-pre.js', 'ok': False, 'lost_nasal': False, 'nasal_min': None}]
+        self.assertEqual([x['key'] for x in rc.retake(rows, asked)], ['w:jasy'])
+        rows[0].pop('approved')
+        self.assertEqual([x['key'] for x in rc.retake(rows, asked)], ['w:che tĩ', 'w:jasy'])
+
+    def test_the_approval_goes_with_the_audio(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = os.path.join(d, 'clips.json')
+            write(page, json.dumps([entry('w:che tĩ', 'app', 'A', approved='2026-12-03T15:57:18.549Z'),
+                                    entry('w:jasy', 'app', 'J', approved='2026-12-03T15:58:06.765Z'),
+                                    entry('w:kururu', 'held', 'K', approved='2026-12-03T15:57:48.165Z')], ensure_ascii=False))
+            # only a clip in the app counts
+            self.assertEqual(rc.approvals(page), {('w:che tĩ', 'A'): '2026-12-03T15:57:18.549Z', ('w:jasy', 'J'): '2026-12-03T15:58:06.765Z'})
+            self.assertEqual(rc.approvals(os.path.join(d, 'none.json')), {})
+            # the same audio put again keeps it; another audio does not have it, and the approved one keeps it beside it
+            clips = read_json(page)
+            self.assertEqual(review.place(clips, dict(entry('w:che tĩ', 'app', 'A'), heard='chete')), 'same')
+            self.assertEqual(clips[0]['approved'], '2026-12-03T15:57:18.549Z')
+            self.assertEqual(review.place(clips, entry('w:jasy', 'app', 'J2')), 'replaced')
+            by = {c['key']: c for c in clips}
+            self.assertNotIn('approved', by['w:jasy'])
+            self.assertEqual((by['w:jasy#antes']['approved'], by['w:jasy#antes']['status']), ('2026-12-03T15:58:06.765Z', 'alt'))
 
 
 if __name__ == '__main__':

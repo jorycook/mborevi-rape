@@ -10,7 +10,8 @@
 #     (#antes2, #antes3, … when that is taken), right after the entries of its key;
 #   - an alternate of the key whose audio is the new clip's (a take the page offered to compare, now chosen) is that
 #     clip: the new entry takes its id, and its place in the list goes.
-# The same audio again (a run that made the same MP3) keeps its entry's id.
+# The same audio again (a run that made the same MP3) keeps its entry's id, and what the entry says that a run does not
+# (approved: when a listener let a held clip into the app, marks.py).
 import hashlib, zlib
 
 TAG = 'antes'
@@ -64,7 +65,7 @@ def place(clips, entry):
     key, b64 = entry['key'], entry['b64']
     at = next((i for i, c in enumerate(clips) if c['key'] == key), None)
     if at is not None and clips[at]['b64'] == b64:
-        clips[at] = dict(entry, id=clips[at]['id'])
+        clips[at] = {**clips[at], **entry, 'id': clips[at]['id']}
         return 'same'
     # an alternate of the key with this very audio: the new entry is that clip, with its id
     twin = next((i for i, c in enumerate(clips) if c['key'] != key and c.get('status') == 'alt'
@@ -110,7 +111,7 @@ def reconcile(old, new):
             out.append(dict(e, id=key_id(e['key']) if key_id(e['key']) not in ids else audio_id(e['key'], e['b64'])))
             continue
         if prev['b64'] == e['b64']:
-            out.append(dict(e, id=prev['id']))
+            out.append({**prev, **e, 'id': prev['id']})
             continue
         twin = next((c for c in old if c.get('status') == 'alt' and base(c['key']) == e['key'] and c['b64'] == e['b64']), None)
         out.append(dict(e, id=twin['id'] if twin else audio_id(e['key'], e['b64'])))

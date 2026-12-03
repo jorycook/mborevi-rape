@@ -21,8 +21,10 @@
 # clip (see rank) as a run writes its own clips, for swap_clips.py and merge_clips.py, and a report that says what the
 # re-check found (see pick), for merge_review.py.
 # Writes OUT.json: one row per clip and file (or per take): key, file, grade, text, heard, ok, score, why, nasal, unused.
-# With --retake FILE (not with --run), it also writes what a re-take run makes again (see retake), as make_sound.py
-# reads it.
+# A clip a listener let into the app (marks.py: its entry on the listening page, voces/clips.json, with the same audio,
+# says approved) is judged too, and reported apart when it fails: the listener's ear is not the recognizer's, so it is
+# not counted as failing and never made again (approved: when). With --retake FILE (not with --run), it also writes
+# what a re-take run makes again (see retake), as make_sound.py reads it.
 # Usage: tools/venv/bin/python tools/audio/recheck.py OUT.json [--items more.json] [--retake retake.json]
 #        tools/venv/bin/python tools/audio/recheck.py OUT.json --run OUT_DIR/report.json [--pick DIR]
 import argparse, base64, glob, hashlib, json, os, re, subprocess, sys, unicodedata
@@ -32,7 +34,16 @@ sys.path.insert(0, HERE)
 import make_sound as ms  # noqa: E402  (the check itself: judge, clean; and how a take's MP3 is decoded)
 
 PROJECT = os.path.join(HERE, '..', '..', 'project')
+PAGE = os.path.join(HERE, '..', '..', 'voces', 'clips.json')
 LINE = re.compile(r'^  c\[(".*?")\] = \{ b: "(.*)", ms: (\d+), kind: "(\w+)" \};$', re.M)
+
+
+def approvals(page=PAGE):
+    """{(key, base64): when} of the clips a listener let into the app (their listening page entry says approved)"""
+    if not os.path.exists(page):
+        return {}
+    return {(c['key'], c['b64']): c['approved'] for c in json.load(open(page, encoding='utf-8'))
+            if c.get('status') == 'app' and c.get('approved')}
 
 
 def installed(project=PROJECT):
@@ -189,9 +200,10 @@ def oral(t):
 def retake(rows, asked):
     """what a re-take run makes again (make_sound.py's input: one item per key, as inventory.js writes it, in its
     order): each key the lessons ask for whose clip fails the check in any sound file, or passes it with a nasal vowel
-    both signals find oral (see oral: held until a listener approves it), or that no sound file has yet"""
+    both signals find oral (see oral: held until a listener approves it), or that no sound file has yet; never a clip a
+    listener let into the app (approved), whatever the check says of it"""
     have = {r['key'] for r in rows}
-    redo = {r['key'] for r in rows if 'ok' in r and (not r['ok'] or oral(r))}
+    redo = {r['key'] for r in rows if 'ok' in r and not r.get('approved') and (not r['ok'] or oral(r))}
     return [x for k, x in asked.items() if k in redo or k not in have]
 
 
@@ -272,6 +284,7 @@ def main():
         if a.pick:
             pick(report, rows, a.pick)
     else:
+        approved = approvals()
         for f, key, b64, n_ms in installed():
             item = asked.get(key)
             row = {'key': key, 'file': f, 'grade': f[len('tp-sound-'):-len('.js')], 'unused': item is None,
@@ -281,12 +294,18 @@ def main():
                 if (h, item['text']) not in seen:   # a clip shared by several files is heard once
                     seen[(h, item['text'])] = ear.check(b64, item['text'], item)
                 row.update(seen[(h, item['text'])])
+            if (key, b64) in approved:
+                row['approved'] = approved[(key, b64)]
             rows.append(row)
-            print(f"{f} {key}: {'UNUSED' if not item else repr(row['heard']) + ' ok=' + str(row['ok'])}", flush=True)
+            print(f"{f} {key}: {'UNUSED' if not item else repr(row['heard']) + ' ok=' + str(row['ok'])}"
+                  f"{' (a listener let it into the app)' if row.get('approved') else ''}", flush=True)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(rows, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     judged = [r for r in rows if 'ok' in r]
-    print(f"{len(rows)} clips, {sum(1 for r in judged if not r['ok'])} fail, {sum(1 for r in rows if r.get('unused'))} unused")
+    kept = sorted({r['key'] for r in judged if not r['ok'] and r.get('approved')})
+    print(f"{len(rows)} clips, {sum(1 for r in judged if not r['ok'] and not r.get('approved'))} fail, "
+          f"{sum(1 for r in rows if r.get('unused'))} unused" + (f"; {sum(1 for r in judged if not r['ok'] and r.get('approved'))} "
+          f"more fail but a listener let them into the app: {', '.join(kept)}" if kept else ''))
     if a.retake and not a.run:
         items = retake(rows, asked)
         json.dump(items, open(a.retake, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
