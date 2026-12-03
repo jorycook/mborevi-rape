@@ -4,12 +4,13 @@
 // which skips entries a page adds without a tap), windows too short for the app and phones held sideways, a board that
 // fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards one after
 // another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de nuevo»
-// offline), no JavaScript, the iPhone's silent switch (simulated), the early sound file, a voice file late, stalled or
-// with a damaged clip, the loading screen and its one wave of boards, the fonts a first visit loads, the share tags,
-// a few runtime details; and the screens around the path: the grown-ups' press-and-hold, «Voz apagada», the child's
-// own grade and the sky's pick, a grade still being written, a unit reopened, the home language changed from the
-// grown-ups' screen, «Palabras para practicar», the iPhone advice and where the progress is kept. A context whose
-// requests page.route rewrites blocks the service worker, which would hide them.
+// offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a tongue twister, with the voice
+// off), the early sound file, a voice file late, stalled or with a damaged clip, the loading screen and its one wave of
+// boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens around the path: the
+// grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being written and a
+// grade played through, a unit reopened, the home language changed from the grown-ups' screen, «Palabras para
+// practicar», the iPhone advice and where the progress is kept; a tongue twister's run stopped by a page put aside. A
+// context whose requests page.route rewrites blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -1774,33 +1775,52 @@ async function pagesLike() {
     await seeded(p, `const s = C.sample('g5', 'L2', 0); s.home = 'g5'; return s;`);
     const t3 = await frameText(p);
     check('…and for a child whose own grade is still being written (5.º grado), the nearest written grade below it', /Mientras tanto, jugá en 2\.º grado/.test(t3), (t3.match(/Mientras tanto[^.]*\./) || [''])[0]);
-    /* a 2.º grado child with everything written of 2.º grado played: 1.º grado, closer to their age, before Preescolar.
-       Every step up to the last one written is done, wherever the written units are (a unit still being written may
-       come before one that is written: its steps are taken as done too) */
-    await seeded(p, `const s = C.sample('g2', 'L1', C.sessions('g2').map((x) => x.ready).lastIndexOf(true) + 1); s.home = 'g2'; return s;`);
+    /* a child whose own grade is still being written, with everything of the grade below it played: the nearest grade
+       below with nights left, 1.º grado, closer to their age, before Preescolar. (Written while 2.º grado still had a
+       unit being written, this was a 2.º grado child with all of 2.º grado played; 2.º grado is written in full now, and
+       shines for that child: check 41.) A 3.º grado child with all of 2.º grado played, on 3.º grado's path */
+    await seeded(p, `const s = C.sample('g2', 'L1', C.sessions('g2').length); s.grade = 'g3'; s.home = 'g3'; return s;`);
     const t4 = await frameText(p);
-    check('…and a 2.º grado child whose own grade has nothing left to play, the nearest grade below with nights left (1.º grado, not Preescolar)', /Mientras tanto, jugá en 1\.º grado/.test(t4), (t4.match(/Mientras tanto[^.]*\./) || [''])[0]);
+    check('…and a 3.º grado child (their grade still being written) with all of 2.º grado played, the nearest grade below with nights left (1.º grado, not Preescolar)', /Mientras tanto, jugá en 1\.º grado/.test(t4), (t4.match(/Mientras tanto[^.]*\./) || [''])[0]);
     await ctx.close();
   }
 
-  // 41. everything written played: no circle between the written grades and the one still being written. Its card offers
-  //     to play its own nights again, and the sky picks the next grade only while that one has nights to play
+  // 41. everything written played: no circle between the written grades and the ones still being written. A grade
+  //     written in full and played through shines, and its button opens the sky (2.º grado, from unit 6 on); a grade
+  //     still being written with all its written nights played offers to play them again (2.º grado as it was before
+  //     its unit 6, its lessons served so); the sky picks the next grade only while that one has nights to play
   {
-    const ctx = await b.newContext(phone); const p = await ctx.newPage();
-    await seeded(p, `const all = ['pre', 'g1', 'g2'].map((g) => C.sample(g, 'BI', C.sessions(g).map((s) => s.ready).lastIndexOf(true) + 1));
-      const s = all[2]; all.forEach((x) => { Object.assign(s.done, x.done); Object.assign(s.checks, x.checks); }); s.home = 'g2'; return s;`);
-    const t1 = await frameText(p);
-    /* the grade's last written unit, the one played last */
-    const last = await p.evaluate(() => window.tpCourse.writtenUnits('g2').now.pop());
-    await clickName(p, 'link', /^Jaha! Jugar otra vez/);
-    const st1 = await appState(p), t2 = await frameText(p);
-    check('everything written played: the card offers to play this grade again, and the path shows its last written unit', /Ya jugaste todo lo que está escrito/.test(t1) && st1.screen === 'Main' && st1.view === last && new RegExp('JUGAR OTRA VEZ · UNIDAD ' + last + '\\b').test(t2), (t1.match(/Ya jugaste[^.]*\./) || ['?'])[0] + ' | view ' + st1.view + ' (last written unit ' + last + ')');
-    await p.evaluate(`(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer')); const stack = [el[k].stateNode.current]; const seen = new Set(); while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n); const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) { s.act.grade('g1'); return; } if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); } })()`);
-    await p.waitForTimeout(800);
-    await clickName(p, 'link', /Ver el cielo/);
-    const t3 = await frameText(p);
-    check('…and from 1.º grado, all lit, the sky picks 1.º grado again (2.º grado has nothing left to play)', /1\.º GRADO · 1\.ER CICLO/.test(t3), (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0]);
-    await ctx.close();
+    /* every written step of Preescolar, 1.º and 2.º grado done, a 2.º grado child */
+    const all = `const all = ['pre', 'g1', 'g2'].map((g) => C.sample(g, 'BI', C.sessions(g).map((s) => s.ready).lastIndexOf(true) + 1));
+      const s = all[2]; all.forEach((x) => { Object.assign(s.done, x.done); Object.assign(s.checks, x.checks); }); s.home = 'g2'; return s;`;
+    {
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      await seeded(p, all);
+      const t0 = await frameText(p);
+      const full = await p.evaluate(() => window.tpCourse.writtenUnits('g2').soon.length === 0);
+      check('everything written played, 2.º grado written in full: its path shines and its button opens the sky (no grade to go to meanwhile)', full && /VY'APAVẼ/.test(t0) && /Ver el cielo/.test(t0) && !/Mientras tanto|Jugar otra vez/.test(t0), (t0.match(/VY'APAVẼ[^.]*\./) || [t0.slice(0, 80)])[0]);
+      await clickName(p, 'link', /Ver el cielo/);
+      const st0 = await appState(p);
+      await p.evaluate(`(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer')); const stack = [el[k].stateNode.current]; const seen = new Set(); while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n); const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) { s.act.grade('g1'); return; } if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); } })()`);
+      await p.waitForTimeout(800);
+      await clickName(p, 'link', /Ver el cielo/);
+      const t3 = await frameText(p);
+      check('…and from 1.º grado, all lit, the sky picks 1.º grado again (2.º grado has nothing left to play)', st0.screen === 'Sky' && /1\.º GRADO · 1\.ER CICLO/.test(t3), st0.screen + ' | ' + (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0]);
+      await ctx.close();
+    }
+    {
+      /* the lessons as they were while 2.º grado's unit 6 was being written (its three nights not written yet) */
+      const ctx = await b.newContext(routed); const p = await ctx.newPage();
+      await p.route('**/project/tp-grades.js*', lessons('window.__tpGrades.g2.units[5].nights = [{}, {}, {}];'));
+      await seeded(p, all);
+      const t1 = await frameText(p);
+      /* the grade's last written unit, the one played last */
+      const last = await p.evaluate(() => window.tpCourse.writtenUnits('g2').now.pop());
+      await clickName(p, 'link', /^Jaha! Jugar otra vez/);
+      const st1 = await appState(p), t2 = await frameText(p);
+      check('…a grade still being written with every written night played (2.º grado before its unit 6): the card offers to play it again, and the path shows its last written unit', last === 5 && /Ya jugaste todo lo que está escrito/.test(t1) && st1.screen === 'Main' && st1.view === last && new RegExp('JUGAR OTRA VEZ · UNIDAD ' + last + '\\b').test(t2), (t1.match(/Ya jugaste[^.]*\./) || ['?'])[0] + ' | view ' + st1.view + ' (last written unit ' + last + ')');
+      await ctx.close();
+    }
   }
 
   // 42. a lit unit reopened from the sky («Jugar otra vez», then its star in the sheet of the grade's units): the path
@@ -1978,6 +1998,70 @@ async function pagesLike() {
       return frameText(p);
     });
     check('a browser that cannot keep the progress: the grown-ups\' screen says so, and what to do', blocked !== null && /En este navegador no se puede guardar lo jugado/.test(blocked) && !/Se guarda solo en este aparato/.test(blocked), blocked === null ? 'the engine has no tpCourse.cannotKeep' : (blocked.match(/En este navegador[^.]*\./) || ['?'])[0]);
+  }
+
+  // 46. the beat of a tongue twister (2.º grado's unit 6): a run starts with a tap on the microphone, and with the voice
+  //     off too its ticks sound as media, so the iPhone's silent switch does not mute them (a newer iPhone: the audio
+  //     session says playback; an older one: the looping silent <audio> plays), where a tap that plays nothing leaves
+  //     the phone as it was (21). A page put aside stops the run: its ticks (its handle stopped, since() -1) and its
+  //     lights, which stay off when the page comes back
+  {
+    /* the night of the tongue twister from the path, the voice off (2.º grado with units 1 to 5 and night 1 played),
+       then its game from tonight's list; every run tpSound.tune starts is kept to look at */
+    const twister = async (p) => {
+      await seeded(p, `const s = C.sample('g2', 'L2', C.sessions('g2').findIndex((x) => x.id === 'g2u06n2')); s.home = 'g2'; s.voice = false; return s;`);
+      await p.evaluate(() => { const S = window.tpSound, tune = S.tune; window.__runs = []; S.tune = function () { const h = tune.apply(this, arguments); window.__runs.push(h); return h; }; });
+      await clickName(p, 'link', /¡Vamos!/);
+      const name = await p.evaluate(() => window.tpCourse.GAMES.twister.es);
+      await p.locator(`#frame a[aria-label*="${name}"]`).first().click(); await p.waitForTimeout(900);
+      return appState(p);
+    };
+    const MIC = '#frame button[aria-label="Decilo con las luces"]';
+    {
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      await p.addInitScript(() => { navigator.audioSession = { type: 'auto' }; });
+      const st = await twister(p);
+      const before = await p.evaluate(() => navigator.audioSession.type);
+      await p.locator(MIC).click(); await p.waitForTimeout(300);
+      const after = await p.evaluate(() => navigator.audioSession.type);
+      check('a tongue twister\'s run with the voice off: its tap sets the audio session to playback (a newer iPhone\'s silent switch does not mute its ticks)', st.screen === 'Say' && st.game === 'twister' && st.voice === false && before === 'auto' && after === 'playback', `${st.screen}/${st.game}, voice ${st.voice}: ${before} → ${after}`);
+      await ctx.close();
+    }
+    {
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      await p.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'iPhone', configurable: true });
+        window.__plays = [];
+        const play = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () { window.__plays.push({ src: String(this.src).slice(0, 40), loop: this.loop }); return play.call(this); };
+      });
+      await twister(p);
+      const before = await p.evaluate(() => window.__plays.length);
+      await p.locator(MIC).click(); await p.waitForTimeout(300);
+      const plays = await p.evaluate(() => window.__plays);
+      check('…and on an older iPhone (no audioSession) the looping silent <audio> starts with that tap', before === 0 && plays.some((x) => x.loop && /^data:audio\/wav/.test(x.src)), `before the tap ${before} plays; then ${JSON.stringify(plays)}`);
+      await ctx.close();
+    }
+    {
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      await twister(p);
+      await p.locator(MIC).click();
+      /* the lights: a chip lit yellow (said now) or mint (said in this run) */
+      const LIT = `[...document.querySelectorAll('#frame [role=group] span')].filter((x) => /rgb\\(255, 211, 78\\)|rgb\\(184, 240, 224\\)/.test(getComputedStyle(x).backgroundColor)).length`;
+      const lit = await p.waitForFunction(LIT + ' > 0', null, { timeout: 12000 }).then(() => true, () => false);
+      const under = await p.evaluate(() => { const h = window.__runs[window.__runs.length - 1]; return h ? h.state : 'no run'; });
+      await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+      await p.waitForTimeout(300);
+      const hid = await p.evaluate(`(() => { const S = window.tpSound, h = window.__runs[window.__runs.length - 1];
+        return { state: h && h.state, since: h ? S.since(h) : null, lit: ${LIT}, mic: !!document.querySelector(${JSON.stringify(MIC)}) }; })()`);
+      await p.waitForTimeout(1500);
+      await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+      await p.waitForTimeout(600);
+      const later = await p.evaluate(LIT);
+      check('a page put aside during a tongue twister\'s run stops it: its ticks (the handle stopped, since() -1) and its lights, still off when it comes back', lit && /^(running|silent)$/.test(under) && hid.state === 'stopped' && hid.since === -1 && hid.lit === 0 && hid.mic && later === 0,
+        `lit during the run: ${lit}, the run ${under}; put aside: ${JSON.stringify(hid)}; back: ${later} lit`);
+      await ctx.close();
+    }
   }
 
   await b.close();
