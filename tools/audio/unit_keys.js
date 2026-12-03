@@ -1,12 +1,46 @@
-// The clip keys a unit needs (its words and say phrases), with their text and Spanish gloss.
+// The clip keys a unit needs (its words, its say phrases and the lines of its texts), with their text and Spanish gloss.
+// A night's text (night.text: a poem, a tongue twister or a song) gives each of its lines (kind 'line'); a poem's line
+// also gives its last word (end), which the line's clip must end with, said whole (make_sound.py's check: the rhyme is
+// heard). The questions the big star asks about a text (night.text.asks) are phrases. The alternate lines of a text
+// (night.text.alt: a tongue twister approved in case a line's clip is held) go to a list of their own, OUT-alt.json:
+// made with make_sound.py into a folder of their own, they reach the app only once the lessons swap them in (then
+// merge_clips.py from that folder). Without alternates, no such list is left beside OUT.json.
 // Usage: node unit_keys.js PROJECT_DIR grade unitN OUT.json
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
+const fs = require('fs');
 const [P, g, un, out] = process.argv.slice(2);
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js'].forEach((f) => require(require('path').resolve(P, f)));
 const C = window.tpCourse;
 const u = window.__tpGrades[g].units.find((x) => x.n === +un);
-const items = []; const seen = new Set();
-const add = (t, es, kind) => { const key = 'w:' + C.fold(t); if (seen.has(key)) return; seen.add(key); items.push({ grade: g, key, text: C.norm(t), kind, es }); };
-u.nights.forEach((n) => { (n.words || []).forEach((w) => add(w.gn, w.es, 'word')); (n.say || []).forEach((p) => add(p.gn, p.es, 'phrase')); });
-require('fs').writeFileSync(out, JSON.stringify(items, null, 1));
+/* a poem line's last word, as its clip must end with it: folded (lower case, one puso), without its punctuation */
+const lastWord = (t) => { const ws = C.fold(t).replace(/[.,;:!?¿¡…"«»()]/g, ' ').trim().split(/\s+/); return ws[ws.length - 1] || ''; };
+const items = []; const alts = []; const seen = new Map();
+/* each key once; a poem's line that was listed before as a phrase keeps its end there too (it is the same clip) */
+const add = (list, t, es, kind, more) => {
+  const key = 'w:' + C.fold(t);
+  const had = seen.get(key);
+  if (had) { if (more && more.end && !had.end) had.end = more.end; return; }
+  const item = Object.assign({ grade: g, key, text: C.norm(t), kind, es }, more);
+  seen.set(key, item);
+  list.push(item);
+};
+const line = (list, text, l) => {
+  const gn = typeof l === 'string' ? l : l.gn;
+  add(list, gn, typeof l === 'string' ? '' : l.es || '', 'line', text.kind === 'poem' ? { end: lastWord(gn) } : {});
+};
+u.nights.forEach((n) => {
+  const text = n.text || {};
+  (n.words || []).forEach((w) => add(items, w.gn, w.es, 'word'));
+  /* a text's lines before the say phrases, which a text night makes of the same lines: each line is listed as a line */
+  (text.lines || []).forEach((l) => line(items, text, l));
+  (text.asks || []).forEach((a) => add(items, a.gn, a.es, 'phrase'));
+  (n.say || []).forEach((p) => add(items, p.gn, p.es, 'phrase'));
+});
+u.nights.forEach((n) => { const text = n.text || {}; (text.alt || []).forEach((l) => line(alts, text, l)); });
+fs.writeFileSync(out, JSON.stringify(items, null, 1));
 console.log(items.length + ' keys');
+const altOut = out.replace(/(\.json)?$/i, '-alt.json');
+if (alts.length) {
+  fs.writeFileSync(altOut, JSON.stringify(alts, null, 1));
+  console.log(alts.length + ' alternate lines in ' + altOut + ' (made apart: in the app only once the lessons swap them in)');
+} else if (fs.existsSync(altOut)) fs.unlinkSync(altOut);

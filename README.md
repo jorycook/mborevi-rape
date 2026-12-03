@@ -210,7 +210,8 @@ What the site adds to the boards:
     the phone is back online, each time at an address of its own (`&r=2`…), which a download still hanging in the
     service worker cannot hold up. (The canvas loads it by name, as a plain script.)
 - **On iPhones the silent switch does not mute the voice**: the page says it plays media (`navigator.audioSession`, or a
-  silent `<audio>` on older iPhones), only once a clip can actually be heard, since media playback stops other music.
+  silent `<audio>` on older iPhones), only once a clip can actually be heard, or when the child starts the beat of a
+  song or a tongue twister (with the voice off too), since media playback stops other music.
 - **Sharing the link** shows a picture of the app (`site/og.png`), and the browser tab and the home screen get its icon
   (`site/icon-*.png`, `manifest.webmanifest`). Both are made from the boards: `node tools/render/site-images.js`, then
   `python3 tools/render/site_icons.py`. The share tags name the address above; change them in `index.html` if the site
@@ -443,6 +444,18 @@ akaru?») drawn apart from the thing and the wish; and a word written the same d
 (Preescolar's «Mba'éichapa?» is 1.º grado's question picture; «Mba'éichapa nde réra?» has its own).
 
 ```bash
+node tests/test-tune.js
+```
+
+`test-tune.js` plays the beat of the songs and tongue twisters (`tpSound.tune` in `project/tp-sound.js`: short tones
+scheduled on the audio clock, never the voice) on a stand-in for the browser's audio, with timers and a clock of its
+own: every tick scheduled at once, 50 ms after the output runs, with the synthetic voice off too, and the phone asked
+for media playback (the iPhone's silent switch); an output that starts late (the ticks wait for it) or not within
+1.5 s (the run is silent, and nothing sounds late); a clock that stands still; a word played during a run, which never
+stops it; and every way a run ends (by itself, its handle, `stop()`, the page put aside, an output replaced at the next
+tap), each tone stopped and disconnected.
+
+```bash
 node tests/test-clips.js
 ```
 
@@ -529,14 +542,17 @@ wrong up to 4 letters, a fifth up to 12, a quarter beyond), so a short word insi
 much as alone. The nasal vowels (ã ẽ ĩ õ ũ ỹ, and g̃) are letters of their own (*pytũ* heard «pytu» fails), and a
 word of up to 6 letters must keep them (*tapỹi* heard «tapýi» fails, though one letter in five is within its limit);
 every puso of the text must be heard; a word of up to 6 letters must keep its first letter (*kamby* heard «hamby»
-fails).
+fails). A line of a poem must end with its last word, said whole, which carries the rhyme (`end`, which
+`unit_keys.js` and `inventory.js` give a poem's lines): a take whose last syllable the voice cut short fails, though a
+letter lost is within the word's limit (*mbujape* heard «mbujap»), and so does one with anything after it.
 What it forgives is the recognizer's own spelling: the acute accent, its spacing (a break where the text has a puso
 stands for it), *c* for *k*, a puso before a vowel at the start of a word or between two vowels («po'apy» for
 *poapy*, «he'ẽ» for *Héẽ*), and one vowel for the same vowel ending a word and starting the next («ikatúpa guapy»). A
 clip gets three takes, and up to six (the last three with a pause first) when it is a word of up to 6 letters that
-fails, or when its best take lost a nasal vowel or a word's first letter. `report.json` says why a take was held
-(`why`) and keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the
-models, and is tested on the transcripts the recognizer gave for the app's clips:
+fails, or when its best take lost a nasal vowel, a word's first letter or a poem line's last word. `report.json` says
+why a take was held (`why`) and keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check
+runs without the models, and is tested on the transcripts the recognizer gave for the app's clips (and
+`unit_keys.js` and `inventory.js` on lessons with texts):
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -569,7 +585,12 @@ screens can count on (`window.__tpVoiced` in `project/tp-sound.js`). After appro
 `build_review.py` makes the listening page's `voces/clips.json` from a run's `report.json` and the inventory with its
 Spanish glosses.
 
-For a new unit, voice only its own words and phrases, then add them without touching the clips already made:
+For a new unit, voice only its own words and phrases, then add them without touching the clips already made. A
+night with a text (a poem, a tongue twister, a song: `night.text`) gives its lines too, and the questions the big star
+asks about it; the alternate lines of a tongue twister (`night.text.alt`, approved in case a line's clip is held) are
+listed apart, in `tools/audio/unit-alt.json`: make them with `make_sound.py` into a folder of their own, and merge that
+folder (`merge_clips.py`, as below) only once the lessons swap the alternate in. `inventory.js` lists what the app asks
+for, so the active lines and not the alternates.
 
 ```bash
 node tools/audio/unit_keys.js project g1 5 tools/audio/unit.json

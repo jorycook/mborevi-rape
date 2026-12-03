@@ -1,11 +1,15 @@
 # Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule), the report recheck.py --pick
 # writes for the takes it chooses, and the list recheck.py --retake writes for a re-take run, with plain Python: no
 # model, no venv. The transcripts are the ones the recognizer gave
-# for the app's clips (docs: the review of the voice check), and what each must give.
+# for the app's clips (docs: the review of the voice check), and what each must give; those of the check of a poem
+# line's last word (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node)
+# on lessons that have texts: a copy of the project whose 2.º grado unit 6 is made, as the tests run, of say lines the
+# app has in other grades.
 # Usage: python3 tools/audio/test_make_sound.py
-import contextlib, io, json, os, sys, tempfile, unittest
+import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import make_sound as ms  # noqa: E402  (only the check is loaded: the models load in main())
 import recheck as rc  # noqa: E402  (likewise: the recognizer loads in Ear())
 
@@ -122,6 +126,229 @@ class Judge(unittest.TestCase):
         self.assertEqual(ms.judge('Kamby', 'kamby')['score'], 0)
         self.assertEqual(ms.judge('Kamby', 'hamby')['score'], 0.2)
         self.assertEqual(ms.judge('Poapy', "po'apy")['score'], 0)
+
+
+class End(unittest.TestCase):
+    """a poem's line (an item with end: its last word, the rhyme) must end with that word, said whole"""
+
+    def test_a_line_that_ends_with_its_word_passes(self):
+        v = ms.judge('Ejapyhy ko mbujape.', 'ejapyhy ko mbujape', {'end': 'mbujape'})
+        self.assertTrue(v['ok'])
+        self.assertIs(v['lost_end'], False)
+
+    def test_a_last_syllable_cut_short_fails_though_the_word_is_within_its_limit(self):
+        # one letter of seven lost: within mbujape's limit, so the line passes without its end
+        self.assertTrue(ms.judge('Ejapyhy ko mbujape.', 'ejapyhy ko mbujap')['ok'])
+        v = ms.judge('Ejapyhy ko mbujape.', 'ejapyhy ko mbujap', {'end': 'mbujape'})
+        self.assertFalse(v['ok'])
+        self.assertTrue(v['lost_end'])
+        self.assertEqual(ms.reasons(v), ['lost_end'])
+        self.assertEqual(rc.why(v), ['lost_end'])
+
+    def test_a_nasal_vowel_of_the_last_word_heard_oral_fails_also_in_a_long_word(self):
+        # thirteen letters may have one wrong, its nasal too: not the word that ends a poem's line
+        self.assertTrue(ms.judge("Mbo'ehára, chepytyvõmína.", "mbo'ehára chepytyvomína")['ok'])
+        v = ms.judge("Mbo'ehára, chepytyvõmína.", "mbo'ehára chepytyvomína", {'end': 'chepytyvõmína'})
+        self.assertFalse(v['ok'])
+        self.assertTrue(v['lost_end'])
+
+    def test_the_puso_of_the_last_word_must_be_heard(self):
+        self.assertTrue(ms.judge("Aguyje, mbo'ehára.", "aguyje mbo'ehára", {'end': "mbo'ehára"})['ok'])
+        v = ms.judge("Aguyje, mbo'ehára.", 'aguyje mboehára', {'end': "mbo'ehára"})
+        self.assertTrue(v['lost_end'] and v['lost_puso'])
+
+    def test_nothing_may_follow_the_last_word(self):
+        v = ms.judge('Che nambi', 'che nambi a', {'end': 'nambi'})
+        self.assertFalse(v['ok'])
+        self.assertTrue(v['lost_end'])
+        self.assertTrue(ms.judge('Che nambi', '', {'end': 'nambi'})['lost_end'])
+
+    def test_the_recognizer_s_spelling_is_forgiven_at_the_end_too(self):
+        # its spacing, the acute accent, c for k, and the puso it writes for a vowel's glottal onset
+        for text, heard, end in (('Che nambi', 'chenambi', 'nambi'),
+                                 ('Ejapyhy ko mbujape.', 'ejapyhy ko mbuja pe', 'mbujape'),
+                                 ('Ejapyhy ko mbujape.', 'ejapyhy ko mbujapé', 'mbujape'),
+                                 ("Eme'ẽmína chéve kuatia", "eme'ẽmína chéve cuatía", 'kuatia'),
+                                 ('Emoĩ ne aranduka apyka ári.', "emoĩ ne aranduka apyka 'ari", 'ári'),
+                                 ('Ikatúpa aike?', "ikatúpa a'ike", 'aike')):
+            v = ms.judge(text, heard, {'end': end})
+            self.assertTrue(v['ok'] and not v['lost_end'], f'{text!r} heard {heard!r}: {v}')
+
+    def test_without_an_end_the_verdict_is_the_one_of_before(self):
+        for text, heard in (('Pytũ', 'pytu'), ('Kamby', 'hamby'), ("Mba'éichapa?", "mba'eichapa"),
+                            ('Ikatúpa aguapy?', 'ikatúpa guapy'), ("Mbo'ehára, chepytyvõmína.", "mbo'ehára chepytyvomína")):
+            before = ms.judge(text, heard)
+            self.assertNotIn('lost_end', before)
+            for item in (None, {}, {'end': ''}, {'grade': 'g1', 'key': 'w:x', 'text': text, 'kind': 'phrase'}):
+                self.assertEqual(ms.judge(text, heard, item), before)
+            self.assertEqual(ms.reasons(before), [m for m in ('lost_nasal', 'lost_first', 'lost_puso') if before[m]])
+
+    def test_a_line_whose_best_take_lost_its_end_gets_six_takes(self):
+        lost = {'ok': False, 'bad': [], 'score': 0.05, 'lost_nasal': False, 'lost_first': False, 'lost_puso': False,
+                'lost_end': True}
+        self.assertTrue(ms.keep_trying(3, 20, lost))
+        self.assertTrue(ms.keep_trying(5, 20, lost))
+        self.assertFalse(ms.keep_trying(6, 20, lost))
+        self.assertFalse(ms.done(20, lost))
+        # and one that kept it ends at three
+        self.assertFalse(ms.keep_trying(3, 20, dict(lost, ok=True, lost_end=False)))
+
+
+# the fixture: a copy of the project whose 2.º grado unit 6 has a poem, a tongue twister (with an alternate) and a song,
+# each made of say lines the app has in other grades; the poem's last line is also a say phrase of an earlier 2.º grado
+# night, and the twister's alternate repeats one of its lines
+FIXTURE = r'''
+(function () {
+  var C = window.tpCourse, G = window.__tpGrades;
+  var key = function (t) { return 'w:' + C.fold(t); };
+  var inG2 = {}, fresh = [], known = [], taken = {};
+  G.g2.units.forEach(function (u) { (u.nights || []).forEach(function (n) {
+    (n.words || []).concat(n.say || []).forEach(function (x) { inG2[key(x.gn)] = 1; }); }); });
+  ['pre', 'g1'].forEach(function (g) { G[g].units.forEach(function (u) { (u.nights || []).forEach(function (n) {
+    (n.say || []).forEach(function (l) {
+      var k = key(l.gn);
+      if (taken[k] || l.gn.indexOf('…') >= 0) return;
+      taken[k] = 1;
+      (inG2[k] ? known : fresh).push({ gn: l.gn, es: l.es });
+    }); }); }); });
+  var words = G.g2.units[0].nights[0].words;
+  var night = function (n, text) { return { gn: 'test ' + n, es: '', words: words, say: text.lines, text: text }; };
+  G.g2.units.filter(function (u) { return u.n === 6; })[0].nights = [
+    night(1, { kind: 'poem', lines: [fresh[0], fresh[1], known[0]], asks: [fresh[2]] }),
+    night(2, { kind: 'twister', lines: [fresh[3], fresh[4]], alt: [fresh[5], fresh[3]], asks: [fresh[6]] }),
+    night(3, { kind: 'song', lines: [fresh[7], fresh[8], fresh[9], fresh[8]] })
+  ];
+  window.__fixtureLines = fresh.length;
+})();
+'''
+DUMP = r'''
+global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
+const P = process.argv[2];
+['tp-sound.js', 'tp-course.js', 'tp-grades.js'].forEach((f) => require(require('path').resolve(P, f)));
+const C = window.tpCourse;
+const it = (l) => ({ gn: l.gn, key: 'w:' + C.fold(l.gn) });
+const u = window.__tpGrades.g2.units.find((x) => x.n === 6);
+process.stdout.write(JSON.stringify({ fresh: window.__fixtureLines, nights: u.nights.map((n) => ({ kind: n.text.kind,
+  words: n.words.map(it), lines: n.text.lines.map(it), alt: (n.text.alt || []).map(it), asks: (n.text.asks || []).map(it) })) }));
+'''
+
+
+def read_json(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def write(path, text):
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def last_word(gn):
+    """a line's last word, lower case, its puso kept (what end must be)"""
+    return re.findall(r"[\w']+", unicodedata.normalize('NFC', gn).lower())[-1]
+
+
+class Keys(unittest.TestCase):
+    """unit_keys.js and inventory.js on lessons with texts"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        project, src = os.path.join(cls.tmp, 'project'), os.path.join(HERE, '..', '..', 'project')
+        os.makedirs(project)
+        for f in ('tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'):
+            shutil.copy(os.path.join(src, f), project)
+        with open(os.path.join(project, 'tp-grades.js'), 'a', encoding='utf-8') as out:
+            out.write(FIXTURE)
+        # inventory.js reads the project next to its own folder
+        os.makedirs(os.path.join(cls.tmp, 'tools', 'audio'))
+        shutil.copy(os.path.join(HERE, 'inventory.js'), os.path.join(cls.tmp, 'tools', 'audio'))
+        dump = os.path.join(cls.tmp, 'dump.js')
+        write(dump, DUMP)
+        node = lambda *a: subprocess.run(['node', *a], capture_output=True, check=True, text=True).stdout
+        cls.fixture = json.loads(node(dump, project))
+        cls.out = os.path.join(cls.tmp, 'unit.json')
+        cls.printed = node(os.path.join(HERE, 'unit_keys.js'), project, 'g2', '6', cls.out)
+        cls.items = read_json(cls.out)
+        cls.alts = read_json(os.path.join(cls.tmp, 'unit-alt.json'))
+        cls.inventory = [x for x in json.loads(node(os.path.join(cls.tmp, 'tools', 'audio', 'inventory.js')))
+                         if x['grade'] == 'g2']
+        cls.node = staticmethod(node)
+        cls.project = project
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def nights(self, kind):
+        return [n for n in self.fixture['nights'] if n['kind'] == kind]
+
+    def test_the_fixture_has_enough_lines(self):
+        self.assertGreaterEqual(self.fixture['fresh'], 10)
+
+    def test_unit_keys_lists_each_key_once(self):
+        keys = [x['key'] for x in self.items + self.alts]
+        self.assertEqual(len(keys), len(set(keys)))
+
+    def test_unit_keys_lists_the_lines_of_a_text_as_lines_a_poem_s_with_its_last_word(self):
+        by = {x['key']: x for x in self.items}
+        for n in self.fixture['nights']:
+            for line in n['lines']:
+                x = by[line['key']]
+                self.assertEqual(x['kind'], 'line', x)
+                if n['kind'] == 'poem':
+                    self.assertEqual(x['end'], last_word(line['gn']), x)
+                else:
+                    self.assertNotIn('end', x)
+        # the song's refrain once
+        song = self.nights('song')[0]
+        self.assertEqual(sum(1 for x in self.items if x['key'] == song['lines'][1]['key']), 1)
+
+    def test_unit_keys_lists_the_words_and_the_asks(self):
+        by = {x['key']: x for x in self.items}
+        for n in self.fixture['nights']:
+            for w in n['words']:
+                self.assertEqual(by[w['key']]['kind'], 'word')
+            for a in n['asks']:
+                self.assertEqual(by[a['key']]['kind'], 'phrase')
+
+    def test_unit_keys_lists_the_alternate_lines_apart(self):
+        twister = self.nights('twister')[0]
+        active = {x['key'] for x in self.items}
+        # the alternate line that is not an active one: in unit-alt.json only, as a line; the one that is: active only
+        self.assertEqual([x['key'] for x in self.alts], [twister['alt'][0]['key']])
+        self.assertEqual(self.alts[0]['kind'], 'line')
+        self.assertNotIn('end', self.alts[0])
+        self.assertNotIn(twister['alt'][0]['key'], active)
+        self.assertIn(twister['alt'][1]['key'], active)
+        self.assertIn('1 alternate lines in', self.printed)
+
+    def test_unit_keys_leaves_no_alternate_list_for_a_unit_without_one(self):
+        out = os.path.join(self.tmp, 'other.json')
+        alt = os.path.join(self.tmp, 'other-alt.json')
+        write(alt, '[]')
+        printed = self.node(os.path.join(HERE, 'unit_keys.js'), self.project, 'g2', '5', out)
+        self.assertFalse(os.path.exists(alt))
+        self.assertNotIn('alternate', printed)
+        self.assertTrue(all(x['kind'] in ('word', 'phrase') and 'end' not in x for x in read_json(out)))
+
+    def test_the_inventory_asks_for_the_lines_and_the_asks_not_the_alternates(self):
+        by = {x['key']: x for x in self.inventory}
+        for n in self.fixture['nights']:
+            for line in n['lines']:
+                x = by[line['key']]
+                if n['kind'] == 'poem':
+                    # the poem's last line was a say phrase of an earlier night: listed there, with its end
+                    self.assertEqual(x['end'], last_word(line['gn']), x)
+                else:
+                    self.assertEqual(x['kind'], 'line', x)
+                    self.assertNotIn('end', x)
+            for a in n['asks']:
+                self.assertIn(a['key'], by)
+        poem = self.nights('poem')[0]
+        self.assertEqual([by[x['key']]['kind'] for x in poem['lines'][:2]], ['line', 'line'])
+        self.assertNotEqual(by[poem['lines'][2]['key']]['kind'], 'line')
+        self.assertNotIn(self.nights('twister')[0]['alt'][0]['key'], by)
 
 
 class Takes(unittest.TestCase):
