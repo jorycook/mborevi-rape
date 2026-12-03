@@ -593,16 +593,18 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   bubble in the catch game, on a night to read and by ear with the voice off). Then 2.º grado's unit 6, in those two
   windows and in one of the drawing's own size, with the voice on and off, screen by screen as a child gets through
   them (the rhyme game's rounds, the poem's hidden word and then the word written in, a run of the tongue twister,
-  Mborevi'i's turn in the song, each game's end card, the first game's text card, every question of the big star,
-  Shine on the grade's last star); there it also looks for anything the screen clips, text under 12 px (the size of the
-  line under every game's title), a line of syllable chips on more than two rows and a row of the text card whose
-  Guarani takes more than two lines, and keeps each screen in `render/overflow/`. Then the path's header (the unit's
-  place in its grade, its title, its Spanish) with each of the 61 units, those of the grades still being written too, in
-  the three windows of the unit 6 pass: each unit is shown reopened by its big star, where Mborevi'i stands closest to
-  the header, and no line of the header may reach what is drawn of him (raised by the 4 px of his bob), a star of the
-  path or another control. It exits with code 1 when it finds anything clipped, a tap area under 64 px, a star on a
-  line, a line covered, text too small, a line on too many rows or a header on Mborevi'i, a star or a control. `--heads`
-  runs only the path's headers.
+  Mborevi'i's turn in the song, each game's end card, the first game's text card, every question of the big star and
+  its end card, Shine on the grade's last star); there it also looks for anything the screen clips, text under 12 px
+  (the size of the line under every game's title), a line of syllable chips on more than two rows and a row of the text
+  card whose Guarani takes more than two lines, and keeps each screen in `render/overflow/`. Then every unit's big star,
+  played to its end card in the two phone windows, for a star of the sky on the card's lines. Then the path's header
+  (the unit's place in its grade, its title, its Spanish) with each of the 61 units, those of the grades still being
+  written too, in the three windows of the unit 6 pass: each unit is shown reopened by its big star, where Mborevi'i
+  stands closest to the header, and no line of the header may reach what is drawn of him (raised by the 4 px of his
+  bob), a star of the path or another control. It exits with code 1 when it finds anything clipped, a tap area under
+  64 px, a star on a line, a line covered, text too small, a line on too many rows or a header on Mborevi'i, a star or a
+  control. `--unit6`, `--ends` or `--heads` runs only that pass: unit 6's screens, the big stars' end cards or the
+  path's headers.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from
   the path with units 1 to 5 lit (kept on the device as a child's would be), its first night, the text card after the
