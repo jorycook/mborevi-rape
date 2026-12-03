@@ -455,7 +455,7 @@ const id = finished ? '' : sid + ':' + r;
    written when it cannot play) */
 const cueItem = rh ? { key: 'w:' + C.fold(rh.cue.gn), gn: rh.cue.gn, k: -1, bubble: true } : null;
 const named = opts.map((o, k) => ({ key: 'w:' + C.fold(o.gn), gn: o.gn, k }));
-const lineItems = ln ? [{ key: ln.key, gn: ln.gn, k: -1, line: true }].concat(ln.ask.key ? [{ key: ln.ask.key, gn: ln.ask.gn, k: -1 }] : []) : [];
+const lineItems = ln ? [{ key: ln.key, gn: ln.gn, k: -1, line: true }].concat(ln.ask.key && C.voicedKey(ln.ask.key) ? [{ key: ln.ask.key, gn: ln.ask.gn, k: -1 }] : []) : [];
 const listen = () => {
 this.heardIn = id;
 if (kind === 'word') { C.listen(this, key); return; }

@@ -790,7 +790,8 @@ let rhymes = 0, texts6 = 0;
     rhymes++;
   }
   /* the big star of unit 6 */
-  const lineKeys = C.sessions('g2').filter((x) => x.unit === 6 && C.textOf(x)).flatMap((x) => C.textLines(x).map((l) => W(l.gn)));
+  /* the clips the lines (and the questions that have Guarani) will have, simulated in the index */
+  const lineKeys = C.sessions('g2').filter((x) => x.unit === 6 && C.textOf(x)).flatMap((x) => C.textLines(x).map((l) => W(l.gn)).concat((C.textOf(x).asks || []).filter((a) => a.gn).map((a) => W(a.gn))));
   for (const lines of [false, true]) {
     const voicedWas = window.__tpVoiced;
     if (lines) { window.__tpVoiced = Object.assign({}, voicedWas); lineKeys.forEach((k) => { window.__tpVoiced[k] = 1; }); }
