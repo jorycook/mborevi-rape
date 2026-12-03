@@ -680,7 +680,8 @@ let crossed = 0;
      round has a clip, the cue's word is not written, and as the round opens the cue plays, then each card is named,
      left to right, its border lit while its name plays and its word still hidden; the right card plays the cue and
      the word found again. With the voice off: every card's word written from the start, nothing named, the speaker
-     crossed out, and a tap on it writes the cue in Mborevi'i's bubble.
+     crossed out, a tap on it writes the cue in Mborevi'i's bubble, and each round opens asking to read («Emoñe'ẽ» ·
+     «Leé: ¿qué dice?»), not to listen to a voice that is off («Ehendu» · «Escuchá: ¿qué dice Mborevi'i?»).
    - The big star (Check) on every track, over a few attempts: its questions mixed as checkMix says, a rhyme heard on
      every track (the cue, then the three cards named), its words written with the voice off and nothing named; a line
      question read where its line has no clip (today, every line), and with line clips (simulated) heard or read by a
@@ -728,6 +729,8 @@ let rhymes = 0, texts6 = 0;
           const words = [R.cue].concat(R.options);
           words.forEach((w) => { if (!heard(w.gn)) bad(s, track, where, 'round ' + (r + 1) + ' shows «' + w.gn + '», which has no clip to be named with'); });
           if (v.cue.wordOn === ear) bad(s, track, where, 'round ' + (r + 1) + ': the cue\'s word is ' + (ear ? '' : 'not ') + 'written');
+          const ask = quiet ? "Emoñe'ẽ · Leé: ¿qué dice?" : "Ehendu · Escuchá: ¿qué dice Mborevi'i?";
+          if (v.say.gn + ' · ' + v.say.es !== ask) bad(s, track, where, 'round ' + (r + 1) + ' opens with «' + v.say.gn + ' · ' + v.say.es + '», not «' + ask + '»');
           if (quiet) {
             /* the voice off: every word written, nothing named, the speaker crossed out and writing the cue */
             run(4000);

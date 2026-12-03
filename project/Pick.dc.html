@@ -406,11 +406,13 @@ else this.hear(id, R.cue, null, null);
 };
 });
 const cp = split(R.cue);
+/* what Mborevi'i asks as a round opens: to listen; with the voice off, to read (every word is written then), as the
+   read game asks */
 const say = st.right
 ? { gn: C.VOICE.good, es: '«' + R.cue.gn + '» y «' + R.right.gn + '» terminan igual.', ink: '#B8F0E0' }
 : wrong.length
 ? { gn: C.VOICE.again, es: 'Probá otra vez.', ink: '#FFB98A' }
-: { gn: 'Ehendu', es: 'Escuchá: ¿qué dice Mborevi\'i?', ink: '#FFF7EC' };
+: quiet ? { gn: "Emoñe'ẽ", es: 'Leé: ¿qué dice?', ink: '#FFF7EC' } : { gn: 'Ehendu', es: 'Escuchá: ¿qué dice Mborevi\'i?', ink: '#FFF7EC' };
 /* a word playing: the speaker rings and its bars move, and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
