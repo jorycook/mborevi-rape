@@ -679,10 +679,14 @@ const his = by === 'mborevi' && !finished;
 const filled = finished ? n - 1 : i - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star) */
 this.leave = () => { if (finished) act.finish('say'); else act.go('Tonight'); };
+/* the sky keeps clear of the microphone's label and hint, which a poem's line with its last word hidden brings lower
+   (its picture and the blank take a row of their own): on such a night for every line, so that the sky stays the same
+   from line to line */
+const clear = items.some((x) => x.cloze) ? C.SKY_CLEAR.concat([[16, 480, 374, 540]]) : C.SKY_CLEAR;
 return Object.assign(this.offBeat(), {
 mode: 'say',
 title: { gn: C.GAMES.say.gn, es: 'Decilo en voz alta con Mborevi\'i' },
-field: C.starfield('say', 390, 40, 760, 46, C.SKY_CLEAR),
+field: C.starfield('say', 390, 40, 760, 46, clear),
 dots: items.map((x, k) => ({ bg: finished || k < i ? '#FFD34E' : k === i ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Frase ' + Math.min(i + 1, n) + ' de ' + n,
 playing: !finished, finished,
