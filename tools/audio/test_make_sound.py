@@ -1,10 +1,12 @@
-# Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule), the report recheck.py --pick
-# writes for the takes it chooses, and the list recheck.py --retake writes for a re-take run, with plain Python: no
-# model, no venv. The transcripts are the ones the recognizer gave
+# Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule, and the takes of --exact: takes,
+# done, kept, options), the report recheck.py --pick writes for the takes it chooses (a run made with --exact too), the
+# list recheck.py --retake writes for a re-take run, and the text recheck.py judges a key against (index: the end any
+# grade gives it), with plain Python: no model, no venv. The transcripts are the ones the recognizer gave
 # for the app's clips (docs: the review of the voice check), and what each must give; those of the check of a poem
 # line's last word (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node)
-# on lessons that have texts: a copy of the project whose 2.º grado unit 6 is made, as the tests run, of say lines the
-# app has in other grades.
+# on lessons that have texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run,
+# of say lines and words the app has in other grades; and merge_review.py, with and without --alt, on a listening page
+# of its own.
 # Usage: python3 tools/audio/test_make_sound.py
 import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 
@@ -198,8 +200,9 @@ class End(unittest.TestCase):
 # each made of say lines the app has in other grades; the poem's last line is also a say phrase of an earlier 2.º grado
 # night, the twister's alternate repeats one of its lines and has questions of its own (one new, one the twister's own
 # question, one with no Guarani yet), and the song's question has no Guarani yet (only its Spanish, as a question still
-# to be written). The lines 2.º grado has are taken from its other units, since unit 6, whatever the lessons hold for
-# it, is replaced
+# to be written). The poem's night has rhymes (two of its words) and a bank of pairs met before (rhymeBank): a word
+# 1.º grado teaches and 2.º grado does not, beside a word of an earlier 2.º grado unit. The lines 2.º grado has are
+# taken from its other units, since unit 6, whatever the lessons hold for it, is replaced
 FIXTURE = r'''
 (function () {
   var C = window.tpCourse, G = window.__tpGrades;
@@ -215,13 +218,21 @@ FIXTURE = r'''
       (inG2[k] ? known : fresh).push({ gn: l.gn, es: l.es });
     }); }); }); });
   var words = G.g2.units[0].nights[0].words;
+  var mine = function (w) { return words.some(function (x) { return key(x.gn) === key(w.gn); }); };
+  var oneWord = function (w) { return !w.scene && w.gn.indexOf(' ') < 0; };
+  var g1only = null;
+  G.g1.units.some(function (u) { return (u.nights || []).some(function (n) { return (n.words || []).some(function (w) {
+    if (oneWord(w) && !inG2[key(w.gn)] && !mine(w)) { g1only = w; return true; }
+    return false; }); }); });
+  var earlier = G.g2.units[1].nights[0].words.filter(function (w) { return oneWord(w) && !mine(w); })[0];
   var night = function (n, text) { return { gn: 'test ' + n, es: '', words: words, say: text.lines, text: text }; };
   G.g2.units.filter(function (u) { return u.n === 6; })[0].nights = [
-    night(1, { kind: 'poem', lines: [fresh[0], fresh[1], known[0]], asks: [fresh[2]] }),
+    night(1, { kind: 'poem', lines: [fresh[0], fresh[1], known[0]], asks: [fresh[2]], rhymes: [[words[0].gn, words[3].gn]] }),
     night(2, { kind: 'twister', lines: [fresh[3], fresh[4]], alt: [fresh[5], fresh[3]], asks: [fresh[6]],
       altAsks: [fresh[10], fresh[6], { gn: '', es: '¿Qué cocinan?' }] }),
     night(3, { kind: 'song', lines: [fresh[7], fresh[8], fresh[9], fresh[8]], asks: [{ gn: '', es: '¿A quién saluda?' }] })
   ];
+  G.g2.units.filter(function (u) { return u.n === 6; })[0].nights[0].rhymeBank = [[g1only, earlier]];
   window.__fixtureLines = fresh.length;
 })();
 '''
@@ -230,12 +241,15 @@ global.window = global; global.document = { addEventListener() {} }; global.navi
 const P = process.argv[2];
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js'].forEach((f) => require(require('path').resolve(P, f)));
 const C = window.tpCourse;
-const it = (l) => ({ gn: l.gn, key: 'w:' + C.fold(l.gn) });
+const it = (l) => ({ gn: l.gn, key: 'w:' + C.fold(l.gn), es: l.es });
 const u = window.__tpGrades.g2.units.find((x) => x.n === 6);
+const inG2 = (k, n) => window.__tpGrades.g2.units.some((v) => v.n < n && (v.nights || []).some((t) => (t.words || []).some((w) => 'w:' + C.fold(w.gn) === k)));
 process.stdout.write(JSON.stringify({ fresh: window.__fixtureLines, nights: u.nights.map((n) => ({ kind: n.text.kind,
   words: n.words.map(it), lines: n.text.lines.map(it), alt: (n.text.alt || []).map(it),
   asks: (n.text.asks || []).filter((a) => a.gn).map(it), unwritten: (n.text.asks || []).filter((a) => !a.gn).length,
-  altAsks: (n.text.altAsks || []).filter((a) => a.gn).map(it), altUnwritten: (n.text.altAsks || []).filter((a) => !a.gn).length })) }));
+  altAsks: (n.text.altAsks || []).filter((a) => a.gn).map(it), altUnwritten: (n.text.altAsks || []).filter((a) => !a.gn).length,
+  rhymes: (n.text.rhymes || []).map((p) => p.map((gn) => it({ gn }))),
+  bank: (n.rhymeBank || []).map((p) => p.map((w) => Object.assign(it(w), { earlierInG2: inG2('w:' + C.fold(w.gn), 6) }))) })) }));
 '''
 
 
@@ -379,6 +393,53 @@ class Keys(unittest.TestCase):
         self.assertNotIn(self.nights('twister')[0]['alt'][0]['key'], by)
         self.assertNotIn(self.nights('twister')[0]['altAsks'][0]['key'], by)
 
+    def rhyme_words(self):
+        poem = self.nights('poem')[0]
+        rhymes = [w for p in poem['rhymes'] for w in p]
+        bank = [w for p in poem['bank'] for w in p]
+        self.assertEqual((len(rhymes), len(bank)), (2, 2))
+        return poem, rhymes, bank
+
+    def test_the_fixture_s_bank_has_a_word_new_to_the_grade_and_one_met_before(self):
+        poem, rhymes, bank = self.rhyme_words()
+        words = {w['key'] for w in poem['words']}
+        self.assertEqual([w['earlierInG2'] for w in bank], [False, True])
+        self.assertTrue(all(w['key'] not in words for w in bank))
+        self.assertTrue(all(w['key'] in words for w in rhymes))
+
+    def test_every_rhyme_word_must_end_whole_in_its_clip(self):
+        # the rhyme game names them aloud: a clip whose last syllable is heard otherwise (apyka heard «apyha») teaches a
+        # rhyme that does not rhyme, so each is listed with itself as its end, as a poem's line with its last word
+        poem, rhymes, bank = self.rhyme_words()
+        for listed in (self.inventory, self.items):
+            by = {x['key']: x for x in listed}
+            for w in rhymes + bank:
+                x = by[w['key']]
+                self.assertEqual(x['kind'], 'word', x)
+                self.assertEqual(x['end'], last_word(w['gn']), x)
+                self.assertEqual(sum(1 for y in listed if y['key'] == w['key']), 1)
+            # the night's other words have no end
+            for w in poem['words']:
+                if w['key'] not in {r['key'] for r in rhymes}:
+                    self.assertNotIn('end', by[w['key']], by[w['key']])
+
+    def test_the_bank_s_words_are_listed_for_the_grade_with_their_gloss(self):
+        # a word 1.º grado teaches is in 2.º grado's sound file once the bank names it: the inventory lists it for
+        # 2.º grado, so that a grade's file made from the inventory keeps it, and unit_keys.js lists it for the unit
+        poem, rhymes, bank = self.rhyme_words()
+        for listed in (self.inventory, self.items):
+            by = {x['key']: x for x in listed}
+            for w in bank:
+                self.assertEqual((by[w['key']]['grade'], by[w['key']]['es']), ('g2', w['es']))
+
+    def test_a_bank_word_met_before_keeps_its_place_and_gains_its_end(self):
+        # the word of an earlier unit is listed there, once, before unit 6's own lines, and the bank gives it its end
+        poem, rhymes, bank = self.rhyme_words()
+        earlier = bank[1]
+        keys = [x['key'] for x in self.inventory]
+        self.assertLess(keys.index(earlier['key']), keys.index(poem['lines'][0]['key']))
+        self.assertEqual(self.inventory[keys.index(earlier['key'])]['end'], last_word(earlier['gn']))
+
 
 class Takes(unittest.TestCase):
     ok = {'ok': True, 'bad': [], 'score': 0.1, 'lost_nasal': False, 'lost_first': False, 'lost_puso': False}
@@ -418,6 +479,84 @@ class Takes(unittest.TestCase):
         self.assertTrue(ms.keep_trying(3, 20, self.wrong, 12))
         self.assertTrue(ms.keep_trying(8, 20, self.nasal, 12))
         self.assertFalse(ms.keep_trying(3, 20, self.ok, 12))
+
+
+class Exact(unittest.TestCase):
+    """make_sound.py --exact (with --mp3), for a rhyme word or a tongue twister's line: a take is kept only when its MP3
+    is heard exactly as its text and judge passes with its end; the takes stop at the first that is, up to --takes, and
+    a clip none of whose takes is goes held. The transcripts are those the recognizer gave from the app's MP3s"""
+    apyka = {'grade': 'g1', 'key': 'w:apyka', 'text': 'apyka', 'kind': 'word', 'es': 'silla', 'end': 'apyka'}
+    twister = {'grade': 'g2', 'key': "w:mborevi ha mbarakaja ho'u mbeju", 'text': "Mborevi ha mbarakaja ho'u mbeju.",
+               'kind': 'line', 'es': 'El tapir y el gato comen mbejú.'}
+
+    @staticmethod
+    def run_takes(item, heard, most, exact):
+        """the takes of an item as a run makes them, each heard as the list says (the last one for the rest)"""
+        return ms.takes(item, lambda n: heard[min(n, len(heard) - 1)], most, exact)
+
+    def test_exact_judges_each_take_by_its_mp3(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            ms.options(['inventory.json', 'out', '--exact'])
+        a = ms.options(['inventory.json', 'out', '--exact', '--mp3', '--takes', '24'])
+        self.assertEqual((a.exact, a.mp3, a.takes), (True, True, 24))
+        a = ms.options(['inventory.json', 'out'])
+        self.assertEqual((a.exact, a.mp3, a.takes), (False, False, 6))
+
+    def test_only_a_take_heard_exactly_with_its_end_is_kept(self):
+        # the twister's line one letter off (its drilled mb heard m): within a long text's limit, so a default run keeps
+        # it and is done; an --exact run is neither
+        line, letters = self.twister['text'], ms.size(self.twister['text'])
+        v = ms.judge(line, "mborevi ha marakaja ho'u mbeju", self.twister)
+        self.assertTrue(v['ok'] and ms.done(letters, v) and ms.kept(v))
+        self.assertFalse(ms.done(letters, v, exact=True) or ms.kept(v, exact=True))
+        v = ms.judge(line, "mborevi ha mbarakaja ho'u mbeju", self.twister)
+        self.assertTrue(ms.done(letters, v, exact=True) and ms.kept(v, exact=True))
+        # the recognizer's own spelling is no fault: c for k, the acute, its spacing, a vowel's glottal onset
+        for heard in ('apyka', 'ʼapyka', 'apyká', 'apyca'):
+            v = ms.judge('apyka', heard, self.apyka)
+            self.assertTrue(ms.done(5, v, exact=True) and ms.kept(v, exact=True), heard)
+        # a last syllable heard otherwise is the fault --exact is for
+        v = ms.judge('apyka', 'apyha', self.apyka)
+        self.assertTrue(v['lost_end'])
+        self.assertFalse(ms.kept(v, exact=True))
+
+    def test_the_takes_stop_at_the_first_heard_exactly(self):
+        verdicts, best = self.run_takes(self.apyka, ['apyha', 'apyha', 'hapyka', 'apyka', 'apyka'], 24, True)
+        self.assertEqual((len(verdicts), best), (4, 3))
+        self.assertTrue(ms.kept(verdicts[best], exact=True))
+
+    def test_they_go_on_past_six_up_to_the_most(self):
+        heard = ['avaʼi'] * 9 + ['avati']
+        verdicts, best = self.run_takes({**self.apyka, 'key': 'w:avati', 'text': 'avati', 'end': 'avati'}, heard, 24, True)
+        self.assertEqual((len(verdicts), best), (10, 9))
+
+    def test_a_clip_with_no_take_heard_exactly_is_held_after_its_most(self):
+        item = {**self.apyka, 'key': 'w:avati', 'text': 'avati', 'end': 'avati'}
+        verdicts, best = self.run_takes(item, ['avaʼi'], 12, True)
+        self.assertEqual(len(verdicts), 12)
+        self.assertFalse(ms.kept(verdicts[best], exact=True))
+        # without --exact and without its end, «ava'i» passes (one letter in five) and a run is done after three takes
+        plain = {k: v for k, v in item.items() if k != 'end'}
+        verdicts, best = self.run_takes(plain, ['avaʼi'], 12, False)
+        self.assertEqual(len(verdicts), 3)
+        self.assertTrue(ms.kept(verdicts[best]))
+
+    def test_a_long_text_takes_until_it_is_heard_exactly(self):
+        heard = ["mborevi ha marakaja ho'u mbeju", "mborevi ha marakaja ho'u meju", "mborevi ha marakaja ho'u mbeju",
+                 "mborevi ha mbarakaja ho'u mbeju"]
+        verdicts, best = self.run_takes(self.twister, heard, 12, True)
+        self.assertEqual((len(verdicts), best), (4, 3))
+        # a default run stops at the first, one letter off
+        verdicts, best = self.run_takes(self.twister, heard, 6, False)
+        self.assertEqual((len(verdicts), best), (1, 0))
+
+    def test_without_exact_the_takes_are_those_of_before(self):
+        # the verdicts keep_trying and done gave before --exact, through the same loop
+        for text, heard, n in (('Kamby', ['hamby'], 6), ('Kamby', ['kamby'], 1), ('Tapỹi', ['tapýi'], 6),
+                               ("Mbo'ehára, chepytyvõmína.", ["mbo'ehára chepytyvomína"], 6),
+                               ('Jasy ombohesape tape, ha umi yvyra rogue piru omimbi.', ['jasy ombohesape tape ha umi yvyra rogue piru omimbí'], 1)):
+            verdicts, best = self.run_takes({'key': 'w:x', 'text': text, 'kind': 'word'}, heard, 6, False)
+            self.assertEqual(len(verdicts), n, text)
 
 
 class Schedule(unittest.TestCase):
@@ -500,6 +639,30 @@ class Pick(unittest.TestCase):
         self.assertEqual((chosen['w:ovetã']['heard'], chosen['w:ovetã']['why']), ('oveta', ['lost_nasal']))
         self.assertIn('c["w:ovetã 2"] = { b: "w:ovetã 2#1"', clips)
 
+    def test_a_run_made_with_exact_installs_only_a_take_heard_exactly(self):
+        # its report says so (exact), and the re-check holds its takes to it: a take one letter off, which the judge
+        # passes, is not installed; the clip is held unless a take is heard exactly
+        line = "Mborevi ha mbarakaja ho'u mbeju."
+        def report(key, exact):
+            r = {'grade': 'g2', 'key': key, 'text': line, 'heard': '', 'cer': 0.0, 'takes': 1, 'why': [], 'ms': 500,
+                 'b64': key + '#0', 'tries': []}
+            return dict(r, exact=True) if exact else r
+        rows = [self.take('w:a', 0, "mborevi ha marakaja ho'u mbeju", 0.04, bad=[], ok=True, why=[]),
+                self.take('w:b', 0, "mborevi ha marakaja ho'u mbeju", 0.04, bad=[], ok=True, why=[]),
+                self.take('w:b', 1, "mborevi ha mbarakaja ho'u mbeju", 0),
+                self.take('w:c', 0, "mborevi ha marakaja ho'u mbeju", 0.04, bad=[], ok=True, why=[])]
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
+            rc.pick([report('w:a', True), report('w:b', True), report('w:c', False)], rows, out)
+            chosen = {e['key']: e for e in json.load(open(os.path.join(out, 'report.json'), encoding='utf-8'))}
+            held = json.load(open(os.path.join(out, 'held.json'), encoding='utf-8'))
+            clips = open(os.path.join(out, 'tp-sound-g2.js'), encoding='utf-8').read()
+        self.assertEqual(held, ['w:a'])
+        self.assertIs(chosen['w:a']['excluded'], True)
+        self.assertIn('c["w:b"] = { b: "w:b#1"', clips)
+        # a run made without it keeps the judge's own bar
+        self.assertIn('c["w:c"] = { b: "w:c#0"', clips)
+        self.assertTrue(chosen['w:b']['exact'])
+
 
 class Retake(unittest.TestCase):
     """recheck.py --retake: the items a re-take run makes again, from the re-check of the clips installed"""
@@ -523,6 +686,124 @@ class Retake(unittest.TestCase):
         got = rc.retake(rows, asked)
         self.assertEqual([x['key'] for x in got], ['w:b', 'w:c', 'w:e', 'w:f'])
         self.assertEqual(got[0], asked['w:b'])
+
+
+class Asked(unittest.TestCase):
+    """the text recheck.py judges each clip against: one item per key, the inventory's first, with the end any grade
+    gives that key (one key, one text and one clip in every file that has it: apyka is a word of 1.º grado's house
+    and the rhyme word of 2.º grado's bank, and its clip must end whole in both files)"""
+
+    def test_an_end_given_in_any_grade_is_kept(self):
+        items = [{'grade': 'g1', 'key': 'w:apyka', 'text': 'apyka', 'kind': 'word', 'es': 'silla'},
+                 {'grade': 'g1', 'key': 'w:óga', 'text': 'óga', 'kind': 'word', 'es': 'casa'},
+                 {'grade': 'g2', 'key': 'w:apyka', 'text': 'apyka', 'kind': 'word', 'es': 'silla', 'end': 'apyka'},
+                 {'grade': 'g2', 'key': 'w:óga', 'text': 'óga', 'kind': 'word', 'es': 'casa'}]
+        got = rc.index(items)
+        self.assertEqual(list(got), ['w:apyka', 'w:óga'])
+        self.assertEqual(got['w:apyka'], dict(items[0], end='apyka'))
+        self.assertEqual(got['w:óga'], items[1])
+        self.assertNotIn('end', items[0])
+        # and recheck.py judges the clip of the first grade with it: «apyha» passes without its end, fails with it
+        self.assertTrue(ms.judge('apyka', 'apyha')['ok'])
+        self.assertFalse(ms.judge('apyka', 'apyha', got['w:apyka'])['ok'])
+
+
+MERGE = os.path.join(HERE, 'merge_review.py')
+
+
+class Review(unittest.TestCase):
+    """merge_review.py: a run's clips on the listening page (voces/clips.json); with --alt, as alternates («Alternativa:
+    no está en la app»), never in the place of the app's clip"""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.inv = os.path.join(self.tmp, 'inventory.json')
+        write(self.inv, json.dumps([
+            {'grade': 'g1', 'key': 'w:apyka', 'text': 'apyka', 'kind': 'word', 'es': 'silla'},
+            {'grade': 'g1', 'key': 'w:avati', 'text': 'avati', 'kind': 'word', 'es': 'maíz'},
+            {'grade': 'g2', 'key': 'w:mborevi ha mbarakaja ombojy mbeju', 'text': 'Mborevi ha mbarakaja ombojy mbeju.',
+             'kind': 'line', 'es': 'El tapir y el gato cocinan mbejú.'}]))
+        self.page = os.path.join(self.tmp, 'clips.json')
+        e = lambda key, status, b64, es='', kind='word', text=None: {
+            'id': 'c' + format(__import__('zlib').crc32(key.encode('utf-8')), '08x'), 'grade': 'g1', 'kind': kind,
+            'key': key, 'text': text or key[2:].split('#')[0], 'es': es, 'heard': key[2:], 'cer': 0.0, 'status': status,
+            'why': [], 'ms': 700, 'b64': b64}
+        self.before = [e('w:kamby', 'held', 'K0'), e('w:apyka', 'app', 'OLD', 'silla'), e('w:avati', 'app', 'AV', 'maíz'),
+                       e('w:mborevi ha mbarakaja ombojy mbeju', 'alt', 'ALT0', 'El tapir y el gato cocinan mbejú.', 'line',
+                         'Mborevi ha mbarakaja ombojy mbeju.'),
+                       e('w:óga', 'app', 'OGA', 'casa')]
+        write(self.page, json.dumps(self.before, ensure_ascii=False))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def merge(self, report, *args):
+        rp = os.path.join(self.tmp, 'report.json')
+        write(rp, json.dumps(report, ensure_ascii=False))
+        out = subprocess.run([sys.executable, MERGE, rp, self.inv, self.page, *args], capture_output=True, text=True)
+        page = read_json(self.page) if out.returncode == 0 else None
+        return out, page
+
+    @staticmethod
+    def run_entry(key, b64, takes=1, text=None, heard=None, **kw):
+        return dict({'grade': 'g1', 'key': key, 'text': text or key[2:], 'heard': heard or key[2:], 'cer': 0.0,
+                     'takes': takes, 'why': [], 'ms': 650, 'b64': b64}, **kw)
+
+    def test_a_run_replaces_the_app_s_clip_of_its_key_as_before(self):
+        out, page = self.merge([self.run_entry('w:apyka', 'NEW', heard='apyka')])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        by = {c['key']: c for c in page}
+        self.assertEqual((by['w:apyka']['b64'], by['w:apyka']['status'], by['w:apyka']['id']), ('NEW', 'app', 'c' + format(
+            __import__('zlib').crc32(b'w:apyka'), '08x')))
+        self.assertEqual(len(page), len(self.before))
+        self.assertEqual([c['key'] for c in page][:2], ['w:kamby', 'w:apyka'])
+
+    def test_alt_puts_a_clip_beside_the_app_s_own_without_touching_it(self):
+        out, page = self.merge([self.run_entry('w:apyka', 'OLD', takes=1, heard='apyha', cer=0.2, why=['lost_end'])],
+                               '--alt', '--tag', 'antes', '--note', 'la toma que la app tenía antes')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        keys = [c['key'] for c in page]
+        self.assertEqual(len(page), len(self.before) + 1)
+        alt = page[keys.index('w:apyka#antes')]
+        self.assertEqual(keys.index('w:apyka#antes'), keys.index('w:apyka') + 1)
+        self.assertEqual((alt['status'], alt['b64'], alt['heard'], alt['text'], alt['kind']), ('alt', 'OLD', 'apyha', 'apyka', 'word'))
+        self.assertEqual(alt['es'], 'silla · la toma que la app tenía antes')
+        self.assertEqual(alt['id'], 'c' + format(__import__('zlib').crc32('w:apyka#antes'.encode()), '08x'))
+        self.assertEqual(page[keys.index('w:apyka')], self.before[1])
+        # then the new clip in the app: the alternate stays, beside it
+        out, page = self.merge([self.run_entry('w:apyka', 'NEW', takes=7, heard='apyka')])
+        keys = [c['key'] for c in page]
+        self.assertEqual(keys[:3], ['w:kamby', 'w:apyka', 'w:apyka#antes'])
+        self.assertEqual(page[1]['b64'], 'NEW')
+        self.assertEqual(page[2]['b64'], 'OLD')
+
+    def test_alt_names_each_take_by_its_number_without_a_tag(self):
+        out, page = self.merge([self.run_entry('w:avati', 'T3', takes=3, heard="ava'i"),
+                                self.run_entry('w:avati', 'T5', takes=5, heard='avati')], '--alt')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        keys = [c['key'] for c in page]
+        self.assertEqual(keys[keys.index('w:avati'):keys.index('w:avati') + 3], ['w:avati', 'w:avati#3', 'w:avati#5'])
+        self.assertEqual([page[keys.index(k)]['status'] for k in ('w:avati', 'w:avati#3', 'w:avati#5')], ['app', 'alt', 'alt'])
+        self.assertEqual(page[keys.index('w:avati#3')]['es'], 'maíz')
+
+    def test_an_alternate_line_made_again_stays_an_alternate(self):
+        # its key is not in the app: it keeps it, and replaces the alternate of that key (without --alt it would be put
+        # in the app)
+        key = 'w:mborevi ha mbarakaja ombojy mbeju'
+        out, page = self.merge([self.run_entry(key, 'ALT1', text='Mborevi ha mbarakaja ombojy mbeju.')], '--alt')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        alt = [c for c in page if c['key'].startswith(key)]
+        self.assertEqual([(c['key'], c['status'], c['b64']) for c in alt], [(key, 'alt', 'ALT1')])
+        self.assertEqual(len(page), len(self.before))
+
+    def test_a_held_take_merged_as_an_alternate_is_an_alternate(self):
+        out, page = self.merge([self.run_entry('w:avati', 'H', takes=12, heard="ava'i", excluded=True)], '--alt')
+        self.assertEqual([c['status'] for c in page if c['key'] == 'w:avati#12'], ['alt'])
+
+    def test_a_tag_needs_alt(self):
+        out, page = self.merge([self.run_entry('w:apyka', 'NEW')], '--tag', 'antes')
+        self.assertNotEqual(out.returncode, 0)
+        self.assertEqual(read_json(self.page), self.before)
 
 
 if __name__ == '__main__':

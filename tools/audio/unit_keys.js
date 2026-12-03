@@ -1,13 +1,15 @@
-// The clip keys a unit needs (its words, its say phrases and the lines of its texts), with their text and Spanish gloss.
-// A night's text (night.text: a poem, a tongue twister or a song) gives each of its lines (kind 'line'); a poem's line
-// also gives its last word (end), which the line's clip must end with, said whole (make_sound.py's check: the rhyme is
-// heard). The questions the big star asks about a text (night.text.asks) are phrases. The alternate lines of a text
-// (night.text.alt: a tongue twister approved in case a line's clip is held) go to a list of their own, OUT-alt.json,
-// and the questions that go with them (night.text.altAsks, which take the place of the asks once the alternate is
-// swapped in) after them, as phrases, so that a swap has every clip it needs: made with make_sound.py into a folder of
-// their own, they reach the app only once the lessons swap them in (then merge_clips.py from that folder). A key the
-// main list has already (a question the alternate shares) stays there only. Without alternates, no such list is left
-// beside OUT.json.
+// The clip keys a unit needs (its words, its rhyme bank's words, its say phrases and the lines of its texts), with
+// their text and Spanish gloss. A night's text (night.text: a poem, a tongue twister or a song) gives each of its lines
+// (kind 'line'); a poem's line also gives its last word (end), which the line's clip must end with, said whole
+// (make_sound.py's check: the rhyme is heard). The rhyme game's words, the text's rhymes (night.text.rhymes, the
+// night's own words) and its bank's (night.rhymeBank: pairs met before, maybe in another grade), are words with
+// themselves as their end. The questions the big star asks about a text (night.text.asks) are phrases. The alternate
+// lines of a text (night.text.alt: a tongue twister approved in case a line's clip is held) go to a list of their own,
+// OUT-alt.json, and the questions that go with them (night.text.altAsks, which take the place of the asks once the
+// alternate is swapped in) after them, as phrases, so that a swap has every clip it needs: made with make_sound.py into
+// a folder of their own, they reach the app only once the lessons swap them in (then merge_clips.py from that folder).
+// A key the main list has already (a question the alternate shares) stays there only. Without alternates, no such list
+// is left beside OUT.json.
 // Usage: node unit_keys.js PROJECT_DIR grade unitN OUT.json
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 const fs = require('fs');
@@ -15,10 +17,12 @@ const [P, g, un, out] = process.argv.slice(2);
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js'].forEach((f) => require(require('path').resolve(P, f)));
 const C = window.tpCourse;
 const u = window.__tpGrades[g].units.find((x) => x.n === +un);
-/* a poem line's last word, as its clip must end with it: folded (lower case, one puso), without its punctuation */
+/* a poem line's last word (a rhyme word's: the word), as its clip must end with it: folded (lower case, one puso),
+   without its punctuation */
 const lastWord = (t) => { const ws = C.fold(t).replace(/[.,;:!?¿¡…"«»()]/g, ' ').trim().split(/\s+/); return ws[ws.length - 1] || ''; };
 const items = []; const alts = []; const seen = new Map();
-/* each key once; a poem's line that was listed before as a phrase keeps its end there too (it is the same clip) */
+/* each key once; a poem's line that was listed before as a phrase, or a rhyme word listed before as a word, keeps its
+   end there too (it is the same clip) */
 const add = (list, t, es, kind, more) => {
   const key = 'w:' + C.fold(t);
   const had = seen.get(key);
@@ -34,6 +38,12 @@ const line = (list, text, l) => {
 u.nights.forEach((n) => {
   const text = n.text || {};
   (n.words || []).forEach((w) => add(items, w.gn, w.es, 'word'));
+  /* the rhyme words, each its own end: the bank's, then the text's rhymes (tonight's words, listed above) */
+  (n.rhymeBank || []).forEach((p) => (p || []).forEach((w) => { if (w && w.gn) add(items, w.gn, w.es, 'word', { end: lastWord(w.gn) }); }));
+  (text.rhymes || []).forEach((p) => (p || []).forEach((gn) => {
+    const w = (n.words || []).find((x) => C.fold(x.gn) === C.fold(gn));
+    if (w) add(items, w.gn, w.es, 'word', { end: lastWord(w.gn) });
+  }));
   /* a text's lines before the say phrases, which a text night makes of the same lines: each line is listed as a line */
   (text.lines || []).forEach((l) => line(items, text, l));
   /* a question whose Guarani is not written yet (its Spanish shows alone on the big star) has nothing to voice */
