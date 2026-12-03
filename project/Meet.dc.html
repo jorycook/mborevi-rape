@@ -229,7 +229,8 @@ if (this.spoken === id && this.cardId === id && this.heardIn !== id && !this.sta
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
-const asked = C.sampleOf();
+/* (an engine kept from before unit 6 has no sampleOf: the board's own sample then, as before) */
+const asked = C.sampleOf ? C.sampleOf() : null;
 if (asked) return asked;
 if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u06n1')); st.cur = 'g1u06n1'; this.sample = C.view(st); }
 return this.sample;
@@ -243,8 +244,11 @@ const s = app.step;
 const st = this.state;
 const words = s && s.data && s.data.words ? s.data.words.map((w) => C.word(w)) : [];
 const n = words.length;
-/* the text card, after the words, on a night with a text */
-const text = n ? C.textOf(s) : null;
+/* the text card, after the words, on a night with a text. An engine kept from before unit 6 (a phone's copy of an
+   older tp-course.js, served beside this board) reads no text: the words only then, as the board was before, and none
+   of the text's own words (C.TEXT_UI) is asked of it */
+const text = n && C.textOf ? C.textOf(s) : null;
+const TUI = C.TEXT_UI || { all: { gn: '', es: '' }, you: { gn: '', es: '' } };
 const lines = text ? C.textLines(s) : [];
 const total = n + (lines.length ? 1 : 0);
 const i = Math.min(st.i, Math.max(0, total - 1));
@@ -268,7 +272,7 @@ const listen = () => hear(false);
    bounces, once */
 const quiet = app.voice === false;
 const kind = text ? text.kind : '';
-const ui = C.TEXT_UI[kind] || { gn: '', es: '', the: '' };
+const ui = TUI[kind] || { gn: '', es: '', the: '' };
 const items = lines.map((l, k) => ({ key: 'w:' + C.fold(l.gn), gn: C.norm(l.gn), k }));
 const playList = (list) => {
 this.heardIn = id;
@@ -391,14 +395,14 @@ size: kind === 'poem' ? '22px' : '19px',
 rows,
 quiet, quietNote: 'Voz apagada: un grande lee en voz alta.',
 playAll: () => playList(items),
-allGn: C.TEXT_UI.all.gn, allEs: C.TEXT_UI.all.es,
+allGn: TUI.all.gn, allEs: TUI.all.es,
 allAria: quiet ? 'Voz apagada: marcar cada línea, para leerla en voz alta' : none ? 'Sin voz todavía: marcar cada línea, para leerla en voz alta' : 'Escuchar ' + all,
 /* the song's card says what the voice does with it: it says the words, it does not sing */
 noteOn: kind === 'song', note: 'La voz dice la letra; no canta. Para grandes: díganla con ritmo, por turnos, y hagan los gestos.',
 anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
 },
 face: C.pic('mborevi'),
-you: C.TEXT_UI.you.gn,
+you: TUI.you.gn,
 /* with the voice off, or for a word with no clip, the speaker is crossed out (a tap writes the word in his bubble, for
    a grown-up to say) */
 wave: { arcs: talk || quiet || none ? 0 : 1, bars: talk ? 1 : 0, mute: quiet || none ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },

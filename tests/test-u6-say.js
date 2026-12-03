@@ -673,9 +673,11 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
 {
   const BASE = 'ed00032';
   let old = null;
+  const oldText = {};
   try {
     old = {};
-    ['Say', 'Meet'].forEach((name) => { old[name] = classOf(name, execFileSync('git', ['show', BASE + ':project/' + name + '.dc.html'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); });
+    ['Say', 'Meet'].forEach((name) => { oldText[name] = execFileSync('git', ['show', BASE + ':project/' + name + '.dc.html'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); old[name] = classOf(name, oldText[name]); });
+    oldText.engine = execFileSync('git', ['show', BASE + ':project/tp-course.js'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   } catch (e) { old = null; }
   if (!old) console.log('(the git history is not here: the comparison with the boards of ' + BASE + ' is skipped)');
   else {
@@ -756,6 +758,51 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
       });
     }
     check('every other night: the say game and the first game as before (' + compared + ' plays compared with ' + BASE + ')', !diff.length, diff.slice(0, 8).join(' | ') + (diff.length > 8 ? ' … ' + (diff.length - 8) + ' more' : ''));
+
+    /* V01: main's engine beside these boards, as a phone's service worker can serve its kept copy of tp-course.js after
+       a dropped request: run beside it, the first game and the say game give the same values as main's boards, on
+       every night of every grade, on every track (unit 6's nights too, whose texts main's engine cannot read: their
+       words, their lines said in turns), and on their own; they threw on C.textOf, C.sampleOf and C.TEXT_UI. In a
+       context of their own: main's engine, with this branch's sound, lessons and pictures */
+    const vm = require('vm');
+    const box = { console, Date, Math, JSON, Object, Array, String, Number, Boolean, RegExp, Error, TypeError, Set, Map, Symbol, parseFloat, parseInt, isNaN, isFinite, encodeURIComponent, decodeURIComponent };
+    box.window = box;
+    box.setTimeout = () => 0;
+    box.clearTimeout = () => {};
+    box.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} };
+    box.navigator = {};
+    vm.createContext(box);
+    vm.runInContext(fs.readFileSync('project/tp-sound.js', 'utf8'), box);
+    vm.runInContext(oldText.engine, box);
+    ['tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => vm.runInContext(fs.readFileSync('project/' + f, 'utf8'), box));
+    vm.runInContext('class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === "function" ? x(this.state) : x); } }', box);
+    const OC = box.tpCourse;
+    const boxed = (text) => vm.runInContext('(function () {' + sourceOf(null, text) + '\nreturn Component; })()', box);
+    const render = (Cls, props) => { try { return new Cls(props).renderVals(); } catch (e) { return 'throws ' + String(e).slice(0, 90); } };
+    const mixDiff = [];
+    let mixed = 0;
+    for (const name of ['Meet', 'Say']) {
+      const A = boxed(oldText[name]);
+      const B = boxed(fs.readFileSync('project/' + name + '.dc.html', 'utf8'));
+      const pair = (what, props) => {
+        const a = render(A, props), b = render(B, props);
+        mixed++;
+        const x = typeof a === 'string' ? a : JSON.stringify(shape(a, a));
+        const y = typeof b === 'string' ? b : JSON.stringify(shape(a, b));
+        if (x !== y) mixDiff.push(name + ' ' + what + ': ' + (typeof b === 'string' ? b : typeof a === 'string' ? 'main\'s ' + a : firstDiff(JSON.parse(x), JSON.parse(y))));
+      };
+      pair('on its own', {});
+      for (const g of OC.ORDER()) {
+        OC.sessions(g).forEach((s) => {
+          if (!s.ready || s.kind !== 'night') return;
+          for (const track of ['L1', 'L2', 'BI']) {
+            const st = Object.assign(OC.sample(s.grade, track, OC.sessions(s.grade).findIndex((z) => z.id === s.id)), { cur: s.id, game: name === 'Say' ? 'say' : 'meet' });
+            pair(s.id + ' ' + track, { app: OC.view(st) });
+          }
+        });
+      }
+    }
+    check('V01: beside main\'s engine, the first game and the say game as main\'s boards (' + mixed + ' screens, unit 6\'s nights among them)', !mixDiff.length && typeof OC.textOf !== 'function' && OC.sessions('g2').some((s) => s.id === 'g2u06n1' && s.ready), mixDiff.slice(0, 6).join(' | ') + (mixDiff.length > 6 ? ' … ' + (mixDiff.length - 6) + ' more' : ''));
   }
 }
 function firstDiff(a, b, at) {

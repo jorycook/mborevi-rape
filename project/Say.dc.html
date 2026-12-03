@@ -370,14 +370,17 @@ if (this.spoken === id && this.lineId === id && this.heardIn !== id && st.step =
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
-const asked = C.sampleOf();
+/* (an engine kept from before unit 6 has no sampleOf: the board's own sample then, as before) */
+const asked = C.sampleOf ? C.sampleOf() : null;
 if (asked) return asked;
 if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u06n2')); st.cur = 'g1u06n2'; st.done.g1u06n2 = { meet: 1, pick: 1 }; st.game = 'say'; this.sample = C.view(st); }
 return this.sample;
 }
-/* the mode, by the game opened: the tongue twister or the song on a night whose text is one, else the say game */
+/* the mode, by the game opened: the tongue twister or the song on a night whose text is one, else the say game (also
+   beside an engine kept from before unit 6, a phone's copy of an older tp-course.js, which reads no text) */
 modeOf(app) {
-const t = window.tpCourse.textOf(app.step);
+const C = window.tpCourse;
+const t = C.textOf ? C.textOf(app.step) : null;
 return BEAT[app.game] && t && t.kind === app.game && (t.lines || []).length ? app.game : 'say';
 }
 /* the lines of this night, made once: its phrases, or else its words (by ear: those that can be heard, see above) */
@@ -418,10 +421,11 @@ return list;
 }
 /* The word a child's line hides (say[].cloze: its place in the line, from 0), one of tonight's cards with a picture:
    the words before it and after it, the word, what is written before and after it (a comma, a full stop), its
-   picture and its meaning. null for a line that hides none. */
+   picture and its meaning. null for a line that hides none, or beside an engine that cannot cut a line into its words
+   (one kept from before unit 6: the line whole then, as before). */
 clozeOf(p, cards) {
 const C = window.tpCourse;
-if (typeof p.cloze !== 'number') return null;
+if (typeof p.cloze !== 'number' || !C.textParts) return null;
 const ws = C.textParts({ gn: p.gn }).words;
 const w = ws[p.cloze];
 if (!w || !w.text) return null;
