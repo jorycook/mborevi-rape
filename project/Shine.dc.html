@@ -168,11 +168,12 @@ const nm = next ? C.meta(next) : null;
 /* the last star of a grade: its button promises the next grade only when that grade can be played; while its nights
    are still being written it opens the sky, and says so under it */
 const onward = !!nm && C.gradeReady(next);
+const soon = all && !!nm && !onward;
 const title = all ? fig.gn + ' omimbi!' : "Vy'apavẽ!";
 return {
-/* no star on the kicker, the title and the two lines under it (a title of over 20 letters takes two lines): a dot by
-   a letter would read as one more mark */
-field: C.starfield('shine-' + g, 390, 30, 760, 80, [[24, 50, 366, Array.from(title).length > 20 ? 196 : 160]]),
+/* no star on the kicker, the title and the two lines under it (a title of over 20 letters takes two lines), nor on the
+   line under the button: a dot by a letter would read as one more mark */
+field: C.starfield('shine-' + g, 390, 30, 760, 80, [[24, 50, 366, Array.from(title).length > 20 ? 196 : 160]].concat(soon ? [[130, 748, 374, 812]] : [])),
 /* the grade in Spanish, then its Guarani name, marked as Guarani */
 kicker: (meta.gn ? meta.label + ' · ' : meta.label).toUpperCase(),
 kickerGn: (meta.gn || '').toUpperCase(),
@@ -201,7 +202,7 @@ countLine: (lit + ' DE ' + fig.count + ' ESTRELLAS · ' + fig.gn + ', ' + fig.es
 cta: all
 ? { gn: 'Yvága', es: onward ? 'Hacia ' + nm.label : 'Ver el cielo', href: 'Sky.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Sky'); } } }
 : { gn: 'Jaguata!', es: '¡A caminar!', href: 'Main.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Main'); } } },
-soon: { on: all && !!nm && !onward, text: nm ? 'Las noches de ' + nm.label + ' se están escribiendo.' : '' }
+soon: { on: soon, text: nm ? 'Las noches de ' + nm.label + ' se están escribiendo.' : '' }
 };
 }
 }
