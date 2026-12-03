@@ -765,6 +765,15 @@ python3 tools/audio/swap_clips.py project --clips tools/audio/out-pick --hold to
 python3 tools/audio/merge_review.py tools/audio/out-pick/report.json tools/audio/inventory.json voces/clips.json
 ```
 
+*Sa'yju* (Preescolar's colour, and the rhyme game's pair of *mbeju*) is the one clip cut from a phrase: none of 128
+takes of the word alone (several rates, seeds and noise settings, pauses, and the spelling «sa'yjú») is heard right, its
+last syllable heard «du», «tu», «hu» or another, or, where it is «ju», a sound before the s, while «mbyja sa'yju» is
+said right. Its clip is a take of «mbyja sa'yju» (the voice as `make_sound.py` sets it, rate 0.92 × 1.06,
+seed 539900288) from where the s of *sa'yju* starts (from the loudest point of the s's noise in the frames the
+recognizer's alignment gives the s, back to where the sound above 4 kHz no longer outweighs the sound below 1 kHz),
+faded in over 10 ms, then trimmed, padded and made an MP3 as `make_sound.py` makes a take; to make it again, cut takes
+of the phrase so until one's MP3 is heard exactly «sa'yju», with *sa'yju* as its `end` and nothing heard before the s.
+
 On a machine shared with other work, `OMP_NUM_THREADS=2` keeps `make_sound.py` and `recheck.py` to two cores.
 
 ## A melody, or a person's voice, later
