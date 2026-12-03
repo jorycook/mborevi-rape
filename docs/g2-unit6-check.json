@@ -3860,6 +3860,7 @@
   {
    "date": "2026-12-03",
    "key": "w:sa'yju",
+   "id": "c238f8685",
    "word": "sa'yju",
    "es": "amarillo",
    "role": "rhyme word: the rhyme bank's third pair (sa'yju / mbeju); also Preescolar's colour word",
@@ -3901,6 +3902,7 @@
     "sha1": "268459bcb8",
     "ms": 905,
     "page": "w:sa'yju#3",
+    "id": "c3ff85ea8",
     "note": "the clip of every grade before, take 3 of the word's first re-take run; on the listening page as take 3 of 12, among the other takes of that run"
    },
    "listener": "No person has listened to it yet: only the recognizer has. One person should listen to it on the listening page, Preescolar's colour word included; if nobody can before shipping, it ships, since the clip before was heard «sa'ydu»."
@@ -3908,6 +3910,7 @@
   {
    "date": "2026-12-03",
    "key": "w:apyka",
+   "id": "c6e7bd0a4",
    "word": "apyka",
    "es": "silla",
    "role": "rhyme word: the rhyme bank's fourth pair (apyka / aranduka); also 1.º grado's chair",
@@ -3949,6 +3952,7 @@
     "sha1": "1588cfbed1",
     "ms": 782,
     "page": "w:apyka#antes",
+    "id": "c39b35b0c",
     "note": "the clip of every grade before; on the listening page beside the new one, as an alternate"
    },
    "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced."
@@ -3956,6 +3960,7 @@
   {
    "date": "2026-12-03",
    "key": "w:avati",
+   "id": "c760824c8",
    "word": "avati",
    "es": "maíz",
    "role": "a wrong card the rhyme game names aloud: in 5004 of 9000 plays of night 1 as the engine deals them, with a vowel-initial word's onset its vowel (V12: the a- card beside apyka and aranduka) and the later rounds leaving out the pictures shown before (V16); in 2778 before those two changes; also 1.º and 2.º grado's maize",
@@ -3997,6 +4002,7 @@
     "sha1": "db0347d9ea",
     "ms": 764,
     "page": "w:avati#antes",
+    "id": "ccd6c70b4",
     "note": "the clip of every grade before; on the listening page beside the new one, as an alternate"
    },
    "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced.",
@@ -4009,6 +4015,7 @@
   {
    "date": "2026-12-03",
    "key": "w:jajotopáta",
+   "id": "c99964694",
    "word": "Jajotopáta",
    "es": "¡Nos vemos!",
    "role": "a wrong card C.rhymeFoils deals when pictures are left out: in 19 of 2470 of the big star's rhyme questions, and in 726 of 9000 plays of night 1 as the engine deals them, its later rounds leaving out the pictures shown before (V16, with V12); in no play before those two changes. Also Preescolar's, 1.º and 2.º grado's «¡Nos vemos!»",
@@ -4052,6 +4059,7 @@
     "sha1": "b03cc6b515",
     "ms": 1095,
     "page": "w:jajotopáta#antes",
+    "id": "cafc6c81f",
     "note": "the clip of every grade before; on the listening page beside the new one, as an alternate"
    },
    "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced."

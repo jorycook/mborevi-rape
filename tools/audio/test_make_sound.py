@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_sound as ms  # noqa: E402  (only the check is loaded: the models load in main())
 import recheck as rc  # noqa: E402  (likewise: the recognizer loads in Ear())
+import review  # noqa: E402  (the listening page's ids)
 
 
 class Judge(unittest.TestCase):
@@ -805,11 +806,39 @@ class WrongCards(unittest.TestCase):
 
 
 MERGE = os.path.join(HERE, 'merge_review.py')
+BUILD = os.path.join(HERE, 'build_review.py')
+
+
+def entry(key, status, b64, es='', kind='word', text=None, grade='g1', **kw):
+    """a page entry as the tools write it, with its key's id (a key's first clip)"""
+    return dict({'id': review.key_id(key), 'grade': grade, 'kind': kind, 'key': key, 'text': text or key[2:].split('#')[0],
+                 'es': es, 'heard': key[2:], 'cer': 0.0, 'status': status, 'why': [], 'ms': 700, 'b64': b64}, **kw)
+
+
+class Ids(unittest.TestCase):
+    """review.py: an id names one audio (a mark made on a take stays with that take)"""
+
+    def test_a_key_s_first_clip_has_its_key_s_id_as_every_id_before(self):
+        self.assertEqual(review.key_id("w:sa'yju"), 'c3ff85ea8')
+        self.assertEqual(review.key_id('w:che tĩ'), 'c9abbb0c1')
+
+    def test_a_replacing_clip_s_id_names_its_audio(self):
+        import hashlib, zlib
+        b64 = 'SUQzBAAAAAAA'
+        self.assertEqual(review.audio_id('w:avati', b64), 'c' + format(zlib.crc32(
+            ('w:avati#' + hashlib.sha1(b64.encode()).hexdigest()[:10]).encode()), '08x'))
+        self.assertNotEqual(review.audio_id('w:avati', b64), review.audio_id('w:avati', b64 + 'A'))
+        self.assertNotEqual(review.audio_id('w:avati', b64), review.key_id('w:avati'))
+
+    def test_a_replaced_clip_takes_the_first_free_antes(self):
+        page = [entry('w:avati', 'app', 'A'), entry('w:avati#antes', 'alt', 'B'), entry('w:óga', 'app', 'C')]
+        self.assertEqual(review.spare(page, 'w:avati'), 'w:avati#antes2')
+        self.assertEqual(review.spare(page, 'w:óga'), 'w:óga#antes')
 
 
 class Review(unittest.TestCase):
-    """merge_review.py: a run's clips on the listening page (voces/clips.json); with --alt, as alternates («Alternativa:
-    no está en la app»), never in the place of the app's clip"""
+    """merge_review.py: a run's clips on the listening page (voces/clips.json), each id naming one audio; with --alt, as
+    alternates («Alternativa: no está en la app»), never in the place of the app's clip"""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -817,17 +846,16 @@ class Review(unittest.TestCase):
         write(self.inv, json.dumps([
             {'grade': 'g1', 'key': 'w:apyka', 'text': 'apyka', 'kind': 'word', 'es': 'silla'},
             {'grade': 'g1', 'key': 'w:avati', 'text': 'avati', 'kind': 'word', 'es': 'maíz'},
+            {'grade': 'g1', 'key': 'w:kamby', 'text': 'kamby', 'kind': 'word', 'es': 'leche'},
+            {'grade': 'g1', 'key': 'w:ñandu', 'text': 'ñandu', 'kind': 'word', 'es': 'ñandú'},
             {'grade': 'g2', 'key': 'w:mborevi ha mbarakaja ombojy mbeju', 'text': 'Mborevi ha mbarakaja ombojy mbeju.',
              'kind': 'line', 'es': 'El tapir y el gato cocinan mbejú.'}]))
         self.page = os.path.join(self.tmp, 'clips.json')
-        e = lambda key, status, b64, es='', kind='word', text=None: {
-            'id': 'c' + format(__import__('zlib').crc32(key.encode('utf-8')), '08x'), 'grade': 'g1', 'kind': kind,
-            'key': key, 'text': text or key[2:].split('#')[0], 'es': es, 'heard': key[2:], 'cer': 0.0, 'status': status,
-            'why': [], 'ms': 700, 'b64': b64}
-        self.before = [e('w:kamby', 'held', 'K0'), e('w:apyka', 'app', 'OLD', 'silla'), e('w:avati', 'app', 'AV', 'maíz'),
-                       e('w:mborevi ha mbarakaja ombojy mbeju', 'alt', 'ALT0', 'El tapir y el gato cocinan mbejú.', 'line',
-                         'Mborevi ha mbarakaja ombojy mbeju.'),
-                       e('w:óga', 'app', 'OGA', 'casa')]
+        self.before = [entry('w:kamby', 'held', 'K0', 'leche'), entry('w:apyka', 'app', 'OLD', 'silla'),
+                       entry('w:avati', 'app', 'AV', 'maíz'), entry('w:avati#3', 'alt', 'T3', 'maíz'),
+                       entry('w:mborevi ha mbarakaja ombojy mbeju', 'alt', 'ALT0', 'El tapir y el gato cocinan mbejú.', 'line',
+                             'Mborevi ha mbarakaja ombojy mbeju.', grade='g2'),
+                       entry('w:óga', 'app', 'OGA', 'casa')]
         write(self.page, json.dumps(self.before, ensure_ascii=False))
 
     def tearDown(self):
@@ -845,52 +873,91 @@ class Review(unittest.TestCase):
         return dict({'grade': 'g1', 'key': key, 'text': text or key[2:], 'heard': heard or key[2:], 'cer': 0.0,
                      'takes': takes, 'why': [], 'ms': 650, 'b64': b64}, **kw)
 
-    def test_a_run_replaces_the_app_s_clip_of_its_key_as_before(self):
+    def test_a_new_clip_gets_an_id_of_its_own_and_the_one_it_replaces_keeps_its_id_beside_it(self):
         out, page = self.merge([self.run_entry('w:apyka', 'NEW', heard='apyka')])
         self.assertEqual(out.returncode, 0, out.stderr)
-        by = {c['key']: c for c in page}
-        self.assertEqual((by['w:apyka']['b64'], by['w:apyka']['status'], by['w:apyka']['id']), ('NEW', 'app', 'c' + format(
-            __import__('zlib').crc32(b'w:apyka'), '08x')))
+        keys = [c['key'] for c in page]
+        new, old = page[keys.index('w:apyka')], page[keys.index('w:apyka#antes')]
+        # a «Suena bien» on the old take does not approve the new one: the new clip has an id of its own
+        self.assertEqual((new['b64'], new['status'], new['id']), ('NEW', 'app', review.audio_id('w:apyka', 'NEW')))
+        # and the old take keeps its id, and so its marks, right after it
+        self.assertEqual(keys.index('w:apyka#antes'), keys.index('w:apyka') + 1)
+        self.assertEqual(old, dict(self.before[1], key='w:apyka#antes', status='alt', es='silla · la toma que la app tenía antes'))
+        self.assertEqual(len(page), len(self.before) + 1)
+        self.assertEqual(keys[:3], ['w:kamby', 'w:apyka', 'w:apyka#antes'])
+        # made again, the next takes the next free key, with the id it had
+        out, page = self.merge([self.run_entry('w:apyka', 'NEWER', heard='apyka')])
+        keys = [c['key'] for c in page]
+        self.assertEqual(keys[:4], ['w:kamby', 'w:apyka', 'w:apyka#antes', 'w:apyka#antes2'])
+        self.assertEqual([(c['b64'], c['id']) for c in page[1:4]], [
+            ('NEWER', review.audio_id('w:apyka', 'NEWER')), ('OLD', review.key_id('w:apyka')), ('NEW', review.audio_id('w:apyka', 'NEW'))])
+        self.assertEqual(len({c['id'] for c in page}), len(page))
+
+    def test_the_same_audio_keeps_its_entry(self):
+        out, page = self.merge([self.run_entry('w:apyka', 'OLD', heard='apyka')])
+        self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(len(page), len(self.before))
-        self.assertEqual([c['key'] for c in page][:2], ['w:kamby', 'w:apyka'])
+        self.assertEqual(page[[c['key'] for c in page].index('w:apyka')]['id'], review.key_id('w:apyka'))
+
+    def test_a_key_new_to_the_page_has_its_key_s_id(self):
+        out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = [c for c in page if c['key'] == 'w:ñandu']
+        self.assertEqual([(c['id'], c['status']) for c in got], [(review.key_id('w:ñandu'), 'app')])
+
+    def test_a_held_clip_made_again_keeps_its_old_take_and_marks_beside_it(self):
+        # a «Suena mal» on the held take must not condemn the new one, held or not
+        out, page = self.merge([self.run_entry('w:kamby', 'K1', heard='hamby', excluded=True, why=['lost_first'])])
+        keys = [c['key'] for c in page]
+        self.assertEqual(keys[:2], ['w:kamby', 'w:kamby#antes'])
+        self.assertEqual([(c['status'], c['id']) for c in page[:2]], [('held', review.audio_id('w:kamby', 'K1')),
+                                                                       ('alt', review.key_id('w:kamby'))])
+        self.assertEqual(page[1]['es'], 'leche · la toma retenida de antes')
+
+    def test_an_alternate_chosen_for_the_app_brings_its_id(self):
+        # take 3 was on the page to compare; a re-take installs it: its entry, and any mark on it, becomes the app's
+        out, page = self.merge([self.run_entry('w:avati', 'T3', heard='avati')])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        keys = [c['key'] for c in page]
+        self.assertNotIn('w:avati#3', keys)
+        app, old = page[keys.index('w:avati')], page[keys.index('w:avati#antes')]
+        self.assertEqual((app['b64'], app['id'], app['status']), ('T3', review.key_id('w:avati#3'), 'app'))
+        self.assertEqual((old['b64'], old['id'], old['status']), ('AV', review.key_id('w:avati'), 'alt'))
+        self.assertEqual(len(page), len(self.before))
 
     def test_alt_puts_a_clip_beside_the_app_s_own_without_touching_it(self):
-        out, page = self.merge([self.run_entry('w:apyka', 'OLD', takes=1, heard='apyha', cer=0.2, why=['lost_end'])],
-                               '--alt', '--tag', 'antes', '--note', 'la toma que la app tenía antes')
+        out, page = self.merge([self.run_entry('w:apyka', 'T6', takes=6, heard='apyha', cer=0.2, why=['lost_end'])],
+                               '--alt', '--note', 'otra toma')
         self.assertEqual(out.returncode, 0, out.stderr)
         keys = [c['key'] for c in page]
         self.assertEqual(len(page), len(self.before) + 1)
-        alt = page[keys.index('w:apyka#antes')]
-        self.assertEqual(keys.index('w:apyka#antes'), keys.index('w:apyka') + 1)
-        self.assertEqual((alt['status'], alt['b64'], alt['heard'], alt['text'], alt['kind']), ('alt', 'OLD', 'apyha', 'apyka', 'word'))
-        self.assertEqual(alt['es'], 'silla · la toma que la app tenía antes')
-        self.assertEqual(alt['id'], 'c' + format(__import__('zlib').crc32('w:apyka#antes'.encode()), '08x'))
+        alt = page[keys.index('w:apyka#6')]
+        self.assertEqual(keys.index('w:apyka#6'), keys.index('w:apyka') + 1)
+        self.assertEqual((alt['status'], alt['b64'], alt['heard'], alt['text'], alt['kind']), ('alt', 'T6', 'apyha', 'apyka', 'word'))
+        self.assertEqual((alt['es'], alt['id']), ('silla · otra toma', review.key_id('w:apyka#6')))
         self.assertEqual(page[keys.index('w:apyka')], self.before[1])
-        # then the new clip in the app: the alternate stays, beside it
-        out, page = self.merge([self.run_entry('w:apyka', 'NEW', takes=7, heard='apyka')])
-        keys = [c['key'] for c in page]
-        self.assertEqual(keys[:3], ['w:kamby', 'w:apyka', 'w:apyka#antes'])
-        self.assertEqual(page[1]['b64'], 'NEW')
-        self.assertEqual(page[2]['b64'], 'OLD')
 
-    def test_alt_names_each_take_by_its_number_without_a_tag(self):
-        out, page = self.merge([self.run_entry('w:avati', 'T3', takes=3, heard="ava'i"),
-                                self.run_entry('w:avati', 'T5', takes=5, heard='avati')], '--alt')
+    def test_alt_names_each_take_by_its_number_or_its_tag(self):
+        out, page = self.merge([self.run_entry('w:avati', 'T5', takes=5, heard='avati'),
+                                self.run_entry('w:avati', 'T7', takes=7, heard='avati')], '--alt')
         self.assertEqual(out.returncode, 0, out.stderr)
         keys = [c['key'] for c in page]
-        self.assertEqual(keys[keys.index('w:avati'):keys.index('w:avati') + 3], ['w:avati', 'w:avati#3', 'w:avati#5'])
-        self.assertEqual([page[keys.index(k)]['status'] for k in ('w:avati', 'w:avati#3', 'w:avati#5')], ['app', 'alt', 'alt'])
-        self.assertEqual(page[keys.index('w:avati#3')]['es'], 'maíz')
+        self.assertEqual(keys[keys.index('w:avati'):keys.index('w:avati') + 4], ['w:avati', 'w:avati#3', 'w:avati#5', 'w:avati#7'])
+        self.assertEqual([page[keys.index(k)]['status'] for k in ('w:avati', 'w:avati#5', 'w:avati#7')], ['app', 'alt', 'alt'])
+        self.assertEqual(page[keys.index('w:avati#5')]['es'], 'maíz')
+        out, page = self.merge([self.run_entry('w:avati', 'CUT', heard='avati')], '--alt', '--tag', 'corte')
+        self.assertIn('w:avati#corte', [c['key'] for c in page])
 
     def test_an_alternate_line_made_again_stays_an_alternate(self):
-        # its key is not in the app: it keeps it, and replaces the alternate of that key (without --alt it would be put
-        # in the app)
+        # its key is not in the app: it keeps it, in the place of the alternate it replaces, which stays beside it with
+        # its id (without --alt it would be put in the app)
         key = 'w:mborevi ha mbarakaja ombojy mbeju'
         out, page = self.merge([self.run_entry(key, 'ALT1', text='Mborevi ha mbarakaja ombojy mbeju.')], '--alt')
         self.assertEqual(out.returncode, 0, out.stderr)
         alt = [c for c in page if c['key'].startswith(key)]
-        self.assertEqual([(c['key'], c['status'], c['b64']) for c in alt], [(key, 'alt', 'ALT1')])
-        self.assertEqual(len(page), len(self.before))
+        self.assertEqual([(c['key'], c['status'], c['b64'], c['id']) for c in alt], [
+            (key, 'alt', 'ALT1', review.audio_id(key, 'ALT1')), (key + '#antes', 'alt', 'ALT0', review.key_id(key))])
+        self.assertEqual(len(page), len(self.before) + 1)
 
     def test_a_held_take_merged_as_an_alternate_is_an_alternate(self):
         out, page = self.merge([self.run_entry('w:avati', 'H', takes=12, heard="ava'i", excluded=True)], '--alt')
@@ -900,6 +967,47 @@ class Review(unittest.TestCase):
         out, page = self.merge([self.run_entry('w:apyka', 'NEW')], '--tag', 'antes')
         self.assertNotEqual(out.returncode, 0)
         self.assertEqual(read_json(self.page), self.before)
+
+
+class Build(unittest.TestCase):
+    """build_review.py: a page built from a run's report; built again over the page that is there, its ids still name
+    one audio each"""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.inv = os.path.join(self.tmp, 'inventory.json')
+        write(self.inv, json.dumps([{'grade': 'g1', 'key': k, 'text': k[2:], 'kind': 'word', 'es': es}
+                                    for k, es in (('w:apyka', 'silla'), ('w:avati', 'maíz'), ('w:kamby', 'leche'))]))
+        self.page = os.path.join(self.tmp, 'clips.json')
+        self.rp = os.path.join(self.tmp, 'report.json')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def build(self, report):
+        write(self.rp, json.dumps(report, ensure_ascii=False))
+        out = subprocess.run([sys.executable, BUILD, self.rp, self.inv, self.page], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return read_json(self.page)
+
+    @staticmethod
+    def run_entry(key, b64, **kw):
+        return dict({'grade': 'g1', 'key': key, 'text': key[2:], 'heard': key[2:], 'cer': 0.0, 'takes': 1, 'why': [], 'ms': 650,
+                     'b64': b64}, **kw)
+
+    def test_a_first_page_gives_each_entry_its_key_s_id_the_held_first(self):
+        page = self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:kamby', 'K', excluded=True, heard='hamby')])
+        self.assertEqual([(c['key'], c['status'], c['id']) for c in page], [
+            ('w:kamby', 'held', review.key_id('w:kamby')), ('w:apyka', 'app', review.key_id('w:apyka'))])
+
+    def test_built_again_the_same_audio_keeps_its_id_and_a_replaced_clip_stays_with_its_id(self):
+        self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:avati', 'V')])
+        page = self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:avati', 'V2')])
+        self.assertEqual([(c['key'], c['status'], c['b64'], c['id']) for c in page], [
+            ('w:apyka', 'app', 'A', review.key_id('w:apyka')),
+            ('w:avati', 'app', 'V2', review.audio_id('w:avati', 'V2')),
+            ('w:avati#antes', 'alt', 'V', review.key_id('w:avati'))])
+        self.assertEqual(page[2]['es'], 'maíz · la toma que la app tenía antes')
 
 
 if __name__ == '__main__':
