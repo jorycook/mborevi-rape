@@ -1295,7 +1295,8 @@
      step, the game opened there, the language of home, and voice false for the voice turned off), as C.view gives it,
      with every step before it done (C.sample): each board shows it before its own sample, so that the tools can open
      any game in any mode (the rhyme game, the tongue twister) on both runtimes. null when none is asked for, or the
-     step or the game is not one of the app's (a game is opened on a night only). */
+     step is not one of the app's, or the game is not one the night plays on that track (C.gamesFor: a game is opened
+     on a night only), so that a board never shows another mode in its place unnoticed. */
   var sampled = { key: '', view: null };
   C.sampleOf = function () {
     var want = window.__tpSample;
@@ -1303,10 +1304,12 @@
     var key = JSON.stringify(want);
     if (sampled.key === key) return sampled.view;
     var s = C.session(want.id);
-    if (!s || s.id !== want.id || !s.ready || (want.game && (s.kind !== 'night' || !has(GAMES, want.game)))) return null;
+    var track = want.track === 'L1' || want.track === 'BI' ? want.track : 'L2';
+    if (!s || s.id !== want.id || !s.ready) return null;
+    if (want.game && (s.kind !== 'night' || !has(GAMES, want.game) || C.gamesFor(s, track).indexOf(want.game) < 0)) return null;
     var list = C.sessions(s.grade), at = 0;
     while (at < list.length && list[at].id !== s.id) at++;
-    var st = C.sample(s.grade, want.track === 'L1' || want.track === 'BI' ? want.track : 'L2', at);
+    var st = C.sample(s.grade, track, at);
     st.cur = s.id;
     st.home = s.grade;
     st.game = s.kind === 'night' ? want.game || null : null;

@@ -1,7 +1,9 @@
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 // runs an artboard's logic class in Node (no rendering): catches exceptions in renderVals before sending.
 // TP_SAMPLE='{"id":"g2u06n2","game":"twister","track":"L1","voice":false}' shows that step instead of the board's own
-// sample: it is window.__tpSample before the board's logic runs (each board shows tpCourse.sampleOf() first).
+// sample: it is window.__tpSample before the board's logic runs (each board shows tpCourse.sampleOf() first). A step
+// the app does not have, or a game its night does not play on that track, fails the run, and so does a step another
+// board shows (the game's screen; Check for a big star; Meet or Tonight for a night with no game asked).
 global.document = { addEventListener(){} }; global.navigator = {};
 global.window = global;
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -13,7 +15,14 @@ if (process.env.TP_SAMPLE) {
   window.__tpSample = JSON.parse(process.env.TP_SAMPLE);
   asked = ' (' + ['id', 'game', 'track'].map((k) => window.__tpSample[k]).filter(Boolean).join(' ') + (window.__tpSample.voice === false ? ', voice off' : '') + ')';
   /* a step or a game the app does not have would show the board's own sample instead, unnoticed */
-  if (!window.tpCourse.sampleOf()) { console.log(file.split('/').pop() + asked, 'TP_SAMPLE is no written step (or no game) of the app'); process.exitCode = 1; }
+  const view = window.tpCourse.sampleOf();
+  if (!view) { console.log(file.split('/').pop() + asked, 'TP_SAMPLE is no written step of the app, or no game its night plays on that track'); process.exitCode = 1; }
+  else {
+    /* nor is a step another board shows checked here (a board shows its own mode in place of another's) */
+    const board = file.split('/').pop().replace(/\.dc\.html$/, '');
+    const shows = view.step.kind === 'check' ? ['Check'] : window.__tpSample.game ? [window.tpCourse.GAMES[window.__tpSample.game].screen] : ['Meet', 'Tonight'];
+    if (shows.indexOf(board) < 0) { console.log(file.split('/').pop() + asked, 'TP_SAMPLE is a step ' + shows.join(' or ') + ' shows, not ' + board); process.exitCode = 1; }
+  }
 }
 const s = fs.readFileSync(file, 'utf8');
 const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1];

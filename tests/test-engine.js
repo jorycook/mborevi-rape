@@ -589,5 +589,26 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   global.setTimeout = realSet; global.clearTimeout = realClear; Date.now = realNow;
 }
 
+/* the step a test or a screenshot asks for (tpCourse.sampleOf): a game is opened only on a night that plays it on that
+   track (the tongue twister is night 2's, the rhyme game night 1's), and tests/runlogic.js fails such a step, or a
+   step another board shows, rather than check the board's own mode in its place */
+{
+  const sample = (x) => { window.__tpSample = x; const v = C.sampleOf(); delete window.__tpSample; return v; };
+  [{ id: 'g2u06n1', game: 'twister', track: 'L1' }, { id: 'g2u06n2', game: 'rhyme', track: 'L2' }, { id: 'g2u06n3', game: 'catch', track: 'L1' }].forEach((x) => {
+    if (sample(x)) problems.push('tpCourse.sampleOf opens ' + x.game + ' on ' + x.id + ' (' + x.track + '), a night that does not play it there');
+  });
+  [{ id: 'g2u06n2', game: 'twister', track: 'L1' }, { id: 'g2u06n3', game: 'catch', track: 'L2' }, { id: 'g2u06n3', game: 'pairs', track: 'L1' }].forEach((x) => {
+    const v = sample(x);
+    if (!v || v.game !== x.game || v.step.id !== x.id) problems.push('tpCourse.sampleOf does not open ' + x.game + ' on ' + x.id + ' (' + x.track + ')');
+  });
+  const { spawnSync } = require('child_process');
+  const runs = [['{"id":"g2u06n1","game":"twister","track":"L1"}', 'Say', 1], ['{"id":"g2u06n1","game":"rhyme","track":"L2"}', 'Say', 1], ['{"id":"g2u06c","track":"L2"}', 'Meet', 1],
+    ['{"id":"g2u06n1","game":"rhyme","track":"L2"}', 'Pick', 0], ['{"id":"g2u06n1","track":"L2"}', 'Meet', 0], ['{"id":"g2u06c","track":"L2"}', 'Check', 0]];
+  runs.forEach(([x, board, want]) => {
+    const r = spawnSync(process.execPath, ['tests/runlogic.js', 'project/' + board + '.dc.html'], { env: Object.assign({}, process.env, { TP_SAMPLE: x }), encoding: 'utf8' });
+    if (r.status !== want) problems.push('runlogic.js on ' + board + ' with TP_SAMPLE ' + x + ' exits ' + r.status + ', not ' + want + ': ' + String(r.stdout).trim().split('\n')[0]);
+  });
+}
+
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
