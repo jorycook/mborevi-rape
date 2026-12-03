@@ -429,14 +429,15 @@
      its answer. Each item ({ key, gn }) plays its clip to its end, as the sound's own clock tells it (S.at() while it
      plays, S.over() once it has ended by itself), then, after gap (250 ms unless said), the next. An item that cannot
      play (no clip, or the voice off) is shown written instead, for as long as a grown-up takes to read it with the
-     child: max(1200 ms, 70 ms a letter). One whose clip is on its way (the grade's voice file is coming) is waited for,
-     as C.listen waits for one, but 2.5 s at most, since the list goes on, then shown written; one asked for that never
-     starts (sound held back) is shown written after 2.5 s. opts.onItem(i, how, item) says what item i does: 'playing',
-     'waiting', 'written', then 'end'; opts.onEnd(true) comes once the last item is over, opts.onEnd(false) when the
-     sound took the list away (the page put aside, the voice turned off, another clip asked for). A new list for the
-     same board, the board gone (Back, another screen) and the handle's stop() end it with no word; stop() also silences
-     its clip. A list never picks up again in the middle. Its timers go in board.timers, which every game board clears
-     when it goes. */
+     child: max(1200 ms, 70 ms a letter), or what opts.readMs(item) gives, in ms, for a call whose items a grown-up
+     reads aloud on their own (the song's lines of Mborevi'i). One whose clip is on its way (the grade's voice file is
+     coming) is waited for, as C.listen waits for one, but 2.5 s at most, since the list goes on, then shown written;
+     one asked for that never starts (sound held back) is shown written after 2.5 s. opts.onItem(i, how, item) says what
+     item i does: 'playing', 'waiting', 'written', then 'end'; opts.onEnd(true) comes once the last item is over,
+     opts.onEnd(false) when the sound took the list away (the page put aside, the voice turned off, another clip asked
+     for). A new list for the same board, the board gone (Back, another screen) and the handle's stop() end it with no
+     word; stop() also silences its clip. A list never picks up again in the middle. Its timers go in board.timers,
+     which every game board clears when it goes. */
   C.listenSeq = function (board, items, opts) {
     var o = opts || {}, S = window.tpSound;
     var gap = typeof o.gap === 'number' ? o.gap : 250;
@@ -485,9 +486,11 @@
       else later(next, gap);
     };
     var written = function () {
+      var x = list[at] || {};
+      var ms = typeof o.readMs === 'function' ? +o.readMs(x) : 0;
       sounding = false;
       tell('written');
-      later(over, Math.max(1200, 70 * C.chars((list[at] || {}).gn || '').length));
+      later(over, ms > 0 ? ms : Math.max(1200, 70 * C.chars(x.gn || '').length));
     };
     var wait = function (key, until) {
       tell('waiting');

@@ -79,12 +79,13 @@ function playGame(scr) {
     else if (scr === 'Build' || scr === 'Letters') { for (let t = 0; t < 12; t++) { r.v = r.c.renderVals(); r.v.keys.forEach((k) => k.tap()); flush(); } }
     /* Say: the model plays by itself and «Upéi» works once it has; while «Upéi» still waits, the microphone is used.
        On a beat (the tongue twister, the song) every round is played: a tap on the microphone, and the round (its run,
-       its turns) to its end, with its star */
+       its turns) to its end, with its star; in the song's third round the child's next greeting waits for a tap too */
     else if (scr === 'Say') {
       flush(); r.v = r.c.renderVals();
       if (r.v.beat && r.v.beat.on) {
         const round = r.c.state.r;
         r.v.beat.tap(); flush(); r.v = r.c.renderVals();
+        for (let k = 0; k < 4 && r.c.state.phase === 'wait'; k++) { tick(500); r.v.beat.tap(); flush(); r.v = r.c.renderVals(); }
         if (!(r.c.state.stars || {})[round]) problems.push(r.v.mode + ': round ' + (round + 1) + ' did not end at ' + app.state.cur);
       } else if (r.v.fwdOff === 'true' && r.v.mic && r.v.mic.tap) { r.v.mic.tap(); r.v = r.c.renderVals(); if (r.v.mic && r.v.mic.tap) r.v.mic.tap(); flush(); r.v = r.c.renderVals(); }
       r.v.forward(E);

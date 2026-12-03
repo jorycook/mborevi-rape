@@ -110,8 +110,9 @@ const COVERED = `(() => { ${alpha}
 /* 2.º grado's unit 6: its new screens, from 2.º grado with units 1 to 5 lit (so that 2.º grado's voice file is the one
    loaded), in each window and in one of the drawing's own size, as the boards are drawn on their own; each with the
    voice on and off (+off). What a child gets through on each, by the screen's own buttons (the rhyme game's rounds,
-   the poem's hidden word then written in, a run of the tongue twister, Mborevi'i's turn in the song, each game's end
-   card, the first game's text card after the words, every question of the big star, the grade's last star on Shine) */
+   the poem's hidden word then written in, a run of the tongue twister, Mborevi'i's turn in the song and the child's
+   greetings in its third round, each game's end card, the first game's text card after the words, every question of
+   the big star, the grade's last star on Shine) */
 const U6SIZES = [[360, 560], [390, 664], [390, 844]];
 /* where each of those screens is kept as it was measured, to be looked at */
 const SHOTS = S + '/render/overflow/';
@@ -210,12 +211,16 @@ const U6 = [
     await u.look('end');
   }],
   /* the song: the refrain's round, the call and response (Mborevi'i's turn: his line in his bubble while it has no clip
-     or the voice is off), the swapped round, its end card */
+     or the voice is off, the microphone resting under it, dimmed, with its hint to listen), the swapped round (the
+     child's greeting, his answer, the child's next greeting waiting for a tap under the round's hint), its end card.
+     A tap on the microphone during his turn does nothing: «Upéi» moves on */
   ['Song', 'g2u06n3', 'song', async (u) => {
     await u.look('round 1');
     await u.next(); await u.mic('Decí tu parte con las luces', 700); await u.look('his turn');
-    await u.mic('Parar');
     await u.next(); await u.look('round 3');
+    await u.mic('Decí tu parte', 600); await u.look('a greeting');
+    await u.mic('Terminé de decirlo', 500); await u.look('his answer');
+    await u.ready('Decí tu parte', 9000); await u.look('the next greeting waits');
     for (let k = 0; k < 4 && !(await u.finished()); k++) await u.next();
     await u.look('end');
   }],
@@ -273,6 +278,8 @@ async function unit6(b) {
           /* «Upéi» on: at once, or once what it waits for has played (a first round's model, with the voice on) */
           heard: () => p.waitForSelector('#frame a:has-text("Upéi"):not([aria-disabled="true"]), #frame button:has-text("Upéi"):not([aria-disabled="true"])', { timeout: 20000 }),
           mic: async (label, ms) => { await button(label).first().click(); await wait(ms || 500); },
+          /* a button there and not resting (aria-disabled): the microphone once Mborevi'i's turn is over */
+          ready: async (label, ms) => { await p.waitForSelector(`#frame button[aria-label="${label}"]:not([aria-disabled="true"])`, { timeout: ms || 9000 }); await wait(300); },
           has: async (label) => (await button(label).count()) > 0,
           finished: async () => (await p.locator('#frame a:has-text("Jaha!"), #frame button:has-text("Jaha!")').count()) > 0,
           lamina: async () => (await p.locator('#frame button[aria-labelledby]').count()) > 0,
