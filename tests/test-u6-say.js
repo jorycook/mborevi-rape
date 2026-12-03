@@ -20,8 +20,9 @@
      marked, a row's own line, «Upéi» waiting until every line has played (at once when none can: every clip held, or
      the voice off) and then bouncing once, the dots' label, the end line, the 'tpsound' listener;
    - and every other night as before: the say game and the first game of every night of every grade, on every track,
-     with their clips and without, give the same values, tap for tap, as the boards before unit 6 did (Say.dc.html and
-     Meet.dc.html of 745cf57, read from git; skipped, and said so, where the history is not there).
+     with their clips and without, give the same values, tap for tap, as the boards before unit 6 did (Say.dc.html
+     and Meet.dc.html of ed00032, main before unit 6, read from git; skipped, and said so, where the history is not
+     there).
    No line of unit 6 has a clip yet (they are made once the Guarani is settled), so the paths with clips are played
    with clips the test pretends are there. Fails (exit code 1) on any problem. Usage: node tests/test-u6-say.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
@@ -665,9 +666,9 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   unmount(c);
 }
 
-/* ======================================================= every other night as before (the boards of 745cf57) */
+/* ======================================================= every other night as before (the boards of ed00032) */
 {
-  const BASE = '745cf57';
+  const BASE = 'ed00032';
   let old = null;
   try {
     old = {};
