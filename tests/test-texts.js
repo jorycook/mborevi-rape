@@ -471,6 +471,7 @@ function checkFoils(cue, right, foils, n, s, ex, where) {
       if (rounds.length !== C.RHYME_ROUNDS || C.RHYME_ROUNDS !== 4) { bad(where + ': ' + rounds.length + ' rounds'); continue; }
       if (rounds.map((r) => r.options.length).join(',') !== '2,3,3,3') bad(where + ': ' + rounds.map((r) => r.options.length).join(',') + ' cards a round, not 2,3,3,3');
       if (rounds.map((r) => r.taught).join(',') !== 'true,true,false,false') bad(where + ': the poem\'s pairs are not rounds 1 and 2, nor the bank\'s rounds 3 and 4');
+      const shown = {};
       rounds.forEach((r, i) => {
         const at = where + ' round ' + (i + 1);
         const pair = pairsOf.find((p) => (p.a.gn === r.cue.gn && p.b.gn === r.right.gn) || (p.b.gn === r.cue.gn && p.a.gn === r.right.gn));
@@ -478,7 +479,8 @@ function checkFoils(cue, right, foils, n, s, ex, where) {
         const rights = r.options.filter((o) => o.right);
         if (rights.length !== 1 || rights[0].gn !== r.right.gn) bad(at + ': the right card is not the partner alone');
         if (!C.voiced(r.cue) || !C.voiced(r.right) || !pictured(r.cue.picKey) || !pictured(r.right.picKey)) bad(at + ': the cue or its partner has no clip or picture');
-        checkFoils(r.cue, r.right, r.options.filter((o) => !o.right), i ? 2 : 1, s1, null, at);
+        checkFoils(r.cue, r.right, r.options.filter((o) => !o.right), i ? 2 : 1, s1, shown, at);
+        [r.cue].concat(r.options).forEach((o) => { shown[o.picKey] = 1; });
       });
       if (rounds.slice(2).some((r, i) => i && r.cue.gn === rounds[2].cue.gn)) bad(where + ': the same bank pair twice');
       deals.add(JSON.stringify(rounds.map((r) => [r.cue.gn, r.options.map((o) => o.gn)])));
@@ -492,7 +494,13 @@ function checkFoils(cue, right, foils, n, s, ex, where) {
   /* pictures that look alike are never dealt together: a group (written here for the test) of the mb- words the
      wrong cards begin with, one word of each bank pair */
   C.LOOKALIKE.push(['mborevi', 'mbeju', 'mbarakaja', 'mbogueha']);
-  for (let k = 0; k < 40; k++) C.rhymeRounds(s1, 'L2', 'alike' + k).forEach((r, i) => checkFoils(r.cue, r.right, r.options.filter((o) => !o.right), i ? 2 : 1, s1, null, 'the rhyme game with mborevi, mbeju, mbarakaja and mbogueha alike, salt ' + k + ' round ' + (i + 1)));
+  for (let k = 0; k < 40; k++) {
+    const shown = {};
+    C.rhymeRounds(s1, 'L2', 'alike' + k).forEach((r, i) => {
+      checkFoils(r.cue, r.right, r.options.filter((o) => !o.right), i ? 2 : 1, s1, shown, 'the rhyme game with mborevi, mbeju, mbarakaja and mbogueha alike, salt ' + k + ' round ' + (i + 1));
+      [r.cue].concat(r.options).forEach((o) => { shown[o.picKey] = 1; });
+    });
+  }
   C.LOOKALIKE.pop();
   /* every wrong card there could be: never a picture or a word twice (two words of one picture, «y» and «Hay'use»: the
      one that begins like the right word) */
