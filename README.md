@@ -32,7 +32,7 @@ night. Each unit ends with its big star, a quiz.
 | Emopu'ã ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
 | Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «¿Con qué letra empieza?» (k, ch, s; j, h, y) and «¿Cuál está bien escrita?» (the word, or the word with its tilde or nasal mark wrong) | Ahai |
 | Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend; in 2.º grado's poem the child's lines hide their last word (its picture and a blank) until the child has said them | Añe'ẽ |
-| Ñe'ẽ opáva peteĩcha · *Palabras que riman* | hears a word and taps the picture whose word ends the same; the other words end otherwise, and most begin like the right one (2.º grado unit 6) | Ahendu |
+| Ñe'ẽ opáva peteĩcha · *Palabras que riman* | hears a word (with the voice off, reads it) and taps the picture whose word ends the same; the other words end otherwise, and most begin like the right one (2.º grado unit 6) | Ahendu |
 | Ere pya'e · *Decilo rápido* | says a tongue twister on a beat, slow, fast and faster, its stress groups lit one after another | Añe'ẽ |
 | Ñande purahéi · *Nuestra canción* | says a greeting song in turns with Mborevi'i: his lines spoken, the child's refrain on a beat, then the turns swapped | Añe'ẽ |
 | Yvága mombe'u · *Cuento del cielo* | listens to the sky story, read aloud page by page | Ahendu, Amoñe'ẽ |
@@ -111,23 +111,33 @@ still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
 - **Songs, rhymes and tongue twisters** (2.º grado's unit 6, «Purahéi ha kũjererã»): a short poem with two rhymes, a
   tongue twister in mb and a greeting song to the star, said in turns with Mborevi'i. Each night's first game ends on a
   card with the whole text, as the planning guide shows a poem on a lámina: a row for each line (the poem's rhyming
-  syllables on its couplet's colour, the tongue twister's mb in magenta, the song's lines led by who says them), the
-  whole text heard once, line after line, and a row's own line at a tap; «Upéi» waits until every line has had its turn
-  (at once when none can play). The rhyme game deals four rounds, the poem's two pairs and then two pairs of words met
-  before, names its cards one by one after the word, and marks the last syllable of both words alike once the right one
-  is found. In the poem's speaking game the child says a line before hearing it, its last word shown as its picture
-  beside a blank, then written in. The voice says the lines at its own pace: it never sings, and it never plays during a
-  run. The beat is the app's own, short ticks on the audio clock (`tpSound.tune`, `C.beats`): one on every beat, the
+  syllables on its couplet's colour, the tongue twister's mb in magenta, the song's lines led by who says them, which a
+  screen reader is told too), the whole text heard once, line after line, and a row's own line at a tap, each line
+  heard keeping a mint edge; «Upéi» waits until every line has had its turn (at once when none can play), and a tap on
+  it meanwhile, while nothing plays, plays the lines not heard yet. The rhyme game deals four rounds, the poem's two
+  pairs and then two pairs of words met before, its wrong cards beginning like the right word wherever words met that
+  begin so are left to deal (mb- beside mbujape, a- beside aranduka) and never showing a picture an earlier round of
+  the play showed; it names its cards one by one after the word (with the voice off every word is written, and it asks
+  to read: «Emoñe'ẽ» · «Leé: ¿qué dice?»), and marks the last syllable of both words alike once the right one is found.
+  In the poem's speaking game the child says a line before hearing it, its last word shown as its picture beside a
+  blank, then written in (until then «Ehendu raẽ» is named without it, for a screen reader; with the voice off, the
+  hint asks to say the line aloud). The voice says the lines at its own pace: it never sings, and it never plays during
+  a run. The beat is the app's own, short ticks on the audio clock (`tpSound.tune`, `C.beats`): one on every beat, the
   stressed syllable on the beat and the syllables before it just ahead, never a tick for each syllable; each group of
   syllables lights from its first one until the next group starts, as the audio clock (less the output's latency)
   reaches it. A run starts with a tap on the microphone, which counts it in (3, 2, 1 in the tongue twister), sounds with
-  the voice off too, and stops at a tap, «Upéi», Back, the close button or the page put aside. The tongue twister is
+  the voice off too, and stops at a tap, «Upéi», Back, the close button or the page put aside; a double tap is one tap
+  (for 400 ms after a tap that started a run or a greeting, another does nothing). In a first round, a tap on the grey
+  «Upéi» while nothing plays and no run is under way plays the model, and «Ehendu raẽ» bounces. The tongue twister is
   said three times, slow, fast and faster (`C.tempo`, from the voice's own pace: the last faster than the voice, on the
   L2 track as fast as it). The song has no melody yet, so it is a chant in turns: the refrain on the beat; then
   Mborevi'i's greetings, said with the beat silent, each answered by the child's refrain on the beat; then the turns
   swap, and the child says the greetings as greetings are said, never chanted (the Programa's footnote, p. 53:
-  [MEC.md](MEC.md)). The end cards tell grown-ups what the voice does not do and what they can do, and so does their
-  screen; with the voice off a grown-up reads Mborevi'i's parts (in the song, his turns are written in his bubble).
+  [MEC.md](MEC.md)): each greeting starts at a tap of the microphone, the second one too, with no count-in, and ends at
+  another tap, or by itself after max(3.5 s, twice its clip). During Mborevi'i's turns the microphone rests, dimmed
+  («Ehendu», «Escuchá a Mborevi'i.»), and a tap on it does nothing. The end cards tell grown-ups what the voice does not
+  do and what they can do, and so does their screen; with the voice off a grown-up reads Mborevi'i's parts (in the song,
+  his turns are written in his bubble for max(3 s, 130 ms a letter), and stay there through the child's count-in).
 - **Words come back.** The big star of a unit asks one word (two from a grade's third unit on) of the grade's earlier
   units whose big star is lit, never with a picture already asked nor a word the unit teaches too, and shows it among
   pictures of its own unit, so that it is not the one picture from elsewhere.
@@ -145,8 +155,14 @@ still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
   card below names it) and «Jaha!» goes there; the child's own grade is marked «tu grado». A grade whose nights are
   still being written offers the child's own grade meanwhile, else the nearest grade below it with nights left to play
   (a 2.º grado child goes to 1.º grado before Preescolar), else the lowest one that has, else to play its own nights
-  again, so the big button never sends a child round in a circle; the sky picks the next grade only while it has
-  nights to play.
+  again, so the big button never sends a child round in a circle. A grade played through does the same when the grade
+  after it has no nights to play (still being written, or played already): its path's big button offers a grade with
+  nights left, chosen the same way («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º grado.»), and with nothing
+  left to play anywhere it opens the sky on the grade's own sheet of units («Jaha!» · «Jugar otra vez»); the sky picks
+  the next grade while it has nights to play, else the grade the path offers. A child playing a grade below their own
+  while their own grade has nights to play (a unit new there) reads «¡Hay noches nuevas en 2.º grado!» on tonight's
+  night or big star, with a second button beside tonight's, «Jaha!» · «Ir a 2.º grado»; the sky then picks their own
+  grade first.
 - **Playing a unit again.** In the sky, «Jugar otra vez» on the card of a grade with lit units opens a sheet of its
   units, one big star each: a lit one reopens that unit's nights on the path, to play again, without adding steps; the
   card and Back lead back to tonight's. A unit of another grade shows in its grade, and they lead back to tonight's in
@@ -156,19 +172,19 @@ still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
   held does the same, and a hold whose key is let go after the focus has moved on ends unopened), so a child
   does not land there by chance. It says what the program asks for and what the app does, how much of the grade is
   written yet (from the units' nights) and what is coming, the four abilities, the language of home (with the MEC
-  model it is closest to), the voice switch (and that in the songs and tongue twisters the voice says the words and
-  the app marks the beat), where the progress is kept, «Sobre Mborevi Rape» (not an official MEC
-  app; the code, the voice's licence, the version, where to report a mistake in the Guarani) and a link to «Palabras
-  para practicar»: the words and dialogue lines of the nights played, latest unit first, with their meaning and a
-  button that plays the clip (a word still waiting for approval says «sin voz todavía»), and four tips on saying
-  them (the y, the nasal mark, the puso, the j and the h). While the voice is off, the path shows «Voz apagada», a
-  second handle of the same press-and-hold (a ring of its own fills around it; a tap says to hold it), and tonight's
-  words show no speaker. In the night's first game, the listening games (Pick and its place game, the catch, ¿sí o
-  no?, the pairs), the story, the big star and the letter game played by ear, the listen buttons' speaker is crossed
-  out: a tap shows the word written, for a grown-up to say (the story's page is written already, for a grown-up to
-  read aloud). The speaking, building and order games, and the letter game for a child who reads, hide theirs: the
-  speaking game's line is written, the order game writes each page as its card goes in, and a word written before it
-  is built or answered would give the answer away.
+  model it is closest to), the voice switch (and that in the songs and tongue twisters the voice neither sings nor
+  keeps the beat: it says the words, the app marks the beat with ticks, and a grown-up best says them too, with the
+  child), where the progress is kept, «Sobre Mborevi Rape» (not an official MEC app; the code, the voice's licence, the
+  version, where to report a mistake in the Guarani) and a link to «Palabras para practicar»: the words and dialogue
+  lines of the nights played, latest unit first, with their meaning and a button that plays the clip (a word still
+  waiting for approval says «sin voz todavía»), and four tips on saying them (the y, the nasal mark, the puso, the j and
+  the h). While the voice is off, the path shows «Voz apagada», a second handle of the same press-and-hold (a ring of
+  its own fills around it; a tap says to hold it), and tonight's words show no speaker. In the night's first game, the
+  listening games (Pick and its place game, the catch, ¿sí o no?, the pairs), the story, the big star and the letter
+  game played by ear, the listen buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say
+  (the story's page is written already, for a grown-up to read aloud). The speaking, building and order games, and the
+  letter game for a child who reads, hide theirs: the speaking game's line is written, the order game writes each page
+  as its card goes in, and a word written before it is built or answered would give the answer away.
 
 ## Play it online
 
@@ -244,7 +260,9 @@ What the site adds to the boards:
 - **Sharing the link** shows a picture of the app (`site/og.png`), and the browser tab and the home screen get its icon
   (`site/icon-*.png`, `manifest.webmanifest`). Both are made from the boards: `node tools/render/site-images.js`, then
   `python3 tools/render/site_icons.py`. The share tags name the address above; change them in `index.html` if the site
-  moves.
+  moves. The picture's chips name what can be played, as the two descriptions do, and a new picture needs a new
+  address (`og:image`'s `?v=`, now 2): messaging apps keep a link's picture by its address. `site-checks.js` checks
+  both.
 
 Every push to `main` updates the site within a minute or two. To turn the site on, or back on: in the repository's
 Settings, open Pages, choose «Deploy from a branch», then the branch `main` and the folder `/ (root)`, and save.
@@ -259,6 +277,16 @@ on the path where the child left off, with the voice of the grade in play. `sw.j
 - It keeps a copy of each good answer (one per file, in the browser's Cache Storage) and answers with the copy only
   when the network does not answer at all. A page that cannot be reached gets its copy; the start page (`./`, which
   the icon opens, or `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
+- An answer from a copy says so (`X-Mborevi-Copy: 1`), and the page asks the network again, 0.8 s later and then 2 s
+  after that, before it takes one (`runtime/dc.js` for the boards and their scripts, `index.html` for the runtime):
+  after a deploy, a request dropped on a weak line would otherwise run the earlier version's file beside the new ones.
+  Without a connection the copies are taken at once; on a line that is down (the phone online, the site not answering)
+  only the runtime's own file waits for its asks. The version mark counts the text that is taken.
+- A worker from before this `sw.js` does not mark its copies, and on the first visit after the deploy that brings it,
+  that worker answers the whole start (the browser takes the new one about two seconds in). So the boards and the
+  lessons also work beside an older engine: the boards ask the engine for what they use and do without what it lacks,
+  and a unit whose games or text the engine that runs before the lessons does not know shows as being written, as it
+  did before (`tests/test-mix.js`). `tools/render/mix-check.js` checks every file mixed that way.
 - `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the
   first visit loaded before it was in charge, and again to each new worker that takes charge. A new `sw.js` whose
   copies go under another name carries the earlier copies over before that name goes. Opened from the home screen,
@@ -308,15 +336,17 @@ Both are private until you share them from claude.ai.
 There are 150 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
 app had was heard again from its MP3 with the stricter check of [Making the voice clips](#making-the-voice-clips), and
 those that failed it were made again or held. 34 more are held back until a person approves them on the listening page.
-The listening page (`voces/`) has 199 clips: the 150, the 34 held, and 15 alternates that are not in the app, for a
-listener to compare with those that are (unit 6's alternate tongue twister and its question, and 12 other takes of
-*sa'yju*).
+The listening page (`voces/`) has 203 clips: the 150, the 34 held, and 19 alternates that are not in the app, for a
+listener to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of
+*sa'yju*, the clips apyka, avati and Jajotopáta had before they were made again, and another take of avati).
 Each grade loads only its own sound file, so a clip is in the file of every grade whose nights ask for it: 2.º
 grado's has 81. Twelve of them were made for unit 6 once its Guarani was settled, each passing the check from its MP3:
 its new word purahéi, the nine different lines of its three texts and the big star's two questions about them. Seven are
 words of Preescolar and 1.º grado that unit 6 uses again, copied from their files: panambi, nambi, Maitei, mbyja and
 Pyhare porã, and apyka and aranduka, the rhyme game's fourth pair. Every word, line and question unit 6 plays has its
-clip.
+clip. Every word the rhyme game can name aloud (its rhyme words and every wrong card it can deal) was heard again from
+its MP3 with the word as its end: apyka (heard «apyha»), avati («ava'i») and Jajotopáta («ñajotopáta») failed, and
+were made again in the file of every grade that has them (`docs/g2-unit6-check.json`, «voice»).
 
 ## Layout
 
@@ -351,7 +381,8 @@ docs/
                     tips of «Palabras para practicar»
   g2-unit5-check.json  the same for 2.º grado, unit 5 («Moõpa?»), with the re-checks of what was changed
   g2-unit6-check.json  the same for 2.º grado, unit 6 («Purahéi ha kũjererã»: songs, rhymes and tongue twisters),
-                    with the re-checks of what was changed
+                    with the re-checks of what was changed and, dated, the voice clips made or replaced since
+                    («voice»)
 ```
 
 ## Tests
@@ -376,7 +407,10 @@ plays 2.º grado's letter nights, and 1.º grado's vowels, round by round, over 
 the night's keys in their order, the right key the word's first letter (ch is one; ó is o), the Spanish that waits for
 it (shown nowhere and said by no label before it), the ring after two misses, and on «¿Cuál está bien escrita?»
 exactly the word and its wrong spelling, each said with its marks; after the right key, Mborevi'i's praise with the
-word's meaning quoted («¡Muy bien! «Ayudame».», never as his own words).
+word's meaning quoted («¡Muy bien! «Ayudame».», never as his own words). It also draws the path's and the sky's big
+buttons where a grade shines or the child's own grade is above the one in play. They never lead round in a circle: a
+grade played through offers a grade with nights left, or, with nothing left anywhere, the sky opened on its sheet of
+units. A child's own grade with nights to play is offered beside tonight's night or big star.
 
 ```bash
 node tests/runlogic.js project/Home.dc.html
@@ -387,8 +421,9 @@ list is looked up on the list's first item, and a list inside a list on the firs
 test here exits with code 1 when it finds a problem (and 0 when all is well), so a script or a CI can tell. With
 `TP_SAMPLE`, the board shows a step of the app instead of its own sample, as `window.__tpSample` asks every board that
 looks for it (`tpCourse.sampleOf`: a written step, the game opened there, the language of home, and the voice off with
-`"voice": false`); a step or a game the app does not have fails the run, so that the board's own sample is never
-checked unnoticed in its place:
+`"voice": false`); a step the app does not have, a game its night does not play on that track, or a step another
+board shows (the game's screen; Check for a big star; Meet or Tonight for a night with no game asked) fails the run,
+so that the board's own sample, or another of its modes, is never checked unnoticed in its place:
 
 ```bash
 TP_SAMPLE='{"id":"g2u06n2","game":"twister","track":"L1","voice":false}' node tests/runlogic.js project/Say.dc.html
@@ -405,6 +440,21 @@ scenes, drawing, stars and Milky Way. And that `index.html`'s two descriptions (
 what can be played as the lessons have it (each grade written in full by name, a grade written in part as «parte de»
 it, no count of units), that no screen calls the app «código abierto» while the repository has no licence, and that
 every page says it is UTF-8 within its first 1024 bytes.
+
+```bash
+node tests/test-mix.js
+```
+
+`test-mix.js` plays the app's screens with two versions mixed, as a phone's copy of the site can run them when a
+request drops on the first visit after a deploy (`sw.js` answers it with the copy it kept). It runs main's engine
+(`ed00032`'s `tp-course.js`, read from git) beside these boards and lessons, the same with the lessons run first,
+this engine beside main's lessons, and this version, each in a process of its own. On every step of Preescolar, 1.º
+and 2.º grado that can be played, on every track, it draws the path, tonight's list and each game, or the big star and
+Shine; for each grade played through, the path, the sky, Shine, the grown-ups' screen and their words. A screen that
+throws fails it. So does 2.º grado's unit 6 written beside an engine that cannot play it, when the engine runs before
+the lessons as on every page: it must show as being written («Noches en preparación» after unit 5), as on main. With
+the lessons run first (no engine to ask yet) it stays written, and its screens must draw all the same. Without the git
+history the mixes with main are skipped.
 
 ```bash
 node tests/test-names.js
@@ -439,7 +489,8 @@ child's own with nights left); a unit of another grade reopened from the sky (Ba
 to the grade in play, which is the one kept); a word due while its voice file is still coming (kept written however
 long, then played); and the order game on the two story nights: after the story on every track, a listening game
 whatever the track, never on a night without a story, and a night half played before it came keeps its game and its
-story (a night played through stays done).
+story (a night played through stays done). And `tpCourse.sampleOf` opens a game only on a night that plays it on
+that track, and `runlogic.js` fails such a step, or one another board shows.
 
 ```bash
 node tests/test-ear.js
@@ -469,7 +520,11 @@ in Mborevi'i's line; for a child who reads, it is not there. And on every night,
 first game, the story and the catch game cross it out, labelled «Sin voz todavía», the others leave it out or never
 ask such a word by ear; on a slow line, one whose clip is still on its way keeps its speaker. Say's last fallback, the
 unit's words on a grade's very first night where nothing of tonight's can be heard, is tried with those clips taken
-out of the index, since no night reaches it with today's clips.
+out of the index, since no night reaches it with today's clips. With the voice off, the rhyme game opens each round
+asking to read («Emoñe'ẽ» · «Leé: ¿qué dice?»), not to listen. Over 1500 plays, its wrong cards beside a right word
+that begins with a vowel (apyka, aranduka, ype) begin with that vowel wherever the grade has such words left to
+deal, and no wrong card shows a picture an earlier round of the play showed (one picture, one name: the glass is «y»
+or «Hay'use», never both).
 
 ```bash
 node tests/test-place.js
@@ -513,9 +568,10 @@ kickers' Spanish, kept in mixed case («Poesía»), is compared in capitals, as 
 in the song keeps the app's Spanish for the child's part, «Tu parte», where the record glosses nde «Vos». Every string
 of the unit and of its games is NFC, with the ASCII puso. Then the engine: the syllables cut into chips and stress
 groups; the beat (every stressed syllable on a beat and no other, the lights one after the other, the count-in, a song
-line four beats) and the tempos; the rhyme game's rounds and wrong cards over many plays; the big star's rhyme and line
-questions; the lines heard one after another (`tpCourse.listenSeq`: their order and gaps, a line shown written while it
-cannot play); the unit's games, and what is played instead where one cannot be; `tpCourse.sampleOf`.
+line four beats) and the tempos; the rhyme game's rounds and wrong cards over many plays (with the pictures each play
+has shown set aside); the big star's rhyme and line questions; the lines heard one after another (`tpCourse.listenSeq`:
+their order and gaps, a line shown written while it cannot play); the unit's games, and what is played instead where one
+cannot be; `tpCourse.sampleOf`.
 
 ```bash
 node tests/test-bigstar.js
@@ -552,16 +608,35 @@ node tests/test-u6-say.js
 on a harness of its own: timers the test moves on, an act that records what a board asks, and a stand-in for the sound
 player whose audio clock the test moves on, stops or lets go silent. It plays the poem's lines whose last word is
 hidden (its picture and a blank, no model before the child has said the line, then the word written in and the model,
-and «Upéi»); the tongue twister at its three tempos (a run started in the tap with the ticks of `C.beats`, the count-in
-in the microphone, each stress group lit when the audio clock, less the output's latency, reaches it, a run stopped by
-a tap, Back or the page put aside, and the lights by the wall clock where there is no audio clock, an output that never
-starts or a clock that stands still); the song's three rounds (Mborevi'i's lines said with the beat silent, the child's
-refrain on the beat, then the swap: the greetings said with no beat); and the first game's text card (the whole text
-heard line by line, the line playing marked, «Upéi» waiting for it, or working at once where no line can play). It
-starts from a voice index without unit 6's lines, whether or not the app has their clips (it has them all now), so
-that each path decides: the paths with clips are played with clips the test pretends are there, the paths without with
-none. And the speaking game and the first game of every other night give, tap for tap, the values the boards gave
-before unit 6 (`main` at ed00032, read from git).
+and «Upéi»; «Ehendu raẽ» named without the hidden word; with the voice off, the hint to say the line aloud); the tongue
+twister at its three tempos (a run started in the tap with the ticks of `C.beats`, the count-in in the microphone, each
+stress group lit when the audio clock, less the output's latency, reaches it, a run stopped by a tap, Back or the page
+put aside, a double tap that starts one run, and the lights by the wall clock where there is no audio clock, an output
+that never starts or a clock that stands still; the tempo row, only the tempo in play a pill; a tap on the grey
+«Upéi» that plays the model); the song's three rounds (Mborevi'i's lines said with the beat silent while the
+microphone rests, a tap on it doing nothing, his lines written for max(3000 ms, 130 ms a letter) when they cannot play
+and kept through the child's count-in, the child's refrain on the beat, then the swap: each greeting started by a tap,
+the second waiting for one, said with no beat and ended by a tap or after max(3500 ms, twice its clip)); and the first
+game's text card (the whole text heard line by line, the line playing marked, each line heard marked with a mint edge,
+the song's rows named with who says them, «Upéi» waiting for it, or working at once where no line can play, and a tap
+on it meanwhile playing the lines not heard yet). It checks unit 6's small text at 15 px. It starts from a voice index
+without unit 6's lines, whether or not the app has their clips (it has them all now), so that each path decides: the
+paths with clips are played with clips the test pretends are there, the paths without with none. And the speaking game
+and the first game of every other night give, tap for tap, the values the boards gave before unit 6 (`main` at
+ed00032, read from git). Beside main's engine (ed00032's `tp-course.js`, which a phone's service worker can serve with
+the new boards) the two boards give the values main's boards gave, on every night of every grade: with the engine run
+before the lessons, as every page runs it (unit 6 is then being written), and after them (unit 6's nights too).
+
+```bash
+node tests/test-docs.js
+```
+
+`test-docs.js` reads the records in `docs/`, which the site serves as they are: each is JSON and names no local folder
+(no «/home/», «/tmp/», «/root/» or «scratchpad»: a checking run's own files are named by their file names, and said
+to be the checking run's scratch files, not kept). And it holds `docs/g2-unit6-check.json`'s «voice» list, the voice
+clips made or replaced for unit 6, to what ships: each entry dated, with how its clip was made, what was heard in its
+MP3, its margins and the clip it replaced; its clip the same MP3 in every sound file that has the key, and the app's
+entry on the listening page, with the clip it replaced after it as an alternate.
 
 ```bash
 node tests/test-clips.js
@@ -611,20 +686,21 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   bubble in the catch game, on a night to read and by ear with the voice off). Then 2.º grado's unit 6, in those two
   windows and in one of the drawing's own size, with the voice on and off, screen by screen as a child gets through
   them (the rhyme game's rounds, the poem's hidden word and then the word written in, a run of the tongue twister,
-  Mborevi'i's turn in the song, each game's end card, the first game's text card, every question of the big star and
-  its end card, Shine on the grade's last star); there it also looks for anything the screen clips, text under 12 px
-  (the size of the line under every game's title), a line of syllable chips on more than two rows and a row of the text
-  card whose Guarani takes more than two lines, and keeps each screen in `render/overflow/`. Then every big star that
-  can be played (the 20 of Preescolar, 1.º and 2.º grado), with the voice off, played to its end card in the two phone
-  windows: a star of the sky on the card's lines, a line Mborevi'i says covered, anything the screen clips. Then the
-  path's header (the unit's place in its grade, its title, its Spanish) with each of the 61 units, those of the grades
-  still being written too, in the three windows of the unit 6 pass: each unit is shown reopened by its big star, where
-  Mborevi'i stands closest to the header, and no line of the header may reach what is drawn of him (raised by the 4 px
-  of his bob), a star of the path or another control. It exits with code 1 when it finds anything clipped, a tap area
-  under 64 px, a star on a line, a line covered, text too small, a line on too many rows, a header on Mborevi'i, a star
-  or a control, a screen or an end card it cannot reach, or an error the page throws in those last three passes.
-  `--unit6`, `--ends` or `--heads` runs only that pass: unit 6's screens, the big stars' end cards or the path's
-  headers.
+  Mborevi'i's turn in the song and the child's greetings in its third round, each game's end card, the first game's text
+  card, every question of the big star and its end card, Shine on the grade's last star); there it also looks for
+  anything the screen clips, text under 12 px (the size of the line under every game's title), a line of syllable chips
+  on more than two rows and a row of the text card whose Guarani takes more than two lines, and keeps each screen in
+  `render/overflow/`. Then every big star that can be played (the 20 of Preescolar, 1.º and 2.º grado), with the voice
+  off, played to its end card in the two phone windows: a star of the sky on the card's lines, a line Mborevi'i says
+  covered, anything the screen clips. Then the path's header (the unit's place in its grade, its title, its Spanish)
+  with each of the 61 units, those of the grades still being written too, in the three windows of the unit 6 pass: each
+  unit is shown reopened by its big star, where Mborevi'i stands closest to the header, and no line of the header may
+  reach what is drawn of him (raised by the 4 px of his bob or by his hop, whichever is more: the rise of the path's hop
+  keyframes, read from `Main.dc.html`), a star of the path or another control; each title is on one line, at 18 px or
+  more. It exits with code 1 when it finds anything clipped, a tap area under 64 px, a star on a line, a line covered,
+  text too small, a line on too many rows, a header on Mborevi'i, a star or a control, a title on two lines or under
+  18 px, a screen or an end card it cannot reach, or an error the page throws in those last three passes. `--unit6`,
+  `--ends` or `--heads` runs only that pass: unit 6's screens, the big stars' end cards or the path's headers.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from
   the path with units 1 to 5 lit (kept on the device as a child's would be), its first night, the text card after the
@@ -635,20 +711,35 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   own Back button, through a small test extension), short windows and phones held sideways, a screen that fails to load
   or breaks, «Empezar de cero», a slow connection (also one that sends the boards one after another, over HTTP/2), no
   connection at all (a second visit, a reload, a deploy, the start page under either address, a new `sw.js` whose copies
-  go under another name, the kill switch, «Probar de nuevo», also tapped twice), a line that answers nothing, a voice
-  file late (in Meet, Build and Letters), stalled (also with the service worker in charge) or with a damaged clip, the
-  loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's silent switch (simulated), the
-  share tags, the grown-ups' press-and-hold (also held by touch, with the browser's own Back, with reduced motion, and
-  by the keyboard, whose hold let go elsewhere opens nothing), «Voz apagada» (a hold opens, filling its own ring, also
-  with reduced motion; a tap does not) and the crossed-out speakers, the child's own grade and the sky's pick then
-  «Jaha!», a grade still being written and everything written played (a grade written in full shines; one still being
-  written offers its nights again), the beat of a tongue twister (with the voice off its tap still sets the iPhone's
-  media playback, and a page put aside stops its ticks and its lights), a unit reopened from the sky's sheet and Back
-  from it (also a unit of another grade), the language of home changed from the grown-ups' screen, «Palabras para
-  practicar», the iPhone advice (and that it covers nothing), and the newer games played to their end with Back keeping
-  their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it opens). It takes fifteen to
-  twenty minutes. It runs its checks without a connection on a server of its own, which serves the repository as GitHub
-  Pages does.
+  go under another name, the kill switch, «Probar de nuevo», also tapped twice), a request dropped while the worker is
+  in charge (its copy marked and asked for again: dropped twice, the deployed engine runs; every time, the copy is taken
+  and the version mark says so; offline, or once the line is down, the copies are taken at once), a line that answers
+  nothing, a voice file late (in Meet, Build and Letters), stalled (also with the service worker in charge) or with a
+  damaged clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's silent switch
+  (simulated), the share tags (and that the share picture names what can be played, at an address with a version), the
+  grown-ups' press-and-hold (also held by touch, with the browser's own Back, with reduced motion, and by the keyboard,
+  whose hold let go elsewhere opens nothing), «Voz apagada» (a hold opens, filling its own ring, also with reduced
+  motion; a tap does not) and the crossed-out speakers, the child's own grade and the sky's pick then «Jaha!», a grade
+  still being written, a grade played through (it offers a grade with nights left, and with everything written played
+  the sky opened on its sheet of units; one still being written offers its nights again), a child on a grade below their
+  own while their own has nights to play (the line and the second button on the path, and the sky's pick), the beat of a
+  tongue twister (with the voice off its tap still sets the iPhone's media playback, and a page put aside stops its
+  ticks and its lights), a unit reopened from the sky's sheet and Back from it (also a unit of another grade), the
+  language of home changed from the grown-ups' screen, «Palabras para practicar», the iPhone advice (and that it covers
+  nothing), and the newer games played to their end with Back keeping their star (¿sí o no?, the catch, and the order
+  game, whose question Mborevi'i asks as it opens). It takes fifteen to twenty minutes. It runs its checks without a
+  connection on a server of its own, which serves the repository as GitHub Pages does.
+- `node tools/render/mix-check.js` (on demand, about twenty minutes) checks old and new files mixed on a returning
+  child's phone, as the service worker mixes them when a request drops after a deploy. `main`'s files and the working
+  tree's are served one after the other under `/mborevi-rape/`, on a server of its own; a phone visits `main` first (its
+  worker, and a copy of every file); then, for each file the site loads (every board, every engine script and voice
+  file, the runtime, the start page), it visits the new files with that file's requests failing, so that the worker
+  answers with `main`'s copy, and walks: a 1.º grado path, tonight and its first game, the first game of a night of
+  Preescolar and of 2.º grado, every game of 2.º grado's unit 6, its big star played to its end, and Shine. Also with
+  the engine and the lessons failing together, and offline after a visit where the engine failed. It exits with code 1
+  on «Algo no salió bien», «No se pudo abrir la app», a page error or a screen that does not become usable within 25 s.
+  `OLD` and `NEW` (a git ref or a folder), `WORKER=new` (the new `sw.js` in charge first), `DROP=1500` (the requests
+  fail only in the first 1.5 s of each page load), `ONLY`, `JOBS` and `PORT` change what it runs.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 
@@ -674,19 +765,20 @@ much as alone. The nasal vowels (ã ẽ ĩ õ ũ ỹ, and g̃) are letters of th
 word of up to 6 letters must keep them (*tapỹi* heard «tapýi» fails, though one letter in five is within its limit);
 every puso of the text must be heard; a word of up to 6 letters must keep its first letter (*kamby* heard «hamby»
 fails). A line of a poem must end with its last word, said whole, which carries the rhyme (`end`, which
-`unit_keys.js` and `inventory.js` give a poem's lines): a take whose last syllable the voice cut short fails, though a
-letter lost is within the word's limit (*mbujape* heard «mbujap»), and so does one with anything after it.
+`unit_keys.js` and `inventory.js` give a poem's lines, and every rhyme word, the text's rhymes and the rhyme bank's,
+as itself): a take whose last syllable the voice cut short fails, though a letter lost is within the word's limit
+(*mbujape* heard «mbujap»), and so does one with anything after it.
 What it forgives is the recognizer's own spelling: the acute accent, its spacing (a break where the text has a puso
 stands for it), *c* for *k*, a puso before a vowel at the start of a word or between two vowels («po'apy» for
 *poapy*, «he'ẽ» for *Héẽ*), and one vowel for the same vowel ending a word and starting the next («ikatúpa guapy»). A
 clip gets three takes, and up to six (the last three with a pause first) when it is a word of up to 6 letters that
-fails, or when its best take lost a nasal vowel, a word's first letter or a poem line's last word. The takes stop at
-the first that passes with nothing wrong, or, for a text of more than 12 letters, at the first that passes with its
-nasal vowels and a score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter
-of a long word come back wrong (for a tongue twister, see below). `report.json` says why a take was held (`why`) and
+fails, or when its best take lost a nasal vowel, a word's first letter or its end. The takes stop at the first that
+passes with nothing wrong, or, for a text of more than 12 letters, at the first that passes with its nasal vowels and a
+score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
+back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on lessons
-with texts):
+tested on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on lessons with
+texts and a rhyme bank, the takes of `--exact`, and `merge_review.py`'s alternates):
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -726,9 +818,11 @@ listed apart, in `tools/audio/unit-alt.json`, with the questions that go with th
 the place of the night's questions once the alternate is swapped in), so that a swap has every clip it needs: make
 them with `make_sound.py` into a folder of their own, and merge that folder (`merge_clips.py`, as below) only once the
 lessons swap the alternate in. `inventory.js` lists what the app asks for, so the active lines and questions, not the
-alternates. For 2.º grado's unit 6 (`unit_keys.js project g2 6`) the main list has 22 keys (its 11 cards, the poem's 4
-lines, the tongue twister's 2, the song's 3 different lines and the big star's 2 questions), and the alternates' list
-3: the two «ombojy» lines and «Mba'épa ombojy?», which are made and on the listening page, not in the app.
+alternates, and each night's rhyme bank (`night.rhymeBank`) for its grade, since the rhyme game names its words aloud
+(apyka and aranduka, 1.º grado's words, are in 2.º grado's file). For 2.º grado's unit 6 (`unit_keys.js project g2 6`)
+the main list has 27 keys (its 11 cards, the rhyme bank's 5 other words, the poem's 4 lines, the tongue twister's 2,
+the song's 3 different lines and the big star's 2 questions), and the alternates' list 3: the two «ombojy» lines and
+«Mba'épa ombojy?», which are made and on the listening page, not in the app.
 
 ```bash
 node tools/audio/unit_keys.js project g1 5 tools/audio/unit.json
@@ -747,11 +841,21 @@ whose take is the one to merge.
 tools/venv/bin/python tools/audio/recheck.py tools/audio/out-unit/takes.json --run tools/audio/out-unit/report.json
 ```
 
+That re-check only reports what each take's MP3 is heard as; with `--pick DIR`, as in the re-take run below, it also
+writes the take of each clip to install, for `swap_clips.py`, `merge_clips.py` and `merge_review.py`.
+
 A tongue twister drills one sound, which may be the one letter a long text is allowed to get wrong: unit 6's
-«Mborevi ha mbarakaja ho'u mbeju.» was first kept heard «marakaja». So a twister's lines are made again until a take
-is heard exactly, from its MP3. `make_sound.py` has no option for that yet: that line was made by running its own code
-with its stopping rule (`done`) asking for a take with nothing wrong, and `--mp3`. Its fourth take was heard exactly,
-after two heard «marakaja» and one «meju»; `recheck.py --run --pick` chose it and `swap_clips.py` put it in the app.
+«Mborevi ha mbarakaja ho'u mbeju.» was first kept heard «marakaja». So a twister's lines, like a rhyme word, are made
+again until a take is heard exactly, from its MP3: `make_sound.py --exact` (with `--mp3`; without it the option is
+refused) keeps a take only when its MP3 is heard exactly as its text, with its end, takes until one is, up to
+`--takes`, and holds a clip none of whose takes is; its report says so, and `recheck.py --run --pick` then installs
+only a take heard exactly. That line was made before the option, by running `make_sound.py`'s own code with its
+stopping rule (`done`) asking for a take with nothing wrong, and `--mp3`. Its fourth take was heard exactly, after two
+heard «marakaja» and one «meju»; `recheck.py --run --pick` chose it and `swap_clips.py` put it in the app.
+
+```bash
+tools/venv/bin/python tools/audio/make_sound.py tools/audio/retake.json tools/audio/out-retake --takes 24 --mp3 --exact
+```
 
 ```bash
 python3 tools/audio/merge_clips.py tools/audio/out-unit project g1
@@ -764,10 +868,15 @@ python3 tools/audio/merge_review.py tools/audio/out-unit/report.json tools/audio
 `merge_review.py` lists the held clips first on the listening page, then the clips of the run, each with what the check
 found wrong with its take (`why`), which the page says to the listener. The page also lists clips that are not in the
 app, to be compared with those that are (status `alt`, labelled «Alternativa: no está en la app», with a filter of
-their own): unit 6's alternate tongue twister and its question, and, after the clip the app has, 12 other takes of
-*sa'yju*, all the takes of its first re-take run, the clip the app had before among them as take 3. `merge_review.py`
-keeps them as it keeps every entry; `build_review.py`, which writes the page from a report, does not, so a page made
-again from scratch with it would lose them.
+their own): unit 6's alternate tongue twister and its question; after the clip the app has, 12 other takes of
+*sa'yju*, all the takes of its first re-take run, the clip the app had before among them as take 3; and, after their
+new clips, the clips apyka, avati and Jajotopáta had before (`w:apyka#antes`, …) and avati's whole take 6
+(`w:avati#6`). `merge_review.py --alt` puts a run's clips there: a clip of a key the app has goes under that key with
+«#» and its take number, or «#» and `--tag`'s word, right after it and never in its place; a clip of a key the app
+does not have (an alternate line) keeps its key. `--note` adds Spanish after the gloss (it works without `--alt` too;
+`--tag` without it is refused). `merge_review.py` keeps the alternates as it keeps every entry, beside their key;
+`build_review.py`, which writes the page from a report, does not, so a page made again from scratch with it would
+lose them.
 
 When the check changes, the clips already in the app are checked again with `recheck.py`. It decodes every clip of
 `project/tp-sound-*.js`, transcribes it with the same recognizer, fed as `make_sound.py` feeds it, and judges it against
@@ -818,19 +927,31 @@ python3 tools/audio/swap_clips.py project --clips tools/audio/out-pick --hold to
 python3 tools/audio/merge_review.py tools/audio/out-pick/report.json tools/audio/inventory.json voces/clips.json
 ```
 
-A word whose last syllable carries a rhyme (a word of the rhyme game) can be made again as an item with its own `end`,
-as a poem's line has (in a re-take run's list: `{"grade": "pre", "key": "w:sa'yju", "text": "sa'yju", "kind": "word",
-"es": "amarillo", "end": "sa'yju"}`): the check then passes a take only when the whole word is heard last, and the run
-goes on, up to `--takes`, until one passes. For *sa'yju* none did.
+A word whose last syllable carries a rhyme (a word of the rhyme game) has itself as its `end`, as a poem's line has
+its last word: `inventory.js` and `unit_keys.js` give it to the text's rhymes and to the rhyme bank's words, and
+`recheck.py` judges a key with the end any grade gives it (apyka, 1.º grado's chair, is 2.º grado's rhyme word too). A
+word can also be made again as an item with its own `end`, a wrong card the rhyme game names aloud among them, to
+which the inventory gives none (in a re-take run's list: `{"grade": "pre", "key": "w:sa'yju", "text": "sa'yju",
+"kind": "word", "es": "amarillo", "end": "sa'yju"}`): the check then passes a take only when the whole word is heard
+last, and with `--exact` the run goes on, up to `--takes`, until a take is heard exactly. For *sa'yju* none was.
 
-*Sa'yju* (Preescolar's colour, and the rhyme game's pair of *mbeju*) is the one clip cut from a phrase: none of 128
-takes of the word alone (several rates, seeds and noise settings, pauses, and the spelling «sa'yjú») is heard right, its
-last syllable heard «du», «tu», «hu» or another, or, where it is «ju», a sound before the s, while «mbyja sa'yju» is
-said right. Its clip is a take of «mbyja sa'yju» (the voice as `make_sound.py` sets it, rate 0.92 × 1.06,
-seed 539900288) from where the s of *sa'yju* starts (from the loudest point of the s's noise in the frames the
-recognizer's alignment gives the s, back to where the sound above 4 kHz no longer outweighs the sound below 1 kHz),
-faded in over 10 ms, then trimmed, padded and made an MP3 as `make_sound.py` makes a take; to make it again, cut takes
-of the phrase so until one's MP3 is heard exactly «sa'yju», with *sa'yju* as its `end` and nothing heard before the s.
+When unit 6 was reviewed, every word its rhyme game can name aloud (its 12 rhyme words, and the 22 other words
+`C.rhymeFoils` can deal as wrong cards on the poem's night) was heard again from its MP3, with the word as its end:
+apyka (heard «apyha»), avati («ava'i») and Jajotopáta («ñajotopáta») failed. apyka and Jajotopáta were made again
+with `--exact --takes 24`: their takes 11 and 7 are heard exactly. Alone, the voice says avati «ava'i» (2 of 96
+takes heard «avati», neither firm at its start), so its clip is cut from a take with the pause first, where its a
+starts, as sa'yju's is cut from a phrase. `docs/g2-unit6-check.json` lists each in «voice»: how it was made, what was
+heard, its margins, the clip it replaced.
+
+*Sa'yju* (Preescolar's colour, and the rhyme game's pair of *mbeju*) is the one clip cut from a phrase (avati's is cut
+from a take of the word alone, as above): none of 128 takes of the word alone (several rates, seeds and noise settings,
+pauses, and the spelling «sa'yjú») is heard right, its last syllable heard «du», «tu», «hu» or another, or, where it is
+«ju», a sound before the s, while «mbyja sa'yju» is said right. Its clip is a take of «mbyja sa'yju» (the voice as
+`make_sound.py` sets it, rate 0.92 × 1.06, seed 539900288) from where the s of *sa'yju* starts (from the loudest point
+of the s's noise in the frames the recognizer's alignment gives the s, back to where the sound above 4 kHz no longer
+outweighs the sound below 1 kHz), faded in over 10 ms, then trimmed, padded and made an MP3 as `make_sound.py` makes a
+take; to make it again, cut takes of the phrase so until one's MP3 is heard exactly «sa'yju», with *sa'yju* as its `end`
+and nothing heard before the s.
 
 On a machine shared with other work, `OMP_NUM_THREADS=2` keeps `make_sound.py` and `recheck.py` to two cores.
 
