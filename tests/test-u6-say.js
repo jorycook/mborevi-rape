@@ -945,48 +945,58 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
 
     /* V01: main's engine beside these boards, as a phone's service worker can serve its kept copy of tp-course.js after
        a dropped request: run beside it, the first game and the say game give the same values as main's boards, on
-       every night of every grade, on every track (unit 6's nights too, whose texts main's engine cannot read: their
-       words, their lines said in turns), and on their own; they threw on C.textOf, C.sampleOf and C.TEXT_UI. In a
-       context of their own: main's engine, with this branch's sound, lessons and pictures */
+       every night of every grade, on every track, and on their own; they threw on C.textOf, C.sampleOf and C.TEXT_UI.
+       In a context of their own: main's engine, with this branch's sound, lessons and pictures. The engine runs before
+       the lessons, as on every page: tp-grades.js then writes unit 6, which main's engine cannot play, as being written,
+       as on main. And with the lessons run first (no engine to ask yet), unit 6 stays written: its nights are played
+       too, whose texts main's engine cannot read (their words, their lines said in turns) */
     const vm = require('vm');
-    const box = { console, Date, Math, JSON, Object, Array, String, Number, Boolean, RegExp, Error, TypeError, Set, Map, Symbol, parseFloat, parseInt, isNaN, isFinite, encodeURIComponent, decodeURIComponent };
-    box.window = box;
-    box.setTimeout = () => 0;
-    box.clearTimeout = () => {};
-    box.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} };
-    box.navigator = {};
-    vm.createContext(box);
-    vm.runInContext(fs.readFileSync('project/tp-sound.js', 'utf8'), box);
-    vm.runInContext(oldText.engine, box);
-    ['tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => vm.runInContext(fs.readFileSync('project/' + f, 'utf8'), box));
-    vm.runInContext('class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === "function" ? x(this.state) : x); } }', box);
-    const OC = box.tpCourse;
-    const boxed = (text) => vm.runInContext('(function () {' + sourceOf(null, text) + '\nreturn Component; })()', box);
-    const render = (Cls, props) => { try { return new Cls(props).renderVals(); } catch (e) { return 'throws ' + String(e).slice(0, 90); } };
-    const mixDiff = [];
-    let mixed = 0;
-    for (const name of ['Meet', 'Say']) {
-      const A = boxed(oldText[name]);
-      const B = boxed(fs.readFileSync('project/' + name + '.dc.html', 'utf8'));
-      const pair = (what, props) => {
-        const a = render(A, props), b = render(B, props);
-        mixed++;
-        const x = typeof a === 'string' ? a : JSON.stringify(shape(a, a));
-        const y = typeof b === 'string' ? b : JSON.stringify(shape(a, b));
-        if (x !== y) mixDiff.push(name + ' ' + what + ': ' + (typeof b === 'string' ? b : typeof a === 'string' ? 'main\'s ' + a : firstDiff(JSON.parse(x), JSON.parse(y))));
-      };
-      pair('on its own', {});
-      for (const g of OC.ORDER()) {
-        OC.sessions(g).forEach((s) => {
-          if (!s.ready || s.kind !== 'night') return;
-          for (const track of ['L1', 'L2', 'BI']) {
-            const st = Object.assign(OC.sample(s.grade, track, OC.sessions(s.grade).findIndex((z) => z.id === s.id)), { cur: s.id, game: name === 'Say' ? 'say' : 'meet' });
-            pair(s.id + ' ' + track, { app: OC.view(st) });
-          }
-        });
+    const mix = (lessonsFirst) => {
+      const box = { console, Date, Math, JSON, Object, Array, String, Number, Boolean, RegExp, Error, TypeError, Set, Map, Symbol, parseFloat, parseInt, isNaN, isFinite, encodeURIComponent, decodeURIComponent };
+      box.window = box;
+      box.setTimeout = () => 0;
+      box.clearTimeout = () => {};
+      box.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} };
+      box.navigator = {};
+      vm.createContext(box);
+      const run = (f) => vm.runInContext(fs.readFileSync('project/' + f, 'utf8'), box);
+      run('tp-sound.js');
+      if (lessonsFirst) run('tp-grades.js');
+      vm.runInContext(oldText.engine, box);
+      (lessonsFirst ? ['tp-pics.js', 'tp-sky.js'] : ['tp-grades.js', 'tp-pics.js', 'tp-sky.js']).forEach(run);
+      vm.runInContext('class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === "function" ? x(this.state) : x); } }', box);
+      const OC = box.tpCourse;
+      const boxed = (text) => vm.runInContext('(function () {' + sourceOf(null, text) + '\nreturn Component; })()', box);
+      const render = (Cls, props) => { try { return new Cls(props).renderVals(); } catch (e) { return 'throws ' + String(e).slice(0, 90); } };
+      const mixDiff = [];
+      let mixed = 0;
+      for (const name of ['Meet', 'Say']) {
+        const A = boxed(oldText[name]);
+        const B = boxed(fs.readFileSync('project/' + name + '.dc.html', 'utf8'));
+        const pair = (what, props) => {
+          const a = render(A, props), b = render(B, props);
+          mixed++;
+          const x = typeof a === 'string' ? a : JSON.stringify(shape(a, a));
+          const y = typeof b === 'string' ? b : JSON.stringify(shape(a, b));
+          if (x !== y) mixDiff.push(name + ' ' + what + ': ' + (typeof b === 'string' ? b : typeof a === 'string' ? 'main\'s ' + a : firstDiff(JSON.parse(x), JSON.parse(y))));
+        };
+        pair('on its own', {});
+        for (const g of OC.ORDER()) {
+          OC.sessions(g).forEach((s) => {
+            if (!s.ready || s.kind !== 'night') return;
+            for (const track of ['L1', 'L2', 'BI']) {
+              const st = Object.assign(OC.sample(s.grade, track, OC.sessions(s.grade).findIndex((z) => z.id === s.id)), { cur: s.id, game: name === 'Say' ? 'say' : 'meet' });
+              pair(s.id + ' ' + track, { app: OC.view(st) });
+            }
+          });
+        }
       }
-    }
-    check('V01: beside main\'s engine, the first game and the say game as main\'s boards (' + mixed + ' screens, unit 6\'s nights among them)', !mixDiff.length && typeof OC.textOf !== 'function' && OC.sessions('g2').some((s) => s.id === 'g2u06n1' && s.ready), mixDiff.slice(0, 6).join(' | ') + (mixDiff.length > 6 ? ' … ' + (mixDiff.length - 6) + ' more' : ''));
+      return { mixed, mixDiff, old: typeof OC.textOf !== 'function', unit6: OC.sessions('g2').some((s) => s.id === 'g2u06n1' && s.ready) };
+    };
+    const listed = (d) => d.slice(0, 6).join(' | ') + (d.length > 6 ? ' … ' + (d.length - 6) + ' more' : '');
+    const engineFirst = mix(false), lessonsFirst = mix(true);
+    check('V01: beside main\'s engine, the first game and the say game as main\'s boards (' + engineFirst.mixed + ' screens; unit 6 being written, as on main)', !engineFirst.mixDiff.length && engineFirst.old && !engineFirst.unit6, listed(engineFirst.mixDiff));
+    check('V01: …and with the lessons run before main\'s engine (' + lessonsFirst.mixed + ' screens, unit 6\'s nights among them)', !lessonsFirst.mixDiff.length && lessonsFirst.old && lessonsFirst.unit6, listed(lessonsFirst.mixDiff));
   }
 }
 function firstDiff(a, b, at) {
