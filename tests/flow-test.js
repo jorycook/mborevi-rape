@@ -52,6 +52,20 @@ const render = (name) => {
   return { c, v };
 };
 const log = (label) => { if (!quiet) console.log(label + ' -> ' + app.state.screen + (app.state.cur ? ' cur=' + app.state.cur : '') + (app.state.game ? ' game=' + app.state.game : '')); };
+/* Shine's button after the last star of a grade promises the next grade («Hacia 2.º grado») only when that grade can be
+   played (some of its nights are written: written here from the lessons, not taken from the engine); else it reads «Ver
+   el cielo», with the line that the next grade's nights are being written under it (none after the last grade); after
+   any other star, «¡A caminar!» */
+const writtenGrade = (g) => C.units(g).some((u) => (u.nights || []).some((n) => n.words && n.words.length));
+const shineLabel = (state, g, v, where) => {
+  const all = C.progress(state, g).shines;
+  const next = C.ORDER()[C.ORDER().indexOf(g) + 1] || null;
+  const label = next ? C.meta(next).label : '';
+  const want = !all ? ['¡A caminar!', false, ''] : next && writtenGrade(next) ? ['Hacia ' + label, false, ''] : next ? ['Ver el cielo', true, 'Las noches de ' + label + ' se están escribiendo.'] : ['Ver el cielo', false, ''];
+  const soon = v.soon || {};
+  const got = [v.cta.es, !!soon.on, soon.on ? soon.text : ''];
+  if (got.join(' | ') !== want.join(' | ')) problems.push(where + ': Shine shows «' + got[0] + '»' + (got[1] ? ' and «' + got[2] + '»' : '') + ', not «' + want[0] + '»' + (want[1] ? ' and «' + want[2] + '»' : ''));
+};
 function playGame(scr) {
   let r = render(scr);
   for (let guard = 0; guard < 80; guard++) {
@@ -98,7 +112,7 @@ for (let k = 0; k < 200 && opened < total; k++) {
   r.v.card.go(E); opened++; log('open step');
   if (app.state.screen === 'Check') {
     r = playGame('Check'); r.v.done(E); log('checked');
-    if (app.state.screen === 'Shine') { shines++; r = render('Shine'); r.v.cta.go(E); log('shine ->'); }
+    if (app.state.screen === 'Shine') { shines++; r = render('Shine'); shineLabel(app.state, app.state.grade, r.v, 'after ' + C.progress(app.state, app.state.grade).lit + ' stars of ' + app.state.grade); r.v.cta.go(E); log('shine ->'); }
     if (app.state.screen === 'Sky') break;
     if (app.state.walk) { r = render('Main'); app.act.walked(); }
     continue;
@@ -174,6 +188,14 @@ if (doneNight) {
   if (app.state.cur) problems.push('back on the path the replayed step stayed open');
 }
 ['Main', 'Sky', 'Grownups', 'Tonight'].forEach((n) => { app.act.go(n); render(n); });
+/* every grade's last star (its every step done, as the walk ends a grade): Shine's button by the rule above */
+{
+  const { Cls } = load('Shine');
+  C.ORDER().forEach((g) => {
+    const st = Object.assign(C.sample(g, TRACK, C.sessions(g).length), { screen: 'Shine', home: g });
+    shineLabel(st, g, new Cls({ app: C.view(st), act: app.act }).renderVals(), 'the last star of ' + g);
+  });
+}
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 /* a run that found problems fails (exit code 1), so that a script or a CI can tell */
 process.exitCode = problems.length ? 1 : 0;

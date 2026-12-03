@@ -84,10 +84,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="flex-shrink: 0; animation: tp-bob-big 1.4s ease-in-out infinite">
 <dc-import name="Mborevi" pose="{{ pose }}" size="104" talk="{{ talk }}" hint-size="104px,84px"></dc-import>
 </div>
-<a href="{{ cta.href }}" onClick="{{ cta.go }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 8px">
+<a href="{{ cta.href }}" onClick="{{ cta.go }}" style="height: 60px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">{{ cta.gn }}</span>
 <span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ cta.es }}</span>
 </a>
+<sc-if value="{{ soon.on }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 2px; font-size: 14px; font-weight: 700; line-height: 1.3; color: #E4DDFF; text-align: center">{{ soon.text }}</div>
+</sc-if>
+</div>
 </div>
 
 </div>
@@ -96,8 +101,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 /* After the big star: one more star of the grade's figure lights. The new star comes from the middle of the figure,
    big, and flies into its place; when it lands its lines light up, sparkles burst, its ring starts, a chime sounds (in
    the app) and Mborevi'i cheers. When the last one lights, the figure's drawing appears around its stars and the
-   whole figure shines: the grade is done, and the sky of grades shows where Mborevi'i walks next. With reduced
-   motion the star is in its place from the start. On its own: 1.º grado, unit 1 just finished: Eichu's first star. */
+   whole figure shines: the grade is done, and the sky of grades shows where Mborevi'i walks next: «Hacia» the next
+   grade when it can be played, else «Ver el cielo», and under it that its nights are still being written (never a
+   promise of a grade that cannot be played yet). With reduced motion the star is in its place from the start. On its
+   own: 1.º grado, unit 1 just finished: Eichu's first star; or the step a test or a screenshot asks for
+   (tpCourse.sampleOf). */
 const LAND_MS = 760;
 class Component extends DCLogic {
 constructor(props) {
@@ -124,6 +132,9 @@ still() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduc
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
 if (!this.sample) this.sample = C.view(C.sample('g1', 'L2', 4, { walk: { from: 'g1u01c', to: 'g1u02n1', at: 1 } }));
 return this.sample;
 }
@@ -154,6 +165,9 @@ const cx = p[0] * 3, cy = p[1] * 3;
 const SPARK = ['#FFD34E', '#FFC2D4', '#B8F0E0', '#FFF6DD'];
 const next = C.nextGrade(g);
 const nm = next ? C.meta(next) : null;
+/* the last star of a grade: its button promises the next grade only when that grade can be played; while its nights
+   are still being written it opens the sky, and says so under it */
+const onward = !!nm && C.gradeReady(next);
 const title = all ? fig.gn + ' omimbi!' : "Vy'apavẽ!";
 return {
 /* no star on the kicker, the title and the two lines under it (a title of over 20 letters takes two lines): a dot by
@@ -185,8 +199,9 @@ pose: landed ? 'cheer' : 'stand',
 talk: !!(this.state.said && this.state.voiced),
 countLine: (lit + ' DE ' + fig.count + ' ESTRELLAS · ' + fig.gn + ', ' + fig.es).toUpperCase(),
 cta: all
-? { gn: 'Yvága', es: nm ? 'Hacia ' + nm.label : 'Ver el cielo', href: 'Sky.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Sky'); } } }
-: { gn: 'Jaguata!', es: '¡A caminar!', href: 'Main.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Main'); } } }
+? { gn: 'Yvága', es: onward ? 'Hacia ' + nm.label : 'Ver el cielo', href: 'Sky.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Sky'); } } }
+: { gn: 'Jaguata!', es: '¡A caminar!', href: 'Main.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Main'); } } },
+soon: { on: all && !!nm && !onward, text: nm ? 'Las noches de ' + nm.label + ' se están escribiendo.' : '' }
 };
 }
 }
