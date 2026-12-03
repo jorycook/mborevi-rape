@@ -33,7 +33,8 @@ u.nights.forEach((n) => {
   (n.words || []).forEach((w) => add(items, w.gn, w.es, 'word'));
   /* a text's lines before the say phrases, which a text night makes of the same lines: each line is listed as a line */
   (text.lines || []).forEach((l) => line(items, text, l));
-  (text.asks || []).forEach((a) => add(items, a.gn, a.es, 'phrase'));
+  /* a question whose Guarani is not written yet (its Spanish shows alone on the big star) has nothing to voice */
+  (text.asks || []).forEach((a) => { if (a.gn) add(items, a.gn, a.es, 'phrase'); });
   (n.say || []).forEach((p) => add(items, p.gn, p.es, 'phrase'));
 });
 u.nights.forEach((n) => { const text = n.text || {}; (text.alt || []).forEach((l) => line(alts, text, l)); });

@@ -26,7 +26,8 @@ C.grades().forEach((g) => {
       (s.data.words || []).forEach((w) => add(g.code, 'w:' + C.fold(w.gn), w.gn, 'word', w.es));
       /* a text's lines before the say phrases, which a text night makes of the same lines: each is listed as a line */
       (text.lines || []).forEach((l) => add(g.code, 'w:' + C.fold(l.gn), l.gn, 'line', l.es, text.kind === 'poem' ? { end: lastWord(l.gn) } : {}));
-      (text.asks || []).forEach((a) => add(g.code, 'w:' + C.fold(a.gn), a.gn, 'phrase', a.es));
+      /* a question whose Guarani is not written yet (its Spanish shows alone on the big star) has nothing to voice */
+      (text.asks || []).forEach((a) => { if (a.gn) add(g.code, 'w:' + C.fold(a.gn), a.gn, 'phrase', a.es); });
       (s.data.say || []).forEach((p) => add(g.code, 'w:' + C.fold(p.gn), p.gn, 'phrase', p.es));
       if (s.data.story) {
         const st = (window.__tpStories || {})[s.data.story];

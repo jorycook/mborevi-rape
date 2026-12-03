@@ -196,13 +196,15 @@ class End(unittest.TestCase):
 
 # the fixture: a copy of the project whose 2.º grado unit 6 has a poem, a tongue twister (with an alternate) and a song,
 # each made of say lines the app has in other grades; the poem's last line is also a say phrase of an earlier 2.º grado
-# night, and the twister's alternate repeats one of its lines
+# night, the twister's alternate repeats one of its lines, and the song's question has no Guarani yet (only its
+# Spanish, as a question the Guarani team has still to write). The lines 2.º grado has are taken from its other units,
+# since unit 6, whatever the lessons hold for it, is replaced
 FIXTURE = r'''
 (function () {
   var C = window.tpCourse, G = window.__tpGrades;
   var key = function (t) { return 'w:' + C.fold(t); };
   var inG2 = {}, fresh = [], known = [], taken = {};
-  G.g2.units.forEach(function (u) { (u.nights || []).forEach(function (n) {
+  G.g2.units.forEach(function (u) { if (u.n === 6) return; (u.nights || []).forEach(function (n) {
     (n.words || []).concat(n.say || []).forEach(function (x) { inG2[key(x.gn)] = 1; }); }); });
   ['pre', 'g1'].forEach(function (g) { G[g].units.forEach(function (u) { (u.nights || []).forEach(function (n) {
     (n.say || []).forEach(function (l) {
@@ -216,7 +218,7 @@ FIXTURE = r'''
   G.g2.units.filter(function (u) { return u.n === 6; })[0].nights = [
     night(1, { kind: 'poem', lines: [fresh[0], fresh[1], known[0]], asks: [fresh[2]] }),
     night(2, { kind: 'twister', lines: [fresh[3], fresh[4]], alt: [fresh[5], fresh[3]], asks: [fresh[6]] }),
-    night(3, { kind: 'song', lines: [fresh[7], fresh[8], fresh[9], fresh[8]] })
+    night(3, { kind: 'song', lines: [fresh[7], fresh[8], fresh[9], fresh[8]], asks: [{ gn: '', es: '¿A quién saluda?' }] })
   ];
   window.__fixtureLines = fresh.length;
 })();
@@ -229,7 +231,8 @@ const C = window.tpCourse;
 const it = (l) => ({ gn: l.gn, key: 'w:' + C.fold(l.gn) });
 const u = window.__tpGrades.g2.units.find((x) => x.n === 6);
 process.stdout.write(JSON.stringify({ fresh: window.__fixtureLines, nights: u.nights.map((n) => ({ kind: n.text.kind,
-  words: n.words.map(it), lines: n.text.lines.map(it), alt: (n.text.alt || []).map(it), asks: (n.text.asks || []).map(it) })) }));
+  words: n.words.map(it), lines: n.text.lines.map(it), alt: (n.text.alt || []).map(it),
+  asks: (n.text.asks || []).filter((a) => a.gn).map(it), unwritten: (n.text.asks || []).filter((a) => !a.gn).length })) }));
 '''
 
 
@@ -311,6 +314,12 @@ class Keys(unittest.TestCase):
                 self.assertEqual(by[w['key']]['kind'], 'word')
             for a in n['asks']:
                 self.assertEqual(by[a['key']]['kind'], 'phrase')
+
+    def test_a_question_with_no_guarani_yet_is_not_a_clip_to_make(self):
+        # the song's question has only its Spanish: neither list asks for a clip of an empty text
+        self.assertEqual(self.nights('song')[0]['unwritten'], 1)
+        for x in self.items + self.alts + self.inventory:
+            self.assertTrue(x['text'] and x['key'] != 'w:', x)
 
     def test_unit_keys_lists_the_alternate_lines_apart(self):
         twister = self.nights('twister')[0]
