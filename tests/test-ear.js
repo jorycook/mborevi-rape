@@ -862,35 +862,67 @@ let rhymes = 0, texts6 = 0;
    - beside a right word that begins with a vowel (apyka, aranduka, ype), the wrong cards begin with that vowel too (its
      marks set aside: a-, á-, ã-) wherever the grade has such words left to deal, as they begin with mb- beside
      mbujape, so that the start of a word never gives the answer away;
-   - one picture never shows under two names in one play (the glass, «y» in one round and «Hay'use» in another): a
-     round deals no wrong card with a picture an earlier round of the play showed. */
+   - what a play's later rounds set aside: the cue and the right word of every earlier round (a word asked, or found as
+     its rhyme, never comes back as a wrong card), and a picture that two words of the grade name once a round has
+     shown it, so that one picture never shows under two names in one play (the glass, «y» in one round and «Hay'use»
+     in another); any other wrong card may come back, and does in some plays;
+   - and so the first letter never finds the answer alone: in a round whose cue begins like the right word (apyka and
+     aranduka), a wrong card begins so too wherever the grade has such a word (none did in 834 of 8949 such rounds over
+     9000 plays, when every picture an earlier round showed was set aside). */
 let foilRounds = 0;
 {
   const s = C.session('g2u06n1');
   const first = (w) => C.fold(w.gn).normalize('NFD').charAt(0);
-  let vowelRights = 0;
+  /* the pictures two one-word words of the grade name (the glass: «y» and «Hay'use») */
+  const named = {};
+  C.units(s.grade).forEach((u) => (u.nights || []).forEach((n) => (n.words || []).forEach((w) => {
+    const t = C.fold(w.gn).replace(/[.,;:!?¿¡…"«»]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t && t.indexOf(' ') < 0) (named[w.pic || w.gn] = named[w.pic || w.gn] || new Set()).add(t);
+  })));
+  const twoNamed = (k) => !!named[k] && named[k].size > 1;
+  if (!twoNamed('y')) problems.push('the rhyme game: 2.º grado no longer names the glass «y» and «Hay\'use» (this test\'s case)');
+  let vowelRights = 0, alikeRounds = 0, back = 0;
   for (let k = 0; k < 1500; k++) {
     const salt = 'foils' + k;
     const rounds = C.rhymeRounds(s, 'L2', salt);
-    const shown = {}, names = {};
+    const aside = {}, asked = {}, dealt = {}, names = {};
     rounds.forEach((r, i) => {
       const where = 'the rhyme game, salt «' + salt + '» round ' + (i + 1);
       const foils = r.options.filter((o) => !o.right);
       foilRounds++;
-      foils.forEach((f) => { if (shown[f.picKey]) bad(s, 'L2', 'rhyme', where + ': the wrong card «' + f.gn + '» shows a picture an earlier round showed (' + f.picKey + ')'); });
+      foils.forEach((f) => {
+        if (asked[C.fold(f.gn)]) bad(s, 'L2', 'rhyme', where + ': the wrong card «' + f.gn + '» was the cue or the right word of an earlier round');
+        if (aside[f.picKey]) bad(s, 'L2', 'rhyme', where + ': the wrong card «' + f.gn + '» shows a picture an earlier round set aside (' + f.picKey + ')');
+        if (dealt[C.fold(f.gn)]) back++;
+      });
       const letter = first(r.right);
       if ('aeiouy'.indexOf(letter) >= 0) {
         vowelRights++;
-        /* every wrong card that round could have had (the pictures shown before it set aside), in the deal's order */
-        const could = C.rhymeFoils(r.cue, r.right, s, 99, 'all', Object.keys(shown)).filter((f) => first(f) === letter).length;
+        /* every wrong card that round could have had (what the earlier rounds set aside), in the deal's order */
+        const could = C.rhymeFoils(r.cue, r.right, s, 99, 'all', Object.keys(aside)).filter((f) => first(f) === letter).length;
         const got = foils.filter((f) => first(f) === letter).length;
         if (got < Math.min(foils.length, could)) bad(s, 'L2', 'rhyme', where + ': beside «' + r.right.gn + '» ' + got + ' of ' + foils.length + ' wrong cards begin with ' + letter + '- (' + foils.map((f) => f.gn).join(', ') + '), though ' + could + ' words of the grade do');
       }
-      [r.cue].concat(r.options).forEach((w) => { shown[w.picKey] = 1; (names[w.picKey] = names[w.picKey] || new Set()).add(C.fold(w.gn)); });
+      /* the cue begins like the right word: a wrong card begins so too, wherever the grade has one at all */
+      if (C.onset(r.cue) === C.onset(r.right)) {
+        alikeRounds++;
+        const any = C.rhymeFoils(r.cue, r.right, s, 99, 'all', null).some((f) => C.onset(f) === C.onset(r.right));
+        if (any && !foils.some((f) => C.onset(f) === C.onset(r.right))) bad(s, 'L2', 'rhyme', where + ': «' + r.cue.gn + '» and «' + r.right.gn + '» begin alike and no wrong card does (' + foils.map((f) => f.gn).join(', ') + '): the first letter finds the answer');
+      }
+      asked[C.fold(r.cue.gn)] = 1;
+      asked[C.fold(r.right.gn)] = 1;
+      aside[r.cue.picKey] = 1;
+      aside[r.right.picKey] = 1;
+      [r.cue].concat(r.options).forEach((w) => { if (twoNamed(w.picKey)) aside[w.picKey] = 1; (names[w.picKey] = names[w.picKey] || new Set()).add(C.fold(w.gn)); });
+      foils.forEach((f) => { dealt[C.fold(f.gn)] = 1; });
     });
     Object.keys(names).forEach((p) => { if (names[p].size > 1) bad(s, 'L2', 'rhyme', 'the rhyme game, salt «' + salt + '»: the picture ' + p + ' shows as «' + [...names[p]].join('» and «') + '»'); });
   }
   if (!vowelRights) problems.push('the rhyme game: no round over 1500 plays whose right word begins with a vowel');
+  if (!alikeRounds) problems.push('the rhyme game: no round over 1500 plays whose cue begins like the right word');
+  /* only those are set aside: another wrong card of an earlier round may come back (none did when every picture shown
+     was set aside) */
+  if (!back) problems.push('the rhyme game: no wrong card came back in a later round over 1500 plays: more is set aside than the cues, the right words and the pictures of two names');
 }
 
 console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');

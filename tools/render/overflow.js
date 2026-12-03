@@ -14,11 +14,16 @@
 // Then the path's header (the unit's place in its grade, its title, its Spanish) with each unit of every grade, those
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
 // closest to it, and no line of the header on what is drawn of him, on a star of the path or on another control.
+// Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12 px
+// or more. On every board and screen any pass visits, no word broken inside a line (a run of letters, with ' or ’
+// inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's tongue twister and song, «Ehendu raẽ» rests
+// (aria-disabled, dimmed) while a round is under way, and is live again once it is over.
 // Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a line, a line
-// covered, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen not reached),
-// a line of the path's header on Mborevi'i, a star or a control.
-// Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --unit6, --ends or
-// --heads runs only that pass: unit 6's screens, the big stars' end cards, the path's headers (several may be named)
+// covered, a word broken, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen
+// not reached, or «Ehendu raẽ» live during a round), a line of the path's header on Mborevi'i, a star or a control.
+// Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --unit6, --ends, --heads
+// or --words runs only that pass: unit 6's screens, the big stars' end cards, the path's headers, the sky's sheets of
+// units (several may be named)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const S = require('path').resolve(__dirname, '..', '..');
@@ -107,6 +112,60 @@ const COVERED = `(() => { ${alpha}
   });
   return [...out];
 })()`;
+/* the words broken inside a line, on every screen visited: a word (a run of letters, with ' or ’ inside it, also across
+   the text nodes of one box: «y» + «pe») of text that shows (in no svg, not hidden, not a screen reader's clipped box)
+   whose boxes, as a Range gives them, lie on more than one line (boxes whose middles are a quarter of their height
+   apart or more: a text's boxes are taller than its line, so the boxes of two lines overlap). Each is given as it
+   breaks: «Mymbakué / ra» */
+const WORDS = `(() => {
+  const fr = document.getElementById('frame') || document.body;
+  const shown = (el) => { for (let e = el; e && e !== fr.parentElement; e = e.parentElement) { const cs = getComputedStyle(e);
+    if (cs.display === 'none' || cs.visibility !== 'visible' || +cs.opacity === 0 || /^rect\\(0px,? 0px,? 0px,? 0px\\)$/.test(cs.clip)) return false; } return true; };
+  const blockOf = (el) => { for (let e = el; e; e = e.parentElement) { const d = getComputedStyle(e).display; if (d !== 'inline' && d !== 'contents') return e; } return null; };
+  const LETTER = /[\\p{L}\\p{M}]/u, APOS = /['\\u2019]/;
+  const linesOf = (rg) => { const L = [];
+    [...rg.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5).forEach((q) => { const m = (q.top + q.bottom) / 2;
+      const l = L.find((x) => Math.abs(x.m - m) < 0.25 * Math.max(x.h, q.height)); if (!l) L.push({ m, h: q.height }); });
+    return L.sort((a, b) => a.m - b.m); };
+  const out = [];
+  let word = null;
+  const flush = () => {
+    if (!word) return;
+    const parts = word.parts; word = null;
+    while (parts.length) { const p = parts[parts.length - 1]; if (!APOS.test(p.n.data[p.e - 1])) break; p.e--; if (p.e <= p.s) parts.pop(); }
+    if ([...parts.map((p) => p.n.data.slice(p.s, p.e)).join('')].filter((c) => LETTER.test(c)).length < 2) return;
+    const rg = document.createRange(); rg.setStart(parts[0].n, parts[0].s); const z = parts[parts.length - 1]; rg.setEnd(z.n, z.e);
+    const L = linesOf(rg);
+    if (L.length < 2) return;
+    const per = L.map(() => '');
+    parts.forEach((p) => { for (let i = p.s; i < p.e; i++) { const r1 = document.createRange(); r1.setStart(p.n, i); r1.setEnd(p.n, i + 1);
+      const q = r1.getClientRects()[0]; const m = q ? (q.top + q.bottom) / 2 : 0; let k = 0; L.forEach((l, j) => { if (Math.abs(l.m - m) < Math.abs(L[k].m - m)) k = j; }); per[k] += p.n.data[i]; } });
+    out.push('«' + per.filter(Boolean).join(' / ') + '»');
+  };
+  const w = document.createTreeWalker(fr, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n, last = null;
+  while ((n = w.nextNode())) {
+    /* a line break ends a word */
+    if (n.nodeType !== 3) { if (n.tagName === 'BR') flush(); continue; }
+    const el = n.parentElement;
+    if (!el || el.closest('svg') || !n.data.trim() || !shown(el)) { flush(); last = null; continue; }
+    const b = blockOf(el);
+    if (b !== last) flush();
+    last = b;
+    for (let i = 0; i < n.data.length; i++) {
+      const c = n.data[i];
+      if (LETTER.test(c) || (word && APOS.test(c))) {
+        if (!word) word = { parts: [] };
+        const p = word.parts[word.parts.length - 1];
+        if (p && p.n === n && p.e === i) p.e = i + 1; else word.parts.push({ n, s: i, e: i + 1 });
+      } else flush();
+    }
+  }
+  flush();
+  return out;
+})()`;
+/* «Ehendu raẽ» where it shows: resting (aria-disabled) or not, and its opacity; null where it is not on the screen */
+const EAR = `(() => { const b = [...document.querySelectorAll('#frame button[aria-label^="Ehendu raẽ"]')].find((x) => getComputedStyle(x).visibility === 'visible');
+  return b ? { off: b.getAttribute('aria-disabled'), o: +getComputedStyle(b).opacity } : null; })()`;
 /* 2.º grado's unit 6: its new screens, from 2.º grado with units 1 to 5 lit (so that 2.º grado's voice file is the one
    loaded), in each window and in one of the drawing's own size, as the boards are drawn on their own; each with the
    voice on and off (+off). What a child gets through on each, by the screen's own buttons (the rhyme game's rounds,
@@ -205,8 +264,10 @@ const U6 = [
   ['Twister', 'g2u06n2', 'twister', async (u) => {
     await u.look('round 1');
     await u.heard();
-    await u.mic('Decilo con las luces', 1600); await u.look('a run');
+    await u.ear('round 1', false);
+    await u.mic('Decilo con las luces', 1600); await u.ear('a run', true); await u.look('a run');
     await u.mic('Parar');
+    await u.ear('the run stopped', false);
     for (let k = 0; k < 4 && !(await u.finished()); k++) await u.next();
     await u.look('end');
   }],
@@ -216,11 +277,11 @@ const U6 = [
      A tap on the microphone during his turn does nothing: «Upéi» moves on */
   ['Song', 'g2u06n3', 'song', async (u) => {
     await u.look('round 1');
-    await u.next(); await u.mic('Decí tu parte con las luces', 700); await u.look('his turn');
-    await u.next(); await u.look('round 3');
-    await u.mic('Decí tu parte', 600); await u.look('a greeting');
-    await u.mic('Terminé de decirlo', 500); await u.look('his answer');
-    await u.ready('Decí tu parte', 9000); await u.look('the next greeting waits');
+    await u.next(); await u.mic('Decí tu parte con las luces', 700); await u.ear('his turn', true); await u.look('his turn');
+    await u.next(); await u.ear('round 3', false); await u.look('round 3');
+    await u.mic('Decí tu parte', 600); await u.ear('a greeting', true); await u.look('a greeting');
+    await u.mic('Terminé de decirlo', 500); await u.ear('his answer', true); await u.look('his answer');
+    await u.ready('Decí tu parte', 9000); await u.ear('the next greeting waits', true); await u.look('the next greeting waits');
     for (let k = 0; k < 4 && !(await u.finished()); k++) await u.next();
     await u.look('end');
   }],
@@ -266,12 +327,23 @@ async function unit6(b) {
             const covered = await p.evaluate(COVERED);
             const clipped = await p.evaluate(CLIPPED);
             const rows = await p.evaluate(ROWS);
+            const broken = await p.evaluate(WORDS);
             const tiny = m.min && m.min < 12 ? 1 : 0;
             await p.screenshot({ path: SHOTS + `${w}x${h}-${screen}-${what}.png`.replace(/[^\w.+-]+/g, '-') });
-            problems += m.small.length + stars.length + covered.length + clipped.length + rows.length + tiny;
+            problems += m.small.length + stars.length + covered.length + clipped.length + rows.length + tiny + broken.length;
             console.log(`${w}x${h} ${(screen + ' · ' + what).padEnd(34)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
               (tiny ? ' | text under 12 px' : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : '') + (rows.length ? ' | ' + rows.join(', ') : '') +
-              (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : ''));
+              (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
+          },
+          /* «Ehendu raẽ» on a beat (the tongue twister, the song), where it is on the screen (the voice on): resting while a
+             round is under way (aria-disabled, dimmed to 0.4, as the resting microphone), live once it is over */
+          ear: async (what, resting) => {
+            const e = await p.evaluate(EAR);
+            if (!e) return;
+            const ok = resting ? e.off === 'true' && Math.abs(e.o - 0.4) < 0.01 : e.off !== 'true' && e.o === 1;
+            if (!ok) problems++;
+            console.log(`${w}x${h} ${(screen + ' · ' + what).padEnd(34)} «Ehendu raẽ» ${resting ? 'resting, as a round is under way' : 'live, no round under way'}: ` +
+              (ok ? 'yes' : `no (aria-disabled ${e.off}, opacity ${e.o})`));
           },
           /* «Upéi» (a link in the games, a button in the first game) */
           next: async (ms) => { await p.locator('#frame a:has-text("Upéi"), #frame button:has-text("Upéi")').first().click(); await wait(ms || 700); },
@@ -346,10 +418,11 @@ async function ends(b) {
       const stars = end ? await p.evaluate(STARS) : [];
       const covered = end ? await p.evaluate(COVERED) : [];
       const clipped = end ? await p.evaluate(CLIPPED) : [];
+      const broken = end ? await p.evaluate(WORDS) : [];
       const line = end ? await p.evaluate(() => { const t = [...document.querySelectorAll('#frame div')].find((d) => /^¡La estrella grande brilla!/.test(d.textContent)); return t ? t.textContent.trim() : ''; }) : '';
-      problems += (end ? 0 : 1) + stars.length + covered.length + clipped.length;
+      problems += (end ? 0 : 1) + stars.length + covered.length + clipped.length + broken.length;
       console.log(`${w}x${h} ${id.padEnd(8)} end card` + (end ? ` «${line}»` : ': not reached') + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') +
-        (covered.length ? ' | covered: ' + covered.join(', ') : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : ''));
+        (covered.length ? ' | covered: ' + covered.join(', ') : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
       /* back on the path, long enough for the next big star to open (a tap within a moment of a screen change is taken
          for the same tap) */
       await app(`a.act.go('Main');`); await p.waitForTimeout(700);
@@ -433,8 +506,47 @@ async function heads(b) {
       problems += hits.length;
       if (hits.length || process.env.HEADS_ALL) console.log(`${w}x${h} ${(g + ' unit ' + n).padEnd(11)} «${r.title || r.es}»` + (r.title ? ` ${r.size}` : '') + (r.err ? '' : ` | header to y ${r.bottom}, Mborevi'i [${r.him.join(', ')}]`) +
         (hits.length ? ' | ' + hits.join(', ') : ''));
+      /* no word broken on the path with this unit's header */
+      const broken = await p.evaluate(WORDS);
+      problems += broken.length;
+      if (broken.length) console.log(`${w}x${h} ${(g + ' unit ' + n).padEnd(11)} the path: words broken: ${broken.join(', ')}`);
     }
     console.log(`${w}x${h} the path's header with ${units.length} units (Mborevi'i's hop ${HOP} % of his box): ` + (bad ? bad + ' reach Mborevi\'i, a star or a control, or draw the title on two lines or under 18 px' : 'none reaches Mborevi\'i, a star or a control; every title on one line, at 18 px or more'));
+    if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
+    await ctx.close();
+  }
+}
+/* The sky's sheet of units («Jugar otra vez») of every grade with nights, every unit lit, opened as the path's «Jugar
+   otra vez» opens it, in the windows of the unit 6 pass (U6SIZES): no unit's name broken inside a word (WORDS), each
+   drawn at 12 px or more, and nothing clipped; each sheet kept in render/overflow/ */
+async function sheets(b) {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  for (const [w, h] of U6SIZES) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
+    await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
+    await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    const grades = await p.evaluate(() => window.tpCourse.grades().filter((g) => g.ready).map((g) => g.code));
+    for (const g of grades) {
+      await app(`a.act.go('Main');`); await p.waitForTimeout(700);
+      await app(`const C = window.tpCourse; const st = C.sample(${JSON.stringify(g)}, 'L2', C.sessions(${JSON.stringify(g)}).length);
+        a.act.save({ grade: ${JSON.stringify(g)}, home: ${JSON.stringify(g)}, done: st.done, checks: st.checks, view: null, viewFrom: null, walk: null, cur: null, game: null });
+        a.act.go('Sky', null, { sheet: ${JSON.stringify(g)} });`);
+      await p.waitForTimeout(900);
+      await p.evaluate(() => document.fonts.ready);
+      const names = await p.evaluate(() => [...document.querySelectorAll('#frame [role=dialog] [role=group] div[lang=gn]')].map((d) => ({ t: d.textContent.trim(), px: parseFloat(getComputedStyle(d).fontSize) })));
+      const broken = names.length ? await p.evaluate(WORDS) : [];
+      const clipped = names.length ? await p.evaluate(CLIPPED) : [];
+      const small = names.filter((x) => x.px < 12);
+      await p.screenshot({ path: SHOTS + `${w}x${h}-Sky+units-${g}.png` });
+      problems += (names.length ? 0 : 1) + broken.length + clipped.length + small.length;
+      console.log(`${w}x${h} the sky's sheet of ${g}: ` + (names.length ? names.map((x) => x.t + ' ' + x.px).join(', ') : 'not open') +
+        (broken.length ? ' | words broken: ' + broken.join(', ') : '') + (small.length ? ' | under 12 px: ' + small.map((x) => x.t).join(', ') : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : ''));
+    }
     if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
     await ctx.close();
   }
@@ -474,8 +586,9 @@ let problems = 0;
     });
     const stars = DUSTY.includes(name.replace('.dc.html', '')) ? [] : await p.evaluate(STARS);
     const covered = await p.evaluate(COVERED);
-    problems += (r.offenders || []).length + stars.length + covered.length;
-    console.log(name, JSON.stringify(r) + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : ''));
+    const broken = await p.evaluate(WORDS);
+    problems += (r.offenders || []).length + stars.length + covered.length + broken.length;
+    console.log(name, JSON.stringify(r) + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
     await p.close();
   }
   if (!only.length && !pass.length) {
@@ -498,9 +611,10 @@ let problems = 0;
         const m = await p.evaluate(MEASURE);
         const stars = DUSTY.includes(screen.split('+')[0]) ? [] : await p.evaluate(STARS);
         const covered = await p.evaluate(COVERED);
-        problems += m.small.length + stars.length + covered.length;
+        const broken = await p.evaluate(WORDS);
+        problems += m.small.length + stars.length + covered.length + broken.length;
         console.log(`${w}x${h} ${screen.padEnd(9)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
-          (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : ''));
+          (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
         if (off) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.save({ voice: true }); })()`);
       }
       await ctx.close();
@@ -509,6 +623,7 @@ let problems = 0;
   if (!only.length && (!pass.length || pass.includes('unit6'))) await unit6(b);
   if (!only.length && (!pass.length || pass.includes('ends'))) await ends(b);
   if (!only.length && (!pass.length || pass.includes('heads'))) await heads(b);
+  if (!only.length && (!pass.length || pass.includes('words'))) await sheets(b);
   await b.close();
   console.log(problems ? problems + ' problems' : 'no problems');
   process.exitCode = problems ? 1 : 0;

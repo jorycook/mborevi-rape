@@ -184,7 +184,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-for>
 <sc-if value="{{ beat.esOn }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 800; color: #5C4E86; line-height: 1.3">{{ beat.es }}</div></sc-if>
-<button type="button" onClick="{{ beat.listen }}" aria-label="{{ beat.listenAria }}" aria-hidden="{{ beat.ear.hidden }}" tabindex="{{ beat.ear.tab }}" style="visibility: {{ beat.ear.vis }}; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; animation: {{ beat.earAnim }}">
+<button type="button" onClick="{{ beat.listen }}" aria-label="{{ beat.listenAria }}" aria-hidden="{{ beat.ear.hidden }}" aria-disabled="{{ beat.earOff }}" tabindex="{{ beat.ear.tab }}" style="visibility: {{ beat.ear.vis }}; opacity: {{ beat.earO }}; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; animation: {{ beat.earAnim }}">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px">{{ beat.listenGn }}</span>
 <span style="font-size: 13px; font-weight: 800">{{ beat.listenEs }}</span>
@@ -299,6 +299,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
      «Ehendu», listen to him, and a tap on it does nothing. With the voice off his turns are written in his bubble, for
      as long as a grown-up takes to read them, and stay there through the child's count-in. A tap during a run or its
      count-in stops the round, with no star.
+   While a round is under way (the count-in, a run, a turn of Mborevi'i's, the child's greeting, the wait for the next
+   one) «Ehendu raẽ» rests too, dimmed as the resting microphone, and a tap on it does nothing to the round; once the
+   round is over it plays the model again.
    A run stops at a tap, «Upéi», Back and when the page is put aside: its ticks (the tune's handle), its lights and its
    turns, every callback guarded by the run id. With reduced motion nothing waits for an animation: the lights and the
    count-in are states. The end card says what the child did and, for grown-ups, what the voice does not do.
@@ -778,7 +781,7 @@ const C = window.tpCourse;
 const none = () => {};
 const blank = C.pic('');
 return {
-beat: { on: false, kickGn: '', kick: '', rows: [], esOn: false, es: '', listen: none, listenAria: '', listenGn: '', listenEs: '', ear: { vis: 'hidden', hidden: 'true', tab: -1 }, earAnim: 'none',
+beat: { on: false, kickGn: '', kick: '', rows: [], esOn: false, es: '', listen: none, listenAria: '', listenGn: '', listenEs: '', ear: { vis: 'hidden', hidden: 'true', tab: -1 }, earOff: 'false', earO: 1, earAnim: 'none',
 tempoOn: false, tempo: [], tempoAria: '', micTop: '0px', micAnim: 'none', micOff: 'false', micO: 1, live: false, tap: none, aria: '', bg: '#FFD34E', icon: true, counting: false, count: '', gn: '', hint: '' },
 face: blank, you: '',
 note: { on: false, text: '' },
@@ -819,10 +822,12 @@ const canHear = !quiet && modelRows.every((k) => C.voicedKey(keyOf(lines[k])));
 /* «Upéi»: in the first round once the model has played (a run done counts too), or at once when no clip of it can
    play; at once in the other rounds, where it nudges when a run or a round is over */
 const can = () => r > 0 || this.state.ok === rid || !modelRows.some(playable);
+/* «Ehendu raẽ» plays it at any time while no round is under way; during a round (the count-in, a run, his turn, the
+   child's greeting, the wait for the next one) it rests, and a tap there does nothing: the round goes on to its star
+   (it stopped it, with no star and no word) */
 const playModel = () => {
 const now = this.state;
-if (now.finished || this.lineId !== rid) return;
-if (now.phase !== 'idle') this.stopBeat();
+if (now.finished || this.lineId !== rid || now.phase !== 'idle') return;
 this.heardIn = rid;
 C.listenSeq(this, modelRows.map((k) => ({ key: keyOf(lines[k]), gn: C.norm(lines[k].gn), row: k })), {
 onItem: (j, how, x) => {
@@ -912,6 +917,8 @@ else this.setState(Object.assign(patch, { finished: true }));
 const ph = st.phase;
 const running = ph === 'count' || ph === 'run';
 const praised = st.praised === rid && ph === 'idle';
+/* a round under way: «Ehendu raẽ» rests, dimmed as the resting microphone, its words kept */
+const earRest = !finished && ph !== 'idle';
 /* Mborevi'i's turn: the microphone rests (dimmed, and a tap does nothing); the child's next greeting waiting for a tap:
    the microphone as before the round, bouncing once */
 const his = ph === 'his';
@@ -971,6 +978,8 @@ listen: playModel,
 listenAria: 'Ehendu raẽ, escuchá primero: ' + modelRows.map((k) => C.norm(lines[k].gn)).join(' '),
 listenGn: 'Ehendu raẽ', listenEs: 'Escuchá primero',
 ear,
+earOff: earRest ? 'true' : 'false',
+earO: earRest ? 0.4 : 1,
 earAnim: st.earNudge === rid ? 'tp-nudge 1.6s ease-in-out' : 'none',
 tempoOn: !song,
 /* the tempo row is a picture, not buttons: the tempo in play a yellow pill, the others plain text (a star once done) */
