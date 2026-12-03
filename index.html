@@ -257,12 +257,16 @@
      runtime the site answers with an error is the site's fault, not the connection's; a download that does not come
      through is left to the <script>, which asks again (a copy the browser keeps may answer it), and so is one that
      hangs: it is given up, as the boards' are, once nothing at all has come for 45 s (a line that answers nothing).
-     Its text goes into the app's version mark (DC.build): read again from the browser's cache when this download did
-     not come through */
-  var runtimeText = '';
+     An answer from the copy the site's service worker keeps (sw.js marks it: the network did not answer) is taken
+     only after the network has been asked again twice, 0.8 s later and 2 s after that, as the runtime does for the
+     boards and their scripts (a copy may be of an earlier version of the site); at once when the phone says it has no
+     connection. When every ask met the copy, the line is down, and the runtime is told so (it then takes the copies
+     at once). Its text goes into the app's version mark (DC.build): read again from the browser's cache when this
+     download did not come through */
+  var runtimeText = '', lineDown = 0, AGAIN = [800, 2000];
   function fetchRuntime() {
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var since = Date.now(), dog = ctl ? setInterval(function () { if (Date.now() - Math.max(since, lastByte) >= 45000) ctl.abort(); }, 1000) : 0;
+    var ctl = null, n = 0;
+    var since = Date.now(), dog = typeof AbortController === 'function' ? setInterval(function () { if (ctl && Date.now() - Math.max(since, lastByte) >= 45000) ctl.abort(); }, 1000) : 0;
     var done = function () { clearInterval(dog); };
     /* its text, read as it comes: each piece counts as progress */
     var read = function (r) {
@@ -278,11 +282,22 @@
       };
       return pump();
     };
-    return fetch('runtime/dc.js', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+    var ask = function () {
+      ctl = typeof AbortController === 'function' ? new AbortController() : null;
       since = Date.now();
-      if (!r.ok) { var e = new Error('runtime/dc.js answered ' + r.status); e.answered = true; throw e; }
-      return read(r).then(function (t) { runtimeText = t; });
-    }).then(done, function (e) { done(); if (e && e.answered) throw e; });
+      return fetch('runtime/dc.js', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+        since = Date.now();
+        if (!r.ok) { var e = new Error('runtime/dc.js answered ' + r.status); e.answered = true; throw e; }
+        var copy = !!(r.headers && r.headers.get('X-Mborevi-Copy'));
+        return read(r).then(function (t) {
+          runtimeText = t;
+          if (!copy || navigator.onLine === false) return;
+          if (n >= AGAIN.length) { lineDown = Date.now(); return; }
+          return new Promise(function (ok) { setTimeout(ok, AGAIN[n++]); }).then(ask);
+        });
+      });
+    };
+    return ask().then(done, function (e) { done(); if (e && e.answered) throw e; });
   }
   var runtime = fetchRuntime();
   /* React's two files: one that did not come through is asked for once more (a drop on a weak line); one that still
@@ -328,7 +343,7 @@
        failing at once may be broken by what is kept: the page can then offer to start from scratch, which sets it
        aside until the app has changed */
     DC.configure({ boardLinks: 'app', fonts: { 'https://fonts.googleapis.com/css2': 'runtime/fonts/fonts.css' },
-      also: [runtimeText], startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
+      also: [runtimeText], down: lineDown, startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
     /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere */
     window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); } };
   }
