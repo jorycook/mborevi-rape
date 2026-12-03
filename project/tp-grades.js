@@ -371,4 +371,22 @@ window.__tpRenamed = {};
       soon(4, '', 'El alfabeto y la Academia'), soon(5, '', 'La escritura formal'), soon(6, '', 'Proyecto final')
     ] }
   };
+
+  /* A unit the engine that runs beside these lessons cannot play shows as being written (soon: its title and Spanish,
+     no night written), as it did before that engine learned what it needs, instead of breaking the screens: a phone's
+     copy of the site can answer a dropped request with an older tp-course.js (sw.js), and every page runs tp-course.js
+     before this file. Such a unit has a night with a game the engine does not know (tpCourse.GAMES), or a text where
+     the engine has no tpCourse.textOf. Without an engine to ask (a tool that reads the lessons alone), nothing changes. */
+  var C = window.tpCourse;
+  if (!C || !C.GAMES) return;
+  var unknown = function (games) {
+    var lists = Array.isArray(games) ? [games] : Object.keys(games || {}).map(function (t) { return games[t]; });
+    return lists.some(function (l) { return (l || []).some(function (k) { return !C.GAMES[k]; }); });
+  };
+  Object.keys(window.__tpGrades).forEach(function (g) {
+    var units = window.__tpGrades[g].units || [];
+    units.forEach(function (u, i) {
+      if ((u.nights || []).some(function (nt) { return unknown(nt.games) || (nt.text && typeof C.textOf !== 'function'); })) units[i] = soon(u.n, u.gn, u.es);
+    });
+  });
 })();

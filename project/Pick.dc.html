@@ -264,10 +264,12 @@ if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.righ
    with its place among the cards); or, once the round is answered, the cue and the word found, 250 ms apart (then:
    heard right after the cue, with no border). While a word plays Mborevi'i talks and the speaker shows it; one that
    cannot play (no clip yet, its file late) shows written: the cue in his bubble, a card's word on its card. Only for
-   the round it was asked in (id) and while nothing newer was asked: a tap stops it all (hush). */
+   the round it was asked in (id) and while nothing newer was asked: a tap stops it all (hush). Beside an older engine,
+   which has no listenSeq (and no rhyme game), nothing. */
 hear(id, cue, names, then) {
 const C = window.tpCourse;
 this.hush();
+if (!C.listenSeq) return;
 const mine = this.listN;
 const say = (list, done) => C.listenSeq(this, list.map((x) => ({ key: 'w:' + C.fold(x.w.gn), gn: x.w.gn })), {
 gap: 250,
@@ -488,7 +490,9 @@ const act = this.props.act;
 const app = this.view();
 const s = app.step;
 const st = this.state;
-if (app.game === 'rhyme') return this.rhymeVals(app, s);
+/* the rhyme game (an older engine, which a phone's copy of the site can run beside this board, has none: the pick game
+   then, as this board always played) */
+if (app.game === 'rhyme' && C.rhymeRounds) return this.rhymeVals(app, s);
 const mode = app.game === 'read' ? 'read' : app.game === 'place' ? 'place' : 'pick';
 const place = mode === 'place';
 const G = C.GAMES[mode];

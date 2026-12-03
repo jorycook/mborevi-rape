@@ -171,8 +171,9 @@ const SPARK = ['#FFD34E', '#FFC2D4', '#B8F0E0', '#FFF6DD'];
 const next = C.nextGrade(g);
 const nm = next ? C.meta(next) : null;
 /* the last star of a grade: its button promises the next grade only when that grade can be played; while its nights
-   are still being written it opens the sky, and says so under it */
-const onward = !!nm && C.gradeReady(next);
+   are still being written it opens the sky, and says so under it (an older engine, which a phone's copy of the site
+   can run beside this board, has no gradeReady: the grades say it) */
+const onward = !!nm && (C.gradeReady ? C.gradeReady(next) : C.grades().some((x) => x.code === next && x.ready));
 const soon = all && !!nm && !onward;
 const title = all ? fig.gn + ' omimbi!' : "Vy'apavẽ!";
 return {
