@@ -183,7 +183,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('cloze: the words around the blank', x.cloze.word === word.text && x.cloze.post === word.post && x.cloze.before === C.textParts({ gn: line.gn }).words.slice(0, line.cloze).map((w) => w.pre + w.text + w.post).join(' '), [x.cloze.before, x.cloze.word, x.cloze.post]);
   check('cloze: the picture is the word\'s card', same(x.cloze.pic, card.pic));
   check('cloze: a screen reader hears the words, then the blank and what the picture shows', x.cloze.srGn === x.cloze.before && x.cloze.srEs === 'espacio en blanco: dibujo de ' + card.es, [x.cloze.srGn, x.cloze.srEs]);
+  /* the hint with the voice on (with the voice off it is another: below) */
   check('cloze: the hint', x.mic.es === '¿Cómo termina? Decilo, y después escuchá.', x.mic.es);
+  /* V10: «Ehendu raẽ»'s name does not give the hidden word away: the words before it, then «…» */
+  check('cloze: while the word is hidden, «Ehendu raẽ» is named by the words before it, not the word', x.item.listenAria === 'Ehendu raẽ, escuchá primero: ' + x.cloze.before + ' …' && x.item.listenAria.indexOf(word.text) < 0 && x.item.listenGn === 'Ehendu raẽ', x.item.listenAria);
   check('cloze: «Upéi» waits for the word', x.fwdOff === 'true');
   run(3000);
   check('cloze: no model as the line comes in', !S.played(keyOf(line.gn)).length, S.played());
@@ -192,6 +195,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('cloze: the microphone listens', x.mic.aria === 'Terminé de decirlo' && x.cloze.vis === 'hidden');
   x.mic.tap(); x = v(c);
   check('cloze: the microphone\'s end writes the word in (mint)', x.cloze.vis === 'visible' && x.cloze.bg === '#B8F0E0' && x.cloze.srGn === C.norm(line.gn) && x.cloze.srEs === '', x.cloze);
+  check('cloze: once the word is written in, «Ehendu raẽ» is named by the whole line again', x.item.listenAria === 'Ehendu raẽ, escuchá primero: ' + C.norm(line.gn), x.item.listenAria);
   check('cloze: then the model plays', S.played(keyOf(line.gn)).length === 1);
   check('cloze: the line written in goes to the status region (in Guarani) as its clip plays', x.reveal.sr === C.norm(line.gn), x.reveal);
   check('cloze: «Upéi» waits for the model', x.fwdOff === 'true');
@@ -233,6 +237,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   c = mount(Board.Say, stateFor(id, 'say', 'L2', false));
   x = toCloze(c);
   check('cloze, voice off: no «Ehendu», the word hidden, «Upéi» waits', x.ear.vis === 'hidden' && x.cloze.vis === 'hidden' && x.fwdOff === 'true');
+  /* V09: nothing will be heard, so the hint does not say to listen */
+  check('cloze, voice off: the hint says to say it aloud, not to listen after', x.mic.es === '¿Cómo termina? Decilo en voz alta.', x.mic.es);
   x.mic.tap(); run(2600); x = v(c);
   check('cloze, voice off: the microphone\'s end writes the word in, the line in his bubble, «Upéi» works', x.cloze.vis === 'visible' && x.bubble.on && x.fwdOff === 'false' && !S.played(keyOf(line.gn)).length);
   unmount(c);

@@ -273,8 +273,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    canvas grants no microphone and the app trusts the child. After the last line it becomes «Jaha!», with the star.
    A child's line of a poem can hide its last word (a cloze, 2.º grado's poem: the planning guide's «¿cómo termina?»):
    the word shows as its picture beside a blank as wide as the word, and the model does not play as the line comes in.
-   The child says the whole line into the microphone («¿Cómo termina? Decilo, y después escuchá.»); once the
-   microphone ends (by itself or at a tap), or on «Ehendu», the word is written into the blank and the model plays.
+   The child says the whole line into the microphone («¿Cómo termina? Decilo, y después escuchá.»; with the voice off,
+   «¿Cómo termina? Decilo en voz alta.»); once the microphone ends (by itself or at a tap), or on «Ehendu», the word is
+   written into the blank and the model plays. «Ehendu raẽ» is named by the words before the blank while it is blank.
    Here «Upéi» waits for the word written in, then for the model played to its end (no longer once no clip can play:
    the line then shows whole in Mborevi'i's bubble). By ear the word is not hidden: the line plays as it comes in,
    under the word's picture.
@@ -686,11 +687,13 @@ if (i + 1 < n) this.setState({ i: i + 1, step: 'ready', said: false, voiced: fal
 else this.setState({ finished: true, step: 'ready', said: false, voiced: false });
 };
 const len = C.chars(it.gn).length;
+/* a line with its word hidden: say it, then hear it; with the voice off nothing will be heard, so: say it aloud */
+const ask = app.voice === false ? '¿Cómo termina? Decilo en voz alta.' : '¿Cómo termina? Decilo, y después escuchá.';
 const mic = step === 'listening'
 ? { gn: 'Mborevi\'i ohendu…', es: 'Mborevi\'i escucha. Tocá cuando termines.', bg: '#FF8FAB', live: true, aria: 'Terminé de decirlo' }
 : step === 'heard'
 ? { gn: 'Iporãite!', es: '¡Muy bien! Podés decirlo otra vez o seguir.', bg: '#B8F0E0', live: false, aria: 'Decirlo otra vez' }
-: { gn: 'Ere!', es: shown ? 'Tocá el micrófono y decilo en voz alta. Nadie te graba.' : '¿Cómo termina? Decilo, y después escuchá.', bg: '#FFD34E', live: false, aria: 'Empezar a decirlo' };
+: { gn: 'Ere!', es: shown ? 'Tocá el micrófono y decilo en voz alta. Nadie te graba.' : ask, bg: '#FFD34E', live: false, aria: 'Empezar a decirlo' };
 const go = finished || can();
 /* «Ehendu» is there only for a line that can play: it has a clip and the voice is on (its place stays) */
 const canHear = !!it.gn && C.voiced({ gn: it.gn }) && app.voice !== false;
@@ -737,7 +740,9 @@ label: by ? WHO[by].label : '',
 mark: st.said && !finished ? '#FFE7A3' : 'transparent',
 listenGn: mine ? 'Ehendu raẽ' : 'Ehendu',
 listenEs: mine ? 'Escuchá primero' : 'Escuchá',
-listenAria: (mine ? 'Ehendu raẽ, escuchá primero: ' : 'Ehendu, escuchá: ') + it.gn,
+/* named by the line it plays; while a word is hidden, by the words before it only, so that a screen reader does not
+   give the word away */
+listenAria: cz && !shown ? 'Ehendu raẽ, escuchá primero: ' + (cz.before ? cz.before + ' ' : '') + '…' : (mine ? 'Ehendu raẽ, escuchá primero: ' : 'Ehendu, escuchá: ') + it.gn,
 /* each line comes in the same way (a and b take turns, so that the motion starts again) */
 anim: 'tp-in-' + (i % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)'
 }),
