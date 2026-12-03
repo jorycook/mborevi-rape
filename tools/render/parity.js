@@ -16,16 +16,19 @@ fs.mkdirSync(OUT, { recursive: true });
 /* 2.º grado's unit 6 on the boards that show it: [board, the step asked for (window.__tpSample), what is done there in
    order]. A name is a screenshot (Board.name); 'next' taps «Upéi»; 'card' taps the text card of the night's first
    game, after its words; 'answer' answers the round or the question shown (each card in turn, until the next one
-   comes: a board on its own deals the same on both runtimes); 'say' says a line into the microphone (two taps) */
+   comes: a board on its own deals the same on both runtimes); 'say' says a line into the microphone (two taps);
+   'hear' plays what is shown by its listen button («Ehendu», «Ehendu raẽ», «Ehendupaite») and waits for «Upéi»: it
+   waits for a line with a clip (a first round's model, every line of a text) to have played, and a board on its own
+   plays nothing by itself */
 const U6 = [
   ['Pick.dc.html', { id: 'g2u06n1', game: 'rhyme', track: 'L2' }, ['rhyme', 'answer', 'rhyme-2']],
   ['Pick.dc.html', { id: 'g2u06n1', game: 'rhyme', track: 'BI', voice: false }, ['rhyme-off']],
-  ['Say.dc.html', { id: 'g2u06n1', game: 'say', track: 'L2' }, ['next', 'cloze', 'say', 'cloze-in']],
+  ['Say.dc.html', { id: 'g2u06n1', game: 'say', track: 'L2' }, ['hear', 'next', 'cloze', 'say', 'cloze-in']],
   ['Say.dc.html', { id: 'g2u06n2', game: 'twister', track: 'L1', voice: false }, ['twister-off', 'next', 'next', 'next', 'twister-end']],
-  ['Say.dc.html', { id: 'g2u06n3', game: 'song', track: 'BI' }, ['song', 'next', 'song-2', 'next', 'song-3', 'next', 'song-end']],
+  ['Say.dc.html', { id: 'g2u06n3', game: 'song', track: 'BI' }, ['song', 'hear', 'next', 'song-2', 'next', 'song-3', 'next', 'song-end']],
   ['Meet.dc.html', { id: 'g2u06n1', track: 'L2' }, ['card', 'poem']],
   ['Meet.dc.html', { id: 'g2u06n2', track: 'L1', voice: false }, ['card', 'twister-off']],
-  ['Meet.dc.html', { id: 'g2u06n3', track: 'BI' }, ['card', 'song', 'next', 'song-end']],
+  ['Meet.dc.html', { id: 'g2u06n3', track: 'BI' }, ['card', 'song', 'hear', 'next', 'song-end']],
   ['Check.dc.html', { id: 'g2u06c', track: 'L2' }, ['u6-1', 'answer', 'u6-2', 'answer', 'u6-3', 'answer', 'u6-4', 'answer', 'u6-5']]
 ];
 /* where a round or a question is: the label of the dots in the header («Ronda 2 de 4», «Pregunta 3 de 5») */
@@ -39,7 +42,10 @@ async function act(p, step, errors) {
     else if (step === 'card') {
       for (let k = 0; k < 9 && !(await p.locator('button[aria-labelledby]').count()); k++) await tap('button:has-text("Upéi")');
     } else if (step === 'say') { await tap('button[aria-label="Empezar a decirlo"]'); await tap('button[aria-label="Terminé de decirlo"]'); }
-    else if (step === 'answer') {
+    else if (step === 'hear') {
+      await tap('button[aria-label^="Ehendu"], button[aria-label^="Escuchar "]');
+      await enabled('a:has-text("Upéi"), button:has-text("Upéi")').first().waitFor({ timeout: 20000 });
+    } else if (step === 'answer') {
       /* each card in turn: a wrong one turns off and the others stay; the right one turns them all off until the next
          round or question comes */
       const was = await p.evaluate(AT);
@@ -71,7 +77,7 @@ async function act(p, step, errors) {
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(1600);
       for (const step of steps || ['']) {
-        if (['next', 'card', 'say', 'answer'].includes(step)) { await act(p, step, errors); continue; }
+        if (['next', 'card', 'say', 'answer', 'hear'].includes(step)) { await act(p, step, errors); continue; }
         const file = OUT + name.replace('.dc.html', '') + (step ? '.' + step : '') + '.' + kind + '.png';
         await p.screenshot({ path: file });
         (shots[step] = shots[step] || {})[kind] = { file, errors };
