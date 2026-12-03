@@ -603,7 +603,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     if (kind === 'twister') check('meet twister: every mb in magenta, nothing else', x.text.rows.every((r) => r.parts.every((p) => (p.ink === '#B4235C') === /^mb$/i.test(p.t)) && r.parts.filter((p) => p.ink === '#B4235C').length === (r.parts.map((p) => p.t).join('').match(/mb/gi) || []).length));
     check('meet ' + kind + ': who says each line (the song only)', x.text.rows.every((r, k) => r.his === (kind === 'song' && lines[k].who === 'mborevi') && r.nde === (kind === 'song' && lines[k].who === 'nde')));
     check('meet ' + kind + ': the song\'s card says the voice does not sing', x.text.noteOn === (kind === 'song') && (kind !== 'song' || x.text.note === 'La voz dice la letra; no canta. Para grandes: díganla con ritmo, por turnos, y hagan los gestos.'), x.text.note);
-    check('meet ' + kind + ': «Ehendu opaite»', x.text.allGn === C.TEXT_UI.all.gn && x.text.allAria === 'Sin voz todavía: marcar cada línea, para leerla en voz alta' && x.wave.mute === 1);
+    check('meet ' + kind + ': «Ehendupaite»', x.text.allGn === C.TEXT_UI.all.gn && x.text.allAria === 'Sin voz todavía: marcar cada línea, para leerla en voz alta' && x.wave.mute === 1);
     check('meet ' + kind + ': no line can play, «Upéi» works at once', x.nextOff === 'false' && x.nextO === 1 && x.nudge === 'none');
     const marked = [];
     const t0 = now;
@@ -646,7 +646,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     x.text.rows[k2].play(); x = v(c);
     check('meet ' + kind + ', with clips: a row plays its own line', S.played().slice(-1)[0][1] === keyOf(lines[k2].gn) && x.text.rows[k2].current === 'true');
     x.text.playAll(); x = v(c);
-    check('meet ' + kind + ', with clips: «Ehendu opaite» plays the text again from its first line', S.played().slice(-1)[0][1] === keyOf(lines[0].gn) && x.text.rows[0].current === 'true');
+    check('meet ' + kind + ', with clips: «Ehendupaite» plays the text again from its first line', S.played().slice(-1)[0][1] === keyOf(lines[0].gn) && x.text.rows[0].current === 'true');
     const stops = S.log.filter((e) => e[0] === 'stop').length;
     unmount(c);
     check('meet ' + kind + ', with clips: the screen gone (Back), its line stops', S.log.filter((e) => e[0] === 'stop').length === stops + 1);

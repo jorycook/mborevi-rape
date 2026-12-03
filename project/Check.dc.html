@@ -224,6 +224,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    On its own (silent, the same questions every time): 1.º grado, unit 1 (Maitei), Spanish at home; or the step a test
    or a screenshot asks for (tpCourse.sampleOf), such as 2.º grado's unit 6. */
 const ROUNDS = 5;
+/* the end card's lines, «Mbyja guasu omimbi!» and how it went under it (390 × 844), kept clear of the sky's stars as
+   every board keeps its own lines (C.SKY_CLEAR): a dot by a letter reads as one more mark */
+const END_CLEAR = [16, 302, 374, 374];
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -583,7 +586,7 @@ this.leave = () => { this.hush(); if (finished || (st.right && r + 1 >= n)) act.
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const cp = rh ? split(rh.cue) : { head: '', tail: '' };
 return {
-field: C.starfield('check', 390, 40, 760, 60, C.SKY_CLEAR),
+field: C.starfield('check', 390, 40, 760, 60, finished ? C.SKY_CLEAR.concat([END_CLEAR]) : C.SKY_CLEAR),
 unitLine: (unit.gn ? C.norm(unit.gn) : 'Unidad ' + unitN) + ' · ' + fig.gn,
 dots: words.map((x, k) => ({ star: C.puffyD(10, 10.5, 8.6), fill: finished || k < r ? '#FFD34E' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Pregunta ' + Math.min(r + 1, n) + ' de ' + n,

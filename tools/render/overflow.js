@@ -10,14 +10,22 @@
 // two windows and in one of the drawing's own size, with the voice on and off (each screen kept in render/overflow/);
 // besides the checks above, there: anything the screen clips, text under 12 px, a line of syllable chips on more than
 // two rows, a row of the text card whose Guarani takes more than two lines.
+// Then every unit's big star played to its end in those two phone windows: no star of the sky on its end card's lines.
+// Then the path's header (the unit's place in its grade, its title, its Spanish) with each unit of every grade, those
+// still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
+// closest to it, and no line of the header on what is drawn of him, on a star of the path or on another control.
 // Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a line, a line
-// covered, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen not reached).
-// Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named)
+// covered, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen not reached),
+// a line of the path's header on Mborevi'i, a star or a control.
+// Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --unit6, --ends or
+// --heads runs only that pass: unit 6's screens, the big stars' end cards, the path's headers (several may be named)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const S = require('path').resolve(__dirname, '..', '..');
 const canvas = JSON.parse(fs.readFileSync(S + '/project/canvas.json', 'utf8'));
-const only = process.argv.slice(2);
+const only = process.argv.slice(2).filter((a) => !/^--/.test(a));
+/* only the passes named: --unit6 (unit 6's screens), --ends (the big stars' end cards), --heads (the path's headers) */
+const pass = process.argv.slice(2).filter((a) => /^--/.test(a)).map((a) => a.slice(2));
 const SIZES = [[360, 560], [390, 664]];
 /* the screens visited in each window, through the App's own handlers (as a tap would), from 1.º grado with unit 1
    lit; 'Sky+units' is the sky with its sheet of units open («Jugar otra vez»), whose stars a child taps; a game is
@@ -121,6 +129,13 @@ const RIGHT = `(() => { const b = ${BOARD('questions')};
     return { at: (q.cards || []).findIndex((c) => c.picKey === right.picKey), kind: q.kind || (q.review ? 'review word' : 'word') }; }
   const p = ${BOARD('roundsOf')}; const R = p && (p.roundsList || [])[p.state.r];
   return R ? { at: R.options.findIndex((o) => o.right), kind: R.options.length + ' cards' } : { at: -1, kind: '' }; })()`;
+/* the big star's cards in the order to try them: the right one first (its Spanish begins its label: «Dibujo: pato» or
+   «Dibujo: pato, ype»), then the others (on any unit's big star, whose questions on words keep no cards of their own) */
+const PICK = `(() => { const b = ${BOARD('questions')}; const labels = [...document.querySelectorAll('#frame button[aria-label^="Dibujo:"]')].map((e) => e.getAttribute('aria-label'));
+  const all = labels.map((l, k) => k); if (!b || b.state.finished) return all;
+  const q = b.qList[Math.min(b.state.r, b.qList.length - 1)]; const right = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q;
+  const k = labels.findIndex((l) => l === 'Dibujo: ' + right.es || l.indexOf('Dibujo: ' + right.es + ', ') === 0);
+  return k < 0 ? all : [k].concat(all.filter((x) => x !== k)); })()`;
 /* what the screen clips: anything visible past the padded content box of the screen's own root (the innermost box of
    the drawing's whole size that hides what overflows it), in the drawing's px, as the boards on their own are measured */
 const CLIPPED = `(() => {
@@ -207,10 +222,10 @@ const U6 = [
     await u.look('text card');
     await u.next(); await u.look('end');
   }]),
-  /* the big star: each of its questions (the rhyme, a line of each other night's text, the words; its end is every big
-     star's) */
+  /* the big star: each of its questions (the rhyme, a line of each other night's text, the words), then its end card */
   ['Check', 'g2u06c', null, async (u) => {
     for (let k = 0; k < 6 && (await u.where()) !== 'end'; k++) { const kind = (await u.right()).kind; await u.look('question ' + (k + 1) + ', ' + kind); await u.answer(); await u.round(); }
+    await u.look('end');
   }],
   /* the grade's last star: every step of 2.º grado done, Shine's button opens the sky, and says why under it */
   ['Shine+all', null, null, async (u) => { await u.allDone(); await u.look('the last star'); }]
@@ -281,11 +296,128 @@ async function unit6(b) {
     await ctx.close();
   }
 }
+/* every unit's big star (Preescolar, 1.º and 2.º grado), with the units before it lit, played to its end card (each
+   question answered by its right card, PICK), the voice off, in the two phone windows: the stars of the sky on the
+   card's lines («Mbyja guasu omimbi!», «¡La estrella grande brilla!» and how it went), a line Mborevi'i says covered,
+   anything the screen clips */
+async function ends(b) {
+  for (const [w, h] of SIZES) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
+    await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
+    await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    await p.evaluate(() => { window.__tpSalt = ''; });
+    const checks = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...['pre', 'g1', 'g2'].map((g) => C.sessions(g).filter((s) => s.kind === 'check').map((s) => [g, s.id]))); });
+    for (const [g, id] of checks) {
+      await app(`const C = window.tpCourse; const st = C.sample(${JSON.stringify(g)}, 'L2', C.sessions(${JSON.stringify(g)}).findIndex((s) => s.id === ${JSON.stringify(id)}));
+        a.act.save({ grade: ${JSON.stringify(g)}, home: ${JSON.stringify(g)}, done: st.done, checks: st.checks, voice: false, view: null, viewFrom: null, walk: null, cur: null, game: null, screen: 'Main' }); a.act.open(${JSON.stringify(id)});`);
+      await p.waitForTimeout(700);
+      let ok = true;
+      for (let k = 0; k < 8 && ok && (await p.evaluate(ROUND)) !== 'end'; k++) {
+        /* the right card first (its Spanish in its label), then, should the question stay, each card left in turn */
+        const was = await p.evaluate(ROUND);
+        const order = await p.evaluate(PICK);
+        ok = false;
+        for (const at of order) {
+          const card = p.locator('#frame button[aria-label^="Dibujo:"]').nth(at);
+          if ((await card.getAttribute('aria-disabled')) === 'true') continue;
+          await card.click();
+          if (await p.waitForFunction(`(${ROUND}) !== ${JSON.stringify(was)}`, null, { timeout: 4000 }).then(() => true, () => false)) { ok = true; break; }
+        }
+      }
+      await p.waitForTimeout(700);
+      const end = ok && (await p.evaluate(ROUND)) === 'end';
+      const stars = end ? await p.evaluate(STARS) : [];
+      const covered = end ? await p.evaluate(COVERED) : [];
+      const clipped = end ? await p.evaluate(CLIPPED) : [];
+      const line = end ? await p.evaluate(() => { const t = [...document.querySelectorAll('#frame div')].find((d) => /^¡La estrella grande brilla!/.test(d.textContent)); return t ? t.textContent.trim() : ''; }) : '';
+      problems += (end ? 0 : 1) + stars.length + covered.length + clipped.length;
+      console.log(`${w}x${h} ${id.padEnd(8)} end card` + (end ? ` «${line}»` : ': not reached') + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') +
+        (covered.length ? ' | covered: ' + covered.join(', ') : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : ''));
+      /* back on the path, long enough for the next big star to open (a tap within a moment of a screen change is taken
+         for the same tap) */
+      await app(`a.act.go('Main');`); await p.waitForTimeout(700);
+    }
+    if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
+    await ctx.close();
+  }
+}
+/* The path's header: the unit's place in its grade and the grade's figure, the unit's title (its Guarani, where it has
+   one) and its Spanish, for each unit of every grade, those still being written too, in the windows of the unit 6
+   pass (U6SIZES). Each unit is shown as one reopened to play again, with every unit up to it lit: Mborevi'i then waits
+   by its big star, as on its big star's night and on a grade finished, where he stands closest to the header; the
+   voice is off, so that the «Voz apagada» chip is there too. A line of the header (as the browser lays it out: its
+   text's boxes) may not reach what is drawn of him (the box of his shapes, raised by the 4 px of his bob), a star of
+   the path (its 64 px tap area) or any other control (his own tap area, the box his drawing sits in, is left to the
+   box of his shapes). Only the units that do are listed; HEADS_ALL=1 lists every one. */
+const HEAD = `(() => {
+  const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
+  const rb = fr.getBoundingClientRect();
+  const box = (q) => ({ x0: (q.left - rb.left) / s, y0: (q.top - rb.top) / s, x1: (q.right - rb.left) / s, y1: (q.bottom - rb.top) / s });
+  const kick = [...fr.querySelectorAll('div')].find((d) => /^UNIDAD \\d+ DE \\d+ · /.test(d.textContent) && d.querySelector(':scope > span[lang="gn"]'));
+  if (!kick) return { err: 'no header on the path' };
+  const head = kick.parentElement;
+  const lines = []; const w = document.createTreeWalker(head, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const t = n.textContent.trim(); if (!t) continue; const rg = document.createRange(); rg.selectNodeContents(n);
+    [...rg.getClientRects()].forEach((q) => { if (q.width > 1) lines.push(Object.assign(box(q), { t })); }); }
+  const svg = fr.querySelector('svg[role=img][aria-label^="Mborevi"]');
+  if (!svg) return { err: 'no Mborevi\\'i on the path' };
+  let him = null;
+  svg.querySelectorAll('path, rect, ellipse, circle, line, polygon, polyline').forEach((e) => {
+    if (e.closest('defs, clipPath')) return;
+    for (let a = e; a && a !== svg; a = a.parentElement) if (+getComputedStyle(a).opacity === 0) return;
+    const q = box(e.getBoundingClientRect()); if (q.x1 - q.x0 <= 0 || q.y1 - q.y0 <= 0) return;
+    him = him ? { x0: Math.min(him.x0, q.x0), y0: Math.min(him.y0, q.y0), x1: Math.max(him.x1, q.x1), y1: Math.max(him.y1, q.y1) } : q;
+  });
+  him.y0 -= 4;
+  const things = [Object.assign(him, { t: 'Mborevi\\'i' })].concat([...fr.querySelectorAll('a, button')].filter((e) => !/^Mborevi'i/.test(e.getAttribute('aria-label') || ''))
+    .map((e) => Object.assign(box(e.getBoundingClientRect()), { t: (e.getAttribute('aria-label') || e.textContent || e.tagName).replace(/\\s+/g, ' ').trim().slice(0, 26) })).filter((q) => q.x1 > q.x0));
+  const hits = [];
+  lines.forEach((L) => things.forEach((T) => { const ox = Math.min(L.x1, T.x1) - Math.max(L.x0, T.x0), oy = Math.min(L.y1, T.y1) - Math.max(L.y0, T.y0);
+    if (ox > 0.5 && oy > 0.5) hits.push('«' + L.t.slice(0, 26) + '» on ' + (T === things[0] ? 'Mborevi\\'i' : '«' + T.t + '»') + ' (' + Math.round(ox) + '×' + Math.round(oy) + ')'); }));
+  const h1 = head.querySelector('h1');
+  return { kick: kick.textContent.trim(), title: h1 ? h1.textContent.trim() : '', size: h1 ? getComputedStyle(h1).fontSize : '', es: head.lastElementChild.textContent.trim(),
+    bottom: Math.round(Math.max(...lines.map((L) => L.y1)) * 10) / 10, him: [him.x0, him.y0 + 4, him.x1, him.y1].map(Math.round), hits };
+})()`;
+async function heads(b) {
+  for (const [w, h] of U6SIZES) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
+    await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
+    await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) => C.units(g).map((u) => [g, u.n]))); });
+    let bad = 0;
+    for (const [g, n] of units) {
+      await app(`const C = window.tpCourse; const list = C.sessions(${JSON.stringify(g)}); const st = C.sample(${JSON.stringify(g)}, 'L2', list.findIndex((s) => s.unit === ${n} && s.kind === 'check') + 1);
+        a.act.save({ grade: ${JSON.stringify(g)}, done: st.done, checks: st.checks, view: ${n}, viewFrom: null, voice: false, walk: null, cur: null, game: null, screen: 'Main' });`);
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(350);
+      const r = await p.evaluate(HEAD);
+      const hits = r.err ? [r.err] : r.hits;
+      if (hits.length) bad++;
+      problems += hits.length;
+      if (hits.length || process.env.HEADS_ALL) console.log(`${w}x${h} ${(g + ' unit ' + n).padEnd(11)} «${r.title || r.es}»` + (r.title ? ` ${r.size}` : '') + (r.err ? '' : ` | header to y ${r.bottom}, Mborevi'i [${r.him.join(', ')}]`) +
+        (hits.length ? ' | ' + hits.join(', ') : ''));
+    }
+    console.log(`${w}x${h} the path's header with ${units.length} units: ` + (bad ? bad + ' reach Mborevi\'i, a star or a control' : 'none reaches Mborevi\'i, a star or a control'));
+    if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
+    await ctx.close();
+  }
+}
 let problems = 0;
 (async () => {
   const b = await chromium.launch();
   for (const name of canvas.order) {
-    if (only.length && !only.includes(name)) continue;
+    if (pass.length || only.length && !only.includes(name)) continue;
     const fr = canvas.boards[name];
     const p = await b.newPage({ viewport: { width: fr.w, height: fr.h }, deviceScaleFactor: 1 });
     await p.goto(require('./url.js')(name), { waitUntil: 'networkidle' });
@@ -320,7 +452,7 @@ let problems = 0;
     console.log(name, JSON.stringify(r) + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : ''));
     await p.close();
   }
-  if (!only.length) {
+  if (!only.length && !pass.length) {
     for (const [w, h] of SIZES) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
       const p = await ctx.newPage();
@@ -347,8 +479,10 @@ let problems = 0;
       }
       await ctx.close();
     }
-    await unit6(b);
   }
+  if (!only.length && (!pass.length || pass.includes('unit6'))) await unit6(b);
+  if (!only.length && (!pass.length || pass.includes('ends'))) await ends(b);
+  if (!only.length && (!pass.length || pass.includes('heads'))) await heads(b);
   await b.close();
   console.log(problems ? problems + ' problems' : 'no problems');
   process.exitCode = problems ? 1 : 0;
