@@ -33,10 +33,12 @@ const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ?
     }
   };
   /* the speaking game line by line: the microphone where the child says one (a tap, then «Terminé»), then «Upéi»
-     (named(i, when): a screenshot of line i as it comes in, 'in', or once said, 'said') */
-  const sayAll = async (named) => {
+     (named(i, when): a screenshot of line i as it comes in, 'in', or once said, 'said'; seen(i): what line i must show
+     as it comes in) */
+  const sayAll = async (named, seen) => {
     for (let i = 0; i < 10; i++) {
       if (await visible('link', /Seguir/)) break;
+      if (seen) await seen(i);
       if (named(i, 'in')) await shot(named(i, 'in'));
       if (await visible('button', /Empezar a decirlo|Decirlo otra vez/)) await click('button', /Empezar a decirlo/);
       if (await visible('button', /Terminé de decirlo/)) await click('button', /Terminé de decirlo/);
@@ -96,19 +98,23 @@ const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ?
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
       // Meet: the words, then the text card (the whole poem), then its end
-      for (let i = 0; i < 16 && !(await p.locator('#frame button[aria-labelledby]').count()); i++) await click('button', /Upéi/);
+      for (let i = 0; i < 16 && !(await p.locator('#frame button[aria-labelledby]').count()) && !(await visible('link', /Al juego que sigue/)); i++) await click('button', /Upéi/);
+      if (!(await p.locator('#frame button[aria-labelledby]').count())) throw new Error('the text card did not come after the words');
       await shot('14-unit6-text-card');
       for (let i = 0; i < 4 && !(await visible('link', /Al juego que sigue/)); i++) await click('button', /Upéi/);
       await click('link', /Al juego que sigue/);
       // the rhyme game: every round answered
       await click('link', /^Jaha!/);
+      if (!(await p.locator('#frame [role="img"][aria-label^="Palabra:"]').count())) throw new Error('the rhyme game did not open');
       await shot('15-unit6-rhyme');
       await pickAll(p.getByRole('button', { name: /^Dibujo:/ }), '16-unit6-rhyme-right');
       await shot('17-unit6-rhyme-done');
       await click('link', /Seguir/);
       // the poem said in turns, the child's lines with their last word hidden, then written in
       await click('link', /^Jaha!/);
-      await sayAll((i, when) => (i === 1 ? (when === 'in' ? '18-unit6-hidden-word' : '19-unit6-written-in') : ''));
+      await sayAll((i, when) => (i === 1 ? (when === 'in' ? '18-unit6-hidden-word' : '19-unit6-written-in') : ''), async (i) => {
+        if (i === 1 && !(await p.getByText(/espacio en blanco/).count())) throw new Error('the child\'s line of the poem came with no hidden word');
+      });
       await shot('20-unit6-say-done');
       await click('link', /Seguir/);
       await wait(1800);

@@ -108,21 +108,21 @@ are drafts until the Guarani team settles them (`C.GAMES` and `C.TEXT_UI` in `pr
   pictures, the open door always beside the closed one. A screen reader hears each scene in Spanish («el libro sobre la
   silla»).
 - **Songs, rhymes and tongue twisters** (2.º grado's unit 6, «Purahéi ha kũjererã»): a short poem with two rhymes, a
-  tongue twister in mb and a greeting song to the star, said in turns with Mborevi'i. Each night's first game ends on
-  a card with the whole text, as the planning guide shows a poem on a lámina: a row for each line (the poem's rhyming
+  tongue twister in mb and a greeting song to the star, said in turns with Mborevi'i. Each night's first game ends on a
+  card with the whole text, as the planning guide shows a poem on a lámina: a row for each line (the poem's rhyming
   syllables on its couplet's colour, the tongue twister's mb in magenta, the song's lines led by who says them), the
-  whole text heard once, line after line, and a row's own line at a tap; «Upéi» waits until every line has had its
-  turn (at once when none can play). The rhyme game deals four rounds, the poem's two pairs and then two pairs of
-  words met before, names its cards one by one after the word, and marks the last syllable of both words alike once
-  the right one is found. In the poem's speaking game the child says a line before hearing it, its last word shown as
-  its picture beside a blank, then written in. The voice says the lines at its own pace: it never sings, and it never
-  plays during a run. The beat is the app's own, short ticks on the audio clock (`tpSound.tune`, `C.beats`): one on
-  every beat, the stressed syllable on the beat and the syllables before it just ahead, never a tick for each
-  syllable; each group of syllables lights from its first one until the next group starts, as the audio clock (less
-  the output's latency) reaches it. A run starts with a tap on the microphone (3, 2, 1, counted in it), sounds with
+  whole text heard once, line after line, and a row's own line at a tap; «Upéi» waits until every line has had its turn
+  (at once when none can play). The rhyme game deals four rounds, the poem's two pairs and then two pairs of words met
+  before, names its cards one by one after the word, and marks the last syllable of both words alike once the right one
+  is found. In the poem's speaking game the child says a line before hearing it, its last word shown as its picture
+  beside a blank, then written in. The voice says the lines at its own pace: it never sings, and it never plays during a
+  run. The beat is the app's own, short ticks on the audio clock (`tpSound.tune`, `C.beats`): one on every beat, the
+  stressed syllable on the beat and the syllables before it just ahead, never a tick for each syllable; each group of
+  syllables lights from its first one until the next group starts, as the audio clock (less the output's latency)
+  reaches it. A run starts with a tap on the microphone, which counts it in (3, 2, 1 in the tongue twister), sounds with
   the voice off too, and stops at a tap, «Upéi», Back, the close button or the page put aside. The tongue twister is
-  said three times, slow, fast and faster (`C.tempo`, from the voice's own pace: the last faster than the voice, on
-  the L2 track as fast as it). The song has no melody yet, so it is a chant in turns: the refrain on the beat; then
+  said three times, slow, fast and faster (`C.tempo`, from the voice's own pace: the last faster than the voice, on the
+  L2 track as fast as it). The song has no melody yet, so it is a chant in turns: the refrain on the beat; then
   Mborevi'i's greetings, said with the beat silent, each answered by the child's refrain on the beat; then the turns
   swap, and the child says the greetings as greetings are said, never chanted (the Programa's footnote, p. 53:
   [MEC.md](MEC.md)). The end cards tell grown-ups what the voice does not do and what they can do, and so does their
