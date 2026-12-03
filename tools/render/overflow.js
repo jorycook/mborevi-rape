@@ -15,7 +15,8 @@
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
 // closest to it, and no line of the header on what is drawn of him, on a star of the path or on another control. There
 // too, in the window of the drawing's own size: the title's keyboard ring drawn over him where it crosses him, a tap
-// there reaching him (this also fails the run).
+// there reaching him; and, the fonts let in one family at a time, the header measured again as each comes in (each of
+// these also fails the run).
 // Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a line, a line
 // covered, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen not reached),
 // a line of the path's header on Mborevi'i, a star or a control.
@@ -485,6 +486,57 @@ async function ringOver(p) {
   if (under) hits.push('the title\'s ring passes under Mborevi\'i (' + under + ' of the ' + drawn + ' points of its line on his drawing)');
   return { drawn, hits };
 }
+/* Main measures the header again as each font face comes in ('loadingdone' alone waits for every face loading at the
+   time: one slow face would keep the measure of the others stale), and whenever the header's box changes size. Every
+   font file is held back from the page's first request; the unit is shown reopened, as above; then the families come in
+   one at a time, LATE_FONTS, Baloo 2 while Andika is still loading; after each, the measure Main keeps (its title's
+   size, where Mborevi'i waits by the big star: aside and dip) must be the one a fresh measure gives. On LATE_UNITS,
+   whose headers change most as the fonts come in: with Nunito, the header reaches Mborevi'i on 3.º grado's unit 1 (he
+   steps beside the star) and leaves him on 2.º grado's unit 6 (he steps back onto it); with Baloo 2, both titles are
+   drawn larger. */
+const LATE_FONTS = ['nunito', 'baloo', 'andika'];
+const LATE_UNITS = [['g2', 6], ['g3', 1]];
+const FIT = `(() => { const s = ${BOARD('asideOf')}; if (!s || !s.headEl || !s.headEl.isConnected) return null; const h1 = s.headEl.querySelector('h1');
+  const keep = s.state.fit || {}; const memo = s.titleMemo; s.titleMemo = null; const size = h1 ? s.titleSize(h1.textContent) : 28; s.titleMemo = memo;
+  const f = s.asideOf(s.headEl);
+  return { kept: (keep.size || 28) + '/' + (keep.aside || 0) + '/' + (keep.dip || 0), fresh: size + '/' + f.aside + '/' + f.dip }; })()`;
+async function lateFonts(b, w, h) {
+  const out = [];
+  for (const [g, n] of LATE_UNITS) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    const held = {}, open = new Set();
+    await ctx.route('**/runtime/fonts/*.woff2', (route) => {
+      const fam = (/fonts\/(nunito|baloo|andika)/.exec(route.request().url()) || [])[1] || '';
+      if (!fam || open.has(fam)) return route.continue();
+      (held[fam] = held[fam] || []).push(route);
+    });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
+    await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'domcontentloaded' });
+    await p.waitForFunction(`!!(${APP})`, null, { timeout: 20000 });
+    await app(`const C = window.tpCourse; const list = C.sessions(${JSON.stringify(g)}); const st = C.sample(${JSON.stringify(g)}, 'L2', list.findIndex((s) => s.unit === ${n} && s.kind === 'check') + 1);
+      a.act.save({ grade: ${JSON.stringify(g)}, home: ${JSON.stringify(g)}, done: st.done, checks: st.checks, view: ${n}, viewFrom: null, voice: false, walk: null, cur: null, game: null, screen: 'Main' });`);
+    await p.waitForFunction(`!!(${FIT})`, null, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(600);
+    const steps = [['before any', await p.evaluate(FIT)]];
+    for (const fam of LATE_FONTS) {
+      open.add(fam);
+      (held[fam] || []).splice(0).forEach((r) => r.continue().catch(() => {}));
+      await p.waitForFunction((fam) => [...document.fonts].every((f) => f.family.toLowerCase().indexOf(fam) < 0 || f.status !== 'loading'), fam, { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(500);
+      steps.push([fam, await p.evaluate(FIT)]);
+    }
+    const stale = steps.filter(([, r]) => !r || r.kept !== r.fresh);
+    problems += stale.length + errors.length;
+    out.push(`${w}x${h} ${(g + ' unit ' + n).padEnd(10)} the header as the fonts come in (title/aside/dip): ` + steps.map(([fam, r]) => fam + ' ' + (r ? r.kept + (r.kept !== r.fresh ? ' STALE, a fresh measure ' + r.fresh : '') : 'no header')).join(', ') +
+      (errors.length ? ' | page errors: ' + errors.join(' | ') : ''));
+    await ctx.close();
+  }
+  return out;
+}
 async function heads(b) {
   for (const [w, h] of U6SIZES) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
@@ -519,6 +571,7 @@ async function heads(b) {
     if (rings) console.log(`${w}x${h} the title's ring meets Mborevi'i's box in ${rings.met.length} units (${rings.met.join(', ') || 'none'}) and crosses his drawing in ${rings.crossed.length}: ` + (rings.crossed.length ? 'checked there' : 'nothing to look at'));
     if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
     await ctx.close();
+    if (rings) (await lateFonts(b, w, h)).forEach((l) => console.log(l));
   }
 }
 let problems = 0;
