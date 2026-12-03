@@ -460,9 +460,11 @@ only the refrain is said on the beat.
   heard line after line.
 - **Rhymes.** The rhyme game («Ñe'ẽ opáva peteĩcha», «Palabras que riman») asks which word ends the same as the one
   heard («Mávapa opa peteĩcha?», «¿Cuál termina igual?»): its wrong words never end in the same vowel, and most begin
-  like the right one, so that the ear goes to the end of the word. The poem's two pairs come first, then two pairs of
-  words met before, out of four: mbyja and mbarakaja, haiha and mbogueha, sa'yju and mbeju, apyka and aranduka. The
-  poem's hidden word is the Programa's cloze: the child says the line, then hears it.
+  like the right one, so that the ear goes to the end of the word. In one play a word asked or found is never dealt
+  again as a wrong word, and a picture never shows under two names; other wrong words may come back, so that the
+  earlier rounds never use up the words that begin like the right one. The poem's two pairs come first, then two
+  pairs of words met before, out of four: mbyja and mbarakaja, haiha and mbogueha, sa'yju and mbeju, apyka and aranduka.
+  The poem's hidden word is the Programa's cloze: the child says the line, then hears it.
 - **The tongue twister** is said three times on a beat, from slow to faster than the voice (with Guarani as a second
   language, as fast as the voice): the Programa's «la fluidez y el ritmo». The mb is drawn as one sound, a digraph
   (p. 54, with Guarani as mother tongue: «Reconoce: […] Digramas en el caso del guaraní.»), not taught as a letter:
@@ -532,8 +534,10 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   «Canciones, rimas y trabalenguas», names three things. It is settled, and not wrong: both words are the MEC's own,
   and the app pairs its titles with a Spanish that describes (the record: «A teacher would write it exactly so»). A
   teacher may still want the two to match, with «Purahéi, ñe'ẽpoty ha kũjererã» (the three words of the Priorización's
-  list) or with the Spanish «Canciones y trabalenguas». Decide before the unit ships: the title is part of the name a
-  child's progress is kept under, so a change made later needs an entry in `window.__tpRenamed`.
+  list) or with the Spanish «Canciones y trabalenguas». «Purahéi, ñe'ẽpoty ha kũjererã» is 29 characters, one over the
+  28 the record allows a unit's title in the path's header (`docs/g2-unit6-check.json`, which keeps the title for that
+  reason). Decide before the unit ships: the title is part of the name a child's progress is kept under, so a change
+  made later needs an entry in `window.__tpRenamed`.
 - «Opoko che nambi!»: poko with a bare body part is attested, but «-re» is more frequent («Epoko che retére»), and «che
   nambíre» would break the rhyme. A native ear should confirm that the bare form sounds natural in a poem.
 - «Ho'u che mbujape!» and «Opoko che nambi!»: ho'u and opoko are each their line's one new word for a child with
@@ -582,11 +586,16 @@ web for each, and the poem, the tongue twister and the song are the app's own.
 - «Ehendupaite» («Escuchá todo») is one long word for a seven-year-old; «Ehendupa» is the plain form. The child's chip
   in the song, «Nde», is «vos» but also «tu»; «Ndéve» is more explicit but new, and «Nde!» is an interjection.
 - apyka and aranduka, the rhyme bank's fourth pair, both begin with a-, which would give a hint; the app deals wrong
-  cards that begin with a- too wherever 2.º grado has such words left to deal (avati, Akaruse; arai is a Preescolar
-  word, never dealt in 2.º grado). Both are stressed on the last syllable by their spelling; no speaker's recording
-  was checked. apyka's clip was heard «apyha» from its MP3 (its last syllable «ha», not aranduka's «ka»), so it was
-  made again: the new clip is heard «apyka» («ka» over «ha» by 10.9). A listener should confirm its «ka», beside the
-  old clip on the listening page.
+  cards that begin with a- too, both of them in every round of the pair (avati and Akaruse, which a play's earlier
+  rounds no longer use up; arai is a Preescolar word, never dealt in 2.º grado). Both are stressed on the last syllable
+  by their spelling; no speaker's recording was checked. apyka's clip was heard «apyha» from its MP3 (its last syllable
+  «ha», not aranduka's «ka»), so it was made again: the new clip is heard «apyka» («ka» over «ha» by 10.9). A listener
+  should confirm its «ka», beside the old clip on the listening page.
+- One-word sentences as the rhyme game's wrong words: Akaruse, Hay'use, Ejapyhy, Chepytyvõ, Iporã and Jajotopáta are
+  each one word, and the game deals them beside nouns, one at least in 6900 of 9000 plays (Akaruse, one of the two
+  a- words beside apyka and aranduka, in 4767). The game asks about «ñe'ẽ» that end the same: is a sentence of one word
+  a fair «ñe'ẽ» there, or should it deal only words that are not sentences? Without them, fewer words would begin like
+  the right one (beside apyka and aranduka, avati alone).
 - The pictures: mbujape beside mbeju, and sa'yju's yellow beside the star mbyja, can meet in the rhyme game; the new
   purahéi (notes on a mint disc) was drawn to stand apart from mbyja, kuarahy, pyhare, ñe'ẽ and porandu. A look at
   them side by side is still advised.
@@ -599,11 +608,13 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   omomaitei?» (the voice moved the stress in another -pepa question, «…mbo'esyry pepá reime»). The y of «Oĩ peteĩ
   ype,» too: «ype» fits its clip only a little better than «hype» (by 1.7) or «vype» (by 3.5), where the card's own
   clip fits «ype» by 7.3, and six of the line's seven takes were heard with a sound before the y, or «oẽ». avati,
-  which the rhyme game can deal and names aloud, was heard «ava'i»: alone, the voice says it so (2 of 96 takes were
-  heard «avati»), and its clip is now cut from a take with a pause before it, where its a starts, heard «avati»
-  («avati» over «ava'i» by 3.7). Jajotopáta, which the game can also deal, was heard «ñajotopáta» and was made
-  again, heard «jajotopáta». A listener should compare each with its old clip on the listening page. The alternate
-  tongue twister and its question are made, pass the check, and are on the listening page, not in the app.
+  which the rhyme game can deal and names aloud, was heard «ava'i»: alone, the voice says it so (4 of 240 takes were
+  heard «avati», one of them firmly), and its clip is now cut from a take of «avati ha kumanda», which the voice says
+  right, where avati ends: heard «avati» («avati» over «ava'i» by 10.7). Jajotopáta, which the game can also deal,
+  was heard «ñajotopáta» and was made again, heard «jajotopáta». ka'i, another wrong card, was made again so that its
+  «'i» is clearly not «kai» (by 4.8, where the old clip had 1.6). A listener should compare each with its old clips on
+  the listening page, and say whether avati, cut from the start of a phrase, sounds whole. The alternate tongue
+  twister and its question are made, pass the check, and are on the listening page, not in the app.
 - sa'yju, the rhyme game's pair of mbeju: alone, the voice never says it right (none of 128 takes: the last syllable is
   heard «du», «tu», «hu» or another, or a sound comes before the s), so its clip, which Preescolar's colours and unit
   4's letter game play too, is now cut from a take of «mbyja sa'yju», which the voice says right, at the start of its

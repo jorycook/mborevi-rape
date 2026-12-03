@@ -3863,7 +3863,7 @@
    "id": "c238f8685",
    "word": "sa'yju",
    "es": "amarillo",
-   "role": "rhyme word: the rhyme bank's third pair (sa'yju / mbeju); also Preescolar's colour word",
+   "role": "rhyme word: the rhyme bank's third pair (sa'yju / mbeju), one of a round's two words in 4569 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), and a wrong card beside another pair in 516. In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question, which deals only the poem's pairs, and is asked as a word of an earlier unit in 333 (by ear in 126). Also Preescolar's colour word",
    "files": [
     "tp-sound-g2.js",
     "tp-sound-pre.js"
@@ -3913,7 +3913,7 @@
    "id": "c6e7bd0a4",
    "word": "apyka",
    "es": "silla",
-   "role": "rhyme word: the rhyme bank's fourth pair (apyka / aranduka); also 1.º grado's chair",
+   "role": "rhyme word: the rhyme bank's fourth pair (apyka / aranduka), one of a round's two words in 4362 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), and never a wrong card; never in the big star (Check's own questions(), 0 of 9000 attempts on the same tracks and salts), whose rhyme question deals only the poem's pairs. Also 1.º grado's chair",
    "files": [
     "tp-sound-g1.js",
     "tp-sound-g2.js"
@@ -3963,7 +3963,7 @@
    "id": "c9c10c19a",
    "word": "avati",
    "es": "maíz",
-   "role": "a wrong card the rhyme game names aloud: in 5004 of 9000 plays of night 1 as the engine deals them, with a vowel-initial word's onset its vowel (V12: the a- card beside apyka and aranduka) and the later rounds leaving out the pictures shown before (V16); in 2778 before those two changes; also 1.º and 2.º grado's maize",
+   "role": "a wrong card the rhyme game names aloud: in 4728 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), with a vowel-initial word's onset its vowel (V12: the a- card beside apyka and aranduka, in every round of that pair) and the later rounds leaving out the words asked or found before and a picture that two words name (P3); in 5004 when they left out every picture shown before (V16), in 2778 before V12 and V16. In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question, whose cards are named aloud (0 of 9000); it is a choice of the tongue twister's question («Mba'épa ho'u?»), shown but not named, in 6723, is asked as a word of an earlier unit in 78 (by ear in 32), and is a card beside another such word in 159. Also 1.º and 2.º grado's maize",
    "files": [
     "tp-sound-g1.js",
     "tp-sound-g2.js"
@@ -4037,7 +4037,7 @@
    "id": "c99964694",
    "word": "Jajotopáta",
    "es": "¡Nos vemos!",
-   "role": "a wrong card C.rhymeFoils deals when pictures are left out: in 19 of 2470 big-star rhyme questions of a synthetic run that left out 30% of the unit's pictures at random, but in none of 6000 as Check's own flow deals them (its line questions' answers set aside, 3000 seeds by ear and 3000 reading); and in 726 of 9000 plays of night 1 as the engine deals them, its later rounds leaving out the pictures shown before (V16, with V12); in no play before those two changes. Also Preescolar's, 1.º and 2.º grado's «¡Nos vemos!»",
+   "role": "a wrong card C.rhymeFoils deals when other words are left out: in 651 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), its later rounds leaving out the words asked or found before and a picture that two words name (P3, with V12); in 726 when they left out every picture shown before (V16), in no play before V12 and V16. Never a card of the big star's rhyme question as Check deals it: 0 of 9000 attempts of Check's own questions() on the same tracks and salts, every earlier unit lit, and 0 of 6000 by its rhyme and line questions alone (its line questions' answers set aside, 3000 seeds by ear and 3000 reading); the 19 of 2470 once given here came from a synthetic run that left out 30% of the unit's pictures at random. The big star asks it as a word of an earlier unit in 372 of the 9000 attempts (by ear in 150), and shows it beside another such word in 2097. Also Preescolar's, 1.º and 2.º grado's «¡Nos vemos!»",
    "files": [
     "tp-sound-g1.js",
     "tp-sound-g2.js",
@@ -4090,7 +4090,7 @@
    "id": "c92579ef3",
    "word": "ka'i",
    "es": "mono",
-   "role": "a wrong card the rhyme game names aloud (C.rhymeFoils deals it on the poem's night); also 1.º and 2.º grado's monkey",
+   "role": "a wrong card the rhyme game names aloud: in 444 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question (0 of 9000); it is a choice of the song's question («Mávapepa omomaitei?»), shown but not named, in 7866, is asked as a word of an earlier unit in 72 (by ear in 30), and is a card beside another such word in 24. Also 1.º and 2.º grado's monkey",
    "files": [
     "tp-sound-g1.js",
     "tp-sound-g2.js"
@@ -4141,7 +4141,7 @@
    "id": "c9abbb0c1",
    "word": "Che tĩ",
    "es": "Mi nariz",
-   "role": "Preescolar's «Mi nariz», a card of unit 2's first night («Che akã»), not a word of unit 6. With its clip the night has two words that can be heard, so its second game is the listening one again, as the night was made (Meet, Pick, Say; it was Meet, Pairs, Say), and its card has a speaker",
+   "role": "Preescolar's «Mi nariz», a card of unit 2's first night («Che akã»), not a word of unit 6. With its clip the night has two words that can be heard, so its second game is the listening one again, as the night was made (Meet, Pick, Say; it was Meet, Pairs, Say), and its card has a speaker; never dealt in unit 6's rhyme game or its big star. Preescolar's big stars, which ask only words that can be heard, now ask it, as Check's own questions() deals them (L1, L2 and BI, 3000 salts each, every earlier unit lit): unit 2's in 8478 of 9000 attempts, and units 3 to 6's, as a word of an earlier unit, in 1014, 765, 690 and 558 of 9000; none of them did before (0 of 45000)",
    "files": [
     "tp-sound-pre.js"
    ],
