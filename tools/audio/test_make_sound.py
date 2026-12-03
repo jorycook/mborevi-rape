@@ -1,10 +1,12 @@
-# Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule), the report recheck.py --pick
-# writes for the takes it chooses, and the list recheck.py --retake writes for a re-take run, with plain Python: no
-# model, no venv. The transcripts are the ones the recognizer gave
+# Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule, and the takes of --exact: takes,
+# done, kept, options), the report recheck.py --pick writes for the takes it chooses (a run made with --exact too), the
+# list recheck.py --retake writes for a re-take run, and the text recheck.py judges a key against (index: the end any
+# grade gives it), with plain Python: no model, no venv. The transcripts are the ones the recognizer gave
 # for the app's clips (docs: the review of the voice check), and what each must give; those of the check of a poem
 # line's last word (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node)
-# on lessons that have texts: a copy of the project whose 2.º grado unit 6 is made, as the tests run, of say lines the
-# app has in other grades.
+# on lessons that have texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run,
+# of say lines and words the app has in other grades; and merge_review.py, with and without --alt, on a listening page
+# of its own.
 # Usage: python3 tools/audio/test_make_sound.py
 import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 
