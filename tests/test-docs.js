@@ -10,7 +10,8 @@
    one audio (tools/audio/review.py): no two entries share one; the app's entry for a recorded clip that replaced
    another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it replaced keeps the
    id it had (recorded with it), and so any mark made on it. A held clip that entered the app on a listener's «Suena
-   bien» (mark: its id) replaced none, and keeps its id. Fails (exit code 1) on any problem. */
+   bien» (mark: its id) replaced none, keeps its id, and its entry says when it was approved (tools/audio/recheck.py
+   then does not make it again). Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
@@ -83,6 +84,8 @@ else {
       if (app[0].id !== v.id) bad(at + ': the app\'s entry has the id ' + app[0].id + ', the record ' + v.id);
       if (v.before && app[0].id !== audioId(v.key, app[0].b64)) bad(at + ': the app\'s entry has the id ' + app[0].id + ', not its audio\'s (' + audioId(v.key, app[0].b64) + '): a mark made on the clip it replaced would stand for it');
       if (marked && (app[0].id !== v.mark.id || v.id !== v.mark.id)) bad(at + ': the app\'s entry is not the one the listener marked (' + v.mark.id + ')');
+      /* and the page says the listener approved it, so that the recognizer's re-check does not make it again */
+      if (marked && app[0].approved !== v.mark.at) bad(at + ': the listening page\'s entry does not say it was approved (' + v.mark.at + '), so recheck.py would make it again');
     }
     if (v.before && v.before.page) {
       const old = page.filter((c) => c.key === v.before.page);
