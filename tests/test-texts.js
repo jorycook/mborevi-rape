@@ -250,8 +250,9 @@ nights.forEach((s) => {
    cards (the new picture keyed without «new:», no syllables for a card of two words); its lines (who «none» and
    cloze -1 are left out); its rhymes, alternate lines, questions and rhyme bank; the alternate's question (altAsks), as
    the alternate's note gives it, with the question's answer and choices; and the strings of its games (C.GAMES,
-   C.TEXT_UI), but for two: the kickers' Spanish is kept as the boards set it in capitals, and the child's chip keeps
-   the app's Spanish for the child's part, «Tu parte» (the record's «Vos» glosses nde) ---------- */
+   C.TEXT_UI), but for two: the kickers' Spanish, stored in mixed case (Poesía), is compared in capitals, as the boards
+   show it and the record writes it, and the child's chip keeps the app's Spanish for the child's part, «Tu parte» (the
+   record's «Vos» glosses nde) ---------- */
 {
   const settled = JSON.parse(require('fs').readFileSync('docs/g2-unit6-check.json', 'utf8')).final;
   const u = C.unit('g2', 6) || { nights: [] };
