@@ -170,3 +170,92 @@ play('L1', 'g2', 'g2u05n3', 'place');
 play('L2', 'g2', 'g2u05n2', 'meet');
 play('L1', 'g2', 'g2u05n1', 'say');
 play('BI', 'g2', 'g2u05c', null);
+
+/* 2.º grado unit 6's rhyme game (Pick's rhyme mode), every step before it done, round by round as the board deals it,
+   over a few plays, on every track: four rounds, two cards and then three, the poem's two pairs first and then two of
+   the night's bank of pairs met before; the cue's word written under its tile (every 2.º grado track reads), the cards'
+   words hidden until they are tapped; the right card the word the cue rhymes with, by the lessons' pairs (written
+   here from the lessons, not taken from the board); every wrong card one word, with a picture and a clip, never ending
+   in the cue's vowel (a nasal vowel as its plain one), never the cue or the right word, never a look-alike of either or
+   of another card, never a picture twice; a double tap on a wrong card one miss, two misses ring the right card
+   alone; the right card shows its word, the last syllable of it and of the cue marked alike, and Mborevi'i says
+   «Iporãite!» with «ype» y «mbujape» terminan igual; a new deal at each play; «Jaha!» on the end card finishes the
+   rhyme game. */
+const Pick = load('Pick');
+const lastVowel = (gn) => { const t = C.fold(gn).normalize('NFD').replace(/[̀-ͯ]/g, ''); for (let i = t.length - 1; i >= 0; i--) if ('aeiouy'.indexOf(t[i]) >= 0) return t[i]; return ''; };
+const sylEnd = (w) => { const syl = w.syl && w.syl.length ? w.syl : [w.gn]; return syl[syl.length - 1]; };
+function rhymeRounds(track) {
+  const id = 'g2u06n1', s = C.session(id), at = C.sessions('g2').findIndex((x) => x.id === id);
+  const tonight = (gn) => s.data.words.find((w) => C.fold(w.gn) === C.fold(gn));
+  const pairs = (s.data.text.rhymes || []).map((p) => ({ a: tonight(p[0]), b: tonight(p[1]), taught: true }))
+    .concat((s.data.rhymeBank || []).map((p) => ({ a: p[0], b: p[1], taught: false })));
+  const pic = (w) => w.pic || w.gn;
+  const deals = new Set();
+  let rang = 0;
+  ['', 'a', 'b', 'c'].forEach((salt) => {
+    window.__tpSalt = salt;
+    finished = [];
+    const c = new Pick({ app: C.view(Object.assign(C.sample('g2', track, at), { cur: id, game: 'rhyme' })), act });
+    c.componentDidMount();
+    let v = c.renderVals();
+    const deal = [];
+    for (let r = 0; r < 8 && !v.finished; r++) {
+      const where = track + ' ' + id + ' rhyme «' + salt + '» round ' + (r + 1);
+      const cue = v.cue.head + v.cue.tail;
+      const p = pairs.find((x) => C.fold(x.a.gn) === C.fold(cue) || C.fold(x.b.gn) === C.fold(cue));
+      if (!p) { problems.push(where + ': the cue «' + cue + '» is no word of the night\'s pairs'); break; }
+      const partner = C.fold(p.a.gn) === C.fold(cue) ? p.b : p.a, self = partner === p.a ? p.b : p.a;
+      if (p.taught !== r < 2) problems.push(where + ': «' + cue + '» is ' + (p.taught ? 'a pair of the poem' : 'a pair of the bank') + ', not ' + (r < 2 ? 'of the poem' : 'of the bank'));
+      if (!v.rhymeMode || !v.cue.wordOn || v.options.length !== (r ? 3 : 2) || v.titleGn !== C.GAMES.rhyme.gn) problems.push(where + ': ' + v.options.length + ' cards, cue written ' + v.cue.wordOn + ', title «' + v.titleGn + '»');
+      if (v.options.some((o) => o.wordOn)) problems.push(where + ': a card\'s word shows before it is tapped');
+      if (v.cue.aria !== 'Palabra: ' + self.gn + ' (' + self.es + ')') problems.push(where + ': the cue\'s tile is said «' + v.cue.aria + '»');
+      const right = v.options.findIndex((o) => o.key === pic(partner));
+      if (right < 0 || v.options.filter((o) => o.key === pic(partner)).length !== 1) { problems.push(where + ': «' + partner.gn + '», the word «' + cue + '» rhymes with, is not one card'); break; }
+      deal.push(cue + '>' + v.options.map((o) => o.key).join(','));
+      /* the wrong cards: each tapped (the first one twice: one miss), its word then shown; after two misses the right
+         card rings alone */
+      const keys = v.options.map((o) => o.key);
+      if (new Set(keys).size !== keys.length) problems.push(where + ': a picture twice: ' + keys.join(', '));
+      let misses = 0;
+      v.options.forEach((o, k) => {
+        if (k === right) return;
+        now += 1000; c.renderVals().options[k].pick(); if (!misses) { now += 70; c.renderVals().options[k].pick(); }
+        misses++;
+        const w = c.renderVals().options[k];
+        const gn = w.head + w.tail;
+        if (!w.wordOn || !gn) { problems.push(where + ': the wrong card ' + w.key + ' tapped shows no word'); return; }
+        const bad = [];
+        if (/\s/.test(gn)) bad.push('more than one word');
+        if (!(window.__tpPics || {})[w.key]) bad.push('no picture');
+        if (!window.__tpVoiced['w:' + C.fold(gn)]) bad.push('no clip');
+        if (lastVowel(gn) === lastVowel(cue)) bad.push('ends in «' + lastVowel(cue) + '» as «' + cue + '» does');
+        if (C.fold(gn) === C.fold(cue) || C.fold(gn) === C.fold(partner.gn) || w.key === pic(self) || w.key === pic(partner)) bad.push('the cue or the right word');
+        if (C.alike(w.key, pic(self)) || C.alike(w.key, pic(partner)) || keys.some((x, j) => j !== k && C.alike(w.key, x))) bad.push('a look-alike');
+        if (bad.length) problems.push(where + ': the wrong card «' + gn + '» (' + w.key + '): ' + bad.join(', '));
+      });
+      v = c.renderVals();
+      if (c.state.wrong.length !== misses) problems.push(where + ': ' + misses + ' wrong cards tapped (one twice) count ' + c.state.wrong.length + ' misses');
+      if (misses >= 2) { rang++; if (!v.options[right].hint || v.options.some((o, k) => k !== right && o.hint)) problems.push(where + ': after two misses the right card does not ring alone'); }
+      else if (v.options.some((o) => o.hint)) problems.push(where + ': a card rings after one miss');
+      now += 1000; v.options[right].pick();
+      v = c.renderVals();
+      const o = v.options[right];
+      if (!c.state.right) problems.push(where + ': «' + partner.gn + '» is not the right card');
+      if (v.say.gn !== C.VOICE.good || v.say.es !== '«' + cue + '» y «' + partner.gn + '» terminan igual.') problems.push(where + ': after the right card Mborevi\'i says «' + v.say.gn + '» «' + v.say.es + '»');
+      if (!o.wordOn || o.head + o.tail !== C.norm(partner.gn) || C.fold(o.tail) !== C.fold(sylEnd(partner)) || C.fold(v.cue.tail) !== C.fold(sylEnd(self)) || C.fold(o.tail) !== C.fold(v.cue.tail)) problems.push(where + ': the ends are not marked alike: «' + v.cue.head + '[' + v.cue.tail + ']» and «' + o.head + '[' + o.tail + ']»');
+      if (o.tailBg === 'transparent' || v.cue.tailBg !== o.tailBg || v.options.some((x, k) => k !== right && x.tailBg !== 'transparent')) problems.push(where + ': the marks are ' + v.cue.tailBg + ' on the cue and ' + v.options.map((x) => x.tailBg).join(', ') + ' on the cards');
+      flush(); v = c.renderVals();
+    }
+    if (!v.finished || deal.length !== C.RHYME_ROUNDS) problems.push(track + ' ' + id + ' rhyme «' + salt + '»: ' + deal.length + ' rounds, ' + (v.finished ? 'finished' : 'not finished'));
+    v.done(E);
+    if (finished.join() !== 'rhyme') problems.push(track + ' ' + id + ' rhyme «' + salt + '»: «Jaha!» finishes ' + (finished.join(', ') || 'nothing'));
+    c.componentWillUnmount();
+    deals.add(deal.join(' | '));
+  });
+  window.__tpSalt = '';
+  if (deals.size < 2) problems.push(track + ' rhyme: the same deal at every play');
+  if (!rang) problems.push(track + ' rhyme: no round with two misses');
+  console.log(track, 'g2u06n1 rhyme round by round: checked (' + deals.size + ' deals in 4 plays)');
+}
+['L1', 'L2', 'BI'].forEach((t) => rhymeRounds(t));
+play('L2', 'g2', 'g2u06n1', 'rhyme');
