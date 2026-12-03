@@ -63,10 +63,16 @@ function playGame(scr) {
     else if (scr === 'Pick' || scr === 'Check') { r.v.options.forEach((o) => o.pick()); flush(); }
     else if (scr === 'Pairs') { const n = r.v.cards.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { r.v = r.c.renderVals(); r.v.cards[a].flip(); r.v = r.c.renderVals(); r.v.cards[b].flip(); flush(); } }
     else if (scr === 'Build' || scr === 'Letters') { for (let t = 0; t < 12; t++) { r.v = r.c.renderVals(); r.v.keys.forEach((k) => k.tap()); flush(); } }
-    /* Say: the model plays by itself and «Upéi» works once it has; while «Upéi» still waits, the microphone is used */
+    /* Say: the model plays by itself and «Upéi» works once it has; while «Upéi» still waits, the microphone is used.
+       On a beat (the tongue twister, the song) every round is played: a tap on the microphone, and the round (its run,
+       its turns) to its end, with its star */
     else if (scr === 'Say') {
       flush(); r.v = r.c.renderVals();
-      if (r.v.fwdOff === 'true' && r.v.mic && r.v.mic.tap) { r.v.mic.tap(); r.v = r.c.renderVals(); if (r.v.mic && r.v.mic.tap) r.v.mic.tap(); flush(); r.v = r.c.renderVals(); }
+      if (r.v.beat && r.v.beat.on) {
+        const round = r.c.state.r;
+        r.v.beat.tap(); flush(); r.v = r.c.renderVals();
+        if (!(r.c.state.stars || {})[round]) problems.push(r.v.mode + ': round ' + (round + 1) + ' did not end at ' + app.state.cur);
+      } else if (r.v.fwdOff === 'true' && r.v.mic && r.v.mic.tap) { r.v.mic.tap(); r.v = r.c.renderVals(); if (r.v.mic && r.v.mic.tap) r.v.mic.tap(); flush(); r.v = r.c.renderVals(); }
       r.v.forward(E);
     }
     /* the new games, as Pick: every answer of the round is tapped, then the round's timers run (a tap reads the
