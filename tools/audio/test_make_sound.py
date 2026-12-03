@@ -1010,5 +1010,157 @@ class Build(unittest.TestCase):
         self.assertEqual(page[2]['es'], 'maíz · la toma que la app tenía antes')
 
 
+MARKS = os.path.join(HERE, 'marks.py')
+
+
+class Marks(unittest.TestCase):
+    """marks.py: the listening page's marks applied to the app, on a project of its own (two grades' sound files, the
+    voice index, a page): a held clip marked «Suena bien» enters the app in every grade that asks for its key, a clip of
+    the app marked «Suena mal» is held, an alternate marked «Suena bien» is only reported, and so is a mark with no
+    entry; dry unless --apply"""
+    HEAD = ('/* Mborevi Rape: the sound of one grade ({g}), {n} clips. synthetic */\n(function () {{\n'
+            '  var c = window.__tpClips = window.__tpClips || {{}};\n')
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        tools = os.path.join(self.tmp, 'tools', 'audio')
+        os.makedirs(tools)
+        # the tools work on the project next to their own folder: copies of them, on a project of this test's own
+        for f in ('marks.py', 'merge_clips.py', 'swap_clips.py', 'voiced.js'):
+            shutil.copy(os.path.join(HERE, f), tools)
+        self.project = os.path.join(self.tmp, 'project')
+        os.makedirs(self.project)
+        self.clips = {'pre': {'w:pira': 'UElSQQ==', 'w:kururu': 'S1VSVQ=='}, 'g1': {'w:pira': 'UElSQQ==', 'w:tesa': 'VEVTQQ=='}}
+        for g, cs in self.clips.items():
+            write(self.sound(g), self.HEAD.format(g=g, n=len(cs)) + ''.join(
+                f'  c[{json.dumps(k, ensure_ascii=False)}] = {{ b: "{b}", ms: 600, kind: "synthetic" }};\n' for k, b in cs.items())
+                + '})();\n')
+        write(os.path.join(self.project, 'tp-sound.js'), 'window.__tpSoundFiles = window.__tpSoundFiles || [];\n'
+              'window.__tpSoundVoices = window.__tpSoundVoices || {};\n')
+        subprocess.run(['node', os.path.join(tools, 'voiced.js')], check=True, capture_output=True)
+        self.inv = os.path.join(self.tmp, 'inventory.json')
+        write(self.inv, json.dumps([
+            {'grade': 'pre', 'key': 'w:che tĩ', 'text': 'Che tĩ', 'kind': 'word', 'es': 'Mi nariz'},
+            {'grade': 'g1', 'key': 'w:che tĩ', 'text': 'Che tĩ', 'kind': 'word', 'es': 'Mi nariz'},
+            {'grade': 'pre', 'key': 'w:pira', 'text': 'pira', 'kind': 'word', 'es': 'pez'},
+            {'grade': 'g1', 'key': 'w:pira', 'text': 'pira', 'kind': 'word', 'es': 'pez'},
+            {'grade': 'pre', 'key': 'w:kururu', 'text': 'kururu', 'kind': 'word', 'es': 'sapo'},
+            {'grade': 'g1', 'key': 'w:tesa', 'text': 'tesa', 'kind': 'word', 'es': 'ojo'},
+            {'grade': 'pre', 'key': 'w:jasy', 'text': 'jasy', 'kind': 'word', 'es': 'luna'}], ensure_ascii=False))
+        self.page = os.path.join(self.tmp, 'voces', 'clips.json')
+        os.makedirs(os.path.dirname(self.page))
+        self.before = [entry('w:che tĩ', 'held', 'Q0hFVEk=', 'Mi nariz', grade='pre', heard='chete', why=['lost_nasal']),
+                       entry('w:jasy', 'held', 'SkFTWQ==', 'luna', grade='pre', heard='hasy', why=['lost_first']),
+                       entry('w:pira', 'app', 'UElSQQ==', 'pez', grade='pre'),
+                       entry('w:kururu', 'app', 'S1VSVQ==', 'sapo', grade='pre'),
+                       entry('w:tesa', 'app', 'VEVTQQ==', 'ojo'),
+                       entry('w:tesa#antes', 'alt', 'T0xE', 'ojo · la toma que la app tenía antes')]
+        write(self.page, json.dumps(self.before, ensure_ascii=False))
+        self.marks = os.path.join(self.tmp, 'marks')
+        os.makedirs(self.marks)
+        self.voiced0 = self.voiced()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def sound(self, g):
+        return os.path.join(self.project, f'tp-sound-{g}.js')
+
+    def voiced(self):
+        src = open(os.path.join(self.project, 'tp-sound.js'), encoding='utf-8').read()
+        return json.loads(re.search(r'^window\.__tpVoiced = window\.__tpVoiced \|\| (.*);$', src, re.M).group(1))
+
+    def files(self):
+        out = {}
+        for g in self.clips:
+            src = open(self.sound(g), encoding='utf-8').read()
+            out[g] = dict(re.findall(r'^  c\[(".*?")\] = \{ b: "(.*)", ms: \d+', src, re.M))
+            out[g] = {json.loads(k): v for k, v in out[g].items()}
+            out[g + ' header'] = re.search(r'\((\w+)\), (\d+) clips', src).group(2)
+        return out
+
+    def mark(self, key, verdict, note='', listed=False):
+        """a mark as the page saves it, exported as the database lists it (listed) or as its data in a file named by its id"""
+        c = next(x for x in self.before if x['key'] == key)
+        data = {'verdict': verdict, 'note': note, 'grade': c['grade'], 'key': key, 'text': c['text'], 'at': '2026-12-03T15:57:18.549Z'}
+        doc = {'id': c['id'], 'data': data, 'version': 1, 'updatedAt': '2026-12-03T15:57:18.549Z'} if listed else data
+        write(os.path.join(self.marks, c['id'] + '.json'), json.dumps(doc, ensure_ascii=False))
+
+    def marks_py(self, *args, code=0):
+        out = subprocess.run([sys.executable, os.path.join(self.tmp, 'tools', 'audio', 'marks.py'), self.marks, '--page', self.page,
+                              '--inventory', self.inv, *args], capture_output=True, text=True)
+        self.assertEqual(out.returncode, code, out.stdout + out.stderr)
+        return out.stdout
+
+    def test_a_held_clip_marked_ok_enters_every_grade_that_asks_for_it(self):
+        self.mark('w:che tĩ', 'ok')
+        before = self.files()
+        said = self.marks_py()
+        self.assertIn('enters the app: w:che tĩ (' + review.key_id('w:che tĩ') + ', held, «Suena bien»): into tp-sound-g1.js, tp-sound-pre.js', said)
+        self.assertIn('dry run', said)
+        self.assertEqual(self.files(), before)
+        self.assertEqual(read_json(self.page), self.before)
+        self.assertIn('1 marks still to apply: w:che tĩ', self.marks_py('--check', code=1))
+        said = self.marks_py('--apply')
+        self.assertIn('0 marks still to apply', self.marks_py('--check'))
+        after = self.files()
+        for g in ('pre', 'g1'):
+            self.assertEqual(after[g]['w:che tĩ'], 'Q0hFVEk=')
+            self.assertEqual(int(after[g + ' header']), len(self.clips[g]) + 1)
+            self.assertEqual({k: v for k, v in after[g].items() if k != 'w:che tĩ'}, before[g])
+        # the boards can count on it: the index has it, and so it gets a speaker
+        self.assertEqual(self.voiced(), dict(self.voiced0, **{'w:che tĩ': 1}))
+        page = read_json(self.page)
+        got = [c for c in page if c['key'] == 'w:che tĩ']
+        self.assertEqual([(c['status'], c['id'], c['b64']) for c in got], [('app', review.key_id('w:che tĩ'), 'Q0hFVEk=')])
+        # held first, then the rest in the order they had
+        self.assertEqual([c['key'] for c in page], ['w:jasy', 'w:che tĩ', 'w:pira', 'w:kururu', 'w:tesa', 'w:tesa#antes'])
+        # applied twice, nothing more happens
+        self.marks_py('--apply')
+        self.assertEqual(self.files(), after)
+
+    def test_an_app_clip_marked_bad_is_held_in_every_file(self):
+        self.mark('w:pira', 'bad', note='suena «bira»', listed=True)
+        said = self.marks_py('--apply')
+        self.assertIn('held: w:pira', said)
+        self.assertIn('(note: «suena «bira»»)', said)
+        after = self.files()
+        self.assertNotIn('w:pira', after['pre'])
+        self.assertNotIn('w:pira', after['g1'])
+        self.assertEqual((after['pre header'], after['g1 header']), ('1', '1'))
+        self.assertNotIn('w:pira', self.voiced())
+        c = next(x for x in read_json(self.page) if x['key'] == 'w:pira')
+        self.assertEqual((c['status'], c['why'], c['id']), ('held', ['marked_bad'], review.key_id('w:pira')))
+
+    def test_an_alternate_marked_ok_is_only_reported(self):
+        self.mark('w:tesa#antes', 'ok', listed=True)
+        before = self.files()
+        said = self.marks_py('--apply')
+        self.assertIn('an alternate marked «Suena bien», not installed', said)
+        self.assertEqual(self.files(), before)
+        self.assertEqual(read_json(self.page), self.before)
+
+    def test_a_mark_whose_entry_is_gone_or_another_is_reported(self):
+        write(os.path.join(self.marks, 'c00000000.json'), json.dumps({'verdict': 'ok', 'key': 'w:mbeju', 'text': 'mbeju'}))
+        write(os.path.join(self.marks, 'x.json'), json.dumps({'id': review.key_id('w:jasy'), 'data': {'verdict': 'ok', 'key': 'w:jasy#3'}}))
+        said = self.marks_py('--apply')
+        self.assertIn('not found: c00000000 (w:mbeju, ok): no entry of the listening page has this id', said)
+        self.assertIn('the entry with this id is w:jasy, the mark says w:jasy#3', said)
+        self.assertEqual(read_json(self.page), self.before)
+
+    def test_the_other_marks_change_nothing(self):
+        # a held clip marked bad stays held (today's eleven «Suena mal»), an app clip marked ok stays, a mark taken back
+        self.mark('w:jasy', 'bad')
+        self.mark('w:kururu', 'ok')
+        self.mark('w:tesa', '')
+        before = self.files()
+        said = self.marks_py('--apply')
+        self.assertIn('no change (held, «Suena mal»): 1: w:jasy', said)
+        self.assertIn('no change (app, «Suena bien»): 1: w:kururu', said)
+        self.assertIn('no change (app, no verdict): 1: w:tesa', said)
+        self.assertEqual(self.files(), before)
+        self.assertEqual(read_json(self.page), self.before)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

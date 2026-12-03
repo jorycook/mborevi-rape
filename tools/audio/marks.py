@@ -1,0 +1,170 @@
+# Applies a listener's marks to the app. On the listening page (voces/voces.html) a person marks each clip «Suena bien»
+# (verdict ok) or «Suena mal» (bad), and the page says that the marks decide which clips enter the app. The page keeps
+# them in its database's «marks» collection, one document per clip, under the clip's id (review.py: an id names one
+# audio); exported as a list of that collection, one JSON file per mark, either the document as the database lists it
+# ({id, data: {verdict, note, grade, key, text, at}, version, updatedAt}) or its data alone, in a file named by its id.
+# This reads such a folder and the page's entries (voces/clips.json), and applies the page's rule:
+#   - a held clip marked «Suena bien» enters the app: its clip is added to the sound file of every grade whose lessons
+#     ask for its key (the inventory, tools/audio/inventory.js), as merge_clips.py adds a clip, and voiced.js writes
+#     the index of the clips again, so the boards give its word a speaker; its entry's status becomes «app», and its id
+#     stays (it is the same audio);
+#   - a clip of the app marked «Suena mal» is held: it is taken out of every sound file, as swap_clips.py --hold takes
+#     a clip out, so the boards show its word written, without a speaker; its entry's status becomes «held», and its why
+#     says that a listener marked it «Suena mal» (marked_bad);
+#   - an alternate marked «Suena bien» is reported, not installed: which take replaces the app's is a re-take's choice
+#     (swap_clips.py, merge_review.py);
+#   - a mark whose entry is not on the page, or whose entry has another key than the mark says, is reported;
+#   - the others change nothing: a held clip marked «Suena mal» stays held, a clip of the app marked «Suena bien» stays
+#     in it, a mark taken back (no verdict) counts as none.
+# A note is shown with its mark. It runs dry: it says what it would do. With --apply it writes the sound files, the
+# index and the page; with --check it fails (exit code 1) when a mark is still to be applied.
+# Usage: python3 tools/audio/marks.py MARKS_DIR [--page voces/clips.json] [--inventory inventory.json] [--apply|--check]
+import argparse, glob, io, json, os, re, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROJECT = os.path.join(HERE, '..', '..', 'project')
+LINE = re.compile(r'^  c\[(".*?")\] = \{ b: "(.*)", ms: \d+, kind: "synthetic" \};$', re.M)
+BAD = 'marked_bad'   # the why of a clip a listener marked «Suena mal» (the page says it)
+
+
+def read_marks(folder):
+    """{id: {verdict, note, key, …}} from a folder of exported marks (either form above; a file may also hold a list)"""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(folder, '*.json'))):
+        doc = json.load(open(path, encoding='utf-8'))
+        for d in doc if isinstance(doc, list) else [doc]:
+            if isinstance(d.get('data'), dict):
+                mid, data = d.get('id') or os.path.splitext(os.path.basename(path))[0], d['data']
+            else:
+                mid, data = os.path.splitext(os.path.basename(path))[0], d
+            out[mid] = dict(data, file=os.path.basename(path))
+    return out
+
+
+def sound_files(project=PROJECT):
+    """{grade: {key: b64}} of the project's sound files"""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(project, 'tp-sound-*.js'))):
+        g = os.path.basename(f)[len('tp-sound-'):-len('.js')]
+        out[g] = {json.loads(m.group(1)): m.group(2) for m in LINE.finditer(io.open(f, encoding='utf-8').read())}
+    return out
+
+
+def plan(marks, page, asked, sounds):
+    """what the marks do: {'enter': [(entry, mark, grades)], 'hold': [(entry, mark, grades)], 'alt_ok': [...],
+    'not_found': [(id, mark, why)], 'same': [(entry, mark)]}"""
+    by_id = {c['id']: c for c in page}
+    out = {'enter': [], 'hold': [], 'alt_ok': [], 'not_found': [], 'same': []}
+    for mid, m in sorted(marks.items(), key=lambda x: (x[1].get('at') or '', x[0])):
+        c = by_id.get(mid)
+        verdict = m.get('verdict') or ''
+        if c is None:
+            out['not_found'].append((mid, m, 'no entry of the listening page has this id'))
+            continue
+        if m.get('key') and m['key'] != c['key']:
+            out['not_found'].append((mid, m, f"the entry with this id is {c['key']}, the mark says {m['key']}"))
+            continue
+        if verdict == 'ok' and c['status'] == 'held':
+            grades = sorted({x['grade'] for x in asked if x['key'] == c['key'] and x['grade'] in sounds})
+            out['enter'].append((c, m, grades))
+        elif verdict == 'bad' and c['status'] == 'app':
+            out['hold'].append((c, m, sorted(g for g, keys in sounds.items() if c['key'] in keys)))
+        elif verdict == 'ok' and c['status'] == 'alt':
+            out['alt_ok'].append((c, m))
+        else:
+            out['same'].append((c, m))
+    return out
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    sys.stdout.write(''.join('  ' + x + '\n' for x in r.stdout.splitlines()))
+    if r.returncode:
+        sys.exit(f"{' '.join(cmd[1:2])} failed: {r.stderr.strip()}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Apply the listening page's marks: «Suena bien» enters the app, «Suena mal» "
+                                 "is held.")
+    ap.add_argument('marks', help='a folder of exported marks, one JSON file per mark')
+    ap.add_argument('--page', default=os.path.join(HERE, '..', '..', 'voces', 'clips.json'))
+    ap.add_argument('--inventory', help="the inventory (inventory.js's output; by default inventory.js is run)")
+    ap.add_argument('--apply', action='store_true', help='write the sound files, the index and the page')
+    ap.add_argument('--check', action='store_true', help='fail when a mark is still to be applied (writes nothing)')
+    a = ap.parse_args()
+    if a.apply and a.check:
+        ap.error('--check writes nothing: use it without --apply')
+    marks = read_marks(a.marks)
+    page = json.load(open(a.page, encoding='utf-8'))
+    asked = json.load(open(a.inventory, encoding='utf-8')) if a.inventory else json.loads(subprocess.run(
+        ['node', os.path.join(HERE, 'inventory.js')], capture_output=True, check=True, text=True).stdout)
+    sounds = sound_files()
+    p = plan(marks, page, asked, sounds)
+    print(f'{len(marks)} marks ({sum(1 for m in marks.values() if m.get("verdict") == "ok")} «Suena bien», '
+          f'{sum(1 for m in marks.values() if m.get("verdict") == "bad")} «Suena mal»), {len(page)} entries on the page')
+    note = lambda m: f' (note: «{m["note"]}»)' if m.get('note') else ''
+    for c, m, grades in p['enter']:
+        files = [f'tp-sound-{g}.js' for g in grades]
+        print(f"enters the app: {c['key']} ({c['id']}, held, «Suena bien»){note(m)}: into {', '.join(files) or 'no sound file: no lesson asks for it'}")
+    for c, m, grades in p['hold']:
+        print(f"held: {c['key']} ({c['id']}, in the app, «Suena mal»){note(m)}: out of {', '.join(f'tp-sound-{g}.js' for g in grades)}")
+    for c, m in p['alt_ok']:
+        print(f"an alternate marked «Suena bien», not installed (a re-take chooses the app's take): {c['key']} ({c['id']}){note(m)}")
+    for mid, m, why in p['not_found']:
+        print(f"not found: {mid} ({m.get('key', '?')}, {m.get('verdict') or 'no verdict'}): {why}")
+    same = {}
+    for c, m in p['same']:
+        same.setdefault((c['status'], m.get('verdict') or ''), []).append(c['key'])
+    for (status, verdict), keys in sorted(same.items()):
+        print(f"no change ({status}, {'«Suena bien»' if verdict == 'ok' else '«Suena mal»' if verdict == 'bad' else 'no verdict'}): "
+              f"{len(keys)}: {', '.join(keys)}")
+    unplaced = [c['key'] for c, m, grades in p['enter'] if not grades]
+    clash = [(c['key'], g) for c, m, grades in p['enter'] for g in grades if c['key'] in sounds[g] and sounds[g][c['key']] != c['b64']]
+    if clash:
+        sys.exit('a sound file already has another clip of the key: ' + ', '.join(f'{k} in tp-sound-{g}.js' for k, g in clash))
+    pending = [c for c, m, grades in p['enter'] if grades] + [c for c, m, grades in p['hold']]
+    if a.check:
+        print(f'{len(pending)} marks still to apply' + (': ' + ', '.join(c['key'] for c in pending) if pending else ''))
+        sys.exit(1 if pending else 0)
+    if not a.apply:
+        print('dry run: nothing written (--apply writes)')
+        return
+    # the clips entering the app, as merge_clips.py adds them (each grade's file, then voiced.js)
+    adding = {}
+    for c, m, grades in p['enter']:
+        for g in grades:
+            if c['key'] not in sounds[g]:
+                adding.setdefault(g, []).append(c)
+    with tempfile.TemporaryDirectory() as d:
+        for g, cs in sorted(adding.items()):
+            lines = ['(function () {', '  var c = window.__tpClips = window.__tpClips || {};']
+            lines += [f'  c[{json.dumps(c["key"], ensure_ascii=False)}] = {{ b: "{c["b64"]}", ms: {c["ms"]}, kind: "synthetic" }};' for c in cs]
+            io.open(os.path.join(d, f'tp-sound-{g}.js'), 'w', encoding='utf-8').write('\n'.join(lines + ['})();']) + '\n')
+            run([sys.executable, os.path.join(HERE, 'merge_clips.py'), d, PROJECT, g])
+        held = sorted({c['key'] for c, m, grades in p['hold'] if grades})
+        if held:
+            json.dump(held, open(os.path.join(d, 'hold.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+            run([sys.executable, os.path.join(HERE, 'swap_clips.py'), PROJECT, '--hold', os.path.join(d, 'hold.json')])
+    entering = {c['id'] for c, m, grades in p['enter'] if grades}
+    holding = {c['id'] for c, m, grades in p['hold']}
+    for c in page:
+        if c['id'] in entering:
+            c['status'] = 'app'
+        elif c['id'] in holding:
+            c['status'] = 'held'
+            c['why'] = [w for w in c.get('why', []) if w != BAD] + [BAD]
+    page.sort(key=lambda c: c['status'] != 'held')   # stable: the held clips first, as the page lists them
+    json.dump(page, open(a.page, 'w', encoding='utf-8'), ensure_ascii=False)
+    after = sound_files()
+    for c, m, grades in p['enter']:
+        for g in grades:
+            assert after[g].get(c['key']) == c['b64'], (c['key'], g)
+    for c, m, grades in p['hold']:
+        assert not any(c['key'] in keys for keys in after.values()), c['key']
+    print(f"written: {len(entering)} into the app, {len(holding)} held; the page has {sum(1 for c in page if c['status'] == 'app')} "
+          f"in the app, {sum(1 for c in page if c['status'] == 'held')} held, {sum(1 for c in page if c['status'] == 'alt')} alternates"
+          + (f"; not installed (no lesson asks for it): {', '.join(unplaced)}" if unplaced else ''))
+
+
+if __name__ == '__main__':
+    main()
