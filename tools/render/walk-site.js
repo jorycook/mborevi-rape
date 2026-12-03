@@ -1,4 +1,7 @@
 // Drives the App board like a child would (SITE=1: through the site's start page, index.html) and screenshots the states the standalone boards never show.
+// Through the site it then plays 2.º grado's unit 6 too: from 2.º grado with units 1 to 5 lit (kept on the device),
+// tonight's night, the poem's: the first game with its text card after the words, the rhyme game, the poem said with
+// its hidden word.
 const { chromium } = require('playwright');
 const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ? '/render/site-' : '/render/walk-');
 // It exits with code 1 when the walk stopped (or could not start) or the page threw an error, so that a script or a CI
@@ -10,6 +13,37 @@ const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ?
   const shot = async (name) => { await p.screenshot({ path: OUT + name + '.png' }); log.push('shot ' + name); };
   const click = async (role, name, opts) => { const el = p.getByRole(role, { name }).first(); await el.click(opts); await wait(650); };
   const visible = async (role, name) => (await p.getByRole(role, { name }).count()) > 0 && p.getByRole(role, { name }).first().isVisible();
+  /* a game of pictures (Pick, its rhyme game) answered round by round, each picture in turn until the right one (a
+     screenshot of the second round's first answer, when named) */
+  const pickAll = async (opts, feedback) => {
+    for (let round = 0; round < 12 && !(await visible('link', /Seguir/)); round++) {
+      /* a round answered right (the first try may have been) gives way to the next one, or to the end card, after
+         «Iporãite!» or the word itself: wait for a picture that can be tapped again */
+      await p.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => /^Dibujo:/.test(x.getAttribute('aria-label') || '') && x.getAttribute('aria-disabled') !== 'true')
+        || [...document.querySelectorAll('a')].some((x) => /Seguir/.test(x.textContent)), null, { timeout: 8000 }).catch(() => {});
+      const n = await opts.count();
+      for (let k = 0; k < n; k++) {
+        if (await visible('link', /Seguir/)) break;
+        const o = opts.nth(k);
+        if ((await o.getAttribute('aria-disabled')) === 'true') continue;
+        await o.click(); await wait(300);
+        if (round === 1 && k === 0 && feedback) await shot(feedback);
+        if ((await p.getByText(/Iporãite!/).count()) > 0) { await wait(1300); break; }
+      }
+    }
+  };
+  /* the speaking game line by line: the microphone where the child says one (a tap, then «Terminé»), then «Upéi»
+     (named(i, when): a screenshot of line i as it comes in, 'in', or once said, 'said') */
+  const sayAll = async (named) => {
+    for (let i = 0; i < 10; i++) {
+      if (await visible('link', /Seguir/)) break;
+      if (named(i, 'in')) await shot(named(i, 'in'));
+      if (await visible('button', /Empezar a decirlo|Decirlo otra vez/)) await click('button', /Empezar a decirlo/);
+      if (await visible('button', /Terminé de decirlo/)) await click('button', /Terminé de decirlo/);
+      if (named(i, 'said')) await shot(named(i, 'said'));
+      await click('link', /Upéi/);
+    }
+  };
   try {
     b = await chromium.launch();
     p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
@@ -36,33 +70,13 @@ const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ?
     const opts = p.getByRole('button', { name: /^Dibujo:/ });
     await opts.nth(0).click(); await wait(250);
     await shot('05-pick-first-try');
-    for (let round = 0; round < 12 && !(await visible('link', /Seguir/)); round++) {
-      /* a round answered right (the first try may have been) gives way to the next one, or to the end card, after
-         «Iporãite!» or the word itself: wait for a picture that can be tapped again */
-      await p.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => /^Dibujo:/.test(x.getAttribute('aria-label') || '') && x.getAttribute('aria-disabled') !== 'true')
-        || [...document.querySelectorAll('a')].some((x) => /Seguir/.test(x.textContent)), null, { timeout: 8000 }).catch(() => {});
-      const n = await opts.count();
-      for (let k = 0; k < n; k++) {
-        if (await visible('link', /Seguir/)) break;
-        const o = opts.nth(k);
-        if ((await o.getAttribute('aria-disabled')) === 'true') continue;
-        await o.click(); await wait(300);
-        if (round === 1 && k === 0) await shot('06-pick-feedback');
-        if ((await p.getByText(/Iporãite!/).count()) > 0) { await wait(1300); break; }
-      }
-    }
+    await pickAll(opts, '06-pick-feedback');
     await shot('07-pick-done');
     await click('link', /Seguir/);
     await click('link', /^Jaha!/);
     await shot('08-third-game');
     // Say: say each phrase, then go on
-    for (let i = 0; i < 10; i++) {
-      if (await visible('link', /Seguir/)) break;
-      if (await visible('button', /Empezar a decirlo|Decirlo otra vez/)) await click('button', /Empezar a decirlo/);
-      if (await visible('button', /Terminé de decirlo/)) await click('button', /Terminé de decirlo/);
-      if (i === 0) await shot('09-say-heard');
-      await click('link', /Upéi/);
-    }
+    await sayAll((i, when) => (i === 0 && when === 'said' ? '09-say-heard' : ''));
     await shot('10-say-done');
     await click('link', /Seguir/);
     await wait(1800);
@@ -74,6 +88,32 @@ const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ?
     await p.evaluate(() => { document.querySelectorAll('*').forEach((el) => { const s = getComputedStyle(el); if (s.overflowY === 'auto' && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; }); });
     await wait(400);
     await shot('12-grownups-voice');
+    if (process.env.SITE) {
+      // 2.º grado's unit 6, its first night (the poem's), from the path with units 1 to 5 lit, kept on the device
+      await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g2', 'L2', C.sessions('g2').findIndex((s) => s.unit === 6)); st.home = 'g2'; C.store(st); });
+      await p.reload({ waitUntil: 'networkidle' }); await wait(1200);
+      await shot('13-unit6-path');
+      await click('link', /¡Vamos!/);
+      await click('link', /^Jaha!/);
+      // Meet: the words, then the text card (the whole poem), then its end
+      for (let i = 0; i < 16 && !(await p.locator('#frame button[aria-labelledby]').count()); i++) await click('button', /Upéi/);
+      await shot('14-unit6-text-card');
+      for (let i = 0; i < 4 && !(await visible('link', /Al juego que sigue/)); i++) await click('button', /Upéi/);
+      await click('link', /Al juego que sigue/);
+      // the rhyme game: every round answered
+      await click('link', /^Jaha!/);
+      await shot('15-unit6-rhyme');
+      await pickAll(p.getByRole('button', { name: /^Dibujo:/ }), '16-unit6-rhyme-right');
+      await shot('17-unit6-rhyme-done');
+      await click('link', /Seguir/);
+      // the poem said in turns, the child's lines with their last word hidden, then written in
+      await click('link', /^Jaha!/);
+      await sayAll((i, when) => (i === 1 ? (when === 'in' ? '18-unit6-hidden-word' : '19-unit6-written-in') : ''));
+      await shot('20-unit6-say-done');
+      await click('link', /Seguir/);
+      await wait(1800);
+      await shot('21-unit6-night-done');
+    }
   } catch (e) {
     log.push('stopped: ' + String(e).split('\n')[0].slice(0, 300));
     if (p) await shot('zz-stopped').catch(() => {});

@@ -1,9 +1,10 @@
 # The checks, on every push (main's too) and every pull request, and on demand: the app's logic in Node (every
-# tests/test-*.js but test-clips.js, which has its own step), the voice check's tests, then a browser: every voice clip
-# decoded, and a night played through the site's start page. Canvas parity cannot run here (the canvas's runtime is not
-# in the repository). tools/render/site-checks.js (about twenty minutes) runs on demand: Actions, «CI», «Run
-# workflow», with it ticked. GitHub Pages publishes the site from the branch itself («Deploy from a branch»), not from
-# this workflow, so a check that fails never keeps the site from going live.
+# tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the new
+# screens of 2.º grado's unit 6), the voice check's tests, then a browser: every voice clip decoded, and two nights
+# played through the site's start page (1.º grado's first, and the first of 2.º grado's unit 6). Canvas parity cannot
+# run here (the canvas's runtime is not in the repository). tools/render/site-checks.js (about twenty minutes) runs on
+# demand: Actions, «CI», «Run workflow», with it ticked. GitHub Pages publishes the site from the branch itself («Deploy
+# from a branch»), not from this workflow, so a check that fails never keeps the site from going live.
 name: CI
 
 on:
@@ -53,6 +54,15 @@ jobs:
           done
           node tests/flow-test2.js
           for board in project/*.dc.html; do node tests/runlogic.js "$board"; done
+          # 2.º grado's unit 6, each board showing the step asked for (TP_SAMPLE: tpCourse.sampleOf) instead of its own
+          # sample: the rhyme game, the poem's hidden word, the tongue twister (with the voice off), the song, the first
+          # game on the poem's night (its text card follows the words) and the big star that asks about the texts
+          TP_SAMPLE='{"id":"g2u06n1","game":"rhyme","track":"L2"}' node tests/runlogic.js project/Pick.dc.html
+          TP_SAMPLE='{"id":"g2u06n1","game":"say","track":"L2"}' node tests/runlogic.js project/Say.dc.html
+          TP_SAMPLE='{"id":"g2u06n2","game":"twister","track":"L1","voice":false}' node tests/runlogic.js project/Say.dc.html
+          TP_SAMPLE='{"id":"g2u06n3","game":"song","track":"BI"}' node tests/runlogic.js project/Say.dc.html
+          TP_SAMPLE='{"id":"g2u06n1","track":"L2"}' node tests/runlogic.js project/Meet.dc.html
+          TP_SAMPLE='{"id":"g2u06c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
 
       - name: The voice check (no models needed)
         run: python3 tools/audio/test_make_sound.py
@@ -65,7 +75,7 @@ jobs:
       - name: Every voice clip decodes
         run: node tests/test-clips.js
 
-      - name: A night played through the site's start page (walk-site.js exits 1 on a stop or a page error)
+      - name: Two nights played through the site's start page (walk-site.js exits 1 on a stop or a page error)
         run: |
           python3 -m http.server 8766 --bind 127.0.0.1 > /dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8766/index.html > /dev/null && break; sleep 1; done
