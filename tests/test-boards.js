@@ -84,6 +84,28 @@ if (!fs.readdirSync('.').some((f) => /^(LICEN[CS]E|COPYING)/i.test(f))) {
   const said = [...fs.readFileSync('project/Grownups.dc.html', 'utf8').matchAll(/>\s*(Las canciones y los trabalenguas[^<]*?)\s*</g)].map((m) => m[1].replace(/\s+/g, ' '));
   if (said.length !== 1 || said[0] !== LINE) problems.push('Grownups.dc.html\'s line on the songs and tongue twisters is not the settled one: ' + (said.length ? said.map((t) => '«' + t + '»').join(', ') : 'none'));
 }
+/* The rhyme game's end card (2.º grado unit 6) draws its line, «¡Muy bien! 4 de 4 a la primera.», at 15 px: unit 6's
+   small text was raised from 14 px (9.3 px on a 360×560 phone), and the card has room. The size the template gives
+   that line, as the board's logic fills it in once the rhyme game is over */
+{
+  global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
+  ['tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
+  const C = window.tpCourse;
+  const src = fs.readFileSync('project/Pick.dc.html', 'utf8');
+  const Pick = new Function(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(src)[1] + '\nreturn Component;')();
+  const at = src.indexOf('{{ scoreLine }}');
+  const open = at < 0 || src.indexOf('{{ scoreLine }}', at + 1) >= 0 ? '' : src.slice(src.lastIndexOf('<', at), at);
+  const size = (/font-size: ([^;"]+)/.exec(open) || [])[1] || '';
+  const st = C.sample('g2', 'L2', C.sessions('g2').findIndex((x) => x.id === 'g2u06n1'));
+  Object.assign(st, { home: 'g2', cur: 'g2u06n1', game: 'rhyme' });
+  const pick = new Pick({ app: C.view(st) });
+  pick.state = Object.assign({}, pick.state, { finished: true });
+  const v = pick.renderVals();
+  const drawn = size.replace(/\{\{ (\w+) \}\}/g, (m, k) => String(v[k]));
+  if (!v.finished || !/^¡Muy bien! \d+ de \d+ a la primera\.$/.test(v.scoreLine || '')) problems.push('Pick.dc.html: the rhyme game played to its end shows no end card with its line («' + v.scoreLine + '»)');
+  if (!open) problems.push('Pick.dc.html: the end card\'s line ({{ scoreLine }}) is not in the template once');
+  else if (drawn !== '15px') problems.push('Pick.dc.html: the rhyme game\'s end card draws its line at ' + (drawn || 'no size') + ' (font-size: ' + size + '), not 15px');
+}
 console.log(listed.length + ' boards asked for at once; App shows ' + want.length);
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
