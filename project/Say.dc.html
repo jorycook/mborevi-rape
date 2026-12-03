@@ -89,7 +89,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 <sc-if value="{{ cloze.on }}" hint-placeholder-val="{{ false }}">
 <div style="margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ item.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ item.size }}; line-height: 1.15; transition: background 300ms ease">
-<div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ cloze.srGn }}</span> <span>{{ cloze.srEs }}</span> <span lang="gn">{{ cloze.srAfter }}</span></div>
+<div lang="gn" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ cloze.srGn }}</div>
+<div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ cloze.srEs }}</div>
+<div lang="gn" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ cloze.srAfter }}</div>
 <div aria-hidden="true" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 8px; row-gap: 6px">
 <sc-if value="{{ cloze.hasBefore }}" hint-placeholder-val="{{ true }}"><span lang="gn">{{ cloze.before }}</span></sc-if>
 <span style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap">
@@ -148,7 +150,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8"><span lang="gn">{{ beat.kickGn }}</span>{{ beat.kick }}</div>
 <sc-for list="{{ beat.rows }}" as="row" hint-placeholder-count="2">
 <div role="group" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span>{{ row.whoSr }}</span> <span lang="gn">{{ row.sr }}</span><span>{{ row.srEs }}</span></div>
+<div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ row.whoSr }}</div>
+<div lang="gn" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ row.sr }}</div>
+<div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ row.srEs }}</div>
 <div aria-hidden="true" style="width: 100%; box-sizing: border-box; padding-bottom: {{ row.dotRoom }}; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 8px; row-gap: 10px">
 <sc-if value="{{ row.his }}" hint-placeholder-val="{{ false }}">
 <svg viewBox="0 0 100 100" width="{{ row.chipN }}" height="{{ row.chipN }}" style="flex-shrink: 0; border-radius: 50%; background: #EDE6FF; border: 2px solid #3B2418; box-sizing: border-box">
@@ -893,12 +897,14 @@ const go = finished || can();
 const filled = finished ? ROUNDS - 1 : r - 1;
 const first = lines[modelRows[0]] || { gn: '', es: '' };
 const off = this.offBeat();
+/* the sky keeps clear of the microphone's label and hint too, which stand lower than in the say game */
+const clear = C.SKY_CLEAR.concat([song ? [16, 500, 374, 660] : [16, 600, 374, 740]]);
 /* what the close button does, which the phone's Back does too: a run stops; a game that is over keeps its star */
 this.leave = () => { this.halt(); if (finished) act.finish(mode); else act.go('Tonight'); };
 return Object.assign(off, {
 mode,
 title: { gn: C.GAMES[mode].gn, es: C.GAMES[mode].es },
-field: C.starfield('say', 390, 40, 760, 46, C.SKY_CLEAR),
+field: C.starfield('say', 390, 40, 760, 46, clear),
 dots: [0, 1, 2].map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Ronda ' + (r + 1) + ' de ' + ROUNDS,
 playing: !finished, finished,
