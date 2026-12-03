@@ -53,8 +53,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
 <a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
-<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Ere Mborevi'i ndive</div>
-<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">Decilo en voz alta con Mborevi'i</div>
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ title.gn }}</div>
+<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ title.es }}</div>
 </div>
 <div role="img" aria-label="{{ dotsAria }}" style="display: flex; gap: 5px; flex-shrink: 0">
 <sc-for list="{{ dots }}" as="d" hint-placeholder-count="3">
@@ -63,7 +63,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </div>
 
-<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ sayCard }}" hint-placeholder-val="{{ true }}">
 <div style="flex-grow: {{ lay.drop }}"></div>
 <div style="position: relative; margin-top: 14px; margin-bottom: {{ lay.below }}; box-sizing: border-box; padding: 18px 16px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; flex-shrink: 0">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: {{ item.anim }}">
@@ -84,7 +84,35 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ item.byOther }}" hint-placeholder-val="{{ false }}">
 <div style="font-size: 15px; font-weight: 800; color: #5C4E86; line-height: 1.2">{{ item.label }}</div>
 </sc-if>
+<sc-if value="{{ item.plain }}" hint-placeholder-val="{{ true }}">
 <div lang="gn" style="margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ item.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ item.size }}; line-height: 1.15; transition: background 300ms ease">{{ item.gn }}</div>
+</sc-if>
+<sc-if value="{{ cloze.on }}" hint-placeholder-val="{{ false }}">
+<div style="margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ item.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ item.size }}; line-height: 1.15; transition: background 300ms ease">
+<div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ cloze.srGn }}</span> <span>{{ cloze.srEs }}</span> <span lang="gn">{{ cloze.srAfter }}</span></div>
+<div aria-hidden="true" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 8px; row-gap: 6px">
+<sc-if value="{{ cloze.hasBefore }}" hint-placeholder-val="{{ true }}"><span lang="gn">{{ cloze.before }}</span></sc-if>
+<span style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap">
+<span style="width: 56px; height: 56px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 2px solid #E4DCF2; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg viewBox="0 0 100 100" width="46" height="46">
+<path d="{{ cloze.pic.f0.d }}" fill="{{ cloze.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ cloze.pic.rule }}"/>
+<path d="{{ cloze.pic.f1.d }}" fill="{{ cloze.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cloze.pic.f2.d }}" fill="{{ cloze.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cloze.pic.f3.d }}" fill="{{ cloze.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cloze.pic.f4.d }}" fill="{{ cloze.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cloze.pic.f5.d }}" fill="{{ cloze.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cloze.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ cloze.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ cloze.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ cloze.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ cloze.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</span>
+<span lang="gn"><span style="display: inline-block; padding: 0 4px; border-radius: 6px 6px 0 0; border-bottom: 4px solid #2A1B3D; background: {{ cloze.bg }}"><span style="visibility: {{ cloze.vis }}">{{ cloze.word }}</span></span>{{ cloze.post }}</span>
+</span>
+<sc-if value="{{ cloze.hasAfter }}" hint-placeholder-val="{{ false }}"><span lang="gn">{{ cloze.after }}</span></sc-if>
+</div>
+</div>
+</sc-if>
 <div style="font-size: 16px; font-weight: 800; color: #5C4E86; line-height: 1.3">{{ item.es }}</div>
 <button type="button" onClick="{{ listen }}" aria-label="{{ item.listenAria }}" aria-hidden="{{ ear.hidden }}" tabindex="{{ ear.tab }}" style="visibility: {{ ear.vis }}; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
@@ -115,12 +143,79 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </sc-if>
 
+<sc-if value="{{ beat.on }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; padding: 14px 12px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; flex-shrink: 0">
+<div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8"><span lang="gn">{{ beat.kickGn }}</span>{{ beat.kick }}</div>
+<sc-for list="{{ beat.rows }}" as="row" hint-placeholder-count="2">
+<div role="group" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span>{{ row.whoSr }}</span> <span lang="gn">{{ row.sr }}</span><span>{{ row.srEs }}</span></div>
+<div aria-hidden="true" style="width: 100%; box-sizing: border-box; padding-bottom: {{ row.dotRoom }}; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 8px; row-gap: 10px">
+<sc-if value="{{ row.his }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 100 100" width="{{ row.chipN }}" height="{{ row.chipN }}" style="flex-shrink: 0; border-radius: 50%; background: #EDE6FF; border: 2px solid #3B2418; box-sizing: border-box">
+<path d="{{ face.f0.d }}" fill="{{ face.f0.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round" fill-rule="{{ face.rule }}"/>
+<path d="{{ face.f1.d }}" fill="{{ face.f1.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.f2.d }}" fill="{{ face.f2.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.f3.d }}" fill="{{ face.f3.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.f4.d }}" fill="{{ face.f4.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.f5.d }}" fill="{{ face.f5.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ face.white }}" fill="#FFFFFF"/>
+<path d="{{ face.ink }}" fill="#2A1B3D"/>
+<path d="{{ face.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ face.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-if>
+<sc-if value="{{ row.nde }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="flex-shrink: 0; height: {{ row.chipPx }}; box-sizing: border-box; padding: 0 8px; border-radius: 14px; background: #FFD34E; border: 2px solid #3B2418; display: inline-flex; align-items: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 14px; font-weight: 800; line-height: 1; color: #2A1B3D">{{ you }}</span></sc-if>
+<sc-if value="{{ row.chips }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ row.words }}" as="wd" hint-placeholder-count="3">
+<span style="display: inline-flex; gap: 2px">
+<sc-for list="{{ wd.chips }}" as="ch" hint-placeholder-count="2">
+<span style="position: relative; height: 32px; box-sizing: border-box; padding: 0 2px; border-radius: 10px; border: 2px solid {{ ch.edge }}; background: {{ ch.bg }}; color: {{ ch.ink }}; display: inline-flex; align-items: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 20px; line-height: 1">{{ ch.t }}<sc-if value="{{ ch.stress }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 50%; bottom: -9px; width: 6px; height: 6px; margin-left: -3px; border-radius: 3px; background: #6B4FD8"></span></sc-if></span>
+</sc-for>
+</span>
+</sc-for>
+</sc-if>
+<sc-if value="{{ row.dim }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2; color: #5C4E86">{{ row.text }}</span></sc-if>
+</div>
+<sc-if value="{{ row.esOn }}" hint-placeholder-val="{{ false }}"><div style="min-height: 36px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #5C4E86; line-height: 1.3">{{ row.es }}</div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ beat.esOn }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 800; color: #5C4E86; line-height: 1.3">{{ beat.es }}</div></sc-if>
+<button type="button" onClick="{{ beat.listen }}" aria-label="{{ beat.listenAria }}" aria-hidden="{{ beat.ear.hidden }}" tabindex="{{ beat.ear.tab }}" style="visibility: {{ beat.ear.vis }}; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px">{{ beat.listenGn }}</span>
+<span style="font-size: 13px; font-weight: 800">{{ beat.listenEs }}</span>
+</button>
+</div>
+<sc-if value="{{ beat.tempoOn }}" hint-placeholder-val="{{ true }}">
+<div role="img" aria-label="{{ beat.tempoAria }}" style="position: relative; margin-top: 16px; display: flex; gap: 6px; flex-shrink: 0">
+<sc-for list="{{ beat.tempo }}" as="tp" hint-placeholder-count="3">
+<div style="flex: 1 1 0; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 4px 6px; border-radius: 14px; background: {{ tp.bg }}; color: {{ tp.ink }}; border: 2px solid {{ tp.edge }}; display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 13px; font-weight: 800; line-height: 1.2">
+<sc-if value="{{ tp.star }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true" style="flex-shrink: 0"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="5" stroke-linejoin="round"/></svg></sc-if>
+<span><span lang="gn">{{ tp.gn }}</span> · {{ tp.es }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div style="position: relative; margin-top: {{ beat.micTop }}; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0">
+<div style="position: relative; width: 112px; height: 112px; animation: {{ beat.micAnim }}">
+<sc-if value="{{ beat.live }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -10px; border-radius: 66px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
+<button type="button" onClick="{{ beat.tap }}" aria-label="{{ beat.aria }}" style="position: absolute; inset: 0; border-radius: 56px; background: {{ beat.bg }}; border: 4px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ beat.icon }}" hint-placeholder-val="{{ true }}"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M9 21h6"/></svg></sc-if>
+<sc-if value="{{ beat.counting }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 60px; line-height: 1; color: #2A1B3D">{{ beat.count }}</span></sc-if>
+</button>
+</div>
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1; text-align: center">{{ beat.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; color: #CFC6FF; text-align: center; max-width: 330px; line-height: 1.35">{{ beat.hint }}</div>
+</div>
+</sc-if>
+
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
 <svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
-<div style="font-size: 14px; font-weight: 700; color: #5C4E86">¡Practicaste en voz alta con Mborevi'i!</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ endLine }}</div>
+<sc-if value="{{ note.on }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">{{ note.text }}</div></sc-if>
 </div>
 </sc-if>
 
@@ -132,11 +227,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="padding: 6px 12px; border-radius: 16px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 17px; white-space: nowrap; animation: tp-pop 300ms ease-out">{{ bubble.text }}</div>
 </sc-if>
 </div>
-<div style="animation: tp-bob 2.6s ease-in-out infinite">
+<div style="animation: tp-bob {{ bob }} ease-in-out infinite">
 <dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="104" hint-size="104px,84px"></dc-import>
 </div>
 </div>
-<a href="Tonight.dc.html" onClick="{{ forward }}" ref="{{ doneRef }}" aria-disabled="{{ fwdOff }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; opacity: {{ fwdO }}">
+<a href="Tonight.dc.html" onClick="{{ forward }}" ref="{{ doneRef }}" aria-disabled="{{ fwdOff }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; opacity: {{ fwdO }}; animation: {{ fwdAnim }}">
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Upéi</span>
 <span style="font-size: 15px; font-weight: 800; color: #5C4E86">Siguiente</span>
@@ -149,6 +244,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 
 <div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div lang="gn" role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ reveal.sr }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -171,26 +267,79 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    until it has played or shows written instead, so that «Upéi» never turns off under the child's finger. The microphone is for trying it out loud: one tap, a chime, and Mborevi'i listens, which ends
    by itself (a tap ends it sooner) with a chime and «Iporãite!», said and written. Nothing is recorded or graded: the
    canvas grants no microphone and the app trusts the child. After the last line it becomes «Jaha!», with the star.
-   On its own (silent): 1.º grado, unit 6, night 2: asking for permission, and the teacher's answer. */
+   A child's line of a poem can hide its last word (a cloze, 2.º grado's poem: the planning guide's «¿cómo termina?»):
+   the word shows as its picture beside a blank as wide as the word, and the model does not play as the line comes in.
+   The child says the whole line into the microphone («¿Cómo termina? Decilo, y después escuchá.»); once the
+   microphone ends (by itself or at a tap), or on «Ehendu», the word is written into the blank and the model plays.
+   Here «Upéi» waits for the word written in, then for the model played to its end (no longer once no clip can play:
+   the line then shows whole in Mborevi'i's bubble). By ear the word is not hidden: the line plays as it comes in,
+   under the word's picture.
+   On a night with a text the game has two more modes (app.game), on a beat (C.beats: one tick on every beat, the
+   stressed syllable on the beat and the syllables before it just ahead, never a tick for each syllable). The voice
+   never sings and never plays inside a run: Mborevi'i says a line at the voice's own pace, the beat is ticks.
+   - The tongue twister ('twister'): its lines as syllable chips, every mb in magenta (one sound), a dot under each
+     stressed syllable; three rounds, one for each tempo (Mbeguekatu, Pya'e, Pya'eve: C.tempo, from the voice's own
+     pace to faster). The model plays by itself in the first round («Upéi» waits for it there, as above). A tap on the
+     microphone starts a run: 3, 2, 1 counted in the microphone, then the stress groups light one after the other on
+     the beat, yellow while they are said, then mint; at its end a chime, «Iporãite!» said and written with the tempo
+     it was said at, and the tempo's star. A tap during a run stops it, with no star; another tap runs it again.
+   - The song ('song'), a chant in turns (no melody yet, and the voice does not sing): the first round, the refrain,
+     its model, then the child's run; the second, call and response: one tap, then Mborevi'i's greetings, said at the
+     voice's own pace with the beat silent, each answered by the child's refrain on the beat after a short count-in;
+     the third, the turns swap: the child says the greetings as greetings are said, never chanted (Programa p. 53),
+     while Mborevi'i listens, and he answers with the refrain, said. With the voice off his turns are written in his
+     bubble, for as long as a grown-up takes to read them. A tap during a round stops it, with no star.
+   A run stops at a tap, «Upéi», Back and when the page is put aside: its ticks (the tune's handle), its lights and its
+   turns, every callback guarded by the run id. With reduced motion nothing waits for an animation: the lights and the
+   count-in are states. The end card says what the child did and, for grown-ups, what the voice does not do.
+   On its own (silent): 1.º grado, unit 6, night 2: asking for permission, and the teacher's answer (or the step a
+   test or a screenshot asks for: tpCourse.sampleOf). */
 /* who says a line that is not the child's own (the say lines' who in tp-grades.js) */
 const WHO = {
 mborevi: { label: "Mborevi'i dice:", pic: '' },
 "mbo'ehára": { label: 'La maestra dice:', pic: "mbo'ehára" },
 'irũ': { label: 'Tu amiga dice:', pic: 'irũ' }
 };
+/* the game's modes on a beat, each for the night's text of its kind: the tongue twister and the song */
+const BEAT = { twister: 1, song: 1 };
+const ROUNDS = 3;
+/* what the tongue twister's runs say once done, by tempo (C.TEXT_UI.tempo: slow, fast, faster) */
+const SAID_AT = ['¡Lo dijiste despacio!', '¡Lo dijiste rápido!', '¡Lo dijiste más rápido!'];
+/* the end card's note for grown-ups: what the voice does (it says the text once, at its own pace, and does not sing),
+   and what they can do at home */
+const NOTE = {
+twister: 'Para grandes: la voz lo dice una vez, a su ritmo; lo rápido lo hacen ustedes. Pregunten en casa por otro trabalenguas en guaraní.',
+song: "Para grandes: la voz sintética no canta, y esta canción todavía no tiene melodía: Mborevi'i dice sus partes y la app marca el ritmo de las de tu hija o tu hijo. Díganla juntos, por turnos, con los gestos; si quieren, invéntenle una melodía."
+};
+/* a chip of the text: as it is, lit (said now, on the beat, or a turn said whole), done (said in this run) and playing
+   (the model) */
+const CHIP = { off: ['#FFFFFF', '#E4DCF2'], now: ['#FFD34E', '#3B2418'], done: ['#B8F0E0', '#5FBFA3'], soft: ['#FFE7A3', '#E0BE5C'] };
+/* nothing under way on a beat */
+const IDLE = { phase: 'idle', count: 0, lit: -1, whole: false, playing: -1, talk: false, bubble: '', beatP: 0 };
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { i: 0, step: 'ready', said: false, voiced: false, finished: false, ok: '', nudge: '' };
+this.state = Object.assign({ i: 0, step: 'ready', said: false, voiced: false, finished: false, ok: '', nudge: '', reveal: '', r: 0, row: -1, stars: {}, praised: '', fwdNudge: '', status: '' }, IDLE);
 this.timers = [];
 this.mics = 0;
 this.moves = 0;
+this.runId = 0;
+this.turns = 0;
+this.tune = null;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); if (document.removeEventListener) document.removeEventListener('tpsound', this.onSound); }
+componentWillUnmount() { this.gone = true; this.halt(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); if (document.removeEventListener) { document.removeEventListener('tpsound', this.onSound); document.removeEventListener('visibilitychange', this.onHide); } }
 /* the phone's Back on the site (App) asks this screen what its close button would do; a sound file that arrives
-   while the board is open changes whether a line can be heard, so the board is drawn again */
-componentDidMount() { this.onBack(); this.autoPlay(); this.onSound = () => this.setState({}); document.addEventListener('tpsound', this.onSound); }
+   while the board is open changes whether a line can be heard, so the board is drawn again; a page put aside stops a
+   run (the sound stops its ticks too) */
+componentDidMount() {
+this.onBack();
+this.autoPlay();
+this.onSound = () => this.setState({});
+document.addEventListener('tpsound', this.onSound);
+this.onHide = () => { if (document.visibilityState === 'hidden' && this.state.phase !== 'idle') this.stopBeat(); };
+document.addEventListener('visibilitychange', this.onHide);
+}
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
 componentDidUpdate() {
@@ -211,14 +360,21 @@ if (!id || !this.listenNow) return;
 const listen = this.listenNow;
 this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
 const st = this.state;
-if (this.spoken === id && this.lineId === id && this.heardIn !== id && st.step === 'ready' && !st.finished) listen();
+if (this.spoken === id && this.lineId === id && this.heardIn !== id && st.step === 'ready' && st.phase === 'idle' && !st.finished) listen();
 }), 450));
 }
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
+const asked = C.sampleOf();
+if (asked) return asked;
 if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u06n2')); st.cur = 'g1u06n2'; st.done.g1u06n2 = { meet: 1, pick: 1 }; st.game = 'say'; this.sample = C.view(st); }
 return this.sample;
+}
+/* the mode, by the game opened: the tongue twister or the song on a night whose text is one, else the say game */
+modeOf(app) {
+const t = window.tpCourse.textOf(app.step);
+return BEAT[app.game] && t && t.kind === app.game && (t.lines || []).length ? app.game : 'say';
 }
 /* the lines of this night, made once: its phrases, or else its words (by ear: those that can be heard, see above) */
 linesOf(s, oral) {
@@ -226,13 +382,23 @@ const C = window.tpCourse;
 const key = (s ? s.id : '') + '|' + !!oral;
 if (this.linesKey === key) return this.linesList;
 const data = (s && s.data) || {};
-const item = (x) => ({ gn: x.gn, es: x.es, by: '', pic: x.pic, hasPic: x.pic.has, picSize: '120' });
+const item = (x) => ({ gn: x.gn, es: x.es, by: '', pic: x.pic, hasPic: x.pic.has, picSize: '120', cloze: null });
 /* by ear, the dialogue's lines that can be heard: a line with no clip would be one the child cannot read; a dialogue
    left with none of the child's own lines would have nothing to say, so the words come instead */
 const say = (data.say || []).filter((p) => !oral || C.voiced({ gn: p.gn }));
 let list, have;
 if (say.length && (!oral || say.some((p) => !WHO[p.who]))) {
-list = say.map((p) => { const by = WHO[p.who] ? p.who : ''; const pk = by ? WHO[by].pic : ''; return { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96' }; });
+const cards = (data.words || []).map((w) => C.word(w));
+list = say.map((p) => {
+const by = WHO[p.who] ? p.who : '';
+const pk = by ? WHO[by].pic : '';
+const o = { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96', cloze: null };
+/* a child's line with its last word hidden; by ear (a child who does not read yet) it stays whole, under the word's
+   picture */
+const cz = by ? null : this.clozeOf(p, cards);
+if (cz && oral) { o.pic = cz.pic; o.hasPic = true; } else if (cz) o.cloze = cz;
+return o;
+});
 have = say.map((p) => ({ gn: p.gn, picKey: '' }));
 } else {
 let words = (data.words || []).map((w) => C.word(w));
@@ -245,6 +411,20 @@ if (oral && s && list.length < 2) list = list.concat(this.fill(s, have).map(item
 this.linesKey = key;
 this.linesList = list;
 return list;
+}
+/* The word a child's line hides (say[].cloze: its place in the line, from 0), one of tonight's cards with a picture:
+   the words before it and after it, the word, what is written before and after it (a comma, a full stop), its
+   picture and its meaning. null for a line that hides none. */
+clozeOf(p, cards) {
+const C = window.tpCourse;
+if (typeof p.cloze !== 'number') return null;
+const ws = C.textParts({ gn: p.gn }).words;
+const w = ws[p.cloze];
+if (!w || !w.text) return null;
+const card = cards.filter((c) => C.fold(c.gn) === C.fold(w.text))[0];
+if (!card || !card.pic.has) return null;
+const whole = (x) => x.pre + x.text + x.post;
+return { word: w.text, post: w.post, before: ws.slice(0, p.cloze).map(whole).concat(w.pre ? [w.pre] : []).join(' '), after: ws.slice(p.cloze + 1).map(whole).join(' '), pic: card.pic, es: card.es };
 }
 /* By ear, on a night where fewer than two of tonight's lines can be heard (their clips held), after them: the words
    that can be heard showing one of tonight's pictures (tonight's own, then the unit's: «Che akã» for «akã», also from
@@ -277,17 +457,125 @@ return out;
 }
 /* listening ends (by itself, or at a second tap): a chime and «Iporãite!», said as well as written */
 praise() { this.beep('right'); window.tpCourse.say(window.tpCourse.VOICE.good); }
+/* On a beat: everything under way stops (a run's ticks and lights, a turn of Mborevi'i, the model): the run id moves
+   on, so that no callback of it does anything any more, also where timers cannot be cleared (the tests' harnesses).
+   Stopping a list silences its clip, which stops the ticks too (tpSound.stop), so a list is stopped before a run
+   starts, never during one. */
+halt() {
+this.runId++;
+const h = this.tune;
+this.tune = null;
+if (h && h.stop) h.stop();
+if (this.seq && this.seq.stop) this.seq.stop();
+}
+/* a run or a round that stops before its end (a tap, the page put aside, the sound taken away): no star */
+stopBeat() { this.halt(); this.setState(Object.assign({ status: '' }, IDLE)); }
+/* A run of lines on the beat (C.beats): the count-in, then a tick on every beat, all scheduled at once on the audio
+   clock (tpSound.tune: inside the child's tap when the run starts with it, so that the phone plays it as media, also
+   with the voice off and the silent switch on; the second round of the song wakes the output in its tap). The screen
+   follows the beat: each count-in number in the microphone on its tick, gone with the first beat; each stress group lit
+   from its first syllable until the next one, one state update for each. Each timer reads the audio clock again
+   (tpSound.since, less the output's latency, so that a light comes with the tick heard) and waits for the next light;
+   the wall clock from the tap takes over where there is no audio clock (no handle, an output that did not start), and
+   from where the audio clock was when it stands still for 300 ms (an iPhone's can). The voice never plays inside a
+   run: a list playing stops first (its clip with it), and a word due is let go. id: the run id of the round it is part
+   of; done: once it has run to its end; more: what else the screen shows from its start (the song's row). */
+beatRun(id, lines, tempo, done, more) {
+const C = window.tpCourse;
+const S = window.tpSound;
+if (this.seq && this.seq.stop) this.seq.stop();
+this.dueWord = null;
+clearTimeout(this.saidT);
+this.saidT = 0;
+const b = C.beats(lines, tempo);
+const h = S && S.tune ? S.tune(b.ticks) : null;
+this.tune = h;
+const lat = S && S.latency ? S.latency() : 0;
+const ev = [];
+b.ticks.forEach((t) => { if (t.kind === 'count') ev.push({ at: t.at, set: { phase: 'count', count: t.n } }); });
+const first = b.ticks.filter((t) => t.kind !== 'count')[0];
+if (first) ev.push({ at: first.at, set: { phase: 'run', count: 0 } });
+b.lights.forEach((l, k) => ev.push({ at: l.at, set: { lit: k } }));
+ev.sort((x, y) => x.at - y.at);
+const t0 = Date.now();
+let wall = h ? null : t0;
+let seen = -1;
+let seenAt = t0;
+/* where the run is, in ms from its start, as heard: -1 before it starts (the output waking), null once it was
+   stopped elsewhere (the page put aside: the sound stops its runs) */
+const pos = () => {
+if (wall !== null) return Date.now() - wall;
+if (h.state === 'stopped') return null;
+if (h.state !== 'silent') {
+const a = S.since(h);
+if (a >= 0 && a !== seen) { seen = a; seenAt = Date.now(); return a - lat; }
+if (a >= 0 && Date.now() - seenAt < 300) return a - lat;
+if (a < 0 && seen < 0 && Date.now() - t0 < 2000) return -1;
+}
+wall = seen < 0 ? Date.now() : seenAt - Math.max(0, seen - lat);
+return Date.now() - wall;
+};
+let at = 0;
+const step = () => {
+if (this.runId !== id || this.gone) return;
+const p = pos();
+if (p === null) { this.stopBeat(); return; }
+if (p < 0) { this.timers.push(setTimeout(step, 50)); return; }
+let patch = null;
+while (at < ev.length && ev[at].at <= p) patch = Object.assign(patch || {}, ev[at++].set);
+if (p >= b.total) { if (this.tune === h) this.tune = null; done(); return; }
+if (patch) this.setState(patch);
+const due = at < ev.length ? ev[at].at : b.total;
+this.timers.push(setTimeout(step, Math.max(16, Math.min(300, due - p))));
+};
+this.setState(Object.assign({ phase: 'count', count: ev.length ? ev[0].set.count || 0 : 0, lit: -1, whole: false, playing: -1, talk: false, bubble: '', beatP: tempo.P }, more || {}));
+step();
+}
+/* Mborevi'i's turn in the song: his line said at the voice's own pace, the beat silent, his row lit whole meanwhile
+   (C.listenSeq); with the voice off, or no clip, his line is written in his bubble for as long as a grown-up takes to
+   read it aloud. The sound taken away (the page put aside) ends the round. */
+hisTurn(id, k, line, done, status) {
+const C = window.tpCourse;
+this.setState({ phase: 'his', row: k, whole: true, lit: -1, count: 0, playing: -1, talk: false, bubble: '', beatP: 0, status });
+C.listenSeq(this, [{ key: 'w:' + C.fold(line.gn), gn: C.norm(line.gn) }], {
+onItem: (j, how) => {
+if (this.runId !== id) return;
+if (how === 'playing') this.setState({ talk: true, bubble: '' });
+else if (how === 'written') this.setState({ talk: false, bubble: C.norm(line.gn) });
+else if (how === 'end') this.setState({ talk: false, bubble: '' });
+},
+onEnd: (ok) => { if (this.runId !== id) return; if (ok) done(); else this.stopBeat(); }
+});
+}
+/* The child's own greeting, in the song's third round: said as greetings are said, with no beat (never chanted:
+   Programa p. 53), while Mborevi'i listens, as the microphone listens in the say game: a chime, the row lit whole for
+   as long as the line takes (max(1800 ms, 1.2 times its clip)), or until a tap */
+myTurn(id, k, line, done, status) {
+const C = window.tpCourse;
+const S = window.tpSound;
+const turn = ++this.turns;
+const end = () => { if (this.runId !== id || this.turns !== turn) return; this.turns++; this.mineDone = null; done(); };
+this.mineDone = end;
+this.beep('pair');
+this.setState({ phase: 'mine', row: k, whole: true, lit: -1, count: 0, playing: -1, talk: false, bubble: '', beatP: 0, status });
+this.timers.push(setTimeout(end, Math.max(1800, 1.2 * ((S && S.ms && S.ms('w:' + C.fold(line.gn))) || 0))));
+}
 renderVals() {
+const app = this.view();
+const mode = this.modeOf(app);
+return mode === 'say' ? this.sayVals(app) : this.beatVals(app, mode);
+}
+/* the say game: the night's lines in turns (and a poem's lines with their hidden word) */
+sayVals(app) {
 const C = window.tpCourse;
 const S = window.tpSound;
 const act = this.props.act;
-const app = this.view();
 const s = app.step;
 const st = this.state;
 const items = this.linesOf(s, !!s && C.isOral(s, app.track || 'L2'));
 const n = items.length;
 const i = Math.min(st.i, Math.max(0, n - 1));
-const it = items[i] || { gn: '', es: '', by: '', pic: C.pic(''), hasPic: false, picSize: '120' };
+const it = items[i] || { gn: '', es: '', by: '', pic: C.pic(''), hasPic: false, picSize: '120', cloze: null };
 const finished = st.finished || n === 0;
 const again = !!(s && ((app.done || {})[s.id] || {}).say);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
@@ -296,17 +584,23 @@ const mine = !by;
 const step = mine ? st.step : 'ready';
 const key = 'w:' + C.fold(it.gn);
 const id = finished ? '' : (s ? s.id : '') + ':' + i;
+/* the word the line hides, and whether it is written in yet */
+const cz = finished ? null : it.cloze;
+const shown = !cz || st.reveal === id;
 /* «Upéi» works once the line has played to its end (or showed written, its clip not coming in time), or at once when
    it has no clip that can play (no clip, the voice off, no sound on the device), and on the child's own line once they
-   have said it into the microphone; a clip still on its way counts as one that can play */
-const can = () => { const now = this.state; return now.ok === id || !(S && S.has && (S.has(key) || (S.coming && S.coming(key)))) || (mine && now.step === 'heard'); };
-/* the line, now: by itself once it is in, or on «Ehendu» (which ends the microphone's listening, to hear the model).
-   Once the model of the child's own line has played to its end, the microphone bounces once (not when the child has
-   used it meanwhile, nor on the next line) */
-const hear = () => {
-if (this.state.finished) return;
+   have said it into the microphone; a clip still on its way counts as one that can play. On a line with its word
+   hidden: once the word is written in and the model has played to its end, or at once then when no clip can play */
+const can = () => {
+const now = this.state;
+const playable = !!(S && S.has && (S.has(key) || (S.coming && S.coming(key))));
+if (cz) return now.reveal === id && (now.ok === id || !playable);
+return now.ok === id || !playable || (mine && now.step === 'heard');
+};
+/* the model now: once it has played to its end, «Upéi» works, and on the child's own line the microphone bounces
+   once (not when the child has used it meanwhile, nor on the next line) */
+const model = () => {
 this.heardIn = id;
-if (mine && this.state.step === 'listening') { this.mics++; this.setState({ step: 'ready' }); }
 const played = C.listen(this, key);
 if (!played) { if (this.state.ok !== id) this.setState({ ok: id }); return; }
 const m = this.mics;
@@ -316,15 +610,28 @@ if (this.state.ok !== id) this.setState({ ok: id });
 if (mine && this.mics === m && this.bounced !== id && this.state.step === 'ready' && !this.state.finished) { this.bounced = id; this.setState({ nudge: id }); }
 }, Math.max(900, S.ms(key) + 300)));
 };
+/* the line, now: by itself once it is in, or on «Ehendu» (which ends the microphone's listening, to hear the model,
+   and writes in a hidden word) */
+const hear = () => {
+if (this.state.finished) return;
+this.heardIn = id;
+if (mine && this.state.step === 'listening') { this.mics++; this.setState({ step: 'ready' }); }
+if (cz && this.state.reveal !== id) this.setState({ reveal: id });
+model();
+};
+/* the microphone has ended on a line with its word hidden: a chime, the word written in, then the model (not
+   «Iporãite!», which the model would cut short; it is written under the microphone) */
+const reveal = () => { this.setState({ step: 'heard', reveal: id }); this.beep('right'); model(); };
 this.lineId = id;
-this.listenNow = hear;
+/* a line with its word still hidden does not play by itself: the child says it first */
+this.listenNow = shown ? hear : null;
 /* the microphone (the child's own lines): one tap, a chime, and Mborevi'i listens; it ends by itself once the line
    could have been said (at least 2.5 s, 1.6 times the model), or at a second tap, with a chime and «Iporãite!»; the
    model stops, the child speaks now */
 const tap = () => {
 const now = this.state;
 if (!mine || now.finished || now.i !== i) return;
-if (now.step === 'listening') { this.mics++; this.setState({ step: 'heard' }); this.praise(); return; }
+if (now.step === 'listening') { this.mics++; if (cz && now.reveal !== id) { reveal(); return; } this.setState({ step: 'heard' }); this.praise(); return; }
 if (now.said && now.voiced && S && S.stop) S.stop();
 const m = ++this.mics;
 this.beep('pair');
@@ -332,7 +639,7 @@ this.setState({ step: 'listening', said: false, voiced: false, nudge: '' });
 const ms = Math.max(2500, 1.6 * ((S && S.ms && S.ms(key)) || 0));
 this.timers.push(setTimeout(() => {
 const later = this.state;
-if (this.mics === m && later.step === 'listening' && later.i === i && !later.finished) { this.setState({ step: 'heard' }); this.praise(); }
+if (this.mics === m && later.step === 'listening' && later.i === i && !later.finished) { if (cz && later.reveal !== id) { reveal(); return; } this.setState({ step: 'heard' }); this.praise(); }
 }, ms));
 };
 /* the next line: a moment passes before «Upéi» answers again, so that a double tap never skips a line (with the voice
@@ -353,7 +660,7 @@ const mic = step === 'listening'
 ? { gn: 'Mborevi\'i ohendu…', es: 'Mborevi\'i escucha. Tocá cuando termines.', bg: '#FF8FAB', live: true, aria: 'Terminé de decirlo' }
 : step === 'heard'
 ? { gn: 'Iporãite!', es: '¡Muy bien! Podés decirlo otra vez o seguir.', bg: '#B8F0E0', live: false, aria: 'Decirlo otra vez' }
-: { gn: 'Ere!', es: 'Tocá el micrófono y decilo en voz alta. Nadie te graba.', bg: '#FFD34E', live: false, aria: 'Empezar a decirlo' };
+: { gn: 'Ere!', es: shown ? 'Tocá el micrófono y decilo en voz alta. Nadie te graba.' : '¿Cómo termina? Decilo, y después escuchá.', bg: '#FFD34E', live: false, aria: 'Empezar a decirlo' };
 const go = finished || can();
 /* «Ehendu» is there only for a line that can play: it has a clip and the voice is on (its place stays) */
 const canHear = !!it.gn && C.voiced({ gn: it.gn }) && app.voice !== false;
@@ -368,13 +675,17 @@ const his = by === 'mborevi' && !finished;
 const filled = finished ? n - 1 : i - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star) */
 this.leave = () => { if (finished) act.finish('say'); else act.go('Tonight'); };
-return {
+return Object.assign(this.offBeat(), {
+mode: 'say',
+title: { gn: C.GAMES.say.gn, es: 'Decilo en voz alta con Mborevi\'i' },
 field: C.starfield('say', 390, 40, 760, 46, C.SKY_CLEAR),
 dots: items.map((x, k) => ({ bg: finished || k < i ? '#FFD34E' : k === i ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Frase ' + Math.min(i + 1, n) + ' de ' + n,
 playing: !finished, finished,
+sayCard: !finished,
 fwdOff: go ? 'false' : 'true',
 fwdO: go ? 1 : 0.4,
+fwdAnim: 'none',
 forward: (e) => {
 if (this.settling) { e.preventDefault(); return; }
 if (!(this.state.finished || n === 0)) { e.preventDefault(); if (can()) next(); return; }
@@ -382,10 +693,12 @@ if (act) { e.preventDefault(); act.finish('say'); }
 },
 done: (e) => { if (act) { e.preventDefault(); act.finish('say'); } },
 fresh: !again,
+endLine: '¡Practicaste en voz alta con Mborevi\'i!',
 announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Practicaste en voz alta con Mborevi\'i!' : '',
 item: Object.assign({}, it, {
 size: len > 18 ? '24px' : len > 10 ? '30px' : '38px',
 mine, byOther: !mine, byMborevi: his,
+plain: !cz,
 label: by ? WHO[by].label : '',
 mark: st.said && !finished ? '#FFE7A3' : 'transparent',
 listenGn: mine ? 'Ehendu raẽ' : 'Ehendu',
@@ -394,6 +707,16 @@ listenAria: (mine ? 'Ehendu raẽ, escuchá primero: ' : 'Ehendu, escuchá: ') +
 /* each line comes in the same way (a and b take turns, so that the motion starts again) */
 anim: 'tp-in-' + (i % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)'
 }),
+/* the hidden word: its picture and a blank as wide as the word (the word is there, unseen), then the word written in
+   (mint); a screen reader hears the words, then «espacio en blanco» and what the picture shows, then the whole line */
+cloze: cz ? {
+on: true,
+srGn: shown ? it.gn : cz.before, srEs: shown ? '' : 'espacio en blanco: dibujo de ' + cz.es, srAfter: shown ? '' : cz.after,
+hasBefore: !!cz.before, before: cz.before, word: cz.word, post: cz.post, hasAfter: !!cz.after, after: cz.after,
+pic: cz.pic, bg: shown ? '#B8F0E0' : 'transparent', vis: shown ? 'visible' : 'hidden'
+} : this.offBeat().cloze,
+/* the line written in is said to a screen reader (in Guarani) when its clip plays; without one, his bubble says it */
+reveal: { sr: cz && shown && st.voiced ? it.gn : '' },
 lay: { drop: his ? 1 : 0, rest: his ? 0 : 1, below: his ? '46px' : '0px' },
 mic: Object.assign(mic, { tap, anim: mine && step === 'ready' && !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none' }),
 ear: { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1 },
@@ -403,10 +726,242 @@ talk,
 /* the written stand-in of the child's model, when no clip plays (the other's line is on its card, marked) */
 bubble: { on: st.said && !st.voiced && !finished && mine, text: it.gn },
 pose: finished || step === 'heard' ? 'happy' : step === 'listening' ? 'listen' : st.said ? (by === 'mborevi' ? 'stand' : 'listen') : 'stand',
+bob: '2.6s',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } }
+});
+}
+/* what each mode leaves unused: the beat's card in the say game, the say game's card on a beat (every hole of the
+   board resolves in every mode) */
+offBeat() {
+const C = window.tpCourse;
+const none = () => {};
+const blank = C.pic('');
+return {
+beat: { on: false, kickGn: '', kick: '', rows: [], esOn: false, es: '', listen: none, listenAria: '', listenGn: '', listenEs: '', ear: { vis: 'hidden', hidden: 'true', tab: -1 },
+tempoOn: false, tempo: [], tempoAria: '', micTop: '0px', micAnim: 'none', live: false, tap: none, aria: '', bg: '#FFD34E', icon: true, counting: false, count: '', gn: '', hint: '' },
+face: blank, you: '',
+note: { on: false, text: '' },
+cloze: { on: false, srGn: '', srEs: '', srAfter: '', hasBefore: false, before: '', word: '', post: '', hasAfter: false, after: '', pic: blank, bg: 'transparent', vis: 'hidden' },
+reveal: { sr: '' }
 };
+}
+/* the tongue twister and the song: three rounds on a beat (see above) */
+beatVals(app, mode) {
+const C = window.tpCourse;
+const S = window.tpSound;
+const act = this.props.act;
+const s = app.step;
+const st = this.state;
+const track = app.track || 'L2';
+const song = mode === 'song';
+const lines = C.textLines(s);
+const r = Math.min(st.r, ROUNDS - 1);
+const finished = !!st.finished;
+const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
+this.endLine = again ? C.VOICE.good : C.VOICE.star;
+const rid = finished ? '' : s.id + ':' + mode + ':' + r;
+const keyOf = (l) => 'w:' + C.fold(l.gn);
+const quiet = app.voice === false;
+/* the song's turns: Mborevi'i's lines and the child's (who); in the third round they swap, the child greets and
+   Mborevi'i answers with the refrain */
+const swap = song && r === 2;
+const mineRow = (k) => (lines[k].who === 'nde') !== swap;
+const refrain = song ? Math.max(0, lines.findIndex((l) => l.who === 'nde')) : -1;
+const row = st.row >= 0 ? st.row : song ? (r === 0 ? refrain : 0) : -1;
+/* the model of the round (by itself in the first round, then on «Ehendu raẽ»): the tongue twister's lines; in the
+   song the child's part, the refrain, and once the turns swap the greetings */
+const ks = lines.map((l, k) => k);
+const modelRows = !song ? ks : swap ? ks.filter(mineRow) : [refrain];
+const playable = (k) => !!(S && S.has && (S.has(keyOf(lines[k])) || (S.coming && S.coming(keyOf(lines[k])))));
+/* «Ehendu raẽ» is there only when the model can play: every line of it has a clip, and the voice is on */
+const canHear = !quiet && modelRows.every((k) => C.voicedKey(keyOf(lines[k])));
+/* «Upéi»: in the first round once the model has played (a run done counts too), or at once when no clip of it can
+   play; at once in the other rounds, where it nudges when a run or a round is over */
+const can = () => r > 0 || this.state.ok === rid || !modelRows.some(playable);
+const playModel = () => {
+const now = this.state;
+if (now.finished || this.lineId !== rid) return;
+if (now.phase !== 'idle') this.stopBeat();
+this.heardIn = rid;
+C.listenSeq(this, modelRows.map((k) => ({ key: keyOf(lines[k]), gn: C.norm(lines[k].gn), row: k })), {
+onItem: (j, how, x) => {
+if (this.lineId !== rid) return;
+if (how === 'end') this.setState({ playing: -1, talk: false });
+else this.setState({ playing: x.row, talk: how === 'playing', row: song ? x.row : this.state.row });
+},
+onEnd: () => {
+if (this.lineId !== rid) return;
+const first = this.bounced !== rid;
+this.bounced = rid;
+this.setState({ playing: -1, talk: false, ok: rid, row: -1, nudge: first ? rid : this.state.nudge });
+}
+});
+};
+this.lineId = rid;
+this.listenNow = r === 0 && !finished && modelRows.some(playable) ? playModel : null;
+/* the round's turns, from one tap: the tongue twister's run at the round's tempo, the song's refrain on the beat;
+   then the song's call and response, and its swapped turns. Once over: the round's star, a chime, «Iporãite!» said and
+   written, and «Upéi» nudges */
+const round = () => {
+const id = ++this.runId;
+this.heardIn = rid;
+const tempo = song ? C.tempo('song', track, s) : C.tempo('twister', track, s, r);
+const over = () => {
+if (this.runId !== id) return;
+this.tune = null;
+const stars = Object.assign({}, this.state.stars);
+stars[r] = 1;
+this.setState(Object.assign({}, IDLE, { row: -1, stars, praised: rid, fwdNudge: rid, ok: rid, status: '¡Listo! Iporãite!' }));
+this.beep('right');
+C.say(C.VOICE.good);
+};
+if (!song || r === 0) {
+this.beatRun(id, song ? [lines[refrain]] : lines, tempo, over, { status: 'Empieza…', row: song ? refrain : -1 });
+return;
+}
+/* the output wakes inside the tap, and the runs after Mborevi'i's turns sound as media (the iPhone's silent switch),
+   though the round starts with his turn; the swapped round has no beat */
+if (swap) { if (S && S.unlock) S.unlock(); } else if (S && S.tune) S.tune([]);
+const turn = Object.assign({}, tempo, { count: C.TEMPO.song.turnCount });
+const steps = ks.map((k) => ({ k, kind: !mineRow(k) ? 'his' : swap ? 'mine' : 'run' }));
+const go = (j) => {
+if (this.runId !== id) return;
+if (j >= steps.length) { over(); return; }
+const x = steps[j];
+const on = () => go(j + 1);
+if (x.kind === 'his') this.hisTurn(id, x.k, lines[x.k], on, swap ? "Mborevi'i contesta." : "Mborevi'i saluda.");
+else if (x.kind === 'mine') this.myTurn(id, x.k, lines[x.k], on, j ? '' : 'Empieza…');
+else this.beatRun(id, [lines[x.k]], turn, on, { row: x.k, status: '' });
+};
+go(0);
+};
+/* the microphone: a tap starts the round; during the child's own greeting it ends it sooner (said, his answer
+   comes); during a run, a turn of his or the count-in it stops the round, with no star */
+const tap = () => {
+const now = this.state;
+if (now.finished || this.lineId !== rid) return;
+if (now.phase === 'mine') { if (this.mineDone) this.mineDone(); return; }
+if (now.phase !== 'idle') { this.stopBeat(); return; }
+round();
+};
+/* the next round, or the end card: whatever is under way stops; a moment passes before «Upéi» answers again */
+const next = () => {
+if (this.state.finished) return;
+this.halt();
+this.mics++;
+const k = ++this.moves;
+this.settling = true;
+this.timers.push(setTimeout(() => { if (this.moves === k) this.settling = false; }, 400));
+const patch = Object.assign({ row: -1, status: '' }, IDLE);
+if (r + 1 < ROUNDS) this.setState(Object.assign(patch, { r: r + 1 }));
+else this.setState(Object.assign(patch, { finished: true }));
+};
+const ph = st.phase;
+const running = ph === 'count' || ph === 'run';
+const praised = st.praised === rid && ph === 'idle';
+/* the chips of a line, word by word: lit as the run reaches each stress group (the lights of C.beats, line by line),
+   the whole row lit during a turn, the model's line marked while it plays; mb in magenta in the tongue twister */
+const before = [];
+lines.reduce((n, l, k) => { before[k] = n; return n + C.textParts(l).groups.length; }, 0);
+const chipsOf = (k) => C.textParts(lines[k]).words.map((w) => ({ chips: w.chips.map((ch) => {
+const at = (song ? 0 : before[k]) + ch.g;
+const on = song ? k === row : true;
+const look = on && st.whole ? CHIP.now : on && running && at === st.lit ? CHIP.now : on && running && at < st.lit ? CHIP.done : st.playing === k ? CHIP.soft : CHIP.off;
+return { t: ch.t, stress: ch.stress, bg: look[0], edge: look[1], ink: !song && /^mb/i.test(ch.t) ? '#B4235C' : '#2A1B3D' };
+}) }));
+const rows = lines.map((l, k) => {
+if (!song) return { his: false, nde: false, chipN: '28', chipPx: '28px', chips: true, words: chipsOf(k), dim: false, text: '', esOn: false, es: '', whoSr: '', sr: C.norm(l.gn), srEs: ', trabalenguas', dotRoom: '8px' };
+const cur = k === row;
+const me = mineRow(k);
+return { his: !me, nde: me, chipN: cur ? '28' : '20', chipPx: cur ? '28px' : '20px', chips: cur, words: cur ? chipsOf(k) : [], dim: !cur, text: C.norm(l.gn), esOn: cur, es: l.es, whoSr: me ? 'Tu parte:' : "Mborevi'i:", sr: C.norm(l.gn), srEs: '', dotRoom: cur ? '8px' : '0px' };
+});
+const ui = C.TEXT_UI[mode] || { gn: '', es: '' };
+const tempos = C.TEXT_UI.tempo;
+/* the grown-ups' clause of the hint: with the voice off, or a text with no clip yet, a grown-up reads first */
+const held = !C.textHeard(s);
+const clause = quiet ? (song ? " Con la voz apagada, un grande lee las partes de Mborevi'i." : ' Con la voz apagada, un grande lo lee primero.')
+: held ? (song ? " Sin voz todavía: un grande lee las partes de Mborevi'i." : ' Sin voz todavía: un grande lo lee primero.') : '';
+const hint = (song ? (swap ? 'Ahora saludás vos: tocá el micrófono y decí tu parte.' : "Escuchá a Mborevi'i y decí tu parte con las luces.") : 'Tocá el micrófono: 3, 2, 1… y decilo con las luces.') + clause;
+const allTempos = tempos.every((t, k) => st.stars[k]);
+const endText = song ? "¡Hiciste la canción con Mborevi'i, por turnos!" : allTempos ? '¡Dijiste el trabalenguas despacio, rápido y más rápido!' : "¡Practicaste el trabalenguas con Mborevi'i!";
+const sounding = st.playing >= 0 && st.talk && !finished;
+const bar = (ms) => (sounding ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+const ear = { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1 };
+const go = finished || can();
+const filled = finished ? ROUNDS - 1 : r - 1;
+const first = lines[modelRows[0]] || { gn: '', es: '' };
+const off = this.offBeat();
+/* what the close button does, which the phone's Back does too: a run stops; a game that is over keeps its star */
+this.leave = () => { this.halt(); if (finished) act.finish(mode); else act.go('Tonight'); };
+return Object.assign(off, {
+mode,
+title: { gn: C.GAMES[mode].gn, es: C.GAMES[mode].es },
+field: C.starfield('say', 390, 40, 760, 46, C.SKY_CLEAR),
+dots: [0, 1, 2].map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
+dotsAria: 'Ronda ' + (r + 1) + ' de ' + ROUNDS,
+playing: !finished, finished,
+sayCard: false,
+beat: {
+on: !finished,
+kickGn: ui.gn.toUpperCase(), kick: ' · ' + ui.es.toUpperCase(),
+rows,
+esOn: !song, es: song ? '' : lines.map((l) => l.es).join(' '),
+listen: playModel,
+listenAria: 'Ehendu raẽ, escuchá primero: ' + modelRows.map((k) => C.norm(lines[k].gn)).join(' '),
+listenGn: 'Ehendu raẽ', listenEs: 'Escuchá primero',
+ear,
+tempoOn: !song,
+tempo: song ? [] : tempos.map((t, k) => ({ gn: t.gn, es: t.es, star: !!st.stars[k], bg: k === r ? '#FFD34E' : '#3D2C66', ink: k === r ? '#2A1B3D' : '#FFF7EC', edge: k === r ? '#3B2418' : '#5A4690' })),
+tempoAria: song ? '' : 'Velocidad: ' + tempos[r].es.toLowerCase() + ', ' + (r + 1) + ' de ' + tempos.length,
+micTop: song ? '22px' : '14px',
+/* the microphone bounces once the model has played to its end, as in the say game */
+micAnim: ph === 'idle' && !praised && st.nudge === rid ? 'tp-nudge 1.6s ease-in-out' : 'none',
+live: running || ph === 'mine',
+tap,
+aria: ph === 'mine' ? 'Terminé de decirlo' : ph !== 'idle' ? 'Parar' : song ? (swap ? 'Decí tu parte' : 'Decí tu parte con las luces') : 'Decilo con las luces',
+bg: running || ph === 'mine' ? '#FF8FAB' : ph === 'his' ? '#CFC6FF' : praised ? '#B8F0E0' : '#FFD34E',
+icon: !(ph === 'count' && st.count > 0),
+counting: ph === 'count' && st.count > 0,
+count: st.count ? String(st.count) : '',
+gn: ph === 'mine' ? "Mborevi'i ohendu…" : praised ? 'Iporãite!' : 'Ere!',
+hint: ph === 'mine' ? "Mborevi'i escucha. Tocá cuando termines." : praised ? (song ? '¡Muy bien! Podés decirlo otra vez o seguir.' : SAID_AT[r]) : hint
+},
+face: C.pic('mborevi'),
+you: C.TEXT_UI.you.gn,
+fwdOff: go ? 'false' : 'true',
+fwdO: go ? 1 : 0.4,
+fwdAnim: !finished && ph === 'idle' && st.fwdNudge === rid ? 'tp-nudge 1.6s ease-in-out' : 'none',
+forward: (e) => {
+if (this.settling) { e.preventDefault(); return; }
+if (!this.state.finished) { e.preventDefault(); if (can()) next(); return; }
+if (act) { e.preventDefault(); act.finish(mode); }
+},
+done: (e) => { if (act) { e.preventDefault(); act.finish(mode); } },
+fresh: !again,
+endLine: endText,
+note: { on: true, text: NOTE[mode] },
+/* the status region: «Empieza…» as a run starts, «Mborevi'i saluda.» on his turns, «¡Listo! Iporãite!» at the end of
+   a run or a round, nothing in between; then the end card */
+announce: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + endText : st.status,
+item: { gn: C.norm(first.gn), es: first.es, by: '', pic: C.pic(''), hasPic: false, picSize: '96', size: '24px', mine: true, byOther: false, byMborevi: false, plain: true, label: '', mark: 'transparent', listenGn: '', listenEs: '', listenAria: '', anim: 'none' },
+lay: { drop: 0, rest: 1, below: '0px' },
+mic: { gn: '', es: '', bg: '#FFD34E', live: false, aria: '', tap, anim: 'none' },
+ear,
+wave: { arcs: sounding ? 0 : 1, bars: sounding ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+listen: playModel, next,
+talk: !!st.talk && !finished,
+/* his line written in his bubble, during his turn when it cannot play (the tongue twister writes nothing there: its
+   lines are too long for it, and its chips are written) */
+bubble: { on: !!st.bubble && !finished, text: st.bubble },
+pose: finished || praised ? 'happy' : running || ph === 'mine' ? 'listen' : 'stand',
+/* Mborevi'i bobs once every two beats during a run */
+bob: running && st.beatP ? ((2 * st.beatP) / 1000).toFixed(2) + 's' : '2.6s',
+doneRef: this.doneRef,
+bigStar: C.puffyD(32, 33.5, 28),
+close: (e) => { if (act) { e.preventDefault(); this.leave(); } }
+});
 }
 }
 </script>
