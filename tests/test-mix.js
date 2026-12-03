@@ -15,36 +15,178 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    tonight's list (Tonight) and each of its games' screens (Meet, Pick, Say…); on a big star, the big star (Check) and
    the star it lights (Shine); each grade played through: the path, the sky, Shine, the grown-ups' screen and their
    words. Each mix runs in a process of its own (a fresh window). Main's files come from git; without the history (a
-   copy of the files alone) those mixes are skipped. */
+   copy of the files alone) those mixes are skipped.
+   Main's engine lacks every name this version's engine added, and so opens none of the modes they bring: some of the
+   boards' checks for those names are never reached beside it (Check's and Pick's hear() without listenSeq, Pick's
+   rhyme game without rhymeRounds, the lessons' unit with a text where the engine has no textOf). So each name the
+   boards feature-detect also gets an engine of its own: this version's, with that one name deleted (SYNTH), in a
+   process of its own, and the boards drawn in the modes that reach that check, played through where the check sits
+   further in (the big star's questions, the rhyme game's rounds), with what each check falls back to checked against
+   this version's whole engine in the same window. Every other name main's engine lacks that a board reads is read
+   only where one of those opened the way (BEHIND); with the history, a name a board reads that is neither fails. */
 const fs = require('fs');
 const vm = require('vm');
-const { execFileSync, spawnSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const MAIN = 'ed00032';
+const THIS = [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js'], ['tp-pics.js'], ['tp-sky.js']];
 const MIXES = {
-  this: { what: 'this version', files: [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js'], ['tp-pics.js'], ['tp-sky.js']], unit6: true },
+  this: { what: 'this version', files: THIS, unit6: true },
   'main-engine': { what: "main's engine (" + MAIN + ') beside these boards and lessons', files: [['tp-sound.js'], ['tp-course.js', MAIN], ['tp-grades.js'], ['tp-pics.js'], ['tp-sky.js']], unit6: false },
   'lessons-first': { what: "main's engine (" + MAIN + '), the lessons run before it', files: [['tp-sound.js'], ['tp-grades.js'], ['tp-course.js', MAIN], ['tp-pics.js'], ['tp-sky.js']], unit6: true },
   'main-lessons': { what: "this engine beside main's lessons (" + MAIN + ')', files: [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js', MAIN], ['tp-pics.js'], ['tp-sky.js']], unit6: false }
 };
+/* The names the boards (and the lessons) feature-detect, each deleted from this version's engine in turn: where each
+   check is, the modes that reach it (probe: h holds the helpers below), and what it falls back to. walk: every step
+   is drawn as for the mixes above (where every board reaches the name only behind its own check); first: the lessons
+   run before the engine (no engine to ask yet). Some of these names are read in more places, each only where another
+   name opened the way, as for the names in BEHIND: listenSeq by Meet's text card and the speaking game's tongue
+   twister and song (textOf); TEXT_UI by the big star's rhyme (rhymeQuestion), the rhyme game (rhymeRounds), the
+   tongue twister and the song (textOf); textParts by Meet's poem card, the tongue twister and the song (textOf). */
+const GAMES_NEW = ['rhyme', 'twister', 'song'];
+const SYNTH = [
+  { drop: 'sampleOf', does: 'each board on its own (Check, Meet, Pick, Say, Shine) draws its own sample, as when no step is asked',
+    probe: (h) => ['Check', 'Meet', 'Pick', 'Say', 'Shine'].forEach((b) => {
+      const got = h.draw(b, {}, 'on its own', { own: true });
+      const want = h.whole(() => h.draw(b, {}, 'on its own (the whole engine)', { own: true }));
+      if (got && want && h.snap(got.v) !== h.snap(want.v)) h.fail(b + ' on its own does not draw its own sample');
+    }) },
+  { drop: 'listenSeq', does: "the big star's rhyme and lines and the rhyme game play nothing (hear() returns), and go on to their end",
+    probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => [['Check', 'g2u06c'], ['Pick', 'g2u06n1', 'rhyme']].forEach(([b, id, game]) => {
+      const c = h.play(b, h.step('g2', t, id, { game: game || null, voice: true }), id + ' ' + t);
+      if (!c) return;
+      if (!c.heard) h.fail(b + ' at ' + id + ' ' + t + ' never calls hear(): its check is not reached');
+      if (!c.state.finished) h.fail(b + ' at ' + id + ' ' + t + ' does not reach its end card');
+    })) },
+  { drop: 'textOf', walk: true, unit6: false, does: "the lessons write 2.º grado's unit 6, whose nights have texts, as being written" },
+  /* a game main's engine does not know (tpCourse.GAMES[k]): the lessons write a unit whose nights play it as being
+     written (Tonight leaves such a game out when the lessons ran first: the mix with main's engine above) */
+  ...GAMES_NEW.map((k) => ({ drop: 'GAMES.' + k, unit6: false, does: "the lessons write 2.º grado's unit 6, whose nights play it, as being written" })),
+  { drop: 'textOf', first: true, walk: true, does: "the big star asks words, the first game has no text card, the speaking game plays its say game",
+    probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
+      const ch = h.draw('Check', h.step('g2', t, 'g2u06c'), 'g2u06c ' + t);
+      if (ch && ch.c.qList.some((q) => q.kind)) h.fail('the big star at g2u06c ' + t + ' asks about the texts');
+      ['g2u06n1', 'g2u06n2', 'g2u06n3'].forEach((id) => {
+        const m = h.draw('Meet', h.step('g2', t, id, { game: 'meet' }), id + ' ' + t + ' after its words', { state: { i: 99 } });
+        if (m && (m.v.textCard || !m.v.wordCard)) h.fail('Meet at ' + id + ' ' + t + ' shows a text card');
+        h.C.gamesFor(h.C.sessions('g2')[h.at('g2', id)], t).filter((k) => k === 'twister' || k === 'song').forEach((k) => {
+          const s = h.draw('Say', h.step('g2', t, id, { game: k }), id + ' ' + t + ' ' + k);
+          if (s && s.v.mode !== 'say') h.fail('the speaking game at ' + id + ' ' + t + ' plays its ' + s.v.mode);
+        });
+      });
+    }) },
+  ...['rhymeQuestion', 'lineQuestion'].map((drop) => ({ drop, does: 'every big star asks words, as beside an engine that knows no texts',
+    probe: (h) => h.steps((s, st, where) => {
+      if (s.kind !== 'check') return;
+      const ch = h.draw('Check', st, where);
+      if (ch && ch.c.qList.some((q) => q.kind)) h.fail('the big star at ' + where + ' asks about the texts');
+    }) })),
+  { drop: 'TEXT_UI', does: "the first game takes its text card's own words from the board's table (none): every night, its words and its text card",
+    probe: (h) => h.steps((s, st, where) => {
+      if (s.kind !== 'night') return;
+      [0, 99].forEach((i) => {
+        const m = h.draw('Meet', Object.assign({}, st, { game: 'meet' }), where + ' meet, card ' + i, { state: { i } });
+        if (!m) return;
+        if (m.v.text.allGn || m.v.you) h.fail('Meet at ' + where + ' shows a word of TEXT_UI');
+        if (i && h.C.textOf(s) && !m.v.textCard) h.fail('Meet at ' + where + ' has no text card');
+      });
+    }) },
+  { drop: 'textParts', does: "the speaking game says each line whole: no word of the poem's lines hidden",
+    probe: (h) => {
+      h.steps((s, st, where) => {
+        if (s.kind !== 'night' || h.C.gamesFor(s, st.track).indexOf('say') < 0) return;
+        const d = h.draw('Say', Object.assign({}, st, { game: 'say' }), where + ' say');
+        if (d && d.c.linesList.some((l) => l.cloze)) h.fail('the speaking game at ' + where + ' hides a word');
+      });
+      const ref = h.whole(() => h.draw('Say', h.step('g2', 'L2', 'g2u06n1', { game: 'say' }), 'g2u06n1 L2 say (the whole engine)'));
+      if (ref && !ref.c.linesList.some((l) => l.cloze)) h.fail('the whole engine hides no word at g2u06n1: the check is not reached');
+    } },
+  { drop: 'rhymeRounds', does: 'the rhyme game is the pick game',
+    probe: (h) => {
+      let n = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'night' || h.C.gamesFor(s, st.track).indexOf('rhyme') < 0) return;
+        [true, false].forEach((voice) => {
+          n++;
+          const got = h.draw('Pick', Object.assign({}, st, { game: 'rhyme', voice }), where + ' rhyme' + (voice ? '' : ' off'));
+          const want = h.whole(() => h.draw('Pick', Object.assign({}, st, { game: 'pick', voice }), where + ' pick (the whole engine)'));
+          if (got && want && h.snap(got.v) !== h.snap(want.v)) h.fail('the rhyme game at ' + where + (voice ? '' : ' off') + ' is not the pick game');
+        });
+      });
+      if (!n) h.fail('no night plays the rhyme game: the check is not reached');
+    } },
+  { drop: 'gradeReady', does: 'Shine asks the grades whether the next one can be played: every lit star and every grade played through draw the same',
+    probe: (h) => {
+      const same = (st, where) => {
+        const got = h.draw('Shine', st, where), want = h.whole(() => h.draw('Shine', st, where + ' (the whole engine)'));
+        if (got && want && h.snap(got.v) !== h.snap(want.v)) h.fail('Shine at ' + where + ' does not draw as with gradeReady');
+      };
+      h.steps((s, st, where) => { if (s.kind === 'check') same(Object.assign({}, st, { cur: null, checks: Object.assign({}, st.checks, { [s.id]: RESULT }) }), where + ' lit'); });
+      ['L1', 'L2', 'BI'].forEach((t) => ['pre', 'g1', 'g2'].forEach((g) => same(Object.assign(h.C.sample(g, t, h.C.sessions(g).length), { home: g }), g + ' played through ' + t)));
+    } }
+];
+SYNTH.forEach((x) => {
+  MIXES['without-' + x.drop + (x.first ? '-first' : '')] = {
+    what: 'this engine without ' + x.drop + (x.first ? ', the lessons run before it' : '') + ': ' + x.does,
+    files: x.first ? [['tp-sound.js'], ['tp-grades.js'], ['tp-course.js'], ['tp-pics.js'], ['tp-sky.js']] : THIS,
+    drop: x.drop, walk: !!x.walk, unit6: x.unit6 !== false, probe: x.probe
+  };
+});
+/* the names main's engine lacks that the boards read only where a name in SYNTH opened the way, and which one */
+const BEHIND = { textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf' };
+const RESULT = { score: 5, of: 5, stars: 3 };
 const source = (f, rev) => (rev ? execFileSync('git', ['show', rev + ':project/' + f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }) : fs.readFileSync('project/' + f, 'utf8'));
 
 if (!process.env.TP_MIX) {
-  /* the parent: each mix in a process of its own */
+  /* the parent: each mix in a process of its own, all at once */
   let history = true;
   try { execFileSync('git', ['cat-file', '-e', MAIN + ':project/tp-course.js'], { stdio: 'ignore' }); } catch (e) { history = false; }
   if (!history) console.log('(the git history is not here: the mixes with ' + MAIN + ' are skipped)');
   const problems = [];
-  Object.keys(MIXES).filter((m) => history || m === 'this').forEach((m) => {
-    const r = spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { TP_MIX: m }), encoding: 'utf8', maxBuffer: 64e6 });
-    const out = String(r.stdout || '').trim().split('\n');
-    let got = null;
-    try { got = JSON.parse(out[out.length - 1]); } catch (e) { got = null; }
-    if (!got) { problems.push(MIXES[m].what + ': the run did not end (' + String(r.stderr || '').trim().split('\n').slice(-3).join(' | ') + ')'); return; }
-    console.log(MIXES[m].what + ': ' + got.drawn + ' screens drawn, ' + got.problems.length + ' problems' + (got.notes.length ? ' (' + got.notes.join('; ') + ')' : ''));
-    got.problems.forEach((p) => problems.push(MIXES[m].what + ': ' + p));
+  /* every name a board or the lessons read that main's engine lacks: one the boards feature-detect (SYNTH) or one read
+     only behind such a name (BEHIND) */
+  if (history) {
+    const engine = (src) => {
+      const ctx = { console, setTimeout() {}, clearTimeout() {}, document: { addEventListener() {} }, navigator: {} };
+      ctx.window = ctx;
+      vm.createContext(ctx);
+      vm.runInContext(source('tp-sound.js'), ctx);
+      vm.runInContext(src, ctx);
+      return ctx.tpCourse;
+    };
+    const old = engine(source('tp-course.js', MAIN)), now = engine(source('tp-course.js'));
+    const lacks = Object.keys(now).filter((k) => !(k in old));
+    const known = new Set(SYNTH.map((x) => x.drop).concat(Object.keys(BEHIND)));
+    const read = {};
+    fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).concat(['tp-grades.js']).forEach((f) => {
+      for (const m of fs.readFileSync('project/' + f, 'utf8').matchAll(/(?:\bC|tpCourse)\s*\.\s*([A-Za-z_$][\w$]*)/g)) if (lacks.indexOf(m[1]) >= 0) (read[m[1]] = read[m[1]] || new Set()).add(f);
+    });
+    Object.keys(read).filter((k) => !known.has(k)).forEach((k) => problems.push([...read[k]].join(', ') + ' read tpCourse.' + k + ', which main\'s engine lacks: check for it and add an engine without it to SYNTH, or say in BEHIND which name opens the way to it'));
+    const games = Object.keys(now.GAMES).filter((k) => !old.GAMES[k]);
+    if (games.join() !== GAMES_NEW.join()) problems.push('the games main\'s engine lacks are ' + games.join(', ') + ', not ' + GAMES_NEW.join(', ') + ' (GAMES_NEW)');
+    const behind = Object.keys(read).filter((k) => BEHIND[k]).sort();
+    console.log(lacks.length + ' names this engine has and main\'s lacks, ' + Object.keys(read).length + ' read by the boards: ' + Object.keys(read).filter((k) => !BEHIND[k]).sort().join(', ') +
+      ' with a check of their own; ' + behind.map((k) => k + ' (behind ' + BEHIND[k] + ')').join(', ') + '; and the games ' + games.join(', '));
+  }
+  const names = Object.keys(MIXES).filter((m) => history || !MIXES[m].files.some((f) => f[1]));
+  const runs = names.map((m) => new Promise((done) => {
+    const p = spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { TP_MIX: m }), stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '', err = '';
+    p.stdout.on('data', (d) => { out += d; });
+    p.stderr.on('data', (d) => { err += d; });
+    p.on('close', () => done({ m, out, err }));
+  }));
+  Promise.all(runs).then((all) => {
+    all.forEach(({ m, out, err }) => {
+      const lines = out.trim().split('\n');
+      let got = null;
+      try { got = JSON.parse(lines[lines.length - 1]); } catch (e) { got = null; }
+      if (!got) { problems.push(MIXES[m].what + ': the run did not end (' + err.trim().split('\n').slice(-3).join(' | ') + ')'); return; }
+      console.log(MIXES[m].what + ': ' + got.drawn + ' screens drawn, ' + got.problems.length + ' problems' + (got.notes.length ? ' (' + got.notes.join('; ') + ')' : ''));
+      got.problems.forEach((p) => problems.push(MIXES[m].what.split(':')[0] + ': ' + p));
+    });
+    console.log(problems.length ? 'PROBLEMS:\n  ' + problems.slice(0, 40).join('\n  ') + (problems.length > 40 ? '\n  … ' + (problems.length - 40) + ' more' : '') : 'no problems');
+    process.exitCode = problems.length ? 1 : 0;
   });
-  console.log(problems.length ? 'PROBLEMS:\n  ' + problems.slice(0, 40).join('\n  ') + (problems.length > 40 ? '\n  … ' + (problems.length - 40) + ' more' : '') : 'no problems');
-  process.exitCode = problems.length ? 1 : 0;
   return;
 }
 
@@ -52,11 +194,21 @@ if (!process.env.TP_MIX) {
 const MIX = MIXES[process.env.TP_MIX];
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 window.__tpSalt = '';
-MIX.files.forEach(([f, rev]) => vm.runInThisContext(source(f, rev), { filename: (rev ? rev + ':' : '') + 'project/' + f }));
+/* the name this engine goes without, a name of tpCourse or of one of its tables (GAMES.rhyme), kept aside: whole() puts
+   it back for a moment */
+let kept = null;
+MIX.files.forEach(([f, rev]) => {
+  vm.runInThisContext(source(f, rev), { filename: (rev ? rev + ':' : '') + 'project/' + f });
+  if (f === 'tp-course.js' && MIX.drop) {
+    const path = MIX.drop.split('.'), key = path.pop(), at = path.reduce((o, k) => o[k], window.tpCourse);
+    kept = { at, key, value: at[key] };
+    delete at[key];
+  }
+});
 const C = window.tpCourse;
 let now = 1e12; Date.now = () => now;
-const timers = [];
-global.setTimeout = (fn) => { timers.push(fn); return timers.length; }; global.clearTimeout = () => {};
+let timers = [];
+global.setTimeout = (fn, ms) => { timers.push({ fn, at: now + Math.max(0, +ms || 0) }); return timers.length; }; global.clearTimeout = () => {};
 global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
 const classes = {};
 const board = (name) => {
@@ -70,57 +222,121 @@ const problems = [], notes = [];
 const seen = new Set();
 let drawn = 0;
 const said = (e) => String((e && e.stack) || e).split('\n').slice(0, 2).map((x) => x.trim()).join(' ');
+const threw = (name, where, e) => {
+  timers = [];
+  const k = name + '|' + String(e && e.message);
+  if (!seen.has(k)) { seen.add(k); problems.push(name + ' throws at ' + where + ': ' + said(e)); }
+  return null;
+};
 /* a screen as the App draws it: the board given the app (tpCourse.view) and its handlers, drawn, mounted (what it
    plays by itself is scheduled), its timers run, drawn again; whatever it throws is a problem (once per board and
-   message) */
-const draw = (name, state, where) => {
+   message). own: the board on its own (no app); state: the board's own state to start from */
+const draw = (name, state, where, opt) => {
+  const o = opt || {};
   let st = Object.assign({}, state, { screen: name });
-  const act = C.handlers(() => st, (fn) => { st = Object.assign({}, st, fn(st)); });
-  let v = null;
+  const act = o.own ? undefined : C.handlers(() => st, (fn) => { st = Object.assign({}, st, fn(st)); });
+  let v = null, c = null;
   try {
-    const c = new (board(name))({ app: C.view(st), act });
+    c = new (board(name))(o.own ? {} : { app: C.view(st), act });
+    if (o.state) c.state = Object.assign({}, c.state, o.state);
     c.renderVals();
     if (c.componentDidMount) c.componentDidMount();
     v = c.renderVals();
-    for (let i = 0; i < 400 && timers.length; i++) { now += 100; timers.shift()(); }
-    timers.length = 0;
+    for (let i = 0; i < 400 && timers.length; i++) { now += 100; timers.shift().fn(); }
+    timers = [];
     c.renderVals();
     if (c.componentWillUnmount) c.componentWillUnmount();
     drawn++;
-  } catch (e) {
-    timers.length = 0;
-    const k = name + '|' + String(e && e.message);
-    if (!seen.has(k)) { seen.add(k); problems.push(name + ' throws at ' + where + ': ' + said(e)); }
-    return null;
-  }
-  return v;
+  } catch (e) { return threw(name, where, e); }
+  return { v, c };
 };
-const RESULT = { score: 5, of: 5, stars: 3 };
-['L1', 'L2', 'BI'].forEach((track) => {
-  ['pre', 'g1', 'g2'].forEach((g) => {
-    const list = C.sessions(g);
-    list.forEach((s, i) => {
-      /* every step that can be played (a step being written is never opened: unit 6, beside main's engine) */
-      if (!s.ready) return;
-      const st = Object.assign(C.sample(g, track, i), { home: g, cur: s.id });
-      const where = s.id + ' ' + track;
-      draw('Main', st, where);
-      if (s.kind === 'night') {
-        const tonight = draw('Tonight', st, where);
-        const keys = C.gamesFor(s, track);
-        /* a game the engine does not know cannot be opened; Tonight leaves it out */
-        if (tonight && tonight.games && tonight.games.length !== keys.filter((k) => C.GAMES[k]).length) problems.push('Tonight at ' + where + ' lists ' + tonight.games.length + ' games, of ' + keys.join(', '));
-        keys.forEach((k) => { if (C.GAMES[k]) draw(C.GAMES[k].screen, Object.assign({}, st, { game: k }), where + ' ' + k); });
-      } else {
-        draw('Check', st, where);
-        draw('Shine', Object.assign({}, st, { cur: null, checks: Object.assign({}, st.checks, { [s.id]: RESULT }) }), where + ' lit');
-      }
+/* a big star or the rhyme game played through as by a child who taps the right card each time: mounted, its timers
+   run in their order as the clock moves on (what it plays by itself as a question or round opens, the next one after
+   an answer), drawn again after each change as the App would, until its end card; each hear() counted (heard) */
+const play = (name, state, where) => {
+  let st = Object.assign({}, state, { screen: name });
+  const act = C.handlers(() => st, (fn) => { st = Object.assign({}, st, fn(st)); });
+  const settle = (ms) => {
+    const until = now + ms;
+    for (let i = 0; i < 2000 && timers.length; i++) {
+      timers.sort((a, b) => a.at - b.at);
+      if (timers[0].at > until) break;
+      const t = timers.shift();
+      now = Math.max(now, t.at);
+      t.fn();
+    }
+    now = until;
+  };
+  try {
+    const c = new (board(name))({ app: C.view(st), act });
+    const hear = c.hear;
+    c.heard = 0;
+    c.hear = function () { c.heard++; return hear.apply(c, arguments); };
+    const update = () => { const v = c.renderVals(); if (c.componentDidUpdate) c.componentDidUpdate(); return v; };
+    c.renderVals();
+    if (c.componentDidMount) c.componentDidMount();
+    for (let k = 0; k < 12 && !c.state.finished; k++) {
+      update();
+      settle(2500);
+      const v = update();
+      if (c.state.finished) break;
+      const q = name === 'Check' ? c.qList[c.state.r] : null, R = name === 'Check' ? null : c.roundsList[c.state.r];
+      const right = q ? (q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q).picKey : R.options.filter((x) => x.right)[0].picKey;
+      v.options.filter((x) => x.key === right)[0].pick();
+      update();
+      settle(3500);
+    }
+    update();
+    timers = [];
+    if (c.componentWillUnmount) c.componentWillUnmount();
+    drawn++;
+    return c;
+  } catch (e) { return threw(name, where, e); }
+};
+/* the helpers a synthetic engine's probe uses */
+const h = {
+  C, draw, play, RESULT,
+  fail: (m) => problems.push(m),
+  /* the values a board draws, its handlers left out */
+  snap: (v) => JSON.stringify(v, (k, x) => (typeof x === 'function' ? undefined : x)),
+  /* fn run with this version's whole engine: the name put back for that moment */
+  whole: (fn) => { kept.at[kept.key] = kept.value; try { return fn(); } finally { delete kept.at[kept.key]; } },
+  at: (g, id) => C.sessions(g).findIndex((x) => x.id === id),
+  /* the app on a step: every step before it done (tpCourse.sample), the child's own grade, the step open */
+  step: (g, track, id, more) => Object.assign(C.sample(g, track, h.at(g, id)), { home: g, cur: id }, more || {}),
+  /* each step that can be played in Preescolar, 1.º and 2.º grado, on every track */
+  steps: (fn) => ['L1', 'L2', 'BI'].forEach((track) => ['pre', 'g1', 'g2'].forEach((g) => C.sessions(g).forEach((s, i) => {
+    if (s.ready) fn(s, Object.assign(C.sample(g, track, i), { home: g, cur: s.id, track }), s.id + ' ' + track);
+  })))
+};
+if (MIX.walk !== false) {
+  ['L1', 'L2', 'BI'].forEach((track) => {
+    ['pre', 'g1', 'g2'].forEach((g) => {
+      const list = C.sessions(g);
+      list.forEach((s, i) => {
+        /* every step that can be played (a step being written is never opened: unit 6, beside main's engine) */
+        if (!s.ready) return;
+        const st = Object.assign(C.sample(g, track, i), { home: g, cur: s.id });
+        const where = s.id + ' ' + track;
+        draw('Main', st, where);
+        if (s.kind === 'night') {
+          const tonight = draw('Tonight', st, where);
+          const keys = C.gamesFor(s, track);
+          /* a game the engine does not know cannot be opened; Tonight leaves it out */
+          if (tonight && tonight.v.games && tonight.v.games.length !== keys.filter((k) => C.GAMES[k]).length) problems.push('Tonight at ' + where + ' lists ' + tonight.v.games.length + ' games, of ' + keys.join(', '));
+          keys.forEach((k) => { if (C.GAMES[k]) draw(C.GAMES[k].screen, Object.assign({}, st, { game: k }), where + ' ' + k); });
+        } else {
+          draw('Check', st, where);
+          draw('Shine', Object.assign({}, st, { cur: null, checks: Object.assign({}, st.checks, { [s.id]: RESULT }) }), where + ' lit');
+        }
+      });
+      /* the grade played through: the path, the sky, the last star; the grown-ups' screen and their words */
+      const all = Object.assign(C.sample(g, track, list.length), { home: g });
+      ['Main', 'Sky', 'Shine', 'Grownups', 'Words'].forEach((n) => draw(n, all, g + ' played through ' + track));
     });
-    /* the grade played through: the path, the sky, the last star; the grown-ups' screen and their words */
-    const all = Object.assign(C.sample(g, track, list.length), { home: g });
-    ['Main', 'Sky', 'Shine', 'Grownups', 'Words'].forEach((n) => draw(n, all, g + ' played through ' + track));
   });
-});
+}
+if (MIX.probe) MIX.probe(h);
 
 /* 2.º grado's unit 6: written where the engine can play it; else being written, as on main (its title and Spanish as
    they are, no night written), and a child with units 1 to 5 done finds «Noches en preparación» on the path */
@@ -131,7 +347,7 @@ const RESULT = { score: 5, of: 5, stars: 3 };
   if (written !== MIX.unit6) problems.push('unit 6 is ' + (written ? 'written' : 'being written') + ', not ' + (MIX.unit6 ? 'written' : 'being written'));
   const at = C.sessions('g2').findIndex((x) => x.unit === 6);
   const card = draw('Main', Object.assign(C.sample('g2', 'L2', at), { home: 'g2' }), 'g2 units 1 to 5 done');
-  const title = card && card.card ? card.card.title : '?';
+  const title = card && card.v.card ? card.v.card.title : '?';
   if (!MIX.unit6 && title !== 'Noches en preparación') problems.push('with units 1 to 5 done, the path shows «' + title + '», not «Noches en preparación»');
   notes.push('unit 6 ' + (written ? 'written' : 'being written') + ', the path after unit 5: ' + title);
 }
