@@ -62,7 +62,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </div>
 
-<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ wordCard }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 14px; box-sizing: border-box; padding: 18px 16px 16px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; animation: {{ card.anim }}">
 <svg viewBox="0 0 100 100" width="196" height="196" role="img" aria-label="{{ card.picAria }}">
 <path d="{{ card.pic.f0.d }}" fill="{{ card.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="2.6" stroke-linejoin="round" fill-rule="{{ card.pic.rule }}"/>
@@ -93,12 +93,50 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-if>
 
+<sc-if value="{{ textCard }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; padding: 16px 14px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; animation: {{ text.anim }}">
+<div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8"><span lang="gn">{{ text.kickGn }}</span>{{ text.kick }}</div>
+<sc-for list="{{ text.rows }}" as="row" hint-placeholder-count="4">
+<button type="button" onClick="{{ row.play }}" aria-labelledby="{{ row.ids }}" aria-current="{{ row.current }}" style="width: 100%; min-height: 64px; box-sizing: border-box; padding: 6px 10px; border-radius: 18px; border: 2px solid {{ row.edge }}; background: {{ row.bg }}; box-shadow: {{ row.bar }}; display: flex; align-items: center; gap: 8px; text-align: left; color: #2A1B3D">
+<span id="{{ row.idA }}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ row.say }}</span>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#8EC5FF"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ row.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ row.arcs }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ row.mute }}"/></svg>
+<sc-if value="{{ row.his }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; border-radius: 50%; background: #EDE6FF; border: 2px solid #3B2418; box-sizing: border-box">
+<path d="{{ face.f0.d }}" fill="{{ face.f0.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round" fill-rule="{{ face.rule }}"/>
+<path d="{{ face.f1.d }}" fill="{{ face.f1.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.f2.d }}" fill="{{ face.f2.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.f3.d }}" fill="{{ face.f3.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.f4.d }}" fill="{{ face.f4.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.f5.d }}" fill="{{ face.f5.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ face.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ face.white }}" fill="#FFFFFF"/>
+<path d="{{ face.ink }}" fill="#2A1B3D"/>
+<path d="{{ face.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ face.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-if>
+<sc-if value="{{ row.nde }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" lang="gn" style="flex-shrink: 0; height: 28px; box-sizing: border-box; padding: 0 8px; border-radius: 14px; background: #FFD34E; border: 2px solid #3B2418; display: inline-flex; align-items: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 14px; font-weight: 800; line-height: 1">{{ you }}</span></sc-if>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<span id="{{ row.idB }}" lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ text.size }}; line-height: 1.2"><sc-for list="{{ row.parts }}" as="pt" hint-placeholder-count="1"><span style="color: {{ pt.ink }}; background: {{ pt.bg }}; border-radius: 6px; padding: {{ pt.pad }}">{{ pt.t }}</span></sc-for></span>
+<span id="{{ row.idC }}" style="font-size: 13px; font-weight: 700; color: #5C4E86; line-height: 1.25">{{ row.es }}</span>
+</span>
+</button>
+</sc-for>
+<sc-if value="{{ text.quiet }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 800; color: #8A3F00; line-height: 1.3; text-align: center">{{ text.quietNote }}</div></sc-if>
+<button type="button" onClick="{{ text.playAll }}" aria-label="{{ text.allAria }}" style="align-self: center; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">{{ text.allGn }}</span>
+<span style="font-size: 13px; font-weight: 800; color: #2A1B3D">{{ text.allEs }}</span>
+</button>
+<sc-if value="{{ text.noteOn }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 700; color: #5C4E86; line-height: 1.3; text-align: center">{{ text.note }}</div></sc-if>
+</div>
+</sc-if>
+
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
 <svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
-<div style="font-size: 14px; font-weight: 700; color: #5C4E86"><sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}">¡Muy bien! Ganaste una estrella.</sc-if><sc-if value="{{ again }}" hint-placeholder-val="{{ false }}">¡Muy bien! Esta estrella ya era tuya.</sc-if> Ya conocés las {{ count }} palabras de esta noche.</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86"><sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}">¡Muy bien! Ganaste una estrella.</sc-if><sc-if value="{{ again }}" hint-placeholder-val="{{ false }}">¡Muy bien! Esta estrella ya era tuya.</sc-if> Ya conocés las {{ count }} palabras de esta noche{{ textEnd }}.</div>
 </div>
 </sc-if>
 
@@ -115,7 +153,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </div>
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ next }}" style="flex-grow: 1; height: 66px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; animation: {{ nudge }}">
+<button type="button" onClick="{{ next }}" aria-disabled="{{ nextOff }}" style="flex-grow: 1; height: 66px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; opacity: {{ nextO }}; animation: {{ nudge }}">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Upéi</span>
 <span style="font-size: 15px; font-weight: 800; color: #5C4E86">Siguiente</span>
 </button>
@@ -142,20 +180,30 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    voice index does not list it), the speaker is crossed out, and its label says why («Voz apagada…», «Sin voz
    todavía…»: what a screen reader reads; the button still shows «Ehendu»); a word whose clip may still come (a slow
    line, or offline a grade whose file was never loaded) keeps its speaker, and on a slow line plays when its file
-   comes. After the last card, a star (a game played again keeps the one it had), and the button to go on takes the
-   focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1. */
+   comes. On a night with a text (a poem, a tongue twister, a song: C.textOf) one more card follows the words, as the
+   planning guide presents a text on its lámina before the child says it: the whole text, a row for each line (its
+   speaker, the line, its meaning with the gesture; the poem's rhyming syllables on its couplet's colour, the tongue
+   twister's mb in magenta, the song's lines led by who says them, Mborevi'i or the child). A moment after it comes
+   in the whole text plays once, line after line (C.listenSeq), the line playing marked; a row plays its line, «Ehendu
+   opaite» the whole text again. A line that cannot play (no clip yet, or the voice off) is marked for as long as a
+   grown-up takes to read it aloud, and its speaker is crossed out. «Upéi» waits until every line has played once (it
+   works at once when none can play), then bounces once; the voice says the song's words and does not sing it, which
+   its card says. After the last card, a star (a game played again keeps the one it had), and the button to go on
+   takes the focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1 (or
+   the step a test or a screenshot asks for: tpCourse.sampleOf). */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { i: 0, said: false, voiced: false, finished: false, nudge: '' };
+this.state = { i: 0, said: false, voiced: false, finished: false, nudge: '', row: -1, heard: {} };
 this.timers = [];
 this.calm = 0;
 this.listens = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
-/* the phone's Back on the site (App) asks this screen what its close button would do */
-componentDidMount() { this.onBack(); this.autoPlay(); }
+componentWillUnmount() { this.gone = true; if (this.seq && this.seq.stop) this.seq.stop(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); if (document.removeEventListener) document.removeEventListener('tpsound', this.onSound); }
+/* the phone's Back on the site (App) asks this screen what its close button would do; a sound file that arrives
+   while the board is open changes which lines of a text can be heard, so the board is drawn again */
+componentDidMount() { this.onBack(); this.autoPlay(); this.onSound = () => this.setState({}); document.addEventListener('tpsound', this.onSound); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
 componentDidUpdate() {
@@ -181,6 +229,8 @@ if (this.spoken === id && this.cardId === id && this.heardIn !== id && !this.sta
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
+const asked = C.sampleOf();
+if (asked) return asked;
 if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u06n1')); st.cur = 'g1u06n1'; this.sample = C.view(st); }
 return this.sample;
 }
@@ -193,8 +243,13 @@ const s = app.step;
 const st = this.state;
 const words = s && s.data && s.data.words ? s.data.words.map((w) => C.word(w)) : [];
 const n = words.length;
-const i = Math.min(st.i, Math.max(0, n - 1));
-const w = words[i] || C.word({ gn: '', es: '', pic: '' });
+/* the text card, after the words, on a night with a text */
+const text = n ? C.textOf(s) : null;
+const lines = text ? C.textLines(s) : [];
+const total = n + (lines.length ? 1 : 0);
+const i = Math.min(st.i, Math.max(0, total - 1));
+const onText = !!lines.length && i === n;
+const w = (!onText && words[i]) || C.word({ gn: '', es: '', pic: '' });
 const readers = !!s && !C.isOral(s, app.track || 'L2');
 const key = 'w:' + C.fold(w.gn);
 const finished = st.finished || n === 0;
@@ -208,42 +263,115 @@ const played = C.listen(this, key);
 if (auto && played && S && S.ms) this.timers.push(setTimeout(() => { if (this.listens === k && this.cardId === id && !this.state.finished) this.setState({ nudge: id }); }, Math.max(900, S.ms(key) + 300)));
 };
 const listen = () => hear(false);
+/* the text, line by line (C.listenSeq): the line playing is marked and Mborevi'i talks while its clip plays; a line
+   that cannot play is marked for as long as a grown-up takes to read it. Once every line has had its turn «Upéi»
+   bounces, once */
+const quiet = app.voice === false;
+const kind = text ? text.kind : '';
+const ui = C.TEXT_UI[kind] || { gn: '', es: '', the: '' };
+const items = lines.map((l, k) => ({ key: 'w:' + C.fold(l.gn), gn: C.norm(l.gn), k }));
+const playList = (list) => {
+this.heardIn = id;
+C.listenSeq(this, list, {
+onItem: (j, how, x) => {
+if (this.cardId !== id) return;
+if (how !== 'end') { this.setState({ row: x.k, said: true, voiced: how === 'playing' }); return; }
+const heard = Object.assign({}, this.state.heard);
+heard[x.k] = 1;
+const all = items.every((y) => heard[y.k]);
+const first = all && this.nudged !== id;
+if (first) this.nudged = id;
+this.setState({ row: -1, said: false, voiced: false, heard, nudge: first ? id : this.state.nudge });
+},
+onEnd: () => { if (this.cardId === id) this.setState({ row: -1, said: false, voiced: false }); }
+});
+};
+/* a line can play when it has a clip (or one is on its way) and the voice is on; «Upéi» works once every line has had
+   its turn, or at once when none can play (every clip held, or the voice off) */
+const playable = (x) => !!(S && S.has && (S.has(x.key) || (S.coming && S.coming(x.key))));
+const canText = () => { const now = this.state; return items.every((x) => now.heard[x.k]) || !items.some(playable); };
 this.cardId = id;
-this.listenNow = () => hear(true);
+this.listenNow = onText ? () => playList(items) : () => hear(true);
 /* a double tap is one tap: it must not skip a card; a word still playing stops, so the next picture never comes
    with the last word */
 const next = () => {
 if (Date.now() < this.calm) return;
+if (onText && !canText()) return;
 this.calm = Date.now() + 400;
 /* a tap that comes before the card has said its word says it first (a quick tapper hears every word); the next tap
    goes on */
-if (act && this.heardIn !== id && S && S.has && S.has(key)) { hear(true); return; }
+if (!onText && act && this.heardIn !== id && S && S.has && S.has(key)) { hear(true); return; }
+if (this.seq && this.seq.stop) this.seq.stop();
 this.timers.forEach((t) => clearTimeout(t));
 this.timers = [];
 if (this.state.said && this.state.voiced && S && S.stop) S.stop();
-if (i + 1 < n) this.setState({ i: i + 1, said: false, voiced: false });
-else this.setState({ finished: true, said: false, voiced: false });
+if (i + 1 < total) this.setState({ i: i + 1, said: false, voiced: false, row: -1 });
+else this.setState({ finished: true, said: false, voiced: false, row: -1 });
 };
 const len = C.chars(w.gn).length;
 const again = !!(s && ((app.done || {})[s.id] || {}).meet);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* a word playing: the speaker's bars move (still under reduced motion) and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;
-const quiet = app.voice === false;
 /* a word with no clip at all (held until a listener approves it, or never voiced: the voice index does not list it)
    can never play: its speaker is crossed out as with the voice off, and a tap writes it in his bubble. Not a word whose
-   clip is still on its way (its grade's sound file on a slow line): that one stays live, and plays when it comes */
-const none = !quiet && !!w.gn && !C.voicedKey(key);
+   clip is still on its way (its grade's sound file on a slow line): that one stays live, and plays when it comes. On
+   the text card, «Ehendu opaite»'s speaker is crossed out when no line can play */
+const none = onText ? !quiet && !items.some((x) => C.voicedKey(x.key)) : !quiet && !!w.gn && !C.voicedKey(key);
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
-const filled = finished ? n - 1 : i - 1;
+const filled = finished ? total - 1 : i - 1;
+/* the text's rows: what marks each line (the poem's last syllable on its couplet's colour, yellow then mint; the tongue
+   twister's mb, one sound, in magenta), who says it in the song, and its name for a screen reader (what a tap does,
+   the line in Guarani, its meaning) */
+const piece = (t, more) => Object.assign({ t, ink: '#2A1B3D', bg: 'transparent', pad: '0' }, more || {});
+const partsOf = (l, k) => {
+const t = C.norm(l.gn).trim();
+if (kind === 'poem') {
+const ws = C.textParts(l).words;
+const last = ws[ws.length - 1];
+const tail = last && last.chips.length ? last.chips[last.chips.length - 1].t : '';
+const end = tail + (last ? last.post : '');
+if (tail && t.slice(t.length - end.length) === end) return [piece(t.slice(0, t.length - end.length)), piece(tail, { bg: Math.floor(k / 2) % 2 ? '#B8F0E0' : '#FFD34E', pad: '0 2px' }), piece(last.post)].filter((x) => x.t);
+}
+if (kind === 'twister') {
+const out = [], re = /mb/gi;
+let from = 0, m;
+while ((m = re.exec(t))) { if (m.index > from) out.push(piece(t.slice(from, m.index))); out.push(piece(m[0], { ink: '#B4235C' })); from = m.index + m[0].length; }
+if (from < t.length) out.push(piece(t.slice(from)));
+return out;
+}
+return [piece(t)];
+};
+const rows = items.map((x, k) => {
+const l = lines[k];
+const can = !quiet && C.voicedKey(x.key);
+const on = st.row === k && !finished;
+const tag = 'meet-line' + k + '-';
+return {
+play: () => playList([x]),
+ids: tag + 'a ' + tag + 'b ' + tag + 'c', idA: tag + 'a', idB: tag + 'b', idC: tag + 'c',
+say: quiet ? 'Voz apagada:' : can ? 'Escuchar:' : 'Sin voz todavía:',
+current: on ? 'true' : 'false',
+bg: on ? '#FFE7A3' : '#FFFFFF', edge: on ? '#3B2418' : '#E4DCF2', bar: on ? 'inset 4px 0 0 #3B2418' : 'none',
+arcs: can ? 1 : 0, mute: can ? 0 : 1,
+his: kind === 'song' && l.who === 'mborevi', nde: kind === 'song' && l.who === 'nde',
+parts: partsOf(l, k),
+es: l.es
+};
+});
+const all = (ui.the.indexOf('la ') === 0 ? 'toda ' : 'todo ') + ui.the;
+const textEnd = lines.length ? ' y ' + ui.the : '';
+const go = !(onText && !finished && !canText());
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star) */
 this.leave = () => { if (finished) act.finish('meet'); else act.go('Tonight'); };
 return {
 field: C.starfield('meet', 390, 40, 760, 46, C.SKY_CLEAR),
-dots: words.map((x, k) => ({ bg: finished || k < i ? '#FFD34E' : k === i ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
-dotsAria: 'Palabra ' + (Math.min(i + 1, n)) + ' de ' + n,
+dots: words.concat(lines.length ? [null] : []).map((x, k) => ({ bg: finished || k < i ? '#FFD34E' : k === i ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
+dotsAria: onText ? 'Tarjeta ' + (i + 1) + ' de ' + total + ': ' + ui.the : 'Palabra ' + (Math.min(i + 1, n)) + ' de ' + n,
 playing: !finished,
+wordCard: !finished && !onText,
+textCard: !finished && onText,
 finished,
 card: {
 pic: w.pic,
@@ -257,17 +385,34 @@ listenAria: (quiet ? 'Voz apagada. Mostrar la palabra escrita: ' : none ? 'Sin v
 /* each card comes in the same way (a and b take turns, so that the motion starts again) */
 anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
 },
+text: {
+kickGn: ui.gn.toUpperCase(), kick: ui.es ? ' · ' + ui.es.toUpperCase() : '',
+size: kind === 'poem' ? '22px' : '19px',
+rows,
+quiet, quietNote: 'Voz apagada: un grande lee en voz alta.',
+playAll: () => playList(items),
+allGn: C.TEXT_UI.all.gn, allEs: C.TEXT_UI.all.es,
+allAria: quiet ? 'Voz apagada: marcar cada línea, para leerla en voz alta' : none ? 'Sin voz todavía: marcar cada línea, para leerla en voz alta' : 'Escuchar ' + all,
+/* the song's card says what the voice does with it: it says the words, it does not sing */
+noteOn: kind === 'song', note: 'La voz dice la letra; no canta. Para grandes: díganla con ritmo, por turnos, y hagan los gestos.',
+anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
+},
+face: C.pic('mborevi'),
+you: C.TEXT_UI.you.gn,
 /* with the voice off, or for a word with no clip, the speaker is crossed out (a tap writes the word in his bubble, for
    a grown-up to say) */
 wave: { arcs: talk || quiet || none ? 0 : 1, bars: talk ? 1 : 0, mute: quiet || none ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 talk,
 nudge: !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
-bubble: { on: st.said && !st.voiced && !finished, text: w.gn },
+nextOff: go ? 'false' : 'true',
+nextO: go ? 1 : 0.4,
+bubble: { on: st.said && !st.voiced && !finished && !onText, text: w.gn },
 pose: finished ? 'happy' : st.said ? 'listen' : 'stand',
 listen, next,
 count: String(n),
+textEnd,
 fresh: !again, again,
-announce: finished && n ? 'Iporãite! ' + (again ? '¡Muy bien! Esta estrella ya era tuya.' : 'Rehupyty peteĩ mbyja. ¡Muy bien! Ganaste una estrella.') + ' Ya conocés las ' + n + ' palabras de esta noche.' : '',
+announce: finished && n ? 'Iporãite! ' + (again ? '¡Muy bien! Esta estrella ya era tuya.' : 'Rehupyty peteĩ mbyja. ¡Muy bien! Ganaste una estrella.') + ' Ya conocés las ' + n + ' palabras de esta noche' + textEnd + '.' : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

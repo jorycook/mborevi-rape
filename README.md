@@ -456,6 +456,24 @@ stops it; and every way a run ends (by itself, its handle, `stop()`, the page pu
 tap), each tone stopped and disconnected.
 
 ```bash
+node tests/test-u6-say.js
+```
+
+`test-u6-say.js` plays 2.º grado's unit 6 in the speaking game and the night's first game (`Say.dc.html`, `Meet.dc.html`)
+on a harness of its own: timers the test moves on, an act that records what a board asks, and a stand-in for the sound
+player whose audio clock the test moves on, stops or lets go silent. It plays the poem's lines whose last word is
+hidden (its picture and a blank, no model before the child has said the line, then the word written in and the model,
+and «Upéi»); the tongue twister at its three tempos (a run started in the tap with the ticks of `C.beats`, the count-in
+in the microphone, each stress group lit when the audio clock, less the output's latency, reaches it, a run stopped by
+a tap, Back or the page put aside, and the lights by the wall clock where there is no audio clock, an output that never
+starts or a clock that stands still); the song's three rounds (Mborevi'i's lines said with the beat silent, the child's
+refrain on the beat, then the swap: the greetings said with no beat); and the first game's text card (the whole text
+heard line by line, the line playing marked, «Upéi» waiting for it, or working at once where no line can play). The
+lines of unit 6 have no clip yet: the paths with clips are played with clips the test pretends are there. And the
+speaking game and the first game of every other night give, tap for tap, the values the boards gave before unit 6
+(`main` at ed00032, read from git).
+
+```bash
 node tests/test-clips.js
 ```
 
