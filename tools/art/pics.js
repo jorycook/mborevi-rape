@@ -897,6 +897,48 @@ const AJAKA_DOWN = {
   compose('jaha', [[school, null], [way, null], [tapir, mascot], [child, null]], { lineW: 2.6 });
 }
 
+/* ---------- songs, rhymes and tongue twisters (2.º grado, unit 6) ---------- */
+{
+  /* purahéi: «canción»: two eighth notes joined by a beam, the sign of music a child knows before reading, and nothing
+     written. Round heads tilted up to the right, straight stems and the beam in a dark plum, like printed notes, a
+     shine on each head; a warm yellow disc behind them, and a small four-point sparkle at the top right, for the star
+     the night's song greets. No bubble, so it is not taken for a word said (ñe'ẽ) or a question (porandu). Four
+     outlined fills: the disc, the heads with their stems, the beam, the sparkle */
+  const RX = 11.5, RY = 8.8, TILT = -20, STEM = 7.6, BEAM = 11.5;
+  const t = (TILT * Math.PI) / 180, co = Math.cos(t), si = Math.sin(t);
+  /* a head's half width: its right tip is that far right of its centre */
+  const half = Math.hypot(RX * co, RY * si);
+  /* where the upright line at x meets the head centred on (cx, cy): the higher of its two points, on the head's top */
+  const meet = (cx, cy, x) => {
+    const phi = Math.atan2(-RY * si, RX * co), k = Math.acos((x - cx) / half);
+    return Math.min(...[phi + k, phi - k].map((u) => cy + RX * Math.cos(u) * si + RY * Math.sin(u) * co));
+  };
+  /* a note's stem rises from its head, its right side just inside the head's right tip: one outline, down the stem's
+     left side, round the head and up its right side, so that no line crosses where they join */
+  const stemLeft = (cx) => cx + half - 0.4 - STEM;
+  const note = (cx, cy, top) => {
+    const xa = stemLeft(cx), xb = xa + STEM;
+    return `M${n(xa)} ${n(top)}L${n(xa)} ${n(meet(cx, cy, xa))}A${RX} ${RY} ${TILT} 1 0 ${n(xb)} ${n(meet(cx, cy, xb))}L${n(xb)} ${n(top)}Z`;
+  };
+  const heads = [[32.5, 69.5], [61.5, 61.5]];
+  /* the beam rises from the left stem's left side to the right stem's right side; each stem ends inside it, 2 below
+     its top edge, so that the beam covers the stem's end */
+  const x0 = stemLeft(heads[0][0]), x1 = stemLeft(heads[1][0]) + STEM, y0 = 34, y1 = 26.5;
+  const yAt = (x) => y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  const notes = heads.map(([cx, cy]) => note(cx, cy, yAt(stemLeft(cx)) + 2)).join('');
+  const beam = P([[x0, y0], [x1, y1], [x1, y1 + BEAM], [x0, y0 + BEAM]]);
+  /* the sparkle: four points, its sides curved in */
+  const sx = 84.5, sy = 16.5, sr = 10.5, q = sr * 0.22;
+  const sparkle = `M${n(sx)} ${n(sy - sr)}Q${n(sx + q)} ${n(sy - q)} ${n(sx + sr)} ${n(sy)}Q${n(sx + q)} ${n(sy + q)} ${n(sx)} ${n(sy + sr)}` +
+    `Q${n(sx - q)} ${n(sy + q)} ${n(sx - sr)} ${n(sy)}Q${n(sx - q)} ${n(sy - q)} ${n(sx)} ${n(sy - sr)}Z`;
+  /* the shine, a small oval tilted as the head is, up on its left */
+  const shine = ([cx, cy]) => {
+    const rx = RX * 0.36, ry = RY * 0.26, x = cx - RX * 0.32, y = cy - RY * 0.3, dx = rx * co, dy = rx * si;
+    return `M${n(x - dx)} ${n(y - dy)}a${n(rx)} ${n(ry)} ${TILT} 1 0 ${n(2 * dx)} ${n(2 * dy)}a${n(rx)} ${n(ry)} ${TILT} 1 0 ${n(-2 * dx)} ${n(-2 * dy)}Z`;
+  };
+  pic('purahéi', [['#FFD34E', C(50, 50, 42)], ['#4A3A6A', notes], ['#4A3A6A', beam], ['#FFFFFF', sparkle]], { white: heads.map(shine).join('') });
+}
+
 /* ---------- scenes: a thing put somewhere («Moõpa?», 2.º grado, unit 5) ----------
    A scene shows a thing (obj) placed by a relation to another (ref): on, under, in, beside, near, far, as one picture
    of the two, keyed obj@rel@ref («aranduka@on@apyka», the book on the chair). The relations each ref allows are those
