@@ -259,3 +259,6 @@ function rhymeRounds(track) {
 }
 ['L1', 'L2', 'BI'].forEach((t) => rhymeRounds(t));
 play('L2', 'g2', 'g2u06n1', 'rhyme');
+/* its big star: the rhyme and the lines first, then words brought back (test-bigstar.js checks the deal) */
+play('L1', 'g2', 'g2u06c', null, (v, c) => console.log('   asks: ' + c.qList.map((q) => q.kind || (q.review ? 'a word brought back' : 'a word')).join(', ')));
+play('BI', 'g2', 'g2u06c', null);
