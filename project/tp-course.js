@@ -276,12 +276,12 @@
     /* where something is: a card heard (or read, with no voice yet), and its scene tapped among the scenes of the same
        things placed otherwise (the book on, under or beside the chair): Pick's place mode */
     place: { gn: 'Moõpa oĩ?', es: '¿Dónde está?', screen: 'Pick', skill: 'ahendu' },
-    /* 2.º grado's songs, rhymes and tongue twisters (unit 6; the three Guarani titles are DRAFTS, unverified, until the
-       Guarani team settles them). The rhyme game, a mode of Pick: a word heard, and the picture whose word ends the
+    /* 2.º grado's songs, rhymes and tongue twisters (unit 6; the three Guarani titles are settled with the unit:
+       docs/g2-unit6-check.json). The rhyme game, a mode of Pick: a word heard, and the picture whose word ends the
        same tapped among words that begin like it (the MEC's «rimas»: the ear goes to the end of the word). The tongue
        twister, a mode of Say: said on a beat, from slow to faster than the voice. The song, a mode of Say: a chant in
        turns with Mborevi'i, on a beat (the voice speaks, it does not sing) */
-    rhyme: { gn: 'Opa peteĩcha', es: 'Palabras que riman', screen: 'Pick', skill: 'ahendu' },
+    rhyme: { gn: "Ñe'ẽ opáva peteĩcha", es: 'Palabras que riman', screen: 'Pick', skill: 'ahendu' },
     twister: { gn: "Ere pya'e", es: 'Decilo rápido', screen: 'Say', skill: "añe'ẽ" },
     song: { gn: 'Ñande purahéi', es: 'Nuestra canción', screen: 'Say', skill: "añe'ẽ" }
   };
@@ -884,19 +884,20 @@
     return (PARTS[key] = { ok: ok, words: words, syl: syl, stress: stress, groups: groups });
   };
 
-  /* The words the screens of a text night show around it, in one place, so that the Guarani team's settled strings
-     replace them here (DRAFTS, all unverified, as the unit's own): the kicker of each kind of text (on the lámina and
-     the game's card) with how a screen reader names it in Spanish; the button that plays the whole text; the child's
-     chip in the song, beside Mborevi'i's face; the tongue twister's three tempos; the rhyme game's question, whose
-     Guarani the team is to write ('' until then: the Spanish shows alone) */
+  /* The words the screens of a text night show around it, in one place, settled with the unit's Guarani
+     (docs/g2-unit6-check.json): the kicker of each kind of text (on the lámina and the game's card; written in mixed
+     case, which the boards set in capitals with every mark kept, ÑE'ẼPOTY) with how a screen reader names it in
+     Spanish; the button that plays the whole text; the child's chip in the song, beside Mborevi'i's face (Nde, «vos»,
+     with no punctuation, since «Nde!» is also an interjection; its Spanish is the app's name for the child's part,
+     which the song's screen reader says too); the tongue twister's three tempos; the rhyme game's question */
   C.TEXT_UI = {
     poem: { gn: "Ñe'ẽpoty", es: 'Poesía', the: 'la poesía' },
     twister: { gn: 'Kũjererã', es: 'Trabalenguas', the: 'el trabalenguas' },
     song: { gn: 'Purahéi', es: 'Canción', the: 'la canción' },
-    all: { gn: 'Ehendu opaite', es: 'Escuchá todo' },
+    all: { gn: 'Ehendupaite', es: 'Escuchá todo' },
     you: { gn: 'Nde', es: 'Tu parte' },
     tempo: [{ gn: 'Mbeguekatu', es: 'Despacio' }, { gn: "Pya'e", es: 'Rápido' }, { gn: "Pya'eve", es: 'Más rápido' }],
-    rhymeAsk: { gn: '', es: '¿Cuál termina igual?' }
+    rhymeAsk: { gn: 'Mávapa opa peteĩcha?', es: '¿Cuál termina igual?' }
   };
 
   /* ---------- rhymes: two words that end the same (the poem's night) ----------

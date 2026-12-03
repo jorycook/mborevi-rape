@@ -1,20 +1,22 @@
 /* The texts of the lessons (2.º grado's unit 6: a poem with two rhymes, a tongue twister, a greeting song) and what the
    engine makes of them, in Node. Every line: its syllables (sy) spell it (gn), case and punctuation aside, word for
    word; one stressed syllable in each word but a short word such as ha or che, where the written accent says (else the
-   last); a word that is a card keeps the card's syllables; no written accent on a last syllable; who says it; the say
-   game says the text's lines (lyric); a cloze is on the child's line and shows one of tonight's cards that has a
-   picture. Each kind's own rules: the poem (four lines, AABB, each line ending in its card bare, the rhyme words
-   stressed last and ending the same, 5 to 8 syllables, a couplet's lines within one, at most three pickups before a
-   stress, the child's lines with their cloze on the rhyme word); the tongue twister (two lines, the second the first's
-   words in another order, 4 to 6 words, 10 to 14 syllables, at least three words in mb with three vowels after it, at
-   most one puso, groups of five syllables at most, 34 characters at most); the song (four lines, the second and the
-   fourth the same, three stresses each with three pickups at most, 6 to 8 syllables, mbyja in every line, a greeting
-   the app teaches in the first and the third). The rhymes and the rhyme bank end the same (tpCourse.rhymeTail) and
-   their words have pictures, clips, and the glosses where the app teaches them; the big star's questions about a line
-   have pictures and no look-alikes. Then the engine: tpCourse.textParts on every line; tpCourse.beats (every stressed
-   syllable on a beat, no other syllable on one, the lights one after the other, the count-in, the held and rest
-   beats, the run's length, a song line four beats); tpCourse.tempo (its floors, its factors: Guarani at home ends
-   faster than the voice, Guarani as a second language as fast); the rhyme game's rounds and wrong cards over many
+   last); a word that is a card keeps the card's syllables; no written accent on a word's last vowel (the Academia's
+   rule, by the vowel: purahéi, pu·ra·héi, has its accent on the é before its last vowel, in its last syllable), nor on
+   a card of the texts' nights or of their rhyme bank; who says it; the say game says the text's lines (lyric); a cloze
+   is on the child's line and shows one of tonight's cards that has a picture. Each kind's own rules: the poem (four
+   lines, AABB, each line ending in its card bare, the rhyme words stressed last and ending the same, 5 to 8 syllables,
+   a couplet's lines within one, at most three pickups before a stress, the child's lines with their cloze on the rhyme
+   word); the tongue twister (two lines, the second the first's words in another order, 4 to 6 words, 10 to 14
+   syllables, at least three words in mb with three vowels after it, at most one puso, groups of five syllables at most,
+   34 characters at most; its alternate lines too); the song (four lines, the second and the fourth the same, three
+   stresses each with three pickups at most, 6 to 8 syllables, mbyja in every line, a greeting the app teaches in the
+   first and the third). The rhymes and the rhyme bank end the same (tpCourse.rhymeTail) and their words have pictures,
+   clips, and the glosses where the app teaches them; the big star's questions about a line, and those that go with the
+   alternate lines, have pictures and no look-alikes. Then the engine: tpCourse.textParts on every line; tpCourse.beats
+   (every stressed syllable on a beat, no other syllable on one, the lights one after the other, the count-in, the held
+   and rest beats, the run's length, a song line four beats); tpCourse.tempo (its floors, its factors: Guarani at home
+   ends faster than the voice, Guarani as a second language as fast); the rhyme game's rounds and wrong cards over many
    plays (every rule), the big star's rhyme question and line questions; tpCourse.listenSeq on a sound stub (order,
    gaps, a written slot with the voice off or no clip, the wait for a clip on its way, stop and cancel); the games of
    the unit, and gamesFor's fallbacks; tpCourse.sampleOf; tpCourse.gradeReady. Fails (exit code 1) on any problem. */
@@ -43,8 +45,10 @@ const wordsOf = (gn) => C.norm(gn).trim().split(/\s+/).map(lettersOf).filter(Boo
 const ACUTE = /[áéíóúýÁÉÍÓÚÝ]/;
 /* the short words that are never stressed: a pickup of the word after them */
 const FUNCTION = ['ha', 'che', 'nde', 'ne', 'ko', 'pe'];
-/* a written accent on a last syllable, allowed for the words named here (none: no card of the app has one) */
-const EXCEPTIONS = [];
+/* the Academia's rule, by the vowel: a word whose voice falls on its last vowel has no written accent, so none is on
+   the last vowel. A last syllable may carry one before its last vowel: purahéi, pu·ra·héi, is stressed on the é, and
+   its last vowel, i, shares that syllable (like ramói and jarýi) */
+const accentOnLastVowel = (word) => { const vs = C.chars(word).filter((ch) => 'aeiouy'.indexOf(base(ch).toLowerCase()) >= 0); return vs.length > 0 && ACUTE.test(vs[vs.length - 1]); };
 /* every card's syllables, by the word (one word only): a text's word that is a card keeps them (peteĩ is pe·teĩ) */
 const splits = {}, cards = {};
 C.ORDER().forEach((g) => C.units(g).forEach((u) => (u.nights || []).forEach((n) => (n.words || []).forEach((w) => {
@@ -70,8 +74,8 @@ function checkLine(l, where, kind) {
     if (parts.length > 1) {
       const accent = parts.findIndex((p) => ACUTE.test(p)), stressed = parts.findIndex((p) => p !== p.toLowerCase());
       if (stressed !== (accent >= 0 ? accent : parts.length - 1)) bad(where + ': «' + sw + '» is stressed on «' + parts[stressed] + '», not where its written accent says (else on the last syllable)');
-      if (ACUTE.test(parts[parts.length - 1]) && EXCEPTIONS.indexOf(low) < 0) bad(where + ': «' + sw + '» has a written accent on its last syllable');
     }
+    if (accentOnLastVowel(sw.replace(/·/g, ''))) bad(where + ': «' + sw + '» has a written accent on its last vowel');
     const card = splits[low.replace(/·/g, '')];
     if (card && !card.has(low)) bad(where + ': «' + sw + '» is a card of the app split ' + [...card].join(' or '));
   });
@@ -183,16 +187,21 @@ nights.forEach((s) => {
     const same = taught.some((x) => x.gn === w.gn && x.es === w.es && (x.pic || x.gn) === (w.pic || w.gn) && JSON.stringify(x.syl) === JSON.stringify(w.syl));
     if (!same) bad(where + ' rhyme bank: «' + w.gn + '» («' + w.es + '») is not a card met before, as its unit teaches it');
   }));
-  /* the big star's questions about a line: the answer and the others are words with pictures, none alike */
-  (t.asks || []).forEach((a, i) => {
-    const at = where + ' ask ' + (i + 1);
-    if (!(a.line >= 0 && a.line < t.lines.length) || typeof a.gn !== 'string' || !a.es) bad(at + ': its line, gn or es is missing: ' + JSON.stringify(a));
+  /* the cards of a text night and of its rhyme bank keep the Academia's rule too (purahéi passes) */
+  (n.words || []).concat(...(n.rhymeBank || [])).forEach((w) => {
+    if (C.norm(w.gn).split(/\s+/).some(accentOnLastVowel)) bad(where + ': the card «' + w.gn + '» has a written accent on a last vowel');
+  });
+  /* the big star's questions about a line, and those that go with the alternate lines (altAsks, on the alternate's
+     lines): the answer and the others are words with pictures, none alike */
+  [['ask', t.asks, t.lines], ['alternate\'s ask', t.altAsks, t.alt]].forEach(([what, asks, lines]) => (asks || []).forEach((a, i) => {
+    const at = where + ' ' + what + ' ' + (i + 1);
+    if (!lines || !(a.line >= 0 && a.line < lines.length) || typeof a.gn !== 'string' || !a.es) bad(at + ': its line, gn or es is missing: ' + JSON.stringify(a));
     const ws = [a.right].concat(a.foils || []).map((gn) => [gn, card(gn)]);
     ws.forEach(([gn, w]) => { if (!w || !pictured(w.pic || w.gn)) bad(at + ': «' + gn + '» is no word of the app with a picture'); });
     if ((a.foils || []).length < 2) bad(at + ': ' + (a.foils || []).length + ' words to choose among (2 at least)');
     const keys = ws.filter((x) => x[1]).map(([, w]) => w.pic || w.gn);
     keys.forEach((k, x) => keys.forEach((k2, y) => { if (x < y && (k === k2 || C.alike(k, k2))) bad(at + ': «' + k + '» and «' + k2 + '» look alike'); }));
-  });
+  }));
 });
 /* the rules catch a broken text: a line of three words, the same order twice */
 {
@@ -201,8 +210,7 @@ nights.forEach((s) => {
   if (said.length < 4) bad('the tongue twister\'s rules pass a broken one: ' + said.join('; '));
 }
 
-/* ---------- the strings of the texts' unit: NFC, with the ASCII puso (the Guarani team's strings will replace them one
-   by one, as they are) ---------- */
+/* ---------- the strings of the texts' unit and of their games: NFC, with the ASCII puso ---------- */
 {
   const PUSO_LIKE = /[’‘ʼ´`ʹʻ]/;
   const strings = [];
@@ -218,7 +226,7 @@ nights.forEach((s) => {
 }
 
 /* ---------- 2.º grado unit 6: its games on each track; its cards are the app's own (their glosses as they are taught),
-   but for the new purahéi, whose syllables wait for the Guarani team ---------- */
+   but for the new purahéi, pu·ra·héi ---------- */
 {
   const [n1, n2, n3] = C.sessions('g2').filter((s) => s.unit === 6 && s.kind === 'night');
   const want = { L1: ['meet+rhyme+say', 'meet+build+twister', 'meet+pairs+song'], L2: ['meet+rhyme+say', 'meet+build+twister', 'meet+catch+song'], BI: ['meet+rhyme+say', 'meet+build+twister', 'meet+catch+song'] };
@@ -229,7 +237,7 @@ nights.forEach((s) => {
     if (n2 && n3 && (C.skillOf('twister', n2, t) !== "añe'ẽ" || C.skillOf('song', n3, t) !== "añe'ẽ")) bad('the tongue twister or the song does not count as speaking on ' + t);
   });
   C.unitWords('g2', 6).forEach((w) => {
-    if (w.gn === 'purahéi') { if (w.syl || w.pic !== 'purahéi') bad('purahéi has syllables before the Guarani team settles them, or its picture is not purahéi'); return; }
+    if (w.gn === 'purahéi') { if (JSON.stringify(w.syl) !== JSON.stringify(['pu', 'ra', 'héi']) || w.pic !== 'purahéi') bad('purahéi is split ' + JSON.stringify(w.syl) + ', not pu·ra·héi, or its picture is not purahéi'); return; }
     const elsewhere = (cards[C.fold(w.gn)] || []).filter((x) => !(x.grade === 'g2' && x.unit === 6));
     if (!elsewhere.length) bad('«' + w.gn + '» of unit 6 is no card the app teaches elsewhere');
     else if (!elsewhere.some((x) => x.es === w.es && (x.pic || x.gn) === (w.pic || w.gn) && (!x.syl || !w.syl || x.syl.join('·') === w.syl.join('·')))) bad('«' + w.gn + '» of unit 6 («' + w.es + '», ' + w.pic + ') is not as the app teaches it elsewhere');
@@ -565,7 +573,7 @@ function checkFoils(cue, right, foils, n, s, ex, where) {
   S.over = () => (cur && cur.turn === turn && now >= cur.end ? now - cur.end : -1);
   S.stop = () => { turn++; stops++; };
   const board = () => ({ timers: [] });
-  const items = [{ key: 'w:a', gn: 'Maitei, mbyja, maitei!' }, { key: 'w:b', gn: 'Mbyja, mbyja, emimbi!' }, { key: 'w:c', gn: 'Pyhare porã, mbyja!' }, { key: 'w:d', gn: 'mbyja' }];
+  const items = [{ key: 'w:a', gn: "Maitei, mbyja sa'yju!" }, { key: 'w:b', gn: 'Mbyja, mbyja, emimbi!' }, { key: 'w:c', gn: 'Pyhare porã, mbyja!' }, { key: 'w:d', gn: 'mbyja' }];
   const listen = (b, list, gap) => {
     const log = [], ends = [];
     const h = C.listenSeq(b, list, { gap, onItem: (i, how, it) => log.push([i, how, now, it && it.key]), onEnd: (done) => ends.push([done, now]) });
