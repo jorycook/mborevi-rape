@@ -444,7 +444,9 @@ mba'e.»), not capacities it gives 2.º grado.
 despedida.» (p. 53), the Programa's footnote: «Se recomienda a los/as colegas docentes que los saludos en la sala de
 clase se realicen con naturalidad, evitando la expresión cadenciosa.» The song is a greeting to the star, said in
 turns: Mborevi'i says the greetings at the voice's own pace, with the beat silent, and when the turns swap the child
-says them as greetings are said; only the refrain is said on the beat.
+says them as greetings are said, at the child's own pace: each greeting starts at a tap of the microphone, with no
+count-in, and ends at another tap (or by itself once there was time to say it, twice its clip and at least 3.5 s);
+only the refrain is said on the beat.
 
 | Night | Cards | Text | Games |
 | --- | --- | --- | --- |
@@ -509,8 +511,8 @@ the record's «final.doubts». The cards are words the app already teaches, with
 
 Found in published sources:
 
-- «kũjererã», «ñe'ẽpoty» and «purahéi», the MEC's own words (above); «kũjererã», coined by Feliciano Acosta
-  («Kũjererã – Trabalenguas», 2004), is also the Secretaría's;
+- «kũjererã», «ñe'ẽpoty» and «purahéi», the MEC's own words (above); «kũjererã», credited by Portal Guaraní to
+  Feliciano Acosta («Kũjererã – Trabalenguas», 2004), is also the Secretaría's;
 - «Ñande purahéi» (Jojajovai; Common Voice: «Oñeha'ã ohóvo ñande purahéi rehe.»);
 - the shape of «Ehendupaite»: «Ahendupaite ha'e he'iva'ekue.» («Oí todo lo que dijo ella.») and the label
   «Ehechaukapaite» («Mostrar todo»), both in Jojajovai;
@@ -526,6 +528,12 @@ web for each, and the poem, the tongue twister and the song are the app's own.
 
 **Still open, for a Guarani teacher:**
 
+- The unit's title, «Purahéi ha kũjererã», names the songs and the tongue twisters but not the poem, while its Spanish,
+  «Canciones, rimas y trabalenguas», names three things. It is settled, and not wrong: both words are the MEC's own,
+  and the app pairs its titles with a Spanish that describes (the record: «A teacher would write it exactly so»). A
+  teacher may still want the two to match, with «Purahéi, ñe'ẽpoty ha kũjererã» (the three words of the Priorización's
+  list) or with the Spanish «Canciones y trabalenguas». Decide before the unit ships: the title is part of the name a
+  child's progress is kept under, so a change made later needs an entry in `window.__tpRenamed`.
 - «Opoko che nambi!»: poko with a bare body part is attested, but «-re» is more frequent («Epoko che retére»), and «che
   nambíre» would break the rhyme. A native ear should confirm that the bare form sounds natural in a poem.
 - «Ho'u che mbujape!» and «Opoko che nambi!»: ho'u and opoko are each their line's one new word for a child with
@@ -573,9 +581,12 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   ipaha peteĩcha?» are alternatives. No school word for «rima» was found, so the poem's kicker stays «Ñe'ẽpoty».
 - «Ehendupaite» («Escuchá todo») is one long word for a seven-year-old; «Ehendupa» is the plain form. The child's chip
   in the song, «Nde», is «vos» but also «tu»; «Ndéve» is more explicit but new, and «Nde!» is an interjection.
-- apyka and aranduka, the rhyme bank's fourth pair, both begin with a-, which gives a hint unless the wrong cards begin
-  with a- too (avati, arai), as the design asks. Both are stressed on the last syllable by their spelling; no speaker's
-  recording was checked.
+- apyka and aranduka, the rhyme bank's fourth pair, both begin with a-, which would give a hint; the app deals wrong
+  cards that begin with a- too wherever 2.º grado has such words left to deal (avati, Akaruse; arai is a Preescolar
+  word, never dealt in 2.º grado). Both are stressed on the last syllable by their spelling; no speaker's recording
+  was checked. apyka's clip was heard «apyha» from its MP3 (its last syllable «ha», not aranduka's «ka»), so it was
+  made again: the new clip is heard «apyka» («ka» over «ha» by 10.9). A listener should confirm its «ka», beside the
+  old clip on the listening page.
 - The pictures: mbujape beside mbeju, and sa'yju's yellow beside the star mbyja, can meet in the rhyme game; the new
   purahéi (notes on a mint disc) was drawn to stand apart from mbyja, kuarahy, pyhare, ñe'ẽ and porandu. A look at
   them side by side is still advised.
@@ -588,8 +599,11 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   omomaitei?» (the voice moved the stress in another -pepa question, «…mbo'esyry pepá reime»). The y of «Oĩ peteĩ
   ype,» too: «ype» fits its clip only a little better than «hype» (by 1.7) or «vype» (by 3.5), where the card's own
   clip fits «ype» by 7.3, and six of the line's seven takes were heard with a sound before the y, or «oẽ». avati,
-  which the rhyme game can deal and names aloud, was heard «ava'i». The alternate tongue twister and its question are
-  made, pass the check, and are on the listening page, not in the app.
+  which the rhyme game can deal and names aloud, was heard «ava'i»: alone, the voice says it so (2 of 96 takes were
+  heard «avati»), and its clip is now cut from a take with a pause before it, where its a starts, heard «avati»
+  («avati» over «ava'i» by 3.7). Jajotopáta, which the game can also deal, was heard «ñajotopáta» and was made
+  again, heard «jajotopáta». A listener should compare each with its old clip on the listening page. The alternate
+  tongue twister and its question are made, pass the check, and are on the listening page, not in the app.
 - sa'yju, the rhyme game's pair of mbeju: alone, the voice never says it right (none of 128 takes: the last syllable is
   heard «du», «tu», «hu» or another, or a sound comes before the s), so its clip, which Preescolar's colours and unit
   4's letter game play too, is now cut from a take of «mbyja sa'yju», which the voice says right, at the start of its
@@ -597,7 +611,8 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   A listener should confirm that its last syllable sounds «ju», like mbeju's, and that the word does not sound cut at
   its start (its s is short, as in the phrase). If it does not sound «ju», drop the pair, as the settled record says
   (`docs/g2-unit6-check.json`, the pair's note in «final.rhymeBank», written of the old clip, heard «sa'ydu»). The old
-  clip and eleven other takes of the word are on the listening page, after the new one, to compare. The song's
+  clip and eleven other takes of the word are on the listening page, after the new one, to compare; the record lists
+  the cut, with the clips made since, in its dated «voice» list. The song's
   «Maitei, mbyja sa'yju!» has a clip of its own, heard «maitei mbyjása yju» from its MP3: its sa'yju ends in «ju».
 
 ## Added: the grade in 1.º grado
