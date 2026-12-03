@@ -184,9 +184,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    planning guide presents a text on its lámina before the child says it: the whole text, a row for each line (its
    speaker, the line, its meaning with the gesture; the poem's rhyming syllables on its couplet's colour, the tongue
    twister's mb in magenta, the song's lines led by who says them, Mborevi'i or the child). A moment after it comes
-   in the whole text plays once, line after line (C.listenSeq), the line playing marked; a row plays its line, «Ehendu
-   opaite» the whole text again. A line that cannot play (no clip yet, or the voice off) is marked for as long as a
-   grown-up takes to read it aloud, and its speaker is crossed out. «Upéi» waits until every line has played once (it
+   in the whole text plays once, line after line (C.listenSeq), the line playing marked; a row plays its line,
+   «Ehendupaite» the whole text again. A line that cannot play (no clip yet, or the voice off) is marked for as long as
+   a grown-up takes to read it aloud, and its speaker is crossed out. «Upéi» waits until every line has played once (it
    works at once when none can play), then bounces once; the voice says the song's words and does not sing it, which
    its card says. After the last card, a star (a game played again keeps the one it had), and the button to go on
    takes the focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1 (or
@@ -316,7 +316,7 @@ const talk = !!(st.said && st.voiced) && !finished;
 /* a word with no clip at all (held until a listener approves it, or never voiced: the voice index does not list it)
    can never play: its speaker is crossed out as with the voice off, and a tap writes it in his bubble. Not a word whose
    clip is still on its way (its grade's sound file on a slow line): that one stays live, and plays when it comes. On
-   the text card, «Ehendu opaite»'s speaker is crossed out when no line can play */
+   the text card, «Ehendupaite»'s speaker is crossed out when no line can play */
 const none = onText ? !quiet && !items.some((x) => C.voicedKey(x.key)) : !quiet && !!w.gn && !C.voicedKey(key);
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
