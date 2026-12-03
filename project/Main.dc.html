@@ -21,8 +21,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    which reaches under «Para grandes» */
 a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz apagada: mant"]:focus-visible>div{outline:2px solid #FFF7EC;outline-offset:2px}
 /* the unit's title, where the App moves the focus on a screen change: the keyboard's ring goes round the whole header
-   (the unit's place, its title, its Spanish), since round the title alone it would cross the lines above and under it */
-@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid #FFF7EC;outline-offset:3px;border-radius:10px}}
+   (the unit's place, its title, its Spanish), since round the title alone it would cross the lines above and under it;
+   while it shows, the header is lifted above Mborevi'i (and lets taps through to him), so that the ring never passes
+   behind him by the big star */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid #FFF7EC;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
@@ -193,7 +195,9 @@ Voz apagada
    out: a title whose one line is wider than the header is drawn smaller, as large as fills the line (down to
    TITLE_MIN), instead of on two lines that push the Spanish down onto Mborevi'i by the big star; and where a line of
    the header would still reach him there (a long place or Spanish, as some units still being written have), he waits
-   beside the big star instead, lower and to its left. Every other header is drawn as it always was.
+   beside the big star instead, lower and to its left. Where a line reaches only the room his hop takes above him (he
+   hops when tapped and when he lands there), he stands that much lower on the star, so that his ears never cross it.
+   Every other header is drawn as it always was.
    On its own, this artboard shows 1.º grado with unit 1 lit and the first night of unit 2 done, and plays that walk
    once when it opens. */
 /* a step every 160 ms, each moving for 200 ms: the next one starts before he stops, so he never halts mid-walk */
@@ -205,8 +209,11 @@ const TITLE_PX = 28;
 const TITLE_MIN = 18;
 const HEAD_W = 210;
 /* what is drawn of Mborevi'i standing (the box of his shapes, 4 px higher for his bob), from the point he stands on;
-   and where he waits beside the big star when the header would reach him by it (his feet at least this low) */
+   how much higher his hop takes him (tp-hop-a and tp-hop-b raise the 84 px box his pose moves by 18 %, 15 px, 11 more
+   than his bob, which stops while he hops); and where he waits beside the big star when the header would reach him by
+   it (his feet at least this low) */
 const HIM = [-38, -88, 50, -18];
+const HOP = Math.ceil(0.18 * 104 * 170 / 210) - 4;
 const ASIDE = [50, 302];
 const LOOK = {
   done: { fill: '#FFD34E', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.2, ringO: 0, numInk: '#3B2418' },
@@ -231,35 +238,50 @@ this.fonts = 0;
 componentDidMount() {
 this.walk();
 this.fit();
-/* a font that comes in later (a letter of another script, a slow line) lays the header out anew */
+/* a font that comes in later (a letter of another script, a slow line) lays the header out anew: it is measured again
+   as each face comes in ('loadingdone' alone waits for every face loading at the time, and one slow face would keep
+   the measure of the others stale), and whenever the header's box changes size */
+this.onFonts = () => { if (this.gone) return; this.fonts++; this.fit(); };
 const F = typeof document !== 'undefined' && document.fonts;
 if (F && F.addEventListener) {
-this.onFonts = () => { if (this.gone) return; this.fonts++; this.fit(); };
+const face = (f) => { if (f && f.loaded && f.loaded.then) f.loaded.then(this.onFonts, () => {}); };
+this.onFace = (e) => { ((e && e.fontfaces) || []).forEach(face); };
+F.addEventListener('loading', this.onFace);
 F.addEventListener('loadingdone', this.onFonts);
+if (typeof F.forEach === 'function') F.forEach((f) => { if (f.status === 'loading') face(f); });
 if (F.ready && F.ready.then) F.ready.then(this.onFonts, () => {});
+}
+if (typeof ResizeObserver === 'function' && this.headEl) {
+/* measured a moment later, not inside the observer's own call (a header drawn anew there would be observed again) */
+this.sized = new ResizeObserver(() => { if (!this.gone) this.timers.push(setTimeout(this.onFonts, 0)); });
+this.sized.observe(this.headEl);
 }
 }
 componentDidUpdate() { this.walk(); this.fit(); }
 componentWillUnmount() {
 this.gone = true;
 this.timers.forEach((t) => clearTimeout(t));
-if (this.onFonts) document.fonts.removeEventListener('loadingdone', this.onFonts);
+const F = typeof document !== 'undefined' && document.fonts;
+if (F && F.removeEventListener) { F.removeEventListener('loadingdone', this.onFonts); if (this.onFace) F.removeEventListener('loading', this.onFace); }
+if (this.sized) this.sized.disconnect();
 if (this.ruler && this.ruler.parentNode) this.ruler.parentNode.removeChild(this.ruler);
 }
-/* The header as drawn: its title's size, and where Mborevi'i waits by the big star (0: on it, as always; else the y of
-   his feet beside it). A title is first drawn at the size its one line needs, then the header's lines are measured;
-   the state changes only when one of them does, so that every other header is drawn once, as it always was. */
+/* The header as drawn: its title's size, and where Mborevi'i waits by the big star (aside 0: on it, as always, dip px
+   lower; else the y of his feet beside it). A title is first drawn at the size its one line needs, then the header's
+   lines are measured; the state changes only when one of them does, so that every other header is drawn once, as it
+   always was. */
 fit() {
 const el = this.headEl;
 if (!el || !el.isConnected || typeof el.getBoundingClientRect !== 'function' || typeof getComputedStyle !== 'function') return;
 const key = this.headKey;
 const h1 = el.querySelector('h1');
 const size = h1 ? this.titleSize(h1.textContent) : TITLE_PX;
-const was = this.state.fit && this.state.fit.key === key ? this.state.fit : { key, size: TITLE_PX, aside: 0 };
-if (size !== was.size) { this.setState({ fit: { key, size, aside: was.aside } }); return; }
+const was = this.state.fit && this.state.fit.key === key ? this.state.fit : { key, size: TITLE_PX, aside: 0, dip: 0 };
+if (size !== was.size) { this.setState({ fit: { key, size, aside: was.aside, dip: was.dip } }); return; }
 const memo = key + '|' + size + '|' + this.fonts;
 if (this.asideMemo !== memo) { this.asideMemo = memo; this.asideAt = this.asideOf(el); }
-if (this.asideAt !== was.aside) this.setState({ fit: { key, size, aside: this.asideAt } });
+const now = this.asideAt;
+if (now.aside !== was.aside || now.dip !== was.dip) this.setState({ fit: { key, size, aside: now.aside, dip: now.dip } });
 }
 /* the title's size: TITLE_PX, unless its one line at that size is wider than the header; then the size at which it
    fills the line (less 4 px, for the fonts' rounding), never under TITLE_MIN. Measured on a line of its own, outside the
@@ -284,20 +306,23 @@ if (w > HEAD_W) v = Math.max(TITLE_MIN, Math.floor(TITLE_PX * (HEAD_W - 4) / w *
 this.titleMemo = { k: memo, v };
 return v;
 }
-/* where Mborevi'i waits by the big star: 0 (on it) unless a line of the header, as the browser lays it out, reaches what
-   is drawn of him there; then beside the star, his feet low enough for him to clear the header's last line */
+/* where Mborevi'i waits by the big star: on it (aside 0) unless a line of the header, as the browser lays it out,
+   reaches what is drawn of him there; then beside the star, his feet low enough for him to clear the header's last
+   line even as he hops. On it, dip: how far a line reaches into the room his hop takes above him, he stands that much
+   lower */
 asideOf(el) {
 const C = window.tpCourse;
+const none = { aside: 0, dip: 0 };
 const root = el.offsetParent;
-if (!root || !document.createRange || !document.createTreeWalker) return 0;
+if (!root || !document.createRange || !document.createTreeWalker) return none;
 const app = this.view();
 const path = app.path || C.path(app, app.grade);
 const k = path.stops.findIndex((x) => x.role === 'check');
-if (k < 0) return 0;
+if (k < 0) return none;
 const p = C.chain(C.MAIN_BAND).at(C.MAIN_STOPS[k]);
 const rb = root.getBoundingClientRect();
 const s = rb.width / (root.offsetWidth || 390) || 1;
-let low = 0, reach = false;
+let low = 0, reach = false, dip = 0;
 const lines = document.createTreeWalker(el, 4);
 for (let n = lines.nextNode(); n; n = lines.nextNode()) {
 if (!n.nodeValue.trim()) continue;
@@ -308,10 +333,13 @@ for (let i = 0; i < qs.length; i++) {
 const x0 = (qs[i].left - rb.left) / s, x1 = (qs[i].right - rb.left) / s, y0 = (qs[i].top - rb.top) / s, y1 = (qs[i].bottom - rb.top) / s;
 if (x1 - x0 < 1) continue;
 low = Math.max(low, y1);
-if (x0 < p[0] + HIM[2] && x1 > p[0] + HIM[0] && y0 < p[1] + HIM[3] && y1 > p[1] + HIM[1]) reach = true;
+if (x0 < p[0] + HIM[2] && x1 > p[0] + HIM[0] && y0 < p[1] + HIM[3]) {
+if (y1 > p[1] + HIM[1]) reach = true;
+else if (y1 > p[1] + HIM[1] - HOP) dip = Math.max(dip, Math.ceil(y1 - (p[1] + HIM[1] - HOP)));
 }
 }
-return reach ? Math.max(ASIDE[1], Math.ceil(low + 4 - HIM[1])) : 0;
+}
+return reach ? { aside: Math.max(ASIDE[1], Math.ceil(low + 4 - HIM[1] + HOP)), dip: 0 } : { aside: 0, dip };
 }
 /* the grown-ups' gate held down (by: the handle, their icon or the «Voz apagada» chip): its ring fills, and once it is
    full letting go opens the screen. The screen opens on the release, not by a timer, so that the page adds its
@@ -474,9 +502,11 @@ const walking = this.state.f != null;
    him, he waits beside the star */
 const kicker = 'UNIDAD ' + unit.n + ' DE ' + C.units(g).length + ' · ';
 this.headKey = kicker + sky.gn + '|' + (unit.gn || '') + '|' + (unit.es || '');
-const fit = this.state.fit && this.state.fit.key === this.headKey ? this.state.fit : { size: TITLE_PX, aside: 0 };
+const fit = this.state.fit && this.state.fit.key === this.headKey ? this.state.fit : { size: TITLE_PX, aside: 0, dip: 0 };
 const aside = !walking && at === checkIx && fit.aside ? fit.aside : 0;
-const pt = aside ? [ASIDE[0], aside] : band.at(walking ? this.state.f : C.MAIN_STOPS[at]);
+const dip = !walking && at === checkIx && !aside ? fit.dip || 0 : 0;
+const on = aside ? [ASIDE[0], aside] : band.at(walking ? this.state.f : C.MAIN_STOPS[at]);
+const pt = [on[0], on[1] + dip];
 const pose = this.state.pose || 'stand';
 const tap = {
 t: 'translate(' + Math.round(pt[0] - 51) + 'px, ' + Math.round(pt[1] - 96) + 'px)',
