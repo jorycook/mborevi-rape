@@ -333,7 +333,7 @@ const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
 const filled = finished ? total - 1 : i - 1;
 /* the text's rows: what marks each line (the poem's last syllable on its couplet's colour, yellow then mint; the tongue
    twister's mb, one sound, in magenta), who says it in the song, and its name for a screen reader (what a tap does,
-   the line in Guarani, its meaning) */
+   in the song who says it, the line in Guarani, its meaning) */
 const piece = (t, more) => Object.assign({ t, ink: '#2A1B3D', bg: 'transparent', pad: '0' }, more || {});
 const partsOf = (l, k) => {
 const t = C.norm(l.gn).trim();
@@ -363,7 +363,9 @@ const tag = 'meet-line' + k + '-';
 return {
 play: () => playList([x]),
 ids: tag + 'a ' + tag + 'b ' + tag + 'c', idA: tag + 'a', idB: tag + 'b', idC: tag + 'c',
-say: quiet ? 'Voz apagada:' : can ? 'Escuchar:' : 'Sin voz todavía:',
+/* what a tap does, and in the song who says the line (his face and the «Nde» chip are drawn only), in the song
+   game's own words for it */
+say: (quiet ? 'Voz apagada' : can ? 'Escuchar' : 'Sin voz todavía') + (kind !== 'song' ? ':' : l.who === 'nde' ? ', tu parte:' : ", Mborevi'i:"),
 current: on ? 'true' : 'false',
 bg: on ? '#FFE7A3' : '#FFFFFF', edge: on ? '#3B2418' : '#E4DCF2', bar: on ? 'inset 4px 0 0 #3B2418' : heard ? 'inset 5px 0 0 #5FBFA3' : 'none',
 arcs: can ? 1 : 0, mute: can ? 0 : 1,

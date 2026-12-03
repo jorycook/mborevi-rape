@@ -705,6 +705,9 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     const n = s.data.words.length;
     const ui = C.TEXT_UI[kind];
     const toText = (c) => { for (let i = 0; i < n; i++) { now += 1000; v(c).next(); run(10); } return v(c); };
+    /* each row's name begins with what a tap does; in the song also who says the line (V11: the face and the «Nde» chip
+       are drawn only, so a screen reader was not told), with the song game's own words for it */
+    const named = (what, k) => what + (kind === 'song' ? (lines[k].who === 'nde' ? ', tu parte:' : ", Mborevi'i:") : ':');
     /* every clip held (as today): the card, its rows, «Upéi» at once, the read-along, the nudge once */
     S.reset();
     let c = mount(Board.Meet, stateFor(id, 'meet', 'L2'));
@@ -715,7 +718,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     check('meet ' + kind + ': the text card after the words', x.textCard && !x.wordCard && x.playing && x.dotsAria === 'Tarjeta ' + (n + 1) + ' de ' + (n + 1) + ': ' + ui.the, [x.textCard, x.dotsAria]);
     check('meet ' + kind + ': the kicker', x.text.kickGn === ui.gn.toUpperCase() && x.text.kick === ' · ' + ui.es.toUpperCase());
     check('meet ' + kind + ': a row for each line, its text and its meaning', x.text.rows.length === lines.length && x.text.rows.every((r, k) => r.parts.map((p) => p.t).join('') === C.norm(lines[k].gn).trim() && r.es === lines[k].es));
-    check('meet ' + kind + ': each row named «Sin voz todavía:», the line, its meaning', x.text.rows.every((r, k) => r.say === 'Sin voz todavía:' && r.ids === 'meet-line' + k + '-a meet-line' + k + '-b meet-line' + k + '-c' && r.mute === 1));
+    check('meet ' + kind + ': each row named «Sin voz todavía:» (in the song with who says it), the line, its meaning', x.text.rows.every((r, k) => r.say === named('Sin voz todavía', k) && r.ids === 'meet-line' + k + '-a meet-line' + k + '-b meet-line' + k + '-c' && r.mute === 1));
     check('meet ' + kind + ': the size of the lines', x.text.size === (kind === 'poem' ? '22px' : '19px'));
     if (kind === 'poem') check('meet poem: the last syllable on its couplet\'s colour', x.text.rows.every((r, k) => { const ps = r.parts.filter((p) => p.bg !== 'transparent'); const last = C.textParts(lines[k]).words.slice(-1)[0]; return ps.length === 1 && ps[0].t === last.chips.slice(-1)[0].t && ps[0].bg === (Math.floor(k / 2) % 2 ? '#B8F0E0' : '#FFD34E'); }), x.text.rows.map((r) => r.parts));
     if (kind === 'twister') check('meet twister: every mb in magenta, nothing else', x.text.rows.every((r) => r.parts.every((p) => (p.ink === '#B4235C') === /^mb$/i.test(p.t)) && r.parts.filter((p) => p.ink === '#B4235C').length === (r.parts.map((p) => p.t).join('').match(/mb/gi) || []).length));
@@ -738,7 +741,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     S.reset();
     c = mount(Board.Meet, stateFor(id, 'meet', 'L1', false));
     x = toText(c);
-    check('meet ' + kind + ', voice off: the note, the speakers crossed out, «Upéi» at once', x.text.quiet && x.text.quietNote === 'Voz apagada: un grande lee en voz alta.' && x.text.rows.every((r) => r.mute === 1 && r.say === 'Voz apagada:') && x.nextOff === 'false' && x.text.allAria === 'Voz apagada: marcar cada línea, para leerla en voz alta', x.text.allAria);
+    check('meet ' + kind + ', voice off: the note, the speakers crossed out, «Upéi» at once', x.text.quiet && x.text.quietNote === 'Voz apagada: un grande lee en voz alta.' && x.text.rows.every((r, k) => r.mute === 1 && r.say === named('Voz apagada', k)) && x.nextOff === 'false' && x.text.allAria === 'Voz apagada: marcar cada línea, para leerla en voz alta', x.text.allAria);
     unmount(c);
     S.synthetic(true);
 
@@ -748,7 +751,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     S.reset(clips);
     c = mount(Board.Meet, stateFor(id, 'meet', 'BI'));
     x = toText(c);
-    check('meet ' + kind + ', with clips: «Upéi» waits for the text', x.nextOff === 'true' && x.nextO === 0.4 && x.text.rows.every((r, k) => r.say === 'Escuchar:' && r.mute === 0) && x.text.allAria === 'Escuchar ' + (ui.the.indexOf('la ') === 0 ? 'toda ' : 'todo ') + ui.the, x.text.allAria);
+    check('meet ' + kind + ', with clips: «Upéi» waits for the text', x.nextOff === 'true' && x.nextO === 0.4 && x.text.rows.every((r, k) => r.say === named('Escuchar', k) && r.mute === 0) && x.text.allAria === 'Escuchar ' + (ui.the.indexOf('la ') === 0 ? 'toda ' : 'todo ') + ui.the, x.text.allAria);
     now += 1000;
     x.next();
     check('meet ' + kind + ', with clips: a tap on a waiting «Upéi» does nothing', !v(c).finished && v(c).textCard);
