@@ -1,8 +1,9 @@
 // Every clip the boards can ask for, per grade: the night's words and say-phrases ('w:' + fold), the lines of its text
 // (night.text: a poem, a tongue twister or a song; kind 'line', and a poem's line with its last word, end, which the
 // clip must end with) and the questions the big star asks about it (night.text.asks, phrases), the story pages
-// ('s:' + story + ':' + page). A text's alternate lines (night.text.alt) are not asked for until the lessons swap them
-// in: unit_keys.js lists them apart. Prints JSON: [{grade, key, text, kind, es[, end]}]
+// ('s:' + story + ':' + page). A text's alternate lines (night.text.alt) and their questions (night.text.altAsks) are
+// not asked for until the lessons swap them in: unit_keys.js lists them apart. Prints JSON: [{grade, key, text, kind,
+// es[, end]}]
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 const P = require('path').resolve(__dirname, '..', '..', 'project') + '/';
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require(P + f));

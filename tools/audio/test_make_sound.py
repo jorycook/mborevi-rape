@@ -196,9 +196,10 @@ class End(unittest.TestCase):
 
 # the fixture: a copy of the project whose 2.º grado unit 6 has a poem, a tongue twister (with an alternate) and a song,
 # each made of say lines the app has in other grades; the poem's last line is also a say phrase of an earlier 2.º grado
-# night, the twister's alternate repeats one of its lines, and the song's question has no Guarani yet (only its
-# Spanish, as a question the Guarani team has still to write). The lines 2.º grado has are taken from its other units,
-# since unit 6, whatever the lessons hold for it, is replaced
+# night, the twister's alternate repeats one of its lines and has questions of its own (one new, one the twister's own
+# question, one with no Guarani yet), and the song's question has no Guarani yet (only its Spanish, as a question still
+# to be written). The lines 2.º grado has are taken from its other units, since unit 6, whatever the lessons hold for
+# it, is replaced
 FIXTURE = r'''
 (function () {
   var C = window.tpCourse, G = window.__tpGrades;
@@ -217,7 +218,8 @@ FIXTURE = r'''
   var night = function (n, text) { return { gn: 'test ' + n, es: '', words: words, say: text.lines, text: text }; };
   G.g2.units.filter(function (u) { return u.n === 6; })[0].nights = [
     night(1, { kind: 'poem', lines: [fresh[0], fresh[1], known[0]], asks: [fresh[2]] }),
-    night(2, { kind: 'twister', lines: [fresh[3], fresh[4]], alt: [fresh[5], fresh[3]], asks: [fresh[6]] }),
+    night(2, { kind: 'twister', lines: [fresh[3], fresh[4]], alt: [fresh[5], fresh[3]], asks: [fresh[6]],
+      altAsks: [fresh[10], fresh[6], { gn: '', es: '¿Qué cocinan?' }] }),
     night(3, { kind: 'song', lines: [fresh[7], fresh[8], fresh[9], fresh[8]], asks: [{ gn: '', es: '¿A quién saluda?' }] })
   ];
   window.__fixtureLines = fresh.length;
@@ -232,7 +234,8 @@ const it = (l) => ({ gn: l.gn, key: 'w:' + C.fold(l.gn) });
 const u = window.__tpGrades.g2.units.find((x) => x.n === 6);
 process.stdout.write(JSON.stringify({ fresh: window.__fixtureLines, nights: u.nights.map((n) => ({ kind: n.text.kind,
   words: n.words.map(it), lines: n.text.lines.map(it), alt: (n.text.alt || []).map(it),
-  asks: (n.text.asks || []).filter((a) => a.gn).map(it), unwritten: (n.text.asks || []).filter((a) => !a.gn).length })) }));
+  asks: (n.text.asks || []).filter((a) => a.gn).map(it), unwritten: (n.text.asks || []).filter((a) => !a.gn).length,
+  altAsks: (n.text.altAsks || []).filter((a) => a.gn).map(it), altUnwritten: (n.text.altAsks || []).filter((a) => !a.gn).length })) }));
 '''
 
 
@@ -287,7 +290,7 @@ class Keys(unittest.TestCase):
         return [n for n in self.fixture['nights'] if n['kind'] == kind]
 
     def test_the_fixture_has_enough_lines(self):
-        self.assertGreaterEqual(self.fixture['fresh'], 10)
+        self.assertGreaterEqual(self.fixture['fresh'], 11)
 
     def test_unit_keys_lists_each_key_once(self):
         keys = [x['key'] for x in self.items + self.alts]
@@ -316,8 +319,10 @@ class Keys(unittest.TestCase):
                 self.assertEqual(by[a['key']]['kind'], 'phrase')
 
     def test_a_question_with_no_guarani_yet_is_not_a_clip_to_make(self):
-        # the song's question has only its Spanish: neither list asks for a clip of an empty text
+        # the song's question and one of the twister's alternate's have only their Spanish: no list asks for a clip of
+        # an empty text
         self.assertEqual(self.nights('song')[0]['unwritten'], 1)
+        self.assertEqual(self.nights('twister')[0]['altUnwritten'], 1)
         for x in self.items + self.alts + self.inventory:
             self.assertTrue(x['text'] and x['key'] != 'w:', x)
 
@@ -325,12 +330,26 @@ class Keys(unittest.TestCase):
         twister = self.nights('twister')[0]
         active = {x['key'] for x in self.items}
         # the alternate line that is not an active one: in unit-alt.json only, as a line; the one that is: active only
-        self.assertEqual([x['key'] for x in self.alts], [twister['alt'][0]['key']])
+        self.assertEqual([x['key'] for x in self.alts if x['kind'] == 'line'], [twister['alt'][0]['key']])
         self.assertEqual(self.alts[0]['kind'], 'line')
         self.assertNotIn('end', self.alts[0])
         self.assertNotIn(twister['alt'][0]['key'], active)
         self.assertIn(twister['alt'][1]['key'], active)
-        self.assertIn('1 alternate lines in', self.printed)
+        self.assertIn('1 alternate lines and 1 of their questions in', self.printed)
+
+    def test_unit_keys_lists_the_alternate_s_questions_apart_after_its_lines(self):
+        twister = self.nights('twister')[0]
+        active = {x['key'] for x in self.items}
+        own, shared = twister['altAsks']
+        # the alternate's own question: in unit-alt.json only, as a phrase with its Spanish, after the alternate lines,
+        # so that a swap has every clip it needs; one the twister's questions have already: in the main list only
+        self.assertEqual([x['key'] for x in self.alts], [twister['alt'][0]['key'], own['key']])
+        self.assertEqual(self.alts[1]['kind'], 'phrase')
+        self.assertTrue(self.alts[1]['es'])
+        self.assertNotIn('end', self.alts[1])
+        self.assertNotIn(own['key'], active)
+        self.assertIn(shared['key'], active)
+        self.assertEqual(shared['key'], twister['asks'][0]['key'])
 
     def test_unit_keys_leaves_no_alternate_list_for_a_unit_without_one(self):
         out = os.path.join(self.tmp, 'other.json')
@@ -358,6 +377,7 @@ class Keys(unittest.TestCase):
         self.assertEqual([by[x['key']]['kind'] for x in poem['lines'][:2]], ['line', 'line'])
         self.assertNotEqual(by[poem['lines'][2]['key']]['kind'], 'line')
         self.assertNotIn(self.nights('twister')[0]['alt'][0]['key'], by)
+        self.assertNotIn(self.nights('twister')[0]['altAsks'][0]['key'], by)
 
 
 class Takes(unittest.TestCase):

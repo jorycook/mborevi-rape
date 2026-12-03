@@ -900,11 +900,13 @@ const AJAKA_DOWN = {
 /* ---------- songs, rhymes and tongue twisters (2.º grado, unit 6) ---------- */
 {
   /* purahéi: «canción»: two eighth notes joined by a beam, the sign of music a child knows before reading, and nothing
-     written. Round heads tilted up to the right, straight stems and the beam in a dark plum, like printed notes, a
-     shine on each head; a warm yellow disc behind them, and a small four-point sparkle at the top right, for the star
-     the night's song greets. No bubble, so it is not taken for a word said (ñe'ẽ) or a question (porandu). Four
-     outlined fills: the disc, the heads with their stems, the beam, the sparkle */
-  const RX = 11.5, RY = 8.8, TILT = -20, STEM = 7.6, BEAM = 11.5;
+     written. Round heads tilted up to the right, straight stems and the beam in a dark plum, like printed notes; the
+     left head smiles, with the face these pictures give a dark fill (white eyes with ink pupils, as the black paint
+     blob's, a white smile, pink cheeks), and the right one has a shine; a soft disc in the palette's mint behind them,
+     and two short curved sound lines at the top right, beside the beam. No star and no yellow, so that it is not taken
+     for mbyja or kuarahy, which night 3 deals beside it; no bubble, so that it is not taken for a word said (ñe'ẽ) or a
+     question (porandu). Three outlined fills: the disc, the heads with their stems, the beam */
+  const RX = 12, RY = 9.2, TILT = -20, STEM = 7.4, BEAM = 11;
   const t = (TILT * Math.PI) / 180, co = Math.cos(t), si = Math.sin(t);
   /* a head's half width: its right tip is that far right of its centre */
   const half = Math.hypot(RX * co, RY * si);
@@ -920,23 +922,40 @@ const AJAKA_DOWN = {
     const xa = stemLeft(cx), xb = xa + STEM;
     return `M${n(xa)} ${n(top)}L${n(xa)} ${n(meet(cx, cy, xa))}A${RX} ${RY} ${TILT} 1 0 ${n(xb)} ${n(meet(cx, cy, xb))}L${n(xb)} ${n(top)}Z`;
   };
-  const heads = [[32.5, 69.5], [61.5, 61.5]];
+  const heads = [[31.5, 67.5], [58, 60]];
   /* the beam rises from the left stem's left side to the right stem's right side; each stem ends inside it, 2 below
      its top edge, so that the beam covers the stem's end */
-  const x0 = stemLeft(heads[0][0]), x1 = stemLeft(heads[1][0]) + STEM, y0 = 34, y1 = 26.5;
+  const x0 = stemLeft(heads[0][0]), x1 = stemLeft(heads[1][0]) + STEM, y0 = 37, y1 = 30;
   const yAt = (x) => y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
   const notes = heads.map(([cx, cy]) => note(cx, cy, yAt(stemLeft(cx)) + 2)).join('');
   const beam = P([[x0, y0], [x1, y1], [x1, y1 + BEAM], [x0, y0 + BEAM]]);
-  /* the sparkle: four points, its sides curved in */
-  const sx = 84.5, sy = 16.5, sr = 10.5, q = sr * 0.22;
-  const sparkle = `M${n(sx)} ${n(sy - sr)}Q${n(sx + q)} ${n(sy - q)} ${n(sx + sr)} ${n(sy)}Q${n(sx + q)} ${n(sy + q)} ${n(sx)} ${n(sy + sr)}` +
-    `Q${n(sx - q)} ${n(sy + q)} ${n(sx - sr)} ${n(sy)}Q${n(sx - q)} ${n(sy - q)} ${n(sx)} ${n(sy - sr)}Z`;
+  /* a point of the left head's face, (dx, dy) from its centre before the head's tilt */
+  const [fx, fy] = heads[0];
+  const at = (dx, dy) => [fx + dx * co - dy * si, fy + dx * si + dy * co];
+  const dot = (dx, dy, r) => { const [x, y] = at(dx, dy); return C(x, y, r); };
+  /* the face: two white eyes with an ink pupil each, a white smile (a thin crescent, since an ink line would not show
+     on the plum) and pink cheeks, all turned with the head */
+  const eyes = dot(-4.4, -1.6, 2.4) + dot(4.4, -1.6, 2.4);
+  const pupils = dot(-4.1, -1.3, 1.25) + dot(4.7, -1.3, 1.25);
+  const [sa, sb, sc, sd] = [at(-2.8, 2.6), at(2.8, 2.6), at(0, 5.6), at(0, 4.2)];
+  const smile = `M${n(sa[0])} ${n(sa[1])}Q${n(sc[0])} ${n(sc[1])} ${n(sb[0])} ${n(sb[1])}Q${n(sd[0])} ${n(sd[1])} ${n(sa[0])} ${n(sa[1])}Z`;
+  const cheek = (dx) => { const [x, y] = at(dx, 3.2); return E(x, y, 1.9, 1.2); };
   /* the shine, a small oval tilted as the head is, up on its left */
   const shine = ([cx, cy]) => {
     const rx = RX * 0.36, ry = RY * 0.26, x = cx - RX * 0.32, y = cy - RY * 0.3, dx = rx * co, dy = rx * si;
     return `M${n(x - dx)} ${n(y - dy)}a${n(rx)} ${n(ry)} ${TILT} 1 0 ${n(2 * dx)} ${n(2 * dy)}a${n(rx)} ${n(ry)} ${TILT} 1 0 ${n(-2 * dx)} ${n(-2 * dy)}Z`;
   };
-  pic('purahéi', [['#FFD34E', C(50, 50, 42)], ['#4A3A6A', notes], ['#4A3A6A', beam], ['#FFFFFF', sparkle]], { white: heads.map(shine).join('') });
+  /* the sound lines: two short arcs round the beam's right end, opening away from it */
+  const ox = x1, oy = y1 + BEAM / 2;
+  const arc = (r, a0, a1) => {
+    const p = (a) => [ox + r * Math.cos((a * Math.PI) / 180), oy + r * Math.sin((a * Math.PI) / 180)];
+    const [ax, ay] = p(a0), [bx, by] = p(a1);
+    return `M${n(ax)} ${n(ay)}A${r} ${r} 0 0 1 ${n(bx)} ${n(by)}`;
+  };
+  pic('purahéi', [['#B8F0E0', C(50, 50, 42)], ['#4A3A6A', notes], ['#4A3A6A', beam]],
+    { white: eyes + smile + shine(heads[1]), ink: pupils, pink: cheek(-7.6) + cheek(7.6), line: arc(7.5, -42, 38) + arc(13, -42, 38) });
+  /* the sound lines as heavy as maitei's motion lines, so that they hold at 48 px */
+  PICS['purahéi'].lineW = 3.4;
 }
 
 /* ---------- scenes: a thing put somewhere («Moõpa?», 2.º grado, unit 5) ----------
