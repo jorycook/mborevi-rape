@@ -76,6 +76,47 @@ if (!fs.readdirSync('.').some((f) => /^(LICEN[CS]E|COPYING)/i.test(f))) {
 ['index.html', 'runtime/board.html', 'voces/voces.html'].concat(fs.readdirSync('project').filter((f) => /\.html$/.test(f)).map((f) => 'project/' + f)).forEach((f) => {
   if (!/<meta charset="utf-8">/i.test(fs.readFileSync(f).slice(0, 1024).toString('latin1'))) problems.push(f + ' does not say it is UTF-8 within its first 1024 bytes');
 });
+/* The grown-ups' screen says what the voice does with 2.º grado's songs and tongue twisters as it was settled: it
+   neither sings nor keeps the beat, it says the words and the app marks the beat, and a grown-up says them too, with
+   the child (the line once spoke to the grown-up reading it as «ustedes», those a grown-up says it with) */
+{
+  const LINE = 'Las canciones y los trabalenguas: la voz sintética no canta ni lleva el ritmo; dice el texto y la app marca el ritmo con golpecitos. Lo mejor es que un grande lo diga también, con la niña o el niño.';
+  const said = [...fs.readFileSync('project/Grownups.dc.html', 'utf8').matchAll(/>\s*(Las canciones y los trabalenguas[^<]*?)\s*</g)].map((m) => m[1].replace(/\s+/g, ' '));
+  if (said.length !== 1 || said[0] !== LINE) problems.push('Grownups.dc.html\'s line on the songs and tongue twisters is not the settled one: ' + (said.length ? said.map((t) => '«' + t + '»').join(', ') : 'none'));
+}
+/* The title the App moves the focus to (the path's, Shine's) has its keyboard ring round the whole header (data-ring);
+   while it shows, the header is lifted above what is drawn after it and lets taps through (z-index 2, pointer-events
+   none), so that the ring is drawn over Mborevi'i by the path's big star and a tap there still reaches him. Each board
+   that rings a header keeps the rule in its own helmet (App's too, for the site): on the site App's and Main's both
+   apply, so overflow.js --heads, which looks at the ring as drawn, would not see it gone from one of them */
+fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
+  const src = fs.readFileSync('project/' + f, 'utf8');
+  const rule = (/\[data-ring="head"\]:has\(>h1:focus-visible\)\{([^}]*)\}/.exec(src) || [])[1];
+  if (rule === undefined) { if (/data-ring="head"/.test(src.replace(/<helmet>[\s\S]*?<\/helmet>/g, ''))) problems.push(f + ' rings its header with no rule for the title\'s ring'); return; }
+  if (!/(^|;)z-index:2(;|$)/.test(rule) || !/(^|;)pointer-events:none(;|$)/.test(rule)) problems.push(f + ': while the title\'s ring shows, the header is not lifted above what is drawn after it and letting taps through (' + rule + ')');
+});
+/* The rhyme game's end card (2.º grado unit 6) draws its line, «¡Muy bien! 4 de 4 a la primera.», at 15 px: unit 6's
+   small text was raised from 14 px (9.3 px on a 360×560 phone), and the card has room. The size the template gives
+   that line, as the board's logic fills it in once the rhyme game is over */
+{
+  global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
+  ['tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
+  const C = window.tpCourse;
+  const src = fs.readFileSync('project/Pick.dc.html', 'utf8');
+  const Pick = new Function(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(src)[1] + '\nreturn Component;')();
+  const at = src.indexOf('{{ scoreLine }}');
+  const open = at < 0 || src.indexOf('{{ scoreLine }}', at + 1) >= 0 ? '' : src.slice(src.lastIndexOf('<', at), at);
+  const size = (/font-size: ([^;"]+)/.exec(open) || [])[1] || '';
+  const st = C.sample('g2', 'L2', C.sessions('g2').findIndex((x) => x.id === 'g2u06n1'));
+  Object.assign(st, { home: 'g2', cur: 'g2u06n1', game: 'rhyme' });
+  const pick = new Pick({ app: C.view(st) });
+  pick.state = Object.assign({}, pick.state, { finished: true });
+  const v = pick.renderVals();
+  const drawn = size.replace(/\{\{ (\w+) \}\}/g, (m, k) => String(v[k]));
+  if (!v.finished || !/^¡Muy bien! \d+ de \d+ a la primera\.$/.test(v.scoreLine || '')) problems.push('Pick.dc.html: the rhyme game played to its end shows no end card with its line («' + v.scoreLine + '»)');
+  if (!open) problems.push('Pick.dc.html: the end card\'s line ({{ scoreLine }}) is not in the template once');
+  else if (drawn !== '15px') problems.push('Pick.dc.html: the rhyme game\'s end card draws its line at ' + (drawn || 'no size') + ' (font-size: ' + size + '), not 15px');
+}
 console.log(listed.length + ' boards asked for at once; App shows ' + want.length);
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
