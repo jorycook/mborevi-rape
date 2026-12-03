@@ -956,8 +956,8 @@
      in the cue's vowel (a nasal vowel counts as its plain one: no near rhyme), nor one that holds either word or is
      held in it, nor a look-alike of the cue, of the right word or of another card chosen, and never a picture twice.
      First the words met that begin like the right one (its onset: mb- beside mbujape, a- beside aranduka), so that the
-     start of a word tells nothing; then tonight's words; then the grade's earlier ones (the bands of C.distractors); the nights to come
-     only if still short. s: the night (the session) the rhyme is asked on. */
+     start of a word tells nothing; then tonight's words; then the grade's earlier ones (the bands of C.distractors);
+     the nights to come only if still short. s: the night (the session) the rhyme is asked on. */
   C.rhymeFoils = function (cue, right, s, n, seed, exclude) {
     if (!s) return [];
     var cw = asWord(cue), rw = asWord(right), ex = keySet(exclude), pics = window.__tpPics;
