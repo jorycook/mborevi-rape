@@ -125,7 +125,7 @@ Jugar otra vez
 <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><path d="{{ u.star }}" fill="#FFD34E" stroke="#3B2418" stroke-width="2.4" stroke-linejoin="round"/></svg>
 <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 22px; color: #3B2418">{{ u.n }}</div>
 </div>
-<div lang="gn" aria-hidden="true" style="width: 72px; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 13px; line-height: 1.1; color: #2A1B3D; text-align: center; overflow-wrap: anywhere">{{ u.name }}</div>
+<div lang="gn" aria-hidden="true" style="width: {{ u.nameW }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ u.namePx }}; line-height: 1.1; color: #2A1B3D; text-align: center; overflow-wrap: normal; word-break: normal">{{ u.name }}</div>
 </button>
 </sc-if>
 <sc-if value="{{ u.off }}" hint-placeholder-val="{{ false }}">
@@ -134,7 +134,7 @@ Jugar otra vez
 <svg viewBox="0 0 56 56" width="56" height="56"><path d="{{ u.star }}" fill="{{ u.fill }}" stroke="{{ u.stroke }}" stroke-width="2" stroke-linejoin="round" stroke-dasharray="{{ u.dash }}"/></svg>
 <div style="position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 22px; color: #6E5FD0">{{ u.n }}</div>
 </div>
-<div lang="gn" style="width: 72px; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 13px; line-height: 1.1; color: #8C7CC8; text-align: center; overflow-wrap: anywhere">{{ u.name }}</div>
+<div lang="gn" style="width: {{ u.nameW }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ u.namePx }}; line-height: 1.1; color: #8C7CC8; text-align: center; overflow-wrap: normal; word-break: normal">{{ u.name }}</div>
 </div>
 </sc-if>
 </sc-for>
@@ -158,11 +158,19 @@ Jugar otra vez
    meanwhile (tpCourse.meanwhile: the child's own first), so that «Jaha!» never leads back to a path with nothing left;
    from a grade still being written, the grade its path offers meanwhile, never one still being written. Opened on a
    grade's sheet of units (app.sheet: the path's «Jugar otra vez», when nothing is left to play anywhere), that grade
-   is picked and its sheet is open. On its own: Preescolar finished (the Moon shines) and 1.º grado, the child's own,
-   with one star lit. */
+   is picked and its sheet is open. A unit's name under its star wraps only at its spaces, never inside a word: a word
+   wider than the star's 72 px draws the name smaller, half a pixel at a time, down to 12 px; one still wider at 12 px
+   («Mymbakuéra») takes as much of the 8 px between two stars as it needs, centred under its star. On its own:
+   Preescolar finished (the Moon shines) and 1.º grado, the child's own, with one star lit. */
 const N = 10;
 const XL = 104, XR = 286;
 const Y0 = 662, DY = 57;
+/* a unit's name in the sheet: its size, the smallest it is drawn at, its star's width and the most it may take (the
+   star and the gap to the next) */
+const NAME_PX = 13;
+const NAME_MIN = 12;
+const NAME_W = 72;
+const NAME_MAX = 80;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -173,12 +181,59 @@ this.state = { at: null, pick: sheetAt >= 0 ? sheetAt : null, walking: false, fl
 this.timers = [];
 /* the sheet of units takes the focus when it opens (a keyboard or a screen reader starts there) */
 this.sheetRef = (el) => { if (el && el !== this.sheetEl) { this.sheetEl = el; try { el.focus({ preventScroll: true }); } catch (e) {} } if (!el) this.sheetEl = null; };
+/* how many times fonts have come in (the names are measured again then) */
+this.fonts = 0;
 }
-/* a sheet open as the sky opens keeps the focus the App gives the screen's title as it comes in */
+/* a sheet open as the sky opens keeps the focus the App gives the screen's title as it comes in; a font that comes in
+   later draws the names anew, measured in it (as each face comes in, as Main's header is) */
 componentDidMount() {
 if (this.state.units) this.timers.push(setTimeout(() => { if (this.sheetEl && this.state.units) { try { this.sheetEl.focus({ preventScroll: true }); } catch (e) {} } }, 0));
+this.onFonts = () => { if (this.gone) return; this.fonts++; if (this.state.units) this.setState({}); };
+const F = typeof document !== 'undefined' && document.fonts;
+if (F && F.addEventListener) {
+const face = (f) => { if (f && f.loaded && f.loaded.then) f.loaded.then(this.onFonts, () => {}); };
+this.onFace = (e) => { ((e && e.fontfaces) || []).forEach(face); };
+F.addEventListener('loading', this.onFace);
+F.addEventListener('loadingdone', this.onFonts);
+if (typeof F.forEach === 'function') F.forEach((f) => { if (f.status === 'loading') face(f); });
+if (F.ready && F.ready.then) F.ready.then(this.onFonts, () => {});
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+}
+componentWillUnmount() {
+this.gone = true;
+this.timers.forEach((t) => clearTimeout(t));
+const F = typeof document !== 'undefined' && document.fonts;
+if (F && F.removeEventListener) { F.removeEventListener('loadingdone', this.onFonts); if (this.onFace) F.removeEventListener('loading', this.onFace); }
+if (this.ruler && this.ruler.parentNode) this.ruler.parentNode.removeChild(this.ruler);
+}
+/* How a unit's name is drawn under its star: { px, w }. It wraps only at its spaces, so its widest word must fit the
+   star's width (NAME_W): NAME_PX, else half a pixel smaller at a time down to NAME_MIN; a word still wider at NAME_MIN
+   widens the name to its own width, up to NAME_MAX, centred under the star. Measured in the name's font on a line of
+   its own, outside the screen (1 px kept for the fonts' rounding); where nothing can be measured (no page), as
+   drawn before. */
+nameFit(name) {
+const memo = name + '|' + this.fonts;
+this.fits = this.fits || {};
+if (this.fits[memo]) return this.fits[memo];
+let fit = { px: NAME_PX, w: NAME_W };
+try {
+let r = this.ruler;
+if (!r) {
+r = this.ruler = document.createElement('span');
+r.setAttribute('aria-hidden', 'true');
+r.setAttribute('lang', 'gn');
+r.style.cssText = "position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: nowrap; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700";
+}
+if (!r.parentNode) document.body.appendChild(r);
+const words = String(name).split(/\s+/).filter(Boolean);
+const widest = (px) => { r.style.fontSize = px + 'px'; return words.reduce((m, w) => { r.textContent = w; return Math.max(m, r.getBoundingClientRect().width); }, 0); };
+let px = NAME_PX, w = widest(px);
+while (px > NAME_MIN && w > NAME_W - 1) { px -= 0.5; w = widest(px); }
+fit = { px, w: w > NAME_W - 1 ? Math.min(NAME_MAX, Math.ceil(w) + 1) : NAME_W };
+} catch (e) { fit = { px: NAME_PX, w: NAME_W }; }
+this.fits[memo] = fit;
+return fit;
+}
 /* with reduced motion the tapir does not walk: he is simply by the grade picked (as on the path) */
 still() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
 view() {
@@ -289,17 +344,22 @@ const g = grades[pickIx];
 const pg = C.progress(app, g.code);
 const fig = C.figure(g.sky, pg.lit);
 /* the picked grade's units, one big star each in the sheet: lit (a tap opens its nights on the path to play again),
-   written, or still being written (dashed) */
+   written, or still being written (dashed); each name drawn to fit under its star (nameFit), measured once the sheet
+   is open */
 const written = C.writtenUnits(g.code).now;
-const units = g.ready ? pg.units.map((u) => ({
-n: String(u.n), lit: u.lit, off: !u.lit, name: C.norm(u.gn || u.es || ''),
+const units = g.ready ? pg.units.map((u) => {
+const name = C.norm(u.gn || u.es || '');
+const fit = this.state.units ? this.nameFit(name) : { px: NAME_PX, w: NAME_W };
+return {
+n: String(u.n), lit: u.lit, off: !u.lit, name, namePx: fit.px + 'px', nameW: fit.w + 'px',
 star: C.puffyD(28, 29, 26),
 fill: written.indexOf(u.n) >= 0 ? '#E4DDFF' : 'none',
 stroke: written.indexOf(u.n) >= 0 ? '#9C8BF0' : '#B9A6FF',
 dash: written.indexOf(u.n) >= 0 ? 'none' : '4 4',
 aria: 'Unidad ' + u.n + (u.gn ? ', ' + C.norm(u.gn) : '') + ': jugar otra vez',
 open: () => { if (act && !this.state.walking) act.view(u.n, g.code); }
-})) : [];
+};
+}) : [];
 const replay = pg.lit > 0 && units.length > 0;
 const close = () => { if (this.state.units) this.setState({ units: false }); };
 const sel = {
