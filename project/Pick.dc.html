@@ -150,7 +150,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
-<div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ scoreLine }}</div>
+<div style="font-size: {{ scoreSize }}; font-weight: 700; color: #5C4E86">{{ scoreLine }}</div>
 </div>
 </sc-if>
 
@@ -443,6 +443,8 @@ talk,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: R.cue.gn },
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
+/* the end card's line, larger in the rhyme game (2.º grado unit 6: read on small phones, the card has room) */
+scoreSize: '15px',
 fresh: !again,
 announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.' : '',
 doneRef: this.doneRef,
@@ -620,6 +622,7 @@ talk,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: target.gn },
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
+scoreSize: '14px',
 fresh: !again,
 announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.' : '',
 doneRef: this.doneRef,
