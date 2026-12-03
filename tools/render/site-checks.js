@@ -406,7 +406,10 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 9. the share tags and the files they point at
+  // 9. the share tags and the files they point at; the share picture (site/og.png, which site-images.js draws) names
+  //    what can be played as the lessons have it, as index.html's two descriptions do (test-boards.js): each grade
+  //    written in full by name, a grade written in part as «Parte de» it. Its address has a version (?v=), changed with
+  //    each new picture: a messaging app keeps a link's picture by its address
   {
     const ctx = await b.newContext(); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' });
@@ -421,6 +424,14 @@ async function pagesLike() {
     const man = await (await p.request.get(BASE + 'manifest.webmanifest')).json();
     for (const i of man.icons) { const r = await p.request.get(BASE + i.src); got.push(r.status() + ' ' + i.src); }
     check('share tags and icons: every file is there', got.every((g) => g.startsWith('200')) && tags.card === 'summary_large_image' && tags.locale === 'es_PY' && /^https:\/\//.test(tags.image), got.join(', '));
+    const chips = (/<div class="chips">([\s\S]*?)<\/div>/.exec(fs.readFileSync(path.join(ROOT, 'tools', 'render', 'site-images.js'), 'utf8')) || [])[1] || '';
+    const drawn = [...chips.matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1]);
+    const written = await p.evaluate(() => { const C = window.tpCourse; return C.ORDER().map((g) => { const w = C.writtenUnits(g), label = C.meta(g).label;
+      return !w.now.length ? '' : w.soon.length ? 'Parte de ' + label : label; }).filter(Boolean); });
+    const pic = await p.request.get(local(tags.image));
+    const same = pic.ok() && Buffer.compare(await pic.body(), fs.readFileSync(path.join(ROOT, 'site', 'og.png'))) === 0;
+    check('the share picture names what can be played, as the lessons have it, and its address (site/og.png) has a version', drawn.length > 0 && drawn.join(' · ') === written.join(' · ') && /^https:\/\/[^?#]*\/site\/og\.png\?(.*&)?v=[^&#]+/.test(tags.image) && same,
+      `picture: ${drawn.join(' · ')} | lessons: ${written.join(' · ')} | ${tags.image.replace(/^.*\//, '')}`);
     await ctx.close();
   }
 
@@ -1354,6 +1365,95 @@ async function pagesLike() {
         check('with the worker in charge, a voice file that hangs is asked for again as soon as the phone is back online (an address of its own)', !stalled && got > 0 && again >= 0 && again < 4000 && /r=2/.test(asks[1].url),
           `${stalled} clips while it hung, ${got} after; asks: ${asks.map((a) => a.url.split('/').pop()).join(', ')}; again ${again} ms after`);
         site.set({ watch: '', hang: '', maxAge: 600 });
+        await ctx.close();
+      }
+      {
+        /* With the worker in charge, a request the network does not answer is answered with the worker's copy, marked
+           so (X-Mborevi-Copy), and the page asks the network again, 0.8 s and then 2 s later, before it takes the copy:
+           after a deploy the copy may be of the earlier version. Here a deploy changes the engine; its requests are
+           made to fail (the context's routes reach the worker's own requests). Dropped twice, the third ask gets the
+           new engine, which runs, and the version mark is the one of a visit where nothing dropped; dropped every time,
+           the copy is taken after three asks, and the mark counts the copy's text (the version before the deploy). With
+           no connection at all, the copies are taken at once; with the phone online but no answer from the site (a line
+           that is down), the runtime's own file waits for its asks and the boards and scripts then take their copies
+           at once. What the page asks for is read from its own fetch() */
+        site.set({ files: {}, maxAge: 2 });
+        const ctx = await b.newContext(phone);
+        await ctx.addInitScript(() => {
+          const asks = window.__tpAsks = [], f = window.fetch;
+          window.fetch = function (u) {
+            const url = String(u && u.url || u), at = performance.now();
+            return f.apply(this, arguments).then((r) => { asks.push({ url, copy: !!r.headers.get('X-Mborevi-Copy'), at: Math.round(at) }); return r; });
+          };
+        });
+        const markOf = async (p) => { let m = ''; for (let i = 0; i < 40 && !m; i++) { m = await p.evaluate(() => (window.DC && window.DC.build()) || '').catch(() => ''); if (!m) await p.waitForTimeout(250); } return m; };
+        const asked = (p, re) => p.evaluate((src) => window.__tpAsks.filter((a) => new RegExp(src).test(a.url)), re.source).catch(() => []);
+        const { p } = await firstVisit(ctx);
+        const before = await markOf(p);
+        await p.close();
+        const engine = fs.readFileSync(path.join(ROOT, 'project', 'tp-course.js'), 'utf8');
+        site.set({ files: { '/project/tp-course.js': engine + '\nwindow.__tpDeployed = "two";\n' } });
+        /* the deployed version's mark: a first visit elsewhere, nothing dropped */
+        const plainCtx = await b.newContext({ ...phone, serviceWorkers: 'block' });
+        const plain = await visit(plainCtx);
+        const after = await markOf(plain.p);
+        await plainCtx.close();
+        let dropped = 0;
+        await ctx.route('**/project/tp-course.js*', (route) => { if (dropped < 2) { dropped++; route.abort('internetdisconnected'); } else route.continue(); });
+        const v1 = await visit(ctx);
+        const twice = { d: await v1.p.evaluate(() => window.__tpDeployed || '').catch(() => ''), mark: await markOf(v1.p), asks: await asked(v1.p, /tp-course\.js/) };
+        await v1.p.close();
+        await ctx.unroute('**/project/tp-course.js*');
+        check('with the worker in charge, the engine\'s request dropped twice after a deploy: the worker answers with its copy (marked), the page asks again, and the new engine runs, with the mark of a visit where nothing dropped',
+          /NOCHE/.test(v1.t) && twice.d === 'two' && !!after && twice.mark === after && twice.mark !== before && twice.asks.map((a) => a.copy ? 'copy' : 'network').join(' ') === 'copy copy network',
+          `${twice.asks.map((a) => (a.copy ? 'copy' : 'network') + ' at ' + a.at + ' ms').join(', ')}; ${twice.d || 'the old engine'}; mark ${twice.mark} (nothing dropped: ${after}, before the deploy: ${before})`);
+        /* a phone whose copy is still of the earlier engine: a context of its own, its first visit before the deploy */
+        site.set({ files: {} });
+        const ctx2 = await b.newContext(phone);
+        await ctx2.addInitScript(() => {
+          const asks = window.__tpAsks = [], f = window.fetch;
+          window.fetch = function (u) {
+            const url = String(u && u.url || u), at = performance.now();
+            return f.apply(this, arguments).then((r) => { asks.push({ url, copy: !!r.headers.get('X-Mborevi-Copy'), at: Math.round(at) }); return r; });
+          };
+        });
+        const first2 = await firstVisit(ctx2);
+        await first2.p.close();
+        site.set({ files: { '/project/tp-course.js': engine + '\nwindow.__tpDeployed = "two";\n' } });
+        await ctx2.route('**/project/tp-course.js*', (route) => route.abort('internetdisconnected'));
+        const v2 = await visit(ctx2);
+        const always = { d: await v2.p.evaluate(() => window.__tpDeployed || '').catch(() => ''), mark: await markOf(v2.p), asks: await asked(v2.p, /tp-course\.js/) };
+        await v2.p.close();
+        await ctx2.unroute('**/project/tp-course.js*');
+        const gaps = always.asks.slice(1).map((a, i) => a.at - always.asks[i].at);
+        check('…dropped every time: the copy is taken after three asks (0.8 s, then 2 s apart), and the version mark counts the copy\'s text',
+          /NOCHE/.test(v2.t) && !always.d && always.mark === before && always.asks.length === 3 && always.asks.every((a) => a.copy) && gaps[0] >= 750 && gaps[1] >= 1900,
+          `${always.asks.map((a) => (a.copy ? 'copy' : 'network') + ' at ' + a.at + ' ms').join(', ')}; ${always.d || 'the old engine'}; mark ${always.mark} (before the deploy: ${before})`);
+        /* no connection: the copies are taken at once */
+        await offline(ctx2, true);
+        const t0 = Date.now();
+        const v3 = await visit(ctx2);
+        const secs3 = (Date.now() - t0) / 1000;
+        const off = { dc: await asked(v3.p, /runtime\/dc\.js/), course: await asked(v3.p, /tp-course\.js/), boards: await asked(v3.p, /\.dc\.html/) };
+        await v3.p.close();
+        await offline(ctx2, false);
+        check('…without a connection the copies are taken at once: one ask for each file, and the app opens on the path',
+          /NOCHE/.test(v3.t) && off.dc.length === 1 && off.course.length === 1 && off.boards.length >= 20 && new Set(off.boards.map((a) => a.url)).size === off.boards.length && off.boards.every((a) => a.copy),
+          `${secs3.toFixed(1)} s; asks: runtime ${off.dc.length}, engine ${off.course.length}, boards ${off.boards.length} (${new Set(off.boards.map((a) => a.url)).size} files)`);
+        /* the phone online, the site not answering (every connection dropped): the runtime's own file is asked three
+           times, then the line is down and the boards and scripts take their copies at once */
+        site.set({ down: true });
+        const t1 = Date.now();
+        const v4 = await visit(ctx2);
+        const secs4 = (Date.now() - t1) / 1000;
+        const down = { dc: await asked(v4.p, /runtime\/dc\.js/), course: await asked(v4.p, /tp-course\.js/), boards: await asked(v4.p, /\.dc\.html/) };
+        await v4.p.close();
+        site.set({ down: false });
+        check('…online with a line that is down: the runtime\'s file is asked three times, then the boards and scripts take their copies at once, and the app opens on the path',
+          /NOCHE/.test(v4.t) && down.dc.length === 3 && down.dc.every((a) => a.copy) && down.course.length === 1 && down.boards.length >= 20 && new Set(down.boards.map((a) => a.url)).size === down.boards.length,
+          `${secs4.toFixed(1)} s; asks: runtime ${down.dc.length}, engine ${down.course.length}, boards ${down.boards.length} (${new Set(down.boards.map((a) => a.url)).size} files)`);
+        site.set({ files: {}, maxAge: 600 });
+        await ctx2.close();
         await ctx.close();
       }
     } finally {

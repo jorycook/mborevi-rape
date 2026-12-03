@@ -2,7 +2,9 @@
    - Every request for a file of the site goes to the network first, exactly as without this worker: a visit with a
      connection always gets what the site has now, and nobody is kept on an old version.
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
-     its ?v=), and it answers only when the network does not answer at all: no connection.
+     its ?v=), and it answers only when the network does not answer at all: no connection, or a request dropped on a
+     weak line. Such an answer says so (X-Mborevi-Copy: 1): a copy may be older than the site's other files (kept
+     before a deploy), so the page asks the network again before it takes one (runtime/dc.js, index.html).
    - A page that cannot be reached is answered with its copy; the start page ('./', which the home-screen icon opens,
      or index.html, which a shared link may open) is kept under both addresses at once, so that offline either one
      opens the same version as the rest of the files.
@@ -80,6 +82,13 @@ function copy(req) {
   });
 }
 
+/* a copy as it answers: the same file and headers, marked as the copy (the network did not answer) */
+function marked(hit) {
+  var head = new Headers(hit.headers);
+  head.set('X-Mborevi-Copy', '1');
+  return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers: head });
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || req.headers.has('range') || !ours(req.url)) return;
@@ -88,7 +97,7 @@ self.addEventListener('fetch', function (e) {
     return res;
   }, function (err) {
     return copy(req).then(function (hit) {
-      if (hit) return hit;
+      if (hit) return marked(hit);
       throw err;
     });
   }));

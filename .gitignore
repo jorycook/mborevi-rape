@@ -4,10 +4,14 @@ project/support.js
 tools/art/pics.html
 /render/
 /render2/
-# the sound tool's Python environment, model downloads and runs
+# the sound tool's Python environment, model downloads and runs, and the lists its commands write (tools/audio keeps
+# no JSON of its own: unit.json, unit-alt.json, inventory.json, retake.json…)
 tools/venv/
 tools/hf/
 tools/audio/out*/
+tools/audio/*.json
+# the walk's log, as CI's step writes it
+/walk.log
 __pycache__/
 node_modules/
 .DS_Store

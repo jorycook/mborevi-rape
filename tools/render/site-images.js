@@ -39,7 +39,7 @@ const OG = `<!doctype html>
 <h1>Mborevi Rape</h1>
 <p class="sub">guaraní para chicos</p>
 <p class="lead">Mborevi'i, un tapir bebé, camina por la Vía Láctea de lección en lección, con los grados del MEC del Paraguay.</p>
-<div class="chips"><span>Preescolar</span><span>1.º grado</span><span>Parte de 2.º grado</span></div>
+<div class="chips"><span>Preescolar</span><span>1.º grado</span><span>2.º grado</span></div>
 </div>
 <div class="phone"><div id="welcome"></div></div>
 <script>

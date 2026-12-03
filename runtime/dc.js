@@ -456,18 +456,61 @@
   }
   /* The revalidation reads the script as it comes (its bytes count for the clock below, its text for the version mark).
      A script the site answers with an error (a deploy that left it out) fails the board, which is the site's fault,
-     not the connection's; a request that does not come through is left to the <script>, which asks again. */
+     not the connection's; a request that does not come through is left to the <script>, which asks again. An answer
+     from the service worker's copy is taken only once the network has been asked again (ask(), below). */
   function revalidate(src) {
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var stop = ctl ? watch(ctl) : function () {};
-    return fetch(src, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
-      heard();
-      if (!r.ok) { var e = new Error(src + ' answered ' + r.status); e.answered = true; throw e; }
-      return readText(r).then(function (text) { marks[src] = hash(text); });
-    }).then(stop, function (e) {
-      stop();
+    return ask(src).then(function (text) { marks[src] = hash(text); }, function (e) {
       if (e && e.answered) { delete freshness[src]; throw e; }
       unread[src] = true;
+    });
+  }
+  /* The site's service worker (sw.js) answers a request the network did not answer with the copy it keeps of the
+     file, and marks that answer (X-Mborevi-Copy). A copy may be older than the site's other files (kept before a
+     deploy, and not replaced since because each request for it dropped), and the files of two versions do not always
+     go together: so a copy is taken only after the network has been asked again twice, 0.8 s later and 2 s after
+     that. It is taken at once when the phone says it has no connection, and when the line is down: the asks for
+     another file met the copy every time, and nothing has come from the network since (each file would only wait in
+     turn; DC.configure({ down }) passes on the page's own finding). The version mark counts the text that is taken. */
+  var AGAIN = [800, 2000];
+  var line = { net: 0, down: 0 }; /* when an answer last came from the network, and when a file's asks last all met the copy */
+  function offline() { return typeof navigator !== 'undefined' && navigator.onLine === false; }
+  function lineDown() {
+    var down = Math.max(line.down, options.down || 0);
+    return down > 0 && down >= line.net;
+  }
+  function later(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  /* one request for a file, read as it comes: its text, and whether the copy answered */
+  function once(url) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var stop = ctl ? watch(ctl) : function () {};
+    return fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      heard();
+      if (!r.ok) { var e = new Error(url + ' answered ' + r.status); e.answered = true; throw e; }
+      var copy = !!(r.headers && r.headers.get('X-Mborevi-Copy'));
+      if (!copy) line.net = Date.now();
+      return readText(r).then(function (text) { stop(); return { text: text, copy: copy }; });
+    }).catch(function (e) { stop(); throw e; });
+  }
+  /* a file's text: the network's answer, or the copy's once the network has been asked again (an ask again that does
+     not come through counts as the network not answering; one the site answers with an error fails, as a first
+     answer would) */
+  function ask(url) {
+    return once(url).then(function (got) {
+      if (!got.copy || offline() || lineDown()) return got.text;
+      var n = 0;
+      var again = function () {
+        if (offline()) return got.text;
+        if (n >= AGAIN.length) { line.down = Date.now(); return got.text; }
+        return later(AGAIN[n++]).then(function () { return once(url); }).then(function (next) {
+          if (!next.copy) return next.text;
+          got = next;
+          return again();
+        }, function (e) {
+          if (e && e.answered) throw e;
+          return again();
+        });
+      };
+      return again();
     });
   }
   /* a script whose revalidation did not come through ran all the same (its <script> asked again): its text is read
@@ -518,24 +561,18 @@
     };
     return pump();
   }
-  /* a board's text, with one quiet retry: a phone on a weak connection drops a request now and then */
+  /* a board's text, with one quiet retry: a phone on a weak connection drops a request now and then (with the service
+     worker in charge such a request is answered with its copy, which ask() takes only once the network has been asked
+     again) */
   function fetchText(url, tries) {
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var stop = ctl ? watch(ctl) : function () {};
-    return fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
-      heard();
-      if (!r.ok) throw new Error(url + ' answered ' + r.status);
-      return readText(r);
-    }).then(function (text) {
-      stop();
+    return ask(url).then(function (text) {
       marks[url] = hash(text);
       return text;
     }).catch(function (e) {
-      stop();
       /* a request that did not come through (not one the site answered with an error): the connection */
       if (e && (e.name === 'TypeError' || e.name === 'AbortError')) e.network = true;
       if ((tries || 0) >= 1) throw e;
-      return new Promise(function (ok) { setTimeout(ok, 800); }).then(function () { return fetchText(url, 1); });
+      return later(800).then(function () { return fetchText(url, 1); });
     });
   }
   /* Which version of the app this is: a short mark made from the text of every board and script the page has loaded,
