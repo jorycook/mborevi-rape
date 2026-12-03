@@ -299,6 +299,71 @@ nights.forEach((s) => {
   Object.keys(STORE).forEach((k) => delete STORE[k]);
 }
 
+/* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6): each has its screen and its ability
+   (the rhyme game, a mode of Pick, listens; the tongue twister and the song, modes of Say, speak), its screen's back
+   button leads to tonight's games, and a record keeps them as it keeps every game it knows ---------- */
+{
+  const want = { rhyme: ['Pick', 'ahendu'], twister: ['Say', "añe'ẽ"], song: ['Say', "añe'ẽ"] };
+  Object.keys(want).forEach((k) => {
+    const G = C.GAMES[k] || {};
+    if (G.screen !== want[k][0] || G.skill !== want[k][1] || !G.gn || !G.es) problems.push('GAMES.' + k + ' is ' + JSON.stringify(G) + ', not a game of ' + want[k][0] + ' that trains ' + want[k][1]);
+    if (C.UP[G.screen] !== 'Tonight') problems.push('GAMES.' + k + ': the back button of ' + G.screen + ' does not lead to tonight\'s games');
+  });
+  const ids = C.sessions('g2').filter((s) => s.unit === 6 && s.kind === 'night' && s.ready).map((s) => s.id);
+  if (ids.length !== 3) problems.push('2.º grado unit 6 has ' + ids.length + ' nights written, not 3');
+  else {
+    window.__tpSite = { key: 'tp-test' };
+    Object.keys(STORE).forEach((k) => delete STORE[k]);
+    C.restore();
+    const st = Object.assign(C.fresh(), { started: true, grade: 'g2', home: 'g2', track: 'L2', screen: 'Main' });
+    st.done[ids[0]] = { meet: 1, rhyme: 1, eye: 1 };
+    st.done[ids[1]] = { meet: 1, build: 1, twister: 1, eye: 1, ok: 1 };
+    st.done[ids[2]] = { song: 1, eye: 1 };
+    C.store(st);
+    const back = C.restore() || { done: {} };
+    [[ids[0], 'rhyme'], [ids[1], 'twister'], [ids[2], 'song']].forEach(([id, k]) => {
+      if (!(back.done[id] || {})[k]) problems.push(id + ': the ' + k + ' game played is lost when the progress is kept: ' + JSON.stringify(back.done[id]));
+    });
+    if (C.stars(back) !== 6) problems.push('the songs\' games played count ' + C.stars(back) + ' stars, not 6');
+    delete window.__tpSite;
+    Object.keys(STORE).forEach((k) => delete STORE[k]);
+  }
+}
+
+/* ---------- a phone loads the voice file of the grade in play only (tpCourse.view asks for it): every clip a written
+   night of a grade can ask for that the voice index lists (the index is the same for every grade) is in that grade's
+   own file, project/tp-sound-<grade>.js: its words, its say lines, its text's lines, the words of its rhymes and of its
+   rhyme bank, its big star's questions about a line, its story's pages. Else a word the games count as heard (a
+   listening game is dealt it) would never sound on that phone. Mborevi'i's own lines are in the shared file,
+   tp-sound-ui.js ---------- */
+{
+  const keysIn = (f) => (fs.existsSync('project/' + f)
+    ? new Set([...fs.readFileSync('project/' + f, 'utf8').matchAll(/^\s*c\[("(?:[^"\\]|\\.)*")\]\s*=\s*\{/gm)].map((m) => JSON.parse(m[1])))
+    : new Set());
+  const index = window.__tpVoiced || {};
+  const W = (gn) => 'w:' + C.fold(gn);
+  C.ORDER().forEach((g) => {
+    const file = 'tp-sound-' + g + '.js', own = keysIn(file), asked = new Map();
+    const ask = (key, what) => { if (index[key] && !asked.has(key)) asked.set(key, what); };
+    C.sessions(g).filter((s) => s.ready && s.kind === 'night').forEach((s) => {
+      const n = s.data, t = n.text || {};
+      (n.words || []).forEach((w) => ask(W(w.gn), s.id + ', a word'));
+      (n.say || []).forEach((l) => ask(W(l.gn), s.id + ', a line to say'));
+      (t.lines || []).forEach((l) => ask(W(l.gn), s.id + ', a line of its text'));
+      (t.rhymes || []).forEach((p) => p.forEach((gn) => ask(W(gn), s.id + ', a rhyme')));
+      (n.rhymeBank || []).forEach((p) => p.forEach((w) => ask(W(w.gn), s.id + ', the rhyme bank')));
+      (t.asks || []).forEach((a) => { if (a.gn) ask(W(a.gn), s.id + ', a question of the big star'); });
+      if (n.story) (((window.__tpStories || {})[n.story] || {}).pages || []).forEach((p, i) => ask('s:' + n.story + ':' + (i + 1), s.id + ', a page of its story'));
+    });
+    asked.forEach((what, key) => { if (!own.has(key)) problems.push('«' + key + '» (' + what + ') can be heard, but is not in project/' + file + ', the only voice file a ' + C.meta(g).label + ' phone loads'); });
+  });
+  const ui = keysIn('tp-sound-ui.js');
+  Object.keys(C.VOICE).forEach((k) => {
+    const key = 'u:' + C.fold(C.VOICE[k]);
+    if (index[key] && !ui.has(key)) problems.push('«' + key + '» (Mborevi\'i\'s line) can be heard, but is not in project/tp-sound-ui.js');
+  });
+}
+
 /* ---------- with both languages at home the child builds words as often as with Guarani as a second language ---------- */
 C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   if (C.isOral(s, 'BI') || C.isOral(s, 'L2')) return;
