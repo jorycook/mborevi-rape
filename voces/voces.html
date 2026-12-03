@@ -60,6 +60,7 @@ h1 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-s
 .pill { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
 .pill.app { background: var(--ok-bg); color: var(--ok); }
 .pill.held { background: var(--held-bg); color: var(--held); }
+.pill.alt { background: transparent; color: var(--accent); border: 1px dashed var(--accent); }
 .pill.plain { background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .judge { display: flex; flex-direction: column; gap: 6px; min-width: 210px; }
 .marks { display: flex; gap: 6px; }
@@ -91,6 +92,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     <div class="seg" role="group" aria-label="Qué audios mostrar" id="seg-status">
       <button type="button" id="f-held" data-f="held" aria-pressed="true">Retenidos</button>
       <button type="button" id="f-app" data-f="app" aria-pressed="false">En la app</button>
+      <button type="button" id="f-alt" data-f="alt" aria-pressed="false">Alternativas</button>
       <button type="button" id="f-all" data-f="all" aria-pressed="false">Todos</button>
       <button type="button" id="f-unmarked" data-f="unmarked" aria-pressed="false">Sin marcar</button>
     </div>
@@ -120,6 +122,9 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   /* what the check found wrong with a clip's take (its «why»), said for the listener */
   var WHY = { lost_nasal: 'no oyó el sonido nasal (~)', lost_first: 'oyó otro sonido al comienzo de una palabra',
     lost_puso: "no oyó el puso (')", lost_end: 'no oyó entera la última palabra del verso (la rima)', letters: 'oyó otros sonidos' };
+  /* a clip is in the app, held until a listener approves it, or an alternate kept to be compared with the clips of the
+     app (the alternate lines of a text, other takes of a word): an alternate is not in the app */
+  var STATUS = { app: 'En la app', held: 'Retenido', alt: 'Alternativa: no está en la app' };
   var clips = [];
   var marks = {};       // clip id -> {verdict, note}
   var db = null;
@@ -138,11 +143,12 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 
   function tally() {
     var t = document.getElementById('tally');
-    var held = clips.filter(function (c) { return c.status === 'held'; }).length;
+    var count = function (s) { return clips.filter(function (c) { return c.status === s; }).length; };
+    var held = count('held'), alt = count('alt');
     var ok = 0, bad = 0;
     clips.forEach(function (c) { var m = marks[c.id]; if (m && m.verdict === 'ok') ok++; if (m && m.verdict === 'bad') bad++; });
     t.textContent = '';
-    [[clips.length, 'audios'], [clips.length - held, 'en la app'], [held, 'retenidos'], [ok, 'suenan bien'], [bad, 'suenan mal']].forEach(function (p) {
+    [[clips.length, 'audios'], [count('app'), 'en la app'], [held, 'retenidos']].concat(alt ? [[alt, 'alternativas']] : []).concat([[ok, 'suenan bien'], [bad, 'suenan mal']]).forEach(function (p) {
       var d = el('div'); d.appendChild(el('b', null, String(p[0]))); d.appendChild(document.createTextNode(p[1])); t.appendChild(d);
     });
   }
@@ -192,7 +198,8 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     w.appendChild(h);
     if (why(c)) w.appendChild(el('div', 'why', why(c)));
     var meta = el('div', 'meta');
-    meta.appendChild(el('span', 'pill ' + (c.status === 'held' ? 'held' : 'app'), c.status === 'held' ? 'Retenido' : 'En la app'));
+    var status = STATUS[c.status] ? c.status : 'app';
+    meta.appendChild(el('span', 'pill ' + status, STATUS[status]));
     meta.appendChild(el('span', 'pill plain', score(c)));
     meta.appendChild(el('span', 'pill plain', GRADES[c.grade] + ' · ' + kind(c)));
     w.appendChild(meta);
@@ -236,6 +243,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
       if (filt.grade !== 'all' && c.grade !== filt.grade) return false;
       if (filt.status === 'held') return c.status === 'held';
       if (filt.status === 'app') return c.status === 'app';
+      if (filt.status === 'alt') return c.status === 'alt';
       if (filt.status === 'unmarked') return !(marks[c.id] && marks[c.id].verdict);
       return true;
     });

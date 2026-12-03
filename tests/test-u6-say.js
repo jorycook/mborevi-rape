@@ -23,8 +23,9 @@
      with their clips and without, give the same values, tap for tap, as the boards before unit 6 did (Say.dc.html
      and Meet.dc.html of ed00032, main before unit 6, read from git; skipped, and said so, where the history is not
      there).
-   No line of unit 6 has a clip yet (they are made once the Guarani is settled), so the paths with clips are played
-   with clips the test pretends are there. Fails (exit code 1) on any problem. Usage: node tests/test-u6-say.js */
+   Unit 6's lines are left out of the voice index the test starts from, whether or not the app has their clips, so that
+   each path decides: the paths with clips are played with clips the test pretends are there, and the paths without
+   with none. Fails (exit code 1) on any problem. Usage: node tests/test-u6-say.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const { execFileSync } = require('child_process');
@@ -64,6 +65,8 @@ const run = (ms) => {
 /* ---------- the sound: a stand-in that records what is played ---------- */
 /* the voice index as the app has it; a test that pretends a clip is there puts it in the index too */
 const VOICED = Object.assign({}, window.__tpVoiced);
+/* unit 6's lines, whose clips the index has once they are made, are left out of it: each path gives them, or not */
+C.unit('g2', 6).nights.forEach((n) => ((n.text || {}).lines || []).forEach((l) => { delete VOICED['w:' + C.fold(l.gn)]; }));
 const S = {
   reset(clips) {
     this.clips = Object.assign({ 'u:iporãite': 700, "u:rehupyty peteĩ mbyja": 900 }, clips || {});

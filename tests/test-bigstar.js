@@ -76,7 +76,8 @@ console.log(same + ' of ' + Object.keys(want).length + ' attempts of the units w
    picture twice in the attempt, counting every answer and every card shown; the attempts differ. With the voice off,
    the same questions (the switch decides only whether a clip plays). The fallbacks: with the poem's words held (no
    clip), no rhyme, and night 1 asks a word instead; by ear (simulated: the unit played by ear) with no clip for the
-   lines, no line question, and nights 2 and 3 ask words that can be heard instead. */
+   lines, no line question, and nights 2 and 3 ask words that can be heard instead; by ear with every line's clip, the
+   question on a line of night 2 and of night 3. */
 const s6 = C.session('g2u06c'), at6 = C.sessions('g2').findIndex((x) => x.id === s6.id);
 const nightOf = {};
 C.units('g2').forEach((u) => (u.nights || []).forEach((n, i) => (n.words || []).forEach((w) => { if (u.n === 6) nightOf[w.pic || w.gn] = i + 1; })));
@@ -128,15 +129,28 @@ if (deals6.size < 4) problems.push('g2u06c: only ' + deals6.size + ' different a
   }));
   window.__tpVoiced = was;
 }
-/* by ear with no clip for the lines: no line question, words of nights 2 and 3 that can be heard instead */
+/* by ear, the lines' clips decide, whatever the voice index has: with none (taken out of the index), no line question,
+   words of nights 2 and 3 that can be heard instead; with every line's clip and its question's (put in), the question
+   on a line of night 2 and of night 3 */
 {
   const u6 = C.unit('g2', 6);
   u6.ear = true;
+  const was = window.__tpVoiced;
+  const texts = [2, 3].map((n) => C.session('g2u06n' + n).data.text);
+  window.__tpVoiced = Object.assign({}, was);
+  texts.forEach((t) => t.lines.forEach((l) => { delete window.__tpVoiced['w:' + C.fold(l.gn)]; }));
   TRACKS.forEach((track) => ['', 'a', 'b'].forEach((salt) => {
     const A = attempt6(track, salt);
     const own = A.qs.filter((q) => !q.kind && !q.review);
     if (A.qs.some((q) => q.kind === 'line') || ![2, 3].every((n) => own.some((q) => nightOf[q.picKey] === n)) || own.some((q) => !window.__tpVoiced['w:' + C.fold(q.gn)])) problems.push('g2u06c ' + track + ' «' + salt + '», by ear with no line clip: ' + A.rounds.join(' / '));
   }));
+  window.__tpVoiced = Object.assign({}, was);
+  texts.forEach((t) => t.lines.concat((t.asks || []).filter((a) => a.gn)).forEach((l) => { window.__tpVoiced['w:' + C.fold(l.gn)] = 1; }));
+  TRACKS.forEach((track) => ['', 'a', 'b'].forEach((salt) => {
+    const A = attempt6(track, salt);
+    if (A.qs.filter((q) => q.kind === 'line').map((q) => q.night).sort().join() !== '2,3') problems.push('g2u06c ' + track + ' «' + salt + '», by ear with every line\'s clip: ' + A.rounds.join(' / '));
+  }));
+  window.__tpVoiced = was;
   delete u6.ear;
 }
 console.log('2.º grado\'s unit 6: ' + asked6 + ' questions in ' + (TRACKS.length * 5) + ' attempts on the three tracks (' + deals6.size + ' different deals in 5 plays), the voice off and the fallbacks checked');

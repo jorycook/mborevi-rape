@@ -741,7 +741,8 @@ function checkFoils(cue, right, foils, n, s, ex, where) {
     if (C.gamesFor(s, 'L2').indexOf(g) < 0) bad(s.id + ' read, without its text heard, does not play the ' + g + ': ' + C.gamesFor(s, 'L2').join('+'));
     window.__tpVoiced = Object.assign({}, was); lines.forEach((k) => { window.__tpVoiced[k] = 1; });
     if (!C.textHeard(s) || C.gamesFor(byEar(s), 'L2').indexOf(g) < 0) bad(s.id + ' by ear, its text heard, does not play the ' + g + ': ' + C.gamesFor(byEar(s), 'L2').join('+'));
-    window.__tpVoiced = Object.assign({}, was); lines.slice(1).forEach((k) => { window.__tpVoiced[k] = 1; });
+    /* the first line held (taken out of the index, which has every line's clip once they are made), the others heard */
+    window.__tpVoiced = without(lines.slice(0, 1)); lines.slice(1).forEach((k) => { window.__tpVoiced[k] = 1; });
     if (C.textHeard(s)) bad(s.id + ': its text counts as heard with a line held');
   });
   /* never the same game twice once one gave way */
