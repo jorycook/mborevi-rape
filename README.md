@@ -596,9 +596,13 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   Mborevi'i's turn in the song, each game's end card, the first game's text card, every question of the big star,
   Shine on the grade's last star); there it also looks for anything the screen clips, text under 12 px (the size of the
   line under every game's title), a line of syllable chips on more than two rows and a row of the text card whose
-  Guarani takes more than two lines, and keeps each screen in `render/overflow/`. It exits with code 1 when it finds
-  anything clipped, a tap area under 64 px, a star on a line, a line covered, text too small or a line on too many
-  rows.
+  Guarani takes more than two lines, and keeps each screen in `render/overflow/`. Then the path's header (the unit's
+  place in its grade, its title, its Spanish) with each of the 61 units, those of the grades still being written too, in
+  the three windows of the unit 6 pass: each unit is shown reopened by its big star, where Mborevi'i stands closest to
+  the header, and no line of the header may reach what is drawn of him (raised by the 4 px of his bob), a star of the
+  path or another control. It exits with code 1 when it finds anything clipped, a tap area under 64 px, a star on a
+  line, a line covered, text too small, a line on too many rows or a header on Mborevi'i, a star or a control. `--heads`
+  runs only the path's headers.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from
   the path with units 1 to 5 lit (kept on the device as a child's would be), its first night, the text card after the

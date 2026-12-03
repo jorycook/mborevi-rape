@@ -20,6 +20,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 /* the «Voz apagada» chip: its keyboard focus ring goes round the pill, not round its 64 px tap area,
    which reaches under «Para grandes» */
 a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz apagada: mant"]:focus-visible>div{outline:2px solid #FFF7EC;outline-offset:2px}
+/* the unit's title, where the App moves the focus on a screen change: the keyboard's ring goes round the whole header
+   (the unit's place, its title, its Spanish), since round the title alone it would cross the lines above and under it */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid #FFF7EC;outline-offset:3px;border-radius:10px}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
@@ -98,10 +101,10 @@ Voz apagada
 </a>
 </sc-if>
 
-<div style="position: absolute; left: 20px; top: 108px; width: 210px; display: flex; flex-direction: column; gap: 1px">
+<div ref="{{ headRef }}" data-ring="head" style="position: absolute; left: 20px; top: 108px; width: 210px; display: flex; flex-direction: column; gap: 1px">
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ unitKicker }}<span lang="gn">{{ unitKickerGn }}</span></div>
 <sc-if value="{{ hasUnitGn }}" hint-placeholder-val="{{ true }}">
-<h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; color: #FFF7EC">{{ unitGn }}</h1>
+<h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ titleSize }}; line-height: 1.05; color: #FFF7EC">{{ unitGn }}</h1>
 </sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.3">{{ unitEs }}</div>
 </div>
@@ -175,12 +178,25 @@ Voz apagada
    fills around it, and letting go once it is full opens the grown-ups' screen; a tap says to hold it, as on the icon.
    While the grade's next nights are being written, the card offers a grade with nights left to play (tpCourse.
    meanwhile: the child's own first), else to play this grade's nights again, else the sky.
+   The unit's header (its place in the grade, its title, its Spanish) is measured once it is drawn, as the fonts lay it
+   out: a title whose one line is wider than the header is drawn smaller, as large as fills the line (down to
+   TITLE_MIN), instead of on two lines that push the Spanish down onto Mborevi'i by the big star; and where a line of
+   the header would still reach him there (a long place or Spanish, as some units still being written have), he waits
+   beside the big star instead, lower and to its left. Every other header is drawn as it always was.
    On its own, this artboard shows 1.º grado with unit 1 lit and the first night of unit 2 done, and plays that walk
    once when it opens. */
 /* a step every 160 ms, each moving for 200 ms: the next one starts before he stops, so he never halts mid-walk */
 const STEP_MS = 160;
 /* how long the grown-ups' gate (their icon, or the «Voz apagada» chip) is held before it opens */
 const HOLD_MS = 1500;
+/* the unit's title: its size, the smallest it is drawn at to fit its one line, and the header's width */
+const TITLE_PX = 28;
+const TITLE_MIN = 18;
+const HEAD_W = 210;
+/* what is drawn of Mborevi'i standing (the box of his shapes, 4 px higher for his bob), from the point he stands on;
+   and where he waits beside the big star when the header would reach him by it (his feet at least this low) */
+const HIM = [-38, -88, 50, -18];
+const ASIDE = [50, 302];
 const LOOK = {
   done: { fill: '#FFD34E', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.2, ringO: 0, numInk: '#3B2418' },
   now: { fill: '#FFF3C4', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.34, ringO: 1, numInk: '#3B2418' },
@@ -194,13 +210,98 @@ const FACE = 'M-7 -1q2.6-3.6 5.2 0M1.8 -1q2.6-3.6 5.2 0M-3.6 4.6q3.6 3.6 7.2 0';
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { f: null, flip: false, pose: null, hold: false, full: false, hint: false, part: 0 };
+this.state = { f: null, flip: false, pose: null, hold: false, full: false, hint: false, part: 0, fit: null };
 this.timers = [];
 this.walkAt = null;
+/* the header, measured once drawn (fit); fonts: how many times fonts have come in since (each time it is measured again) */
+this.headRef = (el) => { this.headEl = el; };
+this.fonts = 0;
 }
-componentDidMount() { this.walk(); }
-componentDidUpdate() { this.walk(); }
-componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); }
+componentDidMount() {
+this.walk();
+this.fit();
+/* a font that comes in later (a letter of another script, a slow line) lays the header out anew */
+const F = typeof document !== 'undefined' && document.fonts;
+if (F && F.addEventListener) {
+this.onFonts = () => { if (this.gone) return; this.fonts++; this.fit(); };
+F.addEventListener('loadingdone', this.onFonts);
+if (F.ready && F.ready.then) F.ready.then(this.onFonts, () => {});
+}
+}
+componentDidUpdate() { this.walk(); this.fit(); }
+componentWillUnmount() {
+this.gone = true;
+this.timers.forEach((t) => clearTimeout(t));
+if (this.onFonts) document.fonts.removeEventListener('loadingdone', this.onFonts);
+if (this.ruler && this.ruler.parentNode) this.ruler.parentNode.removeChild(this.ruler);
+}
+/* The header as drawn: its title's size, and where Mborevi'i waits by the big star (0: on it, as always; else the y of
+   his feet beside it). A title is first drawn at the size its one line needs, then the header's lines are measured;
+   the state changes only when one of them does, so that every other header is drawn once, as it always was. */
+fit() {
+const el = this.headEl;
+if (!el || !el.isConnected || typeof el.getBoundingClientRect !== 'function' || typeof getComputedStyle !== 'function') return;
+const key = this.headKey;
+const h1 = el.querySelector('h1');
+const size = h1 ? this.titleSize(h1.textContent) : TITLE_PX;
+const was = this.state.fit && this.state.fit.key === key ? this.state.fit : { key, size: TITLE_PX, aside: 0 };
+if (size !== was.size) { this.setState({ fit: { key, size, aside: was.aside } }); return; }
+const memo = key + '|' + size + '|' + this.fonts;
+if (this.asideMemo !== memo) { this.asideMemo = memo; this.asideAt = this.asideOf(el); }
+if (this.asideAt !== was.aside) this.setState({ fit: { key, size, aside: this.asideAt } });
+}
+/* the title's size: TITLE_PX, unless its one line at that size is wider than the header; then the size at which it
+   fills the line (less 4 px, for the fonts' rounding), never under TITLE_MIN. Measured on a line of its own, outside the
+   screen, in the title's font */
+titleSize(text) {
+const memo = text + '|' + this.fonts;
+if (this.titleMemo && this.titleMemo.k === memo) return this.titleMemo.v;
+let v = TITLE_PX;
+try {
+let r = this.ruler;
+if (!r) {
+r = this.ruler = document.createElement('span');
+r.setAttribute('aria-hidden', 'true');
+r.setAttribute('lang', 'gn');
+r.style.cssText = "position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: nowrap; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: " + TITLE_PX + 'px';
+}
+if (!r.parentNode) document.body.appendChild(r);
+r.textContent = text;
+const w = r.getBoundingClientRect().width;
+if (w > HEAD_W) v = Math.max(TITLE_MIN, Math.floor(TITLE_PX * (HEAD_W - 4) / w * 4) / 4);
+} catch (e) { v = TITLE_PX; }
+this.titleMemo = { k: memo, v };
+return v;
+}
+/* where Mborevi'i waits by the big star: 0 (on it) unless a line of the header, as the browser lays it out, reaches what
+   is drawn of him there; then beside the star, his feet low enough for him to clear the header's last line */
+asideOf(el) {
+const C = window.tpCourse;
+const root = el.offsetParent;
+if (!root || !document.createRange || !document.createTreeWalker) return 0;
+const app = this.view();
+const path = app.path || C.path(app, app.grade);
+const k = path.stops.findIndex((x) => x.role === 'check');
+if (k < 0) return 0;
+const p = C.chain(C.MAIN_BAND).at(C.MAIN_STOPS[k]);
+const rb = root.getBoundingClientRect();
+const s = rb.width / (root.offsetWidth || 390) || 1;
+let low = 0, reach = false;
+const lines = document.createTreeWalker(el, 4);
+for (let n = lines.nextNode(); n; n = lines.nextNode()) {
+if (!n.nodeValue.trim()) continue;
+const range = document.createRange();
+range.selectNodeContents(n);
+const qs = range.getClientRects();
+for (let i = 0; i < qs.length; i++) {
+const x0 = (qs[i].left - rb.left) / s, x1 = (qs[i].right - rb.left) / s, y0 = (qs[i].top - rb.top) / s, y1 = (qs[i].bottom - rb.top) / s;
+if (x1 - x0 < 1) continue;
+low = Math.max(low, y1);
+if (x0 < p[0] + HIM[2] && x1 > p[0] + HIM[0] && y0 < p[1] + HIM[3] && y1 > p[1] + HIM[1]) reach = true;
+}
+}
+return reach ? Math.max(ASIDE[1], Math.ceil(low + 4 - HIM[1])) : 0;
+}
 /* the grown-ups' gate held down (by: the handle, their icon or the «Voz apagada» chip): its ring fills, and once it is
    full letting go opens the screen. The screen opens on the release, not by a timer, so that the page adds its
    history entry inside a tap (Chrome's Back skips one added without). A hold begun with the keyboard (key) ends,
@@ -353,11 +454,18 @@ let at = nowIx;
 if (at < 0) { for (let i = stops.length - 1; i >= 0; i--) { const s = path.stops[i].s; if (s && C.complete(app, s)) { at = i; break; } } }
 if (at < 0) at = 0;
 /* on a unit reopened to play again he waits by its big star */
-if (path.view) { const k = path.stops.findIndex((x) => x.role === 'check'); if (k >= 0) at = k; }
+const checkIx = path.stops.findIndex((x) => x.role === 'check');
+if (path.view && checkIx >= 0) at = checkIx;
 /* a walk not started yet: the tapir waits on the star it comes from */
 if (pending) { for (let i = 0; i < path.stops.length; i++) { const s = path.stops[i].s; if (s && s.id === app.walk.from) { at = i; break; } } }
 const walking = this.state.f != null;
-const pt = band.at(walking ? this.state.f : C.MAIN_STOPS[at]);
+/* the header as measured once drawn (fit), for the texts it shows now: by the big star, where a line of it would reach
+   him, he waits beside the star */
+const kicker = 'UNIDAD ' + unit.n + ' DE ' + C.units(g).length + ' · ';
+this.headKey = kicker + sky.gn + '|' + (unit.gn || '') + '|' + (unit.es || '');
+const fit = this.state.fit && this.state.fit.key === this.headKey ? this.state.fit : { size: TITLE_PX, aside: 0 };
+const aside = !walking && at === checkIx && fit.aside ? fit.aside : 0;
+const pt = aside ? [ASIDE[0], aside] : band.at(walking ? this.state.f : C.MAIN_STOPS[at]);
 const pose = this.state.pose || 'stand';
 const tap = {
 t: 'translate(' + Math.round(pt[0] - 51) + 'px, ' + Math.round(pt[1] - 96) + 'px)',
@@ -471,8 +579,9 @@ stars: String(app.stars != null ? app.stars : C.stars(app)),
 starsAria: (app.stars != null ? app.stars : C.stars(app)) + ' estrellas ganadas',
 starIcon: C.puffyD(10, 10.5, 8.6),
 /* the unit's kicker: its place in Spanish, then the figure's name, marked as Guarani */
-unitKicker: 'UNIDAD ' + unit.n + ' DE ' + units + ' · ', unitKickerGn: sky.gn.toUpperCase(),
+unitKicker: kicker, unitKickerGn: sky.gn.toUpperCase(),
 hasUnitGn: !!unit.gn, unitGn: C.norm(unit.gn || ''), unitEs: unit.es || '',
+headRef: this.headRef, titleSize: fit.size + 'px',
 toSky: nav('Sky'),
 talk: !!(this.state.said && this.state.voiced),
 /* the card comes in when the path opens, and stays while the tapir walks: it already shows the night he walks to */

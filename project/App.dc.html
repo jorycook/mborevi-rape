@@ -22,6 +22,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 /* the «Voz apagada» chip: its keyboard focus ring goes round the pill, not round its 64 px tap area,
    which reaches under «Para grandes» */
 a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz apagada: mant"]:focus-visible>div{outline:2px solid #FFF7EC;outline-offset:2px}
+/* the unit's title on the path, where the focus moves on a screen change: the keyboard's ring goes round the whole
+   header (data-ring), since round the title alone it would cross the lines right above and under it (Main's helmet has
+   the same rule, for the path on its own) */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid #FFF7EC;outline-offset:3px;border-radius:10px}}
 @keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-bob-big{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
