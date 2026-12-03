@@ -2,9 +2,12 @@
 // A night's text (night.text: a poem, a tongue twister or a song) gives each of its lines (kind 'line'); a poem's line
 // also gives its last word (end), which the line's clip must end with, said whole (make_sound.py's check: the rhyme is
 // heard). The questions the big star asks about a text (night.text.asks) are phrases. The alternate lines of a text
-// (night.text.alt: a tongue twister approved in case a line's clip is held) go to a list of their own, OUT-alt.json:
-// made with make_sound.py into a folder of their own, they reach the app only once the lessons swap them in (then
-// merge_clips.py from that folder). Without alternates, no such list is left beside OUT.json.
+// (night.text.alt: a tongue twister approved in case a line's clip is held) go to a list of their own, OUT-alt.json,
+// and the questions that go with them (night.text.altAsks, which take the place of the asks once the alternate is
+// swapped in) after them, as phrases, so that a swap has every clip it needs: made with make_sound.py into a folder of
+// their own, they reach the app only once the lessons swap them in (then merge_clips.py from that folder). A key the
+// main list has already (a question the alternate shares) stays there only. Without alternates, no such list is left
+// beside OUT.json.
 // Usage: node unit_keys.js PROJECT_DIR grade unitN OUT.json
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 const fs = require('fs');
@@ -37,11 +40,17 @@ u.nights.forEach((n) => {
   (text.asks || []).forEach((a) => { if (a.gn) add(items, a.gn, a.es, 'phrase'); });
   (n.say || []).forEach((p) => add(items, p.gn, p.es, 'phrase'));
 });
-u.nights.forEach((n) => { const text = n.text || {}; (text.alt || []).forEach((l) => line(alts, text, l)); });
+/* the alternate lines, then their questions (a question with no Guarani yet has nothing to voice, as above) */
+u.nights.forEach((n) => {
+  const text = n.text || {};
+  (text.alt || []).forEach((l) => line(alts, text, l));
+  (text.altAsks || []).forEach((a) => { if (a.gn) add(alts, a.gn, a.es, 'phrase'); });
+});
 fs.writeFileSync(out, JSON.stringify(items, null, 1));
 console.log(items.length + ' keys');
 const altOut = out.replace(/(\.json)?$/i, '-alt.json');
 if (alts.length) {
   fs.writeFileSync(altOut, JSON.stringify(alts, null, 1));
-  console.log(alts.length + ' alternate lines in ' + altOut + ' (made apart: in the app only once the lessons swap them in)');
+  const asked = alts.filter((x) => x.kind === 'phrase').length;
+  console.log((alts.length - asked) + ' alternate lines and ' + asked + ' of their questions in ' + altOut + ' (made apart: in the app only once the lessons swap them in)');
 } else if (fs.existsSync(altOut)) fs.unlinkSync(altOut);
