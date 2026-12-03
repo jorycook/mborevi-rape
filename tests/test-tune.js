@@ -205,6 +205,15 @@ const silenced = (w) => w.osc.every((n) => n.disconnects > 0) && w.gains.every((
     check('since() of the run on the output given up on is -1', w.S.since(h) === -1, w.S.since(h));
   }
 
+  /* ---------- a tick of gain 0 is silent: no tone is made for it; one with no gain is soft ---------- */
+  {
+    const w = load({});
+    const h = w.S.tune([{ at: 0, f: 784, dur: 50, gain: 0 }, { at: 100, f: 784, dur: 50 }, { at: 200, f: 784, dur: 50, gain: 0.04, f2: 1568, g2: 0 }]);
+    check('a tick of gain 0, and a second partial of gain 0, make no tone; a tick with no gain is soft', h.state === 'running' && w.osc.length === 2 && JSON.stringify(w.gains.map(peak)) === JSON.stringify([0.05, 0.04]), w.osc.length + ' ' + w.gains.map(peak).join(' '));
+    const none = w.S.tune([{ at: 0, f: 784, dur: 50, gain: 0 }]);
+    check('a run whose ticks are all silent ends at once', none.state === 'ended', none.state);
+  }
+
   /* ---------- latency: outputLatency only ---------- */
   {
     const w = load({});

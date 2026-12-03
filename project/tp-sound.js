@@ -487,7 +487,8 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854
     o.start(at);
     o.stop(at + dur + 0.01);
   }
-  function level(g) { g = +g; return g > 0 ? Math.min(1, Math.max(0.0002, g)) : 0.05; }
+  /* a tone's peak: its gain, at most 1 (a soft 0.05 when the tick gives none); 0 for a gain of 0 or less: no tone */
+  function level(g) { var v = g == null ? 0.05 : +g; return v > 0 ? Math.min(1, Math.max(0.0002, v)) : 0; }
   /* the output runs: every tick is scheduled now, from 50 ms ahead */
   function sound(run) {
     var t0 = run.c.currentTime + 0.05;
@@ -495,7 +496,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854
       run.ticks.forEach(function (k) {
         if (!k) return;
         var at = t0 + Math.max(0, +k.at || 0) / 1000, dur = Math.max(20, +k.dur || 60) / 1000;
-        if (+k.f > 0) tone(run, +k.f, level(k.gain), at, dur);
+        if (+k.f > 0 && level(k.gain)) tone(run, +k.f, level(k.gain), at, dur);
         if (+k.f2 > 0 && +k.g2 > 0) tone(run, +k.f2, level(k.g2), at, dur);
       });
     } catch (e) {
