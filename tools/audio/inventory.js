@@ -3,7 +3,9 @@
 // gloss), the lines of its text (night.text: a poem, a tongue twister or a song; kind 'line', and a poem's line with
 // its last word, end, which the clip must end with) and the questions the big star asks about it (night.text.asks,
 // phrases), the story pages ('s:' + story + ':' + page). Every rhyme word (the text's rhymes, night.text.rhymes, and
-// the bank's) has itself as its end, so that its clip is heard to end with the whole word, its last syllable the rhyme.
+// the bank's) has itself as its end, so that its clip is heard to end with the whole word, its last syllable the rhyme;
+// so has every word the rhyme game can deal as a wrong card (see wrongCards), which it names aloud too: each in every
+// grade that lists its key, since a key has one clip in every sound file that has it.
 // A text's alternate lines (night.text.alt) and their questions (night.text.altAsks) are not asked for until the
 // lessons swap them in: unit_keys.js lists them apart. Prints JSON: [{grade, key, text, kind, es[, end]}]
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
@@ -51,4 +53,35 @@ C.grades().forEach((g) => {
   });
 });
 Object.keys(C.VOICE).forEach((k) => add('ui', 'u:' + C.fold(C.VOICE[k]), C.VOICE[k], 'line', VOICE_ES[k]));
+/* The words the rhyme game can deal as wrong cards (C.rhymeFoils), on every night with rhyme pairs that can be heard:
+   the rhyme game's rounds and the big star's rhyme question, which deals from the same nights' pairs. A deal can only
+   set pictures aside (the pictures a play or an attempt has shown, whichever of them it sets aside), so the words it
+   can deal are those rhymeFoils deals beside some ordered pair when every picture but one is set aside: for each
+   pair and each picture of the lessons, the words left with that picture alone, with more seeds for a picture two
+   words share (rhymeFoils deals one card per picture, the first of its order). {key: end} */
+function wrongCards() {
+  const pics = {};
+  C.grades().forEach((g) => C.units(g.code).forEach((u) => (u.nights || []).forEach((nt) => (nt.words || []).forEach((w) => {
+    const k = w.pic || w.gn;
+    (pics[k] = pics[k] || {})[C.fold(w.gn)] = 1;
+  }))));
+  const keys = Object.keys(pics);
+  const found = {};
+  C.grades().forEach((g) => C.sessions(g.code).forEach((s) => {
+    if (s.kind !== 'night' || !s.ready) return;
+    C.rhymePairs(s, true).forEach((p, i) => [[p.a, p.b], [p.b, p.a]].forEach(([cue, right], j) => keys.forEach((k) => {
+      const ex = keys.filter((x) => x !== k);
+      const seeds = Object.keys(pics[k]).length > 1 ? 16 : 1;
+      for (let n = 0; n < seeds; n++) {
+        C.rhymeFoils(cue, right, s, 1, 'inventory' + i + j + n, ex).forEach((w) => { found['w:' + C.fold(w.gn)] = lastWord(w.gn); });
+      }
+    })));
+  }));
+  return found;
+}
+/* each key's end, as one grade gives it to a rhyme word or the wrong cards give it, in every grade that lists the key
+   (a poem's line keeps the end its own night gives it) */
+const ends = wrongCards();
+out.forEach((x) => { if (x.end && x.kind === 'word' && !ends[x.key]) ends[x.key] = x.end; });
+out.forEach((x) => { if (!x.end && ends[x.key]) x.end = ends[x.key]; });
 process.stdout.write(JSON.stringify(out, null, 1));

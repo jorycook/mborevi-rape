@@ -1,0 +1,123 @@
+# The listening page's entries (voces/clips.json) and their ids, for the tools that write them (merge_review.py,
+# build_review.py, marks.py). The page keeps a listener's marks («Suena bien», «Suena mal») under an entry's id, and the
+# marks decide which clips enter the app, so an id names one audio, never a key: a mark made on one take must not
+# approve, or condemn, another take nobody heard. The rule:
+#   - a key's first clip on the page has the id derived from its key ('c' + 8 hex digits of the CRC-32 of the key), so
+#     every id the page had before this rule stays as it was;
+#   - a clip that replaces another of its key gets an id derived from the key and its audio ('c' + 8 hex digits of the
+#     CRC-32 of key, «#» and the first 10 hex digits of the SHA-1 of its base64);
+#   - the entry it replaces keeps its id, and with it its marks, and becomes an alternate (status 'alt'), key#antes
+#     (#antes2, #antes3, … when that is taken), right under the new clip, above the key's older alternates;
+#   - an alternate of the key whose audio is the new clip's (a take the page offered to compare, now chosen) is that
+#     clip: the new entry takes its id, and its place in the list goes.
+# The same audio again (a run that made the same MP3) keeps its entry's id, and what the entry says that a run does not
+# (approved: when a listener let a held clip into the app, marks.py).
+import hashlib, zlib
+
+TAG = 'antes'
+# what an entry that a new clip replaced says on the page, after its gloss (by the status it had)
+WAS = {'app': 'la toma que la app tenía antes', 'held': 'la toma retenida de antes', 'alt': 'la toma de antes'}
+
+
+def key_id(key):
+    """the id of a key's first clip: 'c' + CRC-32 of the key"""
+    return 'c' + format(zlib.crc32(key.encode('utf-8')), '08x')
+
+
+def audio_id(key, b64):
+    """the id of a clip that replaced another of its key: 'c' + CRC-32 of key, «#» and the start of its audio's SHA-1"""
+    return 'c' + format(zlib.crc32((key + '#' + hashlib.sha1(b64.encode('utf-8')).hexdigest()[:10]).encode('utf-8')), '08x')
+
+
+def base(key):
+    """the key of the clip an entry is an alternate of (its own when it is none)"""
+    return key.split('#')[0]
+
+
+def spare(clips, key):
+    """the first free alternate key for a replaced clip of key: key#antes, then key#antes2, …"""
+    taken = {c['key'] for c in clips}
+    n, out = 1, key + '#' + TAG
+    while out in taken:
+        n += 1
+        out = key + '#' + TAG + str(n)
+    return out
+
+
+def after(clips, key):
+    """the index right after the entries of key's base (its alternates included), or the end of the page"""
+    return max((i for i, c in enumerate(clips) if base(c['key']) == base(key)), default=len(clips) - 1) + 1
+
+
+def retire(clips, old):
+    """the entry a new clip replaced, as the alternate it becomes: its id kept, a free key#antes…, status 'alt', and
+    what it was said after its gloss, in the place of the note it had (merge_review.py's --note, after « · »)"""
+    note = WAS.get(old.get('status'), WAS['alt'])
+    es = (old.get('es') or '').split(' · ')[0]
+    return dict(old, key=spare(clips, old['key']), status='alt', es=(es + ' · ' if es else '') + note)
+
+
+def place(clips, entry):
+    """puts a clip on the page by the rule above (entry: an entry without its id, or whose id is ignored); returns what
+    happened: 'same' (the same audio: the entry is updated, its id kept), 'added' (a key new to the page), 'replaced'
+    (the old entry is now an alternate, right under the new one), 'chosen' (an alternate with this audio became the
+    key's entry; with another clip replaced, 'replaced' too)"""
+    key, b64 = entry['key'], entry['b64']
+    at = next((i for i, c in enumerate(clips) if c['key'] == key), None)
+    if at is not None and clips[at]['b64'] == b64:
+        clips[at] = {**clips[at], **entry, 'id': clips[at]['id']}
+        return 'same'
+    # an alternate of the key with this very audio: the new entry is that clip, with its id
+    twin = next((i for i, c in enumerate(clips) if c['key'] != key and c.get('status') == 'alt'
+                 and base(c['key']) == base(key) and c['b64'] == b64), None)
+    ids = {c['id'] for c in clips}
+    if twin is not None:
+        new_id = clips[twin]['id']
+    elif at is None and key_id(key) not in ids:
+        new_id = key_id(key)
+    else:
+        new_id = audio_id(key, b64)
+    what = []
+    if twin is not None:
+        clips.pop(twin)
+        if at is not None and twin < at:
+            at -= 1
+        what.append('chosen')
+    new = dict(entry, id=new_id)
+    if at is None:
+        clips.insert(after(clips, key), new)
+        what.append('added')
+    else:
+        old = clips[at]
+        clips[at] = new
+        clips.insert(at + 1, retire(clips, old))
+        what.append('replaced')
+    return '+'.join(what)
+
+
+def reconcile(old, new):
+    """a page built again from scratch (new: its entries, each with its key's id) set against the page it replaces
+    (old): an entry whose key the old page had with the same audio keeps that entry's id; with another audio, it gets
+    its audio's id (or the id of an old alternate with that audio), and the old entry stays, as an alternate right
+    under it, with its id. Entries of the old page whose key the new page lacks are left out, as before. Returns the
+    page"""
+    out = []
+    by_key = {c['key']: c for c in old}
+    ids = {c['id'] for c in old}
+    moved = {}
+    for e in new:
+        prev = by_key.get(e['key'])
+        if prev is None:
+            out.append(dict(e, id=key_id(e['key']) if key_id(e['key']) not in ids else audio_id(e['key'], e['b64'])))
+            continue
+        if prev['b64'] == e['b64']:
+            out.append({**prev, **e, 'id': prev['id']})
+            continue
+        twin = next((c for c in old if c.get('status') == 'alt' and base(c['key']) == e['key'] and c['b64'] == e['b64']), None)
+        out.append(dict(e, id=twin['id'] if twin else audio_id(e['key'], e['b64'])))
+        moved.setdefault(e['key'], []).append(prev)
+    # each replaced entry right under the clip that replaced it
+    for key, olds in moved.items():
+        for prev in olds:
+            out.insert(next(i for i, c in enumerate(out) if c['key'] == key) + 1, retire(out, prev))
+    return out

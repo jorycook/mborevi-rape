@@ -6,10 +6,16 @@
    the recognizer heard in its MP3, its margins (the word as written over the word as it was heard wrong) and the clip
    it replaced; and it is the clip the app plays: the same MP3 (sha1 of its base64) in every sound file that has the key,
    and the app's entry for the key on the listening page (voces/clips.json), with the clip it replaced beside it as an
-   alternate. Fails (exit code 1) on any problem. */
+   alternate. A listener's mark is kept under an entry's id, and the marks decide what enters the app, so an id names
+   one audio (tools/audio/review.py): no two entries share one; the app's entry for a recorded clip that replaced
+   another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it replaced keeps the
+   id it had (recorded with it), and so any mark made on it. A held clip that entered the app on a listener's «Suena
+   bien» (mark: its id) replaced none, keeps its id, and its entry says when it was approved (tools/audio/recheck.py
+   then does not make it again). Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const problems = [];
 const bad = (what) => { if (problems.length < 200) problems.push(what); };
 
@@ -33,7 +39,14 @@ for (const f of fs.readdirSync('project').filter((n) => /^tp-sound-.+\.js$/.test
   for (const m of fs.readFileSync('project/' + f, 'utf8').matchAll(LINE)) sounds[f][JSON.parse(m[1])] = { b: m[2], ms: +m[3] };
 }
 const sha = (b64) => crypto.createHash('sha1').update(b64).digest('hex');
+/* the listening page's ids (tools/audio/review.py): a key's first clip, the CRC-32 of its key; a clip that replaced
+   another, the CRC-32 of key, «#» and the start of its audio's SHA-1 */
+const crc = (s) => 'c' + (zlib.crc32(Buffer.from(s, 'utf8')) >>> 0).toString(16).padStart(8, '0');
+const audioId = (key, b64) => crc(key + '#' + sha(b64).slice(0, 10));
 const page = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
+const pageIds = {};
+page.forEach((c) => { pageIds[c.id] = (pageIds[c.id] || 0) + 1; });
+Object.keys(pageIds).filter((id) => pageIds[id] > 1).forEach((id) => bad('voces/clips.json: ' + pageIds[id] + ' entries share the id ' + id + ' (a mark under it would stand for each)'));
 const record = JSON.parse(fs.readFileSync('docs/g2-unit6-check.json', 'utf8'));
 const voice = record.voice;
 if (!Array.isArray(voice) || !voice.length) bad('docs/g2-unit6-check.json has no «voice» list');
@@ -47,9 +60,13 @@ else {
     ['key', 'made', 'heard', 'sha1'].forEach((k) => { if (typeof v[k] !== 'string' || !v[k]) bad(at + ': no «' + k + '»'); });
     if (!v.margins || typeof v.margins !== 'object' || !Object.keys(v.margins).length ||
         Object.keys(v.margins).some((k) => typeof v.margins[k] !== 'number')) bad(at + ': no margins (numbers)');
-    if (!v.before || typeof v.before.heard !== 'string' || typeof v.before.sha1 !== 'string' || typeof v.before.page !== 'string') {
-      bad(at + ': no «before» (the clip it replaced: heard, sha1, its key on the listening page)');
+    /* the clip it replaced, or, for a held clip a listener let into the app, the mark that did */
+    const marked = v.before === null && v.mark && v.mark.verdict === 'ok' && typeof v.mark.id === 'string';
+    if (!marked && (!v.before || typeof v.before.heard !== 'string' || typeof v.before.sha1 !== 'string' || typeof v.before.page !== 'string' ||
+        typeof v.before.id !== 'string')) {
+      bad(at + ': no «before» (the clip it replaced: heard, sha1, its key and id on the listening page)');
     }
+    if (typeof v.id !== 'string' || !v.id) bad(at + ': no «id» (its entry\'s id on the listening page)');
     if (seen[v.key]) bad(at + ': the key is recorded twice');
     seen[v.key] = 1;
     /* the clip the app plays: in every sound file that has the key, and the same in each */
@@ -61,11 +78,22 @@ else {
     /* the listening page: the app's entry is that clip, the one it replaced an alternate beside it */
     const app = page.filter((c) => c.key === v.key);
     if (app.length !== 1 || app[0].status !== 'app' || !sha(app[0].b64).startsWith(v.sha1)) bad(at + ': the listening page\'s entry for the key is not this clip, in the app');
-    else if (app[0].heard !== v.heard) bad(at + ': the listening page says it is heard «' + app[0].heard + '», the record «' + v.heard + '»');
+    else {
+      if (app[0].heard !== v.heard) bad(at + ': the listening page says it is heard «' + app[0].heard + '», the record «' + v.heard + '»');
+      /* its id names its audio: a mark made on the clip it replaced stays with that clip */
+      if (app[0].id !== v.id) bad(at + ': the app\'s entry has the id ' + app[0].id + ', the record ' + v.id);
+      if (v.before && app[0].id !== audioId(v.key, app[0].b64)) bad(at + ': the app\'s entry has the id ' + app[0].id + ', not its audio\'s (' + audioId(v.key, app[0].b64) + '): a mark made on the clip it replaced would stand for it');
+      if (marked && (app[0].id !== v.mark.id || v.id !== v.mark.id)) bad(at + ': the app\'s entry is not the one the listener marked (' + v.mark.id + ')');
+      /* and the page says the listener approved it, so that the recognizer's re-check does not make it again */
+      if (marked && app[0].approved !== v.mark.at) bad(at + ': the listening page\'s entry does not say it was approved (' + v.mark.at + '), so recheck.py would make it again');
+    }
     if (v.before && v.before.page) {
       const old = page.filter((c) => c.key === v.before.page);
       if (old.length !== 1 || old[0].status !== 'alt' || !sha(old[0].b64).startsWith(v.before.sha1)) bad(at + ': the clip it replaced is not on the listening page as an alternate (' + v.before.page + ')');
-      else if (page.indexOf(old[0]) < page.indexOf(app[0])) bad(at + ': the alternate comes before the app\'s clip on the listening page');
+      else {
+        if (app.length && page.indexOf(old[0]) < page.indexOf(app[0])) bad(at + ': the alternate comes before the app\'s clip on the listening page');
+        if (old[0].id !== v.before.id) bad(at + ': the clip it replaced has the id ' + old[0].id + ' on the listening page, the record ' + v.before.id + ' (the id it had, under which its marks are)');
+      }
     }
   });
   if (!seen["w:sa'yju"]) bad("«voice» does not record sa'yju's clip, cut from a phrase");
