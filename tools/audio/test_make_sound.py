@@ -885,13 +885,16 @@ class Review(unittest.TestCase):
         self.assertEqual(old, dict(self.before[1], key='w:apyka#antes', status='alt', es='silla · la toma que la app tenía antes'))
         self.assertEqual(len(page), len(self.before) + 1)
         self.assertEqual(keys[:3], ['w:kamby', 'w:apyka', 'w:apyka#antes'])
-        # made again, the next takes the next free key, with the id it had
-        out, page = self.merge([self.run_entry('w:apyka', 'NEWER', heard='apyka')])
+        # made again, the next takes the next free key, with the id it had; the note it had («toma nueva») gives way
+        out, page = self.merge([self.run_entry('w:apyka', 'NEWER', heard='apyka')], '--note', 'toma nueva')
         keys = [c['key'] for c in page]
         self.assertEqual(keys[:4], ['w:kamby', 'w:apyka', 'w:apyka#antes', 'w:apyka#antes2'])
         self.assertEqual([(c['b64'], c['id']) for c in page[1:4]], [
             ('NEWER', review.audio_id('w:apyka', 'NEWER')), ('OLD', review.key_id('w:apyka')), ('NEW', review.audio_id('w:apyka', 'NEW'))])
         self.assertEqual(len({c['id'] for c in page}), len(page))
+        self.assertEqual(page[1]['es'], 'silla · toma nueva')
+        out, page = self.merge([self.run_entry('w:apyka', 'NEWEST', heard='apyka')])
+        self.assertEqual([c['es'] for c in page if c['key'] == 'w:apyka#antes3'], ['silla · la toma que la app tenía antes'])
 
     def test_the_same_audio_keeps_its_entry(self):
         out, page = self.merge([self.run_entry('w:apyka', 'OLD', heard='apyka')])

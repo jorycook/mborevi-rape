@@ -51,9 +51,9 @@ def after(clips, key):
 
 def retire(clips, old):
     """the entry a new clip replaced, as the alternate it becomes: its id kept, a free key#antes…, status 'alt', and
-    what it was said after its gloss"""
+    what it was said after its gloss, in the place of the note it had (merge_review.py's --note, after « · »)"""
     note = WAS.get(old.get('status'), WAS['alt'])
-    es = old.get('es') or ''
+    es = (old.get('es') or '').split(' · ')[0]
     return dict(old, key=spare(clips, old['key']), status='alt', es=(es + ' · ' if es else '') + note)
 
 

@@ -3960,7 +3960,7 @@
   {
    "date": "2026-12-03",
    "key": "w:avati",
-   "id": "c760824c8",
+   "id": "c9c10c19a",
    "word": "avati",
    "es": "maíz",
    "role": "a wrong card the rhyme game names aloud: in 5004 of 9000 plays of night 1 as the engine deals them, with a vowel-initial word's onset its vowel (V12: the a- card beside apyka and aranduka) and the later rounds leaving out the pictures shown before (V16); in 2778 before those two changes; also 1.º and 2.º grado's maize",
@@ -3968,48 +3968,67 @@
     "tp-sound-g1.js",
     "tp-sound-g2.js"
    ],
-   "sha1": "ea8dedec07",
-   "ms": 854,
+   "sha1": "0fbd489c3e",
+   "ms": 769,
    "found": "heard «ava'i» from its MP3 («ava'i» fits better by 11.04): passes without an end, fails with it",
-   "made": "make_sound.py --takes 24 --mp3 --exact on the item {grade, key, text, kind word, es, end: the word} (each take judged by its MP3; the takes stop at the first heard exactly, with its end): its take 6 (rate 0.9010, seed 2037347921, the pause first) was the first heard exactly, after «ava'i», «abaʼi», «avaʼi», «pe avapi» and «he'avati», and passes the bar (over «ava'i» +6.57), but its start is not firm: heard «h'avati» or «hy'avati» after 30 ms more silence or a second encoding (nothing before the a by only +1.01). Of 96 takes of the schedule (the same takes, made again byte for byte) only it and take 53 pass the bar, neither firm: the voice says the word alone «ava'i», «aba'i», «ala'i», and after the pause it says the t, with a syllable or a breath before the a («he'avati», «hehavati»). So, as sa'yju's clip was cut from a phrase, the clip is take 71 of the same schedule (rate 0.7905, seed 3673732023, the pause first; its own samples heard «havati»), cut where the a starts: at the quietest 10 ms between the last frame of the letter before the a and the a's first frame in the recognizer's alignment (199 ms into the take), faded in over 10 ms, then trimmed, padded and made an MP3 as make_sound.py makes a take. 22 cuts of the pause takes heard «…avati» (of 48 pause takes) were tried: 3 pass the bar, and this one alone stays exact under every small change.",
+   "made": "Cut from a carrier phrase, as sa'yju's clip is: take 14 of «avati ha kumanda», made as make_sound.py makes a phrase (rate 0.92 × 0.93 = 0.8556, seed 3666904401, no pause first) and heard «avati ha kumanda»; cut where avati ends, at the quietest 10 ms between its i and the h of «ha» in the recognizer's alignment (649 ms into the 1653 ms take), faded out over 10 ms, then trimmed, padded and made an MP3 as make_sound.py makes a take. It was chosen by the second round's re-take rule among every route («search»): of the takes heard exactly, passing with the word as their end, first sign a and firm under four small changes, it has the largest smallest margin.",
    "heard": "avati",
    "margins": {
-    "avadi": 2.99,
-    "avapi": 3.13,
-    "ava'i": 3.69,
-    "avabi": 4.07,
-    "avami": 4.75,
-    "avahi": 5.32,
-    "avai": 5.39,
-    "avagi": 5.89
+    "avai": 8.37,
+    "avahi": 10.03,
+    "avadi": 10.53,
+    "avapi": 10.62,
+    "ava'i": 10.66,
+    "avaji": 11.84,
+    "avanti": 11.96,
+    "avaki": 12.06
    },
    "first": "a",
    "pre": {
-    "iavati": 1.82
+    "havati": 5.12
    },
    "passes": [
-    "the cut's own measure: «avati», judge passes with end avati, score 0",
-    "recheck.py --run (two threads): «avati», ok True",
+    "the cut's own measure, from its MP3: «avati», judge passes with end avati, score 0",
+    "recheck.py --run --pick (two threads): «avati», ok True",
     "recheck.py --run (one thread): «avati», ok True"
    ],
-   "firm": "30 ms more silence before: «avati», +2.94; peak 0.7: «avati», +4.12; MP3 encoded twice: «avati», +3.00; MP3 at 64 kbps: «avati», +4.55",
+   "firm": "from its MP3, decoded, changed and encoded again (robust.py's four small changes): 30 ms more silence before: «avati» (last syllable +7.71, nothing before +4.40); peak 0.7: «avati» (last syllable +8.31, nothing before +4.99); MP3 encoded twice: «avati» (last syllable +8.33, nothing before +4.95); MP3 at 64 kbps: «avati» (last syllable +8.08, nothing before +4.93)",
    "pair": "none: a wrong card, not a rhyme pair",
    "before": {
-    "heard": "avaʼi",
+    "heard": "avati",
     "margins": {
-     "ava'i": -11.04
+     "avadi": 2.99,
+     "iavati": 1.82
     },
-    "sha1": "db0347d9ea",
-    "ms": 764,
-    "page": "w:avati#antes",
-    "id": "ccd6c70b4",
-    "note": "the clip of every grade before; on the listening page beside the new one, as an alternate"
+    "sha1": "ea8dedec07",
+    "ms": 854,
+    "page": "w:avati#antes2",
+    "id": "c760824c8",
+    "note": "the first fix round's clip of 1.º and 2.º grado: take 71 of the word alone (rate 0.7905, seed 3673732023, the pause first) cut where its a starts. Its margins were thin (last syllable over «avadi», nothing before), and from its MP3 it is not firm: with 30 ms more silence before it, it is heard «avabi». On the listening page beside the new clip, as an alternate, with the id it had"
    },
-   "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced.",
+   "earlier": [
+    {
+     "heard": "avaʼi",
+     "sha1": "db0347d9ea",
+     "ms": 764,
+     "page": "w:avati#antes",
+     "id": "ccd6c70b4",
+     "note": "the clip every grade had first, heard «avaʼi»; on the listening page as an alternate"
+    }
+   ],
+   "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clips it replaced (w:avati#antes2, w:avati#antes) and with take 6 (w:avati#6), and say whether a word cut from the start of a phrase sounds whole.",
    "alternate": {
     "page": "w:avati#6",
     "sha1": "b152f77cc8",
     "note": "the --exact run's take 6, whole: heard «avati», over «ava'i» +6.57, on the listening page as an alternate, should a listener prefer it"
+   },
+   "search": {
+    "rule": "a take is a candidate when it is heard exactly from its MP3, passes with the word as its end, its first sign is a, and it is firm under four small changes (its MP3 decoded, with 30 ms more silence before it, at peak 0.7, encoded a second time, as an MP3 at 64 kbps, then encoded and heard again); the one installed has the largest smallest margin (the last syllable's, like for like, and nothing before), when that beats the installed clip's by at least +1.0",
+    "baselines": "the first round's cut: last syllable +2.99 (over «avadi»), nothing before +1.82 (over «iavati»), not firm from its MP3; its take 6: last syllable +6.43, nothing before +1.01, not firm (heard «h'avati», «hy'avati», «h'avati» under the changes)",
+    "takes": "make_sound.py's schedule beyond the 96 takes of the first round: takes 97 to 240, made by its own take() byte for byte; make_sound.py has no option for other rates or seeds (it cycles the rates 0.85, 0.7905 and 0.901, every other three takes with the pause first, and each take number has its own seed), so more seeds are more takes: 144 takes, 2 heard exactly, 2 with the end and the first sign a, 1 firm: take 173 of the word (rate 0.7905, pause first): smallest margin +3.36",
+    "cuts": "6 carrier phrases where avati starts the phrase or follows a vowel («avati ha mandi'o», «avati porã», «avati ha kumanda», «Ko'ã avati», «che avati», «mokõi avati»), takes 1 to 12 each, then 13 to 48 of the three that gave firm cuts: 180 takes, 86 heard with «avati» as a word and cut, 34 cuts heard exactly, 34 with the end and the first sign a, 10 firm. «avati ha mandi'o»: 48 takes, 3 firm; «avati porã»: 12 takes, 0 firm; «avati ha kumanda»: 48 takes, 4 firm; «Ko'ã avati»: 48 takes, 3 firm; «che avati»: 12 takes, 0 firm; «mokõi avati»: 12 takes, 0 firm",
+    "ranking": "«avati ha kumanda» take 14: smallest margin +5.12 (last syllable +8.37, nothing before +5.12); «avati ha kumanda» take 1: smallest margin +4.75 (last syllable +7.30, nothing before +4.75); «avati ha mandi'o» take 2: smallest margin +4.66 (last syllable +6.83, nothing before +4.66); «avati ha kumanda» take 33: smallest margin +4.58 (last syllable +6.72, nothing before +4.58); «avati ha mandi'o» take 30: smallest margin +4.31 (last syllable +7.48, nothing before +4.31); «avati ha mandi'o» take 5: smallest margin +4.21 (last syllable +6.87, nothing before +4.21)",
+    "chosen": "«avati ha kumanda» take 14: smallest margin +5.12, which beats the first round's cut (+1.82) by +3.30"
    }
   },
   {
