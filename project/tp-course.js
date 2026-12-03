@@ -1382,9 +1382,10 @@
      view: a lit unit the path shows to play again; viewFrom: when that unit is of another grade than the one in play
      (reopened from the sky), the grade in play, which the path comes back to (grade is then the unit's, for the
      screens; the record keeps the grade in play); from: the screen that opened this one, when its back button goes
-     there instead (the home language changed from the grown-ups' screen) */
+     there instead (the home language changed from the grown-ups' screen); sheet: the grade whose sheet of units the
+     sky opens on (act.go) */
   C.fresh = function () {
-    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, cur: null, game: null, walk: null, view: null, viewFrom: null, from: null };
+    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, cur: null, game: null, walk: null, view: null, viewFrom: null, from: null, sheet: null };
   };
   /* Where each screen's own back button goes; the phone's Back does the same on the site. The path (Main) and the
      first screen have none: there Back leaves. */
@@ -1847,7 +1848,7 @@
     var last = 0, free = false;
     function guard() { if (free) return true; var t = Date.now(); if (t - last < 400) return false; last = t; return true; }
     function moveTo(st, to) {
-      var out = { screen: to, started: st.started || to !== 'Welcome', earned: null, from: null };
+      var out = { screen: to, started: st.started || to !== 'Welcome', earned: null, from: null, sheet: null };
       if (to === 'Main') { out.cur = null; out.game = null; } else out.walk = null;
       return out;
     }
@@ -1856,11 +1857,17 @@
     var api = {
       /* to the path: the step opened there is put down (a night played again is not tonight's); a walk only lives on
          the path. from: the screen that opens this one, when this one's back button is to go back there (the home
-         language opened from the grown-ups' screen) */
-      go: function (to, from) {
+         language opened from the grown-ups' screen). more.sheet: to the sky, a grade whose sheet of units it opens
+         on («Jugar otra vez», from a path where nothing is left to play anywhere); any other move closes it */
+      go: function (to, from, more) {
         if (!guard()) return;
         wake();
-        set(function (st) { var out = moveTo(st, to); if (typeof from === 'string') out.from = from; return out; });
+        set(function (st) {
+          var out = moveTo(st, to);
+          if (typeof from === 'string') out.from = from;
+          if (to === 'Sky' && more && typeof more.sheet === 'string') out.sheet = more.sheet;
+          return out;
+        });
       },
       /* the phone's Back (on the site): what the screen's own close button does, when the screen says so (act.leave,
          set by a game or the big star while it is open: one that is over keeps its star), else one screen back, where

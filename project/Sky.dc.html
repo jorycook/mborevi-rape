@@ -153,19 +153,30 @@ Jugar otra vez
    that grade opens. When the grade picked has lit units, «Jugar otra vez» opens a sheet of its units, one big star
    each (as big as a child's finger needs): a lit one opens its nights on the path to play again (of another grade, the
    path then leads back to the grade in play); the others show dim, dashed while still being written. Picked at first:
-   the grade in play; the next one when the grade in play shines and the next still has nights to play; from a grade
-   still being written, the grade its path offers meanwhile, never one still being written. On its own: Preescolar
-   finished (the Moon shines) and 1.º grado, the child's own, with one star lit. */
+   the child's own grade, when it is above the grade in play and has nights to play (a unit new there); else the grade
+   in play, but when it shines: the next grade while that one has nights to play, else the grade its path offers
+   meanwhile (tpCourse.meanwhile: the child's own first), so that «Jaha!» never leads back to a path with nothing left;
+   from a grade still being written, the grade its path offers meanwhile, never one still being written. Opened on a
+   grade's sheet of units (app.sheet: the path's «Jugar otra vez», when nothing is left to play anywhere), that grade
+   is picked and its sheet is open. On its own: Preescolar finished (the Moon shines) and 1.º grado, the child's own,
+   with one star lit. */
 const N = 10;
 const XL = 104, XR = 286;
 const Y0 = 662, DY = 57;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { at: null, pick: null, walking: false, flip: false, pose: null, units: false };
+/* opened on a grade's sheet of units (app.sheet) */
+const want = props && props.app && props.app.sheet;
+const sheetAt = want ? window.tpCourse.grades().findIndex((g) => g.code === want) : -1;
+this.state = { at: null, pick: sheetAt >= 0 ? sheetAt : null, walking: false, flip: false, pose: null, units: sheetAt >= 0 };
 this.timers = [];
 /* the sheet of units takes the focus when it opens (a keyboard or a screen reader starts there) */
 this.sheetRef = (el) => { if (el && el !== this.sheetEl) { this.sheetEl = el; try { el.focus({ preventScroll: true }); } catch (e) {} } if (!el) this.sheetEl = null; };
+}
+/* a sheet open as the sky opens keeps the focus the App gives the screen's title as it comes in */
+componentDidMount() {
+if (this.state.units) this.timers.push(setTimeout(() => { if (this.sheetEl && this.state.units) { try { this.sheetEl.focus({ preventScroll: true }); } catch (e) {} } }, 0));
 }
 componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
 /* with reduced motion the tapir does not walk: he is simply by the grade picked (as on the path) */
@@ -192,10 +203,14 @@ const ix = (code) => grades.findIndex((g) => g.code === code);
 const here = Math.max(0, ix(app.grade));
 const mine = ix(app.home);
 const at = this.state.at != null ? this.state.at : here;
-/* the grade picked at first (see above) */
+/* the grade picked at first (see above): left, a written grade with nights to play */
+const left = (i) => i >= 0 && grades[i].ready && !!C.next(app, grades[i].code);
+const shines = C.progress(app, grades[here].code).shines;
 let first = here;
 const nextIx = here + 1 < grades.length ? here + 1 : -1;
-if (C.progress(app, grades[here].code).shines && nextIx >= 0 && grades[nextIx].ready && C.next(app, grades[nextIx].code)) first = nextIx;
+if (mine > here && left(mine)) first = mine;
+else if (shines && left(nextIx)) first = nextIx;
+else if (shines) { const m = C.meanwhile(app, grades[here].code); if (m) first = ix(m.code); }
 else if (!grades[here].ready) {
 const m = C.meanwhile(app, grades[here].code);
 const below = C.nearestReady(grades[here].code);

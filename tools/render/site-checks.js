@@ -1785,27 +1785,65 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 41. everything written played: no circle between the written grades and the ones still being written. A grade
-  //     written in full and played through shines, and its button opens the sky (2.º grado, from unit 6 on); a grade
-  //     still being written with all its written nights played offers to play them again (2.º grado as it was before
-  //     its unit 6, its lessons served so); the sky picks the next grade only while that one has nights to play
+  // 41. no circle between the path and the sky. A grade played through whose next grade is still being written offers a
+  //     grade with nights left (2.º grado, 1.º grado not played: «Ir a 1.º grado», and the sky picks 1.º grado); with
+  //     everything written played, it offers to play its nights again: the sky opened on the grade's sheet of units
+  //     (2.º grado, then 1.º grado, never the sky's pick alone); a grade still being written with all its written nights
+  //     played offers to play them again (2.º grado as it was before its unit 6, its lessons served so). A 2.º grado
+  //     child playing 1.º grado while 2.º grado has nights to play is told so on the path, with a second button that
+  //     goes there, and the sky picks 2.º grado
   {
     /* every written step of Preescolar, 1.º and 2.º grado done, a 2.º grado child */
     const all = `const all = ['pre', 'g1', 'g2'].map((g) => C.sample(g, 'BI', C.sessions(g).map((s) => s.ready).lastIndexOf(true) + 1));
       const s = all[2]; all.forEach((x) => { Object.assign(s.done, x.done); Object.assign(s.checks, x.checks); }); s.home = 'g2'; return s;`;
+    /* the sheet of units the sky is open on, if any: its kicker */
+    const sheetOf = (p) => p.evaluate(() => { const d = document.querySelector('#frame [role="dialog"]'); return d ? d.innerText.replace(/\s+/g, ' ').slice(0, 30) : ''; });
+    {
+      /* 2.º grado played through, 1.º grado not played: the path's button goes to 1.º grado, and so does the sky's */
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      await seeded(p, `const s = C.sample('g2', 'L2', C.sessions('g2').length); s.home = 'g2'; return s;`);
+      const t0 = await frameText(p);
+      check('2.º grado played through, 1.º grado not played: its path shines and offers 1.º grado meanwhile, not the sky', /VY'APAVẼ/.test(t0) && /Mientras tanto, jugá en 1\.º grado\./.test(t0) && /Ir a 1\.º grado/.test(t0) && !/Ver el cielo/.test(t0), (t0.match(/Encendiste[^.]*\.[^.]*\./) || [t0.slice(0, 80)])[0]);
+      await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(900);
+      const t1 = await frameText(p);
+      await p.goBack(); await p.waitForTimeout(900);
+      await clickName(p, 'link', /^Jaha! Ir a 1\.º grado/); await p.waitForTimeout(600);
+      const st1 = await appState(p);
+      check('…the sky picks 1.º grado too, and the path\'s button goes there', /1\.º GRADO · 1\.ER CICLO/.test(t1) && st1.screen === 'Main' && st1.grade === 'g1', (t1.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + st1.screen + ' ' + st1.grade);
+      await ctx.close();
+    }
     {
       const ctx = await b.newContext(phone); const p = await ctx.newPage();
       await seeded(p, all);
       const t0 = await frameText(p);
       const full = await p.evaluate(() => window.tpCourse.writtenUnits('g2').soon.length === 0);
-      check('everything written played, 2.º grado written in full: its path shines and its button opens the sky (no grade to go to meanwhile)', full && /VY'APAVẼ/.test(t0) && /Ver el cielo/.test(t0) && !/Mientras tanto|Jugar otra vez/.test(t0), (t0.match(/VY'APAVẼ[^.]*\./) || [t0.slice(0, 80)])[0]);
-      await clickName(p, 'link', /Ver el cielo/);
-      const st0 = await appState(p);
+      check('everything written played, 2.º grado written in full: its path shines and its button offers to play its nights again (no grade to go to meanwhile), not the sky\'s pick', full && /VY'APAVẼ/.test(t0) && /Mientras tanto, jugá otra vez sus noches/.test(t0) && /Jugar otra vez/.test(t0) && !/Ver el cielo/.test(t0), (t0.match(/Encendiste[^.]*\.[^.]*\./) || [t0.slice(0, 80)])[0]);
+      await clickName(p, 'link', /^Jaha! Jugar otra vez/); await p.waitForTimeout(600);
+      const st0 = await appState(p), sh0 = await sheetOf(p);
+      check('…which opens the sky on 2.º grado\'s sheet of units', st0.screen === 'Sky' && /JUGAR OTRA VEZ · 2\.º GRADO/.test(sh0), st0.screen + ' | ' + sh0);
       await p.evaluate(`(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer')); const stack = [el[k].stateNode.current]; const seen = new Set(); while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n); const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) { s.act.grade('g1'); return; } if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); } })()`);
       await p.waitForTimeout(800);
-      await clickName(p, 'link', /Ver el cielo/);
+      const t2 = await frameText(p);
+      await clickName(p, 'link', /^Jaha! Jugar otra vez/); await p.waitForTimeout(600);
+      const sh1 = await sheetOf(p);
+      await clickName(p, 'button', /^Cerrar/);
       const t3 = await frameText(p);
-      check('…and from 1.º grado, all lit, the sky picks 1.º grado again (2.º grado has nothing left to play)', st0.screen === 'Sky' && /1\.º GRADO · 1\.ER CICLO/.test(t3), st0.screen + ' | ' + (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0]);
+      check('…and from 1.º grado, all lit, the same: its sheet of units, and the sky on 1.º grado (2.º grado has nothing left to play)', /Jugar otra vez/.test(t2) && !/Ver el cielo/.test(t2) && /JUGAR OTRA VEZ · 1\.º GRADO/.test(sh1) && /1\.º GRADO · 1\.ER CICLO/.test(t3), sh1 + ' | ' + (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0]);
+      await ctx.close();
+    }
+    {
+      /* a 2.º grado child on 1.º grado (as main's «Mientras tanto» left them), with 2.º grado's unit 6 to play */
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      await seeded(p, `const s = C.sample('g2', 'L2', C.sessions('g2').findIndex((x) => x.unit === 6)); const g1 = C.sample('g1', 'L2', 2);
+        Object.assign(s.done, g1.done); Object.assign(s.checks, g1.checks); s.home = 'g2'; s.grade = 'g1'; return s;`);
+      const t0 = await frameText(p);
+      const shown = /¡Hay noches nuevas en 2\.º grado!/.test(t0) && (await p.getByRole('link', { name: /^Jaha! ¡Vamos!/ }).count()) === 1 && (await p.getByRole('link', { name: /^Jaha! Ir a 2\.º grado/ }).count()) === 1;
+      await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(900);
+      const t1 = await frameText(p);
+      await p.goBack(); await p.waitForTimeout(900);
+      await clickName(p, 'link', /^Jaha! Ir a 2\.º grado/); await p.waitForTimeout(600);
+      const st2 = await appState(p), t2 = await frameText(p);
+      check('a 2.º grado child on 1.º grado while 2.º grado has nights to play: the path says so, beside tonight\'s button a second one goes there, and the sky picks 2.º grado', shown && /2\.º GRADO · 1\.ER CICLO/.test(t1) && st2.grade === 'g2' && st2.home === 'g2' && /Ype ha panambi/.test(t2), (t0.match(/¡Hay noches nuevas[^!]*!/) || ['no line'])[0] + ' | ' + (t1.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + st2.grade + ' ' + (t2.match(/NOCHE \d DE \d · 3 JUEGOS \S+ \S+ \S+/) || ['?'])[0]);
       await ctx.close();
     }
     {
