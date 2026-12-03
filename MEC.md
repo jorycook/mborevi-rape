@@ -2,19 +2,20 @@
 
 This file covers what the app says about the teaching of Guarani in Paraguay, the MEC document and page behind each
 statement, and what the app does not cover yet. It was checked in November 2026 against the MEC documents listed
-below.
+below, and 2.º grado's unit 6 in December 2026.
 
 ## Documents checked
 
 | Document | What was used | Pages |
 | --- | --- | --- |
 | Ley 1264/98 General de Educación | Art. 31, the languages of teaching | |
-| Programa de estudio, 2.º grado, Educación Escolar Básica | The three models of bilingual education; the Test de Competencia Lingüística; the second language and passing the grade | printed pp. 28–31, 49 |
+| Programa de estudio, 2.º grado, Educación Escolar Básica | The three models of bilingual education; the Test de Competencia Lingüística; the second language and passing the grade; the capacities of 2.º grado as mother tongue and as second language, and how to teach the second language | printed pp. 28–31, 49, 53, 56–58, 63–64 |
 | Priorización curricular 2021, 1.er y 2.º ciclo | The Comunicación tables (Castellano and Guaraní) for both cycles; weekly hours | PDF pp. 21–28, 41–47 (printed page = PDF page − 6) |
 | Guía para la planificación de clases en tiempos de pandemia, 1.er ciclo (2021) | Comunicación Guaraní, 1.º to 3.º grado, week by week | printed pp. 50–70 |
 | Marco conceptual de la Jornada Escolar Extendida (draft, «versión a validar») | The TCL before learning to read; the second language in the 1.er ciclo | |
 | Comunicación 1.º grado, guía didáctica, Unidad 1 (draft for validation) | Castellano literacy in 1.º grado: the vowels come first | |
-| Educación Inicial: Preescolar poem activity; Pre Jardín and Jardín activity proposal | Nothing on Guarani | |
+| Comunicación 2.º grado, guía didáctica, Unidad 1 (draft for validation) | Tongue twisters (in Castellano): what they are for, and how a class says them | PDF pp. 35–36 |
+| Educación Inicial: Preescolar poem activity; Pre Jardín and Jardín activity proposal | Nothing on Guarani; the poem activity's way of saying a poem, line by line and with gestures | |
 
 ## The law
 
@@ -116,6 +117,7 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | 4.º–6.º grado, «Lo que pide el programa» | Priorización, the 2.º ciclo Guarani scope of each grade, p. 45 (written in Guarani) |
 | Units of 2.º grado 5–6 and of 3.º grado 1 | Priorización item 3 (p. 26) and item 7 (p. 27); «kũjererã» is the document's own word (item 11, p. 46) |
 | 2.º grado unit 5 («Moõpa?»): its nights and the place game | Programa 2.º grado, Segunda Lengua, pp. 56–58; Priorización item 3 (p. 26); planning guide 1.º grado week E (p. 51), 2.º grado weeks 7 and 22 (pp. 59, 63) |
+| 2.º grado unit 6 («Purahéi ha kũjererã»): its poem, tongue twister and song, the rhyme game, the poem's hidden word, the beat, the song in turns with its greetings never chanted, and the big star's questions about the texts | Programa 2.º grado p. 53 (and its footnote on greetings), pp. 56–57, 63–64; Priorización items 7, 8 and 12 (p. 27); planning guide 2.º grado weeks C and D (pp. 57–58) and 7 (p. 59), 1.º grado week 7 (p. 52); Comunicación 2.º grado, guía didáctica, Unidad 1 (PDF pp. 35–36) |
 
 The full check of the Priorización is in `docs/mec-check.json`. Three agents read the document independently, a judge
 gave a verdict on each statement, and a fourth agent challenged each verdict.
@@ -138,8 +140,9 @@ gave a verdict on each statement, and a fourth agent challenged each verdict.
 - **«En la app» of 2.º grado** says only what is written, and «Pronto:» for the units still being written, built from
   the units' nights so that it changes as they are written; «frases cortas» is gone until such phrases are in the app.
   The grade card of the setup and Grownups say which units can be played and which are being written, from the same
-  nights (now «Ya se juegan las unidades 1 a 5; la unidad 6 se está escribiendo.»), and for a grade with nothing
-  written yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
+  nights («Ya se juegan las unidades 1 a 5; la unidad 6 se está escribiendo.» while 2.º grado's unit 6 was being
+  written; nothing for a grade written in full, as Preescolar, 1.º and now 2.º grado are: `C.writtenLine` is empty),
+  and for a grade with nothing written yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
 - **Vowels for L2.** L2 1.º grado now plays the letter game in the two vowel nights.
 - **«Lo que pide el programa» for Preescolar to 6.º grado** was rewritten from the documents. Dropped as unsupported:
   - «palabras que se escriben igual en castellano y en guaraní»
@@ -402,6 +405,101 @@ Found in published sources:
 - ko, pe and amo as demonstratives (este, ese, aquel): the unit has them as place words.
 - The big star asks the unit's cards with one picture each, as in the other units, not among their scenes.
 
+## Added: songs, rhymes and tongue twisters in 2.º grado
+
+Unit 6 of 2.º grado, «Purahéi ha kũjererã» (Canciones, rimas y trabalenguas), the grade's last, teaches the short
+texts the Programa de estudio of 2.º grado asks a child to hear, say and read:
+
+- **With Guarani as mother tongue**, Expresión oral (p. 53): «Reproduce trabalenguas, chistes, rimas, poesías,
+  canciones, descripciones e instrucciones breves como reglas de juego y recetas de cocina, considerando el tono de la
+  voz, la fluidez y el ritmo.»
+- **As a second language**, Comprensión de textos orales (p. 56): «Comprende la información contenida en canciones,
+  poesías, rimas, cuentos, descripciones, fábulas y diálogos.», «Asocia las palabras a dibujos, mímicas, pinturas u
+  otros.» and «Responde preguntas breves sobre el contenido del texto.»; Expresión oral (p. 57): «Reproduce poesías,
+  rimas, canciones.»; Comprensión de textos escritos (p. 57): «Reconoce los sonidos y grafemas que las palabras
+  contienen».
+- **How to teach the second language** (pp. 63–64): «Audición de trabalenguas, chistes, adivinanzas, poesías, cuentos,
+  canciones…», with «La técnica cloze o completamiento de palabras e ideas descriptas en el texto.» (p. 63);
+  «Plantear ejercicios de reconstrucción del texto para que los niños puedan desarrollar su memoria a corto plazo.»,
+  «Reproducción de trabalenguas…» and «Lectura de trabalenguas…» (p. 64).
+
+The Priorización 2021 asks the same of 2.º grado (p. 27): item 7, «Comprende la información contenida en textos breves
+escuchados o leídos: trabalenguas, chistes, rimas, poesías, canciones, cuentos, descripciones, fábulas, leyendas,
+diálogos, etiquetas e instrucciones breves.»; item 8, «Responde preguntas breves sobre el contenido del texto.»; item
+12, «Saluda y se presenta y presenta a sus compañeros y familiares.». The planning guide has «Rimas y poesías» in 2.º
+grado's week 7 (p. 59: «Acompañamiento visual de la poesía a través de lámina.», «Reproducción de la poesía aprendida.»,
+«Presentación de rimas breves.») and greeting songs in weeks C and D (pp. 57–58: «Presentación de canciones con los
+diferentes saludos. Reproducción de las Canciones aprendidas.», «Presentación de mímicas o imágenes», «Presentación de
+canciones de saludo.»); 1.º grado's week 7 has «Presentación de trabalenguas breves. Reproducción de las mismas.»
+(p. 52). On tongue twisters, the didactic guide of 2.º grado (Castellano, unit 1, PDF pp. 35–36) says they are «útiles
+para ejercitar la articulación, la pronunciación y la fluidez del lenguaje oral» and asks the teacher: «Aníme a los
+niños a repetir rápidamente los siguientes trabalenguas.» Its own, «Graciela Gracida graciosa graba garabatos en
+grageas. Graba en grageas garabatos graciosa Gracida Graciela.», says the first sentence's words again in another order,
+as the unit's does. «Kũjererã», «ñe'ẽpoty» and «purahéi» are words the Priorización itself uses, in its 2.º ciclo
+Guarani table (item 11, p. 46: «He'ijey kũjererã ha ñe'ẽpoty.», then «He'ijey kũjererã, ñe'ẽpoty, purahéi ha hetave
+mba'e.»), not capacities it gives 2.º grado.
+
+**The greetings are never chanted.** Beside «Utiliza diferentes formas de saludo**, presentación personal y
+despedida.» (p. 53), the Programa's footnote: «Se recomienda a los/as colegas docentes que los saludos en la sala de
+clase se realicen con naturalidad, evitando la expresión cadenciosa.» The song is a greeting to the star, said in
+turns: Mborevi'i says the greetings at the voice's own pace, with the beat silent, and when the turns swap the child
+says them as greetings are said; only the refrain is said on the beat.
+
+| Night | Cards | Text | Games |
+| --- | --- | --- | --- |
+| 1 · a poem | ype · mbujape · panambi · nambi | four lines rhyming two by two, on the cards' last syllables (ype and mbujape, panambi and nambi); Mborevi'i says the first and the third, the child the second and the fourth, whose last word is hidden until said | the text card, the rhyme game, the poem said in turns |
+| 2 · a tongue twister | mborevi · mbarakaja · mbeju | two lines in mb, the second the first's words in another order | the text card, the building game, the tongue twister on a beat |
+| 3 · a greeting song to the star | Maitei · mbyja · Pyhare porã · purahéi | four lines: a greeting in the first and the third (Mborevi'i's), the refrain in the second and the fourth (the child's) | the text card, the pairs (L1) or the catch (L2, BI), the song in turns |
+
+- **The text on a lámina.** Each night's first game ends with its whole text on one card, as the planning guide shows a
+  poem on a lámina, a row for each line with its meaning and, in brackets, a gesture to go with it (the Preescolar poem
+  activity's «Repetir cada frase de la poesía.» and «Acompañar la poesía con mímicas.»), heard line after line.
+- **Rhymes.** The rhyme game asks which word ends the same as the one heard: its wrong words never end in the same
+  vowel, and most begin like the right one, so that the ear goes to the end of the word. The poem's two pairs come
+  first, then pairs of words met before. The poem's hidden word is the Programa's cloze: the child says the line, then
+  hears it.
+- **The tongue twister** is said three times on a beat, from slow to faster than the voice (with Guarani as a second
+  language, as fast as the voice): the Programa's «la fluidez y el ritmo». The mb is drawn as one sound, a digraph
+  (p. 54, with Guarani as mother tongue: «Reconoce: […] Digramas en el caso del guaraní.»), not taught as a letter:
+  3.º grado's «Pundiekõi» does that.
+- **The big star** asks a rhyme, a question about a line of the tongue twister and of the song (item 8), and two words
+  of the grade's earlier units.
+
+**What it does not do.** Nothing is sung. The voice is synthetic: it says the lines at its own pace and never sings, and
+no melody has been written for the song, so the song is said, in turns; its card in the night's first game and its end
+card tell grown-ups so, and the end card that they may make up a melody of their own. The beat is the app's ticks, one
+on each beat, where the stressed syllables fall, not music. Nobody's voice is recorded: the child's turns are trusted,
+not heard or graded, and no person has recorded a text yet (README, «A melody, or a person's voice, later»). Jokes,
+riddles and the other texts of the same lists, reading the texts aloud with fluency («Lee oralmente con fluidez, tono
+adecuado y postura correcta.», p. 54) beyond saying them, and writing them are not in the unit.
+
+**The grade, written in full.** With unit 6, 2.º grado can be played from its first night to its last star, as
+Preescolar and 1.º grado can: the grade card and the grown-ups' screen no longer say which units are being written
+(`C.writtenLine` is empty for it), «En la app» lists all six units with no «Pronto:» («…, sigue instrucciones para
+ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.»), the site's descriptions say «Ya se juegan
+Preescolar, 1.º grado y 2.º grado.», and Shine, at the grade's last star, opens the sky rather than promise 3.º grado,
+whose nights are still being written («Las noches de 3.º grado se están escribiendo.»).
+
+**The Guarani.** Every Guarani string of the unit (its nights' titles, the texts and their syllables, the games'
+names, the words of the text screens and the big star's questions) is the design's first draft, and the Guarani team
+is settling it as for units 3–5 (two drafts, a merge, three checks of every string, a settle step, and a re-check once
+the voice clips are made); its record will be `docs/g2-unit6-check.json`. The cards are words the app already
+teaches, with their glosses as taught, but for «purahéi» («canción»), new. Two questions have no Guarani yet, and show
+their Spanish alone: the rhyme game's («¿Cuál termina igual?») and the big star's about the song («¿A quién saluda?»).
+
+**Still open, for a Guarani teacher:**
+
+- The rhyme game's name: it must say that the words end the same, and must not read as «comprar» (jogua).
+- «Ñe'ẽpoty» on the poem's card: the app glosses it «poesía» (3.º and 5.º grado); whether a word for «rima» is wanted.
+- «Purahéi»: pu·ra·hé·i or pu·ra·héi, as for «Che ramói» (see unit 4's list); its card shows no syllables until it is
+  decided.
+- «Emimbi» in the song's refrain, the imperative of «mimbi», echoing Mborevi'i's «Mbyja guasu omimbi!» at every big
+  star.
+- The voice: no line of the unit, its new word or its questions has a clip yet; they are made once the strings are
+  settled, and meanwhile the screens show them written. The other cards have their clips (five of them copied from
+  Preescolar's and 1.º grado's sound files), and the rhyme game uses those. A line of the poem must end with its last
+  word said whole, since it carries the rhyme: the sound tool checks it.
+
 ## Added: the grade in 1.º grado
 
 1.º grado's personal data now has the grade (Priorización item 5, p. 26: «Comprende el significado de preguntas acerca
@@ -475,9 +573,12 @@ Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿C�
   determinado y trasladarse de un lugar a otro». 2.º grado now places things and goes to a place (see «Added»); the
   appliances are planned for 3.º grado; not in 1.º grado.
 - **Short texts heard in 1.º grado** (item 7, p. 27): rhymes, tongue twisters, poems, songs, stories. 1.º grado has one
-  sky story; the app's one song is in Preescolar.
+  sky story. Preescolar has a night to sing («Japurahéi»), and 2.º grado's unit 6 a poem with rhymes, a tongue twister
+  and a song (see «Added»); 1.º grado has none of these yet.
 - **Understanding a text** (items 1, 2, 6, 8, 9 and 11, pp. 26–27). The order of the events is in the app now (see
-  «Added»), on its one story. Still missing:
+  «Added»), on its one story. Item 8 is in part: in 2.º grado, whose item reads «Responde preguntas breves sobre el
+  contenido del texto.», the big star of unit 6 asks about a line of its tongue twister and of its song. Still
+  missing:
   - new stories, one for each grade: the same sky story is told in Preescolar and 1.º grado, and 2.º grado has none;
   - predicting a text from its pictures before hearing it (items 1–2, p. 26: «Anticipa posibles informaciones
     contenidas en un texto antes de escucharlo o leerlo, a partir de imágenes…», «Predice el contenido de los textos a
@@ -485,15 +586,15 @@ Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿C�
     first picture, was planned with the order game and is left out for now;
   - questions about the text, its characters and its places (items 8, 9 and 11, p. 27: «Responde preguntas sencillas
     sobre el contenido del texto.», «Reconoce personajes y lugares mencionados en textos escuchados.», «Identifica los
-    personajes del texto y su actitud emocional.»).
+    personajes del texto y su actitud emocional.»), but for 2.º grado's questions on a line (above).
 - **Dialogues, agreeing and disagreeing, and what one does in the day** (items 13–15, p. 27). The sky unit teaches the
   words for morning, afternoon and night, but not the day's activities.
 - **Writing short texts:** cards, riddles, dialogues (item 17, p. 28). The L1 and BI tracks build words, not texts.
 - **2.º grado:**
-  - introducing classmates and family (item 12)
+  - introducing classmates and family (item 12): unit 6's song greets, but nobody is introduced
   - capital letters (item 20, p. 28; planning guide week 20, p. 63): the tilde and the nasal mark of the same item are
     in unit 4
-  - short texts read
+  - short texts read, beyond unit 6's poem, tongue twister and song
 
 ## Order of topics
 
