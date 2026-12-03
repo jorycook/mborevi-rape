@@ -7,7 +7,7 @@
 #   - a clip that replaces another of its key gets an id derived from the key and its audio ('c' + 8 hex digits of the
 #     CRC-32 of key, «#» and the first 10 hex digits of the SHA-1 of its base64);
 #   - the entry it replaces keeps its id, and with it its marks, and becomes an alternate (status 'alt'), key#antes
-#     (#antes2, #antes3, … when that is taken), right after the entries of its key;
+#     (#antes2, #antes3, … when that is taken), right under the new clip, above the key's older alternates;
 #   - an alternate of the key whose audio is the new clip's (a take the page offered to compare, now chosen) is that
 #     clip: the new entry takes its id, and its place in the list goes.
 # The same audio again (a run that made the same MP3) keeps its entry's id, and what the entry says that a run does not
@@ -60,8 +60,8 @@ def retire(clips, old):
 def place(clips, entry):
     """puts a clip on the page by the rule above (entry: an entry without its id, or whose id is ignored); returns what
     happened: 'same' (the same audio: the entry is updated, its id kept), 'added' (a key new to the page), 'replaced'
-    (the old entry is now an alternate, right after the key's entries), 'chosen' (an alternate with this audio became
-    the key's entry; with another clip replaced, 'replaced' too)"""
+    (the old entry is now an alternate, right under the new one), 'chosen' (an alternate with this audio became the
+    key's entry; with another clip replaced, 'replaced' too)"""
     key, b64 = entry['key'], entry['b64']
     at = next((i for i, c in enumerate(clips) if c['key'] == key), None)
     if at is not None and clips[at]['b64'] == b64:
@@ -90,7 +90,7 @@ def place(clips, entry):
     else:
         old = clips[at]
         clips[at] = new
-        clips.insert(after(clips, key), retire(clips, old))
+        clips.insert(at + 1, retire(clips, old))
         what.append('replaced')
     return '+'.join(what)
 
@@ -99,7 +99,7 @@ def reconcile(old, new):
     """a page built again from scratch (new: its entries, each with its key's id) set against the page it replaces
     (old): an entry whose key the old page had with the same audio keeps that entry's id; with another audio, it gets
     its audio's id (or the id of an old alternate with that audio), and the old entry stays, as an alternate right
-    after it, with its id. Entries of the old page whose key the new page lacks are left out, as before. Returns the
+    under it, with its id. Entries of the old page whose key the new page lacks are left out, as before. Returns the
     page"""
     out = []
     by_key = {c['key']: c for c in old}
@@ -116,8 +116,8 @@ def reconcile(old, new):
         twin = next((c for c in old if c.get('status') == 'alt' and base(c['key']) == e['key'] and c['b64'] == e['b64']), None)
         out.append(dict(e, id=twin['id'] if twin else audio_id(e['key'], e['b64'])))
         moved.setdefault(e['key'], []).append(prev)
-    # each replaced entry right after the entries of its key
+    # each replaced entry right under the clip that replaced it
     for key, olds in moved.items():
         for prev in olds:
-            out.insert(after(out, key), retire(out, prev))
+            out.insert(next(i for i, c in enumerate(out) if c['key'] == key) + 1, retire(out, prev))
     return out
