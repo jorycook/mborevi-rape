@@ -311,7 +311,8 @@ truth; usage, with a search for published uses), a settle step and a re-check. O
 - The title: one check proposed «Jahai porã» («Escribamos bien»), since «Pundie» names only nights 1 and 2; the
   other two kept «Pundie».
 - The rules' wording: whether schools describe the ch as «shhh»; «La j, casi como la y de «yo»», which holds for
-  Paraguayan Spanish; how «al final» is taught (Che ramói and Purahéi carry the tilde before a final i).
+  Paraguayan Spanish; how «al final» is taught (Che ramói and Purahéi carry the tilde before a final i: unit 6's list
+  says how purahéi is split).
 - «Iporá»: if every pair should differ by one dropped mark, «Ipora».
 - The voice: kavaju, chipa, so'o and jasy have no clip (held: the voice does not say them right), so their rounds are
   read, with no «Ehendu». A speaker should confirm that the clips of óga, mbo'ehára and Jajotopáta carry the stress
@@ -447,23 +448,25 @@ says them as greetings are said; only the refrain is said on the beat.
 
 | Night | Cards | Text | Games |
 | --- | --- | --- | --- |
-| 1 · a poem | ype · mbujape · panambi · nambi | four lines rhyming two by two, on the cards' last syllables (ype and mbujape, panambi and nambi); Mborevi'i says the first and the third, the child the second and the fourth, whose last word is hidden until said | the text card, the rhyme game, the poem said in turns |
-| 2 · a tongue twister | mborevi · mbarakaja · mbeju | two lines in mb, the second the first's words in another order | the text card, the building game, the tongue twister on a beat |
-| 3 · a greeting song to the star | Maitei · mbyja · Pyhare porã · purahéi | four lines: a greeting in the first and the third (Mborevi'i's), the refrain in the second and the fourth (the child's) | the text card, the pairs (L1) or the catch (L2, BI), the song in turns |
+| Ype ha panambi · El pato y la mariposa | ype · mbujape · panambi · nambi | a poem: Oĩ peteĩ ype, — Ho'u che mbujape! — Oĩ peteĩ panambi, — Opoko che nambi! Its four lines rhyme two by two, on the cards' last syllables (ype and mbujape, panambi and nambi); Mborevi'i says the first and the third, the child the second and the fourth, whose last word is hidden until said | the text card, the rhyme game, the poem said in turns |
+| Kũjererã · Un trabalenguas | mborevi · mbarakaja · mbeju | a tongue twister in mb: Mborevi ha mbarakaja ho'u mbeju. — Mbarakaja ha mborevi ho'u mbeju. The second line says the first's words in another order | the text card, the building game, the tongue twister on a beat |
+| Mbyja purahéi · La canción de la estrella | Maitei · mbyja · Pyhare porã · purahéi | a greeting song to the star: Maitei, mbyja sa'yju! — Mbyja, mbyja, emimbi! — Pyhare porã, mbyja! — Mbyja, mbyja, emimbi! A greeting in the first and the third line (Mborevi'i's), the refrain in the second and the fourth (the child's) | the text card, the pairs (L1) or the catch (L2, BI), the song in turns |
 
 - **The text on a lámina.** Each night's first game ends with its whole text on one card, as the planning guide shows a
-  poem on a lámina, a row for each line with its meaning and, in brackets, a gesture to go with it (the Preescolar poem
-  activity's «Repetir cada frase de la poesía.» and «Acompañar la poesía con mímicas.»), heard line after line.
-- **Rhymes.** The rhyme game asks which word ends the same as the one heard: its wrong words never end in the same
-  vowel, and most begin like the right one, so that the ear goes to the end of the word. The poem's two pairs come
-  first, then pairs of words met before. The poem's hidden word is the Programa's cloze: the child says the line, then
-  hears it.
+  poem on a lámina, a row for each line with its meaning and, in the poem and the song, a gesture to go with it, in
+  brackets (the Preescolar poem activity's «Repetir cada frase de la poesía.» and «Acompañar la poesía con mímicas.»),
+  heard line after line.
+- **Rhymes.** The rhyme game («Ñe'ẽ opáva peteĩcha», «Palabras que riman») asks which word ends the same as the one
+  heard («Mávapa opa peteĩcha?», «¿Cuál termina igual?»): its wrong words never end in the same vowel, and most begin
+  like the right one, so that the ear goes to the end of the word. The poem's two pairs come first, then two pairs of
+  words met before, out of four: mbyja and mbarakaja, haiha and mbogueha, sa'yju and mbeju, apyka and aranduka. The
+  poem's hidden word is the Programa's cloze: the child says the line, then hears it.
 - **The tongue twister** is said three times on a beat, from slow to faster than the voice (with Guarani as a second
   language, as fast as the voice): the Programa's «la fluidez y el ritmo». The mb is drawn as one sound, a digraph
   (p. 54, with Guarani as mother tongue: «Reconoce: […] Digramas en el caso del guaraní.»), not taught as a letter:
   3.º grado's «Pundiekõi» does that.
-- **The big star** asks a rhyme, a question about a line of the tongue twister and of the song (item 8), and two words
-  of the grade's earlier units.
+- **The big star** asks a rhyme, a question about a line of the tongue twister («Mba'épa ho'u?», «¿Qué comen?») and
+  of the song («Mávapepa omomaitei?», «¿A quién saluda?») (item 8), and two words of the grade's earlier units.
 
 **What it does not do.** Nothing is sung. The voice is synthetic: it says the lines at its own pace and never sings, and
 no melody has been written for the song, so the song is said, in turns; its card in the night's first game and its end
@@ -480,25 +483,122 @@ ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.»), the
 Preescolar, 1.º grado y 2.º grado.», and Shine, at the grade's last star, opens the sky rather than promise 3.º grado,
 whose nights are still being written («Las noches de 3.º grado se están escribiendo.»).
 
-**The Guarani.** Every Guarani string of the unit (its nights' titles, the texts and their syllables, the games'
-names, the words of the text screens and the big star's questions) is the design's first draft, and the Guarani team
-is settling it as for units 3–5 (two drafts, a merge, three checks of every string, a settle step, and a re-check once
-the voice clips are made); its record will be `docs/g2-unit6-check.json`. The cards are words the app already
-teaches, with their glosses as taught, but for «purahéi» («canción»), new. Two questions have no Guarani yet, and show
-their Spanish alone: the rhyme game's («¿Cuál termina igual?») and the big star's about the song («¿A quién saluda?»).
+**How the Guarani was checked.** Every Guarani string of the unit (its nights' titles, the three texts with their
+syllables and the alternate tongue twister, the big star's questions, the rhyme bank, and the words of its games and
+text screens) went through the process of units 3–5, with one more check:
+
+- two independent drafts, one from a 2.º grado teacher's angle (the MEC documents and the words the child already
+  knows), one from a children's poet's (sound, rhyme by ear, rhythm and natural forms), and a merge;
+- four independent checks of every string: spelling, syllables and the mark of each stressed syllable; meaning, grammar
+  and truth; usage and register, with a search for published uses; sound, rhyme and rhythm;
+- a settle step that applied the checks, and two re-checks of what it changed.
+
+The record is `docs/g2-unit6-check.json`; `tests/test-texts.js` checks the app's unit and the strings of its games
+against it, string by string. These checks are not a Guarani speaker's approval: what is still open is below, and in
+the record's «final.doubts». The cards are words the app already teaches, with their glosses as taught, but for
+«purahéi» («canción»), new, split pu·ra·héi. The checks changed four things in the merged text:
+
+- «Ehendu opaite», the button that plays the whole text, became «Ehendupaite» («Escuchá todo»): opaite never stands
+  alone as «todo»;
+- night 1's Spanish title became the literal «El pato y la mariposa», as every «X ha Y» night title has (it was «Una
+  poesía con rima»);
+- the Spanish of the poem's lines 1 and 3 lost its comma before the gesture;
+- the song's question («Mávapepa omomaitei?») no longer offers kuarahy among its pictures, since a child who learnt
+  that the sun is a star could defend it, and offers ka'i («mono») instead, so that the big star always has two
+  pictures left to deal after its rhyme question.
+
+Found in published sources:
+
+- «kũjererã», «ñe'ẽpoty» and «purahéi», the MEC's own words (above); «kũjererã», coined by Feliciano Acosta
+  («Kũjererã – Trabalenguas», 2004), is also the Secretaría's;
+- «Ñande purahéi» (Jojajovai; Common Voice: «Oñeha'ã ohóvo ñande purahéi rehe.»);
+- the shape of «Ehendupaite»: «Ahendupaite ha'e he'iva'ekue.» («Oí todo lo que dijo ella.») and the label
+  «Ehechaukapaite» («Mostrar todo»), both in Jojajovai;
+- «Mávapa…?» for «¿cuál?» among things (Common Voice: «Mávapa pe jopói iporãvéva?»);
+- «Oĩ peteĩ…» (Guarani Wikipedia, Common Voice); two subjects before ho'u (Common Voice: «Tereréniko ho'u
+  tavaguasuygua ha okaraygua»); poko with a bare body part (Common Voice: «Aníke japoko ñande resa…»); «Emomaitei
+  kuarahýpe» (Common Voice);
+- the tongue twister's tempos, «Mbeguekatu», «Pya'e» and «Pya'eve» (Common Voice, Tatoeba, and Galeano Olivera's
+  grammar on Guarani Wikipedia: «Oiko pya'e / oiko mbegue»).
+
+The lines themselves are found nowhere: the checks searched Jojajovai, Guarani Wikipedia, Common Voice, Tatoeba and the
+web for each, and the poem, the tongue twister and the song are the app's own.
 
 **Still open, for a Guarani teacher:**
 
-- The rhyme game's name: it must say that the words end the same, and must not read as «comprar» (jogua).
-- «Ñe'ẽpoty» on the poem's card: the app glosses it «poesía» (3.º and 5.º grado); whether a word for «rima» is wanted.
-- «Purahéi»: pu·ra·hé·i or pu·ra·héi, as for «Che ramói» (see unit 4's list); its card shows no syllables until it is
-  decided.
-- «Emimbi» in the song's refrain, the imperative of «mimbi», echoing Mborevi'i's «Mbyja guasu omimbi!» at every big
-  star.
-- The voice: no line of the unit, its new word or its questions has a clip yet; they are made once the strings are
-  settled, and meanwhile the screens show them written. The other cards have their clips (five of them copied from
-  Preescolar's and 1.º grado's sound files), and the rhyme game uses those. A line of the poem must end with its last
-  word said whole, since it carries the rhyme: the sound tool checks it.
+- «Opoko che nambi!»: poko with a bare body part is attested, but «-re» is more frequent («Epoko che retére»), and «che
+  nambíre» would break the rhyme. A native ear should confirm that the bare form sounds natural in a poem.
+- «Ho'u che mbujape!» and «Opoko che nambi!»: ho'u and opoko are each their line's one new word for a child with
+  Guarani as a second language. Without the possessive, «Ha ho'u mbujape.» keeps every count, but loses the joke (the
+  duck eats the child's bread).
+- «Oĩ peteĩ ype,»: the syllables are counted with the app's pe·teĩ (its 1.º grado card); Galeano Olivera's table makes
+  eĩ a hiatus (pe·te·ĩ), which would count the couplets 7/6 and 8/6. «Ou peteĩ ype.» («Viene un pato») is livelier,
+  but adds a word the child has not met.
+- The poem's Spanish: «Ype ha panambi» · «El pato y la mariposa» is literal, like the app's other «X ha Y» titles («El
+  pato y la mariposa: una poesía» if both are wanted), and lines 1 and 3 could end in «…» before the gesture, as the
+  dialogues' lines do («Hay un pato… (hacé un pico con la mano)»). Every line of the poem starts with a capital, since
+  each is its own item and clip, although lines 1 and 3 end in a comma.
+- The tongue twister: the sound check would make the alternate («Mborevi ha mbarakaja ombojy mbeju.», no puso, a
+  fourth mb) the main text; it stays the alternate because every word of the main one is known by night 2. Swap it in,
+  with its question «Mba'épa ombojy?» («¿Qué cocinan?»), if a line's clip loses the puso of ho'u (neither has), or if
+  the team wants more twist: a child whose home language is Guarani may find the main text easy until «Pya'eve».
+  «ombojy mbeju» is not attested as a phrase, and many say «ojapo mbeju»; «oipota mbeju» («quieren») also fits every
+  count.
+- «Mba'épa ho'u?»: mandi'o and avati, two of its choices, are what mbejú is made of; an adult could quibble, but a
+  child will not take the root or the cob for a mbejú.
+- «Mbyja, mbyja, emimbi!»: «emimbi» is the regular imperative of mimbi (as Ehendu, Eguapy), but no corpus line has it:
+  please confirm it by ear.
+- «Maitei, mbyja sa'yju!»: «Maitei, mbyja porã!» is as natural. The design's «Maitei, mbyja, maitei!» was dropped: the
+  Programa asks for greetings «con naturalidad, evitando la expresión cadenciosa» (p. 53).
+- «Maitei» and «Mávapepa omomaitei?»: written without a tilde, Maitei is stressed on its last vowel (mai·te·í by ear);
+  the app keeps its card's Mai·tei. Split Mai·te·i, the question would have nine syllables, over the eight a voiced
+  question may have: then keep it written only. In the news «momaitei» also means «felicitar» or «recibir»; plainer
+  questions are «Mávapepa he'i maitei?» and «Mávape omomaitei?» (without -pa, like «Mávape ojehu?»; whether that
+  sounds natural was not settled).
+- The song's question offers ype, mbarakaja, panambi and ka'i, and the big star deals two of them. kuarahy was taken
+  out: the line greets a yellow star, and a child who learnt in 1.º grado that the sun is a star could defend it. ka'i
+  is there so that the big star's rhyme question cannot use up the others; arai would do as well, once its clip is
+  copied into 2.º grado's sound file.
+- «Mbyja purahéi» reads «la canción de la estrella»; «Purahéi mbyjápe» would say «para la estrella», but can also read
+  «en la estrella». A night's title keeps the child's progress, so it changes now or not at all.
+- purahéi, pu·ra·héi: the stressed é keeps the final i in its syllable (Galeano Olivera's own example of the group
+  ei), so the tilde follows the Academia's rule by the vowel (none on a last vowel), as in ramói and jarýi; the
+  Academia's own grammar was not reachable. `docs/guarani-audit.json` (g244) reasoned with pu·ra·hé·i: that record is
+  history and stays as it is. A teacher should confirm the split before unit 4's open item on «al final» is closed,
+  and with it the one line for teachers that the card's note in the record offers, which came from a draft and which
+  no check reviewed: «En purahéi la voz carga en la e; la i final suena suave, en la misma sílaba: por eso lleva
+  tilde, como ramói y jarýi.»
+- The rhyme game's name, «Ñe'ẽ opáva peteĩcha» («palabras que terminan igual»), and its question, «Mávapa opa
+  peteĩcha?», are built on the grammars' «tero opáva…» and are not attested as phrases; «Ipaha peteĩcha» and «Mávapa
+  ipaha peteĩcha?» are alternatives. No school word for «rima» was found, so the poem's kicker stays «Ñe'ẽpoty».
+- «Ehendupaite» («Escuchá todo») is one long word for a seven-year-old; «Ehendupa» is the plain form. The child's chip
+  in the song, «Nde», is «vos» but also «tu»; «Ndéve» is more explicit but new, and «Nde!» is an interjection.
+- apyka and aranduka, the rhyme bank's fourth pair, both begin with a-, which gives a hint unless the wrong cards begin
+  with a- too (avati, arai), as the design asks. Both are stressed on the last syllable by their spelling; no speaker's
+  recording was checked.
+- The pictures: mbujape beside mbeju, and sa'yju's yellow beside the star mbyja, can meet in the rhyme game; the new
+  purahéi (notes on a mint disc) was drawn to stand apart from mbyja, kuarahy, pyhare, ñe'ẽ and porandu. A look at
+  them side by side is still advised.
+- The voice: all 12 of the unit's new clips (the word purahéi, the poem's four lines, the tongue twister's two, the
+  song's three different lines and the two questions) pass the speech-recognition check, heard from the MP3 the app
+  plays, and are on the listening page for a person to confirm. The tongue twister's first line was made again so
+  that its three mb are heard (its first take was heard «marakaja»); a listener should still confirm the mb of both
+  lines. The recognizer cannot hear stress: a listener should check y·PE in «Oĩ peteĩ ype,» (said Ý·pe, it sounds like
+  ýpe, «en el agua»), py·ha·RE in «Pyhare porã, mbyja!» (the card's clip was heard «pyháre») and «Mávapepa
+  omomaitei?» (the voice moved the stress in another -pepa question, «…mbo'esyry pepá reime»). The y of «Oĩ peteĩ
+  ype,» too: «ype» fits its clip only a little better than «hype» (by 1.7) or «vype» (by 3.5), where the card's own
+  clip fits «ype» by 7.3, and six of the line's seven takes were heard with a sound before the y, or «oẽ». avati,
+  which the rhyme game can deal and names aloud, was heard «ava'i». The alternate tongue twister and its question are
+  made, pass the check, and are on the listening page, not in the app.
+- sa'yju, the rhyme game's pair of mbeju: alone, the voice never says it right (none of 128 takes: the last syllable is
+  heard «du», «tu», «hu» or another, or a sound comes before the s), so its clip, which Preescolar's colours and unit
+  4's letter game play too, is now cut from a take of «mbyja sa'yju», which the voice says right, at the start of its
+  s. That clip is heard «sa'yju» from its MP3, and «ju» fits it better than «du» by 14.7 (the old clip: «du» by 10.0).
+  A listener should confirm that its last syllable sounds «ju», like mbeju's, and that the word does not sound cut at
+  its start (its s is short, as in the phrase). If it does not sound «ju», drop the pair, as the settled record says
+  (`docs/g2-unit6-check.json`, the pair's note in «final.rhymeBank», written of the old clip, heard «sa'ydu»). The old
+  clip and eleven other takes of the word are on the listening page, after the new one, to compare. The song's
+  «Maitei, mbyja sa'yju!» has a clip of its own, heard «maitei mbyjása yju» from its MP3: its sa'yju ends in «ju».
 
 ## Added: the grade in 1.º grado
 
