@@ -1,0 +1,144 @@
+/* The big star of every unit, as Check deals it: its questions (the attempt's words, in their order, the ones brought
+   back from earlier units marked) and, round by round, whether the question is heard or read and the three pictures it
+   shows, in their order. Every unit that was written before 2.º grado's unit 6 (the songs, rhymes and tongue twisters)
+   must deal exactly what tests/bigstar.json says: the snapshot was taken from Check as it was before the rhyme and line
+   questions came, on every track, with three salts (three attempts), every unit before it lit (C.sample) and none lit
+   (no word brought back, the unit's own words in their place). A unit added later is not in the snapshot and is not
+   compared. node tests/test-bigstar.js --write takes the snapshot again: only for a change meant to change the big star
+   of the units written before, such as a held clip approved (what is asked by ear follows the voice index).
+   Then 2.º grado's unit 6, whose big star asks about its texts first: a rhyme, a question on a line of each other
+   night, two words brought back, no picture twice, and its fallbacks (below). */
+process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
+global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
+['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
+const fs = require('fs');
+const C = window.tpCourse;
+global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
+global.setTimeout = () => 0; global.clearTimeout = () => {};
+const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
+const Check = load('Check');
+const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
+const FILE = 'tests/bigstar.json';
+const TRACKS = ['L1', 'L2', 'BI'];
+const SALTS = ['', 'a', 'b'];
+const problems = [];
+
+/* the units of the snapshot: every big star that can be played, but 2.º grado's unit 6 (new with the snapshot) */
+const NEW = ['g2u06c'];
+const units = () => C.ORDER().flatMap((g) => C.sessions(g).map((s, at) => ({ s, at })).filter(({ s }) => s.kind === 'check' && s.ready && NEW.indexOf(s.id) < 0));
+
+/* one attempt as the board deals it: its questions, then each round heard (L) or read (R), its word (* when brought
+   back from an earlier unit) and its pictures in their order */
+function attempt(s, at, track, salt, lit) {
+  window.__tpSalt = salt;
+  const st = Object.assign(C.sample(s.grade, track, at), { cur: s.id, game: null });
+  if (!lit) st.checks = {};
+  const c = new Check({ app: C.view(st), act });
+  c.renderVals();
+  const qs = c.qList || [];
+  return qs.map((q, r) => {
+    c.state = Object.assign({}, c.state, { r });
+    const v = c.renderVals();
+    return (v.readMode ? 'R ' : 'L ') + (q.review ? '*' : '') + q.gn + ' @' + q.picKey + ' | ' + v.options.map((o) => o.key).join(', ');
+  });
+}
+const deal = () => {
+  const out = {};
+  units().forEach(({ s, at }) => TRACKS.forEach((track) => SALTS.forEach((salt) => [true, false].forEach((lit) => {
+    out[s.id + ' ' + track + ' «' + salt + '»' + (lit ? '' : ' none lit')] = attempt(s, at, track, salt, lit);
+  }))));
+  window.__tpSalt = '';
+  return out;
+};
+
+if (process.argv.includes('--write')) {
+  const out = deal();
+  fs.writeFileSync(FILE, JSON.stringify(out, null, 1) + '\n');
+  console.log('wrote ' + FILE + ': ' + Object.keys(out).length + ' attempts');
+  process.exit(0);
+}
+
+const want = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+const got = deal();
+let same = 0;
+Object.keys(want).forEach((k) => {
+  const a = want[k], b = got[k];
+  if (!b) { problems.push(k + ': no longer dealt'); return; }
+  const i = a.findIndex((x, j) => x !== b[j]);
+  if (i >= 0 || a.length !== b.length) problems.push(k + ': round ' + ((i >= 0 ? i : a.length) + 1) + ' deals «' + (b[i >= 0 ? i : a.length] || 'nothing') + '», not «' + (a[i >= 0 ? i : a.length] || 'nothing') + '»');
+  else same++;
+});
+console.log(same + ' of ' + Object.keys(want).length + ' attempts of the units written before 2.º grado\'s unit 6 deal what they dealt');
+
+/* 2.º grado's unit 6 (its texts: a poem, a tongue twister, a song), every unit before it lit, on every track and over
+   a few attempts: a rhyme question (night 1's poem), a question about a line of night 2's text and of night 3's, and two
+   words brought back from the units before it; every question a word and its picture (gn, picKey: the answer's); no
+   picture twice in the attempt, counting every answer and every card shown; the attempts differ. With the voice off,
+   the same questions (the switch decides only whether a clip plays). The fallbacks: with the poem's words held (no
+   clip), no rhyme, and night 1 asks a word instead; by ear (simulated: the unit played by ear) with no clip for the
+   lines, no line question, and nights 2 and 3 ask words that can be heard instead. */
+const s6 = C.session('g2u06c'), at6 = C.sessions('g2').findIndex((x) => x.id === s6.id);
+const nightOf = {};
+C.units('g2').forEach((u) => (u.nights || []).forEach((n, i) => (n.words || []).forEach((w) => { if (u.n === 6) nightOf[w.pic || w.gn] = i + 1; })));
+function attempt6(track, salt, more) {
+  window.__tpSalt = salt;
+  const st = Object.assign(C.sample('g2', track, at6), { cur: s6.id, game: null }, more || {});
+  const c = new Check({ app: C.view(st), act });
+  c.renderVals();
+  const qs = c.qList || [];
+  const shown = [];
+  const rounds = qs.map((q, r) => {
+    c.state = Object.assign({}, c.state, { r });
+    const v = c.renderVals();
+    v.options.forEach((o) => shown.push(o.key));
+    if (q.kind === 'rhyme') shown.push(q.rhyme.cue.picKey);
+    return (q.kind || (q.review ? 'review' : 'word')) + ' ' + q.gn + ' | ' + v.options.map((o) => o.key).join(', ');
+  });
+  window.__tpSalt = '';
+  return { qs, shown, rounds };
+}
+const deals6 = new Set();
+let asked6 = 0;
+TRACKS.forEach((track) => ['', 'a', 'b', 'c', 'd'].forEach((salt) => {
+  const where = 'g2u06c ' + track + ' «' + salt + '»';
+  const A = attempt6(track, salt);
+  const kinds = A.qs.map((q) => q.kind || (q.review ? 'review' : 'word'));
+  asked6 += A.qs.length;
+  deals6.add(A.rounds.join(' / '));
+  const rhyme = A.qs.filter((q) => q.kind === 'rhyme'), lines = A.qs.filter((q) => q.kind === 'line');
+  if (A.qs.length !== 5 || rhyme.length !== 1 || rhyme[0].night !== 1 || lines.map((q) => q.night).sort().join() !== '2,3' || kinds.filter((k) => k === 'review').length !== 2) problems.push(where + ': asks ' + kinds.join(', ') + ', not a rhyme (night 1), two lines (nights 2 and 3) and two words brought back');
+  A.qs.forEach((q) => {
+    const answer = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q;
+    if (!q.gn || !q.picKey || q.gn !== answer.gn || q.picKey !== answer.picKey) problems.push(where + ': the ' + (q.kind || 'word') + ' question «' + q.gn + '» is not its answer\'s word and picture');
+  });
+  const twice = A.shown.filter((p, i) => A.shown.indexOf(p) !== i);
+  if (twice.length) problems.push(where + ': a picture twice in the attempt: ' + twice.join(', ') + ' (' + A.rounds.join(' / ') + ')');
+  const off = attempt6(track, salt, { voice: false });
+  if (off.rounds.join(' / ') !== A.rounds.join(' / ')) problems.push(where + ': the voice off asks other questions: ' + off.rounds.join(' / '));
+}));
+if (deals6.size < 4) problems.push('g2u06c: only ' + deals6.size + ' different attempts in 5 plays');
+/* the poem's words held: no rhyme, a word of night 1 in its place */
+{
+  const was = window.__tpVoiced;
+  window.__tpVoiced = Object.assign({}, was);
+  (C.session('g2u06n1').data.text.rhymes || []).forEach((p) => p.forEach((gn) => { delete window.__tpVoiced['w:' + C.fold(gn)]; }));
+  TRACKS.forEach((track) => ['', 'a', 'b'].forEach((salt) => {
+    const A = attempt6(track, salt);
+    if (A.qs.some((q) => q.kind === 'rhyme') || !A.qs.some((q) => !q.kind && !q.review && nightOf[q.picKey] === 1)) problems.push('g2u06c ' + track + ' «' + salt + '», the poem\'s words held: ' + A.rounds.join(' / '));
+  }));
+  window.__tpVoiced = was;
+}
+/* by ear with no clip for the lines: no line question, words of nights 2 and 3 that can be heard instead */
+{
+  const u6 = C.unit('g2', 6);
+  u6.ear = true;
+  TRACKS.forEach((track) => ['', 'a', 'b'].forEach((salt) => {
+    const A = attempt6(track, salt);
+    const own = A.qs.filter((q) => !q.kind && !q.review);
+    if (A.qs.some((q) => q.kind === 'line') || ![2, 3].every((n) => own.some((q) => nightOf[q.picKey] === n)) || own.some((q) => !window.__tpVoiced['w:' + C.fold(q.gn)])) problems.push('g2u06c ' + track + ' «' + salt + '», by ear with no line clip: ' + A.rounds.join(' / '));
+  }));
+  delete u6.ear;
+}
+console.log('2.º grado\'s unit 6: ' + asked6 + ' questions in ' + (TRACKS.length * 5) + ' attempts on the three tracks (' + deals6.size + ' different deals in 5 plays), the voice off and the fallbacks checked');
+console.log(problems.length ? 'PROBLEMS:\n  ' + problems.slice(0, 40).join('\n  ') + (problems.length > 40 ? '\n  … ' + (problems.length - 40) + ' more' : '') : 'no problems');
+process.exitCode = problems.length ? 1 : 0;

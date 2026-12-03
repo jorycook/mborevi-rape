@@ -84,13 +84,51 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ readMode }}" hint-placeholder-val="{{ false }}">
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ wordSize }}; line-height: 1.1; text-align: center">{{ target.gn }}</div>
 </sc-if>
+<sc-if value="{{ rhymeMode }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-start; justify-content: center; gap: 22px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 96px">
+<div role="img" aria-label="{{ cue.aria }}" style="width: 96px; height: 96px; box-sizing: border-box; border-radius: 24px; background: #FFFFFF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="80" height="80" aria-hidden="true">
+<path d="{{ cue.pic.f0.d }}" fill="{{ cue.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ cue.pic.rule }}"/>
+<path d="{{ cue.pic.f1.d }}" fill="{{ cue.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.f2.d }}" fill="{{ cue.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.f3.d }}" fill="{{ cue.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.f4.d }}" fill="{{ cue.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.f5.d }}" fill="{{ cue.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ cue.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ cue.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ cue.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ cue.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<sc-if value="{{ cue.wordOn }}" hint-placeholder-val="{{ true }}">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.1; text-align: center; white-space: nowrap">{{ cue.head }}<span style="border-radius: 5px; background: {{ cue.tailBg }}">{{ cue.tail }}</span></div>
+</sc-if>
+</div>
+<div style="position: relative; width: 84px; height: 84px; flex-shrink: 0">
+<sc-if value="{{ wave.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -10px; border-radius: 52px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="position: relative; width: 84px; height: 84px; border-radius: 42px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center">
+<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
+</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ lineRead }}" hint-placeholder-val="{{ false }}">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.25; text-align: center">{{ line.gn }}</div>
+</sc-if>
+<sc-if value="{{ askOne }}" hint-placeholder-val="{{ true }}">
 <div style="font-size: 15px; font-weight: 800; text-align: center; color: #5C4E86">{{ ask }}</div>
+</sc-if>
+<sc-if value="{{ askTwo }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-size: 16px; font-weight: 800; line-height: 22px">{{ two.gn }}</div><div style="font-size: 15px; font-weight: 800; line-height: 20px; color: #5C4E86">{{ two.es }}</div></div>
+</sc-if>
 </div>
 
 <div style="position: relative; margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
 <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
 <button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: 128px; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: 0 3px 0 #3B2418; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
 <sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
+<sc-if value="{{ o.naming }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -3px; border-radius: 24px; border: 4px solid #FFD34E; pointer-events: none"></div></sc-if>
 <svg viewBox="0 0 100 100" width="82" height="82" aria-hidden="true">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
 <path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -103,7 +141,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ o.pic.ink }}" fill="#2A1B3D"/>
 <path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div style="font-size: 13px; font-weight: 800; line-height: 1.1; text-align: center; min-height: 15px">{{ o.label }}</div>
+<div style="font-size: 13px; font-weight: 800; line-height: 1.1; text-align: center; min-height: 15px">{{ o.label }}<sc-if value="{{ o.wordOn }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.wordSize }}; white-space: nowrap">{{ o.head }}<span style="border-radius: 5px; background: {{ o.tailBg }}">{{ o.tail }}</span></span></sc-if></div>
 </button>
 </sc-for>
 </div>
@@ -175,19 +213,67 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    unit's). It is a celebration, not an exam: the star always lights, and one to three small stars, counted out one by
    one, say how it went at the first try. At the end the result is announced and the button to light the star takes
    the focus (it works at once, while the stars still come).
-   On its own (silent, the same questions every time): 1.º grado, unit 1 (Maitei), Spanish at home. */
+   A unit with texts (2.º grado unit 6: a poem, a tongue twister, a song) asks about them first, each in its night's
+   place: a rhyme (a word of the poem heard, its picture on a tile with the word written under it, the cards named one
+   by one after it, and the word that ends the same to find; heard on every track, its words written with the voice
+   off, where nothing is named), and a question about a line of each other night's text (the line heard, then its
+   question, by the turns of a word, or read: written; the picture that answers it to find). Right: the rhyme's two
+   words heard again, their last syllable marked alike, «ype» y «mbujape» terminan igual; the line heard again. Such an
+   attempt shows no picture twice, among answers or cards. A rhyme that cannot be made (its four words must have clips)
+   or a line by ear with no clip: a word question in its place.
+   On its own (silent, the same questions every time): 1.º grado, unit 1 (Maitei), Spanish at home; or the step a test
+   or a screenshot asks for (tpCourse.sampleOf), such as 2.º grado's unit 6. */
 const ROUNDS = 5;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { r: 0, wrong: [], right: false, said: false, voiced: false, oops: false, first: 0, finished: false };
+this.state = { r: 0, wrong: [], right: false, said: false, voiced: false, oops: false, first: 0, finished: false, naming: -1, written: [], lineOut: false };
 this.timers = [];
 /* mixed into every seed: a new attempt asks new questions, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
 this.misses = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+/* what a rhyme or a line plays stops (its clip, and the names still to come), when a card is tapped or the big star is
+   left */
+hush() { this.listN = (this.listN || 0) + 1; if (this.seq && this.seq.stop) this.seq.stop(); }
+/* A rhyme's or a line's words heard one after another (tpCourse.listenSeq), 250 ms apart: first (the rhyme's word,
+   and the word found once answered; the line and its question), and 300 ms after the first list ends, names (the
+   rhyme's cards, each card's border lit while its name plays). While a word plays Mborevi'i talks and the speaker shows
+   it; one that cannot play (no clip yet, its file late) shows written: the rhyme's word in his bubble, a card's word on
+   its card, the line in the question's card. Only for the question it was asked in (id), while nothing newer was
+   asked. */
+hear(id, first, names) {
+const C = window.tpCourse;
+this.hush();
+const mine = this.listN;
+const say = (list, done) => C.listenSeq(this, list, {
+gap: 250,
+onItem: (i, how) => {
+if (this.gone || this.roundId !== id || this.listN !== mine) return;
+const x = list[i];
+if (how === 'end') { this.setState({ said: false, voiced: false, naming: -1 }); return; }
+const now = this.state;
+this.setState({
+said: how === 'playing' || (how === 'written' && !!x.bubble), voiced: how === 'playing', naming: x.k,
+written: how === 'written' && x.k >= 0 && now.written.indexOf(x.k) < 0 ? now.written.concat([x.k]) : now.written,
+lineOut: now.lineOut || (how === 'written' && !!x.line)
+});
+},
+onEnd: (over) => {
+if (this.gone || this.roundId !== id || this.listN !== mine) return;
+this.setState({ said: false, voiced: false, naming: -1 });
+if (over && done) done();
+}
+});
+say(first, names && names.length ? () => {
+this.timers.push(setTimeout(() => {
+const now = this.state;
+if (!this.gone && this.roundId === id && this.listN === mine && !now.right && !now.finished) say(names);
+}, 300));
+} : null);
+}
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -227,19 +313,29 @@ const key = g + '|' + unitN + '|' + oral + '|' + salt;
 if (this.qKey === key) return this.qList;
 const u = C.unit(g, unitN) || { nights: [] };
 const seed = (s ? s.id : C.checkId(g, unitN)) + 'check' + salt;
+const seen = {};
+const out = [];
+/* a unit with texts asks about them first (its rhyme, its lines); each night asked so has had its turn */
+const texts = this.textQuestions(g, unitN, oral, seed, seen);
+const asked = {};
+texts.forEach((q) => { asked[q.night] = 1; out.push(q); });
+/* beside a text's questions, which show no picture twice: a request for permission is asked only while the thing
+   wished, shown beside it, is in the attempt nowhere else, and that thing is then asked nowhere else */
+const wish = (w) => !!texts.length && !!C.CONTRAST[w.picKey] && !!seen['p:' + C.CONTRAST[w.picKey]];
+const keep = (w) => { if (texts.length && C.CONTRAST[w.picKey]) seen['p:' + C.CONTRAST[w.picKey]] = 1; };
 const nights = (u.nights || []).map((nt, i) => C.shuffle((nt.words || []).map((w) => C.word(w)).filter((w) => !oral || C.voiced(w)), seed + 'n' + i));
 const from = nights.length ? Math.floor(C.rng(seed + 's')() * nights.length) : 0;
 const at = nights.map(() => 0);
-const seen = {};
-const out = [];
-for (let more = true; more && out.length < ROUNDS;) {
+for (let more = true, pass = 0; more && out.length < ROUNDS; pass++) {
 more = false;
 for (let j = 0; j < nights.length && out.length < ROUNDS; j++) {
 const i = (from + j) % nights.length, l = nights[i];
+if (!pass && asked[i + 1]) { more = true; continue; }
 while (at[i] < l.length) {
 const w = l[at[i]++], p = 'p:' + w.picKey, t = 't:' + C.fold(w.gn);
-if (seen[p] || seen[t]) continue;
+if (seen[p] || seen[t] || wish(w)) continue;
 seen[p] = 1; seen[t] = 1;
+keep(w);
 out.push(w);
 more = true;
 break;
@@ -250,17 +346,67 @@ const review = [];
 const want = Math.min(C.REVIEW(unitN), ROUNDS);
 C.shuffle(want ? C.reviewWords(state, g, unitN, oral) : [], seed + 'r').forEach((w) => {
 const p = 'p:' + w.picKey, t = 't:' + C.fold(w.gn);
-if (review.length >= want || seen[p] || seen[t]) return;
+if (review.length >= want || seen[p] || seen[t] || wish(w)) return;
 seen[p] = 1; seen[t] = 1;
+keep(w);
 review.push(Object.assign(w, { review: true }));
 });
 this.qKey = key;
-this.qList = C.shuffle(out.slice(0, ROUNDS - review.length).concat(review), seed + 'o');
+const list = C.shuffle(out.slice(0, ROUNDS - review.length).concat(review), seed + 'o');
+/* An attempt with a text's questions shows no picture twice, among the answers or the cards: each word question's
+   other two pictures are taken as for any word question (its own unit's, the thing wished beside a request), but
+   never a picture another question shows (every answer and the thing wished beside a request first, then the cards,
+   question by question). Every other unit's cards are dealt as they always were (renderVals). */
+if (texts.length) {
+const sid = s ? s.id : '', used = {};
+list.forEach((q) => { used[q.picKey] = 1; if (C.CONTRAST[q.picKey]) used[C.CONTRAST[q.picKey]] = 1; (q.shows || []).forEach((p) => { used[p] = 1; }); });
+list.forEach((q, r) => {
+if (q.kind) { q.cards = C.shuffle([q.kind === 'rhyme' ? q.rhyme.right : q.line.right].concat(q.kind === 'rhyme' ? q.rhyme.others : q.line.foils), sid + 'co' + r + salt); return; }
+const unit = q.review && q.unitN ? C.unit(g, q.unitN) : u;
+const pair = C.CONTRAST[q.picKey];
+const more = C.distractors(q, g, unit.n, 2 + Object.keys(used).length, sid + r + salt, (unit.nights || []).length, { contrast: true });
+const others = more.filter((w) => w.picKey === pair || !used[w.picKey]).slice(0, 2);
+others.forEach((w) => { used[w.picKey] = 1; });
+q.cards = C.shuffle([q].concat(others), sid + 'co' + r + salt);
+});
+}
+this.qList = list;
 return this.qList;
+}
+/* The questions a unit with texts asks about them (2.º grado unit 6, its poem, tongue twister and song: the MEC's
+   «responde preguntas breves sobre el contenido del texto», and its rhymes): a rhyme (tpCourse.rhymeQuestion: a word
+   of the poem's pairs heard, and the word that ends the same to find among two others), then a question about a line
+   of each night's text that has one (tpCourse.lineQuestion: the line heard or read, its question, and the picture
+   that answers it among two others). Every picture they show (cue, answer and cards) goes into seen, so that none
+   comes back in the attempt; the rhyme's cards are never the lines' answers, so that the lines can still be asked.
+   None of the kind can be made (a clip held: the rhyme needs its four words heard; by ear a line with no clip): its
+   night gets a word question instead. Nothing for a unit with no text. */
+textQuestions(g, unitN, oral, seed, seen) {
+const C = window.tpCourse;
+const nights = C.sessions(g).filter((x) => x.unit === unitN && x.kind === 'night' && x.ready && C.textOf(x));
+if (!nights.length) return [];
+const out = [];
+const show = (q) => {
+out.push(q);
+(q.shows || []).forEach((p) => { seen['p:' + p] = 1; });
+[q].concat(q.kind === 'rhyme' ? [q.rhyme.cue].concat(q.rhyme.others) : q.line.foils).forEach((w) => { seen['t:' + C.fold(w.gn)] = 1; });
+};
+const answers = nights.map((x) => C.lineQuestion(x, null, oral, seed + 'l' + x.night, null)).filter(Boolean).map((q) => q.picKey);
+const rhyme = C.rhymeQuestion(g, unitN, oral, seed + 'y', answers);
+if (rhyme) show(rhyme);
+nights.forEach((x) => {
+if (out.some((q) => q.night === x.night)) return;
+const q = C.lineQuestion(x, null, oral, seed + 'l' + x.night, Object.keys(seen).filter((k) => k.indexOf('p:') === 0).map((k) => k.slice(2)));
+if (q) show(q);
+});
+return out;
 }
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
 if (!this.sample) { const st = C.sample('g1', 'L2', 3); st.cur = 'g1u01c'; this.sample = C.view(st); }
 return this.sample;
 }
@@ -281,63 +427,127 @@ const words = this.questions(s, g, unitN, oral, app);
 const n = words.length;
 const r = Math.min(st.r, Math.max(0, n - 1));
 const target = words[r] || C.word({ gn: '', es: '', pic: '' });
-const read = !!s && !oral && (track === 'L1' || r % 2 === 1 || !C.voiced(target));
+/* the kind of question: a word (every unit's), or a text unit's rhyme or line (its payload: rh, ln) */
+const kind = target.kind === 'rhyme' || target.kind === 'line' ? target.kind : 'word';
+const rh = kind === 'rhyme' ? target.rhyme : null, ln = kind === 'line' ? target.line : null;
+const quiet = app.voice === false;
+/* heard or read: a word as always (by ear heard; else Guarani at home reads, the others take turns, a word with no
+   clip is read); a rhyme heard on every track (its four words have clips), its words written with the voice off; a
+   line heard by a word's turns when it has a clip, else read, and read with the voice off */
+const read = kind === 'rhyme' ? false
+: kind === 'line' ? quiet || (!!s && !oral && (track === 'L1' || r % 2 === 1 || !C.voicedKey(ln.key)))
+: !!s && !oral && (track === 'L1' || r % 2 === 1 || !C.voiced(target));
 this.endLine = C.VOICE.big;
 const finished = st.finished || n === 0;
 const sid = s ? s.id : '';
 /* the other pictures: the unit's last night first, then its earlier ones, never two that look alike (beside a request
    for permission, the same thing wished first: tpCourse.CONTRAST); for a word brought back from an earlier unit, that
-   unit's, so that it is not the one picture from elsewhere among this unit's */
+   unit's, so that it is not the one picture from elsewhere among this unit's (a text unit's attempt deals every
+   question's cards in questions(): no picture twice) */
 const from = target.review && target.unitN ? C.unit(g, target.unitN) : null;
-const opts = n ? C.shuffle([target].concat(from
+const opts = !n ? [] : target.cards ? target.cards : C.shuffle([target].concat(from
 ? C.distractors(target, g, from.n, 2, sid + r + salt, (from.nights || []).length, { contrast: true })
-: C.distractors(target, g, unitN, 2, sid + r + salt, (unit.nights || []).length, { contrast: true })), sid + 'co' + r + salt) : [];
+: C.distractors(target, g, unitN, 2, sid + r + salt, (unit.nights || []).length, { contrast: true })), sid + 'co' + r + salt);
 const key = 'w:' + C.fold(target.gn);
 const id = finished ? '' : sid + ':' + r;
-const listen = () => { this.heardIn = id; C.listen(this, key); };
-/* after a miss the word comes back; a word to read only when it has a voice (it is written on the card already) */
-const replay = () => { if (!read || (S && S.has(key))) listen(); };
+/* what is heard for each kind (tpCourse.listenSeq): the rhyme's word (the cue, written in Mborevi'i's bubble when it
+   cannot play), and 300 ms after it the cards named; the line, then its question when that has a clip (the line shown
+   written when it cannot play) */
+const cueItem = rh ? { key: 'w:' + C.fold(rh.cue.gn), gn: rh.cue.gn, k: -1, bubble: true } : null;
+const named = opts.map((o, k) => ({ key: 'w:' + C.fold(o.gn), gn: o.gn, k }));
+const lineItems = ln ? [{ key: ln.key, gn: ln.gn, k: -1, line: true }].concat(ln.ask.key && C.voicedKey(ln.ask.key) ? [{ key: ln.ask.key, gn: ln.ask.gn, k: -1 }] : []) : [];
+const listen = () => {
+this.heardIn = id;
+if (kind === 'word') { C.listen(this, key); return; }
+if (!id) return;
+if (kind === 'line') { this.hear(id, lineItems); return; }
+/* the rhyme: with the voice off the cue written in his bubble; once answered, the cue and the word found */
+if (quiet) C.listen(this, cueItem.key);
+else if (this.state.right) this.hear(id, [cueItem, { key, gn: target.gn, k: -1 }]);
+else this.hear(id, [cueItem], named);
+};
+/* after a miss the word comes back (the rhyme's cue, the line); a word or line to read only when it has a voice (it
+   is written on the card already) */
+const replay = () => {
+if (kind === 'word') { if (!read || (S && S.has(key))) listen(); return; }
+if (kind === 'rhyme') { if (quiet) C.listen(this, cueItem.key); else this.hear(id, [cueItem]); return; }
+if (!read) this.hear(id, lineItems);
+else if (!quiet && S && S.has && S.has(ln.key)) this.hear(id, lineItems.slice(0, 1));
+};
 this.roundId = id;
-this.roundHeard = !read;
+this.roundHeard = kind === 'rhyme' ? !quiet : !read;
 this.listenNow = listen;
 const wrong = st.wrong;
 const hint = wrong.length >= 2 && !st.right && !finished;
 /* the cards come in one after another, the same motion again at each new question (a and b take turns) */
 const deal = 'tp-deal-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
+/* the rhyme's end two words share: the word in two parts, its last syllable apart, marked alike on the cue and on the
+   word found */
+const split = (w) => {
+const cs = C.chars(w.gn), syl = w.syl && w.syl.length ? w.syl : [w.gn];
+const end = C.chars(C.norm(syl[syl.length - 1]));
+const at = cs.length - end.length;
+if (!end.length || at < 0 || cs.slice(at).join('').toLowerCase() !== end.join('').toLowerCase()) return { head: w.gn, tail: '' };
+return { head: cs.slice(0, at).join(''), tail: cs.slice(at).join('') };
+};
+const MARK = '#FFD34E';
 const options = opts.map((o, k) => {
 const isT = o.gn === target.gn;
 const bad = wrong.indexOf(k) >= 0;
 const good = st.right && isT;
+/* the rhyme's cards show their word (no Spanish) once tapped, and from the start with the voice off or with no clip
+   to name them (or once a name could not play) */
+const word = kind === 'rhyme' && (quiet || !C.voiced(o) || bad || good || st.written.indexOf(k) >= 0);
+const part = kind === 'rhyme' ? split(o) : { head: '', tail: '' };
 return {
-pic: o.pic, key: o.picKey, label: good || bad ? o.es : '', aria: 'Dibujo: ' + o.es,
+pic: o.pic, key: o.picKey, label: kind !== 'rhyme' && (good || bad) ? o.es : '', aria: 'Dibujo: ' + o.es + (word ? ', ' + o.gn : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : deal + k * 70 + 'ms backwards',
 hint: hint && isT,
 opacity: st.right && !isT ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
+wordOn: word, head: part.head, tail: part.tail, tailBg: good ? MARK : 'transparent',
+wordSize: C.chars(o.gn).length > 8 ? '15px' : '17px',
+/* the rhyme's card whose name plays now: its border lit (still: no motion) */
+naming: kind === 'rhyme' && st.naming === k && !finished,
 /* a tap reads the question as it is when it comes: one after the right answer, or on a card already tried, does nothing */
 pick: () => {
 const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
+this.hush();
 if (isT) {
+let wait = 1000;
+if (kind === 'word') {
 this.beep('right');
 /* answered before its word was heard (a quick tap), or a question to read: the word now, after the chime, when it
    has a clip, and the next round once it has been said; otherwise «Iporãite!» */
-const word = (read || this.heardIn !== id) && !!(S && S.has && S.has(key));
-if (word) listen(); else C.say(C.VOICE.good);
-const wait = word && S.ms ? Math.max(1000, S.ms(key) + 400) : 1000;
-this.setState({ right: true, oops: false, first: now.first + (now.wrong.length ? 0 : 1) });
+const said = (read || this.heardIn !== id) && !!(S && S.has && S.has(key));
+if (said) listen(); else C.say(C.VOICE.good);
+wait = said && S.ms ? Math.max(1000, S.ms(key) + 400) : 1000;
+} else if (kind === 'rhyme') {
+/* the chime of a pair, then the cue and the word found heard again (1.6 s at least) */
+this.beep('pair');
+if (!quiet) this.hear(id, [cueItem, { key, gn: target.gn, k: -1 }]);
+wait = !quiet && S && S.has && S.ms && S.has(cueItem.key) && S.has(key) ? Math.max(1600, S.ms(cueItem.key) + 250 + S.ms(key) + 400) : 1600;
+} else {
+/* the line heard again when it has a clip, else «Iporãite!» */
+this.beep('right');
+const again = !quiet && !!(S && S.has && S.has(ln.key));
+if (again) this.hear(id, lineItems.slice(0, 1)); else C.say(C.VOICE.good);
+wait = again && S.ms ? Math.max(1000, S.ms(ln.key) + 400) : 1000;
+}
+this.setState({ right: true, oops: false, naming: -1, first: now.first + (now.wrong.length ? 0 : 1) });
 /* the next question once «Iporãite!» is over: its word then plays by itself */
 this.timers.push(setTimeout(() => {
 clearTimeout(this.saidT);
-if (r + 1 < n) this.setState({ r: r + 1, wrong: [], right: false, said: false, oops: false });
-else this.setState({ finished: true, right: false, said: false, oops: false });
+if (r + 1 < n) this.setState({ r: r + 1, wrong: [], right: false, said: false, oops: false, naming: -1, written: [], lineOut: false });
+else this.setState({ finished: true, right: false, said: false, oops: false, naming: -1 });
 }, wait));
 } else {
 this.beep('wrong');
 C.say(C.VOICE.again);
 const m = ++this.misses;
-this.setState({ wrong: now.wrong.concat([k]), oops: true });
+this.setState({ wrong: now.wrong.concat([k]), oops: true, naming: -1 });
 /* surprised for a moment, then listening again; the word again once «Eha'ã jey» has been said */
 this.timers.push(setTimeout(() => { if (this.misses === m) this.setState({ oops: false }); }, 900));
 this.timers.push(setTimeout(() => {
@@ -368,8 +578,10 @@ const bar = (ms) => (wave ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
 /* the star that has just filled */
 const filled = finished ? n - 1 : r - 1;
 /* what the close button does, which the phone's Back does too (a big star that is over stays lit, and so does one
-   whose last answer is in while its end card is still to come) */
-this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.checked(first, n); else act.go('Main'); };
+   whose last answer is in while its end card is still to come); what plays stops */
+this.leave = () => { this.hush(); if (finished || (st.right && r + 1 >= n)) act.checked(first, n); else act.go('Main'); };
+const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
+const cp = rh ? split(rh.cue) : { head: '', tail: '' };
 return {
 field: C.starfield('check', 390, 40, 760, 60, C.SKY_CLEAR),
 unitLine: (unit.gn ? C.norm(unit.gn) : 'Unidad ' + unitN) + ' · ' + fig.gn,
@@ -377,16 +589,31 @@ dots: words.map((x, k) => ({ star: C.puffyD(10, 10.5, 8.6), fill: finished || k 
 dotsAria: 'Pregunta ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 qLine: 'PREGUNTA ' + Math.min(r + 1, n) + ' DE ' + n,
-listenMode: !read, readMode: read,
+/* the speaker alone (a word or a line heard), the word written (a word read), the rhyme's word on its tile beside the
+   speaker, the line written (read, or heard when its clip could not play) */
+listenMode: kind !== 'rhyme' && !read, readMode: kind === 'word' && read,
+rhymeMode: kind === 'rhyme', lineRead: kind === 'line' && (read || !!st.lineOut),
+/* the word heard in the rhyme: its picture on a tile (a screen reader hears it said in Spanish) and the word written
+   under it (not by ear), its last syllable marked once the word that ends the same is found */
+cue: rh ? { pic: rh.cue.pic, aria: 'Palabra: ' + rh.cue.gn + ' (' + rh.cue.es + ')', wordOn: !oral, head: cp.head, tail: cp.tail, tailBg: st.right ? MARK : 'transparent' }
+: { pic: C.pic(''), aria: '', wordOn: false, head: '', tail: '', tailBg: 'transparent' },
+line: { gn: ln ? ln.gn : '' },
 target, wordSize: C.chars(target.gn).length > 14 ? '28px' : '40px',
+/* the question: a word's in Spanish; the rhyme's and a line's in Guarani and Spanish (the Spanish alone while its
+   Guarani is still to be written) */
+askOne: kind === 'word', askTwo: kind !== 'word',
 ask: read ? '¿Qué dibujo es?' : 'Escuchá y tocá el dibujo',
+two: rh ? { gn: C.TEXT_UI.rhymeAsk.gn, es: C.TEXT_UI.rhymeAsk.es } : ln ? { gn: ln.ask.gn, es: ln.ask.es } : { gn: '', es: '' },
 options, listen,
 /* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
 wave: { on: wave, arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0, mute: app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
-listenAria: app.voice === false ? 'Voz apagada: mostrar la palabra escrita' : 'Escuchar la palabra',
+listenAria: app.voice === false ? 'Voz apagada: mostrar la palabra escrita' : kind === 'rhyme' ? 'Escuchar la palabra y los dibujos' : kind === 'line' ? 'Escuchar la línea' : 'Escuchar la palabra',
 talk,
-say: st.right ? { gn: 'Iporãite!', es: '«' + target.gn + '»: ' + (/[.!?…]$/.test(target.es) ? target.es : target.es + '.') } : wrong.length ? { gn: "Eha'ã jey", es: 'Probá otra vez.' } : { gn: 'Nde katupyry!', es: '¡Sos capaz!' },
-bubble: { on: st.said && !st.voiced && !finished && !st.right, text: target.gn },
+say: st.right ? (kind === 'rhyme' ? { gn: C.VOICE.good, es: '«' + rh.cue.gn + '» y «' + target.gn + '» terminan igual.' }
+: kind === 'line' ? { gn: C.VOICE.good, es: stop(target.es.charAt(0).toUpperCase() + target.es.slice(1)) }
+: { gn: 'Iporãite!', es: '«' + target.gn + '»: ' + stop(target.es) })
+: wrong.length ? { gn: "Eha'ã jey", es: 'Probá otra vez.' } : { gn: 'Nde katupyry!', es: '¡Sos capaz!' },
+bubble: { on: st.said && !st.voiced && !finished && !st.right, text: rh ? rh.cue.gn : target.gn },
 pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 bigStar: C.puffyD(95, 98, 78),
 rays,

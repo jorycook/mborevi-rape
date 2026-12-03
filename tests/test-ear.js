@@ -16,7 +16,10 @@
    YesNo never names the wish for it. And no speaker looks live on a word or page that has no clip at all, on any
    night, track and game that can be opened there (also one kept from before), with the voice on: Meet, the story and
    the catch game cross it out, labelled «Sin voz todavía», the others leave it out or never ask it by ear; on a slow
-   line a clip still on its way keeps its speaker live. Fails on a round that asks a word with no clip, on a round to
+   line a clip still on its way keeps its speaker live. 2.º grado's unit 6 is played on a sound that plays and ends:
+   its rhyme game by ear (simulated) and with the voice off (the cue, then each card named, or every word written and
+   nothing named), and its big star on every track (a rhyme heard, the cards named; a line read, or heard by a word's
+   turns where it has a clip; no picture twice). Fails on a round that asks a word with no clip, on a round to
    read where a word could be heard, on a game with no round at all, on a big star that does not mix as it should, on
    an order game that does not deal, say or end as it should, on a request for permission asked without its wish, and
    on a speaker that looks live with nothing to play (or crossed out with a clip on its way). */
@@ -83,6 +86,20 @@ function checkMix(c, app, s, track) {
   });
   const pics = qs.map((w) => w.picKey);
   if (new Set(pics).size !== pics.length) bad(s, track, 'check', 'the same picture twice in one attempt: ' + pics.join(', '));
+  /* a text's questions (the rhyme, the lines): every picture they show is shown once in the attempt, never asked again
+     nor shown by another of them; by ear only words, and lines, that can be heard */
+  const texts = qs.filter((w) => w.kind === 'rhyme' || w.kind === 'line');
+  if (texts.length) {
+    const shown = pics.concat(...texts.map((w) => (w.kind === 'rhyme' ? [w.rhyme.cue].concat(w.rhyme.others) : w.line.foils).map((x) => x.picKey)));
+    if (new Set(shown).size !== shown.length) bad(s, track, 'check', 'a picture a text\'s question shows comes twice: ' + shown.join(', '));
+    texts.forEach((w) => {
+      const words = w.kind === 'rhyme' ? [w.rhyme.cue, w.rhyme.right].concat(w.rhyme.others) : [w.line.right].concat(w.line.foils);
+      if (w.kind === 'rhyme') words.forEach((x) => { if (!heard(x.gn)) bad(s, track, 'check', 'the rhyme shows «' + x.gn + '», which has no clip to be named with'); });
+      if (w.kind === 'line' && oral && !window.__tpVoiced[w.line.key]) bad(s, track, 'check', 'asks about the line «' + w.line.gn + '» by ear, which has no clip');
+      const right = w.kind === 'rhyme' ? w.rhyme.right : w.line.right;
+      if (!w.gn || !w.picKey || w.picKey !== right.picKey || w.gn !== right.gn) bad(s, track, 'check', 'a ' + w.kind + ' question whose word or picture is not its answer\'s');
+    });
+  }
   if (qs.length > ROUNDS) bad(s, track, 'check', qs.length + ' questions');
   if (review.length > want) bad(s, track, 'check', review.length + ' questions brought back, more than ' + want);
   if (review.length < want && new Set(pool.map((w) => w.picKey)).size >= want + ROUNDS) bad(s, track, 'check', 'only ' + review.length + ' of ' + want + ' questions brought back, though the earlier units have enough');
@@ -657,6 +674,187 @@ let crossed = 0;
   if (!crossed) problems.push('no key without a clip met: the check found nothing to check');
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words');
+/* 2.º grado unit 6, its songs, rhymes and tongue twisters, as the boards deal it: on a sound that plays every clip of
+   the index, 600 ms each and to its end (the time moving on to each timer as it comes due), and with the voice off.
+   - The rhyme game (Pick) by ear (simulated: the unit played by ear, as 1.º grado's first unit is): every word of a
+     round has a clip, the cue's word is not written, and as the round opens the cue plays, then each card is named,
+     left to right, its border lit while its name plays and its word still hidden; the right card plays the cue and
+     the word found again. With the voice off: every card's word written from the start, nothing named, the speaker
+     crossed out, and a tap on it writes the cue in Mborevi'i's bubble.
+   - The big star (Check) on every track, over a few attempts: its questions mixed as checkMix says, a rhyme heard on
+     every track (the cue, then the three cards named), its words written with the voice off and nothing named; a line
+     question read where its line has no clip (today, every line), and with line clips (simulated) heard or read by a
+     word's turns (Guarani at home reads; the others hear the first, third and fifth questions), read with the voice
+     off; the line heard plays the line, then its question when that has a clip. */
+let rhymes = 0, texts6 = 0;
+{
+  const S = window.tpSound, was = { has: S.has, coming: S.coming, play: S.play, ms: S.ms, at: S.at, over: S.over, stop: S.stop, halt: S.halt, unlock: S.unlock };
+  const timeWas = global.setTimeout;
+  let queue = [], seq = 0, cur = null, played = [];
+  global.setTimeout = (fn, ms) => { queue.push({ fn, at: now + (ms || 0), n: seq++ }); return seq; };
+  /* the timers due by then, in the order they come due */
+  const run = (ms) => { const until = now + ms; for (let k = 0; k < 20000 && queue.length; k++) { queue.sort((a, b) => a.at - b.at || a.n - b.n); if (queue[0].at > until) break; const t = queue.shift(); now = Math.max(now, t.at); t.fn(); } now = Math.max(now, until); };
+  const reset = () => { queue = []; cur = null; played = []; };
+  S.has = (k) => S.synthetic() && (!!window.__tpVoiced[k] || /^u:/.test(k));
+  S.coming = () => false; S.ms = () => 600; S.unlock = () => true; S.halt = () => {};
+  S.play = (k) => { if (!S.has(k)) return false; played.push(k); cur = { k, t: now }; return true; };
+  S.at = () => (cur ? Math.min(now - cur.t, 600) : -1);
+  S.over = () => (cur && now - cur.t >= 600 ? now - cur.t - 600 : -1);
+  S.stop = () => { cur = null; };
+  const W = (gn) => 'w:' + C.fold(gn);
+  const n1 = C.session('g2u06n1'), sc = C.session('g2u06c'), list = C.sessions('g2');
+  const atOf = (id) => list.findIndex((x) => x.id === id);
+  const u6 = C.unit('g2', 6);
+  for (const [ear, quiet] of [[true, false], [false, true], [true, true]]) {
+    if (ear) u6.ear = true;
+    for (const track of ['L1', 'L2', 'BI']) {
+      for (let k = 0; k < 3; k++) {
+        reset();
+        window.__tpSalt = 'rhyme' + k;
+        const s = C.session('g2u06n1');
+        const where = 'rhyme' + (ear ? ' by ear' : '') + (quiet ? ', voice off' : '');
+        if (C.isOral(s, track) !== ear) { bad(s, track, where, 'the night is ' + (ear ? 'not ' : '') + 'played by ear'); continue; }
+        const st = Object.assign(C.sample('g2', track, atOf(n1.id)), { cur: n1.id, game: 'rhyme' });
+        if (quiet) st.voice = false;
+        const c = new B.Pick({ app: C.view(st), act });
+        /* as React does: drawn, then mounted; each new round drawn, then updated (what plays by itself is set off then) */
+        const draw = () => { const x = c.renderVals(); c.componentDidUpdate(); return x; };
+        let v = c.renderVals();
+        c.componentDidMount();
+        for (let r = 0; r < 6 && !v.finished; r++) {
+          rhymes++;
+          const R = c.roundsList[r];
+          const cards = v.options.map((o) => o.key);
+          const words = [R.cue].concat(R.options);
+          words.forEach((w) => { if (!heard(w.gn)) bad(s, track, where, 'round ' + (r + 1) + ' shows «' + w.gn + '», which has no clip to be named with'); });
+          if (v.cue.wordOn === ear) bad(s, track, where, 'round ' + (r + 1) + ': the cue\'s word is ' + (ear ? '' : 'not ') + 'written');
+          if (quiet) {
+            /* the voice off: every word written, nothing named, the speaker crossed out and writing the cue */
+            run(4000);
+            v = c.renderVals();
+            if (v.options.some((o) => !o.wordOn || o.head + o.tail !== R.options[cards.indexOf(o.key)].gn)) bad(s, track, where, 'round ' + (r + 1) + ': a card\'s word is not written');
+            if (played.some((x) => /^w:/.test(x)) || v.options.some((o) => o.naming)) bad(s, track, where, 'round ' + (r + 1) + ': named ' + played.join(', '));
+            if (v.wave.mute !== 1 || v.listenAria !== 'Voz apagada: mostrar la palabra escrita') bad(s, track, where, 'the speaker is not crossed out: ' + v.listenAria);
+            v.listen(); v = c.renderVals();
+            if (!v.bubble.on || v.bubble.text !== R.cue.gn) bad(s, track, where, 'a tap on the crossed-out speaker writes «' + (v.bubble.on ? v.bubble.text : '') + '», not «' + R.cue.gn + '»');
+          } else {
+            /* the cue, then each card named left to right, its border lit while its name plays, its word hidden */
+            const lit = [];
+            for (let t = 0; t < 120 && played.length < cards.length + 1; t++) { run(50); v = c.renderVals(); v.options.forEach((o, j) => { if (o.naming && lit[lit.length - 1] !== j) lit.push(j); }); if (v.options.some((o) => o.wordOn)) { bad(s, track, where, 'round ' + (r + 1) + ': a card\'s word shows while the cards are named'); break; } }
+            run(1200); v = c.renderVals();
+            const want = words.map((w) => W(w.gn));
+            if (played.join() !== want.join() || lit.join() !== cards.map((x, j) => j).join()) bad(s, track, where, 'round ' + (r + 1) + ': played ' + played.join(', ') + ' (borders ' + lit.join(',') + '), not the cue then each card in order: ' + want.join(', '));
+            if (v.options.some((o) => o.naming || o.wordOn)) bad(s, track, where, 'round ' + (r + 1) + ': after the naming a border is still lit, or a word shows');
+          }
+          /* the right card: the cue and the word found heard again (with the voice on), then the next round */
+          played.length = 0;
+          now += 1000;
+          v.options[R.options.findIndex((o) => o.right)].pick();
+          run(2500);
+          if (!quiet && played.slice(0, 2).join() !== [W(R.cue.gn), W(R.right.gn)].join()) bad(s, track, where, 'round ' + (r + 1) + ': the right card plays ' + played.join(', ') + ', not the cue and the word found');
+          if (quiet && played.some((x) => /^w:/.test(x))) bad(s, track, where, 'round ' + (r + 1) + ': the voice off, the right card plays ' + played.join(', '));
+          played.length = 0;
+          v = draw();
+        }
+        if (!v.finished) bad(s, track, where, 'not finished after its rounds');
+        c.componentWillUnmount();
+      }
+    }
+    delete u6.ear;
+  }
+  /* a card whose clip cannot play when its name comes (its file failed): its word shows written on it as its turn
+     comes, the others stay hidden; and Back while the cards are named stops the word that plays and names nothing
+     more */
+  {
+    reset();
+    window.__tpSalt = 'rhyme-held';
+    const s = C.session('g2u06n1');
+    const c = new B.Pick({ app: C.view(Object.assign(C.sample('g2', 'L2', atOf(n1.id)), { cur: n1.id, game: 'rhyme' })), act });
+    let v = c.renderVals();
+    c.componentDidMount();
+    const held = W(c.roundsList[0].options[0].gn), has = S.has;
+    S.has = (k) => k !== held && has(k);
+    run(5000);
+    v = c.renderVals();
+    if (!v.options[0].wordOn || v.options.slice(1).some((o) => o.wordOn) || played.includes(held)) bad(s, 'L2', 'rhyme', 'a card whose clip cannot play: words shown ' + v.options.map((o) => o.wordOn).join(', ') + ', played ' + played.join(', '));
+    S.has = has;
+    /* the speaker tapped: the cue, then the cards named; Back as the first card's name plays */
+    v.listen();
+    run(1300);
+    v = c.renderVals();
+    const before = played.length, sounding = cur;
+    c.leave();
+    c.componentWillUnmount();
+    run(5000);
+    if (!sounding || cur || played.length !== before) bad(s, 'L2', 'rhyme', 'Back while the cards are named: ' + (sounding ? (cur ? 'the word plays on' : '') : 'nothing was playing') + (played.length !== before ? ', then ' + played.slice(before).join(', ') : ''));
+    rhymes++;
+  }
+  /* the big star of unit 6 */
+  /* the clips the lines (and the questions that have Guarani) will have, simulated in the index */
+  const lineKeys = C.sessions('g2').filter((x) => x.unit === 6 && C.textOf(x)).flatMap((x) => C.textLines(x).map((l) => W(l.gn)).concat((C.textOf(x).asks || []).filter((a) => a.gn).map((a) => W(a.gn))));
+  for (const lines of [false, true]) {
+    const voicedWas = window.__tpVoiced;
+    if (lines) { window.__tpVoiced = Object.assign({}, voicedWas); lineKeys.forEach((k) => { window.__tpVoiced[k] = 1; }); }
+    for (const quiet of [false, true]) {
+      for (const track of ['L1', 'L2', 'BI']) {
+        for (let k = 0; k < 4; k++) {
+          reset();
+          window.__tpSalt = 'big' + k;
+          const where = 'check' + (lines ? ' (line clips simulated)' : '') + (quiet ? ', voice off' : '');
+          const st = Object.assign(C.sample('g2', track, atOf(sc.id)), { cur: sc.id, game: null });
+          if (quiet) st.voice = false;
+          const app = C.view(st);
+          const c = new B.Check({ app, act });
+          const draw = () => { const x = c.renderVals(); c.componentDidUpdate(); return x; };
+          let v = c.renderVals();
+          c.componentDidMount();
+          checkMix(c, app, sc, track);
+          const qs = c.qList;
+          if (!qs.some((q) => q.kind === 'rhyme') || qs.filter((q) => q.kind === 'line').length !== 2) bad(sc, track, where, 'asks ' + qs.map((q) => q.kind || 'word').join(', ') + ': not a rhyme and two lines');
+          for (let r = 0; r < qs.length && !v.finished; r++) {
+            texts6++;
+            const q = qs[r];
+            const at = (x) => 'question ' + (r + 1) + ' (' + (q.kind || 'word') + ' «' + q.gn + '»): ' + x;
+            played.length = 0;
+            run(4000);
+            v = c.renderVals();
+            if (q.kind === 'rhyme') {
+              const cards = v.options.map((o) => o.key);
+              const want = [W(q.rhyme.cue.gn)].concat(v.options.map((o, j) => W(c.qList[r].cards[j].gn)));
+              if (!v.rhymeMode || v.listenMode || v.readMode || !v.cue.wordOn || v.cue.aria !== 'Palabra: ' + q.rhyme.cue.gn + ' (' + q.rhyme.cue.es + ')') bad(sc, track, where, at('not the cue on its tile, written under it'));
+              if (v.two.es !== C.TEXT_UI.rhymeAsk.es || v.two.gn !== C.TEXT_UI.rhymeAsk.gn) bad(sc, track, where, at('asks «' + v.two.gn + '» «' + v.two.es + '»'));
+              if (quiet && (played.some((x) => /^w:/.test(x)) || v.options.some((o) => !o.wordOn) || v.wave.mute !== 1)) bad(sc, track, where, at('the voice off: played ' + played.join(', ') + ', cards written ' + v.options.map((o) => o.wordOn).join(',')));
+              if (!quiet && (played.join() !== want.join() || v.options.some((o) => o.wordOn))) bad(sc, track, where, at('played ' + played.join(', ') + ', not the cue then the cards ' + cards.join(', ') + (v.options.some((o) => o.wordOn) ? ' (a card\'s word shows)' : '')));
+            } else if (q.kind === 'line') {
+              const clip = !!window.__tpVoiced[q.line.key];
+              const hear = !quiet && clip && track !== 'L1' && r % 2 === 0;
+              if (v.listenMode !== hear || v.lineRead !== !hear || v.rhymeMode || v.readMode) bad(sc, track, where, at((hear ? 'not heard' : 'not read') + ': listen ' + v.listenMode + ', written ' + v.lineRead));
+              if (v.lineRead && v.line.gn !== C.norm(q.line.gn)) bad(sc, track, where, at('writes «' + v.line.gn + '»'));
+              if (v.two.gn !== q.line.ask.gn || v.two.es !== q.line.ask.es) bad(sc, track, where, at('asks «' + v.two.gn + '» «' + v.two.es + '»'));
+              const want = hear ? [q.line.key].concat(q.line.ask.key && window.__tpVoiced[q.line.ask.key] ? [q.line.ask.key] : []) : [];
+              if (played.filter((x) => /^w:/.test(x)).join() !== want.join()) bad(sc, track, where, at('played ' + played.join(', ') + ', not ' + (want.join(', ') || 'nothing')));
+              if (hear && v.listenAria !== 'Escuchar la línea') bad(sc, track, where, at('the speaker is «' + v.listenAria + '»'));
+            }
+            played.length = 0;
+            now += 1000;
+            v.options.forEach((o) => o.pick());
+            run(3000);
+            v = draw();
+          }
+          if (!v.finished) bad(sc, track, where, 'not finished after its questions');
+          c.componentWillUnmount();
+        }
+      }
+    }
+    window.__tpVoiced = voicedWas;
+  }
+  reset();
+  global.setTimeout = timeWas;
+  Object.assign(S, was);
+  window.__tpSalt = '';
+  if (!rhymes || !texts6) problems.push('unit 6: nothing played (' + rhymes + ' rhyme rounds, ' + texts6 + ' big-star questions)');
+}
+
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

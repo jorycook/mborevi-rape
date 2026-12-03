@@ -90,12 +90,43 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-size: 16px; font-weight: 800; line-height: 22px">{{ ask.gn }}</div><div style="font-size: 14px; font-weight: 700; line-height: 19px; color: #5C4E86">{{ ask.es }}</div></div>
 </sc-if>
 </sc-if>
+<sc-if value="{{ rhymeMode }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-start; justify-content: center; gap: 22px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 96px">
+<div role="img" aria-label="{{ cue.aria }}" style="width: 96px; height: 96px; box-sizing: border-box; border-radius: 24px; background: #FFFFFF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="80" height="80" aria-hidden="true">
+<path d="{{ cue.pic.f0.d }}" fill="{{ cue.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ cue.pic.rule }}"/>
+<path d="{{ cue.pic.f1.d }}" fill="{{ cue.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.f2.d }}" fill="{{ cue.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.f3.d }}" fill="{{ cue.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.f4.d }}" fill="{{ cue.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.f5.d }}" fill="{{ cue.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ cue.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ cue.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ cue.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ cue.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ cue.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<sc-if value="{{ cue.wordOn }}" hint-placeholder-val="{{ true }}">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.1; text-align: center; white-space: nowrap">{{ cue.head }}<span style="border-radius: 5px; background: {{ cue.tailBg }}">{{ cue.tail }}</span></div>
+</sc-if>
+</div>
+<div style="position: relative; width: 96px; height: 96px; flex-shrink: 0">
+<sc-if value="{{ wave.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -10px; border-radius: 58px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="position: relative; width: 96px; height: 96px; border-radius: 48px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
+</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-size: 16px; font-weight: 800; line-height: 22px">{{ ask.gn }}</div><div style="font-size: 14px; font-weight: 700; line-height: 19px; color: #5C4E86">{{ ask.es }}</div></div>
+</sc-if>
 </div>
 
 <div style="position: relative; margin-top: 16px; display: grid; grid-template-columns: repeat({{ cols }}, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
 <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
 <button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: {{ o.h }}; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
 <sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
+<sc-if value="{{ o.naming }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -3px; border-radius: 24px; border: 4px solid #FFD34E; pointer-events: none"></div></sc-if>
 <svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
 <path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -108,7 +139,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ o.pic.ink }}" fill="#2A1B3D"/>
 <path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div style="font-size: 13px; font-weight: 800; line-height: 1.1; text-align: center; min-height: 15px">{{ o.label }}</div>
+<div style="font-size: 13px; font-weight: 800; line-height: 1.1; text-align: center; min-height: 15px">{{ o.label }}<sc-if value="{{ o.wordOn }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.wordSize }}; white-space: nowrap">{{ o.head }}<span style="border-radius: 5px; background: {{ o.tailBg }}">{{ o.tail }}</span></span></sc-if></div>
 </button>
 </sc-for>
 </div>
@@ -175,18 +206,34 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    pictures as here, those that are not scenes first, so that the open door always comes with the closed one
    (tpCourse.placeOptions). A screen reader hears each scene said in Spanish (sobre, debajo de, dentro de, al lado de,
    cerca de, lejos de), and a scene tapped shows where under it.
-   On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1. */
+   The rhyme game (2.º grado unit 6, the poem's night; the MEC's «rimas»: the ear goes to the end of the word) is a mode
+   of this one too: four rounds (tpCourse.rhymeRounds: the poem's two pairs, then two pairs of words met before, a new
+   deal at every play), each a word heard, its picture shown on a tile beside the speaker with the word written under
+   it (every 2.º grado track reads; by ear it is not written), and the picture whose word ends the same to find among
+   two cards in the first round, three after. As a round opens the word plays, then Mborevi'i names the cards one by
+   one, left to right, each card's border lit while its name plays (tpCourse.listenSeq); a tap answers at any time and
+   stops the naming. A card's word stays hidden while its name can be heard, and shows once the card is tapped: with
+   the voice off (nothing is named, the speaker is crossed out and writes the word in his bubble), or for a card with
+   no clip, every word shows from the start. Right: the chime of a pair, the card's word shows and the last syllable of
+   both words is marked alike, «Iporãite!» with «ype» y «mbujape» terminan igual, and both words are heard again; the
+   next round once they have been. Not yet: as in the other rounds (the word again; two misses, the right card
+   rings). Back stops the naming.
+   On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1; or the step a
+   test or a screenshot asks for (tpCourse.sampleOf), such as the rhyme game. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { r: 0, wrong: [], right: false, said: false, voiced: false, oops: false, first: 0, finished: false };
+this.state = { r: 0, wrong: [], right: false, said: false, voiced: false, oops: false, first: 0, finished: false, naming: -1, written: [] };
 this.timers = [];
 /* mixed into every seed: a new game at every play, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
 this.misses = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
-componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+/* the rhyme game's naming stops (and its word with it, and the names still to come), when a card is tapped or the
+   game is left */
+hush() { this.listN = (this.listN || 0) + 1; if (this.seq && this.seq.stop) this.seq.stop(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -212,6 +259,194 @@ const st = this.state;
 if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.right && !st.wrong.length && !st.finished) listen();
 }), 450));
 }
+/* The rhyme game's words heard one after another (tpCourse.listenSeq): the word of the round (the cue) and then, 300
+   ms after it ends, the cards named 250 ms apart, each card's border lit while its name plays (names: each card's word
+   with its place among the cards); or, once the round is answered, the cue and the word found, 250 ms apart (then:
+   heard right after the cue, with no border). While a word plays Mborevi'i talks and the speaker shows it; one that
+   cannot play (no clip yet, its file late) shows written: the cue in his bubble, a card's word on its card. Only for
+   the round it was asked in (id) and while nothing newer was asked: a tap stops it all (hush). */
+hear(id, cue, names, then) {
+const C = window.tpCourse;
+this.hush();
+const mine = this.listN;
+const say = (list, done) => C.listenSeq(this, list.map((x) => ({ key: 'w:' + C.fold(x.w.gn), gn: x.w.gn })), {
+gap: 250,
+onItem: (i, how) => {
+if (this.gone || this.roundId !== id || this.listN !== mine) return;
+const k = list[i].k;
+if (how === 'end') { this.setState({ said: false, voiced: false, naming: -1 }); return; }
+const now = this.state;
+this.setState({
+said: how === 'playing' || (k < 0 && how === 'written'), voiced: how === 'playing', naming: k,
+written: how === 'written' && k >= 0 && now.written.indexOf(k) < 0 ? now.written.concat([k]) : now.written
+});
+},
+onEnd: (over) => {
+if (this.gone || this.roundId !== id || this.listN !== mine) return;
+this.setState({ said: false, voiced: false, naming: -1 });
+if (over && done) done();
+}
+});
+say([{ w: cue, k: -1 }].concat(then ? [{ w: then, k: -1 }] : []), names && names.length ? () => {
+this.timers.push(setTimeout(() => {
+const now = this.state;
+if (!this.gone && this.roundId === id && this.listN === mine && !now.right && !now.finished) say(names);
+}, 300));
+} : null);
+}
+/* The rhyme game (2.º grado unit 6): the rounds of tpCourse.rhymeRounds, the word heard (the cue) on its tile beside
+   the speaker, the cards to choose from, and what Mborevi'i says; the same screen as the other modes, its holes all
+   filled */
+rhymeVals(app, s) {
+const C = window.tpCourse;
+const S = window.tpSound;
+const act = this.props.act;
+const st = this.state;
+const track = app.track || 'L2';
+const rounds = this.roundsOf(s, track);
+const n = rounds.length;
+const r = Math.min(st.r, Math.max(0, n - 1));
+const none = C.word({ gn: '', es: '', pic: '' });
+const R = rounds[r] || { cue: none, right: none, options: [] };
+const finished = st.finished || n === 0;
+const again = !!(s && ((app.done || {})[s.id] || {}).rhyme);
+this.endLine = again ? C.VOICE.good : C.VOICE.star;
+const G = C.GAMES.rhyme;
+/* the voice off: nothing is named, every word is written, the speaker writes the cue in Mborevi'i's bubble */
+const quiet = app.voice === false;
+/* by ear (a child who does not read yet; not 2.º grado, whose every track reads) the cue is heard, not written */
+const oral = C.isOral(s, track);
+const key = (w) => 'w:' + C.fold(w.gn);
+const id = finished ? '' : s.id + ':' + r;
+const named = R.options.map((o, k) => ({ w: o, k }));
+/* the speaker: the cue and then the cards named (once the round is answered, the cue and the word found), or with the
+   voice off the cue written in his bubble */
+const listen = () => {
+if (!id) return;
+this.heardIn = id;
+if (quiet) { C.listen(this, key(R.cue)); return; }
+if (this.state.right) this.hear(id, R.cue, null, R.right);
+else this.hear(id, R.cue, named);
+};
+this.roundId = id;
+this.roundHeard = !quiet;
+this.listenNow = listen;
+const wrong = st.wrong;
+const hint = wrong.length >= 2 && !st.right && !finished;
+const two = R.options.length === 2;
+const deal = 'tp-deal-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
+/* the end two words share: the word in two parts, its last syllable apart (y + pe, mbuja + pe), marked alike on the
+   cue and on the word found once the round is answered */
+const split = (w) => {
+const cs = C.chars(w.gn), syl = w.syl && w.syl.length ? w.syl : [w.gn];
+const end = C.chars(C.norm(syl[syl.length - 1]));
+const at = cs.length - end.length;
+if (!end.length || at < 0 || cs.slice(at).join('').toLowerCase() !== end.join('').toLowerCase()) return { head: w.gn, tail: '' };
+return { head: cs.slice(0, at).join(''), tail: cs.slice(at).join('') };
+};
+const MARK = '#FFD34E';
+const options = R.options.map((o, k) => {
+const bad = wrong.indexOf(k) >= 0;
+const good = st.right && o.right;
+/* a card's word shows once it is tapped, and from the start with the voice off or with no clip to name it, and from
+   the moment its name could not play (shown written instead) */
+const on = quiet || !C.voiced(o) || bad || good || st.written.indexOf(k) >= 0;
+const part = split(o);
+return {
+pic: o.pic, key: o.picKey,
+size: two ? 108 : 84,
+h: two ? '156px' : '132px',
+label: '',
+aria: 'Dibujo: ' + o.es + (on ? ', ' + o.gn : ''),
+bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
+shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
+anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : deal + k * 70 + 'ms backwards',
+hint: hint && o.right,
+opacity: st.right && !o.right ? 0.55 : 1,
+off: st.right || bad ? 'true' : 'false',
+wordOn: on, head: part.head, tail: part.tail, tailBg: good ? MARK : 'transparent',
+wordSize: two ? '20px' : C.chars(o.gn).length > 8 ? '16px' : '18px',
+/* the card whose name plays now: its border lit (still: no motion) */
+naming: st.naming === k && !finished,
+/* a tap answers at any time and stops the naming; one after the right answer, or on a card already tried, does
+   nothing */
+pick: () => {
+const now = this.state;
+if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
+this.hush();
+this.heardIn = id;
+if (o.right) {
+this.beep('pair');
+this.setState({ right: true, oops: false, said: false, voiced: false, naming: -1, first: now.first + (now.wrong.length ? 0 : 1) });
+/* both words heard again, the cue then the word found; the next round once they have been (1.6 s at least) */
+if (!quiet) this.hear(id, R.cue, null, R.right);
+const both = !quiet && S && S.has && S.ms && S.has(key(R.cue)) && S.has(key(R.right)) ? S.ms(key(R.cue)) + 250 + S.ms(key(R.right)) + 400 : 0;
+this.timers.push(setTimeout(() => {
+if (r + 1 < n) this.setState({ r: r + 1, wrong: [], right: false, said: false, voiced: false, oops: false, naming: -1, written: [] });
+else this.setState({ finished: true, right: false, said: false, voiced: false, oops: false, naming: -1 });
+}, Math.max(1600, both)));
+} else {
+this.beep('wrong');
+C.say(C.VOICE.again);
+const m = ++this.misses;
+this.setState({ wrong: now.wrong.concat([k]), oops: true, said: false, voiced: false, naming: -1 });
+/* surprised for a moment, then listening again; the cue again once «Eha'ã jey» has been said (with the voice off,
+   written in his bubble) */
+this.timers.push(setTimeout(() => { if (this.misses === m) this.setState({ oops: false }); }, 900));
+this.timers.push(setTimeout(() => {
+const later = this.state;
+if (this.misses !== m || later.r !== r || later.right || later.finished) return;
+if (quiet) C.listen(this, key(R.cue));
+else this.hear(id, R.cue, null, null);
+}, 1400));
+}
+}
+};
+});
+const cp = split(R.cue);
+const say = st.right
+? { gn: C.VOICE.good, es: '«' + R.cue.gn + '» y «' + R.right.gn + '» terminan igual.', ink: '#B8F0E0' }
+: wrong.length
+? { gn: C.VOICE.again, es: 'Probá otra vez.', ink: '#FFB98A' }
+: { gn: 'Ehendu', es: 'Escuchá: ¿qué dice Mborevi\'i?', ink: '#FFF7EC' };
+/* a word playing: the speaker rings and its bars move, and Mborevi'i talks */
+const talk = !!(st.said && st.voiced) && !finished;
+const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+const filled = finished ? n - 1 : r - 1;
+/* what the close button does, which the phone's Back does too: the naming stops; a game that is over keeps its star,
+   and so does one whose last answer is in while its end card is still to come */
+this.leave = () => { this.hush(); if (finished || (st.right && r + 1 >= n)) act.finish('rhyme'); else act.go('Tonight'); };
+return {
+field: C.starfield('pick', 390, 40, 760, 46, C.SKY_CLEAR),
+titleGn: G.gn, titleEs: G.es,
+dots: rounds.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
+dotsAria: 'Ronda ' + Math.min(r + 1, n) + ' de ' + n,
+playing: !finished, finished,
+listenMode: false, readMode: false, askOne: false, askTwo: false,
+rhymeMode: !finished,
+/* the word heard: its picture on a tile (a screen reader hears it said in Spanish), and the word written under it,
+   its last syllable marked once the word that ends the same is found */
+cue: { pic: R.cue.pic, aria: 'Palabra: ' + R.cue.gn + ' (' + R.cue.es + ')', wordOn: !oral, head: cp.head, tail: cp.tail, tailBg: st.right ? MARK : 'transparent' },
+cardMin: '168px',
+/* the question, in Guarani and Spanish (the Spanish alone while its Guarani is still to be written) */
+ask: { gn: C.TEXT_UI.rhymeAsk.gn, es: C.TEXT_UI.rhymeAsk.es },
+target: R.right, wordSize: '42px',
+options, listen, say,
+cols: two ? 2 : 3,
+wave: { on: talk, arcs: talk || quiet ? 0 : 1, bars: talk ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+listenAria: quiet ? 'Voz apagada: mostrar la palabra escrita' : 'Escuchar la palabra y los dibujos',
+talk,
+bubble: { on: st.said && !st.voiced && !finished && !st.right, text: R.cue.gn },
+pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
+scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
+fresh: !again,
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.' : '',
+doneRef: this.doneRef,
+bigStar: C.puffyD(32, 33.5, 28),
+close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
+done: (e) => { if (act) { e.preventDefault(); this.hush(); act.finish('rhyme'); } }
+};
+}
 /* the rounds of this play: the night's words in a new order; by ear only those that can be heard, one per picture */
 wordsOf(s, mode, oral) {
 const C = window.tpCourse;
@@ -230,9 +465,19 @@ this.wordsKey = key;
 this.wordsList = list;
 return list;
 }
+/* the rounds of the rhyme game for this play: the same on every track, a new deal at every play (the salt) */
+roundsOf(s, track) {
+const C = window.tpCourse;
+const key = (s ? s.id : '') + '|' + track + '|' + (this.salt || '');
+if (this.roundsKey !== key) { this.roundsKey = key; this.roundsList = s ? C.rhymeRounds(s, track, this.salt || '') : []; }
+return this.roundsList;
+}
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
 if (!this.sample) { const st = C.sample('g1', 'L2', C.sessions('g1').findIndex((x) => x.id === 'g1u07n1')); st.cur = 'g1u07n1'; st.done.g1u07n1 = { meet: 1 }; st.game = 'pick'; this.sample = C.view(st); }
 return this.sample;
 }
@@ -243,6 +488,7 @@ const act = this.props.act;
 const app = this.view();
 const s = app.step;
 const st = this.state;
+if (app.game === 'rhyme') return this.rhymeVals(app, s);
 const mode = app.game === 'read' ? 'read' : app.game === 'place' ? 'place' : 'pick';
 const place = mode === 'place';
 const G = C.GAMES[mode];
@@ -291,6 +537,8 @@ anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,
 hint: hint && isT,
 opacity: st.right && !isT ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
+/* the rhyme game's own (its word under the picture, the naming border): not in these modes */
+wordOn: false, head: '', tail: '', tailBg: 'transparent', wordSize: '18px', naming: false,
 /* a tap reads the round as it is when it comes: one after the right answer, or on a card already tried, does nothing */
 pick: () => {
 const now = this.state;
@@ -347,6 +595,8 @@ dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF
 dotsAria: 'Ronda ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 listenMode: !read, readMode: read,
+/* the rhyme game's prompt (the word's tile beside the speaker): not in these modes */
+rhymeMode: false, cue: { pic: C.pic(''), aria: '', wordOn: false, head: '', tail: '', tailBg: 'transparent' },
 /* what to do, under the title: Pick's own line, or the place game's in Guarani and Spanish (to hear, or the read
    game's line in a round to read) */
 askOne: !place, askTwo: place,
