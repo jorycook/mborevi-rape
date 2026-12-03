@@ -973,7 +973,8 @@ listenGn: 'Ehendu raẽ', listenEs: 'Escuchá primero',
 ear,
 earAnim: st.earNudge === rid ? 'tp-nudge 1.6s ease-in-out' : 'none',
 tempoOn: !song,
-tempo: song ? [] : tempos.map((t, k) => ({ gn: t.gn, es: t.es, star: !!st.stars[k], bg: k === r ? '#FFD34E' : '#3D2C66', ink: k === r ? '#2A1B3D' : '#FFF7EC', edge: k === r ? '#3B2418' : '#5A4690' })),
+/* the tempo row is a picture, not buttons: the tempo in play a yellow pill, the others plain text (a star once done) */
+tempo: song ? [] : tempos.map((t, k) => ({ gn: t.gn, es: t.es, star: !!st.stars[k], bg: k === r ? '#FFD34E' : 'transparent', ink: k === r ? '#2A1B3D' : st.stars[k] ? '#FFF7EC' : '#CFC6FF', edge: k === r ? '#3B2418' : 'transparent' })),
 tempoAria: song ? '' : 'Velocidad: ' + tempos[r].es.toLowerCase() + ', ' + (r + 1) + ' de ' + tempos.length,
 micTop: song ? '22px' : '14px',
 /* the microphone bounces once the model has played to its end, as in the say game, and as the child's next greeting

@@ -280,6 +280,10 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   check('twister: a screen reader hears each line in Guarani, then «, trabalenguas»', x.beat.rows.every((r, i) => r.sr === C.norm(lines[i].gn) && r.srEs === ', trabalenguas'));
   check('twister: the Spanish of both lines', x.beat.esOn && x.beat.es === lines.map((l) => l.es).join(' '));
   check('twister: the tempo row', x.beat.tempoOn && x.beat.tempo.length === 3 && x.beat.tempoAria === 'Velocidad: despacio, 1 de 3' && x.beat.tempo.every((t, k) => t.gn === C.TEXT_UI.tempo[k].gn && t.es === C.TEXT_UI.tempo[k].es && !t.star), x.beat.tempo);
+  /* V24: the tempo row is a picture, not buttons: only the tempo in play is a pill (yellow, with its edge); the others
+     are plain text */
+  const pills = (y) => y.beat.tempo.map((t) => (t.bg === 'transparent' && t.edge === 'transparent' ? 'text' : t.bg === '#FFD34E' && t.edge === '#3B2418' ? 'pill' : t.bg + '/' + t.edge));
+  check('twister: only the tempo in play looks like a pill, the others are plain text', same(pills(x), ['pill', 'text', 'text']), pills(x));
   check('twister: three rounds', x.dots.length === 3 && x.dotsAria === 'Ronda 1 de 3');
   check('twister: the microphone and its hint, no clip yet', x.beat.aria === 'Decilo con las luces' && x.beat.gn === 'Ere!' && x.beat.hint === 'Tocá el micrófono: 3, 2, 1… y decilo con las luces. Sin voz todavía: un grande lo lee primero.', x.beat.hint);
   check('twister: no clip can play, «Ehendu raẽ» is not there and «Upéi» works at once', x.beat.ear.vis === 'hidden' && x.ear.vis === 'hidden' && x.fwdOff === 'false');
@@ -355,6 +359,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     check('twister: round ' + (r + 1) + ': the run at its tempo', S.tunes().length === n + 1 && same(S.tunes()[n][1], C.beats(lines, tp).ticks));
     run(C.beats(lines, tp).total + 200);
     check('twister: round ' + (r + 1) + ': its star', v(c).beat.tempo[r].star && v(c).beat.hint === ['¡Lo dijiste despacio!', '¡Lo dijiste rápido!', '¡Lo dijiste más rápido!'][r]);
+    check('twister: round ' + (r + 1) + ': the pill moves to its tempo, the tempos done keep their star as plain text', same(pills(v(c)), [0, 1, 2].map((k) => (k === r ? 'pill' : 'text'))) && v(c).beat.tempo.every((t, k) => !!t.star === (k <= r)), pills(v(c)));
   }
   check('twister: each tempo faster than the one before', Ps[0] > Ps[1] && Ps[1] > Ps[2], Ps);
   v(c).forward(E); run(500);
