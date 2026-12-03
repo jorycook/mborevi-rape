@@ -917,11 +917,14 @@
     for (var i = cs.length - 1; i >= 0; i--) if (vowel(cs[i])) return (cs[i].normalize ? cs[i].normalize('NFD') : cs[i]).charAt(0).toLowerCase();
     return '';
   };
-  /* the consonants that begin the word, up to its first vowel: 'mb' for mbujape, 'h' for haiha, '' for ype */
+  /* how the word begins: the consonants up to its first vowel ('mb' for mbujape, 'h' for haiha), or for a word that
+     begins with a vowel, that vowel, its tilde or nasal mark set aside ('a' for apyka and aranduka, 'y' for ype, 'o'
+     for óga), so that the wrong cards beside aranduka begin with a- as those beside mbujape begin with mb- */
   C.onset = function (w) {
     var first = w && w.syl && w.syl.length ? w.syl[0] : (w && w.gn) || '';
     var cs = C.chars(C.fold(first)), out = '';
     for (var i = 0; i < cs.length && !vowel(cs[i]); i++) out += cs[i];
+    if (!out && cs.length) return (cs[0].normalize ? cs[0].normalize('NFD') : cs[0]).charAt(0).toLowerCase();
     return out;
   };
   /* a word as screens use it, once (a word already made keeps its picture key) */
@@ -952,8 +955,8 @@
      never the cue's or the right word's text or picture, nor a picture in exclude (already shown), nor a word that ends
      in the cue's vowel (a nasal vowel counts as its plain one: no near rhyme), nor one that holds either word or is
      held in it, nor a look-alike of the cue, of the right word or of another card chosen, and never a picture twice.
-     First the words met that begin like the right one (its onset: mb- beside mbujape), so that the start of a word
-     tells nothing; then tonight's words; then the grade's earlier ones (the bands of C.distractors); the nights to come
+     First the words met that begin like the right one (its onset: mb- beside mbujape, a- beside aranduka), so that the
+     start of a word tells nothing; then tonight's words; then the grade's earlier ones (the bands of C.distractors); the nights to come
      only if still short. s: the night (the session) the rhyme is asked on. */
   C.rhymeFoils = function (cue, right, s, n, seed, exclude) {
     if (!s) return [];
@@ -989,9 +992,11 @@
   /* The rounds of the rhyme game (Pick's rhyme mode), C.RHYME_ROUNDS of them, a new deal for each salt and the same
      on every track (it is heard on all of them): first the poem's pairs, then pairs of the bank chosen by the seed;
      with fewer pairs that can be heard than rounds, the pairs come back with their other word as the cue. Round 1 has
-     one wrong card beside the right one, the others two. Each round { cue, right, options, taught }: cue, the word
-     heard (and written: every 2.º grado track reads); right, its partner; options, the right word and the wrong cards
-     in a new order, each with right true or false; taught, a pair of the poem. Only pairs whose words can be heard. */
+     one wrong card beside the right one, the others two, never with a picture an earlier round of the play showed (so
+     one picture never shows under two names in a play: the glass is «y» or «Hay'use», never both). Each round { cue,
+     right, options, taught }: cue, the word heard (and written: every 2.º grado track reads); right, its partner;
+     options, the right word and the wrong cards in a new order, each with right true or false; taught, a pair of the
+     poem. Only pairs whose words can be heard. */
   C.rhymeRounds = function (s, track, salt) {
     if (!s || !s.data) return [];
     var pairs = C.rhymePairs(s, true);
@@ -1000,16 +1005,17 @@
     var r = C.rng(seed + 'c');
     var plan = C.shuffle(pairs.filter(function (p) { return p.taught; }), seed + 't')
       .concat(C.shuffle(pairs.filter(function (p) { return !p.taught; }), seed + 'b'));
-    var flips = [], rounds = [];
+    var flips = [], rounds = [], shown = {};
     for (var k = 0; k < C.RHYME_ROUNDS; k++) {
       var again = k >= plan.length;
       var p = again ? plan[(k - plan.length) % plan.length] : plan[k];
       var flip = again ? !flips[k - plan.length] : r() < 0.5;
       flips.push(flip);
       var cue = flip ? p.b : p.a, right = flip ? p.a : p.b;
-      var foils = C.rhymeFoils(cue, right, s, k === 0 ? 1 : 2, seed + 'f' + k, null);
+      var foils = C.rhymeFoils(cue, right, s, k === 0 ? 1 : 2, seed + 'f' + k, shown);
       var options = C.shuffle([right].concat(foils), seed + 'o' + k).map(function (x) { return Object.assign({}, x, { right: x === right }); });
       rounds.push({ cue: cue, right: right, options: options, taught: p.taught });
+      [cue, right].concat(foils).forEach(function (x) { shown[x.picKey] = 1; });
     }
     return rounds;
   };
