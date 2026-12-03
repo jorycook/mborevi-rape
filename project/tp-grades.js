@@ -282,8 +282,8 @@ window.__tpRenamed = {};
          (panambi with its first syllables, pa·na·mbi), but for purahéi, new: pu·ra·héi, its stressed é keeping the i
          after it in its syllable (Galeano Olivera's vowel groups). Night 2's text has an alternate tongue twister
          (alt) with its own question (altAsks), should a line's clip be held. Night 3's question has four animals to
-         choose among, of which the big star deals two not yet shown in the attempt: its rhyme question, asked first,
-         often shows ype, panambi or mbarakaja, and ka'i, which is not in the poem, keeps two to deal. */
+         choose among, of which the big star deals two not yet shown in the attempt: its rhyme question, made before
+         the line questions, often shows ype, panambi or mbarakaja; ka'i, which is not in the poem, keeps two to deal. */
       { n: 6, gn: 'Purahéi ha kũjererã', es: 'Canciones, rimas y trabalenguas', nights: [
         lyric({ gn: 'Ype ha panambi', es: 'El pato y la mariposa',
           words: [w('ype', 'pato', 'ype', ['y', 'pe']), w('mbujape', 'pan', 'mbujape', ['mbu', 'ja', 'pe']), w('panambi', 'mariposa', 'panambi', ['pa', 'na', 'mbi']), w('nambi', 'oreja', 'nambi', ['na', 'mbi'])],
