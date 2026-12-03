@@ -1,5 +1,5 @@
 {
- "about": "How the Guarani of 2.º grado, unit 6 («Purahéi ha kũjererã», Canciones, rimas y trabalenguas) was written: two independent drafts (a 2.º grado teacher's angle: the MEC documents and the words the child already knows; a children's poet's angle: sound, rhyme by ear, rhythm and natural forms), a merge, four independent checks of every string (spelling, syllables and the stress notation «sy»; meaning, grammar and truth; usage, register and attestation; sound, rhyme and rhythm), a settle step that applied them, and two re-checks of what each later step changed («rechecks»: what was changed, then the verdict of one combined lens). These checks are not a Guarani speaker's approval: what is still open is in «final.doubts» and in MEC.md («Still open, for a Guarani teacher»). «final» is the unit as it is in project/tp-grades.js and in the game strings of project/tp-course.js (GAMES, C.TEXT_UI), string for string (tests/test-texts.js compares them), but for these: there, the new picture is keyed without «new:» (purahéi), and tools/art/pics.js draws it from the «newPic» brief; a line's who «none» and cloze -1, and a card's empty syl, are left out; the rhyme bank is night 1's, as pairs of cards; the kickers' Spanish is stored in mixed case (Poesía, Trabalenguas, Canción), which the boards show in capitals; the child's chip in the song keeps the app's Spanish for the child's part, «Tu parte», where «final» glosses nde «Vos»; and night 2's text also has altAsks, the question that goes with the alternate lines («Mba'épa ombojy?» · «¿Qué cocinan?», with the answer and the choices of the question it replaces), which «final» gives in the alternate's note, not in a field of its own. The notes, doubts and changes are in this record only. The checking runs' own files (their scripts, their outputs) are named by their file names: they were the checking run's scratch files, not kept.",
+ "about": "How the Guarani of 2.º grado, unit 6 («Purahéi ha kũjererã», Canciones, rimas y trabalenguas) was written: two independent drafts (a 2.º grado teacher's angle: the MEC documents and the words the child already knows; a children's poet's angle: sound, rhyme by ear, rhythm and natural forms), a merge, four independent checks of every string (spelling, syllables and the stress notation «sy»; meaning, grammar and truth; usage, register and attestation; sound, rhyme and rhythm), a settle step that applied them, and two re-checks of what each later step changed («rechecks»: what was changed, then the verdict of one combined lens). These checks are not a Guarani speaker's approval: what is still open is in «final.doubts» and in MEC.md («Still open, for a Guarani teacher»). «final» is the unit as it is in project/tp-grades.js and in the game strings of project/tp-course.js (GAMES, C.TEXT_UI), string for string (tests/test-texts.js compares them), but for these: there, the new picture is keyed without «new:» (purahéi), and tools/art/pics.js draws it from the «newPic» brief; a line's who «none» and cloze -1, and a card's empty syl, are left out; the rhyme bank is night 1's, as pairs of cards; the kickers' Spanish is stored in mixed case (Poesía, Trabalenguas, Canción), which the boards show in capitals; the child's chip in the song keeps the app's Spanish for the child's part, «Tu parte», where «final» glosses nde «Vos»; and night 2's text also has altAsks, the question that goes with the alternate lines («Mba'épa ombojy?» · «¿Qué cocinan?», with the answer and the choices of the question it replaces), which «final» gives in the alternate's note, not in a field of its own. The notes, doubts and changes are in this record only. The checking runs' own files (their scripts, their outputs) are named by their file names: they were the checking run's scratch files, not kept. «voice» lists, dated, the voice clips made or replaced for the unit after «final»: on 2026-12-03, sa'yju's clip, cut from a phrase before this record was written, and the three clips that failed a re-check, from their MP3 and with the word as its end, of every word the rhyme game names aloud (its rhyme words, and every wrong card C.rhymeFoils can deal on night 1: 34 words, 63 clips in the sound files): apyka (heard «apyha»), avati («ava'i») and Jajotopáta («ñajotopáta»). Each entry says how the clip was made, what the recognizer heard in its MP3, its margins over the word heard wrong, and the clip it replaced, which the listening page keeps beside it as an alternate. «final» and its history are as they were.",
  "drafts": [
   {
    "unit": {
@@ -3854,6 +3854,207 @@
     }
    ],
    "general": "Verdict: ok, high confidence. ka'i is a clean fourth foil, and the change is both needed and enough. I reproduced the failure with the three foils and the fix with four, both on the project's own test and in a 600-attempt simulation, on a copy of u6/pick holding the job's full unit 6 data. Nothing in the repository was edited. None of the notes below is a fix.\n\n(1) The job's spec gave night 3's foils as «from kuarahy, ype, mbarakaja, panambi», and ka'i is outside that list. The departure is deliberate, made for the engine, and recorded in «changes». The lead should accept it as such. The design's own rule («right and foils are words with pictures, and none is a look-alike of another») is met. Taking a foil from an earlier unit matches night 2's foils (mandi'o, avati, pakova, from unit 2).\n\n(2) All four foils are animals, so the star is always the only non-animal card. This was already true of round 1's three-foil set. The question can therefore be answered by category as well as from the line. That is acceptable for the big star: Check.dc.html calls it «a celebration, not an exam», and the line names the star. If the team wants a sky distractor, arai ('nube') is the clean one: 600/600 in the same simulation and not in any look-alike group. But arai is taught only in Preescolar, by ear, and its clip is only in tp-sound-pre.js. ka'i is taught in 1.º grado on every track and in 2.º grado unit 1, and its clip is already in tp-sound-g2.js, so it is the sturdier known word.\n\n(3) mbarakaja shares mb- and the stressed -ja with mbyja; they are the rhyme bank's own pair. Line-question cards are never named, so this only catches a child who half-remembers «mb…ja». That is a fair listening distractor, not a defect.\n\n(4) The job says the foils have clips in tp-sound-g2.js «once panambi is copied». That is true, but it does not matter for this question. C.lineQuestion checks only that a foil has a picture, and Check never names line cards. The panambi copy is still needed for night 1.\n\n(5) Wording nit in the kuarahy note. Planning guide week 17, printed p. 145, «Sol: concepto», shows «el cielo, las estrellas, los planetas y el sol» and asks the class to «establecer el concepto». It never says in words that the sun is a star. The note should say a child «may have learnt» it, as an inference. Keeping kuarahy out still stands, on the yellow-star reading of line 1.\n\n(6) The numbers in the note: «276 of 600» is the earlier lens's simulation, which reproduces exactly. On the job's full data with my salts I get 264/600. Either way the line question is lost in more than half of the attempts without a fourth foil, and the test fails all 15 attempts."
+  }
+ ],
+ "voice": [
+  {
+   "date": "2026-12-03",
+   "key": "w:sa'yju",
+   "word": "sa'yju",
+   "es": "amarillo",
+   "role": "rhyme word: the rhyme bank's third pair (sa'yju / mbeju); also Preescolar's colour word",
+   "files": [
+    "tp-sound-g2.js",
+    "tp-sound-pre.js"
+   ],
+   "sha1": "4d81136ae9",
+   "ms": 779,
+   "made": "Cut from a phrase, for unit 6, before this record (recorded here, K7): none of 128 takes of the word alone (several rates, seeds and noise settings, pauses, the spelling «sa'yjú») was heard right, its last syllable heard «du», «tu», «hu» or another, while «mbyja sa'yju» is said right. The clip is a take of «mbyja sa'yju» (the voice as make_sound.py sets it, rate 0.92 × 1.06, seed 539900288) from where the s of sa'yju starts (at 435 ms of the trimmed phrase: from the loudest point of the s's noise, in the frames the recognizer's alignment gives the s, back to where the sound above 4 kHz no longer outweighs the sound below 1 kHz), faded in over 10 ms, then trimmed, padded and made an MP3 as make_sound.py makes a take.",
+   "heard": "sa'yju",
+   "margins": {
+    "sa'yu": 10.69,
+    "sa'yru": 11.4,
+    "sa'yhu": 11.7,
+    "sa'yñu": 11.89,
+    "sa'ylu": 11.95,
+    "sa'yvu": 13.09,
+    "sa'y'u": 13.43,
+    "sa'ydu": 14.66
+   },
+   "first": "s",
+   "pre": {
+    "hsa'yju": 5.16
+   },
+   "passes": [
+    "the cut's own run: «sa'yju», judge passes with end sa'yju, score 0",
+    "recheck.py --run (two threads): «sa'yju», passes",
+    "recheck.py --run (one thread): «sa'yju», passes",
+    "this stage's re-check of the installed MP3: «sa'yju», passes with its end"
+   ],
+   "firm": "heard «sa'yju» exactly with 30 ms more silence before it (over sa'ydu +16.09), at peak 0.7 (+12.54), with its MP3 encoded a second time («saʼyju», +10.26) and as an MP3 at 64 kbps (+13.54), from the 16-bit wave kept of the cut",
+   "pair": "sa'yju / mbeju: kept",
+   "before": {
+    "heard": "sa'ydu",
+    "margins": {
+     "sa'ydu": -9.97
+    },
+    "sha1": "268459bcb8",
+    "ms": 905,
+    "page": "w:sa'yju#3",
+    "note": "the clip of every grade before, take 3 of the word's first re-take run; on the listening page as take 3 of 12, among the other takes of that run"
+   },
+   "listener": "No person has listened to it yet: only the recognizer has. One person should listen to it on the listening page, Preescolar's colour word included; if nobody can before shipping, it ships, since the clip before was heard «sa'ydu»."
+  },
+  {
+   "date": "2026-12-03",
+   "key": "w:apyka",
+   "word": "apyka",
+   "es": "silla",
+   "role": "rhyme word: the rhyme bank's fourth pair (apyka / aranduka); also 1.º grado's chair",
+   "files": [
+    "tp-sound-g1.js",
+    "tp-sound-g2.js"
+   ],
+   "sha1": "0837352d82",
+   "ms": 956,
+   "found": "heard «apyha» from its MP3 («apyha» fits the sound better by 8.65): judge passes it without an end (one letter of five), and fails it with the word as its end",
+   "made": "make_sound.py --takes 24 --mp3 --exact on the item {grade, key, text, kind word, es, end: the word} (each take judged by its MP3; the takes stop at the first heard exactly, with its end): its take 11 (rate 0.7905, seed 670271809, the pause first) is the first heard exactly; the takes before it were heard «hapyha», «apy'a», «apyha», «hapyha», «apyha», «apyha», «apy'a», «apy'a», «apyha», «apyha».",
+   "heard": "apyka",
+   "margins": {
+    "apya": 7.8,
+    "apy'a": 10.63,
+    "apyha": 10.9,
+    "apyga": 11.68,
+    "apysa": 12.03,
+    "apypa": 12.63,
+    "apyra": 12.66,
+    "apyta": 12.91
+   },
+   "first": "a",
+   "pre": {
+    "hapyka": 6.33
+   },
+   "passes": [
+    "the run (its MP3): «apyka»",
+    "recheck.py --run --pick (two threads): «apyka», ok True",
+    "one thread: «apyka»"
+   ],
+   "firm": "from the installed MP3 decoded and encoded again: 30 ms more silence before it «apyka» +10.37, peak 0.7 «apyka» +10.98, encoded twice «apyka» +11.10, at 64 kbps «apyka» +10.90 (over «apyha»)",
+   "pair": "apyka / aranduka: kept",
+   "before": {
+    "heard": "apyha",
+    "margins": {
+     "apyha": -8.65
+    },
+    "sha1": "1588cfbed1",
+    "ms": 782,
+    "page": "w:apyka#antes",
+    "note": "the clip of every grade before; on the listening page beside the new one, as an alternate"
+   },
+   "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced."
+  },
+  {
+   "date": "2026-12-03",
+   "key": "w:avati",
+   "word": "avati",
+   "es": "maíz",
+   "role": "a wrong card the rhyme game names aloud: in 2778 of 9000 plays of night 1 as the engine deals them now, and in 4362 once a vowel-initial word's onset is its vowel (V12), as the a- card beside apyka and aranduka; also 1.º and 2.º grado's maize",
+   "files": [
+    "tp-sound-g1.js",
+    "tp-sound-g2.js"
+   ],
+   "sha1": "ea8dedec07",
+   "ms": 854,
+   "found": "heard «ava'i» from its MP3 («ava'i» fits better by 11.04): passes without an end, fails with it",
+   "made": "make_sound.py --takes 24 --mp3 --exact on the item {grade, key, text, kind word, es, end: the word} (each take judged by its MP3; the takes stop at the first heard exactly, with its end): its take 6 (rate 0.9010, seed 2037347921, the pause first) was the first heard exactly, after «ava'i», «abaʼi», «avaʼi», «pe avapi» and «he'avati», and passes the bar (over «ava'i» +6.57), but its start is not firm: heard «h'avati» or «hy'avati» after 30 ms more silence or a second encoding (nothing before the a by only +1.01). Of 96 takes of the schedule (the same takes, made again byte for byte) only it and take 53 pass the bar, neither firm: the voice says the word alone «ava'i», «aba'i», «ala'i», and after the pause it says the t, with a syllable or a breath before the a («he'avati», «hehavati»). So, as sa'yju's clip was cut from a phrase, the clip is take 71 of the same schedule (rate 0.7905, seed 3673732023, the pause first; its own samples heard «havati»), cut where the a starts: at the quietest 10 ms between the last frame of the letter before the a and the a's first frame in the recognizer's alignment (199 ms into the take), faded in over 10 ms, then trimmed, padded and made an MP3 as make_sound.py makes a take. 22 cuts of the pause takes heard «…avati» (of 48 pause takes) were tried: 3 pass the bar, and this one alone stays exact under every small change.",
+   "heard": "avati",
+   "margins": {
+    "avadi": 2.99,
+    "avapi": 3.13,
+    "ava'i": 3.69,
+    "avabi": 4.07,
+    "avami": 4.75,
+    "avahi": 5.32,
+    "avai": 5.39,
+    "avagi": 5.89
+   },
+   "first": "a",
+   "pre": {
+    "iavati": 1.82
+   },
+   "passes": [
+    "the cut's own measure: «avati», judge passes with end avati, score 0",
+    "recheck.py --run (two threads): «avati», ok True",
+    "recheck.py --run (one thread): «avati», ok True"
+   ],
+   "firm": "30 ms more silence before: «avati», +2.94; peak 0.7: «avati», +4.12; MP3 encoded twice: «avati», +3.00; MP3 at 64 kbps: «avati», +4.55",
+   "pair": "none: a wrong card, not a rhyme pair",
+   "before": {
+    "heard": "avaʼi",
+    "margins": {
+     "ava'i": -11.04
+    },
+    "sha1": "db0347d9ea",
+    "ms": 764,
+    "page": "w:avati#antes",
+    "note": "the clip of every grade before; on the listening page beside the new one, as an alternate"
+   },
+   "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced.",
+   "alternate": {
+    "page": "w:avati#6",
+    "sha1": "b152f77cc8",
+    "note": "the --exact run's take 6, whole: heard «avati», over «ava'i» +6.57, on the listening page as an alternate, should a listener prefer it"
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "key": "w:jajotopáta",
+   "word": "Jajotopáta",
+   "es": "¡Nos vemos!",
+   "role": "a wrong card C.rhymeFoils deals when pictures are left out: in 19 of 2470 of the big star's rhyme questions, and in 195 of 3000 plays once the game's later rounds leave out the pictures shown before (V16); in no play as the engine deals them now. Also Preescolar's, 1.º and 2.º grado's «¡Nos vemos!»",
+   "files": [
+    "tp-sound-g1.js",
+    "tp-sound-g2.js",
+    "tp-sound-pre.js"
+   ],
+   "sha1": "58a516190b",
+   "ms": 1125,
+   "found": "heard «ñajotopáta» from its MP3 («ñajotopáta» fits better by 9.87): passes without an end (one letter of ten), fails with it",
+   "made": "make_sound.py --takes 24 --mp3 --exact on the item {grade, key, text, kind word, es, end: the word} (each take judged by its MP3; the takes stop at the first heard exactly, with its end): its take 7 (rate 0.8500, seed 1747917789) is the first heard exactly; the takes before it were heard «ñajotopáta», «ñajotopãta», «ñajotopáta», «ygayotopa a», «rajotopáha», «yrajotopaha».",
+   "heard": "jajotopáta",
+   "margins": {
+    "ñajotopáta": 4.92,
+    "jajotopaa": 15.4,
+    "jajotopara": 17.24,
+    "jajotopaha": 17.45,
+    "jajotopapa": 18.49,
+    "jajotopava": 18.86,
+    "jajotopanta": 18.86,
+    "jajotopaka": 19.19,
+    "jajotopada": 19.35
+   },
+   "first": "j",
+   "pre": {
+    "ajajotopáta": 8.64
+   },
+   "passes": [
+    "the run (its MP3): «jajotopáta»",
+    "recheck.py --run --pick (two threads): «jajotopáta», ok True",
+    "one thread: «jajotopáta»"
+   ],
+   "firm": "from the take's own wave: 30 ms more silence before: «jajotopáta», +5.25; peak 0.7: «jajotopáta», +5.42; MP3 encoded twice: «jajotopáta», +5.10; MP3 at 64 kbps: «jajotopáta», +4.00 (over «ñajotopáta»); from the installed MP3 decoded and encoded again, one of the four is heard «jajotopãta» (30 ms more silence before it), the others exactly",
+   "pair": "none: a wrong card, not a rhyme pair",
+   "before": {
+    "heard": "ñajotopáta",
+    "margins": {
+     "ñajotopáta": -9.87
+    },
+    "sha1": "b03cc6b515",
+    "ms": 1095,
+    "page": "w:jajotopáta#antes",
+    "note": "the clip of every grade before; on the listening page beside the new one, as an alternate"
+   },
+   "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced."
   }
  ]
 }
