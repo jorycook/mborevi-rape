@@ -1,6 +1,8 @@
 // Renders every board twice, with the design canvas's runtime (project/X.dc.html, which loads project/support.js; only
 // present locally) and with this repo's runtime (runtime/board.html?b=X.dc.html), and writes both screenshots plus a
 // pixel diff report (tools/render/parity_diff.py). Usage: node tools/render/parity.js [Board.dc.html ...]
+// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6: each board showing that step
+// (window.__tpSample: tpCourse.sampleOf, with 2.º grado's voice file), after the same taps on both runtimes (U6 below).
 // Needs a server on 8766 at the repository root: python3 -m http.server 8766 (or BASE=http://127.0.0.1:<port>/)
 // Exits with code 1 when a board throws on this repo's runtime (the report keeps each error).
 const { chromium } = require('playwright');
@@ -11,12 +13,52 @@ const canvas = JSON.parse(fs.readFileSync(S + '/project/canvas.json', 'utf8'));
 const only = process.argv.slice(2);
 const OUT = S + '/render/parity/';
 fs.mkdirSync(OUT, { recursive: true });
+/* 2.º grado's unit 6 on the boards that show it: [board, the step asked for (window.__tpSample), what is done there in
+   order]. A name is a screenshot (Board.name); 'next' taps «Upéi»; 'card' taps the text card of the night's first
+   game, after its words; 'answer' answers the round or the question shown (each card in turn, until the next one
+   comes: a board on its own deals the same on both runtimes); 'say' says a line into the microphone (two taps) */
+const U6 = [
+  ['Pick.dc.html', { id: 'g2u06n1', game: 'rhyme', track: 'L2' }, ['rhyme', 'answer', 'rhyme-2']],
+  ['Pick.dc.html', { id: 'g2u06n1', game: 'rhyme', track: 'BI', voice: false }, ['rhyme-off']],
+  ['Say.dc.html', { id: 'g2u06n1', game: 'say', track: 'L2' }, ['next', 'cloze', 'say', 'cloze-in']],
+  ['Say.dc.html', { id: 'g2u06n2', game: 'twister', track: 'L1', voice: false }, ['twister-off', 'next', 'next', 'next', 'twister-end']],
+  ['Say.dc.html', { id: 'g2u06n3', game: 'song', track: 'BI' }, ['song', 'next', 'song-2', 'next', 'song-3', 'next', 'song-end']],
+  ['Meet.dc.html', { id: 'g2u06n1', track: 'L2' }, ['card', 'poem']],
+  ['Meet.dc.html', { id: 'g2u06n2', track: 'L1', voice: false }, ['card', 'twister-off']],
+  ['Meet.dc.html', { id: 'g2u06n3', track: 'BI' }, ['card', 'song', 'next', 'song-end']],
+  ['Check.dc.html', { id: 'g2u06c', track: 'L2' }, ['u6-1', 'answer', 'u6-2', 'answer', 'u6-3', 'answer', 'u6-4', 'answer', 'u6-5']]
+];
+/* where a round or a question is: the label of the dots in the header («Ronda 2 de 4», «Pregunta 3 de 5») */
+const AT = "[...document.querySelectorAll('[role=img][aria-label^=\"Ronda \"], [role=img][aria-label^=\"Pregunta \"]')].map((e) => e.getAttribute('aria-label')).join('|')";
+async function act(p, step, errors) {
+  /* what can be tapped: not a button turned off (aria-disabled) */
+  const enabled = (sel) => p.locator(sel.split(', ').map((x) => x + ':not([aria-disabled="true"])').join(', '));
+  const tap = async (sel) => { await enabled(sel).first().click({ timeout: 3000 }); await p.waitForTimeout(700); };
+  try {
+    if (step === 'next') await tap('a:has-text("Upéi"), button:has-text("Upéi")');
+    else if (step === 'card') {
+      for (let k = 0; k < 9 && !(await p.locator('button[aria-labelledby]').count()); k++) await tap('button:has-text("Upéi")');
+    } else if (step === 'say') { await tap('button[aria-label="Empezar a decirlo"]'); await tap('button[aria-label="Terminé de decirlo"]'); }
+    else if (step === 'answer') {
+      /* each card in turn: a wrong one turns off and the others stay; the right one turns them all off until the next
+         round or question comes */
+      const was = await p.evaluate(AT);
+      for (let k = 0; k < 4; k++) {
+        await enabled('button[aria-label^="Dibujo:"]').first().click({ timeout: 3000 });
+        await p.waitForTimeout(400);
+        const left = await enabled('button[aria-label^="Dibujo:"]').count();
+        if (await p.waitForFunction(AT + ' !== ' + JSON.stringify(was), null, { timeout: left ? 300 : 6000 }).then(() => true, () => false)) break;
+      }
+      await p.waitForTimeout(700);
+    }
+  } catch (e) { errors.push(step + ': ' + String(e).split('\n')[0].slice(0, 160)); }
+}
 (async () => {
   const b = await chromium.launch();
   const report = [];
-  for (const name of canvas.order) {
-    if (only.length && !only.includes(name)) continue;
-    const fr = canvas.boards[name];
+  /* a board rendered on both runtimes: steps (screenshot names, or what is done before them; a plain board has one
+     screenshot, its own sample) */
+  const both = async (name, fr, sample, steps) => {
     const shots = {};
     for (const [kind, url] of [['canvas', 'project/' + name], ['ours', 'runtime/board.html?b=' + name]]) {
       const p = await b.newPage({ viewport: { width: fr.w, height: fr.h }, deviceScaleFactor: 1 });
@@ -24,19 +66,33 @@ fs.mkdirSync(OUT, { recursive: true });
       const errors = [];
       p.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
       p.on('console', (m) => { if (m.type() === 'error' && !/Expected (moveto|number)|attribute d:|attribute (viewBox|width|height|transform|cx|cy|r|opacity)/.test(m.text())) errors.push(m.text().slice(0, 200)); });
+      if (sample) await p.addInitScript((s) => { window.__tpSample = JSON.parse(s); }, JSON.stringify(sample));
       await p.goto(require('./url.js').BASE + url, { waitUntil: 'networkidle' });
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(1600);
-      const file = OUT + name.replace('.dc.html', '') + '.' + kind + '.png';
-      await p.screenshot({ path: file });
-      shots[kind] = { file, errors, error: await p.evaluate(() => document.body.getAttribute('data-error')) };
+      for (const step of steps || ['']) {
+        if (['next', 'card', 'say', 'answer'].includes(step)) { await act(p, step, errors); continue; }
+        const file = OUT + name.replace('.dc.html', '') + (step ? '.' + step : '') + '.' + kind + '.png';
+        await p.screenshot({ path: file });
+        (shots[step] = shots[step] || {})[kind] = { file, errors };
+      }
+      const error = await p.evaluate(() => document.body.getAttribute('data-error'));
+      Object.values(shots).forEach((x) => { if (x[kind]) x[kind].error = error; });
       await p.close();
     }
-    report.push({ name, w: fr.w, h: fr.h, canvas: shots.canvas, ours: shots.ours });
+    Object.entries(shots).forEach(([step, x]) => report.push({ name: name + (step ? ' ' + step : ''), w: fr.w, h: fr.h, canvas: x.canvas, ours: x.ours }));
+  };
+  for (const name of canvas.order) {
+    if (only.length && !only.includes(name)) continue;
+    await both(name, canvas.boards[name]);
+  }
+  for (const [name, sample, steps] of U6) {
+    if (only.length && !only.includes(name)) continue;
+    await both(name, canvas.boards[name], sample, steps);
   }
   fs.writeFileSync(OUT + 'report.json', JSON.stringify(report, null, 1));
   await b.close();
   const broken = report.filter((r) => r.ours.errors.length || r.ours.error);
-  console.log(report.length + ' boards rendered both ways' + (broken.length ? '; errors on our runtime: ' + broken.map((r) => r.name).join(', ') : ''));
+  console.log(report.length + ' screens rendered both ways' + (broken.length ? '; errors on our runtime: ' + broken.map((r) => r.name).join(', ') : ''));
   process.exitCode = broken.length ? 1 : 0;
 })();

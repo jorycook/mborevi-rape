@@ -6,8 +6,12 @@
 // On every board on its own and every screen visited, two more checks: no star of the sky on a line of text (a dot by a
 // letter reads as one more mark; the path and the sky of grades, whose Milky Way carries its dust under their labels by
 // design, are left out), and no line Mborevi'i says covered by something drawn over it (his bubble).
+// Then 2.º grado's unit 6 (its poem, tongue twister and song), screen by screen as a child gets through them, in those
+// two windows and in one of the drawing's own size, with the voice on and off (each screen kept in render/overflow/);
+// besides the checks above, there: anything the screen clips, text under 12 px, a line of syllable chips on more than
+// two rows, a row of the text card whose Guarani takes more than two lines.
 // Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a line, a line
-// covered.
+// covered, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen not reached).
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -45,7 +49,7 @@ const MEASURE = `(() => {
   texts.sort((a, b) => a[0] - b[0]);
   const small = [...fr.querySelectorAll('a, button')].map((e) => { const r = e.getBoundingClientRect(); return { w: r.width / s, h: r.height / s, name: (e.getAttribute('aria-label') || e.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 28) }; })
     .filter((x) => x.w > 0 && Math.min(x.w, x.h) < 63.5).map((x) => Math.round(x.w) + 'x' + Math.round(x.h) + ' «' + x.name + '»');
-  return { s, text: texts.slice(0, 2).map((x) => x[0] + ' px (' + (x[0] * s).toFixed(1) + ' on screen) «' + x[1] + '»'), small };
+  return { s, text: texts.slice(0, 2).map((x) => x[0] + ' px (' + (x[0] * s).toFixed(1) + ' on screen) «' + x[1] + '»'), small, min: texts.length ? texts[0][0] : 0 };
 })()`;
 const alpha = `const alpha = (c) => { const a = /rgba?\\(([^)]*)\\)/.exec(c || ''); if (!a) return 0; const p = a[1].split(','); return p.length > 3 ? +p[3] : 1; };
   /* drawn over this point so that what is under it does not show: a box with a background, a filled shape, a picture */
@@ -95,6 +99,188 @@ const COVERED = `(() => { ${alpha}
   });
   return [...out];
 })()`;
+/* 2.º grado's unit 6: its new screens, from 2.º grado with units 1 to 5 lit (so that 2.º grado's voice file is the one
+   loaded), in each window and in one of the drawing's own size, as the boards are drawn on their own; each with the
+   voice on and off (+off). What a child gets through on each, by the screen's own buttons (the rhyme game's rounds,
+   the poem's hidden word then written in, a run of the tongue twister, Mborevi'i's turn in the song, each game's end
+   card, the first game's text card after the words, every question of the big star, the grade's last star on Shine) */
+const U6SIZES = [[360, 560], [390, 664], [390, 844]];
+/* where each of those screens is kept as it was measured, to be looked at */
+const SHOTS = S + '/render/overflow/';
+/* the logic of the board on screen, found in React's tree by a method of its own (Check's questions, Pick's roundsOf) */
+const BOARD = (method) => `(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
+  if (!k) return null; const stack = [el[k].stateNode.current]; const seen = new Set();
+  while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n);
+    const s = n.stateNode; if (s && s.state && typeof s[${JSON.stringify(method)}] === 'function') return s;
+    if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); }
+  return null; })()`;
+/* where the big star or the rhyme game is (its question or round, 'end' once over), and which of its cards is right */
+const ROUND = `(() => { const b = ${BOARD('questions')} || ${BOARD('roundsOf')}; return !b ? null : b.state.finished ? 'end' : b.state.r; })()`;
+const RIGHT = `(() => { const b = ${BOARD('questions')};
+  if (b) { const q = b.qList[Math.min(b.state.r, b.qList.length - 1)]; const right = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q;
+    return { at: (q.cards || []).findIndex((c) => c.picKey === right.picKey), kind: q.kind || (q.review ? 'review word' : 'word') }; }
+  const p = ${BOARD('roundsOf')}; const R = p && (p.roundsList || [])[p.state.r];
+  return R ? { at: R.options.findIndex((o) => o.right), kind: R.options.length + ' cards' } : { at: -1, kind: '' }; })()`;
+/* what the screen clips: anything visible past the padded content box of the screen's own root (the innermost box of
+   the drawing's whole size that hides what overflows it), in the drawing's px, as the boards on their own are measured */
+const CLIPPED = `(() => {
+  const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
+  const fb = fr.getBoundingClientRect();
+  let root = null;
+  for (const el of fr.querySelectorAll('div')) { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (Math.abs(r.width - fb.width) < 2 && Math.abs(r.height - fb.height) < 2 && (cs.overflow === 'hidden' || cs.overflowY === 'hidden')) root = el; }
+  if (!root) return ['no screen found'];
+  const rr = root.getBoundingClientRect(); const bottom = rr.bottom - parseFloat(getComputedStyle(root).paddingBottom) * s, right = rr.right;
+  const scrolls = [...root.querySelectorAll('*')].filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY));
+  const out = [];
+  root.querySelectorAll('*').forEach((el) => {
+    const b = el.getBoundingClientRect(); if (!b.width || !b.height) return;
+    const st = getComputedStyle(el);
+    if (st.visibility === 'hidden' || st.position === 'absolute' && st.pointerEvents === 'none') return;
+    if (el.closest('svg') && el.tagName !== 'svg') return;
+    if (scrolls.some((sc) => sc !== el && sc.contains(el))) return;
+    if (st.position === 'absolute' && b.width >= rr.width - 1 && b.height >= rr.height - 1) return;
+    const over = Math.max(b.bottom - bottom, b.right - right) / s;
+    if (over > 1) out.push(Math.round(over) + ' px past it: ' + el.tagName + ' «' + (el.innerText || el.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ').slice(0, 30) + '»');
+  });
+  return out.slice(0, 4);
+})()`;
+/* the rows a line takes: a line of syllable chips (the tongue twister's, the song's: two at most, as its card was
+   measured) and a row of the text card (the lámina: its Guarani on two lines at most) */
+const ROWS = `(() => {
+  const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
+  const count = (tops) => { tops.sort((a, b) => a - b); let n = 0, last = -1e9; tops.forEach((t) => { if (t - last > 8 * s) { n++; last = t; } }); return n; };
+  const out = [];
+  fr.querySelectorAll('[role=group] > [aria-hidden=true]').forEach((g) => {
+    const chips = [...g.querySelectorAll('span')].filter((x) => { const cs = getComputedStyle(x); return cs.position === 'relative' && cs.height === '32px'; });
+    const n = count(chips.map((x) => x.getBoundingClientRect().top));
+    if (n > 2) out.push('chips on ' + n + ' rows: «' + chips.map((x) => x.textContent).join('').slice(0, 30) + '»');
+  });
+  fr.querySelectorAll('button[aria-labelledby] span[lang=gn][id]').forEach((el) => {
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const n = count([...rg.getClientRects()].filter((q) => q.width > 1).map((q) => q.top));
+    if (n > 2) out.push('a row of the text card on ' + n + ' lines: «' + el.textContent.slice(0, 30) + '»');
+  });
+  return out;
+})()`;
+/* each new screen: its name, the step and the game it is opened on, and what a child does there (u: the helpers below) */
+const U6 = [
+  /* the rhyme game: its first round (two cards), a round answered (both words' last syllables marked alike), the next
+     round (three cards), its end */
+  ['Rhyme', 'g2u06n1', 'rhyme', async (u) => {
+    await u.look('round 1');
+    await u.answer(); await u.look('answered');
+    await u.round(); await u.look('round 2');
+    for (let k = 0; k < 4 && (await u.where()) !== 'end'; k++) { await u.answer(); await u.round(); }
+    await u.look('end');
+  }],
+  /* the poem in the speaking game: Mborevi'i's line, the child's line with its last word hidden (its picture and a
+     blank), the word written in once the microphone ends, the end card */
+  ['Say+cloze', 'g2u06n1', 'say', async (u) => {
+    await u.look('his line');
+    await u.next(); await u.look('hidden word');
+    await u.mic('Empezar a decirlo'); await u.mic('Terminé de decirlo'); await u.look('written in');
+    for (let k = 0; k < 4 && !(await u.finished()); k++) { await u.next(); if (await u.has('Empezar a decirlo')) { await u.mic('Empezar a decirlo'); await u.mic('Terminé de decirlo'); } }
+    await u.look('end');
+  }],
+  /* the tongue twister: its first round, a run under way (the count-in, then the groups lit), its end card */
+  ['Twister', 'g2u06n2', 'twister', async (u) => {
+    await u.look('round 1');
+    await u.mic('Decilo con las luces', 1600); await u.look('a run');
+    await u.mic('Parar');
+    for (let k = 0; k < 4 && !(await u.finished()); k++) await u.next();
+    await u.look('end');
+  }],
+  /* the song: the refrain's round, the call and response (Mborevi'i's turn: his line in his bubble while it has no clip
+     or the voice is off), the swapped round, its end card */
+  ['Song', 'g2u06n3', 'song', async (u) => {
+    await u.look('round 1');
+    await u.next(); await u.mic('Decí tu parte con las luces', 700); await u.look('his turn');
+    await u.mic('Parar');
+    await u.next(); await u.look('round 3');
+    for (let k = 0; k < 4 && !(await u.finished()); k++) await u.next();
+    await u.look('end');
+  }],
+  /* the night's first game: its text card (the lámina) after the words, then its end card */
+  ...[['Meet+poem', 'g2u06n1'], ['Meet+twister', 'g2u06n2'], ['Meet+song', 'g2u06n3']].map(([name, id]) => [name, id, 'meet', async (u) => {
+    for (let k = 0; k < 9 && !(await u.lamina()); k++) await u.next(500);
+    await u.look('text card');
+    await u.next(); await u.look('end');
+  }]),
+  /* the big star: each of its questions (the rhyme, a line of each other night's text, the words; its end is every big
+     star's) */
+  ['Check', 'g2u06c', null, async (u) => {
+    for (let k = 0; k < 6 && (await u.where()) !== 'end'; k++) { const kind = (await u.right()).kind; await u.look('question ' + (k + 1) + ', ' + kind); await u.answer(); await u.round(); }
+  }],
+  /* the grade's last star: every step of 2.º grado done, Shine's button opens the sky, and says why under it */
+  ['Shine+all', null, null, async (u) => { await u.allDone(); await u.look('the last star'); }]
+];
+/* the unit 6 pass (U6): in each window, from 2.º grado with units 1 to 5 lit, every screen with the voice on, then off */
+async function unit6(b) {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  for (const [w, h] of U6SIZES) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    const wait = (ms) => p.waitForTimeout(ms);
+    const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
+    const before = `const C = window.tpCourse; const st = C.sample('g2', 'L2', C.sessions('g2').findIndex((s) => s.unit === 6));`;
+    await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
+    await p.evaluate(`(() => { localStorage.clear(); ${before} st.home = 'g2'; C.store(st); })()`);
+    await p.reload({ waitUntil: 'networkidle' }); await wait(900);
+    await p.evaluate(() => { window.__tpSalt = ''; });
+    for (const off of [false, true]) {
+      await app(`a.act.save({ voice: ${!off} });`);
+      for (const [name, id, game, visit] of U6) {
+        const screen = name + (off ? '+off' : '');
+        let was = null;
+        const button = (label) => p.locator(`#frame button[aria-label="${label}"]`);
+        const u = {
+          look: async (what) => {
+            const m = await p.evaluate(MEASURE);
+            const stars = await p.evaluate(STARS);
+            const covered = await p.evaluate(COVERED);
+            const clipped = await p.evaluate(CLIPPED);
+            const rows = await p.evaluate(ROWS);
+            const tiny = m.min && m.min < 12 ? 1 : 0;
+            await p.screenshot({ path: SHOTS + `${w}x${h}-${screen}-${what}.png`.replace(/[^\w.+-]+/g, '-') });
+            problems += m.small.length + stars.length + covered.length + clipped.length + rows.length + tiny;
+            console.log(`${w}x${h} ${(screen + ' · ' + what).padEnd(34)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
+              (tiny ? ' | text under 12 px' : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : '') + (rows.length ? ' | ' + rows.join(', ') : '') +
+              (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : ''));
+          },
+          /* «Upéi» (a link in the games, a button in the first game) */
+          next: async (ms) => { await p.locator('#frame a:has-text("Upéi"), #frame button:has-text("Upéi")').first().click(); await wait(ms || 700); },
+          mic: async (label, ms) => { await button(label).first().click(); await wait(ms || 500); },
+          has: async (label) => (await button(label).count()) > 0,
+          finished: async () => (await p.locator('#frame a:has-text("Jaha!"), #frame button:has-text("Jaha!")').count()) > 0,
+          lamina: async () => (await p.locator('#frame button[aria-labelledby]').count()) > 0,
+          where: () => p.evaluate(ROUND),
+          right: () => p.evaluate(RIGHT),
+          /* the right card tapped, then the next question or round waited for (the right answer's words first) */
+          answer: async () => {
+            const r = await p.evaluate(RIGHT);
+            if (r.at < 0) throw new Error('no right card found');
+            was = await p.evaluate(ROUND);
+            await p.locator('#frame button[aria-label^="Dibujo:"]').nth(r.at).click(); await wait(450);
+          },
+          round: async () => { await p.waitForFunction(`(${ROUND}) !== ${JSON.stringify(was)}`, null, { timeout: 9000 }); await wait(800); },
+          allDone: async () => {
+            await app(`const C = window.tpCourse; const all = C.sample('g2', 'L2', C.sessions('g2').length); a.act.save({ done: all.done, checks: all.checks }); a.act.go('Shine');`);
+            await wait(1500);
+          }
+        };
+        if (id) { await app(`a.act.open(${JSON.stringify(id)}, ${JSON.stringify(game)});`); await wait(900); }
+        try { await visit(u); } catch (e) { problems++; console.log(`${w}x${h} ${screen}: stopped: ${String(e).split('\n')[0].slice(0, 160)}`); }
+        /* back on the path, with units 1 to 5 lit again (the last star lit them all) */
+        await app(`${before} a.act.save({ done: st.done, checks: st.checks }); a.act.go('Main');`); await wait(600);
+      }
+    }
+    if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
+    await ctx.close();
+  }
+}
 let problems = 0;
 (async () => {
   const b = await chromium.launch();
@@ -161,6 +347,7 @@ let problems = 0;
       }
       await ctx.close();
     }
+    await unit6(b);
   }
   await b.close();
   console.log(problems ? problems + ' problems' : 'no problems');
