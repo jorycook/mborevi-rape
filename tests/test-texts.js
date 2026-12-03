@@ -13,13 +13,15 @@
    stresses each with three pickups at most, 6 to 8 syllables, mbyja in every line, a greeting the app teaches in the
    first and the third). The rhymes and the rhyme bank end the same (tpCourse.rhymeTail) and their words have pictures,
    clips, and the glosses where the app teaches them; the big star's questions about a line, and those that go with the
-   alternate lines, have pictures and no look-alikes. Then the engine: tpCourse.textParts on every line; tpCourse.beats
-   (every stressed syllable on a beat, no other syllable on one, the lights one after the other, the count-in, the held
-   and rest beats, the run's length, a song line four beats); tpCourse.tempo (its floors, its factors: Guarani at home
-   ends faster than the voice, Guarani as a second language as fast); the rhyme game's rounds and wrong cards over many
-   plays (every rule), the big star's rhyme question and line questions; tpCourse.listenSeq on a sound stub (order,
-   gaps, a written slot with the voice off or no clip, the wait for a clip on its way, stop and cancel); the games of
-   the unit, and gamesFor's fallbacks; tpCourse.sampleOf; tpCourse.gradeReady. Fails (exit code 1) on any problem. */
+   alternate lines, have pictures and no look-alikes. 2.º grado's unit 6 and its games' strings are the settled ones,
+   string for string (docs/g2-unit6-check.json, «final»). Then the engine: tpCourse.textParts on every line;
+   tpCourse.beats (every stressed syllable on a beat, no other syllable on one, the lights one after the other, the
+   count-in, the held and rest beats, the run's length, a song line four beats); tpCourse.tempo (its floors, its
+   factors: Guarani at home ends faster than the voice, Guarani as a second language as fast); the rhyme game's rounds
+   and wrong cards over many plays (every rule), the big star's rhyme question and line questions; tpCourse.listenSeq on
+   a sound stub (order, gaps, a written slot with the voice off or no clip, the wait for a clip on its way, stop and
+   cancel); the games of the unit, and gamesFor's fallbacks; tpCourse.sampleOf; tpCourse.gradeReady. Fails (exit code 1)
+   on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -242,6 +244,51 @@ nights.forEach((s) => {
     if (!elsewhere.length) bad('«' + w.gn + '» of unit 6 is no card the app teaches elsewhere');
     else if (!elsewhere.some((x) => x.es === w.es && (x.pic || x.gn) === (w.pic || w.gn) && (!x.syl || !w.syl || x.syl.join('·') === w.syl.join('·')))) bad('«' + w.gn + '» of unit 6 («' + w.es + '», ' + w.pic + ') is not as the app teaches it elsewhere');
   });
+}
+
+/* ---------- 2.º grado unit 6 is the settled one, string for string (docs/g2-unit6-check.json, «final»): its titles; its
+   cards (the new picture keyed without «new:», no syllables for a card of two words); its lines (who «none» and
+   cloze -1 are left out); its rhymes, alternate lines, questions and rhyme bank; the alternate's question (altAsks), as
+   the alternate's note gives it, with the question's answer and choices; and the strings of its games (C.GAMES,
+   C.TEXT_UI), but for two: the kickers' Spanish is kept as the boards set it in capitals, and the child's chip keeps
+   the app's Spanish for the child's part, «Tu parte» (the record's «Vos» glosses nde) ---------- */
+{
+  const settled = JSON.parse(require('fs').readFileSync('docs/g2-unit6-check.json', 'utf8')).final;
+  const u = C.unit('g2', 6) || { nights: [] };
+  const same = (where, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) bad('g2 unit 6 ' + where + ': ' + JSON.stringify(a) + ', settled ' + JSON.stringify(b)); };
+  const asCard = (w) => ({ gn: w.gn, es: w.es, pic: w.pic.replace(/^new:/, ''), syl: (w.syl || []).length ? w.syl : undefined });
+  const mine = (w) => ({ gn: w.gn, es: w.es, pic: w.pic, syl: w.syl });
+  const asLine = (l) => Object.assign({ gn: l.gn, sy: l.sy, es: l.es }, l.who && l.who !== 'none' ? { who: l.who } : {}, l.cloze >= 0 ? { cloze: l.cloze } : {});
+  const asAsk = (a) => ({ line: a.line, gn: a.gn, es: a.es, right: a.right, foils: a.foils });
+  same('title', [u.gn, u.es], [settled.unit.gn, settled.unit.es]);
+  same('nights', u.nights.length, settled.nights.length);
+  settled.nights.forEach((sn, i) => {
+    const n = u.nights[i] || {}, t = n.text || {}, st = sn.text, at = 'night ' + (i + 1);
+    same(at + ' title', [n.gn, n.es], [sn.gn, sn.es]);
+    same(at + ' cards', (n.words || []).map(mine), sn.words.map(asCard));
+    same(at + ' text', [t.kind, t.lines, t.rhymes, t.alt, t.asks || []], [st.kind, st.lines.map(asLine), st.rhymes, st.alt && st.alt.map(asLine), (st.asks || []).map(asAsk)]);
+    if (!st.alt) { if (t.altAsks) bad('g2 unit 6 ' + at + ': a question for alternate lines it has not'); return; }
+    /* the alternate's note names the question that goes with it («Mba'épa ombojy?» · «¿Qué cocinan?»), with the answer
+       and the choices of the question it replaces */
+    const said = st.alt.map((l) => l.note || '').join(' ');
+    if ((t.altAsks || []).length !== (st.asks || []).length) bad('g2 unit 6 ' + at + ': ' + (t.altAsks || []).length + ' questions for the alternate lines, for ' + (st.asks || []).length + ' questions');
+    (t.altAsks || []).forEach((a, k) => {
+      const of = (st.asks || [])[k] || {};
+      if (said.indexOf('«' + a.gn + '» · «' + a.es + '»') < 0) bad('g2 unit 6 ' + at + ': the alternate\'s question «' + a.gn + '» · «' + a.es + '» is not the one its note gives');
+      same(at + ' the alternate\'s question ' + (k + 1), [a.line, a.right, a.foils], [of.line, of.right, of.foils]);
+    });
+  });
+  same('rhyme bank', (u.nights[0] && u.nights[0].rhymeBank || []).map((p) => p.map(mine)), settled.rhymeBank.map((p) => [asCard(p.a), asCard(p.b)]));
+  const UI = { 'game-rhyme': C.GAMES.rhyme, 'game-twister': C.GAMES.twister, 'game-song': C.GAMES.song, 'rhyme-ask': C.TEXT_UI.rhymeAsk,
+    'kicker-poem': C.TEXT_UI.poem, 'kicker-twister': C.TEXT_UI.twister, 'kicker-song': C.TEXT_UI.song, 'listen-all': C.TEXT_UI.all,
+    'singer-nde': C.TEXT_UI.you, 'tempo-1': C.TEXT_UI.tempo[0], 'tempo-2': C.TEXT_UI.tempo[1], 'tempo-3': C.TEXT_UI.tempo[2] };
+  settled.ui.forEach((x) => {
+    const o = UI[x.id];
+    if (!o) { bad('g2 unit 6: the settled game string «' + x.id + '» has no place in C.GAMES or C.TEXT_UI'); return; }
+    const es = /^kicker-/.test(x.id) ? o.es.toUpperCase() : x.id === 'singer-nde' ? x.es : o.es;
+    same('game string ' + x.id, [o.gn, es], [x.gn, x.es]);
+  });
+  if (C.TEXT_UI.you.es !== 'Tu parte') bad('the child\'s chip in the song is «' + C.TEXT_UI.you.es + '» in Spanish, not the app\'s «Tu parte»');
 }
 
 /* ---------- tpCourse.textParts: chips cut from gn (its case kept), stress groups that cover the line ---------- */
