@@ -13,7 +13,9 @@
 // Then every unit's big star played to its end in those two phone windows: no star of the sky on its end card's lines.
 // Then the path's header (the unit's place in its grade, its title, its Spanish) with each unit of every grade, those
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
-// closest to it, and no line of the header on what is drawn of him, on a star of the path or on another control.
+// closest to it, and no line of the header on what is drawn of him, on a star of the path or on another control. There
+// too, in the window of the drawing's own size: the title's keyboard ring drawn over him where it crosses him, a tap
+// there reaching him (this also fails the run).
 // Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a line, a line
 // covered, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen not reached),
 // a line of the path's header on Mborevi'i, a star or a control.
@@ -409,6 +411,80 @@ const HEAD = `(() => {
   return { kick: kick.textContent.trim(), title: h1 ? h1.textContent.trim() : '', size: h1 ? getComputedStyle(h1).fontSize : '', es: head.lastElementChild.textContent.trim(),
     bottom: Math.round(Math.max(...lines.map((L) => L.y1)) * 10) / 10, him: [him.x0, him.y0 + Math.max(4, hop), him.x1, him.y1].map(Math.round), hop: Math.round(hop * 10) / 10, hits };
 })()`;
+/* The title's keyboard ring (the App moves the focus to the title on a screen change) goes round the whole header; while
+   it shows, the header is lifted above what is drawn after it and lets taps through (z-index 2, pointer-events none, in
+   Main's, App's and Shine's helmets), so that where the ring crosses Mborevi'i by the big star it is drawn over him and
+   a tap there still reaches him. Looked at in the window of the drawing's own size (scale 1: the ring 2 px wide), on
+   each unit whose ring meets the box of his shapes: the title focused after a key, the header's style, a tap where
+   the header meets his tap area, and the pixels on the middle of the ring's line inside his box, with the ring, without
+   it, and without it and him (where those two differ he is drawn; there the ring must show: RING_INK). A unit whose ring
+   crosses none of his drawing is only counted. */
+const RING_INK = [255, 247, 236];
+const RING = `(() => {
+  const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
+  const h1 = fr.querySelector('[data-ring="head"] > h1'), svg = fr.querySelector('svg[role=img][aria-label^="Mborevi"]');
+  if (!h1 || !svg) return null;
+  let him = null;
+  svg.querySelectorAll('path, rect, ellipse, circle, line, polygon, polyline').forEach((e) => {
+    if (e.closest('defs, clipPath')) return;
+    for (let a = e; a && a !== svg; a = a.parentElement) if (+getComputedStyle(a).opacity === 0) return;
+    const q = e.getBoundingClientRect(); if (q.width <= 0 || q.height <= 0) return;
+    him = him ? { l: Math.min(him.l, q.left), t: Math.min(him.t, q.top), r: Math.max(him.r, q.right), b: Math.max(him.b, q.bottom) } : { l: q.left, t: q.top, r: q.right, b: q.bottom };
+  });
+  const hb = h1.parentElement.getBoundingClientRect();
+  /* the ring's middle line: 3 px off the header's box, 2 px wide */
+  const d = 4 * s, ring = { l: hb.left - d, t: hb.top - d, r: hb.right + d, b: hb.bottom + d };
+  if (!him || ring.l - s >= him.r || ring.r + s <= him.l || ring.t - s >= him.b || ring.b + s <= him.t) return { meets: false };
+  /* points on its straight edges (14 px off the corners, which are round) inside his box, one a pixel */
+  const pts = [], c = 14 * s;
+  for (let x = Math.max(ring.l + c, him.l); x <= Math.min(ring.r - c, him.r); x += 1) [ring.t, ring.b].forEach((y) => { if (y >= him.t && y <= him.b) pts.push([x, y]); });
+  for (let y = Math.max(ring.t + c, him.t); y <= Math.min(ring.b - c, him.b); y += 1) [ring.l, ring.r].forEach((x) => { if (x >= him.l && x <= him.r) pts.push([x, y]); });
+  const x0 = Math.max(0, Math.floor(him.l) - 2), y0 = Math.max(0, Math.floor(him.t) - 2);
+  return { meets: true, pts, clip: { x: x0, y: y0, width: Math.min(innerWidth, Math.ceil(him.r) + 2) - x0, height: Math.min(innerHeight, Math.ceil(him.b) + 2) - y0 } };
+})()`;
+async function ringOver(p) {
+  const geo = await p.evaluate(RING);
+  if (!geo || !geo.meets) return null;
+  /* a shot of the clip, its pixels read in the page (the image drawn on a canvas) */
+  const shot = async () => p.evaluate(async (b64) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+    return { w: img.width, d: Array.from(g.getImageData(0, 0, img.width, img.height).data) };
+  }, (await p.screenshot({ clip: geo.clip })).toString('base64'));
+  await p.keyboard.press('Shift');
+  const on = await p.evaluate(() => {
+    const h1 = document.querySelector('#frame [data-ring="head"] > h1'), head = h1.parentElement;
+    if (!h1.hasAttribute('tabindex')) { h1.setAttribute('tabindex', '-1'); h1.dataset.ringTry = '1'; }
+    h1.focus();
+    const cs = getComputedStyle(head);
+    /* a tap where the header's box meets his tap area, the ring showing */
+    const btn = [...document.querySelectorAll('#frame button')].find((e) => /^Mborevi'i/.test(e.getAttribute('aria-label') || ''));
+    const a = head.getBoundingClientRect(), q = btn ? btn.getBoundingClientRect() : a;
+    const x0 = Math.max(a.left, q.left), x1 = Math.min(a.right, q.right), y0 = Math.max(a.top, q.top), y1 = Math.min(a.bottom, q.bottom);
+    const e = btn && x1 - x0 >= 2 && y1 - y0 >= 2 ? document.elementFromPoint((x0 + x1) / 2, (y0 + y1) / 2) : null;
+    return { shows: h1.matches(':focus-visible') && cs.outlineStyle !== 'none', z: cs.zIndex, pe: cs.pointerEvents, btn: !!btn,
+      tap: !e ? '' : btn.contains(e) ? 'him' : head.contains(e) ? 'the header' : e.tagName };
+  });
+  const A = await shot();
+  await p.evaluate(() => { const h1 = document.querySelector('#frame [data-ring="head"] > h1'); h1.blur(); if (h1.dataset.ringTry) { h1.removeAttribute('tabindex'); delete h1.dataset.ringTry; } });
+  const B = await shot();
+  await p.evaluate(() => { document.querySelector('#frame svg[role=img][aria-label^="Mborevi"]').style.visibility = 'hidden'; });
+  const C = await shot();
+  await p.evaluate(() => { document.querySelector('#frame svg[role=img][aria-label^="Mborevi"]').style.visibility = ''; });
+  const px = (img, [x, y]) => { const i = (img.w * Math.floor(y - geo.clip.y) + Math.floor(x - geo.clip.x)) * 4; return img.d.slice(i, i + 3); };
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  let drawn = 0, under = 0;
+  geo.pts.forEach((q) => { const a = px(A, q), bb = px(B, q), cc = px(C, q); if (a.length < 3 || dist(bb, cc) < 40) return; drawn++; if (dist(a, RING_INK) > 90) under++; });
+  const hits = [];
+  if (!on.shows) hits.push('the title\'s ring does not show');
+  if (!(+on.z > 0)) hits.push('the header is not lifted while its ring shows (z-index ' + on.z + ')');
+  if (on.pe !== 'none') hits.push('the header takes taps while its ring shows (pointer-events ' + on.pe + ')');
+  if (!on.btn) hits.push('Mborevi\'i has no tap area on the path');
+  if (on.tap && on.tap !== 'him') hits.push('a tap where the header meets Mborevi\'i\'s tap area reaches ' + on.tap);
+  if (under) hits.push('the title\'s ring passes under Mborevi\'i (' + under + ' of the ' + drawn + ' points of its line on his drawing)');
+  return { drawn, hits };
+}
 async function heads(b) {
   for (const [w, h] of U6SIZES) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
@@ -422,6 +498,9 @@ async function heads(b) {
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
     const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) => C.units(g).map((u) => [g, u.n]))); });
     let bad = 0;
+    /* the title's ring over Mborevi'i, in the window of the drawing's own size: the units whose ring meets his box, those
+       where it crosses his drawing */
+    const rings = w === 390 && h === 844 ? { met: [], crossed: [] } : null;
     for (const [g, n] of units) {
       await app(`const C = window.tpCourse; const list = C.sessions(${JSON.stringify(g)}); const st = C.sample(${JSON.stringify(g)}, 'L2', list.findIndex((s) => s.unit === ${n} && s.kind === 'check') + 1);
         a.act.save({ grade: ${JSON.stringify(g)}, done: st.done, checks: st.checks, view: ${n}, viewFrom: null, voice: false, walk: null, cur: null, game: null, screen: 'Main' });`);
@@ -429,12 +508,15 @@ async function heads(b) {
       await p.waitForTimeout(350);
       const r = await p.evaluate(HEAD);
       const hits = r.err ? [r.err] : r.hits;
+      const ring = rings && !r.err ? await ringOver(p) : null;
+      if (ring) { rings.met.push(g + ' ' + n); if (ring.drawn) rings.crossed.push(g + ' ' + n); hits.push(...ring.hits); }
       if (hits.length) bad++;
       problems += hits.length;
       if (hits.length || process.env.HEADS_ALL) console.log(`${w}x${h} ${(g + ' unit ' + n).padEnd(11)} «${r.title || r.es}»` + (r.title ? ` ${r.size}` : '') + (r.err ? '' : ` | header to y ${r.bottom}, Mborevi'i [${r.him.join(', ')}]`) +
-        (hits.length ? ' | ' + hits.join(', ') : ''));
+        (ring ? ` | its ring on ${ring.drawn} points of his drawing` : '') + (hits.length ? ' | ' + hits.join(', ') : ''));
     }
-    console.log(`${w}x${h} the path's header with ${units.length} units (Mborevi'i's hop ${HOP} % of his box): ` + (bad ? bad + ' reach Mborevi\'i, a star or a control, or draw the title on two lines or under 18 px' : 'none reaches Mborevi\'i, a star or a control; every title on one line, at 18 px or more'));
+    console.log(`${w}x${h} the path's header with ${units.length} units (Mborevi'i's hop ${HOP} % of his box): ` + (bad ? bad + ' reach Mborevi\'i, a star or a control, or draw the title on two lines or under 18 px' + (rings ? ', or draw its ring under him' : '') : 'none reaches Mborevi\'i, a star or a control; every title on one line, at 18 px or more'));
+    if (rings) console.log(`${w}x${h} the title's ring meets Mborevi'i's box in ${rings.met.length} units (${rings.met.join(', ') || 'none'}) and crosses his drawing in ${rings.crossed.length}: ` + (rings.crossed.length ? 'checked there' : 'nothing to look at'));
     if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
     await ctx.close();
   }
