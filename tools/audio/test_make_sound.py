@@ -708,6 +708,102 @@ class Asked(unittest.TestCase):
         self.assertFalse(ms.judge('apyka', 'apyha', got['w:apyka'])['ok'])
 
 
+# the words the rhyme game deals as wrong cards on the project as it is, on every night with rhyme pairs: its rounds on
+# every track (whatever its rounds set aside), the big star's rhyme question, and rhymeFoils itself for each ordered
+# pair, one card or two, with pictures set aside at random (a deal can only set pictures aside: those shown before)
+DEAL = r'''
+global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
+const STORE = {};
+window.localStorage = { getItem: (k) => (k in STORE ? STORE[k] : null), setItem: (k, v) => { STORE[k] = String(v); },
+  removeItem: (k) => { delete STORE[k]; } };
+const P = process.argv[2];
+['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require(require('path').resolve(P, f)));
+const C = window.tpCourse;
+const key = (w) => 'w:' + C.fold(w.gn);
+const pics = [];
+C.grades().forEach((g) => C.units(g.code).forEach((u) => (u.nights || []).forEach((n) => (n.words || []).forEach((w) => pics.push(w.pic || w.gn)))));
+const out = {};
+C.grades().forEach((g) => C.sessions(g.code).forEach((s) => {
+  if (s.kind !== 'night' || !s.ready) return;
+  const pairs = C.rhymePairs(s, true);
+  if (!pairs.length) return;
+  const rhyme = {}, dealt = {};
+  pairs.forEach((p) => { rhyme[key(p.a)] = 1; rhyme[key(p.b)] = 1; });
+  const add = (w) => { dealt[key(w)] = 1; };
+  for (const track of ['L1', 'L2', 'BI']) {
+    for (let i = 0; i < 200; i++) C.rhymeRounds(s, track, 'test' + i).forEach((r) => r.options.forEach((o) => { if (!o.right) add(o); }));
+  }
+  for (let i = 0; i < 300; i++) {
+    const r = C.rng('test' + i);
+    const q = C.rhymeQuestion(s.grade, s.unit, i % 2 === 0, 'test' + i, pics.filter(() => r() < 0.3));
+    if (q && q.night === s.night) q.rhyme.others.forEach(add);
+    pairs.forEach((p, j) => [[p.a, p.b], [p.b, p.a]].forEach(([cue, right], k) => {
+      C.rhymeFoils(cue, right, s, 1 + (i % 2), 'test' + i + '-' + j + k, pics.filter(() => r() < 0.25)).forEach(add);
+    }));
+  }
+  out[s.id] = { rhyme: Object.keys(rhyme).sort(), dealt: Object.keys(dealt).sort() };
+}));
+process.stdout.write(JSON.stringify(out));
+'''
+
+
+class WrongCards(unittest.TestCase):
+    """The rhyme game names its wrong cards aloud, as it names its rhyme words: inventory.js gives every word it can deal
+    as a wrong card (C.rhymeFoils, on any night or big star) itself as its end, in every grade that lists its key (one
+    key, one clip in every sound file), so that recheck.py and a re-take run hold its clip to the whole word, its last
+    syllable heard (avati heard «ava'i» passes without an end, fails with it)"""
+    # the words 2.º grado's unit 6 can deal beside its rhyme pairs that are not rhyme words themselves: 22, two of them
+    # (maitei, purahéi) only when a deal has set most pictures aside
+    UNIT6 = ['w:akaruse', 'w:avati', 'w:chepytyvõ', 'w:ejapyhy', "w:hay'use", 'w:hovy', 'w:iporã', 'w:jaguarete',
+             'w:jajotopáta', "w:ka'i", 'w:kuarahy', 'w:maitei', "w:mandi'o", "w:mbo'ehára", 'w:mborevi', 'w:mokõi',
+             'w:morotĩ', 'w:pakova', 'w:purahéi', 'w:ryguasu', 'w:y', 'w:óga']
+
+    @classmethod
+    def setUpClass(cls):
+        node = lambda *a: subprocess.run(['node', *a], capture_output=True, check=True, text=True).stdout
+        cls.inventory = json.loads(node(os.path.join(HERE, 'inventory.js')))
+        with tempfile.TemporaryDirectory() as d:
+            write(os.path.join(d, 'deal.js'), DEAL)
+            cls.nights = json.loads(node(os.path.join(d, 'deal.js'), os.path.join(HERE, '..', '..', 'project')))
+
+    def test_every_word_dealt_as_a_wrong_card_has_its_end_in_every_grade(self):
+        self.assertIn('g2u06n1', self.nights)
+        for night, x in self.nights.items():
+            self.assertTrue(x['dealt'], night)
+            for k in x['dealt']:
+                items = [y for y in self.inventory if y['key'] == k]
+                self.assertTrue(items, k)
+                for y in items:
+                    self.assertEqual(y.get('end'), last_word(y['text']), (night, y))
+
+    def test_unit6_s_wrong_cards_are_pinned(self):
+        dealt = self.nights['g2u06n1']
+        wrong = [k for k in dealt['dealt'] if k not in dealt['rhyme']]
+        # the deal reaches 20 of them; every one it reaches is one of the 22
+        self.assertLessEqual(set(wrong), set(self.UNIT6))
+        self.assertGreaterEqual(len(wrong), 20)
+        rhyme = set(dealt['rhyme'])
+        ended = sorted({y['key'] for y in self.inventory if y['grade'] == 'g2' and y.get('end') and y['kind'] == 'word'} - rhyme)
+        self.assertEqual(ended, sorted(self.UNIT6))
+        # and in 1.º grado's and Preescolar's lists too (avati is 1.º grado's maize, Jajotopáta every grade's goodbye)
+        for grade, k in (('g1', 'w:avati'), ('g1', "w:ka'i"), ('g1', 'w:óga'), ('pre', 'w:jajotopáta'), ('pre', 'w:hovy')):
+            self.assertEqual([y.get('end') for y in self.inventory if (y['grade'], y['key']) == (grade, k)], [last_word(k[2:])], k)
+
+    def test_a_rhyme_word_has_its_end_in_every_grade_too(self):
+        # apyka is 1.º grado's chair and 2.º grado's rhyme word: one clip, held to its end in both lists
+        for grade, k in (('g1', 'w:apyka'), ('g1', 'w:aranduka'), ('pre', "w:sa'yju"), ('pre', 'w:mbarakaja')):
+            self.assertEqual([y.get('end') for y in self.inventory if (y['grade'], y['key']) == (grade, k)], [last_word(k[2:])], k)
+
+    def test_the_other_words_have_no_end(self):
+        # a key no rhyme game names aloud is judged as before (kamby heard «hamby» fails on its first letter alone): a
+        # phrase (che akã), a word no night with rhymes deals (pira, Preescolar's fish), and words with no clip in the
+        # app, which no deal names while they have none (kamby, jagua)
+        for grade, k in (('g2', 'w:kamby'), ('g1', 'w:che akã'), ('pre', 'w:pira'), ('pre', 'w:jagua'), ('g2', 'w:jagua')):
+            items = [y for y in self.inventory if (y['grade'], y['key']) == (grade, k)]
+            self.assertEqual(len(items), 1, k)
+            self.assertNotIn('end', items[0])
+
+
 MERGE = os.path.join(HERE, 'merge_review.py')
 
 
