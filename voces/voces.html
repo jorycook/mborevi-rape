@@ -115,9 +115,11 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 (function () {
   var GRADES = { pre: 'Preescolar', g1: '1.º grado', g2: '2.º grado', ui: "Mborevi'i" };
   var KINDS = { word: 'palabra', phrase: 'frase', story: 'cuento', line: "frase de Mborevi'i" };
+  /* a line is Mborevi'i's own (the ui file), or a line of a night's text: a poem, a tongue twister, a song */
+  function kind(c) { return c.kind === 'line' && c.grade !== 'ui' ? 'verso' : KINDS[c.kind] || c.kind; }
   /* what the check found wrong with a clip's take (its «why»), said for the listener */
   var WHY = { lost_nasal: 'no oyó el sonido nasal (~)', lost_first: 'oyó otro sonido al comienzo de una palabra',
-    lost_puso: "no oyó el puso (')", letters: 'oyó otros sonidos' };
+    lost_puso: "no oyó el puso (')", lost_end: 'no oyó entera la última palabra del verso (la rima)', letters: 'oyó otros sonidos' };
   var clips = [];
   var marks = {};       // clip id -> {verdict, note}
   var db = null;
@@ -192,7 +194,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     var meta = el('div', 'meta');
     meta.appendChild(el('span', 'pill ' + (c.status === 'held' ? 'held' : 'app'), c.status === 'held' ? 'Retenido' : 'En la app'));
     meta.appendChild(el('span', 'pill plain', score(c)));
-    meta.appendChild(el('span', 'pill plain', GRADES[c.grade] + ' · ' + (KINDS[c.kind] || c.kind)));
+    meta.appendChild(el('span', 'pill plain', GRADES[c.grade] + ' · ' + kind(c)));
     w.appendChild(meta);
     r.appendChild(w);
 

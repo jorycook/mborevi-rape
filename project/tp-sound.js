@@ -1,5 +1,6 @@
-/* Mborevi Rape sound: the player of the Yaoki suite and of Epu'ã (gn-sound.js), unchanged but for its names and for
- * the iPhone's silent switch (media(), below), plus the loader of each grade's clips. A grade's clips are one file (tp-sound-g1.js, made by the sound tool from the
+/* Mborevi Rape sound: the player of the Yaoki suite and of Epu'ã (gn-sound.js), unchanged but for its names, for the
+ * iPhone's silent switch (media(), below) and for the beat of the songs and tongue twisters (tune(), below: ticks on the
+ * audio clock, never the voice), plus the loader of each grade's clips. A grade's clips are one file (tp-sound-g1.js, made by the sound tool from the
  * lessons), fetched next to this file the first time the grade is in use (tpCourse.view asks for it); each file
  * registers its clips in window.__tpClips as MP3 in base64, with their length and what made them. Every screen works
  * without them: when a clip or the browser's audio is missing, play() returns false and the screen shows its written
@@ -7,7 +8,7 @@
 window.__tpSoundFiles = window.__tpSoundFiles || ["tp-sound-g1.js", "tp-sound-g2.js", "tp-sound-pre.js", "tp-sound-ui.js"];
 window.__tpSoundVoices = window.__tpSoundVoices || {"grn": {"name": "MMS-TTS guaraní (Meta AI)", "kind": "synthetic", "licence": "CC BY-NC 4.0 (Meta MMS-TTS: non-commercial use only; Pratap et al. 2023)", "model": "facebook/mms-tts-grn", "checked": "each clip transcribed back with MMS speech recognition (facebook/mms-1b-all, Guarani adapter)"}};
 window.__tpVoiced = window.__tpVoiced || {"s:rape:1":1,"s:rape:2":1,"s:rape:4":1,"s:rape:6":1,"s:rape:7":1,"u:eha'ã jey":1,"u:iporãite":1,"u:maitei! che réra mborevi'i":1,"u:mba'épa ojehu raẽ":1,"u:mbyja guasu omimbi":1,"u:rehupyty peteĩ mbyja":1,"u:vy'apavẽ":1,"w:aguereko poteĩ ary":1,"w:aguereko … ary":1,"w:aguyje":1,"w:aguyje, mbo'ehára":1,"w:aguyje. eguapy":1,"w:aguyjevete":1,"w:aguyjevete, che irũ":1,"w:aikotevẽ mbogueha":1,"w:aime mbo'esyry peteĩhápe":1,"w:akaruse":1,"w:akã, tesa, tĩ, juru":1,"w:ama":1,"w:apyka":1,"w:arai":1,"w:aranduka":1,"w:aranduka oĩ apyka ári":1,"w:avati":1,"w:che jarýi":1,"w:che nambi":1,"w:che paraguaigua":1,"w:che po":1,"w:che py":1,"w:che ramói":1,"w:che resa":1,"w:che ru":1,"w:che réra mborevi'i":1,"w:che réra…":1,"w:che sy":1,"w:chepytyvõ":1,"w:eguapy":1,"w:eichu":1,"w:eipe'a okẽ":1,"w:eipe'amína ovetã":1,"w:eiporu che haiha":1,"w:ejapyhy":1,"w:ejapyhy che mbogueha":1,"w:ejapyhy ko mbujape":1,"w:eju ko'ápe":1,"w:emboty okẽ":1,"w:eme'ẽmína chéve kuatia":1,"w:eme'ẽmína chéve mbujape":1,"w:emoĩ ne aranduka apyka ári":1,"w:epu'ã ha egueru nde kuatia":1,"w:guyra":1,"w:haiha":1,"w:hay'use":1,"w:hovy":1,"w:héẽ, eike. eguapy":1,"w:héẽ, ejapyhy":1,"w:héẽ, mbo'ehára":1,"w:ikatúpa aguapy":1,"w:ikatúpa ahecha":1,"w:ikatúpa aike":1,"w:ikatúpa aiporu nde haiha":1,"w:ikatúpa akaru":1,"w:ikatúpa asẽ sapy'aite":1,"w:ikatúpa añembosarái":1,"w:ikatúpa hay'u":1,"w:iporã":1,"w:iporã, ha nde":1,"w:irundy":1,"w:ita":1,"w:jagua oĩ amo":1,"w:jagua oĩ ko'ápe":1,"w:jaguarete":1,"w:jaha mbo'ehaópe":1,"w:jajotopáta":1,"w:juru":1,"w:ka'aru porã":1,"w:ka'i":1,"w:ko'ẽ porã":1,"w:kuarahy":1,"w:kuatia":1,"w:kóva ha'e che ru":1,"w:kóva ha'e che sy":1,"w:maitei":1,"w:maitei! mba'éichapa":1,"w:mandi'o":1,"w:mba'e mbo'esyrýpepa reime":1,"w:mba'éichapa":1,"w:mba'éichapa nde réra":1,"w:mbarakaja":1,"w:mbarakaja oĩ apyka guýpe":1,"w:mbeju":1,"w:mbo'ehao":1,"w:mbo'ehára":1,"w:mbo'ehára, akaruse":1,"w:mbo'ehára, chepytyvõmína":1,"w:mbogueha":1,"w:mbohapy":1,"w:mborevi":1,"w:mborevi rape":1,"w:mboy arýpa reguereko":1,"w:mbujape":1,"w:mbyja":1,"w:mbyja sa'yju":1,"w:mokõi":1,"w:morotĩ":1,"w:moõpa oĩ che haiha":1,"w:nambi":1,"w:narã oĩ ajaka ryepýpe":1,"w:oĩ pépe, nde ykére":1,"w:oĩma, mbo'ehára":1,"w:pakova":1,"w:panambi":1,"w:peteĩ":1,"w:po":1,"w:poapy":1,"w:pokõi":1,"w:porundy":1,"w:poteĩ":1,"w:py":1,"w:pyhare":1,"w:pyhare porã":1,"w:pyhareve":1,"w:ryguasu":1,"w:sa'yju":1,"w:tapỹi":1,"w:tereguahẽ porãite":1,"w:tupa":1,"w:urukure'a":1,"w:y":1,"w:ype":1,"w:ñandu guasu":1,"w:ñañembosarái":1,"w:óga":1};
-window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854","tp-sound-g2.js":"2b2a05f1bf","tp-sound-pre.js":"349236daea","tp-sound-ui.js":"16ed8c7401"};
+window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854","tp-sound-g2.js":"3997e4f5e2","tp-sound-pre.js":"349236daea","tp-sound-ui.js":"16ed8c7401"};
 (function () {
   var clips = window.__tpClips = window.__tpClips || {};
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -27,6 +28,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854
   var probe = null;     /* where the audio clock stood when it was last looked at closely: wall clock and audio clock */
   var moved = false;    /* this output's clock has been seen to advance: sound is really coming out */
   var quiet = false;    /* the learner turned the synthetic voice off (synthetic(false)): a voice model's clips count as missing */
+  var runs = [];        /* the beats under way (tune): a clip never stops them; stop() and a page put aside do */
 
   /* the clip under a name, as far as it may be played: none while it is a voice model's and that voice is turned off */
   function clipOf(key) {
@@ -42,6 +44,8 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854
   function drop() {
     if (!ctx) return;
     gen++;
+    /* a beat on this output ends with it */
+    stopRuns();
     if (current) { try { current.onended = null; current.stop(); } catch (e) {} }
     try {
       var closing = ctx.close();
@@ -189,8 +193,9 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854
     ms: function (key) { var c = clipOf(key); return c ? c.ms : 0; },
     /* what made the clip: 'human' (a recording) or 'synthetic' (a voice model, which the screens say so about); '' when there is no clip */
     kind: function (key) { var c = clipOf(key); return c ? c.kind || 'human' : ''; },
-    /* where each line of a clip put together from lines ends, in milliseconds from its start (tools/make-sound.mjs
-       writes them; the next line starts a quarter of a second later); null for a clip of one recording */
+    /* where each line of a clip put together from lines ends, in milliseconds from its start (the next line starts a
+       quarter of a second later), for a clip whose file gives them; null for every clip of this app, since the sound
+       tool (tools/audio) makes one clip for each word, line or page */
     cues: function (key) { var c = clipOf(key); return c && c.cues && c.cues.length ? c.cues : null; },
     /* is there any clip at all that may be played? None until a sound file has loaded, and none while every clip is a
        voice model's and that voice is turned off */
@@ -202,8 +207,9 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854
     synthetic: function (on) {
       if (arguments.length && !on !== quiet) {
         quiet = !on;
-        /* what was decoded stays (the switch may come back on); a clip of that voice that is playing stops */
-        if (quiet) this.stop();
+        /* what was decoded stays (the switch may come back on); a clip of that voice that is playing stops, a beat
+           goes on (its ticks are not the voice) */
+        if (quiet) { turn++; this.halt(); }
       }
       return !quiet;
     },
@@ -268,14 +274,17 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854
       }).catch(function () {});
       return true;
     },
+    /* stop the clip that is playing; a beat goes on (tune) */
     halt: function () {
       if (!current) return;
       try { current.onended = null; current.stop(); } catch (e) {}
       current = null;
     },
+    /* stop the clip that plays (or is still decoding) and the beats: the screen moves on, or is put aside */
     stop: function () {
       turn++;
       this.halt();
+      stopRuns();
     },
     /* the screen has given up on this output (it paused, or waited in vain): the next tap makes a new one */
     retire: function () { stale = true; }
@@ -428,6 +437,129 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"997dab3854
     } catch (e) {
       return false;
     }
+  };
+  /* The beat of a song or a tongue twister: a run of short tones, the ticks, each { at: ms from the run's start, f: its
+     pitch in Hz, dur: ms, gain: its peak, and f2, g2: a second partial, if any }, all scheduled at once on the audio
+     clock, so that a busy phone's timers never make one late. tune(ticks) is called inside the child's tap (the
+     microphone): it asks the phone for media playback as a clip does (media(): an iPhone with its silent switch on
+     would mute the run otherwise, and the child has just asked for it), and it sounds with the synthetic voice off, as
+     beep() does: a tick is not the voice. An output that is not running yet (suspended, or interrupted after a call) is
+     woken and waited for, 1.5 s at most; the ticks start 50 ms after it runs. The handle it gives back says how the run
+     goes: t0, the audio clock's reading (in seconds) at the run's start, null until the ticks are scheduled; state,
+     'starting' while the output wakes, 'running' once the ticks are scheduled, 'ended' once the last one has sounded,
+     'silent' when the output did not start in time (nothing will sound, also if it starts later: the screen keeps the
+     lights going by its own clock) and 'stopped'; and stop(). A run is stopped by its stop(), by stop() and when the
+     page is put aside, never by a clip: play() and halt() leave it alone, so a word never cuts the beat. Each tone is
+     an oscillator and its gain (two of each with a second partial), stopped and disconnected once it ends. Null
+     without Web Audio (Node, an old browser): the screen then keeps its lights going by its own clock too. */
+  var WAKE = 1500;
+  function unhook(pair) {
+    try { pair[0].onended = null; pair[0].disconnect(); } catch (e) {}
+    try { pair[1].disconnect(); } catch (e) {}
+  }
+  /* a run is over: its timer and every tone not yet ended are stopped and disconnected (a run that ended by itself
+     keeps saying so) */
+  function finish(run, state) {
+    var i = runs.indexOf(run);
+    if (i >= 0) runs.splice(i, 1);
+    if (run.timer) { clearTimeout(run.timer); run.timer = null; }
+    run.nodes.forEach(function (pair) { try { pair[0].stop(0); } catch (e) {} unhook(pair); });
+    run.nodes = [];
+    if (run.h.state !== 'ended' && run.h.state !== 'stopped') run.h.state = state;
+  }
+  function stopRuns() { runs.slice().forEach(function (r) { finish(r, 'stopped'); }); }
+  function tone(run, f, peak, at, dur) {
+    var c = run.c, o = c.createOscillator(), g = c.createGain(), pair = [o, g];
+    run.nodes.push(pair);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak, at + Math.min(0.005, dur / 4));
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g);
+    g.connect(c.destination);
+    o.onended = function () {
+      unhook(pair);
+      var i = run.nodes.indexOf(pair);
+      if (i >= 0) run.nodes.splice(i, 1);
+      if (!run.nodes.length && run.h.state === 'running') run.h.state = 'ended';
+    };
+    o.start(at);
+    o.stop(at + dur + 0.01);
+  }
+  /* a tone's peak: its gain, at most 1 (a soft 0.05 when the tick gives none); 0 for a gain of 0 or less: no tone */
+  function level(g) { var v = g == null ? 0.05 : +g; return v > 0 ? Math.min(1, Math.max(0.0002, v)) : 0; }
+  /* the output runs: every tick is scheduled now, from 50 ms ahead */
+  function sound(run) {
+    var t0 = run.c.currentTime + 0.05;
+    try {
+      run.ticks.forEach(function (k) {
+        if (!k) return;
+        var at = t0 + Math.max(0, +k.at || 0) / 1000, dur = Math.max(20, +k.dur || 60) / 1000;
+        if (+k.f > 0 && level(k.gain)) tone(run, +k.f, level(k.gain), at, dur);
+        if (+k.f2 > 0 && +k.g2 > 0) tone(run, +k.f2, level(k.g2), at, dur);
+      });
+    } catch (e) {
+      finish(run, 'silent');
+      return;
+    }
+    run.h.t0 = t0;
+    run.h.state = run.nodes.length ? 'running' : 'ended';
+    seen();
+  }
+  api.tune = function (ticks) {
+    if (!AC) return null;
+    var h = { t0: null, state: 'starting', stop: function () { finish(run, 'stopped'); } };
+    var run = { h: h, c: null, nodes: [], timer: null, ticks: (ticks || []).slice() };
+    /* the runs that are over are let go (since() of their handles is -1 from now on) */
+    runs = runs.filter(function (r) { return r.h.state === 'starting' || r.h.state === 'running'; });
+    /* a page put aside makes no output: nothing will sound */
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') { h.state = 'silent'; return h; }
+    renew();
+    var c = context();
+    if (!c || c.state === 'closed' || typeof c.createOscillator !== 'function') return null;
+    media(c);
+    run.c = c;
+    runs.push(run);
+    var asked = Date.now();
+    /* the output is looked at as it wakes (its resume() may never answer); a run stopped meanwhile, also by the page put
+       aside, is over and stays so */
+    var wake = function () {
+      if (h.state !== 'starting') return;
+      if (run.timer) { clearTimeout(run.timer); run.timer = null; }
+      if (c.state === 'running') { sound(run); return; }
+      if (Date.now() - asked >= WAKE) { finish(run, 'silent'); return; }
+      run.timer = setTimeout(wake, 50);
+    };
+    if (c.state !== 'running') {
+      try {
+        var woke = c.resume();
+        if (woke && typeof woke.then === 'function') woke.then(wake, function () {});
+      } catch (e) {}
+    }
+    wake();
+    return h;
+  };
+  /* how far into a run the audio clock is: milliseconds since its handle's t0, or -1 before the run starts (its output
+     still waking, or the 50 ms ahead), once it is stopped or silent, after the page has handed its output back, and
+     once a later run has started. The clock stands still whenever nothing is heard (an iPhone can even say it runs
+     while it does not), so a screen that lights the beat goes by its own clock while this stays put */
+  api.since = function (h) {
+    /* the runs listed are on the output there is (an output handed back ends its runs: drop()) */
+    for (var i = 0; i < runs.length; i++) {
+      if (runs[i].h !== h) continue;
+      if (!ctx || h.t0 == null) return -1;
+      var ms = (ctx.currentTime - h.t0) * 1000;
+      return ms === ms && ms >= 0 ? Math.round(ms) : -1;
+    }
+    return -1;
+  };
+  /* how long a sound scheduled on the audio clock takes to come out of the phone, in milliseconds (outputLatency, which
+     Bluetooth earphones make long); 0 where the browser does not say. Not baseLatency, which is only the output's own
+     buffer */
+  api.latency = function () {
+    var l = ctx ? +ctx.outputLatency : 0;
+    return l > 0 && isFinite(l) ? l * 1000 : 0;
   };
   /* Mborevi'i's lines are asked for as soon as both this file and the course have run, whichever runs second (the
      course asks too): on a slow phone they are then there for the first tap */

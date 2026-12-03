@@ -5,7 +5,8 @@
 # hears a take before it becomes an MP3 unless run with --mp3, so for about one clip in eight the two transcripts
 # differ (óga heard «oga» from the voice and «ola» from its MP3); a clip made with --mp3 re-checks to the same
 # transcript. The text of a key comes from the inventory (tools/audio/inventory.js: every clip the lessons ask for,
-# Mborevi'i's lines and the story pages included); a clip whose key the inventory does not list is reported as unused
+# Mborevi'i's lines and the story pages included), and with it, for a poem's line, its last word (end), which the clip
+# must end with, as make_sound.py checks it; a clip whose key the inventory does not list is reported as unused
 # (it is not taken out). With --items, more items (a JSON list of {grade, key, text, kind}) count as asked for: lessons
 # being written that the inventory does not list yet.
 # For a text with a nasal vowel (ã ẽ ĩ õ ũ ỹ, g̃) it also gives a second signal: for each nasal letter, how much better
@@ -13,10 +14,10 @@
 # CTC log-likelihoods; above 0 the nasal is heard, below 0 the oral word fits the sound better). The judge decides; the
 # ratio tells a clear nasal from a doubtful one (pytã heard as «pyta» scores about -4, mokõi about +12), and a take the
 # judge passes though both find its nasal oral is not installed (see oral).
-# With --run, it re-checks every take of a make_sound.py run (report.json, whose takes each keep their MP3) instead, so
-# that a take can be chosen by what the MP3 the app would get says, and by how clear its nasal is; with --pick DIR, it
-# writes that choice for each clip (see rank) as a run writes its own clips, for swap_clips.py and merge_clips.py, and
-# a report that says what the re-check found (see pick), for merge_review.py.
+# With --run, it re-checks every take of a make_sound.py run (report.json, whose takes each keep their MP3, and whose
+# poem lines keep their end) instead, so that a take can be chosen by what the MP3 the app would get says, and by how
+# clear its nasal is; with --pick DIR, it writes that choice for each clip (see rank) as a run writes its own clips, for
+# swap_clips.py and merge_clips.py, and a report that says what the re-check found (see pick), for merge_review.py.
 # Writes OUT.json: one row per clip and file (or per take): key, file, grade, text, heard, ok, score, why, nasal, unused.
 # With --retake FILE (not with --run), it also writes what a re-take run makes again (see retake), as make_sound.py
 # reads it.
@@ -56,7 +57,7 @@ def inventory(more=None):
 def why(v):
     """what went wrong with a take, as make_sound.py's report says it, plus «letters» when a word came back with more
     letters wrong than its limit allows and nothing else explains it"""
-    out = [m for m in ('lost_nasal', 'lost_first', 'lost_puso') if v[m]]
+    out = ms.reasons(v)
     if v['bad'] and not out:
         out.append('letters')
     return out
@@ -147,16 +148,20 @@ class Ear:
             out.append({'letter': x, 'word': word, 'llr': round(d, 2) if d == d and abs(d) != float('inf') else None})
         return out
 
-    def check(self, b64, text):
-        """what the recognizer hears in a clip, and the verdict: {heard, ok, score, why, bad, lost_*, nasal, ms}"""
+    def check(self, b64, text, item=None):
+        """what the recognizer hears in a clip, and the verdict: {heard, ok, score, why, bad, lost_*, nasal, ms}; item, the
+        clip's item (inventory or run), brings a poem line's end"""
         w = self.decode(b64)
         heard, logp = self.listen(w)
-        v = ms.judge(text, heard)
+        v = ms.judge(text, heard, item)
         n = self.nasal(logp, text)
-        return {'heard': heard, 'ok': v['ok'], 'score': v['score'], 'why': why(v), 'bad': v['bad'],
-                'lost_nasal': v['lost_nasal'], 'lost_first': v['lost_first'], 'lost_puso': v['lost_puso'],
-                'nasal': n, 'nasal_min': min((x['llr'] for x in n if x['llr'] is not None), default=None),
-                'decoded_ms': int(round(len(w) / self.sr * 1000))}
+        row = {'heard': heard, 'ok': v['ok'], 'score': v['score'], 'why': why(v), 'bad': v['bad'],
+               'lost_nasal': v['lost_nasal'], 'lost_first': v['lost_first'], 'lost_puso': v['lost_puso'],
+               'nasal': n, 'nasal_min': min((x['llr'] for x in n if x['llr'] is not None), default=None),
+               'decoded_ms': int(round(len(w) / self.sr * 1000))}
+        if 'lost_end' in v:
+            row['lost_end'] = v['lost_end']
+        return row
 
 
 CLEAR = 2.0   # a nasal ratio from which the nasal is clearly heard (the app's clips heard oral score below 0)
@@ -247,7 +252,7 @@ def main():
                     continue
                 row = {'key': r['key'], 'grade': r['grade'], 'text': r['text'], 'take': t['take'], 'heard_run': t['heard'],
                        'ok_run': t['ok'], 'kept': t['take'] == r['takes'] - 1, 'ms': t.get('ms'), 'b64': t['b64']}
-                row.update(ear.check(t['b64'], r['text']))
+                row.update(ear.check(t['b64'], r['text'], r))
                 rows.append(row)
                 print(f"{r['key']} take {t['take']}: {row['heard']!r} ok={row['ok']} nasal={row['nasal_min']}", flush=True)
         if a.pick:
@@ -260,7 +265,7 @@ def main():
             if item:
                 h = hashlib.sha1(b64.encode()).hexdigest()
                 if (h, item['text']) not in seen:   # a clip shared by several files is heard once
-                    seen[(h, item['text'])] = ear.check(b64, item['text'])
+                    seen[(h, item['text'])] = ear.check(b64, item['text'], item)
                 row.update(seen[(h, item['text'])])
             rows.append(row)
             print(f"{f} {key}: {'UNUSED' if not item else repr(row['heard']) + ' ok=' + str(row['ok'])}", flush=True)

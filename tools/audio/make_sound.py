@@ -1,9 +1,10 @@
 # Mborevi Rape sound tool: speaks every clip of the inventory with Meta's MMS-TTS Guarani voice (facebook/mms-tts-grn),
 # checks each one by transcribing it back with MMS speech recognition (facebook/mms-1b-all, Guarani adapter) and
 # keeps the take whose transcript is closest to the text (3 takes: other seed, a little slower or faster; up to 6, the
-# last three with a pause first, for a short word, and for any clip whose best take lost a nasal vowel or a word's
-# first letter). Writes one JS file per grade (tp-sound-<grade>.js) that registers the clips in window.__tpClips as
-# MP3 base64, plus report.json with the score of every clip and every take tried (its transcript and its MP3).
+# last three with a pause first, for a short word, and for any clip whose best take lost a nasal vowel, a word's first
+# letter or a poem line's last word). Writes one JS file per grade (tp-sound-<grade>.js) that registers the clips in
+# window.__tpClips as MP3 base64, plus report.json with the score of every clip and every take tried (its transcript and
+# its MP3; a poem's line keeps its end there).
 # With --takes N (a re-take run), a clip that still fails, or whose best take lost a nasal vowel, gets up to N takes:
 # beyond the sixth, the same rates again with new seeds (see schedule). With --mp3, each take is judged by its MP3, the
 # sound the app plays (the recognizer can hear the MP3 otherwise than the voice's own samples), as recheck.py judges the
@@ -27,6 +28,9 @@ CACHE = os.path.join(HERE, '..', 'hf')
 # at the start of a word («po'apy» for poapy, «he'ẽ» for Héẽ, «ʼama» for ama: the voice is right, the recognizer writes
 # the glottal onset), and one vowel heard for the same vowel ending a word and starting the next («ikatúpa guapy» for
 # ikatúpa aguapy: connected speech).
+# A poem's line (an item with end: its last word, the rhyme) must also end with that word, said whole: a take whose
+# last syllable the voice cut short loses the rhyme, though one letter lost may be within the word's limit (mbujape
+# heard «mbujap»).
 NASAL = chr(0x303)            # the nasal mark (combining tilde)
 VOWELS = set('aeiouy')
 BREAK = '|'   # a break between two of the transcript's words
@@ -82,26 +86,61 @@ def limit(n):
     return 0.0 if n <= 4 else 0.2 if n <= 12 else 0.25
 
 
-def judge(text, heard):
-    """How the transcript of a take compares with its text, word by word.
-    Returns score (the share of the text's letters that came back wrong), ok (every word within its limit, every puso
-    there, and the first letter and the nasal letters of every word of up to 6 letters kept), and what went wrong: bad
-    (the numbers of the words over their limit), lost_nasal (a nasal letter heard without its mark, or not at all, in
-    any word), lost_first, lost_puso."""
-    ref = []                                   # the text's letters, each with its word's number
-    for k, w in enumerate(words(text.replace('…', ' '))):
-        ref.extend((x, k) for x in w)
-    hyp = []                                   # the transcript's letters, with a BREAK between its words
+def transcript(heard):
+    """the transcript's letters, as words() reads them, with a BREAK between its words"""
+    hyp = []
     for w in words(heard):
         if hyp:
             hyp.append(BREAK)
         hyp.extend(w)
-    n, m = len(ref), len(hyp)
+    return hyp
 
-    def near(j, step):
-        while 0 <= j < m and hyp[j] == BREAK:
-            j += step
-        return hyp[j] if 0 <= j < m else None
+
+def onset_puso(hyp, j):
+    """is the puso at hyp[j] the recognizer's spelling of a vowel's glottal onset (before a vowel that follows a vowel or
+    starts a word: «po'apy» for poapy, «he'ẽ» for Héẽ), not a puso the voice said?"""
+    def near(i, step):
+        while 0 <= i < len(hyp) and hyp[i] == BREAK:
+            i += step
+        return hyp[i] if 0 <= i < len(hyp) else None
+    after, before = near(j + 1, 1), near(j - 1, -1)
+    onset = j == 0 or hyp[j - 1] == BREAK or (before is not None and vowel(before))
+    return after is not None and vowel(after) and onset
+
+
+def ends_with(heard, end):
+    """does the transcript end with the word, said whole? Its letters, its puso and nasal marks included, must be the
+    transcript's last ones, with the recognizer's own spelling forgiven as judge forgives it: its spacing (che nambi
+    heard «chenambi»), the acute accent, c for k, and a puso it writes for a vowel's glottal onset"""
+    want = [x for w in words(end) for x in w]
+    hyp = transcript(heard)
+    i, j = len(want) - 1, len(hyp) - 1
+    while i >= 0:
+        while j >= 0 and hyp[j] == BREAK:
+            j -= 1
+        if j < 0:
+            return False
+        if hyp[j] == want[i]:
+            i, j = i - 1, j - 1
+        elif hyp[j] == "'" and onset_puso(hyp, j):
+            j -= 1
+        else:
+            return False
+    return bool(want)
+
+
+def judge(text, heard, item=None):
+    """How the transcript of a take compares with its text, word by word.
+    Returns score (the share of the text's letters that came back wrong), ok (every word within its limit, every puso
+    there, and the first letter and the nasal letters of every word of up to 6 letters kept), and what went wrong: bad
+    (the numbers of the words over their limit), lost_nasal (a nasal letter heard without its mark, or not at all, in
+    any word), lost_first, lost_puso. For an item with end (a poem's line: its last word, the rhyme), also lost_end: the
+    transcript does not end with that word said whole (see ends_with), and then the take fails."""
+    ref = []                                   # the text's letters, each with its word's number
+    for k, w in enumerate(words(text.replace('…', ' '))):
+        ref.extend((x, k) for x in w)
+    hyp = transcript(heard)                    # the transcript's letters, with a BREAK between its words
+    n, m = len(ref), len(hyp)
     # what an extra letter of the transcript costs: nothing for a break, or for a puso before a vowel that follows a
     # vowel or starts a word; one otherwise
     extra = []
@@ -109,9 +148,7 @@ def judge(text, heard):
         if hyp[j] == BREAK:
             extra.append(0)
         elif hyp[j] == "'":
-            after, before = near(j + 1, 1), near(j - 1, -1)
-            onset = j == 0 or hyp[j - 1] == BREAK or (before is not None and vowel(before))
-            extra.append(0 if after is not None and vowel(after) and onset else 1)
+            extra.append(0 if onset_puso(hyp, j) else 1)
         else:
             extra.append(1)
 
@@ -184,8 +221,21 @@ def judge(text, heard):
     short_nasal = [k for k in nasal_lost if letters[k] <= 6]
     total = sum(letters)
     score = (d[n][m] / total) if total else 0.0
-    return {'score': round(score, 3), 'ok': bool(nwords) and not bad and not lost_first and not short_nasal and not lost['puso'],
-            'bad': bad, 'lost_nasal': lost['nasal'], 'lost_first': bool(lost_first), 'lost_puso': lost['puso']}
+    v = {'score': round(score, 3), 'ok': bool(nwords) and not bad and not lost_first and not short_nasal and not lost['puso'],
+         'bad': bad, 'lost_nasal': lost['nasal'], 'lost_first': bool(lost_first), 'lost_puso': lost['puso']}
+    end = (item or {}).get('end')
+    if end:
+        v['lost_end'] = not ends_with(heard, end)
+        v['ok'] = v['ok'] and not v['lost_end']
+    return v
+
+
+# what went wrong with a take, as the report says it (why): lost_end only for a poem's line
+WHY = ('lost_nasal', 'lost_first', 'lost_puso', 'lost_end')
+
+
+def reasons(v):
+    return [m for m in WHY if v.get(m)]
 
 
 def better(a, b):
@@ -198,15 +248,15 @@ def better(a, b):
 def keep_trying(n, letters, best, most=6):
     """after n takes, with the best verdict so far: is another take worth making? Three takes, or six (the last three
     with a pause first, which can free a first consonant) for a word of up to 6 letters, and for any text whose best
-    take still lost a nasal vowel or a word's first letter. A re-take run (most above 6, --takes) goes on to its most
-    for any text whose best take still fails or lost a nasal vowel"""
+    take still lost a nasal vowel, a word's first letter or a poem line's last word. A re-take run (most above 6,
+    --takes) goes on to its most for any text whose best take still fails or lost a nasal vowel"""
     if n >= most:
         return False
     if n < 3:
         return True
     if best['ok'] and not best['lost_nasal']:
         return False
-    return letters <= 6 or best['lost_nasal'] or best['lost_first'] or (most > 6 and not best['ok'])
+    return letters <= 6 or best['lost_nasal'] or best['lost_first'] or best.get('lost_end', False) or (most > 6 and not best['ok'])
 
 
 def schedule(item, n):
@@ -316,17 +366,19 @@ def main():
             w = take(item, n)
             data = mp3(w)
             heard = hear(decode_mp3(data, SR) if args.mp3 else w)
-            v = judge(item['text'], heard)
+            v = judge(item['text'], heard, item)
             tries.append({'take': n, 'heard': heard, 'score': v['score'], 'ok': v['ok'],
-                          'why': [m for m in ('lost_nasal', 'lost_first', 'lost_puso') if v[m]],
+                          'why': reasons(v),
                           'ms': int(round(len(w) / SR * 1000)), 'b64': base64.b64encode(data).decode()})
             n += 1
             if best is None or better(v, best[0]): best = (v, w, heard, n - 1)
             if done(letters, v): break
         v, w, heard, n = best
-        why = [m for m in ('lost_nasal', 'lost_first', 'lost_puso') if v[m]]
+        why = reasons(v)
+        # a poem's line keeps its last word in the report, so that recheck.py --run judges its takes as this run did
+        end = {'end': item['end']} if item.get('end') else {}
         if not v['ok']:
-            report.append({'grade': item['grade'], 'key': item['key'], 'text': item['text'], 'heard': heard, 'cer': v['score'],
+            report.append({'grade': item['grade'], 'key': item['key'], 'text': item['text'], **end, 'heard': heard, 'cer': v['score'],
                            'takes': n + 1, 'excluded': True, 'why': why, 'ms': int(round(len(w) / SR * 1000)),
                            'b64': base64.b64encode(mp3(w)).decode(), 'tries': tries})
             print(f"{k + 1}/{len(inv)} {item['grade']} {item['text'][:40]!r} EXCLUDED score={v['score']:.2f} {' '.join(why)} heard={heard[:40]!r}", flush=True)
@@ -334,7 +386,7 @@ def main():
         data = mp3(w)
         ms = int(round(len(w) / SR * 1000))
         files.setdefault(item['grade'], []).append((item['key'], base64.b64encode(data).decode(), ms))
-        report.append({'grade': item['grade'], 'key': item['key'], 'text': item['text'], 'heard': heard, 'cer': v['score'],
+        report.append({'grade': item['grade'], 'key': item['key'], 'text': item['text'], **end, 'heard': heard, 'cer': v['score'],
                        'takes': n + 1, 'why': why, 'ms': ms, 'bytes': len(data), 'b64': base64.b64encode(data).decode(),
                        'tries': tries})
         print(f"{k + 1}/{len(inv)} {item['grade']} {item['text'][:40]!r} score={v['score']:.2f} {' '.join(why)} heard={heard[:40]!r}", flush=True)
