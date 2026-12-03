@@ -18,8 +18,17 @@ const holes = (src, v) => {
   const hs = [...src.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/\{\{\s*([\w.$]+)\s*\}\}/g)].map((m) => m[1]);
   const loops = {}; for (const m of src.matchAll(/<sc-for list="\{\{\s*([\w.]+)\s*\}\}" as="(\w+)"/g)) loops[m[2]] = m[1];
   const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
+  /* the first element of a loop's list, the list followed through the loops it sits in (an inner loop over grp.items:
+     the items of the outer list's first grp); undefined for an empty list */
+  const first = (name, inside = []) => {
+    const path = loops[name], head = path.split('.')[0];
+    let scope = v;
+    if (loops[head] && head !== name && !inside.includes(head)) { const outer = first(head, inside.concat([name])); if (outer === undefined) return undefined; scope = { [head]: outer }; }
+    const arr = get(scope, path);
+    return Array.isArray(arr) ? arr[0] : undefined;
+  };
   const miss = [];
-  for (const h of hs) { if (/^(true|false|\d+)$/.test(h) || h === '$index') continue; const head = h.split('.')[0]; let val; if (loops[head]) { const arr = get(v, loops[head]) || []; if (!arr.length) continue; val = get({ [head]: arr[0] }, h); } else val = get(v, h); if (val === undefined) miss.push(h); }
+  for (const h of hs) { if (/^(true|false|\d+)$/.test(h) || h === '$index') continue; const head = h.split('.')[0]; let val; if (loops[head]) { const it = first(head); if (it === undefined) continue; val = get({ [head]: it }, h); } else val = get(v, h); if (val === undefined) miss.push(h); }
   return miss;
 };
 const E = { preventDefault() {} };

@@ -1,8 +1,9 @@
 /* Mborevi Rape: the grades and their lessons.
  * The levels are the grades of Paraguayan schooling in which the MEC teaches Guarani: Preescolar (Educación Inicial)
  * and the nine grades of the Educación Escolar Básica in three cycles. Each grade is a figure of the Guarani sky and
- * has as many units as the figure has stars. Preescolar and 1.º grado are written, and the first five units of 2.º
- * grado; the other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
+ * has as many units as the figure has stars. Preescolar, 1.º grado and 2.º grado are written (2.º grado's last unit
+ * as a draft, until the Guarani team settles its strings); the other units show their titles while their nights are
+ * being written (as Epu'ã shows A2 to C2).
  * What the MEC asks for, checked against the MEC's own documents (Ley 1264/98; Programa de estudio 2.º grado;
  * Priorización curricular 2021; Guía para la planificación de clases, 1.er ciclo, 2021):
  * - Programa de estudio, the three bilingual proposals: in the mother tongue (L1) a child reads and writes from 1.º
@@ -80,6 +81,34 @@ window.__tpRenamed = {};
      in, beside, near or far; its picture is the scene obj@rel@ref (tools/art/pics.js draws one for every relation the
      ref allows, and the place game shows them side by side) */
   function scene(gn, es, obj, rel, ref, syl) { var o = w(gn, es, obj + '@' + rel + '@' + ref, syl); o.scene = { obj: obj, rel: rel, ref: ref }; return o; }
+  /* a line of a text (a poem, a tongue twister, a song): gn as written; sy, its syllables, for the chips and the beat
+     (words split by spaces, syllables by '·', all lowercase but the stressed syllable of each word, in capitals; a word
+     that is a card keeps the card's syllables, peteĩ is pe·TEĨ; a short word such as ha or che has none); es as said in
+     Spanish, with the gesture that goes with it in brackets; who says it, in turns: 'mborevi' (Mborevi'i) or 'nde' (the
+     child; a tongue twister has none). more.cloze: on the child's line, the word shown as its picture and a blank
+     until the child has said it (its place in the line, from 0) */
+  function line(gn, sy, es, who, more) {
+    var o = { gn: gn, sy: sy, es: es };
+    if (who) o.who = who;
+    if (more && typeof more.cloze === 'number') o.cloze = more.cloze;
+    return o;
+  }
+  /* a night's text: its kind ('poem', 'twister' or 'song'), its lines, and more: rhymes, the poem's rhyming pairs (each
+     two of tonight's words); alt, the tongue twister's alternate lines, should a line's clip be held (the engine never
+     reads them); asks, the big star's questions about a line ({ line, gn, es, right, foils }: the line asked about, the
+     question, the word that answers it and words to choose among, all words with pictures) */
+  function text(kind, lines, more) { return Object.assign({ kind: kind, lines: lines }, more || {}); }
+  /* a night with a text says its lines in the say game: each line once as the night's say lines (Mborevi'i's as his,
+     with the cloze of the child's), so that Say, and Say by ear, work with a text as with a dialogue */
+  function lyric(night) {
+    night.say = night.text.lines.map(function (l) {
+      var o = { gn: l.gn, es: l.es };
+      if (l.who === 'mborevi') o.who = 'mborevi';
+      if (typeof l.cloze === 'number') o.cloze = l.cloze;
+      return o;
+    });
+    return night;
+  }
   /* a unit not written yet: its title and as many empty nights as it will have. (A unit with ear: true is played by
      ear on every track: C.isOral in tp-course.js) */
   function soon(n, gn, es) { return { n: n, gn: gn, es: es, nights: [{}, {}, {}] }; }
@@ -184,8 +213,8 @@ window.__tpRenamed = {};
     ] },
 
     /* ---------- 2.º grado · Ñandu Pysã: animals, food, needs, the letters (k, ch, s, j, h, the tilde and the nasal
-       mark), and instructions and places (unit 5, whose cards show where things are as scenes) are written; for L2,
-       reading and writing count from here ---------- */
+       mark), instructions and places (unit 5, whose cards show where things are as scenes), and songs, rhymes and
+       tongue twisters (unit 6, a draft); for L2, reading and writing count from here ---------- */
     g2: { units: [
       { n: 1, gn: 'Mymbakuéra', es: 'Los animales', nights: [
         { gn: 'Mymba ógape', es: 'Animales de la casa', words: [w('jagua', 'perro', 'jagua', ['ja', 'gua']), w('mbarakaja', 'gato', 'mbarakaja', ['mba', 'ra', 'ka', 'ja']), w('ryguasu', 'gallina', 'ryguasu', ['ry', 'gua', 'su']), w('ype', 'pato', 'ype', ['y', 'pe'])] },
@@ -243,7 +272,44 @@ window.__tpRenamed = {};
           say: [{ gn: 'Moõpa oĩ che haiha?', es: '¿Dónde está mi lápiz?' }, { gn: 'Oĩ pépe, nde ykére.', es: 'Está ahí, a tu lado.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!' }],
           games: { all: ['meet', 'place', 'say'] } }
       ] },
-      soon(6, 'Purahéi ha kũjererã', 'Canciones, rimas y trabalenguas')
+      /* Songs, rhymes and tongue twisters (the MEC's «trabalenguas, rimas, poesías, canciones»): a short poem with two
+         rhymes, a tongue twister in mb, a greeting song to the star in turns with Mborevi'i. DRAFT: every Guarani
+         string of this unit (the nights' titles, the lines and their syllables, the questions) is the design's first
+         draft, unverified, which the Guarani team is settling, string by string; the words are cards the app already
+         teaches, with their glosses as taught, but for purahéi (new: its syllables wait for the team). The night 2
+         text's alt (the alternate tongue twister, should a line's clip be held) is left out until the team writes it;
+         night 3's question has no Guarani yet (the team's to write). */
+      { n: 6, gn: 'Purahéi ha kũjererã', es: 'Canciones, rimas y trabalenguas', nights: [
+        lyric({ gn: 'Ype ha panambi', es: 'Una poesía con rima',
+          words: [w('ype', 'pato', 'ype', ['y', 'pe']), w('mbujape', 'pan', 'mbujape', ['mbu', 'ja', 'pe']), w('panambi', 'mariposa', 'panambi', ['pa', 'na', 'mbi']), w('nambi', 'oreja', 'nambi', ['na', 'mbi'])],
+          text: text('poem', [
+            line('Oĩ peteĩ ype,', 'o·Ĩ pe·TEĨ y·PE', 'Hay un pato,', 'mborevi'),
+            line("ho'u mbujape.", "ho·'U mbu·ja·PE", 'come pan. (hacé como que comés)', 'nde', { cloze: 1 }),
+            line('Oĩ peteĩ panambi,', 'o·Ĩ pe·TEĨ pa·na·MBI', 'Hay una mariposa,', 'mborevi'),
+            line('opoko che nambi.', 'o·po·KO che na·MBI', 'me toca la oreja. (tocate la oreja)', 'nde', { cloze: 2 })
+          ], { rhymes: [['ype', 'mbujape'], ['panambi', 'nambi']] }),
+          /* the rhyme game's third and fourth rounds: words met before, as their units teach them */
+          rhymeBank: [[w('mbyja', 'estrella', 'mbyja', ['mby', 'ja']), w('mbarakaja', 'gato', 'mbarakaja', ['mba', 'ra', 'ka', 'ja'])],
+            [w('haiha', 'lápiz', 'haiha', ['hai', 'ha']), w('mbogueha', 'borrador', 'mbogueha', ['mbo', 'gue', 'ha'])],
+            [w("sa'yju", 'amarillo', "c-sa'yju", ['sa', "'y", 'ju']), w('mbeju', 'mbejú', 'mbeju', ['mbe', 'ju'])]],
+          games: { all: ['meet', 'rhyme', 'say'] } }),
+        lyric({ gn: 'Kũjererã', es: 'Un trabalenguas',
+          words: [w('mborevi', 'tapir', 'mborevi', ['mbo', 're', 'vi']), w('mbarakaja', 'gato', 'mbarakaja', ['mba', 'ra', 'ka', 'ja']), w('mbeju', 'mbejú', 'mbeju', ['mbe', 'ju'])],
+          text: text('twister', [
+            line("Mborevi ha mbarakaja ho'u mbeju,", "mbo·re·VI ha mba·ra·ka·JA ho·'U mbe·JU", 'El tapir y el gato comen mbejú,'),
+            line("mbarakaja ha mborevi ho'u mbeju.", "mba·ra·ka·JA ha mbo·re·VI ho·'U mbe·JU", 'el gato y el tapir comen mbejú.')
+          ], { asks: [{ line: 0, gn: "Mba'épa ho'u?", es: '¿Qué comen?', right: 'mbeju', foils: ['mbujape', "mandi'o", 'avati', 'pakova'] }] }),
+          games: { all: ['meet', 'build', 'twister'] } }),
+        lyric({ gn: 'Mbyja purahéi', es: 'La canción de la estrella',
+          words: [w('Maitei', '¡Hola! (un saludo)', 'maitei', ['Mai', 'tei']), w('mbyja', 'estrella', 'mbyja', ['mby', 'ja']), w('Pyhare porã', 'Buenas noches', 'pyhare'), w('purahéi', 'canción', 'purahéi')],
+          text: text('song', [
+            line('Maitei, mbyja, maitei!', 'mai·TEI mby·JA mai·TEI', '¡Hola, estrella, hola! (saludá con la mano)', 'mborevi'),
+            line('Mbyja, mbyja, emimbi!', 'mby·JA mby·JA e·mi·MBI', '¡Estrella, estrella, brillá! (abrí y cerrá las manos)', 'nde'),
+            line('Pyhare porã, mbyja!', 'py·ha·RE po·RÃ mby·JA', '¡Buenas noches, estrella! (apoyá la cara en las manos)', 'mborevi'),
+            line('Mbyja, mbyja, emimbi!', 'mby·JA mby·JA e·mi·MBI', '¡Estrella, estrella, brillá! (abrí y cerrá las manos)', 'nde')
+          ], { asks: [{ line: 0, gn: '', es: '¿A quién saluda?', right: 'mbyja', foils: ['kuarahy', 'ype', 'mbarakaja', 'panambi'] }] }),
+          games: { L1: ['meet', 'pairs', 'song'], L2: ['meet', 'catch', 'song'], BI: ['meet', 'catch', 'song'] } })
+      ] }
     ] },
 
     /* ---------- 3.º to 9.º grado: their units, nights in preparation ----------

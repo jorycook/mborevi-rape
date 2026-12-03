@@ -30,6 +30,13 @@
       return Object.assign({}, META[g], { ready: ready > 0, written: ready, nights: nights, units: (d.units || []).length });
     });
   };
+  /* can a grade be played (some of its nights are written)? A screen offers to go on to a grade only then: the last
+     star of 2.º grado does not promise a 3.º grado still being written */
+  C.gradeReady = function (code) {
+    var list = C.grades();
+    for (var i = 0; i < list.length; i++) if (list[i].code === code) return !!list[i].ready;
+    return false;
+  };
   C.gradeOf = function (id) { load(); var m = /^(pre|g\d)/.exec(id || ''); return m ? m[1] : ORDER[0]; };
   C.nextGrade = function (g) { load(); var i = ORDER.indexOf(g); return i >= 0 && i < ORDER.length - 1 ? ORDER[i + 1] : null; };
 
@@ -268,7 +275,15 @@
     catch: { gn: 'Ejapyhy mbyja', es: 'Atrapá la estrella', screen: 'Catch', skill: 'ahendu' },
     /* where something is: a card heard (or read, with no voice yet), and its scene tapped among the scenes of the same
        things placed otherwise (the book on, under or beside the chair): Pick's place mode */
-    place: { gn: 'Moõpa oĩ?', es: '¿Dónde está?', screen: 'Pick', skill: 'ahendu' }
+    place: { gn: 'Moõpa oĩ?', es: '¿Dónde está?', screen: 'Pick', skill: 'ahendu' },
+    /* 2.º grado's songs, rhymes and tongue twisters (unit 6; the three Guarani titles are DRAFTS, unverified, until the
+       Guarani team settles them). The rhyme game, a mode of Pick: a word heard, and the picture whose word ends the
+       same tapped among words that begin like it (the MEC's «rimas»: the ear goes to the end of the word). The tongue
+       twister, a mode of Say: said on a beat, from slow to faster than the voice. The song, a mode of Say: a chant in
+       turns with Mborevi'i, on a beat (the voice speaks, it does not sing) */
+    rhyme: { gn: 'Opa peteĩcha', es: 'Palabras que riman', screen: 'Pick', skill: 'ahendu' },
+    twister: { gn: "Ere pya'e", es: 'Decilo rápido', screen: 'Say', skill: "añe'ẽ" },
+    song: { gn: 'Ñande purahéi', es: 'Nuestra canción', screen: 'Say', skill: "añe'ẽ" }
   };
   /* the four abilities of the MEC programs, said the way a child says them */
   C.SKILLS = {
@@ -410,6 +425,109 @@
     };
     document.addEventListener('visibilitychange', back);
   };
+  /* A list heard one after another: a text line by line (the lámina), the rhyme game's cards named, a question and then
+     its answer. Each item ({ key, gn }) plays its clip to its end, as the sound's own clock tells it (S.at() while it
+     plays, S.over() once it has ended by itself), then, after gap (250 ms unless said), the next. An item that cannot
+     play (no clip, or the voice off) is shown written instead, for as long as a grown-up takes to read it with the
+     child: max(1200 ms, 70 ms a letter). One whose clip is on its way (the grade's voice file is coming) is waited for,
+     as C.listen waits for one, but 2.5 s at most, since the list goes on, then shown written; one asked for that never
+     starts (sound held back) is shown written after 2.5 s. opts.onItem(i, how, item) says what item i does: 'playing',
+     'waiting', 'written', then 'end'; opts.onEnd(true) comes once the last item is over, opts.onEnd(false) when the
+     sound took the list away (the page put aside, the voice turned off, another clip asked for). A new list for the
+     same board, the board gone (Back, another screen) and the handle's stop() end it with no word; stop() also silences
+     its clip. A list never picks up again in the middle. Its timers go in board.timers, which every game board clears
+     when it goes. */
+  C.listenSeq = function (board, items, opts) {
+    var o = opts || {}, S = window.tpSound;
+    var gap = typeof o.gap === 'number' ? o.gap : 250;
+    if (board.seq && typeof board.seq.stop === 'function') board.seq.stop();
+    var list = items || [], at = -1, live = true, sounding = false;
+    var handle = {
+      stop: function () {
+        if (!live) return;
+        live = false;
+        if (board.seq === handle) board.seq = null;
+        if (sounding && S && S.stop) S.stop();
+        sounding = false;
+      }
+    };
+    board.seq = handle;
+    var hidden = function () { return typeof document !== 'undefined' && document.visibilityState === 'hidden'; };
+    var tell = function (how) { if (o.onItem) o.onItem(at, how, list[at]); };
+    var close = function (done) {
+      live = false;
+      sounding = false;
+      if (board.seq === handle) board.seq = null;
+      if (o.onEnd) o.onEnd(done);
+    };
+    /* the next step, ms later, while the list is still on: not once it was stopped or replaced, nor once the board has
+       gone; a page put aside ends it (its sound has been stopped) */
+    var later = function (fn, ms) {
+      (board.timers = board.timers || []).push(setTimeout(function () {
+        if (!live) return;
+        if (board.gone) { live = false; if (board.seq === handle) board.seq = null; return; }
+        if (hidden()) { close(false); return; }
+        fn();
+      }, ms));
+    };
+    var next = function () {
+      at++;
+      if (at >= list.length) { close(true); return; }
+      var key = (list[at] || {}).key || '';
+      if (S && S.has && S.has(key)) play(key);
+      else if (S && S.coming && S.coming(key)) wait(key, Date.now() + 2500);
+      else written();
+    };
+    var over = function () {
+      sounding = false;
+      tell('end');
+      if (at + 1 >= list.length) close(true);
+      else later(next, gap);
+    };
+    var written = function () {
+      sounding = false;
+      tell('written');
+      later(over, Math.max(1200, 70 * C.chars((list[at] || {}).gn || '').length));
+    };
+    var wait = function (key, until) {
+      tell('waiting');
+      var poll = function () {
+        if (S.has(key)) play(key);
+        else if (S.coming(key) && Date.now() < until) later(poll, 100);
+        else written();
+      };
+      later(poll, 100);
+    };
+    var play = function (key) {
+      if (S.unlock) S.unlock();
+      if (!S.play(key)) { written(); return; }
+      sounding = true;
+      tell('playing');
+      var asked = Date.now(), began = 0, ms = (S.ms && S.ms(key)) || 0;
+      var poll = function () {
+        var end = S.over ? S.over() : -1, pos = S.at ? S.at() : -1;
+        if (end >= 0) { over(); return; }
+        if (pos >= 0) {
+          if (!began) began = Date.now();
+          /* a clock that stands still (an iPhone whose output was held back): on after the clip's length and a margin */
+          if (Date.now() - began > ms + 3000) { over(); return; }
+        } else if (began) {
+          /* it was playing and is no more: stopped (the page put aside, the voice off), or another clip asked for */
+          close(false);
+          return;
+        } else if (Date.now() - asked > 2500) {
+          /* it never started: it is not let start late, over what comes next */
+          if (S.stop) S.stop();
+          written();
+          return;
+        }
+        later(poll, 100);
+      };
+      later(poll, 100);
+    };
+    next();
+    return handle;
+  };
   /* The words the alphabet game (Letters) asks on a letter night, in the night's mode (data.letters): 'first', 'nasal'
      and 'puso' in 1.º grado's alphabet unit, 'start' and 'marks' in 2.º grado's «Pundie». «¿Con qué vocal empieza?»
      asks only the words that start with a vowel, «¿Con qué letra empieza?» only those whose first letter (ch is one)
@@ -435,8 +553,11 @@
      A listening game (pick, place, yesno; catch by ear) needs two words that can be heard (else pairs, or read on
      readers' nights); build needs two words to build (else pairs); the alphabet game by ear needs two words of its
      question that can be heard (else pick, or pairs with fewer than two heard); the order game puts the night's story
-     in order, so a night with no story plays pairs instead; the second and third are never the same. had, the
-     night's record: a game already played there (under an earlier rotation, or on another track) keeps a place, so
+     in order, so a night with no story plays pairs instead; the rhyme game names its cards aloud on every track, so it
+     needs two rhyming pairs whose words can both be heard (else Pick, with two words heard, or the pairs by ear, or the
+     read game); the tongue twister and the song by ear need every line of their text heard, since a child who does not
+     read yet follows the voice (else the night's lines are said in Say); the second and third are never the same. had,
+     the night's record: a game already played there (under an earlier rotation, or on another track) keeps a place, so
      that a night half played is finished with one more game and never asks again for one already played. It takes
      the order game's place first: a story night half played before the order game came keeps its story. */
   C.gamesFor = function (s, track, had) {
@@ -462,7 +583,9 @@
     for (var i = 1; i < list.length; i++) {
       var g = list[i];
       var listening = g === 'pick' || g === 'place' || g === 'yesno' || (g === 'catch' && oral);
-      if (listening && heard < 2) list[i] = oral ? 'pairs' : 'read';
+      if (g === 'rhyme' && C.rhymePairs(s, true).length < 2) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
+      else if ((g === 'twister' || g === 'song') && oral && !C.textHeard(s)) list[i] = 'say';
+      else if (listening && heard < 2) list[i] = oral ? 'pairs' : 'read';
       else if (g === 'build' && buildable < 2) list[i] = 'pairs';
       else if (g === 'letters' && oral && C.letterWords(s, true).length < 2) list[i] = heard >= 2 ? 'pick' : 'pairs';
       else if (g === 'order' && !n.story) list[i] = 'pairs';
@@ -580,9 +703,10 @@
      unit's earlier nights, then the grade's earlier units, and only if still short the nights and units to come, so
      that a child is mostly asked to tell apart words already met. opts.voiced keeps only words that can be heard.
      opts.contrast (the games where the child picks a picture for what is said: Pick, the big star, the catch game)
-     puts first the word a lesson contrasts with this one (C.CONTRAST), when the child has met it. */
-  C.distractors = function (word, g, unitN, n, seed, night, opts) {
-    opts = opts || {};
+     puts first the word a lesson contrasts with this one (C.CONTRAST), when the child has met it. The bands: 0
+     tonight's, 1 the unit's earlier nights (all its nights, with no night given), 2 the grade's earlier units, 3 the
+     nights and units to come (the rhyme game's wrong cards are taken from the same bands) */
+  function bandsOf(g, unitN, night) {
     var bands = [[], [], [], []];
     C.units(g).forEach(function (u) {
       (u.nights || []).forEach(function (nt, k) {
@@ -590,6 +714,11 @@
         (nt.words || []).forEach(function (w) { bands[b].push(w); });
       });
     });
+    return bands;
+  }
+  C.distractors = function (word, g, unitN, n, seed, night, opts) {
+    opts = opts || {};
+    var bands = bandsOf(g, unitN, night);
     var seen = {}, out = [];
     var target = bare(word.gn), tpic = word.picKey || (typeof word.pic === 'string' ? word.pic : '') || word.gn;
     seen['p:' + tpic] = 1;
@@ -667,6 +796,422 @@
     });
   };
 
+  /* ---------- texts: a poem, a tongue twister, a song (2.º grado unit 6) ----------
+     A night may carry a text (data.text: its kind, 'poem', 'twister' or 'song', and its lines; for the big star its
+     rhymes and its asks). Meet shows it whole after the night's words (the lámina, as the planning guide presents a
+     poem), and the night's games rhyme it, say it on a beat or chant it in turns. Each line is written once, as gn (case
+     and punctuation as written) and sy (its syllables: words split by spaces, syllables by '·', all lowercase but each
+     stressed syllable, in capitals; a short word such as ha or che is unstressed), and everything else is made from the
+     two. */
+  C.textOf = function (s) { var n = s && (s.data || s); return (n && n.text) || null; };
+  /* the text's lines; distinct: each line once (the song's refrain counts once) */
+  C.textLines = function (s, distinct) {
+    var t = C.textOf(s), seen = {};
+    return ((t && t.lines) || []).filter(function (l) {
+      if (!distinct) return true;
+      var k = C.fold(l.gn);
+      if (seen[k]) return false;
+      seen[k] = 1;
+      return true;
+    });
+  };
+  /* can the text be heard? Every different line has a clip (its key, as a say line's, 'w:' + the folded line) */
+  C.textHeard = function (s) {
+    var ls = C.textLines(s, true);
+    return ls.length > 0 && ls.every(function (l) { return C.voicedKey('w:' + C.fold(l.gn)); });
+  };
+  /* a letter of a word as the chips cut it (a vowel with its marks, the puso, ñ, g̃), not the punctuation around it */
+  function letter(ch) {
+    var b = ch.normalize ? ch.normalize('NFD').replace(/[̀-ͯ]/g, '') : ch;
+    return b === "'" || b.toLowerCase() !== b.toUpperCase();
+  }
+  function vowel(ch) {
+    var b = (ch.normalize ? ch.normalize('NFD') : ch).charAt(0).toLowerCase();
+    return 'aeiouy'.indexOf(b) >= 0;
+  }
+  /* A line as the screens show it and the beat says it, from its gn and sy:
+     - words: each word's chips (its syllables), cut from gn by sy's letter counts, so they keep gn's case (Mbo·re·vi),
+       with the punctuation before and after the word (pre, post) left out of the chips; each chip { t, k (its
+       syllable's place in the line), stress, g (its stress group) };
+     - syl: the chips' text, in order; stress: the places of the stressed syllables;
+     - groups: the stress groups, each a stressed syllable with the unstressed ones before it (its pickups, n of them,
+       from 'from' to the stressed one 'at'; the line's last group also keeps what follows its stress, tail): one beat
+       each, two (b) for a group of more than three pickups, so that the beat falls on the stress and never on every
+       syllable;
+     - ok: false when sy does not spell gn (the chips are then gn's words, one each, every one stressed).
+     Made once for each line (callers do not change it). */
+  var PARTS = {};
+  C.textParts = function (line) {
+    var gn = C.norm((line && line.gn) || '').trim(), sy = C.norm((line && line.sy) || '').trim();
+    var key = gn + '\n' + sy;
+    if (has(PARTS, key)) return PARTS[key];
+    var toks = gn ? gn.split(/\s+/) : [];
+    var sws = sy ? sy.split(/\s+/) : [];
+    var ok = !!sy && toks.length === sws.length;
+    var cut = toks.map(function (tok, i) {
+      var cs = C.chars(tok), a = 0, b = cs.length;
+      while (a < b && !letter(cs[a])) a++;
+      while (b > a && !letter(cs[b - 1])) b--;
+      var core = cs.slice(a, b), parts = ok ? sws[i].split('·') : [];
+      if (ok) {
+        var lens = parts.map(function (p) { return C.chars(p).length; });
+        if (lens.reduce(function (x, y) { return x + y; }, 0) !== core.length || core.join('').toLowerCase() !== parts.join('').toLowerCase()) ok = false;
+      }
+      return { pre: cs.slice(0, a).join(''), core: core, post: cs.slice(b).join(''), parts: parts };
+    });
+    var words = [], syl = [], stress = [];
+    cut.forEach(function (c) {
+      var chips = [], from = 0;
+      (ok ? c.parts : [c.core.join('')]).forEach(function (p) {
+        var n = ok ? C.chars(p).length : c.core.length;
+        var chip = { t: c.core.slice(from, from + n).join(''), k: syl.length, stress: ok ? p !== p.toLowerCase() : true, g: -1 };
+        from += n;
+        if (chip.stress) stress.push(chip.k);
+        syl.push(chip.t);
+        chips.push(chip);
+      });
+      words.push({ pre: c.pre, text: c.core.join(''), post: c.post, chips: chips });
+    });
+    var groups = [], start = 0;
+    stress.forEach(function (k) {
+      groups.push({ from: start, at: k, to: k, n: k - start, b: k - start > 3 ? 2 : 1, tail: 0 });
+      start = k + 1;
+    });
+    if (groups.length && start < syl.length) { var last = groups[groups.length - 1]; last.to = syl.length - 1; last.tail = syl.length - start; }
+    words.forEach(function (w) {
+      w.chips.forEach(function (chip) { groups.forEach(function (g, i) { if (chip.k >= g.from && chip.k <= g.to) chip.g = i; }); });
+    });
+    return (PARTS[key] = { ok: ok, words: words, syl: syl, stress: stress, groups: groups });
+  };
+
+  /* The words the screens of a text night show around it, in one place, so that the Guarani team's settled strings
+     replace them here (DRAFTS, all unverified, as the unit's own): the kicker of each kind of text (on the lámina and
+     the game's card) with how a screen reader names it in Spanish; the button that plays the whole text; the child's
+     chip in the song, beside Mborevi'i's face; the tongue twister's three tempos; the rhyme game's question, whose
+     Guarani the team is to write ('' until then: the Spanish shows alone) */
+  C.TEXT_UI = {
+    poem: { gn: "Ñe'ẽpoty", es: 'Poesía', the: 'la poesía' },
+    twister: { gn: 'Kũjererã', es: 'Trabalenguas', the: 'el trabalenguas' },
+    song: { gn: 'Purahéi', es: 'Canción', the: 'la canción' },
+    all: { gn: 'Ehendu opaite', es: 'Escuchá todo' },
+    you: { gn: 'Nde', es: 'Tu parte' },
+    tempo: [{ gn: 'Mbeguekatu', es: 'Despacio' }, { gn: "Pya'e", es: 'Rápido' }, { gn: "Pya'eve", es: 'Más rápido' }],
+    rhymeAsk: { gn: '', es: '¿Cuál termina igual?' }
+  };
+
+  /* ---------- rhymes: two words that end the same (the poem's night) ----------
+     A pair rhymes when both are stressed on their last syllable (no written accent before it) and that syllable is the
+     same, its consonant and its vowel, nasality included: y·pe and mbu·ja·pe, pa·na·mbi and na·mbi. The rhyme game asks
+     the poem's pairs first, then pairs of words met before (data.rhymeBank), and its wrong cards send the ear to the
+     end of the word: they begin like the right one (mb- beside mbujape) and never end in the cue's vowel. */
+  C.RHYME_ROUNDS = 4;
+  /* the last syllable, folded (its puso kept): 'pe' for ype and mbujape */
+  C.rhymeTail = function (w) {
+    var syl = w && w.syl && w.syl.length ? w.syl : [(w && w.gn) || ''];
+    return C.fold(syl[syl.length - 1]);
+  };
+  /* the word's last vowel, its nasal mark or tilde set aside (ã counts as a): 'e' for ype */
+  C.lastVowel = function (w) {
+    var cs = C.chars(C.fold(typeof w === 'string' ? w : (w && w.gn) || ''));
+    for (var i = cs.length - 1; i >= 0; i--) if (vowel(cs[i])) return (cs[i].normalize ? cs[i].normalize('NFD') : cs[i]).charAt(0).toLowerCase();
+    return '';
+  };
+  /* the consonants that begin the word, up to its first vowel: 'mb' for mbujape, 'h' for haiha, '' for ype */
+  C.onset = function (w) {
+    var first = w && w.syl && w.syl.length ? w.syl[0] : (w && w.gn) || '';
+    var cs = C.chars(C.fold(first)), out = '';
+    for (var i = 0; i < cs.length && !vowel(cs[i]); i++) out += cs[i];
+    return out;
+  };
+  /* a word as screens use it, once (a word already made keeps its picture key) */
+  function asWord(w) { return w && w.picKey ? w : C.word(w); }
+  /* The rhyming pairs of a night: its text's (data.text.rhymes, tonight's words by how they are written: taught), then
+     its bank of pairs met before (data.rhymeBank: not taught). heardOnly: only the pairs whose two words can be heard,
+     since the rhyme game names them aloud. Each { a, b, taught }, a and b as screens use words. */
+  C.rhymePairs = function (s, heardOnly) {
+    var n = (s && (s.data || s)) || {}, t = n.text || {}, mine = {}, out = [];
+    (n.words || []).forEach(function (w) { var k = C.fold(w.gn); if (!mine[k]) mine[k] = w; });
+    (t.rhymes || []).forEach(function (p) {
+      var a = mine[C.fold(p[0])], b = mine[C.fold(p[1])];
+      if (a && b) out.push({ a: C.word(a), b: C.word(b), taught: true });
+    });
+    (n.rhymeBank || []).forEach(function (p) { if (p && p[0] && p[1]) out.push({ a: C.word(p[0]), b: C.word(p[1]), taught: false }); });
+    return heardOnly ? out.filter(function (p) { return C.voiced(p.a) && C.voiced(p.b); }) : out;
+  };
+  /* the picture keys a caller has shown already: a list, a Set or an object of keys */
+  function keySet(x) {
+    var out = {};
+    if (!x) return out;
+    if (Array.isArray(x) || (typeof x.forEach === 'function' && typeof x.has === 'function')) x.forEach(function (k) { out[k] = 1; });
+    else Object.keys(x).forEach(function (k) { if (x[k]) out[k] = 1; });
+    return out;
+  }
+  /* The wrong cards of a rhyme (n of them) beside right, the word that rhymes with cue, in a new order for each seed:
+     words of one word (a phrase or a scene is no word to rhyme), with a picture and a clip (each card is named aloud),
+     never the cue's or the right word's text or picture, nor a picture in exclude (already shown), nor a word that ends
+     in the cue's vowel (a nasal vowel counts as its plain one: no near rhyme), nor one that holds either word or is
+     held in it, nor a look-alike of the cue, of the right word or of another card chosen, and never a picture twice.
+     First the words met that begin like the right one (its onset: mb- beside mbujape), so that the start of a word
+     tells nothing; then tonight's words; then the grade's earlier ones (the bands of C.distractors); the nights to come
+     only if still short. s: the night (the session) the rhyme is asked on. */
+  C.rhymeFoils = function (cue, right, s, n, seed, exclude) {
+    if (!s) return [];
+    var cw = asWord(cue), rw = asWord(right), ex = keySet(exclude), pics = window.__tpPics;
+    var end = C.lastVowel(cw), onset = C.onset(rw), tc = bare(cw.gn), tr = bare(rw.gn);
+    var tiers = [[], [], [], []], seen = {};
+    bandsOf(s.grade, s.unit, s.night).forEach(function (band, bi) {
+      band.forEach(function (w) {
+        var k = w.pic || w.gn, t = bare(w.gn);
+        if (k === cw.picKey || k === rw.picKey || t === tc || t === tr || ex[k] || w.scene || !t || t.indexOf(' ') >= 0) return;
+        if (!C.voiced(w) || (pics && !pics[k]) || C.lastVowel(w) === end) return;
+        if (within(t, tc) || within(tc, t) || within(t, tr) || within(tr, t)) return;
+        /* a word met in two units is one candidate, in its first band */
+        if (seen[t + '|' + k]) return;
+        seen[t + '|' + k] = 1;
+        tiers[bi === 3 ? 3 : C.onset(w) === onset ? 0 : bi === 0 ? 1 : 2].push(w);
+      });
+    });
+    /* one card per picture and per word, the first tier first (a picture two words share goes to the one that begins
+       like the right word: «Hay'use» before «y») */
+    var out = [], took = {};
+    tiers.forEach(function (list, ti) {
+      C.shuffle(list, String(seed) + 'r' + ti).forEach(function (w) {
+        var k = w.pic || w.gn, t = bare(w.gn);
+        if (out.length >= n || took['p:' + k] || took['w:' + t]) return;
+        if (alike(k, cw.picKey) || alike(k, rw.picKey) || out.some(function (o) { return alike(k, o.pic || o.gn); })) return;
+        took['p:' + k] = 1; took['w:' + t] = 1;
+        out.push(w);
+      });
+    });
+    return out.map(C.word);
+  };
+  /* The rounds of the rhyme game (Pick's rhyme mode), C.RHYME_ROUNDS of them, a new deal for each salt and the same
+     on every track (it is heard on all of them): first the poem's pairs, then pairs of the bank chosen by the seed;
+     with fewer pairs that can be heard than rounds, the pairs come back with their other word as the cue. Round 1 has
+     one wrong card beside the right one, the others two. Each round { cue, right, options, taught }: cue, the word
+     heard (and written: every 2.º grado track reads); right, its partner; options, the right word and the wrong cards
+     in a new order, each with right true or false; taught, a pair of the poem. Only pairs whose words can be heard. */
+  C.rhymeRounds = function (s, track, salt) {
+    if (!s || !s.data) return [];
+    var pairs = C.rhymePairs(s, true);
+    if (!pairs.length) return [];
+    var seed = s.id + 'rhyme' + (salt || '');
+    var r = C.rng(seed + 'c');
+    var plan = C.shuffle(pairs.filter(function (p) { return p.taught; }), seed + 't')
+      .concat(C.shuffle(pairs.filter(function (p) { return !p.taught; }), seed + 'b'));
+    var flips = [], rounds = [];
+    for (var k = 0; k < C.RHYME_ROUNDS; k++) {
+      var again = k >= plan.length;
+      var p = again ? plan[(k - plan.length) % plan.length] : plan[k];
+      var flip = again ? !flips[k - plan.length] : r() < 0.5;
+      flips.push(flip);
+      var cue = flip ? p.b : p.a, right = flip ? p.a : p.b;
+      var foils = C.rhymeFoils(cue, right, s, k === 0 ? 1 : 2, seed + 'f' + k, null);
+      var options = C.shuffle([right].concat(foils), seed + 'o' + k).map(function (x) { return Object.assign({}, x, { right: x === right }); });
+      rounds.push({ cue: cue, right: right, options: options, taught: p.taught });
+    }
+    return rounds;
+  };
+
+  /* ---------- the big star of a text unit: a rhyme, and questions about a line ----------
+     Both are made like the big star's other questions (a word to find among pictures: gn, es, its picture and its key,
+     as C.word gives them; the right card's), with what the board needs to ask them (kind and its own field), and shows:
+     every picture the question shows, which the board adds to the pictures already in the attempt, so that none comes
+     twice. */
+  /* a word of the lessons by how it is written: the grade's own first (its gloss as that grade teaches it), then the
+     other grades' in school order */
+  function wordOf(gn, g) {
+    var t = C.fold(gn || ''), found = null;
+    var look = function (code) {
+      C.units(code).some(function (u) {
+        return (u.nights || []).some(function (nt) {
+          return (nt.words || []).some(function (w) { if (C.fold(w.gn) === t) { found = w; return true; } return false; });
+        });
+      });
+    };
+    if (g) look(g);
+    load();
+    for (var i = 0; i < ORDER.length && !found; i++) if (ORDER[i] !== g) look(ORDER[i]);
+    return found ? C.word(found) : null;
+  }
+  /* The rhyme question of a unit's big star: a word of the poem's pairs heard (the cue, written too), and its partner
+     to find among two other cards chosen by the rhyme game's rule for wrong cards (C.rhymeFoils). Its four words must
+     have clips, on every track (the question is about hearing that two words end the same): null when no pair allows
+     it, or every one is in exclude (the pictures already in the attempt), and the night then gives an ordinary word
+     question. { ...the right word, kind: 'rhyme', night, rhyme: { cue, right, others }, shows } */
+  C.rhymeQuestion = function (g, unitN, oral, seed, exclude) {
+    var ex = keySet(exclude);
+    var nights = C.sessions(g).filter(function (s) { var t = C.textOf(s); return s.unit === unitN && s.kind === 'night' && s.ready && t && (t.rhymes || []).length; });
+    for (var i = 0; i < nights.length; i++) {
+      var s = nights[i], ways = [];
+      C.rhymePairs(s, true).forEach(function (p) {
+        if (!p.taught || ex[p.a.picKey] || ex[p.b.picKey]) return;
+        ways.push([p.a, p.b], [p.b, p.a]);
+      });
+      ways = C.shuffle(ways, String(seed) + 'q' + s.night);
+      for (var j = 0; j < ways.length; j++) {
+        var cue = ways[j][0], right = ways[j][1];
+        var others = C.rhymeFoils(cue, right, s, 2, String(seed) + 'f' + j, ex);
+        if (others.length < 2) continue;
+        return Object.assign({}, right, { kind: 'rhyme', night: s.night, rhyme: { cue: cue, right: right, others: others },
+          shows: [cue.picKey, right.picKey].concat(others.map(function (o) { return o.picKey; })) });
+      }
+    }
+    return null;
+  };
+  /* A question about a line of a night's text (data.text.asks: the line it asks about, the question, gn and es, the
+     word that answers it and the words to choose among): the line heard or read, then the question, and the answer's
+     picture among two of the others not already in the attempt (exclude), never two that look alike. line: which line
+     it asks about (the ask whose line it is; the first ask when none is given). By ear (oral) only a line that has a
+     clip. night: the night (a session, or its data). null when it cannot be asked: no such ask, a line by ear with no
+     clip, the answer's picture already shown, fewer than two others left.
+     { ...the right word, kind: 'line', night, line: { key, gn, es, ask: { gn, es, key }, right, foils }, shows } */
+  C.lineQuestion = function (night, line, oral, seed, exclude) {
+    var s = night && night.data ? night : null, t = C.textOf(night);
+    if (!t) return null;
+    var asks = t.asks || [];
+    var ask = line == null ? asks[0] : asks.filter(function (a) { return a.line === line; })[0];
+    var ln = ask && (t.lines || [])[ask.line];
+    if (!ln) return null;
+    var key = 'w:' + C.fold(ln.gn);
+    if (oral && !C.voicedKey(key)) return null;
+    var g = s ? s.grade : null, ex = keySet(exclude), pics = window.__tpPics;
+    var right = wordOf(ask.right, g);
+    if (!right || ex[right.picKey]) return null;
+    var foils = [];
+    C.shuffle(ask.foils || [], String(seed) + 'l').forEach(function (gn) {
+      var w = wordOf(gn, g);
+      if (!w || foils.length >= 2 || ex[w.picKey] || (pics && !pics[w.picKey]) || alike(w.picKey, right.picKey)) return;
+      if (foils.some(function (o) { return alike(o.picKey, w.picKey); })) return;
+      foils.push(w);
+    });
+    if (foils.length < 2) return null;
+    return Object.assign({}, right, { kind: 'line', night: s ? s.night : 0,
+      line: { key: key, gn: C.norm(ln.gn), es: ln.es, ask: { gn: C.norm(ask.gn || ''), es: ask.es || '', key: ask.gn ? 'w:' + C.fold(ask.gn) : '' }, right: right, foils: foils },
+      shows: [right.picKey].concat(foils.map(function (o) { return o.picKey; })) });
+  };
+
+  /* ---------- the beat: the tongue twister and the song said on a beat ----------
+     The voice never sings and never keeps a beat: it says a line at its own pace, and the beat is ticks. One beat per
+     stress group, the stressed syllable on the beat and its pickups just before it, so that the beat falls where the
+     language puts its stress, never on every syllable (and a greeting is never chanted: the song's calls are said).
+     C.TEMPO: the tongue twister's three tempos are the voice's own pace (the length of its clips) times a factor, slow
+     to fast: faster than the voice at the end with Guarani at home, as fast as the voice with Guarani as a second
+     language; never under 330 ms a beat and 110 ms a pickup; 210 ms a syllable for a line with no clip. The song's beat
+     is a steady 600 ms (690 with Guarani as a second language). count: ticks to count in (turnCount: before the child's
+     answer in turns); hold: beats a line's last group is held; rest: beats between two lines. */
+  C.TEMPO = {
+    twister: { L1: [1.5, 1.15, 0.9], BI: [1.5, 1.15, 0.9], L2: [1.8, 1.35, 1.0], floorP: 330, floorS: 110, fallback: 210, count: 3, hold: 1, rest: 1 },
+    song: { P: { L1: 600, BI: 600, L2: 690 }, S: { L1: 230, BI: 230, L2: 260 }, count: 4, turnCount: 2, hold: 1, rest: 0 }
+  };
+  /* the beat of each stress group of the lines (parts: C.textParts of each), counted from the first stressed syllable
+     (0): b beats after the group before it; a line's first, after the line before's last stress, its hold and its rest */
+  function layout(parts, hold, rest) {
+    var K = 0, first = true;
+    return parts.map(function (p) {
+      return p.groups.map(function (g, gi) {
+        if (first) first = false;
+        else K += (gi === 0 ? hold + rest : 0) + g.b;
+        return K;
+      });
+    });
+  }
+  function lastBeat(ks) { var k = 0; ks.forEach(function (line) { if (line.length) k = line[line.length - 1]; }); return k; }
+  /* The tempo of a run: { P, S, count, hold, rest }, P the beat and S the longest pickup, in ms. The song's comes from
+     C.TEMPO.song (by track). The tongue twister's, at step 0, 1 or 2 (Mbeguekatu, Pya'e, Pya'eve): M, the length of the
+     model (the text's clips, said one after the other; 210 ms a syllable for a line with no clip, or with the voice
+     off), and B, the beats from the first stress to the last, plus one: P = f × M / B and S = f × M / syllables, f the
+     track's factor for the step, each kept over its floor; with M, B and f, so that a test can tell how fast it is. s:
+     the night (its text's lines). */
+  C.tempo = function (kind, track, s, step) {
+    var t = track === 'L1' || track === 'BI' ? track : 'L2';
+    if (kind === 'song') {
+      var c = C.TEMPO.song;
+      return { P: c.P[t], S: c.S[t], count: c.count, hold: c.hold, rest: c.rest };
+    }
+    var T = C.TEMPO.twister, snd = window.tpSound;
+    var lines = C.textLines(s, true), parts = lines.map(C.textParts);
+    var syl = parts.reduce(function (n, p) { return n + p.syl.length; }, 0);
+    var M = lines.reduce(function (m, l, i) {
+      var ms = snd && snd.ms ? snd.ms('w:' + C.fold(l.gn)) : 0;
+      return m + (ms > 0 ? ms : T.fallback * parts[i].syl.length);
+    }, 0);
+    var B = lastBeat(layout(parts, T.hold, T.rest)) + 1;
+    var fs = T[t], f = fs[Math.max(0, Math.min(fs.length - 1, step | 0))];
+    return { P: syl ? Math.max(T.floorP, (f * M) / B) : T.floorP, S: syl ? Math.max(T.floorS, (f * M) / syl) : T.floorS,
+      count: T.count, hold: T.hold, rest: T.rest, M: M, B: B, f: f };
+  };
+  /* the ticks: a count-in, a stressed beat (a second partial an octave up), and a soft one (a held beat, a rest, or a
+     beat inside a group of two): [Hz, ms, gain, Hz, gain] */
+  var TICKS = { count: [1047, 60, 0.05, 0, 0], stress: [784, 70, 0.09, 1568, 0.03], soft: [784, 50, 0.04, 0, 0] };
+  /* A run of lines on the beat (opts: P, S, count, hold, rest, as C.tempo gives them; the lines, text lines with gn and
+     sy), all in ms from the run's start:
+     - ticks [{ at, f, dur, gain, f2, g2, kind }]: count ticks first (kind 'count', n: 3, 2, 1… as the microphone
+       counts), then one on every beat, accented on a stressed one ('stress'), soft on a held beat ('hold'), a rest
+       between lines ('rest') or a beat inside a group of two ('inner'); f2 and g2, a second partial (0: none). No
+       syllable has a tick of its own;
+     - lights [{ at, end, line, group }]: each stress group lit from its first pickup until the next group starts (the
+       last until the run ends), in order, one after the other;
+     - onsets [{ at, line, k, stress }]: when each syllable is said: a stressed one on its beat, its pickups just
+       before it (s each, the shorter of S and three quarters of the group's beats shared among them, so that none
+       starts on a beat), what follows the line's last stress after it;
+     - total: the run's length (the last line's held beats included).
+     The same lines and tempo always give the same run. */
+  C.beats = function (lines, opts) {
+    var o = opts || {}, P = +o.P > 0 ? +o.P : 600, Smax = +o.S > 0 ? +o.S : P / 2;
+    var count = Math.max(0, o.count | 0), hold = Math.max(0, o.hold | 0), rest = Math.max(0, o.rest | 0);
+    var parts = (lines || []).map(C.textParts);
+    var ks = layout(parts, hold, rest);
+    /* a group's pickups: s each, never starting on a beat (a group of two beats could put one there) */
+    var pick = function (g) {
+      if (!g.n) return 0;
+      var s = Math.min(Smax, (0.75 * P * g.b) / g.n);
+      for (var m = 1; m <= g.n; m++) {
+        var j = Math.round((m * s) / P);
+        if (j >= 1 && Math.abs(m * s - j * P) < 25) s = (j * P - 25) / m;
+      }
+      return s;
+    };
+    var ticks = [], lights = [], onsets = [];
+    var firstLine = -1, lastLine = -1;
+    parts.forEach(function (p, li) { if (p.groups.length) { if (firstLine < 0) firstLine = li; lastLine = li; } });
+    if (firstLine < 0) return { ticks: ticks, lights: lights, onsets: onsets, total: 0 };
+    var g0 = parts[firstLine].groups[0];
+    /* the first stress: after the count-in (a group of two beats starts a beat later), or after its pickups */
+    var T1 = Math.max((count + g0.b - 1) * P, g0.n * pick(g0));
+    var beat = function (K) { return T1 + K * P; };
+    var tick = function (K, kind, extra) {
+      var x = TICKS[kind === 'count' || kind === 'stress' ? kind : 'soft'];
+      ticks.push(Object.assign({ at: Math.round(beat(K)), f: x[0], dur: x[1], gain: x[2], f2: x[3], g2: x[4], kind: kind }, extra || {}));
+    };
+    for (var c = 0; c < count; c++) tick(c - count - (g0.b - 1), 'count', { n: count - c });
+    var lastK = 0;
+    parts.forEach(function (p, li) {
+      if (!p.groups.length) return;
+      var lineKs = ks[li];
+      p.groups.forEach(function (g, gi) {
+        var K = lineKs[gi], s = pick(g), at = beat(K);
+        for (var inner = 1; inner < g.b; inner++) tick(K - inner, 'inner');
+        tick(K, 'stress');
+        for (var j = 0; j < g.n; j++) onsets.push({ at: Math.round(at - (g.n - j) * s), line: li, k: g.from + j, stress: false });
+        onsets.push({ at: Math.round(at), line: li, k: g.at, stress: true });
+        /* what follows a line's last stress shares its held beat; with none held, the first fifth of the next beat,
+           before the next line's pickups (three quarters of a beat early at most) */
+        var room = hold || li === lastLine ? P : 0.2 * P;
+        for (var tl = 1; tl <= g.tail; tl++) onsets.push({ at: Math.round(at + tl * Math.min(Smax, room / (g.tail + 1))), line: li, k: g.at + tl, stress: false });
+        lights.push({ at: Math.round(g.n ? at - g.n * s : at), end: 0, line: li, group: gi });
+      });
+      lastK = lineKs[lineKs.length - 1];
+      for (var h = 1; h <= hold; h++) tick(lastK + h, 'hold');
+      var more = parts.slice(li + 1).some(function (q) { return q.groups.length; });
+      if (more) for (var r = 1; r <= rest; r++) tick(lastK + hold + r, 'rest');
+    });
+    var total = Math.round(beat(lastK + hold + 1));
+    lights.forEach(function (l, i) { l.end = i + 1 < lights.length ? lights[i + 1].at : total; });
+    ticks.sort(function (a, b) { return a.at - b.at; });
+    return { ticks: ticks, lights: lights, onsets: onsets, total: total };
+  };
+
   /* ---------- the Milky Way path of the grade screen (Main) ----------
      Six places along the band: where the tapir comes from (the last big star, or the moon at the start of a grade),
      the unit's nights, its big star, and the first night after it. The tapir stands on the step being played. */
@@ -738,6 +1283,30 @@
       else { var had = { ok: 1 }; C.gamesFor(s, st.track).forEach(function (k) { had[k] = 1; }); st.done[s.id] = had; }
     });
     return Object.assign(st, extra || {});
+  };
+  /* The step a test or a screenshot asks a board to show (window.__tpSample = { id, game, track, voice }: a written
+     step, the game opened there, the language of home, and voice false for the voice turned off), as C.view gives it,
+     with every step before it done (C.sample): each board shows it before its own sample, so that the tools can open
+     any game in any mode (the rhyme game, the tongue twister) on both runtimes. null when none is asked for, or the
+     step or the game is not one of the app's (a game is opened on a night only). */
+  var sampled = { key: '', view: null };
+  C.sampleOf = function () {
+    var want = window.__tpSample;
+    if (!plain(want) || typeof want.id !== 'string') return null;
+    var key = JSON.stringify(want);
+    if (sampled.key === key) return sampled.view;
+    var s = C.session(want.id);
+    if (!s || s.id !== want.id || !s.ready || (want.game && (s.kind !== 'night' || !has(GAMES, want.game)))) return null;
+    var list = C.sessions(s.grade), at = 0;
+    while (at < list.length && list[at].id !== s.id) at++;
+    var st = C.sample(s.grade, want.track === 'L1' || want.track === 'BI' ? want.track : 'L2', at);
+    st.cur = s.id;
+    st.home = s.grade;
+    st.game = s.kind === 'night' ? want.game || null : null;
+    st.screen = s.kind === 'check' ? 'Check' : st.game ? GAMES[st.game].screen : 'Tonight';
+    if (want.voice === false) st.voice = false;
+    sampled = { key: key, view: C.view(st) };
+    return sampled.view;
   };
 
   /* the written grade nearest below a grade, else the first written one */
