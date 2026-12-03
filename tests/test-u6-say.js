@@ -5,24 +5,32 @@
    moves on, stops or lets go silent). It plays:
    - the poem's lines with a hidden word (night 1, the cloze): the word as its picture and a blank, no model as the line
      comes in, the microphone, then the word written in and the model; «Upéi» once the word is in and the model has
-     played (at once then when no clip can play); «Ehendu»; the voice off; by ear;
-   - the tongue twister (night 2): its chips, the tempo row, a run started in the tap (its ticks those of C.beats at the
-     round's tempo, C.tempo), the count-in in the microphone, each stress group lit when the audio clock, less the
-     output's latency, reaches it, one state update for each, the round's star, «Iporãite!» after the run and never a
-     clip inside it; the three tempos; a tap, Back and the page put aside during a run (the run stops, no star, and its
-     timers do nothing more); the voice off; no audio clock (the wall clock), an output that never starts, a clock that
-     stands still; «Upéi» in the first round; the end card and its note;
+     played (at once then when no clip can play); «Ehendu», named by the words before the blank while it is blank; the
+     voice off (and its hint, «Decilo en voz alta»); by ear;
+   - the tongue twister (night 2): its chips, the tempo row (only the tempo in play a pill), a run started in the tap
+     (its ticks those of C.beats at the round's tempo, C.tempo), the count-in in the microphone, each stress group lit
+     when the audio clock, less the output's latency, reaches it, one state update for each, the round's star,
+     «Iporãite!» after the run and never a clip inside it; the three tempos; a tap, Back and the page put aside during a
+     run (the run stops, no star, and its timers do nothing more); a double tap (one run); the voice off; no audio clock
+     (the wall clock), an output that never starts, a clock that stands still; «Upéi» in the first round, and a tap on
+     it while it is grey (the model plays, «Ehendu raẽ» bounces); the end card and its note;
    - the song (night 3): the refrain's run; the call and response (Mborevi'i's lines said with the beat silent, the
-     child's refrain on the beat after a short count-in, in turns, in order); the swap (the child's greetings said with
-     no beat, his refrain said); the voice off (his lines written for as long as a grown-up takes to read them); the end
-     card and its note;
-   - Meet's text card on the three nights: its rows and marks, the whole text played once by itself, the line playing
-     marked, a row's own line, «Upéi» waiting until every line has played (at once when none can: every clip held, or
-     the voice off) and then bouncing once, the dots' label, the end line, the 'tpsound' listener;
+     microphone resting meanwhile, a tap on it doing nothing, the child's refrain on the beat after a short count-in,
+     in turns, in order); the swap (each of the child's greetings started by a tap, the second waiting for one, said
+     with no beat and ended by a tap or after max(3500 ms, twice its clip); his refrain said); a double tap; the voice
+     off (his lines written for max(3000 ms, 130 ms a letter), and still in his bubble through the child's count-in);
+     a tap on the grey «Upéi» in the first round; the end card and its note;
+   - Meet's text card on the three nights: its rows and marks, each row named with what a tap does (in the song also
+     who says the line), the whole text played once by itself, the line playing marked, a row's own line, each line
+     heard marked with a mint edge, «Upéi» waiting until every line has played (at once when none can: every clip held,
+     or the voice off) and then bouncing once, a tap on it while it waits (the lines not heard yet play, «Ehendupaite»
+     bounces), the dots' label, the end line, the 'tpsound' listener;
+   - unit 6's small text at 15 px (the text card's glosses and notes, the tempo chips, the end card's note);
    - and every other night as before: the say game and the first game of every night of every grade, on every track,
      with their clips and without, give the same values, tap for tap, as the boards before unit 6 did (Say.dc.html
      and Meet.dc.html of ed00032, main before unit 6, read from git; skipped, and said so, where the history is not
-     there).
+     there); and beside main's engine (ed00032's tp-course.js, as a phone's service worker can serve it with the new
+     boards) the same values as main's boards, on every night, unit 6's too, and on their own.
    Unit 6's lines are left out of the voice index the test starts from, whether or not the app has their clips, so that
    each path decides: the paths with clips are played with clips the test pretends are there, and the paths without
    with none. Fails (exit code 1) on any problem. Usage: node tests/test-u6-say.js */
@@ -827,6 +835,22 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     check('meet, V05: …and «Upéi» goes on to the end card', v(c1).finished);
     unmount(c1);
   }
+}
+
+/* ========================================================================== K4: unit 6's small text, raised to 15 px */
+{
+  /* the font size of the element whose markup holds this (its opening tag): the text card's glosses, the song's note and
+     the note with the voice off (Meet), the tempo chips and the end card's note for grown-ups (Say); 13 and 14 px
+     before, 8.6 and 9.3 px on a 360×560 screen */
+  const sizeAt = (name, marker) => {
+    const src = fs.readFileSync('project/' + name + '.dc.html', 'utf8');
+    const i = src.indexOf(marker);
+    if (i < 0) return 'not found';
+    const m = /font-size: ([0-9.]+)px/.exec(src.slice(src.lastIndexOf('<', i), src.indexOf('>', i)));
+    return m ? +m[1] : 'none';
+  };
+  const want = [['Meet', '{{ row.es }}'], ['Meet', '{{ text.note }}'], ['Meet', '{{ text.quietNote }}'], ['Say', 'border: 2px solid {{ tp.edge }}'], ['Say', '{{ note.text }}']];
+  check('K4: unit 6\'s glosses, notes and tempo chips are 15 px', want.every(([b, m]) => sizeAt(b, m) === 15), want.map(([b, m]) => b + ' ' + m + ': ' + sizeAt(b, m)));
 }
 
 /* ======================================================= every other night as before (the boards of ed00032) */

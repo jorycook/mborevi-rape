@@ -193,7 +193,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ beat.tempoOn }}" hint-placeholder-val="{{ true }}">
 <div role="img" aria-label="{{ beat.tempoAria }}" style="position: relative; margin-top: 16px; display: flex; gap: 6px; flex-shrink: 0">
 <sc-for list="{{ beat.tempo }}" as="tp" hint-placeholder-count="3">
-<div style="flex: 1 1 0; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 4px 6px; border-radius: 14px; background: {{ tp.bg }}; color: {{ tp.ink }}; border: 2px solid {{ tp.edge }}; display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 13px; font-weight: 800; line-height: 1.2">
+<div style="flex: 1 1 0; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 4px 6px; border-radius: 14px; background: {{ tp.bg }}; color: {{ tp.ink }}; border: 2px solid {{ tp.edge }}; display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.2">
 <sc-if value="{{ tp.star }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true" style="flex-shrink: 0"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="5" stroke-linejoin="round"/></svg></sc-if>
 <span><span lang="gn">{{ tp.gn }}</span> · {{ tp.es }}</span>
 </div>
@@ -219,7 +219,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ endLine }}</div>
-<sc-if value="{{ note.on }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">{{ note.text }}</div></sc-if>
+<sc-if value="{{ note.on }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.4">{{ note.text }}</div></sc-if>
 </div>
 </sc-if>
 
