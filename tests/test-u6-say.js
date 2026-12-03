@@ -441,6 +441,40 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   check('twister, a clock that stands still: the run still ends about on time', Math.abs(w.done - w.B.total - 50) <= 450, [w.done, w.B.total]);
   unmount(w.c3);
 
+  /* V06: a double tap on the microphone is one tap: the run it starts keeps running (a second tap 400 ms on stops it) */
+  S.reset();
+  c = mount(Board.Say, stateFor(id, 'twister', 'L2'));
+  const B2 = C.beats(lines, C.tempo('twister', 'L2', s, 0));
+  v(c).beat.tap(); run(90); v(c).beat.tap();
+  check('twister: a double tap on the microphone starts one run, which keeps running', S.tunes().length === 1 && c.state.phase === 'count' && S.run.state === 'running' && v(c).beat.aria === 'Parar', [S.tunes().length, c.state.phase, S.run.state]);
+  run(B2.total + 300);
+  check('twister: …to its end, with its star', c.state.stars[0] && c.state.phase === 'idle');
+  v(c).beat.tap(); run(450); v(c).beat.tap();
+  check('twister: a tap 450 ms after the one that started a run stops it', c.state.phase === 'idle' && S.run.state === 'stopped', [c.state.phase, S.run.state]);
+  unmount(c);
+
+  /* K3: with the model's clips, the microphone tapped while the model plays (its run stops the model), then «Parar»:
+     «Upéi» still waits for the model; a tap on it while nothing plays plays the model and «Ehendu raẽ» bounces (it is
+     what plays it); a tap while the model plays does nothing; «Upéi» works once the model has played to its end */
+  S.reset(clips);
+  c = mount(Board.Say, stateFor(id, 'twister', 'L1'));
+  run(600);
+  check('twister, K3: the model plays by itself', S.played(keyOf(lines[0].gn)).length === 1);
+  v(c).beat.tap(); run(500); v(c).beat.tap();
+  x = v(c);
+  check('twister, K3: a run over the model, stopped: «Upéi» still waits for the model', c.state.phase === 'idle' && x.fwdOff === 'true' && x.beat.earAnim === 'none', [c.state.phase, x.fwdOff, x.beat.earAnim]);
+  run(3000);
+  const k3 = S.played().length;
+  x = v(c); x.forward(E); x = v(c);
+  check('twister, K3: a tap on the grey «Upéi» plays the model, «Ehendu raẽ» bounces', S.played().length === k3 + 1 && S.played()[k3][1] === keyOf(lines[0].gn) && x.beat.earAnim !== 'none' && c.state.r === 0, [S.played().slice(k3), x.beat.earAnim]);
+  run(300); v(c).forward(E);
+  check('twister, K3: while the model plays, a tap on «Upéi» does nothing', S.played().length === k3 + 1 && c.state.r === 0);
+  for (let ms = 0; ms < 8000 && v(c).fwdOff === 'true'; ms += 100) run(100);
+  check('twister, K3: «Upéi» works once the model has played to its end, both lines', v(c).fwdOff === 'false' && same(S.played().slice(k3).map((e) => e[1]), lines.map((l) => keyOf(l.gn))), S.played().slice(k3));
+  v(c).forward(E); run(500);
+  check('twister, K3: …and goes on to the next round', c.state.r === 1);
+  unmount(c);
+
   /* the end card when not every tempo was run */
   S.reset();
   c = mount(Board.Say, stateFor(id, 'twister', 'L2'));
@@ -458,7 +492,9 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   const refrain = lines.findIndex((l) => l.who === 'nde');
   const tempo = C.tempo('song', 'L1', s);
   const turn = Object.assign({}, tempo, { count: C.TEMPO.song.turnCount });
-  const slot = (l) => Math.max(1200, 70 * C.chars(C.norm(l.gn)).length);
+  /* how long his line is written when it cannot play, for a grown-up to read it aloud (K2: it was a word's time, max(1200
+     ms, 70 ms a letter), 1.3 to 1.5 s for these lines: too short to read a Guarani line aloud) */
+  const slot = (l) => Math.max(3000, 130 * C.chars(C.norm(l.gn)).length);
   S.reset();
   let c = mount(Board.Say, stateFor(id, 'song', 'L1'));
   let x = v(c);
@@ -490,11 +526,22 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   check('song, round 2: the tap wakes the beat in the tap, with no tick yet (his turn first)', S.tunes().length === n0 + 1 && S.tunes()[n0][1].length === 0);
   x = v(c);
   check('song, round 2: his call first, his row lit whole, «Mborevi\'i saluda.»', c.state.phase === 'his' && c.state.row === 0 && x.beat.rows[0].chips && x.beat.rows[0].words.every((w) => w.chips.every((ch) => ch.bg === '#FFD34E')) && x.announce === "Mborevi'i saluda.", [c.state.phase, c.state.row, x.announce]);
-  check('song, round 2: no clip, his line written in his bubble', x.bubble.on && x.bubble.text === C.norm(lines[0].gn) && x.beat.aria === 'Parar');
+  check('song, round 2: no clip, his line written in his bubble', x.bubble.on && x.bubble.text === C.norm(lines[0].gn));
+  /* V02: the microphone was named «Parar» during his turn, and a tap there stopped the round; now it rests, dimmed,
+     says to listen, and is named by what he does */
+  check("song, round 2: during his turn the microphone rests, dimmed: «Ehendu», «Escuchá a Mborevi'i.», named «Mborevi'i saluda»", x.beat.gn === 'Ehendu' && x.beat.hint === "Escuchá a Mborevi'i. Sin voz todavía: un grande lee las partes de Mborevi'i." && x.beat.aria === "Mborevi'i saluda" && x.beat.micOff === 'true' && x.beat.micO < 1 && !x.beat.live, [x.beat.gn, x.beat.hint, x.beat.aria, x.beat.micOff, x.beat.micO]);
   run(slot(lines[0]) - 100);
   check('song, round 2: the beat stays silent during his turn', S.tunes().length === n0 + 1 && c.state.phase === 'his');
   run(300);
   check('song, round 2: then the child\'s refrain on the beat, after a short count-in', S.tunes().length === n0 + 2 && same(S.tunes()[n0 + 1][1], C.beats([lines[1]], turn).ticks) && c.state.row === 1, S.tunes().length);
+  /* K2: his line, written, stays in his bubble through the child's count-in, and goes with the first beat */
+  x = v(c);
+  check('song, round 2: his written line stays in his bubble through the child\'s count-in, «Parar» on the microphone', c.state.phase === 'count' && x.bubble.on && x.bubble.text === C.norm(lines[0].gn) && x.beat.aria === 'Parar' && x.beat.micOff === 'false', [c.state.phase, x.bubble, x.beat.aria]);
+  const beat1 = C.beats([lines[1]], turn).ticks.find((t) => t.kind !== 'count').at;
+  run(t2 + slot(lines[0]) + 50 + beat1 - 30 - now);
+  check('song, round 2: …still there just before the first beat', c.state.phase === 'count' && v(c).bubble.on, c.state.phase);
+  run(70);
+  check('song, round 2: …and gone with the first beat', c.state.phase === 'run' && !v(c).bubble.on, [c.state.phase, v(c).bubble]);
   run(30000);
   check('song, round 2: the turns in order (his, the child\'s, his, the child\'s)', same(phases.map((p) => p.k), ['his:0', 'run:1', 'his:2', 'run:3']), phases.map((p) => p.k));
   check('song, round 2: four turns, two runs, each run counted in with ' + C.TEMPO.song.turnCount + ' ticks', S.tunes().length === n0 + 3 && S.tunes().slice(n0 + 1).every((e) => e[1].filter((t) => t.kind === 'count').length === C.TEMPO.song.turnCount));
@@ -511,13 +558,40 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   x.beat.tap();
   x = v(c);
   check('song, round 3: the child greets first, Mborevi\'i listens', c.state.phase === 'mine' && c.state.row === 0 && x.beat.aria === 'Terminé de decirlo' && x.beat.gn === "Mborevi'i ohendu…" && x.beat.rows[0].words.every((w) => w.chips.every((ch) => ch.bg === '#FFD34E')));
-  run(1000);
+  /* V06: a double tap as the round opens is one tap: it ended the child's first greeting at once */
+  run(90); v(c).beat.tap();
+  check('song, round 3: a second tap 90 ms on does not end the child\'s first greeting', c.state.phase === 'mine' && c.state.row === 0, [c.state.phase, c.state.row]);
+  run(910);
   v(c).beat.tap();
   check('song, round 3: a tap ends the child\'s greeting sooner, his refrain comes', c.state.phase === 'his' && c.state.row === 1 && v(c).announce === "Mborevi'i contesta.");
+  /* V02: during his answer the microphone said «Ere!» with the hint to tap it, and a tap there stopped the round */
+  x = v(c);
+  check("song, round 3: during his answer the microphone rests, dimmed: «Ehendu», «Escuchá a Mborevi'i; después te toca a vos.», named «Mborevi'i contesta»", x.beat.gn === 'Ehendu' && x.beat.hint === "Escuchá a Mborevi'i; después te toca a vos. Sin voz todavía: un grande lee las partes de Mborevi'i." && x.beat.aria === "Mborevi'i contesta" && x.beat.micOff === 'true' && x.beat.micO < 1 && !x.beat.live, [x.beat.gn, x.beat.hint, x.beat.aria, x.beat.micOff, x.beat.micO]);
+  run(500); v(c).beat.tap();
+  check('song, round 3: a tap during his answer does nothing: his answer goes on', c.state.phase === 'his' && c.state.row === 1, [c.state.phase, c.state.row]);
+  const beeps = () => S.log.filter((e) => e[0] === 'beep');
+  const b0 = beeps().length;
+  run(slot(lines[1]));
+  x = v(c);
+  /* V03: the child's second greeting started by itself, with its chime, as soon as his answer ended; now it waits for
+     a tap, as the first one does, under the round's hint (also said to a screen reader) */
+  check('song, round 3: his answer over, the child\'s next greeting waits for a tap: its row, the microphone, the round\'s hint', c.state.phase === 'wait' && c.state.row === 2 && x.beat.aria === 'Decí tu parte' && x.beat.gn === 'Ere!' && x.beat.hint === "Ahora saludás vos: tocá el micrófono y decí tu parte. Sin voz todavía: un grande lee las partes de Mborevi'i." && x.beat.micOff === 'false' && x.beat.rows[2].chips && x.announce === 'Ahora saludás vos: tocá el micrófono y decí tu parte.', [c.state.phase, c.state.row, x.beat.aria, x.beat.hint, x.announce]);
   run(30000);
-  check('song, round 3: the turns in order (the child\'s greeting, his refrain, the child\'s, his)', same(phases.map((p) => p.k), ['mine:0', 'his:1', 'mine:2', 'his:3']), phases.map((p) => p.k));
+  check('song, round 3: …for as long as it takes: nothing starts by itself, no chime', c.state.phase === 'wait' && beeps().length === b0 && !c.state.stars[2], [c.state.phase, beeps().length - b0]);
+  v(c).beat.tap();
+  const tg = now;
+  check('song, round 3: a tap starts the child\'s second greeting, with its chime', c.state.phase === 'mine' && c.state.row === 2 && beeps().length === b0 + 1 && beeps()[b0][1] === 'pair' && v(c).beat.aria === 'Terminé de decirlo', [c.state.phase, beeps().slice(b0)]);
+  run(90); v(c).beat.tap();
+  check('song, round 3: a double tap there is one tap: the greeting goes on', c.state.phase === 'mine' && c.state.row === 2);
+  /* the greeting ends at a tap, or by itself once the child has had time to say it: it was max(1800 ms, 1.2 times its
+     clip), 1.8 s here; now max(3500 ms, twice its clip), never less than the say game's max(2500 ms, 1.6 times it) */
+  run(tg + 3490 - now);
+  check('song, round 3: with no clip, the child\'s greeting is still on 3.49 s after its tap', c.state.phase === 'mine' && c.state.row === 2, c.state.phase);
+  run(20);
+  check('song, round 3: …and ends by itself at 3.5 s, his refrain comes', c.state.phase === 'his' && c.state.row === 3, [c.state.phase, now - tg]);
+  run(30000);
+  check('song, round 3: the turns in order (the child\'s greeting, his refrain, the wait for the child\'s tap, the child\'s, his)', same(phases.map((p) => p.k), ['mine:0', 'his:1', 'wait:2', 'mine:2', 'his:3']), phases.map((p) => p.k));
   check('song, round 3: no beat at all', S.tunes().length === n1);
-  check('song, round 3: the child\'s second greeting lasts max(1800 ms, 1.2 times its clip)', phases[3] && phases[3].at - phases[2].at === 1800, phases.map((p) => p.at - phases[0].at));
   check('song, round 3: over, its star', c.state.stars[2]);
   c.setState = set;
   v(c).forward(E); run(500);
@@ -559,21 +633,59 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   const tw = now;
   x = v(c);
   check('song, voice off: his line in his bubble', x.bubble.on && x.bubble.text === C.norm(lines[0].gn) && !S.played().length);
-  for (let ms = 0; ms < 5000 && c.state.phase === 'his'; ms += 10) run(10);
-  check('song, voice off: written for max(1200 ms, 70 ms a letter)', Math.abs(now - tw - slot(lines[0])) <= 20 && c.state.row === 1, [now - tw, slot(lines[0])]);
+  check('song, voice off: during his turn the hint keeps the grown-ups\' clause', x.beat.hint === "Escuchá a Mborevi'i. Con la voz apagada, un grande lee las partes de Mborevi'i." && x.beat.gn === 'Ehendu', x.beat.hint);
+  for (let ms = 0; ms < 6000 && c.state.phase === 'his'; ms += 10) run(10);
+  /* K2: it was max(1200 ms, 70 ms a letter), 1.47 s for this line */
+  check('song, voice off: written for max(3000 ms, 130 ms a letter), at least 2.8 s', Math.abs(now - tw - slot(lines[0])) <= 20 && now - tw >= 2800 && c.state.row === 1, [now - tw, slot(lines[0])]);
+  check('song, voice off: his line stays in his bubble through the child\'s count-in', c.state.phase === 'count' && v(c).bubble.on && v(c).bubble.text === C.norm(lines[0].gn), [c.state.phase, v(c).bubble]);
   run(30000);
   check('song, voice off: the round ends with its star', c.state.stars[1]);
+  /* round 3 with the voice off: his refrain written as long, then the wait for the child's tap */
+  v(c).forward(E); run(500);
+  v(c).beat.tap(); run(500); v(c).beat.tap();
+  const t3 = now;
+  check('song, voice off, round 3: his refrain written in his bubble', c.state.phase === 'his' && v(c).bubble.on && v(c).bubble.text === C.norm(lines[1].gn));
+  for (let ms = 0; ms < 6000 && c.state.phase === 'his'; ms += 10) run(10);
+  check('song, voice off, round 3: written for max(3000 ms, 130 ms a letter), then the wait for the child\'s tap', Math.abs(now - t3 - slot(lines[1])) <= 20 && c.state.phase === 'wait' && !v(c).bubble.on, [now - t3, c.state.phase]);
   unmount(c);
   S.synthetic(true);
 
-  /* a tap during his turn stops the round, with no star */
+  /* V03, with clips: the child's greeting ends by itself after max(3500 ms, twice its clip), never sooner than the say
+     game's microphone, max(2500 ms, 1.6 times the clip): 4.8 s for a clip of 2.4 s (it was 2.88 s) */
+  S.reset(Object.assign({}, clips, { [keyOf(lines[0].gn)]: 2400 }));
+  c = mount(Board.Say, stateFor(id, 'song', 'L2'));
+  for (let ms = 0; ms < 8000 && v(c).fwdOff === 'true'; ms += 100) run(100);
+  v(c).forward(E); run(500); v(c).forward(E); run(500);
+  v(c).beat.tap();
+  const tm = now;
+  for (let ms = 0; ms < 8000 && c.state.phase === 'mine'; ms += 10) run(10);
+  check('song, round 3, with clips: the child\'s greeting (its clip 2.4 s) ends by itself at 4.8 s, at least the say game\'s 3.84 s', c.state.r === 2 && Math.abs(now - tm - 4800) <= 10 && now - tm >= Math.max(2500, 1.6 * 2400) && c.state.phase === 'his', [c.state.r, now - tm, c.state.phase]);
+  unmount(c);
+
+  /* K3 in the song's first round: the microphone over the model, then «Parar»: a tap on the grey «Upéi» plays the
+     model (the refrain), «Ehendu raẽ» bouncing */
+  S.reset(clips);
+  c = mount(Board.Say, stateFor(id, 'song', 'L2'));
+  run(600);
+  v(c).beat.tap(); run(500); v(c).beat.tap(); run(2000);
+  x = v(c);
+  check('song, K3: a run over the model, stopped: «Upéi» still waits for the model', c.state.phase === 'idle' && x.fwdOff === 'true', [c.state.phase, x.fwdOff]);
+  const k3 = S.played().length;
+  x.forward(E); x = v(c);
+  check('song, K3: a tap on the grey «Upéi» plays the model, «Ehendu raẽ» bounces', S.played().length === k3 + 1 && S.played()[k3][1] === keyOf(lines[refrain].gn) && x.beat.earAnim !== 'none' && c.state.r === 0, [S.played().slice(k3), x.beat.earAnim]);
+  run(2500);
+  check('song, K3: «Upéi» works once the model has played', v(c).fwdOff === 'false');
+  unmount(c);
+
+  /* V02: a tap during his turn stopped the round, with no star; now it does nothing, and the round goes on to its star */
   S.reset();
   c = mount(Board.Say, stateFor(id, 'song', 'L1'));
   v(c).forward(E); run(500);
   v(c).beat.tap(); run(500);
   v(c).beat.tap();
+  check('song: a tap during his turn does nothing: his turn goes on', c.state.phase === 'his' && c.state.row === 0 && v(c).bubble.on, c.state.phase);
   run(30000);
-  check('song: a tap during his turn stops the round, with no star', c.state.phase === 'idle' && !c.state.stars[1] && !S.tunes().some((e) => e[1].length));
+  check('song: …and the round to its end, with its star', c.state.phase === 'idle' && c.state.stars[1] && S.tunes().filter((e) => e[1].length).length === 2, [c.state.phase, c.state.stars]);
   unmount(c);
 }
 
@@ -667,6 +779,40 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   [0, 2, 3].forEach((k) => { v(c).text.rows[k].play(); run(2000); });
   check('meet: every line played, one row at a time, opens «Upéi»', v(c).nextOff === 'false' && distinct > 0);
   unmount(c);
+
+  /* V05: a row tapped while the whole text plays cuts the text short (the lines after it never play), and a tap on the
+     grey «Upéi» did nothing; now a tap on it while nothing plays plays the lines not heard yet, in order, and
+     «Ehendupaite» bounces (it is what plays the whole text); while they play, a tap on it does nothing. Each line heard
+     is marked with a mint edge, so the lines still due can be seen */
+  {
+    const s1 = C.session('g2u06n1');
+    const lines1 = C.textLines(s1);
+    const clips1 = {};
+    lines1.forEach((l) => { clips1[keyOf(l.gn)] = 1500; });
+    S.reset(clips1);
+    const c1 = mount(Board.Meet, stateFor('g2u06n1', 'meet', 'L2'));
+    for (let i = 0; i < s1.data.words.length; i++) { now += 1000; v(c1).next(); run(10); }
+    run(1000);
+    const last = lines1.length - 1;
+    const MINT = 'inset 5px 0 0 #5FBFA3';
+    check('meet, V05: as the text card comes in its first line plays, no row marked yet', S.played().slice(-1)[0][1] === keyOf(lines1[0].gn) && v(c1).text.rows.every((r) => r.bar !== MINT), S.played().slice(-1));
+    v(c1).text.rows[last].play(); run(2000);
+    let y = v(c1);
+    check('meet, V05: a row tapped mid-text plays its line alone, and «Upéi» still waits', y.nextOff === 'true' && y.text.allAnim === 'none' && !c1.seq, [y.nextOff, y.text.allAnim]);
+    check('meet, V05: the line heard is marked with a mint edge, the others not', y.text.rows.every((r, k) => (r.bar === MINT) === (k === last)), y.text.rows.map((r) => r.bar));
+    const p0 = S.played().length;
+    y.next(); y = v(c1);
+    check('meet, V05: a tap on the grey «Upéi» plays the lines not heard yet, from the first, and «Ehendupaite» bounces', S.played().length === p0 + 1 && S.played()[p0][1] === keyOf(lines1[0].gn) && y.text.allAnim !== 'none' && y.textCard, [S.played().slice(p0), y.text.allAnim]);
+    run(300); v(c1).next();
+    check('meet, V05: while they play, a tap on «Upéi» does nothing', S.played().length === p0 + 1 && v(c1).textCard);
+    for (let ms = 0; ms < 20000 && v(c1).nextOff === 'true'; ms += 50) run(50);
+    y = v(c1);
+    check('meet, V05: the lines not heard yet play in order, then «Upéi» works', same(S.played().slice(p0).map((e) => e[1]), lines1.slice(0, last).map((l) => keyOf(l.gn))) && y.nextOff === 'false', S.played().slice(p0).map((e) => e[1]));
+    check('meet, V05: every line heard is marked', y.text.rows.every((r) => r.bar === MINT), y.text.rows.map((r) => r.bar));
+    now += 1000; y.next();
+    check('meet, V05: …and «Upéi» goes on to the end card', v(c1).finished);
+    unmount(c1);
+  }
 }
 
 /* ======================================================= every other night as before (the boards of ed00032) */

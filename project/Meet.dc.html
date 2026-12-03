@@ -122,7 +122,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </button>
 </sc-for>
 <sc-if value="{{ text.quiet }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 800; color: #8A3F00; line-height: 1.3; text-align: center">{{ text.quietNote }}</div></sc-if>
-<button type="button" onClick="{{ text.playAll }}" aria-label="{{ text.allAria }}" style="align-self: center; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
+<button type="button" onClick="{{ text.playAll }}" aria-label="{{ text.allAria }}" style="align-self: center; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; animation: {{ text.allAnim }}">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">{{ text.allGn }}</span>
 <span style="font-size: 13px; font-weight: 800; color: #2A1B3D">{{ text.allEs }}</span>
@@ -186,15 +186,16 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    twister's mb in magenta, the song's lines led by who says them, Mborevi'i or the child). A moment after it comes
    in the whole text plays once, line after line (C.listenSeq), the line playing marked; a row plays its line,
    «Ehendupaite» the whole text again. A line that cannot play (no clip yet, or the voice off) is marked for as long as
-   a grown-up takes to read it aloud, and its speaker is crossed out. «Upéi» waits until every line has played once (it
-   works at once when none can play), then bounces once; the voice says the song's words and does not sing it, which
-   its card says. After the last card, a star (a game played again keeps the one it had), and the button to go on
-   takes the focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1 (or
-   the step a test or a screenshot asks for: tpCourse.sampleOf). */
+   a grown-up takes to read it aloud, and its speaker is crossed out. A line heard keeps a mint edge. «Upéi» waits
+   until every line has played once (it works at once when none can play), then bounces once; a tap on it before then,
+   while nothing plays, plays the lines not heard yet and makes «Ehendupaite» bounce. The voice says the song's words
+   and does not sing it, which its card says. After the last card, a star (a game played again keeps the one it had),
+   and the button to go on takes the focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to
+   borrow), night 1 (or the step a test or a screenshot asks for: tpCourse.sampleOf). */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { i: 0, said: false, voiced: false, finished: false, nudge: '', row: -1, heard: {} };
+this.state = { i: 0, said: false, voiced: false, finished: false, nudge: '', row: -1, heard: {}, allNudge: '' };
 this.timers = [];
 this.calm = 0;
 this.listens = 0;
@@ -297,10 +298,15 @@ const canText = () => { const now = this.state; return items.every((x) => now.he
 this.cardId = id;
 this.listenNow = onText ? () => playList(items) : () => hear(true);
 /* a double tap is one tap: it must not skip a card; a word still playing stops, so the next picture never comes
-   with the last word */
+   with the last word. On the text card, before every line has had its turn, a tap while nothing plays plays the lines
+   not heard yet, in order (a row tapped while the whole text played cut it short), and «Ehendupaite», which plays the
+   whole text, bounces; while lines play, the tap waits */
 const next = () => {
 if (Date.now() < this.calm) return;
-if (onText && !canText()) return;
+if (onText && !canText()) {
+if (!this.seq) { playList(items.filter((x) => !this.state.heard[x.k])); this.setState({ allNudge: id }); }
+return;
+}
 this.calm = Date.now() + 400;
 /* a tap that comes before the card has said its word says it first (a quick tapper hears every word); the next tap
    goes on */
@@ -351,13 +357,15 @@ const rows = items.map((x, k) => {
 const l = lines[k];
 const can = !quiet && C.voicedKey(x.key);
 const on = st.row === k && !finished;
+/* a line heard (played, or marked for as long as it takes to read) keeps a mint edge, so the lines still due show */
+const heard = !!st.heard[k];
 const tag = 'meet-line' + k + '-';
 return {
 play: () => playList([x]),
 ids: tag + 'a ' + tag + 'b ' + tag + 'c', idA: tag + 'a', idB: tag + 'b', idC: tag + 'c',
 say: quiet ? 'Voz apagada:' : can ? 'Escuchar:' : 'Sin voz todavía:',
 current: on ? 'true' : 'false',
-bg: on ? '#FFE7A3' : '#FFFFFF', edge: on ? '#3B2418' : '#E4DCF2', bar: on ? 'inset 4px 0 0 #3B2418' : 'none',
+bg: on ? '#FFE7A3' : '#FFFFFF', edge: on ? '#3B2418' : '#E4DCF2', bar: on ? 'inset 4px 0 0 #3B2418' : heard ? 'inset 5px 0 0 #5FBFA3' : 'none',
 arcs: can ? 1 : 0, mute: can ? 0 : 1,
 his: kind === 'song' && l.who === 'mborevi', nde: kind === 'song' && l.who === 'nde',
 parts: partsOf(l, k),
@@ -397,6 +405,8 @@ quiet, quietNote: 'Voz apagada: un grande lee en voz alta.',
 playAll: () => playList(items),
 allGn: TUI.all.gn, allEs: TUI.all.es,
 allAria: quiet ? 'Voz apagada: marcar cada línea, para leerla en voz alta' : none ? 'Sin voz todavía: marcar cada línea, para leerla en voz alta' : 'Escuchar ' + all,
+/* «Ehendupaite» bounces once when a tap on the grey «Upéi» plays the lines still due */
+allAnim: !finished && st.allNudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 /* the song's card says what the voice does with it: it says the words, it does not sing */
 noteOn: kind === 'song', note: 'La voz dice la letra; no canta. Para grandes: díganla con ritmo, por turnos, y hagan los gestos.',
 anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
