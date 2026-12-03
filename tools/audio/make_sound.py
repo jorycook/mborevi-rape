@@ -8,10 +8,14 @@
 # With --takes N (a re-take run), a clip that still fails, or whose best take lost a nasal vowel, gets up to N takes:
 # beyond the sixth, the same rates again with new seeds (see schedule). With --mp3, each take is judged by its MP3, the
 # sound the app plays (the recognizer can hear the MP3 otherwise than the voice's own samples), as recheck.py judges the
-# clips already made. Without them, the takes and the clips are those of before.
+# clips already made. With --exact (and --mp3), for a rhyme word or a tongue twister's line, whose one sound wrong is
+# the lesson's own, a take is kept only when its MP3 is heard exactly as its text (and judge passes with its end): the
+# takes go on until one is, up to --takes, and a clip none of whose takes is goes held (see kept); its report entry
+# says exact, so that recheck.py --run --pick holds its takes to the same bar. Without them, the takes and the clips
+# are those of before.
 # The check (judge, below) needs no model: tools/audio/test_make_sound.py tests it with plain Python.
 # Torch uses every core, or OMP_NUM_THREADS of them when that is set (a machine shared with other work).
-# Usage: venv/bin/python make_sound.py inventory.json OUT_DIR [--takes N] [--mp3]
+# Usage: venv/bin/python make_sound.py inventory.json OUT_DIR [--takes N] [--mp3 [--exact]]
 import argparse, json, os, re, zlib, base64, subprocess, unicodedata, tempfile, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -245,13 +249,16 @@ def better(a, b):
     return (not a['ok'], len(a['bad']), a['score']) < (not b['ok'], len(b['bad']), b['score'])
 
 
-def keep_trying(n, letters, best, most=6):
+def keep_trying(n, letters, best, most=6, exact=False):
     """after n takes, with the best verdict so far: is another take worth making? Three takes, or six (the last three
     with a pause first, which can free a first consonant) for a word of up to 6 letters, and for any text whose best
     take still lost a nasal vowel, a word's first letter or a poem line's last word. A re-take run (most above 6,
-    --takes) goes on to its most for any text whose best take still fails or lost a nasal vowel"""
+    --takes) goes on to its most for any text whose best take still fails or lost a nasal vowel. With --exact, the
+    takes go on to the most until one is heard exactly (see done)"""
     if n >= most:
         return False
+    if exact:
+        return not done(letters, best, exact)
     if n < 3:
         return True
     if best['ok'] and not best['lost_nasal']:
@@ -269,9 +276,48 @@ def schedule(item, n):
     return rate, seed, lead
 
 
-def done(letters, v):
-    """a take good enough that no other is tried: exact, or a long text nearly so"""
+def done(letters, v, exact=False):
+    """a take good enough that no other is tried: exact, or a long text nearly so; with --exact, only a take heard
+    exactly (score 0: nothing wrong but the recognizer's own spelling, which judge forgives) that passes with its end"""
+    if exact:
+        return v['ok'] and v['score'] == 0
     return v['ok'] and not v['lost_nasal'] and (v['score'] == 0 or (letters > 12 and v['score'] <= 0.12))
+
+
+def kept(v, exact=False):
+    """is the best take of a clip kept (in the app), or held? A take that passes; with --exact, one heard exactly"""
+    return v['ok'] and (not exact or v['score'] == 0)
+
+
+def takes(item, hear, most=6, exact=False):
+    """the takes of one item, as a run makes them: hear(n) makes take n and says what the recognizer hears in it (in
+    its MP3 with --mp3); another is made while keep_trying says so, and none after one that is done. Returns every
+    take's verdict, in order, and the number of the best (better's order)"""
+    letters = size(item['text'])
+    verdicts, best = [], None
+    while best is None or keep_trying(len(verdicts), letters, verdicts[best], most, exact):
+        v = judge(item['text'], hear(len(verdicts)), item)
+        verdicts.append(v)
+        if best is None or better(v, verdicts[best]):
+            best = len(verdicts) - 1
+        if done(letters, v, exact):
+            break
+    return verdicts, best
+
+
+def options(argv=None):
+    ap = argparse.ArgumentParser(description='Speak and check every clip of an inventory.')
+    ap.add_argument('inventory')
+    ap.add_argument('out')
+    ap.add_argument('--takes', type=int, default=6, help='the most takes a clip gets (default 6)')
+    ap.add_argument('--mp3', action='store_true', help="judge each take by its MP3, the sound the app plays and the "
+                    "re-check (recheck.py) hears, rather than by the voice's own samples")
+    ap.add_argument('--exact', action='store_true', help='with --mp3: keep a take only when its MP3 is heard exactly as '
+                    'its text (and with its end), taking until one is, up to --takes (rhyme words, tongue twisters)')
+    a = ap.parse_args(argv)
+    if a.exact and not a.mp3:
+        ap.error('--exact judges each take by its MP3: use it with --mp3')
+    return a
 
 
 def decode_mp3(data, sr):
@@ -292,13 +338,7 @@ def main():
     from scipy.io import wavfile
     from transformers import VitsModel, AutoTokenizer, Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor, Wav2Vec2CTCTokenizer, Wav2Vec2Processor
 
-    ap = argparse.ArgumentParser(description='Speak and check every clip of an inventory.')
-    ap.add_argument('inventory')
-    ap.add_argument('out')
-    ap.add_argument('--takes', type=int, default=6, help='the most takes a clip gets (default 6)')
-    ap.add_argument('--mp3', action='store_true', help="judge each take by its MP3, the sound the app plays and the "
-                    "re-check (recheck.py) hears, rather than by the voice's own samples")
-    args = ap.parse_args()
+    args = options()
     inv = json.load(open(args.inventory))
     OUT = args.out
     os.makedirs(OUT, exist_ok=True)
@@ -358,32 +398,32 @@ def main():
 
     report, files = [], {}
     for k, item in enumerate(inv):
-        letters = size(item['text'])
-        best = None   # (verdict, wave, transcript, take)
-        tries = []    # every take: what was heard, the verdict, the MP3 (another take can be chosen from the report)
-        n = 0
-        while best is None or keep_trying(n, letters, best[0], args.takes):
+        made = []     # each take: its wave, its MP3 and what was heard in it
+
+        def hear_take(n):
             w = take(item, n)
             data = mp3(w)
-            heard = hear(decode_mp3(data, SR) if args.mp3 else w)
-            v = judge(item['text'], heard, item)
-            tries.append({'take': n, 'heard': heard, 'score': v['score'], 'ok': v['ok'],
-                          'why': reasons(v),
-                          'ms': int(round(len(w) / SR * 1000)), 'b64': base64.b64encode(data).decode()})
-            n += 1
-            if best is None or better(v, best[0]): best = (v, w, heard, n - 1)
-            if done(letters, v): break
-        v, w, heard, n = best
+            made.append((w, data, hear(decode_mp3(data, SR) if args.mp3 else w)))
+            return made[-1][2]
+        verdicts, n = takes(item, hear_take, args.takes, args.exact)
+        # every take: what was heard, the verdict, the MP3 (another take can be chosen from the report)
+        tries = [{'take': i, 'heard': heard, 'score': v['score'], 'ok': v['ok'], 'why': reasons(v),
+                  'ms': int(round(len(w) / SR * 1000)), 'b64': base64.b64encode(data).decode()}
+                 for i, ((w, data, heard), v) in enumerate(zip(made, verdicts))]
+        # the best take's own MP3: the sound that was judged (with --mp3) goes into the app
+        v, (w, data, heard) = verdicts[n], made[n]
         why = reasons(v)
-        # a poem's line keeps its last word in the report, so that recheck.py --run judges its takes as this run did
+        # a poem's line keeps its last word in the report, and a clip of an --exact run says so, so that recheck.py
+        # --run judges its takes as this run did
         end = {'end': item['end']} if item.get('end') else {}
-        if not v['ok']:
+        if args.exact:
+            end['exact'] = True
+        if not kept(v, args.exact):
             report.append({'grade': item['grade'], 'key': item['key'], 'text': item['text'], **end, 'heard': heard, 'cer': v['score'],
                            'takes': n + 1, 'excluded': True, 'why': why, 'ms': int(round(len(w) / SR * 1000)),
-                           'b64': base64.b64encode(mp3(w)).decode(), 'tries': tries})
+                           'b64': base64.b64encode(data).decode(), 'tries': tries})
             print(f"{k + 1}/{len(inv)} {item['grade']} {item['text'][:40]!r} EXCLUDED score={v['score']:.2f} {' '.join(why)} heard={heard[:40]!r}", flush=True)
             continue
-        data = mp3(w)
         ms = int(round(len(w) / SR * 1000))
         files.setdefault(item['grade'], []).append((item['key'], base64.b64encode(data).decode(), ms))
         report.append({'grade': item['grade'], 'key': item['key'], 'text': item['text'], **end, 'heard': heard, 'cer': v['score'],

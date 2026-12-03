@@ -5,19 +5,21 @@
 # hears a take before it becomes an MP3 unless run with --mp3, so for about one clip in eight the two transcripts
 # differ (óga heard «oga» from the voice and «ola» from its MP3); a clip made with --mp3 re-checks to the same
 # transcript. The text of a key comes from the inventory (tools/audio/inventory.js: every clip the lessons ask for,
-# Mborevi'i's lines and the story pages included), and with it, for a poem's line, its last word (end), which the clip
-# must end with, as make_sound.py checks it; a clip whose key the inventory does not list is reported as unused
-# (it is not taken out). With --items, more items (a JSON list of {grade, key, text, kind}) count as asked for: lessons
-# being written that the inventory does not list yet.
+# Mborevi'i's lines and the story pages included), and with it, for a poem's line or a rhyme word, its last word (end),
+# which the clip must end with, as make_sound.py checks it (a key one grade lists with an end is judged with it in every
+# file); a clip whose key the inventory does not list is reported as unused (it is not taken out). With --items, more
+# items (a JSON list of {grade, key, text, kind}) count as asked for: lessons being written that the inventory does not
+# list yet.
 # For a text with a nasal vowel (ã ẽ ĩ õ ũ ỹ, g̃) it also gives a second signal: for each nasal letter, how much better
 # the recognizer explains the text as written than the same text with that letter said oral (the difference of the two
 # CTC log-likelihoods; above 0 the nasal is heard, below 0 the oral word fits the sound better). The judge decides; the
 # ratio tells a clear nasal from a doubtful one (pytã heard as «pyta» scores about -4, mokõi about +12), and a take the
 # judge passes though both find its nasal oral is not installed (see oral).
-# With --run, it re-checks every take of a make_sound.py run (report.json, whose takes each keep their MP3, and whose
-# poem lines keep their end) instead, so that a take can be chosen by what the MP3 the app would get says, and by how
-# clear its nasal is; with --pick DIR, it writes that choice for each clip (see rank) as a run writes its own clips, for
-# swap_clips.py and merge_clips.py, and a report that says what the re-check found (see pick), for merge_review.py.
+# With --run, it re-checks every take of a make_sound.py run (report.json, whose takes each keep their MP3, whose poem
+# lines and rhyme words keep their end, and whose clips made with --exact say so) instead, so that a take can be chosen
+# by what the MP3 the app would get says, and by how clear its nasal is; with --pick DIR, it writes that choice for each
+# clip (see rank) as a run writes its own clips, for swap_clips.py and merge_clips.py, and a report that says what the
+# re-check found (see pick), for merge_review.py.
 # Writes OUT.json: one row per clip and file (or per take): key, file, grade, text, heard, ok, score, why, nasal, unused.
 # With --retake FILE (not with --run), it also writes what a re-take run makes again (see retake), as make_sound.py
 # reads it.
@@ -42,16 +44,26 @@ def installed(project=PROJECT):
     return out
 
 
+def index(items):
+    """{key: item}: the first item of each key, with the end another item of that key gives it (a key is one text and
+    one clip in every file that has it: apyka is a word of 1.º grado's house and a rhyme word of 2.º grado's bank, and
+    its clip must end whole in both files)"""
+    out = {}
+    for x in items:
+        if x['key'] not in out:
+            out[x['key']] = dict(x)
+        elif x.get('end') and not out[x['key']].get('end'):
+            out[x['key']]['end'] = x['end']
+    return out
+
+
 def inventory(more=None):
     """the text of every key the app asks for: {key: item}, from inventory.js (and the --items list)"""
     items = json.loads(subprocess.run(['node', os.path.join(HERE, 'inventory.js')], capture_output=True, check=True,
                                       text=True).stdout)
     if more:
         items += json.load(open(more, encoding='utf-8'))
-    out = {}
-    for x in items:
-        out.setdefault(x['key'], x)
-    return out
+    return index(items)
 
 
 def why(v):
@@ -203,11 +215,13 @@ def pick(report, rows, out):
     passes, but for takes whose nasal is heard oral (see oral). Each report entry says what the re-check found, not the
     run's own verdict, which a run made without --mp3 can contradict (a clip it held whose MP3 passes, or one it kept
     whose MP3 fails): a chosen take is not marked excluded, and a held clip is, with its closest take (its transcript,
-    why and MP3), so that merge_review.py shows on the listening page what is in the app and what is held"""
+    why and MP3), so that merge_review.py shows on the listening page what is in the app and what is held. A clip of a
+    run made with make_sound.py --exact (its entry says exact) is held to that run's bar: only a take heard exactly
+    (score 0) is installed"""
     files, chosen, held = {}, [], []
     for r in report:
         takes = [t for t in rows if t['key'] == r['key']]
-        passing = [t for t in takes if t['ok'] and not oral(t)]
+        passing = [t for t in takes if t['ok'] and not oral(t) and (not r.get('exact') or t['score'] == 0)]
         entry = {k: v for k, v in r.items() if k not in ('tries', 'excluded', 'bytes')}
         if passing:
             t = min(passing, key=rank)
