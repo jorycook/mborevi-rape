@@ -6,7 +6,10 @@
 # line's last word (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node)
 # on lessons that have texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run,
 # of say lines and words the app has in other grades; and merge_review.py, with and without --alt, on a listening page
-# of its own.
+# of its own. It also deals the project's rhyme games and checks that every wrong card they can deal has its end in
+# every grade (WrongCards); that a page entry's id names its audio, so a mark stays with the take it was made on (Ids,
+# Review, Build); that marks.py lets a held clip a listener approved into the app and holds a clip of the app marked
+# «Suena mal» (Marks); and that recheck.py reports a clip a listener approved apart and never re-takes it (Approved).
 # Usage: python3 tools/audio/test_make_sound.py
 import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 

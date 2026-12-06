@@ -134,11 +134,17 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function score(c) { return c.cer === 0 ? 'exacto' : 'diferencia ' + c.cer.toFixed(2); }
+  /* a listener's mark comes first: «Suena mal» on a clip of the app holds it (why: marked_bad), and «Suena bien» on a
+     held clip lets it in (approved); the recognizer's findings follow, as before */
   function why(c) {
+    var bad = (c.why || []).indexOf('marked_bad') >= 0;
     var r = (c.why || []).map(function (w) { return WHY[w]; }).filter(Boolean);
-    if (c.status === 'held' && !r.length) r = [WHY.letters];
-    if (!r.length) return '';
-    return (c.status === 'held' ? 'Retenido porque el reconocedor ' : 'Escuchá con atención: el reconocedor ') + r.join(' y ') + '.';
+    if (c.status === 'held' && !r.length && !bad) r = [WHY.letters];
+    var out = [];
+    if (bad) out.push('Retenido porque alguien lo escuchó y lo marcó «Suena mal».');
+    else if (c.approved && c.status === 'app') out.push('Está en la app porque alguien lo escuchó y lo marcó «Suena bien».');
+    if (r.length) out.push((bad ? 'Además, el reconocedor ' : c.status === 'held' ? 'Retenido porque el reconocedor ' : 'Escuchá con atención: el reconocedor ') + r.join(' y ') + '.');
+    return out.join(' ');
   }
 
   function tally() {
