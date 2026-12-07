@@ -606,15 +606,20 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   lines. The recognizer cannot hear stress: a listener should check y·PE in «Oĩ peteĩ ype,» (said Ý·pe, it sounds like
   ýpe, «en el agua»), py·ha·RE in «Pyhare porã, mbyja!» (the card's clip was heard «pyháre») and «Mávapepa
   omomaitei?» (the voice moved the stress in another -pepa question, «…mbo'esyry pepá reime»). The y of «Oĩ peteĩ
-  ype,» too: «ype» fits its clip only a little better than «hype» (by 1.7) or «vype» (by 3.5), where the card's own
-  clip fits «ype» by 7.3, and six of the line's seven takes were heard with a sound before the y, or «oẽ». avati,
-  which the rhyme game can deal and names aloud, was heard «ava'i»: alone, the voice says it so (4 of 240 takes were
-  heard «avati», one of them firmly), and its clip is now cut from a take of «avati ha kumanda», which the voice says
-  right, where avati ends: heard «avati» («avati» over «ava'i» by 10.7). Jajotopáta, which the game can also deal,
-  was heard «ñajotopáta» and was made again, heard «jajotopáta». ka'i, another wrong card, was made again so that its
-  «'i» is clearly not «kai» (by 4.8, where the old clip had 1.6). A listener should compare each with its old clips on
-  the listening page, and say whether avati, cut from the start of a phrase, sounds whole. The alternate tongue
-  twister and its question are made, pass the check, and are on the listening page, not in the app.
+  ype,» too: in the line's first clip «ype» fitted only a little better than «hype» (by 1.7) or «vype» (by 3.5), and six
+  of its seven takes were heard with a sound before the y, or «oẽ»; that clip was not firm (with 30 ms more silence
+  before it, it was heard «oĩ peteĩ hype»), and its new clip fits «ype» better by 5.6 and 4.2 (the card's own clip by
+  7.3 and 9.9). avati, which the rhyme game can deal and names aloud, was heard «ava'i»: alone, the voice says it so (4
+  of 240 takes were heard «avati», one of them firmly), and its clip is now cut from a take of «avati ha kumanda», which
+  the voice says right, where avati ends: heard «avati» («avati» over «ava'i» by 10.7). Jajotopáta, which the game can
+  also deal, was heard «ñajotopáta» and was made again, heard «jajotopáta», and once more in a third round, since that
+  clip was not firm (with 30 ms more silence before it, it was heard «jajotopãta»). ka'i, another wrong card, was made
+  again so that its «'i» is clearly not «kai» (by 4.8, where the old clip had 1.6). The third round also made firm clips
+  of mbarakaja, mbyja, nambi, ryguasu and the poem's first line, each heard exactly from its MP3 and under four small
+  changes; mbarakaja, mbyja and ryguasu are cut from carrier phrases, as avati is. A listener should compare each with
+  its old clips on the listening page, and say whether avati, mbarakaja, mbyja and ryguasu, each cut from a phrase,
+  sound whole. The alternate tongue twister and its question are made, pass the check, and are on the listening page,
+  not in the app.
 - sa'yju, the rhyme game's pair of mbeju: alone, the voice never says it right (none of 128 takes: the last syllable is
   heard «du», «tu», «hu» or another, or a sound comes before the s), so its clip, which Preescolar's colours and unit
   4's letter game play too, is now cut from a take of «mbyja sa'yju», which the voice says right, at the start of its
