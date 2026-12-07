@@ -3903,7 +3903,7 @@
     "ms": 905,
     "page": "w:sa'yju#3",
     "id": "c3ff85ea8",
-    "note": "the clip of every grade before, take 3 of the word's first re-take run; on the listening page as take 3 of 12, among the other takes of that run"
+    "note": "the clip of every grade before, take 3 of the word's first re-take run; on the listening page as take 3 of 12, among the other takes of that run, where it says after its own words «la toma que la app tenía antes», with the id it had"
    },
    "listener": "No person has listened to it yet: only the recognizer has. One person should listen to it on the listening page, Preescolar's colour word included; if nobody can before shipping, it ships, since the clip before was heard «sa'ydu»."
   },
@@ -4004,7 +4004,7 @@
     "ms": 854,
     "page": "w:avati#antes2",
     "id": "c760824c8",
-    "note": "the first fix round's clip of 1.º and 2.º grado: take 71 of the word alone (rate 0.7905, seed 3673732023, the pause first) cut where its a starts. Its margins were thin (last syllable over «avadi», nothing before), and from its MP3 it is not firm: with 30 ms more silence before it, it is heard «avabi». On the listening page beside the new clip, as an alternate, with the id it had"
+    "note": "the first fix round's clip of 1.º and 2.º grado: take 71 of the word alone (rate 0.7905, seed 3673732023, the pause first) cut where its a starts. Its margins were thin (last syllable over «avadi», nothing before), and from its MP3 it is not firm: with 30 ms more silence before it, it is heard «avabi». On the listening page beside the new clip, as an alternate («la segunda toma que tuvo la app»), with its audio's own id: no published page showed it in the app, so it had none to keep"
    },
    "earlier": [
     {
@@ -4013,7 +4013,7 @@
      "ms": 764,
      "page": "w:avati#antes",
      "id": "ccd6c70b4",
-     "note": "the clip every grade had first, heard «avaʼi»; on the listening page as an alternate"
+     "note": "the clip every grade had first, heard «avaʼi»; on the listening page as an alternate («la primera toma que tuvo la app»), with the id it had"
     }
    ],
    "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clips it replaced (w:avati#antes2, w:avati#antes) and with take 6 (w:avati#6), and say whether a word cut from the start of a phrase sounds whole.",
