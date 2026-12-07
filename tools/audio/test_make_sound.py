@@ -1,23 +1,28 @@
 # Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule, and the takes of --exact: takes,
 # done, kept, options), the report recheck.py --pick writes for the takes it chooses (a run made with --exact too), the
 # list recheck.py --retake writes for a re-take run, and the text recheck.py judges a key against (index: the end any
-# grade gives it), with plain Python: no model, no venv. The transcripts are the ones the recognizer gave
-# for the app's clips (docs: the review of the voice check), and what each must give; those of the check of a poem
-# line's last word (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node)
-# on lessons that have texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run,
-# of say lines and words the app has in other grades; and merge_review.py, with and without --alt, on a listening page
-# of its own. It also deals the project's rhyme games and checks that every wrong card they can deal has its end in
-# every grade, a held word the game would deal once voiced included (WrongCards); that a page entry's id names its
-# audio, so a mark stays with the take it was made on, and that the page names each clip the app had before (Ids,
-# Review, Build); that marks.py lets a held clip a listener approved into the app and holds a clip of the app marked
-# «Suena mal», reads one file of marks, and takes a mark on a take whose key was renamed for that alternate's (Marks);
-# and that recheck.py reports a clip a listener approved apart and never re-takes it (Approved). And the re-take rule's
-# tools, takes.py and cut.py, in every part that needs no model: take t on make_sound.py's own schedule, the rival
-# spellings like for like, the measures with a stand-in recognizer, the rule and its bar, the chosen take through
-# recheck.py's pick, the survey of the installed clips, a key with no clip listed apart (TakeNumbers, Rivals, Measure,
-# Rule, AsRun, Survey); with numpy, the four small changes and a take's own
-# steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and scipy
-# too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
+# grade gives it), with plain Python: no model, no venv. The transcripts are the ones the recognizer gave for the app's
+# clips (docs: the review of the voice check), and what each must give; those of the check of a poem line's last word
+# (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node) on lessons that have
+# texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run, of say lines and words
+# the app has in other grades; and merge_review.py, with and without --alt, on a listening page of its own. It also
+# deals the project's rhyme games and checks that every wrong card they can deal has its end in every grade, a held word
+# the game would deal once voiced included (WrongCards); that a page entry's id names its audio, so a mark stays with
+# the take it was made on, that the page names each clip the app had before, and that it keeps a new clip's note when it
+# is built again or the same audio comes back (Ids, Review, Build); that marks.py lets a held clip a listener approved
+# into the app and holds a clip of the app marked «Suena mal», reads one file of marks, and takes a mark on a take whose
+# key was renamed for that alternate's (Marks); and that recheck.py reports a clip a listener approved apart and never
+# re-takes it (Approved). And the re-take rule's tools, takes.py and cut.py, in every part that needs no model: take t
+# on make_sound.py's own schedule, the rival spellings like for like, the measures with a stand-in recognizer, the rule
+# and its bar, the chosen take through recheck.py's pick, the survey of the installed clips, a key with no clip listed
+# apart (TakeNumbers, Rivals, Measure, Rule, AsRun, Survey); firmness, with a stand-in that hears each of the four small
+# changes as set (heard exactly under every one, the least of their margins), the candidate with the largest smallest
+# margin, never the first over the bar, and what the check reads as the text never its rival (Firm); the folders a
+# search writes into made when they are not there (Folders); a clip measured over rival texts given on the command line,
+# from its MP3 and under the four changes, an installed clip or a listening page entry (Against); with numpy, the four
+# small changes and a take's own steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes,
+# Cut); with ffmpeg's LAME and scipy too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library
+# is missing.
 # Usage: python3 tools/audio/test_make_sound.py
 import argparse, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 from unittest import mock
@@ -1022,6 +1027,43 @@ class Review(unittest.TestCase):
         self.assertEqual(len(page), len(self.before))
         self.assertEqual(page[[c['key'] for c in page].index('w:apyka')]['id'], review.key_id('w:apyka'))
 
+    def test_a_note_after_the_gloss_stays_when_a_run_brings_the_same_audio_without_one(self):
+        # a new clip's note («toma nueva, recortada de la frase …»): a run that brings the same audio again with no
+        # --note keeps it; one with a --note puts that note in its place
+        note = "gato · toma nueva, recortada de la frase «Ko'ã mbarakaja» (la de antes está debajo)"
+        page = [entry('w:mbarakaja', 'app', 'NEW', note, grade='pre'), entry('w:mbarakaja#antes', 'alt', 'OLD',
+                                                                            'gato · la toma que la app tenía antes', grade='pre')]
+        write(self.page, json.dumps(page, ensure_ascii=False))
+        write(self.inv, json.dumps([{'grade': 'pre', 'key': 'w:mbarakaja', 'text': 'mbarakaja', 'kind': 'word', 'es': 'gato'}]))
+        out, got = self.merge([self.run_entry('w:mbarakaja', 'NEW', heard='mbarakaja', grade='pre', ms=700)])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(got, page)
+        out, got = self.merge([self.run_entry('w:mbarakaja', 'NEW', heard='mbarakaja', grade='pre', ms=700)], '--note', 'otra nota')
+        self.assertEqual([c['es'] for c in got], ['gato · otra nota', page[1]['es']])
+
+    def test_the_listening_page_built_again_keeps_every_entry_and_note(self):
+        # the repository's own page: merge_review.py with nothing to merge (it names the old clips anew) gives it back
+        # byte for byte, every note after a gloss included; and so does a run that brings each new clip of the app
+        # again, the same audio with no --note
+        real = os.path.join(HERE, '..', '..', 'voces', 'clips.json')
+        with open(real, encoding='utf-8') as f:
+            text = f.read()
+        write(self.page, text)
+        out, got = self.merge([])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        with open(self.page, encoding='utf-8') as f:
+            self.assertEqual(f.read(), text)
+        noted = [c for c in json.loads(text) if c['status'] == 'app' and ' · ' in c['es']]
+        self.assertGreaterEqual(len(noted), 10)
+        write(self.inv, json.dumps([{'grade': c['grade'], 'key': c['key'], 'text': c['text'], 'kind': c['kind'],
+                                     'es': c['es'].split(' · ')[0]} for c in noted], ensure_ascii=False))
+        out, got = self.merge([self.run_entry(c['key'], c['b64'], text=c['text'], heard=c['heard'], grade=c['grade'],
+                                              cer=c['cer'], why=c.get('why', []), ms=c['ms']) for c in noted])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        by_id = {c['id']: c for c in got}
+        self.assertEqual([by_id[c['id']]['es'] for c in noted], [c['es'] for c in noted])
+        self.assertEqual(len(got), len(json.loads(text)))
+
     def test_a_key_new_to_the_page_has_its_key_s_id(self):
         out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -1624,6 +1666,226 @@ class Survey(unittest.TestCase):
         self.assertEqual(rows[1], {'key': 'w:zz', 'files': [], 'note': 'not in the inventory'})
         self.assertEqual(lines[-1], '1 clip of 2 keys (1 not in the inventory: w:zz); firm with a smallest margin of +2 '
                                     'or more: 1; to make again: 0')
+
+
+class ChangingEar(FakeEar):
+    """FakeEar that also hears each of a clip's four small changes as set, with no numpy and no MP3 (changes_stood_in):
+    a clip's MP3 decodes to its own bytes, a change's MP3 is the change's name, and the ear hears that as under[name]
+    gives it: (heard, {text: log-likelihood}); anything else as FakeEar hears it"""
+
+    def __init__(self, heard, first, scores, under=None, default=-40.0):
+        super().__init__(heard, first, scores, default)
+        self.under, self.now = under or {}, scores
+
+    def decode(self, b64):
+        import base64
+        return base64.b64decode(b64)
+
+    def listen(self, w):
+        heard, self.now = self.under.get(bytes(w).decode('utf-8', 'replace'), (self.heard, self.scores))
+        return heard, FakeLogp(self.signs)
+
+    def likelihood(self, logp, text):
+        return self.now.get(text, self.default)
+
+
+@contextlib.contextmanager
+def changes_stood_in():
+    """takes.changed and make_sound.mp3 stood in for: each of the four small changes of a clip is its name's bytes, at
+    the kbps takes.changed gives it, and an MP3 of them the same bytes (so ChangingEar knows which it hears)"""
+    with mock.patch.object(takes, 'changed', lambda w, sr: [(c, c.encode('utf-8'), 64 if c == takes.CHANGES[3] else 32)
+                                                           for c in takes.CHANGES]), \
+            mock.patch.object(takes.ms, 'mp3', lambda w, sr, kbps=32: bytes(w)):
+        yield
+
+
+class Firm(unittest.TestCase):
+    """takes.firm with a stand-in recognizer that hears each of the four small changes as set: a clip is firm only when
+    it is heard exactly under every one of them, and its smallest margin under them is the least of theirs; the rule
+    (takes.choose) installs the firm candidate with the largest smallest margin, not the first over the bar; and what
+    the check reads as the text (the recognizer's own spelling) is never a rival of it"""
+    item = {'grade': 'g1', 'key': 'w:jajotopáta', 'text': 'Jajotopáta', 'kind': 'word', 'end': 'jajotopáta'}
+    # Jajotopáta's first fix round's clip, as takes.py measured it from its MP3: +8.63 over «jajotopáa», +8.64 over
+    # «ajajotopáta»
+    scores = {'jajotopáta': -10.0, 'jajotopáa': -18.63, 'ajajotopáta': -18.64}
+
+    def firm(self, under):
+        ear = ChangingEar('jajotopáta', 'j', self.scores, under)
+        with changes_stood_in():
+            return takes.firm(ear, b'mp3', self.item, takes.measure(ear, b'mp3', self.item))
+
+    def test_a_clip_heard_otherwise_under_any_one_change_is_not_firm(self):
+        # that clip: with 30 ms more silence before it, heard «jajotopãta»; so with each other change in its place
+        for bad in takes.CHANGES:
+            row = self.firm({bad: ('jajotopãta', {'jajotopáta': -12.0, 'jajotopãta': -10.0})})
+            self.assertEqual((row['heard'], row['exact'], row['least']), ('jajotopáta', True, 8.63))
+            self.assertEqual([c['change'] for c in row['changes']], list(takes.CHANGES))
+            self.assertEqual([c['ok'] for c in row['changes']], [c != bad for c in takes.CHANGES], bad)
+            self.assertEqual([c['heard'] for c in row['changes'] if not c['ok']], ['jajotopãta'])
+            self.assertFalse(row['firm'], bad)
+            self.assertFalse(takes.candidate(row), bad)
+
+    def test_a_clip_heard_exactly_under_every_change_is_firm_its_least_the_smallest_under_them(self):
+        # its new clip: under the changes, its last syllable +8.35, +8.62, +8.52 and +8.96 over «jajotopáa»
+        under = {c: ('jajotopáta', dict(self.scores, jajotopáa=-18.63 + d)) for c, d in zip(takes.CHANGES, (0.28, 0.01, 0.11, -0.33))}
+        row = self.firm(under)
+        self.assertTrue(row['firm'])
+        self.assertTrue(takes.candidate(row))
+        self.assertEqual([c['least'] for c in row['changes']], [8.35, 8.62, 8.52, 8.64])
+        self.assertEqual(row['firm_least'], 8.35)
+        # the same, but one change heard with the recognizer's c for a k that is not the first letter (still exactly):
+        # firm; heard with another sound first: not
+        self.assertTrue(self.firm(dict(under, **{takes.CHANGES[2]: ('jajotopáta', self.scores)}))['firm'])
+        self.assertFalse(self.firm(dict(under, **{takes.CHANGES[1]: ('ñajotopáta', {'jajotopáta': -19.87, 'ñajotopáta': -10.0})}))['firm'])
+
+    def test_the_rule_installs_the_largest_smallest_margin_not_the_first_over_the_bar(self):
+        # ka'i's three firm candidates over the bar, in the order of their takes: take 7 has the largest margin
+        rows = [Rule.row(19, 2.92), Rule.row(43, 4.47), Rule.row(7, 4.77), Rule.row(50, 9.0, firm=False)]
+        for installed in ({'firm': True, 'least': 1.59}, {'firm': False, 'least': 8.63}, None):
+            self.assertEqual(takes.choose(rows, installed)['take'], 7, installed)
+        self.assertEqual(takes.choose(rows[:2], None)['take'], 43)
+        self.assertIsNone(takes.choose(rows, {'firm': True, 'least': 3.78}))
+
+    def test_what_the_check_reads_as_the_text_is_no_rival_of_it(self):
+        # óga heard «oga»: the check forgives the acute accent, so «oga» is the text as the recognizer spells it, not
+        # a rival: the last syllable's margin is over «óva», like for like (+2.28), never over «oga» (−3.59)
+        oga = {'grade': 'g1', 'key': 'w:óga', 'text': 'óga', 'kind': 'word', 'end': 'óga'}
+        r = takes.measure(FakeEar('oga', 'o', {'óga': -10.0, 'oga': -6.41, 'óva': -12.28, 'hóga': -16.0}), b'mp3', oga)
+        self.assertTrue(r['exact'] and r['passes'] and r['first_ok'])
+        self.assertNotIn('oga', r['margins'])
+        self.assertEqual((r['last'], r['last_alt'], r['least']), (2.28, 'óva', 2.28))
+        # ka'i heard «caʼi», the recognizer's c for k: no rival either
+        r = takes.measure(FakeEar('caʼi', 'c', {"ka'i": -10.0, "ca'i": -9.0, 'kai': -13.42, "hka'i": -16.0}), b'mp3', Measure.item)
+        self.assertNotIn("ca'i", r['margins'])
+        self.assertEqual((r['last'], r['last_alt']), (3.42, 'kai'))
+        # what the check counts wrong is one: mbarakaja heard «mbaracaya» (its y for j is not the recognizer's
+        # spelling: it is a sound of its own)
+        mk = {'grade': 'g2', 'key': 'w:mbarakaja', 'text': 'mbarakaja', 'kind': 'word', 'end': 'mbarakaja'}
+        r = takes.measure(FakeEar('mbaracaya', 'm', {'mbarakaja': -12.0, 'mbaracaya': -10.0}), b'mp3', mk)
+        self.assertFalse(r['exact'])
+        self.assertEqual((r['last'], r['last_alt']), (-2.0, 'mbaracaya'))
+
+
+class Folders(unittest.TestCase):
+    """takes.py --out and cut.py's rows (and its --out) make their folder when it is not there yet, as --pick and
+    --installed make theirs: a key's search needs no folder made before it (with a stand-in recognizer and voice)"""
+    item = {'grade': 'g1', 'key': "w:ka'i", 'text': "ka'i", 'kind': 'word', 'es': 'mono', 'end': "ka'i"}
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def main(self, tool, *argv):
+        voice = mock.Mock(sr=16000)
+        voice.take.return_value = [0.0] * 11520
+        with mock.patch.object(takes.recheck, 'inventory', return_value={"w:ka'i": self.item}), \
+                mock.patch.object(takes.recheck, 'Ear', return_value=FakeEar("ha'i", 'h', {"ka'i": -18.53, "ha'i": -10.0})), \
+                mock.patch.object(takes.ms, 'Voice', return_value=voice), \
+                mock.patch.object(takes.ms, 'mp3', return_value=b'mp3'), \
+                mock.patch.object(sys, 'argv', [tool.__file__, *argv]), \
+                contextlib.redirect_stdout(io.StringIO()) as said:
+            tool.main()
+        return said.getvalue()
+
+    def lines(self, path):
+        with open(path, encoding='utf-8') as f:
+            return [json.loads(x) for x in f]
+
+    def test_takes_out_in_a_folder_not_there_yet(self):
+        out = os.path.join(self.tmp, 'out-takes', 'kai', "ka'i.jsonl")
+        self.main(takes, "w:ka'i", '--takes', '1-2', '--out', out)
+        self.assertEqual([(r['take'], r['heard']) for r in self.lines(out)], [(1, "ha'i"), (2, "ha'i")])
+        # and it goes on where it stopped: more takes are added
+        self.main(takes, "w:ka'i", '--takes', '3', '--out', out)
+        self.assertEqual([r['take'] for r in self.lines(out)], [1, 2, 3])
+
+    def test_cut_rows_in_a_folder_not_there_yet(self):
+        phrases = os.path.join(self.tmp, 'phrases.json')
+        write(phrases, json.dumps([{'text': "ka'i ha mbarakaja", 'kind': 'phrase'}]))
+        rows = os.path.join(self.tmp, 'out-takes', 'cuts', "ka'i-cuts.jsonl")
+        made = lambda voice, ear, item, ph, t, fade_ms=cut.FADE: dict(takes.planned(ph, t), key=item['key'], phrase=ph['text'],
+                                                                      cut=False, heard_take='kahi', why='«ka\'i» not heard as a word')
+        with mock.patch.object(cut, 'cut_take', made):
+            self.main(cut, "ka'i", phrases, '1-2', rows)
+        self.assertEqual([(r['take'], r['cut']) for r in self.lines(rows)], [(1, False), (2, False)])
+        # one cut made again from its recorded point, added to a file in another new folder
+        out = os.path.join(self.tmp, 'out-takes', 'again', 'kai-cut.jsonl')
+        measured = {'heard': "ka'i", 'exact': True, 'passes': True, 'first': 'k', 'first_ok': True, 'last': 4.0, 'last_alt': 'kai',
+                    'pre': 5.0, 'pre_alt': "hka'i", 'least': 4.0}
+        again = lambda voice, ear, item, w0, cut_from, cut_to, fade_ms, base: dict(base, key=item['key'], cut=True, cut_from_ms=0.0,
+                                                                                   cut_to_ms=cut_to / 16, take_ms=720, ms=650,
+                                                                                   b64='S0FJ', **measured)
+        with mock.patch.object(cut, 'finish_cut', again), mock.patch.object(takes, 'clips_of', return_value={}):
+            self.main(cut, "ka'i", '--phrase', "ka'i ha mbarakaja", '--take', '2', '--to', '400', '--out', out)
+        self.assertEqual([(r['take'], r['phrase'], r['cut_to_ms']) for r in self.lines(out)], [(2, "ka'i ha mbarakaja", 400.0)])
+
+
+class Against(unittest.TestCase):
+    """takes.py KEY --against TEXT …: a clip, installed or a listening page entry (KEY#antes…), measured from its MP3
+    over rival texts given on the command line, each spelled as the check reads a text (like for like: the user gives
+    them with the text's marks), and under each of the four small changes, with a stand-in recognizer"""
+    item = {'grade': 'g2', 'key': 'w:oĩ peteĩ ype', 'text': 'Oĩ peteĩ ype,', 'kind': 'line', 'end': 'ype'}
+    base = {'oĩ peteĩ ype': -10.0, 'oĩ peteĩ hype': -15.62, 'oĩ peteĩ vype': -14.23}
+
+    def under(self, *shifts):
+        return {c: ('oĩ peteĩ ype', {'oĩ peteĩ ype': -10.0, 'oĩ peteĩ hype': -15.62 + d, 'oĩ peteĩ vype': -14.23 - d})
+                for c, d in zip(takes.CHANGES, shifts)}
+
+    def test_over_rival_texts_from_its_mp3_and_under_the_four_changes(self):
+        ear = ChangingEar('oĩ peteĩ ype', 'o', self.base, self.under(0.5, -0.25, 0.0, 1.0))
+        with changes_stood_in():
+            r = takes.against(ear, b'mp3', self.item, ['Oĩ peteĩ hype,', 'oĩ peteĩ vype'])
+        self.assertEqual((r['heard'], r['exact']), ('oĩ peteĩ ype', True))
+        self.assertEqual(r['margins'], {'oĩ peteĩ hype': 5.62, 'oĩ peteĩ vype': 4.23})
+        self.assertEqual([(c['change'], c['exact']) for c in r['changes']], [(c, True) for c in takes.CHANGES])
+        self.assertEqual([c['margins']['oĩ peteĩ hype'] for c in r['changes']], [5.12, 5.87, 5.62, 4.62])
+        self.assertEqual(r['least'], {'oĩ peteĩ hype': [4.62, takes.CHANGES[3]], 'oĩ peteĩ vype': [3.98, takes.CHANGES[1]]})
+
+    def test_a_change_heard_otherwise_says_so(self):
+        under = dict(self.under(0, 0, 0, 0), **{takes.CHANGES[0]: ('oĩ peteĩ hype', {'oĩ peteĩ ype': -12.0, 'oĩ peteĩ hype': -10.0})})
+        ear = ChangingEar('oĩ peteĩ ype', 'o', self.base, under)
+        with changes_stood_in():
+            r = takes.against(ear, b'mp3', self.item, ['oĩ peteĩ hype'])
+        self.assertEqual([(c['heard'], c['exact']) for c in r['changes']][0], ('oĩ peteĩ hype', False))
+        self.assertEqual(r['least'], {'oĩ peteĩ hype': [-2.0, takes.CHANGES[0]]})
+
+    def test_the_command_reads_an_installed_clip_or_a_page_entry(self):
+        files = [('tp-sound-g2.js', 'w:oĩ peteĩ ype', 'TkVX', 1226), ('tp-sound-g2.js', 'w:ype', 'WVBF', 833)]
+        with tempfile.TemporaryDirectory() as tmp:
+            page = os.path.join(tmp, 'clips.json')
+            write(page, json.dumps([entry('w:oĩ peteĩ ype', 'app', 'TkVX', text='Oĩ peteĩ ype,'),
+                                    dict(entry('w:oĩ peteĩ ype#antes', 'alt', 'T0xE', text='Oĩ peteĩ ype,'), id='c0eca348b')], ensure_ascii=False))
+            out = os.path.join(tmp, 'new', 'ype.jsonl')
+
+            def run(key, *more):
+                ear = ChangingEar('oĩ peteĩ ype', 'o', self.base, self.under(0, 0, 0, 0))
+                with mock.patch.object(takes.recheck, 'inventory', return_value={'w:oĩ peteĩ ype': self.item}), \
+                        mock.patch.object(takes.recheck, 'Ear', return_value=ear), \
+                        mock.patch.object(takes.recheck, 'installed', return_value=files), changes_stood_in(), \
+                        mock.patch.object(sys, 'argv', ['takes.py', key, '--against', 'oĩ peteĩ hype', 'oĩ peteĩ vype',
+                                                        '--page', page, '--out', out, *more]), \
+                        contextlib.redirect_stdout(io.StringIO()) as said:
+                    takes.main()
+                return said.getvalue().splitlines()
+
+            said = run('w:oĩ peteĩ ype')
+            self.assertEqual(said[0], "w:oĩ peteĩ ype (tp-sound-g2.js, sha1 " + __import__('hashlib').sha1(b'TkVX').hexdigest()[:10]
+                             + "): heard 'oĩ peteĩ ype' exactly from its MP3: over «oĩ peteĩ hype» +5.62, over «oĩ peteĩ vype» +4.23")
+            self.assertEqual(said[-1], '  the least under the four changes: over «oĩ peteĩ hype» +5.62 (30 ms more silence before), '
+                                       'over «oĩ peteĩ vype» +4.23 (30 ms more silence before)')
+            self.assertEqual(len(said), 6)
+            said = run('w:oĩ peteĩ ype#antes')
+            self.assertTrue(said[0].startswith("w:oĩ peteĩ ype#antes (the listening page's entry c0eca348b, sha1 "), said[0])
+            with open(out, encoding='utf-8') as f:
+                rows = [json.loads(x) for x in f]
+            self.assertEqual([(r['key'], r['sha1'], r['margins']['oĩ peteĩ hype']) for r in rows],
+                             [('w:oĩ peteĩ ype', __import__('hashlib').sha1(b'TkVX').hexdigest()[:10], 5.62),
+                              ('w:oĩ peteĩ ype#antes', __import__('hashlib').sha1(b'T0xE').hexdigest()[:10], 5.62)])
+            with self.assertRaises(SystemExit):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    run('w:oĩ peteĩ ype', '--takes', '1-2')
 
 
 @unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')

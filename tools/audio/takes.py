@@ -21,19 +21,28 @@
 # A take is numbered from 1, as make_sound.py's report and docs/g2-unit6-check.json count them: take t is
 # make_sound.schedule(item, t - 1). cut.py cuts a word out of takes of carrier phrases and measures each cut with
 # measure() and firm() below, so that this rule ranks its cuts and these takes together.
-# Writes one JSON line per take (added to OUT.jsonl, so that a long search goes on where it stopped); with --pick DIR,
-# the chosen take as a make_sound.py run's report.json, for the repository's chain: recheck.py --run DIR/report.json
-# --pick DIR2 (a second hearing, in its own process), swap_clips.py project --clips DIR2, merge_review.py
-# DIR2/report.json. With --installed, it measures the installed clip of every key with an end (or of the keys given)
-# instead, firmness included, and writes them all to OUT.json; a clip a listener let into the app (approved on the
-# listening page) is listed, not measured: the listener's mark outranks the recognizer; a key no sound file has a clip
-# of (a held word the game would deal once voiced has its end already) is listed apart, and not counted as a clip.
+# Writes one JSON line per take (added to OUT.jsonl, so that a long search goes on where it stopped; its folder is made
+# when it is not there); with --pick DIR, the chosen take as a make_sound.py run's report.json, for the repository's
+# chain: recheck.py --run DIR/report.json --pick DIR2 (a second hearing, in its own process), swap_clips.py project
+# --clips DIR2, merge_review.py DIR2/report.json. With --installed, it measures the installed clip of every key with an
+# end (or of the keys given) instead, firmness included, and writes them all to OUT.json; a clip a listener let into the
+# app (approved on the listening page) is listed, not measured: the listener's mark outranks the recognizer; a key no
+# sound file has a clip of (a held word the game would deal once voiced has its end already) is listed apart, and not
+# counted as a clip.
+# With --against TEXT …, it measures one clip over rival texts given on the command line instead (against): the
+# installed clip of the key, or a listening page entry's (a key with «#», as w:oĩ peteĩ ype#antes, from --page), how
+# much better the recognizer explains it as the text than as each rival, from its MP3 and under each of the four small
+# changes, and the least under them. Each rival is read as the check reads a text (make_sound.clean: lower case, no
+# punctuation), so give it with the text's marks, like for like («oĩ peteĩ hype» for «Oĩ peteĩ ype,»). It prints the
+# measures and, with --out, adds them to OUT.jsonl. A rival the rule leaves out is measured so: the rule's rivals change
+# only the last syllable's consonant (CONS) or put a sound before the text (BEFORE).
 # The measures need the models (tools/hf) and the venv; the rule, the rival spellings and the four changes of a wave
 # do not, and tools/audio/test_make_sound.py tests them. OMP_NUM_THREADS=2 on a machine shared with other work: takes
 # are byte for byte make_sound.py's only with as many threads as that run had (two for unit 6's clips).
 # Usage: tools/venv/bin/python tools/audio/takes.py KEY --takes FROM-TO --out OUT.jsonl [--pick DIR [--rows MORE.jsonl ...]]
 #        tools/venv/bin/python tools/audio/takes.py KEY --pick DIR --rows FILE.jsonl [...]
 #        tools/venv/bin/python tools/audio/takes.py --installed OUT.json [KEY ...]
+#        tools/venv/bin/python tools/audio/takes.py KEY --against TEXT [TEXT ...] [--page voces/clips.json] [--out OUT.jsonl]
 #        (each also --project DIR: the sound files to read the installed clip from, by default project/)
 import argparse, base64, hashlib, json, os, sys, unicodedata
 
@@ -179,6 +188,35 @@ def firm(ear, data, item, row):
     return row
 
 
+def against(ear, data, item, others):
+    """a clip (its MP3's bytes) of an item measured over rival texts (others), from its MP3 and under each of the four
+    small changes: {heard, exact, margins: {rival: margin}, changes: [{change, heard, exact, margins}], least: {rival:
+    [the smallest margin under the changes, the change]}}. Each rival is read as the check reads a text (clean)"""
+    item = item_end(item)
+    others = list(dict.fromkeys(ms.clean(o) for o in others))
+
+    def hear(d):
+        heard, logp = ear.listen(ear.decode(base64.b64encode(d).decode()))
+        v = ms.judge(item['text'], heard, item)
+        return {'heard': heard, 'exact': bool(v['ok'] and v['score'] == 0), 'margins': margins(ear, logp, item['text'], others)}
+
+    row = hear(data)
+    row['changes'] = [dict({'change': name}, **hear(ms.mp3(x, ear.sr, kbps)))
+                      for name, x, kbps in changed(ear.decode(base64.b64encode(data).decode()), ear.sr)]
+    row['least'] = {}
+    for o in others:
+        got = [(c['margins'][o], c['change']) for c in row['changes'] if o in c['margins']]
+        if got:
+            row['least'][o] = list(min(got, key=lambda x: x[0]))
+    return row
+
+
+def lines_to(path):
+    """the JSON lines file a search adds its rows to (so that it goes on where it stopped), its folder made first"""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    return open(path, 'a', encoding='utf-8')
+
+
 def planned(item, t):
     """take t of an item (from 1) on make_sound.py's own schedule: {take, rate, seed, pause}"""
     rate, seed, lead = ms.schedule(item, t - 1)
@@ -255,16 +293,23 @@ def main():
     ap = argparse.ArgumentParser(description="Make a key's takes on make_sound.py's schedule, measure them, apply the rule.")
     ap.add_argument('key', nargs='*', help='the key (with --installed: the keys to measure, all with an end by default)')
     ap.add_argument('--takes', type=span, help='FROM-TO: the takes to make and measure, from 1')
-    ap.add_argument('--out', help='with --takes: the JSON lines to add each take to')
+    ap.add_argument('--out', help='with --takes: the JSON lines to add each take to (with --against: its measure)')
     ap.add_argument('--pick', help='apply the rule against the installed clip; write the chosen take to this folder')
     ap.add_argument('--rows', nargs='+', default=[], help='with --pick: more measured takes (JSON lines: takes.py, cut.py)')
     ap.add_argument('--installed', help="measure every installed clip whose key has an end (or the keys given): OUT.json")
+    ap.add_argument('--against', nargs='+', metavar='TEXT', help="measure the key's clip (installed, or a listening page "
+                    "entry's: KEY#antes…) over these rival texts, from its MP3 and under the four small changes")
+    ap.add_argument('--page', default=recheck.PAGE, help="with --against: the listening page a key with «#» is read from")
     ap.add_argument('--project', default=recheck.PROJECT, help='the sound files to read installed clips from')
     a = ap.parse_args()
     if a.installed:
         return survey(a)
     if len(a.key) != 1:
         ap.error('one key')
+    if a.against:
+        if a.takes or a.pick or a.rows:
+            ap.error('--against measures one clip: without --takes, --pick or --rows')
+        return measure_against(a)
     if a.takes and not a.out:
         ap.error('--takes needs --out')
     if not a.takes and not a.pick:
@@ -283,7 +328,7 @@ def main():
     if a.takes:
         voice = ms.Voice()
         assert voice.sr == ear.sr
-        with open(a.out, 'a', encoding='utf-8') as log:
+        with lines_to(a.out) as log:
             for t in a.takes:
                 w = voice.take(item, t - 1)
                 data = ms.mp3(w, voice.sr)
@@ -332,6 +377,40 @@ def pick(a, ear, item, rows):
     os.makedirs(a.pick, exist_ok=True)
     json.dump([as_run(item, best)], open(os.path.join(a.pick, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"install: {source(best)}, least {best['least']:+.2f} -> {os.path.join(a.pick, 'report.json')}")
+
+
+def measure_against(a):
+    """--against: one clip, the key's installed clip or a listening page entry's (a key with «#»), measured over the
+    rival texts given (against); prints the measures and, with --out, adds them to OUT.jsonl"""
+    key = a.key[0]
+    item = recheck.inventory().get(key.split('#')[0])
+    if not item:
+        sys.exit(f"{key.split('#')[0]}: not in the inventory")
+    if '#' in key:
+        with open(a.page, encoding='utf-8') as f:
+            found = [c for c in json.load(f) if c['key'] == key]
+        if len(found) != 1:
+            sys.exit(f'{key}: {len(found)} entries of the listening page ({a.page}) have this key')
+        b64, where = found[0]['b64'], f"the listening page's entry {found[0]['id']}"
+    else:
+        held = clips_of(key, a.project)
+        b64s = {b for b, n in held.values()}
+        if len(b64s) != 1:
+            sys.exit(f'{key}: ' + ('no sound file has a clip' if not held else
+                                   f"the sound files hold different clips ({', '.join(sorted(held))})"))
+        b64, where = b64s.pop(), ', '.join(sorted(held))
+    sha1 = hashlib.sha1(b64.encode()).hexdigest()[:10]
+    row = against(recheck.Ear(), base64.b64decode(b64), item, a.against)
+    over = lambda m: ', '.join(f'over «{o}» {v:+.2f}' for o, v in m.items())
+    said = lambda r: f"heard {r['heard']!r} {'exactly' if r['exact'] else '(not exactly)'}"
+    print(f"{key} ({where}, sha1 {sha1}): {said(row)} from its MP3: {over(row['margins'])}")
+    for c in row['changes']:
+        print(f"  {c['change']}: {said(c)}: {over(c['margins'])}")
+    print('  the least under the four changes: ' + ', '.join(f'over «{o}» {v:+.2f} ({ch})' for o, (v, ch) in row['least'].items()))
+    if a.out:
+        with lines_to(a.out) as log:
+            log.write(json.dumps(dict({'key': key, 'text': item['text'], 'from': where, 'sha1': sha1}, **row),
+                                 ensure_ascii=False) + '\n')
 
 
 def survey(a):

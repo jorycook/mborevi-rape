@@ -15,10 +15,11 @@
 #     3) is the clip replaced: it is not listed twice; it keeps its place and its words, says after them that the app
 #     had it, and holds the id the clip had in the app, under which the marks made on it there are (its own id goes).
 # The page says which clips the app had before, after their gloss: one, «la toma que la app tenía antes»; more, by age,
-# «la primera toma que tuvo la app» (the oldest, lowest on the page), «la segunda…», up to «la décima», then «la toma
-# 11.ª que tuvo la app», … (name_old).
+# «la primera toma que tuvo la app» (the oldest, the lowest of them on the page: other alternates of the key, as
+# w:avati#6, can be lower), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app», … (name_old).
 # The same audio again (a run that made the same MP3) keeps its entry's id, and what the entry says that a run does not
-# (approved: when a listener let a held clip into the app, marks.py).
+# (approved: when a listener let a held clip into the app, marks.py; the note after its gloss, as «toma nueva, recortada
+# de la frase …», when the run gives none: merge_review.py --note gives one).
 import hashlib, re, zlib
 
 TAG = 'antes'
@@ -42,8 +43,8 @@ def was_app(c):
 
 
 def name_old(clips, key):
-    """names by age the clips key's app had before (see the rule above): the oldest is the lowest on the page, since a
-    replaced clip goes right under the clip that replaced it; each keeps its gloss, and its own words, first"""
+    """names by age the clips key's app had before (see the rule above): the oldest is the lowest of them on the page,
+    since a replaced clip goes right under the clip that replaced it; each keeps its gloss, and its own words, first"""
     old = [i for i, c in enumerate(clips) if base(c['key']) == base(key) and was_app(c)]
     for n, i in enumerate(reversed(old), 1):
         parts = clips[i]['es'].split(' · ')
@@ -96,7 +97,9 @@ def place(clips, entry):
     key, b64 = entry['key'], entry['b64']
     at = next((i for i, c in enumerate(clips) if c['key'] == key), None)
     if at is not None and clips[at]['b64'] == b64:
-        clips[at] = {**clips[at], **entry, 'id': clips[at]['id']}
+        old, es = clips[at], entry.get('es') or ''
+        kept = {'es': old['es']} if ' · ' not in es and (old.get('es') or '').split(' · ')[0] == es else {}
+        clips[at] = {**old, **entry, **kept, 'id': old['id']}
         return 'same'
     # an alternate of the key with this very audio: the new entry is that clip, with its id
     twin = next((i for i, c in enumerate(clips) if c['key'] != key and c.get('status') == 'alt'
