@@ -14,9 +14,13 @@
    then does not make it again). Every clip installed for the unit so far has its entry (INSTALLED): its id is the
    app's entry's on the listening page, whose audio is the clip every sound file that has the key holds (SHA-1 of the
    base64), and each clip it replaced (before, and earlier ones) is named by its id: a page entry that holds that audio
-   and says it was the app's take (review.py's words: «la toma que la app tenía antes», or «la primera toma que tuvo la
-   app», …). So undoing an install (the old clip back in the sound files and on the page, its entry gone from the
-   record) fails here. Fails (exit code 1) on any problem. */
+   and says, word for word, that it was the app's take, by its age as the record gives it, not as the page lists it
+   (review.py's words): one clip replaced, «la toma que la app tenía antes»; more, «earlier» the older ones, the oldest
+   first, then «before», the n-th oldest «la primera toma que tuvo la app», «la segunda…», … «la décima», then «la toma
+   11.ª que tuvo la app»; each after the entry's gloss (the record's «es»), and a take listed among the key's
+   alternates that the app had (sa'yju's take 3, not a key#antes…) after its own words too. So undoing an install (the
+   old clip back in the sound files and on the page, its entry gone from the record) fails here. Fails (exit code 1)
+   on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
@@ -51,9 +55,11 @@ const audioId = (key, b64) => crc(key + '#' + sha(b64).slice(0, 10));
 const page = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
 /* the clips made or replaced for unit 6 after its Guarani was settled, and the one a listener let in: each is recorded */
 const INSTALLED = ["w:sa'yju", 'w:apyka', 'w:avati', 'w:jajotopáta', "w:ka'i", 'w:che tĩ', 'w:oĩ peteĩ ype', 'w:mbarakaja', 'w:mbyja', 'w:nambi', 'w:ryguasu'];
-/* what the listening page says, after its gloss, of a clip the app had before (tools/audio/review.py's WAS and name_old) */
+/* what the listening page says, after its gloss, of a clip the app had before (tools/audio/review.py's WAS and
+   app_take): of one, the words for one; of more, the n-th oldest by its age */
 const ORDINALS = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
-const WAS_APP = new RegExp('^(la toma que la app tenía antes|la (' + ORDINALS.join('|') + ') toma que tuvo la app|la toma \\d+\\.ª que tuvo la app)$');
+const byAge = (n, of) => of === 1 ? 'la toma que la app tenía antes'
+  : n <= ORDINALS.length ? 'la ' + ORDINALS[n - 1] + ' toma que tuvo la app' : 'la toma ' + n + '.ª que tuvo la app';
 const pageIds = {};
 page.forEach((c) => { pageIds[c.id] = (pageIds[c.id] || 0) + 1; });
 Object.keys(pageIds).filter((id) => pageIds[id] > 1).forEach((id) => bad('voces/clips.json: ' + pageIds[id] + ' entries share the id ' + id + ' (a mark under it would stand for each)'));
@@ -107,17 +113,24 @@ else {
         if (old[0].id !== v.before.id) bad(at + ': the clip it replaced has the id ' + old[0].id + ' on the listening page, the record ' + v.before.id + ' (the id it had, under which its marks are)');
       }
     }
-    /* each clip it replaced, by its id: an entry of the page with that audio, which says the app had it */
-    [v.before].concat(Array.isArray(v.earlier) ? v.earlier : []).forEach((b, j) => {
-      if (!b) return;
-      const which = j ? 'earlier[' + (j - 1) + ']' : 'before';
-      if (typeof b.id !== 'string' || typeof b.sha1 !== 'string') { bad(at + ': ' + which + ' has no id and sha1'); return; }
+    /* each clip it replaced, by its id: an entry of the page with that audio, which says, word for word, that the app
+       had it, by its age as the record gives it («earlier», the oldest first, then «before») */
+    const replaced = (Array.isArray(v.earlier) ? v.earlier.map((b, j) => [b, 'earlier[' + j + ']']) : []).concat(v.before ? [[v.before, 'before']] : []);
+    const gloss = String(v.es || '');
+    replaced.forEach(([b, which], n) => {
+      if (!b || typeof b.id !== 'string' || typeof b.sha1 !== 'string') { bad(at + ': ' + which + ' has no id and sha1'); return; }
       const e = page.filter((c) => c.id === b.id);
       if (e.length !== 1) { bad(at + ': ' + which + ': no entry of the listening page has the id ' + b.id + ' (the clip it replaced, under which its marks are)'); return; }
       if (!sha(e[0].b64).startsWith(b.sha1)) bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ') holds other audio (sha1 ' + sha(e[0].b64).slice(0, 10) + ', recorded ' + b.sha1 + ')');
       if (e[0].status !== 'alt' || e[0].key.split('#')[0] !== v.key) bad(at + ': ' + which + ': the entry ' + b.id + ' is ' + e[0].key + ' (' + e[0].status + '), not an alternate of ' + v.key);
       if (b.page && e[0].key !== b.page) bad(at + ': ' + which + ': the entry ' + b.id + ' is ' + e[0].key + ', the record says ' + b.page);
-      if (!WAS_APP.test(String(e[0].es || '').split(' · ').pop())) bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ') does not say it was the app\'s take: «' + e[0].es + '»');
+      const words = byAge(n + 1, replaced.length), es = String(e[0].es || '');
+      const age = replaced.length === 1 ? 'the one clip the app had before' : 'by age clip ' + (n + 1) + ' of the ' + replaced.length + ' the app had, the oldest first';
+      if (/#antes\d*$/.test(e[0].key)) {
+        if (es !== gloss + ' · ' + words) bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ', ' + age + ') says «' + es + '», not «' + gloss + ' · ' + words + '»');
+      } else if (!(es.startsWith(gloss + ' · ') && es.endsWith(' · ' + words) && es.length > gloss.length + words.length + 6)) {
+        bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ', a take listed to compare, ' + age + ') says «' + es + '», not its own words after «' + gloss + ' · », then « · ' + words + '»');
+      }
     });
   });
   INSTALLED.forEach((k) => { if (!seen[k]) bad('«voice» does not record ' + k + ', a clip installed for the unit'); });
