@@ -7,9 +7,16 @@
 # on lessons that have texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run,
 # of say lines and words the app has in other grades; and merge_review.py, with and without --alt, on a listening page
 # of its own. It also deals the project's rhyme games and checks that every wrong card they can deal has its end in
-# every grade (WrongCards); that a page entry's id names its audio, so a mark stays with the take it was made on (Ids,
+# every grade, a held word the game would deal once voiced included (WrongCards); that a page entry's id names its
+# audio, so a mark stays with the take it was made on, and that the page names each clip the app had before (Ids,
 # Review, Build); that marks.py lets a held clip a listener approved into the app and holds a clip of the app marked
-# «Suena mal» (Marks); and that recheck.py reports a clip a listener approved apart and never re-takes it (Approved).
+# «Suena mal», reads one file of marks, and takes a mark on a take whose key was renamed for that alternate's (Marks);
+# and that recheck.py reports a clip a listener approved apart and never re-takes it (Approved). And the re-take rule's
+# tools, takes.py and cut.py, in every part that needs no model: take t on make_sound.py's own schedule, the rival
+# spellings like for like, the measures with a stand-in recognizer, the rule and its bar, the chosen take through
+# recheck.py's pick (TakeNumbers, Rivals, Measure, Rule, AsRun); with numpy, the four small changes and a take's own
+# steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and scipy
+# too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
 # Usage: python3 tools/audio/test_make_sound.py
 import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 
@@ -1130,7 +1137,7 @@ class Marks(unittest.TestCase):
         tools = os.path.join(self.tmp, 'tools', 'audio')
         os.makedirs(tools)
         # the tools work on the project next to their own folder: copies of them, on a project of this test's own
-        for f in ('marks.py', 'merge_clips.py', 'swap_clips.py', 'voiced.js'):
+        for f in ('marks.py', 'review.py', 'merge_clips.py', 'swap_clips.py', 'voiced.js'):
             shutil.copy(os.path.join(HERE, f), tools)
         self.project = os.path.join(self.tmp, 'project')
         os.makedirs(self.project)
@@ -1190,11 +1197,53 @@ class Marks(unittest.TestCase):
         doc = {'id': c['id'], 'data': data, 'version': 1, 'updatedAt': '2026-12-03T15:57:18.549Z'} if listed else data
         write(os.path.join(self.marks, c['id'] + '.json'), json.dumps(doc, ensure_ascii=False))
 
-    def marks_py(self, *args, code=0):
-        out = subprocess.run([sys.executable, os.path.join(self.tmp, 'tools', 'audio', 'marks.py'), self.marks, '--page', self.page,
-                              '--inventory', self.inv, *args], capture_output=True, text=True)
+    def marks_py(self, *args, code=0, source=None):
+        out = subprocess.run([sys.executable, os.path.join(self.tmp, 'tools', 'audio', 'marks.py'), source or self.marks, '--page',
+                              self.page, '--inventory', self.inv, *args], capture_output=True, text=True)
         self.assertEqual(out.returncode, code, out.stdout + out.stderr)
         return out.stdout
+
+    def test_one_file_holding_every_mark_as_the_page_exports_them(self):
+        # a JSON array of the documents as the database lists them ({id, data: {verdict, note, grade, key, text, at}})
+        docs = []
+        for key, verdict in (('w:che tĩ', 'ok'), ('w:pira', 'bad'), ('w:jasy', 'bad')):
+            c = next(x for x in self.before if x['key'] == key)
+            docs.append({'id': c['id'], 'data': {'verdict': verdict, 'note': '', 'grade': c['grade'], 'key': key,
+                                                 'text': c['text'], 'at': '2026-12-03T15:57:18.549Z'}})
+        export = os.path.join(self.tmp, 'marcas.json')
+        write(export, json.dumps(docs, ensure_ascii=False))
+        said = self.marks_py(source=export)
+        self.assertIn('3 marks (1 «Suena bien», 2 «Suena mal»)', said)
+        self.assertIn('enters the app: w:che tĩ (' + review.key_id('w:che tĩ') + ', held, «Suena bien»)', said)
+        self.assertIn('held: w:pira (' + review.key_id('w:pira') + ', in the app, «Suena mal»)', said)
+        self.assertIn('no change (held, «Suena mal»): 1: w:jasy', said)
+        # the same marks as a folder of one file each say the same
+        for d in docs:
+            write(os.path.join(self.marks, d['id'] + '.json'), json.dumps(d, ensure_ascii=False))
+        self.assertEqual(self.marks_py(), said)
+
+    def test_a_mark_on_a_take_a_re_take_replaced_is_that_alternate_s(self):
+        # the mark was made while the take was the app's clip (its key then: w:tesa); a re-take replaced it, and its
+        # entry, the same take under the same id, is the alternate w:tesa#antes now: the mark is that alternate's
+        page = [dict(c) for c in self.before]
+        page[4] = dict(page[4], id=review.audio_id('w:tesa', page[4]['b64']))
+        page[5] = dict(page[5], id=review.key_id('w:tesa'))
+        write(self.page, json.dumps(page, ensure_ascii=False))
+        mark = {'verdict': 'ok', 'note': '', 'grade': 'g1', 'key': 'w:tesa', 'text': 'tesa', 'at': '2026-12-03T15:57:18.549Z'}
+        write(os.path.join(self.marks, review.key_id('w:tesa') + '.json'), json.dumps(mark))
+        before = self.files()
+        said = self.marks_py('--apply')
+        self.assertIn('an alternate marked «Suena bien», not installed (a re-take chooses the app\'s take): w:tesa#antes ('
+                      + review.key_id('w:tesa') + ') (marked as w:tesa, the key it had then)', said)
+        self.assertNotIn('not found', said)
+        self.assertEqual(self.files(), before)
+        self.assertEqual(read_json(self.page), page)
+        # «Suena mal» on it holds nothing: it is not the app's clip
+        write(os.path.join(self.marks, review.key_id('w:tesa') + '.json'), json.dumps(dict(mark, verdict='bad')))
+        said = self.marks_py('--apply')
+        self.assertIn('no change (alt, «Suena mal»): 1: w:tesa#antes (marked as w:tesa, the key it had then)', said)
+        self.assertEqual(self.files(), before)
+        self.assertEqual(read_json(self.page), page)
 
     def test_a_held_clip_marked_ok_enters_every_grade_that_asks_for_it(self):
         self.mark('w:che tĩ', 'ok')

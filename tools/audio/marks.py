@@ -2,8 +2,10 @@
 # (verdict ok) or «Suena mal» (bad), and the page says that the marks decide which clips enter the app. The page keeps
 # them in its database's «marks» collection, one document per clip, under the clip's id (review.py: an id names one
 # audio); exported as a list of that collection, one JSON file per mark, either the document as the database lists it
-# ({id, data: {verdict, note, grade, key, text, at}, version, updatedAt}) or its data alone, in a file named by its id.
-# This reads such a folder and the page's entries (voces/clips.json), and applies the page's rule:
+# ({id, data: {verdict, note, grade, key, text, at}, version, updatedAt}) or its data alone, in a file named by its id;
+# or as one JSON file holding the array of those documents (each {id, data: {verdict, note, grade, key, text, at}}),
+# as the listening page's export gives it.
+# This reads such a folder or file and the page's entries (voces/clips.json), and applies the page's rule:
 #   - a held clip marked «Suena bien» enters the app: its clip is added to the sound file of every grade whose lessons
 #     ask for its key (the inventory, tools/audio/inventory.js), as merge_clips.py adds a clip, and voiced.js writes
 #     the index of the clips again, so the boards give its word a speaker; its entry's status becomes «app», its id
@@ -13,7 +15,9 @@
 #     a clip out, so the boards show its word written, without a speaker; its entry's status becomes «held», and its why
 #     says that a listener marked it «Suena mal» (marked_bad);
 #   - an alternate marked «Suena bien» is reported, not installed: which take replaces the app's is a re-take's choice
-#     (swap_clips.py, merge_review.py);
+#     (swap_clips.py, merge_review.py); so is a mark made on a clip of the app that a re-take has since replaced: its
+#     entry, the same take under the same id, is an alternate now, its key renamed (w:ka'i, key#antes…; w:sa'yju,
+#     w:sa'yju#3), and the mark, which says the key it had, is that alternate's;
 #   - a clip of the app marked «Suena bien» stays in it, approved (as a clip that enters it): recheck.py will not make
 #     it again;
 #   - a mark whose entry is not on the page, or whose entry has another key than the mark says, is reported;
@@ -21,19 +25,23 @@
 #     none.
 # A note is shown with its mark. It runs dry: it says what it would do. With --apply it writes the sound files, the
 # index and the page; with --check it fails (exit code 1) when a mark is still to be applied.
-# Usage: python3 tools/audio/marks.py MARKS_DIR [--page voces/clips.json] [--inventory inventory.json] [--apply|--check]
+# Usage: python3 tools/audio/marks.py MARKS_DIR|MARKS.json [--page voces/clips.json] [--inventory inventory.json] [--apply|--check]
 import argparse, glob, io, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from review import base  # noqa: E402  (the key an alternate is of)
+
 PROJECT = os.path.join(HERE, '..', '..', 'project')
 LINE = re.compile(r'^  c\[(".*?")\] = \{ b: "(.*)", ms: \d+, kind: "synthetic" \};$', re.M)
 BAD = 'marked_bad'   # the why of a clip a listener marked «Suena mal» (the page says it)
 
 
-def read_marks(folder):
-    """{id: {verdict, note, key, …}} from a folder of exported marks (either form above; a file may also hold a list)"""
+def read_marks(where):
+    """{id: {verdict, note, key, …}} from a folder of exported marks (either form above; a file may also hold a list),
+    or from one file holding them"""
     out = {}
-    for path in sorted(glob.glob(os.path.join(folder, '*.json'))):
+    for path in [where] if os.path.isfile(where) else sorted(glob.glob(os.path.join(where, '*.json'))):
         doc = json.load(open(path, encoding='utf-8'))
         for d in doc if isinstance(doc, list) else [doc]:
             if isinstance(d.get('data'), dict):
@@ -64,7 +72,7 @@ def plan(marks, page, asked, sounds):
         if c is None:
             out['not_found'].append((mid, m, 'no entry of the listening page has this id'))
             continue
-        if m.get('key') and m['key'] != c['key']:
+        if m.get('key') and m['key'] != c['key'] and not (c['status'] == 'alt' and base(c['key']) == m['key']):
             out['not_found'].append((mid, m, f"the entry with this id is {c['key']}, the mark says {m['key']}"))
             continue
         if verdict == 'ok' and c['status'] == 'held':
@@ -81,6 +89,11 @@ def plan(marks, page, asked, sounds):
     return out
 
 
+def renamed(c, m):
+    """what the report adds for a mark made on a take whose key has since been renamed (the same take: its id)"""
+    return f" (marked as {m['key']}, the key it had then)" if m.get('key') and m['key'] != c['key'] else ''
+
+
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
     sys.stdout.write(''.join('  ' + x + '\n' for x in r.stdout.splitlines()))
@@ -91,7 +104,8 @@ def run(cmd):
 def main():
     ap = argparse.ArgumentParser(description="Apply the listening page's marks: «Suena bien» enters the app, «Suena mal» "
                                  "is held.")
-    ap.add_argument('marks', help='a folder of exported marks, one JSON file per mark')
+    ap.add_argument('marks', help="a folder of exported marks, one JSON file per mark, or one JSON file holding them all "
+                    "(the listening page's export)")
     ap.add_argument('--page', default=os.path.join(HERE, '..', '..', 'voces', 'clips.json'))
     ap.add_argument('--inventory', help="the inventory (inventory.js's output; by default inventory.js is run)")
     ap.add_argument('--apply', action='store_true', help='write the sound files, the index and the page')
@@ -116,12 +130,13 @@ def main():
     for c, m in p['approve']:
         print(f"approved: {c['key']} ({c['id']}, in the app, «Suena bien»){note(m)}: stays in the app, not made again")
     for c, m in p['alt_ok']:
-        print(f"an alternate marked «Suena bien», not installed (a re-take chooses the app's take): {c['key']} ({c['id']}){note(m)}")
+        print(f"an alternate marked «Suena bien», not installed (a re-take chooses the app's take): {c['key']} ({c['id']}){note(m)}"
+              f"{renamed(c, m)}")
     for mid, m, why in p['not_found']:
         print(f"not found: {mid} ({m.get('key', '?')}, {m.get('verdict') or 'no verdict'}): {why}")
     same = {}
     for c, m in p['same']:
-        same.setdefault((c['status'], m.get('verdict') or ''), []).append(c['key'])
+        same.setdefault((c['status'], m.get('verdict') or ''), []).append(c['key'] + renamed(c, m))
     for (status, verdict), keys in sorted(same.items()):
         print(f"no change ({status}, {'«Suena bien»' if verdict == 'ok' else '«Suena mal»' if verdict == 'bad' else 'no verdict'}): "
               f"{len(keys)}: {', '.join(keys)}")
