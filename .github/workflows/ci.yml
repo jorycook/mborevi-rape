@@ -1,10 +1,10 @@
 # The checks, on every push (main's too) and every pull request, and on demand: the app's logic in Node (every
 # tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the new
-# screens of 2.º grado's unit 6), the voice check's tests, then a browser: every voice clip decoded, two nights
-# played through the site's start page (1.º grado's first, and the first of 2.º grado's unit 6), and two passes of
-# tools/render/overflow.js (about half a minute and a minute and a half here): the sky's sheets of units (--words) and
-# the path's header with every unit (--heads). Canvas parity cannot run here (the canvas's runtime is not in the
-# repository).
+# screens of 2.º grado's unit 6), the voice check's tests (numpy and scipy installed for those on waves and of the MP3
+# step), then a browser: every voice clip decoded, two nights played through the site's start page (1.º grado's first,
+# and the first of 2.º grado's unit 6), and two passes of tools/render/overflow.js (about half a minute and a minute and
+# a half here): the sky's sheets of units (--words) and the path's header with every unit (--heads). Canvas parity
+# cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about twenty minutes),
 # and tools/render/mix-check.js (about half an hour here), in a job of its own. GitHub Pages publishes the site from the
 # branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going
@@ -71,6 +71,11 @@ jobs:
           TP_SAMPLE='{"id":"g2u06n3","game":"song","track":"BI"}' node tests/runlogic.js project/Say.dc.html
           TP_SAMPLE='{"id":"g2u06n1","track":"L2"}' node tests/runlogic.js project/Meet.dc.html
           TP_SAMPLE='{"id":"g2u06c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
+
+      # the versions of tools/audio/requirements.txt: the voice check's tests on waves (the four changes, cut.py) and of
+      # the MP3 step need them (the MP3 step's also needs ffmpeg with LAME, and is skipped, saying so, without it)
+      - name: numpy and scipy for the voice check
+        run: python3 -m pip install numpy==2.5.5 scipy==1.18.1
 
       - name: The voice check (no models needed)
         run: python3 tools/audio/test_make_sound.py
