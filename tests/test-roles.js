@@ -5,11 +5,14 @@
    own questions(), every earlier unit lit as C.sample lights them: a wrong card of its rhyme question,
    rhyme_wrong_card; the rhyme's cue or right card, rhyme_cue_or_right; a card of a line question, line_card; asked as a
    word, asked, and by ear, asked_by_ear; a card beside another word asked, word_card): 3000 salts («salt0» to
-   «salt2999») on each of L1, L2 and BI. Each track is counted in full, in a worker thread of its own, and the three
-   are added: none is taken to deal as another. Each recount must equal the entry's counts, and each count that is not 0
-   must be written in its «role», as a number of its own («in 4728 of 9000 plays»); the role's other numbers (counts of
-   earlier engines, or of other runs, which it says) are left alone. A change to the engine or the lessons that changes
-   a count changes the record, its counts and its role alike: on a mismatch the recount is printed, to be written there.
+   «salt2999») on each of L1, L2 and BI. An entry whose role says how other big stars deal its word (Preescolar's «Che
+   tĩ», a card of no unit of 2.º grado) gives those counts too, in «counts».other_big_stars, by the big star's session
+   id: asked, in how many of 9000 attempts that big star asks it as a word, counted the same way (its own grade's
+   earlier units lit). Each track is counted in full, in a worker thread of its own, and the three are added: none is
+   taken to deal as another. Each recount must equal the entry's counts, and each count that is not 0 must be written in
+   its «role», as a number of its own («in 4728 of 9000 plays»); the role's other numbers (counts of earlier engines, or
+   of other runs, which it says) are left alone. A change to the engine or the lessons that changes a count changes the
+   record, its counts and its role alike: on a mismatch the recount is printed, to be written there.
    Fails (exit code 1) on any problem. Usage: node tests/test-roles.js */
 const path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
@@ -18,6 +21,7 @@ const TRACKS = ['L1', 'L2', 'BI'];
 const SALTS = 3000;
 const RHYME = ['cue_or_right', 'wrong_card'];
 const STAR = ['rhyme_wrong_card', 'rhyme_cue_or_right', 'line_card', 'asked', 'asked_by_ear', 'word_card'];
+const OTHER = ['asked'];
 
 if (!isMainThread) {
   /* one track, the engine and Check loaded as tests/test-bigstar.js loads them (a worker keeps the folder it was
@@ -32,7 +36,7 @@ if (!isMainThread) {
   const Check = new Function(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(html)[1] + '\nreturn Component;')();
   const C = window.tpCourse;
   const F = (x) => C.fold(typeof x === 'string' ? x : x.gn);
-  const { track, salts, words } = workerData;
+  const { track, salts, words, stars } = workerData;
   const index = {};
   words.forEach((w, i) => { (index[F(w)] = index[F(w)] || []).push(i); });
   const count = words.map(() => Object.fromEntries(RHYME.concat(STAR).map((k) => [k, 0])));
@@ -75,17 +79,38 @@ if (!isMainThread) {
     });
     STAR.forEach((k) => bump(sets[k], k));
   }
+  /* the other big stars the entries name: in how many attempts each asks each word, as the unit's own is counted
+     (an attempt's questions are made once, in its first renderVals: questions() keeps them for the attempt; null: no
+     big star has that id) */
+  const other = {};
+  stars.forEach((id) => {
+    const s = C.session(id);
+    if (!s || s.kind !== 'check') { other[id] = null; return; }
+    const upto = C.sessions(s.grade).findIndex((x) => x.id === id);
+    const got = words.map(() => Object.fromEntries(OTHER.map((k) => [k, 0])));
+    for (let i = 0; i < salts; i++) {
+      window.__tpSalt = 'salt' + i;
+      const c = new Check({ app: C.view(Object.assign(C.sample(s.grade, track, upto), { cur: id, game: null })), act });
+      c.renderVals();
+      const asked = new Set();
+      (c.qList || []).forEach((q) => { if (q.kind !== 'rhyme' && q.kind !== 'line') asked.add(F(q.gn)); });
+      asked.forEach((w) => (index[w] || []).forEach((k) => { got[k].asked++; }));
+    }
+    other[id] = got;
+  });
   window.__tpSalt = '';
-  parentPort.postMessage(count);
+  parentPort.postMessage({ count, other });
 } else {
   process.chdir(ROOT);
   const fs = require('fs');
   const record = JSON.parse(fs.readFileSync('docs/g2-unit6-check.json', 'utf8'));
   const voice = Array.isArray(record.voice) ? record.voice : [];
   const words = voice.map((v) => String((v && v.word) || ''));
+  const othersOf = (v) => (v && v.counts && v.counts.other_big_stars && typeof v.counts.other_big_stars === 'object' ? v.counts.other_big_stars : {});
+  const stars = [...new Set(voice.flatMap((v) => Object.keys(othersOf(v))))];
   const t0 = Date.now();
   const deal = (track) => new Promise((ok, fail) => {
-    const w = new Worker(__filename, { workerData: { track, salts: SALTS, words } });
+    const w = new Worker(__filename, { workerData: { track, salts: SALTS, words, stars } });
     w.on('message', ok);
     w.on('error', fail);
     w.on('exit', (code) => { if (code) fail(new Error('the count of ' + track + ' stopped (exit code ' + code + ')')); });
@@ -96,20 +121,32 @@ if (!isMainThread) {
     voice.forEach((v, i) => {
       const at = 'voice[' + i + '] ' + (v && v.key);
       const got = {
-        rhyme_game: Object.fromEntries(RHYME.map((k) => [k, per.reduce((s, p) => s + p[i][k], 0)])),
-        big_star: Object.fromEntries(STAR.map((k) => [k, per.reduce((s, p) => s + p[i][k], 0)])),
+        rhyme_game: Object.fromEntries(RHYME.map((k) => [k, per.reduce((s, p) => s + p.count[i][k], 0)])),
+        big_star: Object.fromEntries(STAR.map((k) => [k, per.reduce((s, p) => s + p.count[i][k], 0)])),
       };
+      const named = Object.keys(othersOf(v));
+      named.forEach((id) => {
+        if (!got.other_big_stars) got.other_big_stars = {};
+        got.other_big_stars[id] = per[0].other[id] && Object.fromEntries(OTHER.map((k) => [k, per.reduce((s, p) => s + p.other[id][i][k], 0)]));
+      });
       const c = v && v.counts;
       const has = c && typeof c === 'object' && c.rhyme_game && c.big_star;
-      if (!has || JSON.stringify(Object.keys(c)) !== '["rhyme_game","big_star"]' ||
-          JSON.stringify(Object.keys(c.rhyme_game)) !== JSON.stringify(RHYME) || JSON.stringify(Object.keys(c.big_star)) !== JSON.stringify(STAR)) {
-        problems.push(at + ': no «counts» {rhyme_game: {' + RHYME.join(', ') + '}, big_star: {' + STAR.join(', ') + '}}; the engine deals ' + JSON.stringify(got));
+      if (!has || JSON.stringify(Object.keys(c)) !== JSON.stringify(['rhyme_game', 'big_star'].concat(named.length ? ['other_big_stars'] : [])) ||
+          JSON.stringify(Object.keys(c.rhyme_game)) !== JSON.stringify(RHYME) || JSON.stringify(Object.keys(c.big_star)) !== JSON.stringify(STAR) ||
+          named.some((id) => !c.other_big_stars[id] || JSON.stringify(Object.keys(c.other_big_stars[id])) !== JSON.stringify(OTHER))) {
+        problems.push(at + ': no «counts» {rhyme_game: {' + RHYME.join(', ') + '}, big_star: {' + STAR.join(', ') + '}' +
+          (named.length ? ', other_big_stars: {id: {' + OTHER.join(', ') + '}}' : '') + '}; the engine deals ' + JSON.stringify(got));
         return;
       }
+      const parts = [['rhyme_game', RHYME, c.rhyme_game, got.rhyme_game], ['big_star', STAR, c.big_star, got.big_star]];
+      named.forEach((id) => {
+        if (!got.other_big_stars[id]) { problems.push(at + ': counts.other_big_stars names ' + id + ', which is no big star'); return; }
+        parts.push(['other_big_stars.' + id, OTHER, c.other_big_stars[id], got.other_big_stars[id]]);
+      });
       let same = true;
-      [['rhyme_game', RHYME], ['big_star', STAR]].forEach(([part, keys]) => keys.forEach((k) => {
-        if (c[part][k] !== got[part][k]) { same = false; problems.push(at + ': counts.' + part + '.' + k + ' is ' + c[part][k] + ', the engine deals it in ' + got[part][k]); }
-        const n = c[part][k];
+      parts.forEach(([part, keys, mine, theirs]) => keys.forEach((k) => {
+        if (mine[k] !== theirs[k]) { same = false; problems.push(at + ': counts.' + part + '.' + k + ' is ' + mine[k] + ', the engine deals it in ' + theirs[k]); }
+        const n = mine[k];
         if (typeof n === 'number' && n && !new RegExp('(^|[^0-9.])' + n + '(?![0-9]|\\.[0-9])').test(String(v.role || ''))) {
           problems.push(at + ': its «role» does not say ' + n + ' (counts.' + part + '.' + k + ')');
         }
