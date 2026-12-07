@@ -6,7 +6,12 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    r, follow joined by « y ». Each case is checked word for word on the page's own why() and WHY, taken from its script
    and run in a context of their own; then every code a clip of the page carries (voces/clips.json), and every code the
    voice tools write (make_sound.py's WHY, recheck.py's «letters», marks.py's «Suena mal»), must have its words, and
-   every clip of the page gets a line it can show. Usage: node tests/test-voces.js */
+   every clip of the page gets a line it can show.
+   The page's foot also hands the marks to whoever looks after the app (marks.py reads them): folded away, «Para quien
+   cuida la app: exportar las marcas» opens on a read-only box with every mark as one JSON array, each document as the
+   database lists it, {id, data: {verdict, note, grade, key, text, at}}, by id, and «Copiar»; with no marks (no
+   database) the box says so. Its two parts (listed: the documents; exportText: the box's text) run here too, and the
+   page writes a mark in one place only (save: marks/<id>). Usage: node tests/test-voces.js */
 const fs = require('fs');
 const vm = require('vm');
 const problems = [];
@@ -107,6 +112,49 @@ if (why) clips.forEach((c) => {
   if (/undefined|null|NaN/.test(t)) problems.push(c.key + ' (' + c.id + '): «' + t + '»');
   if (c.status === 'held' && !/^Retenido porque /.test(t)) problems.push(c.key + ' (' + c.id + ') is held, and its line does not say why: «' + t + '»');
 });
+
+/* the marks' export at the page's foot */
+{
+  const at = /<details class="export" id="export"([^>]*)>([\s\S]*?)<\/details>\s*<\/div>\s*<script>/.exec(page) || [];
+  const foot = at[2];
+  if (!foot) problems.push('voces.html has no export of the marks (<details class="export" id="export">) as the last thing on the page');
+  else {
+    const summary = (/<summary[^>]*>([^<]*)<\/summary>/.exec(foot) || [])[1];
+    const box = /<textarea\b([^>]*)>([^<]*)<\/textarea>/.exec(foot) || [];
+    const copy = (/<button\b[^>]*id="export-copy"[^>]*>([^<]*)<\/button>/.exec(foot) || [])[1];
+    if (summary !== 'Para quien cuida la app: exportar las marcas') problems.push('the export\'s title is «' + summary + '»');
+    if (/\bopen\b/.test(at[1])) problems.push('the export is not folded away (<details … open>)');
+    if (!box[0] || !/\breadonly\b/.test(box[1]) || !/\bid="export-text"/.test(box[1])) problems.push('the export has no read-only box (textarea#export-text readonly)');
+    else if (box[2] !== 'No hay marcas.') problems.push('the export\'s box does not say there are no marks before any are read: «' + box[2] + '»');
+    if (copy !== 'Copiar') problems.push('the export has no «Copiar» button: «' + copy + '»');
+  }
+  let listed = null, exportText = null;
+  const src2 = [decl('function listed(snapDocs) {'), decl('function exportText(list) {')];
+  if (!src2[0] || !src2[1]) problems.push('voces.html has no listed(snapDocs) or exportText(list) for the export');
+  else {
+    try { ({ listed, exportText } = vm.runInNewContext(src2.join('\n') + '\n({ listed: listed, exportText: exportText });', {})); }
+    catch (e) { problems.push('voces.html\'s listed() and exportText() do not run on their own: ' + e.message); }
+  }
+  if (listed && exportText) {
+    const doc = (id, data) => ({ id, data: () => JSON.parse(JSON.stringify(data)) });
+    const snap = [doc('cb1f94451', { at: '2026-12-03T15:57:30.000Z', grade: 'g1', key: 'w:jagua', note: 'jaguá', text: 'jagua', verdict: 'bad', extra: 1 }),
+      doc('c9abbb0c1', { verdict: 'ok', note: '', grade: 'pre', key: 'w:che tĩ', text: 'Che tĩ', at: '2026-12-03T15:57:18.549Z' }),
+      doc('c08028bf7', { verdict: '', note: '', grade: 'pre', key: 'w:che akã', text: 'Che akã', at: '2026-12-03T15:58:00.000Z' })];
+    let out = null;
+    try { out = JSON.parse(exportText(listed(snap))); } catch (e) { problems.push('the export is not JSON: ' + e.message); }
+    const want = [['c08028bf7', '', '', 'pre', 'w:che akã', 'Che akã', '2026-12-03T15:58:00.000Z'],
+      ['c9abbb0c1', 'ok', '', 'pre', 'w:che tĩ', 'Che tĩ', '2026-12-03T15:57:18.549Z'],
+      ['cb1f94451', 'bad', 'jaguá', 'g1', 'w:jagua', 'jagua', '2026-12-03T15:57:30.000Z']];
+    const got = Array.isArray(out) ? out.map((d) => Object.keys(d).join() === 'id,data' && d.data && Object.keys(d.data).join() === 'verdict,note,grade,key,text,at'
+      ? [d.id, d.data.verdict, d.data.note, d.data.grade, d.data.key, d.data.text, d.data.at] : ['not {id, data: {verdict, note, grade, key, text, at}}: ' + JSON.stringify(d)]) : [];
+    if (JSON.stringify(got) !== JSON.stringify(want)) problems.push('the export of three marks is not their documents by id, each {id, data: {verdict, note, grade, key, text, at}}: ' + JSON.stringify(out));
+    if (exportText(listed([])) !== 'No hay marcas.') problems.push('with no marks the export says «' + exportText(listed([])) + '», not «No hay marcas.»');
+  }
+  if (!/docs = listed\(snap\.docs\)/.test(page)) problems.push('the export is not built from the marks the page reads (docs = listed(snap.docs) in the collection\'s onSnapshot)');
+  if (!/navigator\.clipboard/.test(page) || !/box\.select\(\)/.test(page)) problems.push('«Copiar» does not use the clipboard and select the box\'s text');
+  const writes = (page.match(/\.set\(/g) || []).length, docs = (page.match(/db\.doc\(/g) || []).length;
+  if (writes !== 1 || docs !== 1 || !/db\.doc\('marks\/' \+ c\.id\)\.set\(/.test(decl('function save(c, patch, line) {'))) problems.push('the page writes in ' + writes + ' places (' + docs + ' db.doc), not only save()\'s marks/<id>');
+}
 console.log(CASES.length + ' cases; codes with words: ' + codes.join(', ') + '; ' + lines + ' of the page\'s ' + clips.length + ' clips have a line');
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

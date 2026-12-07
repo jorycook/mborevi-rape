@@ -71,6 +71,14 @@ h1 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-s
 .saved { font-size: 12px; color: var(--muted); min-height: 16px; }
 .empty { padding: 28px; text-align: center; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 18px; }
 footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
+/* the marks for whoever looks after the app, folded away at the foot: one JSON array to copy (marks.py reads it) */
+.export { font-size: 13px; color: var(--muted); }
+.export summary { width: fit-content; font-weight: 800; cursor: pointer; border-radius: 6px; }
+.export[open] summary { margin-bottom: 8px; }
+.export-text { display: block; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
+.copy { font: inherit; font-weight: 800; font-size: 13px; margin-top: 8px; padding: 9px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.copy:disabled { opacity: 0.5; cursor: default; }
+.export summary:focus-visible, .export-text:focus-visible, .copy:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
 @media (max-width: 640px) {
   .row { grid-template-columns: 52px minmax(0, 1fr); }
   .judge { grid-column: 1 / -1; min-width: 0; }
@@ -111,6 +119,12 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   </div>
 
   <footer>Voz sintética: MMS-TTS guaraní de Meta AI (facebook/mms-tts-grn), licencia CC BY-NC 4.0, solo para uso no comercial. Reconocedor: MMS (facebook/mms-1b-all, adaptador de guaraní). La puntuación es la proporción de letras que el reconocedor no oyó igual: 0 es exacto.</footer>
+
+  <details class="export" id="export">
+    <summary id="export-title">Para quien cuida la app: exportar las marcas</summary>
+    <textarea class="export-text" id="export-text" readonly rows="2" spellcheck="false" aria-labelledby="export-title">No hay marcas.</textarea>
+    <button type="button" class="copy" id="export-copy" disabled>Copiar</button>
+  </details>
 </div>
 
 <script>
@@ -127,6 +141,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   var STATUS = { app: 'En la app', held: 'Retenido', alt: 'Alternativa: no está en la app' };
   var clips = [];
   var marks = {};       // clip id -> {verdict, note}
+  var docs = [];        // the marks as the database lists them: [{id, data: {verdict, note, grade, key, text, at}}]
   var db = null;
   var filt = { status: 'held', grade: 'all' };
   var current = null;   // the Audio playing, and its button
@@ -158,6 +173,33 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
       var d = el('div'); d.appendChild(el('b', null, String(p[0]))); d.appendChild(document.createTextNode(p[1])); t.appendChild(d);
     });
   }
+
+  /* the marks for whoever looks after the app: every document of the «marks» collection, as the database lists it
+     ({id, data: {verdict, note, grade, key, text, at}}, by id), in one JSON array (tools/audio/marks.py reads it);
+     built from the marks the page reads, nothing is written. «Copiar» selects it and copies it (the clipboard, or else
+     the browser's own copy of the selection) */
+  function listed(snapDocs) {
+    return snapDocs.map(function (d) {
+      var v = d.data() || {};
+      return { id: d.id, data: { verdict: v.verdict, note: v.note, grade: v.grade, key: v.key, text: v.text, at: v.at } };
+    }).sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+  }
+  function exportText(list) { return list.length ? JSON.stringify(list, null, 2) : 'No hay marcas.'; }
+  function exportBox() {
+    var box = document.getElementById('export-text');
+    var text = exportText(docs);
+    if (box.value !== text) box.value = text;
+    box.rows = docs.length ? 14 : 2;
+    document.getElementById('export-copy').disabled = !docs.length;
+  }
+  document.getElementById('export-copy').addEventListener('click', function () {
+    var box = document.getElementById('export-text');
+    box.focus();
+    box.select();
+    var bySelection = function () { try { document.execCommand('copy'); } catch (e) {} };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).catch(bySelection);
+    else bySelection();
+  });
 
   function stop() {
     if (current) { try { current.audio.pause(); } catch (e) {} current.button.setAttribute('aria-pressed', 'false'); current = null; }
@@ -277,10 +319,12 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     var use = window.claude && window.claude.use ? window.claude.use('db') : Promise.resolve(null);
     return use.then(function (d) {
       db = d;
-      if (!db) { document.getElementById('store-line').textContent = 'Esta vista no puede guardar marcas: se pueden escuchar los audios, pero las marcas no quedan guardadas.'; return; }
+      if (!db) { document.getElementById('store-line').textContent = 'Esta vista no puede guardar marcas: se pueden escuchar los audios, pero las marcas no quedan guardadas.'; exportBox(); return; }
       db.collection('marks').onSnapshot(function (snap) {
         var next = {};
         snap.docs.forEach(function (d) { var v = d.data() || {}; next[d.id] = { verdict: v.verdict || '', note: v.note || '' }; });
+        docs = listed(snap.docs);
+        exportBox();
         var changed = JSON.stringify(next) !== JSON.stringify(marks);
         marks = next;
         tally();
