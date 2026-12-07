@@ -23,7 +23,7 @@ const zlib = require('zlib');
 const crypto = require('crypto');
 const { execSync } = require('child_process');
 const BASE = require('./url.js').BASE;
-const { drawShare } = require('./site-images.js');
+const { shareCheck } = require('./site-images.js');
 const SITE = BASE + 'index.html';
 const ROOT = path.resolve(__dirname, '..', '..');
 const results = [];
@@ -103,28 +103,6 @@ async function seeded(p, src) {
 }
 const appState = (p) => p.evaluate(APPSTATE);
 const frameText = (p) => p.evaluate(() => document.getElementById('frame').innerText.replace(/\s+/g, ' '));
-/* how far two pictures (PNG Buffers) are apart, decoded on a canvas in a page of their own: { w, h, off: the pixels with
-   a channel more than 48 apart, max: the widest gap }, or { size } when their sizes differ */
-async function pixelsApart(b, one, two) {
-  const ctx = await b.newContext(); const p = await ctx.newPage();
-  try {
-    return await p.evaluate(async ([x, y]) => {
-      const load = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('not a picture')); i.src = s; });
-      const [a, c] = await Promise.all([load(x), load(y)]);
-      if (a.width !== c.width || a.height !== c.height) return { size: a.width + '×' + a.height + ' and ' + c.width + '×' + c.height };
-      const px = (img) => { const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0); return g.getImageData(0, 0, cv.width, cv.height).data; };
-      const d1 = px(a), d2 = px(c);
-      let off = 0, max = 0;
-      for (let i = 0; i < d1.length; i += 4) {
-        const d = Math.max(Math.abs(d1[i] - d2[i]), Math.abs(d1[i + 1] - d2[i + 1]), Math.abs(d1[i + 2] - d2[i + 2]));
-        if (d > max) max = d;
-        if (d > 48) off++;
-      }
-      return { w: a.width, h: a.height, off, max };
-    }, ['data:image/png;base64,' + one.toString('base64'), 'data:image/png;base64,' + two.toString('base64')]);
-  } finally { await ctx.close(); }
-}
-
 /* A first visit over HTTP/2 on a slow line: our own server over TLS (gzip, ETag, max-age=600, as GitHub Pages serves),
    behind a relay below TLS that paces it at KBPS with 400 ms there and back, so the server's own HTTP/2 stack decides
    whose bytes go first. The certificate is made here (openssl) and trusted by its key alone. With pause = [from, to]
@@ -433,7 +411,9 @@ async function pagesLike() {
   //    written in full by name, a grade written in part as «Parte de» it. Its address has a version (?v=), changed with
   //    each new picture: a messaging app keeps a link's picture by its address. And site/og.png is the picture
   //    site-images.js draws now, pixel for pixel but for anti-aliasing (at most 100 of its 756,000 pixels with a
-  //    channel more than 48 apart): a chip changed, or the Welcome screen, without the picture drawn again fails
+  //    channel more than 48 apart): a chip changed, or the Welcome screen, without the picture drawn again fails.
+  //    That comparison is site-images.js's own (shareCheck, its font hinting pinned), which CI also runs on every push
+  //    (site-images.js --check)
   {
     const ctx = await b.newContext(); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' });
@@ -457,10 +437,8 @@ async function pagesLike() {
     check('the share picture names what can be played, as the lessons have it, and its address (site/og.png) has a version', drawn.length > 0 && drawn.join(' · ') === written.join(' · ') && /^https:\/\/[^?#]*\/site\/og\.png\?(.*&)?v=[^&#]+/.test(tags.image) && same,
       `picture: ${drawn.join(' · ')} | lessons: ${written.join(' · ')} | ${tags.image.replace(/^.*\//, '')}`);
     await ctx.close();
-    let apart;
-    try { apart = await pixelsApart(b, await drawShare(b, BASE), fs.readFileSync(path.join(ROOT, 'site', 'og.png'))); } catch (e) { apart = { error: String(e && e.message || e).slice(0, 160) }; }
-    check('the share picture (site/og.png) is what tools/render/site-images.js draws now (else draw it again, with a new ?v=)', !apart.error && !apart.size && apart.off <= 100,
-      apart.error ? 'not drawn: ' + apart.error : apart.size ? 'sizes ' + apart.size : `${apart.off} of ${apart.w * apart.h} pixels more than 48 apart (the widest gap ${apart.max})`);
+    const share = await shareCheck(BASE);
+    check('the share picture (site/og.png) is what tools/render/site-images.js draws now (else draw it again, with a new ?v=)', share.ok, share.detail);
   }
 
   // 10. loading: the runtime is revalidated before it runs; each engine script is revalidated once, however many

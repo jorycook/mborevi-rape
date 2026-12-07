@@ -128,7 +128,7 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   if (!drawn) problems.push('tools/render/site-images.js draws the share picture with no chips (<div class="chips">)');
   else if (drawn.join(' · ') !== played.join(' · ')) problems.push('the share picture\'s chips (tools/render/site-images.js) say «' + drawn.join(' · ') + '», the lessons «' + played.join(' · ') + '»');
 }
-/* Two boards measure their text as the fonts lay it out, and are held here in Node, their logic run with a page's
+/* Three boards measure their text as the fonts lay it out, and are held here in Node, their logic run with a page's
    measures stood in for (a word's width at a size, document.fonts and its events, ResizeObserver):
    - the sky's sheet of units (Sky.dc.html) writes a unit's name under its star whole: it wraps only at its spaces
      (overflow-wrap and word-break normal, set on the name itself), and a word wider than the star's 72 px draws the
@@ -136,7 +136,12 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
      name to its own width, up to 80 px (nameFit). Its names are measured again as each font comes in;
    - the path (Main.dc.html) measures its header again as each font face comes in (document.fonts' «loading», a face
      loading as the path opens, «loadingdone», fonts.ready) and whenever the header's box changes size (a
-     ResizeObserver, a moment later), its measures kept only for the fonts they were taken in. */
+     ResizeObserver, a moment later), its measures kept only for the fonts they were taken in;
+   - the pairs game (Pairs.dc.html) writes a word card's word whole: it wraps only at its spaces (overflow-wrap and
+     word-break normal, set on the word itself), drawn at 26 px, else half a pixel smaller at a time until its widest
+     word fits the card's 96 px, never under 12 px (wordFit), measured in the card's own font; where nothing can be
+     measured, as drawn before (from the longest word's letters). A reader's cards face up are drawn at those sizes,
+     measured again as each font comes in, and the game leaves no listener or ruler behind when it closes. */
 {
   const C = window.tpCourse;
   const board = (f) => { const src = fs.readFileSync('project/' + f, 'utf8'); return { src, Component: new Function(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(src)[1] + '\nreturn Component;')() }; };
@@ -150,7 +155,7 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
         forEach: (cb) => [early, { status: 'loaded', loaded: later() }].forEach(cb), ready } };
   };
   /* a word's width at 13 px (others: 30 px), drawn at any size in proportion; how many times a width was measured */
-  const W13 = { Maitei: 40, Ancho: 73.5, 'Anchísimo': 76, 'Mymbakuéra': 82.1, 'Larguísimapalabra': 120, ha: 14 };
+  const W13 = { Maitei: 40, Ancho: 73.5, 'Anchísimo': 76, 'Mymbakuéra': 82.1, 'Larguísimapalabra': 120, ha: 14, aranduka: 61.3, 'Ñañembosarái!': 96.85, jaguarete: 61.65 };
   let measured = 0;
   const page = (fonts) => ({ addEventListener() {}, fonts, body: { appendChild(el) { el.parentNode = this; }, removeChild(el) { el.parentNode = null; } },
     createElement: () => { const el = { style: {}, textContent: '', parentNode: null, setAttribute() {},
@@ -232,6 +237,59 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     m3.titleSize = () => 28; m3.setState = () => {}; m3.asideOf = () => { asides++; return { aside: 0, dip: 0 }; };
     m3.fit(); const a1 = asides; m3.fonts++; m3.fit();
     if (!a1 || asides === a1) problems.push('Main.dc.html: where Mborevi\'i waits is not measured again once a font comes in (fit: ' + a1 + ' then ' + asides + ' measures)');
+    /* the pairs game's word cards (Pairs.dc.html): how a word is drawn on its card */
+    const { src: psrc, Component: Pairs } = board('Pairs.dc.html');
+    const pstyles = [...psrc.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/<div\b([^>]*)>\{\{ c\.gn \}\}<\/div>/g)].map((m) => (/style="([^"]*)"/.exec(m[1]) || [])[1] || '');
+    if (pstyles.length !== 1) problems.push('Pairs.dc.html: a word card draws its word in ' + pstyles.length + ' places, not 1');
+    pstyles.forEach((st) => {
+      if (css(st, 'overflow-wrap') !== 'normal' || css(st, 'word-break') !== 'normal' || !/^(|normal)$/.test(css(st, 'word-wrap')) || !/^(|normal)$/.test(css(st, 'white-space')) || css(st, 'hyphens') === 'auto')
+        problems.push('Pairs.dc.html: a word card may break its word inside or not wrap it at its spaces (overflow-wrap and word-break must be normal): «' + st + '»');
+      if (css(st, 'font-size') !== '{{ c.size }}') problems.push('Pairs.dc.html: a word card does not draw its word at the size it is measured to (font-size {{ c.size }}): «' + st + '»');
+    });
+    /* the ruler measures a word in the font the card draws it in */
+    const fit2 = psrc.slice(psrc.indexOf('wordFit(gn) {'));
+    const ruler = (/\.style\.cssText = "([^"]*)"/.exec(fit2) || [])[1] || '';
+    const fontOf = (st) => css(st, 'font-family') + ' ' + css(st, 'font-weight');
+    if (psrc.indexOf('wordFit(gn) {') < 0 || !pstyles[0] || fontOf(ruler) !== fontOf(pstyles[0])) problems.push('Pairs.dc.html: wordFit does not measure a word in the card\'s font (' + (fontOf(ruler).trim() || 'no ruler') + ', the card ' + fontOf(pstyles[0] || '').trim() + ')');
+    global.document = page();
+    const pself = { fonts: 0 };
+    const wfit = (gn) => { try { return Pairs.prototype.wordFit.call(pself, gn); } catch (e) { return 'throws ' + e.message; } };
+    [['Maitei', 26], ['aranduka', 20], ['jaguarete', 20], ['Mymbakuéra', 15], ['Ñañembosarái!', 12.5], ['Larguísimapalabra', 12], ['Che aranduka', 20]].forEach(([gn, px]) => {
+      const f = wfit(gn);
+      if (f !== px) problems.push('Pairs.dc.html: a word card whose widest word is ' + 2 * (W13[gn.split(' ').pop()] || 30) + ' px at 26 px («' + gn + '») is drawn at ' + JSON.stringify(f) + ' px, not ' + px + ' (26 px, half a pixel smaller at a time to fit 96 px, never under 12)');
+    });
+    const pfresh = { fonts: 0 };
+    Pairs.prototype.wordFit.call(pfresh, 'aranduka'); measured = 0; pfresh.fonts++; Pairs.prototype.wordFit.call(pfresh, 'aranduka');
+    if (!measured) problems.push('Pairs.dc.html: a word card is not measured again once a font comes in (wordFit keeps a measure across fonts)');
+    /* where nothing can be measured (no page, or a page not laid out), as drawn before: from the longest word's
+       letters */
+    const before = [['Maitei', 26], ['aranduka', 20], ['Mymbakuéra', 16], ['Ñañembosarái!', 12]];
+    [['no page', { addEventListener() {} }], ['a page not laid out', Object.assign(page(), { createElement: () => ({ style: {}, setAttribute() {}, getBoundingClientRect: () => ({ width: 0 }) }) })]].forEach(([what, doc]) => {
+      global.document = doc;
+      const got = before.map(([gn]) => { try { return Pairs.prototype.wordFit.call({ fonts: 0 }, gn); } catch (e) { return 'throws ' + e.message; } });
+      if (got.join() !== before.map((x) => x[1]).join()) problems.push('Pairs.dc.html: with ' + what + ' the word cards are drawn at ' + got.join(', ') + ' px, not as before (' + before.map((x) => x[0] + ' ' + x[1]).join(', ') + ')');
+    });
+    /* a reader's night with the pairs game (2.º grado, Guarani at home), every card face up: each word card at the size
+       wordFit measures; and measured again as each font comes in, the listeners gone once the game closes */
+    const f3 = fontSet();
+    global.document = page(f3.api);
+    const pst = C.sample('g2', 'L1', C.sessions('g2').findIndex((x) => x.id === 'g2u01n2'));
+    Object.assign(pst, { home: 'g2', cur: 'g2u01n2', game: 'pairs' });
+    const pairs = new Pairs({ app: C.view(pst) });
+    pairs.state = Object.assign({}, pairs.state, { open: [0, 1, 2, 3, 4, 5] });
+    const pv = pairs.renderVals();
+    const wcards = (pv.cards || []).filter((c) => c.showWord);
+    const want = wcards.map((c) => c.gn + ' ' + Pairs.prototype.wordFit.call({ fonts: 0 }, c.gn) + 'px');
+    if (!wcards.length || wcards.map((c) => c.gn + ' ' + c.size).join(', ') !== want.join(', ')) problems.push('Pairs.dc.html: a reader\'s word cards face up are not drawn at the size wordFit measures: ' + (wcards.map((c) => c.gn + ' ' + c.size).join(', ') || 'no word card') + ' (' + want.join(', ') + ')');
+    let psets = 0; pairs.setState = () => { psets++; };
+    pairs.componentDidMount();
+    const pface = { loaded: later() };
+    f3.fire('loading', { fontfaces: [pface] }); pface.loaded.settle(); f3.early.loaded.settle(); f3.fire('loadingdone', {}); f3.ready.settle();
+    if (pairs.fonts !== 4 || psets !== 4) problems.push('Pairs.dc.html: the word cards are not measured again as each font comes in (a face loading, one loading as it opened, loadingdone, ready: ' + pairs.fonts + ' of 4, ' + psets + ' drawn anew)');
+    const pruler = pairs.ruler;
+    pairs.componentWillUnmount();
+    if ((f3.on.loading || []).length || (f3.on.loadingdone || []).length) problems.push('Pairs.dc.html leaves its font listeners behind when the game closes');
+    if (pruler && pruler.parentNode) problems.push('Pairs.dc.html leaves its ruler on the page when the game closes');
   } catch (e) {
     problems.push('the sky\'s sheet and the path\'s header could not be measured in Node: ' + (e && e.stack || e));
   } finally {
