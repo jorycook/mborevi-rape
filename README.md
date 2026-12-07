@@ -786,9 +786,9 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   ticks and its lights), a unit reopened from the sky's sheet and Back from it (also a unit of another grade), the
   language of home changed from the grown-ups' screen, «Palabras para practicar», the iPhone advice (and that it covers
   nothing), and the newer games played to their end with Back keeping their star (¿sí o no?, the catch, and the order
-  game, whose question Mborevi'i asks as it opens). Its 171 checks take fifteen to twenty minutes. It runs them without
+  game, whose question Mborevi'i asks as it opens). Its 171 checks take about twenty minutes. It runs them without
   a connection on a server of its own, which serves the repository as GitHub Pages does.
-- `node tools/render/mix-check.js` (on demand, about twenty minutes) checks old and new files mixed on a returning
+- `node tools/render/mix-check.js` (on demand, about half an hour) checks old and new files mixed on a returning
   child's phone, as the service worker mixes them when a request drops after a deploy. `main`'s files and the working
   tree's are served one after the other under `/mborevi-rape/`, on a server of its own; a phone visits `main` first (its
   worker, and a copy of every file); then, for each file the site loads (every board, every engine script and voice
@@ -871,7 +871,7 @@ screens can count on (`window.__tpVoiced` in `project/tp-sound.js`).
 
 A listener marks each clip on the listening page «Suena bien» or «Suena mal», and the marks decide what enters the
 app. The page keeps them in its database's `marks` collection, one document per clip, under the clip's id. Export that
-collection as a folder with one JSON file per mark (the document as the database lists it, `{id, data: {verdict, note,
+collection (the page has no export button: read it with the artifact platform's data tools) as a folder with one JSON file per mark (the document as the database lists it, `{id, data: {verdict, note,
 grade, key, text, at}, …}`, or its data alone in a file named by its id), and run `marks.py` on it: it says what it
 would do, `--apply` does it, and `--check` fails while a mark is still to be applied. A held clip marked «Suena bien»
 enters the app in the sound file of every grade whose nights ask for its key (as `merge_clips.py` adds a clip, and
@@ -897,7 +897,8 @@ keeps its id, and with it its marks, as the alternate `key#antes` (`#antes2`, �
 alternate whose audio becomes the app's clip brings its id along. `merge_review.py` and `build_review.py` give ids so;
 `build_review.py`, built again over a page that is there, keeps the entries it replaces, not the page's other
 alternates. The clips replaced so far keep the ids their keys had: `w:sa'yju#3`, `w:apyka#antes`, `w:avati#antes`,
-`w:jajotopáta#antes` and `w:ka'i#antes`; `w:avati#antes2` keeps the id of the clip it was when the app had it.
+`w:jajotopáta#antes` and `w:ka'i#antes`; `w:avati#antes2`, the first cut, which no published page has shown, has its
+audio's own id.
 
 For a new unit, voice only its own words and phrases, then add them without touching the clips already made. A
 night with a text (a poem, a tongue twister, a song: `night.text`) gives its lines too, and the questions the big star
@@ -1039,10 +1040,12 @@ replaced.
 A second round held each of these words to its end in `recheck.py` itself (none failed) and measured each last
 syllable like for like, the word and its rival spelled alike: óga beats «ova» by +2.28 (with the accent on both sides
 or on neither; an earlier measure that set «óga» against «ova» gave −1.31) and was kept. A weak or failing clip is made
-again by a rule: its takes (`make_sound.py --takes 48 --mp3 --exact`, with the word as its end) are candidates when
-heard exactly, passing with the end, with the right first sign, and still so after four small changes (30 ms more
+again by a rule: the 48 takes of its `make_sound.py` schedule (`--takes 48 --mp3`, with the word as its end) are
+candidates when heard exactly, passing with the end, with the right first sign, and still so after four small changes (30 ms more
 silence before it, peak 0.7, its MP3 encoded again, an MP3 at 64 kbps); one is installed only when its smallest
-margin, the last syllable's or nothing before it, is at least +2 and beats the installed clip's by at least +1. ka'i
+margin, the last syllable's or nothing before it, is at least +2 and beats the installed clip's by at least +1
+(`--exact` stops at the first take heard exactly, so the takes after it, made byte for byte as `make_sound.py` makes
+them, the four changes and the like-for-like margins came from checking scripts not kept in the repository). ka'i
 beat «kai» by only +1.59: of its 48 takes, three were candidates, and the best (+4.77) replaced it. avati, a wrong
 card in more than half the plays of the rhyme game, had the thinnest margins (+1.82): every route was tried, 144 more
 takes of its schedule (more takes are the only other seeds `make_sound.py` has; it has no option for other rates) and
@@ -1061,7 +1064,8 @@ On a machine shared with other work, `OMP_NUM_THREADS=2` keeps `make_sound.py` a
 makes the same clips byte for byte only with as many threads as they were made with: the voice's samples differ in
 their last bits from one number of threads to another (by 3e-5 at most), and so do their MP3s. With two threads, a
 default run makes unit 6's purahéi and «Mba'épa ho'u?» again byte for byte; with one, it makes other bytes, and so does
-`make_sound.py` from before `--exact`, which gives the same bytes as today's at each number of threads.
+`make_sound.py` from before `--exact`, which with one thread gives the same bytes as today's (two threads were not
+compared).
 
 ## A melody, or a person's voice, later
 

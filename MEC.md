@@ -592,7 +592,7 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   «ha», not aranduka's «ka»), so it was made again: the new clip is heard «apyka» («ka» over «ha» by 10.9). A listener
   should confirm its «ka», beside the old clip on the listening page.
 - One-word sentences as the rhyme game's wrong words: Akaruse, Hay'use, Ejapyhy, Chepytyvõ, Iporã and Jajotopáta are
-  each one word, and the game deals them beside nouns, one at least in 6900 of 9000 plays (Akaruse, one of the two
+  each one word, and the game deals them beside nouns, one at least in 6900 of 9000 plays (3000 deals, alike on the three tracks; Akaruse, one of the two
   a- words beside apyka and aranduka, in 4767). The game asks about «ñe'ẽ» that end the same: is a sentence of one word
   a fair «ñe'ẽ» there, or should it deal only words that are not sentences? Without them, fewer words would begin like
   the right one (beside apyka and aranduka, avati alone).
