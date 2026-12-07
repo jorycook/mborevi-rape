@@ -5,8 +5,9 @@
 //        node tools/render/site-images.js --check     (draws the share image and holds site/og.png to it, writing
 //        nothing; exits with code 1 when they are apart: CI runs it on every push, and site-checks.js too)
 // Chromium draws them with its font hinting off (LAUNCH): today's site/og.png is that drawing, byte for byte once
-// site_icons.py has saved it; slight, medium or full hinting moves thousands of its pixels, and a browser's own default
-// need not be the same everywhere.
+// site_icons.py has saved it. Slight, medium or full hinting moves thousands of its pixels, and headless Chromium hints
+// in full unless told otherwise, as on GitHub's runner (15,566 pixels more than 48 apart, where --check allows 100); a
+// Playwright browser started by a launcher script that passes none draws the same with LAUNCH or without it.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
