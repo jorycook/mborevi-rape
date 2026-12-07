@@ -154,8 +154,8 @@ else {
         bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ', a take listed to compare, ' + age + ') says «' + es + '», not its own words after «' + gloss + ' · », then « · ' + words + '»');
       }
     });
-    /* firm: each of the four small changes heard as the entry's word, and its «firm» saying so (a clip a listener let in
-       is in by the listener's mark, and its entry says so) */
+    /* firm: each of the four small changes heard as the entry's word, and its «firm» saying so (a clip a listener let
+       in is in by the listener's mark, and its entry says so) */
     if (marked) {
       if (!/«Suena bien»/.test(String(v.listener || ''))) bad(at + ': a clip a listener let in, and its «listener» does not say so («Suena bien»)');
     } else if (!v.firm_heard || typeof v.firm_heard !== 'object' || JSON.stringify(Object.keys(v.firm_heard)) !== JSON.stringify(CHANGES)) {
