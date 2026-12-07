@@ -8,8 +8,8 @@
 # of say lines and words the app has in other grades; and merge_review.py, with and without --alt, on a listening page
 # of its own. It also deals the project's rhyme games and checks that every wrong card they can deal has its end in
 # every grade, a held word the game would deal once voiced included (WrongCards); that a page entry's id names its
-# audio, so a mark stays with the take it was made on, and that the page names each clip the app had before (Ids,
-# Review, Build); that marks.py lets a held clip a listener approved into the app and holds a clip of the app marked
+# audio, so a mark stays with the take it was made on, that the page names each clip the app had before, and that it
+# keeps a new clip's note when it is built again or the same audio comes back (Ids, Review, Build); that marks.py lets a held clip a listener approved into the app and holds a clip of the app marked
 # «Suena mal», reads one file of marks, and takes a mark on a take whose key was renamed for that alternate's (Marks);
 # and that recheck.py reports a clip a listener approved apart and never re-takes it (Approved). And the re-take rule's
 # tools, takes.py and cut.py, in every part that needs no model: take t on make_sound.py's own schedule, the rival
@@ -1025,6 +1025,43 @@ class Review(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(len(page), len(self.before))
         self.assertEqual(page[[c['key'] for c in page].index('w:apyka')]['id'], review.key_id('w:apyka'))
+
+    def test_a_note_after_the_gloss_stays_when_a_run_brings_the_same_audio_without_one(self):
+        # a new clip's note («toma nueva, recortada de la frase …»): a run that brings the same audio again with no
+        # --note keeps it; one with a --note puts that note in its place
+        note = "gato · toma nueva, recortada de la frase «Ko'ã mbarakaja» (la de antes está debajo)"
+        page = [entry('w:mbarakaja', 'app', 'NEW', note, grade='pre'), entry('w:mbarakaja#antes', 'alt', 'OLD',
+                                                                            'gato · la toma que la app tenía antes', grade='pre')]
+        write(self.page, json.dumps(page, ensure_ascii=False))
+        write(self.inv, json.dumps([{'grade': 'pre', 'key': 'w:mbarakaja', 'text': 'mbarakaja', 'kind': 'word', 'es': 'gato'}]))
+        out, got = self.merge([self.run_entry('w:mbarakaja', 'NEW', heard='mbarakaja', grade='pre', ms=700)])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(got, page)
+        out, got = self.merge([self.run_entry('w:mbarakaja', 'NEW', heard='mbarakaja', grade='pre', ms=700)], '--note', 'otra nota')
+        self.assertEqual([c['es'] for c in got], ['gato · otra nota', page[1]['es']])
+
+    def test_the_listening_page_built_again_keeps_every_entry_and_note(self):
+        # the repository's own page: merge_review.py with nothing to merge (it names the old clips anew) gives it back
+        # byte for byte, every note after a gloss included; and so does a run that brings each new clip of the app
+        # again, the same audio with no --note
+        real = os.path.join(HERE, '..', '..', 'voces', 'clips.json')
+        with open(real, encoding='utf-8') as f:
+            text = f.read()
+        write(self.page, text)
+        out, got = self.merge([])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        with open(self.page, encoding='utf-8') as f:
+            self.assertEqual(f.read(), text)
+        noted = [c for c in json.loads(text) if c['status'] == 'app' and ' · ' in c['es']]
+        self.assertGreaterEqual(len(noted), 10)
+        write(self.inv, json.dumps([{'grade': c['grade'], 'key': c['key'], 'text': c['text'], 'kind': c['kind'],
+                                     'es': c['es'].split(' · ')[0]} for c in noted], ensure_ascii=False))
+        out, got = self.merge([self.run_entry(c['key'], c['b64'], text=c['text'], heard=c['heard'], grade=c['grade'],
+                                              cer=c['cer'], why=c.get('why', []), ms=c['ms']) for c in noted])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        by_id = {c['id']: c for c in got}
+        self.assertEqual([by_id[c['id']]['es'] for c in noted], [c['es'] for c in noted])
+        self.assertEqual(len(got), len(json.loads(text)))
 
     def test_a_key_new_to_the_page_has_its_key_s_id(self):
         out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])

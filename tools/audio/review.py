@@ -18,7 +18,8 @@
 # «la primera toma que tuvo la app» (the oldest, lowest on the page), «la segunda…», up to «la décima», then «la toma
 # 11.ª que tuvo la app», … (name_old).
 # The same audio again (a run that made the same MP3) keeps its entry's id, and what the entry says that a run does not
-# (approved: when a listener let a held clip into the app, marks.py).
+# (approved: when a listener let a held clip into the app, marks.py; the note after its gloss, as «toma nueva, recortada
+# de la frase …», when the run gives none: merge_review.py --note gives one).
 import hashlib, re, zlib
 
 TAG = 'antes'
@@ -96,7 +97,9 @@ def place(clips, entry):
     key, b64 = entry['key'], entry['b64']
     at = next((i for i, c in enumerate(clips) if c['key'] == key), None)
     if at is not None and clips[at]['b64'] == b64:
-        clips[at] = {**clips[at], **entry, 'id': clips[at]['id']}
+        old, es = clips[at], entry.get('es') or ''
+        kept = {'es': old['es']} if ' · ' not in es and (old.get('es') or '').split(' · ')[0] == es else {}
+        clips[at] = {**old, **entry, **kept, 'id': old['id']}
         return 'same'
     # an alternate of the key with this very audio: the new entry is that clip, with its id
     twin = next((i for i, c in enumerate(clips) if c['key'] != key and c.get('status') == 'alt'
