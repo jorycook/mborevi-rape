@@ -15,7 +15,9 @@
 # tools, takes.py and cut.py, in every part that needs no model: take t on make_sound.py's own schedule, the rival
 # spellings like for like, the measures with a stand-in recognizer, the rule and its bar, the chosen take through
 # recheck.py's pick, the survey of the installed clips, a key with no clip listed apart (TakeNumbers, Rivals, Measure,
-# Rule, AsRun, Survey); with numpy, the four small changes and a take's own
+# Rule, AsRun, Survey); firmness, with a stand-in that hears each of the four small changes as set (heard exactly under
+# every one, the least of their margins), the candidate with the largest smallest margin, never the first over the bar,
+# and what the check reads as the text never its rival (Firm); with numpy, the four small changes and a take's own
 # steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and scipy
 # too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
 # Usage: python3 tools/audio/test_make_sound.py
@@ -1624,6 +1626,105 @@ class Survey(unittest.TestCase):
         self.assertEqual(rows[1], {'key': 'w:zz', 'files': [], 'note': 'not in the inventory'})
         self.assertEqual(lines[-1], '1 clip of 2 keys (1 not in the inventory: w:zz); firm with a smallest margin of +2 '
                                     'or more: 1; to make again: 0')
+
+
+class ChangingEar(FakeEar):
+    """FakeEar that also hears each of a clip's four small changes as set, with no numpy and no MP3 (changes_stood_in):
+    a clip's MP3 decodes to its own bytes, a change's MP3 is the change's name, and the ear hears that as under[name]
+    gives it: (heard, {text: log-likelihood}); anything else as FakeEar hears it"""
+
+    def __init__(self, heard, first, scores, under=None, default=-40.0):
+        super().__init__(heard, first, scores, default)
+        self.under, self.now = under or {}, scores
+
+    def decode(self, b64):
+        import base64
+        return base64.b64decode(b64)
+
+    def listen(self, w):
+        heard, self.now = self.under.get(bytes(w).decode('utf-8', 'replace'), (self.heard, self.scores))
+        return heard, FakeLogp(self.signs)
+
+    def likelihood(self, logp, text):
+        return self.now.get(text, self.default)
+
+
+@contextlib.contextmanager
+def changes_stood_in():
+    """takes.changed and make_sound.mp3 stood in for: each of the four small changes of a clip is its name's bytes, at
+    the kbps takes.changed gives it, and an MP3 of them the same bytes (so ChangingEar knows which it hears)"""
+    with mock.patch.object(takes, 'changed', lambda w, sr: [(c, c.encode('utf-8'), 64 if c == takes.CHANGES[3] else 32)
+                                                           for c in takes.CHANGES]), \
+            mock.patch.object(takes.ms, 'mp3', lambda w, sr, kbps=32: bytes(w)):
+        yield
+
+
+class Firm(unittest.TestCase):
+    """takes.firm with a stand-in recognizer that hears each of the four small changes as set: a clip is firm only when
+    it is heard exactly under every one of them, and its smallest margin under them is the least of theirs; the rule
+    (takes.choose) installs the firm candidate with the largest smallest margin, not the first over the bar; and what
+    the check reads as the text (the recognizer's own spelling) is never a rival of it"""
+    item = {'grade': 'g1', 'key': 'w:jajotopáta', 'text': 'Jajotopáta', 'kind': 'word', 'end': 'jajotopáta'}
+    # Jajotopáta's first fix round's clip, as takes.py measured it from its MP3: +8.63 over «jajotopáa», +8.64 over
+    # «ajajotopáta»
+    scores = {'jajotopáta': -10.0, 'jajotopáa': -18.63, 'ajajotopáta': -18.64}
+
+    def firm(self, under):
+        ear = ChangingEar('jajotopáta', 'j', self.scores, under)
+        with changes_stood_in():
+            return takes.firm(ear, b'mp3', self.item, takes.measure(ear, b'mp3', self.item))
+
+    def test_a_clip_heard_otherwise_under_any_one_change_is_not_firm(self):
+        # that clip: with 30 ms more silence before it, heard «jajotopãta»; so with each other change in its place
+        for bad in takes.CHANGES:
+            row = self.firm({bad: ('jajotopãta', {'jajotopáta': -12.0, 'jajotopãta': -10.0})})
+            self.assertEqual((row['heard'], row['exact'], row['least']), ('jajotopáta', True, 8.63))
+            self.assertEqual([c['change'] for c in row['changes']], list(takes.CHANGES))
+            self.assertEqual([c['ok'] for c in row['changes']], [c != bad for c in takes.CHANGES], bad)
+            self.assertEqual([c['heard'] for c in row['changes'] if not c['ok']], ['jajotopãta'])
+            self.assertFalse(row['firm'], bad)
+            self.assertFalse(takes.candidate(row), bad)
+
+    def test_a_clip_heard_exactly_under_every_change_is_firm_its_least_the_smallest_under_them(self):
+        # its new clip: under the changes, its last syllable +8.35, +8.62, +8.52 and +8.96 over «jajotopáa»
+        under = {c: ('jajotopáta', dict(self.scores, jajotopáa=-18.63 + d)) for c, d in zip(takes.CHANGES, (0.28, 0.01, 0.11, -0.33))}
+        row = self.firm(under)
+        self.assertTrue(row['firm'])
+        self.assertTrue(takes.candidate(row))
+        self.assertEqual([c['least'] for c in row['changes']], [8.35, 8.62, 8.52, 8.64])
+        self.assertEqual(row['firm_least'], 8.35)
+        # the same, but one change heard with the recognizer's c for a k that is not the first letter (still exactly):
+        # firm; heard with another sound first: not
+        self.assertTrue(self.firm(dict(under, **{takes.CHANGES[2]: ('jajotopáta', self.scores)}))['firm'])
+        self.assertFalse(self.firm(dict(under, **{takes.CHANGES[1]: ('ñajotopáta', {'jajotopáta': -19.87, 'ñajotopáta': -10.0})}))['firm'])
+
+    def test_the_rule_installs_the_largest_smallest_margin_not_the_first_over_the_bar(self):
+        # ka'i's three firm candidates over the bar, in the order of their takes: take 7 has the largest margin
+        rows = [Rule.row(19, 2.92), Rule.row(43, 4.47), Rule.row(7, 4.77), Rule.row(50, 9.0, firm=False)]
+        for installed in ({'firm': True, 'least': 1.59}, {'firm': False, 'least': 8.63}, None):
+            self.assertEqual(takes.choose(rows, installed)['take'], 7, installed)
+        self.assertEqual(takes.choose(rows[:2], None)['take'], 43)
+        self.assertIsNone(takes.choose(rows, {'firm': True, 'least': 3.78}))
+
+    def test_what_the_check_reads_as_the_text_is_no_rival_of_it(self):
+        # óga heard «oga»: the check forgives the acute accent, so «oga» is the text as the recognizer spells it, not
+        # a rival: the last syllable's margin is over «óva», like for like (+2.28), never over «oga» (−3.59)
+        oga = {'grade': 'g1', 'key': 'w:óga', 'text': 'óga', 'kind': 'word', 'end': 'óga'}
+        r = takes.measure(FakeEar('oga', 'o', {'óga': -10.0, 'oga': -6.41, 'óva': -12.28, 'hóga': -16.0}), b'mp3', oga)
+        self.assertTrue(r['exact'] and r['passes'] and r['first_ok'])
+        self.assertNotIn('oga', r['margins'])
+        self.assertEqual((r['last'], r['last_alt'], r['least']), (2.28, 'óva', 2.28))
+        # ka'i heard «caʼi», the recognizer's c for k: no rival either
+        r = takes.measure(FakeEar('caʼi', 'c', {"ka'i": -10.0, "ca'i": -9.0, 'kai': -13.42, "hka'i": -16.0}), b'mp3', Measure.item)
+        self.assertNotIn("ca'i", r['margins'])
+        self.assertEqual((r['last'], r['last_alt']), (3.42, 'kai'))
+        # what the check counts wrong is one: mbarakaja heard «mbaracaya» (its y for j is not the recognizer's
+        # spelling: it is a sound of its own)
+        mk = {'grade': 'g2', 'key': 'w:mbarakaja', 'text': 'mbarakaja', 'kind': 'word', 'end': 'mbarakaja'}
+        r = takes.measure(FakeEar('mbaracaya', 'm', {'mbarakaja': -12.0, 'mbaracaya': -10.0}), b'mp3', mk)
+        self.assertFalse(r['exact'])
+        self.assertEqual((r['last'], r['last_alt']), (-2.0, 'mbaracaya'))
+
 
 
 @unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')
