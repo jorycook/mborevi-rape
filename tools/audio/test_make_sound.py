@@ -18,6 +18,23 @@ sys.path.insert(0, HERE)
 import make_sound as ms  # noqa: E402  (only the check is loaded: the models load in main())
 import recheck as rc  # noqa: E402  (likewise: the recognizer loads in Ear())
 import review  # noqa: E402  (the listening page's ids)
+import takes  # noqa: E402  (the re-take rule: the models load only in its main())
+import cut  # noqa: E402  (cutting a word out of a phrase: likewise)
+try:
+    import numpy as np
+except ImportError:   # a Python without numpy (CI's): the tests of waves are skipped
+    np = None
+
+
+def lame():
+    """can this machine make an MP3 as make_sound.py makes it: numpy, scipy, and ffmpeg with LAME?"""
+    try:
+        import numpy, scipy.io.wavfile  # noqa: F401
+    except ImportError:
+        return False
+    if not shutil.which('ffmpeg'):
+        return False
+    return 'libmp3lame' in subprocess.run(['ffmpeg', '-hide_banner', '-encoders'], capture_output=True, text=True).stdout
 
 
 class Judge(unittest.TestCase):
@@ -1207,6 +1224,321 @@ class Approved(unittest.TestCase):
             by = {c['key']: c for c in clips}
             self.assertNotIn('approved', by['w:jasy'])
             self.assertEqual((by['w:jasy#antes']['approved'], by['w:jasy#antes']['status']), ('2026-12-03T15:58:06.765Z', 'alt'))
+
+
+class TakeNumbers(unittest.TestCase):
+    """takes.py and cut.py count takes from 1, as make_sound.py's report and the record do: take t is make_sound.py's own
+    schedule(item, t - 1), its rate, seed and pause; neither tool has a take, an MP3 or a check of its own"""
+
+    def test_take_t_is_make_sound_s_schedule_t_minus_one(self):
+        for item in ({'key': "w:ka'i", 'kind': 'word'}, cut.phrase_item('avati ha kumanda'), {'key': 's:rape:5', 'kind': 'story'}):
+            for t in range(1, 97):
+                rate, seed, lead = ms.schedule(item, t - 1)
+                self.assertEqual(takes.planned(item, t), {'take': t, 'rate': round(rate, 4), 'seed': seed, 'pause': bool(lead)})
+
+    def test_the_takes_the_record_names(self):
+        # ka'i's clip is take 7, Jajotopáta's first new clip its take 7, apyka's its take 11 (the pause first); avati's is
+        # cut from take 14 of «avati ha kumanda», a phrase's take (its rate 0.92 × 0.93)
+        self.assertEqual(takes.planned({'key': "w:ka'i", 'kind': 'word'}, 7), {'take': 7, 'rate': 0.85, 'seed': 37067080, 'pause': False})
+        self.assertEqual(takes.planned({'key': 'w:jajotopáta', 'kind': 'word'}, 7)['seed'], 1747917789)
+        self.assertEqual(takes.planned({'key': 'w:apyka', 'kind': 'word'}, 11), {'take': 11, 'rate': 0.7905, 'seed': 670271809, 'pause': True})
+        self.assertEqual(cut.phrase_item('avati ha kumanda'), {'key': 'w:avati ha kumanda', 'text': 'avati ha kumanda', 'kind': 'phrase'})
+        self.assertEqual(takes.planned(cut.phrase_item('avati ha kumanda'), 14),
+                         {'take': 14, 'rate': 0.8556, 'seed': 3666904401, 'pause': False})
+
+    def test_from_to(self):
+        self.assertEqual(list(takes.span('1-48')), list(range(1, 49)))
+        self.assertEqual(list(takes.span('7')), [7])
+        for bad in ('0-3', '5-4'):
+            with self.assertRaises(Exception):
+                takes.span(bad)
+
+    def test_neither_tool_copies_make_sound_s_or_recheck_s_logic(self):
+        for f in ('takes.py', 'cut.py'):
+            with open(os.path.join(HERE, f), encoding='utf-8') as fh:
+                src = fh.read()
+            for name in ('speak', 'trim', 'finish', 'mp3', 'decode_mp3', 'schedule', 'judge', 'take', 'listen', 'likelihood'):
+                self.assertNotRegex(src, r'\ndef ' + name + r'\(', (f, name))
+            for model in ('VitsModel', 'Wav2Vec2', 'ffmpeg', 'manual_seed'):
+                self.assertNotIn(model, src, (f, model))
+
+
+class Rivals(unittest.TestCase):
+    """takes.py measures a last syllable like for like: the text and each rival spelled alike, with the text's marks
+    (accent, nasal, puso) on both sides; and nothing before it"""
+
+    def test_the_last_syllable_s_consonant_changed_dropped_or_made_a_puso(self):
+        r = takes.rivals("ka'i")
+        self.assertEqual((r['kai'], r['kahi'], r['kaki']), ("'>-", "'>h", "'>k"))
+        self.assertNotIn("ka'i", r)
+        self.assertEqual(len(r), len(takes.CONS) - 1)
+        self.assertEqual(takes.rivals('avati')["ava'i"], "t>'")
+        self.assertEqual(takes.rivals('mbyja')['mbyka'], 'j>k')
+
+    def test_the_marks_stay_on_both_sides(self):
+        # óga against «óva», never «ova» (the first measure set «óga» against «ova» and gave −1.31; like for like +2.28)
+        self.assertIn('óva', takes.rivals('óga'))
+        self.assertNotIn('ova', takes.rivals('óga'))
+        self.assertIn('jajotopáa', takes.rivals('Jajotopáta'))
+        self.assertNotIn('jajotopaa', takes.rivals('Jajotopáta'))
+        self.assertIn('chepytyhõ', takes.rivals('Chepytyvõ'))
+        self.assertIn("mbo'eháa", takes.rivals("Mbo'ehára"))
+
+    def test_a_line_changes_only_its_last_word(self):
+        r = takes.rivals('Oĩ peteĩ ype,')
+        self.assertIn('oĩ peteĩ ye', r)
+        self.assertTrue(all(x.startswith('oĩ peteĩ y') and x.endswith('e') for x in r), r)
+
+    def test_nothing_before_and_the_first_sign(self):
+        self.assertIn("hka'i", takes.befores("ka'i"))
+        self.assertNotIn("kka'i", takes.befores("ka'i"))
+        self.assertIn('iavati', takes.befores('avati'))
+        self.assertNotIn('aavati', takes.befores('avati'))
+        self.assertIn('hoĩ peteĩ ype', takes.befores('Oĩ peteĩ ype,'))
+        # the recognizer's Spanish c for k is its own spelling
+        self.assertTrue(takes.first_right('k', "ka'i") and takes.first_right('c', "ka'i") and takes.first_right('c', 'Chepytyvõ'))
+        self.assertFalse(takes.first_right('h', "ka'i") or takes.first_right('ʼ', 'avati') or takes.first_right(None, 'avati'))
+
+
+class FakeLogp:
+    """the frames' best signs, as recheck.Ear.listen's log-probabilities give them to takes.first_sign"""
+
+    def __init__(self, signs):
+        self.signs = signs
+
+    def argmax(self, axis):
+        return self
+
+    def tolist(self):
+        return self.signs
+
+
+class FakeEar:
+    """the part of recheck.Ear that takes.measure uses, without a model: it hears a set transcript, its first sign set,
+    and explains each text with a set log-likelihood (every other text far worse)"""
+    sr = 16000
+
+    def __init__(self, heard, first, scores, default=-40.0):
+        self.vocab = {'<pad>': 0, '|': 1, '<s>': 2}
+        for ch in "abcdefghijklmnopqrstuvwxyzʼ'":
+            self.vocab.setdefault(ch, len(self.vocab))
+        self.heard, self.scores, self.default = heard, scores, default
+        self.signs = [0, 2, 1, self.vocab[first], 0]
+
+    def decode(self, b64):
+        return [0.0] * 11520
+
+    def listen(self, w):
+        return self.heard, FakeLogp(self.signs)
+
+    def likelihood(self, logp, text):
+        return self.scores.get(text, self.default)
+
+
+class Measure(unittest.TestCase):
+    """takes.measure with a stand-in recognizer: what it heard, exact, passes with the end, the first sign, the margins"""
+    item = {'grade': 'g1', 'key': "w:ka'i", 'text': "ka'i", 'kind': 'word', 'end': "ka'i"}
+
+    def test_the_smallest_margins_over_the_last_syllable_s_rivals_and_nothing_before(self):
+        # ka'i's clip as takes.py measured it from its MP3: +4.77 over «kai», +6.09 over «hka'i»
+        ear = FakeEar("ka'i", 'k', {"ka'i": -10.0, 'kai': -14.77, 'kahi': -17.88, "hka'i": -16.09, "ika'i": -20.0})
+        r = takes.measure(ear, b'mp3', self.item)
+        self.assertEqual((r['heard'], r['exact'], r['passes'], r['first'], r['first_ok']), ("ka'i", True, True, 'k', True))
+        self.assertEqual((r['last'], r['last_alt'], r['pre'], r['pre_alt'], r['least']), (4.77, 'kai', 6.09, "hka'i", 4.77))
+        self.assertEqual((r['margins']['kahi'], r['decoded_ms']), (7.88, 720))
+        self.assertTrue(takes.heard_right(r))
+
+    def test_c_for_k_is_heard_exactly_with_its_first_sign_right(self):
+        r = takes.measure(FakeEar('caʼi', 'c', {"ka'i": -10.0, 'kai': -13.42}), b'mp3', self.item)
+        self.assertTrue(r['exact'] and r['passes'] and r['first_ok'])
+        self.assertEqual(r['last'], 3.42)
+
+    def test_a_take_heard_otherwise_has_that_as_a_rival_and_is_not_firm(self):
+        ear = FakeEar("ha'i", 'h', {"ka'i": -18.53, "ha'i": -10.0})
+        r = takes.measure(ear, b'mp3', self.item)
+        self.assertFalse(r['exact'] or r['passes'] or r['first_ok'])
+        self.assertEqual((r['last'], r['last_alt']), (-8.53, "ha'i"))
+        # not heard right: it is not changed four ways, and is no candidate
+        self.assertFalse(takes.firm(ear, b'mp3', self.item, r)['firm'])
+        self.assertNotIn('changes', r)
+        self.assertFalse(takes.candidate(r))
+
+
+class Rule(unittest.TestCase):
+    """takes.py's rule: a candidate is heard exactly from its MP3, passes with its end, has its first sign right and is
+    firm; the one with the largest smallest margin is installed when that margin is at least +2 and beats a firm
+    installed clip's by at least +1; when the installed clip is not firm, firmness is the gain, and +2 is enough. The
+    rows are ka'i's takes as takes.py measured them (its run of takes 1 to 48, and round 2's, agree)"""
+
+    @staticmethod
+    def row(take, least, heard="ka'i", exact=True, passes=True, first_ok=True, firm=True):
+        return {'take': take, 'least': least, 'heard': heard, 'exact': exact, 'passes': passes, 'first_ok': first_ok,
+                'firm': firm, 'rate': 0.85, 'seed': 1, 'pause': False}
+
+    def kai(self):
+        return [self.row(1, 1.59), self.row(2, -29.82, 'ha hei', False, False, False, False), self.row(7, 4.77),
+                self.row(9, 3.42, 'caʼi', firm=False), self.row(13, -8.18, "ka'éi", False, False), self.row(19, 2.92),
+                self.row(43, 4.47)]
+
+    def test_the_bar(self):
+        self.assertEqual(takes.bar(None), 2.0)
+        self.assertEqual(takes.bar({'firm': True, 'least': 1.59}), 2.59)
+        self.assertEqual(takes.bar({'firm': True, 'least': 0.4}), 2.0)
+        self.assertEqual(takes.bar({'firm': True, 'least': 4.77}), 5.77)
+
+    def test_an_installed_clip_that_is_not_firm_waives_the_plus_one(self):
+        # Jajotopáta's clip: +8.63, not firm (with 30 ms more silence before it, heard «jajotopãta»)
+        self.assertEqual(takes.bar({'firm': False, 'least': 8.63}), 2.0)
+        self.assertEqual(takes.choose([self.row(26, 2.5)], {'firm': False, 'least': 8.63})['take'], 26)
+        self.assertIsNone(takes.choose([self.row(26, 2.5)], {'firm': True, 'least': 8.63}))
+
+    def test_ka_i_s_take_7_replaces_the_clip_it_replaced_and_nothing_beats_it_now(self):
+        self.assertEqual(takes.choose(self.kai(), {'firm': True, 'least': 1.59})['take'], 7)
+        self.assertIsNone(takes.choose(self.kai(), {'firm': True, 'least': 4.77}))
+
+    def test_only_a_firm_take_heard_exactly_with_its_end_and_first_sign_is_a_candidate(self):
+        self.assertTrue(takes.candidate(self.row(7, 4.77)))
+        for bad in (dict(firm=False), dict(exact=False), dict(passes=False), dict(first_ok=False)):
+            self.assertFalse(takes.candidate(self.row(7, 4.77, **bad)), bad)
+        rows = self.kai() + [self.row(50, 9.0, firm=False), self.row(51, 9.5, first_ok=False)]
+        self.assertEqual(takes.choose(rows, {'firm': True, 'least': 1.59})['take'], 7)
+
+    def test_the_first_of_two_alike_and_two_exactly(self):
+        self.assertEqual(takes.choose([self.row(3, 4.0), self.row(4, 4.0)], None)['take'], 3)
+        self.assertIsNone(takes.choose([self.row(3, 1.99)], None))
+        self.assertEqual(takes.choose([self.row(3, 2.0)], None)['take'], 3)
+
+
+class AsRun(unittest.TestCase):
+    """the take takes.py --pick chooses goes through the repository's chain: as a run's report entry (its takes from 1,
+    its tries from 0, exact, its end), recheck.py --run --pick installs it (the re-check's rows made up: no model)"""
+
+    def test_the_chosen_take_is_installed_by_recheck_s_pick(self):
+        item = {'grade': 'g1', 'key': "w:ka'i", 'text': "ka'i", 'kind': 'word', 'es': 'mono', 'end': "ka'i"}
+        row = {'take': 7, 'rate': 0.85, 'seed': 37067080, 'pause': False, 'heard': "ka'i", 'score': 0.0, 'passes': True,
+               'why': [], 'ms': 658, 'b64': 'S0FJ'}
+        entry = takes.as_run(item, row)
+        self.assertEqual((entry['takes'], entry['tries'][0]['take'], entry['exact'], entry['end']), (7, 6, True, "ka'i"))
+        self.assertEqual(entry['made'], "take 7 of make_sound.py's schedule (rate 0.85, seed 37067080)")
+        rows = [{'key': "w:ka'i", 'take': 6, 'heard': "ka'i", 'ok': True, 'score': 0.0, 'bad': [], 'why': [],
+                 'lost_nasal': False, 'nasal_min': None, 'ms': 658, 'b64': 'S0FJ'}]
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
+            rc.pick([entry], rows, out)
+            clips = open(os.path.join(out, 'tp-sound-g1.js'), encoding='utf-8').read()
+            chosen = read_json(os.path.join(out, 'report.json'))[0]
+        self.assertIn('c["w:ka\'i"] = { b: "S0FJ", ms: 658, kind: "synthetic" };', clips)
+        self.assertEqual((chosen['takes'], chosen['made'], chosen['exact']), (7, entry['made'], True))
+
+    def test_a_cut_says_where_it_comes_from(self):
+        row = {'take': 14, 'rate': 0.8556, 'seed': 3666904401, 'pause': False, 'phrase': 'avati ha kumanda',
+               'cut_from_ms': 0.0, 'cut_to_ms': 649.0, 'take_ms': 1653}
+        self.assertEqual(takes.source(row), 'cut from take 14 of «avati ha kumanda» (rate 0.8556, seed 3666904401), to 649.0 ms')
+
+
+@unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')
+class Changes(unittest.TestCase):
+    """the four small changes of a clip's decoded MP3 (takes.changed), and a take's own steps (make_sound.trim, finish),
+    on sample arrays"""
+
+    def test_the_four_changes(self):
+        w = np.array([0.0, 0.25, -0.5, 0.125], np.float32)
+        got = takes.changed(w, 1000)        # 30 ms at 1000 samples a second: 30 samples
+        self.assertEqual([c[0] for c in got], list(takes.CHANGES))
+        self.assertEqual([c[2] for c in got], [32, 32, 32, 64])
+        silence, peak, twice, kbps64 = (c[1] for c in got)
+        self.assertEqual(len(silence), 34)
+        self.assertFalse(silence[:30].any())
+        self.assertTrue(np.array_equal(silence[30:], w))
+        self.assertAlmostEqual(float(np.abs(peak).max()), 0.7, places=6)
+        self.assertTrue(np.allclose(peak, w * 1.4))
+        self.assertEqual((silence.dtype, peak.dtype), (np.float32, np.float32))
+        self.assertTrue(np.array_equal(twice, w) and np.array_equal(kbps64, w))
+
+    def test_a_take_is_trimmed_padded_and_scaled_as_make_sound_makes_it(self):
+        sr = 1000
+        w = np.zeros(1000, np.float32)
+        w[400:500] = 0.5
+        w[450] = -1.0
+        w[100] = 0.01                       # under 2 % of the peak: silence to trim
+        t = ms.trim(w, sr)
+        self.assertEqual(len(t), (499 + 80) - (400 - 30))   # 30 ms before the first loud sample, 80 ms after the last
+        self.assertTrue(np.array_equal(t, w[370:579]))
+        f = ms.finish(t, sr)
+        self.assertEqual(len(f), len(t) + 50 + 120)
+        self.assertFalse(f[:50].any() or f[-120:].any())
+        self.assertAlmostEqual(float(np.abs(f).max()), 0.9, places=6)
+
+
+@unittest.skipIf(np is None, 'numpy is not installed here: the tests of cut.py on waves are skipped')
+class Cut(unittest.TestCase):
+    """cut.py's steps that need no model: the quietest 10 ms, the fades, where a word's letters are cut out of a take by
+    the recognizer's alignment, the alignment itself, and where the word is in what was heard"""
+
+    def test_the_quietest_10_ms(self):
+        w = np.ones(1600, np.float32)
+        w[640:800] = 0
+        self.assertEqual(cut.quiet(w, 0, 1600, 16000), 720)
+        self.assertEqual(cut.quiet(w, 900, 1000, 16000), 900)     # less than 10 ms between: where it starts
+
+    def test_a_cut_is_faded_in_and_out_but_not_at_the_take_s_own_start_or_end(self):
+        w = np.ones(4000, np.float32)
+        c = cut.fade(w, 1000, 3000, 16000, 10)
+        self.assertEqual(len(c), 2000)
+        self.assertEqual(float(c[0]), 0.0)
+        self.assertAlmostEqual(float(c[159]), 1.0, places=6)
+        self.assertAlmostEqual(float(c[-1]), 0.0, places=6)
+        self.assertTrue(np.array_equal(c[160:-160], w[1160:2840]))
+        self.assertTrue(np.array_equal(cut.fade(w, 0, 4000, 16000), w))
+        self.assertEqual(float(cut.fade(w, 0, 3000, 16000)[0]), 1.0)
+
+    def test_a_word_is_cut_at_the_quietest_10_ms_between_its_letters_and_the_next(self):
+        hop = cut.HOP
+        frames = [(1, 2), (3, 4), (5, 6), (7, 8), (11, 12), (13, 14)]    # the word's four letters, then two more
+        w = np.ones(30 * hop, np.float32)
+        w[9 * hop + 128: 9 * hop + 288] = 0     # between its last letter (frames 7-8) and the next (frame 11)
+        self.assertEqual(cut.where(w, frames, 0, 3, 16000), (0, 9 * hop + 208))
+        w = np.ones(30 * hop, np.float32)
+        w[3 * hop: 3 * hop + 160] = 0           # between the letter before (frames 1-2) and its first (frame 3)
+        self.assertEqual(cut.where(w, frames, 1, 3, 16000)[0], 3 * hop + 80)
+        self.assertEqual(cut.where(w, frames, 1, 5, 16000)[1], len(w))   # the take's last letter: to its end
+        self.assertIsNone(cut.where(w, [(1, 2), (None, None), (5, 6)], 2, 2, 16000))
+
+    def test_the_alignment_gives_each_sign_its_frames(self):
+        best = [0, 1, 1, 0, 2, 2, 0]            # frames 1-2 say sign 1, frames 4-5 sign 2 (0 is the blank)
+        logp = np.full((7, 3), -10.0)
+        logp[np.arange(7), best] = 0.0
+        self.assertEqual(cut.align(logp, [1, 2], 0), [(1, 2), (4, 5)])
+        best = [1, 0, 1]                        # the same sign twice, a blank between
+        logp = np.full((3, 2), -10.0)
+        logp[np.arange(3), best] = 0.0
+        self.assertEqual(cut.align(logp, [1, 1], 0), [(0, 0), (2, 2)])
+
+    def test_where_the_word_is_in_what_was_heard(self):
+        class Spelling:                         # the recognizer's: one sign a letter
+            ids = staticmethod(lambda t: [c for c in t if c != ' '])
+        self.assertEqual(cut.letters(Spelling, 'avati ha kumanda', 'avati'), (0, 4))
+        self.assertEqual(cut.letters(Spelling, "ko'ã avati", 'avati'), (4, 8))
+        self.assertIsNone(cut.letters(Spelling, "ko'ãvati", 'avati'))
+
+
+@unittest.skipUnless(lame(), 'no ffmpeg with LAME (or no numpy or scipy) here: the MP3 step is skipped')
+class Mp3(unittest.TestCase):
+    """make_sound.mp3, the step a take and each of the four changes go through: the same wave gives the same bytes, an
+    MP3 at 64 kbps is larger, a sample beyond ±1 is held at ±1, and each change can be made an MP3 and decoded again"""
+
+    def test_the_mp3_of_a_take_and_of_its_four_changes(self):
+        sr = 16000
+        t = np.arange(int(0.4 * sr)) / sr
+        w = ms.finish((0.5 * np.sin(2 * np.pi * 220 * t)).astype(np.float32), sr)
+        a = ms.mp3(w, sr)
+        self.assertEqual(a, ms.mp3(w, sr))
+        self.assertTrue(a[:3] == b'ID3' or a[0] == 0xFF)
+        back = ms.decode_mp3(a, sr)
+        self.assertLess(abs(len(back) - len(w)), int(0.06 * sr))
+        self.assertGreater(len(ms.mp3(w, sr, 64)), len(a))
+        self.assertEqual(ms.mp3(w * 1.6, sr), ms.mp3(np.clip(w * 1.6, -1, 1), sr))
+        for name, x, kbps in takes.changed(back, sr):
+            self.assertGreater(len(ms.decode_mp3(ms.mp3(x, sr, kbps), sr)), 0, name)
 
 
 if __name__ == '__main__':
