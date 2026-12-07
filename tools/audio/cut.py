@@ -175,8 +175,10 @@ def main():
             with takes.lines_to(a.out) as log:
                 log.write(json.dumps(row, ensure_ascii=False) + '\n')
         return
+    with open(a.phrases, encoding='utf-8') as f:
+        phrases = json.load(f)
     with takes.lines_to(a.rows) as log:
-        for p in json.load(open(a.phrases, encoding='utf-8')):
+        for p in phrases:
             ph = phrase_item(p['text'], p.get('kind', 'phrase'))
             for t in a.takes:
                 row = cut_take(voice, ear, item, ph, t, a.fade)
