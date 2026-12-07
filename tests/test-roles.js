@@ -5,14 +5,15 @@
    own questions(), every earlier unit lit as C.sample lights them: a wrong card of its rhyme question,
    rhyme_wrong_card; the rhyme's cue or right card, rhyme_cue_or_right; a card of a line question, line_card; asked as a
    word, asked, and by ear, asked_by_ear; a card beside another word asked, word_card): 3000 salts («salt0» to
-   «salt2999») on each of L1, L2 and BI. An entry whose role says how other big stars deal its word (Preescolar's «Che
-   tĩ», a card of no unit of 2.º grado) gives those counts too, in «counts».other_big_stars, by the big star's session
-   id: asked, in how many of 9000 attempts that big star asks it as a word, counted the same way (its own grade's
-   earlier units lit). Each track is counted in full, in a worker thread of its own, and the three are added: none is
-   taken to deal as another. Each recount must equal the entry's counts, and each count that is not 0 must be written in
-   its «role», as a number of its own («in 4728 of 9000 plays»); the role's other numbers (counts of earlier engines, or
-   of other runs, which it says) are left alone. A change to the engine or the lessons that changes a count changes the
-   record, its counts and its role alike: on a mismatch the recount is printed, to be written there.
+   «salt2999») on each of L1, L2 and BI. An entry whose clip no sound file of 2.º grado has (Preescolar's «Che tĩ»: unit
+   6 never deals its word) gives in «counts».other_big_stars how its own grade's big stars ask it, each that does, by
+   the big star's session id: asked, in how many of 9000 attempts that big star asks it as a word, counted the same way
+   (its grade's earlier units lit); any entry may name other big stars there too. Each track is counted in full, in a
+   worker thread of its own, and the three are added: none is taken to deal as another. Each recount must equal the
+   entry's counts, and each count that is not 0 must be written in its «role», as a number of its own («in 4728 of 9000
+   plays»); the role's other numbers (counts of earlier engines, or of other runs, which it says) are left alone. A
+   change to the engine or the lessons that changes a count changes the record, its counts and its role alike: on a
+   mismatch the recount is printed, to be written there.
    Fails (exit code 1) on any problem. Usage: node tests/test-roles.js */
 const path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
@@ -36,7 +37,7 @@ if (!isMainThread) {
   const Check = new Function(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(html)[1] + '\nreturn Component;')();
   const C = window.tpCourse;
   const F = (x) => C.fold(typeof x === 'string' ? x : x.gn);
-  const { track, salts, words, stars } = workerData;
+  const { track, salts, words, stars, grades } = workerData;
   const index = {};
   words.forEach((w, i) => { (index[F(w)] = index[F(w)] || []).push(i); });
   const count = words.map(() => Object.fromEntries(RHYME.concat(STAR).map((k) => [k, 0])));
@@ -79,11 +80,12 @@ if (!isMainThread) {
     });
     STAR.forEach((k) => bump(sets[k], k));
   }
-  /* the other big stars the entries name: in how many attempts each asks each word, as the unit's own is counted
-     (an attempt's questions are made once, in its first renderVals: questions() keeps them for the attempt; null: no
-     big star has that id) */
+  /* the other big stars: those the entries name, and every big star of the grades given: in how many attempts each
+     asks each word, as the unit's own is counted (an attempt's questions are made once, in its first renderVals:
+     questions() keeps them for the attempt; null: no big star has that id) */
+  const starsOf = Object.fromEntries(grades.map((g) => [g, C.sessions(g).filter((s) => s.kind === 'check').map((s) => s.id)]));
   const other = {};
-  stars.forEach((id) => {
+  [...new Set(stars.concat(...Object.values(starsOf)))].forEach((id) => {
     const s = C.session(id);
     if (!s || s.kind !== 'check') { other[id] = null; return; }
     const upto = C.sessions(s.grade).findIndex((x) => x.id === id);
@@ -99,7 +101,7 @@ if (!isMainThread) {
     other[id] = got;
   });
   window.__tpSalt = '';
-  parentPort.postMessage({ count, other });
+  parentPort.postMessage({ count, other, starsOf });
 } else {
   process.chdir(ROOT);
   const fs = require('fs');
@@ -108,9 +110,17 @@ if (!isMainThread) {
   const words = voice.map((v) => String((v && v.word) || ''));
   const othersOf = (v) => (v && v.counts && v.counts.other_big_stars && typeof v.counts.other_big_stars === 'object' ? v.counts.other_big_stars : {});
   const stars = [...new Set(voice.flatMap((v) => Object.keys(othersOf(v))))];
+  /* the grades of an entry whose clip no sound file of 2.º grado has: unit 6 never deals its word, so its counts must
+     say how its own grades' big stars ask it, each that does */
+  const GRADE = { 'tp-sound-pre.js': 'pre', 'tp-sound-g1.js': 'g1', 'tp-sound-g2.js': 'g2' };
+  const away = (v) => {
+    const g = [...new Set(((v && Array.isArray(v.files) && v.files) || []).map((f) => GRADE[f]).filter(Boolean))];
+    return g.includes('g2') ? [] : g;
+  };
+  const grades = [...new Set(voice.flatMap(away))];
   const t0 = Date.now();
   const deal = (track) => new Promise((ok, fail) => {
-    const w = new Worker(__filename, { workerData: { track, salts: SALTS, words, stars } });
+    const w = new Worker(__filename, { workerData: { track, salts: SALTS, words, stars, grades } });
     w.on('message', ok);
     w.on('error', fail);
     w.on('exit', (code) => { if (code) fail(new Error('the count of ' + track + ' stopped (exit code ' + code + ')')); });
@@ -125,10 +135,17 @@ if (!isMainThread) {
         big_star: Object.fromEntries(STAR.map((k) => [k, per.reduce((s, p) => s + p.count[i][k], 0)])),
       };
       const named = Object.keys(othersOf(v));
-      named.forEach((id) => {
+      const home = away(v);
+      const asks = (id) => per.reduce((s, p) => s + (p.other[id] ? p.other[id][i].asked : 0), 0);
+      const want = home.flatMap((g) => per[0].starsOf[g] || []).filter((id) => asks(id) > 0);
+      [...new Set(named.concat(want))].forEach((id) => {
         if (!got.other_big_stars) got.other_big_stars = {};
         got.other_big_stars[id] = per[0].other[id] && Object.fromEntries(OTHER.map((k) => [k, per.reduce((s, p) => s + p.other[id][i][k], 0)]));
       });
+      if (home.length && JSON.stringify(named.slice().sort()) !== JSON.stringify(want.slice().sort())) {
+        problems.push(at + ': its clip is in no sound file of 2.º grado, so «counts».other_big_stars must give each big star of ' +
+          home.join(', ') + ' that asks it (' + (want.join(', ') || 'none') + '), not ' + (named.join(', ') || 'none') + '; the engine deals ' + JSON.stringify(got));
+      }
       const c = v && v.counts;
       const has = c && typeof c === 'object' && c.rhyme_game && c.big_star;
       if (!has || JSON.stringify(Object.keys(c)) !== JSON.stringify(['rhyme_game', 'big_star'].concat(named.length ? ['other_big_stars'] : [])) ||
