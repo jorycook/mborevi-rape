@@ -88,7 +88,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 </sc-if>
 <sc-if value="{{ c.showWord }}" hint-placeholder-val="{{ false }}">
-<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ c.size }}; line-height: 1.1; text-align: center; overflow-wrap: anywhere">{{ c.gn }}</div>
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ c.size }}; line-height: 1.1; text-align: center; overflow-wrap: normal; word-break: normal">{{ c.gn }}</div>
 </sc-if>
 <sc-if value="{{ c.showSound }}" hint-placeholder-val="{{ false }}">
 <div aria-hidden="true" style="width: 76px; height: 76px; box-sizing: border-box; border-radius: 38px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center">
@@ -142,12 +142,20 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    way after a miss. By ear (Preescolar, and 1.º grado with Guarani as the second language), when two or more of
    tonight's words can be heard, a pair is a sound star and its picture: a sound star says its word as it turns (a
    picture is silent), and a found pair says it once more with its picture. With fewer words that can be heard, a pair
-   is the same picture twice; a child who reads Guarani matches a picture with its written word. A new game at every
-   play (which three words, where they lie), the same during it. A found pair bounces and chimes and its mark in the
-   header fills; the end card comes once the last pair's word has been said. The line under the cards names what
-   each card shows, for a screen reader too. Where a clip is missing or the voice is off, Mborevi'i shows a sound
-   star's word in his bubble. On its own (silent, the same game every time): 1.º grado, unit 7 (the numbers), night 2,
-   by ear. */
+   is the same picture twice; a child who reads Guarani matches a picture with its written word. A word card writes
+   its word whole: it wraps only at its spaces, never inside a word, and a word too wide for the card is drawn smaller,
+   half a pixel at a time from 26 px down to 12 px, measured in the card's font as each font comes in (wordFit). A new
+   game at every play (which three words, where they lie), the same during it. A found pair bounces and chimes and its
+   mark in the header fills; the end card comes once the last pair's word has been said. The line under the cards
+   names what each card shows, for a screen reader too. Where a clip is missing or the voice is off, Mborevi'i shows a
+   sound star's word in his bubble. On its own (silent, the same game every time): 1.º grado, unit 7 (the numbers),
+   night 2, by ear. */
+/* a word card's word: the size it is drawn at, the smallest (the least the app draws a word a child reads, as the
+   sky's unit names: about 8 px on the smallest phone's screen), and the room it has on its card (the card's 98.7 px
+   inside its border and padding, less 2.7 px for the fonts' rounding) */
+const WORD_PX = 26;
+const WORD_MIN = 12;
+const WORD_W = 96;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -156,10 +164,64 @@ this.timers = [];
 /* mixed into every seed: a new game at every play, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
 this.doneRef = (el) => { this.doneEl = el; };
+/* how many times fonts have come in (the word cards are measured again then) */
+this.fonts = 0;
 }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
-/* the phone's Back on the site (App) asks this screen what its close button would do */
-componentDidMount() { this.onBack(); }
+componentWillUnmount() {
+this.gone = true;
+this.timers.forEach((t) => clearTimeout(t));
+this.offBack();
+const F = typeof document !== 'undefined' && document.fonts;
+if (F && F.removeEventListener) { F.removeEventListener('loadingdone', this.onFonts); if (this.onFace) F.removeEventListener('loading', this.onFace); }
+if (this.ruler && this.ruler.parentNode) this.ruler.parentNode.removeChild(this.ruler);
+}
+/* the phone's Back on the site (App) asks this screen what its close button would do; a font that comes in later
+   draws the word cards anew, measured in it (as each face comes in, as the sky's names and the path's header are) */
+componentDidMount() {
+this.onBack();
+this.onFonts = () => { if (this.gone) return; this.fonts++; if (this.deckVal && this.deckVal.mode === 'word') this.setState({}); };
+const F = typeof document !== 'undefined' && document.fonts;
+if (F && F.addEventListener) {
+const face = (f) => { if (f && f.loaded && f.loaded.then) f.loaded.then(this.onFonts, () => {}); };
+this.onFace = (e) => { ((e && e.fontfaces) || []).forEach(face); };
+F.addEventListener('loading', this.onFace);
+F.addEventListener('loadingdone', this.onFonts);
+if (typeof F.forEach === 'function') F.forEach((f) => { if (f.status === 'loading') face(f); });
+if (F.ready && F.ready.then) F.ready.then(this.onFonts, () => {});
+}
+}
+/* The size a word card draws its word at, in px. It wraps only at its spaces, so its widest word must fit the card
+   (WORD_W): WORD_PX, else half a pixel smaller at a time down to WORD_MIN, never below. Measured in the card's font on
+   a line of its own, outside the screen; where nothing can be measured (no page), as drawn before: from its longest
+   word's letters */
+wordFit(gn) {
+const memo = gn + '|' + this.fonts;
+this.fits = this.fits || {};
+if (this.fits[memo] !== undefined) return this.fits[memo];
+let px;
+try {
+let r = this.ruler;
+if (!r) {
+r = this.ruler = document.createElement('span');
+r.setAttribute('aria-hidden', 'true');
+r.setAttribute('lang', 'gn');
+r.style.cssText = "position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: nowrap; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700";
+}
+if (!r.parentNode) document.body.appendChild(r);
+const words = String(gn).split(/\s+/).filter(Boolean);
+const widest = (s) => { r.style.fontSize = s + 'px'; return words.reduce((m, w) => { r.textContent = w; return Math.max(m, r.getBoundingClientRect().width); }, 0); };
+let w = widest(WORD_PX);
+/* a word measured as nothing is not laid out (a page not drawn): as drawn before */
+if (!(w > 0) && words.length) throw new Error('not measured');
+px = WORD_PX;
+while (px > WORD_MIN && w > WORD_W) { px -= 0.5; w = widest(px); }
+} catch (e) {
+const lw = Math.max.apply(null, String(gn).split(' ').map((t) => window.tpCourse.chars(t).length));
+px = Math.min(WORD_PX, Math.floor(96 / (0.6 * lw)));
+}
+this.fits[memo] = px;
+return px;
+}
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
 componentDidUpdate() {
@@ -254,8 +316,6 @@ const playingI = talk && st.heard >= 0 && deck[st.heard] ? deck[st.heard].i : -1
 const cards = deck.map((c, k) => {
 const got = matched.indexOf(k) >= 0;
 const up = got || open.indexOf(k) >= 0;
-/* sized by its longest word, so a word never breaks inside */
-const lw = Math.max.apply(null, c.w.gn.split(' ').map((t) => C.chars(t).length));
 /* the card turns (a and b take turns, so that each turn starts again; none before its first); a found pair bounces
    once it is face up */
 const t = st.turns[k] || 0;
@@ -269,7 +329,8 @@ showPic: up && c.kind === 'pic',
 showWord: up && c.kind === 'word',
 showSound: up && c.kind === 'sound',
 pic: c.w.pic, gn: c.w.gn,
-size: Math.min(26, Math.floor(96 / (0.6 * lw))) + 'px',
+/* a word card's word, measured to fit its card whole (wordFit); the other cards write no word */
+size: (c.kind === 'word' ? this.wordFit(c.w.gn) : WORD_PX) + 'px',
 bg: got ? '#B8F0E0' : up ? '#FFF7EC' : '#2E2272',
 shadow: got ? '0 4px 0 #3B2418' : up ? '0 3px 0 #3B2418' : '0 3px 0 #120B3B',
 anim: got ? (turn ? turn + ', ' : '') + 'tp-yes 420ms cubic-bezier(.2,.8,.2,1) 240ms' : turn || 'none',
