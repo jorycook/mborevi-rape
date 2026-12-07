@@ -26,7 +26,8 @@
 # --pick DIR2 (a second hearing, in its own process), swap_clips.py project --clips DIR2, merge_review.py
 # DIR2/report.json. With --installed, it measures the installed clip of every key with an end (or of the keys given)
 # instead, firmness included, and writes them all to OUT.json; a clip a listener let into the app (approved on the
-# listening page) is listed, not measured: the listener's mark outranks the recognizer.
+# listening page) is listed, not measured: the listener's mark outranks the recognizer; a key no sound file has a clip
+# of (a held word the game would deal once voiced has its end already) is listed apart, and not counted as a clip.
 # The measures need the models (tools/hf) and the venv; the rule, the rival spellings and the four changes of a wave
 # do not, and tools/audio/test_make_sound.py tests them. OMP_NUM_THREADS=2 on a machine shared with other work: takes
 # are byte for byte make_sound.py's only with as many threads as that run had (two for unit 6's clips).
@@ -367,10 +368,29 @@ def survey(a):
                 print(f"{key} ({', '.join(files)}): {fmt(row)}: {row['rule']}", flush=True)
             out.append(row)
     os.makedirs(os.path.dirname(os.path.abspath(a.installed)), exist_ok=True)
-    json.dump(out, open(a.installed, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    redo = sorted({r['key'] for r in out if r.get('rule', '').startswith('to make again')})
-    print(f"{len(out)} clips of {len(keys)} keys; firm with a smallest margin of +2 or more: "
-          f"{sum(1 for r in out if r.get('rule', '').startswith('firm'))}; to make again: {len(redo)}{': ' + ', '.join(redo) if redo else ''}")
+    with open(a.installed, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print(tally(out, keys))
+
+
+# how --installed's last line names the keys it has no clip of, by the note each has
+APART = {'no sound file has a clip': 'with no clip in any sound file', 'not in the inventory': 'not in the inventory'}
+
+
+def tally(out, keys):
+    """--installed's last line: its clips (one per audio, however many sound files hold it), of how many keys, the keys
+    it has no clip of (a held word that has its end already has none), and the rule's verdicts"""
+    clips = [r for r in out if r['files']]
+    apart = {}
+    for r in out:
+        if not r['files']:
+            apart.setdefault(r['note'], []).append(r['key'])
+    told = '; '.join(f"{len(ks)} {APART[note]}: {', '.join(ks)}" for note, ks in apart.items())
+    redo = sorted({r['key'] for r in clips if r.get('rule', '').startswith('to make again')})
+    firm_ = sum(1 for r in clips if r.get('rule', '').startswith('firm'))
+    return (f"{len(clips)} clip{'' if len(clips) == 1 else 's'} of {len(keys)} key{'' if len(keys) == 1 else 's'}"
+            f"{' (' + told + ')' if told else ''}; firm with a smallest margin of +2 or more: {firm_}; "
+            f"to make again: {len(redo)}{': ' + ', '.join(redo) if redo else ''}")
 
 
 if __name__ == '__main__':

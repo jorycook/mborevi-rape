@@ -14,11 +14,13 @@
 # and that recheck.py reports a clip a listener approved apart and never re-takes it (Approved). And the re-take rule's
 # tools, takes.py and cut.py, in every part that needs no model: take t on make_sound.py's own schedule, the rival
 # spellings like for like, the measures with a stand-in recognizer, the rule and its bar, the chosen take through
-# recheck.py's pick (TakeNumbers, Rivals, Measure, Rule, AsRun); with numpy, the four small changes and a take's own
+# recheck.py's pick, the survey of the installed clips, a key with no clip listed apart (TakeNumbers, Rivals, Measure,
+# Rule, AsRun, Survey); with numpy, the four small changes and a take's own
 # steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and scipy
 # too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
 # Usage: python3 tools/audio/test_make_sound.py
-import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
+import argparse, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -1572,6 +1574,56 @@ class AsRun(unittest.TestCase):
         row = {'take': 14, 'rate': 0.8556, 'seed': 3666904401, 'pause': False, 'phrase': 'avati ha kumanda',
                'cut_from_ms': 0.0, 'cut_to_ms': 649.0, 'take_ms': 1653}
         self.assertEqual(takes.source(row), 'cut from take 14 of «avati ha kumanda» (rate 0.8556, seed 3666904401), to 649.0 ms')
+
+
+class Survey(unittest.TestCase):
+    """takes.py --installed, with stand-ins for the recognizer and its measures: the installed clip of every key with an
+    end, one clip however many sound files hold it; a clip a listener approved is listed, not measured; a held word
+    that has its end already (the deal looks ahead) has no clip in any sound file, and is listed apart, not counted as
+    a clip"""
+    asked = {k: {'grade': 'g2', 'key': k, 'text': k[2:], 'kind': 'word', 'end': k[2:]}
+             for k in ("w:ka'i", 'w:nambi', 'w:che tĩ', 'w:jagua', 'w:tatu')}
+    asked['w:pira'] = {'grade': 'g1', 'key': 'w:pira', 'text': 'pira', 'kind': 'word'}   # no end: not measured
+    files = [('tp-sound-g1.js', "w:ka'i", 'S0FJ', 658), ('tp-sound-g2.js', "w:ka'i", 'S0FJ', 658),
+             ('tp-sound-g2.js', 'w:nambi', 'TkFN', 700), ('tp-sound-g2.js', 'w:che tĩ', 'Q0hF', 900),
+             ('tp-sound-g1.js', 'w:pira', 'UElS', 600)]
+    measured = {"ka'i": (4.77, True), 'nambi': (2.90, False)}   # the smallest margin, firm
+
+    def survey(self, *keys):
+        def measure(ear, data, item):
+            least = self.measured[item['text']][0]
+            return {'heard': item['text'], 'exact': True, 'passes': True, 'first': item['text'][0], 'first_ok': True,
+                    'last': least, 'last_alt': 'x', 'pre': least + 1, 'pre_alt': 'h', 'least': least}
+
+        def firm(ear, data, item, row):
+            return dict(row, firm=self.measured[item['text']][1])
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(takes.recheck, 'inventory', return_value=self.asked), \
+                mock.patch.object(takes.recheck, 'approvals', return_value={('w:che tĩ', 'Q0hF'): '2026-11-30'}), \
+                mock.patch.object(takes.recheck, 'Ear', return_value=None), \
+                mock.patch.object(takes.recheck, 'installed', return_value=self.files), \
+                mock.patch.object(takes, 'measure', measure), mock.patch.object(takes, 'firm', firm), \
+                contextlib.redirect_stdout(io.StringIO()) as said:
+            out = os.path.join(tmp, 'installed.json')
+            takes.survey(argparse.Namespace(key=list(keys), project='project', installed=out))
+            return said.getvalue().splitlines(), read_json(out)
+
+    def test_a_held_word_with_no_clip_is_listed_apart_not_counted_as_a_clip(self):
+        lines, rows = self.survey()
+        self.assertEqual([(r['key'], r['files']) for r in rows],
+                         [('w:che tĩ', ['tp-sound-g2.js']), ('w:jagua', []), ("w:ka'i", ['tp-sound-g1.js', 'tp-sound-g2.js']),
+                          ('w:nambi', ['tp-sound-g2.js']), ('w:tatu', [])])
+        self.assertEqual((rows[0]['approved'], rows[1]['note'], rows[2]['rule'], rows[3]['rule']),
+                         ('2026-11-30', 'no sound file has a clip', 'firm, +2 or more', 'to make again: not firm'))
+        self.assertEqual(lines[-1], '3 clips of 5 keys (2 with no clip in any sound file: w:jagua, w:tatu); firm with a '
+                                    'smallest margin of +2 or more: 1; to make again: 1: w:nambi')
+
+    def test_a_key_asked_for_that_is_not_in_the_inventory(self):
+        lines, rows = self.survey("w:ka'i", 'w:zz')
+        self.assertEqual(rows[1], {'key': 'w:zz', 'files': [], 'note': 'not in the inventory'})
+        self.assertEqual(lines[-1], '1 clip of 2 keys (1 not in the inventory: w:zz); firm with a smallest margin of +2 '
+                                    'or more: 1; to make again: 0')
 
 
 @unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')
