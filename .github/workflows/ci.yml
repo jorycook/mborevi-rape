@@ -1,10 +1,11 @@
 # The checks, on every push (main's too) and every pull request, and on demand: the app's logic in Node (every
 # tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the new
 # screens of 2.º grado's unit 6), the voice check's tests (numpy and scipy installed for those on waves and of the MP3
-# step), then a browser: every voice clip decoded, two nights played through the site's start page (1.º grado's first,
-# and the first of 2.º grado's unit 6), and two passes of tools/render/overflow.js (about half a minute and a minute and
-# a half here): the sky's sheets of units (--words) and the path's header with every unit (--heads). Canvas parity
-# cannot run here (the canvas's runtime is not in the repository).
+# step), then a browser: the share picture (site/og.png) held to what tools/render/site-images.js draws, every voice
+# clip decoded, two nights played through the site's start page (1.º grado's first, and the first of 2.º grado's unit
+# 6), and two passes of tools/render/overflow.js (about three quarters of a minute and a minute and a half here): the
+# sky's sheets of units and the pairs game's word cards (--words), and the path's header with every unit (--heads).
+# Canvas parity cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about twenty minutes),
 # and tools/render/mix-check.js (about half an hour here), in a job of its own. GitHub Pages publishes the site from the
 # branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going
@@ -85,6 +86,14 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
 
+      # site/og.png, the picture a shared link shows, held to what tools/render/site-images.js draws now (a chip or the
+      # Welcome screen changed without the picture drawn again fails), on a server of its own (exits 1 when apart)
+      - name: The share picture is the one site-images.js draws (site-images.js --check)
+        run: |
+          python3 -m http.server 8767 --bind 127.0.0.1 > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8767/index.html > /dev/null && break; sleep 1; done
+          BASE=http://127.0.0.1:8767/ node tools/render/site-images.js --check
+
       - name: Every voice clip decodes
         run: node tests/test-clips.js
 
@@ -95,10 +104,10 @@ jobs:
           SITE=1 node tools/render/walk-site.js | tee walk.log
           if grep -E '^(stopped|pageerror)' walk.log; then echo 'the walk did not get through'; exit 1; fi
 
-      # on the walk's server (8766): every unit's name whole in the sky's sheets, at 12 px or more; the path's header
-      # with each unit, off Mborevi'i, its ring over him, measured again as each font comes in (each exits 1 on a
-      # problem)
-      - name: The sky's sheets of units and the path's headers (tools/render/overflow.js --words, --heads)
+      # on the walk's server (8766): every unit's name whole in the sky's sheets, and every word card the pairs game can
+      # deal whole on its card, each at 12 px or more; the path's header with each unit, off Mborevi'i, its ring over
+      # him, measured again as each font comes in (each exits 1 on a problem)
+      - name: The sky's sheets of units, the pairs game's word cards and the path's headers (tools/render/overflow.js --words, --heads)
         run: |
           node tools/render/overflow.js --words
           node tools/render/overflow.js --heads

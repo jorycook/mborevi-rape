@@ -2,13 +2,18 @@
 // board's drawing (site/icon-*.png), the share image is the Welcome screen beside the app's name (site/og.png).
 // Needs a server on the repository, as the other render tools do; BASE=http://127.0.0.1:8766/ by default.
 // Usage: node tools/render/site-images.js     (then: python3 tools/render/site_icons.py, which rounds and sizes the icons)
-// site-checks.js draws the share image the same way (drawShare) and holds site/og.png to it.
+//        node tools/render/site-images.js --check     (draws the share image and holds site/og.png to it, writing
+//        nothing; exits with code 1 when they are apart: CI runs it on every push, and site-checks.js too)
+// Chromium draws them with its font hinting off (LAUNCH): today's site/og.png is that drawing, byte for byte once
+// site_icons.py has saved it; slight, medium or full hinting moves thousands of its pixels, and a browser's own default
+// need not be the same everywhere.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASE = process.env.BASE || 'http://127.0.0.1:8766/';
 const OUT = path.join(ROOT, 'render', 'site');
+const LAUNCH = { args: ['--font-render-hinting=none'] };
 
 const OG = `<!doctype html>
 <html lang="es">
@@ -80,10 +85,48 @@ async function drawShare(b, base) {
     return await q.screenshot();
   } finally { await ctx.close(); }
 }
-module.exports = { OG, drawShare };
-if (require.main === module) (async () => {
+/* how far two pictures (PNG Buffers) are apart, decoded on a canvas in a page of their own: { w, h, off: the pixels
+   with a channel more than 48 apart, max: the widest gap }, or { size } when their sizes differ */
+async function pixelsApart(b, one, two) {
+  const ctx = await b.newContext(); const p = await ctx.newPage();
+  try {
+    return await p.evaluate(async ([x, y]) => {
+      const load = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('not a picture')); i.src = s; });
+      const [a, c] = await Promise.all([load(x), load(y)]);
+      if (a.width !== c.width || a.height !== c.height) return { size: a.width + '×' + a.height + ' and ' + c.width + '×' + c.height };
+      const px = (img) => { const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0); return g.getImageData(0, 0, cv.width, cv.height).data; };
+      const d1 = px(a), d2 = px(c);
+      let off = 0, max = 0;
+      for (let i = 0; i < d1.length; i += 4) {
+        const d = Math.max(Math.abs(d1[i] - d2[i]), Math.abs(d1[i + 1] - d2[i + 1]), Math.abs(d1[i + 2] - d2[i + 2]));
+        if (d > max) max = d;
+        if (d > 48) off++;
+      }
+      return { w: a.width, h: a.height, off, max };
+    }, ['data:image/png;base64,' + one.toString('base64'), 'data:image/png;base64,' + two.toString('base64')]);
+  } finally { await ctx.close(); }
+}
+/* site/og.png against the share image drawn now (base: the server, as drawShare's), in a Chromium of its own launched
+   as the pictures are drawn (LAUNCH): { ok, detail }. It holds when at most 100 of its 756,000 pixels have a channel
+   more than 48 apart (anti-aliasing); a picture of another size, or one that cannot be drawn, fails */
+async function shareCheck(base, file) {
+  let apart;
+  const b = await chromium.launch(LAUNCH);
+  try { apart = await pixelsApart(b, await drawShare(b, base), fs.readFileSync(file || path.join(ROOT, 'site', 'og.png'))); }
+  catch (e) { apart = { error: String(e && e.message || e).slice(0, 160) }; }
+  finally { await b.close(); }
+  return { ok: !apart.error && !apart.size && apart.off <= 100,
+    detail: apart.error ? 'not drawn: ' + apart.error : apart.size ? 'sizes ' + apart.size : `${apart.off} of ${apart.w * apart.h} pixels more than 48 apart (the widest gap ${apart.max})` };
+}
+module.exports = { OG, LAUNCH, drawShare, pixelsApart, shareCheck };
+if (require.main === module && process.argv.includes('--check')) (async () => {
+  const r = await shareCheck(BASE);
+  console.log((r.ok ? 'ok   ' : 'FAIL ') + 'site/og.png is the share image site-images.js draws now (else draw it again: site-images.js, then site_icons.py, and give og:image a new ?v=) — ' + r.detail);
+  process.exitCode = r.ok ? 0 : 1;
+})().catch((e) => { console.error(e); process.exit(1); });
+else if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const b = await chromium.launch();
+  const b = await chromium.launch(LAUNCH);
   // the icon: the biggest one on the Icon board, drawn square at 400 px and shot at 512 px
   const p = await b.newPage({ viewport: { width: 1120, height: 640 }, deviceScaleFactor: 512 / 400, reducedMotion: 'reduce' });
   await p.goto(BASE + 'runtime/board.html?b=Icon.dc.html');
