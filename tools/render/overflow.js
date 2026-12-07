@@ -18,21 +18,25 @@
 // there reaching him; and, the fonts let in one family at a time, the header measured again as each comes in (each of
 // these also fails the run).
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12 px
-// or more. On every board and screen any pass visits, no word broken inside a line (a run of letters, with ' or ’
-// inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's tongue twister and song, «Ehendu raẽ» rests
-// (aria-disabled, dimmed) while a round is under way, and is live again once it is over.
+// or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game, face
+// up, none broken, none past its card, each at 12 px or more. On every board and screen any pass visits, no word broken
+// inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
+// tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again once
+// it is over.
 // Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a line, a line
 // covered, a word broken, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen
-// not reached, or «Ehendu raẽ» live during a round), a line of the path's header on Mborevi'i, a star or a control.
+// not reached, or «Ehendu raẽ» live during a round), a line of the path's header on Mborevi'i, a star or a control, a
+// word card's word past its card or under 12 px.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --unit6, --ends, --heads
 // or --words runs only that pass: unit 6's screens, the big stars' end cards, the path's headers, the sky's sheets of
-// units (several may be named)
+// units and the pairs game's word cards (several may be named)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const S = require('path').resolve(__dirname, '..', '..');
 const canvas = JSON.parse(fs.readFileSync(S + '/project/canvas.json', 'utf8'));
 const only = process.argv.slice(2).filter((a) => !/^--/.test(a));
-/* only the passes named: --unit6 (unit 6's screens), --ends (the big stars' end cards), --heads (the path's headers) */
+/* only the passes named: --unit6 (unit 6's screens), --ends (the big stars' end cards), --heads (the path's headers),
+   --words (the sky's sheets of units, the pairs game's word cards) */
 const pass = process.argv.slice(2).filter((a) => /^--/.test(a)).map((a) => a.slice(2));
 const SIZES = [[360, 560], [390, 664]];
 /* the screens visited in each window, through the App's own handlers (as a tap would), from 1.º grado with unit 1
@@ -686,6 +690,79 @@ async function sheets(b) {
     await ctx.close();
   }
 }
+/* The pairs game's word cards (a child who reads matches each picture with its written word): every word of every
+   night that has the game on some track (one played by ear keeps its place when the home language changes, and is then
+   read), face up, three games' words at a time as a game deals them (each with its picture), on a reader's night, in
+   the windows of the unit 6 pass (U6SIZES): no word broken inside (WORDS), no text past its card (inside its border),
+   each drawn at 12 px or more; each game kept in render/overflow/ */
+const CARDS = `(() => {
+  const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
+  return [...fr.querySelectorAll('button[aria-label^="Palabra: "]')].map((btn) => {
+    const el = btn.querySelector('div[lang=gn]'); if (!el) return { t: btn.getAttribute('aria-label'), err: 'no word' };
+    const b = btn.getBoundingClientRect(), cs = getComputedStyle(btn);
+    const box = { l: b.left + parseFloat(cs.borderLeftWidth) * s, t: b.top + parseFloat(cs.borderTopWidth) * s, r: b.right - parseFloat(cs.borderRightWidth) * s, b: b.bottom - parseFloat(cs.borderBottomWidth) * s };
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const past = Math.max(0, ...[...rg.getClientRects()].filter((q) => q.width > 0.5).map((q) => Math.max(box.l - q.left, q.right - box.r, box.t - q.top, q.bottom - box.b))) / s;
+    return { t: el.textContent.trim(), px: parseFloat(getComputedStyle(el).fontSize), past: Math.round(past * 10) / 10 };
+  });
+})()`;
+async function pairs(b) {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  for (const [w, h] of U6SIZES) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
+    await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
+    /* a child who reads (2.º grado, Guarani at home), on a night whose third game is the pairs */
+    await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g2', 'L1', C.sessions('g2').findIndex((s) => s.id === 'g2u01n2')); st.home = 'g2'; C.store(st); });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    await p.evaluate(() => { window.__tpSalt = ''; });
+    await app(`a.act.open('g2u01n2', 'pairs');`); await p.waitForTimeout(900);
+    await p.evaluate(() => document.fonts.ready);
+    /* the words, three to a game, each game's pictures different (as deckOf deals them) */
+    const games = await p.evaluate(() => {
+      const C = window.tpCourse, seen = {}, words = [];
+      C.ORDER().forEach((g) => C.sessions(g).forEach((s) => {
+        if (s.kind !== 'night' || !['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf('pairs') >= 0)) return;
+        ((s.data && s.data.words) || []).forEach((x) => { const w = C.word(x); if (!seen[w.gn]) { seen[w.gn] = 1; words.push(w); } });
+      }));
+      const out = [];
+      words.forEach((w) => { const g = out.find((x) => x.length < 3 && !x.some((y) => y.picKey === w.picKey)); if (g) g.push(w); else out.push([w]); });
+      return out.map((g) => g.map((w) => w.gn));
+    });
+    const all = [].concat(...games);
+    let shown = 0, bad = [];
+    for (const [k, game] of games.entries()) {
+      const set = await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; if (!b || !b.deckVal) return false; const C = window.tpCourse; const want = ${JSON.stringify(game)};
+        const words = []; C.ORDER().forEach((g) => C.sessions(g).forEach((s) => ((s.data && s.data.words) || []).forEach((x) => { const w = C.word(x); if (want.indexOf(w.gn) >= 0 && !words.some((y) => y.gn === w.gn)) words.push(w); })));
+        const cards = [].concat.apply([], words.map((w, i) => [{ w, i, kind: 'pic' }, { w, i, kind: 'word' }]));
+        b.deckVal = { mode: 'word', words, cards };
+        b.setState({ open: cards.map((c, i) => i), matched: [], tries: 0, busy: false, last: null, over: false, turns: {}, heard: -1 });
+        return true; })()`);
+      await p.waitForTimeout(150);
+      if (!set) { bad.push('game ' + (k + 1) + ': no pairs game on the screen'); continue; }
+      const cards = await p.evaluate(CARDS);
+      const broken = await p.evaluate(WORDS);
+      const clipped = await p.evaluate(CLIPPED);
+      await p.screenshot({ path: SHOTS + `${w}x${h}-Pairs+words-${k + 1}.png` });
+      shown += cards.length;
+      cards.forEach((c) => { if (c.err) bad.push('«' + c.t + '» ' + c.err); if (c.past > 0.5) bad.push('«' + c.t + '» past its card by ' + c.past + ' px'); if (c.px < 12) bad.push('«' + c.t + '» at ' + c.px + ' px, under 12'); });
+      if (cards.length !== game.length) bad.push('game ' + (k + 1) + ': ' + cards.length + ' word cards face up of ' + game.length);
+      broken.forEach((x) => bad.push('word broken: ' + x));
+      clipped.forEach((x) => bad.push('clipped: ' + x));
+      if (process.env.PAIRS_ALL) console.log(`${w}x${h} the pairs game's word cards, game ${k + 1}: ` + cards.map((c) => c.t + ' ' + c.px + (c.past ? ' (past ' + c.past + ')' : '')).join(', '));
+    }
+    problems += bad.length + errors.length;
+    const sizes = await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; return b && b.wordFit ? ${JSON.stringify(all)}.map((gn) => b.wordFit(gn)) : []; })()`);
+    const small = sizes.length ? Math.min(...sizes) : null;
+    console.log(`${w}x${h} the pairs game's word cards: ${shown} of ${all.length} words face up in ${games.length} games` + (small !== null ? `, drawn at ${small} to ${Math.max(...sizes)} px` : '') +
+      (bad.length ? ' | ' + bad.join(', ') : ', none broken, none past its card, none under 12 px'));
+    if (errors.length) console.log(`${w}x${h} page errors: ${errors.join(' | ')}`);
+    await ctx.close();
+  }
+}
 let problems = 0;
 (async () => {
   const b = await chromium.launch();
@@ -758,7 +835,7 @@ let problems = 0;
   if (!only.length && (!pass.length || pass.includes('unit6'))) await unit6(b);
   if (!only.length && (!pass.length || pass.includes('ends'))) await ends(b);
   if (!only.length && (!pass.length || pass.includes('heads'))) await heads(b);
-  if (!only.length && (!pass.length || pass.includes('words'))) await sheets(b);
+  if (!only.length && (!pass.length || pass.includes('words'))) { await sheets(b); await pairs(b); }
   await b.close();
   console.log(problems ? problems + ' problems' : 'no problems');
   process.exitCode = problems ? 1 : 0;
