@@ -160,6 +160,7 @@ if (why) clips.forEach((c) => {
 /* «Copiar» says what happened, in a polite status beside it (role="status"): «Copiado.» once the clipboard took the
    text or the browser's own copy of the selection worked (document.execCommand('copy') gave true), «No se pudo copiar:
    el texto quedó seleccionado.» when neither did; the box's whole text is left selected either way, and the status goes
+   at the tap (while the clipboard is asked, so that a second «Copiado.» is a change a screen reader says again) and
    when the marks change. Every route is run on the page's own copyExport(), copySaid() and exportBox(), with the page,
    the clipboard and the browser's copy stood in for */
 const COPIED = 'Copiado.', NOT_COPIED = 'No se pudo copiar: el texto quedó seleccionado.';
@@ -193,13 +194,15 @@ const copying = (async () => {
     return Object.assign(fns, { sb, el, box, calls, said: () => sb.document.getElementById('export-said').textContent });
   };
   for (const [name, clip, exec, want] of ROUTES) {
-    let s;
+    let s, asking;
     try {
       s = stage(clip, exec);
       s.el['export-said'] = { id: 'export-said', textContent: COPIED };   // a copy before this one
       s.copyExport();
+      asking = s.said();   // while the clipboard is asked (it answers later)
       for (let i = 0; i < 4; i++) await new Promise((ok) => setImmediate(ok));
     } catch (e) { problems.push('«Copiar», ' + name + ': throws ' + e.message); continue; }
+    if ((clip === 'resolves' || clip === 'rejects') && asking !== '') problems.push('«Copiar», ' + name + ': the status still says «' + asking + '» while the clipboard is asked (it goes at the tap, so that a second «' + COPIED + '» is said again)');
     const got = s.said();
     const viaClip = s.calls.clipboard.length === (clip === 'none' ? 0 : 1) && s.calls.clipboard.every((t) => t === TEXT);
     const viaExec = clip === 'resolves' ? s.calls.exec.length === 0 : s.calls.exec.length === 1 && s.calls.exec[0][0] === 'copy' && s.calls.exec[0][1] === TEXT;

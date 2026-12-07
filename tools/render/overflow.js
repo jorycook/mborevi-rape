@@ -19,7 +19,7 @@
 // these also fails the run).
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12 px
 // or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game, face
-// up, none broken, none past its card, each at 12 px or more. On every board and screen any pass visits, no word broken
+// up (each game's cards its own words), none broken, none past its card, each at 12 px or more. On every board and screen any pass visits, no word broken
 // inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
 // tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again
 // once it is over.
@@ -747,6 +747,7 @@ async function pairs(b) {
     });
     const all = [].concat(...games);
     let shown = 0, bad = [];
+    const drawn = [];
     for (const [k, game] of games.entries()) {
       const set = await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; if (!b || !b.deckVal) return false; const C = window.tpCourse; const want = ${JSON.stringify(game)};
         const words = []; C.ORDER().forEach((g) => C.sessions(g).forEach((s) => ((s.data && s.data.words) || []).forEach((x) => { const w = C.word(x); if (want.indexOf(w.gn) >= 0 && !words.some((y) => y.gn === w.gn)) words.push(w); })));
@@ -761,16 +762,17 @@ async function pairs(b) {
       const clipped = await p.evaluate(CLIPPED);
       await p.screenshot({ path: SHOTS + `${w}x${h}-Pairs+words-${k + 1}.png` });
       shown += cards.length;
+      cards.forEach((c) => { if (c.px > 0) drawn.push(c.px); });
       cards.forEach((c) => { if (c.err) bad.push('«' + c.t + '» ' + c.err); if (c.past > 0.5) bad.push('«' + c.t + '» past its card by ' + c.past + ' px'); if (c.px < 12) bad.push('«' + c.t + '» at ' + c.px + ' px, under 12'); });
-      if (cards.length !== game.length) bad.push('game ' + (k + 1) + ': ' + cards.length + ' word cards face up of ' + game.length);
+      /* the cards measured must be this game's words, not those of a deck the board kept or dealt itself */
+      if (cards.map((c) => c.t).sort().join('|') !== game.slice().sort().join('|')) bad.push('game ' + (k + 1) + ': the word cards face up are «' + cards.map((c) => c.t).join(', ') + '», not «' + game.join(', ') + '»');
       broken.forEach((x) => bad.push('word broken: ' + x));
       clipped.forEach((x) => bad.push('clipped: ' + x));
       if (process.env.PAIRS_ALL) console.log(`${w}x${h} the pairs game's word cards, game ${k + 1}: ` + cards.map((c) => c.t + ' ' + c.px + (c.past ? ' (past ' + c.past + ')' : '')).join(', '));
     }
     problems += bad.length + errors.length;
-    const sizes = await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; return b && b.wordFit ? ${JSON.stringify(all)}.map((gn) => b.wordFit(gn)) : []; })()`);
-    const small = sizes.length ? Math.min(...sizes) : null;
-    console.log(`${w}x${h} the pairs game's word cards: ${shown} of ${all.length} words face up in ${games.length} games` + (small !== null ? `, drawn at ${small} to ${Math.max(...sizes)} px` : '') +
+    /* the sizes the cards were drawn at, as measured on the screen (not as the board works them out) */
+    console.log(`${w}x${h} the pairs game's word cards: ${shown} of ${all.length} words face up in ${games.length} games` + (drawn.length ? `, drawn at ${Math.min(...drawn)} to ${Math.max(...drawn)} px` : '') +
       (bad.length ? ' | ' + bad.join(', ') : ', none broken, none past its card, none under 12 px'));
     if (errors.length) console.log(`${w}x${h} page errors: ${errors.join(' | ')}`);
     await ctx.close();

@@ -478,10 +478,11 @@ unit's name whole (it wraps only at its spaces, and a word wider than its star d
 a time from 13 px down to 12 px, never below; a word still wider at 12 px widens the name, up to 80 px), measured
 again as each font comes in; the path measures its header again as each font face comes in and when the header's box
 changes size, and its title again at the size it draws it at, a quarter pixel smaller at a time until its one line
-fits (never under 18 px), as a hinted font's line does not follow its size in proportion (held with a stand-in ruler
-whose line is 6 px wider than in proportion between 19 and 28 px); the pairs game writes a word card's word whole (it
-wraps only at its spaces, at 26 px, or half a pixel smaller at a time until its widest word fits the card, never under
-12 px), measured in the card's own font and again as each font comes in.
+fits (never under 18 px) and is 1 px narrower than the header, as a hinted font's line does not follow its size in
+proportion (held with a stand-in ruler whose lines are 6 px, or 4.6 px, wider than in proportion between 19 and 28 px);
+the pairs game writes a word card's word whole (it wraps only at its spaces, at 26 px, or half a pixel smaller at a
+time until its widest word fits the card, never under 12 px), measured in the card's own font and again as each font
+comes in.
 
 ```bash
 node tests/test-mix.js
@@ -720,7 +721,10 @@ the nasal one dropped: óga is heard «oga»), and its `firm` names each change 
 word and its rivals: so an entry put back to a clip that was not firm (Jajotopáta's entry of 87d1604, heard «jajotopãta»
 with 30 ms more silence before it) fails it. «Che tĩ», which a listener let in, is the exception, and its entry says so.
 And the app's entry on the page says after its gloss what the entry's `page_note` says, word for word: a cut names the
-phrase its `made` gives it is cut from, and «la de antes» is said only of one clip replaced.
+phrase its `made` gives it is cut from, and «la de antes» is said only of one clip replaced. The margins an entry's
+prose gives are its own: «the largest smallest margin» in `made` is the least of its `margins` and `pre`, and each
+margin `found` gives of the clip it replaced is that clip's in `before` (the margins themselves are the recognizer's,
+which `takes.py --installed` measures again).
 
 ```bash
 node tests/test-roles.js
@@ -751,8 +755,8 @@ and every held clip's line must say why. It also holds the marks' export at the 
 box with every mark as one JSON array (`{id, data: {verdict, note, grade, key, text, at}}`, by id), «Copiar», and «No
 hay marcas.» with none; and the page writes nothing but a mark. «Copiar» says beside it what happened, on every route a
 browser may take: «Copiado.» when the clipboard took the text or the browser's own copy of the selection worked, «No se
-pudo copiar: el texto quedó seleccionado.» when neither did; the text stays selected either way, and the line goes when
-the marks change.
+pudo copiar: el texto quedó seleccionado.» when neither did; the text stays selected either way, and the line goes at
+each tap (so that a second «Copiado.» is said again) and when the marks change.
 
 ```bash
 node tests/test-clips.js
@@ -770,7 +774,7 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 130 tests
+the song, the first game on the poem's night and the big star), the voice check's 131 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
 its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
 that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
@@ -841,13 +845,13 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   clipped, a tap area under 64 px, a star on a line, a line covered, a word broken, text too small, a line on too many
   rows, «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a control, a title on two lines or under
   18 px, the title's ring drawn under him or a tap there not reaching him, a header's measure kept stale as a font comes
-  in, a word card's word past its card or under 12 px, a screen or an end card it cannot reach, or an error the page
-  throws in those last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs only that pass: unit 6's screens,
-  the big stars' end cards, the path's headers, or the sky's sheets of units and the pairs game's word cards. CI runs
-  `--words` and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with
-  `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the run, with exit code 2).
-  Where fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner draws text as
-  `medium` or `full` do here (headless Chromium hints in full unless told otherwise), so
+  in, a word card's word past its card or under 12 px, a game's cards face up not its words, a screen or an end card it
+  cannot reach, or an error the page throws in those last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs
+  only that pass: unit 6's screens, the big stars' end cards, the path's headers, or the sky's sheets of units and the
+  pairs game's word cards. CI runs `--words` and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full`
+  launches its Chromium with `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the
+  run, with exit code 2). Where fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner
+  draws text as `medium` or `full` do here (headless Chromium hints in full unless told otherwise), so
   `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from
@@ -928,7 +932,7 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (130 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (131 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them, the takes of `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`,
 `merge_review.py` and `build_review.py` give them, its words for the clips the app had, and the note after a new clip's
@@ -939,10 +943,11 @@ in every part that needs no model: the take numbers, the rival spellings, the ru
 largest smallest margin (never the first over the bar), the chosen take as a run's report, which
 `recheck.py --run --pick` installs, the measures, firmness and the survey of the installed clips with stand-ins for the
 recognizer (one hears each of the four small changes as it is set: a clip heard otherwise under any one of them is not
-firm), what the check reads as the text never a rival of it (óga heard «oga»), a clip measured over rival texts
-(`--against`), and the folders `takes.py` and `cut.py` write into, made when they are not there; with numpy, the four
-small changes and a cut on sample arrays, and with ffmpeg's LAME and scipy, the MP3 step, each skipped where its library
-is missing: 8 tests without numpy, 1 without scipy or ffmpeg's LAME):
+firm), what the check reads as the text never a rival of it (óga heard «oga») and what it passes with a letter wrong
+always one, a clip measured over rival texts (`--against`, a change it passes with a letter wrong not heard exactly),
+and the folders `takes.py` and `cut.py` write into, made when they are not there; with numpy, the four small changes and
+a cut on sample arrays, and with ffmpeg's LAME and scipy, the MP3 step, each skipped where its library is missing: 8
+tests without numpy, 1 without scipy or ffmpeg's LAME):
 
 ```bash
 python3 tools/audio/test_make_sound.py

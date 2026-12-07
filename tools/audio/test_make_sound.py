@@ -1764,6 +1764,12 @@ class Firm(unittest.TestCase):
         r = takes.measure(FakeEar('mbaracaya', 'm', {'mbarakaja': -12.0, 'mbaracaya': -10.0}), b'mp3', mk)
         self.assertFalse(r['exact'])
         self.assertEqual((r['last'], r['last_alt']), (-2.0, 'mbaracaya'))
+        # and so is what the judge passes with a letter counted wrong: «Oĩ peteĩ ype,» heard «oĩ pateĩ ype» (it passes,
+        # its score above 0, so not exactly) has it as a rival, by its score, not by the judge's verdict
+        line = {'grade': 'g2', 'key': 'w:oĩ peteĩ ype', 'text': 'Oĩ peteĩ ype,', 'kind': 'line', 'end': 'ype'}
+        r = takes.measure(FakeEar('oĩ pateĩ ype', 'o', {'oĩ peteĩ ype': -12.0, 'oĩ pateĩ ype': -10.0}), b'mp3', line)
+        self.assertEqual((r['exact'], r['passes']), (False, True))
+        self.assertEqual((r['last'], r['last_alt']), (-2.0, 'oĩ pateĩ ype'))
 
 
 class Folders(unittest.TestCase):
@@ -1850,6 +1856,15 @@ class Against(unittest.TestCase):
             r = takes.against(ear, b'mp3', self.item, ['oĩ peteĩ hype'])
         self.assertEqual([(c['heard'], c['exact']) for c in r['changes']][0], ('oĩ peteĩ hype', False))
         self.assertEqual(r['least'], {'oĩ peteĩ hype': [-2.0, takes.CHANGES[0]]})
+
+    def test_a_change_the_judge_passes_with_a_letter_wrong_is_not_heard_exactly(self):
+        # heard «oĩ pateĩ ype» with its peak at 0.7: the judge passes it (its end right), but a letter came back wrong
+        under = dict(self.under(0, 0, 0, 0), **{takes.CHANGES[1]: ('oĩ pateĩ ype', {'oĩ peteĩ ype': -10.0, 'oĩ peteĩ hype': -15.62})})
+        ear = ChangingEar('oĩ peteĩ ype', 'o', self.base, under)
+        with changes_stood_in():
+            r = takes.against(ear, b'mp3', self.item, ['oĩ peteĩ hype'])
+        self.assertEqual((r['heard'], r['exact']), ('oĩ peteĩ ype', True))
+        self.assertEqual([(c['heard'], c['exact']) for c in r['changes']][1], ('oĩ pateĩ ype', False))
 
     def test_the_command_reads_an_installed_clip_or_a_page_entry(self):
         files = [('tp-sound-g2.js', 'w:oĩ peteĩ ype', 'TkVX', 1226), ('tp-sound-g2.js', 'w:ype', 'WVBF', 833)]
