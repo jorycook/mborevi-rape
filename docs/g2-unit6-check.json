@@ -4219,6 +4219,57 @@
     "note": "the clip the app had before (tp-sound-g2.js); from its MP3 it is heard «oĩ peteĩ ype» exactly, but it is not firm: 30 ms more silence before, heard «oĩ peteĩ hype». On the listening page beside the new clip, as an alternate («la toma que la app tenía antes»), with the id it had"
    },
    "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced."
+  },
+  {
+   "date": "2026-12-07",
+   "key": "w:mbarakaja",
+   "id": "c1abc0040",
+   "word": "mbarakaja",
+   "es": "gato",
+   "role": "rhyme word: the rhyme bank's pair (mbyja / mbarakaja), one of a round's two words in 4587 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), and a wrong card beside another pair in 2742. In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is a wrong card of the rhyme question, named aloud, in 1197, a choice of a line question, shown but not named, in 6696, a card beside another such word in 45. Also a word of Preescolar («gato»)",
+   "files": [
+    "tp-sound-g2.js",
+    "tp-sound-pre.js"
+   ],
+   "sha1": "f0e276953f",
+   "ms": 849,
+   "found": "the third round's survey of every installed clip with an end (tools/audio/takes.py --installed, from its MP3, two threads): heard «mbaracaja» exactly, its smallest margin +4.76 (its last syllable over «mbarakaga» +6.47, nothing before over «hmbarakaja» +4.76), but not firm: peak 0.7, heard «mbaracaya»",
+   "made": "made again by the rule (tools/audio/takes.py): takes 1 to 96 of its make_sound.py schedule, each measured from its MP3 (96 takes: 10 heard exactly, 10 with the end and the first sign right, 1 firm), and cut from carrier phrases (tools/audio/cut.py: «mbarakaja ha jagua», «mbarakaja ha mborevi», «Ko'ã mbarakaja», «che mbarakaja», takes 1 to 24 each: 96 takes, 27 heard with the word as a word and cut, 21 cuts heard exactly, 21 with the end and the first sign right, 12 firm). The clip is cut from take 21 of «Ko'ã mbarakaja» (rate 0.9752, seed 2447619363), from 373.0 ms, the firm candidate with the largest smallest margin (+6.54); the clip it replaced was not firm, so the bar was +2.00 (firmness the gain). It was heard again in a process of its own (recheck.py --run --pick, two threads) and installed by swap_clips.py and merge_review.py.",
+   "heard": "mbarakaja",
+   "margins": {
+    "mbarakaga": 6.56,
+    "mbarakaha": 7.21,
+    "mbarakaa": 8.08,
+    "mbarakara": 8.5,
+    "mbarakala": 8.57,
+    "mbaraka'a": 8.87,
+    "mbarakaña": 9.14,
+    "mbarakaba": 9.89
+   },
+   "first": "m",
+   "pre": {
+    "hmbarakaja": 6.54
+   },
+   "passes": [
+    "its own measure (takes.py), from its MP3: «mbarakaja», judge passes with end mbarakaja, score 0",
+    "recheck.py --run --pick (two threads): «mbarakaja», ok True",
+    "recheck.py --run (one thread): «mbarakaja», ok True"
+   ],
+   "firm": "from its MP3, decoded, changed and encoded again (takes.py's four small changes): 30 ms more silence before: «mbarakaja» (last syllable +5.32, nothing before +5.98); peak 0.7: «mbarakaja» (last syllable +5.59, nothing before +6.33); MP3 encoded twice: «mbarakaja» (last syllable +4.91, nothing before +6.28); MP3 at 64 kbps: «mbarakaja» (last syllable +5.81, nothing before +6.35)",
+   "pair": "mbyja / mbarakaja: kept",
+   "before": {
+    "heard": "mbaracaja",
+    "margins": {
+     "mbarakaga": 6.47,
+     "hmbarakaja": 4.76
+    },
+    "sha1": "d4e703af3e",
+    "ms": 923,
+    "page": "w:mbarakaja#antes",
+    "id": "c334193c8",
+    "note": "the clip the app had before (tp-sound-g2.js, tp-sound-pre.js); from its MP3 it is heard «mbaracaja» exactly, but it is not firm: peak 0.7, heard «mbaracaya». On the listening page beside the new clip, as an alternate («la toma que la app tenía antes»), with the id it had"
+   },
+   "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced."
   }
  ]
 }

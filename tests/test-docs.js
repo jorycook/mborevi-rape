@@ -50,7 +50,7 @@ const crc = (s) => 'c' + (zlib.crc32(Buffer.from(s, 'utf8')) >>> 0).toString(16)
 const audioId = (key, b64) => crc(key + '#' + sha(b64).slice(0, 10));
 const page = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
 /* the clips made or replaced for unit 6 after its Guarani was settled, and the one a listener let in: each is recorded */
-const INSTALLED = ["w:sa'yju", 'w:apyka', 'w:avati', 'w:jajotopáta', "w:ka'i", 'w:che tĩ', 'w:oĩ peteĩ ype'];
+const INSTALLED = ["w:sa'yju", 'w:apyka', 'w:avati', 'w:jajotopáta', "w:ka'i", 'w:che tĩ', 'w:oĩ peteĩ ype', 'w:mbarakaja'];
 /* what the listening page says, after its gloss, of a clip the app had before (tools/audio/review.py's WAS and name_old) */
 const ORDINALS = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
 const WAS_APP = new RegExp('^(la toma que la app tenía antes|la (' + ORDINALS.join('|') + ') toma que tuvo la app|la toma \\d+\\.ª que tuvo la app)$');
