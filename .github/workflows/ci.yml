@@ -1,10 +1,14 @@
 # The checks, on every push (main's too) and every pull request, and on demand: the app's logic in Node (every
 # tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the new
-# screens of 2.º grado's unit 6), the voice check's tests, then a browser: every voice clip decoded, and two nights
-# played through the site's start page (1.º grado's first, and the first of 2.º grado's unit 6). Canvas parity cannot
-# run here (the canvas's runtime is not in the repository). tools/render/site-checks.js (about twenty minutes) runs on
-# demand: Actions, «CI», «Run workflow», with it ticked. GitHub Pages publishes the site from the branch itself («Deploy
-# from a branch»), not from this workflow, so a check that fails never keeps the site from going live.
+# screens of 2.º grado's unit 6), the voice check's tests, then a browser: every voice clip decoded, two nights
+# played through the site's start page (1.º grado's first, and the first of 2.º grado's unit 6), and two passes of
+# tools/render/overflow.js (about half a minute and a minute and a half here): the sky's sheets of units (--words) and
+# the path's header with every unit (--heads). Canvas parity cannot run here (the canvas's runtime is not in the
+# repository).
+# On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about twenty minutes),
+# and tools/render/mix-check.js (about half an hour here), in a job of its own. GitHub Pages publishes the site from the
+# branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going
+# live.
 name: CI
 
 on:
@@ -14,6 +18,10 @@ on:
     inputs:
       site_checks:
         description: Also run tools/render/site-checks.js (about twenty minutes)
+        type: boolean
+        default: false
+      mix_check:
+        description: Also run tools/render/mix-check.js, main's files mixed with these (about half an hour)
         type: boolean
         default: false
 
@@ -31,15 +39,15 @@ jobs:
         shell: bash
     steps:
       # the whole history: site-checks.js reads the lessons as they were before the alphabet unit moved (check 14)
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
@@ -82,6 +90,42 @@ jobs:
           SITE=1 node tools/render/walk-site.js | tee walk.log
           if grep -E '^(stopped|pageerror)' walk.log; then echo 'the walk did not get through'; exit 1; fi
 
+      # on the walk's server (8766): every unit's name whole in the sky's sheets, at 12 px or more; the path's header
+      # with each unit, off Mborevi'i, its ring over him, measured again as each font comes in (each exits 1 on a
+      # problem)
+      - name: The sky's sheets of units and the path's headers (tools/render/overflow.js --words, --heads)
+        run: |
+          node tools/render/overflow.js --words
+          node tools/render/overflow.js --heads
+
       - name: What the site adds (tools/render/site-checks.js)
         if: ${{ inputs.site_checks }}
         run: node tools/render/site-checks.js
+
+  # main's files and these mixed on a returning child's phone (tools/render/mix-check.js serves both on a server of its
+  # own); main is the version the phone has: a branch's checkout has main only as origin/main, so it is named main here
+  mix:
+    if: ${{ inputs.mix_check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: A browser (Playwright's Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Old and new files mixed (tools/render/mix-check.js)
+        run: |
+          git rev-parse --verify --quiet main > /dev/null || git branch main origin/main
+          node tools/render/mix-check.js
