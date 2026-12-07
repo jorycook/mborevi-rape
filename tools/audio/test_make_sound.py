@@ -18,7 +18,8 @@
 # Rule, AsRun, Survey); firmness, with a stand-in that hears each of the four small changes as set (heard exactly under
 # every one, the least of their margins), the candidate with the largest smallest margin, never the first over the bar,
 # and what the check reads as the text never its rival (Firm); the folders a search writes into made when they are not
-# there (Folders); with numpy, the four small changes and a take's own
+# there (Folders); a clip measured over rival texts given on the command line, from its MP3 and under the four changes,
+# an installed clip or a listening page entry (Against); with numpy, the four small changes and a take's own
 # steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and scipy
 # too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
 # Usage: python3 tools/audio/test_make_sound.py
@@ -1782,6 +1783,71 @@ class Folders(unittest.TestCase):
             self.main(cut, "ka'i", '--phrase', "ka'i ha mbarakaja", '--take', '2', '--to', '400', '--out', out)
         self.assertEqual([(r['take'], r['phrase'], r['cut_to_ms']) for r in self.lines(out)], [(2, "ka'i ha mbarakaja", 400.0)])
 
+
+class Against(unittest.TestCase):
+    """takes.py KEY --against TEXT …: a clip, installed or a listening page entry (KEY#antes…), measured from its MP3
+    over rival texts given on the command line, each spelled as the check reads a text (like for like: the user gives
+    them with the text's marks), and under each of the four small changes, with a stand-in recognizer"""
+    item = {'grade': 'g2', 'key': 'w:oĩ peteĩ ype', 'text': 'Oĩ peteĩ ype,', 'kind': 'line', 'end': 'ype'}
+    base = {'oĩ peteĩ ype': -10.0, 'oĩ peteĩ hype': -15.62, 'oĩ peteĩ vype': -14.23}
+
+    def under(self, *shifts):
+        return {c: ('oĩ peteĩ ype', {'oĩ peteĩ ype': -10.0, 'oĩ peteĩ hype': -15.62 + d, 'oĩ peteĩ vype': -14.23 - d})
+                for c, d in zip(takes.CHANGES, shifts)}
+
+    def test_over_rival_texts_from_its_mp3_and_under_the_four_changes(self):
+        ear = ChangingEar('oĩ peteĩ ype', 'o', self.base, self.under(0.5, -0.25, 0.0, 1.0))
+        with changes_stood_in():
+            r = takes.against(ear, b'mp3', self.item, ['Oĩ peteĩ hype,', 'oĩ peteĩ vype'])
+        self.assertEqual((r['heard'], r['exact']), ('oĩ peteĩ ype', True))
+        self.assertEqual(r['margins'], {'oĩ peteĩ hype': 5.62, 'oĩ peteĩ vype': 4.23})
+        self.assertEqual([(c['change'], c['exact']) for c in r['changes']], [(c, True) for c in takes.CHANGES])
+        self.assertEqual([c['margins']['oĩ peteĩ hype'] for c in r['changes']], [5.12, 5.87, 5.62, 4.62])
+        self.assertEqual(r['least'], {'oĩ peteĩ hype': [4.62, takes.CHANGES[3]], 'oĩ peteĩ vype': [3.98, takes.CHANGES[1]]})
+
+    def test_a_change_heard_otherwise_says_so(self):
+        under = dict(self.under(0, 0, 0, 0), **{takes.CHANGES[0]: ('oĩ peteĩ hype', {'oĩ peteĩ ype': -12.0, 'oĩ peteĩ hype': -10.0})})
+        ear = ChangingEar('oĩ peteĩ ype', 'o', self.base, under)
+        with changes_stood_in():
+            r = takes.against(ear, b'mp3', self.item, ['oĩ peteĩ hype'])
+        self.assertEqual([(c['heard'], c['exact']) for c in r['changes']][0], ('oĩ peteĩ hype', False))
+        self.assertEqual(r['least'], {'oĩ peteĩ hype': [-2.0, takes.CHANGES[0]]})
+
+    def test_the_command_reads_an_installed_clip_or_a_page_entry(self):
+        files = [('tp-sound-g2.js', 'w:oĩ peteĩ ype', 'TkVX', 1226), ('tp-sound-g2.js', 'w:ype', 'WVBF', 833)]
+        with tempfile.TemporaryDirectory() as tmp:
+            page = os.path.join(tmp, 'clips.json')
+            write(page, json.dumps([entry('w:oĩ peteĩ ype', 'app', 'TkVX', text='Oĩ peteĩ ype,'),
+                                    dict(entry('w:oĩ peteĩ ype#antes', 'alt', 'T0xE', text='Oĩ peteĩ ype,'), id='c0eca348b')], ensure_ascii=False))
+            out = os.path.join(tmp, 'new', 'ype.jsonl')
+
+            def run(key, *more):
+                ear = ChangingEar('oĩ peteĩ ype', 'o', self.base, self.under(0, 0, 0, 0))
+                with mock.patch.object(takes.recheck, 'inventory', return_value={'w:oĩ peteĩ ype': self.item}), \
+                        mock.patch.object(takes.recheck, 'Ear', return_value=ear), \
+                        mock.patch.object(takes.recheck, 'installed', return_value=files), changes_stood_in(), \
+                        mock.patch.object(sys, 'argv', ['takes.py', key, '--against', 'oĩ peteĩ hype', 'oĩ peteĩ vype',
+                                                        '--page', page, '--out', out, *more]), \
+                        contextlib.redirect_stdout(io.StringIO()) as said:
+                    takes.main()
+                return said.getvalue().splitlines()
+
+            said = run('w:oĩ peteĩ ype')
+            self.assertEqual(said[0], "w:oĩ peteĩ ype (tp-sound-g2.js, sha1 " + __import__('hashlib').sha1(b'TkVX').hexdigest()[:10]
+                             + "): heard 'oĩ peteĩ ype' exactly from its MP3: over «oĩ peteĩ hype» +5.62, over «oĩ peteĩ vype» +4.23")
+            self.assertEqual(said[-1], '  the least under the four changes: over «oĩ peteĩ hype» +5.62 (30 ms more silence before), '
+                                       'over «oĩ peteĩ vype» +4.23 (30 ms more silence before)')
+            self.assertEqual(len(said), 6)
+            said = run('w:oĩ peteĩ ype#antes')
+            self.assertTrue(said[0].startswith("w:oĩ peteĩ ype#antes (the listening page's entry c0eca348b, sha1 "), said[0])
+            with open(out, encoding='utf-8') as f:
+                rows = [json.loads(x) for x in f]
+            self.assertEqual([(r['key'], r['sha1'], r['margins']['oĩ peteĩ hype']) for r in rows],
+                             [('w:oĩ peteĩ ype', __import__('hashlib').sha1(b'TkVX').hexdigest()[:10], 5.62),
+                              ('w:oĩ peteĩ ype#antes', __import__('hashlib').sha1(b'T0xE').hexdigest()[:10], 5.62)])
+            with self.assertRaises(SystemExit):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    run('w:oĩ peteĩ ype', '--takes', '1-2')
 
 
 @unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')
