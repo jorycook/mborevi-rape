@@ -129,8 +129,8 @@ if (why) clips.forEach((c) => {
     if (copy !== 'Copiar') problems.push('the export has no «Copiar» button: «' + copy + '»');
   }
   let listed = null, exportText = null;
-  const src2 = [decl('function listed(snapDocs) {'), decl('function exportText(list) {')];
-  if (!src2[0] || !src2[1]) problems.push('voces.html has no listed(snapDocs) or exportText(list) for the export');
+  const src2 = [decl('function listed(snapDocs) {'), decl('function exportText(all) {')];
+  if (!src2[0] || !src2[1]) problems.push('voces.html has no listed(snapDocs) or exportText(all) for the export');
   else {
     try { ({ listed, exportText } = vm.runInNewContext(src2.join('\n') + '\n({ listed: listed, exportText: exportText });', {})); }
     catch (e) { problems.push('voces.html\'s listed() and exportText() do not run on their own: ' + e.message); }

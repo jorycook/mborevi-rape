@@ -184,7 +184,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
       return { id: d.id, data: { verdict: v.verdict, note: v.note, grade: v.grade, key: v.key, text: v.text, at: v.at } };
     }).sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
   }
-  function exportText(list) { return list.length ? JSON.stringify(list, null, 2) : 'No hay marcas.'; }
+  function exportText(all) { return all.length ? JSON.stringify(all, null, 2) : 'No hay marcas.'; }
   function exportBox() {
     var box = document.getElementById('export-text');
     var text = exportText(docs);
