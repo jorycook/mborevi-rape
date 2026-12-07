@@ -4,17 +4,19 @@
 // Usage: node tools/render/site-images.js     (then: python3 tools/render/site_icons.py, which rounds and sizes the icons)
 //        node tools/render/site-images.js --check     (draws the share image and holds site/og.png to it, writing
 //        nothing; exits with code 1 when they are apart: CI runs it on every push, and site-checks.js too)
-// Chromium draws them with its font hinting off (LAUNCH): today's site/og.png is that drawing, byte for byte once
-// site_icons.py has saved it. Slight, medium or full hinting moves thousands of its pixels, and headless Chromium hints
-// in full unless told otherwise, as on GitHub's runner (15,566 pixels more than 48 apart, where --check allows 100); a
-// Playwright browser started by a launcher script that passes none draws the same with LAUNCH or without it.
+// Chromium draws them with its font hinting off and its text in greys, with no colour fringes (LAUNCH): today's
+// site/og.png is that drawing, byte for byte once site_icons.py has saved it. Unless told otherwise, headless Chromium
+// hints in full (15,566 pixels more than 48 apart, where --check allows 100; slight or medium hinting, thousands), and
+// it draws colour fringes where the system's fonts are set up for them, as Ubuntu's own are on GitHub's runner
+// (fontconfig's 10-sub-pixel-rgb.conf: 4,676 apart with the hinting off). LAUNCH passes the three switches that the
+// launcher script of the Playwright browser here passes, so that browser draws the same with LAUNCH or without it.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASE = process.env.BASE || 'http://127.0.0.1:8766/';
 const OUT = path.join(ROOT, 'render', 'site');
-const LAUNCH = { args: ['--font-render-hinting=none'] };
+const LAUNCH = { args: ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb'] };
 
 const OG = `<!doctype html>
 <html lang="es">

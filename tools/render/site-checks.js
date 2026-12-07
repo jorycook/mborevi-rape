@@ -412,8 +412,8 @@ async function pagesLike() {
   //    each new picture: a messaging app keeps a link's picture by its address. And site/og.png is the picture
   //    site-images.js draws now, pixel for pixel but for anti-aliasing (at most 100 of its 756,000 pixels with a
   //    channel more than 48 apart): a chip changed, or the Welcome screen, without the picture drawn again fails.
-  //    That comparison is site-images.js's own (shareCheck, its font hinting pinned), which CI also runs on every push
-  //    (site-images.js --check)
+  //    That comparison is site-images.js's own (shareCheck, drawn as its LAUNCH pins it: no hinting, no colour
+  //    fringes), which CI also runs on every push (site-images.js --check)
   {
     const ctx = await b.newContext(); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' });

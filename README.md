@@ -272,10 +272,13 @@ What the site adds to the boards:
   by its address. `site-checks.js` checks both, and that `site/og.png` is the picture `site-images.js` draws now,
   pixel for pixel but for anti-aliasing: a chip changed, or the Welcome screen, needs the picture drawn again, at a new
   address. `node tools/render/site-images.js --check` makes that comparison alone (in about two seconds, writing
-  nothing), and CI makes it on every push. `site-images.js` draws, and checks, in Chromium with its font hinting off
-  (`--font-render-hinting=none`), which draws today's `site/og.png` byte for byte once `site_icons.py` has saved it;
-  headless Chromium hints in full unless told otherwise, as on GitHub's runner, and that moves 15,566 of its 756,000
-  pixels, where the check allows 100 (slight or medium hinting, thousands).
+  nothing), and CI makes it on every push. `site-images.js` draws, and checks, in Chromium with its font hinting off and
+  its text in greys, with no colour fringes (`--font-render-hinting=none`, `--disable-lcd-text` and
+  `--force-color-profile=srgb`, the switches the launcher of the Playwright browser here passes), which draws today's
+  `site/og.png` byte for byte once `site_icons.py` has saved it. Unless told otherwise, headless Chromium hints in full,
+  which moves 15,566 of the picture's 756,000 pixels, where the check allows 100 (slight or medium hinting, thousands),
+  and it draws colour fringes where the system's fonts are set up for them, as Ubuntu's own are on GitHub's runner
+  (fontconfig's `10-sub-pixel-rgb.conf`): with the hinting off but the fringes on, 4,676 pixels are apart.
 
 Every push to `main` updates the site within a minute or two. To turn the site on, or back on: in the repository's
 Settings, open Pages, choose «Deploy from a branch», then the branch `main` and the folder `/ (root)`, and save.
