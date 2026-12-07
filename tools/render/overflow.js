@@ -21,8 +21,8 @@
 // or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game, face
 // up, none broken, none past its card, each at 12 px or more. On every board and screen any pass visits, no word broken
 // inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
-// tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again once
-// it is over.
+// tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again
+// once it is over.
 // Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a line, a line
 // covered, a word broken, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen
 // not reached, or «Ehendu raẽ» live during a round), a line of the path's header on Mborevi'i, a star or a control, a

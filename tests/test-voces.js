@@ -164,7 +164,8 @@ if (why) clips.forEach((c) => {
    the clipboard and the browser's copy stood in for */
 const COPIED = 'Copiado.', NOT_COPIED = 'No se pudo copiar: el texto quedó seleccionado.';
 const ROUTES = [
-  /* [the route, the clipboard: resolves, rejects, throws at once or none; what execCommand('copy') gives; the status] */
+  /* [the route; the clipboard: resolves, rejects, throws at once or none; what execCommand('copy') gives; the
+     status] */
   ['the clipboard copies it', 'resolves', true, COPIED],
   ['the clipboard refuses, the browser\'s copy works', 'rejects', true, COPIED],
   ['the clipboard refuses, the browser\'s copy does not', 'rejects', false, NOT_COPIED],

@@ -261,7 +261,8 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     const pfresh = { fonts: 0 };
     Pairs.prototype.wordFit.call(pfresh, 'aranduka'); measured = 0; pfresh.fonts++; Pairs.prototype.wordFit.call(pfresh, 'aranduka');
     if (!measured) problems.push('Pairs.dc.html: a word card is not measured again once a font comes in (wordFit keeps a measure across fonts)');
-    /* where nothing can be measured (no page, or a page not laid out), as drawn before: from the longest word's letters */
+    /* where nothing can be measured (no page, or a page not laid out), as drawn before: from the longest word's
+       letters */
     const before = [['Maitei', 26], ['aranduka', 20], ['Mymbakuéra', 16], ['Ñañembosarái!', 12]];
     [['no page', { addEventListener() {} }], ['a page not laid out', Object.assign(page(), { createElement: () => ({ style: {}, setAttribute() {}, getBoundingClientRect: () => ({ width: 0 }) }) })]].forEach(([what, doc]) => {
       global.document = doc;
