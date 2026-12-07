@@ -284,7 +284,10 @@ const now = this.asideAt;
 if (now.aside !== was.aside || now.dip !== was.dip) this.setState({ fit: { key, size, aside: now.aside, dip: now.dip } });
 }
 /* the title's size: TITLE_PX, unless its one line at that size is wider than the header; then the size at which it
-   fills the line (less 4 px, for the fonts' rounding), never under TITLE_MIN. Measured on a line of its own, outside the
+   fills the line (less 4 px, for the fonts' rounding), never under TITLE_MIN, measured again at that size and made a
+   quarter pixel smaller at a time while its line is still wider than the header less 1 px: where a system hints its
+   fonts, a line's width does not follow its size in proportion (each letter's width is rounded at each size), and the
+   size worked out from the width at TITLE_PX can still take two lines. Measured on a line of its own, outside the
    screen, in the title's font */
 titleSize(text) {
 const memo = text + '|' + this.fonts;
@@ -300,8 +303,12 @@ r.style.cssText = "position: absolute; left: -9999px; top: 0; visibility: hidden
 }
 if (!r.parentNode) document.body.appendChild(r);
 r.textContent = text;
-const w = r.getBoundingClientRect().width;
-if (w > HEAD_W) v = Math.max(TITLE_MIN, Math.floor(TITLE_PX * (HEAD_W - 4) / w * 4) / 4);
+const at = (px) => { r.style.fontSize = px + 'px'; return r.getBoundingClientRect().width; };
+const w = at(TITLE_PX);
+if (w > HEAD_W) {
+v = Math.max(TITLE_MIN, Math.floor(TITLE_PX * (HEAD_W - 4) / w * 4) / 4);
+while (v > TITLE_MIN && at(v) > HEAD_W - 1) v = Math.max(TITLE_MIN, v - 0.25);
+}
 } catch (e) { v = TITLE_PX; }
 this.titleMemo = { k: memo, v };
 return v;

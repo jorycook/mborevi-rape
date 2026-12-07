@@ -230,6 +230,28 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     const m2 = new Main({});
     m2.titleSize('Purahéi ha kũjererã'); measured = 0; m2.fonts++; m2.titleSize('Purahéi ha kũjererã');
     if (!measured) problems.push('Main.dc.html: the title\'s size is not measured again once a font comes in (titleSize keeps a measure across fonts)');
+    /* the title is measured again at the size it is drawn at: where a system hints its fonts, a line's width does not
+       follow its size in proportion (on GitHub's runner, as with Chromium's --font-render-hinting medium or full, the
+       size worked out from the width at 28 px drew «Ñe'ẽpoty ha maravichu» on two lines). A stand-in ruler: that
+       title 294 px wide at 28 px and in proportion below, but 6 px wider between 19 and 28 px (so the size worked out,
+       19.5 px, gives a line of 210.75 px); another wider than the header at every size; the rest in proportion */
+    {
+      const HEAD = +(/const HEAD_W = (\d+);/.exec(fs.readFileSync('project/Main.dc.html', 'utf8')) || [])[1];
+      const MIN = +(/const TITLE_MIN = (\d+);/.exec(fs.readFileSync('project/Main.dc.html', 'utf8')) || [])[1];
+      const T = 'Ñe\'ẽpoty ha maravichu', LONG = 'Ñe\'ẽjoaju ha ñe\'ẽtéva ha ambue mba\'e';
+      const wide = (t, px) => (t === T ? 294 * px / 28 + (px > 19 && px < 28 ? 6 : 0) : t === LONG ? 20 * px : (W13[t] || 30) * px / 13);
+      global.document = { addEventListener() {}, body: { appendChild(el) { el.parentNode = this; }, removeChild(el) { el.parentNode = null; } },
+        createElement: () => { const el = { style: {}, textContent: '', parentNode: null, setAttribute() {},
+          getBoundingClientRect() { return { width: wide(el.textContent, parseFloat(el.style.fontSize || (/font-size:\s*([\d.]+)px/.exec(el.style.cssText || '') || [])[1])) }; } }; return el; } };
+      const size = (t) => { try { return new Main({}).titleSize(t); } catch (e) { return 'throws ' + e.message; } };
+      const v = size(T);
+      if (!(v >= MIN) || wide(T, v) > HEAD - 1 || (v + 0.25 <= 28 && wide(T, v + 0.25) <= HEAD - 1))
+        problems.push('Main.dc.html: a title whose line does not follow its size in proportion (a hinted font) is drawn at ' + v + ' px, ' + (typeof v === 'number' ? wide(T, v).toFixed(1) : '?') + ' px wide in a header of ' + HEAD + ' px: not the largest quarter pixel at which its one line fits (less 1 px), 19.25 px');
+      const p = size('Larguísimapalabra');
+      if (p !== 22.25) problems.push('Main.dc.html: a title whose line follows its size in proportion is drawn at ' + p + ' px, not 22.25 px (its size worked out from the width at 28 px)');
+      if (size('Maitei') !== 28) problems.push('Main.dc.html: a title that fits at 28 px is drawn at ' + size('Maitei') + ' px');
+      if (size(LONG) !== MIN) problems.push('Main.dc.html: a title wider than the header at every size is drawn at ' + size(LONG) + ' px, not at TITLE_MIN (' + MIN + ' px)');
+    }
     global.getComputedStyle = () => ({});
     let asides = 0;
     const m3 = new Main({});
