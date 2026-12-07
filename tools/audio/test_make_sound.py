@@ -17,7 +17,8 @@
 # recheck.py's pick, the survey of the installed clips, a key with no clip listed apart (TakeNumbers, Rivals, Measure,
 # Rule, AsRun, Survey); firmness, with a stand-in that hears each of the four small changes as set (heard exactly under
 # every one, the least of their margins), the candidate with the largest smallest margin, never the first over the bar,
-# and what the check reads as the text never its rival (Firm); with numpy, the four small changes and a take's own
+# and what the check reads as the text never its rival (Firm); the folders a search writes into made when they are not
+# there (Folders); with numpy, the four small changes and a take's own
 # steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and scipy
 # too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
 # Usage: python3 tools/audio/test_make_sound.py
@@ -1724,6 +1725,62 @@ class Firm(unittest.TestCase):
         r = takes.measure(FakeEar('mbaracaya', 'm', {'mbarakaja': -12.0, 'mbaracaya': -10.0}), b'mp3', mk)
         self.assertFalse(r['exact'])
         self.assertEqual((r['last'], r['last_alt']), (-2.0, 'mbaracaya'))
+
+
+class Folders(unittest.TestCase):
+    """takes.py --out and cut.py's rows (and its --out) make their folder when it is not there yet, as --pick and
+    --installed make theirs: a key's search needs no folder made before it (with a stand-in recognizer and voice)"""
+    item = {'grade': 'g1', 'key': "w:ka'i", 'text': "ka'i", 'kind': 'word', 'es': 'mono', 'end': "ka'i"}
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def main(self, tool, *argv):
+        voice = mock.Mock(sr=16000)
+        voice.take.return_value = [0.0] * 11520
+        with mock.patch.object(takes.recheck, 'inventory', return_value={"w:ka'i": self.item}), \
+                mock.patch.object(takes.recheck, 'Ear', return_value=FakeEar("ha'i", 'h', {"ka'i": -18.53, "ha'i": -10.0})), \
+                mock.patch.object(takes.ms, 'Voice', return_value=voice), \
+                mock.patch.object(takes.ms, 'mp3', return_value=b'mp3'), \
+                mock.patch.object(sys, 'argv', [tool.__file__, *argv]), \
+                contextlib.redirect_stdout(io.StringIO()) as said:
+            tool.main()
+        return said.getvalue()
+
+    def lines(self, path):
+        with open(path, encoding='utf-8') as f:
+            return [json.loads(x) for x in f]
+
+    def test_takes_out_in_a_folder_not_there_yet(self):
+        out = os.path.join(self.tmp, 'out-takes', 'kai', "ka'i.jsonl")
+        self.main(takes, "w:ka'i", '--takes', '1-2', '--out', out)
+        self.assertEqual([(r['take'], r['heard']) for r in self.lines(out)], [(1, "ha'i"), (2, "ha'i")])
+        # and it goes on where it stopped: more takes are added
+        self.main(takes, "w:ka'i", '--takes', '3', '--out', out)
+        self.assertEqual([r['take'] for r in self.lines(out)], [1, 2, 3])
+
+    def test_cut_rows_in_a_folder_not_there_yet(self):
+        phrases = os.path.join(self.tmp, 'phrases.json')
+        write(phrases, json.dumps([{'text': "ka'i ha mbarakaja", 'kind': 'phrase'}]))
+        rows = os.path.join(self.tmp, 'out-takes', 'cuts', "ka'i-cuts.jsonl")
+        made = lambda voice, ear, item, ph, t, fade_ms=cut.FADE: dict(takes.planned(ph, t), key=item['key'], phrase=ph['text'],
+                                                                      cut=False, heard_take='kahi', why='«ka\'i» not heard as a word')
+        with mock.patch.object(cut, 'cut_take', made):
+            self.main(cut, "ka'i", phrases, '1-2', rows)
+        self.assertEqual([(r['take'], r['cut']) for r in self.lines(rows)], [(1, False), (2, False)])
+        # one cut made again from its recorded point, added to a file in another new folder
+        out = os.path.join(self.tmp, 'out-takes', 'again', 'kai-cut.jsonl')
+        measured = {'heard': "ka'i", 'exact': True, 'passes': True, 'first': 'k', 'first_ok': True, 'last': 4.0, 'last_alt': 'kai',
+                    'pre': 5.0, 'pre_alt': "hka'i", 'least': 4.0}
+        again = lambda voice, ear, item, w0, cut_from, cut_to, fade_ms, base: dict(base, key=item['key'], cut=True, cut_from_ms=0.0,
+                                                                                   cut_to_ms=cut_to / 16, take_ms=720, ms=650,
+                                                                                   b64='S0FJ', **measured)
+        with mock.patch.object(cut, 'finish_cut', again), mock.patch.object(takes, 'clips_of', return_value={}):
+            self.main(cut, "ka'i", '--phrase', "ka'i ha mbarakaja", '--take', '2', '--to', '400', '--out', out)
+        self.assertEqual([(r['take'], r['phrase'], r['cut_to_ms']) for r in self.lines(out)], [(2, "ka'i ha mbarakaja", 400.0)])
 
 
 

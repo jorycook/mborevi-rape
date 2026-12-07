@@ -21,7 +21,8 @@
 # A take is numbered from 1, as make_sound.py's report and docs/g2-unit6-check.json count them: take t is
 # make_sound.schedule(item, t - 1). cut.py cuts a word out of takes of carrier phrases and measures each cut with
 # measure() and firm() below, so that this rule ranks its cuts and these takes together.
-# Writes one JSON line per take (added to OUT.jsonl, so that a long search goes on where it stopped); with --pick DIR,
+# Writes one JSON line per take (added to OUT.jsonl, so that a long search goes on where it stopped; its folder is made
+# when it is not there); with --pick DIR,
 # the chosen take as a make_sound.py run's report.json, for the repository's chain: recheck.py --run DIR/report.json
 # --pick DIR2 (a second hearing, in its own process), swap_clips.py project --clips DIR2, merge_review.py
 # DIR2/report.json. With --installed, it measures the installed clip of every key with an end (or of the keys given)
@@ -179,6 +180,12 @@ def firm(ear, data, item, row):
     return row
 
 
+def lines_to(path):
+    """the JSON lines file a search adds its rows to (so that it goes on where it stopped), its folder made first"""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    return open(path, 'a', encoding='utf-8')
+
+
 def planned(item, t):
     """take t of an item (from 1) on make_sound.py's own schedule: {take, rate, seed, pause}"""
     rate, seed, lead = ms.schedule(item, t - 1)
@@ -283,7 +290,7 @@ def main():
     if a.takes:
         voice = ms.Voice()
         assert voice.sr == ear.sr
-        with open(a.out, 'a', encoding='utf-8') as log:
+        with lines_to(a.out) as log:
             for t in a.takes:
                 w = voice.take(item, t - 1)
                 data = ms.mp3(w, voice.sr)

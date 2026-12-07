@@ -11,7 +11,8 @@
 # A take is numbered from 1, as the record counts them (take t is make_sound.schedule(phrase, t - 1)). With --take, a
 # cut is made again from its recorded parameters: the phrase, the take and where it was cut (--from and --to, in ms of
 # the take, either or both; each fade --fade ms), and its MP3 compared byte for byte with the clip the sound files hold.
-# Writes one JSON line per take (added to OUT.jsonl; a take not heard with the word, or not cut, says why).
+# Writes one JSON line per take (added to OUT.jsonl, its folder made when it is not there; a take not heard with the
+# word, or not cut, says why).
 # OMP_NUM_THREADS=2 on a machine shared with other work: a take is make_sound.py's byte for byte only with as many
 # threads as that run had (two for unit 6's clips).
 # Usage: tools/venv/bin/python tools/audio/cut.py WORD PHRASES.json FROM-TO OUT.jsonl
@@ -171,10 +172,10 @@ def main():
                 'the same bytes' if mine == theirs else
                 f'other bytes ({len(mine)} here; the first that differs: {at if at is not None else min(len(mine), len(theirs))})'))
         if a.out:
-            with open(a.out, 'a', encoding='utf-8') as log:
+            with takes.lines_to(a.out) as log:
                 log.write(json.dumps(row, ensure_ascii=False) + '\n')
         return
-    with open(a.rows, 'a', encoding='utf-8') as log:
+    with takes.lines_to(a.rows) as log:
         for p in json.load(open(a.phrases, encoding='utf-8')):
             ph = phrase_item(p['text'], p.get('kind', 'phrase'))
             for t in a.takes:
