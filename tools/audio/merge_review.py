@@ -3,7 +3,10 @@
 # A mark made on the page stays with its clip, not with its key (review.py): the same audio keeps its entry's id; a
 # key new to the page gets the id of its key; a clip that replaces the one its key had gets an id of its own, and the
 # entry it replaces keeps its id, and so its marks, as an alternate right after it, key#antes (#antes2, … when that
-# is taken), «la toma que la app tenía antes». So a re-take needs no step of its own to keep the clip it replaces.
+# is taken), «la toma que la app tenía antes» (or, when it was listed already among the key's alternates, as sa'yju's
+# take 3, that entry says so after its own words). So a re-take needs no step of its own to keep the clip it replaces.
+# A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
+# segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the
 # alternates of a key (below) stay with it.
 # Each entry keeps what the check found wrong with its take (why: lost_nasal, lost_first, lost_puso), which the page says.
@@ -17,7 +20,7 @@
 import argparse, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from review import base, place  # noqa: E402
+from review import base, name_old, place  # noqa: E402
 
 ap = argparse.ArgumentParser(description="Put a run's clips on the listening page.")
 ap.add_argument('report')
@@ -56,6 +59,9 @@ for r in report:
         done[w] = done.get(w, 0) + 1
     print(f'{key}: {what}')
     run.add(base(key))
+# the clips each key's app had before, named by age
+for k in sorted({base(c['key']) for c in clips}):
+    name_old(clips, k)
 # stable: each group keeps its order, and a key's alternates come with it
 clips.sort(key=lambda c: 0 if c['status'] == 'held' else 1 if base(c['key']) in run else 2)
 json.dump(clips, open(path, 'w', encoding='utf-8'), ensure_ascii=False)

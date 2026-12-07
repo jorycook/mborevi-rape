@@ -930,16 +930,72 @@ class Review(unittest.TestCase):
         self.assertEqual(len(page), len(self.before) + 1)
         self.assertEqual(keys[:3], ['w:kamby', 'w:apyka', 'w:apyka#antes'])
         # made again, the next takes the next free key, with the id it had, right under the clip that replaced it (the
-        # older ones below it); the note it had («toma nueva») gives way
+        # older ones below it); the note it had («toma nueva») gives way, and the two the app had are named by age
         out, page = self.merge([self.run_entry('w:apyka', 'NEWER', heard='apyka')], '--note', 'toma nueva')
         keys = [c['key'] for c in page]
         self.assertEqual(keys[:4], ['w:kamby', 'w:apyka', 'w:apyka#antes2', 'w:apyka#antes'])
         self.assertEqual([(c['b64'], c['id']) for c in page[1:4]], [
             ('NEWER', review.audio_id('w:apyka', 'NEWER')), ('NEW', review.audio_id('w:apyka', 'NEW')), ('OLD', review.key_id('w:apyka'))])
         self.assertEqual(len({c['id'] for c in page}), len(page))
-        self.assertEqual(page[1]['es'], 'silla · toma nueva')
+        self.assertEqual([c['es'] for c in page[1:4]], ['silla · toma nueva', 'silla · la segunda toma que tuvo la app',
+                                                         'silla · la primera toma que tuvo la app'])
         out, page = self.merge([self.run_entry('w:apyka', 'NEWEST', heard='apyka')])
-        self.assertEqual([c['es'] for c in page if c['key'] == 'w:apyka#antes3'], ['silla · la toma que la app tenía antes'])
+        self.assertEqual([c['es'] for c in page[2:5]], ['silla · la tercera toma que tuvo la app',
+                                                        'silla · la segunda toma que tuvo la app',
+                                                        'silla · la primera toma que tuvo la app'])
+        self.assertEqual([c['key'] for c in page[2:5]], ['w:apyka#antes3', 'w:apyka#antes2', 'w:apyka#antes'])
+
+    def test_the_clips_the_app_had_are_named_by_age_up_to_the_tenth_then_by_number(self):
+        clips = [entry('w:avati', 'app', 'T0', 'maíz')]
+        self.assertEqual(review.place(clips, entry('w:avati', 'app', 'T1', 'maíz')), 'replaced')
+        self.assertEqual([c['es'] for c in clips], ['maíz', 'maíz · la toma que la app tenía antes'])
+        for n in range(2, 13):
+            review.place(clips, entry('w:avati', 'app', f'T{n}', 'maíz'))
+        # the newest right under the app's clip, the oldest at the bottom; each one's words follow its age
+        words = [c['es'].split(' · ')[1] for c in clips[1:]]
+        self.assertEqual(words[::-1], ['la primera toma que tuvo la app', 'la segunda toma que tuvo la app',
+                                       'la tercera toma que tuvo la app', 'la cuarta toma que tuvo la app',
+                                       'la quinta toma que tuvo la app', 'la sexta toma que tuvo la app',
+                                       'la séptima toma que tuvo la app', 'la octava toma que tuvo la app',
+                                       'la novena toma que tuvo la app', 'la décima toma que tuvo la app',
+                                       'la toma 11.ª que tuvo la app', 'la toma 12.ª que tuvo la app'])
+        self.assertEqual([c['b64'] for c in clips[1:]][::-1], [f'T{n}' for n in range(12)])
+        self.assertEqual([c['key'] for c in clips[-2:]], ['w:avati#antes2', 'w:avati#antes'])
+
+    def test_avati_s_two_old_clips_are_the_first_and_the_second(self):
+        # the page as it was: both said «la toma que la app tenía antes»; a merge (here of nothing) names them by age,
+        # and leaves alone a take that the app never had (#6, «otra toma nueva») and every other entry
+        page = [entry('w:avati', 'app', 'CUT', 'maíz · toma nueva, recortada de la frase «avati ha kumanda» (las de antes están debajo)'),
+                entry('w:avati#antes2', 'alt', 'CUT1', 'maíz · la toma que la app tenía antes'),
+                entry('w:avati#antes', 'alt', 'FIRST', 'maíz · la toma que la app tenía antes'),
+                entry('w:avati#6', 'alt', 'T6', 'maíz · otra toma nueva, entera: a veces se oye algo antes de la a'),
+                entry('w:ka\'i', 'app', 'K1', 'mono · toma nueva (la de antes está debajo)'),
+                entry('w:ka\'i#antes', 'alt', 'K0', 'mono · la toma que la app tenía antes')]
+        write(self.page, json.dumps(page, ensure_ascii=False))
+        out, got = self.merge([])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual([c['es'] for c in got], [page[0]['es'], 'maíz · la segunda toma que tuvo la app',
+                                                  'maíz · la primera toma que tuvo la app', page[3]['es'], page[4]['es'], page[5]['es']])
+        self.assertEqual([{k: v for k, v in c.items() if k != 'es'} for c in got], [{k: v for k, v in c.items() if k != 'es'} for c in page])
+
+    def test_a_take_listed_to_compare_that_the_app_had_says_so_after_its_own_words(self):
+        # sa'yju's take 3 was the app's clip when a new clip replaced it: it is not listed twice; it keeps its place and
+        # its words, says after them that the app had it, and holds the id the clip had in the app (its marks there)
+        es3 = "amarillo · toma 3 de 12 para el juego de rimas (sa'yju / mbeju)"
+        clips = [entry("w:sa'yju", 'app', 'T3', 'amarillo'),
+                 entry("w:sa'yju#1", 'alt', 'T1', "amarillo · toma 1 de 12 para el juego de rimas (sa'yju / mbeju)"),
+                 entry("w:sa'yju#3", 'alt', 'T3', es3)]
+        self.assertEqual(review.place(clips, entry("w:sa'yju", 'app', 'CUT', 'amarillo · toma recortada')), 'replaced')
+        self.assertEqual([(c['key'], c['b64']) for c in clips], [("w:sa'yju", 'CUT'), ("w:sa'yju#1", 'T1'), ("w:sa'yju#3", 'T3')])
+        self.assertEqual(clips[2]['es'], es3 + ' · la toma que la app tenía antes')
+        self.assertEqual(clips[2]['id'], review.key_id("w:sa'yju"))
+        self.assertEqual(clips[0]['id'], review.audio_id("w:sa'yju", 'CUT'))
+        # replaced again, the cut goes right under the new clip, and the two the app had are named by age
+        review.place(clips, entry("w:sa'yju", 'app', 'CUT2', 'amarillo'))
+        self.assertEqual([c['key'] for c in clips], ["w:sa'yju", "w:sa'yju#antes", "w:sa'yju#1", "w:sa'yju#3"])
+        self.assertEqual(clips[1]['es'], 'amarillo · la segunda toma que tuvo la app')
+        self.assertEqual(clips[3]['es'], es3 + ' · la primera toma que tuvo la app')
+        self.assertEqual(clips[2]['es'], "amarillo · toma 1 de 12 para el juego de rimas (sa'yju / mbeju)")
 
     def test_the_same_audio_keeps_its_entry(self):
         out, page = self.merge([self.run_entry('w:apyka', 'OLD', heard='apyka')])
