@@ -617,9 +617,10 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   again so that its «'i» is clearly not «kai» (by 4.8, where the old clip had 1.6). The third round also made firm clips
   of mbarakaja, mbyja, nambi, ryguasu and the poem's first line, each heard exactly from its MP3 and under four small
   changes; mbarakaja, mbyja and ryguasu are cut from carrier phrases, as avati is. A listener should compare each with
-  its old clips on the listening page, and say whether avati, mbarakaja, mbyja and ryguasu, each cut from a phrase,
-  sound whole. The alternate tongue twister and its question are made, pass the check, and are on the listening page,
-  not in the app.
+  its old clips, right under it on the listening page (the page says after each new clip's gloss that it is new, and
+  for a cut the phrase it is cut from: «toma nueva, recortada de la frase «Ko'ã mbarakaja»»), and say whether avati,
+  mbarakaja, mbyja and ryguasu, each cut from a phrase, sound whole. The alternate tongue twister and its question are
+  made, pass the check, and are on the listening page, not in the app.
 - sa'yju, the rhyme game's pair of mbeju: alone, the voice never says it right (none of 128 takes: the last syllable is
   heard «du», «tu», «hu» or another, or a sound comes before the s), so its clip, which Preescolar's colours and unit
   4's letter game play too, is now cut from a take of «mbyja sa'yju», which the voice says right, at the start of its

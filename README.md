@@ -271,7 +271,11 @@ What the site adds to the boards:
   lessons), and a new picture needs a new address (`og:image`'s `?v=`, now 2): messaging apps keep a link's picture
   by its address. `site-checks.js` checks both, and that `site/og.png` is the picture `site-images.js` draws now,
   pixel for pixel but for anti-aliasing: a chip changed, or the Welcome screen, needs the picture drawn again, at a new
-  address.
+  address. `node tools/render/site-images.js --check` makes that comparison alone (in about two seconds, writing
+  nothing), and CI makes it on every push. `site-images.js` draws, and checks, in Chromium with its font hinting off
+  (`--font-render-hinting=none`), which draws today's `site/og.png` byte for byte once `site_icons.py` has saved it;
+  headless Chromium hints in full unless told otherwise, as on GitHub's runner, and that moves 15,566 of its 756,000
+  pixels, where the check allows 100 (slight or medium hinting, thousands).
 
 Every push to `main` updates the site within a minute or two. To turn the site on, or back on: in the repository's
 Settings, open Pages, choose «Deploy from a branch», then the branch `main` and the folder `/ (root)`, and save.
@@ -465,12 +469,16 @@ Shine), whose rule must lift the header above what is drawn after it and let tap
 (z-index 2, pointer-events none). On the site App's rule and Main's both apply, so `overflow.js --heads`, which looks
 at the ring as drawn, would not see the rule gone from one of them. The share picture's chips
 (`tools/render/site-images.js`) must name what can be played by the descriptions' rule («Parte de» a grade written in
-part). And it runs two boards' logic with a page's measures stood in for (a word's width at a size, the fonts' events,
-a ResizeObserver), as `overflow.js --words` and `--heads` see them drawn: the sky's sheet of units writes a unit's
-name whole (it wraps only at its spaces, and a word wider than its star draws the name smaller, half a pixel at a time
-from 13 px down to 12 px, never below; a word still wider at 12 px widens the name, up to 80 px), measured again as
-each font comes in; the path measures its header again as each font face comes in and when the header's box changes
-size.
+part). And it runs three boards' logic with a page's measures stood in for (a word's width at a size, the fonts'
+events, a ResizeObserver), as `overflow.js --words` and `--heads` see them drawn: the sky's sheet of units writes a
+unit's name whole (it wraps only at its spaces, and a word wider than its star draws the name smaller, half a pixel at
+a time from 13 px down to 12 px, never below; a word still wider at 12 px widens the name, up to 80 px), measured
+again as each font comes in; the path measures its header again as each font face comes in and when the header's box
+changes size, and its title again at the size it draws it at, a quarter pixel smaller at a time until its one line
+fits (never under 18 px), as a hinted font's line does not follow its size in proportion (held with a stand-in ruler
+whose line is 6 px wider than in proportion between 19 and 28 px); the pairs game writes a word card's word whole (it
+wraps only at its spaces, at 26 px, or half a pixel smaller at a time until its widest word fits the card, never under
+12 px), measured in the card's own font and again as each font comes in.
 
 ```bash
 node tests/test-mix.js
@@ -698,10 +706,33 @@ entries share an id; the app's entry of a clip that replaced another has its aud
 the id it had, which the record gives; a clip a listener let in keeps its own, and says when it was approved. Each
 clip made or replaced for the unit since, and the one a listener let in, must have its entry (sa'yju, apyka, avati,
 Jajotopáta, ka'i, «Che tĩ», the poem's «Oĩ peteĩ ype,», mbarakaja, mbyja, nambi and ryguasu), and each clip it replaced
-(`before`, and an older one in `earlier`: Jajotopáta's and avati's first clips) is found by its id: an alternate of the
-key on the page, with that audio, which says the app had it («la toma que la app tenía antes», «la primera toma que tuvo
-la app», …). So undoing an install (the old clip back in the sound files and on the page, its entry gone from the
-record) fails it.
+(`before`, and the older ones in `earlier`, the oldest first: Jajotopáta's and avati's first clips) is found by its id:
+an alternate of the key on the page, with that audio, which says after the gloss, word for word, that the app had it, by
+its age as the record gives it, not as the page lists it: «la toma que la app tenía antes» for the one clip replaced,
+else «la primera toma que tuvo la app», «la segunda…», …, and a take listed to compare (sa'yju's take 3) after its own
+words. So undoing an install (the old clip back in the sound files and on the page, its entry gone from the record)
+fails it. Each entry whose clip is in the app by the rule says in `firm_heard` what each of the four small changes was
+heard as, each the entry's word as the check reads letters (the puso written ', case folded, *c* as *k*, every mark but
+the nasal one dropped: óga is heard «oga»), and its `firm` names each change with that form and quotes no other but the
+word and its rivals: so an entry put back to a clip that was not firm (Jajotopáta's entry of 87d1604, heard «jajotopãta»
+with 30 ms more silence before it) fails it. «Che tĩ», which a listener let in, is the exception, and its entry says so.
+And the app's entry on the page says after its gloss what the entry's `page_note` says, word for word: a cut names the
+phrase its `made` gives it is cut from, and «la de antes» is said only of one clip replaced.
+
+```bash
+node tests/test-roles.js
+```
+
+`test-roles.js` recounts from the engine the counts each «voice» entry gives in `counts` and says in its `role`: in how
+many of 9000 plays of unit 6's first night (3000 salts on each of L1, L2 and BI) the rhyme game deals the word as one of
+a round's two words or as a wrong card, and in how many of 9000 attempts the unit's big star (`Check.dc.html`'s own
+`questions()`, every earlier unit lit) deals it as a wrong card or the cue or right card of its rhyme question, a card
+of a line question, a word asked (by ear), or a card beside another word asked; and, for an entry whose clip no sound
+file of 2.º grado has («Che tĩ», a word of Preescolar, which unit 6 never deals), in how many attempts each big star of
+its own grade that asks it does (`other_big_stars`: Preescolar's units 2 to 6, which the entry must give). Each track is
+counted in full, in a worker thread of its own (about 45 s here on four cores, 70 s on two); each recount must equal the
+entry's count, and each count that is not 0 must be written in its role. So an entry's role put back to an earlier
+engine's (Jajotopáta's «19 of 2470»), or a count changed, fails it.
 
 ```bash
 node tests/test-voces.js
@@ -715,7 +746,10 @@ escuchó y lo marcó «Suena mal».» when held, «Alguien lo escuchó…» when
 the recognizer's findings as before. Every code the page's clips carry and the voice tools write must have its words,
 and every held clip's line must say why. It also holds the marks' export at the page's foot: folded away, a read-only
 box with every mark as one JSON array (`{id, data: {verdict, note, grade, key, text, at}}`, by id), «Copiar», and «No
-hay marcas.» with none; and the page writes nothing but a mark.
+hay marcas.» with none; and the page writes nothing but a mark. «Copiar» says beside it what happened, on every route a
+browser may take: «Copiado.» when the clipboard took the text or the browser's own copy of the selection worked, «No se
+pudo copiar: el texto quedó seleccionado.» when neither did; the text stays selected either way, and the line goes when
+the marks change.
 
 ```bash
 node tests/test-clips.js
@@ -733,17 +767,24 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's tests
-(`tools/audio/test_make_sound.py`, whose tests on waves and of the MP3 step need numpy, which the workflow does not
-install, and are skipped there), then, in Chromium, `test-clips.js`, two nights played through the site's start
-page, 1.º grado's first and the first of 2.º grado's unit 6 (`SITE=1 tools/render/walk-site.js`), and on the walk's
-server `tools/render/overflow.js --words` (the sky's sheets of units) and `--heads` (the path's header with every unit),
-which took about half a minute and a minute and a half here. On demand (Actions, «CI», «Run workflow», each with its
-box ticked, `site_checks` and `mix_check`): `tools/render/site-checks.js` (about twenty minutes), and
-`tools/render/mix-check.js` (about half an hour here) in a job of its own, the phone having `main`'s files. Canvas
-parity cannot run there, since the canvas's runtime is not in the repository. The workflow's actions
-(`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run on Node 24. The workflow publishes
-nothing: GitHub Pages serves the branch as it is, so a check that fails never keeps the site from going live.
+the song, the first game on the poem's night and the big star), the voice check's 130 tests
+(`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
+its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
+that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
+draws now (`site-images.js --check`, on a server of its own), `test-clips.js`, two nights played through the site's
+start page, 1.º grado's first and the first of 2.º grado's unit 6 (`SITE=1 tools/render/walk-site.js`), and on the
+walk's server `tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can
+deal) and `--heads` (the path's header with every unit), which took about three quarters of a minute and a minute and
+a half here. GitHub's runner draws text as Chromium does here with `--font-render-hinting` `medium` or `full`: headless
+Chromium hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script passed it
+`none`). So its first run of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in the path's header (which
+now measures its title again at the size it draws it at), and `HINTING=full node tools/render/overflow.js --heads` shows
+here what CI sees. On demand (Actions, «CI», «Run workflow», each with its box ticked, `site_checks` and `mix_check`):
+`tools/render/site-checks.js` (about twenty minutes), and `tools/render/mix-check.js` (about half an hour here) in a job
+of its own, the phone having `main`'s files. Canvas parity cannot run there, since the canvas's runtime is not in the
+repository. The workflow's actions (`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run
+on Node 24. The workflow publishes nothing: GitHub Pages serves the branch as it is, so a check that fails never keeps
+the site from going live.
 
 ## Previewing locally
 
@@ -789,15 +830,22 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   family at a time (Nunito, then Baloo 2 while Andika is still loading, then Andika) on 2.º grado's unit 6 and 3.º
   grado's unit 1, whose headers change most as they come in: after each, the measure the path keeps (the title's size,
   where Mborevi'i waits by the big star) must be the one a fresh measure gives. Then the sky's sheet of units of every
-  grade with nights, every unit lit, in those three windows: no unit's name broken, each at 12 px or more. On every
+  grade with nights, every unit lit, in those three windows: no unit's name broken, each at 12 px or more. Then the
+  pairs game's word cards, in those three windows: every word of every night that has the game on some track (50 of
+  them), face up three to a game on a reader's night, none broken, none past its card, each at 12 px or more. On every
   board and screen it visits it also looks for a word broken inside a line (a run of letters, with ' or ’ inside it,
   whose boxes, as a Range gives them, lie on two lines: «Mymbakué / ra»). It exits with code 1 when it finds anything
   clipped, a tap area under 64 px, a star on a line, a line covered, a word broken, text too small, a line on too many
   rows, «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a control, a title on two lines or under
   18 px, the title's ring drawn under him or a tap there not reaching him, a header's measure kept stale as a font comes
-  in, a screen or an end card it cannot reach, or an error the page throws in those last four passes. `--unit6`,
-  `--ends`, `--heads` or `--words` runs only that pass: unit 6's screens, the big stars' end cards, the path's headers
-  or the sky's sheets of units. CI runs `--words` and `--heads` on every push.
+  in, a word card's word past its card or under 12 px, a screen or an end card it cannot reach, or an error the page
+  throws in those last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs only that pass: unit 6's screens,
+  the big stars' end cards, the path's headers, or the sky's sheets of units and the pairs game's word cards. CI runs
+  `--words` and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with
+  `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the run, with exit code 2).
+  Where fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner draws text as
+  `medium` or `full` do here (headless Chromium hints in full unless told otherwise), so
+  `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from
   the path with units 1 to 5 lit (kept on the device as a child's would be), its first night, the text card after the
@@ -877,15 +925,21 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (119 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (130 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
-held words among them, the takes of `--exact`, `merge_review.py`'s alternates, the listening page's ids as
-`review.py`, `merge_review.py` and `build_review.py` give them and its words for the clips the app had, `marks.py` on
-a project of its own (a folder of marks, or the page's export, one file), the approvals `recheck.py` keeps, and the
-re-take rule's `takes.py` and `cut.py` in every part that needs no model: the take numbers, the rival spellings, the
-rule and its bar, the chosen take as a run's report, which `recheck.py --run --pick` installs, and the measures and the
-survey of the installed clips with a stand-in recognizer; with numpy, the four small changes and a cut on sample arrays,
-and with ffmpeg's LAME and scipy, the MP3 step, each skipped where its library is missing):
+held words among them, the takes of `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`,
+`merge_review.py` and `build_review.py` give them, its words for the clips the app had, and the note after a new clip's
+gloss, which the page keeps when a run brings the same audio again and when `merge_review.py` builds it again with
+nothing to merge (the repository's own page comes back byte for byte), `marks.py` on a project of its own (a folder of
+marks, or the page's export, one file), the approvals `recheck.py` keeps, and the re-take rule's `takes.py` and `cut.py`
+in every part that needs no model: the take numbers, the rival spellings, the rule and its bar, the candidate with the
+largest smallest margin (never the first over the bar), the chosen take as a run's report, which
+`recheck.py --run --pick` installs, the measures, firmness and the survey of the installed clips with stand-ins for the
+recognizer (one hears each of the four small changes as it is set: a clip heard otherwise under any one of them is not
+firm), what the check reads as the text never a rival of it (óga heard «oga»), a clip measured over rival texts
+(`--against`), and the folders `takes.py` and `cut.py` write into, made when they are not there; with numpy, the four
+small changes and a cut on sample arrays, and with ffmpeg's LAME and scipy, the MP3 step, each skipped where its library
+is missing: 8 tests without numpy, 1 without scipy or ffmpeg's LAME):
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -917,7 +971,8 @@ screens can count on (`window.__tpVoiced` in `project/tp-sound.js`).
 A listener marks each clip on the listening page «Suena bien» or «Suena mal», and the marks decide what enters the
 app. The page keeps them in its database's `marks` collection, one document per clip, under the clip's id, and hands
 them over at its foot: «Para quien cuida la app: exportar las marcas» opens on every mark as one JSON array (each
-document as the database lists it, `{id, data: {verdict, note, grade, key, text, at}}`, by id) and «Copiar». Save that
+document as the database lists it, `{id, data: {verdict, note, grade, key, text, at}}`, by id) and «Copiar», which
+says beside it whether it copied («Copiado.»), or that the text is left selected to be copied by hand. Save that
 as a `.json` file (a folder of exported marks works too: one JSON file per mark, the document as the database lists
 it or its data alone, in a file named by its id), and run `marks.py` on it: it says what it would do, `--apply` does
 it, and `--check` fails while a mark is still to be applied. A held clip marked «Suena bien» enters the app in the sound
@@ -950,9 +1005,9 @@ alternates. The clips replaced so far keep the ids they had in the app: `w:sa'yj
 with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`, `w:nambi#antes`, `w:ryguasu#antes` and
 `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page has shown in the app, has its audio's
 own id. After the gloss, the page says which clips the app had before: one, «la toma que la app tenía antes»; more, by
-age, «la primera toma que tuvo la app» (the oldest, lowest on the page), «la segunda…», up to «la décima», then «la toma
-11.ª que tuvo la app»; a take listed among a key's alternates that the app had (sa'yju's take 3) says so after its
-own words, and holds the id the clip had in the app. A new clip stays in the grade the page lists its key in.
+age, «la primera toma que tuvo la app» (the oldest, the lowest of them on the page), «la segunda…», up to «la décima»,
+then «la toma 11.ª que tuvo la app»; a take listed among a key's alternates that the app had (sa'yju's take 3) says so
+after its own words, and holds the id the clip had in the app. A new clip stays in the grade the page lists its key in.
 
 For a new unit, voice only its own words and phrases, then add them without touching the clips already made. A
 night with a text (a poem, a tongue twister, a song: `night.text`) gives its lines too, and the questions the big star
@@ -1019,7 +1074,12 @@ avati had (`w:avati#antes2`, the cut that was its first new clip, and `w:avati#a
 (`w:avati#6`). A run's clip that replaces the app's puts the old one there by itself, as above. `merge_review.py --alt`
 puts a run's clips there as alternates: a clip of a key the app has goes under that key with «#» and its take number, or
 «#» and `--tag`'s word, right after it and never in its place; a clip of a key the app does not have (an alternate line)
-keeps its key. `--note` adds Spanish after the gloss (it works without `--alt` too; `--tag` without it is refused).
+keeps its key. `--note` adds Spanish after the gloss (it works without `--alt` too; `--tag` without it is refused). Each
+clip that replaced another the page keeps says so after its gloss: «toma nueva (la de antes está debajo)», «(las de
+antes están debajo)» when it replaced more than one, and a clip cut from a phrase «toma nueva, recortada de la frase
+«…»» (avati's «avati ha kumanda», mbarakaja's «Ko'ã mbarakaja», mbyja's «mbyja ha jasy», ryguasu's «ryguasu ha guyra»;
+sa'yju's «toma recortada de la frase «mbyja sa'yju»»), as `docs/g2-unit6-check.json` gives each in its `page_note`. A
+run that brings the same audio again without `--note` keeps the note; with one, the new note replaces it.
 `merge_review.py` keeps the alternates as it keeps every entry, beside their key; `build_review.py`, which writes the
 page from a report, does not, so a page made again from scratch with it would lose them.
 
@@ -1102,27 +1162,35 @@ again by a rule, which `tools/audio/takes.py` applies (`--exact` stops at the fi
 the rule's tool). `takes.py` makes takes of a key's `make_sound.py` schedule from any number to any other, byte for
 byte as `make_sound.py` makes them (its own `Voice` and `mp3`), and measures each from its MP3 with `recheck.py`'s
 recognizer: heard exactly with the end and the right first sign (*c* for *k* counts), its last syllable's margin like
-for like and nothing before it, and whether it is firm, still so after four small changes (30 ms more silence before
-it, peak 0.7, its MP3 encoded again, an MP3 at 64 kbps). With `--pick` it applies the rule against the installed clip,
-read from the sound files: the firm candidate with the largest smallest margin is installed when that margin is at
-least +2 and beats the installed clip's by at least +1, or, when the installed clip is not firm, +2 alone; it writes
-the take as a run's `report.json`, which goes on as a re-take run's does: `recheck.py --run --pick` hears it again,
-then `swap_clips.py` and `merge_review.py` install it. `--installed` measures every installed clip with an end (a clip
-a listener let into the app is listed, not measured), and names apart a key with an end that no sound file has a clip
-of (a held word the game would deal once voiced). `tools/audio/cut.py` cuts a word out of takes of carrier
-phrases where the recognizer's alignment puts it, for a word the voice does not say right alone, and measures each cut
-the same way, so that `takes.py --pick --rows` ranks cuts and takes together; given a recorded cut's phrase, take and
-point, it makes that clip again and compares it with the sound files'. ka'i beat «kai» by only +1.59: of its 48
-takes, its take 7 (+4.77) replaced it, and `takes.py` makes it again byte for byte. avati, a wrong card in more than
-half the plays of the rhyme game, had the thinnest margins (+1.82): every route was tried, 144 more takes of its
-schedule (more takes are the only other seeds `make_sound.py` has; it has no option for other rates) and cuts from six
-carrier phrases, and its clip is now cut from «avati ha kumanda» where avati ends (+5.12), which `cut.py` makes again
-byte for byte. A third round measured every installed clip with an end (38): none was under +2, and six were not firm
-(Jajotopáta, heard «jajotopãta» with 30 ms more silence before it, mbarakaja, mbyja, nambi, ryguasu and the poem's
-«Oĩ peteĩ ype,»). Each was made again by the rule over takes 1 to 96 of its schedule and, for a word, cuts from carrier
-phrases: Jajotopáta's take 61, nambi's take 39 and the line's take 69 were chosen, and mbarakaja, mbyja and ryguasu
-are cut from «Ko'ã mbarakaja», «mbyja ha jasy» and «ryguasu ha guyra». Every installed clip with an end is now firm,
-the smallest margin óga's +2.28.
+for like and nothing before it, and whether it is firm, still so after four small changes (30 ms more silence before it,
+peak 0.7, its MP3 encoded again, an MP3 at 64 kbps). The last syllable's rivals are the text with that syllable's
+consonant changed into each of `takes.CONS` (h, k, g, t, d, j, p, b, m, n, r, l, s, v, ch, mb, nd, ng, nt, ñ and x),
+dropped or made a puso, and what the clip was heard as when the check counts a letter of it wrong; nothing before it is
+the text with one of `takes.BEFORE` before it. *y* is not among those consonants: before a vowel the recognizer writes
+*y* for *j*, as Spanish spells the same sound («mbaracaya» for mbarakaja), as it writes *c* for *k*, and a rival is
+another sound. The check is no less strict for that: it reads the *c* as *k* but counts the *y* a wrong letter, so a
+clip heard «mbaracaya» is not heard exactly, and one heard so under a change is not firm and is made again, as
+mbarakaja's was (heard «mbaracaya» at peak 0.7). Its new clip beats «mbarakaya» by +2.93 from its MP3 and by +1.69, the
+least, under the changes (at 64 kbps), heard «mbarakaja» exactly under each; the record notes it. With `--pick` it
+applies the rule against the installed clip, read from the sound files: the firm candidate with the largest smallest
+margin is installed when that margin is at least +2 and beats the installed clip's by at least +1, or, when the
+installed clip is not firm, +2 alone; it writes the take as a run's `report.json`, which goes on as a re-take run's
+does: `recheck.py --run --pick` hears it again, then `swap_clips.py` and `merge_review.py` install it. `--installed`
+measures every installed clip with an end (a clip a listener let into the app is listed, not measured), and names apart
+a key with an end that no sound file has a clip of (a held word the game would deal once voiced). `tools/audio/cut.py`
+cuts a word out of takes of carrier phrases where the recognizer's alignment puts it, for a word the voice does not say
+right alone, and measures each cut the same way, so that `takes.py --pick --rows` ranks cuts and takes together; given a
+recorded cut's phrase, take and point, it makes that clip again and compares it with the sound files'. ka'i beat «kai»
+by only +1.59: of its 48 takes, its take 7 (+4.77) replaced it, and `takes.py` makes it again byte for byte. avati, a
+wrong card in more than half the plays of the rhyme game, had the thinnest margins (+1.82): every route was tried, 144
+more takes of its schedule (more takes are the only other seeds `make_sound.py` has; it has no option for other rates)
+and cuts from six carrier phrases, and its clip is now cut from «avati ha kumanda» where avati ends (+5.12), which
+`cut.py` makes again byte for byte. A third round measured every installed clip with an end (38): none was under +2, and
+six were not firm (Jajotopáta, heard «jajotopãta» with 30 ms more silence before it, mbarakaja, mbyja, nambi, ryguasu
+and the poem's «Oĩ peteĩ ype,»). Each was made again by the rule over takes 1 to 96 of its schedule and, for a word,
+cuts from carrier phrases: Jajotopáta's take 61, nambi's take 39 and the line's take 69 were chosen, and mbarakaja,
+mbyja and ryguasu are cut from «Ko'ã mbarakaja», «mbyja ha jasy» and «ryguasu ha guyra». Every installed clip with an
+end is now firm, the smallest margin óga's +2.28.
 
 ```bash
 tools/venv/bin/python tools/audio/takes.py --installed tools/audio/out-takes/installed.json
@@ -1144,9 +1212,45 @@ tools/venv/bin/python tools/audio/takes.py w:mbyja --pick tools/audio/out-takes/
 tools/venv/bin/python tools/audio/recheck.py tools/audio/out-takes/mbyja/takes.json --run tools/audio/out-takes/mbyja/report.json --pick tools/audio/out-pick
 ```
 
-(`phrases.json`: `[{"text": "mbyja ha jasy", "kind": "phrase"}, …]`; then `swap_clips.py` and `merge_review.py`
-on `tools/audio/out-pick`, as above. `cut.py avati --phrase "avati ha kumanda" --take 14 --to 649` makes avati's clip
-again.)
+(`phrases.json`: `[{"text": "mbyja ha jasy", "kind": "phrase"}, …]`; `takes.py` and `cut.py` make the folders they write
+into. `cut.py avati --phrase "avati ha kumanda" --take 14 --to 649` makes avati's clip again.) Then `swap_clips.py` puts
+the chosen take in every sound file that has the key (and `voiced.js` writes the index again), and `merge_review.py`,
+which needs the inventory, written as above, puts it on the listening page with a note that says it is new, the clip it
+replaced right under it as an alternate, with its id:
+
+```bash
+python3 tools/audio/swap_clips.py project --clips tools/audio/out-pick --hold tools/audio/out-pick/held.json
+```
+
+```bash
+node tools/audio/inventory.js > tools/audio/inventory.json
+```
+
+```bash
+python3 tools/audio/merge_review.py tools/audio/out-pick/report.json tools/audio/inventory.json voces/clips.json --note "toma nueva, recortada de la frase «mbyja ha jasy» (la de antes está debajo)"
+```
+
+Last, the clip gets its entry in `docs/g2-unit6-check.json`'s «voice», as `test-docs.js` and `test-roles.js` ask (dated,
+how it was made, what was heard in its MP3, its margins, `firm` and `firm_heard`, `page_note`, the clip it replaced, and
+`counts` and its `role`: `node tests/test-roles.js` prints the counts of an entry that has none, `other_big_stars` among
+them for a clip no sound file of 2.º grado has), and its key goes into `test-docs.js`'s `INSTALLED`. The sequence was
+run so, end to end, on a key no round had made again, óga, in a scratch copy of the repository: of its takes 1 to 96 and
+the cuts of takes 1 to 24 of «peteĩ óga» and «óga guasu», `--pick` chose a cut from take 7 of «peteĩ óga» (+5.22, +5.11
+under the changes; the bar +3.28, since the installed clip, take 3 of its schedule, is firm at +2.28), `recheck.py`
+heard it again, `swap_clips.py` put it in 1.º and 2.º grado's sound files, `merge_review.py` on the page with the old
+clip right under it, and with its entry every test passed. That copy is gone: óga's clip in the app is the one it was.
+
+`takes.py KEY --against TEXT …` measures one clip over rival texts given on the command line, from its MP3 and under
+each of the four changes: the key's installed clip, or a listening page entry's (a key with «#», from `--page`,
+`voces/clips.json` by default), each rival read as the check reads a text, so given with the text's marks, like for
+like. MEC.md's figures for «Oĩ peteĩ ype,» come from it: its clip beats «oĩ peteĩ hype» by +5.62 and «oĩ peteĩ vype» by
++4.23 from its MP3 (+3.05 and +2.00 the least under the changes, with 30 ms more silence before it), its first clip
+(`w:oĩ peteĩ ype#antes`) by +1.71 and +3.50 (with 30 ms more silence before it, it is heard «oĩ peteĩ hype»), the card
+ype's clip by +7.34 and +9.91; and so does mbarakaja's margin over «mbarakaya».
+
+```bash
+tools/venv/bin/python tools/audio/takes.py "w:oĩ peteĩ ype" --against "oĩ peteĩ hype" "oĩ peteĩ vype"
+```
 
 *Sa'yju* (Preescolar's colour, and the rhyme game's pair of *mbeju*) is cut from a phrase, as avati's now is: none of
 128 takes of the word alone (several rates, seeds and noise settings, pauses, and the spelling «sa'yjú») is heard
