@@ -134,17 +134,17 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function score(c) { return c.cer === 0 ? 'exacto' : 'diferencia ' + c.cer.toFixed(2); }
-  /* a listener's mark comes first: «Suena mal» on a clip of the app holds it (why: marked_bad), and «Suena bien» on a
-     held clip lets it in (approved); the recognizer's findings follow, as before */
+  /* a listener's mark comes first, said as it stands whatever the clip's status: «Suena mal» (why: marked_bad) holds a
+     clip of the app, and a re-take may keep such a clip as an alternate; «Suena bien» (approved) lets a held clip in,
+     or keeps a clip of the app in it, and outranks the recognizer. Then the recognizer's findings (r), as before: a
+     held clip with none was held for its letters */
   function why(c) {
     var bad = (c.why || []).indexOf('marked_bad') >= 0;
-    var r = (c.why || []).map(function (w) { return WHY[w]; }).filter(Boolean);
-    if (c.status === 'held' && !r.length && !bad) r = [WHY.letters];
-    var out = [];
-    if (bad) out.push('Retenido porque alguien lo escuchó y lo marcó «Suena mal».');
-    else if (c.approved && c.status === 'app') out.push('Está en la app porque alguien lo escuchó y lo marcó «Suena bien».');
-    if (r.length) out.push((bad ? 'Además, el reconocedor ' : c.status === 'held' ? 'Retenido porque el reconocedor ' : 'Escuchá con atención: el reconocedor ') + r.join(' y ') + '.');
-    return out.join(' ');
+    var r = (c.why || []).map(function (w) { return WHY[w]; }).filter(Boolean).join(' y ');
+    if (bad) return (c.status === 'held' ? 'Retenido porque alguien lo escuchó y lo marcó «Suena mal».' : 'Alguien lo escuchó y lo marcó «Suena mal».') + (r ? ' Además, el reconocedor ' + r + '.' : '');
+    if (c.approved && c.status === 'app') return r ? 'Alguien lo escuchó y lo marcó «Suena bien»; su marca vale más que el reconocedor, que ' + r + '.' : 'Alguien lo escuchó y lo marcó «Suena bien».';
+    if (c.status === 'held') return 'Retenido porque el reconocedor ' + (r || WHY.letters) + '.';
+    return r ? 'Escuchá con atención: el reconocedor ' + r + '.' : '';
   }
 
   function tally() {
