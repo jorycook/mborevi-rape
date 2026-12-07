@@ -50,7 +50,9 @@ def installed(project=PROJECT):
     """every clip of the project's sound files: [(file, key, b64, ms)], in the files' order"""
     out = []
     for f in sorted(glob.glob(os.path.join(project, 'tp-sound-*.js'))):
-        for m in LINE.finditer(open(f, encoding='utf-8').read()):
+        with open(f, encoding='utf-8') as src:
+            text = src.read()
+        for m in LINE.finditer(text):
             out.append((os.path.basename(f), json.loads(m.group(1)), m.group(2), int(m.group(3))))
     return out
 

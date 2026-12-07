@@ -14,6 +14,8 @@
 # says exact, so that recheck.py --run --pick holds its takes to the same bar. Without them, the takes and the clips
 # are those of before.
 # The check (judge, below) needs no model: tools/audio/test_make_sound.py tests it with plain Python.
+# A take (Voice.take: the voice at its schedule's rate and seed, trimmed, padded and scaled) and its MP3 (mp3) are
+# importable, so that takes.py and cut.py make takes byte for byte as a run makes them.
 # Torch uses every core, or OMP_NUM_THREADS of them when that is set (a machine shared with other work).
 # Usage: venv/bin/python make_sound.py inventory.json OUT_DIR [--takes N] [--mp3 [--exact]]
 import argparse, json, os, re, zlib, base64, subprocess, unicodedata, tempfile, glob
@@ -331,45 +333,80 @@ def decode_mp3(data, sr):
     return np.frombuffer(raw, np.float32).copy()
 
 
-# ---------- the voice and the recognizer ----------
-def main():
+# ---------- a take: the voice's wave, trimmed, padded and scaled, and its MP3 ----------
+# takes.py and cut.py make their takes with these, and with Voice below, so that a take of theirs is make_sound.py's
+# own, byte for byte (with as many threads: see threads).
+def trim(w, sr):
+    """the voice's wave without its silence: from 30 ms before the first sample above 2 % of its peak to 80 ms after the
+    last"""
     import numpy as np
-    import torch
-    from scipy.io import wavfile
-    from transformers import VitsModel, AutoTokenizer, Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor, Wav2Vec2CTCTokenizer, Wav2Vec2Processor
+    a = np.abs(w)
+    idx = np.where(a > 0.02 * (a.max() or 1))[0]
+    if not len(idx): return w
+    return w[max(0, idx[0] - int(0.03 * sr)): min(len(w), idx[-1] + int(0.08 * sr))]
 
-    args = options()
-    inv = json.load(open(args.inventory))
-    OUT = args.out
-    os.makedirs(OUT, exist_ok=True)
+
+def finish(w, sr):
+    """a take's wave as its MP3 is made from it: 50 ms of silence before it, 120 ms after it, its peak at 0.9"""
+    import numpy as np
+    w = np.concatenate([np.zeros(int(0.05 * sr), np.float32), w, np.zeros(int(0.12 * sr), np.float32)])
+    return w / (np.abs(w).max() or 1) * 0.9
+
+
+def mp3(w, sr, kbps=32):
+    """a wave's MP3, as the app gets it: its 16-bit samples (a sample beyond ±1, which no take has, is held at ±1)
+    encoded by LAME through ffmpeg, mono, at 32 kbps (kbps: another rate, as takes.py's fourth small change asks)"""
+    import numpy as np
+    from scipy.io import wavfile
+    with tempfile.TemporaryDirectory() as d:
+        wavfile.write(os.path.join(d, 'a.wav'), sr, (np.clip(w, -1, 1) * 32767).astype(np.int16))
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', os.path.join(d, 'a.wav'), '-ac', '1', '-ar', str(sr),
+                        '-codec:a', 'libmp3lame', '-b:a', f'{kbps}k', os.path.join(d, 'a.mp3')], check=True)
+        return open(os.path.join(d, 'a.mp3'), 'rb').read()
+
+
+def threads():
+    """torch on every core, or on OMP_NUM_THREADS of them when that is set (a machine shared with other work). The
+    voice's samples differ in their last bits from one number of threads to another, so a run makes the same bytes
+    only with as many threads as the clips were made with"""
+    import torch
     torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS') or 0) or max(1, os.cpu_count() or 1))
 
-    # the models, from the local snapshots (downloaded once; no Hub look-ups at run time)
-    TTS_DIR = glob.glob(os.path.join(CACHE, 'models--facebook--mms-tts-grn', 'snapshots', '*'))[0]
-    ASR_DIR = glob.glob(os.path.join(CACHE, 'models--facebook--mms-1b-all', 'snapshots', '*'))[0]
-    tts_tok = AutoTokenizer.from_pretrained(TTS_DIR)
-    tts = VitsModel.from_pretrained(TTS_DIR).eval()
-    SR = tts.config.sampling_rate
 
-    asr_proc = Wav2Vec2Processor(
-        feature_extractor=Wav2Vec2FeatureExtractor.from_pretrained(ASR_DIR),
-        tokenizer=Wav2Vec2CTCTokenizer.from_pretrained(ASR_DIR, target_lang='grn'))
-    asr = Wav2Vec2ForCTC.from_pretrained(ASR_DIR, target_lang='grn', ignore_mismatched_sizes=True).eval()
+def snapshot(model):
+    """the folder of a model's local snapshot (downloaded once into tools/hf; no Hub look-ups at run time)"""
+    return glob.glob(os.path.join(CACHE, 'models--facebook--' + model, 'snapshots', '*'))[0]
 
-    def speak(text, rate, seed):
+
+class Voice:
+    """Meta's MMS-TTS Guarani voice (facebook/mms-tts-grn), and a take of an item as a run makes it: take(item, n) is
+    take n of its schedule (the voice at the schedule's rate and seed, with its pause first, each part of the text
+    trimmed, then the whole padded and scaled); its MP3 is mp3(w, sr). Sets torch's threads (threads) before it loads"""
+
+    def __init__(self):
+        import torch
+        from transformers import VitsModel, AutoTokenizer
+        self.torch = torch
+        threads()
+        path = snapshot('mms-tts-grn')
+        self.tok = AutoTokenizer.from_pretrained(path)
+        self.tts = VitsModel.from_pretrained(path).eval()
+        self.sr = self.tts.config.sampling_rate
+
+    def speak(self, text, rate, seed):
+        """the voice's wave for a text, at a speaking rate, from a seed"""
+        import numpy as np
+        torch = self.torch
         torch.manual_seed(seed)
-        tts.speaking_rate, tts.noise_scale, tts.noise_scale_duration = rate, 0.5, 0.6
-        ids = tts_tok(text, return_tensors='pt')
+        self.tts.speaking_rate, self.tts.noise_scale, self.tts.noise_scale_duration = rate, 0.5, 0.6
+        ids = self.tok(text, return_tensors='pt')
         with torch.no_grad():
-            return tts(**ids).waveform[0].numpy().astype(np.float32)
+            return self.tts(**ids).waveform[0].numpy().astype(np.float32)
 
-    def trim(w):
-        a = np.abs(w)
-        idx = np.where(a > 0.02 * (a.max() or 1))[0]
-        if not len(idx): return w
-        return w[max(0, idx[0] - int(0.03 * SR)): min(len(w), idx[-1] + int(0.08 * SR))]
-
-    def take(item, n):
+    def take(self, item, n):
+        """take n of an item (from 0: its schedule's n), its wave as its MP3 is made from it"""
+        import numpy as np
+        SR = self.sr
         # the 4th to 6th takes (and the 10th to 12th) have a pause token first, which can free a first consonant
         rate, seed, lead = schedule(item, n)
         segs = []
@@ -378,10 +415,29 @@ def main():
             c = clean(part)
             if not c: continue
             if segs: segs.append(np.zeros(int(0.5 * SR), np.float32))
-            segs.append(trim(speak(lead + c, rate, seed + i)))
+            segs.append(trim(self.speak(lead + c, rate, seed + i), SR))
         w = np.concatenate(segs) if segs else np.zeros(int(0.2 * SR), np.float32)
-        w = np.concatenate([np.zeros(int(0.05 * SR), np.float32), w, np.zeros(int(0.12 * SR), np.float32)])
-        return w / (np.abs(w).max() or 1) * 0.9
+        return finish(w, SR)
+
+
+# ---------- the voice and the recognizer ----------
+def main():
+    import torch
+    from transformers import Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor, Wav2Vec2CTCTokenizer, Wav2Vec2Processor
+
+    args = options()
+    inv = json.load(open(args.inventory))
+    OUT = args.out
+    os.makedirs(OUT, exist_ok=True)
+
+    # the models, from the local snapshots; Voice sets torch's threads first
+    voice = Voice()
+    SR = voice.sr
+    ASR_DIR = snapshot('mms-1b-all')
+    asr_proc = Wav2Vec2Processor(
+        feature_extractor=Wav2Vec2FeatureExtractor.from_pretrained(ASR_DIR),
+        tokenizer=Wav2Vec2CTCTokenizer.from_pretrained(ASR_DIR, target_lang='grn'))
+    asr = Wav2Vec2ForCTC.from_pretrained(ASR_DIR, target_lang='grn', ignore_mismatched_sizes=True).eval()
 
     def hear(w):
         x = asr_proc(w, sampling_rate=SR, return_tensors='pt')
@@ -389,20 +445,13 @@ def main():
             logits = asr(**x).logits
         return asr_proc.decode(torch.argmax(logits, dim=-1)[0])
 
-    def mp3(w):
-        with tempfile.TemporaryDirectory() as d:
-            wavfile.write(os.path.join(d, 'a.wav'), SR, (w * 32767).astype(np.int16))
-            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', os.path.join(d, 'a.wav'), '-ac', '1', '-ar', str(SR),
-                            '-codec:a', 'libmp3lame', '-b:a', '32k', os.path.join(d, 'a.mp3')], check=True)
-            return open(os.path.join(d, 'a.mp3'), 'rb').read()
-
     report, files = [], {}
     for k, item in enumerate(inv):
         made = []     # each take: its wave, its MP3 and what was heard in it
 
         def hear_take(n):
-            w = take(item, n)
-            data = mp3(w)
+            w = voice.take(item, n)
+            data = mp3(w, SR)
             made.append((w, data, hear(decode_mp3(data, SR) if args.mp3 else w)))
             return made[-1][2]
         verdicts, n = takes(item, hear_take, args.takes, args.exact)
