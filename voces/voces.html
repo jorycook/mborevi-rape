@@ -78,6 +78,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 .export-text { display: block; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
 .copy { font: inherit; font-weight: 800; font-size: 13px; margin-top: 8px; padding: 9px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .copy:disabled { opacity: 0.5; cursor: default; }
+.copy-said { display: inline-block; vertical-align: middle; max-width: calc(100% - 100px); margin: 8px 0 0 10px; font-weight: 700; }
 .export summary:focus-visible, .export-text:focus-visible, .copy:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
 @media (max-width: 640px) {
   .row { grid-template-columns: 52px minmax(0, 1fr); }
@@ -124,6 +125,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     <summary id="export-title">Para quien cuida la app: exportar las marcas</summary>
     <textarea class="export-text" id="export-text" readonly rows="2" spellcheck="false" aria-labelledby="export-title">No hay marcas.</textarea>
     <button type="button" class="copy" id="export-copy" disabled>Copiar</button>
+    <span class="copy-said" id="export-said" role="status"></span>
   </details>
 </div>
 
@@ -177,7 +179,8 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   /* the marks for whoever looks after the app: every document of the «marks» collection, as the database lists it
      ({id, data: {verdict, note, grade, key, text, at}}, by id), in one JSON array (tools/audio/marks.py reads it);
      built from the marks the page reads, nothing is written. «Copiar» selects it and copies it (the clipboard, or else
-     the browser's own copy of the selection) */
+     the browser's own copy of the selection), and the line beside it says whether it was copied; the text stays
+     selected either way, to be copied by hand. When the marks change, that line goes */
   function listed(snapDocs) {
     return snapDocs.map(function (d) {
       var v = d.data() || {};
@@ -188,18 +191,29 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   function exportBox() {
     var box = document.getElementById('export-text');
     var text = exportText(docs);
-    if (box.value !== text) box.value = text;
+    if (box.value !== text) { box.value = text; document.getElementById('export-said').textContent = ''; }
     box.rows = docs.length ? 14 : 2;
     document.getElementById('export-copy').disabled = !docs.length;
   }
-  document.getElementById('export-copy').addEventListener('click', function () {
+  function copySaid(ok) { document.getElementById('export-said').textContent = ok ? 'Copiado.' : 'No se pudo copiar: el texto quedó seleccionado.'; }
+  function copyExport() {
     var box = document.getElementById('export-text');
+    document.getElementById('export-said').textContent = '';
     box.focus();
     box.select();
-    var bySelection = function () { try { document.execCommand('copy'); } catch (e) {} };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).catch(bySelection);
+    var bySelection = function () {
+      var ok = false;
+      box.focus();
+      box.select();
+      try { ok = document.execCommand('copy') === true; } catch (e) {}
+      copySaid(ok);
+    };
+    var asked = null;
+    if (navigator.clipboard && navigator.clipboard.writeText) { try { asked = navigator.clipboard.writeText(box.value); } catch (e) { asked = null; } }
+    if (asked && asked.then) asked.then(function () { copySaid(true); }, bySelection);
     else bySelection();
-  });
+  }
+  document.getElementById('export-copy').addEventListener('click', copyExport);
 
   function stop() {
     if (current) { try { current.audio.pause(); } catch (e) {} current.button.setAttribute('aria-pressed', 'false'); current = null; }

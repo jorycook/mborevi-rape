@@ -11,7 +11,8 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    cuida la app: exportar las marcas» opens on a read-only box with every mark as one JSON array, each document as the
    database lists it, {id, data: {verdict, note, grade, key, text, at}}, by id, and «Copiar»; with no marks (no
    database) the box says so. Its two parts (listed: the documents; exportText: the box's text) run here too, and the
-   page writes a mark in one place only (save: marks/<id>). Usage: node tests/test-voces.js */
+   page writes a mark in one place only (save: marks/<id>). «Copiar» says beside it whether the text was copied, by each
+   route a browser may take (below). Usage: node tests/test-voces.js */
 const fs = require('fs');
 const vm = require('vm');
 const problems = [];
@@ -155,6 +156,72 @@ if (why) clips.forEach((c) => {
   const writes = (page.match(/\.set\(/g) || []).length, docs = (page.match(/db\.doc\(/g) || []).length;
   if (writes !== 1 || docs !== 1 || !/db\.doc\('marks\/' \+ c\.id\)\.set\(/.test(decl('function save(c, patch, line) {'))) problems.push('the page writes in ' + writes + ' places (' + docs + ' db.doc), not only save()\'s marks/<id>');
 }
-console.log(CASES.length + ' cases; codes with words: ' + codes.join(', ') + '; ' + lines + ' of the page\'s ' + clips.length + ' clips have a line');
-console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
-process.exitCode = problems.length ? 1 : 0;
+
+/* «Copiar» says what happened, in a polite status beside it (role="status"): «Copiado.» once the clipboard took the
+   text or the browser's own copy of the selection worked (document.execCommand('copy') gave true), «No se pudo copiar:
+   el texto quedó seleccionado.» when neither did; the box's whole text is left selected either way, and the status goes
+   when the marks change. Every route is run on the page's own copyExport(), copySaid() and exportBox(), with the page,
+   the clipboard and the browser's copy stood in for */
+const COPIED = 'Copiado.', NOT_COPIED = 'No se pudo copiar: el texto quedó seleccionado.';
+const ROUTES = [
+  /* [the route, the clipboard: resolves, rejects, throws at once or none; what execCommand('copy') gives; the status] */
+  ['the clipboard copies it', 'resolves', true, COPIED],
+  ['the clipboard refuses, the browser\'s copy works', 'rejects', true, COPIED],
+  ['the clipboard refuses, the browser\'s copy does not', 'rejects', false, NOT_COPIED],
+  ['no clipboard, the browser\'s copy works', 'none', true, COPIED],
+  ['no clipboard, the browser\'s copy does not', 'none', false, NOT_COPIED],
+  ['no clipboard, the browser\'s copy throws', 'none', 'throws', NOT_COPIED],
+  ['the clipboard throws at once, the browser\'s copy works', 'throws', true, COPIED]
+];
+const copying = (async () => {
+  const foot = (/<details class="export" id="export"[^>]*>([\s\S]*?)<\/details>/.exec(page) || [])[1] || '';
+  const beside = /<button\b[^>]*id="export-copy"[^>]*>[^<]*<\/button>\s*<(\w+)\b([^>]*)>([^<]*)<\/\1>/.exec(foot);
+  if (!beside || !/\bid="export-said"/.test(beside[2]) || !/\brole="status"/.test(beside[2]) || beside[3] !== '')
+    problems.push('«Copiar» has no status beside it (an empty element id="export-said" role="status" right after the button): ' + (beside ? beside[0] : 'none'));
+  const src3 = [decl('function exportText(all) {'), decl('function exportBox() {'), decl('function copySaid(ok) {'), decl('function copyExport() {')];
+  if (src3.some((s) => !s)) { problems.push('voces.html has no exportBox(), copySaid(ok) or copyExport() for «Copiar»'); return; }
+  const TEXT = JSON.stringify([{ id: 'c9abbb0c1', data: { verdict: 'ok' } }], null, 2);
+  const stage = (clip, exec) => {
+    const el = {}, calls = { clipboard: [], exec: [] };
+    const sb = { docs: [], navigator: {}, document: { activeElement: null, getElementById: (id) => el[id] || (el[id] = { id, textContent: '', disabled: false }),
+      execCommand(cmd) { calls.exec.push([cmd, box.selected ? box.value.slice(box.selectionStart, box.selectionEnd) : '']); if (exec === 'throws') throw new Error('not allowed'); return exec; } } };
+    const box = el['export-text'] = { id: 'export-text', value: TEXT, rows: 2, selected: false, selectionStart: 0, selectionEnd: 0,
+      focus() { sb.document.activeElement = box; }, select() { box.selected = true; box.selectionStart = 0; box.selectionEnd = box.value.length; } };
+    if (clip !== 'none') sb.navigator.clipboard = { writeText: (t) => { calls.clipboard.push(t); if (clip === 'throws') throw new Error('no clipboard here'); return clip === 'resolves' ? Promise.resolve() : Promise.reject(new Error('refused')); } };
+    const fns = vm.runInNewContext(src3.join('\n') + '\n({ exportBox: exportBox, copyExport: copyExport });', sb);
+    return Object.assign(fns, { sb, el, box, calls, said: () => sb.document.getElementById('export-said').textContent });
+  };
+  for (const [name, clip, exec, want] of ROUTES) {
+    let s;
+    try {
+      s = stage(clip, exec);
+      s.el['export-said'] = { id: 'export-said', textContent: COPIED };   // a copy before this one
+      s.copyExport();
+      for (let i = 0; i < 4; i++) await new Promise((ok) => setImmediate(ok));
+    } catch (e) { problems.push('«Copiar», ' + name + ': throws ' + e.message); continue; }
+    const got = s.said();
+    const viaClip = s.calls.clipboard.length === (clip === 'none' ? 0 : 1) && s.calls.clipboard.every((t) => t === TEXT);
+    const viaExec = clip === 'resolves' ? s.calls.exec.length === 0 : s.calls.exec.length === 1 && s.calls.exec[0][0] === 'copy' && s.calls.exec[0][1] === TEXT;
+    const left = s.box.selected && s.box.selectionStart === 0 && s.box.selectionEnd === TEXT.length && s.sb.document.activeElement === s.box;
+    if (got !== want) problems.push('«Copiar», ' + name + ': the status says «' + got + '», not «' + want + '»');
+    if (!viaClip || !viaExec) problems.push('«Copiar», ' + name + ': ' + s.calls.clipboard.length + ' calls to the clipboard and ' + JSON.stringify(s.calls.exec.map((x) => [x[0], x[1].length])) + ' to execCommand (the whole box, by the clipboard first, then by the selection only when the clipboard did not take it)');
+    if (!left) problems.push('«Copiar», ' + name + ': the box\'s text is not left selected (focused ' + (s.sb.document.activeElement === s.box) + ', selected ' + s.box.selectionStart + ' to ' + s.box.selectionEnd + ' of ' + TEXT.length + ')');
+  }
+  /* the status goes when the marks change, and stays while they do not */
+  const s = stage('resolves', true);
+  s.sb.docs = [{ id: 'c9abbb0c1', data: { verdict: 'ok' } }];
+  s.box.value = 'No hay marcas.';
+  s.el['export-said'] = { id: 'export-said', textContent: COPIED };
+  s.exportBox();
+  const afterChange = s.said();
+  s.el['export-said'].textContent = COPIED;
+  s.exportBox();
+  const afterSame = s.said();
+  if (afterChange !== '' || afterSame !== COPIED) problems.push('«Copiar»\'s status, when the marks change: «' + afterChange + '» (it should go); when they do not: «' + afterSame + '» (it should stay)');
+})().catch((e) => problems.push('«Copiar» could not be run: ' + (e && e.stack || e)));
+
+copying.then(() => {
+  console.log(CASES.length + ' cases; ' + ROUTES.length + ' routes of «Copiar»; codes with words: ' + codes.join(', ') + '; ' + lines + ' of the page\'s ' + clips.length + ' clips have a line');
+  console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
+  process.exitCode = problems.length ? 1 : 0;
+});
