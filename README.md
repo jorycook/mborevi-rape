@@ -273,12 +273,15 @@ What the site adds to the boards:
   pixel for pixel but for anti-aliasing: a chip changed, or the Welcome screen, needs the picture drawn again, at a new
   address. `node tools/render/site-images.js --check` makes that comparison alone (in about two seconds, writing
   nothing), and CI makes it on every push. `site-images.js` draws, and checks, in Chromium with its font hinting off and
-  its text in greys, with no colour fringes (`--font-render-hinting=none`, `--disable-lcd-text` and
-  `--force-color-profile=srgb`, the switches the launcher of the Playwright browser here passes), which draws today's
-  `site/og.png` byte for byte once `site_icons.py` has saved it. Unless told otherwise, headless Chromium hints in full,
-  which moves 15,566 of the picture's 756,000 pixels, where the check allows 100 (slight or medium hinting, thousands),
-  and it draws colour fringes where the system's fonts are set up for them, as Ubuntu's own are on GitHub's runner
-  (fontconfig's `10-sub-pixel-rgb.conf`): with the hinting off but the fringes on, 4,676 pixels are apart.
+  its text's edges in greys, with no colour fringes (`--font-render-hinting=none` and `--disable-lcd-text`; with
+  `--force-color-profile=srgb`, which Playwright passes to every Chromium anyway, they are the switches the launcher of
+  the Playwright browser here passes), which draws today's `site/og.png` byte for byte once `site_icons.py` has saved
+  it, here and on GitHub's runner (0 pixels apart). Unless told otherwise, Playwright's headless Chromium (its headless
+  shell) hints in full, which moves 15,566 of the picture's 756,000 pixels, where the check allows 100 (slight or medium
+  hinting, thousands), and it draws colour fringes where the system's fonts are set up for them, as Ubuntu's own are on
+  GitHub's runner (fontconfig's `10-sub-pixel-rgb.conf`): with the hinting off but the fringes on, 4,676 pixels are
+  apart. The full Chromium (`channel: 'chromium'`) ignores `--font-render-hinting` and hints as the system's fonts say
+  (Ubuntu's slight hinting puts it 4,398 apart), so the picture is drawn and checked with the headless shell.
 
 Every push to `main` updates the site within a minute or two. To turn the site on, or back on: in the repository's
 Settings, open Pages, choose «Deploy from a branch», then the branch `main` and the folder `/ (root)`, and save.
@@ -478,11 +481,11 @@ unit's name whole (it wraps only at its spaces, and a word wider than its star d
 a time from 13 px down to 12 px, never below; a word still wider at 12 px widens the name, up to 80 px), measured
 again as each font comes in; the path measures its header again as each font face comes in and when the header's box
 changes size, and its title again at the size it draws it at, a quarter pixel smaller at a time until its one line
-fits (never under 18 px) and is 1 px narrower than the header, as a hinted font's line does not follow its size in
-proportion (held with a stand-in ruler whose lines are 6 px, or 4.6 px, wider than in proportion between 19 and 28 px);
-the pairs game writes a word card's word whole (it wraps only at its spaces, at 26 px, or half a pixel smaller at a
-time until its widest word fits the card, never under 12 px), measured in the card's own font and again as each font
-comes in.
+fits (never under 18 px) with at least 1 px to spare in the header, as a hinted font's line does not follow its size
+in proportion (held with stand-in rulers whose lines are 6, 4.6 or 12 px wider than in proportion under 28 px, down to
+19 or 18 px: one quarter pixel smaller, or three); the pairs game writes a word card's word whole (it wraps only at its
+spaces, at 26 px, or half a pixel smaller at a time until its widest word fits the card, never under 12 px), measured
+in the card's own font and again as each font comes in.
 
 ```bash
 node tests/test-mix.js
@@ -721,10 +724,11 @@ the nasal one dropped: óga is heard «oga»), and its `firm` names each change 
 word and its rivals: so an entry put back to a clip that was not firm (Jajotopáta's entry of 87d1604, heard «jajotopãta»
 with 30 ms more silence before it) fails it. «Che tĩ», which a listener let in, is the exception, and its entry says so.
 And the app's entry on the page says after its gloss what the entry's `page_note` says, word for word: a cut names the
-phrase its `made` gives it is cut from, and «la de antes» is said only of one clip replaced. The margins an entry's
-prose gives are its own: «the largest smallest margin» in `made` is the least of its `margins` and `pre`, and each
-margin `found` gives of the clip it replaced is that clip's in `before` (the margins themselves are the recognizer's,
-which `takes.py --installed` measures again).
+phrase its `made` gives it is cut from, and «la de antes» is said only of one clip replaced. And where its prose gives
+a margin as «the largest smallest margin (+X)» in `made`, X is the least of its `margins` and `pre`; as «over «rival»
++X» or «beat «rival» by +X» in `found` (the clip it replaced), X is that rival's margin in `before`, and «its smallest
+margin +X» there is the least of those (the margins themselves are the recognizer's, which `takes.py --installed`
+measures again).
 
 ```bash
 node tests/test-roles.js
@@ -782,16 +786,17 @@ draws now (`site-images.js --check`, on a server of its own), `test-clips.js`, t
 start page, 1.º grado's first and the first of 2.º grado's unit 6 (`SITE=1 tools/render/walk-site.js`), and on the
 walk's server `tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can
 deal) and `--heads` (the path's header with every unit), which took about three quarters of a minute and a minute and
-a half here. GitHub's runner draws text as Chromium does here with `--font-render-hinting` `medium` or `full`: headless
-Chromium hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script passed it
-`none`). So its first run of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in the path's header (which
-now measures its title again at the size it draws it at), and `HINTING=full node tools/render/overflow.js --heads` shows
-here what CI sees. On demand (Actions, «CI», «Run workflow», each with its box ticked, `site_checks` and `mix_check`):
-`tools/render/site-checks.js` (about twenty minutes), and `tools/render/mix-check.js` (about half an hour here) in a job
-of its own, the phone having `main`'s files. Canvas parity cannot run there, since the canvas's runtime is not in the
-repository. The workflow's actions (`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run
-on Node 24. The workflow publishes nothing: GitHub Pages serves the branch as it is, so a check that fails never keeps
-the site from going live.
+a half here. GitHub's runner lays text out as Chromium does here with `--font-render-hinting` `medium` or `full`:
+headless Chromium hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script
+passed it `none`). It also draws that text with colour fringes, which Chromium here does not (see «Sharing the link»),
+but they move no line's width. So its first run of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in
+the path's header (which now measures its title again at the size it draws it at), and
+`HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On demand (Actions, «CI», «Run
+workflow», each with its box ticked, `site_checks` and `mix_check`): `tools/render/site-checks.js` (about twenty
+minutes), and `tools/render/mix-check.js` (about half an hour here) in a job of its own, the phone having `main`'s
+files. Canvas parity cannot run there, since the canvas's runtime is not in the repository. The workflow's actions
+(`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run on Node 24. The workflow publishes
+nothing: GitHub Pages serves the branch as it is, so a check that fails never keeps the site from going live.
 
 ## Previewing locally
 
@@ -851,8 +856,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   pairs game's word cards. CI runs `--words` and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full`
   launches its Chromium with `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the
   run, with exit code 2). Where fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner
-  draws text as `medium` or `full` do here (headless Chromium hints in full unless told otherwise), so
-  `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
+  lays text out as `medium` or `full` do here (headless Chromium hints in full unless told otherwise; the colour
+  fringes it also draws move no width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from
   the path with units 1 to 5 lit (kept on the device as a child's would be), its first night, the text card after the

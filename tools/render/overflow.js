@@ -19,7 +19,8 @@
 // these also fails the run).
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12 px
 // or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game, face
-// up (each game's cards its own words), none broken, none past its card, each at 12 px or more. On every board and screen any pass visits, no word broken
+// up (each game's cards its own words), none broken, none past its card, each at 12 px or more. On every board and
+// screen any pass visits, no word broken
 // inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
 // tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again
 // once it is over.
@@ -33,10 +34,11 @@
 // HINTING=none, slight, medium or full launches Chromium with --font-render-hinting= that value (nothing when it is
 // unset, as before; any other value stops the run with exit code 2). Where fonts are hinted, a line's width does not
 // follow its size in proportion. Headless Chromium hints them in full unless told otherwise, as on GitHub's runner,
-// which draws text as medium or full do: the two titles its --heads once found on two lines (3.º and 4.º grado's unit
-// 6, before the path's header measured its title again) are the ones HINTING=medium or full find, and none or slight
-// do not. A Playwright browser started by a launcher script that passes none draws as none when HINTING is unset. So
-// HINTING=full node tools/render/overflow.js --heads shows what CI sees.
+// which lays text out as medium or full do (the colour fringes it also draws move no width): the two titles its
+// --heads once found on two lines (3.º and 4.º grado's unit 6, before the path's header measured its title again) are
+// the ones HINTING=medium or full find, and none or slight do not. A Playwright browser started by a launcher script
+// that passes none draws as none when HINTING is unset. So HINTING=full node tools/render/overflow.js --heads shows
+// what CI sees.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const S = require('path').resolve(__dirname, '..', '..');

@@ -1770,6 +1770,13 @@ class Firm(unittest.TestCase):
         r = takes.measure(FakeEar('oĩ pateĩ ype', 'o', {'oĩ peteĩ ype': -12.0, 'oĩ pateĩ ype': -10.0}), b'mp3', line)
         self.assertEqual((r['exact'], r['passes']), (False, True))
         self.assertEqual((r['last'], r['last_alt']), (-2.0, 'oĩ pateĩ ype'))
+        # however long its text: «Mborevi ha mbarakaja ombojy mbeju.» heard with one letter wrong (score 0.034)
+        tw = {'grade': 'g2', 'key': 'w:mborevi ha mbarakaja ombojy mbeju', 'text': 'Mborevi ha mbarakaja ombojy mbeju.',
+              'kind': 'line', 'end': 'mbeju'}
+        heard = 'mborevi ha mbarakaja ombojo mbeju'
+        r = takes.measure(FakeEar(heard, 'm', {'mborevi ha mbarakaja ombojy mbeju': -12.0, heard: -10.0}), b'mp3', tw)
+        self.assertEqual((r['exact'], r['passes'], r['score']), (False, True, 0.034))
+        self.assertEqual((r['last'], r['last_alt']), (-2.0, heard))
 
 
 class Folders(unittest.TestCase):
@@ -1865,6 +1872,15 @@ class Against(unittest.TestCase):
             r = takes.against(ear, b'mp3', self.item, ['oĩ peteĩ hype'])
         self.assertEqual((r['heard'], r['exact']), ('oĩ peteĩ ype', True))
         self.assertEqual([(c['heard'], c['exact']) for c in r['changes']][1], ('oĩ pateĩ ype', False))
+        # however long its text: «Mborevi ha mbarakaja ombojy mbeju.» heard with one letter wrong (score 0.034)
+        tw = {'grade': 'g2', 'key': 'w:mborevi ha mbarakaja ombojy mbeju', 'text': 'Mborevi ha mbarakaja ombojy mbeju.',
+              'kind': 'line', 'end': 'mbeju'}
+        said = 'mborevi ha mbarakaja ombojy mbeju'
+        wrong = ('mborevi ha mbarakaja ombojo mbeju', {said: -10.0})
+        ear = ChangingEar(said, 'm', {said: -10.0}, {takes.CHANGES[1]: wrong})
+        with changes_stood_in():
+            r = takes.against(ear, b'mp3', tw, ['mborevi ha mbarakaja ombojy mbeu'])
+        self.assertEqual([c['exact'] for c in r['changes']], [True, False, True, True])
 
     def test_the_command_reads_an_installed_clip_or_a_page_entry(self):
         files = [('tp-sound-g2.js', 'w:oĩ peteĩ ype', 'TkVX', 1226), ('tp-sound-g2.js', 'w:ype', 'WVBF', 833)]

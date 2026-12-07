@@ -29,8 +29,11 @@
    no form but the word and the entry's rivals (its margins' and «pre»'s). And the page says after the clip's gloss what
    the record's «page_note» says, word for word (merge_review.py --note: «toma nueva», a cut «recortada de la frase
    «…»», the phrase its «made» says it is cut from, «(la de antes está debajo)» for one clip replaced, «(las de antes
-   están debajo)» for more); a clip a listener let in has its gloss alone. The counts in the entries' «role» are held
-   by tests/test-roles.js. Fails (exit code 1) on any problem. */
+   están debajo)» for more); a clip a listener let in has its gloss alone. The margins an entry's prose gives in the
+   forms below are its data's: «the largest smallest margin (+X)» in «made», the least of its «margins» and «pre»; in
+   «found» (the clip it replaced), «over «rival» +X» or «beat «rival» by +X», that rival's margin in «before», and «its
+   smallest margin +X», the least of those. The counts in the entries' «role» are held by tests/test-roles.js. Fails
+   (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
@@ -99,15 +102,20 @@ else {
     if (!v.margins || typeof v.margins !== 'object' || !Object.keys(v.margins).length ||
         Object.keys(v.margins).some((k) => typeof v.margins[k] !== 'number')) bad(at + ': no margins (numbers)');
     /* the margins its prose gives are its own: «the largest smallest margin (+X)» in «made» is the least of its
-       «margins» and «pre», and each «over «rival» +X» in «found» (the clip it replaced) is that clip's margin in
-       «before». (The margins themselves are the recognizer's: takes.py --installed measures them again.) */
+       «margins» and «pre»; in «found» (the clip it replaced), «over «rival» +X» or «beat «rival» by +X» is that rival's
+       margin in «before», and «its smallest margin +X» the least of those. A figure is digits with at most one point
+       (a full stop after it is not part of it), and one that is not a number fails. (The margins themselves are the
+       recognizer's: takes.py --installed measures them again.) */
     const num = (t) => +String(t).replace('\u2212', '-');
+    const near = (a, b) => Math.abs(a - b) <= 0.005;
     const least = Math.min(...Object.values(v.margins || {}), ...Object.values(v.pre || {}));
-    for (const m of String(v.made || '').matchAll(/largest smallest margin \(([+\u2212-][\d.]+)\)/g))
-      if (Math.abs(num(m[1]) - least) > 0.005) bad(at + ': its «made» gives the largest smallest margin as ' + m[1] + ', its «margins» and «pre» ' + least.toFixed(2));
+    for (const m of String(v.made || '').matchAll(/largest smallest margin \(([+\u2212-]\d+(?:\.\d+)?)\)/g))
+      if (!near(num(m[1]), least)) bad(at + ': its «made» gives the largest smallest margin as ' + m[1] + ', its «margins» and «pre» ' + least.toFixed(2));
     const was = (v.before && v.before.margins) || {};
-    for (const m of String(v.found || '').matchAll(/over «([^»]+)» ([+\u2212-][\d.]+)/g))
-      if (typeof was[m[1]] !== 'number' || Math.abs(num(m[2]) - was[m[1]]) > 0.005) bad(at + ': its «found» gives ' + m[2] + ' over «' + m[1] + '», its «before» ' + (typeof was[m[1]] === 'number' ? was[m[1]].toFixed(2) : 'no margin over it'));
+    for (const m of String(v.found || '').matchAll(/(?:over|beat) «([^»]+)» (?:by (?:only )?)?([+\u2212-]\d+(?:\.\d+)?)/g))
+      if (typeof was[m[1]] !== 'number' || !near(num(m[2]), was[m[1]])) bad(at + ': its «found» gives ' + m[2] + ' over «' + m[1] + '», its «before» ' + (typeof was[m[1]] === 'number' ? was[m[1]].toFixed(2) : 'no margin over it'));
+    for (const m of String(v.found || '').matchAll(/its smallest margin ([+\u2212-]\d+(?:\.\d+)?)/g))
+      if (!Object.keys(was).length || !near(num(m[1]), Math.min(...Object.values(was)))) bad(at + ': its «found» gives its smallest margin as ' + m[1] + ', its «before» ' + (Object.keys(was).length ? Math.min(...Object.values(was)).toFixed(2) : 'no margins'));
     /* the clip it replaced, or, for a held clip a listener let into the app, the mark that did */
     const marked = v.before === null && v.mark && v.mark.verdict === 'ok' && typeof v.mark.id === 'string';
     if (!marked && (!v.before || typeof v.before.heard !== 'string' || typeof v.before.sha1 !== 'string' || typeof v.before.page !== 'string' ||
@@ -196,7 +204,7 @@ else {
     if (typeof v.page_note === 'string' && v.page_note) {
       const made = String(v.made || ''), cut = /recortada de la frase «([^»]+)»/.exec(v.page_note);
       if (cut && made.indexOf('of «' + cut[1] + '»') < 0) bad(at + ': its page note says it is cut from «' + cut[1] + '», and its «made» does not');
-      if (!cut && /^Cut from a (?:carrier )?phrase|[Cc]ut from take \d+ of «/.test(made)) bad(at + ': its «made» says it is cut from a phrase, and its page note does not');
+      if (!cut && /^Cut from a (?:carrier )?phrase|(?:^|[Tt]he clip is )[Cc]ut from take \d+ of «/.test(made)) bad(at + ': its «made» says it is cut from a phrase, and its page note does not');
       const one = /\(la de antes está debajo\)/.test(v.page_note), more = /\(las de antes están debajo\)/.test(v.page_note);
       if ((one && replaced.length !== 1) || (more && replaced.length < 2)) bad(at + ': its page note says «' + (one ? 'la de antes' : 'las de antes') + '», and it replaced ' + replaced.length);
     }

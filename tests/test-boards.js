@@ -239,10 +239,13 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
       const HEAD = +(/const HEAD_W = (\d+);/.exec(fs.readFileSync('project/Main.dc.html', 'utf8')) || [])[1];
       const MIN = +(/const TITLE_MIN = (\d+);/.exec(fs.readFileSync('project/Main.dc.html', 'utf8')) || [])[1];
       const T = 'Ñe\'ẽpoty ha maravichu', LONG = 'Ñe\'ẽjoaju ha ñe\'ẽtéva ha ambue mba\'e';
-      /* and a title 4.6 px wider between 19 and 28 px: at the size worked out, 19.5 px, its line (209.35 px) is within the
-         header but not within it less 1 px, so it too is drawn a quarter pixel smaller */
+      /* and a title 4.6 px wider between 19 and 28 px: at the size worked out, 19.5 px, its line (209.35 px) is within
+         the header but not within it less 1 px, so it too is drawn a quarter pixel smaller */
       const T2 = 'Ñe\'ẽjoaju ha ñe\'ẽtéva';
-      const wide = (t, px) => (t === T ? 294 * px / 28 + (px > 19 && px < 28 ? 6 : 0) : t === T2 ? 294 * px / 28 + (px > 19 && px < 28 ? 4.6 : 0) : t === LONG ? 20 * px : (W13[t] || 30) * px / 13);
+      /* and one 12 px wider between 18 and 28 px (216.75, 214.13 and 211.5 px at 19.5, 19.25 and 19 px): made a quarter
+         pixel smaller three times, until its line (208.88 px at 18.75 px) is within the header less 1 px */
+      const T3 = 'Ñe\'ẽpoty ha ñe\'ẽtéva';
+      const wide = (t, px) => (t === T ? 294 * px / 28 + (px > 19 && px < 28 ? 6 : 0) : t === T2 ? 294 * px / 28 + (px > 19 && px < 28 ? 4.6 : 0) : t === T3 ? 294 * px / 28 + (px > 18 && px < 28 ? 12 : 0) : t === LONG ? 20 * px : (W13[t] || 30) * px / 13);
       global.document = { addEventListener() {}, body: { appendChild(el) { el.parentNode = this; }, removeChild(el) { el.parentNode = null; } },
         createElement: () => { const el = { style: {}, textContent: '', parentNode: null, setAttribute() {},
           getBoundingClientRect() { return { width: wide(el.textContent, parseFloat(el.style.fontSize || (/font-size:\s*([\d.]+)px/.exec(el.style.cssText || '') || [])[1])) }; } }; return el; } };
@@ -253,7 +256,10 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
       const p = size('Larguísimapalabra');
       if (p !== 22.25) problems.push('Main.dc.html: a title whose line follows its size in proportion is drawn at ' + p + ' px, not 22.25 px (its size worked out from the width at 28 px)');
       if (size('Maitei') !== 28) problems.push('Main.dc.html: a title that fits at 28 px is drawn at ' + size('Maitei') + ' px');
-      if (size(T2) !== 19.25) problems.push('Main.dc.html: a title whose line at the size worked out (19.5 px) is 209.35 px wide, within the header of ' + HEAD + ' px but not within it less 1 px, is drawn at ' + size(T2) + ' px, not 19.25 px');
+      /* drawn at the largest quarter pixel at which its line is within the header less 1 px (as the header is now: T2
+         at 19.25 px, T3 at 18.75 px) */
+      const largest = (t, v) => typeof v === 'number' && v >= MIN && wide(t, v) <= HEAD - 1 && !(v + 0.25 <= 28 && wide(t, v + 0.25) <= HEAD - 1);
+      [T2, T3].forEach((t) => { const v2 = size(t); if (!largest(t, v2)) problems.push('Main.dc.html: «' + t + '» is drawn at ' + v2 + ' px, its line ' + (typeof v2 === 'number' ? wide(t, v2).toFixed(2) : '?') + ' px in a header of ' + HEAD + ' px: not the largest quarter pixel at which its line is within the header less 1 px (a quarter pixel smaller at a time until it is)'); });
       if (size(LONG) !== MIN) problems.push('Main.dc.html: a title wider than the header at every size is drawn at ' + size(LONG) + ' px, not at TITLE_MIN (' + MIN + ' px)');
     }
     global.getComputedStyle = () => ({});
