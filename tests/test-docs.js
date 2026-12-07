@@ -25,7 +25,10 @@
    puso written ' and its case folded, without punctuation): a clip heard otherwise under one is not firm. Its «firm»
    says the same: it names each change, the form it quotes for each (the first after it, or, when there is none, the
    one it quotes before the first change: «heard «sa'yju» exactly with …») is the one «firm_heard» gives, and it quotes
-   no form but the word and the entry's rivals (its margins' and «pre»'s). The counts in the entries' «role» are held
+   no form but the word and the entry's rivals (its margins' and «pre»'s). And the page says after the clip's gloss what
+   the record's «page_note» says, word for word (merge_review.py --note: «toma nueva», a cut «recortada de la frase
+   «…»», the phrase its «made» says it is cut from, «(la de antes está debajo)» for one clip replaced, «(las de antes
+   están debajo)» for more); a clip a listener let in has its gloss alone. The counts in the entries' «role» are held
    by tests/test-roles.js. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
@@ -171,6 +174,18 @@ else {
       });
       const rivals = new Set(Object.keys(v.margins || {}).concat(Object.keys(v.pre || {})).map(fold));
       quotes.forEach(([, q]) => { if (fold(q) !== fold(v.word) && !rivals.has(fold(q))) bad(at + ': its «firm» quotes «' + q + '», neither its word nor one of its rivals'); });
+    }
+    /* what the page says after the clip's gloss: the record's «page_note», word for word (a clip a listener let in: its
+       gloss alone); a cut names the phrase its «made» says it is cut from, and «la de antes» is one clip replaced */
+    if (!marked && (typeof v.page_note !== 'string' || !v.page_note)) bad(at + ': no «page_note» (what the listening page says of the clip after its gloss)');
+    const shown = typeof v.page_note === 'string' && v.page_note ? gloss + ' · ' + v.page_note : gloss;
+    if (app.length === 1 && app[0].es !== shown) bad(at + ': the listening page says «' + app[0].es + '» of the app\'s clip, the record «' + shown + '»');
+    if (typeof v.page_note === 'string' && v.page_note) {
+      const made = String(v.made || ''), cut = /recortada de la frase «([^»]+)»/.exec(v.page_note);
+      if (cut && made.indexOf('of «' + cut[1] + '»') < 0) bad(at + ': its page note says it is cut from «' + cut[1] + '», and its «made» does not');
+      if (!cut && /^Cut from a (?:carrier )?phrase|[Tt]he clip is cut from take \d+ of «/.test(made)) bad(at + ': its «made» says it is cut from a phrase, and its page note does not');
+      const one = /\(la de antes está debajo\)/.test(v.page_note), more = /\(las de antes están debajo\)/.test(v.page_note);
+      if ((one && replaced.length !== 1) || (more && replaced.length < 2)) bad(at + ': its page note says «' + (one ? 'la de antes' : 'las de antes') + '», and it replaced ' + replaced.length);
     }
   });
   INSTALLED.forEach((k) => { if (!seen[k]) bad('«voice» does not record ' + k + ', a clip installed for the unit'); });
