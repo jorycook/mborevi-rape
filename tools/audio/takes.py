@@ -22,13 +22,13 @@
 # make_sound.schedule(item, t - 1). cut.py cuts a word out of takes of carrier phrases and measures each cut with
 # measure() and firm() below, so that this rule ranks its cuts and these takes together.
 # Writes one JSON line per take (added to OUT.jsonl, so that a long search goes on where it stopped; its folder is made
-# when it is not there); with --pick DIR,
-# the chosen take as a make_sound.py run's report.json, for the repository's chain: recheck.py --run DIR/report.json
-# --pick DIR2 (a second hearing, in its own process), swap_clips.py project --clips DIR2, merge_review.py
-# DIR2/report.json. With --installed, it measures the installed clip of every key with an end (or of the keys given)
-# instead, firmness included, and writes them all to OUT.json; a clip a listener let into the app (approved on the
-# listening page) is listed, not measured: the listener's mark outranks the recognizer; a key no sound file has a clip
-# of (a held word the game would deal once voiced has its end already) is listed apart, and not counted as a clip.
+# when it is not there); with --pick DIR, the chosen take as a make_sound.py run's report.json, for the repository's
+# chain: recheck.py --run DIR/report.json --pick DIR2 (a second hearing, in its own process), swap_clips.py project
+# --clips DIR2, merge_review.py DIR2/report.json. With --installed, it measures the installed clip of every key with an
+# end (or of the keys given) instead, firmness included, and writes them all to OUT.json; a clip a listener let into the
+# app (approved on the listening page) is listed, not measured: the listener's mark outranks the recognizer; a key no
+# sound file has a clip of (a held word the game would deal once voiced has its end already) is listed apart, and not
+# counted as a clip.
 # With --against TEXT …, it measures one clip over rival texts given on the command line instead (against): the
 # installed clip of the key, or a listening page entry's (a key with «#», as w:oĩ peteĩ ype#antes, from --page), how
 # much better the recognizer explains it as the text than as each rival, from its MP3 and under each of the four small

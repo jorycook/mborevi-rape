@@ -1,27 +1,28 @@
 # Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule, and the takes of --exact: takes,
 # done, kept, options), the report recheck.py --pick writes for the takes it chooses (a run made with --exact too), the
 # list recheck.py --retake writes for a re-take run, and the text recheck.py judges a key against (index: the end any
-# grade gives it), with plain Python: no model, no venv. The transcripts are the ones the recognizer gave
-# for the app's clips (docs: the review of the voice check), and what each must give; those of the check of a poem
-# line's last word (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node)
-# on lessons that have texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run,
-# of say lines and words the app has in other grades; and merge_review.py, with and without --alt, on a listening page
-# of its own. It also deals the project's rhyme games and checks that every wrong card they can deal has its end in
-# every grade, a held word the game would deal once voiced included (WrongCards); that a page entry's id names its
-# audio, so a mark stays with the take it was made on, that the page names each clip the app had before, and that it
-# keeps a new clip's note when it is built again or the same audio comes back (Ids, Review, Build); that marks.py lets a held clip a listener approved into the app and holds a clip of the app marked
-# «Suena mal», reads one file of marks, and takes a mark on a take whose key was renamed for that alternate's (Marks);
-# and that recheck.py reports a clip a listener approved apart and never re-takes it (Approved). And the re-take rule's
-# tools, takes.py and cut.py, in every part that needs no model: take t on make_sound.py's own schedule, the rival
-# spellings like for like, the measures with a stand-in recognizer, the rule and its bar, the chosen take through
-# recheck.py's pick, the survey of the installed clips, a key with no clip listed apart (TakeNumbers, Rivals, Measure,
-# Rule, AsRun, Survey); firmness, with a stand-in that hears each of the four small changes as set (heard exactly under
-# every one, the least of their margins), the candidate with the largest smallest margin, never the first over the bar,
-# and what the check reads as the text never its rival (Firm); the folders a search writes into made when they are not
-# there (Folders); a clip measured over rival texts given on the command line, from its MP3 and under the four changes,
-# an installed clip or a listening page entry (Against); with numpy, the four small changes and a take's own
-# steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and scipy
-# too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
+# grade gives it), with plain Python: no model, no venv. The transcripts are the ones the recognizer gave for the app's
+# clips (docs: the review of the voice check), and what each must give; those of the check of a poem line's last word
+# (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node) on lessons that have
+# texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run, of say lines and words
+# the app has in other grades; and merge_review.py, with and without --alt, on a listening page of its own. It also
+# deals the project's rhyme games and checks that every wrong card they can deal has its end in every grade, a held word
+# the game would deal once voiced included (WrongCards); that a page entry's id names its audio, so a mark stays with
+# the take it was made on, that the page names each clip the app had before, and that it keeps a new clip's note when it
+# is built again or the same audio comes back (Ids, Review, Build); that marks.py lets a held clip a listener approved
+# into the app and holds a clip of the app marked «Suena mal», reads one file of marks, and takes a mark on a take whose
+# key was renamed for that alternate's (Marks); and that recheck.py reports a clip a listener approved apart and never
+# re-takes it (Approved). And the re-take rule's tools, takes.py and cut.py, in every part that needs no model: take t
+# on make_sound.py's own schedule, the rival spellings like for like, the measures with a stand-in recognizer, the rule
+# and its bar, the chosen take through recheck.py's pick, the survey of the installed clips, a key with no clip listed
+# apart (TakeNumbers, Rivals, Measure, Rule, AsRun, Survey); firmness, with a stand-in that hears each of the four small
+# changes as set (heard exactly under every one, the least of their margins), the candidate with the largest smallest
+# margin, never the first over the bar, and what the check reads as the text never its rival (Firm); the folders a
+# search writes into made when they are not there (Folders); a clip measured over rival texts given on the command line,
+# from its MP3 and under the four changes, an installed clip or a listening page entry (Against); with numpy, the four
+# small changes and a take's own steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes,
+# Cut); with ffmpeg's LAME and scipy too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library
+# is missing.
 # Usage: python3 tools/audio/test_make_sound.py
 import argparse, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 from unittest import mock

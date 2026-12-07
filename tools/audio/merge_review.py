@@ -1,10 +1,11 @@
 # Adds the clips of a partial make_sound.py run to the listening page's data (voces/clips.json), keeping every entry
 # already there. Spanish glosses come from an inventory with «es» (e.g. the unit's own words and say phrases).
 # A mark made on the page stays with its clip, not with its key (review.py): the same audio keeps its entry's id (and
-# the note after its gloss, unless --note gives another); a key new to the page gets the id of its key; a clip that replaces the one its key had gets an id of its own, and the
-# entry it replaces keeps its id, and so its marks, as an alternate right after it, key#antes (#antes2, … when that
-# is taken), «la toma que la app tenía antes» (or, when it was listed already among the key's alternates, as sa'yju's
-# take 3, that entry says so after its own words). So a re-take needs no step of its own to keep the clip it replaces.
+# the note after its gloss, unless --note gives another); a key new to the page gets the id of its key; a clip that
+# replaces the one its key had gets an id of its own, and the entry it replaces keeps its id, and so its marks, as an
+# alternate right after it, key#antes (#antes2, … when that is taken), «la toma que la app tenía antes» (or, when it
+# was listed already among the key's alternates, as sa'yju's take 3, that entry says so after its own words). So a
+# re-take needs no step of its own to keep the clip it replaces.
 # A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
 # segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the
