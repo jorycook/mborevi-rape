@@ -7,7 +7,8 @@
 #   - a clip that replaces another of its key gets an id derived from the key and its audio ('c' + 8 hex digits of the
 #     CRC-32 of key, «#» and the first 10 hex digits of the SHA-1 of its base64);
 #   - the entry it replaces keeps its id, and with it its marks, and becomes an alternate (status 'alt'), key#antes
-#     (#antes2, #antes3, … when that is taken), right under the new clip, above the key's older alternates;
+#     (#antes2, #antes3, … when that is taken), right under the new clip, above the key's older alternates; the new
+#     clip stays in the grade the page lists the key in (a run may list it under another grade that asks for it);
 #   - an alternate of the key whose audio is the new clip's (a take the page offered to compare, now chosen) is that
 #     clip: the new entry takes its id, and its place in the list goes;
 #   - an alternate of the key whose audio is the clip the app had (a take of a run listed to compare, as sa'yju's take
@@ -119,6 +120,8 @@ def place(clips, entry):
         what.append('added')
     else:
         old = clips[at]
+        # in the grade the page lists the key in, so that the clip it replaces is right under it in that grade's list
+        new['grade'] = old.get('grade', new.get('grade'))
         clips[at] = new
         # the clip the app had, listed already among the key's alternates (a take of a run, to compare): that entry is it
         listed = next((i for i, c in enumerate(clips) if c.get('status') == 'alt' and base(c['key']) == base(key)

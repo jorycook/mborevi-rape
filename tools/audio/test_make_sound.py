@@ -985,6 +985,16 @@ class Review(unittest.TestCase):
                                                   'maíz · la primera toma que tuvo la app', page[3]['es'], page[4]['es'], page[5]['es']])
         self.assertEqual([{k: v for k, v in c.items() if k != 'es'} for c in got], [{k: v for k, v in c.items() if k != 'es'} for c in page])
 
+    def test_a_new_clip_stays_in_the_grade_the_page_lists_its_key_in(self):
+        # a re-take's run lists mbyja under the first grade of the inventory (Preescolar); the page lists it under 1.º
+        # grado: the new clip stays there, so that the clip it replaced is right under it in the same grade's list
+        clips = [entry('w:mbyja', 'app', 'OLD', 'estrella', grade='g1')]
+        review.place(clips, entry('w:mbyja', 'app', 'NEW', 'estrella', grade='pre'))
+        self.assertEqual([(c['key'], c['grade'], c['b64']) for c in clips], [('w:mbyja', 'g1', 'NEW'), ('w:mbyja#antes', 'g1', 'OLD')])
+        # a key new to the page keeps the run's grade
+        review.place(clips, entry('w:jasy', 'app', 'J', 'luna', grade='pre'))
+        self.assertEqual(clips[-1]['grade'], 'pre')
+
     def test_a_take_listed_to_compare_that_the_app_had_says_so_after_its_own_words(self):
         # sa'yju's take 3 was the app's clip when a new clip replaced it: it is not listed twice; it keeps its place and
         # its words, says after them that the app had it, and holds the id the clip had in the app (its marks there)
