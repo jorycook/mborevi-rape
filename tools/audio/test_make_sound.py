@@ -439,10 +439,14 @@ class Keys(unittest.TestCase):
                 self.assertEqual(x['kind'], 'word', x)
                 self.assertEqual(x['end'], last_word(w['gn']), x)
                 self.assertEqual(sum(1 for y in listed if y['key'] == w['key']), 1)
-            # the night's other words have no end
+            # the night's other words have no end in the unit's list; in the inventory, one the rhyme game can deal as a
+            # wrong card beside these pairs (once every word has a clip: the deal looks ahead) has itself as its end
             for w in poem['words']:
                 if w['key'] not in {r['key'] for r in rhymes}:
-                    self.assertNotIn('end', by[w['key']], by[w['key']])
+                    if listed is self.items:
+                        self.assertNotIn('end', by[w['key']], by[w['key']])
+                    else:
+                        self.assertIn(by[w['key']].get('end'), (None, last_word(w['gn'])), by[w['key']])
 
     def test_the_bank_s_words_are_listed_for_the_grade_with_their_gloss(self):
         # a word 1.º grado teaches is in 2.º grado's sound file once the bank names it: the inventory lists it for
@@ -778,6 +782,10 @@ class WrongCards(unittest.TestCase):
     UNIT6 = ['w:akaruse', 'w:avati', 'w:chepytyvõ', 'w:ejapyhy', "w:hay'use", 'w:hovy', 'w:iporã', 'w:jaguarete',
              'w:jajotopáta', "w:ka'i", 'w:kuarahy', 'w:maitei', "w:mandi'o", "w:mbo'ehára", 'w:mborevi', 'w:mokõi',
              'w:morotĩ', 'w:pakova', 'w:purahéi', 'w:ryguasu', 'w:y', 'w:óga']
+    # the held words (no clip in any sound file) the game would deal as wrong cards on unit 6's first night once they
+    # had a clip: the deal looks ahead, so each has its end already (in every grade that lists it), and its re-take is
+    # made and judged with it
+    LOOKAHEAD = ['w:chipa', 'w:guasu', 'w:jagua', 'w:jasy', 'w:kamby', 'w:kavaju', 'w:kururu', 'w:narã', "w:so'o", 'w:tatu']
 
     @classmethod
     def setUpClass(cls):
@@ -805,7 +813,7 @@ class WrongCards(unittest.TestCase):
         self.assertGreaterEqual(len(wrong), 20)
         rhyme = set(dealt['rhyme'])
         ended = sorted({y['key'] for y in self.inventory if y['grade'] == 'g2' and y.get('end') and y['kind'] == 'word'} - rhyme)
-        self.assertEqual(ended, sorted(self.UNIT6))
+        self.assertEqual(ended, sorted(self.UNIT6 + self.LOOKAHEAD))
         # and in 1.º grado's and Preescolar's lists too (avati is 1.º grado's maize, Jajotopáta every grade's goodbye)
         for grade, k in (('g1', 'w:avati'), ('g1', "w:ka'i"), ('g1', 'w:óga'), ('pre', 'w:jajotopáta'), ('pre', 'w:hovy')):
             self.assertEqual([y.get('end') for y in self.inventory if (y['grade'], y['key']) == (grade, k)], [last_word(k[2:])], k)
@@ -816,13 +824,29 @@ class WrongCards(unittest.TestCase):
             self.assertEqual([y.get('end') for y in self.inventory if (y['grade'], y['key']) == (grade, k)], [last_word(k[2:])], k)
 
     def test_the_other_words_have_no_end(self):
-        # a key no rhyme game names aloud is judged as before (kamby heard «hamby» fails on its first letter alone): a
-        # phrase (che akã), a word no night with rhymes deals (pira, Preescolar's fish), and words with no clip in the
-        # app, which no deal names while they have none (kamby, jagua)
-        for grade, k in (('g2', 'w:kamby'), ('g1', 'w:che akã'), ('pre', 'w:pira'), ('pre', 'w:jagua'), ('g2', 'w:jagua')):
+        # a key no rhyme game names aloud is judged as before (kamby heard «hamby» fails on its first letter alone, as
+        # long as no deal can name it): a phrase (che akã), and words no night with rhymes deals, even with a clip (pira,
+        # Preescolar's fish, held; tesa, 1.º grado's eye, held too)
+        for grade, k in (('g1', 'w:che akã'), ('pre', 'w:pira'), ('g1', 'w:tesa')):
             items = [y for y in self.inventory if (y['grade'], y['key']) == (grade, k)]
             self.assertEqual(len(items), 1, k)
             self.assertNotIn('end', items[0])
+
+    def test_a_held_word_the_game_would_deal_once_voiced_has_its_end_already(self):
+        installed = {k for f, k, b64, n in rc.installed()}
+        self.assertFalse(installed & set(self.LOOKAHEAD))
+        ended = sorted({y['key'] for y in self.inventory if y.get('end') and y['kind'] == 'word' and y['key'] not in installed})
+        self.assertEqual(ended, self.LOOKAHEAD)
+        for k in self.LOOKAHEAD:
+            items = [y for y in self.inventory if y['key'] == k]
+            self.assertTrue(items, k)
+            for y in items:
+                self.assertEqual(y.get('end'), last_word(y['text']), y)
+        # recheck.py --retake makes each again (no sound file has it) with its end: the inventory's item, as it lists it
+        rows = [{'key': k, 'file': f, 'ok': True, 'lost_nasal': False, 'nasal_min': None} for f, k, b64, n in rc.installed()]
+        items = {x['key']: x for x in rc.retake(rows, rc.index(self.inventory))}
+        for k in self.LOOKAHEAD:
+            self.assertEqual(items[k].get('end'), last_word(items[k]['text']), k)
 
 
 MERGE = os.path.join(HERE, 'merge_review.py')
