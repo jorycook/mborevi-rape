@@ -21,8 +21,9 @@
    alternates that the app had (sa'yju's take 3, not a key#antes…) after its own words too. So undoing an install (the
    old clip back in the sound files and on the page, its entry gone from the record) fails here. Each entry whose clip
    is in the app by the rule (all but a clip a listener let in, whose entry says so) records, in «firm_heard», what each
-   of the four small changes of tools/audio/takes.py (CHANGES) was heard as, and each must be the entry's word (its
-   puso written ' and its case folded, without punctuation): a clip heard otherwise under one is not firm. Its «firm»
+   of the four small changes of tools/audio/takes.py (CHANGES) was heard as, and each must be the entry's word as the
+   check reads letters (the puso written ', case folded, c as k, every mark but the nasal one dropped, as óga heard
+   «oga»; no punctuation or spacing): a clip heard otherwise under one is not firm. Its «firm»
    says the same: it names each change, the form it quotes for each (the first after it, or, when there is none, the
    one it quotes before the first change: «heard «sa'yju» exactly with …») is the one «firm_heard» gives, and it quotes
    no form but the word and the entry's rivals (its margins' and «pre»'s). And the page says after the clip's gloss what
@@ -76,9 +77,11 @@ if (CHANGES.length !== 4) bad('tools/audio/takes.py: its four small changes (CHA
 const SAID = { '30 ms more silence before': /30 ms more silence before/g, 'peak 0.7': /peak 0\.7/g,
   'MP3 encoded twice': /encoded (?:twice|a second time)/g, 'MP3 at 64 kbps': /64 kbps/g };
 CHANGES.forEach((c) => { if (!SAID[c]) bad('tools/audio/takes.py names a change this test does not know: ' + c); });
-/* a transcript as the check reads it, for «heard as the word»: its puso written ', its case folded, no punctuation */
-const fold = (t) => String(t).normalize('NFC').replace(/[ʼ’‘]/g, "'").toLowerCase().replace(/[¿?¡!.,;:«»"“”()]/g, ' ')
-  .replace(/\s+/g, ' ').trim();
+/* a transcript as the check reads its letters (tools/audio/make_sound.py's words()), for «heard as the word»: the puso
+   written ', case folded, c read as k (not in ch), every mark but the nasal one dropped (the acute: óga is heard «oga»),
+   no punctuation and no spacing */
+const fold = (t) => String(t).normalize('NFC').replace(/[ʼ’‘]/g, "'").toLowerCase().normalize('NFD').replace(/c(?!h)/g, 'k')
+  .replace(/[̀-ͯ]/g, (m) => (m === '̃' ? m : '')).replace(/[^a-z'̃ñ]/g, '').normalize('NFC');
 const pageIds = {};
 page.forEach((c) => { pageIds[c.id] = (pageIds[c.id] || 0) + 1; });
 Object.keys(pageIds).filter((id) => pageIds[id] > 1).forEach((id) => bad('voces/clips.json: ' + pageIds[id] + ' entries share the id ' + id + ' (a mark under it would stand for each)'));
