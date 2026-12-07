@@ -4,8 +4,9 @@
 # A mark made on the page stays with its clip, not with its key (review.py): a page built for the first time gives each
 # entry the id of its key. Built again over a page that is there, an entry whose key had the same audio keeps that
 # entry's id; one whose key had another audio gets an id of its own, and the entry it replaces keeps its id, and so its
-# marks, as an alternate right after it (key#antes, …). The old page's other entries (its alternates, keys the report
-# lacks) are left out: merge_review.py, which keeps every entry, is the tool for a page that is there.
+# marks, as an alternate right after it (key#antes, …), «la toma que la app tenía antes» (review.name_old, as
+# merge_review.py names it). The old page's other entries (its alternates, keys the report lacks) are left out:
+# merge_review.py, which keeps every entry, is the tool for a page that is there.
 # Usage: python3 build_review.py OUT_DIR/report.json inventory-es.json ../../voces/clips.json
 import json, os, sys
 

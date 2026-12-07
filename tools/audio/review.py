@@ -7,16 +7,47 @@
 #   - a clip that replaces another of its key gets an id derived from the key and its audio ('c' + 8 hex digits of the
 #     CRC-32 of key, «#» and the first 10 hex digits of the SHA-1 of its base64);
 #   - the entry it replaces keeps its id, and with it its marks, and becomes an alternate (status 'alt'), key#antes
-#     (#antes2, #antes3, … when that is taken), right under the new clip, above the key's older alternates;
+#     (#antes2, #antes3, … when that is taken), right under the new clip, above the key's older alternates; the new
+#     clip stays in the grade the page lists the key in (a run may list it under another grade that asks for it);
 #   - an alternate of the key whose audio is the new clip's (a take the page offered to compare, now chosen) is that
-#     clip: the new entry takes its id, and its place in the list goes.
+#     clip: the new entry takes its id, and its place in the list goes;
+#   - an alternate of the key whose audio is the clip the app had (a take of a run listed to compare, as sa'yju's take
+#     3) is the clip replaced: it is not listed twice; it keeps its place and its words, says after them that the app
+#     had it, and holds the id the clip had in the app, under which the marks made on it there are (its own id goes).
+# The page says which clips the app had before, after their gloss: one, «la toma que la app tenía antes»; more, by age,
+# «la primera toma que tuvo la app» (the oldest, lowest on the page), «la segunda…», up to «la décima», then «la toma
+# 11.ª que tuvo la app», … (name_old).
 # The same audio again (a run that made the same MP3) keeps its entry's id, and what the entry says that a run does not
 # (approved: when a listener let a held clip into the app, marks.py).
-import hashlib, zlib
+import hashlib, re, zlib
 
 TAG = 'antes'
 # what an entry that a new clip replaced says on the page, after its gloss (by the status it had)
 WAS = {'app': 'la toma que la app tenía antes', 'held': 'la toma retenida de antes', 'alt': 'la toma de antes'}
+# a key whose clips the app had before are more than one: each by its age
+ORDINALS = ('primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima')
+OLD = re.compile('^(?:' + re.escape(WAS['app']) + '|la (?:' + '|'.join(ORDINALS) + r') toma que tuvo la app|la toma \d+\.ª que tuvo la app)$')
+
+
+def app_take(n, of):
+    """the words for the n-th (from 1, the oldest) of the of clips a key's app had before"""
+    if of == 1:
+        return WAS['app']
+    return f'la {ORDINALS[n - 1]} toma que tuvo la app' if n <= len(ORDINALS) else f'la toma {n}.ª que tuvo la app'
+
+
+def was_app(c):
+    """is the entry a clip the app had before: an alternate whose last words (after « · ») say so?"""
+    return c.get('status') == 'alt' and bool(OLD.match((c.get('es') or '').split(' · ')[-1]))
+
+
+def name_old(clips, key):
+    """names by age the clips key's app had before (see the rule above): the oldest is the lowest on the page, since a
+    replaced clip goes right under the clip that replaced it; each keeps its gloss, and its own words, first"""
+    old = [i for i, c in enumerate(clips) if base(c['key']) == base(key) and was_app(c)]
+    for n, i in enumerate(reversed(old), 1):
+        parts = clips[i]['es'].split(' · ')
+        clips[i] = dict(clips[i], es=' · '.join(parts[:-1] + [app_take(n, len(old))]))
 
 
 def key_id(key):
@@ -89,8 +120,18 @@ def place(clips, entry):
         what.append('added')
     else:
         old = clips[at]
+        # in the grade the page lists the key in, so that the clip it replaces is right under it in that grade's list
+        new['grade'] = old.get('grade', new.get('grade'))
         clips[at] = new
-        clips.insert(at + 1, retire(clips, old))
+        # the clip the app had, listed already among the key's alternates (a take of a run, to compare): that entry is it
+        listed = next((i for i, c in enumerate(clips) if c.get('status') == 'alt' and base(c['key']) == base(key)
+                       and c['b64'] == old['b64']), None) if old.get('status') == 'app' else None
+        if listed is None:
+            clips.insert(at + 1, retire(clips, old))
+        else:
+            c = clips[listed]
+            clips[listed] = dict(c, id=old['id'], es=(c['es'] + ' · ' if c.get('es') else '') + WAS['app'])
+        name_old(clips, key)
         what.append('replaced')
     return '+'.join(what)
 
@@ -116,8 +157,9 @@ def reconcile(old, new):
         twin = next((c for c in old if c.get('status') == 'alt' and base(c['key']) == e['key'] and c['b64'] == e['b64']), None)
         out.append(dict(e, id=twin['id'] if twin else audio_id(e['key'], e['b64'])))
         moved.setdefault(e['key'], []).append(prev)
-    # each replaced entry right under the clip that replaced it
+    # each replaced entry right under the clip that replaced it, named as the page names the clips the app had
     for key, olds in moved.items():
         for prev in olds:
             out.insert(next(i for i, c in enumerate(out) if c['key'] == key) + 1, retire(out, prev))
+        name_old(out, key)
     return out

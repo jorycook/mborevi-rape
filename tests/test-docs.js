@@ -11,7 +11,12 @@
    another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it replaced keeps the
    id it had (recorded with it), and so any mark made on it. A held clip that entered the app on a listener's «Suena
    bien» (mark: its id) replaced none, keeps its id, and its entry says when it was approved (tools/audio/recheck.py
-   then does not make it again). Fails (exit code 1) on any problem. */
+   then does not make it again). Every clip installed for the unit so far has its entry (INSTALLED): its id is the
+   app's entry's on the listening page, whose audio is the clip every sound file that has the key holds (SHA-1 of the
+   base64), and each clip it replaced (before, and earlier ones) is named by its id: a page entry that holds that audio
+   and says it was the app's take (review.py's words: «la toma que la app tenía antes», or «la primera toma que tuvo la
+   app», …). So undoing an install (the old clip back in the sound files and on the page, its entry gone from the
+   record) fails here. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
@@ -44,6 +49,11 @@ const sha = (b64) => crypto.createHash('sha1').update(b64).digest('hex');
 const crc = (s) => 'c' + (zlib.crc32(Buffer.from(s, 'utf8')) >>> 0).toString(16).padStart(8, '0');
 const audioId = (key, b64) => crc(key + '#' + sha(b64).slice(0, 10));
 const page = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
+/* the clips made or replaced for unit 6 after its Guarani was settled, and the one a listener let in: each is recorded */
+const INSTALLED = ["w:sa'yju", 'w:apyka', 'w:avati', 'w:jajotopáta', "w:ka'i", 'w:che tĩ', 'w:oĩ peteĩ ype', 'w:mbarakaja', 'w:mbyja', 'w:nambi', 'w:ryguasu'];
+/* what the listening page says, after its gloss, of a clip the app had before (tools/audio/review.py's WAS and name_old) */
+const ORDINALS = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
+const WAS_APP = new RegExp('^(la toma que la app tenía antes|la (' + ORDINALS.join('|') + ') toma que tuvo la app|la toma \\d+\\.ª que tuvo la app)$');
 const pageIds = {};
 page.forEach((c) => { pageIds[c.id] = (pageIds[c.id] || 0) + 1; });
 Object.keys(pageIds).filter((id) => pageIds[id] > 1).forEach((id) => bad('voces/clips.json: ' + pageIds[id] + ' entries share the id ' + id + ' (a mark under it would stand for each)'));
@@ -79,6 +89,8 @@ else {
     const app = page.filter((c) => c.key === v.key);
     if (app.length !== 1 || app[0].status !== 'app' || !sha(app[0].b64).startsWith(v.sha1)) bad(at + ': the listening page\'s entry for the key is not this clip, in the app');
     else {
+      /* the app's entry is the clip every sound file that has the key holds */
+      holders.forEach((f) => { if (sha(sounds[f][v.key].b) !== sha(app[0].b64)) bad(at + ': ' + f + ' holds other audio than the listening page\'s entry for the key (' + app[0].id + ')'); });
       if (app[0].heard !== v.heard) bad(at + ': the listening page says it is heard «' + app[0].heard + '», the record «' + v.heard + '»');
       /* its id names its audio: a mark made on the clip it replaced stays with that clip */
       if (app[0].id !== v.id) bad(at + ': the app\'s entry has the id ' + app[0].id + ', the record ' + v.id);
@@ -95,8 +107,20 @@ else {
         if (old[0].id !== v.before.id) bad(at + ': the clip it replaced has the id ' + old[0].id + ' on the listening page, the record ' + v.before.id + ' (the id it had, under which its marks are)');
       }
     }
+    /* each clip it replaced, by its id: an entry of the page with that audio, which says the app had it */
+    [v.before].concat(Array.isArray(v.earlier) ? v.earlier : []).forEach((b, j) => {
+      if (!b) return;
+      const which = j ? 'earlier[' + (j - 1) + ']' : 'before';
+      if (typeof b.id !== 'string' || typeof b.sha1 !== 'string') { bad(at + ': ' + which + ' has no id and sha1'); return; }
+      const e = page.filter((c) => c.id === b.id);
+      if (e.length !== 1) { bad(at + ': ' + which + ': no entry of the listening page has the id ' + b.id + ' (the clip it replaced, under which its marks are)'); return; }
+      if (!sha(e[0].b64).startsWith(b.sha1)) bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ') holds other audio (sha1 ' + sha(e[0].b64).slice(0, 10) + ', recorded ' + b.sha1 + ')');
+      if (e[0].status !== 'alt' || e[0].key.split('#')[0] !== v.key) bad(at + ': ' + which + ': the entry ' + b.id + ' is ' + e[0].key + ' (' + e[0].status + '), not an alternate of ' + v.key);
+      if (b.page && e[0].key !== b.page) bad(at + ': ' + which + ': the entry ' + b.id + ' is ' + e[0].key + ', the record says ' + b.page);
+      if (!WAS_APP.test(String(e[0].es || '').split(' · ').pop())) bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ') does not say it was the app\'s take: «' + e[0].es + '»');
+    });
   });
-  if (!seen["w:sa'yju"]) bad("«voice» does not record sa'yju's clip, cut from a phrase");
+  INSTALLED.forEach((k) => { if (!seen[k]) bad('«voice» does not record ' + k + ', a clip installed for the unit'); });
 }
 
 console.log(files.length + ' records; ' + (Array.isArray(voice) ? voice.length : 0) + ' voice entries in docs/g2-unit6-check.json');

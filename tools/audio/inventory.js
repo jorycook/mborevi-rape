@@ -58,8 +58,17 @@ Object.keys(C.VOICE).forEach((k) => add('ui', 'u:' + C.fold(C.VOICE[k]), C.VOICE
    set pictures aside (the pictures a play or an attempt has shown, whichever of them it sets aside), so the words it
    can deal are those rhymeFoils deals beside some ordered pair when every picture but one is set aside: for each
    pair and each picture of the lessons, the words left with that picture alone, with more seeds for a picture two
-   words share (rhymeFoils deals one card per picture, the first of its order). {key: end} */
+   words share (rhymeFoils deals one card per picture, the first of its order). The game deals and names only words
+   that have a clip, and a held word (none yet) would be dealt once it has one: so the deal looks ahead, as if every key
+   the lessons ask for had a clip (the voice index is every key listed above while it deals), and a held word that
+   would be dealt has its end already, which its re-take is made and judged with. {key: end} */
 function wrongCards() {
+  const voiced = window.__tpVoiced;
+  window.__tpVoiced = {};
+  out.forEach((x) => { window.__tpVoiced[x.key] = 1; });
+  try { return dealt(); } finally { window.__tpVoiced = voiced; }
+}
+function dealt() {
   const pics = {};
   C.grades().forEach((g) => C.units(g.code).forEach((u) => (u.nights || []).forEach((nt) => (nt.words || []).forEach((w) => {
     const k = w.pic || w.gn;
