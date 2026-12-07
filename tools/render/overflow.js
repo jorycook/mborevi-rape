@@ -30,10 +30,23 @@
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --unit6, --ends, --heads
 // or --words runs only that pass: unit 6's screens, the big stars' end cards, the path's headers, the sky's sheets of
 // units and the pairs game's word cards (several may be named)
+// HINTING=none, slight, medium or full launches Chromium with --font-render-hinting= that value (nothing when it is
+// unset, as before; any other value stops the run with exit code 2). Where fonts are hinted, a line's width does not
+// follow its size in proportion. Headless Chromium hints them in full unless told otherwise, as on GitHub's runner,
+// which draws text as medium or full do: the two titles its --heads once found on two lines (3.º and 4.º grado's unit
+// 6, before the path's header measured its title again) are the ones HINTING=medium or full find, and none or slight
+// do not. A Playwright browser started by a launcher script that passes none draws as none when HINTING is unset. So
+// HINTING=full node tools/render/overflow.js --heads shows what CI sees.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const S = require('path').resolve(__dirname, '..', '..');
 const canvas = JSON.parse(fs.readFileSync(S + '/project/canvas.json', 'utf8'));
+/* Chromium's font hinting, as asked (HINTING), or its own default */
+const HINTING = process.env.HINTING || '';
+if (HINTING && !/^(none|slight|medium|full)$/.test(HINTING)) {
+  console.error('HINTING is none, slight, medium or full (--font-render-hinting), not «' + HINTING + '»');
+  process.exit(2);
+}
 const only = process.argv.slice(2).filter((a) => !/^--/.test(a));
 /* only the passes named: --unit6 (unit 6's screens), --ends (the big stars' end cards), --heads (the path's headers),
    --words (the sky's sheets of units, the pairs game's word cards) */
@@ -765,7 +778,8 @@ async function pairs(b) {
 }
 let problems = 0;
 (async () => {
-  const b = await chromium.launch();
+  if (HINTING) console.log('Chromium launched with --font-render-hinting=' + HINTING);
+  const b = await chromium.launch(HINTING ? { args: ['--font-render-hinting=' + HINTING] } : {});
   for (const name of canvas.order) {
     if (pass.length || only.length && !only.includes(name)) continue;
     const fr = canvas.boards[name];
