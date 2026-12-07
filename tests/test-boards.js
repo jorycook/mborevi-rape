@@ -117,6 +117,17 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   if (!open) problems.push('Pick.dc.html: the end card\'s line ({{ scoreLine }}) is not in the template once');
   else if (drawn !== '15px') problems.push('Pick.dc.html: the rhyme game\'s end card draws its line at ' + (drawn || 'no size') + ' (font-size: ' + size + '), not 15px');
 }
+/* The share picture (site/og.png, which tools/render/site-images.js draws) names on its chips what can be played, by
+   the rule of the two descriptions above: each grade with all its units written, by name; a grade with some, as «Parte
+   de» it; none not written yet (site-checks.js holds og.png to what site-images.js draws) */
+{
+  const C = window.tpCourse;
+  const chips = (/<div class="chips">([\s\S]*?)<\/div>/.exec(fs.readFileSync('tools/render/site-images.js', 'utf8')) || [])[1];
+  const drawn = chips === undefined ? null : [...chips.matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1]);
+  const played = C.ORDER().map((g) => { const w = C.writtenUnits(g), label = C.meta(g).label; return !w.now.length ? '' : w.soon.length ? 'Parte de ' + label : label; }).filter(Boolean);
+  if (!drawn) problems.push('tools/render/site-images.js draws the share picture with no chips (<div class="chips">)');
+  else if (drawn.join(' · ') !== played.join(' · ')) problems.push('the share picture\'s chips (tools/render/site-images.js) say «' + drawn.join(' · ') + '», the lessons «' + played.join(' · ') + '»');
+}
 /* Two boards measure their text as the fonts lay it out, and are held here in Node, their logic run with a page's
    measures stood in for (a word's width at a size, document.fonts and its events, ResizeObserver):
    - the sky's sheet of units (Sky.dc.html) writes a unit's name under its star whole: it wraps only at its spaces
