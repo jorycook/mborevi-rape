@@ -4373,6 +4373,57 @@
     "note": "the clip the app had before (tp-sound-g1.js, tp-sound-g2.js); from its MP3 it is heard «nambi» exactly, but it is not firm: 30 ms more silence before, heard «onambi». On the listening page beside the new clip, as an alternate («la toma que la app tenía antes»), with the id it had"
    },
    "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced."
+  },
+  {
+   "date": "2026-12-07",
+   "key": "w:ryguasu",
+   "id": "cd44639ce",
+   "word": "ryguasu",
+   "es": "gallina",
+   "role": "a wrong card the rhyme game names aloud: in 648 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is asked as a word of an earlier unit in 396 (by ear in 154), a card beside another such word in 192. Also a word of Preescolar («gallina»)",
+   "files": [
+    "tp-sound-g2.js",
+    "tp-sound-pre.js"
+   ],
+   "sha1": "05dd70ccec",
+   "ms": 692,
+   "found": "the third round's survey of every installed clip with an end (tools/audio/takes.py --installed, from its MP3, two threads): heard «ryguasu» exactly, its smallest margin +6.09 (its last syllable over «ryguau» +12.20, nothing before over «hryguasu» +6.09), but not firm: 30 ms more silence before, heard «ruguasu»",
+   "made": "made again by the rule (tools/audio/takes.py): takes 1 to 96 of its make_sound.py schedule, each measured from its MP3 (96 takes: 3 heard exactly, 3 with the end and the first sign right, 1 firm), and cut from carrier phrases (tools/audio/cut.py: «ryguasu ha guyra», «Ko'ã ryguasu», «mokõi ryguasu», takes 1 to 24 each: 72 takes, 35 heard with the word as a word and cut, 24 cuts heard exactly, 24 with the end and the first sign right, 10 firm). The clip is cut from take 3 of «ryguasu ha guyra» (rate 0.9752, seed 318481321), to 572.0 ms, the firm candidate with the largest smallest margin (+7.74); the clip it replaced was not firm, so the bar was +2.00 (firmness the gain). It was heard again in a process of its own (recheck.py --run --pick, two threads) and installed by swap_clips.py and merge_review.py.",
+   "heard": "ryguasu",
+   "margins": {
+    "ryguau": 12.53,
+    "rygua'u": 14.04,
+    "ryguagu": 14.48,
+    "ryguapu": 15.48,
+    "ryguaru": 15.51,
+    "ryguabu": 15.58,
+    "ryguahu": 15.81,
+    "ryguaku": 15.92
+   },
+   "first": "r",
+   "pre": {
+    "iryguasu": 7.74
+   },
+   "passes": [
+    "its own measure (takes.py), from its MP3: «ryguasu», judge passes with end ryguasu, score 0",
+    "recheck.py --run --pick (two threads): «ryguasu», ok True",
+    "recheck.py --run (one thread): «ryguasu», ok True"
+   ],
+   "firm": "from its MP3, decoded, changed and encoded again (takes.py's four small changes): 30 ms more silence before: «ryguasu» (last syllable +11.30, nothing before +6.62); peak 0.7: «ryguasu» (last syllable +12.59, nothing before +7.75); MP3 encoded twice: «ryguasu» (last syllable +11.71, nothing before +7.89); MP3 at 64 kbps: «ryguasu» (last syllable +12.59, nothing before +7.73)",
+   "pair": "none: a wrong card, not a rhyme pair",
+   "before": {
+    "heard": "ryguasu",
+    "margins": {
+     "ryguau": 12.2,
+     "hryguasu": 6.09
+    },
+    "sha1": "aa8c72d6cf",
+    "ms": 925,
+    "page": "w:ryguasu#antes",
+    "id": "c2b879d6e",
+    "note": "the clip the app had before (tp-sound-g2.js, tp-sound-pre.js); from its MP3 it is heard «ryguasu» exactly, but it is not firm: 30 ms more silence before, heard «ruguasu». On the listening page beside the new clip, as an alternate («la toma que la app tenía antes»), with the id it had"
+   },
+   "listener": "No person has listened to it yet: only the recognizer has. A listener should compare it with the clip it replaced."
   }
  ]
 }
