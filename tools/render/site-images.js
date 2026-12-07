@@ -2,6 +2,7 @@
 // board's drawing (site/icon-*.png), the share image is the Welcome screen beside the app's name (site/og.png).
 // Needs a server on the repository, as the other render tools do; BASE=http://127.0.0.1:8766/ by default.
 // Usage: node tools/render/site-images.js     (then: python3 tools/render/site_icons.py, which rounds and sizes the icons)
+// site-checks.js draws the share image the same way (drawShare) and holds site/og.png to it.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -59,17 +60,30 @@ const OG = `<!doctype html>
 </html>
 `;
 
-(async () => {
+/* a page drawn: its board mounted (or failed), its fonts in, a moment more */
+const settle = async (p) => {
+  await p.waitForSelector('body[data-ready], body[data-error]');
+  const err = await p.getAttribute('body', 'data-error');
+  if (err) throw new Error(err);
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(400);
+};
+/* the share image (a PNG), 1200 × 630 as link previews ask for: the page above, served from here as render/og.html on
+   the server at base (its files are the repository's), shot once the Welcome board and the fonts are in */
+async function drawShare(b, base) {
+  const ctx = await b.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  try {
+    const q = await ctx.newPage();
+    await q.route(base + 'render/og.html', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: OG }));
+    await q.goto(base + 'render/og.html');
+    await settle(q);
+    return await q.screenshot();
+  } finally { await ctx.close(); }
+}
+module.exports = { OG, drawShare };
+if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'render', 'og.html'), OG);
   const b = await chromium.launch();
-  const settle = async (p) => {
-    await p.waitForSelector('body[data-ready], body[data-error]');
-    const err = await p.getAttribute('body', 'data-error');
-    if (err) throw new Error(err);
-    await p.evaluate(() => document.fonts.ready);
-    await p.waitForTimeout(400);
-  };
   // the icon: the biggest one on the Icon board, drawn square at 400 px and shot at 512 px
   const p = await b.newPage({ viewport: { width: 1120, height: 640 }, deviceScaleFactor: 512 / 400, reducedMotion: 'reduce' });
   await p.goto(BASE + 'runtime/board.html?b=Icon.dc.html');
@@ -101,11 +115,8 @@ const OG = `<!doctype html>
   });
   await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(OUT, 'icon-maskable-512.png'), clip: { x: 0, y: 0, width: 400, height: 400 } });
-  // the share image: 1200 x 630, as link previews ask for
-  const q = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
-  await q.goto(BASE + 'render/og.html');
-  await settle(q);
-  await q.screenshot({ path: path.join(OUT, 'og.png') });
+  // the share image
+  fs.writeFileSync(path.join(OUT, 'og.png'), await drawShare(b, BASE));
   await b.close();
   console.log('wrote', path.join(OUT, 'icon-square-512.png'), path.join(OUT, 'icon-maskable-512.png'), 'and', path.join(OUT, 'og.png'));
 })().catch((e) => { console.error(e); process.exit(1); });

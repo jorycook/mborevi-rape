@@ -1,0 +1,160 @@
+process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
+/* The listening page (voces/voces.html) says under each clip why it is held, or what to listen for: why(c), from the
+   clip's status (in the app, held, an alternate), the listener's mark the voice tools wrote into its entry (approved:
+   «Suena bien»; why «marked_bad»: «Suena mal») and what the recognizer found (each other code of its why, said for the
+   listener in WHY). A listener's mark comes first, in the words decided for each case; the recognizer's findings,
+   r, follow joined by « y ». Each case is checked word for word on the page's own why() and WHY, taken from its script
+   and run in a context of their own; then every code a clip of the page carries (voces/clips.json), and every code the
+   voice tools write (make_sound.py's WHY, recheck.py's «letters», marks.py's «Suena mal»), must have its words, and
+   every clip of the page gets a line it can show.
+   The page's foot also hands the marks to whoever looks after the app (marks.py reads them): folded away, «Para quien
+   cuida la app: exportar las marcas» opens on a read-only box with every mark as one JSON array, each document as the
+   database lists it, {id, data: {verdict, note, grade, key, text, at}}, by id, and «Copiar»; with no marks (no
+   database) the box says so. Its two parts (listed: the documents; exportText: the box's text) run here too, and the
+   page writes a mark in one place only (save: marks/<id>). Usage: node tests/test-voces.js */
+const fs = require('fs');
+const vm = require('vm');
+const problems = [];
+const page = fs.readFileSync('voces/voces.html', 'utf8');
+
+/* a declaration of the page's script, from where it starts to the brace that closes it (strings and comments skipped) */
+const decl = (head) => {
+  const at = page.indexOf(head);
+  if (at < 0) return '';
+  let depth = 0, q = '';
+  for (let i = page.indexOf('{', at); i > 0 && i < page.length; i++) {
+    const ch = page[i];
+    if (q) { if (ch === '\\') i++; else if (ch === q) q = ''; continue; }
+    if (ch === '/' && page[i + 1] === '/') { i = page.indexOf('\n', i); if (i < 0) break; continue; }
+    if (ch === '/' && page[i + 1] === '*') { i = page.indexOf('*/', i + 2) + 1; if (i <= 0) break; continue; }
+    if (ch === "'" || ch === '"' || ch === '`') q = ch;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) return page.slice(at, i + 1);
+  }
+  return '';
+};
+let why = null, WHY = null;
+const src = [decl('var WHY = {'), decl('function why(c) {')];
+if (!src[0]) problems.push('voces.html has no «var WHY = {…}»');
+if (!src[1]) problems.push('voces.html has no «function why(c) {…}»');
+if (src[0] && src[1]) {
+  try { ({ why, WHY } = vm.runInNewContext(src[0] + ';\n' + src[1] + '\n({ why: why, WHY: WHY });', {})); }
+  catch (e) { problems.push('voces.html\'s why() and WHY do not run on their own: ' + e.message); }
+}
+
+/* what the recognizer found, said for the listener, as settled before this test (each code of a clip's why) */
+const WORDS = { lost_nasal: 'no oyó el sonido nasal (~)', lost_first: 'oyó otro sonido al comienzo de una palabra',
+  lost_puso: "no oyó el puso (')", lost_end: 'no oyó entera la última palabra del verso (la rima)', letters: 'oyó otros sonidos' };
+const BAD = 'marked_bad';
+const OK_MARK = 'Alguien lo escuchó y lo marcó «Suena bien».';
+const BAD_HELD = 'Retenido porque alguien lo escuchó y lo marcó «Suena mal».';
+const BAD_SHOWN = 'Alguien lo escuchó y lo marcó «Suena mal».';
+const at = '2026-12-03T15:57:18.549Z';
+/* [what the case is, the clip's status, approved, its why, the line the page must show] */
+const CASES = [
+  ['approved, in the app, no findings', 'app', at, [], OK_MARK],
+  ['approved, in the app, a finding', 'app', at, ['lost_nasal'],
+    'Alguien lo escuchó y lo marcó «Suena bien»; su marca vale más que el reconocedor, que no oyó el sonido nasal (~).'],
+  ['approved, in the app, two findings', 'app', true, ['lost_nasal', 'lost_first'],
+    'Alguien lo escuchó y lo marcó «Suena bien»; su marca vale más que el reconocedor, que no oyó el sonido nasal (~) y oyó otro sonido al comienzo de una palabra.'],
+  ['marked «Suena mal», held, no findings', 'held', undefined, [BAD], BAD_HELD],
+  ['marked «Suena mal», held, a finding (after the mark)', 'held', undefined, [BAD, 'letters'], BAD_HELD + ' Además, el reconocedor oyó otros sonidos.'],
+  ['marked «Suena mal», held, findings (before the mark)', 'held', undefined, ['lost_first', 'lost_puso', BAD],
+    BAD_HELD + " Además, el reconocedor oyó otro sonido al comienzo de una palabra y no oyó el puso (')."],
+  ['marked «Suena mal», an alternate (a re-take kept it), no findings', 'alt', undefined, [BAD], BAD_SHOWN],
+  ['marked «Suena mal», an alternate, a finding', 'alt', undefined, [BAD, 'lost_end'],
+    BAD_SHOWN + ' Además, el reconocedor no oyó entera la última palabra del verso (la rima).'],
+  ['marked «Suena mal», in the app, no findings', 'app', undefined, [BAD], BAD_SHOWN],
+  ['marked «Suena mal», in the app, a finding', 'app', undefined, [BAD, 'lost_nasal'], BAD_SHOWN + ' Además, el reconocedor no oyó el sonido nasal (~).'],
+  ['held, a finding', 'held', undefined, ['lost_nasal'], 'Retenido porque el reconocedor no oyó el sonido nasal (~).'],
+  ['held, two findings', 'held', undefined, ['lost_nasal', 'lost_first'],
+    'Retenido porque el reconocedor no oyó el sonido nasal (~) y oyó otro sonido al comienzo de una palabra.'],
+  ['held, no findings', 'held', undefined, [], 'Retenido porque el reconocedor oyó otros sonidos.'],
+  ['held, no why at all', 'held', undefined, undefined, 'Retenido porque el reconocedor oyó otros sonidos.'],
+  ['approved but held (its mark does not let it in by itself)', 'held', at, ['lost_puso'], "Retenido porque el reconocedor no oyó el puso (')."],
+  ['in the app, a finding', 'app', undefined, ['lost_first'], 'Escuchá con atención: el reconocedor oyó otro sonido al comienzo de una palabra.'],
+  ['an alternate, findings', 'alt', undefined, ['lost_first', 'letters'],
+    'Escuchá con atención: el reconocedor oyó otro sonido al comienzo de una palabra y oyó otros sonidos.'],
+  ['an alternate, approved, a finding', 'alt', at, ['lost_end'], 'Escuchá con atención: el reconocedor no oyó entera la última palabra del verso (la rima).'],
+  ['in the app, no findings', 'app', undefined, [], ''],
+  ['an alternate, no findings', 'alt', undefined, [], ''],
+];
+if (why && WHY) {
+  Object.keys(WORDS).forEach((k) => { if (WHY[k] !== WORDS[k]) problems.push('WHY.' + k + ' is «' + WHY[k] + '», not «' + WORDS[k] + '»'); });
+  CASES.forEach(([name, status, approved, codes, want]) => {
+    const c = { id: 'c0', key: 'w:test', text: 'test', status, why: codes };
+    if (approved !== undefined) c.approved = approved;
+    let got;
+    try { got = why(c); } catch (e) { got = 'throws ' + e.message; }
+    if (got !== want) problems.push(name + ': «' + got + '», not «' + want + '»');
+  });
+}
+
+/* every code in use has its words: those of the page's clips, and those the voice tools write */
+const clips = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
+const used = new Set();
+clips.forEach((c) => (c.why || []).forEach((w) => used.add(w)));
+const tool = (file, re) => { try { return [...fs.readFileSync(file, 'utf8').matchAll(re)].flatMap((m) => m[1].match(/[a-z_]+/g) || []); } catch (e) { return []; } };
+const written = [].concat(tool('tools/audio/make_sound.py', /^WHY = \(([^)]*)\)/gm), tool('tools/audio/recheck.py', /out\.append\('([a-z_]+)'\)/g),
+  tool('tools/audio/marks.py', /^BAD = '([a-z_]+)'/gm));
+if (!written.length) console.log('(the codes the voice tools write could not be read from tools/audio: only those in use are checked)');
+const codes = [...new Set([...used, ...written])].sort();
+if (WHY) codes.forEach((w) => {
+  if (w === BAD) return;   // said by why() itself, in each case above
+  if (typeof WHY[w] !== 'string' || !WHY[w]) problems.push('the code «' + w + '» (' + (used.has(w) ? 'on the page' : 'the voice tools write it') + ') has no words in voces.html\'s WHY');
+});
+/* each clip of the page: a line with nothing missing, and a line for every held one */
+let lines = 0;
+if (why) clips.forEach((c) => {
+  let t;
+  try { t = why(c); } catch (e) { problems.push(c.key + ' (' + c.id + '): why() throws ' + e.message); return; }
+  if (t) lines++;
+  if (/undefined|null|NaN/.test(t)) problems.push(c.key + ' (' + c.id + '): «' + t + '»');
+  if (c.status === 'held' && !/^Retenido porque /.test(t)) problems.push(c.key + ' (' + c.id + ') is held, and its line does not say why: «' + t + '»');
+});
+
+/* the marks' export at the page's foot */
+{
+  const at = /<details class="export" id="export"([^>]*)>([\s\S]*?)<\/details>\s*<\/div>\s*<script>/.exec(page) || [];
+  const foot = at[2];
+  if (!foot) problems.push('voces.html has no export of the marks (<details class="export" id="export">) as the last thing on the page');
+  else {
+    const summary = (/<summary[^>]*>([^<]*)<\/summary>/.exec(foot) || [])[1];
+    const box = /<textarea\b([^>]*)>([^<]*)<\/textarea>/.exec(foot) || [];
+    const copy = (/<button\b[^>]*id="export-copy"[^>]*>([^<]*)<\/button>/.exec(foot) || [])[1];
+    if (summary !== 'Para quien cuida la app: exportar las marcas') problems.push('the export\'s title is «' + summary + '»');
+    if (/\bopen\b/.test(at[1])) problems.push('the export is not folded away (<details … open>)');
+    if (!box[0] || !/\breadonly\b/.test(box[1]) || !/\bid="export-text"/.test(box[1])) problems.push('the export has no read-only box (textarea#export-text readonly)');
+    else if (box[2] !== 'No hay marcas.') problems.push('the export\'s box does not say there are no marks before any are read: «' + box[2] + '»');
+    if (copy !== 'Copiar') problems.push('the export has no «Copiar» button: «' + copy + '»');
+  }
+  let listed = null, exportText = null;
+  const src2 = [decl('function listed(snapDocs) {'), decl('function exportText(all) {')];
+  if (!src2[0] || !src2[1]) problems.push('voces.html has no listed(snapDocs) or exportText(all) for the export');
+  else {
+    try { ({ listed, exportText } = vm.runInNewContext(src2.join('\n') + '\n({ listed: listed, exportText: exportText });', {})); }
+    catch (e) { problems.push('voces.html\'s listed() and exportText() do not run on their own: ' + e.message); }
+  }
+  if (listed && exportText) {
+    const doc = (id, data) => ({ id, data: () => JSON.parse(JSON.stringify(data)) });
+    const snap = [doc('cb1f94451', { at: '2026-12-03T15:57:30.000Z', grade: 'g1', key: 'w:jagua', note: 'jaguá', text: 'jagua', verdict: 'bad', extra: 1 }),
+      doc('c9abbb0c1', { verdict: 'ok', note: '', grade: 'pre', key: 'w:che tĩ', text: 'Che tĩ', at: '2026-12-03T15:57:18.549Z' }),
+      doc('c08028bf7', { verdict: '', note: '', grade: 'pre', key: 'w:che akã', text: 'Che akã', at: '2026-12-03T15:58:00.000Z' })];
+    let out = null;
+    try { out = JSON.parse(exportText(listed(snap))); } catch (e) { problems.push('the export is not JSON: ' + e.message); }
+    const want = [['c08028bf7', '', '', 'pre', 'w:che akã', 'Che akã', '2026-12-03T15:58:00.000Z'],
+      ['c9abbb0c1', 'ok', '', 'pre', 'w:che tĩ', 'Che tĩ', '2026-12-03T15:57:18.549Z'],
+      ['cb1f94451', 'bad', 'jaguá', 'g1', 'w:jagua', 'jagua', '2026-12-03T15:57:30.000Z']];
+    const got = Array.isArray(out) ? out.map((d) => Object.keys(d).join() === 'id,data' && d.data && Object.keys(d.data).join() === 'verdict,note,grade,key,text,at'
+      ? [d.id, d.data.verdict, d.data.note, d.data.grade, d.data.key, d.data.text, d.data.at] : ['not {id, data: {verdict, note, grade, key, text, at}}: ' + JSON.stringify(d)]) : [];
+    if (JSON.stringify(got) !== JSON.stringify(want)) problems.push('the export of three marks is not their documents by id, each {id, data: {verdict, note, grade, key, text, at}}: ' + JSON.stringify(out));
+    if (exportText(listed([])) !== 'No hay marcas.') problems.push('with no marks the export says «' + exportText(listed([])) + '», not «No hay marcas.»');
+  }
+  if (!/docs = listed\(snap\.docs\)/.test(page)) problems.push('the export is not built from the marks the page reads (docs = listed(snap.docs) in the collection\'s onSnapshot)');
+  if (!/navigator\.clipboard/.test(page) || !/box\.select\(\)/.test(page)) problems.push('«Copiar» does not use the clipboard and select the box\'s text');
+  const writes = (page.match(/\.set\(/g) || []).length, docs = (page.match(/db\.doc\(/g) || []).length;
+  if (writes !== 1 || docs !== 1 || !/db\.doc\('marks\/' \+ c\.id\)\.set\(/.test(decl('function save(c, patch, line) {'))) problems.push('the page writes in ' + writes + ' places (' + docs + ' db.doc), not only save()\'s marks/<id>');
+}
+console.log(CASES.length + ' cases; codes with words: ' + codes.join(', ') + '; ' + lines + ' of the page\'s ' + clips.length + ' clips have a line');
+console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
+process.exitCode = problems.length ? 1 : 0;

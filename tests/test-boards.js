@@ -117,6 +117,127 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   if (!open) problems.push('Pick.dc.html: the end card\'s line ({{ scoreLine }}) is not in the template once');
   else if (drawn !== '15px') problems.push('Pick.dc.html: the rhyme game\'s end card draws its line at ' + (drawn || 'no size') + ' (font-size: ' + size + '), not 15px');
 }
+/* The share picture (site/og.png, which tools/render/site-images.js draws) names on its chips what can be played, by
+   the rule of the two descriptions above: each grade with all its units written, by name; a grade with some, as «Parte
+   de» it; none not written yet (site-checks.js holds og.png to what site-images.js draws) */
+{
+  const C = window.tpCourse;
+  const chips = (/<div class="chips">([\s\S]*?)<\/div>/.exec(fs.readFileSync('tools/render/site-images.js', 'utf8')) || [])[1];
+  const drawn = chips === undefined ? null : [...chips.matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1]);
+  const played = C.ORDER().map((g) => { const w = C.writtenUnits(g), label = C.meta(g).label; return !w.now.length ? '' : w.soon.length ? 'Parte de ' + label : label; }).filter(Boolean);
+  if (!drawn) problems.push('tools/render/site-images.js draws the share picture with no chips (<div class="chips">)');
+  else if (drawn.join(' · ') !== played.join(' · ')) problems.push('the share picture\'s chips (tools/render/site-images.js) say «' + drawn.join(' · ') + '», the lessons «' + played.join(' · ') + '»');
+}
+/* Two boards measure their text as the fonts lay it out, and are held here in Node, their logic run with a page's
+   measures stood in for (a word's width at a size, document.fonts and its events, ResizeObserver):
+   - the sky's sheet of units (Sky.dc.html) writes a unit's name under its star whole: it wraps only at its spaces
+     (overflow-wrap and word-break normal, set on the name itself), and a word wider than the star's 72 px draws the
+     name smaller, half a pixel at a time from 13 px down to 12, never below; a word still wider at 12 px widens the
+     name to its own width, up to 80 px (nameFit). Its names are measured again as each font comes in;
+   - the path (Main.dc.html) measures its header again as each font face comes in (document.fonts' «loading», a face
+     loading as the path opens, «loadingdone», fonts.ready) and whenever the header's box changes size (a
+     ResizeObserver, a moment later), its measures kept only for the fonts they were taken in. */
+{
+  const C = window.tpCourse;
+  const board = (f) => { const src = fs.readFileSync('project/' + f, 'utf8'); return { src, Component: new Function(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(src)[1] + '\nreturn Component;')() }; };
+  /* a promise settled by hand, whose then() calls back in the same turn once it is */
+  const later = () => { const cbs = []; let done = false; return { then(ok) { if (done) ok(); else cbs.push(ok); }, settle() { done = true; cbs.splice(0).forEach((f) => f()); } }; };
+  /* document.fonts as a page has it: its listeners, a face still loading when a board mounts, a face loaded, ready */
+  const fontSet = () => {
+    const on = {}, early = { status: 'loading', loaded: later() }, ready = later();
+    return { on, early, ready, fire: (t, e) => (on[t] || []).slice().forEach((f) => f(e)),
+      api: { addEventListener: (t, f) => { (on[t] = on[t] || []).push(f); }, removeEventListener: (t, f) => { on[t] = (on[t] || []).filter((x) => x !== f); },
+        forEach: (cb) => [early, { status: 'loaded', loaded: later() }].forEach(cb), ready } };
+  };
+  /* a word's width at 13 px (others: 30 px), drawn at any size in proportion; how many times a width was measured */
+  const W13 = { Maitei: 40, Ancho: 73.5, 'Anchísimo': 76, 'Mymbakuéra': 82.1, 'Larguísimapalabra': 120, ha: 14 };
+  let measured = 0;
+  const page = (fonts) => ({ addEventListener() {}, fonts, body: { appendChild(el) { el.parentNode = this; }, removeChild(el) { el.parentNode = null; } },
+    createElement: () => { const el = { style: {}, textContent: '', parentNode: null, setAttribute() {},
+      getBoundingClientRect() { measured++; return { width: (W13[el.textContent] || 30) * parseFloat(el.style.fontSize) / 13 }; } }; return el; } });
+  const keep = { document: global.document, setTimeout: global.setTimeout, ResizeObserver: global.ResizeObserver, getComputedStyle: global.getComputedStyle };
+  const timers = [];
+  try {
+    global.setTimeout = (f) => { timers.push(f); return timers.length; };
+    /* the sky's sheet: how a name is drawn */
+    const { src, Component: Sky } = board('Sky.dc.html');
+    const styles = [...src.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/<div\b([^>]*)>\{\{ u\.name \}\}<\/div>/g)].map((m) => (/style="([^"]*)"/.exec(m[1]) || [])[1] || '');
+    const css = (style, k) => { const m = new RegExp('(?:^|;)\\s*' + k + '\\s*:\\s*([^;]+)').exec(style); return m ? m[1].trim() : ''; };
+    if (styles.length !== 2) problems.push('Sky.dc.html: the sheet draws a unit\'s name in ' + styles.length + ' places, not 2 (a unit lit, a unit still to play)');
+    styles.forEach((st) => {
+      if (css(st, 'overflow-wrap') !== 'normal' || css(st, 'word-break') !== 'normal' || !/^(|normal)$/.test(css(st, 'word-wrap')) || !/^(|normal)$/.test(css(st, 'white-space')) || css(st, 'hyphens') === 'auto')
+        problems.push('Sky.dc.html: a unit\'s name in the sheet may break inside a word or not wrap at its spaces (overflow-wrap and word-break must be normal): «' + st + '»');
+      if (css(st, 'font-size') !== '{{ u.namePx }}' || css(st, 'width') !== '{{ u.nameW }}') problems.push('Sky.dc.html: a unit\'s name in the sheet is not drawn at the size and width it is measured to (font-size {{ u.namePx }}, width {{ u.nameW }}): «' + st + '»');
+    });
+    global.document = page();
+    const self = { fonts: 0 };
+    const fit = (name) => Sky.prototype.nameFit.call(self, name);
+    [['Maitei', 13, 72], ['Ancho', 12.5, 72], ['Anchísimo', 12, 72], ['Mymbakuéra', 12, 77], ['Larguísimapalabra', 12, 80], ['Ancho ha Maitei', 12.5, 72]].forEach(([name, px, w]) => {
+      let f; try { f = fit(name); } catch (e) { f = { px: 'throws ' + e.message }; }
+      if (!f || f.px !== px || f.w !== w) problems.push('Sky.dc.html: a name whose widest word is ' + (W13[name.split(' ')[0]] || 30) + ' px at 13 px («' + name + '») is drawn ' + JSON.stringify(f) + ', not ' + px + ' px in ' + w + ' px');
+    });
+    const fresh = { fonts: 0 };
+    Sky.prototype.nameFit.call(fresh, 'Mymbakuéra'); measured = 0; fresh.fonts++; Sky.prototype.nameFit.call(fresh, 'Mymbakuéra');
+    if (!measured) problems.push('Sky.dc.html: a name is not measured again once a font comes in (nameFit keeps a measure across fonts)');
+    global.document = { addEventListener() {} };
+    let bare; try { bare = Sky.prototype.nameFit.call({ fonts: 0 }, 'Mymbakuéra'); } catch (e) { bare = 'throws ' + e.message; }
+    if (!bare || bare.px !== 13 || bare.w !== 72) problems.push('Sky.dc.html: where nothing can be measured a name is drawn ' + JSON.stringify(bare) + ', not as before (13 px in 72 px)');
+    /* the sheet of 2.º grado, every unit lit, open (as the path's «Jugar otra vez» opens it): each name at the size it
+       is measured to; and measured again as each font comes in */
+    const fonts = fontSet();
+    global.document = page(fonts.api);
+    const st = C.sample('g2', 'L2', C.sessions('g2').length);
+    Object.assign(st, { grade: 'g2', home: 'g2' });
+    const sky = new Sky({ app: Object.assign(C.view(st), { sheet: 'g2' }) });
+    const units = (sky.renderVals().sheet || {}).units || [];
+    const drawn = units.map((u) => u.name + ' ' + u.namePx + '/' + u.nameW);
+    if (units.length !== C.units('g2').length || units.some((u) => u.namePx !== (u.name === 'Mymbakuéra' ? '12px' : '13px') || u.nameW !== (u.name === 'Mymbakuéra' ? '77px' : '72px')))
+      problems.push('Sky.dc.html: the sheet of 2.º grado does not draw each name at the size nameFit measures (Mymbakuéra 12px/77px, the others 13px/72px): ' + drawn.join(', '));
+    let sets = 0; sky.setState = () => { sets++; };
+    sky.componentDidMount();
+    const face = { loaded: later() };
+    fonts.fire('loading', { fontfaces: [face] }); face.loaded.settle(); fonts.early.loaded.settle(); fonts.fire('loadingdone', {}); fonts.ready.settle();
+    if (sky.fonts !== 4 || sets !== 4) problems.push('Sky.dc.html: the sheet\'s names are not measured again as each font comes in (a face loading, one loading as it opened, loadingdone, ready: ' + sky.fonts + ' of 4)');
+    sky.componentWillUnmount();
+    if ((fonts.on.loading || []).length || (fonts.on.loadingdone || []).length) problems.push('Sky.dc.html leaves its font listeners behind when the sky closes');
+    /* the path's header */
+    const { Component: Main } = board('Main.dc.html');
+    const f2 = fontSet();
+    let observed = null, observer = null, disconnected = false;
+    global.ResizeObserver = class { constructor(cb) { observer = cb; } observe(el) { observed = el; } disconnect() { disconnected = true; } };
+    global.document = page(f2.api);
+    const main = new Main({});
+    const head = { header: true };
+    main.headRef(head);
+    let fits = 0;
+    main.walk = () => {}; main.fit = () => { fits++; };
+    main.componentDidMount();
+    const step = (what, act) => { const f0 = fits, n0 = main.fonts; act(); if (fits !== f0 + 1 || main.fonts !== n0 + 1) problems.push('Main.dc.html: the path\'s header is not measured again ' + what); };
+    step('as a face comes in (document.fonts «loading», then that face loaded)', () => { const fc = { loaded: later() }; f2.fire('loading', { fontfaces: [fc] }); fc.loaded.settle(); });
+    step('when a face that was loading as the path opened comes in', () => f2.early.loaded.settle());
+    step('once the faces loading are in («loadingdone»)', () => f2.fire('loadingdone', {}));
+    step('when the fonts are ready (document.fonts.ready)', () => f2.ready.settle());
+    if (observed !== head) problems.push('Main.dc.html does not watch its header\'s box (a ResizeObserver on the header)');
+    step('when the header\'s box changes size (its ResizeObserver, a moment later)', () => { timers.length = 0; if (observer) observer([]); timers.splice(0).forEach((f) => f()); });
+    main.componentWillUnmount();
+    if ((f2.on.loading || []).length || (f2.on.loadingdone || []).length || (observer && !disconnected)) problems.push('Main.dc.html leaves its font listeners or its observer behind when the path closes');
+    /* a measure is kept only for the fonts it was taken in: the title's size, and where Mborevi'i waits */
+    const m2 = new Main({});
+    m2.titleSize('Purahéi ha kũjererã'); measured = 0; m2.fonts++; m2.titleSize('Purahéi ha kũjererã');
+    if (!measured) problems.push('Main.dc.html: the title\'s size is not measured again once a font comes in (titleSize keeps a measure across fonts)');
+    global.getComputedStyle = () => ({});
+    let asides = 0;
+    const m3 = new Main({});
+    m3.headRef({ isConnected: true, getBoundingClientRect: () => ({}), querySelector: () => ({ textContent: 'Purahéi ha kũjererã' }) });
+    m3.titleSize = () => 28; m3.setState = () => {}; m3.asideOf = () => { asides++; return { aside: 0, dip: 0 }; };
+    m3.fit(); const a1 = asides; m3.fonts++; m3.fit();
+    if (!a1 || asides === a1) problems.push('Main.dc.html: where Mborevi\'i waits is not measured again once a font comes in (fit: ' + a1 + ' then ' + asides + ' measures)');
+  } catch (e) {
+    problems.push('the sky\'s sheet and the path\'s header could not be measured in Node: ' + (e && e.stack || e));
+  } finally {
+    Object.keys(keep).forEach((k) => { if (keep[k] === undefined) delete global[k]; else global[k] = keep[k]; });
+  }
+}
 console.log(listed.length + ' boards asked for at once; App shows ' + want.length);
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
