@@ -19,8 +19,14 @@
    first, then «before», the n-th oldest «la primera toma que tuvo la app», «la segunda…», … «la décima», then «la toma
    11.ª que tuvo la app»; each after the entry's gloss (the record's «es»), and a take listed among the key's
    alternates that the app had (sa'yju's take 3, not a key#antes…) after its own words too. So undoing an install (the
-   old clip back in the sound files and on the page, its entry gone from the record) fails here. Fails (exit code 1)
-   on any problem. */
+   old clip back in the sound files and on the page, its entry gone from the record) fails here. Each entry whose clip
+   is in the app by the rule (all but a clip a listener let in, whose entry says so) records, in «firm_heard», what each
+   of the four small changes of tools/audio/takes.py (CHANGES) was heard as, and each must be the entry's word (its
+   puso written ' and its case folded, without punctuation): a clip heard otherwise under one is not firm. Its «firm»
+   says the same: it names each change, the form it quotes for each (the first after it, or, when there is none, the
+   one it quotes before the first change: «heard «sa'yju» exactly with …») is the one «firm_heard» gives, and it quotes
+   no form but the word and the entry's rivals (its margins' and «pre»'s). The counts in the entries' «role» are held
+   by tests/test-roles.js. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
@@ -60,6 +66,16 @@ const INSTALLED = ["w:sa'yju", 'w:apyka', 'w:avati', 'w:jajotopáta', "w:ka'i", 
 const ORDINALS = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
 const byAge = (n, of) => of === 1 ? 'la toma que la app tenía antes'
   : n <= ORDINALS.length ? 'la ' + ORDINALS[n - 1] + ' toma que tuvo la app' : 'la toma ' + n + '.ª que tuvo la app';
+/* the four small changes, as tools/audio/takes.py names them (CHANGES), and the ways the record's «firm» says each */
+const changesSrc = /^CHANGES = \(([^)]*)\)/m.exec(fs.readFileSync('tools/audio/takes.py', 'utf8'));
+const CHANGES = changesSrc ? JSON.parse('[' + changesSrc[1].replace(/'/g, '"') + ']') : [];
+if (CHANGES.length !== 4) bad('tools/audio/takes.py: its four small changes (CHANGES) could not be read');
+const SAID = { '30 ms more silence before': /30 ms more silence before/g, 'peak 0.7': /peak 0\.7/g,
+  'MP3 encoded twice': /encoded (?:twice|a second time)/g, 'MP3 at 64 kbps': /64 kbps/g };
+CHANGES.forEach((c) => { if (!SAID[c]) bad('tools/audio/takes.py names a change this test does not know: ' + c); });
+/* a transcript as the check reads it, for «heard as the word»: its puso written ', its case folded, no punctuation */
+const fold = (t) => String(t).normalize('NFC').replace(/[ʼ’‘]/g, "'").toLowerCase().replace(/[¿?¡!.,;:«»"“”()]/g, ' ')
+  .replace(/\s+/g, ' ').trim();
 const pageIds = {};
 page.forEach((c) => { pageIds[c.id] = (pageIds[c.id] || 0) + 1; });
 Object.keys(pageIds).filter((id) => pageIds[id] > 1).forEach((id) => bad('voces/clips.json: ' + pageIds[id] + ' entries share the id ' + id + ' (a mark under it would stand for each)'));
@@ -132,6 +148,30 @@ else {
         bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ', a take listed to compare, ' + age + ') says «' + es + '», not its own words after «' + gloss + ' · », then « · ' + words + '»');
       }
     });
+    /* firm: each of the four small changes heard as the entry's word, and its «firm» saying so (a clip a listener let in
+       is in by the listener's mark, and its entry says so) */
+    if (marked) {
+      if (!/«Suena bien»/.test(String(v.listener || ''))) bad(at + ': a clip a listener let in, and its «listener» does not say so («Suena bien»)');
+    } else if (!v.firm_heard || typeof v.firm_heard !== 'object' || JSON.stringify(Object.keys(v.firm_heard)) !== JSON.stringify(CHANGES)) {
+      bad(at + ': no «firm_heard» (what each of ' + CHANGES.map((c) => '«' + c + '»').join(', ') + ' was heard as)');
+    } else {
+      const fh = v.firm_heard, prose = String(v.firm || '');
+      CHANGES.forEach((c) => { if (fold(fh[c]) !== fold(v.word)) bad(at + ': with «' + c + '» it was heard «' + fh[c] + '», not «' + v.word + '»: it is not firm'); });
+      const said = [];
+      CHANGES.forEach((c) => { for (const m of prose.matchAll(SAID[c])) said.push([m.index, c]); });
+      said.sort((x, y) => x[0] - y[0]);
+      const quotes = [...prose.matchAll(/«([^»]*)»/g)].map((m) => [m.index, m[1]]);
+      const lead = said.length ? quotes.filter(([q]) => q < said[0][0]).pop() : null;
+      CHANGES.forEach((c) => {
+        const k = said.findIndex(([, x]) => x === c);
+        if (k < 0) { bad(at + ': its «firm» does not name «' + c + '»'); return; }
+        const end = k + 1 < said.length ? said[k + 1][0] : prose.length;
+        const q = quotes.find(([p]) => p > said[k][0] && p < end) || lead;
+        if (!q || fold(q[1]) !== fold(fh[c])) bad(at + ': its «firm» gives «' + (q ? q[1] : '') + '» for «' + c + '», its «firm_heard» «' + fh[c] + '»');
+      });
+      const rivals = new Set(Object.keys(v.margins || {}).concat(Object.keys(v.pre || {})).map(fold));
+      quotes.forEach(([, q]) => { if (fold(q) !== fold(v.word) && !rivals.has(fold(q))) bad(at + ': its «firm» quotes «' + q + '», neither its word nor one of its rivals'); });
+    }
   });
   INSTALLED.forEach((k) => { if (!seen[k]) bad('«voice» does not record ' + k + ', a clip installed for the unit'); });
 }
