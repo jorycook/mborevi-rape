@@ -1,45 +1,48 @@
 /* The records in docs/ (the checks of the Guarani, of the MEC documents and of the voice), which the public site serves
-   as they are. Every docs/*.json is JSON and names no local folder: no «/home/», «/tmp/», «/root/» or «scratchpad»
-   (a checking run's own files are named by their file name, and said to be the checking run's scratch files, not
-   kept). Two records list voice clips in «voice», which their «about» names: docs/g2-unit6-check.json, the dated list
-   of the clips made or replaced for 2.º grado's unit 6 after its Guarani was settled, and docs/held-voice-check.json,
-   the clips that replaced held ones in the held clips round of 2026-12-13. Each entry has its date, its key, how the
-   clip was made, what the recognizer heard in its MP3, its margins (the word as written over the word as it was heard
-   wrong) and the clip it replaced; and it is the clip the app plays: the same MP3 (sha1 of its base64) in every sound
-   file that has the key, and the app's entry for the key on the listening page (voces/clips.json), with the clip it
-   replaced beside it as an alternate. A listener's mark is kept under an entry's id, and the marks decide what enters
-   the app, so an id names one audio (tools/audio/review.py): no two entries share one; the app's entry for a recorded
-   clip that replaced another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it
-   replaced keeps the id it had (recorded with it), and so any mark made on it. A held clip that entered the app on a
-   listener's «Suena bien» (mark: its id) replaced none, keeps its id, and its entry says when it was approved
+   as they are. Every docs/*.json is JSON and names no local folder: no «/home/», «/tmp/», «/root/» or «scratchpad» (a
+   checking run's own files are named by their file name, and said to be the checking run's scratch files, not kept).
+   Two records list voice clips in «voice», which their «about» names: docs/g2-unit6-check.json, the dated list of the
+   clips made or replaced for 2.º grado's unit 6 after its Guarani was settled, and docs/held-voice-check.json, the
+   clips that replaced held ones in the held clips round of 2026-12-13. Each entry has its date, its key, how the clip
+   was made, what the recognizer heard in its MP3, its margins (the word as written over the word as it was heard wrong)
+   and the clip it replaced; and it is the clip the app plays: the same MP3 (sha1 of its base64) and length (ms) in
+   every sound file that has the key, and the app's entry for the key on the listening page (voces/clips.json), with the
+   clip it replaced beside it as an alternate. A listener's mark is kept under an entry's id, and the marks decide what
+   enters the app, so an id names one audio (tools/audio/review.py): no two entries share one; the app's entry for a
+   recorded clip that replaced another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the
+   clip it replaced keeps the id it had (recorded with it), and so any mark made on it. A held clip that entered the app
+   on a listener's «Suena bien» (mark: its id) replaced none, keeps its id, and its entry says when it was approved
    (tools/audio/recheck.py then does not make it again). Every clip a record installed has its entry (INSTALLED, per
-   record): its id is the app's entry's on the listening page, whose audio is the clip every sound file that has the
-   key holds (SHA-1 of the base64), and each clip it replaced (before, and earlier ones) is named by its id: a page entry
-   that holds that audio and says, word for word, what it was, after the entry's gloss (the record's «es»). For unit
-   6's record, the app's take, by its age as the record gives it, not as the page lists it (review.py's words): one clip
-   replaced, «la toma que la app tenía antes»; more, «earlier» the older ones, the oldest first, then «before», the n-th
-   oldest «la primera toma que tuvo la app», «la segunda…», … «la décima», then «la toma 11.ª que tuvo la app»; and a
-   take listed among the key's alternates that the app had (sa'yju's take 3, not a key#antes…) says so after its own
-   words too. For the held clips' record, the held take the clip replaced, key#antes: «la toma retenida de antes». So
-   undoing an install (the old clip back in the sound files and on the page, its entry gone from the record) fails here.
-   Each entry whose clip is in the app by the rule (all but a clip a listener let in, whose entry says so) records, in
-   «firm_heard», what each of the four small changes of tools/audio/takes.py (CHANGES) was heard as, and each must be the
-   entry's word as the check reads letters (the puso written ', case folded, c as k, every mark but the nasal one dropped,
-   as óga heard «oga»; no punctuation or spacing; and a puso the recognizer writes for a vowel's glottal onset, before a
-   vowel that follows a vowel or starts the text, which the check forgives where the word has none: «he'ẽ ikatu» for
-   «Héẽ, ikatu.»): a clip heard otherwise under one is not firm. Its «firm» says the same: it names each change, the form
-   it quotes for each (the first after it, or, when there is none, the one it quotes before the first change: «heard
-   «sa'yju» exactly with …») is the one «firm_heard» gives, and it quotes no form but the word and the entry's rivals
-   (its margins' and «pre»'s). And the page says after the clip's gloss what the record's «page_note» says, word for
-   word (merge_review.py --note: «toma nueva», a cut «recortada de la frase «…»», the phrase its «made» says it is cut
-   from, «(la de antes está debajo)» for one clip replaced, «(las de antes están debajo)» for more); a clip a listener
-   let in has its gloss alone. The margins an entry's prose gives in the forms below are its data's: «the largest
-   smallest margin (+X)» in «made», the least of its «margins» and «pre»; in «found» (the clip it replaced), «over
-   «rival» +X» or «beat «rival» by +X», that rival's margin in «before», and «its smallest margin +X», the least of those.
-   The held clips' record accounts for exactly the 33 keys the listening page held on 2026-12-13 (HELD): each is a clip
-   of «voice», whose held take it replaced keeps the marks on it (each under that take's id), or a key of «still_held»,
-   still held on the page under the id the record gives and in no sound file, with what was searched, its best take and
-   why none was installed; an alternate the page shows for it (a take heard exactly, key#nueva) is that page entry, and
+   record): its id is the app's entry's on the listening page, whose audio is the clip every sound file that has the key
+   holds (SHA-1 of the base64), and each clip it replaced (before, and earlier ones) is named by its id: a page entry
+   that holds that audio, heard as the record says (and as long; a held take, with the same why), and says, word for
+   word, what it was, after the entry's gloss (the record's «es»). For unit 6's record, the app's take, by its age as
+   the record gives it, not as the page lists it (review.py's words): one clip replaced, «la toma que la app tenía
+   antes»; more, «earlier» the older ones, the oldest first, then «before», the n-th oldest «la primera toma que tuvo la
+   app», «la segunda…», … «la décima», then «la toma 11.ª que tuvo la app»; and a take listed among the key's alternates
+   that the app had (sa'yju's take 3, not a key#antes…) says so after its own words too. For the held clips' record, the
+   held take the clip replaced, key#antes: «la toma retenida de antes». So undoing an install (the old clip back in the
+   sound files and on the page, its entry gone from the record) fails here. Each entry whose clip is in the app by the
+   rule (all but a clip a listener let in, whose entry says so) records, in «firm_heard», what each of the four small
+   changes of tools/audio/takes.py (CHANGES) was heard as, and each must be the entry's word as the check reads letters
+   (the puso written ', case folded, c as k, every mark but the nasal one dropped, as óga heard «oga»; no punctuation or
+   spacing; and a puso the recognizer writes for a vowel's glottal onset, before a vowel that follows a vowel or starts
+   the text, which the check forgives where the word has none: «he'ẽ ikatu» for «Héẽ, ikatu.»): a clip heard otherwise
+   under one is not firm. Its «firm» says the same: it names each change, the form it quotes for each (the first after
+   it, or, when there is none, the one it quotes before the first change: «heard «sa'yju» exactly with …») is the one
+   «firm_heard» gives, and it quotes no form but the word and the entry's rivals (its margins' and «pre»'s). And the
+   page says after the clip's gloss what the record's «page_note» says, word for word (merge_review.py --note: «toma
+   nueva», a cut «recortada de la frase «…»», the phrase its «made» says it is cut from, «(la de antes está debajo)» for
+   one clip replaced, «(las de antes están debajo)» for more, which are then the entries right under it, the latest
+   first); a clip a listener let in has its gloss alone. The margins an entry's prose gives in the forms below are its
+   data's: «the largest smallest margin (+X)» in «made», the least of its «margins» and «pre»; in «found» (the clip it
+   replaced), «over «rival» +X» or «beat «rival» by +X», that rival's margin in «before», and «its smallest margin +X»,
+   the least of those. The held clips' record accounts for exactly the 33 keys the listening page held on 2026-12-13
+   (HELD): each is a clip of «voice», whose held take it replaced keeps the marks on it (each under that take's id), or
+   a key of «still_held», still held on the page under the id the record gives and in no sound file, with what was
+   searched, its best take, why none was installed and the marks on its held take (each under its id); the eleven held
+   takes a listener marked «Suena mal» on 2026-12-03 (MARKED_BAD) have that one mark each, the others none. The page
+   shows, of a key still held, at most one alternate: the one the record names (a take heard exactly, key#nueva), which
    says after the gloss why it is not in the app, as its best take is: «no es firme», or «su margen es menor de +2». The
    counts in unit 6's entries' «role» are held by tests/test-roles.js. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
@@ -84,12 +87,15 @@ const HELD = ['w:che akã', 'w:che juru', 'w:jagua', 'w:vaka', 'w:kavaju', 'w:pi
   's:rape:5', 'w:mitã', 'w:akã', 'w:tesa', 'w:tĩ', 'w:irũ', 'w:okẽ', 'w:pa', "w:ñe'ẽ", 'w:pytũ', "w:so'o", "w:ka'aru",
   'w:ñandu pysã', 'w:tatu', 'w:guasu', 'w:chipa', 'w:kamby', 'w:narã', 'w:héẽ, roipytyvõta', 'w:héẽ, ikatu',
   'w:jagua oĩ tupa ykére', 's:rape:3', 'w:ovetã'];
+/* the eleven of them a listener marked «Suena mal» on 2026-12-03, each mark on the held take, under its id */
+const MARKED_BAD = ['w:che akã', 'w:che juru', 'w:jagua', 'w:vaka', 'w:kavaju', 'w:pira', 'w:kururu', 'w:jasy', 's:rape:5',
+  'w:akã', 'w:tesa'];
 const RECORDS = [
   { file: 'docs/g2-unit6-check.json', what: 'a clip installed for the unit',
     /* the clips made or replaced for unit 6 after its Guarani was settled, and the one a listener let in */
     INSTALLED: ["w:sa'yju", 'w:apyka', 'w:avati', 'w:jajotopáta', "w:ka'i", 'w:che tĩ', 'w:oĩ peteĩ ype', 'w:mbarakaja', 'w:mbyja', 'w:nambi', 'w:ryguasu'],
     was: byAge },
-  { file: 'docs/held-voice-check.json', what: 'a held clip replaced on 2026-12-13', held: HELD,
+  { file: 'docs/held-voice-check.json', what: 'a held clip replaced on 2026-12-13', held: HELD, marked: MARKED_BAD,
     /* the held keys whose new clip, made by the re-take rule, is in the app */
     INSTALLED: ['w:jagua', 'w:vaka', 'w:kavaju', 'w:pira', 'w:kururu', 'w:jasy', 'w:akã', 'w:tesa', 'w:irũ', 'w:pa', "w:ñe'ẽ",
       'w:pytũ', "w:so'o", "w:ka'aru", 'w:ñandu pysã', 'w:tatu', 'w:guasu', 'w:chipa', 'w:kamby', 'w:héẽ, ikatu'],
@@ -174,6 +180,9 @@ RECORDS.forEach((R) => {
     if (!holders.length) bad(at + ': no sound file has the key');
     if (JSON.stringify(holders) !== JSON.stringify((v.files || []).slice().sort())) bad(at + ': files ' + JSON.stringify(v.files) + ', the sound files that have the key: ' + JSON.stringify(holders));
     holders.forEach((f) => { if (!sha(sounds[f][v.key].b).startsWith(v.sha1)) bad(at + ': ' + f + ' holds another clip (sha1 ' + sha(sounds[f][v.key].b).slice(0, 10) + ', recorded ' + v.sha1 + ')'); });
+    /* and its length, as the sound files give it */
+    if (typeof v.ms !== 'number') bad(at + ': no «ms» (the clip\'s length)');
+    else holders.forEach((f) => { if (sounds[f][v.key].ms !== v.ms) bad(at + ': ' + f + ' gives the clip ' + sounds[f][v.key].ms + ' ms, the record ' + v.ms); });
     if (v.before && v.before.sha1 && holders.some((f) => sha(sounds[f][v.key].b).startsWith(v.before.sha1))) bad(at + ': a sound file still holds the clip it replaced');
     /* the listening page: the app's entry is that clip, the one it replaced an alternate beside it */
     const app = page.filter((c) => c.key === v.key);
@@ -182,6 +191,7 @@ RECORDS.forEach((R) => {
       /* the app's entry is the clip every sound file that has the key holds */
       holders.forEach((f) => { if (sha(sounds[f][v.key].b) !== sha(app[0].b64)) bad(at + ': ' + f + ' holds other audio than the listening page\'s entry for the key (' + app[0].id + ')'); });
       if (app[0].heard !== v.heard) bad(at + ': the listening page says it is heard «' + app[0].heard + '», the record «' + v.heard + '»');
+      if (app[0].ms !== v.ms) bad(at + ': the listening page gives the clip ' + app[0].ms + ' ms, the record ' + v.ms);
       /* its id names its audio: a mark made on the clip it replaced stays with that clip */
       if (app[0].id !== v.id) bad(at + ': the app\'s entry has the id ' + app[0].id + ', the record ' + v.id);
       if (v.before && app[0].id !== audioId(v.key, app[0].b64)) bad(at + ': the app\'s entry has the id ' + app[0].id + ', not its audio\'s (' + audioId(v.key, app[0].b64) + '): a mark made on the clip it replaced would stand for it');
@@ -208,6 +218,10 @@ RECORDS.forEach((R) => {
       if (!sha(e[0].b64).startsWith(b.sha1)) bad(at + ': ' + which + ': the entry ' + b.id + ' (' + e[0].key + ') holds other audio (sha1 ' + sha(e[0].b64).slice(0, 10) + ', recorded ' + b.sha1 + ')');
       if (e[0].status !== 'alt' || e[0].key.split('#')[0] !== v.key) bad(at + ': ' + which + ': the entry ' + b.id + ' is ' + e[0].key + ' (' + e[0].status + '), not an alternate of ' + v.key);
       if (b.page && e[0].key !== b.page) bad(at + ': ' + which + ': the entry ' + b.id + ' is ' + e[0].key + ', the record says ' + b.page);
+      /* what it was heard as, its length and, for a held take, what the check found wrong with it: the page's */
+      if (e[0].heard !== b.heard) bad(at + ': ' + which + ': the listening page says the clip it replaced (' + b.id + ') is heard «' + e[0].heard + '», the record «' + b.heard + '»');
+      if (typeof b.ms === 'number' && e[0].ms !== b.ms) bad(at + ': ' + which + ': the listening page gives the clip it replaced (' + b.id + ') ' + e[0].ms + ' ms, the record ' + b.ms);
+      if (R.held && JSON.stringify(e[0].why || []) !== JSON.stringify(b.why)) bad(at + ': ' + which + ': the listening page says the held take (' + b.id + ') failed for ' + JSON.stringify(e[0].why || []) + ', the record ' + JSON.stringify(b.why));
       const words = R.was(n + 1, replaced.length), es = String(e[0].es || '');
       const age = replaced.length === 1 ? 'the one clip it replaced' : 'by age clip ' + (n + 1) + ' of the ' + replaced.length + ' the app had, the oldest first';
       if (/#antes\d*$/.test(e[0].key)) {
@@ -251,6 +265,12 @@ RECORDS.forEach((R) => {
       if (!cut && /^Cut from a (?:carrier )?phrase|(?:^|[Tt]he clip is )[Cc]ut from take \d+ of «/.test(made)) bad(at + ': its «made» says it is cut from a phrase, and its page note does not');
       const one = /\(la de antes está debajo\)/.test(v.page_note), more = /\(las de antes están debajo\)/.test(v.page_note);
       if ((one && replaced.length !== 1) || (more && replaced.length < 2)) bad(at + ': its page note says «' + (one ? 'la de antes' : 'las de antes') + '», and it replaced ' + replaced.length);
+      /* «debajo»: the clips it replaced are the entries right under the app's, the latest first */
+      if ((one || more) && app.length === 1) {
+        const from = page.indexOf(app[0]) + 1;
+        const under = page.slice(from, from + replaced.length).map((c) => c.id), want = replaced.map(([b]) => b && b.id).reverse();
+        if (JSON.stringify(under) !== JSON.stringify(want)) bad(at + ': its page note says the clip' + (more ? 's' : '') + ' it replaced ' + (more ? 'are' : 'is') + ' right under it, and the listening page has ' + JSON.stringify(under) + ' there, not ' + JSON.stringify(want));
+      }
     }
   });
   R.INSTALLED.forEach((k) => { if (!seen[k]) bad(R.file + ': «voice» does not record ' + k + ', ' + R.what); });
@@ -266,6 +286,11 @@ RECORDS.forEach((R) => {
   Object.keys(count).filter((k) => count[k] > 1).forEach((k) => bad(R.file + ': ' + k + ' is recorded ' + count[k] + ' times in «voice» and «still_held»'));
   R.held.filter((k) => !count[k]).forEach((k) => bad(R.file + ': ' + k + ', held on 2026-12-13, is in neither «voice» nor «still_held»'));
   Object.keys(count).filter((k) => R.held.indexOf(k) < 0).forEach((k) => bad(R.file + ': ' + k + ' was not held on 2026-12-13'));
+  /* the marks on each held take: a listener's «Suena mal» on exactly the eleven (MARKED_BAD), one each, none on the others */
+  voice.map((v) => [v && v.key, v && v.before && v.before.marks]).concat(still.map((s) => [s && s.key, s && s.marks])).forEach(([k, marks]) => {
+    const bads = Array.isArray(marks) ? marks.filter((m) => m && m.verdict === 'bad').length : 0, want = R.marked.indexOf(k) >= 0 ? 1 : 0;
+    if (!Array.isArray(marks) || marks.length !== want || bads !== want) bad(R.file + ': ' + k + ': its held take has ' + JSON.stringify(marks) + ' as its marks, and ' + (want ? 'a listener marked it «Suena mal» on 2026-12-03' : 'no listener marked it'));
+  });
   still.forEach((s, i) => {
     const at = R.file + ' still_held[' + i + '] ' + (s && s.key);
     if (!s || typeof s !== 'object') { bad(at + ' is not an entry'); return; }
@@ -275,6 +300,11 @@ RECORDS.forEach((R) => {
     const holders = Object.keys(sounds).filter((f) => sounds[f][s.key]);
     if (holders.length) bad(at + ': still held, and ' + holders.join(', ') + ' ' + (holders.length > 1 ? 'have' : 'has') + ' a clip of it');
     ['searched', 'why_not'].forEach((k) => { if (typeof s[k] !== 'string' || !s[k]) bad(at + ': no «' + k + '»'); });
+    /* the marks on its held take, each under the take's id */
+    if (!Array.isArray(s.marks) || s.marks.some((m) => !m || m.id !== s.id || !/^(ok|bad)$/.test(m.verdict || ''))) bad(at + ': its «marks» are not the marks on its held take, each under its id ' + s.id);
+    /* the alternates the page shows for it: its new take, key#nueva, which the record names, or none */
+    const alts = page.filter((c) => c.status === 'alt' && c.key.split('#')[0] === s.key).map((c) => c.id);
+    if (JSON.stringify(alts) !== JSON.stringify(s.alternate ? [s.alternate.id] : [])) bad(at + ': the listening page shows ' + (alts.length ? alts.join(', ') : 'no alternate') + ' for it, the record ' + (s.alternate ? s.alternate.id : 'none'));
     const b = s.best;
     if (!b || typeof b !== 'object' || typeof b.heard !== 'string' || typeof b.least !== 'number' || typeof b.firm !== 'boolean') bad(at + ': no «best» (its best take: heard, least, firm, …)');
     if (s.alternate) {

@@ -207,7 +207,7 @@ haiha?» (¿Puedo usar tu lápiz?). It is the attested form, and it repeats nigh
 - «aiporu» or «aipuru» («uso»): both are correct and the MEC writes both; the Tatoeba sentence has «Ikatúpa aipuru nde
   haiha?».
 - «Ikatúpa ahecha?» is the least common of the four permission cards.
-- The synthetic voice: 16 of the unit's 18 clips passed the speech-recognition check and are on the listening page for a
+- The synthetic voice: 17 of the unit's 18 clips passed the speech-recognition check and are on the listening page for a
   person to confirm. «irũ» had no clip from the first review until the held clips round of 2026-12-13, which cut one
   from a take of «che irũ»: heard «irũ» from its MP3 and under four small changes of it, though with the round's
   thinnest margin (+2.04), so a person should hear it first. The teacher's «Héẽ, roipytyvõta.» is still held: each of
@@ -686,9 +686,11 @@ sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» 
   title (the MEC adds «tysýipe», «en línea», to say it outright).
 - «ta'ãnga» or «ta'anga»: both spellings are common; the app writes «ta'ãnga».
 - The voice: «Mba'épa ojehu raẽ?» has a clip that passed the speech-recognition check; the instruction is written only.
-  Two of the story's seven pages are still held (3 and 5: the voice loses the nasal of «hag̃ua», and the first letter of
-  «Jasy»; none of 192 takes of each in the held clips round of 2026-12-13 was heard right), so their cards have no
-  button to hear them; the others do.
+  Two of the story's seven pages are still held, so their cards have no button to hear them; the others do. Page 5:
+  the voice loses the first letter of «Jasy» (none of 192 takes in the held clips round of 2026-12-13 was heard
+  right). Page 3 can never pass with this voice: it has no sign for the tilde of g̃, so «hag̃ua» reaches it as
+  «hagua», and every take says it oral; it needs a person's recording, or a spelling the voice can say that a
+  Guarani speaker accepts and the check reads as the word.
 
 ## The 3.º grado outline
 
