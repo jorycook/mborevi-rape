@@ -101,7 +101,7 @@ const RECORDS = [
     /* the held keys whose new clip, made by the re-take rule, is in the app */
     INSTALLED: ['w:jagua', 'w:vaka', 'w:kavaju', 'w:pira', 'w:kururu', 'w:jasy', 'w:akã', 'w:tesa', 'w:irũ', 'w:pa', "w:ñe'ẽ",
       'w:pytũ', "w:so'o", "w:ka'aru", 'w:ñandu pysã', 'w:tatu', 'w:guasu', 'w:chipa', 'w:kamby', 'w:héẽ, ikatu', 'w:che akã',
-      'w:che juru', 's:rape:5', 'w:héẽ, roipytyvõta', 'w:ovetã', 'w:okẽ', 'w:jagua oĩ tupa ykére', 'w:narã'],
+      'w:che juru', 's:rape:5', 'w:héẽ, roipytyvõta', 'w:ovetã', 'w:okẽ', 'w:jagua oĩ tupa ykére', 'w:narã', 'w:mitã'],
     /* a held take a new clip replaced (review.py's WAS['held']) */
     was: () => 'la toma retenida de antes' },
 ];
