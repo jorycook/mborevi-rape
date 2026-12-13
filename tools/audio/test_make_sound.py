@@ -798,15 +798,17 @@ class WrongCards(unittest.TestCase):
     as a wrong card (C.rhymeFoils, on any night or big star) itself as its end, in every grade that lists its key (one
     key, one clip in every sound file), so that recheck.py and a re-take run hold its clip to the whole word, its last
     syllable heard (avati heard «ava'i» passes without an end, fails with it)"""
-    # the words 2.º grado's unit 6 can deal beside its rhyme pairs that are not rhyme words themselves: 22, two of them
-    # (maitei, purahéi) only when a deal has set most pictures aside
+    # the words 2.º grado's unit 6 can deal beside its rhyme pairs that are not rhyme words themselves: 31, two of them
+    # (maitei, purahéi) only when a deal has set most pictures aside, and nine held until 2026-12-13, when the held
+    # clips round gave them clips made and judged with the end the deal's look-ahead had given them (chipa to tatu)
     UNIT6 = ['w:akaruse', 'w:avati', 'w:chepytyvõ', 'w:ejapyhy', "w:hay'use", 'w:hovy', 'w:iporã', 'w:jaguarete',
              'w:jajotopáta', "w:ka'i", 'w:kuarahy', 'w:maitei', "w:mandi'o", "w:mbo'ehára", 'w:mborevi', 'w:mokõi',
-             'w:morotĩ', 'w:pakova', 'w:purahéi', 'w:ryguasu', 'w:y', 'w:óga']
+             'w:morotĩ', 'w:pakova', 'w:purahéi', 'w:ryguasu', 'w:y', 'w:óga',
+             'w:chipa', 'w:guasu', 'w:jagua', 'w:jasy', 'w:kamby', 'w:kavaju', 'w:kururu', "w:so'o", 'w:tatu']
     # the held words (no clip in any sound file) the game would deal as wrong cards on unit 6's first night once they
     # had a clip: the deal looks ahead, so each has its end already (in every grade that lists it), and its re-take is
-    # made and judged with it
-    LOOKAHEAD = ['w:chipa', 'w:guasu', 'w:jagua', 'w:jasy', 'w:kamby', 'w:kavaju', 'w:kururu', 'w:narã', "w:so'o", 'w:tatu']
+    # made and judged with it (ten until 2026-12-13; narã alone since)
+    LOOKAHEAD = ['w:narã']
 
     @classmethod
     def setUpClass(cls):
@@ -829,9 +831,9 @@ class WrongCards(unittest.TestCase):
     def test_unit6_s_wrong_cards_are_pinned(self):
         dealt = self.nights['g2u06n1']
         wrong = [k for k in dealt['dealt'] if k not in dealt['rhyme']]
-        # the deal reaches 20 of them; every one it reaches is one of the 22
+        # the deal reaches 29 of them; every one it reaches is one of the 31
         self.assertLessEqual(set(wrong), set(self.UNIT6))
-        self.assertGreaterEqual(len(wrong), 20)
+        self.assertGreaterEqual(len(wrong), 29)
         rhyme = set(dealt['rhyme'])
         ended = sorted({y['key'] for y in self.inventory if y['grade'] == 'g2' and y.get('end') and y['kind'] == 'word'} - rhyme)
         self.assertEqual(ended, sorted(self.UNIT6 + self.LOOKAHEAD))
@@ -847,7 +849,8 @@ class WrongCards(unittest.TestCase):
     def test_the_other_words_have_no_end(self):
         # a key no rhyme game names aloud is judged as before (kamby heard «hamby» fails on its first letter alone, as
         # long as no deal can name it): a phrase (che akã), and words no night with rhymes deals, even with a clip (pira,
-        # Preescolar's fish, held; tesa, 1.º grado's eye, held too)
+        # Preescolar's fish, and tesa, 1.º grado's eye, held until 2026-12-13, when the held clips round measured their
+        # new clips with their text's last word as their end, which the inventory still does not give them)
         for grade, k in (('g1', 'w:che akã'), ('pre', 'w:pira'), ('g1', 'w:tesa')):
             items = [y for y in self.inventory if (y['grade'], y['key']) == (grade, k)]
             self.assertEqual(len(items), 1, k)

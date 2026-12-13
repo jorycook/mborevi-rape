@@ -592,10 +592,11 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   «ha», not aranduka's «ka»), so it was made again: the new clip is heard «apyka» («ka» over «ha» by 10.9). A listener
   should confirm its «ka», beside the old clip on the listening page.
 - One-word sentences as the rhyme game's wrong words: Akaruse, Hay'use, Ejapyhy, Chepytyvõ, Iporã and Jajotopáta are
-  each one word, and the game deals them beside nouns, one at least in 6900 of 9000 plays (3000 deals, alike on the three tracks; Akaruse, one of the two
-  a- words beside apyka and aranduka, in 4767). The game asks about «ñe'ẽ» that end the same: is a sentence of one word
-  a fair «ñe'ẽ» there, or should it deal only words that are not sentences? Without them, fewer words would begin like
-  the right one (beside apyka and aranduka, avati alone).
+  each one word, and the game deals them beside nouns, one at least in 6309 of 9000 plays (3000 deals, alike on the
+  three tracks; Akaruse, one of the two a- words beside apyka and aranduka, in 4671; in 6900 and 4767 before the held
+  clips round of 2026-12-13 gave nine more words it can deal their clips). The game asks about «ñe'ẽ» that end the
+  same: is a sentence of one word a fair «ñe'ẽ» there, or should it deal only words that are not sentences? Without
+  them, fewer words would begin like the right one (beside apyka and aranduka, avati alone).
 - The pictures: mbujape beside mbeju, and sa'yju's yellow beside the star mbyja, can meet in the rhyme game; the new
   purahéi (notes on a mint disc) was drawn to stand apart from mbyja, kuarahy, pyhare, ñe'ẽ and porandu. A look at
   them side by side is still advised.

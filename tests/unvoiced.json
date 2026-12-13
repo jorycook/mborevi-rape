@@ -9,17 +9,6 @@
   "Che akã",
   "Che juru"
  ],
- "pre:Mymba / Jagua ha mbarakaja": [
-  "jagua"
- ],
- "pre:Mymba / Kavaju ha vaka": [
-  "vaka",
-  "kavaju"
- ],
- "pre:Mymba / Pira ha panambi": [
-  "pira",
-  "kururu"
- ],
  "pre:Sa'y / Pytã, sa'yju, hovy": [
   "pytã"
  ],
@@ -30,55 +19,21 @@
   "pytã",
   "hũ"
  ],
- "pre:Jasy ha mbyja / Kuarahy ha jasy": [
-  "jasy"
- ],
- "pre:Jasy ha mbyja / Mborevi Rape": [
-  "jasy"
- ],
  "g1:Achegety / Ã, ẽ, ĩ, õ, ũ, ỹ": [
   "pytã",
-  "ñe'ẽ",
-  "tĩ",
-  "pytũ"
- ],
- "g1:Achegety / Puso": [
-  "so'o"
+  "tĩ"
  ],
  "g1:Che rogaygua / Che sy ha che ru": [
   "mitã"
  ],
  "g1:Che rete / Akã ha tesa": [
-  "akã",
-  "tesa",
   "tĩ"
  ],
  "g1:Che rete / Che resa": [
   "Che akã"
  ],
- "g1:Che mbo'ehao / Mbo'ehao": [
-  "irũ"
- ],
  "g1:Che mbo'ehao / Okẽ ha ovetã": [
   "okẽ",
   "ovetã"
- ],
- "g1:Ikatúpa? / Aguyjevete": [
-  "irũ"
- ],
- "g1:Papapy / 6 – 10": [
-  "pa"
- ],
- "g1:Papapy / Mboy arýpa?": [
-  "pa"
- ],
- "g1:Ñande yvága / Kuarahy ha jasy": [
-  "jasy"
- ],
- "g1:Ñande yvága / Pyhareve, ka'aru, pyhare": [
-  "ka'aru"
- ],
- "g1:Ñande yvága / Mborevi Rape": [
-  "Ñandu Pysã"
  ]
 }
