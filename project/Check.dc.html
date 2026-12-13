@@ -448,11 +448,21 @@ const finished = st.finished || n === 0;
 const sid = s ? s.id : '';
 /* the other pictures: the unit's last night first, then its earlier ones, never two that look alike (beside a request
    for permission, the same thing wished first: tpCourse.CONTRAST); for a word brought back from an earlier unit, that
-   unit's, so that it is not the one picture from elsewhere among this unit's (a text unit's attempt deals every
-   question's cards in questions(): no picture twice) */
+   unit's, so that it is not the one picture from elsewhere among this unit's: where both of them are this unit's
+   pictures too (a unit that shows an earlier one's again: 1.º grado's «Ikatúpa?» those of «Che mbo'ehao»), the second
+   is the next of the earlier unit's, or of the grade's, that is not (a text unit's attempt deals every question's
+   cards in questions(): no picture twice) */
 const from = target.review && target.unitN ? C.unit(g, target.unitN) : null;
-const opts = !n ? [] : target.cards ? target.cards : C.shuffle([target].concat(from
-? C.distractors(target, g, from.n, 2, sid + r + salt, (from.nights || []).length, { contrast: true })
+const back = () => {
+const more = C.distractors(target, g, from.n, 99, sid + r + salt, (from.nights || []).length, { contrast: true });
+const own = {};
+C.unitWords(g, unitN).forEach((w) => { own[w.pic || w.gn] = 1; });
+const two = more.slice(0, 2);
+const away = two.length === 2 && two.every((w) => own[w.picKey]) ? more.slice(2).find((w) => !own[w.picKey]) : null;
+if (away) two[1] = away;
+return two;
+};
+const opts = !n ? [] : target.cards ? target.cards : C.shuffle([target].concat(from ? back()
 : C.distractors(target, g, unitN, 2, sid + r + salt, (unit.nights || []).length, { contrast: true })), sid + 'co' + r + salt);
 const key = 'w:' + C.fold(target.gn);
 const id = finished ? '' : sid + ':' + r;
