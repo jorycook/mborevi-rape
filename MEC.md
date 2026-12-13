@@ -208,8 +208,12 @@ haiha?» (¿Puedo usar tu lápiz?). It is the attested form, and it repeats nigh
   haiha?».
 - «Ikatúpa ahecha?» is the least common of the four permission cards.
 - The synthetic voice: 16 of the unit's 18 clips passed the speech-recognition check and are on the listening page for a
-  person to confirm. «irũ» has had no clip since the first review; the teacher's «Héẽ, roipytyvõta.» is held, since
-  each of twelve takes lost a nasal vowel («hér oipytyvõta»), so by ear night 1's dialogue is played without it.
+  person to confirm. «irũ» had no clip from the first review until the held clips round of 2026-12-13, which cut one
+  from a take of «che irũ»: heard «irũ» from its MP3 and under four small changes of it, though with the round's
+  thinnest margin (+2.04), so a person should hear it first. The teacher's «Héẽ, roipytyvõta.» is still held: each of
+  the first twelve takes lost a nasal vowel («hér oipytyvõta»), and of 192 takes in that round one was heard right, but
+  not under small changes of it (that take is on the listening page beside the held one), so by ear night 1's dialogue
+  is played without it.
 
 ## Added: basic needs in 2.º grado
 
@@ -254,9 +258,10 @@ All three passed every string unchanged; the record is `docs/g2-unit3-check.json
 - «mbogueha» (borrador): a regular school word, made like «haiha», but children often say «borrador» or «goma».
 - «hay'u» / «Hay'use»: the first person of «y'u»; «ay'u» is also heard.
 - «Héẽ», as in 1.º grado.
-- The voice: 16 of the unit's 17 lines have a synthetic voice that passed the speech-recognition check; they are on the
-  listening page for a person to confirm. The teacher's «Héẽ, ikatu.» is held there: none of twelve takes passed (the
-  first was heard «he'ẽ hikatu»), so the line shows written, with no listen button.
+- The voice: all 17 of the unit's lines have a synthetic voice that passed the speech-recognition check; they are on the
+  listening page for a person to confirm. The teacher's «Héẽ, ikatu.» was held there (none of twelve takes passed: the
+  first was heard «he'ẽ hikatu»), so the line showed written, until the held clips round of 2026-12-13: its take 62 is
+  heard «he'ẽ ikatu» from its MP3 and under four small changes of it, and a person should confirm it.
 
 ## Added: the letters in 2.º grado
 
@@ -314,9 +319,11 @@ truth; usage, with a search for published uses), a settle step and a re-check. O
   Paraguayan Spanish; how «al final» is taught (Che ramói and Purahéi carry the tilde before a final i: unit 6's list
   says how purahéi is split).
 - «Iporá»: if every pair should differ by one dropped mark, «Ipora».
-- The voice: kavaju, chipa, so'o and jasy have no clip (held: the voice does not say them right), so their rounds are
-  read, with no «Ehendu». A speaker should confirm that the clips of óga, mbo'ehára and Jajotopáta carry the stress
-  where the tilde says, and the nasal vowels of mokõi, morotĩ and Iporã.
+- The voice: kavaju, chipa, so'o and jasy had no clip (held: the voice did not say them right), so their rounds were
+  read, with no «Ehendu», until the held clips round of 2026-12-13 gave each a clip heard right from its MP3 and under
+  four small changes of it (kavaju, chipa and so'o cut from takes of «che kavaju», «peteĩ chipa» and «chipa so'o», jasy
+  a take of its own), now on the listening page for a person to confirm. A speaker should confirm that the clips of óga,
+  mbo'ehára and Jajotopáta carry the stress where the tilde says, and the nasal vowels of mokõi, morotĩ and Iporã.
 - «Las mayúsculas» (week 20) has no night yet.
 - The tip of «Palabras para practicar» on the nasal mark says «La tilde nasal (~)…», while the unit's rule, the letter
   game and the grown-ups' screen call ~ the «marca nasal» and keep «tilde» for ´ (the MEC's «la tilde y la marca de
@@ -394,7 +401,9 @@ Found in published sources:
 - The pictures: under the bed, the dog is drawn small and wholly under the frame (the bed's legs drawn longer), so
   that it cannot be taken for beside; on the basket, the orange sits on the basket turned upside down, never on its
   rim, where it would read as in.
-- The voice: «Jagua oĩ tupa ykére» is held (the voice says tupã for tupa), so the place game gives its round to read.
+- The voice: «Jagua oĩ tupa ykére» is still held (the voice says tupã for tupa: of 192 takes in the held clips round of
+  2026-12-13 one was heard right, but not at peak 0.7 nor with its MP3 encoded again, where it was heard «tupã»; that
+  take is on the listening page beside the held one), so the place game gives its round to read.
 
 **Not in the unit:**
 
@@ -676,9 +685,10 @@ sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» 
 - «mohenda»: in the news it mostly means «ubicar, colocar»; the sense «poner en orden» comes from the game and its
   title (the MEC adds «tysýipe», «en línea», to say it outright).
 - «ta'ãnga» or «ta'anga»: both spellings are common; the app writes «ta'ãnga».
-- The voice: «Mba'épa ojehu raẽ?» has a clip that passed the speech-recognition check; the instruction is written
-  only. Two of the story's seven pages are still held (3 and 5: the voice loses the nasal of «hag̃ua», and the first
-  letter of «Jasy»), so their cards have no button to hear them; the others do.
+- The voice: «Mba'épa ojehu raẽ?» has a clip that passed the speech-recognition check; the instruction is written only.
+  Two of the story's seven pages are still held (3 and 5: the voice loses the nasal of «hag̃ua», and the first letter of
+  «Jasy»; none of 192 takes of each in the held clips round of 2026-12-13 was heard right), so their cards have no
+  button to hear them; the others do.
 
 ## The 3.º grado outline
 
