@@ -26,7 +26,7 @@
 # own steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and
 # scipy too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
 # Usage: python3 tools/audio/test_make_sound.py
-import argparse, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
+import argparse, base64, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1834,7 +1834,7 @@ class Folders(unittest.TestCase):
         write(phrases, json.dumps([{'text': "ka'i ha mbarakaja", 'kind': 'phrase'}]))
         rows = os.path.join(self.tmp, 'out-takes', 'cuts', "ka'i-cuts.jsonl")
         made = lambda voice, ear, item, ph, t, fade_ms=cut.FADE: dict(takes.planned(ph, t), key=item['key'], phrase=ph['text'],
-                                                                      cut=False, heard_take='kahi', why='«ka\'i» not heard as a word')
+                                                                      cut=False, heard_take='kahi', why='«ka\'i» not heard')
         with mock.patch.object(cut, 'cut_take', made):
             self.main(cut, "ka'i", phrases, '1-2', rows)
         self.assertEqual([(r['take'], r['cut']) for r in self.lines(rows)], [(1, False), (2, False)])
@@ -2134,8 +2134,7 @@ class Held(unittest.TestCase):
                          [tuple(takes.planned(juru, t).values()) for t in (1, 2, 3, 4)])
         self.assertEqual([(r['phrase'], r['own'], r['heard_take'], r['cut'], r['key']) for r in rows],
                          [('Che juru', True, heard[t], t < 3, 'w:che juru') for t in (1, 2, 3, 4)])
-        self.assertEqual([r['why'] for r in rows[2:]], ['heard as «che juru» alone: a take, not a cut',
-                                                        '«che juru» not heard once with something before or after it'])
+        self.assertEqual([r['why'] for r in rows[2:]], ['heard as «che juru» alone: a take, not a cut', '«che juru» not heard'])
         # the cuts start where its c does: take 1's second byte (y, then c), take 2's fourth (p, e, a word break, then
         # c: the break is no letter's frame), so each is heard «che juru»
         self.assertEqual([(r['heard'], r['exact'], r['passes'], r['why'], r['first'], r['first_ok']) for r in rows[:2]],
@@ -2149,6 +2148,83 @@ class Held(unittest.TestCase):
         self.assertEqual([x.endswith('CANDIDATE') for x in said], [True, True, False, False])
         self.assertEqual(said[2], "«Che juru» take 3: heard 'che juru': heard as «che juru» alone: a take, not a cut, no cut")
 
+
+    def test_cut_finds_a_word_heard_joined_to_the_word_before_it_or_with_the_acute(self):
+        # cut.py pira on takes 1-5 of «ko pira» (each take the bytes of what is heard in it, each sign one frame, one
+        # byte: stood in as above): take 1 heard «ko píra», cut where its p starts; take 2 «kopira» (ko and pira said as
+        # one word, as 15 of the round's 72 takes of it were), cut the same; take 3 «pira», the carrier's ko not heard:
+        # nothing to cut it out of; take 4 «ko pira pira», heard twice; take 5 «ko pyra», not heard
+        pira = {'grade': 'g1', 'key': 'w:pira', 'text': 'pira', 'kind': 'word', 'es': 'pez'}
+        phrases, out = os.path.join(self.tmp, 'phrases.json'), os.path.join(self.tmp, 'cuts', 'pira-cuts.jsonl')
+        write(phrases, json.dumps([{'text': 'ko pira', 'kind': 'phrase'}]))
+        heard = {1: 'ko píra', 2: 'kopira', 3: 'pira', 4: 'ko pira pira', 5: 'ko pyra'}
+        right = {'pira': -10.0, 'pia': -13.5, 'hpira': -15.0}
+        under = {f'{h} #{n}': (h, {}) for n, h in heard.items()}
+        under.update({'píra #1': ('pira', right), 'pira #2': ('pira', right)})
+        under.update({c: ('pira', right) for c in takes.CHANGES})
+        ear = CutEar('ko pira', 'k', {}, under)
+        ear.vocab.setdefault('í', len(ear.vocab))
+        where = lambda w, frames, start, end, sr: (frames[start][0],
+                                                   len(w) if end == len(frames) - 1 else frames[end][1] + 1)
+        with mock.patch.object(cut, 'align', lambda logp, ids, blank: [(k, k) for k in range(len(ids))]), \
+                mock.patch.object(cut, 'where', where), \
+                mock.patch.object(cut, 'fade', lambda w, a, b, sr, ms_=cut.FADE: w[a:b]), \
+                mock.patch.object(cut.ms, 'trim', lambda w, sr: w), \
+                mock.patch.object(cut.ms, 'finish', lambda w, sr: w):
+            said = self.main(cut, pira, ear, 'pira', phrases, '1-5', out,
+                             take=lambda x, n: f'{heard[n + 1]} #{n + 1}'.encode('utf-8'))
+        # each take is the carrier's (its own key's schedule), not the word's
+        self.assertEqual([self.voice.take.call_args_list[k].args for k in range(5)],
+                         [(cut.phrase_item('ko pira'), n) for n in range(5)])
+        rows = self.lines(out)
+        self.assertEqual([(r['take'], r['phrase'], r['heard_take'], r['cut'], 'own' in r) for r in rows],
+                         [(t, 'ko pira', heard[t], t < 3, False) for t in (1, 2, 3, 4, 5)])
+        # the cuts start where its p does: take 1's fourth byte (k, o, a word break, then p), take 2's third
+        self.assertEqual([base64.b64decode(r['b64']).decode('utf-8') for r in rows[:2]], ['píra #1', 'pira #2'])
+        self.assertEqual([(r['heard'], r['exact'], r['first_ok'], r['least'], r['firm']) for r in rows[:2]],
+                         [('pira', True, True, 3.5, True)] * 2)
+        self.assertEqual([r['why'] for r in rows[2:]], ['heard as «pira» alone: nothing to cut it out of',
+                                                        '«pira» heard 2 times', '«pira» not heard'])
+        self.assertEqual([x.endswith('CANDIDATE') for x in said], [True, True, False, False, False])
+        self.assertEqual(takes.source(rows[1]), f"cut from take 2 of «ko pira» (rate {rows[1]['rate']}, seed "
+                                                f"{rows[1]['seed']}), from {rows[1]['cut_from_ms']} ms")
+
+    def test_cut_makes_a_cut_of_a_word_s_own_take_again_from_where_it_was_cut(self):
+        # cut.py "w:che akã" --own --take 137 --from 198, as the record gives «Che akã»'s clip: the word's own take 137
+        # (its schedule's take 136, counted from 0), cut from 198 ms to its end, measured, compared byte for byte with the
+        # clip the sound files hold (here the same bytes), and added to --out
+        aka = {'grade': 'g1', 'key': 'w:che akã', 'text': 'Che akã', 'kind': 'word', 'es': 'Mi cabeza'}
+        clip = base64.b64encode('che akã'.encode('utf-8')).decode()
+        write(os.path.join(self.project, 'tp-sound-g1.js'),
+              '(function () {\n  var c = window.__tpClips = window.__tpClips || {};\n'
+              f'  c["w:che akã"] = {{ b: "{clip}", ms: 916, kind: "synthetic" }};\n}})();\n')
+        right = {'che akã': -10.0, 'che aã': -14.0, 'peche akã': -15.5}
+        under = {'che akã': ('che akã', right)}
+        under.update({c: ('che akã', right) for c in takes.CHANGES})
+        ear = CutEar('che akã', 'c', {}, under)
+        ear.vocab.setdefault('ã', len(ear.vocab))
+        out = os.path.join(self.tmp, 'again', 'che-aka.jsonl')
+        before = ('p' * 3168).encode('utf-8')         # 198 ms at 16 kHz, one byte a sample: «pe…» before the word
+        with mock.patch.object(cut, 'fade', lambda w, a, b, sr, ms_=cut.FADE: w[a:b]), \
+                mock.patch.object(cut.ms, 'trim', lambda w, sr: w), \
+                mock.patch.object(cut.ms, 'finish', lambda w, sr: w):
+            said = self.main(cut, aka, ear, 'w:che akã', '--own', '--take', '137', '--from', '198', '--out', out,
+                             take=lambda x, n: before + 'che akã'.encode('utf-8'))
+        # the take is the word's own: its inventory item, take 137 of its schedule
+        self.assertEqual(self.voice.take.call_args_list, [mock.call(aka, 136)])
+        rows = self.lines(out)
+        self.assertEqual([(r['key'], r['phrase'], r['own'], r['take'], r['cut_from_ms'], r['heard'], r['firm'])
+                          for r in rows], [('w:che akã', 'Che akã', True, 137, 198.0, 'che akã', True)])
+        self.assertEqual((rows[0]['rate'], rows[0]['seed'], rows[0]['pause']), tuple(takes.planned(aka, 137).values())[1:])
+        self.assertEqual(takes.source(rows[0]), f"cut from its own take 137 (rate {rows[0]['rate']}, seed "
+                                                f"{rows[0]['seed']}, the pause first), from 198.0 ms")
+        self.assertEqual(said[-1], "  tp-sound-g1.js's w:che akã: 8 bytes, 916 ms: the same bytes")
+        # --phrase and --own together are refused before the voice or the recognizer is loaded
+        for argv in (('--own', '--phrase', 'Che akã', '--take', '137'), ('--own',)):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                self.main(cut, aka, ear, 'w:che akã', *argv)
+            self.Voice.assert_not_called()
+            self.Ear.assert_not_called()
 
 @unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')
 class Changes(unittest.TestCase):
@@ -2228,29 +2304,95 @@ class Cut(unittest.TestCase):
         logp[np.arange(3), best] = 0.0
         self.assertEqual(cut.align(logp, [1, 1], 0), [(0, 0), (2, 2)])
 
+
+class Places(unittest.TestCase):
+    """where cut.py finds the word in what was heard in a take (cut.places, cut.letters: once, as the check reads it,
+    with something before or after it), and when a take is the word's own (cut.source_of); no model, no numpy"""
+
+    class Spelling:                             # the recognizer's: one sign a letter
+        ids = staticmethod(lambda t: [c for c in t if c != ' '])
+
+    @staticmethod
+    def item(text):
+        return {'key': 'w:' + ms.clean(text), 'text': text, 'kind': 'word'}
+
+    def find(self, said, text, own=False):
+        return cut.letters(self.Spelling, said, self.item(text), own)
+
     def test_where_the_word_is_in_what_was_heard(self):
-        class Spelling:                         # the recognizer's: one sign a letter
-            ids = staticmethod(lambda t: [c for c in t if c != ' '])
-        self.assertEqual(cut.letters(Spelling, 'avati ha kumanda', 'avati'), (0, 4))
-        self.assertEqual(cut.letters(Spelling, "ko'ã avati", 'avati'), (4, 8))
-        self.assertIsNone(cut.letters(Spelling, "ko'ãvati", 'avati'))
-        # a phrase in a carrier phrase: its words, one after another, each a word of what was heard
-        self.assertEqual(cut.letters(Spelling, 'ko pe che juru', 'che juru'), (4, 10))
-        self.assertEqual(cut.letters(Spelling, 'che juru che juru', 'che juru'), (0, 6))     # the first time
-        self.assertIsNone(cut.letters(Spelling, 'kope che juruete', 'che juru'))
-        self.assertIsNone(cut.letters(Spelling, 'che ko juru', 'che juru'))
-        # in the word's own take: its letters heard once, word breaks left out, with something before or after them
-        self.assertEqual(cut.letters(Spelling, 'peche akã', 'che akã', own=True), (2, 7))
-        self.assertEqual(cut.letters(Spelling, 'pe che akã', 'che akã', own=True), (2, 7))
-        self.assertEqual(cut.letters(Spelling, 'hypira', 'pira', own=True), (2, 5))
-        self.assertEqual(cut.letters(Spelling, 'jasyl', 'jasy', own=True), (0, 3))
-        self.assertIsNone(cut.letters(Spelling, 'che akã', 'che akã', own=True))     # the word alone: a take
-        self.assertIsNone(cut.letters(Spelling, 'cheakã', 'che akã', own=True))
-        self.assertIsNone(cut.letters(Spelling, 'peche aka', 'che akã', own=True))   # not heard
-        self.assertIsNone(cut.letters(Spelling, 'hepapa', 'pa', own=True))           # heard twice: where?
-        self.assertIsNone(cut.letters(Spelling, 'aaa', 'aa', own=True))              # twice, overlapping
-        # a carrier phrase's take is not searched that way
-        self.assertIsNone(cut.letters(Spelling, 'hypira', 'pira'))
+        self.assertEqual(self.find('avati ha kumanda', 'avati'), ((0, 4), None))
+        self.assertEqual(self.find("ko'ã avati", 'avati'), ((4, 8), None))
+        self.assertEqual(self.find("ko'ãvati", 'avati'), (None, '«avati» not heard'))      # its a said with ã
+        # a phrase: its words one after another, its spacing the recognizer's
+        self.assertEqual(self.find('ko pe che juru', 'che juru'), ((4, 10), None))
+        self.assertEqual(self.find('kóva chejuru', 'che juru'), ((4, 10), None))
+        self.assertEqual(self.find('kope che juruete', 'che juru'), ((4, 10), None))      # joined to the word after
+        self.assertEqual(self.find('che ko juru', 'che juru'), (None, '«che juru» not heard'))
+        # a word heard joined to the word before it, or as the check forgives: the acute, c for k, a puso for a
+        # vowel's onset (the shortest run: the cut starts at the word's own first letter)
+        self.assertEqual(self.find('tesa hatĩ', 'tĩ'), ((6, 7), None))
+        self.assertEqual(self.find('porundy hapa', 'pa'), ((9, 10), None))
+        self.assertEqual(self.find('ko píra', 'pira'), ((2, 5), None))
+        self.assertEqual(self.find('ryguasu acã', 'akã'), ((7, 9), None))
+        self.assertEqual(self.find("tyche'irũ", 'irũ'), ((6, 8), None))
+        self.assertEqual(self.find("peche'akã", 'che akã', own=True), ((2, 8), None))
+        # in the word's own take: a sound before or after it
+        self.assertEqual(self.find('peche akã', 'che akã', own=True), ((2, 7), None))
+        self.assertEqual(self.find('hypira', 'pira', own=True), ((2, 5), None))
+        self.assertEqual(self.find('jasyl', 'jasy', own=True), ((0, 3), None))
+        # heard as the word alone (its spacing aside): nothing to cut off
+        self.assertEqual(self.find('che akã', 'che akã', own=True), (None, 'heard as «che akã» alone: a take, not a cut'))
+        self.assertEqual(self.find('cheakã', 'che akã', own=True), (None, 'heard as «che akã» alone: a take, not a cut'))
+        self.assertEqual(self.find('pira', 'pira'), (None, 'heard as «pira» alone: nothing to cut it out of'))
+        # not heard, or heard twice: where?
+        self.assertEqual(self.find('peche aka', 'che akã', own=True), (None, '«che akã» not heard'))
+        self.assertEqual(self.find('hepapa', 'pa', own=True), (None, '«pa» heard 2 times'))
+        self.assertEqual(self.find('aaa', 'aa', own=True), (None, '«aa» heard 2 times'))       # overlapping
+        self.assertEqual(self.find('che juru che juru', 'che juru'), (None, '«che juru» heard 2 times'))
+
+    def test_a_run_is_the_word_heard_exactly_with_its_end(self):
+        # one letter wrong is within ombohesape's limit, and the check passes it, but it is not heard exactly
+        self.assertTrue(ms.judge('ombohesape tape', 'ombohesaoe tape', takes.item_end(self.item('ombohesape tape')))['ok'])
+        self.assertEqual(cut.places(self.Spelling, 'ko ombohesaoe tape', self.item('ombohesape tape')), [])
+        self.assertEqual(cut.places(self.Spelling, 'ko ombohesape tape', self.item('ombohesape tape')), [(2, 15)])
+        # a puso heard as a word break is the word heard exactly, but its end is not said whole (as takes.measure
+        # judges a cut: with its end)
+        self.assertEqual(cut.places(self.Spelling, 'chipa so o', self.item("so'o")), [])
+        self.assertEqual(cut.places(self.Spelling, "chipa so'o", self.item("so'o")), [(5, 8)])
+        # two words may share a vowel, as the check lets them: one letter fewer than the text's
+        self.assertEqual(cut.places(self.Spelling, 'ko ikatúpa guapy', self.item('ikatúpa aguapy')), [(2, 13)])
+
+    def test_a_word_is_never_cut_out_inside_a_digraph_or_before_a_letter_s_mark(self):
+        # hũ is not in «chũ» (its h is ch's); in «ndaipa», pa is (n and d are one sound, a and p are not)
+        self.assertEqual(cut.places(self.Spelling, 'chũ', self.item('hũ')), [])
+        self.assertEqual(cut.places(self.Spelling, 'ahũ', self.item('hũ')), [(1, 2)])
+        self.assertEqual(cut.places(self.Spelling, 'ndaipa', self.item('pa')), [(4, 5)])
+        self.assertEqual(cut.places(self.Spelling, 'kambaka', self.item('baka')), [])     # mb
+        self.assertEqual(cut.places(self.Spelling, 'kahaka', self.item('haka')), [(2, 5)])
+        # g̃ is g and its mark, two signs: a run never ends between them
+        self.assertEqual(cut.places(self.Spelling, unicodedata.normalize('NFC', 'hag̃ua'), self.item('hag')), [])
+        self.assertEqual(cut.places(self.Spelling, 'hagua', self.item('hag')), [(0, 2)])
+        # a run is the key heard exactly or nothing: a letter short is not the key
+        self.assertEqual(cut.places(self.Spelling, 'pe che jur', self.item('che juru')), [])
+
+    def test_each_of_the_six_digraphs_is_one_sound_where_a_run_would_start_and_where_it_would_end(self):
+        # a run never starts on a digraph's second letter: «ko a» and the digraph and «ua» hold no «hua», «bua», «dua»,
+        # «gua», «tua» or «rua», which «ko a» and that letter alone and «ua» hold; nor ends on its first: «ko ka» and the
+        # digraph and «a» hold no «kac», «kam», «kan» or «kar», which «ko ka» and that letter alone and «a» hold
+        for digraph in ('ch', 'mb', 'nd', 'ng', 'nt', 'rr'):
+            first, second = digraph
+            with self.subTest(digraph=digraph):
+                self.assertEqual(cut.places(self.Spelling, 'ko a' + digraph + 'ua', self.item(second + 'ua')), [])
+                self.assertEqual(cut.places(self.Spelling, 'ko a' + second + 'ua', self.item(second + 'ua')), [(3, 5)])
+                self.assertEqual(cut.places(self.Spelling, 'ko ka' + digraph + 'a', self.item('ka' + first)), [])
+                self.assertEqual(cut.places(self.Spelling, 'ko ka' + first + 'a', self.item('ka' + first)), [(2, 4)])
+        # so in words the voice says: tĩ is not in «mborevintĩ» (its t is nt's), guasu not in «ko nguasu», daipa not in
+        # «pe ndaipa», ru not in «karru», and kan not in «kanta» (its n is nt's)
+        for said, text in (('mborevintĩ', 'tĩ'), ('ko nguasu', 'guasu'), ('pe ndaipa', 'daipa'), ('karru', 'ru'),
+                           ('kanta', 'kan')):
+            self.assertEqual(self.find(said, text), (None, f'«{text}» not heard'))
+        self.assertEqual(self.find('mborevitĩ', 'tĩ'), ((7, 8), None))
+        self.assertEqual(self.find('karu', 'ru'), ((2, 3), None))
 
     def test_a_take_is_the_word_s_own_only_with_its_key_kind_and_text(self):
         item = {'grade': 'g1', 'key': 'w:che akã', 'text': 'Che akã', 'kind': 'word', 'es': 'mi cabeza'}

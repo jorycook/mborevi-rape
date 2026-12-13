@@ -1,19 +1,22 @@
 # Cuts a word out of takes of carrier phrases, for a word the voice does not say right alone (sa'yju, avati): each take
 # of a phrase is made as make_sound.py makes a take of it (make_sound.Voice: the phrase's own key's schedule, so its
-# rates and seeds), and heard from its own wave by the recognizer recheck.py loads (its Ear). When the word is heard as
-# a word of the transcript, it is cut out where it starts or ends: where something is heard before it, at the quietest
-# 10 ms (1 ms steps) between the last frame of the letter before it and its own first frame in the recognizer's CTC
-# alignment of what it heard, faded in; where something is heard after it, at the quietest 10 ms between its last frame
-# and the next letter's first, faded out (each fade 10 ms, half a cosine). The cut is then trimmed, padded and scaled
-# and made an MP3 as make_sound.py makes a take (make_sound.trim, finish, mp3), and measured as takes.py measures a take
-# (takes.measure, takes.firm: heard, exact, passes with the word's end, first sign, the margins like for like, the four
-# small changes), so that takes.py --pick ranks the cuts with the word's own takes (--rows).
-# A key of several words (a phrase: «Che akã») is cut out of a carrier phrase where its words are heard as words of the
-# transcript, one after another. A word, or a phrase, is also cut out of its own takes (the phrase {"own": true}, or
-# --own): the take is the key's own (its item's schedule, so the take takes.py measured), and where the voice said
-# something before it or after it (a sound with the pause first: «peche akã» for «Che akã», «hypira» for pira), its
-# letters, word breaks left out, are found once in what was heard, and it is cut there the same way; a take heard as the
-# word alone is a take, not a cut (avati's first new clip was cut so, from its take 71, where its a starts).
+# rates and seeds), and heard from its own wave by the recognizer recheck.py loads (its Ear). Where the check hears the
+# word once in what was heard, with something before or after it (places: the shortest run of the transcript that judge
+# hears as the word exactly, with its end, the recognizer's own spelling forgiven as judge forgives it, its spacing too:
+# so a word heard joined to the one before it, «tesa hatĩ» for tesa ha tĩ, or with the acute, «ypíra», is found; a run
+# never starts or ends inside a digraph, ch mb nd ng nt rr, nor before a letter's mark), it is cut out where it starts
+# or ends: where something is heard before it, at the quietest 10 ms (1 ms steps) between the last frame of the letter
+# before it and its own first frame in the recognizer's CTC alignment of what it heard, faded in; where something is
+# heard after it, at the quietest 10 ms between its last frame and the next letter's first, faded out (each fade 10 ms,
+# half a cosine). A take heard with the word twice, or as the word alone, is not cut. The cut is then trimmed, padded
+# and scaled and made an MP3 as make_sound.py makes a take (make_sound.trim, finish, mp3), and measured as takes.py
+# measures a take (takes.measure, takes.firm: heard, exact, passes with the word's end, first sign, the margins like for
+# like, the four small changes), so that takes.py --pick ranks the cuts with the word's own takes (--rows).
+# A key of several words (a phrase: «Che akã») is found so too, its words one after another. A word, or a phrase, is
+# also cut out of its own takes (the phrase {"own": true}, or --own): the take is the key's own (its item's schedule, so
+# the take takes.py measured), cut where the voice said something before it or after it (a sound with the pause first:
+# «peche akã» for «Che akã», «hypira» for pira); a take heard as the word alone is a take, not a cut (avati's first new
+# clip was cut so, from its take 71, where its a starts).
 # A take is numbered from 1, as the record counts them (take t is make_sound.schedule(phrase, t - 1)). With --take, a
 # cut is made again from its recorded parameters: the phrase (or --own), the take and where it was cut (--from and
 # --to, in ms of the take, either or both; each fade --fade ms), and its MP3 compared byte for byte with the clip the
@@ -27,7 +30,7 @@
 #        tools/venv/bin/python tools/audio/cut.py WORD --phrase TEXT --take N [--from MS] [--to MS] [--fade MS] [--out OUT.jsonl]
 #        tools/venv/bin/python tools/audio/cut.py WORD --own --take N [--from MS] [--to MS] [--fade MS] [--out OUT.jsonl]
 #        WORD: the word as written (avati, "che akã"), or its key ("w:héẽ, ikatu", whose comma the written word loses)
-import argparse, base64, hashlib, json, os, sys
+import argparse, base64, hashlib, json, os, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -37,6 +40,7 @@ import takes  # noqa: E402  (the measures and the rule)
 
 HOP = 320    # samples per frame of the recognizer (20 ms at 16 kHz): frame t starts at sample t * HOP
 FADE = 10    # ms
+DIGRAPHS = ('ch', 'mb', 'nd', 'ng', 'nt', 'rr')   # one sound each: a word is never cut out inside one
 
 
 def align(logp, ids, blank):
@@ -203,25 +207,56 @@ def main():
                       f"{'  CANDIDATE' if takes.candidate(row) else ''}", flush=True)
 
 
-def letters(ear, said, word, own=False):
-    """where the word is in a transcript (said: cleaned, «'» for the puso), as indexes of the recognizer's letters (its
-    signs, word breaks left out): (first, last); None when it is not there. In a carrier phrase's take the word (each
-    word of a phrase, one after another) must be heard as a word of it (the first time); in the word's own take (own),
-    its letters, word breaks left out, must be heard once, with something before or after them («peche akã» for «che
-    akã»: «pe» before it): a take heard as the word alone is a take, not a cut"""
-    if own:
-        flat, w = said.replace(' ', ''), word.replace(' ', '')
-        at = [i for i in range(len(flat) - len(w) + 1) if flat.startswith(w, i)]
-        if flat == w or len(at) != 1:
-            return None
-        start = len(ear.ids(flat[:at[0]]))
-        return start, start + len(ear.ids(w)) - 1
-    ws, kw = said.split(' '), word.split(' ')
-    for i in range(len(ws) - len(kw) + 1):
-        if ws[i:i + len(kw)] == kw:
-            start = sum(len(ear.ids(x)) for x in ws[:i])
-            return start, start + sum(len(ear.ids(x)) for x in kw) - 1
-    return None
+def places(ear, said, item):
+    """where the check hears the key in a transcript (said: cleaned, «'» for the puso): [(first, last)], indexes of the
+    recognizer's letters (its signs, word breaks left out), one for each shortest run of what was heard that judge hears
+    as the key's text exactly, with its end (as takes.measure's exact: nothing wrong but the recognizer's own spelling,
+    which judge forgives: its spacing, the acute accent, c for k, a puso for a vowel's onset). A run never starts or
+    ends inside a digraph (DIGRAPHS), nor before a letter's mark (g̃'s tilde, a letter of its own to the check)"""
+    item = takes.item_end(item)
+    chars = list(said)
+    signs = [0 if c == ' ' else len(ear.ids(c)) for c in chars]
+    at = [0]
+    for n in signs:
+        at.append(at[-1] + n)
+
+    def edge(i, j):
+        """do chars i and j, one after the other, belong to one sound (a digraph, or a letter and its mark)?"""
+        return 0 <= i and j < len(chars) and (chars[i] + chars[j] in DIGRAPHS or unicodedata.combining(chars[j]) > 0)
+    # a run judge hears exactly has the text's letters (the puso aside), less at most one vowel at each break between
+    # two of its words that they share (connected speech): only runs of so many letters are judged
+    want, shared = ms.size(item['text']), len(ms.words(item['text'])) - 1
+    runs = []
+    for a in range(len(chars)):
+        if not signs[a] or edge(a - 1, a):
+            continue
+        for b in range(a, len(chars)):
+            run = ''.join(chars[a:b + 1])
+            n = ms.size(run)
+            if n > want:
+                break
+            if not signs[b] or edge(b, b + 1) or n < want - shared:
+                continue
+            v = ms.judge(item['text'], run, item)
+            if v['ok'] and v['score'] == 0:
+                runs.append((a, b))
+    shortest = [(a, b) for a, b in runs if not any((c, d) != (a, b) and a <= c and d <= b for c, d in runs)]
+    return [(at[a], at[b + 1] - 1) for a, b in shortest]
+
+
+def letters(ear, said, item, own=False):
+    """where to cut the key out of a take (said: what was heard in it, cleaned, «'» for the puso): ((first, last), None)
+    when the check hears it there once, with something before or after it (places); else (None, why). own: the take is
+    the key's own (a take heard as the key alone is a take, not a cut)"""
+    word = ms.clean(item['text'])
+    found = places(ear, said, item)
+    if not found:
+        return None, f'«{word}» not heard'
+    if len(found) > 1:
+        return None, f'«{word}» heard {len(found)} times'
+    if found[0] == (0, len(ear.ids(said.replace(' ', ''))) - 1):
+        return None, f'heard as «{word}» alone: ' + ('a take, not a cut' if own else 'nothing to cut it out of')
+    return found[0], None
 
 
 def source_of(ph, item):
@@ -235,20 +270,12 @@ def cut_take(voice, ear, item, ph, t, fade_ms=FADE):
     """take t of the phrase ph (the word's own take when ph is the word's item), heard from its own wave; the word
     (item's) cut out of it where the alignment of what was heard puts it, and measured: the row (cut False, and why,
     when it was not heard there or not cut)"""
-    word = ms.clean(item['text'])
     w0 = voice.take(ph, t - 1)
     heard0, lp0 = ear.listen(w0)
     said = ms.clean(heard0).replace(chr(0x2bc), "'")
     base = dict(takes.planned(ph, t), **source_of(ph, item), heard_take=heard0)
-    own = base.get('own', False)
-    span_ = letters(ear, said, word, own)
+    span_, why = letters(ear, said, item, base.get('own', False))
     if span_ is None:
-        if not own:
-            why = f'«{word}» not heard as a word'
-        elif said.replace(' ', '') == word.replace(' ', ''):
-            why = f'heard as «{word}» alone: a take, not a cut'
-        else:
-            why = f'«{word}» not heard once with something before or after it'
         return dict(base, key=item['key'], cut=False, why=why)
     names = {i: c for c, i in ear.vocab.items()}
     ids = ear.ids(said)
