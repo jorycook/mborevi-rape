@@ -4259,7 +4259,7 @@
    "id": "c9abbb0c1",
    "word": "Che tĩ",
    "es": "Mi nariz",
-   "role": "Preescolar's «Mi nariz», a card of unit 2's first night («Che akã»), not a word of unit 6. With its clip the night had two words that can be heard (all three since 2026-12-13, when «Che akã» got its own), so its second game is the listening one again, as the night was made (Meet, Pick, Say; it was Meet, Pairs, Say), and its card has a speaker; never dealt in unit 6's rhyme game or its big star. Preescolar's big stars, which ask only words that can be heard, now ask it, as Check's own questions() deals them (L1, L2 and BI, 3000 salts each, every earlier unit lit): unit 2's in 5739 of 9000 attempts, and units 3 to 6's, as a word of an earlier unit, in 972, 624, 504 and 441 of 9000 (in 8478, 1014, 765, 690 and 558 before 2026-12-13, when the held clips round voiced more of Preescolar's words, «Che akã» among them, which their big stars now ask by ear too); none of them did before it had its clip (0 of 45000)",
+   "role": "Preescolar's «Mi nariz», a card of unit 2's first night («Che akã»), not a word of unit 6. With its clip the night had two words that can be heard (all three since 2026-12-13, when «Che akã» got its own), so its second game is the listening one again, as the night was made (Meet, Pick, Say; it was Meet, Pairs, Say), and its card has a speaker; never dealt in unit 6's rhyme game or its big star. Preescolar's big stars, which ask only words that can be heard, now ask it, as Check's own questions() deals them (L1, L2 and BI, 3000 salts each, every earlier unit lit): unit 2's in 4944 of 9000 attempts, and units 3 to 6's, as a word of an earlier unit, in 888, 663, 537 and 432 of 9000 (in 8478, 1014, 765, 690 and 558 before 2026-12-13, when the held clips round voiced more of Preescolar's words, «Che akã» and «Che juru» among them, which their big stars now ask by ear too); none of them did before it had its clip (0 of 45000)",
    "counts": {
     "rhyme_game": {
      "cue_or_right": 0,
@@ -4275,19 +4275,19 @@
     },
     "other_big_stars": {
      "preu02c": {
-      "asked": 5739
+      "asked": 4944
      },
      "preu03c": {
-      "asked": 972
+      "asked": 888
      },
      "preu04c": {
-      "asked": 624
+      "asked": 663
      },
      "preu05c": {
-      "asked": 504
+      "asked": 537
      },
      "preu06c": {
-      "asked": 441
+      "asked": 432
      }
     }
    },

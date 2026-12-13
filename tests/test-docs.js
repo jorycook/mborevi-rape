@@ -100,7 +100,8 @@ const RECORDS = [
   { file: 'docs/held-voice-check.json', what: 'a held clip replaced on 2026-12-13', held: HELD, marked: MARKED_BAD,
     /* the held keys whose new clip, made by the re-take rule, is in the app */
     INSTALLED: ['w:jagua', 'w:vaka', 'w:kavaju', 'w:pira', 'w:kururu', 'w:jasy', 'w:akã', 'w:tesa', 'w:irũ', 'w:pa', "w:ñe'ẽ",
-      'w:pytũ', "w:so'o", "w:ka'aru", 'w:ñandu pysã', 'w:tatu', 'w:guasu', 'w:chipa', 'w:kamby', 'w:héẽ, ikatu', 'w:che akã'],
+      'w:pytũ', "w:so'o", "w:ka'aru", 'w:ñandu pysã', 'w:tatu', 'w:guasu', 'w:chipa', 'w:kamby', 'w:héẽ, ikatu', 'w:che akã',
+      'w:che juru', 's:rape:5', 'w:héẽ, roipytyvõta'],
     /* a held take a new clip replaced (review.py's WAS['held']) */
     was: () => 'la toma retenida de antes' },
 ];

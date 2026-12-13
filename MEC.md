@@ -207,13 +207,15 @@ haiha?» (¿Puedo usar tu lápiz?). It is the attested form, and it repeats nigh
 - «aiporu» or «aipuru» («uso»): both are correct and the MEC writes both; the Tatoeba sentence has «Ikatúpa aipuru nde
   haiha?».
 - «Ikatúpa ahecha?» is the least common of the four permission cards.
-- The synthetic voice: 17 of the unit's 18 clips passed the speech-recognition check and are on the listening page for a
-  person to confirm. «irũ» had no clip from the first review until the held clips round of 2026-12-13, which cut one
-  from a take of «che irũ»: heard «irũ» from its MP3 and under four small changes of it, though with the round's
-  thinnest margin (+2.04), so a person should hear it first. The teacher's «Héẽ, roipytyvõta.» is still held: each of
-  the first twelve takes lost a nasal vowel («hér oipytyvõta»), and of 192 takes in that round one was heard right, but
-  not under small changes of it (that take is on the listening page beside the held one), so by ear night 1's dialogue
-  is played without it.
+- The synthetic voice: all 18 of the unit's clips have passed the speech-recognition check and are on the listening page
+  for a person to confirm. «irũ» had no clip from the first review until the held clips round of 2026-12-13, which cut
+  one from a take of «che irũ» heard as one word: heard «irũ» from its MP3 and under four small changes of it, though
+  with one of the round's thinnest margins (+2.61), so a person should hear it first. The teacher's «Héẽ, roipytyvõta.»,
+  held since the stricter check of 2026-12-01 heard it lose a nasal vowel, had no clip again until that round: alone,
+  the voice says «héẽ» as one syllable before the r («hér oipytyvõta»: 2 of 192 takes kept both vowels, and none was
+  heard right under small changes of it), but after «Che sy he'i:» it kept both in 17 of 24 takes, and a cut from that
+  phrase is heard right and firm (+7.66). So by ear night 1's dialogue now plays all its lines; a person should hear
+  that clip too.
 
 ## Added: basic needs in 2.º grado
 
@@ -403,7 +405,8 @@ Found in published sources:
   rim, where it would read as in.
 - The voice: «Jagua oĩ tupa ykére» is still held (the voice says tupã for tupa: of 192 takes in the held clips round of
   2026-12-13 one was heard right, but not at peak 0.7 nor with its MP3 encoded again, where it was heard «tupã»; that
-  take is on the listening page beside the held one), so the place game gives its round to read.
+  take is on the listening page beside the held one; in five carrier phrases, 120 takes, tupa was heard «tupã» every
+  time), so the place game gives its round to read.
 
 **Not in the unit:**
 
@@ -686,11 +689,12 @@ sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» 
   title (the MEC adds «tysýipe», «en línea», to say it outright).
 - «ta'ãnga» or «ta'anga»: both spellings are common; the app writes «ta'ãnga».
 - The voice: «Mba'épa ojehu raẽ?» has a clip that passed the speech-recognition check; the instruction is written only.
-  Two of the story's seven pages are still held, so their cards have no button to hear them; the others do. Page 5:
-  the voice loses the first letter of «Jasy» (none of 192 takes in the held clips round of 2026-12-13 was heard
-  right). Page 3 can never pass with this voice: it has no sign for the tilde of g̃, so «hag̃ua» reaches it as
-  «hagua», and every take says it oral; it needs a person's recording, or a spelling the voice can say that a
-  Guarani speaker accepts and the check reads as the word.
+  One of the story's seven pages is still held, page 3, so its card has no button to hear it; the others do. Page 5
+  has a clip since the held clips round of 2026-12-13: alone, the voice loses the first letter of «Jasy» (none of 192
+  takes was heard right), but after «Kuehe» it keeps it, and a cut from «Kuehe jasy ombohesape tape, …» is heard right
+  and firm (+8.78); a person should hear it. Page 3 can never pass with this voice: it has no sign for the tilde of g̃,
+  so «hag̃ua» reaches it as «hagua», and every take says it oral; it needs a person's recording, or a spelling the
+  voice can say that a Guarani speaker accepts and the check reads as the word.
 
 ## The 3.º grado outline
 

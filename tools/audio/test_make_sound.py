@@ -2190,9 +2190,10 @@ class Held(unittest.TestCase):
                                                 f"{rows[1]['seed']}), from {rows[1]['cut_from_ms']} ms")
 
     def test_cut_makes_a_cut_of_a_word_s_own_take_again_from_where_it_was_cut(self):
-        # cut.py "w:che akã" --own --take 137 --from 198, as the record gives «Che akã»'s clip: the word's own take 137
-        # (its schedule's take 136, counted from 0), cut from 198 ms to its end, measured, compared byte for byte with the
-        # clip the sound files hold (here the same bytes), and added to --out
+        # cut.py "w:che akã" --own --take 137 --from 198, as the record gave «Che akã»'s clip at the round's second pass
+        # (the third gave it a cut from «Kóva che akã»): the word's own take 137 (its schedule's take 136, counted from
+        # 0), cut from 198 ms to its end, measured, compared byte for byte with the clip the sound files hold (here a
+        # stand-in with the same bytes), and added to --out
         aka = {'grade': 'g1', 'key': 'w:che akã', 'text': 'Che akã', 'kind': 'word', 'es': 'Mi cabeza'}
         clip = base64.b64encode('che akã'.encode('utf-8')).decode()
         write(os.path.join(self.project, 'tp-sound-g1.js'),
