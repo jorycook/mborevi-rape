@@ -18,8 +18,9 @@
 // there reaching him; and, the fonts let in one family at a time, the header measured again as each comes in (each of
 // these also fails the run).
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12 px
-// or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game, face
-// up (each game's cards its own words), none broken, none past its card, each at 12 px or more. On every board and
+// or more. Then the pairs game's word cards, in those three windows, with reduced motion: every word of every night
+// that has the game, face up (each game's cards its own words), none broken, none past its card, each at 12 px or more,
+// and nothing clipped. On every board and
 // screen any pass visits, no word broken
 // inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
 // tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again
@@ -728,6 +729,11 @@ async function pairs(b) {
     const p = await ctx.newPage();
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    /* the cards are measured at rest: a game's cards all face up and none matched are a miss to the board, and
+       Mborevi'i recoils (380 ms; a game of one word, purahéi alone, sets it off), his box a pixel or two past the
+       screen's padded content box for a moment around 100 ms, which the measure 150 ms after the deal met on a slower
+       machine */
+    await p.emulateMedia({ reducedMotion: 'reduce' });
     const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
     /* a child who reads (2.º grado, Guarani at home), on a night whose third game is the pairs */
