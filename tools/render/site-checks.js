@@ -113,7 +113,7 @@ async function slowH2(b0, pause) {
   try {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-h2-'));
     execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 2 -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1`, { cwd: dir, stdio: 'ignore' });
-  } catch (e) { skip('a slow line over HTTP/2', 'openssl could not make a certificate'); return; }
+  } catch (e) { if (dir) fs.rmSync(dir, { recursive: true, force: true }); skip('a slow line over HTTP/2', 'openssl could not make a certificate'); return; }
   const cert = fs.readFileSync(path.join(dir, 'cert.pem')), key = fs.readFileSync(path.join(dir, 'key.pem'));
   const spki = crypto.createHash('sha256').update(new crypto.X509Certificate(cert).publicKey.export({ type: 'spki', format: 'der' })).digest('base64');
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -169,8 +169,9 @@ async function slowH2(b0, pause) {
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   await new Promise((ok) => relay.listen(0, '127.0.0.1', ok));
-  const bh = await chromium.launch({ args: ['--ignore-certificate-errors-spki-list=' + spki] });
+  let bh = null;
   try {
+    bh = await chromium.launch({ args: ['--ignore-certificate-errors-spki-list=' + spki] });
     const ctx = await bh.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const p = await ctx.newPage();
     let cut = 0;
@@ -188,7 +189,7 @@ async function slowH2(b0, pause) {
       `${Math.round((Date.now() - t0) / 1000)} s, ${proto}, ${cut} board downloads cut off: ${t.slice(0, 60)}`);
     await ctx.close();
   } finally {
-    await bh.close();
+    if (bh) await bh.close();
     server.close(); relay.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -479,13 +480,12 @@ async function pagesLike() {
   //     a page added without a tap, which Playwright's goBack does not; Backs in a row must still walk the screens
   {
     const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-ext-'));
-    fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
-    fs.writeFileSync(path.join(ext, 'bg.js'), "self.uiBack = async () => { const [t] = await chrome.tabs.query({ active: true }); try { await chrome.tabs.goBack(t.id); return 'ok'; } catch (e) { return 'refused: ' + e.message; } };");
     const run = async (label, setup, want) => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-prof-'));
-      const ctx = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, viewport: { width: 390, height: 844 },
-        args: ['--disable-extensions-except=' + ext, '--load-extension=' + ext] });
+      let ctx = null;
       try {
+        ctx = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, viewport: { width: 390, height: 844 },
+          args: ['--disable-extensions-except=' + ext, '--load-extension=' + ext] });
         let [sw] = ctx.serviceWorkers();
         if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 15000 });
         const p = ctx.pages()[0] || await ctx.newPage();
@@ -504,19 +504,22 @@ async function pagesLike() {
           seen.push(await where());
         }
         check('the browser\'s own Back, ' + label, seen.join(' → ') === want.join(' → '), seen.join(' → '));
-      } finally { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+      } finally { if (ctx) await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); }
     };
-    await run('from a game: tonight, the path, then out', async (p) => { await toPath(p); await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Jaha!/); },
-      ['Meet', 'Tonight', 'Main', 'left']);
-    await run('from the start: each screen back to the Moon, then out', async (p) => {
-      await p.goto(SITE, { waitUntil: 'networkidle' });
-      await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500); await clickName(p, 'link', /Jaha, vamos/);
-      await clickName(p, 'button', /^1\.º grado/); await clickName(p, 'link', /Elegir 1\.º grado/);
-      await clickName(p, 'link', /¡Vamos!/);
-    }, ['Ready', 'Home', 'Grade', 'Welcome', 'left']);
-    await run('from the big star\'s end: Shine, the path, then out', async (p) => { await toPath(p); await playBigStar(p); },
-      ['Check', 'Shine', 'Main', 'left']);
-    fs.rmSync(ext, { recursive: true, force: true });
+    try {
+      fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
+      fs.writeFileSync(path.join(ext, 'bg.js'), "self.uiBack = async () => { const [t] = await chrome.tabs.query({ active: true }); try { await chrome.tabs.goBack(t.id); return 'ok'; } catch (e) { return 'refused: ' + e.message; } };");
+      await run('from a game: tonight, the path, then out', async (p) => { await toPath(p); await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Jaha!/); },
+        ['Meet', 'Tonight', 'Main', 'left']);
+      await run('from the start: each screen back to the Moon, then out', async (p) => {
+        await p.goto(SITE, { waitUntil: 'networkidle' });
+        await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500); await clickName(p, 'link', /Jaha, vamos/);
+        await clickName(p, 'button', /^1\.º grado/); await clickName(p, 'link', /Elegir 1\.º grado/);
+        await clickName(p, 'link', /¡Vamos!/);
+      }, ['Ready', 'Home', 'Grade', 'Welcome', 'left']);
+      await run('from the big star\'s end: Shine, the path, then out', async (p) => { await toPath(p); await playBigStar(p); },
+        ['Check', 'Shine', 'Main', 'left']);
+    } finally { fs.rmSync(ext, { recursive: true, force: true }); }
   }
 
   // 13. Back on a game's or the big star's end screen keeps the star, as the screen's own close button does
@@ -1011,12 +1014,13 @@ async function pagesLike() {
   //     browser's own Back (a test extension), as check 12
   {
     const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-ext-'));
-    fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
-    fs.writeFileSync(path.join(ext, 'bg.js'), "self.uiBack = async () => { const [t] = await chrome.tabs.query({ active: true }); try { await chrome.tabs.goBack(t.id); return 'ok'; } catch (e) { return 'refused: ' + e.message; } };");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-prof-'));
-    const ctx = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, serviceWorkers: 'block', viewport: { width: 390, height: 844 },
-      args: ['--disable-extensions-except=' + ext, '--load-extension=' + ext] });
+    let ctx = null;
     try {
+      fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
+      fs.writeFileSync(path.join(ext, 'bg.js'), "self.uiBack = async () => { const [t] = await chrome.tabs.query({ active: true }); try { await chrome.tabs.goBack(t.id); return 'ok'; } catch (e) { return 'refused: ' + e.message; } };");
+      ctx = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, serviceWorkers: 'block', viewport: { width: 390, height: 844 },
+        args: ['--disable-extensions-except=' + ext, '--load-extension=' + ext] });
       let [sw] = ctx.serviceWorkers();
       if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 15000 });
       const p = ctx.pages()[0] || await ctx.newPage();
@@ -1046,7 +1050,7 @@ async function pagesLike() {
       await clickName(p, 'link', /Al juego que sigue/); await p.waitForTimeout(800);
       const t2 = p.url().startsWith(SITE) ? await screenText(p) : 'left for ' + p.url();
       check('the night\'s last game ends as the path\'s walk breaks: «Algo no salió bien» on the site', /Algo no salió bien/.test(t2), t2.slice(0, 60));
-    } finally { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); }
+    } finally { if (ctx) await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); }
   }
 
   // 30. a download of the page's own files that breaks off halfway (the runtime, React, an engine script): it is asked
@@ -1733,12 +1737,13 @@ async function pagesLike() {
     check('…by the keyboard: a hold whose key is let go elsewhere (Tab first) ends unopened, and a tap after it does not open the screen; Enter held on the icon does', !/Soltá para abrir/.test(t5) && st5.screen === 'Main' && st6.screen === 'Grownups', (t5.match(/Soltá para abrir|Mantené apretado|Para grandes/) || [''])[0] + ', then a tap: ' + st5.screen + ' | Enter held: ' + st6.screen);
     await ctx.close();
     const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-ext-'));
-    fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
-    fs.writeFileSync(path.join(ext, 'bg.js'), "self.uiBack = async () => { const [t] = await chrome.tabs.query({ active: true }); try { await chrome.tabs.goBack(t.id); return 'ok'; } catch (e) { return 'refused: ' + e.message; } };");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-prof-'));
-    const pc = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, viewport: { width: 390, height: 844 }, hasTouch: true,
-      args: ['--disable-extensions-except=' + ext, '--load-extension=' + ext] });
+    let pc = null;
     try {
+      fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'site-checks back', version: '1', background: { service_worker: 'bg.js' }, permissions: ['tabs'] }));
+      fs.writeFileSync(path.join(ext, 'bg.js'), "self.uiBack = async () => { const [t] = await chrome.tabs.query({ active: true }); try { await chrome.tabs.goBack(t.id); return 'ok'; } catch (e) { return 'refused: ' + e.message; } };");
+      pc = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: true, viewport: { width: 390, height: 844 }, hasTouch: true,
+        args: ['--disable-extensions-except=' + ext, '--load-extension=' + ext] });
       let [sw] = pc.serviceWorkers();
       if (!sw) sw = await pc.waitForEvent('serviceworker', { timeout: 15000 });
       const p2 = pc.pages()[0] || await pc.newPage();
@@ -1759,7 +1764,7 @@ async function pagesLike() {
       const seen = [await where()];
       for (let i = 0; i < 2 && seen[seen.length - 1] !== 'left'; i++) { await sw.evaluate(() => self.uiBack()); await p2.waitForTimeout(900); seen.push(await where()); }
       check('held by touch as the page\'s first touch, the grown-ups\' screen opens, and the browser\'s own Back returns to the path, then leaves', seen.join(' → ') === 'Grownups → Main → left', seen.join(' → '));
-    } finally { await pc.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); }
+    } finally { if (pc) await pc.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); }
   }
 
   // 39. the voice turned off: the path says so with a chip, a second handle of the grown-ups' gate: a tap does not open

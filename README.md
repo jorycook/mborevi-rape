@@ -610,7 +610,9 @@ string, NFC with the ASCII puso) and plays its place game as Pick deals it, on e
 plays: each card once, in a new order at each play; a scene card's own scene among the scenes of every relation its
 thing of reference allows (two with Mborevi'i, three otherwise), in a new order; beside a card that is not a scene, the
 night's other cards that are not scenes; never two pictures that look alike; a card with no voice read, the others
-heard; the right picture the one the board takes as right, and the ring after two misses.
+heard (every card of the unit has a clip since the held clips round, so the test takes «Jagua oĩ tupa ykére» out of the
+voice index and plays its night again: it is read in every play); the right picture the one the board takes as right,
+and the ring after two misses.
 
 ```bash
 node tests/test-pics.js
@@ -866,7 +868,7 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   grado's unit 1, whose headers change most as they come in: after each, the measure the path keeps (the title's size,
   where Mborevi'i waits by the big star) must be the one a fresh measure gives. Then the sky's sheet of units of every
   grade with nights, every unit lit, in those three windows: no unit's name broken, each at 12 px or more. Then the
-  pairs game's word cards, in those three windows: every word of every night that has the game on some track (46 of
+  pairs game's word cards, in those three windows: every word of every night that has the game on some track (43 of
   them), face up three to a game on a reader's night, none broken, none past its card, each at 12 px or more. On every
   board and screen it visits it also looks for a word broken inside a line (a run of letters, with ' or ’ inside it,
   whose boxes, as a Range gives them, lie on two lines: «Mymbakué / ra»). It exits with code 1 when it finds anything

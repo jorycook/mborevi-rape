@@ -6,8 +6,9 @@
    scene card's pictures are its own scene among the scenes of every relation its ref allows (two with Mborevi'i, three
    otherwise), in a new order; another card's are the night's other pictures, those that are not scenes first (the open
    door always with the closed one); the pictures of a round are distinct and never two look-alikes; a card with a clip
-   is asked by ear, one with none is read; the title and the line under it are the game's; the right picture is the one
-   the board takes as right; the game ends with its star. Fails (exit code 1) on any. */
+   is asked by ear, one with none is read (every card of the unit has a clip now, so a card is taken out of the voice
+   index to try that); the title and the line under it are the game's; the right picture is the one the board takes as
+   right; the game ends with its star. Fails (exit code 1) on any. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -92,8 +93,9 @@ const finished = [];
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish: (k) => finished.push(k), checked() {}, go() {}, open() {} });
 const E = { preventDefault() {} };
 const SALTS = 6;
-let rounds = 0, byEar = 0, read = 0, rings = 0;
-nights.forEach((s) => {
+/* one night's place game on every track, SALTS plays each, as Pick deals it; tag names the play in its problems;
+   the rounds are added to n (rounds, by ear, read, rung after two misses) and each card read to n.readCards */
+function playNight(s, tag, n) {
   const words = (s.data.words || []).map(C.word);
   const own = words.filter((w) => !w.scene).map((w) => w.picKey);
   ['L1', 'L2', 'BI'].forEach((track) => {
@@ -104,17 +106,17 @@ nights.forEach((s) => {
       const app = C.view(Object.assign(C.sample('g2', track, at), { cur: s.id, game: 'place' }));
       const c = new Pick({ app, act });
       let v = c.renderVals();
-      const where = s.id + ' ' + track + ' play ' + (k + 1);
+      const where = s.id + ' ' + track + ' play ' + (k + 1) + tag;
       if (v.titleGn !== P.gn || v.titleEs !== P.es) bad(where + ': titled «' + v.titleGn + ' / ' + v.titleEs + '»');
       if (!v.askTwo || v.askOne) bad(where + ': not the place game\'s line under the title');
       const order = [];
       for (let i = 0; i < 12 && !v.finished; i++) {
         const target = c.wordsList[Math.min(c.state.r, c.wordsList.length - 1)];
         order.push(target.gn);
-        rounds++;
+        n.rounds++;
         const r = where + ' round ' + (i + 1) + ' «' + target.gn + '»';
         const toRead = !C.voiced(target);
-        if (toRead) read++; else byEar++;
+        if (toRead) { n.read++; n.readCards.push(target.gn); } else n.byEar++;
         if (v.readMode !== toRead || v.listenMode === toRead) bad(r + ': ' + (v.readMode ? 'read' : 'by ear') + ', though it ' + (toRead ? 'has no clip' : 'has a clip'));
         const ask = toRead ? C.GAMES.read : C.GAMES.pick;
         if (v.ask.gn !== ask.gn || v.ask.es !== ask.es) bad(r + ': «' + v.ask.gn + ' / ' + v.ask.es + '» under the title');
@@ -148,7 +150,7 @@ nights.forEach((s) => {
           v = c.renderVals();
           if (c.state.right) right = v.options[x].key;
           else if (++misses === 2) {
-            rings++;
+            n.rings++;
             const ring = v.options.filter((o) => o.hint).map((o) => o.key);
             if (ring.join() !== target.picKey) bad(r + ': after two misses the ring is on ' + (ring.join(', ') || 'nothing'));
           }
@@ -165,12 +167,34 @@ nights.forEach((s) => {
       v.done(E);
       if (finished.join() !== 'place') bad(where + ': its end gives the star of ' + (finished.join() || 'nothing'));
     }
-    if (orders.size < 2) bad(s.id + ' ' + track + ': the same order of rounds at every play');
-    Object.keys(places).forEach((gn) => { if (places[gn].size < 2) bad(s.id + ' ' + track + ' «' + gn + '»: its scene is always in the same place'); });
+    if (orders.size < 2) bad(s.id + ' ' + track + tag + ': the same order of rounds at every play');
+    Object.keys(places).forEach((gn) => { if (places[gn].size < 2) bad(s.id + ' ' + track + tag + ' «' + gn + '»: its scene is always in the same place'); });
   });
-});
-/* the card with no clip in this unit (held: the voice says tupã for tupa) is read, never asked by ear */
+}
+const all = { rounds: 0, byEar: 0, read: 0, rings: 0, readCards: [] };
+nights.forEach((s) => playNight(s, '', all));
+/* the cards with no clip in this unit: none since the held clips round's fourth pass gave «Jagua oĩ tupa ykére» its
+   clip (the voice had said tupã for tupa until then). So that the place game is still tried with a card it must read,
+   that card is taken out of the voice index (simulated) and its night played again, every track, SALTS plays each: the
+   card is read in each play, never asked by ear, and the night's other cards are heard */
 const held = nights.map((s) => s.data.words || []).reduce((a, b) => a.concat(b), []).filter((w) => !C.voiced(w)).map((w) => w.gn);
-console.log(rounds + ' rounds of the place game (' + byEar + ' by ear, ' + read + ' to read: ' + (held.join(', ') || 'none') + '), ' + rings + ' of them answered after two misses');
+const SIM = 'Jagua oĩ tupa ykére';
+const sim = { rounds: 0, byEar: 0, read: 0, rings: 0, readCards: [] };
+{
+  const was = window.__tpVoiced;
+  const s = nights.find((x) => (x.data.words || []).some((w) => C.fold(w.gn) === C.fold(SIM)));
+  if (!s) bad('no night of unit 5 has the card «' + SIM + '»');
+  else if (!was || typeof was !== 'object' || !was['w:' + C.fold(SIM)]) bad('«' + SIM + '» has no clip: the simulated play would be the real one');
+  else {
+    const fewer = Object.assign({}, was);
+    delete fewer['w:' + C.fold(SIM)];
+    window.__tpVoiced = fewer;
+    try { playNight(s, ' (simulated: «' + SIM + '» with no clip)', sim); } finally { window.__tpVoiced = was; }
+    const want = 3 * SALTS;
+    if (sim.read !== want || sim.readCards.some((gn) => gn !== SIM)) bad('with «' + SIM + '» taken out of the voice index, ' + sim.read + ' rounds were read (' + (sim.readCards.join(', ') || 'none') + '), not its ' + want + ' rounds alone');
+  }
+}
+console.log(all.rounds + ' rounds of the place game (' + all.byEar + ' by ear, ' + all.read + ' to read: ' + (held.join(', ') || 'none') + '), ' + all.rings + ' of them answered after two misses; ' +
+  sim.rounds + ' more with «' + SIM + '» taken out of the voice index (simulated): ' + sim.read + ' read, ' + sim.byEar + ' by ear');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;
