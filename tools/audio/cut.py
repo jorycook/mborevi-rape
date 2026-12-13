@@ -8,16 +8,25 @@
 # and made an MP3 as make_sound.py makes a take (make_sound.trim, finish, mp3), and measured as takes.py measures a take
 # (takes.measure, takes.firm: heard, exact, passes with the word's end, first sign, the margins like for like, the four
 # small changes), so that takes.py --pick ranks the cuts with the word's own takes (--rows).
+# A key of several words (a phrase: «Che akã») is cut out of a carrier phrase where its words are heard as words of the
+# transcript, one after another. A word, or a phrase, is also cut out of its own takes (the phrase {"own": true}, or
+# --own): the take is the key's own (its item's schedule, so the take takes.py measured), and where the voice said
+# something before it or after it (a sound with the pause first: «peche akã» for «Che akã», «hypira» for pira), its
+# letters, word breaks left out, are found once in what was heard, and it is cut there the same way; a take heard as the
+# word alone is a take, not a cut (avati's first new clip was cut so, from its take 71, where its a starts).
 # A take is numbered from 1, as the record counts them (take t is make_sound.schedule(phrase, t - 1)). With --take, a
-# cut is made again from its recorded parameters: the phrase, the take and where it was cut (--from and --to, in ms of
-# the take, either or both; each fade --fade ms), and its MP3 compared byte for byte with the clip the sound files hold.
+# cut is made again from its recorded parameters: the phrase (or --own), the take and where it was cut (--from and
+# --to, in ms of the take, either or both; each fade --fade ms), and its MP3 compared byte for byte with the clip the
+# sound files hold.
 # Writes one JSON line per take (added to OUT.jsonl, its folder made when it is not there; a take not heard with the
 # word, or not cut, says why).
 # OMP_NUM_THREADS=2 on a machine shared with other work: a take is make_sound.py's byte for byte only with as many
 # threads as that run had (two for unit 6's clips).
 # Usage: tools/venv/bin/python tools/audio/cut.py WORD PHRASES.json FROM-TO OUT.jsonl
-#          PHRASES.json: [{"text": "avati ha kumanda", "kind": "phrase"}, ...]
+#          PHRASES.json: [{"text": "avati ha kumanda", "kind": "phrase"}, ..., {"own": true}]
 #        tools/venv/bin/python tools/audio/cut.py WORD --phrase TEXT --take N [--from MS] [--to MS] [--fade MS] [--out OUT.jsonl]
+#        tools/venv/bin/python tools/audio/cut.py WORD --own --take N [--from MS] [--to MS] [--fade MS] [--out OUT.jsonl]
+#        WORD: the word as written (avati, "che akã"), or its key ("w:héẽ, ikatu", whose comma the written word loses)
 import argparse, base64, hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -132,21 +141,23 @@ def main():
     ap.add_argument('takes', nargs='?', type=takes.span, help='FROM-TO: the takes of each phrase, from 1')
     ap.add_argument('rows', nargs='?', help='the JSON lines to add each take to')
     ap.add_argument('--phrase', help='one cut again: the phrase')
+    ap.add_argument('--own', action='store_true', help="one cut again from the word's own take (in place of --phrase)")
     ap.add_argument('--kind', default='phrase', help="with --phrase: the phrase's kind (its rate: a word's 0.85, else 0.92)")
-    ap.add_argument('--take', type=int, help='with --phrase: its take, from 1')
+    ap.add_argument('--take', type=int, help='with --phrase or --own: its take, from 1')
     ap.add_argument('--from', dest='start', type=float, help='with --take: where the word starts, in ms of the take')
     ap.add_argument('--to', dest='end', type=float, help='with --take: where the word ends, in ms of the take')
     ap.add_argument('--fade', type=float, default=FADE, help='each fade, in ms (10)')
     ap.add_argument('--out', help='with --take: the JSON lines to add the cut to')
     ap.add_argument('--project', default=recheck.PROJECT, help='the sound files a cut made again is compared with')
     a = ap.parse_args()
-    one = a.phrase is not None
+    one = a.phrase is not None or a.own
+    if a.phrase is not None and a.own:
+        ap.error('--phrase TEXT or --own, not both')
     if one and (a.take is None or a.phrases or a.takes or a.rows):
-        ap.error('--phrase TEXT --take N [--from MS] [--to MS], without a list of phrases')
+        ap.error('--phrase TEXT (or --own) --take N [--from MS] [--to MS], without a list of phrases')
     if not one and not (a.phrases and a.takes and a.rows):
-        ap.error('WORD PHRASES.json FROM-TO OUT.jsonl, or WORD --phrase TEXT --take N')
-    word = ms.clean(a.word)
-    key = 'w:' + word
+        ap.error('WORD PHRASES.json FROM-TO OUT.jsonl, or WORD --phrase TEXT --take N, or WORD --own --take N')
+    key = a.word if ':' in a.word else 'w:' + ms.clean(a.word)
     asked = recheck.inventory()
     if key not in asked:
         sys.exit(f'{key}: not in the inventory')
@@ -156,13 +167,13 @@ def main():
     assert voice.sr == ear.sr
     sr = voice.sr
     if one:
-        ph = phrase_item(a.phrase, a.kind)
+        ph = item if a.own else phrase_item(a.phrase, a.kind)
         w0 = voice.take(ph, a.take - 1)
         cut_from = int(round(a.start / 1000 * sr)) if a.start is not None else 0
         cut_to = int(round(a.end / 1000 * sr)) if a.end is not None else len(w0)
-        base = dict(takes.planned(ph, a.take), phrase=a.phrase)
+        base = dict(takes.planned(ph, a.take), **source_of(ph, item))
         row = finish_cut(voice, ear, item, w0, cut_from, cut_to, a.fade, base)
-        print(f"«{a.phrase}» take {a.take} (rate {row['rate']:.4f}, seed {row['seed']}{', the pause first' if row['pause'] else ''}; "
+        print(f"«{ph['text']}» {'its own ' if row.get('own') else ''}take {a.take} (rate {row['rate']:.4f}, seed {row['seed']}{', the pause first' if row['pause'] else ''}; "
               f"{row['take_ms']} ms): cut {row['cut_from_ms']}–{row['cut_to_ms']} ms, faded over {a.fade:g} ms -> "
               f"{row['ms']} ms, sha1 {hashlib.sha1(row['b64'].encode()).hexdigest()[:10]}: {takes.fmt(row)}")
         for f, (b64, n_ms) in sorted(takes.clips_of(key, a.project).items()):
@@ -179,40 +190,66 @@ def main():
         phrases = json.load(f)
     with takes.lines_to(a.rows) as log:
         for p in phrases:
-            ph = phrase_item(p['text'], p.get('kind', 'phrase'))
+            ph = item if p.get('own') else phrase_item(p['text'], p.get('kind', 'phrase'))
             for t in a.takes:
                 row = cut_take(voice, ear, item, ph, t, a.fade)
                 log.write(json.dumps(row, ensure_ascii=False) + '\n')
                 log.flush()
                 if not row['cut']:
-                    print(f"«{p['text']}» take {t}: heard {row['heard_take']!r}: {row['why']}, no cut", flush=True)
+                    print(f"«{ph['text']}» take {t}: heard {row['heard_take']!r}: {row['why']}, no cut", flush=True)
                     continue
-                print(f"«{p['text']}» take {t}: rate {row['rate']:.4f}{' pause' if row['pause'] else ''} heard "
+                print(f"«{ph['text']}» take {t}: rate {row['rate']:.4f}{' pause' if row['pause'] else ''} heard "
                       f"{row['heard_take']!r}, cut {row['cut_from_ms']}–{row['cut_to_ms']} ms -> {row['ms']} ms: {takes.fmt(row)}"
                       f"{'  CANDIDATE' if takes.candidate(row) else ''}", flush=True)
 
 
-def letters(ear, said, word):
+def letters(ear, said, word, own=False):
     """where the word is in a transcript (said: cleaned, «'» for the puso), as indexes of the recognizer's letters (its
-    signs, word breaks left out): (first, last); None when the word is not a word of it"""
-    ws = said.split(' ')
-    if word not in ws:
-        return None
-    start = sum(len(ear.ids(x)) for x in ws[:ws.index(word)])
-    return start, start + len(ear.ids(word)) - 1
+    signs, word breaks left out): (first, last); None when it is not there. In a carrier phrase's take the word (each
+    word of a phrase, one after another) must be heard as a word of it (the first time); in the word's own take (own),
+    its letters, word breaks left out, must be heard once, with something before or after them («peche akã» for «che
+    akã»: «pe» before it): a take heard as the word alone is a take, not a cut"""
+    if own:
+        flat, w = said.replace(' ', ''), word.replace(' ', '')
+        at = [i for i in range(len(flat) - len(w) + 1) if flat.startswith(w, i)]
+        if flat == w or len(at) != 1:
+            return None
+        start = len(ear.ids(flat[:at[0]]))
+        return start, start + len(ear.ids(w)) - 1
+    ws, kw = said.split(' '), word.split(' ')
+    for i in range(len(ws) - len(kw) + 1):
+        if ws[i:i + len(kw)] == kw:
+            start = sum(len(ear.ids(x)) for x in ws[:i])
+            return start, start + sum(len(ear.ids(x)) for x in kw) - 1
+    return None
+
+
+def source_of(ph, item):
+    """what a cut's row says it was cut from: the phrase's text, and own when the take is the word's own (its key's
+    schedule, kind and text: the take takes.py makes)"""
+    own = (ph['key'], ph['kind'], ms.clean(ph['text'])) == (item['key'], item['kind'], ms.clean(item['text']))
+    return dict(phrase=ph['text'], **({'own': True} if own else {}))
 
 
 def cut_take(voice, ear, item, ph, t, fade_ms=FADE):
-    """take t of the phrase ph, heard from its own wave; the word (item's) cut out of it where the alignment of what was
-    heard puts it, and measured: the row (cut False, and why, when it was not heard as a word or not cut)"""
+    """take t of the phrase ph (the word's own take when ph is the word's item), heard from its own wave; the word
+    (item's) cut out of it where the alignment of what was heard puts it, and measured: the row (cut False, and why,
+    when it was not heard there or not cut)"""
     word = ms.clean(item['text'])
     w0 = voice.take(ph, t - 1)
     heard0, lp0 = ear.listen(w0)
     said = ms.clean(heard0).replace(chr(0x2bc), "'")
-    base = dict(takes.planned(ph, t), phrase=ph['text'], heard_take=heard0)
-    span_ = letters(ear, said, word)
+    base = dict(takes.planned(ph, t), **source_of(ph, item), heard_take=heard0)
+    own = base.get('own', False)
+    span_ = letters(ear, said, word, own)
     if span_ is None:
-        return dict(base, key=item['key'], cut=False, why=f'«{word}» not heard as a word')
+        if not own:
+            why = f'«{word}» not heard as a word'
+        elif said.replace(' ', '') == word.replace(' ', ''):
+            why = f'heard as «{word}» alone: a take, not a cut'
+        else:
+            why = f'«{word}» not heard once with something before or after it'
+        return dict(base, key=item['key'], cut=False, why=why)
     names = {i: c for c, i in ear.vocab.items()}
     ids = ear.ids(said)
     frames = [f for i, f in zip(ids, align(lp0.numpy(), ids, ear.vocab['<pad>'])) if names[i] != '|']

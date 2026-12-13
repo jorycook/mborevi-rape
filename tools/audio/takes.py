@@ -22,8 +22,9 @@
 # files (every one that has the key holds the same clip) and measured the same way. A held key has no installed clip
 # to beat: +2 is enough. A key with no end in the inventory that a sound file has a clip of is refused.
 # A take is numbered from 1, as make_sound.py's report and docs/g2-unit6-check.json count them: take t is
-# make_sound.schedule(item, t - 1). cut.py cuts a word out of takes of carrier phrases and measures each cut with
-# measure() and firm() below, so that this rule ranks its cuts and these takes together.
+# make_sound.schedule(item, t - 1). cut.py cuts a word out of takes of carrier phrases, and out of its own takes where
+# the voice said something before or after it, and measures each cut with measure() and firm() below, so that this rule
+# ranks its cuts and these takes together.
 # Writes one JSON line per take (added to OUT.jsonl, so that a long search goes on where it stopped; its folder is made
 # when it is not there); with --pick DIR, the chosen take as a make_sound.py run's report.json, for the repository's
 # chain: recheck.py --run DIR/report.json --pick DIR2 (a second hearing, in its own process), swap_clips.py project
@@ -250,9 +251,11 @@ def source(row):
     """where a take comes from, as the record says it"""
     lead = ', the pause first' if row.get('pause') else ''
     if row.get('phrase'):
+        # a cut to the take's own end says no «to» (its end in ms is rounded to 0.1, the take's length to 1 ms)
         cut = ', '.join(x for x in (f"from {row['cut_from_ms']} ms" if row.get('cut_from_ms') else '',
-                                    f"to {row['cut_to_ms']} ms" if row.get('cut_to_ms') is not None and row.get('cut_to_ms') < row.get('take_ms', 1e9) else '') if x)
-        return f"cut from take {row['take']} of «{row['phrase']}» (rate {row['rate']}, seed {row['seed']}{lead}), {cut}"
+                                    f"to {row['cut_to_ms']} ms" if row.get('cut_to_ms') is not None and row.get('cut_to_ms') < row.get('take_ms', 1e9) - 1 else '') if x)
+        of = f"its own take {row['take']}" if row.get('own') else f"take {row['take']} of «{row['phrase']}»"
+        return f"cut from {of} (rate {row['rate']}, seed {row['seed']}{lead}), {cut}"
     return f"take {row['take']} of make_sound.py's schedule (rate {row['rate']}, seed {row['seed']}{lead})"
 
 

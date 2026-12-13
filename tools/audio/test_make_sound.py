@@ -847,8 +847,8 @@ class WrongCards(unittest.TestCase):
             self.assertEqual([y.get('end') for y in self.inventory if (y['grade'], y['key']) == (grade, k)], [last_word(k[2:])], k)
 
     def test_the_other_words_have_no_end(self):
-        # a key no rhyme game names aloud is judged as before (kamby heard «hamby» fails on its first letter alone, as
-        # long as no deal can name it): a phrase (che akã), and words no night with rhymes deals, even with a clip (pira,
+        # a key no rhyme game names aloud is judged as before (pira heard «ira» fails on its first letter alone, as long
+        # as no deal can name it): a phrase (che akã), and words no night with rhymes deals, even with a clip (pira,
         # Preescolar's fish, and tesa, 1.º grado's eye, held until 2026-12-13, when the held clips round measured their
         # new clips with their text's last word as their end, which the inventory still does not give them)
         for grade, k in (('g1', 'w:che akã'), ('pre', 'w:pira'), ('g1', 'w:tesa')):
@@ -1626,6 +1626,11 @@ class AsRun(unittest.TestCase):
         row = {'take': 14, 'rate': 0.8556, 'seed': 3666904401, 'pause': False, 'phrase': 'avati ha kumanda',
                'cut_from_ms': 0.0, 'cut_to_ms': 649.0, 'take_ms': 1653}
         self.assertEqual(takes.source(row), 'cut from take 14 of «avati ha kumanda» (rate 0.8556, seed 3666904401), to 649.0 ms')
+        # a cut from the word's own take, where a sound the voice said before it was left out
+        row = {'take': 137, 'rate': 0.7905, 'seed': 4197392865, 'pause': True, 'phrase': 'Che akã', 'own': True,
+               'cut_from_ms': 198.0, 'cut_to_ms': 1063.6, 'take_ms': 1064}
+        self.assertEqual(takes.source(row), 'cut from its own take 137 (rate 0.7905, seed 4197392865, the pause first), '
+                                            'from 198.0 ms')
 
 
 class Survey(unittest.TestCase):
@@ -1949,8 +1954,8 @@ class Held(unittest.TestCase):
     voice, the recognizer, the four small changes and the MP3 (as Folders and Against stand in for them): a held key
     with no end in the inventory is made and measured with its text's last word as its end (takes.item_end), and --pick
     writes the chosen take's report with that end; a key with no end that a sound file has a clip of is still refused;
-    with no installed clip to beat, --pick's bar is +2; and cut.py measures a cut of a held word with the word as its
-    end"""
+    with no installed clip to beat, --pick's bar is +2; cut.py measures a cut of a held word with the word as its end;
+    and it cuts a held phrase out of its own takes where the voice said something before it («yche juru»)"""
     # held (heard «jagua oĩ tupã ykére»), no end in the inventory: its end is its text's last word, ykére
     line = {'grade': 'g2', 'key': 'w:jagua oĩ tupa ykére', 'text': 'Jagua oĩ tupa ykére', 'kind': 'word',
             'es': 'El perro está al lado de la cama'}
@@ -1975,12 +1980,12 @@ class Held(unittest.TestCase):
         write(os.path.join(self.project, 'tp-sound-g1.js'),
               '(function () {\n  var c = window.__tpClips = window.__tpClips || {};\n' + clips + '})();\n')
 
-    def main(self, tool, item, ear, *argv):
+    def main(self, tool, item, ear, *argv, take=None):
         """tool.main() on argv and --project (the sound file above), the inventory holding item, the recognizer ear,
-        take n of a text the bytes «TEXT #n» (the voice stood in), the four changes and the MP3 stood in: what it
-        printed"""
+        take n of a text the bytes «TEXT #n» (the voice stood in; or take(item, n)), the four changes and the MP3 stood
+        in: what it printed"""
         self.voice = mock.Mock(sr=16000)
-        self.voice.take.side_effect = lambda x, n: f"{x['text']} #{n + 1}".encode('utf-8')
+        self.voice.take.side_effect = take or (lambda x, n: f"{x['text']} #{n + 1}".encode('utf-8'))
         with mock.patch.object(takes.recheck, 'inventory', return_value={item['key']: item}), \
                 mock.patch.object(takes.recheck, 'Ear', return_value=ear) as self.Ear, \
                 mock.patch.object(takes.ms, 'Voice', return_value=self.voice) as self.Voice, changes_stood_in(), \
@@ -2099,6 +2104,51 @@ class Held(unittest.TestCase):
         self.assertEqual([takes.candidate(r) for r in rows], [True, False])
         self.assertEqual([x.endswith('CANDIDATE') for x in said], [True, False])
 
+    def test_cut_cuts_a_held_phrase_out_of_its_own_takes_where_the_voice_said_something_before_it(self):
+        # cut.py «w:che juru» on its own takes 1-4 ({"own": true}), each take the bytes of what is heard in it, each
+        # sign of that one frame, one byte (stood in as above): take 1 heard «yche juru» (as 30 of its 192 takes were),
+        # cut where its c starts; take 2 «pe che juru», cut the same; take 3 «che juru», the phrase alone (a take, not
+        # a cut); take 4 «yche jura», not heard
+        juru = {'grade': 'pre', 'key': 'w:che juru', 'text': 'Che juru', 'kind': 'word', 'es': 'mi boca'}
+        phrases, out = os.path.join(self.tmp, 'own.json'), os.path.join(self.tmp, 'cuts', 'che-juru-own.jsonl')
+        write(phrases, json.dumps([{'own': True}]))
+        text = 'che juru'
+        heard = {1: 'yche juru', 2: 'pe che juru', 3: text, 4: 'yche jura'}
+        right = {text: -10.0, 'che juvu': -13.0, 'yche juru': -14.25}
+        under = {f'{h} #{n}': (h, {}) for n, h in heard.items()}
+        under.update({'che juru #1': (text, right), 'che juru #2': (text, dict(right, **{'che juvu': -11.0}))})
+        under.update({c: (text, right) for c in takes.CHANGES})
+        where = lambda w, frames, start, end, sr: (frames[start][0],
+                                                   len(w) if end == len(frames) - 1 else frames[end][1] + 1)
+        with mock.patch.object(cut, 'align', lambda logp, ids, blank: [(k, k) for k in range(len(ids))]), \
+                mock.patch.object(cut, 'where', where), \
+                mock.patch.object(cut, 'fade', lambda w, a, b, sr, ms_=cut.FADE: w[a:b]), \
+                mock.patch.object(cut.ms, 'trim', lambda w, sr: w), \
+                mock.patch.object(cut.ms, 'finish', lambda w, sr: w):
+            said = self.main(cut, juru, CutEar(text, 'c', {}, under), 'w:che juru', phrases, '1-4', out,
+                             take=lambda x, n: f'{heard[n + 1]} #{n + 1}'.encode('utf-8'))
+        # each take is the key's own (its schedule: the takes takes.py measured)
+        self.assertEqual([self.voice.take.call_args_list[k].args for k in range(4)], [(juru, n) for n in range(4)])
+        rows = self.lines(out)
+        self.assertEqual([(r['take'], r['rate'], r['seed'], r['pause']) for r in rows],
+                         [tuple(takes.planned(juru, t).values()) for t in (1, 2, 3, 4)])
+        self.assertEqual([(r['phrase'], r['own'], r['heard_take'], r['cut'], r['key']) for r in rows],
+                         [('Che juru', True, heard[t], t < 3, 'w:che juru') for t in (1, 2, 3, 4)])
+        self.assertEqual([r['why'] for r in rows[2:]], ['heard as «che juru» alone: a take, not a cut',
+                                                        '«che juru» not heard once with something before or after it'])
+        # the cuts start where its c does: take 1's second byte (y, then c), take 2's fourth (p, e, a word break, then
+        # c: the break is no letter's frame), so each is heard «che juru»
+        self.assertEqual([(r['heard'], r['exact'], r['passes'], r['why'], r['first'], r['first_ok']) for r in rows[:2]],
+                         [(text, True, True, [], 'c', True)] * 2)
+        self.assertEqual([(r['last'], r['last_alt'], r['pre'], r['pre_alt'], r['least'], r['firm']) for r in rows[:2]],
+                         [(3.0, 'che juvu', 4.25, 'yche juru', 3.0, True), (1.0, 'che juvu', 4.25, 'yche juru', 1.0, True)])
+        self.assertEqual([takes.candidate(r) for r in rows[:2]], [True, True])
+        self.assertEqual([bool(r.get('b64')) for r in rows], [True, True, False, False])     # --pick reads the cuts
+        self.assertEqual(takes.source(rows[0]), f"cut from its own take 1 (rate {rows[0]['rate']}, seed {rows[0]['seed']})"
+                                                f", from {rows[0]['cut_from_ms']} ms")
+        self.assertEqual([x.endswith('CANDIDATE') for x in said], [True, True, False, False])
+        self.assertEqual(said[2], "«Che juru» take 3: heard 'che juru': heard as «che juru» alone: a take, not a cut, no cut")
+
 
 @unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')
 class Changes(unittest.TestCase):
@@ -2184,6 +2234,36 @@ class Cut(unittest.TestCase):
         self.assertEqual(cut.letters(Spelling, 'avati ha kumanda', 'avati'), (0, 4))
         self.assertEqual(cut.letters(Spelling, "ko'ã avati", 'avati'), (4, 8))
         self.assertIsNone(cut.letters(Spelling, "ko'ãvati", 'avati'))
+        # a phrase in a carrier phrase: its words, one after another, each a word of what was heard
+        self.assertEqual(cut.letters(Spelling, 'ko pe che juru', 'che juru'), (4, 10))
+        self.assertEqual(cut.letters(Spelling, 'che juru che juru', 'che juru'), (0, 6))     # the first time
+        self.assertIsNone(cut.letters(Spelling, 'kope che juruete', 'che juru'))
+        self.assertIsNone(cut.letters(Spelling, 'che ko juru', 'che juru'))
+        # in the word's own take: its letters heard once, word breaks left out, with something before or after them
+        self.assertEqual(cut.letters(Spelling, 'peche akã', 'che akã', own=True), (2, 7))
+        self.assertEqual(cut.letters(Spelling, 'pe che akã', 'che akã', own=True), (2, 7))
+        self.assertEqual(cut.letters(Spelling, 'hypira', 'pira', own=True), (2, 5))
+        self.assertEqual(cut.letters(Spelling, 'jasyl', 'jasy', own=True), (0, 3))
+        self.assertIsNone(cut.letters(Spelling, 'che akã', 'che akã', own=True))     # the word alone: a take
+        self.assertIsNone(cut.letters(Spelling, 'cheakã', 'che akã', own=True))
+        self.assertIsNone(cut.letters(Spelling, 'peche aka', 'che akã', own=True))   # not heard
+        self.assertIsNone(cut.letters(Spelling, 'hepapa', 'pa', own=True))           # heard twice: where?
+        self.assertIsNone(cut.letters(Spelling, 'aaa', 'aa', own=True))              # twice, overlapping
+        # a carrier phrase's take is not searched that way
+        self.assertIsNone(cut.letters(Spelling, 'hypira', 'pira'))
+
+    def test_a_take_is_the_word_s_own_only_with_its_key_kind_and_text(self):
+        item = {'grade': 'g1', 'key': 'w:che akã', 'text': 'Che akã', 'kind': 'word', 'es': 'mi cabeza'}
+        self.assertEqual(cut.source_of(item, item), {'phrase': 'Che akã', 'own': True})
+        # --phrase with the word's own text and kind: its own take, the same schedule
+        self.assertEqual(cut.source_of(cut.phrase_item('Che akã', 'word'), item), {'phrase': 'Che akã', 'own': True})
+        # another kind is another rate, so another take; a phrase that carries the word is not its own take
+        self.assertEqual(cut.source_of(cut.phrase_item('Che akã', 'phrase'), item), {'phrase': 'Che akã'})
+        self.assertEqual(cut.source_of(cut.phrase_item('Ko che akã', 'phrase'), item), {'phrase': 'Ko che akã'})
+        # a key whose written word loses its comma: --phrase gives another key, so another seed
+        hee = {'grade': 'g2', 'key': 'w:héẽ, ikatu', 'text': 'Héẽ, ikatu.', 'kind': 'word', 'es': 'Sí, se puede.'}
+        self.assertEqual(cut.source_of(cut.phrase_item('Héẽ, ikatu.', 'word'), hee), {'phrase': 'Héẽ, ikatu.'})
+        self.assertEqual(cut.source_of(hee, hee), {'phrase': 'Héẽ, ikatu.', 'own': True})
 
 
 @unittest.skipUnless(lame(), 'no ffmpeg with LAME (or no numpy or scipy) here: the MP3 step is skipped')

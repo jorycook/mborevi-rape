@@ -1226,7 +1226,10 @@ measured), and names apart a key with an end that no sound file has a clip of (a
 voiced). `tools/audio/cut.py` cuts a word out of takes of carrier phrases where the recognizer's alignment puts it, for
 a word the voice does not say right alone, and measures each cut the same way (a held word's with the word as its
 end), so that `takes.py --pick --rows` ranks cuts and takes together; given a recorded cut's phrase, take and point, it
-makes that clip again and compares it with the sound files'. ka'i beat «kai»
+makes that clip again and compares it with the sound files'. A phrase (a key of several words) is cut where its words
+are heard one after another, and a word or a phrase is cut out of its own takes too (`{"own": true}` in the list of
+phrases, `--own` for one cut), where the voice said something before or after it («peche akã» for «Che akã»), as
+avati's first new clip was cut from its take 71 where its a starts. ka'i beat «kai»
 by only +1.59: of its 48 takes, its take 7 (+4.77) replaced it, and `takes.py` makes it again byte for byte. avati, a
 wrong card in more than half the plays of the rhyme game, had the thinnest margins (+1.82): every route was tried, 144
 more takes of its schedule (more takes are the only other seeds `make_sound.py` has; it has no option for other rates)
@@ -1272,8 +1275,10 @@ tools/venv/bin/python tools/audio/takes.py w:mbyja --pick tools/audio/out-takes/
 tools/venv/bin/python tools/audio/recheck.py tools/audio/out-takes/mbyja/takes.json --run tools/audio/out-takes/mbyja/report.json --pick tools/audio/out-pick
 ```
 
-(`phrases.json`: `[{"text": "mbyja ha jasy", "kind": "phrase"}, …]`; `takes.py` and `cut.py` make the folders they write
-into. `cut.py avati --phrase "avati ha kumanda" --take 14 --to 649` makes avati's clip again.) Then `swap_clips.py` puts
+(`phrases.json`: `[{"text": "mbyja ha jasy", "kind": "phrase"}, …]`, and `{"own": true}` for the word's own takes;
+`cut.py` takes the word as written or its key, `"w:héẽ, ikatu"`, whose comma the written word loses; `takes.py` and
+`cut.py` make the folders they write into. `cut.py avati --phrase "avati ha kumanda" --take 14 --to 649` makes avati's
+clip again.) Then `swap_clips.py` puts
 the chosen take in every sound file that has the key (and `voiced.js` writes the index again), and `merge_review.py`,
 which needs the inventory, written as above, puts it on the listening page with a note that says it is new, the clip it
 replaced right under it as an alternate, with its id:
