@@ -321,8 +321,9 @@ def main():
     if key not in asked:
         sys.exit(f'{key}: not in the inventory')
     item = asked[key]
-    if not item.get('end'):
-        sys.exit(f'{key}: no end in the inventory (the rule is for the words the rhyme game names aloud)')
+    if not item.get('end') and clips_of(key, a.project):
+        sys.exit(f'{key}: no end in the inventory (the rule is for the words the rhyme game names aloud, and for a held '
+                 f'key, which no sound file has a clip of)')
     ear = recheck.Ear()
     rows = []
     if a.takes:
