@@ -42,8 +42,9 @@ def approvals(page=PAGE):
     """{(key, base64): when} of the clips a listener let into the app (their listening page entry says approved)"""
     if not os.path.exists(page):
         return {}
-    return {(c['key'], c['b64']): c['approved'] for c in json.load(open(page, encoding='utf-8'))
-            if c.get('status') == 'app' and c.get('approved')}
+    with open(page, encoding='utf-8') as fh:
+        return {(c['key'], c['b64']): c['approved'] for c in json.load(fh)
+                if c.get('status') == 'app' and c.get('approved')}
 
 
 def installed(project=PROJECT):
@@ -75,7 +76,8 @@ def inventory(more=None):
     items = json.loads(subprocess.run(['node', os.path.join(HERE, 'inventory.js')], capture_output=True, check=True,
                                       text=True).stdout)
     if more:
-        items += json.load(open(more, encoding='utf-8'))
+        with open(more, encoding='utf-8') as fh:
+            items += json.load(fh)
     return index(items)
 
 
@@ -254,9 +256,12 @@ def pick(report, rows, out):
     for g, lines in files.items():
         src = [f'/* takes chosen by recheck.py --pick, the sound of one grade ({g}), {len(lines)} clips */', '(function () {',
                '  var c = window.__tpClips = window.__tpClips || {};'] + lines + ['})();']
-        open(os.path.join(out, f'tp-sound-{g}.js'), 'w', encoding='utf-8').write('\n'.join(src) + '\n')
-    json.dump(chosen, open(os.path.join(out, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    json.dump(held, open(os.path.join(out, 'held.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        with open(os.path.join(out, f'tp-sound-{g}.js'), 'w', encoding='utf-8') as fh:
+            fh.write('\n'.join(src) + '\n')
+    with open(os.path.join(out, 'report.json'), 'w', encoding='utf-8') as fh:
+        json.dump(chosen, fh, ensure_ascii=False, indent=1)
+    with open(os.path.join(out, 'held.json'), 'w', encoding='utf-8') as fh:
+        json.dump(held, fh, ensure_ascii=False, indent=1)
     print(f'{sum(len(x) for x in files.values())} takes chosen, {len(held)} clips held (no take passes, or only with a '
           f'nasal heard oral): {", ".join(held) or "none"}')
 
@@ -273,7 +278,8 @@ def main():
     ear = Ear()
     rows, seen = [], {}
     if a.run:
-        report = json.load(open(a.run, encoding='utf-8'))
+        with open(a.run, encoding='utf-8') as fh:
+            report = json.load(fh)
         for r in report:
             for t in r.get('tries', []):
                 if not t.get('b64'):
@@ -302,7 +308,8 @@ def main():
             print(f"{f} {key}: {'UNUSED' if not item else repr(row['heard']) + ' ok=' + str(row['ok'])}"
                   f"{' (a listener let it into the app)' if row.get('approved') else ''}", flush=True)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    json.dump(rows, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    with open(a.out, 'w', encoding='utf-8') as fh:
+        json.dump(rows, fh, ensure_ascii=False, indent=1)
     judged = [r for r in rows if 'ok' in r]
     kept = sorted({r['key'] for r in judged if not r['ok'] and r.get('approved')})
     print(f"{len(rows)} clips, {sum(1 for r in judged if not r['ok'] and not r.get('approved'))} fail, "
@@ -310,7 +317,8 @@ def main():
           f"more fail but a listener let them into the app: {', '.join(kept)}" if kept else ''))
     if a.retake and not a.run:
         items = retake(rows, asked)
-        json.dump(items, open(a.retake, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        with open(a.retake, 'w', encoding='utf-8') as fh:
+            json.dump(items, fh, ensure_ascii=False, indent=1)
         print(f"{len(items)} items to make again: {a.retake}")
 
 

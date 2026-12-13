@@ -42,7 +42,8 @@ def read_marks(where):
     or from one file holding them"""
     out = {}
     for path in [where] if os.path.isfile(where) else sorted(glob.glob(os.path.join(where, '*.json'))):
-        doc = json.load(open(path, encoding='utf-8'))
+        with open(path, encoding='utf-8') as fh:
+            doc = json.load(fh)
         for d in doc if isinstance(doc, list) else [doc]:
             if isinstance(d.get('data'), dict):
                 mid, data = d.get('id') or os.path.splitext(os.path.basename(path))[0], d['data']
@@ -57,7 +58,8 @@ def sound_files(project=PROJECT):
     out = {}
     for f in sorted(glob.glob(os.path.join(project, 'tp-sound-*.js'))):
         g = os.path.basename(f)[len('tp-sound-'):-len('.js')]
-        out[g] = {json.loads(m.group(1)): m.group(2) for m in LINE.finditer(io.open(f, encoding='utf-8').read())}
+        with io.open(f, encoding='utf-8') as fh:
+            out[g] = {json.loads(m.group(1)): m.group(2) for m in LINE.finditer(fh.read())}
     return out
 
 
@@ -114,9 +116,14 @@ def main():
     if a.apply and a.check:
         ap.error('--check writes nothing: use it without --apply')
     marks = read_marks(a.marks)
-    page = json.load(open(a.page, encoding='utf-8'))
-    asked = json.load(open(a.inventory, encoding='utf-8')) if a.inventory else json.loads(subprocess.run(
-        ['node', os.path.join(HERE, 'inventory.js')], capture_output=True, check=True, text=True).stdout)
+    with open(a.page, encoding='utf-8') as fh:
+        page = json.load(fh)
+    if a.inventory:
+        with open(a.inventory, encoding='utf-8') as fh:
+            asked = json.load(fh)
+    else:
+        asked = json.loads(subprocess.run(['node', os.path.join(HERE, 'inventory.js')], capture_output=True, check=True,
+                                          text=True).stdout)
     sounds = sound_files()
     p = plan(marks, page, asked, sounds)
     print(f'{len(marks)} marks ({sum(1 for m in marks.values() if m.get("verdict") == "ok")} «Suena bien», '
@@ -161,11 +168,13 @@ def main():
         for g, cs in sorted(adding.items()):
             lines = ['(function () {', '  var c = window.__tpClips = window.__tpClips || {};']
             lines += [f'  c[{json.dumps(c["key"], ensure_ascii=False)}] = {{ b: "{c["b64"]}", ms: {c["ms"]}, kind: "synthetic" }};' for c in cs]
-            io.open(os.path.join(d, f'tp-sound-{g}.js'), 'w', encoding='utf-8').write('\n'.join(lines + ['})();']) + '\n')
+            with io.open(os.path.join(d, f'tp-sound-{g}.js'), 'w', encoding='utf-8') as fh:
+                fh.write('\n'.join(lines + ['})();']) + '\n')
             run([sys.executable, os.path.join(HERE, 'merge_clips.py'), d, PROJECT, g])
         held = sorted({c['key'] for c, m, grades in p['hold'] if grades})
         if held:
-            json.dump(held, open(os.path.join(d, 'hold.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+            with open(os.path.join(d, 'hold.json'), 'w', encoding='utf-8') as fh:
+                json.dump(held, fh, ensure_ascii=False)
             run([sys.executable, os.path.join(HERE, 'swap_clips.py'), PROJECT, '--hold', os.path.join(d, 'hold.json')])
     entering = {c['id']: m for c, m, grades in p['enter'] if grades}
     approving = {c['id']: m for c, m in p['approve']}
@@ -179,7 +188,8 @@ def main():
             c['why'] = [w for w in c.get('why', []) if w != BAD] + [BAD]
             c.pop('approved', None)
     page.sort(key=lambda c: c['status'] != 'held')   # stable: the held clips first, as the page lists them
-    json.dump(page, open(a.page, 'w', encoding='utf-8'), ensure_ascii=False)
+    with open(a.page, 'w', encoding='utf-8') as fh:
+        json.dump(page, fh, ensure_ascii=False)
     after = sound_files()
     for c, m, grades in p['enter']:
         for g in grades:

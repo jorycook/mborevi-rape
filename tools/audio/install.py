@@ -16,10 +16,12 @@ voices = {'grn': {
     'model': 'facebook/mms-tts-grn',
     'checked': 'each clip transcribed back with MMS speech recognition (facebook/mms-1b-all, Guarani adapter)'}}
 p = os.path.join(PROJECT, 'tp-sound.js')
-s = open(p).read()
+with open(p) as fh:
+    s = fh.read()
 s = re.sub(r'^window\.__tpSoundFiles = .*$', 'window.__tpSoundFiles = window.__tpSoundFiles || ' + json.dumps(files) + ';', s, count=1, flags=re.M)
 s = re.sub(r'^window\.__tpSoundVoices = .*$', 'window.__tpSoundVoices = window.__tpSoundVoices || ' + json.dumps(voices, ensure_ascii=False) + ';', s, count=1, flags=re.M)
-open(p, 'w').write(s)
+with open(p, 'w') as fh:
+    fh.write(s)
 print('installed', files, {f: os.path.getsize(os.path.join(PROJECT, f)) for f in files})
 # the index of the clips the screens can count on (window.__tpVoiced)
 import subprocess

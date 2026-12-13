@@ -18,19 +18,25 @@ a = ap.parse_args()
 
 new = {}
 for f in sorted(glob.glob(os.path.join(a.clips, 'tp-sound-*.js'))) if a.clips else []:
-    for m in LINE.finditer(io.open(f, encoding='utf-8').read()):
+    with io.open(f, encoding='utf-8') as fh:
+        text = fh.read()
+    for m in LINE.finditer(text):
         key = json.loads(m.group(1))
         if new.get(key, m.group(0)) != m.group(0):
             sys.exit(f'{key}: two different clips in {a.clips}')
         new[key] = m.group(0)
-hold = set(json.load(open(a.hold, encoding='utf-8'))) if a.hold else set()
+hold = set()
+if a.hold:
+    with open(a.hold, encoding='utf-8') as fh:
+        hold = set(json.load(fh))
 both = sorted(hold & set(new))
 if both:
     sys.exit('both replaced and held: ' + ', '.join(both))
 
 found = set()
 for path in sorted(glob.glob(os.path.join(a.project, 'tp-sound-*.js'))):
-    src = io.open(path, encoding='utf-8').read()
+    with io.open(path, encoding='utf-8') as fh:
+        src = fh.read()
     replaced, removed, out, at = [], [], [], 0
     for m in LINE.finditer(src):
         key = json.loads(m.group(1))
@@ -56,7 +62,8 @@ for path in sorted(glob.glob(os.path.join(a.project, 'tp-sound-*.js'))):
                         f'the sound of one grade ({grade}), {total} clips', merged, count=1)
     if k != 1:
         sys.exit(f'{name}: header count not found')
-    io.open(path, 'w', encoding='utf-8').write(merged)
+    with io.open(path, 'w', encoding='utf-8') as fh:
+        fh.write(merged)
     print(f'{name}: {len(replaced)} replaced, {len(removed)} taken out, {total} now')
     if replaced:
         print('  replaced:', ', '.join(replaced))

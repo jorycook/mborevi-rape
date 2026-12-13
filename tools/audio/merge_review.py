@@ -35,10 +35,13 @@ a = ap.parse_args()
 if a.tag and not a.alt:
     ap.error('--tag names an alternate: use it with --alt')
 
-report = json.load(open(a.report, encoding='utf-8'))
-inv = {x['key']: x for x in json.load(open(a.inventory, encoding='utf-8'))}
+with open(a.report, encoding='utf-8') as fh:
+    report = json.load(fh)
+with open(a.inventory, encoding='utf-8') as fh:
+    inv = {x['key']: x for x in json.load(fh)}
 path = a.clips
-clips = json.load(open(path, encoding='utf-8'))
+with open(path, encoding='utf-8') as fh:
+    clips = json.load(fh)
 
 in_app = {c['key'] for c in clips if c['status'] != 'alt'}
 done = {}
@@ -65,7 +68,8 @@ for k in sorted({base(c['key']) for c in clips}):
     name_old(clips, k)
 # stable: each group keeps its order, and a key's alternates come with it
 clips.sort(key=lambda c: 0 if c['status'] == 'held' else 1 if base(c['key']) in run else 2)
-json.dump(clips, open(path, 'w', encoding='utf-8'), ensure_ascii=False)
+with open(path, 'w', encoding='utf-8') as fh:
+    json.dump(clips, fh, ensure_ascii=False)
 print(f'{done.get("added", 0)} added, {done.get("replaced", 0)} replaced (each kept beside it as an alternate), '
       f'{done.get("same", 0)} the same audio, {len(clips)} clips; {sum(1 for c in clips if c["status"] == "held")} held, '
       f'{sum(1 for c in clips if c["status"] == "alt")} alternates')

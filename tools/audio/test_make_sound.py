@@ -295,6 +295,11 @@ def read_json(path):
         return json.load(f)
 
 
+def read(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
 def write(path, text):
     with open(path, 'w', encoding='utf-8') as f:
         f.write(text)
@@ -644,9 +649,9 @@ class Pick(unittest.TestCase):
                 self.take('w:py', 0, 'u', 1.0), self.take('w:py', 1, 'pu', 0.5)]
         with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
             rc.pick(report, rows, out)
-            chosen = {e['key']: e for e in json.load(open(os.path.join(out, 'report.json'), encoding='utf-8'))}
-            held = json.load(open(os.path.join(out, 'held.json'), encoding='utf-8'))
-            clips = open(os.path.join(out, 'tp-sound-g1.js'), encoding='utf-8').read()
+            chosen = {e['key']: e for e in read_json(os.path.join(out, 'report.json'))}
+            held = read_json(os.path.join(out, 'held.json'))
+            clips = read(os.path.join(out, 'tp-sound-g1.js'))
         self.assertEqual(held, ['w:py'])
         # the take that passes is installed, and the page is told so (not «excluded»: «En la app»)
         self.assertIn('c["w:po"] = { b: "w:po#1", ms: 500, kind: "synthetic" };', clips)
@@ -671,9 +676,9 @@ class Pick(unittest.TestCase):
                 self.take('w:ovetã 2', 1, 'oveã', 0.2, bad=[], ok=True, nasal_min=0.34)]
         with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
             rc.pick(report, rows, out)
-            chosen = {e['key']: e for e in json.load(open(os.path.join(out, 'report.json'), encoding='utf-8'))}
-            held = json.load(open(os.path.join(out, 'held.json'), encoding='utf-8'))
-            clips = open(os.path.join(out, 'tp-sound-g1.js'), encoding='utf-8').read()
+            chosen = {e['key']: e for e in read_json(os.path.join(out, 'report.json'))}
+            held = read_json(os.path.join(out, 'held.json'))
+            clips = read(os.path.join(out, 'tp-sound-g1.js'))
         self.assertEqual(held, ['w:ovetã'])
         self.assertNotIn('"w:ovetã"', clips)
         self.assertIs(chosen['w:ovetã']['excluded'], True)
@@ -694,9 +699,9 @@ class Pick(unittest.TestCase):
                 self.take('w:c', 0, "mborevi ha marakaja ho'u mbeju", 0.04, bad=[], ok=True, why=[])]
         with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
             rc.pick([report('w:a', True), report('w:b', True), report('w:c', False)], rows, out)
-            chosen = {e['key']: e for e in json.load(open(os.path.join(out, 'report.json'), encoding='utf-8'))}
-            held = json.load(open(os.path.join(out, 'held.json'), encoding='utf-8'))
-            clips = open(os.path.join(out, 'tp-sound-g2.js'), encoding='utf-8').read()
+            chosen = {e['key']: e for e in read_json(os.path.join(out, 'report.json'))}
+            held = read_json(os.path.join(out, 'held.json'))
+            clips = read(os.path.join(out, 'tp-sound-g2.js'))
         self.assertEqual(held, ['w:a'])
         self.assertIs(chosen['w:a']['excluded'], True)
         self.assertIn('c["w:b"] = { b: "w:b#1"', clips)
@@ -1234,13 +1239,13 @@ class Marks(unittest.TestCase):
         return os.path.join(self.project, f'tp-sound-{g}.js')
 
     def voiced(self):
-        src = open(os.path.join(self.project, 'tp-sound.js'), encoding='utf-8').read()
+        src = read(os.path.join(self.project, 'tp-sound.js'))
         return json.loads(re.search(r'^window\.__tpVoiced = window\.__tpVoiced \|\| (.*);$', src, re.M).group(1))
 
     def files(self):
         out = {}
         for g in self.clips:
-            src = open(self.sound(g), encoding='utf-8').read()
+            src = read(self.sound(g))
             out[g] = dict(re.findall(r'^  c\[(".*?")\] = \{ b: "(.*)", ms: \d+', src, re.M))
             out[g] = {json.loads(k): v for k, v in out[g].items()}
             out[g + ' header'] = re.search(r'\((\w+)\), (\d+) clips', src).group(2)
@@ -1609,7 +1614,7 @@ class AsRun(unittest.TestCase):
                  'lost_nasal': False, 'nasal_min': None, 'ms': 658, 'b64': 'S0FJ'}]
         with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
             rc.pick([entry], rows, out)
-            clips = open(os.path.join(out, 'tp-sound-g1.js'), encoding='utf-8').read()
+            clips = read(os.path.join(out, 'tp-sound-g1.js'))
             chosen = read_json(os.path.join(out, 'report.json'))[0]
         self.assertIn('c["w:ka\'i"] = { b: "S0FJ", ms: 658, kind: "synthetic" };', clips)
         self.assertEqual((chosen['takes'], chosen['made'], chosen['exact']), (7, entry['made'], True))

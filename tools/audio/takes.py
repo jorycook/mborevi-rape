@@ -346,7 +346,8 @@ def main():
                 print(f"{key} take {t}: rate {row['rate']:.4f}{' pause' if row['pause'] else ''} ({row['ms']} ms) {fmt(row)}"
                       f"{'  CANDIDATE' if candidate(row) else ''}", flush=True)
     for f in a.rows:
-        rows += [r for r in map(json.loads, open(f, encoding='utf-8')) if r.get('b64') and r.get('key', key) == key]
+        with open(f, encoding='utf-8') as src:
+            rows += [r for r in map(json.loads, src) if r.get('b64') and r.get('key', key) == key]
     if a.pick:
         pick(a, ear, item, rows)
 
@@ -379,7 +380,8 @@ def pick(a, ear, item, rows):
         print('install nothing: no firm candidate reaches the bar')
         return
     os.makedirs(a.pick, exist_ok=True)
-    json.dump([as_run(item, best)], open(os.path.join(a.pick, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    with open(os.path.join(a.pick, 'report.json'), 'w', encoding='utf-8') as f:
+        json.dump([as_run(item, best)], f, ensure_ascii=False, indent=1)
     print(f"install: {source(best)}, least {best['least']:+.2f} -> {os.path.join(a.pick, 'report.json')}")
 
 

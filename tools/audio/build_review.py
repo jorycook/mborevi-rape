@@ -13,8 +13,10 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from review import key_id, reconcile  # noqa: E402
 
-report = json.load(open(sys.argv[1], encoding='utf-8'))
-inv = json.load(open(sys.argv[2], encoding='utf-8'))
+with open(sys.argv[1], encoding='utf-8') as fh:
+    report = json.load(fh)
+with open(sys.argv[2], encoding='utf-8') as fh:
+    inv = json.load(fh)
 path = sys.argv[3]
 gloss = {(x['grade'], x['key']): x for x in inv}
 ORDER = ['pre', 'g1', 'g2', 'ui']
@@ -28,8 +30,12 @@ for r in sorted(report, key=lambda r: ORDER.index(r['grade'])):
                 'es': item.get('es', ''), 'heard': r['heard'], 'cer': r['cer'],
                 'status': 'held' if r.get('excluded') else 'app', 'why': r.get('why', []), 'ms': r.get('ms', 0), 'b64': r['b64']})
 out.sort(key=lambda c: c['status'] != 'held')   # stable: the held clips first, each group in the lessons' order
-old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else []
+old = []
+if os.path.exists(path):
+    with open(path, encoding='utf-8') as fh:
+        old = json.load(fh)
 out = reconcile(old, out)
-json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False)
+with open(path, 'w', encoding='utf-8') as fh:
+    json.dump(out, fh, ensure_ascii=False)
 print(len(out), 'clips;', sum(1 for x in out if x['status'] == 'held'), 'held;', sum(1 for x in out if x['status'] == 'alt'),
       'kept beside the clip that replaced them;', round(len(json.dumps(out)) / 1e6, 2), 'MB')

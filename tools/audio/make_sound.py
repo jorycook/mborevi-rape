@@ -327,7 +327,8 @@ def decode_mp3(data, sr):
     import numpy as np
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, 'a.mp3')
-        open(p, 'wb').write(data)
+        with open(p, 'wb') as f:
+            f.write(data)
         raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', p, '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'],
                              capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).copy()
@@ -362,7 +363,8 @@ def mp3(w, sr, kbps=32):
         wavfile.write(os.path.join(d, 'a.wav'), sr, (np.clip(w, -1, 1) * 32767).astype(np.int16))
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', os.path.join(d, 'a.wav'), '-ac', '1', '-ar', str(sr),
                         '-codec:a', 'libmp3lame', '-b:a', f'{kbps}k', os.path.join(d, 'a.mp3')], check=True)
-        return open(os.path.join(d, 'a.mp3'), 'rb').read()
+        with open(os.path.join(d, 'a.mp3'), 'rb') as f:
+            return f.read()
 
 
 def threads():
@@ -426,7 +428,8 @@ def main():
     from transformers import Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor, Wav2Vec2CTCTokenizer, Wav2Vec2Processor
 
     args = options()
-    inv = json.load(open(args.inventory))
+    with open(args.inventory) as f:
+        inv = json.load(f)
     OUT = args.out
     os.makedirs(OUT, exist_ok=True)
 
@@ -489,8 +492,10 @@ def main():
         for key, b64, ms in clips:
             lines.append(f'  c[{json.dumps(key, ensure_ascii=False)}] = {{ b: "{b64}", ms: {ms}, kind: "synthetic" }};')
         lines.append('})();')
-        open(os.path.join(OUT, f'tp-sound-{g}.js'), 'w').write('\n'.join(lines) + '\n')
-    json.dump(report, open(os.path.join(OUT, 'report.json'), 'w'), ensure_ascii=False, indent=1)
+        with open(os.path.join(OUT, f'tp-sound-{g}.js'), 'w') as f:
+            f.write('\n'.join(lines) + '\n')
+    with open(os.path.join(OUT, 'report.json'), 'w') as f:
+        json.dump(report, f, ensure_ascii=False, indent=1)
     print('files:', {g: len(c) for g, c in files.items()})
 
 
