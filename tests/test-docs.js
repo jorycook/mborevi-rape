@@ -32,19 +32,21 @@
    it, or, when there is none, the one it quotes before the first change: «heard «sa'yju» exactly with …») is the one
    «firm_heard» gives, and it quotes no form but the word and the entry's rivals (its margins' and «pre»'s). And the
    page says after the clip's gloss what the record's «page_note» says, word for word (merge_review.py --note: «toma
-   nueva», a cut «recortada de la frase «…»», the phrase its «made» says it is cut from, «(la de antes está debajo)» for
-   one clip replaced, «(las de antes están debajo)» for more, which are then the entries right under it, the latest
-   first); a clip a listener let in has its gloss alone. The margins an entry's prose gives in the forms below are its
-   data's: «the largest smallest margin (+X)» in «made», the least of its «margins» and «pre»; in «found» (the clip it
-   replaced), «over «rival» +X» or «beat «rival» by +X», that rival's margin in «before», and «its smallest margin +X»,
-   the least of those. The held clips' record accounts for exactly the 33 keys the listening page held on 2026-12-13
-   (HELD): each is a clip of «voice», whose held take it replaced keeps the marks on it (each under that take's id), or
-   a key of «still_held», still held on the page under the id the record gives and in no sound file, with what was
-   searched, its best take, why none was installed and the marks on its held take (each under its id); the eleven held
-   takes a listener marked «Suena mal» on 2026-12-03 (MARKED_BAD) have that one mark each, the others none. The page
-   shows, of a key still held, at most one alternate: the one the record names (a take heard exactly, key#nueva), which
-   says after the gloss why it is not in the app, as its best take is: «no es firme», or «su margen es menor de +2». The
-   counts in unit 6's entries' «role» are held by tests/test-roles.js. Fails (exit code 1) on any problem. */
+   nueva», a cut «recortada de la frase «…»», the phrase its «made» says it is cut from, a cut from the key's own take
+   «recortada de una toma suya, sin el sonido que la voz agregó al comienzo» (or «al final», or both, as its «made»
+   gives the cut's start and end), «(la de antes está debajo)» for one clip replaced, «(las de antes están debajo)» for
+   more, which are then the entries right under it, the latest first); a clip a listener let in has its gloss alone. The
+   margins an entry's prose gives in the forms below are its data's: «the largest smallest margin (+X)» in «made», the
+   least of its «margins» and «pre»; in «found» (the clip it replaced), «over «rival» +X» or «beat «rival» by +X», that
+   rival's margin in «before», and «its smallest margin +X», the least of those. The held clips' record accounts for
+   exactly the 33 keys the listening page held on 2026-12-13 (HELD): each is a clip of «voice», whose held take it
+   replaced keeps the marks on it (each under that take's id), or a key of «still_held», still held on the page under
+   the id the record gives and in no sound file, with what was searched, its best take, why none was installed and the
+   marks on its held take (each under its id); the eleven held takes a listener marked «Suena mal» on 2026-12-03
+   (MARKED_BAD) have that one mark each, the others none. The page shows, of a key still held, at most one alternate:
+   the one the record names (a take heard exactly, key#nueva), which says after the gloss why it is not in the app, as
+   its best take is: «no es firme», or «su margen es menor de +2». The counts in unit 6's entries' «role» are held by
+   tests/test-roles.js. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
@@ -98,7 +100,7 @@ const RECORDS = [
   { file: 'docs/held-voice-check.json', what: 'a held clip replaced on 2026-12-13', held: HELD, marked: MARKED_BAD,
     /* the held keys whose new clip, made by the re-take rule, is in the app */
     INSTALLED: ['w:jagua', 'w:vaka', 'w:kavaju', 'w:pira', 'w:kururu', 'w:jasy', 'w:akã', 'w:tesa', 'w:irũ', 'w:pa', "w:ñe'ẽ",
-      'w:pytũ', "w:so'o", "w:ka'aru", 'w:ñandu pysã', 'w:tatu', 'w:guasu', 'w:chipa', 'w:kamby', 'w:héẽ, ikatu'],
+      'w:pytũ', "w:so'o", "w:ka'aru", 'w:ñandu pysã', 'w:tatu', 'w:guasu', 'w:chipa', 'w:kamby', 'w:héẽ, ikatu', 'w:che akã'],
     /* a held take a new clip replaced (review.py's WAS['held']) */
     was: () => 'la toma retenida de antes' },
 ];
@@ -263,6 +265,15 @@ RECORDS.forEach((R) => {
       const made = String(v.made || ''), cut = /recortada de la frase «([^»]+)»/.exec(v.page_note);
       if (cut && made.indexOf('of «' + cut[1] + '»') < 0) bad(at + ': its page note says it is cut from «' + cut[1] + '», and its «made» does not');
       if (!cut && /^Cut from a (?:carrier )?phrase|(?:^|[Tt]he clip is )[Cc]ut from take \d+ of «/.test(made)) bad(at + ': its «made» says it is cut from a phrase, and its page note does not');
+      /* a cut from the key's own take, where the voice said something before or after it: the note says so, and where
+         the cut left it out, as the «from» and «to» of its «made» (at the start, at the end, or both) */
+      const own = /[Cc]ut from its own take \d+ \([^)]*\), (from [\d.]+ ms)?(?:, )?(to [\d.]+ ms)?/.exec(made);
+      const ownNote = /recortada de una toma suya, sin (?:el sonido|los sonidos) que la voz agregó (al comienzo y al final|al comienzo|al final) /.exec(v.page_note);
+      if (!!own !== !!ownNote) bad(at + ': its «made» says it is ' + (own ? '' : 'not ') + 'cut from its own take, and its page note ' + (ownNote ? 'says it is' : 'does not'));
+      else if (own) {
+        const want = own[1] && own[2] ? 'al comienzo y al final' : own[1] ? 'al comienzo' : own[2] ? 'al final' : null;
+        if (ownNote[1] !== want) bad(at + ': its page note says the voice\'s sound was left out «' + ownNote[1] + '», and its «made» cut it ' + (want ? '«' + want + '»' : 'nowhere'));
+      }
       const one = /\(la de antes está debajo\)/.test(v.page_note), more = /\(las de antes están debajo\)/.test(v.page_note);
       if ((one && replaced.length !== 1) || (more && replaced.length < 2)) bad(at + ': its page note says «' + (one ? 'la de antes' : 'las de antes') + '», and it replaced ' + replaced.length);
       /* «debajo»: the clips it replaced are the entries right under the app's, the latest first */

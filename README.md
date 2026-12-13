@@ -73,7 +73,7 @@ still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
   and the letter game choose among the words that have one (`window.__tpVoiced`, written from the clip files by
   `tools/audio/voiced.js`), and a dialogue by ear keeps only its lines that have one. Where fewer than two of a night's
   lines can be heard by ear (clips held: for now «Japurahéi» and «Okẽ ha ovetã»), the speaking game says those, then
-  words that can be heard, up to three lines: first those with one of tonight's pictures («Che resa» and «Che po» on
+  words that can be heard, up to three lines: first those with one of tonight's pictures («Che akã» and «Che resa» on
   «Japurahéi»), then words of the nights already played, the latest first (aranduka and haiha on «Okẽ ha ovetã»),
   never two of the same text or picture, and never a word met only on a later night but for its picture (the unit's
   words only on a grade's very first night, where nothing met before can be heard). The speaking, building and letter
@@ -353,19 +353,19 @@ Both are private until you share them from claude.ai.
 | 2.º grado | 6 | All nights written (4 «Pundie», the letters; 5 «Moõpa?», instructions and places; 6 «Purahéi ha kũjererã», songs, rhymes and tongue twisters, whose Guarani was settled by drafting it and checking it string by string, as `docs/g2-unit6-check.json` records: not a Guarani speaker's approval, and what is still open is in [MEC.md](MEC.md)) |
 | 3.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
-There are 171 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
+There are 172 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
 app had was heard again from its MP3 with the stricter check of [Making the voice clips](#making-the-voice-clips), and
 those that failed it were made again or held. On 2026-12-13 the listening page held 33 clips back, and each was made
-again by the re-take rule: 20 new clips entered the app (`docs/held-voice-check.json`), and 13 are still held back until
+again by the re-take rule: 21 new clips entered the app (`docs/held-voice-check.json`), and 12 are still held back until
 a person approves one on the listening page, whose marks decide what enters the app: Preescolar's «Che tĩ», which the
 check had held (the recognizer still hears it «chete»), is in the app because a listener approved it there. The
-listening page (`voces/`) has 236 clips: the 171, the 13 held, and 52 alternates that are not in the app, for a listener
+listening page (`voces/`) has 237 clips: the 172, the 12 held, and 53 alternates that are not in the app, for a listener
 to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*, the
 clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again, the
-two Jajotopáta had and the two avati had, another take of avati, the 20 held takes the new clips replaced, and a new
+two Jajotopáta had and the two avati had, another take of avati, the 21 held takes the new clips replaced, and a new
 take of five keys still held, heard right but not firm). Each grade loads only its own sound file, so a clip is in the
-file of every grade whose nights ask for it: Preescolar's has 49 clips, 1.º grado's 87 and 2.º grado's 91, and
-Mborevi'i's 7 lines that every grade plays are in a file every grade loads (`tp-sound-ui.js`): 234 in all, 171
+file of every grade whose nights ask for it: Preescolar's has 50 clips, 1.º grado's 88 and 2.º grado's 91, and
+Mborevi'i's 7 lines that every grade plays are in a file every grade loads (`tp-sound-ui.js`): 236 in all, 172
 different. Twelve of 2.º grado's were made for unit 6 once its Guarani was settled, each passing the check from its MP3:
 its new word purahéi, the nine different lines of its three texts and the big star's two questions about them. Seven are
 words of Preescolar and 1.º grado that unit 6 uses again, copied from their files: panambi, nambi, Maitei, mbyja and
@@ -734,14 +734,20 @@ margin as «the largest smallest margin (+X)» in `made`, X is the least of its 
 or «beat «rival» by +X» in `found` (the clip it replaced), X is that rival's margin in `before`, and «its smallest
 margin +X» there is the least of those (the margins themselves are the recognizer's, which `takes.py --installed`
 measures again). It holds `docs/held-voice-check.json`, the record of the held clips round of 2026-12-13, the same way:
-each of the 20 held keys whose new clip is in the app must have its entry, whose clip is in every sound file that has
+each of the 21 held keys whose new clip is in the app must have its entry, whose clip is in every sound file that has
 the key and is the app's entry on the page, with its audio's id, and whose `before`, the held take it replaced, is the
 page's `key#antes` entry with that take's id and audio, saying after the gloss «la toma retenida de antes», with the
-held take's `why` and the marks made on it (each under that id). The record must account for exactly the 33 keys the
-page held that day: each is in its «voice» or in its «still_held», where a key is still held on the page, under the id
-the record gives, and in no sound file, with what was searched, its best take and why none was installed; and an
-alternate the page shows for such a key is that entry (`key#nueva`), heard as the record says and saying after the gloss
-why it is not in the app («no es firme», or «su margen es menor de +2», as its best take is).
+held take's `why` and the marks made on it (each under that id); the eleven held takes a listener marked «Suena mal» on
+2026-12-03 have that one mark each, the others none. For both records, a clip an entry replaced is heard, and is as
+long, as the page's entry for it says, and an entry is as long as the sound files' clip; a page note that says the old
+clip is below («la de antes está debajo», «las de antes están debajo») has the clips it replaced right under the new
+one, the latest first; and a clip cut from one of its own takes says so in its note («recortada de una toma suya»), and
+where the voice's sound was left out (al comienzo, al final), as its `made` gives the cut's start and end. The record
+must account for exactly the 33 keys the page held that day: each is in its «voice» or in its «still_held», where a key
+is still held on the page, under the id the record gives, and in no sound file, with what was searched, its best take
+and why none was installed; and the page shows at most one alternate for such a key, the one its record names
+(`key#nueva`), heard as the record says and saying after the gloss why it is not in the app («no es firme», or «su
+margen es menor de +2», as its best take is).
 
 ```bash
 node tests/test-roles.js
@@ -1015,12 +1021,12 @@ re-take has since replaced: its entry, the same take under the same id, is now t
 another key, is reported as not found. Then run `node tests/test-engine.js --write`, so that `tests/unvoiced.json` lists
 the silent words as they now are, and `node tests/test-bigstar.js --write`, since a word that can now be heard changes
 what the big star asks by ear. The marks of 2026-12-03 were all on held clips: eleven «Suena mal», which stayed held,
-and «Suena bien» on Preescolar's «Che tĩ», which entered the app; its night («Che akã») now has two words that can be
-heard, and plays the listening game again. On 2026-12-13 the re-take rule gave eight of the eleven keys marked «Suena
-mal» new clips (jagua, vaka, kavaju, pira, kururu, jasy, akã and tesa): each mark stays with the take it was made on,
-now the alternate `key#antes` under the same id, which `marks.py` reports and leaves as it is; «Che akã», «Che juru»
-and the story's page 5 are still held. Exported with the page's ids, the twelve marks leave `marks.py --check` nothing
-to apply.
+and «Suena bien» on Preescolar's «Che tĩ», which entered the app; its night («Che akã») then had two words that can be
+heard, and plays the listening game again (since 2026-12-13 all three). On 2026-12-13 the re-take rule gave nine of the
+eleven keys marked «Suena mal» new clips (jagua, vaka, kavaju, pira, kururu, jasy, akã, tesa and «Che akã»): each mark
+stays with the take it was made on, now the alternate `key#antes` under the same id, which `marks.py` reports and
+leaves as it is; «Che juru» and the story's page 5 are still held. Exported with the page's ids, the twelve marks
+leave `marks.py --check` nothing to apply.
 
 ```bash
 python3 tools/audio/marks.py path/to/marks --apply
@@ -1041,8 +1047,8 @@ own id. After the gloss, the page says which clips the app had before: one, «la
 age, «la primera toma que tuvo la app» (the oldest, the lowest of them on the page), «la segunda…», up to «la décima»,
 then «la toma 11.ª que tuvo la app»; a take listed among a key's alternates that the app had (sa'yju's take 3) says so
 after its own words, and holds the id the clip had in the app. A held take a new clip replaces keeps its id the same
-way, as `key#antes`, and says after the gloss «la toma retenida de antes» (`review.WAS['held']`): the 20 held takes the
-held clips round replaced on 2026-12-13 (`w:jagua#antes`, `w:kavaju#antes`, …), eight of them with a listener's
+way, as `key#antes`, and says after the gloss «la toma retenida de antes» (`review.WAS['held']`): the 21 held takes the
+held clips round replaced on 2026-12-13 (`w:jagua#antes`, `w:kavaju#antes`, …), nine of them with a listener's
 «Suena mal». A new clip stays in the grade the page lists its key in.
 
 For a new unit, voice only its own words and phrases, then add them without touching the clips already made. A
@@ -1107,7 +1113,7 @@ the takes of its first re-take run, the clip the app had before among them as ta
 clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and «Oĩ peteĩ ype,» had before (`w:apyka#antes`, …), the two
 Jajotopáta had (`w:jajotopáta#antes2`, the first fix round's clip, and `w:jajotopáta#antes`), the two avati had
 (`w:avati#antes2`, the cut that was its first new clip, and `w:avati#antes`) and avati's whole take 6 (`w:avati#6`);
-after the held clips round's new clips, the 20 held takes they replaced (`w:jagua#antes`, …, «la toma retenida de
+after the held clips round's new clips, the 21 held takes they replaced (`w:jagua#antes`, …, «la toma retenida de
 antes»); and, right after the held clips, a new take of five keys still held, heard exactly but not firm (`w:okẽ#nueva`,
 `w:narã#nueva`, `w:ovetã#nueva`, `w:héẽ, roipytyvõta#nueva` and `w:jagua oĩ tupa ykére#nueva`, «toma nueva, no está en
 la app: no es firme»: `merge_review.py --alt --tag nueva`). A run's clip that replaces the app's puts the old one there
@@ -1118,7 +1124,9 @@ a key the app does not have (an alternate line) keeps its key. `--note` adds Spa
 «toma nueva (la de antes está debajo)», «(las de antes están debajo)» when it replaced more than one, and a clip cut
 from a phrase «toma nueva, recortada de la frase «…»» (avati's «avati ha kumanda», mbarakaja's «Ko'ã mbarakaja», mbyja's
 «mbyja ha jasy», ryguasu's «ryguasu ha guyra», and fifteen of the held clips round's, kavaju's «che kavaju» among them;
-sa'yju's «toma recortada de la frase «mbyja sa'yju»»), as `docs/g2-unit6-check.json` and `docs/held-voice-check.json`
+sa'yju's «toma recortada de la frase «mbyja sa'yju»»), a clip cut from one of its own takes «toma nueva, recortada de
+una toma suya, sin el sonido que la voz agregó al comienzo» (or «al final», or both: three of the held clips round's,
+«Che akã», «Ñandu Pysã» and pa), as `docs/g2-unit6-check.json` and `docs/held-voice-check.json`
 give each in its `page_note`. A run that brings the same audio again without `--note` keeps the note; with one, the new
 note replaces it. `merge_review.py` keeps the alternates as it keeps every entry, beside their key; `build_review.py`,
 which writes the page from a report, does not, so a page made again from scratch with it would lose them.
@@ -1178,7 +1186,7 @@ last word: `inventory.js` and `unit_keys.js` give it to the text's rhymes and to
 names its wrong cards aloud too, so `inventory.js` gives the same end to every word `C.rhymeFoils` can deal beside a
 heard pair, on any night or big star: for each ordered pair and each picture, the cards it deals with every other
 picture set aside (a deal can only set pictures aside, so the list holds whatever a game's rounds set aside); for 2.º
-grado's unit 6, 22 words. The game deals only words that have a clip, so the deal looks ahead: it runs as if every key
+grado's unit 6, 31 words. The game deals only words that have a clip, so the deal looks ahead: it runs as if every key
 the lessons ask for had one, and a held word it would deal once voiced has its end already, which its re-take is made
 and judged with (one today, narã: of the ten held so on 2026-12-13, jagua, kavaju, kururu, jasy, so'o, tatu, guasu,
 chipa and kamby got their clips that day, made and judged with it; 83 of the inventory's 251 items, 48 keys, have an
@@ -1244,16 +1252,20 @@ end is now firm, the smallest margin óga's +2.28.
 On 2026-12-13 the rule made every held key again (the held clips round, `docs/held-voice-check.json`): of the 33 clips
 the listening page held back, takes 1 to 96 of each key's schedule and, for the 25 single words, cuts of takes 1 to 24
 of carrier phrases, then takes 97 to 192 of each key with no candidate at +2, all with two threads; a key with no end in
-the inventory (23 of them) was measured with its text's last word as its end. 20 keys reached the bar of +2 (a held key
-has no installed clip to beat): 15 cuts and 5 takes, the thinnest irũ's (+2.04, cut from «che irũ») and vaka's (+2.28).
+the inventory (23 of them) was measured with its text's last word as its end. Then each of those 5568 takes was heard
+again from its wave, and where a key was heard there with a sound before or after it, it was cut out of its own take
+(`cut.py`, `{"own": true}`). 21 keys reached the bar of +2 (a held key has no installed clip to beat): 15 cuts from
+carrier phrases, 3 cuts from the keys' own takes («Che akã», which no take had given, and «Ñandu Pysã» and pa, whose
+own takes' cuts beat their best takes) and 3 takes, the thinnest irũ's (+2.04, cut from «che irũ») and vaka's (+2.28).
 Each was heard again by `recheck.py --run --pick`, added to the sound file of every grade whose nights ask for its key
 (`merge_clips.py`, `copy_clips.py`) and put on the listening page by `merge_review.py`, the held take right under it as
 `key#antes`, and each is made again byte for byte by `takes.py` or `cut.py` from what its entry gives (`takes.py`
 refuses a key with no end that a sound file has a clip of, so for such a key it is run with `--project` naming sound
-files without it). 13 keys stay held: none of their takes and cuts was heard exactly, or, for okẽ, narã, ovetã, «Héẽ,
+files without it). 12 keys stay held: none of their takes and cuts was heard exactly, or, for okẽ, narã, ovetã, «Héẽ,
 roipytyvõta.» and «Jagua oĩ tupa ykére», the ones that were are not firm, and each of these five has its best such take
-on the page as an alternate, `key#nueva`, for a listener to compare. `test-docs.js` holds the record as it holds unit
-6's, and holds it to account for all 33 keys.
+on the page as an alternate, `key#nueva`, for a listener to compare. Story page 3 can never be heard right with this
+voice: it has no sign for the tilde of g̃, so «… hag̃ua.» reaches it as «… hagua.», and every take says it oral.
+`test-docs.js` holds the record as it holds unit 6's, and holds it to account for all 33 keys.
 
 ```bash
 tools/venv/bin/python tools/audio/takes.py --installed tools/audio/out-takes/installed.json
