@@ -59,9 +59,6 @@ play('L1', 'g1', 'g1u04n3', 'build');
 play('BI', 'g1', 'g1u06n2', 'build');
 play('L2', 'g1', 'g1u01n1', 'say');
 play('L2', 'g1', 'g1u03n1', 'say');
-/* by ear, a night with one word heard (the others held): that word, then words heard with the night's pictures or met
-   on the nights before */
-play('L2', 'g1', 'g1u04n1', 'say');
 play('L2', 'g1', 'g1u08n3', 'story');
 /* the puso night by ear has one word heard: the same picture twice; read, a picture and its word */
 play('L2', 'g1', 'g1u02n3', 'pairs', oralPairs);
@@ -69,6 +66,9 @@ play('L1', 'g1', 'g1u02n3', 'pairs', oralPairs);
 play('L2', 'g2', 'g2u01n1', 'pick');
 play('L2', 'pre', 'preu01n1', 'pick');
 play('L2', 'pre', 'preu02n2', 'pairs', oralPairs);
+/* by ear, a night with one of tonight's lines heard (its song has one line): that line, then words heard with the
+   night's pictures */
+play('L2', 'pre', 'preu02n3', 'say');
 play('L2', 'pre', 'preu06n3', 'story');
 /* the story's pictures put in order, after the story: by ear (Preescolar), and on a night read (1.º grado, Guarani at
    home) */

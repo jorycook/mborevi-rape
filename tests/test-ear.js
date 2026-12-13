@@ -364,6 +364,50 @@ let firsts = 0;
   if (!firsts) problems.push('Say\'s fallback to the unit\'s words: no grade\'s first night heard by ear to try it on');
 }
 
+/* Say's fallback to the words of the nights already played, tried on «Okẽ ha ovetã» by ear with okẽ and ovetã taken
+   out of the index (simulated, so that it is tried whichever of them has a clip): Say says the one line of tonight's
+   heard, then words of the nights already played, by the rule above (sayRule): at least one, each a word of a night
+   before tonight with none of tonight's pictures, and those the words that can be heard of the nights before, the
+   latest night's first, each text and picture once */
+let earlier = 0;
+{
+  const was = window.__tpVoiced, thinWas = thin;
+  const s = C.session('g1u05n3');
+  const fewer = Object.assign({}, was);
+  ['okẽ', 'ovetã'].forEach((gn) => { delete fewer['w:' + C.fold(gn)]; });
+  window.__tpVoiced = fewer;
+  window.__tpSalt = '';
+  const nights = C.sessions(s.grade).filter((x) => x.kind === 'night');
+  const at = C.sessions(s.grade).findIndex((x) => x.id === s.id);
+  const played = nights.slice(0, nights.findIndex((x) => x.id === s.id));
+  const before = new Set();
+  played.forEach((x) => ((x.data && x.data.words) || []).forEach((w) => before.add(C.fold(C.word(w).gn))));
+  const pics = new Set(((s.data && s.data.words) || []).map((w) => C.word(w).picKey));
+  const picOf = new Map();
+  nights.forEach((x) => ((x.data && x.data.words) || []).forEach((w) => { const W = C.word(w); picOf.set(C.fold(W.gn), W.picKey); }));
+  for (const track of ['L1', 'L2', 'BI']) {
+    if (!C.isOral(s, track)) continue;
+    const app = C.view(Object.assign(C.sample(s.grade, track, at), { cur: s.id, game: 'say' }));
+    const n = thin;
+    sayRule(app, s, track);
+    if (thin === n) { problems.push(s.id + ' ' + track + ': with okẽ and ovetã taken out, Say by ear does not have fewer than two of tonight\'s lines heard'); continue; }
+    const lines = new B.Say({ app, act }).linesOf(s, true).map((x) => C.fold(x.gn));
+    const isMet = (t) => before.has(t) && !pics.has(picOf.get(t));
+    const met = lines.filter(isMet);
+    const want = [], texts = new Set(lines.filter((t) => !isMet(t))), seen = new Set();
+    played.slice().reverse().forEach((x) => ((x.data && x.data.words) || []).forEach((w) => {
+      const W = C.word(w), t = C.fold(W.gn);
+      if (want.length < met.length && heard(W.gn) && !pics.has(W.picKey) && !texts.has(t) && !seen.has(W.picKey)) { want.push(t); texts.add(t); seen.add(W.picKey); }
+    }));
+    if (!met.length) problems.push(s.id + ' ' + track + ': with okẽ and ovetã taken out, Say by ear says no word of a night before (' + lines.join(' | ') + ')');
+    else if (met.join('|') !== want.join('|')) problems.push(s.id + ' ' + track + ': with okẽ and ovetã taken out, Say by ear says ' + met.join(', ') + ' from the nights before, not ' + want.join(', ') + ' (the latest night\'s first)');
+    else earlier++;
+  }
+  window.__tpVoiced = was;
+  thin = thinWas;
+  if (!earlier) problems.push('Say\'s fallback to the words of the nights already played: not tried on any track');
+}
+
 /* Say on a slow line: while a line's clip is on its way, «Upéi» waits (it does not work at first and then stop while
    the late clip plays); once the line has been asked for and shows written, it works, and keeps working when the clip
    comes after all */
@@ -925,6 +969,6 @@ let foilRounds = 0;
   if (!back) problems.push('the rhyme game: no wrong card came back in a later round over 1500 plays: more is set aside than the cues, the right words and the pictures of two names');
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + earlier + ' nights and tracks by ear with one of tonight\'s lines heard (simulated), Say on words of the nights before; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

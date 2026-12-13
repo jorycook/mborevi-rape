@@ -405,6 +405,7 @@ docs/
   screens/        screenshots of the app as it was on 18 November 2026 (older than the app: 1.º grado had 7 units)
   mec-check.json  claim-by-claim check against the Priorización curricular 2021
   guarani-audit.json  review of every Guarani string in the app
+  games-guarani-check.json  the same for the Guarani the two new games added (their titles and the yes/no game's «No»)
   unit5-check.json  how the Guarani of 1.º grado's unit «Ikatúpa?» (unit 5 then, unit 6 now) was drafted and checked
   g2-unit3-check.json  the same for 2.º grado, unit 3 («Aikotevẽ»)
   g2-unit4-check.json  the same for 2.º grado, unit 4 («Pundie»: the letters, the tilde and the nasal mark)
@@ -414,6 +415,8 @@ docs/
   g2-unit6-check.json  the same for 2.º grado, unit 6 («Purahéi ha kũjererã»: songs, rhymes and tongue twisters),
                     with the re-checks of what was changed and, dated, the voice clips made or replaced since, and
                     one a listener let into the app («voice»)
+  held-voice-check.json  the held clips round of 2026-12-13: how each of the 33 keys the listening page held back was
+                    made again («rule», «search»), the clips installed («voice») and the keys still held, with why
 ```
 
 ## Tests
