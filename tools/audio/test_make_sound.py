@@ -757,6 +757,16 @@ class Asked(unittest.TestCase):
 # the words the rhyme game deals as wrong cards on the project as it is, on every night with rhyme pairs: its rounds on
 # every track (whatever its rounds set aside), the big star's rhyme question, and rhymeFoils itself for each ordered
 # pair, one card or two, with pictures set aside at random (a deal can only set pictures aside: those shown before)
+# inventory.js with some keys taken out of the voice index, as if they had no clip: node -e UNVOICED inventory.js KEYS
+# (the voice index loaded first, so that inventory.js finds it loaded, without them)
+UNVOICED = r'''
+global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
+const inv = process.argv[1];
+require(require('path').resolve(inv, '..', '..', '..', 'project', 'tp-sound.js'));
+JSON.parse(process.argv[2]).forEach((k) => { if (!window.__tpVoiced[k]) throw new Error(k + ': not voiced'); delete window.__tpVoiced[k]; });
+require(inv);
+'''
+
 DEAL = r'''
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 const STORE = {};
@@ -810,14 +820,16 @@ class WrongCards(unittest.TestCase):
     # had a clip: the deal looks ahead, so each has its end already (in every grade that lists it), and its re-take is
     # made and judged with it (ten until 2026-12-13, narã alone until the held clips round's fifth pass, none since)
     LOOKAHEAD = []
-    # the last word the deal looked ahead to: taken out of the sound files (as it was until the fifth pass), it is a held
-    # word with its end again, and recheck.py --retake makes it again with that end
+    # the last word the deal looked ahead to: taken out of the voice index (no clip, as until the fifth pass), it keeps
+    # its end, since the deal looks ahead (the inventory is the same, whichever keys have a clip), and recheck.py
+    # --retake makes it again with that end
     LOOKED_AHEAD = ['w:narã']
 
     @classmethod
     def setUpClass(cls):
         node = lambda *a: subprocess.run(['node', *a], capture_output=True, check=True, text=True).stdout
         cls.inventory = json.loads(node(os.path.join(HERE, 'inventory.js')))
+        cls.held = json.loads(node('-e', UNVOICED, os.path.join(HERE, 'inventory.js'), json.dumps(cls.LOOKED_AHEAD)))
         with tempfile.TemporaryDirectory() as d:
             write(os.path.join(d, 'deal.js'), DEAL)
             cls.nights = json.loads(node(os.path.join(d, 'deal.js'), os.path.join(HERE, '..', '..', 'project')))
@@ -876,13 +888,21 @@ class WrongCards(unittest.TestCase):
         items = {x['key']: x for x in rc.retake(rows, rc.index(self.inventory))}
         for k in self.LOOKAHEAD:
             self.assertEqual(items[k].get('end'), last_word(items[k]['text']), k)
-        # the word the deal looked ahead to last has its clip now; taken out of the sound files, it is held with its end
+        # the word the deal looked ahead to last has its clip now; taken out of the voice index, as if it had none, it
+        # keeps its end in every grade that lists it (the deal looks ahead: the inventory is the same), and taken out of
+        # the sound files too, it is held, and recheck.py --retake makes it again with that end
         self.assertLessEqual(set(self.LOOKED_AHEAD), installed)
+        for k in self.LOOKED_AHEAD:
+            items = [y for y in self.held if y['key'] == k]
+            self.assertTrue(items, k)
+            for y in items:
+                self.assertEqual(y.get('end'), last_word(y['text']), y)
+        self.assertEqual(self.held, self.inventory)
         rows = [r for r in rows if r['key'] not in self.LOOKED_AHEAD]
-        items = {x['key']: x for x in rc.retake(rows, rc.index(self.inventory))}
+        items = {x['key']: x for x in rc.retake(rows, rc.index(self.held))}
         for k in self.LOOKED_AHEAD:
             self.assertEqual(items[k].get('end'), last_word(items[k]['text']), k)
-        self.assertEqual(sorted({y['key'] for y in self.inventory if y.get('end') and y['kind'] == 'word'} - {r['key'] for r in rows}),
+        self.assertEqual(sorted({y['key'] for y in self.held if y.get('end') and y['kind'] == 'word'} - {r['key'] for r in rows}),
                          sorted(self.LOOKAHEAD + self.LOOKED_AHEAD))
 
 

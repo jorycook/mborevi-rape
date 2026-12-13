@@ -964,8 +964,9 @@ back wrong (for a tongue twister's line or a rhyme word, see below). `report.jso
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
 tested (143 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
-held words among them, the takes of `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`,
-`merge_review.py` and `build_review.py` give them, its words for the clips the app had, and the note after a new clip's
+held words among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of
+`--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and
+`build_review.py` give them, its words for the clips the app had, and the note after a new clip's
 gloss, which the page keeps when a run brings the same audio again and when `merge_review.py` builds it again with
 nothing to merge (the repository's own page comes back byte for byte), `marks.py` on a project of its own (a folder of
 marks, or the page's export, one file), the approvals `recheck.py` keeps, and the re-take rule's `takes.py` and `cut.py`
