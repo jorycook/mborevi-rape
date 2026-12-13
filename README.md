@@ -803,7 +803,7 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 142 tests
+the song, the first game on the poem's night and the big star), the voice check's 143 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
 its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
 that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
@@ -962,7 +962,7 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (142 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (143 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them, the takes of `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`,
 `merge_review.py` and `build_review.py` give them, its words for the clips the app had, and the note after a new clip's
@@ -981,9 +981,11 @@ and by `cut.py`, a key with no end that a sound file has a clip of refused, and 
 where `cut.py` finds a word in what was heard in a take (once, as the check reads it: joined to the word before or
 after it, with the acute, *c* for *k*; never starting or ending inside any of the six digraphs, nor before a letter's
 mark; not a take heard as the word alone or with it twice), a carrier's takes and a word's own takes cut through its
-`main()`, which take is a word's own, and one cut made again from its recorded point (`--own`, and `--own` with
-`--phrase` refused); with numpy, the four small changes and a cut on sample arrays, and with ffmpeg's LAME and scipy,
-the MP3 step, each skipped where its library is missing: 6 tests without numpy, 1 without scipy or ffmpeg's LAME):
+`main()`, which take is a word's own, one cut made again from its recorded point (`--own`, and `--own` with `--phrase`
+refused), and another item's own takes by its key (`{"item": KEY}`, `--item`; with `--own` or `--phrase`, or a key not
+in the inventory, refused); with numpy, the four small changes and a cut on sample arrays, and with ffmpeg's LAME and
+scipy, the MP3 step, each skipped where its library is missing: 6 tests without numpy, 1 without scipy or ffmpeg's
+LAME):
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -1321,7 +1323,9 @@ tools/venv/bin/python tools/audio/recheck.py tools/audio/out-takes/mbyja/takes.j
 `cut.py` make the folders they write into. `cut.py avati --phrase "avati ha kumanda" --take 14 --to 649` makes avati's
 clip again. A course text that is a word of the inventory is cut as that word, `"kind": "word"` (one cut again: `--kind
 word`), so that its takes are its own: `cut.py narã --phrase "Narã oĩ ajaka ryepýpe" --kind word --take 17 --to 650`
-makes narã's.) Then `swap_clips.py` puts the chosen take in every sound file that has the key (and `voiced.js` writes
+makes narã's. Any item of the inventory is cut from its own takes by its key, `{"item": "w:akã, tesa, tĩ, juru"}` (one
+cut again: `--item`): a line whose key keeps what its written form loses, as this one keeps its commas, has takes no
+phrase gives.) Then `swap_clips.py` puts the chosen take in every sound file that has the key (and `voiced.js` writes
 the index again), and `merge_review.py`, which needs the inventory, written as above, puts it on the listening page with
 a note that says it is new, the clip it replaced right under it as an alternate, with its id:
 

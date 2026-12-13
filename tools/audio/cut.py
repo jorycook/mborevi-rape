@@ -27,11 +27,16 @@
 # threads as that run had (two for unit 6's clips).
 # A phrase's kind gives its takes their rate (a word's 0.85, else 0.92), its text their seeds: a course text that is a
 # word of the inventory, cut as that word («Narã oĩ ajaka ryepýpe», "kind": "word"), is cut from that word's own takes.
+# Any item of the inventory is cut from its own takes by its key ({"item": KEY}, or --item KEY): a course line whose key
+# keeps what its text's clean form loses («Akã, tesa, tĩ, juru!», key w:akã, tesa, tĩ, juru: its commas) has seeds of
+# its own, which its text as a phrase does not give; its row says so (item: the key).
 # Usage: tools/venv/bin/python tools/audio/cut.py WORD PHRASES.json FROM-TO OUT.jsonl
-#          PHRASES.json: [{"text": "avati ha kumanda", "kind": "phrase"}, ..., {"own": true}]
+#          PHRASES.json: [{"text": "avati ha kumanda", "kind": "phrase"}, ..., {"own": true}, {"item": KEY}]
 #        tools/venv/bin/python tools/audio/cut.py WORD --phrase TEXT [--kind KIND] --take N [--from MS] [--to MS] [--fade MS]
 #          [--out OUT.jsonl]
 #        tools/venv/bin/python tools/audio/cut.py WORD --own --take N [--from MS] [--to MS] [--fade MS] [--out OUT.jsonl]
+#        tools/venv/bin/python tools/audio/cut.py WORD --item KEY --take N [--from MS] [--to MS] [--fade MS]
+#          [--out OUT.jsonl]
 #        WORD: the word as written (avati, "che akã"), or its key ("w:héẽ, ikatu", whose comma the written word loses)
 import argparse, base64, hashlib, json, os, sys, unicodedata
 
@@ -149,6 +154,7 @@ def main():
     ap.add_argument('rows', nargs='?', help='the JSON lines to add each take to')
     ap.add_argument('--phrase', help='one cut again: the phrase')
     ap.add_argument('--own', action='store_true', help="one cut again from the word's own take (in place of --phrase)")
+    ap.add_argument('--item', help="one cut again from an inventory item's own take: its key (in place of --phrase)")
     ap.add_argument('--kind', default='phrase', help="with --phrase: the phrase's kind (its rate: a word's 0.85, else 0.92)")
     ap.add_argument('--take', type=int, help='with --phrase or --own: its take, from 1')
     ap.add_argument('--from', dest='start', type=float, help='with --take: where the word starts, in ms of the take')
@@ -157,30 +163,42 @@ def main():
     ap.add_argument('--out', help='with --take: the JSON lines to add the cut to')
     ap.add_argument('--project', default=recheck.PROJECT, help='the sound files a cut made again is compared with')
     a = ap.parse_args()
-    one = a.phrase is not None or a.own
-    if a.phrase is not None and a.own:
-        ap.error('--phrase TEXT or --own, not both')
+    given = [x for x, on in (('--phrase', a.phrase is not None), ('--own', a.own), ('--item', a.item is not None))
+             if on]
+    one = bool(given)
+    if len(given) > 1:
+        ap.error(f"{' and '.join(given)}: one of --phrase TEXT, --own and --item KEY, not more")
     if one and (a.take is None or a.phrases or a.takes or a.rows):
-        ap.error('--phrase TEXT (or --own) --take N [--from MS] [--to MS], without a list of phrases')
+        ap.error('--phrase TEXT (or --own, or --item KEY) --take N [--from MS] [--to MS], without a list of phrases')
     if not one and not (a.phrases and a.takes and a.rows):
-        ap.error('WORD PHRASES.json FROM-TO OUT.jsonl, or WORD --phrase TEXT --take N, or WORD --own --take N')
+        ap.error('WORD PHRASES.json FROM-TO OUT.jsonl, or WORD --phrase TEXT --take N, or WORD --own --take N, '
+                 'or WORD --item KEY --take N')
     key = a.word if ':' in a.word else 'w:' + ms.clean(a.word)
     asked = recheck.inventory()
     if key not in asked:
         sys.exit(f'{key}: not in the inventory')
     item = asked[key]
+    phrases = None
+    if not one:
+        with open(a.phrases, encoding='utf-8') as f:
+            phrases = json.load(f)
+    # an item's own takes: its key must be the inventory's (refused before the voice or the recognizer is loaded)
+    for k in [a.item] if a.item is not None else [p['item'] for p in phrases or [] if p.get('item')]:
+        if k not in asked:
+            sys.exit(f'{k}: not in the inventory')
     ear = recheck.Ear()
     voice = ms.Voice()
     assert voice.sr == ear.sr
     sr = voice.sr
     if one:
-        ph = item if a.own else phrase_item(a.phrase, a.kind)
+        ph = item if a.own else asked[a.item] if a.item is not None else phrase_item(a.phrase, a.kind)
         w0 = voice.take(ph, a.take - 1)
         cut_from = int(round(a.start / 1000 * sr)) if a.start is not None else 0
         cut_to = int(round(a.end / 1000 * sr)) if a.end is not None else len(w0)
-        base = dict(takes.planned(ph, a.take), **source_of(ph, item))
+        base = dict(takes.planned(ph, a.take), **source_of(ph, item, a.item is not None))
         row = finish_cut(voice, ear, item, w0, cut_from, cut_to, a.fade, base)
-        print(f"«{ph['text']}» {'its own ' if row.get('own') else ''}take {a.take} (rate {row['rate']:.4f}, seed {row['seed']}{', the pause first' if row['pause'] else ''}; "
+        whose = 'its own ' if row.get('own') else f"({row['item']}) " if row.get('item') else ''
+        print(f"«{ph['text']}» {whose}take {a.take} (rate {row['rate']:.4f}, seed {row['seed']}{', the pause first' if row['pause'] else ''}; "
               f"{row['take_ms']} ms): cut {row['cut_from_ms']}–{row['cut_to_ms']} ms, faded over {a.fade:g} ms -> "
               f"{row['ms']} ms, sha1 {hashlib.sha1(row['b64'].encode()).hexdigest()[:10]}: {takes.fmt(row)}")
         for f, (b64, n_ms) in sorted(takes.clips_of(key, a.project).items()):
@@ -193,13 +211,12 @@ def main():
             with takes.lines_to(a.out) as log:
                 log.write(json.dumps(row, ensure_ascii=False) + '\n')
         return
-    with open(a.phrases, encoding='utf-8') as f:
-        phrases = json.load(f)
     with takes.lines_to(a.rows) as log:
         for p in phrases:
-            ph = item if p.get('own') else phrase_item(p['text'], p.get('kind', 'phrase'))
+            ph = (item if p.get('own') else asked[p['item']] if p.get('item') else
+                  phrase_item(p['text'], p.get('kind', 'phrase')))
             for t in a.takes:
-                row = cut_take(voice, ear, item, ph, t, a.fade)
+                row = cut_take(voice, ear, item, ph, t, a.fade, bool(p.get('item')))
                 log.write(json.dumps(row, ensure_ascii=False) + '\n')
                 log.flush()
                 if not row['cut']:
@@ -262,21 +279,22 @@ def letters(ear, said, item, own=False):
     return found[0], None
 
 
-def source_of(ph, item):
+def source_of(ph, item, listed=False):
     """what a cut's row says it was cut from: the phrase's text, and own when the take is the word's own (its key's
-    schedule, kind and text: the take takes.py makes)"""
+    schedule, kind and text: the take takes.py makes); listed: ph is an item of the inventory ({"item": KEY}), whose
+    key the row gives when it is another item's (its own takes, its key's seeds)"""
     own = (ph['key'], ph['kind'], ms.clean(ph['text'])) == (item['key'], item['kind'], ms.clean(item['text']))
-    return dict(phrase=ph['text'], **({'own': True} if own else {}))
+    return dict(phrase=ph['text'], **({'own': True} if own else {'item': ph['key']} if listed else {}))
 
 
-def cut_take(voice, ear, item, ph, t, fade_ms=FADE):
-    """take t of the phrase ph (the word's own take when ph is the word's item), heard from its own wave; the word
-    (item's) cut out of it where the alignment of what was heard puts it, and measured: the row (cut False, and why,
-    when it was not heard there or not cut)"""
+def cut_take(voice, ear, item, ph, t, fade_ms=FADE, listed=False):
+    """take t of the phrase ph (the word's own take when ph is the word's item; listed: ph is an item of the
+    inventory), heard from its own wave; the word (item's) cut out of it where the alignment of what was heard puts it,
+    and measured: the row (cut False, and why, when it was not heard there or not cut)"""
     w0 = voice.take(ph, t - 1)
     heard0, lp0 = ear.listen(w0)
     said = ms.clean(heard0).replace(chr(0x2bc), "'")
-    base = dict(takes.planned(ph, t), **source_of(ph, item), heard_take=heard0)
+    base = dict(takes.planned(ph, t), **source_of(ph, item, listed), heard_take=heard0)
     span_, why = letters(ear, said, item, base.get('own', False))
     if span_ is None:
         return dict(base, key=item['key'], cut=False, why=why)

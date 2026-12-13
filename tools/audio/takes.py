@@ -254,7 +254,9 @@ def source(row):
         # a cut to the take's own end says no «to» (its end in ms is rounded to 0.1, the take's length to 1 ms)
         cut = ', '.join(x for x in (f"from {row['cut_from_ms']} ms" if row.get('cut_from_ms') else '',
                                     f"to {row['cut_to_ms']} ms" if row.get('cut_to_ms') is not None and row.get('cut_to_ms') < row.get('take_ms', 1e9) - 1 else '') if x)
-        of = f"its own take {row['take']}" if row.get('own') else f"take {row['take']} of «{row['phrase']}»"
+        of = (f"its own take {row['take']}" if row.get('own') else
+              f"take {row['take']} of the inventory item «{row['phrase']}»" if row.get('item') else
+              f"take {row['take']} of «{row['phrase']}»")
         return f"cut from {of} (rate {row['rate']}, seed {row['seed']}{lead}), {cut}"
     return f"take {row['take']} of make_sound.py's schedule (rate {row['rate']}, seed {row['seed']}{lead})"
 

@@ -1846,8 +1846,8 @@ class Folders(unittest.TestCase):
         phrases = os.path.join(self.tmp, 'phrases.json')
         write(phrases, json.dumps([{'text': "ka'i ha mbarakaja", 'kind': 'phrase'}]))
         rows = os.path.join(self.tmp, 'out-takes', 'cuts', "ka'i-cuts.jsonl")
-        made = lambda voice, ear, item, ph, t, fade_ms=cut.FADE: dict(takes.planned(ph, t), key=item['key'], phrase=ph['text'],
-                                                                      cut=False, heard_take='kahi', why='«ka\'i» not heard')
+        made = lambda voice, ear, item, ph, t, fade_ms=cut.FADE, listed=False: dict(
+            takes.planned(ph, t), key=item['key'], phrase=ph['text'], cut=False, heard_take='kahi', why='«ka\'i» not heard')
         with mock.patch.object(cut, 'cut_take', made):
             self.main(cut, "ka'i", phrases, '1-2', rows)
         self.assertEqual([(r['take'], r['cut']) for r in self.lines(rows)], [(1, False), (2, False)])
@@ -1968,7 +1968,8 @@ class Held(unittest.TestCase):
     with no end in the inventory is made and measured with its text's last word as its end (takes.item_end), and --pick
     writes the chosen take's report with that end; a key with no end that a sound file has a clip of is still refused;
     with no installed clip to beat, --pick's bar is +2; cut.py measures a cut of a held word with the word as its end;
-    and it cuts a held phrase out of its own takes where the voice said something before it («yche juru»)"""
+    it cuts a held phrase out of its own takes where the voice said something before it («yche juru»); and a word out of
+    another item's own takes, by that item's key ({"item": KEY}, --item KEY)"""
     # held (heard «jagua oĩ tupã ykére»), no end in the inventory: its end is its text's last word, ykére
     line = {'grade': 'g2', 'key': 'w:jagua oĩ tupa ykére', 'text': 'Jagua oĩ tupa ykére', 'kind': 'word',
             'es': 'El perro está al lado de la cama'}
@@ -1993,13 +1994,13 @@ class Held(unittest.TestCase):
         write(os.path.join(self.project, 'tp-sound-g1.js'),
               '(function () {\n  var c = window.__tpClips = window.__tpClips || {};\n' + clips + '})();\n')
 
-    def main(self, tool, item, ear, *argv, take=None):
-        """tool.main() on argv and --project (the sound file above), the inventory holding item, the recognizer ear,
-        take n of a text the bytes «TEXT #n» (the voice stood in; or take(item, n)), the four changes and the MP3 stood
-        in: what it printed"""
+    def main(self, tool, item, ear, *argv, take=None, more=()):
+        """tool.main() on argv and --project (the sound file above), the inventory holding item (and the items more),
+        the recognizer ear, take n of a text the bytes «TEXT #n» (the voice stood in; or take(item, n)), the four
+        changes and the MP3 stood in: what it printed"""
         self.voice = mock.Mock(sr=16000)
         self.voice.take.side_effect = take or (lambda x, n: f"{x['text']} #{n + 1}".encode('utf-8'))
-        with mock.patch.object(takes.recheck, 'inventory', return_value={item['key']: item}), \
+        with mock.patch.object(takes.recheck, 'inventory', return_value={i['key']: i for i in (item, *more)}), \
                 mock.patch.object(takes.recheck, 'Ear', return_value=ear) as self.Ear, \
                 mock.patch.object(takes.ms, 'Voice', return_value=self.voice) as self.Voice, changes_stood_in(), \
                 mock.patch.object(sys, 'argv', [tool.__file__, *argv, '--project', self.project]), \
@@ -2239,6 +2240,74 @@ class Held(unittest.TestCase):
                 self.main(cut, aka, ear, 'w:che akã', *argv)
             self.Voice.assert_not_called()
             self.Ear.assert_not_called()
+
+    def test_cut_cuts_a_word_out_of_another_item_s_own_takes_by_its_key(self):
+        # cut.py tĩ on takes 1-3 of Preescolar's Say line by its key ({"item": "w:akã, tesa, tĩ, juru"}): the line's own
+        # takes (its key keeps its commas, so its seeds are not those of its text as a phrase, w:akã tesa tĩ juru),
+        # each the bytes of what is heard in it, each sign one frame, one byte (stood in as above): take 1 heard «aka
+        # tesa tĩ», cut where its t starts; take 2 «aka tesa ti», not heard; take 3 «tĩ», nothing to cut it out of
+        ti = {'grade': 'g1', 'key': 'w:tĩ', 'text': 'tĩ', 'kind': 'word', 'es': 'nariz'}
+        line = {'grade': 'pre', 'key': 'w:akã, tesa, tĩ, juru', 'text': 'Akã, tesa, tĩ, juru!', 'kind': 'phrase',
+                'es': '¡Cabeza, ojos, nariz, boca!'}
+        phrases, out = os.path.join(self.tmp, 'line.json'), os.path.join(self.tmp, 'cuts', 'ti-line.jsonl')
+        write(phrases, json.dumps([{'item': line['key']}]))
+        heard = {1: 'aka tesa tĩ', 2: 'aka tesa ti', 3: 'tĩ'}
+        right = {'tĩ': -10.0, 'ti': -13.0, 'htĩ': -14.5}
+        under = {f'{h} #{n}': (h, {}) for n, h in heard.items()}
+        under.update({'tĩ #1': ('tĩ', right)})
+        under.update({c: ('tĩ', right) for c in takes.CHANGES})
+        ear = CutEar('aka tesa tĩ', 'a', {}, under)
+        ear.vocab.setdefault('ĩ', len(ear.vocab))
+        take = lambda x, n: f'{heard[n + 1]} #{n + 1}'.encode('utf-8')
+        where = lambda w, frames, start, end, sr: (frames[start][0],
+                                                   len(w) if end == len(frames) - 1 else frames[end][1] + 1)
+        with mock.patch.object(cut, 'align', lambda logp, ids, blank: [(k, k) for k in range(len(ids))]), \
+                mock.patch.object(cut, 'where', where), \
+                mock.patch.object(cut, 'fade', lambda w, a, b, sr, ms_=cut.FADE: w[a:b]), \
+                mock.patch.object(cut.ms, 'trim', lambda w, sr: w), \
+                mock.patch.object(cut.ms, 'finish', lambda w, sr: w):
+            said = self.main(cut, ti, ear, 'tĩ', phrases, '1-3', out, take=take, more=(line,))
+        # each take is the line's own (its inventory item: its key's schedule), not its text's as a phrase
+        self.assertEqual([self.voice.take.call_args_list[k].args for k in range(3)], [(line, n) for n in range(3)])
+        self.assertNotEqual(takes.planned(line, 1), takes.planned(cut.phrase_item(line['text']), 1))
+        rows = self.lines(out)
+        self.assertEqual([(r['take'], r['rate'], r['seed'], r['pause']) for r in rows],
+                         [tuple(takes.planned(line, t).values()) for t in (1, 2, 3)])
+        self.assertEqual([(r['phrase'], r['item'], 'own' in r, r['heard_take'], r['cut'], r['key']) for r in rows],
+                         [(line['text'], line['key'], False, heard[t], t == 1, 'w:tĩ') for t in (1, 2, 3)])
+        self.assertEqual([r['why'] for r in rows[1:]], ['«tĩ» not heard', 'heard as «tĩ» alone: nothing to cut it out of'])
+        # the cut starts where its t does (the tenth byte: a, k, a, a word break, t, e, s, a, a word break, then t)
+        self.assertEqual(base64.b64decode(rows[0]['b64']).decode('utf-8'), 'tĩ #1')
+        self.assertEqual((rows[0]['heard'], rows[0]['exact'], rows[0]['first_ok'], rows[0]['firm']), ('tĩ', True, True, True))
+        lead = ', the pause first' if rows[0]['pause'] else ''
+        self.assertEqual(takes.source(rows[0]), f"cut from take 1 of the inventory item «Akã, tesa, tĩ, juru!» (rate "
+                                                f"{rows[0]['rate']}, seed {rows[0]['seed']}{lead}), from "
+                                                f"{rows[0]['cut_from_ms']} ms")
+        self.assertEqual([x.endswith('CANDIDATE') for x in said], [True, False, False])
+        # one cut again from the line's own take: --item KEY
+        again = os.path.join(self.tmp, 'again', 'ti.jsonl')
+        with mock.patch.object(cut, 'fade', lambda w, a, b, sr, ms_=cut.FADE: w[a:b]), \
+                mock.patch.object(cut.ms, 'trim', lambda w, sr: w), \
+                mock.patch.object(cut.ms, 'finish', lambda w, sr: w):
+            self.main(cut, ti, ear, 'tĩ', '--item', line['key'], '--take', '1', '--out', again, take=take, more=(line,))
+        self.assertEqual(self.voice.take.call_args_list, [mock.call(line, 0)])
+        self.assertEqual([(r['phrase'], r['item'], r['take'], r['seed']) for r in self.lines(again)],
+                         [(line['text'], line['key'], 1, rows[0]['seed'])])
+        # with --phrase or --own too, or a key not in the inventory (the line's text as a phrase), refused before the
+        # voice or the recognizer is loaded; so too a list of phrases with such an item
+        for argv in (('--item', line['key'], '--own', '--take', '1'),
+                     ('--item', line['key'], '--phrase', 'tesa ha tĩ', '--take', '1'),
+                     ('--item', 'w:akã tesa tĩ juru', '--take', '1')):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                self.main(cut, ti, ear, 'tĩ', *argv, more=(line,))
+            self.Voice.assert_not_called()
+            self.Ear.assert_not_called()
+        write(phrases, json.dumps([{'item': 'w:akã tesa tĩ juru'}]))
+        with self.assertRaises(SystemExit) as stop:
+            self.main(cut, ti, ear, 'tĩ', phrases, '1-3', out, more=(line,))
+        self.assertEqual(stop.exception.code, 'w:akã tesa tĩ juru: not in the inventory')
+        self.Voice.assert_not_called()
+        self.Ear.assert_not_called()
 
 @unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')
 class Changes(unittest.TestCase):
