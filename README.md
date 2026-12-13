@@ -778,7 +778,7 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 131 tests
+the song, the first game on the poem's night and the big star), the voice check's 135 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
 its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
 that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
@@ -937,7 +937,7 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (131 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (135 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them, the takes of `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`,
 `merge_review.py` and `build_review.py` give them, its words for the clips the app had, and the note after a new clip's
@@ -950,9 +950,11 @@ largest smallest margin (never the first over the bar), the chosen take as a run
 recognizer (one hears each of the four small changes as it is set: a clip heard otherwise under any one of them is not
 firm), what the check reads as the text never a rival of it (óga heard «oga») and what it passes with a letter wrong
 always one, a clip measured over rival texts (`--against`, a change it passes with a letter wrong not heard exactly),
-and the folders `takes.py` and `cut.py` write into, made when they are not there; with numpy, the four small changes and
-a cut on sample arrays, and with ffmpeg's LAME and scipy, the MP3 step, each skipped where its library is missing: 8
-tests without numpy, 1 without scipy or ffmpeg's LAME):
+the folders `takes.py` and `cut.py` write into, made when they are not there, and a held key with no end in the
+inventory made and measured with its text's last word as its end, by `takes.py` (the chosen take's report has that end)
+and by `cut.py`, a key with no end that a sound file has a clip of refused, and `--pick`'s bar of +2 for a held key;
+with numpy, the four small changes and a cut on sample arrays, and with ffmpeg's LAME and scipy, the MP3 step, each
+skipped where its library is missing: 8 tests without numpy, 1 without scipy or ffmpeg's LAME):
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -1187,13 +1189,18 @@ mbarakaja's was (heard «mbaracaya» at peak 0.7). Its new clip beats «mbarakay
 least, under the changes (at 64 kbps), heard «mbarakaja» exactly under each; the record notes it. With `--pick` it
 applies the rule against the installed clip, read from the sound files: the firm candidate with the largest smallest
 margin is installed when that margin is at least +2 and beats the installed clip's by at least +1, or, when the
-installed clip is not firm, +2 alone; it writes the take as a run's `report.json`, which goes on as a re-take run's
-does: `recheck.py --run --pick` hears it again, then `swap_clips.py` and `merge_review.py` install it. `--installed`
-measures every installed clip with an end (a clip a listener let into the app is listed, not measured), and names apart
-a key with an end that no sound file has a clip of (a held word the game would deal once voiced). `tools/audio/cut.py`
-cuts a word out of takes of carrier phrases where the recognizer's alignment puts it, for a word the voice does not say
-right alone, and measures each cut the same way, so that `takes.py --pick --rows` ranks cuts and takes together; given a
-recorded cut's phrase, take and point, it makes that clip again and compares it with the sound files'. ka'i beat «kai»
+installed clip is not firm, +2 alone, as for a held key, which no sound file has a clip of, and so has none to beat; it
+writes the take as a run's `report.json`, which goes on as a re-take run's does: `recheck.py --run --pick` hears it
+again, then `swap_clips.py` and `merge_review.py` install it. The rule is for a word the rhyme game names aloud (a key
+with an end) and for a held key: one with no end in the inventory (a phrase, a story page, a word no rhyme game deals)
+is made and measured with its text's last word as its end (`takes.item_end`: *juru* for *Che juru*), and its report
+has that end, which `recheck.py --run --pick` judges it with too; a key with no end that a sound file has a clip of is
+refused. `--installed` measures every installed clip with an end (a clip a listener let into the app is listed, not
+measured), and names apart a key with an end that no sound file has a clip of (a held word the game would deal once
+voiced). `tools/audio/cut.py` cuts a word out of takes of carrier phrases where the recognizer's alignment puts it, for
+a word the voice does not say right alone, and measures each cut the same way (a held word's with the word as its
+end), so that `takes.py --pick --rows` ranks cuts and takes together; given a recorded cut's phrase, take and point, it
+makes that clip again and compares it with the sound files'. ka'i beat «kai»
 by only +1.59: of its 48 takes, its take 7 (+4.77) replaced it, and `takes.py` makes it again byte for byte. avati, a
 wrong card in more than half the plays of the rhyme game, had the thinnest margins (+1.82): every route was tried, 144
 more takes of its schedule (more takes are the only other seeds `make_sound.py` has; it has no option for other rates)

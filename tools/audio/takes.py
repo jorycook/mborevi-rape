@@ -1,7 +1,9 @@
 # The rule by which a word the rhyme game names aloud is made again (a key with an end: a rhyme word, a wrong card the
-# game can deal, a poem's line), as code. make_sound.py --exact stops at the first take heard exactly; this makes the
-# takes of a key's make_sound.py schedule from any number to any other, byte for byte as make_sound.py makes them (its
-# own Voice, trim, finish and mp3), and measures each from its MP3 with the recognizer recheck.py loads (its Ear):
+# game can deal, a poem's line), and a held key (one no sound file has a clip of: a phrase, a story page or a word with
+# no end in the inventory is made and measured with its text's last word as its end, item_end), as code. make_sound.py
+# --exact stops at the first take heard exactly; this makes the takes of a key's make_sound.py schedule from any number
+# to any other, byte for byte as make_sound.py makes them (its own Voice, trim, finish and mp3), and measures each from
+# its MP3 with the recognizer recheck.py loads (its Ear):
 #   heard     what the recognizer hears in the MP3; exact: judge passes with the key's end, with nothing wrong (score 0:
 #             only the recognizer's own spelling, which judge forgives); passes: judge passes with the end
 #   first     the first sign the recognizer writes; first_ok: the text's first letter (its Spanish c for k counts as k)
@@ -17,7 +19,8 @@
 # A take is a candidate when it is heard exactly and firm (candidate). The rule (choose): install the candidate with the
 # largest smallest margin when that margin is at least +2 and beats the installed clip's by at least +1; when the
 # installed clip is not firm, firmness is the gain, and +2 is enough (bar). The installed clip is read from the sound
-# files (every one that has the key holds the same clip) and measured the same way.
+# files (every one that has the key holds the same clip) and measured the same way. A held key has no installed clip
+# to beat: +2 is enough. A key with no end in the inventory that a sound file has a clip of is refused.
 # A take is numbered from 1, as make_sound.py's report and docs/g2-unit6-check.json count them: take t is
 # make_sound.schedule(item, t - 1). cut.py cuts a word out of takes of carrier phrases and measures each cut with
 # measure() and firm() below, so that this rule ranks its cuts and these takes together.
@@ -126,7 +129,7 @@ def margins(ear, logp, text, others):
 
 
 def item_end(item):
-    """the item with its end (an item measured here has one; else its text's last word)"""
+    """the item with its end: its own, or else its text's last word (as a held key with no end is measured)"""
     return dict(item, end=item.get('end') or ms.clean(item['text']).split(' ')[-1])
 
 

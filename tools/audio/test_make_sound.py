@@ -19,10 +19,12 @@
 # changes as set (heard exactly under every one, the least of their margins), the candidate with the largest smallest
 # margin, never the first over the bar, and what the check reads as the text never its rival (Firm); the folders a
 # search writes into made when they are not there (Folders); a clip measured over rival texts given on the command line,
-# from its MP3 and under the four changes, an installed clip or a listening page entry (Against); with numpy, the four
-# small changes and a take's own steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes,
-# Cut); with ffmpeg's LAME and scipy too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library
-# is missing.
+# from its MP3 and under the four changes, an installed clip or a listening page entry (Against); a held key (no sound
+# file has its clip) with no end in the inventory made and measured with its text's last word as its end, by takes.py,
+# whose chosen take's report has that end, and by cut.py, a key with no end that a sound file has a clip of still
+# refused, and --pick's bar of +2 with no installed clip to beat (Held); with numpy, the four small changes and a take's
+# own steps on sample arrays, and cut.py's alignment, quietest point and fades (Changes, Cut); with ffmpeg's LAME and
+# scipy too, the MP3 step (Mp3). Each of those is skipped, and says so, where its library is missing.
 # Usage: python3 tools/audio/test_make_sound.py
 import argparse, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, unittest
 from unittest import mock
@@ -1917,6 +1919,177 @@ class Against(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 with contextlib.redirect_stderr(io.StringIO()):
                     run('w:oĩ peteĩ ype', '--takes', '1-2')
+
+
+class CutEar(ChangingEar):
+    """ChangingEar as cut.py uses it too: a text as the recognizer's letters (ids: one sign a letter, «|» a word break),
+    the frames of what it heard as an array (cut.align, stood in, reads them), and as its first sign the first letter
+    of what it heard"""
+
+    def ids(self, text):
+        return [self.vocab['|'] if ch == ' ' else self.vocab[ch] for ch in ms.clean(text)]
+
+    def listen(self, w):
+        heard, logp = super().listen(w)
+        logp.signs = [0, 2, 1, self.vocab[heard[0]], 0]
+        logp.numpy = lambda: logp
+        return heard, logp
+
+
+class Held(unittest.TestCase):
+    """takes.py and cut.py on a held key (one no sound file has a clip of), through their main(), with stand-ins for the
+    voice, the recognizer, the four small changes and the MP3 (as Folders and Against stand in for them): a held key
+    with no end in the inventory is made and measured with its text's last word as its end (takes.item_end), and --pick
+    writes the chosen take's report with that end; a key with no end that a sound file has a clip of is still refused;
+    with no installed clip to beat, --pick's bar is +2; and cut.py measures a cut of a held word with the word as its
+    end"""
+    # held (heard «jagua oĩ tupã ykére»), no end in the inventory: its end is its text's last word, ykére
+    line = {'grade': 'g2', 'key': 'w:jagua oĩ tupa ykére', 'text': 'Jagua oĩ tupa ykére', 'kind': 'word',
+            'es': 'El perro está al lado de la cama'}
+    # held (heard «esa»), no end in the inventory: its end is the word
+    tesa = {'grade': 'g1', 'key': 'w:tesa', 'text': 'tesa', 'kind': 'word', 'es': 'ojo'}
+    REFUSED = ('w:tesa: no end in the inventory (the rule is for the words the rhyme game names aloud, and for a held '
+               'key, which no sound file has a clip of)')
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.project = os.path.join(self.tmp, 'project')
+        os.makedirs(self.project)
+        self.sound('w:avati')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def sound(self, *keys):
+        """1.º grado's sound file of the project the tools read (--project), with a clip of each key"""
+        clips = ''.join(f'  c[{json.dumps(k, ensure_ascii=False)}] = {{ b: "QVZB", ms: 600, kind: "synthetic" }};\n'
+                        for k in keys)
+        write(os.path.join(self.project, 'tp-sound-g1.js'),
+              '(function () {\n  var c = window.__tpClips = window.__tpClips || {};\n' + clips + '})();\n')
+
+    def main(self, tool, item, ear, *argv):
+        """tool.main() on argv and --project (the sound file above), the inventory holding item, the recognizer ear,
+        take n of a text the bytes «TEXT #n» (the voice stood in), the four changes and the MP3 stood in: what it
+        printed"""
+        self.voice = mock.Mock(sr=16000)
+        self.voice.take.side_effect = lambda x, n: f"{x['text']} #{n + 1}".encode('utf-8')
+        with mock.patch.object(takes.recheck, 'inventory', return_value={item['key']: item}), \
+                mock.patch.object(takes.recheck, 'Ear', return_value=ear) as self.Ear, \
+                mock.patch.object(takes.ms, 'Voice', return_value=self.voice) as self.Voice, changes_stood_in(), \
+                mock.patch.object(sys, 'argv', [tool.__file__, *argv, '--project', self.project]), \
+                contextlib.redirect_stdout(io.StringIO()) as said:
+            tool.main()
+        return said.getvalue().splitlines()
+
+    def lines(self, path):
+        with open(path, encoding='utf-8') as f:
+            return [json.loads(x) for x in f]
+
+    def row(self, take, least, **kw):
+        """a take of tesa as takes.py writes it: heard exactly, firm, its smallest margin least"""
+        return dict(takes.planned(self.tesa, take), key='w:tesa', text='tesa', ms=640, heard='tesa', score=0.0,
+                    exact=True, passes=True, why=[], first='t', first_ok=True, last=least, last_alt='tea',
+                    pre=least + 1, pre_alt='htesa', least=least, firm=True, firm_least=least - 0.25,
+                    b64=f'VEVTQSM{take}', **kw)
+
+    def test_a_held_key_with_no_end_is_made_and_measured_with_its_text_s_last_word_as_its_end(self):
+        text = 'jagua oĩ tupa ykére'
+        # take 1 heard as the held clip was («… tupã …»), take 2 with its last syllable cut short («… ykér», which the
+        # judge alone passes: one letter of five), take 3 exactly, and so under each of the four changes
+        right = {text: -10.0, 'jagua oĩ tupa ykée': -13.25, 'hjagua oĩ tupa ykére': -14.5}
+        under = {'Jagua oĩ tupa ykére #1': ('jagua oĩ tupã ykére', {text: -12.0, 'jagua oĩ tupã ykére': -10.0}),
+                 'Jagua oĩ tupa ykére #2': ('jagua oĩ tupa ykér', {text: -11.0, 'jagua oĩ tupa ykér': -10.0}),
+                 'Jagua oĩ tupa ykére #3': (text, right)}
+        under.update({c: (text, dict(right, **{'jagua oĩ tupa ykée': -13.0})) for c in takes.CHANGES})
+        out, pick = os.path.join(self.tmp, 'takes', 'jagua.jsonl'), os.path.join(self.tmp, 'pick')
+        said = self.main(takes, self.line, ChangingEar(text, 'j', right, under), 'w:jagua oĩ tupa ykére',
+                         '--takes', '1-3', '--out', out, '--pick', pick)
+        rows = self.lines(out)
+        self.assertEqual([(r['take'], r['rate'], r['seed'], r['pause'], r['key'], r['text']) for r in rows],
+                         [(*takes.planned(self.line, t).values(), self.line['key'], self.line['text'])
+                          for t in (1, 2, 3)])
+        # measured with ykére as its end: take 1 ends with it whole (a letter of tupa alone is wrong), take 2 lost it
+        self.assertEqual([(r['heard'], r['exact'], r['passes'], r['why'], r['first_ok']) for r in rows],
+                         [('jagua oĩ tupã ykére', False, False, [], True),
+                          ('jagua oĩ tupa ykér', False, False, ['lost_end'], True), (text, True, True, [], True)])
+        self.assertTrue(ms.judge('Jagua oĩ tupa ykére', 'jagua oĩ tupa ykér')['ok'])
+        self.assertEqual([(r['last'], r['last_alt'], r['least'], r['firm']) for r in rows],
+                         [(-2.0, 'jagua oĩ tupã ykére', -2.0, False), (-1.0, 'jagua oĩ tupa ykér', -1.0, False),
+                          (3.25, 'jagua oĩ tupa ykée', 3.25, True)])
+        self.assertEqual((rows[2]['pre'], rows[2]['pre_alt'], rows[2]['firm_least']),
+                         (4.5, 'hjagua oĩ tupa ykére', 3.0))
+        self.assertEqual([x.endswith('CANDIDATE') for x in said[:3]], [False, False, True])
+        # --pick: no sound file has its clip, so the bar is +2; take 3 is written as a run's report, with its end, which
+        # recheck.py --run --pick judges it with when it hears it again
+        self.assertIn('w:jagua oĩ tupa ykére: no sound file has a clip: the bar is +2.00', said)
+        report = read_json(os.path.join(pick, 'report.json'))
+        self.assertEqual([(e['key'], e['text'], e['end'], e['exact'], e['takes'], e['tries'][0]['take'], e['heard'],
+                           e['b64'], e['made']) for e in report],
+                         [(self.line['key'], self.line['text'], 'ykére', True, 3, 2, text, rows[2]['b64'],
+                           takes.source(rows[2]))])
+        self.assertFalse(ms.judge(report[0]['text'], 'jagua oĩ tupa ykér', report[0])['ok'])
+
+    def test_a_key_with_no_end_that_a_sound_file_has_a_clip_of_is_still_refused(self):
+        # tesa again, its clip now in 1.º grado's sound file: refused, before the voice or the recognizer is loaded
+        self.sound('w:avati', 'w:tesa')
+        out, pick, rows = (os.path.join(self.tmp, *p) for p in (('takes', 'tesa.jsonl'), ('pick',), ('rows.jsonl',)))
+        write(rows, json.dumps(self.row(8, 2.5)) + '\n')
+        for argv in (('--takes', '1-2', '--out', out), ('--pick', pick, '--rows', rows)):
+            with self.assertRaises(SystemExit) as stop:
+                self.main(takes, self.tesa, ChangingEar('tesa', 't', {'tesa': -10.0}), 'w:tesa', *argv)
+            self.assertEqual(stop.exception.code, self.REFUSED)
+            self.Voice.assert_not_called()
+            self.Ear.assert_not_called()
+        self.assertFalse(os.path.exists(out) or os.path.exists(pick))
+
+    def test_pick_on_a_held_key_has_the_bar_of_plus_2(self):
+        rows, more, pick = (os.path.join(self.tmp, p) for p in ('tesa.jsonl', 'tesa-more.jsonl', 'pick'))
+        write(rows, json.dumps(self.row(5, 1.9)) + '\n')
+        said = self.main(takes, self.tesa, None, 'w:tesa', '--pick', pick, '--rows', rows)
+        self.assertIn('w:tesa: no sound file has a clip: the bar is +2.00', said)
+        self.assertEqual(said[-1], 'install nothing: no firm candidate reaches the bar')
+        self.assertFalse(os.path.exists(os.path.join(pick, 'report.json')))
+        # a candidate at +2.00 reaches it, and is written as a run's report, with tesa as its end
+        write(more, json.dumps(self.row(8, 2.0)) + '\n')
+        said = self.main(takes, self.tesa, None, 'w:tesa', '--pick', pick, '--rows', rows, more)
+        reach = [(x.strip().split(':')[0], x.endswith('<- reaches the bar')) for x in said if x.startswith('  take ')]
+        self.assertEqual(reach, [(takes.source(self.row(8, 2.0)), True), (takes.source(self.row(5, 1.9)), False)])
+        self.assertEqual(said[-1], f"install: {takes.source(self.row(8, 2.0))}, least +2.00 -> "
+                                   f"{os.path.join(pick, 'report.json')}")
+        report = read_json(os.path.join(pick, 'report.json'))
+        self.assertEqual([(e['key'], e['end'], e['takes'], e['tries'][0]['take'], e['b64']) for e in report],
+                         [('w:tesa', 'tesa', 8, 7, 'VEVTQSM8')])
+
+    def test_cut_measures_a_cut_of_a_held_word_with_the_word_as_its_end(self):
+        # cut.py tesa on takes 1 and 2 of «Che tesa»: each sign of what is heard is one frame, one byte of the take (the
+        # alignment, the cut, its fades, trim and finish stood in), so the cut is the take from tesa's first letter to
+        # its end; the first cut is heard «tesa» exactly, the second «esa», as the held clip was
+        phrases, out = os.path.join(self.tmp, 'phrases.json'), os.path.join(self.tmp, 'cuts', 'tesa-cuts.jsonl')
+        write(phrases, json.dumps([{'text': 'Che tesa', 'kind': 'phrase'}]))
+        right = {'tesa': -10.0, 'tea': -13.5, 'htesa': -15.0}
+        under = {'Che tesa #1': ('che tesa', {}), 'Che tesa #2': ('che tesa', {}), 'tesa #1': ('tesa', right),
+                 'tesa #2': ('esa', {'tesa': -12.0, 'esa': -10.0})}
+        under.update({c: ('tesa', right) for c in takes.CHANGES})
+        where = lambda w, frames, start, end, sr: (frames[start][0],
+                                                   len(w) if end == len(frames) - 1 else frames[end][1] + 1)
+        with mock.patch.object(cut, 'align', lambda logp, ids, blank: [(k, k) for k in range(len(ids))]), \
+                mock.patch.object(cut, 'where', where), \
+                mock.patch.object(cut, 'fade', lambda w, a, b, sr, ms_=cut.FADE: w[a:b]), \
+                mock.patch.object(cut.ms, 'trim', lambda w, sr: w), \
+                mock.patch.object(cut.ms, 'finish', lambda w, sr: w):
+            said = self.main(cut, self.tesa, CutEar('che tesa', 'c', {}, under), 'tesa', phrases, '1-2', out)
+        rows = self.lines(out)
+        self.assertEqual([(r['phrase'], r['take'], r['heard_take'], r['cut'], r['key'], r['text']) for r in rows],
+                         [('Che tesa', t, 'che tesa', True, 'w:tesa', 'tesa') for t in (1, 2)])
+        # measured with tesa as its end: «esa» lost its end too (without an end, only its first letter)
+        self.assertEqual([(r['heard'], r['exact'], r['passes'], r['why'], r['first'], r['first_ok']) for r in rows],
+                         [('tesa', True, True, [], 't', True),
+                          ('esa', False, False, ['lost_first', 'lost_end'], 'e', False)])
+        self.assertEqual(ms.reasons(ms.judge('tesa', 'esa')), ['lost_first'])
+        self.assertEqual([(r['last'], r['last_alt'], r['pre'], r['least'], r['firm']) for r in rows],
+                         [(3.5, 'tea', 5.0, 3.5, True), (-2.0, 'esa', 28.0, -2.0, False)])
+        self.assertEqual([takes.candidate(r) for r in rows], [True, False])
+        self.assertEqual([x.endswith('CANDIDATE') for x in said], [True, False])
 
 
 @unittest.skipIf(np is None, 'numpy is not installed here: the tests of the four changes on waves are skipped')
