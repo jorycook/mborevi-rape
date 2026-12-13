@@ -1296,15 +1296,15 @@
   "L *apyka @apyka | tupa, apyka, óga",
   "L mbo'ehao @mbo'ehao | okẽ, mbo'ehao, pelota",
   "L kuatia @kuatia | kuatia, okẽ, ovetã",
-  "L Ñañembosarái! @pelota | okẽ, ovetã, pelota",
+  "L ovetã @ovetã | okẽ, pelota, ovetã",
   "L *pytũ @pytũ | so'o, pytũ, mandi'o"
  ],
  "g1u05c L2 «» none lit": [
   "L haiha @haiha | pelota, haiha, ovetã",
   "L mbo'ehao @mbo'ehao | okẽ, mbo'ehao, pelota",
   "L kuatia @kuatia | kuatia, okẽ, ovetã",
-  "L Ñañembosarái! @pelota | okẽ, ovetã, pelota",
-  "L irũ @irũ | ovetã, irũ, pelota"
+  "L ovetã @ovetã | okẽ, pelota, ovetã",
+  "L okẽ @okẽ | ovetã, okẽ, pelota"
  ],
  "g1u05c L2 «a»": [
   "L Ñañembosarái! @pelota | okẽ, ovetã, pelota",
@@ -1315,8 +1315,8 @@
  ],
  "g1u05c L2 «a» none lit": [
   "L Ñañembosarái! @pelota | okẽ, ovetã, pelota",
-  "L mbo'ehao @mbo'ehao | ovetã, mbo'ehao, pelota",
-  "L kuatia @kuatia | kuatia, okẽ, ovetã",
+  "L okẽ @okẽ | pelota, okẽ, ovetã",
+  "L mbo'ehao @mbo'ehao | mbo'ehao, okẽ, ovetã",
   "L haiha @haiha | ovetã, okẽ, haiha",
   "L mbo'ehára @mbo'ehára | mbo'ehára, ovetã, pelota"
  ],
@@ -1329,7 +1329,7 @@
  ],
  "g1u05c L2 «b» none lit": [
   "L kuatia @kuatia | ovetã, okẽ, kuatia",
-  "L irũ @irũ | pelota, ovetã, irũ",
+  "L ovetã @ovetã | pelota, okẽ, ovetã",
   "L haiha @haiha | okẽ, haiha, ovetã",
   "L Ñañembosarái! @pelota | okẽ, pelota, ovetã",
   "L mbo'ehára @mbo'ehára | ovetã, mbo'ehára, pelota"
@@ -1346,7 +1346,7 @@
   "R mbo'ehao @mbo'ehao | okẽ, mbo'ehao, pelota",
   "L kuatia @kuatia | kuatia, okẽ, ovetã",
   "R ovetã @ovetã | okẽ, pelota, ovetã",
-  "R okẽ @okẽ | ovetã, okẽ, pelota"
+  "L okẽ @okẽ | ovetã, okẽ, pelota"
  ],
  "g1u05c BI «a»": [
   "L Ñañembosarái! @pelota | okẽ, ovetã, pelota",
@@ -1547,8 +1547,8 @@
  "g1u07c L2 «»": [
   "L porundy @n9 | n9, n3, n8",
   "L mbohapy @n3 | n3, n10, n8",
-  "L *Aguyjevete @aguyje | aguyje, kuatia, haiha",
-  "L *mbo'ehára @mbo'ehára | okẽ, ovetã, mbo'ehára",
+  "L *Pyhare porã @pyhare | pyhare, jajotopáta, aguyje",
+  "L *mbo'ehára @mbo'ehára | irũ, kuatia, mbo'ehára",
   "L pa @n10 | n8, n6, n10"
  ],
  "g1u07c L2 «» none lit": [
@@ -1560,10 +1560,10 @@
  ],
  "g1u07c L2 «a»": [
   "L pa @n10 | n6, n3, n10",
-  "L *Che réra… @réra | aguyje, réra, jajotopáta",
+  "L *ita @ita | ka'i, ita, so'o",
   "L poapy @n8 | n8, n6, n3",
   "L irundy @n4 | n3, n4, n6",
-  "L *Mba'éichapa? @porandu | aguyje, porandu, pyhare"
+  "L *Iporã @iporã | aguyje, iporã, pyhare"
  ],
  "g1u07c L2 «a» none lit": [
   "L pa @n10 | n6, n3, n10",
@@ -1573,8 +1573,8 @@
   "L mbohapy @n3 | n6, n3, n10"
  ],
  "g1u07c L2 «b»": [
-  "L *Ikatúpa ahecha? @resa | aguyje, haiha, resa",
-  "L *óga @óga | óga, tupa, apyka",
+  "L *y @y | ka'i, mandi'o, y",
+  "L *Ikatúpa aike? @okẽ | okẽ, haiha, irũ",
   "L mokõi @n2 | n6, n10, n2",
   "L poapy @n8 | n6, n8, n10",
   "L porundy @n9 | n9, n8, n10"
@@ -1672,9 +1672,9 @@
  ],
  "g1u08c L2 «»": [
   "L pyhareve @ko'ẽ | jasy, ko'ẽ, eichu",
-  "L *Che jarýi @jarýi | apyka, óga, jarýi",
+  "L *Ikatúpa ahecha? @resa | kuatia, irũ, resa",
   "L jasy @jasy | ko'ẽ, nandupysa, jasy",
-  "L *Che sy @sy | sy, óga, apyka",
+  "L *Che ramói @ramói | ramói, óga, apyka",
   "L Mborevi Rape @mborevirape | jasy, mborevirape, ka'aru"
  ],
  "g1u08c L2 «» none lit": [
@@ -1687,9 +1687,9 @@
  "g1u08c L2 «a»": [
   "L jasy @jasy | jasy, mborevirape, ko'ẽ",
   "L Mborevi Rape @mborevirape | kuarahy, jasy, mborevirape",
-  "L *Maitei @maitei | maitei, aguyje, pyhare",
+  "L *pa @n10 | n10, n3, n8",
   "L pyhare @pyhare | mbyja, pyhare, ka'aru",
-  "L *ita @ita | so'o, ita, mandi'o"
+  "L *porundy @n9 | n8, n9, n6"
  ],
  "g1u08c L2 «a» none lit": [
   "L jasy @jasy | jasy, mborevirape, ko'ẽ",
@@ -1699,11 +1699,11 @@
   "L Eichu @eichu | jasy, eichu, ka'aru"
  ],
  "g1u08c L2 «b»": [
-  "L *Ikatúpa ahecha? @resa | irũ, resa, kuatia",
+  "L *Iporã @iporã | aguyje, iporã, jajotopáta",
   "L Ñandu Pysã @nandupysa | nandupysa, jasy, ko'ẽ",
   "L pyhareve @ko'ẽ | ko'ẽ, jasy, nandupysa",
   "L mbyja @mbyja | kuarahy, eichu, mbyja",
-  "L *Eipe'amína ovetã @ovetã | irũ, haiha, ovetã"
+  "L *Che resa @resa | akã, po, resa"
  ],
  "g1u08c L2 «b» none lit": [
   "L pyhare @pyhare | mbyja, pyhare, ka'aru",

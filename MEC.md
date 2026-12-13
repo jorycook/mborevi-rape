@@ -403,10 +403,11 @@ Found in published sources:
 - The pictures: under the bed, the dog is drawn small and wholly under the frame (the bed's legs drawn longer), so
   that it cannot be taken for beside; on the basket, the orange sits on the basket turned upside down, never on its
   rim, where it would read as in.
-- The voice: «Jagua oĩ tupa ykére» is still held (the voice says tupã for tupa: of 192 takes in the held clips round of
-  2026-12-13 one was heard right, but not at peak 0.7 nor with its MP3 encoded again, where it was heard «tupã»; that
-  take is on the listening page beside the held one; in five carrier phrases, 120 takes, tupa was heard «tupã» every
-  time), so the place game gives its round to read.
+- The voice: «Jagua oĩ tupa ykére» was held until the held clips round of 2026-12-13, because the voice says tupã for
+  tupa: of its own 192 takes one was heard right, but not at peak 0.7 nor with its MP3 encoded again, and of 1152 takes
+  of six carrier phrases four could be cut, two of them heard right. One of those two, take 172 of «Ko pyhare jagua oĩ
+  tupa ykére.», is its clip now, cut where «Ko pyhare» ends: heard «jagua oĩ tupaykére» from its MP3 and under four
+  small changes of it (+8.00). So the place game asks its round by ear; a person should hear that clip first.
 
 **Not in the unit:**
 
