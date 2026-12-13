@@ -1595,7 +1595,8 @@ async function pagesLike() {
     /* Build and Letters too: a round's word whose grade's file comes after the 9 s the voice waits for it shows written
        meanwhile (Letters: no word, its letter is the question), and plays when the file comes. Build deals its words
        in a new order at every play, so it is opened on a 2.º grado night whose words to build all have a clip (a held
-       one, as narã on «Yva ha mbeju», stays written and plays nothing) */
+       one stays written and plays nothing; no word of 2.º grado has been held since the held clips round gave narã,
+       on «Yva ha mbeju», its clip) */
     const buildNight = await p.evaluate(() => {
       const C = window.tpCourse;
       const s = C.sessions('g2').find((x) => { const ws = ((x.data || {}).words || []).filter((w) => w.syl && w.syl.length > 1); return x.kind === 'night' && x.ready && ws.length >= 2 && ws.every((w) => C.voiced(w)); });

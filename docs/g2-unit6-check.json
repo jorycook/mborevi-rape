@@ -3864,18 +3864,18 @@
    "word": "sa'yju",
    "es": "amarillo",
    "page_note": "toma recortada de la frase «mbyja sa'yju»",
-   "role": "rhyme word: the rhyme bank's third pair (sa'yju / mbeju), one of a round's two words in 4569 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), and a wrong card beside another pair in 402 (516 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question, which deals only the poem's pairs, and is asked as a word of an earlier unit in 333 (by ear in 126). Also Preescolar's colour word",
+   "role": "rhyme word: the rhyme bank's third pair (sa'yju / mbeju), one of a round's two words in 4569 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), and a wrong card beside another pair in 306 (516 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua, and 402 until its fifth pass voiced a tenth, narã). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question, which deals only the poem's pairs, and is asked as a word of an earlier unit in 336 (by ear in 128; 333 and 126 before the held clips round's fifth pass voiced narã). Also Preescolar's colour word",
    "counts": {
     "rhyme_game": {
      "cue_or_right": 4569,
-     "wrong_card": 402
+     "wrong_card": 306
     },
     "big_star": {
      "rhyme_wrong_card": 0,
      "rhyme_cue_or_right": 0,
      "line_card": 0,
-     "asked": 333,
-     "asked_by_ear": 126,
+     "asked": 336,
+     "asked_by_ear": 128,
      "word_card": 0
     }
    },
@@ -4006,11 +4006,11 @@
    "word": "avati",
    "es": "maíz",
    "page_note": "toma nueva, recortada de la frase «avati ha kumanda» (las de antes están debajo)",
-   "role": "a wrong card the rhyme game names aloud: in 4521 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each; 4728 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua), with a vowel-initial word's onset its vowel (V12: the a- card beside apyka and aranduka, in every round of that pair) and the later rounds leaving out the words asked or found before and a picture that two words name (P3); in 5004 when they left out every picture shown before (V16), in 2778 before V12 and V16. In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question, whose cards are named aloud (0 of 9000); it is a choice of the tongue twister's question («Mba'épa ho'u?»), shown but not named, in 6723, is asked as a word of an earlier unit in 78 (by ear in 32), and is a card beside another such word in 159. Also 1.º and 2.º grado's maize",
+   "role": "a wrong card the rhyme game names aloud: in 4530 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each; 4728 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua, and 4521 until its fifth pass voiced a tenth, narã), with a vowel-initial word's onset its vowel (V12: the a- card beside apyka and aranduka, in every round of that pair) and the later rounds leaving out the words asked or found before and a picture that two words name (P3); in 5004 when they left out every picture shown before (V16), in 2778 before V12 and V16. In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question, whose cards are named aloud (0 of 9000); it is a choice of the tongue twister's question («Mba'épa ho'u?»), shown but not named, in 6723, is asked as a word of an earlier unit in 78 (by ear in 32), and is a card beside another such word in 156 (159 before the held clips round's fifth pass voiced narã). Also 1.º and 2.º grado's maize",
    "counts": {
     "rhyme_game": {
      "cue_or_right": 0,
-     "wrong_card": 4521
+     "wrong_card": 4530
     },
     "big_star": {
      "rhyme_wrong_card": 0,
@@ -4018,7 +4018,7 @@
      "line_card": 6723,
      "asked": 78,
      "asked_by_ear": 32,
-     "word_card": 159
+     "word_card": 156
     }
    },
    "files": [
@@ -4101,11 +4101,11 @@
    "word": "Jajotopáta",
    "es": "¡Nos vemos!",
    "page_note": "toma nueva (las de antes están debajo)",
-   "role": "a wrong card C.rhymeFoils deals when other words are left out: in 372 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each; 651 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua), its later rounds leaving out the words asked or found before and a picture that two words name (P3, with V12); in 726 when they left out every picture shown before (V16), in no play before V12 and V16. Never a card of the big star's rhyme question as Check deals it: 0 of 9000 attempts of Check's own questions() on the same tracks and salts, every earlier unit lit, and 0 of 6000 by its rhyme and line questions alone (its line questions' answers set aside, 3000 seeds by ear and 3000 reading); the 19 of 2470 once given here came from a synthetic run that left out 30% of the unit's pictures at random. The big star asks it as a word of an earlier unit in 372 of the 9000 attempts (by ear in 150), and shows it beside another such word in 2097. Also Preescolar's, 1.º and 2.º grado's «¡Nos vemos!»",
+   "role": "a wrong card C.rhymeFoils deals when other words are left out: in 327 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each; 651 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua, and 372 until its fifth pass voiced a tenth, narã), its later rounds leaving out the words asked or found before and a picture that two words name (P3, with V12); in 726 when they left out every picture shown before (V16), in no play before V12 and V16. Never a card of the big star's rhyme question as Check deals it: 0 of 9000 attempts of Check's own questions() on the same tracks and salts, every earlier unit lit, and 0 of 6000 by its rhyme and line questions alone (its line questions' answers set aside, 3000 seeds by ear and 3000 reading); the 19 of 2470 once given here came from a synthetic run that left out 30% of the unit's pictures at random. The big star asks it as a word of an earlier unit in 372 of the 9000 attempts (by ear in 150), and shows it beside another such word in 2091 (2097 before the held clips round's fifth pass voiced narã). Also Preescolar's, 1.º and 2.º grado's «¡Nos vemos!»",
    "counts": {
     "rhyme_game": {
      "cue_or_right": 0,
-     "wrong_card": 372
+     "wrong_card": 327
     },
     "big_star": {
      "rhyme_wrong_card": 0,
@@ -4113,7 +4113,7 @@
      "line_card": 0,
      "asked": 372,
      "asked_by_ear": 150,
-     "word_card": 2097
+     "word_card": 2091
     }
    },
    "files": [
@@ -4188,19 +4188,19 @@
    "word": "ka'i",
    "es": "mono",
    "page_note": "toma nueva (la de antes está debajo)",
-   "role": "a wrong card the rhyme game names aloud: in 270 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each; 444 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question (0 of 9000); it is a choice of the song's question («Mávapepa omomaitei?»), shown but not named, in 7866, is asked as a word of an earlier unit in 72 (by ear in 30), and is a card beside another such word in 24. Also 1.º and 2.º grado's monkey",
+   "role": "a wrong card the rhyme game names aloud: in 315 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each; 444 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua, and 270 until its fifth pass voiced a tenth, narã). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is never a card of the rhyme question (0 of 9000); it is a choice of the song's question («Mávapepa omomaitei?»), shown but not named, in 7494, is asked as a word of an earlier unit in 84 (by ear in 36), and is a card beside another such word in 33 (7866, 72, 30 and 24 before the held clips round's fifth pass voiced narã). Also 1.º and 2.º grado's monkey",
    "counts": {
     "rhyme_game": {
      "cue_or_right": 0,
-     "wrong_card": 270
+     "wrong_card": 315
     },
     "big_star": {
      "rhyme_wrong_card": 0,
      "rhyme_cue_or_right": 0,
-     "line_card": 7866,
-     "asked": 72,
-     "asked_by_ear": 30,
-     "word_card": 24
+     "line_card": 7494,
+     "asked": 84,
+     "asked_by_ear": 36,
+     "word_card": 33
     }
    },
    "files": [
@@ -4397,19 +4397,19 @@
    "word": "mbarakaja",
    "es": "gato",
    "page_note": "toma nueva, recortada de la frase «Ko'ã mbarakaja» (la de antes está debajo)",
-   "role": "rhyme word: the rhyme bank's pair (mbyja / mbarakaja), one of a round's two words in 4587 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), and a wrong card beside another pair in 2592 (2742 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is a wrong card of the rhyme question, named aloud, in 1197, a choice of a line question, shown but not named, in 6696, a card beside another such word in 45. Also a word of Preescolar («gato»)",
+   "role": "rhyme word: the rhyme bank's pair (mbyja / mbarakaja), one of a round's two words in 4587 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each), and a wrong card beside another pair in 2481 (2742 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua, and 2592 until its fifth pass voiced a tenth, narã). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is a wrong card of the rhyme question, named aloud, in 1197, a choice of a line question, shown but not named, in 6375, a card beside another such word in 48 (6696 and 45 before the held clips round's fifth pass voiced narã). Also a word of Preescolar («gato»)",
    "counts": {
     "rhyme_game": {
      "cue_or_right": 4587,
-     "wrong_card": 2592
+     "wrong_card": 2481
     },
     "big_star": {
      "rhyme_wrong_card": 1197,
      "rhyme_cue_or_right": 0,
-     "line_card": 6696,
+     "line_card": 6375,
      "asked": 0,
      "asked_by_ear": 0,
-     "word_card": 45
+     "word_card": 48
     }
    },
    "files": [
@@ -4615,19 +4615,19 @@
    "word": "ryguasu",
    "es": "gallina",
    "page_note": "toma nueva, recortada de la frase «ryguasu ha guyra» (la de antes está debajo)",
-   "role": "a wrong card the rhyme game names aloud: in 408 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each; 648 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is asked as a word of an earlier unit in 396 (by ear in 154), a card beside another such word in 192. Also a word of Preescolar («gallina»)",
+   "role": "a wrong card the rhyme game names aloud: in 411 of 9000 plays of night 1 as the engine deals them (L1, L2 and BI, 3000 salts each; 648 before 2026-12-13, when the held clips round voiced nine more words the game can deal as wrong cards: so'o, kamby, jasy, guasu, kavaju, tatu, kururu, chipa and jagua, and 408 until its fifth pass voiced a tenth, narã). In the big star (Check's own questions(), 9000 attempts on the same tracks and salts, every earlier unit lit) it is asked as a word of an earlier unit in 396 (by ear in 156), a card beside another such word in 189 (154 by ear and 192 before the held clips round's fifth pass voiced narã). Also a word of Preescolar («gallina»)",
    "counts": {
     "rhyme_game": {
      "cue_or_right": 0,
-     "wrong_card": 408
+     "wrong_card": 411
     },
     "big_star": {
      "rhyme_wrong_card": 0,
      "rhyme_cue_or_right": 0,
      "line_card": 0,
      "asked": 396,
-     "asked_by_ear": 154,
-     "word_card": 192
+     "asked_by_ear": 156,
+     "word_card": 189
     }
    },
    "files": [

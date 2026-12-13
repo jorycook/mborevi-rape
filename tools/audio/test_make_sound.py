@@ -798,17 +798,21 @@ class WrongCards(unittest.TestCase):
     as a wrong card (C.rhymeFoils, on any night or big star) itself as its end, in every grade that lists its key (one
     key, one clip in every sound file), so that recheck.py and a re-take run hold its clip to the whole word, its last
     syllable heard (avati heard «ava'i» passes without an end, fails with it)"""
-    # the words 2.º grado's unit 6 can deal beside its rhyme pairs that are not rhyme words themselves: 31, two of them
-    # (maitei, purahéi) only when a deal has set most pictures aside, and nine held until 2026-12-13, when the held
-    # clips round gave them clips made and judged with the end the deal's look-ahead had given them (chipa to tatu)
+    # the words 2.º grado's unit 6 can deal beside its rhyme pairs that are not rhyme words themselves: 32, two of them
+    # (maitei, purahéi) only when a deal has set most pictures aside, and ten held on 2026-12-13, which the held clips
+    # round gave clips made and judged with the end the deal's look-ahead had given them: nine at its first install
+    # (chipa to tatu), and narã at its fifth pass, cut from 2.º grado unit 5's place card «Narã oĩ ajaka ryepýpe»
     UNIT6 = ['w:akaruse', 'w:avati', 'w:chepytyvõ', 'w:ejapyhy', "w:hay'use", 'w:hovy', 'w:iporã', 'w:jaguarete',
              'w:jajotopáta', "w:ka'i", 'w:kuarahy', 'w:maitei', "w:mandi'o", "w:mbo'ehára", 'w:mborevi', 'w:mokõi',
              'w:morotĩ', 'w:pakova', 'w:purahéi', 'w:ryguasu', 'w:y', 'w:óga',
-             'w:chipa', 'w:guasu', 'w:jagua', 'w:jasy', 'w:kamby', 'w:kavaju', 'w:kururu', "w:so'o", 'w:tatu']
+             'w:chipa', 'w:guasu', 'w:jagua', 'w:jasy', 'w:kamby', 'w:kavaju', 'w:kururu', "w:so'o", 'w:tatu', 'w:narã']
     # the held words (no clip in any sound file) the game would deal as wrong cards on unit 6's first night once they
     # had a clip: the deal looks ahead, so each has its end already (in every grade that lists it), and its re-take is
-    # made and judged with it (ten until 2026-12-13; narã alone since)
-    LOOKAHEAD = ['w:narã']
+    # made and judged with it (ten until 2026-12-13, narã alone until the held clips round's fifth pass, none since)
+    LOOKAHEAD = []
+    # the last word the deal looked ahead to: taken out of the sound files (as it was until the fifth pass), it is a held
+    # word with its end again, and recheck.py --retake makes it again with that end
+    LOOKED_AHEAD = ['w:narã']
 
     @classmethod
     def setUpClass(cls):
@@ -831,9 +835,10 @@ class WrongCards(unittest.TestCase):
     def test_unit6_s_wrong_cards_are_pinned(self):
         dealt = self.nights['g2u06n1']
         wrong = [k for k in dealt['dealt'] if k not in dealt['rhyme']]
-        # the deal reaches 29 of them; every one it reaches is one of the 31
+        # the deal reaches 30 of them, narã among them since it has a clip; every one it reaches is one of the 32
         self.assertLessEqual(set(wrong), set(self.UNIT6))
-        self.assertGreaterEqual(len(wrong), 29)
+        self.assertGreaterEqual(len(wrong), 30)
+        self.assertIn('w:narã', wrong)
         rhyme = set(dealt['rhyme'])
         ended = sorted({y['key'] for y in self.inventory if y['grade'] == 'g2' and y.get('end') and y['kind'] == 'word'} - rhyme)
         self.assertEqual(ended, sorted(self.UNIT6 + self.LOOKAHEAD))
@@ -871,6 +876,14 @@ class WrongCards(unittest.TestCase):
         items = {x['key']: x for x in rc.retake(rows, rc.index(self.inventory))}
         for k in self.LOOKAHEAD:
             self.assertEqual(items[k].get('end'), last_word(items[k]['text']), k)
+        # the word the deal looked ahead to last has its clip now; taken out of the sound files, it is held with its end
+        self.assertLessEqual(set(self.LOOKED_AHEAD), installed)
+        rows = [r for r in rows if r['key'] not in self.LOOKED_AHEAD]
+        items = {x['key']: x for x in rc.retake(rows, rc.index(self.inventory))}
+        for k in self.LOOKED_AHEAD:
+            self.assertEqual(items[k].get('end'), last_word(items[k]['text']), k)
+        self.assertEqual(sorted({y['key'] for y in self.inventory if y.get('end') and y['kind'] == 'word'} - {r['key'] for r in rows}),
+                         sorted(self.LOOKAHEAD + self.LOOKED_AHEAD))
 
 
 MERGE = os.path.join(HERE, 'merge_review.py')

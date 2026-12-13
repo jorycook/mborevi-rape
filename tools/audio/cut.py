@@ -25,9 +25,12 @@
 # word, or not cut, says why).
 # OMP_NUM_THREADS=2 on a machine shared with other work: a take is make_sound.py's byte for byte only with as many
 # threads as that run had (two for unit 6's clips).
+# A phrase's kind gives its takes their rate (a word's 0.85, else 0.92), its text their seeds: a course text that is a
+# word of the inventory, cut as that word («Narã oĩ ajaka ryepýpe», "kind": "word"), is cut from that word's own takes.
 # Usage: tools/venv/bin/python tools/audio/cut.py WORD PHRASES.json FROM-TO OUT.jsonl
 #          PHRASES.json: [{"text": "avati ha kumanda", "kind": "phrase"}, ..., {"own": true}]
-#        tools/venv/bin/python tools/audio/cut.py WORD --phrase TEXT --take N [--from MS] [--to MS] [--fade MS] [--out OUT.jsonl]
+#        tools/venv/bin/python tools/audio/cut.py WORD --phrase TEXT [--kind KIND] --take N [--from MS] [--to MS] [--fade MS]
+#          [--out OUT.jsonl]
 #        tools/venv/bin/python tools/audio/cut.py WORD --own --take N [--from MS] [--to MS] [--fade MS] [--out OUT.jsonl]
 #        WORD: the word as written (avati, "che akã"), or its key ("w:héẽ, ikatu", whose comma the written word loses)
 import argparse, base64, hashlib, json, os, sys, unicodedata

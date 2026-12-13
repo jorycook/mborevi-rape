@@ -1,9 +1,67 @@
 {
- "about": "The held clips round, on 2026-12-13. That day the listening page (voces/clips.json) held 33 clips back (status held: their words shown written, the app playing nothing for them): Preescolar 7, 1.º grado 18, 2.º grado 8. Eleven of the held takes carried a listener's «Suena mal» (the marks of 2026-12-03, on «Che akã», «Che juru», jagua, vaka, kavaju, pira, kururu, jasy, page 5 of the story «Mborevi Rape», akã and tesa); the others were held by the check (a word of up to 6 letters not heard with its own first letter, a nasal vowel heard oral, a puso not heard, and «Jagua oĩ tupa ykére» heard «… tupã …»). Each of the 33 keys was made again by the re-take rule («rule»), searched as «search» says. «voice» lists the 27 clips installed, one entry per clip, dated: its key and the id of its entry on the listening page (its audio's id), its word and gloss, what the page says after the gloss («page_note»), the sound files that hold it (those of every grade whose nights ask for its key), its audio (the first 10 hex digits of the SHA-1 of its base64) and length, why the key was held and the marks on its held take («found»), how the clip was made and what the search found («made»), what the recognizer heard in its MP3, its margins (its last syllable like for like, «margins», and nothing before it, «pre»), its first sign, its hearings («passes»), what each of the four small changes was heard as («firm», «firm_heard»), and the held take it replaced («before»), which stays on the listening page right under it as the alternate key#antes, with its id and so with any mark made on it, saying after its gloss «la toma retenida de antes». «still_held» lists the 6 keys still held: what was searched, its best take's measures, why none was installed, and the alternate the page shows beside it for a listener to compare (key#nueva, its best take heard exactly; not in the app), if any. No person has listened to the new clips yet: only the recognizer has, and the listening page has them for the owner to hear. The search's own files (its measured takes and cuts, its logs) were the round's scratch files, not kept; every clip in «voice» and every alternate was made again for this record, byte for byte, from what its entry gives, with two threads.",
+ "about": "The held clips round, on 2026-12-13. That day the listening page (voces/clips.json) held 33 clips back (status held: their words shown written, the app playing nothing for them): Preescolar 7, 1.º grado 18, 2.º grado 8. Eleven of the held takes carried a listener's «Suena mal» (the marks of 2026-12-03, on «Che akã», «Che juru», jagua, vaka, kavaju, pira, kururu, jasy, page 5 of the story «Mborevi Rape», akã and tesa); the others were held by the check (a word of up to 6 letters not heard with its own first letter, a nasal vowel heard oral, a puso not heard, and «Jagua oĩ tupa ykére» heard «… tupã …»). Each of the 33 keys was made again by the re-take rule («rule»), searched as «search» says. «voice» lists the 28 clips installed, one entry per clip, dated: its key and the id of its entry on the listening page (its audio's id), its word and gloss, what the page says after the gloss («page_note»), the sound files that hold it (those of every grade whose nights ask for its key), its audio (the first 10 hex digits of the SHA-1 of its base64) and length, why the key was held and the marks on its held take («found»), how the clip was made and what the search found («made»), what the recognizer heard in its MP3, its margins (its last syllable like for like, «margins», and nothing before it, «pre»), its first sign, its hearings («passes»), what each of the four small changes was heard as («firm», «firm_heard»), and the held take it replaced («before»), which stays on the listening page right under it as the alternate key#antes, with its id and so with any mark made on it, saying after its gloss «la toma retenida de antes». «still_held» lists the 5 keys still held: what was searched, its best take's measures, why none was installed, and the alternate the page shows beside it for a listener to compare (key#nueva, its best take heard exactly; not in the app), if any. No person has listened to the new clips yet: only the recognizer has, and the listening page has them for the owner to hear. The search's own files (its measured takes and cuts, its logs) were the round's scratch files, not kept; every clip in «voice» and every alternate was made again for this record, byte for byte, from what its entry gives, with two threads.",
  "date": "2026-12-13",
  "rule": "The re-take rule (tools/audio/takes.py), for every held key: a take is a candidate when it is heard exactly from its MP3 (judge passes with its end, nothing wrong but the recognizer's own spelling), its first sign is the text's first letter, and it is firm: still heard exactly under each of four small changes of its MP3 (30 ms more silence before it, peak 0.7, its MP3 encoded twice, an MP3 at 64 kbps). Its margins are measured like for like from its MP3: its last syllable over the text with that syllable's consonant changed, dropped or made a puso, and nothing before it, over the text with a sound before it; its smallest margin is the least of them. The candidate with the largest smallest margin is installed when that margin is at least +2: no sound file had a clip of a held key, so there was no installed clip to beat (takes.py's bar for that case). A held key with no end in the inventory (23 of the 33: a phrase, a story page, a word the rhyme game does not deal) is made and measured with its text's last word as its end (takes.item_end); the 10 others are words the rhyme game would deal once voiced, whose end the inventory gives already. A chosen take is heard again in a process of its own (recheck.py --run --pick) before it is installed, in the sound file of every grade whose nights ask for its key (merge_clips.py, copy_clips.py). A key with no candidate at +2 stays held; where its search found a take heard exactly (with its end and its first sign right) that is not firm, or under +2, its best such take goes on the listening page as an alternate (merge_review.py --alt --tag nueva), with a note saying why it is not in the app, and its held entry is not changed. No mark is changed.",
- "search": "Two threads (OMP_NUM_THREADS=2), so that every take is make_sound.py's byte for byte as two threads make it: takes 1 to 96 of every held key's make_sound.py schedule, each measured from its MP3; for the 25 single words, cuts (tools/audio/cut.py) of the word out of takes 1 to 24 of carrier phrases; then takes 97 to 192 of every key with no candidate at +2 in its first 96 (25 keys: the 8 others had one: tesa, Ñandu Pysã, «Héẽ, ikatu.», tatu, jasy, so'o, ka'aru and pa). The carrier phrases were drafted, corrected by one checker (relational nouns: «che resa», «vaka ro'o», «óga rokẽ», «óga rovetã»; «ne» before a nasal word; no nasal sound right before the word) and refuted by a second with this round's measures and unit 6's (che and a noun heard as one word; «mbyja ha jasy» never gave jasy; a cut ending before a word other than ha keeps that word's first sound). The cuts ranked are those of every phrase whose Guarani stands: the second checker's settled list, and the phrases it refuted only for a sound it predicted (che and a noun heard as one word, no cut, a cut before another word), since the first checker accepted their Guarani and the measures answer the prediction: «che kavaju», «che akã», «che irũ», «che ñe'ẽ», «che jagua», «che vaka», «che chipa», «aguereko pa ary», «pe jasy omimbi», «mbyja ha jasy» and «umi mitã». Not ranked, and none of them gave a cut: «vaka akã» (read as the cattle count), «che tĩ» (it can mean «me da vergüenza») and «ka'aguy pytũ» (it should be ypytũ). Then every key's takes of that search (1 to 96, or 1 to 192) were heard again from their waves, and the key was cut out of its own take where it came with a sound before or after it (a sound with the pause first: «peche akã» for «Che akã»; tools/audio/cut.py, {\"own\": true}), as avati's first new clip was cut from its take 71 where its a starts. Then cut.py was made to find a key where the check hears it once, its spelling forgiven as judge forgives it and its spacing too (the shortest run of what was heard that judge hears as the key exactly, with its end; never inside a digraph or before a letter's mark; not in a take heard as the key alone or with it twice): so a word heard joined to the word before it («tesa hatĩ» for tesa ha tĩ, «porundy hapa», «chipaso'o») or with the acute («ypíra» for pira) or c for k («ryguasu acã» for akã) is found. Every take of the carrier phrases and of the keys' own takes it had not cut was cut again where it now finds the key: 342 more cuts (320 of carrier phrases, 22 of own takes); every take cut before is cut at the same letters. For the keys of several words (every one but story page 3, which no take can pass), carrier phrases were drafted in the same way, corrected by one checker and refuted by a second; takes 1 to 24 of each of the 41 that stood after both checkers were cut: story page 5: «Ko pyhare jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Ha pyhare jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Pyhare jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Opa pyhare jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Mborevi oguata pyhare, jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Kuehe jasy ombohesape tape, ha umi yvyra rogue piru omimbi.»; «Héẽ, roipytyvõta.»: «Mbo'ehára he'i: héẽ, roipytyvõta.», «Che sy he'i: héẽ, roipytyvõta.», «Ha'e he'i: héẽ, roipytyvõta.», «Chepytyvõtapa? Héẽ, roipytyvõta.», «Che ru, héẽ, roipytyvõta.», «Mbo'ehára ombohovái: héẽ, roipytyvõta.»; «Jagua oĩ tupa ykére»: «Pe jagua oĩ tupa ykére.», «Ko pyhare jagua oĩ tupa ykére.», «Mbarakaja ha jagua oĩ tupa ykére.», «Mitã oke ha jagua oĩ tupa ykére.», «Pe jagua oĩ tupa ykére ha oke.»; «Ñandu Pysã»: «Ahecha Ñandu Pysã», «Kóva Ñandu Pysã», «Ko pyhare ahecha Ñandu Pysã», «Ahecha mbyja ha Ñandu Pysã», «Kóva ha'e Ñandu Pysã», «Mbo'ehára ohechauka Ñandu Pysã»; «Héẽ, ikatu.»: «Ha héẽ, ikatu.», «Mbo'ehára he'i: héẽ, ikatu.», «Che sy he'i: héẽ, ikatu.», «Ha'e he'i: héẽ, ikatu.», «Ikatúpa ajapo? Héẽ, ikatu.», «Mbo'ehára ombohovái: héẽ, ikatu.»; «Che juru»: «Kóva che juru», «Ahechuka che juru», «Aipe'a che juru», «Amboty che juru», «Ha che juru», «Ahechauka che juru», «Kóva ha'e che juru»; «Che akã»: «Kóva che akã», «Ahechuka che akã», «Ha che akã», «Hasy che akã», «Kóva ha'e che akã». The three the first checker had dropped for their sound, not their Guarani, were cut too, takes 1 to 24, since the measures answer a predicted sound (as for the words' phrases above): «Upéi jasy ombohesape tape, ha umi yvyra rogue piru omimbi.» (for story page 5); «Ha héẽ, roipytyvõta.» (for «Héẽ, roipytyvõta.»: a probe's 24 takes had given it no cut); «Che jagua oĩ tupa ykére.» (for «Jagua oĩ tupa ykére», and takes 25 to 192 below). And for every key still held after all that (pytã, hũ, mitã, tĩ, okẽ, narã, «Jagua oĩ tupa ykére» and ovetã; story page 3 has no carrier phrase), takes 25 to 192 of each of its carrier phrases were cut, the depth of its own takes (4704 more takes: 1133 cut, 45 with the end and the first sign right, 14 firm). Then takes.py KEY --pick ranked each key's takes and cuts together.",
+ "search": "Two threads (OMP_NUM_THREADS=2), so that every take is make_sound.py's byte for byte as two threads make it: takes 1 to 96 of every held key's make_sound.py schedule, each measured from its MP3; for the 25 single words, cuts (tools/audio/cut.py) of the word out of takes 1 to 24 of carrier phrases; then takes 97 to 192 of every key with no candidate at +2 in its first 96 (25 keys: the 8 others had one: tesa, Ñandu Pysã, «Héẽ, ikatu.», tatu, jasy, so'o, ka'aru and pa). The carrier phrases were drafted, corrected by one checker (relational nouns: «che resa», «vaka ro'o», «óga rokẽ», «óga rovetã»; «ne» before a nasal word; no nasal sound right before the word) and refuted by a second with this round's measures and unit 6's (che and a noun heard as one word; «mbyja ha jasy» never gave jasy; a cut ending before a word other than ha keeps that word's first sound). The cuts ranked are those of every phrase whose Guarani stands: the second checker's settled list, and the phrases it refuted only for a sound it predicted (che and a noun heard as one word, no cut, a cut before another word), since the first checker accepted their Guarani and the measures answer the prediction: «che kavaju», «che akã», «che irũ», «che ñe'ẽ», «che jagua», «che vaka», «che chipa», «aguereko pa ary», «pe jasy omimbi», «mbyja ha jasy» and «umi mitã». Not ranked, and none of them gave a cut: «vaka akã» (read as the cattle count), «che tĩ» (it can mean «me da vergüenza») and «ka'aguy pytũ» (it should be ypytũ). Then every key's takes of that search (1 to 96, or 1 to 192) were heard again from their waves, and the key was cut out of its own take where it came with a sound before or after it (a sound with the pause first: «peche akã» for «Che akã»; tools/audio/cut.py, {\"own\": true}), as avati's first new clip was cut from its take 71 where its a starts. Then cut.py was made to find a key where the check hears it once, its spelling forgiven as judge forgives it and its spacing too (the shortest run of what was heard that judge hears as the key exactly, with its end; never inside a digraph or before a letter's mark; not in a take heard as the key alone or with it twice): so a word heard joined to the word before it («tesa hatĩ» for tesa ha tĩ, «porundy hapa», «chipaso'o») or with the acute («ypíra» for pira) or c for k («ryguasu acã» for akã) is found. Every take of the carrier phrases and of the keys' own takes it had not cut was cut again where it now finds the key: 342 more cuts (320 of carrier phrases, 22 of own takes); every take cut before is cut at the same letters. For the keys of several words (every one but story page 3, which no take can pass), carrier phrases were drafted in the same way, corrected by one checker and refuted by a second; takes 1 to 24 of each of the 41 that stood after both checkers were cut: story page 5: «Ko pyhare jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Ha pyhare jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Pyhare jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Opa pyhare jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Mborevi oguata pyhare, jasy ombohesape tape, ha umi yvyra rogue piru omimbi.», «Kuehe jasy ombohesape tape, ha umi yvyra rogue piru omimbi.»; «Héẽ, roipytyvõta.»: «Mbo'ehára he'i: héẽ, roipytyvõta.», «Che sy he'i: héẽ, roipytyvõta.», «Ha'e he'i: héẽ, roipytyvõta.», «Chepytyvõtapa? Héẽ, roipytyvõta.», «Che ru, héẽ, roipytyvõta.», «Mbo'ehára ombohovái: héẽ, roipytyvõta.»; «Jagua oĩ tupa ykére»: «Pe jagua oĩ tupa ykére.», «Ko pyhare jagua oĩ tupa ykére.», «Mbarakaja ha jagua oĩ tupa ykére.», «Mitã oke ha jagua oĩ tupa ykére.», «Pe jagua oĩ tupa ykére ha oke.»; «Ñandu Pysã»: «Ahecha Ñandu Pysã», «Kóva Ñandu Pysã», «Ko pyhare ahecha Ñandu Pysã», «Ahecha mbyja ha Ñandu Pysã», «Kóva ha'e Ñandu Pysã», «Mbo'ehára ohechauka Ñandu Pysã»; «Héẽ, ikatu.»: «Ha héẽ, ikatu.», «Mbo'ehára he'i: héẽ, ikatu.», «Che sy he'i: héẽ, ikatu.», «Ha'e he'i: héẽ, ikatu.», «Ikatúpa ajapo? Héẽ, ikatu.», «Mbo'ehára ombohovái: héẽ, ikatu.»; «Che juru»: «Kóva che juru», «Ahechuka che juru», «Aipe'a che juru», «Amboty che juru», «Ha che juru», «Ahechauka che juru», «Kóva ha'e che juru»; «Che akã»: «Kóva che akã», «Ahechuka che akã», «Ha che akã», «Hasy che akã», «Kóva ha'e che akã». The three the first checker had dropped for their sound, not their Guarani, were cut too, takes 1 to 24, since the measures answer a predicted sound (as for the words' phrases above): «Upéi jasy ombohesape tape, ha umi yvyra rogue piru omimbi.» (for story page 5); «Ha héẽ, roipytyvõta.» (for «Héẽ, roipytyvõta.»: a probe's 24 takes had given it no cut); «Che jagua oĩ tupa ykére.» (for «Jagua oĩ tupa ykére», and takes 25 to 192 below). And for every key still held after all that (pytã, hũ, mitã, tĩ, okẽ, narã, «Jagua oĩ tupa ykére» and ovetã; story page 3 has no carrier phrase), takes 25 to 192 of each of its carrier phrases were cut, the depth of its own takes (4704 more takes: 1133 cut, 45 with the end and the first sign right, 14 firm). And for every key still held after the fourth pass (pytã, hũ, mitã, tĩ and narã; story page 3 has no text but its own), the fifth pass cut takes 1 to 192 of each text that holds its word as a word of its own, whose Guarani stands, and that the round had not cut for it: the course's own texts that hold one («Narã oĩ ajaka ryepýpe», a place card; «Pytã, sa'yju, hovy» and «Morotĩ ha hũ», night titles; «Akã, tesa, tĩ, juru!», a line the child says; «Che tĩ», a card), the one carrier phrase of another key that holds one («Mitã oke ha jagua oĩ tupa ykére.»), and the four drafted phrases the first carrier checker had replaced for their sound alone, a nasal syllable right before the word, whose Guarani its own notes call natural («peteĩ narã», «mokõi narã», «peteĩ mitã», «mokõi mitã») (1920 more takes: 1123 cut, 31 with the end and the first sign right, 5 firm). A course text that is a word of the inventory was cut as that word, so that its takes are its own make_sound.py takes (take 8 of «Narã oĩ ajaka ryepýpe» is the card's clip in the app); the others as phrases, as every carrier. Not cut: «nde tĩ» (before a nasal word the possessive is ne) and «jagua pytã» (the puma's name), which the first checker replaced for their Guarani, and «pa mitã», drafted for pa and never checked as a phrase for mitã. The keys that had a clip by then were not searched again. Then takes.py KEY --pick ranked each key's takes and cuts together.",
  "voice": [
+  {
+   "date": "2026-12-13",
+   "key": "w:narã",
+   "id": "c859a054f",
+   "word": "narã",
+   "es": "naranja",
+   "page_note": "toma nueva, recortada de la frase «Narã oĩ ajaka ryepýpe» (la de antes está debajo)",
+   "files": [
+    "tp-sound-g2.js"
+   ],
+   "sha1": "200c3beba3",
+   "ms": 715,
+   "found": "held on the listening page (status held: no sound file had a clip of it, so the app showed the word written and played nothing): its take, from its MP3, heard «enarã», a word of up to 6 letters not heard with its own first letter (lost_first); measured again for this record from its MP3 (takes.py's measure, two threads, with narã as its end): its smallest margin −6.34 (the text over «enarã» −6.34, nothing before over «enarã» −6.34). No listener had marked it.",
+   "made": "made again by the rule (tools/audio/takes.py) for a held word the rhyme game would deal once voiced, its end («narã») already in the inventory: takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 1 heard exactly, 1 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «pakova ha narã», «ho'u narã», «ko narã», «Narã oĩ ajaka ryepýpe», «peteĩ narã», «mokõi narã», takes 1 to 192 each: 1152 takes, 817 cut where the check heard the word once with something before or after it, 22 cuts heard exactly, 22 with the end and the first sign right, 2 firm; the fifth pass's phrases: «Narã oĩ ajaka ryepýpe», 2.º grado unit 5's place card (its second night, «Ári ha guýpe»), cut as the word it is in the inventory, so that its takes are the card's own make_sound.py takes; «peteĩ narã», drafted for narã and replaced by the first carrier checker for its sound alone (peteĩ's nasal ĩ right before narã's n), its Guarani natural by that checker's own notes; «mokõi narã», drafted for narã and replaced by the first carrier checker for its sound alone (mokõi's nasal syllable right before narã's n)), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 6 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm). The clip is cut from take 17 of «Narã oĩ ajaka ryepýpe» (rate 0.7905, seed 1985136061, the pause first), to 650.0 ms, the firm candidate with the largest smallest margin (+8.51); no sound file had a clip of the key, so the bar was +2.00. It was heard again in a process of its own (recheck.py --run --pick, two threads) and installed by merge_clips.py and merge_review.py; cut.py narã --phrase \"Narã oĩ ajaka ryepýpe\" --kind word --take 17 --from 0 --to 650 makes it again byte for byte.",
+   "heard": "narã",
+   "margins": {
+    "navã": 10.33,
+    "naã": 10.41,
+    "nahã": 10.78,
+    "na'ã": 11.32,
+    "nalã": 12.89,
+    "napã": 13.13,
+    "nagã": 13.17,
+    "nanã": 13.61
+   },
+   "first": "n",
+   "pre": {
+    "hnarã": 8.51
+   },
+   "passes": [
+    "its own measure (cut.py, as takes.py measures a take), from its MP3: «narã», judge passes with end narã, score 0",
+    "recheck.py --run --pick (two threads): «narã», ok True, its nasal ratio +0.78"
+   ],
+   "firm": "from its MP3, decoded, changed and encoded again (takes.py's four small changes): 30 ms more silence before: «narã» (last syllable +9.66, nothing before +8.01); peak 0.7: «narã» (last syllable +10.56, nothing before +8.56); MP3 encoded twice: «narã» (last syllable +10.55, nothing before +8.65); MP3 at 64 kbps: «narã» (last syllable +10.07, nothing before +8.40); the least under them +8.01",
+   "firm_heard": {
+    "30 ms more silence before": "narã",
+    "peak 0.7": "narã",
+    "MP3 encoded twice": "narã",
+    "MP3 at 64 kbps": "narã"
+   },
+   "before": {
+    "heard": "enarã",
+    "margins": {
+     "enarã": -6.34
+    },
+    "first": "e",
+    "sha1": "3537bbbea8",
+    "ms": 693,
+    "page": "w:narã#antes",
+    "id": "c4ca786bb",
+    "why": [
+     "lost_first"
+    ],
+    "marks": [],
+    "note": "the held take the listening page played (status held), heard «enarã». It stays on the page right under the new clip as an alternate, w:narã#antes, with the id it had (c4ca786bb); the page says after its gloss «la toma retenida de antes»"
+   },
+   "listener": "No person has listened to it yet: only the recognizer has."
+  },
   {
    "date": "2026-12-13",
    "key": "w:ovetã",
@@ -1685,7 +1743,7 @@
    "es": "rojo",
    "held": "its held take, from its MP3, heard «pyta», a nasal vowel heard oral (lost_nasal). No listener had marked it.",
    "marks": [],
-   "searched": "made again by the rule (tools/audio/takes.py) for a held key with no end in the inventory, measured with its text's last word, «pytã», as its end (takes.item_end): takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 0 heard exactly, 0 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «ao pytã», «yvoty pytã», «kavaju pytã», takes 1 to 192 each: 576 takes, 156 cut where the check heard the word once with something before or after it, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 1 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
+   "searched": "made again by the rule (tools/audio/takes.py) for a held key with no end in the inventory, measured with its text's last word, «pytã», as its end (takes.item_end): takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 0 heard exactly, 0 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «ao pytã», «yvoty pytã», «kavaju pytã», «Pytã, sa'yju, hovy», takes 1 to 192 each: 768 takes, 213 cut where the check heard the word once with something before or after it, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm; the fifth pass's phrase: «Pytã, sa'yju, hovy», the title of Preescolar unit 4's first night), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 1 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
    "counts": {
     "takes": 192,
     "takes_heard_exactly": 0,
@@ -1699,11 +1757,12 @@
     "phrases": [
      "ao pytã",
      "yvoty pytã",
-     "kavaju pytã"
+     "kavaju pytã",
+     "Pytã, sa'yju, hovy"
     ],
     "phrase_takes_each": 192,
-    "phrase_takes": 576,
-    "cuts": 156,
+    "phrase_takes": 768,
+    "cuts": 213,
     "cuts_heard_exactly": 0,
     "cuts_heard_right": 0,
     "cuts_firm": 0
@@ -1734,19 +1793,19 @@
      193
     ],
     [
+     "pytás",
+     53
+    ],
+    [
      "pytá",
      19
     ],
     [
      "pyfá",
      18
-    ],
-    [
-     "pyctá",
-     16
     ]
    ],
-   "why_not": "none of its takes and cuts was heard exactly with its end and the first sign right; the forms heard most often: «pyta» ×193, «pytá» ×19, «pyfá» ×18, «pyctá» ×16. So the key stays held.",
+   "why_not": "none of its takes and cuts was heard exactly with its end and the first sign right; the forms heard most often: «pyta» ×193, «pytás» ×53, «pytá» ×19, «pyfá» ×18. So the key stays held.",
    "alternate": null
   },
   {
@@ -1756,7 +1815,7 @@
    "es": "negro",
    "held": "its held take, from its MP3, heard «ho», a nasal vowel heard oral (lost_nasal). No listener had marked it.",
    "marks": [],
-   "searched": "made again by the rule (tools/audio/takes.py) for a held key with no end in the inventory, measured with its text's last word, «hũ», as its end (takes.item_end): takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 0 heard exactly, 0 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «jagua hũ», «vaka hũ», «ao hũ», takes 1 to 192 each: 576 takes, 36 cut where the check heard the word once with something before or after it, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 0 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
+   "searched": "made again by the rule (tools/audio/takes.py) for a held key with no end in the inventory, measured with its text's last word, «hũ», as its end (takes.item_end): takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 0 heard exactly, 0 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «jagua hũ», «vaka hũ», «ao hũ», «Morotĩ ha hũ», takes 1 to 192 each: 768 takes, 64 cut where the check heard the word once with something before or after it, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm; the fifth pass's phrase: «Morotĩ ha hũ», the title of Preescolar unit 4's second night), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 0 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
    "counts": {
     "takes": 192,
     "takes_heard_exactly": 0,
@@ -1770,17 +1829,18 @@
     "phrases": [
      "jagua hũ",
      "vaka hũ",
-     "ao hũ"
+     "ao hũ",
+     "Morotĩ ha hũ"
     ],
     "phrase_takes_each": 192,
-    "phrase_takes": 576,
-    "cuts": 36,
+    "phrase_takes": 768,
+    "cuts": 64,
     "cuts_heard_exactly": 0,
     "cuts_heard_right": 0,
     "cuts_firm": 0
    },
    "best": {
-    "made": "cut from take 3 of «ao hũ» (rate 0.9752, seed 1645561714), from 414.0 ms",
+    "made": "cut from take 75 of «Morotĩ ha hũ» (rate 0.9752, seed 2377602232), from 744.0 ms",
     "how": "none was heard exactly: the closest, by the check (passing first, then the smallest share of its letters heard wrong, then the largest smallest margin)",
     "heard": "hu",
     "exact": false,
@@ -1792,14 +1852,18 @@
     ],
     "first": "h",
     "first_ok": true,
-    "last": -0.97,
+    "last": -0.39,
     "last_alt": "hu",
-    "pre": 5.32,
+    "pre": 4.77,
     "pre_alt": "ihũ",
-    "least": -0.97,
+    "least": -0.39,
     "firm": false
    },
    "heard_most": [
+    [
+     "hu",
+     38
+    ],
     [
      "hehu",
      28
@@ -1811,13 +1875,9 @@
     [
      "ho",
      23
-    ],
-    [
-     "hu",
-     22
     ]
    ],
-   "why_not": "none of its takes and cuts was heard exactly with its end and the first sign right; the forms heard most often: «hehu» ×28, «heho» ×27, «ho» ×23, «hu» ×22. So the key stays held.",
+   "why_not": "none of its takes and cuts was heard exactly with its end and the first sign right; the forms heard most often: «hu» ×38, «hehu» ×28, «heho» ×27, «ho» ×23. So the key stays held.",
    "alternate": null
   },
   {
@@ -1827,7 +1887,7 @@
    "es": "niña, niño",
    "held": "its held take, from its MP3, heard «vita», a nasal vowel heard oral (lost_nasal) and a word of up to 6 letters not heard with its own first letter (lost_first). No listener had marked it.",
    "marks": [],
-   "searched": "made again by the rule (tools/audio/takes.py) for a held key with no end in the inventory, measured with its text's last word, «mitã», as its end (takes.item_end): takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 0 heard exactly, 0 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «kuña ha mitã», «pe mitã», «ko mitã», «umi mitã», takes 1 to 192 each: 768 takes, 225 cut where the check heard the word once with something before or after it, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 0 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
+   "searched": "made again by the rule (tools/audio/takes.py) for a held key with no end in the inventory, measured with its text's last word, «mitã», as its end (takes.item_end): takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 0 heard exactly, 0 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «kuña ha mitã», «pe mitã», «ko mitã», «umi mitã», «Mitã oke ha jagua oĩ tupa ykére.», «peteĩ mitã», «mokõi mitã», takes 1 to 192 each: 1344 takes, 706 cut where the check heard the word once with something before or after it, 17 cuts heard exactly, 17 with the end and the first sign right, 3 firm; the fifth pass's phrases: «Mitã oke ha jagua oĩ tupa ykére.», a carrier phrase of «Jagua oĩ tupa ykére» that stood after both checkers of the third pass; «peteĩ mitã», drafted for mitã and replaced by the first carrier checker for its sound alone (peteĩ's nasal ĩ right before mitã's m), its Guarani natural by that checker's own notes; «mokõi mitã», drafted for mitã and replaced by the first carrier checker for its sound alone (mokõi's nasal syllable right before mitã's m)), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 0 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
    "counts": {
     "takes": 192,
     "takes_heard_exactly": 0,
@@ -1842,55 +1902,70 @@
      "kuña ha mitã",
      "pe mitã",
      "ko mitã",
-     "umi mitã"
+     "umi mitã",
+     "Mitã oke ha jagua oĩ tupa ykére.",
+     "peteĩ mitã",
+     "mokõi mitã"
     ],
     "phrase_takes_each": 192,
-    "phrase_takes": 768,
-    "cuts": 225,
-    "cuts_heard_exactly": 0,
-    "cuts_heard_right": 0,
-    "cuts_firm": 0
+    "phrase_takes": 1344,
+    "cuts": 706,
+    "cuts_heard_exactly": 17,
+    "cuts_heard_right": 17,
+    "cuts_firm": 3
    },
    "best": {
-    "made": "cut from take 78 of «umi mitã» (rate 0.9752, seed 3443278176, the pause first), from 493.0 ms",
-    "how": "none was heard exactly: the closest, by the check (passing first, then the smallest share of its letters heard wrong, then the largest smallest margin)",
-    "heard": "mita",
-    "exact": false,
-    "passes": false,
-    "score": 0.25,
-    "why": [
-     "lost_nasal",
-     "lost_end"
-    ],
+    "made": "cut from take 74 of «mokõi mitã» (rate 0.8556, seed 2181058127), from 626.0 ms",
+    "how": "of the takes and cuts heard exactly (with the end and the first sign right), the largest smallest margin",
+    "heard": "mitã",
+    "exact": true,
+    "passes": true,
+    "score": 0.0,
+    "why": [],
     "first": "m",
     "first_ok": true,
-    "last": -0.25,
-    "last_alt": "mita",
-    "pre": 3.58,
+    "last": 7.47,
+    "last_alt": "miã",
+    "pre": 7.27,
     "pre_alt": "hmitã",
-    "least": -0.25,
-    "firm": false
+    "least": 7.27,
+    "firm": false,
+    "changes_heard": {
+     "30 ms more silence before": "mita",
+     "peak 0.7": "mitã",
+     "MP3 encoded twice": "mitã",
+     "MP3 at 64 kbps": "mitã"
+    }
    },
    "heard_most": [
     [
      "mita",
-     135
+     456
     ],
     [
      "nita",
-     21
+     31
     ],
     [
-     "ita",
-     9
+     "omita",
+     27
     ],
     [
-     "hymisã",
-     9
+     "mitap",
+     17
     ]
    ],
-   "why_not": "none of its takes and cuts was heard exactly with its end and the first sign right; the forms heard most often: «mita» ×135, «nita» ×21, «ita» ×9, «hymisã» ×9. So the key stays held.",
-   "alternate": null
+   "why_not": "17 of its takes and cuts were heard exactly, with the end and the first sign right, and 3 of them are firm, the best of those +1.13 (cut from take 53 of «mokõi mitã» (rate 0.8556, seed 3341884507, the pause first), from 666.0 ms), under the bar of +2.00; the best of all («mitã», smallest margin +7.27) is not firm: it is heard otherwise under 30 ms more silence before («mita»). The rule installs only a firm take at the bar or over it, so the key stays held.",
+   "alternate": {
+    "page": "w:mitã#nueva",
+    "id": "c596d652f",
+    "sha1": "2c1e9687f3",
+    "ms": 666,
+    "made": "cut from take 74 of «mokõi mitã» (rate 0.8556, seed 2181058127), from 626.0 ms",
+    "heard": "mitã",
+    "page_note": "toma nueva, no está en la app: no es firme",
+    "note": "its best take heard exactly, on the listening page as an alternate, not in the app, for a listener to compare: a listener's «Suena bien» on it is only reported (marks.py)"
+   }
   },
   {
    "key": "w:tĩ",
@@ -1899,7 +1974,7 @@
    "es": "nariz",
    "held": "its held take, from its MP3, heard «ti», a nasal vowel heard oral (lost_nasal). No listener had marked it.",
    "marks": [],
-   "searched": "made again by the rule (tools/audio/takes.py) for a held key with no end in the inventory, measured with its text's last word, «tĩ», as its end (takes.item_end): takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 0 heard exactly, 0 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «mborevi tĩ», «tesa ha tĩ», «jagua tĩ», takes 1 to 192 each: 576 takes, 107 cut where the check heard the word once with something before or after it, 10 cuts heard exactly, 10 with the end and the first sign right, 0 firm), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 0 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
+   "searched": "made again by the rule (tools/audio/takes.py) for a held key with no end in the inventory, measured with its text's last word, «tĩ», as its end (takes.item_end): takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 0 heard exactly, 0 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «mborevi tĩ», «tesa ha tĩ», «jagua tĩ», «Akã, tesa, tĩ, juru!», «Che tĩ», takes 1 to 192 each: 960 takes, 253 cut where the check heard the word once with something before or after it, 10 cuts heard exactly, 10 with the end and the first sign right, 0 firm; the fifth pass's phrases: «Akã, tesa, tĩ, juru!», the line Preescolar unit 2's third night («Japurahéi») has the child say; «Che tĩ», Preescolar unit 2's card (its first night, «Che akã»), cut as the word it is in the inventory, so that its takes are the card's own make_sound.py takes), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 0 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
    "counts": {
     "takes": 192,
     "takes_heard_exactly": 0,
@@ -1913,11 +1988,13 @@
     "phrases": [
      "mborevi tĩ",
      "tesa ha tĩ",
-     "jagua tĩ"
+     "jagua tĩ",
+     "Akã, tesa, tĩ, juru!",
+     "Che tĩ"
     ],
     "phrase_takes_each": 192,
-    "phrase_takes": 576,
-    "cuts": 107,
+    "phrase_takes": 960,
+    "cuts": 253,
     "cuts_heard_exactly": 10,
     "cuts_heard_right": 10,
     "cuts_firm": 0
@@ -1948,11 +2025,11 @@
    "heard_most": [
     [
      "ti",
-     112
+     236
     ],
     [
      "té",
-     38
+     40
     ],
     [
      "hahé",
@@ -1971,89 +2048,6 @@
     "ms": 458,
     "made": "cut from take 22 of «tesa ha tĩ» (rate 0.92, seed 115855733, the pause first), from 638.0 ms",
     "heard": "tĩ",
-    "page_note": "toma nueva, no está en la app: no es firme",
-    "note": "its best take heard exactly, on the listening page as an alternate, not in the app, for a listener to compare: a listener's «Suena bien» on it is only reported (marks.py)"
-   }
-  },
-  {
-   "key": "w:narã",
-   "id": "c4ca786bb",
-   "word": "narã",
-   "es": "naranja",
-   "held": "its held take, from its MP3, heard «enarã», a word of up to 6 letters not heard with its own first letter (lost_first). No listener had marked it.",
-   "marks": [],
-   "searched": "made again by the rule (tools/audio/takes.py) for a held word the rhyme game would deal once voiced, its end («narã») already in the inventory: takes 1 to 192 of its make_sound.py schedule, each measured from its MP3 (192 takes: 1 heard exactly, 1 with the end and the first sign right, 0 firm), and cut from carrier phrases (tools/audio/cut.py: «pakova ha narã», «ho'u narã», «ko narã», takes 1 to 192 each: 576 takes, 406 cut where the check heard the word once with something before or after it, 8 cuts heard exactly, 8 with the end and the first sign right, 0 firm), and cut from its own takes where the check heard it once with a sound before or after it (tools/audio/cut.py, its own takes 1 to 192, each heard from its wave: 6 cut, 0 cuts heard exactly, 0 with the end and the first sign right, 0 firm)",
-   "counts": {
-    "takes": 192,
-    "takes_heard_exactly": 1,
-    "takes_heard_right": 1,
-    "takes_firm": 0,
-    "own_takes": 192,
-    "own_cuts": 6,
-    "own_cuts_heard_exactly": 0,
-    "own_cuts_heard_right": 0,
-    "own_cuts_firm": 0,
-    "phrases": [
-     "pakova ha narã",
-     "ho'u narã",
-     "ko narã"
-    ],
-    "phrase_takes_each": 192,
-    "phrase_takes": 576,
-    "cuts": 406,
-    "cuts_heard_exactly": 8,
-    "cuts_heard_right": 8,
-    "cuts_firm": 0
-   },
-   "best": {
-    "made": "take 104 of make_sound.py's schedule (rate 0.7905, seed 1729859250)",
-    "how": "of the takes and cuts heard exactly (with the end and the first sign right), the largest smallest margin",
-    "heard": "narã",
-    "exact": true,
-    "passes": true,
-    "score": 0.0,
-    "why": [],
-    "first": "n",
-    "first_ok": true,
-    "last": 9.89,
-    "last_alt": "naã",
-    "pre": 6.63,
-    "pre_alt": "hnarã",
-    "least": 6.63,
-    "firm": false,
-    "changes_heard": {
-     "30 ms more silence before": "nara",
-     "peak 0.7": "nara",
-     "MP3 encoded twice": "nara",
-     "MP3 at 64 kbps": "narã"
-    }
-   },
-   "heard_most": [
-    [
-     "nara",
-     89
-    ],
-    [
-     "ara",
-     79
-    ],
-    [
-     "nára",
-     42
-    ],
-    [
-     "mara",
-     40
-    ]
-   ],
-   "why_not": "9 of its takes and cuts were heard exactly, with the end and the first sign right, and none is firm: the best («narã», smallest margin +6.63) is heard otherwise under 30 ms more silence before («nara»), peak 0.7 («nara»), MP3 encoded twice («nara»). The rule installs only a firm take, so the key stays held.",
-   "alternate": {
-    "page": "w:narã#nueva",
-    "id": "ca0423a50",
-    "sha1": "b9438ec502",
-    "ms": 652,
-    "made": "take 104 of make_sound.py's schedule (rate 0.7905, seed 1729859250)",
-    "heard": "narã",
     "page_note": "toma nueva, no está en la app: no es firme",
     "note": "its best take heard exactly, on the listening page as an alternate, not in the app, for a listener to compare: a listener's «Suena bien» on it is only reported (marks.py)"
    }
