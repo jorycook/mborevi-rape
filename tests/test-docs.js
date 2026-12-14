@@ -13,31 +13,32 @@
    base64); and voces/ids.json, read against git (the rule's first commit, b0458cd, and the commits that descend from
    it), has every id their pages gave, each with an audio no page gave the id after another along any line of the
    history (by ancestry, whatever order a merge lists its parents in), and every entry of every ledger committed there,
-   with the same audio (a ledger only grows, so a history rewritten, as a squash, keeps the ledgers that recorded it);
-   without that whole history (an archive, a shallow clone, a tree that is not its repository's root), skipped, and said
-   so: so no id a committed page gave one audio names another, nor goes from the ledger; the app's entry for a recorded
-   clip that
-   replaced another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it replaced
-   keeps the id it had (recorded with it), and so any mark made on it. A held clip that entered the app on a listener's
-   «Suena bien» (mark: its id) replaced none, keeps its id, and its entry says when it was approved
-   (tools/audio/recheck.py then does not make it again). Every clip a record installed has its entry (INSTALLED, per
-   record): its id is the app's entry's on the listening page, whose audio is the clip every sound file that has the key
-   holds (SHA-1 of the base64), and each clip it replaced (before, and earlier ones) is named by its id: a page entry
-   that holds that audio, heard as the record says (and as long; a held take, with the same why), and says, word for
-   word, what it was, after the entry's gloss (the record's «es»). For unit 6's record, the app's take, by its age as
-   the record gives it, not as the page lists it (review.py's words): one clip replaced, «la toma que la app tenía
-   antes»; more, «earlier» the older ones, the oldest first, then «before», the n-th oldest «la primera toma que tuvo la
-   app», «la segunda…», … «la décima», then «la toma 11.ª que tuvo la app»; and a take listed among the key's alternates
-   that the app had (sa'yju's take 3, not a key#antes…) says so after its own words too. For the held clips' record, the
-   held take the clip replaced, key#antes: «la toma retenida de antes». So undoing an install (the old clip back in the
-   sound files and on the page, its entry gone from the record) fails here. Each entry whose clip is in the app by the
-   rule (all but a clip a listener let in, whose entry says so) records, in «firm_heard», what each of the four small
-   changes of tools/audio/takes.py (CHANGES) was heard as, and each must be the entry's word as the check reads letters
-   (the puso written ', case folded, c as k, every mark but the nasal one dropped, as óga heard «oga»; no punctuation or
-   spacing; and a puso the recognizer writes for a vowel's glottal onset, before a vowel that follows a vowel or starts
-   the text, which the check forgives where the word has none: «he'ẽ ikatu» for «Héẽ, ikatu.»): a clip heard otherwise
-   under one is not firm. Its «firm» says the same: it names each change, the form it quotes for each (the first after
-   it, or, when there is none, the one it quotes before the first change: «heard «sa'yju» exactly with …») is the one
+   with the same audio (a ledger only grows); a tree with the ledger descends from its first commit, c98c8bd, else its
+   history was squashed or rewritten, and that fails, as does a history where b0458cd is there but not under HEAD and a
+   git that cannot read the repository; without that whole history (an archive, a shallow clone, a tree that is not its
+   repository's root), skipped, and said so, but in CI, which checks out all of it, a skip fails: so no id a committed
+   page gave one audio names another, nor goes from the ledger; the app's entry for a recorded clip that replaced
+   another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it replaced keeps the id
+   it had (recorded with it), and so any mark made on it. A held clip that entered the app on a listener's «Suena bien»
+   (mark: its id) replaced none, keeps its id, and its entry says when it was approved (tools/audio/recheck.py then does
+   not make it again). Every clip a record installed has its entry (INSTALLED, per record): its id is the app's entry's
+   on the listening page, whose audio is the clip every sound file that has the key holds (SHA-1 of the base64), and
+   each clip it replaced (before, and earlier ones) is named by its id: a page entry that holds that audio, heard as the
+   record says (and as long; a held take, with the same why), and says, word for word, what it was, after the entry's
+   gloss (the record's «es»). For unit 6's record, the app's take, by its age as the record gives it, not as the page
+   lists it (review.py's words): one clip replaced, «la toma que la app tenía antes»; more, «earlier» the older ones,
+   the oldest first, then «before», the n-th oldest «la primera toma que tuvo la app», «la segunda…», … «la décima»,
+   then «la toma 11.ª que tuvo la app»; and a take listed among the key's alternates that the app had (sa'yju's take 3,
+   not a key#antes…) says so after its own words too. For the held clips' record, the held take the clip replaced,
+   key#antes: «la toma retenida de antes». So undoing an install (the old clip back in the sound files and on the page,
+   its entry gone from the record) fails here. Each entry whose clip is in the app by the rule (all but a clip a
+   listener let in, whose entry says so) records, in «firm_heard», what each of the four small changes of
+   tools/audio/takes.py (CHANGES) was heard as, and each must be the entry's word as the check reads letters (the puso
+   written ', case folded, c as k, every mark but the nasal one dropped, as óga heard «oga»; no punctuation or spacing;
+   and a puso the recognizer writes for a vowel's glottal onset, before a vowel that follows a vowel or starts the text,
+   which the check forgives where the word has none: «he'ẽ ikatu» for «Héẽ, ikatu.»): a clip heard otherwise under one
+   is not firm. Its «firm» says the same: it names each change, the form it quotes for each (the first after it, or,
+   when there is none, the one it quotes before the first change: «heard «sa'yju» exactly with …») is the one
    «firm_heard» gives, and it quotes no form but the word and the entry's rivals (its margins' and «pre»'s). And the
    page says after the clip's gloss what the record's «page_note» says, word for word (merge_review.py --note: «toma
    nueva», a cut «recortada de la frase «…»», the phrase its «made» says it is cut from, a cut from the key's own take
@@ -55,27 +56,30 @@
    the one the record names (a take heard exactly, key#nueva), which says after the gloss why it is not in the app, as
    its best take is: «no es firme», or «su margen es menor de +2»; and it is that best take: made as the record's «best»
    is, heard as it and as the word, and as long on the page as the record says, and the cut.py command its «again» gives
-   is the cut its «made» gives, of the key's word. Its best take's figures are its own: its smallest margin the least of
-   the two it gives, its first sign its transcript's, firm exactly when each of the four changes is heard as the word,
-   and «why_not» quotes it as «best» gives it and names each change it is heard otherwise under (word for word, as the
-   record's builder writes it from these figures, so that no claim they do not make can be added or reworded); each
-   figure of «searched» (its takes, its phrases' cuts, the sixth pass's, those past take 192, its own takes' cuts) and
-   the count «why_not» gives are its «counts», no part of which is more than its whole, the routes of its sixth pass and
-   of its takes past 192 are those «searched» names, and the forms «why_not» says were heard most are «heard_most». Its
-   takes and cuts heard right («right», the largest smallest margin first) are as many as its «counts» give, each heard
-   as the word with its first sign, its smallest margin the least of its two, made at a rate of the kind it names, firm
-   exactly when each change is heard as the word, the first its best take field for field, and as many past take 192 and
-   of the sixth pass's routes as those «counts» give (the sixth pass's routes hold each phrase of its «counts», as
-   «searched» says, and the takes past 192 run over as many takes as they count); and what «why_not» and «searched» say
-   of them is theirs, word for word (the clause of «searched» on the takes past 192 too): each change under which every
-   one is heard otherwise, and what each was heard as under it («each of the 22 … (21 as «ti», one as «i»)»), how many
-   of those of a rate are heard as the word under three of the four changes, the one phrase whose cuts had been heard
-   exactly. And «search» gives the sixth pass's figures and those past take 192 as the sums of its keys', and its
-   sentence on the takes past 192 is word for word what its keys' figures say (each key's phrase and rate, what is said
-   of its cuts, the sums). Of every entry, «first» is the first sign of what it is heard as (takes.first_sign), its date
-   the record's when the record has one, and «the least under them» in its «firm» the least margin it gives under the
-   four changes. The counts in unit 6's entries' «role» are held by tests/test-roles.js. Fails (exit code 1) on any
-   problem. */
+   is the cut its «made» gives, of the key's word (where it starts, and where it ends if «made» says). Its best take's
+   figures are its own: its smallest margin the least of the two it gives, its first sign its transcript's, firm exactly
+   when each of the four changes is heard as the word, and «why_not» quotes it as «best» gives it and names each change
+   it is heard otherwise under (word for word, as the record's builder writes it from these figures, so that no claim
+   they do not make can be added or reworded); each figure of «searched» (its takes, its phrases' cuts, the sixth
+   pass's, those past take 192, its own takes' cuts) and the count «why_not» gives are its «counts», no part of which is
+   more than its whole, its phrases are those «searched» lists, the routes of its sixth pass and of its takes past 192
+   are those «searched» names (each phrase it cuts at the phrase rate and each item it names a route of it), and the
+   forms «why_not» says were heard most are «heard_most». Its takes and cuts heard right («right», the largest smallest
+   margin first) are as many as its «counts» give, each heard as the word with its first sign, its smallest margin the
+   least of its two, made as make_sound.py's schedule makes that take of that phrase (its rate, its seed, the pause
+   first or not), firm exactly when each change is heard as the word, the first its best take field for field, and as
+   many past take 192 and of the sixth pass's routes as those «counts» give (the sixth pass's routes hold each phrase of
+   its «counts», as «searched» says, and the takes past 192 run over as many takes as they count); and what «why_not»
+   and «searched» say of them is theirs, word for word (the clause of «searched» on the takes past 192 too): each change
+   under which every one is heard otherwise, and what each was heard as under it («each of the 22 … (21 as «ti», one as
+   «i»)»), how many of those of a rate are heard as the word under three of the four changes, the one phrase whose cuts
+   had been heard exactly; for a key with none, the forms heard most and its note on the voice (VOICE_NOTE), and nothing
+   else (a fixture holds the template for a cut firm under the bar, which no key has now, to the same checks). And
+   «search» gives the sixth pass's figures and those past take 192 as the sums of its keys', and its sentence on the
+   takes past 192 is word for word what its keys' figures say (each key's phrase and rate, what is said of its cuts, the
+   sums). Of every entry, «first» is the first sign of what it is heard as (takes.first_sign), its date the record's
+   when the record has one, and «the least under them» in its «firm» the least margin it gives under the four changes.
+   The counts in unit 6's entries' «role» are held by tests/test-roles.js. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
@@ -143,8 +147,8 @@ const SAID = { '30 ms more silence before': /30 ms more silence before/g, 'peak 
   'MP3 encoded twice': /encoded (?:twice|a second time)/g, 'MP3 at 64 kbps': /64 kbps/g };
 CHANGES.forEach((c) => { if (!SAID[c]) bad('tools/audio/takes.py names a change this test does not know: ' + c); });
 /* a transcript as the check reads its letters (tools/audio/make_sound.py's words()), for «heard as the word»: the puso
-   written ', case folded, c read as k (not in ch), every mark but the nasal one dropped (the acute: óga is heard «oga»),
-   no punctuation and no spacing */
+   written ', case folded, c read as k (not in ch), every mark but the nasal one dropped (the acute: óga is heard
+   «oga»), no punctuation and no spacing */
 const fold = (t) => String(t).normalize('NFC').replace(/[ʼ’‘]/g, "'").toLowerCase().normalize('NFD').replace(/c(?!h)/g, 'k')
   .replace(/[̀-ͯ]/g, (m) => (m === '̃' ? m : '')).replace(/[^a-z'̃ñ]/g, '').normalize('NFC');
 /* heard as the word: its letters as the check reads them are the word's, but for a puso the recognizer writes for a
@@ -177,21 +181,38 @@ const told = [];
    the rule built, 2026-12-03) and of the commits that descend from it. Every id a page there gave is in it, and a page
    that gave an id another audio than it names descends from a page that gave the id its audio: so the audio it names
    is the first along every line of the history, whatever order a merge lists its parents in. And every entry of a
-   ledger committed there is in it with the same audio, since a ledger only grows: so a history rewritten (a squash)
-   that drops the pages that first gave an id its audio still keeps the ledgers that recorded it. So no commit that
-   changes the page and the ledger together can give an id another audio, nor drop one. Without that whole history
-   (an archive; a shallow clone; a tree that is not its repository's own root, as an archive inside a checkout: CI
-   checks out all of it), skipped, and said so */
+   ledger committed there is in it with the same audio, since a ledger only grows. So no commit that changes the page
+   and the ledger together can give an id another audio, nor drop one. A tree with the ledger descends from the
+   ledger's first commit (LEDGER_FIRST), else its history was squashed or rewritten, and the pages and ledgers the ids
+   are held to are gone: that fails. Without that whole history (an archive; a shallow clone; a tree that is not its
+   repository's own root, as an archive inside a checkout), skipped, and said so; but in CI, which checks out all of it,
+   a skip fails, and so does a history where RULE is there but not under HEAD (rewritten), and a git that cannot read
+   the repository */
 const RULE = 'b0458cd96de915e8ccfbac5251ee3ccff9adb1e7';
+const LEDGER_FIRST = 'c98c8bd2d1ce1e41f4e9679ca9ee675d45fb38c3';
 (() => {
+  const ci = !!(process.env.CI || process.env.GITHUB_ACTIONS);
   const git = (args, input) => execFileSync('git', args, { encoding: 'utf8', input, maxBuffer: 512e6,
-    stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'] });
-  const skip = (why) => console.log('(' + why + ': voces/ids.json is not held to the pages and ledgers committed since ' + RULE.slice(0, 7) + ')');
+    stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+  const skip = (why) => { const t = '(' + why + ': voces/ids.json is not held to the pages and ledgers committed since ' + RULE.slice(0, 7) + ')';
+    if (ci) bad(t + ', and CI checks out the whole history'); else console.log(t); };
+  const under = (c) => { try { git(['merge-base', '--is-ancestor', c, 'HEAD']); return true; } catch (e) { return false; } };
+  const there = (c) => { try { git(['cat-file', '-e', c + '^{commit}']); return true; } catch (e) { return false; } };
   let top;
-  try { top = git(['rev-parse', '--show-toplevel']).trim(); } catch (e) { skip('no git repository here'); return; }
+  try { top = git(['rev-parse', '--show-toplevel']).trim(); } catch (e) {
+    const said = String(e.stderr || e.message || '').trim().split('\n'), why = (said.find((l) => /^fatal:/.test(l)) || said[0]).trim();
+    if (e.code === 'ENOENT' || /not a git repository/i.test(why)) skip('no git repository here');
+    else bad('git cannot read this repository (' + why + '): voces/ids.json cannot be held to its history');
+    return; }
   if (fs.realpathSync(top) !== fs.realpathSync(process.cwd())) { skip('this tree is not its git repository\'s root (' + top + ' is)'); return; }
   if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true') { skip('a shallow clone holds part of the history only'); return; }
-  try { git(['merge-base', '--is-ancestor', RULE, 'HEAD']); } catch (e) { skip('the git history from ' + RULE.slice(0, 7) + ' on is not here'); return; }
+  if (!under(RULE)) {
+    if (there(RULE)) bad(RULE.slice(0, 7) + ' is in this repository but not in the history of HEAD (rewritten?): voces/ids.json cannot be held to the pages since it');
+    else skip('the git history from ' + RULE.slice(0, 7) + ' on is not here');
+    return; }
+  if (fs.existsSync('voces/ids.json') && !under(LEDGER_FIRST)) {
+    bad('voces/ids.json is here, and its first commit, ' + LEDGER_FIRST.slice(0, 7) + ', is not in the history of HEAD: a squash or a rewrite has dropped the pages and the ledgers its ids are held to (held goes to main by a fast-forward or a merge)');
+    return; }
   /* the commits, parents before children, each with its parents there */
   const lines = git(['rev-list', '--topo-order', '--reverse', '--parents', '--ancestry-path', RULE + '..HEAD']).split('\n').filter(Boolean);
   const order = [RULE], parents = { [RULE]: [] };
@@ -226,9 +247,59 @@ const RULE = 'b0458cd96de915e8ccfbac5251ee3ccff9adb1e7';
   const n = (k, one, more) => k + ' ' + (k === 1 ? one : more);
   told.push('voces/ids.json held to ' + n(Object.keys(pages).length, 'page', 'pages') + ' and ' + n(Object.keys(ledgers).length, 'ledger', 'ledgers') + ' of ' + n(order.length, 'commit', 'commits') + ' since ' + RULE.slice(0, 7) + ' (' + Object.keys(gave).length + ' ids)');
 })();
-/* the first sign of a transcript, as takes.first_sign gives it (the recognizer's first, which greedy decoding writes first) */
+/* the first sign of a transcript, as takes.first_sign gives it (the recognizer's first, which greedy decoding writes
+   first) */
 const firstSign = (heard) => [...String(heard || '').normalize('NFC')][0];
 const N0 = (x) => (typeof x === 'number' ? x : 0);
+/* a cut as the held clips' record names it: from take T of a carrier phrase at the word or the phrase rate, or from
+   the key's own take T; and make_sound.py's schedule (make_sound.schedule): take T of an item is n = T − 1, its rate
+   the kind's (0.85 a word, 0.92 a phrase) × 1, 0.93 or 1.06 by n mod 3, its seed the CRC-32 of its key, «#» and n, the
+   pause first in the second block of three (n div 3 odd); a carrier phrase's key is «w:» and the phrase as
+   make_sound.clean gives it (cut.phrase_item) */
+const MADE = /^cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \(rate ([\d.]+), seed (\d+)(, the pause first)?\), from [\d.]+ ms$/;
+const OWN = /^cut from its own take (\d+) \(rate ([\d.]+), seed (\d+)(, the pause first)?\), from [\d.]+ ms$/;
+const clean = (t) => String(t).normalize('NFC').replace(/[\u2018\u2019]/g, "'").replace(/[¿¡?!.,;:«»"“”()]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+const schedule = (key, kind, take) => { const n = take - 1;
+  return { rate: Math.round((kind === 'word' ? 0.85 : 0.92) * [1, 0.93, 1.06][n % 3] * 1e4) / 1e4, seed: zlib.crc32(Buffer.from(key + '#' + n, 'utf8')) >>> 0, pause: Math.floor(n / 3) % 2 === 1 }; };
+/* what the record says of the voice after a still-held key's figures, where it says something (story page 3: the
+   voice has no sign for g̃'s tilde), word for word; any other key, nothing */
+const VOICE_NOTE = {
+  's:rape:3': 'No take of this page can be heard right with this voice: it has no sign for the tilde of g̃ (its vocabulary\'s 53 signs have none), so «… hag̃ua.» reaches it as the same input as «… hagua.» (the same 69 ids), and every take says it oral. It needs a person\'s recording, or a spelling the voice can say that a Guarani speaker accepts and the check reads as the word.',
+};
+/* a still-held key's «why_not», word for word as the record's builder writes it from its figures: with takes or cuts
+   heard right, how many, firm or not, the best quoted, each change it is heard otherwise under, as heard, and each
+   change every one of them is heard otherwise under, with what they were heard as; with none, the forms heard most,
+   then the note on the voice, if the record has one for it */
+const whyNotOf = (s, c, b, rl) => {
+  const sg = (x) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);
+  const what = 'phrases' in c || c.own_cuts ? 'takes and cuts' : 'takes';
+  const ok = (r, C) => r.changes_heard && asWord(r.changes_heard[C], s.word);
+  const firmR = rl.filter((r) => r.firm), one = rl.length === 1;
+  const tally = (C) => { const n = {}; rl.forEach((r) => { n[r.changes_heard[C]] = (n[r.changes_heard[C]] || 0) + 1; });
+    return Object.keys(n).sort((x, y) => n[y] - n[x] || (x < y ? -1 : x > y ? 1 : 0)).map((h) => (n[h] === 1 ? 'one' : n[h]) + ' as «' + h + '»').join(', '); };
+  const unfirm = CHANGES.filter((C) => !ok(b, C)).map((C) => C + ' («' + (b.changes_heard || {})[C] + '»)').join(', ');
+  if (rl.length && !firmR.length)
+    return (one ? 'one' : rl.length) + ' of its ' + what + ' ' + (one ? 'was' : 'were') + ' heard exactly, with the end and the first sign right, and ' +
+      (one ? 'it is not' : 'none is') + ' firm: ' + (one ? 'it' : 'the best') + ' («' + b.heard + '», smallest margin ' + sg(b.least) + ') is heard otherwise under ' + unfirm +
+      CHANGES.filter((C) => !one && rl.every((r) => !ok(r, C))).map((C) => '; each of the ' + rl.length + ' is heard otherwise under ' + C + ' (' + tally(C) + ')').join('') +
+      '. The rule installs only a firm take, so the key stays held.';
+  if (rl.length) {
+    const fb = firmR[0];
+    return (one ? 'one' : rl.length) + ' of its ' + what + ' ' + (one ? 'was' : 'were') + ' heard exactly, with the end and the first sign right, and ' + (one ? 'it' : firmR.length + ' of them') + ' ' + (firmR.length === 1 ? 'is' : 'are') +
+      ' firm, the best of those ' + sg(fb.least) + ' (' + String(fb.made).replace(/ at the (word|phrase) rate \(/, ' (') + '), under the bar of +2.00' +
+      (b.firm ? '' : '; the best of all («' + b.heard + '», smallest margin ' + sg(b.least) + ') is not firm: it is heard otherwise under ' + unfirm) +
+      '. The rule installs only a firm take at the bar or over it, so the key stays held.';
+  }
+  return 'none of its ' + what + ' was heard exactly with its end and the first sign right; the forms heard most often: ' +
+    (s.heard_most || []).map(([h, n]) => '«' + h + '» ×' + n).join(', ') + '. So the key stays held.' + (VOICE_NOTE[s.key] ? ' ' + VOICE_NOTE[s.key] : '');
+};
+/* and its best take, heard exactly and not firm, is quoted in it as heard, with its smallest margin («the best (…)»,
+   «it (…)», or, where some take is firm, «the best of all (…)»); a firm best is quoted as «the best of those» */
+const quoteOf = (whyNot, b) => {
+  if (!b.exact || b.firm) return '';
+  const said = /(?:the best(?: of all)?|it) \(«([^»]*)», smallest margin ([+−-]\d+(?:\.\d+)?)\)/.exec(whyNot);
+  return !said || said[1] !== b.heard || Math.abs(+said[2].replace('−', '-') - b.least) > 0.005 ? 'its «why_not» quotes its best take as ' + (said ? '«' + said[1] + '», ' + said[2] : 'nothing') + ', the record «' + b.heard + '», ' + b.least : '';
+};
 /* «N … with the end and the first sign right» and the like: the figures a record's prose gives in its parenthesis */
 const FIG = '(\\d+) takes: (\\d+) cut, (\\d+) heard exactly, (\\d+) with the end and the first sign right, (\\d+) firm';
 RECORDS.forEach((R) => {
@@ -405,7 +476,8 @@ RECORDS.forEach((R) => {
   Object.keys(count).filter((k) => count[k] > 1).forEach((k) => bad(R.file + ': ' + k + ' is recorded ' + count[k] + ' times in «voice» and «still_held»'));
   R.held.filter((k) => !count[k]).forEach((k) => bad(R.file + ': ' + k + ', held on 2026-12-13, is in neither «voice» nor «still_held»'));
   Object.keys(count).filter((k) => R.held.indexOf(k) < 0).forEach((k) => bad(R.file + ': ' + k + ' was not held on 2026-12-13'));
-  /* the marks on each held take: a listener's «Suena mal» on exactly the eleven (MARKED_BAD), one each, none on the others */
+  /* the marks on each held take: a listener's «Suena mal» on exactly the eleven (MARKED_BAD), one each, none on the
+     others */
   voice.map((v) => [v && v.key, v && v.before && v.before.marks]).concat(still.map((s) => [s && s.key, s && s.marks])).forEach(([k, marks]) => {
     const bads = Array.isArray(marks) ? marks.filter((m) => m && m.verdict === 'bad').length : 0, want = R.marked.indexOf(k) >= 0 ? 1 : 0;
     if (!Array.isArray(marks) || marks.length !== want || bads !== want) bad(R.file + ': ' + k + ': its held take has ' + JSON.stringify(marks) + ' as its marks, and ' + (want ? 'a listener marked it «Suena mal» on 2026-12-03' : 'no listener marked it'));
@@ -428,9 +500,9 @@ RECORDS.forEach((R) => {
     const b = s.best;
     if (!b || typeof b !== 'object' || typeof b.heard !== 'string' || typeof b.least !== 'number' || typeof b.firm !== 'boolean') bad(at + ': no «best» (its best take: heard, least, firm, …)');
     else {
-      /* its best take: its smallest margin the least of the two it gives, its first sign its transcript's; heard exactly,
-         it is heard as the word, and firm when each of the four changes is heard as the word too («changes_heard»),
-         and its «why_not» names each change it is heard otherwise under, as it was heard */
+      /* its best take: its smallest margin the least of the two it gives, its first sign its transcript's; heard
+         exactly, it is heard as the word, and firm when each of the four changes is heard as the word too
+         («changes_heard»), and its «why_not» names each change it is heard otherwise under, as it was heard */
       if (typeof b.last === 'number' && typeof b.pre === 'number' && Math.abs(b.least - Math.min(b.last, b.pre)) > 0.005) bad(at + ': its best take\'s smallest margin is ' + b.least + ', and the least of its two (' + b.last + ', ' + b.pre + ') is not');
       if (b.first !== firstSign(b.heard)) bad(at + ': its best take\'s «first» is «' + b.first + '», and it is heard «' + b.heard + '»');
       if (b.exact && !asWord(b.heard, s.word)) bad(at + ': its best take is heard exactly, and «' + b.heard + '» is not «' + s.word + '»');
@@ -440,11 +512,11 @@ RECORDS.forEach((R) => {
         if (CHANGES.every((c) => asWord(ch[c], s.word)) !== b.firm) bad(at + ': its best take is ' + (b.firm ? '' : 'not ') + 'firm, and under the four changes it is heard ' + CHANGES.map((c) => '«' + ch[c] + '»').join(', '));
         CHANGES.filter((c) => !asWord(ch[c], s.word)).forEach((c) => { if (String(s.why_not).indexOf(c + ' («' + ch[c] + '»)') < 0) bad(at + ': its «why_not» does not say its best take is heard «' + ch[c] + '» under ' + c); });
       }
-      const said = /(?:the best|it) \(«([^»]*)», smallest margin ([+−-]\d+(?:\.\d+)?)\)/.exec(String(s.why_not));
-      if (b.exact && (!said || said[1] !== b.heard || Math.abs(+said[2].replace('−', '-') - b.least) > 0.005)) bad(at + ': its «why_not» quotes its best take as ' + (said ? '«' + said[1] + '», ' + said[2] : 'nothing') + ', the record «' + b.heard + '», ' + b.least);
+      const quote = quoteOf(String(s.why_not), b);
+      if (quote) bad(at + ': ' + quote);
     }
-    /* the counts: each figure its «searched» and «why_not» give is the record's (takes, cuts of its phrases, of the sixth
-       pass, past take 192, of its own takes), and each part is no more than the whole it is part of */
+    /* the counts: each figure its «searched» and «why_not» give is the record's (takes, cuts of its phrases, of the
+       sixth pass, past take 192, of its own takes), and each part is no more than the whole it is part of */
     const c = s.counts || {}, text = String(s.searched || ''), N = (x) => (typeof x === 'number' ? x : 0);
     const has = (re, want, what) => {
       const m = re.exec(text);
@@ -482,7 +554,7 @@ RECORDS.forEach((R) => {
        (and a change under which each is heard otherwise is named so), «k of the n heard right at that rate are heard as
        the word under three of the four changes, k2 of the n2 at the phrase rate», «the one phrase whose cuts had been
        heard exactly», «its one cut heard exactly (no other phrase gave one, at either rate)» */
-    const rl = s.right, MADE = /^cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \(rate ([\d.]+), seed \d+(?:, [^)]*)?\), from [\d.]+ ms$/;
+    const rl = s.right;
     if (!Array.isArray(rl) || rl.some((r) => !r || typeof r !== 'object' || typeof r.least !== 'number' || typeof r.heard !== 'string')) bad(at + ': no «right» (its takes and cuts heard right, each with its measures)');
     else {
       if (rl.length !== right) bad(at + ': «right» lists ' + rl.length + ' takes and cuts, and its «counts» ' + right + ' heard right');
@@ -493,8 +565,16 @@ RECORDS.forEach((R) => {
         if (j && r.least > rl[j - 1].least) bad(w + ': «right» is not in the order of its smallest margins, the largest first');
         if (!ch || JSON.stringify(Object.keys(ch)) !== JSON.stringify(CHANGES)) bad(w + ': its «changes_heard» does not give what each of the four changes was heard as');
         else if (CHANGES.every((c) => asWord(ch[c], s.word)) !== r.firm) bad(w + ': it is ' + (r.firm ? '' : 'not ') + 'firm, and under the four changes it is heard ' + CHANGES.map((c) => '«' + ch[c] + '»').join(', '));
-        const m = MADE.exec(String(r.made));
-        if (m && !(m[3] === 'word' ? [0.7905, 0.85, 0.901] : [0.8556, 0.92, 0.9752]).includes(+m[4])) bad(w + ': made at the ' + m[3] + ' rate, and its rate is ' + m[4] + ', none of that rate\'s');
+        /* made as make_sound.py's schedule makes that take of that phrase (its rate, its seed, the pause first or
+           not) */
+        const m = MADE.exec(String(r.made)), o = OWN.exec(String(r.made));
+        if (m) {
+          const want = schedule('w:' + clean(m[2]), m[3], +m[1]);
+          if (+m[4] !== want.rate || +m[5] !== want.seed || !!m[6] !== want.pause) bad(w + ': made from take ' + m[1] + ' of «' + m[2] + '» at the ' + m[3] + ' rate with rate ' + m[4] + ', seed ' + m[5] + (m[6] ? ', the pause first' : '') + ', and make_sound.py\'s schedule makes that take with rate ' + want.rate + ', seed ' + want.seed + (want.pause ? ', the pause first' : ''));
+        } else if (o) {
+          const wants = ['word', 'phrase'].map((k) => schedule(s.key, k, +o[1]));
+          if (!wants.some((x) => x.rate === +o[2] && x.seed === +o[3] && x.pause === !!o[4])) bad(w + ': made from its own take ' + o[1] + ' with rate ' + o[2] + ', seed ' + o[3] + ', and make_sound.py\'s schedule makes it otherwise');
+        } else bad(w + ': its «made» («' + r.made + '») is not a cut of a take this check reads');
         return m ? { take: +m[1], phrase: m[2], kind: m[3], r } : { take: 0, r };
       });
       if (rl.filter((r) => r.firm).length !== N(c.takes_firm) + N(c.cuts_firm) + N(c.own_cuts_firm)) bad(at + ': «right» has ' + rl.filter((r) => r.firm).length + ' firm, and its «counts» ' + (N(c.takes_firm) + N(c.cuts_firm) + N(c.own_cuts_firm)));
@@ -534,39 +614,16 @@ RECORDS.forEach((R) => {
         if (early.length !== 1 || !phraseOf || early[0].phrase !== phraseOf[0] || early[0].kind !== phraseOf[1]) bad(at + ': its «searched» says one cut was heard exactly in takes 1 to 192, of «' + (phraseOf && phraseOf[0]) + '» at its rate, and «right» has ' + early.length);
       }
     }
-    /* and the prose said of them, word for word as the record's builder writes it from these figures, so that no
-       claim the figures do not make can be added or changed: «why_not» (a key with takes or cuts heard right: how many,
-       firm or not, the best quoted, each change it is heard otherwise under, as heard, and each change every one of them
-       is heard otherwise under, with what they were heard as; a key with none: the forms heard most, then what its
-       record says of the voice), and the clause of «searched» on the takes past 192 */
+    /* and the prose said of them, word for word as the record's builder writes it from these figures, so that no claim
+       the figures do not make can be added or changed: «why_not» (a key with takes or cuts heard right: how many, firm
+       or not, the best quoted, each change it is heard otherwise under, as heard, and each change every one of them is
+       heard otherwise under, with what they were heard as; a key with none: the forms heard most, then its note on the
+       voice, VOICE_NOTE, if it has one; whyNotOf), and the clause of «searched» on the takes past 192 */
     if (Array.isArray(rl) && b && rl.every((r) => r && typeof r === 'object')) {
       const cuts = rl.map((r) => { const m = MADE.exec(String(r.made)); return m ? { take: +m[1], phrase: m[2], kind: m[3], r } : { take: 0, r }; });
-      const sg = (x) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);
-      const what = 'phrases' in c || c.own_cuts ? 'takes and cuts' : 'takes';
       const ok = (r, C) => r.changes_heard && asWord(r.changes_heard[C], s.word);
-      const firmR = rl.filter((r) => r.firm), one = rl.length === 1;
-      const tally = (C) => { const n = {}; rl.forEach((r) => { n[r.changes_heard[C]] = (n[r.changes_heard[C]] || 0) + 1; });
-        return Object.keys(n).sort((x, y) => n[y] - n[x] || (x < y ? -1 : x > y ? 1 : 0)).map((h) => (n[h] === 1 ? 'one' : n[h]) + ' as «' + h + '»').join(', '); };
-      const unfirm = CHANGES.filter((C) => !ok(b, C)).map((C) => C + ' («' + (b.changes_heard || {})[C] + '»)').join(', ');
-      let want = null, tail = '';
-      if (rl.length && !firmR.length) {
-        want = (one ? 'one' : rl.length) + ' of its ' + what + ' ' + (one ? 'was' : 'were') + ' heard exactly, with the end and the first sign right, and ' +
-          (one ? 'it is not' : 'none is') + ' firm: ' + (one ? 'it' : 'the best') + ' («' + b.heard + '», smallest margin ' + sg(b.least) + ') is heard otherwise under ' + unfirm +
-          CHANGES.filter((C) => !one && rl.every((r) => !ok(r, C))).map((C) => '; each of the ' + rl.length + ' is heard otherwise under ' + C + ' (' + tally(C) + ')').join('') +
-          '. The rule installs only a firm take, so the key stays held.';
-      } else if (rl.length) {
-        const fb = firmR[0];
-        want = rl.length + ' of its ' + what + ' were heard exactly, with the end and the first sign right, and ' + firmR.length + ' of them ' + (firmR.length === 1 ? 'is' : 'are') +
-          ' firm, the best of those ' + sg(fb.least) + ' (' + String(fb.made).replace(/ at the (word|phrase) rate \(/, ' (') + '), under the bar of +2.00' +
-          (b.firm ? '' : '; the best of all («' + b.heard + '», smallest margin ' + sg(b.least) + ') is not firm: it is heard otherwise under ' + unfirm) +
-          '. The rule installs only a firm take at the bar or over it, so the key stays held.';
-      } else {
-        want = 'none of its ' + what + ' was heard exactly with its end and the first sign right; the forms heard most often: ' +
-          (s.heard_most || []).map(([h, n]) => '«' + h + '» ×' + n).join(', ') + '. So the key stays held.';
-        tail = String(s.why_not).slice(want.length);
-      }
-      const said = String(s.why_not);
-      if (!said.startsWith(want) || (tail ? !/^ [A-Z]/.test(tail) || /heard otherwise|×\d|heard exactly/.test(tail) : said !== want)) bad(at + ': its «why_not» is not what its figures say, word for word: «' + want + '»');
+      const want = whyNotOf(s, c, b, rl);
+      if (String(s.why_not) !== want) bad(at + ': its «why_not» is not what its figures say, word for word: «' + want + '»');
       if (c.deeper) {
         const early = cuts.filter((x) => x.take && x.take <= 192), [ph, kind] = (c.deeper.routes || [[]])[0];
         const of = (k) => early.filter((x) => x.phrase === ph && x.kind === k);
@@ -588,7 +645,19 @@ RECORDS.forEach((R) => {
       const clause = from < 0 ? '' : text.slice(from, text.indexOf('(', from) < 0 ? undefined : text.indexOf('(', from));
       (c.deeper.routes || []).forEach(([ph, kind]) => { if (clause.indexOf('«' + ph + '» at the ' + kind + ' rate') < 0) bad(at + ': its «deeper» route «' + ph + '» at the ' + kind + ' rate is not what its «searched» says of the takes past 192'); });
     }
+    /* its phrases are those its «searched» lists (cut.py's carrier phrases), in that order */
+    if ('phrases' in c) {
+      const from = text.indexOf('(tools/audio/cut.py: '), to = from < 0 ? -1 : text.indexOf(', takes 1 to 192 of each', from);
+      const listed = from < 0 || to < 0 ? null : [...text.slice(from, to).matchAll(/«([^»]+)»/g)].map((m) => m[1]);
+      if (!listed || JSON.stringify(listed) !== JSON.stringify(c.phrases || [])) bad(at + ': its «counts» give the phrases ' + JSON.stringify(c.phrases) + ', and its «searched» lists ' + JSON.stringify(listed));
+    }
     if (c.sixth) (c.phrases || []).forEach((ph) => { if (!(c.sixth.routes || []).some(([p, k]) => p === ph && (k === 'word' || k === 'phrase'))) bad(at + ': its «searched» says the sixth pass cut every phrase above again, and its sixth pass\'s routes lack «' + ph + '»'); });
+    /* and each phrase its sixth clause cuts at the phrase rate, and each item it names, has its route */
+    if (c.sixth) {
+      const from = text.indexOf("the sixth pass's:"), clause = from < 0 ? '' : text.slice(from, text.indexOf('; then takes ', from) < 0 ? undefined : text.indexOf('; then takes ', from));
+      for (const m of clause.matchAll(/«([^»]+)» at the phrase rate/g)) if (!(c.sixth.routes || []).some(([p, k]) => p === m[1] && k === 'phrase')) bad(at + ': its «searched» says the sixth pass cut «' + m[1] + '» at the phrase rate, and its routes do not');
+      for (const m of clause.matchAll(/\{"item": "([^"]+)"\}/g)) if (!(c.sixth.routes || []).some(([p, k]) => p === m[1] && k === 'item')) bad(at + ': its «searched» says the sixth pass cut the item «' + m[1] + '», and its routes do not');
+    }
     if (c.sixth) (c.sixth.routes || []).forEach(([ph, kind]) => {
       const from = text.indexOf("the sixth pass's:"), clause = from < 0 ? '' : text.slice(from);
       if (kind === 'word' ? (c.phrases || []).indexOf(ph) < 0 : kind === 'phrase' ? clause.indexOf('«' + ph + '» at the phrase rate') < 0 : clause.indexOf('{"item": "' + ph + '"}') < 0) bad(at + ': its sixth pass\'s route «' + ph + '» (' + kind + ') is not what its «searched» says of the sixth pass');
@@ -608,11 +677,11 @@ RECORDS.forEach((R) => {
         if (!b || a.made !== b.made) bad(at + ': its alternate is «' + a.made + '», its best take «' + (b && b.made) + '»');
         if (!b || a.heard !== b.heard || !asWord(a.heard, s.word)) bad(at + ': its alternate is heard «' + a.heard + '», its best take «' + (b && b.heard) + '», the word «' + s.word + '»');
         if (alt[0].ms !== a.ms) bad(at + ': the listening page gives its alternate ' + alt[0].ms + ' ms, the record ' + a.ms);
-        /* its «again», the cut.py command that makes it again, is the cut its «made» gives: the phrase, the rate, the take
-           and where the word starts */
-        const mk = /cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \([^)]*\), from ([\d.]+) ms/.exec(String(a.made));
-        const ag = /^cut\.py (?:"[^"]+"|\S+) --phrase (?:"([^"]+)"|(\S+))(?: --kind (word|phrase))? --take (\d+) --from ([\d.]+)(?: --to [\d.]+)? makes it again byte for byte \(two threads\)$/.exec(String(a.again || ''));
-        if (mk && (!ag || (ag[1] || ag[2]) !== mk[2] || (ag[3] || 'phrase') !== mk[3] || +ag[4] !== +mk[1] || +ag[5] !== +mk[4])) bad(at + ': its alternate\'s «again» («' + a.again + '») is not the cut its «made» gives');
+        /* its «again», the cut.py command that makes it again, is the cut its «made» gives: the phrase, the rate, the
+           take, where the word starts and where it ends, if its «made» says */
+        const mk = /^cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \([^)]*\), from ([\d.]+) ms(?:, to ([\d.]+) ms)?$/.exec(String(a.made));
+        const ag = /^cut\.py (?:"[^"]+"|\S+) --phrase (?:"([^"]+)"|(\S+))(?: --kind (word|phrase))? --take (\d+) --from ([\d.]+)(?: --to ([\d.]+))? makes it again byte for byte \(two threads\)$/.exec(String(a.again || ''));
+        if (!mk || !ag || (ag[1] || ag[2]) !== mk[2] || (ag[3] || 'phrase') !== mk[3] || +ag[4] !== +mk[1] || +ag[5] !== +mk[4] || (ag[6] === undefined) !== (mk[5] === undefined) || (ag[6] !== undefined && +ag[6] !== +mk[5])) bad(at + ': its alternate\'s «again» («' + a.again + '») is not the cut its «made» gives («' + a.made + '»: the phrase, the rate, the take, where it starts and where it ends)');
         /* of the key's word (cut.py takes a word of one word as itself, any other key by its key) */
         const word = /\s/.test(String(s.word)) || !/^w:/.test(s.key) ? s.key : s.word;
         const named = /^cut\.py (?:"([^"]+)"|(\S+)) /.exec(String(a.again || ''));
@@ -622,6 +691,21 @@ RECORDS.forEach((R) => {
       }
     }
   });
+  /* a fixture of the template for a key with a cut firm under the bar, which no key has now: a copy of a key with two
+     or more takes and cuts heard right, one of them made firm (not its best, then its best); the «why_not» its builder
+     writes passes the quote check and names each change its best is heard otherwise under */
+  (() => {
+    const base = still.find((x) => x && Array.isArray(x.right) && x.right.length >= 2 && x.best && x.best.exact);
+    if (!base) { bad(R.file + ': no key to make the fixture of the template for a cut firm under the bar from'); return; }
+    [1, 0].forEach((j) => {
+      const s = JSON.parse(JSON.stringify(base)), rl = s.right;
+      CHANGES.forEach((C) => { rl[j].changes_heard[C] = s.word; });
+      rl[j].firm = true;
+      const b = Object.assign({}, s.best, rl[0]), want = whyNotOf(s, s.counts || {}, b, rl), quote = quoteOf(want, b);
+      const named = CHANGES.filter((C) => !asWord(b.changes_heard[C], s.word)).every((C) => want.indexOf(C + ' («' + b.changes_heard[C] + '»)') >= 0);
+      if (quote || !named || !/ firm, the best of those [+−]\d+\.\d\d \(/.test(want)) bad(R.file + ': the «why_not» for a key with a cut firm under the bar (' + (j ? 'not its best' : 'its best') + ') does not hold: ' + (quote || want));
+    });
+  })();
   /* the search's sentence of the takes past 192, word for word from its keys' figures (each key whose «counts» have
      them: its phrase, what is said of its cuts, the sums) */
   if (deeperParts.length) {

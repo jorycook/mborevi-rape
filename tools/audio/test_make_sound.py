@@ -1339,6 +1339,22 @@ class Review(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(read_json(review.ledger_of(self.page)), {c['id']: review.audio(c['b64']) for c in page})
 
+    def test_no_page_yet_with_no_ledger_is_refused_unless_it_is_started(self):
+        # no page and no ledger: the first clip would get its key's id whatever a page before gave that id, so nothing
+        # is written (and the tool says why, not a traceback) unless --record-page starts the page and its ledger
+        os.remove(self.page)
+        os.remove(review.ledger_of(self.page))
+        out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn('there is no ids.json beside it', out.stderr)
+        self.assertNotIn('Traceback', out.stderr)
+        self.assertFalse(os.path.exists(self.page))
+        self.assertFalse(os.path.exists(review.ledger_of(self.page)))
+        out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')], '--record-page')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual([c['key'] for c in page], ['w:ñandu'])
+        self.assertEqual(read_json(review.ledger_of(self.page)), {c['id']: review.audio(c['b64']) for c in page})
+
 
 class Build(unittest.TestCase):
     """build_review.py: a page built from a run's report; built again over the page that is there, its ids still name

@@ -9,9 +9,9 @@
 # words). So a re-take needs no step of its own to keep the clip it replaces. The ledger gets the ids of the page
 # written; a page that gives an id another audio than the ledger names is not written (nor the ledger). Nor is a page
 # changed that the ledger does not hold (review.take_in): one whose ids it gives other audios, one with ids it lacks,
-# or one with no ledger beside it at all, even an empty page (a ledger started from the page alone would not know the
-# ids the pages before it gave), unless --record-page takes the lacking ids in, as the page gives them, or starts the
-# ledger (only for a page whose ids no page before it gave other audios).
+# or one with no ledger beside it at all, even an empty page or none yet (a ledger started from the page alone would
+# not know the ids the pages before it gave), unless --record-page takes the lacking ids in, as the page gives them, or
+# starts the ledger (only for a page whose ids no page before it gave other audios).
 # A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
 # segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the
@@ -50,8 +50,11 @@ with open(a.report, encoding='utf-8') as fh:
 with open(a.inventory, encoding='utf-8') as fh:
     inv = {x['key']: x for x in json.load(fh)}
 path = a.clips
-with open(path, encoding='utf-8') as fh:
-    clips = json.load(fh)
+# a page that is not there yet is an empty one (take_in then refuses it with no ledger beside it, or --record-page starts it)
+clips = []
+if os.path.exists(path):
+    with open(path, encoding='utf-8') as fh:
+        clips = json.load(fh)
 ledger = read_ledger(path)
 wrong = take_in(ledger, clips, path, a.record_page)
 if wrong:
