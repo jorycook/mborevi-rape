@@ -608,7 +608,8 @@ class Schedule(unittest.TestCase):
     page = {'key': 's:rape:5', 'kind': 'story'}
 
     def test_the_first_six_takes_are_those_of_before(self):
-        # the rate, seed and pause of takes 0-5 as make_sound.py made them before --takes: a default run makes the same clips
+        # the rate, seed and pause of takes 0-5 as make_sound.py made them before --takes: a default run makes the same
+        # clips
         self.assertEqual([ms.schedule(self.word, n) for n in range(6)], [
             (0.85, 2778398780, ''), (0.7905, 3533451434, ''), (0.901, 1268080912, ''),
             (0.85, 1016222086, '— '), (0.7905, 2734081061, '— '), (0.901, 3589403827, '— ')])
@@ -1366,6 +1367,23 @@ class Review(unittest.TestCase):
             self.assertFalse(os.path.exists(self.page))
             self.assertEqual(read_json(review.ledger_of(self.page)), self.ledger)
 
+    def test_an_emptied_page_beside_its_ledger_is_not_started_again(self):
+        # the page emptied ([]), its ledger's ids still beside it: lost as much as one that is not there; a ledger of
+        # one id says so in the singular
+        write(self.page, '[]')
+        for more in ([], ['--record-page']):
+            out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')], *more)
+            self.assertNotEqual(out.returncode, 0)
+            self.assertIn(f'empty, and {len(self.ledger)} ids are in the ledger beside it: the page is lost', out.stderr)
+            self.assertNotIn('Traceback', out.stderr)
+            self.assertEqual(read_json(self.page), [])
+            self.assertEqual(read_json(review.ledger_of(self.page)), self.ledger)
+        one = dict(list(self.ledger.items())[:1])
+        write(review.ledger_of(self.page), json.dumps(one))
+        out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])
+        self.assertIn('empty, and 1 id is in the ledger beside it', out.stderr)
+        self.assertEqual(read_json(review.ledger_of(self.page)), one)
+
 
 class Build(unittest.TestCase):
     """build_review.py: a page built from a run's report; built again over the page that is there, its ids still name
@@ -1758,8 +1776,8 @@ class TakeNumbers(unittest.TestCase):
                 self.assertEqual(takes.planned(item, t), {'take': t, 'rate': round(rate, 4), 'seed': seed, 'pause': bool(lead)})
 
     def test_the_takes_the_record_names(self):
-        # ka'i's clip is take 7, Jajotopáta's first new clip its take 7, apyka's its take 11 (the pause first); avati's is
-        # cut from take 14 of «avati ha kumanda», a phrase's take (its rate 0.92 × 0.93)
+        # ka'i's clip is take 7, Jajotopáta's first new clip its take 7, apyka's its take 11 (the pause first); avati's
+        # is cut from take 14 of «avati ha kumanda», a phrase's take (its rate 0.92 × 0.93)
         self.assertEqual(takes.planned({'key': "w:ka'i", 'kind': 'word'}, 7), {'take': 7, 'rate': 0.85, 'seed': 37067080, 'pause': False})
         self.assertEqual(takes.planned({'key': 'w:jajotopáta', 'kind': 'word'}, 7)['seed'], 1747917789)
         self.assertEqual(takes.planned({'key': 'w:apyka', 'kind': 'word'}, 11), {'take': 11, 'rate': 0.7905, 'seed': 670271809, 'pause': True})
@@ -2777,8 +2795,8 @@ class Places(unittest.TestCase):
 
     def test_each_of_the_six_digraphs_is_one_sound_where_a_run_would_start_and_where_it_would_end(self):
         # a run never starts on a digraph's second letter: «ko a» and the digraph and «ua» hold no «hua», «bua», «dua»,
-        # «gua», «tua» or «rua», which «ko a» and that letter alone and «ua» hold; nor ends on its first: «ko ka» and the
-        # digraph and «a» hold no «kac», «kam», «kan» or «kar», which «ko ka» and that letter alone and «a» hold
+        # «gua», «tua» or «rua», which «ko a» and that letter alone and «ua» hold; nor ends on its first: «ko ka» and
+        # the digraph and «a» hold no «kac», «kam», «kan» or «kar», which «ko ka» and that letter alone and «a» hold
         for digraph in ('ch', 'mb', 'nd', 'ng', 'nt', 'rr'):
             first, second = digraph
             with self.subTest(digraph=digraph):

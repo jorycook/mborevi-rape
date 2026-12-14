@@ -755,36 +755,41 @@ and why none was installed; and the page shows at most one alternate for such a 
 (`key#nueva`), heard as the record says and saying after the gloss why it is not in the app («no es firme», or «su
 margen es menor de +2», as its best take is), and is the record's best take: made as it, heard as it and as the word, as
 long as the record says, its cut.py command (`again`, the whole of it) the cut its `made` gives, of the key's word
-(where it starts, and where it ends if its `made` says). A still-held key's best take has its own figures (its smallest
-margin, its first sign, firm exactly when each of the four changes is heard as the word); the counts its `searched`
-gives (its takes, its phrases' cuts, the sixth pass's, those past take 192, its own takes' cuts) and the count its
-`why_not` gives are its `counts`, no part more than its whole, its phrases are those its `searched` lists, the routes of
-its sixth pass hold each of them and each phrase and item its sixth clause names at the phrase rate or by its key, and
-those of its takes past 192 run over as many takes as they count (and the search's figures for the sixth pass and for
-the takes past 192 are its keys' sums). Its takes and cuts heard right are listed (`right`, the largest smallest margin
-first), as many as its `counts` give, each heard as the word with its first sign, its smallest margin the least of its
-two, made as make_sound.py's schedule makes that take of that phrase (its rate, its seed, the pause first or not), firm
-exactly when each change is heard as the word, the first its best take field for field, and as many past take 192 and of
-the sixth pass as those counts give. Its `why_not`, the clause of its `searched` on the takes past 192, and the search's
-sentence on them are word for word what the builder of the record writes from those figures: a change under which each
-one is heard otherwise, and what each was heard as under it, how many of a rate are heard as the word under three of the
-four changes («5 of the 8»), the one phrase whose cuts had been heard exactly, and for a key with none, the forms heard
-most and, for story page 3, the note on the voice (no sign for g̃'s tilde) the check holds word for word; so a claim the
+(where it starts and where it ends, each where its `made` gives it: a cut from a phrase's start gives only its end). A
+still-held key's best take has its own figures (its smallest margin, its first sign, firm exactly when each of the four
+changes is heard as the word); the counts its `searched` gives (its takes, its phrases' cuts, the sixth pass's, those
+past take 192, its own takes' cuts) and the count its `why_not` gives are its `counts`, no part more than its whole, its
+phrases are those its `searched` lists, the routes of its sixth pass hold each of them and each phrase and item its
+sixth clause names at the phrase rate or by its key, and those of its takes past 192 run over as many takes as they
+count (and the search's figures for the sixth pass and for the takes past 192 are its keys' sums). Its takes and cuts
+heard right are listed (`right`, the largest smallest margin first), as many as its `counts` give, each heard as the
+word with its first sign, its smallest margin the least of its two, made as make_sound.py's schedule makes that take of
+that phrase (its rate, its seed, the pause first or not; so is every take the record gives by its rate and seed, each
+installed clip's in its `made` and a still-held key's best where `right` lists none, a key's own take at the kind of its
+first item in the inventory, as the tools take it, and a take given in no form the check reads fails), firm exactly when
+each change is heard as the word, the first its best take field for field, and as many past take 192 and of the sixth
+pass as those counts give. Its `why_not`, the clause of its `searched` on the takes past 192, and the search's sentence
+on them are word for word what the builder of the record writes from those figures: a change under which each one is
+heard otherwise, and what each was heard as under it, how many of a rate are heard as the word under three of the four
+changes («5 of the 8»), the one phrase whose cuts had been heard exactly, and for a key with none, the forms heard most
+and, for story page 3, the note on the voice (no sign for g̃'s tilde) the check holds word for word; so a claim the
 figures do not make cannot be added or reworded (a test of the check's own makes a cut firm under the bar, which no key
-has now, and holds the why_not written for it to the same checks). The forms its `why_not` says were heard most are its
-`heard_most`, which the record cannot recount (the search's rows were not kept). Every entry's `first` is the first sign
-of what it was heard as, its date the record's, and «the least under them» in its `firm` the least margin it gives. And
-every id of the listening page is in `voces/ids.json`, the ids the page has had, with the audio it holds; and
-`voces/ids.json`, read against git (the rule's first commit, `b0458cd` of 2026-12-03, and every commit that descends
-from it), has every id their pages gave, each with the audio that came first along every line of the history that gave
-the id (a page that gave it another audio descends from one that gave it this one: by ancestry, whatever order a merge
-lists its parents in), and every entry of every ledger committed there, with its audio (a ledger only grows). It is
-skipped, and says so, where that history is not all there: an archive, a shallow clone, a tree that is not its
-repository's root, a repository without `b0458cd` (an unrelated history, or a rewritten branch fetched alone), or no
-git; but in CI, which checks out all of it, a skip fails, and anywhere a history where `b0458cd` is there but not under
-the tip (rewritten), a git that cannot read the repository, and a tree with `voces/ids.json` whose history lacks the
-ledger's first commit, `c98c8bd` (squashed, rebased or rewritten), fail. It sees only what is committed: a squash made
-after `c98c8bd`, of a branch whose commits gave an id one audio and then another, keeps only the last, and is not seen.
+has now, and holds the why_not written for it to the same checks; another holds the schedule's check to own takes of a
+word, a phrase and a key the inventory gives two kinds, at their schedule and at the other kind's). The forms its
+`why_not` says were heard most are its `heard_most`, which the record cannot recount (the search's rows were not kept).
+Every entry's `first` is the first sign of what it was heard as, its date the record's, and «the least under them» in
+its `firm` the least margin it gives. And every id of the listening page is in `voces/ids.json`, the ids the page has
+had, with the audio it holds; and `voces/ids.json`, read against git (the rule's first commit, `b0458cd` of 2026-12-03,
+and every commit that descends from it), has every id their pages gave, each with the audio that came first along every
+line of the history that gave the id (a page that gave it another audio descends from one that gave it this one: by
+ancestry, whatever order a merge lists its parents in), and every entry of every ledger committed there, with its audio
+(a ledger only grows). It is skipped, and says so, where that history is not all there: an archive, a shallow clone, a
+tree that is not its repository's root, a repository without `b0458cd` (an unrelated history, or a rewritten branch
+fetched alone), or no git; but in CI, which checks out all of it, a skip fails, and anywhere a history where `b0458cd`
+is there but not under the tip (rewritten), a git that cannot read the repository, and a tree with `voces/ids.json`
+whose history lacks the ledger's first commit, `c98c8bd` (squashed, rebased or rewritten), fail. It sees only what is
+committed: a squash made after `c98c8bd`, of a branch whose commits gave an id one audio and then another, keeps only
+the last, and is not seen.
 
 ```bash
 node tests/test-roles.js
@@ -835,7 +840,7 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 158 tests
+the song, the first game on the poem's night and the big star), the voice check's 159 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
 its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
 that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
@@ -1024,7 +1029,7 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (158 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (159 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of
 `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and
@@ -1125,16 +1130,19 @@ write nothing when the page would give an id another audio than the ledger names
 beside it does not hold: one whose ids it gives other audios, one with ids it lacks, or one with no ledger beside it at
 all, even an empty page or none yet (a ledger lost, or never made: a new one, started from the page alone, would not
 know the ids the pages before it gave), unless `--record-page` takes the lacking ids in, as the page gives them, or
-starts the ledger (only for a page whose ids no page before it gave other audios). `test-docs.js` checks the
-repository's page against the ledger, and the ledger, against git, with every page and every ledger of `b0458cd` and the
-commits that descend from it (each id with the audio that came first along every line of the history; each entry of a
-committed ledger kept). So `held` goes to `main` by a fast-forward (a push of `held` to `main`) or a merge commit
-(GitHub's «Create a merge commit»), never «Squash and merge» or «Rebase and merge»: a squashed or rebased history puts
-new commits in place of the pages that first gave an id its audio and the ledgers committed before it, and the check
-fails it (its tree has `voces/ids.json` and its history lacks `c98c8bd`, the ledger's first commit). So does every
-branch that changes the page's ids: a squash of one made after `c98c8bd` would keep only its last page, which the check
-cannot tell from a page made so. The clips replaced so far keep the ids they had in the app: `w:sa'yju#3`,
-`w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round
+starts the ledger (only for a page whose ids no page before it gave other audios). A page that is not there, or is
+empty, beside a ledger with ids in it was there and is lost: `merge_review.py` refuses it, with `--record-page` or
+without, and writes nothing (git checkout or git restore gives it back); `build_review.py` builds a page from its report
+alone there, as it does anywhere, the ledger keeping the ids its entries had, and none of the lost page's other entries
+comes back. `test-docs.js` checks the repository's page against the ledger, and the ledger, against git, with every page
+and every ledger of `b0458cd` and the commits that descend from it (each id with the audio that came first along every
+line of the history; each entry of a committed ledger kept). So `held` goes to `main` by a fast-forward (a push of
+`held` to `main`) or a merge commit (GitHub's «Create a merge commit»), never «Squash and merge» or «Rebase and merge»:
+a squashed or rebased history puts new commits in place of the pages that first gave an id its audio and the ledgers
+committed before it, and the check fails it (its tree has `voces/ids.json` and its history lacks `c98c8bd`, the ledger's
+first commit). So does every branch that changes the page's ids: a squash of one made after `c98c8bd` would keep only
+its last page, which the check cannot tell from a page made so. The clips replaced so far keep the ids they had in the
+app: `w:sa'yju#3`, `w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round
 `w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`,
 `w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page
 has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had before: one, «la
