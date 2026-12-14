@@ -18,10 +18,10 @@
 // there reaching him; and, the fonts let in one family at a time, the header measured again as each comes in (each of
 // these also fails the run).
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12 px
-// or more. Then the pairs game's word cards, in those three windows, with reduced motion: every word of every night
-// that has the game, face up (each game's cards its own words), none broken, none past its card, each at 12 px or more,
-// and nothing clipped. On every board and
-// screen any pass visits, no word broken
+// or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game, face
+// up (each game's cards its own words), none broken, none past its card, each at 12 px or more, and nothing clipped,
+// with reduced motion, and again without it, every animation that ends at its end (an end frame it keeps measured) and
+// every endless one stopped. On every board and screen any pass visits, no word broken
 // inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
 // tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again
 // once it is over.
@@ -729,10 +729,15 @@ async function pairs(b) {
     const p = await ctx.newPage();
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
-    /* the cards are measured at rest: a game's cards all face up and none matched are a miss to the board, and
-       Mborevi'i recoils (380 ms; a game of one word, purahéi alone, sets it off), his box a pixel or two past the
-       screen's padded content box for a moment around 100 ms, which the measure 150 ms after the deal met on a slower
-       machine */
+    /* the cards are measured twice. First as a child who asked for less motion sees them (reduced motion: no
+       animation, no transition), 150 ms after the deal: with motion, the one game that leaves exactly two cards face up
+       and none matched, purahéi alone (its picture and its word), is a miss to the board (Pairs.dc.html: two cards open),
+       and Mborevi'i recoils (380 ms), his box past the screen's padded content box at the bottom, up to 4.4 px, from
+       about 30 ms to 280 ms after the deal: how far, and for how long, as the phase of his 2.6 s bob falls (at one
+       phase never past 1 px), never past the screen's clip, its padding box (nothing is cut off in play). Then without
+       reduced motion, every animation and transition that ends taken to its end and every endless one (his bob, the
+       stars' twinkle) stopped, as a child who did not ask for less motion goes on seeing the game once they end: so an
+       end frame an animation keeps (fill forwards) is measured too */
     await p.emulateMedia({ reducedMotion: 'reduce' });
     const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
@@ -776,6 +781,19 @@ async function pairs(b) {
       if (cards.map((c) => c.t).sort().join('|') !== game.slice().sort().join('|')) bad.push('game ' + (k + 1) + ': the word cards face up are «' + cards.map((c) => c.t).join(', ') + '», not «' + game.join(', ') + '»');
       broken.forEach((x) => bad.push('word broken: ' + x));
       clipped.forEach((x) => bad.push('clipped: ' + x));
+      /* and with motion, its animations ended (the endless ones stopped): the same measures, at the same bar */
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      const moved = await p.evaluate(`(() => { document.body.getBoundingClientRect(); const failed = [];
+        document.getAnimations().forEach((a) => { const t = a.effect && a.effect.getTiming();
+          try { if (t && t.iterations === Infinity) a.cancel(); else a.finish(); } catch (e) { failed.push((a.animationName || a.transitionProperty || 'an animation') + ': ' + e.message); } });
+        return { failed, cards: ${CARDS}, broken: ${WORDS}, clipped: ${CLIPPED} }; })()`);
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      const at = 'with motion, its animations ended: ';
+      moved.failed.forEach((x) => bad.push(at + 'not ended: ' + x));
+      moved.cards.forEach((c) => { if (c.err) bad.push(at + '«' + c.t + '» ' + c.err); if (c.past > 0.5) bad.push(at + '«' + c.t + '» past its card by ' + c.past + ' px'); if (c.px < 12) bad.push(at + '«' + c.t + '» at ' + c.px + ' px, under 12'); });
+      if (moved.cards.map((c) => c.t).sort().join('|') !== game.slice().sort().join('|')) bad.push(at + 'game ' + (k + 1) + ': the word cards face up are «' + moved.cards.map((c) => c.t).join(', ') + '»');
+      moved.broken.forEach((x) => bad.push(at + 'word broken: ' + x));
+      moved.clipped.forEach((x) => bad.push(at + 'clipped: ' + x));
       if (process.env.PAIRS_ALL) console.log(`${w}x${h} the pairs game's word cards, game ${k + 1}: ` + cards.map((c) => c.t + ' ' + c.px + (c.past ? ' (past ' + c.past + ')' : '')).join(', '));
     }
     problems += bad.length + errors.length;

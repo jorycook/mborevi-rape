@@ -878,8 +878,12 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   grade with nights, every unit lit, in those three windows: no unit's name broken, each at 12 px or more. Then the
   pairs game's word cards, in those three windows: every word of every night that has the game on some track (43 of
   them), face up three to a game on a reader's night, none broken, none past its card, each at 12 px or more, and
-  nothing clipped, measured with reduced motion (Mborevi'i's recoil, when the cards face up are no pair, would put him
-  past the screen's edge for a moment). On every
+  nothing clipped, measured twice: with reduced motion, and without it once every animation that ends has ended and
+  the endless ones are stopped, so that an end frame an animation keeps is measured too (not in the middle of one:
+  in the one game that leaves exactly two cards face up and none matched, purahéi alone, Mborevi'i recoils at the miss
+  and his box goes up to 4.4 px past the screen's padded content box, at the bottom, for about a quarter of a second
+  at most (how far, and how long, as the phase of his bob falls), but never past the screen's clip: nothing is cut off
+  in play). On every
   board and screen it visits it also looks for a word broken inside a line (a run of letters, with ' or ’ inside it,
   whose boxes, as a Range gives them, lie on two lines: «Mymbakué / ra»). It exits with code 1 when it finds anything
   clipped, a tap area under 64 px, a star on a line, a line covered, a word broken, text too small, a line on too many
