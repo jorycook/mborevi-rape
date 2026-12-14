@@ -20,24 +20,30 @@
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12
 // px or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game,
 // face up (each game's cards its own words), none broken, none past its card, each drawn at 12 px or more (the least
-// font size of it, its first letter and its first line, as the transforms it is drawn through scale it), whole (opacity
-// and ink, 0.9 or more), at a contrast of 3 or more to its card, neither mirrored nor turned, blurred, cut by a
-// clip-path or a mask, nor covered at its middle, no card on another, and nothing clipped, with reduced motion and
-// again without it, as a child sees the game held: dealt with motion on and turned face up at once and again once the
-// deal is at rest, what ends within a minute ended (what a deal and a turn start: animations, transitions of a card's
-// colours), every animation that ends at its end, each endless one at points of its cycle (eight, and its keyframes,
-// whichever way it runs), a first frame an animation holds through a delay (faint for a wait of a second or less: a
-// missed pair turns back after a second, and a word faint for longer would not be seen at all), one longer than a
-// minute at its end. Not measured: the frames in the middle of an animation that ends, perspective, a box drawn over a
-// word that lets taps through (pointer-events none).
+// font size of it, its first letter and its first line, as the transforms it is drawn through scale it, in 3D where a
+// box keeps it; through one that cannot be inverted it is not drawn), whole (opacity and ink, 0.9 or more), at a
+// contrast of 3 or more to its card (read from its pixels where a filter, a blend mode, a background image, or its
+// letters drawn with their background or a shadow take part), neither mirrored nor turned (written down the card too,
+// or turned along an offset path), blurred, cut by a clip-path or a mask, nor covered (what the page finds at the
+// middle of each of its lines must be the word or inside it), no card on another, and nothing clipped, with reduced
+// motion (each word card focused too, and the pairs found) and again without it, as a child sees the game held: dealt
+// with motion on and turned face up at once and again once the deal is at rest, what ends within a minute ended (what
+// a deal and a turn start: animations, transitions of a card's colours), every animation that ends at its end, each
+// endless one at points of its cycle (eight, and its keyframes, whichever way it runs; one a script made with an easing
+// of its own or an iterationStart, where its progress crosses them), a first frame an animation holds through a delay
+// (faint for a wait of a second or less: a missed pair turns back after a second, and a word faint for longer would
+// not be seen at all), what the turn started a second on (the word whole when a missed pair turns back), one longer
+// than a minute at its end, and the pairs found as the match leaves them. Not measured: the frames in the middle of an
+// animation that ends but that second, perspective, a word's own ::before and ::after, what a tap itself draws
+// (:active, :hover, a class it adds), a box drawn over a word that lets taps through (pointer-events none).
 // On every board and screen any pass visits, no word broken inside a line (a run of letters, with ' or ’
 // inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's tongue twister and song, «Ehendu raẽ» rests
 // (aria-disabled, dimmed) while a round is under way, and is live again once it is over.
 // Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a line, a line
 // covered, a word broken, and on unit 6's screens text under 12 px or a line on more rows than it may take (or a screen
 // not reached, or «Ehendu raẽ» live during a round), a line of the path's header on Mborevi'i, a star or a control, a
-// word card's word past its card, under 12 px, faint, low in contrast, mirrored, turned, blurred, cut or covered, or a
-// card on another.
+// word card's word not drawn, past its card, under 12 px, faint, low in contrast, mirrored, turned, blurred, cut or
+// covered, a card on another, or an animation it cannot hold.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --unit6, --ends, --heads
 // or --words runs only that pass: unit 6's screens, the big stars' end cards, the path's headers, the sky's sheets of
 // units and the pairs game's word cards (several may be named)
@@ -51,6 +57,7 @@
 // what CI sees.
 const { chromium } = require('playwright');
 const fs = require('fs');
+const zlib = require('zlib');
 const S = require('path').resolve(__dirname, '..', '..');
 const canvas = JSON.parse(fs.readFileSync(S + '/project/canvas.json', 'utf8'));
 /* Chromium's font hinting, as asked (HINTING), or its own default */
@@ -172,7 +179,8 @@ const WORDS = `(() => {
     const per = L.map(() => '');
     parts.forEach((p) => { for (let i = p.s; i < p.e; i++) { const r1 = document.createRange(); r1.setStart(p.n, i); r1.setEnd(p.n, i + 1);
       const q = r1.getClientRects()[0]; const m = q ? (q.top + q.bottom) / 2 : 0; let k = 0; L.forEach((l, j) => { if (Math.abs(l.m - m) < Math.abs(L[k].m - m)) k = j; }); per[k] += p.n.data[i]; } });
-    out.push('«' + per.filter(Boolean).join(' / ') + '»');
+    const card = parts[0].n.parentElement && parts[0].n.parentElement.closest('button[aria-label]');
+    out.push('«' + per.filter(Boolean).join(' / ') + '»' + (card ? ' (on «' + card.getAttribute('aria-label') + '»)' : ''));
   };
   const w = document.createTreeWalker(fr, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n, last = null;
   while ((n = w.nextNode())) {
@@ -207,7 +215,8 @@ const EAR = `(() => { const b = [...document.querySelectorAll('#frame button[ari
 const U6SIZES = [[360, 560], [390, 664], [390, 844]];
 /* where each of those screens is kept as it was measured, to be looked at */
 const SHOTS = S + '/render/overflow/';
-/* the logic of the board on screen, found in React's tree by a method of its own (Check's questions, Pick's roundsOf) */
+/* the logic of the board on screen, found in React's tree by a method of its own (Check's questions, Pick's
+   roundsOf) */
 const BOARD = (method) => `(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
   if (!k) return null; const stack = [el[k].stateNode.current]; const seen = new Set();
   while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n);
@@ -222,7 +231,8 @@ const RIGHT = `(() => { const b = ${BOARD('questions')};
   const p = ${BOARD('roundsOf')}; const R = p && (p.roundsList || [])[p.state.r];
   return R ? { at: R.options.findIndex((o) => o.right), kind: R.options.length + ' cards' } : { at: -1, kind: '' }; })()`;
 /* the big star's cards in the order to try them: the right one first (its Spanish begins its label: «Dibujo: pato» or
-   «Dibujo: pato, ype»), then the others (on any unit's big star, whose questions on words keep no cards of their own) */
+   «Dibujo: pato, ype»), then the others (on any unit's big star, whose questions on words keep no cards of their
+   own) */
 const PICK = `(() => { const b = ${BOARD('questions')}; const labels = [...document.querySelectorAll('#frame button[aria-label^="Dibujo:"]')].map((e) => e.getAttribute('aria-label'));
   const all = labels.map((l, k) => k); if (!b || b.state.finished) return all;
   const q = b.qList[Math.min(b.state.r, b.qList.length - 1)]; const right = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q;
@@ -284,7 +294,8 @@ const ROWS = `(() => {
   });
   return out;
 })()`;
-/* each new screen: its name, the step and the game it is opened on, and what a child does there (u: the helpers below) */
+/* each new screen: its name, the step and the game it is opened on, and what a child does there (u: the helpers
+   below) */
 const U6 = [
   /* the rhyme game: its first round (two cards), a round answered (both words' last syllables marked alike), the next
      round (three cards), its end */
@@ -345,7 +356,8 @@ const U6 = [
   /* the grade's last star: every step of 2.º grado done, Shine's button opens the sky, and says why under it */
   ['Shine+all', null, null, async (u) => { await u.allDone(); await u.look('the last star'); }]
 ];
-/* the unit 6 pass (U6): in each window, from 2.º grado with units 1 to 5 lit, every screen with the voice on, then off */
+/* the unit 6 pass (U6): in each window, from 2.º grado with units 1 to 5 lit, every screen with the voice on, then
+   off */
 async function unit6(b) {
   fs.mkdirSync(SHOTS, { recursive: true });
   for (const [w, h] of U6SIZES) {
@@ -381,8 +393,9 @@ async function unit6(b) {
               (tiny ? ' | text under 12 px' : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : '') + (rows.length ? ' | ' + rows.join(', ') : '') +
               (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
           },
-          /* «Ehendu raẽ» on a beat (the tongue twister, the song), where it is on the screen (the voice on): resting while a
-             round is under way (aria-disabled, dimmed to 0.4, as the resting microphone), live once it is over */
+          /* «Ehendu raẽ» on a beat (the tongue twister, the song), where it is on the screen (the voice on): resting
+             while a round is under way (aria-disabled, dimmed to 0.4, as the resting microphone), live once it is
+             over */
           ear: async (what, resting) => {
             const e = await p.evaluate(EAR);
             if (!e) return;
@@ -478,13 +491,13 @@ async function ends(b) {
   }
 }
 /* The path's header: the unit's place in its grade and the grade's figure, the unit's title (its Guarani, where it has
-   one) and its Spanish, for each unit of every grade, those still being written too, in the windows of the unit 6
-   pass (U6SIZES). Each unit is shown as one reopened to play again, with every unit up to it lit: Mborevi'i then waits
-   by its big star, as on its big star's night and on a grade finished, where he stands closest to the header; the
-   voice is off, so that the «Voz apagada» chip is there too. A line of the header (as the browser lays it out: its
-   text's boxes) may not reach what is drawn of him (the box of his shapes, raised by the 4 px of his bob or by his
-   hop, whichever is more: HOP, the most Main's tp-hop keyframes raise the box his pose moves, in % of its height, as
-   he hops when tapped or when he lands on the star), a star of the path (its 64 px tap area) or any other control (his own tap area, the
+   one) and its Spanish, for each unit of every grade, those still being written too, in the windows of the unit 6 pass
+   (U6SIZES). Each unit is shown as one reopened to play again, with every unit up to it lit: Mborevi'i then waits by
+   its big star, as on its big star's night and on a grade finished, where he stands closest to the header; the voice is
+   off, so that the «Voz apagada» chip is there too. A line of the header (as the browser lays it out: its text's boxes)
+   may not reach what is drawn of him (the box of his shapes, raised by the 4 px of his bob or by his hop, whichever is
+   more: HOP, the most Main's tp-hop keyframes raise the box his pose moves, in % of its height, as he hops when tapped
+   or when he lands on the star), a star of the path (its 64 px tap area) or any other control (his own tap area, the
    box his drawing sits in, is left to the box of his shapes). The title is on one line, at 18 px or more (a long one is
    drawn smaller to fit its line, never on two). Only the units that do not are listed; HEADS_ALL=1 lists every one. */
 const HOP = Math.max(0, ...[...fs.readFileSync(S + '/project/Main.dc.html', 'utf8').matchAll(/@keyframes tp-hop[\w-]*\{((?:[^{}]*\{[^{}]*\})*)\}/g)]
@@ -528,14 +541,14 @@ const HEAD = `(() => {
   return { kick: kick.textContent.trim(), title: h1 ? h1.textContent.trim() : '', size: h1 ? getComputedStyle(h1).fontSize : '', es: head.lastElementChild.textContent.trim(),
     bottom: Math.round(Math.max(...lines.map((L) => L.y1)) * 10) / 10, him: [him.x0, him.y0 + Math.max(4, hop), him.x1, him.y1].map(Math.round), hop: Math.round(hop * 10) / 10, hits };
 })()`;
-/* The title's keyboard ring (the App moves the focus to the title on a screen change) goes round the whole header; while
-   it shows, the header is lifted above what is drawn after it and lets taps through (z-index 2, pointer-events none, in
-   Main's, App's and Shine's helmets), so that where the ring crosses Mborevi'i by the big star it is drawn over him and
-   a tap there still reaches him. Looked at in the window of the drawing's own size (scale 1: the ring 2 px wide), on
-   each unit whose ring meets the box of his shapes: the title focused after a key, the header's style, a tap where
-   the header meets his tap area, and the pixels on the middle of the ring's line inside his box, with the ring, without
-   it, and without it and him (where those two differ he is drawn; there the ring must show: RING_INK). A unit whose ring
-   crosses none of his drawing is only counted. */
+/* The title's keyboard ring (the App moves the focus to the title on a screen change) goes round the whole header;
+   while it shows, the header is lifted above what is drawn after it and lets taps through (z-index 2, pointer-events
+   none, in Main's, App's and Shine's helmets), so that where the ring crosses Mborevi'i by the big star it is drawn
+   over him and a tap there still reaches him. Looked at in the window of the drawing's own size (scale 1: the ring 2 px
+   wide), on each unit whose ring meets the box of his shapes: the title focused after a key, the header's style, a tap
+   where the header meets his tap area, and the pixels on the middle of the ring's line inside his box, with the ring,
+   without it, and without it and him (where those two differ he is drawn; there the ring must show: RING_INK). A unit
+   whose ring crosses none of his drawing is only counted. */
 const RING_INK = [255, 247, 236];
 const RING = `(() => {
   const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
@@ -666,8 +679,8 @@ async function heads(b) {
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
     const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) => C.units(g).map((u) => [g, u.n]))); });
     let bad = 0;
-    /* the title's ring over Mborevi'i, in the window of the drawing's own size: the units whose ring meets his box, those
-       where it crosses his drawing */
+    /* the title's ring over Mborevi'i, in the window of the drawing's own size: the units whose ring meets his box,
+       those where it crosses his drawing */
     const rings = w === 390 && h === 844 ? { met: [], crossed: [] } : null;
     for (const [g, n] of units) {
       await app(`const C = window.tpCourse; const list = C.sessions(${JSON.stringify(g)}); const st = C.sample(${JSON.stringify(g)}, 'L2', list.findIndex((s) => s.unit === ${n} && s.kind === 'check') + 1);
@@ -734,25 +747,33 @@ async function sheets(b) {
    read), face up, three games' words at a time as a game deals them (each with its picture), on a reader's night, in
    the windows of the unit 6 pass (U6SIZES): no word broken inside (WORDS), no text past its card (inside its border),
    each drawn at 12 px or more, drawn whole (SHOWS times its ink's alpha, 0.9 or more), at a contrast of 3 or more to
-   its card (WCAG's bar for large text), neither mirrored nor turned (more than 5°), nor blurred, nor drawn through a
-   clip-path or a mask, nor covered by anything drawn over it (what the page hit-tests at its middle: a box that lets
-   taps through, pointer-events none, is not seen), no card on another; each game kept in render/overflow/. A word's
-   size and ink are the least of its own, its ::first-letter's and its ::first-line's. Its size as drawn is its font
+   its card (WCAG's bar for large text; read from its pixels where its colours alone do not give it), neither mirrored
+   nor turned (more than 5°, or written down the card), nor blurred, nor drawn through a clip-path or a mask, nor
+   covered (what the page hit-tests at the middle of each of its lines is the word or inside it: a box that lets taps
+   through, pointer-events none, is not seen, nor the word's own ::before or ::after, which hit-test as the word), no
+   card on another; each game kept in render/overflow/. A word's size and ink are the least of its own, its
+   ::first-letter's and its ::first-line's. Its size as drawn is its font
    size times the least the boxes it is drawn through scale it (SCALE: each box's rotate, scale and transform composed
    in 3D, as the box is drawn, and its zoom, then flattened into the box it is drawn in, unless that box keeps its
    children's 3D: transform-style preserve-3d, with nothing that draws it as a flat group, such as overflow, opacity
-   under 1, a filter, a clip-path or a mask; an inline box, which no transform moves, left out, and one that makes no
-   box, display contents, passed through; perspective is not measured) */
+   under 1, a filter, a clip-path or a mask; of an inline box, which no transform moves, only its zoom, and one that
+   makes no box, display contents, passed through; a transform that cannot be inverted, such as a scale of 0 on any
+   axis, draws it not at all; along an offset path, offset-rotate turns it; perspective is not measured) */
 const SCALE = `((el, top) => {
   const mul3 = (A, B) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]));
   const DEG = { deg: 1, rad: 180 / Math.PI, grad: 0.9, turn: 360 };
   /* the box a box is drawn in (display contents makes none), and whether it keeps its children's 3D */
   const up = (e) => { let p = e.parentElement; while (p && p !== top && getComputedStyle(p).display === 'contents') p = p.parentElement; return p; };
   const none = (v) => !v || v === 'none';
+  /* as Chromium draws it: overflow other than visible (clip too), opacity under 1, a filter, a clip-path, a mask, a
+     backdrop filter, isolation, a blend mode, the clip property or a will-change of opacity or filter draw the box
+     flat; paint containment does not */
   const keeps = (p) => { if (!p || p === top) return false; const cs = getComputedStyle(p);
-    return cs.transformStyle === 'preserve-3d' && cs.display !== 'inline' && /^(visible|clip)$/.test(cs.overflowX) && /^(visible|clip)$/.test(cs.overflowY)
+    return cs.transformStyle === 'preserve-3d' && cs.display !== 'inline' && cs.overflowX === 'visible' && cs.overflowY === 'visible'
       && +cs.opacity >= 1 && none(cs.filter) && none(cs.clipPath) && none(cs.maskImage) && none(cs.webkitMaskImage) && none(cs.backdropFilter)
-      && cs.isolation !== 'isolate' && cs.mixBlendMode === 'normal' && !/paint|strict|content/.test(cs.contain || ''); };
+      && cs.isolation !== 'isolate' && cs.mixBlendMode === 'normal' && (!cs.clip || cs.clip === 'auto') && !/\\b(opacity|filter)\\b/.test(cs.willChange || ''); };
+  const det3 = (M) => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
+  let flat = false, along = '';
   let A = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   for (let e = el; e && e !== top; e = up(e)) { const cs = getComputedStyle(e);
     if (cs.display !== 'inline') {
@@ -765,14 +786,28 @@ const SCALE = `((el, top) => {
         M = mul3(M, [[c + x * x * C, x * y * C - z * sn, x * z * C + y * sn], [y * x * C + z * sn, c + y * y * C, y * z * C - x * sn], [z * x * C - y * sn, z * y * C + x * sn, c + z * z * C]]); }
       const sc = String(cs.scale).trim();
       if (sc && sc !== 'none') { const v = sc.split(/\\s+/).map((q) => (/%$/.test(q) ? parseFloat(q) / 100 : +q)); M = mul3(M, [[v[0], 0, 0], [0, v.length > 1 ? v[1] : v[0], 0], [0, 0, v.length > 2 ? v[2] : 1]]); }
+      /* along an offset path, turned by offset-rotate: its angle, and with «auto» or «reverse» the path's way too, a
+         ray's angle less 90° (and 180° more, reverse); another path's way is not read, and is said */
+      if (cs.offsetPath && cs.offsetPath !== 'none') { const ro = String(cs.offsetRotate || '');
+        const u = /(-?[0-9.e-]+)(deg|rad|grad|turn)/.exec(ro.replace(/^(auto|reverse)\\s*/, ''));
+        let deg = u ? +u[1] * DEG[u[2]] : 0;
+        if (/auto|reverse/.test(ro)) { const ray = /^ray\\(\\s*(-?[0-9.e-]+)(deg|rad|grad|turn)/.exec(String(cs.offsetPath));
+          if (ray) deg += +ray[1] * DEG[ray[2]] - 90 + (/reverse/.test(ro) ? 180 : 0);
+          else along = 'along an offset path, turned its way (on ' + e.tagName + ')'; }
+        const th = deg * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th);
+        M = mul3(M, [[c, -sn, 0], [sn, c, 0], [0, 0, 1]]); }
       const tf = /^matrix(3d)?\\(([^)]*)\\)$/.exec(String(cs.transform));
       if (tf) { const v = tf[2].split(',').map(Number); M = mul3(M, tf[1] ? [[v[0], v[4], v[8]], [v[1], v[5], v[9]], [v[2], v[6], v[10]]] : [[v[0], v[2], 0], [v[1], v[3], 0], [0, 0, 1]]); }
+      /* a transform that cannot be inverted (a scale of 0 on any axis, z too) draws the box not at all */
+      if (Math.abs(det3(M)) < 1e-9) flat = true;
       const zm = parseFloat(cs.zoom) || 1;
       A = mul3(M.map((row) => row.map((v) => v * zm)), A); }
+    /* an inline box, which no transform moves, still zooms what is in it */
+    else { const zm = parseFloat(cs.zoom) || 1; if (zm !== 1) A = A.map((row) => row.map((v) => v * zm)); }
     if (!keeps(up(e))) A = [[A[0][0], A[0][1], 0], [A[1][0], A[1][1], 0], [0, 0, 1]]; }
   const L = [A[0][0], A[0][1], A[1][0], A[1][1]];
   const S2 = L[0] * L[0] + L[1] * L[1] + L[2] * L[2] + L[3] * L[3], D = L[0] * L[3] - L[1] * L[2];
-  return { s: Math.sqrt(Math.max(0, (S2 - Math.sqrt(Math.max(0, S2 * S2 - 4 * D * D))) / 2)), mirrored: D < 0, turned: Math.round(Math.atan2(L[2], L[0]) * 180 / Math.PI) }; })`;
+  return { s: flat ? 0 : Math.sqrt(Math.max(0, (S2 - Math.sqrt(Math.max(0, S2 * S2 - 4 * D * D))) / 2)), mirrored: D < 0, turned: Math.round(Math.atan2(L[2], L[0]) * 180 / Math.PI), along }; })`;
 const CARDS = `(() => {
   const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
   const shows = ${SHOWS}, scale = ${SCALE};
@@ -781,7 +816,8 @@ const CARDS = `(() => {
   const ink = (col) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = col; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 }; };
   const lum = (q) => [q.r, q.g, q.b].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  return [...fr.querySelectorAll('button[aria-label^="Palabra: "]')].map((btn) => {
+  /* the word cards face up: a card turned (Palabra: …) and a pair found (Par encontrado: …, its word card) */
+  return [...fr.querySelectorAll('button[aria-label^="Palabra: "], button[aria-label^="Par encontrado: "]')].filter((btn) => /^Palabra: /.test(btn.getAttribute('aria-label')) || btn.querySelector('div[lang=gn]')).map((btn) => {
     const el = btn.querySelector('div[lang=gn]'); if (!el) return { t: btn.getAttribute('aria-label'), err: 'no word' };
     const t = el.textContent.trim();
     const b = btn.getBoundingClientRect(), cs = getComputedStyle(btn);
@@ -798,17 +834,33 @@ const CARDS = `(() => {
     for (let e = el; e && e !== fr; e = e.parentElement) { const c = ink(getComputedStyle(e).backgroundColor); if (c.a > 0.5) { bg = c; break; } }
     const over = (q) => ({ r: q.a * q.r + (1 - q.a) * bg.r, g: q.a * q.g + (1 - q.a) * bg.g, b: q.a * q.b + (1 - q.a) * bg.b });
     const contrast = Math.min(...inks.map((q) => ratio(over(q), bg)));
-    const alpha = shows(el) * Math.min(...inks.map((q) => q.a));
     const sc = scale(el, fr);
-    let blur = 0, cut = '';
+    let blur = 0, cut = '', needs = '';
     for (let e = el; e && e !== fr; e = e.parentElement) { const x = getComputedStyle(e);
       for (const f of String(x.filter).matchAll(/blur\\(([0-9.]+)px\\)/g)) blur = Math.max(blur, +f[1]);
-      if (!cut && (x.clipPath !== 'none' || (x.maskImage && x.maskImage !== 'none') || (x.webkitMaskImage && x.webkitMaskImage !== 'none'))) cut = 'a clip-path or a mask (on ' + e.tagName + ')'; }
+      if (!cut && (x.clipPath !== 'none' || (x.maskImage && x.maskImage !== 'none') || (x.webkitMaskImage && x.webkitMaskImage !== 'none'))) cut = 'a clip-path or a mask (on ' + e.tagName + ')';
+      /* what its colours alone do not give: a filter that changes colours, a blend mode, a background image (on the
+         word or its card, or a box between them), letters drawn with their background or a shadow: its contrast is
+         then read from the pixels drawn */
+      const fx = String(x.filter).replace(/(blur|opacity)\\([^)]*\\)/g, '').replace(/^\\s*none\\s*$/, '').trim();
+      if (!needs && fx) needs = 'a filter (on ' + e.tagName + ')';
+      if (!needs && x.mixBlendMode && x.mixBlendMode !== 'normal') needs = 'a blend mode (on ' + e.tagName + ')';
+      if (!needs && x.backgroundImage && x.backgroundImage !== 'none' && (e === btn || btn.contains(e))) needs = 'a background image (on ' + e.tagName + ')';
+      if (!needs && e === el && (/text/.test(x.backgroundClip || '') || /text/.test(x.webkitBackgroundClip || ''))) needs = 'its letters drawn with its background';
+      if (!needs && e === el && x.textShadow && x.textShadow !== 'none') needs = 'its letters drawn with a shadow'; }
+    /* its strength: its opacity, and its ink's alpha but where its letters are drawn otherwise (their pixels give their
+       contrast) */
+    const alpha = shows(el) * (/^its letters/.test(needs) ? 1 : Math.min(...inks.map((q) => q.a)));
+    /* covered: what the page hit-tests at the middle of each line of the word is the word or inside it (its own card's
+       face, a box inside the card or a box over it hides it) */
     let covered = '';
     rects.forEach((q) => { const hit = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2);
-      if (!covered && hit && hit !== btn && !btn.contains(hit)) covered = hit.tagName + ' «' + (hit.innerText || hit.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ').slice(0, 30) + '»'; });
+      if (!covered && hit && hit !== el && !el.contains(hit)) covered = hit === btn ? 'its own card' : hit.tagName + ' «' + (hit.innerText || hit.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ').slice(0, 30) + '»'; });
+    /* written down the card, not across it */
+    const vertical = /vertical|sideways/.test(getComputedStyle(el).writingMode);
+    const u = rects.reduce((v, q) => ({ l: Math.min(v.l, q.left), t: Math.min(v.t, q.top), r: Math.max(v.r, q.right), b: Math.max(v.b, q.bottom) }), { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity });
     return { t, px, drawn: Math.round(px * sc.s * 10) / 10, alpha: Math.round(alpha * 100) / 100, contrast: Math.round(contrast * 10) / 10,
-      mirrored: sc.mirrored, turned: sc.turned, blur, cut, covered, past: Math.round(past * 10) / 10 };
+      mirrored: sc.mirrored, turned: vertical ? 90 : sc.turned, along: sc.along, blur, cut, covered, needs, at: needs ? u : null, past: Math.round(past * 10) / 10 };
   });
 })()`;
 /* cards on one another: any two of the game's cards face up (word, picture, sound) whose boxes, as drawn, overlap by
@@ -816,7 +868,7 @@ const CARDS = `(() => {
 const ON = `(() => {
   const fr = document.getElementById('frame'); const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
   const shows = ${SHOWS};
-  const cards = [...fr.querySelectorAll('button[aria-label^="Palabra: "], button[aria-label^="Dibujo: "], button[aria-label^="Sonido, carta "]')]
+  const cards = [...fr.querySelectorAll('button[aria-label^="Palabra: "], button[aria-label^="Dibujo: "], button[aria-label^="Sonido, carta "], button[aria-label^="Par encontrado: "]')]
     .filter((b) => shows(b) > 0.02).map((b) => ({ q: b.getBoundingClientRect(), t: b.getAttribute('aria-label') }));
   const out = [];
   cards.forEach((x, i) => cards.slice(i + 1).forEach((y) => {
@@ -834,8 +886,11 @@ const ON = `(() => {
      that runs for more than a minute, or whose iteration never ends: its first frame) at a point of its own cycle: the
      point-th of eight points and each keyframe's offset (and just after it, where a step changes its value), in its
      active phase whatever its delay (a negative one starts it mid-cycle), as its keyframes have it whatever its
-     direction (one that runs backwards, reverse or alternate, held where it shows that point) or its own easing (a
-     script's);
+     direction (one that runs backwards, reverse or alternate, held where it shows that point), or, one made by a
+     script with an easing of its own or an iterationStart, where its progress crosses each point, and at its least and
+     most;
+   - 'second': each one that ends within a minute held a second into its time (at its end where it ends sooner, or
+     where the deal's rest ended it), the endless ones at their cycle's start;
    - 'end': one that runs for more than a minute at its end, the endless ones at their cycle's start.
    One the page itself paused is left where it is, the frame it holds. It returns how many it held at a first frame and
    how many points the cycle has (the most of any endless one), and the measures */
@@ -862,21 +917,65 @@ const HOLD = (point, mode) => `(() => { document.body.getBoundingClientRect(); c
         const fwd = (n) => t.direction === 'normal' || (t.direction === 'alternate' && n % 2 === 0) || (t.direction === 'alternate-reverse' && n % 2 === 1);
         let n = isFinite(d) && d > 0 ? Math.ceil(Math.max(0, -wait) / d) : 0;
         if (!fwd(n) && fwd(n + 1) && n + 1 < t.iterations) n++;
-        /* one with an easing of its own (made by a script; a CSS animation's is linear) draws a point of its keyframes
-           elsewhere in its time: the first time in the iteration its eased progress reaches the point (or, running
-           backwards, comes down to it) */
-        const find = () => { let lo = 0, hi = 1 - 1e-6;
-          for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; a.currentTime = wait + d * (n + mid); const v = a.effect.getComputedTiming().progress;
-            if (v !== null && (fwd(n) ? v >= at : v <= at)) hi = mid; else lo = mid; }
-          return hi; };
-        const q = t.easing && t.easing !== 'linear' ? find() : fwd(n) ? at : Math.min(1 - at, 1 - 1e-6);
+        /* one made by a script with an easing of its own or an iterationStart (a CSS animation has neither) draws a
+           point of its keyframes elsewhere in its time: its iteration is scanned (480 times) and held where its
+           progress first crosses each point, and where it is least and where most (an easing that overshoots) */
+        const scripted = !('animationName' in a) && !('transitionProperty' in a) && ((t.easing && t.easing !== 'linear') || t.iterationStart);
+        let q = fwd(n) ? at : Math.min(1 - at, 1 - 1e-6);
+        if (scripted && isFinite(d) && d > 0) {
+          const N = 480, ps = [];
+          for (let i = 0; i < N; i++) { a.currentTime = wait + d * (n + i / N); const v = a.effect.getComputedTiming().progress; ps.push(v === null ? NaN : v); }
+          const ok = ps.filter((v) => !isNaN(v));
+          const cross = (o) => { for (let i = 0; i < N; i++) if (Math.abs(ps[i] - o) < 1e-9 || (i && (ps[i - 1] - o) * (ps[i] - o) < 0)) return i / N; return null; };
+          const qs = [...new Set(list.map(cross).filter((x) => x !== null).concat(ok.length ? [ps.indexOf(Math.min(...ok)) / N, ps.indexOf(Math.max(...ok)) / N] : []))].sort((x, y) => x - y);
+          points = Math.max(points, qs.length);
+          q = mode === 'cycle' && qs.length ? qs[${point} % qs.length] : 0;
+        }
         hold(isFinite(d) && d > 0 ? wait + d * (n + q) : Math.max(0, wait));
       } else if (/^start/.test(mode)) {
         if (wait > 0 && /^(backwards|both)$/.test(t.fill) && (mode === 'start-short') === (wait <= 1000) && !(window.__tpRested && window.__tpRested.has(a))) { hold(0); held++; }
         else hold(wait + d * t.iterations);
-      } else a.finish();
+      } else if (mode === 'second') hold(window.__tpRested && window.__tpRested.has(a) ? wait + d * t.iterations : Math.min(1000, wait + d * t.iterations));
+      else a.finish();
     } catch (e) { failed.push((a.animationName || a.transitionProperty || 'an animation') + ': ' + e.message); } });
   return { failed, held, points, cards: ${CARDS}, on: ${ON}, broken: ${WORDS}, clipped: ${mode === 'start-short' ? CLIPPED_AT(0.9) : CLIPPED} }; })()`;
+/* a PNG as Playwright's screenshot gives it (8 bits a channel, RGB or RGBA, not interlaced): its pixels */
+function pngPixels(buf) {
+  let pos = 8, w = 0, h = 0, depth = 0, ctype = 0; const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), type = buf.toString('ascii', pos + 4, pos + 8), data = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); depth = data[8]; ctype = data[9]; }
+    else if (type === 'IDAT') idat.push(data);
+    else if (type === 'IEND') break;
+    pos += 12 + len;
+  }
+  const bpp = ctype === 6 ? 4 : ctype === 2 ? 3 : 0;
+  if (buf.toString('ascii', 12, 16) !== 'IHDR' || depth !== 8 || !bpp) throw new Error('a PNG this does not read (depth ' + depth + ', colour type ' + ctype + ')');
+  const raw = zlib.inflateSync(Buffer.concat(idat)), stride = w * bpp, out = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], r = y * (stride + 1) + 1, o = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? out[o + x - bpp] : 0, b = y ? out[o - stride + x] : 0, c = x >= bpp && y ? out[o - stride + x - bpp] : 0;
+      let v = raw[r + x];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      out[o + x] = v & 255;
+    }
+  }
+  return { w, h, bpp, data: out };
+}
+/* the contrast of what a box of the page is drawn with: the relative luminance (WCAG) of its darkest and its lightest
+   pixels (each past the 1 % at its end, for the edges a glyph is smoothed with), as a ratio */
+async function drawnContrast(page, q) {
+  const x = Math.max(0, Math.floor(q.l)), y = Math.max(0, Math.floor(q.t));
+  const img = pngPixels(await page.screenshot({ clip: { x, y, width: Math.max(1, Math.ceil(q.r) - x), height: Math.max(1, Math.ceil(q.b) - y) } }));
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = [];
+  for (let i = 0; i < img.data.length; i += img.bpp) L.push(0.2126 * lin(img.data[i]) + 0.7152 * lin(img.data[i + 1]) + 0.0722 * lin(img.data[i + 2]));
+  L.sort((m, n) => m - n);
+  const lo = L[Math.floor(L.length * 0.01)], hi = L[Math.max(0, Math.ceil(L.length * 0.99) - 1)];
+  return (hi + 0.05) / (lo + 0.05);
+}
 async function pairs(b) {
   fs.mkdirSync(SHOTS, { recursive: true });
   for (const [w, h] of U6SIZES) {
@@ -885,21 +984,23 @@ async function pairs(b) {
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
     /* the cards are measured as a child who asked for less motion sees them (reduced motion: no animation, no
-       transition), 150 ms after the deal; then as one who did not sees them held (HOLD), dealt again with motion on:
-       every animation that ends at its end, each endless one (his bob, the stars' twinkle, his blink) at each point of
-       its cycle, where an animation waits through a delay showing its first frame, that frame, and one longer than a
-       minute at its end: so an end frame an animation keeps (fill forwards), a frame of a cycle and a first frame held
-       through a delay are measured too, at the same bars, but for a first frame held through a wait of a second or
-       less, which may be drawn faint (a card waiting to come in: a missed pair turns back after a second, so that a
-       word faint through a longer wait would not be seen at all on a miss). Not the frames in the middle of an
-       animation that ends, which pass: the one game that leaves exactly two cards face up and none matched, purahéi
-       alone (its picture and its word), is a miss to the board (Pairs.dc.html: two cards open), and Mborevi'i recoils
-       (380 ms, from a frame after the deal). His box goes past the screen's padded content box at the bottom, up to 4.5
-       px (4.4 to 4.5 in frames of 60 a second), more than a px past it from about 30 to 290 ms after the deal (about a
-       quarter of a second at most, and at a quarter of the phases of his 2.6 s bob never more than a px) and past it at
-       all for up to 370 ms of it; and on the left up to 10.7 px, inside the screen's 16 px of padding there, more than
-       a px past it from about 25 to 330 ms after the deal and past it all through the recoil. It never goes past the
-       screen's clip, its padding box (5.3 px inside it at its closest, on the left): nothing is cut off in play */
+       transition), 150 ms after the deal, each word card focused too, as a tap leaves it; then as one who did not sees
+       them held (HOLD), dealt again with motion on: every animation that ends at its end, each endless one (his bob,
+       the stars' twinkle, his blink) at each point of its cycle, where an animation waits through a delay showing its
+       first frame, that frame, what the turn started a second on, and one longer than a minute at its end: so an end
+       frame an animation keeps (fill forwards), a frame of a cycle, a first frame held through a delay and the word as
+       a missed pair leaves it are measured too, at the same bars, but for a first frame held through a wait of a second
+       or less, which may be drawn faint (a card waiting to come in: a missed pair turns back after a second, so that a
+       word faint through a longer wait would not be seen at all on a miss); and the pairs found, every card matched,
+       with motion and without. Not the other frames in the middle of an animation that ends, which pass: the one game
+       that leaves exactly two cards face up and none matched, purahéi alone (its picture and its word), is a miss to
+       the board (Pairs.dc.html: two cards open), and Mborevi'i recoils (380 ms, from a frame after the deal). His box
+       goes past the screen's padded content box at the bottom, up to 4.5 px (4.4 to 4.5 in frames of 60 a second), more
+       than a px past it from about 30 to 290 ms after the deal (about a quarter of a second at most, and at a quarter
+       of the phases of his 2.6 s bob never more than a px) and past it at all for up to 370 ms of it; and on the left
+       up to 10.7 px, inside the screen's 16 px of padding there, more than a px past it from about 25 to 330 ms after
+       the deal and past it all through the recoil. It never goes past the screen's clip, its padding box (5.3 px inside
+       it at its closest, on the left): nothing is cut off in play */
     await p.emulateMedia({ reducedMotion: 'reduce' });
     const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
@@ -935,21 +1036,24 @@ async function pairs(b) {
       /* a measure's problems: each word past its card, drawn under 12 px or not whole (unless it may be faint), the
          cards not this game's words (not those of a deck the board kept or dealt itself), a card on another, a word
          broken, anything clipped */
-      const told = (x, faint) => {
+      /* the contrast of a word whose colours alone do not give it (CARDS' «needs»), read from its pixels while its
+         frame is held */
+      const pixels = async (x) => { for (const c of x.cards || []) if (c.needs && c.at) c.contrast = Math.round(await drawnContrast(p, c.at) * 10) / 10; };
+      const told = (x, faint, one) => {
         const out = x.failed ? x.failed.map((f) => 'not ended: ' + f) : [];
         x.cards.forEach((c) => {
           if (c.err) { out.push('«' + c.t + '» ' + c.err); return; }
           if (faint && c.alpha <= 0.02) return;
           if (c.past > 0.5) out.push('«' + c.t + '» past its card by ' + c.past + ' px');
           if (c.drawn < 12) out.push('«' + c.t + '» drawn at ' + c.drawn + ' px' + (c.drawn !== c.px ? ' (its font ' + c.px + ' px)' : '') + ', under 12');
-          if (c.mirrored) out.push('«' + c.t + '» drawn mirrored'); else if (Math.abs(c.turned) > 5) out.push('«' + c.t + '» drawn turned ' + c.turned + '°');
+          if (c.mirrored) out.push('«' + c.t + '» drawn mirrored'); else if (c.along) out.push('«' + c.t + '» drawn ' + c.along); else if (Math.abs(c.turned) > 5) out.push('«' + c.t + '» drawn turned ' + c.turned + '°');
           if (c.covered) out.push('«' + c.t + '» covered by ' + c.covered);
           if (c.cut) out.push('«' + c.t + '» drawn through ' + c.cut);
           if (faint) return;
           if (c.alpha < 0.9) out.push('«' + c.t + '» drawn at ' + c.alpha + ' of its strength (its opacity and its ink\'s), under 0.9');
-          if (c.contrast < 3) out.push('«' + c.t + '» drawn at a contrast of ' + c.contrast + ' to its card, under 3');
+          if (c.contrast < 3) out.push('«' + c.t + '» drawn at a contrast of ' + c.contrast + ' to its card' + (c.needs ? ' (as its pixels are drawn: ' + c.needs + ')' : '') + ', under 3');
           if (c.blur > 0.5) out.push('«' + c.t + '» drawn blurred (' + c.blur + ' px)'); });
-        if (x.cards.map((c) => c.t).sort().join('|') !== game.slice().sort().join('|')) out.push('game ' + (k + 1) + ': the word cards face up are «' + x.cards.map((c) => c.t).join(', ') + '», not «' + game.join(', ') + '»');
+        if (!one && x.cards.map((c) => c.t).sort().join('|') !== game.slice().sort().join('|')) out.push('game ' + (k + 1) + ': the word cards face up are «' + x.cards.map((c) => c.t).join(', ') + '», not «' + game.join(', ') + '»');
         x.on.forEach((y) => out.push('card on a card: ' + y));
         x.broken.forEach((y) => out.push('word broken: ' + y));
         x.clipped.forEach((y) => out.push('clipped: ' + y));
@@ -959,7 +1063,19 @@ async function pairs(b) {
       await p.screenshot({ path: SHOTS + `${w}x${h}-Pairs+words-${k + 1}.png` });
       shown += still.cards.length;
       still.cards.forEach((c) => { if (c.drawn > 0) drawn.push(c.drawn); });
+      await pixels(still);
       bad.push(...told(still));
+      /* each word card focused, as a tap leaves it (its :focus style), at rest */
+      const focusedSaid = new Set();
+      for (let i = 0; i < still.cards.length; i++) {
+        const f = await p.evaluate(`(() => { const btn = [...document.getElementById('frame').querySelectorAll('button[aria-label^="Palabra: "]')][${i}];
+          if (!btn) return { cards: [], on: [], broken: [], clipped: [] }; btn.focus({ preventScroll: true }); const w = btn.querySelector('div[lang=gn]');
+          return { cards: ${CARDS}.filter((y) => w && y.t === w.textContent.trim()), on: [], broken: [], clipped: ${CLIPPED} }; })()`);
+        await pixels(f);
+        told(f, false, true).forEach((y) => focusedSaid.add(y));
+      }
+      await p.evaluate(() => { const e = document.activeElement; if (e && e.blur) e.blur(); });
+      focusedSaid.forEach((y) => bad.push('focused: ' + y));
       /* and with motion, held (HOLD). The cards are dealt again with motion on, face down, then face up, each
          turning as a tap turns it, so that what a turn starts (its animation, a transition of a card's colours) is
          there to be held. Then first frames held through a delay, where there are any (a short wait's may be faint);
@@ -971,7 +1087,7 @@ async function pairs(b) {
          down started (a transition of a card's colours, an animation that ends within a minute) ended, but one the page
          itself paused, and not held at its start again. HOLD's list of what it holds starts again with each deal. A
          problem found at both is said once */
-      const first = new Map();
+      const first = new Map(), firstSaid = new Set(), second = new Map();
       for (const [rest, how] of [[false, 'turned as soon as it is dealt'], [true, 'turned once the deal is at rest']]) {
         await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; if (b) b.setState({ open: [], turns: {} }); })()`);
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -987,18 +1103,50 @@ async function pairs(b) {
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
         for (const [mode, faint, wait] of [['start-short', true, 'a second or less'], ['start-long', false, 'more than a second']]) {
           const x = await p.evaluate(HOLD(0, mode));
-          if (x.held) told(x, faint).forEach((y) => { const k = 'held at the first frame of a wait of ' + wait + ': ' + y;
+          await pixels(x);
+          if (x.held) told(x, faint).forEach((y) => { const k = 'held at the first frame of a wait of ' + wait + ': ' + y; firstSaid.add(y);
             if (!first.has(k)) first.set(k, []); if (first.get(k).indexOf(how) < 0) first.get(k).push(how); });
         }
+        /* a second after the turn, when a missed pair turns back (Pairs.dc.html: a second): what the turn started (and
+           the deal, dealt at once) held there, what the deal's rest ended at its end, so that a word that comes in for
+           longer (a fade of 3 s) is not whole when a child last sees it on a miss */
+        const x = await p.evaluate(HOLD(0, 'second'));
+        await pixels(x);
+        told(x).forEach((y) => { if (!second.has(y)) second.set(y, []); if (second.get(y).indexOf(how) < 0) second.get(y).push(how); });
       }
       first.forEach((hows, k) => bad.push('with motion, ' + hows.join(' and ') + ', ' + k));
-      const round0 = await p.evaluate(HOLD(0, 'cycle')), seen = {};
-      const rounds = [round0];
-      for (let j = 1; j < round0.points; j++) rounds.push(await p.evaluate(HOLD(j, 'cycle')));
-      rounds.forEach((x) => told(x).forEach((y) => { seen[y] = (seen[y] || 0) + 1; }));
+      /* each point held and read (its pixels too, where they are needed) before the next; a problem counted once a
+         point */
+      const seen = {}, round0 = await p.evaluate(HOLD(0, 'cycle'));
+      await pixels(round0);
+      new Set(told(round0)).forEach((y) => { seen[y] = 1; });
+      for (let j = 1; j < round0.points; j++) {
+        const x = await p.evaluate(HOLD(j, 'cycle'));
+        await pixels(x);
+        new Set(told(x)).forEach((y) => { seen[y] = (seen[y] || 0) + 1; });
+      }
       Object.keys(seen).forEach((y) => bad.push('with motion, its animations ended, the endless ones at ' + seen[y] + ' of the ' + round0.points + ' points of their cycle: ' + y));
-      told(await p.evaluate(HOLD(0, 'end'))).filter((y) => !(y in seen)).forEach((y) => bad.push('with motion, one that runs for more than a minute, at its end: ' + y));
+      const ended = await p.evaluate(HOLD(0, 'end'));
+      await pixels(ended);
+      told(ended).filter((y) => !(y in seen)).forEach((y) => bad.push('with motion, one that runs for more than a minute, at its end: ' + y));
+      /* what is wrong a second after the turn and at no first frame or point of the cycle */
+      second.forEach((hows, y) => { if (!firstSaid.has(y) && !(y in seen)) bad.push('with motion, ' + hows.join(' and ') + ', a second after the turn: ' + y); });
+      /* the pairs found, as at the game's end: every card matched (each word card «Par encontrado: …»), with motion
+         (the first frames of what the match starts, through a delay, then its end), then at rest */
+      await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; if (!b || !b.deckVal) return; b.setState({ open: [], matched: [...Array(b.deckVal.cards.length).keys()] }); })()`);
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
+      for (const [mode, faint, wait] of [['start-short', true, 'a second or less'], ['start-long', false, 'more than a second']]) {
+        const x = await p.evaluate(HOLD(0, mode));
+        await pixels(x);
+        if (x.held) told(x, faint).forEach((y) => bad.push('with motion, the pairs found, held at the first frame of a wait of ' + wait + ': ' + y));
+      }
+      const found = await p.evaluate(HOLD(0, 'end'));
+      await pixels(found);
+      told(found).forEach((y) => bad.push('with motion, the pairs found, what the match starts ended: ' + y));
       await p.emulateMedia({ reducedMotion: 'reduce' });
+      const foundStill = await p.evaluate(`(() => ({ cards: ${CARDS}, on: ${ON}, broken: ${WORDS}, clipped: ${CLIPPED} }))()`);
+      await pixels(foundStill);
+      told(foundStill).forEach((y) => bad.push('the pairs found: ' + y));
       if (process.env.PAIRS_ALL) console.log(`${w}x${h} the pairs game's word cards, game ${k + 1}: ` + still.cards.map((c) => c.t + ' ' + c.drawn + (c.drawn !== c.px ? ' (font ' + c.px + ')' : '') + (c.alpha !== 1 ? ' opacity ' + c.alpha : '') + ' contrast ' + c.contrast + (c.past ? ' (past ' + c.past + ')' : '')).join(', '));
     }
     problems += bad.length + errors.length;
