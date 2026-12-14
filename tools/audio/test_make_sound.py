@@ -1391,10 +1391,14 @@ class Review(unittest.TestCase):
         ledger = read_json(review.ledger_of(self.page))
         rp = os.path.join(self.tmp, 'report.json')
         write(rp, json.dumps([self.run_entry('w:apyka', 'NEW', heard='apyka')], ensure_ascii=False))
-        for page, said in (('null', 'not a list of entries (its JSON is null)'), ('{}', 'not a list of entries (its JSON is an object)'),
-                           ('"x"', 'not a list of entries (its JSON is a string)'), ('[1]', 'its entry 0 is not an entry of the page'),
-                           ('[{"key": "w:apyka", "id": "c1", "b64": "A"}]', 'its entry 0 is not an entry of the page'),
-                           ('not json', 'not JSON (')):
+        good = {'key': 'w:apyka', 'id': 'c1', 'b64': 'A', 'status': 'app'}
+        entries = [json.dumps([{k: v for k, v in good.items() if k != gone}]) for gone in good]
+        entries += [json.dumps([dict(good, **{k: 1})]) for k in good] + [json.dumps([good, None])]
+        for page, said in ([('null', 'not a list of entries (its JSON is null)'), ('{}', 'not a list of entries (its JSON is an object)'),
+                            ('"x"', 'not a list of entries (its JSON is a string)'), ('[1]', 'its entry 0 is not an entry of the page'),
+                            ('not json', 'not JSON that can be read ('), ('', 'not JSON that can be read ('),
+                            ('[' * 100000 + ']' * 100000, 'not JSON that can be read (')]
+                           + [(e, 'is not an entry of the page') for e in entries]):
             for tool in (MERGE, BUILD):
                 for more in ([], ['--record-page']):
                     write(self.page, page)
@@ -1407,16 +1411,18 @@ class Review(unittest.TestCase):
                         self.assertEqual(fh.read(), page)
                     self.assertEqual(read_json(review.ledger_of(self.page)), ledger)
         write(self.page, json.dumps(self.before, ensure_ascii=False))
-        for bad_ledger, said in (('not json', 'not JSON ('), ('[]', 'not a ledger'), ('{"c1": 1}', 'not a ledger')):
+        for bad_ledger, said in (('not json', 'not JSON that can be read ('), ('[]', 'not a ledger'), ('{"c1": 1}', 'not a ledger'),
+                                 ('{"c1": {"a": 1}}', 'not a ledger'), ('{' * 100000 + '}' * 100000, 'not JSON that can be read (')):
             write(review.ledger_of(self.page), bad_ledger)
             for tool in (MERGE, BUILD):
-                out = subprocess.run([sys.executable, tool, rp, self.inv, self.page], capture_output=True, text=True)
-                self.assertNotEqual(out.returncode, 0, (bad_ledger, tool))
-                self.assertIn(said, out.stderr)
-                self.assertNotIn('Traceback', out.stderr)
-                self.assertEqual(read_json(self.page), self.before)
-                with open(review.ledger_of(self.page), encoding='utf-8') as fh:
-                    self.assertEqual(fh.read(), bad_ledger)
+                for more in ([], ['--record-page']):
+                    out = subprocess.run([sys.executable, tool, rp, self.inv, self.page, *more], capture_output=True, text=True)
+                    self.assertNotEqual(out.returncode, 0, (bad_ledger[:20], tool))
+                    self.assertIn(said, out.stderr)
+                    self.assertNotIn('Traceback', out.stderr)
+                    self.assertEqual(read_json(self.page), self.before)
+                    with open(review.ledger_of(self.page), encoding='utf-8') as fh:
+                        self.assertEqual(fh.read(), bad_ledger)
 
 
 class Build(unittest.TestCase):
@@ -1646,6 +1652,29 @@ class Marks(unittest.TestCase):
                               self.page, '--inventory', self.inv, *args], capture_output=True, text=True)
         self.assertEqual(out.returncode, code, out.stdout + out.stderr)
         return out.stdout
+
+    def test_a_page_that_is_not_one_or_not_there_is_refused(self):
+        # dry or --apply, marks.py writes nothing over a page that is not one (review.read_page) or none at all: the
+        # sound files, the index and the page stay as they were
+        self.mark('w:che tĩ', 'ok')
+        files = self.files()
+        for page in ('null', '{}', '[1]', 'not json', json.dumps([{'key': 'w:che tĩ', 'id': 'c1', 'status': 'held'}]),
+                     json.dumps([dict(self.before[0], id=None)] + self.before[1:])):
+            for more in ([], ['--apply']):
+                write(self.page, page)
+                out = subprocess.run([sys.executable, os.path.join(self.tmp, 'tools', 'audio', 'marks.py'), self.marks, '--page', self.page,
+                                      '--inventory', self.inv, *more], capture_output=True, text=True)
+                self.assertNotEqual(out.returncode, 0, page[:40])
+                self.assertIn('nothing written', out.stderr)
+                self.assertNotIn('Traceback', out.stderr)
+                self.assertEqual(read(self.page), page)
+                self.assertEqual(self.files(), files)
+                self.assertEqual(self.voiced(), self.voiced0)
+        os.remove(self.page)
+        out = subprocess.run([sys.executable, os.path.join(self.tmp, 'tools', 'audio', 'marks.py'), self.marks, '--page', self.page,
+                              '--inventory', self.inv, '--apply'], capture_output=True, text=True)
+        self.assertIn('not there; nothing written', out.stderr)
+        self.assertFalse(os.path.exists(self.page))
 
     def test_one_file_holding_every_mark_as_the_page_exports_them(self):
         # a JSON array of the documents as the database lists them ({id, data: {verdict, note, grade, key, text, at}})

@@ -90,31 +90,32 @@ def ledger_of(page):
 
 
 def read_ledger(page):
-    """{id: audio} of the ids the page has had (the ledger beside it; {} when it has none yet); one that is not JSON,
-    or not a map of ids to audios, is refused, nothing written"""
+    """{id: audio} of the ids the page has had (the ledger beside it; {} when it has none yet); one that is not JSON
+    (or nested deeper than Python reads), or not a map of ids to audios, is refused, nothing written"""
     path = ledger_of(page)
     if not os.path.exists(path):
         return {}
     try:
         with open(path, encoding='utf-8') as fh:
             ledger = json.load(fh)
-    except ValueError as e:
-        sys.exit(f'{path}: not JSON ({e}); nothing written')
+    except (ValueError, RecursionError) as e:
+        sys.exit(f'{path}: not JSON that can be read ({e}); nothing written')
     if not isinstance(ledger, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in ledger.items()):
         sys.exit(f'{path}: not a ledger ({{id: audio}}, each a string); nothing written')
     return ledger
 
 
 def read_page(path):
-    """the entries of a page (voces/clips.json; [] when it is not there); one that is not JSON, not a list, or with an
-    entry that is not one (its key, id, audio and status, each a string), is refused, nothing written"""
+    """the entries of a page (voces/clips.json; [] when it is not there); one that is not JSON (or nested deeper than
+    Python reads), not a list, or with an entry that is not one (its key, id, audio and status, each a string), is
+    refused, nothing written"""
     if not os.path.exists(path):
         return []
     try:
         with open(path, encoding='utf-8') as fh:
             clips = json.load(fh)
-    except ValueError as e:
-        sys.exit(f'{path}: not JSON ({e}); nothing written')
+    except (ValueError, RecursionError) as e:
+        sys.exit(f'{path}: not JSON that can be read ({e}); nothing written')
     if not isinstance(clips, list):
         what = {type(None): 'null', dict: 'an object', str: 'a string', bool: 'true or false'}.get(type(clips), 'a number')
         sys.exit(f'{path}: not a list of entries (its JSON is {what}); nothing written')

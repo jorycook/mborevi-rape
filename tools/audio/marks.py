@@ -25,12 +25,13 @@
 #     none.
 # A note is shown with its mark. It runs dry: it says what it would do. With --apply it writes the sound files, the
 # index and the page; with --check it fails (exit code 1) when a mark is still to be applied.
-# Usage: python3 tools/audio/marks.py MARKS_DIR|MARKS.json [--page voces/clips.json] [--inventory inventory.json] [--apply|--check]
+# Usage: python3 tools/audio/marks.py MARKS_DIR|MARKS.json [--page voces/clips.json] [--inventory inventory.json]
+#        [--apply|--check]
 import argparse, glob, io, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from review import base  # noqa: E402  (the key an alternate is of)
+from review import base, read_page  # noqa: E402  (the key an alternate is of; the page, held to be one)
 
 PROJECT = os.path.join(HERE, '..', '..', 'project')
 LINE = re.compile(r'^  c\[(".*?")\] = \{ b: "(.*)", ms: \d+, kind: "synthetic" \};$', re.M)
@@ -116,8 +117,10 @@ def main():
     if a.apply and a.check:
         ap.error('--check writes nothing: use it without --apply')
     marks = read_marks(a.marks)
-    with open(a.page, encoding='utf-8') as fh:
-        page = json.load(fh)
+    # the page is there and is one (review.read_page: else refused, nothing written), since --apply writes it again
+    if not os.path.exists(a.page):
+        sys.exit(f'{a.page}: not there; nothing written')
+    page = read_page(a.page)
     if a.inventory:
         with open(a.inventory, encoding='utf-8') as fh:
             asked = json.load(fh)
