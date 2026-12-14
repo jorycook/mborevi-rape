@@ -892,24 +892,33 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   where Mborevi'i waits by the big star) must be the one a fresh measure gives. Then the sky's sheet of units of every
   grade with nights, every unit lit, in those three windows: no unit's name broken, each at 12 px or more. Then the
   pairs game's word cards, in those three windows: every word of every night that has the game on some track (43 of
-  them), face up three to a game on a reader's night, none broken, none past its card, each drawn at 12 px or more (its
-  font size as the transforms it is drawn through scale it, so that a word an animation's frame shrinks counts at the
-  size it is drawn) and whole (opacity 0.9 or more), no card on another, and nothing clipped (past the screen's clip on
-  any side, or past its padded content box at the bottom), measured as a child who asked for less motion sees the
-  game, and as one who did not sees it held: every animation that ends at its end (an end frame it keeps), each
-  endless one at four points of its cycle, and a first frame an animation holds through a delay (which may be drawn
-  faint: a card waiting to come in). Not the frames in the middle of an animation that ends: in the one game that
-  leaves exactly two cards face up and none matched, purahéi alone, Mborevi'i recoils at the miss, and his box goes up
-  to 4.5 px past the screen's padded content box at the bottom and 10.7 px past it on the left (inside the 16 px of
-  padding there), more than a px past it for about a quarter of a second at most and past it at all for up to
-  370 ms of the 380 ms recoil, as the phase of his bob falls, but never past the screen's clip (5.3 px inside it at its
-  closest): nothing is cut off in play. On every board and screen it visits it also looks for a word broken inside a
-  line (a run of letters, with ' or ’ inside it, whose boxes, as a Range gives them, lie on two lines: «Mymbakué / ra»).
-  It exits with code 1 when it finds anything clipped, a tap area under 64 px, a star on a line, a line covered, a word
-  broken, text too small, a line on too many rows, «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a
-  control, a title on two lines or under 18 px, the title's ring drawn under him or a tap there not reaching him, a
-  header's measure kept stale as a font comes in, a word card's word past its card, under 12 px or drawn faint, a card
-  on another, a game's cards face up not its words, a screen or an end card it cannot reach, or an error the page throws
+  them), face up three to a game on a reader's night, none broken, none past its card, each drawn at 12 px or more (the
+  least font size of it, its first letter and its first line, as the transforms it is drawn through scale it, so that a
+  word an animation's frame shrinks counts at the size it is drawn), whole (opacity and ink, 0.9 or more), at a contrast
+  of 3 or more to its card (WCAG's bar for large text), neither mirrored nor turned (by more than 5°), blurred, cut by a
+  clip-path or a mask, nor covered at its middle by anything drawn over it, no card on another, and nothing clipped
+  (past the screen's clip on any side, or past its padded content box at the bottom), measured as a child who asked for
+  less motion sees the game, and as one who did not sees it held: dealt with motion on and turned face up twice, at once
+  and again once the deal is at rest (so that what a deal and a turn start, their animations and the transitions of a
+  card's colours, are there to hold), every animation that ends at its end (an end frame it keeps), each endless one at
+  each point of its cycle (eight, and each of its keyframes, its delay counted, a negative one too, whichever way it
+  runs), a first frame an animation holds through a delay (which may be drawn faint through a wait of a second or less,
+  a card waiting to come in: a missed pair turns back after a second, so that a word faint through a longer wait would
+  not be seen at all on a miss), and one longer than a minute at its end. Not measured: the frames in the middle of an
+  animation that ends, perspective, and a box drawn over a word that lets taps through (pointer-events none), which the
+  page's hit test does not see. In the one game that leaves exactly two cards face up and none matched, purahéi alone,
+  Mborevi'i recoils at the miss (380 ms), and his box goes up to 4.5 px past the screen's padded content box at the
+  bottom, more than a px past it for about a quarter of a second at most and past it at all for up to 370 ms of the
+  recoil, as the phase of his bob falls, and up to 10.7 px past it on the left (inside the 16 px of padding there), more
+  than a px past it for about 0.3 s and past it all through the recoil, but never past the screen's clip (5.3 px inside
+  it at its closest): nothing is cut off in play. On every board and screen it visits it also looks for a word broken
+  inside a line (a run of letters, with ' or ’ inside it, whose boxes, as a Range gives them, lie on two lines:
+  «Mymbakué / ra»). It exits with code 1 when it finds anything clipped, a tap area under 64 px, a star on a line, a
+  line covered, a word broken, text too small, a line on too many rows, «Ehendu raẽ» live during a round, a header on
+  Mborevi'i, a star or a control, a title on two lines or under 18 px, the title's ring drawn under him or a tap there
+  not reaching him, a header's measure kept stale as a font comes in, a word card's word past its card, under 12 px,
+  faint, low in contrast, mirrored, turned, blurred, cut or covered, a card on another, a game's cards face up not its
+  words, a screen or an end card it cannot reach, or an error the page throws
   in those last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs only that pass: unit 6's screens, the big
   stars' end cards, the path's headers, or the sky's sheets of units and the pairs game's word cards. CI runs `--words`
   and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with
