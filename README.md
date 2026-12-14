@@ -910,42 +910,58 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   least font size of it, its first letter and its first line, as the transforms it is drawn through scale it, so that a
   word an animation's frame shrinks counts at the size it is drawn: in 3D where a box keeps its children's 3D,
   `preserve-3d` with nothing that draws it flat, and not drawn at all through a transform that cannot be inverted, such
-  as a scale of 0 on any axis), whole (opacity and ink, 0.9 or more), at a contrast of 3 or more to its card (WCAG's bar
-  for large text; read from its pixels where its colours alone do not give it: a filter that changes colours, a blend
-  mode, a background image on the card or inside it, or its letters drawn with their background or a shadow), neither
-  mirrored nor turned (by more than 5°, written down the card, or turned along an offset path), blurred, cut by a
-  clip-path or a mask, nor covered (what the page's hit test finds at the middle of each of its lines must be the word
-  or inside it, not its own card's face, a box inside the card or one over it), no card on another, and nothing clipped
-  (past the screen's clip on any side, or past its padded content box at the bottom), measured as a child who asked for
-  less motion sees the game (each word card focused too, as a tap leaves it, and the pairs found, every card matched),
-  and as one who did not sees it held: dealt with motion on and turned face up twice, at once and again once the deal is
-  at rest, what ends within a minute ended (so that what a deal and a turn start, their animations and the transitions
-  of a card's colours, are there to hold), every animation that ends at its end (an end frame it keeps), each endless
-  one at each point of its cycle (eight, and each of its keyframes, its delay counted, a negative one too, whichever way
-  it runs; one a script made with an easing of its own or an iterationStart, where its progress crosses each point, and
-  at its least and most), a first frame an animation holds through a delay (which may be drawn faint through a wait of a
-  second or less, a card waiting to come in: a missed pair turns back after a second, so that a word faint through a
-  longer wait would not be seen at all on a miss), what the turn started a second on (so that a word that comes in more
-  slowly, not whole when a missed pair turns back, counts), one longer than a minute at its end, and the pairs found as
-  the match leaves them. Not measured: the frames in the middle of an animation that ends but the one a second after the
-  turn, perspective, a word's own `::before` and `::after` (the hit test finds the word there), what a tap itself draws
-  (`:active`, `:hover`, a class it adds: the cards are turned through the board's state), and a box drawn over a word
-  that lets taps through (pointer-events none), which the page's hit test does not see. In the one game that leaves
-  exactly two cards face up and none matched, purahéi alone, Mborevi'i recoils at the miss (380 ms), and his box goes up
-  to 4.5 px past the screen's padded content box at the bottom, more than a px past it for about a quarter of a second
-  at most and past it at all for up to 370 ms of the recoil, as the phase of his bob falls, and up to 10.7 px past it on
-  the left (inside the 16 px of padding there), more than a px past it for about 0.3 s and past it all through the
-  recoil, but never past the screen's clip (5.3 px inside it at its closest): nothing is cut off in play. On every board
-  and screen it visits it also looks for a word broken inside a line (a run of letters, with ' or ’ inside it, whose
-  boxes, as a Range gives them, lie on two lines: «Mymbakué / ra»). It exits with code 1 when it finds anything clipped,
-  a tap area under 64 px, a star on a line, a line covered, a word broken, text too small, a line on too many rows,
-  «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a control, a title on two lines or under 18 px, the
-  title's ring drawn under him or a tap there not reaching him, a header's measure kept stale as a font comes in, a word
-  card's word not drawn, past its card, under 12 px, faint, low in contrast, mirrored, turned, blurred, cut or covered,
-  a card on another, a game's cards face up not its words, an animation it cannot hold, a screen or an end card it
-  cannot reach, or an error the page throws in those last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs
-  only that pass: unit 6's screens, the big stars' end cards, the path's headers, or the sky's sheets of units and the
-  pairs game's word cards. CI runs `--words` and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full`
+  as a scale of 0 on any axis), whole (opacity and ink, 0.9 or more; the ink's alpha left out only where its fill is
+  clear and its letters are drawn otherwise, with their background, a shadow or a stroke), at a contrast of 3 or more to
+  its card (WCAG's bar for large text; read from its pixels where its colours alone do not give it, its ink, where the
+  word drawn and the word hidden differ, against what is behind it: a filter that changes colours, a backdrop filter, a
+  blend mode, a background image on the card or inside it, a face that lets what is behind it through, what its card
+  draws itself, its `::before` or `::after`, its letters drawn with their background, a shadow or a stroke, or a box
+  drawn over it; and then shown, its ink at least six tenths of the pixels its letters cover drawn plain, in black and
+  in white, and four tenths in each eighth of it across, so that a part of it drawn in the colour behind it counts),
+  neither mirrored nor turned (by more than 5°, written down the card, or turned along an offset path, a `path()`'s way
+  read where the word is on it), blurred, cut by a clip-path or a mask (one that leaves its letters as they are drawn
+  without it, as rounded corners do, is not counted), nor covered (what the page's hit test finds at the middle of each
+  of its lines must be the word or inside it, the word made to take taps while it is asked: not its own card's face, a
+  box inside the card or one over it, unless the word shows through it, three quarters of its ink or more, as its pixels
+  with that box and without it say), no card on another, and nothing clipped (past the screen's clip on any side, or
+  past its padded content box at the bottom), measured as a child who asked for less motion sees the game (each word
+  card focused too, as a tap leaves it and as the keyboard does, every card measured then, and the pairs found, every
+  card matched), and as one who did not sees it held: dealt with motion on and turned face up twice, at once and again
+  once the deal is at rest, what ends within a minute ended (so that what a deal and a turn start, their animations and
+  the transitions of a card's colours, are there to hold), every animation that ends at its end (an end frame it keeps),
+  each endless one at each point of its cycle (eight, and each of its keyframes, its delay counted, a negative one too,
+  whichever way it runs; one a script made with an easing of its own or an iterationStart, where its progress crosses
+  each point, and at its least and most, its way back too where it alternates), a first frame an animation holds through
+  a delay (which may be drawn faint through a wait of a second or less, a card waiting to come in: a missed pair turns
+  back after a second, so that a word faint through a longer wait would not be seen at all on a miss), the frame a
+  second after the turn, on the page's clock (so that a word that comes in more slowly, not whole when a missed pair
+  turns back, counts, and what began before the turn is held where it is then, while what the turn starts, a frame or
+  two after it, counts from it), one longer than a minute at its end, and what a card focused (both ways) and the pairs
+  found start, held the same way (its first frames through a delay, each point of an endless one's cycle, its end).
+  Before each window's games it reads two words of known colours on fixture cards of its own, one drawn by its fill and
+  one by a shadow alone, each within a tenth of the contrast their colours give, nine tenths of their letters' pixels or
+  more shown, so that every run, CI's too, reads pixels, which none of the app's words needs. Not measured: the frames
+  in the middle of an animation that ends but the one a second after the turn, perspective, a word's own `::before` and
+  `::after` (the hit test finds the word there), a box of the card's own drawn under the word in its colour where
+  nothing else calls for its pixels, a shadow that doubles the word in a near colour (each copy of its letters
+  contrasts), what a tap itself draws (`:active`, `:hover`, a class it adds: the cards are turned through the board's
+  state), and a box drawn over a word that lets taps through (pointer-events none), which the page's hit test does not
+  see. In the one game that leaves exactly two cards face up and none matched, purahéi alone, Mborevi'i recoils at the
+  miss (380 ms), and his box goes up to 4.5 px past the screen's padded content box at the bottom, more than a px past
+  it for about a quarter of a second at most and past it at all for up to 370 ms of the recoil, as the phase of his bob
+  falls, and up to 10.7 px past it on the left (inside the 16 px of padding there), more than a px past it for about 0.3
+  s and past it all through the recoil, but never past the screen's clip (5.3 px inside it at its closest): nothing is
+  cut off in play. On every board and screen it visits it also looks for a word broken inside a line (a run of letters,
+  with ' or ’ inside it, whose boxes, as a Range gives them, lie on two lines: «Mymbakué / ra»). It exits with code 1
+  when it finds anything clipped, a tap area under 64 px, a star on a line, a line covered, a word broken, text too
+  small, a line on too many rows, «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a control, a title
+  on two lines or under 18 px, the title's ring drawn under him or a tap there not reaching him, a header's measure kept
+  stale as a font comes in, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not
+  shown, mirrored, turned, blurred, cut or covered, a card on another, a game's cards face up not its words, an
+  animation it cannot hold, its pixel reader reading its fixture cards wrong, a screen or an end card it cannot reach,
+  or an error the page throws in those last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs only that
+  pass: unit 6's screens, the big stars' end cards, the path's headers, or the sky's sheets of units and the pairs
+  game's word cards. CI runs `--words` and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full`
   launches its Chromium with `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the
   run, with exit code 2). Where fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner
   lays text out as `medium` or `full` do here (headless Chromium hints in full unless told otherwise; the colour fringes
