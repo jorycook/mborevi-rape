@@ -934,8 +934,9 @@ const ON = `(() => {
      script with an easing of its own or an iterationStart, where its progress crosses each point, and at its least and
      most;
    - 'second': each one that ends within a minute held where it is a second after the turn (one that began with it,
-     up to 50 ms after it, or whose start is not known, a second into its time; one that began before it further on;
-     at its end where it ends sooner, or where the deal's rest ended it), the endless ones at their cycle's start;
+     by the third frame after it, or whose start is not known, a second into its time; one that began before it
+     further on; at its end where it ends sooner, or where the deal's rest ended it), the endless ones at their cycle's
+     start;
    - 'end': one that runs for more than a minute at its end, the endless ones at their cycle's start.
    One the page itself paused is left where it is, the frame it holds. It returns how many it held at a first frame and
    how many points the cycle has (the most of any endless one), and the measures */
@@ -988,12 +989,14 @@ const HOLD = (point, mode) => `(() => { document.body.getBoundingClientRect(); c
         else hold(wait + d * t.iterations);
       } else if (mode === 'second') {
         /* a second after the turn on the document's clock: its own time then, as it runs (one that began before the
-           turn is further on, one that began later not as far). One that began up to 50 ms after it counts as begun
-           with it, a second into its time: an animation starts a frame or two after the change that makes it, as the
-           board's second starts with the tap, and which frame it is moves nothing; so does one whose start is not
-           known (held before it was seen running, as one the turn starts often is) */
-        const end = wait + d * t.iterations, s0 = starts.get(a), at = window.__tpTurnAt;
-        const late = s0 != null && at != null && !(s0 >= at && s0 <= at + 50) ? s0 - at : 0;
+           turn is further on, one that began later not as far). One that began by the third frame after it (frames
+           the page drew, however long they took) counts as begun with it, a second into its time: an animation
+           starts a frame or two after the change that makes it, as the board's second starts with the tap, and which
+           frame it is moves nothing; so does one whose start is not known (held before it was seen running, as one
+           the turn starts often is) */
+        const end = wait + d * t.iterations, s0 = starts.get(a), at = window.__tpTurnAt, fr = window.__tpTurnFrames || [];
+        const soon = fr.length ? fr[Math.min(2, fr.length - 1)] : at;
+        const late = s0 != null && at != null && !(s0 >= at && s0 <= soon + 1) ? s0 - at : 0;
         hold(window.__tpRested && window.__tpRested.has(a) ? end : Math.min(end, Math.max(0, (1000 - late) * (a.playbackRate || 1))));
       }
       else a.finish();
@@ -1314,7 +1317,9 @@ async function pairs(b) {
           if (rest) document.getAnimations().forEach((a) => { try { if ((a.playState !== 'paused' || mine.has(a)) && within(a)) { a.finish(); rested.add(a); } } catch (e) { /* one that cannot end */ } }); }, rest);
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
         await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; if (!b || !b.deckVal) return; const n = b.deckVal.cards.length, turns = {};
-          for (let i = 0; i < n; i++) turns[i] = 1; b.setState({ open: [...Array(n).keys()], turns }); window.__tpTurnAt = document.timeline.currentTime; })()`);
+          for (let i = 0; i < n; i++) turns[i] = 1; b.setState({ open: [...Array(n).keys()], turns }); window.__tpTurnAt = document.timeline.currentTime;
+          const fr = window.__tpTurnFrames = [], tick = () => { fr.push(document.timeline.currentTime); if (fr.length < 3) requestAnimationFrame(tick); };
+          requestAnimationFrame(tick); })()`);
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
         for (const [mode, faint, wait] of [['start-short', true, 'a second or less'], ['start-long', false, 'more than a second']]) {
           const x = await p.evaluate(HOLD(0, mode));
