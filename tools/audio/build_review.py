@@ -8,9 +8,11 @@
 # merge_review.py names it); a key the old page lacks gets its key's id unless the ids the page has had (the ledger
 # beside it, voces/ids.json) give it to another audio: then its audio's. The old page's other entries (its alternates,
 # keys the report lacks) are left out: merge_review.py, which keeps every entry, is the tool for a page that is there.
-# A page that is not there is built from the report alone, beside a ledger too: the ledger keeps the ids its entries
-# had, but none of a lost page's other entries comes back (git checkout or git restore gives the page back; beside a
-# ledger with ids, merge_review.py refuses to start a page again).
+# A page that is not there, or is empty, is built from the report alone, beside a ledger too: the ledger keeps the ids
+# its entries had, but none of a lost page's other entries comes back (git checkout or git restore gives the page back;
+# beside a ledger with ids, merge_review.py refuses to start a page again). A page or a ledger that is not one (not
+# JSON, not a list of entries each with its key, id, audio and status, not a map of ids to audios) is refused, nothing
+# written (review.read_page, review.read_ledger).
 # The ledger gets the ids of the page written; a page that gives an id another audio than it names is not written.
 # Nor is a page built over one the ledger does not hold (review.take_in): one whose ids it gives other audios, one with
 # ids it lacks, or one with no ledger beside it at all, even where there is no page yet (a ledger started from the page
@@ -20,7 +22,7 @@
 import argparse, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from review import broken, keep_ids, key_id, read_ledger, reconcile, take_in, write_ledger  # noqa: E402
+from review import broken, keep_ids, key_id, read_ledger, read_page, reconcile, take_in, write_ledger  # noqa: E402
 
 ap = argparse.ArgumentParser(description="Build the listening page from a run's report.")
 ap.add_argument('report')
@@ -47,10 +49,7 @@ for r in sorted(report, key=lambda r: ORDER.index(r['grade'])):
                 'es': item.get('es', ''), 'heard': r['heard'], 'cer': r['cer'],
                 'status': 'held' if r.get('excluded') else 'app', 'why': r.get('why', []), 'ms': r.get('ms', 0), 'b64': r['b64']})
 out.sort(key=lambda c: c['status'] != 'held')   # stable: the held clips first, each group in the lessons' order
-old = []
-if os.path.exists(path):
-    with open(path, encoding='utf-8') as fh:
-        old = json.load(fh)
+old = read_page(path)
 ledger = read_ledger(path)
 wrong = take_in(ledger, old, path, a.record_page)
 if wrong:

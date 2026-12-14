@@ -12,7 +12,9 @@
 # or one with no ledger beside it at all, even an empty page or none yet (a ledger started from the page alone would
 # not know the ids the pages before it gave), unless --record-page takes the lacking ids in, as the page gives them, or
 # starts the ledger (only for a page whose ids no page before it gave other audios). A page that is not there, or is
-# empty, beside a ledger with ids in it is lost (git gives it back), and is not started again.
+# empty, beside a ledger with ids in it is lost (git gives it back), and is not started again. A page or a ledger that
+# is not one (not JSON, not a list of entries each with its key, id, audio and status, not a map of ids to audios) is
+# refused, nothing written (review.read_page, review.read_ledger).
 # A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
 # segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the
@@ -30,7 +32,7 @@
 import argparse, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from review import base, broken, keep_ids, name_old, place, read_ledger, take_in, write_ledger  # noqa: E402
+from review import base, broken, keep_ids, name_old, place, read_ledger, read_page, take_in, write_ledger  # noqa: E402
 
 ap = argparse.ArgumentParser(description="Put a run's clips on the listening page.")
 ap.add_argument('report')
@@ -56,10 +58,7 @@ ledger = read_ledger(path)
 # a page that is not there yet is an empty one (take_in then refuses it with no ledger beside it, or --record-page
 # starts it); but beside a ledger with ids in it the page was there, and is lost, missing or emptied: a page started
 # again would hold only this run's clips
-clips = []
-if os.path.exists(path):
-    with open(path, encoding='utf-8') as fh:
-        clips = json.load(fh)
+clips = read_page(path)
 if ledger and not clips:
     ids = f'{len(ledger)} id is' if len(ledger) == 1 else f'{len(ledger)} ids are'
     gone = 'empty' if os.path.exists(path) else 'not there'

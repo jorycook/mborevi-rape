@@ -1384,6 +1384,40 @@ class Review(unittest.TestCase):
         self.assertIn('empty, and 1 id is in the ledger beside it', out.stderr)
         self.assertEqual(read_json(review.ledger_of(self.page)), one)
 
+    def test_a_page_or_a_ledger_that_is_not_one_is_refused(self):
+        # a page that is not JSON, not a list, or with an entry that is not one (its key, id, audio and status), and a
+        # ledger that is not JSON or not a map of ids to audios: refused by name, with --record-page or without, by
+        # merge_review.py and build_review.py alike, nothing written (no traceback)
+        ledger = read_json(review.ledger_of(self.page))
+        rp = os.path.join(self.tmp, 'report.json')
+        write(rp, json.dumps([self.run_entry('w:apyka', 'NEW', heard='apyka')], ensure_ascii=False))
+        for page, said in (('null', 'not a list of entries (its JSON is null)'), ('{}', 'not a list of entries (its JSON is an object)'),
+                           ('"x"', 'not a list of entries (its JSON is a string)'), ('[1]', 'its entry 0 is not an entry of the page'),
+                           ('[{"key": "w:apyka", "id": "c1", "b64": "A"}]', 'its entry 0 is not an entry of the page'),
+                           ('not json', 'not JSON (')):
+            for tool in (MERGE, BUILD):
+                for more in ([], ['--record-page']):
+                    write(self.page, page)
+                    out = subprocess.run([sys.executable, tool, rp, self.inv, self.page, *more], capture_output=True, text=True)
+                    self.assertNotEqual(out.returncode, 0, (page, tool))
+                    self.assertIn(said, out.stderr)
+                    self.assertIn('nothing written', out.stderr)
+                    self.assertNotIn('Traceback', out.stderr)
+                    with open(self.page, encoding='utf-8') as fh:
+                        self.assertEqual(fh.read(), page)
+                    self.assertEqual(read_json(review.ledger_of(self.page)), ledger)
+        write(self.page, json.dumps(self.before, ensure_ascii=False))
+        for bad_ledger, said in (('not json', 'not JSON ('), ('[]', 'not a ledger'), ('{"c1": 1}', 'not a ledger')):
+            write(review.ledger_of(self.page), bad_ledger)
+            for tool in (MERGE, BUILD):
+                out = subprocess.run([sys.executable, tool, rp, self.inv, self.page], capture_output=True, text=True)
+                self.assertNotEqual(out.returncode, 0, (bad_ledger, tool))
+                self.assertIn(said, out.stderr)
+                self.assertNotIn('Traceback', out.stderr)
+                self.assertEqual(read_json(self.page), self.before)
+                with open(review.ledger_of(self.page), encoding='utf-8') as fh:
+                    self.assertEqual(fh.read(), bad_ledger)
+
 
 class Build(unittest.TestCase):
     """build_review.py: a page built from a run's report; built again over the page that is there, its ids still name
