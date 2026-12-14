@@ -9,17 +9,29 @@
 # beside it, voces/ids.json) give it to another audio: then its audio's. The old page's other entries (its alternates,
 # keys the report lacks) are left out: merge_review.py, which keeps every entry, is the tool for a page that is there.
 # The ledger gets the ids of the page written; a page that gives an id another audio than it names is not written.
-# Usage: python3 build_review.py OUT_DIR/report.json inventory-es.json ../../voces/clips.json
-import json, os, sys
+# Nor is a page built over one the ledger does not hold (review.take_in): one whose ids it gives other audios, or one
+# with ids it lacks (no ledger beside it: one started from the page alone would not know the ids the pages before it
+# gave), unless --record-page takes the lacking ids in, as the page gives them, so that the ids of the entries the
+# build leaves out stay in it.
+# Usage: python3 build_review.py OUT_DIR/report.json inventory-es.json ../../voces/clips.json [--record-page]
+import argparse, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from review import broken, keep_ids, key_id, read_ledger, reconcile, write_ledger  # noqa: E402
+from review import broken, keep_ids, key_id, read_ledger, reconcile, take_in, write_ledger  # noqa: E402
 
-with open(sys.argv[1], encoding='utf-8') as fh:
+ap = argparse.ArgumentParser(description="Build the listening page from a run's report.")
+ap.add_argument('report')
+ap.add_argument('inventory')
+ap.add_argument('clips')
+ap.add_argument('--record-page', action='store_true', help="the ids of the page that is there that the ledger beside "
+                "it lacks (all, when it has none) go into it as the page gives them: only for a page whose ids no page "
+                "before it gave other audios")
+a = ap.parse_args()
+with open(a.report, encoding='utf-8') as fh:
     report = json.load(fh)
-with open(sys.argv[2], encoding='utf-8') as fh:
+with open(a.inventory, encoding='utf-8') as fh:
     inv = json.load(fh)
-path = sys.argv[3]
+path = a.clips
 gloss = {(x['grade'], x['key']): x for x in inv}
 ORDER = ['pre', 'g1', 'g2', 'ui']
 out, seen = [], {}
@@ -37,6 +49,9 @@ if os.path.exists(path):
     with open(path, encoding='utf-8') as fh:
         old = json.load(fh)
 ledger = read_ledger(path)
+wrong = take_in(ledger, old, path, a.record_page)
+if wrong:
+    sys.exit(wrong)
 out = reconcile(old, out, ledger)
 wrong = broken(ledger, out, path)
 if wrong:

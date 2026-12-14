@@ -10,7 +10,9 @@
    clip it replaced beside it as an alternate. A listener's mark is kept under an entry's id, and the marks decide what
    enters the app, so an id names one audio (tools/audio/review.py): no two entries share one, and every id of the page
    is in voces/ids.json, the ids the page has had, with the audio it holds (the first 10 hex digits of the SHA-1 of its
-   base64), so that no id a committed page gave one audio names another; the app's entry for a recorded clip that
+   base64); and voces/ids.json, read against git, has every id a page committed since the rule's first (b0458cd) gave,
+   with the first audio a page gave it (without that history, skipped, and said so), so that no id a committed page
+   gave one audio names another, nor goes from the ledger; the app's entry for a recorded clip that
    replaced another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it replaced
    keeps the id it had (recorded with it), and so any mark made on it. A held clip that entered the app on a listener's
    «Suena bien» (mark: its id) replaced none, keeps its id, and its entry says when it was approved
@@ -49,19 +51,28 @@
    the one the record names (a take heard exactly, key#nueva), which says after the gloss why it is not in the app, as
    its best take is: «no es firme», or «su margen es menor de +2»; and it is that best take: made as the record's «best»
    is, heard as it and as the word, and as long on the page as the record says, and the cut.py command its «again» gives
-   is the cut its «made» gives. Its best take's figures are its own: its smallest margin the least of the two it gives,
-   its first sign its transcript's, firm exactly when each of the four changes is heard as the word, and «why_not»
-   quotes it as «best» gives it and names each change it is heard otherwise under; each figure of «searched» (its takes,
-   its phrases' cuts, the sixth pass's, those past take 192, its own takes' cuts) and the count «why_not» gives are its
-   «counts», no part of which is more than its whole, and the forms «why_not» says were heard most are «heard_most»; and
-   «search» gives the sixth pass's figures and those past take 192 as the sums of its keys'. Of every entry, «first» is
-   the first sign of what it is heard as (takes.first_sign), its date the record's when the record has one, and «the
-   least under them» in its «firm» the least margin it gives under the four changes. The counts in unit 6's entries'
-   «role» are held by tests/test-roles.js. Fails (exit code 1) on any problem. */
+   is the cut its «made» gives, of the key's word. Its best take's figures are its own: its smallest margin the least of
+   the two it gives, its first sign its transcript's, firm exactly when each of the four changes is heard as the word,
+   and «why_not» quotes it as «best» gives it and names each change it is heard otherwise under; each figure of
+   «searched» (its takes, its phrases' cuts, the sixth pass's, those past take 192, its own takes' cuts) and the count
+   «why_not» gives are its «counts», no part of which is more than its whole, the routes of its sixth pass and of its
+   takes past 192 are those «searched» names, and the forms «why_not» says were heard most are «heard_most». Its takes
+   and cuts heard right («right», the largest smallest margin first) are as many as its «counts» give, each heard as the
+   word with its first sign, its smallest margin the least of its two, made at the rate it names, firm exactly when
+   each change is heard as the word, the first its best take, and as many past take 192 and of the sixth pass's routes
+   as those «counts» give; and what «why_not» and «searched» say of them is theirs: each change under which every one
+   is heard otherwise, and what each was heard as under it («each of the 22 … (21 as «ti», one as «i»)»), how many of
+   those of a rate are heard as the word under three of the four changes, the one phrase whose cuts had been heard
+   exactly. And «search» gives the sixth pass's figures and those past take 192 as the sums of its keys', names the
+   phrase and rate of each key's takes past 192, and says of tĩ's cuts what tĩ's «searched» says. Of every entry,
+   «first» is the first sign of what it is heard as (takes.first_sign), its date the record's when the record has one,
+   and «the least under them» in its «firm» the least margin it gives under the four changes. The counts in unit 6's
+   entries' «role» are held by tests/test-roles.js. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
 const zlib = require('zlib');
+const { execFileSync } = require('child_process');
 const problems = [];
 const bad = (what) => { if (problems.length < 200) problems.push(what); };
 
@@ -154,6 +165,40 @@ page.forEach((c) => {
   else if (sha(c.b64).slice(0, 10) !== ledger[c.id]) bad('voces/clips.json: ' + c.id + ' (' + c.key + ') holds the audio ' + sha(c.b64).slice(0, 10) + ', and voces/ids.json gives it ' + ledger[c.id] + ' (an id names one audio)');
 });
 const told = [];
+/* and the ledger held, from git, to the pages it records: every id a page committed since the rule (RULE, the first
+   page the rule built, 2026-12-03, and the commits that descend from it, parents before children) gave is in it with
+   the first audio a page gave it, so that a commit that changes the page and the ledger together can neither give an
+   id another audio nor drop one; without that history (an archive, or a shallow clone: CI checks out all of it),
+   skipped, and said so */
+const RULE = 'b0458cd96de915e8ccfbac5251ee3ccff9adb1e7';
+(() => {
+  const git = (args, input) => execFileSync('git', args, { encoding: 'utf8', input, maxBuffer: 512e6,
+    stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'] });
+  let commits;
+  try {
+    git(['merge-base', '--is-ancestor', RULE, 'HEAD']);
+    commits = [RULE].concat(git(['rev-list', '--topo-order', '--reverse', '--ancestry-path', RULE + '..HEAD']).split('\n').filter(Boolean));
+  } catch (e) {
+    console.log('(the git history from ' + RULE.slice(0, 7) + ' on is not here: voces/ids.json is not held to the pages committed since)');
+    return;
+  }
+  const blobs = git(['cat-file', '--batch-check'], commits.map((c) => c + ':voces/clips.json').join('\n') + '\n').split('\n');
+  const first = {}, read = new Set();
+  commits.forEach((c, i) => {
+    const m = /^([0-9a-f]{40}) blob \d+$/.exec(blobs[i] || '');
+    if (!m || read.has(m[1])) return;
+    read.add(m[1]);
+    let p;
+    try { p = JSON.parse(git(['cat-file', 'blob', m[1]])); } catch (e) { bad('voces/clips.json of ' + c.slice(0, 7) + ' cannot be read: ' + e.message); return; }
+    p.forEach((e) => { if (!Object.prototype.hasOwnProperty.call(first, e.id)) first[e.id] = { audio: sha(e.b64).slice(0, 10), at: c.slice(0, 7), key: e.key }; });
+  });
+  Object.keys(first).forEach((id) => {
+    const f = first[id];
+    if (!Object.prototype.hasOwnProperty.call(ledger, id)) bad('voces/ids.json lacks ' + id + ', which the page of ' + f.at + ' gave ' + f.key + ' with the audio ' + f.audio);
+    else if (ledger[id] !== f.audio) bad('voces/ids.json gives ' + id + ' the audio ' + ledger[id] + ', and the page of ' + f.at + ' gave it ' + f.audio + ' first (' + f.key + '): an id names the first audio a page gave it');
+  });
+  told.push('voces/ids.json held to ' + read.size + ' pages of ' + commits.length + ' commits since ' + RULE.slice(0, 7) + ' (' + Object.keys(first).length + ' ids)');
+})();
 /* the first sign of a transcript, as takes.first_sign gives it (the recognizer's first, which greedy decoding writes first) */
 const firstSign = (heard) => [...String(heard || '').normalize('NFC')][0];
 const N0 = (x) => (typeof x === 'number' ? x : 0);
@@ -401,6 +446,77 @@ RECORDS.forEach((R) => {
     if (!told2 || (told2[1] === 'none' ? 0 : told2[1] === 'one' ? 1 : +told2[1]) !== right) bad(at + ': its «why_not» says ' + (told2 ? '«' + told2[1] + '»' : 'nothing') + ' of its takes and cuts were heard exactly, and its «counts» ' + right);
     const each = /each of the (\d+) is heard otherwise under /.exec(String(s.why_not));
     if (each && +each[1] !== right) bad(at + ': its «why_not» says «each of the ' + each[1] + '», and ' + right + ' were heard exactly');
+    /* its takes and cuts heard right («right»), the largest smallest margin first: as many as its «counts» give, each
+       heard as the word with its first sign, its smallest margin the least of its two, its rate the one its «made»
+       names, firm exactly when each of the four changes is heard as the word (as many firm as its «counts» give), the
+       first its best take; those past take 192 and those of the sixth pass's routes as many as their «counts» give;
+       and what «why_not» and «searched» say of them is theirs: «each of the N is heard otherwise under C (n as «x», …)»
+       (and a change under which each is heard otherwise is named so), «k of the n heard right at that rate are heard as
+       the word under three of the four changes, k2 of the n2 at the phrase rate», «the one phrase whose cuts had been
+       heard exactly», «its one cut heard exactly (no other phrase gave one, at either rate)» */
+    const rl = s.right, MADE = /^cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \(rate ([\d.]+), seed \d+(?:, [^)]*)?\), from [\d.]+ ms$/;
+    if (!Array.isArray(rl) || rl.some((r) => !r || typeof r !== 'object' || typeof r.least !== 'number' || typeof r.heard !== 'string')) bad(at + ': no «right» (its takes and cuts heard right, each with its measures)');
+    else {
+      if (rl.length !== right) bad(at + ': «right» lists ' + rl.length + ' takes and cuts, and its «counts» ' + right + ' heard right');
+      const cuts = rl.map((r, j) => {
+        const w = at + ' right[' + j + ']', ch = r.changes_heard;
+        if (!asWord(r.heard, s.word) || r.first !== firstSign(r.heard)) bad(w + ': heard «' + r.heard + '», first sign «' + r.first + '»: not the word heard right');
+        if (typeof r.last !== 'number' || typeof r.pre !== 'number' || Math.abs(r.least - Math.min(r.last, r.pre)) > 0.005) bad(w + ': its smallest margin is ' + r.least + ', and the least of its two (' + r.last + ', ' + r.pre + ') is not');
+        if (j && r.least > rl[j - 1].least) bad(w + ': «right» is not in the order of its smallest margins, the largest first');
+        if (!ch || JSON.stringify(Object.keys(ch)) !== JSON.stringify(CHANGES)) bad(w + ': its «changes_heard» does not give what each of the four changes was heard as');
+        else if (CHANGES.every((c) => asWord(ch[c], s.word)) !== r.firm) bad(w + ': it is ' + (r.firm ? '' : 'not ') + 'firm, and under the four changes it is heard ' + CHANGES.map((c) => '«' + ch[c] + '»').join(', '));
+        const m = MADE.exec(String(r.made));
+        if (m && (m[3] === 'word') !== [0.7905, 0.85, 0.901].includes(+m[4])) bad(w + ': made at the ' + m[3] + ' rate, and its rate is ' + m[4]);
+        return m ? { take: +m[1], phrase: m[2], kind: m[3], r } : { take: 0, r };
+      });
+      if (rl.filter((r) => r.firm).length !== N(c.takes_firm) + N(c.cuts_firm) + N(c.own_cuts_firm)) bad(at + ': «right» has ' + rl.filter((r) => r.firm).length + ' firm, and its «counts» ' + (N(c.takes_firm) + N(c.cuts_firm) + N(c.own_cuts_firm)));
+      if (rl.length && b && (rl[0].made !== b.made || rl[0].heard !== b.heard || Math.abs(rl[0].least - b.least) > 0.005)) bad(at + ': its best take is not the first of «right» (' + rl[0].made + ')');
+      const on = (k) => ((c[k] && c[k].routes) || []).map((x) => x.join('|'));
+      const past = cuts.filter((x) => x.take > 192);
+      if (past.length !== N(c.deeper && c.deeper.cuts_heard_right)) bad(at + ': «right» has ' + past.length + ' past take 192, and its «counts» ' + N(c.deeper && c.deeper.cuts_heard_right));
+      past.forEach((x) => { if (!c.deeper || on('deeper').indexOf(x.phrase + '|' + x.kind) < 0 || x.take < c.deeper.takes_from || x.take > c.deeper.takes_to) bad(at + ': «right» has take ' + x.take + ' of «' + x.phrase + '» at the ' + x.kind + ' rate, which its «deeper» does not cover'); });
+      const sixth = cuts.filter((x) => x.take && x.take <= 192 && on('sixth').indexOf(x.phrase + '|' + x.kind) >= 0).length;
+      if (c.sixth && sixth !== N(c.sixth.cuts_heard_right)) bad(at + ': «right» has ' + sixth + ' of the sixth pass\'s routes, and its «counts» ' + N(c.sixth.cuts_heard_right));
+      const whyNot = String(s.why_not);
+      CHANGES.forEach((C) => {
+        const all = rl.length > 1 && rl.every((r) => r.changes_heard && !asWord(r.changes_heard[C], s.word));
+        const m = new RegExp('each of the \\d+ is heard otherwise under ' + C.replace(/[.]/g, '\\.') + '(?: \\(([^)]*)\\))?[;.]').exec(whyNot);
+        if (!!m !== all) bad(at + ': its «why_not» ' + (m ? 'says' : 'does not say') + ' each is heard otherwise under ' + C + ', and ' + (all ? 'each is' : 'not each is'));
+        if (m && all) {
+          const tally = {}, said = {};
+          rl.forEach((r) => { tally[r.changes_heard[C]] = (tally[r.changes_heard[C]] || 0) + 1; });
+          for (const t of String(m[1] || '').matchAll(/(one|\d+) as «([^»]*)»/g)) said[t[2]] = t[1] === 'one' ? 1 : +t[1];
+          const sorted = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]));
+          if (sorted(said) !== sorted(tally)) bad(at + ': its «why_not» says they are heard ' + (m[1] || 'nothing') + ' under ' + C + ', and they are heard ' + Object.keys(tally).map((h) => tally[h] + ' as «' + h + '»').join(', '));
+        }
+      });
+      const close = /\((one|\d+) of the (\d+) heard right at that rate are heard as the word under three of the four changes, (one|\d+) of the (\d+) at the phrase rate\)/.exec(text);
+      const phraseOf = c.deeper && c.deeper.routes && c.deeper.routes.length === 1 ? c.deeper.routes[0] : null;
+      if (close) {
+        const of = (kind) => cuts.filter((x) => x.take && x.take <= 192 && phraseOf && x.phrase === phraseOf[0] && x.kind === kind);
+        const three = (xs) => xs.filter((x) => x.r.changes_heard && CHANGES.filter((C) => asWord(x.r.changes_heard[C], s.word)).length === 3).length;
+        const want = [three(of('word')), of('word').length, three(of('phrase')), of('phrase').length];
+        const got = close.slice(1).map((n) => (n === 'one' ? 1 : +n));
+        if (!phraseOf || phraseOf[1] !== 'word' || JSON.stringify(got) !== JSON.stringify(want)) bad(at + ': its «searched» says «' + close[0] + '», and «right» gives ' + want.join(', ') + ' (of «' + (phraseOf && phraseOf[0]) + '»)');
+      }
+      if (/the one phrase whose cuts had been heard exactly/.test(text)) cuts.filter((x) => x.take && x.take <= 192).forEach((x) => { if (!phraseOf || x.phrase !== phraseOf[0]) bad(at + ': its «searched» says «' + (phraseOf && phraseOf[0]) + '» is the one phrase whose cuts had been heard exactly, and «right» has a cut of «' + x.phrase + '»'); });
+      if (/its one cut heard exactly \(no other phrase gave one, at either rate\)/.test(text)) {
+        const early = cuts.filter((x) => x.take && x.take <= 192);
+        if (early.length !== 1 || !phraseOf || early[0].phrase !== phraseOf[0] || early[0].kind !== phraseOf[1]) bad(at + ': its «searched» says one cut was heard exactly in takes 1 to 192, of «' + (phraseOf && phraseOf[0]) + '» at its rate, and «right» has ' + early.length);
+      }
+    }
+    /* the routes of its sixth pass and of the takes past 192, as its «searched» names them: past 192, «phrase» at its
+       rate; the sixth pass, each phrase its «counts» give (at the word rate), «phrase» at the phrase rate, the item its
+       cut.py names */
+    if (c.deeper) {
+      const lead = 'then takes ' + c.deeper.takes_from + ' to ' + c.deeper.takes_to + ' of', from = text.indexOf(lead);
+      const clause = from < 0 ? '' : text.slice(from, text.indexOf('(', from) < 0 ? undefined : text.indexOf('(', from));
+      (c.deeper.routes || []).forEach(([ph, kind]) => { if (clause.indexOf('«' + ph + '» at the ' + kind + ' rate') < 0) bad(at + ': its «deeper» route «' + ph + '» at the ' + kind + ' rate is not what its «searched» says of the takes past 192'); });
+    }
+    if (c.sixth) (c.sixth.routes || []).forEach(([ph, kind]) => {
+      const from = text.indexOf("the sixth pass's:"), clause = from < 0 ? '' : text.slice(from);
+      if (kind === 'word' ? (c.phrases || []).indexOf(ph) < 0 : kind === 'phrase' ? clause.indexOf('«' + ph + '» at the phrase rate') < 0 : clause.indexOf('{"item": "' + ph + '"}') < 0) bad(at + ': its sixth pass\'s route «' + ph + '» (' + kind + ') is not what its «searched» says of the sixth pass');
+    });
     /* the forms heard most often, as its «why_not» gives them */
     if (/ ×\d/.test(String(s.why_not))) (s.heard_most || []).forEach(([h, n]) => { if (String(s.why_not).indexOf('«' + h + '» ×' + n) < 0) bad(at + ': its «why_not» does not give «' + h + '» ×' + n + ' (its «heard_most»)'); });
     if (s.alternate) {
@@ -421,11 +537,29 @@ RECORDS.forEach((R) => {
         const mk = /cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \([^)]*\), from ([\d.]+) ms/.exec(String(a.made));
         const ag = /^cut\.py \S+ --phrase (?:"([^"]+)"|(\S+))(?: --kind (\w+))? --take (\d+) --from ([\d.]+)(?: |$)/.exec(String(a.again || ''));
         if (mk && (!ag || (ag[1] || ag[2]) !== mk[2] || (ag[3] || 'phrase') !== mk[3] || +ag[4] !== +mk[1] || +ag[5] !== +mk[4])) bad(at + ': its alternate\'s «again» («' + a.again + '») is not the cut its «made» gives');
+        /* of the key's word (cut.py takes a word of one word as itself, any other key by its key) */
+        const word = /\s/.test(String(s.word)) || !/^w:/.test(s.key) ? s.key : s.word;
+        const named = /^cut\.py (?:"([^"]+)"|(\S+)) /.exec(String(a.again || ''));
+        if (!named || (named[1] || named[2]) !== word) bad(at + ': its alternate\'s «again» cuts «' + (named ? named[1] || named[2] : '') + '», and its key\'s word is «' + word + '»');
         const why = b && !b.firm ? 'no es firme' : b && b.least < 2 ? 'su margen es menor de +2' : null;
         if (!b || !b.exact || !why || a.page_note !== 'toma nueva, no está en la app: ' + why) bad(at + ': its alternate\'s note is «' + a.page_note + '», and its best take is ' + (b && b.exact ? (b.firm ? 'firm' : 'not firm') + ', its smallest margin ' + b.least : 'not heard exactly'));
       }
     }
   });
+  /* the search's sentence of the takes past 192 names the phrase of each key whose «counts» have them, at its rate, and
+     says of tĩ's cuts what tĩ's «searched» says */
+  (() => {
+    const text = String(record.search || ''), from = text.indexOf('takes 193 to 384 of the one phrase');
+    const sentence = from < 0 ? '' : text.slice(from, text.indexOf('. ', from) < 0 ? undefined : text.indexOf('. ', from));
+    still.forEach((x) => {
+      const d = x && x.counts && x.counts.deeper;
+      if (!d) return;
+      (d.routes || []).forEach(([ph, kind]) => { if (sentence.indexOf('«' + ph + '»') < 0 || sentence.indexOf('at the ' + kind + ' rate') < 0) bad(R.file + ': «search» does not name «' + ph + '» at the ' + kind + ' rate among the takes past 192 (' + x.key + '\'s «deeper»)'); });
+      const close = /\(\d+ of the \d+ heard right at that rate are heard as the word under three of the four changes, \d+ of the \d+ at the phrase rate\)/;
+      const mine = close.exec(String(x.searched || '')), its = close.exec(sentence.slice(sentence.indexOf('«' + ((d.routes || [[]])[0][0]) + '»')));
+      if (mine && (!its || its[0] !== mine[0])) bad(R.file + ': «search» says ' + (its ? its[0] : 'nothing') + ' of ' + x.key + '\'s cuts, its «searched» ' + mine[0]);
+    });
+  })();
   /* the search's figures for the sixth pass and for the takes past 192: the sums of its keys' (a key still held: its
      «counts»; a key installed: what its «made» gives of the sixth pass, as «searched» gives it) */
   [['sixth', "the sixth pass's:", 'the sixth pass cut takes 1'], ['deeper', null, 'takes 193 to 384 of the one phrase']].forEach(([k, lead, where]) => {

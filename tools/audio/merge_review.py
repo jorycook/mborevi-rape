@@ -7,7 +7,11 @@
 # marks, as an alternate right after it, key#antes (#antes2, … when that is taken), «la toma que la app tenía antes»
 # (or, when it was listed already among the key's alternates, as sa'yju's take 3, that entry says so after its own
 # words). So a re-take needs no step of its own to keep the clip it replaces. The ledger gets the ids of the page
-# written; a page that gives an id another audio than the ledger names is not written (nor the ledger).
+# written; a page that gives an id another audio than the ledger names is not written (nor the ledger). Nor is a page
+# changed that the ledger does not hold (review.take_in): one whose ids it gives other audios, or one with ids it lacks
+# (no ledger beside it: one started from the page alone would not know the ids the pages before it gave), unless
+# --record-page takes the lacking ids in, as the page gives them (only for a page whose ids no page before it gave
+# other audios).
 # A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
 # segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the
@@ -20,10 +24,11 @@
 # key, and takes the place of the alternate of that key, which stays beside it by the rule above. --note adds its
 # Spanish after the gloss, with « · » (the page shows it under the text).
 # Usage: python3 merge_review.py OUT_DIR/report.json inventory.json path/to/clips.json [--alt [--tag WORD]] [--note ES]
+#        [--record-page]
 import argparse, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from review import base, broken, keep_ids, name_old, place, read_ledger, write_ledger  # noqa: E402
+from review import base, broken, keep_ids, name_old, place, read_ledger, take_in, write_ledger  # noqa: E402
 
 ap = argparse.ArgumentParser(description="Put a run's clips on the listening page.")
 ap.add_argument('report')
@@ -33,6 +38,9 @@ ap.add_argument('--alt', action='store_true', help="the run's clips are alternat
 ap.add_argument('--tag', help="with --alt: the word after «#» in the key of an alternate of the app's clip (default: "
                 "its take number)")
 ap.add_argument('--note', help='Spanish added after the gloss on the page')
+ap.add_argument('--record-page', action='store_true', help="the page's ids the ledger beside it lacks (all, when it "
+                "has none) go into it as the page gives them: only for a page whose ids no page before it gave other "
+                "audios")
 a = ap.parse_args()
 if a.tag and not a.alt:
     ap.error('--tag names an alternate: use it with --alt')
@@ -45,6 +53,9 @@ path = a.clips
 with open(path, encoding='utf-8') as fh:
     clips = json.load(fh)
 ledger = read_ledger(path)
+wrong = take_in(ledger, clips, path, a.record_page)
+if wrong:
+    sys.exit(wrong)
 
 in_app = {c['key'] for c in clips if c['status'] != 'alt'}
 done = {}

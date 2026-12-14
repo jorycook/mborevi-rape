@@ -401,7 +401,7 @@ tools/render/     screenshots and layout checks with Playwright
 tools/audio/      makes the voice clips
 tools/art/        draws the word pictures and the scenes (pics.js writes project/tp-pics.js; paths.js reads,
                   moves and joins their shapes)
-voces/            the listening page and its clips
+voces/            the listening page, its clips (clips.json) and the ids they have had (ids.json)
 docs/
   screens/        screenshots of the app as it was on 18 November 2026 (older than the app: 1.º grado had 7 units)
   mec-check.json  claim-by-claim check against the Priorización curricular 2021
@@ -754,13 +754,24 @@ is still held on the page, under the id the record gives, and in no sound file, 
 and why none was installed; and the page shows at most one alternate for such a key, the one its record names
 (`key#nueva`), heard as the record says and saying after the gloss why it is not in the app («no es firme», or «su
 margen es menor de +2», as its best take is), and is the record's best take: made as it, heard as it and as the word, as
-long as the record says, its cut.py command (`again`) the cut its `made` gives. A still-held key's best take has its own
-figures (its smallest margin, its first sign, firm exactly when each of the four changes is heard as the word, and
-`why_not` quoting it and naming each change it is heard otherwise under), and each figure its `searched` and `why_not`
-give is its `counts` (and the search's figures for the sixth pass and for the takes past 192 are its keys' sums); every
-entry's `first` is the first sign of what it was heard as, its date the record's, and «the least under them» in its
-`firm` the least margin it gives. And every id of the listening page is in `voces/ids.json`, the ids the page has had,
-with the audio it holds.
+long as the record says, its cut.py command (`again`) the cut its `made` gives, of the key's word. A still-held key's
+best take has its own figures (its smallest margin, its first sign, firm exactly when each of the four changes is heard
+as the word, and `why_not` quoting it and naming each change it is heard otherwise under); the counts its `searched`
+gives (its takes, its phrases' cuts, the sixth pass's, those past take 192, its own takes' cuts) and the count its
+`why_not` gives are its `counts`, no part more than its whole, and the routes of its sixth pass and of its takes past
+192 are those `searched` names (and the search's figures for the sixth pass and for the takes past 192 are its keys'
+sums, its phrases past 192 theirs). Its takes and cuts heard right are listed (`right`, the largest smallest margin
+first), as many as its `counts` give, each heard as the word with its first sign, its smallest margin the least of its
+two, made at the rate it names, firm exactly when each change is heard as the word, the first its best take, and as
+many past take 192 and of the sixth pass as those counts give; what `why_not` and `searched` say of them is counted from
+that list: a change under which each one is heard otherwise, and what each was heard as under it, how many of a rate
+are heard as the word under three of the four changes («5 of the 8»), the one phrase whose cuts had been heard exactly.
+The forms its `why_not` says were heard most are its `heard_most`, which the record cannot recount (the search's rows
+were not kept). Every entry's `first` is the first sign of what it was heard as, its date the record's, and «the least
+under them» in its `firm` the least margin it gives. And every id of the listening page is in `voces/ids.json`, the ids
+the page has had, with the audio it holds; and `voces/ids.json`, read against git, has every id a page committed since
+2026-12-03 gave, with the first audio a page gave it (skipped, and said so, where the history is not there: CI checks
+out all of it).
 
 ```bash
 node tests/test-roles.js
@@ -811,7 +822,7 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 149 tests
+the song, the first game on the poem's night and the big star), the voice check's 154 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
 its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
 that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
@@ -976,12 +987,13 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (149 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (154 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of
 `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and
-`build_review.py` give them (an id once given to one audio, in the ledger `voces/ids.json`, never given to another), its
-words for the clips the app had, and the note after a new clip's gloss, which the page keeps when a run brings the same
+`build_review.py` give them (an id once given to one audio, in the ledger `voces/ids.json`, never given to another, and
+a page the ledger does not hold left as it is, unless `--record-page` takes its ids in), its words for the clips the app
+had, and the note after a new clip's gloss, which the page keeps when a run brings the same
 audio again and when `merge_review.py` builds it again with nothing to merge (the repository's own page comes back byte
 for byte), `marks.py` on a project of its own (a folder of marks, or the page's export, one file), the approvals
 `recheck.py` keeps, and the re-take rule's `takes.py` and `cut.py` in every part that needs no model: the take numbers,
@@ -1069,19 +1081,24 @@ alternates. The ids the page has had are kept beside it, in `voces/ids.json`, ea
 digits of the SHA-1 of its base64), from the first page this rule made (2026-12-03) on: a key's id goes to a clip only
 when no page gave it to another audio, so a page built again from an older one cannot give a take an id another take had
 (the held clips round built its page again from the round's base each pass, and when its sixth pass made tĩ's alternate
-take 160 of «tesa ha tĩ», not take 22, the new take was given take 22's id, `cb4c8c1ab`; it has its audio's,
+take 160 of «tesa ha tĩ», not take 22, the new take was given take 22's id, `cb4c8c1ab`, which take 22 had had on seven
+commits of the held clips' branch (three versions of the page, none on main); it has its audio's,
 `c8dca0341`), and the take that had its key's id, back, has it again, and so its marks. Both tools add the ids of the
-page they write and write nothing when the page would give an id another audio than the ledger names, and `test-docs.js`
-checks the repository's page against it. The clips replaced so far keep the ids they had in the app: `w:sa'yju#3`,
-`w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round
-`w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`,
-`w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page
-has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had before: one, «la
-toma que la app tenía antes»; more, by age, «la primera toma que tuvo la app» (the oldest, the lowest of them on the
-page), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app»; a take listed among a key's alternates
-that the app had (sa'yju's take 3) says so after its own words, and holds the id the clip had in the app. A held take a
-new clip replaces keeps its id the same way, as `key#antes`, and says after the gloss «la toma retenida de antes»
-(`review.WAS['held']`): the 29 held takes the held clips round replaced on 2026-12-13 (`w:jagua#antes`,
+page they write and write nothing when the page would give an id another audio than the ledger names; nor do they
+change a page the ledger beside it does not hold: one whose ids it gives other audios, or one with ids it lacks (a
+ledger lost, or never made: a new one, started from the page alone, would not know the ids the pages before it gave),
+unless `--record-page` takes the lacking ids in, as the page gives them (only for a page whose ids no page before it
+gave other audios). `test-docs.js` checks the repository's page against the ledger, and the ledger, against git, with
+every page committed since 2026-12-03 (each id with the first audio a page gave it). The clips replaced so far keep the
+ids they had in the app: `w:sa'yju#3`, `w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and
+from the third round `w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`,
+`w:mbyja#antes`, `w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which
+no published page has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had
+before: one, «la toma que la app tenía antes»; more, by age, «la primera toma que tuvo la app» (the oldest, the lowest
+of them on the page), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app»; a take listed among a key's
+alternates that the app had (sa'yju's take 3) says so after its own words, and holds the id the clip had in the app. A
+held take a new clip replaces keeps its id the same way, as `key#antes`, and says after the gloss «la toma retenida de
+antes» (`review.WAS['held']`): the 29 held takes the held clips round replaced on 2026-12-13 (`w:jagua#antes`,
 `w:kavaju#antes`, …), eleven of them with a listener's «Suena mal». A new clip stays in the grade the page lists its key
 in.
 
@@ -1323,11 +1340,11 @@ whose nights ask for its key (`merge_clips.py`, `copy_clips.py`) and put on the 
 held take right under it as `key#antes`, and each is made again byte for byte by `takes.py` or `cut.py` from what its
 entry gives (`takes.py` refuses a key with no end that a sound file has a clip of, so for such a key it is run with
 `--project` naming sound files without it). 4 keys stay held: none of their takes and cuts was heard exactly, or, for tĩ
-and hũ, the ones that were are not firm (each of tĩ's 22 is heard «ti» with 30 ms more silence before; of hũ's 2, one
-fails peak 0.7 and the other that silence), and each of these two has its best such take on the page as an alternate,
-`key#nueva`, for a listener to compare. Story page 3 can never be heard right with this voice: it has no sign for the
-tilde of g̃, so «… hag̃ua.» reaches it as «… hagua.», and every take says it oral. `test-docs.js` holds the record as it
-holds unit 6's, and holds it to account for all 33 keys.
+and hũ, the ones that were are not firm (each of tĩ's 22 is heard otherwise with 30 ms more silence before, 21 as «ti»
+and one as «i»; of hũ's 2, one fails peak 0.7 and the other that silence), and each of these two has its best such take
+on the page as an alternate, `key#nueva`, for a listener to compare. Story page 3 can never be heard right with this
+voice: it has no sign for the tilde of g̃, so «… hag̃ua.» reaches it as «… hagua.», and every take says it oral.
+`test-docs.js` holds the record as it holds unit 6's, and holds it to account for all 33 keys.
 
 ```bash
 tools/venv/bin/python tools/audio/takes.py --installed tools/audio/out-takes/installed.json

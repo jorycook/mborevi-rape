@@ -963,6 +963,14 @@ class Ids(unittest.TestCase):
         clips = [dict(entry(key, 'alt', 'T160', 'nariz'), id=review.audio_id(key, 'T160'))]
         review.place(clips, dict(entry(key, 'alt', 'T7', 'nariz'), id=None), ledger)
         self.assertEqual(clips[0]['id'], review.audio_id(key, 'T7'))
+        # free is not enough for a take that replaces another: the key's id goes back only to the take the ledger names
+        # with it, never to one no page gave it (with no ledger, or one that does not name it)
+        for none in ({}, None):
+            clips = [dict(entry(key, 'alt', 'T160', 'nariz'), id=review.audio_id(key, 'T160'))]
+            self.assertTrue(review.free(key, 'T7', {c['id'] for c in clips}, none))
+            self.assertFalse(review.again(key, 'T7', {c['id'] for c in clips}, none))
+            self.assertEqual(review.place(clips, dict(entry(key, 'alt', 'T7', 'nariz'), id=None), none), 'replaced')
+            self.assertEqual([c['id'] for c in clips], [review.audio_id(key, 'T7'), review.audio_id(key, 'T160')])
 
     def test_the_ledger_keeps_the_first_audio_of_each_id_one_id_a_line(self):
         ledger = {'c00000002': review.audio('B')}
@@ -1008,6 +1016,15 @@ class Review(unittest.TestCase):
                              'Mborevi ha mbarakaja ombojy mbeju.', grade='g2'),
                        entry('w:óga', 'app', 'OGA', 'casa')]
         write(self.page, json.dumps(self.before, ensure_ascii=False))
+        self.ledger = self.put(self.before)
+
+    def put(self, page):
+        """a page of the test's, with the ids it has had beside it, as the repository keeps them: each id of the page
+        with its audio (returned)"""
+        write(self.page, json.dumps(page, ensure_ascii=False))
+        ledger = {c['id']: review.audio(c['b64']) for c in page}
+        write(review.ledger_of(self.page), json.dumps(ledger))
+        return ledger
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -1078,7 +1095,7 @@ class Review(unittest.TestCase):
                 entry('w:avati#6', 'alt', 'T6', 'maíz · otra toma nueva, entera: a veces se oye algo antes de la a'),
                 entry('w:ka\'i', 'app', 'K1', 'mono · toma nueva (la de antes está debajo)'),
                 entry('w:ka\'i#antes', 'alt', 'K0', 'mono · la toma que la app tenía antes')]
-        write(self.page, json.dumps(page, ensure_ascii=False))
+        self.put(page)
         out, got = self.merge([])
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual([c['es'] for c in got], [page[0]['es'], 'maíz · la segunda toma que tuvo la app',
@@ -1126,7 +1143,7 @@ class Review(unittest.TestCase):
         note = "gato · toma nueva, recortada de la frase «Ko'ã mbarakaja» (la de antes está debajo)"
         page = [entry('w:mbarakaja', 'app', 'NEW', note, grade='pre'), entry('w:mbarakaja#antes', 'alt', 'OLD',
                                                                             'gato · la toma que la app tenía antes', grade='pre')]
-        write(self.page, json.dumps(page, ensure_ascii=False))
+        self.put(page)
         write(self.inv, json.dumps([{'grade': 'pre', 'key': 'w:mbarakaja', 'text': 'mbarakaja', 'kind': 'word', 'es': 'gato'}]))
         out, got = self.merge([self.run_entry('w:mbarakaja', 'NEW', heard='mbarakaja', grade='pre', ms=700)])
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -1246,7 +1263,8 @@ class Review(unittest.TestCase):
     def test_an_alternate_whose_take_changed_gets_its_audio_s_id(self):
         # the held clips round's case: each pass rebuilt the page from the round's base, with the alternates of the
         # held keys put on it again; tĩ's went from one take to another, and must not keep the id of the one before
-        write(review.ledger_of(self.page), json.dumps({review.key_id('w:kamby#nueva'): review.audio('T22')}))
+        ledger = dict(self.ledger, **{review.key_id('w:kamby#nueva'): review.audio('T22')})
+        write(review.ledger_of(self.page), json.dumps(ledger))
         out, page = self.merge([self.run_entry('w:kamby', 'T160', heard='kamby')], '--alt', '--tag', 'nueva')
         self.assertEqual(out.returncode, 0, out.stderr)
         alt = [c for c in page if c['key'] == 'w:kamby#nueva']
@@ -1258,7 +1276,7 @@ class Review(unittest.TestCase):
     def test_a_page_that_gives_an_id_another_audio_is_not_written(self):
         # the ledger says apyka's id named another take before: the page that gives it to «OLD» breaks the rule, and
         # neither the page nor the ledger is written
-        ledger = json.dumps({review.key_id('w:apyka'): review.audio('EARLIER')})
+        ledger = json.dumps(dict(self.ledger, **{review.key_id('w:apyka'): review.audio('EARLIER')}))
         write(review.ledger_of(self.page), ledger)
         out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])
         self.assertNotEqual(out.returncode, 0)
@@ -1266,6 +1284,47 @@ class Review(unittest.TestCase):
         self.assertEqual(read_json(self.page), self.before)
         with open(review.ledger_of(self.page), encoding='utf-8') as f:
             self.assertEqual(f.read(), ledger)
+
+    def test_a_merged_page_that_would_give_an_id_another_audio_is_not_written(self):
+        # the page that is there is the ledger's, but the page merged would give an id it names with another audio (a
+        # ledger that names the id of NEW's audio with another: it cannot be, but the merge must still refuse it)
+        ledger = json.dumps(dict(self.ledger, **{review.audio_id('w:apyka', 'NEW'): review.audio('OTHER')}))
+        write(review.ledger_of(self.page), ledger)
+        out, page = self.merge([self.run_entry('w:apyka', 'NEW', heard='apyka')])
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn(review.audio_id('w:apyka', 'NEW') + ' (w:apyka) holds the audio ' + review.audio('NEW'),
+                      out.stderr)
+        self.assertEqual(read_json(self.page), self.before)
+        with open(review.ledger_of(self.page), encoding='utf-8') as f:
+            self.assertEqual(f.read(), ledger)
+
+    def test_a_page_whose_ids_the_ledger_lacks_is_not_changed_unless_they_are_taken_in(self):
+        # no ledger beside the page (lost, or never made): one started from the page alone would not know the ids the
+        # pages before it gave, so nothing is written, and no ledger made, unless --record-page takes the page's in
+        os.remove(review.ledger_of(self.page))
+        out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn(f'{len(self.before)} of its {len(self.before)} ids are not in ids.json beside it', out.stderr)
+        self.assertEqual(read_json(self.page), self.before)
+        self.assertFalse(os.path.exists(review.ledger_of(self.page)))
+        # a ledger that lacks one id of the page is not the page's either
+        lacking = dict(self.ledger)
+        del lacking[review.key_id('w:óga')]
+        write(review.ledger_of(self.page), json.dumps(lacking))
+        out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn(f"1 of its {len(self.before)} ids are not in ids.json beside it ({review.key_id('w:óga')})",
+                      out.stderr)
+        self.assertEqual(read_json(self.page), self.before)
+        self.assertEqual(read_json(review.ledger_of(self.page)), lacking)
+        # taken in, as the page gives them
+        out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')], '--record-page')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(read_json(review.ledger_of(self.page)), {c['id']: review.audio(c['b64']) for c in page})
+        os.remove(review.ledger_of(self.page))
+        out, page = self.merge([], '--record-page')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(read_json(review.ledger_of(self.page)), {c['id']: review.audio(c['b64']) for c in page})
 
 
 class Build(unittest.TestCase):
@@ -1283,11 +1342,24 @@ class Build(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def build(self, report):
+    def built(self, report, *args):
         write(self.rp, json.dumps(report, ensure_ascii=False))
-        out = subprocess.run([sys.executable, BUILD, self.rp, self.inv, self.page], capture_output=True, text=True)
+        return subprocess.run([sys.executable, BUILD, self.rp, self.inv, self.page, *args], capture_output=True,
+                              text=True)
+
+    def build(self, report, *args):
+        out = self.built(report, *args)
         self.assertEqual(out.returncode, 0, out.stderr)
         return read_json(self.page)
+
+    def files(self):
+        """the page and the ledger beside it, as bytes (None for one that is not there)"""
+        def read(p):
+            if not os.path.exists(p):
+                return None
+            with open(p, 'rb') as fh:
+                return fh.read()
+        return read(self.page), read(review.ledger_of(self.page))
 
     @staticmethod
     def run_entry(key, b64, **kw):
@@ -1322,6 +1394,49 @@ class Build(unittest.TestCase):
         self.assertEqual(read_json(review.ledger_of(self.page)), {
             review.key_id('w:apyka'): review.audio('A'), review.key_id('w:kamby'): review.audio('K0'),
             review.audio_id('w:kamby', 'K1'): review.audio('K1')})
+
+    def test_built_over_a_page_whose_ids_the_ledger_lacks_nothing_is_written_unless_they_are_taken_in(self):
+        # the ledger is gone: a build that leaves kamby out would lose its id, which named K0, and a later build would
+        # give it to K1; so nothing is written unless --record-page takes the page's ids in, kamby's with them
+        self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:kamby', 'K0')])
+        os.remove(review.ledger_of(self.page))
+        before = self.files()
+        out = self.built([self.run_entry('w:apyka', 'A')])
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn('2 of its 2 ids are not in ids.json beside it', out.stderr)
+        self.assertEqual(self.files(), before)
+        self.build([self.run_entry('w:apyka', 'A')], '--record-page')
+        self.assertEqual(read_json(review.ledger_of(self.page)), {review.key_id('w:apyka'): review.audio('A'),
+                                                                  review.key_id('w:kamby'): review.audio('K0')})
+        page = self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:kamby', 'K1')])
+        self.assertEqual([(c['key'], c['id']) for c in page], [('w:apyka', review.key_id('w:apyka')),
+                                                               ('w:kamby', review.audio_id('w:kamby', 'K1'))])
+
+    def test_built_over_a_page_the_ledger_gives_another_audio_nothing_is_written(self):
+        self.build([self.run_entry('w:apyka', 'A')])
+        write(review.ledger_of(self.page), json.dumps({review.key_id('w:apyka'): review.audio('EARLIER')}))
+        before = self.files()
+        out = self.built([self.run_entry('w:apyka', 'A'), self.run_entry('w:kamby', 'K')])
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn(review.key_id('w:apyka') + ' (w:apyka) holds the audio ' + review.audio('A'), out.stderr)
+        self.assertEqual(self.files(), before)
+        # --record-page takes in only the ids the ledger lacks: it never gives one another audio
+        out = self.built([self.run_entry('w:apyka', 'A')], '--record-page')
+        self.assertNotEqual(out.returncode, 0)
+        self.assertEqual(self.files(), before)
+
+    def test_a_built_page_that_would_give_an_id_another_audio_is_not_written(self):
+        # the page that is there is the ledger's, but the page built would give an id it names with another audio (a
+        # ledger that names the id of K1's audio with another: it cannot be, but the build must still refuse it)
+        self.build([self.run_entry('w:apyka', 'A')])
+        write(review.ledger_of(self.page), json.dumps({
+            review.key_id('w:apyka'): review.audio('A'), review.key_id('w:kamby'): review.audio('K0'),
+            review.audio_id('w:kamby', 'K1'): review.audio('OTHER')}))
+        before = self.files()
+        out = self.built([self.run_entry('w:apyka', 'A'), self.run_entry('w:kamby', 'K1')])
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn(review.audio_id('w:kamby', 'K1') + ' (w:kamby) holds the audio ' + review.audio('K1'), out.stderr)
+        self.assertEqual(self.files(), before)
 
 
 MARKS = os.path.join(HERE, 'marks.py')

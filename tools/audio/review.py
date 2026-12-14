@@ -28,8 +28,12 @@
 # from the round's base each pass), gives the new take its audio's id, not the id of the take before it; and the take
 # that had its key's id, back in the place of another clip of its key, has it again, and so its marks (again()).
 # merge_review.py and build_review.py read the ledger, add the ids of the page they write (keep_ids), and write
-# nothing when the page gives an id another audio than the ledger names; tests/test-docs.js checks the repository's
-# page against it.
+# nothing when the page gives an id another audio than the ledger names. Nor do they change a page the ledger beside it
+# does not hold (take_in): one whose ids it gives other audios, or one with ids it lacks (a ledger lost, or never
+# made: a new one, started from the page alone, would not know the ids the pages before it gave, and the first build
+# over it could give one of them to another take), unless --record-page takes the lacking ids in as the page gives
+# them. tests/test-docs.js checks the repository's page against the ledger, and the ledger, from git, against every
+# page committed since the rule.
 import hashlib, json, os, re, zlib
 
 TAG = 'antes'
@@ -113,6 +117,24 @@ def broken(ledger, clips, path):
     return '\n'.join(f"{path}: {c['id']} ({c['key']}) holds the audio {audio(c['b64'])}, and the ids it has had "
                      f"({LEDGER}) give it {seen[c['id']]}: an id names one audio; nothing written"
                      for c in keep_ids(seen, clips))
+
+
+def take_in(ledger, clips, path, record=False):
+    """the page that is there (clips), held to the ledger beside it before a tool changes it: '' when the ledger names
+    every id of the page with the audio the page gives it; else what is wrong, said (nothing written): an id it names
+    with another audio (broken), or ids it lacks, unless record (--record-page) takes those in, as the page gives
+    them (only for a page whose ids no page before it gave other audios)"""
+    wrong = broken(ledger, clips, path)
+    if wrong:
+        return wrong
+    lacking = [c['id'] for c in clips if c['id'] not in ledger]
+    if lacking and not record:
+        return (f"{path}: {len(lacking)} of its {len(clips)} ids are not in {LEDGER} beside it ("
+                f"{', '.join(lacking[:3])}{', …' if len(lacking) > 3 else ''}): the ledger keeps every id the page has "
+                f"had, and a page it does not hold could give an id another audio; --record-page takes them in as the "
+                f"page gives them; nothing written")
+    keep_ids(ledger, clips)
+    return ''
 
 
 def free(key, b64, ids, ledger=None):
