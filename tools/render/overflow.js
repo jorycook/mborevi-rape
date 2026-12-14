@@ -24,12 +24,12 @@
 // and ink, 0.9 or more), at a contrast of 3 or more to its card, neither mirrored nor turned, blurred, cut by a
 // clip-path or a mask, nor covered at its middle, no card on another, and nothing clipped, with reduced motion and
 // again without it, as a child sees the game held: dealt with motion on and turned face up at once and again once the
-// deal is at rest (what a deal and a turn start: animations, transitions of a card's colours), every animation that
-// ends at its end, each endless one at points of its cycle (eight, and its keyframes, whichever way it runs), a first
-// frame an animation holds through a delay (faint for a wait of a second or less: a missed pair turns back after a
-// second, and a word faint for longer would not be seen at all), one longer than a minute at its end. Not measured: the
-// frames in the middle of an animation that ends, perspective, a box drawn over a word that lets taps through
-// (pointer-events none).
+// deal is at rest, what ends within a minute ended (what a deal and a turn start: animations, transitions of a card's
+// colours), every animation that ends at its end, each endless one at points of its cycle (eight, and its keyframes,
+// whichever way it runs), a first frame an animation holds through a delay (faint for a wait of a second or less: a
+// missed pair turns back after a second, and a word faint for longer would not be seen at all), one longer than a
+// minute at its end. Not measured: the frames in the middle of an animation that ends, perspective, a box drawn over a
+// word that lets taps through (pointer-events none).
 // On every board and screen any pass visits, no word broken inside a line (a run of letters, with ' or ’
 // inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's tongue twister and song, «Ehendu raẽ» rests
 // (aria-disabled, dimmed) while a round is under way, and is live again once it is over.
@@ -968,15 +968,19 @@ async function pairs(b) {
       await p.emulateMedia({ reducedMotion: 'no-preference' });
       /* dealt twice: turned as soon as it is dealt (what the deal starts, such as a box coming in through a delay,
          still at its start), then once the deal is at rest, as a child finds the cards before a tap: what going face
-         down started (a transition of a card's colours, an animation that ends) ended, but one the page itself paused,
-         and not held at its start again. HOLD's list of what it holds starts again with each deal. A problem found at
-         both is said once */
+         down started (a transition of a card's colours, an animation that ends within a minute) ended, but one the page
+         itself paused, and not held at its start again. HOLD's list of what it holds starts again with each deal. A
+         problem found at both is said once */
       const first = new Map();
       for (const [rest, how] of [[false, 'turned as soon as it is dealt'], [true, 'turned once the deal is at rest']]) {
         await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; if (b) b.setState({ open: [], turns: {} }); })()`);
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
         await p.evaluate((rest) => { const mine = window.__tpHeld || new WeakSet(), rested = window.__tpRested = new WeakSet(); window.__tpAll = [];
-          if (rest) document.getAnimations().forEach((a) => { try { if ((a.playState !== 'paused' || mine.has(a)) && a.effect.getComputedTiming().endTime !== Infinity) { a.finish(); rested.add(a); } } catch (e) { /* one that cannot end */ } }); }, rest);
+          /* what ends within a minute (HOLD's bar for one that runs long): one that runs for longer, or for ever, is
+             still running when a child taps */
+          const within = (a) => { const t = a.effect.getTiming(), d = typeof t.duration === 'number' ? t.duration : Infinity, end = (t.delay || 0) + d * t.iterations;
+            return isFinite(end) && end <= 60000; };
+          if (rest) document.getAnimations().forEach((a) => { try { if ((a.playState !== 'paused' || mine.has(a)) && within(a)) { a.finish(); rested.add(a); } } catch (e) { /* one that cannot end */ } }); }, rest);
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
         await p.evaluate(`(() => { const b = ${BOARD('deckOf')}; if (!b || !b.deckVal) return; const n = b.deckVal.cards.length, turns = {};
           for (let i = 0; i < n; i++) turns[i] = 1; b.setState({ open: [...Array(n).keys()], turns }); })()`);
