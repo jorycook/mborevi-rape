@@ -888,26 +888,31 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   where Mborevi'i waits by the big star) must be the one a fresh measure gives. Then the sky's sheet of units of every
   grade with nights, every unit lit, in those three windows: no unit's name broken, each at 12 px or more. Then the
   pairs game's word cards, in those three windows: every word of every night that has the game on some track (43 of
-  them), face up three to a game on a reader's night, none broken, none past its card, each at 12 px or more, and
-  nothing clipped, measured twice: with reduced motion, and without it once every animation that ends has ended and
-  the endless ones are stopped, so that an end frame an animation keeps is measured too (not in the middle of one:
-  in the one game that leaves exactly two cards face up and none matched, purahéi alone, Mborevi'i recoils at the miss
-  and his box goes up to 4.4 px past the screen's padded content box, at the bottom, for about a quarter of a second
-  at most (how far, and how long, as the phase of his bob falls), but never past the screen's clip: nothing is cut off
-  in play). On every
-  board and screen it visits it also looks for a word broken inside a line (a run of letters, with ' or ’ inside it,
-  whose boxes, as a Range gives them, lie on two lines: «Mymbakué / ra»). It exits with code 1 when it finds anything
-  clipped, a tap area under 64 px, a star on a line, a line covered, a word broken, text too small, a line on too many
-  rows, «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a control, a title on two lines or under
-  18 px, the title's ring drawn under him or a tap there not reaching him, a header's measure kept stale as a font comes
-  in, a word card's word past its card or under 12 px, a game's cards face up not its words, a screen or an end card it
-  cannot reach, or an error the page throws in those last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs
-  only that pass: unit 6's screens, the big stars' end cards, the path's headers, or the sky's sheets of units and the
-  pairs game's word cards. CI runs `--words` and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full`
-  launches its Chromium with `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the
-  run, with exit code 2). Where fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner
-  lays text out as `medium` or `full` do here (headless Chromium hints in full unless told otherwise; the colour
-  fringes it also draws move no width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
+  them), face up three to a game on a reader's night, none broken, none past its card, each drawn at 12 px or more (its
+  font size as the transforms it is drawn through scale it, so that a word an animation's frame shrinks counts at the
+  size it is drawn) and whole (opacity 0.9 or more), no card on another, and nothing clipped (past the screen's clip on
+  any side, or past its padded content box at the bottom), measured as a child who asked for less motion sees the
+  game, and as one who did not sees it held: every animation that ends at its end (an end frame it keeps), each
+  endless one at four points of its cycle, and a first frame an animation holds through a delay (which may be drawn
+  faint: a card waiting to come in). Not the frames in the middle of an animation that ends: in the one game that
+  leaves exactly two cards face up and none matched, purahéi alone, Mborevi'i recoils at the miss, and his box goes up
+  to 4.5 px past the screen's padded content box at the bottom and 10.7 px past it on the left (inside the 16 px of
+  padding there), more than a px past it for about a quarter of a second at most and past it at all for up to
+  370 ms of the 380 ms recoil, as the phase of his bob falls, but never past the screen's clip (5.3 px inside it at its
+  closest): nothing is cut off in play. On every board and screen it visits it also looks for a word broken inside a
+  line (a run of letters, with ' or ’ inside it, whose boxes, as a Range gives them, lie on two lines: «Mymbakué / ra»).
+  It exits with code 1 when it finds anything clipped, a tap area under 64 px, a star on a line, a line covered, a word
+  broken, text too small, a line on too many rows, «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a
+  control, a title on two lines or under 18 px, the title's ring drawn under him or a tap there not reaching him, a
+  header's measure kept stale as a font comes in, a word card's word past its card, under 12 px or drawn faint, a card
+  on another, a game's cards face up not its words, a screen or an end card it cannot reach, or an error the page throws
+  in those last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs only that pass: unit 6's screens, the big
+  stars' end cards, the path's headers, or the sky's sheets of units and the pairs game's word cards. CI runs `--words`
+  and `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with
+  `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the run, with exit code 2). Where
+  fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner lays text out as `medium` or
+  `full` do here (headless Chromium hints in full unless told otherwise; the colour fringes it also draws move no
+  width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from
   the path with units 1 to 5 lit (kept on the device as a child's would be), its first night, the text card after the
