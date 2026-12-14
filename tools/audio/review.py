@@ -31,9 +31,10 @@
 # nothing when the page gives an id another audio than the ledger names. Nor do they change a page the ledger beside it
 # does not hold (take_in): one whose ids it gives other audios, or one with ids it lacks (a ledger lost, or never
 # made: a new one, started from the page alone, would not know the ids the pages before it gave, and the first build
-# over it could give one of them to another take), unless --record-page takes the lacking ids in as the page gives
-# them. tests/test-docs.js checks the repository's page against the ledger, and the ledger, from git, against every
-# page committed since the rule.
+# over it could give one of them to another take; so no ledger at all is refused too, for an empty page or none),
+# unless --record-page takes the lacking ids in as the page gives them (or starts the ledger). tests/test-docs.js
+# checks the repository's page against the ledger, and the ledger, from git, against every page and every ledger
+# committed since the rule.
 import hashlib, json, os, re, zlib
 
 TAG = 'antes'
@@ -120,10 +121,17 @@ def broken(ledger, clips, path):
 
 
 def take_in(ledger, clips, path, record=False):
-    """the page that is there (clips), held to the ledger beside it before a tool changes it: '' when the ledger names
-    every id of the page with the audio the page gives it; else what is wrong, said (nothing written): an id it names
-    with another audio (broken), or ids it lacks, unless record (--record-page) takes those in, as the page gives
-    them (only for a page whose ids no page before it gave other audios)"""
+    """the page that is there (clips: [] when there is none), held to the ledger beside it before a tool changes it: ''
+    when the ledger is there and names every id of the page with the audio the page gives it; else what is wrong,
+    said (nothing written): no ledger at all (lost, or never made: a page changed without it, even an empty one or one
+    not built yet, could give a key's id to another audio than a page before it gave that id), unless record
+    (--record-page) starts one from the page's ids; an id it names with another audio (broken); or ids it lacks,
+    unless record takes those in, as the page gives them (only for a page whose ids no page before it gave other
+    audios)"""
+    if not os.path.exists(ledger_of(path)) and not record:
+        return (f"{path}: there is no {LEDGER} beside it: the ledger keeps every id the page has had, and a page "
+                f"changed without it could give an id another audio than a page before it gave that id; "
+                f"--record-page starts one from the page's ids; nothing written")
     wrong = broken(ledger, clips, path)
     if wrong:
         return wrong

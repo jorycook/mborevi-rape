@@ -754,24 +754,28 @@ is still held on the page, under the id the record gives, and in no sound file, 
 and why none was installed; and the page shows at most one alternate for such a key, the one its record names
 (`key#nueva`), heard as the record says and saying after the gloss why it is not in the app («no es firme», or «su
 margen es menor de +2», as its best take is), and is the record's best take: made as it, heard as it and as the word, as
-long as the record says, its cut.py command (`again`) the cut its `made` gives, of the key's word. A still-held key's
-best take has its own figures (its smallest margin, its first sign, firm exactly when each of the four changes is heard
-as the word, and `why_not` quoting it and naming each change it is heard otherwise under); the counts its `searched`
-gives (its takes, its phrases' cuts, the sixth pass's, those past take 192, its own takes' cuts) and the count its
-`why_not` gives are its `counts`, no part more than its whole, and the routes of its sixth pass and of its takes past
-192 are those `searched` names (and the search's figures for the sixth pass and for the takes past 192 are its keys'
-sums, its phrases past 192 theirs). Its takes and cuts heard right are listed (`right`, the largest smallest margin
-first), as many as its `counts` give, each heard as the word with its first sign, its smallest margin the least of its
-two, made at the rate it names, firm exactly when each change is heard as the word, the first its best take, and as
-many past take 192 and of the sixth pass as those counts give; what `why_not` and `searched` say of them is counted from
-that list: a change under which each one is heard otherwise, and what each was heard as under it, how many of a rate
-are heard as the word under three of the four changes («5 of the 8»), the one phrase whose cuts had been heard exactly.
-The forms its `why_not` says were heard most are its `heard_most`, which the record cannot recount (the search's rows
-were not kept). Every entry's `first` is the first sign of what it was heard as, its date the record's, and «the least
-under them» in its `firm` the least margin it gives. And every id of the listening page is in `voces/ids.json`, the ids
-the page has had, with the audio it holds; and `voces/ids.json`, read against git, has every id a page committed since
-2026-12-03 gave, with the first audio a page gave it (skipped, and said so, where the history is not there: CI checks
-out all of it).
+long as the record says, its cut.py command (`again`, the whole of it) the cut its `made` gives, of the key's word. A
+still-held key's best take has its own figures (its smallest margin, its first sign, firm exactly when each of the four
+changes is heard as the word); the counts its `searched` gives (its takes, its phrases' cuts, the sixth pass's, those
+past take 192, its own takes' cuts) and the count its `why_not` gives are its `counts`, no part more than its whole, the
+routes of its sixth pass hold each of its phrases, and those of its takes past 192 run over as many takes as they count
+(and the search's figures for the sixth pass and for the takes past 192 are its keys' sums). Its takes and cuts heard
+right are listed (`right`, the largest smallest margin first), as many as its `counts` give, each heard as the word with
+its first sign, its smallest margin the least of its two, made at a rate of the kind it names, firm exactly when each
+change is heard as the word, the first its best take field for field, and as many past take 192 and of the sixth pass
+as those counts give. Its `why_not`, the clause of its `searched` on the takes past 192, and the search's sentence on
+them are word for word what the builder of the record writes from those figures: a change under which each one is heard
+otherwise, and what each was heard as under it, how many of a rate are heard as the word under three of the four changes
+(«5 of the 8»), the one phrase whose cuts had been heard exactly; so a claim the figures do not make cannot be added or
+reworded. The forms its `why_not` says were heard most are its `heard_most`, which the record cannot recount (the
+search's rows were not kept). Every entry's `first` is the first sign of what it was heard as, its date the record's,
+and «the least under them» in its `firm` the least margin it gives. And every id of the listening page is in
+`voces/ids.json`, the ids the page has had, with the audio it holds; and `voces/ids.json`, read against git (the rule's
+first commit, `b0458cd` of 2026-12-03, and every commit that descends from it), has every id their pages gave, each with
+the audio that came first along every line of the history that gave the id (a page that gave it another audio descends
+from one that gave it this one: by ancestry, whatever order a merge lists its parents in), and every entry of every
+ledger committed there, with its audio (a ledger only grows). It is skipped, and says so, where that history is not all
+there: an archive, a shallow clone, a tree that is not its repository's root (CI checks out all of it).
 
 ```bash
 node tests/test-roles.js
@@ -822,7 +826,7 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 154 tests
+the song, the first game on the poem's night and the big star), the voice check's 156 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
 its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
 that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
@@ -992,13 +996,13 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (154 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (156 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of
 `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and
 `build_review.py` give them (an id once given to one audio, in the ledger `voces/ids.json`, never given to another, and
-a page the ledger does not hold left as it is, unless `--record-page` takes its ids in), its words for the clips the app
-had, and the note after a new clip's gloss, which the page keeps when a run brings the same
+a page the ledger does not hold, or with no ledger at all, left as it is, unless `--record-page` takes its ids in), its
+words for the clips the app had, and the note after a new clip's gloss, which the page keeps when a run brings the same
 audio again and when `merge_review.py` builds it again with nothing to merge (the repository's own page comes back byte
 for byte), `marks.py` on a project of its own (a folder of marks, or the page's export, one file), the approvals
 `recheck.py` keeps, and the re-take rule's `takes.py` and `cut.py` in every part that needs no model: the take numbers,
@@ -1090,20 +1094,24 @@ take 160 of «tesa ha tĩ», not take 22, the new take was given take 22's id, `
 commits of the held clips' branch (three versions of the page, none on main); it has its audio's,
 `c8dca0341`), and the take that had its key's id, back, has it again, and so its marks. Both tools add the ids of the
 page they write and write nothing when the page would give an id another audio than the ledger names; nor do they
-change a page the ledger beside it does not hold: one whose ids it gives other audios, or one with ids it lacks (a
-ledger lost, or never made: a new one, started from the page alone, would not know the ids the pages before it gave),
-unless `--record-page` takes the lacking ids in, as the page gives them (only for a page whose ids no page before it
-gave other audios). `test-docs.js` checks the repository's page against the ledger, and the ledger, against git, with
-every page committed since 2026-12-03 (each id with the first audio a page gave it). The clips replaced so far keep the
-ids they had in the app: `w:sa'yju#3`, `w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and
-from the third round `w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`,
-`w:mbyja#antes`, `w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which
-no published page has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had
-before: one, «la toma que la app tenía antes»; more, by age, «la primera toma que tuvo la app» (the oldest, the lowest
-of them on the page), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app»; a take listed among a key's
-alternates that the app had (sa'yju's take 3) says so after its own words, and holds the id the clip had in the app. A
-held take a new clip replaces keeps its id the same way, as `key#antes`, and says after the gloss «la toma retenida de
-antes» (`review.WAS['held']`): the 29 held takes the held clips round replaced on 2026-12-13 (`w:jagua#antes`,
+change a page the ledger beside it does not hold: one whose ids it gives other audios, one with ids it lacks, or one
+with no ledger beside it at all, even an empty page or none yet (a ledger lost, or never made: a new one, started from
+the page alone, would not know the ids the pages before it gave), unless `--record-page` takes the lacking ids in, as
+the page gives them, or starts the ledger (only for a page whose ids no page before it gave other audios).
+`test-docs.js` checks the repository's page against the ledger, and the ledger, against git, with every page and every
+ledger of `b0458cd` and the commits that descend from it (each id with the audio that came first along every line of
+the history; each entry of a committed ledger kept). So `held` goes to `main` by a fast-forward or a merge,
+never a squash: a squashed history loses the pages that first gave an id its audio, and the check then has only the
+ledgers committed after it to hold the ids to. The clips replaced so far keep the ids they had in the app: `w:sa'yju#3`,
+`w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round
+`w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`,
+`w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page
+has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had before: one, «la
+toma que la app tenía antes»; more, by age, «la primera toma que tuvo la app» (the oldest, the lowest of them on the
+page), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app»; a take listed among a key's alternates
+that the app had (sa'yju's take 3) says so after its own words, and holds the id the clip had in the app. A held take a
+new clip replaces keeps its id the same way, as `key#antes`, and says after the gloss «la toma retenida de antes»
+(`review.WAS['held']`): the 29 held takes the held clips round replaced on 2026-12-13 (`w:jagua#antes`,
 `w:kavaju#antes`, …), eleven of them with a listener's «Suena mal». A new clip stays in the grade the page lists its key
 in.
 

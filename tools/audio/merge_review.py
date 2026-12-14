@@ -8,10 +8,10 @@
 # (or, when it was listed already among the key's alternates, as sa'yju's take 3, that entry says so after its own
 # words). So a re-take needs no step of its own to keep the clip it replaces. The ledger gets the ids of the page
 # written; a page that gives an id another audio than the ledger names is not written (nor the ledger). Nor is a page
-# changed that the ledger does not hold (review.take_in): one whose ids it gives other audios, or one with ids it lacks
-# (no ledger beside it: one started from the page alone would not know the ids the pages before it gave), unless
-# --record-page takes the lacking ids in, as the page gives them (only for a page whose ids no page before it gave
-# other audios).
+# changed that the ledger does not hold (review.take_in): one whose ids it gives other audios, one with ids it lacks,
+# or one with no ledger beside it at all, even an empty page (a ledger started from the page alone would not know the
+# ids the pages before it gave), unless --record-page takes the lacking ids in, as the page gives them, or starts the
+# ledger (only for a page whose ids no page before it gave other audios).
 # A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
 # segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the

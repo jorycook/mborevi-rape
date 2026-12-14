@@ -9,10 +9,10 @@
 # beside it, voces/ids.json) give it to another audio: then its audio's. The old page's other entries (its alternates,
 # keys the report lacks) are left out: merge_review.py, which keeps every entry, is the tool for a page that is there.
 # The ledger gets the ids of the page written; a page that gives an id another audio than it names is not written.
-# Nor is a page built over one the ledger does not hold (review.take_in): one whose ids it gives other audios, or one
-# with ids it lacks (no ledger beside it: one started from the page alone would not know the ids the pages before it
-# gave), unless --record-page takes the lacking ids in, as the page gives them, so that the ids of the entries the
-# build leaves out stay in it.
+# Nor is a page built over one the ledger does not hold (review.take_in): one whose ids it gives other audios, one with
+# ids it lacks, or one with no ledger beside it at all, even where there is no page yet (a ledger started from the page
+# alone would not know the ids the pages before it gave), unless --record-page takes the lacking ids in, as the page
+# gives them, so that the ids of the entries the build leaves out stay in it, or starts the ledger (a first build).
 # Usage: python3 build_review.py OUT_DIR/report.json inventory-es.json ../../voces/clips.json [--record-page]
 import argparse, json, os, sys
 
