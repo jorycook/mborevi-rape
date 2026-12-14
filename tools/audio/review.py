@@ -20,7 +20,17 @@
 # The same audio again (a run that made the same MP3) keeps its entry's id, and what the entry says that a run does not
 # (approved: when a listener let a held clip into the app, marks.py; the note after its gloss, as «toma nueva, recortada
 # de la frase …», when the run gives none: merge_review.py --note gives one).
-import hashlib, re, zlib
+# The ids the page has had are kept beside it (LEDGER: voces/ids.json), each with its audio (audio(): the first 10 hex
+# digits of the SHA-1 of its base64), from the first page this rule built (2026-12-03) on: an id once given to one
+# audio names that audio on every page after it, whether or not the page between had the id. So a key's id goes to a
+# clip only when the page has no entry with it and the ledger names it with no other audio (free()): a page built
+# again from an older one, with an alternate of a key whose take has changed (the held clips round rebuilt its page
+# from the round's base each pass), gives the new take its audio's id, not the id of the take before it; and the take
+# that had its key's id, back in the place of another clip of its key, has it again, and so its marks (again()).
+# merge_review.py and build_review.py read the ledger, add the ids of the page they write (keep_ids), and write
+# nothing when the page gives an id another audio than the ledger names; tests/test-docs.js checks the repository's
+# page against it.
+import hashlib, json, os, re, zlib
 
 TAG = 'antes'
 # what an entry that a new clip replaced says on the page, after its gloss (by the status it had)
@@ -56,9 +66,66 @@ def key_id(key):
     return 'c' + format(zlib.crc32(key.encode('utf-8')), '08x')
 
 
+def audio(b64):
+    """an audio as the ledger and the records name it: the first 10 hex digits of the SHA-1 of its base64"""
+    return hashlib.sha1(b64.encode('utf-8')).hexdigest()[:10]
+
+
 def audio_id(key, b64):
     """the id of a clip that replaced another of its key: 'c' + CRC-32 of key, «#» and the start of its audio's SHA-1"""
-    return 'c' + format(zlib.crc32((key + '#' + hashlib.sha1(b64.encode('utf-8')).hexdigest()[:10]).encode('utf-8')), '08x')
+    return 'c' + format(zlib.crc32((key + '#' + audio(b64)).encode('utf-8')), '08x')
+
+
+LEDGER = 'ids.json'
+
+
+def ledger_of(page):
+    """the path of the ledger beside a page (voces/clips.json: voces/ids.json)"""
+    return os.path.join(os.path.dirname(os.path.abspath(page)), LEDGER)
+
+
+def read_ledger(page):
+    """{id: audio} of the ids the page has had (the ledger beside it; {} when it has none yet)"""
+    path = ledger_of(page)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def keep_ids(ledger, clips):
+    """adds each entry's id with its audio to the ledger, never changing one it has; returns the entries whose id it
+    names with another audio (an id given to a second audio: the page breaks the rule)"""
+    return [c for c in clips if ledger.setdefault(c['id'], audio(c['b64'])) != audio(c['b64'])]
+
+
+def write_ledger(page, ledger):
+    """the ledger beside the page, one id a line, in the order of the ids"""
+    with open(ledger_of(page), 'w', encoding='utf-8') as fh:
+        json.dump(dict(sorted(ledger.items())), fh, indent=0)
+        fh.write('\n')
+
+
+def broken(ledger, clips, path):
+    """what keep_ids would find, said (the ledger left as it is): one line per entry whose id the ledger, or an entry
+    before it on the page, gives another audio; '' when there is none"""
+    seen = dict(ledger)
+    return '\n'.join(f"{path}: {c['id']} ({c['key']}) holds the audio {audio(c['b64'])}, and the ids it has had "
+                     f"({LEDGER}) give it {seen[c['id']]}: an id names one audio; nothing written"
+                     for c in keep_ids(seen, clips))
+
+
+def free(key, b64, ids, ledger=None):
+    """may a clip of key with this audio (b64) have its key's id: no entry of the page (ids) has it, and the ledger
+    names it with no other audio"""
+    k = key_id(key)
+    return k not in ids and (ledger or {}).get(k, audio(b64)) == audio(b64)
+
+
+def again(key, b64, ids, ledger=None):
+    """is this the take that had its key's id, back (in the place of another clip of its key): the ledger names the
+    key's id with this very audio, and no entry of the page has it; it has its id again, and so its marks"""
+    return free(key, b64, ids, ledger) and key_id(key) in (ledger or {})
 
 
 def base(key):
@@ -89,11 +156,11 @@ def retire(clips, old):
     return dict(old, key=spare(clips, old['key']), status='alt', es=(es + ' · ' if es else '') + note)
 
 
-def place(clips, entry):
-    """puts a clip on the page by the rule above (entry: an entry without its id, or whose id is ignored); returns what
-    happened: 'same' (the same audio: the entry is updated, its id kept), 'added' (a key new to the page), 'replaced'
-    (the old entry is now an alternate, right under the new one), 'chosen' (an alternate with this audio became the
-    key's entry; with another clip replaced, 'replaced' too)"""
+def place(clips, entry, ledger=None):
+    """puts a clip on the page by the rule above (entry: an entry without its id, or whose id is ignored; ledger: the
+    ids the page has had, read_ledger); returns what happened: 'same' (the same audio: the entry is updated, its id
+    kept), 'added' (a key new to the page), 'replaced' (the old entry is now an alternate, right under the new one),
+    'chosen' (an alternate with this audio became the key's entry; with another clip replaced, 'replaced' too)"""
     key, b64 = entry['key'], entry['b64']
     at = next((i for i, c in enumerate(clips) if c['key'] == key), None)
     if at is not None and clips[at]['b64'] == b64:
@@ -107,7 +174,7 @@ def place(clips, entry):
     ids = {c['id'] for c in clips}
     if twin is not None:
         new_id = clips[twin]['id']
-    elif at is None and key_id(key) not in ids:
+    elif free(key, b64, ids, ledger) if at is None else again(key, b64, ids, ledger):
         new_id = key_id(key)
     else:
         new_id = audio_id(key, b64)
@@ -139,12 +206,14 @@ def place(clips, entry):
     return '+'.join(what)
 
 
-def reconcile(old, new):
+def reconcile(old, new, ledger=None):
     """a page built again from scratch (new: its entries, each with its key's id) set against the page it replaces
     (old): an entry whose key the old page had with the same audio keeps that entry's id; with another audio, it gets
-    its audio's id (or the id of an old alternate with that audio), and the old entry stays, as an alternate right
-    under it, with its id. Entries of the old page whose key the new page lacks are left out, as before. Returns the
-    page"""
+    its audio's id (or the id of an old alternate with that audio, or its key's id if the ledger names it with this
+    audio: the take that had it, back), and the old entry stays, as an alternate right under it, with its id; a key
+    the old page lacks has its key's id if it is free (the ledger, the ids the page has had, names it with no other
+    audio), else its audio's. Entries of the old page whose key the new page lacks are left out, as before. Returns
+    the page"""
     out = []
     by_key = {c['key']: c for c in old}
     ids = {c['id'] for c in old}
@@ -152,13 +221,15 @@ def reconcile(old, new):
     for e in new:
         prev = by_key.get(e['key'])
         if prev is None:
-            out.append(dict(e, id=key_id(e['key']) if key_id(e['key']) not in ids else audio_id(e['key'], e['b64'])))
+            own = free(e['key'], e['b64'], ids, ledger)
+            out.append(dict(e, id=key_id(e['key']) if own else audio_id(e['key'], e['b64'])))
             continue
         if prev['b64'] == e['b64']:
             out.append({**prev, **e, 'id': prev['id']})
             continue
         twin = next((c for c in old if c.get('status') == 'alt' and base(c['key']) == e['key'] and c['b64'] == e['b64']), None)
-        out.append(dict(e, id=twin['id'] if twin else audio_id(e['key'], e['b64'])))
+        back = again(e['key'], e['b64'], ids, ledger)
+        out.append(dict(e, id=twin['id'] if twin else key_id(e['key']) if back else audio_id(e['key'], e['b64'])))
         moved.setdefault(e['key'], []).append(prev)
     # each replaced entry right under the clip that replaced it, named as the page names the clips the app had
     for key, olds in moved.items():

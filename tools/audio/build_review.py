@@ -5,13 +5,15 @@
 # entry the id of its key. Built again over a page that is there, an entry whose key had the same audio keeps that
 # entry's id; one whose key had another audio gets an id of its own, and the entry it replaces keeps its id, and so its
 # marks, as an alternate right after it (key#antes, …), «la toma que la app tenía antes» (review.name_old, as
-# merge_review.py names it). The old page's other entries (its alternates, keys the report lacks) are left out:
-# merge_review.py, which keeps every entry, is the tool for a page that is there.
+# merge_review.py names it); a key the old page lacks gets its key's id unless the ids the page has had (the ledger
+# beside it, voces/ids.json) give it to another audio: then its audio's. The old page's other entries (its alternates,
+# keys the report lacks) are left out: merge_review.py, which keeps every entry, is the tool for a page that is there.
+# The ledger gets the ids of the page written; a page that gives an id another audio than it names is not written.
 # Usage: python3 build_review.py OUT_DIR/report.json inventory-es.json ../../voces/clips.json
 import json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from review import key_id, reconcile  # noqa: E402
+from review import broken, keep_ids, key_id, read_ledger, reconcile, write_ledger  # noqa: E402
 
 with open(sys.argv[1], encoding='utf-8') as fh:
     report = json.load(fh)
@@ -34,8 +36,14 @@ old = []
 if os.path.exists(path):
     with open(path, encoding='utf-8') as fh:
         old = json.load(fh)
-out = reconcile(old, out)
+ledger = read_ledger(path)
+out = reconcile(old, out, ledger)
+wrong = broken(ledger, out, path)
+if wrong:
+    sys.exit(wrong)
+keep_ids(ledger, out)
 with open(path, 'w', encoding='utf-8') as fh:
     json.dump(out, fh, ensure_ascii=False)
+write_ledger(path, ledger)
 print(len(out), 'clips;', sum(1 for x in out if x['status'] == 'held'), 'held;', sum(1 for x in out if x['status'] == 'alt'),
       'kept beside the clip that replaced them;', round(len(json.dumps(out)) / 1e6, 2), 'MB')

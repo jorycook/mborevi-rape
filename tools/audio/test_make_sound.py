@@ -936,6 +936,56 @@ class Ids(unittest.TestCase):
         self.assertEqual(review.spare(page, 'w:avati'), 'w:avati#antes2')
         self.assertEqual(review.spare(page, 'w:óga'), 'w:óga#antes')
 
+    def test_a_key_s_id_goes_to_a_clip_only_if_no_page_gave_it_another_audio(self):
+        # the held clips round's rebuilt page: tĩ's alternate, take 22 on the pages before, take 160 now; the page it
+        # is rebuilt from has no w:tĩ#nueva, and the ledger (the ids the page has had) names the key's id with take 22
+        key, ledger = 'w:tĩ#nueva', {review.key_id('w:tĩ#nueva'): review.audio('T22')}
+        self.assertFalse(review.free(key, 'T160', set(), ledger))
+        self.assertTrue(review.free(key, 'T22', set(), ledger))          # the same take back: its id again
+        self.assertTrue(review.free(key, 'T160', set(), {}))             # a key no page has had
+        self.assertFalse(review.free(key, 'T22', {review.key_id(key)}, ledger))   # an entry of the page has it
+        clips = [entry('w:tĩ', 'held', 'H', 'nariz')]
+        self.assertEqual(review.place(clips, dict(entry(key, 'alt', 'T160', 'nariz'), id=None), ledger), 'added')
+        self.assertEqual(clips[1]['id'], review.audio_id(key, 'T160'))
+        clips = [entry('w:tĩ', 'held', 'H', 'nariz')]
+        review.place(clips, dict(entry(key, 'alt', 'T22', 'nariz'), id=None), ledger)
+        self.assertEqual(clips[1]['id'], review.key_id(key))
+        # without a ledger, as before it: the key's id whatever its audio
+        clips = [entry('w:tĩ', 'held', 'H', 'nariz')]
+        review.place(clips, dict(entry(key, 'alt', 'T160', 'nariz'), id=None))
+        self.assertEqual(clips[1]['id'], review.key_id(key))
+        # the take that had the key's id, back in the place of another take of its key: its id again, and the take it
+        # replaces keeps its own; a take the ledger does not name with the key's id gets its audio's
+        clips = [dict(entry(key, 'alt', 'T160', 'nariz'), id=review.audio_id(key, 'T160'))]
+        self.assertEqual(review.place(clips, dict(entry(key, 'alt', 'T22', 'nariz'), id=None), ledger), 'replaced')
+        self.assertEqual([(c['key'], c['id']) for c in clips], [(key, review.key_id(key)),
+                                                                (key + '#antes', review.audio_id(key, 'T160'))])
+        clips = [dict(entry(key, 'alt', 'T160', 'nariz'), id=review.audio_id(key, 'T160'))]
+        review.place(clips, dict(entry(key, 'alt', 'T7', 'nariz'), id=None), ledger)
+        self.assertEqual(clips[0]['id'], review.audio_id(key, 'T7'))
+
+    def test_the_ledger_keeps_the_first_audio_of_each_id_one_id_a_line(self):
+        ledger = {'c00000002': review.audio('B')}
+        page = [entry('w:apyka', 'app', 'A'), dict(entry('w:óga', 'app', 'O'), id='c00000002')]
+        self.assertEqual(review.keep_ids(ledger, page), [page[1]])           # it gives c00000002 another audio
+        self.assertEqual(ledger, {'c00000002': review.audio('B'), review.key_id('w:apyka'): review.audio('A')})
+        self.assertIn('c00000002 (w:óga) holds the audio ' + review.audio('O'), review.broken({'c00000002': review.audio('B')},
+                                                                                              page, 'clips.json'))
+        self.assertEqual(review.broken({}, page[:1], 'clips.json'), '')
+        # two entries of one page with one id and two audios break it too
+        self.assertTrue(review.broken({}, [page[0], dict(page[0], b64='A2')], 'clips.json'))
+        tmp = tempfile.mkdtemp()
+        try:
+            at = os.path.join(tmp, 'clips.json')
+            self.assertEqual(review.read_ledger(at), {})
+            review.write_ledger(at, ledger)
+            with open(os.path.join(tmp, 'ids.json'), encoding='utf-8') as fh:
+                text = fh.read()
+            self.assertEqual(text, '{\n' + ',\n'.join(f'"{k}": "{v}"' for k, v in sorted(ledger.items())) + '\n}\n')
+            self.assertEqual(review.read_ledger(at), ledger)
+        finally:
+            shutil.rmtree(tmp)
+
 
 class Review(unittest.TestCase):
     """merge_review.py: a run's clips on the listening page (voces/clips.json), each id naming one audio; with --alt, as
@@ -1092,10 +1142,17 @@ class Review(unittest.TestCase):
         with open(real, encoding='utf-8') as f:
             text = f.read()
         write(self.page, text)
+        # with the ids the page has had beside it, which name every id of the page with its audio: it is given back
+        # byte for byte too
+        with open(review.ledger_of(real), encoding='utf-8') as f:
+            ids = f.read()
+        write(review.ledger_of(self.page), ids)
         out, got = self.merge([])
         self.assertEqual(out.returncode, 0, out.stderr)
         with open(self.page, encoding='utf-8') as f:
             self.assertEqual(f.read(), text)
+        with open(review.ledger_of(self.page), encoding='utf-8') as f:
+            self.assertEqual(f.read(), ids)
         noted = [c for c in json.loads(text) if c['status'] == 'app' and ' · ' in c['es']]
         self.assertGreaterEqual(len(noted), 10)
         write(self.inv, json.dumps([{'grade': c['grade'], 'key': c['key'], 'text': c['text'], 'kind': c['kind'],
@@ -1176,6 +1233,40 @@ class Review(unittest.TestCase):
         self.assertNotEqual(out.returncode, 0)
         self.assertEqual(read_json(self.page), self.before)
 
+    def test_the_ledger_gets_the_ids_of_the_page_written(self):
+        out, page = self.merge([self.run_entry('w:apyka', 'NEW', heard='apyka')])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(read_json(review.ledger_of(self.page)), {c['id']: review.audio(c['b64']) for c in page})
+        # a page made again from an older one keeps them all: the ledger only grows
+        write(self.page, json.dumps(self.before, ensure_ascii=False))
+        out, page = self.merge([])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn(review.audio_id('w:apyka', 'NEW'), read_json(review.ledger_of(self.page)))
+
+    def test_an_alternate_whose_take_changed_gets_its_audio_s_id(self):
+        # the held clips round's case: each pass rebuilt the page from the round's base, with the alternates of the
+        # held keys put on it again; tĩ's went from one take to another, and must not keep the id of the one before
+        write(review.ledger_of(self.page), json.dumps({review.key_id('w:kamby#nueva'): review.audio('T22')}))
+        out, page = self.merge([self.run_entry('w:kamby', 'T160', heard='kamby')], '--alt', '--tag', 'nueva')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        alt = [c for c in page if c['key'] == 'w:kamby#nueva']
+        self.assertEqual([(c['b64'], c['id']) for c in alt], [('T160', review.audio_id('w:kamby#nueva', 'T160'))])
+        ledger = read_json(review.ledger_of(self.page))
+        self.assertEqual(ledger[review.key_id('w:kamby#nueva')], review.audio('T22'))
+        self.assertEqual(ledger[review.audio_id('w:kamby#nueva', 'T160')], review.audio('T160'))
+
+    def test_a_page_that_gives_an_id_another_audio_is_not_written(self):
+        # the ledger says apyka's id named another take before: the page that gives it to «OLD» breaks the rule, and
+        # neither the page nor the ledger is written
+        ledger = json.dumps({review.key_id('w:apyka'): review.audio('EARLIER')})
+        write(review.ledger_of(self.page), ledger)
+        out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')])
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn(review.key_id('w:apyka') + ' (w:apyka) holds the audio ' + review.audio('OLD'), out.stderr)
+        self.assertEqual(read_json(self.page), self.before)
+        with open(review.ledger_of(self.page), encoding='utf-8') as f:
+            self.assertEqual(f.read(), ledger)
+
 
 class Build(unittest.TestCase):
     """build_review.py: a page built from a run's report; built again over the page that is there, its ids still name
@@ -1216,6 +1307,21 @@ class Build(unittest.TestCase):
             ('w:avati', 'app', 'V2', review.audio_id('w:avati', 'V2')),
             ('w:avati#antes', 'alt', 'V', review.key_id('w:avati'))])
         self.assertEqual(page[2]['es'], 'maíz · la toma que la app tenía antes')
+
+    def test_built_again_a_key_whose_id_named_another_audio_gets_its_audio_s_id(self):
+        # kamby left the page, and comes back with another take: its key's id named the take before it
+        self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:kamby', 'K0')])
+        self.build([self.run_entry('w:apyka', 'A')])
+        page = self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:kamby', 'K1')])
+        self.assertEqual([(c['key'], c['id']) for c in page], [('w:apyka', review.key_id('w:apyka')),
+                                                               ('w:kamby', review.audio_id('w:kamby', 'K1'))])
+        # the take that had the key's id, back: it has it again (and so its marks), the one it replaces beside it
+        page = self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:kamby', 'K0')])
+        self.assertEqual([(c['key'], c['b64'], c['id']) for c in page[1:]], [
+            ('w:kamby', 'K0', review.key_id('w:kamby')), ('w:kamby#antes', 'K1', review.audio_id('w:kamby', 'K1'))])
+        self.assertEqual(read_json(review.ledger_of(self.page)), {
+            review.key_id('w:apyka'): review.audio('A'), review.key_id('w:kamby'): review.audio('K0'),
+            review.audio_id('w:kamby', 'K1'): review.audio('K1')})
 
 
 MARKS = os.path.join(HERE, 'marks.py')

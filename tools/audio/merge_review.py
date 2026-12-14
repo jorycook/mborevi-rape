@@ -1,11 +1,13 @@
 # Adds the clips of a partial make_sound.py run to the listening page's data (voces/clips.json), keeping every entry
 # already there. Spanish glosses come from an inventory with «es» (e.g. the unit's own words and say phrases).
 # A mark made on the page stays with its clip, not with its key (review.py): the same audio keeps its entry's id (and
-# the note after its gloss, unless --note gives another); a key new to the page gets the id of its key; a clip that
-# replaces the one its key had gets an id of its own, and the entry it replaces keeps its id, and so its marks, as an
-# alternate right after it, key#antes (#antes2, … when that is taken), «la toma que la app tenía antes» (or, when it
-# was listed already among the key's alternates, as sa'yju's take 3, that entry says so after its own words). So a
-# re-take needs no step of its own to keep the clip it replaces.
+# the note after its gloss, unless --note gives another); a key new to the page gets the id of its key, unless the ids
+# the page has had (the ledger beside it, voces/ids.json) give that id to another audio: then the id of its audio; a
+# clip that replaces the one its key had gets an id of its own, and the entry it replaces keeps its id, and so its
+# marks, as an alternate right after it, key#antes (#antes2, … when that is taken), «la toma que la app tenía antes»
+# (or, when it was listed already among the key's alternates, as sa'yju's take 3, that entry says so after its own
+# words). So a re-take needs no step of its own to keep the clip it replaces. The ledger gets the ids of the page
+# written; a page that gives an id another audio than the ledger names is not written (nor the ledger).
 # A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
 # segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the
@@ -21,7 +23,7 @@
 import argparse, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from review import base, name_old, place  # noqa: E402
+from review import base, broken, keep_ids, name_old, place, read_ledger, write_ledger  # noqa: E402
 
 ap = argparse.ArgumentParser(description="Put a run's clips on the listening page.")
 ap.add_argument('report')
@@ -42,6 +44,7 @@ with open(a.inventory, encoding='utf-8') as fh:
 path = a.clips
 with open(path, encoding='utf-8') as fh:
     clips = json.load(fh)
+ledger = read_ledger(path)
 
 in_app = {c['key'] for c in clips if c['status'] != 'alt'}
 done = {}
@@ -58,7 +61,7 @@ for r in report:
     entry = {'grade': r['grade'], 'kind': item.get('kind', ''), 'key': key, 'text': r['text'], 'es': es,
              'heard': r['heard'], 'cer': r['cer'], 'status': status, 'why': r.get('why', []), 'ms': r.get('ms', 0),
              'b64': r['b64']}
-    what = place(clips, entry)
+    what = place(clips, entry, ledger)
     for w in what.split('+'):
         done[w] = done.get(w, 0) + 1
     print(f'{key}: {what}')
@@ -68,8 +71,13 @@ for k in sorted({base(c['key']) for c in clips}):
     name_old(clips, k)
 # stable: each group keeps its order, and a key's alternates come with it
 clips.sort(key=lambda c: 0 if c['status'] == 'held' else 1 if base(c['key']) in run else 2)
+wrong = broken(ledger, clips, path)
+if wrong:
+    sys.exit(wrong)
+keep_ids(ledger, clips)
 with open(path, 'w', encoding='utf-8') as fh:
     json.dump(clips, fh, ensure_ascii=False)
+write_ledger(path, ledger)
 print(f'{done.get("added", 0)} added, {done.get("replaced", 0)} replaced (each kept beside it as an alternate), '
       f'{done.get("same", 0)} the same audio, {len(clips)} clips; {sum(1 for c in clips if c["status"] == "held")} held, '
       f'{sum(1 for c in clips if c["status"] == "alt")} alternates')

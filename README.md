@@ -753,7 +753,14 @@ must account for exactly the 33 keys the page held that day: each is in its «vo
 is still held on the page, under the id the record gives, and in no sound file, with what was searched, its best take
 and why none was installed; and the page shows at most one alternate for such a key, the one its record names
 (`key#nueva`), heard as the record says and saying after the gloss why it is not in the app («no es firme», or «su
-margen es menor de +2», as its best take is).
+margen es menor de +2», as its best take is), and is the record's best take: made as it, heard as it and as the word, as
+long as the record says, its cut.py command (`again`) the cut its `made` gives. A still-held key's best take has its own
+figures (its smallest margin, its first sign, firm exactly when each of the four changes is heard as the word, and
+`why_not` quoting it and naming each change it is heard otherwise under), and each figure its `searched` and `why_not`
+give is its `counts` (and the search's figures for the sixth pass and for the takes past 192 are its keys' sums); every
+entry's `first` is the first sign of what it was heard as, its date the record's, and «the least under them» in its
+`firm` the least margin it gives. And every id of the listening page is in `voces/ids.json`, the ids the page has had,
+with the audio it holds.
 
 ```bash
 node tests/test-roles.js
@@ -804,7 +811,7 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 143 tests
+the song, the first game on the poem's night and the big star), the voice check's 149 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
 its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
 that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
@@ -965,31 +972,31 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (143 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (149 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of
 `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and
-`build_review.py` give them, its words for the clips the app had, and the note after a new clip's
-gloss, which the page keeps when a run brings the same audio again and when `merge_review.py` builds it again with
-nothing to merge (the repository's own page comes back byte for byte), `marks.py` on a project of its own (a folder of
-marks, or the page's export, one file), the approvals `recheck.py` keeps, and the re-take rule's `takes.py` and `cut.py`
-in every part that needs no model: the take numbers, the rival spellings, the rule and its bar, the candidate with the
-largest smallest margin (never the first over the bar), the chosen take as a run's report, which
-`recheck.py --run --pick` installs, the measures, firmness and the survey of the installed clips with stand-ins for the
-recognizer (one hears each of the four small changes as it is set: a clip heard otherwise under any one of them is not
-firm), what the check reads as the text never a rival of it (óga heard «oga») and what it passes with a letter wrong
-always one, a clip measured over rival texts (`--against`, a change it passes with a letter wrong not heard exactly),
-the folders `takes.py` and `cut.py` write into, made when they are not there, and a held key with no end in the
-inventory made and measured with its text's last word as its end, by `takes.py` (the chosen take's report has that end)
-and by `cut.py`, a key with no end that a sound file has a clip of refused, and `--pick`'s bar of +2 for a held key;
-where `cut.py` finds a word in what was heard in a take (once, as the check reads it: joined to the word before or
-after it, with the acute, *c* for *k*; never starting or ending inside any of the six digraphs, nor before a letter's
-mark; not a take heard as the word alone or with it twice), a carrier's takes and a word's own takes cut through its
-`main()`, which take is a word's own, one cut made again from its recorded point (`--own`, and `--own` with `--phrase`
-refused), and another item's own takes by its key (`{"item": KEY}`, `--item`; with `--own` or `--phrase`, or a key not
-in the inventory, refused); with numpy, the four small changes and a cut on sample arrays, and with ffmpeg's LAME and
-scipy, the MP3 step, each skipped where its library is missing: 6 tests without numpy, 1 without scipy or ffmpeg's
-LAME):
+`build_review.py` give them (an id once given to one audio, in the ledger `voces/ids.json`, never given to another), its
+words for the clips the app had, and the note after a new clip's gloss, which the page keeps when a run brings the same
+audio again and when `merge_review.py` builds it again with nothing to merge (the repository's own page comes back byte
+for byte), `marks.py` on a project of its own (a folder of marks, or the page's export, one file), the approvals
+`recheck.py` keeps, and the re-take rule's `takes.py` and `cut.py` in every part that needs no model: the take numbers,
+the rival spellings, the rule and its bar, the candidate with the largest smallest margin (never the first over the
+bar), the chosen take as a run's report, which `recheck.py --run --pick` installs, the measures, firmness and the survey
+of the installed clips with stand-ins for the recognizer (one hears each of the four small changes as it is set: a clip
+heard otherwise under any one of them is not firm), what the check reads as the text never a rival of it (óga heard
+«oga») and what it passes with a letter wrong always one, a clip measured over rival texts (`--against`, a change it
+passes with a letter wrong not heard exactly), the folders `takes.py` and `cut.py` write into, made when they are not
+there, and a held key with no end in the inventory made and measured with its text's last word as its end, by `takes.py`
+(the chosen take's report has that end) and by `cut.py`, a key with no end that a sound file has a clip of refused, and
+`--pick`'s bar of +2 for a held key; where `cut.py` finds a word in what was heard in a take (once, as the check reads
+it: joined to the word before or after it, with the acute, *c* for *k*; never starting or ending inside any of the six
+digraphs, nor before a letter's mark; not a take heard as the word alone or with it twice), a carrier's takes and a
+word's own takes cut through its `main()`, which take is a word's own, one cut made again from its recorded point
+(`--own`, and `--own` with `--phrase` refused), and another item's own takes by its key (`{"item": KEY}`, `--item`; with
+`--own` or `--phrase`, or a key not in the inventory, refused); with numpy, the four small changes and a cut on sample
+arrays, and with ffmpeg's LAME and scipy, the MP3 step, each skipped where its library is missing: 6 tests without
+numpy, 1 without scipy or ffmpeg's LAME):
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -1054,17 +1061,25 @@ its own (the CRC-32 of the key, «#» and the first 10 hex digits of the SHA-1 o
 keeps its id, and with it its marks, as the alternate `key#antes` (`#antes2`, … when that is taken), right after it; an
 alternate whose audio becomes the app's clip brings its id along. `merge_review.py` and `build_review.py` give ids so;
 `build_review.py`, built again over a page that is there, keeps the entries it replaces, not the page's other
-alternates. The clips replaced so far keep the ids they had in the app: `w:sa'yju#3`, `w:apyka#antes`, `w:avati#antes`,
-`w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round `w:jajotopáta#antes2` (the first fix round's clip,
-with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`, `w:nambi#antes`, `w:ryguasu#antes` and
-`w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page has shown in the app, has its audio's
-own id. After the gloss, the page says which clips the app had before: one, «la toma que la app tenía antes»; more, by
-age, «la primera toma que tuvo la app» (the oldest, the lowest of them on the page), «la segunda…», up to «la décima»,
-then «la toma 11.ª que tuvo la app»; a take listed among a key's alternates that the app had (sa'yju's take 3) says so
-after its own words, and holds the id the clip had in the app. A held take a new clip replaces keeps its id the same
-way, as `key#antes`, and says after the gloss «la toma retenida de antes» (`review.WAS['held']`): the 29 held takes the
-held clips round replaced on 2026-12-13 (`w:jagua#antes`, `w:kavaju#antes`, …), eleven of them with a listener's «Suena
-mal». A new clip stays in the grade the page lists its key in.
+alternates. The ids the page has had are kept beside it, in `voces/ids.json`, each with its audio (the first 10 hex
+digits of the SHA-1 of its base64), from the first page this rule made (2026-12-03) on: a key's id goes to a clip only
+when no page gave it to another audio, so a page built again from an older one cannot give a take an id another take had
+(the held clips round built its page again from the round's base each pass, and when its sixth pass made tĩ's alternate
+take 160 of «tesa ha tĩ», not take 22, the new take was given take 22's id, `cb4c8c1ab`; it has its audio's,
+`c8dca0341`), and the take that had its key's id, back, has it again, and so its marks. Both tools add the ids of the
+page they write and write nothing when the page would give an id another audio than the ledger names, and `test-docs.js`
+checks the repository's page against it. The clips replaced so far keep the ids they had in the app: `w:sa'yju#3`,
+`w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round
+`w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`,
+`w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page
+has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had before: one, «la
+toma que la app tenía antes»; more, by age, «la primera toma que tuvo la app» (the oldest, the lowest of them on the
+page), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app»; a take listed among a key's alternates
+that the app had (sa'yju's take 3) says so after its own words, and holds the id the clip had in the app. A held take a
+new clip replaces keeps its id the same way, as `key#antes`, and says after the gloss «la toma retenida de antes»
+(`review.WAS['held']`): the 29 held takes the held clips round replaced on 2026-12-13 (`w:jagua#antes`,
+`w:kavaju#antes`, …), eleven of them with a listener's «Suena mal». A new clip stays in the grade the page lists its key
+in.
 
 For a new unit, voice only its own words and phrases, then add them without touching the clips already made. A
 night with a text (a poem, a tongue twister, a song: `night.text`) gives its lines too, and the questions the big star
@@ -1288,24 +1303,27 @@ the first checker had replaced for their sound alone («peteĩ narã», «mokõi
 takes). And for the four keys still held after that, every phrase the round had cut at the phrase rate (0.92) was cut at
 the word rate too (0.85, the rate of the app's word clips: `"kind": "word"`), with «pa mitã» (which the first checker
 had replaced for pa, since pa came first) at both rates, «Che tĩ» at the phrase rate, and the Say line «Akã, tesa, tĩ,
-juru!»'s own takes, by its key (`{"item": …}`) (4416 more takes). 29 keys reached the bar of +2 (a held key has no
-installed clip to beat): 25 cuts from phrases (among them «Che juru», from «Ahechuka che juru», +10.82, the story's page
-5, from «Kuehe jasy ombohesape tape, …», +8.78, «Héẽ, roipytyvõta.», from «Che sy he'i: héẽ, roipytyvõta.», +7.66, and
-«Jagua oĩ tupa ykére», from take 172 of «Ko pyhare jagua oĩ tupa ykére.», +8.00, which no take had given, «Che akã»,
-from «Kóva che akã», +9.46, ovetã and okẽ, from takes 53 and 175 of «eipe'amína ovetã» and «emboty okẽ», +7.60 and
-+4.13, which their phrases' first 24 takes had not given, narã, from take 17 of the place card, +8.51, which its carrier
-phrases had not given, and mitã, from take 156 of «mokõi mitã» at the word rate, +2.45, which no phrase had given at the
-phrase rate), 1 cut from a key's own take («Ñandu Pysã», +7.56) and 3 takes; the thinnest margins are vaka's (+2.28,
-from «peteĩ vaka»), mitã's (+2.45, its nearest rival «imitã», a trace of mokõi's i before it) and irũ's (+2.61, cut from
-a take of «che irũ» heard as one word). Each was heard again by `recheck.py --run --pick`, added to the sound file of
-every grade whose nights ask for its key (`merge_clips.py`, `copy_clips.py`) and put on the listening page by
-`merge_review.py`, the held take right under it as `key#antes`, and each is made again byte for byte by `takes.py` or
-`cut.py` from what its entry gives (`takes.py` refuses a key with no end that a sound file has a clip of, so for such a
-key it is run with `--project` naming sound files without it). 4 keys stay held: none of their takes and cuts was heard
-exactly, or, for tĩ and hũ, the ones that were are not firm, and each of these two has its best such take on the page as
-an alternate, `key#nueva`, for a listener to compare. Story page 3 can never be heard right with this voice: it has no
-sign for the tilde of g̃, so «… hag̃ua.» reaches it as «… hagua.», and every take says it oral. `test-docs.js` holds the
-record as it holds unit 6's, and holds it to account for all 33 keys.
+juru!»'s own takes, by its key (`{"item": …}`) (4416 more takes). Then, for tĩ and hũ, takes 193 to 384 of the one
+phrase of each whose cuts had been heard exactly, at the word rate («tesa ha tĩ», «Morotĩ ha hũ»: 384 more takes, 5 cuts
+heard exactly, none firm). 29 keys reached the bar of +2 (a held key has no installed clip to beat): 25 cuts from
+phrases (among them «Che juru», from «Ahechuka che juru», +10.82, the story's page 5, from «Kuehe jasy ombohesape tape,
+…», +8.78, «Héẽ, roipytyvõta.», from «Che sy he'i: héẽ, roipytyvõta.», +7.66, and «Jagua oĩ tupa ykére», from take 172
+of «Ko pyhare jagua oĩ tupa ykére.», +8.00, which no take had given, «Che akã», from «Kóva che akã», +9.46, ovetã and
+okẽ, from takes 53 and 175 of «eipe'amína ovetã» and «emboty okẽ», +7.60 and +4.13, which their phrases' first 24 takes
+had not given, narã, from take 17 of the place card, +8.51, which its carrier phrases had not given, and mitã, from take
+156 of «mokõi mitã» at the word rate, +2.45, which no phrase had given at the phrase rate), 1 cut from a key's own take
+(«Ñandu Pysã», +7.56) and 3 takes; the thinnest margins are vaka's (+2.28, from «peteĩ vaka»), mitã's (+2.45, its
+nearest rival «imitã»: the cut starts in connected speech, right after mokõi's i) and irũ's (+2.61, cut from a take of
+«che irũ» heard as one word). Each was heard again by `recheck.py --run --pick`, added to the sound file of every grade
+whose nights ask for its key (`merge_clips.py`, `copy_clips.py`) and put on the listening page by `merge_review.py`, the
+held take right under it as `key#antes`, and each is made again byte for byte by `takes.py` or `cut.py` from what its
+entry gives (`takes.py` refuses a key with no end that a sound file has a clip of, so for such a key it is run with
+`--project` naming sound files without it). 4 keys stay held: none of their takes and cuts was heard exactly, or, for tĩ
+and hũ, the ones that were are not firm (each of tĩ's 22 is heard «ti» with 30 ms more silence before; of hũ's 2, one
+fails peak 0.7 and the other that silence), and each of these two has its best such take on the page as an alternate,
+`key#nueva`, for a listener to compare. Story page 3 can never be heard right with this voice: it has no sign for the
+tilde of g̃, so «… hag̃ua.» reaches it as «… hagua.», and every take says it oral. `test-docs.js` holds the record as it
+holds unit 6's, and holds it to account for all 33 keys.
 
 ```bash
 tools/venv/bin/python tools/audio/takes.py --installed tools/audio/out-takes/installed.json
