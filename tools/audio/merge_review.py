@@ -11,12 +11,14 @@
 # changed that the ledger does not hold (review.take_in): one whose ids it gives other audios, one with ids it lacks,
 # or one with no ledger beside it at all, even an empty page or none yet (a ledger started from the page alone would
 # not know the ids the pages before it gave), unless --record-page takes the lacking ids in, as the page gives them, or
-# starts the ledger (only for a page whose ids no page before it gave other audios).
+# starts the ledger (only for a page whose ids no page before it gave other audios). A page that is not there beside a
+# ledger with ids in it is lost (git gives it back), and is not started again.
 # A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
 # segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the
 # alternates of a key (below) stay with it.
-# Each entry keeps what the check found wrong with its take (why: lost_nasal, lost_first, lost_puso), which the page says.
+# Each entry keeps what the check found wrong with its take (why: lost_nasal, lost_first, lost_puso), which the page
+# says.
 # With --alt, the run's clips go on the page as alternates (status «alt», «Alternativa: no está en la app»), to be
 # compared with the app's, which they never replace: a clip of a key the app has (an entry on the page that is not an
 # alternate) is listed under that key, «#» and its take number (`w:sa'yju#3`, «toma 3»), or «#» and --tag's word,
@@ -50,12 +52,17 @@ with open(a.report, encoding='utf-8') as fh:
 with open(a.inventory, encoding='utf-8') as fh:
     inv = {x['key']: x for x in json.load(fh)}
 path = a.clips
-# a page that is not there yet is an empty one (take_in then refuses it with no ledger beside it, or --record-page starts it)
+ledger = read_ledger(path)
+# a page that is not there yet is an empty one (take_in then refuses it with no ledger beside it, or --record-page
+# starts it); but beside a ledger with ids in it the page was there, and is lost: a page started again would hold only
+# this run's clips
 clips = []
 if os.path.exists(path):
     with open(path, encoding='utf-8') as fh:
         clips = json.load(fh)
-ledger = read_ledger(path)
+elif ledger:
+    sys.exit(f'{path}: not there, and {len(ledger)} ids are in the ledger beside it: the page is lost (git checkout '
+             f'or git restore gives it back); a page started again would hold only this run\'s clips; nothing written')
 wrong = take_in(ledger, clips, path, a.record_page)
 if wrong:
     sys.exit(wrong)
@@ -92,6 +99,7 @@ keep_ids(ledger, clips)
 with open(path, 'w', encoding='utf-8') as fh:
     json.dump(clips, fh, ensure_ascii=False)
 write_ledger(path, ledger)
+held = sum(1 for c in clips if c['status'] == 'held')
 print(f'{done.get("added", 0)} added, {done.get("replaced", 0)} replaced (each kept beside it as an alternate), '
-      f'{done.get("same", 0)} the same audio, {len(clips)} clips; {sum(1 for c in clips if c["status"] == "held")} held, '
+      f'{done.get("same", 0)} the same audio, {len(clips)} clips; {held} held, '
       f'{sum(1 for c in clips if c["status"] == "alt")} alternates')

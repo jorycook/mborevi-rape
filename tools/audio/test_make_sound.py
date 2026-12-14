@@ -316,6 +316,8 @@ class Keys(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
+        # removed however setUpClass ends: tearDownClass does not run when it fails
+        cls.addClassCleanup(shutil.rmtree, cls.tmp, True)
         project, src = os.path.join(cls.tmp, 'project'), os.path.join(HERE, '..', '..', 'project')
         os.makedirs(project)
         for f in ('tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'):
@@ -337,10 +339,6 @@ class Keys(unittest.TestCase):
                          if x['grade'] == 'g2']
         cls.node = staticmethod(node)
         cls.project = project
-
-    @classmethod
-    def tearDownClass(cls):
-        shutil.rmtree(cls.tmp)
 
     def nights(self, kind):
         return [n for n in self.fixture['nights'] if n['kind'] == kind]
@@ -1001,6 +999,7 @@ class Review(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.inv = os.path.join(self.tmp, 'inventory.json')
         write(self.inv, json.dumps([
             {'grade': 'g1', 'key': 'w:apyka', 'text': 'apyka', 'kind': 'word', 'es': 'silla'},
@@ -1355,6 +1354,18 @@ class Review(unittest.TestCase):
         self.assertEqual([c['key'] for c in page], ['w:ñandu'])
         self.assertEqual(read_json(review.ledger_of(self.page)), {c['id']: review.audio(c['b64']) for c in page})
 
+    def test_a_lost_page_beside_its_ledger_is_not_started_again(self):
+        # the page gone, the ledger with its ids still beside it: the page is lost (git gives it back), and one started
+        # again would hold only this run's clips, so nothing is written, with --record-page or without
+        os.remove(self.page)
+        for more in ([], ['--record-page']):
+            out, page = self.merge([self.run_entry('w:ñandu', 'N0', heard='ñandu')], *more)
+            self.assertNotEqual(out.returncode, 0)
+            self.assertIn(f'not there, and {len(self.ledger)} ids are in the ledger beside it: the page is lost', out.stderr)
+            self.assertNotIn('Traceback', out.stderr)
+            self.assertFalse(os.path.exists(self.page))
+            self.assertEqual(read_json(review.ledger_of(self.page)), self.ledger)
+
 
 class Build(unittest.TestCase):
     """build_review.py: a page built from a run's report; built again over the page that is there, its ids still name
@@ -1362,6 +1373,7 @@ class Build(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.inv = os.path.join(self.tmp, 'inventory.json')
         write(self.inv, json.dumps([{'grade': 'g1', 'key': k, 'text': k[2:], 'kind': 'word', 'es': es}
                                     for k, es in (('w:apyka', 'silla'), ('w:avati', 'maíz'), ('w:kamby', 'leche'))]))
@@ -1513,6 +1525,7 @@ class Marks(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         tools = os.path.join(self.tmp, 'tools', 'audio')
         os.makedirs(tools)
         # the tools work on the project next to their own folder: copies of them, on a project of this test's own
@@ -2116,6 +2129,7 @@ class Folders(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -2282,6 +2296,7 @@ class Held(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.project = os.path.join(self.tmp, 'project')
         os.makedirs(self.project)
         self.sound('w:avati')

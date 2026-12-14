@@ -780,9 +780,11 @@ from it), has every id their pages gave, each with the audio that came first alo
 the id (a page that gave it another audio descends from one that gave it this one: by ancestry, whatever order a merge
 lists its parents in), and every entry of every ledger committed there, with its audio (a ledger only grows). It is
 skipped, and says so, where that history is not all there: an archive, a shallow clone, a tree that is not its
-repository's root; but in CI, which checks out all of it, a skip fails, and anywhere a history where `b0458cd` is there
-but not under the tip (rewritten), a git that cannot read the repository, and a tree with `voces/ids.json` whose history
-lacks the ledger's first commit, `c98c8bd` (squashed), fail.
+repository's root, a repository without `b0458cd` (an unrelated history, or a rewritten branch fetched alone), or no
+git; but in CI, which checks out all of it, a skip fails, and anywhere a history where `b0458cd` is there but not under
+the tip (rewritten), a git that cannot read the repository, and a tree with `voces/ids.json` whose history lacks the
+ledger's first commit, `c98c8bd` (squashed, rebased or rewritten), fail. It sees only what is committed: a squash made
+after `c98c8bd`, of a branch whose commits gave an id one audio and then another, keeps only the last, and is not seen.
 
 ```bash
 node tests/test-roles.js
@@ -833,7 +835,7 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
 `test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 157 tests
+the song, the first game on the poem's night and the big star), the voice check's 158 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
 its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
 that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
@@ -1012,7 +1014,7 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (157 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (158 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of
 `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and
@@ -1116,18 +1118,21 @@ know the ids the pages before it gave), unless `--record-page` takes the lacking
 starts the ledger (only for a page whose ids no page before it gave other audios). `test-docs.js` checks the
 repository's page against the ledger, and the ledger, against git, with every page and every ledger of `b0458cd` and the
 commits that descend from it (each id with the audio that came first along every line of the history; each entry of a
-committed ledger kept). So `held` goes to `main` by a fast-forward or a merge, never a squash: a squashed history loses
-the pages that first gave an id its audio and the ledgers committed before it, and the check fails it (its tree has
-`voces/ids.json` and its history lacks `c98c8bd`, the ledger's first commit). The clips replaced so far keep the ids
-they had in the app: `w:sa'yju#3`, `w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from
-the third round `w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`,
-`w:mbyja#antes`, `w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which
-no published page has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had
-before: one, «la toma que la app tenía antes»; more, by age, «la primera toma que tuvo la app» (the oldest, the lowest
-of them on the page), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app»; a take listed among a key's
-alternates that the app had (sa'yju's take 3) says so after its own words, and holds the id the clip had in the app. A
-held take a new clip replaces keeps its id the same way, as `key#antes`, and says after the gloss «la toma retenida de
-antes» (`review.WAS['held']`): the 29 held takes the held clips round replaced on 2026-12-13 (`w:jagua#antes`,
+committed ledger kept). So `held` goes to `main` by a fast-forward (a push of `held` to `main`) or a merge commit
+(GitHub's «Create a merge commit»), never «Squash and merge» or «Rebase and merge»: a squashed or rebased history puts
+new commits in place of the pages that first gave an id its audio and the ledgers committed before it, and the check
+fails it (its tree has `voces/ids.json` and its history lacks `c98c8bd`, the ledger's first commit). So does every
+branch that changes the page's ids: a squash of one made after `c98c8bd` would keep only its last page, which the check
+cannot tell from a page made so. The clips replaced so far keep the ids they had in the app: `w:sa'yju#3`,
+`w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round
+`w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`,
+`w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page
+has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had before: one, «la
+toma que la app tenía antes»; more, by age, «la primera toma que tuvo la app» (the oldest, the lowest of them on the
+page), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app»; a take listed among a key's alternates
+that the app had (sa'yju's take 3) says so after its own words, and holds the id the clip had in the app. A held take a
+new clip replaces keeps its id the same way, as `key#antes`, and says after the gloss «la toma retenida de antes»
+(`review.WAS['held']`): the 29 held takes the held clips round replaced on 2026-12-13 (`w:jagua#antes`,
 `w:kavaju#antes`, …), eleven of them with a listener's «Suena mal». A new clip stays in the grade the page lists its key
 in.
 

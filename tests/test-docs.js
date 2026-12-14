@@ -14,31 +14,32 @@
    it), has every id their pages gave, each with an audio no page gave the id after another along any line of the
    history (by ancestry, whatever order a merge lists its parents in), and every entry of every ledger committed there,
    with the same audio (a ledger only grows); a tree with the ledger descends from its first commit, c98c8bd, else its
-   history was squashed or rewritten, and that fails, as does a history where b0458cd is there but not under HEAD and a
-   git that cannot read the repository; without that whole history (an archive, a shallow clone, a tree that is not its
-   repository's root), skipped, and said so, but in CI, which checks out all of it, a skip fails: so no id a committed
-   page gave one audio names another, nor goes from the ledger; the app's entry for a recorded clip that replaced
-   another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it replaced keeps the id
-   it had (recorded with it), and so any mark made on it. A held clip that entered the app on a listener's «Suena bien»
-   (mark: its id) replaced none, keeps its id, and its entry says when it was approved (tools/audio/recheck.py then does
-   not make it again). Every clip a record installed has its entry (INSTALLED, per record): its id is the app's entry's
-   on the listening page, whose audio is the clip every sound file that has the key holds (SHA-1 of the base64), and
-   each clip it replaced (before, and earlier ones) is named by its id: a page entry that holds that audio, heard as the
-   record says (and as long; a held take, with the same why), and says, word for word, what it was, after the entry's
-   gloss (the record's «es»). For unit 6's record, the app's take, by its age as the record gives it, not as the page
-   lists it (review.py's words): one clip replaced, «la toma que la app tenía antes»; more, «earlier» the older ones,
-   the oldest first, then «before», the n-th oldest «la primera toma que tuvo la app», «la segunda…», … «la décima»,
-   then «la toma 11.ª que tuvo la app»; and a take listed among the key's alternates that the app had (sa'yju's take 3,
-   not a key#antes…) says so after its own words too. For the held clips' record, the held take the clip replaced,
-   key#antes: «la toma retenida de antes». So undoing an install (the old clip back in the sound files and on the page,
-   its entry gone from the record) fails here. Each entry whose clip is in the app by the rule (all but a clip a
-   listener let in, whose entry says so) records, in «firm_heard», what each of the four small changes of
-   tools/audio/takes.py (CHANGES) was heard as, and each must be the entry's word as the check reads letters (the puso
-   written ', case folded, c as k, every mark but the nasal one dropped, as óga heard «oga»; no punctuation or spacing;
-   and a puso the recognizer writes for a vowel's glottal onset, before a vowel that follows a vowel or starts the text,
-   which the check forgives where the word has none: «he'ẽ ikatu» for «Héẽ, ikatu.»): a clip heard otherwise under one
-   is not firm. Its «firm» says the same: it names each change, the form it quotes for each (the first after it, or,
-   when there is none, the one it quotes before the first change: «heard «sa'yju» exactly with …») is the one
+   history was squashed, rebased or rewritten, and that fails, as does a history where b0458cd is there but not under
+   HEAD and a git that cannot read the repository; without that whole history (an archive, a shallow clone, a tree that
+   is not its repository's root, a repository without b0458cd, no git), skipped, and said so, but in CI, which checks
+   out all of it, a skip fails; it sees only what is committed (a squash made after c98c8bd keeps only its last page):
+   so no id a committed page gave one audio names another, nor goes from the ledger; the app's entry for a recorded clip
+   that replaced another has its audio's id (the CRC-32 of key, «#» and the start of its SHA-1), and the clip it
+   replaced keeps the id it had (recorded with it), and so any mark made on it. A held clip that entered the app on a
+   listener's «Suena bien» (mark: its id) replaced none, keeps its id, and its entry says when it was approved
+   (tools/audio/recheck.py then does not make it again). Every clip a record installed has its entry (INSTALLED, per
+   record): its id is the app's entry's on the listening page, whose audio is the clip every sound file that has the key
+   holds (SHA-1 of the base64), and each clip it replaced (before, and earlier ones) is named by its id: a page entry
+   that holds that audio, heard as the record says (and as long; a held take, with the same why), and says, word for
+   word, what it was, after the entry's gloss (the record's «es»). For unit 6's record, the app's take, by its age as
+   the record gives it, not as the page lists it (review.py's words): one clip replaced, «la toma que la app tenía
+   antes»; more, «earlier» the older ones, the oldest first, then «before», the n-th oldest «la primera toma que tuvo la
+   app», «la segunda…», … «la décima», then «la toma 11.ª que tuvo la app»; and a take listed among the key's alternates
+   that the app had (sa'yju's take 3, not a key#antes…) says so after its own words too. For the held clips' record, the
+   held take the clip replaced, key#antes: «la toma retenida de antes». So undoing an install (the old clip back in the
+   sound files and on the page, its entry gone from the record) fails here. Each entry whose clip is in the app by the
+   rule (all but a clip a listener let in, whose entry says so) records, in «firm_heard», what each of the four small
+   changes of tools/audio/takes.py (CHANGES) was heard as, and each must be the entry's word as the check reads letters
+   (the puso written ', case folded, c as k, every mark but the nasal one dropped, as óga heard «oga»; no punctuation or
+   spacing; and a puso the recognizer writes for a vowel's glottal onset, before a vowel that follows a vowel or starts
+   the text, which the check forgives where the word has none: «he'ẽ ikatu» for «Héẽ, ikatu.»): a clip heard otherwise
+   under one is not firm. Its «firm» says the same: it names each change, the form it quotes for each (the first after
+   it, or, when there is none, the one it quotes before the first change: «heard «sa'yju» exactly with …») is the one
    «firm_heard» gives, and it quotes no form but the word and the entry's rivals (its margins' and «pre»'s). And the
    page says after the clip's gloss what the record's «page_note» says, word for word (merge_review.py --note: «toma
    nueva», a cut «recortada de la frase «…»», the phrase its «made» says it is cut from, a cut from the key's own take
@@ -184,10 +185,11 @@ const told = [];
    ledger committed there is in it with the same audio, since a ledger only grows. So no commit that changes the page
    and the ledger together can give an id another audio, nor drop one. A tree with the ledger descends from the
    ledger's first commit (LEDGER_FIRST), else its history was squashed or rewritten, and the pages and ledgers the ids
-   are held to are gone: that fails. Without that whole history (an archive; a shallow clone; a tree that is not its
-   repository's own root, as an archive inside a checkout), skipped, and said so; but in CI, which checks out all of it,
-   a skip fails, and so does a history where RULE is there but not under HEAD (rewritten), and a git that cannot read
-   the repository */
+   are held to are gone: that fails, after a squash, a rebase or a rewrite. Without that whole history (an archive; a
+   shallow clone; a tree that is not its repository's own root, as an archive inside a checkout; a repository without
+   RULE; no git), skipped, and said so; but in CI, which checks out all of it, a skip fails, and so does a history where
+   RULE is there but not under HEAD (rewritten), and a git that cannot read the repository. It sees only what is
+   committed: a squash made after LEDGER_FIRST keeps only its last page, and is not seen */
 const RULE = 'b0458cd96de915e8ccfbac5251ee3ccff9adb1e7';
 const LEDGER_FIRST = 'c98c8bd2d1ce1e41f4e9679ca9ee675d45fb38c3';
 (() => {
@@ -201,7 +203,8 @@ const LEDGER_FIRST = 'c98c8bd2d1ce1e41f4e9679ca9ee675d45fb38c3';
   let top;
   try { top = git(['rev-parse', '--show-toplevel']).trim(); } catch (e) {
     const said = String(e.stderr || e.message || '').trim().split('\n'), why = (said.find((l) => /^fatal:/.test(l)) || said[0]).trim();
-    if (e.code === 'ENOENT' || /not a git repository/i.test(why)) skip('no git repository here');
+    if (e.code === 'ENOENT') skip('git is not installed here');
+    else if (/not a git repository/i.test(why)) skip('no git repository here');
     else bad('git cannot read this repository (' + why + '): voces/ids.json cannot be held to its history');
     return; }
   if (fs.realpathSync(top) !== fs.realpathSync(process.cwd())) { skip('this tree is not its git repository\'s root (' + top + ' is)'); return; }
@@ -211,7 +214,7 @@ const LEDGER_FIRST = 'c98c8bd2d1ce1e41f4e9679ca9ee675d45fb38c3';
     else skip('the git history from ' + RULE.slice(0, 7) + ' on is not here');
     return; }
   if (fs.existsSync('voces/ids.json') && !under(LEDGER_FIRST)) {
-    bad('voces/ids.json is here, and its first commit, ' + LEDGER_FIRST.slice(0, 7) + ', is not in the history of HEAD: a squash or a rewrite has dropped the pages and the ledgers its ids are held to (held goes to main by a fast-forward or a merge)');
+    bad('voces/ids.json is here, and its first commit, ' + LEDGER_FIRST.slice(0, 7) + ', is not in the history of HEAD: a squash, a rebase or a rewrite has put new commits in place of the ones whose pages and ledgers its ids are held to (held goes to main by a fast-forward or a merge commit)');
     return; }
   /* the commits, parents before children, each with its parents there */
   const lines = git(['rev-list', '--topo-order', '--reverse', '--parents', '--ancestry-path', RULE + '..HEAD']).split('\n').filter(Boolean);
@@ -255,9 +258,22 @@ const N0 = (x) => (typeof x === 'number' ? x : 0);
    the key's own take T; and make_sound.py's schedule (make_sound.schedule): take T of an item is n = T − 1, its rate
    the kind's (0.85 a word, 0.92 a phrase) × 1, 0.93 or 1.06 by n mod 3, its seed the CRC-32 of its key, «#» and n, the
    pause first in the second block of three (n div 3 odd); a carrier phrase's key is «w:» and the phrase as
-   make_sound.clean gives it (cut.phrase_item) */
-const MADE = /^cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \(rate ([\d.]+), seed (\d+)(, the pause first)?\), from [\d.]+ ms$/;
-const OWN = /^cut from its own take (\d+) \(rate ([\d.]+), seed (\d+)(, the pause first)?\), from [\d.]+ ms$/;
+   make_sound.clean gives it (cut.phrase_item), a key's own take its key and its kind's rate. A cut may give where it
+   ends («, to Y ms»). A cut from an item route (cut.py {"item": …}, its takes seeded with the item's own key) is not a
+   form this reads, and fails */
+const MADE = /^cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \(rate ([\d.]+), seed (\d+)(, the pause first)?\), from [\d.]+ ms(?:, to [\d.]+ ms)?$/;
+const OWN = /^cut from its own take (\d+) \(rate ([\d.]+), seed (\d+)(, the pause first)?\)(?:, from [\d.]+ ms)?(?:, to [\d.]+ ms)?$/;
+/* the kind of each key the app asks for (tools/audio/inventory.js, as recheck.inventory reads it), for the rate of a
+   key's own take; read once, when an own take is met */
+let KINDS = null;
+const kindOf = (key) => {
+  if (!KINDS) {
+    KINDS = {};
+    try { JSON.parse(execFileSync('node', ['tools/audio/inventory.js'], { encoding: 'utf8', maxBuffer: 256e6 })).forEach((x) => { KINDS[x.key] = x.kind; }); }
+    catch (e) { bad('tools/audio/inventory.js cannot be read: ' + e.message); }
+  }
+  return KINDS[key];
+};
 const clean = (t) => String(t).normalize('NFC').replace(/[\u2018\u2019]/g, "'").replace(/[¿¡?!.,;:«»"“”()]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 const schedule = (key, kind, take) => { const n = take - 1;
   return { rate: Math.round((kind === 'word' ? 0.85 : 0.92) * [1, 0.93, 1.06][n % 3] * 1e4) / 1e4, seed: zlib.crc32(Buffer.from(key + '#' + n, 'utf8')) >>> 0, pause: Math.floor(n / 3) % 2 === 1 }; };
@@ -572,8 +588,9 @@ RECORDS.forEach((R) => {
           const want = schedule('w:' + clean(m[2]), m[3], +m[1]);
           if (+m[4] !== want.rate || +m[5] !== want.seed || !!m[6] !== want.pause) bad(w + ': made from take ' + m[1] + ' of «' + m[2] + '» at the ' + m[3] + ' rate with rate ' + m[4] + ', seed ' + m[5] + (m[6] ? ', the pause first' : '') + ', and make_sound.py\'s schedule makes that take with rate ' + want.rate + ', seed ' + want.seed + (want.pause ? ', the pause first' : ''));
         } else if (o) {
-          const wants = ['word', 'phrase'].map((k) => schedule(s.key, k, +o[1]));
-          if (!wants.some((x) => x.rate === +o[2] && x.seed === +o[3] && x.pause === !!o[4])) bad(w + ': made from its own take ' + o[1] + ' with rate ' + o[2] + ', seed ' + o[3] + ', and make_sound.py\'s schedule makes it otherwise');
+          const kind = kindOf(s.key), want = kind && schedule(s.key, kind === 'word' ? 'word' : 'phrase', +o[1]);
+          if (!want) bad(w + ': made from its own take ' + o[1] + ', and its key is not in tools/audio/inventory.js');
+          else if (want.rate !== +o[2] || want.seed !== +o[3] || want.pause !== !!o[4]) bad(w + ': made from its own take ' + o[1] + ' with rate ' + o[2] + ', seed ' + o[3] + (o[4] ? ', the pause first' : '') + ', and make_sound.py\'s schedule makes that take of a ' + kind + ' with rate ' + want.rate + ', seed ' + want.seed + (want.pause ? ', the pause first' : ''));
         } else bad(w + ': its «made» («' + r.made + '») is not a cut of a take this check reads');
         return m ? { take: +m[1], phrase: m[2], kind: m[3], r } : { take: 0, r };
       });
