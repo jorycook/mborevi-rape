@@ -3,7 +3,7 @@
 # screens of 2.º grado's unit 6), the voice check's tests (numpy and scipy installed for those on waves and of the MP3
 # step), then a browser: the share picture (site/og.png) held to what tools/render/site-images.js draws, every voice
 # clip decoded, two nights played through the site's start page (1.º grado's first, and the first of 2.º grado's unit
-# 6), and two passes of tools/render/overflow.js (under a minute and about a minute and a half here): the sky's sheets
+# 6), and two passes of tools/render/overflow.js (about 65 and 80 s on GitHub's runner): the sky's sheets
 # of units and the pairs game's word cards (--words), and the path's header with every unit (--heads).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about twenty minutes),

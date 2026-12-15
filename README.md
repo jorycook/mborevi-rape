@@ -861,8 +861,8 @@ that one test is skipped there, saying so), then, in Chromium, that `site/og.png
 draws now (`site-images.js --check`, on a server of its own), `test-clips.js`, two nights played through the site's
 start page, 1.º grado's first and the first of 2.º grado's unit 6 (`SITE=1 tools/render/walk-site.js`), and on the
 walk's server `tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can
-deal) and `--heads` (the path's header with every unit), which took under a minute and about a minute and a half
-here. GitHub's runner lays text out as Chromium does here with `--font-render-hinting` `medium` or `full`:
+deal) and `--heads` (the path's header with every unit), which take about 65 and 80 s on GitHub's runner and about 70
+and 85 s here. GitHub's runner lays text out as Chromium does here with `--font-render-hinting` `medium` or `full`:
 headless Chromium hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script
 passed it `none`). It also draws that text with colour fringes, which Chromium here does not (see «Sharing the link»),
 but they move no line's width. So its first run of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in
@@ -924,20 +924,25 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   least font size of it, its first letter and its first line, as the transforms it is drawn through scale it, so that a
   word an animation's frame shrinks counts at the size it is drawn: in 3D where a box keeps its children's 3D,
   `preserve-3d` with nothing that draws it flat, and not drawn at all through a transform that cannot be inverted, such
-  as a scale of 0 on any axis), whole (opacity and ink, 0.9 or more; the ink's alpha left out only where its fill is
-  clear and its letters are drawn otherwise, with their background, a shadow or a stroke), at a contrast of 3 or more to
-  its card (WCAG's bar for large text; read from its pixels where its colours alone do not give it, its ink, where the
-  word drawn and the word hidden differ, against what is behind it: a filter that changes colours, a backdrop filter, a
+  as a scale of 0 on any axis), whole (opacity and ink, 0.9 or more; the ink's alpha the strongest of its fill's and of
+  what else draws its letters, a shadow's or a stroke's colour, or its background, counted whole), at a contrast of 3 or
+  more to its card (WCAG's bar for large text; read from its pixels where its colours alone do not give it, its ink,
+  where the word drawn and the word hidden differ, against what is behind it, in each eighth of it across that holds a
+  twentieth of that ink (each at least 8 px wide: a narrow word has fewer parts), so that a part of it drawn near the
+  colour behind it counts: a filter that changes colours, a
+  backdrop filter, a
   blend mode, a background image on the card or inside it, a face that lets what is behind it through, what its card
   draws itself, its `::before` or `::after`, its letters drawn with their background, a shadow or a stroke, or a box
   drawn over it; and then shown, its ink at least six tenths of the pixels its letters cover drawn plain, in black and
-  in white, and four tenths in each eighth of it across, so that a part of it drawn in the colour behind it counts),
+  in white (without a box drawn over it), and four tenths in each eighth of it across, so that a part of it drawn in the
+  colour behind it counts),
   neither mirrored nor turned (by more than 5°, written down the card, or turned along an offset path, a `path()`'s way
   read where the word is on it), blurred, cut by a clip-path or a mask (one that leaves its letters as they are drawn
   without it, as rounded corners do, is not counted), nor covered (what the page's hit test finds at the middle of each
   of its lines must be the word or inside it, the word made to take taps while it is asked: not its own card's face, a
-  box inside the card or one over it, unless the word shows through it, three quarters of its ink or more, as its pixels
-  with that box and without it say), no card on another, and nothing clipped (past the screen's clip on any side, or
+  box inside the card or one over it, unless the word shows through it, three quarters of its ink or more in all and in
+  each eighth of it across, as its pixels with that box and without it say), no card on another, and nothing clipped
+  (past the screen's clip on any side, or
   past its padded content box at the bottom), measured as a child who asked for less motion sees the game (each word
   card focused too, as a tap leaves it and as the keyboard does, every card measured then, and the pairs found, every
   card matched), and as one who did not sees it held: dealt with motion on and turned face up twice, at once and again
@@ -952,15 +957,23 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   turns back, counts, and what began before the turn is held where it is then, while what the turn starts, a frame or
   two after it, counts from it), one longer than a minute at its end, and what a card focused (both ways) and the pairs
   found start, held the same way (its first frames through a delay, each point of an endless one's cycle, its end).
-  Before each window's games it reads two words of known colours on fixture cards of its own, one drawn by its fill and
-  one by a shadow alone, each within a tenth of the contrast their colours give, nine tenths of their letters' pixels or
+  Before each window's games it reads afresh two words of known colours on fixture cards of its own, on a page laid out
+  as the app's, one drawn by its fill and one by a shadow alone, each within a tenth of the contrast their colours give,
+  nine tenths of their letters' pixels or
   more shown, so that every run, CI's too, reads pixels, which none of the app's words needs. Not measured: the frames
   in the middle of an animation that ends but the one a second after the turn, perspective, a word's own `::before` and
   `::after` (the hit test finds the word there), a box of the card's own drawn under the word in its colour where
   nothing else calls for its pixels, a shadow that doubles the word in a near colour (each copy of its letters
   contrasts), what a tap itself draws (`:active`, `:hover`, a class it adds: the cards are turned through the board's
-  state), and a box drawn over a word that lets taps through (pointer-events none), which the page's hit test does not
-  see. In the one game that leaves exactly two cards face up and none matched, purahéi alone, Mborevi'i recoils at the
+  state), a box drawn over a word that lets taps through (pointer-events none), which the page's hit test does not see,
+  a box over a word away from the middle of its lines, a focus style that applies only with motion and starts nothing,
+  what the page itself starts after the turn (from a timer, or at another animation's end), which is not there yet when
+  the frame a second after the turn is held, a few frames after it, and a script that sets the word's style again while
+  its pixels are read. And its pixels' limits: thin letters under 16
+  px read up to a quarter low in contrast (their core is thinner than a pixel; the app draws its words in Andika at 20
+  to 26 px, which read exactly), and a word drawn by a shadow set off from its letters is held to its letters where its
+  fill would draw them, so that one set off by more than a few px reads as partly not shown. In the one game that leaves
+  exactly two cards face up and none matched, purahéi alone, Mborevi'i recoils at the
   miss (380 ms), and his box goes up to 4.5 px past the screen's padded content box at the bottom, more than a px past
   it for about a quarter of a second at most and past it at all for up to 370 ms of the recoil, as the phase of his bob
   falls, and up to 10.7 px past it on the left (inside the 16 px of padding there), more than a px past it for about 0.3
