@@ -8,11 +8,11 @@
 # merge_review.py names it); a key the old page lacks gets its key's id unless the ids the page has had (the ledger
 # beside it, voces/ids.json) give it to another audio: then its audio's. The old page's other entries (its alternates,
 # keys the report lacks) are left out: merge_review.py, which keeps every entry, is the tool for a page that is there.
-# A page that is not there, or is empty, is built from the report alone, beside a ledger too: the ledger keeps the ids
-# its entries had, but none of a lost page's other entries comes back (git checkout or git restore gives the page back;
-# beside a ledger with ids, merge_review.py refuses to start a page again). A page or a ledger that is not one (not
-# JSON, not a list of entries each with its key, id, audio and status, not a map of ids to audios) is refused, nothing
-# written (review.read_page, review.read_ledger).
+# A page that is not there, or is an empty list ([]), is built from the report alone, beside a ledger too: the ledger
+# keeps the ids its entries had, but none of a lost page's other entries comes back (git checkout or git restore gives
+# the page back; beside a ledger with ids, merge_review.py refuses to start a page again). A page or a ledger that is
+# not one (not JSON, nested deeper than Python reads, not a list of entries each with its key, id, audio and status, not
+# a map of ids to audios) is refused, nothing written (review.read_page, review.read_ledger).
 # The ledger gets the ids of the page written; a page that gives an id another audio than it names is not written.
 # Nor is a page built over one the ledger does not hold (review.take_in): one whose ids it gives other audios, one with
 # ids it lacks, or one with no ledger beside it at all, even where there is no page yet (a ledger started from the page

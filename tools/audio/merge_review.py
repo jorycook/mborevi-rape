@@ -11,10 +11,10 @@
 # changed that the ledger does not hold (review.take_in): one whose ids it gives other audios, one with ids it lacks,
 # or one with no ledger beside it at all, even an empty page or none yet (a ledger started from the page alone would
 # not know the ids the pages before it gave), unless --record-page takes the lacking ids in, as the page gives them, or
-# starts the ledger (only for a page whose ids no page before it gave other audios). A page that is not there, or is
-# empty, beside a ledger with ids in it is lost (git gives it back), and is not started again. A page or a ledger that
-# is not one (not JSON, not a list of entries each with its key, id, audio and status, not a map of ids to audios) is
-# refused, nothing written (review.read_page, review.read_ledger).
+# starts the ledger (only for a page whose ids no page before it gave other audios). A page that is not there, or is an
+# empty list ([]), beside a ledger with ids in it is lost (git gives it back), and is not started again. A page or a
+# ledger that is not one (not JSON, nested deeper than Python reads, not a list of entries each with its key, id, audio
+# and status, not a map of ids to audios) is refused, nothing written (review.read_page, review.read_ledger).
 # A key whose clips the app had before are more than one names them by age: «la primera toma que tuvo la app», «la
 # segunda…», … (review.name_old, on every key of the page each time, so a run with an empty report names them anew).
 # The page then lists first what most needs a listener: the held clips, then the clips of this run, then the rest; the

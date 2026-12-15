@@ -68,27 +68,31 @@
    forms «why_not» says were heard most are «heard_most». Its takes and cuts heard right («right», the largest smallest
    margin first) are as many as its «counts» give, each heard as the word with its first sign, its smallest margin the
    least of its two, made as make_sound.py's schedule makes that take of that phrase (its rate, its seed, the pause
-   first or not: so is every take either voice record gives by its seed, in any text of its entries, an installed clip's
-   «made», an earlier clip's note, a still-held key's best and its alternate, and one given in no form read, however it
-   is written, or outside the entries, is a problem, and an installed clip's cut.py command makes the cut its «made»
-   gives (cutAgain); a fixture holds the check's forms, own takes of a word of one kind, a phrase and a key of two kinds
-   included, at their schedule and at the other kind's, a pause said wrong, a key the inventory lacks, an alternate's
-   ends and an installed clip's command, and each record is checked again three ways: every seed made one more and a
-   take put outside its entries, the takes taken out of the texts that say where a clip is from, and each command made
-   to cut another take, each change said), firm exactly when each change is heard as the word, the first its best take
-   field for field, and as many past take 192 and of the sixth pass's routes as those «counts» give (the sixth pass's
-   routes hold each phrase of its «counts», as «searched» says, and the takes past 192 run over as many takes as they
-   count); and what «why_not» and «searched» say of them is theirs, word for word (the clause of «searched» on the takes
-   past 192 too): each change under which every one is heard otherwise, and what each was heard as under it («each of
-   the 22 … (21 as «ti», one as «i»)»), how many of those of a rate are heard as the word under three of the four
-   changes, the one phrase whose cuts had been heard exactly; for a key with none, the forms heard most and its note on
-   the voice (VOICE_NOTE), and nothing else (a fixture holds the template for a cut firm under the bar, which no key has
-   now, to the same checks). And «search» gives the sixth pass's figures and those past take 192 as the sums of its
-   keys', and its sentence on the takes past 192 is word for word what its keys' figures say (each key's phrase and
-   rate, what is said of its cuts, the sums). Of every entry, «first» is the first sign of what it is heard as
-   (takes.first_sign), its date the record's when the record has one, and «the least under them» in its «firm» the least
-   margin it gives under the four changes. The counts in unit 6's entries' «role» are held by tests/test-roles.js. Fails
-   (exit code 1) on any problem. */
+   first or not: so is every take either voice record gives by its seed («seed», in any case, and its digits, with up to
+   four other signs, or «no.», between them), in any text of its entries, an installed clip's «made» (which gives one
+   take, its clip's), an earlier clip's note, a still-held key's best and its alternate, and one given in no form read,
+   or outside the entries, is a problem; each cut an installed clip's «made» says its clip is (a carrier's or its own
+   take's, however the sentence runs) is made again by one cut.py command in it, at the rate it names, every one of the
+   held clips' record giving one, and a clip that is a take of its own schedule there saying takes.py makes it again, as
+   that take (remakes); a fixture holds the check's forms, own takes of a word of one kind, a phrase and a key of two
+   kinds included, at their schedule and at the other kind's, a pause said wrong, a key the inventory lacks, an
+   alternate's ends, an installed clip's commands and the inventory's failures, and each record is checked again four
+   ways: every seed made one more and a take put outside its entries, the takes taken out of each installed clip's
+   «made» and of each best «right» does not hold, each command made to make another take, and (in the held clips'
+   record) each cut.py command taken out, each change said), firm exactly when each change is heard as the word, the
+   first its best take field for field, and as many past take 192 and of the sixth pass's routes as those «counts» give
+   (the sixth pass's routes hold each phrase of its «counts», as «searched» says, and the takes past 192 run over as
+   many takes as they count); and what «why_not» and «searched» say of them is theirs, word for word (the clause of
+   «searched» on the takes past 192 too): each change under which every one is heard otherwise, and what each was heard
+   as under it («each of the 22 … (21 as «ti», one as «i»)»), how many of those of a rate are heard as the word under
+   three of the four changes, the one phrase whose cuts had been heard exactly; for a key with none, the forms heard
+   most and its note on the voice (VOICE_NOTE), and nothing else (a fixture holds the template for a cut firm under the
+   bar, which no key has now, to the same checks). And «search» gives the sixth pass's figures and those past take 192
+   as the sums of its keys', and its sentence on the takes past 192 is word for word what its keys' figures say (each
+   key's phrase and rate, what is said of its cuts, the sums). Of every entry, «first» is the first sign of what it is
+   heard as (takes.first_sign), its date the record's when the record has one, and «the least under them» in its «firm»
+   the least margin it gives under the four changes. The counts in unit 6's entries' «role» are held by
+   tests/test-roles.js. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const crypto = require('crypto');
@@ -277,50 +281,69 @@ const N0 = (x) => (typeof x === 'number' ? x : 0);
 const BOUNDS = String.raw`(?:, from [\d.]+ ms(?:, to [\d.]+ ms)?|, to [\d.]+ ms)`;
 const MADE = new RegExp(String.raw`^cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \(rate ([\d.]+), seed (\d+)(, the pause first)?\)` + BOUNDS + '$');
 const OWN = new RegExp(String.raw`^cut from its own take (\d+) \(rate ([\d.]+), seed (\d+)(, the pause first)?\)` + BOUNDS + '$');
-/* an alternate's «again», the cut.py command that makes it again, is the cut its «made» gives: the phrase, the rate,
-   the take, and each end the one gives the other gives, the same (cut.py's --from is 0 and --to the take's end when
-   not given), a cut giving one at least */
-const againIs = (made, again) => {
+/* an alternate's «again», the cut.py command that makes it again, is the cut its «made» gives, of its key (cut.py reads
+   an argument without «:» as «w:» and the word cleaned): the phrase, the rate, the take, and each end the one gives the
+   other gives, the same (cut.py's --from is 0 and --to the take's end when not given), a cut giving one at least */
+const againIs = (made, again, key) => {
   const mk = /^cut from take (\d+) of «([^»]+)» at the (word|phrase) rate \([^)]*\)(?:, from ([\d.]+) ms)?(?:, to ([\d.]+) ms)?$/.exec(made);
   const ag = /^cut\.py (?:"[^"]+"|\S+) --phrase (?:"([^"]+)"|(\S+))(?: --kind (word|phrase))? --take (\d+)(?: --from ([\d.]+))?(?: --to ([\d.]+))? makes it again byte for byte \(two threads\)$/.exec(again);
   const ends = (x, y) => (x === undefined) === (y === undefined) && (x === undefined || +x === +y);
-  return !!mk && !!ag && !(mk[4] === undefined && mk[5] === undefined) && (ag[1] || ag[2]) === mk[2] && (ag[3] || 'phrase') === mk[3] && +ag[4] === +mk[1] && ends(ag[5], mk[4]) && ends(ag[6], mk[5]);
+  const arg = /^cut\.py (?:"([^"]+)"|(\S+)) /.exec(again), named = arg && (arg[1] || arg[2]);
+  return !!mk && !!ag && !!named && (named.indexOf(':') >= 0 ? named : 'w:' + clean(named)) === key && !(mk[4] === undefined && mk[5] === undefined) && (ag[1] || ag[2]) === mk[2] && (ag[3] || 'phrase') === mk[3] && +ag[4] === +mk[1] && ends(ag[5], mk[4]) && ends(ag[6], mk[5]);
 };
-/* an installed clip cut from a carrier phrase: the cut.py command its «made» gives makes that cut again, of the key's
-   word (cut.py takes a word of one word as itself, any other key by its key), the phrase, the take, where it starts
-   and where it ends as the prose gives them (cut.py's --from is 0 when not given): one command, no other; a «made» with
-   none passes where none is asked for (unit 6's carrier cuts came from list runs of tools/audio/cut.py, and give
-   none). '' when it holds, else what is wrong */
-const cutAgain = (key, word, made, asked) => {
-  const cut = /The clip is cut from take (\d+) of «([^»]+)» \([^)]*\)(?:, from ([\d.]+) ms)?(?:, to ([\d.]+) ms)?/.exec(made);
-  if (!cut) return '';
-  const cmds = [...made.matchAll(/cut\.py (?:"([^"]+)"|(\S+)) --phrase (?:"([^"]+)"|(\S+))(?: --kind (?:word|phrase))? --take (\d+)(?: --from ([\d.]+))?(?: --to ([\d.]+))? makes it again byte for byte/g)];
-  if (!cmds.length) return asked ? 'its clip is cut from take ' + cut[1] + ' of «' + cut[2] + '», and its «made» gives no cut.py command that makes it again' : '';
-  const who = /\s/.test(String(word)) || !/^w:/.test(key) ? key : String(word);
-  const same = (c) => (c[1] || c[2]) === who && (c[3] || c[4]) === cut[2] && +c[5] === +cut[1]
-    && (cut[3] === undefined ? c[6] === undefined || +c[6] === 0 : c[6] !== undefined && +c[6] === +cut[3])
-    && (cut[4] === undefined ? c[7] === undefined : c[7] !== undefined && +c[7] === +cut[4]);
-  if (cmds.length === 1 && same(cmds[0])) return '';
-  return 'its «made» gives ' + cmds.length + ' cut.py command' + (cmds.length > 1 ? 's' : '') + ' (' + cmds.map((c) => c[0].replace(/ makes it again byte for byte$/, '')).join('; ') +
-    '), and its clip is cut from take ' + cut[1] + ' of «' + cut[2] + '»' + (cut[3] ? ', from ' + cut[3] + ' ms' : '') + (cut[4] ? ', to ' + cut[4] + ' ms' : '') + ', a cut of «' + who + '»';
+/* the cut.py commands a «made» gives that make a clip again: of a key (cut.py reads an argument without «:» as «w:»
+   and the word cleaned), a carrier phrase or its own takes (--own), a take, where it starts and where it ends */
+const AGAIN = /cut\.py (?:"(?<qa>[^"]+)"|(?<a>\S+)) (?:--phrase (?:"(?<qp>[^"]+)"|(?<p>\S+))|--own)(?: --kind (?<kind>word|phrase))? --take (?<take>\d+)(?: --from (?<from>[\d.]+))?(?: --to (?<to>[\d.]+))? makes it again byte for byte/g;
+const commandsOf = (text) => [...String(text).matchAll(AGAIN)].map((c) => ({ key: (c.groups.qa || c.groups.a).indexOf(':') >= 0 ? c.groups.qa || c.groups.a : 'w:' + clean(c.groups.qa || c.groups.a),
+  phrase: c.groups.qp || c.groups.p || null, kind: c.groups.kind || 'phrase', take: +c.groups.take, from: c.groups.from, to: c.groups.to, text: c[0] }));
+/* an installed clip's «made» and the commands in it that make its clip again: each cut it says its clip is (from take T
+   of a carrier «P», at a rate it names or not, or from its own take T, however the sentence runs, each with where it
+   starts and ends) is made again by one cut.py command, of the key, the phrase or --own, the rate it names (--kind,
+   cut.py's phrase for none), the take, each end as the prose gives it (cut.py's --from 0 for none); each such command
+   makes again a cut it says; where asked (the held clips' record) each cut gives one; and «takes.py makes it again byte
+   for byte (take T of its schedule)» names the take its clip is, and where asked a clip that is take T of its own
+   schedule says so. Its problems */
+const CUTS = /cut from (?:take (\d+) of «([^»]+)»(?: at the (word|phrase) rate)?|its own take (\d+)) \([^)]*\bseed\b[^)]*\)(?:, from ([\d.]+) ms)?(?:, to ([\d.]+) ms)?/gi;
+const remakes = (key, made, asked) => {
+  const out = [], text = String(made);
+  const cuts = [...text.matchAll(CUTS)].map((m) => ({ phrase: m[2] || null, kind: m[3] ? m[3].toLowerCase() : null, take: +(m[1] || m[4]), from: m[5], to: m[6], text: m[0] }));
+  const cmds = commandsOf(text);
+  const same = (c, x) => c.key === key && c.phrase === x.phrase && (!x.kind || c.kind === x.kind) && c.take === x.take
+    && (x.from === undefined ? c.from === undefined || +c.from === 0 : c.from !== undefined && +c.from === +x.from)
+    && (x.to === undefined ? c.to === undefined : c.to !== undefined && +c.to === +x.to);
+  cuts.forEach((x) => { const n = cmds.filter((c) => same(c, x)).length;
+    if (n > 1 || (asked && !n)) out.push('its clip is ' + x.text.replace(/^Cut/, 'cut') + ', and ' + (n ? n : 'no') + ' cut.py command' + (n === 1 ? '' : 's') + ' in its «made» make' + (n === 1 ? 's' : '') + ' it again'); });
+  cmds.forEach((c) => { if (!cuts.some((x) => same(c, x))) out.push('its «made» gives «' + c.text + '», which makes again no cut it says its clip is'); });
+  for (const t of text.matchAll(/takes\.py makes it again byte for byte \(take (\d+) of its schedule\)/g))
+    if (!new RegExp(String.raw`\btake ${t[1]} of make_sound\.py's schedule \(`).test(text)) out.push('its «made» says takes.py makes it again as take ' + t[1] + ' of its schedule, and its clip is not that take');
+  /* and, where asked, a clip that is take T of its own schedule says takes.py makes it again */
+  for (const t of text.matchAll(/\b[Tt]he clip is take (\d+) of make_sound\.py's schedule \(/g))
+    if (asked && !new RegExp(String.raw`takes\.py makes it again byte for byte \(take ${t[1]} of its schedule\)`).test(text)) out.push('its clip is take ' + t[1] + ' of its schedule, and its «made» does not say takes.py makes it again');
+  return out;
 };
 /* the kind of each key the app asks for (tools/audio/inventory.js, as recheck.inventory reads it: a key's first item,
    recheck.index), for the rate of a key's own take; read once, when an own take is met */
 let KINDS = null, KINDS_LOST = '';
+/* what a failed run of a node script printed, said by the line that names the error (node's own first line is where it
+   was thrown), else by what was thrown (the line after node's caret under the throw), else by its first */
+const errorLine = (text) => {
+  const lines = String(text).trim().split('\n').map((l) => l.trim()), caret = lines.findIndex((l) => /^\^+$/.test(l));
+  return lines.find((l) => /^\w*Error\b/.test(l)) || (caret >= 0 && lines.slice(caret + 1).find((l) => l && !/^\(Use `node /.test(l) && !/^Node\.js v/.test(l))) || lines[0] || 'no output';
+};
+/* what is wrong with an inventory's list: '' for a list of one item or more, each with a key and a kind (strings) */
+const listWrong = (list) => (!Array.isArray(list) || !list.length || list.some((x) => !x || typeof x.key !== 'string' || typeof x.kind !== 'string') ? 'it lists no items, or items without a key and a kind' : '');
 const ALL_KINDS = {};
 const kindOf = (key) => {
   if (!KINDS) {
     KINDS = {};
     try {
       const list = JSON.parse(execFileSync('node', ['tools/audio/inventory.js'], { encoding: 'utf8', maxBuffer: 256e6 }));
-      if (!Array.isArray(list) || list.some((x) => !x || typeof x.key !== 'string' || typeof x.kind !== 'string')) throw new Error('it lists no items, or items without a key and a kind');
+      const wrong = listWrong(list);
+      if (wrong) throw new Error(wrong);
       list.forEach((x) => { if (!(x.key in KINDS)) KINDS[x.key] = x.kind; (ALL_KINDS[x.key] = ALL_KINDS[x.key] || []).push(x.kind); });
     }
     catch (e) {
-      /* said by the line that names the error (node's own first line is where it was thrown), else by what was
-         thrown (the line after node's caret under the throw), else by its first */
-      const lines = String(e.stderr || e.message || e).trim().split('\n').map((l) => l.trim()), caret = lines.findIndex((l) => /^\^+$/.test(l));
-      KINDS_LOST = lines.find((l) => /^\w*Error\b/.test(l)) || (caret >= 0 && lines.slice(caret + 1).find((l) => l && !/^\(Use `node /.test(l) && !/^Node\.js v/.test(l))) || lines[0] || 'no output';
+      KINDS_LOST = errorLine(e.stderr || e.message || e);
       bad('tools/audio/inventory.js cannot be read: ' + KINDS_LOST);
     }
   }
@@ -339,18 +362,19 @@ const schedule = (key, kind, take) => { const n = take - 1;
    And unit 6's sa'yju, a take made before the rule off the schedule («a take of «P» (the voice as make_sound.py sets
    it, rate A × B, seed S)»: the text P, at a phrase's rate where P has a space and a word's where it has none, as
    sa'yju's take was made (the inventory itself lists «mbyja sa'yju» as a word), with a seed of the key's own schedule,
-   take n + 1 of 4096 at most, its factor B and its pause that take's). Every «rate …, seed …» the text gives must be
-   one of these: one this does not read, however it is written («seed N» counts each), is a problem. Its problems, how
-   many takes it read and how many it gives */
+   take n + 1 of 4096 at most, its factor B and its pause that take's). Every take the text gives by its seed must be
+   one of these: one this does not read, however it is written (a seed counts each: «seed», in any case, then up to four
+   signs that are not letters, as «: », «=» or «#», or «no.», then its digits), is a problem. Its problems, how many
+   takes it read and how many it gives */
 const FACTOR = [1, 0.93, 1.06];
 const kindRate = (kind) => (kind === 'word' ? 0.85 : 0.92);
 const PAUSE = String.raw`(?:, (the pause first|no pause first))?\)`;
-const SEEDS = /\bseed \d+/g;
-/* the kind a carrier cut's cut.py command in the same text gives it, where it has one for that phrase and take */
+const SEEDS = /\bseeds?\W{0,4}(?:no\.?\s*)?\d/gi;
+/* the kind a carrier cut's cut.py command in the same text gives it, where the text has one that makes that take of
+   that phrase again (and all such agree): --kind, else cut.py's phrase */
 const cutPyKind = (text, phrase, take) => {
-  for (const c of String(text).matchAll(/cut\.py (?:"[^"]+"|\S+) --phrase (?:"([^"]+)"|(\S+))(?: --kind (word|phrase))? --take (\d+)/g))
-    if ((c[1] || c[2]) === phrase && +c[4] === take) return c[3] || 'phrase';
-  return null;
+  const kinds = new Set(commandsOf(text).filter((c) => c.phrase === phrase && c.take === take).map((c) => c.kind));
+  return kinds.size === 1 ? [...kinds][0] : null;
 };
 const SCHEDULED = [
   [new RegExp(String.raw`cut from take (\d+) of «([^»]+)»(?: at the (word|phrase) rate)? \(rate ([\d.]+), seed (\d+)` + PAUSE, 'g'), (m, text) => {
@@ -391,7 +415,7 @@ const scheduled = (key, text) => {
     const wants = x.kinds.map((k) => schedule(x.key, k, x.take));
     if (!wants.some((w) => w.rate === x.rate && w.seed === x.seed && w.pause === x.pause)) out.push('made from ' + x.what + ' with ' + said + ', and make_sound.py\'s schedule makes that take ' + wants.map((w, i) => 'at the ' + x.kinds[i] + ' rate with rate ' + w.rate + ', seed ' + w.seed + (w.pause ? ', the pause first' : '')).join(', or '));
   } });
-  if (given > n) out.push('it gives ' + given + ' takes by their rate and seed, and ' + (given - n) + ' of them in no form this check reads');
+  if (given > n) out.push('it gives ' + given + ' takes by their seed, and ' + (given - n) + ' of them in no form this check reads');
   return { out, n, given };
 };
 /* each text's takes held once, and said once, where it is first met (a record's texts are walked again below) */
@@ -442,8 +466,8 @@ const quoteOf = (whyNot, b) => {
 };
 /* «N … with the end and the first sign right» and the like: the figures a record's prose gives in its parenthesis */
 const FIG = '(\\d+) takes: (\\d+) cut, (\\d+) heard exactly, (\\d+) with the end and the first sign right, (\\d+) firm';
-/* the takes a record gives by its rate and seed: each text of its «voice» and «still_held» entries that gives one,
-   with its entry's key (onText), how many takes those texts give, and how many the whole record gives */
+/* the takes a record gives by their seed: each text of its «voice» and «still_held» entries that gives one, with its
+   entry's key (onText), how many takes those texts give, and how many the whole record gives */
 const recordTakes = (record, file, onText) => {
   let walked = 0, inRecord = 0;
   const walk = (x, key, at) => {
@@ -470,10 +494,10 @@ const checkRecord = (R, record) => {
     ['key', 'made', 'heard', 'sha1'].forEach((k) => { if (typeof v[k] !== 'string' || !v[k]) bad(at + ': no «' + k + '»'); });
     /* the take its clip is made from, as make_sound.py's schedule makes it, where its «made» gives it; and one that
        says where its clip is from («The clip is cut from …», «The clip is take …») gives it in a form read here */
+    /* its clip is one take, which its «made» gives in a form read here (none of it in no form: sayTakes) */
     const sc = sayTakes(at, v.key, String(v.made || ''));
-    if (!sc.n && /The clip is (cut from|take|a take of)/.test(String(v.made || ''))) bad(at + ': its «made» says where its clip is from in no form this check reads');
-    const again = cutAgain(v.key, v.word, String(v.made || ''), !!R.held);
-    if (again) bad(at + ': ' + again);
+    if (sc.n !== 1) bad(at + ': its «made» gives ' + (sc.n ? sc.n + ' takes' : 'no take') + ' in a form this check reads, and its clip is one take');
+    remakes(v.key, String(v.made || ''), !!R.held).forEach((y) => bad(at + ': ' + y));
     if (!v.margins || typeof v.margins !== 'object' || !Object.keys(v.margins).length ||
         Object.keys(v.margins).some((k) => typeof v.margins[k] !== 'number')) bad(at + ': no margins (numbers)');
     /* the margins its prose gives are its own: «the largest smallest margin (+X)» in «made» is the least of its
@@ -623,11 +647,11 @@ const checkRecord = (R, record) => {
     }
   });
   R.INSTALLED.forEach((k) => { if (!seen[k]) bad(R.file + ': «voice» does not record ' + k + ', ' + R.what); });
-  /* every take the record gives by its rate and seed, in any text of any entry (an earlier clip's note, a still-held
-     key's best, its takes heard right, its alternate), held to the schedule as the texts above are, with its entry's
-     key; and every take the record gives anywhere is in those entries */
+  /* every take the record gives by its seed, in any text of any entry (an earlier clip's note, a still-held key's best,
+     its takes heard right, its alternate), held to the schedule as the texts above are, with its entry's key; and every
+     take the record gives anywhere is in those entries */
   const tk = recordTakes(record, R.file, (at, key, text) => sayTakes(at, key, text));
-  if (tk.walked !== tk.inRecord) bad(R.file + ': it gives ' + tk.inRecord + ' takes by their rate and seed, ' + (tk.inRecord - tk.walked) + ' of them outside its «voice» and «still_held» entries, where this check does not read them');
+  if (tk.walked !== tk.inRecord) bad(R.file + ': it gives ' + tk.inRecord + ' takes by their seed, ' + (tk.inRecord - tk.walked) + ' of them outside its «voice» and «still_held» entries, where this check does not read them');
   if (!R.held) return;
   /* the held clips' record: every key held on 2026-12-13, once, in «voice» or in «still_held»; a key still held is
      held on the page and in no sound file, and an alternate the page shows for it is that entry, saying why it is not
@@ -842,11 +866,7 @@ const checkRecord = (R, record) => {
         if (!b || a.heard !== b.heard || !asWord(a.heard, s.word)) bad(at + ': its alternate is heard «' + a.heard + '», its best take «' + (b && b.heard) + '», the word «' + s.word + '»');
         if (alt[0].ms !== a.ms) bad(at + ': the listening page gives its alternate ' + alt[0].ms + ' ms, the record ' + a.ms);
         /* its «again», the cut.py command that makes it again, is the cut its «made» gives (againIs) */
-        if (!againIs(String(a.made), String(a.again || ''))) bad(at + ': its alternate\'s «again» («' + a.again + '») is not the cut its «made» gives («' + a.made + '»: the phrase, the rate, the take, where it starts and where it ends)');
-        /* of the key's word (cut.py takes a word of one word as itself, any other key by its key) */
-        const word = /\s/.test(String(s.word)) || !/^w:/.test(s.key) ? s.key : s.word;
-        const named = /^cut\.py (?:"([^"]+)"|(\S+)) /.exec(String(a.again || ''));
-        if (!named || (named[1] || named[2]) !== word) bad(at + ': its alternate\'s «again» cuts «' + (named ? named[1] || named[2] : '') + '», and its key\'s word is «' + word + '»');
+        if (!againIs(String(a.made), String(a.again || ''), s.key)) bad(at + ': its alternate\'s «again» («' + a.again + '») is not the cut its «made» gives («' + a.made + '»: of its key, the phrase, the rate, the take, where it starts and where it ends)');
         const why = b && !b.firm ? 'no es firme' : b && b.least < 2 ? 'su margen es menor de +2' : null;
         if (!b || !b.exact || !why || a.page_note !== 'toma nueva, no está en la app: ' + why) bad(at + ': its alternate\'s note is «' + a.page_note + '», and its best take is ' + (b && b.exact ? (b.firm ? 'firm' : 'not firm') + ', its smallest margin ' + b.least : 'not heard exactly'));
       }
@@ -921,38 +941,67 @@ const checkRecord = (R, record) => {
       [word, 'the listening page played its closest take, take 9 ' + at(word, 'word', 9) + '. It is that clip', 0], [word, 'the listening page played its closest take, take 9 ' + at(word, 'phrase', 9) + '. It is that clip', 1],
       [word, avati(0.92, 0.93, 0.8556), 0], [word, avati(0.92, 1.06, 0.8556), 1], [word, avati(0.85, 0.93, 0.8556), 1],
       [word, withCmd('word', 'word'), 0], [word, withCmd('phrase', 'word'), 1], [word, withCmd('phrase', null), 0], [word, withCmd('word', null), 1],
-      /* a command for another take, or another phrase, gives no kind: either */
+      /* a command for another take, or another phrase, gives no kind: either; nor does one that is not the one that
+         makes it again (a decoy of the other kind before it) */
       [word, withCmd('phrase', 'word').replace('--take 5', '--take 6'), 0], [word, withCmd('phrase', 'word').replace('--phrase "Kóva che akã"', '--phrase "Ha che akã"'), 0],
+      [word, withCmd('phrase', null).replace('; cut.py x', '; cut.py x --phrase "Kóva che akã" --kind word --take 5 --from 1 was tried first; cut.py x'), 0],
     ];
     texts.forEach(([key, text, want]) => {
       const sc = scheduled(key, text);
       if (!sc.n || sc.out.length !== want) bad(R.file + ': the schedule\'s check of «' + text + '» (' + key + ') reads ' + sc.n + ' takes and finds ' + sc.out.length + ' problems, not ' + want + (sc.out.length ? ' (' + sc.out[0] + ')' : ''));
     });
-    /* and a take given by its rate and seed in no form read is a problem */
+    /* and a take given by its seed in no form read is a problem */
     const loose = 'The clip is cut from the seventh take of «Kóva che akã» ' + at(kca, 'phrase', 7) + ', from 120.0 ms';
     const bare2 = 'The clip is a take at rate ' + schedule(word, 'word', 7).rate + ', seed ' + schedule(word, 'word', 7).seed + ', cut where it starts';
     const bare3 = 'The clip is take 7 of its schedule (seed ' + schedule(word, 'word', 7).seed + ', rate ' + schedule(word, 'word', 7).rate + '), cut where it starts';
-    [loose, bare2, bare3].forEach((t) => { if (!scheduled(word, t).out.some((y) => / in no form this check reads$/.test(y))) bad(R.file + ': «' + t + '», a take in no form this check reads, is let through'); });
+    const bare4 = 'The clip is take 7 of its schedule (Seed: ' + schedule(word, 'word', 7).seed + ', rate ' + schedule(word, 'word', 7).rate + '), cut where it starts';
+    [loose, bare2, bare3, bare4].forEach((t) => { if (!scheduled(word, t).out.some((y) => / in no form this check reads$/.test(y))) bad(R.file + ': «' + t + '», a take in no form this check reads, is let through'); });
     /* an alternate's «again», the cut.py command of the cut its «made» gives, and not of another */
     const am = (ends) => 'cut from take 45 of «Morotĩ ha hũ» at the word rate (rate 0.901, seed 1)' + ends;
     const ag = (opts) => 'cut.py hũ --phrase "Morotĩ ha hũ" --kind word --take 45' + opts + ' makes it again byte for byte (two threads)';
     [[am(', from 774.0 ms'), ag(' --from 774'), true], [am(', to 900.0 ms'), ag(' --to 900'), true], [am(', from 774.0 ms, to 900.0 ms'), ag(' --from 774 --to 900'), true],
       [am(''), ag(''), false], [am(', from 774.0 ms'), ag(' --from 770'), false], [am(', from 774.0 ms'), ag(' --from 774 --to 900'), false], [am(', from 774.0 ms'), ag(''), false],
       [am(', from 774.0 ms'), ag(' --from 774').replace('--take 45', '--take 46'), false], [am(', from 774.0 ms'), ag(' --from 774').replace(' --kind word', ''), false],
-      [am(', from 774.0 ms'), ag(' --from 774').replace('--phrase "Morotĩ ha hũ"', '--phrase "Morotĩ ha tĩ"'), false]].forEach(([made, again, want]) => {
-      if (againIs(made, again) !== want) bad(R.file + ': an alternate\'s «again» «' + again + '» is ' + (want ? 'not ' : '') + 'read as the cut «' + made + '» gives');
+      [am(', from 774.0 ms'), ag(' --from 774').replace('--phrase "Morotĩ ha hũ"', '--phrase "Morotĩ ha tĩ"'), false],
+      [am(', from 774.0 ms'), ag(' --from 774').replace('cut.py hũ', 'cut.py tĩ'), false], [am(', from 774.0 ms'), ag(' --from 774').replace('cut.py hũ', 'cut.py w:hũ'), true],
+      [am(', from 774.0 ms'), ag(' --from 774').replace('cut.py hũ', 'cut.py "Hũ"'), true]].forEach(([made, again, want]) => {
+      if (againIs(made, again, 'w:hũ') !== want) bad(R.file + ': an alternate\'s «again» «' + again + '» is ' + (want ? 'not ' : '') + 'read as the cut «' + made + '» gives');
     });
-    /* an installed clip's cut.py command, the cut its prose gives (cutAgain): of the key's word, the phrase, the take,
-       each end (--from 0 cut.py's own start), one command; none, where one is asked for */
-    const clip = (ends) => 'The clip is cut from take 5 of «Kóva che akã» ' + at(kca, 'phrase', 5) + ends + ', the firm candidate';
+    /* an installed clip's commands and the cuts its prose gives (remakes): however the sentence runs, of the key
+       (cut.py's reading of its argument), the phrase or --own, the rate a cut names, the take, each end (--from 0
+       cut.py's own start), one command a cut and none of another; none, where one is asked for; and the take takes.py
+       makes again the clip's */
+    const clip = (ends, lead) => (lead || 'The clip is') + ' cut from take 5 of «Kóva che akã» ' + at(kca, 'phrase', 5) + ends + ', the firm candidate.';
+    const own = (ends) => 'The clip is cut from its own take 9 ' + at('w:akã', 'word', 9) + ends + ', the firm candidate.';
     const cmd = (opts, who) => ' cut.py ' + (who || 'akã') + ' --phrase "Kóva che akã" --take 5' + opts + ' makes it again byte for byte.';
-    [[clip(', from 1.0 ms') + cmd(' --from 1'), true, ''], [clip(', to 650.0 ms') + cmd(' --from 0 --to 650'), true, ''], [clip(', to 650.0 ms') + cmd(' --to 650'), true, ''],
-      [clip(', from 1.0 ms') + cmd(' --from 1').replace('--take 5', '--take 6'), true, 'x'], [clip(', from 1.0 ms').replace('«Kóva che akã»', '«Ha che akã»') + cmd(' --from 1'), true, 'x'],
-      [clip(', from 1.0 ms') + cmd(' --from 2'), true, 'x'], [clip(', from 1.0 ms') + cmd(' --from 1 --to 900'), true, 'x'], [clip(', from 1.0 ms') + cmd(' --from 1', 'w:akã'), true, 'x'],
-      [clip(', from 1.0 ms') + cmd(' --from 1') + cmd(' --from 1'), true, 'x'], [clip(', from 1.0 ms'), true, 'x'], [clip(', from 1.0 ms'), false, '']].forEach(([made, asked, want]) => {
-      const got = cutAgain('w:akã', 'akã', made, asked);
-      if (!got !== !want) bad(R.file + ': the cut.py command of «' + made + '» (asked: ' + asked + ') is ' + (got ? 'said wrong: ' + got : 'let through'));
+    const ocmd = (opts, who) => ' cut.py ' + (who || 'akã') + ' --own --take 9' + opts + ' makes it again byte for byte.';
+    const sched = (t, claim) => 'The clip is take ' + t + ' of make_sound.py\'s schedule ' + at('w:akã', 'word', t) + '; takes.py makes it again byte for byte (take ' + claim + ' of its schedule).';
+    [[clip(', from 1.0 ms') + cmd(' --from 1'), true, false], [clip(', to 650.0 ms') + cmd(' --from 0 --to 650'), true, false], [clip(', to 650.0 ms') + cmd(' --to 650'), true, false],
+      [clip(', from 1.0 ms') + cmd(' --from 1', 'w:akã'), true, false], [clip(', from 1.0 ms') + cmd(' --from 1', '"Akã"'), true, false],
+      [clip(', from 1.0 ms', 'The clip was') + cmd(' --from 1'), true, false], [clip(', from 1.0 ms', 'It is'), true, true],
+      [clip(', from 1.0 ms') + cmd(' --from 1').replace('--take 5', '--take 6'), true, true], [clip(', from 1.0 ms').replace('«Kóva che akã»', '«Ha che akã»') + cmd(' --from 1'), true, true],
+      [clip(', from 1.0 ms') + cmd(' --from 2'), true, true], [clip(', from 1.0 ms') + cmd(' --from 1 --to 900'), true, true], [clip(', from 1.0 ms') + cmd(''), true, true],
+      [clip('') + cmd(' --from 5'), true, true], [clip(', to 650.0 ms') + cmd(' --from 0'), true, true], [clip(', from 1.0 ms') + cmd(' --from 1') + cmd(' --from 1'), true, true], [clip(', from 1.0 ms') + cmd(' --from 1') + cmd(' --from 1').replace('--take 5', '--take 6'), true, true],
+      [clip(', from 1.0 ms'), true, true], [clip(', from 1.0 ms'), false, false], [clip(', from 1.0 ms') + cmd(' --from 1', '"w:akã kuña"'), true, true],
+      [clip(', from 1.0 ms') + ' cut.py akã --phrase "Kóva che akã" --kind word --take 5 --from 1 was tried first;' + cmd(' --from 1'), true, false],
+      [clip(', from 1.0 ms').replace('akã» ', 'akã» at the phrase rate ') + cmd(' --from 1'), false, false],
+      [clip(', from 1.0 ms').replace('akã» ', 'akã» at the word rate ') + cmd(' --from 1').replace(' --take 5', ' --kind word --take 5'), true, false],
+      [clip(', from 1.0 ms').replace('akã» ', 'akã» at the word rate ') + cmd(' --from 1'), false, true],
+      [clip(', from 1.0 ms').replace('akã» ', 'akã» at the phrase rate ') + cmd(' --from 1').replace(' --take 5', ' --kind word --take 5'), false, true],
+      [own(', from 205.0 ms') + ocmd(' --from 205'), true, false], [own(', from 205.0 ms') + ocmd(' --from 205').replace('--take 9', '--take 10'), true, true],
+      [own(', from 205.0 ms'), true, true], [own(', from 205.0 ms') + cmd(' --from 205').replace('--take 5', '--take 9'), true, true],
+      [sched(9, 9), true, false], [sched(9, 10), true, true], [sched(9, 10), false, true], [sched(9, 9).replace(/; takes\.py .*$/, '.'), true, true], [sched(9, 9).replace(/; takes\.py .*$/, '.'), false, false]].forEach(([made, asked, want]) => {
+      const got = remakes('w:akã', made, asked);
+      if (!!got.length !== want) bad(R.file + ': the commands of «' + made + '» (asked: ' + asked + ') are ' + (got.length ? 'said wrong: ' + got[0] : 'let through'));
     });
+    /* the inventory's failures as node prints them, and its lists */
+    [['/t/inventory.js:1\nthrow new Error(\'no course\');\n^\n\nError: no course\n    at Object.<anonymous> (/t/inventory.js:1:7)\n\nNode.js v22.0.0', 'Error: no course'],
+      ['/t/inventory.js:1\nthrow \'no course\';\n^\nno course\n(Use `node --trace-uncaught ...` to show where the exception was thrown)\n\nNode.js v22.0.0', 'no course'],
+      ['(node:1) Warning: old\n/t/inventory.js:2\nthrow new RangeError(\'out\');\n^\n\nRangeError: out\n    at x', 'RangeError: out'],
+      ['inventory: no tp-course.js', 'inventory: no tp-course.js'], ['', 'no output']].forEach(([text, want]) => {
+      if (errorLine(text) !== want) bad(R.file + ': a failure printed as «' + text.slice(0, 60) + '…» is said «' + errorLine(text) + '», not «' + want + '»'); });
+    [[[], 1], [{}, 1], [[null], 1], [[{ key: 1, kind: 'word' }], 1], [[{ key: 'w:a' }], 1], [[{ key: 'w:a', kind: 'word' }], 0]].forEach(([list, want]) => {
+      if (!!listWrong(list) !== !!want) bad(R.file + ': an inventory listing ' + JSON.stringify(list) + ' is ' + (want ? 'taken' : 'refused')); });
     /* and a take a record gives outside its entries is counted there, not read */
     const ft = recordTakes({ voice: [{ key: word, made: 'cut from its own take 7 ' + at(word, 'word', 7) + ', from 120.0 ms' }], about: 'take 9 ' + at(word, 'word', 9) }, 'fixture', () => {});
     if (ft.walked !== 1 || ft.inRecord !== 2) bad(R.file + ': of a record with one take in an entry and one outside, ' + ft.walked + ' are counted in its entries and ' + ft.inRecord + ' in all, not 1 and 2');
@@ -1008,35 +1057,46 @@ RECORDS.forEach((R) => {
   checkRecord(R, record);
 });
 /* the record's checks hold every take the records give, wherever it is: each record again through the same checks
-   (their problems kept apart), changed three ways. Every seed it gives made one more, and a take put outside its
-   entries: each text that gives a take is found wrong, each of its problems said, and the outside take said. Each take
-   taken out of a «made» that says where its clip is from, and of a still-held key's best where «right» lists none: each
-   said. Each installed clip's cut.py command made to cut another take: each said */
+   (their problems kept apart), changed four ways. Every seed it gives made one more, and a take put outside its
+   entries: each text that gives a take is found wrong, each of its problems said, and the outside take said. The takes
+   taken out of each installed clip's «made» and of each still-held best «right» does not hold: each said. Each command
+   that makes an installed clip again made to make another take (cut.py's --take, takes.py's «take T of its
+   schedule»): each said. And, in the held clips' record, each of those commands taken out: each said. A record whose
+   «voice» or «still_held» is not a list is not run again (the run says so) */
 (() => {
   if (KINDS_LOST) return;
   const run = (R, changed) => { const kept = told.length, caught = []; SINK = caught; try { checkRecord(R, changed); } finally { SINK = problems; told.length = kept; } return caught; };
   const map = (x, f) => (typeof x === 'string' ? f(x) : Array.isArray(x) ? x.map((y) => map(y, f)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, map(v, f)])) : x);
-  const copy = (x) => JSON.parse(JSON.stringify(x));
+  const copy = (x) => JSON.parse(JSON.stringify(x)), list = (x) => (Array.isArray(x) ? x : []);
   RECORDS.forEach((R) => {
     let record;
     try { record = JSON.parse(fs.readFileSync(R.file, 'utf8')); } catch (e) { return; }
-    const changed = map(record, (t) => t.replace(/(\bseed )(\d+)/g, (all, a, n) => a + (+n + 1))), texts = [];
+    if (!Array.isArray(record.voice) || (R.held && !Array.isArray(record.still_held))) return;
+    const changed = map(record, (t) => t.replace(/(\bseeds?\W{0,4}(?:no\.?\s*)?)(\d+)/gi, (all, a, n) => a + (+n + 1))), texts = [];
     recordTakes(changed, R.file, (at, key, text) => texts.push([key, text]));
     changed.outside = 'take 1 (rate 0.85, seed 1)';
     const caught = run(R, changed);
     const missed = texts.filter(([key, text]) => { const sc = TAKES.get(key + '\u0000' + text); return !sc || !sc.out.length || !sc.out.every((y) => caught.some((l) => l.endsWith(': ' + y))); });
     if (!texts.length || missed.length) bad(R.file + ': with each seed it gives made one more, ' + missed.length + ' of the ' + texts.length + ' texts that give a take are not said to be wrong' + missed.slice(0, 2).map(([k, t]) => ', ' + k + ' «' + t.slice(0, 70) + '…»').join(''));
     if (!caught.some((y) => / 1 of them outside its «voice» and «still_held» entries/.test(y))) bad(R.file + ': a take it gives outside its «voice» and «still_held» entries is not said');
-    const strip = (t) => t.replace(/\s*\([^()]*\bseed \d+[^()]*\)/g, '');
+    const strip = (t) => t.replace(/\s*\([^()]*\bseeds?\W{0,4}(?:no\.?\s*)?\d[^()]*\)/gi, '');
     const bare = copy(record), wantBare = [];
-    (bare.voice || []).forEach((v, i) => { if (v && /The clip is (cut from|take|a take of)/.test(String(v.made || ''))) { v.made = strip(String(v.made)); wantBare.push(R.file + ' voice[' + i + '] ' + v.key + ': its «made» says where its clip is from in no form this check reads'); } });
-    (bare.still_held || []).forEach((x, i) => { if (x && x.best && !(Array.isArray(x.right) && x.right.length)) { x.best.made = strip(String(x.best.made || '')); wantBare.push(R.file + ' still_held[' + i + '] ' + x.key + ': its best take\'s «made» («' + x.best.made + '») names no take this check reads'); } });
+    list(bare.voice).forEach((v, i) => { if (v && typeof v.made === 'string') { v.made = strip(v.made); wantBare.push(R.file + ' voice[' + i + '] ' + v.key + ': its «made» gives no take in a form this check reads, and its clip is one take'); } });
+    list(bare.still_held).forEach((x, i) => { if (x && x.best && !(Array.isArray(x.right) && x.right.length)) { x.best.made = strip(String(x.best.made || '')); wantBare.push(R.file + ' still_held[' + i + '] ' + x.key + ': its best take\'s «made» («' + x.best.made + '») names no take this check reads'); } });
     const caught2 = run(R, bare), missed2 = wantBare.filter((w) => caught2.indexOf(w) < 0);
-    if (!wantBare.length || missed2.length) bad(R.file + ': with the takes taken out of each «made» that says where its clip is from and of each best that «right» does not hold, ' + missed2.length + ' of the ' + wantBare.length + ' are not said' + missed2.slice(0, 2).map((w) => ': ' + w).join(''));
+    if (!wantBare.length || missed2.length) bad(R.file + ': with the takes taken out of each «made» and of each best that «right» does not hold, ' + missed2.length + ' of the ' + wantBare.length + ' are not said' + missed2.slice(0, 2).map((w) => ': ' + w).join(''));
     const moved = copy(record), wantMoved = [];
-    (moved.voice || []).forEach((v, i) => { const m = String(v && v.made || ''); if (/The clip is cut from take \d+/.test(m) && / makes it again byte for byte/.test(m)) { v.made = m.replace(/( --take )(\d+)/g, (all, a, n) => a + (+n + 1)); wantMoved.push(R.file + ' voice[' + i + '] ' + v.key + ': its «made» gives '); } });
-    const caught3 = run(R, moved), missed3 = wantMoved.filter((w) => !caught3.some((l) => l.startsWith(w)));
-    if (missed3.length) bad(R.file + ': with each installed clip\'s cut.py command made to cut another take, ' + missed3.length + ' of the ' + wantMoved.length + ' are not said' + missed3.slice(0, 2).map((w) => ': ' + w).join(''));
+    list(moved.voice).forEach((v, i) => { const m = String(v && v.made || '');
+      const to = m.replace(/(cut\.py [^.;]*? --take )(\d+)/g, (all, a, n) => a + (+n + 1)).replace(/(makes it again byte for byte \(take )(\d+)/g, (all, a, n) => a + (+n + 1));
+      if (to !== m) { v.made = to; wantMoved.push(R.file + ' voice[' + i + '] ' + v.key + ': '); } });
+    const caught3 = run(R, moved), missed3 = wantMoved.filter((w) => !caught3.some((l) => l.startsWith(w) && /cut\.py command|makes again no cut|takes\.py makes it again/.test(l)));
+    if ((R.held && !wantMoved.length) || missed3.length) bad(R.file + ': with each command that makes an installed clip again made to make another take, ' + missed3.length + ' of the ' + wantMoved.length + ' are not said' + missed3.slice(0, 2).map((w) => ': ' + w).join(''));
+    if (!R.held) return;
+    const removed = copy(record), wantRemoved = [];
+    list(removed.voice).forEach((v, i) => { const m = String(v && v.made || ''), to = m.replace(/ ?(?:cut\.py [^.;]*?|takes\.py) makes it again byte for byte(?: \(take \d+ of its schedule\))?/g, '');
+      if (to !== m) { v.made = to; wantRemoved.push(R.file + ' voice[' + i + '] ' + v.key + ': its clip is '); } });
+    const caught4 = run(R, removed), missed4 = wantRemoved.filter((w) => !caught4.some((l) => l.startsWith(w) && / and no cut\.py commands in its «made» make it again$| and its «made» does not say takes\.py makes it again$/.test(l)));
+    if (!wantRemoved.length || missed4.length) bad(R.file + ': with each command that makes an installed clip again taken out, ' + missed4.length + ' of the ' + wantRemoved.length + ' are not said' + missed4.slice(0, 2).map((w) => ': ' + w).join(''));
   });
 })();
 console.log(files.length + ' records; ' + told.join(', '));

@@ -1412,7 +1412,7 @@ class Review(unittest.TestCase):
                     self.assertEqual(read_json(review.ledger_of(self.page)), ledger)
         write(self.page, json.dumps(self.before, ensure_ascii=False))
         for bad_ledger, said in (('not json', 'not JSON that can be read ('), ('[]', 'not a ledger'), ('{"c1": 1}', 'not a ledger'),
-                                 ('{"c1": {"a": 1}}', 'not a ledger'), ('{' * 100000 + '}' * 100000, 'not JSON that can be read (')):
+                                 ('{"c1": {"a": 1}}', 'not a ledger'), ('{"a":' * 100000 + '1' + '}' * 100000, 'not JSON that can be read (')):
             write(review.ledger_of(self.page), bad_ledger)
             for tool in (MERGE, BUILD):
                 for more in ([], ['--record-page']):
@@ -1671,10 +1671,12 @@ class Marks(unittest.TestCase):
                 self.assertEqual(self.files(), files)
                 self.assertEqual(self.voiced(), self.voiced0)
         os.remove(self.page)
-        out = subprocess.run([sys.executable, os.path.join(self.tmp, 'tools', 'audio', 'marks.py'), self.marks, '--page', self.page,
-                              '--inventory', self.inv, '--apply'], capture_output=True, text=True)
-        self.assertIn('not there; nothing written', out.stderr)
-        self.assertFalse(os.path.exists(self.page))
+        for more in ([], ['--check'], ['--apply']):
+            out = subprocess.run([sys.executable, os.path.join(self.tmp, 'tools', 'audio', 'marks.py'), self.marks, '--page', self.page,
+                                  '--inventory', self.inv, *more], capture_output=True, text=True)
+            self.assertNotEqual(out.returncode, 0, more)
+            self.assertIn('not there; nothing written', out.stderr)
+            self.assertFalse(os.path.exists(self.page))
 
     def test_one_file_holding_every_mark_as_the_page_exports_them(self):
         # a JSON array of the documents as the database lists them ({id, data: {verdict, note, grade, key, text, at}})
