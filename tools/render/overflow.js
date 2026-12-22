@@ -19,47 +19,51 @@
 // these also fails the run).
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12
 // px or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game,
-// face up (each game's cards its own words), none broken, none past its card, each drawn at 12 px or more (the least
-// font size of it, its first letter and its first line, as the transforms it is drawn through scale it, in 3D where a
-// box keeps it; through one that cannot be inverted it is not drawn), whole (opacity and ink, 0.9 or more: the ink's
-// alpha the strongest of its fill's and of what else draws its letters, a shadow, a stroke, its background), at a
-// contrast of 3 or more to its card (read from its pixels, its ink against what is behind it, in each eighth of it
-// across that holds a part of it, each at least 8 px wide, where a filter, a backdrop filter, a blend mode, a
-// background image, a face that lets what is behind it through, what its card draws itself, its letters drawn with
-// their background, a shadow or a stroke, or a box drawn over it take part; and then shown, its ink at least six tenths
-// of the pixels its letters cover drawn plain, without the box drawn over it, four tenths in each eighth), neither
-// mirrored nor turned (written down the card too, or turned along an offset path, a path()'s way read), blurred, cut by
-// a clip-path or a mask (its letters drawn otherwise without it), nor covered (what the page finds at the middle of
-// each of its lines must be the word or inside it, the word made to take taps while it is asked; a box found there that
-// leaves three quarters of its ink showing, in all and in each eighth, is not counted), no card on another, and nothing
-// clipped, with reduced motion (each word card focused too, as a tap leaves it and by the keyboard, and the pairs
-// found) and again without it, as a child sees the game held: dealt with motion on and turned face up at once and again
-// once the deal is at rest, what ends within a minute ended (what a deal and a turn start: animations, transitions of a
-// card's colours), every animation that ends at its end, each endless one at points of its cycle (eight, and its
-// keyframes, whichever way it runs; one a script made with an easing of its own or an iterationStart, where its
-// progress crosses them, its way back too), a first frame an animation holds through a delay (faint for a wait of a
-// second or less: a missed pair turns back after a second, and a word faint for longer would not be seen at all), a
-// second after the turn on the page's clock (the word whole when a missed pair turns back; what began before the turn
-// is further on, and what it starts counts from it), one longer than a minute at its end, and what a card focused (both
-// ways) and the pairs found start, held the same way. Before each window's games, two words of known colours on fixture
-// cards of its own are read from their pixels, as every run must (the app's words need none). Not measured: the frames
-// in the middle of an animation that ends but that second, perspective, a word's own ::before and ::after, a box of the
-// card's own drawn under the word in its colour where nothing else calls for its pixels, a shadow that doubles the word
-// in a near colour, what a tap itself draws (:active, :hover, a class it adds), a box drawn over a word that lets taps
-// through (pointer-events none), a box over a word away from the middle of its lines, a focus style that applies only
-// with motion and starts nothing, what the page itself starts after the turn (from a timer, or at another animation's
-// end), not there yet when the second after it is held, a script that sets the word's style again while its pixels are
-// read. Its pixels' limits: thin letters under 16 px read up to a quarter low in contrast (their core is thinner than a
-// pixel), and a word drawn by a shadow set off from its letters is held to its letters where its fill would draw them,
-// so that one set off by more than a few px reads as partly not shown. On every board and screen any pass visits, no
-// word broken inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»).
-// On unit 6's tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is
-// live again once it is over. Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px,
-// a star on a line, a line covered, a word broken, and on unit 6's screens text under 12 px or a line on more rows than
-// it may take (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the path's header on Mborevi'i,
-// a star or a control, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not
-// shown, mirrored, turned, blurred, cut or covered, a card on another, an animation it cannot hold, or its pixel reader
-// reading its fixture cards wrong.
+// face up (each game's word cards its own words, one each), none broken, none past its card, each drawn at 12 px or
+// more (the least font size of it, its first letter and its first line, as the transforms it is drawn through scale it,
+// in 3D where a box keeps it; through one that cannot be inverted it is not drawn), whole (opacity and ink, 0.9 or
+// more: the ink's alpha the strongest of its fill's and of what else draws its letters, a shadow, a stroke, its
+// background), at a contrast of 3 or more to its card (read from its pixels, its ink against what is behind it, in each
+// eighth of it across that holds a part of it, each at least 8 px wide, where a filter, a backdrop filter, a blend
+// mode, a background image, a face that lets what is behind it through, what its card draws itself, its letters drawn
+// with their background, a shadow or a stroke, or a box drawn over it take part; and then shown, its ink at least six
+// tenths of the pixels its letters cover drawn plain, without the box drawn over it, four tenths in each eighth),
+// neither mirrored nor turned (written down the card too, or turned along an offset path, a path()'s way read),
+// blurred, cut by a clip-path or a mask (its letters drawn otherwise without it), nor covered (what the page finds at
+// the middle of each of its lines must be the word or inside it, the word made to take taps while it is asked; a box
+// found there that leaves three quarters of its ink showing, in all and in each eighth, is not counted), no card on
+// another, and nothing clipped, with reduced motion (each word card focused too, as a tap leaves it and by the
+// keyboard, and the pairs found) and again without it, as a child sees the game held: dealt with motion on and turned
+// face up at once and again once the deal is at rest, what ends within a minute ended (what a deal and a turn start:
+// animations, transitions of a card's colours), every animation that ends at its end, each endless one at points of its
+// cycle (eight, and its keyframes, whichever way it runs; one a script made with an easing of its own or an
+// iterationStart, where its progress crosses them, its way back too), a first frame an animation holds through a delay
+// (faint for a wait of a second or less: a missed pair turns back after a second, and a word faint for longer would not
+// be seen at all), a second after the turn on the page's clock (the word whole when a missed pair turns back; what
+// began before the turn is further on, and what it starts counts from it), one longer than a minute at its end, and
+// what a card focused (both ways) and the pairs found start, held the same way. Before each window's games, two words
+// of known colours on fixture cards of its own are read from their pixels, as every run must (the app's words need
+// none). Not measured: the frames in the middle of an animation that ends but that second, perspective, a word's own
+// ::before and ::after, a box of the card's own drawn under the word in its colour where nothing else calls for its
+// pixels, a shadow that doubles the word in a near colour, what a tap itself draws (:active, :hover, a class it adds),
+// a box drawn over a word that lets taps through (pointer-events none), a box over a word away from the middle of its
+// lines, a part of a word drawn behind its own card's face (a card tilted in 3D), a focus style that applies only with
+// motion and starts nothing, and what the page itself starts after the turn (from a timer, or at another animation's
+// end) unless it has started when the second after it is held, later on a busy machine than on an idle one. Its pixels'
+// limits: a pale part under about an eighth of the word across, or under another line's dark letters, is not caught;
+// thin strokes read low in contrast (Andika reads exactly at 16 to 26 px); a shadow counts as whole ink however
+// blurred; a word drawn by a shadow set off from its letters is held to its letters where its fill would draw them, so
+// that one set off by more than a few px is said partly not shown; a word whose style a script sets again while its
+// pixels are read is said low in contrast; a card tilted in 3D is measured less its borders whole; and a reading ends a
+// CSS transition held at that frame on a box it touches. On every board and screen any pass visits, no word broken
+// inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
+// tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again
+// once it is over. Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a
+// line, a line covered, a word broken, and on unit 6's screens text under 12 px or a line on more rows than it may take
+// (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the path's header on Mborevi'i, a star or a
+// control, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not shown,
+// mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not one for each of its words, an
+// animation it cannot hold, or its pixel reader reading its fixture cards wrong.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --unit6, --ends, --heads
 // or --words runs only that pass: unit 6's screens, the big stars' end cards, the path's headers, the sky's sheets of
 // units and the pairs game's word cards (several may be named)
@@ -849,13 +853,14 @@ const CARDS = `(() => {
      word by its place among the words of those cards (i), as inkOf and cutsIt find it */
   const words = [...fr.querySelectorAll('button[aria-label^="Palabra: "] div[lang=gn], button[aria-label^="Par encontrado: "] div[lang=gn]')];
   return [...fr.querySelectorAll('button[aria-label^="Palabra: "], button[aria-label^="Par encontrado: "]')].filter((btn) => /^Palabra: /.test(btn.getAttribute('aria-label')) || btn.querySelector('div[lang=gn]')).map((btn) => {
-    const el = btn.querySelector('div[lang=gn]'); if (!el) return { t: btn.getAttribute('aria-label'), err: 'no word' };
+    const found = /^Par encontrado: /.test(btn.getAttribute('aria-label'));
+    const el = btn.querySelector('div[lang=gn]'); if (!el) return { t: btn.getAttribute('aria-label'), found, err: 'no word' };
     const t = el.textContent.trim();
     const b = btn.getBoundingClientRect(), cs = getComputedStyle(btn);
     const box = { l: b.left + parseFloat(cs.borderLeftWidth) * s, t: b.top + parseFloat(cs.borderTopWidth) * s, r: b.right - parseFloat(cs.borderRightWidth) * s, b: b.bottom - parseFloat(cs.borderBottomWidth) * s };
     const rg = document.createRange(); rg.selectNodeContents(el);
     const rects = [...rg.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5);
-    if (!rects.length) return { t, err: 'not drawn (no box of its text)' };
+    if (!rects.length) return { t, found, err: 'not drawn (no box of its text)' };
     const past = Math.max(0, ...rects.map((q) => Math.max(box.l - q.left, q.right - box.r, box.t - q.top, q.bottom - box.b))) / s;
     const styles = [getComputedStyle(el), getComputedStyle(el, '::first-letter'), getComputedStyle(el, '::first-line')];
     const px = Math.min(...styles.map((x) => parseFloat(x.fontSize)));
@@ -916,7 +921,7 @@ const CARDS = `(() => {
     /* written down the card, not across it */
     const vertical = /vertical|sideways/.test(getComputedStyle(el).writingMode);
     const u = rects.reduce((v, q) => ({ l: Math.min(v.l, q.left), t: Math.min(v.t, q.top), r: Math.max(v.r, q.right), b: Math.max(v.b, q.bottom) }), { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity });
-    return { t, i: words.indexOf(el), px, drawn: Math.round(px * sc.s * 10) / 10, alpha: Math.round(alpha * 100) / 100, contrast: Math.round(contrast * 10) / 10,
+    return { t, found, i: words.indexOf(el), px, drawn: Math.round(px * sc.s * 10) / 10, alpha: Math.round(alpha * 100) / 100, contrast: Math.round(contrast * 10) / 10,
       mirrored: sc.mirrored, turned: vertical ? 90 : sc.turned, along: sc.along, blur, cut, cutKey, covered, coverAt, needs, at: needs || cut || covered ? u : null, past: Math.round(past * 10) / 10 };
   });
 })()`;
@@ -1066,8 +1071,8 @@ async function inkOf(page, c, bare, plain, drawnKey, fresh) {
   /* the page put as asked, and back: 'cover' hides the box found at `bare` (only what it draws itself, for a box the
      word is in); 'word' that too, and the word's letters (their fill, stroke and shadow clear, and the background
      that letters drawn with their background show: the word's own box stays); 'black' and 'white' the letters in that
-     colour alone; false puts everything back as it was (each box's own style whole, its longhands too), transitions
-     last, so that none starts. The word is the card's own (CARDS' i: its place among the word cards' words, its text
+     colour alone; false puts each box's own style back as it was (whole, its longhands too), transitions last, so that
+     none starts (one held at that frame on it is ended). The word is the card's own (CARDS' i: its place among the word cards' words, its text
      the card's), not another card's that shows the same word */
   const set = (mode) => page.evaluate(([t, i, mode, bare]) => {
     const fr = document.getElementById('frame'), put = (e, k, v, pr) => (v ? e.style.setProperty(k, v, pr) : e.style.removeProperty(k));
@@ -1298,9 +1303,10 @@ async function pairs(b) {
           if (c.shown !== undefined) out.push('«' + c.t + '» drawn with ' + c.shown + ' (a part of it in the colour behind it: under 60 % in all, or 40 % in an eighth)');
           if (c.contrast < 3) out.push('«' + c.t + '» drawn at a contrast of ' + c.contrast + ' to its card' + (c.needs ? ' (as its pixels are drawn: ' + c.needs + ')' : '') + ', under 3');
           if (c.blur > 0.5) out.push('«' + c.t + '» drawn blurred (' + c.blur + ' px)'); });
-        /* the words the cards face up show, each once (a found pair's picture card may show its word too) */
-        const words = [...new Set(x.cards.map((c) => c.t))];
-        if (!one && words.slice().sort().join('|') !== game.slice().sort().join('|')) out.push('game ' + (k + 1) + ': the words of the cards face up are «' + words.join(', ') + '», not «' + game.join(', ') + '»');
+        /* the word cards face up are the game's words, each card turned counted (a word card where a picture should be
+           is one too many); a found pair's cards count once a word, as its picture card may show the word too */
+        const words = x.cards.filter((c, n) => !c.found || x.cards.findIndex((y) => y.found && y.t === c.t) === n).map((c) => c.t);
+        if (!one && words.slice().sort().join('|') !== game.slice().sort().join('|')) out.push('game ' + (k + 1) + ': the word cards face up are «' + words.join(', ') + '», not «' + game.join(', ') + '»');
         x.on.forEach((y) => out.push('card on a card: ' + y));
         x.broken.forEach((y) => out.push('word broken: ' + y));
         x.clipped.forEach((y) => out.push('clipped: ' + y));
@@ -1428,6 +1434,8 @@ async function pairs(b) {
       told(foundStill).forEach((y) => bad.push('the pairs found: ' + y));
       if (process.env.PAIRS_ALL) console.log(`${w}x${h} the pairs game's word cards, game ${k + 1}: ` + still.cards.map((c) => c.t + ' ' + c.drawn + (c.drawn !== c.px ? ' (font ' + c.px + ')' : '') + (c.alpha !== 1 ? ' opacity ' + c.alpha : '') + ' contrast ' + c.contrast + (c.past ? ' (past ' + c.past + ')' : '')).join(', '));
     }
+    /* a word card for each word, no more and no fewer */
+    if (shown !== all.length) bad.push(shown + ' word cards face up at rest, for ' + all.length + ' words');
     problems += bad.length + errors.length;
     /* the sizes the cards were drawn at, as measured on the screen (not as the board works them out) */
     console.log(`${w}x${h} the pairs game's word cards: ${shown} of ${all.length} words face up in ${games.length} games` + (drawn.length ? `, drawn at ${Math.min(...drawn)} to ${Math.max(...drawn)} px` : '') +

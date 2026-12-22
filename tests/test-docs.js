@@ -68,18 +68,20 @@
    forms «why_not» says were heard most are «heard_most». Its takes and cuts heard right («right», the largest smallest
    margin first) are as many as its «counts» give, each heard as the word with its first sign, its smallest margin the
    least of its two, made as make_sound.py's schedule makes that take of that phrase (its rate, its seed, the pause
-   first or not: so is every take either voice record gives by its seed («seed», in any case, and its digits, with up to
-   four other signs, or «no.», between them), in any text of its entries, an installed clip's «made» (which gives one
-   take, its clip's), an earlier clip's note, a still-held key's best and its alternate, and one given in no form read,
-   or outside the entries, is a problem; each cut an installed clip's «made» says its clip is (a carrier's or its own
-   take's, however the sentence runs) is made again by one cut.py command in it, at the rate it names, every one of the
-   held clips' record giving one, and a clip that is a take of its own schedule there saying takes.py makes it again, as
-   that take (remakes); a fixture holds the check's forms, own takes of a word of one kind, a phrase and a key of two
-   kinds included, at their schedule and at the other kind's, a pause said wrong, a key the inventory lacks, an
-   alternate's ends, an installed clip's commands and the inventory's failures, and each record is checked again four
-   ways: every seed made one more and a take put outside its entries, the takes taken out of each installed clip's
-   «made» and of each best «right» does not hold, each command made to make another take, and (in the held clips'
-   record) each cut.py command taken out, each change said), firm exactly when each change is heard as the word, the
+   first or not: so is every take either voice record gives by its seed («seed» or «seeds», in any case, and its digits,
+   with up to four other signs, or «no.», between them), in any text of its entries, an installed clip's «made» (which
+   gives one take, its clip's), an earlier clip's note, a still-held key's best and its alternate, and one given in no
+   form read, or outside the entries, is a problem; each cut an installed clip's «made» says its clip is («cut from take
+   T of «P» (…)» or «cut from its own take T (…)», however the sentence begins, its ends right after) is made again by
+   at most one cut.py command in it, at the rate it names, every one of the held clips' record giving one, and a clip
+   that says there «The clip is take T of make_sound.py's schedule (…)» saying takes.py makes it again, as that take
+   (remakes; worded otherwise, as unit 6's avati's, it is not asked); a fixture holds the check's forms, own takes of a
+   word of one kind, a phrase and a key of two kinds included, at their schedule and at the other kind's, a pause said
+   wrong, a key the inventory lacks, an alternate's ends, an installed clip's commands and the inventory's failures, and
+   each record is checked again four ways: every seed made one more and a take put outside its entries, the takes taken
+   out of each installed clip's «made» and of each best «right» does not hold, each command made to make another take,
+   and (in the held clips' record) each cut.py command taken out, each change said, but for the three commands whose
+   phrase holds a full stop, which the last two ways pass over), firm exactly when each change is heard as the word, the
    first its best take field for field, and as many past take 192 and of the sixth pass's routes as those «counts» give
    (the sixth pass's routes hold each phrase of its «counts», as «searched» says, and the takes past 192 run over as
    many takes as they count); and what «why_not» and «searched» say of them is theirs, word for word (the clause of
@@ -296,13 +298,13 @@ const againIs = (made, again, key) => {
 const AGAIN = /cut\.py (?:"(?<qa>[^"]+)"|(?<a>\S+)) (?:--phrase (?:"(?<qp>[^"]+)"|(?<p>\S+))|--own)(?: --kind (?<kind>word|phrase))? --take (?<take>\d+)(?: --from (?<from>[\d.]+))?(?: --to (?<to>[\d.]+))? makes it again byte for byte/g;
 const commandsOf = (text) => [...String(text).matchAll(AGAIN)].map((c) => ({ key: (c.groups.qa || c.groups.a).indexOf(':') >= 0 ? c.groups.qa || c.groups.a : 'w:' + clean(c.groups.qa || c.groups.a),
   phrase: c.groups.qp || c.groups.p || null, kind: c.groups.kind || 'phrase', take: +c.groups.take, from: c.groups.from, to: c.groups.to, text: c[0] }));
-/* an installed clip's «made» and the commands in it that make its clip again: each cut it says its clip is (from take T
-   of a carrier «P», at a rate it names or not, or from its own take T, however the sentence runs, each with where it
-   starts and ends) is made again by one cut.py command, of the key, the phrase or --own, the rate it names (--kind,
-   cut.py's phrase for none), the take, each end as the prose gives it (cut.py's --from 0 for none); each such command
-   makes again a cut it says; where asked (the held clips' record) each cut gives one; and «takes.py makes it again byte
-   for byte (take T of its schedule)» names the take its clip is, and where asked a clip that is take T of its own
-   schedule says so. Its problems */
+/* an installed clip's «made» and the commands in it that make its clip again: each cut it says its clip is («cut from
+   take T of «P» (…)», at a rate it names or not, or «cut from its own take T (…)», however the sentence begins, each
+   with its ends, «, from X ms» and «, to Y ms», right after) is made again by at most one cut.py command, of the key,
+   the phrase or --own, the rate it names (--kind, cut.py's phrase for none), the take, each end as the prose gives it
+   (cut.py's --from 0 for none); each such command makes again a cut it says; where asked (the held clips' record) each
+   cut gives one; and «takes.py makes it again byte for byte (take T of its schedule)» names the take its clip is, and
+   where asked a clip that says «The clip is take T of make_sound.py's schedule (…)» says so. Its problems */
 const CUTS = /cut from (?:take (\d+) of «([^»]+)»(?: at the (word|phrase) rate)?|its own take (\d+)) \([^)]*\bseed\b[^)]*\)(?:, from ([\d.]+) ms)?(?:, to ([\d.]+) ms)?/gi;
 const remakes = (key, made, asked) => {
   const out = [], text = String(made);
@@ -492,8 +494,6 @@ const checkRecord = (R, record) => {
     if (!v || typeof v !== 'object') { bad(R.file + ' voice[' + i + '] is not an entry'); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date || '')) bad(at + ': no date (YYYY-MM-DD)');
     ['key', 'made', 'heard', 'sha1'].forEach((k) => { if (typeof v[k] !== 'string' || !v[k]) bad(at + ': no «' + k + '»'); });
-    /* the take its clip is made from, as make_sound.py's schedule makes it, where its «made» gives it; and one that
-       says where its clip is from («The clip is cut from …», «The clip is take …») gives it in a form read here */
     /* its clip is one take, which its «made» gives in a form read here (none of it in no form: sayTakes) */
     const sc = sayTakes(at, v.key, String(v.made || ''));
     if (sc.n !== 1) bad(at + ': its «made» gives ' + (sc.n ? sc.n + ' takes' : 'no take') + ' in a form this check reads, and its clip is one take');
@@ -967,7 +967,7 @@ const checkRecord = (R, record) => {
       [am(', from 774.0 ms'), ag(' --from 774').replace('cut.py hũ', 'cut.py "Hũ"'), true]].forEach(([made, again, want]) => {
       if (againIs(made, again, 'w:hũ') !== want) bad(R.file + ': an alternate\'s «again» «' + again + '» is ' + (want ? 'not ' : '') + 'read as the cut «' + made + '» gives');
     });
-    /* an installed clip's commands and the cuts its prose gives (remakes): however the sentence runs, of the key
+    /* an installed clip's commands and the cuts its prose gives (remakes): however the sentence begins, of the key
        (cut.py's reading of its argument), the phrase or --own, the rate a cut names, the take, each end (--from 0
        cut.py's own start), one command a cut and none of another; none, where one is asked for; and the take takes.py
        makes again the clip's */
