@@ -170,6 +170,20 @@ const SYNTH = [
       if (s.grade === 'g3') { if (got.c.qList.some((q) => q.kind) || !want.c.qList.some((q) => q.kind)) h.fail('the big star at ' + where + ' asks ' + asks(got) + '; with asksOf, ' + asks(want)); }
       else if (asks(got) !== asks(want)) h.fail('the big star at ' + where + ' asks ' + asks(got) + ', not ' + asks(want));
     }) },
+  { drop: 'missedOf', does: 'the big star asks as it does when no word was missed',
+    probe: (h) => {
+      let n = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'check') return;
+        const missed = { [s.grade]: h.C.unitWords(s.grade, s.unit).slice(-3).map((w) => h.C.fold(w.gn)) };
+        const list = (d) => d.c.qList.map((q) => q.gn).join(', ');
+        const got = h.draw('Check', Object.assign({}, st, { missed }), where + ' with words missed');
+        const plain = h.whole(() => h.draw('Check', st, where + ' (the whole engine, none missed)')), want = h.whole(() => h.draw('Check', Object.assign({}, st, { missed }), where + ' (the whole engine)'));
+        if (got && plain && list(got) !== list(plain)) h.fail('the big star at ' + where + ' asks ' + list(got) + ', not ' + list(plain));
+        if (plain && want && list(plain) !== list(want)) n++;
+      });
+      if (n < 20) h.fail('with missedOf only ' + n + ' big stars ask otherwise: the check is not reached');
+    } },
   /* 3.º grado's unit 2, its tales */
   { drop: 'taleOf', walk: true, tales: false, does: "the lessons write 3.º grado's unit 2, whose nights have tales, as being written" },
   { drop: 'taleOf', first: true, walk: true, does: "a tale's night tells the story of the sky, and orders it",
@@ -197,7 +211,7 @@ SYNTH.forEach((x) => {
   };
 });
 /* the names main's engine lacks that the boards read only where a name in SYNTH opened the way, and which one */
-const BEHIND = { textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf' };
+const BEHIND = { textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf', missedFirst: 'missedOf', missedWords: 'missedOf' };
 const RESULT = { score: 5, of: 5, stars: 3 };
 const source = (f, rev) => (rev ? execFileSync('git', ['show', rev + ':project/' + f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }) : fs.readFileSync('project/' + f, 'utf8'));
 

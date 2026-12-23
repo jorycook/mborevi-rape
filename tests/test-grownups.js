@@ -18,6 +18,9 @@
    - «Palabras para practicar»: the latest unit first and in it its latest night; each word of the nights played once,
      and what each thing is used for; the lines said between two whole and in their order, each with whose it is (the
      grown-up's, with the part to play, or the child's), a talk once; the speaker of a line lights that line alone.
+   - The words to go over (missed at the first try, and not right since): counted on the grown-ups' screen, with the
+     latest three, and before all others on «Palabras para practicar», the grade in play first; none, no line
+     and no list; beside an engine that keeps none, neither.
    Usage: node tests/test-grownups.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const STORE = {};
@@ -319,6 +322,43 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   if (lines().length > 1) lines()[1].listen();
   c.setState({ said: true });
   check('a line playing lights its own row alone', lines().map((i) => i.bg).join() === '#FFFFFF,#CFE6FF', lines().map((i) => i.bg));
+}
+
+/* ---------- the words to go over ---------- */
+{
+  const a = appOf(Object.assign(C.sample('g1', 'L2', C.sessions('g1').findIndex((s) => s.id === 'g1u05n1')), { home: 'g1', cur: 'g1u04n1' }));
+  const see = () => ({ g: a.board('Grownups').again, w: a.board('Words') });
+  let v = see();
+  check('no word missed: no line and no list of them', !v.g.on && !v.w.again && v.w.parts[0].tips && v.w.parts.length === v.w.groups.length + 1, v.g);
+  const words = C.unitWords('g1', 4).concat(C.unitWords('g1', 3)).filter((w, i, all) => all.findIndex((x) => C.fold(x.gn) === C.fold(w.gn)) === i).slice(0, 5);
+  words.forEach((w) => a.act.tried(w.gn, false));
+  v = see();
+  const late = words.map((w) => C.norm(w.gn)).reverse();
+  check('the grown-ups\' screen counts the words missed and names the latest three', v.g.on && v.g.n === '5' && v.g.words === late.slice(0, 3).join(', ') && v.g.more === '…', v.g);
+  check('«Palabras para practicar» has them all first, the latest first, then the tips and the units', v.w.parts[0] === v.w.again && v.w.again.kicker === 'PARA REPASAR' && v.w.parts[1].tips && v.w.parts.slice(2).every((x, i) => x === v.w.groups[i])
+    && v.w.again.items.map((i) => i.gn).join() === late.join() && v.w.again.items.every((i) => i.es && i.hasPic), v.w.again && v.w.again.items.map((i) => i.gn));
+  /* one word lights its row there alone, not the one in its unit */
+  const c = new Board.Words({ app: C.view(a.state), act: a.act });
+  c.renderVals().again.items[0].listen(); c.setState({ said: true });
+  const lit = c.renderVals();
+  check('a word playing there lights its own row alone', lit.again.items.filter((i) => i.bg === '#CFE6FF').length === 1 && !lit.groups.some((x) => x.items.some((i) => i.bg === '#CFE6FF')));
+  words.slice(0, 4).forEach((w) => a.act.tried(w.gn, true));
+  v = see();
+  check('picked right at the first try, a word goes', v.g.n === '1' && v.g.words === late[0] && v.g.more === '' && v.w.again.items.length === 1 && /^La que/.test(v.w.again.es), v.g);
+  /* another grade's come after the grade in play's; and the grown-ups' screen speaks of the grade in play */
+  a.act.save({ cur: 'preu01n1' }); a.act.tried(C.sessions('pre')[0].data.words[0].gn, false);
+  v = see();
+  check('another grade\'s words to go over come after', v.w.again.items.map((i) => i.gn).join() === [late[0], C.norm(C.sessions('pre')[0].data.words[0].gn)].join() && v.g.words === late[0], v.w.again.items.map((i) => i.gn));
+  /* a word the lessons no longer have is left out; an engine from before keeps none */
+  a.act.save({ missed: { g1: ['ndaipóri ko ñe\'ẽ'] } });
+  v = see();
+  check('a word no lesson has is not listed', !v.g.on && !v.w.again, v.g);
+  a.act.save({ missed: { g1: words.map((w) => C.fold(w.gn)) } });
+  const keep = C.missedWords;
+  C.missedWords = undefined;
+  v = see();
+  check('beside an engine that keeps none, neither screen speaks of them', !v.g.on && !v.w.again && v.w.parts[0].tips, v.g);
+  C.missedWords = keep;
 }
 
 console.log(checked + ' taps and reports checked');

@@ -9,8 +9,9 @@
    before the rhyme and line questions came, and again since for the clips approved, for the pictures of a question
    asked in 1.º grado's units 6 to 8 (a raised hand and what is asked for, no longer the plain thing: 26 attempts
    changed), and for 3.º grado's unit 1 (18 added).
-   Then 2.º grado's unit 6, whose big star asks about its texts first: a rhyme, a question on a line of each other
-   night, two words brought back, no picture twice, and its fallbacks (below). */
+   Then the words a child has missed, which come first (tpCourse.missedOf), and the picking games and the big star
+   saying which they are (act.tried). Then 2.º grado's unit 6, whose big star asks about its texts first: a rhyme, a
+   question on a line of each other night, two words brought back, no picture twice, and its fallbacks (below). */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -19,7 +20,7 @@ const C = window.tpCourse;
 global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
 global.setTimeout = () => 0; global.clearTimeout = () => {};
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
-const Check = load('Check');
+const Check = load('Check'), Pick = load('Pick');
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
 const FILE = 'tests/bigstar.json';
 const TRACKS = ['L1', 'L2', 'BI'];
@@ -72,6 +73,75 @@ Object.keys(want).forEach((k) => {
   else same++;
 });
 console.log(same + ' of ' + Object.keys(want).length + ' attempts of every other unit deal what the snapshot says');
+
+/* The words a child has missed come first. On every big star, track and a few attempts: with one word of the unit to go
+   over (each that the attempt did not ask without it, whose picture and word no other of the unit has), it is asked
+   whenever the attempt asks a word of the unit at all; with one of an earlier unit, it is brought back whenever a word
+   is, and no more words are than before. */
+{
+  let own = 0, back = 0;
+  C.ORDER().flatMap((g) => C.sessions(g).map((s, at) => ({ g, s, at }))).filter(({ s }) => s.kind === 'check' && s.ready).forEach(({ g, s, at }) => TRACKS.forEach((track) => SALTS.concat(['c', 'd']).forEach((salt) => {
+    const oral = C.isOral(s, track), where = s.id + ' ' + track + ' «' + salt + '»';
+    const ask = (missed) => {
+      window.__tpSalt = salt;
+      const c = new Check({ app: C.view(Object.assign(C.sample(g, track, at), { cur: s.id, game: null, missed: { [g]: missed } })), act });
+      c.renderVals();
+      window.__tpSalt = '';
+      return c.qList;
+    };
+    const was = ask([]), words = C.unitWords(g, s.unit).map((w) => C.word(w));
+    const alone = (w) => words.filter((x) => x.picKey === w.picKey || C.fold(x.gn) === C.fold(w.gn) || (w.turn && x.turn && x.turn.thing === w.turn.thing)).length === 1;
+    const asked = (list, w) => list.some((q) => !q.kind && C.fold(q.gn) === C.fold(w.gn));
+    if (was.some((q) => !q.kind && !q.review)) {
+      words.filter((w) => alone(w) && (!oral || C.voiced(w)) && !asked(was, w) && !was.some((q) => q.kind && (q.picKey === w.picKey || C.fold(q.gn) === C.fold(w.gn)))).slice(0, 4).forEach((w) => {
+        const now = ask([C.fold(w.gn)]);
+        own++;
+        if (!asked(now, w)) problems.push(where + ': «' + w.gn + '», missed, is not asked: ' + now.map((q) => q.gn).join(', '));
+        if (now.length !== was.length) problems.push(where + ': ' + now.length + ' questions with «' + w.gn + '» missed, ' + was.length + ' without');
+      });
+    }
+    /* (2.º grado's unit 6 brings back only what fits beside its texts' pictures: left out) */
+    const n = was.filter((q) => q.review).length;
+    if (!n || s.id === 'g2u06c') return;
+    const from = C.reviewWords(C.view(Object.assign(C.sample(g, track, at), { cur: s.id })), g, s.unit, oral).filter((w) => !asked(was, w) && !was.some((q) => q.picKey === w.picKey));
+    C.shuffle(from, salt + where).slice(0, 4).forEach((w) => {
+      const now = ask([C.fold(w.gn)]);
+      back++;
+      if (!now.some((q) => q.review && C.fold(q.gn) === C.fold(w.gn))) problems.push(where + ': «' + w.gn + '», missed in unit ' + w.unitN + ', is not brought back: ' + now.map((q) => q.gn).join(', '));
+      if (now.filter((q) => q.review).length !== n) problems.push(where + ': ' + now.filter((q) => q.review).length + ' words brought back with «' + w.gn + '» missed, ' + n + ' without');
+    });
+  })));
+  if (own < 200 || back < 200) problems.push('only ' + own + ' words of a unit and ' + back + ' brought back were tried as missed: the check found too little');
+  /* the first try at each word is told, once, right or not (the second question missed, then found): by the big star,
+     and by the picking game on every track; not by the rhyme's or a line's questions, nor by the game of what a task
+     needs, which ask something else than a word */
+  let told = 0;
+  const run = (B, s, st, wantOf) => {
+    const got = [], due = [];
+    const c = new B({ app: C.view(st), act: Object.assign({}, act, { tried: (gn, ok) => got.push(gn + ' ' + ok) }) });
+    const timers = [], realSet = global.setTimeout;
+    global.setTimeout = (fn) => { timers.push(fn); return 1; };
+    let v = c.renderVals();
+    for (let r = 0; r < 12 && !v.finished; r++) {
+      const q = wantOf(c, r), miss = r % 2 === 1;
+      if (q) due.push(q + ' ' + !miss);
+      const at = v.options.findIndex((o) => o.key === (c.qList || c.wordsList || [])[r].picKey);
+      if (miss) { const no = v.options.findIndex((o, k) => k !== at); v.options[no].pick(); v = c.renderVals(); v.options[no].pick(); v = c.renderVals(); }
+      v.options[at].pick(); v = c.renderVals(); v.options[at].pick();
+      while (timers.length) timers.shift()();
+      v = c.renderVals();
+    }
+    global.setTimeout = realSet;
+    told += due.length;
+    if (!v.finished || got.join() !== due.join()) problems.push(s.id + ' ' + st.track + ' ' + (st.game || 'big star') + ' tells ' + JSON.stringify(got) + ', not ' + JSON.stringify(due));
+  };
+  TRACKS.forEach((track) => {
+    ['g1u03c', 'g1u07c', 'g3u01c'].forEach((id) => { const s = C.session(id), at = C.sessions(s.grade).indexOf(s) >= 0 ? C.sessions(s.grade).indexOf(s) : C.sessions(s.grade).findIndex((x) => x.id === id); run(Check, s, Object.assign(C.sample(s.grade, track, at), { cur: id, game: null }), (c, r) => (c.qList[r].kind ? null : c.qList[r].gn)); });
+    [['g1u03n1', 'pick'], ['g1u07n1', 'read'], ['g3u01n1', 'use']].forEach(([id, game]) => { const s = C.session(id), at = C.sessions(s.grade).findIndex((x) => x.id === id); run(Pick, s, Object.assign(C.sample(s.grade, track, at), { cur: id, game }), (c, r) => (game === 'use' ? null : c.wordsList[r].gn)); });
+  });
+  if (told < 60) problems.push('only ' + told + ' first tries told: the check found too little');
+  console.log(own + ' words of a unit and ' + back + ' of the units before it tried as missed, each then asked; ' + told + ' first tries told');
+}
 
 /* 2.º grado's unit 6 (its texts: a poem, a tongue twister, a song), every unit before it lit, on every track and over
    a few attempts: a rhyme question (night 1's poem), a question about a line of night 2's text and of night 3's, and two

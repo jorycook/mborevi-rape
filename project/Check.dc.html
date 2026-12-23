@@ -312,8 +312,9 @@ if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.righ
    asked (so a night whose pictures came earlier in the unit still gets its own turn: «Che akã» after «akã»). Of the
    five, tpCourse.REVIEW(unit) are words of the grade's earlier units whose big star is lit (state: what has been
    played), by ear only those that can be heard, never with a picture or a word already in the attempt; where there
-   are fewer, the unit's own words fill their place. All in a new order. A new set at every attempt, the same during
-   it. */
+   are fewer, the unit's own words fill their place. The words the child has missed (tpCourse.missedOf: here, or in a
+   picking game) come first: their nights have their turns before the others, each with such a word, and so do those
+   among the words brought back. All in a new order. A new set at every attempt, the same during it. */
 questions(s, g, unitN, oral, state) {
 const C = window.tpCourse;
 const salt = this.salt || '';
@@ -333,13 +334,19 @@ const strict = texts.some((q) => q.text !== false);
    wished, shown beside it, is in the attempt nowhere else, and that thing is then asked nowhere else */
 const wish = (w) => strict && !!C.CONTRAST[w.picKey] && !!seen['p:' + C.CONTRAST[w.picKey]];
 const keep = (w) => { if (strict && C.CONTRAST[w.picKey]) seen['p:' + C.CONTRAST[w.picKey]] = 1; };
-const nights = (u.nights || []).map((nt, i) => C.shuffle((nt.words || []).map((w) => C.word(w)).filter((w) => !oral || C.voiced(w)), seed + 'n' + i));
+/* (an older engine, which a phone's copy of the site can run beside this board, keeps no missed words) */
+const again = C.missedOf ? C.missedOf(state, g) : null;
+const first = (l) => (again && C.missedFirst ? C.missedFirst(l, again) : l);
+const nights = (u.nights || []).map((nt, i) => first(C.shuffle((nt.words || []).map((w) => C.word(w)).filter((w) => !oral || C.voiced(w)), seed + 'n' + i)));
 const from = nights.length ? Math.floor(C.rng(seed + 's')() * nights.length) : 0;
 const at = nights.map(() => 0);
+/* a night with a word to go over still unasked has its turn before the others */
+const due = (i) => !!again && nights[i].slice(at[i]).some((w) => again[C.fold(w.gn)]);
 for (let more = true, pass = 0; more && out.length < ROUNDS; pass++) {
 more = false;
-for (let j = 0; j < nights.length && out.length < ROUNDS; j++) {
-const i = (from + j) % nights.length, l = nights[i];
+const round = nights.map((l, j) => (from + j) % nights.length), turns = round.filter(due).concat(round.filter((i) => !due(i)));
+for (let j = 0; j < turns.length && out.length < ROUNDS; j++) {
+const i = turns[j], l = nights[i];
 if (!pass && asked[i + 1]) { more = true; continue; }
 while (at[i] < l.length) {
 const w = l[at[i]++], p = 'p:' + w.picKey, t = 't:' + C.fold(w.gn);
@@ -356,7 +363,7 @@ break;
 }
 const review = [];
 const want = Math.min(C.REVIEW(unitN), ROUNDS);
-C.shuffle(want ? C.reviewWords(state, g, unitN, oral) : [], seed + 'r').forEach((w) => {
+first(C.shuffle(want ? C.reviewWords(state, g, unitN, oral) : [], seed + 'r')).forEach((w) => {
 const p = 'p:' + w.picKey, t = 't:' + C.fold(w.gn);
 if (review.length >= want || seen[p] || seen[t] || wish(w)) return;
 seen[p] = 1; seen[t] = 1;
@@ -545,6 +552,8 @@ pick: () => {
 const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
 this.hush();
+/* a word's first try, right or not: one missed is asked again, first (act.tried; an older engine keeps none) */
+if (kind === 'word' && !now.wrong.length && act && act.tried) act.tried(target.gn, isT);
 if (isT) {
 let wait = 1000;
 if (kind === 'word') {

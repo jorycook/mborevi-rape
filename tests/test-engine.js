@@ -310,6 +310,51 @@ nights.forEach((s) => {
   Object.keys(STORE).forEach((k) => delete STORE[k]);
 }
 
+/* ---------- the words to go over (tpCourse.tried): one missed is kept in its grade, the latest last, 24 at most; one
+   picked right goes; the record keeps them, and another copy's take the place of this one's; a record without them, or
+   with something else in their place, is read as it always was; starting over leaves none, and they come back with what
+   was set aside ---------- */
+{
+  window.__tpSite = { key: 'tp-test', build: () => 'one' };
+  Object.keys(STORE).forEach((k) => delete STORE[k]);
+  C.restore();
+  let state = Object.assign(C.sample('g1', 'L2', 9), { home: 'g1', started: true, cur: C.sessions('g1')[9].id });
+  const H = C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); C.store(state); });
+  const kept = () => (JSON.parse(STORE['tp-test'] || '{}').missed || {});
+  H.tried('Che sy', false); H.tried('Óga', false); H.tried('Che ru', false); H.tried('Che sy', false); H.tried('Che ru', true); H.tried('mbyja', true);
+  if (JSON.stringify(state.missed) !== '{"g1":["óga","che sy"]}' || JSON.stringify(kept()) !== JSON.stringify(state.missed)) problems.push('the words missed are ' + JSON.stringify(state.missed) + ', kept ' + JSON.stringify(kept()));
+  if (JSON.stringify((C.restore() || {}).missed) !== JSON.stringify(state.missed)) problems.push('the words missed are lost when the app opens again: ' + JSON.stringify((C.restore() || {}).missed));
+  const same = state.missed;
+  H.tried('mbyja', true); H.tried('Che sy', false);
+  if (state.missed !== same) problems.push('a try that changes nothing changes the state');
+  for (let i = 0; i < 40; i++) H.tried('ñe\'ẽ ' + i, false);
+  if (kept().g1.length !== 24 || kept().g1[23] !== C.fold('ñe\'ẽ 39') || C.MISSED !== 24) problems.push('of 42 words missed ' + kept().g1.length + ' are kept, the last «' + kept().g1[23] + '»');
+  /* a step of another grade keeps its word there */
+  state.cur = C.sessions('pre')[0].id; H.tried('jagua', false);
+  if (JSON.stringify(kept().pre) !== '["jagua"]') problems.push('a word missed in Preescolar is kept in ' + JSON.stringify(Object.keys(kept())));
+  /* another copy open at the same time wrote last: its words, and the next word missed here is added to them */
+  const other = JSON.parse(STORE['tp-test']); other.missed = { g1: ['mbyja'] }; STORE['tp-test'] = JSON.stringify(other);
+  const more = C.withKept(state);
+  if (!more || JSON.stringify(more.missed) !== '{"g1":["mbyja"]}') problems.push('another copy\'s words missed are not taken: ' + JSON.stringify(more && more.missed));
+  state = Object.assign({}, state, more, { cur: C.sessions('g1')[9].id });
+  if (C.withKept(state)) problems.push('with nothing new kept, withKept asks for a change');
+  H.tried('tata', false);
+  if (JSON.stringify(kept()) !== '{"g1":["mbyja","tata"]}') problems.push('after another copy\'s, the words kept are ' + JSON.stringify(kept()));
+  /* started over: none, and what was set aside brings them back with the next version */
+  C.forget();
+  if (JSON.stringify((C.restore() || {}).missed || {}) !== '{}') problems.push('starting over keeps the words missed');
+  window.__tpSite.build = () => 'two';
+  if (JSON.stringify((C.restore() || {}).missed) !== '{"g1":["mbyja","tata"]}') problems.push('what was set aside comes back without its words missed: ' + JSON.stringify((C.restore() || {}).missed));
+  /* a record from before, and one with something else there */
+  [[undefined, '{}'], [7, '{}'], [['a'], '{}'], [{ g1: 'óga', g2: ['oke', '', 5, 'oke'], 'no such!': ['x'] }, '{"g2":["oke"]}']].forEach(([x, want]) => {
+    STORE['tp-test'] = JSON.stringify({ v: 2, started: true, grade: 'g1', track: 'BI', missed: x, done: {}, checks: {} });
+    const got = JSON.stringify((C.restore() || {}).missed);
+    if (got !== want) problems.push('a record with ' + JSON.stringify(x) + ' for the words missed is read as ' + got);
+  });
+  delete window.__tpSite;
+  Object.keys(STORE).forEach((k) => delete STORE[k]);
+}
+
 /* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6) and of the instructions (3.º grado
    unit 1): each has its screen and its ability (the rhyme game and what a task needs, modes of Pick, listen, as do the
    house at night and the recipe in order, a mode of Order; the tongue twister and the song, modes of Say, speak; the

@@ -51,6 +51,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
 <span style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Palabras para practicar</span>
 <span style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.3">Las de lo jugado, para decirlas juntos en casa</span>
+<sc-if value="{{ again.on }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 800; color: #6B2A00; line-height: 1.3">{{ again.n }} para repasar: <span lang="gn">{{ again.words }}</span>{{ again.more }}</span></sc-if>
 </div>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"/></svg>
 </a>
@@ -183,7 +184,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* For parents and teachers: the grade as the MEC places it («Cambiar de grado»: the setup's grade screen, which comes
-   back here), the words played to practise at home (their own screen), the grade's units (how far each is: its big
+   back here), the words played to practise at home (their own screen; its button names the latest ones missed, to go
+   over again: tpCourse.missedWords), the grade's units (how far each is: its big
    star's one to three stars, how many of its nights are played, which one the child is on; a tap opens it on the
    path with all its nights open, whether the child got there or not: the one the class is on, say), what the grade's
    program asks for and what the app does of it (with how much of the grade is written yet, and what is coming), the
@@ -280,6 +282,8 @@ open: () => { if (act && opens) act.openUnit(u.n); }
 };
 });
 const learned = C.learned(app, g).length;
+/* the words to go over: how many, and the latest three missed (an older engine keeps none) */
+const missed = C.missedWords ? C.missedWords(app, g).map((w) => w.gn) : [];
 const track = C.TRACKS[app.track || 'L2'];
 const voiceOn = app.voice !== false;
 /* played by ear: the whole grade on this track (Preescolar, and 1.º grado with Spanish at home), or only tonight's
@@ -302,6 +306,7 @@ progressLine: prog.lit + ' de ' + prog.total + ' estrellas de ' + fig.gn + ' · 
 mec: meta.mec,
 can: can.charAt(0).toLowerCase() + can.slice(1),
 written, hasWritten: !!written,
+again: { on: missed.length > 0, n: String(missed.length), words: missed.slice(0, 3).join(', '), more: missed.length > 3 ? '…' : '' },
 units, canOpen: opens && units.some((u) => u.can),
 gradeName: meta.label,
 skills, hasSkills: !!skills.length, off, hasOff: !!off, track,

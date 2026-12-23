@@ -38,6 +38,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-if>
 
+<sc-for list="{{ parts }}" as="grp" hint-placeholder-count="2">
+<sc-if value="{{ grp.tips }}" hint-placeholder-val="{{ false }}">
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">CÓMO SE DICEN</h2>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra <span lang="gn">y</span>, «agua».</div>
@@ -45,12 +47,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El puso (') es una letra: un cortecito en la voz entre dos vocales. En <span lang="gn">mandi'o</span>, «mandioca», la voz se corta un instante antes de la o.</div>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La j suena parecido a la y de «yo», no como la jota: <span lang="gn">jagua</span>, «perro», suena casi «yaguá». La h no es muda: suena como una jota suave, y <span lang="gn">haiha</span>, «lápiz», suena casi «jaijá».</div>
 </section>
-
-<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
-<div style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.45; flex-shrink: 0">Todavía no hay palabras: aparecen acá cuando se juega la primera noche.</div>
 </sc-if>
-
-<sc-for list="{{ groups }}" as="grp" hint-placeholder-count="2">
+<sc-if value="{{ grp.list }}" hint-placeholder-val="{{ true }}">
 <section aria-label="{{ grp.aria }}" style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <div style="display: flex; flex-direction: column; gap: 1px">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ grp.kicker }}</h2>
@@ -102,7 +100,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-for>
 </section>
+</sc-if>
 </sc-for>
+
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.45; flex-shrink: 0">Todavía no hay palabras: aparecen acá cuando se juega la primera noche.</div>
+</sc-if>
 
 </div>
 </div>
@@ -117,10 +120,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    child's («Tu hija o hijo»); lines the child says alone are listed as the words are. A word or line with a voice clip
    has a button that plays it (through the same voice the games use, so it follows the voice switch: while the voice is
    off the buttons go, and the screen says so); one whose clip is still waiting for a Guarani speaker's approval says
-   «sin voz todavía». Above them, four tips on saying them, checked string by string as the lessons are
-   (docs/strings6-check.json): the y, the nasal mark, the puso, and the j and the h, each with a word of the app as its
-   example (in a Guarani span, so that a screen reader says it in Guarani). The clips of a grade other than the one in
-   play are asked for when the screen opens.
+   «sin voz todavía». Before all of them, the words to go over («PARA REPASAR»: tpCourse.missedWords, those picked wrong
+   at the first try and not right since), the latest first, when there are any. Then four tips on saying them, checked
+   string by string as the lessons are (docs/strings6-check.json): the y, the nasal mark, the puso, and the j and the h,
+   each with a word of the app as its example (in a Guarani span, so that a screen reader says it in Guarani). The clips
+   of a grade other than the one in play are asked for when the screen opens.
    On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2 played. */
 /* the part a grown-up plays in a night's lines, by who says them there (tp-grades.js: who; the child's have none, or
    nde in a song) */
@@ -186,7 +190,7 @@ if (used.indexOf(g) < 0) used.push(g);
 groups.push({ grade: g, unit: u, items });
 });
 });
-return { groups, grades: used };
+return { groups, grades: used, all: grades };
 }
 renderVals() {
 const C = window.tpCourse;
@@ -194,15 +198,7 @@ const act = this.props.act;
 const app = this.view();
 const quiet = app.voice === false;
 const L = this.lists(app);
-const groups = L.groups.map((x) => {
-const meta = C.meta(x.grade);
-const gn = C.norm(x.unit.gn || '');
-return {
-kicker: (meta.label + ' · unidad ' + x.unit.n).toUpperCase(),
-gn,
-es: (gn ? ' · ' : '') + (x.unit.es || ''),
-aria: meta.label + ', unidad ' + x.unit.n + (gn ? ', ' + gn : ''),
-items: x.items.map((it) => {
+const row = (it) => {
 const voiced = C.voiced({ gn: it.gn });
 const playing = this.state.said && this.state.on === it.id;
 return {
@@ -217,13 +213,34 @@ btnBg: playing ? '#8EC5FF' : '#FFD34E',
 aria: 'Escuchar: ' + it.gn,
 listen: () => { this.setState({ on: it.id }); C.listen(this, it.key); }
 };
-})
+};
+const groups = L.groups.map((x) => {
+const meta = C.meta(x.grade);
+const gn = C.norm(x.unit.gn || '');
+return {
+tips: false, list: true,
+kicker: (meta.label + ' · unidad ' + x.unit.n).toUpperCase(),
+gn,
+es: (gn ? ' · ' : '') + (x.unit.es || ''),
+aria: meta.label + ', unidad ' + x.unit.n + (gn ? ', ' + gn : ''),
+items: x.items.map(row)
 };
 });
+/* the words to go over, of the grade in play and then of the others (an older engine, which a phone's copy of the site
+   can run beside this board, keeps none); each is in its unit's list too, where its speaker lights that line alone */
+const again = C.missedWords ? [].concat(...L.all.map((g) => C.missedWords(app, g).map((w) => ({ gn: w.gn, es: w.es, pic: w.picKey, key: 'w:' + C.fold(w.gn), id: 'again ' + g + ' ' + C.fold(w.gn) })))) : [];
+const repeat = again.length ? [{
+tips: false, list: true, kicker: 'PARA REPASAR', gn: '', aria: 'Para repasar',
+es: again.length > 1 ? 'Las que todavía le cuestan. La estrella grande se las pregunta primero, y salen de acá cuando las elige bien a la primera.'
+: 'La que todavía le cuesta. La estrella grande se la pregunta primero, y sale de acá cuando la elige bien a la primera.',
+items: again.map(row)
+}] : [];
 return {
 sub: 'Las palabras de las noches que ya jugó tu hija o tu hijo, con lo que quieren decir, y conversaciones para decir entre los dos.',
 quiet,
-groups,
+groups, again: repeat[0] || null,
+/* what the screen shows, in order: the words to go over, the tips, the units */
+parts: repeat.concat([{ tips: true, list: false, items: [] }], groups),
 empty: !groups.length,
 toGrownups: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } }
 };

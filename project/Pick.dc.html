@@ -570,6 +570,9 @@ wordOn: false, head: '', tail: '', tailBg: 'transparent', wordSize: '18px', nami
 pick: () => {
 const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
+/* a word's first try, right or not: the big star asks one missed again, first (act.tried; an older engine keeps none).
+   What a task needs is no word missed */
+if (!task && !now.wrong.length && act && act.tried) act.tried(target.gn, isT);
 if (isT) {
 this.beep('right');
 /* answered before its word was heard (a quick tap), or a round to read: the word now, after the chime, when it has a
