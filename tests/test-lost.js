@@ -6,7 +6,8 @@
      brought nothing for a minute), never while the file is only slow, and no again as soon as a later download is
      answered; the 'tplost' event comes once each time that changes, and 'tpsound' only as a file is in;
    - the open screen, told of a failure, is drawn at once, and every drawing asks for the file: it is not fetched again
-     for 3 seconds, then once at the next drawing, and at once when the phone is back online;
+     for 3 seconds, then once at the next drawing, and at once when the phone is back online, or its clock was put back
+     since;
    - a download given up because the phone came back online has not failed: it is asked for anew.
    2. Every game of every night and every big star, on every track, with the file failed and with the voice off, the
       same cards dealt: opened, left until the first help, then played with every card tapped in turn. Both draw the
@@ -111,6 +112,11 @@ async function loader() {
   same('the loader, the file in', [S(), P.said()], [[false, false, true], ['tpsound ' + FILE]]);
   P.fire('online'); P.S.need('pre'); await settled();
   same('the loader, asked again once in', P.asks.length, 3);
+
+  P = page(true);
+  P.S.need('pre'); await settled(); P.asks[0].no(); await settled();
+  P.now -= 3600000; P.S.need('pre'); await settled();
+  same('the loader, drawn after a failure and with the clock put back an hour: asked for again, not an hour later', [P.asks.length, S()], [2, [true, true, false]]);
 
   P = page(true);
   P.S.need('pre'); P.asks[0].ok({ ok: false, status: 404 }); await settled();

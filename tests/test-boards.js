@@ -2,7 +2,7 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
 /* The site's start page (index.html) asks for every board the app shows at once, as soon as the runtime runs, from a
    list of its own (BOARDS). That list must be the boards App.dc.html imports, directly or through another board: one
    left out would come one wave later, and one too many would be a request for nothing. Usage: node tests/test-boards.js */
-const fs = require('fs');
+const fs = require('fs'), path = require('path');
 const problems = [];
 const page = fs.readFileSync('index.html', 'utf8');
 const m = /var BOARDS = \[([^\]]*)\];/.exec(page);
@@ -71,6 +71,19 @@ if (!fs.readdirSync('.').some((f) => /^(LICEN[CS]E|COPYING)/i.test(f))) {
     if (/c[oó]digo abierto|open source/i.test(fs.readFileSync('project/' + f, 'utf8'))) problems.push(f + ' calls the app «código abierto», but the repository has no licence');
   });
 }
+/* where a board's plain links and pictures lead (href="…", src="…", and an href in its code): a file that is there,
+   read from the board's own folder, as the site's runtime does («voces/voces.html» from «Para grandes» was a page not
+   found) */
+let links = 0;
+fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
+  const src = fs.readFileSync('project/' + f, 'utf8'), at = src.indexOf('<x-dc'), body = at < 0 ? '' : src.slice(at);
+  if (!body) { problems.push(f + ': its links are not looked at (no <x-dc>)'); return; }
+  [...body.matchAll(/\b(?:href|src)=(?:"([^"{}]+)"|'([^'{}]+)')|\bhref: '([^'{}]+)'/g)].map((m) => m[1] || m[2] || m[3]).filter((u) => !/^(#|[a-z][a-z0-9+.-]*:)/i.test(u)).forEach((u) => {
+    links++;
+    if (!fs.existsSync(path.join('project', u.split(/[?#]/)[0]))) problems.push(f + ' leads to ' + u + ', which is not there');
+  });
+});
+if (links < 50) problems.push('only ' + links + ' links of the boards were looked at');
 /* every page of the site says it is UTF-8 within its first 1024 bytes, where a browser looks: a server that sends no
    charset (python's http.server, a local preview) would otherwise show «REVISIÃ³N» for «REVISIÓN» */
 ['index.html', 'runtime/board.html', 'voces/voces.html'].concat(fs.readdirSync('project').filter((f) => /\.html$/.test(f)).map((f) => 'project/' + f)).forEach((f) => {
@@ -346,6 +359,6 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     Object.keys(keep).forEach((k) => { if (keep[k] === undefined) delete global[k]; else global[k] = keep[k]; });
   }
 }
-console.log(listed.length + ' boards asked for at once; App shows ' + want.length);
+console.log(listed.length + ' boards asked for at once; App shows ' + want.length + '; ' + links + ' links of the boards lead to a file that is there');
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

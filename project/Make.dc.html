@@ -415,7 +415,10 @@ const deal = 'tp-deal-' + (st.i % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2
    a page put aside cuts it), the next question (one of those still open, if a choice was changed); the tale once the
    four are there */
 const choose = (o) => {
-if (!calm() || this.state.part !== 'make' || this.state.i !== st.i) return;
+/* (the card just chosen, tapped again while its line is said, changes nothing: the line ends and the tale goes on; nor
+   does a finger that goes on from the question before: C.hasty) */
+if (this.state.act === k && this.state.pick[k] === o.id) return;
+if ((C.hasty && C.hasty(this)) || !calm() || this.state.part !== 'make' || this.state.i !== st.i) return;
 this.beep('pair');
 const pick = Object.assign({}, this.state.pick);
 pick[k] = o.id;
@@ -447,7 +450,7 @@ const chosen = (x) => (make ? make[x].filter((o) => o.id === st.pick[x])[0] : nu
 const parts = KEYS.map((x, j) => {
 const o = chosen(x), w = C.whOf ? C.whOf(s, x) : { gn: '', es: '', pic: C.pic('') }, now = making && j === st.i;
 return {
-word: w.gn, size: C.chars(w.gn).length > 9 ? '12px' : '14px', pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.65, bg: o ? '#B8F0E0' : '#FFFFFF',
+word: w.gn, size: C.chars(w.gn).length > 7 ? '12px' : '14px', pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.65, bg: o ? '#B8F0E0' : '#FFFFFF',
 anim: o && st.act === x ? 'tp-pop 420ms ease-out' : 'none',
 aria: w.es + (o ? ' ' + o.es + '. Cambiarlo' : now ? ' (la pregunta de ahora)' : ''), off: o && !now ? 'false' : 'true',
 go: () => { if (o && !now && this.state.part === 'make' && calm()) to({ i: j }); }
@@ -477,7 +480,7 @@ stage: this.stage(st.pick, making ? '' : finished ? 'fin' : page.at, st.act),
 moving: talk || !!st.act,
 making, telling: told || mine, turning: !making, finished,
 written: told || (mine && st.peek), hinted: mine && !st.peek,
-ask: { gn: ask ? ask.gn : '', es: ask ? ask.es : '', mark: st.said ? '#FFE7A3' : 'transparent' },
+ask: { gn: ask ? ask.gn : '', es: ask ? ask.es : '', mark: st.said && !st.act ? '#FFE7A3' : 'transparent' },
 cols: row ? 2 : 3,
 options, parts, listen,
 earAnim: help ? nudge(0) : 'none',

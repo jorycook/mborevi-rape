@@ -556,14 +556,29 @@
     return (!e.detail && !e.pointerType) || (e.type === 'click' && e.buttons === 1) || (e.mozInputSource === 0 && !!e.isTrusted);
   };
   /* When the page was last touched, wherever it was (a page the child comes back to counts as touched), and whether a
-     hand did it (C.shown and C.idle ask) */
-  var touched = 0, hand = true;
+     hand did it (C.shown and C.idle ask); and which run of taps the last one is of, the taps of a run each within HASTE
+     of the one before it, whatever they fell on (C.hasty asks) */
+  var touched = 0, hand = true, HASTE = 600, runs = 0, tapped = 0;
+  function tap() {
+    touched = Date.now();
+    if (!runs || Math.abs(touched - tapped) > HASTE) runs++;
+    tapped = touched;
+  }
   if (typeof document !== 'undefined' && document.addEventListener) {
-    document.addEventListener('pointerdown', function () { touched = Date.now(); }, true);
+    document.addEventListener('pointerdown', tap, true);
     document.addEventListener('keydown', function () { touched = Date.now(); }, true);
-    document.addEventListener('click', function (e) { touched = Date.now(); hand = !C.unpointed(e); }, true);
+    document.addEventListener('click', function (e) { tap(); hand = !C.unpointed(e); }, true);
     document.addEventListener('visibilitychange', function () { touched = Date.now(); });
   }
+  /* A tap that is no answer yet. A small child goes on tapping the card that was right, for joy, and the next question
+     comes under the same finger: it would be answered before it was heard. So no tap counts in a question's first
+     moment (HASTE ms: its cards are still coming in), nor while the finger goes on from before it came, without a rest
+     of HASTE between two taps; once it has rested, every tap counts, close together or not. The question is the one
+     the board last told C.idle of. A board asks as one of its cards is tapped, and such a tap does nothing. (With no
+     tap seen at all, no page behind the board, every answer counts) */
+  C.hasty = function (board) {
+    return !!(runs && board.idleFor && (board.askedIn === runs || Math.abs(Date.now() - board.askedAt) < HASTE));
+  };
   /* how much longer a word that plays by itself waits after a tap with no pointer behind it: a screen reader is still
      reading out what the tap did (C.told, a few words), and would cover the word */
   var READER = 1500;
@@ -626,13 +641,16 @@
      after as long again, and no more, so that a phone left on a table falls silent. Any touch anywhere, a clip that
      plays and a page put aside start the wait anew. None after a tap with no pointer behind it: whoever uses a screen
      reader or the keyboard may be reading the screen all that while, with no touch to show for it. A board calls this
-     each time it is drawn; a new id starts anew, '' ends it, and its timer is among the board's. */
+     each time it is drawn; a new id starts anew, '' ends it, and its timer is among the board's. (A new id is a new
+     question to C.hasty too.) */
   var IDLE = 8000;
   C.idle = function (board, id, fn) {
     if (!board.props || !board.props.act || board.idleFor === id) return;
     board.idleFor = id;
     if (!id) return;
     var n = 0, from = Date.now();
+    board.askedAt = from;
+    board.askedIn = runs;
     var later = function (ms) { (board.timers = board.timers || []).push(setTimeout(look, ms)); };
     var look = function () {
       if (board.gone || board.idleFor !== id) return;
@@ -932,9 +950,10 @@
      (poyvi); a child who greets, asks, thanks, sleeps, knocks or tells its age is kept from the child alone (mitã),
      which is there too, and one with a school bag (jajotopáta, mbo'esyry-1, jaha) from another. The greetings of the
      day have the sky of their hour, kept from that hour, and two of them the bed, kept from the bed; from each other
-     they are not, for that is what their night teaches. A contrast a lesson teaches is never one group: the open and
-     the closed door (eipe'a, okẽ), the water and the water asked leave for (y, ikatu-y), eating and eating asked leave
-     for (karu, ikatu-karu), one thing placed two ways (the scenes of one card). */
+     they are not, for that is what their night teaches. The drop of water is as blue as the splash that is «hovy», and
+     the splash could be water. A contrast a lesson teaches is never one group: the open and the closed door (eipe'a,
+     okẽ), the water and the water asked leave for (y, ikatu-y), eating and eating asked leave for (karu, ikatu-karu),
+     one thing placed two ways (the scenes of one card). */
   C.LOOKALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape'],
     ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby'],
     ['yvyra', "ka'aguy"], ['mitã', 'porandu'], ['mitã', 'tereguahẽ'], ['mitã', 'aguyje'], ['mitã', 'jajotopáta'],
@@ -942,7 +961,23 @@
     ['mitã', 'maitei'], ['mitã', "neko'ẽ"], ['mitã', "ndeka'aru"], ['mitã', 'tandepyhare'], ['mitã', 'ikatu-ike'], ['mitã', 'irũ'],
     ["neko'ẽ", "ko'ẽ", 'kuarahy'], ["ndeka'aru", "ka'aru", 'kuarahy'], ['tandepyhare', 'pyhare', 'jasy'], ["neko'ẽ", 'tupa'], ['tandepyhare', 'tupa'],
     ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
-    ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi']];
+    ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi'],
+    ['óga', 'tapỹi'], ['c-hovy', 'y']];
+  /* What else shows the thing asked: beside a word (by its picture's key) none of these is dealt as a wrong picture,
+     for the word would be right there too. One way only: the night's picture has stars in it, but a star is a fair
+     wrong picture for «pyhare»; rain falls from a cloud, a school is a house, the thumb up is a hand, the tapir also
+     says its name. A colour's picture is a splash of it, and what is mostly of that colour shows it too, the moon
+     «sa'yju», the cloud «morotĩ» (tests/test-engine.js measures the pictures): green is «hovy» as well («ka'aguy
+     hovy»), and so is the night; the sun, the chipa and the orange pass for «sa'yju» */
+  C.SHOWS = {
+    mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'tandepyhare', 'n1', 'n2', 'n3', 'n4', 'n5'],
+    arai: ['ama'], 'óga': ["mbo'ehao"], po: ['iporã'], 'mitã': ['akã'], 'irũ': ['porandu'], mborevi: ['réra'],
+    sy: ['tereguahẽ'], 'okẽ': ['tereguahẽ'], 'havõ': ['jepohei'], "ñe'ẽ": ['porandu', 'réra', 'aguyje'],
+    'c-pytã': ['juru'],
+    "c-sa'yju": ['jasy', 'mbyja', 'kuarahy', 'pakova', 'haiha', 'avati', 'chipa', 'narã', 'pira', 'jaguarete'],
+    'c-hovy': ['guyra', 'kururu', 'pyhare', 'mborevirape', 'n1', 'n2', 'n3', 'n4', 'n5', "neko'ẽ", "mbo'ehára"],
+    'c-morotĩ': ['arai', 'kamby', 'ype', 'ryguasu', 'vaka', 'resa', 'baño', 'aranduka@on@apyka']
+  };
   /* a scene's key, obj@rel@ref, as its parts (null for a picture that is not a scene) */
   C.sceneOf = function (key) {
     var m = /^(.+)@([a-z]+)@(.+)$/.exec(key || '');
@@ -961,19 +996,24 @@
      says what one wants, «Hay'use», a drop of water; night 2 asks leave, «Ikatúpa hay'u?», a raised hand and a glass):
      a round that asks the request shows the wish beside it, so that a child who catches only «y'u» or «karu» does not
      find the answer, and must hear «Ikatúpa». Never the other way round: beside «Hay'use», the raised hand with a glass
-     could be read as «quiero agua» too (by picture key: the request's, then the wish's). A thing turned on and the same
-     thing turned off (3.º grado's «Emyendy, embogue»), both ways round: a child who catches only «tesape» finds two
-     lamps, and must hear what to do with it */
+     could be read as «quiero agua» too, and is dealt there not even by chance (C.shows; by picture key: the request's,
+     then the wish's). A thing turned on and the same thing turned off (3.º grado's «Emyendy, embogue»), both ways round:
+     a child who catches only «tesape» finds two lamps, and must hear what to do with it */
   C.CONTRAST = { 'ikatu-y': 'y', 'ikatu-karu': 'karu', 'ikatu-ike': 'okẽ', 'ikatu-guapy': 'apyka', 'ikatu-hecha': 'resa',
     'ikatu-nembosarai': 'pelota', 'ikatu-haiha': 'haiha', 'tesape-on': 'tesape-off', 'tesape-off': 'tesape-on',
     "ta'ãngambyry-on": "ta'ãngambyry-off", "ta'ãngambyry-off": "ta'ãngambyry-on" };
+  /* does this picture (p, its key) show what is asked (asked, the key of its own) as well? The thing asked leave for
+     shows the thing wished; what turns on and off is asked about with both */
+  C.shows = function (asked, p) { return (C.SHOWS[asked] || []).indexOf(p) >= 0 || (C.CONTRAST[p] === asked && C.CONTRAST[asked] !== p); };
   /* Taken in bands, each shuffled with the seed: the words met tonight (night: its number in the unit), then the
      unit's earlier nights, then the grade's earlier units, and only if still short the nights and units to come, so
      that a child is mostly asked to tell apart words already met. opts.voiced keeps only words that can be heard.
      opts.contrast (the games where the child picks a picture for what is said: Pick, the big star, the catch game)
      puts first the word a lesson contrasts with this one (C.CONTRAST), when the child has met it. The bands: 0
      tonight's, 1 the unit's earlier nights (all its nights, with no night given), 2 the grade's earlier units, 3 the
-     nights and units to come (the rhyme game's wrong cards are taken from the same bands) */
+     nights and units to come (the rhyme game's wrong cards are taken from the same bands). A picture that shows what
+     is asked too is no wrong one (C.shows); with opts.said it is this word's picture that is shown and the other word
+     that is said of it («Ehendu porã»: is it a star?) */
   function bandsOf(g, unitN, night) {
     var bands = [[], [], [], []];
     C.units(g).forEach(function (u) {
@@ -1009,6 +1049,7 @@
         var k = 'p:' + (w.pic || w.gn), t = bare(w.gn);
         if (seen[k] || seen['w:' + t] || within(t, target) || within(target, t)) return;
         if (opts.voiced && !C.voiced(w)) return;
+        if (opts.said ? C.shows(w.pic || w.gn, tpic) : C.shows(tpic, w.pic || w.gn)) return;
         seen[k] = 1; seen['w:' + t] = 1;
         cands.push(w);
       });
@@ -1875,10 +1916,10 @@
   /* ---------- who plays ----------
      Sisters, brothers and cousins share a phone, and each can have a path of their own (Players, the board that asks
      who plays; how each is kept: C.store, below). A child is an animal picked for them: no name, nothing to type or to
-     read. Here: the two lines the board asks with (no voice says them yet), how many children a phone can have, and the
-     animals: pictures the app has had from its first version on (a phone's copy of an older pictures' file has them
-     too), told apart at a glance, small as they are on the path (none is in C.LOOKALIKE), each with its name in
-     Spanish for who does not see it. */
+     read. Here: the two lines the board asks with (the first of them is said, C.VOICE), how many children a phone can
+     have, and the animals: pictures the app has had from its first version on (a phone's copy of an older pictures'
+     file has them too), told apart at a glance, small as they are on the path (none is in C.LOOKALIKE), each with its
+     name in Spanish for who does not see it. */
   C.PLAYERS = { gn: 'Mávapa oñembosaráita?', es: '¿Quién va a jugar?', most: 6,
     pics: [['jagua', 'el perro'], ['mbarakaja', 'el gato'], ['guyra', 'el pájaro'], ['kururu', 'el sapo'], ['panambi', 'la mariposa'],
       ['pira', 'el pez'], ['vaka', 'la vaca'], ["ka'i", 'el mono'], ['ryguasu', 'la gallina']] };
@@ -2453,12 +2494,13 @@
     var mine = { started: !!state.started, grade: state.viewFrom || state.grade || null, home: state.home || null, track: state.track || null,
       done: state.done || {}, checks: state.checks || {}, voice: state.voice !== false, missed: state.missed || {}, asked: state.asked || {},
       held: big ? C.keptName(big) : null, sent: state.sent === undefined ? null : state.sent };
+    /* (owed is what whoever plays here has now: a switch put back since is not owed as it was) */
+    if (owed) owed = { track: mine.track, voice: mine.voice };
     try {
       var text = JSON.stringify(mine);
       if (text === kept) {
         /* (what could not be written was changed back since: nothing of it is left to write, here or for who plays
            next, and whether this browser can keep anything is asked again) */
-        if (unkept[who] && owed) owed = { track: mine.track, voice: mine.voice };
         delete unkept[who];
         if (writes === false) writes = null;
         return;
@@ -2871,8 +2913,8 @@
     function played(st) { return st.cur || (C.tonight(st, st.grade || ORDER[0]) || {}).id; }
     /* What a game that is over adds to the record: its star; how the night is played, by ear or reading (it stays with
        its record, so that the grown-ups' count of the four abilities does not change with a later change of home
-       language: C.skillOf); and with the night's last game (rest: those left) its end, and its words asked now. was: the
-       night had been played before; fresh: the star is new */
+       language: C.skillOf); and with the night's last game (rest: those left) its end, and its words asked now. was:
+       the night had been played before; fresh: the star is new */
     function starred(st, s, kind) {
       var was = C.complete(st, s), done = Object.assign({}, st.done || {}), had = Object.assign({}, done[s.id] || {});
       var fresh = !had[kind];
@@ -3131,6 +3173,9 @@
           x = starred(st, s, st.game);
           card = cardOf(id, st.game) || { id: id, kind: st.game, was: x.was, fresh: x.fresh };
           C.store(Object.assign({}, st, { done: x.done, asked: x.asked }));
+          /* (the app still has the words in the order they were asked in before: drawn again with the card up, as when
+             its voice file fails, it writes that order back over the new one only if it changed it itself) */
+          if (base && !unkept[who]) base.asked = JSON.stringify(st.asked || {});
         }
       },
       /* a game finished: its star; when it was the night's last game, back to the path and the tapir walks on. The

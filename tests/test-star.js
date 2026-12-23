@@ -1,11 +1,14 @@
 /* The star of a game is kept on the phone as its end card comes, not only as the card is left: a page closed there, or
    loaded again by a phone short of memory, has it (tpCourse's act.won, and act.finish and act.checked after it).
-   - Every board with an end card says so once, as the card comes: a game its star, the big star its count.
+   - Every board with an end card says so once, as the card comes: a game its star, the big star its count. The card
+     goes on saying what it came with when another copy of the app brings that star back to this one.
    - What is then on the phone is what leaving the card writes: the star, whether the night was played by ear or read,
      the night's end and its words with its last game, the big star's small ones. What the app remembers is as it was.
    - Leaving the card does what it did before: the new star lands on the night's list, Mborevi'i walks on, a big star
      lights; also when another copy of the app wrote meanwhile, and this one took what is kept in between. A game played
      again lands nothing, and after the first of two stories told in one visit the star is still new.
+   - The app drawn again with the card up (its voice file failed) writes back nothing it had from before the card: the
+     order the words were asked in stays the new one.
    - The words from before have no star, and keep none; and a card that was up says nothing about the next game.
    Usage: node tests/test-star.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
@@ -31,6 +34,11 @@ NIGHTS.concat(STARS).forEach((s) => TRACKS.forEach((t) => (s.kind === 'check' ? 
   v = b.draw(); v = b.draw();
   const n = g === 'check' ? b.c.qList.length : 0;
   check(board + ' (' + g + ') has its star kept as its card comes, once', v.finished && kept.join() === (n ? 'won 3/' + n : 'won') && !ended.length, [kept, ended]);
+  const says = () => JSON.stringify([b.c.endLine, b.draw()], (k, x) => (typeof x === 'function' ? undefined : x));
+  const before = says(), was = b.c.props.app;
+  const got = g === 'check' ? { checks: Object.assign({}, was.checks, { [s.id]: { stars: 1, score: 3, of: n } }) } : { done: Object.assign({}, was.done, { [s.id]: Object.assign({}, (was.done || {})[s.id], { [g]: 1 }) }) };
+  b.c.props = Object.assign({}, b.c.props, { app: Object.assign({}, was, got) });
+  check(board + ' (' + g + '): its card says the same once another copy of the app has brought its star here', says() === before, says().slice(0, 300));
   b.close();
 })));
 check('every board with an end card was seen: ' + withCard.join(', '), withCard.every((b) => Object.keys(seen).some((g) => seen[g] === b)), withCard.filter((b) => !Object.keys(seen).some((g) => seen[g] === b)));
@@ -80,7 +88,11 @@ NIGHTS.concat(STARS).forEach((s) => TRACKS.forEach((t) => {
         cards++;
         if (g) a.act.won(); else a.act.won(7, 10);
         check(where + ': the app itself is as it was while the card is up', JSON.stringify(a.st) === was);
-        check(where + ': its star is on the phone as the card comes', JSON.stringify([rec().done, rec().checks, rec().asked]) !== had);
+        const now = JSON.stringify([rec().done, rec().checks, rec().asked]);
+        check(where + ': its star is on the phone as the card comes', now !== had);
+        /* (drawn again as it is, as when its voice file fails) */
+        C.store(a.st);
+        check(where + ': the app drawn again with the card up puts nothing back', JSON.stringify([rec().done, rec().checks, rec().asked]) === now, rec().asked);
         if (how === 2) other(a);
       }
       const before = [rec().done, rec().checks, rec().asked];

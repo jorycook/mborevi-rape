@@ -39,7 +39,7 @@ import takes  # noqa: E402  (the re-take rule: the models load only in its main(
 import cut  # noqa: E402  (cutting a word out of a phrase: likewise)
 try:
     import numpy as np
-except ImportError:   # a Python without numpy (CI's): the tests of waves are skipped
+except ImportError:   # a Python without numpy: the tests of waves are skipped
     np = None
 
 
@@ -484,6 +484,39 @@ class Keys(unittest.TestCase):
         keys = [x['key'] for x in self.inventory]
         self.assertLess(keys.index(earlier['key']), keys.index(poem['lines'][0]['key']))
         self.assertEqual(self.inventory[keys.index(earlier['key'])]['end'], last_word(earlier['gn']))
+
+
+class Units(unittest.TestCase):
+    """unit_keys.js on the app's own lessons: what each unit says, tales, stories and all"""
+
+    def test_the_lists_of_a_grade_s_units_are_together_the_grade_s_inventory(self):
+        node = lambda *a: subprocess.run(['node', *a], capture_output=True, check=True, text=True).stdout
+        project = os.path.join(HERE, '..', '..', 'project')
+        whole = {}
+        for x in json.loads(node(os.path.join(HERE, 'inventory.js'))):
+            whole.setdefault(x['grade'], {})[x['key']] = (x['text'], x['kind'], x['es'])
+        # the units that are written: those with words in their nights
+        units = json.loads(node('-e', '''
+            global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
+            ['tp-sound.js', 'tp-course.js', 'tp-grades.js'].forEach((f) => require(process.argv[1] + '/' + f));
+            console.log(JSON.stringify(Object.keys(window.__tpGrades).flatMap((g) => window.__tpGrades[g].units
+              .filter((u) => (u.nights || []).some((n) => n.words && n.words.length)).map((u) => [g, u.n]))));
+            ''', os.path.abspath(project)))
+        self.assertGreaterEqual(len(units), 22)
+        got = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for g, n in units:
+                out = os.path.join(tmp, f'{g}-{n}.json')
+                node(os.path.join(HERE, 'unit_keys.js'), project, g, str(n), out)
+                for x in read_json(out):
+                    self.assertEqual(x['grade'], g)
+                    got.setdefault(g, {}).setdefault(x['key'], (x['text'], x['kind'], x['es']))
+        for g in got:
+            self.assertEqual(got[g], whole[g], g)
+        # a tale's pages, a story of the sky's and the child's own story's lines are among them
+        self.assertIn('s:karrera:7', got['g3'])
+        self.assertIn('s:rape:7', got['pre'])
+        self.assertIn("w:mborevi'i oho ysyrýpe", got['g3'])
 
 
 class Takes(unittest.TestCase):

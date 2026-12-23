@@ -310,6 +310,17 @@ makes.forEach((s) => {
     b.close();
   }));
 });
+/* the band of yellow is on the question while the question itself is said, never while what was chosen is */
+{
+  const b = open('Make', makes[0], 'L2', { game: 'make' }), m = C.makeOf(makes[0]), lit = {};
+  hush();
+  let v = b.draw();
+  const look = (ms) => { for (let t = 0; t < ms; t += 50) { run(50); v = b.draw(); if (v.ask.mark !== 'transparent') lit[said[said.length - 1]] = 1; } };
+  C.MAKE.forEach(() => { look(2500); hand(0); v.options[1].pick(); look(1500); });
+  const got = Object.keys(lit).sort().join(), want = C.MAKE.map((k) => m.ask[k].key).sort().join();
+  if (got !== want) bad('the story to make', 'its question is lit while the voice says ' + got + ', not ' + want);
+  b.close();
+}
 /* two stories in one visit: the first wins the star, and says so; the second, told too, does not win it again */
 {
   const b = open('Make', makes[0], 'L2', { game: 'make' }), where = 'a second story';

@@ -1,7 +1,7 @@
 # Applies a listener's marks to the app. On the listening page (voces/voces.html) a person marks each clip «Suena bien»
-# (verdict ok) or «Suena mal» (bad), and the page says that the marks decide which clips enter the app. The page keeps
-# them in its database's «marks» collection, one document per clip, under the clip's id (review.py: an id names one
-# audio); exported as a list of that collection, one JSON file per mark, either the document as the database lists it
+# (verdict ok) or «Suena mal» (bad), and the page says that the marks decide which clips enter the app. The site's
+# page keeps them in the listener's browser, the owner's copy on claude.ai in its database's «marks» collection, one
+# document per clip, under the clip's id (review.py: an id names one audio); exported as a list of that collection, one JSON file per mark, either the document as the database lists it
 # ({id, data: {verdict, note, grade, key, text, at}, version, updatedAt}) or its data alone, in a file named by its id;
 # or as one JSON file holding the array of those documents (each {id, data: {verdict, note, grade, key, text, at}}),
 # as the listening page's export gives it.

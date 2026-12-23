@@ -312,7 +312,8 @@ const r = Math.min(st.r, Math.max(0, n - 1));
 const w = words[r] || C.word({ gn: '', es: '', pic: '' });
 const letters = C.letters(w.gn);
 const finished = st.finished || n === 0;
-const again = !!(s && ((app.done || {})[s.id] || {}).letters);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).letters);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* the word's meaning, quoted after the praise: bare, a gloss such as «Ayudame» or «¡Nos vemos!» would read as
    Mborevi'i's own words */
@@ -377,6 +378,8 @@ aria: mode === 'puso' ? 'Se escribe ' + o + (o.indexOf("'") >= 0 ? ', con puso' 
 tap: () => {
 const now = this.state;
 if (now.finished || now.right || now.r !== r || now.tried.indexOf(j) >= 0) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 if (isRight) {
 this.beep('right');
 replay();

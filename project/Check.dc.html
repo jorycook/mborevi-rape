@@ -594,6 +594,8 @@ naming: kind === 'rhyme' && st.naming === k && !finished,
 pick: () => {
 const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 this.hush();
 /* a word's first try, right or not: one missed is asked again, first (act.tried; an older engine keeps none) */
 if (kind === 'word' && !now.wrong.length && act && act.tried) act.tried(target.gn, isT);
@@ -652,8 +654,9 @@ for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6; rays += 'M95 95L' + 
    start. */
 const at = Math.min(650, 1590 - 520 - 320 * (stars - 1));
 /* A big star played again: it is lit already, and keeps the best of its results. Fewer small stars than it had, and
-   the card says the others are still there; more, and it says how many there are now. */
-const had = s ? Math.min(3, ((app.checks || {})[s.id] || {}).stars || 0) : 0;
+   the card says the others are still there; more, and it says how many there are now. (It goes on saying what it came
+   with: another copy of the app may bring this result here meanwhile.) */
+const had = this.had = this.wasFinished ? this.had : s ? Math.min(3, ((app.checks || {})[s.id] || {}).stars || 0) : 0;
 const keptLine = !had || had === stars ? '' : had > stars ? 'Tus ' + had + ' estrellas siguen encendidas.' : '¡Ahora tenés ' + stars + ' estrellas!';
 const earned = [0, 1, 2].map((k) => (k < stars
 ? { d: C.puffyD(22, 23, 19), fill: '#FFD34E', anim: 'tp-pop-big 520ms cubic-bezier(.2,.8,.2,1) ' + (at + 320 * k) + 'ms both', ring: 'tp-ring-big 700ms ease-out ' + (at + 320 * k) + 'ms' }

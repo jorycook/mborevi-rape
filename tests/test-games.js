@@ -7,7 +7,8 @@
    - Every answer right at the first try: that many «a la primera», the end card, and one star for the night.
    - The last answer in and the game closed, or left with the phone's Back, before its end card: the star is kept. Left
      to go on, it is kept as the end card comes, once (tests/test-star.js holds what the app does with it).
-   - Two cards struck at once: the first one counts, right or wrong; the second, once the round is answered, does nothing.
+   - Two cards struck at once: the first one counts, right or wrong; the second, once the round is answered, does
+   nothing.
    - The pairs: two cards that are no pair turn back, and are not counted; two that are stay up, and the star says the
      word of that pair. No deck has a word that holds another (po, a hand, and Che po, my hand), nor fewer than two
      pairs.
@@ -18,6 +19,10 @@
      the crossed speaker is tapped), to a screen reader: what to do, in Spanish, and the text after it by itself, as
      Guarani; once answered, only how it went.
    - The phone's clock put back an hour: every tap is answered all the same.
+   - A finger that goes on tapping the card that was right, quickly or once in a while, in every game that asks one
+     question after another, the big stars and the tales' games too: no tap answers the next question before that
+     finger has rested or the question has been there for a moment; then the first one does, and one that mends a slip
+     at once counts as well.
    tests/test-help.js holds what is said by itself, the waits and the help; tests/test-tales.js the tales' games.
    Usage: node tests/test-games.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
@@ -439,7 +444,8 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
   };
   const look = (b, board, s, t, voice, where) => {
     const good = (v) => v.say.gn === GOOD || v.pose === 'happy';
-    /* (a word to read in Pick: what to do is said at the first, and after a word that was heard; then only which it is) */
+    /* (a word to read in Pick: what to do is said at the first, and after a word that was heard; then only which it
+       is) */
     const word = board === 'Pick' && b.c.view().game !== 'use';
     let before = false;
     hand(300);
@@ -534,6 +540,91 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
   check('with the clock put back an hour, the words go on', meet.c.state.i === at + 1, [at, meet.c.state.i]);
   K.clock(HOUR);
   meet.close();
+}
+
+/* ---------- a finger that goes on tapping ---------- */
+{
+  const tales = {
+    wh: (s) => ({
+      right: (v, b) => { const now = b.c.state, a = C.talesOf(s)[now.t].asks[now.q]; return v.options.filter((o) => o.key === a.right.picKey).map((o) => o.pick); },
+      wrong(v, b) { const r = this.right(v, b)[0]; return (v.options.find((o) => o.pick !== r && o.off !== 'true') || {}).pick; },
+      at: (v, f) => v.options.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
+    }),
+    /* (any choice is right: what counts is that it was made) */
+    make: () => ({
+      right: (v) => (v.making ? [v.options[1].pick] : []), wrong: () => null,
+      at: (v, f) => v.options.findIndex((o) => o.pick === f), good: (v, b) => !b.c.state.act === false
+    }),
+    check: (s) => ({
+      right: (v, b) => { const q = b.c.qList[b.c.state.r], x = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q; return v.options.filter((o) => o.key === x.picKey).map((o) => o.pick); },
+      wrong(v, b) { const r = this.right(v, b)[0]; return (v.options.find((o) => o.pick !== r && o.off !== 'true') || {}).pick; },
+      at: (v, f) => v.options.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
+    })
+  };
+  /* what lies under the finger at a place, as the screen is now */
+  const under = (v, at) => {
+    const l = v.rooms ? [].concat(...v.rooms.map((r) => [r.lamp, r.tv])) : v.options || v.stars || v.answers || v.keys;
+    const o = (l || [])[at];
+    return o && (o.pick || o.tap);
+  };
+  const missed = (b) => { const x = b.c.state; return (Array.isArray(x.wrong) ? x.wrong.length : 0) + (x.tried ? x.tried.length : 0) + (typeof x.miss === 'number' ? x.miss : 0); };
+  const question = (b) => { const x = b.c.state; return [x.part || '', x.t || 0, x.q || 0, x.r || 0, x.i || 0].join(':'); };
+  /* (the games that ask one thing after another: a word built or a story put in order is one round of many taps) */
+  const all = list.filter(([, , g]) => !/^(build|sentence|order|steps)$/.test(g)).concat(
+    ...NIGHTS.map((s) => TRACKS.map((t) => K.games(s, t).filter((g) => g === 'wh' || g === 'make').map((g) => [s, t, g]))).flat(), STARS.flatMap((s) => TRACKS.map((t) => [s, t, 'check'])));
+  const count = {};
+  all.forEach(([s, t, game]) => {
+    if (TRACKS.indexOf(t) !== (NIGHTS.indexOf(s) + STARS.indexOf(s) + 2) % 3) return;
+    [200, 450, 700].forEach((gap) => {
+      const P = (tales[game] || PLAYERS[game])(s), where = game + ' at ' + s.id + ' ' + t + ', a tap every ' + gap + ' ms';
+      const b = open(game === 'check' ? 'Check' : SCREEN(game), s, t, { game: game === 'check' ? null : game, salt: 'd' });
+      hand(300);
+      let v = settle(b);
+      for (let k = 0; k < 12 && !v.finished && !(game === 'make' && !v.making); k++) {
+        const right = P.right(v, b)[0], at = right && P.at(v, right), was = question(b);
+        if (!check(where + ': its right answer can be told', !!right, was)) break;
+        /* (the first question: a slip mended at once, 250 ms later) */
+        const slip = k === 0 && gap === 450 && P.wrong(v, b);
+        hand(GAPS);
+        if (slip) { slip(); v = b.draw(); run(250); hand(0); P.right(v, b)[0](); } else right();
+        v = b.draw();
+        if (!check(where + ', question ' + (k + 1) + ': the right answer is taken' + (slip ? ' right after a miss' : ''), P.good(v, b), v.say)) break;
+        /* it goes on for 4 seconds at the same place, whatever comes there */
+        let since = -1, taken = false, beat = 0;
+        for (let ms = 0; ms < 4000 && !taken; ms += gap) {
+          for (let x = 0; x < gap; x += 50) { run(50); if (question(b) !== was && since < 0) since = 0; else if (since >= 0) since += 50; v = b.draw(); }
+          if (v.finished) break;
+          hand(0);
+          const f = under(v, at), before = missed(b);
+          if (f) f();
+          v = b.draw();
+          if (since < 0) continue;
+          beat++;
+          taken = P.good(v, b) || missed(b) > before;
+          /* a quick finger never answers; one that rests 700 ms between taps does, once the question is 600 ms old */
+          if (taken || gap < 600 || since < 550) check(where + ', question ' + (k + 2) + ': ' + (taken ? 'answered by the same finger ' + since + ' ms after it came' : 'not answered'), !taken || (gap > 600 && since >= 600), [was, question(b)]);
+        }
+        if (v.finished || taken) break;
+        if (since >= 0) count[game] = (count[game] || 0) + beat;
+        v = pass(b, 1500);
+        /* (its last tap was more than 600 ms ago) */
+      }
+      b.close();
+    });
+  });
+  check('fingers that go on tapping were tried on every game that asks one thing after another', ['pick', 'read', 'recall', 'place', 'use', 'rhyme', 'catch', 'yesno', 'letters', 'house', 'wh', 'make', 'check'].every((g) => count[g] > 20), count);
+  /* in a question's first moment no tap counts, whoever makes it; then each does, close to another or not */
+  const s = STARS[0], b = open('Check', s, 'L2', { salt: 'd' }), P = tales.check(s);
+  hand(300);
+  let v = settle(b);
+  hand(GAPS); P.right(v, b)[0](); v = b.draw();
+  const was = question(b);
+  for (let i = 0; i < 60 && question(b) === was; i++) { run(50); v = b.draw(); }
+  run(300); hand(0); P.right(b.draw(), b)[0](); v = b.draw();
+  check('a tap 300 ms after a question came does not answer it', !P.good(v, b) && question(b) !== was, v.say);
+  run(400); hand(0); P.right(v, b)[0](); v = b.draw();
+  check('the next one, 400 ms later, does', P.good(v, b), v.say);
+  b.close();
 }
 
 const missing = Object.keys(C.GAMES).filter((g) => !played[g] && ['meet', 'say', 'story', 'song', 'twister', 'tale', 'wh', 'make'].indexOf(g) < 0);

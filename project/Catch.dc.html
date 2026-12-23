@@ -372,7 +372,8 @@ const R = P.rounds[r] || { target: C.word({ gn: '', es: '', pic: '' }), tz: -1, 
 const target = R.target;
 const caught = !!st.caught && playing;
 const listen = P.listen;
-const again = !!(s && ((app.done || {})[s.id] || {}).catch);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).catch);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const quiet = app.voice === false;
 /* a word with no clip at all (held until a listener approves it: the voice index does not list it) is asked by ear
@@ -414,6 +415,8 @@ hint: isT && !caught && st.wrong.length >= 2,
 pick: () => {
 const now = this.state;
 if (!w || now.finished || now.caught || now.r !== r || now.wrong.indexOf(z) >= 0) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 if (isT) this.catchIt(r);
 else this.miss(r, z);
 }

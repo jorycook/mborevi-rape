@@ -61,6 +61,8 @@ const APPSTATE = `(() => { const el = document.getElementById('frame'); const k 
     const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) return s.state;
     if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); }
   return null; })()`;
+/* the board on screen that has a method of this name (Check's questions) */
+const BOARD = (method) => APPSTATE.replace("typeof s.state.screen === 'string' && s.act) return s.state", 'typeof s[' + JSON.stringify(method) + "] === 'function') return s");
 /* how many steps of each unit of 1.º grado the App shows as done */
 const UNITS = `(() => { const C = window.tpCourse; const st = ${APPSTATE};
   return C.units('g1').map((u) => u.gn + ' ' + C.sessions('g1').filter((s) => s.unit === u.n && (s.kind === 'night' ? (st.done[s.id] || {}).ok : st.checks[s.id])).length).join(' | '); })()`;
@@ -92,7 +94,8 @@ async function playBigStar(p) {
     const opts = p.locator('#frame [role="button"], #frame button').filter({ hasNotText: /Ehendu|Cerrar/ });
     const n = await opts.count();
     if (!n) break;
-    await opts.nth(i % n).click().catch(() => {}); await p.waitForTimeout(500);
+    /* (a finger that goes on from one question into the next is no answer: tpCourse.hasty) */
+    await opts.nth(i % n).click().catch(() => {}); await p.waitForTimeout(750);
   }
 }
 /* tonight's first game (Meet), played to its end screen (the words from before first, where the night opens on them) */
@@ -324,6 +327,35 @@ function visits(site) {
   };
   return { START, text, copied, visit, offline, words, firstVisit };
 }
+
+/* the site's worker as it was before today's: it lets a file's copy go as the new one begins to come, leaves the copies
+   under an earlier name where they are, and looks for none there */
+function earlierWorker() {
+  const today = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const was = {
+    keep: `function keep(req, res) {
+  return caches.open(CACHE).then(function (c) {
+    return Promise.all((startOf(req.url) || [req.url]).map(function (u) {
+      return c.delete(u, { ignoreSearch: true, ignoreVary: true }).then(function () { return c.put(u, res.clone()); });
+    }));
+  }).catch(function () {});
+}
+`,
+    bring: 'function bring() { return Promise.resolve(); }\n',
+    others: 'function others() { return Promise.resolve([]); }\n'
+  };
+  return Object.keys(was).reduce((src, name) => {
+    const now = new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}\\n').exec(src);
+    if (!now) throw new Error('sw.js has no function ' + name + '(): the earlier worker cannot be made of it');
+    return src.replace(now[0], () => was[name]);
+  }, today);
+}
+/* the copies the phone keeps, by name */
+const copiesOf = (p) => p.evaluate(async () => {
+  const out = {};
+  for (const n of (await caches.keys()).filter((k) => k.indexOf('mborevi-rape-') === 0)) out[n] = (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname);
+  return out;
+}).catch(() => ({}));
 
 (async () => {
   const b = await chromium.launch();
@@ -1010,8 +1042,8 @@ function visits(site) {
     await ctx.close();
   }
 
-  // 25. «Abrir sin lo jugado»: a copy open at the time starts over too and puts nothing back; opened again with the same
-  //     app, the progress stays aside; once the app has changed (a new version) it comes back
+  // 25. «Abrir sin lo jugado»: a copy open at the time starts over too and puts nothing back; opened again with the
+  //     same app, the progress stays aside; once the app has changed (a new version) it comes back
   if (want(25)) {
     const ctx = await b.newContext(routed);
     const other = await ctx.newPage(); await toPath(other);
@@ -1216,7 +1248,7 @@ function visits(site) {
       for (let i = 0; i < 60 && !(await p.getByRole('link', { name: /Seguir/ }).count()); i++) {
         const n = await p.locator(answers).count();
         for (let k = 0; k < n; k++) await p.locator(answers).nth(k).dispatchEvent('click').catch(() => {});
-        await p.waitForTimeout(500);
+        await p.waitForTimeout(750);
       }
       return (await p.getByRole('link', { name: /Seguir/ }).count()) > 0;
     };
@@ -1650,6 +1682,7 @@ function visits(site) {
     let freeOff; const heldOff = new Promise((ok) => { freeOff = ok; });
     await p.route('**/project/tp-sound-pre.js*', async (route) => { await heldOff; route.continue().catch(() => {}); });
     await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(800);
+    await p.waitForFunction(() => window.tpCourse && window.tpSound, null, { timeout: 30000 }); /* a busy machine */
     await p.evaluate(() => { window.__due = []; const C = window.tpCourse; const listen = C.listen; C.listen = function (board, key) { window.__due.push(key); return listen.apply(this, arguments); }; });
     await clickName(p, 'link', /¡Vamos!/);
     await clickName(p, 'link', /^Jaha!/);
@@ -3083,11 +3116,11 @@ function visits(site) {
     await ctx.close();
   }
 
-  // 64. the listening page as whoever opens it on the site gets it (voces/voces.html, with no database behind it): it
-  // counts the clips, lists those the app says, with a line that leads to the ones that wait for a person (the focus
-  // goes with it), and says that the marks stay in this browser; a mark and a note are
-  // there after a reload; the foot of the page copies them all, each with its clip's id, as tools/audio/marks.py reads
-  // them; no other server is asked
+  // 64. the listening page as whoever opens it on the site gets it (voces/voces.html, with no database behind it): its
+  // link in «Para grandes» opens it beside the app; it counts the clips, lists those the app says, with a line that
+  // leads to the ones that wait for a person (the focus goes with it), and says that the marks stay in this browser;
+  // a mark and a note are there after a reload; the foot of the page copies them all, each with its clip's id, as
+  // tools/audio/marks.py reads them; no other server is asked
   if (want(64)) {
     const ctx = await b.newContext({ ...phone, permissions: ['clipboard-read', 'clipboard-write'] }); const p = await ctx.newPage();
     const others = [], errors = [];
@@ -3098,6 +3131,17 @@ function visits(site) {
       await p.waitForSelector('.row', { timeout: 60000 });
       await p.waitForFunction(() => /quedan en este navegador/.test(document.getElementById('store-line').textContent), null, { timeout: 20000 }).catch(() => {});
     };
+    {
+      const a = await ctx.newPage();
+      await toPath(a); await holdGrownups(a, 1900); await a.waitForTimeout(700);
+      const link = a.locator('#frame a', { hasText: 'Escuchá las voces' });
+      await link.scrollIntoViewIfNeeded();
+      const [q] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }).catch(() => null), link.tap()]);
+      const rows = q ? await q.waitForSelector('.row', { timeout: 20000 }).then(() => q.locator('.row').count(), () => 0) : 0;
+      check('the link to the listening page in «Para grandes» opens it, in a page of its own, with its clips', !!q && q.url() === BASE + 'voces/voces.html' && rows > 100 && /Para grandes/.test(await a.textContent('#frame h1')), (q ? q.url().replace(BASE, '') : 'no page') + ', ' + rows + ' clips');
+      if (q) await q.close();
+      await a.close();
+    }
     await here(() => p.goto(BASE + 'voces/voces.html'));
     const clips = JSON.parse(fs.readFileSync(path.join(ROOT, 'voces', 'clips.json'), 'utf8')), held = clips.filter((c) => c.status === 'held').length;
     const line = await p.textContent('#store-line'), rows = await p.locator('.row').count(), tally = await p.textContent('#tally'), over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -3196,28 +3240,14 @@ function visits(site) {
   if (want(66)) {
     const site = await pagesLike();
     const { visit, offline, firstVisit } = visits(site);
-    const today = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const earlier = today.replace(/function keep\(req, res\) \{[\s\S]*?\n\}\n/, `function keep(req, res) {
-  return caches.open(CACHE).then(function (c) {
-    return Promise.all((startOf(req.url) || [req.url]).map(function (u) {
-      return c.delete(u, { ignoreSearch: true, ignoreVary: true }).then(function () { return c.put(u, res.clone()); });
-    }));
-  }).catch(function () {});
-}
-`).replace(/function bring\(\) \{[\s\S]*?\n\}\n/, 'function bring() { return Promise.resolve(); }\n');
+    const earlier = earlierWorker(), kept = copiesOf;
     try {
       site.set({ files: { '/sw.js': earlier }, maxAge: 0 });
       const ctx = await b.newContext(phone);
       const first = await firstVisit(ctx);
-      /* the copies under each name, the mark apart */
-      const kept = (p) => p.evaluate(async () => {
-        const out = {};
-        for (const n of (await caches.keys()).filter((k) => k.indexOf('mborevi-rape-') === 0)) out[n] = (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname);
-        return out;
-      }).catch(() => ({}));
       const had = (await kept(first.p))['mborevi-rape-1'] || [];
       await first.p.close();
-      check('a phone in the charge of the site\'s earlier worker, with a copy of every file', first.kept && had.length >= 30 && !had.includes('/sw-2') && earlier.split('mark').length < today.split('mark').length, had.length + ' copies');
+      check('a phone in the charge of the site\'s earlier worker, with a copy of every file', first.kept && had.length >= 30 && !had.includes('/sw-2'), had.length + ' copies');
       let n = 0;
       for (const [what, tear] of [['the runtime\'s files', /\/runtime\//], ['the boards and their scripts', /\/project\//]]) {
         site.set({ files: {}, stamp: '\n'.repeat(++n), tear, wait: 200, lose: /\/sw\.js$/ });
@@ -3375,11 +3405,11 @@ function visits(site) {
   }
 
   // 72. what the first screen and «Para grandes» say of the connection is measured: «La primera vez baja 1 o 2 megas.
-  //     Después anda sin internet; cada grado pide internet una vez, para su voz.» A first visit in each grade that can be
-  //     played, its voice and the worker's copies in it, downloads that (to the nearest megabyte, the text files
-  //     compressed as the public site sends them), no file twice and no other grade's voice; with no connection from
-  //     then on, the app opens with that grade's voice. When new clips take a visit past it, both sentences change, and
-  //     this check with them
+  //     Después anda sin internet; cada grado pide internet una vez, para su voz.» A first visit in each grade that
+  //     can be played, its voice and the worker's copies in it, downloads that (to the nearest megabyte, the text
+  //     files compressed as the public site sends them), no file twice and no other grade's voice; with no connection
+  //     from then on, the app opens with that grade's voice. When new clips take a visit past it, both sentences
+  //     change, and this check with them
   if (want(72)) {
     const site = await pagesLike(), { START, copied, visit, offline, words } = visits(site), APP = APPSTATE.replace('return s.state;', 'return s;');
     const TEXT = /\.(html|js|css|json|webmanifest)$/, WHERE = [/La primera vez baja 1.o.2.megas\. Después anda sin internet; cada grado pide internet una vez, para su voz\./, /Después de abrirla una vez con internet, la app anda sin internet\. Cada grado pide internet una vez, para su voz\. La primera vez baja 1.o.2.megas\./];
@@ -3598,9 +3628,9 @@ function visits(site) {
   }
 
   // 76. on a short phone the grades are more than the list's window holds, and the card that tells what a grade has is
-  //     the last thing in it: a grade picked brings the card into view, whole, above the big button (with the grade still
-  //     in sight, but where the window is shorter than 640: the card names it); and the second tap of a double tap, under
-  //     which the list has moved, picks no other grade
+  //     the last thing in it: a grade picked brings the card into view, whole, above the big button (with the grade
+  //     still in sight, but where the window is shorter than 640: the card names it); and the second tap of a double
+  //     tap, under which the list has moved, picks no other grade
   if (want(76)) {
     const seen = [], wrong = [];
     for (const [w, h] of [[360, 560], [360, 600], [360, 640], [360, 740], [390, 844]]) {
@@ -3628,6 +3658,93 @@ function visits(site) {
       await ctx.close();
     }
     check('a grade picked shows its card whole above the big button, on short phones too, and a double tap picks one', !wrong.length, (wrong.length ? wrong : seen).join(' | '));
+  }
+
+  // 77. the deploy of part 66 on a phone with little room left. The copies set aside take what there is, so that the
+  // earlier worker, which lets each file's copy go first, has none for the new one. Today's worker, once it comes,
+  // brings them along one at a time, as the room is made, and answers meanwhile from where they are: the app opens
+  // without a connection after that visit and after the next; and with room again a visit leaves nothing aside
+  if (want(77)) {
+    const site = await pagesLike();
+    const { START, visit, offline, firstVisit } = visits(site);
+    const earlier = earlierWorker(), rows = [], wrong = [];
+    try {
+      for (const room of [300, 1000, 2000, 3000]) {
+        site.set({ files: { '/sw.js': earlier }, stamp: '', maxAge: 0 });
+        const ctx = await b.newContext(phone), first = await firstVisit(ctx);
+        const used = await first.p.evaluate(() => navigator.storage.estimate().then((e) => e.usage));
+        await first.p.close();
+        /* (the limit holds while the page that sets it is there) */
+        const keeper = await ctx.newCDPSession(await ctx.newPage());
+        const limit = (kb) => keeper.send('Storage.overrideQuotaForOrigin', Object.assign({ origin: new URL(START).origin }, kb === null ? {} : { quotaSize: used + kb * 1024 }));
+        await limit(room);
+        site.set({ files: {}, stamp: '\n' });
+        const row = [room + ' KB'], count = (k) => Object.keys(k).sort().map((n) => n.slice(-1) + ':' + k[n].length).join(' ');
+        /* a visit with a connection, until the copies have stayed as they are for two seconds */
+        const online = async () => {
+          const v = await visit(ctx);
+          let last = '', same = 0, k = {};
+          for (let i = 0; i < 60 && same < 4; i++) { await v.p.waitForTimeout(500); k = await copiesOf(v.p); const now = count(k); same = now === last ? same + 1 : 0; last = now; }
+          await v.p.close();
+          return { t: v.t, k };
+        };
+        for (const nth of ['first', 'second']) {
+          const v = await online();
+          await offline(ctx, true);
+          const w = await visit(ctx);
+          await w.p.close();
+          await offline(ctx, false);
+          row.push(count(v.k) + (/NOCHE 3 DE 3/.test(w.t) ? ' opens' : ' «' + w.t.slice(0, 40) + '»'));
+          if (!/NOCHE 3 DE 3/.test(v.t) || !/NOCHE 3 DE 3/.test(w.t)) wrong.push(room + ' KB, after the ' + nth + ' visit');
+        }
+        await limit(null);
+        const z = await online();
+        row.push(count(z.k));
+        if (Object.keys(z.k).join() !== 'mborevi-rape-1' || !z.k['mborevi-rape-1'].includes('/sw-2')) wrong.push(room + ' KB, with room again: ' + count(z.k));
+        rows.push(row.join(', '));
+        await ctx.close();
+      }
+      check('a deploy on a phone with little room left: the app opens without a connection after the first visit and the next, and with room again nothing is left aside', !wrong.length, wrong.concat(rows).join(' | '));
+    } finally { await site.close(); }
+  }
+
+  // 78. a finger that goes on tapping, with real touches: each right card of a big star tapped five times, 300 ms
+  // apart, so that the last ones fall on the next question. None of them answers it: every question is right at the
+  // first try. Then a child who waits: one tap on a wrong card, a second after the question came, is an answer
+  if (want(78)) {
+    const ctx = await b.newContext(Object.assign({}, phone, { viewport: { width: 360, height: 640 } }));
+    const p = await ctx.newPage(), line = await ctx.newCDPSession(p);
+    const tap = async ({ x, y }) => {
+      await line.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await line.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    /* the question on screen, how many were right at the first try, and where the right card and a wrong one are */
+    const look = () => p.evaluate(`(() => { const b = ${BOARD('questions')}; if (!b) return null;
+      const v = b.renderVals(), q = (b.qList || [])[b.state.r], c = [...document.querySelectorAll('#frame button[aria-disabled]')];
+      const at = q ? v.options.findIndex((o) => o.key === q.picKey) : -1, mid = (e) => { const r = e && e.getBoundingClientRect(); return e ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
+      return { r: b.state.r, first: b.state.first, over: !!v.finished, wrong: (b.state.wrong || []).length, right: mid(c[at]), other: mid(c[at ? 0 : 1]) }; })()`);
+    const play = async (drum) => {
+      await seeded(p, "return Object.assign(C.sample('g1', 'L2', C.sessions('g1').findIndex((s) => s.id === 'g1u02c')), { home: 'g1' });");
+      await clickName(p, 'link', /¡Vamos!/);
+      const seen = [];
+      for (let k = 0; k < 7; k++) {
+        const q = await look();
+        if (!q || q.over || !q.right) break;
+        seen.push(q.r + 1);
+        await p.waitForTimeout(1000);
+        if (!drum) { await tap(q.other); await p.waitForTimeout(700); }
+        const wrong = (await look()).wrong;
+        for (let i = 0; i < (drum ? 5 : 1); i++) { await tap(q.right); if (drum) await p.waitForTimeout(300); }
+        if (!drum && !wrong) seen.push('a wrong card not taken');
+        await p.waitForFunction(`(() => { const b = ${BOARD('questions')}; return !b || b.state.r !== ${q.r} || b.renderVals().finished; })()`, null, { timeout: 15000 }).catch(() => seen.push('stays on it'));
+      }
+      const end = await look();
+      return { seen: seen.join(', '), first: end && end.first, over: !!(end && end.over), text: (await frameText(p)).match(/\d de \d a la primera/) };
+    };
+    const glad = await play(true), slow = await play(false);
+    check('a finger that drums on each right card of a big star answers no other question: all right at the first try', glad.over && glad.first === 5 && glad.seen === '1, 2, 3, 4, 5', JSON.stringify(glad));
+    check('…and a wrong card tapped once the question has been there a while counts as a first try', slow.over && slow.first === 0 && slow.seen === '1, 2, 3, 4, 5', JSON.stringify(slow));
+    await ctx.close();
   }
 
   await b.close();

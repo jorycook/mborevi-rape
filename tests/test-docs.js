@@ -4,7 +4,8 @@
    And each says, in the same words (MADE_BY), that programs made it and that no Guarani speaker has approved it: a
    record speaks of readers and judges, and who opens it alone would take them for people. README.md and MEC.md say so
    too.
-   Two records list voice clips in «voice», which their «about» names: docs/g2-unit6-check.json, the dated list of the
+   Two records' clips are held here one by one (the lists «voice» of the other records, in tests/records.js); their
+   «about» names «voice»: docs/g2-unit6-check.json, the dated list of the
    clips made or replaced for 2.º grado's unit 6 after its Guarani was settled, and docs/held-voice-check.json, the
    clips that replaced held ones in the held clips round of 2026-12-13. Each entry has its date, its key, how the clip
    was made, what the recognizer heard in its MP3, its margins (the word as written over the word as it was heard wrong)
@@ -134,12 +135,20 @@ for (const f of fs.readdirSync('project').filter((n) => /^tp-sound-.+\.js$/.test
   sounds[f] = {};
   for (const m of fs.readFileSync('project/' + f, 'utf8').matchAll(LINE)) sounds[f][JSON.parse(m[1])] = { b: m[2], ms: +m[3] };
 }
+/* a listener's mark applied since a record was written is undone here, in the sound files and on the page, as the
+   record tells them (records.js), and held apart: a clip taken out is in no sound file, one let in is in some */
+const SINCE = require('./records.js');
+SINCE.marks(bad);
+Object.keys(SINCE.marked).forEach((k) => {
+  const m = SINCE.marked[k];
+  Object.keys(sounds).forEach((f) => { if (m.how === 'in') delete sounds[f][k]; else if (m.files.indexOf(f) >= 0) sounds[f][k] = { b: m.b, ms: m.ms }; });
+});
 const sha = (b64) => crypto.createHash('sha1').update(b64).digest('hex');
 /* the listening page's ids (tools/audio/review.py): a key's first clip, the CRC-32 of its key; a clip that replaced
    another, the CRC-32 of key, «#» and the start of its audio's SHA-1 */
 const crc = (s) => 'c' + (zlib.crc32(Buffer.from(s, 'utf8')) >>> 0).toString(16).padStart(8, '0');
 const audioId = (key, b64) => crc(key + '#' + sha(b64).slice(0, 10));
-const page = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
+const page = SINCE.page;
 /* what the listening page says, after its gloss, of a clip the app had before (tools/audio/review.py's WAS and
    app_take): of one, the words for one; of more, the n-th oldest by its age */
 const ORDINALS = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
@@ -215,9 +224,9 @@ const told = [];
    shallow clone; a tree that is not its repository's own root, as an archive inside a checkout; a repository without
    RULE; no git), skipped, and said so; but in CI, which checks out all of it, a skip fails, and so does a history where
    RULE is there but not under HEAD (rewritten), and a git that cannot read the repository. It sees only what is
-   committed: a squash made after LEDGER_FIRST keeps only its last page, and is not seen. So held goes to main by a
-   fast-forward or a merge commit, never by GitHub's «Squash and merge» or «Rebase and merge», which put new commits in
-   place of those the ids are held to */
+   committed: a squash made after LEDGER_FIRST keeps only its last page, and is not seen. So a branch that changes the
+   ids goes to main by a fast-forward or a merge commit, never by GitHub's «Squash and merge» or «Rebase and merge»,
+   which put new commits in place of those the ids are held to */
 const RULE = 'b0458cd96de915e8ccfbac5251ee3ccff9adb1e7';
 const LEDGER_FIRST = 'c98c8bd2d1ce1e41f4e9679ca9ee675d45fb38c3';
 (() => {

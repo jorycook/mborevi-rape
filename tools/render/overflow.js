@@ -738,7 +738,9 @@ async function ends(b) {
       await p.waitForTimeout(700);
       let ok = true;
       for (let k = 0; k < 8 && ok && (await p.evaluate(ROUND)) !== 'end'; k++) {
-        /* the right card first (its Spanish in its label), then, should the question stay, each card left in turn */
+        /* the right card first (its Spanish in its label), then, should the question stay, each card left in turn; not
+           in the question's first moment, when no tap counts (tpCourse.hasty) */
+        await p.waitForTimeout(700);
         const was = await p.evaluate(ROUND);
         const order = await p.evaluate(PICK);
         ok = false;

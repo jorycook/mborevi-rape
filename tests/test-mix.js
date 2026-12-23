@@ -196,6 +196,23 @@ const SYNTH = [
   { drop: 'told', does: "a game's status line says what Mborevi'i's line does, or nothing, and the rest of the screen is the same",
     probe: (h) => h.asWhole((v) => Object.assign({}, v, { announce: '', readGn: '' })) },
   { drop: 'idle', does: 'no help comes by itself, and every game is the same', probe: (h) => h.asWhole((v) => v) },
+  { drop: 'hasty', does: 'every game is the same, and a tap answers from the first moment of a question on, as before',
+    probe: (h) => {
+      h.asWhole((v) => v);
+      const cards = { pick: 'options', read: 'options', recall: 'options', place: 'options', use: 'options', rhyme: 'options', letters: 'keys', catch: 'stars', yesno: 'answers', house: 'rooms', wh: 'options', make: 'options', check: 'options' };
+      const tried = {};
+      h.steps((s, st, where) => (s.kind === 'night' ? h.C.gamesFor(s, st.track) : ['check']).forEach((k) => {
+        if (!cards[k] || tried[k]) return;
+        const d = h.draw(k === 'check' ? 'Check' : h.C.GAMES[k].screen, Object.assign({}, st, { game: k === 'check' ? null : k }), where + ' ' + k);
+        if (!d || d.v.finished) return;
+        const was = JSON.stringify(d.c.state), card = d.v[cards[k]].filter((x) => x.off !== 'true')[0];
+        try { (card.pick || card.tap || card.lamp.pick)(); } catch (e) { h.fail(k + ' at ' + where + ' throws as a card is tapped: ' + e.message); }
+        tried[k] = 1;
+        if (JSON.stringify(d.c.state) === was) h.fail(k + ' at ' + where + ' does not answer a tap');
+      }));
+      const none = Object.keys(cards).filter((k) => k !== 'recall' && !tried[k]);
+      if (none.length) h.fail('no card was tapped in ' + none.join(', ') + ': the check is not reached');
+    } },
   { drop: 'firstTry', does: "a game's end card counts the answers right at the first try, a nought too, and the rest is the same",
     probe: (h) => {
       let n = 0;
@@ -236,7 +253,9 @@ const SYNTH = [
     probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
       const st = h.step('g1', t, 'g1u02n3', { game: 'recall' }), where = 'g1u02n3 ' + t + ' recall';
       const d = h.draw('Pick', st, where), w = h.whole(() => h.draw('Pick', st, where + ' (the whole engine)'));
-      if (d && (d.v.titleGn !== h.C.GAMES.pick.gn || d.v.finished || d.v.dots.length !== 3)) h.fail(where + ' shows «' + d.v.titleGn + '», ' + d.v.dots.length + ' rounds');
+      /* the night's three words, or those of them that have a voice, when it asks by ear: as the whole engine's own */
+      const own = h.whole(() => h.draw('Pick', h.step('g1', t, 'g1u02n3', { game: 'pick' }), where + ' (the whole engine, the night\'s picking game)'));
+      if (d && own && (d.v.titleGn !== h.C.GAMES.pick.gn || d.v.finished || d.v.dots.length !== own.v.dots.length || d.v.dots.length < 2)) h.fail(where + ' shows «' + d.v.titleGn + '», ' + d.v.dots.length + ' rounds');
       if (!w || w.v.titleGn !== h.C.RECALL.gn) h.fail(where + ' does not open the words from before beside the whole engine: the check is not reached');
     }) },
   { drop: 'recalls', does: "the night's button names the night's first game",

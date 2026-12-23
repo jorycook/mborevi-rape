@@ -1,6 +1,17 @@
-/* What the tests of the content records share (docs/*-check.json; test-g3-unit1.js, test-g3-unit2.js, test-greetings.js):
-   the clips a record lists are the app's, on the listening page as recorded, and made as its words say.
-   - sounds: every clip of the sound files, by key: [{ file, b (its base64), ms }].
+/* What the tests of the content records share (docs/*-check.json; test-g3-unit1.js, test-g3-unit2.js,
+   test-greetings.js, test-docs.js): the clips a record lists are the app's, on the listening page as recorded, and
+   made as its words say.
+   - marked: each clip that a listener's mark has moved since its record was written, by its key: { how, id, b, ms,
+     files }. A record tells what was done on its day; tools/audio/marks.py writes a later mark on the page and in the
+     sound files only. how is 'out', a clip of the app marked «Suena mal» (held now, marked_bad among its why), or
+     'in', a clip that a record says is still held, marked «Suena bien» (in the app now, approved). Its id and its
+     audio stay; files are the sound files it was in ('out') or is in ('in').
+   - out(word), a word or its Guarani: a listener has taken its clip out since; lost: the Guarani of every such word. A
+     test of what the lessons do with their voice leaves those words out of what it asks for.
+   - sounds: every clip of the sound files, by key: [{ file, b (its base64), ms }], and page: the listening page's
+     entries; both with those marks undone, as the records tell them, so that applying a mark fails no record.
+   - marks(bad): each of those marks is applied whole: a clip taken out is in no sound file, and one let in is in some,
+     the page's audio in each.
    - sha(b): the name a record gives an audio, the first ten signs of the SHA-1 of its base64.
    - voice(record, bad): each clip of «voice» is the recorded one in every sound file that has its key, is the app's on
      the listening page under the id recorded, heard there as recorded, and was made at the rate and with the seed that
@@ -23,7 +34,42 @@ for (const n of fs.readdirSync('project').filter((x) => /^tp-sound-.+\.js$/.test
     (sounds[k] = sounds[k] || []).push({ file: n, b: m[2], ms: +m[3] });
   }
 }
-const page = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
+let page = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
+const marked = {}, now = {};
+{
+  /* a record that is not JSON is told of by test-docs.js */
+  const records = fs.readdirSync('docs').filter((f) => /-check\.json$/.test(f)).map((f) => { try { return JSON.parse(fs.readFileSync('docs/' + f, 'utf8')); } catch (e) { return {}; } });
+  const all = (list) => records.flatMap((r) => (Array.isArray(r[list]) ? r[list] : [])).filter(Boolean);
+  const held = {};
+  all('still_held').forEach((h) => { held[h.key] = h.id; });
+  page.forEach((c) => {
+    const how = c.status === 'held' && (c.why || []).indexOf('marked_bad') >= 0 ? 'out' : c.status === 'app' && typeof c.approved === 'string' && held[c.key] === c.id ? 'in' : '';
+    if (!how) return;
+    now[c.key] = (sounds[c.key] || []).slice();
+    const files = how === 'in' ? now[c.key].map((x) => x.file)
+      : ['tp-sound-' + c.grade + '.js'].concat(...all('voice').concat(all('copied')).filter((v) => v.key === c.key && Array.isArray(v.files)).map((v) => v.files.map((f) => (/^tp-sound-/.test(f) ? f : 'tp-sound-' + f + '.js'))));
+    marked[c.key] = { how, id: c.id, b: c.b64, ms: c.ms, files: [...new Set(files)].sort() };
+  });
+  Object.keys(marked).forEach((k) => {
+    const m = marked[k], c = page.find((x) => x.id === m.id);
+    if (m.how === 'in') { delete sounds[k]; page = page.map((x) => (x === c ? Object.assign({}, c, { status: 'held', approved: undefined }) : x)); return; }
+    sounds[k] = m.files.map((file) => ({ file, b: m.b, ms: m.ms }));
+    /* back among the app's, over the takes it is heard beside */
+    page = page.filter((x) => x !== c);
+    const at = page.findIndex((x) => x.key.indexOf(k + '#') === 0);
+    page.splice(at < 0 ? page.length : at, 0, Object.assign({}, c, { status: 'app', why: c.why.filter((w) => w !== 'marked_bad') }));
+  });
+}
+function marks(bad) {
+  Object.keys(marked).forEach((k) => {
+    const m = marked[k], has = now[k];
+    if (m.how === 'out' && has.length) bad(k + ' was marked «Suena mal» and is held, and is still in ' + has.map((c) => c.file).join(', '));
+    if (m.how === 'in' && !has.length) bad(k + ' was marked «Suena bien» and is in the app, and is in no sound file');
+    if (m.how === 'in' && has.some((c) => c.b !== m.b)) bad(k + ' was marked «Suena bien», and ' + has.filter((c) => c.b !== m.b).map((c) => c.file).join(', ') + ' has another clip of it');
+  });
+}
+const out = (w) => (marked['w:' + fold(typeof w === 'string' ? w : w.gn)] || {}).how === 'out';
+const lost = Object.keys(marked).filter((k) => marked[k].how === 'out' && k.indexOf('w:') === 0).map((k) => k.slice(2));
 const sha = (b64) => crypto.createHash('sha1').update(b64).digest('hex').slice(0, 10);
 const fold = (s) => window.tpCourse.fold(s);
 
@@ -80,4 +126,4 @@ function same(where, a, b, bad) {
 }
 const bare = (s) => s.normalize('NFC').replace(/[.,;:!?¡¿«»…]/g, '').replace(/\s+/g, ' ').trim();
 
-module.exports = { sounds, page, sha, voice, unitsOf, same, bare };
+module.exports = { sounds, page, marked, marks, out, lost, sha, voice, unitsOf, same, bare };

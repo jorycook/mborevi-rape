@@ -1,7 +1,8 @@
 // The words from before («Nemandu'ápa?», tpCourse.RECALL), which a night not begun yet opens on, played as a child
-// would: in each round the pictures tapped one after another until one is right, then «Seguir», on to the night's first
-// game. Nothing on any other screen. Used by the walkers and site-checks.js after the tap that opens a night's first
-// game: await recall(page), how many rounds it played.
+// would: in each round, after a rest (a question takes no tap in its first moment: tpCourse.hasty), the pictures tapped
+// one after another until one is right, then «Seguir», on to the night's first game. Nothing on any other screen. Used
+// by the walkers and site-checks.js after the tap that opens a night's first game: await recall(page), how many rounds
+// it played.
 module.exports = async (p) => {
   const title = () => p.evaluate(() => (document.querySelector('h1') || {}).textContent || '');
   const name = await p.evaluate(() => (window.tpCourse && window.tpCourse.RECALL ? window.tpCourse.RECALL.gn : ''));
@@ -12,6 +13,7 @@ module.exports = async (p) => {
   for (; rounds < 9; rounds++) {
     const was = await round();
     if (!was) break;
+    await p.waitForTimeout(700);
     for (let k = 0; k < (await cards.count()); k++) {
       await cards.nth(k).click(); await p.waitForTimeout(150);
       if (await cards.evaluateAll((l) => l.every((x) => x.getAttribute('aria-disabled') === 'true'))) break;

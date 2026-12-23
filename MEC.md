@@ -87,13 +87,13 @@ The Priorización curricular 2021 agrees:
 - Every track trains all four abilities, as the Programa lists them for each proposal (pp. 28, 30, 31). In particular
   the L1 track, which reads and writes from 1.º grado, also speaks: it says the dialogues and lines of the units that
   have them («Maitei», the presentation lines of «Che rogaygua», «Ikatúpa?» and the last night of «Papapy» in 1.º grado;
-  «Aikotevẽ», «Pundie» and «Moõpa?» in 2.º grado; the evening's talk of «Mba'éichapa ojeporu?» and the race and the
-  child's own story of «Mombe'u» in 3.º grado). It listens in each night's first game, in the sky story and the tales,
-  in putting a story's pictures in order, in finding where things are («Moõpa?»), in doing what is asked («Mba'éichapa
-  ojeporu?») and in saying who, where, when and what («Mombe'u»); 3.º grado's nights are the same on every track. Apart
-  from 1.º grado's first unit («Maitei»), which every track plays by ear, with its listening games, the listening games
-  for single words are left to the other tracks, since a child who speaks Guarani at home already knows those words by
-  ear.
+  «Aikotevẽ», «Pundie», «Moõpa?» and «Purahéi ha kũjererã», the most spoken of all, in 2.º grado; the evening's talk of
+  «Mba'éichapa ojeporu?» and the race and the child's own story of «Mombe'u» in 3.º grado). It listens in each night's
+  first game, in the sky story and the tales, in putting a story's pictures in order, in finding where things are
+  («Moõpa?»), in the words that rhyme («Purahéi ha kũjererã»), in doing what is asked («Mba'éichapa ojeporu?») and in
+  saying who, where, when and what («Mombe'u»); 3.º grado's nights are the same on every track. Apart from 1.º grado's
+  first unit («Maitei»), which every track plays by ear, with its listening games, the listening games for single words
+  are left to the other tracks, since a child who speaks Guarani at home already knows those words by ear.
 
 ### Who decides the track
 
@@ -134,8 +134,8 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | 3.º grado unit 2 («Mombe'u»): the two tales, the guess before each ends, the race's pictures in order, who, where, when and what, the race as a dialogue, the story the child makes and tells | Planning guide 3.º grado weeks 6 and 11 (pp. 66–67); Priorización items 1, 2 (p. 26), 6, 7, 9, 11, 13 (p. 27) and 17 (p. 28) |
 
 The full check of the Priorización is in `docs/mec-check.json`. Three readers went through the document independently, a
-judge gave a verdict on each statement, and a fourth reader challenged each verdict: programs all of them, as said
-above.
+judge gave a verdict on each statement, and a fourth reader challenged each verdict but the two that say the document
+does not cover the point: programs all of them, as said above.
 
 ## What changed after the check
 
@@ -520,8 +520,9 @@ Preescolar and 1.º grado can: the grade card and the grown-ups' screen no longe
 (`C.writtenLine` is empty for it), «En la app» lists all six units with no «Pronto:» («…, sigue instrucciones para
 ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.»), the site's descriptions named it with them
 («Ya se juegan Preescolar, 1.º grado y 2.º grado.»), and Shine, at the grade's last star, opened the sky rather than
-promise 3.º grado, whose nights were still to be written. 3.º grado has its first unit now («Added: instructions in 3.º
-grado»), so that star's button goes on to it, and the descriptions say «…2.º grado y parte de 3.º grado.».
+promise 3.º grado, whose nights were still to be written. 3.º grado has its first two units since («Added: instructions
+in 3.º grado», «Added: tales in 3.º grado»), so that star's button goes on to it, and the descriptions say «…2.º grado y
+parte de 3.º grado.».
 
 **How the Guarani was checked.** Every Guarani string of the unit (its nights' titles, the three texts with their
 syllables and the alternate tongue twister, the big star's questions, the rhyme bank, and the words of its games and
@@ -794,10 +795,10 @@ grown-ups' screen says under the unit «En la carrera, la tortuga gana con una t
 
 **How the Guarani was checked.** Two drafts of its 99 strings made apart, one from a storyteller's side and one from a
 teacher's; a merge; three checks of every string by readers who had written none (the form; the text read back with no
-Spanish beside it; whether it is said so, and whether the tale works): 297 verdicts, each with the sentences it rests
-on; a settling, 9 changes made and 20 turned down; and a fifth reader over the whole. The record is
-`docs/g3-unit2-check.json`, and `tests/test-g3-unit2.js` holds the app to it, string for string. The checks changed,
-among others:
+Spanish beside it; whether it is said so, and whether the tale works): 297 verdicts, 262 of them with the sentences they
+rest on (every string has some); a settling, 9 changes made and 20 turned down; and a fifth reader over the whole. The
+record is `docs/g3-unit2-check.json`, and `tests/test-g3-unit2.js` holds the app to it, string for string. The checks
+changed, among others:
 
 - the page that carries the race's trick: the tortoise's friends «sat down» by the road, then hid there, and now the
   page says that they are tortoises and that there are many, «Heta karumbe okañy tape ykére.»;
@@ -828,14 +829,14 @@ among others:
 
 1.º grado's personal data now has the grade (Priorización item 5, p. 26: «Comprende el significado de preguntas acerca
 de los datos personales: nombre, edad y grado»; planning guide week 5, p. 52). In unit 1, night 2 «Che réra», the card
-«Aime mbo'esyry peteĩhápe» («Estoy en primer grado», with the school's picture) comes after the age, and the dialogue
-ends with Mborevi'i's «Mba'e mbo'esyrýpepa reime?» («¿En qué grado estás?») and the child's «Aime mbo'esyry
-peteĩhápe.». The three strings went through two drafts, a merge and the three checks (record:
-`docs/strings6-check.json`). One change came from the checks: the ordinal goes after the noun, the order David Galeano
-Olivera's grammar gives with this very sentence («Mbo'esyry mbohapyhápe aime»); the phrase is attested («…oikéva
+«Aime mbo'esyry peteĩhápe» («Estoy en primer grado», with a picture of its own: a pupil in the white smock, with a 1)
+comes after the age, and the dialogue ends with Mborevi'i's «Mba'e mbo'esyrýpepa reime?» («¿En qué grado estás?») and
+the child's «Aime mbo'esyry peteĩhápe.». The three strings went through two drafts, a merge and the three checks
+(record: `docs/strings6-check.json`). One change came from the checks: the ordinal goes after the noun, the order David
+Galeano Olivera's grammar gives with this very sentence («Mbo'esyry mbohapyhápe aime»); the phrase is attested («…oikéva
 mbo'esyry peteĩhápe…», Jojajovai). Still open: -pe or -me (the corpora write peteĩháme more often). The app's own grade
-names, which put the ordinal first («Peteĩha mbo'esyry») until 2026-12-23, follow the same order now («Mbo'esyry
-peteĩha … porundyha»).
+names, which put the ordinal first («Peteĩha mbo'esyry») until 2026-12-23, follow the same order now («Mbo'esyry peteĩha
+… porundyha»).
 
 ## Changed: the greetings
 
@@ -860,9 +861,10 @@ People ask in the morning, in the afternoon and on arriving at night, and wish a
 - **The welcome has its g̃ again**: «Tereg̃uahẽ porãite». An earlier check had taken it off, as if a word could carry
   one nasal mark; the Academy's rule is of the syllable («No concurren en la sílaba dos letras nasales.»): og̃uahẽ,
   hag̃ua, never «hag̃uã». Newspapers and the Bibles leave the mark out, and children will meet both.
-- **How it was checked.** Two drafts of 37 strings made apart, a merge, two checks by readers who had written none, a
-  settling, and one more reader for the strings changed after it; the sentences each string rests on are in
-  `docs/greetings-check.json`, and `tests/test-greetings.js` holds the app to them. No Guarani speaker has read them.
+- **How it was checked.** Two drafts made apart, one of the 37 strings and one of 34 of them, a merge, two checks by
+  readers who had written none, a settling, and one more reader for the strings changed after it; the sentences each
+  string rests on are in `docs/greetings-check.json`, and `tests/test-greetings.js` holds the app to them. No Guarani
+  speaker has read them.
 
 **For a Guarani teacher**, the most important first: «porãite» or the shorter «porã» for a child of five; whether a song
 may wish a star good night so (nobody was found doing it); «Mávapa oñembosaráita?», «Máva oñembosaráita?» or «Máva
@@ -977,7 +979,7 @@ the other differences were left as they are.
 - **The tilde and the nasal mark:** in the guide's 2.º grado week 20 (p. 63), after the consonants; in the app, the
   last night of the same unit.
 - **Colours:** the guide has them in 1.º grado (week 18, p. 55); the app has them in Preescolar, so a child who starts
-  in 1.º grado (the grade screen's first choice) meets no colours.
+  in 1.º grado meets no colours.
 - **The puso:** the guide has it in 2.º grado (week 19, p. 62); the app teaches it in 1.º grado, and 2.º grado's unit 4
   says it again in its dialogue («Hay'use»).
 - **The double letters mb, nd, ng, nt, rr:** the guide has them in 3.º grado (weeks 12 and 19, pp. 67 and 69), and so

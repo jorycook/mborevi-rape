@@ -31,8 +31,10 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render2/walk-';
     await click('link', /Al juego que sigue/);
     await shot('04-tonight-one-done');
     await click('link', /^Jaha!/);
-    // Pick: a first try (may be wrong), then answer every round
+    // Pick: a first try (may be wrong), then answer every round (a question takes no tap in its first moment:
+    // tpCourse.hasty)
     const opts = p.getByRole('button', { name: /^Dibujo:/ });
+    await wait(700);
     await opts.nth(0).click(); await wait(250);
     await shot('05-pick-first-try');
     for (let round = 0; round < 12 && !(await visible('link', /Seguir/)); round++) {
@@ -40,6 +42,7 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render2/walk-';
          «Iporãite!» or the word itself: wait for a picture that can be tapped again */
       await p.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => /^Dibujo:/.test(x.getAttribute('aria-label') || '') && x.getAttribute('aria-disabled') !== 'true')
         || [...document.querySelectorAll('a')].some((x) => /Seguir/.test(x.textContent)), null, { timeout: 8000 }).catch(() => {});
+      await wait(700);
       const n = await opts.count();
       for (let k = 0; k < n; k++) {
         if (await visible('link', /Seguir/)) break;

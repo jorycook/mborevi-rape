@@ -462,6 +462,18 @@ const little = (g) => { const ph = phoneOf(), pg = open(ph); start(pg, 'pre', nu
   ph.tell();
   check('…and the other copy adds it, once told', b.view().stars === a.view().stars && where(b) === 'Main 2 pre', b.view().stars + ', ' + a.view().stars);
 }
+/* …and both on one night, neither told of the other: each wins a game of it, and the phone has both */
+{
+  const ph = family([['jagua', 'g1', 1], ['guyra', 'pre', 1]]), a = open(ph), b = open(ph);
+  a.act.play('jagua'); b.act.play('jagua');
+  const s = a.C.next(a.st(), 'g1'), g = a.C.gamesFor(s, a.st().track);
+  const one = (pg, game) => { pg.act.open(s.id); pg.act.open(s.id, game); if (pg.st().game === 'recall') pg.act.finish('recall'); pg.act.finish(game); };
+  one(a, g[0]); one(b, g[1]);
+  const has = () => Object.keys(ph.rec(1).done.g1[a.C.keptName(s).slice(3)] || {}).filter((k) => g.indexOf(k) >= 0).sort().join(' ');
+  check('two copies on one night, each with a game of it: the phone has both stars', has() === [g[0], g[1]].sort().join(' '), [has(), g]);
+  ph.tell();
+  check('…and each copy has both, once told', [a, b].every((pg) => { const d = pg.st().done[s.id] || {}; return d[g[0]] && d[g[1]]; }), [a.st().done[s.id], b.st().done[s.id]]);
+}
 /* a copy left open on the only child when another adds one: it goes on with the first, whose animal it learns */
 {
   const ph = family([['jagua', 'g1', 1]]), a = open(ph), b = open(ph);
@@ -859,6 +871,33 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   pg.act.view(null);
   pg.act.go('Players'); pg.act.play('guyra'); pg.act.go('Players'); pg.act.play('jagua');
   check('a unit opened and put away on a full phone stays put away after another child has played', where(pg) === 'Main 1 g1' && !pg.st().held, where(pg));
+}
+/* …with a night won in between too, which the full phone keeps no more than the rest: the voice and the language of
+   home are then not what they were kept as when they are put back */
+{
+  const ph = family([['jagua', 'g1', 1], ['guyra', 'pre', 1]]), pg = open(ph);
+  pg.act.play('jagua');
+  const home = pg.st().track, away = home === 'L1' ? 'L2' : 'L1';
+  ph.room = ph.size();
+  pg.act.save({ voice: false, track: away });
+  pg.night();
+  pg.act.save({ voice: true, track: home });
+  pg.act.go('Players'); pg.act.play('guyra');
+  check('the voice and the language of home put back after a night won on a full phone are so for the next child', pg.st().voice === true && pg.st().track === home, [pg.st().voice, pg.st().track, home]);
+  ph.room = Infinity;
+  pg.night();
+  check('…and are kept so for each', [1, 2].every((n) => ph.rec(n).voice !== false && ph.rec(n).track === home), [1, 2].map((n) => [ph.rec(n).voice, ph.rec(n).track]));
+}
+/* …and with one child: refused once, put back and kept, it is not the voice of a sister added since */
+{
+  const ph = family([['jagua', 'g1', 1]]), pg = open(ph);
+  ph.room = ph.size();
+  pg.act.save({ voice: false });
+  ph.room = Infinity;
+  pg.night();
+  pg.act.save({ voice: true });
+  add(pg, 'guyra', 'jagua');
+  check('a voice switched on again and kept is on for a sister added in the same visit', pg.st().voice === true && ph.rec(1).voice !== false, [pg.st().voice, ph.rec(1).voice]);
 }
 /* …nor is a phone said to be full once the same has been kept by another copy, in the room there is again */
 {

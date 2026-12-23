@@ -654,7 +654,8 @@ const n = items.length;
 const i = Math.min(st.i, Math.max(0, n - 1));
 const it = items[i] || { gn: '', es: '', by: '', pic: C.pic(''), hasPic: false, picSize: '120', cloze: null };
 const finished = st.finished || n === 0;
-const again = !!(s && ((app.done || {})[s.id] || {}).say);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).say);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const by = it.by;
 const mine = !by;
@@ -876,7 +877,8 @@ const song = mode === 'song';
 const lines = C.textLines(s);
 const r = Math.min(st.r, ROUNDS - 1);
 const finished = !!st.finished;
-const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const rid = finished ? '' : s.id + ':' + mode + ':' + r;
 const keyOf = (l) => 'w:' + C.fold(l.gn);

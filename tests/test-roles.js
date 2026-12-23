@@ -13,7 +13,8 @@
    entry's counts, and each count that is not 0 must be written in its «role», as a number of its own («in 4728 of 9000
    plays»); the role's other numbers (counts of earlier engines, or of other runs, which it says) are left alone. A
    change to the engine or the lessons that changes a count changes the record, its counts and its role alike: on a
-   mismatch the recount is printed, to be written there.
+   mismatch the recount is printed, to be written there. A listener's mark changes none: the engine counts with the
+   clips the records tell of, a mark applied since undone (records.js).
    Fails (exit code 1) on any problem. Usage: node tests/test-roles.js */
 const path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
@@ -37,7 +38,8 @@ if (!isMainThread) {
   const Check = new Function(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(html)[1] + '\nreturn Component;')();
   const C = window.tpCourse;
   const F = (x) => C.fold(typeof x === 'string' ? x : x.gn);
-  const { track, salts, words, stars, grades } = workerData;
+  const { track, salts, words, stars, grades, marked } = workerData;
+  Object.keys(marked).forEach((k) => { if (marked[k] === 'in') delete window.__tpVoiced[k]; else window.__tpVoiced[k] = 1; });
   const index = {};
   words.forEach((w, i) => { (index[F(w)] = index[F(w)] || []).push(i); });
   const count = words.map(() => Object.fromEntries(RHYME.concat(STAR).map((k) => [k, 0])));
@@ -118,9 +120,10 @@ if (!isMainThread) {
     return g.includes('g2') ? [] : g;
   };
   const grades = [...new Set(voice.flatMap(away))];
+  const since = require('./records.js').marked, marked = Object.fromEntries(Object.keys(since).map((k) => [k, since[k].how]));
   const t0 = Date.now();
   const deal = (track) => new Promise((ok, fail) => {
-    const w = new Worker(__filename, { workerData: { track, salts: SALTS, words, stars, grades } });
+    const w = new Worker(__filename, { workerData: { track, salts: SALTS, words, stars, grades, marked } });
     w.on('message', ok);
     w.on('error', fail);
     w.on('exit', (code) => { if (code) fail(new Error('the count of ' + track + ' stopped (exit code ' + code + ')')); });

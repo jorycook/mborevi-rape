@@ -291,7 +291,8 @@ let pool = deal(0);
 for (let k = 1; sentence && k < 20 && inOrder(pool); k++) pool = deal(k);
 const got = st.got;
 const finished = st.finished || n === 0;
-const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* the word's meaning, quoted after the praise: bare, a gloss such as «Ayudame» or «¡Nos vemos!» would read as
    Mborevi'i's own words */

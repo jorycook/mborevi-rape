@@ -9,8 +9,11 @@
    from Check as it was before the rhyme and line questions came, and again since for the clips approved, for the
    pictures of a question asked in 1.º grado's units 6 to 8 (a raised hand and what is asked for, no longer the plain
    thing: 26 attempts changed), for 3.º grado's unit 1 (18 added), for its recipe's question, whose wrong pictures are
-   now steps already done (its 18 changed), and for the wrong pictures of every other question, which came from the unit's last night
-   first and now come from any of its nights alike (every attempt changed).
+   now steps already done (its 18 changed), for 3.º grado's unit 2 (18 added), for the pictures drawn again and the
+   greetings people use in place of «Ko'ẽ porã» and its like (76 changed, then 109), for the wrong pictures of every
+   other question, which came from the unit's last night first and now come from any of its nights alike (every attempt
+   changed), and for the wrong pictures that would have been right too (tpCourse.SHOWS: 55 changed, each asking the same
+   word as before).
    Then how often the right picture can be told without knowing the word, as the only one of the three that is not of
    the unit's last night: in no more than 30 of 100 of any big star's questions (it was in up to 68).
    Then the words a child has missed, which come first (tpCourse.missedOf), and the picking games and the big star
@@ -21,6 +24,7 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
 const fs = require('fs');
+const { out, lost } = require('./records.js'); /* whether a listener has taken a word's clip out since */
 const C = window.tpCourse;
 global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
 global.setTimeout = () => 0; global.clearTimeout = () => {};
@@ -86,6 +90,8 @@ units().forEach(({ s, at }) => {
     });
   });
   if (odd / n > worst[1]) worst = [s.id, odd / n];
+  /* (a unit with a word whose clip a listener has taken out asks fewer by ear: not held to it) */
+  if (nights.length && [].concat(...C.sessions(s.grade).filter((x) => x.kind === 'night' && x.unit === s.unit).map((x) => x.data.words)).some(out)) return;
   if (!(n > 100) || odd / n > ODD) problems.push(s.id + ': in ' + odd + ' of ' + n + ' questions the right picture is the only one that is not of the unit\'s last night');
 });
 window.__tpSalt = '';
@@ -184,6 +190,8 @@ console.log(same + ' of ' + Object.keys(want).length + ' attempts of every other
    The fallbacks: with the poem's words held (no clip), no rhyme, a line of night 2 and one of night 3, and night 1 asks
    a word; by ear (simulated: the unit played by ear) with no clip for the lines, no line question, and nights 2 and 3
    ask words that can be heard instead; by ear with every line's clip, the question on a line of one of the two. */
+/* (every word heard: a clip that a listener has taken out since is put back) */
+window.__tpVoiced = Object.assign({}, window.__tpVoiced, ...lost.map((w) => ({ ['w:' + w]: 1 })));
 const s6 = C.session('g2u06c'), at6 = C.sessions('g2').findIndex((x) => x.id === s6.id);
 const nightOf = {};
 C.units('g2').forEach((u) => (u.nights || []).forEach((n, i) => (n.words || []).forEach((w) => { if (u.n === 6) nightOf[w.pic || w.gn] = i + 1; })));

@@ -13,22 +13,35 @@
      name go. The app waits for it (start), four seconds at most; but the browser asks for the page's own scripts as it
      reads this, so these are taken hold of first, in one step, before any answer can come. */
   window.__tpAside = (function () {
-    var sw = navigator.serviceWorker, KEPT = 'mborevi-rape-1', ASIDE = 'mborevi-rape-0';
+    var sw = navigator.serviceWorker, KEPT = 'mborevi-rape-1', ASIDE = 'mborevi-rape-0', SPARE = 1 << 20;
     if (!sw || !sw.controller || !window.caches || !window.Promise) return null;
     var loose = { ignoreSearch: true, ignoreVary: true };
     var at = function (path) { return new URL(path, location.href).href; };
     var held = ['runtime/vendor/react.production.min.js', 'runtime/vendor/react-dom.production.min.js', 'runtime/dc.js'].map(function (path) {
       return caches.match(at(path), loose).catch(function () {}).then(function (res) { return { url: at(path), res: res }; });
     });
-    /* each file of one name that the other has no copy of */
+    /* each file of one name that the other has no copy of; and how many files could not be written, in all */
+    var left = 0, not = function () { left++; };
     var fill = function (from, to) {
       return from.keys().then(function (reqs) {
         return Promise.all(reqs.map(function (r) {
           return to.match(r, loose).then(function (hit) {
             return hit ? null : from.match(r, { ignoreVary: true }).then(function (res) { if (res) return to.put(r, res); });
-          }).catch(function () {});
+          }).catch(not);
         }));
       });
+    };
+    /* all of them, with a megabyte to spare for what is new, or none: on a phone with little room left, the copies set
+       aside would be what keeps the new ones from being written. (Each is let go of by itself: a name let go of keeps
+       its room for as long as this page has it open) */
+    var spare = function (c) {
+      var room = at('sw-room');
+      return (left ? Promise.reject() : c.put(room, new Response(new ArrayBuffer(SPARE)))).then(function () { return c.delete(room); });
+    };
+    var none = function (c) {
+      return c.keys().then(function (reqs) {
+        return Promise.all(reqs.map(function (r) { return c.delete(r, { ignoreVary: true }).catch(function () {}); }));
+      }).then(function () { return caches.delete(ASIDE); });
     };
     var work = caches.match(at('sw-2')).then(function (mark) {
       if (mark) return;
@@ -36,8 +49,16 @@
         return Promise.all([caches.open(KEPT), caches.open(ASIDE)]).then(function (c) {
           if (had) return fill(c[1], c[0]);
           return Promise.all(held.map(function (p) {
-            return p.then(function (h) { return h.res ? c[1].put(h.url, h.res) : null; }).catch(function () {});
-          })).then(function () { return fill(c[0], c[1]); });
+            return p.then(function (h) { return h.res ? c[1].put(h.url, h.res.clone()) : null; }).catch(not);
+          })).then(function () { return fill(c[0], c[1]); }).then(function () { return spare(c[1]); }).catch(function () {
+            return none(c[1]).then(function () {
+              return Promise.all(held.map(function (p) {
+                return p.then(function (h) {
+                  return c[0].match(h.url, loose).then(function (hit) { return hit || !h.res ? null : c[0].put(h.url, h.res); });
+                }).catch(function () {});
+              }));
+            });
+          });
         });
       });
     }).catch(function () {});

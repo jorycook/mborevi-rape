@@ -141,7 +141,7 @@ const ALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ'
   ['mitã', 'maitei'], ['mitã', "neko'ẽ"], ['mitã', "ndeka'aru"], ['mitã', 'tandepyhare'], ['mitã', 'ikatu-ike'], ['mitã', 'irũ'],
   ["neko'ẽ", "ko'ẽ", 'kuarahy'], ["ndeka'aru", "ka'aru", 'kuarahy'], ['tandepyhare', 'pyhare', 'jasy'], ["neko'ẽ", 'tupa'], ['tandepyhare', 'tupa'],
   ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
-  ['porandu', 'nde-réra'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi']];
+  ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi'], ['óga', 'tapỹi'], ['c-hovy', 'y']];
 ALIKE.forEach((grp) => grp.forEach((a) => grp.forEach((b) => {
   if (a < b && !C.LOOKALIKE.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0)) problems.push('C.LOOKALIKE no longer keeps «' + a + '» and «' + b + '» apart');
 })));
@@ -170,6 +170,58 @@ BOTH.forEach(([a, b]) => { if ((C.CONTRAST || {})[a] !== b || C.CONTRAST[b] !== 
 Object.keys(C.CONTRAST || {}).forEach((k) => {
   if (C.CONTRAST[C.CONTRAST[k]] && !BOTH.some((q) => q.indexOf(k) >= 0)) problems.push('C.CONTRAST gives the wish «' + C.CONTRAST[k] + '» its request in turn');
 });
+/* what else shows the thing asked: the word by its picture, then the pictures that are never a wrong answer to it
+   (C.SHOWS; written here too, so that none is dropped). One way: the star stays a fair wrong picture for «pyhare» */
+const SHOWS = { mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'tandepyhare', 'n1', 'n2', 'n3', 'n4', 'n5'], arai: ['ama'], 'óga': ["mbo'ehao"],
+  po: ['iporã'], 'mitã': ['akã'], 'irũ': ['porandu'], mborevi: ['réra'], sy: ['tereguahẽ'], 'okẽ': ['tereguahẽ', 'ikatu-ike'], 'havõ': ['jepohei'],
+  "ñe'ẽ": ['porandu', 'réra', 'aguyje'], y: ['ikatu-y'], karu: ['ikatu-karu'], haiha: ['ikatu-haiha'], pelota: ['ikatu-nembosarai'],
+  "c-sa'yju": ['kuarahy', 'chipa', 'narã'], 'c-morotĩ': ['vaka'] };
+Object.keys(SHOWS).forEach((a) => SHOWS[a].forEach((p) => { if (!C.shows(a, p)) problems.push('«' + p + '» shows «' + a + '» too, and may be dealt as a wrong picture for it (C.SHOWS)'); }));
+Object.keys(C.SHOWS).forEach((a) => [a].concat(C.SHOWS[a]).forEach((p) => { if (!window.__tpPics[p]) problems.push('C.SHOWS names «' + p + '», which is no picture'); }));
+/* a colour's word is right beside every picture that is half of that colour or more: how much of each picture of a
+   grade that asks a colour is of it (its filled shapes, looked at every 2.5 units; green is «hovy» too) */
+{
+  const PATH = require('../tools/art/paths.js');
+  const hsv = (c) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255), top = Math.max(r, g, b), d = top - Math.min(r, g, b);
+    return [!d ? 0 : 60 * (top === r ? ((g - b) / d + 6) % 6 : top === g ? (b - r) / d + 2 : (r - g) / d + 4), top ? d / top : 0, top];
+  };
+  const COLOURS = { 'c-pytã': (h, s, v) => s > 0.5 && v > 0.6 && (h >= 340 || h <= 16), "c-sa'yju": (h, s, v) => s > 0.35 && v > 0.75 && h >= 36 && h <= 62,
+    'c-hovy': (h, s, v) => s > 0.25 && v > 0.3 && h > 62 && h <= 260, 'c-morotĩ': (h, s, v) => s < 0.13 && v > 0.92, 'c-hũ': (h, s, v) => v < 0.3 };
+  const share = (key, of) => {
+    const q = window.__tpPics[key];
+    const layers = q.f.filter((l) => l.d && /^#/.test(l.fill)).map((l) => [l.d, l.fill, q.evenodd]).concat(q.white ? [[q.white, '#FFFFFF']] : [], q.ink ? [[q.ink, '#2A1B3D']] : [])
+      .map(([d, fill, evenodd]) => ({ polys: PATH.parse(d).map((s) => PATH.points(s, 3)), evenodd: !!evenodd, is: of(...hsv(fill)) })).reverse();
+    let all = 0, mine = 0;
+    for (let y = 1; y < 100; y += 2.5) for (let x = 1; x < 100; x += 2.5) { const top = layers.find((l) => PATH.inside(l.polys, x, y, l.evenodd)); if (top) { all++; if (top.is) mine++; } }
+    return mine / all;
+  };
+  let found = 0;
+  C.ORDER().forEach((g) => {
+    const keys = [...new Set([].concat(...C.units(g).map((u) => [].concat(...(u.nights || []).map((nt) => nt.words || [])))).map((w) => w.pic || w.gn))];
+    Object.keys(COLOURS).filter((c) => keys.indexOf(c) >= 0).forEach((c) => {
+      if (share(c, COLOURS[c]) < 0.8) problems.push('the splash of «' + c + '» is not of its own colour, as the test measures it');
+      keys.filter((k) => !/^c-/.test(k) && share(k, COLOURS[c]) >= 0.5).forEach((k) => { found++; if (!C.shows(c, k) && !C.alike(c, k)) problems.push(g + ': half of the picture «' + k + '» or more is of the colour of «' + c + '», and it may be dealt as a wrong picture for it (C.SHOWS)'); });
+    });
+  });
+  if (found < 20) problems.push('only ' + found + ' pictures found of a colour asked in their grade: the measure finds too little');
+}
+/* every word as the games ask it (its night's round, the unit's big star, his word for another picture in «Ehendu
+   porã»): no wrong picture shows what is asked, and there are three to choose from at least */
+C.ORDER().forEach((g) => C.units(g).forEach((u) => (u.nights || []).forEach((nt, k) => (nt.words || []).forEach((w0) => {
+  const w = C.word(w0), others = new Set();
+  [k + 1, 0].forEach((night) => ['', 'a', 'b', 'c', 'd', 'e'].forEach((salt) => {
+    C.distractors(w, g, u.n, 3, g + u.n + w.gn + salt, night, { contrast: true }).forEach((o) => {
+      others.add(o.picKey);
+      if (C.shows(w.picKey, o.picKey)) problems.push(g + ' unit ' + u.n + ': «' + o.picKey + '» is dealt as a wrong picture for «' + w.gn + '», which it shows too');
+    });
+    C.distractors(w, g, u.n, 3, g + u.n + w.gn + salt, night, { said: true }).forEach((o) => {
+      if (C.shows(o.picKey, w.picKey)) problems.push(g + ' unit ' + u.n + ': «' + o.gn + '» is said of the picture «' + w.picKey + '» as wrong, which shows it too');
+    });
+  }));
+  if (others.size < 3) problems.push(g + ' unit ' + u.n + ': only ' + others.size + ' wrong pictures for «' + w.gn + '»');
+}))));
+if (!['', 'a', 'b', 'c', 'd', 'e', 'f', 'g'].some((salt) => C.distractors(C.word(C.session('preu06n2').data.words.find((x) => x.pic === 'pyhare')), 'pre', 6, 2, salt, 0).some((o) => o.picKey === 'mbyja'))) problems.push('the star is no longer a wrong picture for «pyhare»: C.SHOWS goes one way only');
 C.ORDER().forEach((g) => C.units(g).forEach((u) => {
   const met = (n) => C.units(g).filter((x) => x.n < u.n).concat([u]).reduce((a, x) => a.concat(...(x.nights || []).filter((nt, k) => x.n < u.n || k < n).map((nt) => nt.words || [])), []);
   (u.nights || []).forEach((nt, k) => (nt.words || []).forEach((w0) => {
@@ -373,12 +425,12 @@ nights.forEach((s) => {
   Object.keys(STORE).forEach((k) => delete STORE[k]);
 }
 
-/* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6), of the instructions and of the tales
-   (3.º grado units 1 and 2): each has its screen and its ability (the rhyme game and what a task needs, modes of Pick,
-   listen, as do the house at night, the recipe in order, a mode of Order, and who, where and when; the tongue twister
-   and the song, modes of Say, speak, and so does the story a child makes, which is told aloud: nobody writes in it; the
-   sentence, a mode of Build, writes; a tale is read), its screen's back button leads to tonight's games, and a record
-   keeps them as it keeps every game it knows ---------- */
+/* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6), of the instructions and of the
+   tales (3.º grado units 1 and 2): each has its screen and its ability (the rhyme game and what a task needs, modes
+   of Pick, listen, as do the house at night, the recipe in order, a mode of Order, and who, where and when; the
+   tongue twister and the song, modes of Say, speak, and so does the story a child makes, which is told aloud: nobody
+   writes in it; the sentence, a mode of Build, writes; a tale is read), its screen's back button leads to tonight's
+   games, and a record keeps them as it keeps every game it knows ---------- */
 {
   const want = { rhyme: ['Pick', 'ahendu'], twister: ['Say', "añe'ẽ"], song: ['Say', "añe'ẽ"],
     use: ['Pick', 'ahendu'], house: ['House', 'ahendu'], steps: ['Order', 'ahendu'], sentence: ['Build', 'ahai'],
@@ -532,7 +584,8 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   if (at < 0 || at !== words.findIndex((w) => w.gn === 'Aguereko poteĩ ary') + 1 || card.pic !== "mbo'esyry-1" || card.syl) problems.push('1.º grado «Che réra»: the grade card is not right after the age, with its picture: ' + words.map((w) => w.gn).join(' | '));
   const q = say[say.length - 2] || {}, a = say[say.length - 1] || {};
   if (q.gn !== "Mba'e mbo'esyrýpepa reime?" || q.who !== 'mborevi' || a.gn !== "Aime mbo'esyry peteĩhápe." || a.who) problems.push('1.º grado «Che réra»: the dialogue does not end with the grade question and its answer: ' + say.map((l) => l.gn).join(' | '));
-  if (C.fold(a.gn || '') !== C.fold(card.gn || '') || !C.voiced(card) || !C.voiced(q)) problems.push('1.º grado «Che réra»: the grade card, its question and its answer cannot all be heard (one clip for the card and the answer)');
+  const { out } = require('./records.js'), heard = (w) => C.voiced(w) || out(w);
+  if (C.fold(a.gn || '') !== C.fold(card.gn || '') || !heard(card) || !heard(q)) problems.push('1.º grado «Che réra»: the grade card, its question and its answer cannot all be heard (one clip for the card and the answer)');
 }
 
 /* ---------- the big star's review words: from the grade's earlier units that are lit, by ear only those heard ---------- */

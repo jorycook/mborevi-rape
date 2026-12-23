@@ -244,7 +244,7 @@ const items = [];
 C.shuffle(pool, s.id + 'yesno' + salt).slice(0, 3).forEach((w0, k) => {
 const w = C.word(w0);
 items.push({ word: w, said: w, right: true, k });
-const other = C.distractors(w, s.grade, s.unit, 1, s.id + 'yesno' + k + salt, s.night, { voiced: heard })[0];
+const other = C.distractors(w, s.grade, s.unit, 1, s.id + 'yesno' + k + salt, s.night, { voiced: heard, said: true })[0];
 if (other) items.push({ word: w, said: other, right: false, k });
 });
 const all = orders(items);
@@ -311,6 +311,8 @@ const st = this.state;
 const r = st.r;
 const round = this.plan()[r];
 if (!round || st.right || st.finished) return;
+/* (nor does a finger that goes on from the round before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 if (!st.heard) { this.speak(r); return; }
 if (this.missed && this.missed.k === k && this.missed.r === r && Math.abs(Date.now() - this.missed.at) < 450) return;
 this.missed = null;
@@ -368,7 +370,8 @@ const blank = C.word({ gn: '', es: '', pic: '' });
 const round = rounds[r] || { word: blank, said: blank, right: true, k: 0 };
 const word = round.word;
 const finished = st.finished || n === 0;
-const again = !!(s && ((app.done || {})[s.id] || {}).yesno);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).yesno);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* word data can end in its own ? ! or …: no second stop after it */
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');

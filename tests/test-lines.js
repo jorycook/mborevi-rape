@@ -13,6 +13,7 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
 global.window = global; global.document = { addEventListener() {}, removeEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
 const fs = require('fs');
+const { out } = require('./records.js'); /* whether a listener has taken a word's clip out since */
 const C = window.tpCourse, S = window.tpSound;
 global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
 const text = (name) => fs.readFileSync('project/' + name + '.dc.html', 'utf8');
@@ -118,7 +119,7 @@ asks.forEach(({ g, s, w }) => {
     for (let k = 0; k < v.options.length && !c.state.right && !c.state.finished; k++) { c.v().options[k].pick(); run(50); }
     run(4000);
   }
-  check(s.id + ' «' + w.gn + '»: asked in the picking game', seen > 0);
+  if (!out(w)) check(s.id + ' «' + w.gn + '»: asked in the picking game', seen > 0);
 });
 
 check('some requests are picked beside the thing', beside >= 6, beside);
@@ -134,7 +135,8 @@ check('the story\'s picture', /<div onClick="\{\{ tapScene \}\}"[^>]*width: 358p
   const m = mount('Meet', 'g1', 'L2', 'g1u03n1', 'meet'); said = []; m.v().listen();
   check('…says its word', said.join() === 'w:che sy', said.join());
   const b = mount('Build', 'g1', 'L1', 'g1u03n3', 'build'); said = []; b.v().listen();
-  check('…says the word to build', said.length === 1 && /^w:(oga|óga|tupa|apyka)$/.test(said[0]), said.join());
+  const word = b.v().word.gn;
+  check('…says the word to build', /^(óga|tupa|apyka)$/.test(word) && said.join() === (out(word) ? '' : 'w:' + C.fold(word)), [word, said.join()]);
   const st = nights.find(({ s }) => s.data.story), t = mount('Story', st.g, 'L2', st.id, 'story'); said = []; t.v().tapScene();
   check('…reads its page', said.join() === 's:' + st.s.data.story + ':1', said.join());
 }
@@ -143,6 +145,8 @@ check('the story\'s picture', /<div onClick="\{\{ tapScene \}\}"[^>]*width: 358p
 for (const track of TRACKS) {
   const c = mount('Letters', 'g1', track, 'g1u02n1', 'letters');
   let v = c.v();
+  /* (a listener has taken the clip of one of their words out: they are then for looking, as on the other nights) */
+  if (C.session('g1u02n1').data.words.some(out)) { check(track + ': with a vowel nobody hears, the six above are no keys', !v.keyStrip && v.plainStrip, [v.keyStrip, v.plainStrip].join()); continue; }
   check(track + ': the six vowels above are keys', v.keyStrip && !v.plainStrip && v.strip.map((x) => x.t).join('') === 'aeiouy', v.strip.map((x) => x.t).join(''));
   check(track + ': the line under them says so', /Tocá una/.test(v.rule.a), v.rule.a);
   const BASE = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ý: 'y' };

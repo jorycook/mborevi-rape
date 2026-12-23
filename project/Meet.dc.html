@@ -386,7 +386,8 @@ if (i + 1 < total) this.setState({ i: i + 1, said: false, voiced: false, row: -1
 else this.setState({ finished: true, said: false, voiced: false, row: -1 });
 };
 const len = C.chars(w.gn).length;
-const again = !!(s && ((app.done || {})[s.id] || {}).meet);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).meet);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* a word playing: the speaker's bars move (still under reduced motion) and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;

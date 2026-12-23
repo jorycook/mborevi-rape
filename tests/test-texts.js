@@ -9,19 +9,19 @@
    a couplet's lines within one, at most three pickups before a stress, the child's lines with their cloze on the rhyme
    word); the tongue twister (two lines, the second the first's words in another order, 4 to 6 words, 10 to 14
    syllables, at least three words in mb with three vowels after it, at most one puso, groups of five syllables at most,
-   34 characters at most; its alternate lines too); the song (four lines, the second and the fourth the same, three
-   stresses each with three pickups at most, 6 to 8 syllables, mbyja in every line, a greeting the app teaches in the
-   first and the third). The rhymes and the rhyme bank end the same (tpCourse.rhymeTail) and their words have pictures,
-   clips, and the glosses where the app teaches them; the big star's questions about a line, and those that go with the
-   alternate lines, have pictures and no look-alikes. 2.º grado's unit 6 and its games' strings are the settled ones,
-   string for string (docs/g2-unit6-check.json, «final»). Then the engine: tpCourse.textParts on every line;
-   tpCourse.beats (every stressed syllable on a beat, no other syllable on one, the lights one after the other, the
-   count-in, the held and rest beats, the run's length, a song line four beats); tpCourse.tempo (its floors, its
-   factors: Guarani at home ends faster than the voice, Guarani as a second language as fast); the rhyme game's rounds
-   and wrong cards over many plays (every rule), the big star's rhyme question and line questions; tpCourse.listenSeq on
-   a sound stub (order, gaps, a written slot with the voice off or no clip, the wait for a clip on its way, stop and
-   cancel); the games of the unit, and gamesFor's fallbacks; tpCourse.sampleOf; tpCourse.gradeReady. Fails (exit code 1)
-   on any problem. */
+   34 characters at most; its alternate lines too); the song (four lines of three stresses with mbyja in each; the
+   second and the fourth, the refrain, the same, 6 to 8 syllables with three pickups at most; the first and the third a
+   greeting the app teaches, said and never on the beat, 6 to 10 syllables). The rhymes and the rhyme bank end the
+   same (tpCourse.rhymeTail) and their words have pictures, clips, and the glosses where the app teaches them; the big
+   star's questions about a line, and those that go with the alternate lines, have pictures and no look-alikes. 2.º
+   grado's unit 6 and its games' strings are the settled ones, string for string (docs/g2-unit6-check.json, «final»).
+   Then the engine: tpCourse.textParts on every line; tpCourse.beats (every stressed syllable on a beat, no other
+   syllable on one, the lights one after the other, the count-in, the held and rest beats, the run's length, the
+   song's refrain four beats); tpCourse.tempo (its floors, its factors: Guarani at home ends faster than the voice,
+   Guarani as a second language as fast); the rhyme game's rounds and wrong cards over many plays (every rule), the
+   big star's rhyme question and line questions; tpCourse.listenSeq on a sound stub (order, gaps, a written slot with
+   the voice off or no clip, the wait for a clip on its way, stop and cancel); the games of the unit, and gamesFor's
+   fallbacks; tpCourse.sampleOf; tpCourse.gradeReady. Fails (exit code 1) on any problem. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -31,6 +31,8 @@ const bad = (what) => { if (problems.length < 300) problems.push(what); };
 const PICS = window.__tpPics;
 const INDEX = window.__tpVoiced;
 const pictured = (key) => !!PICS[key];
+/* a word whose clip a listener has taken out since («Suena mal»: records.js) */
+const { out: OUT, lost: LOST } = require('./records.js');
 
 /* ---------- the texts of the lessons ---------- */
 const nights = [].concat(...C.ORDER().map((g) => C.sessions(g))).filter((s) => s.kind === 'night' && s.ready && C.textOf(s));
@@ -157,9 +159,9 @@ nights.forEach((s) => {
   } else if (t.kind === 'song') {
     if (t.lines.length !== 4) bad(where + ': ' + t.lines.length + ' lines, not 4');
     if (JSON.stringify(t.lines[1]) !== JSON.stringify(t.lines[3])) bad(where + ': lines 2 and 4 (the refrain) differ');
-    /* the greetings (Mborevi'i's lines) are never on the beat: the voice says them, and then the child, as greetings are
-       said, so they keep no measure but their three stresses, and are as long as the longest of them (10 syllables); the
-       refrain is on the beat, and keeps it */
+    /* the greetings (Mborevi'i's lines) are never on the beat: the voice says them, and then the child, as greetings
+       are said, so they keep no measure but their three stresses, and are as long as the longest of them (10
+       syllables); the refrain is on the beat, and keeps it */
     const GREETINGS = ['maitei', 'tandepyhare porãite', "mba'éichapa neko'ẽ", "mba'éichapa ndeka'aru", 'jajotopáta'];
     GREETINGS.forEach((g) => { if (!cards[g]) bad('the greeting «' + g + '» is no card of the app'); });
     parts.forEach((P, i) => {
@@ -184,7 +186,7 @@ nights.forEach((s) => {
     if (a.picKey === b.picKey || C.alike(a.picKey, b.picKey)) bad(at + ': the same picture, or two that look alike');
     [a, b].forEach((w) => {
       if (!pictured(w.picKey)) bad(at + ': «' + w.gn + '» has no picture');
-      if (!C.voiced(w)) bad(at + ': «' + w.gn + '» has no clip (the rhyme game names its cards)');
+      if (!C.voiced(w) && !OUT(w)) bad(at + ': «' + w.gn + '» has no clip (the rhyme game names its cards)');
       if (/\s/.test(C.fold(w.gn))) bad(at + ': «' + w.gn + '» is not one word');
     });
   });
@@ -437,6 +439,10 @@ function checkRun(lines, opts, where) {
   S.ms = was;
 }
 
+/* from here on the rules of the games and of the big star's questions, tried with every word heard: a clip that a
+   listener has taken out since is put back (what gives way when a word has none is tried below, with clips held) */
+window.__tpVoiced = Object.assign({}, INDEX, ...LOST.map((w) => ({ ['w:' + w]: 1 })));
+
 /* ---------- the rhyme game: its rounds and its wrong cards, over many plays ---------- */
 const s1 = C.session('g2u06n1');
 const met = (s) => {
@@ -459,7 +465,10 @@ function checkFoils(cue, right, foils, n, s, ex, where) {
   /* the words met that begin like the right one come first */
   const pool = met(s).filter((w) => !/\s/.test(C.fold(w.gn)) && !w.scene && pictured(w.picKey) && C.voiced(w) && C.lastVowel(w) !== C.lastVowel(cue)
     && keys.slice(0, 2).every((k) => k !== w.picKey && !C.alike(k, w.picKey)) && !(ex && ex[w.picKey]) && C.onset(w) === C.onset(right));
-  const same = new Set(pool.map((w) => w.picKey)).size;
+  /* (as many as can stand together: two of them may look alike, the drop of water and the splash of blue) */
+  const begin = [...new Set(pool.map((w) => w.picKey))];
+  const together = (left, kept) => left.reduce((most, k, i) => Math.max(most, kept.some((q) => C.alike(q, k)) ? 0 : together(left.slice(i + 1), kept.concat(k))), kept.length);
+  const same = together(begin, []);
   const got = foils.filter((f) => C.onset(f) === C.onset(right)).length;
   if (got < Math.min(n, same)) bad(where + ': ' + got + ' wrong cards begin like «' + right.gn + '» (' + C.onset(right) + '), though ' + same + ' words met do');
 }

@@ -321,7 +321,8 @@ async function visit(profile, site, plan_, opts) {
       const opts2 = p.locator('#frame [role="button"], #frame button').filter({ hasNotText: /Ehendu|Cerrar/ });
       const n = await opts2.count();
       if (n) await opts2.nth(i % n).click({ timeout: 3000 }).catch(() => {});
-      await wait(450);
+      /* (a finger that never rests answers no question but the first: tpCourse.hasty) */
+      await wait(750);
     }
     await usable(null, 'the big star');
     if (!(await tap('link', /Encender la estrella/))) throw new Error('the big star did not come to its end');

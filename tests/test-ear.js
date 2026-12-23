@@ -28,6 +28,7 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
 const fs = require('fs');
+const { lost } = require('./records.js'); /* the words whose clip a listener has taken out since */
 const C = window.tpCourse;
 global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
 const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; global.clearTimeout = () => {};
@@ -361,6 +362,23 @@ for (const g of C.ORDER()) {
       }
     });
   }
+}
+
+/* «Ehendu porã» on every night with a picture that shows another word too (the night, for the star; the rain, for the
+   cloud): he never says that word of it, to be told «no». Today's path gives the game to none of these nights: it is
+   there only for a phone that kept it from before */
+{
+  const twice = new Set([].concat(...Object.values(C.SHOWS))), nights = C.ORDER().flatMap((g) => C.sessions(g)).filter((s) => s.kind === 'night' && s.ready && s.data.words.some((w) => twice.has(w.pic || w.gn)));
+  let said = 0;
+  nights.forEach((s) => {
+    const at = C.sessions(s.grade).findIndex((x) => x.id === s.id), app = C.view(Object.assign(C.sample(s.grade, 'L2', at), { cur: s.id, game: 'yesno' }));
+    for (let k = 0; k < 30; k++) {
+      window.__tpSalt = 'twice' + k;
+      new B.YesNo({ app, act }).plan().filter((q) => !q.right).forEach((q) => { said++; if (C.shows(q.said.picKey, q.word.picKey)) bad(s, 'L2', 'yesno', 'says «' + q.said.gn + '» of the picture «' + q.word.picKey + '», which shows it too, and wants «no»'); });
+    }
+  });
+  window.__tpSalt = '';
+  if (nights.length < 10 || said < 500) problems.push('only ' + said + ' wrong words of ' + nights.length + ' nights with a picture that shows two were heard in the yes-or-no game');
 }
 
 /* Say's last fallback, which no night reaches with today's clips: on a grade's very first night (nothing met before),
@@ -704,6 +722,10 @@ let crossed = 0;
   Object.entries(JSON.parse(fs.readFileSync('tests/games-v1.json', 'utf8'))).forEach(([name, games]) => { const s = C.keptStep(name, 'night'); if (s) v1[C.keptName(s)] = games; });
   const has = (k) => !!window.__tpVoiced[k];
   const W = (gn) => 'w:' + C.fold(gn);
+  /* once every word has its clip there is nothing to cross out: then one night's words lose theirs for this check */
+  const nights = C.grades().flatMap((g) => C.sessions(g.code)).filter((s) => s.ready && s.kind === 'night');
+  const lent = nights.some((s) => (s.data.words || []).some((w) => !has(W(w.gn)))) ? [] : C.session('preu04n1').data.words.map((w) => W(w.gn));
+  lent.forEach((k) => { delete window.__tpVoiced[k]; });
   const SIN = /^Sin voz todavía\. Mostrar la palabra escrita: /;
   /* one board, round by round, card by card or page by page, as it deals them */
   const look = (game, s, track, app, kept) => {
@@ -823,6 +845,7 @@ let crossed = 0;
   });
   timers.length = 0;
   Object.assign(S, was);
+  lent.forEach((k) => { window.__tpVoiced[k] = 1; });
   if (!crossed) problems.push('no key without a clip met: the check found nothing to check');
 }
 
@@ -1059,7 +1082,8 @@ let foilRounds = 0;
       if (C.onset(r.cue) === C.onset(r.right)) {
         alikeRounds++;
         const any = C.rhymeFoils(r.cue, r.right, s, 99, 'all', null).some((f) => C.onset(f) === C.onset(r.right));
-        if (any && !foils.some((f) => C.onset(f) === C.onset(r.right))) bad(s, 'L2', 'rhyme', where + ': «' + r.cue.gn + '» and «' + r.right.gn + '» begin alike and no wrong card does (' + foils.map((f) => f.gn).join(', ') + '): the first letter finds the answer');
+        /* (one less where a listener has taken the clip of such a word out: the deal cannot say it) */
+        if (any && !lost.some((gn) => C.onset({ gn }) === C.onset(r.right)) && !foils.some((f) => C.onset(f) === C.onset(r.right))) bad(s, 'L2', 'rhyme', where + ': «' + r.cue.gn + '» and «' + r.right.gn + '» begin alike and no wrong card does (' + foils.map((f) => f.gn).join(', ') + '): the first letter finds the answer');
       }
       asked[C.fold(r.cue.gn)] = 1;
       asked[C.fold(r.right.gn)] = 1;

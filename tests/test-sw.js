@@ -9,8 +9,9 @@
    - whatever breaks a visit off (a full phone, a browser closed after any step of the writing, an answer that ends in
      the middle), every file keeps a copy: the app still opens without a connection;
    - what is not a file of the site's own is left alone, and the copies kept under an earlier name come along, on a
-     full phone or in a browser closed halfway too; then the worker's mark is there, and not before (while it is not,
-     the page sets the copies aside: tools/render/site-checks.js, 66).
+     phone with room for one file more, a full one (which answers meanwhile from where they are) or in a browser closed
+     halfway too; then the worker's mark is there, and not before (while it is not, the page sets the copies aside:
+     tools/render/site-checks.js, 66 and 77).
    Fails (exit code 1) on any problem. Usage: node tests/test-sw.js */
 const fs = require('fs');
 const path = require('path');
@@ -26,11 +27,12 @@ const settle = async () => { for (let k = 0; k < 40; k++) await new Promise((r) 
 const address = (r) => (typeof r === 'string' ? new URL(r, SITE).href : r.url).split('#')[0];
 const bare = (u) => u.split('?')[0];
 
-/* a phone: its caches (kept between visits), and how the next writes go: full (or with room for so many letters only),
-   or killed after so many steps */
+/* a phone: its caches (kept between visits), and how the next writes go: full (or with room for so many letters a file
+   only), with room for so many letters in all, or killed after so many steps */
 const phone = () => {
   const store = {};
-  const P = { store, full: false, steps: Infinity, killed: false };
+  const P = { store, full: false, room: Infinity, steps: Infinity, killed: false };
+  P.used = () => Object.values(store).flat().reduce((n, x) => n + x.text.length, 0);
   const step = async () => { await null; if (P.killed) return new Promise(() => {}); if (P.steps-- <= 0) { P.killed = true; return new Promise(() => {}); } };
   const cache = (name) => {
     const list = () => store[name] || (store[name] = []);
@@ -41,7 +43,7 @@ const phone = () => {
       async put(r, res) {
         const text = await res.text();
         await step();
-        if (P.full === true || (P.full && text.length > P.full)) throw new Error('QuotaExceededError');
+        if (P.full === true || (P.full && text.length > P.full) || P.used() + text.length > P.room) throw new Error('QuotaExceededError');
         const url = address(r), x = { url, text, headers: { 'content-type': 'text/plain' } }, at = list().findIndex((y) => y.url === url);
         if (at >= 0) list()[at] = x; else list().push(x);
       },
@@ -242,11 +244,22 @@ const ALL = FILES.map(bare).sort();
     same('a worker that has not been in charge has left no mark', P.marked(), false);
     await worker(P, down).fire('activate');
     same('what was set aside comes along, what is new stays, and the mark is there', now(P), WHOLE);
-    /* a full phone: nothing is let go, no mark; the next visit of the page, with room again, does it */
+    /* room for the longest of them, not for two: they come one at a time */
+    const R = await aside(), longest = Math.max(...R.store['mborevi-rape-0'].map((x) => x.text.length));
+    R.room = R.used() + longest;
+    await worker(R, down).fire('activate');
+    same('on a phone with room for one file more, all that was set aside comes along', now(R), WHOLE);
+    /* no room at all, not even once what this name has is let go of there: the rest stays, no mark, and without a
+       connection each file is answered from where it is; the next visit of the page, with room again, does it */
     const Q = await aside(), W = worker(Q, down);
     Q.full = 1;
     await W.fire('activate');
-    same('on a full phone what could not come along stays where it was, and there is no mark', [Object.keys(Q.store).sort(), (Q.store['mborevi-rape-0'] || []).length, Q.marked()], [['mborevi-rape-0', 'mborevi-rape-1'], FILES.length, false]);
+    same('on a full phone what could not come along stays where it was, and there is no mark', [Object.keys(Q.store).sort(), (Q.store['mborevi-rape-0'] || []).map((x) => x.url.slice(SITE.length)).sort(), Q.marked()],
+      [['mborevi-rape-0', 'mborevi-rape-1'], ['', 'index.html', 'project/tp-sound-g1.js'], false]);
+    const got = ['', 'index.html?a=1', 'runtime/dc.js', 'project/tp-course.js?v=3', 'project/tp-sound-g1.js?v=2'].map((f, i) => W.ask(f, i < 2 ? { mode: 'navigate' } : null));
+    await W.pass(10);
+    same('and without a connection the app opens, each file from the name that has it', got.map((g) => [g.text, g.mark]),
+      [['start one', true], ['start one', true], ['runtime/dc.js two', true], ['project/tp-course.js?v=2 two', true], ['project/tp-sound-g1.js one', true]]);
     Q.full = false;
     await W.fire('message', { data: { keep: ['runtime/dc.js'] } });
     await W.pass(10);

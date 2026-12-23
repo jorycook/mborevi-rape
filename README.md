@@ -122,10 +122,14 @@ another once it was built (`docs/g3-unit2-check.json`).
     comes ([Without a connection](#without-a-connection)).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
-  answer is one miss, and nothing is lost. The other pictures are words the child has met (tonight's first), and never
-  two drawings that look alike. In 2.º grado's «Aikotevẽ» a request for permission is asked beside the same thing
-  wished, the difference that unit teaches: «Ikatúpa hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop of
-  water); in 1.º grado it is asked beside the thing alone (the door, the chair).
+  answer is one miss, and nothing is lost. A tap is no answer yet in the first 0.6 seconds of a question, nor when the
+  finger goes on from the question before without a rest of 0.6 seconds (`C.hasty`): a child who taps the right card
+  again and again for joy does not answer the next one by it. The other pictures are words the child has met (tonight's
+  first), never two drawings that look alike (`C.LOOKALIKE`), and never one the word would be right for too (`C.SHOWS`:
+  the night, which has stars in it, for «mbyja»; the moon, the maize or the fish for «sa'yju»). In 2.º grado's
+  «Aikotevẽ» a request for permission is asked beside the same thing wished, the difference that unit teaches: «Ikatúpa
+  hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop of water); in 1.º grado it is asked beside the thing
+  alone (the door, the chair).
 - **Help comes by itself.** A child who touches nothing for 8 s hears the question again and what there is to touch
   bounces, once more 8 s later, and then no more, so that a phone left on a table falls silent (`C.idle`). A clip that
   plays, any touch and a page put aside start the wait anew; after a tap that no finger made (a keyboard, a screen
@@ -504,8 +508,21 @@ in play. `sw.js`, a service worker, does it:
   connection. This `sw.js` writes the new copy first; the visit that brings it, still in the earlier worker's charge, is
   guarded by `index.html`: at its very top, while the mark this worker leaves (`sw-2`) is not among the copies, it sets
   them aside under a second name before the app asks for anything, and a start that finds that name puts back what has
-  gone since. This worker then brings along what is missing, lets that name go and leaves its mark, so it happens once.
-  (It cannot help a visit that breaks off while the start page itself is coming.)
+  gone since. It sets aside all of them, with a megabyte still to spare for the new files, or none: on a phone with
+  little room left, those copies would be what keeps the new ones from being written. This worker then brings along what
+  is missing, one file at a time, each let go of under the second name once it is here; what a full phone has no room
+  for stays there and answers from there, and the next visit tries again. Once all have come, that name goes and the
+  mark is left, so it happens once (`test-sw.js`; parts 66 and 77 of `site-checks.js`). (It cannot help a visit that
+  breaks off while the start page itself is coming.)
+- **To withdraw a version,** put right, or put back, the file at fault alone: each file of the version before works
+  beside the new ones, as a phone's copy brings them anyway (`mix-check.js` tries every one). Leave `sw.js`,
+  `index.html`, `project/tp-course.js` and `project/tp-grades.js` as they are, unless the fault is theirs. Should every
+  file have to go back, nothing a child has won is erased, and all of it shows again once the newer version returns.
+  Until then (tried with the version before several children could share a phone): a night renamed since counts as not
+  played, three stars fewer, and its grade's path goes back to it; a child who began in Preescolar, which no longer asks
+  for the language of home, sees the first screen, as if nothing were kept; of several children only the first one's
+  path shows. And since the mark `sw-2` stays, the next deploy's first visit is not guarded as above: if it breaks off,
+  the app may not open without a connection until a visit ends well.
 - `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the
   first visit loaded before it was in charge, and again to each new worker that takes charge. A new `sw.js` whose
   copies go under another name carries the earlier copies over before that name goes. Opened from the home screen,
@@ -710,26 +727,28 @@ directly or through another board: a board added to the app must be added there 
 game's cards draw the story's scenes as `Story.dc.html` does (`Order.dc.html` repeats that art, smaller): the same
 scenes, drawing, stars and Milky Way. And that `index.html`'s two descriptions (search results, a shared link) say what
 can be played as the lessons have it (each grade written in full by name, a grade written in part as «parte de» it, no
-count of units), that no screen calls the app «código abierto» while the repository has no licence, and that every page
-says it is UTF-8 within its first 1024 bytes. It also holds three things settled for 2.º grado's unit 6: the grown-ups'
-screen's line on the songs and tongue twisters, word for word (the synthetic voice neither sings nor keeps the beat; it
-says the text while the app marks the beat, and a grown-up says it too, with the child); the rhyme game's end card,
-whose line is drawn at 15 px; and each board whose header has a line under its title: the keyboard's ring goes round
-both (`data-ring="head"`), and its rule must lift the header above what is drawn after it and let taps through while the
-ring shows (z-index 2, pointer-events none). Every screen of the app has one heading, its title, where the focus goes as
-the screen opens. On the site App's rule and Main's both apply, so `overflow.js --heads`, which looks at the ring as
-drawn, would not see the rule gone from one of them. The share picture's chips (`tools/render/site-images.js`) must name
-what can be played by the descriptions' rule («Parte de» a grade written in part). And it runs three boards' logic with
-a page's measures stood in for (a word's width at a size, the fonts' events, a ResizeObserver), as `overflow.js --words`
-and `--heads` see them drawn: the sky's sheet of units writes a unit's name whole (it wraps only at its spaces, and a
-word wider than its star draws the name smaller, half a pixel at a time from 13 px down to 12 px, never below; a word
-still wider at 12 px widens the name, up to 80 px), measured again as each font comes in; the path measures its header
-again as each font face comes in and when the header's box changes size, and its title again at the size it draws it at,
-a quarter pixel smaller at a time until its one line fits (never under 18 px) with at least 1 px to spare in the header,
-as a hinted font's line does not follow its size in proportion (held with stand-in rulers whose lines are 6, 4.6 or 12
-px wider than in proportion under 28 px, down to 19 or 18 px: one quarter pixel smaller, or three); the pairs game
-writes a word card's word whole (it wraps only at its spaces, at 26 px, or half a pixel smaller at a time until its
-widest word fits the card, never under 12 px), measured in the card's own font and again as each font comes in.
+count of units), that no screen calls the app «código abierto» while the repository has no licence, that every page says
+it is UTF-8 within its first 1024 bytes, and that every plain link and picture of a board leads to a file that is there,
+read from the board's own folder as the runtime reads it. It also holds three things settled for 2.º grado's unit 6: the
+grown-ups' screen's line on the songs and tongue twisters, word for word (the synthetic voice neither sings nor keeps
+the beat; it says the text while the app marks the beat, and a grown-up says it too, with the child); the rhyme game's
+end card, whose line is drawn at 15 px; and each board whose header has a line under its title: the keyboard's ring goes
+round both (`data-ring="head"`), and its rule must lift the header above what is drawn after it and let taps through
+while the ring shows (z-index 2, pointer-events none). Every screen of the app has one heading, its title, where the
+focus goes as the screen opens. On the site App's rule and Main's both apply, so `overflow.js --heads`, which looks at
+the ring as drawn, would not see the rule gone from one of them. The share picture's chips
+(`tools/render/site-images.js`) must name what can be played by the descriptions' rule («Parte de» a grade written in
+part). And it runs three boards' logic with a page's measures stood in for (a word's width at a size, the fonts' events,
+a ResizeObserver), as `overflow.js --words` and `--heads` see them drawn: the sky's sheet of units writes a unit's name
+whole (it wraps only at its spaces, and a word wider than its star draws the name smaller, half a pixel at a time from
+13 px down to 12 px, never below; a word still wider at 12 px widens the name, up to 80 px), measured again as each font
+comes in; the path measures its header again as each font face comes in and when the header's box changes size, and its
+title again at the size it draws it at, a quarter pixel smaller at a time until its one line fits (never under 18 px)
+with at least 1 px to spare in the header, as a hinted font's line does not follow its size in proportion (held with
+stand-in rulers whose lines are 6, 4.6 or 12 px wider than in proportion under 28 px, down to 19 or 18 px: one quarter
+pixel smaller, or three); the pairs game writes a word card's word whole (it wraps only at its spaces, at 26 px, or half
+a pixel smaller at a time until its widest word fits the card, never under 12 px), measured in the card's own font and
+again as each font comes in.
 
 ```bash
 node tests/test-mix.js
@@ -758,22 +777,23 @@ the older versions are skipped. An older engine lacks every name added since, so
 for those names are never reached; so it also runs this engine with one name deleted, for each name the boards check for
 (`sampleOf`, `listenSeq`, `textOf` and `taleOf` with the lessons after them and before them, the ten games of those
 three units, `rhymeQuestion`, `lineQuestion`, `TEXT_UI`, `textParts`, `rhymeRounds`, `gradeReady`, `usesOf`, `stepsOf`,
-`sentencesOf`, `housePlan`, `endingOf`, `asksOf`, `missedOf`, `told`, `idle`, `holds`, `newerKept`, `recallWords`,
-`longAgo`, `unpointed`, `PLAYERS`, `hears`, `lost`, `talesOf`, `makeOf`, `whOf`), each in a process of its own (these
-need no history). It draws the boards in the modes that reach that check, plays the big star and the rhyme game through
-where the check sits further in, and holds what each check falls back to against the whole engine: each board on its own
-draws its own sample; nothing is heard and the game goes on to its end; the unit shows as being written; the big star
-asks words; the first game has no text card; the speaking game plays its say game and says each line whole; the rhyme
-game and «Mba'épa reikotevẽ?» are the pick game, the recipe the story's order game, the sentence the word's building
-game; the house at night goes to its end card; Shine draws as before; a tale's night tells the story of the sky and
-orders it, and a tale's questions and the child's own tale go to their end cards; the big star, the pairs, the picking
-game, the games' status lines, their help and the grown-ups' gate are as they were before those names; nothing is said
-of a newer version's record; a voice file that failed is not told from one that is there; the board that asks who plays
-draws its cards without the question, and the App hears only of what is kept under the page's own key. With the history
-it also fails on a name a board reads that an older engine lacks, unless the boards check for it or read it only behind
-another (`textLines`, `tempo`, `TEMPO`, `beats` and `textHeard` behind `textOf`, `MAKE` and `madeTale` behind `makeOf`,
-`missedFirst` and `missedWords` behind `missedOf`, `RECALL` behind `recallWords`), and when the games the older engines
-lack are not those it goes without. The 57 runs go side by side (about 50 s of a processor's time in all).
+`sentencesOf`, `housePlan`, `endingOf`, `asksOf`, `missedOf`, `told`, `idle`, `firstTry`, `holds`, `hasty`, `newerKept`,
+`recallWords`, `recalls`, `longAgo`, `unpointed`, `PLAYERS`, `hears`, `lost`, `talesOf`, `makeOf`, `whOf`), each in a
+process of its own (these need no history). It draws the boards in the modes that reach that check, plays the big star
+and the rhyme game through where the check sits further in, and holds what each check falls back to against the whole
+engine: each board on its own draws its own sample; nothing is heard and the game goes on to its end; the unit shows as
+being written; the big star asks words; the first game has no text card; the speaking game plays its say game and says
+each line whole; the rhyme game and «Mba'épa reikotevẽ?» are the pick game, the recipe the story's order game, the
+sentence the word's building game; the house at night goes to its end card; Shine draws as before; a tale's night tells
+the story of the sky and orders it, and a tale's questions and the child's own tale go to their end cards; the big star,
+the pairs, the picking game, the games' status lines, their help and the grown-ups' gate are as they were before those
+names; nothing is said of a newer version's record; a voice file that failed is not told from one that is there; the
+board that asks who plays draws its cards without the question, and the App hears only of what is kept under the page's
+own key. With the history it also fails on a name a board reads that an older engine lacks, unless the boards check for
+it or read it only behind another (`textLines`, `tempo`, `TEMPO`, `beats` and `textHeard` behind `textOf`, `MAKE` and
+`madeTale` behind `makeOf`, `missedFirst` and `missedWords` behind `missedOf`, `RECALL` behind `recallWords`), and when
+the games the older engines lack are not those it goes without. The 58 runs go side by side (about 50 s of a processor's
+time in all).
 
 ```bash
 node tests/test-ignore.js
@@ -797,29 +817,30 @@ node tests/test-keyframes.js
 ```
 
 `test-keyframes.js` checks that every animation a board uses is defined in its own helmet (and App's), as in
-`tests/keyframes.css`. `test-engine.js` also checks the voice index against the clip files (and that a word in the
-sound files of two grades is one clip, on the listening page as the app plays it), the words of oral nights
-still without a voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and
-that no round puts look-alike pictures side by side (against a list of its own, so a group taken out of
-`C.LOOKALIKE` is caught), nor a scene beside a picture it shows (the dog beside the bed, and the dog), while no
-contrast a lesson teaches is kept apart (the open and the closed door), that a request for permission is asked
-beside the same thing wished (`C.CONTRAST`), and that the light, or the television, is asked with both its pictures
-there, on and off, whichever of the two is asked. It checks 1.º grado's order too: the alphabet unit second, nothing to
-read before it on any track, progress kept from before the move still on the same lessons,
-and the tapir walking past steps already done
-once the moved unit's big star lights; that BI builds words as often as L2; that how a night was played (by ear or
-reading) is kept with it and counted by it; that the letter game is never given by ear with fewer than two words
-heard; 2.º grado's letter nights (every word starts with one of the night's keys and every key starts a word; every
-wrong spelling is its word with a tilde or nasal mark changed; the rule's example is never a word of its night; the
-strings are NFC with the ASCII puso; each night is read, with its dialogue); 1.º grado's grade card, right after the
-age, and its question and answer; the big star's review words (also on a big star played again with every unit lit:
-only words of the units before it, never one the unit teaches too); «Mientras tanto» (the nearest grade below the
-child's own with nights left); a unit of another grade reopened from the sky (Back and «¡Vamos! A esta noche» lead back
-to the grade in play, which is the one kept); a word due while its voice file is still coming (kept written however
-long, then played); and the order game on the two story nights: after the story on every track, a listening game
+`tests/keyframes.css`. `test-engine.js` also checks the voice index against the clip files (and that a word in the sound
+files of two grades is one clip, on the listening page as the app plays it), the words of oral nights still without a
+voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and that no round
+puts look-alike pictures side by side (against a list of its own, so a group taken out of `C.LOOKALIKE` is caught), nor
+a scene beside a picture it shows (the dog beside the bed, and the dog), nor as a wrong picture one that shows what is
+asked too (`C.SHOWS`: against a list of its own, and by measuring the pictures: one of which half or more is of a colour
+is never a wrong picture for that colour's word), with three wrong ones left for every word, while no contrast a lesson
+teaches is kept apart (the open and the closed door), that a request for permission is asked beside the same thing
+wished, and the wish never beside its request (`C.CONTRAST`), and that the light, or the television, is asked with both
+its pictures there, on and off, whichever of the two is asked. It checks 1.º grado's order too: the alphabet unit
+second, nothing to read before it on any track, progress kept from before the move still on the same lessons, and the
+tapir walking past steps already done once the moved unit's big star lights; that BI builds words as often as L2; that
+how a night was played (by ear or reading) is kept with it and counted by it; that the letter game is never given by ear
+with fewer than two words heard; 2.º grado's letter nights (every word starts with one of the night's keys and every key
+starts a word; every wrong spelling is its word with a tilde or nasal mark changed; the rule's example is never a word
+of its night; the strings are NFC with the ASCII puso; each night is read, with its dialogue); 1.º grado's grade card,
+right after the age, and its question and answer; the big star's review words (also on a big star played again with
+every unit lit: only words of the units before it, never one the unit teaches too); «Mientras tanto» (the nearest grade
+below the child's own with nights left); a unit of another grade reopened from the sky (Back and «¡Vamos! A esta noche»
+lead back to the grade in play, which is the one kept); a word due while its voice file is still coming (kept written
+however long, then played); and the order game on the two story nights: after the story on every track, a listening game
 whatever the track, never on a night without a story, and a night half played before it came keeps its game and its
-story (a night played through stays done). And `tpCourse.sampleOf` opens a game only on a night that plays it on
-that track, and `runlogic.js` fails such a step, or one another board shows.
+story (a night played through stays done). And `tpCourse.sampleOf` opens a game only on a night that plays it on that
+track, and `runlogic.js` fails such a step, or one another board shows.
 
 ```bash
 node tests/test-ear.js
@@ -842,21 +863,22 @@ end card's star given once (by Back on it too), and none when the game is played
 what Mborevi'i says: his question once as the game opens, each page as its card goes in, and «Iporãite!» once a round is
 put together; with the voice off, each page written as its card goes in. It also plays the rounds that ask leave
 («Ikatúpa hay'u?», «Ikatúpa akaru?») as Pick, the big star and the catch game deal them, on every track: the same thing
-wished is always beside them, and YesNo never names it for them. A double tap on a wrong key of the building game, or on
-the wrong answer of ¿sí o no?, is one miss (the key that goes there rings only after a second), and the word built is
-praised with its meaning quoted. The letter game with the voice off: by ear, its speaker is crossed out and a tap writes
-the round's word in Mborevi'i's line; for a child who reads, it is not there. And on every night, track and game that
-can be opened there (also a game kept from before), with the voice on, no speaker looks live on a word or page that has
-no clip: the night's first game, the story and the catch game cross it out, labelled «Sin voz todavía», the others leave
-it out or never ask such a word by ear; on a slow line, one whose clip is still on its way keeps its speaker. Say's last
-fallback, the unit's words on a grade's very first night where nothing of tonight's can be heard, is tried with those
-clips taken out of the index, since no night reaches it with today's clips. With the voice off, the rhyme game opens
-each round asking to read («Emoñe'ẽ» · «Leé: ¿qué dice?»), not to listen. Over 1500 plays, its wrong cards beside a
-right word that begins with a vowel (apyka, aranduka, ype) begin with that vowel wherever the grade has such words left
-to deal; in a round whose word begins like the right one (apyka and aranduka, mbyja and mbarakaja) a wrong card begins
-so too wherever the grade has one, so that the first letter never finds the answer alone; no wrong card is a word an
-earlier round of the play asked or found, one picture shows under one name only (the glass is «y» or «Hay'use», never
-both), and in some plays a wrong card comes back in a later round, so that no more than that is set aside.
+wished is always beside them, and YesNo never names it for them, nor says of any picture a word it shows too and wants
+«no» (the star's word over the night). A double tap on a wrong key of the building game, or on the wrong answer of ¿sí o
+no?, is one miss (the key that goes there rings only after a second), and the word built is praised with its meaning
+quoted. The letter game with the voice off: by ear, its speaker is crossed out and a tap writes the round's word in
+Mborevi'i's line; for a child who reads, it is not there. And on every night, track and game that can be opened there
+(also a game kept from before), with the voice on, no speaker looks live on a word or page that has no clip: the night's
+first game, the story and the catch game cross it out, labelled «Sin voz todavía», the others leave it out or never ask
+such a word by ear; on a slow line, one whose clip is still on its way keeps its speaker. Say's last fallback, the
+unit's words on a grade's very first night where nothing of tonight's can be heard, is tried with those clips taken out
+of the index, since no night reaches it with today's clips. With the voice off, the rhyme game opens each round asking
+to read («Emoñe'ẽ» · «Leé: ¿qué dice?»), not to listen. Over 1500 plays, its wrong cards beside a right word that begins
+with a vowel (apyka, aranduka, ype) begin with that vowel wherever the grade has such words left to deal; in a round
+whose word begins like the right one (apyka and aranduka, mbyja and mbarakaja) a wrong card begins so too wherever the
+grade has one, so that the first letter never finds the answer alone; no wrong card is a word an earlier round of the
+play asked or found, one picture shows under one name only (the glass is «y» or «Hay'use», never both), and in some
+plays a wrong card comes back in a later round, so that no more than that is set aside.
 
 ```bash
 node tests/test-lost.js
@@ -930,16 +952,16 @@ node tests/test-bigstar.js
 attempts each, with the units before it lit and with none, and compares it with `tests/bigstar.json`: every unit must
 ask the same words in the same order, heard or read as before, with the same pictures. A change meant to change them (a
 held clip approved: what is asked by ear follows the voice index) takes the snapshot again with `node
-tests/test-bigstar.js --write`: last for 3.º grado's unit 2, and for the wrong pictures of every question, which came
-from the last night of its unit first and now come from all of them alike. A unit that is not in it fails, so that its
-questions are read before they are taken in. It then counts how often a child who knows no word could tell the right
-picture, as the only one of the three that is not of the unit's last night: no more than 30 times in 100 at any big star
-(it was up to 68). Then unit 6's big star: a rhyme, a question about a line of each other night's text and two words
-brought back, the same with the voice off, no picture twice and attempts that differ. Then the clips it depends on,
-taken out of the voice index or put in whatever the app has: with the poem's words held (no clip), no rhyme, and a word
-of night 1 in its place; by ear with no clip for the lines, no question on a line, and words of nights 2 and 3 that can
-be heard in their place; by ear with every line's clip and its question's, the question on a line of night 2 and of
-night 3.
+tests/test-bigstar.js --write`: last for 3.º grado's unit 2, for the wrong pictures of every question, which came from
+the last night of its unit first and now come from all of them alike, and for the ones that would be right too
+(`C.SHOWS`). A unit that is not in it fails, so that its questions are read before they are taken in. It then counts how
+often a child who knows no word could tell the right picture, as the only one of the three that is not of the unit's
+last night: no more than 30 times in 100 at any big star (it was up to 68). Then unit 6's big star: a rhyme, a question
+about a line of each other night's text and two words brought back, the same with the voice off, no picture twice and
+attempts that differ. Then the clips it depends on, taken out of the voice index or put in whatever the app has: with
+the poem's words held (no clip), no rhyme, and a word of night 1 in its place; by ear with no clip for the lines, no
+question on a line, and words of nights 2 and 3 that can be heard in their place; by ear with every line's clip and its
+question's, the question on a line of night 2 and of night 3.
 
 ```bash
 node tests/test-tune.js
@@ -1069,9 +1091,10 @@ right answer out by itself, from what the child hears or reads and from the less
 answer keeps the round, with «Eha'ã jey» and then the word again; a second one rings the right card and no other. Every
 answer right at the first try gives as many «a la primera», and one star; with none right at the first try the end card
 counts no nought («Te salieron las 4.»). A game left halfway goes quiet and gives none; one left after its last answer
-keeps its star. It also holds what a big star's small stars count, two cards struck at once, a deck of pairs whose words
-do not hold one another, what a screen reader is told of a question that is read, and a phone whose clock is put back an
-hour.
+keeps its star. It also holds what a big star's small stars count, a finger that goes on tapping the right card (quickly
+or once in a while, in every game that asks one thing after another and in the big stars: it answers no question by it,
+and the first tap after a rest does), two cards struck at once, a deck of pairs whose words do not hold one another,
+what a screen reader is told of a question that is read, and a phone whose clock is put back an hour.
 
 ```bash
 node tests/test-help.js
@@ -1106,8 +1129,9 @@ node tests/test-star.js
 
 `test-star.js` holds when a star is kept: as the card that gives it comes up, on every board that has one, once, and
 what is then on the phone is what leaving the card writes. Leaving it does what it did before: the star lands on the
-night's list, Mborevi'i walks on, a big star lights, also when another copy of the app wrote meanwhile. A game played
-again lands nothing, and the words from before, which have no star, keep none.
+night's list, Mborevi'i walks on, a big star lights, also when another copy of the app wrote meanwhile; the card goes on
+saying what it came with, and the app drawn again while it is up puts nothing back as it was. A game played again lands
+nothing, and the words from before, which have no star, keep none.
 
 ```bash
 node tests/test-grownups.js
@@ -1139,24 +1163,25 @@ window of its own, all over one phone's storage; a copy hears of what another ke
 tab that sleeps. With one child, what is kept is compared letter for letter with what the version before kept, no other
 key is written and no screen asks who plays. Then: a child added (the two animals, the grade, Back at each step, six at
 most; on a phone with no room, or that keeps nothing, it says so and nothing has changed); two copies playing two
-children, or the same one; a child taken away or started over in one copy, and not written back by the other, told or
-not, even when another child has that place since; what a copy that was not told can still be asked (to add a child, to
-take one away, «Empezar de cero», the error screen's), with nothing of whoever is there now written over, wiped or set
-aside (a «Sí» meant for a child who is gone is not taken for the one who has that animal now: the question is asked
-again), and that a child who starts there has the phone's language of home and voice switch, not that copy's old ones;
-the first child taken away, and down to one again, who goes on in every copy under another animal too; what the error
-screen set aside coming back to its own child; a phone that fills up (what it did not keep goes with that child, and
-what was changed back is owed to nobody), or that comes to write nothing, where nothing is taken away. A list or a
-record that a newer version wrote is left as it is (that nothing is kept is said of that child alone), and a child added
-takes no number under which anything is kept; the version before (`25adc67`, read from git; skipped without the history)
-reads and writes the first child's record and leaves the others alone; beside an App with no board to choose on, and on
-the canvas, there is one child, as before. Two children in Preescolar are asked no language of home; the first later
-grade that either of them picks asks for it, once for both, and one is never taken from a child who has it. The unit
-opened is found again after a reload, by its name when it was moved or renamed, in its grade, each child's own, until it
-is put away or all played; another unit's words, read meanwhile, leave it open, and are nobody else's. A child sent to a
-lower grade is told of new nights in their own, one who went there by themselves is not. And the screens: the nine
-animals (none like another), the board drawn on its own, «QUIÉN JUEGA» with its two questions, where a double tap
-answers nothing, and what is said of the copied text about a mistake, which goes with the child it was about.
+children, or the same one, or two games of one night, each kept; a child taken away or started over in one copy, and not
+written back by the other, told or not, even when another child has that place since; what a copy that was not told can
+still be asked (to add a child, to take one away, «Empezar de cero», the error screen's), with nothing of whoever is
+there now written over, wiped or set aside (a «Sí» meant for a child who is gone is not taken for the one who has that
+animal now: the question is asked again), and that a child who starts there has the phone's language of home and voice
+switch, not that copy's old ones; the first child taken away, and down to one again, who goes on in every copy under
+another animal too; what the error screen set aside coming back to its own child; a phone that fills up (what it did not
+keep goes with that child, and what was changed back is owed to nobody), or that comes to write nothing, where nothing
+is taken away. A list or a record that a newer version wrote is left as it is (that nothing is kept is said of that
+child alone), and a child added takes no number under which anything is kept; the version before (`25adc67`, read from
+git; skipped without the history) reads and writes the first child's record and leaves the others alone; beside an App
+with no board to choose on, and on the canvas, there is one child, as before. Two children in Preescolar are asked no
+language of home; the first later grade that either of them picks asks for it, once for both, and one is never taken
+from a child who has it. The unit opened is found again after a reload, by its name when it was moved or renamed, in its
+grade, each child's own, until it is put away or all played; another unit's words, read meanwhile, leave it open, and
+are nobody else's. A child sent to a lower grade is told of new nights in their own, one who went there by themselves is
+not. And the screens: the nine animals (none like another), the board drawn on its own, «QUIÉN JUEGA» with its two
+questions, where a double tap answers nothing, and what is said of the copied text about a mistake, which goes with the
+child it was about.
 
 ```bash
 node tests/test-docs.js
@@ -1304,11 +1329,13 @@ connection every file comes from the network and its copy is kept; without one, 
 answers; on a line that is up and answers nothing the copy answers after six seconds, and the next files at once for a
 minute. Whatever breaks a visit off (a full phone, a browser closed at any step of the writing, an answer cut in the
 middle), every file keeps a copy, so that the app still opens without a connection; so do the copies an earlier worker
-kept, as this one takes over, and its mark is there only once they have come along.
+kept, as this one takes over, on a phone with room for one file more or for none, and its mark is there only once they
+have come along.
 
 Two files there are no tests of their own. `tests/child.js` plays the boards on a clock and a sound of its own for
 test-tales.js, test-games.js, test-help.js, test-recall.js, test-star.js and test-lost.js, and `tests/records.js` holds
-a record's clips for test-g3-unit1.js, test-g3-unit2.js and test-greetings.js.
+a record's clips for test-g3-unit1.js, test-g3-unit2.js and test-greetings.js, and tells the tests of the lessons which
+words a listener has taken the clip of since (`marks.py`, further on).
 
 ```bash
 node tests/test-clips.js
@@ -1536,12 +1563,13 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   of the one before, several children on one phone (one added by the animals, with Back at each step; each on a path of
   their own; the button on the path and the board that asks who plays, aloud; a reload, Back and no connection; «Quitar»
   and «Empezar de cero» asked once more, with nothing under the finger; the first child taken away while another page is
-  open on them; a phone with no room), and the path where all of these meet (its top with two children and something to
-  say there, and the words of its card's two buttons, with larger letters too; a second child in Preescolar, asked no
-  language either; the words of one unit read while another is open: they and its card say that the voice could not
-  come, and the card keeps «Volver al camino»). Its 269 checks take about half an hour; `ONLY=1-12,40` runs those of its
-  72 parts alone, so that the whole can be split over several commands at once. It runs them without a connection on a
-  server of its own, which serves the repository as GitHub Pages does.
+  open on them; a phone with no room), a deploy on a phone with hardly any room left, a finger that goes on tapping
+  through a big star, and the path where all of these meet (its top with two children and something to say there, and
+  the words of its card's two buttons, with larger letters too; a second child in Preescolar, asked no language either;
+  the words of one unit read while another is open: they and its card say that the voice could not come, and the card
+  keeps «Volver al camino»). Its 269 checks take about half an hour; `ONLY=1-12,40` runs those of its 75 parts alone
+  (numbered 1 to 66 and 70 to 78), so that the whole can be split over several commands at once. It runs them without a
+  connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of
@@ -1586,9 +1614,11 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    what a review changed, and what is left for a teacher (`left`). `docs/g3-unit2-check.json` is the newest to follow.
    The tests of a grade's units read the records of all of them, so a clip that no record tells of fails.
 2. **Write the lessons.** The unit takes the place of its `soon(…)` line: `nights`, each with its title, its Spanish,
-   three or four `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
+   three to six `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
    does not play the usual three. Its line in the grade's `canBy` (`window.__tpMeta`) is what the screens then say that
-   the child can do. The file's head comment tells the rest.
+   the child can do. What a game reads of its night beyond that (`letters`, `text`, `tale`, `steps`…) is told at the
+   head of that game's board and in `project/tp-course.js`; the file's head comment tells what the MEC asks of each
+   grade, and the units written are the examples.
 3. **Draw its pictures** in `tools/art/pics.js`, and write the app's file again ([Pictures](#pictures)).
 4. **Write its names down,** under which a phone keeps a child's progress: `node tests/test-names.js --write`. A night
    whose name changes later needs a line in `window.__tpRenamed`.
@@ -1611,9 +1641,10 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    ```
 
    `copy_clips.py` ends with the keys found in no file: those clips are still to be made ([Making the voice
-   clips](#making-the-voice-clips)). A key that cannot be made stays silent, and the screens allow for it. The new
-   record lists the copied keys (`copied`) and how each new clip was made (`voice`), and a record that lists where a
-   copied clip is (`files`) gets the new file. Then the index of the voice is written again:
+   clips](#making-the-voice-clips)). A key that cannot be made stays silent, and the screens allow for it: the listening
+   page holds its best take (`merge_review.py`), and the record names it in `still_held`, with its id there and what the
+   recognizer heard. The new record lists the copied keys (`copied`) and how each new clip was made (`voice`), and a
+   record that lists where a copied clip is (`files`) gets the new file. Then the index of the voice is written again:
 
    ```bash
    node tools/audio/voiced.js
@@ -1723,30 +1754,34 @@ python3 tools/audio/install.py tools/audio/out
 `install.py` and `merge_clips.py` then run `node tools/audio/voiced.js`, which writes the index of the clips the
 screens can count on (`window.__tpVoiced` in `project/tp-sound.js`).
 
-A listener marks each clip on the listening page «Suena bien» or «Suena mal», and the marks decide what enters the
-app. The page keeps them in its database's `marks` collection, one document per clip, under the clip's id, and hands
-them over at its foot: «Para quien cuida la app: exportar las marcas» opens on every mark as one JSON array (each
-document as the database lists it, `{id, data: {verdict, note, grade, key, text, at}}`, by id) and «Copiar», which
-says beside it whether it copied («Copiado.»), or that the text is left selected to be copied by hand. Save that
-as a `.json` file (a folder of exported marks works too: one JSON file per mark, the document as the database lists
-it or its data alone, in a file named by its id), and run `marks.py` on it: it says what it would do, `--apply` does
-it, and `--check` fails while a mark is still to be applied. A held clip marked «Suena bien» enters the app in the sound
-file of every grade whose nights ask for its key (as `merge_clips.py` adds a clip, and `voiced.js` after it), and its
-page entry says when it was approved: `recheck.py`, which may still fail it, reports it apart and never makes it again
-(a clip of the app marked «Suena bien» is approved the same way). A clip of the app marked «Suena mal» is taken out of
-every sound file, as `swap_clips.py --hold` does, so its word is shown written, and it is held, its `why` saying so
-(`marked_bad`). An alternate marked «Suena bien» is only reported, and so is a mark made on a clip of the app that a
-re-take has since replaced: its entry, the same take under the same id, is now the alternate `key#antes…` (or
-`w:sa'yju#3`), and the mark, which names the key it had then, is that alternate's. A mark whose entry is gone, or has
-another key, is reported as not found. Then run `node tests/test-engine.js --write`, so that `tests/unvoiced.json` lists
-the silent words as they now are, and `node tests/test-bigstar.js --write`, since a word that can now be heard changes
-what the big star asks by ear. The marks of 2026-12-03 were all on held clips: eleven «Suena mal», which stayed held,
-and «Suena bien» on Preescolar's «Che tĩ», which entered the app; its night («Che akã») then had two words that can be
-heard, and plays the listening game again (since 2026-12-13 all three). On 2026-12-13 the re-take rule gave all eleven
-keys marked «Suena mal» new clips (jagua, vaka, kavaju, pira, kururu, jasy, akã, tesa, «Che akã», «Che juru» and the
-story's page 5): each mark stays with the take it was made on, now the alternate `key#antes` under the same id, which
-`marks.py` reports and leaves as it is. Exported with the page's ids, the twelve marks leave `marks.py --check` nothing
-to apply.
+A listener marks each clip on the listening page «Suena bien» or «Suena mal», and the marks decide what enters the app.
+The site's page keeps them in the listener's browser; the owner's copy of it on claude.ai, in its database's `marks`
+collection, one document per clip, under the clip's id. Both hand them over at the foot («Mandar tus marcas»; «Para
+quien cuida la app: exportar las marcas» on the owner's), which opens on every mark as one JSON array (each document as
+the database lists it, `{id, data: {verdict, note, grade, key, text, at}}`, by id) and «Copiar», which says beside it
+whether it copied («Copiado.»), or that the text is left selected to be copied by hand. Save that as a `.json` file (a
+folder of exported marks works too: one JSON file per mark, the document as the database lists it or its data alone, in
+a file named by its id), and run `marks.py` on it: it says what it would do, `--apply` does it, and `--check` fails
+while a mark is still to be applied. A held clip marked «Suena bien» enters the app in the sound file of every grade
+whose nights ask for its key (as `merge_clips.py` adds a clip, and `voiced.js` after it), and its page entry says when
+it was approved: `recheck.py`, which may still fail it, reports it apart and never makes it again (a clip of the app
+marked «Suena bien» is approved the same way). A clip of the app marked «Suena mal» is taken out of every sound file, as
+`swap_clips.py --hold` does, so its word is shown written, and it is held, its `why` saying so (`marked_bad`). An
+alternate marked «Suena bien» is only reported, and so is a mark made on a clip of the app that a re-take has since
+replaced: its entry, the same take under the same id, is now the alternate `key#antes…` (or `w:sa'yju#3`), and the mark,
+which names the key it had then, is that alternate's. A mark whose entry is gone, or has another key, is reported as not
+found. Then run `node tests/test-engine.js --write`, so that `tests/unvoiced.json` lists the silent words as they now
+are, and `node tests/test-bigstar.js --write`, since a word that can now be heard changes what the big star asks by ear.
+The records in `docs/` stay as they are: they tell how a clip was chosen, and their tests undo a mark applied since
+before they compare (`tests/records.js`), and hold that it was applied whole. A word whose clip a listener took out is
+left out of what the tests of the lessons expect to be heard, and the rules of the rhyme game and of the big star of 2.º
+grado's unit 6 are tried with it put back; a test that still fails after a «Suena mal» tells what its night has lost
+with that clip. The marks of 2026-12-03 were all on held clips: eleven «Suena mal», which stayed held, and «Suena bien»
+on Preescolar's «Che tĩ», which entered the app; its night («Che akã») then had two words that can be heard, and plays
+the listening game again (since 2026-12-13 all three). On 2026-12-13 the re-take rule gave all eleven keys marked «Suena
+mal» new clips (jagua, vaka, kavaju, pira, kururu, jasy, akã, tesa, «Che akã», «Che juru» and the story's page 5): each
+mark stays with the take it was made on, now the alternate `key#antes` under the same id, which `marks.py` reports and
+leaves as it is. Exported with the page's ids, the twelve marks leave `marks.py --check` nothing to apply.
 
 ```bash
 python3 tools/audio/marks.py path/to/marks --apply
@@ -1779,37 +1814,37 @@ that is not one (not JSON, nested deeper than Python reads, not a list of entrie
 status, not a map of ids to audios) both tools refuse, writing nothing, and `marks.py` a page that is not one or not
 there. `test-docs.js` checks the repository's page against the ledger, and the ledger, against git, with every page and
 every ledger of `b0458cd` and the commits that descend from it (each id with the audio that came first along every line
-of the history; each entry of a committed ledger kept). So `held` goes to `main` by a fast-forward (a push of `held` to
-`main`) or a merge commit (GitHub's «Create a merge commit»), never «Squash and merge» or «Rebase and merge»: a squashed
-or rebased history puts new commits in place of the pages that first gave an id its audio and the ledgers committed
-before it, and the check fails it (its tree has `voces/ids.json` and its history lacks `c98c8bd`, the ledger's first
-commit). So does every branch that changes the page's ids: a squash of one made after `c98c8bd` would keep only its last
-page, which the check cannot tell from a page made so. The clips replaced so far keep the ids they had in the app:
-`w:sa'yju#3`, `w:apyka#antes`, `w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round
-`w:jajotopáta#antes2` (the first fix round's clip, with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`,
-`w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page
-has shown in the app, has its audio's own id. After the gloss, the page says which clips the app had before: one, «la
-toma que la app tenía antes»; more, by age, «la primera toma que tuvo la app» (the oldest, the lowest of them on the
-page), «la segunda…», up to «la décima», then «la toma 11.ª que tuvo la app»; a take listed among a key's alternates
-that the app had (sa'yju's take 3) says so after its own words, and holds the id the clip had in the app. A held take a
-new clip replaces keeps its id the same way, as `key#antes`, and says after the gloss «la toma retenida de antes»
-(`review.WAS['held']`): the 29 held takes the held clips round replaced on 2026-12-13 (`w:jagua#antes`,
-`w:kavaju#antes`, …), eleven of them with a listener's «Suena mal». A new clip stays in the grade the page lists its key
-in.
+of the history; each entry of a committed ledger kept). So a branch that changes the page's ids goes to `main` by a
+fast-forward or a merge commit (GitHub's «Create a merge commit»), never «Squash and merge» or «Rebase and merge»: a
+squashed or rebased history puts new commits in place of the pages that first gave an id its audio and the ledgers
+committed before it, and the check fails it (its tree has `voces/ids.json` and its history lacks `c98c8bd`, the ledger's
+first commit). A squash of a branch made after `c98c8bd` would keep only its last page, which the check cannot tell from
+a page made so. The clips replaced so far keep the ids they had in the app: `w:sa'yju#3`, `w:apyka#antes`,
+`w:avati#antes`, `w:jajotopáta#antes` and `w:ka'i#antes`, and from the third round `w:jajotopáta#antes2` (the first fix
+round's clip, with its audio's id), `w:mbarakaja#antes`, `w:mbyja#antes`, `w:nambi#antes`, `w:ryguasu#antes` and `w:oĩ
+peteĩ ype#antes`; `w:avati#antes2`, the first cut, which no published page has shown in the app, has its audio's own id.
+After the gloss, the page says which clips the app had before: one, «la toma que la app tenía antes»; more, by age, «la
+primera toma que tuvo la app» (the oldest, the lowest of them on the page), «la segunda…», up to «la décima», then «la
+toma 11.ª que tuvo la app»; a take listed among a key's alternates that the app had (sa'yju's take 3) says so after its
+own words, and holds the id the clip had in the app. A held take a new clip replaces keeps its id the same way, as
+`key#antes`, and says after the gloss «la toma retenida de antes» (`review.WAS['held']`): the 29 held takes the held
+clips round replaced on 2026-12-13 (`w:jagua#antes`, `w:kavaju#antes`, …), eleven of them with a listener's «Suena mal».
+A new clip stays in the grade the page lists its key in.
 
 For a new unit, voice only its own words and phrases, then add them without touching the clips already made. A tale
 gives its pages, its guess and its questions with their whole answers, and the story a child makes every line it can say
-(`C.taleOf`, `C.makeOf`). A night with a text (a poem, a tongue twister, a song: `night.text`) gives its lines too, and
-the questions the big star asks about it; the alternate lines of a tongue twister (`night.text.alt`, approved in case a
-line's clip is held) are listed apart, in `tools/audio/unit-alt.json`, with the questions that go with them
-(`night.text.altAsks`, which take the place of the night's questions once the alternate is swapped in), so that a swap
-has every clip it needs: make them with `make_sound.py` into a folder of their own, and merge that folder
-(`merge_clips.py`, as below) only once the lessons swap the alternate in. `inventory.js` lists what the app asks for, so
-the active lines and questions, not the alternates, and each night's rhyme bank (`night.rhymeBank`) for its grade, since
-the rhyme game names its words aloud (apyka and aranduka, 1.º grado's words, are in 2.º grado's file). For 2.º grado's
-unit 6 (`unit_keys.js project g2 6`) the main list has 27 keys (its 11 cards, the rhyme bank's 5 other words, the poem's
-4 lines, the tongue twister's 2, the song's 3 different lines and the big star's 2 questions), and the alternates' list
-3: the two «ombojy» lines and «Mba'épa ombojy?», which are made and on the listening page, not in the app.
+(`C.taleOf`, `C.makeOf`); a night with a story of the sky, the story's pages. A night with a text (a poem, a tongue
+twister, a song: `night.text`) gives its lines too, and the questions the big star asks about it; the alternate lines of
+a tongue twister (`night.text.alt`, approved in case a line's clip is held) are listed apart, in
+`tools/audio/unit-alt.json`, with the questions that go with them (`night.text.altAsks`, which take the place of the
+night's questions once the alternate is swapped in), so that a swap has every clip it needs: make them with
+`make_sound.py` into a folder of their own, and merge that folder (`merge_clips.py`, as below) only once the lessons
+swap the alternate in. `inventory.js` lists what the app asks for, so the active lines and questions, not the
+alternates, and each night's rhyme bank (`night.rhymeBank`) for its grade, since the rhyme game names its words aloud
+(apyka and aranduka, 1.º grado's words, are in 2.º grado's file). For 2.º grado's unit 6 (`unit_keys.js project g2 6`)
+the main list has 27 keys (its 11 cards, the rhyme bank's 5 other words, the poem's 4 lines, the tongue twister's 2, the
+song's 3 different lines and the big star's 2 questions), and the alternates' list 3: the two «ombojy» lines and
+«Mba'épa ombojy?», which are made and on the listening page, not in the app.
 
 ```bash
 node tools/audio/unit_keys.js project g1 5 tools/audio/unit.json
@@ -1937,7 +1972,7 @@ grado's unit 6, 32 words. The game deals only words that have a clip, so the dea
 the lessons ask for had one, and a held word it would deal once voiced has its end already, which its re-take is made
 and judged with (none today: of the ten held so on 2026-12-13, jagua, kavaju, kururu, jasy, so'o, tatu, guasu, chipa and
 kamby got their clips that day, made and judged with it, and narã in the held clips round's fifth pass; 86 of the
-inventory's 371 items, 48 keys, have an end). A key has the end in every grade that lists it, and `recheck.py` judges a
+inventory's 376 items, 48 keys, have an end). A key has the end in every grade that lists it, and `recheck.py` judges a
 key with the end any grade gives it (apyka, 1.º grado's chair, is 2.º grado's rhyme word too). A word can also be made
 again as an item with its own `end` (in a re-take run's list: `{"grade": "pre", "key": "w:sa'yju", "text": "sa'yju",
 "kind": "word", "es": "amarillo", "end": "sa'yju"}`): the check then passes a take only when the whole word is heard

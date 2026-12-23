@@ -299,7 +299,8 @@ const blank = C.word({ gn: '', es: '', pic: '' });
 const ask = asks[q] || { gn: '', es: '', key: '', page: 1, said: { gn: '', es: '', key: '' }, right: blank, foils: [] };
 const finished = st.finished || !n || !of;
 const total = tales.reduce((sum, x) => sum + x.asks.length, 0);
-const again = !!(s && ((app.done || {})[s.id] || {}).wh);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).wh);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const G = C.GAMES.wh;
 const quiet = app.voice === false;
@@ -351,6 +352,8 @@ off: st.right || bad ? 'true' : 'false',
 pick: () => {
 const now = this.state;
 if (now.finished || now.right || now.t !== t || now.q !== q || now.wrong.indexOf(k) >= 0) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 this.heardIn = id;
 if (o.yes) {
 this.beep('right');
@@ -384,7 +387,7 @@ const a = asks[i], w = C.whOf ? C.whOf(s, k) : blank;
 const full = i < q || (i === q && st.right);
 const now = i === q && !st.right;
 return {
-word: w.gn, size: C.chars(w.gn).length > 9 ? '12px' : '15px', pic: full && a ? a.right.pic : w.pic,
+word: w.gn, size: C.chars(w.gn).length > 9 ? '12px' : C.chars(w.gn).length > 7 ? '13px' : '15px', pic: full && a ? a.right.pic : w.pic,
 aria: w.es + (full && a ? ' ' + a.said.es : now ? ' (la pregunta de ahora)' : ''),
 bg: full ? '#B8F0E0' : '#FFF7EC', rim: '#3B2418', o: full || now ? 1 : 0.62, now,
 anim: full && i === q ? 'tp-pop 420ms ease-out' : 'none'

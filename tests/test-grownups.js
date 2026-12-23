@@ -449,7 +449,8 @@ for (const track of TRACKS) {
   check('the listening page is one tap away, on the site alone', within('Grownups', '¿Hablás guaraní? Escuchá las voces').join() === 'about.voices', within('Grownups', '¿Hablás guaraní? Escuchá las voces'));
   const at = (site) => { const was = window.__tpSite; window.__tpSite = site; const v = new Board.Grownups({ app: C.view(C.sample('g1', 'L2', 2)), act: {} }).renderVals().about.voices; window.__tpSite = was; return v; };
   const href = (/<a href="([^"]*)"[^>]*><span[^>]*>¿Hablás guaraní\?/.exec(fs.readFileSync('project/Grownups.dc.html', 'utf8')) || [])[1];
-  check('…and it is there', at({}) === true && at(undefined) === false && !!href && fs.existsSync(href), [at({}), at(undefined), href]);
+  /* (a board's links are read from its own folder) */
+  check('…and it is there', at({}) === true && at(undefined) === false && !!href && fs.existsSync('project/' + href), [at({}), at(undefined), href]);
 }
 check('the MEC\'s test of the language is told as what it proposes to the schools', within('Grownups', 'El MEC propone que la escuela identifique').join() === 'speech.on', within('Grownups', 'El MEC propone que la escuela identifique'));
 for (const g of C.ORDER()) {
@@ -622,8 +623,9 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
     const v = a.board('Words');
     check(where + ': its button opens them, over nothing else changed', a.state.screen === 'Words' && v.title === 'Palabras de la unidad ' + n && JSON.stringify([a.state.done, a.state.checks, a.state.view, a.state.opened]) === was, a.state.screen);
     holdTo(v, nightsOf(g, n).filter((s) => s.kind === 'night'), where);
-    /* those with no voice yet: said in the line above them, as many as the rows that say it */
-    const dumb = [...new Set([].concat(...v.groups.map((x) => x.items)).filter((i) => i.held).map((i) => i.gn))].length;
+    /* those with no voice yet: said in the line above them, as many as the rows that say it («Maitei» and «¡Maitei!»
+       are one: one clip says both) */
+    const dumb = [...new Set([].concat(...v.groups.map((x) => x.items)).filter((i) => i.held).map((i) => C.fold(i.gn)))].length;
     check(where + ': how many have no voice', dumb === 0 ? !/voz/.test(v.sub) : v.sub.indexOf(dumb === 1 ? 'Una todavía no tiene voz: la dice un grande.' : dumb + ' todavía no tienen voz: las dice un grande.') > 0, dumb + ': ' + v.sub);
     a.act.back();
     check(where + ': Back goes back to the grown-ups\' screen, and «Palabras para practicar» is what was played', a.state.screen === 'Grownups' && !a.state.words && (a.act.go('Words'), a.board('Words').title === 'Palabras para practicar' && a.board('Words').empty === !upto), a.state.screen);

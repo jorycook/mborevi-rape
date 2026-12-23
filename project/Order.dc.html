@@ -423,7 +423,8 @@ const list = P.rounds[r] || [];
 const deck = P.decks[r] || [];
 const n = deck.length;
 const finished = st.finished || R === 0;
-const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const keyOf = (p) => pages[p].key;
 /* a page can be heard: it has a clip (here, or its voice file still on its way) and the voice is on; one whose voice

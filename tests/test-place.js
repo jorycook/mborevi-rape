@@ -184,9 +184,11 @@ const sim = { rounds: 0, byEar: 0, read: 0, rings: 0, readCards: [] };
   const was = window.__tpVoiced;
   const s = nights.find((x) => (x.data.words || []).some((w) => C.fold(w.gn) === C.fold(SIM)));
   if (!s) bad('no night of unit 5 has the card «' + SIM + '»');
-  else if (!was || typeof was !== 'object' || !was['w:' + C.fold(SIM)]) bad('«' + SIM + '» has no clip: the simulated play would be the real one');
+  else if (!was || typeof was !== 'object') bad('the voice index is not there: nothing to take «' + SIM + '» out of');
   else {
+    /* the night's other cards voiced, whatever a listener has taken out since */
     const fewer = Object.assign({}, was);
+    s.data.words.forEach((w) => { fewer['w:' + C.fold(w.gn)] = 1; });
     delete fewer['w:' + C.fold(SIM)];
     window.__tpVoiced = fewer;
     try { playNight(s, ' (simulated: «' + SIM + '» with no clip)', sim); } finally { window.__tpVoiced = was; }

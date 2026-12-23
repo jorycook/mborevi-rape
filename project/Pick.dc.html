@@ -353,7 +353,8 @@ const r = Math.min(st.r, Math.max(0, n - 1));
 const none = C.word({ gn: '', es: '', pic: '' });
 const R = rounds[r] || { cue: none, right: none, options: [] };
 const finished = st.finished || n === 0;
-const again = !!(s && ((app.done || {})[s.id] || {}).rhyme);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).rhyme);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const G = C.GAMES.rhyme;
 /* by ear (a child who does not read yet; not 2.º grado, whose every track reads) the cue is heard, not written */
@@ -421,6 +422,8 @@ naming: st.naming === k && !finished,
 pick: () => {
 const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 this.hush();
 this.heardIn = id;
 if (o.right) {
@@ -571,7 +574,8 @@ const n = words.length;
 const r = Math.min(st.r, Math.max(0, n - 1));
 const target = words[r] || C.word({ gn: '', es: '', pic: '' });
 const finished = st.finished || n === 0;
-const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {})[mode]);
 /* the recall gives no star */
 this.noStar = recall;
 this.endLine = again || recall ? C.VOICE.good : C.VOICE.star;
@@ -633,6 +637,8 @@ wordOn: false, head: '', tail: '', tailBg: 'transparent', wordSize: '18px', nami
 pick: () => {
 const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 /* a word's first try, right or not: the big star asks one missed again, first (act.tried; an older engine keeps none).
    What a task needs is no word missed */
 if (!task && !now.wrong.length && act && act.tried) act.tried(target.gn, isT);

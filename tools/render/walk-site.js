@@ -21,7 +21,8 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
   const click = async (role, name, opts) => { const el = p.getByRole(role, { name }).first(); await el.click(opts); await wait(650); };
   const visible = async (role, name) => (await p.getByRole(role, { name }).count()) > 0 && p.getByRole(role, { name }).first().isVisible();
   /* a game of pictures (Pick, its rhyme game) answered round by round, each picture in turn until the right one (a
-     screenshot of the second round's first answer, when named) */
+     screenshot of the second round's first answer, when named). A question takes no tap in its first moment
+     (tpCourse.hasty): the finger rests before each */
   const DRAWN = 'button[aria-label^="Dibujo:"]';
   const pickAll = async (opts, feedback, cards = DRAWN) => {
     for (let round = 0; round < 12 && !(await visible('link', /Seguir/)); round++) {
@@ -29,6 +30,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
          «Iporãite!» or the word itself: wait for a picture that can be tapped again */
       await p.waitForFunction((cards) => [...document.querySelectorAll(cards)].some((x) => x.getAttribute('aria-disabled') !== 'true')
         || [...document.querySelectorAll('a')].some((x) => /Seguir/.test(x.textContent)), cards, { timeout: 8000 }).catch(() => {});
+      await wait(700);
       const n = await opts.count();
       for (let k = 0; k < n; k++) {
         if (await visible('link', /Seguir/)) break;
@@ -80,6 +82,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /^Jaha!/);
       // Pick: a first try (may be wrong), then answer every round
       const opts = p.getByRole('button', { name: /^Dibujo:/ });
+      await wait(700);
       await opts.nth(0).click(); await wait(250);
       await shot('05-pick-first-try');
       await pickAll(opts, '06-pick-feedback');
@@ -153,7 +156,8 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       for (let round = 0; round < 9; round++) {
         await ready();
         if (await visible('link', /Seguir/)) break;
-        if (round === 2) { await wait(700); await shot('24-grade3-second-house'); }
+        await wait(700);
+        if (round === 2) await shot('24-grade3-second-house');
         for (let k = 0; k < await things.count(); k++) { await things.nth(k).click(); await wait(350); if (await p.getByText(/Iporãite!/).count()) break; }
       }
       if (!(await visible('link', /Seguir/))) throw new Error('the house did not end');

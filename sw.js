@@ -20,33 +20,48 @@
 var CACHE = 'mborevi-rape-1';
 var PREFIX = 'mborevi-rape-';
 
-/* The copies kept under an earlier name come along (each file this name has no copy of yet), then that name goes: not
-   while there is one that could not (a full phone), which the next visit tries again. And then a mark is left among the
-   copies: the workers before this one let a file's copy go as the new one began to come, so while there is no mark the
-   page sets the copies aside, under an earlier name, before it asks for anything (index.html, at its top). Never take
-   the mark away: each visit would then copy everything again. */
+/* The copies kept under an earlier name come along (each file this name has no copy of yet), then that name goes. A
+   phone with little room left has none for everything twice: so what this name has is let go of there first, and the
+   rest comes one file at a time, each let go of there once it is here. The name stays while there is one that could
+   not come (a full phone); it answers from there meanwhile (copy, below), and the next visit tries again. And then a
+   mark is left among the copies: the workers before this one let a file's copy go as the new one began to come, so
+   while there is no mark the page sets the copies aside, under an earlier name, before it asks for anything
+   (index.html, at its top). Never take the mark away: each visit would then copy everything again. */
 var MARK = 'sw-2';
-function bring() {
+var LOOSE = { ignoreSearch: true, ignoreVary: true }, EXACT = { ignoreVary: true };
+function others() {
   return caches.keys().then(function (keys) {
-    var old = keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; });
-    return caches.open(CACHE).then(function (mine) {
-      var left = 0;
-      return Promise.all(old.map(function (k) {
-        return caches.open(k).then(function (c) {
-          return c.keys().then(function (reqs) {
-            return Promise.all(reqs.map(function (r) {
-              return mine.match(r, { ignoreSearch: true, ignoreVary: true }).then(function (hit) {
-                if (hit) return null;
-                return c.match(r, { ignoreVary: true }).then(function (res) { if (res) return mine.put(r, res); });
-              }).catch(function () { left++; });
-            }));
+    return keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; });
+  });
+}
+/* one after another: do(item) for each, whatever became of the one before */
+function each(items, act) {
+  return items.reduce(function (before, x) { return before.then(function () { return act(x); }); }, Promise.resolve());
+}
+var bringing = Promise.resolve();
+function bring() { return (bringing = bringing.then(bringAll)); }
+function bringAll() {
+  return Promise.all([caches.open(CACHE), others()]).then(function (got) {
+    var mine = got[0], left = 0;
+    return each(got[1], function (k) {
+      return caches.open(k).then(function (c) {
+        return c.keys().then(function (reqs) {
+          return Promise.all(reqs.map(function (r) {
+            return mine.match(r, LOOSE).then(function (hit) {
+              return hit ? c.delete(r, EXACT).then(function () { return null; }) : r;
+            });
+          }));
+        }).then(function (rest) {
+          return each(rest.filter(Boolean), function (r) {
+            return c.match(r, EXACT).then(function (res) { return res ? mine.put(r, res) : null; })
+              .then(function () { return c.delete(r, EXACT); }).catch(function () { left++; });
           });
-        }).then(function () { return left ? null : caches.delete(k); });
-      })).then(function () {
-        if (left) return null;
-        var mark = self.registration.scope + MARK;
-        return mine.match(mark).then(function (hit) { return hit ? null : mine.put(mark, new Response('')); });
-      });
+        });
+      }).then(function () { return left ? null : caches.delete(k); });
+    }).then(function () {
+      if (left) return null;
+      var mark = self.registration.scope + MARK;
+      return mine.match(mark).then(function (hit) { return hit ? null : mine.put(mark, new Response('')); });
     });
   }).catch(function () {});
 }
@@ -75,12 +90,11 @@ function startOf(url) {
    had before it go: were they to go first, an answer that breaks off, a full phone or a browser closed in between would
    leave the file with none, and the app would not open without a connection. */
 function keep(req, res) {
-  var loose = { ignoreSearch: true, ignoreVary: true };
   return caches.open(CACHE).then(function (c) {
     return Promise.all((startOf(req.url) || [req.url]).map(function (u) {
-      return c.keys(u, loose).then(function (had) {
+      return c.keys(u, LOOSE).then(function (had) {
         return c.put(u, res.clone()).then(function () {
-          return Promise.all(had.map(function (r) { return r.url === u ? null : c.delete(r, { ignoreVary: true }); }));
+          return Promise.all(had.map(function (r) { return r.url === u ? null : c.delete(r, EXACT); }));
         });
       });
     }));
@@ -88,16 +102,24 @@ function keep(req, res) {
 }
 
 /* the copy for a request the network did not answer: the same address, else the same file under another ?v=, else,
-   for the start page, the copy of the other start address */
+   for the start page, the copy of the other start address; and where this name has none, the one under an earlier name
+   that had no room to come along (bring) */
 function copy(req) {
-  return caches.open(CACHE).then(function (c) {
-    var loose = { ignoreSearch: true, ignoreVary: true };
-    return c.match(req, { ignoreVary: true }).then(function (hit) {
-      return hit || c.match(req, loose);
+  var both = req.mode === 'navigate' ? startOf(req.url) : null;
+  var look = function (c) {
+    return c.match(req, EXACT).then(function (hit) {
+      return hit || c.match(req, LOOSE);
     }).then(function (hit) {
-      var both = startOf(req.url);
-      if (hit || req.mode !== 'navigate' || !both) return hit;
-      return c.match(both[0], loose).then(function (h) { return h || c.match(both[1], loose); });
+      if (hit || !both) return hit;
+      return c.match(both[0], LOOSE).then(function (h) { return h || c.match(both[1], LOOSE); });
+    });
+  };
+  return caches.open(CACHE).then(look).then(function (hit) {
+    return hit || others().then(function (names) {
+      var found;
+      return each(names, function (k) {
+        return found || caches.open(k).then(look).then(function (h) { found = h; });
+      }).then(function () { return found; });
     });
   });
 }
@@ -137,20 +159,24 @@ self.addEventListener('fetch', function (e) {
 });
 
 /* the files the page loaded before this worker was in charge: kept too (from the browser's own cache while it still
-   has them), each unless a copy is kept already; and what a full phone left undone as this worker took charge (bring) */
+   has them), each unless a copy is kept already; then what a full phone left undone as this worker took charge (bring),
+   and, with the room that makes, the files that still have no copy */
 self.addEventListener('message', function (e) {
   var urls = e.data && Array.isArray(e.data.keep) ? e.data.keep.slice(0, 500) : [];
   if (!urls.length) return;
-  e.waitUntil(caches.open(CACHE).then(function (c) {
+  e.waitUntil(keepAll(urls).then(bring).then(function () { return keepAll(urls); }));
+});
+function keepAll(urls) {
+  return caches.open(CACHE).then(function (c) {
     return Promise.all(urls.map(function (u) {
       var href;
       try { href = new URL(u, self.registration.scope).href.split('#')[0]; } catch (x) { return null; }
       if (!ours(href)) return null;
       var req = new Request(href);
-      return c.match(req, { ignoreVary: true }).then(function (hit) {
+      return c.match(req, EXACT).then(function (hit) {
         if (hit) return null;
         return fetch(req).then(function (res) { if (good(res)) return keep(req, res); });
       }).catch(function () {});
     }));
-  }).catch(function () {}).then(bring));
-});
+  }).catch(function () {});
+}

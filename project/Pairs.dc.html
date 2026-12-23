@@ -295,7 +295,8 @@ const mode = D.mode, words = D.words, deck = D.cards;
 const open = st.open, matched = st.matched;
 const finished = st.over || words.length === 0;
 this.finished = finished;
-const again = !!(s && ((app.done || {})[s.id] || {}).pairs);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).pairs);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* a word heard now, by the card k: Mborevi'i talks while it plays (C.listen); with the voice off, or its file failed, a
    sound star's word stays written while its card is up */

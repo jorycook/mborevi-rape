@@ -316,7 +316,8 @@ const tale = C.taleOf ? C.taleOf(step) : null;
 const kind = tale ? 'tale' : 'story';
 const storyId = tale ? tale.id : (step && step.data && step.data.story) || 'rape';
 const story = tale || (window.__tpStories || {})[storyId] || { pages: [], credit: '' };
-const again = !!(step && ((app.done || {})[step.id] || {})[kind]);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(step && ((app.done || {})[step.id] || {})[kind]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* the pages in order, a tale's guess among them, after the page it follows (at: each page's place among the pages, a
    guess's that of the page before it) */

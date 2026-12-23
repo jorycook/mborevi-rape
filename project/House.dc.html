@@ -296,7 +296,8 @@ const q = Math.min(st.q, Math.max(0, n - 1));
 const none = { thing: 'tesape', on: true, room: 0, h: 0, word: C.word({ gn: '', es: '', pic: '' }) };
 const ask = P.asks[q] || none;
 const finished = st.finished || n === 0;
-const again = !!(s && ((app.done || {})[s.id] || {}).house);
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).house);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const house = P.houses[ask.h] || { rooms: [{}, {}], asks: [] };
 /* how the house stands now: as it was dealt, with what has been done in it (every instruction before this one, and
@@ -325,6 +326,8 @@ const isRight = (room, thing) => thing === ask.thing && room === ask.room;
 const pick = (room, thing) => () => {
 const now = this.state;
 if (now.finished || now.right || now.q !== q) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 const at = room + thing;
 if (this.missed && this.missed.at === at && this.missed.q === q && Math.abs(Date.now() - this.missed.t) < 450) return;
 if (isRight(room, thing)) {

@@ -1,9 +1,10 @@
-/* The app's boards played in Node as a child plays them on a phone, for tests/test-tales.js, test-help.js, test-lost.js
-   and test-games.js (this file is no test of its own): a clock of its own; a sound on it, whose every clip lasts CLIP
-   ms and plays to its end (the voice can be off, the clips missing, the grade's voice file failed); a finger that
-   touches the screen (hand), or a tap that none made (reader: a screen reader's, a keyboard's); and each board opened
-   on a step of the path, in the app or on its own, and drawn again after every change, as the App draws it. A line
-   that ends in two marks («¡Hola!.», «Va a entrar..»), whether the eye or a screen reader gets it, stops the test. */
+/* The app's boards played in Node as a child plays them on a phone, for tests/test-tales.js, test-help.js,
+   test-lost.js, test-games.js, test-recall.js and test-star.js (this file is no test of its own): a clock of its own;
+   a sound on it, whose every clip lasts CLIP ms and plays to its end (the voice can be off, the clips missing, the
+   grade's voice file failed); a finger that touches the screen (hand), or a tap that none made (reader: a screen
+   reader's, a keyboard's); and each board opened on a step of the path, in the app or on its own, and drawn again
+   after every change, as the App draws it. A line that ends in two marks («¡Hola!.», «Va a entrar..»), whether the
+   eye or a screen reader gets it, stops the test. */
 global.window = global; global.navigator = {};
 const heard = {};
 const page = { state: 'visible', put(state) { page.state = state; (heard.visibilitychange || []).slice().forEach((f) => f({ type: 'visibilitychange' })); } };
@@ -59,7 +60,7 @@ const deaf = (yes) => { out = !yes; };
 const all = new Proxy({}, { get: () => 1, has: () => true });
 window.__tpVoiced = all;
 
-/* the first text in what a board draws (its values, and those in them) with a full stop after a mark that ends a line */
+/* the first text in what a board draws (its values, and those in them) with a full stop after another closing mark */
 const twoMarks = (x, deep) => {
   if (typeof x === 'string') return /[!?…]\.|[^.]\.\.(?!\.)/.test(x) ? x : '';
   if (!x || typeof x !== 'object' || deep > 5) return '';
