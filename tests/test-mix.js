@@ -188,6 +188,14 @@ const SYNTH = [
   { drop: 'told', does: "a game's status line says what Mborevi'i's line does, or nothing, and the rest of the screen is the same",
     probe: (h) => h.asWhole((v) => Object.assign({}, v, { announce: '' })) },
   { drop: 'idle', does: 'no help comes by itself, and every game is the same', probe: (h) => h.asWhole((v) => v) },
+  { drop: 'unpointed', does: "the grown-ups' gate opens only when it is held, as before",
+    probe: (h) => {
+      const m = h.draw('Main', h.step('g1', 'L2', 'g1u01n2'), 'the path');
+      if (!m) return;
+      const tap = { detail: 0, type: 'click', preventDefault() {} };
+      m.v.gate.click(tap); m.v.gate.click(tap);
+      if (m.c.state.again) h.fail("the path's gate answers a click nothing holds");
+    } },
   /* 3.º grado's unit 2, its tales */
   { drop: 'taleOf', walk: true, tales: false, does: "the lessons write 3.º grado's unit 2, whose nights have tales, as being written" },
   { drop: 'taleOf', first: true, walk: true, does: "a tale's night tells the story of the sky, and orders it",

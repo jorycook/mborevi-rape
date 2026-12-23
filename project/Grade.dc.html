@@ -90,9 +90,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ sel.can }}</div>
 </div>
 </div>
-<a href="Home.dc.html" onClick="{{ next }}" style="position: relative; height: 60px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; flex-shrink: 0">
+<a href="Home.dc.html" onClick="{{ next }}" aria-disabled="{{ nextOff }}" style="position: relative; height: 60px; border-radius: 30px; background: {{ nextBg }}; border: 3px solid #3B2418; box-shadow: {{ nextShadow }}; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; flex-shrink: 0; transition: background 200ms ease">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Elegir {{ selLabel }}</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ nextEs }}</span>
 </a>
 
 </div>
@@ -102,7 +102,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    Básica. A grade with its nights written shows on a cream card; one still being written, on a dashed one (it can be
    picked: its path says so and offers a written grade meanwhile). The card of the grade picked says what the app does
    there and, for a grade not all written, which units can be played yet (from its units' nights, so it changes by
-   itself as they are written) and what is coming. The grade chosen here is the child's own. Opened from the grown-ups'
+   itself as they are written) and what is coming. On the first start no grade is picked, and «Jaha!» waits for one. The
+   grade chosen here is the child's own. Opened from the grown-ups'
    screen («Cambiar de grado»), the child's own grade is the one picked (not one played meanwhile), its back button and
    «Jaha!» go back there, and the line under the title says that what was played in each grade stays. On its own the
    artboard has 1.º grado picked. */
@@ -121,7 +122,9 @@ renderVals() {
 const C = window.tpCourse;
 const act = this.props.act;
 const app = this.props.app || null;
-const pick = this.state.pick || (app && app.gradeSet ? app.home || app.grade : 'g1');
+/* the first time no grade is picked, and «Jaha!» waits until one is, as on the next screen: a grade picked beforehand
+   would be taken unread, and a child of five go into 1.º grado */
+const pick = this.state.pick || (!app ? 'g1' : app.gradeSet ? app.home || app.grade : '');
 const all = C.grades();
 const items = all.map((g) => {
 const on = g.code === pick;
@@ -145,18 +148,19 @@ pick: () => this.setState({ pick: g.code })
 };
 });
 const groups = CYCLES.map((c) => Object.assign({}, c, { items: items.filter((it) => it.cycle === c.key) }));
-const m = all.filter((g) => g.code === pick)[0] || all[0];
-const fig = C.figure(m.sky, 0);
-const written = C.writtenLine(m.code);
+const m = all.filter((g) => g.code === pick)[0] || null;
+/* (no grade yet: a patch of sky with one star) */
+const fig = m ? C.figure(m.sky, 0) : { gn: '', outline: 'M0 0', lines: 'M0 0', off: C.puffyD(50, 52, 24) };
+const written = m ? C.writtenLine(m.code) : '';
 const fromGrownups = !!(app && app.from === 'Grownups');
 const sel = {
 fig,
 /* the grade in Spanish, then its figure's name, marked as Guarani */
-kicker: (m.label + ' · ').toUpperCase(),
+kicker: m ? (m.label + ' · ').toUpperCase() : 'ELEGÍ UN GRADO',
 kickerGn: (fig.gn || '').toUpperCase(),
-gn: m.gn,
-hasGn: !!m.gn,
-can: C.canOf(m.code),
+gn: m ? m.gn : '',
+hasGn: !!(m && m.gn),
+can: m ? C.canOf(m.code) : 'Tocá uno de la lista: acá dice qué se juega en ese grado.',
 soon: !!written,
 written
 };
@@ -165,12 +169,15 @@ return {
    more mark */
 field: C.starfield('grade', 390, 40, 760, 46, [[16, 46, 374, 156], [16, 159, 200, 179], [16, 249, 200, 269], [16, 339, 200, 359], [16, 429, 200, 449]]),
 groups, sel,
-selLabel: m.label,
+nextOff: m ? 'false' : 'true',
+nextBg: m ? '#FFD34E' : '#CFC6FF',
+nextShadow: m ? '0 5px 0 #3B2418' : 'none',
+nextEs: m ? 'Elegir ' + m.label : 'Elegí un grado',
 note: fromGrownups ? 'Lo jugado en cada grado queda guardado.' : 'Cada grado es una figura del cielo guaraní.',
 back: fromGrownups
 ? { href: 'Grownups.dc.html', aria: 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } } }
 : { href: 'Welcome.dc.html', aria: 'Volver', go: (e) => { if (act) { e.preventDefault(); act.go('Welcome'); } } },
-next: (e) => { if (act) { e.preventDefault(); act.startGrade(pick); } }
+next: (e) => { if (act || !m) e.preventDefault(); if (act && m) act.startGrade(m.code); }
 };
 }
 }

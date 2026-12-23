@@ -2493,6 +2493,176 @@ async function pagesLike() {
     await ctx.close();
   }
 
+  // 55. the grown-ups' gate by a click that no finger, mouse or key holds (a screen reader's double tap, a switch, the
+  //     voice): the first says, and tells whoever does not see it, to tap again, and the second opens; so does the
+  //     «Voz apagada» chip. A finger's two quick taps do not
+  if (want(55)) {
+    const ctx = await b.newContext({ ...phone }); const p = await ctx.newPage();
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    const ICON = '#frame a[aria-label^="Para grandes"]';
+    const unheld = (sel) => p.evaluate((sel) => document.querySelector(sel).click(), sel);
+    const told = () => p.evaluate(() => [...document.querySelectorAll('#frame [role="status"]')].map((e) => e.textContent).join('|'));
+    const at = async () => (await appState(p)).screen;
+    const r = await p.locator(ICON).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    await p.touchscreen.tap(x, y); await p.waitForTimeout(180); await p.touchscreen.tap(x, y); await p.waitForTimeout(500);
+    const finger = [await at(), await told()];
+    await p.waitForTimeout(2800);
+    await unheld(ICON); await p.waitForTimeout(300);
+    const one = [await at(), await told(), (await frameText(p)).match(/Tocá otra vez/) ? 'shown' : ''];
+    await unheld(ICON); await p.waitForTimeout(700);
+    const two = await at();
+    check('the grown-ups\' gate, for whoever cannot hold it (a screen reader, a switch): a click says to tap again, a second one opens; two taps of a finger do not',
+      finger[0] === 'Main' && /Mantené apretado para abrir/.test(finger[1]) && one[0] === 'Main' && /Para abrir Para grandes, tocá otra vez/.test(one[1]) && one[2] === 'shown' && two === 'Grownups', JSON.stringify([finger, one, two]));
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1', voice: false });`);
+    await unheld(CHIP); await p.waitForTimeout(300);
+    const c1 = [await at(), await told()];
+    await unheld(CHIP); await p.waitForTimeout(700);
+    check('…and so does the «Voz apagada» chip', c1[0] === 'Main' && /tocá otra vez/.test(c1[1]) && (await at()) === 'Grownups', JSON.stringify(c1));
+    await ctx.close();
+  }
+
+  // 56. the sky's sheet of units: the keyboard stays in it (what is behind can neither be reached nor be read out),
+  //     Escape closes it, and the focus goes back to the button that opened it
+  if (want(56)) {
+    const ctx = await b.newContext({ viewport: { width: 1366, height: 768 } }); const p = await ctx.newPage();
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 12), { home: 'g1' });`);
+    await p.locator('#frame a[href="Sky.dc.html"], #frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(900);
+    const open = p.getByRole('button', { name: /^Jugar otra vez/ }).first();
+    await open.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+    const where = () => p.evaluate(() => { const a = document.activeElement, d = document.querySelector('[role="dialog"]'); return a === document.body ? 'the page' : (d && d.contains(a) ? 'sheet: ' : '') + ((a.getAttribute && a.getAttribute('aria-label')) || a.textContent || a.tagName).replace(/\s+/g, ' ').trim().slice(0, 40); });
+    const seen = [await where()];
+    for (let i = 0; i < 9; i++) { await p.keyboard.press(i < 5 ? 'Shift+Tab' : 'Tab'); seen.push(await where()); }
+    const modal = await p.evaluate(() => document.querySelector('[role="dialog"]').getAttribute('aria-modal'));
+    const kept = seen.every((s) => /^sheet: /.test(s) || s === 'the page');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    const after = [await p.locator('[role="dialog"]').count(), await where()];
+    await p.keyboard.press('Shift+Tab'); const free = await where();
+    check('the sky\'s sheet of units: the keyboard stays in it, Escape closes it, and the focus goes back to «Jugar otra vez»',
+      modal === 'true' && kept && after[0] === 0 && /^Jugar otra vez/.test(after[1]) && /grado|Preescolar/.test(free), JSON.stringify([seen, after, free]));
+    await ctx.close();
+  }
+
+  // 57. fingers, as a small child has them: a tap is heard while a thumb rests on the glass, and when the finger slides
+  //     as it taps; two fingers that slide are no tap, a plain tap is one click, and a finger that scrolls a list
+  //     presses nothing in it
+  if (want(57)) {
+    const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(p);
+    const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    await p.evaluate(() => { window.__clicks = []; document.addEventListener('click', (e) => { const t = e.target.closest('a, button'); window.__clicks.push((t ? t.getAttribute('aria-label') || t.textContent : '-').replace(/\s+/g, ' ').trim().slice(0, 24) + (window.tpCourse.unpointed(e) ? ' (no finger)' : '')); }); });
+    const clicks = () => p.evaluate(() => { const x = window.__clicks; window.__clicks = []; return x; });
+    const mid = async () => { const r = await p.locator('#frame a[aria-label^="Noche 3 de la unidad"]').first().boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+    const T = { x: 14, y: 520, id: 1 }, m = await mid();
+    await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(500);
+    const plain = await clicks();
+    await send('touchStart', [T]); await p.waitForTimeout(900);
+    const rest = [];
+    for (let i = 0; i < 3; i++) {
+      await send('touchStart', [T, { ...m, id: 2 }]); await p.waitForTimeout(70);
+      await send('touchEnd', [{ ...m, id: 2 }]); await p.waitForTimeout(500);
+      rest.push((await clicks()).join('; '));
+    }
+    await send('touchEnd', []); await p.waitForTimeout(300);
+    const lifted = await clicks();
+    const slides = [];
+    for (const d of [8, 20, 26]) {
+      await send('touchStart', [{ x: m.x - d / 2, y: m.y, id: 1 }]);
+      for (let k = 1; k <= 4; k++) { await p.waitForTimeout(25); await send('touchMove', [{ x: m.x - d / 2 + d * k / 4, y: m.y, id: 1 }]); }
+      await send('touchEnd', []); await p.waitForTimeout(500);
+      slides.push((await clicks()).join('; '));
+    }
+    const name = /^Noche 3 de la unidad \d(?!.*no finger)/, once = (s) => name.test(s) && !/;/.test(s);
+    check('a tap while a thumb rests on the glass is heard, and one whose finger slides as it taps: each as one click of a finger\'s; a plain tap is still one',
+      plain.length === 1 && once(plain[0]) && rest.every(once) && !lifted.length && slides.every(once), JSON.stringify([plain, rest, lifted, slides]));
+    /* two fingers that slide apart on one card, and a finger resting where it went down for longer than a tap */
+    const box = await p.locator('#frame a').filter({ hasText: '¡Vamos!' }).first().boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    await send('touchStart', [{ x: cx - 20, y: cy, id: 1 }, { x: cx + 20, y: cy, id: 2 }]);
+    for (let k = 1; k <= 4; k++) { await p.waitForTimeout(25); await send('touchMove', [{ x: cx - 20 - 6 * k, y: cy, id: 1 }, { x: cx + 20 + 6 * k, y: cy, id: 2 }]); }
+    await send('touchEnd', []); await p.waitForTimeout(500);
+    const pinch = await clicks();
+    const st = await appState(p);
+    check('…two fingers that slide apart press nothing', !pinch.length && st.screen === 'Main', JSON.stringify([pinch, st.screen]));
+    /* a finger that scrolls the grown-ups' list over a button of it */
+    const p2 = await ctx.newPage(); const cdp2 = await ctx.newCDPSession(p2);
+    await seeded(p2, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    await holdGrownups(p2);
+    const over = await p2.evaluate(() => { const list = [...document.querySelectorAll('#frame div')].find((e) => getComputedStyle(e).overflowY === 'auto'); const t = [...list.querySelectorAll('button, a[href]')].map((e) => [e, e.getBoundingClientRect()]).find(([, r]) => r.top > 150 && r.bottom < window.innerHeight - 40 && r.height > 40); return t ? { x: t[1].left + 40, y: t[1].bottom - 6, h: t[1].height, name: (t[0].getAttribute('aria-label') || t[0].textContent).trim().slice(0, 30) } : null; });
+    await p2.evaluate(() => { window.__clicks = []; document.addEventListener('click', (e) => window.__clicks.push(1)); });
+    const s0 = await appState(p2);
+    await cdp2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: over.x, y: over.y, id: 1 }] });
+    for (let k = 1; k <= 5; k++) { await p2.waitForTimeout(20); await cdp2.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: over.x, y: over.y - Math.min(over.h - 12, 40) * k / 5, id: 1 }] }); }
+    await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p2.waitForTimeout(500);
+    const moved = await p2.evaluate(() => window.__clicks.length);
+    check('…and a finger that scrolls a list presses nothing in it', !!over && moved === 0 && (await appState(p2)).screen === s0.screen, over.name + ': ' + moved + ' clicks');
+    await ctx.close();
+  }
+
+  // 58. a page two fingers enlarged: a round button, as big as ever, in the corner of the part in view shows the whole
+  //     screen again, and the game goes on
+  if (want(58)) {
+    const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(p);
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    const look = () => p.evaluate(() => { const v = window.visualViewport, w = document.getElementById('whole'), r = w && !w.hidden ? w.getBoundingClientRect() : null;
+      return { scale: +v.scale.toFixed(2), button: r ? { size: Math.round(r.width * v.scale), inView: r.left >= v.offsetLeft - 0.5 && r.top >= v.offsetTop - 0.5 && r.right <= v.offsetLeft + v.width + 0.5 && r.bottom <= v.offsetTop + v.height + 0.5, x: (r.left + r.width / 2 - v.offsetLeft), y: (r.top + r.height / 2 - v.offsetTop) } : null, meta: document.querySelector('meta[name=viewport]').content }; });
+    const first = await look(), seen = [];
+    for (const far of [40, 60]) {
+      const pts = (d) => [{ x: 130 - d, y: 250, id: 1 }, { x: 190 + d, y: 250, id: 2 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(0) });
+      for (let d = 4; d <= far; d += 4) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(d) }); await p.waitForTimeout(25); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(500);
+      const big = await look();
+      if (big.button) await p.touchscreen.tap(big.button.x, big.button.y);
+      await p.waitForTimeout(1200);
+      seen.push([big, await look()]);
+    }
+    await p.getByRole('link', { name: /¡Vamos!/ }).first().click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(650);
+    const st = await appState(p);
+    check('a page two fingers enlarged shows whole again at a tap on the round button, as big as ever, in the part in view; and the app goes on',
+      first.scale === 1 && !first.button && seen.every(([x, y]) => x.scale > 1.05 && x.button && x.button.size === 64 && x.button.inView && y.scale === 1 && !y.button && y.meta === first.meta) && st.screen === 'Tonight',
+      JSON.stringify(seen.map(([x, y]) => [x.scale, x.button, y.scale])) + ' ' + st.screen);
+    await ctx.close();
+  }
+
+  // 59. what a child touches answers: a star that does not open yet shakes, with the soft note, and Mborevi'i hops on the
+  //     one that does (which opens at once after); on the first screen a touch on the sleeping Mborevi'i wakes him, and
+  //     does not go on
+  if (want(59)) {
+    const ctx = await b.newContext({ ...phone }); const p = await ctx.newPage();
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    await p.evaluate(() => { window.__beeps = []; const S = window.tpSound, was = S.beep; S.beep = function (k) { window.__beeps.push(k); return was.apply(S, arguments); }; });
+    const star = (re) => p.locator('#frame a').filter({ has: p.locator('svg') }).and(p.locator(`[aria-label*="${re}"]`)).first();
+    const motion = (l) => l.evaluate((e) => getComputedStyle(e).animationName);
+    const locked = star('todavía no');
+    await locked.click({ force: true }); await p.waitForTimeout(60);
+    const m1 = [await motion(locked), await p.evaluate(() => window.__beeps.splice(0).join())];
+    const hop = await p.evaluate(() => [...document.querySelectorAll('#frame svg, #frame div')].some((e) => /tp-hop/.test(getComputedStyle(e).animationName)));
+    await locked.click({ force: true }); await p.waitForTimeout(60);
+    const m2 = await motion(locked);
+    await star('es la de hoy').click(); await p.waitForTimeout(700);
+    const st = await appState(p);
+    check('a star that does not open yet shakes when it is tapped, each time, with the soft note, and Mborevi\'i hops on tonight\'s, which opens at once',
+      /^tp-shake-/.test(m1[0]) && m1[1] === 'wrong' && hop && /^tp-shake-/.test(m2) && m2 !== m1[0] && st.screen === 'Tonight', JSON.stringify([m1, hop, m2, st.screen]));
+    const p2 = await ctx.newPage();
+    await p2.goto(SITE, { waitUntil: 'networkidle' }); await p2.evaluate(() => localStorage.clear()); await p2.reload({ waitUntil: 'networkidle' }); await p2.waitForTimeout(600);
+    await p2.touchscreen.tap(245, 330); await p2.waitForTimeout(500);
+    const w1 = [(await appState(p2)).screen, /Maitei! Che réra Mborevi'i/.test(await frameText(p2))];
+    await p2.waitForTimeout(1300); await p2.touchscreen.tap(215, 390); await p2.waitForTimeout(500);
+    const w2 = (await appState(p2)).screen;
+    check('a touch on the sleeping Mborevi\'i wakes him, and never goes on by itself', w1[0] === 'Welcome' && w1[1] && w2 === 'Welcome', JSON.stringify([w1, w2]));
+    await clickName(p2, 'link', /Jaha, vamos/);
+    const key = () => p2.evaluate(() => { const k = [...document.querySelectorAll('#frame a[href]')].pop(); return [k.innerText.replace(/\s+/g, ' ').trim(), k.getAttribute('aria-disabled'), document.querySelectorAll('#frame button[aria-pressed="true"]').length]; });
+    const g0 = await key();
+    await p2.locator('#frame a[href]').last().click({ force: true }); await p2.waitForTimeout(500);
+    const g1 = (await appState(p2)).screen;
+    await clickName(p2, 'button', /^Preescolar/);
+    const g2 = await key();
+    await clickName(p2, 'link', /Elegir Preescolar/);
+    check('on the first start no grade is chosen, and «Jaha!» waits until one is', g0[0] === 'Jaha! Elegí un grado' && g0[1] === 'true' && g0[2] === 0 && g1 === 'Grade' && g2[0] === 'Jaha! Elegir Preescolar' && g2[1] === 'false' && g2[2] === 1 && (await appState(p2)).screen === 'Home', JSON.stringify([g0, g1, g2]));
+    await ctx.close();
+  }
+
   await b.close();
   const bad = results.filter((r) => !r.ok);
   console.log(`\n${results.length - bad.length} of ${results.length} checks passed`);

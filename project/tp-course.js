@@ -338,9 +338,9 @@
        its pages are then put in order (order); wh, a board of its own: who, where, when and what, asked about the
        night's tale and the unit's earlier one; make, a board of its own: the child chooses when, who, where and what is
        found, and the app shows and tells that story */
-    tale: { gn: "Mombe'u", es: 'Un cuento', screen: 'Story', skill: "amoñe'ẽ" },
-    wh: { gn: "Máva, moõ, araka'e?", es: '¿Quién, dónde, cuándo?', screen: 'Map', skill: 'ahendu' },
-    make: { gn: "Ejapo ne mombe'u", es: 'Inventá tu cuento', screen: 'Make', skill: 'ahai' }
+    tale: { gn: "Mombe'u", es: 'Cuento', screen: 'Story', skill: "amoñe'ẽ" },
+    wh: { gn: "Mávapa, moõpa, araka'épa?", es: '¿Quién, dónde, cuándo?', screen: 'Map', skill: 'ahendu' },
+    make: { gn: "Ejapo peteĩ mombe'u", es: 'Hacé un cuento', screen: 'Make', skill: 'ahai' }
   };
   /* the four abilities of the MEC programs, said the way a child says them */
   C.SKILLS = {

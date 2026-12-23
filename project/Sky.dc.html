@@ -37,7 +37,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: linear-gradient(180deg, #F7A86E 0%, #B9619E 12%, #4A2A8F 26%, #1E1460 58%, #110A38 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif">
+<div data-sky="" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: linear-gradient(180deg, #F7A86E 0%, #B9619E 12%, #4A2A8F 26%, #1E1460 58%, #110A38 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <defs>
@@ -93,7 +93,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ sel.kicker }}</div>
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.15">{{ sel.title }}</div>
 <sc-if value="{{ sel.replay }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ sel.openUnits }}" aria-label="{{ sel.replayAria }}" aria-haspopup="dialog" style="align-self: flex-start; height: 64px; margin: -8px 0 -12px -4px; padding: 0 4px; border: 0; background: none; display: flex; align-items: center">
+<button type="button" ref="{{ replayRef }}" onClick="{{ sel.openUnits }}" aria-label="{{ sel.replayAria }}" aria-haspopup="dialog" style="align-self: flex-start; height: 64px; margin: -8px 0 -12px -4px; padding: 0 4px; border: 0; background: none; display: flex; align-items: center">
 <div style="height: 40px; box-sizing: border-box; padding: 0 14px 0 8px; border-radius: 20px; background: #FFE7A3; border: 2px solid #3B2418; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; color: #2A1B3D; white-space: nowrap">
 <svg viewBox="0 0 30 30" width="26" height="26" aria-hidden="true"><path d="{{ sel.star }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.8" stroke-linejoin="round"/></svg>
 Jugar otra vez
@@ -107,7 +107,7 @@ Jugar otra vez
 
 <sc-if value="{{ sheet.on }}" hint-placeholder-val="{{ false }}">
 <div aria-hidden="true" onClick="{{ sheet.close }}" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(17, 10, 56, 0.6)"></div>
-<div role="dialog" aria-label="{{ sheet.aria }}" style="position: absolute; left: 16px; right: 16px; bottom: 34px; box-sizing: border-box; padding: 12px 8px 16px 16px; border-radius: 26px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; flex-direction: column; gap: 10px">
+<div role="dialog" aria-modal="true" aria-label="{{ sheet.aria }}" style="position: absolute; left: 16px; right: 16px; bottom: 34px; box-sizing: border-box; padding: 12px 8px 16px 16px; border-radius: 26px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: flex-start; gap: 4px">
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-top: 4px">
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ sheet.kicker }}</div>
@@ -136,7 +136,7 @@ Jugar otra vez
 <svg viewBox="0 0 56 56" width="56" height="56"><path d="{{ u.star }}" fill="{{ u.fill }}" stroke="{{ u.stroke }}" stroke-width="2" stroke-linejoin="round" stroke-dasharray="{{ u.dash }}"/></svg>
 <div style="position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 22px; color: #6E5FD0">{{ u.n }}</div>
 </div>
-<div lang="gn" style="width: {{ u.nameW }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ u.namePx }}; line-height: 1.1; color: #8C7CC8; text-align: center; overflow-wrap: normal; word-break: normal">{{ u.name }}</div>
+<div lang="gn" style="width: {{ u.nameW }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ u.namePx }}; line-height: 1.1; color: #6E5DB0; text-align: center; overflow-wrap: normal; word-break: normal">{{ u.name }}</div>
 </div>
 </sc-if>
 </sc-for>
@@ -163,8 +163,9 @@ Jugar otra vez
    grade's sheet of units (app.sheet: the path's «Jugar otra vez», when nothing is left to play anywhere), that grade
    is picked and its sheet is open. A unit's name under its star wraps only at its spaces, never inside a word: a word
    wider than the star's 72 px draws the name smaller, half a pixel at a time, down to 12 px; one still wider at 12 px
-   («Mymbakuéra») takes as much of the 8 px between two stars as it needs, centred under its star. On its own:
-   Preescolar finished (the Moon shines) and 1.º grado, the child's own, with one star lit. */
+   («Mymbakuéra») takes as much of the 8 px between two stars as it needs, centred under its star. Its cross, a tap
+   beside it and Escape close the sheet. On its own: Preescolar finished (the Moon shines) and 1.º grado, the child's
+   own, with one star lit. */
 const N = 10;
 const XL = 104, XR = 286;
 const Y0 = 662, DY = 57;
@@ -182,14 +183,21 @@ const want = props && props.app && props.app.sheet;
 const sheetAt = want ? window.tpCourse.grades().findIndex((g) => g.code === want) : -1;
 this.state = { at: null, pick: sheetAt >= 0 ? sheetAt : null, walking: false, flip: false, pose: null, units: sheetAt >= 0 };
 this.timers = [];
-/* the sheet of units takes the focus when it opens (a keyboard or a screen reader starts there) */
-this.sheetRef = (el) => { if (el && el !== this.sheetEl) { this.sheetEl = el; try { el.focus({ preventScroll: true }); } catch (e) {} } if (!el) this.sheetEl = null; };
+/* the sheet of units takes the focus when it opens (a keyboard or a screen reader starts there), and until it is closed
+   what is behind it can neither be reached nor be read out; closed, the focus goes back to «Jugar otra vez» */
+this.sheetRef = (el) => {
+if (el && el !== this.sheetEl) { this.sheetEl = el; this.behind(el); try { el.focus({ preventScroll: true }); } catch (e) {} }
+if (!el) { this.sheetEl = null; this.behind(null); }
+};
+this.replayRef = (el) => { this.replayEl = el; };
 /* how many times fonts have come in (the names are measured again then) */
 this.fonts = 0;
 }
 /* a sheet open as the sky opens keeps the focus the App gives the screen's title as it comes in; a font that comes in
    later draws the names anew, measured in it (as each face comes in, as Main's header is) */
 componentDidMount() {
+this.onKey = (e) => { if (e.key === 'Escape' && this.state.units && !e.defaultPrevented) { e.preventDefault(); this.shut(); } };
+if (document.addEventListener) document.addEventListener('keydown', this.onKey);
 if (this.state.units) this.timers.push(setTimeout(() => { if (this.sheetEl && this.state.units) { try { this.sheetEl.focus({ preventScroll: true }); } catch (e) {} } }, 0));
 this.onFonts = () => { if (this.gone) return; this.fonts++; if (this.state.units) this.setState({}); };
 const F = typeof document !== 'undefined' && document.fonts;
@@ -202,9 +210,28 @@ if (typeof F.forEach === 'function') F.forEach((f) => { if (f.status === 'loadin
 if (F.ready && F.ready.then) F.ready.then(this.onFonts, () => {});
 }
 }
+/* everything on the screen but the sheet (el: its title) and the shade under it is put out of reach, or, with no sheet,
+   back in it */
+behind(el) {
+(this.away || []).forEach((x) => { x.inert = false; });
+this.away = [];
+const box = el && el.closest ? el.closest('[role="dialog"]') : null;
+if (!box) return;
+let on = box;
+/* (each part up to the screen itself, whatever the runtime wraps the sheet in) */
+while (on.parentElement && !on.parentElement.hasAttribute('data-sky')) on = on.parentElement;
+if (!on.parentElement) return;
+[].forEach.call(on.parentElement.children, (x) => { if (x !== on && !x.contains(box) && x !== on.previousElementSibling) { x.inert = true; this.away.push(x); } });
+}
+shut() {
+if (!this.state.units) return;
+this.setState({ units: false });
+this.timers.push(setTimeout(() => { if (!this.gone && !this.state.units && this.replayEl) { try { this.replayEl.focus({ preventScroll: true }); } catch (e) {} } }, 0));
+}
 componentWillUnmount() {
 this.gone = true;
 this.timers.forEach((t) => clearTimeout(t));
+if (this.onKey && document.removeEventListener) document.removeEventListener('keydown', this.onKey);
 const F = typeof document !== 'undefined' && document.fonts;
 if (F && F.removeEventListener) { F.removeEventListener('loadingdone', this.onFonts); if (this.onFace) F.removeEventListener('loading', this.onFace); }
 if (this.ruler && this.ruler.parentNode) this.ruler.parentNode.removeChild(this.ruler);
@@ -364,7 +391,7 @@ open: () => { if (act && !this.state.walking) act.view(u.n, g.code); }
 };
 }) : [];
 const replay = pg.lit > 0 && units.length > 0;
-const close = () => { if (this.state.units) this.setState({ units: false }); };
+const close = () => this.shut();
 const sel = {
 kicker: (g.label + ' · ' + g.cycle).toUpperCase(),
 title: g.gn ? fig.gn + ' · ' + g.gn : fig.gn,
@@ -388,7 +415,7 @@ return {
 field: C.starfield('sky', 390, 120, 700, 80),
 dust: C.dust(band, 'sky-dust', 150, 60),
 band: band.d,
-stops, tap, sel, sheet, sheetRef: this.sheetRef,
+stops, tap, sel, sheet, sheetRef: this.sheetRef, replayRef: this.replayRef,
 toMain: nav('Main'),
 talk: !!(this.state.said && this.state.voiced)
 };

@@ -9,10 +9,11 @@
      comes, however quick the taps (a page read before, or on another night, turns at once); at the guess «Upéi» waits
      for a picture, asking again; the picture's words are said, then what Mborevi'i answers; the choice can be changed;
      the end card says whether it went so, never that it was wrong.
-   - «Máva, moõ, araka'e?» (Map): the night's tale and then the unit's earlier one, a window filled by each answer, in
-     their order; a miss opens the page that tells it, and it is read; two misses ring the right card alone; the whole
-     answer is written and said once found; looking at the page before answering is no miss, and a double tap one.
-   - «Ejapo ne mombe'u» (Make): every story of the four choices (144) is told in the words tp-grades.js has for it,
+   - «Mávapa, moõpa, araka'épa?» (Map): the night's tale and then the unit's earlier one, a window filled by each
+     answer, in their order; a miss opens the page that tells it, and it is read; two misses ring the right card
+     alone; the whole answer is written and said once found; looking at the page before answering is no miss, and a
+     double tap one.
+   - «Ejapo peteĩ mombe'u» (Make): every story of the four choices (144) is told in the words tp-grades.js has for it,
      each line said, in its order; a choice can be changed; then the child tells it, with the words put away and the
      pictures of what was chosen as clues; nobody in the picture stands on another, or out of it; the star is won once,
      and another story keeps it.

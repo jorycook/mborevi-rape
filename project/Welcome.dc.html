@@ -60,6 +60,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <dc-import name="Mborevi" pose="{{ tap.pose }}" size="190" hint-size="190px,154px"></dc-import>
 </div>
 </div>
+<div onClick="{{ wake }}" aria-hidden="true" style="position: absolute; left: 50px; top: 110px; width: 300px; height: 372px"></div>
 
 <sc-if value="{{ awake }}" hint-placeholder-val="{{ false }}">
 <div role="status" style="position: absolute; left: 150px; right: 20px; top: 150px; box-sizing: border-box; padding: 12px 14px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; flex-direction: column; gap: 2px; animation: tp-pop 420ms ease-out">
@@ -92,12 +93,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* The first screen: Mborevi'i sleeps on the crescent moon (Jasy). «Epáy, Mborevi'i!» wakes him: he jumps down, says
-   his name in Guarani (out loud too, once the shared sound file is in), and the button becomes «Jaha!», which goes on
-   to choose the grade. On the site in Safari on an iPhone or iPad (not opened from the home-screen icon), a note asks
-   the grown-ups to add the app to the home screen before starting: Safari erases what a site keeps after some days
-   without a visit, and the icon keeps its own, so after the first night it would be too late. The note goes under the
-   title, and the title with it stands on the button instead of at its usual height, so that nothing overlaps. */
+/* The first screen: Mborevi'i sleeps on the crescent moon (Jasy). «Epáy, Mborevi'i!», or a tap on him, wakes him: he
+   jumps down, says his name in Guarani (out loud too, once the shared sound file is in), and the button becomes
+   «Jaha!», which goes on to choose the grade. On the site in Safari on an iPhone or iPad (not opened from the
+   home-screen icon), a note asks the grown-ups to add the app to the home screen before starting: Safari erases what
+   a site keeps after some days without a visit, and the icon keeps its own, so after the first night it would be too
+   late. The note goes under the title, and the title with it stands on the button instead of at its usual height, so
+   that nothing overlaps. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -110,16 +112,18 @@ renderVals() {
 const C = window.tpCourse;
 const act = this.props.act;
 const awake = this.state.awake;
-/* one button: the first tap wakes him, the next one (not a double tap) goes on to the grades */
-const main = (e) => {
-if (!this.state.awake) {
-e.preventDefault();
-this.wokeAt = Date.now();
+/* he wakes, hops and says who he is; awake, he hops and says it again */
+const wake = () => {
+if (this.state.hop) return;
+if (!this.state.awake) this.wokeAt = Date.now();
 C.say(C.VOICE.hello);
 this.setState({ awake: true, hop: true });
 this.timers.push(setTimeout(() => this.setState({ hop: false }), 1200));
-return;
-}
+};
+/* one button: the first tap wakes him, the next one (not a double tap) goes on to the grades. A tap on him or on the
+   Moon wakes him too (what a child who does not read touches first), and never goes on: the button does */
+const main = (e) => {
+if (!this.state.awake) { e.preventDefault(); wake(); return; }
 if (Date.now() - (this.wokeAt || 0) < 600) { e.preventDefault(); return; }
 if (act) { e.preventDefault(); act.go('Grade'); }
 };
@@ -140,7 +144,7 @@ moonEyes: awake ? 'M88 248q10-8 20 0' : 'M88 250q10 8 20 0',
 tap: awake
 ? { left: '120px', top: '312px', turn: 'rotate(0deg)', pose: this.state.hop ? 'happy' : 'stand', anim: 'none' }
 : { left: '150px', top: '250px', turn: 'rotate(-14deg)', pose: 'sleep', anim: 'tp-breathe 3.2s ease-in-out infinite' },
-main,
+main, wake,
 mainAria: awake ? 'Jaha, vamos: elegir el grado' : "Epáy, Mborevi'i: despertalo"
 };
 }

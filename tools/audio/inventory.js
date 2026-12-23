@@ -4,12 +4,14 @@
 // its last word, end, which the clip must end with) and the questions the big star asks about it (night.text.asks,
 // phrases), the tasks of its things (a word's use, without the thing and whole: 3.º grado's instructions) and what the
 // big star asks about them, or about a recipe's steps (C.asksOf), phrases too, the story pages ('s:' + story + ':' +
-// page). Every rhyme word (the text's rhymes, night.text.rhymes, and
-// the bank's) has itself as its end, so that its clip is heard to end with the whole word, its last syllable the rhyme;
-// so has every word the rhyme game can deal as a wrong card (see wrongCards), which it names aloud too: each in every
-// grade that lists its key, since a key has one clip in every sound file that has it.
-// A text's alternate lines (night.text.alt) and their questions (night.text.altAsks) are not asked for until the
-// lessons swap them in: unit_keys.js lists them apart. Prints JSON: [{grade, key, text, kind, es[, end]}]
+// page), and 3.º grado's tales (C.taleOf: their pages, the guess with its two choices and what Mborevi'i says to it,
+// the questions and their whole answers; a question's cards are never named, so they are not listed) and the story a
+// child makes (C.makeOf: its questions, every choice and every line). Every rhyme word (the text's rhymes,
+// night.text.rhymes, and the bank's) has itself as its end, so that its clip is heard to end with the whole word, its
+// last syllable the rhyme; so has every word the rhyme game can deal as a wrong card (see wrongCards), which it names
+// aloud too: each in every grade that lists its key, since a key has one clip in every sound file that has it. A text's
+// alternate lines (night.text.alt) and their questions (night.text.altAsks) are not asked for until the lessons swap
+// them in: unit_keys.js lists them apart. Prints JSON: [{grade, key, text, kind, es[, end]}]
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 const P = require('path').resolve(__dirname, '..', '..', 'project') + '/';
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require(P + f));
@@ -53,6 +55,19 @@ C.grades().forEach((g) => {
       if (s.data.story) {
         const st = (window.__tpStories || {})[s.data.story];
         if (st) st.pages.forEach((p, i) => add(g.code, 's:' + s.data.story + ':' + (i + 1), p.gn, 'story', p.es));
+      }
+      /* what the tale games say, each with the key the engine gives it: a page, a line, or one word (a card's name) */
+      const say = (x, kind) => { if (x && x.gn) add(g.code, x.key, x.gn, kind || (/\s/.test(x.gn) ? 'phrase' : 'word'), x.es); };
+      const tale = C.taleOf(s), make = C.makeOf(s);
+      if (tale) {
+        tale.pages.forEach((p) => say(p, 'story'));
+        if (tale.guess) [tale.guess, tale.guess.see].concat(tale.guess.options).forEach((x) => say(x));
+        tale.asks.forEach((a) => { say(a, 'phrase'); say(a.said, 'phrase'); });
+      }
+      if (make) {
+        C.MAKE.forEach((k) => { say(make.ask[k]); make[k].forEach((o) => { say(o); say(o.line); }); });
+        Object.keys(make.go).forEach((k) => say(make.go[k]));
+        [make.end, make.fin, make.tell].forEach((x) => say(x));
       }
     } else {
       C.unitWords(g.code, s.unit).forEach((w) => add(g.code, 'w:' + C.fold(w.gn), w.gn, 'word', w.es));
