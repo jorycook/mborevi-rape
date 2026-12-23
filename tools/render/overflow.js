@@ -476,20 +476,20 @@ const U6 = [
 ];
 /* 3.º grado's unit 1, its instructions: the same, on each of its games. A round is answered through the board on screen
    (u.do: its own handlers, as a tap would call them, the wrong thing or the right one, by what the board was dealt),
-   and the end card is reached as the last answer reaches it (u.over) */
+   and the end card is reached as the last answer reaches it (u.over). Each: the board (b), and the answer given it */
 const DO = {
   /* what a task needs: the picture of the thing, or another */
-  use: `const b = ${BOARD('roundsOf')}; const w = b.wordsList[b.state.r]; b.renderVals().options.filter((o) => (o.key === w.picKey) === right)[0].pick();`,
+  use: [BOARD('roundsOf'), `const w = b.wordsList[b.state.r]; b.renderVals().options.filter((o) => (o.key === w.picKey) === right)[0].pick();`],
   /* the house: the thing the instruction names in its room, or the same thing in the other room */
-  house: `const b = ${BOARD('plan')}; const a = b.plan().asks[b.state.q]; b.renderVals().rooms[right ? a.room : 1 - a.room][a.thing === 'tesape' ? 'lamp' : 'tv'].pick();`,
+  house: [BOARD('plan'), `const a = b.plan().asks[b.state.q]; b.renderVals().rooms[right ? a.room : 1 - a.room][a.thing === 'tesape' ? 'lamp' : 'tv'].pick();`],
   /* the recipe: the next step's card, or the one after it */
-  steps: `const b = ${BOARD('plan')}; const P = b.plan(), r = b.state.r, n = b.state.placed.length; b.renderVals().cards[P.decks[r].indexOf(P.rounds[r][n + (right ? 0 : 1)])].pick();`,
+  steps: [BOARD('plan'), `const P = b.plan(), r = b.state.r, n = b.state.placed.length; b.renderVals().cards[P.decks[r].indexOf(P.rounds[r][n + (right ? 0 : 1)])].pick();`],
   /* the sentence: the next word's key, or another one still in its place */
-  sentence: `const b = ${BOARD('wordsOf')}; const w = b.wordsList[b.state.r]; b.renderVals().keys.filter((k) => k.off !== 'true' && (k.t === w.parts[b.state.got.length]) === right)[0].tap();`,
+  sentence: [BOARD('wordsOf'), `const w = b.wordsList[b.state.r]; b.renderVals().keys.filter((k) => k.off !== 'true' && (k.t === w.parts[b.state.got.length]) === right)[0].tap();`],
   /* a word that comes back: its picture, or another */
-  recall: `const b = ${BOARD('roundsOf')}; const w = b.wordsList[b.state.r]; b.renderVals().options.filter((o) => (o.key === w.picKey) === right)[0].pick();`,
+  recall: [BOARD('roundsOf'), `const w = b.wordsList[b.state.r]; b.renderVals().options.filter((o) => (o.key === w.picKey) === right)[0].pick();`],
   /* a question on a tale: its answer, or another card */
-  wh: `const b = ${HOLDS(['t', 'open'])}; const a = window.tpCourse.talesOf(b.view().step)[b.state.t].asks; const q = ['who', 'where', 'when', 'what'].map((k) => a.filter((x) => x.wh === k)[0])[b.state.q]; b.renderVals().options.filter((o) => (o.gn === q.right.gn) === right)[0].pick();`
+  wh: [HOLDS(['t', 'open']), `const a = window.tpCourse.talesOf(b.view().step)[b.state.t].asks; const q = ['who', 'where', 'when', 'what'].map((k) => a.filter((x) => x.wh === k)[0])[b.state.q]; b.renderVals().options.filter((o) => (o.gn === q.right.gn) === right)[0].pick();`]
 };
 /* the boards that carry the state of the told tale, the question game and the tale a child makes */
 const TALE = BOARD('still'), WH = HOLDS(['t', 'open']), MAKE = BOARD('anew');
@@ -690,7 +690,15 @@ async function unitPass(b, grade, unit, screens, atOnce) {
           wait,
           /* one answer on the game on screen (DO), right or wrong; a field of the board's state; the board's state set
              as its last answer (or the last of a round) leaves it */
-          do: async (what, right, ms) => { await p.evaluate(`(() => { const right = ${!!right}; ${DO[what]} })()`); await wait(ms || 450); },
+          do: async (what, right, ms) => {
+            /* no finger is behind this answer: the board takes it for one that has rested (as if its question had been
+               there for long: C.hasty). One that changes nothing is a problem: what is looked at next would be the
+               question again */
+            const [board, act] = DO[what];
+            await p.evaluate(`(() => { const right = ${!!right}, b = ${board}, was = JSON.stringify(b.state); b.askedAt = 0; window.__took = () => JSON.stringify(b.state) !== was; ${act} })()`);
+            await wait(ms || 450);
+            if (!(await p.evaluate('window.__took()'))) { problems++; console.log(`${w}x${h} ${screen}: ${right ? 'a right' : 'a wrong'} answer (${what}) changes nothing`); }
+          },
           state: (method, field) => p.evaluate(`(${BOARD(method)} || { state: {} }).state[${JSON.stringify(field)}]`),
           /* the game opened again with another deal (the salt); what it dealt, by its Guarani; the night's sentences */
           again: async (salt) => { await p.evaluate((x) => { window.__tpSalt = x; }, salt); await app(`a.act.go('Tonight');`); await wait(700); await app(`a.act.open(${JSON.stringify(id)}, ${JSON.stringify(game)});`); await wait(500); },
