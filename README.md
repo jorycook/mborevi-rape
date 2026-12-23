@@ -944,18 +944,19 @@ changed, fails it.
 node tests/test-voces.js
 ```
 
-`test-voces.js` holds what the listening page (`voces/voces.html`) says under each clip, from the page's own `why()`
-and `WHY` (its words for each finding of the recognizer), run on their own: in every case word for word, a listener's
-mark first (an approved clip of the app «Alguien lo escuchó y lo marcó «Suena bien».», with «; su marca vale más que
-el reconocedor, que …» when the recognizer found something; a clip marked «Suena mal» «Retenido porque alguien lo
-escuchó y lo marcó «Suena mal».» when held, «Alguien lo escuchó…» when not, then « Además, el reconocedor …»), then
-the recognizer's findings as before. Every code the page's clips carry and the voice tools write must have its words,
-and every held clip's line must say why. It also holds the marks' export at the page's foot: folded away, a read-only
-box with every mark as one JSON array (`{id, data: {verdict, note, grade, key, text, at}}`, by id), «Copiar», and «No
-hay marcas.» with none; and the page writes nothing but a mark. «Copiar» says beside it what happened, on every route a
-browser may take: «Copiado.» when the clipboard took the text or the browser's own copy of the selection worked, «No se
-pudo copiar: el texto quedó seleccionado.» when neither did; the text stays selected either way, and the line goes at
-each tap (so that a second «Copiado.» is said again) and when the marks change.
+`test-voces.js` holds what the listening page (`voces/voces.html`) says under each clip, from the page's own `why()` and
+`WHY` (its words for each finding of the recognizer), run on their own: in every case word for word, a listener's mark
+first (an approved clip of the app «Alguien lo escuchó y lo marcó «Suena bien».», with «; su marca vale más que el
+reconocedor, que …» when the recognizer found something; a clip marked «Suena mal» «Retenido porque alguien lo escuchó y
+lo marcó «Suena mal».» when held, «Alguien lo escuchó…» when not, then « Además, el reconocedor …»), then the
+recognizer's findings as before. Every code the page's clips carry and the voice tools write must have its words, and
+every held clip's line must say why. Every grade with clips must have its name on the page and its button in the filter
+of grades. It also holds the marks' export at the page's foot: folded away, a read-only box with every mark as one JSON
+array (`{id, data: {verdict, note, grade, key, text, at}}`, by id), «Copiar», and «No hay marcas.» with none; and the
+page writes nothing but a mark. «Copiar» says beside it what happened, on every route a browser may take: «Copiado.»
+when the clipboard took the text or the browser's own copy of the selection worked, «No se pudo copiar: el texto quedó
+seleccionado.» when neither did; the text stays selected either way, and the line goes at each tap (so that a second
+«Copiado.» is said again) and when the marks change.
 
 ```bash
 node tests/test-clips.js
@@ -974,7 +975,7 @@ GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pu
 `test-clips.js`, `voiced.js --check`, the twelve `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister, the
 song, the first game on the poem's night and the big star) and of 3.º grado's unit 1 (its first game, what a task needs,
-the house at night, the recipe, the sentence and the big star), the voice check's 161 tests
+the house at night, the recipe, the sentence and the big star), the voice check's 162 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions: its
 tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so that
 one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js` draws now
@@ -1213,7 +1214,7 @@ passes with nothing wrong, or, for a text of more than 12 letters, at the first 
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
 keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (161 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
+tested (162 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
 lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
 held words among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of
 `--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and

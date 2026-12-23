@@ -6,7 +6,8 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    r, follow joined by « y ». Each case is checked word for word on the page's own why() and WHY, taken from its script
    and run in a context of their own; then every code a clip of the page carries (voces/clips.json), and every code the
    voice tools write (make_sound.py's WHY, recheck.py's «letters», marks.py's «Suena mal»), must have its words, and
-   every clip of the page gets a line it can show.
+   every clip of the page gets a line it can show. Every grade with clips has its name there, and its button in the
+   filter of grades.
    The page's foot also hands the marks to whoever looks after the app (marks.py reads them): folded away, «Para quien
    cuida la app: exportar las marcas» opens on a read-only box with every mark as one JSON array, each document as the
    database lists it, {id, data: {verdict, note, grade, key, text, at}}, by id, and «Copiar»; with no marks (no
@@ -113,6 +114,25 @@ if (why) clips.forEach((c) => {
   if (/undefined|null|NaN/.test(t)) problems.push(c.key + ' (' + c.id + '): «' + t + '»');
   if (c.status === 'held' && !/^Retenido porque /.test(t)) problems.push(c.key + ' (' + c.id + ') is held, and its line does not say why: «' + t + '»');
 });
+
+/* the grade of each clip of the page: its name in the clip's last label (GRADES), and a button of its own in the
+   filter of grades, in the lessons' order after «Todos los grados». A grade written since the page was made would
+   otherwise be «undefined» there, and its clips could be found only among all the others */
+{
+  const NAMES = { pre: 'Preescolar' };
+  for (let n = 1; n <= 9; n++) NAMES['g' + n] = n + '.º grado';
+  NAMES.ui = "Mborevi'i";
+  const has = Object.keys(NAMES).filter((g) => clips.some((c) => c.grade === g));
+  clips.forEach((c) => { if (!NAMES[c.grade]) problems.push(c.key + ' (' + c.id + ') has the grade «' + c.grade + '»'); });
+  let GRADES = {};
+  try { GRADES = vm.runInNewContext(decl('var GRADES = {') + ';\nGRADES', {}); }
+  catch (e) { problems.push('voces.html has no «var GRADES = {…}» that runs on its own: ' + e.message); }
+  has.forEach((g) => { if (GRADES[g] !== NAMES[g]) problems.push('voces.html\'s GRADES calls ' + g + ' «' + GRADES[g] + '», not «' + NAMES[g] + '»'); });
+  const seg = (/<div class="seg"[^>]*\bid="seg-grade">([\s\S]*?)<\/div>/.exec(page) || [])[1] || '';
+  const buttons = [...seg.matchAll(/<button\b([^>]*)>([^<]*)<\/button>/g)].map((m) => (/\bdata-g="([^"]*)"/.exec(m[1]) || [])[1] + ' ' + m[2]);
+  const want = ['all Todos los grados'].concat(has.map((g) => g + ' ' + NAMES[g]));
+  if (buttons.join(' | ') !== want.join(' | ')) problems.push('the filter of grades has the buttons ' + buttons.join(' | ') + ', not ' + want.join(' | '));
+}
 
 /* the marks' export at the page's foot */
 {

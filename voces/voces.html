@@ -110,6 +110,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
       <button type="button" id="g-pre" data-g="pre" aria-pressed="false">Preescolar</button>
       <button type="button" id="g-g1" data-g="g1" aria-pressed="false">1.º grado</button>
       <button type="button" id="g-g2" data-g="g2" aria-pressed="false">2.º grado</button>
+      <button type="button" id="g-g3" data-g="g3" aria-pressed="false">3.º grado</button>
       <button type="button" id="g-ui" data-g="ui" aria-pressed="false">Mborevi'i</button>
     </div>
   </div>
@@ -131,7 +132,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 
 <script>
 (function () {
-  var GRADES = { pre: 'Preescolar', g1: '1.º grado', g2: '2.º grado', ui: "Mborevi'i" };
+  var GRADES = { pre: 'Preescolar', g1: '1.º grado', g2: '2.º grado', g3: '3.º grado', ui: "Mborevi'i" };
   var KINDS = { word: 'palabra', phrase: 'frase', story: 'cuento', line: "frase de Mborevi'i" };
   /* a line is Mborevi'i's own (the ui file), or a line of a night's text: a poem, a tongue twister, a song */
   function kind(c) { return c.kind === 'line' && c.grade !== 'ui' ? 'verso' : KINDS[c.kind] || c.kind; }

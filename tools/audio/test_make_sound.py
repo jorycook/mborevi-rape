@@ -1472,6 +1472,11 @@ class Build(unittest.TestCase):
         self.assertEqual([(c['key'], c['status'], c['id']) for c in page], [
             ('w:kamby', 'held', review.key_id('w:kamby')), ('w:apyka', 'app', review.key_id('w:apyka'))])
 
+    def test_the_clips_of_every_grade_in_the_lessons_order(self):
+        # a grade written later (3.º grado, and on to 9.º) is built like the ones before it, in the lessons' order
+        page = self.build([self.run_entry(f'w:{g}', g, grade=g) for g in ('ui', 'g9', 'g3', 'pre', 'g2')])
+        self.assertEqual([c['grade'] for c in page], ['pre', 'g2', 'g3', 'g9', 'ui'])
+
     def test_built_again_the_same_audio_keeps_its_id_and_a_replaced_clip_stays_with_its_id(self):
         self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:avati', 'V')])
         page = self.build([self.run_entry('w:apyka', 'A'), self.run_entry('w:avati', 'V2')])

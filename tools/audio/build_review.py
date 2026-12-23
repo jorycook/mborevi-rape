@@ -38,7 +38,7 @@ with open(a.inventory, encoding='utf-8') as fh:
     inv = json.load(fh)
 path = a.clips
 gloss = {(x['grade'], x['key']): x for x in inv}
-ORDER = ['pre', 'g1', 'g2', 'ui']
+ORDER = ['pre', *(f'g{n}' for n in range(1, 10)), 'ui']   # the lessons' order, every grade of the school
 out, seen = [], {}
 for r in sorted(report, key=lambda r: ORDER.index(r['grade'])):
     if r['key'] in seen:

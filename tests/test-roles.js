@@ -112,9 +112,9 @@ if (!isMainThread) {
   const stars = [...new Set(voice.flatMap((v) => Object.keys(othersOf(v))))];
   /* the grades of an entry whose clip no sound file of 2.º grado has: unit 6 never deals its word, so its counts must
      say how its own grades' big stars ask it, each that does */
-  const GRADE = { 'tp-sound-pre.js': 'pre', 'tp-sound-g1.js': 'g1', 'tp-sound-g2.js': 'g2' };
+  const gradeOf = (f) => (/^tp-sound-(pre|g\d)\.js$/.exec(f) || [])[1];
   const away = (v) => {
-    const g = [...new Set(((v && Array.isArray(v.files) && v.files) || []).map((f) => GRADE[f]).filter(Boolean))];
+    const g = [...new Set(((v && Array.isArray(v.files) && v.files) || []).map(gradeOf).filter(Boolean))];
     return g.includes('g2') ? [] : g;
   };
   const grades = [...new Set(voice.flatMap(away))];
