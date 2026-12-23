@@ -7,6 +7,8 @@
      string), or is a word an earlier unit teaches as it is, or one of a sentence that was read.
    - Every verdict of the first three checks that is not «ok» was answered: its string is in «changed», or «rejected»
      says why it stayed; and what was changed is not in the app any more.
+   - «revised»: what a review of the unit once built changed is in the app as it says, and the old words with their
+     Spanish are not.
    - «voice»: each clip of the unit is the recorded one, on the listening page as recorded, and made as its words say;
      «copied» and «still_held» as they say (tests/records.js). Everything of 3.º grado that the app says aloud
      (tools/audio/inventory.js) is accounted for by one of its units' records.
@@ -55,6 +57,19 @@ for (const c of record.changed) {
   if (!c.why) bad('the change of ' + c.id + ' gives no reason');
   const was = c.from.split(' · ')[0], is = c.to.split(' · ')[0];
   if (was !== is && app.has(R.bare(was))) bad('«' + was + '» was changed («' + is + '»), and is still in the app');
+}
+/* the pairs «Guarani · Spanish» of the unit, and for a board's own words the board itself */
+const pairs = new Set();
+(function walk(o) {
+  if (Array.isArray(o)) o.forEach(walk);
+  else if (o && typeof o === 'object') { if (typeof o.gn === 'string' && typeof o.es === 'string') { pairs.add(o.gn + ' · ' + o.es); pairs.add(o.es); } Object.values(o).forEach(walk); }
+})(now);
+for (const c of record.revised) {
+  if (!c.why || !c.from.length || !c.to.length) bad('«revised»: ' + c.where + ' gives no reason, or not what changed');
+  const page = c.board && fs.readFileSync(c.board, 'utf8');
+  const has = (x) => page ? x.split(' · ').every((y) => page.indexOf('>' + y + '<') >= 0) : pairs.has(x);
+  c.to.forEach((x) => { if (!has(x)) bad('«revised»: ' + c.where + ': «' + x + '» is not in the app'); });
+  c.from.forEach((x) => { if (has(x)) bad('«revised»: ' + c.where + ': «' + x + '» is still in the app'); });
 }
 
 /* ---------- the voice ---------- */

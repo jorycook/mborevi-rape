@@ -57,11 +57,11 @@ should still look at in each, the rhyme game's name among it, is in [MEC.md](MEC
 - **A night opens with words from before.** From a grade's second night on, a night not begun yet first asks two or
   three words of the nights already played («Nemandu'ápa?», *¿Te acordás?*), in the board of «Ehendu ha eiporavo»: first
   up to two that the child missed the last time they were asked, then words at least six nights old that have not come
-  back yet, then the one asked longest ago. It is none of the night's three games: it gives no star, it ends in the
-  night's first game, and closed it does not come again for that night on that visit. Never a word the night teaches
-  too, by ear only words that can be heard. Played night after night, the share of a grade's words never asked again
-  after their own night falls from 43 % to 15 % in Preescolar, from 54 % to 14 % in 1.º grado and from 61 % to 28 % in
-  2.º grado (`tests/test-recall.js` counts it).
+  back yet, then the one asked longest ago. It is none of the night's three games: the night's button says «Jaha! · ¿Te
+  acordás?» for it, it gives no star, it ends in the night's first game, and closed it does not come again for that
+  night on that visit. Never a word the night teaches too, by ear only words that can be heard. Played night after
+  night, the share of a grade's words never asked again after their own night falls from 43 % to 15 % in Preescolar,
+  from 54 % to 14 % in 1.º grado and from 61 % to 28 % in 2.º grado (`tests/test-recall.js` counts it).
 - **A night's three games** (`gamesFor` in `project/tp-course.js`) change with the night's place in its unit, so no two
   nights in a row are alike, and every track trains the four abilities: the L1 track says the dialogues too. A listening
   game is given only when the night has two words with a voice, and a building game only when it has two words to build.
@@ -439,11 +439,11 @@ Both are private until you share them from claude.ai.
 | 3.º grado | 6 | The first two units written (1 «Mba'éichapa ojeporu?», instructions: how to use things and appliances; 2 «Mombe'u», two tales told in Paraguay and a story the child makes), their Guarani drafted and checked string by string as `docs/g3-unit1-check.json` and `docs/g3-unit2-check.json` record: not a Guarani speaker's approval either; the other four outlined |
 | 4.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
-There are 293 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
+There are 296 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
 sound the app plays (see [Making the voice clips](#making-the-voice-clips)). Each grade loads only its own sound file,
 so a clip is in the file of every grade whose nights ask for it: Preescolar's has 54 clips, 1.º grado's 94, 2.º grado's
-93 and 3.º grado's 114, and Mborevi'i's own 10 lines, most of them said in every grade, are in a file every grade loads
-(`tp-sound-ui.js`): 365 in all, 293 different. No person has listened yet to the clips made since 2026-12-13.
+93 and 3.º grado's 117, and Mborevi'i's own 10 lines, most of them said in every grade, are in a file every grade loads
+(`tp-sound-ui.js`): 368 in all, 296 different. No person has listened yet to the clips made since 2026-12-13.
 
 - **Held back** until a person approves one on the listening page, whose marks decide what enters the app: five. Four
   are left of the 33 that the page held back on 2026-12-13, when each was made again by the re-take rule and 29 entered
@@ -463,14 +463,14 @@ so a clip is in the file of every grade whose nights ask for it: Preescolar's ha
   and the poem's «Oĩ peteĩ ype,»), and each was made again by the rule of [Making the voice
   clips](#making-the-voice-clips); every clip of the app with an end is now firm, and so are the ten held words with an
   end whose new clips entered the app on 2026-12-13.
-- **3.º grado:** 26 clips and the recipe's question were made for its unit 1 (`docs/g3-unit1-check.json`), and 81 for
+- **3.º grado:** 26 clips and the recipe's question were made for its unit 1 (`docs/g3-unit1-check.json`), and 84 for
   its unit 2 (`docs/g3-unit2-check.json`), which plays seven words of earlier grades too, copied from their files. Each
   record's «voice» gives the take, its rate and its seed.
 - **The greetings:** eleven clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?», «Tandepyhare
   porãite» and «Ndeháma!» among it (`docs/greetings-check.json`, «voice»). The clips of the five phrases it no longer
   says are gone.
 
-The listening page (`voces/`) has 357 clips: the 293, the 5 held, and 59 alternates that are not in the app, for a
+The listening page (`voces/`) has 360 clips: the 296, the 5 held, and 59 alternates that are not in the app, for a
 listener to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*,
 the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again,
 the two Jajotopáta had and the two avati had, another take of avati, the 29 held takes the new clips replaced, a new

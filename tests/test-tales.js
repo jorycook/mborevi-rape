@@ -64,12 +64,27 @@ tales.forEach((s) => {
     distinct(where + ' «' + a.gn + '»', [a.right].concat(a.foils));
   });
 });
+/* the animals that went to see the jaguar are in its cave too, by the tale's own end («Ndaipóri osẽva!»): none of them
+   is a wrong answer to who is in there */
+{
+  const t = tales.map((s) => C.taleOf(s)).find((x) => x.id === 'itakua');
+  /* those on stage on that page but the jaguar himself, whatever they are doing there («guasu-walk» is «guasu») */
+  const went = DRAWN.SCENES['cave:2'].cast.slice(1).filter((x) => x.o !== 0 && x.x > 0).map((x) => x.pic.split(/[-~]/)[0]);
+  const a = t && t.asks.find((x) => x.wh === 'who');
+  if (!a || went.length !== 3) bad('the jaguar\'s tale', 'who is in the cave, or who went to see him: not found (' + list(went) + ')');
+  else a.foils.forEach((x) => { if (went.includes(x.picKey)) bad('the jaguar\'s tale', '«' + x.gn + '» is a wrong answer to «' + a.gn + '», and it went in'); });
+}
 makes.forEach((s) => {
   const m = C.makeOf(s), where = 'the story to make of ' + s.id;
   [['who', TABLES.HEROES], ['where', TABLES.PLACES], ['when', TABLES.HOURS]].forEach(([k, table]) => m[k].forEach((o) => { if (!(o.id in table)) bad(where, 'Make does not draw «' + o.id + '»'); }));
   m.what.forEach((o) => { if (!(o.picKey in TABLES.THINGS)) bad(where, 'Make does not know how big «' + o.picKey + '» is'); });
   C.MAKE.forEach((k) => { distinct(where + ', ' + k, m[k]); if (!m.ask[k].gn) bad(where, 'does not ask ' + k); });
   if (Object.keys(m.go).length !== m.who.length * m.where.length) bad(where, Object.keys(m.go).length + ' lines for ' + m.who.length + ' heroes in ' + m.where.length + ' places');
+  /* a card says its words as the question asks them and as the tale then tells them: «Moõpa oho?», «ysyrýpe» */
+  const tells = (o, line, es) => { if ((' ' + C.fold(line.gn) + ' ').indexOf(' ' + C.fold(o.gn) + ' ') < 0 || (es && line.es.toLowerCase().indexOf(o.es.toLowerCase()) < 0)) bad(where, 'the card «' + o.gn + ' · ' + o.es + '» is told as «' + line.gn + ' · ' + line.es + '»'); };
+  m.when.forEach((o) => tells(o, o.line));
+  m.what.forEach((o) => tells(o, o.line, true));
+  m.who.forEach((h) => m.where.forEach((p) => { const line = m.go[h.id + '.' + p.id]; if (line) { tells(h, line, true); tells(p, line, true); } }));
 });
 /* the windows of the map, and of the story, carry the unit's own four question words */
 maps.concat(makes).forEach((s) => C.MAKE.forEach((k) => { const w = C.whOf(s, k); if (!w.gn || !w.es || !w.pic.has) bad(s.id, 'its window for «' + k + '» has no word or picture: ' + JSON.stringify([w.gn, w.es])); }));

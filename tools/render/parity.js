@@ -52,7 +52,7 @@ const G3 = [
    page that answers one opened, a story made, told and told again, the race said in turns, the question words' cards and
    the big star that asks about both tales; then the words from before that a night opens with. 'turn' is one tap on
    «Upéi», 'choose' the first of the pictures a guess or a story's question offers, 'then' the wait until the next
-   question comes, 'look' the map's «Ehecha porã». */
+   question comes, 'look' the map's «Ehecha jey». */
 const G3B = [
   ['Story.dc.html', { id: 'g3u02n1', game: 'tale', track: 'L2' }, ['tale-1', 'turn', 'turn', 'tale-3', 'turn', 'guess', 'choose', 'guessed', 'turn', 'tale-4']],
   ['Story.dc.html', { id: 'g3u02n2', game: 'tale', track: 'L1', voice: false }, ['cave-off', 'turn', 'turn', 'turn', 'turn', 'cave-off-5']],
@@ -85,7 +85,7 @@ async function act(p, step, errors) {
       await p.waitForFunction(AT + ' !== ' + JSON.stringify(was), null, { timeout: 6000 }).catch(() => {});
       await p.waitForTimeout(700);
     }
-    else if (step === 'look') await tap('button:has-text("Ehecha porã")');
+    else if (step === 'look') await tap('button:has-text("Ehecha jey")');
     else if (step === 'card') {
       for (let k = 0; k < 9 && !(await p.locator('button[aria-labelledby]').count()); k++) await upei(p, 700);
     } else if (step === 'say') { await tap('button[aria-label="Empezar a decirlo"]'); await tap('button[aria-label="Terminé de decirlo"]'); }

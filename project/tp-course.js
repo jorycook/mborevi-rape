@@ -354,6 +354,11 @@
   }
   C.longAgo = longAgo;
   C.recallWords = recallWords;
+  /* does this night's first game open on the words from before, tapped now? (a night not begun yet, once a visit) */
+  function recalls(state, s) {
+    return !!(s && state && state.warmed !== s.id && !(state.done || {})[s.id] && recallWords(state, s).length);
+  }
+  C.recalls = recalls;
 
   /* ---------- the games of a night ----------
      The MEC way (Programa de estudio, 2.º grado, the three bilingual proposals): with Guarani as the mother tongue
@@ -406,7 +411,7 @@
        found, and the app shows and tells that story */
     tale: { gn: "Mombe'u", es: 'Cuento', screen: 'Story', skill: "amoñe'ẽ" },
     wh: { gn: "Mávapa, moõpa, araka'épa?", es: '¿Quién, dónde, cuándo?', screen: 'Map', skill: 'ahendu' },
-    make: { gn: "Ejapo peteĩ mombe'u", es: 'Hacé un cuento', screen: 'Make', skill: 'ahai' }
+    make: { gn: "Ejapo peteĩ mombe'u", es: 'Hacé un cuento', screen: 'Make', skill: "añe'ẽ" }
   };
   /* the four abilities of the MEC programs, said the way a child says them */
   C.SKILLS = {
@@ -2530,7 +2535,7 @@
           var screen = s && s.kind === 'check' ? 'Check' : game ? C.screenOf(game, s) : 'Tonight';
           var out = { cur: id, game: game || null, screen: screen, walk: null, earned: null };
           if (!C.complete(st, s) && !ofOpened(st, s)) { out.view = null; out.viewFrom = null; out.opened = null; }
-          if (game === 'meet' && s && st.warmed !== id && !(st.done || {})[id] && recallWords(st, s).length) {
+          if (game === 'meet' && recalls(st, s)) {
             out.game = 'recall';
             out.screen = C.RECALL.screen;
             out.warmed = id;

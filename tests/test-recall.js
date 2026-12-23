@@ -10,7 +10,7 @@
      out.
    - The way through the app: the first game of a night not begun opens on it, once a visit; its end is the night's first
      game, with no star; closed, the list of the night's games with the first one next; not on a night begun or played,
-     nor for another game.
+     nor for another game. The night's button says what its tap opens: «¿Te acordás?», or the first game.
    - The game (Pick), on every night and track: his question, then each word heard or, for a child who reads, read and
      heard in turns, among pictures of its own unit; the rounds stay the same while the record changes with every answer;
      each first try is told; the end shows no star.
@@ -92,7 +92,9 @@ window.localStorage = global.localStorage;
   const act = C.handlers(() => st, (fn) => { const p = fn(st); if (p) st = Object.assign({}, st, p); C.store(st); });
   const tap = (f, ...a) => { run(1000); f(...a); };
   C.restore(); STORE['tp-test'] = undefined; delete STORE['tp-test'];
-  tap(act.open, s.id); tap(act.open, s.id, 'meet');
+  const Tonight = load('Tonight');
+  const button = (want, when) => { const es = new Tonight({ app: C.view(st), act }).renderVals().cta.es; if (es !== want) bad(when + ', the night\'s button says «' + es + '», not «' + want + '»'); };
+  tap(act.open, s.id); button(C.RECALL.es, 'on a night not begun'); tap(act.open, s.id, 'meet');
   if (st.game !== 'recall' || st.screen !== 'Pick') bad('the first game of a night not begun opens on ' + st.screen + ' (' + st.game + '), not on the words from before');
   if (C.depth(st) !== 2 || C.up(st) !== 'Tonight') bad('from the words from before, Back goes ' + C.up(st) + ', ' + C.depth(st) + ' steps deep');
   const words = C.recallWords(st, s).map((w) => fold(w.gn));
@@ -120,6 +122,7 @@ window.localStorage = global.localStorage;
   tap(act.open, next.id); tap(act.open, next.id, 'meet');
   if (st.game !== 'recall') bad('the next night does not open on the words from before');
   tap(act.go, 'Tonight');
+  button(C.GAMES.meet.es, 'the words from before closed');
   if (st.screen !== 'Tonight' || st.cur !== next.id || C.view(st).game !== 'meet') bad('the words from before, closed: ' + st.screen + ', the next game ' + C.view(st).game);
   tap(act.open, next.id, 'meet');
   if (st.screen !== 'Meet') bad('closed once, the words from before come again on the same visit: ' + st.screen);

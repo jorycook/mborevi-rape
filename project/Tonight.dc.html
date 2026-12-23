@@ -241,6 +241,8 @@ listen: () => { this.setState({ on: i }); C.listen(this, 'w:' + C.fold(x.gn)); }
 });
 });
 const nextG = nextKey ? C.GAMES[nextKey] : null;
+/* the button says what its tap opens: the words from before, on a night that starts with them */
+const warm = nextKey === 'meet' && C.recalls && C.recalls(app, s);
 return {
 field,
 /* the night's place in Spanish, then the unit's name, marked as Guarani */
@@ -251,7 +253,7 @@ words, games,
 pose: nextKey && !this.state.joy ? 'stand' : 'happy',
 talk,
 cta: nextG
-? { gn: 'Jaha!', es: nextG.es, href: nextG.screen + '.dc.html', go: (e) => { if (act) { e.preventDefault(); act.open(s.id, nextKey); } } }
+? { gn: 'Jaha!', es: warm ? C.RECALL.es : nextG.es, href: nextG.screen + '.dc.html', go: (e) => { if (act) { e.preventDefault(); act.open(s.id, nextKey); } } }
 : { gn: 'Jaguata!', es: '¡A caminar!', href: 'Main.dc.html', go: nav('Main') },
 toMain: nav('Main')
 };

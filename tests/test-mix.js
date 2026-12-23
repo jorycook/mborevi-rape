@@ -225,6 +225,13 @@ const SYNTH = [
       if (d && (d.v.titleGn !== h.C.GAMES.pick.gn || d.v.finished || d.v.dots.length !== 3)) h.fail(where + ' shows «' + d.v.titleGn + '», ' + d.v.dots.length + ' rounds');
       if (!w || w.v.titleGn !== h.C.RECALL.gn) h.fail(where + ' does not open the words from before beside the whole engine: the check is not reached');
     }) },
+  { drop: 'recalls', does: "the night's button names the night's first game",
+    probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
+      const st = h.step('g1', t, 'g1u02n3', { screen: 'Tonight' }), where = 'g1u02n3 ' + t + ' tonight';
+      const d = h.draw('Tonight', st, where), w = h.whole(() => h.draw('Tonight', st, where + ' (the whole engine)'));
+      if (d && d.v.cta.es !== h.C.GAMES.meet.es) h.fail(where + ': the button says «' + d.v.cta.es + '»');
+      if (!w || w.v.cta.es !== h.C.RECALL.es) h.fail(where + ': the button does not name the words from before beside the whole engine: the check is not reached');
+    }) },
   { drop: 'longAgo', does: 'the big star brings back words of earlier units as it did, in a new order at every play',
     probe: (h) => {
       let n = 0;

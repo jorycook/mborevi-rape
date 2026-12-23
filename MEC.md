@@ -786,8 +786,11 @@ among others:
 - the questions on where and when, which asked where they ran («Moõpa oñani hikuái?»), though the page says where they
   met: «Moõpa ojotopa hikuái?», «Ojotopa hikuái ñúme.»;
 - the two answers to «Oikétapa ka'i?», now in the future, as people answer such a question: «Oikéta.», «Ohóta hógape.»
+- and, once the unit was built and read again on its screens, the cards that answer «Moõpa oho?», which bore the bare
+  names of the places and now say where one goes («ysyrýpe», «ka'aguýpe», «ñúme»), and a wrong card of «Mávapa oĩ
+  itakuápe?»: it was the deer, which by the tale had gone in and had not come out.
 
-**Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its 81 clips yet. First:
+**Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its 84 clips yet. First:
 
 - «Heta karumbe okañy tape ykére»: is it heard at once as hiding by the road? «Tape yképe» is as right and is written
   more often. In recordings of children of 5 and 6 at a school of Itapúa, twelve say «okañy» for hiding.

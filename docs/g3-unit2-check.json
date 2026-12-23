@@ -1,5 +1,5 @@
 {
- "about": "How the Guarani of 3.º grado, unit 2 («Mombe'u», Cuentos y fábulas: quién, dónde, cuándo y qué pasó) was written, on 2026-12-23: two drafts of its 99 strings made apart from each other, one from a storyteller's side and one from a teacher's («drafts»), put together («merged»); three checks of every string by readers who had written none («verdicts»: the form; the text read back with no Spanish beside it; whether it is said so and the tale works), each verdict with the sentences it rests on; a settling («changed», and what was turned down, «rejected»); and a fifth reader over the settled whole («rechecks»). The evidence is quoted from written corpora: joj (Jojajovai), wiki (Vikipetã), cv (Common Voice), tato (Tatoeba), anlp24 (AmericasNLP 2024), smol (SMOL), madlad, opus, hplt, glot, gscr and web (web text), bible (the Bible in Guarani), tw (tweets), pdf. None of this is a Guarani speaker's approval: what is still open is in «left» and in MEC.md. The two tales are oral tradition of Paraguay, told here in our own short words; their credits, on the screens, name who collected them. «final» is the unit as it is in project/tp-grades.js, without its pictures, and the titles of its games (tests/test-g3-unit2.js compares them string for string). «voice» says how each of its clips was made (the take of tools/audio/make_sound.py's schedule, or the phrase it is cut from; the same take is the same sound byte for byte only with the same number of threads) and what the recognizer heard in it; «copied», the clips of words an earlier grade teaches, the same audio in this grade's file; «still_held», what has no clip.",
+ "about": "How the Guarani of 3.º grado, unit 2 («Mombe'u», Cuentos y fábulas: quién, dónde, cuándo y qué pasó) was written, on 2026-12-23: two drafts of its 99 strings made apart from each other, one from a storyteller's side and one from a teacher's («drafts»), put together («merged»); three checks of every string by readers who had written none («verdicts»: the form; the text read back with no Spanish beside it; whether it is said so and the tale works), each verdict with the sentences it rests on; a settling («changed», and what was turned down, «rejected»); and a fifth reader over the settled whole («rechecks»). «revised» is what a review of the unit once it was built changed, the same day. The evidence is quoted from written corpora: joj (Jojajovai), wiki (Vikipetã), cv (Common Voice), tato (Tatoeba), anlp24 (AmericasNLP 2024), smol (SMOL), madlad, opus, hplt, glot, gscr and web (web text), bible (the Bible in Guarani), tw (tweets), pdf. None of this is a Guarani speaker's approval: what is still open is in «left» and in MEC.md. The two tales are oral tradition of Paraguay, told here in our own short words; their credits, on the screens, name who collected them. «final» is the unit as it is in project/tp-grades.js, without its pictures, and the titles of its games (tests/test-g3-unit2.js compares them string for string). «voice» says how each of its clips was made (the take of tools/audio/make_sound.py's schedule, or the phrase it is cut from; the same take is the same sound byte for byte only with the same number of threads) and what the recognizer heard in it; «copied», the clips of words an earlier grade teaches, the same audio in this grade's file; «still_held», what has no clip.",
  "mec": [
   {
    "page": "Priorización curricular 2021, Guarani, 3.º grado, item 7 (p. 27)",
@@ -6074,6 +6074,53 @@
    ]
   }
  ],
+ "revised": [
+  {
+   "where": "night 2, «Mávapa oĩ itakuápe?»: a wrong card",
+   "from": [
+    "guasu · el venado"
+   ],
+   "to": [
+    "karumbe · la tortuga"
+   ],
+   "why": "The deer is drawn on page 2 going to see the jaguar, and the point of the tale is that whoever went in did not come out («Ndaipóri osẽva!»): a child who had understood it was told no."
+  },
+  {
+   "where": "night 3, the cards of «Moõpa oho?»",
+   "from": [
+    "ysyry · el arroyo",
+    "ka'aguy · el monte",
+    "ñu · el campo"
+   ],
+   "to": [
+    "ysyrýpe · al arroyo",
+    "ka'aguýpe · al monte",
+    "ñúme · al campo"
+   ],
+   "why": "The bare names did not answer «¿Adónde va?»: the place takes its ending, as the story then says it («Mborevi'i oho ysyrýpe.»). The three were read in those sentences («rechecks»)."
+  },
+  {
+   "where": "night 2, «Moõpa oike umi pypore?»: its Spanish",
+   "from": [
+    "¿Adónde entran esas huellas?"
+   ],
+   "to": [
+    "Moõpa oike umi pypore? · ¿Dónde entran esas huellas?"
+   ],
+   "why": "The answer it is given is «Entran en la cueva.»"
+  },
+  {
+   "where": "the button that opens the page again in the map game",
+   "board": "project/Map.dc.html",
+   "from": [
+    "Ehecha porã · Volver a mirar la página"
+   ],
+   "to": [
+    "Ehecha jey · Mirá otra vez la página"
+   ],
+   "why": "«Ehecha porã» is «Mirá bien», and the Spanish under it said something else. «jey» is again, as in the app's «Eha'ã jey»; «Ehecha jey» is in ten lines of the corpora (joj: «Ehecha jey moneĩnguéra oĩporãbápa»; bible: «Jesús he'i chupe: --Ehecha jey!»)."
+  }
+ ],
  "left": [
   "t1.p4: is «Heta karumbe okañy tape ykére» heard at once as hiding by the road, and is «iñirũnguéra» clear for the other tortoises? The telling I found calls them «ihénte», her own people, and puts them inside the grass («kapi'ípe»).",
   "t1.p4: «tape ykére», with the taught word, or «tape yképe», which is written more often (167 lines to 48)?",
@@ -6455,8 +6502,8 @@
          "es": "el mono"
         },
         {
-         "gn": "guasu",
-         "es": "el venado"
+         "gn": "karumbe",
+         "es": "la tortuga"
         }
        ]
       },
@@ -6464,7 +6511,7 @@
        "wh": "where",
        "page": 5,
        "gn": "Moõpa oike umi pypore?",
-       "es": "¿Adónde entran esas huellas?",
+       "es": "¿Dónde entran esas huellas?",
        "said": {
         "gn": "Oike itakuápe.",
         "es": "Entran en la cueva."
@@ -6685,18 +6732,18 @@
      "where": [
       {
        "id": "ysyry",
-       "gn": "ysyry",
-       "es": "el arroyo"
+       "gn": "ysyrýpe",
+       "es": "al arroyo"
       },
       {
        "id": "kaaguy",
-       "gn": "ka'aguy",
-       "es": "el monte"
+       "gn": "ka'aguýpe",
+       "es": "al monte"
       },
       {
        "id": "nu",
-       "gn": "ñu",
-       "es": "el campo"
+       "gn": "ñúme",
+       "es": "al campo"
       }
      ],
      "what": [
@@ -6825,6 +6872,36 @@
   }
  },
  "voice": [
+  {
+   "key": "w:ysyrýpe",
+   "text": "ysyrýpe",
+   "made": "take 4 of make_sound.py's schedule (rate 0.85, seed 2972301544, the pause first), read as a word",
+   "threads": 2,
+   "heard": "ysyrýpe",
+   "ms": 1103,
+   "sha1": "d300c4c196",
+   "id": "c3639d3fa"
+  },
+  {
+   "key": "w:ka'aguýpe",
+   "text": "ka'aguýpe",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 3946512368), read as a word",
+   "threads": 2,
+   "heard": "ka'a guýpe",
+   "ms": 1030,
+   "sha1": "af8d9cab88",
+   "id": "cc2f56b25"
+  },
+  {
+   "key": "w:ñúme",
+   "text": "ñúme",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 3959465324), read as a word",
+   "threads": 2,
+   "heard": "ñume",
+   "ms": 876,
+   "sha1": "a3d92c5b01",
+   "id": "c34c54a51"
+  },
   {
    "key": "w:karumbe",
    "text": "karumbe",

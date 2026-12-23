@@ -367,14 +367,16 @@ nights.forEach((s) => {
   Object.keys(STORE).forEach((k) => delete STORE[k]);
 }
 
-/* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6) and of the instructions (3.º grado
-   unit 1): each has its screen and its ability (the rhyme game and what a task needs, modes of Pick, listen, as do the
-   house at night and the recipe in order, a mode of Order; the tongue twister and the song, modes of Say, speak; the
-   sentence, a mode of Build, writes), its screen's back button leads to tonight's games, and a record keeps them as it
-   keeps every game it knows ---------- */
+/* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6), of the instructions and of the tales
+   (3.º grado units 1 and 2): each has its screen and its ability (the rhyme game and what a task needs, modes of Pick,
+   listen, as do the house at night, the recipe in order, a mode of Order, and who, where and when; the tongue twister
+   and the song, modes of Say, speak, and so does the story a child makes, which is told aloud: nobody writes in it; the
+   sentence, a mode of Build, writes; a tale is read), its screen's back button leads to tonight's games, and a record
+   keeps them as it keeps every game it knows ---------- */
 {
   const want = { rhyme: ['Pick', 'ahendu'], twister: ['Say', "añe'ẽ"], song: ['Say', "añe'ẽ"],
-    use: ['Pick', 'ahendu'], house: ['House', 'ahendu'], steps: ['Order', 'ahendu'], sentence: ['Build', 'ahai'] };
+    use: ['Pick', 'ahendu'], house: ['House', 'ahendu'], steps: ['Order', 'ahendu'], sentence: ['Build', 'ahai'],
+    tale: ['Story', "amoñe'ẽ"], wh: ['Map', 'ahendu'], make: ['Make', "añe'ẽ"] };
   Object.keys(want).forEach((k) => {
     const G = C.GAMES[k] || {};
     if (G.screen !== want[k][0] || G.skill !== want[k][1] || !G.gn || !G.es) problems.push('GAMES.' + k + ' is ' + JSON.stringify(G) + ', not a game of ' + want[k][0] + ' that trains ' + want[k][1]);
