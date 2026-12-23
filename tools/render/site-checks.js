@@ -3740,7 +3740,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     if (/ASIDE/.test(before)) wrong.push('the page of before still sets the copies aside');
     const count = (k) => Object.keys(k).sort().map((n) => n.slice(-1) + ':' + k[n].length).join(' ');
     /* the path (where the voice is not kept its note takes the place of «NOCHE 3 DE 3») */
-    const MUTE = /La voz de Preescolar todavía no/, opens = (t) => /(NOCHE 3 DE 3|La voz de Preescolar todavía no).*¡Vamos!/.test(t);
+    const MUTE = /Falta la voz de Preescolar/, opens = (t) => /(NOCHE 3 DE 3|Falta la voz de Preescolar).*¡Vamos!/.test(t);
     const one = async (room, whole) => {
       const site = await pagesLike(), { START, visit, offline, changed, firstVisit } = visits(site);
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-room-'));
