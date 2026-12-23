@@ -256,8 +256,10 @@ return this.sample;
 }
 /* This play's cards. mode: 'sound' (by ear, two or more words that can be heard: a sound star and a picture),
    'pic' (by ear otherwise: the picture twice) or 'word' (a reader: the picture and its word). Three words of the
-   night (two when only two can be heard), each a different picture, chosen anew at every play; then where the cards
-   lie. Made once per play, so the cards never move during it. */
+   night, each a different picture, chosen anew at every play; then where the cards lie. Two words of which one holds
+   the other are never dealt together (tpCourse.holds: po, five, and che po, my hand, which is po too: the star that
+   says po would be right with either picture); a night left with fewer than its three (that, or words with no voice)
+   takes the rest from the nights before it in its unit. Made once per play, so the cards never move during it. */
 deckOf(s, oral) {
 const C = window.tpCourse;
 const salt = this.salt || '';
@@ -266,10 +268,12 @@ const key = id + '|' + oral + '|' + salt;
 if (this.deckKey === key) return this.deckVal;
 const raw = s && s.data && s.data.words ? s.data.words : [];
 const mode = !oral ? 'word' : C.heard(raw) >= 2 ? 'sound' : 'pic';
-const seen = {};
-const words = C.shuffle(raw.map((w) => C.word(w)).filter((w) => mode !== 'sound' || C.voiced(w)), id + 'w' + salt)
-.filter((w) => { if (seen['p:' + w.picKey] || seen['w:' + w.gn]) return false; seen['p:' + w.picKey] = 1; seen['w:' + w.gn] = 1; return true; })
-.slice(0, 3);
+const most = Math.min(3, raw.length), words = [];
+const deal = (list, seed, more) => C.shuffle(list.map((w) => C.word(w)).filter((w) => mode !== 'sound' || C.voiced(w)), id + seed + salt).forEach((w) => {
+if (words.length < most && !words.some((x) => x.picKey === w.picKey || x.gn === w.gn || (C.holds && C.holds(x.gn, w.gn)) || (more && C.alike && C.alike(x.picKey, w.picKey)))) words.push(w);
+});
+deal(raw, 'w');
+if (words.length < most) deal([].concat.apply([], C.sessions(s.grade).filter((x) => x.kind === 'night' && x.unit === s.unit && x.night < s.night).map((x) => x.data.words || [])), 'b', true);
 const cards = C.shuffle([].concat.apply([], words.map((w, i) => [{ w, i, kind: 'pic' }, { w, i, kind: mode }])), id + 'pairs' + salt);
 this.deckKey = key;
 this.deckVal = { mode, words, cards };

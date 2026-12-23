@@ -952,7 +952,7 @@ go(0);
 const tap = () => {
 const now = this.state;
 if (now.finished || this.lineId !== rid) return;
-if (Date.now() - this.micAt < 400 || now.phase === 'his') return;
+if (Math.abs(Date.now() - this.micAt) < 400 || now.phase === 'his') return;
 if (now.phase === 'wait') { this.micAt = Date.now(); if (this.waitGo) this.waitGo(); return; }
 if (now.phase === 'mine') { if (this.mineDone) this.mineDone(); return; }
 if (now.phase !== 'idle') { this.stopBeat(); return; }

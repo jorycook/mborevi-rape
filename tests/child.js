@@ -21,9 +21,9 @@ const load = (name, tables) => new Function(script(name) + '\nreturn ' + (tables
 const boards = {};
 const CLIP = 600;
 
-/* the clock */
-let now = 1e12, queue = [], seq = 0;
-Date.now = () => now;
+/* the clock; skew: what the phone's own differs by, once it is put forward or back (the timers do not notice) */
+let now = 1e12, queue = [], seq = 0, skew = 0;
+Date.now = () => now + skew;
 global.setTimeout = (fn, ms) => { queue.push({ fn, at: now + (ms || 0), n: ++seq }); return seq; };
 global.clearTimeout = (id) => { queue = queue.filter((t) => t.n !== id); };
 const run = (ms) => {
@@ -80,6 +80,8 @@ const pass = (b, ms) => { let v = b.draw(), was = b.c.state; for (let t = 0; t <
 module.exports = {
   C, S, CLIP, load, script, open, pass, run, hand, reader, said, ended, page, tell,
   now: () => now,
+  /* the phone's clock moved by so many ms */
+  clock: (ms) => { skew += ms; },
   /* forget what was said so far */
   hush: () => { said.length = 0; },
   E: { preventDefault() {} },

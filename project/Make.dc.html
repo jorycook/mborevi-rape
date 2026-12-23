@@ -370,7 +370,7 @@ const heard = making ? [ask] : page.lines;
 const none = !quiet && !finished && !heard.some((x) => C.voicedKey(x.key));
 const mute = quiet || none;
 /* a double tap is one tap */
-const calm = () => { const t = Date.now(); if (t < this.calm) return false; this.calm = t + 400; return true; };
+const calm = () => { const t = Date.now(); if (Math.abs(t - this.calm) < 400) return false; this.calm = t; return true; };
 const quietNow = () => { this.hush(); if (S && S.stop) S.stop(); };
 const to = (more) => { quietNow(); this.turns++; this.setState(Object.assign({ said: false, voiced: false, peek: false, nudge: '', act: '' }, more)); };
 const seed = (s ? s.id : '') + 'make' + (this.salt || '');

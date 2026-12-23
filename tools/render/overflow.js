@@ -1351,7 +1351,8 @@ async function pairs(b) {
     await p.evaluate(() => { window.__tpSalt = ''; });
     await app(`a.act.open('g2u01n2', 'pairs');`); await p.waitForTimeout(900);
     await p.evaluate(() => document.fonts.ready);
-    /* the words, three to a game, each game's pictures different (as deckOf deals them) */
+    /* the words, three to a game, each game's pictures different and no word beside one that holds it (as deckOf deals
+       them) */
     const games = await p.evaluate(() => {
       const C = window.tpCourse, seen = {}, words = [];
       C.ORDER().forEach((g) => C.sessions(g).forEach((s) => {
@@ -1359,7 +1360,7 @@ async function pairs(b) {
         ((s.data && s.data.words) || []).forEach((x) => { const w = C.word(x); if (!seen[w.gn]) { seen[w.gn] = 1; words.push(w); } });
       }));
       const out = [];
-      words.forEach((w) => { const g = out.find((x) => x.length < 3 && !x.some((y) => y.picKey === w.picKey)); if (g) g.push(w); else out.push([w]); });
+      words.forEach((w) => { const g = out.find((x) => x.length < 3 && !x.some((y) => y.picKey === w.picKey || C.holds(y.gn, w.gn))); if (g) g.push(w); else out.push([w]); });
       return out.map((g) => g.map((w) => w.gn));
     });
     const all = [].concat(...games);

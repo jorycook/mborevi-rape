@@ -369,7 +369,7 @@ this.setState({ p: to, said: false, voiced: false, moving: walks, flip: dx < 0 ?
 if (walks) this.timers.push(setTimeout(() => { if (this.turns === k) this.setState({ moving: false }); }, WALK_MS));
 };
 /* a double tap is one tap: it must not skip a page, nor leave the end card as soon as it shows */
-const calm = () => { const t = Date.now(); if (t < this.calm) return false; this.calm = t + 400; return true; };
+const calm = () => { const t = Date.now(); if (Math.abs(t - this.calm) < 400) return false; this.calm = t; return true; };
 /* the walk's own pose is only for walking: once there he stands */
 const rest = sc.tap.pose === 'walk' ? 'stand' : sc.tap.pose;
 /* a page being read: its line is marked, the speaker's bars move (still under reduced motion), Mborevi'i talks */
@@ -464,7 +464,7 @@ bigStar: C.puffyD(32, 33.5, 28),
 doneRef: this.doneRef,
 prev: () => { if (p > 0 && !this.state.finished && calm()) turn(p - 1); },
 forward: (e) => {
-if (Date.now() < this.calm) { e.preventDefault(); return; }
+if (Math.abs(Date.now() - this.calm) < 400) { e.preventDefault(); return; }
 if (this.state.finished) { if (act) { e.preventDefault(); act.finish(kind); } return; }
 e.preventDefault();
 calm();

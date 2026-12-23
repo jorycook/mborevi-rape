@@ -327,7 +327,7 @@ anim: bad ? 'tp-shake-' + (st.miss % 2 ? 'a' : 'b') + ' 420ms ease-out' : !used 
 tap: () => {
 const now = this.state;
 if (now.finished || now.done || now.r !== r || now.used.indexOf(j) >= 0) return;
-if (this.missed && this.missed.j === j && this.missed.r === r && Date.now() - this.missed.at < 450) return;
+if (this.missed && this.missed.j === j && this.missed.r === r && Math.abs(Date.now() - this.missed.at) < 450) return;
 if (k.t === low(w.parts[now.got.length])) {
 this.missed = null;
 const g2 = now.got.concat([w.parts[now.got.length]]);

@@ -356,12 +356,12 @@ const unheard = !onText && !finished && !!act && this.over !== id && !!(S && S.h
    not heard yet, in order (a row tapped while the whole text played cut it short), and «Ehendupaite», which plays the
    whole text, bounces; while lines play, the tap waits */
 const next = () => {
-if (Date.now() < this.calm) return;
+if (Math.abs(Date.now() - this.calm) < 400) return;
 if (onText && !canText()) {
 if (!this.seq) { playList(items.filter((x) => !this.state.heard[x.k])); this.setState({ allNudge: id }); }
 return;
 }
-this.calm = Date.now() + 400;
+this.calm = Date.now();
 /* every word is heard to its end, however quick the taps: one that comes before the card has said it says it at once,
    and while it plays a tap waits */
 if (unheard) { if (this.heardIn !== id) hear(true); return; }

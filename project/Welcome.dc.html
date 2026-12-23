@@ -124,7 +124,7 @@ this.timers.push(setTimeout(() => this.setState({ hop: false }), 1200));
    Moon wakes him too (what a child who does not read touches first), and never goes on: the button does */
 const main = (e) => {
 if (!this.state.awake) { e.preventDefault(); wake(); return; }
-if (Date.now() - (this.wokeAt || 0) < 600) { e.preventDefault(); return; }
+if (Math.abs(Date.now() - (this.wokeAt || 0)) < 600) { e.preventDefault(); return; }
 if (act) { e.preventDefault(); act.go('Grade'); }
 };
 /* the grades that can be played today (the program goes on to 9.º grado) */

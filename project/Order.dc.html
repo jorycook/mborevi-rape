@@ -509,7 +509,7 @@ listen: () => { const now = this.state; if (!can || now.finished || now.r !== r)
 pick: () => {
 const now = this.state;
 if (now.finished || now.done || now.r !== r || now.placed.indexOf(k) >= 0) return;
-if (this.missed && this.missed.k === k && this.missed.r === r && Date.now() - this.missed.at < 450) return;
+if (this.missed && this.missed.k === k && this.missed.r === r && Math.abs(Date.now() - this.missed.at) < 450) return;
 this.asked = true;
 if (now.intro) this.setState({ intro: false });
 if (p === list[now.placed.length]) {

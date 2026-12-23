@@ -18,6 +18,8 @@
    - «Palabras para practicar»: the latest unit first and in it its latest night; each word of the nights played once,
      and what each thing is used for; the lines said between two whole and in their order, each with whose it is (the
      grown-up's, with the part to play, or the child's), a talk once; the speaker of a line lights that line alone.
+   - «LO JUGADO»: kept on this device; or that this browser cannot; or, over a record that a newer version of the app
+     wrote, that it is left alone and nothing is kept.
    - The words to go over (missed at the first try, and not right since): counted on the grown-ups' screen, with the
      latest three, and before all others on «Palabras para practicar», the grade in play first; none, no line
      and no list; beside an engine that keeps none, neither.
@@ -158,6 +160,18 @@ check('a grade with its last star lit early was played', early > 0, early);
   check('the device keeps what was played, not the unit a grown-up opened', !/opened|"view"/.test(STORE.test || '') && /mbo'ehao/.test(STORE.test || ''), String(STORE.test).slice(0, 200));
   const again = C.restore();
   check('…and the app opens on the child\'s own night', again && !again.view && !again.opened && C.view(again).step.id === 'g1u01n1', again && again.view);
+  /* what a newer version of the app kept there: left as it is, and the grown-ups' screen says so, and nothing else */
+  const lines = () => { const k = a.board('Grownups').kept; return ['can', 'cannot', 'newer'].filter((x) => k[x]).join(); };
+  check('LO JUGADO says that it is kept here', lines() === 'can' && C.keeps(), lines());
+  STORE.test = JSON.stringify({ v: 99, started: true, players: [1, 2] });
+  const newer = STORE.test;
+  check('over a newer version\'s record it says that nothing is kept', lines() === 'newer' && !C.keeps(), lines());
+  C.store(a.state);
+  check('…and that record is left as it is', STORE.test === newer, STORE.test);
+  check('…and the app opens on nothing it could read', !C.restore());
+  delete STORE.test;
+  C.restore(); C.store(a.state);
+  check('…once it is gone the progress is kept again', lines() === 'can' && C.keeps() && /mbo'ehao/.test(STORE.test || ''), lines());
   delete window.__tpSite;
   /* another grade, another language: put down */
   const b = appOf({ grade: 'g1', home: 'g1', track: 'L2' });

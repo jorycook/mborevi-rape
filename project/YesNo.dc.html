@@ -308,7 +308,7 @@ const r = st.r;
 const round = this.plan()[r];
 if (!round || st.right || st.finished) return;
 if (!st.heard) { this.speak(r); return; }
-if (this.missed && this.missed.k === k && this.missed.r === r && Date.now() - this.missed.at < 450) return;
+if (this.missed && this.missed.k === k && this.missed.r === r && Math.abs(Date.now() - this.missed.at) < 450) return;
 this.missed = null;
 if ((k === 0) === round.right) {
 this.beep('right');

@@ -188,6 +188,25 @@ const SYNTH = [
   { drop: 'told', does: "a game's status line says what Mborevi'i's line does, or nothing, and the rest of the screen is the same",
     probe: (h) => h.asWhole((v) => Object.assign({}, v, { announce: '' })) },
   { drop: 'idle', does: 'no help comes by itself, and every game is the same', probe: (h) => h.asWhole((v) => v) },
+  /* the pairs, and what the grown-ups read of a record */
+  { drop: 'holds', does: 'the pairs are dealt without asking whether a word holds another: a deck to play every time',
+    probe: (h) => {
+      let n = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'night' || h.C.gamesFor(s, st.track).indexOf('pairs') < 0) return;
+        const d = h.draw('Pairs', Object.assign({}, st, { game: 'pairs' }), where + ' pairs');
+        if (d && d.v.cards.length < 4) h.fail('the pairs at ' + where + ' have ' + d.v.cards.length + ' cards');
+        if (d) n++;
+      });
+      if (!n) h.fail('no night plays the pairs: the check is not reached');
+    } },
+  { drop: 'newerKept', does: "the grown-ups' screen says nothing of a newer version's record, and the rest is the same",
+    probe: (h) => ['pre', 'g1', 'g2', 'g3'].forEach((g) => {
+      const st = Object.assign(h.C.sample(g, 'L2', 2), { screen: 'Grownups' });
+      const got = h.draw('Grownups', st, g + ", the grown-ups' screen"), want = h.whole(() => h.draw('Grownups', st, g + ", the grown-ups' screen (the whole engine)"));
+      if (got && got.v.kept.newer) h.fail("the grown-ups' screen of " + g + ' speaks of a newer record');
+      if (got && want && h.snap(got.v) !== h.snap(want.v)) h.fail("the grown-ups' screen of " + g + ' is not the same');
+    }) },
   /* the words from before (an engine that has none never opens them) */
   { drop: 'recallWords', does: "the picking game asks the night's own words",
     probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {

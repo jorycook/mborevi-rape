@@ -892,6 +892,7 @@
      nor one that holds the target or is held in it (po «cinco» and che po «mi mano» would both be right) */
   function bare(s) { return C.fold(s).replace(/[.,;:!?¿¡…"«»]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function within(a, b) { return (' ' + a + ' ').indexOf(' ' + b + ' ') >= 0; }
+  C.holds = function (a, b) { a = bare(a); b = bare(b); return within(a, b) || within(b, a); };
   /* Pictures that look alike (by picture key): never two of one group side by side. jaha shows Mborevi'i walking to
      the school, so it is kept from the tapir and the school; the water asked leave for (ikatu-y) is a glass, kept from
      the glass of milk. A contrast a lesson teaches is never one group: the open and the closed door (eipe'a, okẽ), the
@@ -1912,8 +1913,18 @@
     }
     return writes;
   }
-  /* does this page keep the progress? (the grown-ups' screen says where and how) */
-  C.keeps = function () { return writable(); };
+  /* does this page keep the progress? (the grown-ups' screen says where and how). Not over a record that a newer
+     version of the app wrote (newer: this copy came from the phone's own keeping, say), which is left as it is */
+  C.keeps = function () { return writable() && !C.newerKept(); };
+  var lastRead = null, lastNewer = false; // (asked at every drawing: the text is read again only once it changes)
+  C.newerKept = function () {
+    try {
+      if (!writable()) return false;
+      var text = get(keyOf());
+      if (text !== lastRead) { lastRead = text; lastNewer = recordOf(text) === 'newer'; }
+      return lastNewer;
+    } catch (e) { return false; }
+  };
   /* does the page want to keep the progress, but this browser cannot? (the grown-ups' screen then says so, and what to
      do about it) */
   C.cannotKeep = function () { return !!keyOf() && !writable(); };
@@ -2372,9 +2383,10 @@
   }
   C.handlers = function (get, set) {
     /* a second tap within a moment of a screen change is the same tap: the next screen keeps its button in the same
-       place, and a double tap would otherwise answer it too */
+       place, and a double tap would otherwise answer it too. (Within a moment either way, here and in the boards: a
+       phone whose clock is put back while the app is open would have every button dead until the clock caught up) */
     var last = 0, free = false;
-    function guard() { if (free) return true; var t = Date.now(); if (t - last < 400) return false; last = t; return true; }
+    function guard() { if (free) return true; var t = Date.now(); if (Math.abs(t - last) < 400) return false; last = t; return true; }
     function moveTo(st, to) {
       var out = { screen: to, started: st.started || to !== 'Welcome', earned: null, from: null, sheet: null };
       if (to === 'Main') { out.cur = null; out.game = null; } else out.walk = null;
@@ -2384,6 +2396,12 @@
     }
     /* each tap that moves on wakes the sound (iPhones let a page start it only inside a tap) */
     function wake() { var S = window.tpSound; if (S && S.unlock) { try { S.unlock(); } catch (e) {} } }
+    /* a game or a big star left halfway (its close button, the phone's Back) is not heard on the screen after it: the
+       word or the story's page it was saying stops. One that is over keeps its «Iporãite!» (act.finish, act.checked) */
+    function still() {
+      var st = get(), S = window.tpSound;
+      if (st && (C.UP[st.screen] === 'Tonight' || st.screen === 'Check') && S && S.stop) { try { S.stop(); } catch (e) {} }
+    }
     var api = {
       /* to the path: the step opened there is put down (a night played again is not tonight's); a walk only lives on
          the path. from: the screen that opens this one, when this one's back button is to go back there (the grade or
@@ -2392,6 +2410,7 @@
       go: function (to, from, more) {
         if (!guard()) return;
         wake();
+        still();
         set(function (st) {
           var out = moveTo(st, to);
           if (typeof from === 'string') out.from = from;
@@ -2412,6 +2431,7 @@
           try { own(); } finally { free = false; }
           return;
         }
+        still();
         set(function (st) {
           if (st.screen === 'Main' && viewing(st)) return unview(st);
           var to = C.up(st);

@@ -141,6 +141,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO JUGADO</h2>
 <sc-if value="{{ kept.cannot }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">En este navegador no se puede guardar lo jugado: al cerrar la app, se pierde. Para que se guarde, permití los datos de los sitios en el navegador o liberá espacio en el aparato; si no, abrí la app desde el ícono de la pantalla de inicio o en otro navegador.</div></sc-if>
+<sc-if value="{{ kept.newer }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">Lo jugado en este aparato es de una versión más nueva de la app: no se toca, y lo que se juegue ahora no se guarda. Cerrá la app y abrila otra vez con internet, para que vuelva a la versión nueva.</div></sc-if>
 <sc-if value="{{ kept.can }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Se guarda solo en este aparato, en este navegador: no se manda a ningún lado. Si se borran los datos del sitio, se borra también.</div></sc-if>
 <sc-if value="{{ kept.icon }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Abriste la app desde el ícono de la pantalla de inicio: lo jugado se guarda ahí, aparte de Safari.</div></sc-if>
 <sc-if value="{{ kept.safari }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">En iPhone y iPad, Safari borra lo guardado tras unos 7 días de uso sin abrir la app. El ícono de la pantalla de inicio guarda lo suyo aparte: si lo agregás ahora, empieza de cero.</div></sc-if>
@@ -196,7 +197,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    (synthetic, with a switch, and what the listening games do without it: on a grade, or tonight's unit, played by ear
    a grown-up then says each word; in the songs and tongue twisters it says the words and never sings, and the beat is
    the app's ticks), where the progress is kept (only where the page keeps it: the public site; what
-   iPhones do to it, or that this browser cannot keep it), the grades of the system, and about the app (not the MEC's;
+   iPhones do to it, or that this browser cannot keep it, or that what is kept is a newer version's), the grades of the system, and about the app (not the MEC's;
    its code, the voice's licence, the version, where to report a mistake in the Guarani). Opened from the path by
    holding the grown-ups' icon (or, while the voice is off, from its chip). On its own: 1.º grado, Spanish at home,
    unit 1 lit and one night of unit 2 played. */
@@ -295,7 +296,8 @@ const can = C.canOf(g);
 const written = C.writtenLine(g);
 /* where the progress is kept: only where the page keeps it (the site), and whether this browser can */
 const cannot = !!(C.cannotKeep && C.cannotKeep());
-const site = !!this.props.app && (C.keeps() || cannot);
+const newer = !cannot && !!(C.newerKept && C.newerKept());
+const site = !!this.props.app && (C.keeps() || cannot || newer);
 const standalone = typeof navigator !== 'undefined' ? navigator.standalone : undefined;
 const made = published();
 return {
@@ -319,7 +321,7 @@ oral: gradeOral || unitOral,
 where: gradeOral ? 'En este grado' : 'En esta unidad',
 toggle: () => { if (act) act.save({ voice: !voiceOn }); }
 },
-kept: { on: site, cannot: site && cannot, can: site && !cannot, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false },
+kept: { on: site, cannot: site && cannot, newer: site && newer, can: site && !cannot && !newer, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false },
 about: { made, hasMade: !!made },
 toMain: nav('Main'),
 toWords: nav('Words'),

@@ -207,7 +207,7 @@ nights.forEach((s) => TRACKS.forEach((track) => {
   b.close();
 }));
 
-/* ---------- what it is for: a child who plays every step once, one a day, the warm-up and the big star answered right */
+/* ---------- what it is for: a child who plays every step once, one a day, warm-up and big star answered right */
 const Check = load('Check');
 const line = [];
 C.ORDER().forEach((g) => {

@@ -322,7 +322,7 @@ const pick = (room, thing) => () => {
 const now = this.state;
 if (now.finished || now.right || now.q !== q) return;
 const at = room + thing;
-if (this.missed && this.missed.at === at && this.missed.q === q && Date.now() - this.missed.t < 450) return;
+if (this.missed && this.missed.at === at && this.missed.q === q && Math.abs(Date.now() - this.missed.t) < 450) return;
 if (isRight(room, thing)) {
 this.missed = null;
 this.beep('right');
