@@ -637,6 +637,12 @@
    "from": "La escoba y la tijera / Prendé, apagá / Hagamos mbejú",
    "to": "Las cosas de la casa y para qué se usan / Prender y apagar / Un mbejú, paso a paso",
    "why": "What the night is about, as the path shows it under the Guarani."
+  },
+  {
+   "where": "night 2, line 4, again",
+   "from": "Néi. Tandepyhare porã!",
+   "to": "Néi. Tandepyhare porãite!",
+   "why": "So that the app has one way to say good night, in every grade: docs/greetings-check.json (2026-12-23) says who looked at it and with what, and why «porãite» rather than «porã»."
   }
  ],
  "rechecks": [
@@ -763,6 +769,19 @@
     "tw: “Ñamopu'ã Ñane Ñe'ẽ” [motto of a fair]",
     "gscr: peteĩreko oñemopu'ãva'ekue ojeporúvo umi símbolo [the logic text]",
     "gscr: omohendakuaa ñe'ẽ ha ñe'ẽjoajukatu [arranging words, of a writer]"
+   ]
+  },
+  {
+   "id": "n2.s4",
+   "gn": "Néi. Tandepyhare porãite!",
+   "by": "a reader who had written none of it",
+   "verdict": "ok",
+   "back": "Bueno, está bien. ¡Que tengas muy buenas noches!",
+   "why": "«Néi» is what a child answers when a parent has asked for something, and its accent is right. The wish is the usual formula, said to one. In a children's play the mother sends the girl to bed with these words and the girl gives them back: the same scene as this one.",
+   "evidence": [
+    "web: “Néi, che ru, aháta”",
+    "madlad: Mamá: \"Upeichaite, Amy. Ha ko'âga jahámavaerâ tupápe. ¡Tandepyhare porâite! ¡Terepytu'u porâite!\"",
+    "madlad: Amy: \"Tande pyhare porâite, chesy.\""
    ]
   }
  ],
@@ -980,7 +999,7 @@
       "who": "mborevi"
      },
      {
-      "gn": "Néi. Tandepyhare porã!",
+      "gn": "Néi. Tandepyhare porãite!",
       "es": "¡Bueno! ¡Que tengas buenas noches!"
      }
     ],
@@ -1255,16 +1274,6 @@
    "id": "ca8ecca6f"
   },
   {
-   "key": "w:néi. tandepyhare porã",
-   "text": "Néi. Tandepyhare porã!",
-   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1095386902), read as a phrase",
-   "threads": 2,
-   "heard": "néita nde pyhare porã",
-   "ms": 1669,
-   "sha1": "595aa2dc03",
-   "id": "c5c16adae"
-  },
-  {
    "key": "w:emoĩ aramirõ, ñandy ha kesu",
    "text": "Emoĩ aramirõ, ñandy ha kesu",
    "made": "take 15 of make_sound.py's schedule (rate 0.9752, seed 3087531441), read as a phrase",
@@ -1333,6 +1342,16 @@
    "ms": 1584,
    "sha1": "9d203fad30",
    "id": "cfa36e5cf"
+  },
+  {
+   "key": "w:néi. tandepyhare porãite",
+   "text": "Néi. Tandepyhare porãite!",
+   "made": "take 23 of make_sound.py's schedule (rate 0.8556, seed 977975145, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "néita nde pyhare porãite",
+   "ms": 1954,
+   "sha1": "8863d3dc32",
+   "id": "cf257075b"
   }
  ],
  "still_held": [

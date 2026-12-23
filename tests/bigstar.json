@@ -1,136 +1,136 @@
 {
  "preu01c L1 «»": [
-  "L Mba'éichapa? @porandu | pyhare, porandu, ko'ẽ",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, réra",
-  "L Mba'éichapa nde réra? @nde-réra | ko'ẽ, pyhare, nde-réra",
-  "L Ko'ẽ porã @ko'ẽ | ko'ẽ, pyhare, jajotopáta",
-  "L Che réra Mborevi'i @réra | ka'aru, réra, pyhare"
+  "L Mba'éichapa? @porandu | jajotopáta, porandu, tandepyhare",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru",
+  "L Mba'éichapa nde réra? @nde-réra | neko'ẽ, tandepyhare, nde-réra",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | neko'ẽ, ndeka'aru, tandepyhare",
+  "L Che réra Mborevi'i @réra | ndeka'aru, réra, tandepyhare"
  ],
  "preu01c L1 «» none lit": [
-  "L Mba'éichapa? @porandu | pyhare, porandu, ko'ẽ",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, réra",
-  "L Mba'éichapa nde réra? @nde-réra | ko'ẽ, pyhare, nde-réra",
-  "L Ko'ẽ porã @ko'ẽ | ko'ẽ, pyhare, jajotopáta",
-  "L Che réra Mborevi'i @réra | ka'aru, réra, pyhare"
+  "L Mba'éichapa? @porandu | jajotopáta, porandu, tandepyhare",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru",
+  "L Mba'éichapa nde réra? @nde-réra | neko'ẽ, tandepyhare, nde-réra",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | neko'ẽ, ndeka'aru, tandepyhare",
+  "L Che réra Mborevi'i @réra | ndeka'aru, réra, tandepyhare"
  ],
  "preu01c L1 «a»": [
-  "L Pyhare porã @pyhare | ka'aru, pyhare, iporã",
-  "L Tereg̃uahẽ porãite @tereguahẽ | ka'aru, tereguahẽ, pyhare",
-  "L Mba'éichapa? @porandu | porandu, ka'aru, pyhare",
-  "L Aguyje @aguyje | pyhare, aguyje, ka'aru",
-  "L Che réra Mborevi'i @réra | pyhare, ka'aru, réra"
+  "L Tandepyhare porãite @tandepyhare | ndeka'aru, tandepyhare, neko'ẽ",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa? @porandu | porandu, jajotopáta, tandepyhare",
+  "L Aguyje @aguyje | tandepyhare, aguyje, ndeka'aru",
+  "L Che réra Mborevi'i @réra | neko'ẽ, ndeka'aru, réra"
  ],
  "preu01c L1 «a» none lit": [
-  "L Pyhare porã @pyhare | ka'aru, pyhare, iporã",
-  "L Tereg̃uahẽ porãite @tereguahẽ | ka'aru, tereguahẽ, pyhare",
-  "L Mba'éichapa? @porandu | porandu, ka'aru, pyhare",
-  "L Aguyje @aguyje | pyhare, aguyje, ka'aru",
-  "L Che réra Mborevi'i @réra | pyhare, ka'aru, réra"
+  "L Tandepyhare porãite @tandepyhare | ndeka'aru, tandepyhare, neko'ẽ",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa? @porandu | porandu, jajotopáta, tandepyhare",
+  "L Aguyje @aguyje | tandepyhare, aguyje, ndeka'aru",
+  "L Che réra Mborevi'i @réra | neko'ẽ, ndeka'aru, réra"
  ],
  "preu01c L1 «b»": [
-  "L Mba'éichapa nde réra? @nde-réra | ka'aru, pyhare, nde-réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, ko'ẽ",
-  "L Ko'ẽ porã @ko'ẽ | jajotopáta, pyhare, ko'ẽ",
-  "L Aguyje @aguyje | ka'aru, pyhare, aguyje",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, iporã"
+  "L Mba'éichapa nde réra? @nde-réra | ndeka'aru, neko'ẽ, nde-réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | tandepyhare, ndeka'aru, neko'ẽ",
+  "L Aguyje @aguyje | ndeka'aru, neko'ẽ, aguyje",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru"
  ],
  "preu01c L1 «b» none lit": [
-  "L Mba'éichapa nde réra? @nde-réra | ka'aru, pyhare, nde-réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, ko'ẽ",
-  "L Ko'ẽ porã @ko'ẽ | jajotopáta, pyhare, ko'ẽ",
-  "L Aguyje @aguyje | ka'aru, pyhare, aguyje",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, iporã"
+  "L Mba'éichapa nde réra? @nde-réra | ndeka'aru, neko'ẽ, nde-réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | tandepyhare, ndeka'aru, neko'ẽ",
+  "L Aguyje @aguyje | ndeka'aru, neko'ẽ, aguyje",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru"
  ],
  "preu01c L2 «»": [
-  "L Mba'éichapa? @porandu | pyhare, porandu, ko'ẽ",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, réra",
-  "L Mba'éichapa nde réra? @nde-réra | ko'ẽ, pyhare, nde-réra",
-  "L Ko'ẽ porã @ko'ẽ | ko'ẽ, pyhare, jajotopáta",
-  "L Che réra Mborevi'i @réra | ka'aru, réra, pyhare"
+  "L Mba'éichapa? @porandu | jajotopáta, porandu, tandepyhare",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru",
+  "L Mba'éichapa nde réra? @nde-réra | neko'ẽ, tandepyhare, nde-réra",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | neko'ẽ, ndeka'aru, tandepyhare",
+  "L Che réra Mborevi'i @réra | ndeka'aru, réra, tandepyhare"
  ],
  "preu01c L2 «» none lit": [
-  "L Mba'éichapa? @porandu | pyhare, porandu, ko'ẽ",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, réra",
-  "L Mba'éichapa nde réra? @nde-réra | ko'ẽ, pyhare, nde-réra",
-  "L Ko'ẽ porã @ko'ẽ | ko'ẽ, pyhare, jajotopáta",
-  "L Che réra Mborevi'i @réra | ka'aru, réra, pyhare"
+  "L Mba'éichapa? @porandu | jajotopáta, porandu, tandepyhare",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru",
+  "L Mba'éichapa nde réra? @nde-réra | neko'ẽ, tandepyhare, nde-réra",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | neko'ẽ, ndeka'aru, tandepyhare",
+  "L Che réra Mborevi'i @réra | ndeka'aru, réra, tandepyhare"
  ],
  "preu01c L2 «a»": [
-  "L Pyhare porã @pyhare | ka'aru, pyhare, iporã",
-  "L Tereg̃uahẽ porãite @tereguahẽ | ka'aru, tereguahẽ, pyhare",
-  "L Mba'éichapa? @porandu | porandu, ka'aru, pyhare",
-  "L Aguyje @aguyje | pyhare, aguyje, ka'aru",
-  "L Che réra Mborevi'i @réra | pyhare, ka'aru, réra"
+  "L Tandepyhare porãite @tandepyhare | ndeka'aru, tandepyhare, neko'ẽ",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa? @porandu | porandu, jajotopáta, tandepyhare",
+  "L Aguyje @aguyje | tandepyhare, aguyje, ndeka'aru",
+  "L Che réra Mborevi'i @réra | neko'ẽ, ndeka'aru, réra"
  ],
  "preu01c L2 «a» none lit": [
-  "L Pyhare porã @pyhare | ka'aru, pyhare, iporã",
-  "L Tereg̃uahẽ porãite @tereguahẽ | ka'aru, tereguahẽ, pyhare",
-  "L Mba'éichapa? @porandu | porandu, ka'aru, pyhare",
-  "L Aguyje @aguyje | pyhare, aguyje, ka'aru",
-  "L Che réra Mborevi'i @réra | pyhare, ka'aru, réra"
+  "L Tandepyhare porãite @tandepyhare | ndeka'aru, tandepyhare, neko'ẽ",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa? @porandu | porandu, jajotopáta, tandepyhare",
+  "L Aguyje @aguyje | tandepyhare, aguyje, ndeka'aru",
+  "L Che réra Mborevi'i @réra | neko'ẽ, ndeka'aru, réra"
  ],
  "preu01c L2 «b»": [
-  "L Mba'éichapa nde réra? @nde-réra | ka'aru, pyhare, nde-réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, ko'ẽ",
-  "L Ko'ẽ porã @ko'ẽ | jajotopáta, pyhare, ko'ẽ",
-  "L Aguyje @aguyje | ka'aru, pyhare, aguyje",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, iporã"
+  "L Mba'éichapa nde réra? @nde-réra | ndeka'aru, neko'ẽ, nde-réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | tandepyhare, ndeka'aru, neko'ẽ",
+  "L Aguyje @aguyje | ndeka'aru, neko'ẽ, aguyje",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru"
  ],
  "preu01c L2 «b» none lit": [
-  "L Mba'éichapa nde réra? @nde-réra | ka'aru, pyhare, nde-réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, ko'ẽ",
-  "L Ko'ẽ porã @ko'ẽ | jajotopáta, pyhare, ko'ẽ",
-  "L Aguyje @aguyje | ka'aru, pyhare, aguyje",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, iporã"
+  "L Mba'éichapa nde réra? @nde-réra | ndeka'aru, neko'ẽ, nde-réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | tandepyhare, ndeka'aru, neko'ẽ",
+  "L Aguyje @aguyje | ndeka'aru, neko'ẽ, aguyje",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru"
  ],
  "preu01c BI «»": [
-  "L Mba'éichapa? @porandu | pyhare, porandu, ko'ẽ",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, réra",
-  "L Mba'éichapa nde réra? @nde-réra | ko'ẽ, pyhare, nde-réra",
-  "L Ko'ẽ porã @ko'ẽ | ko'ẽ, pyhare, jajotopáta",
-  "L Che réra Mborevi'i @réra | ka'aru, réra, pyhare"
+  "L Mba'éichapa? @porandu | jajotopáta, porandu, tandepyhare",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru",
+  "L Mba'éichapa nde réra? @nde-réra | neko'ẽ, tandepyhare, nde-réra",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | neko'ẽ, ndeka'aru, tandepyhare",
+  "L Che réra Mborevi'i @réra | ndeka'aru, réra, tandepyhare"
  ],
  "preu01c BI «» none lit": [
-  "L Mba'éichapa? @porandu | pyhare, porandu, ko'ẽ",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, réra",
-  "L Mba'éichapa nde réra? @nde-réra | ko'ẽ, pyhare, nde-réra",
-  "L Ko'ẽ porã @ko'ẽ | ko'ẽ, pyhare, jajotopáta",
-  "L Che réra Mborevi'i @réra | ka'aru, réra, pyhare"
+  "L Mba'éichapa? @porandu | jajotopáta, porandu, tandepyhare",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru",
+  "L Mba'éichapa nde réra? @nde-réra | neko'ẽ, tandepyhare, nde-réra",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | neko'ẽ, ndeka'aru, tandepyhare",
+  "L Che réra Mborevi'i @réra | ndeka'aru, réra, tandepyhare"
  ],
  "preu01c BI «a»": [
-  "L Pyhare porã @pyhare | ka'aru, pyhare, iporã",
-  "L Tereg̃uahẽ porãite @tereguahẽ | ka'aru, tereguahẽ, pyhare",
-  "L Mba'éichapa? @porandu | porandu, ka'aru, pyhare",
-  "L Aguyje @aguyje | pyhare, aguyje, ka'aru",
-  "L Che réra Mborevi'i @réra | pyhare, ka'aru, réra"
+  "L Tandepyhare porãite @tandepyhare | ndeka'aru, tandepyhare, neko'ẽ",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa? @porandu | porandu, jajotopáta, tandepyhare",
+  "L Aguyje @aguyje | tandepyhare, aguyje, ndeka'aru",
+  "L Che réra Mborevi'i @réra | neko'ẽ, ndeka'aru, réra"
  ],
  "preu01c BI «a» none lit": [
-  "L Pyhare porã @pyhare | ka'aru, pyhare, iporã",
-  "L Tereg̃uahẽ porãite @tereguahẽ | ka'aru, tereguahẽ, pyhare",
-  "L Mba'éichapa? @porandu | porandu, ka'aru, pyhare",
-  "L Aguyje @aguyje | pyhare, aguyje, ka'aru",
-  "L Che réra Mborevi'i @réra | pyhare, ka'aru, réra"
+  "L Tandepyhare porãite @tandepyhare | ndeka'aru, tandepyhare, neko'ẽ",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa? @porandu | porandu, jajotopáta, tandepyhare",
+  "L Aguyje @aguyje | tandepyhare, aguyje, ndeka'aru",
+  "L Che réra Mborevi'i @réra | neko'ẽ, ndeka'aru, réra"
  ],
  "preu01c BI «b»": [
-  "L Mba'éichapa nde réra? @nde-réra | ka'aru, pyhare, nde-réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, ko'ẽ",
-  "L Ko'ẽ porã @ko'ẽ | jajotopáta, pyhare, ko'ẽ",
-  "L Aguyje @aguyje | ka'aru, pyhare, aguyje",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, iporã"
+  "L Mba'éichapa nde réra? @nde-réra | ndeka'aru, neko'ẽ, nde-réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | tandepyhare, ndeka'aru, neko'ẽ",
+  "L Aguyje @aguyje | ndeka'aru, neko'ẽ, aguyje",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru"
  ],
  "preu01c BI «b» none lit": [
-  "L Mba'éichapa nde réra? @nde-réra | ka'aru, pyhare, nde-réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, ko'ẽ",
-  "L Ko'ẽ porã @ko'ẽ | jajotopáta, pyhare, ko'ẽ",
-  "L Aguyje @aguyje | ka'aru, pyhare, aguyje",
-  "L Pyhare porã @pyhare | ko'ẽ, pyhare, iporã"
+  "L Mba'éichapa nde réra? @nde-réra | ndeka'aru, neko'ẽ, nde-réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | ndeka'aru, tereguahẽ, neko'ẽ",
+  "L Mba'éichapa neko'ẽ? @neko'ẽ | tandepyhare, ndeka'aru, neko'ẽ",
+  "L Aguyje @aguyje | ndeka'aru, neko'ẽ, aguyje",
+  "L Tandepyhare porãite @tandepyhare | neko'ẽ, tandepyhare, ndeka'aru"
  ],
  "preu02c L1 «»": [
   "L Che resa @resa | po, akã, resa",
   "L Che po @po | po, akã, resa",
   "L Che tĩ @tĩ | tĩ, resa, juru",
   "L Che akã @akã | juru, akã, resa",
-  "L *Aguyje @aguyje | aguyje, pyhare, ka'aru"
+  "L *Aguyje @aguyje | aguyje, tandepyhare, ndeka'aru"
  ],
  "preu02c L1 «» none lit": [
   "L Che resa @resa | po, akã, resa",
@@ -144,7 +144,7 @@
   "L Che tĩ @tĩ | juru, po, tĩ",
   "L Che nambi @nambi | resa, po, nambi",
   "L Che resa @resa | po, resa, juru",
-  "L *Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, pyhare, ko'ẽ"
+  "L *Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, tandepyhare, neko'ẽ"
  ],
  "preu02c L1 «a» none lit": [
   "L Che juru @juru | po, juru, akã",
@@ -155,7 +155,7 @@
  ],
  "preu02c L1 «b»": [
   "L Che tĩ @tĩ | po, juru, tĩ",
-  "L *Aguyje @aguyje | ko'ẽ, aguyje, pyhare",
+  "L *Aguyje @aguyje | neko'ẽ, aguyje, ndeka'aru",
   "L Che akã @akã | akã, juru, po",
   "L Che po @po | akã, juru, po",
   "L Che juru @juru | akã, po, juru"
@@ -172,7 +172,7 @@
   "L Che po @po | po, akã, resa",
   "L Che tĩ @tĩ | tĩ, resa, juru",
   "L Che akã @akã | juru, akã, resa",
-  "L *Aguyje @aguyje | aguyje, pyhare, ka'aru"
+  "L *Aguyje @aguyje | aguyje, tandepyhare, ndeka'aru"
  ],
  "preu02c L2 «» none lit": [
   "L Che resa @resa | po, akã, resa",
@@ -186,7 +186,7 @@
   "L Che tĩ @tĩ | juru, po, tĩ",
   "L Che nambi @nambi | resa, po, nambi",
   "L Che resa @resa | po, resa, juru",
-  "L *Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, pyhare, ko'ẽ"
+  "L *Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, tandepyhare, neko'ẽ"
  ],
  "preu02c L2 «a» none lit": [
   "L Che juru @juru | po, juru, akã",
@@ -197,7 +197,7 @@
  ],
  "preu02c L2 «b»": [
   "L Che tĩ @tĩ | po, juru, tĩ",
-  "L *Aguyje @aguyje | ko'ẽ, aguyje, pyhare",
+  "L *Aguyje @aguyje | neko'ẽ, aguyje, ndeka'aru",
   "L Che akã @akã | akã, juru, po",
   "L Che po @po | akã, juru, po",
   "L Che juru @juru | akã, po, juru"
@@ -214,7 +214,7 @@
   "L Che po @po | po, akã, resa",
   "L Che tĩ @tĩ | tĩ, resa, juru",
   "L Che akã @akã | juru, akã, resa",
-  "L *Aguyje @aguyje | aguyje, pyhare, ka'aru"
+  "L *Aguyje @aguyje | aguyje, tandepyhare, ndeka'aru"
  ],
  "preu02c BI «» none lit": [
   "L Che resa @resa | po, akã, resa",
@@ -228,7 +228,7 @@
   "L Che tĩ @tĩ | juru, po, tĩ",
   "L Che nambi @nambi | resa, po, nambi",
   "L Che resa @resa | po, resa, juru",
-  "L *Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, pyhare, ko'ẽ"
+  "L *Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, tandepyhare, neko'ẽ"
  ],
  "preu02c BI «a» none lit": [
   "L Che juru @juru | po, juru, akã",
@@ -239,7 +239,7 @@
  ],
  "preu02c BI «b»": [
   "L Che tĩ @tĩ | po, juru, tĩ",
-  "L *Aguyje @aguyje | ko'ẽ, aguyje, pyhare",
+  "L *Aguyje @aguyje | neko'ẽ, aguyje, ndeka'aru",
   "L Che akã @akã | akã, juru, po",
   "L Che po @po | akã, juru, po",
   "L Che juru @juru | akã, po, juru"
@@ -252,9 +252,9 @@
   "L Che juru @juru | akã, po, juru"
  ],
  "preu03c L1 «»": [
-  "L *Iporã @iporã | ko'ẽ, iporã, pyhare",
+  "L *Iporã @iporã | neko'ẽ, iporã, ndeka'aru",
   "L mborevi @mborevi | kururu, pira, mborevi",
-  "L *Che réra Mborevi'i @réra | pyhare, réra, ka'aru",
+  "L *Che réra Mborevi'i @réra | tandepyhare, réra, ndeka'aru",
   "L guyra @guyra | guyra, kururu, mborevi",
   "L ryguasu @ryguasu | pira, ryguasu, mborevi"
  ],
@@ -266,7 +266,7 @@
   "L ryguasu @ryguasu | pira, ryguasu, mborevi"
  ],
  "preu03c L1 «a»": [
-  "L *Mba'éichapa nde réra? @nde-réra | pyhare, ka'aru, nde-réra",
+  "L *Mba'éichapa nde réra? @nde-réra | tandepyhare, ndeka'aru, nde-réra",
   "L guyra @guyra | pira, guyra, panambi",
   "L *Che po @po | resa, juru, po",
   "L kururu @kururu | mborevi, kururu, panambi",
@@ -280,7 +280,7 @@
   "L ryguasu @ryguasu | panambi, mborevi, ryguasu"
  ],
  "preu03c L1 «b»": [
-  "L *Ka'aru porã @ka'aru | tereguahẽ, ka'aru, pyhare",
+  "L *Mba'éichapa ndeka'aru? @ndeka'aru | tandepyhare, ndeka'aru, neko'ẽ",
   "L mborevi @mborevi | kururu, mborevi, pira",
   "L kavaju @kavaju | pira, panambi, kavaju",
   "L mbarakaja @mbarakaja | panambi, mbarakaja, mborevi",
@@ -294,9 +294,9 @@
   "L pira @pira | pira, mborevi, panambi"
  ],
  "preu03c L2 «»": [
-  "L *Iporã @iporã | ko'ẽ, iporã, pyhare",
+  "L *Iporã @iporã | neko'ẽ, iporã, ndeka'aru",
   "L mborevi @mborevi | kururu, pira, mborevi",
-  "L *Che réra Mborevi'i @réra | pyhare, réra, ka'aru",
+  "L *Che réra Mborevi'i @réra | tandepyhare, réra, ndeka'aru",
   "L guyra @guyra | guyra, kururu, mborevi",
   "L ryguasu @ryguasu | pira, ryguasu, mborevi"
  ],
@@ -308,7 +308,7 @@
   "L ryguasu @ryguasu | pira, ryguasu, mborevi"
  ],
  "preu03c L2 «a»": [
-  "L *Mba'éichapa nde réra? @nde-réra | pyhare, ka'aru, nde-réra",
+  "L *Mba'éichapa nde réra? @nde-réra | tandepyhare, ndeka'aru, nde-réra",
   "L guyra @guyra | pira, guyra, panambi",
   "L *Che po @po | resa, juru, po",
   "L kururu @kururu | mborevi, kururu, panambi",
@@ -322,7 +322,7 @@
   "L ryguasu @ryguasu | panambi, mborevi, ryguasu"
  ],
  "preu03c L2 «b»": [
-  "L *Ka'aru porã @ka'aru | tereguahẽ, ka'aru, pyhare",
+  "L *Mba'éichapa ndeka'aru? @ndeka'aru | tandepyhare, ndeka'aru, neko'ẽ",
   "L mborevi @mborevi | kururu, mborevi, pira",
   "L kavaju @kavaju | pira, panambi, kavaju",
   "L mbarakaja @mbarakaja | panambi, mbarakaja, mborevi",
@@ -336,9 +336,9 @@
   "L pira @pira | pira, mborevi, panambi"
  ],
  "preu03c BI «»": [
-  "L *Iporã @iporã | ko'ẽ, iporã, pyhare",
+  "L *Iporã @iporã | neko'ẽ, iporã, ndeka'aru",
   "L mborevi @mborevi | kururu, pira, mborevi",
-  "L *Che réra Mborevi'i @réra | pyhare, réra, ka'aru",
+  "L *Che réra Mborevi'i @réra | tandepyhare, réra, ndeka'aru",
   "L guyra @guyra | guyra, kururu, mborevi",
   "L ryguasu @ryguasu | pira, ryguasu, mborevi"
  ],
@@ -350,7 +350,7 @@
   "L ryguasu @ryguasu | pira, ryguasu, mborevi"
  ],
  "preu03c BI «a»": [
-  "L *Mba'éichapa nde réra? @nde-réra | pyhare, ka'aru, nde-réra",
+  "L *Mba'éichapa nde réra? @nde-réra | tandepyhare, ndeka'aru, nde-réra",
   "L guyra @guyra | pira, guyra, panambi",
   "L *Che po @po | resa, juru, po",
   "L kururu @kururu | mborevi, kururu, panambi",
@@ -364,7 +364,7 @@
   "L ryguasu @ryguasu | panambi, mborevi, ryguasu"
  ],
  "preu03c BI «b»": [
-  "L *Ka'aru porã @ka'aru | tereguahẽ, ka'aru, pyhare",
+  "L *Mba'éichapa ndeka'aru? @ndeka'aru | tandepyhare, ndeka'aru, neko'ẽ",
   "L mborevi @mborevi | kururu, mborevi, pira",
   "L kavaju @kavaju | pira, panambi, kavaju",
   "L mbarakaja @mbarakaja | panambi, mbarakaja, mborevi",
@@ -498,7 +498,7 @@
   "L mokõi @n2 | n4, n2, n3",
   "L po @n5 | n5, n2, n3",
   "L irundy @n4 | n3, n5, n4",
-  "L *Aguyje @aguyje | ko'ẽ, pyhare, aguyje",
+  "L *Aguyje @aguyje | neko'ẽ, tandepyhare, aguyje",
   "L *mborevi @mborevi | panambi, kururu, mborevi"
  ],
  "preu05c L1 «» none lit": [
@@ -540,7 +540,7 @@
   "L mokõi @n2 | n4, n2, n3",
   "L po @n5 | n5, n2, n3",
   "L irundy @n4 | n3, n5, n4",
-  "L *Aguyje @aguyje | ko'ẽ, pyhare, aguyje",
+  "L *Aguyje @aguyje | neko'ẽ, tandepyhare, aguyje",
   "L *mborevi @mborevi | panambi, kururu, mborevi"
  ],
  "preu05c L2 «» none lit": [
@@ -582,7 +582,7 @@
   "L mokõi @n2 | n4, n2, n3",
   "L po @n5 | n5, n2, n3",
   "L irundy @n4 | n3, n5, n4",
-  "L *Aguyje @aguyje | ko'ẽ, pyhare, aguyje",
+  "L *Aguyje @aguyje | neko'ẽ, tandepyhare, aguyje",
   "L *mborevi @mborevi | panambi, kururu, mborevi"
  ],
  "preu05c BI «» none lit": [
@@ -622,8 +622,8 @@
  ],
  "preu06c L1 «»": [
   "L pyhare @pyhare | mborevi, pyhare, mbyja",
-  "L *Che resa @resa | po, juru, resa",
-  "L *Che po @po | akã, po, resa",
+  "L *panambi @panambi | mborevi, kururu, panambi",
+  "L *sa'yju @c-sa'yju | c-pytã, c-sa'yju, c-morotĩ",
   "L kuarahy @kuarahy | mborevi, kuarahy, jasy",
   "L mborevi @mborevi | ama, jasy, mborevi"
  ],
@@ -636,10 +636,10 @@
  ],
  "preu06c L1 «a»": [
   "L mborevi @mborevi | arai, mborevi, jasy",
-  "L *Che po @po | n2, n3, po",
+  "L *Aguyje @aguyje | neko'ẽ, ndeka'aru, aguyje",
   "L arai @arai | jasy, arai, mborevi",
   "L jasy @jasy | mborevi, mborevirape, jasy",
-  "L *panambi @panambi | pira, kururu, panambi"
+  "L *Che py @py | juru, resa, py"
  ],
  "preu06c L1 «a» none lit": [
   "L mborevi @mborevi | arai, mborevi, jasy",
@@ -650,8 +650,8 @@
  ],
  "preu06c L1 «b»": [
   "L arai @arai | jasy, arai, mborevi",
-  "L *sa'yju @c-sa'yju | c-morotĩ, c-hũ, c-sa'yju",
-  "L *mbarakaja @mbarakaja | mbarakaja, panambi, mborevi",
+  "L *mbarakaja @mbarakaja | kururu, mborevi, mbarakaja",
+  "L *Mba'éichapa nde réra? @nde-réra | nde-réra, tandepyhare, ndeka'aru",
   "L kuarahy @kuarahy | jasy, kuarahy, mborevi",
   "L jasy @jasy | mborevi, mborevirape, jasy"
  ],
@@ -664,8 +664,8 @@
  ],
  "preu06c L2 «»": [
   "L pyhare @pyhare | mborevi, pyhare, mbyja",
-  "L *Che resa @resa | po, juru, resa",
-  "L *Che po @po | akã, po, resa",
+  "L *panambi @panambi | mborevi, kururu, panambi",
+  "L *sa'yju @c-sa'yju | c-pytã, c-sa'yju, c-morotĩ",
   "L kuarahy @kuarahy | mborevi, kuarahy, jasy",
   "L mborevi @mborevi | ama, jasy, mborevi"
  ],
@@ -678,10 +678,10 @@
  ],
  "preu06c L2 «a»": [
   "L mborevi @mborevi | arai, mborevi, jasy",
-  "L *Che po @po | n2, n3, po",
+  "L *Aguyje @aguyje | neko'ẽ, ndeka'aru, aguyje",
   "L arai @arai | jasy, arai, mborevi",
   "L jasy @jasy | mborevi, mborevirape, jasy",
-  "L *panambi @panambi | pira, kururu, panambi"
+  "L *Che py @py | juru, resa, py"
  ],
  "preu06c L2 «a» none lit": [
   "L mborevi @mborevi | arai, mborevi, jasy",
@@ -692,8 +692,8 @@
  ],
  "preu06c L2 «b»": [
   "L arai @arai | jasy, arai, mborevi",
-  "L *sa'yju @c-sa'yju | c-morotĩ, c-hũ, c-sa'yju",
-  "L *mbarakaja @mbarakaja | mbarakaja, panambi, mborevi",
+  "L *mbarakaja @mbarakaja | kururu, mborevi, mbarakaja",
+  "L *Mba'éichapa nde réra? @nde-réra | nde-réra, tandepyhare, ndeka'aru",
   "L kuarahy @kuarahy | jasy, kuarahy, mborevi",
   "L jasy @jasy | mborevi, mborevirape, jasy"
  ],
@@ -706,8 +706,8 @@
  ],
  "preu06c BI «»": [
   "L pyhare @pyhare | mborevi, pyhare, mbyja",
-  "L *Che resa @resa | po, juru, resa",
-  "L *Che po @po | akã, po, resa",
+  "L *panambi @panambi | mborevi, kururu, panambi",
+  "L *sa'yju @c-sa'yju | c-pytã, c-sa'yju, c-morotĩ",
   "L kuarahy @kuarahy | mborevi, kuarahy, jasy",
   "L mborevi @mborevi | ama, jasy, mborevi"
  ],
@@ -720,10 +720,10 @@
  ],
  "preu06c BI «a»": [
   "L mborevi @mborevi | arai, mborevi, jasy",
-  "L *Che po @po | n2, n3, po",
+  "L *Aguyje @aguyje | neko'ẽ, ndeka'aru, aguyje",
   "L arai @arai | jasy, arai, mborevi",
   "L jasy @jasy | mborevi, mborevirape, jasy",
-  "L *panambi @panambi | pira, kururu, panambi"
+  "L *Che py @py | juru, resa, py"
  ],
  "preu06c BI «a» none lit": [
   "L mborevi @mborevi | arai, mborevi, jasy",
@@ -734,8 +734,8 @@
  ],
  "preu06c BI «b»": [
   "L arai @arai | jasy, arai, mborevi",
-  "L *sa'yju @c-sa'yju | c-morotĩ, c-hũ, c-sa'yju",
-  "L *mbarakaja @mbarakaja | mbarakaja, panambi, mborevi",
+  "L *mbarakaja @mbarakaja | kururu, mborevi, mbarakaja",
+  "L *Mba'éichapa nde réra? @nde-réra | nde-réra, tandepyhare, ndeka'aru",
   "L kuarahy @kuarahy | jasy, kuarahy, mborevi",
   "L jasy @jasy | mborevi, mborevirape, jasy"
  ],
@@ -747,135 +747,135 @@
   "L jasy @jasy | mborevi, mborevirape, jasy"
  ],
  "g1u01c L1 «»": [
-  "L Pyhare porã @pyhare | jajotopáta, aguyje, pyhare",
+  "L Tandepyhare porãite @tandepyhare | jajotopáta, aguyje, tandepyhare",
   "L Che réra… @réra | jajotopáta, aguyje, réra",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, jajotopáta, aguyje",
   "L Iporã @iporã | jajotopáta, iporã, aguyje",
-  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, jajotopáta, aguyje"
+  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, tandepyhare, aguyje"
  ],
  "g1u01c L1 «» none lit": [
-  "L Pyhare porã @pyhare | jajotopáta, aguyje, pyhare",
+  "L Tandepyhare porãite @tandepyhare | jajotopáta, aguyje, tandepyhare",
   "L Che réra… @réra | jajotopáta, aguyje, réra",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, jajotopáta, aguyje",
   "L Iporã @iporã | jajotopáta, iporã, aguyje",
-  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, jajotopáta, aguyje"
+  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, tandepyhare, aguyje"
  ],
  "g1u01c L1 «a»": [
-  "L Aguyje @aguyje | pyhare, aguyje, jajotopáta",
-  "L Pyhare porã @pyhare | pyhare, aguyje, jajotopáta",
+  "L Aguyje @aguyje | tandepyhare, aguyje, jajotopáta",
+  "L Tandepyhare porãite @tandepyhare | tandepyhare, aguyje, jajotopáta",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, aguyje, jajotopáta",
-  "L Che réra… @réra | réra, jajotopáta, pyhare",
-  "L Maitei @maitei | pyhare, aguyje, maitei"
+  "L Che réra… @réra | réra, jajotopáta, tandepyhare",
+  "L Maitei @maitei | tandepyhare, aguyje, maitei"
  ],
  "g1u01c L1 «a» none lit": [
-  "L Aguyje @aguyje | pyhare, aguyje, jajotopáta",
-  "L Pyhare porã @pyhare | pyhare, aguyje, jajotopáta",
+  "L Aguyje @aguyje | tandepyhare, aguyje, jajotopáta",
+  "L Tandepyhare porãite @tandepyhare | tandepyhare, aguyje, jajotopáta",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, aguyje, jajotopáta",
-  "L Che réra… @réra | réra, jajotopáta, pyhare",
-  "L Maitei @maitei | pyhare, aguyje, maitei"
+  "L Che réra… @réra | réra, jajotopáta, tandepyhare",
+  "L Maitei @maitei | tandepyhare, aguyje, maitei"
  ],
  "g1u01c L1 «b»": [
-  "L Maitei @maitei | aguyje, maitei, pyhare",
-  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, pyhare",
-  "L Che paraguaigua @poyvi | aguyje, poyvi, pyhare",
-  "L Che réra… @réra | pyhare, jajotopáta, réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, aguyje"
+  "L Maitei @maitei | aguyje, maitei, tandepyhare",
+  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, tandepyhare",
+  "L Che paraguaigua @poyvi | aguyje, poyvi, tandepyhare",
+  "L Che réra… @réra | tandepyhare, jajotopáta, réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, tereguahẽ, aguyje"
  ],
  "g1u01c L1 «b» none lit": [
-  "L Maitei @maitei | aguyje, maitei, pyhare",
-  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, pyhare",
-  "L Che paraguaigua @poyvi | aguyje, poyvi, pyhare",
-  "L Che réra… @réra | pyhare, jajotopáta, réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, aguyje"
+  "L Maitei @maitei | aguyje, maitei, tandepyhare",
+  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, tandepyhare",
+  "L Che paraguaigua @poyvi | aguyje, poyvi, tandepyhare",
+  "L Che réra… @réra | tandepyhare, jajotopáta, réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, tereguahẽ, aguyje"
  ],
  "g1u01c L2 «»": [
-  "L Pyhare porã @pyhare | jajotopáta, aguyje, pyhare",
+  "L Tandepyhare porãite @tandepyhare | jajotopáta, aguyje, tandepyhare",
   "L Che réra… @réra | jajotopáta, aguyje, réra",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, jajotopáta, aguyje",
   "L Iporã @iporã | jajotopáta, iporã, aguyje",
-  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, jajotopáta, aguyje"
+  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, tandepyhare, aguyje"
  ],
  "g1u01c L2 «» none lit": [
-  "L Pyhare porã @pyhare | jajotopáta, aguyje, pyhare",
+  "L Tandepyhare porãite @tandepyhare | jajotopáta, aguyje, tandepyhare",
   "L Che réra… @réra | jajotopáta, aguyje, réra",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, jajotopáta, aguyje",
   "L Iporã @iporã | jajotopáta, iporã, aguyje",
-  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, jajotopáta, aguyje"
+  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, tandepyhare, aguyje"
  ],
  "g1u01c L2 «a»": [
-  "L Aguyje @aguyje | pyhare, aguyje, jajotopáta",
-  "L Pyhare porã @pyhare | pyhare, aguyje, jajotopáta",
+  "L Aguyje @aguyje | tandepyhare, aguyje, jajotopáta",
+  "L Tandepyhare porãite @tandepyhare | tandepyhare, aguyje, jajotopáta",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, aguyje, jajotopáta",
-  "L Che réra… @réra | réra, jajotopáta, pyhare",
-  "L Maitei @maitei | pyhare, aguyje, maitei"
+  "L Che réra… @réra | réra, jajotopáta, tandepyhare",
+  "L Maitei @maitei | tandepyhare, aguyje, maitei"
  ],
  "g1u01c L2 «a» none lit": [
-  "L Aguyje @aguyje | pyhare, aguyje, jajotopáta",
-  "L Pyhare porã @pyhare | pyhare, aguyje, jajotopáta",
+  "L Aguyje @aguyje | tandepyhare, aguyje, jajotopáta",
+  "L Tandepyhare porãite @tandepyhare | tandepyhare, aguyje, jajotopáta",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, aguyje, jajotopáta",
-  "L Che réra… @réra | réra, jajotopáta, pyhare",
-  "L Maitei @maitei | pyhare, aguyje, maitei"
+  "L Che réra… @réra | réra, jajotopáta, tandepyhare",
+  "L Maitei @maitei | tandepyhare, aguyje, maitei"
  ],
  "g1u01c L2 «b»": [
-  "L Maitei @maitei | aguyje, maitei, pyhare",
-  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, pyhare",
-  "L Che paraguaigua @poyvi | aguyje, poyvi, pyhare",
-  "L Che réra… @réra | pyhare, jajotopáta, réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, aguyje"
+  "L Maitei @maitei | aguyje, maitei, tandepyhare",
+  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, tandepyhare",
+  "L Che paraguaigua @poyvi | aguyje, poyvi, tandepyhare",
+  "L Che réra… @réra | tandepyhare, jajotopáta, réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, tereguahẽ, aguyje"
  ],
  "g1u01c L2 «b» none lit": [
-  "L Maitei @maitei | aguyje, maitei, pyhare",
-  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, pyhare",
-  "L Che paraguaigua @poyvi | aguyje, poyvi, pyhare",
-  "L Che réra… @réra | pyhare, jajotopáta, réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, aguyje"
+  "L Maitei @maitei | aguyje, maitei, tandepyhare",
+  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, tandepyhare",
+  "L Che paraguaigua @poyvi | aguyje, poyvi, tandepyhare",
+  "L Che réra… @réra | tandepyhare, jajotopáta, réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, tereguahẽ, aguyje"
  ],
  "g1u01c BI «»": [
-  "L Pyhare porã @pyhare | jajotopáta, aguyje, pyhare",
+  "L Tandepyhare porãite @tandepyhare | jajotopáta, aguyje, tandepyhare",
   "L Che réra… @réra | jajotopáta, aguyje, réra",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, jajotopáta, aguyje",
   "L Iporã @iporã | jajotopáta, iporã, aguyje",
-  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, jajotopáta, aguyje"
+  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, tandepyhare, aguyje"
  ],
  "g1u01c BI «» none lit": [
-  "L Pyhare porã @pyhare | jajotopáta, aguyje, pyhare",
+  "L Tandepyhare porãite @tandepyhare | jajotopáta, aguyje, tandepyhare",
   "L Che réra… @réra | jajotopáta, aguyje, réra",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, jajotopáta, aguyje",
   "L Iporã @iporã | jajotopáta, iporã, aguyje",
-  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, jajotopáta, aguyje"
+  "L Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, tandepyhare, aguyje"
  ],
  "g1u01c BI «a»": [
-  "L Aguyje @aguyje | pyhare, aguyje, jajotopáta",
-  "L Pyhare porã @pyhare | pyhare, aguyje, jajotopáta",
+  "L Aguyje @aguyje | tandepyhare, aguyje, jajotopáta",
+  "L Tandepyhare porãite @tandepyhare | tandepyhare, aguyje, jajotopáta",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, aguyje, jajotopáta",
-  "L Che réra… @réra | réra, jajotopáta, pyhare",
-  "L Maitei @maitei | pyhare, aguyje, maitei"
+  "L Che réra… @réra | réra, jajotopáta, tandepyhare",
+  "L Maitei @maitei | tandepyhare, aguyje, maitei"
  ],
  "g1u01c BI «a» none lit": [
-  "L Aguyje @aguyje | pyhare, aguyje, jajotopáta",
-  "L Pyhare porã @pyhare | pyhare, aguyje, jajotopáta",
+  "L Aguyje @aguyje | tandepyhare, aguyje, jajotopáta",
+  "L Tandepyhare porãite @tandepyhare | tandepyhare, aguyje, jajotopáta",
   "L Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, aguyje, jajotopáta",
-  "L Che réra… @réra | réra, jajotopáta, pyhare",
-  "L Maitei @maitei | pyhare, aguyje, maitei"
+  "L Che réra… @réra | réra, jajotopáta, tandepyhare",
+  "L Maitei @maitei | tandepyhare, aguyje, maitei"
  ],
  "g1u01c BI «b»": [
-  "L Maitei @maitei | aguyje, maitei, pyhare",
-  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, pyhare",
-  "L Che paraguaigua @poyvi | aguyje, poyvi, pyhare",
-  "L Che réra… @réra | pyhare, jajotopáta, réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, aguyje"
+  "L Maitei @maitei | aguyje, maitei, tandepyhare",
+  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, tandepyhare",
+  "L Che paraguaigua @poyvi | aguyje, poyvi, tandepyhare",
+  "L Che réra… @réra | tandepyhare, jajotopáta, réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, tereguahẽ, aguyje"
  ],
  "g1u01c BI «b» none lit": [
-  "L Maitei @maitei | aguyje, maitei, pyhare",
-  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, pyhare",
-  "L Che paraguaigua @poyvi | aguyje, poyvi, pyhare",
-  "L Che réra… @réra | pyhare, jajotopáta, réra",
-  "L Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, aguyje"
+  "L Maitei @maitei | aguyje, maitei, tandepyhare",
+  "L Jajotopáta @jajotopáta | jajotopáta, aguyje, tandepyhare",
+  "L Che paraguaigua @poyvi | aguyje, poyvi, tandepyhare",
+  "L Che réra… @réra | tandepyhare, jajotopáta, réra",
+  "L Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, tereguahẽ, aguyje"
  ],
  "g1u02c L1 «»": [
   "R óga @óga | óga, mandi'o, so'o",
   "R so'o @so'o | mandi'o, ka'i, so'o",
-  "R *Tereg̃uahẽ porãite @tereguahẽ | pyhare, aguyje, tereguahẽ",
+  "R *Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, aguyje, tereguahẽ",
   "R ñe'ẽ @ñe'ẽ | ka'i, ñe'ẽ, so'o",
   "R tapỹi @tapỹi | mandi'o, tapỹi, ka'i"
  ],
@@ -887,7 +887,7 @@
   "R tapỹi @tapỹi | mandi'o, tapỹi, ka'i"
  ],
  "g1u02c L1 «a»": [
-  "R *Maitei @maitei | pyhare, aguyje, maitei",
+  "R *Maitei @maitei | tandepyhare, aguyje, maitei",
   "R Eichu @eichu | eichu, mandi'o, so'o",
   "R pytã @c-pytã | c-pytã, ka'i, so'o",
   "R ñe'ẽ @ñe'ẽ | ka'i, so'o, ñe'ẽ",
@@ -902,7 +902,7 @@
  ],
  "g1u02c L1 «b»": [
   "R mandi'o @mandi'o | mandi'o, ka'i, so'o",
-  "R *Che réra… @réra | pyhare, réra, aguyje",
+  "R *Che réra… @réra | tandepyhare, réra, aguyje",
   "R pytã @c-pytã | mandi'o, c-pytã, so'o",
   "R óga @óga | so'o, óga, ka'i",
   "R tapỹi @tapỹi | so'o, tapỹi, mandi'o"
@@ -917,7 +917,7 @@
  "g1u02c L2 «»": [
   "L óga @óga | óga, mandi'o, so'o",
   "L so'o @so'o | mandi'o, ka'i, so'o",
-  "L *Tereg̃uahẽ porãite @tereguahẽ | pyhare, aguyje, tereguahẽ",
+  "L *Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, aguyje, tereguahẽ",
   "L mokõi @n2 | ka'i, n2, so'o",
   "L tapỹi @tapỹi | mandi'o, tapỹi, ka'i"
  ],
@@ -929,7 +929,7 @@
   "L tapỹi @tapỹi | mandi'o, tapỹi, ka'i"
  ],
  "g1u02c L2 «a»": [
-  "L *Maitei @maitei | pyhare, aguyje, maitei",
+  "L *Maitei @maitei | tandepyhare, aguyje, maitei",
   "L Eichu @eichu | eichu, mandi'o, so'o",
   "L tapỹi @tapỹi | tapỹi, ka'i, so'o",
   "L ñe'ẽ @ñe'ẽ | ka'i, so'o, ñe'ẽ",
@@ -944,7 +944,7 @@
  ],
  "g1u02c L2 «b»": [
   "L mandi'o @mandi'o | mandi'o, ka'i, so'o",
-  "L *Che réra… @réra | pyhare, réra, aguyje",
+  "L *Che réra… @réra | tandepyhare, réra, aguyje",
   "L tapỹi @tapỹi | mandi'o, tapỹi, so'o",
   "L óga @óga | so'o, óga, ka'i",
   "L ñe'ẽ @ñe'ẽ | so'o, ñe'ẽ, mandi'o"
@@ -959,7 +959,7 @@
  "g1u02c BI «»": [
   "L óga @óga | óga, mandi'o, so'o",
   "R so'o @so'o | mandi'o, ka'i, so'o",
-  "L *Tereg̃uahẽ porãite @tereguahẽ | pyhare, aguyje, tereguahẽ",
+  "L *Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, aguyje, tereguahẽ",
   "R ñe'ẽ @ñe'ẽ | ka'i, ñe'ẽ, so'o",
   "L tapỹi @tapỹi | mandi'o, tapỹi, ka'i"
  ],
@@ -971,7 +971,7 @@
   "L tapỹi @tapỹi | mandi'o, tapỹi, ka'i"
  ],
  "g1u02c BI «a»": [
-  "L *Maitei @maitei | pyhare, aguyje, maitei",
+  "L *Maitei @maitei | tandepyhare, aguyje, maitei",
   "R Eichu @eichu | eichu, mandi'o, so'o",
   "R pytã @c-pytã | c-pytã, ka'i, so'o",
   "R ñe'ẽ @ñe'ẽ | ka'i, so'o, ñe'ẽ",
@@ -986,7 +986,7 @@
  ],
  "g1u02c BI «b»": [
   "L mandi'o @mandi'o | mandi'o, ka'i, so'o",
-  "R *Che réra… @réra | pyhare, réra, aguyje",
+  "R *Che réra… @réra | tandepyhare, réra, aguyje",
   "R pytã @c-pytã | mandi'o, c-pytã, so'o",
   "R óga @óga | so'o, óga, ka'i",
   "L tapỹi @tapỹi | so'o, tapỹi, mandi'o"
@@ -999,10 +999,10 @@
   "L tapỹi @tapỹi | so'o, tapỹi, mandi'o"
  ],
  "g1u03c L1 «»": [
-  "R *Che paraguaigua @poyvi | poyvi, pyhare, jajotopáta",
+  "R *Che paraguaigua @poyvi | poyvi, tandepyhare, jajotopáta",
   "R Che jarýi @jarýi | óga, apyka, jarýi",
   "R Che ru @ru | tupa, ru, óga",
-  "R *Tereg̃uahẽ porãite @tereguahẽ | jajotopáta, tereguahẽ, pyhare",
+  "R *Tereg̃uahẽ porãite @tereguahẽ | jajotopáta, tereguahẽ, tandepyhare",
   "R apyka @apyka | óga, apyka, tupa"
  ],
  "g1u03c L1 «» none lit": [
@@ -1014,7 +1014,7 @@
  ],
  "g1u03c L1 «a»": [
   "R Che jarýi @jarýi | óga, tupa, jarýi",
-  "R *Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, aguyje, jajotopáta",
+  "R *Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, aguyje, tandepyhare",
   "R apyka @apyka | apyka, tupa, óga",
   "R *ñe'ẽ @ñe'ẽ | ka'i, so'o, ñe'ẽ",
   "R mitã @mitã | mitã, óga, tupa"
@@ -1030,7 +1030,7 @@
   "R mitã @mitã | tupa, apyka, mitã",
   "R Che ramói @ramói | óga, ramói, tupa",
   "R tupa @tupa | tupa, apyka, óga",
-  "R *Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, aguyje",
+  "R *Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, tereguahẽ, aguyje",
   "R *so'o @so'o | ka'i, mandi'o, so'o"
  ],
  "g1u03c L1 «b» none lit": [
@@ -1072,7 +1072,7 @@
   "L mitã @mitã | tupa, apyka, mitã",
   "L Che ramói @ramói | óga, ramói, tupa",
   "L tupa @tupa | tupa, apyka, óga",
-  "L *Jajotopáta @jajotopáta | aguyje, jajotopáta, pyhare",
+  "L *Jajotopáta @jajotopáta | aguyje, jajotopáta, tandepyhare",
   "L *urukure'a @urukure'a | so'o, mandi'o, urukure'a"
  ],
  "g1u03c L2 «b» none lit": [
@@ -1083,10 +1083,10 @@
   "L Che ru @ru | tupa, apyka, ru"
  ],
  "g1u03c BI «»": [
-  "L *Che paraguaigua @poyvi | poyvi, pyhare, jajotopáta",
+  "L *Che paraguaigua @poyvi | poyvi, tandepyhare, jajotopáta",
   "R Che jarýi @jarýi | óga, apyka, jarýi",
   "L Che ru @ru | tupa, ru, óga",
-  "R *Tereg̃uahẽ porãite @tereguahẽ | jajotopáta, tereguahẽ, pyhare",
+  "R *Tereg̃uahẽ porãite @tereguahẽ | jajotopáta, tereguahẽ, tandepyhare",
   "L apyka @apyka | óga, apyka, tupa"
  ],
  "g1u03c BI «» none lit": [
@@ -1098,7 +1098,7 @@
  ],
  "g1u03c BI «a»": [
   "L Che jarýi @jarýi | óga, tupa, jarýi",
-  "R *Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, aguyje, jajotopáta",
+  "R *Aime mbo'esyry peteĩhápe @mbo'esyry-1 | mbo'esyry-1, aguyje, tandepyhare",
   "L apyka @apyka | apyka, tupa, óga",
   "R *ñe'ẽ @ñe'ẽ | ka'i, so'o, ñe'ẽ",
   "L mitã @mitã | mitã, óga, tupa"
@@ -1114,7 +1114,7 @@
   "L mitã @mitã | tupa, apyka, mitã",
   "R Che ramói @ramói | óga, ramói, tupa",
   "L tupa @tupa | tupa, apyka, óga",
-  "R *Tereg̃uahẽ porãite @tereguahẽ | pyhare, tereguahẽ, aguyje",
+  "R *Tereg̃uahẽ porãite @tereguahẽ | tandepyhare, tereguahẽ, aguyje",
   "L *so'o @so'o | ka'i, mandi'o, so'o"
  ],
  "g1u03c BI «b» none lit": [
@@ -1143,7 +1143,7 @@
   "R *y @y | so'o, y, mandi'o",
   "R Che po @po | resa, akã, po",
   "R nambi @nambi | nambi, po, akã",
-  "R *Aguereko poteĩ ary @poteĩ-ary | pyhare, poteĩ-ary, aguyje"
+  "R *Aguereko poteĩ ary @poteĩ-ary | tandepyhare, poteĩ-ary, aguyje"
  ],
  "g1u04c L1 «a» none lit": [
   "R tesa @resa | po, akã, resa",
@@ -1154,7 +1154,7 @@
  ],
  "g1u04c L1 «b»": [
   "R akã @akã | akã, resa, po",
-  "R *Jajotopáta @jajotopáta | jajotopáta, aguyje, pyhare",
+  "R *Jajotopáta @jajotopáta | jajotopáta, aguyje, tandepyhare",
   "R Che po @po | resa, akã, po",
   "R nambi @nambi | resa, akã, nambi",
   "R *Che sy @sy | apyka, sy, óga"
@@ -1182,10 +1182,10 @@
  ],
  "g1u04c L2 «a»": [
   "L juru @juru | po, resa, juru",
-  "L *Aguereko poteĩ ary @poteĩ-ary | jajotopáta, poteĩ-ary, pyhare",
+  "L *Aguereko poteĩ ary @poteĩ-ary | jajotopáta, poteĩ-ary, tandepyhare",
   "L Che po @po | resa, akã, po",
   "L nambi @nambi | nambi, po, akã",
-  "L *Che paraguaigua @poyvi | pyhare, poyvi, aguyje"
+  "L *Che paraguaigua @poyvi | tandepyhare, poyvi, aguyje"
  ],
  "g1u04c L2 «a» none lit": [
   "L juru @juru | po, resa, juru",
@@ -1227,7 +1227,7 @@
   "R *y @y | so'o, y, mandi'o",
   "L Che po @po | resa, akã, po",
   "R nambi @nambi | nambi, po, akã",
-  "L *Aguereko poteĩ ary @poteĩ-ary | pyhare, poteĩ-ary, aguyje"
+  "L *Aguereko poteĩ ary @poteĩ-ary | tandepyhare, poteĩ-ary, aguyje"
  ],
  "g1u04c BI «a» none lit": [
   "L tesa @resa | po, akã, resa",
@@ -1238,7 +1238,7 @@
  ],
  "g1u04c BI «b»": [
   "L akã @akã | akã, resa, po",
-  "R *Jajotopáta @jajotopáta | jajotopáta, aguyje, pyhare",
+  "R *Jajotopáta @jajotopáta | jajotopáta, aguyje, tandepyhare",
   "L Che po @po | resa, akã, po",
   "R nambi @nambi | resa, akã, nambi",
   "L *Che sy @sy | apyka, sy, óga"
@@ -1407,7 +1407,7 @@
  "g1u06c L1 «b»": [
   "R irũ @irũ | irũ, kuatia, aguyje",
   "R Chepytyvõ @pytyvõ | kuatia, pytyvõ, irũ",
-  "R *Pyhare porã @pyhare | jajotopáta, pyhare, aguyje",
+  "R *Tandepyhare porãite @tandepyhare | jajotopáta, tandepyhare, aguyje",
   "R *Che ramói @ramói | apyka, óga, ramói",
   "R Ikatúpa añembosarái? @ikatu-nembosarai | ikatu-nembosarai, ikatu-haiha, pelota"
  ],
@@ -1491,7 +1491,7 @@
  "g1u06c BI «b»": [
   "L irũ @irũ | irũ, kuatia, aguyje",
   "R Chepytyvõ @pytyvõ | kuatia, pytyvõ, irũ",
-  "L *Pyhare porã @pyhare | jajotopáta, pyhare, aguyje",
+  "L *Tandepyhare porãite @tandepyhare | jajotopáta, tandepyhare, aguyje",
   "R *Che ramói @ramói | apyka, óga, ramói",
   "L Ikatúpa añembosarái? @ikatu-nembosarai | ikatu-nembosarai, ikatu-haiha, pelota"
  ],
@@ -1563,7 +1563,7 @@
   "L *mandi'o @mandi'o | so'o, mandi'o, ka'i",
   "L poapy @n8 | n8, n6, n3",
   "L irundy @n4 | n3, n4, n6",
-  "L *Aguyje @aguyje | jajotopáta, aguyje, pyhare"
+  "L *Aguyje @aguyje | jajotopáta, aguyje, tandepyhare"
  ],
  "g1u07c L2 «a» none lit": [
   "L pa @n10 | n6, n3, n10",
@@ -1630,9 +1630,9 @@
  ],
  "g1u08c L1 «»": [
   "R pyhareve @ko'ẽ | jasy, ko'ẽ, eichu",
-  "R *aranduka @aranduka | pelota, okẽ, aranduka",
+  "R *Eme'ẽmína chéve kuatia @kuatia | aguyje, irũ, kuatia",
   "R jasy @jasy | ko'ẽ, nandupysa, jasy",
-  "R *Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, aguyje, pyhare",
+  "R *avati @avati | avati, ka'i, mandi'o",
   "R Mborevi Rape @mborevirape | jasy, mborevirape, ka'aru"
  ],
  "g1u08c L1 «» none lit": [
@@ -1647,7 +1647,7 @@
   "R Mborevi Rape @mborevirape | kuarahy, jasy, mborevirape",
   "R *Ikatúpa aguapy? @ikatu-guapy | ikatu-guapy, apyka, aguyje",
   "R pyhare @pyhare | mbyja, pyhare, ka'aru",
-  "R *Aguereko poteĩ ary @poteĩ-ary | jajotopáta, poteĩ-ary, pyhare"
+  "R *poapy @n8 | n6, n8, n10"
  ],
  "g1u08c L1 «a» none lit": [
   "R jasy @jasy | jasy, mborevirape, ko'ẽ",
@@ -1657,11 +1657,11 @@
   "R Eichu @eichu | jasy, eichu, ka'aru"
  ],
  "g1u08c L1 «b»": [
-  "R *tĩ @tĩ | akã, tĩ, resa",
+  "R *Maitei @maitei | tandepyhare, maitei, aguyje",
   "R Ñandu Pysã @nandupysa | nandupysa, jasy, ko'ẽ",
   "R pyhareve @ko'ẽ | ko'ẽ, jasy, nandupysa",
   "R mbyja @mbyja | kuarahy, eichu, mbyja",
-  "R *Tereg̃uahẽ porãite @tereguahẽ | aguyje, jajotopáta, tereguahẽ"
+  "R *Aguyje @aguyje | jajotopáta, tandepyhare, aguyje"
  ],
  "g1u08c L1 «b» none lit": [
   "R pyhare @pyhare | mbyja, pyhare, ka'aru",
@@ -1672,9 +1672,9 @@
  ],
  "g1u08c L2 «»": [
   "L pyhareve @ko'ẽ | jasy, ko'ẽ, eichu",
-  "L *irũ @irũ | aguyje, ikatu-haiha, irũ",
+  "L *pa @n10 | n8, n3, n10",
   "L jasy @jasy | ko'ẽ, nandupysa, jasy",
-  "L *Ikatúpa aiporu nde haiha? @ikatu-haiha | ikatu-haiha, irũ, aguyje",
+  "L *mokõi @n2 | n2, n6, n10",
   "L Mborevi Rape @mborevirape | jasy, mborevirape, ka'aru"
  ],
  "g1u08c L2 «» none lit": [
@@ -1687,7 +1687,7 @@
  "g1u08c L2 «a»": [
   "L jasy @jasy | jasy, mborevirape, ko'ẽ",
   "L Mborevi Rape @mborevirape | kuarahy, jasy, mborevirape",
-  "L *irundy @n4 | n4, n10, n3",
+  "L *Ikatúpa aguapy? @ikatu-guapy | ikatu-guapy, apyka, aguyje",
   "L pyhare @pyhare | mbyja, pyhare, ka'aru",
   "L *Aguyjevete @aguyje | ikatu-haiha, aguyje, kuatia"
  ],
@@ -1699,11 +1699,11 @@
   "L Eichu @eichu | jasy, eichu, ka'aru"
  ],
  "g1u08c L2 «b»": [
-  "L *Tereg̃uahẽ porãite @tereguahẽ | aguyje, tereguahẽ, jajotopáta",
+  "L *Eipe'amína ovetã @ovetã | irũ, ovetã, kuatia",
   "L Ñandu Pysã @nandupysa | nandupysa, jasy, ko'ẽ",
   "L pyhareve @ko'ẽ | ko'ẽ, jasy, nandupysa",
   "L mbyja @mbyja | kuarahy, eichu, mbyja",
-  "L *tapỹi @tapỹi | ka'i, so'o, tapỹi"
+  "L *Che resa @resa | akã, po, resa"
  ],
  "g1u08c L2 «b» none lit": [
   "L pyhare @pyhare | mbyja, pyhare, ka'aru",
@@ -1714,9 +1714,9 @@
  ],
  "g1u08c BI «»": [
   "L pyhareve @ko'ẽ | jasy, ko'ẽ, eichu",
-  "R *aranduka @aranduka | pelota, okẽ, aranduka",
+  "R *Eme'ẽmína chéve kuatia @kuatia | aguyje, irũ, kuatia",
   "L jasy @jasy | ko'ẽ, nandupysa, jasy",
-  "R *Tereg̃uahẽ porãite @tereguahẽ | tereguahẽ, aguyje, pyhare",
+  "R *avati @avati | avati, ka'i, mandi'o",
   "L Mborevi Rape @mborevirape | jasy, mborevirape, ka'aru"
  ],
  "g1u08c BI «» none lit": [
@@ -1731,7 +1731,7 @@
   "R Mborevi Rape @mborevirape | kuarahy, jasy, mborevirape",
   "L *Ikatúpa aguapy? @ikatu-guapy | ikatu-guapy, apyka, aguyje",
   "R pyhare @pyhare | mbyja, pyhare, ka'aru",
-  "L *Aguereko poteĩ ary @poteĩ-ary | jajotopáta, poteĩ-ary, pyhare"
+  "L *poapy @n8 | n6, n8, n10"
  ],
  "g1u08c BI «a» none lit": [
   "L jasy @jasy | jasy, mborevirape, ko'ẽ",
@@ -1741,11 +1741,11 @@
   "L Eichu @eichu | jasy, eichu, ka'aru"
  ],
  "g1u08c BI «b»": [
-  "R *tĩ @tĩ | akã, tĩ, resa",
+  "L *Maitei @maitei | tandepyhare, maitei, aguyje",
   "R Ñandu Pysã @nandupysa | nandupysa, jasy, ko'ẽ",
   "L pyhareve @ko'ẽ | ko'ẽ, jasy, nandupysa",
   "R mbyja @mbyja | kuarahy, eichu, mbyja",
-  "L *Tereg̃uahẽ porãite @tereguahẽ | aguyje, jajotopáta, tereguahẽ"
+  "L *Aguyje @aguyje | jajotopáta, tandepyhare, aguyje"
  ],
  "g1u08c BI «b» none lit": [
   "L pyhare @pyhare | mbyja, pyhare, ka'aru",
@@ -2553,18 +2553,18 @@
   "L pypore @pypore | pelota, aranduka, pypore"
  ],
  "g3u02c L2 «»": [
-  "R ojuhu @ojuhu | ojuhu, ka'aguy, ysyry",
+  "L ojuhu @ojuhu | ojuhu, ka'aguy, ysyry",
   "L itakuápe @itakua | ka'aguy, itakua, óga",
   "L *jetapa @jetapa | jetapa, jakaru, mbeju-1",
   "L karumbe @karumbe | ka'i, ñandu guasu, karumbe",
-  "R ñu @ñu | ñu, yvoty, ojuhu"
+  "L ñu @ñu | ñu, yvoty, ojuhu"
  ],
  "g3u02c L2 «» none lit": [
-  "R ojuhu @ojuhu | ojuhu, ka'aguy, ysyry",
+  "L ojuhu @ojuhu | ojuhu, ka'aguy, ysyry",
   "L itakuápe @itakua | ka'aguy, itakua, óga",
-  "R Moõpa? @moõ | moõ, ojuhu, ka'aguy",
+  "L Moõpa? @moõ | moõ, ojuhu, ka'aguy",
   "L karumbe @karumbe | ka'i, ñandu guasu, karumbe",
-  "R ñu @ñu | ñu, yvoty, ojuhu"
+  "L ñu @ñu | ñu, yvoty, ojuhu"
  ],
  "g3u02c L2 «a»": [
   "L itakuápe @itakua | óga, itakua, ka'aguy",
@@ -2578,35 +2578,35 @@
   "R oñani @oñani | ojuhu, ka'aguy, oñani",
   "L ñúme @ñu | ysyry, ñu, ka'aguy",
   "R ka'aguy @ka'aguy | ka'aguy, ojuhu, ysyry",
-  "R Mba'épa? @mba'e | ka'aguy, yvoty, mba'e"
+  "L Mba'épa? @mba'e | ka'aguy, yvoty, mba'e"
  ],
  "g3u02c L2 «b»": [
-  "R ojuhu @ojuhu | ysyry, ka'aguy, ojuhu",
+  "L ojuhu @ojuhu | ysyry, ka'aguy, ojuhu",
   "L Ohenói iñirũnguérape. @karumbe-ohenói | karumbe-ysyry, karumbe-ohenói, karumbe-oke",
-  "R yvoty @yvoty | ka'aguy, ojuhu, yvoty",
+  "L yvoty @yvoty | ka'aguy, ojuhu, yvoty",
   "R *Ñambojy mbeju páilape @mbeju-4 | jepohei, mbeju-4, mbeju-3",
   "L pypore @pypore | pelota, aranduka, pypore"
  ],
  "g3u02c L2 «b» none lit": [
-  "R ojuhu @ojuhu | ysyry, ka'aguy, ojuhu",
+  "L ojuhu @ojuhu | ysyry, ka'aguy, ojuhu",
   "L Ohenói iñirũnguérape. @karumbe-ohenói | karumbe-ysyry, karumbe-ohenói, karumbe-oke",
-  "R yvoty @yvoty | ka'aguy, ojuhu, yvoty",
+  "L yvoty @yvoty | ka'aguy, ojuhu, yvoty",
   "R og̃uahẽ @og̃uahẽ | ysyry, og̃uahẽ, yvoty",
   "L pypore @pypore | pelota, aranduka, pypore"
  ],
  "g3u02c BI «»": [
-  "R ojuhu @ojuhu | ojuhu, ka'aguy, ysyry",
+  "L ojuhu @ojuhu | ojuhu, ka'aguy, ysyry",
   "L itakuápe @itakua | ka'aguy, itakua, óga",
   "L *jetapa @jetapa | jetapa, jakaru, mbeju-1",
   "L karumbe @karumbe | ka'i, ñandu guasu, karumbe",
-  "R ñu @ñu | ñu, yvoty, ojuhu"
+  "L ñu @ñu | ñu, yvoty, ojuhu"
  ],
  "g3u02c BI «» none lit": [
-  "R ojuhu @ojuhu | ojuhu, ka'aguy, ysyry",
+  "L ojuhu @ojuhu | ojuhu, ka'aguy, ysyry",
   "L itakuápe @itakua | ka'aguy, itakua, óga",
-  "R Moõpa? @moõ | moõ, ojuhu, ka'aguy",
+  "L Moõpa? @moõ | moõ, ojuhu, ka'aguy",
   "L karumbe @karumbe | ka'i, ñandu guasu, karumbe",
-  "R ñu @ñu | ñu, yvoty, ojuhu"
+  "L ñu @ñu | ñu, yvoty, ojuhu"
  ],
  "g3u02c BI «a»": [
   "L itakuápe @itakua | óga, itakua, ka'aguy",
@@ -2620,19 +2620,19 @@
   "R oñani @oñani | ojuhu, ka'aguy, oñani",
   "L ñúme @ñu | ysyry, ñu, ka'aguy",
   "R ka'aguy @ka'aguy | ka'aguy, ojuhu, ysyry",
-  "R Mba'épa? @mba'e | ka'aguy, yvoty, mba'e"
+  "L Mba'épa? @mba'e | ka'aguy, yvoty, mba'e"
  ],
  "g3u02c BI «b»": [
-  "R ojuhu @ojuhu | ysyry, ka'aguy, ojuhu",
+  "L ojuhu @ojuhu | ysyry, ka'aguy, ojuhu",
   "L Ohenói iñirũnguérape. @karumbe-ohenói | karumbe-ysyry, karumbe-ohenói, karumbe-oke",
-  "R yvoty @yvoty | ka'aguy, ojuhu, yvoty",
+  "L yvoty @yvoty | ka'aguy, ojuhu, yvoty",
   "R *Ñambojy mbeju páilape @mbeju-4 | jepohei, mbeju-4, mbeju-3",
   "L pypore @pypore | pelota, aranduka, pypore"
  ],
  "g3u02c BI «b» none lit": [
-  "R ojuhu @ojuhu | ysyry, ka'aguy, ojuhu",
+  "L ojuhu @ojuhu | ysyry, ka'aguy, ojuhu",
   "L Ohenói iñirũnguérape. @karumbe-ohenói | karumbe-ysyry, karumbe-ohenói, karumbe-oke",
-  "R yvoty @yvoty | ka'aguy, ojuhu, yvoty",
+  "L yvoty @yvoty | ka'aguy, ojuhu, yvoty",
   "R og̃uahẽ @og̃uahẽ | ysyry, og̃uahẽ, yvoty",
   "L pypore @pypore | pelota, aranduka, pypore"
  ]

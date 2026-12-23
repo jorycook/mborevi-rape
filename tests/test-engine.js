@@ -137,7 +137,11 @@ window.__tpSalt = saltWas;
 const ALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape'],
   ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby'],
   ['yvyra', "ka'aguy"], ['mitã', 'porandu'], ['mitã', 'tereguahẽ'], ['mitã', 'aguyje'], ['mitã', 'jajotopáta'], ['mitã', 'poteĩ-ary'],
-  ['mitã', "mbo'esyry-1"], ["mbo'ehao", "mbo'esyry-1"], ['n6', 'poteĩ-ary']];
+  ['mitã', "mbo'esyry-1"], ["mbo'ehao", "mbo'esyry-1"], ['n6', 'poteĩ-ary'],
+  ['mitã', 'maitei'], ['mitã', "neko'ẽ"], ['mitã', "ndeka'aru"], ['mitã', 'tandepyhare'], ['mitã', 'ikatu-ike'], ['mitã', 'irũ'],
+  ["neko'ẽ", "ko'ẽ", 'kuarahy'], ["ndeka'aru", "ka'aru", 'kuarahy'], ['tandepyhare', 'pyhare', 'jasy'], ["neko'ẽ", 'tupa'], ['tandepyhare', 'tupa'],
+  ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
+  ['porandu', 'nde-réra'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi']];
 ALIKE.forEach((grp) => grp.forEach((a) => grp.forEach((b) => {
   if (a < b && !C.LOOKALIKE.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0)) problems.push('C.LOOKALIKE no longer keeps «' + a + '» and «' + b + '» apart');
 })));

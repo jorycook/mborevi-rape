@@ -67,8 +67,8 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
   if (a && a === b) problems.push('2.º grado: asking leave to drink and to eat share a picture');
 }
 
-/* a word written the same is drawn the same in every grade (po is two words: «mano» and «cinco»); the waving hand is
-   «Maitei» only; «Mba'éichapa nde réra?» has its own picture, apart from réra and the question */
+/* a word written the same is drawn the same in every grade (po is two words: «mano» and «cinco»); the child who waves
+   is «Maitei» only; «Mba'éichapa nde réra?» has its own picture, apart from réra and the question */
 {
   const by = {};
   words.forEach(({ g, w }) => { const k = C.fold(w.gn); (by[k] = by[k] || []).push({ g, pic: w.pic || w.gn, es: w.es }); });
@@ -77,7 +77,7 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
     const pics = new Set(by[k].map((x) => x.pic));
     if (pics.size > 1) problems.push('«' + k + '» is drawn ' + by[k].map((x) => x.g + ' ' + x.pic).join(', '));
   });
-  words.forEach(({ g, w }) => { if ((w.pic || w.gn) === 'maitei' && w.gn !== 'Maitei') problems.push(g + ' «' + w.gn + '» has the waving hand, which is «Maitei»'); });
+  words.forEach(({ g, w }) => { if ((w.pic || w.gn) === 'maitei' && w.gn !== 'Maitei') problems.push(g + ' «' + w.gn + '» has the child who waves, which is «Maitei»'); });
   const own = words.filter(({ g, w }) => g === 'pre' && w.gn === "Mba'éichapa nde réra?").map(({ w }) => w.pic || w.gn);
   if (!own.length) problems.push("Preescolar: «Mba'éichapa nde réra?» is missing");
   own.forEach((p) => {

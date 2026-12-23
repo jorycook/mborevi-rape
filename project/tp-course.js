@@ -894,16 +894,23 @@
   function bare(s) { return C.fold(s).replace(/[.,;:!?¿¡…"«»]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function within(a, b) { return (' ' + a + ' ').indexOf(' ' + b + ' ') >= 0; }
   C.holds = function (a, b) { a = bare(a); b = bare(b); return within(a, b) || within(b, a); };
-  /* Pictures that look alike (by picture key): never two of one group side by side. jaha shows Mborevi'i walking to
-     the school, so it is kept from the tapir and the school; the water asked leave for (ikatu-y) is a glass, kept from
-     the glass of milk; a child who asks, thanks or tells its age is kept from the child alone (mitã), which is there
-     too. A contrast a lesson teaches is never one group: the open and the closed door (eipe'a, okẽ), the
-     water and the water asked leave for (y, ikatu-y), eating and eating asked leave for (karu, ikatu-karu), one thing
-     placed two ways (the scenes of one card). */
+  /* Pictures that look alike, or that one word could name both of (by picture key): never two of one group side by
+     side. jaha shows Mborevi'i walking to the school, so it is kept from the tapir and the school; the water asked
+     leave for (ikatu-y) is a glass, kept from the glass of milk; the school has the flag in front, kept from the flag
+     (poyvi); a child who greets, asks, thanks, sleeps, knocks or tells its age is kept from the child alone (mitã),
+     which is there too, and one with a school bag (jajotopáta, mbo'esyry-1, jaha) from another. The greetings of the
+     day have the sky of their hour, kept from that hour, and two of them the bed, kept from the bed; from each other
+     they are not, for that is what their night teaches. A contrast a lesson teaches is never one group: the open and
+     the closed door (eipe'a, okẽ), the water and the water asked leave for (y, ikatu-y), eating and eating asked leave
+     for (karu, ikatu-karu), one thing placed two ways (the scenes of one card). */
   C.LOOKALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape'],
     ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby'],
     ['yvyra', "ka'aguy"], ['mitã', 'porandu'], ['mitã', 'tereguahẽ'], ['mitã', 'aguyje'], ['mitã', 'jajotopáta'],
-    ['mitã', 'poteĩ-ary'], ['mitã', "mbo'esyry-1"], ["mbo'ehao", "mbo'esyry-1"], ['n6', 'poteĩ-ary']];
+    ['mitã', 'poteĩ-ary'], ['mitã', "mbo'esyry-1"], ["mbo'ehao", "mbo'esyry-1"], ['n6', 'poteĩ-ary'],
+    ['mitã', 'maitei'], ['mitã', "neko'ẽ"], ['mitã', "ndeka'aru"], ['mitã', 'tandepyhare'], ['mitã', 'ikatu-ike'], ['mitã', 'irũ'],
+    ["neko'ẽ", "ko'ẽ", 'kuarahy'], ["ndeka'aru", "ka'aru", 'kuarahy'], ['tandepyhare', 'pyhare', 'jasy'], ["neko'ẽ", 'tupa'], ['tandepyhare', 'tupa'],
+    ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
+    ['porandu', 'nde-réra'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi']];
   /* a scene's key, obj@rel@ref, as its parts (null for a picture that is not a scene) */
   C.sceneOf = function (key) {
     var m = /^(.+)@([a-z]+)@(.+)$/.exec(key || '');

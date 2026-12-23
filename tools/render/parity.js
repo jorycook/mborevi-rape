@@ -1,9 +1,9 @@
 // Renders every board twice, with the design canvas's runtime (project/X.dc.html, which loads project/support.js; only
 // present locally) and with this repo's runtime (runtime/board.html?b=X.dc.html), and writes both screenshots plus a
 // pixel diff report (tools/render/parity_diff.py). Usage: node tools/render/parity.js [Board.dc.html ...]
-// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6 and of 3.º grado's first unit:
-// each board showing that step (window.__tpSample: tpCourse.sampleOf, with that grade's voice file), after the same
-// taps on both runtimes (U6 and G3 below).
+// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6, of 3.º grado's units 1 and 2 and
+// of the words a night opens with: each board showing that step (window.__tpSample: tpCourse.sampleOf, with that
+// grade's voice file), after the same taps on both runtimes (U6, G3 and G3B below).
 // Needs a server on 8766 at the repository root: python3 -m http.server 8766 (or BASE=http://127.0.0.1:<port>/)
 // Exits with code 1 when a board throws on this repo's runtime (the report keeps each error).
 const { chromium } = require('playwright');
@@ -48,14 +48,43 @@ const G3 = [
   ['Say.dc.html', { id: 'g3u01n2', game: 'say', track: 'L2' }, ['hear', 'next', 'child']],
   ['Check.dc.html', { id: 'g3u01c', track: 'L2' }, ['g3-1', 'answer', 'g3-2', 'answer', 'g3-3', 'answer', 'g3-4', 'answer', 'g3-5']]
 ];
-/* where a round or a question is: the label of the dots in the header («Ronda 2 de 4», «Pregunta 3 de 5») */
-const AT = "[...document.querySelectorAll('[role=img][aria-label^=\"Ronda \"], [role=img][aria-label^=\"Pregunta \"]')].map((e) => e.getAttribute('aria-label')).join('|')";
+/* 3.º grado's second unit: a tale told page by page, its guess ('turn' is one tap on «Upéi», 'choose' the first of the
+   pictures a guess or a story's question offers, 'then' the wait until the next question comes), its pictures in order, the map of questions with the page that
+   answers one opened ('look'), a story made, told and told again, the race said in turns, the question words' cards and
+   the big star that asks about both tales; then the words from before that a night opens with */
+const G3B = [
+  ['Story.dc.html', { id: 'g3u02n1', game: 'tale', track: 'L2' }, ['tale-1', 'turn', 'turn', 'tale-3', 'turn', 'guess', 'choose', 'guessed', 'turn', 'tale-4']],
+  ['Story.dc.html', { id: 'g3u02n2', game: 'tale', track: 'L1', voice: false }, ['cave-off', 'turn', 'turn', 'turn', 'turn', 'cave-off-5']],
+  ['Order.dc.html', { id: 'g3u02n1', game: 'order', track: 'L2' }, ['tale']],
+  ['Map.dc.html', { id: 'g3u02n2', game: 'wh', track: 'L2' }, ['who', 'answer', 'where', 'look', 'where-page']],
+  ['Map.dc.html', { id: 'g3u02n2', game: 'wh', track: 'BI', voice: false }, ['who-off']],
+  ['Make.dc.html', { id: 'g3u02n3', game: 'make', track: 'L2' }, ['when', 'choose', 'chosen', 'then', 'who', 'choose', 'then', 'where', 'choose', 'then', 'what', 'choose', 'then',
+    'told-1', 'turn', 'turn', 'told-3', 'turn', 'turn', 'mine-1']],
+  ['Say.dc.html', { id: 'g3u02n3', game: 'say', track: 'L2' }, ['race', 'hear', 'next', 'race-2']],
+  ['Meet.dc.html', { id: 'g3u02n2', track: 'L2' }, ['wh-1', 'next', 'next', 'wh-3']],
+  ['Check.dc.html', { id: 'g3u02c', track: 'L2' }, ['tales-1', 'answer', 'tales-2', 'answer', 'tales-3', 'answer', 'tales-4', 'answer', 'tales-5']],
+  ['Pick.dc.html', { id: 'g1u02n3', game: 'recall', track: 'L2' }, ['recall', 'answer', 'recall-2']]
+];
+/* where a round or a question is: the label of the dots in the header («Ronda 2 de 4», «Pregunta 3 de 5», «Cuento 1 de
+   2, pregunta 2 de 4», «Parte 1 de 3: inventar, pregunta 2 de 4») */
+const AT = "[...document.querySelectorAll('[role=img][aria-label]')].map((e) => e.getAttribute('aria-label')).filter((x) => /^(Ronda|Pregunta|Cuento|Parte) \\d/.test(x)).join('|')";
+/* the steps that do something (any other name is a screenshot) */
+const ACTS = ['next', 'turn', 'card', 'say', 'answer', 'hear', 'obey', 'choose', 'then', 'look'];
 async function act(p, step, errors) {
   /* what can be tapped: not a button turned off (aria-disabled) */
   const enabled = (sel) => p.locator(sel.split(', ').map((x) => x + ':not([aria-disabled="true"])').join(', '));
   const tap = async (sel) => { await enabled(sel).first().click({ timeout: 3000 }); await p.waitForTimeout(700); };
   try {
     if (step === 'next') await upei(p, 700);
+    else if (step === 'turn') await tap('a:has-text("Upéi"), button:has-text("Upéi")');
+    else if (step === 'choose') await tap('button[aria-pressed]');
+    else if (step === 'then') {
+      /* a story's question once chosen goes on by itself */
+      const was = await p.evaluate(AT);
+      await p.waitForFunction(AT + ' !== ' + JSON.stringify(was), null, { timeout: 6000 }).catch(() => {});
+      await p.waitForTimeout(700);
+    }
+    else if (step === 'look') await tap('button:has-text("Ehecha porã")');
     else if (step === 'card') {
       for (let k = 0; k < 9 && !(await p.locator('button[aria-labelledby]').count()); k++) await upei(p, 700);
     } else if (step === 'say') { await tap('button[aria-label="Empezar a decirlo"]'); await tap('button[aria-label="Terminé de decirlo"]'); }
@@ -66,10 +95,12 @@ async function act(p, step, errors) {
       /* each card in turn: a wrong one turns off and the others stay; the right one turns them all off until the next
          round or question comes */
       const was = await p.evaluate(AT);
+      /* the pictures to choose among: «Dibujo: …», or (the tale's map) each with its words, «itakuápe: en la cueva» */
+      const card = (await p.locator('button[aria-label^="Dibujo:"]').count()) ? 'button[aria-label^="Dibujo:"]' : 'button[aria-disabled][aria-label*=": "]';
       for (let k = 0; k < 4; k++) {
-        await enabled('button[aria-label^="Dibujo:"]').first().click({ timeout: 3000 });
+        await enabled(card).first().click({ timeout: 3000 });
         await p.waitForTimeout(400);
-        const left = await enabled('button[aria-label^="Dibujo:"]').count();
+        const left = await enabled(card).count();
         if (await p.waitForFunction(AT + ' !== ' + JSON.stringify(was), null, { timeout: left ? 300 : 6000 }).then(() => true, () => false)) break;
       }
       await p.waitForTimeout(700);
@@ -104,7 +135,7 @@ async function act(p, step, errors) {
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(1600);
       for (const step of steps || ['']) {
-        if (['next', 'card', 'say', 'answer', 'hear', 'obey'].includes(step)) { await act(p, step, errors); continue; }
+        if (ACTS.includes(step)) { await act(p, step, errors); continue; }
         const file = OUT + name.replace('.dc.html', '') + (step ? '.' + step : '') + '.' + kind + '.png';
         await p.screenshot({ path: file });
         (shots[step] = shots[step] || {})[kind] = { file, errors };
@@ -119,7 +150,7 @@ async function act(p, step, errors) {
     if (only.length && !only.includes(name)) continue;
     await both(name, canvas.boards[name]);
   }
-  for (const [name, sample, steps] of U6.concat(G3)) {
+  for (const [name, sample, steps] of U6.concat(G3, G3B)) {
     if (only.length && !only.includes(name)) continue;
     await both(name, canvas.boards[name], sample, steps);
   }

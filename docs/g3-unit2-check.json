@@ -6056,6 +6056,22 @@
    "evidence": [
     "web: —¡Jahecháta! —osapukái jaguarete"
    ]
+  },
+  {
+   "id": "t1.p4",
+   "by": "a reader who had written none of it",
+   "gn": "Karumbe ohenói iñirũnguérape. Heta karumbe okañy tape ykére.",
+   "verdict": "ok",
+   "back": "La tortuga llama a sus compañeros (amigos). Muchas tortugas se esconden al costado del camino. (Otra lectura de «okañy»: se pierden.)",
+   "why": "Right as it stands: after «heta» the verb stands alone, as in nearly every line looked at. «Okañy» is what children of 5 and 6 recorded at a school of Itapúa say for hiding (at least twelve of them), though three also say «okañy … tapére» for getting lost on the way: here «ykére», the call to the friends and the picture make it hiding. «Tape yképe» is as right and commoner, but mostly said of someone at one spot; «ykére» suits many of them along a road. In those recordings 13 children say «tortúga» and 2 «karumbe»: the picture has to carry that word.",
+   "evidence": [
+    "web: Peteĩ día, okañy tapére hikuái ha otopa hikuái túna máta",
+    "web: ha mbarakaja oĩ karríto ykére.",
+    "joj:blogs: Okañy ju'i, ha ojerévo omaña upe karia'y, ohecha mbóipe oñekoni ohóvo tape ykére, kapi'ipe kuápe.",
+    "gscr: Tape ykére heta yvyra.",
+    "web: Ka'i oñe'ẽ mbegue iñirũnguérape.",
+    "web: Heta disípulo okañy ha oho ambue siuda rupi"
+   ]
   }
  ],
  "left": [
@@ -6808,7 +6824,880 @@
    }
   }
  },
- "voice": [],
- "copied": [],
+ "voice": [
+  {
+   "key": "w:karumbe",
+   "text": "karumbe",
+   "made": "take 9 of make_sound.py's schedule (rate 0.901, seed 152718337), read as a word",
+   "threads": 2,
+   "heard": "karumbe",
+   "ms": 779,
+   "sha1": "582df3aa08",
+   "id": "cd9301667"
+  },
+  {
+   "key": "w:oñani",
+   "text": "oñani",
+   "made": "take 32 of make_sound.py's schedule (rate 0.7905, seed 243572273), read as a word",
+   "threads": 2,
+   "heard": "oñani",
+   "ms": 870,
+   "sha1": "79b82a37cc",
+   "id": "cbb788545"
+  },
+  {
+   "key": "w:og̃uahẽ",
+   "text": "og̃uahẽ",
+   "made": "take 14 of make_sound.py's schedule (rate 0.7905, seed 3581557458), read as a word",
+   "threads": 2,
+   "heard": "oguahẽ",
+   "ms": 904,
+   "sha1": "d080c9888d",
+   "id": "c6f2e82fc"
+  },
+  {
+   "key": "w:máva raẽpa og̃uahẽ",
+   "text": "Máva raẽpa og̃uahẽ?",
+   "made": "take 16 of make_sound.py's schedule (rate 0.92, seed 3904718318, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "máva raẽpa oguahẽ",
+   "ms": 1530,
+   "sha1": "dc6af61394",
+   "id": "cb2dcb813"
+  },
+  {
+   "key": "w:moõpa ojotopa hikuái",
+   "text": "Moõpa ojotopa hikuái?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2430331318), read as a phrase",
+   "threads": 2,
+   "heard": "moõpa ojotopa hikuái",
+   "ms": 1845,
+   "sha1": "d53f170708",
+   "id": "cfa6c9d55"
+  },
+  {
+   "key": "w:araka'épa ojotopa hikuái",
+   "text": "Araka'épa ojotopa hikuái?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3991314673), read as a phrase",
+   "threads": 2,
+   "heard": "araka'épa ojotopa hikuái",
+   "ms": 1804,
+   "sha1": "f219d84b0e",
+   "id": "c98cbdc34"
+  },
+  {
+   "key": "w:mba'épa ojapo karumbe",
+   "text": "Mba'épa ojapo karumbe?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 797121320), read as a phrase",
+   "threads": 2,
+   "heard": "mba'épa ojapo karumbe",
+   "ms": 1672,
+   "sha1": "87f5880ecd",
+   "id": "c61be488d"
+  },
+  {
+   "key": "s:karrera:1",
+   "text": "Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2464008955), read as a story",
+   "threads": 2,
+   "heard": "peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme",
+   "ms": 4624,
+   "sha1": "53729c952d",
+   "id": "c217aaa05"
+  },
+  {
+   "key": "s:karrera:2",
+   "text": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 3885777972), read as a story",
+   "threads": 2,
+   "heard": "che añani pya'e nde reguata mbegue he'i ñandu guasu",
+   "ms": 3912,
+   "sha1": "f656cd9752",
+   "id": "cb873fbbf"
+  },
+  {
+   "key": "s:karrera:3",
+   "text": "«Jaha ñañani!», he'i karumbe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2438536853), read as a story",
+   "threads": 2,
+   "heard": "jaha ñañani he'i karumbe",
+   "ms": 2190,
+   "sha1": "285b156e0b",
+   "id": "ccf74cb29"
+  },
+  {
+   "key": "s:karrera:4",
+   "text": "Karumbe ohenói iñirũnguérape. Heta karumbe okañy tape ykére.",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 3809556614), read as a story",
+   "threads": 2,
+   "heard": "karumbe ohenói iñirũ nguérape heta karumbe okañýta pe ykére",
+   "ms": 5280,
+   "sha1": "0dcdf56d56",
+   "id": "c51105e8a"
+  },
+  {
+   "key": "s:karrera:5",
+   "text": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2513723943), read as a story",
+   "threads": 2,
+   "heard": "ñandu guasu oñani ha oporandu moõpa reime karumbe",
+   "ms": 3598,
+   "sha1": "4345a34f29",
+   "id": "c26176e1c"
+  },
+  {
+   "key": "s:karrera:6",
+   "text": "«Ko'ápe aime!», he'i peteĩ karumbe henondépe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2542984318), read as a story",
+   "threads": 2,
+   "heard": "ko'ápe aime he'i peteĩ karumbe henondépe",
+   "ms": 3181,
+   "sha1": "213315ad37",
+   "id": "cbf1e3fa6"
+  },
+  {
+   "key": "s:karrera:7",
+   "text": "Karumbe raẽ og̃uahẽ!",
+   "made": "take 6 of make_sound.py's schedule (rate 0.9752, seed 3862577862, the pause first), read as a story",
+   "threads": 2,
+   "heard": "karumbe ra'ẽ oguahẽ",
+   "ms": 1433,
+   "sha1": "2910bda23d",
+   "id": "cc8190f30"
+  },
+  {
+   "key": "w:máva raẽpa og̃uahẽta",
+   "text": "Máva raẽpa og̃uahẽta?",
+   "made": "take 12 of make_sound.py's schedule (rate 0.9752, seed 1233409292, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "máva raẽpa oguahẽta",
+   "ms": 1578,
+   "sha1": "99ae3b5013",
+   "id": "c946a3733"
+  },
+  {
+   "key": "w:jahecháta",
+   "text": "Jahecháta!",
+   "made": "take 33 of make_sound.py's schedule (rate 0.901, seed 2848405370), read as a word",
+   "threads": 2,
+   "heard": "jaheháta",
+   "ms": 944,
+   "sha1": "8e6290303e",
+   "id": "c5c19be65"
+  },
+  {
+   "key": "w:karumbe raẽ og̃uahẽ",
+   "text": "Karumbe raẽ og̃uahẽ.",
+   "made": "take 53 of make_sound.py's schedule (rate 0.8556, seed 3799104237, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "karumbe raẽ oguahẽ",
+   "ms": 1508,
+   "sha1": "a954d34b81",
+   "id": "c89db0ae9"
+  },
+  {
+   "key": "w:ojotopa hikuái ñúme",
+   "text": "Ojotopa hikuái ñúme.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3099805037), read as a phrase",
+   "threads": 2,
+   "heard": "ojotopa hikuái ñúme",
+   "ms": 2042,
+   "sha1": "33375427a9",
+   "id": "c34fdd841"
+  },
+  {
+   "key": "w:ojotopa hikuái pyhareve",
+   "text": "Ojotopa hikuái pyhareve.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1398133646), read as a phrase",
+   "threads": 2,
+   "heard": "ojotopa hikuái pyhareve",
+   "ms": 1746,
+   "sha1": "6b2a446e40",
+   "id": "c4601a103"
+  },
+  {
+   "key": "w:ohenói iñirũnguérape",
+   "text": "Ohenói iñirũnguérape.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1519149805), read as a phrase",
+   "threads": 2,
+   "heard": "ohenói iñirũ nguérape",
+   "ms": 1789,
+   "sha1": "406d428e09",
+   "id": "c0b3e4cd5"
+  },
+  {
+   "key": "w:pypore",
+   "text": "pypore",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 2663019519), read as a word",
+   "threads": 2,
+   "heard": "pypore",
+   "ms": 814,
+   "sha1": "12ca311259",
+   "id": "c382190a1"
+  },
+  {
+   "key": "w:itakua",
+   "text": "itakua",
+   "made": "take 7 of make_sound.py's schedule (rate 0.85, seed 3526261393), read as a word",
+   "threads": 2,
+   "heard": "itakua",
+   "ms": 797,
+   "sha1": "7e48598ce6",
+   "id": "c43e8cdbb"
+  },
+  {
+   "key": "w:mávapa",
+   "text": "Mávapa?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 3102076151), read as a word",
+   "threads": 2,
+   "heard": "mávapa",
+   "ms": 952,
+   "sha1": "c15f806bb0",
+   "id": "c44577471"
+  },
+  {
+   "key": "w:moõpa",
+   "text": "Moõpa?",
+   "made": "take 7 of make_sound.py's schedule (rate 0.85, seed 1718762928), read as a word",
+   "threads": 2,
+   "heard": "moõpa",
+   "ms": 908,
+   "sha1": "52584f6cfc",
+   "id": "cd24b14cf"
+  },
+  {
+   "key": "w:araka'épa",
+   "text": "Araka'épa?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 3504283813), read as a word",
+   "threads": 2,
+   "heard": "araka'épa",
+   "ms": 1096,
+   "sha1": "e0b1836d6d",
+   "id": "c83d0a17f"
+  },
+  {
+   "key": "w:mba'épa",
+   "text": "Mba'épa?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 4043631586), read as a word",
+   "threads": 2,
+   "heard": "mba'épa",
+   "ms": 925,
+   "sha1": "4536decd18",
+   "id": "c0c5574a9"
+  },
+  {
+   "key": "w:mávapa oĩ itakuápe",
+   "text": "Mávapa oĩ itakuápe?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3013801716), read as a phrase",
+   "threads": 2,
+   "heard": "mávapa oĩ itakuápe",
+   "ms": 1630,
+   "sha1": "3cb8559326",
+   "id": "c887312b5"
+  },
+  {
+   "key": "w:moõpa oike umi pypore",
+   "text": "Moõpa oike umi pypore?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2351391441), read as a phrase",
+   "threads": 2,
+   "heard": "moõpa oike umi pypore",
+   "ms": 1869,
+   "sha1": "4d30ed8bf4",
+   "id": "caf745d5a"
+  },
+  {
+   "key": "w:araka'épa oho ka'i",
+   "text": "Araka'épa oho ka'i?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 708529322), read as a phrase",
+   "threads": 2,
+   "heard": "araka'épa oho ka'i",
+   "ms": 1641,
+   "sha1": "73007bc953",
+   "id": "cdc8a80ba"
+  },
+  {
+   "key": "w:mba'épa ohecha ka'i",
+   "text": "Mba'épa ohecha ka'i?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 606759868), read as a phrase",
+   "threads": 2,
+   "heard": "mba'épa ohechaka'i",
+   "ms": 1532,
+   "sha1": "2877188fdd",
+   "id": "cc96c024b"
+  },
+  {
+   "key": "s:itakua:1",
+   "text": "Jaguarete ndaje oĩ itakuápe. «Cherasy», he'i.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 712741258), read as a story",
+   "threads": 2,
+   "heard": "jaguarete ndaje oĩ itakuápe che rasy he'i",
+   "ms": 3798,
+   "sha1": "1a67960a47",
+   "id": "cdea1e650"
+  },
+  {
+   "key": "s:itakua:2",
+   "text": "Mymbakuéra oho ohecha chupe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 675098579), read as a story",
+   "threads": 2,
+   "heard": "mymba kuéra oho ohecha chupe",
+   "ms": 2207,
+   "sha1": "d1b46176d4",
+   "id": "c47a8b7ea"
+  },
+  {
+   "key": "s:itakua:3",
+   "text": "Peteĩ ka'aru oho avei ka'i.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 704595428), read as a story",
+   "threads": 2,
+   "heard": "peteĩ ka'aru oho avei ka'i",
+   "ms": 2245,
+   "sha1": "f4eb7638e9",
+   "id": "c30af877c"
+  },
+  {
+   "key": "s:itakua:4",
+   "text": "Ka'i ohecha pypore itakua renondépe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 749753185), read as a story",
+   "threads": 2,
+   "heard": "ka'i ohecha pypóre itakua renondépe",
+   "ms": 2796,
+   "sha1": "a4c313ce35",
+   "id": "caecb12df"
+  },
+  {
+   "key": "s:itakua:5",
+   "text": "Opaite pypore oike itakuápe. Ndaipóri osẽva!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 762460502), read as a story",
+   "threads": 2,
+   "heard": "opaite pypóre oike itakuápe ndaipóri osẽva",
+   "ms": 3847,
+   "sha1": "d784c7296d",
+   "id": "cd9cc2249"
+  },
+  {
+   "key": "s:itakua:6",
+   "text": "«Eike, ka'i!», he'i jaguarete.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 791971599), read as a story",
+   "threads": 2,
+   "heard": "eike ka'i he'i jaguarete",
+   "ms": 1911,
+   "sha1": "05891734c3",
+   "id": "c40c573f3"
+  },
+  {
+   "key": "s:itakua:7",
+   "text": "«Nahániri!», he'i ka'i, ha oñani oho hógape.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 787934520), read as a story",
+   "threads": 2,
+   "heard": "nahániri he'i ka'i ha oñani oho hógape",
+   "ms": 4117,
+   "sha1": "b8dcdef1c9",
+   "id": "c37c24365"
+  },
+  {
+   "key": "w:oikétapa ka'i",
+   "text": "Oikétapa ka'i?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 914418275), read as a phrase",
+   "threads": 2,
+   "heard": "oike tapa ka'i",
+   "ms": 1353,
+   "sha1": "c375101769",
+   "id": "c16f33f5b"
+  },
+  {
+   "key": "w:oikéta",
+   "text": "Oikéta.",
+   "made": "take 7 of make_sound.py's schedule (rate 0.85, seed 814804046), read as a word",
+   "threads": 2,
+   "heard": "oikéta",
+   "ms": 1019,
+   "sha1": "ea81f99541",
+   "id": "c19961bfe"
+  },
+  {
+   "key": "w:ohóta hógape",
+   "text": "Ohóta hógape.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 760845867), read as a phrase",
+   "threads": 2,
+   "heard": "ohóta hógape",
+   "ms": 1308,
+   "sha1": "f6e84b058a",
+   "id": "cc2ebb0f3"
+  },
+  {
+   "key": "w:jaguarete oĩ itakuápe",
+   "text": "Jaguarete oĩ itakuápe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2797264046), read as a phrase",
+   "threads": 2,
+   "heard": "jaguarete oĩ itakuápe",
+   "ms": 1904,
+   "sha1": "6b0a534c5c",
+   "id": "c589fe809"
+  },
+  {
+   "key": "w:oike itakuápe",
+   "text": "Oike itakuápe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3304518784), read as a phrase",
+   "threads": 2,
+   "heard": "oike itakuápe",
+   "ms": 1356,
+   "sha1": "a77c761ba2",
+   "id": "c09022347"
+  },
+  {
+   "key": "w:ka'i oho ka'aru",
+   "text": "Ka'i oho ka'aru.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1575279451), read as a phrase",
+   "threads": 2,
+   "heard": "ka'i oho ka'aru",
+   "ms": 1421,
+   "sha1": "e02eaeced1",
+   "id": "c76c65b12"
+  },
+  {
+   "key": "w:ka'i ohecha pypore",
+   "text": "Ka'i ohecha pypore.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1116452161), read as a phrase",
+   "threads": 2,
+   "heard": "ka'i ohecha pypore",
+   "ms": 1484,
+   "sha1": "5c5887ab22",
+   "id": "c4b7db9af"
+  },
+  {
+   "key": "w:ysyry",
+   "text": "ysyry",
+   "made": "take 16 of make_sound.py's schedule (rate 0.85, seed 829605710, the pause first), read as a word",
+   "threads": 2,
+   "heard": "ysyry",
+   "ms": 957,
+   "sha1": "63f6aee4b7",
+   "id": "cf3fa19ef"
+  },
+  {
+   "key": "w:ka'aguy",
+   "text": "ka'aguy",
+   "made": "take 4 of make_sound.py's schedule (rate 0.85, seed 3844095623, the pause first), read as a word",
+   "threads": 2,
+   "heard": "ka'aguy",
+   "ms": 842,
+   "sha1": "6c776542a9",
+   "id": "ceaadcb1b"
+  },
+  {
+   "key": "w:yvoty",
+   "text": "yvoty",
+   "made": "take 5 of make_sound.py's schedule (rate 0.7905, seed 4182739327, the pause first), read as a word",
+   "threads": 2,
+   "heard": "yvoty",
+   "ms": 1174,
+   "sha1": "490fff1a47",
+   "id": "c8ad59199"
+  },
+  {
+   "key": "w:ojuhu",
+   "text": "ojuhu",
+   "made": "take 2 of make_sound.py's schedule (rate 0.7905, seed 3233450116), read as a word",
+   "threads": 2,
+   "heard": "oduhu",
+   "ms": 900,
+   "sha1": "245aa5a7b1",
+   "id": "c81ca2c4c"
+  },
+  {
+   "key": "w:karumbe, moõpa reime",
+   "text": "Karumbe, moõpa reime?",
+   "made": "take 25 of make_sound.py's schedule (rate 0.92, seed 2891568287), read as a phrase",
+   "threads": 2,
+   "heard": "karumbe moõpa reime",
+   "ms": 1558,
+   "sha1": "f662ca6b17",
+   "id": "c5f6d4f80"
+  },
+  {
+   "key": "w:ko'ápe aime",
+   "text": "Ko'ápe aime!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1915585077), read as a phrase",
+   "threads": 2,
+   "heard": "ko'ápe aime",
+   "ms": 1054,
+   "sha1": "d7ab818b20",
+   "id": "cef7800b7"
+  },
+  {
+   "key": "w:ha ko'ág̃a, moõpa reime",
+   "text": "Ha ko'ág̃a, moõpa reime?",
+   "made": "take 89 of make_sound.py's schedule (rate 0.8556, seed 4232642224, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "ha ko'ága moõpa reime",
+   "ms": 2023,
+   "sha1": "dca50d1643",
+   "id": "c1581427e"
+  },
+  {
+   "key": "w:ko'ápe, ne renondépe",
+   "text": "Ko'ápe, ne renondépe!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 784350019), read as a phrase",
+   "threads": 2,
+   "heard": "ko'ápene renondépe",
+   "ms": 1628,
+   "sha1": "548fc78fe8",
+   "id": "ce2f3b5cf"
+  },
+  {
+   "key": "w:chekane'õma",
+   "text": "Chekane'õma!",
+   "made": "take 13 of make_sound.py's schedule (rate 0.92, seed 4106353626), read as a phrase",
+   "threads": 2,
+   "heard": "che kane'õma",
+   "ms": 1150,
+   "sha1": "44582e99d1",
+   "id": "c9e8731d4"
+  },
+  {
+   "key": "w:che raẽ ag̃uahẽ",
+   "text": "Che raẽ ag̃uahẽ!",
+   "made": "take 6 of make_sound.py's schedule (rate 0.9752, seed 1714365224, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "che raẽ aguahẽ",
+   "ms": 1310,
+   "sha1": "364b9d47b8",
+   "id": "ca4c81535"
+  },
+  {
+   "key": "w:peteĩ pyhareve ndaje…",
+   "text": "Peteĩ pyhareve ndaje…",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2637504248), read as a phrase",
+   "threads": 2,
+   "heard": "peteĩ pyhareve ndaje",
+   "ms": 1608,
+   "sha1": "bbeb97f6eb",
+   "id": "cb499d042"
+  },
+  {
+   "key": "w:peteĩ ka'aru ndaje…",
+   "text": "Peteĩ ka'aru ndaje…",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1675922058), read as a phrase",
+   "threads": 2,
+   "heard": "peteĩ ka'aru ndaje",
+   "ms": 1480,
+   "sha1": "1142734c6d",
+   "id": "c3bca5b85"
+  },
+  {
+   "key": "w:peteĩ pyhare ndaje…",
+   "text": "Peteĩ pyhare ndaje…",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3328242464), read as a phrase",
+   "threads": 2,
+   "heard": "peteĩ pyhare ndaje",
+   "ms": 1344,
+   "sha1": "1c6c41c5eb",
+   "id": "c49e48518"
+  },
+  {
+   "key": "w:mborevi'i",
+   "text": "Mborevi'i",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 1733594518), read as a word",
+   "threads": 2,
+   "heard": "mborevi'i",
+   "ms": 887,
+   "sha1": "127d8cd961",
+   "id": "c719229d5"
+  },
+  {
+   "key": "w:moõpa oho",
+   "text": "Moõpa oho?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1067709300), read as a phrase",
+   "threads": 2,
+   "heard": "moõpa oho",
+   "ms": 1140,
+   "sha1": "df4fa94396",
+   "id": "cfc85b193"
+  },
+  {
+   "key": "w:mba'épa ojuhu",
+   "text": "Mba'épa ojuhu?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2042203376), read as a phrase",
+   "threads": 2,
+   "heard": "mba'épa ojuhu",
+   "ms": 1283,
+   "sha1": "04b47a9d60",
+   "id": "ce16e9d14"
+  },
+  {
+   "key": "w:upépe ojuhu peteĩ mbyja",
+   "text": "Upépe ojuhu peteĩ mbyja.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 954661282), read as a phrase",
+   "threads": 2,
+   "heard": "upépe ojuhu peteĩ mbyja",
+   "ms": 2038,
+   "sha1": "8aaf90f3a4",
+   "id": "c30f22bab"
+  },
+  {
+   "key": "w:upépe ojuhu peteĩ yvoty",
+   "text": "Upépe ojuhu peteĩ yvoty.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2120462772), read as a phrase",
+   "threads": 2,
+   "heard": "upépe ojuhu peteĩ yvoty",
+   "ms": 2197,
+   "sha1": "f480895448",
+   "id": "ca56fa26a"
+  },
+  {
+   "key": "w:vakapipopo",
+   "text": "vakapipopo",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 1240986224), read as a word",
+   "threads": 2,
+   "heard": "vakapipopo",
+   "ms": 1163,
+   "sha1": "0c38f3cea0",
+   "id": "cb44b174b"
+  },
+  {
+   "key": "w:upépe ojuhu peteĩ vakapipopo",
+   "text": "Upépe ojuhu peteĩ vakapipopo.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1017710826), read as a phrase",
+   "threads": 2,
+   "heard": "upépe ojuhu peteĩva kapipopo",
+   "ms": 2490,
+   "sha1": "8559f14bf1",
+   "id": "c83942922"
+  },
+  {
+   "key": "w:upépe ojuhu peteĩ aranduka",
+   "text": "Upépe ojuhu peteĩ aranduka.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1857037390), read as a phrase",
+   "threads": 2,
+   "heard": "upépe ojuhu peteĩ aranduka",
+   "ms": 2150,
+   "sha1": "62323bd115",
+   "id": "cfc831366"
+  },
+  {
+   "key": "w:mborevi'i oho ysyrýpe",
+   "text": "Mborevi'i oho ysyrýpe.",
+   "made": "take 3 of make_sound.py's schedule (rate 0.9752, seed 1902940238), read as a phrase",
+   "threads": 2,
+   "heard": "mborevi'i oho ysyrýpe",
+   "ms": 1797,
+   "sha1": "2401359477",
+   "id": "c7d58dd23"
+  },
+  {
+   "key": "w:mborevi'i oho ka'aguýpe",
+   "text": "Mborevi'i oho ka'aguýpe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 655418903), read as a phrase",
+   "threads": 2,
+   "heard": "mborevi'i oho ka'aguýpe",
+   "ms": 1930,
+   "sha1": "c55b273724",
+   "id": "c75b77315"
+  },
+  {
+   "key": "w:mborevi'i oho ñúme",
+   "text": "Mborevi'i oho ñúme.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2808196021), read as a phrase",
+   "threads": 2,
+   "heard": "mborevi'i ohoñúme",
+   "ms": 1792,
+   "sha1": "9d3012656d",
+   "id": "c5e82a909"
+  },
+  {
+   "key": "w:karumbe oho ysyrýpe",
+   "text": "karumbe oho ysyrýpe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1161099412), read as a phrase",
+   "threads": 2,
+   "heard": "karumbe oho ysyrýpe",
+   "ms": 1632,
+   "sha1": "bff0723677",
+   "id": "ccf344089"
+  },
+  {
+   "key": "w:karumbe oho ka'aguýpe",
+   "text": "karumbe oho ka'aguýpe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 472564446), read as a phrase",
+   "threads": 2,
+   "heard": "karumbe oho ka'aguýpe",
+   "ms": 1670,
+   "sha1": "94f81194a3",
+   "id": "cafe17ae3"
+  },
+  {
+   "key": "w:karumbe oho ñúme",
+   "text": "karumbe oho ñúme.",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 1644824201), read as a phrase",
+   "threads": 2,
+   "heard": "karumbe ohoñúme",
+   "ms": 1661,
+   "sha1": "bcd818969e",
+   "id": "c7367e1ad"
+  },
+  {
+   "key": "w:ka'i oho ysyrýpe",
+   "text": "ka'i oho ysyrýpe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2636969037), read as a phrase",
+   "threads": 2,
+   "heard": "ka'i oho ysyrýpe",
+   "ms": 1693,
+   "sha1": "73ce8c5820",
+   "id": "c321aa1d4"
+  },
+  {
+   "key": "w:ka'i oho ka'aguýpe",
+   "text": "ka'i oho ka'aguýpe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1164323003), read as a phrase",
+   "threads": 2,
+   "heard": "ka'i oho ka'aguýpe",
+   "ms": 1557,
+   "sha1": "f0479c19e6",
+   "id": "c77f9763a"
+  },
+  {
+   "key": "w:ka'i oho ñúme",
+   "text": "ka'i oho ñúme.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3894662978), read as a phrase",
+   "threads": 2,
+   "heard": "ka'i ohoñúme",
+   "ms": 1443,
+   "sha1": "6a0e4d374b",
+   "id": "c0250a58c"
+  },
+  {
+   "key": "w:ñandu guasu oho ysyrýpe",
+   "text": "ñandu guasu oho ysyrýpe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3326032225), read as a phrase",
+   "threads": 2,
+   "heard": "ñandu guasu oho ysyrýpe",
+   "ms": 2068,
+   "sha1": "a2dfe4c9c4",
+   "id": "c862d8d21"
+  },
+  {
+   "key": "w:ñandu guasu oho ka'aguýpe",
+   "text": "ñandu guasu oho ka'aguýpe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2575476235), read as a phrase",
+   "threads": 2,
+   "heard": "ñandu guasu oho ka'aguýpe",
+   "ms": 1950,
+   "sha1": "860d626825",
+   "id": "c2ceabb16"
+  },
+  {
+   "key": "w:ñandu guasu oho ñúme",
+   "text": "ñandu guasu oho ñúme.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1544879031), read as a phrase",
+   "threads": 2,
+   "heard": "ñanduguasu ohoñúme",
+   "ms": 1566,
+   "sha1": "7a8b349794",
+   "id": "c937688a8"
+  },
+  {
+   "key": "w:ovy'aiterei ha ogueraha hógape",
+   "text": "Ovy'aiterei ha ogueraha hógape.",
+   "made": "take 4 of make_sound.py's schedule (rate 0.92, seed 3026470961, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "ovy'aiterei ha ogueraha hógape",
+   "ms": 2612,
+   "sha1": "08e733cb88",
+   "id": "c23924c9a"
+  },
+  {
+   "key": "w:ha upépe opa ko mombe'u",
+   "text": "Ha upépe opa ko mombe'u.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 188822066), read as a phrase",
+   "threads": 2,
+   "heard": "ha upépe opa ko mombe'u",
+   "ms": 2048,
+   "sha1": "63c2db5f1b",
+   "id": "c37432bcd"
+  },
+  {
+   "key": "w:ko'ág̃a nde emombe'u",
+   "text": "Ko'ág̃a nde emombe'u!",
+   "made": "take 38 of make_sound.py's schedule (rate 0.8556, seed 2300184438), read as a phrase",
+   "threads": 2,
+   "heard": "ko'ágã nde emombe'u",
+   "ms": 1789,
+   "sha1": "1163fcfaea",
+   "id": "c857c2a28"
+  },
+  {
+   "key": "w:ñu",
+   "text": "ñu",
+   "made": "cut from take 2 of «Pe ñu» (rate 0.8556, seed 2286169387), from 224.0 ms",
+   "threads": 2,
+   "heard": "ñu",
+   "ms": 466,
+   "sha1": "7853794881",
+   "id": "c5c1ee154"
+  }
+ ],
+ "copied": [
+  {
+   "key": "w:ñandu guasu",
+   "text": "ñandu guasu",
+   "files": [
+    "g2",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:pyhareve",
+   "text": "pyhareve",
+   "files": [
+    "g1",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:ka'aru",
+   "text": "ka'aru",
+   "files": [
+    "g1",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:pyhare",
+   "text": "pyhare",
+   "files": [
+    "pre",
+    "g1",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:ka'i",
+   "text": "ka'i",
+   "files": [
+    "g1",
+    "g2",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:mbyja",
+   "text": "mbyja",
+   "files": [
+    "pre",
+    "g1",
+    "g2",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:aranduka",
+   "text": "aranduka",
+   "files": [
+    "g1",
+    "g2",
+    "g3"
+   ]
+  }
+ ],
  "still_held": []
 }

@@ -227,7 +227,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    page brings the end card of every game: the star (a story heard again keeps the one it had), said and announced,
    and «Jaha!», which takes the focus. «Upéi», «Opa!» and «Jaha!» are one button, so the focus stays on it. The close
    button, and the phone's Back, go back to tonight's games, keeping the star once the story is over. On its own: the
-   first page, silent.
+   first page, silent; or the step a test or a screenshot asks for (tpCourse.sampleOf), such as a tale.
    A tale (3.º grado's «Mombe'u»; tpCourse.taleOf) is told on this screen too, its title above, each page's scene
    drawn by Scene (who is in it walks, runs, hops while the page is read), and Mborevi'i, who is in none of them,
    beside «Ehendu», telling it. After one of its pages comes a guess, the MEC's «Anticipa posibles informaciones
@@ -303,7 +303,7 @@ renderVals() {
 const C = window.tpCourse;
 const S = window.tpSound;
 const act = this.props.act;
-const app = this.props.app || null;
+const app = this.props.app || (C.sampleOf ? C.sampleOf() : null);
 const step = app && app.step;
 const st = this.state;
 /* tonight's tale, or a story of the sky */

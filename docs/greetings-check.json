@@ -1337,7 +1337,49 @@
    ]
   }
  ],
- "rechecks": [],
+ "rechecks": [
+  {
+   "id": "A.g2.song3",
+   "by": "a reader who had written none of it",
+   "gn": "Tandepyhare porãite, mbyja!",
+   "verdict": "ok",
+   "back": "¡Que tengas muy lindas (buenas) noches, estrella!",
+   "why": "The usual good-night wish, spelled by the rules («ta-» and «nde» joined to the noun; no accent on «porãite», whose stress is on its last vowel), followed by the one it is for, as at a child's bedtime. Found said only to people, never to a star: in a song that is plain, and no obstacle for a child of 7.",
+   "evidence": [
+    "madlad: Tía Margarita: \"Tandepyhare porâite, Felipe. Tandepyhare porâite, Ruth.\"",
+    "madlad: Amy: \"Tande pyhare porâite, chesy.\"",
+    "smol: Tandepyhare porãite, chemborayhu,"
+   ]
+  },
+  {
+   "id": "A.g3.bye",
+   "gn": "Néi. Tandepyhare porãite!",
+   "by": "a reader who had written none of it",
+   "verdict": "ok",
+   "back": "Bueno, está bien. ¡Que tengas muy buenas noches!",
+   "why": "«Néi» is what a child answers when a parent has asked for something, and its accent is right. The wish is the usual formula, said to one. In a children's play the mother sends the girl to bed with these words and the girl gives them back: the same scene as this one.",
+   "evidence": [
+    "web: “Néi, che ru, aháta”",
+    "madlad: Mamá: \"Upeichaite, Amy. Ha ko'âga jahámavaerâ tupápe. ¡Tandepyhare porâite! ¡Terepytu'u porâite!\"",
+    "madlad: Amy: \"Tande pyhare porâite, chesy.\""
+   ]
+  },
+  {
+   "id": "G.turn",
+   "by": "a reader who had written none of it",
+   "gn": "Ndeháma!",
+   "verdict": "ok",
+   "back": "¡Ya te toca a vos!",
+   "why": "«nde» + «ha» (turno) + «-ma» (ya), with the accent where the rules want it. Two dictionaries give this «ha», and a traditional riddle whose answer is the feet says «ndeha, cheha» for «now you, now me», the best sign that children can know the word. «Nde haite!» and «Ndehaitéma!» are right too, and more often written; no line was found that gives the turn with «Ko'ág̃a nde!». No recording shows that a child of 5 understands it: a gesture of the tapir should carry it too.",
+   "evidence": [
+    "madlad: turno. m. Ha. a su t. Háma.",
+    "web: turno s. -ha; cheha es mi turno, ndeha tu turno.",
+    "web: Ndeha, cheha, ndeha, cheha",
+    "gscr: Eremína chupe, ndeháma, tosẽ?",
+    "joj:blogs: Che haitéma hína ko'áĝa. ||| Es mi turno ahora."
+   ]
+  }
+ ],
  "left": [
   "«Tandepyhare porãite» or the shorter «Tandepyhare porã» for a child of 5? Both are right; which would you say to a child going to bed?",
   "The song's third line, «Tandepyhare porãite, mbyja!»: may a song wish a star good night so? Nobody was found singing the wish, or saying it to a star.",
@@ -1824,6 +1866,107 @@
    "sure": "high"
   }
  ],
- "voice": [],
+ "voice": [
+  {
+   "key": "w:mba'éichapa neko'ẽ",
+   "text": "Mba'éichapa neko'ẽ?",
+   "made": "take 17 of make_sound.py's schedule (rate 0.7905, seed 3994074976, the pause first), read as a word",
+   "threads": 2,
+   "heard": "mba'éichapa ne ko'ẽ",
+   "ms": 1462,
+   "sha1": "dd10389ba1",
+   "id": "c8262b9f1"
+  },
+  {
+   "key": "w:mba'éichapa ndeka'aru",
+   "text": "Mba'éichapa ndeka'aru?",
+   "made": "take 2 of make_sound.py's schedule (rate 0.7905, seed 4087004086), read as a word",
+   "threads": 2,
+   "heard": "mba'éichapa nde ka'aru",
+   "ms": 1639,
+   "sha1": "0cd0a61b3b",
+   "id": "c767afebb"
+  },
+  {
+   "key": "w:mba'éichapa ndepyhare",
+   "text": "Mba'éichapa ndepyhare?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 324366141), read as a phrase",
+   "threads": 2,
+   "heard": "mba'éichapa nde pyhare",
+   "ms": 1637,
+   "sha1": "f05d5a9c21",
+   "id": "c913b88af"
+  },
+  {
+   "key": "w:tandepyhare porãite",
+   "text": "Tandepyhare porãite",
+   "made": "take 4 of make_sound.py's schedule (rate 0.85, seed 4157986253, the pause first), read as a word",
+   "threads": 2,
+   "heard": "tande pyhare porãite",
+   "ms": 1562,
+   "sha1": "a30349e2b3",
+   "id": "c5a2ffe32"
+  },
+  {
+   "key": "w:iporã avei",
+   "text": "Iporã avei.",
+   "made": "take 20 of make_sound.py's schedule (rate 0.8556, seed 4072226751), read as a phrase",
+   "threads": 2,
+   "heard": "iporã avei",
+   "ms": 1213,
+   "sha1": "acb1acfb5a",
+   "id": "cda2c1c4e"
+  },
+  {
+   "key": "w:iporã avei, aguyje",
+   "text": "Iporã avei, aguyje.",
+   "made": "take 3 of make_sound.py's schedule (rate 0.9752, seed 3463663648), read as a phrase",
+   "threads": 2,
+   "heard": "iporã avei aguyje",
+   "ms": 1597,
+   "sha1": "f537d9e36e",
+   "id": "c66b57715"
+  },
+  {
+   "key": "w:tandepyhare porãite, mbyja",
+   "text": "Tandepyhare porãite, mbyja!",
+   "made": "take 13 of make_sound.py's schedule (rate 0.92, seed 3198705707), read as a phrase",
+   "threads": 2,
+   "heard": "ta nde pyhare porãi tembyja",
+   "ms": 1990,
+   "sha1": "1f5c94760c",
+   "id": "c6b921fe9"
+  },
+  {
+   "key": "w:néi. tandepyhare porãite",
+   "text": "Néi. Tandepyhare porãite!",
+   "made": "take 23 of make_sound.py's schedule (rate 0.8556, seed 977975145, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "néita nde pyhare porãite",
+   "ms": 1954,
+   "sha1": "8863d3dc32",
+   "id": "cf257075b"
+  },
+  {
+   "key": "u:nemandu'ápa",
+   "text": "Nemandu'ápa?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3514535568), read as a line",
+   "threads": 2,
+   "heard": "ne mandu'ápa",
+   "ms": 1267,
+   "sha1": "1d7e8746d2",
+   "id": "c36ee5b33"
+  },
+  {
+   "key": "w:tereg̃uahẽ porãite",
+   "text": "Tereg̃uahẽ porãite",
+   "made": "take 18 of make_sound.py's schedule (rate 0.901, seed 3838238313, the pause first), read as a word",
+   "threads": 2,
+   "heard": "tereg̃uahẽ porãite",
+   "ms": 1285,
+   "sha1": "2c01293a76",
+   "id": "c157a6911"
+  }
+ ],
  "still_held": []
 }

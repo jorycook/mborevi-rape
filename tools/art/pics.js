@@ -58,6 +58,20 @@ function fuse(...shapes) {
     return Object.assign(polyline(ring), { closed: true });
   }));
 }
+/* the same for shapes with a level or an upright edge (the foot of a shirt, a finger that points): of such an edge fuse()
+   has only the two ends, and its corners are cut; here it has points all along, and only its corners are rounded */
+function weld(...shapes) {
+  return W(PATH.union(shapes.map((d) => (typeof d === 'string' ? T(d) : d)), 0.25, 0).map((r) => {
+    const ends = [[r.x, r.y]].concat(r.segs.map((g) => [g.x, g.y]));
+    let pts = [].concat(...ends.map((p, i) => {
+      const q = ends[(i + 1) % ends.length], k = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.3));
+      return Array.from({ length: k }, (_, j) => [p[0] + ((q[0] - p[0]) * j) / k, p[1] + ((q[1] - p[1]) * j) / k]);
+    }));
+    for (let k = 0; k < 9; k++) pts = pts.map((p, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
+    const half = pts.length >> 1;
+    return Object.assign(polyline(PATH.simplify(pts.slice(0, half + 1), 0.07).concat(PATH.simplify(pts.slice(half).concat([pts[0]]), 0.07).slice(1, -1))), { closed: true });
+  }));
+}
 /* a question mark in solid ink, h tall, its line w wide, centred on (x, y): thick enough to be read at 48 px */
 function qmark(x, y, h, w) {
   const r = 0.58 * w, R = 0.245 * h, a = y - h / 2 + w / 2, b = y + h / 2 - 2 * r - 0.9 * w;
@@ -269,22 +283,49 @@ function pic(key, layers, det = {}) {
 
 /* ---------- people ---------- */
 function person(key, skin, hair, shirt, o = {}) {
-  const head = C(50, 42, 20);
-  const body = 'M22 92C22 72 34 64 50 64C66 64 78 72 78 92Z';
+  const head = o.head || C(50, 42, 20);
+  const body = o.body || 'M22 92C22 72 34 64 50 64C66 64 78 72 78 92Z';
   let hairD = o.hair || 'M30 40C28 24 40 18 50 18C62 18 72 24 70 40C64 32 54 28 44 32C40 34 34 36 30 40Z';
-  const f = face(50, 44, 0.85);
+  const f = o.glasses ? behindGlasses(o.eyes || 44) : face(50, o.eyes || 44, 0.85);
   const layers = [];
   if (o.back) layers.push([hair, o.back]);
   layers.push([shirt, body]);
   layers.push([skin, head]);
   layers.push([hair, hairD]);
   if (o.extra) layers.push(o.extra);
-  pic(key, layers, { ...f, line: f.line + (o.line || '') });
+  pic(key, layers, { ...f, ink: f.ink + (o.moustache || ''), white: f.white + (o.white || ''), pink: o.pink || f.pink, line: (o.moustache || o.white ? '' : f.line) + (o.line || '') });
 }
-person('sy', '#E0A47A', '#3B2A4A', '#FF8FAB', { back: 'M28 44C24 64 26 74 34 76L66 76C74 74 76 64 72 44Z' });
-person('ru', '#C98B5A', '#2A1B3D', '#6EC6FF', { hair: 'M30 38C30 24 40 20 50 20C60 20 70 24 70 38C66 30 58 28 50 28C42 28 34 30 30 38Z', line: 'M42 52q8 4 16 0' });
-person('jarýi', '#E0A47A', '#E8E4F2', '#B48CFF', { back: 'M30 40C26 52 28 60 34 62L66 62C72 60 74 52 70 40Z', extra: ['#E8E4F2', C(50, 18, 8)], line: 'M36 42h10M54 42h10' });
-person('ramói', '#C98B5A', '#E8E4F2', '#7CC46A', { hair: 'M30 36C32 30 36 28 40 30C36 32 32 36 30 40ZM70 36C68 30 64 28 60 30C64 32 68 36 70 40Z', line: 'M36 42h10M54 42h10M40 56q10 6 20 0' });
+/* the face behind round glasses: an eye in the middle of each glass, the mouth and the cheeks under them. A line across
+   the eyes was no glasses: at 84 px it was a frown, or a lid half shut */
+function behindGlasses(y) {
+  return { ink: C(43, y, 2.6) + C(57, y, 2.6), white: '', pink: E(37.6, y + 9.6, 2.4, 1.7) + E(62.4, y + 9.6, 2.4, 1.7), line: C(42.4, y, 6.6) + C(57.6, y, 6.6) + `M46 ${n(y + 10.4)}q4 3.4 8 0`, lineW: 2.4 };
+}
+/* sy and ru: at 48 px a grown woman and a grown man, not a sister and a brother. She has long hair down her back and
+   earrings; he a broad jaw, a moustache thicker than his eyes, over the mouth, and shoulders as wide as the picture.
+   The grandparents are old at first sight: white hair, and on him eyebrows and a moustache as white, on her a bun and
+   round glasses. The teacher has her blackboard (mbo'ehára, with the school) */
+person('sy', '#E0A47A', '#3B2A4A', '#FF8FAB', {
+  back: 'M50 21C35 21 27.6 30 26 43C24.2 58 21 69.4 14.4 78C10.6 84.4 14.8 90 22 90H78C85.2 90 89.4 84.4 85.6 78C79 69.4 75.8 58 74 43C72.4 30 65 21 50 21Z',
+  hair: 'M29.4 46C25 29 35 17.6 50 17.6C65 17.6 75 29 70.6 46C67.6 43.6 66.4 40 66 36.4C59 35.4 53.6 32.4 50 28.4C46.4 32.4 41 35.4 34 36.4C33.6 40 32.4 43.6 29.4 46Z',
+  extra: ['#FFD34E', C(27, 56.4, 4.6) + C(73, 56.4, 4.6)],
+});
+person('ru', '#C98B5A', '#2A1B3D', '#6EC6FF', {
+  head: 'M29.6 40C29.6 27 38 21 50 21C62 21 70.4 27 70.4 40V47C70.4 57.6 62 63.8 50 63.8C38 63.8 29.6 57.6 29.6 47Z',
+  body: 'M5 92C5 74.8 23 65.4 50 65.4C77 65.4 95 74.8 95 92Z',
+  hair: 'M28.6 41C26 25.6 36 17.4 50 17.4C64 17.4 74 25.6 71.4 41C69 39 67.6 35 66.8 31C58 28.2 42 28.2 33.2 31C32.4 35 31 39 28.6 41Z',
+  eyes: 40.6, moustache: 'M50 50C46.6 46.8 41.6 47.2 40 51.8C39.4 53.4 38.8 53.8 38 54C40.8 57.8 47.4 57.2 50 53.8C52.6 57.2 59.2 57.8 62 54C61.2 53.8 60.6 53.4 60 51.8C58.4 47.2 53.4 46.8 50 50Z',
+  line: 'M40.6 66.6L50 76L59.4 66.6', pink: E(35.8, 47.4, 2.8, 1.9) + E(64.2, 47.4, 2.8, 1.9),
+});
+person('jarýi', '#E0A47A', '#E8E4F2', '#B48CFF', {
+  back: 'M50 24C42 24 38.4 18 38.4 13C38.4 6.6 43.6 2.6 50 2.6C56.4 2.6 61.6 6.6 61.6 13C61.6 18 58 24 50 24ZM50 21C35 21 28 30 27.6 42C27.4 54 28 60 34 62H66C72 60 72.6 54 72.4 42C72 30 65 21 50 21Z',
+  hair: 'M28.6 45C25 28 34 17.6 50 17.6C66 17.6 75 28 71.4 45C68 42 66.6 37 66 33.6C58.6 33.4 53 31 50 27.4C47 31 41.4 33.4 34 33.6C33.4 37 32 42 28.6 45Z',
+  glasses: true,
+});
+person('ramói', '#C98B5A', '#E8E4F2', '#7CC46A', {
+  hair: 'M29.2 46C25.4 41 25.6 31 31.6 25C36.4 20.2 43 17.4 50 17.4C57 17.4 63.6 20.2 68.4 25C74.4 31 74.6 41 70.8 46C69.4 41.6 68.6 37 65.6 32.6C56 29.4 44 29.4 34.4 32.6C31.4 37 30.6 41.6 29.2 46Z',
+  white: 'M50 52.2C46.4 48.2 40.6 48.8 38 54.8C41.6 58.2 47.2 58.2 50 55.6C52.8 58.2 58.4 58.2 62 54.8C59.4 48.8 53.6 48.2 50 52.2Z' + inked('M39 37.6Q43 34.8 46.8 37M61 37.6Q57 34.8 53.2 37', 3.6),
+  pink: E(36.2, 48.8, 2.6, 1.8) + E(63.8, 48.8, 2.6, 1.8),
+});
 /* The child of mitã, and of the other pictures that show one (greeting, thanking, asked its name, six years old, in
    first grade, eating, walking): a round head big for its shoulders, a mop of hair combed to one side that is neither a
    girl's nor a boy's, a wide smile, a yellow shirt. Each head of hair is drawn for a head of radius 20 centred on
@@ -293,8 +334,8 @@ const HAIR = {
   mop: 'M28.5 49C24.5 38 26.5 25 36 19.5C44 14.5 58 14.5 65 20.5C74 27 75.5 38 71.5 49C68.5 46 67 41 66.5 36C62.5 35.5 59 33.5 56.5 30.5C50.5 36.5 42 39 33.5 38.5C33 42.5 31.5 46.5 28.5 49Z',
   /* straight, down to the jaw (another child) */
   long: 'M28 60C22 46 23 26 36 19C44 14.5 56 14.5 64 19C77 26 78 46 72 60C67 58 66 47 66 37C58 36 52 34 48 30C45 35 40 37.5 34 38C34 47 33 58 28 60Z',
-  /* gathered in a bun on top (a grown-up) */
-  bun: 'M29 44C26 26 36 17 46 16.6C43 6 57 6 54 16.6C64 17 74 26 71 44C69 40 67 37 66 34C58 33 52 31 48 27C45 32 40 35 34 35.5C32 38 31 41 29 44Z',
+  /* gathered in a low bun on top (a grown-up) */
+  bun: 'M29 45C25.6 27 36 17.4 44.4 17.2C42.6 9.4 57.4 9.4 55.6 17.2C64 17.4 74.4 27 71 45C68.6 41.6 67 38 66.2 34.4C59 33.6 53.4 31.6 50 28C46.6 31.6 41 33.6 33.8 34.4C33 38 31.4 41.6 29 45Z',
   /* the mop on a head seen half from behind, looking back over its left shoulder */
   back: 'M30.6 41C27 30 30.5 21 39 17.2C47 13.6 60 14.4 67.4 20.4C76.6 28 78.4 41 74.6 51C72.2 57.4 67 61 60.6 61.6C62.4 56.6 62.8 51.4 61.8 46.8C63.4 42.6 62.8 38 60.6 34.2C52 38 41 38.6 30.6 41Z',
 };
@@ -316,6 +357,8 @@ function kidFace(cx, cy, r, o = {}) {
     line: `M${n(x - m)} ${n(y + 4.4 * k)}q${n(m)} ${n(2.6 * k)} ${n(2 * m)} 0`,
   };
 }
+/* a mouth open in a laugh, in ink, instead of the smile: w to each side of cx, h deep. For who says something out loud */
+const laugh = (cx, cy, w, h) => `M${n(cx - w)} ${n(cy)}Q${n(cx)} ${n(cy + 1.2)} ${n(cx + w)} ${n(cy)}C${n(cx + w)} ${n(cy + h * 1.25)} ${n(cx - w)} ${n(cy + h * 1.25)} ${n(cx - w)} ${n(cy)}Z`;
 /* its shoulders, when the rest of it is out of the picture: w to each side of x, from top down to foot */
 const bust = (x, top, w, foot) => {
   const y = top + (foot - top) * 0.4;
@@ -426,17 +469,31 @@ function wholeKid(cx, foot, h) {
   const win = RR(28, 56, 10, 10, 2) + RR(62, 56, 10, 10, 2);
   pic('óga', [['#FFF0D2', wall], ['#E8463F', roof], ['#9C6A45', door], ['#9FD8FF', win]], { ink: C(54, 77, 1.6) });
 }
-{
-  // mbo'ehao (school) with a little bell tower and flag
-  const wall = 'M14 50h72v40H14Z';
-  const tower = 'M38 26h24v24H38Z';
-  const roof = 'M34 28L50 12L66 28Z';
-  const door = RR(43, 66, 14, 24, 6);
-  const wins = RR(20, 58, 12, 12, 2) + RR(68, 58, 12, 12, 2);
-  pic('mbo\'ehao', [['#FFF0D2', wall + tower], ['#3FA7F5', roof], ['#9C6A45', door], ['#9FD8FF', wins]], {
-    ink: C(50, 38, 4.2), line: 'M50 12V2M50 2h10l-3 3 3 3H50',
-  });
-}
+/* The school a child of the countryside walks to: long and low, of one floor, a wide roof, two classroom doors and a
+   window between them, all in a row, and in front, on its pole, the flag. With a tower it is a church or a castle, with
+   one door under a gable a house (óga), and with lines down its roof the awning of a shop. In mbo'ehao it is the whole
+   picture; in jaha, small and without the window, where the two are going. The flag's white is a band laid over the red
+   and the blue, from the pole to the outline (a picture's outlines do not grow with it) */
+const SCHOOL = {
+  RED: '#E8463F', BLUE: '#3F6FD0', WALL: '#FFF0D2',
+  wall: 'M20.6 63H93V95.6H20.6Z', roof: 'M15.4 64L27 44.6H86.4L98 64Z', doors: (...xs) => xs.map((x) => RR(x, 71, 13, 24.6, 1.8)).join(''), window: RR(50.6, 71.6, 12.4, 12.4, 1.8),
+  red: 'M7.6 4H55V19H7.6Z', blue: 'M7.6 19H55V34H7.6Z', white: (from, to) => `M${n(from)} 14H${n(to)}V24H${n(from)}Z`, ring: C(31.8, 19, 3.4),
+  pole: (w) => inked(`M7.5 ${n(1.8 + w / 2)}V${n(97.6 - w / 2)}`, w),
+};
+/* The door of a house, in its wall, with its frame and its step: shut in okẽ, knocked at in ikatu-ike, pulled open in
+   eipe'a; in tereguahẽ, in the same colours, somebody stands in it. The wall comes down to the ground at both its
+   sides. Moved by dx, the door is at the right end of the wall, whose corner is then the frame's, and leaves the left
+   to who comes */
+const DOOR = {
+  WALL: '#9ED9C4', FRAME: '#FFF6E6', WOOD: '#B9773F', PANEL: '#DE9E5C', GOLD: '#FFD34E', LIGHT: '#FFE58A', dx: 16.4,
+  wall: 'M3 92V20A17 17 0 0 1 20 3H80A17 17 0 0 1 97 20V92A5 5 0 0 1 92 97H8A5 5 0 0 1 3 92Z',
+  frame: (dx) => `M${n(20 + dx)} 89V17A6 6 0 0 1 ${n(26 + dx)} 11H${dx ? '94.4A17 17 0 0 1 97 20V89' : '74A6 6 0 0 1 80 17V89'}ZM${n(14 + dx)} 97V89H${dx ? '97V92A5 5 0 0 1 92 97' : '86V97'}Z`,
+  leaf: (dx) => `M${n(27.6 + dx)} 89V19.6H${n(72.4 + dx)}V89Z`,
+  panels: (dx) => RR(36 + dx, 27.8, 28, 16.2, 2.6) + RR(36 + dx, 64.6, 28, 16.2, 2.6),
+  handle: (dx) => C(62.8 + dx, 54.2, 5.4),
+};
+pic("mbo'ehao", [[SCHOOL.WALL, SCHOOL.wall], [SCHOOL.RED, SCHOOL.roof + SCHOOL.red], [SCHOOL.BLUE, SCHOOL.blue], ['#9C6A45', SCHOOL.doors(28, 72.6)], ['#9FD8FF', SCHOOL.window]],
+  { white: SCHOOL.white(9.6, 53.7), ink: SCHOOL.pole(4.8), line: SCHOOL.ring, lineW: 2.6 });
 {
   // kuatiañe'ẽ (book)
   const left = 'M12 26C24 22 38 22 50 30V84C38 76 24 76 12 80Z';
@@ -478,8 +535,12 @@ function hand(cx, cy, s, fill) {
   return d;
 }
 {
-  pic('maitei', [['#F2C08F', hand(52, 52, 1.25)]], { line: 'M16 30q-6 8 0 16M24 22q-8 14 0 30M84 22q6 8 0 16', pink: E(52, 66, 7, 4) });
-  PICS.maitei.lineW = 3.4;
+  /* maitei: «¡hola!»: a child, near us, laughs and waves one big hand. Head and shoulders, and nothing behind it: who
+     greets under the low sun is ndeka'aru, who goes off is jajotopáta. Another child than theirs, the long-haired one */
+  const x = 30.6, y = 55, r = 19, f = kidFace(x, y, r, { dx: 0.8, dy: 1.4, side: 0.74 });
+  const body = weld('M6 97.6C6.4 82 16 75.6 30.6 75.6C40 75.6 45 79 48 85V97.6Z', stroke('M44 91.4C61 91.6 71.4 75 73.4 48', 12.4));
+  pic('maitei', [['#3FA7F5', body], ['#E0A47A', C(x, y, r) + fuse(...openHand(73.6, 33.6, 1.9, 8, -1))], ['#3B2A4A', hairOn('long', x, y, r)]],
+    { ink: f.ink + laugh(x + 1.2, y + 7.6, 6.4, 7.4), pink: f.pink, line: 'M55.6 5.4Q50.6 9.6 49.2 16.6M94.2 9Q98 15.4 97 23', lineW: 4.4 });
 }
 {
   // iporã: thumbs up
@@ -497,9 +558,9 @@ function hand(cx, cy, s, fill) {
     ['#E0A47A', C(x, y, 15.6) + inked('M7.6 77C8.6 85 13.6 87.4 24 85.4', 8.8) + inked('M57.6 77C56.6 85 51.6 87.4 41.2 85.4', 8.8)], ['#3B2A4A', hairOn('mop', x, y, 15.6)]],
   { pink: f.pink, line: f.line + glad(x - 4.4) + glad(x + 7.4), white: E(71.8, 18, 3, 2) });
 }
-/* a small open hand, its fingers spread, as subpaths for fuse(): (x, y) the middle of the palm, k its size, deg where
-   the middle finger points (0 is up, clockwise), and the thumb's side (-1 left, 1 right). hand() is the big one, for a
-   picture that is a hand and nothing else */
+/* an open hand, its fingers spread, as subpaths for fuse(): (x, y) the middle of the palm, k its size, deg where the
+   middle finger points (0 is up, clockwise), and the thumb's side (-1 left, 1 right). hand() has them together: the hand
+   that asks leave, that gives, that is po */
 function openHand(x, y, k, deg, side) {
   const finger = (t, l, w) => {
     const a = ((deg + t) * Math.PI) / 180;
@@ -508,26 +569,29 @@ function openHand(x, y, k, deg, side) {
   return [C(x, y, 5.8 * k), finger(-27, 10.9, 5), finger(0, 11.5, 5), finger(27, 10.9, 5), finger(78 * side, 9.6, 4.8)];
 }
 {
-  /* jajotopáta: «¡nos vemos!»: one goes off along a road, up and away, looking back with a hand up, and the one who stays
-     waves too. Both, for a hand that waves is maitei, the one who arrives; and no bag, with which a child goes to school */
-  const a = kidFace(20.4, 62, 14.4, { dx: 1.6, dy: 1.2, side: 0.74 }), b = kidFace(75, 21, 12, { dx: -3.6, dy: 2, m: 2.8 });
-  pic('jajotopáta', [['#8FD07A', 'M2 97.6V61C16 52 38 48.4 58 48.4C77 48.4 90 50 98 52.4V97.6Z'],
-    ['#E9CF9B', 'M46 97.6C52 88 61 81 66.6 72C70.4 66 72.4 56 73.6 48.8L84.4 49.2C87.6 58 95 67 95 78C95 87 91.6 92.6 88 97.6Z'],
-    ['#FFD34E', fuse('M66 35.6C69 34.2 81 34.2 84 35.6C87 38 87.4 47.4 87 57H63C62.6 47.4 63 38 66 35.6Z', stroke('M68 40L56 29.6', 8))],
-    ['#FF8FAB', fuse(bust(20.4, 78.4, 18, 97.6), stroke('M30 89L43 77', 9.6))],
-    ['#E0A47A', C(75, 21, 12) + C(20.4, 62, 14.4) + fuse(...openHand(51.6, 22.6, 0.96, -14, -1)) + fuse(...openHand(46, 70.4, 1.04, 14, 1))], ['#3B2A4A', hairOn('back', 75, 21, 12) + hairOn('long', 20.4, 62, 14.4)]],
-  { ink: a.ink + b.ink + inked('M71 60.4L69.4 71', 7.6) + inked('M80.4 60.4L86.4 68', 7.6) + E(67.8, 73.4, 5, 3) + E(88.8, 69.4, 4.8, 3.2), pink: a.pink + b.pink, line: a.line + b.line });
+  /* jajotopáta: «¡nos vemos!»: a child walks off to the right, its bag on its back, and looks round to wave. Seen from
+     the side: from behind, at 48 px, the bag was on its tummy and it was arriving. One alone, for whoever looks at it
+     is the one who stays: with both in the picture nobody saw that one was leaving */
+  const x = 57, y = 27, r = 14.6, f = kidFace(x, y, r, { dx: -3.4, dy: 2, m: 2.8 });
+  const shirt = weld('M47.4 73C46.4 60 47.4 48 51 42H62.6C67 48 68.4 60 67.6 73Z', stroke('M53 50C42 49.6 31 44 25.4 32', 9), stroke('M62 52L74 61', 8));
+  const legs = weld(stroke('M55 71L45 86', 9.4), stroke('M60 71L70.4 85', 9.4), 'M47.6 66H67.6V75H47.6Z');
+  pic('jajotopáta', [['#8FD07A', 'M3 87.4C24 83.6 66 83.6 97 88V93.4A4 4 0 0 1 93 97.4H7A4 4 0 0 1 3 93.4Z'], ['#E8463F', RR(29, 49, 22, 25, 7)], ['#3FA7F5', legs], ['#FFD34E', shirt],
+    ['#E0A47A', C(x, y, r) + fuse(...openHand(22.6, 21, 1.34, -14, 1)) + C(77.6, 63.4, 4.8)], ['#3B2A4A', hairOn('back', x, y, r)]],
+  { ink: f.ink + E(42, 90.2, 6.6, 3.4) + E(74, 89.2, 6.6, 3.4), pink: f.pink, line: f.line });
 }
 {
-  /* tereguahẽ: «¡bienvenidos!»: a doorway full of light, a grown-up in it with her arms wide open, and the child who
-     comes. She is not sy (her hair is up), and there is more of the two of them than of the door, so that the picture is
-     not named «casa» (óga) or «puerta» (okẽ) */
-  const f = kidFace(43.6, 32, 14.2, { dx: 1, dy: 2.4 }), k = kidFace(80.4, 72, 12.4, { dx: -2.2, dy: 1.4 });
-  const dress = fuse('M24.2 97.6C25 78 26.6 62 30.6 55C34 49.6 38 48.6 43.6 48.6C49.2 48.6 53.2 49.6 56.6 55C60.6 62 62.2 78 63 97.6Z', stroke('M43.6 54.8C35 56.6 25 58 18.4 51.4', 11.4), stroke('M43.6 54.8C53 56.6 63 55.6 69 47', 11.4));
-  const hands = fuse(...openHand(14.8, 45.6, 1.06, -20, 1)) + fuse(...openHand(73, 41, 1.06, 24, -1));
-  pic('tereguahẽ', [['#B9773F', 'M10 97.6V8C10 5 12 3 15 3H74.6C77.6 3 79.6 5 79.6 8V97.6Z'], ['#FFE7A3', 'M18 97.6V13C18 11.6 19 11 20.2 11H69.4C70.6 11 71.6 11.6 71.6 13V97.6Z'],
-    ['#FF7A59', dress], ['#E0A47A', C(43.6, 32, 14.2) + C(80.4, 72, 12.4) + hands], ['#FFD34E', bust(80.4, 86.2, 15.6, 97.6)], ['#3B2A4A', hairOn('bun', 43.6, 32, 14.2) + hairOn('mop', 80.4, 72, 12.4, true)]],
-  { ink: f.ink + k.ink, pink: f.pink + k.pink, line: f.line + k.line });
+  /* tereguahẽ: «¡bienvenidos!»: the door is open, its leaf turned in to the left, full of light, and a grown-up stands
+     in it, her arms wide and low for a hug, and the child who comes, seen from behind, runs to her with its own arms
+     out. It is a step to the right of her, for she must be seen down to the ground. Alone in the picture she shrugged,
+     or let nobody pass. She is not sy: her hair is up */
+  const x = 46.6, y = 33, r = 12.4, f = kidFace(x, y, r, { dx: 0.8, dy: 1.2 });
+  const dress = weld('M33.2 97.6C33.2 87.4 35 73.4 37.4 58.4L40 42.4H53.2L55.8 58.4C58.2 73.4 60 87.4 60 97.6Z', stroke('M40.6 51.4C35.6 54.4 36.6 55.6 30.6 60.6', 9.4), stroke('M52.6 51.4C57.6 54.4 60 51.4 66 57', 9.4));
+  const cx = 61, kid = weld(bust(cx, 87.2, 14, 98), stroke('M53 94L44.6 83', 7.4), stroke('M69 94L77.4 83', 7.4));
+  /* its hair, cut short over the neck */
+  const nape = 'M50.2 75A10.8 10.8 0 0 1 71.8 75C71.8 81.5 68.6 83.9 61 83.9C53.4 83.9 50.2 81.5 50.2 75Z';
+  pic('tereguahẽ', [[DOOR.WALL, 'M2.6 97.6V16A13.4 13.4 0 0 1 16 2.6H84A13.4 13.4 0 0 1 97.4 16V97.6Z'], [DOOR.LIGHT, 'M10 97.6V8.6H91.4V97.6Z'], [DOOR.WOOD, 'M10 8.6L17 13.8V92.6L10 97.6Z'], ['#FF7A59', dress],
+    ['#E0A47A', C(x, y, r) + fuse(...openHand(26, 58.2, 1, -62, 1)) + fuse(...openHand(70.4, 54.2, 1, 58, -1)) + C(cx - 18.6, 78.4, 4.8) + C(cx + 18.6, 78.4, 4.8) + RR(cx - 4.4, 80.4, 8.8, 10.8, 1)], ['#3FA7F5', kid]],
+  { ink: f.ink + laugh(x + 0.8, y + 5.4, 4.6, 5.2) + hairOn('bun', x, y, r) + nape, pink: f.pink });
 }
 {
   // ko'ẽ (dawn): sun rising behind a hill
@@ -550,15 +614,59 @@ function openHand(x, y, k, deg, side) {
   const moon = 'M60 22C46 24 36 36 38 52C40 66 52 76 66 74C58 70 52 60 52 48C52 38 56 28 60 22Z';
   pic('pyhare', [['#2E2272', sky], ['#FFE7A3', moon], ['#FFD34E', STAR(72, 34, 7) + STAR(30, 66, 5) + STAR(74, 64, 4)]], {});
 }
+/* ---------- greetings of the day («Mba'éichapa neko'ẽ?», «Mba'éichapa ndeka'aru?», «Tandepyhare porãite») ----------
+   What people say to each other, dealt together: a child who wakes, one who greets, one who sleeps, and each has its own
+   sky, light blue, orange or dark, which is what is seen first at 48 px. Not the times of day (ko'ẽ, ka'aru, pyhare),
+   where there is a sky and nobody. The bed is one and the same */
+{
+  const DAWN = '#BFE6FF', DUSK = '#FFCF9A', NIGHT = '#33277F', SKIN = '#E0A47A', DARK = '#3B2A4A', BLUE = '#3FA7F5', WOOD = '#B9773F';
+  /* the room's sky, as wide as the bed, which hides its lower edge */
+  const sky = 'M3 88V23C3 10 11 3 24 3H76C89 3 97 10 97 23V88Z';
+  const bed = 'M2.6 49.4A4.4 4.4 0 0 1 7 45H9.2A4.4 4.4 0 0 1 13.6 49.4V80H86.4V64.4A4.4 4.4 0 0 1 90.8 60H93A4.4 4.4 0 0 1 97.4 64.4V94A3.4 3.4 0 0 1 94 97.4H89.8A3.4 3.4 0 0 1 86.4 94V91.4H13.6V94A3.4 3.4 0 0 1 10.2 97.4H6A3.4 3.4 0 0 1 2.6 94Z';
+  {
+    /* neko'ẽ: it sits up in bed and stretches, and the sun is up in the window's sky. An arm is a sleeve, a bare
+       forearm and a fist, away from the head: two fists on it were a bear's ears. The sun is up where tandepyhare has
+       the moon: at the foot of the bed it was a ball on the blanket */
+    const x = 35, y = 43, r = 13.2, f = kidFace(x, y, r, { dx: 0.4, dy: 1.2 }), sun = [78.4, 29.6];
+    const ray = (deg) => { const a = (deg * Math.PI) / 180, at = (d) => n(sun[0] + d * Math.cos(a)) + ' ' + n(sun[1] + d * Math.sin(a)); return inked(`M${at(15.8)}L${at(18.4)}`, 4); };
+    const arm = (s) => {
+      const [ex, ey, hx, hy] = [x + s * 18.4, y + 12.6, x + s * 21.6, y - 18.4], ax = ex + 0.16 * (hx - ex), ay = ey + 0.16 * (hy - ey), d = Math.hypot(hx - ax, hy - ay), px = (3.5 * (hy - ay)) / d, py = (3.5 * (hx - ax)) / d;
+      return { sleeve: stroke(`M${x + s * 7} ${y + 20}L${ex} ${ey}L${ax} ${ay}`, 9), bare: weld(P([[ax + px, ay - py], [hx + px, hy - py], [hx - px, hy + py], [ax - px, ay + py]]), C(hx, hy, 6)) };
+    };
+    const left = arm(-1), right = arm(1), torso = fuse('M24 78C23.4 67 25 60 30 54H40C45 60 46.6 67 46 78Z', left.sleeve, right.sleeve);
+    pic("neko'ẽ", [[DAWN, sky], ['#FFD34E', torso + C(...sun, 11.4)], [SKIN, C(x, y, r) + left.bare + right.bare], [DARK, hairOn('mop', x, y, r)],
+      [BLUE, 'M12 86V73C12 70 14 68.4 17 68.4H52C60 68.4 63 64.6 71 64.6C79 64.6 88 66.4 88 74V86Z'], [WOOD, bed]],
+    { ink: f.ink + laugh(x + 0.5, y + 5.6, 4.6, 5.6) + [45, 90, 135, 225, 270, 315].map(ray).join(''), pink: f.pink });
+  }
+  {
+    /* ndeka'aru: out in the field with a hand up, and beside it the sun, big, orange and half gone down: the afternoon,
+       in which one says it. Arm and hand are on the plain sky, away from the sun, or they are lost in it */
+    const x = 44.6, y = 38.4, r = 13.8, f = kidFace(x, y, r, { dx: 0.6 });
+    const shirt = weld('M33 77.6C32.4 66.6 34.2 57 39.2 51H50C55 57 56.8 66.6 56.2 77.6Z', stroke('M38.6 58L24.6 54.6L20.4 37', 9.2));
+    pic("ndeka'aru", [[DUSK, RR(3, 3, 94, 94, 18)], ['#FF7A3D', C(73.4, 65.4, 20)], ['#8FBF5A', 'M3 78C22 73 60 72.4 97 77V79A18 18 0 0 1 79 97H21A18 18 0 0 1 3 79Z'],
+      [SKIN, C(x, y, r) + fuse(...openHand(20, 25.4, 1.08, -10, 1)) + inked('M38.6 82.6V90.6', 7.2) + inked('M50.6 82.6V90.6', 7.2)], [BLUE, 'M33 75.6H56.2L57 86.2H46.2L44.6 82.2L43 86.2H32.2Z'], ['#FFD34E', shirt]],
+    { ink: hairOn('mop', x, y, r) + f.ink + laugh(x + 0.6, y + 5.8, 4.6, 5.8) + E(37.6, 92.6, 5.4, 2.8) + E(51.6, 92.6, 5.4, 2.8), pink: f.pink });
+  }
+  {
+    /* tandepyhare: asleep in the same bed, the blanket up to its chin, the moon and a star over it: said on going to bed */
+    const x = 37.4, y = 59.4, r = 16, tilt = -24, lay = (d) => W(PATH.turn(typeof d === 'string' ? T(d) : d, x, y, tilt));
+    const cheek = (dx, dy) => { const a = (tilt * Math.PI) / 180; return E(x + dx * Math.cos(a) - dy * Math.sin(a), y + dx * Math.sin(a) + dy * Math.cos(a), 2.8, 1.8); };
+    const pillow = 'M13.4 50C12.6 39 18.6 34 27 34.4C38 35 51 36.4 58 41C65 45.6 63 57 60.6 66C58 76 53 86 42 86H22C16 86 13.4 82 13.4 74Z';
+    const moon = 'M76 8.4C64.4 9 55.6 17.2 55.6 27C55.6 34.8 60.4 40.2 66.6 42C77 44.8 86.4 38.8 88.8 29.4C83.8 33 77.2 32 73.6 26.8C69.8 21.4 70.8 13 76 8.4Z';
+    pic('tandepyhare', [[NIGHT, sky], ['#FFE7A3', pillow + moon + STAR(32, 18.6, 10.8, 0.48)], [SKIN, C(x, y, r)], [DARK, lay(hairOn('mop', x, y, r))],
+      [BLUE, 'M20 86C20 78.6 31 79 41 77C49.6 75 52.6 67.4 58 64C64.6 60 81 60.4 90 66V86Z'], [WOOD, bed]],
+    { line: lay(`M${n(x - 9.6)} ${n(y + 1.8)}q3.6 4.2 7.2 0M${n(x + 3.2)} ${n(y + 1.8)}q3.6 4.2 7.2 0M${n(x - 2.6)} ${n(y + 8.8)}q3 2.6 6 0`), pink: cheek(-7.8, 5.6) + cheek(8, 5.6), lineW: 3.2 });
+  }
+}
 {
   /* porandu: «Mba'éichapa?», «¿cómo estás?»: two children meet, and one asks the other: glad, or sad? With a space
      between them, so that they are not irũ, the two friends side by side */
-  const y = 73.4, a = kidFace(19.4, y, 13, { dx: 1.8 }), b = kidFace(80.6, y, 13, { dx: -1.4, side: 0.74 });
-  const bub = 'M24 2.6H76C86 2.6 92 8 92 17V29.4C92 38 86 43.4 76 43.4H48L34 57L35.6 43.4H24C14 43.4 8 38 8 29.4V17C8 8 14 2.6 24 2.6Z';
-  const eyes = (x) => E(x - 5.4, 20.4, 2.2, 2.9) + E(x + 5.4, 20.4, 2.2, 2.9);
-  pic('porandu', [['#B8F0E0', bub], ['#FFD34E', C(31, 23, 14.6) + bust(19.4, 88.4, 17, 98)], ['#6EC6FF', C(69, 23, 14.6)], ['#7CC46A', bust(80.6, 88.4, 17, 98)],
-    ['#E0A47A', C(19.4, y, 13) + C(80.6, y, 13)], ['#3B2A4A', hairOn('mop', 19.4, y, 13) + hairOn('long', 80.6, y, 13)]],
-  { ink: a.ink + b.ink + eyes(31) + eyes(69), pink: a.pink + b.pink, line: a.line + b.line + 'M24.2 26.6q6.8 7.8 13.6 0M63.2 31.4q5.8 -6.4 11.6 0' });
+  const y = 67.2, r = 15, a = kidFace(21.6, y, r, { dx: 2 }), b = kidFace(78.4, y, r, { dx: -1.8, side: 0.74 });
+  const bub = 'M24 2.6H76C85 2.6 90.4 7.4 90.4 15.6V25.4C90.4 33.6 85 38.4 76 38.4H55.4L41.6 50.4L43.6 38.4H24C15 38.4 9.6 33.6 9.6 25.4V15.6C9.6 7.4 15 2.6 24 2.6Z';
+  const eyes = (x) => E(x - 5, 18, 2.1, 2.8) + E(x + 5, 18, 2.1, 2.8);
+  pic('porandu', [['#B8F0E0', bub], ['#FFD34E', C(32, 20.5, 13.2) + bust(21.6, 84.4, 18, 98)], ['#6EC6FF', C(68, 20.5, 13.2)], ['#7CC46A', bust(78.4, 84.4, 18, 98)],
+    ['#E0A47A', C(21.6, y, r) + C(78.4, y, r)], ['#3B2A4A', hairOn('mop', 21.6, y, r) + hairOn('long', 78.4, y, r)]],
+  { ink: a.ink + b.ink + eyes(32) + eyes(68), pink: a.pink + b.pink, line: a.line + b.line + 'M25.8 23.6q6.2 7 12.4 0M62.6 28q5.4 -6 10.8 0' });
 }
 {
   // ñe'ẽ (word, language): speech bubble with little lines
@@ -713,15 +821,25 @@ function numeral(num, [bx, by, bw, bh], t) {
 }
 
 /* ---------- school ---------- */
-person("mbo'ehára", '#E0A47A', '#3B2A4A', '#7CC46A', { back: 'M30 44C28 56 30 62 34 64L66 64C70 62 72 56 70 44Z', line: 'M33 41h12M55 41h12M45 41h10' });
 {
-  // irũ (friend): two children side by side
-  const b1 = 'M6 94C6 78 14 72 28 72C42 72 50 78 50 94Z', b2 = 'M50 94C50 78 58 72 72 72C86 72 94 78 94 94Z';
-  pic('irũ', [['#FF8FAB', b1], ['#6EC6FF', b2], ['#E0A47A', C(28, 50, 16)], ['#C98B5A', C(72, 50, 16)], ['#3B2A4A', 'M14 46C14 34 22 30 28 30C36 30 42 34 42 46C38 40 32 38 28 40C24 38 18 40 14 46Z'], ['#2A1B3D', 'M58 46C58 34 66 30 72 30C80 30 86 34 86 46C80 40 76 38 72 40C68 38 62 40 58 46Z']], {
-    ink: C(23, 52, 2.2) + C(33, 52, 2.2) + C(67, 52, 2.2) + C(77, 52, 2.2),
-    line: 'M25 57q3 2.5 6 0M69 57q3 2.5 6 0M44 82q6-6 12 0',
-    pink: E(19, 57, 2.6, 1.6) + E(37, 57, 2.6, 1.6) + E(63, 57, 2.6, 1.6) + E(81, 57, 2.6, 1.6),
-  });
+  /* mbo'ehára: «maestra»: she shows a letter on her blackboard. By her face alone nobody could tell who she was. Hair
+     cut at the chin, unlike sy's, and a green blouse, whose sleeve is in pytyvõ */
+  const x = 72, y = 30, r = 17, m = { s: r / 20, tx: x - 50 * r / 20, ty: y - 42 * r / 20 }, put = (d) => W(PATH.move(T(d), m)), f = face(x, y + 2, 0.72);
+  const hair = put('M28.6 45C25 28 34 17.6 50 17.6C66 17.6 75 28 71.4 45C68.6 42 67 38 66.6 34.6C58 35 50 32.6 45.6 28.6C43 33 38.6 35.6 33.4 36C32.8 39.6 31.4 42.6 28.6 45Z'), back = put('M29 40C26.4 54 27.6 62 33 64.4H67C72.4 62 73.6 54 71 40Z');
+  const blouse = weld('M50 98C49 70 53 47.4 72 47.4C90 47.4 95 70 94.6 98Z', stroke('M60 66C53 72 48 70 47.4 63', 10));
+  pic("mbo'ehára", [['#B9773F', RR(2.6, 6.4, 66, 64, 4)], ['#4A9E7C', RR(9, 12.8, 53.2, 51.2, 2)], ['#3B2A4A', back + hair], ['#7CC46A', blouse], ['#E0A47A', C(x, y, r) + fuse(C(46.6, 55.6, 6.6), stroke('M46 55L37.4 45.4', 6))], ['#3B2A4A', hair]],
+    { ...f, white: fuse(stroke('M13.8 50L22.8 22.6', 5.4), stroke('M22.8 22.6L31.8 50', 5.4), stroke('M17 40.6H28.6', 5.4)), lineW: 2.6 });
+}
+{
+  /* irũ: «amigo, amiga»: two children, an arm of each round the other: one passes in front, under the friend's chin,
+     and of the other, which comes round from behind, the fingers show on the far arm. Of a size, so that neither is the
+     big brother, and in none of sy's and ru's colours: in pink and blue they were a mother and a father */
+  const y = 33.6, r = 15.4, a = kidFace(28, y, r, { dx: 1.4, m: 3.6 }), b = kidFace(72, y, r, { dx: -1.4, m: 3.6, side: 0.74 });
+  const left = weld('M5 97.4C5 74 10 53 28 51.4C40 51 49 60 49 74V97.4Z', stroke('M35 60C49 62.6 66 62 80 59', 10)), right = 'M95 97.4C95 74 90 53 72 51.4C60 51 49 57 49 68V97.4Z';
+  const behind = fuse(C(7.4, 65.8, 4.6), ...[[8, 61.6, 15], [7.4, 66, 16.4], [8, 70.4, 15]].map(([x, h, to]) => stroke(`M${x} ${h}H${to}`, 4.6)));
+  const over = fuse(C(83, 58.6, 5.6), ...['M83 55.6L91.6 55.4', 'M83 59L92.6 60', 'M83 62L91 64.4'].map((d) => stroke(d, 4.8)));
+  pic('irũ', [['#7CC46A', right], ['#FFD34E', left], ['#C98B5A', C(72, y, r) + behind], ['#E0A47A', C(28, y, r) + over],
+    ['#3B2A4A', hairOn('mop', 28, y, r)], ['#8C4A2F', hairOn('long', 72, y, r)]], { ink: a.ink + b.ink, pink: a.pink + b.pink, line: a.line + b.line });
 }
 {
   /* mbo'esyry-1: «estoy en primer grado»: a pupil in the white smock, the bag on the back, holding a 1 as tall as the box.
@@ -767,7 +885,9 @@ pic('kuatia', [['#FFFFFF', 'M22 10h40l18 18v62H22Z'], ['#E8E4F2', 'M62 10v18h18Z
 }
 
 /* ---------- school things and the sky's names ---------- */
-pic('okẽ', [['#B9773F', RR(26, 10, 48, 84, 6)], ['#D08F55', RR(32, 16, 36, 30, 3) + RR(32, 52, 36, 34, 3)]], { ink: C(64, 54, 3) });
+/* okẽ: a door, shut, in the wall of a house, with its frame, its step and a big yellow handle: the leaf by itself is a
+   wardrobe */
+pic('okẽ', [[DOOR.WALL, DOOR.wall], [DOOR.FRAME, DOOR.frame(0)], [DOOR.WOOD, DOOR.leaf(0)], [DOOR.PANEL, DOOR.panels(0)], [DOOR.GOLD, DOOR.handle(0)]]);
 pic('ovetã', [['#9FD8FF', RR(14, 14, 72, 72, 6)], ['#FFFFFF', 'M14 50h72v4H14ZM48 14h4v72h-4Z'], ['#FF8FAB', 'M8 10h18v80H8ZM74 10h18v80H74Z']], { white: 'M22 22l12 12M26 20l6 6', line: '' });
 {
   // mborevi rape: the Milky Way across a round night sky
@@ -940,42 +1060,56 @@ function raised() {
     line: 'M65 56q-3-4 0-8q3-4 0-8M75 54q-3-4 0-8q3-4 0-8M84 57q-3-4 0-8', white: E(67, 69, 4, 2.4),
   });
 }
-/* The same hand for 1.º grado's «Ikatúpa…?» (unit 6): asked beside the door, the chair, the eye, the ball or the
-   pencil, so that asking leave to come in does not look like «okẽ», the door by itself. */
+/* The same hand for 1.º grado's «Ikatúpa…?» (unit 6): asked beside the chair, the eye, the ball or the pencil. Leave to
+   come in is asked at the door itself: the hand beside it said «hola», or «alto» */
 {
   const r = raised();
   const arm = geom({ f: [{ fill: '#FFD34E', d: r.sleeve }, { fill: '#F2C08F', d: r.hand }] });
   const ask = (key, of, s, tx, ty) => compose(key, [[arm, null], [geom(PICS[of]), { s, tx, ty }]]);
-  ask('ikatu-ike', 'okẽ', 0.78, 36, 22.5);
   ask('ikatu-guapy', 'apyka', 0.64, 40, 37);
   ask('ikatu-hecha', 'resa', 0.6, 42.5, 38);
   ask('ikatu-nembosarai', 'pelota', 0.66, 41.5, 41.5);
   ask('ikatu-haiha', 'haiha', 0.62, 46, 39.5);
 }
+{
+  /* ikatu-ike: «¿puedo entrar?»: the child knocks at okẽ's door, which is shut, and calls; three marks at its knuckles.
+     The whole child is there, so that this is not okẽ, the door by itself, nor eipe'a, where it opens and there is only
+     a hand. Its trousers are of the door's wood, for want of a seventh colour */
+  const x = 22, y = 42.8, r = 14, f = kidFace(x, y, r, { dx: 2.6, m: 2.8 });
+  const shirt = weld('M10.6 79C9.8 69 10.8 61.4 16 56.6H27.4C32.6 61.4 33.4 69 32.6 79Z', stroke('M27 62.4C37 64.8 46 60.8 51 52.6', 8.8)), fist = fuse(C(55, 46.2, 6.8), stroke('M52.6 41.4L58.4 40.6', 5.4));
+  const knock = [-66, -14, 38].map((deg) => { const a = (deg * Math.PI) / 180, at = (d) => n(56 + d * Math.cos(a)) + ' ' + n(45 + d * Math.sin(a)); return inked(`M${at(11.4)}L${at(18.6)}`, 3.6); }).join('');
+  pic('ikatu-ike', [[DOOR.WALL, DOOR.wall], [DOOR.FRAME, DOOR.frame(DOOR.dx)], [DOOR.WOOD, DOOR.leaf(DOOR.dx) + inked('M17.4 79L16.8 89.2', 7.6) + inked('M26 79L26.6 89.2', 7.6)], [DOOR.PANEL, DOOR.panels(DOOR.dx)],
+    [DOOR.GOLD, DOOR.handle(DOOR.dx) + shirt], ['#E0A47A', C(x, y, r) + fist]],
+  { ink: f.ink + hairOn('mop', x, y, r) + E(16.6, 92, 5.8, 2.9) + E(28.4, 92, 5.8, 2.9) + laugh(x + 2.9, y + 5.6, 4.2, 5.2), pink: f.pink, white: knock });
+}
 
 /* ---------- the names («Che réra…», «Mba'éichapa nde réra?»: Preescolar, unit 1) ----------
-   The two are dealt side by side, and the hand is what tells them apart: on his own chest, held out to another. Over it,
-   in a speech bubble, who is named: his own face, or one not known yet. No name tag: to who cannot read it is a paper. */
+   The two are dealt side by side: who says his own name has his hand on his chest, who asks another's points at the
+   other. Over it, in a speech bubble, who is named: his own face, or one not known yet. No name tag: to who cannot read
+   it is a paper. */
 {
-  /* réra: Mborevi'i says who he is: «Che réra Mborevi'i». He is in no other of these pictures */
+  /* réra: Mborevi'i says who he is: «Che réra Mborevi'i». He is in no other of these pictures. His chest is pale, as
+     the mascot's, or the brown hand on it is not seen */
   const FUR = '#A0704E', head = geom(PICS.mborevi);
-  const body = geom({ f: [{ fill: '#7F5236', d: 'M8 98C8 82 18 69.4 36 69.4C54 69.4 64 81 65 98Z' }] });
-  const bub = geom({ f: [{ fill: '#FFFFFF', d: 'M62 2.6H84C92.4 2.6 97.4 7.6 97.4 16V32C97.4 40.4 92.4 45.4 84 45.4H76L63.4 57L65 45.4H62C53.6 45.4 48.6 40.4 48.6 32V16C48.6 7.6 53.6 2.6 62 2.6Z' }] });
+  const body = geom({ f: [{ fill: FUR, d: 'M6 98C4 80 13 62 35 62C57 62 69 78 69 98Z' }, { fill: '#F6DDBE', d: 'M19 98C17 80 27 70 41 70C55 70 61 84 61 98Z' }] });
+  const bub = geom({ f: [{ fill: '#FFFFFF', d: 'M70 2.6H86C93.4 2.6 97.4 7 97.4 14.6V30.6C97.4 38.2 93.4 42.6 86 42.6H79L66.6 54L68.6 42.6C61.6 42 57.4 37.8 57.4 30.6V14.6C57.4 7 62.6 2.6 70 2.6Z' }] });
   /* his face again, small: one outline, and only what still shows at 48 px */
-  const face2 = geom({ f: [{ fill: FUR, d: fuse(...head.f.map((l) => PATH.move(l.subs, { s: 0.43, tx: 48.2, ty: 6.4 }))) }],
-    pink: E(60.2, 14.4, 2.6, 4) + E(65.8, 31.6, 3.2, 2.1), ink: E(71.6, 25.2, 3.2, 3.8) + inked('M69.4 32.6q2.4 2.4 4.8 0', 2.2) });
-  const arm = geom({ f: [{ fill: FUR, d: 'M63.6 97.6C67 88 62 79.6 53.6 77.8C47 76.4 35.6 76.2 30.4 78.2C23.8 80.8 24.4 89.4 30.8 91C37 92.4 44 91.4 48 92.6C50.2 93.6 50.6 95.6 50.4 97.6Z' }], line: 'M29 82.4h7M29.6 87h6' });
-  compose('réra', [[body, null], [head, { s: 0.6, tx: -3.6, ty: 26.4 }], [bub, null], [face2, null], [arm, null]]);
+  const s = 0.385, tx = 57.4, ty = 6;
+  const face2 = geom({ f: [{ fill: FUR, d: fuse(...head.f.map((l) => PATH.move(l.subs, { s, tx, ty }))) }],
+    pink: E(28 * s + tx, 17.6 * s + ty, 6 * s, 9.4 * s) + E(47 * s + tx, 58.6 * s + ty, 7.4 * s, 4.8 * s), ink: E(54.4 * s + tx, 43.7 * s + ty, 7.4 * s, 8.8 * s) + inked(`M${n(49.6 * s + tx)} ${n(61 * s + ty)}q${n(5.4 * s)} ${n(5.4 * s)} ${n(11 * s)} 0`, 2.2) });
+  const arm = geom({ f: [{ fill: FUR, d: weld(stroke('M65 92C63 84 55 80.4 43 80.4', 12), C(37.4, 80.4, 8.4)) }], line: 'M29.4 77.6H36M29.6 83.2H36' });
+  compose('réra', [[body, null], [head, { s: 0.66, tx: -5.8, ty: 13.4 }], [bub, null], [face2, null], [arm, null]]);
 }
 {
-  /* nde-réra: whoever asks is at the left, outside: only the hand comes in, palm up, to the child whose name is asked. Not
-     Mborevi'i's hand, nor held out to him */
-  const f = kidFace(77.4, 46.6, 15.8, { dx: -1.8 }), put = (d) => PATH.move(typeof d === 'string' ? T(d) : d, { s: 0.98, tx: 8.4, ty: 82.6 });
-  const bub = 'M15 2.6H41C49.4 2.6 54 7.2 54 15.6V38C54 46.4 49.4 51 41 51H21L7.4 61.4L10.2 50.4C5.2 48.6 2.6 44.4 2.6 38V15.6C2.6 7.2 7 2.6 15 2.6Z';
-  const who = fuse(C(28.3, 22.2, 15), RR(21.8, 32, 13, 12, 3), 'M9 51C9 43 16.6 38.4 28.3 38.4C40 38.4 47.6 43 47.6 51Z');
-  const asks = fuse(put('M0 -8C6 -11.6 12 -11 17 -8.6C20.4 -7 23.6 -5.6 27 -5.2C31.4 -4.6 31.4 1.4 27 2L20 2.4C14 8.4 6 9.4 0 8.4Z'), put(stroke('M14 -6L36 -9', 6.4)), put(stroke('M16 -1.2L39 -1.4', 6.4)), put(stroke('M4 -7L13 -18', 6.6)));
-  pic('nde-réra', [['#FFFFFF', bub], ['#6A4C93', who], ['#FFD34E', bust(77.4, 64.6, 20, 98)], ['#E0A47A', C(77.4, 46.6, 15.8) + asks], ['#7CC46A', RR(1.8, 71.8, 9.2, 21.6, 2.4)], ['#3B2A4A', hairOn('mop', 77.4, 46.6, 15.8, true)]],
-    { ...f, white: qmark(28.3, 22.4, 24, 5) });
+  /* nde-réra: one child asks another its name: she points at it, and over her, in what she says, there is somebody
+     without a face, and a question. She is all in the picture: with only her hand nobody knew who was asking. Apart,
+     the head and the question mark are each as large as they must be at 48 px; one inside the other was an eye */
+  const y = 68.4, r = 14, a = kidFace(20.4, y, r, { dx: 2.4, side: 0.76, m: 2.6 }), b = kidFace(81, y, r, { dx: -2.2 });
+  const bub = 'M16 2.6H70C78 2.6 82.4 7 82.4 15V31C82.4 39 78 43.4 70 43.4H60.4L43.6 56.4L49 43.4H16C8 43.4 3.6 39 3.6 31V15C3.6 7 8 2.6 16 2.6Z';
+  const who = fuse(C(30, 20, 12.4), RR(24.7, 27, 10.6, 10, 2), 'M14.6 43.4C14.6 35 20.8 32 30 32C39.2 32 45.4 35 45.4 43.4Z');
+  const asks = weld(bust(20.4, 84, 16.2, 98), stroke('M26 89H41', 8)), points = weld(RR(40, 83.4, 11.2, 11.2, 4.4), stroke('M46 86.8H58.6', 6), stroke('M44 85.8L48.4 80', 5));
+  pic('nde-réra', [['#FFFFFF', bub], ['#D9D0F0', who], ['#FFD34E', bust(81, 84, 16.2, 98)], ['#3FA7F5', asks], ['#E0A47A', C(20.4, y, r) + C(81, y, r) + points], ['#3B2A4A', hairOn('long', 20.4, y, r) + hairOn('mop', 81, y, r, true)]],
+    { ink: a.ink + b.ink + qmark(63, 23, 29, 6.2), pink: a.pink + b.pink, line: a.line + b.line });
 }
 
 /* ---------- «Tengo … años» (the child's own line, 1.º grado) ----------
@@ -1004,15 +1138,12 @@ function raised() {
 
 /* ---------- moving and placing («Moõpa?», 2.º grado, unit 5) ---------- */
 {
-  // eipe'a: «abrí»: okẽ's door swung half open on its hinge, toward us, the doorway bright behind it, and a short
-  // curved arrow at its free edge showing which way it opens
-  const doorway = RR(34, 10, 48, 84, 6);
-  const leaf = 'M36 12L14 4C11.5 3.1 10 4.5 10 7L10 93C10 95.5 11.5 96.9 14 96L36 92Z';
-  const panels = 'M31.5 19L16 13.5L16 45L31.5 46.5ZM31.5 54L16 53.5L16 87L31.5 84.5Z';
-  pic("eipe'a", [['#FFE7A3', doorway], ['#B9773F', leaf], ['#D08F55', panels]], {
-    ink: E(14.5, 51, 1.8, 2.6),
-    line: 'M58 30C56 20 46 13 34 12M41 7L34 12L41 17',
-  });
+  /* eipe'a: «abrí»: okẽ's door pulled open toward us on its hinge, and light where the leaf was; the hand that opens it
+     holds its edge, for an open door by itself says «pasá». Brown in the middle is shut, yellow in the middle is open,
+     and that is seen first. Only the hand: with a whole child at the door it would be ikatu-ike */
+  const hand = fuse(C(19.6, 55.6, 7.6), stroke('M17 49.4H26', 5), stroke('M18 55.4H27.4', 5), stroke('M17 61.2H26', 5));
+  pic("eipe'a", [[DOOR.WALL, DOOR.wall], [DOOR.FRAME, DOOR.frame(DOOR.dx) + 'M13.4 47.6V64L3 70.4V53Z'], [DOOR.LIGHT, DOOR.leaf(DOOR.dx)], [DOOR.WOOD, 'M46 20.2L25 9.8C22.8 8.8 21.4 9.6 21.4 11.8V93.4C21.4 95.6 22.8 96.4 25 95.4L46 88Z'],
+    [DOOR.PANEL, 'M41 28.6L27.8 22.8V44L41 46.2ZM41 64.4L27.8 66.8V85.6L41 80.2Z'], ['#E0A47A', hand]]);
 }
 /* ajaka: a low round woven basket, open, no handle, seen a little from above: its inside (the opening) and its body,
    whose front rim hides the lower part of a thing put in it. The scenes take the two apart (the inside behind the
@@ -1028,12 +1159,11 @@ const AJAKA_DOWN = {
   weave: 'M17 61C30 52 70 52 83 61M11.5 75C25 65 75 65 88.5 75M32 50.5V56M68 50.5V56M24 61V70M41 57.5V67M59 57.5V67M76 61V70M31 71.5V84M50 69.5V86M69 71.5V84',
 };
 {
-  /* jaha: «¡vamos!»: Mborevi'i and the child walking side by side along a path to a small school at the top right, two
-     motion lines behind them. Mborevi'i is the walking mascot of project/Mborevi.dc.html (the mborevi picture is only
-     his head), the child is mitã's drawn whole, a school bag on the back, a step behind him, overlapping only his rump
-     so that both show whole; both are frozen mid-stride, since the mascot's legs swing only by animation. Six fills: he
-     is one brown silhouette (his far legs a darker brown behind it, the school's door the same brown), and the roof,
-     the windows and the bag share one blue */
+  /* jaha: «¡vamos!»: the child and Mborevi'i set off for school, and the child points at it. The two are as large as
+     they can be, the school small, at the end, and there is nothing else: with a path, lines of motion and both of them
+     small, nobody saw at 48 px what animal it was. He is the walking mascot of project/Mborevi.dc.html (the mborevi
+     picture is only his head), caught in mid-stride, since its legs swing only by animation. Six fills: he and the
+     school's doors are one brown, and the bag is of the roof's red */
   /* the mascot's shapes in its own 210 by 170 box: the head and the ear grown by 1.12 about (150, 86) as it draws them,
      the ear tilted as when he walks, each leg swung about its hip */
   const big = (subs) => PATH.move(PATH.move(subs, { tx: -150, ty: -86 }), { s: 1.12, tx: 150, ty: 86 });
@@ -1044,11 +1174,10 @@ const AJAKA_DOWN = {
   const head = big(T('M120 104C111 90 114 66 134 56C150 48 168 52 176 62C186 65 197 74 198 86C199 94 193 99 187 97C183 95 182 91 178 91C176 100 167 110 153 112C138 114 125 111 120 104Z'));
   const ear = big(PATH.turn(oval(132, 50, 11, 15), 132, 54, -24));
   const inEar = big(PATH.turn(oval(132, 51.5, 6, 9.5), 132, 54, -24));
-  const nearLegs = [legAt(46, 110, 20, 34, 20), legAt(110, 108, 20, 36, -20)];
-  const farLegs = [legAt(62, 108, 20, 34, -16), legAt(125, 106, 20, 36, 16)];
-  /* his silhouette: body, tail, ear, head and near legs as one outline; the head's own outline where it lies over his
+  const legs = [legAt(44, 108, 22, 38, 20), legAt(108, 106, 22, 40, -20), legAt(64, 108, 22, 36, -18), legAt(124, 106, 22, 38, 18)];
+  /* his silhouette: body, tail, ear, head and legs as one outline; the head's own outline where it lies over his
      body and ear (his neck, the base of his ear) drawn as a line, as the mascot shows it */
-  const sil = PATH.union([body, tail, ear, head].concat(nearLegs), 0.5, 0.35);
+  const sil = PATH.union([body, tail, ear, head].concat(legs), 0.5, 0.35);
   const headPts = head.map((s) => PATH.points(s, 0.4))[0];
   const under = [body, ear].map((g) => g.map((s) => PATH.points(s, 0.5)));
   const neck = [];
@@ -1059,51 +1188,34 @@ const AJAKA_DOWN = {
   });
   if (run.length > 2) neck.push(run);
   const neckD = neck.map((r) => PATH.simplify(r, 0.35)).map((r) => 'M' + r.map(([x, y]) => PATH.n(x) + ' ' + PATH.n(y)).join('L')).join('');
-  /* his cream stripes and spots (white here), kept on his body where the head and the near legs do not cover them */
-  const onBody = (x, y) => PATH.inside(body.map((s) => PATH.points(s, 0.5)), x, y) && ![head, ear].concat(nearLegs).some((g) => PATH.inside(g.map((s) => PATH.points(s, 0.5)), x, y));
-  const stripe = (d) => {
-    const pts = PATH.points(T(d)[0], 0.5).filter(([x, y]) => onBody(x, y));
-    return pts.length > 3 ? PATH.band([{ x: pts[0][0], y: pts[0][1], closed: false, segs: pts.slice(1).map(([x, y]) => ({ t: 'L', x, y })) }], 4.6) : [];
-  };
-  const stripes = [].concat(stripe('M38 86C58 76 76 90 96 82C110 77 122 82 136 78'), stripe('M36 103C56 95 78 107 100 99C114 94 126 99 138 95'));
-  const spots = [[60, 71, 3], [82, 67, 3.4], [104, 69, 2.8], [88, 108, 2.4]].filter(([x, y]) => onBody(x, y)).map(([x, y, r]) => C(x, y, r)).join('');
-  const headSpots = big(T(C(134, 74, 2.6) + C(142, 62, 2)));
+  /* of his cream stripes and spots (white here), as many as hold at 48 px, where the child does not cover him */
   const tapir = {
-    f: [{ fill: '#7F5236', subs: [].concat(...farLegs) }, { fill: '#A0704E', subs: sil }],
-    pink: [].concat(inEar, big(oval(153, 92, 7.2, 4.4))),
-    white: [].concat(stripes, T(spots), headSpots, big(T(C(160.6, 74.4, 2.8) + C(155.6, 81.6, 1.4)))),
-    ink: [].concat(big(oval(158, 78, 7, 8.2)), big(oval(193.5, 90, 1.7, 2.4))),
-    line: [].concat(T(neckD), big(T('M158 98.5q5 5 10 0M182 80C186 81 189 84 190 88'))),
+    f: [{ fill: '#A0704E', subs: sil }],
+    pink: [].concat(inEar, big(oval(153, 94, 8.4, 5.2))),
+    white: [].concat(stroke('M66 79C76 76.6 88 80 98 77.4', 7.4), stroke('M67 98C73 96.6 77 97.4 82 98.6', 7.4), T(C(97, 97, 4.2))),
+    ink: [].concat(big(oval(157, 77, 7.6, 8.8)), big(oval(192, 88, 2.4, 3))),
+    line: [].concat(T(neckD), big(T('M154 101q6 5 12 0'))),
     lineW: 3,
   };
-  /* the child, drawn in the 100 box: mitã's head, hair and face, a shirt, an arm reaching forward to his rump, legs in
-     stride (ink, as dark trousers), the bag on the back */
-  const hc = [27, 38], hr = 10.5;
-  const hairD = hairOn('mop', hc[0], hc[1], hr);
-  const f = face(hc[0] + 2, hc[1] + 2.5, 0.42);
-  const arm = PATH.union([T('M33 50L39 48.5L48.5 59L44.5 62.5Z'), T(C(47.5, 61, 3.6))]);
+  /* the child, drawn in the 100 box: mitã's head, hair and face, its bag on its back, an arm out to the school, its
+     legs in stride (ink, as dark trousers) */
+  const x = 21, y = 36.6, r = 12.6, f = kidFace(x, y, r, { dx: 3, m: 2.8 });
   const child = {
     f: [
-      { fill: '#3FA7F5', subs: T(RR(9.5, 47, 10.5, 21, 3.5)) },
-      { fill: '#FFD34E', subs: T('M17 53C17 49.5 19.5 47.5 23.5 47.5L32.5 47.5C36.5 47.5 38.5 49.5 38.5 53L39.5 72L16 72Z') },
-      { fill: '#E0A47A', subs: [].concat(T(C(hc[0], hc[1], hr)), arm) },
+      { fill: SCHOOL.RED, subs: T(RR(2.6, 50.6, 14, 22, 5)) },
+      { fill: '#FFD34E', subs: T(weld('M10 78.6C9 66.6 11 54.6 16 49.6H25C31 54.6 32 66.6 31 78.6Z', stroke('M25 57.6L38 51.6', 8.6))) },
+      { fill: '#E0A47A', subs: T(C(x, y, r) + fuse(C(42, 49.6, 5), stroke('M42 49L52.4 45', 5))) },
     ],
-    pink: T(f.pink), white: T(f.white),
-    ink: [].concat(T(hairD), T(f.ink), PATH.band(T('M22 72L14.5 90.5'), 6.4), PATH.band(T('M33 72L40.5 90.5'), 6.4), T(E(12.8, 92, 4.6, 2.6) + E(42.2, 92, 4.6, 2.6))),
-    line: T(f.line + 'M20 49.5Q25.5 55 22.5 64'),
-    lineW: 3,
+    pink: T(f.pink), white: [], line: T(f.line), lineW: 3,
+    ink: [].concat(T(hairOn('mop', x, y, r)), T(f.ink), stroke('M15.6 78.6L11.4 91.6', 7.6), stroke('M25.6 78.6L30.4 91.6', 7.6), T(E(12.4, 94, 5.6, 2.9) + E(33, 94, 5.6, 2.9))),
   };
-  /* the school, as mbo'ehao but small, at the top right; the path to it, and the motion lines behind the pair */
-  const sm = { s: 0.3, tx: 69 - 14 * 0.3, ty: 4 - 2 * 0.3 };
-  const sch = (d) => PATH.move(T(d), sm);
+  /* the school of mbo'ehao, small, at the top right, without its window */
+  const sch = (d) => PATH.move(T(d), { s: 0.41, tx: 56.6, ty: 1.6 });
   const school = {
-    f: [{ fill: '#FFF0D2', subs: sch('M14 50h72v40H14ZM38 26h24v24H38Z') }, { fill: '#3FA7F5', subs: sch('M34 28L50 12L66 28Z' + RR(20, 58, 12, 12, 2) + RR(68, 58, 12, 12, 2)) }, { fill: '#A0704E', subs: sch(RR(43, 66, 14, 24, 6)) }],
-    pink: [], white: [], ink: sch(C(50, 38, 4.2)), line: sch('M50 12V2M50 2h10l-3 3 3 3H50'), lineW: 3,
+    f: [{ fill: SCHOOL.WALL, subs: sch(SCHOOL.wall) }, { fill: SCHOOL.RED, subs: sch(SCHOOL.roof + SCHOOL.red) }, { fill: SCHOOL.BLUE, subs: sch(SCHOOL.blue) }, { fill: '#A0704E', subs: sch(SCHOOL.doors(33, 67.6)) }],
+    pink: [], white: sch(SCHOOL.white(11, 51.8)), ink: sch(SCHOOL.pole(7.6)), line: [], lineW: 3,
   };
-  /* the path: the ground they walk on, under their feet, turning up to the school's door and narrowing as it goes */
-  const way = { f: [], pink: [], white: [], ink: [], line: T('M3 90.5H54C72 90.5 84 72 81 32.5M3 98.5H64C88 98.5 99 70 85.5 32.5M1 60H8M1 69H8'), lineW: 3 };
-  const mascot = { s: 0.31, tx: 37 - 25 * 0.31, ty: 94.5 - 145 * 0.31 };
-  compose('jaha', [[school, null], [way, null], [tapir, mascot], [child, null]], { lineW: 2.6 });
+  compose('jaha', [[school, null], [tapir, { s: 0.42, tx: 11.4, ty: 35.1 }], [child, null]], { lineW: 2.6 });
 }
 
 /* ---------- songs, rhymes and tongue twisters (2.º grado, unit 6) ---------- */
@@ -1163,7 +1275,7 @@ const AJAKA_DOWN = {
   };
   pic('purahéi', [['#B8F0E0', C(50, 50, 42)], ['#4A3A6A', notes], ['#4A3A6A', beam]],
     { white: eyes + smile + shine(heads[1]), ink: pupils, pink: cheek(-7.6) + cheek(7.6), line: arc(7.5, -42, 38) + arc(13, -42, 38) });
-  /* the sound lines as heavy as maitei's motion lines, so that they hold at 48 px */
+  /* the sound lines heavier than a picture's own, as maitei's motion lines are, so that they hold at 48 px */
   PICS['purahéi'].lineW = 3.4;
 }
 
