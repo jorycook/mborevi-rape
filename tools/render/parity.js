@@ -48,10 +48,11 @@ const G3 = [
   ['Say.dc.html', { id: 'g3u01n2', game: 'say', track: 'L2' }, ['hear', 'next', 'child']],
   ['Check.dc.html', { id: 'g3u01c', track: 'L2' }, ['g3-1', 'answer', 'g3-2', 'answer', 'g3-3', 'answer', 'g3-4', 'answer', 'g3-5']]
 ];
-/* 3.º grado's second unit: a tale told page by page, its guess ('turn' is one tap on «Upéi», 'choose' the first of the
-   pictures a guess or a story's question offers, 'then' the wait until the next question comes), its pictures in order, the map of questions with the page that
-   answers one opened ('look'), a story made, told and told again, the race said in turns, the question words' cards and
-   the big star that asks about both tales; then the words from before that a night opens with */
+/* 3.º grado's second unit: a tale told page by page and its guess, its pictures in order, the map of questions with the
+   page that answers one opened, a story made, told and told again, the race said in turns, the question words' cards and
+   the big star that asks about both tales; then the words from before that a night opens with. 'turn' is one tap on
+   «Upéi», 'choose' the first of the pictures a guess or a story's question offers, 'then' the wait until the next
+   question comes, 'look' the map's «Ehecha porã». */
 const G3B = [
   ['Story.dc.html', { id: 'g3u02n1', game: 'tale', track: 'L2' }, ['tale-1', 'turn', 'turn', 'tale-3', 'turn', 'guess', 'choose', 'guessed', 'turn', 'tale-4']],
   ['Story.dc.html', { id: 'g3u02n2', game: 'tale', track: 'L1', voice: false }, ['cave-off', 'turn', 'turn', 'turn', 'turn', 'cave-off-5']],

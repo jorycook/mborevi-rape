@@ -1,8 +1,8 @@
 /* Mborevi Rape: the grades and their lessons.
  * The levels are the grades of Paraguayan schooling in which the MEC teaches Guarani: Preescolar (Educación Inicial)
  * and the nine grades of the Educación Escolar Básica in three cycles. Each grade is a figure of the Guarani sky and
- * has as many units as the figure has stars. Preescolar, 1.º grado, 2.º grado and 3.º grado's first unit are written;
- * the other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
+ * has as many units as the figure has stars. Preescolar, 1.º grado, 2.º grado and 3.º grado's first two units are
+ * written; the other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
  * What the MEC asks for, checked against the MEC's own documents (Ley 1264/98; Programa de estudio 2.º grado;
  * Priorización curricular 2021; Guía para la planificación de clases, 1.er ciclo, 2021):
  * - Programa de estudio, the three bilingual proposals: in the mother tongue (L1) a child reads and writes from 1.º
@@ -41,9 +41,9 @@ window.__tpMeta = [
       [[6], 'aprende canciones, rimas y trabalenguas', 'canciones, rimas y trabalenguas']],
     mec: '1.er ciclo. Como segunda lengua, el guaraní ya se usa en forma oral y escrita: se leen y se escriben textos cortos, como tarjetas, adivinanzas y poemas. Como lengua materna, se sigue desarrollando la lectoescritura. Temas: presentarse y presentar a otros, pedir lo que necesita (ir al baño, tomar agua, comida, permiso), seguir instrucciones, el abecedario.' },
   { code: 'g3', label: '3.º grado', gn: "Mbo'esyry mbohapyha", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '8 años', sky: 'nanduguasu',
-    can: 'Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, lee cuentos, fábulas y leyendas, aprende las letras dobles, cuenta su día, y lee y escribe poesías, adivinanzas y descripciones.',
+    can: 'Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, aprende las letras dobles, cuenta su día, lee leyendas, y lee y escribe poesías, adivinanzas y descripciones.',
     canBy: [[[1], 'sigue instrucciones para usar las cosas de la casa y cocinar un mbejú', 'instrucciones para usar las cosas de la casa'],
-      [[2], 'lee cuentos y fábulas', 'cuentos y fábulas'],
+      [[2], 'escucha cuentos y cuenta el suyo', 'cuentos y fábulas'],
       [[3], 'aprende las letras dobles y la g̃', 'las letras dobles y la g̃'],
       [[4], 'cuenta su día', 'contar su día'],
       [[5], 'lee leyendas', 'leyendas'],
@@ -361,7 +361,7 @@ window.__tpRenamed = {
        Its units follow its planning guide: instructions for objects and appliances (week E), stories: who, where,
        when and what happened (weeks 6 and 11), the double letters and the g̃ («Digramas», «Digramas nasales»: weeks
        12 and 19), the day (weeks 4, 14 and 16), legends, then poems, riddles and descriptions (weeks 7, 17 and 22).
-       Unit 1 is written; the nights of the others are in preparation. */
+       Units 1 and 2 are written; the nights of the others are in preparation. */
     g3: { units: [
       /* «Nombre de electrodomésticos. Instrucciones de manipulaciones» (planning guide, week E, p. 64) and «Sigue
          instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos»

@@ -2,8 +2,10 @@
 // Through the site it then plays 2.º grado's unit 6 too: from 2.º grado with units 1 to 5 lit (kept on the device),
 // tonight's night, the poem's: the first game with its text card after the words, the rhyme game, the poem said with
 // its hidden word. And 3.º grado's second night: its first game, the house where the child does what Mborevi'i says
-// (every instruction carried out), the evening's talk. PART=1, 2 or 3 (with SITE=1) walks one of these three alone, so
-// that they can run at once.
+// (every instruction carried out), the evening's talk. Then two nights of its unit of tales: the monkey and the jaguar
+// told page by page with the guess before the end, and the map of who, where, when and what; the race told in turns, a
+// tale of the child's own made, told and told again, and the unit's big star. PART=1 to 5 (with SITE=1) walks one of
+// these five alone, so that they can run at once.
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
 const recall = require('./recall.js');
@@ -20,12 +22,13 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
   const visible = async (role, name) => (await p.getByRole(role, { name }).count()) > 0 && p.getByRole(role, { name }).first().isVisible();
   /* a game of pictures (Pick, its rhyme game) answered round by round, each picture in turn until the right one (a
      screenshot of the second round's first answer, when named) */
-  const pickAll = async (opts, feedback) => {
+  const DRAWN = 'button[aria-label^="Dibujo:"]';
+  const pickAll = async (opts, feedback, cards = DRAWN) => {
     for (let round = 0; round < 12 && !(await visible('link', /Seguir/)); round++) {
       /* a round answered right (the first try may have been) gives way to the next one, or to the end card, after
          «Iporãite!» or the word itself: wait for a picture that can be tapped again */
-      await p.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => /^Dibujo:/.test(x.getAttribute('aria-label') || '') && x.getAttribute('aria-disabled') !== 'true')
-        || [...document.querySelectorAll('a')].some((x) => /Seguir/.test(x.textContent)), null, { timeout: 8000 }).catch(() => {});
+      await p.waitForFunction((cards) => [...document.querySelectorAll(cards)].some((x) => x.getAttribute('aria-disabled') !== 'true')
+        || [...document.querySelectorAll('a')].some((x) => /Seguir/.test(x.textContent)), cards, { timeout: 8000 }).catch(() => {});
       const n = await opts.count();
       for (let k = 0; k < n; k++) {
         if (await visible('link', /Seguir/)) break;
@@ -162,6 +165,93 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /Seguir/);
       await wait(1800);
       await shot('27-grade3-night-done');
+    }
+    /* a night of 3.º grado's second unit, from the path with what comes before it done, kept on the device, as far as
+       its first game's end: the words from before, then the words */
+    const night = async (id, path) => {
+      await p.evaluate((id) => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g3', 'L2', C.sessions('g3').findIndex((s) => s.id === id)); st.home = 'g3'; C.store(st); }, id);
+      await p.reload({ waitUntil: 'networkidle' }); await wait(1200);
+      if (path) await shot(path);
+      await click('link', /¡Vamos!/);
+      await click('link', /^Jaha!/);
+      if (!(await recall(p))) throw new Error('the night did not open on the words from before');
+      for (let i = 0; i < 16 && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
+      await click('link', /Al juego que sigue/);
+      await click('link', /^Jaha!/);
+    };
+    /* where a tale is: its dots («Página 3 de 7», «Pregunta, después de la página 4 de 7», «Parte 2 de 3: …») */
+    const dots = () => p.evaluate(() => ([...document.querySelectorAll('#frame [role="img"][aria-label]')].map((x) => x.getAttribute('aria-label')).filter((x) => /^(Página|Pregunta|Parte|Cuento)\b/.test(x))[0] || ''));
+    const chosen = () => p.locator('#frame button[aria-pressed="true"]').count();
+    if (process.env.SITE && part(4)) {
+      await night('g3u02n2', '28-tales-path');
+      // the tale: every page heard, the guess before its end (a picture chosen, then «Upéi»), then its end card
+      const seen = [];
+      for (let i = 0; i < 24 && !(await visible('link', /Seguir/)); i++) {
+        const at = await dots();
+        if (seen[seen.length - 1] === at) throw new Error('the tale stays on «' + at + '»');
+        seen.push(at);
+        if (/^Pregunta/.test(at)) {
+          await shot('29-tale-guess');
+          await p.locator('#frame button[aria-pressed]').first().click(); await wait(900);
+          if (!(await chosen())) throw new Error('the guess took no picture');
+        } else if (seen.length === 2) await shot('30-tale-page-2');
+        /* the last page's button is «Opa!» */
+        if (await visible('link', /Opa!/)) {
+          await p.waitForFunction(() => [...document.querySelectorAll('#frame a')].some((x) => /Opa!/.test(x.textContent) && x.getAttribute('aria-disabled') !== 'true'), null, { timeout: 20000 }).catch(() => {});
+          await click('link', /Opa!/);
+        } else await upei(p);
+      }
+      if (seen.length !== 8 || seen.filter((x) => /^Pregunta/.test(x)).length !== 1) throw new Error('the tale was not seven pages and a guess: ' + seen.join(', '));
+      await wait(700);
+      await shot('31-tale-end');
+      await click('link', /Seguir/);
+      // the map: who, where, when and what of both tales, each picture in turn until the right one
+      await click('link', /^Jaha!/);
+      if (!/^Cuento 1 de 2/.test(await dots())) throw new Error('the map of questions did not open: ' + (await dots()));
+      await shot('32-tales-map');
+      const answers = '#frame button[aria-disabled][aria-label*=": "]';
+      await pickAll(p.locator(answers), '33-tales-map-answered', answers);
+      if (!(await visible('link', /Seguir/))) throw new Error('the map of questions did not end: ' + (await dots()));
+      await shot('34-tales-map-done');
+      await click('link', /Seguir/);
+      await wait(1800);
+      await shot('35-tales-night-done');
+    }
+    if (process.env.SITE && part(5)) {
+      await night('g3u02n3');
+      // the race told in turns
+      await sayAll((i, when) => (i === 1 ? (when === 'in' ? '36-race-turn' : '37-race-told') : ''));
+      await click('link', /Seguir/);
+      // a tale of the child's own: when, who, where and what (a choice goes on by itself), told in four pages, then
+      // told by the child
+      await click('link', /^Jaha!/);
+      if (!/^Parte 1 de 3/.test(await dots())) throw new Error('the making of a tale did not open: ' + (await dots()));
+      const parts = {};
+      for (let i = 0; i < 24 && !(await visible('link', /Seguir/)); i++) {
+        const at = await dots();
+        if (parts[at]) throw new Error('the making of a tale stays on «' + at + '»');
+        parts[at] = 1;
+        if (/^Parte 1/.test(at)) {
+          if (Object.keys(parts).length === 3) await shot('38-made-question');
+          await p.locator('#frame button[aria-pressed]').nth(1).click();
+          await p.waitForFunction((was) => ![...document.querySelectorAll('#frame [role="img"][aria-label]')].some((x) => x.getAttribute('aria-label') === was), at, { timeout: 9000 }).catch(() => {});
+          await wait(700);
+          continue;
+        }
+        if (/^Parte 2/.test(at) && !parts.told) { parts.told = 1; await shot('39-made-told'); }
+        if (/^Parte 3/.test(at) && !parts.mine) { parts.mine = 1; await shot('40-made-mine'); }
+        if (await visible('link', /Opa!/)) await click('link', /Opa!/); else await upei(p);
+      }
+      if (!parts.told || !parts.mine || !(await visible('link', /Seguir/))) throw new Error('the made tale was not told, or did not end: ' + Object.keys(parts).join(', '));
+      await wait(700);
+      await shot('41-made-end');
+      await click('link', /Seguir/);
+      await wait(1800);
+      await shot('42-tales-unit-path');
+      // the unit's big star: its questions about both tales
+      await click('link', /¡Vamos!/);
+      await wait(700);
+      await shot('43-tales-big-star');
     }
   } catch (e) {
     log.push('stopped: ' + String(e).split('\n')[0].slice(0, 300));
