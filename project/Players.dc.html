@@ -187,7 +187,7 @@ const of = ask && ask.mine ? ask.of : null;
 const head = !ask
 ? { lang: 'gn', title: words.gn, line: words.es, size: '32px', lineSize: '18px', w: '250px', h: '78px' }
 : { lang: 'es', size: '25px', lineSize: '15px', w: 'auto', h: '0',
-title: of ? 'El animal de quien ya juega' : 'El animal de quien empieza',
+title: of ? 'Primero, el animal de quien ya juega' : 'Ahora, el animal de quien empieza',
 line: of ? 'Está en ' + of.label + (of.stars ? ' y tiene ' + starsSaid(of.stars) : ' y todavía no tiene estrellas') + '. ¿Con qué dibujo va a encontrar su camino?'
 : '¿Con qué dibujo va a encontrar su camino?' };
 const quiet = !!app && app.voice === false;

@@ -49,6 +49,8 @@ h1 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-s
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .seg button:focus-visible, .play:focus-visible, .mark:focus-visible, .note:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
 .status-line { font-size: 13px; color: var(--muted); }
+.waiting { padding: 10px 14px; border-radius: 14px; background: var(--held-bg); color: var(--held); font-size: 14px; font-weight: 700; }
+.waiting .copy { margin: 0 0 0 4px; border-color: var(--held); color: var(--held); }
 .status-line a, .export-how a { color: var(--accent); font-weight: 800; }
 .list { display: flex; flex-direction: column; gap: 10px; }
 .row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px 14px; align-items: start; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
@@ -101,16 +103,16 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     <div class="kicker">Mborevi Rape · revisión de audio</div>
     <h1>Voces de Mborevi Rape</h1>
   </header>
-  <p class="lede">Cada palabra, frase y página de los cuentos que la app dice en guaraní, con la voz sintética MMS-TTS de Meta. Un reconocedor de voz (MMS, con su adaptador de guaraní) escuchó cada audio; debajo de cada uno está lo que entendió. Los audios que no entendió bien quedaron fuera de la app hasta que una persona los escuche.</p>
-  <p class="lede">Escuchá cada audio y marcalo: «Suena bien» o «Suena mal». Si suena mal, o si en guaraní no se dice así, escribí cómo debería ser. Con las marcas se decide qué audios entran en la app.</p>
+  <p class="lede">Cada palabra, frase y página de los cuentos que la app dice en guaraní, con una voz hecha por computadora. Otro programa, un reconocedor de voz, escuchó cada audio: debajo de cada uno está lo que entendió. Los que no entendió bien no suenan en la app hasta que una persona los escuche.</p>
+  <p class="lede">Escuchá cada audio y marcalo: «Suena bien» o «Suena mal». Las dos marcas sirven. Si suena mal, o si en guaraní no se dice así, escribí cómo debería ser. Con las marcas se decide qué audios entran en la app.</p>
 
   <div class="tally" id="tally" aria-live="polite"></div>
 
   <div class="controls">
     <div class="seg" role="group" aria-label="Qué audios mostrar" id="seg-status">
-      <button type="button" id="f-held" data-f="held" aria-pressed="true">Retenidos</button>
-      <button type="button" id="f-app" data-f="app" aria-pressed="false">En la app</button>
-      <button type="button" id="f-alt" data-f="alt" aria-pressed="false">Alternativas</button>
+      <button type="button" id="f-app" data-f="app" aria-pressed="true">En la app</button>
+      <button type="button" id="f-held" data-f="held" aria-pressed="false">Todavía no suenan</button>
+      <button type="button" id="f-alt" data-f="alt" aria-pressed="false">Otras tomas</button>
       <button type="button" id="f-all" data-f="all" aria-pressed="false">Todos</button>
       <button type="button" id="f-unmarked" data-f="unmarked" aria-pressed="false">Sin marcar</button>
     </div>
@@ -124,16 +126,17 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     </div>
   </div>
   <div class="status-line" id="store-line">Cargando los audios…</div>
+  <div class="waiting" id="waiting" hidden><span id="waiting-said"></span> <button type="button" class="copy" id="waiting-go">Escucharlos</button></div>
 
   <div class="list" id="list">
     <div class="empty">Cargando los audios…</div>
   </div>
 
-  <footer>Voz sintética: MMS-TTS guaraní de Meta AI (facebook/mms-tts-grn), licencia CC BY-NC 4.0, solo para uso no comercial. Reconocedor: MMS (facebook/mms-1b-all, adaptador de guaraní). La puntuación es la proporción de letras que el reconocedor no oyó igual: 0 es exacto.</footer>
+  <footer>Voz sintética: MMS-TTS guaraní de Meta AI (facebook/mms-tts-grn), licencia CC BY-NC 4.0, solo para uso no comercial. Reconocedor: MMS (facebook/mms-1b-all, adaptador de guaraní). El porcentaje es la parte de las letras que el reconocedor no oyó igual.</footer>
 
   <details class="export" id="export">
     <summary id="export-title">Para quien cuida la app: exportar las marcas</summary>
-    <p class="export-how" id="export-how" hidden>Copialas y mandáselas a quien te pasó esta página, o pegalas en <a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener">los avisos del proyecto en GitHub</a> (hace falta tener una cuenta).</p>
+    <p class="export-how" id="export-how" hidden>Copialas y pegalas en <a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener">los avisos del proyecto en GitHub</a>: hace falta tener una cuenta. Si no tenés, pedile a alguien que tenga una, o mandáselas a quien te pasó esta página. Es un texto para la computadora: no hace falta entenderlo.</p>
     <textarea class="export-text" id="export-text" readonly rows="2" spellcheck="false" aria-labelledby="export-title">No hay marcas.</textarea>
     <button type="button" class="copy" id="export-copy" disabled>Copiar</button>
     <span class="copy-said" id="export-said" role="status"></span>
@@ -151,19 +154,21 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     lost_puso: "no oyó el puso (')", lost_end: 'no oyó entera la última palabra del verso (la rima)', letters: 'oyó otros sonidos' };
   /* a clip is in the app, held until a listener approves it, or an alternate kept to be compared with the clips of the
      app (the alternate lines of a text, other takes of a word): an alternate is not in the app */
-  var STATUS = { app: 'En la app', held: 'Retenido', alt: 'Alternativa: no está en la app' };
+  var STATUS = { app: 'Suena en la app', held: 'Todavía no suena en la app', alt: 'Otra toma: no está en la app' };
   var clips = [];
   var marks = {};       // clip id -> {verdict, note}
   var docs = [];        // the marks as the database lists them: [{id, data: {verdict, note, grade, key, text, at}}]
   var db = null;
   var alone = false;    // no database here (known once the page has asked for it): the marks stay in this browser
   var kept = {};        // then: clip id -> the document the database would hold
-  var filt = { status: 'held', grade: 'all' };
+  /* the page opens on what the app says: that is what whoever comes from it wants to hear. A line over the list leads
+     to the clips that wait for a person */
+  var filt = { status: 'app', grade: 'all' };
   var current = null;   // the Audio playing, and its button
   var list = document.getElementById('list');
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function score(c) { return c.cer === 0 ? 'exacto' : 'diferencia ' + c.cer.toFixed(2); }
+  function score(c) { return c.cer === 0 ? 'lo oyó igual' : Math.max(1, Math.round(100 * c.cer)) + ' % distinto'; }
   /* a listener's mark comes first, said as it stands whatever the clip's status: «Suena mal» (why: marked_bad) holds a
      clip of the app, and a re-take may keep such a clip as an alternate; «Suena bien» (approved) lets a held clip in,
      or keeps a clip of the app in it, and outranks the recognizer. Then the recognizer's findings (r), as before: a
@@ -171,9 +176,9 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   function why(c) {
     var bad = (c.why || []).indexOf('marked_bad') >= 0;
     var r = (c.why || []).map(function (w) { return WHY[w]; }).filter(Boolean).join(' y ');
-    if (bad) return (c.status === 'held' ? 'Retenido porque alguien lo escuchó y lo marcó «Suena mal».' : 'Alguien lo escuchó y lo marcó «Suena mal».') + (r ? ' Además, el reconocedor ' + r + '.' : '');
+    if (bad) return (c.status === 'held' ? 'No suena en la app porque alguien lo escuchó y lo marcó «Suena mal».' : 'Alguien lo escuchó y lo marcó «Suena mal».') + (r ? ' Además, el reconocedor ' + r + '.' : '');
     if (c.approved && c.status === 'app') return r ? 'Alguien lo escuchó y lo marcó «Suena bien»; su marca vale más que el reconocedor, que ' + r + '.' : 'Alguien lo escuchó y lo marcó «Suena bien».';
-    if (c.status === 'held') return 'Retenido porque el reconocedor ' + (r || WHY.letters) + '.';
+    if (c.status === 'held') return 'Todavía no suena en la app porque el reconocedor ' + (r || WHY.letters) + '.';
     return r ? 'Escuchá con atención: el reconocedor ' + r + '.' : '';
   }
 
@@ -184,7 +189,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     var ok = 0, bad = 0;
     clips.forEach(function (c) { var m = marks[c.id]; if (m && m.verdict === 'ok') ok++; if (m && m.verdict === 'bad') bad++; });
     t.textContent = '';
-    [[clips.length, 'audios'], [count('app'), 'en la app'], [held, 'retenidos']].concat(alt ? [[alt, 'alternativas']] : []).concat([[ok, 'suenan bien'], [bad, 'suenan mal']]).forEach(function (p) {
+    [[clips.length, 'audios'], [count('app'), 'en la app'], [held, 'todavía no']].concat(alt ? [[alt, 'otras tomas']] : []).concat([[ok, 'suenan bien'], [bad, 'suenan mal']]).forEach(function (p) {
       var d = el('div'); d.appendChild(el('b', null, String(p[0]))); d.appendChild(document.createTextNode(p[1])); t.appendChild(d);
     });
   }
@@ -372,19 +377,39 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
       if (filt.status === 'unmarked') return !(marks[c.id] && marks[c.id].verdict);
       return true;
     });
+    waiting();
     list.textContent = '';
     if (!shown.length) { list.appendChild(el('div', 'empty', 'No hay audios con este filtro.')); return; }
     shown.forEach(function (c) { list.appendChild(row(c)); });
   }
 
+  /* over the list: how many clips wait for a person before the app says them, and the way to them; over those, what
+     their marks do */
+  function waiting() {
+    var n = clips.filter(function (c) { return c.status === 'held'; }).length, here = filt.status === 'held';
+    document.getElementById('waiting').hidden = !n;
+    document.getElementById('waiting-go').hidden = here;
+    document.getElementById('waiting-said').textContent = n === 1
+      ? (here ? 'Este audio todavía no suena en la app: falta que una persona lo escuche. Si suena bien, marcalo.' : 'Hay un audio que todavía no suena en la app: falta que una persona lo escuche.')
+      : (here ? 'Estos ' + n + ' audios todavía no suenan en la app: falta que una persona los escuche. Si uno suena bien, marcalo.' : 'Hay ' + n + ' audios que todavía no suenan en la app: falta que una persona los escuche.');
+  }
+
+  function choose(b, group, attr, key) {
+    group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    filt[key] = b.getAttribute(attr);
+    render();
+  }
   function wire(groupId, attr, key) {
     document.getElementById(groupId).addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      filt[key] = b.getAttribute(attr);
-      render();
+      var b = e.target.closest('button');
+      if (b) choose(b, this, attr, key);
     });
   }
+  document.getElementById('waiting-go').addEventListener('click', function () {
+    var b = document.getElementById('f-held');
+    choose(b, document.getElementById('seg-status'), 'data-f', 'status');
+    b.focus();
+  });
   wire('seg-status', 'data-f', 'status');
   wire('seg-grade', 'data-g', 'grade');
 

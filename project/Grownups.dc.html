@@ -26,7 +26,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">Para grandes</h1>
 </div>
-<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4; flex-shrink: 0">Cómo sigue Mborevi Rape la enseñanza del guaraní que organiza el MEC, y cómo va tu hija o tu hijo.</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4; flex-shrink: 0">Cómo va la niña o el niño, y qué pide la escuela en guaraní.</div>
 
 <div style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: 10px -16px 0; padding: 2px 16px 34px; display: flex; flex-direction: column; gap: 14px">
 
@@ -83,7 +83,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div ref="{{ who.askRef }}" tabindex="-1" role="group" aria-labelledby="tp-who-ask" style="margin-top: 6px; box-sizing: border-box; padding: 10px 12px 12px; border-radius: 18px; background: #FFE7A3; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 10px">
 <div id="tp-who-ask" style="font-size: 15px; font-weight: 800; color: #2A1B3D; line-height: 1.4">{{ who.ask.text }}</div>
 <div style="display: flex; gap: 10px">
-<button type="button" onClick="{{ who.ask.no }}" style="flex: 1 1 0; min-width: 0; min-height: 64px; padding: 4px 8px; border-radius: 20px; background: #FFFFFF; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; color: #2A1B3D; font-size: 16px; font-weight: 800; line-height: 1.2">No, dejar</button>
+<button type="button" onClick="{{ who.ask.no }}" style="flex: 1 1 0; min-width: 0; min-height: 64px; padding: 4px 8px; border-radius: 20px; background: #FFFFFF; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; color: #2A1B3D; font-size: 16px; font-weight: 800; line-height: 1.2">No, dejarlo como está</button>
 <button type="button" ref="{{ who.yesRef }}" onClick="{{ who.ask.yes }}" style="flex: 1 1 0; min-width: 0; min-height: 64px; padding: 4px 8px; border-radius: 20px; background: none; border: 2px solid #8A1F3C; color: #8A1F3C; font-size: 16px; font-weight: 800; line-height: 1.2">{{ who.ask.yesEs }}</button>
 </div>
 </div>
@@ -105,7 +105,7 @@ Agregar otra niña u otro niño
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFF7EC"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
 <span style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Palabras para practicar</span>
-<span style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.3">Las de lo jugado, para decirlas juntos en casa</span>
+<span style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.3">Las que ya jugó, para decirlas en casa</span>
 <sc-if value="{{ again.on }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 800; color: #6B2A00; line-height: 1.3">{{ again.n }} para repasar: <span lang="gn">{{ again.words }}</span>{{ again.more }}</span></sc-if>
 </div>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"/></svg>
@@ -113,6 +113,7 @@ Agregar otra niña u otro niño
 
 <section style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS UNIDADES</h2>
+<sc-if value="{{ hasNights }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Cada unidad tiene tres noches, de tres juegos cada una, y al final su estrella grande: preguntas de toda la unidad.</div></sc-if>
 <sc-if value="{{ canOpen }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Tocá una para abrirla, por ejemplo la que están dando en la escuela: el camino la muestra con todas sus noches abiertas.{{ stays }}</div></sc-if>
 <sc-for list="{{ units }}" as="u" hint-placeholder-count="8">
 <sc-if value="{{ u.can }}" hint-placeholder-val="{{ true }}">
@@ -208,6 +209,7 @@ Agregar otra niña u otro niño
 <span>Voz sintética: {{ voice.label }}</span>
 </div>
 </button>
+<sc-if value="{{ voice.lost }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">La voz de {{ gradeName }} todavía no está en este aparato: abrí este grado una vez con internet.</div></sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Los juegos de escuchar necesitan la voz. Sin ella, Mborevi'i muestra la palabra escrita.</div>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Las canciones y los trabalenguas: la voz sintética no canta ni lleva el ritmo; dice el texto y la app marca el ritmo con golpecitos. Lo mejor es que un grande lo diga también, con la niña o el niño.</div>
 <sc-if value="{{ voice.oral }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 800; color: #8A3F00; line-height: 1.4">{{ voice.where }} se juega de oído: con la voz apagada, un grande tiene que decir cada palabra en voz alta.</div></sc-if>
@@ -215,7 +217,7 @@ Agregar otra niña u otro niño
 <sc-if value="{{ kept.on }}" hint-placeholder-val="{{ false }}">
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO JUGADO</h2>
-<sc-if value="{{ kept.cannot }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">En este navegador no se puede guardar lo jugado: al cerrar la app, se pierde. Para que se guarde, permití los datos de los sitios en el navegador o liberá espacio en el aparato; si no, abrí la app desde el ícono de la pantalla de inicio o en otro navegador.</div></sc-if>
+<sc-if value="{{ kept.cannot }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">En este navegador no se puede guardar lo jugado: al cerrar la app, se pierde. Para que se guarde, abrila desde el ícono de la pantalla de inicio o en otro navegador, o liberá espacio en el aparato. Si sabés cambiar los ajustes del navegador, permití ahí los datos de los sitios.</div></sc-if>
 <sc-if value="{{ kept.newer }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">Lo jugado en este aparato es de una versión más nueva de la app: no se toca, y lo que se juegue ahora no se guarda. Cerrá la app y abrila otra vez con internet, para que vuelva a la versión nueva.</div></sc-if>
 <sc-if value="{{ kept.can }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Se guarda solo en este aparato, en este navegador: no se manda a ningún lado. Si se borran los datos del sitio, se borra también.</div></sc-if>
 <sc-if value="{{ kept.icon }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Abriste la app desde el ícono de la pantalla de inicio: lo jugado se guarda ahí, aparte de Safari.</div></sc-if>
@@ -226,7 +228,7 @@ Agregar otra niña u otro niño
 <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">SIN INTERNET</h2>
-<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Después de abrirla una vez con internet, la app anda sin conexión. Cada grado pide internet una vez, para su voz. La primera vez baja 1&nbsp;o&nbsp;2&nbsp;megas.</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Después de abrirla una vez con internet, la app anda sin internet. Cada grado pide internet una vez, para su voz. La primera vez baja 1&nbsp;o&nbsp;2&nbsp;megas.</div>
 </section>
 </sc-if>
 
@@ -260,10 +262,10 @@ Agregar otra niña u otro niño
 <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">La licencia CC BY-NC 4.0</a>
 <sc-if value="{{ about.hasMade }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Versión publicada el {{ about.made }}.</div></sc-if>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El guaraní de la app se armó con textos escritos y con ayuda de inteligencia artificial. Todavía no lo revisó ningún docente de guaraní.</div>
-<sc-if value="{{ about.voices }}" hint-placeholder-val="{{ false }}"><a href="voces/voces.html" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Hablás guaraní? Escuchá las voces y marcá las que suenan mal</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">Baja unos 2 megas. Las marcas quedan en este aparato: al final las copiás y las mandás.</span></a></sc-if>
+<sc-if value="{{ about.voices }}" hint-placeholder-val="{{ false }}"><a href="voces/voces.html" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Hablás guaraní? Escuchá las voces y marcá cuáles suenan bien y cuáles mal</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">Baja unos 2 megas. Las marcas quedan en este aparato: al final las copiás y las mandás.</span></a></sc-if>
 <a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">La página está en inglés y pide una cuenta.</span></a>
 <sc-if value="{{ note.on }}" hint-placeholder-val="{{ false }}">
-<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">O copiá un texto para mandárselo a quien quieras: ya dice el grado, la unidad y la versión de la app.</div>
+<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">¿No tenés cuenta? Copiá este texto y pedile a alguien que tenga una que lo ponga ahí: ya dice el grado, la unidad y la versión de la app.</div>
 <button type="button" onClick="{{ note.copy }}" style="align-self: flex-start; min-height: 64px; margin: -8px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
 <div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: #FFFFFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h11v13H9z" fill="#FFF7EC"/><path d="M15 8V3H4v13h5"/></svg>
@@ -503,7 +505,7 @@ bg: here ? '#FFF3C4' : '#FFFFFF',
 stateInk: u.lit || done || here ? '#8A3F00' : '#5C4E86',
 won: u.lit ? [0, 1, 2].filter((i) => i < got).map((i) => C.puffyD(9 + i * 18, 9.5, 7.4)).join('') : 'M0 0',
 left: u.lit && got < 3 ? [0, 1, 2].filter((i) => i >= got).map((i) => C.puffyD(9 + i * 18, 9.5, 7.4)).join('') : 'M0 0',
-aria: 'Unidad ' + u.n + (gn ? ', ' + gn : '') + ', ' + u.es + '. ' + state + '.' + (care ? ' ' + care : '') + (opens ? ' Abrir en el camino' : ''),
+aria: 'Unidad ' + u.n + (gn ? ', ' + gn : '') + ', ' + u.es + (/[.!?]$/.test(u.es) ? ' ' : '. ') + state + '.' + (care ? ' ' + care : '') + (opens ? ' Abrir en el camino' : ''),
 off: opens ? 'false' : 'true', cursor: opens ? 'pointer' : 'default', arrow: opens ? 1 : 0,
 open: () => { if (act && opens) act.openUnit(u.n); },
 words: () => { if (act && lists) act.words(u.n); },
@@ -572,9 +574,9 @@ mec: meta.mec,
 can: can.charAt(0).toLowerCase() + can.slice(1),
 written, hasWritten: !!written,
 again: { on: missed.length > 0, n: String(missed.length), words: missed.slice(0, 3).join(', '), more: missed.length > 3 ? '…' : '' },
-units, canOpen: opens && units.some((u) => u.can), canList: lists,
+units, hasNights: units.some((u) => u.can), canOpen: opens && units.some((u) => u.can), canList: lists,
 /* (an older engine forgets it when the app is closed) */
-stays: !this.props.app || app.held !== undefined ? ' Queda abierta hasta que toques «Volver al camino».' : '',
+stays: !this.props.app || app.held !== undefined ? ' Queda abierta hasta que esté toda jugada, o hasta que toques «Volver al camino» en su tarjeta.' : '',
 who: this.who(app, act, cannot, newer),
 gradeName: meta.label,
 skills, hasSkills: !!skills.length, off, hasOff: !!off, track, speech,
@@ -587,6 +589,8 @@ bg: voiceOn ? '#FFD34E' : '#FFFFFF',
 wave: voiceOn ? 'M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12' : 'M16 9l5 6M21 9l-5 6',
 oral: gradeOral || unitOral,
 where: gradeOral ? 'En este grado' : 'En esta unidad',
+/* on the site, the voice file of the grade in play failed (the path's card says it with the same words) */
+lost: !!window.__tpSite && !!C.lost && C.lost(app),
 toggle: () => { if (act) act.save({ voice: !voiceOn }); }
 },
 kept: { on: site, cannot: site && cannot, newer: site && newer, can: site && !cannot && !newer, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false, android: site && !cannot && !newer && android },

@@ -53,7 +53,7 @@ const WORDS = { lost_nasal: 'no oyó el sonido nasal (~)', lost_first: 'oyó otr
   lost_puso: "no oyó el puso (')", lost_end: 'no oyó entera la última palabra del verso (la rima)', letters: 'oyó otros sonidos' };
 const BAD = 'marked_bad';
 const OK_MARK = 'Alguien lo escuchó y lo marcó «Suena bien».';
-const BAD_HELD = 'Retenido porque alguien lo escuchó y lo marcó «Suena mal».';
+const BAD_HELD = 'No suena en la app porque alguien lo escuchó y lo marcó «Suena mal».';
 const BAD_SHOWN = 'Alguien lo escuchó y lo marcó «Suena mal».';
 const at = '2026-12-03T15:57:18.549Z';
 /* [what the case is, the clip's status, approved, its why, the line the page must show] */
@@ -72,12 +72,12 @@ const CASES = [
     BAD_SHOWN + ' Además, el reconocedor no oyó entera la última palabra del verso (la rima).'],
   ['marked «Suena mal», in the app, no findings', 'app', undefined, [BAD], BAD_SHOWN],
   ['marked «Suena mal», in the app, a finding', 'app', undefined, [BAD, 'lost_nasal'], BAD_SHOWN + ' Además, el reconocedor no oyó el sonido nasal (~).'],
-  ['held, a finding', 'held', undefined, ['lost_nasal'], 'Retenido porque el reconocedor no oyó el sonido nasal (~).'],
+  ['held, a finding', 'held', undefined, ['lost_nasal'], 'Todavía no suena en la app porque el reconocedor no oyó el sonido nasal (~).'],
   ['held, two findings', 'held', undefined, ['lost_nasal', 'lost_first'],
-    'Retenido porque el reconocedor no oyó el sonido nasal (~) y oyó otro sonido al comienzo de una palabra.'],
-  ['held, no findings', 'held', undefined, [], 'Retenido porque el reconocedor oyó otros sonidos.'],
-  ['held, no why at all', 'held', undefined, undefined, 'Retenido porque el reconocedor oyó otros sonidos.'],
-  ['approved but held (its mark does not let it in by itself)', 'held', at, ['lost_puso'], "Retenido porque el reconocedor no oyó el puso (')."],
+    'Todavía no suena en la app porque el reconocedor no oyó el sonido nasal (~) y oyó otro sonido al comienzo de una palabra.'],
+  ['held, no findings', 'held', undefined, [], 'Todavía no suena en la app porque el reconocedor oyó otros sonidos.'],
+  ['held, no why at all', 'held', undefined, undefined, 'Todavía no suena en la app porque el reconocedor oyó otros sonidos.'],
+  ['approved but held (its mark does not let it in by itself)', 'held', at, ['lost_puso'], "Todavía no suena en la app porque el reconocedor no oyó el puso (')."],
   ['in the app, a finding', 'app', undefined, ['lost_first'], 'Escuchá con atención: el reconocedor oyó otro sonido al comienzo de una palabra.'],
   ['an alternate, findings', 'alt', undefined, ['lost_first', 'letters'],
     'Escuchá con atención: el reconocedor oyó otro sonido al comienzo de una palabra y oyó otros sonidos.'],
@@ -116,8 +116,25 @@ if (why) clips.forEach((c) => {
   try { t = why(c); } catch (e) { problems.push(c.key + ' (' + c.id + '): why() throws ' + e.message); return; }
   if (t) lines++;
   if (/undefined|null|NaN/.test(t)) problems.push(c.key + ' (' + c.id + '): «' + t + '»');
-  if (c.status === 'held' && !/^Retenido porque /.test(t)) problems.push(c.key + ' (' + c.id + ') is held, and its line does not say why: «' + t + '»');
+  if (c.status === 'held' && !/^(Todavía no|No) suena en la app porque /.test(t)) problems.push(c.key + ' (' + c.id + ') is held, and its line does not say why: «' + t + '»');
 });
+
+/* The page opens on what the app says: its filter pressed at first is the one the list is made with. The clips that wait
+   for a person are a tap away, in a line over the list (tools/render/site-checks.js, part 64, taps it). Each filter of
+   the clips' status, and each status's label, is said without the tools' own words */
+{
+  const seg = (/<div class="seg"[^>]*\bid="seg-status">([\s\S]*?)<\/div>/.exec(page) || [])[1] || '';
+  const buttons = [...seg.matchAll(/<button type="button" id="f-([a-z]+)" data-f="([a-z]+)" aria-pressed="(true|false)">([^<]*)<\/button>/g)].map((m) => ({ id: m[1], f: m[2], on: m[3] === 'true', text: m[4] }));
+  const first = (/var filt = \{ status: '([a-z]+)', grade: 'all' \};/.exec(page) || [])[1];
+  if (first !== 'app' || buttons.filter((b) => b.on).map((b) => b.f).join() !== 'app') problems.push('the page opens on «' + first + '», with ' + buttons.filter((b) => b.on).map((b) => b.f).join() + ' pressed, not on what the app says');
+  if (buttons.map((b) => b.f).join() !== 'app,held,alt,all,unmarked' || buttons.some((b) => b.id !== b.f)) problems.push('the filters are ' + buttons.map((b) => b.f).join());
+  let STATUS = {};
+  try { STATUS = vm.runInNewContext(decl('var STATUS = {') + ';\nSTATUS', {}); } catch (e) { problems.push('voces.html has no «var STATUS = {…}» that runs on its own: ' + e.message); }
+  const said = buttons.map((b) => b.text).concat(Object.values(STATUS));
+  said.filter((t) => /reten|alternativ|status|held/i.test(t)).forEach((t) => problems.push('a label of the page says «' + t + '»'));
+  if (!STATUS.app || !STATUS.held || !STATUS.alt) problems.push('a status has no label: ' + JSON.stringify(STATUS));
+  if (!/<div class="waiting" id="waiting" hidden>/.test(page) || !decl('function waiting() {')) problems.push('voces.html has no line on the clips that wait for a person');
+}
 
 /* the grade of each clip of the page: its name in the clip's last label (GRADES), and a button of its own in the
    filter of grades, in the lessons' order after «Todos los grados». A grade written since the page was made would

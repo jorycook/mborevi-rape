@@ -113,7 +113,7 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | Where | Source |
 | --- | --- |
 | Grownups, «Más guaraní» note, and Home's line: «Lee y escribe en guaraní desde 1.º grado.» | Programa p. 28 |
-| Grownups, «Más castellano» note: «en 1.º grado el guaraní es sobre todo oral» and «Para pasar de grado, leer y escribir cuentan desde 2.º.» («En la app, escribir se empieza en 1.º, con las vocales, y leer, en 2.º.» says what the app does, and so does Home's line: «En 1.º grado escucha, habla y escribe las vocales. Lee desde 2.º.») | Programa pp. 30, 49; Priorización p. 26 and item 17 (p. 28) |
+| Grownups, «Más castellano» note: «en 1.º grado el guaraní es sobre todo oral» and «Para pasar de grado, leer y escribir cuentan desde 2.º.» («En la app, escribir se empieza en 1.º, con las vocales, y leer, en 2.º.» says what the app does, and so does Home's line: «En 1.º grado escucha y habla, y empieza a escribir las vocales. Lee desde 2.º.») | Programa pp. 30, 49; Priorización p. 26 and item 17 (p. 28) |
 | Grownups, «Las dos por igual» note, and Home's line: «Escucha, habla, lee y escribe desde 1.º grado.» | Programa p. 31 |
 | Grownups, «Se parece a la Propuesta A» (B, C), «uno de los tres modelos bilingües del MEC» | Programa p. 28 (the three models; each school, even each grade, picks its own) |
 | Grownups, the law note (from 1.º grado on) | Ley 1264/98, art. 31 |
@@ -350,8 +350,8 @@ truth; usage, with a search for published uses), a settle step and a re-check. O
 - «Las mayúsculas» (week 20) has no night yet.
 - The tip of «Palabras para practicar» on the nasal mark says «La tilde nasal (~)…», while the unit's rule, the letter
   game and the grown-ups' screen call ~ the «marca nasal» and keep «tilde» for ´ (the MEC's «la tilde y la marca de
-  nasalidad»). Its record in `docs/strings6-check.json` rests on a letter-game rule that said «la tilde (~)», which now
-  says «la marca nasal (~)». The tip is a checked string: it stays as it is until the team decides.
+  nasalidad»). Which of the two names a family should read is for a teacher to say. (The rest of the tip was rewritten
+  when the welcome got its g̃ back: the mark is of a vowel or of the g̃; `docs/greetings-check.json`, «tips».)
 
 ## Added: instructions and places in 2.º grado
 

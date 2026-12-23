@@ -10,6 +10,7 @@
    - A string settled otherwise than merged is in «changed» (or «after») with a reason, and each verdict that is not
      «ok» gives its better text or is a doubt; each string of «final» rests on a sentence, and is NFC with the ASCII
      puso.
+   - «tips», each the text of the line it says on its board.
    - «voice»: each clip is the recorded one, on the listening page as recorded, and made as its words say
      (tests/records.js); every greeting the app says aloud has its clip there, or in an earlier record, or is held.
    Fails (exit code 1) on any. Usage: node tests/test-greetings.js */
@@ -57,6 +58,14 @@ for (const f of record.final) {
   const now = AT[f.id]();
   if (!now || now.gn !== f.gn || (now.es !== undefined && now.es !== f.es)) { bad(f.id + ' (' + f.where + '): the app has «' + (now && now.gn) + ' · ' + (now && now.es) + '», settled «' + f.gn + ' · ' + f.es + '»'); continue; }
   if (now.who && f.where.indexOf(now.who === 'mborevi' ? "said by Mborevi'i" : 'said by the child') < 0) bad(f.id + ' is said by ' + now.who + ', and the record says «' + f.where + '»');
+}
+/* a line on how the letters are said, as its board has it (its words marked as Guarani) */
+const plain = (b) => boards[b].replace(/<span lang="gn">([^<]*)<\/span>/g, '$1');
+if (!(record.tips || []).length) bad('the record has no «tips»');
+for (const t of record.tips || []) {
+  const b = (/\(([A-Za-z]+\.dc\.html)\)/.exec(t.where) || [])[1];
+  if (!b || !boards[b] || plain(b).split('>' + t.es + '<').length !== 2) bad(t.id + ': «' + t.es + '» is not on ' + b);
+  if (!t.why || !(t.rests || []).length || !t.from) bad(t.id + ' gives no reason, what it was or what it rests on');
 }
 ['pre', 'g1'].forEach((g) => { const n = night(g, 1, 3).say.length, has = record.final.filter((f) => f.id.indexOf('B.' + g + '.') === 0).length; if (n !== has) bad(g + '\'s talk has ' + n + ' lines, the record ' + has); });
 if (C.VOICE.recall !== C.RECALL.gn) bad('the voice does not say the title of the words that come back');

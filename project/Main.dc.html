@@ -720,7 +720,7 @@ card.home = opened
    on a line that says so to the grown-ups, until the file comes. It takes the kicker's place, and the line above gives
    way to it (its button says where it leads), so that the card still leaves the Moon in sight */
 const silent = !!window.__tpSite && !!C.lost && C.lost(app);
-card.silent = { on: silent, off: !silent, line: silent ? 'La voz de ' + meta.label + ' todavía no está en este teléfono: abrí este grado una vez con internet.' : '' };
+card.silent = { on: silent, off: !silent, line: silent ? 'La voz de ' + meta.label + ' todavía no está en este aparato: abrí este grado una vez con internet.' : '' };
 if (silent) card.home.on = false;
 card.gap = silent || card.home.on ? '6px' : '10px';
 /* the grown-ups' gate: held, a handle's ring fills; a short tap says to hold it, and a click that nothing holds says to

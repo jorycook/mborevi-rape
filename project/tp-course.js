@@ -778,22 +778,23 @@
       return !oral || C.voiced(w);
     });
   };
-  /* A night's three games: meet the words, then two that change with the night's place in its unit (k), so that no
-     two nights in a row are alike and every track trains the four abilities (L1 speaks on the nights with dialogues).
-     A listening game (pick, place, yesno; catch by ear) needs two words that can be heard (else pairs, or read on
-     readers' nights); build needs two words to build (else pairs); the alphabet game by ear needs two words of its
-     question that can be heard (else pick, or pairs with fewer than two heard); the order game puts the night's story
-     or tale in order, so a night with neither plays pairs instead; a tale, the questions on tales and a story of one's
-     own need theirs in the lesson (n.tale, n.make); the rhyme game names its cards aloud on every track, so it
-     needs two rhyming pairs whose words can both be heard (else Pick, with two words heard, or the pairs by ear, or the
-     read game); the tongue twister and the song by ear need every line of their text heard, since a child who does not
-     read yet follows the voice (else the night's lines are said in Say); the instruction games need what they are made
-     of, three things with a use (use), the two cards of two things that turn on and off (house), three steps (steps)
-     or two sentences of three words or more (sentence), and otherwise the night plays Pick, its pairs or its words to
-     build; the second and third are never the same. had, the night's record: a game already played there (under an
-     earlier rotation, or on another track) keeps a place, so that a night half played is finished with one more game
-     and never asks again for one already played. It takes the order game's place first: a story night half played
-     before the order game came keeps its story. */
+  /* A night's three games: meet the words, then two that change with the night's place in its unit (k), so that most
+     nights differ from the one before (the nights of a unit made round one game keep it: the vowels, «Pundie»,
+     «Moõpa?») and every track trains the four abilities (L1 speaks on the nights with dialogues). A listening game
+     (pick, place, yesno; catch by ear) needs two words that can be heard (else pairs, or read on readers' nights);
+     build needs two words to build (else pairs); the alphabet game by ear needs two words of its question that can be
+     heard (else pick, or pairs with fewer than two heard); the order game puts the night's story or tale in order, so a
+     night with neither plays pairs instead; a tale, the questions on tales and a story of one's own need theirs in the
+     lesson (n.tale, n.make); the rhyme game names its cards aloud on every track, so it needs two rhyming pairs whose
+     words can both be heard (else Pick, with two words heard, or the pairs by ear, or the read game); the tongue
+     twister and the song by ear need every line of their text heard, since a child who does not read yet follows the
+     voice (else the night's lines are said in Say); the instruction games need what they are made of, three things with
+     a use (use), the two cards of two things that turn on and off (house), three steps (steps) or two sentences of
+     three words or more (sentence), and otherwise the night plays Pick, its pairs or its words to build; the second and
+     third are never the same. had, the night's record: a game already played there (under an earlier rotation, or on
+     another track) keeps a place, so that a night half played is finished with one more game and never asks again for
+     one already played. It takes the order game's place first: a story night half played before the order game came
+     keeps its story. */
   C.gamesFor = function (s, track, had) {
     if (!s || s.kind !== 'night') return [];
     var n = s.data || {};

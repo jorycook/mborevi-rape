@@ -73,7 +73,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-for>
 </div>
 
-<div style="position: relative; margin-top: 8px; box-sizing: border-box; padding: 10px 14px 12px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0">
+<div ref="{{ cardRef }}" style="position: relative; margin-top: 8px; box-sizing: border-box; padding: 10px 14px 12px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0">
 <div style="display: flex; align-items: center; gap: 10px">
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
 <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ sel.kicker }}<span lang="gn">{{ sel.kickerGn }}</span></div>
@@ -102,7 +102,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    Básica. A grade with its nights written shows on a cream card; one still being written, on a dashed one (it can be
    picked: its path says so and offers a written grade meanwhile). The card of the grade picked says what the app does
    there and, for a grade not all written, which units can be played yet (from its units' nights, so it changes by
-   itself as they are written) and what is coming. On the first start no grade is picked, and «Jaha!» waits for one. The
+   itself as they are written) and what is coming. The list scrolls where the phone is short, and the card, its last
+   thing, comes into view as a grade is picked. On the first start no grade is picked, and «Jaha!» waits for one. The
    grade chosen here is the child's own. Opened from the grown-ups'
    screen («Cambiar de grado»), the child's own grade is the one picked (not one played meanwhile), its back button and
    «Jaha!» go back there, and the line under the title says that what was played in each grade stays. For one of several
@@ -118,6 +119,20 @@ class Component extends DCLogic {
 constructor(props) {
 super(props);
 this.state = { pick: null };
+this.cardRef = (el) => { this.card = el; };
+}
+/* a grade picked. What is under the finger may move as its card comes into view: the second tap of a double tap picks
+   no other (act.tap; an engine from before it leaves that to the finger) */
+pick(code) {
+const act = this.props.act;
+if (act && act.tap && !act.tap()) return;
+this.show = true;
+this.setState({ pick: code });
+}
+componentDidUpdate() {
+if (!this.show || !this.card) return;
+this.show = false;
+try { this.card.scrollIntoView({ block: 'nearest' }); } catch (e) {}
 }
 renderVals() {
 const C = window.tpCourse;
@@ -145,7 +160,7 @@ shadow: on ? '0 4px 0 #3B2418' : 'none',
 ink: on || written ? '#2A1B3D' : '#E4DDFF',
 pressed: on ? 'true' : 'false',
 aria: g.label + ', ' + g.age + ', ' + fig.gn + (written ? '' : ', en preparación'),
-pick: () => this.setState({ pick: g.code })
+pick: () => this.pick(g.code)
 };
 });
 const groups = CYCLES.map((c) => Object.assign({}, c, { items: items.filter((it) => it.cycle === c.key) }));
@@ -169,7 +184,7 @@ return {
 /* no star on the title and the lines under it, nor on the labels of the cycles: a dot by a letter would read as one
    more mark */
 field: C.starfield('grade', 390, 40, 760, 46, [[16, 46, 374, 156], [16, 159, 200, 179], [16, 249, 200, 269], [16, 339, 200, 359], [16, 429, 200, 449]]),
-groups, sel,
+groups, sel, cardRef: this.cardRef,
 nextOff: m ? 'false' : 'true',
 nextBg: m ? '#FFD34E' : '#CFC6FF',
 nextShadow: m ? '0 5px 0 #3B2418' : 'none',
@@ -178,7 +193,7 @@ note: fromGrownups ? 'Lo jugado en cada grado queda guardado.' : 'Cada grado es 
 back: fromGrownups
 ? { href: 'Grownups.dc.html', aria: 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } } }
 : app && app.from === 'Players'
-? { href: 'Players.dc.html', aria: 'Volver a quién juega', go: (e) => { if (act) { e.preventDefault(); act.go('Players'); } } }
+? { href: 'Players.dc.html', aria: 'Volver a «¿Quién va a jugar?»', go: (e) => { if (act) { e.preventDefault(); act.go('Players'); } } }
 : { href: 'Welcome.dc.html', aria: 'Volver', go: (e) => { if (act) { e.preventDefault(); act.go('Welcome'); } } },
 next: (e) => { if (act || !m) e.preventDefault(); if (act && m) act.startGrade(m.code); }
 };

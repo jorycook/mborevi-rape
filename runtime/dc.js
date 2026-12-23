@@ -370,8 +370,8 @@
      which says so and offers to start again: the board is drawn anew from what is already loaded (no request, so it
      works offline too), and the site keeps the child's progress, so starting again goes back to the path. When the
      board fails again while it is being drawn anew, before anyone could tap anything, what the page keeps may be what
-     breaks it: then, if the page can set it aside (DC.configure({ startOver })), a second button offers to start from
-     scratch. A board inside another is not guarded on its own: a screen with a hole in it would leave a child with no
+     breaks it: then, if the page can set it aside (DC.configure({ startOver })), a second button offers to open it
+     without that. A board inside another is not guarded on its own: a screen with a hole in it would leave a child with no
      way on. */
   var guards = []; /* the guards on the page, the last one drawn at the end */
   function button(text, main, onClick, off) {
@@ -402,9 +402,9 @@
           font: '700 17px/1.45 system-ui, sans-serif' } },
         h('p', { style: { margin: 0 } }, 'Algo no salió bien.'),
         offer ? h('p', { style: { margin: '12px 0 0', fontWeight: 600 } },
-          'Volvió a pasar. Podés empezar de cero: lo jugado se guarda aparte, y vuelve cuando se actualice la app.') : null,
-        button('Volver a empezar', true, function () { self.restart(false); }),
-        offer ? button('Empezar de cero', false, function () { self.restart(true); }) : null);
+          'Volvió a pasar. Podés abrirla sin lo jugado: queda guardado aparte, y vuelve cuando se actualice la app.') : null,
+        button('Abrir otra vez', true, function () { self.restart(false); }),
+        offer ? button('Abrir sin lo jugado', false, function () { self.restart(true); }) : null);
     }
   }
 
@@ -646,7 +646,7 @@
         if (had(url)) return p.whole ? h('div', { ref: this.box }, h(boards[url].Component, p.props)) : h(boards[url].Component, p.props);
         if (!p.whole) return null;
         return h('div', { ref: this.box, style: { padding: '120px 28px', textAlign: 'center', color: '#FFF7EC', font: '700 17px/1.45 system-ui, sans-serif' } },
-          h('h1', { tabIndex: -1, style: { margin: 0, font: 'inherit', fontSize: '20px', outline: 'none' } }, 'Esta pantalla todavía no llegó a este teléfono.'),
+          h('h1', { tabIndex: -1, style: { margin: 0, font: 'inherit', fontSize: '20px', outline: 'none' } }, 'Esta pantalla todavía no llegó a este aparato.'),
           h('p', { style: { margin: '12px 0 0', fontWeight: 600 } }, 'Hace falta internet una vez para bajarla. Lo demás de la app anda igual.'),
           button(this.state.asking ? 'Buscando…' : 'Probar de nuevo', true, function () { self.ask(); }, this.state.asking),
           button('Volver', false, function () { var g = guards[guards.length - 1]; if (g) g.restart(false); }));

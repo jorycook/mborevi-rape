@@ -207,12 +207,12 @@ const cards = (pg) => pg.board('Players').kids.map((k) => k.aria + (k.start ? ' 
   check('with one child «QUIÉN JUEGA» says why, and offers to add', who.on && who.canAdd && !who.hasNo && who.rows.length === 0 && /cada quien puede tener su propio camino/.test(who.note), who.note);
   who.add();
   let b = pg.board('Players');
-  check('first, which animal is the one of the child who plays: whose path it is, by its grade and stars', asks(pg) === 'mine 9' && b.head.title === 'El animal de quien ya juega'
+  check('first, which animal is the one of the child who plays: whose path it is, by its grade and stars', asks(pg) === 'mine 9' && b.head.title === 'Primero, el animal de quien ya juega'
     && b.head.line.indexOf('Está en 1.º grado y tiene 6 estrellas. ') === 0 && b.animals.list.length === 9 && b.kids.length === 0, asks(pg) + ' «' + b.head.line + '»');
   check('…Back from it goes to the grown-ups\' screen', pg.C.depth(pg.st()) === 2 && pg.C.up(pg.st()) === 'Grownups' && b.back.aria === 'Volver a Para grandes', b.back.aria);
   b.animals.list.filter((a) => a.aria === 'El gato')[0].pick();
   b = pg.board('Players');
-  check('then the new child\'s: the one taken is not offered', asks(pg) === 'new 8' && b.head.title === 'El animal de quien empieza' && !b.animals.list.some((a) => a.aria === 'El gato'), asks(pg));
+  check('then the new child\'s: the one taken is not offered', asks(pg) === 'new 8' && b.head.title === 'Ahora, el animal de quien empieza' && !b.animals.list.some((a) => a.aria === 'El gato'), asks(pg));
   check('…Back goes one animal back', pg.C.depth(pg.st()) === 3 && b.back.aria === 'Volver al animal de quien ya juega', b.back.aria);
   pg.act.back();
   check('…and then to the grown-ups\' screen', asks(pg) === 'mine 9', asks(pg));
@@ -1256,7 +1256,7 @@ if (had) {
   w = who();
   check('«Quitar» asks once more, and says what is lost', w.rows[0].asked && w.ask.text === '¿Quitar el camino del perro? Se borra todo lo que jugó (1.º grado, 9 estrellas) y no se puede recuperar.' && w.ask.yesEs === 'Sí, quitar' && ph.text() === text, w.ask.text);
   w.ask.no();
-  check('…«No, dejar» changes nothing', !who().rows.some((r) => r.asked) && ph.text() === text && ph.list().split(',').length === 3, ph.list());
+  check('…«No, dejarlo como está» changes nothing', !who().rows.some((r) => r.asked) && ph.text() === text && ph.list().split(',').length === 3, ph.list());
   who().rows[1].zero({});
   w = who();
   check('«Empezar de cero» asks too', w.ask.text === '¿Empezar de cero el camino del pájaro? Se borra todo lo que jugó (Preescolar, 6 estrellas) y no se puede recuperar.' && w.ask.yesEs === 'Sí, empezar de cero', w.ask.text);

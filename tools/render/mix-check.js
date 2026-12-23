@@ -145,7 +145,7 @@ const DRAWN = `(() => {
   return [...out];
 })()`;
 /* a screen whose board has not come to the phone */
-const GONE = /Esta pantalla todavía no llegó a este teléfono/;
+const GONE = /Esta pantalla todavía no llegó a este (aparato|teléfono)/;
 
 /* the child's progress for each step of the walk, written by the new version's engine (each a page load with ?seed=n,
    which an init script puts on the device before the app starts) */

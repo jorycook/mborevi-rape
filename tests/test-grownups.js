@@ -392,10 +392,27 @@ check('a grade with its last star lit early was played', early > 0, early);
   }
 }
 
+/* the grades: a tap picks one, and its card, which on a short phone is under the big button, comes into view then
+   (tools/render/site-checks.js, part 76, measures it). The second tap of a double tap, which may land on another grade as
+   the list moves, picks nothing; an engine from before act.tap leaves it to the finger */
+{
+  let free = true, seen = 0;
+  const grades = (v) => [].concat(...v.groups.map((y) => y.items)), on = (x) => grades(x.renderVals()).filter((i) => i.pressed === 'true').map((i) => i.code).join();
+  const board = (act) => { const b = new Board.Grade({ app: C.view(C.fresh()), act }); b.setState = (p) => { Object.assign(b.state, p); b.componentDidUpdate(); }; b.renderVals().cardRef({ scrollIntoView: (o) => { if (o && o.block === 'nearest') seen++; } }); return b; };
+  const b = board({ tap: () => free }), tap = (x, g) => grades(x.renderVals()).find((i) => i.code === g).pick();
+  check('no grade is picked on the first start', on(b) === '' && seen === 0, on(b));
+  tap(b, 'g1');
+  check('a tap picks one, and its card comes into view', on(b) === 'g1' && seen === 1, on(b) + ' ' + seen);
+  free = false; tap(b, 'g4');
+  check('…the second tap of a double tap picks no other', on(b) === 'g1' && seen === 1, on(b) + ' ' + seen);
+  const old = board({}); tap(old, 'g4');
+  check('…and beside an engine without act.tap a tap still picks', on(old) === 'g4', on(old));
+}
+
 /* its screen, in every grade: one line for each choice, the abilities the games of the grade train lit, the others not;
    from Preescolar's «Para grandes», 1.º grado's */
 {
-  const TEXT = { L1: 'Lee y escribe en guaraní desde 1.º grado.', L2: 'En 1.º grado escucha, habla y escribe las vocales. Lee desde 2.º.', BI: 'Escucha, habla, lee y escribe desde 1.º grado.' };
+  const TEXT = { L1: 'Lee y escribe en guaraní desde 1.º grado.', L2: 'En 1.º grado escucha y habla, y empieza a escribir las vocales. Lee desde 2.º.', BI: 'Escucha, habla, lee y escribe desde 1.º grado.' };
   for (const g of C.ORDER().filter((x) => x === 'pre' || written(x).length)) {
     const at = g === 'pre' ? 'g1' : g, a = appOf({ grade: g, home: g, track: 'L2' });
     a.act.go('Grownups'); a.act.go('Home', 'Grownups');
@@ -492,15 +509,32 @@ check('3.º grado\'s unit 1 says who is there for its scissors and its fire, uni
   check('…nor is there one to see its words', !old.canList && within('Grownups', 'Ver sus palabras').join() === 'u.can,canList', within('Grownups', 'Ver sus palabras'));
   check('…and beside this one each written unit is', now2.canOpen && now2.units.every((u) => u.off === 'false' && u.arrow === 1 && (!u.can || /Abrir en el camino$/.test(u.aria))), now2.units[0].aria);
 }
-/* a unit opened stays open until it is put away: the list says so, and which one is */
+/* what a night and a big star are is said over the units, where the grade has some written: three nights of three games
+   in every unit, on every track, and then the big star */
+{
+  for (const g of C.ORDER()) {
+    const v = new Board.Grownups({ app: C.view(Object.assign(C.fresh(), { grade: g, home: g })), act: {} }).renderVals();
+    check(g + ': what a unit is made of is said where one is written', v.hasNights === written(g).length > 0, v.hasNights);
+    for (const n of written(g)) {
+      const mine = nightsOf(g, n), nights = mine.filter((s) => s.kind === 'night');
+      check(g + ' unit ' + n + ': three nights of three games, then its big star', nights.length === 3 && mine.length === 4 && mine[3].kind === 'check' && TRACKS.every((t) => nights.every((s) => C.gamesFor(s, t, {}).length === 3)), mine.map((s) => s.id));
+    }
+  }
+  check('…in those words', within('Grownups', 'Cada unidad tiene tres noches, de tres juegos cada una, y al final su estrella grande: preguntas de toda la unidad.').join() === 'hasNights');
+}
+/* a unit opened stays open until it is put away, or all played: the list says so, and which one is */
 {
   const a = appOf(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' }));
   const open = () => { const v = a.board('Grownups'); return { stays: v.stays, on: v.units.filter((u) => /^Abierta en el camino\. /.test(u.state) && u.aria.indexOf(u.state) > 0).map((u) => u.n).join() }; };
-  check('the units say that one opened stays open', open().stays === ' Queda abierta hasta que toques «Volver al camino».' && open().on === '', open());
+  check('the units say that one opened stays open, until when', open().stays === ' Queda abierta hasta que esté toda jugada, o hasta que toques «Volver al camino» en su tarjeta.' && open().on === '', open());
   a.act.openUnit(5);
   check('…and the one that is, is marked', open().on === '5', open());
   a.act.view(null);
   check('…until it is put away', open().on === '', open());
+  /* …or all played: one that already is shows its nights, but is not kept open */
+  a.act.openUnit(1);
+  check('…and one all played is not one that stays', open().on === '' && a.state.view === 1 && C.openedStep(a.state, 'g1') === null, open());
+  a.act.view(null);
   const app = C.view(a.state);
   delete app.held; // an engine that does not keep it
   check('beside an engine that forgets it, nothing is promised', new Board.Grownups({ app, act: a.act }).renderVals().stays === '');

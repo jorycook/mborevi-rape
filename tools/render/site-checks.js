@@ -429,7 +429,7 @@ function visits(site) {
     await clickName(p, 'link', /¡Vamos!/);
     await clickName(p, 'link', /^Jaha!/);
     const t = await screenText(p);
-    const restart = p.getByRole('button', { name: 'Volver a empezar' });
+    const restart = p.getByRole('button', { name: 'Abrir otra vez' });
     check('a board that throws: «Algo no salió bien.» and a way out', /Algo no salió bien/.test(t) && (await restart.count()) === 1, t);
     await p.unroute('**/project/Meet.dc.html*');
     if (await restart.count()) { await restart.click(); await p.waitForLoadState('networkidle'); await p.waitForTimeout(900); }
@@ -691,8 +691,8 @@ function visits(site) {
     await ctx.close();
   }
 
-  // 17. «Volver a empezar» draws the app again from what is loaded (offline too); Back after a failure leaves at once;
-  //     a failure again while drawing anew offers to start from scratch, which sets what is kept aside (25 has more)
+  // 17. «Abrir otra vez» draws the app again from what is loaded (offline too); Back after a failure leaves at once;
+  //     a failure again while drawing anew offers to open it without what was played, which is set aside (25 has more)
   if (want(17)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Meet.dc.html*', breaking('window.__boom'));
@@ -703,11 +703,11 @@ function visits(site) {
     await p.evaluate(() => { window.__boom = true; });
     await clickName(p, 'link', /^Jaha!/);
     const url = p.url();
-    await clickName(p, 'button', /Volver a empezar/);
+    await clickName(p, 'button', /Abrir otra vez/);
     const t = await screenText(p);
-    check('offline, «Volver a empezar» brings the path back without the network', p.url() === url && /^1\.º grado/.test(t), p.url() + ' | ' + t);
+    check('offline, «Abrir otra vez» brings the path back without the network', p.url() === url && /^1\.º grado/.test(t), p.url() + ' | ' + t);
     await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Jaha!/);
-    check('a game that fails once more: no offer to wipe the progress (it was not the redraw that failed)', (await p.getByRole('button', { name: 'Empezar de cero' }).count()) === 0, await screenText(p));
+    check('a game that fails once more: no offer to wipe the progress (it was not the redraw that failed)', (await p.getByRole('button', { name: 'Abrir sin lo jugado' }).count()) === 0, await screenText(p));
     await ctx.setOffline(false);
     await p.goBack(); await p.waitForTimeout(900);
     check('Back on «Algo no salió bien» leaves at once', p.url() === 'about:blank', p.url());
@@ -720,14 +720,14 @@ function visits(site) {
     await p.evaluate(() => localStorage.setItem('zz-break-main', '1'));
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const first = await p.getByRole('button').allInnerTexts();
-    await clickName(p, 'button', /Volver a empezar/);
+    await clickName(p, 'button', /Abrir otra vez/);
     const again = await p.getByRole('button').allInnerTexts();
-    check('the path breaks on what is kept: after one try, «Empezar de cero» is offered', first.join('|') === 'Volver a empezar' && again.includes('Empezar de cero'), first.join('|') + ' then ' + again.join('|'));
+    check('the path breaks on what is kept: after one try, «Abrir sin lo jugado» is offered', first.join('|') === 'Abrir otra vez' && again.includes('Abrir sin lo jugado'), first.join('|') + ' then ' + again.join('|'));
     const said = await screenText(p);
-    await clickName(p, 'button', /Empezar de cero/);
+    await clickName(p, 'button', /Abrir sin lo jugado/);
     const k = await kept(p), aside = await kept(p, KEY + '-aside');
-    check('the offer says the progress is set aside, not erased', /se guarda aparte/.test(said), said);
-    check('«Empezar de cero» opens on the Moon, with the progress set aside', /Epáy/.test(await screenText(p)) && k && !k.grade && !keptGames(k).length && k.wipes === 1 && aside && aside.grade === 'g1', await screenText(p) + ' | kept ' + JSON.stringify(k) + ' | aside ' + JSON.stringify(aside).slice(0, 100));
+    check('the offer says the progress is set aside, not erased', /queda guardado aparte/.test(said), said);
+    check('«Abrir sin lo jugado» opens on the Moon, with the progress set aside', /Epáy/.test(await screenText(p)) && k && !k.grade && !keptGames(k).length && k.wipes === 1 && aside && aside.grade === 'g1', await screenText(p) + ' | kept ' + JSON.stringify(k) + ' | aside ' + JSON.stringify(aside).slice(0, 100));
     await ctx.close();
   }
 
@@ -1010,7 +1010,7 @@ function visits(site) {
     await ctx.close();
   }
 
-  // 25. «Empezar de cero»: a copy open at the time starts over too and puts nothing back; opened again with the same
+  // 25. «Abrir sin lo jugado»: a copy open at the time starts over too and puts nothing back; opened again with the same
   //     app, the progress stays aside; once the app has changed (a new version) it comes back
   if (want(25)) {
     const ctx = await b.newContext(routed);
@@ -1024,11 +1024,11 @@ function visits(site) {
     await p.goto(SITE, { waitUntil: 'networkidle' });
     await p.evaluate(() => localStorage.setItem('zz-break-main', '1'));
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
-    await clickName(p, 'button', /Volver a empezar/);
-    await clickName(p, 'button', /Empezar de cero/);
+    await clickName(p, 'button', /Abrir otra vez/);
+    await clickName(p, 'button', /Abrir sin lo jugado/);
     await other.waitForTimeout(800);
     const o = await other.evaluate(APPSTATE);
-    check('a copy open at the time of «Empezar de cero» starts over too', o && o.screen === 'Welcome' && !Object.keys(o.done || {}).length, o && o.screen);
+    check('a copy open at the time of «Abrir sin lo jugado» starts over too', o && o.screen === 'Welcome' && !Object.keys(o.done || {}).length, o && o.screen);
     await clickName(other, 'link', /Epáy/);
     const k = await kept(p), aside = await kept(p, KEY + '-aside');
     check('…and puts nothing of before back', k && !keptGames(k).length && !k.grade && keptGames(aside).some((d) => d.meet), JSON.stringify(k) + ' | aside ' + JSON.stringify(aside).slice(0, 120));
@@ -1055,7 +1055,7 @@ function visits(site) {
   }
 
   // 26. history after a failure: reloaded in a game, a path that fails at start lets Back leave at once (the entries
-  //     above the page's own are taken back before the app starts); a game that breaks, then «Volver a empezar» and
+  //     above the page's own are taken back before the app starts); a game that breaks, then «Abrir otra vez» and
   //     «¡Vamos!» straight away: tonight still gets its own entry, so Back goes to the path
   if (want(26)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
@@ -1078,12 +1078,12 @@ function visits(site) {
     await p.evaluate(() => { window.__boom = true; });
     await p.getByRole('link', { name: /^Jaha!/ }).first().click(); await p.waitForTimeout(250);
     await p.evaluate(() => { window.__boom = false; });
-    await p.getByRole('button', { name: /Volver a empezar/ }).click(); await p.waitForTimeout(250);
+    await p.getByRole('button', { name: /Abrir otra vez/ }).click(); await p.waitForTimeout(250);
     await p.getByRole('link', { name: /¡Vamos!/ }).first().click(); await p.waitForTimeout(900);
     const st = await p.evaluate('({ d: history.state && history.state.tpDepth, s: (' + APPSTATE + ' || {}).screen })');
     await p.goBack(); await p.waitForTimeout(900);
     const back = await p.evaluate(APPSTATE);
-    check('a game breaks, then «Volver a empezar» and «¡Vamos!» at once: Back from tonight goes to the path', st.d === 1 && st.s === 'Tonight' && back && back.screen === 'Main', JSON.stringify(st) + ' then ' + (back && back.screen));
+    check('a game breaks, then «Abrir otra vez» and «¡Vamos!» at once: Back from tonight goes to the path', st.d === 1 && st.s === 'Tonight' && back && back.screen === 'Main', JSON.stringify(st) + ' then ' + (back && back.screen));
     await ctx.close();
   }
 
@@ -2936,7 +2936,7 @@ function visits(site) {
       await tap(p, 'button', 'El perro'); await tap(p, 'button', 'El pájaro');
       seen.push([(await appState(p)).screen]);
       check('a second child is added by the animals: first the one of the child who plays, said by grade and stars, then the new one\'s; Back goes one step back each time, with nothing written',
-        one.join() === 'no chip,' && whose && early === '' && JSON.stringify(seen) === JSON.stringify([['El animal de quien ya juega', 9, 64], ['Grownups'], ['El animal de quien empieza', 8], ['El animal de quien ya juega'], ['Grade']]),
+        one.join() === 'no chip,' && whose && early === '' && JSON.stringify(seen) === JSON.stringify([['Primero, el animal de quien ya juega', 9, 64], ['Grownups'], ['Ahora, el animal de quien empieza', 8], ['Primero, el animal de quien ya juega'], ['Grade']]),
         JSON.stringify([one, whose && whose[0], early, seen]));
 
       await tap(p, 'button', /^Preescolar/); await tap(p, 'link', /Elegir Preescolar/);
@@ -2989,7 +2989,7 @@ function visits(site) {
         await press.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
         const at = await box(press), mid = [(at.x + at.x2) / 2, (at.y + at.y2) / 2];
         await p.touchscreen.tap(...mid); await p.waitForTimeout(90); await p.touchscreen.tap(...mid); await p.waitForTimeout(700);
-        const no = p.getByRole('button', { name: 'No, dejar' }), yes = p.getByRole('button', { name: /^Sí, / });
+        const no = p.getByRole('button', { name: 'No, dejarlo como está' }), yes = p.getByRole('button', { name: /^Sí, / });
         if (!(await yes.count())) { asks.push('no question'); continue; }
         const y = await box(yes), n = await box(no);
         asks.push([(await yes.innerText()), over(at, y) ? 'YES UNDER THE FINGER' : 'clear', n.x < y.x || n.y < y.y ? 'no first' : 'yes first', y.y2 <= 640 && n.y >= 0 ? 'in view' : 'cut'].join(' '));
@@ -2997,7 +2997,7 @@ function visits(site) {
         asks.push(await p.evaluate(() => (document.activeElement.getAttribute('aria-label') || document.activeElement.tagName)));
       }
       const all = await keys();
-      check('«Quitar» and «Empezar de cero» ask once more: the safe answer first, none where the finger was, and a double tap answers nothing; «No, dejar» gives the place back',
+      check('«Quitar» and «Empezar de cero» ask once more: the safe answer first, none where the finger was, and a double tap answers nothing; «No, dejarlo como está» gives the place back',
         all === ',-2,-players' && JSON.stringify(asks) === JSON.stringify(['Sí, quitar clear no first in view', 'Quitar el camino del perro', 'Sí, quitar clear no first in view', 'Quitar el camino del pájaro', 'Sí, empezar de cero clear no first in view', 'Empezar de cero el camino del pájaro']), JSON.stringify(asks));
 
       const birds = await kept(p, KEY + '-2');
@@ -3084,7 +3084,8 @@ function visits(site) {
   }
 
   // 64. the listening page as whoever opens it on the site gets it (voces/voces.html, with no database behind it): it
-  // counts the clips, lists first those held back and says that the marks stay in this browser; a mark and a note are
+  // counts the clips, lists those the app says, with a line that leads to the ones that wait for a person (the focus
+  // goes with it), and says that the marks stay in this browser; a mark and a note are
   // there after a reload; the foot of the page copies them all, each with its clip's id, as tools/audio/marks.py reads
   // them; no other server is asked
   if (want(64)) {
@@ -3100,13 +3101,20 @@ function visits(site) {
     await here(() => p.goto(BASE + 'voces/voces.html'));
     const clips = JSON.parse(fs.readFileSync(path.join(ROOT, 'voces', 'clips.json'), 'utf8')), held = clips.filter((c) => c.status === 'held').length;
     const line = await p.textContent('#store-line'), rows = await p.locator('.row').count(), tally = await p.textContent('#tally'), over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    check('the listening page counts the clips, lists those held back and says where the marks stay, on a phone', rows === (held || clips.length) && tally.startsWith(clips.length + 'audios') && over <= 0 && /quedan en este navegador/.test(line),
+    const inApp = clips.filter((c) => c.status === 'app').length;
+    check('the listening page counts the clips, lists those the app says and tells where the marks stay, on a phone', rows === inApp && tally.startsWith(clips.length + 'audios') && over <= 0 && /quedan en este navegador/.test(line),
       `${rows} listed, «${tally}», ${over} px too wide, «${line.slice(0, 60)}»`);
+    const wait0 = await p.locator('#waiting').innerText();
+    if (held) await p.locator('#waiting-go').tap();
+    const rows1 = await p.locator('.row').count(), wait1 = held ? await p.locator('#waiting').innerText() : '', at = await p.evaluate(() => document.activeElement.id);
+    check('…a line over the list leads to those that wait for a person', !held || (wait0.includes(String(held)) && /Escucharlos/.test(wait0) && rows1 === held && at === 'f-held' && !/Escucharlos/.test(wait1) && await p.getAttribute('#f-held', 'aria-pressed') === 'true' && await p.getAttribute('#f-app', 'aria-pressed') === 'false'),
+      `«${wait0.replace(/\s+/g, ' ')}», then ${rows1} listed, «${wait1.replace(/\s+/g, ' ')}», the focus on ${at}`);
     const note = 'pytã, con el aire por la nariz';
     await p.locator('.mark[data-v="bad"]').nth(0).tap();
     await p.locator('.note').nth(0).fill(note); await p.locator('.note').nth(0).blur();
     await p.locator('.mark[data-v="ok"]').nth(1).tap(); await p.waitForTimeout(300);
     await here(() => p.reload());
+    if (held) await p.locator('#waiting-go').tap();
     const pressed = await p.locator('.mark[aria-pressed="true"]').evaluateAll((all) => all.map((x) => x.dataset.v)), back = await p.locator('.note').nth(0).inputValue();
     check('…a mark and a note are there after a reload', pressed.join() === 'bad,ok' && back === note, `${pressed.join()} | «${back}»`);
     await p.locator('#store-line a').tap(); await p.waitForTimeout(400);
@@ -3149,7 +3157,7 @@ function visits(site) {
       check('with no copy of three boards that a deploy added, the app opens without a connection', gone === 3 && PATH.test(t0), `${gone} copies taken away: ${t0.slice(0, 160)}`);
       await tap(/¡Vamos!/);
       const t1 = await tap(/Mávapa, moõpa/), f1 = await on();
-      check('…the game that needs one says that it has not come to this phone, and the focus is on that title', /Esta pantalla todavía no llegó a este teléfono/.test(t1) && /^H1 Esta pantalla/.test(f1), `${t1.slice(0, 90)} | focus: ${f1}`);
+      check('…the game that needs one says that it has not come to this phone, and the focus is on that title', /Esta pantalla todavía no llegó a este aparato/.test(t1) && /^H1 Esta pantalla/.test(f1), `${t1.slice(0, 90)} | focus: ${f1}`);
       const t2 = await tap(/Probar de nuevo/), t3 = await tap(/^Volver$/);
       check('…«Probar de nuevo» without a connection changes nothing, «Volver» leads to the path', /Esta pantalla todavía no llegó/.test(t2) && PATH.test(t3), `${t2.slice(0, 50)} → ${t3.slice(0, 60)}`);
       await tap(/¡Vamos!/);
@@ -3247,7 +3255,7 @@ function visits(site) {
   //     slow, and all of it goes by itself once the phone is online and the file comes: then the word plays
   if (want(70)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
-    const FILE = '**/project/tp-sound-pre.js*', SAYS = 'La voz de Preescolar todavía no está en este teléfono: abrí este grado una vez con internet.';
+    const FILE = '**/project/tp-sound-pre.js*', SAYS = 'La voz de Preescolar todavía no está en este aparato: abrí este grado una vez con internet.';
     const open = (code) => p.evaluate(`((app) => { app.act.${code}; })(${APPSTATE.replace('return s.state;', 'return s;')})`);
     /* the listening game's speaker: its name, whether it is crossed out, and the word written in the bubble */
     const speaker = () => p.evaluate(() => {
@@ -3367,14 +3375,14 @@ function visits(site) {
   }
 
   // 72. what the first screen and «Para grandes» say of the connection is measured: «La primera vez baja 1 o 2 megas.
-  //     Después anda sin internet: cada grado lo pide una vez, para su voz.» A first visit in each grade that can be
+  //     Después anda sin internet; cada grado pide internet una vez, para su voz.» A first visit in each grade that can be
   //     played, its voice and the worker's copies in it, downloads that (to the nearest megabyte, the text files
   //     compressed as the public site sends them), no file twice and no other grade's voice; with no connection from
   //     then on, the app opens with that grade's voice. When new clips take a visit past it, both sentences change, and
   //     this check with them
   if (want(72)) {
     const site = await pagesLike(), { START, copied, visit, offline, words } = visits(site), APP = APPSTATE.replace('return s.state;', 'return s;');
-    const TEXT = /\.(html|js|css|json|webmanifest)$/, WHERE = [/La primera vez baja 1.o.2.megas\. Después anda sin internet: cada grado lo pide una vez, para su voz\./, /Después de abrirla una vez con internet, la app anda sin conexión\. Cada grado pide internet una vez, para su voz\. La primera vez baja 1.o.2.megas\./];
+    const TEXT = /\.(html|js|css|json|webmanifest)$/, WHERE = [/La primera vez baja 1.o.2.megas\. Después anda sin internet; cada grado pide internet una vez, para su voz\./, /Después de abrirla una vez con internet, la app anda sin internet\. Cada grado pide internet una vez, para su voz\. La primera vez baja 1.o.2.megas\./];
     const rows = [], said = [];
     let grades = [['pre', 'Preescolar']];
     try {
@@ -3584,9 +3592,42 @@ function visits(site) {
     } catch (e) { went.push('stopped: ' + String(e).split('\n')[0].slice(0, 80)); }
     check('a first child in Preescolar is not asked the language of home, nor is the second, and none is written down for them', asked.join() === 'Ready,Ready' && langs === 'pre not asked, pre not asked', asked.join() + ' | ' + langs);
     check('the second child\'s grown-up looks at the words of a unit while another is open on the path: Back leads to their screen and to that unit, open still; the words and its card say that the voice could not come (not that the words have none), and the card keeps the way back',
-      JSON.stringify(went) === JSON.stringify(['Main Papapy', 'Words Palabras de la unidad 2', 'Grownups Para grandes', 'Main Papapy', 'Main Maitei']) && [words, card].every((x) => /La voz de Preescolar todavía no está en este teléfono/.test(x)) && !/no tienen? voz/.test(words) && /Volver al camino/.test(card) && /^Juega el pájaro/.test(pet),
+      JSON.stringify(went) === JSON.stringify(['Main Papapy', 'Words Palabras de la unidad 2', 'Grownups Para grandes', 'Main Papapy', 'Main Maitei']) && [words, card].every((x) => /La voz de Preescolar todavía no está en este aparato/.test(x)) && !/no tienen? voz/.test(words) && /Volver al camino/.test(card) && /^Juega el pájaro/.test(pet),
       [JSON.stringify(went)].concat([words, card].map((x) => (x.match(/La voz de Preescolar.*/) || [x])[0].slice(0, 160)), (words.match(/.{0,12}no tienen? voz.{0,20}/) || ['no word said to have none'])[0], pet).join(' | '));
     await ctx.close();
+  }
+
+  // 76. on a short phone the grades are more than the list's window holds, and the card that tells what a grade has is
+  //     the last thing in it: a grade picked brings the card into view, whole, above the big button (with the grade still
+  //     in sight, but where the window is shorter than 640: the card names it); and the second tap of a double tap, under
+  //     which the list has moved, picks no other grade
+  if (want(76)) {
+    const seen = [], wrong = [];
+    for (const [w, h] of [[360, 560], [360, 600], [360, 640], [360, 740], [390, 844]]) {
+      const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h } }), p = await ctx.newPage();
+      await p.goto(SITE, { waitUntil: 'networkidle' });
+      const pass = (js) => p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`);
+      await pass("app.act.go('Grade')"); await p.waitForTimeout(700);
+      const place = (name) => p.getByRole('button', { name }).boundingBox();
+      /* the share of a box in view: in the list's window, and above the button */
+      const look = () => p.evaluate(() => {
+        const on = [...document.querySelectorAll('#frame button[aria-pressed="true"]')], list = document.querySelector('#frame button[aria-pressed]').closest('[role="group"]').parentElement.parentElement;
+        const next = [...document.querySelectorAll('#frame a')].find((a) => /^Jaha!/.test(a.innerText)), win = list.getBoundingClientRect(), top = Math.max(win.top, 0), end = Math.min(win.bottom, next.getBoundingClientRect().top, innerHeight);
+        const share = (el) => { const r = el.getBoundingClientRect(); return Math.round(100 * Math.max(0, Math.min(r.bottom, end) - Math.max(r.top, top)) / r.height); };
+        return { picked: on.map((x) => x.getAttribute('aria-label').split(',')[0]).join(), grade: on.length ? share(on[0]) : 0, card: share(list.lastElementChild) };
+      });
+      const row = [w + 'x' + h];
+      for (const name of [/^3\.º grado/, /^4\.º grado/, /^9\.º grado/, /^1\.º grado/]) {
+        const r = await place(name), x = r.x + r.width / 2, y = r.y + r.height / 2;
+        await p.touchscreen.tap(x, y); await p.waitForTimeout(80); await p.touchscreen.tap(x, y); await p.waitForTimeout(700);
+        const at = await look();
+        row.push(`${at.picked} ${at.card}/${at.grade} %`);
+        if (!name.test(at.picked) || at.card < 100 || (h >= 640 && at.grade < 100)) wrong.push(w + 'x' + h + ' ' + JSON.stringify(at));
+      }
+      seen.push(row.join(', '));
+      await ctx.close();
+    }
+    check('a grade picked shows its card whole above the big button, on short phones too, and a double tap picks one', !wrong.length, (wrong.length ? wrong : seen).join(' | '));
   }
 
   await b.close();

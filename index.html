@@ -531,7 +531,7 @@
       }, function () {});
     }
     /* a link between boards opens the app again; the fonts come from this site, not from Google; a screen that keeps
-       failing at once may be broken by what is kept: the page can then offer to start from scratch, which sets it
+       failing at once may be broken by what is kept: the page can then offer to open the app without it, which sets it
        aside until the app has changed */
     DC.configure({ boardLinks: 'app', fonts: { 'https://fonts.googleapis.com/css2': 'runtime/fonts/fonts.css' },
       also: [runtimeText], down: lineDown, startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });

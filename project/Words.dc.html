@@ -43,7 +43,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">CÓMO SE DICEN</h2>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra <span lang="gn">y</span>, «agua».</div>
-<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La tilde nasal (~) marca un sonido que sale también por la nariz: una vocal, como en <span lang="gn">pytã</span>, «rojo» (cada vocal tiene su nasal: ã, ẽ, ĩ, õ, ũ, ỹ), o la g̃, como en <span lang="gn">Tereg̃uahẽ porãite</span>, «¡Bienvenida!».</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La tilde nasal (~) marca un sonido que sale también por la nariz: una vocal, como en <span lang="gn">pytã</span>, «rojo» (cada vocal tiene su nasal: ã, ẽ, ĩ, õ, ũ, ỹ), o la g̃, como en <span lang="gn">Tereg̃uahẽ porãite</span>, «¡Bienvenida! ¡Bienvenido!».</div>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El puso (') es una letra: un cortecito en la voz entre dos vocales. En <span lang="gn">mandi'o</span>, «mandioca», la voz se corta un instante antes de la o.</div>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La j suena parecido a la y de «yo», no como la jota: <span lang="gn">jagua</span>, «perro», suena casi «yaguá». La h no es muda: suena como una jota suave, y <span lang="gn">haiha</span>, «lápiz», suena casi «jaijá».</div>
 </section>
@@ -251,6 +251,8 @@ aria: meta.label + ', unidad ' + x.unit.n + (gn ? ', ' + gn : ''),
 items: x.items.map(row(x.grade))
 };
 });
+/* is there a talk to say between two? (Preescolar's units but the first have none, nor have some of 1.º and 2.º grado) */
+const talks = groups.some((x) => x.items.some((i) => i.head));
 /* in a unit opened to see its words: how many have no voice yet, each counted once (not those whose file failed: they
    have theirs) */
 const dumb = only ? [].concat(...groups.map((x) => x.items)).filter((i) => i.none).map((i) => C.fold(i.gn)).filter((k, i, all) => all.indexOf(k) === i).length : 0;
@@ -268,12 +270,12 @@ items: again.map((it) => row(it.g)(it))
 const gone = quiet || !window.__tpSite || !C.lost ? [] : C.ORDER().filter((g) => L.grades.indexOf(g) >= 0 && C.lost({ grade: g })).map((g) => C.meta(g).label);
 const last = gone.pop();
 const why = quiet ? 'La voz está apagada, así que las palabras no suenan: se prende en Para grandes, en «La voz».'
-: last ? 'La voz de ' + (gone.length ? gone.join(', ') + ' y ' : '') + last + ' todavía no está en este teléfono: abrí ' + (gone.length ? 'cada' : 'este') + ' grado una vez con internet.' : '';
+: last ? 'La voz de ' + (gone.length ? gone.join(', ') + ' y ' : '') + last + ' todavía no está en este aparato: abrí ' + (gone.length ? 'cada' : 'este') + ' grado una vez con internet.' : '';
 return {
 title: only ? 'Palabras de la unidad ' + only : 'Palabras para practicar',
-sub: (only ? 'Todas, jugadas o no, con lo que quieren decir, y sus conversaciones para decir entre los dos.'
+sub: (only ? 'Todas, jugadas o no, con lo que quieren decir' + (talks ? ', y sus conversaciones para decir entre los dos.' : '.')
 + (dumb ? (dumb === 1 ? ' Una todavía no tiene voz: la dice un grande.' : ' ' + dumb + ' todavía no tienen voz: las dice un grande.') : '')
-: 'Lo que ya jugó tu hija o tu hijo, lo último primero, y conversaciones para decir entre los dos.')
+: 'Lo que ya jugó la niña o el niño, lo último primero' + (talks ? ', y conversaciones para decir entre los dos.' : '.'))
 + ' Al final, cómo se dicen la y, la tilde nasal, el puso, la j y la h.',
 mute: { on: !!why, text: why },
 groups, again: repeat[0] || null,

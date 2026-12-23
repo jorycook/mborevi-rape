@@ -225,11 +225,15 @@ function games() {
   const card = (s, more, site) => { if (site) window.__tpSite = {}; const b = open('Main', s, 'L2', more), v = b.draw().card; b.close(); delete window.__tpSite; return v; };
   let paths = 0;
   ['pre', 'g1', 'g2', 'g3'].forEach((g) => {
-    const label = C.meta(g).label, line = 'La voz de ' + label + ' todavía no está en este teléfono: abrí este grado una vez con internet.';
+    const label = C.meta(g).label, line = 'La voz de ' + label + ' todavía no está en este aparato: abrí este grado una vez con internet.';
     const s = C.sessions(g)[1];
     [[{ lost: true }, true, line], [{}, true, ''], [{ lost: true, voice: false }, true, ''], [{ lost: true }, false, '']].forEach(([more, site, want]) => {
       const v = card(s, more, site), where = 'the path of ' + label + (site ? '' : ' on the canvas') + ' (' + JSON.stringify(more) + ')';
       same(where, [v.silent.line, v.silent.on, v.silent.off], [want, !!want, !want]);
+      /* …and «Para grandes», where a grown-up goes to see why nothing sounds, says the same under «La voz» */
+      if (site) window.__tpSite = {};
+      const b = open('Grownups', s, 'L2', more), u = b.draw(); b.close(); delete window.__tpSite;
+      same(where + ', «La voz»', [u.voice.lost, 'La voz de ' + u.gradeName + ' todavía no está en este aparato: abrí este grado una vez con internet.'], [!!want, line]);
       paths++;
     });
     if (g === 'g3') return;
@@ -253,24 +257,31 @@ function games() {
     return { note: v.mute && v.mute.on ? v.mute.text : '', sub: v.sub, rows: [].concat(...v.groups.map((x) => x.items)) };
   };
   const off = 'La voz está apagada, así que las palabras no suenan: se prende en Para grandes, en «La voz».';
-  let units = 0;
+  let units = 0, spoken = 0;
   C.ORDER().forEach((g) => C.writtenUnits(g).now.forEach((n) => {
     const s = C.sessions(g)[1], dumb = 'w:' + C.fold(C.unitWords(g, n)[0].gn), where = 'the words of unit ' + n + ' of ' + C.meta(g).label;
-    const line = 'La voz de ' + C.meta(g).label + ' todavía no está en este teléfono: abrí este grado una vez con internet.';
+    const line = 'La voz de ' + C.meta(g).label + ' todavía no está en este aparato: abrí este grado una vez con internet.';
     const there = listed(s, { words: n }, { dumb }), gone = listed(s, { words: n }, { dumb, fail: [g] });
     same(where + ', the note: its file there, failed, another grade\'s, on the canvas, with the voice off',
       [there.note, gone.note, listed(s, { words: n }, { dumb, fail: ['pre', 'g1', 'g2', 'g3'].filter((x) => x !== g) }).note, listed(s, { words: n }, { dumb, fail: [g], site: false }).note, listed(s, { words: n, voice: false }, { dumb, fail: [g] }).note],
       ['', line, '', '', off]);
     same(where + ', its file failed: none of them plays', [there.rows.some((r) => r.can), gone.rows.some((r) => r.can), gone.rows.every((r) => r.held)], [true, false, true]);
+    /* the talks between two are promised where the list has one */
+    const talks = there.rows.some((r) => r.role);
+    if (talks) spoken++;
+    same(where + ', talks said to be there', / y sus conversaciones para decir entre los dos\./.test(there.sub), talks);
     same(where + ', how many have no voice yet, its file there and failed', [/ Una todavía no tiene voz: la dice un grande\./.test(there.sub), gone.sub], [true, there.sub]);
     units++;
   }));
+  if (!spoken || spoken === units) problems.push('the units with a talk to say are ' + spoken + ' of ' + units + ': the two ways to say it are not both tried');
+  const some = (n) => { const x = listed(C.sessions('pre')[n], { done: Object.assign({}, C.sample('pre', 'L2', n).done) }, {}); return [/ y conversaciones para decir entre los dos\./.test(x.sub), x.rows.some((r) => r.role)]; };
+  same('the words of what was played in Preescolar, its first unit alone, and with the second', [some(3), some(7)], [[some(3)[1], some(3)[1]], [some(7)[1], some(7)[1]]]);
   /* what was played, of two grades: the ones whose file failed are named, in the order of the school */
   const both = { done: Object.assign({}, C.sample('pre', 'L2', 4).done, C.sample('g1', 'L2', 4).done) }, s = C.sessions('g1')[3];
   same('the words of what was played in two grades: which file failed', [['g1'], ['pre'], ['g1', 'pre'], ['g2']].map((fail) => listed(s, both, { fail }).note),
-    ['La voz de 1.º grado todavía no está en este teléfono: abrí este grado una vez con internet.', 'La voz de Preescolar todavía no está en este teléfono: abrí este grado una vez con internet.',
-      'La voz de Preescolar y 1.º grado todavía no está en este teléfono: abrí cada grado una vez con internet.', '']);
-  console.log(played + ' games and big stars played with the voice file failed as with the voice off, ' + crossed + ' of them saying that there is no voice yet; ' + tries + ' first tries counted the same; ' + paths + ' paths; the words of ' + units + ' units');
+    ['La voz de 1.º grado todavía no está en este aparato: abrí este grado una vez con internet.', 'La voz de Preescolar todavía no está en este aparato: abrí este grado una vez con internet.',
+      'La voz de Preescolar y 1.º grado todavía no está en este aparato: abrí cada grado una vez con internet.', '']);
+  console.log(played + ' games and big stars played with the voice file failed as with the voice off, ' + crossed + ' of them saying that there is no voice yet; ' + tries + ' first tries counted the same; ' + paths + ' paths; the words of ' + units + ' units, ' + spoken + ' of them with a talk to say');
 }
 
 loader().then(() => { games(); }).catch((e) => { problems.push(String((e && e.stack) || e)); }).then(() => {
