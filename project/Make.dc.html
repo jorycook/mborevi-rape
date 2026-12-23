@@ -103,7 +103,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 <span style="display: flex; flex-direction: column; min-width: 0; text-align: {{ o.align }}">
-<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.1">{{ o.gn }}</span>
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.font }}; line-height: 1.1">{{ o.gn }}</span>
 <span style="font-size: 13px; font-weight: 700; line-height: 1.15; color: #5C4E86">{{ o.es }}</span>
 </span>
 </button>
@@ -128,7 +128,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ w.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ w.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 </span>
-<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 14px; line-height: 1.1; white-space: nowrap">{{ w.word }}</span>
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ w.size }}; line-height: 1.1; white-space: nowrap">{{ w.word }}</span>
 </button>
 </sc-for>
 </div>
@@ -181,7 +181,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86">Inventaste un cuento y lo contaste.</div>
-<button type="button" onClick="{{ another }}" style="margin-top: 2px; height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 24px; background: #FFF7EC; border: 3px solid #3B2418; font-size: 15px; font-weight: 800; color: #2A1B3D">Inventar otro cuento</button>
+<button type="button" onClick="{{ another }}" style="margin-top: 2px; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #FFF7EC; border: 3px solid #3B2418; font-size: 15px; font-weight: 800; color: #2A1B3D">Inventar otro cuento</button>
 </div>
 </sc-if>
 
@@ -400,6 +400,8 @@ const options = list.map((o, j) => {
 const on = st.pick[k] === o.id;
 return {
 pic: o.pic, gn: o.gn, es: o.es, aria: o.gn + ': ' + o.es, on: on ? 'true' : 'false',
+/* the longest words beside their picture, a little smaller, so that they keep inside the card */
+font: row && /\S{10}/.test(o.gn) ? '15px' : '17px',
 size: row ? 62 : 84, h: row ? '76px' : '146px', way: row ? 'row' : 'column', just: row ? 'flex-start' : 'center', gap: row ? '8px' : '3px', align: row ? 'left' : 'center',
 bg: on ? '#FFE7A3' : '#FFFFFF', shadow: on ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
 anim: on && st.act === k ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (mute ? 0 : 1) ? nudge(j) : deal + j * 60 + 'ms backwards',
@@ -410,7 +412,7 @@ const chosen = (x) => (make ? make[x].filter((o) => o.id === st.pick[x])[0] : nu
 const parts = KEYS.map((x, j) => {
 const o = chosen(x), w = C.whOf ? C.whOf(s, x) : { gn: '', es: '', pic: C.pic('') }, now = making && j === st.i;
 return {
-word: w.gn, pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.6, bg: o ? '#B8F0E0' : '#FFFFFF',
+word: w.gn, size: w.gn.length > 8 ? '13px' : '14px', pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.6, bg: o ? '#B8F0E0' : '#FFFFFF',
 anim: o && st.act === x ? 'tp-pop 420ms ease-out' : 'none',
 aria: w.es + (o ? ' ' + o.es + '. Cambiarlo' : now ? ' (la pregunta de ahora)' : ''), off: o && !now ? 'false' : 'true',
 go: () => { if (o && !now && this.state.part === 'make' && calm()) to({ i: j }); }

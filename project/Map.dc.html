@@ -96,7 +96,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ w.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ w.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 </div>
-<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.1; white-space: nowrap">{{ w.word }}</div>
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ w.size }}; line-height: 1.1; white-space: nowrap">{{ w.word }}</div>
 </div>
 </sc-for>
 </div>
@@ -120,8 +120,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 <sc-if value="{{ page.open }}" hint-placeholder-val="{{ false }}">
 <div style="height: 176px; box-sizing: border-box; padding: 0; border-radius: 26px; border: 3px solid #3B2418; background: #FFF7EC; color: #2A1B3D; display: flex; overflow: hidden; animation: tp-pop 320ms ease-out">
-<button type="button" onClick="{{ reread }}" aria-label="{{ page.aria }}" style="position: relative; width: 204px; height: 170px; padding: 0; border: none; border-right: 3px solid #3B2418; background: #140D45; overflow: hidden; flex-shrink: 0">
-<div style="position: absolute; left: 0; top: 0; width: 352px; height: 294px; transform: scale(.5796); transform-origin: 0 0">
+<button type="button" onClick="{{ reread }}" aria-label="{{ page.aria }}" style="position: relative; width: 190px; height: 170px; box-sizing: border-box; padding: 0; border: none; border-right: 3px solid #3B2418; background: #140D45; overflow: hidden; flex-shrink: 0">
+<div style="position: absolute; left: -8px; top: 0; width: 352px; height: 294px; transform: scale(.5796); transform-origin: 0 0">
 <dc-import name="Scene" show="{{ page.scene }}" talk="{{ page.talk }}" hint-size="352px,294px"></dc-import>
 </div>
 </button>
@@ -324,10 +324,10 @@ const cards = id ? C.shuffle([Object.assign({ yes: true }, ask.right)].concat(as
 const hint = wrong.length >= 2 && !st.right && !finished;
 const options = cards.map((o, k) => {
 const bad = wrong.indexOf(k) >= 0, good = st.right && o.yes;
-const long = C.chars(o.gn).length;
+const long = C.chars(o.gn).length, run = Math.max.apply(null, o.gn.split(' ').map((x) => C.chars(x).length));
 return {
 pic: o.pic, key: o.picKey, gn: o.gn, es: o.es,
-size: long > 16 ? 72 : 84, gnSize: long > 16 ? '14px' : long > 10 ? '15px' : '16px',
+size: long > 16 ? 72 : 84, gnSize: run > 13 ? '13px' : long > 16 ? '14px' : long > 10 ? '15px' : '16px',
 aria: o.gn + ': ' + o.es,
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
@@ -370,7 +370,7 @@ const a = asks[i], w = C.whOf ? C.whOf(s, k) : blank;
 const full = i < q || (i === q && st.right);
 const now = i === q && !st.right;
 return {
-word: w.gn, pic: full && a ? a.right.pic : w.pic,
+word: w.gn, size: w.gn.length > 8 ? '13px' : '15px', pic: full && a ? a.right.pic : w.pic,
 aria: w.es + (full && a ? ' ' + a.said.es : now ? ' (la pregunta de ahora)' : ''),
 bg: full ? '#B8F0E0' : '#FFF7EC', rim: '#3B2418', o: full || now ? 1 : 0.62, now,
 anim: full && i === q ? 'tp-pop 420ms ease-out' : 'none'
@@ -387,7 +387,8 @@ const lineGn = st.right ? ask.said.gn : ask.gn;
 this.leave = () => { if (finished || (last && t + 1 >= n)) act.finish('wh'); else act.go('Tonight'); };
 const score = '¡Muy bien! ' + st.first + ' de ' + total + ' a la primera.';
 return {
-field: C.starfield('map', 390, 40, 760, 46, C.SKY_CLEAR),
+/* no star on the tale's name nor on the closed page's words */
+field: C.starfield('map', 390, 40, 760, 46, C.SKY_CLEAR.concat([[16, 98, 374, 130], [16, 336, 374, 524]])),
 titleGn: G.gn, titleEs: G.es,
 dots: tales.map((x, k) => ({ bg: finished || k < t || (k === t && last) ? '#FFD34E' : k === t ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Cuento ' + Math.min(t + 1, n) + ' de ' + n + ', pregunta ' + (q + 1) + ' de ' + of,
