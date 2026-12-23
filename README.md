@@ -982,8 +982,8 @@ one test is skipped there, saying so), then, in Chromium, that `site/og.png` is 
 1.º grado's first, the first of 2.º grado's unit 6 and 3.º grado's second (`SITE=1 tools/render/walk-site.js`), and on
 the walk's server `tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can
 deal), `--heads` (the path's header with every unit), `--g3` (3.º grado's unit 1, screen by screen) and `--screens` (the
-app's other screens in two phone windows, each thing to tap at least 64 px of the drawing), which take about 65, 80, 80
-and 40 s on GitHub's runner and about as long here. GitHub's runner lays text out as Chromium does here with
+app's other screens in two phone windows, each thing to tap at least 64 px of the drawing), which take about 70, 80, 135
+and 35 s on GitHub's runner and about as long here. GitHub's runner lays text out as Chromium does here with
 `--font-render-hinting` `medium` or `full`: headless Chromium hints in full unless told otherwise, and nothing tells it
 otherwise there (here, a launcher script passed it `none`). It also draws that text with colour fringes, which Chromium
 here does not (see «Sharing the link»), but they move no line's width. So its first run of `--heads` found 3.º and 4.º
