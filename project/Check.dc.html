@@ -665,6 +665,7 @@ const say = st.right ? (kind === 'rhyme' ? { gn: C.VOICE.good, es: '«' + rh.cue
 : kind === 'line' ? { gn: C.VOICE.good, es: stop(target.es.charAt(0).toUpperCase() + target.es.slice(1)) }
 : { gn: 'Iporãite!', es: '«' + target.gn + '»: ' + stop(target.es) })
 : wrong.length ? { gn: "Eha'ã jey", es: 'Probá otra vez.' } : { gn: 'Nde katupyry!', es: '¡Sos capaz!' };
+const tries = C.firstTry ? C.firstTry(first, n) : first + ' de ' + n + ' a la primera.';
 return {
 field: C.starfield('check', 390, 40, 760, 60, finished ? C.SKY_CLEAR.concat([END_CLEAR], keptLine ? [KEPT_CLEAR] : []) : C.SKY_CLEAR),
 unitLine: (unit.gn ? C.norm(unit.gn) : 'Unidad ' + unitN) + ' · ' + fig.gn,
@@ -701,11 +702,11 @@ bubble: { on: st.said && !st.voiced && !finished && !st.right, text: rh ? rh.cue
 pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 bigStar: C.puffyD(95, 98, 78),
 rays,
-resultLine: first + ' de ' + n + ' a la primera.',
+resultLine: tries,
 earned,
 earnedAria: stars + ' de 3 estrellas',
 hasKept: finished && !!keptLine, keptLine, doneEs: had ? 'Volver al camino' : 'Encender la estrella',
-announce: finished && n ? "Mbyja guasu omimbi! ¡La estrella grande brilla! " + first + ' de ' + n + ' a la primera: ' + stars + ' de 3 estrellas.' + (keptLine ? ' ' + keptLine : '')
+announce: finished && n ? "Mbyja guasu omimbi! ¡La estrella grande brilla! " + tries + ' ' + stars + ' de 3 estrellas.' + (keptLine ? ' ' + keptLine : '')
 : C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n, more: kind === 'word' && read ? target.gn : kind === 'line' && (read || st.lineOut) ? ln.gn : '' }) : say.es,
 doneRef: this.doneRef,
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

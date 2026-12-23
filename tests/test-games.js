@@ -2,7 +2,8 @@
    answer is worked out here, from what the child hears or reads and from the lessons, and never asked of the board.
    - A wrong answer: «Eha'ã jey», the round stays, the word comes back once that has been said, and no star is near:
      closing the game then goes back to the night. After a second one the right card rings, and no other. The right
-     answer then goes on to the next round, and counts for nothing «a la primera».
+     answer then goes on to the next round, and counts for nothing «a la primera»; with none right at the first try, the
+     end card says that they came out («Te salieron las 4.»), and counts no nought.
    - Every answer right at the first try: that many «a la primera», the end card, and one star for the night.
    - The last answer in and the game closed, or left with the phone's Back, before its end card: the star is kept.
    - Two cards struck at once: the first one counts, right or wrong; the second, once the round is answered, does nothing.
@@ -158,9 +159,12 @@ const answer = (b, P, v) => {
   return v;
 };
 const NOSTAR = { recall: true };
+/* the games whose end card counts the answers right at the first try */
+const COUNTED = { pick: 1, read: 1, place: 1, use: 1, rhyme: 1, recall: 1, letters: 1, yesno: 1, catch: 1, house: 1 };
 for (const [s, t, game] of list) {
   const where = game + ' at ' + s.id + ' ' + t, salt = 'g' + s.id + t;
-  const first = (v) => { const m = /(\d+) de (\d+) a la primera/.exec(v.scoreLine || v.doneLine || ''); return m ? [+m[1], +m[2]] : null; };
+  const line = (v) => v.scoreLine || v.doneLine || '';
+  const first = (v) => { const m = /(\d+) de (\d+) a la primera\./.exec(line(v)), all = /Te salieron las (\d+)\./.exec(line(v)); return m ? [+m[1], +m[2]] : all ? [0, +all[1]] : null; };
   const start = () => { const P = PLAYERS[game](s); const b = open(SCREEN(game), s, t, { game, salt }); hand(300); return { P, b, v: settle(b) }; };
 
   /* each round missed twice, then answered */
@@ -196,7 +200,7 @@ for (const [s, t, game] of list) {
     }
     check(where + ' ends', v && v.finished, v && roundOf(v));
     const f = v && first(v);
-    if (f) check(where + ', every round missed first: none «a la primera»', f[0] === 0 && f[1] === rounds, f);
+    if (f || COUNTED[game]) check(where + ', every round missed first: they came out, and no nought is counted', f && f[0] === 0 && f[1] === rounds && !/\b0\b/.test(line(v)), line(v));
     b.close();
   }
   /* each round right at once; two cards struck together */
@@ -215,7 +219,7 @@ for (const [s, t, game] of list) {
     }
     check(where + ', every answer right: over', v && v.finished);
     const f = v && first(v);
-    if (f) check(where + ', every answer right: all «a la primera»', f[0] === rounds && f[1] === rounds, f);
+    if (f || COUNTED[game]) check(where + ', every answer right: all «a la primera»', f && f[0] === rounds && f[1] === rounds, line(v));
     if (v && v.finished) { v.done(E); check(where + ': its end card gives the night its star', ended.join() === game, ended.join()); }
     b.close();
     played[game] = (played[game] || 0) + 1;
@@ -365,7 +369,7 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
       v = pass(b, 4200);
     }
     const share = (n - miss) / n, want = share >= 0.9 ? 3 : share >= 0.6 ? 2 : 1;
-    check(where + ', ' + (n - miss) + ' of ' + n + ' at the first try: ' + want + ' small stars', v.finished && v.earnedAria === want + ' de 3 estrellas' && v.resultLine === n - miss + ' de ' + n + ' a la primera.', [v.earnedAria, v.resultLine]);
+    check(where + ', ' + (n - miss) + ' of ' + n + ' at the first try: ' + want + ' small stars', v.finished && v.earnedAria === want + ' de 3 estrellas' && v.resultLine === (miss < n ? n - miss + ' de ' + n + ' a la primera.' : 'Te salieron las ' + n + '.'), [v.earnedAria, v.resultLine]);
     if (v.finished) { v.done(E); check(where + ': its card lights it with its count', ended.join() === 'checked ' + (n - miss) + '/' + n, ended.join()); }
     const a = keep({ cur: s.id, grade: s.grade, home: s.grade, track: t }), got = a.checked(n - miss, n);
     check(where + ', ' + (n - miss) + ' of ' + n + ': as many small stars kept as its card shows', got && got.stars === want, got);

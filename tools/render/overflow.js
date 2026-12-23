@@ -21,8 +21,9 @@
 // Then every unit's big star played to its end in those two phone windows: no star of the sky on its end card's lines.
 // Then the path's header (the unit's place in its grade, its title, its Spanish) with each unit of every grade, those
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
-// closest to it, and no line of the header on what is drawn of him, on a star of the path or on another control. There
-// too, in the window of the drawing's own size: the title's keyboard ring drawn over him where it crosses him, a tap
+// closest to it, and no line of the header on what is drawn of him, on a star of the path or on another control; and
+// the small stars of every lit big star whole, above the night's card at its tallest too. There too, in the window of
+// the drawing's own size: the title's keyboard ring drawn over him where it crosses him, a tap
 // there reaching him; and, the fonts let in one family at a time, the header measured again as each comes in (each of
 // these also fails the run).
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12
@@ -749,7 +750,11 @@ async function ends(b) {
    more: HOP, the most Main's tp-hop keyframes raise the box his pose moves, in % of its height, as he hops when tapped
    or when he lands on the star), a star of the path (its 64 px tap area) or any other control (his own tap area, the
    box his drawing sits in, is left to the box of his shapes). The title is on one line, at 18 px or more (a long one is
-   drawn smaller to fit its line, never on two). Only the units that do not are listed; HEADS_ALL=1 lists every one. */
+   drawn smaller to fit its line, never on two). And the small stars a lit big star keeps are whole, on the units that
+   can be played: the unit's own and those of the star that begins the path (the last unit's), which has the night's card
+   right under it; there with the card of the unit's first night too, taller than the one of a unit reopened. None is
+   under the card, on him, on another star, on a line of the header or past the side. Only the units that do not are
+   listed; HEADS_ALL=1 lists every one. */
 const HOP = Math.max(0, ...[...fs.readFileSync(S + '/project/Main.dc.html', 'utf8').matchAll(/@keyframes tp-hop[\w-]*\{((?:[^{}]*\{[^{}]*\})*)\}/g)]
   .flatMap((m) => [...m[1].matchAll(/translateY\((-?[\d.]+)%\)/g)].map((t) => -parseFloat(t[1]))));
 const HEAD = `(() => {
@@ -779,6 +784,20 @@ const HEAD = `(() => {
   const hits = [];
   lines.forEach((L) => things.forEach((T) => { const ox = Math.min(L.x1, T.x1) - Math.max(L.x0, T.x0), oy = Math.min(L.y1, T.y1) - Math.max(L.y0, T.y0);
     if (ox > 0.5 && oy > 0.5) hits.push('«' + L.t.slice(0, 26) + '» on ' + (T === things[0] ? 'Mborevi\\'i' : '«' + T.t + '»') + ' (' + Math.round(ox) + '×' + Math.round(oy) + ')'); }));
+  /* the small stars of the lit big stars: a group of their own in each star's link, shown when it is lit */
+  const card = [...fr.querySelectorAll('div')].find((d) => d.style.bottom === '34px' && d.style.position === 'absolute');
+  const small = [...fr.querySelectorAll('a g[stroke-width="1.8"]')].filter((g) => +g.getAttribute('opacity') === 1), stars = [];
+  const still = { x0: him.x0, y0: him.y0 + Math.max(4, hop), x1: him.x1, y1: him.y1 };
+  small.forEach((g) => {
+    const q = box(g.getBoundingClientRect()), of = g.closest('a'), label = (a) => '«' + a.getAttribute('aria-label').split(':')[0] + '»';
+    const on = (T) => Math.min(q.x1, T.x1) - Math.max(q.x0, T.x0) > 0.5 && Math.min(q.y1, T.y1) - Math.max(q.y0, T.y0) > 0.5;
+    const say = (x) => stars.push('the small stars of ' + label(of) + ' ' + x);
+    if (!card || on(box(card.getBoundingClientRect()))) say('under the card');
+    if (q.x0 < 0 || q.x1 > 390) say('past the side');
+    if (on(still)) say('on Mborevi\\'i');
+    [...fr.querySelectorAll('a > svg[viewBox="-32 -32 64 64"]')].map((v) => v.parentElement).filter((a) => a !== of).forEach((a) => { if (on(box(a.querySelector('svg > path').getBoundingClientRect()))) say('on ' + label(a)); });
+    lines.forEach((L) => { if (on(L)) say('on «' + L.t.slice(0, 26) + '»'); });
+  });
   const h1 = head.querySelector('h1');
   /* the title: its line boxes (its text's boxes by their tops) and its size */
   if (h1) {
@@ -788,7 +807,7 @@ const HEAD = `(() => {
     if (rows.size > 1) hits.push('the title «' + t + '» on ' + rows.size + ' lines');
     if (px < 18) hits.push('the title «' + t + '» at ' + px + ' px, under 18');
   }
-  return { kick: kick.textContent.trim(), title: h1 ? h1.textContent.trim() : '', size: h1 ? getComputedStyle(h1).fontSize : '', es: head.lastElementChild.textContent.trim(),
+  return { small: small.length, stars, kick: kick.textContent.trim(), title: h1 ? h1.textContent.trim() : '', size: h1 ? getComputedStyle(h1).fontSize : '', es: head.lastElementChild.textContent.trim(),
     bottom: Math.round(Math.max(...lines.map((L) => L.y1)) * 10) / 10, him: [him.x0, him.y0 + Math.max(4, hop), him.x1, him.y1].map(Math.round), hop: Math.round(hop * 10) / 10, hits };
 })()`;
 /* The title's keyboard ring (the App moves the focus to the title on a screen change) goes round the whole header;
@@ -927,20 +946,28 @@ async function heads(b) {
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
-    const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) => C.units(g).map((u) => [g, u.n]))); });
+    const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) => C.units(g).map((u) => [g, u.n, C.sessions(g).some((s) => s.unit === u.n && s.ready)]))); });
     let bad = 0;
     /* the title's ring over Mborevi'i, in the window of the drawing's own size: the units whose ring meets his box,
        those where it crosses his drawing */
     const rings = w === 390 && h === 844 ? { met: [], crossed: [] } : null;
-    for (const [g, n] of units) {
+    for (const [g, n, ready] of units) {
       await app(`const C = window.tpCourse; const list = C.sessions(${JSON.stringify(g)}); const st = C.sample(${JSON.stringify(g)}, 'L2', list.findIndex((s) => s.unit === ${n} && s.kind === 'check') + 1);
         a.act.save({ grade: ${JSON.stringify(g)}, done: st.done, checks: st.checks, view: ${n}, viewFrom: null, voice: false, walk: null, cur: null, game: null, screen: 'Main' });`);
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(350);
       const r = await p.evaluate(HEAD);
       const hits = r.err ? [r.err] : r.hits;
+      const kept = (x, want) => { if (!x.err) hits.push(...x.stars, ...(x.small === want ? [] : [x.small + ' lit big stars with their small stars, not ' + want])); };
+      if (ready) kept(r, n > 1 ? 2 : 1);
       const ring = rings && !r.err ? await ringOver(p) : null;
       if (ring) { rings.met.push(g + ' ' + n); if (ring.drawn) rings.crossed.push(g + ' ' + n); hits.push(...ring.hits); }
+      if (ready && n > 1) {
+        await app(`const C = window.tpCourse; const st = C.sample(${JSON.stringify(g)}, 'L2', C.sessions(${JSON.stringify(g)}).findIndex((s) => s.unit === ${n}));
+          a.act.save({ done: st.done, checks: st.checks, view: null });`);
+        await p.waitForTimeout(150);
+        kept(await p.evaluate(HEAD), 1);
+      }
       if (hits.length) bad++;
       problems += hits.length;
       if (hits.length || process.env.HEADS_ALL) console.log(`${w}x${h} ${(g + ' unit ' + n).padEnd(11)} «${r.title || r.es}»` + (r.title ? ` ${r.size}` : '') + (r.err ? '' : ` | header to y ${r.bottom}, Mborevi'i [${r.him.join(', ')}]`) +
@@ -950,7 +977,7 @@ async function heads(b) {
       problems += broken.length;
       if (broken.length) console.log(`${w}x${h} ${(g + ' unit ' + n).padEnd(11)} the path: words broken: ${broken.join(', ')}`);
     }
-    console.log(`${w}x${h} the path's header with ${units.length} units (Mborevi'i's hop ${HOP} % of his box): ` + (bad ? bad + ' reach Mborevi\'i, a star or a control, or draw the title on two lines or under 18 px' + (rings ? ', or draw its ring under him' : '') : 'none reaches Mborevi\'i, a star or a control; every title on one line, at 18 px or more'));
+    console.log(`${w}x${h} the path's header with ${units.length} units (Mborevi'i's hop ${HOP} % of his box): ` + (bad ? bad + ' reach Mborevi\'i, a star or a control, or draw the title on two lines or under 18 px, or a big star\'s small stars covered' + (rings ? ', or draw its ring under him' : '') : 'none reaches Mborevi\'i, a star or a control; every title on one line, at 18 px or more; every lit big star\'s small stars whole'));
     if (rings) console.log(`${w}x${h} the title's ring meets Mborevi'i's box in ${rings.met.length} units (${rings.met.join(', ') || 'none'}) and crosses his drawing in ${rings.crossed.length}: ` + (rings.crossed.length ? 'checked there' : 'nothing to look at'));
     if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
     await ctx.close();

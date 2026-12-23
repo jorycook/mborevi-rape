@@ -387,7 +387,7 @@ const show = read || wrong.length > 0 || (st.said && !st.voiced) || st.right;
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const lamps = lit.filter((x) => x.tesape).length;
 const filled = finished ? n - 1 : st.right ? q : q - 1;
-const doneLine = st.first + ' de ' + n + ' a la primera. Con las luces apagadas se ve mejor el cielo.';
+const doneLine = (C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.') + ' Con las luces apagadas se ve mejor el cielo.';
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && q + 1 >= n)) act.finish('house'); else act.go('Tonight'); };

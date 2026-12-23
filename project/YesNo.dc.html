@@ -396,6 +396,7 @@ const now = st.fix ? word : round.said;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('yesno'); else act.go('Tonight'); };
+const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
 return {
 field: C.starfield('yesno', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
@@ -414,9 +415,9 @@ answers, say,
 bubble: { on: !finished && st.quiet && (st.said || (st.heard && !st.right)), text: now.gn },
 pose: finished ? 'happy' : st.right ? (st.fix && !st.joy ? 'oops' : 'happy') : st.miss ? 'listen' : 'stand',
 talk: !!(st.said && st.voiced),
-scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
+scoreLine: '¡Muy bien! ' + tries,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.'
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
 : C.told ? C.told(this, { right: st.right && say.es, misses: st.miss, at: r, of: n, more: 'Dibujo: ' + stop(word.es) }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),

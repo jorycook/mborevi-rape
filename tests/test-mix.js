@@ -188,6 +188,16 @@ const SYNTH = [
   { drop: 'told', does: "a game's status line says what Mborevi'i's line does, or nothing, and the rest of the screen is the same",
     probe: (h) => h.asWhole((v) => Object.assign({}, v, { announce: '' })) },
   { drop: 'idle', does: 'no help comes by itself, and every game is the same', probe: (h) => h.asWhole((v) => v) },
+  { drop: 'firstTry', does: "a game's end card counts the answers right at the first try, a nought too, and the rest is the same",
+    probe: (h) => {
+      let n = 0;
+      h.asWhole((v) => {
+        const out = Object.assign({}, v);
+        ['scoreLine', 'doneLine', 'resultLine'].forEach((k) => { if (/^(¡Muy bien! )?0 de \d+ a la primera\./.test(out[k] || '')) n++; if (out[k]) out[k] = ''; });
+        return out;
+      });
+      if (n < 100) h.fail('with firstTry only ' + n + ' end cards count a nought: the check is not reached');
+    } },
   /* the pairs, and what the grown-ups read of a record */
   { drop: 'holds', does: 'the pairs are dealt without asking whether a word holds another: a deck to play every time',
     probe: (h) => {

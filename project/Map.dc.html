@@ -385,7 +385,7 @@ const lineGn = st.right ? ask.said.gn : ask.gn;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (last && t + 1 >= n)) act.finish('wh'); else act.go('Tonight'); };
-const score = '¡Muy bien! ' + st.first + ' de ' + total + ' a la primera.';
+const score = '¡Muy bien! ' + (C.firstTry ? C.firstTry(st.first, total) : st.first + ' de ' + total + ' a la primera.');
 return {
 /* no star on the tale's name nor on the closed page's words */
 field: C.starfield('map', 390, 40, 760, 46, C.SKY_CLEAR.concat([[16, 98, 374, 130], [16, 336, 374, 524]])),

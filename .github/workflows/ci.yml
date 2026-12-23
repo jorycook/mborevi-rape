@@ -2,11 +2,11 @@
 # tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the
 # screens of 2.º grado's unit 6, of 3.º grado's units and of the words a night opens with), the voice check's tests
 # (numpy and scipy installed for those on waves and of the MP3 step), then a browser: the share picture (site/og.png)
-# held to what tools/render/site-images.js draws, every voice clip decoded, three nights played through the site's
-# start page (1.º grado's first, the first of 2.º grado's unit 6, and 3.º grado's second), and five passes of
-# tools/render/overflow.js (a minute or so each): the sky's sheets of units and the pairs game's word cards (--words),
-# the path's header with every unit (--heads), 3.º grado's unit 1 (--g3) and unit 2 (--tales), screen by screen, and the
-# app's other screens (--screens).
+# held to what tools/render/site-images.js draws, every voice clip decoded, five nights played through the site's start
+# page (1.º grado's first, the first of 2.º grado's unit 6, 3.º grado's second, and the two of its tales in which a
+# child answers on the map and makes a story), and five passes of tools/render/overflow.js (a minute or so each): the
+# sky's sheets of units and the pairs game's word cards (--words), the path's header with every unit (--heads), 3.º
+# grado's unit 1 (--g3) and unit 2 (--tales), screen by screen, and the app's other screens (--screens).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about twenty minutes),
 # and tools/render/mix-check.js (about 50 minutes here), in a job of its own. GitHub Pages publishes the site from the
@@ -118,7 +118,7 @@ jobs:
       - name: Every voice clip decodes
         run: node tests/test-clips.js
 
-      - name: Three nights played through the site's start page (walk-site.js exits 1 on a stop or a page error)
+      - name: Five nights played through the site's start page (walk-site.js exits 1 on a stop or a page error)
         run: |
           python3 -m http.server 8766 --bind 127.0.0.1 > /dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8766/index.html > /dev/null && break; sleep 1; done

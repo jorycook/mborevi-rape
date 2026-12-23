@@ -249,7 +249,7 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
     });
     const v = b.draw();
     if (!v.finished || v.rooms.some((m) => !/apagada$/.test(m.lamp.aria) || !/apagado$/.test(m.tv.aria)) || v.sky.way !== 1) bad(where, 'the end: finished ' + v.finished + ', the Milky Way ' + v.sky.way + ', ' + v.rooms.map((m) => m.lamp.aria + '; ' + m.tv.aria).join(' | '));
-    if (v.doneLine.indexOf('0 de 6 a la primera') !== 0) bad(where, 'its end card says «' + v.doneLine + '»');
+    if (v.doneLine.indexOf('Te salieron las 6. ') !== 0) bad(where, 'its end card says «' + v.doneLine + '»');
     v.done(E);
     if (ended.join() !== 'house') bad(where, '«Jaha!» ends ' + list(ended));
     b.close();

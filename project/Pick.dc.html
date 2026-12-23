@@ -458,6 +458,7 @@ const filled = finished ? n - 1 : r - 1;
 /* what the close button does, which the phone's Back does too: the naming stops; a game that is over keeps its star,
    and so does one whose last answer is in while its end card is still to come */
 this.leave = () => { this.hush(); if (finished || (st.right && r + 1 >= n)) act.finish('rhyme'); else act.go('Tonight'); };
+const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
 return {
 field: C.starfield('pick', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
@@ -483,11 +484,11 @@ listenAria: quiet ? 'Voz apagada: mostrar la palabra escrita' : 'Escuchar la pal
 talk,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: R.cue.gn },
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
-scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
+scoreLine: '¡Muy bien! ' + tries,
 /* the end card's line, larger in the rhyme game (2.º grado unit 6: read on small phones, the card has room) */
 scoreSize: '15px',
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.'
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
 : C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
@@ -675,6 +676,7 @@ const filled = finished ? n - 1 : r - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come; the recall has none to keep) */
 this.leave = () => { if (!recall && (finished || (st.right && r + 1 >= n))) act.finish(mode); else act.go('Tonight'); };
+const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
 return {
 field: C.starfield('pick', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
@@ -706,10 +708,10 @@ listenAria: app.voice === false ? (use ? 'Voz apagada: mostrar la tarea escrita'
 talk,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: task ? task.gn : target.gn },
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
-scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
+scoreLine: '¡Muy bien! ' + tries,
 scoreSize: '14px',
 fresh: !again && !recall,
-announce: finished && n ? 'Iporãite! ' + (again || recall ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.'
+announce: finished && n ? 'Iporãite! ' + (again || recall ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
 : C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n, more: !read ? '' : task ? task.gn : target.gn }) : say.es,
 doneRef: this.doneRef,
 /* the end card's star, or the recall's full moon, with the same face */

@@ -223,6 +223,8 @@ Voz apagada
    once when it opens. */
 /* a step every 160 ms, each moving for 200 ms: the next one starts before he stops, so he never halts mid-walk */
 const STEP_MS = 160;
+/* the same beside the star that begins the path (the last unit's), since the night's card is right under that one */
+const BESIDE = [[-26.4, -22.2], [-33.2, -9.5], [-34.2, 4.8]];
 /* where a lit big star's small stars stand under it, from its middle */
 const SMALL = [[-14, 31], [0, 34.5], [14, 31]];
 /* how long the grown-ups' gate (their icon, or the «Voz apagada» chip) is held before it opens */
@@ -526,7 +528,7 @@ look = done ? 'done' : isNow ? 'now' : free ? 'open' : s.ready ? 'locked' : 'soo
 d = C.puffyD(0, 0, r);
 if (done) face = big ? 'M-9 -1q3.4-4.6 6.8 0M2.2 -1q3.4-4.6 6.8 0M-4.6 6q4.6 4.6 9.2 0' : FACE;
 if (!big && !done) num = String(s.night);
-/* a lit big star keeps its best small stars (one to three) under it: played again and with fewer, none goes out */
+/* a lit big star keeps its best small stars (one to three): played again and with fewer, none goes out */
 if (big && done) kept = Math.max(1, Math.min(3, ((app.checks || {})[s.id] || {}).stars || 1));
 const name = big ? 'Estrella grande de la unidad ' + s.unit : 'Noche ' + s.night + ' de la unidad ' + s.unit;
 aria = name + (done ? ': hecha' + (kept ? ', ' + kept + ' de 3 estrellas' : '') + '. Jugar otra vez' : isNow ? ': es la de hoy. Abrir' : free ? ': abierta. Jugar' : s.ready ? ': todavía no' : ': en preparación');
@@ -551,7 +553,7 @@ ring: ringOn ? 'tp-ring 1.8s ease-out infinite' : 'none',
 lit,
 pop: lit ? 'tp-yes-big 520ms cubic-bezier(.2,.8,.2,1)' : hit ? (hit.moon ? 'tp-nudge-' : 'tp-shake-') + (hit.n % 2 ? 'a' : 'b') + ' 420ms ease-out' : 'none',
 gateO: st.role === 'gate' ? 1 : 0,
-keptO: kept ? 1 : 0, kept: kept ? SMALL.slice(0, kept).map((q) => C.puffyD(q[0], q[1], 6.4)).join('') : 'M0 0', unkept: kept ? SMALL.slice(kept).map((q) => C.puffyD(q[0], q[1], 5.6)).join('') || 'M0 0' : 'M0 0',
+keptO: kept ? 1 : 0, small: kept, kept: 'M0 0', unkept: 'M0 0',
 fig: st.role === 'gate' && nextMeta ? C.figure(nextMeta.sky, 0) : { lines: 'M0 0', off: 'M0 0' }
 });
 });
@@ -562,6 +564,14 @@ if (at < 0) at = 0;
 /* on a unit reopened to play again he waits by its big star */
 const checkIx = path.stops.findIndex((x) => x.role === 'check');
 if (path.view && !opened && checkIx >= 0) at = checkIx;
+/* a lit big star's small stars: under it, or beside it where the night's card is right below (with him on that star, on
+   a unit still being written, the card is a low one) */
+stops.forEach((x, i) => {
+if (!x.small) return;
+const spots = i || at === 0 ? SMALL : BESIDE;
+x.kept = spots.slice(0, x.small).map((q) => C.puffyD(q[0], q[1], 6.4)).join('');
+x.unkept = spots.slice(x.small).map((q) => C.puffyD(q[0], q[1], 5.6)).join('') || 'M0 0';
+});
 /* a walk not started yet: the tapir waits on the star it comes from */
 if (pending) { for (let i = 0; i < path.stops.length; i++) { const s = path.stops[i].s; if (s && s.id === app.walk.from) { at = i; break; } } }
 const walking = this.state.f != null;

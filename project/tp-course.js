@@ -593,6 +593,11 @@
     if (Date.now() - board.since < 350) return '';
     return ((o.at ? o.at + 1 + ' de ' + o.of + '. ' : '') + (o.more || '')).trim();
   };
+  /* What a game's end card says of the answers: how many were right at the first try; and to a child who needed a second
+     one every time, that they all came out, never a nought. */
+  C.firstTry = function (first, of) {
+    return first ? first + ' de ' + of + ' a la primera.' : 'Te salieron las ' + of + '.';
+  };
   /* Help that comes by itself, in the app only: a child who has touched nothing for IDLE ms on a question (id) gets it
      again, and what there is to touch bounces (fn(n) does both, the board's own way; n: which time it is); once more
      after as long again, and no more, so that a phone left on a table falls silent. Any touch anywhere, a clip that

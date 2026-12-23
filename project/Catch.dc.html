@@ -428,6 +428,7 @@ const got = finished ? n : Math.min(n, r + (st.landed ? 1 : 0));
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (caught && r + 1 >= n)) act.finish('catch'); else act.go('Tonight'); };
+const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
 return {
 field: C.starfield('catch', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
@@ -463,9 +464,9 @@ smallStar: C.puffyD(10, 10.8, 9, 0.62),
 lidStar: C.starD(39, 8.5, 4.2, 0.5),
 jarAnim: st.full || finished ? 'tp-yes 520ms cubic-bezier(.2,.8,.2,1) 250ms' : 'none',
 jarAria: "El frasco de Mborevi'i: " + got + (got === 1 ? ' estrella' : ' estrellas'),
-scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
+scoreLine: '¡Muy bien! ' + tries,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.'
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
 : C.told ? C.told(this, { right: caught && say.es, misses: st.wrong.length, at: r, of: n, more: listen ? '' : target.gn }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),

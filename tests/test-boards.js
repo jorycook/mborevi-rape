@@ -128,7 +128,7 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   const st = C.sample('g2', 'L2', C.sessions('g2').findIndex((x) => x.id === 'g2u06n1'));
   Object.assign(st, { home: 'g2', cur: 'g2u06n1', game: 'rhyme' });
   const pick = new Pick({ app: C.view(st) });
-  pick.state = Object.assign({}, pick.state, { finished: true });
+  pick.state = Object.assign({}, pick.state, { finished: true, first: 4 });
   const v = pick.renderVals();
   const drawn = size.replace(/\{\{ (\w+) \}\}/g, (m, k) => String(v[k]));
   if (!v.finished || !/^¡Muy bien! \d+ de \d+ a la primera\.$/.test(v.scoreLine || '')) problems.push('Pick.dc.html: the rhyme game played to its end shows no end card with its line («' + v.scoreLine + '»)');

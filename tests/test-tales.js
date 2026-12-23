@@ -184,7 +184,8 @@ maps.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.from
       if (!v.page.open || v.page.gn !== t.pages[a.page - 1].gn || v.page.scene !== t.pages[a.page - 1].scene || (heard && said.join() !== t.pages[a.page - 1].key)) bad(at, 'its page opens as «' + v.page.gn + '», saying ' + list(said));
       if (v.options.some((o) => o.off === 'true')) bad(at, 'a look at its page counts as a try');
     }
-    const misses = PICKS[(q + ti + k) % PICKS.length];
+    /* in the second play every question is missed */
+    const some = k === 1 ? PICKS.slice(1) : PICKS, misses = some[(q + ti + k) % some.length];
     misses.forEach((m, i) => {
       hush(); hand(1000);
       v.options[others[m]].pick(); v = b.draw(); hand(60); v.options[others[m]].pick(); v = pass(b, 2400);
@@ -205,7 +206,7 @@ maps.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.from
     hush();
   }));
   if (!v.finished) bad(where, 'is not over after its questions');
-  if (v.scoreLine !== '¡Muy bien! ' + first + ' de ' + told.length * 4 + ' a la primera.') bad(where, 'says «' + v.scoreLine + '», and ' + first + ' were right at the first try');
+  if (v.scoreLine !== '¡Muy bien! ' + (first ? first + ' de ' + told.length * 4 + ' a la primera.' : 'Te salieron las ' + told.length * 4 + '.')) bad(where, 'says «' + v.scoreLine + '», and ' + first + ' were right at the first try');
   hand(1000); v.done(E);
   if (ended.join() !== 'wh') bad(where, 'its star goes to ' + list(ended));
   b.close();

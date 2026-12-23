@@ -433,6 +433,7 @@ const say = right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.ba
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('letters'); else act.go('Tonight'); };
+const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
 return {
 /* no star on the title, on the lines Mborevi'i says (where the word answered is written) and behind the rule's
    see-through panel (up to four lines of rule): a dot by a letter would read as one more mark, on the nights that
@@ -476,9 +477,9 @@ ask: R.ask,
 keys,
 say,
 pose: finished || right ? 'happy' : st.bad != null ? 'oops' : st.said ? 'listen' : 'stand',
-doneLine: st.first + ' de ' + n + ' a la primera.',
+doneLine: tries,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + st.first + ' de ' + n + ' a la primera.'
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + tries
 : C.told ? C.told(this, { right: right && say.es, misses: (st.bad != null || !wrote) && st.tried.length && st.miss, at: r, of: n, more: wrote ? w.gn : hideGloss ? '' : w.es }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
