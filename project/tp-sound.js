@@ -300,19 +300,39 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
        own (&r=2, 3…): a download given up here can still hang in the site's service worker, which would hold the next
        one at the same address behind it.
      - Elsewhere (the design canvas, which serves its files by name) it is a plain <script>.
-     A file that failed is asked for again at the next screen that wants it, and as soon as the phone is back online. */
+     A file that failed is asked for again at the next screen that wants it, and as soon as the phone is back online.
+     Until a download of it brings something again its words cannot be heard: api.lost says so, and the 'tplost' event
+     tells the open screen each time that changes. */
   var asked = {};       /* each file asked for: 'coming', then 'in' (none while it is not asked, or after a failure) */
   var tries = {};       /* how many times each file has been asked for on the site */
   var wanted = {};      /* each file a screen has wanted, by its grade: asked for again when the phone is back online */
   var loads = {};       /* each download under way on the site: its abort switch and when it last brought something */
   var STALL = 60000;
+  var lost = {};        /* each file that failed, until a download of it brings something: its words cannot be heard */
+  var rests = {};       /* when it failed: for REST ms no drawing asks for it again (the open screen, told of the
+                           failure, is drawn at once, and every drawing asks: it would fail again and again) */
+  var REST = 3000;
   var lastByte = 0;     /* when any download of the page last ended: the line is busy, not dead */
   try {
     if (typeof PerformanceObserver === 'function') new PerformanceObserver(function () { lastByte = Date.now(); }).observe({ type: 'resource' });
   } catch (e) {}
+  function tell(name, f) { try { document.dispatchEvent(new CustomEvent(name, { detail: { file: f } })); } catch (e) {} }
+  function setLost(f, is) {
+    if (!!lost[f] === is) return;
+    lost[f] = is;
+    tell('tplost', f);
+  }
   function arrived(f) {
     asked[f] = 'in';
-    try { document.dispatchEvent(new CustomEvent('tpsound', { detail: { file: f } })); } catch (e) {}
+    setLost(f, false);
+    tell('tpsound', f);
+  }
+  /* the one place where a file is known to have failed: no connection and no copy on the phone, an error for an
+     answer, a download cut short, or one that brought nothing for a minute; never one that is only slow */
+  function broke(f) {
+    delete asked[f];
+    rests[f] = Date.now();
+    setLost(f, true);
   }
   /* a download's text, read as it comes: each piece counts as progress */
   function readText(r, tick) {
@@ -330,7 +350,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
   }
   function fetchFile(f, url, grade) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var load = loads[f] = { ctl: ctl, last: Date.now(), stalled: false };
+    var load = loads[f] = { ctl: ctl, last: Date.now(), stalled: false, dropped: false };
     var dog = setInterval(function () {
       if (!ctl || Date.now() - Math.max(load.last, lastByte) < STALL) return;
       load.stalled = true;
@@ -339,6 +359,8 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     fetch(url, { signal: ctl ? ctl.signal : undefined }).then(function (r) {
       load.last = Date.now();
       if (!r.ok) throw new Error(url + ' answered ' + r.status);
+      /* the site answers: a file that had failed is on its way after all */
+      setLost(f, false);
       return readText(r, function () { load.last = Date.now(); });
     }).then(function (text) {
       clearInterval(dog);
@@ -351,16 +373,17 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     }).catch(function () {
       clearInterval(dog);
       if (loads[f] === load) delete loads[f];
-      delete asked[f];
+      /* (one given up as the phone came back online has not failed: it is asked for anew) */
+      if (load.dropped) delete asked[f]; else broke(f);
       /* a download that stalled: asked for again at once (a minute has gone by already) */
-      if (load.stalled) api.need(grade);
+      if (load.stalled || load.dropped) { delete rests[f]; api.need(grade); }
     });
   }
   api.need = function (grade) {
     var f = grade ? 'tp-sound-' + grade + '.js' : '';
     if (!f || (window.__tpSoundFiles || []).indexOf(f) < 0) return;
     wanted[f] = grade;
-    if (asked[f]) return;
+    if (asked[f] || Math.abs(Date.now() - rests[f]) < REST) return;
     if (typeof document === 'undefined' || !document.createElement || !document.getElementsByTagName) return;
     asked[f] = 'coming';
     var base = '';
@@ -376,7 +399,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     el.async = true;
     el.src = base + f;
     el.onload = function () { arrived(f); };
-    el.onerror = function () { delete asked[f]; try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e) {} };
+    el.onerror = function () { broke(f); try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e) {} };
     (document.head || document.body || document.documentElement).appendChild(el);
   };
   /* Is a sound file asked for still coming? The grade's ('pre', 'g1'…), or any when no grade is given. */
@@ -385,6 +408,9 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     for (var f in asked) if (asked[f] === 'coming') return true;
     return false;
   };
+  /* Did a grade's sound file fail, with nothing of it come since? (the screens ask tpCourse.lost) A file still coming,
+     however slowly, is not lost. */
+  api.lost = function (grade) { return !!lost['tp-sound-' + grade + '.js']; };
   /* Is this clip on its way? It has a voice (the index says so), it is not here yet, a sound file is still coming, and
      it could be played once it is in (sound, and the voice on). */
   api.coming = function (key) {
@@ -399,9 +425,9 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     window.addEventListener('online', function () {
       Object.keys(loads).forEach(function (f) {
         var load = loads[f];
-        if (load.ctl && (load.last <= dropped || Date.now() - load.last > 5000)) { load.stalled = true; load.ctl.abort(); }
+        if (load.ctl && (load.last <= dropped || Date.now() - load.last > 5000)) { load.dropped = true; load.ctl.abort(); }
       });
-      Object.keys(wanted).forEach(function (f) { if (!asked[f]) api.need(wanted[f]); });
+      Object.keys(wanted).forEach(function (f) { if (!asked[f]) { delete rests[f]; api.need(wanted[f]); } });
     });
   }
   /* A little sound that is not a voice: 'right' (two notes up), 'wrong' (one soft low note), 'pair' and 'star' (a

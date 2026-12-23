@@ -745,8 +745,10 @@ if (i + 1 < n) this.setState({ i: i + 1, step: 'ready', said: false, voiced: fal
 else this.setState({ finished: true, step: 'ready', said: false, voiced: false });
 };
 const len = C.chars(it.gn).length;
+/* the voice off, or the line's voice file failed (tpCourse.lost), until it comes */
+const quiet = app.voice === false || (!!C.lost && C.lost(app, key));
 /* a line with its word hidden: say it, then hear it; with the voice off nothing will be heard, so: say it aloud */
-const ask = app.voice === false ? '¿Cómo termina? Decilo en voz alta.' : '¿Cómo termina? Decilo, y después escuchá.';
+const ask = quiet ? '¿Cómo termina? Decilo en voz alta.' : '¿Cómo termina? Decilo, y después escuchá.';
 const mic = step === 'listening'
 ? { gn: 'Mborevi\'i ohendu…', es: 'Mborevi\'i escucha. Tocá cuando termines.', bg: '#FF8FAB', live: true, aria: 'Terminé de decirlo' }
 : step === 'heard'
@@ -754,9 +756,9 @@ const mic = step === 'listening'
 : { gn: 'Ere!', es: shown ? 'Tocá el micrófono y decilo en voz alta. Nadie te graba.' : ask, bg: '#FFD34E', live: false, aria: 'Empezar a decirlo' };
 const go = finished || can();
 /* the end card says what the child did: practised aloud, if the microphone was used at all */
-const endText = this.usedMic ? '¡Practicaste en voz alta con Mborevi\'i!' : LISTENED[app.voice === false ? 1 : 0];
+const endText = this.usedMic ? '¡Practicaste en voz alta con Mborevi\'i!' : LISTENED[app.voice === false || (C.lost && C.lost(app)) ? 1 : 0];
 /* «Ehendu» is there only for a line that can play: it has a clip and the voice is on (its place stays) */
-const canHear = !!it.gn && C.voiced({ gn: it.gn }) && app.voice !== false;
+const canHear = !!it.gn && C.voiced({ gn: it.gn }) && !quiet;
 /* a line playing: it is marked, the speaker's bars move (still under reduced motion), and Mborevi'i talks, but not
    over the teacher's or the friend's words */
 const sounding = !!(st.said && st.voiced) && !finished;
@@ -890,8 +892,10 @@ const row = st.row >= 0 ? st.row : song ? (r === 0 ? refrain : 0) : -1;
 const ks = lines.map((l, k) => k);
 const modelRows = !song ? ks : swap ? ks.filter(mineRow) : [refrain];
 const playable = (k) => !!(S && S.has && (S.has(keyOf(lines[k])) || (S.coming && S.coming(keyOf(lines[k])))));
-/* «Ehendu raẽ» is there only when the model can play: every line of it has a clip, and the voice is on */
-const canHear = !quiet && modelRows.every((k) => C.voicedKey(keyOf(lines[k])));
+/* «Ehendu raẽ» is there only when the model can play: every line of it has a clip, and the voice is on (a line whose
+   voice file failed, tpCourse.lost, cannot until it comes) */
+const lost = (l) => !!C.lost && C.lost(app, keyOf(l));
+const canHear = !quiet && modelRows.every((k) => C.voicedKey(keyOf(lines[k])) && !lost(lines[k]));
 /* «Upéi»: in the first round once the model has played (a run done counts too), or at once when no clip of it can
    play; at once in the other rounds, where it nudges when a run or a round is over */
 const can = () => r > 0 || this.state.ok === rid || !modelRows.some(playable);
@@ -1026,8 +1030,8 @@ return { his: !me, nde: me, chipN: cur ? '28' : '20', chipPx: cur ? '28px' : '20
 });
 const ui = C.TEXT_UI[mode] || { gn: '', es: '' };
 const tempos = C.TEXT_UI.tempo;
-/* the grown-ups' clause of the hint: with the voice off, or a text with no clip yet, a grown-up reads first */
-const held = !C.textHeard(s);
+/* the grown-ups' clause of the hint: with the voice off, or a text that cannot be heard yet, a grown-up reads first */
+const held = !C.textHeard(s) || lines.some(lost);
 const clause = quiet ? (song ? " Con la voz apagada, un grande lee las partes de Mborevi'i." : ' Con la voz apagada, un grande lo lee primero.')
 : held ? (song ? " Sin voz todavía: un grande lee las partes de Mborevi'i." : ' Sin voz todavía: un grande lo lee primero.') : '';
 const hint = call + clause;
@@ -1036,7 +1040,7 @@ const hisHint = (swap ? "Escuchá a Mborevi'i; después te toca a vos." : "Escuc
 const allTempos = tempos.every((t, k) => st.stars[k]);
 /* the end card says what the child did: the whole of it, some of it, or none */
 const done = [0, 1, 2].filter((k) => st.stars[k]).length;
-const endText = !done ? LISTENED[quiet ? 1 : 0] : song ? (done === ROUNDS ? "¡Hiciste la canción con Mborevi'i, por turnos!" : "¡Practicaste la canción con Mborevi'i!") : allTempos ? '¡Dijiste el trabalenguas despacio, rápido y más rápido!' : "¡Practicaste el trabalenguas con Mborevi'i!";
+const endText = !done ? LISTENED[quiet || lines.some(lost) ? 1 : 0] : song ? (done === ROUNDS ? "¡Hiciste la canción con Mborevi'i, por turnos!" : "¡Practicaste la canción con Mborevi'i!") : allTempos ? '¡Dijiste el trabalenguas despacio, rápido y más rápido!' : "¡Practicaste el trabalenguas con Mborevi'i!";
 const sounding = st.playing >= 0 && st.talk && !finished;
 const bar = (ms) => (sounding ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 const ear = { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1 };

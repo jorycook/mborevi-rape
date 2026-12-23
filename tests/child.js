@@ -1,9 +1,9 @@
-/* The app's boards played in Node as a child plays them on a phone, for tests/test-tales.js, test-help.js and
-   test-games.js (this file is no test of its own): a clock of its own; a sound on it, whose every clip lasts CLIP ms and
-   plays to its end (the voice can be off, the clips missing); a finger that touches the screen (hand), or a tap that
-   none made (reader: a screen reader's, a keyboard's); and each board opened on a step of the path, in the app or on its
-   own, and drawn again after every change, as the App draws it. A line that ends in two marks («¡Hola!.», «Va a
-   entrar..»), whether the eye or a screen reader gets it, stops the test. */
+/* The app's boards played in Node as a child plays them on a phone, for tests/test-tales.js, test-help.js, test-lost.js
+   and test-games.js (this file is no test of its own): a clock of its own; a sound on it, whose every clip lasts CLIP
+   ms and plays to its end (the voice can be off, the clips missing, the grade's voice file failed); a finger that
+   touches the screen (hand), or a tap that none made (reader: a screen reader's, a keyboard's); and each board opened
+   on a step of the path, in the app or on its own, and drawn again after every change, as the App draws it. A line
+   that ends in two marks («¡Hola!.», «Va a entrar..»), whether the eye or a screen reader gets it, stops the test. */
 global.window = global; global.navigator = {};
 const heard = {};
 const page = { state: 'visible', put(state) { page.state = state; (heard.visibilitychange || []).slice().forEach((f) => f({ type: 'visibilitychange' })); } };
@@ -44,10 +44,11 @@ const hand = (ms) => { now += ms; tell('pointerdown', { pointerType: 'touch' });
 const reader = (ms) => { now += ms; tell('click', { detail: 0, pointerType: '' }); };
 
 /* the sound: said, what it was asked for, one after another */
-let voice = true, clips = true, cur = null;
+let voice = true, clips = true, lost = false, cur = null;
 const said = [], ended = [], kept = [];
-S.has = () => clips && voice; S.coming = () => false; S.ms = () => CLIP; S.unlock = () => true; S.halt = () => {}; S.beep = () => {};
-S.play = (k) => { if (!voice) return false; said.push(k); cur = { k, t: now }; return true; };
+/* a grade's file that failed takes its words with it, not Mborevi'i's own lines (u:, a file apart) */
+S.has = (k) => clips && voice && (!lost || /^u:/.test(k)); S.lost = () => lost; S.coming = () => false; S.ms = () => CLIP; S.unlock = () => true; S.halt = () => {}; S.beep = () => {};
+S.play = (k) => { if (!voice || !S.has(k)) return false; said.push(k); cur = { k, t: now }; return true; };
 S.at = () => (cur ? Math.min(now - cur.t, CLIP) : -1);
 S.over = () => (cur && now - cur.t >= CLIP ? now - cur.t - CLIP : -1);
 S.stop = () => { cur = null; };
@@ -65,14 +66,15 @@ const twoMarks = (x, deep) => {
   for (const k in x) { const at = twoMarks(x[k], deep + 1); if (at) return at; }
   return '';
 };
-/* a board in the app, on a step, mounted (more: the app's state besides, { game, voice, clips, salt, done … }); alone:
-   the board on its own, with no app behind it. b.draw() draws it again after a change, as the App would; ended: what
-   the board asked the app to do; kept: the stars it asked the app to keep, before it is left */
+/* a board in the app, on a step, mounted (more: the app's state besides, { game, voice, clips, lost, salt, done … });
+   alone: the board on its own, with no app behind it. b.draw() draws it again after a change, as the App would; ended:
+   what the board asked the app to do; kept: the stars it asked the app to keep, before it is left */
 const open = (name, s, track, more) => {
   const o = more || {};
   queue = []; cur = null; said.length = ended.length = kept.length = 0; page.state = 'visible'; out = true;
   clips = o.clips !== false;
   voice = clips && o.voice !== false;
+  lost = !!o.lost;
   window.__tpVoiced = clips ? all : {};
   window.__tpSalt = o.salt || '';
   const at = C.sessions(s.grade).findIndex((x) => x.id === s.id);

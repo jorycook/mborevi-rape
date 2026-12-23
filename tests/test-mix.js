@@ -22,6 +22,9 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    the App tells its screens, tpCourse.screens),
    and its star is kept under its own name, whatever its screen calls it (Pick in the House's place, or a board of the
    version before, which knows only the game it had then), so that the night has its own three games again next time.
+   And the record of a child of Preescolar, whose family was not asked for the language of home, read by the engine of
+   each of those versions, which asked for it from the start: it opens on its first screen, and neither that nor going
+   through the start again there loses a night; here the record opens on the path, before and after.
    Every step that can be played in Preescolar and 1.º to 3.º grado, on every track: the path (Main) on it; on a night,
    tonight's list (Tonight) and each of its games' screens (Meet, Pick, Say…); on a big star, the big star (Check) and
    the star it lights (Shine); each grade played through, and as far as it is written: the path, the sky, Shine, the
@@ -215,8 +218,14 @@ const SYNTH = [
       });
       if (!n) h.fail('no night plays the pairs: the check is not reached');
     } },
-  { drop: 'newerKept', does: "the grown-ups' screen says nothing of a newer version's record, and the rest is the same",
+  { drop: 'newerKept', does: "the grown-ups' screen, the path and the last start screen say nothing of a newer version's record, and the rest is the same",
     probe: (h) => ['pre', 'g1', 'g2', 'g3'].forEach((g) => {
+      ['Main', 'Ready'].forEach((name) => {
+        const st = Object.assign(h.C.sample(g, 'L2', 2), { screen: name });
+        const got = h.draw(name, st, g + ', ' + name), want = h.whole(() => h.draw(name, st, g + ', ' + name + ' (the whole engine)'));
+        if (got && (name === 'Main' ? got.v.sign.on : got.v.unkept)) h.fail(name + ' of ' + g + ' says that nothing is kept');
+        if (got && want && h.snap(got.v) !== h.snap(want.v)) h.fail(name + ' of ' + g + ' is not the same');
+      });
       const st = Object.assign(h.C.sample(g, 'L2', 2), { screen: 'Grownups' });
       const got = h.draw('Grownups', st, g + ", the grown-ups' screen"), want = h.whole(() => h.draw('Grownups', st, g + ", the grown-ups' screen (the whole engine)"));
       if (got && got.v.kept.newer) h.fail("the grown-ups' screen of " + g + ' speaks of a newer record');
@@ -259,6 +268,56 @@ const SYNTH = [
       const tap = { detail: 0, type: 'click', preventDefault() {} };
       m.v.gate.click(tap); m.v.gate.click(tap);
       if (m.c.state.again) h.fail("the path's gate answers a click nothing holds");
+    } },
+  /* several children on one phone */
+  { drop: 'PLAYERS', does: "the board that asks who plays has no words for the question, and its cards are the same",
+    probe: (h) => {
+      const got = h.draw('Players', {}, 'on its own', { own: true }), want = h.whole(() => h.draw('Players', {}, 'on its own (the whole engine)', { own: true }));
+      if (!got || !want) return;
+      if (got.v.head.title || got.v.head.line) h.fail('Players writes «' + got.v.head.title + '», «' + got.v.head.line + '»');
+      if (!want.v.head.title || got.v.kids.length !== 3) h.fail('Players on its own has ' + got.v.kids.length + ' children: the check is not reached');
+      if (h.snap(got.v.kids) !== h.snap(want.v.kids)) h.fail('the cards of Players are not the same');
+    } },
+  { drop: 'hears', does: "what another copy of the app keeps is added when it is under the page's own key, as before",
+    probe: (h) => {
+      /* the App as on the site: what it does with each key another copy may write */
+      const asked = (key) => {
+        let on = null, n = 0;
+        const add = window.addEventListener, had = h.C.withKept;
+        window.__tpSite = { key: 'kept', shows() {}, build: () => 'one' };
+        window.addEventListener = (name, fn) => { if (name === 'storage') on = fn; };
+        h.C.withKept = () => { n++; return null; };
+        try { const app = new (board('App'))({}); app.componentDidMount(); on({ key }); } catch (e) { h.fail('App throws: ' + e.message); }
+        h.C.withKept = had;
+        window.addEventListener = add;
+        delete window.__tpSite;
+        return n;
+      };
+      const say = (f) => ['kept', 'kept-2', 'kept-players', 'kept-aside', 'other'].filter((k) => f(() => asked(k)));
+      const got = say((f) => f()), want = say((f) => h.whole(f));
+      if (got.join() !== 'kept') h.fail('the App adds what is kept under ' + got.join(', '));
+      if (want.join() !== 'kept,kept-2,kept-players') h.fail('with hears the App adds what is kept under ' + want.join(', '));
+    } },
+  /* a grade's voice file that failed (the sound engine beside it says so) */
+  { drop: 'lost', does: 'a voice file that failed is not told from one that is there: every game and list as with no failure',
+    probe: (h) => {
+      const S = window.tpSound, was = S.lost, other = new Set(), index = window.__tpVoiced;
+      /* (every word and page with a voice, so that no speaker is crossed out for want of one) */
+      window.__tpVoiced = new Proxy({}, { get: () => 1, has: () => true });
+      const as = (failed, fn) => { S.lost = () => failed; try { return fn(); } finally { S.lost = was; } };
+      const each = (b, st, where) => {
+        const go = () => h.draw(b, st, where);
+        const got = as(true, go), want = as(false, () => h.whole(go)), knows = as(true, () => h.whole(go));
+        if (got && want && h.snap(got.v) !== h.snap(want.v)) h.fail(b + ' at ' + where + ' is not as with no failure');
+        if (knows && want && h.snap(knows.v) !== h.snap(want.v)) other.add(b);
+      };
+      h.steps((s, st, where) => {
+        (s.kind === 'night' ? h.C.gamesFor(s, st.track) : ['check']).forEach((k) => each(k === 'check' ? 'Check' : h.C.GAMES[k].screen, Object.assign({}, st, { game: k === 'check' ? null : k }), where + ' ' + k));
+        if (s.kind === 'night' && st.track === 'L2') ['Tonight', 'Words'].forEach((b) => each(b, st, where));
+      });
+      window.__tpVoiced = index;
+      const reach = ['Build', 'Catch', 'Check', 'House', 'Letters', 'Make', 'Map', 'Meet', 'Order', 'Pairs', 'Pick', 'Say', 'Story', 'Tonight', 'Words', 'YesNo'].filter((b) => !other.has(b));
+      if (reach.length) h.fail('with tpCourse.lost ' + reach.join(', ') + ' draw nothing else after a failure: the check is not reached');
     } },
   /* 3.º grado's unit 2, its tales */
   { drop: 'taleOf', walk: true, tales: false, does: "the lessons write 3.º grado's unit 2, whose nights have tales, as being written" },
@@ -388,6 +447,46 @@ if (!process.env.TP_MIX) {
     });
     notes.push('one without each of ' + lack.join(', '));
     console.log('an App of another version beside this engine: ' + notes.join('; '));
+  }
+  /* A Preescolar record with no language of home, and the engines that asked for it from the start: one phone's
+     storage, opened by this version, by another and by this one again */
+  if (history) {
+    const seen = [];
+    [MAIN, BEFORE, LAST].forEach((rev) => {
+      const kept = {};
+      const on = (r) => {
+        const ctx = { console, setTimeout() {}, clearTimeout() {}, document: { addEventListener() {} }, navigator: {}, __tpSite: { key: 'kid', build: () => r || 'now' },
+          localStorage: { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => { kept[k] = String(v); }, removeItem: (k) => { delete kept[k]; } } };
+        ctx.window = ctx;
+        vm.createContext(ctx);
+        vm.runInContext('(function (t) { Date.now = function () { return (t += 1000); }; })(1e12)', ctx);
+        [['tp-sound.js'], ['tp-course.js', r], ['tp-grades.js', r]].forEach(([f, of]) => vm.runInContext(source(f, of), ctx));
+        const C = ctx.tpCourse;
+        let st = C.restore() || Object.assign(C.fresh(), { screen: 'Welcome' });
+        const act = C.handlers(() => st, (fn) => { st = Object.assign({}, st, fn(st) || {}); C.store(st); });
+        const night = (id) => { act.open(id); for (let i = 0; i < 9 && st.screen === 'Tonight'; i++) act.finish(C.view(st).game); act.walked(); };
+        return { C, act, night, now: () => st, stars: () => C.stars(st), next: () => (C.next(st, 'pre') || {}).id };
+      };
+      const where = 'a Preescolar record with no language of home, read by the engine of ' + rev;
+      let here = on();
+      here.act.go('Grade'); here.act.startGrade('pre'); here.act.go('Main'); here.night('preu01n1'); here.night('preu01n2');
+      if (here.now().track || here.next() !== 'preu01n3') problems.push(where + ': it has ' + here.now().track + ' and is on ' + here.next());
+      const stars = here.stars();
+      let old = on(rev);
+      if (old.now().screen !== 'Welcome' || old.stars() !== stars) problems.push(where + ' opens on ' + old.now().screen + ' with ' + old.stars() + ' stars, not ' + stars);
+      /* closed there at once, whatever that engine kept, it opens here as it was */
+      old.C.store(old.now());
+      here = on();
+      if (here.now().screen !== 'Main' || here.now().grade !== 'pre' || here.now().track || here.stars() !== stars || here.next() !== 'preu01n3') problems.push(where + ' and closed: here it opens on ' + [here.now().screen, here.now().grade, here.now().track, here.next()].join(', ') + ' with ' + here.stars() + ' stars');
+      /* the start gone through again there, the language chosen, a night played */
+      old = on(rev);
+      old.act.go('Grade'); old.act.startGrade('pre'); old.act.track('L1'); old.act.go('Main'); old.night('preu01n3');
+      const more = old.stars();
+      here = on();
+      if (more !== stars + 3 || here.now().screen !== 'Main' || here.now().track !== 'L1' || here.stars() !== more || here.next() !== 'preu01c') problems.push(where + ' and played on: here it opens on ' + [here.now().screen, here.now().track, here.next()].join(', ') + ' with ' + here.stars() + ' stars of ' + more);
+      seen.push(rev + ' (' + stars + ' stars, then ' + more + ')');
+    });
+    console.log('a Preescolar record with no language of home, through the engines of ' + seen.join(', '));
   }
   const names = Object.keys(MIXES).filter((m) => history || !MIXES[m].files.some((f) => f[1]));
   const runs = names.map((m) => new Promise((done) => {

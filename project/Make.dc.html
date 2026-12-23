@@ -397,10 +397,10 @@ else if (mine) { this.setState({ peek: true }); say(lines); }
 };
 /* what is said by itself as it comes: the child's own pages wait for the child, but for the first, which asks for it */
 this.listenNow = mine ? (p === 0 && make.tell ? () => say([make.tell]) : null) : listen;
-/* nothing of what the speaker says has a clip (held until a listener approves it): crossed out, as with the voice
-   off */
+/* nothing of what the speaker says can be heard (held until a listener approves it, or its voice file failed:
+   tpCourse.lost, until it comes): crossed out, as with the voice off */
 const heard = making ? [ask] : lines;
-const none = !quiet && !finished && !heard.some((x) => C.voicedKey(x.key));
+const none = !quiet && !finished && !heard.some((x) => C.voicedKey(x.key) && !(C.lost && C.lost(app, x.key)));
 const mute = quiet || none;
 /* a double tap is one tap */
 const calm = () => { const t = Date.now(); if (Math.abs(t - this.calm) < 400) return false; this.calm = t; return true; };

@@ -306,8 +306,9 @@ P.asks.forEach((a, i) => { if (a.h === ask.h && (i < q || (i === q && (st.right 
 const w = ask.word;
 const key = 'w:' + C.fold(w.gn);
 const quiet = app.voice === false;
-/* read: no clip of it, or the voice off (either way its speaker is crossed out) */
-const read = quiet || !C.voiced(w);
+/* read: no clip of it, the voice off, or its voice file failed (tpCourse.lost: until it comes); its speaker is crossed
+   out then */
+const read = quiet || !C.voiced(w) || (!!C.lost && C.lost(app, key));
 const id = finished ? '' : (s ? s.id : '') + ':' + q;
 const listen = () => { this.heardIn = id; C.listen(this, key); };
 this.askId = id;

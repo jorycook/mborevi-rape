@@ -5,18 +5,19 @@
 // fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards one after
 // another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de nuevo»
 // offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a tongue twister, with the voice
-// off), the early sound file, a voice file late, stalled or with a damaged clip, the loading screen and its one wave of
-// boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens around the path: the
-// grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being written and a
-// grade played through, a unit reopened, the home language and the grade changed from the grown-ups' screen, a unit
-// opened from it, «Palabras para practicar», the iPhone advice and where the progress is kept, the windows of small
-// phones; a tongue twister's run stopped by a page put aside; the words from before that a night opens on; a visit cut
-// after a deploy, with the site's worker of today and of before (sw.js, runtime/dc.js, index.html); and the listening
-// page (voces/voces.html), whose marks stay in the browser. A context whose requests page.route rewrites blocks the
-// service worker, which would hide them.
+// off), the early sound file, a voice file late, stalled, failed or with a damaged clip, the loading screen and its one
+// wave of boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens around the
+// path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being
+// written and a grade played through, a unit reopened, the home language and the grade changed from the grown-ups'
+// screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone advice and where the progress is
+// kept, the windows of small phones; a tongue twister's run stopped by a page put aside; the words from before that a
+// night opens on; several children on one phone, each with a path of their own; larger letters on the screens a family
+// reads; the path where all of these meet; a visit cut after a deploy, with the site's worker of today and of before
+// (sw.js, runtime/dc.js, index.html); and the listening page (voces/voces.html), whose marks stay in the browser. A
+// context whose requests page.route rewrites blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 // ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
-// commands at once: about twenty minutes in one.
+// commands at once: about half an hour in one, half of it checks 21 to 34 (lines that are slow, or answer nothing).
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
 const recall = require('./recall.js');
@@ -108,6 +109,20 @@ async function holdGrownups(p, ms, handle) {
   await p.mouse.down(); await p.waitForTimeout(ms || 1700); await p.mouse.up();
   await p.waitForTimeout(700);
 }
+/* a phone whose owner asks for larger letters: all the text of the page, so many times its size */
+const larger = (p, by) => p.evaluate((by) => {
+  (window.__was || []).forEach(([e, size]) => { e.style.fontSize = size; });
+  const all = [...document.querySelectorAll('#frame *')].filter((e) => !(e instanceof SVGElement)), size = all.map((e) => parseFloat(getComputedStyle(e).fontSize));
+  window.__was = all.map((e) => [e, e.style.fontSize]);
+  /* (a browser that makes the text alone larger leaves a length in em as it was) */
+  all.forEach((e, i) => { const css = e.getAttribute('style') || ''; if (/\dem\b/.test(css)) e.setAttribute('style', css.replace(/(-?[\d.]+)em\b/g, (x, n) => n * size[i] + 'px')); });
+  all.forEach((e, i) => { e.style.fontSize = size[i] * by + 'px'; });
+}, by);
+/* what a page measures with, in the drawing's px: the lines a thing's words are written in (as high as its font asks,
+   blank and all), its own box, and the last (innermost) box whose words start so */
+const RULER = `const fr = document.getElementById('frame'), o = document.getElementById('box').getBoundingClientRect(), s = o.width / 390, px = (r) => ({ l: (r.left - o.left) / s, t: (r.top - o.top) / s, r: (r.right - o.left) / s, b: (r.bottom - o.top) / s });
+  const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter((r) => r.width > 1).map(px); }, box = (e) => px(e.getBoundingClientRect()), leaf = (re) => [...fr.querySelectorAll('div')].filter((d) => re.test(d.textContent.trim())).pop();
+  const inside = (a, b, x, y) => a.l >= b.l + x && a.r <= b.r - x && a.t >= b.t + y && a.b <= b.b - y;`;
 const CHIP = '#frame a[aria-label^="Voz apagada"]';
 /* the site opened again with progress kept: the state a function of tpCourse (C) makes */
 async function seeded(p, src) {
@@ -223,7 +238,7 @@ async function slowH2(b0, pause) {
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
-  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stamp: '', wait: 0, lose: null };
+  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stamp: '', wait: 0, lose: null, sent: null };
   const asks = [];
   const srv = http.createServer((req, res) => { if (opts.wait) setTimeout(() => answer(req, res), opts.wait); else answer(req, res); });
   const answer = (req, res) => {
@@ -245,6 +260,7 @@ async function pagesLike() {
     const head = { 'cache-control': 'max-age=' + opts.maxAge, etag, 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); res.end(); return; }
     head['content-length'] = body.length;
+    if (opts.sent) opts.sent(u, body);
     res.writeHead(200, head);
     if (opts.cut || (opts.tear && opts.tear.test(u))) { res.write(body.subarray(0, body.length >> 1)); setTimeout(() => res.socket && res.socket.destroy(), opts.cut ? 30 : 500); return; }
     res.end(body);
@@ -1412,16 +1428,18 @@ function visits(site) {
         await v.p.waitForTimeout(2500);
         const stalled = await v.p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => -1);
         await ctx.setOffline(true); await v.p.waitForTimeout(300);
-        /* the clock starts before the phone is back online: the page's new request can reach the server before
-           setOffline() has returned here */
-        const back = Date.now();
+        /* what the page asks for is read from the page, and so is the moment it is told that the phone is back online:
+           on a busy machine the worker is told a moment later, answers the new request with its copy, and the server
+           never sees it */
+        await v.p.evaluate(() => window.addEventListener('online', () => { window.__back = performance.now(); }));
         await ctx.setOffline(false);
         let got = 0;
         for (let i = 0; i < 40 && !got; i++) { await v.p.waitForTimeout(250); got = await v.p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => 0); }
-        const asks = site.asks();
-        const again = asks.length >= 2 ? asks[1].at - back : -1;
-        check('with the worker in charge, a voice file that hangs is asked for again as soon as the phone is back online (an address of its own)', !stalled && got > 0 && again >= 0 && again < 4000 && /r=2/.test(asks[1].url),
-          `${stalled} clips while it hung, ${got} after; asks: ${asks.map((a) => a.url.split('/').pop()).join(', ')}; again ${again} ms after`);
+        const asks = await v.p.evaluate(() => performance.getEntriesByType('resource').filter((r) => /tp-sound-pre\.js/.test(r.name))
+          .map((r) => ({ url: r.name, ms: Math.round(r.startTime - window.__back) }))).catch(() => []);
+        const again = asks.find((a) => /&r=2$/.test(a.url));
+        check('with the worker in charge, a voice file that hangs is asked for again as soon as the phone is back online (an address of its own)', !stalled && got > 0 && again && again.ms > -100 && again.ms < 4000,
+          `${stalled} clips while it hung, ${got} after; asks (ms after): ${asks.map((a) => a.url.split('/').pop() + ' ' + a.ms).join(', ')}; the server saw ${site.asks().length}`);
         site.set({ watch: '', hang: '', maxAge: 600 });
         await ctx.close();
       }
@@ -1907,7 +1925,8 @@ function visits(site) {
   // 40. the child's own grade: chosen while starting and kept; in the sky a medallion tap only picks a grade (the card
   //     names it) and «Jaha!» goes there; a grade still being written sends the child back to their own grade, not to
   //     the nearest written one below (when their own grade is itself still being written: the nearest written grade
-  //     below it, not the lowest)
+  //     below it, not the lowest). A child who starts in Preescolar is not asked for the language of home: the first
+  //     later grade picked asks for it, and until it is chosen Back, or the page opened again, finds Preescolar's path
   if (want(40)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -1916,19 +1935,36 @@ function visits(site) {
     await clickName(p, 'link', /Jaha, vamos/);
     await clickName(p, 'button', /^Preescolar/);
     await clickName(p, 'link', /Elegir Preescolar/);
-    await clickName(p, 'button', /^Más castellano/);
-    await clickName(p, 'link', /¡Vamos!/);
+    const st0 = await appState(p);
     await clickName(p, 'link', /A caminar/);
     const k0 = await kept(p);
     check('the grade chosen at the start is kept as the child\'s own', k0 && k0.home === 'pre' && k0.grade === 'pre', JSON.stringify(k0 && { grade: k0.grade, home: k0.home }));
+    check('Preescolar, played the same in every house, goes from its grade to its figure, with no question on the language of home', st0.screen === 'Ready' && !st0.track && k0 && !k0.track, JSON.stringify([st0.screen, st0.track, k0 && k0.track]));
     await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
     const mine = await p.locator('#frame button[aria-label*="tu grado"]').getAttribute('aria-label');
     await p.locator('#frame button[aria-label^="9.º grado"]').click(); await p.waitForTimeout(1200);
     const st1 = await appState(p), k1 = await kept(p), t1 = await frameText(p);
     check('in the sky the child\'s own grade is marked, and a medallion tap only picks a grade: the card names it, nothing moves', /^Preescolar/.test(mine || '') && st1.screen === 'Sky' && k1.grade === 'pre' && /9\.º GRADO/.test(t1), (mine || '').slice(0, 30) + ' | ' + st1.screen + ' ' + k1.grade);
-    await clickName(p, 'link', /Jaha! Ir al camino de 9\.º grado/); await p.waitForTimeout(900);
+    /* the first later grade picked: the language of home, which nothing said yet. The phone's Back goes back to the
+       sky; the page opened again there, to Preescolar's path */
+    const to9 = async () => {
+      await p.locator('#frame button[aria-label^="9.º grado"]').click(); await p.waitForTimeout(1200);
+      await clickName(p, 'link', /Jaha! Ir al camino de 9\.º grado/); await p.waitForTimeout(900);
+      const s = await appState(p), k = await kept(p);
+      return [s.screen, s.grade, k.grade, k.track || 'none'].join(' ');
+    };
+    const ask = await to9();
+    await p.goBack(); await p.waitForTimeout(800);
+    const backTo = (await appState(p)).screen;
+    await to9();
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+    const again = await appState(p);
+    check('…«Jaha!» asks for the language of home first, over Preescolar\'s path as it was: Back goes to the sky, and the page opened again, to that path', ask === 'Home pre pre none' && backTo === 'Sky' && again.screen === 'Main' && again.grade === 'pre', [ask, backTo, again.screen, again.grade].join(' | '));
+    await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
+    await to9();
+    await clickName(p, 'button', /^Más castellano/); await clickName(p, 'link', /¡Vamos a 9\.º grado!/); await p.waitForTimeout(300);
     const st2 = await appState(p), t2 = await frameText(p);
-    check('…«Jaha!» goes there', st2.screen === 'Main' && st2.grade === 'g9', st2.screen + ' ' + st2.grade);
+    check('…and goes there once it is chosen', st2.screen === 'Main' && st2.grade === 'g9' && st2.track === 'L2', [st2.screen, st2.grade, st2.track].join(' '));
     check('a grade still being written offers the child\'s own grade meanwhile, not the nearest below', /Mientras tanto, jugá en Preescolar/.test(t2) && /Ir a Preescolar/.test(t2), (t2.match(/Mientras tanto[^.]*\./) || [''])[0]);
     await clickName(p, 'link', /Ir a Preescolar/); await p.waitForTimeout(700);
     const k2 = await kept(p);
@@ -1952,8 +1988,8 @@ function visits(site) {
   //     with everything written played, it offers to play its nights again: the sky opened on the grade's sheet of
   //     units (2.º grado, then 1.º grado, never the sky's pick alone); a grade still being written with all its written
   //     nights played offers to play them again (2.º grado as it was before its unit 6, its lessons served so). A 2.º
-  //     grado child playing 1.º grado while 2.º grado has nights to play is told so on the path, with a second button
-  //     that goes there, and the sky picks 2.º grado
+  //     grado child whom the app sent to 1.º grado is told on the path when 2.º grado has nights to play, with a second
+  //     button that goes there, and the sky picks 2.º grado; one who went to 1.º grado by themselves is told of nothing
   if (want(41)) {
     /* every written step of every grade done, a 2.º grado child */
     const all = `const all = ['pre', 'g1', 'g2', 'g3'].map((g) => C.sample(g, 'BI', C.sessions(g).map((s) => s.ready).lastIndexOf(true) + 1));
@@ -2012,7 +2048,8 @@ function visits(site) {
       await ctx.close();
     }
     {
-      /* a 2.º grado child on 1.º grado (as main's «Mientras tanto» left them), with 2.º grado's unit 6 to play */
+      /* a 2.º grado child on 1.º grado, all of 2.º grado played but its unit 6, which has come since: sent there by the
+         path's «Mientras tanto», as a record from before that was kept tells (tpCourse: sentAs) */
       const ctx = await b.newContext(phone); const p = await ctx.newPage();
       await seeded(p, `const s = C.sample('g2', 'L2', C.sessions('g2').findIndex((x) => x.unit === 6)); const g1 = C.sample('g1', 'L2', 2);
         Object.assign(s.done, g1.done); Object.assign(s.checks, g1.checks); s.home = 'g2'; s.grade = 'g1'; return s;`);
@@ -2023,7 +2060,23 @@ function visits(site) {
       await p.goBack(); await p.waitForTimeout(900);
       await clickName(p, 'link', /^Jaha! Ir a 2\.º grado/); await p.waitForTimeout(600);
       const st2 = await appState(p), t2 = await frameText(p);
-      check('a 2.º grado child on 1.º grado while 2.º grado has nights to play: the path says so, beside tonight\'s button a second one goes there, and the sky picks 2.º grado', shown && /2\.º GRADO · 1\.ER CICLO/.test(t1) && st2.grade === 'g2' && st2.home === 'g2' && /Ype ha panambi/.test(t2), (t0.match(/¡Hay noches nuevas[^!]*!/) || ['no line'])[0] + ' | ' + (t1.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + st2.grade + ' ' + (t2.match(/NOCHE \d DE \d · 3 JUEGOS \S+ \S+ \S+/) || ['?'])[0]);
+      check('a 2.º grado child sent to 1.º grado, once 2.º grado has nights to play: the path says so, beside tonight\'s button a second one goes there, and the sky picks 2.º grado', shown && /2\.º GRADO · 1\.ER CICLO/.test(t1) && st2.grade === 'g2' && st2.home === 'g2' && /Ype ha panambi/.test(t2), (t0.match(/¡Hay noches nuevas[^!]*!/) || ['no line'])[0] + ' | ' + (t1.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + st2.grade + ' ' + (t2.match(/NOCHE \d DE \d · 3 JUEGOS \S+ \S+ \S+/) || ['?'])[0]);
+      await ctx.close();
+    }
+    {
+      /* a 2.º grado child in the middle of a unit goes to 1.º grado by the sky: nothing new waits in 2.º grado */
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      await seeded(p, `return Object.assign(C.sample('g2', 'L2', 5), { home: 'g2' });`);
+      await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(900);
+      await p.locator('#frame button[aria-label^="1.º grado"]').click(); await p.waitForTimeout(500);
+      await clickName(p, 'link', /^Jaha! Ir al camino de 1\.º grado/);
+      for (let i = 0; i < 24 && (await appState(p)).screen !== 'Main'; i++) await p.waitForTimeout(250);
+      await p.waitForTimeout(600);
+      const t = [await frameText(p)], k = await kept(p);
+      await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      t.push(await frameText(p));
+      check('a 2.º grado child who goes to 1.º grado by themselves is told of no new nights there, nor after a reload', t.every((x) => /^1\.º grado/.test(x) && /NOCHE 1 DE 3/.test(x) && !/noches nuevas/.test(x)) && k.sent === false && k.home === 'g2',
+        t.map((x) => (x.match(/¡Hay noches nuevas[^!]*!/) || ['no line'])[0]).join(' | ') + ', kept: sent ' + k.sent);
       await ctx.close();
     }
     {
@@ -2165,9 +2218,11 @@ function visits(site) {
   }
 
   // 45. what the grown-ups read about where the progress is kept: Safari on an iPhone or iPad (not from the home-screen
-  //     icon) gets the advice to add the app to the home screen on the first screen, before anything is chosen; other
-  //     browsers do not; opened from the icon, the grown-ups' screen says its progress is kept there. With a browser
-  //     that cannot keep it (the engine tells: tpCourse.cannotKeep), their screen says so and what to do
+  //     icon) gets the steps that put the app on the home screen on the first screen, before anything is chosen; other
+  //     browsers do not, and read what the first visit downloads in their place (part 72 measures it). These lines are
+  //     drawn large enough to read in the smallest windows, and meet nothing. Opened from the icon, the grown-ups'
+  //     screen says its progress is kept there. With a browser that cannot keep it (the engine tells:
+  //     tpCourse.cannotKeep), their screen says so and what to do
   if (want(45)) {
     const visit = async (init, then) => {
       const ctx = await b.newContext(phone); const p = await ctx.newPage();
@@ -2177,31 +2232,38 @@ function visits(site) {
       await ctx.close();
       return out;
     };
-    const safari = await visit(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => false, configurable: true }); }, frameText);
+    const inSafari = () => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => false, configurable: true }); };
+    const safari = await visit(inSafari, frameText);
     const other = await visit(null, frameText);
-    check('Safari on an iPhone: the first screen says to add the app to the home screen first; other browsers do not', /agregá la app a la pantalla de inicio/.test(safari) && !/pantalla de inicio/.test(other), (safari.match(/En iPhone[^.]*\./) || ['?'])[0]);
-    /* the note fits between the title's line and the start button, asleep and awake, also on a small phone */
-    const boxes = async (p) => p.evaluate(() => {
-      const fr = document.getElementById('frame'), s = +(/scale\(([0-9.]+)\)/.exec(fr.style.transform) || [0, 1])[1], top = fr.getBoundingClientRect().top;
-      const at = (el) => { const r = el.getBoundingClientRect(); return [Math.round((r.top - top) / s), Math.round((r.bottom - top) / s)]; };
-      const note = fr.querySelector('[role="note"]'), sub = [...fr.querySelectorAll('div')].find((d) => !d.children.length && /^El camino del tapir/.test(d.textContent.trim()));
-      const btn = [...fr.querySelectorAll('a')].find((a) => /Epáy|Jaha/.test(a.getAttribute('aria-label') || ''));
-      return note && sub && btn ? { sub: at(sub), note: at(note), btn: at(btn) } : null;
+    check('Safari on an iPhone: the first screen gives the two steps to the home screen first; other browsers do not',
+      /antes de empezar: tocá «Compartir» \(si no se ve, en «•••»\) y «Agregar a inicio» \(o «Agregar a pantalla de inicio»\)\. Abrí la app desde ahí: así no se borra lo jugado\./.test(safari) && !/iPhone|a inicio|de inicio/.test(other), (safari.match(/En iPhone.*/) || ['?'])[0]);
+    /* from top to bottom, in the window's px: the Moon and Mborevi'i, the title and its line, the button (with its
+       shadow), and what stands under it (the steps, or the line on the connection and the grades): each clear of the
+       one before, the first under the button with its words within its sides, the last within the window; and the size
+       of that first one's letters as drawn */
+    const stack = (p) => p.evaluate(() => {
+      const fr = document.getElementById('frame'), all = document.getElementById('box').getBoundingClientRect(), s = all.width / 390, leaf = (re) => [...fr.querySelectorAll('div')].filter((d) => re.test(d.textContent.trim())).pop();
+      const words = (el) => { const g = document.createRange(); g.selectNodeContents(el); const r = [...g.getClientRects()]; return { top: Math.min(...r.map((x) => x.top)), bottom: Math.max(...r.map((x) => x.bottom)), left: Math.min(...r.map((x) => x.left)), right: Math.max(...r.map((x) => x.right)) }; };
+      const moon = fr.querySelector('svg path[stroke="#3B2418"][fill="#FFE7A3"]').getBoundingClientRect(), him = fr.querySelector('svg[aria-label^="Mborevi"]').getBoundingClientRect(), key = [...fr.querySelectorAll('a')].find((a) => /Epáy|Jaha/.test(a.getAttribute('aria-label') || '')).getBoundingClientRect();
+      const steps = fr.querySelector('[role="note"]'), under = steps ? [steps] : [leaf(/^La primera vez baja/), leaf(/^Sigue los grados/)], line = under[0];
+      if (!under.every(Boolean)) return null;
+      const w = words(line), side = line.getBoundingClientRect(), rows = [[moon.top, Math.max(moon.bottom, him.bottom)], fr.querySelector('h1').getBoundingClientRect(), words(leaf(/^El camino del tapir/)), [key.top, key.bottom + 5 * s], ...under.map((e) => e.getBoundingClientRect())].map((r) => (Array.isArray(r) ? r : [r.top, r.bottom]));
+      const free = rows.every((r, i) => !i || r[0] >= rows[i - 1][1] - 0.5) && w.left >= side.left && w.right <= side.right && side.left >= all.left && side.right <= all.right && rows[rows.length - 1][1] <= innerHeight - 4;
+      return { free, px: +(parseFloat(getComputedStyle(line).fontSize) * s).toFixed(1), rows: rows.map((r) => r.map((x) => Math.round(x))) };
     });
-    const fits = (m) => !!m && m.note[0] >= m.sub[1] && m.note[1] <= m.btn[0];
     const placed = [];
-    for (const [w, h] of [[390, 844], [360, 560]]) {
-      const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
-      await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => false, configurable: true }); });
+    for (const [w, h] of [[390, 844], [390, 664], [375, 553], [360, 560], [320, 640]]) for (const init of [inSafari, null]) {
+      const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h } });
+      if (init) await ctx.addInitScript(init);
       const p = await ctx.newPage();
       await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
-      const asleep = await boxes(p);
-      await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500);
-      const awake = await boxes(p);
-      placed.push([w + 'x' + h, asleep, awake]);
+      const asleep = await stack(p);
+      await clickName(p, 'link', /Epáy/); await p.waitForTimeout(900);
+      placed.push([w + 'x' + h + (init ? ' Safari' : ''), asleep, await stack(p)]);
       await ctx.close();
     }
-    check('…and the note overlaps neither the line above it nor the button below, asleep and awake (390×844, 360×560)', placed.every((x) => fits(x[1]) && fits(x[2])), JSON.stringify(placed));
+    const cramped = placed.filter((x) => x.slice(1).some((m) => !m || !m.free || m.px < 12));
+    check('…and the lines under its button, those steps or the one on the connection, meet nothing, asleep and awake, 12 px or more as drawn', !cramped.length, JSON.stringify(cramped.length ? cramped : placed.map((x) => [x[0], x[1].px])));
     const icon = await visit(() => { Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }); }, async (p) => {
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('g1', 'L2', 5)); });
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
@@ -2321,9 +2383,9 @@ function visits(site) {
   }
 
   // 48. a unit opened from the grown-ups' screen (the one the class is on), its big star not lit nor its turn yet: the
-  //     path shows every one of its nights open, in any order, stays on it once a night is played, and says how to put
-  //     it down; Back does, once, and the path is tonight's again; what was played there is kept. Opened again and the
-  //     page reloaded: tonight's path
+  //     path shows every one of its nights open, in any order, and stays on it once a night is played, and after a
+  //     reload; Back leaves there, as on any path, and does not put it away; «Volver al camino» does: tonight's path
+  //     again, and after a reload too, with what was played there kept
   if (want(48)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -2346,16 +2408,22 @@ function visits(site) {
     check('a unit opened from Para grandes: all its nights open on the path, whatever its turn; a night played, the path stays on it',
       at0.view === 0 && at1.screen === 'Main' && at1.view === 4 && nights >= 3 && /Volver al camino/.test(t1) && at2.screen === 'Tonight' && id === 'g1u04n3' && at3.screen === 'Main' && at3.view === 4,
       [at0, at1, at2, at3].map((x) => x.screen + ' unit ' + x.view + ' ' + x.tonight).join(' → ') + '; ' + nights + ' steps, played ' + id);
-    await p.goBack(); await p.waitForTimeout(900);
-    const at4 = await night(), k = await kept(p);
-    const played = Object.keys(k.done.g1).length;
-    check('…Back puts it down, once: tonight\'s path again, the night played kept', at4.screen === 'Main' && at4.view === 0 && at4.tonight === at0.tonight && played === 5 && p.url().startsWith(BASE), at4.screen + ' unit ' + at4.view + ' ' + at4.tonight + ', ' + played + ' nights kept');
-    await holdGrownups(p);
-    await p.locator('#frame button[aria-label^="Unidad 6"]').click(); await p.waitForTimeout(800);
-    const at5 = await night();
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
-    const at6 = await night();
-    check('…it is not kept: opened again after a reload, the path is tonight\'s', at5.view === 6 && at6.screen === 'Main' && at6.view === 0 && at6.tonight === at0.tonight, at5.view + ' → ' + at6.view + ' ' + at6.tonight);
+    const at4 = await night(), t4 = await frameText(p);
+    check('…it stays open: after a reload the path is on it, and says how to put it away', at4.screen === 'Main' && at4.view === 4 && /Esta unidad la abrió un grande/.test(t4) && /Volver al camino/.test(t4), at4.screen + ' unit ' + at4.view);
+    /* (it leaves the site: the page is then asked for again) */
+    await p.goBack(); await p.waitForTimeout(900);
+    const left = p.url();
+    await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+    const at5 = await night();
+    check('…Back leaves there, as on any path, and does not put it away', !left.startsWith(BASE) && at5.screen === 'Main' && at5.view === 4, left + ', then ' + at5.screen + ' unit ' + at5.view);
+    await clickName(p, 'link', /^Volver al camino/); await p.waitForTimeout(500);
+    const at6 = await night(), k = await kept(p);
+    const played = Object.keys(k.done.g1).length;
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+    const at7 = await night();
+    check('…«Volver al camino» puts it away: tonight\'s path again, after a reload too, the night played kept',
+      [at6, at7].every((x) => x.screen === 'Main' && x.view === 0 && x.tonight === at0.tonight) && played === 5 && !('held' in k), [at6, at7].map((x) => x.screen + ' unit ' + x.view + ' ' + x.tonight).join(' → ') + ', ' + played + ' nights kept');
     await ctx.close();
   }
 
@@ -2498,7 +2566,8 @@ function visits(site) {
 
   // 54. the three screens a grown-up reads before the first night (grade, language at home, the grade's sky): on a
   //     small phone their text is 12 px or more (it was 8 to 10), in a list that scrolls to its last line, with the
-  //     yellow key in the window; on a phone as tall as the drawing nothing scrolls, in any grade
+  //     yellow key in the window, and the three languages to choose from show whole; on a phone as tall as the drawing
+  //     nothing scrolls, in any grade
   if (want(54)) {
     const NODE = APPSTATE.replace('return s.state;', 'return s;');
     const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();
@@ -2523,8 +2592,8 @@ function visits(site) {
     });
     const small = [];
     for (const n of ['Grade', 'Home', 'Ready']) { await show(n, 'g1'); small.push([n, await read()]); }
-    check('360x640: the grade, the language at home and the sky are read at 12 px or more, scroll to their last line, and keep their key in the window',
-      small.every(([, r]) => r.least >= 12 && r.over > 0 && r.end && r.key), JSON.stringify(small));
+    check('360x640: the grade, the language at home and the sky are read at 12 px or more, scroll to their last line (the language shows whole), and keep their key in the window',
+      small.every(([n, r]) => r.least >= 12 && (n === 'Home' ? r.over === 0 : r.over > 0) && r.end && r.key), JSON.stringify(small));
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
     const cut = []; let seen = 0;
     const grades = await p.evaluate(() => window.tpCourse.grades().map((g) => g.code));
@@ -2722,7 +2791,7 @@ function visits(site) {
     await clickName(p2, 'button', /^Preescolar/);
     const g2 = await key();
     await clickName(p2, 'link', /Elegir Preescolar/);
-    check('on the first start no grade is chosen, and «Jaha!» waits until one is', g0[0] === 'Jaha! Elegí un grado' && g0[1] === 'true' && g0[2] === 0 && g1 === 'Grade' && g2[0] === 'Jaha! Elegir Preescolar' && g2[1] === 'false' && g2[2] === 1 && (await appState(p2)).screen === 'Home', JSON.stringify([g0, g1, g2]));
+    check('on the first start no grade is chosen, and «Jaha!» waits until one is', g0[0] === 'Jaha! Elegí un grado' && g0[1] === 'true' && g0[2] === 0 && g1 === 'Grade' && g2[0] === 'Jaha! Elegir Preescolar' && g2[1] === 'false' && g2[2] === 1 && (await appState(p2)).screen === 'Ready', JSON.stringify([g0, g1, g2]));
     await ctx.close();
   }
 
@@ -2817,6 +2886,142 @@ function visits(site) {
         await ctx.close();
       }
     } finally { await site.close(); }
+  }
+
+  // 62. two children on one phone (a small one, 360×640): with one there is no chip and no board; the second is added
+  //     from «Para grandes» by the animals, the first child's asked for first, with Back at each step; each plays a
+  //     path of their own, changed from the chip on it; the page opens on who plays, after a reload and without a
+  //     connection too, and Back leaves there and on the path; «Quitar» and «Empezar de cero» ask once more, no answer
+  //     lies where the finger was, and the second tap of a double tap answers nothing; the first child taken away, the
+  //     other is whole and the only one, also in a second page left open on the child who is gone. On a phone with no
+  //     room for a second child, adding says so, and can be tried again
+  if (want(62)) {
+    const site = await pagesLike();
+    const { START, copied, offline } = visits(site);
+    const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } });
+    try {
+      const p = await ctx.newPage();
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      const until = async (q, re) => { let t = ''; for (let i = 0; i < 60 && !re.test(t); i++) { await q.waitForTimeout(250); t = await frameText(q).catch(() => ''); } await q.waitForTimeout(500); return t; };
+      const goTo = async (q, re) => { await q.goto(START, { waitUntil: 'load' }); return until(q, re); };
+      const keys = () => p.evaluate(() => Object.keys(localStorage).sort().map((k) => k.replace('mborevi-rape', '')).join());
+      const text = (k) => p.evaluate((x) => localStorage.getItem(x), k);
+      const tap = async (q, role, name) => { await q.getByRole(role, { name }).first().tap(); await q.waitForTimeout(700); };
+      const back = async (q) => { await q.goBack(); await q.waitForTimeout(900); };
+      const h1 = (q) => q.evaluate(() => [...document.querySelectorAll('#frame h1')].map((x) => x.textContent).join(' + '));
+      const chip = (q) => q.evaluate(() => { const c = document.querySelector('#frame button[aria-label^="Juega "]'); return c ? c.getAttribute('aria-label') : 'no chip'; });
+      const who = (q) => q.evaluate(() => [...document.querySelectorAll('#frame button')].map((x) => x.getAttribute('aria-label')).join(' | '));
+      /* what a finger is given to touch, in the drawing's own size */
+      const least = (q) => q.evaluate(() => { const k = document.getElementById('frame').getBoundingClientRect().width / document.getElementById('frame').offsetWidth || 1; return Math.floor(Math.min(...[...document.querySelectorAll('#frame button, #frame a[href]')].map((x) => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height) / k; })) + 0.01); });
+      const PATH = /NOCHE \d DE 3|EL CAMINO|JUGAR OTRA VEZ/;
+
+      await goTo(p, /Epáy/);
+      await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' })); });
+      await goTo(p, PATH);
+      const kept1 = await copied(p), first = await text(KEY), one = [await chip(p), await keys()];
+      await holdGrownups(p);
+      await tap(p, 'button', /^Agregar otra niña u otro niño/);
+      const seen = [[await h1(p), (await who(p)).split(' | ').length, await least(p)]];
+      const whose = (await frameText(p)).match(/Está en 1\.º grado y tiene \d+ estrellas/);
+      await back(p); seen.push([(await appState(p)).screen]);
+      await tap(p, 'button', /^Agregar otra niña u otro niño/);
+      await tap(p, 'button', 'El perro'); seen.push([await h1(p), (await who(p)).split(' | ').length]);
+      await back(p); seen.push([await h1(p)]);
+      const early = await keys();
+      await tap(p, 'button', 'El perro'); await tap(p, 'button', 'El pájaro');
+      seen.push([(await appState(p)).screen]);
+      check('a second child is added by the animals: first the one of the child who plays, said by grade and stars, then the new one\'s; Back goes one step back each time, with nothing written',
+        one.join() === 'no chip,' && whose && early === '' && JSON.stringify(seen) === JSON.stringify([['El animal de quien ya juega', 9, 64], ['Grownups'], ['El animal de quien empieza', 8], ['El animal de quien ya juega'], ['Grade']]),
+        JSON.stringify([one, whose && whose[0], early, seen]));
+
+      await tap(p, 'button', /^Preescolar/); await tap(p, 'link', /Elegir Preescolar/);
+      const ready = (await appState(p)).screen;
+      await tap(p, 'link', /A caminar/);
+      const t1 = await frameText(p), c1 = await chip(p);
+      await clickName(p, 'link', /¡Vamos!/); await playMeet(p);
+      await clickName(p, 'link', /Al juego que sigue/); await back(p);
+      const mine = await kept(p, KEY + '-2');
+      check('the new child picks a grade, is not asked the language of home again, and plays a path of their own; the first child\'s record is as it was',
+        ready === 'Ready' && /^Preescolar/.test(t1) && /^Juega el pájaro\. Tocá para cambiar/.test(c1) && keptGames(mine).length === 1 && mine.track === 'L2' && (await text(KEY)) === first && (await keys()) === ',-2,-players',
+        [ready, t1.slice(0, 30), c1, keptGames(mine).length + ' night begun', await keys()].join(' | '));
+
+      await tap(p, 'button', /^Juega el pájaro/);
+      const b1 = [await h1(p), await who(p), await least(p)];
+      await tap(p, 'button', /^El perro: 1\.º grado/);
+      const t2 = await frameText(p), c2 = await chip(p);
+      await back(p); const left = p.url();
+      check('the chip on the path leads to who plays, a card for each with their grade and stars; a tap opens that child\'s path; Back leaves there',
+        b1[0] === 'Máva ohugáta?' && /^El perro: 1\.º grado, \d+ estrellas \| El pájaro: Preescolar, 1 estrella$/.test(b1[1]) && b1[2] >= 64 && /^1\.º grado/.test(t2) && /^Juega el perro/.test(c2) && left === 'about:blank',
+        [...b1, t2.slice(0, 30), c2, left].join(' | '));
+
+      const t3 = await goTo(p, /Máva ohugáta/);
+      await back(p); const left2 = p.url();
+      await offline(ctx, true);
+      const t4 = await goTo(p, /Máva ohugáta/);
+      await tap(p, 'button', /^El pájaro/);
+      const t5 = await frameText(p), c5 = await chip(p);
+      await offline(ctx, false);
+      check('the page opens on who plays, where Back leaves; without a connection too, and the child\'s path is there',
+        kept1 && /¿Quién va a jugar\?/.test(t3) && left2 === 'about:blank' && /Máva ohugáta/.test(t4) && /^Preescolar/.test(t5) && /^Juega el pájaro/.test(c5), [t3.slice(0, 50), left2, t4.slice(0, 50), t5.slice(0, 30), c5].join(' | '));
+
+      /* a second page, open on the child who is about to go */
+      const q = await ctx.newPage();
+      await goTo(q, /Máva ohugáta/); await tap(q, 'button', /^El perro/);
+      const open = await chip(q);
+      await p.bringToFront();
+      await holdGrownups(p);
+      const box = async (l) => { const r = await l.boundingBox(); return { x: r.x, y: r.y, x2: r.x + r.width, y2: r.y + r.height }; };
+      const over = (r, s) => r.x < s.x2 && s.x < r.x2 && r.y < s.y2 && s.y < r.y2;
+      const asks = [];
+      for (const name of [/^Quitar el camino del perro/, /^Quitar el camino del pájaro/, /^Empezar de cero el camino del pájaro/]) {
+        const press = p.getByRole('button', { name });
+        await press.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+        const at = await box(press), mid = [(at.x + at.x2) / 2, (at.y + at.y2) / 2];
+        await p.touchscreen.tap(...mid); await p.waitForTimeout(90); await p.touchscreen.tap(...mid); await p.waitForTimeout(700);
+        const no = p.getByRole('button', { name: 'No, dejar' }), yes = p.getByRole('button', { name: /^Sí, / });
+        if (!(await yes.count())) { asks.push('no question'); continue; }
+        const y = await box(yes), n = await box(no);
+        asks.push([(await yes.innerText()), over(at, y) ? 'YES UNDER THE FINGER' : 'clear', n.x < y.x || n.y < y.y ? 'no first' : 'yes first', y.y2 <= 640 && n.y >= 0 ? 'in view' : 'cut'].join(' '));
+        await no.tap(); await p.waitForTimeout(700);
+        asks.push(await p.evaluate(() => (document.activeElement.getAttribute('aria-label') || document.activeElement.tagName)));
+      }
+      const all = await keys();
+      check('«Quitar» and «Empezar de cero» ask once more: the safe answer first, none where the finger was, and a double tap answers nothing; «No, dejar» gives the place back',
+        all === ',-2,-players' && JSON.stringify(asks) === JSON.stringify(['Sí, quitar clear no first in view', 'Quitar el camino del perro', 'Sí, quitar clear no first in view', 'Quitar el camino del pájaro', 'Sí, empezar de cero clear no first in view', 'Empezar de cero el camino del pájaro']), JSON.stringify(asks));
+
+      const birds = await kept(p, KEY + '-2');
+      await tap(p, 'button', /^Quitar el camino del perro/); await tap(p, 'button', 'Sí, quitar');
+      const st = await appState(p), k = await kept(p), t6 = await frameText(p);
+      await back(p); const c6 = await chip(p), t7 = await frameText(p);
+      await q.waitForTimeout(500);
+      const t8 = await frameText(q), c8 = await chip(q);
+      /* (its next game ended through the app's own handlers, as its board calls them) */
+      await q.evaluate(`(() => { const a = ${APPSTATE.replace('return s.state;', 'return s;')}; a.act.finish(window.tpCourse.view(a.state).game); })()`);
+      await q.waitForTimeout(500);
+      const k2 = await kept(p);
+      await goTo(p, PATH); const t9 = await frameText(p);
+      check('the first child taken away: the other is whole, and the only one; nothing of the child who is gone comes back from a page left open on them',
+        /^Juega el perro/.test(open) && st.screen === 'Grownups' && /Si en este aparato juega más de una niña o un niño/.test(t6) && (await keys()) === '' && JSON.stringify(k.done) === JSON.stringify(birds.done) && k.grade === 'pre' && c6 === 'no chip' && /^Preescolar/.test(t7)
+          && /^Preescolar/.test(t8) && c8 === 'no chip' && Object.keys(k2.done).join() === 'pre' && JSON.stringify(k2.done) !== JSON.stringify(k.done) && /^Preescolar/.test(t9), [open, st.screen, await keys(), k.grade, c6, t7.slice(0, 20), t8.slice(0, 20), c8, Object.keys(k2.done).join(), t9.slice(0, 20)].join(' | '));
+    } finally { await ctx.close(); await site.close(); }
+    {
+      const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();
+      await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+      /* all the room there is for this site taken, down to a few letters */
+      const keys = () => p.evaluate(() => Object.keys(localStorage).filter((k) => !/^fill/.test(k)).sort().map((k) => k.replace('mborevi-rape', '')).join());
+      await p.evaluate(() => { let n = 0; for (let size = 1 << 20; size >= 1; size >>= 1) { try { for (;;) localStorage.setItem('fill' + n++, 'x'.repeat(size)); } catch (e) {} } });
+      const had = await kept(p);
+      await holdGrownups(p);
+      await clickName(p, 'button', /^Agregar otra niña u otro niño/); await clickName(p, 'button', 'El perro'); await clickName(p, 'button', 'El pájaro');
+      const said = await p.evaluate(() => (document.querySelector('#frame [role="alert"]') || { textContent: 'nothing' }).textContent), none = await keys(), s0 = await appState(p);
+      const same = JSON.stringify(await kept(p)) === JSON.stringify(had);
+      await p.evaluate(() => Object.keys(localStorage).filter((k) => /^fill/.test(k)).forEach((k) => localStorage.removeItem(k)));
+      await clickName(p, 'button', 'El pájaro');
+      const s1 = await appState(p);
+      check('on a phone with no room left, adding a child says that it cannot, with everything as it was; once there is room it can', /^No se pudo agregar: /.test(said) && none === '' && same && s0.screen === 'Players' && s1.screen === 'Grade' && (await keys()) === ',-2,-players',
+        [said, 'keys «' + none + '»', s0.screen, s1.screen, await keys()].join(' | '));
+      await ctx.close();
+    }
   }
 
   // 64. the listening page as whoever opens it on the site gets it (voces/voces.html, with no database behind it): it
@@ -2973,6 +3178,353 @@ function visits(site) {
       check('and a visit that breaks off after that sets nothing aside, loses nothing, and leaves an app that opens', /NOCHE 3 DE 3/.test(y.t) && Object.keys(left).join() === 'mborevi-rape-1' && !had.some((u) => !left['mborevi-rape-1'].includes(u)), Object.keys(left).join(', ') + ' | ' + y.t.slice(0, 60));
       await ctx.close();
     } finally { await site.close(); }
+  }
+
+  // 70. a grade whose voice file fails (no connection, on a grade never loaded): the word is written and its speaker
+  //     crossed out, as with the voice off, and the path tells the grown-ups why; none of it while the file is only
+  //     slow, and all of it goes by itself once the phone is online and the file comes: then the word plays
+  if (want(70)) {
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
+    const FILE = '**/project/tp-sound-pre.js*', SAYS = 'La voz de Preescolar todavía no está en este teléfono: abrí este grado una vez con internet.';
+    const open = (code) => p.evaluate(`((app) => { app.act.${code}; })(${APPSTATE.replace('return s.state;', 'return s;')})`);
+    /* the listening game's speaker: its name, whether it is crossed out, and the word written in the bubble */
+    const speaker = () => p.evaluate(() => {
+      const e = [...document.querySelectorAll('#frame button')].find((x) => /^(Escuchar la palabra|Sin voz todavía)/.test(x.getAttribute('aria-label') || ''));
+      if (!e) return null;
+      const said = [...document.querySelectorAll('#frame [lang="gn"]')].filter((x) => window.tpCourse.unitWords('pre', 1).some((w) => window.tpCourse.norm(w.gn) === x.textContent.trim()) && x.getClientRects().length);
+      return { name: e.getAttribute('aria-label'), crossed: [...e.querySelectorAll('path')].pop().getAttribute('opacity') === '1', word: said.map((x) => x.textContent.trim()).join() };
+    });
+    let asks = 0, slow = [], fails = false;
+    await seeded(p, `return Object.assign(C.sample('pre', 'L2', 3), { home: 'pre' });`);
+    await p.route(FILE, (route) => { asks++; if (fails) route.abort(); else slow.push(route); });
+    await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(2500);
+    const path0 = await frameText(p);
+    await open("open('preu01n1', 'pick')"); await p.waitForTimeout(2000);
+    const game0 = await speaker();
+    check('a voice file that is only slow: the path says nothing of it, and the speaker is not crossed out',
+      asks >= 1 && !/La voz de/.test(path0) && /NOCHE|ESTRELLA GRANDE/.test(path0) && game0 && /^Escuchar/.test(game0.name) && !game0.crossed, JSON.stringify([asks, game0]));
+    fails = true; slow.splice(0).forEach((r) => r.abort().catch(() => {}));
+    await p.waitForTimeout(1200);
+    const game1 = await speaker(); await p.waitForTimeout(5000);
+    const game2 = await speaker(), n = asks;
+    await open("go('Main')"); await p.waitForTimeout(600);
+    const path1 = await frameText(p);
+    await open('save({ voice: false })'); await p.waitForTimeout(300);
+    const mute = await frameText(p); await open('save({ voice: true })'); await p.waitForTimeout(300);
+    check('a voice file that failed: the speaker is crossed out, the word stays written, and the path tells the grown-ups why (not with the voice off, which it says)',
+      game1 && /^Sin voz todavía/.test(game1.name) && game1.crossed && !!game1.word && game2.word === game1.word && path1.includes(SAYS) && !/La voz de/.test(mute) && /Voz apagada/.test(mute), JSON.stringify([game1, game2, path1.includes(SAYS), mute.slice(0, 60)]));
+    check('and the file is not asked for over and over', n <= asks && n - 1 <= 4, `${n} asks in the 6 s after the failure`);
+    fails = false; await p.unroute(FILE);
+    await ctx.setOffline(true); await p.waitForTimeout(300); await ctx.setOffline(false);
+    let path2 = SAYS;
+    for (let i = 0; i < 40 && path2.includes(SAYS); i++) { await p.waitForTimeout(250); path2 = await frameText(p); }
+    await p.evaluate(() => { window.__played = []; const S = window.tpSound, was = S.play; S.play = function (k) { const ok = was.apply(S, arguments); window.__played.push([k, ok]); return ok; }; });
+    await open("open('preu01n1', 'pick')"); await p.waitForTimeout(1500);
+    const game3 = await speaker(), heard = await p.evaluate(() => window.__played.filter((x) => x[1] && /^w:/.test(x[0])).length);
+    check('once the phone is online the file comes by itself: the line goes, the speaker is whole again and the word plays',
+      !path2.includes(SAYS) && /NOCHE|ESTRELLA GRANDE/.test(path2) && game3 && /^Escuchar/.test(game3.name) && !game3.crossed && heard >= 1, JSON.stringify([game3, heard]));
+    await ctx.close();
+  }
+
+  // 71. where nothing can be kept (site data blocked) the family is told before the first night, by a line over the
+  //     last start screen's key, and on the path by a chip under the grown-ups' icon, a second handle of their gate as
+  //     «Voz apagada» is: a tap says to hold it, a hold fills the chip's own ring and opens their screen. With the
+  //     voice off too, one chip says both. Its words stand inside it and it covers nothing, on small phones too; where
+  //     the progress is kept, neither shows
+  if (want(71)) {
+    const SIZES = [[320, 640], [360, 560], [360, 640], [390, 844]], LINE = /^Lo que se juegue acá no se guarda: al cerrar la app, se pierde\. En el camino, «Para.grandes» dice qué hacer\.$/;
+    const start = async (blocked, w, h) => {
+      const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h } });
+      if (blocked) await ctx.addInitScript(() => Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } }));
+      const p = await ctx.newPage();
+      await p.goto(SITE, { waitUntil: 'networkidle' });
+      await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500);
+      await clickName(p, 'link', /Jaha, vamos/); await clickName(p, 'button', /^1\.º grado/); await clickName(p, 'link', /Elegir 1\.º grado/);
+      await clickName(p, 'button', /^Más castellano/); await clickName(p, 'link', /¡Vamos!/);
+      return [ctx, p];
+    };
+    const line = (p) => p.evaluate((re) => {
+      const e = [...document.querySelectorAll('#frame div')].find((d) => !d.childElementCount && new RegExp(re).test(d.textContent.trim()));
+      if (!e) return null;
+      const r = e.getBoundingClientRect(), k = [...document.querySelectorAll('#frame a[href]')].pop().getBoundingClientRect();
+      return { seen: r.top >= 0 && r.bottom <= k.top && k.bottom <= innerHeight && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e, px: +(parseFloat(getComputedStyle(e).fontSize) * document.getElementById('box').getBoundingClientRect().width / 390).toFixed(1) };
+    }, LINE.source);
+    /* the chip as drawn, in the drawing's px: its tap area, its words inside its pill, and what else its pill meets */
+    const chip = (p) => p.evaluate(() => {
+      const a = [...document.querySelectorAll('#frame a[data-ring="chip"]')];
+      if (!a.length) return null;
+      const s = document.getElementById('box').getBoundingClientRect().width / 390, pill = a[0].lastElementChild, q = pill.getBoundingClientRect(), t = a[0].getBoundingClientRect();
+      const boxes = (root) => {
+        const out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), rg = document.createRange(); let n;
+        while ((n = w.nextNode())) if (n.data.trim()) { rg.selectNodeContents(n); [...rg.getClientRects()].filter((r) => r.width > 1).forEach((r) => out.push([n.data.trim(), r])); }
+        return out;
+      };
+      const meets = (r) => Math.min(r.right, q.right) - Math.max(r.left, q.left) > 0.5 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 0.5;
+      const words = boxes(pill), others = boxes(document.getElementById('frame')).filter(([x, r]) => !pill.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) || meets(r)).filter(([x]) => !words.some((w) => w[0] === x));
+      const near = [...document.querySelectorAll('#frame a, #frame button')].filter((e) => e !== a[0]).map((e) => [e.getAttribute('aria-label') || e.textContent.trim(), e.getBoundingClientRect()]);
+      return { n: a.length, name: a[0].getAttribute('aria-label'), says: pill.innerText.replace(/\s+/g, ' ').trim(), tap: [t.width, t.height].map((x) => Math.round(x / s)),
+        out: words.filter(([, r]) => r.left < q.left + 2 || r.right > q.right - 2 || r.top < q.top - 0.5 || r.bottom > q.bottom + 0.5).map((x) => x[0]),
+        meets: others.concat(near).filter(([, r]) => meets(r)).map(([x]) => x.slice(0, 30)), front: pill.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)) };
+    });
+    const good = (c, says, name) => !!c && c.n === 1 && c.says === says && name.test(c.name) && c.tap[0] >= 64 && c.tap[1] >= 64 && !c.out.length && !c.meets.length && c.front;
+    const NAME = /^No se guarda lo jugado: mantené apretado para abrir Para grandes y ver qué hacer$/, BOTH = /^Voz apagada, y no se guarda lo jugado: mantené apretado para abrir Para grandes$/;
+    const voice = async (p, on) => { await p.evaluate(`((app) => { app.act.save({ voice: ${on} }); })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(300); };
+    const lines = [], drawn = [];
+    let ctx = null, p = null;
+    for (const [w, h] of SIZES) {
+      if (ctx) await ctx.close();
+      [ctx, p] = await start(true, w, h);
+      lines.push([w + 'x' + h, await line(p)]);
+      await clickName(p, 'link', /A caminar/);
+      for (const on of [false, true]) {
+        await voice(p, on);
+        const c = await chip(p);
+        if (!good(c, on ? 'No se guarda lo jugado' : 'Voz apagada No se guarda', on ? NAME : BOTH)) drawn.push([w + 'x' + h, on, c]);
+      }
+    }
+    check('nothing can be kept: the last start screen says so over its key, in the window on small phones too', lines.every(([, l]) => l && l.seen && l.px >= 11), JSON.stringify(lines));
+    check('…and so does the path\'s chip, with «Voz apagada» in it when the voice is off: its words inside it, 64 px to hold, over nothing else', !drawn.length, drawn.length ? JSON.stringify(drawn) : lines.map((x) => x[0]).join(', '));
+    const HANDLE = '#frame a[aria-label^="No se guarda"]', at = () => p.evaluate(() => { const x = document.querySelector('#frame a[data-ring="chip"] svg[width="142"] path'), cs = getComputedStyle(x); return [Math.round(parseFloat(cs.strokeDashoffset)), cs.opacity]; });
+    await p.locator(HANDLE).click(); await p.waitForTimeout(400);
+    const tap = [(await appState(p)).screen, /Mantené apretado/.test(await frameText(p))];
+    await p.waitForTimeout(2800);
+    const idle = await at();
+    const r = await p.locator(HANDLE).boundingBox();
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(350);
+    const part = await at(); await p.waitForTimeout(1300);
+    const full = await at(); await p.mouse.up(); await p.waitForTimeout(700);
+    const st = await appState(p), t = await frameText(p);
+    check('…a tap on it says to hold it, and a hold fills its ring and opens the grown-ups\' screen, which says what to do', tap[0] === 'Main' && tap[1] && idle[1] === '0' && part[1] === '1' && part[0] > 0 && part[0] < idle[0] && full[0] === 0 && st.screen === 'Grownups' && /En este navegador no se puede guardar lo jugado: al cerrar la app, se pierde\. Para que se guarde/.test(t),
+      JSON.stringify([tap, idle, part, full, st.screen]));
+    await ctx.close();
+    const [ctx2, p2] = await start(false, 390, 844);
+    const kept0 = await line(p2);
+    await clickName(p2, 'link', /A caminar/);
+    check('where the progress is kept neither shows', kept0 === null && (await chip(p2)) === null && (await appState(p2)).screen === 'Main', JSON.stringify([kept0, await chip(p2)]));
+    await ctx2.close();
+  }
+
+  // 72. what the first screen and «Para grandes» say of the connection is measured: «La primera vez baja 1 o 2 megas.
+  //     Después anda sin internet: cada grado lo pide una vez, para su voz.» A first visit in each grade that can be
+  //     played, its voice and the worker's copies in it, downloads that (to the nearest megabyte, the text files
+  //     compressed as the public site sends them), no file twice and no other grade's voice; with no connection from
+  //     then on, the app opens with that grade's voice. When new clips take a visit past it, both sentences change, and
+  //     this check with them
+  if (want(72)) {
+    const site = await pagesLike(), { START, copied, visit, offline, words } = visits(site), APP = APPSTATE.replace('return s.state;', 'return s;');
+    const TEXT = /\.(html|js|css|json|webmanifest)$/, WHERE = [/La primera vez baja 1.o.2.megas\. Después anda sin internet: cada grado lo pide una vez, para su voz\./, /Después de abrirla una vez con internet, la app anda sin conexión\. Cada grado pide internet una vez, para su voz\. La primera vez baja 1.o.2.megas\./];
+    const rows = [], said = [];
+    let grades = [['pre', 'Preescolar']];
+    try {
+      for (let i = 0; i < grades.length; i++) {
+        const sent = {};
+        site.set({ sent: (u, body) => { (sent[u] = sent[u] || []).push(TEXT.test(u) ? zlib.gzipSync(body, { level: 6 }).length : body.length); } });
+        const ctx = await b.newContext(phone), { p } = await visit(ctx);
+        if (!i) { grades = await p.evaluate(() => window.tpCourse.grades().filter((g) => g.ready).map((g) => [g.code, g.label])); said.push(WHERE[0].test(await frameText(p))); }
+        await p.evaluate(`((app) => { app.act.save({ grade: '${grades[i][0]}', home: '${grades[i][0]}', track: 'L2', started: true }); app.act.go('Main'); })(${APP})`);
+        const voice = await words(p), all = await copied(p);
+        if (!i) { await holdGrownups(p); said.push(WHERE[1].test(await frameText(p))); }
+        site.set({ sent: null });
+        await offline(ctx, true);
+        const again = await visit(ctx), still = await words(again.p);
+        await offline(ctx, false);
+        const mb = Object.values(sent).flat().reduce((a, x) => a + x, 0) / 1048576;
+        const files = Object.keys(sent), other = files.filter((u) => /tp-sound-(?!ui)/.test(u) && !u.endsWith('-' + grades[i][0] + '.js'));
+        rows.push({ name: grades[i][1], mb: +mb.toFixed(2), files: files.length, extra: files.filter((u) => sent[u].length > 1).concat(other), voice, still, opens: all && again.t.indexOf(grades[i][1]) === 0 });
+        await ctx.close();
+      }
+    } finally { await site.close(); }
+    check('«1 o 2 megas» is what a first visit downloads, in every grade, no file twice and no other grade\'s voice', rows.length > 3 && rows.every((r) => [1, 2].includes(Math.round(r.mb)) && !r.extra.length), rows.map((r) => `${r.name} ${r.mb} MB in ${r.files} files${r.extra.length ? ', twice or not its own: ' + r.extra.join(' ') : ''}`).join('; '));
+    check('…after which the app opens in that grade, with its voice, without a connection', rows.every((r) => r.voice > 0 && r.still === r.voice && r.opens), rows.map((r) => `${r.name} ${r.voice} words with voice, then ${r.still}${r.opens ? '' : ', not open'}`).join('; '));
+    check('…and the first screen and «Para grandes» say both', said.length === 2 && said.every(Boolean), JSON.stringify(said));
+  }
+
+  // 73. the browser asked to keep the site's data when the phone runs short of space (navigator.storage.persist): in a
+  //     tab from the first star on, once a visit, and only in a browser made on Chromium, which answers by itself:
+  //     another one might put a question to the child. Opened from the home screen, any browser is asked as the app
+  //     starts. (The answer is simulated: a phone's own depends on how much the site is used)
+  if (want(73)) {
+    const seen = {};
+    for (const [name, o] of [['Chromium', {}], ['Chromium, kept already', { yes: true }], ['another browser', { other: true }], ['another, from the icon', { other: true, icon: true }]]) {
+      const ctx = await b.newContext(phone);
+      await ctx.addInitScript((o) => {
+        window.__asked = 0;
+        navigator.storage.persisted = () => Promise.resolve(!!o.yes);
+        navigator.storage.persist = () => { window.__asked++; return Promise.resolve(false); };
+        if (o.other) Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => undefined, configurable: true });
+        if (o.icon) Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true });
+      }, o);
+      const p = await ctx.newPage(), n = async () => { await p.waitForTimeout(700); return p.evaluate(() => window.__asked); };
+      const app = (js) => p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`);
+      /* back on the path, then tonight's next game played: a star, on another screen */
+      const star = async () => { await app("app.act.go('Main')"); await p.waitForTimeout(300); await app("const C = window.tpCourse, s = C.tonight(app.state, 'g1'); app.act.finish(C.gamesFor(s, 'L2').filter((k) => !(app.state.done[s.id] || {})[k])[0]);"); };
+      await p.goto(SITE, { waitUntil: 'networkidle' });
+      const first = await n();
+      await p.evaluate(() => { const C = window.tpCourse; C.store(C.sample('g1', 'L2', 0)); });
+      await p.reload({ waitUntil: 'networkidle' });
+      const none = await n();
+      await star(); const one = await n();
+      await star(); const two = await n(), stars = await p.evaluate(`window.tpCourse.stars(${APPSTATE})`);
+      await p.reload({ waitUntil: 'networkidle' });
+      seen[name] = [first, none, one, two, await n(), stars].join(' ');
+      await ctx.close();
+    }
+    check('the browser is asked to keep the progress from the first star on, once a visit, and only where it answers by itself', seen.Chromium === '0 0 1 1 1 2' && seen['Chromium, kept already'] === '0 0 0 0 0 2' && seen['another browser'] === '0 0 0 0 0 2', JSON.stringify(seen) + ' (asks: the first screen, the path with no star, one star, two, the next visit; stars)');
+    check('…opened from the home screen, whatever the browser, as the app starts', seen['another, from the icon'] === '1 1 1 1 1 2', seen['another, from the icon']);
+  }
+
+  // 74. a phone whose owner asks for larger letters: with all the text 1.3 times larger, what the family reads has its
+  //     place. On the first screen, asleep and awake, the title, the button and its lines stand one under the other
+  //     below Mborevi'i, each line whole or not shown at all (at 1.15 times too, which leaves room for a part of the
+  //     last one); the path's chip has its words inside it, clear of the grown-ups' name over it; the last start
+  //     screen's line, where nothing can be kept, stands over its key and covers nothing; and a title longer than the
+  //     screen takes a second line
+  if (want(74)) {
+    /* the first screen: what is wrong, and which of its lines it shows */
+    const first = (p) => p.evaluate(`(() => { ${RULER}
+      const bad = [], him = box(fr.querySelector('svg[aria-label^="Mborevi"]')), a = [...fr.querySelectorAll('a')].find((x) => /Epáy|Jaha/.test(x.getAttribute('aria-label') || '')), key = box(a), hello = fr.querySelector('[role="status"]');
+      /* a line that gives its room up is alone in a box that hides what goes past it */
+      const line = (name, re) => { const e = leaf(re), r = box(e), c = getComputedStyle(e.parentElement).overflowX === 'hidden' ? box(e.parentElement) : { l: 0, t: 0, r: 390, b: 844 }, whole = inside(r, c, -0.5, -0.5); if (!whole && r.l < c.r - 0.5 && r.t < c.b - 0.5) bad.push(name + ' cut'); return whole ? [name, r] : null; };
+      const rows = [['him', him], ['title', box(fr.querySelector('h1'))], line('way', /^El camino del tapir/), ['key', { t: key.t, b: key.b + 5 }], line('megas', /^La primera vez baja/), line('grades', /^Sigue los grados/)].filter(Boolean);
+      rows.slice(1).forEach(([name, r], i) => { if (r.t < rows[i][1].b - 0.5) bad.push(name + ' over ' + rows[i][0]); });
+      if (rows[rows.length - 1][1].b > 844) bad.push('past the end');
+      if (lines(a).some((r) => !inside(r, key, 8, -5))) bad.push('words out of the key');
+      if (hello && (lines(hello).some((r) => !inside(r, box(hello), 0, 0)) || !inside(box(hello), { l: 0, t: 0, r: 390, b: 844 }, 8, 8))) bad.push('words out of the bubble');
+      return { bad, shown: rows.map((r) => r[0]).join(' ') }; })()`);
+    /* the chip: its words inside its pill, a picture whole or not shown, and the pill, with the ring that a hold fills
+       round it, under the grown-ups' name */
+    const chip = (p) => p.evaluate(`(() => { ${RULER}
+      const a = fr.querySelector('a[data-ring="chip"]'); if (!a) return { bad: ['no chip'] };
+      const pill = a.lastElementChild, q = box(pill), bad = [], name = [...fr.querySelectorAll('div, span')].filter((e) => !e.childElementCount && e.textContent.trim() === 'Para grandes').pop();
+      const words = [...pill.querySelectorAll('div')].filter((e) => !e.childElementCount && e.textContent.trim());
+      if (words.some((e) => lines(e).some((r) => !inside(r, q, 4, -0.5)))) bad.push('words out of the pill');
+      if (words.some((e) => { const c = box(e.parentElement), r = box(e); return !inside(r, { l: -1e3, r: 1e3, t: c.t, b: c.b }, 0, -0.5); })) bad.push('words cut');
+      [...pill.querySelectorAll('svg')].filter((e) => getComputedStyle(e).position !== 'absolute').forEach((e) => { const r = box(e), c = box(e.parentElement.parentElement); if (r.t < c.b - 0.5 && !inside(r, c, -0.5, -0.5)) bad.push('a picture cut'); });
+      if (Math.max(...lines(name).map((r) => r.b)) > Math.min(q.t, box([...pill.children].pop().querySelector('path')).t) + 0.5) bad.push('over «Para grandes»');
+      return { bad, says: pill.innerText.replace(/\\s+/g, ' ').trim() }; })()`);
+    /* the last start screen: the line between the figure's list, which scrolls, and the key, all in the window */
+    const start = (p) => p.evaluate(`(() => { ${RULER}
+      const e = leaf(/^Lo que se juegue acá no se guarda/), bad = []; if (!e) return { bad: ['no line'] };
+      const list = [...fr.querySelectorAll('div')].find((x) => /auto|scroll/.test(getComputedStyle(x).overflowY)), key = [...fr.querySelectorAll('a[href]')].pop(), note = box(e.parentElement);
+      if (note.t < box(list).b - 0.5) bad.push('over the list');
+      if (note.b > box(key).t + 0.5) bad.push('over the key');
+      if (lines(e).some((r) => !inside(r, note, 0, 0))) bad.push('words out of the note');
+      if (key.getBoundingClientRect().bottom > innerHeight + 0.5) bad.push('the key past the window');
+      return { bad, says: e.textContent.trim().slice(0, 40) }; })()`);
+    /* a title: its words inside the screen, and what follows it under it */
+    const title = (p) => p.evaluate(`(() => { ${RULER}
+      const h = fr.querySelector('h1'), n = lines(h), next = box(h.parentElement.nextElementSibling), bad = [];
+      if (n.some((r) => r.r > 390 - 8)) bad.push('past the screen');
+      if (box(h).b > next.t + 0.5) bad.push('over what follows');
+      return { bad, says: h.textContent.trim(), lines: new Set(n.map((r) => Math.round(r.t))).size }; })()`);
+    const seen = { first: [], chip: [], start: [], title: [] };
+    for (const [w, h] of [[320, 640], [360, 640], [390, 844]]) {
+      const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h } }), p = await ctx.newPage();
+      const app = (js) => p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`);
+      const look = async (kind, read, by) => { await larger(p, by || 1.3); await p.waitForTimeout(100); seen[kind].push(Object.assign({ at: w + 'x' + h }, await read(p))); };
+      await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
+      await look('first', first, 1.15); await look('first', first);
+      if (!await clickName(p, 'link', /Epáy/).then(() => true, () => false)) seen.first.push({ bad: ['its button is covered'] });
+      await p.waitForTimeout(1000);
+      await look('first', first, 1.15); await look('first', first);
+      await p.evaluate(() => { const C = window.tpCourse, s = C.sample('g1', 'L2', 5); s.home = 'g1'; C.store(s); });
+      await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+      for (const [off, lost] of [[true, false], [false, true], [true, true]]) {
+        await p.evaluate((no) => { window.tpCourse.cannotKeep = () => no; }, lost);
+        await app(`app.act.save({ screen: 'Main', voice: ${!off} });`); await p.waitForTimeout(400);
+        await look('chip', chip);
+      }
+      await app("app.act.save({ screen: 'Ready', started: false });"); await p.waitForTimeout(400);
+      await look('start', start);
+      await p.evaluate(() => { window.tpCourse.cannotKeep = () => false; });
+      for (const js of ["app.act.save({ screen: 'Home', track: null });", "app.act.save({ screen: 'Words', track: 'L2', started: true });"]) { await app(js); await p.waitForTimeout(400); await look('title', title); }
+      await ctx.close();
+    }
+    const wrong = (kind) => JSON.stringify(seen[kind].filter((x) => x.bad.length).length ? seen[kind].filter((x) => x.bad.length) : seen[kind].slice(0, 3).map((x) => x.shown || x.says));
+    const right = (kind, n) => seen[kind].length === n && seen[kind].every((x) => !x.bad.length);
+    check('with larger letters the first screen keeps its title, its button and its lines one under the other, each whole or not shown', right('first', 12), wrong('first'));
+    check('…the path\'s chip has its words inside it, clear of the grown-ups\' name, whatever it says', right('chip', 9) && new Set(seen.chip.map((x) => x.says)).size === 3, wrong('chip'));
+    check('…the last start screen\'s line, where nothing can be kept, stands over its key and covers nothing', right('start', 3), wrong('start'));
+    check('…and the long titles of the two family screens take a second line, inside the screen', right('title', 6) && seen.title.every((x) => x.lines === 2), wrong('title'));
+  }
+
+  // 75. where what the families are told meets several children on one phone and a unit that stays open. The top of the
+  //     path has room for all of it, the child's animal, the grown-ups' name and the signs («Voz apagada», «No se
+  //     guarda…», one or both): nothing covers anything, in a small window and with letters 1.3 times larger. The words
+  //     of the card's two buttons stay inside them then, in a unit a grown-up opened and on the path of a child sent to
+  //     a lower grade. A first child in Preescolar is not asked the language of home, and no more is the second; that
+  //     one's grown-up opens a unit, then looks at the words of another: Back leads to their screen and to the unit,
+  //     open still, whose card says that the grade's voice could not come, and keeps the way back beside it
+  if (want(75)) {
+    /* where the words of a thing are: its lines from side to side, and as high as they are set */
+    const TEXT = `${RULER} const text = (e) => { const n = lines(e), r = box(e); return { l: Math.min(...n.map((x) => x.l)), t: r.t, r: Math.max(...n.map((x) => x.r)), b: r.b }; };`;
+    /* the top of the path as it is drawn: what covers what, or goes past the screen */
+    const top = (p) => p.evaluate(`(() => { ${TEXT}
+      const one = (q) => fr.querySelector(q), round = (e) => box(e.querySelector('div')), sign = one('a[data-ring="chip"]'), bad = [];
+      const things = [['the grade', round(one('a[aria-label*="Abrí el cielo"]'))], ['the animal', round(one('button[aria-label^="Juega "]'))], ['the stars', box(one('[role="img"][aria-label*="strella"]'))], ['the icon', round(one('a[aria-label^="Para grandes"]'))],
+        ['its name', text([...fr.querySelectorAll('div')].filter((e) => e.textContent.trim() === 'Para grandes').pop())]].concat([...one('[data-ring="head"]').children].map((e) => ['«' + e.textContent.trim() + '»', text(e)]), sign ? [['the sign', box(sign.lastElementChild)]] : []);
+      things.forEach(([a, r], i) => {
+        if (!inside(r, { l: 0, t: 0, r: 390, b: 844 }, 8, 8)) bad.push(a + ' past the screen');
+        things.slice(0, i).forEach(([b, q]) => { if (r.l < q.r - 0.5 && q.l < r.r - 0.5 && r.t < q.b - 0.5 && q.t < r.b - 0.5) bad.push(a + ' over ' + b); });
+      });
+      return { bad, says: sign ? sign.innerText.replace(/\\s+/g, ' ').trim() : 'no sign' }; })()`);
+    /* the card's buttons: the words of each inside it (its ends are round), and none over another */
+    const buttons = (p) => p.evaluate(`(() => { ${TEXT}
+      const all = [...fr.querySelectorAll('a[href]')].filter((e) => /^(Jaha!|Volver al camino)/.test(e.innerText.replace(/\\s+/g, ' ').trim())), bad = [], says = (e) => e.innerText.replace(/\\s+/g, ' ').trim();
+      all.forEach((e, i) => {
+        if ([...e.querySelectorAll('span, div')].some((x) => getComputedStyle(x).visibility !== 'hidden' && !inside(text(x), box(e), 8, 3))) bad.push('«' + says(e) + '» out of its button');
+        if (i && box(all[i - 1]).r > box(e).l) bad.push('«' + says(e) + '» over the other');
+      });
+      return { bad, says: all.map(says).join(' + ') }; })()`);
+    const seen = { top: [], buttons: [] };
+    for (const [w, h] of [[320, 640], [360, 640], [390, 844]]) {
+      const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h } }), p = await ctx.newPage();
+      const act = async (...codes) => { for (const c of codes) { await p.evaluate(`((app) => { app.act.${c}; })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(400); } };
+      const look = async (kind, read) => { for (const by of [1, 1.3]) { await larger(p, by); await p.waitForTimeout(100); seen[kind].push(Object.assign({ at: w + 'x' + h + ' x' + by }, await read(p))); } };
+      await seeded(p, `return Object.assign(C.sample('g1', 'L2', 9), { home: 'g1' });`);
+      await act("go('Grownups')", 'add()', "pick('mbarakaja', true)", "pick('jagua', false)", "startGrade('g1')", "go('Main')", "go('Players')", "play('mbarakaja')");
+      for (const [voice, unkept] of [[true, false], [false, false], [true, true], [false, true]]) {
+        await p.evaluate((no) => { window.tpCourse.cannotKeep = () => no; }, unkept);
+        await act(`save({ voice: ${voice} })`); await look('top', top);
+      }
+      await p.evaluate(() => { window.tpCourse.cannotKeep = () => false; });
+      await act('save({ voice: true })', "go('Grownups')", 'openUnit(5)'); await look('buttons', buttons);
+      await act("save({ opened: null, home: 'g2', sent: 'g1' })"); await look('buttons', buttons);
+      await ctx.close();
+    }
+    const wrong = (kind) => { const bad = seen[kind].filter((x) => x.bad.length); return JSON.stringify(bad.length ? bad.slice(0, 6) : [...new Set(seen[kind].map((x) => x.says))]); };
+    const right = (kind, n, says) => seen[kind].length === n && seen[kind].every((x) => !x.bad.length) && new Set(seen[kind].map((x) => x.says)).size === says;
+    check('on a phone that two children share, the top of the path has room for the animal and the signs, one or both, with larger letters too', right('top', 24, 4), wrong('top'));
+    check('…and the card\'s two buttons keep their words inside them: a unit a grown-up opened, a child sent to a lower grade', right('buttons', 12, 2), wrong('buttons'));
+
+    const ctx = await b.newContext({ ...routed, viewport: { width: 360, height: 640 } }), p = await ctx.newPage();
+    p.setDefaultTimeout(8000);
+    await p.route('**/project/tp-sound-pre.js*', (r) => r.abort());
+    const asked = [], went = []; let langs = '', words = '', card = '', pet = '';
+    const place = async () => { const st = await appState(p); return st.screen + ' ' + await p.evaluate(() => document.querySelector('#frame h1').textContent.trim()); };
+    const begin = async () => { await clickName(p, 'button', /^Preescolar/); await clickName(p, 'link', /Elegir Preescolar/); asked.push((await appState(p)).screen); await clickName(p, 'link', /A caminar/); };
+    /* (a step that finds nothing to tap ends the walk there, and the checks say how far it went) */
+    try {
+      await p.goto(SITE, { waitUntil: 'networkidle' });
+      await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500); await clickName(p, 'link', /Jaha, vamos/);
+      await begin();
+      await holdGrownups(p); await clickName(p, 'button', /^Agregar otra niña u otro niño/); await clickName(p, 'button', 'El perro'); await clickName(p, 'button', 'El pájaro');
+      await begin();
+      langs = [await kept(p, KEY), await kept(p, KEY + '-2')].map((k) => k.grade + ' ' + (k.track || 'not asked')).join(', ');
+      await holdGrownups(p); await clickName(p, 'button', /^Unidad 5, .*Abrir en el camino$/); went.push(await place());
+      await holdGrownups(p); await clickName(p, 'button', /^Ver las palabras de la unidad 2/); went.push(await place());
+      words = await frameText(p);
+      await p.goBack(); await p.waitForTimeout(700); went.push(await place());
+      await p.goBack(); await p.waitForTimeout(700); went.push(await place());
+      card = await frameText(p);
+      pet = await p.evaluate(() => (document.querySelector('#frame button[aria-label^="Juega "]') || { getAttribute: () => 'no chip' }).getAttribute('aria-label'));
+      await clickName(p, 'link', /^Volver al camino/); went.push(await place());
+    } catch (e) { went.push('stopped: ' + String(e).split('\n')[0].slice(0, 80)); }
+    check('a first child in Preescolar is not asked the language of home, nor is the second, and none is written down for them', asked.join() === 'Ready,Ready' && langs === 'pre not asked, pre not asked', asked.join() + ' | ' + langs);
+    check('the second child\'s grown-up looks at the words of a unit while another is open on the path: Back leads to their screen and to that unit, open still; the words and its card say that the voice could not come (not that the words have none), and the card keeps the way back',
+      JSON.stringify(went) === JSON.stringify(['Main Papapy', 'Words Palabras de la unidad 2', 'Grownups Para grandes', 'Main Papapy', 'Main Maitei']) && [words, card].every((x) => /La voz de Preescolar todavía no está en este teléfono/.test(x)) && !/no tienen? voz/.test(words) && /Volver al camino/.test(card) && /^Juega el pájaro/.test(pet),
+      [JSON.stringify(went)].concat([words, card].map((x) => (x.match(/La voz de Preescolar.*/) || [x])[0].slice(0, 160)), (words.match(/.{0,12}no tienen? voz.{0,20}/) || ['no word said to have none'])[0], pet).join(' | '));
+    await ctx.close();
   }
 
   await b.close();

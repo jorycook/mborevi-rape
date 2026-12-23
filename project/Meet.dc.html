@@ -193,8 +193,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    clip is missing or the voice is off, Mborevi'i says the word in a bubble instead. With the voice off, and on a word
    that has no clip at all (held until a listener approves it: the voice index does not list it), the speaker is
    crossed out, and its label says why («Voz apagada…», «Sin voz todavía…»: what a screen reader reads; the button
-   still shows «Ehendu»); a word whose clip may still come (a slow line, or offline a grade whose file was never
-   loaded) keeps its speaker, and on a slow line plays when its file comes. A thing with a use (3.º grado's
+   still shows «Ehendu»); so too while the grade's voice file has failed (tpCourse.lost: no connection, and none kept on
+   the phone). A word whose clip is still coming, however slow the line, keeps its speaker, and plays when its file
+   comes. A thing with a use (3.º grado's
    instructions: C.usesOf) says the word and then its whole task, which a row under «Ehendu» shows, the thing in its
    place with the ending that joins it to the task marked (jetapa, «Eikytĩ kuatia jetapápe»); the row says it again.
    On a night with a text (a poem, a tongue twister, a song: C.textOf) one more card follows the words, as the
@@ -330,6 +331,7 @@ const listen = first(() => hear(false));
    that cannot play is marked for as long as a grown-up takes to read it. Once every line has had its turn «Upéi»
    bounces, once */
 const quiet = app.voice === false;
+const lost = (k) => !!C.lost && C.lost(app, k);
 const kind = text ? text.kind : '';
 const ui = TUI[kind] || { gn: '', es: '', the: '' };
 const items = lines.map((l, k) => ({ key: 'w:' + C.fold(l.gn), gn: C.norm(l.gn), k }));
@@ -389,10 +391,11 @@ this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* a word playing: the speaker's bars move (still under reduced motion) and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;
 /* a word with no clip at all (held until a listener approves it, or never voiced: the voice index does not list it)
-   can never play: its speaker is crossed out as with the voice off, and a tap writes it in his bubble. Not a word whose
-   clip is still on its way (its grade's sound file on a slow line): that one stays live, and plays when it comes. On
-   the text card, «Ehendupaite»'s speaker is crossed out when no line can play */
-const none = onText ? !quiet && !items.some((x) => C.voicedKey(x.key)) : !quiet && !!w.gn && !C.voicedKey(key);
+   can never play: its speaker is crossed out as with the voice off, and a tap writes it in his bubble; nor can one
+   whose voice file failed (tpCourse.lost), until the file comes. Not a word whose clip is still on its way (its grade's
+   sound file on a slow line): that one stays live, and plays when it comes. On the text card, «Ehendupaite»'s speaker
+   is crossed out when no line can play */
+const none = onText ? !quiet && !items.some((x) => C.voicedKey(x.key) && !lost(x.key)) : !quiet && !!w.gn && (!C.voicedKey(key) || lost(key));
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
 const filled = finished ? total - 1 : i - 1;
@@ -420,7 +423,7 @@ return [piece(t)];
 };
 /* the row of a thing's use: the task in two parts, its last word's ending apart (C.endingOf) */
 const useOn = !!use && st.row === 1 && !finished;
-const useCan = !!use && !quiet && C.voicedKey(useKey);
+const useCan = !!use && !quiet && C.voicedKey(useKey) && !lost(useKey);
 const useRow = Object.assign({ on: !!use, head: '', tail: '', es: use ? use.fullEs : '' }, use && C.endingOf ? C.endingOf(use.full) : { head: use ? use.full : '' }, {
 play: first(() => playUse(false)),
 aria: use ? (quiet ? 'Voz apagada: ' : useCan ? 'Escuchar: ' : 'Sin voz todavía: ') + use.full + ', ' + use.fullEs : '',
@@ -429,7 +432,7 @@ arcs: useCan ? 1 : 0, mute: useCan ? 0 : 1
 });
 const rows = items.map((x, k) => {
 const l = lines[k];
-const can = !quiet && C.voicedKey(x.key);
+const can = !quiet && C.voicedKey(x.key) && !lost(x.key);
 const on = st.row === k && !finished;
 /* a line heard (played, or marked for as long as it takes to read) keeps a mint edge, so the lines still due show */
 const heard = !!st.heard[k];
@@ -478,7 +481,7 @@ text: {
 kickGn: ui.gn.toUpperCase(), kick: ui.es ? ' · ' + ui.es.toUpperCase() : '',
 size: kind === 'poem' ? '22px' : '19px',
 rows,
-quiet, quietNote: 'Voz apagada: un grande lee en voz alta.',
+quiet: quiet || items.some((x) => lost(x.key)), quietNote: (quiet ? 'Voz apagada' : 'Sin voz todavía') + ': un grande lee en voz alta.',
 playAll: () => playList(items),
 allGn: TUI.all.gn, allEs: TUI.all.es,
 allAria: quiet ? 'Voz apagada: marcar cada línea, para leerla en voz alta' : none ? 'Sin voz todavía: marcar cada línea, para leerla en voz alta' : 'Escuchar ' + all,

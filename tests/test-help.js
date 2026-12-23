@@ -1,11 +1,12 @@
 /* What a board does for a child who needs a hand, and what it waits for: node tests/test-help.js, from the project's
-   root (about 12 seconds). No browser, no network; the boards run as tests/child.js plays them.
+   root (about 20 seconds). No browser, no network; the boards run as tests/child.js plays them.
 
    The engine's parts, each on its own: C.unpointed (a tap no finger made: a screen reader's, a keyboard's), C.idle
    (help after 8 seconds without a touch, once more after as long again, then silence; a touch, a clip that plays and a
    page put aside start the wait anew; none for who reads the screen by ear), C.shown (after a tap no finger made, what
    plays by itself waits until the screen reader has said what the tap did) and C.told (the status line).
-   Then every game of every night, on every track, with the voice, without it and with no clips:
+   Then every game of every night, on every track, with the voice, without it, with no clips and with the grade's voice
+   file failed:
    - a child who opens it and touches nothing gets the question again after 8 seconds, and something bounces: the
      speaker, or what there is to touch (at once where nothing can be heard); once more after 16; then no more. Nothing
      bounces for a child who taps, for a screen reader, or on the board on its own; and nothing after the board closed;
@@ -106,7 +107,7 @@ const moving = (v) => {
   walk(v, '', 0);
   return Object.keys(out).sort();
 };
-const MODES = [{ tag: '', o: {} }, { tag: ', voice off', o: { voice: false } }, { tag: ', no clips', o: { clips: false } }];
+const MODES = [{ tag: '', o: {} }, { tag: ', voice off', o: { voice: false } }, { tag: ', no clips', o: { clips: false } }, { tag: ', voice file failed', o: { lost: true } }];
 /* what there is to touch, by game: it bounces at the second help, and at the first where nothing can be heard (or
    where the question is read, not heard); a game with nothing to answer (a page, a word, a line heard) bounces «Upéi» */
 const TOUCH = { pick: '.options', read: '.options', place: '.options', rhyme: '.options', use: '.options', wh: '.options', make: '.options', check: '.options', catch: '.stars', yesno: '.answers', pairs: '.cards', order: '.cards', steps: '.cards', build: '.keys', sentence: '.keys', letters: '.keys', house: '.rooms' };

@@ -335,11 +335,13 @@ const right = st.right;
 const id = finished ? '' : (s ? s.id : '') + ':' + r;
 const key = 'w:' + C.fold(w.gn);
 /* a word that can be heard: it has a clip (here, or still on its way: C.listen plays it once it comes) and the voice
-   is on */
-const voiced = !!w.gn && C.voiced(w) && app.voice !== false;
+   is on. One whose voice file failed (tpCourse.lost) is as with the voice off, until the file comes */
+const off = app.voice === false;
+const lost = (k) => !!C.lost && C.lost(app, k);
+const voiced = !!w.gn && C.voiced(w) && !off && !lost(key);
 const listen = () => { this.heardIn = id; if (this.state.vowel) this.setState({ vowel: '' }); C.listen(this, key); };
 /* by ear with the voice off: the speaker crossed out, which writes the word in his line (wrote: this round) */
-const quiet = !!s && C.isOral(s, app.track || 'L2') && app.voice === false;
+const quiet = !!s && C.isOral(s, app.track || 'L2') && (off || lost(key));
 const wrote = quiet && st.wrote === r && !right;
 const replay = () => { if (voiced) listen(); };
 this.roundId = id;
@@ -416,7 +418,7 @@ const R = night.keys ? { sub: night.es || '', strip: night.keys, rule: night.rul
    the letters yet. The voice cannot be trusted with a vowel on its own, and its word says it in its place. Only while
    every one of the six can be heard; otherwise the strip is for looking, as on the other nights */
 const wordOf = (t) => (mode === 'first' ? (night.words || []).map((x) => C.word(x)).find((x) => { const f = (C.letters(x.gn)[0] || '').toLowerCase(); return (BASE[f] || f) === t; }) : null);
-const keyStrip = mode === 'first' && app.voice !== false && ORAL.every((t) => { const x = wordOf(t); return !!x && C.voiced(x); });
+const keyStrip = mode === 'first' && !off && ORAL.every((t) => { const x = wordOf(t); return !!x && C.voiced(x) && !lost('w:' + C.fold(x.gn)); });
 const hearVowel = (t) => () => {
 const now = this.state;
 if (now.right || now.finished) return;
@@ -432,7 +434,7 @@ const own = talk && !st.vowel;
 const bar = (ms) => (own ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
 const filled = finished ? n - 1 : r - 1;
-const say = right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: mirá bien la palabra.' } : wrote ? { gn: w.gn, es: 'Voz apagada: un grande dice la palabra en voz alta.' } : { gn: "Ehecha porã", es: 'Mirá bien. ' + R.ask };
+const say = right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: mirá bien la palabra.' } : wrote ? { gn: w.gn, es: (off ? 'Voz apagada' : 'Sin voz todavía') + ': un grande dice la palabra en voz alta.' } : { gn: "Ehecha porã", es: 'Mirá bien. ' + R.ask };
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('letters'); else act.go('Tonight'); };
@@ -469,7 +471,7 @@ listen: quiet ? () => { if (!this.state.right && !this.state.finished) this.setS
 /* a tap on the picture is a tap on «Ehendu», where there is one */
 tapPic: () => { if (voiced) listen(); else if (quiet && !this.state.right && !this.state.finished) this.setState({ wrote: r }); },
 /* the word itself is not in the label: a screen reader would say the answer (its first letter, its marks) */
-listenAria: quiet ? 'Voz apagada: mostrar la palabra escrita' : 'Ehendu: escuchá la palabra',
+listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la palabra escrita' : 'Ehendu: escuchá la palabra',
 /* a word with no voice yet has no «Ehendu», and keeps its place: the keys stay where the child found them (by ear with
    the voice off, the crossed-out speaker is there) */
 canHear: voiced || quiet, noHear: !voiced && !quiet,

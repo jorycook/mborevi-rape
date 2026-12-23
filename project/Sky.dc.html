@@ -302,6 +302,9 @@ const below = C.nearestReady(grades[here].code);
 first = m ? ix(m.code) : mine >= 0 && grades[mine].ready ? mine : below ? ix(below.code) : here;
 }
 const pickIx = this.state.pick != null ? this.state.pick : first;
+/* the grade opens; below the child's own, when it is the one picked at first: they are sent there while their own has
+   nothing left to play, as by the path's «Mientras tanto» (Main) */
+const enter = (i) => { if (act) act.grade(grades[i].code, i === first && i < mine); };
 /* beside his medallion; at the Sun, kept clear of the header card */
 const tapAt = (i) => {
 const p = pts[i];
@@ -319,7 +322,7 @@ if (this.still()) {
 this.setState({ at: to, pick: to, units: false, pose: null, walking: true });
 this.timers.push(setTimeout(() => {
 this.setState({ walking: false });
-if (act) act.grade(grades[to].code);
+enter(to);
 }, 300));
 return;
 }
@@ -338,7 +341,7 @@ const end = step * 440 + 300;
 this.timers.push(setTimeout(() => this.setState({ pose: 'happy' }), end));
 this.timers.push(setTimeout(() => {
 this.setState({ walking: false, pose: null });
-if (act) act.grade(grades[to].code);
+enter(to);
 }, end + 900));
 };
 const stops = grades.map((g, i) => {
@@ -401,7 +404,7 @@ replayAria: 'Jugar otra vez: ' + pg.lit + ' de ' + pg.total + ' estrellas encend
 star: C.puffyD(15, 15.5, 13),
 openUnits: () => { if (!this.state.walking) this.setState({ units: true }); },
 goAria: 'Jaha! Ir al camino de ' + g.label,
-go: (e) => { if (act) { e.preventDefault(); if (pickIx !== at) go(pickIx); else act.grade(g.code); } }
+go: (e) => { if (act) { e.preventDefault(); if (pickIx !== at) go(pickIx); else enter(at); } }
 };
 const sheet = {
 on: !!this.state.units && replay,

@@ -1,0 +1,279 @@
+/* A grade's voice file that fails (a phone with no connection, on a grade it never loaded): node tests/test-lost.js,
+   from the project's root (about 10 seconds). No browser, no network.
+
+   1. The loader (project/tp-sound.js) on a page of its own, with a network and a clock made here:
+   - tpSound.lost says yes once a download failed (no connection, an error for an answer, one cut short, one that
+     brought nothing for a minute), never while the file is only slow, and no again as soon as a later download is
+     answered; the 'tplost' event comes once each time that changes, and 'tpsound' only as a file is in;
+   - the open screen, told of a failure, is drawn at once, and every drawing asks for the file: it is not fetched again
+     for 3 seconds, then once at the next drawing, and at once when the phone is back online;
+   - a download given up because the phone came back online has not failed: it is asked for anew.
+   2. Every game of every night and every big star, on every track, with the file failed and with the voice off, the
+      same cards dealt: opened, left until the first help, then played with every card tapped in turn. Both draw the
+      same all the way (but for the words that tell why there is no voice), and the same first tries are counted: a word
+      nobody said counts against the child no more than it does with the voice off.
+   3. tpCourse.lost on its own: only a word with a clip, only the grade whose file failed, never with the voice off. And
+      a word that plays by itself (tpCourse.shown) waits for a file that is only slow, 9 seconds at most, and not at all
+      for one that has failed, though it is being asked for again.
+   4. The path of every grade, on the site: its card opens on the line that says so, with the grade's own name, in the
+      place of its kicker and of the line that offers another grade, or says who opened the unit (their buttons stay);
+      not with the voice off, nor while no file has failed, nor on the canvas.
+   5. The words screen, of every written unit and of what was played: over the words, the same line (or, of several
+      grades, one that names those whose file failed); none of theirs plays, and only the words with no clip are counted
+      as words that have no voice yet. */
+const vm = require('vm');
+const fs = require('fs');
+const path = require('path');
+const problems = [];
+const bad = (where, what) => { if (problems.length < 200) problems.push(where + ': ' + what); };
+const same = (where, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) bad(where, 'is ' + JSON.stringify(a) + ', not ' + JSON.stringify(b)); };
+
+/* ---------- 1. the loader ---------- */
+const SOUND = fs.readFileSync(path.join(__dirname, '..', 'project', 'tp-sound.js'), 'utf8');
+const realTick = setImmediate;
+const settled = () => new Promise((ok) => realTick(() => realTick(() => realTick(ok))));
+/* a page with the sound engine: site (the public page, which fetches) or the canvas (which adds a <script>) */
+function page(site) {
+  const P = { now: 1e12, asks: [], events: [], tags: [], on: {} };
+  let timers = [], id = 0;
+  const listen = (t, f) => { (P.on[t] = P.on[t] || []).push(f); };
+  const ctx = {
+    console, TextDecoder, AbortController, CustomEvent: class { constructor(type, o) { this.type = type; this.detail = o.detail; } },
+    Date: { now: () => P.now }, navigator: {}, addEventListener: listen, AudioContext: class {},
+    setTimeout: (f, ms) => { timers.push({ f, at: P.now + (ms || 0), n: ++id }); return id; }, clearTimeout: (n) => { timers = timers.filter((t) => t.n !== n); },
+    setInterval: (f, ms) => { timers.push({ f, at: P.now + ms, n: ++id, every: ms }); return id; }, clearInterval: (n) => { timers = timers.filter((t) => t.n !== n); },
+    fetch: (url, o) => new Promise((ok, no) => {
+      const ask = { url, ok: (r) => ok(r), no: () => no(new TypeError('Failed to fetch')), given: false };
+      if (o && o.signal) o.signal.addEventListener('abort', () => { ask.given = true; no(new Error('aborted')); });
+      P.asks.push(ask);
+    })
+  };
+  ctx.window = ctx;
+  if (site) ctx.__tpSite = {};
+  const run = (el) => { if (el.text) vm.runInContext(el.text, ctx); P.tags.push(el); };
+  ctx.document = {
+    addEventListener: listen, visibilityState: 'visible', head: { appendChild: run }, createElement: () => ({}),
+    getElementsByTagName: () => [{ getAttribute: () => 'project/tp-sound.js' }],
+    dispatchEvent: (e) => { P.events.push(e.type + ' ' + e.detail.file); (P.on[e.type] || []).forEach((f) => f(e)); }
+  };
+  vm.createContext(ctx);
+  vm.runInContext(SOUND, ctx);
+  P.S = ctx.tpSound;
+  P.fire = (t) => (P.on[t] || []).forEach((f) => f({ type: t }));
+  P.pass = (ms) => {
+    const until = P.now + ms;
+    for (;;) {
+      const next = timers.filter((t) => t.at <= until).sort((a, b) => a.at - b.at)[0];
+      if (!next) break;
+      P.now = Math.max(P.now, next.at);
+      if (next.every) next.at += next.every; else timers = timers.filter((t) => t !== next);
+      next.f();
+    }
+    P.now = until;
+  };
+  P.said = () => P.events.splice(0);
+  return P;
+}
+const FILE = 'tp-sound-pre.js';
+const CLIPS = 'window.__tpClips["w:maitei"] = { kind: "synthetic", ms: 500, mp3: "" };';
+/* a body that comes in pieces: more() sends one, end() is its end, cut() the line cut */
+function body() {
+  let wait = null, queue = [];
+  const give = (x) => { if (wait) { const w = wait; wait = null; w(x); } else queue.push(x); };
+  const reader = { read: () => new Promise((ok, no) => { const take = (x) => (x.cut ? no(new TypeError('network error')) : ok(x)); if (queue.length) take(queue.shift()); else wait = take; }) };
+  return { answer: { ok: true, status: 200, body: { getReader: () => reader } }, more: (t) => give({ done: false, value: new TextEncoder().encode(t) }), end: () => give({ done: true }), cut: () => give({ cut: true }) };
+}
+async function loader() {
+  let P = page(true);
+  const S = () => [P.S.lost('pre'), P.S.pending('pre'), P.S.has('w:maitei')];
+  same('the loader, before it is asked', S(), [false, false, false]);
+  P.S.need('pre'); await settled();
+  same('the loader, a file asked for', [S(), P.asks.length, P.said()], [[false, true, false], 1, []]);
+  P.pass(50000); await settled();
+  same('the loader, 50 seconds without a byte: only slow', [S(), P.said()], [[false, true, false], []]);
+  P.asks[0].no(); await settled();
+  same('the loader, no connection', [S(), P.said()], [[true, false, false], ['tplost ' + FILE]]);
+  /* what the open screen does when it is told: it is drawn, and asks again */
+  for (let k = 0; k < 5; k++) { P.S.need('pre'); await settled(); P.pass(400); }
+  same('the loader, drawn 5 times in the 2 seconds after a failure', [P.asks.length, S()], [1, [true, false, false]]);
+  P.pass(1200); P.S.need('pre'); P.S.need('pre'); await settled();
+  same('the loader, drawn after 3 seconds', [P.asks.length, S(), P.said()], [2, [true, true, false], []]);
+  P.asks[1].no(); await settled();
+  same('the loader, failed once more', [S(), P.said()], [[true, false, false], []]);
+  P.fire('online'); await settled();
+  same('the loader, back online at once', [P.asks.length, S()], [3, [true, true, false]]);
+  let b = body();
+  P.asks[2].ok(b.answer); await settled();
+  same('the loader, the file answered: on its way', [S(), P.said()], [[false, true, false], ['tplost ' + FILE]]);
+  b.more(CLIPS.slice(0, 20)); await settled(); P.pass(40000); b.more(CLIPS.slice(20)); await settled(); P.pass(40000);
+  same('the loader, a slow line', [S(), P.said()], [[false, true, false], []]);
+  b.end(); await settled();
+  same('the loader, the file in', [S(), P.said()], [[false, false, true], ['tpsound ' + FILE]]);
+  P.fire('online'); P.S.need('pre'); await settled();
+  same('the loader, asked again once in', P.asks.length, 3);
+
+  P = page(true);
+  P.S.need('pre'); P.asks[0].ok({ ok: false, status: 404 }); await settled();
+  same('the loader, an error for an answer', [S(), P.said()], [[true, false, false], ['tplost ' + FILE]]);
+  P = page(true);
+  P.S.need('pre'); b = body(); P.asks[0].ok(b.answer); await settled(); b.more(CLIPS.slice(0, 9)); b.cut(); await settled();
+  same('the loader, a download cut short', [S(), P.said()], [[true, false, false], ['tplost ' + FILE]]);
+  P = page(true);
+  P.S.need('pre'); await settled(); P.pass(66000); await settled();
+  same('the loader, a minute without a byte: given up, and asked for again at once', [P.asks.length, P.asks[0].given, S(), P.said()], [2, true, [true, true, false], ['tplost ' + FILE]]);
+  P = page(true);
+  P.S.need('pre'); await settled(); P.fire('offline'); P.pass(3000); P.fire('online'); await settled();
+  same('the loader, back online with a download hanging', [P.asks.length, P.asks[0].given, S(), P.said()], [2, true, [false, true, false], []]);
+  same('the loader, another grade', P.S.lost('g1'), false);
+
+  P = page(false);
+  P.S.need('pre'); same('the canvas, a file asked for', [P.tags.length, S(), P.said()], [1, [false, true, false], []]);
+  P.tags[0].onerror(); same('the canvas, a file that is not there', [S(), P.said()], [[true, false, false], ['tplost ' + FILE]]);
+  P.pass(3000); P.S.need('pre'); P.tags[1].onload(); same('the canvas, the file in', [P.tags.length, S(), P.said()], [2, [false, false, false], ['tplost ' + FILE, 'tpsound ' + FILE]]);
+}
+
+/* ---------- 2. the games ---------- */
+function games() {
+  const K = require('./child.js');
+  const { C, S, TRACKS, open, pass, run: later, now, hand, steps, E } = K;
+  /* what a board draws, without its handlers, and without what tells the two apart: the reason written where there is
+     no voice, and Mborevi'i's mouth (his own lines are in another file: they still sound). Nor what it does not
+     draw: a text card's own values on a card that is none, the speaker of a star to read, or under the end card */
+  const hidden = (k, on) => k === 'talk' || (k === 'text' && on.textCard === false) || (/^(ear|askAria)$/.test(k) && on.canAsk === false) || (/^(wave|listenAria)$/.test(k) && on.finished === true);
+  const draws = (v) => {
+    const above = [];
+    return JSON.stringify(v, function (k, x) {
+      if (typeof x === 'function' || hidden(k, this)) return undefined;
+      while (above.length && above[above.length - 1] !== this) above.pop();
+      if (x && typeof x === 'object') { if (above.indexOf(x) >= 0) return '(again)'; above.push(x); }
+      return x;
+    }).replace(/(Con la voz apagada|Sin voz todavía|Voz apagada)[,.:]( .)?/g, (m, a, b) => 'Sin voz:' + (b || '').toLowerCase());
+  };
+  const differ = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return '…' + a.slice(Math.max(0, i - 60), i + 60) + '…, not …' + b.slice(Math.max(0, i - 60), i + 60) + '…'; };
+  /* what there is to tap, by board: the cards of a round, the keys, the page's own way on */
+  const TAPS = {
+    options: (v) => v.options.map((o) => o.pick), stars: (v) => v.stars.map((o) => o.pick), answers: (v) => v.answers.map((o) => o.pick),
+    cards: (v) => v.cards.map((o) => o.flip || o.pick), keys: (v) => v.keys.map((o) => o.tap), windows: (v) => v.windows.map((o) => o.pick),
+    parts: (v) => v.parts.map((o) => o.pick), rooms: (v) => [].concat(...v.rooms.map((r) => [r.lamp.pick, r.tv.pick]))
+  };
+  const taps = (v) => { const k = Object.keys(TAPS).find((x) => Array.isArray(v[x]) && v[x].length); return (k ? TAPS[k](v) : []).filter((f) => typeof f === 'function'); };
+  let played = 0, tries = 0, crossed = 0;
+  steps().forEach((s) => TRACKS.forEach((track) => (s.kind === 'night' ? C.gamesFor(s, track) : ['check']).forEach((game) => {
+    const where = s.id + ' ' + track + ' ' + game;
+    const screen = game === 'check' ? 'Check' : C.GAMES[game].screen;
+    const run = (o) => {
+      hand(0);
+      const b = open(screen, s, track, Object.assign({ game: game === 'check' ? null : game, salt: where }, o));
+      const shows = [], counted = [], act = b.c.props.act;
+      act.tried = (gn, ok) => counted.push(gn + (ok ? ' +' : ' -'));
+      let v = pass(b, 700);
+      shows.push(draws(v));
+      v = pass(b, 9000);
+      shows.push(draws(v));
+      /* every card of the round in turn, a second and a half apart, until the end card */
+      for (let k = 0; k < 60 && !v.finished; k++) {
+        const list = taps(v);
+        hand(1500);
+        if (list.length) list[k % list.length](E); else if (v.next || v.forward) (v.next || v.forward)(E); else break;
+        v = pass(b, 2600);
+        shows.push(draws(v));
+      }
+      b.close();
+      return { shows, counted };
+    };
+    const lost = run({ lost: true }), off = run({ voice: false });
+    played++;
+    tries += lost.counted.length;
+    if (lost.shows.length !== off.shows.length) bad(where, lost.shows.length + ' screens with the file failed, ' + off.shows.length + ' with the voice off');
+    const i = lost.shows.findIndex((x, k) => x !== off.shows[k]);
+    if (i >= 0) bad(where, 'the file failed, screen ' + (i + 1) + ' is not as with the voice off: ' + differ(lost.shows[i], off.shows[i] || ''));
+    same(where + ', the first tries counted with the file failed', lost.counted, off.counted);
+    if (lost.shows.some((x) => /Sin voz:/.test(x))) crossed++;
+  })));
+  if (!crossed) bad('the games', 'none says that there is no voice: the check is not reached');
+
+  /* ---------- 3. the engine's answer ---------- */
+  const app = (g, voice) => ({ step: { grade: g }, voice }), key = 'w:maitei';
+  const was = { has: S.has, lost: S.lost, pending: S.pending }, index = window.__tpVoiced;
+  let here = false, gone = 'pre';
+  S.has = () => here; S.lost = (g) => g === gone; window.__tpVoiced = { [key]: 1 };
+  same('tpCourse.lost, a word of a file that failed', C.lost(app('pre'), key), true);
+  same('tpCourse.lost, the grade', [C.lost(app('pre')), C.lost({ grade: 'pre' }), C.lost({ grade: 'g1' }), C.lost({}), C.lost(null)], [true, true, false, false, false]);
+  same('tpCourse.lost, another grade', C.lost(app('g1'), key), false);
+  same('tpCourse.lost, a word with no clip at all', C.lost(app('pre'), 'w:ñasaindy'), false);
+  same('tpCourse.lost, with the voice off', [C.lost(app('pre', false), key), C.lost(app('pre', false))], [false, false]);
+  here = true;
+  same('tpCourse.lost, a word another file brought', [C.lost(app('pre'), key), C.lost(app('pre'))], [false, true]);
+  gone = '';
+  same('tpCourse.lost, no file failed', [C.lost(app('pre'), key), C.lost(app('pre'))], [false, false]);
+  /* how long after its round opens a word plays by itself, with its file asked for and not in */
+  const waits = (failed) => {
+    let at = null;
+    const from = now(), b = { props: { app: app('pre') }, state: {} };
+    hand(0);
+    S.synthetic(true); S.pending = () => true; S.lost = () => failed;
+    C.shown(b, () => { at = now() - from; });
+    later(20000);
+    return at;
+  };
+  same('a word that plays by itself, its file failed and asked for again, then only slow', [waits(true), waits(false)], [0, 9000]);
+  delete S.lost;
+  same('tpCourse.lost, a sound engine that cannot tell', [C.lost(app('pre'), key), C.lost(app('pre'))], [false, false]);
+  Object.assign(S, was); window.__tpVoiced = index;
+
+  /* ---------- 4. the path ---------- */
+  const card = (s, more, site) => { if (site) window.__tpSite = {}; const b = open('Main', s, 'L2', more), v = b.draw().card; b.close(); delete window.__tpSite; return v; };
+  let paths = 0;
+  ['pre', 'g1', 'g2', 'g3'].forEach((g) => {
+    const label = C.meta(g).label, line = 'La voz de ' + label + ' todavía no está en este teléfono: abrí este grado una vez con internet.';
+    const s = C.sessions(g)[1];
+    [[{ lost: true }, true, line], [{}, true, ''], [{ lost: true, voice: false }, true, ''], [{ lost: true }, false, '']].forEach(([more, site, want]) => {
+      const v = card(s, more, site), where = 'the path of ' + label + (site ? '' : ' on the canvas') + ' (' + JSON.stringify(more) + ')';
+      same(where, [v.silent.line, v.silent.on, v.silent.off], [want, !!want, !want]);
+      paths++;
+    });
+    if (g === 'g3') return;
+    /* a child of the next grade, playing here: the button to its own grade stays, its line gives way */
+    const own = C.nextGrade(g), v = card(s, { home: own, lost: true }, true), w = card(s, { home: own }, true);
+    same('the path of ' + label + ', a child of ' + own, [v.home.on, v.home.other, v.home.btnEs, w.home.on], [false, true, w.home.btnEs, true]);
+    /* a unit a grown-up opened: its line gives way too, and «Volver al camino», which puts it away, stays */
+    const by = { view: C.writtenUnits(g).now.pop(), opened: true }, o = card(s, Object.assign({ lost: true }, by), true), p = card(s, by, true);
+    same('the path of ' + label + ', on a unit a grown-up opened', [o.silent.on, o.home.on, o.home.back, o.home.btnEs, p.home.on, p.home.line], [true, false, true, 'Volver al camino', true, 'Esta unidad la abrió un grande.']);
+  });
+
+  /* ---------- 5. the words ---------- */
+  /* the screen drawn: which files failed (fail), and a word that has no clip at all (dumb) */
+  const listed = (s, more, o) => {
+    if (o.site !== false) window.__tpSite = {};
+    const b = open('Words', s, 'L2', more);
+    S.lost = (g) => (o.fail || []).indexOf(g) >= 0; S.has = (k) => !S.lost(s.grade) || /^u:/.test(k);
+    window.__tpVoiced = new Proxy({}, { get: (x, k) => (k === o.dumb ? undefined : 1) });
+    const v = b.draw();
+    b.close(); delete window.__tpSite; Object.assign(S, was); window.__tpVoiced = index;
+    return { note: v.mute && v.mute.on ? v.mute.text : '', sub: v.sub, rows: [].concat(...v.groups.map((x) => x.items)) };
+  };
+  const off = 'La voz está apagada, así que las palabras no suenan: se prende en Para grandes, en «La voz».';
+  let units = 0;
+  C.ORDER().forEach((g) => C.writtenUnits(g).now.forEach((n) => {
+    const s = C.sessions(g)[1], dumb = 'w:' + C.fold(C.unitWords(g, n)[0].gn), where = 'the words of unit ' + n + ' of ' + C.meta(g).label;
+    const line = 'La voz de ' + C.meta(g).label + ' todavía no está en este teléfono: abrí este grado una vez con internet.';
+    const there = listed(s, { words: n }, { dumb }), gone = listed(s, { words: n }, { dumb, fail: [g] });
+    same(where + ', the note: its file there, failed, another grade\'s, on the canvas, with the voice off',
+      [there.note, gone.note, listed(s, { words: n }, { dumb, fail: ['pre', 'g1', 'g2', 'g3'].filter((x) => x !== g) }).note, listed(s, { words: n }, { dumb, fail: [g], site: false }).note, listed(s, { words: n, voice: false }, { dumb, fail: [g] }).note],
+      ['', line, '', '', off]);
+    same(where + ', its file failed: none of them plays', [there.rows.some((r) => r.can), gone.rows.some((r) => r.can), gone.rows.every((r) => r.held)], [true, false, true]);
+    same(where + ', how many have no voice yet, its file there and failed', [/ Una todavía no tiene voz: la dice un grande\./.test(there.sub), gone.sub], [true, there.sub]);
+    units++;
+  }));
+  /* what was played, of two grades: the ones whose file failed are named, in the order of the school */
+  const both = { done: Object.assign({}, C.sample('pre', 'L2', 4).done, C.sample('g1', 'L2', 4).done) }, s = C.sessions('g1')[3];
+  same('the words of what was played in two grades: which file failed', [['g1'], ['pre'], ['g1', 'pre'], ['g2']].map((fail) => listed(s, both, { fail }).note),
+    ['La voz de 1.º grado todavía no está en este teléfono: abrí este grado una vez con internet.', 'La voz de Preescolar todavía no está en este teléfono: abrí este grado una vez con internet.',
+      'La voz de Preescolar y 1.º grado todavía no está en este teléfono: abrí cada grado una vez con internet.', '']);
+  console.log(played + ' games and big stars played with the voice file failed as with the voice off, ' + crossed + ' of them saying that there is no voice yet; ' + tries + ' first tries counted the same; ' + paths + ' paths; the words of ' + units + ' units');
+}
+
+loader().then(() => { games(); }).catch((e) => { problems.push(String((e && e.stack) || e)); }).then(() => {
+  if (problems.length) { console.log('PROBLEMS:\n  ' + problems.slice(0, 40).join('\n  ')); process.exit(1); }
+  console.log('no problems');
+});

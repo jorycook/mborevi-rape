@@ -426,8 +426,10 @@ const finished = st.finished || R === 0;
 const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const keyOf = (p) => pages[p].key;
-/* a page can be heard: it has a clip (here, or its voice file still on its way) and the voice is on */
-const hearable = (p) => app.voice !== false && C.voicedKey(keyOf(p));
+/* a page can be heard: it has a clip (here, or its voice file still on its way) and the voice is on; one whose voice
+   file failed (tpCourse.lost) is as with the voice off, until the file comes */
+const quiet = (p) => app.voice === false || (!!C.lost && C.lost(app, keyOf(p)));
+const hearable = (p) => !quiet(p) && C.voicedKey(keyOf(p));
 /* the scenes' stars, the Milky Way's dust and the shining leaves: the same on every card, made once */
 if (!this.art) {
 const mw = C.chain([[[-20, 196], [60, 150], [120, 122], [190, 102]], [[190, 102], [260, 82], [320, 50], [380, 18]]]);
@@ -527,11 +529,11 @@ this.beep('right');
 const all = now.placed.concat([k]);
 const done = all.length === n;
 this.setState({ placed: all, miss: 0, bad: -1, oops: false, yay: 0, done, said: false, on: -1 });
-/* its page now (the story told again in order); a page with no clip: «Iporãite!». With the voice off the page is
-   written below instead, for a grown-up to read aloud (C.listen writes it when nothing can play) */
+/* its page now (the story told again in order); a page with no clip: «Iporãite!». With the voice off (or its file
+   failed) the page is written below instead, for a grown-up to read aloud (C.listen writes it when nothing can play) */
 let played = false;
 if (hearable(p)) played = hear(p);
-else if (app.voice === false) hear(p);
+else if (quiet(p)) hear(p);
 else {
 C.say(C.VOICE.good);
 const y = ++this.yays;

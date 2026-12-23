@@ -105,7 +105,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    itself as they are written) and what is coming. On the first start no grade is picked, and «Jaha!» waits for one. The
    grade chosen here is the child's own. Opened from the grown-ups'
    screen («Cambiar de grado»), the child's own grade is the one picked (not one played meanwhile), its back button and
-   «Jaha!» go back there, and the line under the title says that what was played in each grade stays. On its own the
+   «Jaha!» go back there, and the line under the title says that what was played in each grade stays. For one of several
+   children who has not started (Players), it is the first start, and its back button asks who plays. On its own the
    artboard has 1.º grado picked. */
 const CYCLES = [
 { key: 'Inicial', title: 'EDUCACIÓN INICIAL', aria: 'Educación Inicial' },
@@ -122,8 +123,8 @@ renderVals() {
 const C = window.tpCourse;
 const act = this.props.act;
 const app = this.props.app || null;
-/* the first time no grade is picked, and «Jaha!» waits until one is, as on the next screen: a grade picked beforehand
-   would be taken unread, and a child of five go into 1.º grado */
+/* the first time no grade is picked, and «Jaha!» waits until one is, as with the language of home (the next screen,
+   but for Preescolar): a grade picked beforehand would be taken unread, and a child of five go into 1.º grado */
 const pick = this.state.pick || (!app ? 'g1' : app.gradeSet ? app.home || app.grade : '');
 const all = C.grades();
 const items = all.map((g) => {
@@ -176,6 +177,8 @@ nextEs: m ? 'Elegir ' + m.label : 'Elegí un grado',
 note: fromGrownups ? 'Lo jugado en cada grado queda guardado.' : 'Cada grado es una figura del cielo guaraní.',
 back: fromGrownups
 ? { href: 'Grownups.dc.html', aria: 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } } }
+: app && app.from === 'Players'
+? { href: 'Players.dc.html', aria: 'Volver a quién juega', go: (e) => { if (act) { e.preventDefault(); act.go('Players'); } } }
 : { href: 'Welcome.dc.html', aria: 'Volver', go: (e) => { if (act) { e.preventDefault(); act.go('Welcome'); } } },
 next: (e) => { if (act || !m) e.preventDefault(); if (act && m) act.startGrade(m.code); }
 };

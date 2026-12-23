@@ -17,9 +17,9 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the «Voz apagada» chip: its keyboard focus ring goes round the pill, not round its 64 px tap area,
-   which reaches under «Para grandes» */
-a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz apagada: mant"]:focus-visible>div{outline:2px solid #FFF7EC;outline-offset:2px}
+/* the chip under «Para grandes» («Voz apagada»…): its keyboard focus ring goes round the pill, not round its 64 px
+   tap area, which reaches under those words */
+a[data-ring="chip"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible>div:last-child{outline:2px solid #FFF7EC;outline-offset:2px}
 /* the unit's title, where the App moves the focus on a screen change: the keyboard's ring goes round the whole header
    (the unit's place, its title, its Spanish), since round the title alone it would cross the lines above and under it;
    while it shows, the header is lifted above Mborevi'i (and lets taps through to him), so that the ring never passes
@@ -71,9 +71,9 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
 <path d="{{ band }}" fill="none" stroke="#FFE9A8" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round" opacity="0.7"/>
 </svg>
 
-<div style="position: absolute; left: 16px; right: 16px; top: 50px; height: 44px; display: flex; align-items: center; gap: 8px">
+<div style="position: absolute; left: 16px; right: 16px; top: 50px; height: 44px; display: flex; align-items: center; gap: {{ who.gap }}">
 <a href="Sky.dc.html" onClick="{{ toSky }}" aria-label="{{ gradeAria }}" style="position: relative; z-index: 1; padding: 10px 0; margin: -10px 0; display: flex; color: #2A1B3D">
-<div style="height: 44px; box-sizing: border-box; padding: 0 16px 0 6px; border-radius: 22px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; display: flex; align-items: center; gap: 6px; color: #2A1B3D; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; white-space: nowrap">
+<div style="height: 44px; box-sizing: border-box; padding: 0 {{ who.pad }} 0 6px; border-radius: 22px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; display: flex; align-items: center; gap: 6px; color: #2A1B3D; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; white-space: nowrap">
 <svg viewBox="0 0 100 100" width="32" height="32" aria-hidden="true" style="flex-shrink: 0">
 <circle cx="50" cy="50" r="48" fill="#1E1460"/>
 <path d="{{ fig.lines }}" stroke="#6E5FD0" stroke-width="3" stroke-linecap="round" fill="none"/>
@@ -84,8 +84,27 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
 {{ gradeLabel }}
 </div>
 </a>
-<div style="flex-grow: 1"></div>
-<div role="img" aria-label="{{ starsAria }}" style="height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 22px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px">
+<div style="flex-grow: 1; display: flex; justify-content: flex-end">
+<sc-if value="{{ who.on }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ who.go }}" aria-label="{{ who.aria }}" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<div style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true">
+<path d="{{ who.art.f0.d }}" fill="{{ who.art.f0.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round" fill-rule="{{ who.art.rule }}"/>
+<path d="{{ who.art.f1.d }}" fill="{{ who.art.f1.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ who.art.f2.d }}" fill="{{ who.art.f2.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ who.art.f3.d }}" fill="{{ who.art.f3.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ who.art.f4.d }}" fill="{{ who.art.f4.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ who.art.f5.d }}" fill="{{ who.art.f5.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ who.art.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ who.art.white }}" fill="#FFFFFF"/>
+<path d="{{ who.art.ink }}" fill="#2A1B3D"/>
+<path d="{{ who.art.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ who.art.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+</button>
+</sc-if>
+</div>
+<div role="img" aria-label="{{ starsAria }}" style="height: 44px; box-sizing: border-box; padding: 0 {{ who.padStars }}; border-radius: 22px; background: rgba(255, 247, 236, 0.12); border: 2px solid rgba(255, 247, 236, 0.4); display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px">
 <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="{{ starIcon }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.4" stroke-linejoin="round"/></svg>
 {{ stars }}
 </div>
@@ -98,12 +117,19 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
 </div>
 <div aria-hidden="true" style="position: absolute; right: 16px; top: 97px; font-size: 12px; font-weight: 800; line-height: 1.2; color: {{ gate.ink }}; text-align: right; white-space: nowrap; pointer-events: none">{{ gate.label }}</div>
 <div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ gate.told }}</div>
-<sc-if value="{{ mute.on }}" hint-placeholder-val="{{ false }}">
-<a href="Grownups.dc.html" onClick="{{ gate.click }}" onPointerDown="{{ gate.chipDown }}" onPointerUp="{{ gate.up }}" onPointerLeave="{{ gate.cancel }}" onPointerCancel="{{ gate.cancel }}" onKeyDown="{{ gate.chipKey }}" onKeyUp="{{ gate.keyUp }}" onBlur="{{ gate.blur }}" aria-label="Voz apagada: mantené apretado para abrir Para grandes y prenderla" style="position: absolute; right: 16px; top: 106px; height: 64px; display: flex; align-items: center; -webkit-user-select: none; user-select: none">
-<div style="position: relative; width: 128px; height: 32px; box-sizing: border-box; padding: 0 12px 0 8px; border-radius: 16px; background: #FFF7EC; border: 2px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 6px; color: #2A1B3D; font-size: 13px; font-weight: 800; white-space: nowrap">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFC2D4"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
-Voz apagada
-<svg width="142" height="46" viewBox="0 0 142 46" aria-hidden="true" style="position: absolute; left: -9px; top: -9px; pointer-events: none"><path d="M71 2H119A21 21 0 0 1 119 44H23A21 21 0 0 1 23 2Z" fill="none" stroke="#FFD34E" stroke-width="4" stroke-linecap="round" stroke-dasharray="324 324" style="stroke-dashoffset: {{ gate.chip.off }}; opacity: {{ gate.chip.o }}; transition: stroke-dashoffset {{ gate.ms }} linear"/></svg>
+<sc-if value="{{ sign.on }}" hint-placeholder-val="{{ false }}">
+<a href="Grownups.dc.html" onClick="{{ gate.click }}" onPointerDown="{{ gate.chipDown }}" onPointerUp="{{ gate.up }}" onPointerLeave="{{ gate.cancel }}" onPointerCancel="{{ gate.cancel }}" onKeyDown="{{ gate.chipKey }}" onKeyUp="{{ gate.keyUp }}" onBlur="{{ gate.blur }}" aria-label="{{ sign.aria }}" data-ring="chip" style="position: absolute; right: 16px; top: 106px; min-height: 64px; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none">
+<div aria-hidden="true" style="margin-top: {{ sign.down }}; font-size: 12px; line-height: 1.2; visibility: hidden">&nbsp;</div>
+<div style="position: relative; width: 128px; min-height: {{ sign.h }}; box-sizing: border-box; padding: 1px 4px 1px 0; border-radius: {{ sign.round }}; background: #FFF7EC; border: 2px solid #3B2418; display: flex; justify-content: center; color: #2A1B3D; font-size: 13px; font-weight: 800; line-height: 1.15; white-space: pre">
+<div style="min-width: 0; display: flex; flex-direction: column; justify-content: center">
+<sc-for list="{{ sign.rows }}" as="r" hint-placeholder-count="1">
+<div style="overflow: hidden; display: flex; flex-flow: row-reverse wrap; align-items: flex-start; justify-content: flex-end; column-gap: 6px">
+<div style="margin: 0 auto; padding: {{ r.air }} 0">{{ r.text }}</div>
+<div style="height: 0; flex-shrink: 0"><svg width="{{ sign.icon }}" height="{{ sign.icon }}" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; margin-top: {{ r.drop }}"><path d="{{ r.body }}" fill="#FFC2D4"/><path d="{{ r.mark }}"/></svg></div>
+</div>
+</sc-for>
+</div>
+<svg width="142" height="{{ sign.ringH }}" viewBox="{{ sign.ringBox }}" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: -9px; top: -9px; width: calc(100% + 18px); height: calc(100% + 18px); pointer-events: none"><path d="{{ sign.ring }}" fill="none" stroke="#FFD34E" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{ sign.dash }}" style="stroke-dashoffset: {{ gate.chip.off }}; opacity: {{ gate.chip.o }}; transition: stroke-dashoffset {{ gate.ms }} linear"/></svg>
 </div>
 </a>
 </sc-if>
@@ -150,7 +176,12 @@ Voz apagada
 
 <div style="position: absolute; left: 16px; right: 16px; bottom: 34px; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 28px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; flex-direction: column; gap: {{ card.gap }}; animation: {{ cardIn }}">
 <div style="display: flex; flex-direction: column; gap: 2px">
+<sc-if value="{{ card.silent.off }}" hint-placeholder-val="{{ true }}">
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: {{ card.kickerInk }}"><span lang="gn">{{ card.kickerGn }}</span>{{ card.kicker }}</div>
+</sc-if>
+<sc-if value="{{ card.silent.on }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 14px; font-weight: 800; color: #B4235C; line-height: 1.2">{{ card.silent.line }}</div>
+</sc-if>
 <div lang="{{ card.lang }}" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.15">{{ card.title }}</div>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.35">{{ card.sub }}</div>
 </div>
@@ -166,14 +197,14 @@ Voz apagada
 <div style="font-size: 15px; font-weight: 800; color: #B4235C; line-height: 1.2">{{ card.home.line }}</div>
 </sc-if>
 <div style="display: flex; gap: 8px">
-<a href="{{ card.href }}" onClick="{{ card.go }}" style="flex: 1 1 0; min-width: 0; height: 58px; border-radius: 29px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
-<span lang="{{ card.btnLang }}" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">{{ card.btn }}</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ card.btnEs }}</span>
+<a href="{{ card.href }}" onClick="{{ card.go }}" style="flex: 1 1 0; min-width: 0; height: 58px; border-radius: 29px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; column-gap: 10px; color: #2A1B3D">
+<span lang="{{ card.btnLang }}" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px; line-height: 1">{{ card.btn }}</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86; line-height: 1.2">{{ card.btnEs }}</span>
 </a>
 <sc-if value="{{ card.home.back }}" hint-placeholder-val="{{ false }}">
-<a href="Main.dc.html" onClick="{{ card.home.go }}" style="flex-shrink: 0; width: 116px; height: 58px; box-sizing: border-box; border-radius: 29px; background: #FFFFFF; border: 2px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 4px; color: #2A1B3D">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-<span style="width: 62px; font-size: 14px; font-weight: 800; line-height: 1.15">{{ card.home.btnEs }}</span>
+<a href="Main.dc.html" onClick="{{ card.home.go }}" style="flex-shrink: 0; min-width: 116px; height: 58px; box-sizing: border-box; padding: 0 11px; border-radius: 29px; background: #FFFFFF; border: 2px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 4px; color: #2A1B3D">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M15 5l-7 7 7 7"/></svg>
+<div style="width: min-content; min-width: 62px; font-size: 14px; font-weight: 800; line-height: 1.15"><div aria-hidden="true" style="height: 0; white-space: nowrap; visibility: hidden">Volver al</div>{{ card.home.btnEs }}</div>
 </a>
 </sc-if>
 <sc-if value="{{ card.home.other }}" hint-placeholder-val="{{ false }}">
@@ -201,15 +232,18 @@ Voz apagada
    tonight's in the grade in play.
    A grown-up can open any written unit (from «Para grandes»: the one the class is on, say): the path shows it with all
    its nights and its big star open, in any order, Mborevi'i on the first one not done, and stays on it night after
-   night; the card offers that night, and beside it the way back to the child's own path. Once all of it is done it is
-   a lit unit like any other, and the card leads back.
+   night, the next time the app opens too; the card offers that night, and beside it the way back to the child's own
+   path, which puts the unit away. Once all of it is done it is a lit unit like any other, and the card leads back.
    On the top bar: the grade (it opens the sky), the stars, and the grown-ups' screen, which opens only after a
    press-and-hold (the ring around it fills, a third at a time with reduced motion; let go once it is full), so that a
    child does not land there by chance. A click that nothing holds (a screen reader's, a switch's, the voice's) opens it
-   the second time.
+   the second time. On a phone that several children share, there is also the animal of the one who plays: a tap, with
+   no hold (children change by themselves), asks who plays (Players).
    A star that does not open yet shakes when it is tapped, and Mborevi'i hops on the one that does.
-   While the voice is off, a «Voz apagada» chip under it is a second handle of the same gate: held, a ring of its own
-   fills around it, and letting go once it is full opens the grown-ups' screen; a tap says to hold it, as on the icon.
+   While the voice is off, or nothing that is played can be kept (the browser refuses, the phone is full, or what it
+   holds is a newer version's), a chip under it says so («Voz apagada», «No se guarda lo jugado», or both), a second
+   handle of the same gate: held, a ring of its own fills around it, and letting go once it is full opens the grown-ups'
+   screen; a tap says to hold it, as on the icon.
    While the grade's next nights are being written, the card offers a grade with nights left to play (tpCourse.
    meanwhile: the child's own first), else to play this grade's nights again, else the sky.
    The unit's header (its place in the grade, its title, its Spanish) is measured once it is drawn, as the fonts lay it
@@ -227,7 +261,7 @@ const STEP_MS = 160;
 const SMALL = [[-14, 31], [0, 34.5], [14, 31]];
 /* the same beside the star that begins the path (the last unit's), since the night's card is right under that one */
 const BESIDE = [[-26.4, -22.2], [-33.2, -9.5], [-34.2, 4.8]];
-/* how long the grown-ups' gate (their icon, or the «Voz apagada» chip) is held before it opens */
+/* how long the grown-ups' gate (their icon, or the chip under it) is held before it opens */
 const HOLD_MS = 1500;
 /* how long the gate waits for the second click of whoever cannot hold it (see again) */
 const AGAIN_MS = 10000;
@@ -376,7 +410,7 @@ else if (y1 > p[1] + HIM[1] - HOP) dip = Math.max(dip, Math.ceil(y1 - (p[1] + HI
 }
 return reach ? { aside: Math.max(ASIDE[1], Math.ceil(low + 4 - HIM[1] + HOP)), dip: 0 } : { aside: 0, dip };
 }
-/* the grown-ups' gate held down (by: the handle, their icon or the «Voz apagada» chip): its ring fills, and once it is
+/* the grown-ups' gate held down (by: the handle, their icon or the chip under it): its ring fills, and once it is
    full letting go opens the screen. The screen opens on the release, not by a timer, so that the page adds its
    history entry inside a tap (Chrome's Back skips one added without). A hold begun with the keyboard (key) ends,
    unopened, when its handle loses the focus (Tab while the key is down, another window): the key is then let go
@@ -649,7 +683,7 @@ sub: 'Encendiste todas las estrellas de ' + sky.gn + '. ' + (onward ? 'Mirá el 
 hasGames: false, games: [], gamesLabel: '', gamesAria: '',
 btn: onward ? 'Yvága' : 'Jaha!', btnLang: 'gn', btnEs: onward ? 'Ver el cielo' : there ? 'Ir a ' + there.label : 'Jugar otra vez',
 href: there ? 'Main.dc.html' : 'Sky.dc.html',
-go: (e) => { if (!act) return; e.preventDefault(); if (onward) act.go('Sky'); else if (there) act.grade(there.code); else act.go('Sky', null, { sheet: own ? own.code : g }); }
+go: (e) => { if (!act) return; e.preventDefault(); if (onward) act.go('Sky'); else if (there) act.grade(there.code, true); else act.go('Sky', null, { sheet: own ? own.code : g }); }
 };
 } else {
 /* a grade with nights left (the child's own first: tpCourse.meanwhile); with every written night played, this grade's
@@ -663,26 +697,36 @@ sub: there ? 'Mientras tanto, jugá en ' + there.label + '.' : again ? 'Ya jugas
 hasGames: false, games: [], gamesLabel: '', gamesAria: '',
 btn: there || again ? 'Jaha!' : 'Yvága', btnLang: 'gn', btnEs: there ? 'Ir a ' + there.label : again ? 'Jugar otra vez' : 'Ver el cielo',
 href: there || again ? 'Main.dc.html' : 'Sky.dc.html',
-go: (e) => { if (!act) return; e.preventDefault(); if (there) act.grade(there.code); else if (again) act.view(again); else act.go('Sky'); }
+go: (e) => { if (!act) return; e.preventDefault(); if (there) act.grade(there.code, true); else if (again) act.view(again); else act.go('Sky'); }
 };
 }
-/* the child's own grade, above the one in play, with nights to play (a unit new there, say): on tonight's night or big
-   star, a line says so and a second button, beside tonight's, goes there (the other cards' big buttons lead on). The
-   card's rows then stand closer, so that it grows by only a few pixels and leaves the Moon by the path in sight */
+/* the child's own grade, above the one in play, with nights to play, for a child who was sent here while it had none
+   («Mientras tanto»: app.sent; a child who came by themselves has seen nothing new there; an older engine does not say,
+   and the line shows as it did): on tonight's night or big star, a line says so and a second button, beside tonight's,
+   goes there (the other cards' big buttons lead on). The card's rows then stand closer, so that it grows by only a few
+   pixels and leaves the Moon by the path in sight */
 const order = C.ORDER();
-const mine = !seen && !!cur && !!app.home && order.indexOf(app.home) > order.indexOf(g) && !!C.next(app, app.home) ? C.meta(app.home) : null;
+const sent = app.sent === undefined || app.sent === g;
+const mine = sent && !seen && !!cur && !!app.home && order.indexOf(app.home) > order.indexOf(g) && !!C.next(app, app.home) ? C.meta(app.home) : null;
 /* in a unit a grown-up opened, a smaller button with an arrow, no second «Jaha!», leads back to the child's own path:
-   it puts the unit away */
+   it puts the unit away. (With larger letters it widens with its first line, which stands in it once more, not shown;
+   and the big button's words, beside another as big, go one under the other) */
 card.home = opened
 ? { on: true, back: true, other: false, line: 'Esta unidad la abrió un grande.', btn: '', btnEs: 'Volver al camino', go: (e) => { if (act) { e.preventDefault(); act.view(null); } } }
 : mine
 ? { on: true, back: false, other: true, line: '¡Hay noches nuevas en ' + mine.label + '!', btn: 'Jaha!', btnEs: 'Ir a ' + mine.label, go: (e) => { if (act) { e.preventDefault(); act.grade(app.home); } } }
 : { on: false, back: false, other: false, line: '', btn: '', btnEs: '', go: (e) => e.preventDefault() };
-card.gap = opened || mine ? '6px' : '10px';
+/* on the site, a grade whose voice file failed (no connection, and it was never loaded on this phone): the card opens
+   on a line that says so to the grown-ups, until the file comes. It takes the kicker's place, and the line above gives
+   way to it (its button says where it leads), so that the card still leaves the Moon in sight */
+const silent = !!window.__tpSite && !!C.lost && C.lost(app);
+card.silent = { on: silent, off: !silent, line: silent ? 'La voz de ' + meta.label + ' todavía no está en este teléfono: abrí este grado una vez con internet.' : '' };
+if (silent) card.home.on = false;
+card.gap = silent || card.home.on ? '6px' : '10px';
 /* the grown-ups' gate: held, a handle's ring fills; a short tap says to hold it, and a click that nothing holds says to
-   tap again (again). Two handles, the same gate: their icon, and while the voice is off the «Voz apagada» chip (each
-   fills its own ring, around what the finger holds). What the label under the icon says as it changes, a status line
-   tells whoever does not see it */
+   tap again (again). Two handles, the same gate: their icon, and the chip under it, when there is one (each fills its
+   own ring, around what the finger holds). What the label under the icon says as it changes, a status line tells
+   whoever does not see it */
 const press = (by) => (e) => { if (!act || (e && e.button > 0)) return; this.holdStart(by); };
 const keyed = (by) => (e) => { if (!act || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); if (!e.repeat) this.holdStart(by, true); };
 /* held: a ring (len long) slides full in HOLD_MS; with reduced motion (no transition) it fills a third at a time */
@@ -690,6 +734,30 @@ const ring = (by, len) => {
 const on = this.state.hold && this.state.by === by;
 return { off: !on ? len : this.state.full ? 0 : this.still() ? len - Math.round(len * this.state.part / 3) : 0, o: on ? 1 : 0 };
 };
+/* what a grown-up should know at once: that the voice is off (their switch), and that nothing is kept (this browser
+   cannot, or what it holds is a newer version's). A chip says it in one or two lines; held, it opens their screen (the
+   gate's second handle), where the voice is turned back on and what to do is written. Its ring runs 5 px off the pill,
+   round at both ends. On a phone with larger letters the pill stands lower, as the label over it grows (a line of the
+   same size, not shown, stands for it), and is as high as its lines, its ring with it; a picture with no room beside
+   its words is not shown (its row wraps: with no height of its own it hangs under the words, where nothing shows) */
+const off = !!act && app.voice === false;
+const unkept = !!act && !!((C.cannotKeep && C.cannotKeep()) || (C.newerKept && C.newerKept()));
+const mute = { body: 'M4 9v6h4l5 4V5L8 9H4z', mark: 'M16 9l5 6M21 9l-5 6', text: 'Voz apagada' };
+const lose = { body: 'M12 3.5L22 20.5H2z', mark: 'M12 10v4.5M12 17.6v.1', text: off ? 'No se guarda' : 'No se guarda\nlo jugado' };
+const high = unkept ? 40 : 32, r = high / 2 + 5, side = off && unkept ? 16 : 18;
+/* a row is as high as its picture, or as its words where they are two lines (of 15 px): the lower one in its middle */
+const row = (x) => { const words = 15 * x.text.split('\n').length; return Object.assign(x, { air: Math.max(0, side - words) / 2 + 'px', drop: Math.max(0, words - side) / 2 + 'px' }); };
+const sign = {
+on: off || unkept,
+rows: (off ? [mute] : []).concat(unkept ? [lose] : []).map(row),
+aria: off && unkept ? 'Voz apagada, y no se guarda lo jugado: mantené apretado para abrir Para grandes'
+: unkept ? 'No se guarda lo jugado: mantené apretado para abrir Para grandes y ver qué hacer'
+: 'Voz apagada: mantené apretado para abrir Para grandes y prenderla',
+icon: String(side), h: high + 'px', down: (64 - high) / 2 - 14.4 + 'px', round: high / 2 + 'px', ringH: String(high + 14), ringBox: '0 0 142 ' + (high + 14),
+ring: ['M71 2H', 140 - r, 'A', r, ' ', r, ' 0 0 1 ', 140 - r, ' ', 2 * r + 2, 'H', r + 2, 'A', r, ' ', r, ' 0 0 1 ', r + 2, ' 2Z'].join(''),
+len: Math.ceil(2 * (138 - 2 * r) + 2 * Math.PI * r)
+};
+sign.dash = sign.len + ' ' + sign.len;
 const gate = {
 down: press('icon'), key: keyed('icon'),
 chipDown: press('chip'), chipKey: keyed('chip'),
@@ -700,19 +768,25 @@ keyUp: (e) => { if (e.key === 'Enter' || e.key === ' ') this.holdEnd(true); },
 /* the focus leaves the handle the keyboard holds: its key will be let go elsewhere, so the hold ends here, unopened (a
    pointer's hold is left alone: pressing one handle moves the focus off the other) */
 blur: () => { if (this.keyHold) this.holdEnd(false); },
-/* the icon's circle is 151 long, the path around the chip (138 × 42, its ends round) 324 */
-icon: ring('icon', 151), chip: ring('chip', 324),
+/* the icon's circle is 151 long */
+icon: ring('icon', 151), chip: ring('chip', sign.len),
 ms: this.state.hold ? HOLD_MS + 'ms' : '160ms',
 label: this.state.full ? 'Soltá para abrir' : this.state.hint ? 'Mantené apretado' : this.state.again ? 'Tocá otra vez' : 'Para grandes',
 told: this.state.full ? 'Soltá para abrir.' : this.state.hint ? 'Mantené apretado para abrir.' : this.state.again ? 'Para abrir Para grandes, tocá otra vez.' : '',
 ink: this.state.full || this.state.hint || this.state.again ? '#FFD34E' : '#CFC6FF',
 aria: 'Para grandes: lo que pide el MEC y cómo va. Mantené apretado para abrir'
 };
-/* the voice is off (the grown-ups' switch): a chip says so; held, it opens their screen (the gate's second handle),
-   where the voice is turned back on */
-const mute = { on: !!act && app.voice === false };
+/* one of several children: the animal of the one who plays (with one child, or an older engine, there is none); the
+   top bar then stands a little closer, so that all of it fits with larger text too */
+const kids = (app.players && app.players.list) || [];
+const kid = kids.length > 1 ? kids.filter((k) => k.on)[0] : null;
+const who = {
+on: !!kid, art: kid ? kid.art : C.pic(''), go: () => { if (act) act.go('Players'); },
+aria: kid ? (kid.es ? 'Juega ' + kid.es + '. ' : '') + 'Tocá para cambiar quién juega' : '',
+gap: kid ? '6px' : '8px', pad: kid ? '12px' : '16px', padStars: kid ? '8px' : '12px'
+};
 return {
-field, dust, band: band.d, stops, tap, hop, fig: sky, card, gate, mute,
+field, dust, band: band.d, stops, tap, hop, fig: sky, card, gate, sign, who,
 gradeLabel: meta.label,
 gradeAria: meta.label + ', ' + sky.gn + ': ' + prog.lit + ' de ' + prog.total + ' estrellas encendidas. Abrí el cielo de los grados',
 stars: String(app.stars != null ? app.stars : C.stars(app)),

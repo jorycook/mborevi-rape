@@ -97,7 +97,8 @@ The Priorización curricular 2021 agrees:
 
 ### Who decides the track
 
-In the app, the family does. At school, the Test de Competencia Lingüística does. Programa, p. 31: «Para identificar la
+In the app, the family does, from 1.º grado on: Preescolar, by ear with the same games on every track, does not ask. At
+school, the Test de Competencia Lingüística does. Programa, p. 31: «Para identificar la
 lengua de uso predominante de los/as niños/as, el MEC propone la aplicación del Test de Competencia Lingüística, que
 consiste en un instrumento de evaluación del dominio lingüístico oral de los/as niños/as de entre 5 y 6 años. Por lo
 tanto, puede ser aplicado a los/as alumnos/as del Preescolar o del 1º grado.» The Jornada Escolar Extendida draft:
@@ -111,12 +112,12 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 
 | Where | Source |
 | --- | --- |
-| Home and Grownups, «Más guaraní» note | Programa p. 28 |
-| Home and Grownups, «Más castellano» note: «en 1.º grado el guaraní es sobre todo oral; leer y escribir se empiezan en 1.º (en la app, con las vocales) y cuentan para pasar de grado desde 2.º» | Programa pp. 30, 49; Priorización p. 26 and item 17 (p. 28) |
-| Home and Grownups, «Las dos por igual» note | Programa p. 31 |
-| Home, the subtitle («el camino se parece a uno de los tres modelos bilingües del MEC») and the Propuesta A, B or C beside each option (also on Grownups) | Programa p. 28 (the three models; each school, even each grade, picks its own) |
-| Home, the law note | Ley 1264/98, art. 31 |
-| Grownups, the TCL line | Programa p. 31; Jornada Escolar Extendida draft |
+| Grownups, «Más guaraní» note, and Home's line: «Lee y escribe en guaraní desde 1.º grado.» | Programa p. 28 |
+| Grownups, «Más castellano» note: «en 1.º grado el guaraní es sobre todo oral» and «Para pasar de grado, leer y escribir cuentan desde 2.º.» («En la app, escribir se empieza en 1.º, con las vocales, y leer, en 2.º.» says what the app does, and so does Home's line: «En 1.º grado escucha, habla y escribe las vocales. Lee desde 2.º.») | Programa pp. 30, 49; Priorización p. 26 and item 17 (p. 28) |
+| Grownups, «Las dos por igual» note, and Home's line: «Escucha, habla, lee y escribe desde 1.º grado.» | Programa p. 31 |
+| Grownups, «Se parece a la Propuesta A» (B, C), «uno de los tres modelos bilingües del MEC» | Programa p. 28 (the three models; each school, even each grade, picks its own) |
+| Grownups, the law note (from 1.º grado on) | Ley 1264/98, art. 31 |
+| Grownups, the TCL line: «El MEC propone que la escuela identifique la lengua materna de cada niña o niño…, antes de empezar a leer y escribir.» | Programa p. 31 («el MEC propone la aplicación»); Jornada Escolar Extendida draft |
 | Preescolar, «Lo que pide el programa» | Ley 1264/98, art. 31; Programa p. 31 |
 | 1.º grado, «Lo que pide el programa» | Programa pp. 28, 30, 49. Priorización items 4–5 (p. 26), 10 and 14 (p. 27), 16–17 (p. 28). Planning guide weeks 4 and 12, and weeks 16 and 19 (p. 55) for «las consonantes» |
 | 1.º grado, «En la app»: «dice su nombre, su edad y su grado» | Priorización item 5 (p. 26); planning guide week 5 (p. 52) |
@@ -140,13 +141,19 @@ above.
 
 - **«Más castellano» note.** It now says L2 1.º grado is «sobre todo oral». It used to say that reading and writing
   start in 2.º grado, then that they are asked for from 2.º grado; but they start in 1.º grado (Programa p. 30;
-  Priorización item 17, p. 28) and only count for passing the grade from 2.º. It now says «leer y escribir se empiezan
-  en 1.º (en la app, con las vocales) y cuentan para pasar de grado desde 2.º»: in L2 1.º grado the app's written part
+  Priorización item 17, p. 28) and only count for passing the grade from 2.º. Then it said «leer y escribir se empiezan
+  en 1.º (en la app, con las vocales) y cuentan para pasar de grado desde 2.º», as if the app read in 1.º grado too. It
+  now says apart what the app does («escribir se empieza en 1.º, con las vocales, y leer, en 2.º») and what counts
+  («Para pasar de grado, leer y escribir cuentan desde 2.º.»): in L2 1.º grado the app's written part
   is the vowels' letter game, so on Home the «Ahai · Escribo» chip of «Más castellano» is lit in 1.º grado and «Amoñe'ẽ
   · Leo» is not.
 - **Home's subtitle.** It said the path follows «el modelo bilingüe de la escuela», but the school picks its model by
-  the children of each grade (Programa p. 28) while the app asks about the child's home. It now says the path is like
-  one of the MEC's three models, and names the Propuesta closest to each option.
+  the children of each grade (Programa p. 28) while the app asks about the child's home. Then it said the path is like
+  one of the MEC's three models, and named the Propuesta closest to each option, with the law under the three. A family
+  reads that before it has seen a game, so Home now says in one line what each choice does, and the model, the TCL and
+  the law are on Grownups.
+- **The TCL.** Grownups said that at school each child's mother tongue is identified with the test; the documents say
+  the MEC proposes it («puede ser aplicado»), and so does the app now.
 - **1.º grado, the consonants.** The planning guide has «Las consonantes orales» (week 16) and «Las consonantes nasales»
   (week 19, p. 55) in 1.º grado; the Temas under «Lo que pide el programa» now name them. The app leaves the
   consonants to 2.º grado, unit 4 («Pundie», see «Added: the letters in 2.º grado»); «En la app» of 1.º grado names

@@ -316,8 +316,10 @@ this.listenNow = listen;
 const wrong = st.wrong;
 const help = id && st.helped === id ? st.help : 0;
 const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
-/* a question with no clip at all (held until a listener approves it): its speaker crossed out, as with the voice off */
-const none = !quiet && !!id && !C.voicedKey(st.right ? ask.said.key : ask.key);
+/* a question with no clip at all (held until a listener approves it), or whose voice file failed (tpCourse.lost, until
+   it comes): its speaker crossed out, as with the voice off */
+const mutes = (k) => !C.voicedKey(k) || (!!C.lost && C.lost(app, k));
+const none = !quiet && !!ask.key && mutes(st.right ? ask.said.key : ask.key);
 const mute = quiet || none;
 const talk = !!(st.said && st.voiced) && !finished;
 const bar = (ms) => (talk && st.on === 'ask' ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
@@ -416,7 +418,7 @@ wave: { arcs: waving || mute ? 0 : 1, bars: waving ? 1 : 0, mute: mute ? 1 : 0, 
 listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: un grande lee ' : 'Escuchar ') + (st.right ? 'la respuesta' : 'la pregunta') + (mute ? ' en voz alta' : ''),
 /* the page that tells the answer, shut until it is asked for or a card misses */
 page: {
-shut: !st.open, open: st.open, scene: pg.scene, gn: pg.gn, es: pg.es, aria: (quiet ? 'Voz apagada: un grande lee la página en voz alta: ' : C.voicedKey(pg.key) ? 'Escuchar la página: ' : 'Sin voz todavía: un grande lee la página en voz alta: ') + pg.es,
+shut: !st.open, open: st.open, scene: pg.scene, gn: pg.gn, es: pg.es, aria: (quiet ? 'Voz apagada: un grande lee la página en voz alta: ' : mutes(pg.key) ? 'Sin voz todavía: un grande lee la página en voz alta: ' : 'Escuchar la página: ') + pg.es,
 talk: talk && st.on === 'page', mark: st.said && st.on === 'page' ? '#FFE7A3' : 'transparent',
 size: C.chars(pg.gn).length > 48 ? '15px' : '17px'
 },

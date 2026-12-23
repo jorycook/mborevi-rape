@@ -27,23 +27,21 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ field.dots }}" fill="#FFF6DD" opacity="0.8" style="animation: tp-tw 3.6s ease-in-out infinite"/>
 </svg>
 
-<div style="position: relative; display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
+<div style="position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; flex-shrink: 0">
 <a href="{{ back.href }}" onClick="{{ back.go }}" aria-label="{{ back.aria }}" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; white-space: nowrap">¿Qué se habla en casa?</h1>
+<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">¿Qué se habla en casa?</h1>
 </div>
 <div style="position: relative; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -16px; padding: 0 16px 4px; display: flex; flex-direction: column">
-<div style="position: relative; margin-top: 2px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; flex-shrink: 0">Para grandes: según la lengua de casa, el camino se parece a uno de los tres modelos bilingües del MEC.</div>
+<div style="position: relative; margin-top: 2px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; flex-shrink: 0">{{ intro }}</div>
 
-<div role="group" aria-label="La lengua que más se habla en casa" style="position: relative; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<div role="group" aria-label="La lengua que más se habla en casa" style="position: relative; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
 <sc-for list="{{ options }}" as="op" hint-placeholder-count="3">
-<button type="button" aria-pressed="{{ op.checked }}" onClick="{{ op.pick }}" style="box-sizing: border-box; width: 100%; padding: 7px 12px 8px; border-radius: 22px; text-align: left; display: flex; flex-direction: column; gap: 4px; border: {{ op.border }}; background: {{ op.bg }}; box-shadow: {{ op.shadow }}; color: #2A1B3D">
+<button type="button" aria-pressed="{{ op.checked }}" onClick="{{ op.pick }}" style="box-sizing: border-box; width: 100%; padding: 10px 12px 12px; border-radius: 22px; text-align: left; display: flex; flex-direction: column; gap: 6px; border: {{ op.border }}; background: {{ op.bg }}; box-shadow: {{ op.shadow }}; color: #2A1B3D">
 <div style="display: flex; align-items: center; gap: 10px">
 <div aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 3px solid #3B2418; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><div style="width: 10px; height: 10px; border-radius: 50%; background: #3B2418; opacity: {{ op.dotO }}"></div></div>
-<span style="flex-grow: 1; min-width: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.1">{{ op.es }}</span>
-<span style="flex-shrink: 0; padding: 1px 8px; border-radius: 10px; border: 1.5px solid #3B2418; background: {{ op.pill }}; font-size: 13px; font-weight: 800; line-height: 1.3; color: #2A1B3D">{{ op.model }}</span>
+<span style="flex-grow: 1; min-width: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.1">{{ op.es }}</span>
 </div>
-<div style="font-size: 13px; font-weight: 800; color: #5C4E86; line-height: 1.25">{{ op.short }}</div>
-<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.3">{{ op.note }}</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.35">{{ op.note }}</div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{ op.skills }}" as="sk" hint-placeholder-count="4">
 <div style="min-width: 0; box-sizing: border-box; padding: 2px 4px 3px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; border: {{ sk.border }}; background: {{ sk.bg }}; color: #2A1B3D"><span lang="gn" style="font-size: 13px; font-weight: {{ sk.weight }}">{{ sk.gn }}</span><span style="font-size: 13px; font-weight: 700; color: #5C4E86">{{ sk.es }}</span></div>
@@ -52,8 +50,6 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </button>
 </sc-for>
 </div>
-
-<div style="position: relative; margin-top: 6px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; flex-shrink: 0">La ley 1264/98 (art. 31) pide enseñar en la lengua materna desde el comienzo, y la otra lengua oficial también desde el inicio, como segunda lengua. Acá lo elegís vos y lo podés cambiar; en Preescolar todo es oral.</div>
 </div>
 <a href="Ready.dc.html" onClick="{{ next }}" aria-disabled="{{ nextOff }}" style="position: relative; height: 60px; border-radius: 30px; background: {{ nextBg }}; border: 3px solid #3B2418; box-shadow: {{ nextShadow }}; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; flex-shrink: 0; transition: background 200ms ease">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
@@ -65,14 +61,24 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* The language spoken most at home picks the track, as the MEC's bilingual models do: Guarani first (L1, closest to
    Propuesta A) reads and writes Guarani from 1.º grado; Spanish first (Guarani L2, Propuesta B) listens and speaks
-   before reading and writing; both (bilingual, Propuesta C) mixes them. The four chips are the four abilities of the
-   programs, as a child says them: the ones the track plays in the grade picked are lit (first), the others dashed.
-   Preescolar is oral on every track; with Guarani as a second language 1.º grado adds the vowels' letter game (Ahai)
-   to listening and speaking, and reading joins from 2.º grado; with Guarani at home, or both, all four are played from
+   before reading and writing; both (bilingual, Propuesta C) mixes them. A family reads here what it chooses, in one
+   line each; the models, the law and what the programs say of each are on the grown-ups' screen. The four chips are
+   the four abilities of the programs, as a child says them: the ones the track plays in the grade picked are lit
+   (first), the others dashed. With Guarani as a second language 1.º grado adds the vowels' letter game (Ahai) to
+   listening and speaking, and reading joins from 2.º grado; with Guarani at home, or both, all four are played from
    1.º grado (reading and writing first in the chips, for Guarani at home).
-   In the app nothing is picked the first time. Opened from the grown-ups' screen, its back button and «Jaha!» go back
-   there. On its own the artboard has «Más castellano» picked, the most common case in towns, and 1.º grado. */
+   Preescolar is oral on every track, with the same games, so its families do not see this screen until a later grade
+   is picked, on the sky, on the path or from the grown-ups' screen: that grade waits for the choice (app.wants), and
+   the back button goes back to where it was picked. Opened from the grown-ups' screen to change the language, it goes
+   back there, and so does «Jaha!»; there, in Preescolar, the chips are 1.º grado's. In the app nothing is picked the
+   first time. On its own the artboard has «Más castellano» picked, the most common case in towns, and 1.º grado. */
 const ORDER = ['L1', 'L2', 'BI'];
+const NOTE = {
+L1: 'Lee y escribe en guaraní desde 1.º grado.',
+L2: 'En 1.º grado escucha, habla y escribe las vocales. Lee desde 2.º.',
+BI: 'Escucha, habla, lee y escribe desde 1.º grado.'
+};
+const BACK = { Grade: 'Volver a los grados', Grownups: 'Volver a Para grandes', Sky: 'Volver al cielo', Main: 'Volver al camino' };
 const FIRST = { L1: ["amoñe'ẽ", 'ahai', 'ahendu', "añe'ẽ"], L2: ['ahendu', "añe'ẽ", "amoñe'ẽ", 'ahai'], BI: ['ahendu', "añe'ẽ", "amoñe'ẽ", 'ahai'] };
 class Component extends DCLogic {
 constructor(props) {
@@ -85,18 +91,19 @@ const act = this.props.act;
 const app = this.props.app || null;
 /* the first time nothing is picked for the family, and «Jaha!» waits until it is: a preset one would be taken unread */
 const pick = this.state.pick || (app ? app.track || '' : 'L2');
-const g = (app && app.gradeSet && app.grade) || 'g1';
+/* a grade picked in Preescolar that waits for this choice */
+const wants = (app && app.wants && app.wants.grade) || '';
+const now = wants || (app && app.gradeSet && app.grade) || 'g1';
+const g = now === 'pre' ? 'g1' : now;
 const options = ORDER.map((k) => {
-const t = C.TRACKS[k];
 const on = k === pick;
-const first = g === 'pre' ? FIRST.L2 : FIRST[k];
-/* the abilities the track plays in the grade: all four, but in Preescolar (by ear) and in 1.º grado with Guarani as a
-   second language (by ear, and the vowels' letter game) */
-const plays = g === 'pre' ? ['ahendu', "añe'ẽ"] : k === 'L2' && g === 'g1' ? ['ahendu', "añe'ẽ", 'ahai'] : first;
+const first = FIRST[k];
+/* the abilities the track plays in the grade: all four, but in 1.º grado with Guarani as a second language (by ear,
+   and the vowels' letter game) */
+const plays = k === 'L2' && g === 'g1' ? ['ahendu', "añe'ẽ", 'ahai'] : first;
 const order = first.filter((x) => plays.indexOf(x) >= 0).concat(first.filter((x) => plays.indexOf(x) < 0));
 return {
-es: t.es, short: t.short, model: t.model, note: t.note,
-pill: on ? '#FFF7EC' : '#FFE7A3',
+es: C.TRACKS[k].es, note: NOTE[k],
 checked: on ? 'true' : 'false',
 dotO: on ? 1 : 0,
 border: on ? '3px solid #3B2418' : '2px solid #3B2418',
@@ -109,19 +116,22 @@ return { gn: C.SKILLS[s].gn, es: C.SKILLS[s].es, bg: lit ? (on ? '#FFF7EC' : '#F
 pick: () => this.setState({ pick: k })
 };
 });
-const fromGrownups = !!(app && app.from === 'Grownups');
+/* the way back, the same as the phone's own Back (an older engine asks from the start, in Preescolar too) */
+const up = (app && C.up(app)) || 'Grade';
 return {
-/* no star on the title and the line under it, nor on the law's note under the options: a dot by a letter would read
-   as one more mark */
-field: C.starfield('home', 390, 40, 760, 46, [[16, 46, 374, 138], [16, 626, 374, 731]]),
+/* no star on the title and the lines under it: a dot by a letter would read as one more mark */
+field: C.starfield('home', 390, 40, 760, 46, [[16, 46, 374, 192]]),
+intro: now === 'pre'
+? 'Preescolar se juega igual en todas las casas. Desde 1.º grado, el camino cambia según lo que más se habla.'
+: up === 'Grownups'
+? 'El camino cambia según lo que más se habla. Lo jugado queda guardado.'
+: 'Que elija un grande: el camino cambia según lo que más se habla. Después se puede cambiar.',
 options,
-back: fromGrownups
-? { href: 'Grownups.dc.html', aria: 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } } }
-: { href: 'Grade.dc.html', aria: 'Volver a los grados', go: (e) => { if (act) { e.preventDefault(); act.go('Grade'); } } },
+back: { href: up + '.dc.html', aria: BACK[up] || 'Volver', go: (e) => { if (act) { e.preventDefault(); act.go(up); } } },
 nextOff: pick ? 'false' : 'true',
 nextBg: pick ? '#FFD34E' : '#CFC6FF',
 nextShadow: pick ? '0 5px 0 #3B2418' : 'none',
-nextEs: pick ? '¡Vamos!' : 'Elegí una de las tres',
+nextEs: !pick ? 'Elegí una de las tres' : wants && up !== 'Grownups' ? '¡Vamos a ' + C.meta(wants).label + '!' : '¡Vamos!',
 next: (e) => { if (act || !pick) e.preventDefault(); if (act && pick) act.track(pick); }
 };
 }

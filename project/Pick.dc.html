@@ -356,11 +356,13 @@ const finished = st.finished || n === 0;
 const again = !!(s && ((app.done || {})[s.id] || {}).rhyme);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const G = C.GAMES.rhyme;
-/* the voice off: nothing is named, every word is written, the speaker writes the cue in Mborevi'i's bubble */
-const quiet = app.voice === false;
 /* by ear (a child who does not read yet; not 2.º grado, whose every track reads) the cue is heard, not written */
 const oral = C.isOral(s, track);
 const key = (w) => 'w:' + C.fold(w.gn);
+/* the voice off, or a word of the round not to be heard since its voice file failed (tpCourse.lost): nothing is named,
+   every word is written, the speaker writes the cue in Mborevi'i's bubble */
+const off = app.voice === false;
+const quiet = off || (!!C.lost && [R.cue].concat(R.options).some((w) => C.lost(app, key(w))));
 const id = finished ? '' : s.id + ':' + r;
 const named = R.options.map((o, k) => ({ w: o, k }));
 /* the speaker: the cue and then the cards named (once the round is answered, the cue and the word found), or with the
@@ -486,7 +488,7 @@ options, listen, say,
 earAnim: help ? nudge(0) : 'none',
 cols: two ? 2 : 3,
 wave: { on: talk, arcs: talk || quiet ? 0 : 1, bars: talk ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
-listenAria: quiet ? 'Voz apagada: mostrar la palabra escrita' : 'Escuchar la palabra y los dibujos',
+listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la palabra escrita' : 'Escuchar la palabra y los dibujos',
 talk,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: R.cue.gn },
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
@@ -592,7 +594,9 @@ const two = opts.length === 2;
 const id = finished ? '' : s.id + ':' + r;
 /* the recall's first round opens with his question (autoPlay) */
 this.asksIn = recall && !r ? id : '';
-/* (with the voice off the word shows written until the round is answered) */
+/* (with the voice off, or while the grade's voice file has failed, tpCourse.lost, the word shows written until the
+   round is answered) */
+const off = app.voice === false, quiet = off || (!!C.lost && C.lost(app, key));
 const listen = () => { this.heardIn = id; C.listen(this, key, true); };
 /* after a miss the word comes back; a word to read only when it has a voice (it is written on the card already) */
 const replay = () => { if (!read || (S && S.has(key))) listen(); };
@@ -619,7 +623,7 @@ label: good || bad ? (place ? o.place : o.es) : '',
 aria: read ? said : 'Dibujo: ' + o.es,
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
-anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && app.voice !== false ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
+anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && !quiet ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
 hint: hint && isT,
 opacity: st.right && !isT ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
@@ -712,10 +716,10 @@ target: task ? { gn: st.right ? task.full : task.gn } : target, wordSize: task ?
 options, listen, say,
 earAnim: help ? nudge(0) : 'none',
 cols: two ? 2 : 3,
-/* with the voice off the speaker is crossed out, and the word written in his bubble, for a grown-up to say, until the
-   round is answered (a tap writes it again) */
-wave: { on: wave, arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0, mute: app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
-listenAria: app.voice === false ? (use ? 'Voz apagada: mostrar la tarea escrita' : 'Voz apagada: mostrar la palabra escrita') : use ? 'Escuchar la tarea' : 'Escuchar la palabra',
+/* with the voice off (or its file failed) the speaker is crossed out, and the word written in his bubble, for a
+   grown-up to say, until the round is answered (a tap writes it again) */
+wave: { on: wave, arcs: wave || quiet ? 0 : 1, bars: wave ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la ' + (use ? 'tarea' : 'palabra') + ' escrita' : use ? 'Escuchar la tarea' : 'Escuchar la palabra',
 talk,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: task ? task.gn : target.gn },
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',

@@ -223,8 +223,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    end, and «Ehendu» bounces); where a clip is missing or the voice is off, the line is only marked. With the voice
    off, and on a page that has no clip at all (held until a listener approves it: page 3 for now), the speaker is
    crossed out and its label says that a grown-up reads the page («Voz apagada…», «Sin voz todavía…»: what a screen
-   reader reads; the button still shows «Ehendu»); a page whose clip may still come (a slow line, or offline a grade
-   whose file was never loaded) keeps its speaker, and on a slow line plays when its file comes. «Opa!» on the last
+   reader reads; the button still shows «Ehendu»); so too while the grade's voice file has failed (tpCourse.lost: no
+   connection, and none kept on the phone). A page whose clip is still coming, however slow the line, keeps its
+   speaker, and plays when its file comes. «Opa!» on the last
    page brings the end card of every game: the star (a story heard again keeps the one it had), said and announced,
    and «Jaha!», which takes the focus. «Upéi», «Opa!» and «Jaha!» are one button, so the focus stays on it. The close
    button, and the phone's Back, go back to tonight's games, keeping the star once the story is over. On its own: the
@@ -388,9 +389,10 @@ const talk = (!!(st.said && st.voiced) || (asking && !!st.telling)) && !finished
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 const quiet = !!app && app.voice === false;
 /* a page with no clip at all (held until a listener approves it: the voice index does not list it) can never be
-   heard: its speaker is crossed out as with the voice off, and a grown-up reads it. Not a page whose clip is still on
-   its way (its grade's sound file on a slow line): that one stays live, and plays when it comes */
-const none = !quiet && n > 0 && !C.voicedKey(key);
+   heard: its speaker is crossed out as with the voice off, and a grown-up reads it; nor can one whose voice file failed
+   (tpCourse.lost), until the file comes. Not a page whose clip is still on its way (its grade's sound file on a slow
+   line): that one stays live, and plays when it comes */
+const none = !quiet && n > 0 && (!C.voicedKey(key) || (!!C.lost && C.lost(app, key)));
 const pageAt = 'Página ' + (page.at + 1) + ' de ' + story.pages.length + '.';
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 /* the dot that has just filled: the page just reached going forward */

@@ -23,18 +23,18 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </helmet>
 <div style="width: 390px; height: var(--list-h, 844px); box-sizing: border-box; padding: 50px 16px 0; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; overflow: hidden">
 
-<div style="display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
+<div style="display: flex; align-items: center; gap: 4px; min-height: 44px; flex-shrink: 0">
 <a href="Grownups.dc.html" onClick="{{ toGrownups }}" aria-label="Volver a Para grandes" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; white-space: nowrap">Palabras para practicar</h1>
+<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">{{ title }}</h1>
 </div>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4; flex-shrink: 0">{{ sub }}</div>
 
 <div style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: 10px -16px 0; padding: 2px 16px 34px; display: flex; flex-direction: column; gap: 14px">
 
-<sc-if value="{{ quiet }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ mute.on }}" hint-placeholder-val="{{ false }}">
 <div role="status" style="box-sizing: border-box; padding: 10px 14px; border-radius: 18px; background: #FFE7A3; border: 2px solid #3B2418; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: #2A1B3D; line-height: 1.4; flex-shrink: 0">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFC2D4"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
-<span>La voz está apagada, así que las palabras no suenan: se prende en Para grandes, en «La voz».</span>
+<span>{{ mute.text }}</span>
 </div>
 </sc-if>
 
@@ -112,19 +112,22 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* «Palabras para practicar», for the grown-ups (opened from their screen): the words and the lines of every night the
-   child has played (a game of it, at least), unit by unit, the latest unit first (the grade in play first, then the
-   others from the highest) and in a unit its latest night first, each word once, with its picture and what it means in
-   Spanish (a thing with a use, then what it is used for). A night's lines said between two (a dialogue, a poem or a
-   song in turns) come after its words as they are said, all of them and in their order, under «ENTRE LOS DOS»: each
-   says whose it is, the grown-up's («Vos», with the part to play: Mborevi'i's, the teacher's or the friend's) or the
-   child's («Tu hija o hijo»); lines the child says alone are listed as the words are. A word or line with a voice clip
-   has a button that plays it (through the same voice the games use, so it follows the voice switch: while the voice is
-   off the buttons go, and the screen says so); one whose clip is still waiting for a Guarani speaker's approval says
-   «sin voz todavía». Before all of them, the words to go over («PARA REPASAR»: tpCourse.missedWords, those picked wrong
-   at the first try and not right since), the latest first, when there are any. Then four tips on saying them, checked
-   string by string as the lessons are (docs/strings6-check.json): the y, the nasal mark, the puso, and the j and the h,
-   each with a word of the app as its example (in a Guarani span, so that a screen reader says it in Guarani). The clips
-   of a grade other than the one in play are asked for when the screen opens.
+   child has played (a game of it, at least), unit by unit, the unit last played first (the grade in play first, then
+   the others from the highest) and in a unit the night last played first, each word once, with its picture and what it
+   means in Spanish (a thing with a use, then what it is used for). Or, from a unit of their list («Ver sus palabras»:
+   app.words), that unit's alone, played or not, from its first night on, and how many of them have no voice yet, for
+   who prepares a lesson or a night. A night's lines said between two (a dialogue, a poem or a song in turns) come
+   after its words as they are said, all of them and in their order, under «ENTRE LOS DOS»: each says whose it is, the
+   grown-up's («Vos», with the part to play: Mborevi'i's, the teacher's or the friend's) or the child's («Tu hija o
+   hijo»); lines the child says alone are listed as the words are. A word or line with a voice clip has a button that
+   plays it (through the same voice the games use, so it follows the voice switch: while the voice is off the buttons
+   go, and the screen says so); one whose clip is still waiting for a Guarani speaker's approval says «sin voz todavía»,
+   and so does each of a grade whose voice file has failed (tpCourse.lost), under a note that says so as the path does.
+   Before all of them, the words to go over («PARA REPASAR»: tpCourse.missedWords, those picked wrong at the first try
+   and not right since), the latest first, when there are any. Under them all, four tips on saying them, checked string
+   by string as the lessons are (docs/strings6-check.json): the y, the nasal mark, the puso, and the j and the h, each
+   with a word of the app as its example (in a Guarani span, so that a screen reader says it in Guarani). The clips of a
+   grade other than the one in play are asked for when the screen opens.
    On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2 played. */
 /* the part a grown-up plays in a night's lines, by who says them there (tp-grades.js: who; the child's have none, or
    nde in a song) */
@@ -147,21 +150,42 @@ if (this.props.app) return this.props.app;
 if (!this.sample) this.sample = C.view(C.sample('g1', 'L2', 5));
 return this.sample;
 }
-/* the units played, latest first, each with its nights, latest first: a night's words, each word once in the whole
-   list, then its lines (said between two: all, in their order, but a talk that is listed already) */
+/* when each night of a grade was last played, as a number that grows with time, from its words in the order they were
+   last asked (the record's: app.asked). A night's words all go last in it as the night ends, and one that comes back
+   later goes last by itself: so a night is where the first of its words is, and one begun and not ended, where the last
+   one is.
+   One with no word there yet is the latest when it is tonight's (only its first game played), else one played before
+   that order was kept: 0, after the others, in the order of the grade */
+clock(app, g) {
+const C = window.tpCourse;
+const at = {};
+Object.keys((app.asked || {})[g] || {}).forEach((k, i) => { at[k] = i + 1; });
+return (s) => {
+const mine = (s.data.words || []).map((w) => at[C.fold(w.gn)]).filter(Boolean);
+if (!mine.length) return app.step && app.step.id === s.id ? Infinity : 0;
+return C.complete(app, s) ? Math.min(...mine) : Math.max(...mine);
+};
+}
+/* the units played, the one last played first, and in each its nights, the one last played first; or one unit whole,
+   played or not, from its first night to its last (app.words: a grown-up asked for it). A night: its words, each word
+   once in the whole list, then its lines (said between two: all, in their order, but a talk that is listed already) */
 lists(app) {
 const C = window.tpCourse;
+const only = app.words || 0;
 const played = (id) => { const had = (app.done || {})[id] || {}; return Object.keys(had).some((k) => had[k] && (k === 'ok' || C.GAMES[k])); };
 const order = C.ORDER().slice().reverse();
-const grades = [app.grade].concat(order.filter((g) => g !== app.grade)).filter((g) => g);
+const grades = [app.grade].concat(only ? [] : order.filter((g) => g !== app.grade)).filter((g) => g);
 const seen = {}, talks = {};
 const groups = [];
 const used = [];
 grades.forEach((g) => {
-const sessions = C.sessions(g);
-C.units(g).slice().reverse().forEach((u) => {
-const nights = sessions.filter((s) => s.unit === u.n && s.kind === 'night' && played(s.id));
-if (!nights.length) return;
+const sessions = C.sessions(g), when = this.clock(app, g);
+/* the latest first: by when, then by place (the sort keeps the order of what is level) */
+const latest = (list, of) => list.slice().reverse().sort((a, b) => { const x = of(a), y = of(b); return x === y ? 0 : y > x ? 1 : -1; });
+const nightsOf = (u) => sessions.filter((s) => s.unit === u.n && s.kind === 'night' && (only ? s.ready : played(s.id)));
+const units = C.units(g).filter((u) => (!only || u.n === only) && nightsOf(u).length);
+(only ? units : latest(units, (u) => Math.max(...nightsOf(u).map(when)))).forEach((u) => {
+const nights = only ? nightsOf(u) : latest(nightsOf(u), when);
 const items = [];
 const add = (gn, es, pic) => {
 const k = C.fold(gn);
@@ -180,7 +204,7 @@ if (talks[whole]) return;
 talks[whole] = 1;
 say.forEach((l, i) => items.push({ gn: C.norm(l.gn), es: l.es, pic: l.pic || null, key: 'w:' + C.fold(l.gn), id: s.id + ' ' + i, head: i === 0, role: PART[l.who] || CHILD, child: !his(l) }));
 };
-nights.slice().reverse().forEach((s) => {
+nights.forEach((s) => {
 const at = items.length;
 night(s);
 if (at && items[at]) items[at].first = true;
@@ -197,9 +221,10 @@ const C = window.tpCourse;
 const act = this.props.act;
 const app = this.view();
 const quiet = app.voice === false;
+const only = app.words || 0;
 const L = this.lists(app);
-const row = (it) => {
-const voiced = C.voiced({ gn: it.gn });
+const row = (g) => (it) => {
+const voiced = C.voiced({ gn: it.gn }) && !(C.lost && C.lost({ grade: g, voice: app.voice }, it.key));
 const playing = this.state.said && this.state.on === it.id;
 return {
 gn: it.gn, es: it.es,
@@ -207,7 +232,7 @@ head: !!it.head, top: it.first ? '10px' : '0', role: it.role || '', roleBg: it.c
 hasPic: !!it.pic, isLine: !it.pic,
 pic: C.pic(it.pic || ''),
 can: voiced && !quiet,
-held: !voiced,
+held: !voiced, none: !C.voiced({ gn: it.gn }),
 bg: playing ? '#CFE6FF' : '#FFFFFF',
 btnBg: playing ? '#8EC5FF' : '#FFD34E',
 aria: 'Escuchar: ' + it.gn,
@@ -223,24 +248,37 @@ kicker: (meta.label + ' · unidad ' + x.unit.n).toUpperCase(),
 gn,
 es: (gn ? ' · ' : '') + (x.unit.es || ''),
 aria: meta.label + ', unidad ' + x.unit.n + (gn ? ', ' + gn : ''),
-items: x.items.map(row)
+items: x.items.map(row(x.grade))
 };
 });
+/* in a unit opened to see its words: how many have no voice yet, each counted once (not those whose file failed: they
+   have theirs) */
+const dumb = only ? [].concat(...groups.map((x) => x.items)).filter((i) => i.none).map((i) => C.fold(i.gn)).filter((k, i, all) => all.indexOf(k) === i).length : 0;
 /* the words to go over, of the grade in play and then of the others (an older engine, which a phone's copy of the site
    can run beside this board, keeps none); each is in its unit's list too, where its speaker lights that line alone */
-const again = C.missedWords ? [].concat(...L.all.map((g) => C.missedWords(app, g).map((w) => ({ gn: w.gn, es: w.es, pic: w.picKey, key: 'w:' + C.fold(w.gn), id: 'again ' + g + ' ' + C.fold(w.gn) })))) : [];
+const again = C.missedWords && !only ? [].concat(...L.all.map((g) => C.missedWords(app, g).map((w) => ({ gn: w.gn, es: w.es, pic: w.picKey, key: 'w:' + C.fold(w.gn), id: 'again ' + g + ' ' + C.fold(w.gn), g })))) : [];
 const repeat = again.length ? [{
 tips: false, list: true, kicker: 'PARA REPASAR', gn: '', aria: 'Para repasar',
 es: again.length > 1 ? 'Las que todavía le cuestan. La estrella grande se las pregunta primero, y salen de acá cuando las elige bien a la primera.'
 : 'La que todavía le cuesta. La estrella grande se la pregunta primero, y sale de acá cuando la elige bien a la primera.',
-items: again.map(row)
+items: again.map((it) => row(it.g)(it))
 }] : [];
+/* over the words when they do not play, why: the voice is off; or, on the site, the voice file of a grade of theirs
+   failed (the path's card says it with the same words), until it comes */
+const gone = quiet || !window.__tpSite || !C.lost ? [] : C.ORDER().filter((g) => L.grades.indexOf(g) >= 0 && C.lost({ grade: g })).map((g) => C.meta(g).label);
+const last = gone.pop();
+const why = quiet ? 'La voz está apagada, así que las palabras no suenan: se prende en Para grandes, en «La voz».'
+: last ? 'La voz de ' + (gone.length ? gone.join(', ') + ' y ' : '') + last + ' todavía no está en este teléfono: abrí ' + (gone.length ? 'cada' : 'este') + ' grado una vez con internet.' : '';
 return {
-sub: 'Las palabras de las noches que ya jugó tu hija o tu hijo, con lo que quieren decir, y conversaciones para decir entre los dos.',
-quiet,
+title: only ? 'Palabras de la unidad ' + only : 'Palabras para practicar',
+sub: (only ? 'Todas, jugadas o no, con lo que quieren decir, y sus conversaciones para decir entre los dos.'
++ (dumb ? (dumb === 1 ? ' Una todavía no tiene voz: la dice un grande.' : ' ' + dumb + ' todavía no tienen voz: las dice un grande.') : '')
+: 'Lo que ya jugó tu hija o tu hijo, lo último primero, y conversaciones para decir entre los dos.')
++ ' Al final, cómo se dicen la y, la tilde nasal, el puso, la j y la h.',
+mute: { on: !!why, text: why },
 groups, again: repeat[0] || null,
-/* what the screen shows, in order: the words to go over, the tips, the units */
-parts: repeat.concat([{ tips: true, list: false, items: [] }], groups),
+/* what the screen shows, in order: the words to go over, the units, and last the tips on saying them */
+parts: repeat.concat(groups, [{ tips: true, list: false, items: [] }]),
 empty: !groups.length,
 toGrownups: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } }
 };

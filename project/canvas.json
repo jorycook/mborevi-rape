@@ -10,6 +10,7 @@
     "Grade.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "radius": 44, "title": "2 · ¿En qué grado estás? (los grados del MEC)", "is_interactive": true },
     "Home.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "radius": 44, "title": "3 · La lengua de casa: L1, L2 o las dos", "is_interactive": true },
     "Ready.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "radius": 44, "title": "4 · La figura del cielo de tu grado", "is_interactive": true },
+    "Players.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "radius": 44, "title": "31 · ¿Quién va a jugar?: un camino para cada quien", "is_interactive": true },
     "Main.dc.html": { "x": 0, "y": 1284, "w": 390, "h": 844, "radius": 44, "title": "5 · Mborevi Rape: el camino de cada noche", "is_interactive": true },
     "Tonight.dc.html": { "x": 470, "y": 1284, "w": 390, "h": 844, "radius": 44, "title": "6 · Los tres juegos de esta noche", "is_interactive": true },
     "Sky.dc.html": { "x": 940, "y": 1284, "w": 390, "h": 844, "radius": 44, "title": "7 · El cielo de los grados: de la Luna al Sol", "is_interactive": true },
@@ -43,6 +44,7 @@
     "Grade.dc.html",
     "Home.dc.html",
     "Ready.dc.html",
+    "Players.dc.html",
     "Tonight.dc.html",
     "Sky.dc.html",
     "Grownups.dc.html",
@@ -71,7 +73,7 @@
     "App.dc.html"
   ],
   "notes": {
-    "t1": { "x": 0, "y": -300, "text": "Ñepyrũ: Mborevi'i se despierta, el grado y la lengua de casa", "kind": "title1", "maxW": 1800 },
+    "t1": { "x": 0, "y": -300, "text": "Ñepyrũ: Mborevi'i se despierta, el grado y la lengua de casa", "kind": "title1", "maxW": 2270 },
     "t2": { "x": 0, "y": 984, "text": "Cada noche: Mborevi'i camina por la Vía Láctea", "kind": "title1", "maxW": 2270 },
     "t3": { "x": 0, "y": 2268, "text": "Jugar: mirar, escuchar, leer, armar, decir, ordenar, ¿sí o no?, atrapar estrellas, preguntar e inventar cuentos", "kind": "title1", "maxW": 6030 },
     "t4": { "x": 0, "y": 3552, "text": "La estrella grande enciende la figura del grado", "kind": "title1", "maxW": 860 },

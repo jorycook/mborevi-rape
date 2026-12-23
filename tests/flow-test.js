@@ -1,7 +1,8 @@
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 // Plays the App board's logic end to end in Node (no rendering): onboarding, then every step of a grade, game by game,
 // on one track. Usage: node flow-test.js [track] [grade]. Also checks replays (and a unit reopened on the path) and a
-// change of home language.
+// change of home language. Preescolar is played with no language of home, which it does not ask for: the track is the
+// one chosen at its end, when 1.º grado is picked on the sky.
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 /* the same game at every play, so that a run can be compared with the last (the site gives each play its own salt) */
 window.__tpSalt = '';
@@ -114,8 +115,11 @@ r = render('Welcome'); r.v.main(E); r.v = r.c.renderVals(); r.v.main(E); log('wa
 if (app.state.screen !== 'Welcome') problems.push('a double tap on Welcome skipped ahead');
 tick(); r.v.main(E); log('wake + go');
 r = render('Grade'); const gi = r.v.groups.flatMap((g) => g.items).find((it) => it.code === GRADE); gi.pick(); r.v = r.c.renderVals(); r.v.next(E); log('pick ' + GRADE);
-r = render('Home'); r.v.options[['L1', 'L2', 'BI'].indexOf(TRACK)].pick(); r.v = r.c.renderVals(); r.v.next(E); log('track ' + TRACK);
-r = render('Ready'); r.v.next(E); log('ready');
+const home = () => { r = render('Home'); r.v.options[['L1', 'L2', 'BI'].indexOf(TRACK)].pick(); r.v = r.c.renderVals(); r.v.next(E); log('track ' + TRACK); };
+if (GRADE !== 'pre') home();
+r = render('Ready'); if (r.v.back.href !== (GRADE === 'pre' ? 'Grade' : 'Home') + '.dc.html') problems.push('the figure of ' + GRADE + ' goes back to ' + r.v.back.href);
+r.v.next(E); log('ready');
+if (app.state.track !== (GRADE === 'pre' ? null : TRACK)) problems.push(GRADE + ' starts on the track ' + app.state.track);
 const total = C.sessions(GRADE).filter((s) => s.ready).length;
 let opened = 0, shines = 0, recalls = 0;
 for (let k = 0; k < 200 && opened < total; k++) {
@@ -210,6 +214,15 @@ if (doneNight) {
   if (app.state.cur) problems.push('back on the path the replayed step stayed open');
 }
 ['Main', 'Sky', 'Grownups', 'Tonight'].forEach((n) => { app.act.go(n); render(n); });
+/* Preescolar played through, 1.º grado picked on the sky: the language of home is asked for, then its path opens; it is
+   the child's own grade from then on, as Preescolar shines */
+if (GRADE === 'pre') {
+  app.act.go('Sky'); app.act.grade('g1'); log('1.º grado picked on the sky');
+  home();
+  render('Main');
+  if (app.state.screen !== 'Main' || app.state.grade !== 'g1' || app.state.home !== 'g1' || app.state.track !== TRACK) problems.push('1.º grado after Preescolar: ' + [app.state.screen, app.state.grade, app.state.home, app.state.track].join(', '));
+  if (C.progress(app.state, 'pre').done !== total) problems.push('with 1.º grado in play Preescolar has ' + C.progress(app.state, 'pre').done + ' steps done, not ' + total);
+}
 /* every grade's last star (its every step done, as the walk ends a grade): Shine's button by the rule above */
 {
   const { Cls } = load('Shine');

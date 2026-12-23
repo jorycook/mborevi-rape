@@ -46,6 +46,61 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </section>
 
+<sc-if value="{{ who.on }}" hint-placeholder-val="{{ false }}">
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<h2 ref="{{ who.headRef }}" tabindex="-1" style="align-self: flex-start; margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">QUIÉN JUEGA</h2>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">{{ who.note }}</div>
+<sc-for list="{{ who.rows }}" as="kid" hint-placeholder-count="2">
+<div role="group" aria-label="{{ kid.aria }}" style="padding-top: 8px; border-top: 1px solid #E4DCF2; display: flex; flex-direction: column">
+<div style="min-height: 64px; display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 60px; height: 60px; flex-shrink: 0; box-sizing: border-box; border-radius: 18px; border: {{ kid.edge }}; background: {{ kid.bg }}; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="48" height="48">
+<path d="{{ kid.art.f0.d }}" fill="{{ kid.art.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ kid.art.rule }}"/>
+<path d="{{ kid.art.f1.d }}" fill="{{ kid.art.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ kid.art.f2.d }}" fill="{{ kid.art.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ kid.art.f3.d }}" fill="{{ kid.art.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ kid.art.f4.d }}" fill="{{ kid.art.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ kid.art.f5.d }}" fill="{{ kid.art.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ kid.art.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ kid.art.white }}" fill="#FFFFFF"/>
+<path d="{{ kid.art.ink }}" fill="#2A1B3D"/>
+<path d="{{ kid.art.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ kid.art.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.15">{{ kid.title }}</div>
+<sc-if value="{{ kid.hasLine }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ kid.line }}</div></sc-if>
+<sc-if value="{{ kid.on }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 800; color: #8A3F00; line-height: 1.3">Juega ahora</div></sc-if>
+</div>
+<sc-if value="{{ kid.canQuit }}" hint-placeholder-val="{{ true }}">
+<button type="button" ref="{{ kid.quitRef }}" onClick="{{ kid.quit }}" aria-label="{{ kid.quitAria }}" style="flex-shrink: 0; min-width: 64px; min-height: 64px; padding: 0 0 0 6px; border: 0; background: none; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">Quitar</button>
+</sc-if>
+</div>
+<sc-if value="{{ kid.canZero }}" hint-placeholder-val="{{ false }}">
+<button type="button" ref="{{ kid.zeroRef }}" onClick="{{ kid.zero }}" aria-label="{{ kid.zeroAria }}" style="align-self: flex-start; min-height: 64px; margin: -8px 0 -8px 70px; padding: 0; border: 0; background: none; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">Empezar de cero</button>
+</sc-if>
+<sc-if value="{{ kid.asked }}" hint-placeholder-val="{{ false }}">
+<div ref="{{ who.askRef }}" tabindex="-1" role="group" aria-labelledby="tp-who-ask" style="margin-top: 6px; box-sizing: border-box; padding: 10px 12px 12px; border-radius: 18px; background: #FFE7A3; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 10px">
+<div id="tp-who-ask" style="font-size: 15px; font-weight: 800; color: #2A1B3D; line-height: 1.4">{{ who.ask.text }}</div>
+<div style="display: flex; gap: 10px">
+<button type="button" onClick="{{ who.ask.no }}" style="flex: 1 1 0; min-width: 0; min-height: 64px; padding: 4px 8px; border-radius: 20px; background: #FFFFFF; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; color: #2A1B3D; font-size: 16px; font-weight: 800; line-height: 1.2">No, dejar</button>
+<button type="button" ref="{{ who.yesRef }}" onClick="{{ who.ask.yes }}" style="flex: 1 1 0; min-width: 0; min-height: 64px; padding: 4px 8px; border-radius: 20px; background: none; border: 2px solid #8A1F3C; color: #8A1F3C; font-size: 16px; font-weight: 800; line-height: 1.2">{{ who.ask.yesEs }}</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ who.failed }}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">No se pudo: este navegador no deja guardar el cambio. Todo quedó como estaba.</div></sc-if>
+<sc-if value="{{ who.hasNo }}" hint-placeholder-val="{{ false }}"><div style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">{{ who.no }}</div></sc-if>
+<sc-if value="{{ who.canAdd }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ who.add }}" style="box-sizing: border-box; width: 100%; min-height: 64px; padding: 6px 14px; border-radius: 22px; background: #FFFFFF; border: 2px solid #3B2418; color: #2A1B3D; display: flex; align-items: center; gap: 12px; text-align: left; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 17px; font-weight: 800; line-height: 1.2">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10" fill="#FFD34E" stroke-width="2"/><path d="M12 7.5v9M7.5 12h9"/></svg>
+Agregar otra niña u otro niño
+</button>
+</sc-if>
+</section>
+</sc-if>
+
 <a href="Words.dc.html" onClick="{{ toWords }}" style="box-sizing: border-box; min-height: 64px; padding: 10px 14px; border-radius: 22px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; gap: 12px; color: #2A1B3D; flex-shrink: 0">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFF7EC"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
@@ -58,13 +113,17 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <section style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS UNIDADES</h2>
-<sc-if value="{{ canOpen }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Tocá una para abrirla, por ejemplo la que están dando en la escuela: el camino la muestra con todas sus noches abiertas.</div></sc-if>
+<sc-if value="{{ canOpen }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Tocá una para abrirla, por ejemplo la que están dando en la escuela: el camino la muestra con todas sus noches abiertas.{{ stays }}</div></sc-if>
 <sc-for list="{{ units }}" as="u" hint-placeholder-count="8">
 <sc-if value="{{ u.can }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ u.open }}" aria-disabled="{{ u.off }}" aria-label="{{ u.aria }}" style="box-sizing: border-box; cursor: {{ u.cursor }}; width: 100%; min-height: 64px; padding: 6px 10px 6px 8px; border-radius: 18px; border: 2px solid #3B2418; background: {{ u.bg }}; color: #2A1B3D; display: flex; align-items: center; gap: 10px; text-align: left">
-<div style="position: relative; width: 44px; height: 44px; flex-shrink: 0">
+<div style="display: flex; align-items: stretch; gap: 6px">
+<button type="button" onClick="{{ u.open }}" aria-disabled="{{ u.off }}" aria-label="{{ u.aria }}" style="box-sizing: border-box; cursor: {{ u.cursor }}; flex: 1 1 0; min-width: 0; min-height: 64px; padding: 6px 8px 6px 8px; border-radius: 18px; border: 2px solid #3B2418; background: {{ u.bg }}; color: #2A1B3D; display: flex; align-items: center; gap: 10px; text-align: left">
+<div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<div style="position: relative; width: 44px; height: 44px">
 <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><path d="{{ u.star }}" fill="{{ u.fill }}" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/></svg>
 <div style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; line-height: 18px; color: #3B2418">{{ u.n }}</div>
+</div>
+<sc-if value="{{ u.lit }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 54 18" width="48" height="16" aria-hidden="true"><path d="{{ u.won }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.6" stroke-linejoin="round"/><path d="{{ u.left }}" fill="#FFFFFF" stroke="#8C7CC8" stroke-width="1.6" stroke-linejoin="round"/></svg></sc-if>
 </div>
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.15">{{ u.gn }}</div>
@@ -72,9 +131,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 13px; font-weight: 800; color: {{ u.stateInk }}; line-height: 1.3">{{ u.state }}</div>
 <sc-if value="{{ u.hasCare }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ u.care }}</div></sc-if>
 </div>
-<sc-if value="{{ u.lit }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 54 18" width="54" height="18" aria-hidden="true" style="flex-shrink: 0"><path d="{{ u.won }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.4" stroke-linejoin="round"/><path d="{{ u.left }}" fill="#FFFFFF" stroke="#8C7CC8" stroke-width="1.4" stroke-linejoin="round"/></svg></sc-if>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; opacity: {{ u.arrow }}"><path d="M9 5l7 7-7 7"/></svg>
 </button>
+<sc-if value="{{ canList }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ u.words }}" aria-label="{{ u.wordsAria }}" style="box-sizing: border-box; width: 78px; min-height: 64px; flex-shrink: 0; padding: 4px 2px; border-radius: 18px; border: 2px solid #3B2418; background: #EDE6FF; color: #2A1B3D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16v11.5H11l-4.5 4v-4H4z" fill="#FFF7EC"/><path d="M8 8.5h8M8 12h5"/></svg>
+<span style="font-size: 13px; font-weight: 800; line-height: 1.15">Ver sus palabras</span>
+</button>
+</sc-if>
+</div>
 </sc-if>
 <sc-if value="{{ u.soon }}" hint-placeholder-val="{{ false }}">
 <div style="box-sizing: border-box; width: 100%; min-height: 56px; padding: 4px 10px 4px 8px; border-radius: 18px; border: 2px dashed #8F80E6; color: #2A1B3D; display: flex; align-items: center; gap: 10px">
@@ -99,9 +164,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">En la app: {{ can }}</div>
 </section>
 
+<sc-if value="{{ hasSkills }}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS CUATRO CAPACIDADES</h2>
-<sc-if value="{{ hasSkills }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Los juegos que ya hizo, de los que hay en {{ gradeName }}.</div></sc-if>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Los juegos que ya hizo, de los que hay en {{ gradeName }}.</div>
 <sc-for list="{{ skills }}" as="k" hint-placeholder-count="4">
 <div role="img" aria-label="{{ k.aria }}" style="display: flex; align-items: center; gap: 10px">
 <div style="width: 112px; flex-shrink: 0; display: flex; flex-direction: column">
@@ -112,16 +178,25 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="width: 68px; flex-shrink: 0; text-align: right; font-size: 14px; font-weight: 800">{{ k.n }}</div>
 </div>
 </sc-for>
+<sc-if value="{{ speaks }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Al hablar, la app no escucha ni graba: cuenta los juegos hechos. Escuchá vos cómo lo dice, o que escuche alguien de la casa que hable guaraní.</div></sc-if>
 <sc-if value="{{ hasOff }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">{{ off }}</div></sc-if>
 </section>
+</sc-if>
 
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LA LENGUA DE CASA</h2>
-<div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px; line-height: 1.15">{{ track.short }}</div>
-<div style="font-size: 14px; font-weight: 800; color: #5C4E86; line-height: 1.3">Se parece a la {{ track.model }} del MEC</div>
-<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">{{ track.note }}</div>
-<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">En la escuela, la lengua materna de cada niño se identifica con el Test de Competencia Lingüística antes de empezar a leer y escribir.</div>
-<a href="Home.dc.html" onClick="{{ toHome }}" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">Cambiar la lengua de casa</a>
+<div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px; line-height: 1.15">{{ speech.title }}</div>
+<sc-if value="{{ speech.on }}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 14px; font-weight: 800; color: #5C4E86; line-height: 1.35">{{ track.short }}. Se parece a la {{ track.model }}, uno de los tres modelos bilingües del MEC.</div>
+</sc-if>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">{{ speech.note }}</div>
+<sc-if value="{{ speech.on }}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">El MEC propone que la escuela identifique la lengua materna de cada niña o niño con el Test de Competencia Lingüística, antes de empezar a leer y escribir.</div>
+</sc-if>
+<sc-if value="{{ speech.law }}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">La ley 1264/98 (art. 31) pide enseñar en la lengua materna desde el comienzo, y la otra lengua oficial también desde el inicio, como segunda lengua. En la app lo elegís vos.</div>
+</sc-if>
+<a href="Home.dc.html" onClick="{{ toHome }}" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">{{ speech.link }}</a>
 </section>
 
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
@@ -145,6 +220,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ kept.can }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Se guarda solo en este aparato, en este navegador: no se manda a ningún lado. Si se borran los datos del sitio, se borra también.</div></sc-if>
 <sc-if value="{{ kept.icon }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Abriste la app desde el ícono de la pantalla de inicio: lo jugado se guarda ahí, aparte de Safari.</div></sc-if>
 <sc-if value="{{ kept.safari }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">En iPhone y iPad, Safari borra lo guardado tras unos 7 días de uso sin abrir la app. El ícono de la pantalla de inicio guarda lo suyo aparte: si lo agregás ahora, empieza de cero.</div></sc-if>
+<sc-if value="{{ kept.android }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Para que el teléfono no lo borre si le falta lugar, agregá la app a la pantalla de inicio y abrila desde el ícono: está en el menú ⋮ del navegador, «Agregar a la pantalla…» o «Instalar».</div></sc-if>
+</section>
+</sc-if>
+<sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">SIN INTERNET</h2>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Después de abrirla una vez con internet, la app anda sin conexión. Cada grado pide internet una vez, para su voz. La primera vez baja 1&nbsp;o&nbsp;2&nbsp;megas.</div>
 </section>
 </sc-if>
 
@@ -177,7 +259,20 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.45">Voz: MMS-TTS guaraní de Meta AI (Pratap et al., 2023), licencia CC BY-NC 4.0: solo uso no comercial.</div>
 <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">La licencia CC BY-NC 4.0</a>
 <sc-if value="{{ about.hasMade }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Versión publicada el {{ about.made }}.</div></sc-if>
-<a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</a>
+<a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">La página está en inglés y pide una cuenta.</span></a>
+<sc-if value="{{ note.on }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">O copiá un texto para mandárselo a quien quieras: ya dice el grado, la unidad y la versión de la app.</div>
+<button type="button" onClick="{{ note.copy }}" style="align-self: flex-start; min-height: 64px; margin: -8px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
+<div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: #FFFFFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h11v13H9z" fill="#FFF7EC"/><path d="M15 8V3H4v13h5"/></svg>
+<span>Copiar el texto</span>
+</div>
+</button>
+<div ref="{{ note.ref }}" style="display: flex; flex-direction: column; gap: 6px">
+<div role="status" style="font-size: 14px; font-weight: 800; color: #8A3F00; line-height: 1.4">{{ note.said }}</div>
+<sc-if value="{{ note.shown }}" hint-placeholder-val="{{ false }}"><div style="box-sizing: border-box; padding: 8px 10px; border-radius: 12px; border: 1.5px dashed #8F80E6; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #2A1B3D; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text">{{ note.text }}</div></sc-if>
+</div>
+</sc-if>
 </section>
 
 </div>
@@ -185,22 +280,31 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* For parents and teachers: the grade as the MEC places it («Cambiar de grado»: the setup's grade screen, which comes
-   back here), the words played to practise at home (their own screen; its button names the latest ones missed, to go
-   over again: tpCourse.missedWords), the grade's units (how far each is: its big
-   star's one to three stars, how many of its nights are played, which one the child is on; a tap opens it on the
-   path with all its nights open, whether the child got there or not: the one the class is on, say), what the grade's
-   program asks for and what the app does of it (with how much of the grade is written yet, and what is coming), the
-   four abilities the games train (a bar per ability: the games played in this grade out of the ones it has on this
+   back here) with the stars the child has, the nights played and the big stars lit; who plays (only where the page
+   keeps the progress: the public site; with one child, why each should have a path of their own, and the button that
+   adds one, on Players; with more, a row for each, which «Quitar» takes away, and «Empezar de cero» for the one who
+   plays: each asks once more in its place, says what is lost, and has the safe answer first); the words played to
+   practise at home (their own screen; its button names the latest ones missed, to go over again:
+   tpCourse.missedWords); the grade's units (how far each is: its big star's one to three stars, how many of its nights
+   are played, which one the child is on; a tap opens it on the path with all its nights open, whether the child got
+   there or not: the one the class is on, say; it stays open, the next time the app opens too, until the path's «Volver
+   al camino» puts it away; beside it, a button of its own opens its words, played or not: act.words); what the
+   grade's program asks for and what the app does of it (with how much of the grade is written yet, and what is coming);
+   the four abilities the games train (a bar per ability: the games played in this grade out of the ones it has on this
    track; the story, the pairs and the catch count as listening on a night played by ear, as its record says, else as
-   the track says; an ability the grade has no game for on this track has no bar, and a line says so), the
-   home-language track (the MEC's model it is closest to; changing it comes back here), the voice
-   (synthetic, with a switch, and what the listening games do without it: on a grade, or tonight's unit, played by ear
-   a grown-up then says each word; in the songs and tongue twisters it says the words and never sings, and the beat is
-   the app's ticks), where the progress is kept (only where the page keeps it: the public site; what
-   iPhones do to it, or that this browser cannot keep it, or that what is kept is a newer version's), the grades of the system, and about the app (not the MEC's;
-   its code, the voice's licence, the version, where to report a mistake in the Guarani). Opened from the path by
-   holding the grown-ups' icon (or, while the voice is off, from its chip). On its own: 1.º grado, Spanish at home,
-   unit 1 lit and one night of unit 2 played. */
+   the track says; an ability the grade has no game for on this track has no bar, and a line says so; another says that
+   the app does not hear the child speak: the speaking games are counted, not judged); the home-language track (the
+   MEC's model it is closest to, what the MEC proposes to the schools and what the law asks; changing it comes back
+   here), or that it was not asked yet, in Preescolar; the voice (synthetic, with a switch, and what the listening
+   games do without it: on a grade, or tonight's unit, played by ear a grown-up then says each word; in the songs and
+   tongue twisters it says the words and never sings, and the beat is the app's ticks); where the progress is kept
+   (only where the page keeps it: the public site; what iPhones do to it, what keeps it on Android, or that this
+   browser cannot keep it, or that what is kept is a newer version's); that the app works without a connection (only
+   where it does); the grades of the system; and about the app (not the MEC's; its code, the voice's licence, the
+   version, where to report a mistake in the Guarani, and a text about it to copy, for whoever has no account there:
+   nothing is sent from here). Opened from the path by holding the grown-ups' icon (or, while the voice is off, or
+   nothing can be kept, from its chip). On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2
+   played. */
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 /* the day the site's page was published (its Last-Modified), as said in Spanish; '' off the site */
 function published() {
@@ -208,7 +312,122 @@ if (!window.__tpSite || typeof document === 'undefined' || !document.lastModifie
 const d = new Date(document.lastModified);
 return isNaN(d.getTime()) ? '' : d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
 }
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+/* «el perro» → «del perro», «la vaca» → «de la vaca» */
+const of = (es) => (/^el /.test(es) ? 'del ' + es.slice(3) : 'de ' + es);
+const starsSaid = (n) => (n ? n + (n === 1 ? ' estrella' : ' estrellas') : 'sin estrellas todavía');
+/* a text put in the phone's clipboard: said back whether it is there (an old browser, or one that forbids it, can't) */
+function toClipboard(text, said) {
+const byHand = () => {
+const was = document.activeElement;
+let ok = false, box = null;
+try {
+box = document.createElement('textarea');
+box.value = text;
+box.setAttribute('readonly', '');
+box.style.cssText = 'position:fixed;left:0;top:0;opacity:0;font-size:16px';
+document.body.appendChild(box);
+box.select();
+box.setSelectionRange(0, text.length);
+ok = document.execCommand('copy');
+} catch (e) {}
+try { document.body.removeChild(box); was.focus({ preventScroll: true }); } catch (e) {}
+return !!ok;
+};
+const clip = navigator.clipboard;
+if (clip && clip.writeText) clip.writeText(text).then(() => said(true), () => said(byHand()));
+else said(byHand());
+}
 class Component extends DCLogic {
+constructor(props) {
+super(props);
+/* ask: what is asked once more before it is done ({ pic: whose, zero: «Empezar de cero», else «Quitar» }); copied:
+   whether the phone took the text to send, once «Copiar el texto» was tapped, and about: the grade and the unit it
+   names (the child who played taken away, the screen has another text). What it says then is under the button, below
+   the end of the screen: brought into sight once drawn */
+this.state = { ask: null, failed: false, copied: '', about: '' };
+this.els = {};
+this.refs = {};
+this.noteRef = (el) => { this.noteEl = el; };
+}
+componentWillUnmount() { this.gone = true; }
+/* one of the section's elements, by name, for the focus (one function for each, so that it is not taken away and given
+   back at every drawing) */
+refOf(name) { return this.refs[name] || (this.refs[name] = (el) => { if (el) this.els[name] = el; else delete this.els[name]; }); }
+/* a question opened (press: where the finger was), or answered: the focus goes to it, or to where it came from. The
+   second tap of a double tap is neither: what is below comes up, or goes down, under the finger (act.tap) */
+toAsk(pic, zero, e) {
+if (!this.props.act.tap()) return;
+const el = e && e.currentTarget;
+this.press = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+this.focusTo = 'ask';
+this.setState({ ask: { pic, zero }, failed: false });
+}
+answer(yes) {
+const ask = this.state.ask, act = this.props.act;
+if (!ask || !act.tap()) return;
+const done = yes && (ask.zero ? act.startOver() : act.remove(ask.pic));
+this.focusTo = done ? 'head' : (ask.zero ? 'zero ' : 'quit ') + ask.pic;
+this.setState({ ask: null, failed: yes && !done });
+}
+componentDidUpdate() {
+if (this.showNote && this.noteEl) {
+this.showNote = false;
+try { this.noteEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+}
+const el = this.focusTo && this.els[this.focusTo], asks = this.focusTo === 'ask';
+this.focusTo = null;
+if (!el) return;
+try { el.focus({ preventScroll: asks }); } catch (e) { el.focus(); }
+if (asks) this.bring(el);
+}
+/* the question brought into view, whole, and never with its «Sí» where the finger was */
+bring(el) {
+const yes = this.els.yes, p = this.press;
+let box = el.parentElement;
+while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+if (!box || !yes) return;
+const b = box.getBoundingClientRect(), y = yes.getBoundingClientRect(), k = b.height / box.offsetHeight || 1;
+let by = Math.max(0, el.getBoundingClientRect().bottom + 12 * k - b.bottom);
+if (p && y.top - by < p.bottom && y.bottom - by > p.top) by = y.bottom - p.top;
+if (by) box.scrollTop += by / k;
+}
+/* who plays, as the section shows it; off where there can be only one: on its own, on the canvas (nothing is kept), or
+   beside an older engine or App */
+who(app, act, cannot, newer) {
+const P = app.players;
+const none = { on: false, note: '', rows: [], ask: { text: '', yesEs: '', no: () => {}, yes: () => {} }, failed: false, no: '', hasNo: false, canAdd: false, add: () => {}, headRef: null, askRef: null, yesRef: null };
+if (!act || typeof act.add !== 'function' || !P) return none;
+const several = P.list.length > 1;
+const asked = this.state.ask && P.list.filter((k) => k.pic === this.state.ask.pic)[0];
+const zero = !!asked && this.state.ask.zero;
+const old = P.newer || newer;
+const no = cannot ? 'Este navegador no puede guardar otro camino: más abajo, «Lo jugado» dice qué hacer.'
+: old ? 'Lo guardado en este aparato es de una versión más nueva de la app: acá no se puede agregar a nadie. Cerrá la app y abrila otra vez con internet.'
+: P.full ? 'En un aparato pueden jugar hasta seis.' : '';
+const lost = asked ? (asked.label ? 'Se borra todo lo que jugó (' + asked.label + ', ' + starsSaid(asked.stars) + ') y no se puede recuperar.' : 'Todavía no jugó nada.') : '';
+return Object.assign(none, {
+on: true,
+note: several ? 'Cada niña o niño tiene su camino y sus estrellas: al abrir la app, toca su animal. La lengua de casa y la voz son las mismas en todos los caminos.'
+: 'Si en este aparato juega más de una niña o un niño, cada quien puede tener su propio camino: así las estrellas no se mezclan.',
+rows: P.list.map((k) => {
+const mine = !!asked && asked.pic === k.pic, name = k.es || 'este dibujo';
+const line = k.label ? starsSaid(k.stars) : '';
+return {
+art: k.art, on: k.on, title: k.newer ? 'De una versión más nueva' : k.label || 'Todavía no empezó', line, hasLine: !!line && !k.newer,
+aria: cap(name) + ': ' + (k.newer ? 'lo guarda una versión más nueva de la app' : k.label ? k.label + ', ' + line : 'todavía no empezó') + (k.on ? '. Juega ahora' : ''),
+edge: k.on ? '3px solid #3B2418' : '2px solid #E4DCF2', bg: k.on ? '#FFF3C4' : '#FFFFFF',
+canQuit: !k.newer && !(mine && !zero), quit: (e) => this.toAsk(k.pic, false, e), quitRef: this.refOf('quit ' + k.pic), quitAria: 'Quitar el camino ' + of(name),
+canZero: k.on && !!k.label && !k.newer && !(mine && zero), zero: (e) => this.toAsk(k.pic, true, e), zeroRef: this.refOf('zero ' + k.pic), zeroAria: 'Empezar de cero el camino ' + of(name),
+asked: mine
+};
+}),
+ask: { text: asked ? (zero ? '¿Empezar de cero el camino ' : '¿Quitar el camino ') + of(asked.es || 'este dibujo') + '? ' + lost : '', yesEs: zero ? 'Sí, empezar de cero' : 'Sí, quitar', no: () => this.answer(false), yes: () => this.answer(true) },
+failed: this.state.failed, no, hasNo: !!no, canAdd: !no,
+add: () => act.add(),
+headRef: this.refOf('head'), askRef: this.refOf('ask'), yesRef: this.refOf('yes')
+});
+}
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
@@ -255,6 +474,8 @@ const next = C.next(app, g);
 /* an engine from before the units could be opened (a phone's copy of that one file, for a visit): the same list, to
    read */
 const opens = !act || typeof act.openUnit === 'function';
+/* …nor the words of one, played or not */
+const lists = !act || typeof act.words === 'function';
 const units = prog.units.map((u) => {
 const mine = C.sessions(g).filter((s) => s.unit === u.n);
 const big = mine.filter((s) => s.kind === 'check')[0];
@@ -267,7 +488,9 @@ const gn = C.norm(u.gn || '');
 const count = done + ' de ' + nights.length + ' noches';
 /* what in it is to be done with a grown-up (scissors, fire) */
 const care = (can && (C.unit(g, u.n) || {}).care) || '';
-const state = u.lit ? 'Estrella grande: ' + got + ' de 3' + (done < nights.length ? ' · ' + count.replace(/ /g, '\u00a0') : '') : here ? (done ? 'Va por acá: ' + count : 'Le toca esta') : done ? count : 'Sin jugar todavía';
+/* the one a grown-up opened, which the path shows until it is put away or all done */
+const open = !!(app.path && app.path.opened && app.path.view === u.n);
+const state = (open ? 'Abierta en el camino. ' : '') + (u.lit ? 'Estrella grande: ' + got + ' de 3' + (done < nights.length ? ' · ' + count.replace(/ /g, '\u00a0') : '') : here ? (done ? 'Va por acá: ' + count : 'Le toca esta') : done ? count : 'Sin jugar todavía');
 return {
 care, hasCare: !!care,
 n: String(u.n), gn, hasGn: !!gn, es: u.es, can, soon: !can, lit: u.lit, state,
@@ -279,13 +502,28 @@ won: u.lit ? [0, 1, 2].filter((i) => i < got).map((i) => C.puffyD(9 + i * 18, 9.
 left: u.lit && got < 3 ? [0, 1, 2].filter((i) => i >= got).map((i) => C.puffyD(9 + i * 18, 9.5, 7.4)).join('') : 'M0 0',
 aria: 'Unidad ' + u.n + (gn ? ', ' + gn : '') + ', ' + u.es + '. ' + state + '.' + (care ? ' ' + care : '') + (opens ? ' Abrir en el camino' : ''),
 off: opens ? 'false' : 'true', cursor: opens ? 'pointer' : 'default', arrow: opens ? 1 : 0,
-open: () => { if (act && opens) act.openUnit(u.n); }
+open: () => { if (act && opens) act.openUnit(u.n); },
+words: () => { if (act && lists) act.words(u.n); },
+wordsAria: 'Ver las palabras de la unidad ' + u.n + (gn ? ', ' + gn : '')
 };
 });
+/* how far the grade is: the nights played and the big stars lit, not the steps of the path, a word no screen explains;
+   and the stars the child sees on the path, of every grade */
+const some = (n, one, more) => n + ' ' + (n === 1 ? one : more);
+const nights = C.sessions(g).filter((s) => s.kind === 'night');
+const played = nights.filter((s) => C.complete(app, s)).length;
 const learned = C.learned(app, g).length;
 /* the words to go over: how many, and the latest three missed (an older engine keeps none) */
 const missed = C.missedWords ? C.missedWords(app, g).map((w) => w.gn) : [];
 const track = C.TRACKS[app.track || 'L2'];
+/* the language of home, or that it was not asked yet: Preescolar, the same with any, does without (an older engine asks
+   for it from the start) */
+const speech = {
+on: !!app.track, law: !!app.track && g !== 'pre',
+title: app.track ? track.es : 'Todavía sin elegir',
+note: app.track ? track.note : 'Preescolar se juega igual en todas las casas, escuchando y hablando. Para pasar a 1.º grado, la app pregunta qué se habla en casa.',
+link: app.track ? 'Cambiar la lengua de casa' : 'Elegir la lengua de casa'
+};
 const voiceOn = app.voice !== false;
 /* played by ear: the whole grade on this track (Preescolar, and 1.º grado with Spanish at home), or only tonight's
    unit (1.º grado's first, on every track) */
@@ -298,20 +536,47 @@ const written = C.writtenLine(g);
 const cannot = !!(C.cannotKeep && C.cannotKeep());
 const newer = !cannot && !!(C.newerKept && C.newerKept());
 const site = !!this.props.app && (C.keeps() || cannot || newer);
-const standalone = typeof navigator !== 'undefined' ? navigator.standalone : undefined;
+const phone = typeof navigator !== 'undefined' ? navigator : {};
+const standalone = phone.standalone;
+/* Android, in the browser's tab: there the phone may clear what a site keeps when it runs short of space; what the
+   home screen's icon opens is kept (index.html asks for it) */
+const icon = typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
+const android = /Android/.test(phone.userAgent || '') && !icon;
+/* without a connection the app opens from the copies its worker keeps (sw.js): only on the site, in a browser that
+   has workers and keeps what a site asks it to */
+const offline = !!this.props.app && !!window.__tpSite && !!phone.serviceWorker && !cannot;
 const made = published();
+/* the text to send about a mistake: where the child is (the unit the path shows: tonight's, or one reopened there, or
+   opened by a grown-up), and which app this is */
+const at = (app.path && app.path.view) || (next && next.unit) || 0;
+const unit = at ? (C.unit(g, at) || {}).gn || '' : '';
+const mark = window.__tpSite && typeof window.__tpSite.build === 'function' ? String(window.__tpSite.build() || '') : '';
+const text = ['Mborevi Rape, la app para aprender guaraní. Encontré algo para corregir.',
+'Grado: ' + meta.label + (at ? ', unidad ' + at + (unit ? ' (' + C.norm(unit) + ')' : '') : '') + '.',
+'La palabra o la frase: ',
+'Cómo se dice bien: ',
+'Versión de la app: ' + [made, mark].filter(Boolean).join(', ') + '.',
+typeof location !== 'undefined' ? location.href.split(/[?#]/)[0].replace(/index\.html$/, '') : ''].filter(Boolean).join('\n');
+const about = g + ' ' + at, told = this.state.about === about ? this.state.copied : '';
 return {
 fig,
 gradeKicker: (meta.cycle + ' · ' + meta.age).toUpperCase(),
 gradeTitle: meta.label + ' · ' + fig.gn,
-progressLine: prog.lit + ' de ' + prog.total + ' estrellas de ' + fig.gn + ' · ' + prog.done + ' de ' + prog.steps + ' pasos · ' + learned + ' palabras',
+/* (a line breaks between two of them, never inside one) */
+progressLine: [some(app.stars, 'estrella', 'estrellas') + ' en total', played + ' de ' + nights.length + ' noches', prog.lit + ' de ' + prog.total + ' estrellas grandes',
+some(learned, 'palabra', 'palabras')].map((t) => t.replace(/ /g, '\u00a0')).join(' · '),
 mec: meta.mec,
 can: can.charAt(0).toLowerCase() + can.slice(1),
 written, hasWritten: !!written,
 again: { on: missed.length > 0, n: String(missed.length), words: missed.slice(0, 3).join(', '), more: missed.length > 3 ? '…' : '' },
-units, canOpen: opens && units.some((u) => u.can),
+units, canOpen: opens && units.some((u) => u.can), canList: lists,
+/* (an older engine forgets it when the app is closed) */
+stays: !this.props.app || app.held !== undefined ? ' Queda abierta hasta que toques «Volver al camino».' : '',
+who: this.who(app, act, cannot, newer),
 gradeName: meta.label,
-skills, hasSkills: !!skills.length, off, hasOff: !!off, track,
+skills, hasSkills: !!skills.length, off, hasOff: !!off, track, speech,
+/* the speaking games count as done, not as said well: nobody but the family hears them */
+speaks: !!tally["añe'ẽ"][1],
 voice: {
 pressed: voiceOn ? 'true' : 'false',
 label: voiceOn ? 'sí' : 'no',
@@ -321,8 +586,14 @@ oral: gradeOral || unitOral,
 where: gradeOral ? 'En este grado' : 'En esta unidad',
 toggle: () => { if (act) act.save({ voice: !voiceOn }); }
 },
-kept: { on: site, cannot: site && cannot, newer: site && newer, can: site && !cannot && !newer, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false },
+kept: { on: site, cannot: site && cannot, newer: site && newer, can: site && !cannot && !newer, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false, android: site && !cannot && !newer && android },
+offline,
 about: { made, hasMade: !!made },
+note: {
+on: !!this.props.app && !!window.__tpSite, text, shown: !!told, ref: this.noteRef,
+said: told === 'yes' ? 'Copiado. Pegalo en un mensaje y completá los dos renglones que faltan.' : told === 'no' ? 'No se pudo copiar solo. Mantené apretado este texto y elegí «Copiar».' : '',
+copy: () => toClipboard(text, (ok) => { if (this.gone) return; this.showNote = true; this.setState({ copied: ok ? 'yes' : 'no', about }); })
+},
 toMain: nav('Main'),
 toWords: nav('Words'),
 /* the grade and the home language: their screens come back here */

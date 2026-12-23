@@ -427,7 +427,7 @@
   /* the three tracks, each the MEC's bilingual model it is closest to (model: Programa 2.º grado, pp. 28-31) */
   C.TRACKS = {
     L1: { gn: 'Guarani', es: 'Más guaraní', short: 'Guaraní, lengua materna (L1)', model: 'Propuesta A', note: 'En casa se habla más guaraní: lee y escribe en guaraní desde 1.º grado.' },
-    L2: { gn: "Karaiñe'ẽ", es: 'Más castellano', short: 'Guaraní como segunda lengua (L2)', model: 'Propuesta B', note: 'En casa se habla más castellano: en 1.º grado el guaraní es sobre todo oral; leer y escribir se empiezan en 1.º (en la app, con las vocales) y cuentan para pasar de grado desde 2.º.' },
+    L2: { gn: "Karaiñe'ẽ", es: 'Más castellano', short: 'Guaraní como segunda lengua (L2)', model: 'Propuesta B', note: 'En casa se habla más castellano: en 1.º grado el guaraní es sobre todo oral. En la app, escribir se empieza en 1.º, con las vocales, y leer, en 2.º. Para pasar de grado, leer y escribir cuentan desde 2.º.' },
     BI: { gn: 'Mokõivéva', es: 'Las dos por igual', short: 'Las dos lenguas maternas', model: 'Propuesta C', note: 'En casa se hablan las dos: escucha, habla, lee y escribe en guaraní desde 1.º grado.' }
   };
   C.GAMES = GAMES;
@@ -438,6 +438,9 @@
     if (!s) return true;
     return s.grade === 'pre' || !!s.ear || (s.grade === 'g1' && (track || 'L2') === 'L2');
   };
+  /* does a grade play otherwise with one language of home than with another? Not Preescolar, by ear on every track with
+     the same games: its families are not asked until a later grade is picked */
+  function asksHome(g) { return !C.isOral({ grade: g }, 'L1'); }
   /* the ability a game trains: the story, a tale, the pairs and the catch are heard when the night was played by ear,
      read otherwise; the others train their own: the place game listens, as Pick does, also when a card with no voice
      yet is read, and the order game is heard on every track (its cards are pictures, each page heard from its card),
@@ -467,6 +470,16 @@
     var v = window.__tpVoiced;
     if (!v || typeof v !== 'object') return true;
     return !!v[key];
+  };
+  /* Is a clip not to be heard, with the voice on, since its grade's voice file failed (tpSound.lost: no connection and
+     no copy on the phone)? The boards then show the word as with the voice off: written, its speaker crossed out, until
+     the file comes. Only what plays asks this: a night's games are dealt by the index above, whatever is on the phone.
+     app: what the board is given (its night's grade, the voice switch); no key: has the grade's file failed? (the path
+     says so to the grown-ups) */
+  C.lost = function (app, key) {
+    var S = window.tpSound, a = app || {}, g = (a.step && a.step.grade) || a.grade;
+    if (!g || a.voice === false || !S || !S.lost || !S.lost(g)) return false;
+    return !key || (C.voicedKey(key) && !S.has(key));
   };
   /* how many different pictures there are among the words that can be heard (a scene card's picture is its own
      scene, obj@rel@ref, so two cards placing the same thing differently count as two) */
@@ -532,8 +545,8 @@
      hidden (a call, the lock screen, another app), a moment after it is back, so that a word nobody heard is not
      counted as heard; or, while the grade's voice file is still coming (with the voice on), once the file is in, or
      after WAIT at most, when the word shows written as without a voice and plays if the file comes while the board
-     still says it (C.listen). After a wait in vain, the next words do not wait for the same file again. fn checks
-     again, when it runs, that its round is still open. */
+     still says it (C.listen). After a wait in vain, the next words do not wait for the same file again, nor does any
+     for a file that has failed (C.lost). fn checks again, when it runs, that its round is still open. */
   var WAIT = 9000, waited = {};
   /* A tap that no finger, pen or mouse made: the keyboard's, or what a screen reader, a switch or a voice sends. Such
      a click counts no taps (detail 0) and names no pointer; TalkBack's names a mouse whose button is still down as it
@@ -557,7 +570,7 @@
   C.shown = function (board, fn) {
     var S = window.tpSound, app = board && board.props && board.props.app;
     var g = (app && app.step && app.step.grade) || '';
-    var coming = function () { return !!(S && S.pending && S.pending(g) && (!S.synthetic || S.synthetic())); };
+    var coming = function () { return !!(S && S.pending && S.pending(g) && (!S.synthetic || S.synthetic()) && !(S.lost && S.lost(g))); };
     if (!coming()) delete waited[g];
     else if (!waited[g]) {
       var until = Date.now() + WAIT;
@@ -1858,56 +1871,101 @@
     return out;
   };
 
+  /* ---------- who plays ----------
+     Sisters, brothers and cousins share a phone, and each can have a path of their own (Players, the board that asks
+     who plays; how each is kept: C.store, below). A child is an animal picked for them: no name, nothing to type or to
+     read. Here: the two lines the board asks with (no voice says them yet), how many children a phone can have, and the
+     animals: pictures the app has had from its first version on (a phone's copy of an older pictures' file has them
+     too), told apart at a glance, small as they are on the path (none is in C.LOOKALIKE), each with its name in
+     Spanish for who does not see it. */
+  C.PLAYERS = { gn: 'Máva ohugáta?', es: '¿Quién va a jugar?', most: 6,
+    pics: [['jagua', 'el perro'], ['mbarakaja', 'el gato'], ['guyra', 'el pájaro'], ['kururu', 'el sapo'], ['panambi', 'la mariposa'],
+      ['pira', 'el pez'], ['vaka', 'la vaca'], ["ka'i", 'el mono'], ['ryguasu', 'la gallina']] };
+
   /* ---------- state ---------- */
   C.now = function () { return window.__tpNow || Date.now(); };
   /* home: the child's own grade (chosen while starting, and moved on when a grade that shines is left for a later one);
      view: a unit the path shows instead of tonight's, lit, to play again, or (opened: true) opened by a grown-up from
      «Para grandes», lit or not (C.viewOf); viewFrom: when that unit is of another grade than the one in play
      (reopened from the sky), the grade in play, which the path comes back to (grade is then the unit's, for the
-     screens; the record keeps the grade in play); from: the screen that opened this one, when its back button goes
-     there instead (the grade or the home language changed from the grown-ups' screen); sheet: the grade whose sheet of
-     units the sky opens on (act.go); warmed: the night whose words from before have been opened (C.RECALL) */
+     screens; the record keeps the grade in play); held: the unit a grown-up opened, by the name its big star is kept
+     under, until it is put away or all done (heldOf): the path opens on it the next time too; sent: in a grade below
+     the child's own, that grade when the app sent them there (act.grade: their own had nothing left to play, and the
+     path tells them once it has new nights), false when they went there by themselves; from: the screen that opened
+     this one, when its back button goes there instead (the grade or the home language changed from the grown-ups'
+     screen, the home language asked for a later grade, the first steps of a child added to the phone); wants: a grade
+     picked by a child with no language of home yet (one who started in Preescolar), which waits for it, and is put in
+     play once it is chosen (own: from the grown-ups' screen, as the child's own grade); words: the unit whose words a
+     grown-up opened (act.words); sheet: the grade whose sheet of units the sky opens on (act.go); warmed: the night
+     whose words from before have been opened (C.RECALL); who: the child of this phone whose state this is (0: nobody's
+     yet); adding: a child being added, on the board that asks who plays (first: the animal picked for the child who was
+     alone until now; cannot: it could not be kept) */
   C.fresh = function () {
-    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, missed: {}, asked: {}, cur: null, game: null, warmed: null, walk: null, view: null, viewFrom: null, opened: null, from: null, sheet: null };
+    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, missed: {}, asked: {}, cur: null, game: null, warmed: null, walk: null, earned: null, view: null, viewFrom: null, opened: null, held: null, sent: null, from: null, sheet: null, wants: null, words: null, who: who, adding: null };
   };
-  /* Where each screen's own back button goes; the phone's Back does the same on the site. The path (Main) and the
-     first screen have none: there Back leaves. */
+  /* Where each screen's own back button goes; the phone's Back does the same on the site. The path (Main), the first
+     screen and the board that asks who plays (Players) have none: there Back leaves. */
   C.UP = { Grade: 'Welcome', Home: 'Grade', Ready: 'Home', Tonight: 'Main', Sky: 'Main', Grownups: 'Main', Words: 'Grownups',
     Check: 'Main', Shine: 'Main', Meet: 'Tonight', Pick: 'Tonight', Pairs: 'Tonight', Build: 'Tonight', Say: 'Tonight',
     Letters: 'Tonight', Story: 'Tonight', Order: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight', House: 'Tonight',
     Map: 'Tonight', Make: 'Tonight' };
-  /* where Back goes from a state: as C.UP, except the grade and the home language opened from the grown-ups' screen,
-     which go back there; on the path, a unit reopened to play again, or opened by a grown-up, goes back to tonight's,
-     in the grade in play (null: Back leaves) */
-  function viewing(st) { load(); return !!(st && st.view && C.viewOf(st, st.grade || ORDER[0])); }
-  /* a unit reopened, or opened by a grown-up, put down: tonight's path again, in the grade it was reopened from */
-  function unview(st) {
-    var out = { view: null, viewFrom: null, opened: null };
-    if (st && st.viewFrom && st.viewFrom !== st.grade) out.grade = st.viewFrom;
-    return out;
+  /* Does the path show a unit reopened to play again (or one a grown-up opened, once all of it is done)? Back puts it
+     down. A unit a grown-up opened that is not all done is the path itself, today and the next time the app opens: Back
+     leaves there, as on any path, and only its card's «Volver al camino» puts it away (a child who leaves the app with
+     the phone's Back would undo it every night) */
+  function viewing(st) {
+    load();
+    var g = (st && st.grade) || ORDER[0];
+    return !!(st && st.view && C.viewOf(st, g) && !C.openedStep(st, g));
   }
-  C.up = function (st) {
+  /* the unit a grown-up opened (state.held), while something of it is left to play: its big star's step; else null */
+  function heldOf(st) {
+    var s = st && st.held ? C.keptStep(st.held, 'check') : null;
+    return s && s.ready && C.sessions(s.grade).some(function (x) { return x.unit === s.unit && !C.complete(st, x); }) ? s : null;
+  }
+  /* the path as it opens: on the unit a grown-up opened, in its grade, else on tonight's, in the grade in play */
+  function onPath(st) {
+    var at = st.viewFrom || st.grade || null, s = heldOf(st);
+    return { grade: s ? s.grade : at, view: s ? s.unit : null, viewFrom: s && s.grade !== at ? at : null, opened: s ? true : null };
+  }
+  /* The step back from a state: the screen it leads to, with what it was opened from (C.fresh: from, adding); null
+     where Back leaves. As C.UP, except: the grade and the home language opened from the grown-ups' screen go back
+     there; the home language asked for a later grade (wants) goes back to where that grade was picked; the figure of a
+     grade goes back to the grades when the home language was not asked before it (Preescolar; a child added to a phone
+     that has one); the first steps of a child added to the phone go back to the board that asks who plays; there, a
+     child being added goes back one animal, then to the grown-ups' screen; on the path, a unit reopened goes back to
+     tonight's, in the grade in play */
+  function before(st) {
+    var to = function (screen, from, adding) { return { screen: screen, from: from || null, adding: adding || null }; };
     if (!st) return null;
-    if (st.screen === 'Main') return viewing(st) ? 'Main' : null;
-    if ((st.screen === 'Home' || st.screen === 'Grade') && st.from === 'Grownups') return 'Grownups';
-    return C.UP[st.screen] || null;
-  };
+    if (st.screen === 'Main') return viewing(st) ? to('Main') : null;
+    if (st.screen === 'Players') return !st.adding ? null : st.adding.first ? to('Players', null, {}) : to('Grownups');
+    if (st.from === 'Grownups' && (st.screen === 'Home' || st.screen === 'Grade')) return to('Grownups');
+    if (st.screen === 'Home' && (st.from === 'Sky' || st.from === 'Main')) return to(st.from);
+    if (st.from === 'Players' && st.screen === 'Grade') return to('Players');
+    if (st.from === 'Players' && (st.screen === 'Home' || st.screen === 'Ready')) return to('Grade', 'Players');
+    if (st.from === 'Home' && st.screen === 'Ready') return to('Home', 'Players');
+    if (st.screen === 'Ready' && st.grade && !asksHome(st.grade)) return to('Grade');
+    return C.UP[st.screen] ? to(C.UP[st.screen]) : null;
+  }
+  C.up = function (st) { return (before(st) || { screen: null }).screen; };
   /* how many steps back a state has before the path or the first screen (each is a history entry on the site); the
      big star has one more, so that Back on its end lights it and stops on Shine, as its close button does */
   C.depth = function (st) {
-    var n = 0, s = { screen: st.screen, from: st.from };
+    var n = 0, s = st;
     for (var k = 0; k < 9; k++) {
-      var to = s.screen === 'Main' ? null : C.up(s);
+      var to = s.screen === 'Main' ? null : before(s);
       if (!to) break;
       n++;
-      s = { screen: to };
+      s = to;
     }
     if (s.screen === 'Main' && viewing(st)) n++;
     return st.screen === 'Check' ? n + 1 : n;
   };
   /* The child's progress kept on this device, when the page asks for it (the site sets window.__tpSite.key; the canvas
      does not): the grade, the child's own grade, the language of home, the nights and big stars done, the voice
-     switch. Never the screen in play: a child who comes back starts on the path. Nothing leaves the device.
+     switch, the unit a grown-up opened. Never the screen in play: a child who comes back starts on the path. Nothing
+     leaves the device.
      - Each step is kept under its grade and its name (its unit's name, and the night's), never its number, so a unit
        put in between, taken out or replaced later does not move the stars onto other lessons. A unit or a night
        renamed, or moved to another grade, is written in window.__tpRenamed (tp-grades.js), old name → new;
@@ -1915,21 +1973,40 @@
      - A step this copy of the app does not have stays in the record as it is, for a copy that has it (an older or a
        newer version of the app open at the same time, in another tab or on the home screen).
      - Progress is only ever added: what another copy kept in the meantime is kept too. The grade, the child's own
-       grade, the language of home and the voice are written by the copy that last changed them, so a copy left open
-       does not put its own back.
+       grade, the language of home, the voice, the unit opened and the grade a child was sent to are written by the copy
+       that last changed them, so a copy left open does not put its own back.
      - «Empezar de cero» (the page offers it when the path keeps breaking on what was kept) sets the record aside, and
        every copy open at the time starts over with it. The record comes back the first time the app opens after it
        has changed (a new version, which may mend what broke); with the same app it stays aside.
      - A browser can refuse to keep anything (site data blocked, a full phone, a web view without storage): the page
-       finds out once, by writing a test entry and taking it away, and again whenever a write of the record fails. */
-  var KEEP = 2, kept = '', base = null, wipes = 0;
-  var FRESH = { grade: null, track: null, voice: true, home: null };
-  function keyOf() { var site = window.__tpSite; return site && typeof site.key === 'string' && site.key ? site.key : ''; }
+       finds out once, by writing a test entry and taking it away, and again whenever a write of the record fails.
+     Several children on one phone (C.PLAYERS) have a record each, and all of the above holds for each by itself:
+     - The first child's is under the page's key, where the only child's always was, so that an older copy of the app
+       reads and writes it; the others' are under that key with «-2», «-3»… Who they are is a list of its own (that key
+       with «-players»: its version, and each child's number and picture), which is there only while they are two or
+       more. With one child nothing else is written, and the record is, letter for letter, what it was before.
+     - The first of the list is always number 1: when that child is taken away, the next one comes to its place.
+     - The language of home and the voice switch are the phone's: a new child gets the last ones chosen, in whichever
+       copy, and a change of either is written in every child's record.
+     - A copy left open on a child who was taken away, or started over, in another copy writes nothing back, nor wipes
+       or sets aside what is there now: it asks who plays (by the list, and by the count of wipes in the record: a
+       child's starts past any that a copy can hold for one who had its place before).
+     - A list a newer version wrote is left alone: the first child plays, as in a copy from before the list. */
+  var KEEP = 2, LIST = 1, kept = '', base = null, wipes = 0;
+  var FRESH = { grade: null, track: null, voice: true, home: null, held: null, sent: null };
+  /* who: the child this copy plays, by its number (0: nobody yet); face: its picture ('' for the only one); drawn: this
+     page has opened the app before; owed: a language of home and a voice switch chosen here that could not be written
+     in every child's record (a full phone), for whoever plays next */
+  var who = 1, face = '', drawn = false, owed = null;
+  function siteKey() { var site = window.__tpSite; return site && typeof site.key === 'string' && site.key ? site.key : ''; }
+  function keyOf(n) { var key = siteKey(); return key && n > 1 ? key + '-' + n : key; }
+  function listKey() { return siteKey() + '-players'; }
   /* can this browser keep the record? null until the first time it is asked (a test entry written and taken away);
-     false too once a write of the record failed, true again once one works */
+     false too once a write of the record failed, true again once one works (asked again, when nothing it did not keep
+     is left to write) */
   var writes = null;
   function writable() {
-    var key = keyOf();
+    var key = siteKey();
     if (!key) return false;
     if (writes === null) {
       try {
@@ -1948,14 +2025,14 @@
   C.newerKept = function () {
     try {
       if (!writable()) return false;
-      var text = get(keyOf());
+      var text = get(keyOf(who));
       if (text !== lastRead) { lastRead = text; lastNewer = recordOf(text) === 'newer'; }
       return lastNewer;
     } catch (e) { return false; }
   };
   /* does the page want to keep the progress, but this browser cannot? (the grown-ups' screen then says so, and what to
      do about it) */
-  C.cannotKeep = function () { return !!keyOf() && !writable(); };
+  C.cannotKeep = function () { return !!siteKey() && !writable(); };
   function plain(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function get(k) { return window.localStorage.getItem(k); }
@@ -2043,12 +2120,13 @@
   }
   /* what is kept by grade beside the steps, each whole in one copy's writing: the order in it means something */
   var WORDS = ['missed', 'asked'];
-  /* a kept record, as this version writes it: { v, started, grade, home, track, voice, wipes, missed: { grade:
-     [word] }, asked: { grade: { word: times it came back } }, done: { grade: { name: games } }, checks: { grade:
-     { name: result } } } (home, the child's own grade, missed, the words to go over, and asked, the words in the order
-     they were last asked, came later: a record without them is read as before, and a copy that does not know them
-     leaves them out). The first version (steps by number, their names beside them) is read too. null when nothing
-     usable is there; 'newer' for a record a newer version of the app wrote, which this one leaves be */
+  /* a kept record, as this version writes it: { v, started, grade, home, sent, held, track, voice, wipes, missed:
+     { grade: [word] }, asked: { grade: { word: times it came back } }, done: { grade: { name: games } }, checks:
+     { grade: { name: result } } } (home, the child's own grade, sent, whether they were sent to a lower one, held, the
+     unit a grown-up opened, missed, the words to go over, and asked, the words in the order they were last asked, came
+     later: a record without them is read as before, and a copy that does not know them leaves them out; sent and held
+     are there only while they say something). The first version (steps by number, their names beside them) is read too.
+     null when nothing usable is there; 'newer' for a record a newer version of the app wrote, left as it is */
   function recordOf(text) {
     var o;
     try { o = JSON.parse(text || 'null'); } catch (e) { return null; }
@@ -2060,6 +2138,8 @@
     if (o.started === true) r.started = true;
     if (typeof o.grade === 'string' && ORDER.indexOf(o.grade) >= 0) r.grade = o.grade;
     if (typeof o.home === 'string' && ORDER.indexOf(o.home) >= 0) r.home = o.home;
+    if (o.sent === false || (typeof o.sent === 'string' && ORDER.indexOf(o.sent) >= 0)) r.sent = o.sent;
+    if (typeof o.held === 'string' && o.held && o.held.length <= 200) r.held = o.held;
     if (o.track === 'L1' || o.track === 'L2' || o.track === 'BI') r.track = o.track;
     if (o.voice === false) r.voice = false;
     if (typeof o.wipes === 'number' && isFinite(o.wipes) && o.wipes >= 1) r.wipes = Math.floor(o.wipes);
@@ -2090,6 +2170,8 @@
     if (r.started) o.started = true;
     if (r.grade) o.grade = r.grade;
     if (r.home) o.home = r.home;
+    if (r.sent || r.sent === false) o.sent = r.sent;
+    if (r.held) o.held = r.held;
     if (r.track) o.track = r.track;
     if (r.voice === false) o.voice = false;
     if (r.wipes) o.wipes = r.wipes;
@@ -2109,8 +2191,9 @@
     });
     return JSON.stringify(o);
   }
-  /* the steps of one record added to another; the grade, the child's own grade, the language of home, the voice, the
-     words to go over and the order they were asked in stay the first one's unless it has none */
+  /* the steps of one record added to another; the grade (with the unit a grown-up opened, and whether the child was
+     sent there), the child's own grade, the language of home, the voice, the words to go over and the order they were
+     asked in stay the first one's unless it has none */
   function merge(into, from) {
     ['done', 'checks'].forEach(function (k) {
       Object.keys(from[k]).forEach(function (g) {
@@ -2118,7 +2201,7 @@
       });
     });
     if (from.started) into.started = true;
-    if (!into.grade && from.grade) into.grade = from.grade;
+    if (!into.grade && from.grade) { into.grade = from.grade; into.sent = from.sent; into.held = from.held; }
     if (!into.home && from.home) into.home = from.home;
     if (!into.track && from.track) into.track = from.track;
     WORDS.forEach(function (f) { if (!Object.keys(into[f] || {}).length) into[f] = from[f] || {}; });
@@ -2141,6 +2224,9 @@
         if (map[g] && !Object.keys(map[g]).length) delete map[g];
       });
     });
+    /* (the unit a grown-up opened, by its big star's name, is renamed as its steps are) */
+    var s = r.held ? C.keptStep(r.held, 'check') : undefined;
+    if (s !== undefined) r.held = s ? C.keptName(s) : null;
   }
   /* what a record means for this copy: the steps it has, by number (the others stay out of play), each night with its
      games played and how it was played (ear, eye) */
@@ -2148,7 +2234,10 @@
     var r = recordOf(get(key));
     if (!r || r === 'newer') return null;
     var out = { started: !!r.started, grade: r.grade || null, home: r.home || null, track: r.track || null, done: {}, checks: {},
-      voice: r.voice !== false, wipes: r.wipes || 0, missed: r.missed || {}, asked: r.asked || {} };
+      voice: r.voice !== false, wipes: r.wipes || 0, missed: r.missed || {}, asked: r.asked || {}, sent: r.sent === undefined ? null : r.sent, held: null };
+    /* (the unit a grown-up opened, when this copy has it) */
+    var big = r.held ? C.keptStep(r.held, 'check') : null;
+    if (big) out.held = C.keptName(big);
     Object.keys(r.done).forEach(function (g) {
       Object.keys(r.done[g]).forEach(function (n) {
         var s = C.keptStep(g + ':' + n, 'night');
@@ -2201,19 +2290,182 @@
     if (aside) window.localStorage.setItem(key, textOf(merge(now || { v: KEEP, done: {}, checks: {} }, aside)));
     window.localStorage.removeItem(key + '-aside');
   }
+  /* ---------- the phone's children ---------- */
+  /* their list as it is kept: null (one child), 'newer' (a newer version of the app wrote it), else [{ n, pic }] */
+  function listOf(text) {
+    var o, out = [];
+    try { o = JSON.parse(text || 'null'); } catch (e) { return null; }
+    if (!plain(o)) return null;
+    if (typeof o.v === 'number' && o.v > LIST) return 'newer';
+    if (o.v !== LIST || !Array.isArray(o.list)) return null;
+    o.list.forEach(function (p) {
+      if (!plain(p) || !(p.n >= 1 && p.n <= 99) || Math.floor(p.n) !== p.n || typeof p.pic !== 'string' || !p.pic || p.pic.length > 40) return;
+      if (!out.some(function (x) { return x.n === p.n || x.pic === p.pic; })) out.push({ n: p.n, pic: p.pic });
+    });
+    return out.length > 1 ? out : null;
+  }
+  function listAs(list) { return JSON.stringify({ v: LIST, list: list.map(function (p) { return { n: p.n, pic: p.pic }; }) }); }
+  /* …as it is now, read again only once its text changes (a browser that lets nothing be read throws here: whoever asks
+     minds it, so that «cannot be read» is never taken for «one child») */
+  var listText = null, listRead = null;
+  function listNow() {
+    var text = get(listKey());
+    if (text !== listText) { listText = text; listRead = listOf(text); }
+    return listRead;
+  }
+  /* …and as this copy can play them: null too beside an App that has no board to choose on (a phone's copy of that one
+     file, for a visit): the first child plays then, as in a copy from before the list */
+  function canAsk() { return !!siteKey() && !!C.screens && C.screens.indexOf('Players') >= 0; }
+  function players() { var list = canAsk() ? listNow() : null; return Array.isArray(list) ? list : null; }
+  function orNull(ask) { try { return ask(); } catch (e) { return null; } }
+  /* Is the child this copy plays gone from where it was loaded (taken away in another copy, or come to the first place
+     there)? The list says so, by number and picture, and so does the record: every child but the first has one from
+     the day it is added. The first child learns its picture here, when another copy has added a second one (also when
+     it had another before, and was the only one left in between: whoever comes to its place has a count of wipes of
+     their own, so with the same count it is the same child). */
+  function strayed() {
+    var list = listNow(), gone = who > 1 && get(keyOf(who)) == null;
+    if (list === 'newer') return gone;
+    if (!list) { face = ''; return who > 1; }
+    var p = list.filter(function (x) { return x.n === who; })[0];
+    if (p && p.pic !== face && (!face || (who === 1 && ((recordOf(get(keyOf(1))) || {}).wipes || 0) === wipes))) face = p.pic;
+    return gone || !p || p.pic !== face;
+  }
+  /* …or started over there? What this copy holds of the child is then from before that. (C.store asks the same of the
+     record it is about to write over; this is for what is done with nothing of the child's to write: a child added or
+     taken away, or this one started over, by a copy that was not told.) */
+  function stale() {
+    if (strayed()) return true;
+    var r = recordOf(get(keyOf(who)));
+    return !!r && r !== 'newer' && (r.wipes || 0) > wipes;
+  }
+  /* what is kept of a child beside the steps, one of each (ONE) or whole (WORDS): what this copy last wrote of it, or
+     read (base), so that each is written again only once it changes here (C.store) */
+  var ONE = ['grade', 'home', 'track', 'voice', 'held', 'sent'];
+  function baseOf(o) {
+    var b = {};
+    ONE.forEach(function (f) { b[f] = o[f]; });
+    WORDS.forEach(function (f) { b[f] = JSON.stringify(o[f]); });
+    return b;
+  }
+  /* What this copy could not write of a child (a full phone), as long as the page is open, by the child's number: laid
+     over what is kept of them, as C.store would have written it, when they play again after another child, or are shown
+     (not once they were taken away, or started over, in the meantime; the first child may have come to have a picture
+     since: see strayed) */
+  var unkept = {};
+  function laid(o, n, pic) {
+    var u = unkept[n];
+    if (!o || !u || (n > 1 && u.pic !== pic) || u.wipes !== o.wipes) return o;
+    var both = union(u.mine, o);
+    o.done = both.done;
+    o.checks = both.checks;
+    if (u.mine.started) o.started = true;
+    ONE.forEach(function (f) { if (u.mine[f] !== u.base[f]) o[f] = u.mine[f]; });
+    WORDS.forEach(function (f) { if (JSON.stringify(u.mine[f]) !== (u.base[f] || '{}')) o[f] = u.mine[f]; });
+    return o;
+  }
+  /* Was a child in a grade below their own sent there (act.grade)? For a record from before that was kept, as far as it
+     tells: they were when they had played all their own grade had, so that what is left of it now starts with a unit,
+     and nothing after that is played. */
+  function sentAs(st) {
+    if (!st.grade || ORDER.indexOf(st.grade) >= ORDER.indexOf(st.home)) return null;
+    var list = C.sessions(st.home).filter(function (s) { return s.ready; }), at = 0;
+    while (at < list.length && C.complete(st, list[at])) at++;
+    var whole = !at || at >= list.length || list[at].unit !== list[at - 1].unit;
+    return whole && !list.slice(at).some(function (s) { return C.complete(st, s); }) ? st.grade : false;
+  }
+  /* A child as it is kept, for this copy to play: the state to go on from, on the path. One of several children who has
+     not started opens on the grades (Back from there asks who plays); null for the only child, with nothing usable
+     kept. pic: its picture, with several children. */
+  function childOf(n, pic) {
+    who = n;
+    face = pic || '';
+    kept = '';
+    base = FRESH;
+    wipes = 0;
+    var o = orNull(function () { return read(keyOf(n)); });
+    if (!o && !pic) return null;
+    var st = C.fresh();
+    st.voice = !o || o.voice;
+    if (o) {
+      wipes = o.wipes;
+      base = baseOf(o);
+      laid(o, n, face);
+      st.grade = o.grade;
+      /* a record kept before the child's own grade was: the grade it was on, when that grade is written */
+      st.home = o.home || (o.grade && C.grades().some(function (x) { return x.code === o.grade && x.ready; }) ? o.grade : null);
+      st.track = o.track;
+      st.done = o.done;
+      st.checks = o.checks;
+      st.missed = o.missed;
+      st.asked = o.asked;
+      st.held = o.held;
+      st.sent = o.sent;
+      if (o.sent === null) base.sent = st.sent = sentAs(st);
+      st.started = o.started || !!st.grade;
+    }
+    /* (a child with no language of home yet, in Preescolar, changes only the voice: this one's stays) */
+    if (pic && owed) { st.track = owed.track || st.track; st.voice = owed.voice; }
+    /* (a grade that asks for no language of home is on its path with none) */
+    if (st.grade && (st.track || !asksHome(st.grade))) return Object.assign(st, { screen: 'Main' }, onPath(st));
+    if (pic) { st.screen = 'Grade'; st.from = 'Players'; }
+    return st;
+  }
+  /* the board that asks who plays: nobody does yet */
+  function board() {
+    who = 0;
+    face = '';
+    kept = '';
+    base = null;
+    wipes = 0;
+    return Object.assign(C.fresh(), { screen: 'Players' });
+  }
+  /* what the app opens on: the board that asks who plays, or the only child */
+  function opening() { return orNull(players) ? board() : childOf(1, '') || Object.assign(C.fresh(), { voice: true }); }
+  /* The language of home and the voice switch are the phone's: a change of either made here (was: before it) goes into
+     each of the other children's records as it is kept now. What a full phone has no room for goes with whoever plays
+     next here (owed). */
+  function share(mine, was) {
+    var list = players(), changed = ['track', 'voice'].filter(function (f) { return mine[f] !== was[f]; });
+    if (!list || !changed.length) return;
+    owed = null;
+    list.forEach(function (p) {
+      if (p.n === who) return;
+      var text = get(keyOf(p.n)), r = recordOf(text);
+      if (!r || r === 'newer') return;
+      changed.forEach(function (f) { r[f] = mine[f]; });
+      if (textOf(r) === text) return;
+      try { window.localStorage.setItem(keyOf(p.n), textOf(r)); } catch (e) { owed = { track: mine.track, voice: mine.voice }; }
+    });
+  }
+  /* Kept, as it changes. true when the child this copy plays is not there to be written any more: taken away, or
+     started over, in another copy since this one read it (what this one holds is from before that). Nothing is written
+     then, and the App asks what to show in its place (C.withKept), as it does when a 'storage' event tells it. */
   C.store = function (state) {
-    var key = keyOf();
-    if (!key || !state) return;
-    /* the grade in play: not the grade of a unit reopened from the sky, which a visit to come does not open on */
+    var key = keyOf(who);
+    /* (nobody plays yet; or the state is of another child than the one this copy has gone on to) */
+    if (!key || !state || !who || (typeof state.who === 'number' && state.who !== who)) return;
+    /* the grade in play: not the grade of a unit reopened from the sky, which a visit to come does not open on; the
+       unit a grown-up opened, until all of it is done */
+    var big = heldOf(state);
     var mine = { started: !!state.started, grade: state.viewFrom || state.grade || null, home: state.home || null, track: state.track || null,
-      done: state.done || {}, checks: state.checks || {}, voice: state.voice !== false, missed: state.missed || {}, asked: state.asked || {} };
+      done: state.done || {}, checks: state.checks || {}, voice: state.voice !== false, missed: state.missed || {}, asked: state.asked || {},
+      held: big ? C.keptName(big) : null, sent: state.sent === undefined ? null : state.sent };
     try {
       var text = JSON.stringify(mine);
-      if (text === kept) return;
+      if (text === kept) {
+        /* (what could not be written was changed back since: nothing of it is left to write, here or for who plays
+           next, and whether this browser can keep anything is asked again) */
+        if (unkept[who] && owed) owed = { track: mine.track, voice: mine.voice };
+        delete unkept[who];
+        if (writes === false) writes = null;
+        return;
+      }
+      if (strayed()) return true;
       var was = get(key), r = recordOf(was);
-      /* a record a newer version of the app wrote, or «Empezar de cero» used in another copy since this one started
-         (what this one holds is from before it, and the 'storage' event starts this copy over too): nothing is written */
-      if (r === 'newer' || (r && (r.wipes || 0) > wipes)) return;
+      /* a record a newer version of the app wrote is left as it is */
+      if (r === 'newer') return;
+      if (r && (r.wipes || 0) > wipes) return true;
       var had = !!r;
       if (!r) r = { v: KEEP, done: {}, checks: {} };
       tidy(r);
@@ -2227,19 +2479,27 @@
       });
       if (mine.started) r.started = true;
       if (wipes > (r.wipes || 0)) r.wipes = wipes;
-      /* the grade, the child's own grade, the language of home, the voice, the words to go over and the order they were
-         asked in: this copy's when it changed them since it last wrote (or when nothing was kept), else what is kept */
+      /* the grade, the child's own grade, the language of home, the voice, the unit opened, the grade sent to, the
+         words to go over and the order they were asked in: this copy's when it changed them since it last wrote (or
+         when nothing was kept), else what is kept */
       var b = base || FRESH;
-      ['grade', 'home', 'track', 'voice'].forEach(function (f) { if (!had || mine[f] !== b[f]) r[f] = mine[f]; });
+      ONE.forEach(function (f) { if (!had || mine[f] !== b[f]) r[f] = mine[f]; });
       WORDS.forEach(function (f) { if (!had || JSON.stringify(mine[f]) !== (b[f] || '{}')) r[f] = mine[f]; });
       var out = textOf(r);
       if (out !== was) {
         /* the phone is full, or keeping is blocked: the game goes on, unkept, and the next change tries again */
-        try { window.localStorage.setItem(key, out); } catch (e) { writes = false; return; }
+        try { window.localStorage.setItem(key, out); } catch (e) {
+          writes = false;
+          unkept[who] = { pic: face, wipes: wipes, mine: mine, base: b };
+          if (mine.track !== b.track || mine.voice !== b.voice) owed = { track: mine.track, voice: mine.voice };
+          return;
+        }
         writes = true;
-      }
+      } else if (writes === false) writes = null; // (another copy has kept the same: nothing was written now)
+      delete unkept[who];
       kept = text;
-      base = { grade: mine.grade, track: mine.track, voice: mine.voice, home: mine.home, missed: JSON.stringify(mine.missed), asked: JSON.stringify(mine.asked) };
+      base = baseOf(mine);
+      share(mine, b);
     } catch (e) {
       /* the record cannot even be read (keeping blocked, or no storage at all): the game goes on, unkept; whether
          this browser can keep anything is asked again */
@@ -2271,63 +2531,159 @@
       });
     });
   };
-  /* what was kept, as the state to start from (on the path); null when nothing usable was kept */
+  /* What was kept, as the state to start from: the path, or, with several children, the board that asks who plays; null
+     when nothing usable was kept. A page that draws the app anew (a screen broke) goes on with the child who was
+     playing: a path that breaks again on what is kept can then be set aside (C.forget). Where nobody was, that board
+     may be what broke: the first child's path. */
   C.restore = function () {
     load();
     C.fitPics();
-    var key = keyOf();
-    if (!key) return null;
+    var again = drawn;
+    drawn = true;
+    if (!siteKey()) return null;
     writes = null;
     writable();
-    kept = '';
-    base = FRESH;
-    wipes = 0;
-    try { bringBack(key); } catch (e) {}
-    var o;
-    try { o = read(key); } catch (e) { o = null; }
-    if (!o) return null;
-    wipes = o.wipes;
-    base = { grade: o.grade, track: o.track, voice: o.voice, home: o.home, missed: JSON.stringify(o.missed), asked: JSON.stringify(o.asked) };
-    var st = C.fresh();
-    st.grade = o.grade;
-    /* a record kept before the child's own grade was: the grade it was on, when that grade is written */
-    st.home = o.home || (o.grade && C.grades().some(function (x) { return x.code === o.grade && x.ready; }) ? o.grade : null);
-    st.track = o.track;
-    st.done = o.done;
-    st.checks = o.checks;
-    st.missed = o.missed;
-    st.asked = o.asked;
-    if (!o.voice) st.voice = false;
-    st.started = o.started || !!st.grade;
-    st.screen = st.grade && st.track ? 'Main' : 'Welcome';
-    return st;
+    var list = orNull(players);
+    (list || [{ n: 1 }]).forEach(function (p) { try { bringBack(keyOf(p.n)); } catch (e) {} });
+    if (!list) return childOf(1, '');
+    var p = !again || (who && orNull(strayed) !== false) ? null : list.filter(function (x) { return x.n === (who || 1); })[0];
+    var st = p ? childOf(p.n, p.pic) : null;
+    return st && st.screen === 'Main' ? st : board();
+  };
+  /* does this key (of a 'storage' event) hold a child's record, or the list of the phone's children? */
+  C.hears = function (key) {
+    var own = siteKey(), rest = String(key).slice(own.length);
+    return !!own && String(key).indexOf(own) === 0 && (!rest || rest === '-players' || /^-[1-9]\d?$/.test(rest));
   };
   /* what another copy of the app has kept since (a 'storage' event), added to this one's progress (its words to go
      over, and the order they were asked in, in the place of this one's: it wrote them last): the change to make, or
      null when there is nothing new. When «Empezar de cero» was used in the other copy, this one starts over too, rather
-     than put back what was set aside */
+     than put back what was set aside. With several children, one who started over, or was taken away, there: who plays
+     is asked again (or the one who is left goes on); else at least the screen is drawn again, since it may show who
+     there is */
   C.withKept = function (state) {
-    var key = keyOf();
-    var o;
-    try { o = key && state ? read(key) : null; } catch (e) { o = null; }
-    if (!o) return null;
-    if (o.wipes > wipes) {
-      wipes = o.wipes;
-      kept = '';
-      base = { grade: null, track: null, voice: o.voice, home: null };
-      return Object.assign(C.fresh(), { voice: o.voice });
-    }
+    if (!siteKey() || !state) return null;
+    var o, list, had = !!face;
+    try {
+      list = players();
+      if (!who) return list ? { who: 0 } : opening();
+      if (strayed()) return opening();
+      o = read(keyOf(who));
+    } catch (e) { return null; }
+    if (o && o.wipes > wipes) return opening();
+    if (!o) return list || had ? { who: who } : null;
     var both = union(state, o);
     var same = JSON.stringify(both.done) === JSON.stringify(state.done || {}) && JSON.stringify(both.checks) === JSON.stringify(state.checks || {}) &&
       WORDS.every(function (f) { return JSON.stringify(o[f]) === JSON.stringify(state[f] || {}); });
-    return same ? null : { done: both.done, checks: both.checks, missed: o.missed, asked: o.asked };
+    return !same ? { done: both.done, checks: both.checks, missed: o.missed, asked: o.asked } : list || had ? { who: who } : null;
   };
+  /* The count of wipes a child's record starts from where another child's may have been: past any that a copy left open
+     can hold (those kept now, those this page has seen, and the moment it is, for a child who is gone with theirs). */
+  var seen = 0;
+  function newCount() {
+    seen = Math.max(seen, wipes, Math.floor(C.now()));
+    for (var n = 1; n <= C.PLAYERS.most + 1; n++) {
+      ['', '-aside'].forEach(function (x) { var r = recordOf(get(keyOf(n) + x)); if (r && r.wipes > seen) seen = r.wipes; });
+    }
+    return ++seen;
+  }
+  /* The phone's language of home and voice, for a record that starts (a child added, or started over): the last ones
+     chosen, here or in another copy that this one was not told of, so as they are kept with the child who plays; as
+     this copy has them where nothing is kept. (A change made here that a full phone did not keep is owed: childOf.) */
+  function phones(state) {
+    var o = read(keyOf(who));
+    return { track: (o && o.track) || state.track, voice: o ? o.voice : state.voice !== false };
+  }
+  /* A child added to the phone, by the animal picked for it (first: the one picked for the child who was alone until
+     now, when nobody has one yet), under a number that nothing is kept under. Its record first, with nothing but the
+     phone's language of home and voice, then the list: with only one of the two written the phone has the children it
+     had, and what was written is taken back. The new child's state, or null when it cannot be kept (the child who plays
+     is kept as before: another try, once there is room, may do). */
+  function addChild(state, first, pic) {
+    return orNull(function () {
+      var ls = window.localStorage, list = listNow() || (first ? [{ n: 1, pic: first }] : null), n = 2;
+      if (!list || list === 'newer' || !writable() || C.newerKept() || list.length >= C.PLAYERS.most) return null;
+      if (list.some(function (p) { return p.pic === pic; })) return null;
+      while (list.some(function (p) { return p.n === n; }) || get(keyOf(n)) != null || get(keyOf(n) + '-aside') != null) n++;
+      try {
+        ls.setItem(keyOf(n), textOf(Object.assign(phones(state), { wipes: newCount() })));
+        ls.setItem(listKey(), listAs(list.concat({ n: n, pic: pic })));
+      } catch (e) {
+        ls.removeItem(keyOf(n));
+        return null;
+      }
+      return childOf(n, pic);
+    });
+  }
+  /* A record, and the one set aside with it, put under the page's own key in the place of what is there; when there is
+     no room for them, what was there is put back. (A browser that has come to write nothing at all could not put it
+     back: asked first, with what needs no room, a record written as it is; it throws, and nothing has changed.) */
+  function putFirst(texts, from) {
+    var ls = window.localStorage, keys = [siteKey(), siteKey() + '-aside'], was = keys.map(get);
+    if (get(from) != null) ls.setItem(from, get(from));
+    var put = function (list) {
+      keys.forEach(function (k) { ls.removeItem(k); });
+      keys.forEach(function (k, i) { if (list[i] != null) ls.setItem(k, list[i]); });
+    };
+    try { put(texts); return true; } catch (e) { put(was); return false; }
+  }
+  /* A child taken away with all they played. When it is the first, the next one comes to its place: the record goes
+     under the page's own key, which an older copy of the app reads, with a new count of wipes, so that a copy left open
+     on the child who is gone, or on this one where it was, writes nothing into it. Down to one child the list goes, and
+     the app is as it was with one. true when it is done; false: nothing has changed. */
+  function removeChild(pic) {
+    return !!orNull(function () {
+      var ls = window.localStorage, list = players() || [];
+      var gone = list.filter(function (p) { return p.pic === pic; })[0];
+      var left = list.filter(function (p) { return p !== gone; }), next = gone && gone.n === 1 ? left[0] : null, old = next || gone;
+      if (!gone || recordOf(get(keyOf(gone.n))) === 'newer') return false;
+      var count = newCount(); // (the one who goes has a count too, which no child to come may have)
+      if (next) {
+        var r = recordOf(get(keyOf(next.n))) || {}, u = unkept[next.n];
+        if (r === 'newer') return false;
+        /* (what a full phone did not keep of the one who comes to the first place, in this copy, comes along) */
+        u = u && u.pic === next.pic && u.wipes === (r.wipes || 0) ? Object.assign({}, u, { wipes: count }) : null;
+        r.wipes = count;
+        if (!putFirst([textOf(r), get(keyOf(next.n) + '-aside')], keyOf(next.n))) return false;
+        if (u) unkept[1] = u; else delete unkept[1];
+      }
+      if (left.length > 1) ls.setItem(listKey(), listAs(left.map(function (p) { return p === next ? { n: 1, pic: p.pic } : p; })));
+      else ls.removeItem(listKey());
+      ls.removeItem(keyOf(old.n));
+      ls.removeItem(keyOf(old.n) + '-aside');
+      delete unkept[old.n];
+      /* (this copy goes on with the child it plays, where that one is now) */
+      if (gone.n === who) who = 0;
+      else if (next && next.n === who) { who = 1; wipes = count; }
+      if (left.length < 2) face = '';
+      return true;
+    });
+  }
+  /* «Empezar de cero» from the grown-ups' screen: all that the child who plays has played goes, for good (nothing is
+     set aside, unlike below: nothing broke), and the count of wipes starts every other copy over. false: it could not
+     be done. */
+  function wipeOut(state) {
+    return !!orNull(function () {
+      var ls = window.localStorage, key = keyOf(who);
+      if (!who || C.newerKept()) return false;
+      /* (in the room the record leaves; when it cannot be written, nothing has changed) */
+      ls.setItem(key, textOf(Object.assign(phones(state), { wipes: newCount() })));
+      ls.removeItem(key + '-aside');
+      return true;
+    });
+  }
   /* «Empezar de cero»: the kept progress is set aside (see above), and the record says so, so that every copy of the
-     app starts over (the page offers it when a screen keeps breaking on what was kept) */
+     app starts over (the page offers it when a screen keeps breaking on what was kept). With several children, the
+     progress of the one who plays: with no path of theirs to go on with, the app asks who does (C.restore) */
   C.forget = function () {
-    var key = keyOf();
+    var key = keyOf(who), several = !!orNull(players);
     kept = '';
-    if (!key) return;
+    /* (nobody was playing: there is nobody's to set aside) */
+    if (!key || !who) return;
+    /* (started over in another copy since this one read it, or another child is there now: what is kept there is not
+       what broke here, and the app drawn anew reads it) */
+    if (orNull(stale)) return;
+    delete unkept[who];
     var count = wipes + 1;
     try {
       var now = recordOf(get(key)), aside = recordOf(get(key + '-aside'));
@@ -2341,8 +2697,9 @@
       wipes = count;
       var mark = { v: KEEP, done: {}, checks: {}, wipes: wipes };
       if (now && now.voice === false) mark.voice = false;
+      if (now && several) mark.track = now.track; // (the phone's, not this child's)
       window.localStorage.setItem(key, textOf(mark));
-      base = { grade: null, track: null, voice: mark.voice !== false, home: null };
+      base = Object.assign({}, FRESH, { track: mark.track || null, voice: mark.voice !== false });
     } catch (e) {
       /* the device's storage is full: the record goes all the same (set aside first, if there was room for that), and
          the mark that starts the other copies over is written in the room it leaves */
@@ -2383,9 +2740,58 @@
   /* Mborevi'i's lines are asked for as soon as this file and the sound have both run (whichever runs second asks: the
      sound does the same), not when the first screen draws: on a slow phone they are then there for the first tap */
   if (window.tpSound && typeof window.tpSound.need === 'function') window.tpSound.need('ui');
+  /* another child's record as it is now ('newer': kept by a newer version), read again only once it changes */
+  var peeked = {};
+  function peek(p) {
+    return orNull(function () {
+      var text = get(keyOf(p.n)), had = peeked[p.n], more = unkept[p.n];
+      if (!had || had.text !== text || had.pic !== p.pic || had.more !== more) {
+        had = peeked[p.n] = { text: text, pic: p.pic, more: more, is: recordOf(text) === 'newer' ? 'newer' : laid(read(keyOf(p.n)), p.n, p.pic) };
+      }
+      return had.is;
+    });
+  }
+  /* a child as the screens show it: its picture and what that is, the grade in play ('' before one is chosen), the
+     stars, whether it is the one who plays (as it is now, kept or not), whether a newer version keeps it */
+  function kidOf(p, state) {
+    var on = p.n === who, o = on ? state : peek(p), newer = o === 'newer' || (on && C.newerKept());
+    if (!o || o === 'newer') o = {};
+    var g = (on && state.viewFrom) || o.grade || '';
+    var name = C.PLAYERS.pics.filter(function (x) { return x[0] === p.pic; })[0];
+    return { pic: p.pic, es: name ? name[1] : '', art: C.pic(p.pic), grade: g, label: g ? C.meta(g).label : '', stars: C.stars(o), on: on, newer: newer };
+  }
+  /* the phone's children, for the screens: list (empty with one), full: no more can be added, newer: the list is a
+     newer version's, left alone; null where there can be no more than one (the canvas, which keeps nothing, or an App
+     with no board to choose on) */
+  var onScreen = null; // the list, as the screens last showed it
+  function childrenOf(state) {
+    if (!canAsk()) return null;
+    var list = orNull(listNow), newer = list === 'newer';
+    onScreen = listText;
+    list = Array.isArray(list) ? list : [];
+    return { list: list.map(function (p) { return kidOf(p, state); }), full: list.length >= C.PLAYERS.most, newer: newer };
+  }
+  /* are the phone's children not the ones the screen shows: did another copy take one away, add one or start one over
+     (another list, or another count of wipes) and this one was not told? */
+  function behind() {
+    if (get(listKey()) !== onScreen || stale()) return true;
+    return (players() || []).some(function (p) {
+      var had = p.n !== who && peeked[p.n], r = had && recordOf(get(keyOf(p.n)));
+      return !!had && ((r && r.wipes) || 0) !== ((had.is && had.is.wipes) || 0);
+    });
+  }
+  /* a child being added: whose animal is asked for (mine: the one who was alone until now, of: that child's grade and
+     stars), the animals nobody has, and whether it could not be kept */
+  function addingOf(state, kids) {
+    var ask = state.adding;
+    if (!ask || !kids) return null;
+    var taken = kids.list.map(function (p) { return p.pic; }).concat(ask.first || []);
+    return { mine: !kids.list.length && !ask.first, of: kidOf({ n: who }, state), cannot: !!ask.cannot,
+      pics: C.PLAYERS.pics.filter(function (x) { return taken.indexOf(x[0]) < 0; }).map(function (x) { return { pic: x[0], es: x[1], art: C.pic(x[0]) }; }) };
+  }
   C.view = function (state) {
     load();
-    var g = state.grade || ORDER[0];
+    var g = state.grade || ORDER[0], kids = childrenOf(state);
     /* the grade's sound file comes the first time the grade is in use; the voice switch of the grown-ups' screen
        (state.voice false: the synthetic voice is off) applies to every clip of a voice model */
     var snd = window.tpSound;
@@ -2405,26 +2811,50 @@
       game: state.game || (games.filter(function (k) { return !had[k]; })[0] || null),
       stars: C.stars(state),
       progress: C.progress(state, g),
-      path: C.path(state, g)
+      path: C.path(state, g),
+      players: kids,
+      asking: addingOf(state, kids)
     });
   };
   /* is a step one of the unit a grown-up opened (state.opened)? */
   function ofOpened(st, s) {
     return !!(s && st.opened && s.unit === st.view && s.grade === (st.grade || ORDER[0]));
   }
-  C.handlers = function (get, set) {
+  C.handlers = function (get, setState) {
+    /* While nobody plays (the board that asks who does), only that board leads anywhere: what the screen that was in
+       its place still calls for (the child it played was gone, and it went on to the path) is let go */
+    function set(fn) { if (who) setState(fn); }
     /* a second tap within a moment of a screen change is the same tap: the next screen keeps its button in the same
        place, and a double tap would otherwise answer it too. (Within a moment either way, here and in the boards: a
        phone whose clock is put back while the app is open would have every button dead until the clock caught up) */
     var last = 0, free = false;
     function guard() { if (free) return true; var t = Date.now(); if (Math.abs(t - last) < 400) return false; last = t; return true; }
     function moveTo(st, to) {
-      var out = { screen: to, started: st.started || to !== 'Welcome', earned: null, from: null, sheet: null };
+      var out = { screen: to, started: st.started || to !== 'Welcome', earned: null, from: null, sheet: null, wants: null, words: null, adding: null };
       if (to === 'Main') { out.cur = null; out.game = null; } else out.walk = null;
       /* the words from before, closed: the night's games, the first one next */
       if (st.game === 'recall') out.game = null;
       return out;
     }
+    /* A grade put in play: its own path comes back, kept per grade (a unit reopened is put down; the one a grown-up
+       opened, in this grade, is still open). own: the child's own grade, whatever it was (the first steps, the
+       grown-ups' screen); a unit a grown-up opened is put away then. Else a child who leaves a grade that shines for a
+       later written one, later than their own too, has moved on: that is their own grade now (a grade played
+       meanwhile, below their own, does not move it back). sent: was the child sent to it by the app (act.grade)? */
+    function into(st, g, own, sent) {
+      var out = { grade: g, cur: null, game: null, walk: null, view: null, viewFrom: null, opened: null };
+      if (own) return Object.assign(out, { home: g, held: null, sent: null });
+      var at = st.viewFrom || st.grade, written = C.grades().some(function (x) { return x.code === g && x.ready; });
+      if (at && written && ORDER.indexOf(g) > ORDER.indexOf(at) && ORDER.indexOf(g) > ORDER.indexOf(st.home) && C.progress(st, at).shines) out.home = g;
+      out.sent = ORDER.indexOf(g) < ORDER.indexOf(st.home) ? (sent === true ? g : false) : null;
+      var big = heldOf(st);
+      if (big && big.grade === g) { out.view = big.unit; out.opened = true; }
+      return out;
+    }
+    /* A child who started in Preescolar was not asked for the language of home: a later grade asks for it first, and
+       only then is put in play (act.track). Until it is chosen nothing changes: Back, or a page closed there, finds the
+       path as it was, never the first screen */
+    function asks(st, g) { return !st.track && asksHome(g); }
     /* each tap that moves on wakes the sound (iPhones let a page start it only inside a tap) */
     function wake() { var S = window.tpSound; if (S && S.unlock) { try { S.unlock(); } catch (e) {} } }
     /* a game or a big star left halfway (its close button, the phone's Back) is not heard on the screen after it: the
@@ -2460,18 +2890,34 @@
     /* the end card that is up, and what its star was when it came (won, below) */
     var card = null;
     function cardOf(id, kind) { return card && card.id === id && card.kind === kind ? card : null; }
+    /* another child's state, or nobody's, in the place of this one's (worked out before it is set: C.store then keeps
+       each state under its own child) */
+    function change(to) { card = null; setState(function () { return to; }); }
+    /* the board that asks who plays: the child who was playing is put down, kept as they are */
+    function toBoard() { C.store(get()); change(opening()); }
+    /* the child who plays, kept as they are now; true when another copy has taken them away, or started them over, and
+       this one was not told: what this one holds of them goes no further, and nobody plays here */
+    function gone() {
+      if (C.store(get()) !== true && !orNull(stale)) return false;
+      who = 0;
+      return true;
+    }
     var api = {
       /* to the path: the step opened there is put down (a night played again is not tonight's); a walk only lives on
          the path. from: the screen that opens this one, when this one's back button is to go back there (the grade or
-         the home language opened from the grown-ups' screen). more.sheet: to the sky, a grade whose sheet of units it
-         opens on («Jugar otra vez», from a path where nothing is left to play anywhere); any other move closes it */
+         the home language opened from the grown-ups' screen); a screen's own back button, which goes where Back does,
+         leaves there what Back leaves (the first steps of a child added to the phone lead back to who plays).
+         more.sheet: to the sky, a grade whose sheet of units it opens on («Jugar otra vez», from a path where nothing
+         is left to play anywhere); any other move closes it */
       go: function (to, from, more) {
         if (!guard()) return;
         wake();
         still();
+        if (to === 'Players') { toBoard(); return; }
         set(function (st) {
-          var out = moveTo(st, to);
+          var out = moveTo(st, to), up = before(st);
           if (typeof from === 'string') out.from = from;
+          else if (up && up.screen === to) out.from = up.from;
           if (to === 'Sky' && more && typeof more.sheet === 'string') out.sheet = more.sheet;
           return out;
         });
@@ -2490,47 +2936,131 @@
           return;
         }
         still();
+        var to = before(get());
+        if (to && to.screen === 'Players' && !to.adding) { toBoard(); return; }
         set(function (st) {
-          if (st.screen === 'Main' && viewing(st)) return unview(st);
-          var to = C.up(st);
-          return to ? moveTo(st, to) : null;
+          var up = before(st);
+          if (!up) return null;
+          return st.screen === 'Main' ? onPath(st) : Object.assign(moveTo(st, up.screen), { from: up.from, adding: up.adding });
         });
       },
       save: function (patch) { set(function () { return patch; }); },
-      /* a grade picked on the sky: its own path comes back, kept per grade (a unit reopened is put down). A child who
-         leaves a grade that shines for a later written one, later than their own too, has moved on: that is their own
-         grade now (a grade played meanwhile, below their own, does not move it back) */
-      grade: function (g) {
+      /* The phone's children (C.PLAYERS), each named by its picture, which the list has once: a board drawn before
+         another copy changed the list still means the right one.
+         play: a child tapped on the board that asks who plays: their path, or the grades for one who has not started */
+      play: function (pic) {
+        if (!guard()) return;
+        wake();
+        var p = (orNull(players) || []).filter(function (x) { return x.pic === pic; })[0];
+        change(p ? childOf(p.n, p.pic) : opening());
+      },
+      /* «Agregar otra niña u otro niño»: the same board asks which animal is theirs; first which is the one of the
+         child who plays, when nobody has one yet. pick: an animal tapped there (mine: it was asked for the child who
+         plays; when another copy has given that child one meanwhile, or somebody the animal tapped, the new child's is
+         asked for, again; when one there has left that child alone, both are) */
+      add: function () {
+        if (!guard()) return;
+        wake();
+        set(function (st) { return Object.assign(moveTo(st, 'Players'), { adding: {} }); });
+      },
+      pick: function (pic, mine) {
+        if (!guard()) return;
+        wake();
+        if (gone()) { change(opening()); return; }
+        var st = get(), first = (st.adding || {}).first, list = orNull(listNow), all = Array.isArray(list) ? list : [];
+        /* (the last place taken meanwhile: the grown-ups' screen says how many can play) */
+        if (all.length >= C.PLAYERS.most) { set(function () { return moveTo(st, 'Grownups'); }); return; }
+        var taken = all.some(function (p) { return p.pic === pic; }) || (!list && pic === first);
+        if (mine || taken || (!list && !first)) { set(function () { return { adding: list ? {} : mine ? { first: pic } : first ? { first: first } : {} }; }); return; }
+        change(addChild(st, first, pic) || { adding: { first: first, cannot: true } });
+      },
+      /* a tap a screen answers in its own place (the question before «Quitar», and its answers: what is below moves):
+         false for the second one of a double tap, which then answers nothing else either; and when the children are not
+         the ones the screen shows (behind), who are then drawn again: the «Sí» was for a child who may be gone, not for
+         the one who has that animal now */
+      tap: function () {
+        if (!guard()) return false;
+        if (!orNull(behind)) return true;
+        if (gone()) change(opening()); else set(function () { return { who: who }; });
+        return false;
+      },
+      /* «Quitar»: a child taken away. false when it cannot be done. The one who was playing: who plays now is asked,
+         or, with one child left, the grown-ups' screen stays, on that child */
+      remove: function (pic) {
+        var was = gone(), done = removeChild(pic);
+        if (!done && !was) return false;
+        var to = who ? { who: who } : opening();
+        if (to.screen === 'Main') to.screen = 'Grownups';
+        change(to);
+        return true;
+      },
+      /* «Empezar de cero», from the grown-ups' screen: the child who plays starts again, from the grades. false when it
+         cannot be done */
+      startOver: function () {
+        if (gone()) { change(opening()); return true; }
+        if (!wipeOut(get())) return false;
+        change(childOf(who, face));
+        return true;
+      },
+      /* a grade picked on the sky, or on the path's card: its own path (into). sent: the app sends the child to this
+         grade, below their own, which has nothing left to play (the path's «Mientras tanto», or the grade the sky picks
+         at first); one they pick on the sky says nothing of that: a little sister may have. (One that asks for the
+         language of home first is never below their own: whoever has none is in Preescolar) */
+      grade: function (g, sent) {
         if (!guard()) return;
         set(function (st) {
-          var out = { grade: g, cur: null, game: null, walk: null, view: null, viewFrom: null, opened: null, screen: st.track ? 'Main' : 'Home' };
-          var at = st.viewFrom || st.grade, written = C.grades().some(function (x) { return x.code === g && x.ready; });
-          if (at && written && ORDER.indexOf(g) > ORDER.indexOf(at) && ORDER.indexOf(g) > ORDER.indexOf(st.home) && C.progress(st, at).shines) out.home = g;
-          return out;
+          if (asks(st, g)) return { screen: 'Home', from: st.screen === 'Sky' ? 'Sky' : 'Main', wants: { grade: g }, walk: null, earned: null, sheet: null };
+          return Object.assign(into(st, g, false, sent), { screen: 'Main' });
         });
       },
-      /* a grade picked while starting: the child's own; then the language of home. Or picked again from the grown-ups'
-         screen, which it goes back to: the child's own grade and the one in play, whatever they were (a wrong one put
-         right, a new school year); what was played in every grade stays */
+      /* a grade picked while starting: the child's own; then the language of home (not for Preescolar, the same with
+         any, nor for a child added to a phone that has one: the figure of the grade, at once). Or picked again from
+         the grown-ups' screen, which it goes back to: the child's own grade and the one in play, whatever they were (a
+         wrong one put right, a new school year); what was played in every grade stays, and a unit a grown-up opened is
+         put away */
       startGrade: function (g) {
         if (!guard()) return;
         set(function (st) {
-          return { grade: g, home: g, cur: null, game: null, walk: null, view: null, viewFrom: null, opened: null,
-            screen: st.from === 'Grownups' ? 'Grownups' : 'Home', from: null };
+          if (st.from === 'Grownups') return asks(st, g) ? { screen: 'Home', wants: { grade: g, own: true } } : Object.assign(into(st, g, true), { screen: 'Grownups', from: null });
+          var added = st.from === 'Players';
+          return Object.assign(into(st, g, true), { screen: asksHome(g) && !(added && st.track) ? 'Home' : 'Ready', from: added ? 'Players' : null });
         });
       },
-      /* the language of home: then the figure of the grade, or back to the grown-ups' screen that opened it */
-      track: function (t) { if (!guard()) return; set(function (st) { return { track: t, screen: st.from === 'Grownups' ? 'Grownups' : 'Ready', from: null }; }); },
+      /* the language of home: then the figure of the grade, or back to the grown-ups' screen that opened it. With a
+         grade waiting for it (wants), that grade is put in play: its path, or back to the grown-ups' screen. A child
+         added to a phone that had no language of home yet comes back here from the figure, as the first child does
+         (from) */
+      track: function (t) {
+        if (!guard()) return;
+        set(function (st) {
+          var w = st.wants, to = st.from === 'Grownups' ? 'Grownups' : w ? 'Main' : 'Ready';
+          return Object.assign(w ? into(st, w.grade, w.own) : {}, { track: t, screen: to, from: st.from === 'Players' ? 'Home' : null, wants: null });
+        });
+      },
+      /* the words of a unit of the grade on screen, played or not, for a grown-up («Para grandes»): st.words, until any
+         other move. One not written yet has none to show */
+      words: function (n) {
+        if (!guard()) return;
+        wake();
+        set(function (st) {
+          var its = C.viewOf(Object.assign({}, st, { view: n, opened: true, walk: null }), st.grade || ORDER[0]);
+          return its ? Object.assign(moveTo(st, 'Words'), { words: n }) : null;
+        });
+      },
       /* a lit unit's nights shown on the path to play again (in grade g, when given: from the sky), or tonight's again
          (null); nothing is added to the grade's steps. A unit of another grade than the one in play is shown in its
          grade, and the path comes back to the grade in play when it is put down (viewFrom); tonight's own unit, or a
-         unit not lit, is no unit to reopen: the path of the grade in play, as it is */
+         unit not lit, is no unit to reopen: the path of the grade in play, as it is. The unit a grown-up opened is that
+         path until null puts it away while it shows («Volver al camino»): from a lit unit, null leads back to it */
       view: function (n, g) {
         if (!guard()) return;
         wake();
         set(function (st) {
           var home = st.viewFrom || st.grade || ORDER[0];
           var out = { screen: 'Main', cur: null, game: null, walk: null, earned: null, from: null, view: null, viewFrom: null, opened: null };
+          if (!n && st.opened) out.held = null;
+          var big = 'held' in out ? null : heldOf(st);
+          if (big && (!n || (big.unit === n && big.grade === (g || st.grade)))) return Object.assign(out, onPath(st));
           var grade = home;
           if (n) {
             var at = g || st.grade || ORDER[0];
@@ -2548,13 +3078,16 @@
       },
       /* a unit of the grade on screen opened by a grown-up («Para grandes»: the one the class is on, say), lit or not:
          the path shows it with every one of its nights, and its big star, open in any order, and stays on it, night
-         after night, until all of it is done or it is put down (its card's «Volver al camino», or Back). What is
-         played there counts as always; the rest of the path waits where it was */
+         after night, the next time the app opens too (held), until all of it is done or its card's «Volver al camino»
+         puts it away. What is played there counts as always; the rest of the path waits where it was. Once all of it is
+         done the child's own path is one tap away, and is what the app opens on the next time: the unit after it is not
+         opened by itself (the class may not be there yet), and a child alone is never left without a night to play */
       openUnit: function (n) {
         if (!guard()) return;
         wake();
         set(function (st) {
-          var out = { screen: 'Main', cur: null, game: null, walk: null, earned: null, from: null, view: n, opened: true };
+          var big = C.sessions(st.grade || ORDER[0]).filter(function (s) { return s.unit === n && s.kind === 'check'; })[0];
+          var out = { screen: 'Main', cur: null, game: null, walk: null, earned: null, from: null, view: n, opened: true, held: (big && C.keptName(big)) || null };
           return C.viewOf(Object.assign({}, st, out), st.grade || ORDER[0]) ? out : null;
         });
       },

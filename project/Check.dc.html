@@ -492,7 +492,9 @@ const target = words[r] || C.word({ gn: '', es: '', pic: '' });
 /* the kind of question: a word (every unit's), or a text unit's rhyme or line (its payload: rh, ln) */
 const kind = target.kind === 'rhyme' || target.kind === 'line' ? target.kind : 'word';
 const rh = kind === 'rhyme' ? target.rhyme : null, ln = kind === 'line' ? target.line : null;
-const quiet = app.voice === false;
+/* the voice off, or a clip the question plays not to be heard since its voice file failed (tpCourse.lost) */
+const off = app.voice === false;
+const quiet = off || (!!C.lost && (ln ? [ln.key] : (rh ? [rh.cue].concat(rh.others) : []).concat([target]).map((w) => 'w:' + C.fold(w.gn))).some((k) => C.lost(app, k)));
 /* heard or read: a word as always (by ear heard; else Guarani at home reads, the others take turns, a word with no
    clip is read); a rhyme heard on every track (its four words have clips), its words written with the voice off; a
    line heard by a word's turns when it has a clip, else read, and read with the voice off */
@@ -580,7 +582,7 @@ return {
 size: C.chars(label).length > 25 ? 62 : 82,
 pic: o.pic, key: o.picKey, label, aria: 'Dibujo: ' + o.es + (word ? ', ' + o.gn : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
-anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && app.voice !== false ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
+anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && !quiet ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
 hint: hint && isT,
 opacity: st.right && !isT ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
@@ -703,10 +705,10 @@ ask: target.turn ? (read ? '¿Cómo queda?' : 'Escuchá: ¿cómo queda?') : read
 two: rh ? { gn: C.TEXT_UI.rhymeAsk.gn, es: C.TEXT_UI.rhymeAsk.es } : ln ? { gn: ln.ask.gn, es: ln.ask.es } : { gn: '', es: '' },
 options, listen,
 earAnim: help ? nudge(0) : 'none',
-/* with the voice off the speaker is crossed out, and the word written in his bubble, for a grown-up to say, until it is
-   answered (a tap writes it again) */
-wave: { on: wave, arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0, mute: app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
-listenAria: app.voice === false ? 'Voz apagada: mostrar la palabra escrita' : kind === 'rhyme' ? 'Escuchar la palabra y los dibujos' : kind === 'line' ? 'Escuchar la línea' : 'Escuchar la palabra',
+/* with the voice off (or its file failed) the speaker is crossed out, and the word written in his bubble, for a
+   grown-up to say, until it is answered (a tap writes it again) */
+wave: { on: wave, arcs: wave || quiet ? 0 : 1, bars: wave ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la palabra escrita' : kind === 'rhyme' ? 'Escuchar la palabra y los dibujos' : kind === 'line' ? 'Escuchar la línea' : 'Escuchar la palabra',
 talk,
 say,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: rh ? rh.cue.gn : target.gn },

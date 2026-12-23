@@ -155,7 +155,7 @@
      home, the grade's sky), are text in a list that scrolls by itself, so nothing is hidden by showing less of it at
      once: in a window too short for the whole drawing they fill its width instead, up to their own size (13 px text
      would be under 9 px on a small phone), and are as tall as the window (--list-h, at least LIST_H of the
-     drawing). */
+     drawing). So does the board that asks who plays, whose cards take the height there is. */
   var zoom = 1, last = null, list = false, large = false;
   /* The zoom in force as the page opens, read once the window's outer size is known: with a mouse (a phone has no such
      zoom), one of the browser's own steps (Chrome's and Edge's) by which the page's window, grown, is as wide as the
@@ -172,7 +172,7 @@
     }
     return 1;
   }
-  var LISTS = ['Grownups', 'Words', 'Grade', 'Home', 'Ready'], LIST_H = 420;
+  var LISTS = ['Grownups', 'Words', 'Grade', 'Home', 'Ready', 'Players'], LIST_H = 420;
   function phoneSideways() {
     var sc = window.screen || {};
     if (!media('(pointer: coarse)') || !(Math.min(sc.width || 0, sc.height || 0) < 600)) return false;
@@ -217,8 +217,13 @@
     putAway(turn, !(sideways && s < 0.5 && side >= 120));
     if (!turn.hidden) turn.style.width = Math.min(220, side - 32) + 'px';
   }
-  /* which screen shows (App says so): a list is fitted its own way */
-  function shows(name) { var is = LISTS.indexOf(name) >= 0; if (is !== list) { list = is; fit(); } }
+  /* which screen shows and how many stars there are (App says so): a list is fitted its own way, and from the first
+     star on the browser is asked to keep them (keepData, below) */
+  function shows(name, stars) {
+    var is = LISTS.indexOf(name) >= 0;
+    if (is !== list) { list = is; fit(); }
+    if (stars > 0) keepData();
+  }
   window.addEventListener('resize', fit);
   try { if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', fit); } catch (e) {}
   fit();
@@ -331,8 +336,9 @@
   /* Every board the app shows, asked for at once as soon as the runtime runs (App, its screens, and Mborevi'i, whom
      they show), rather than in three waves (App, then its screens, then him) one after another on a slow line.
      tests/test-boards.js checks that this is the list of boards App.dc.html imports, directly or through another. */
-  var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick',
-    'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check', 'Shine', 'Scene', 'Mborevi'];
+  var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words',
+    'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check',
+    'Shine', 'Scene', 'Mborevi'];
   /* the loading picture (Mborevi'i asleep on the moon), whose bar fills as the page's own files come in, one step each
      as it arrives (React's two, the runtime, the boards and the engine's scripts, not the voice files): on a slow line
      they come one after another, and the bar moves with them. Without a way to see the files arrive (an old browser),
@@ -566,8 +572,7 @@
   /* The site's files kept on the phone, so that the app opens without a connection: sw.js answers every request from
      the network, as before, and keeps a copy of each good answer, which it uses only when the network does not
      answer. It is asked for once the app has started, so that it never slows the start, and handed the files this
-     visit loaded before it was in charge, so that one visit is enough. Opened from the home screen, the browser is
-     also asked to keep the site's data (the progress, the copies) when the phone runs short of space. */
+     visit loaded before it was in charge, so that one visit is enough. */
   var handed = null, watching = false;
   function keepOffline() {
     try {
@@ -597,10 +602,22 @@
         hand();
         sw.addEventListener('controllerchange', hand);
       }).catch(function () {});
-      var home = media('(display-mode: standalone)') || navigator.standalone === true;
-      if (home && navigator.storage && navigator.storage.persist && navigator.storage.persisted) {
-        navigator.storage.persisted().then(function (yes) { if (!yes) return navigator.storage.persist(); }).catch(function () {});
-      }
+      if (media('(display-mode: standalone)') || navigator.standalone === true) keepData(true);
+    } catch (e) {}
+  }
+  /* The browser asked to keep the site's data (the progress, the copies) when the phone runs short of space: opened
+     from the home screen, whatever the browser, as the app starts; in a tab, once there is a star to lose, and only in
+     a browser made on Chromium, which answers by itself, from how much the site is used. Firefox would put a question
+     to the child in the middle of a night: there, and wherever the browser does not say what it is made on, nothing is
+     asked. Once a visit, so that after a «no» the next visit asks again. */
+  var askedToKeep = false;
+  function keepData(home) {
+    try {
+      var data = navigator.storage, made = (navigator.userAgentData || {}).brands || [];
+      if (askedToKeep || !data || !data.persist || !data.persisted) return;
+      if (!home && !made.some(function (b) { return b.brand === 'Chromium'; })) return;
+      askedToKeep = true;
+      data.persisted().then(function (yes) { if (!yes) return data.persist(); }).catch(function () {});
     } catch (e) {}
   }
 })();

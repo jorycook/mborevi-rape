@@ -226,11 +226,11 @@ open: (e) => { if (act) { e.preventDefault(); act.open(s.id, k); } }
 };
 });
 /* a phrase gets a smaller picture and type, so it fits on two lines in the same tile; a word with a voice is a
-   button that says it (none while the voice is off) */
+   button that says it (none while the voice is off, or its file has failed: tpCourse.lost) */
 const words = (s.data.words || []).map((w, i) => {
 const long = Array.from(C.norm(w.gn)).length > 11;
 const x = C.word(w);
-const can = app.voice !== false && C.voiced(x);
+const can = app.voice !== false && C.voiced(x) && !(C.lost && C.lost(app, 'w:' + C.fold(x.gn)));
 const playing = this.state.said && this.state.on === i;
 return Object.assign(x, {
 fs: long ? '13px' : '14px', ps: long ? 44 : 52,

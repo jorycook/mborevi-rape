@@ -383,20 +383,22 @@ say.size = C.chars(say.gn).length > 12 ? '20px' : '24px';
 const rightK = round.right ? 0 : 1;
 const help = s && !finished && st.helped === s.id + ':' + r ? st.help : 0;
 const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
+const now = st.fix ? word : round.said;
+/* the voice off, or the word he says not to be heard since its voice file failed (tpCourse.lost) */
+const off = app.voice === false, quiet = off || (!!C.lost && C.lost(app, 'w:' + C.fold(now.gn)));
 const answers = [
 { gn: 'Héẽ', es: 'Sí', aria: 'Héẽ, sí', size: '24px', icon: CHECK, bg: '#B8F0E0' },
 { gn: 'Nahániri', es: 'No', aria: 'Nahániri, no', size: '22px', icon: CROSS, bg: '#FFB98A' }
 ].map((a, k) => Object.assign(a, {
 anim: st.right && st.picked === k ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)'
 : !st.right && st.miss && k !== rightK ? 'tp-shake-' + (st.miss % 2 ? 'a' : 'b') + ' 420ms ease-out'
-: !st.right && help > (app.voice === false ? 0 : 1) ? nudge(k)
+: !st.right && help > (quiet ? 0 : 1) ? nudge(k)
 : !st.right && st.nudge && k === 0 ? 'tp-nudge 1.6s ease-in-out' : 'none',
 opacity: st.right && st.picked !== k ? 0.55 : 1,
 off: st.right ? 'true' : 'false',
 hint: !st.right && st.miss >= 2 && k === rightK,
 pick: () => this.answer(k)
 }));
-const now = st.fix ? word : round.said;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('yesno'); else act.go('Tonight'); };
@@ -411,9 +413,10 @@ anim: (finished ? k === n - 1 : k === r - 1) ? 'tp-dot 300ms cubic-bezier(.2,.8,
 dotsAria: 'Ronda ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 card: { pic: word.pic, es: word.es, anim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)' },
-/* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
-speaker: { anim: help ? nudge(0) : 'none', wave: !!(st.said && st.voiced), still: !(st.said && st.voiced), arcs: app.voice === false ? 0 : 1, mute: app.voice === false ? 1 : 0,
-aria: app.voice === false ? 'Voz apagada: mostrar otra vez la palabra escrita' : 'Escuchar otra vez' },
+/* with the voice off (or its file failed) the speaker is crossed out (a tap writes the word in his bubble, for a
+   grown-up to say) */
+speaker: { anim: help ? nudge(0) : 'none', wave: !!(st.said && st.voiced), still: !(st.said && st.voiced), arcs: quiet ? 0 : 1, mute: quiet ? 1 : 0,
+aria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar otra vez la palabra escrita' : 'Escuchar otra vez' },
 listen: () => this.speak(this.state.r),
 answers, say,
 bubble: { on: !finished && st.quiet && (st.said || (st.heard && !st.right)), text: now.gn },

@@ -2,7 +2,10 @@
 // biggest offenders. A clipped CTA or card shows up here even though the root hides its overflow.
 // Then the site in two phone windows smaller than the drawing (360×560: a 360×640 Android phone with Chrome's bars;
 // 390×664: an iPhone in Safari), where the whole screen is drawn smaller: for each screen, the scale, its smallest text
-// (in the drawing's px and on the screen) and the controls whose tap area is under 64 px of the drawing.
+// (in the drawing's px and on the screen) and the controls whose tap area is under 64 px of the drawing. At its end,
+// with several children on the phone: the animals asked for as one is added, six cards on the board that asks who
+// plays, the path with its chip, and the grown-ups' screen with a row for each and «Quitar» asking once more; each of
+// them again with its text 1.3 times larger, as a phone's own setting for it may have it.
 // On every board on its own and every screen visited, three more checks: no star of the sky on a line of text (a dot by
 // a letter reads as one more mark; the path and the sky of grades, whose Milky Way carries its dust under their labels
 // by design, are left out), no line Mborevi'i says covered by something drawn over it (his bubble), and nothing drawn
@@ -111,11 +114,28 @@ const SIZES = [[360, 560], [390, 664]];
 /* the screens visited in each window, through the App's own handlers (as a tap would), from 1.º grado with unit 1
    lit; 'Sky+units' is the sky with its sheet of units open («Jugar otra vez»), whose stars a child taps; a game is
    opened on its night (GAMES), as from tonight's list: the order game, and the games with a listen button under the
-   picture, each on a round whose word has a clip (the same game at every run) */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Sky', 'Sky+units', 'Tonight', 'Grownups', 'Words', 'Order', 'Meet', 'Letters', 'Build', 'Say', 'Story', 'Catch', 'Catch+off'];
+   picture, each on a round whose word has a clip (the same game at every run); '+unkept' is a screen where nothing can
+   be kept (the engine says so: tpCourse.cannotKeep), '+off' one with the voice off, the path's chip with both */
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Ready+unkept', 'Main', 'Main+unkept', 'Main+unkept+off', 'Sky', 'Sky+units', 'Tonight', 'Grownups', 'Words', 'Order', 'Meet', 'Letters', 'Build', 'Say', 'Story', 'Catch', 'Catch+off'];
 /* the catch game, where Mborevi'i's bubble stands over the line: on a night to read (the word written in it from the
    start), and by ear with the voice off (the word written in it, for a grown-up to say) */
 const GAMES = { Order: ['g1u08n3', 'order'], Meet: ['g1u06n1', 'meet'], Letters: ['g1u02n1', 'letters'], Build: ['g1u05n2', 'build'], Say: ['g1u06n3', 'say'], Story: ['g1u08n3', 'story'], Catch: ['g2u03n2', 'catch'], 'Catch+off': ['preu01n2', 'catch'] };
+/* …then with several children on the phone (tpCourse.PLAYERS): what each screen is called here, and the taps that lead
+   to it from the one before, as the app's own handlers (a) take them */
+const FAMILY = [
+  ['Players+whose', ["a.act.go('Grownups')", 'a.act.add()']],
+  ['Players+new', ["a.act.pick('jagua', true)"]],
+  ['Players', ["a.act.pick('mbarakaja', false)", "a.act.startGrade('g2')", ...['guyra', 'kururu', 'panambi', 'vaka'].flatMap((pic) => ["a.act.go('Grownups')", 'a.act.add()', `a.act.pick('${pic}', false)`]), "a.act.go('Players')"]],
+  ['Main+chip', ["a.act.play('jagua')"]],
+  ['Grownups+six', ["a.act.go('Grownups')", "document.querySelector('#frame button[aria-label^=\"Quitar el camino del gato\"]').click()"]]
+];
+/* all the text of the screen n times larger (each size read first, then set); 1: as it was */
+const LARGER = (n) => `(() => {
+  (window.__was || []).forEach(([e, size]) => { e.style.fontSize = size; });
+  const all = ${n} === 1 ? [] : [...document.querySelectorAll('#frame *')].filter((e) => !(e instanceof SVGElement));
+  window.__was = all.map((e) => [e, e.style.fontSize]);
+  all.map((e) => parseFloat(getComputedStyle(e).fontSize)).forEach((size, i) => { all[i].style.fontSize = size * ${n} + 'px'; });
+})()`;
 /* the boards whose sky is the Milky Way, its dust under their labels by design (and the canvas's cover) */
 const DUSTY = ['Main', 'Sky', 'Cielo'];
 const APP = `(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
@@ -1758,15 +1778,7 @@ let problems = 0;
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 5); st.home = 'g1'; C.store(st); });
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
       await p.evaluate(() => { window.__tpSalt = ''; });
-      for (const screen of SCREENS) {
-        /* the voice off for the screen that asks for it, on again after it */
-        const off = /\+off$/.test(screen);
-        if (off) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.save({ voice: false }); })()`);
-        if (GAMES[screen]) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.open(${JSON.stringify(GAMES[screen][0])}, ${JSON.stringify(GAMES[screen][1])}); })()`);
-        else await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.go(${JSON.stringify(screen.split('+')[0])}); })()`);
-        /* the catch game writes the word in the bubble once the round has opened (by ear, when it cannot play) */
-        await p.waitForTimeout(/^Catch/.test(screen) ? 1600 : 700);
-        if (screen === 'Sky+units') { await p.locator('#frame button[aria-label^="Jugar otra vez"]').first().click(); await p.waitForTimeout(500); }
+      const measured = async (screen) => {
         const m = await atRest(p, MEASURE);
         const stars = DUSTY.includes(screen.split('+')[0]) ? [] : await atRest(p, STARS);
         const covered = await atRest(p, COVERED);
@@ -1775,7 +1787,30 @@ let problems = 0;
         problems += m.small.length + stars.length + covered.length + spilt.length + broken.length;
         console.log(`${w}x${h} ${screen.padEnd(9)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
           (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
+      };
+      for (const screen of SCREENS) {
+        /* the voice off for the screen that asks for it, on again after it; and nothing kept, the same way */
+        const off = /\+off$/.test(screen), unkept = /\+unkept/.test(screen);
+        await p.evaluate((no) => { const C = window.tpCourse; if (no) { C.__can = C.cannotKeep; C.cannotKeep = () => true; } else if (C.__can) { C.cannotKeep = C.__can; delete C.__can; } }, unkept);
+        if (off) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.save({ voice: false }); })()`);
+        if (GAMES[screen]) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.open(${JSON.stringify(GAMES[screen][0])}, ${JSON.stringify(GAMES[screen][1])}); })()`);
+        else await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.go(${JSON.stringify(screen.split('+')[0])}); })()`);
+        /* the catch game writes the word in the bubble once the round has opened (by ear, when it cannot play) */
+        await p.waitForTimeout(/^Catch/.test(screen) ? 1600 : 700);
+        if (screen === 'Sky+units') { await p.locator('#frame button[aria-label^="Jugar otra vez"]').first().click(); await p.waitForTimeout(500); }
+        await measured(screen);
         if (off) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.save({ voice: true }); })()`);
+      }
+      for (const [screen, taps] of FAMILY) {
+        /* (two taps within a moment are one: act's own guard) */
+        for (const tap of taps) { await p.evaluate(`(() => { const a = ${APP}; ${tap}; })()`); await p.waitForTimeout(600); }
+        await measured(screen);
+        const at = await p.evaluate(`(() => { const s = ${APP}.state; return s.screen + (s.adding ? '+' + (s.adding.first ? 'new' : 'whose') : ''); })()`);
+        const kids = await p.evaluate(() => window.tpCourse.PLAYERS ? JSON.parse(localStorage.getItem('mborevi-rape-players') || '{"list":[]}').list.length : 0);
+        if (at !== (/^Players\+/.test(screen) ? screen : screen.split('+')[0]) || kids !== (/^Players\+/.test(screen) ? 0 : 6)) { problems++; console.log(`${w}x${h} ${screen}: not reached (${at}, ${kids} children)`); }
+        await p.evaluate(LARGER(1.3)); await p.waitForTimeout(100);
+        await measured(screen + ', 1.3 times larger');
+        await p.evaluate(LARGER(1));
       }
       await ctx.close();
     }

@@ -19,9 +19,9 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the «Voz apagada» chip: its keyboard focus ring goes round the pill, not round its 64 px tap area,
-   which reaches under «Para grandes» */
-a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz apagada: mant"]:focus-visible>div{outline:2px solid #FFF7EC;outline-offset:2px}
+/* the path's chip under «Para grandes» («Voz apagada»…): its keyboard focus ring goes round the pill, not round its
+   64 px tap area, which reaches under those words (a path from before this has no data-ring on it) */
+a[data-ring="chip"]:focus-visible,a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible>div:last-child,a[aria-label^="Voz apagada: mant"]:focus-visible>div:last-child{outline:2px solid #FFF7EC;outline-offset:2px}
 /* the title the focus moves to on a screen change: the keyboard's ring goes round the whole header the title is part of
    (data-ring), since round the title alone it would cross the lines right above and under it, in the ink of that header
    (pale on the night's screens, dark on the paper of the tales); while it shows, the header is lifted above what is
@@ -96,6 +96,7 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
 <sc-if value="{{ at.Grade }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Grade" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Home }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Home" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Ready }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Ready" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Players }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Players" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Main }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Main" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Tonight }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Tonight" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Sky }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Sky" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -123,26 +124,30 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
    two props: app (what tpCourse.view() reads from the memory) and act (its handlers: go, grade, track, view, open, won,
    finish, checked, walked, save), as Epu'ã's prototype does. From the Moon to the grade, the home language, the
    figure of the grade, then night after night: three games, and Mborevi'i walks the Milky Way to the next star. The
-   grown-ups' screen and its «Palabras para practicar» are here too. The boards that are only brand moments (the mascot
-   sheet, the component, the icon, the sky poster, the rules) are not played here.
+   grown-ups' screen and its «Palabras para practicar» are here too, and Players, which asks who plays on a phone that
+   several children share. The boards that are only brand moments (the mascot sheet, the component, the icon, the sky
+   poster, the rules) are not played here.
    When the screen changes, the focus moves to the new screen's heading (or the screen itself), so a keyboard or a
    screen reader starts there and is not left on a button that is gone.
    On the public site (window.__tpSite):
    - the progress is kept on the device as it is made (tpCourse.store, from every change the screens ask for) and comes
-     back at the next visit, on the path; what another copy of the app keeps meanwhile (another tab) is added in, and
-     «Empezar de cero» used in another copy starts this one over too;
+     back at the next visit, on the path (with several children, once one is chosen on Players); what another copy of
+     the app keeps meanwhile (another tab) is added in, and «Empezar de cero» used in another copy starts this one over
+     too, as a child taken away there gives way here to whoever plays next (keep, onKept);
    - the phone's Back does what the screen's own back or close button does (tpCourse.up; a game or the big star that
-     is over keeps its star), and on the path and the first screen it leaves the site; on a unit of the path reopened
-     to play again, it goes back to tonight's. The page keeps one history entry for each step back the screen has
-     (tpCourse.depth: Main 0, Tonight 1, a game 2…; a unit reopened on the path 1 more; the big star 2, so that Back on
-     its end stops on Shine, as its close button does), added by the tap that goes a step deeper: nothing is ever
-     added while Back is handled, because Chrome jumps over an entry a page adds without a tap, and the next Back
-     would leave the site;
+     is over keeps its star), and on the path, the first screen and Players it leaves the site; on a unit of the path
+     reopened to play again, it goes back to tonight's. The page keeps one history entry for each step back the screen
+     has (tpCourse.depth: Main 0, Tonight 1, a game 2…; a unit reopened on the path 1 more; the big star 2, so that Back
+     on its end stops on Shine, as its close button does), added by the tap that goes a step deeper: nothing is ever
+     added while Back is handled, because Chrome jumps over an entry a page adds without a tap, and the next Back would
+     leave the site;
    - each new screen starts at its top, so that a window too short for the whole screen shows its heading first;
    - the page is told which screen shows (__tpSite.shows): the grown-ups' two are lists, and fill a short window's width
-     (--list-h is then their height).
+     (--list-h is then their height); and how many stars there are, so that from the first one on it has a browser that
+     answers by itself asked to keep them;
+   - a grade's voice file that fails, or comes after all, has the open screen drawn again (tpCourse.lost).
    On the canvas none of this happens. */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check', 'Shine'];
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check', 'Shine'];
 /* how many steps back a state has before the path or the first screen (tpCourse.depth); the big star has one more, so
    that Back on its end lights it and stops on Shine (as its close button does), not on the path */
 function depthOf(st) { return window.tpCourse.depth(st); }
@@ -170,8 +175,14 @@ super(props);
 window.tpCourse.screens = SCREENS;
 this.state = window.tpCourse.restore() || window.tpCourse.fresh();
 /* each change is kept at once, before it is drawn: a screen that then fails to draw does not lose the star */
-this.act = window.tpCourse.handlers(() => this.state, (fn) => { this.setState(fn); window.tpCourse.store(this.state); });
+this.act = window.tpCourse.handlers(() => this.state, (fn) => { this.setState(fn); this.keep(); });
 this.screenRef = (el) => { if (el) this.screenEl = el; };
+}
+/* kept; when another copy of the app has taken this child away, or started them over, nothing is written (true), and
+   what is there now is shown in their place, without waiting to be told of it */
+keep() {
+const C = window.tpCourse, now = C.store(this.state) === true ? C.withKept(this.state) : null;
+if (now) this.setState(now);
 }
 /* the first screen is the one shown: from the first change on, the focus follows the screen */
 componentDidMount() {
@@ -195,18 +206,26 @@ this.sync();
 window.addEventListener('popstate', this.onPop);
 this.sync();
 }
+/* another copy of the app kept something: this child's record, another child's, or who the children are (an engine
+   from before them knows only its own key) */
 this.onKept = (e) => {
-if (e && e.key && e.key !== window.__tpSite.key) return;
-const more = window.tpCourse.withKept(this.state);
+const C = window.tpCourse, key = e && e.key;
+if (key && !(C.hears ? C.hears(key) : key === window.__tpSite.key)) return;
+const more = C.withKept(this.state);
 if (more) this.setState(more);
 };
 window.addEventListener('storage', this.onKept);
+/* a voice file that has failed, or that comes after all (tpSound.lost), changes what the open screen says of it */
+this.onLost = () => this.setState({});
+document.addEventListener('tplost', this.onLost);
 }
-/* the page fits the grown-ups' two lists its own way: they fill a short window's width */
-tell(name) { const site = window.__tpSite; if (site && typeof site.shows === 'function') site.shows(name); }
+/* the page fits the grown-ups' two lists its own way: they fill a short window's width; and the first star has it ask
+   for the progress to be kept (an older index.html takes the name alone) */
+tell(name) { const site = window.__tpSite; if (site && typeof site.shows === 'function') site.shows(name, window.tpCourse.stars(this.state)); }
 componentWillUnmount() {
 this.tell('');
 if (this.onKept) window.removeEventListener('storage', this.onKept);
+if (this.onLost) document.removeEventListener('tplost', this.onLost);
 if (!this.onPop) return;
 window.removeEventListener('popstate', this.onPop);
 /* the page is giving up this board (a screen failed to draw): the steps back it added go, so that Back is not
@@ -239,7 +258,7 @@ if (h && !h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
 try { to.focus({ preventScroll: true }); } catch (e) { try { to.focus(); } catch (e2) {} }
 }
 this.shown = now;
-window.tpCourse.store(this.state);
+this.keep();
 this.sync();
 }
 /* how the screen comes in: the first one fades up; then from the side the child is going (deeper from the right, back
@@ -254,8 +273,10 @@ this.enterDepth = depthOf(st);
 const ease = ' 260ms cubic-bezier(.2,.8,.2,1)';
 if (!from) this.enterAnim = 'tp-screen 220ms ease-out';
 else if (to === 'Shine' || (from === 'Main' && (to === 'Tonight' || to === 'Check'))) this.enterAnim = 'tp-enter-zoom' + ease;
-/* the last step of the setup goes on to the path: forward, though the path is the first screen of the history */
-else if (from === 'Ready' && to === 'Main') this.enterAnim = 'tp-enter-fwd' + ease;
+/* the last step of the setup, and a child chosen, go on to the path: forward, though the path is the first screen of
+   the history (and from the path back to who plays) */
+else if ((from === 'Ready' || from === 'Players') && to === 'Main') this.enterAnim = 'tp-enter-fwd' + ease;
+else if (from === 'Main' && to === 'Players') this.enterAnim = 'tp-enter-back' + ease;
 else if (this.enterDepth > deep) this.enterAnim = 'tp-enter-fwd' + ease;
 else if (this.enterDepth < deep) this.enterAnim = 'tp-enter-back' + ease;
 else this.enterAnim = 'tp-screen 220ms ease-out';
