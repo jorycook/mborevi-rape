@@ -281,7 +281,7 @@ function visits(site) {
   const START = site.url + 'index.html';
   /* (a page still waiting for its answer may not run anything: it is asked for four seconds at most) */
   const text = (p) => Promise.race([
-    p.evaluate(() => { const f = document.getElementById('frame'); return f ? f.innerText.replace(/\s+/g, ' ').slice(0, 120) : ''; }).catch((e) => 'no page: ' + e.message.split('\n')[0]),
+    p.evaluate(() => { const f = document.getElementById('frame'); return f ? f.innerText.replace(/\s+/g, ' ').slice(0, 400) : ''; }).catch((e) => 'no page: ' + e.message.split('\n')[0]),
     p.waitForTimeout(4000).then(() => 'no page: it runs nothing', () => 'no page: closed')
   ]);
   /* the worker in charge of the page, with a copy of every file the page loaded */
@@ -291,7 +291,8 @@ function visits(site) {
         if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
         const names = (await caches.keys()).filter((n) => n.indexOf('mborevi-rape-') === 0);
         if (!names.length) return false;
-        const have = new Set((await (await caches.open(names[0])).keys()).map((r) => r.url));
+        /* (a copy may be kept beside its address: sw.js, keep) */
+        const have = new Set((await (await caches.open(names[0])).keys()).map((r) => r.url.replace(/[?&]next$/, '')));
         const want = [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map((r) => r.name.split('#')[0]));
         return want.every((u) => have.has(u));
       }).catch(() => false);
@@ -305,7 +306,7 @@ function visits(site) {
     const p = await ctx.newPage();
     try { await p.goto(at || START, { waitUntil: 'load', timeout: 20000 }); } catch (e) { return { p, t: 'no page: ' + e.message.split('\n')[0] }; }
     let t = '';
-    for (let i = 0; i < 40 && !/NOCHE|Epáy|No se pudo/.test(t); i++) { await p.waitForTimeout(300); t = await text(p); }
+    for (let i = 0; i < 40 && !/NOCHE|Epáy|No se pudo|La voz de/.test(t); i++) { await p.waitForTimeout(300); t = await text(p); }
     return { p, t };
   };
   const offline = async (ctx, on) => { site.set({ down: on }); await ctx.setOffline(on); };
@@ -3248,14 +3249,43 @@ const copiesOf = (p) => p.evaluate(async () => {
   // begins to come, and the visit breaks off: first at the runtime's files, the next time at the boards and their
   // scripts (and today's worker, which the browser may ask for at any moment of a visit, does not come). The copies
   // were set aside before anything was asked for (index.html, at its top): the app opens without a connection after
-  // each. The first whole visit brings today's worker, which takes in what is missing, lets the copies set aside go and
-  // leaves its mark: from then on nothing is set aside
+  // each, also when the visit before that one was closed while it was setting them aside, and by the button of the page
+  // that could not open it. The first whole visit brings today's worker, which takes in what is missing, lets the
+  // copies set aside go and leaves its mark: from then on nothing is set aside
   if (want(66)) {
     const site = await pagesLike();
-    const { visit, offline, changed, firstVisit } = visits(site);
+    const { text, visit, offline, changed, firstVisit } = visits(site);
     const earlier = earlierWorker(), kept = copiesOf;
     try {
-      site.set({ files: { '/sw.js': earlier }, maxAge: 0 });
+      /* a visit closed while the copies were being set aside (in its page the sixth writing never ends), then one that
+         breaks off at the boards: that one has set aside the rest first */
+      {
+        const before = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/window\.__tpAside = \(function \(\) \{[\s\S]*?\n  \}\)\(\);/, 'window.__tpAside = null;');
+        site.set({ files: { '/sw.js': earlier, '/index.html': before }, maxAge: 0 });
+        const ctx = await b.newContext(phone), first = await firstVisit(ctx), had = (await kept(first.p))['mborevi-rape-1'] || [];
+        await first.p.close();
+        site.set({ files: {}, stamp: '\n', wait: 200, lose: /\/sw\.js$/ });
+        const p = await ctx.newPage();
+        await p.addInitScript(() => {
+          const put = Cache.prototype.put; let n = 0;
+          Cache.prototype.put = function (r, res) { return ++n > 5 ? new Promise(() => {}) : put.call(this, r, res); };
+        });
+        await p.goto(site.url + 'index.html', { waitUntil: 'commit' });
+        let half = {};
+        for (let i = 0; i < 40 && (half['mborevi-rape-0'] || []).length < 5; i++) { await p.waitForTimeout(100); half = await kept(p); }
+        await p.close();
+        site.set({ stamp: '\n\n', tear: /\/project\// });
+        const v = await visit(ctx), after = (await kept(v.p))['mborevi-rape-1'] || [], lost = had.filter((u) => !after.includes(u));
+        await v.p.close();
+        await offline(ctx, true);
+        const w = await visit(ctx);
+        check('a visit closed while the copies are being set aside, and one that breaks off after it: the app opens without a connection',
+          (half['mborevi-rape-0'] || []).length === 5 && lost.length >= 20 && /NOCHE 3 DE 3/.test(w.t), JSON.stringify([had.length, (half['mborevi-rape-0'] || []).length, lost.length]) + ' «' + w.t.slice(0, 80) + '»');
+        await offline(ctx, false);
+        await ctx.close();
+        site.set({ tear: null, wait: 0, lose: null });
+      }
+      site.set({ files: { '/sw.js': earlier }, stamp: '', maxAge: 0 });
       const ctx = await b.newContext(phone);
       const first = await firstVisit(ctx);
       const had = (await kept(first.p))['mborevi-rape-1'] || [];
@@ -3266,8 +3296,19 @@ const copiesOf = (p) => p.evaluate(async () => {
         site.set({ files: {}, stamp: '\n'.repeat(++n), tear, wait: 200, lose: /\/sw\.js$/ });
         const v = await visit(ctx), after = (await kept(v.p))['mborevi-rape-1'] || [];
         const lost = had.filter((u) => !after.includes(u));
-        await v.p.close();
         await offline(ctx, true);
+        if (n < 2) {
+          /* the page of that visit could not open the app: its button loads it again from the copies, with no
+             connection at all; and a minute goes by before it does so again */
+          const button = v.p.getByRole('button', { name: 'Probar de nuevo' });
+          const t0 = await text(v.p);
+          await button.click({ timeout: 5000 }).catch(() => {});
+          let t1 = '';
+          for (let i = 0; i < 40 && !/NOCHE|No hay conexión/.test(t1); i++) { await v.p.waitForTimeout(500); t1 = await text(v.p); }
+          for (let i = 0; i < 40 && !/NOCHE/.test(t1); i++) { await v.p.waitForTimeout(500); t1 = await text(v.p); }
+          check('in that visit «Probar de nuevo» opens the app without a connection: what broke off is put back as the page loads', /No se pudo abrir la app/.test(t0) && /NOCHE 3 DE 3/.test(t1), t0.slice(0, 60) + ' → ' + t1.slice(0, 80));
+        }
+        await v.p.close();
         const w = await visit(ctx);
         check('a visit after a deploy that breaks off at ' + what + ' (' + (n < 2 ? 'two or more' : 'twenty or more') + ' copies lost): the app opens without a connection',
           /NOCHE 3 DE 3/.test(w.t) && lost.length >= (n < 2 ? 2 : 20), lost.length + ' lost, «' + v.t.slice(0, 40) + '» | ' + w.t.slice(0, 80));
@@ -3674,53 +3715,78 @@ const copiesOf = (p) => p.evaluate(async () => {
     check('a grade picked shows its card whole above the big button, on short phones too, and a double tap picks one', !wrong.length, (wrong.length ? wrong : seen).join(' | '));
   }
 
-  // 77. the deploy of part 66 on a phone with little room left. The copies set aside take what there is, so that the
-  // earlier worker, which lets each file's copy go first, has none for the new one. Today's worker, once it comes,
-  // brings them along one at a time, as the room is made, and answers meanwhile from where they are: the app opens
-  // without a connection after that visit and after the next; and with room again a visit leaves nothing aside
+  // 77. the deploy of part 66 on a phone with little room left, the site's version before this one on it (its page sets
+  //     nothing aside, its worker lets each file's copy go first), on a disk, as a phone's (in a browser that keeps
+  //     everything in memory what is let go of makes no room while the page is open). First the start page's part:
+  //     today's worker does not come, and the app must open without a connection all the same (the copies set aside,
+  //     with a megabyte to spare, or none of them; there is room for less than that at 900 and 1600 KB). Then a
+  //     deploy a third of a megabyte bigger than the version before, with today's worker: the app opens after that
+  //     visit and after the next with whatever room, also with none at all, where a file has to go without a copy (the
+  //     voice, or a screen when the earlier worker filled the phone to its brim: tests/test-sw.js has the rule); with a
+  //     megabyte none has to; and with room again everything is there, and nothing is left aside
   if (want(77)) {
-    const site = await pagesLike();
-    const { START, visit, offline, changed, firstVisit } = visits(site);
-    const earlier = earlierWorker(), rows = [], wrong = [];
-    try {
-      for (const room of [300, 1000, 2000, 3000]) {
-        site.set({ files: { '/sw.js': earlier }, stamp: '', maxAge: 0 });
-        const ctx = await b.newContext(phone), first = await firstVisit(ctx);
+    const before = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/window\.__tpAside = \(function \(\) \{[\s\S]*?\n  \}\)\(\);/, 'window.__tpAside = null;');
+    const wrong = [], rows = [], MORE = 7500;
+    if (/ASIDE/.test(before)) wrong.push('the page of before still sets the copies aside');
+    const count = (k) => Object.keys(k).sort().map((n) => n.slice(-1) + ':' + k[n].length).join(' ');
+    /* the path (where the voice is not kept its note takes the place of «NOCHE 3 DE 3») */
+    const MUTE = /La voz de Preescolar todavía no/, opens = (t) => /(NOCHE 3 DE 3|La voz de Preescolar todavía no).*¡Vamos!/.test(t);
+    const one = async (room, whole) => {
+      const site = await pagesLike(), { START, visit, offline, changed, firstVisit } = visits(site);
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-room-'));
+      let ctx = null;
+      try {
+        site.set({ files: { '/sw.js': earlierWorker(), '/index.html': before }, stamp: '', maxAge: 0 });
+        ctx = await chromium.launchPersistentContext(dir, phone);
+        const first = await firstVisit(ctx), had = await copiesOf(first.p);
         const used = await first.p.evaluate(() => navigator.storage.estimate().then((e) => e.usage));
         await first.p.close();
         /* (the limit holds while the page that sets it is there) */
-        const keeper = await ctx.newCDPSession(await ctx.newPage());
+        const keep = await ctx.newPage(), keeper = await ctx.newCDPSession(keep);
         const limit = (kb) => keeper.send('Storage.overrideQuotaForOrigin', Object.assign({ origin: new URL(START).origin }, kb === null ? {} : { quotaSize: used + kb * 1024 }));
         await limit(room);
-        site.set({ files: {}, stamp: '\n' });
-        const row = [room + ' KB'], count = (k) => Object.keys(k).sort().map((n) => n.slice(-1) + ':' + k[n].length).join(' ');
-        /* a visit with a connection, until the copies have stayed as they are for two seconds under today's worker */
+        /* (and it is felt: a file bigger than the room is refused) */
+        await keep.goto(site.url + 'tests/bigstar.json');
+        const felt = await keep.evaluate((n) => caches.open('room').then((c) => c.put('room', new Response(new ArrayBuffer(n)))).then(() => 'written', (e) => e.name).then((r) => caches.delete('room').then(() => r)), (room + 200) * 1024);
+        if (felt !== 'QuotaExceededError') wrong.push(room + ' KB: a bigger file is ' + felt);
+        await keep.goto('about:blank');
+        site.set({ files: {}, stamp: '\n'.repeat(whole ? MORE : 1), lose: whole ? null : /\/sw\.js$/ });
+        const row = [room + ' KB' + (whole ? '' : ', the earlier worker still') + ': ' + count(had)];
+        /* a visit with a connection, until the copies have stayed as they are for two seconds */
         const online = async () => {
           const v = await visit(ctx);
-          await changed(v.p);
+          if (whole) await changed(v.p); else await v.p.waitForTimeout(1500);
           let last = '', same = 0, k = {};
           for (let i = 0; i < 60 && same < 4; i++) { await v.p.waitForTimeout(500); k = await copiesOf(v.p); const now = count(k); same = now === last ? same + 1 : 0; last = now; }
           await v.p.close();
           return { t: v.t, k };
         };
-        for (const nth of ['first', 'second']) {
+        for (const nth of whole ? ['first', 'second'] : ['first']) {
           const v = await online();
           await offline(ctx, true);
           const w = await visit(ctx);
           await w.p.close();
           await offline(ctx, false);
-          row.push(count(v.k) + (/NOCHE 3 DE 3/.test(w.t) ? ' opens' : ' «' + w.t.slice(0, 40) + '»'));
-          if (!/NOCHE 3 DE 3/.test(v.t) || !/NOCHE 3 DE 3/.test(w.t)) wrong.push(room + ' KB, after the ' + nth + ' visit');
+          row.push(count(v.k) + (opens(w.t) ? MUTE.test(w.t) ? ' opens without its voice' : ' opens' : ' «' + w.t.slice(0, 80) + '»'));
+          if (!opens(v.t) || !opens(w.t)) wrong.push(row[0] + ', after the ' + nth + ' visit');
+          if (whole && room > 300 && MUTE.test(w.t)) wrong.push(row[0] + ': the voice has gone');
         }
-        await limit(null);
-        const z = await online();
-        row.push(count(z.k));
-        if (Object.keys(z.k).join() !== 'mborevi-rape-1' || !z.k['mborevi-rape-1'].includes('/sw-2')) wrong.push(room + ' KB, with room again: ' + count(z.k));
+        if (whole) {
+          await limit(null);
+          const z = await online(), all = z.k['mborevi-rape-1'] || [], none = had['mborevi-rape-1'].filter((u) => !all.includes(u));
+          row.push(count(z.k));
+          if (Object.keys(z.k).join() !== 'mborevi-rape-1' || !all.includes('/sw-2') || none.length) wrong.push(row[0] + ', with room again: ' + count(z.k) + ', without ' + none.join(' '));
+        }
         rows.push(row.join(', '));
-        await ctx.close();
+      } catch (e) { wrong.push(room + ' KB: ' + e.message.split('\n')[0]); } finally {
+        if (ctx) await ctx.close();
+        await site.close();
+        fs.rmSync(dir, { recursive: true, force: true });
       }
-      check('a deploy on a phone with little room left: the app opens without a connection after the first visit and the next, and with room again nothing is left aside', !wrong.length, wrong.concat(rows).join(' | '));
-    } finally { await site.close(); }
+    };
+    const cases = [[100, false], [900, false], [1600, false], [2600, false], [0, true], [300, true], [1000, true], [3000, true]];
+    await Promise.all([0, 1, 2].map(async () => { while (cases.length) await one(...cases.shift()); }));
+    check('a deploy on a phone with little room left, or none: the app opens without a connection after the first visit and the next, and with room again everything is there and nothing is left aside', !wrong.length && rows.length === 8, wrong.concat(rows).join(' | '));
   }
 
   // 78. a finger that goes on tapping, with real touches: each right card of a big star tapped five times, 300 ms
@@ -3772,6 +3838,28 @@ const copiesOf = (p) => p.evaluate(async () => {
     check('…a right card tapped once counts, though a second finger goes on tapping a corner of the screen', two.over && two.first === 5 && two.seen === '1, 2, 3, 4, 5', JSON.stringify(two));
     check('…and a palm laid on two cards at once chooses neither', palm.over && palm.first === 5 && palm.seen === '1, 2, 3, 4, 5', JSON.stringify(palm));
     check('…and a wrong card tapped once the question has been there a while counts as a first try', slow.over && slow.first === 0 && slow.seen === '1, 2, 3, 4, 5', JSON.stringify(slow));
+    await ctx.close();
+  }
+
+  // 82. a new version of sw.js gets its turn only once the worker before it has nothing to do, and the browser may look
+  // again only half a minute later: while it waits the page tells it, each second, to ask for its turn, and nothing
+  // before or after (a stand-in plays the browser's part)
+  if (want(82)) {
+    const ctx = await b.newContext(routed); const p = await ctx.newPage();
+    await p.addInitScript(() => {
+      const told = window.__told = [], reg = window.__reg = { waiting: null };
+      window.__next = { postMessage: (m) => told.push(JSON.stringify(m)) };
+      Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { controller: null, register: () => Promise.resolve(reg), addEventListener() {} } });
+    });
+    await p.goto(SITE, { waitUntil: 'networkidle' });
+    const told = async (waits, ms) => {
+      await p.evaluate((waits) => { window.__told.length = 0; window.__reg.waiting = waits ? window.__next : null; }, waits);
+      await p.waitForTimeout(ms);
+      return p.evaluate(() => window.__told.slice());
+    };
+    const before = await told(false, 2500), during = await told(true, 3500), after = await told(false, 2500);
+    check('while a new version of sw.js waits, the page tells it each second to ask for its turn, and nothing before or after',
+      !before.length && during.length >= 2 && during.length <= 5 && during.every((m) => m === '{"turn":1}') && !after.length, [before, during, after].map((l) => l.join(' ') || 'nothing').join(' | '));
     await ctx.close();
   }
 

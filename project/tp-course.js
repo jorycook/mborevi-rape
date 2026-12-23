@@ -2590,12 +2590,12 @@
   };
   /* The pictures' file can be from before the lessons: a phone's copy of the site answers a dropped request with the
      file it kept (sw.js). For that visit a word, or a line of a talk, drawn since then with a picture of its own goes
-     back to the one it had (HAD; C.CONTRAST: the thing alone, for what is asked leave for), and a line with none goes
+     back to the one it had (window.__tpHad, in tp-grades.js; C.CONTRAST: the thing alone, for what is asked leave for,
+     beside lessons from before that list), and a line with none goes
      without; a unit with a word left with no picture shows as being written, as it does beside an engine that cannot
      play it (tp-grades.js): a card with nothing on it could only be guessed. Asked once, as the app starts. */
-  var HAD = { 'tereguahẽ': 'óga', 'poteĩ-ary': 'n6', "mbo'esyry-1": "mbo'ehao", "neko'ẽ": "ko'ẽ", "ndeka'aru": "ka'aru", 'tandepyhare': 'pyhare' };
   C.fitPics = function () {
-    var P = window.__tpPics;
+    var P = window.__tpPics, HAD = window.__tpHad || {};
     if (!P) return;
     var had = function (key) { return P[key] ? key : P[HAD[key]] ? HAD[key] : P[C.CONTRAST[key]] ? C.CONTRAST[key] : ''; };
     ORDER.forEach(function (g) {

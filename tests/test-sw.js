@@ -1,13 +1,22 @@
 /* The service worker (sw.js: the site's files kept on the phone) run in Node beside a network, a cache and a clock of
    the test's own:
-   - with a connection every file comes from the network, whatever is kept, and its copy is kept: one per file, whatever
-     its ?v=, the start page's under both of its addresses;
+   - with a connection every file comes from the network, whatever is kept (and also when the phone's Cache Storage
+     answers nothing), and its copy is kept: one per file, whatever its ?v=, the start page's under both of its
+     addresses; a file that has not changed is not written again;
    - with none, or a request dropped, the copy answers, marked; a file with no copy fails as without the worker;
    - on a line that is up and answers nothing the copy answers after six seconds, the next files at once for a minute,
      and the first answer of the network ends that; a file with no copy goes on waiting, a big one that comes slowly is
      not cut, and an answer that comes late is kept for the next visit;
    - whatever breaks a visit off (a full phone, a browser closed after any step of the writing, an answer that ends in
-     the middle), every file keeps a copy: the app still opens without a connection;
+     the middle), every file keeps a copy, two pages open at once too: the app still opens without a connection. (The
+     cache here lets go of the copy at an address before it writes another there, as Chromium's does);
+   - on a phone too full for every file a grade's voice gives way to the files the app opens with, and to nothing else:
+     not to another voice, not when the line broke, nor where nothing at all can be written, unless the app would not
+     start as it is; and the files are written one at a time, so that none counts on the room another is taking;
+   - the page (index.html, at its top), while the worker in charge is from before this one, sets the copies aside before
+     it asks for anything: closed after any step of that, the next visit puts things right, and then, whatever that
+     worker loses, every file has a copy; on a full phone none is lost for it, and a spare megabyte is never left there;
+   - a new version asks for its turn as it is installed, and again each time the page says so;
    - what is not a file of the site's own is left alone, and the copies kept under an earlier name come along, on a
      phone with room for one file more, a full one (which answers meanwhile from where they are) or in a browser closed
      halfway too; then the worker's mark is there, and not before (while it is not, the page sets the copies aside:
@@ -28,10 +37,12 @@ const address = (r) => (typeof r === 'string' ? new URL(r, SITE).href : r.url).s
 const bare = (u) => u.split('?')[0];
 
 /* a phone: its caches (kept between visits), and how the next writes go: full (or with room for so many letters a file
-   only), with room for so many letters in all, or killed after so many steps */
+   only), with room for so many letters in all (asked as a write begins, so that several at once each count on all of
+   it), frozen (almost out of space: it keeps what it has and writes nothing, whatever is let go of), or killed after so
+   many steps; and how many were made */
 const phone = () => {
   const store = {};
-  const P = { store, full: false, room: Infinity, steps: Infinity, killed: false };
+  const P = { store, full: false, room: Infinity, frozen: false, steps: Infinity, killed: false, writes: 0, meanwhile: null };
   P.used = () => Object.values(store).flat().reduce((n, x) => n + x.text.length, 0);
   const step = async () => { await null; if (P.killed) return new Promise(() => {}); if (P.steps-- <= 0) { P.killed = true; return new Promise(() => {}); } };
   const cache = (name) => {
@@ -41,32 +52,40 @@ const phone = () => {
       async match(r, o) { await null; const x = find(r, o)[0]; return x ? new Response(x.text, { status: 200, headers: x.headers }) : undefined; },
       async keys(r, o) { await null; return (r === undefined ? list().slice() : find(r, o)).map((x) => ({ url: x.url })); },
       async put(r, res) {
-        const text = await res.text();
+        const text = await res.text(), none = P.frozen || P.full === true || (P.full && text.length > P.full) || P.used() + text.length > P.room;
+        const url = address(r);
+        if (P.meanwhile) P.meanwhile(name, url);
         await step();
-        if (P.full === true || (P.full && text.length > P.full) || P.used() + text.length > P.room) throw new Error('QuotaExceededError');
-        const url = address(r), x = { url, text, headers: { 'content-type': 'text/plain' } }, at = list().findIndex((y) => y.url === url);
-        if (at >= 0) list()[at] = x; else list().push(x);
+        if (none) throw new Error('QuotaExceededError');
+        P.writes++;
+        if (list().some((y) => y.url === url)) { store[name] = list().filter((y) => y.url !== url); await step(); }
+        list().push({ url, text, headers: Object.fromEntries(res.headers) });
       },
       async delete(r, o) { await step(); const gone = find(r, o); store[name] = list().filter((x) => !gone.includes(x)); return gone.length > 0; }
     };
   };
-  P.caches = { open: async (n) => { await null; if (!store[n]) store[n] = []; return cache(n); }, keys: async () => Object.keys(store), delete: async (n) => { await step(); const had = n in store; delete store[n]; return had; } };
-  /* what is kept: each file's address (without the site's) and its text */
-  P.kept = () => Object.fromEntries(Object.values(store).flat().filter((x) => x.url !== SITE + MARK).map((x) => [x.url.slice(SITE.length), x.text]).sort());
+  P.caches = {
+    match: async (r, o) => { for (const n of Object.keys(store)) { const hit = await cache(n).match(r, o); if (hit) return hit; } return undefined; },
+    has: async (n) => { await null; return n in store; },
+    open: async (n) => { await null; if (!store[n]) store[n] = []; return cache(n); }, keys: async () => Object.keys(store), delete: async (n) => { await step(); const had = n in store; delete store[n]; return had; } };
+  /* what is kept: each file's address (without the site's, nor the «next» of a copy beside it) and its text; and how
+     many copies there are in all */
+  P.kept = () => Object.fromEntries(Object.values(store).flat().filter((x) => x.url !== SITE + MARK).map((x) => [x.url.slice(SITE.length).replace(/[?&]next$/, ''), x.text]).sort());
+  P.count = () => Object.values(store).flat().filter((x) => x.url !== SITE + MARK).length;
   P.marked = () => (store['mborevi-rape-1'] || []).some((x) => x.url === SITE + MARK);
   return P;
 };
 /* the worker on a phone, on a network: net(address) is an answer, or a promise of one */
 const worker = (P, net) => {
   const on = {}, clock = { now: 1e12, queue: [] };
-  const self = { addEventListener: (t, f) => { on[t] = f; }, skipWaiting() {}, clients: { claim: async () => {} }, registration: { scope: SITE } };
+  const self = { addEventListener: (t, f) => { on[t] = f; }, skipWaiting() { W.turns++; }, clients: { claim: async () => {} }, registration: { scope: SITE } };
   const asked = [];
   vm.runInNewContext(SRC, { self, caches: P.caches, Headers, Response, Request, URL, Promise, console,
     fetch: (r) => { asked.push(address(r)); return Promise.resolve().then(() => net(address(r))); },
     Date: { now: () => clock.now },
     setTimeout: (f, ms) => { const t = { f, at: clock.now + ms }; clock.queue.push(t); return t; },
     clearTimeout: (t) => { clock.queue = clock.queue.filter((x) => x !== t); } });
-  const W = { asked, P, waits: [] };
+  const W = { asked, P, waits: [], turns: 0 };
   /* a request: what it was answered with, once it is (text, whether it is marked as the copy), and when */
   W.ask = (url, o) => {
     const got = { at: null, text: null, mark: false, error: null, left: false }, t0 = clock.now;
@@ -81,7 +100,18 @@ const worker = (P, net) => {
   W.fire = async (type, more) => { const waits = []; on[type](Object.assign({ waitUntil: (p) => waits.push(p) }, more || {})); await settle(); await Promise.race([Promise.all(waits), settle()]); };
   return W;
 };
-const answer = (text, o) => { const r = new Response(text, { status: (o && o.status) || 200 }); Object.defineProperty(r, 'type', { value: 'basic' }); Object.defineProperty(r, 'redirected', { value: !!(o && o.redirected) }); return r; };
+/* an answer of the site: with its ETag and its length, as GitHub Pages gives them (o.bare: without); and how many of
+   them the worker has read to their end, to keep them */
+let read = 0;
+const answer = (text, o) => {
+  const bare = typeof text !== 'string' || (o && o.bare);
+  const r = new Response(text, { status: (o && o.status) || 200, headers: bare ? {} : { etag: 'W/"' + text + '"', 'content-length': String(text.length) } });
+  Object.defineProperty(r, 'type', { value: 'basic' });
+  Object.defineProperty(r, 'redirected', { value: !!(o && o.redirected) });
+  const clone = r.clone.bind(r);
+  r.clone = () => { const c = clone(), whole = c.arrayBuffer.bind(c); c.arrayBuffer = () => { read++; return whole(); }; return c; };
+  return r;
+};
 const down = () => { throw new TypeError('Failed to fetch'); };
 const never = () => new Promise(() => {});
 const FILES = ['', 'index.html', 'runtime/dc.js', 'project/tp-course.js?v=1', 'project/tp-sound-g1.js'];
@@ -207,6 +237,124 @@ const ALL = FILES.map(bare).sort();
     await W.pass(10);
     same('an answer that ends in the middle leaves the copy each file had', [names(P), Object.values(P.kept()).every((t) => / one$/.test(t))], [ALL, true]);
   }
+  /* an ordinary day: nothing new on the site, then something new day after day (the addresses the same) */
+  {
+    const text = (u, v) => (bare(u).slice(SITE.length).replace(/^(index\.html)?$/, 'start')) + ' ' + v;
+    const day = async (P, v, o) => { const W = worker(P, (u) => answer(text(u, v), o)); P.writes = 0; FILES.forEach((f) => W.ask(f, f === '' ? { mode: 'navigate' } : null)); await W.pass(10); return [P.writes, P.count(), Object.values(P.kept()).every((t) => t.endsWith(' ' + v))]; };
+    const P = await visited('one'), n = P.count();
+    read = 0;
+    same('with nothing new on the site a visit writes nothing', await day(P, 'one'), [0, n, true]);
+    same('…nor reads what has not changed', read, 0);
+    const rows = []; for (const v of ['two', 'three', 'three', 'four']) rows.push(await day(P, v));
+    same('each day that brings something new writes each file once and leaves one copy of it', rows, [[n, n, true], [n, n, true], [0, n, true], [n, n, true]]);
+    /* (the start page, asked for under both of its addresses, twice) */
+    same('where the site does not say what a file is, it is written each time', await day(P, 'four', { bare: true }), [n + 2, n, true]);
+    /* the browser closed after each step of such a day, and of the one after it, with two pages open at once */
+    for (const pages of [1, 2]) for (let steps = 0, on = true; on && steps < 400; steps++) {
+      const Q = await visited('one'); await day(Q, 'two'); Q.steps = steps;
+      const W = worker(Q, (u) => answer(text(u, W.asked.length > FILES.length ? 'four' : 'three')));
+      for (let i = 0; i < pages; i++) FILES.forEach((f) => W.ask(f, f === '' ? { mode: 'navigate' } : null));
+      await W.pass(10);
+      on = Q.killed;
+      if (on) kills++;
+      same((pages > 1 ? 'two pages open at once, ' : '') + 'closed after ' + steps + ' steps of an ordinary day, every file has a copy', names(Q), ALL);
+      if (!on) same('and in the end one', [Q.count(), Object.values(Q.kept()).every((t) => / (three|four)$/.test(t))], [n, true]);
+      Q.killed = false; Q.steps = Infinity;
+      if (on) same('which the next day finds, and leaves one', await day(Q, 'five'), [n, n, true]);
+    }
+  }
+  /* a file under both of its addresses (closed before the older copy had gone), on a phone with no room to spare: the
+     new version takes the place of the one, and then the other goes */
+  {
+    const P = await visited('one'), l = P.store['mborevi-rape-1'], c = l.find((x) => /tp-course/.test(x.url));
+    l.push(Object.assign({}, c, { url: c.url + '&next', text: 'project/tp-course.js two', headers: { etag: 'two' } }));
+    P.room = P.used();
+    const W = worker(P, () => answer('project/tp-course.js six')), n = P.count();
+    W.ask('project/tp-course.js?v=1'); await W.pass(10);
+    same('a file under both of its addresses has one copy after the next visit, the new one', [P.count(), P.kept()['project/tp-course.js?v=1']], [n - 1, 'project/tp-course.js six']);
+  }
+  /* a phone with no room for every file: a file with no copy (its answer comes, and finds no room), and a grade's
+     voices */
+  {
+    const VOICES = ['project/tp-sound-pre.js', 'project/tp-sound-g1.js', 'project/tp-sound-g2.js'], big = { 'project/tp-sound-pre.js': 60, 'project/tp-sound-g1.js': 90, 'project/tp-sound-g2.js': 120 };
+    const text = (u) => (bare(u).slice(SITE.length).replace(/^(index\.html)?$/, 'start') + ' ').padEnd(big[bare(u).slice(SITE.length)] || 50, 'x');
+    const full = async (lost, room) => {
+      const P = phone(), W = worker(P, (u) => answer(text(u)));
+      await W.fire('activate');
+      FILES.concat(VOICES).forEach((f) => W.ask(f));
+      await W.pass(10);
+      P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => !lost.some((f) => bare(x.url) === SITE + f));
+      P.room = P.used() + room;
+      return P;
+    };
+    const keeps = (P) => [VOICES.filter((f) => names(P).includes(f)).map((f) => /-(\w+)\.js/.exec(f)[1]).join(), P.marked()];
+    const come = async (P, files, net) => { const W = worker(P, net || ((u) => answer(text(u)))); await W.fire('message', { data: { keep: files } }); await W.pass(10); return files.filter((f) => names(P).includes(f)); };
+    const APP = ['runtime/dc.js', 'project/tp-course.js'];
+    let P = await full(APP, 10);
+    same('a file with no copy takes the place of the biggest voice kept, and the next one what that leaves', [await come(P, APP), keeps(P)], [APP, ['pre,g1', true]]);
+    P = await full(APP, 0);
+    const four = APP.concat('project/new.js', 'project/new2.js');
+    same('…and then the next voice, when that was not enough', [await come(P, four), keeps(P)], [four, ['pre', true]]);
+    P = await full(['project/tp-sound-g1.js'], 10);
+    same('a voice takes nobody\'s place', [await come(P, ['project/tp-sound-g1.js']), keeps(P)], [[], ['pre,g2', true]]);
+    /* a new version of the app's files: each is written beside the one it had, in a voice's room; the voice comes back
+       at the next visit there is room at */
+    P = await full([], 10);
+    const OWN = FILES.filter((f) => !VOICES.includes(f)), newer = (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'y'));
+    const old = () => Object.entries(P.kept()).filter(([u, t]) => !VOICES.includes(u) && !t.endsWith('y')).map(([u]) => u);
+    let W = worker(P, newer); OWN.forEach((f) => W.ask(f)); await W.pass(10);
+    same('the app\'s files are all of one version', [old(), P.count(), keeps(P)], [[], OWN.length + 2, ['pre,g1', true]]);
+    W = worker(P, newer); OWN.concat(VOICES).forEach((f) => W.ask(f)); await W.pass(10);
+    same('…and the voice comes back with room', [old(), P.count(), keeps(P)], [[], OWN.length + 3, ['pre,g1,g2', true]]);
+    P = await full(APP, 10);
+    same('a line that is down is no lack of room', [await come(P, APP, down), keeps(P)], [[], ['pre,g1,g2', true]]);
+    P = await full(APP, 10);
+    let sent = 0;
+    const broken = (u) => answer(new ReadableStream({ pull(c) { if (!sent++) { c.enqueue(new TextEncoder().encode('half')); return; } c.error(new TypeError('network error')); } }));
+    same('nor is an answer that ends in the middle', [await come(P, [APP[0]], broken), keeps(P)], [[], ['pre,g1,g2', true]]);
+    /* a phone where nothing at all is written: almost out of space, where letting go helps nothing, or filled to its
+       brim by several writes at once, where it does (the one cannot be told from the other) */
+    P = await full([], 10); P.frozen = true;
+    let was = JSON.stringify(P.kept());
+    W = worker(P, newer); FILES.concat(VOICES, 'project/New.dc.html').forEach((f) => W.ask(f)); await W.pass(10);
+    same('a phone where nothing is written keeps every copy it had when the site has something new, its voices too', JSON.stringify(P.kept()), was);
+    for (const lost of [['project/Map.dc.html'], ['runtime/fonts/a.woff2']]) {
+      P = await full(lost, -5); was = JSON.stringify(P.kept());
+      same('…and for want of ' + lost + ' too', [await come(P, lost), JSON.stringify(P.kept())], [[], was]);
+    }
+    for (const lost of [['project/tp-course.js'], ['runtime/dc.js'], ['', 'index.html'], ['runtime/vendor/react.production.min.js'], ['project/App.dc.html'], ['project/Map.dc.html', 'project/tp-sky.js']]) {
+      P = await full(lost, -5);
+      same('but a file the app does not start without takes a voice\'s place: ' + lost, [(await come(P, lost), await come(P, lost)), keeps(P)], [lost, ['pre,g1', true]]);
+    }
+    P = await full(['index.html'], -5); was = JSON.stringify(P.kept());
+    same('(not the start page kept under its other address)', [await come(P, ['index.html']), JSON.stringify(P.kept())], [[], was]);
+    P = await full(['runtime/dc.js'], -5); P.store['mborevi-rape-0'] = [{ url: SITE + 'runtime/dc.js', text: 'older', headers: {} }];
+    same('(nor one kept under an earlier name)', [await come(P, ['runtime/dc.js']), keeps(P), Object.keys(P.store)], [['runtime/dc.js'], ['pre,g1,g2', true], ['mborevi-rape-1', 'mborevi-rape-0']]);
+    P = await full(APP, 10); P.frozen = true;
+    same('on a phone almost out of space that costs its voices, no use to an app that does not start', [await come(P, APP), keeps(P), names(P).length], [[], ['', true], FILES.length - 3]);
+    P.frozen = false; P.room = Infinity;
+    same('…and with room again it gets what it lacks', [await come(P, APP.concat(VOICES)), keeps(P)], [APP.concat(VOICES), ['pre,g1,g2', true]]);
+    /* a first visit there is no room for: the files handed over come all at once, in this order or the other */
+    for (const turned of [false, true]) for (let less = 5; less < 200; less += 15) {
+      P = phone(); W = worker(P, (u) => answer(text(u)));
+      await W.fire('activate');
+      const list = FILES.concat(VOICES, 'project/Map.dc.html', 'project/App.dc.html').filter((f, i, l) => l.indexOf(f) === i), sum = list.reduce((n, f) => n + text(SITE + f).length, 0);
+      if (turned) list.reverse();
+      P.room = sum - less;
+      await W.fire('message', { data: { keep: list } }); await W.pass(10);
+      const none = list.filter((f) => !names(P).includes(bare(f)) && !VOICES.includes(f));
+      if (none.length || !P.marked() || P.used() > P.room || (less < 60 && keeps(P)[0].split(',').length < 2)) bad('a first visit with room for ' + less + ' letters less than it has' + (turned ? ', turned' : '') + ': without ' + JSON.stringify(none) + ', voices ' + keeps(P)[0] + ', ' + (P.room - P.used()) + ' left');
+      checks++;
+    }
+  }
+  /* a Cache Storage that answers nothing (no browser seen doing it): with a connection the site opens all the same */
+  {
+    const P = await visited('one');
+    P.caches = Object.assign({}, P.caches, { open: never });
+    const W = worker(P, () => answer('two')), got = FILES.map((f) => W.ask(f, f === '' ? { mode: 'navigate' } : null));
+    await W.pass(10);
+    same('when the phone\'s Cache Storage answers nothing, the network does', got.map((g) => [g.text, g.at]), FILES.map(() => ['two', 0]));
+  }
   /* the same file asked for twice at once, under two ?v= */
   {
     const P = await visited('one'), W = worker(P, (u) => answer(u.split('v=')[1]));
@@ -214,6 +362,121 @@ const ALL = FILES.map(bare).sort();
     await W.pass(10);
     const l = Object.keys(P.kept()).filter((u) => /tp-course/.test(u));
     checks++; if (!l.length || l.includes('project/tp-course.js?v=1')) bad('two requests for one file at once leave ' + JSON.stringify(l));
+  }
+  /* the page setting the copies aside, in the charge of a worker from before this one */
+  {
+    const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    const script = /\n  (window\.__tpAside = \(function \(\) \{[\s\S]*?\n  \}\)\(\);)\n/.exec(page)[1];
+    const HELD = ['runtime/vendor/react.production.min.js', 'runtime/vendor/react-dom.production.min.js', 'runtime/dc.js'];
+    const SITE_FILES = ['', 'index.html'].concat(HELD, 'project/App.dc.html', 'project/tp-course.js', 'project/tp-pics.js', 'project/tp-sound-g1.js');
+    /* a phone with these copies, which that worker left (no mark) */
+    const before = () => {
+      const P = phone();
+      P.store['mborevi-rape-1'] = SITE_FILES.map((f) => ({ url: SITE + f, text: f + ' one'.padEnd(60, '.'), headers: { etag: 'one' } }));
+      return P;
+    };
+    /* a visit of the page: until that is done, or the browser is closed (P.steps) */
+    const visit = async (P) => {
+      const window = { caches: P.caches, Promise };
+      vm.runInNewContext(script, { window, caches: P.caches, URL, Response, ArrayBuffer, Promise, setTimeout: () => 0,
+        navigator: { serviceWorker: { controller: {} } }, location: { href: SITE + 'index.html' } });
+      let done = false;
+      window.__tpAside.then(() => { done = true; });
+      for (let i = 0; i < 6; i++) await settle();
+      return done;
+    };
+    /* what that worker does with an answer: the file's copy goes, and, where it comes whole, the new one is written */
+    const loses = (P, files) => { P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => !files.some((f) => bare(x.url) === SITE + f)); };
+    const everywhere = (P) => [...new Set(Object.values(P.store).flat().map((x) => bare(x.url).slice(SITE.length)))].filter((f) => f !== 'sw-room').sort();
+    const rooms = (P) => Object.values(P.store).flat().filter((x) => /sw-room/.test(x.url)).map((x) => x.text.length);
+    const all = SITE_FILES.slice().sort();
+    let P = before();
+    same('the page sets every copy aside', [await visit(P), P.store['mborevi-rape-0'].map((x) => x.url.slice(SITE.length)).sort(), rooms(P)], [true, all, []]);
+    loses(P, SITE_FILES);
+    same('…and puts back what has gone since', [await visit(P), P.store['mborevi-rape-1'].map((x) => x.url.slice(SITE.length)).sort()], [true, all]);
+    /* a file that came after that is set aside at the next visit */
+    P.store['mborevi-rape-1'].push({ url: SITE + 'project/Map.dc.html', text: 'Map', headers: {} });
+    await visit(P); loses(P, SITE_FILES.concat('project/Map.dc.html'));
+    same('…and sets aside what has come since', everywhere(P), all.concat('project/Map.dc.html').sort());
+    P = before(); P.store['mborevi-rape-1'].push({ url: SITE + MARK, text: '', headers: {} });
+    same('nothing is set aside once this worker is in charge', [await visit(P), Object.keys(P.store)], [true, ['mborevi-rape-1']]);
+    /* closed after each step; the next visit goes on from there, and the worker of before loses everything it asks
+       for */
+    let shut = 0;
+    for (let steps = 0, on = true; on && steps < 200; steps++) {
+      const Q = before(); Q.steps = steps;
+      await visit(Q);
+      on = Q.killed; Q.killed = false; Q.steps = Infinity;
+      if (!on) break;
+      shut++;
+      same('the page closed after ' + steps + ' steps of setting the copies aside: every file has a copy', everywhere(Q), all);
+      const ended = await visit(Q);
+      loses(Q, SITE_FILES);
+      same('…and after the next visit, whatever that worker loses', [ended, everywhere(Q), rooms(Q)], [true, all, []]);
+    }
+    if (shut < SITE_FILES.length) bad('only ' + shut + ' steps of setting the copies aside were tried');
+    kills += shut;
+    /* little room: none is set aside unless a megabyte is left for what is new, and no copy is lost for it, closed
+       after any step or not; and where nothing at all can be written, nothing is tried */
+    const used = before().used();
+    for (const room of [0, 100, used + 500, used + (1 << 20) - 1]) for (let steps = 0, on = true; on && steps < 200; steps++) {
+      const Q = before(); Q.room = used + room; Q.steps = steps;
+      await visit(Q);
+      on = Q.killed; Q.killed = false; Q.steps = Infinity;
+      if (on) await visit(Q);
+      const lost = all.filter((f) => !everywhere(Q).includes(f));
+      if (lost.length || rooms(Q).length || Q.store['mborevi-rape-0']) { bad('with room for ' + room + ' letters more, closed after ' + steps + ' steps: lost ' + JSON.stringify(lost) + ', left there ' + JSON.stringify(rooms(Q)) + ', set aside ' + (Q.store['mborevi-rape-0'] || []).length); break; }
+      checks++;
+    }
+    P = before(); P.frozen = true;
+    same('on a phone where nothing can be written nothing is tried', [await visit(P), Object.keys(P.store), P.writes], [true, ['mborevi-rape-1'], 0]);
+    /* closed in two visits running, whatever the step */
+    for (let i = 0, one = true; one && i < 200; i++) for (let j = 0, two = true; two && j < 200; j++) {
+      const Q = before(); Q.steps = i; await visit(Q); one = Q.killed;
+      Q.killed = false; Q.steps = j; await visit(Q); two = Q.killed;
+      Q.killed = false; Q.steps = Infinity; await visit(Q);
+      loses(Q, SITE_FILES);
+      const lost = all.filter((f) => !everywhere(Q).includes(f));
+      if (lost.length || rooms(Q).length) bad('closed after ' + i + ' steps, and the next visit after ' + j + ': lost ' + JSON.stringify(lost) + ', left there ' + JSON.stringify(rooms(Q)));
+      checks++;
+    }
+    /* set aside whole while there was room; now there is none for more */
+    P = before(); await visit(P); P.room = P.used(); await visit(P); loses(P, SITE_FILES);
+    same('what was set aside whole stays when the phone fills up', everywhere(P), all);
+    /* a file bigger than that spare megabyte (a grade's voice) that there is no room for, though there is for all the
+       others and for the megabyte: then none is */
+    const big = '3'.repeat((1 << 20) + 5000);
+    P = before(); P.store['mborevi-rape-1'].push({ url: SITE + 'project/tp-sound-g3.js', text: big, headers: {} });
+    P.room = P.used() + big.length;
+    same('all are set aside or none, a voice bigger than the spare megabyte too', [await visit(P), Object.keys(P.store)], [true, ['mborevi-rape-1']]);
+    /* the earlier worker at work meanwhile: as this page writes, at whatever moment, with room and without, it lets go
+       of a file the browser itself asked for (a script of the page's head: this page has its text in hand), or of
+       another that is set aside by then: that one stays there */
+    let held = 0;
+    for (const file of ['runtime/dc.js', 'project/App.dc.html']) for (const room of [Infinity, 0, 100, 2000]) for (let k = 0, on = true; on && k < 60; k++) {
+      const Q = before(); let n = 0, there = file === 'runtime/dc.js';
+      Q.room = Q.used() + room;
+      Q.meanwhile = () => { if (n++ !== k) return; there = there || (Q.store['mborevi-rape-0'] || []).some((x) => x.url === SITE + file); loses(Q, [file]); };
+      await visit(Q);
+      on = n > k; Q.meanwhile = null;
+      if (there) held++;
+      if (there && !everywhere(Q).includes(file)) bad(file + ', let go of by the earlier worker as the page makes its write number ' + (k + 1) + ', with room for ' + room + ': no copy left');
+      checks++;
+    }
+    if (held < 30) bad('only ' + held + ' moments of the earlier worker at work were tried');
+    /* half of them set aside when the phone filled up: they cannot save the app, and go; but those that worker lost
+       meanwhile stay, for there is no other copy */
+    for (const lost of [[], ['runtime/dc.js']]) {
+      P = before(); P.steps = 6; await visit(P); P.steps = Infinity; P.killed = false; P.frozen = true;
+      const some = (P.store['mborevi-rape-0'] || []).map((x) => x.url.slice(SITE.length));
+      loses(P, lost);
+      await visit(P);
+      same('half of them set aside, a phone that filled up meanwhile, and lost since: ' + lost, [some.includes('runtime/dc.js') && some.length < all.length, everywhere(P), !!P.store['mborevi-rape-0']], [true, all, lost.length > 0]);
+    }
+    /* and this worker, once in charge, brings along what is missing and lets the rest go, that megabyte too */
+    P = before(); await visit(P); loses(P, SITE_FILES.slice(3)); P.store['mborevi-rape-0'].push({ url: SITE + 'sw-room', text: '0'.repeat(1 << 20), headers: {} });
+    await worker(P, down).fire('activate');
+    same('this worker then has them all, and nothing is left aside', [Object.keys(P.store), everywhere(P).filter((f) => f !== MARK), rooms(P), P.marked()], [['mborevi-rape-1'], all, [], true]);
   }
   /* what the worker leaves alone, the list the page hands over, and an earlier name's copies */
   {
@@ -229,8 +492,18 @@ const ALL = FILES.map(bare).sort();
     await V.fire('activate');
     same('the copies kept under an earlier name come along, and that name goes', [Object.keys(Q.store).sort(), Q.store['mborevi-rape-1'].length, Q.marked()], [['another', 'mborevi-rape-1'], P.store['mborevi-rape-1'].length, true]);
   }
+  /* a new version takes its turn (the browser gives it only once the worker before has nothing to do) */
+  {
+    const P = await visited('one'), had = P.kept(), W = worker(P, () => answer('two'));
+    await W.fire('install');
+    const first = W.turns;
+    await W.fire('message', { data: { turn: 1 } });
+    await W.pass(10);
+    same('a new version asks for its turn as it is installed, and again as the page says so, which changes nothing else', [first, W.turns, W.asked, P.kept()], [1, 2, [], had]);
+  }
   /* copies set aside under an earlier name (index.html does, in the charge of a worker from before this one): what this
-     name has stays as it is, whatever its ?v=, what it lacks comes along */
+     name has stays as it is, whatever its ?v=, what it lacks comes along; what index.html wrote there to see whether
+     there is room to spare goes */
   const aside = async () => {
     const P = await visited('one');
     P.store['mborevi-rape-0'] = P.store['mborevi-rape-1'];
@@ -242,20 +515,38 @@ const ALL = FILES.map(bare).sort();
   {
     const P = await aside();
     same('a worker that has not been in charge has left no mark', P.marked(), false);
+    P.store['mborevi-rape-0'] = P.store['mborevi-rape-0'].concat([{ url: SITE + 'sw-room', text: '0'.repeat(99), headers: {} }]);
+    P.store['mborevi-rape-1'].push({ url: SITE + 'sw-room', text: '', headers: {} });
     await worker(P, down).fire('activate');
-    same('what was set aside comes along, what is new stays, and the mark is there', now(P), WHOLE);
-    /* room for the longest of them, not for two: they come one at a time */
-    const R = await aside(), longest = Math.max(...R.store['mborevi-rape-0'].map((x) => x.text.length));
-    R.room = R.used() + longest;
+    same('what was set aside comes along, what is new stays, the mark is there, and nothing written to try the room', now(P), WHOLE);
+    /* filled past its brim, so that not even the mark can be written at first */
+    const O = await aside(); O.room = O.used() - 1;
+    await worker(O, down).fire('activate');
+    same('on a phone filled to its brim too, once what is there twice has gone', now(O), WHOLE);
+    /* a file that comes from the network while the copies come along: at whatever moment, the new one stays */
+    const late = [];
+    for (let k = 0; k < 60; k++) {
+      const O = await aside(), V = worker(O, () => answer('three'));
+      const going = V.fire('activate');
+      for (let i = 0; i < k; i++) await null;
+      V.ask('project/tp-sound-g1.js');
+      await going; await V.pass(10);
+      if (O.kept()['project/tp-sound-g1.js'] !== 'three' || O.count() !== WHOLE[1].length) late.push(k);
+    }
+    same('a file that comes while the copies come along stays the new one', late, []);
+    /* room for the longest of them, not for two, once what is there twice has gone: they come one at a time */
+    const R = await aside(), mine = R.store['mborevi-rape-1'].map((x) => bare(x.url)), rest = R.store['mborevi-rape-0'].filter((x) => !mine.includes(bare(x.url)));
+    R.room = R.store['mborevi-rape-1'].concat(rest).reduce((n, x) => n + x.text.length, 0) + Math.max(...rest.map((x) => x.text.length));
     await worker(R, down).fire('activate');
     same('on a phone with room for one file more, all that was set aside comes along', now(R), WHOLE);
-    /* no room at all, not even once what this name has is let go of there: the rest stays, no mark, and without a
-       connection each file is answered from where it is; the next visit of the page, with room again, does it */
+    /* no room at all, not even once what this name has is let go of there: the rest stays, and without a connection
+       each file is answered from where it is; the next visit of the page, with room again, does it (the mark is
+       there: this worker is in charge, the page need not set anything aside) */
     const Q = await aside(), W = worker(Q, down);
     Q.full = 1;
     await W.fire('activate');
-    same('on a full phone what could not come along stays where it was, and there is no mark', [Object.keys(Q.store).sort(), (Q.store['mborevi-rape-0'] || []).map((x) => x.url.slice(SITE.length)).sort(), Q.marked()],
-      [['mborevi-rape-0', 'mborevi-rape-1'], ['', 'index.html', 'project/tp-sound-g1.js'], false]);
+    same('on a full phone what could not come along stays where it was', [Object.keys(Q.store).sort(), (Q.store['mborevi-rape-0'] || []).map((x) => x.url.slice(SITE.length)).sort(), Q.marked()],
+      [['mborevi-rape-0', 'mborevi-rape-1'], ['', 'index.html', 'project/tp-sound-g1.js'], true]);
     const got = ['', 'index.html?a=1', 'runtime/dc.js', 'project/tp-course.js?v=3', 'project/tp-sound-g1.js?v=2'].map((f, i) => W.ask(f, i < 2 ? { mode: 'navigate' } : null));
     await W.pass(10);
     same('and without a connection the app opens, each file from the name that has it', got.map((g) => [g.text, g.mark]),
@@ -264,6 +555,13 @@ const ALL = FILES.map(bare).sort();
     await W.fire('message', { data: { keep: ['runtime/dc.js'] } });
     await W.pass(10);
     same('and comes along at the next visit', now(Q), WHOLE);
+    /* a voice the page hands over (no other gives way to it) that there is no room for until what is there twice has
+       gone */
+    const N = await visited('one'); N.store['mborevi-rape-0'] = N.store['mborevi-rape-1'].slice(); N.room = N.used();
+    const V = worker(N, () => answer('voice'));
+    await V.fire('message', { data: { keep: ['project/tp-sound-g2.js'] } });
+    await V.pass(10);
+    same('the files handed over are kept with the room that makes', [N.kept()['project/tp-sound-g2.js'], N.kept()['project/tp-sound-g1.js'], Object.keys(N.store)], ['voice', 'project/tp-sound-g1.js one', ['mborevi-rape-1']]);
   }
   let moves = 0;
   for (let steps = 0; steps < 40; steps++) {
@@ -271,7 +569,7 @@ const ALL = FILES.map(bare).sort();
     await worker(P, down).fire('activate');
     if (!P.killed) break;
     moves++;
-    same('closed after ' + steps + ' steps of the copies coming along, every file has a copy', names(P), ALL);
+    same('closed after ' + steps + ' steps of the copies coming along, every file has a copy, and once it has begun the mark is there', [names(P), P.marked() || steps < 2], [ALL, true]);
     P.killed = false; P.steps = Infinity;
     const W = worker(P, down);
     await W.fire('message', { data: { keep: ['runtime/dc.js'] } });

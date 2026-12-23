@@ -79,6 +79,14 @@ window.__tpRenamed = {
   'pre:Maitei / Pyhare porã': 'pre:Maitei / Tandepyhare porãite'
 };
 
+/* The picture a word had before one of its own was drawn ('': a line of a talk that had none). A phone can have kept
+   the pictures' file from before these lessons (sw.js), and then the word goes back to it (tpCourse.fitPics). */
+window.__tpHad = {
+  'ikatu-ike': 'okẽ', 'ikatu-guapy': 'apyka', 'ikatu-hecha': 'resa', 'ikatu-nembosarai': 'pelota', 'ikatu-haiha': 'haiha',
+  'tereguahẽ': 'óga', 'poteĩ-ary': 'n6', "mbo'esyry-1": "mbo'ehao", "neko'ẽ": "ko'ẽ", "ndeka'aru": "ka'aru",
+  'tandepyhare': 'pyhare', 'ary': ''
+};
+
 (function () {
   /* a word: gn as written, es as said in Spanish, the picture, its syllables (for armar la palabra), and on a night
      that asks how a word is written («¿Cuál está bien escrita?»), the wrong spelling set beside it. A night's say
@@ -557,10 +565,20 @@ window.__tpRenamed = {
     var lists = Array.isArray(games) ? [games] : Object.keys(games || {}).map(function (t) { return games[t]; });
     return lists.some(function (l) { return (l || []).some(function (k) { return !C.GAMES[k]; }); });
   };
+  var had = window.__tpHad;
+  var asBefore = function (nt) {
+    (nt.words || []).forEach(function (w) { var k = w.pic || w.gn; if (had[k]) w.pic = had[k]; });
+    (nt.say || []).forEach(function (p) { if (p.pic in had) p.pic = had[p.pic]; });
+  };
   Object.keys(window.__tpGrades).forEach(function (g) {
     var units = window.__tpGrades[g].units || [];
     units.forEach(function (u, i) {
       if ((u.nights || []).some(function (nt) { return unknown(nt.games) || (nt.text && typeof C.textOf !== 'function') || (nt.tale && typeof C.taleOf !== 'function'); })) units[i] = soon(u.n, u.gn, u.es);
+      else if (!C.fitPics) (u.nights || []).forEach(asBefore);
     });
   });
+  /* The pictures beside an older engine may be from before these lessons too. This engine finds the one a word had
+     (window.__tpHad); the last one before it looks among the things asked leave for alone, so it is told there; those
+     before that look for none, so the word has it from the start (asBefore) */
+  if (C.fitPics && !C.shows) Object.keys(had).forEach(function (k) { if (!C.CONTRAST[k]) C.CONTRAST[k] = had[k]; });
 })();

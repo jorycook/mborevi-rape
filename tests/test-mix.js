@@ -13,7 +13,10 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    - this version beside main's pictures (ed00032's project/tp-pics.js): a word drawn since then with a picture of its
      own has the one it had, and a unit with a word that has none shows as being written (tpCourse.fitPics), so that no
      night deals a card with nothing on it;
-   - the same four with the version just before 3.º grado (4a58ba0: BEFORE), which plays unit 6, and with the one just
+   - main's engine and pictures together beside this version's boards and lessons: the two biggest files, the last to
+     come on a slow line. A word drawn since then has the picture it had (window.__tpHad, tp-grades.js) here too, and
+     its unit can be played;
+   - the same five with the version just before 3.º grado (4a58ba0: BEFORE), which plays unit 6, and with the one just
      before 3.º grado's unit 2 (25adc67: LAST), which plays its unit 1 and shows unit 2, whose nights have tales, as
      being written: the mixes a phone meets on the day each is put on the site;
    - this version as it is.
@@ -37,7 +40,8 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    process of its own, and the boards drawn in the modes that reach that check, played through where the check sits
    further in (the big star's questions, the rhyme game's rounds), with what each check falls back to checked against
    this version's whole engine in the same window. Every other name main's engine lacks that a board reads is read
-   only where one of those opened the way (BEHIND); with the history, a name a board reads that is neither fails. */
+   only where one of those opened the way (BEHIND), or by the lessons alone, to tell apart the engines before this one,
+   each of them tried here itself (TELLS); with the history, a name a board reads that is none of these fails. */
 const fs = require('fs');
 const vm = require('vm');
 const { execFileSync, spawn } = require('child_process');
@@ -52,6 +56,7 @@ const MIXES = { this: { what: 'this version', files: THIS, unit6: true, g3: true
   MIXES[name + '-engine'] = { what: whose + ' engine (' + rev + ') beside these boards and lessons', files: [['tp-sound.js'], ['tp-course.js', rev], ['tp-grades.js'], ['tp-pics.js'], ['tp-sky.js']], unit6, g3, tales: false };
   MIXES[name + '-lessons-first'] = { what: whose + ' engine (' + rev + '), the lessons run before it', files: [['tp-sound.js'], ['tp-grades.js'], ['tp-course.js', rev], ['tp-pics.js'], ['tp-sky.js']], unit6: true, g3: true, tales: true };
   MIXES[name + '-pictures'] = { what: 'this version beside ' + whose + ' pictures (' + rev + ')', files: [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js'], ['tp-pics.js', rev], ['tp-sky.js']], unit6, g3, tales: false };
+  MIXES[name + '-engine-pictures'] = { what: whose + ' engine and pictures (' + rev + ') beside these boards and lessons', files: [['tp-sound.js'], ['tp-course.js', rev], ['tp-grades.js'], ['tp-pics.js', rev], ['tp-sky.js']], unit6, g3, tales: false };
   MIXES[name + '-lessons'] = { what: 'this engine beside ' + whose + ' lessons (' + rev + ')', files: [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js', rev], ['tp-pics.js'], ['tp-sky.js']], unit6, g3, tales: false };
 });
 /* The names the boards (and the lessons) feature-detect, each deleted from this version's engine in turn: where each
@@ -366,6 +371,9 @@ SYNTH.forEach((x) => {
 });
 /* the names main's engine lacks that the boards read only where a name in SYNTH opened the way, and which one */
 const BEHIND = { textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf', missedFirst: 'missedOf', missedWords: 'missedOf', RECALL: 'recallWords' };
+/* the names by which the lessons tell apart the engines before this one (the pictures a word had, __tpHad): both ways
+   are taken by those engines themselves, beside their own pictures and these */
+const TELLS = ['fitPics', 'shows'];
 const RESULT = { score: 5, of: 5, stars: 3 };
 const source = (f, rev) => (rev ? execFileSync('git', ['show', rev + ':project/' + f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }) : fs.readFileSync('project/' + f, 'utf8'));
 
@@ -375,8 +383,8 @@ if (!process.env.TP_MIX) {
   [MAIN, BEFORE, LAST].forEach((rev) => { try { execFileSync('git', ['cat-file', '-e', rev + ':project/tp-course.js'], { stdio: 'ignore' }); } catch (e) { history = false; } });
   if (!history) console.log('(the git history is not here: the mixes with ' + [MAIN, BEFORE, LAST].join(', ') + ' are skipped)');
   const problems = [];
-  /* every name a board or the lessons read that main's engine lacks: one the boards feature-detect (SYNTH) or one read
-     only behind such a name (BEHIND) */
+  /* every name a board or the lessons read that main's engine lacks: one the boards feature-detect (SYNTH), one read
+     only behind such a name (BEHIND) or one that tells the engines apart (TELLS) */
   if (history) {
     const engine = (src) => {
       const ctx = { console, setTimeout() {}, clearTimeout() {}, document: { addEventListener() {} }, navigator: {} };
@@ -388,7 +396,7 @@ if (!process.env.TP_MIX) {
     };
     const old = engine(source('tp-course.js', MAIN)), now = engine(source('tp-course.js'));
     const lacks = Object.keys(now).filter((k) => !(k in old));
-    const known = new Set(SYNTH.map((x) => x.drop).concat(Object.keys(BEHIND)));
+    const known = new Set(SYNTH.map((x) => x.drop).concat(Object.keys(BEHIND), TELLS));
     const read = {};
     fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).concat(['tp-grades.js']).forEach((f) => {
       for (const m of fs.readFileSync('project/' + f, 'utf8').matchAll(/(?:\bC|tpCourse)\s*\.\s*([A-Za-z_$][\w$]*)/g)) if (lacks.indexOf(m[1]) >= 0) (read[m[1]] = read[m[1]] || new Set()).add(f);
@@ -397,8 +405,8 @@ if (!process.env.TP_MIX) {
     const games = Object.keys(now.GAMES).filter((k) => !old.GAMES[k]);
     if (games.join() !== GAMES_NEW.join()) problems.push('the games main\'s engine lacks are ' + games.join(', ') + ', not ' + GAMES_NEW.join(', ') + ' (GAMES_NEW)');
     const behind = Object.keys(read).filter((k) => BEHIND[k]).sort();
-    console.log(lacks.length + ' names this engine has and main\'s lacks, ' + Object.keys(read).length + ' read by the boards: ' + Object.keys(read).filter((k) => !BEHIND[k]).sort().join(', ') +
-      ' with a check of their own; ' + behind.map((k) => k + ' (behind ' + BEHIND[k] + ')').join(', ') + '; and the games ' + games.join(', '));
+    console.log(lacks.length + ' names this engine has and main\'s lacks, ' + Object.keys(read).length + ' read by the boards: ' + Object.keys(read).filter((k) => !BEHIND[k] && !TELLS.includes(k)).sort().join(', ') +
+      ' with a check of their own; ' + TELLS.join(', ') + ' to tell the engines apart; ' + behind.map((k) => k + ' (behind ' + BEHIND[k] + ')').join(', ') + '; and the games ' + games.join(', '));
   }
   /* The App of another version: every night that can be played, on every track, played through as that App opens it */
   {

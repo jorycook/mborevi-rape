@@ -8,7 +8,8 @@
      lights; also when another copy of the app wrote meanwhile, and this one took what is kept in between. A game played
      again lands nothing, and after the first of two stories told in one visit the star is still new.
    - The app drawn again with the card up (its voice file failed) writes back nothing it had from before the card: the
-     order the words were asked in stays the new one.
+     order the words were asked in stays the new one. On a phone that was full meanwhile, all it could not keep is kept
+     then, once there is room: that order too.
    - The words from before have no star, and keep none; and a card that was up says nothing about the next game.
    - The card stays while the finger that brought it goes on tapping where it was, and in its own first moment: its
      button is there, and the star would be gone before anybody saw it. A finger that has rested, or one that taps
@@ -122,6 +123,23 @@ check('stars landed, he walked and big stars lit', lands > 200 && walks > 60 && 
   a.act.won(); other(a); a.act.won();
   a.do('finish', 'make');
   check('two stories in one visit: the star lands', a.st.earned && a.st.earned.kind === 'make', a.st.earned);
+}
+/* a full phone: a night played, and the first game of the next one to its card, with nothing kept; once there is room
+   the app, drawn again, keeps it all */
+{
+  const two = NIGHTS.filter((x) => x.grade === 'g1').slice(3, 5), a = app(two[0], 'L2'), was = JSON.stringify(rec().asked), set = localStorage.setItem;
+  localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+  games(two[0], 'L2').forEach((g) => { a.do('open', two[0].id); a.do('open', two[0].id, g); a.act.won(); a.do('finish', g); });
+  a.st.warmed = two[1].id;
+  a.do('open', two[1].id); a.do('open', two[1].id, 'meet');
+  a.act.won();
+  const asked = JSON.stringify(a.st.asked);
+  check('on a full phone the words asked are remembered, not kept', asked !== was && JSON.stringify(rec().asked) === was, [was, asked]);
+  localStorage.setItem = set;
+  C.store(a.st);
+  check('…and kept in their new order once there is room, though a card had come meanwhile', JSON.stringify(rec().asked) === asked, rec().asked);
+  a.do('finish', 'meet');
+  check('…and that card\'s star as it is left', mine(two[1], 'done').meet === 1 && games(two[0], 'L2').every((g) => mine(two[0], 'done')[g]), [mine(two[0], 'done'), mine(two[1], 'done')]);
 }
 /* the words from before: no star; and a card that was up says nothing about the next game */
 {

@@ -431,7 +431,9 @@ What the site adds to the boards:
     internet» when a request did not come through, «Probá de nuevo en un rato» when the fault is the app's own (a file
     the site answers with an error, a mistake in the code). «Probar de nuevo» loads the page again; without a
     connection, where a reload would land on the browser's own error page, it waits for the connection and then tries
-    again in place (once, also when the slow note's button and the failure's were both tapped).
+    again in place (once, also when the slow note's button and the failure's were both tapped). (On a phone that has
+    copies of the site it loads the page again from those first, once a minute at most: what a visit that broke off took
+    away is put back as the page loads.)
   - On a phone that has opened the app before, a screen no answer brings (one a deploy has added, on a visit cut before
     it came) stops nothing else. Its place says «Esta pantalla todavía no llegó a este aparato», with «Probar de nuevo»
     and «Volver»; it is asked for again now and then and when the connection is back, and once it comes it opens in that
@@ -491,6 +493,17 @@ in play. `sw.js`, a service worker, does it:
   visit may run the earlier version once; what comes late is kept for the next one. A page that cannot be reached gets
   its copy; the start page (`./`, which the icon opens, or `index.html`) is kept under both addresses at once, so either
   opens the same version as the rest.
+- **A file's copy never goes before the next one is there.** A browser asked to write over a copy lets go of it first
+  (Chromium does), so a phone switched off at that moment would have none, and the app would not open without a
+  connection. So a file that has not changed (the site's `ETag` for it is the same) is not written at all, as on most
+  days; a new one is read to its end, written beside the copy the phone has (its address with `next` in the query), and
+  only then does the older one go. They are written one at a time, so that each counts on the room there really is.
+- **On a phone with no room for every file the voices give way.** Where one of the app's own files has no room, the
+  biggest voice kept is let go of, then the next, until it is written: the app opens without a grade's voice (its words
+  are then written), and the voice comes back at the next visit there is room at. On a phone almost out of space a
+  browser lets a site keep what it has and write nothing more, whatever is let go of; there everything stays as it is,
+  the version before with its voices, unless one of the files the app starts with has no copy at all, for then a voice
+  is no use.
 - An answer from a copy says so (`X-Mborevi-Copy: 1`), and the page asks the network again, 0.8 s later and then 2 s
   after that, before it takes one (`runtime/dc.js` for the boards and their scripts, `index.html` for the runtime):
   after a deploy, a request dropped on a weak line would otherwise run the earlier version's file beside the new ones.
@@ -506,20 +519,24 @@ in play. `sw.js`, a service worker, does it:
   does not put that one in the new one's place for good. A picking board that stayed older cannot play the words from
   before that open a night: the night then opens on its first game. An App board that stayed older has no board that
   asks who plays either: the first child plays, for that visit. And beside a pictures' file that stayed older than the
-  lessons (`tpCourse.fitPics`), a word drawn since then with a picture of its own has the one it had, and a unit with a
-  word that has none shows as being written for that visit, never as a card with nothing on it (`tests/test-mix.js`).
+  lessons (`tpCourse.fitPics`), a word drawn since then with a picture of its own has the one it had (the lessons say
+  which, `window.__tpHad`, and put it there themselves when the engine too is one that would not look), and a unit with
+  a word that has none shows as being written for that visit, never as a card with nothing on it (`tests/test-mix.js`).
   `tools/render/mix-check.js` checks every file mixed that way.
 - The worker of the site's earlier versions let a file's copy go as soon as the new one began to come, so a visit right
   after a deploy that broke off halfway left the phone with no copy of those files, and the app did not open without a
-  connection. This `sw.js` writes the new copy first; the visit that brings it, still in the earlier worker's charge, is
-  guarded by `index.html`: at its very top, while the mark this worker leaves (`sw-2`) is not among the copies, it sets
-  them aside under a second name before the app asks for anything, and a start that finds that name puts back what has
-  gone since. It sets aside all of them, with a megabyte still to spare for the new files, or none: on a phone with
-  little room left, those copies would be what keeps the new ones from being written. This worker then brings along what
-  is missing, one file at a time, each let go of under the second name once it is here; what a full phone has no room
-  for stays there and answers from there, and the next visit tries again. Once all have come, that name goes and the
-  mark is left, so it happens once (`test-sw.js`; parts 66 and 77 of `site-checks.js`). (It cannot help a visit that
-  breaks off while the start page itself is coming.)
+  connection. This `sw.js` does not; but the visit that brings it, still in the earlier worker's charge, is guarded by
+  `index.html`: at its very top, while the mark this worker leaves (`sw-2`) is not among the copies, it sets them aside
+  under a second name before the app asks for anything, and a start that finds that name puts back what has gone since
+  (and goes on where one closed halfway had stopped). It sets aside all of them, with a megabyte still to spare for the
+  new files, or none: on a phone with little room left, those copies would be what keeps the new ones from being
+  written. This worker, as soon as it is in charge, leaves the mark, so it happens once, and brings along what is
+  missing, one file at a time, each let go of under the second name once it is here; what a full phone has no room for
+  stays there and answers from there, and the next visit tries again. Once all have come, that name goes (`test-sw.js`;
+  parts 66 and 77 of `site-checks.js`). (It cannot help a visit that breaks off while the start page itself is coming.
+  And on a phone with less room than the new version adds, about half a megabyte when this worker came, nothing is set
+  aside and the earlier worker loses what it cannot write: the app then opens without its voice, and perhaps without a
+  screen or two, until there is room.)
 - **To withdraw a version,** put right, or put back, the file at fault alone: each file of the version before works
   beside the new ones, as a phone's copy brings them anyway (`mix-check.js` tries every one). Leave `sw.js`,
   `index.html`, `project/tp-course.js` and `project/tp-grades.js` as they are, unless the fault is theirs. Should every
@@ -530,10 +547,11 @@ in play. `sw.js`, a service worker, does it:
   Preescolar, which no longer asks for the language of home, sees the first screen, as if nothing were kept; of several
   children only the first one's path shows. And since the mark `sw-2` stays, the next deploy's first visit is not
   guarded as above: if it breaks off, the app may not open without a connection until a visit ends well.
-- `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the
-  first visit loaded before it was in charge, and again to each new worker that takes charge. A new `sw.js` whose
-  copies go under another name carries the earlier copies over before that name goes. Opened from the home screen,
-  the page also asks the browser to keep the site's data when the phone runs short of space
+- `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the first
+  visit loaded before it was in charge, and again to each new worker that takes charge. (A new worker waits while the
+  one before it is at something, and a browser may look again only half a minute later: the page has it ask for its turn
+  each second.) A new `sw.js` whose copies go under another name carries the earlier copies over before that name goes.
+  Opened from the home screen, the page also asks the browser to keep the site's data when the phone runs short of space
   (`navigator.storage.persist()`). In a browser's tab it asks once the child has a star, and only a browser made on
   Chromium, which answers by itself: another one might put a question to the child.
 - The family is told, where the browser can do all this. The first screen says «La primera vez baja 1 o 2 megas. Después
@@ -1544,49 +1562,51 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   own Back button, through a small test extension), short windows and phones held sideways, a screen that fails to load
   or breaks, «Abrir sin lo jugado», a slow connection (also one that sends the boards one after another, over HTTP/2),
   no connection at all (a second visit, a reload, a deploy, the start page under either address, a new `sw.js` whose
-  copies go under another name, the kill switch, «Probar de nuevo», also tapped twice), a request dropped while the
-  worker is in charge (its copy marked and asked for again: dropped twice, the deployed engine runs; every time, the
-  copy is taken and the version mark says so; offline, or once the line is down, the copies are taken at once), a line
-  that answers nothing, a voice file late (in Meet, Build and Letters), stalled (also with the service worker in
-  charge), failed (its words written, the path saying why, and all of it gone once the file comes) or with a damaged
-  clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's silent switch
-  (simulated), the share tags (and that the share picture names what can be played, at an address with a version, and is
-  the picture `site-images.js` draws now), the grown-ups' press-and-hold (also held by touch, with the browser's own
-  Back, with reduced motion, and by the keyboard, whose hold let go elsewhere opens nothing), «Voz apagada» (a hold
-  opens, filling its own ring, also with reduced motion; a tap does not) and the crossed-out speakers, the child's own
-  grade and the sky's pick then «Jaha!», a grade still being written, a grade played through (it offers a grade with
-  nights left, and with everything written played the sky opened on its sheet of units; one still being written offers
-  its nights again), a child sent to a grade below their own while their own has nights to play (the line and the second
-  button on the path, and the sky's pick; one who went there by themselves reads no such line), the beat of a tongue
-  twister (with the voice off its tap still sets the iPhone's media playback, and a page put aside stops its ticks and
-  its lights), a unit reopened from the sky's sheet and Back from it (also a unit of another grade), the language of
-  home and the grade changed from the grown-ups' screen (what was played is kept; Back changes nothing), a unit opened
-  from it (all its nights open; a reload keeps it, Back leaves with it open, and «Volver al camino» puts it away), small
-  phones' windows (the path whole with nothing to scroll, the grown-ups' lists as wide as the window lets them),
-  «Palabras para practicar», the iPhone advice (its two steps, in five windows, Mborevi'i asleep and awake, and that it
-  covers nothing), what the family is told where nothing can be kept (the last start screen's line, the path's chip,
-  which opens the grown-ups' screen when held), what a first visit in each grade downloads, against «1 o 2 megas», and
-  that each opens offline then, when the browser is asked to keep the data (in a tab only a browser made on Chromium,
-  from the first star on), what the family reads with letters 1.3 times larger (the first screen, the chip, the last
-  start screen and the long titles, nothing over anything), the newer games played to their end with Back keeping their
-  star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it opens), the app in a high-contrast
-  theme, by the space bar, and in a browser whose zoom is on as it opens, a page two fingers enlarged (a round button
-  shows the whole screen again), a tap heard while a thumb rests on the glass or as the finger slides, the grown-ups'
-  door for a screen reader's tap, the keyboard kept in the sky's sheet, a star that does not open yet and shakes when
-  touched, the words from before that open a night, a child who listens, taps ahead or does nothing (a word heard to its
-  end before «Upéi», the next one said to a screen reader, a question asked again twice and then silence), the listening
-  page (its marks kept, copied, and sent nowhere), a deploy cut halfway on a phone in the charge of today's worker and
-  of the one before, several children on one phone (one added by the animals, with Back at each step; each on a path of
-  their own; the button on the path and the board that asks who plays, aloud; a reload, Back and no connection; «Quitar»
-  and «Empezar de cero» asked once more, with nothing under the finger; the first child taken away while another page is
-  open on them; a phone with no room), a deploy on a phone with hardly any room left, a finger that goes on tapping
-  through a big star, a second one that taps a corner of it all the while, a palm laid on two of its cards (it chooses
-  neither), and the path where all of these meet (its top with two children and something to say there, and the words of
-  its card's two buttons, with larger letters too; a second child in Preescolar, asked no language either; the words of
-  one unit read while another is open: they and its card say that the voice could not come, and the card keeps «Volver
-  al camino»). Its 280 checks take about half an hour; `ONLY=1-12,40` runs those of its 75 parts alone (numbered 1 to 66
-  and 70 to 78), so that the whole can be split over several commands at once. It runs them without a connection on a
-  server of its own, which serves the repository as GitHub Pages does.
+  copies go under another name, the kill switch, «Probar de nuevo», also tapped twice, or in a visit that broke off; and
+  the visit that brings a new worker, closed as it sets the copies aside, broken off at the runtime or at the boards, or
+  on a phone with little room, or none), a request dropped while the worker is in charge (its copy marked and asked for
+  again: dropped twice, the deployed engine runs; every time, the copy is taken and the version mark says so; offline,
+  or once the line is down, the copies are taken at once), a line that answers nothing, a voice file late (in Meet,
+  Build and Letters), stalled (also with the service worker in charge), failed (its words written, the path saying why,
+  and all of it gone once the file comes) or with a damaged clip, the loading screen and its bar, the fonts a first
+  visit loads, no JavaScript, the iPhone's silent switch (simulated), the share tags (and that the share picture names
+  what can be played, at an address with a version, and is the picture `site-images.js` draws now), the grown-ups'
+  press-and-hold (also held by touch, with the browser's own Back, with reduced motion, and by the keyboard, whose hold
+  let go elsewhere opens nothing), «Voz apagada» (a hold opens, filling its own ring, also with reduced motion; a tap
+  does not) and the crossed-out speakers, the child's own grade and the sky's pick then «Jaha!», a grade still being
+  written, a grade played through (it offers a grade with nights left, and with everything written played the sky opened
+  on its sheet of units; one still being written offers its nights again), a child sent to a grade below their own while
+  their own has nights to play (the line and the second button on the path, and the sky's pick; one who went there by
+  themselves reads no such line), the beat of a tongue twister (with the voice off its tap still sets the iPhone's media
+  playback, and a page put aside stops its ticks and its lights), a unit reopened from the sky's sheet and Back from it
+  (also a unit of another grade), the language of home and the grade changed from the grown-ups' screen (what was played
+  is kept; Back changes nothing), a unit opened from it (all its nights open; a reload keeps it, Back leaves with it
+  open, and «Volver al camino» puts it away), small phones' windows (the path whole with nothing to scroll, the
+  grown-ups' lists as wide as the window lets them), «Palabras para practicar», the iPhone advice (its two steps, in
+  five windows, Mborevi'i asleep and awake, and that it covers nothing), what the family is told where nothing can be
+  kept (the last start screen's line, the path's chip, which opens the grown-ups' screen when held), what a first visit
+  in each grade downloads, against «1 o 2 megas», and that each opens offline then, when the browser is asked to keep
+  the data (in a tab only a browser made on Chromium, from the first star on), what the family reads with letters 1.3
+  times larger (the first screen, the chip, the last start screen and the long titles, nothing over anything), the newer
+  games played to their end with Back keeping their star (¿sí o no?, the catch, and the order game, whose question
+  Mborevi'i asks as it opens), the app in a high-contrast theme, by the space bar, and in a browser whose zoom is on as
+  it opens, a page two fingers enlarged (a round button shows the whole screen again), a tap heard while a thumb rests
+  on the glass or as the finger slides, the grown-ups' door for a screen reader's tap, the keyboard kept in the sky's
+  sheet, a star that does not open yet and shakes when touched, the words from before that open a night, a child who
+  listens, taps ahead or does nothing (a word heard to its end before «Upéi», the next one said to a screen reader, a
+  question asked again twice and then silence), the listening page (its marks kept, copied, and sent nowhere), a deploy
+  cut halfway on a phone in the charge of today's worker and of the one before, several children on one phone (one added
+  by the animals, with Back at each step; each on a path of their own; the button on the path and the board that asks
+  who plays, aloud; a reload, Back and no connection; «Quitar» and «Empezar de cero» asked once more, with nothing under
+  the finger; the first child taken away while another page is open on them; a phone with no room), a deploy on a phone
+  with hardly any room left, a finger that goes on tapping through a big star, a second one that taps a corner of it all
+  the while, a palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top with
+  two children and something to say there, and the words of its card's two buttons, with larger letters too; a second
+  child in Preescolar, asked no language either; the words of one unit read while another is open: they and its card say
+  that the voice could not come, and the card keeps «Volver al camino»). Its 280 checks take about half an hour;
+  `ONLY=1-12,40` runs those of its 75 parts alone (numbered 1 to 66 and 70 to 78), so that the whole can be split over
+  several commands at once. It runs them without a connection on a server of its own, which serves the repository as
+  GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of
@@ -2217,6 +2237,11 @@ node -e "require('./tools/art/pics.js').exportJs('project/tp-pics.js')"
 With `--sizes 196,84,64,48` and some keys (or the start of one, `jagua@`), it draws those at the sizes the screens use
 (Meet, Pick, Catch, tonight's list), each with that board's outline; `node tools/render/shot.js tools/art/pics.html
 out.png 1400 1000` takes its picture.
+
+When a word that had another word's picture gets one of its own, write the one it had into `window.__tpHad`, in
+`project/tp-grades.js`: a phone may keep the pictures' file of the version before for a visit ([Without a
+connection](#without-a-connection)), and the word then goes back to it. `tests/test-mix.js` tries the lessons beside the
+files of earlier versions.
 
 - **Scenes.** A card that says where something is shows a scene: its thing (obj) put by a relation (on, under, in,
   beside, near, far) to another thing (ref), keyed obj@rel@ref (`aranduka@on@apyka`, the book on the chair; in

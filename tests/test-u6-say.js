@@ -1014,15 +1014,20 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
       return out;
     };
     /* what those boards did not have yet: a picture over each line the child says, the one its lesson gives the line
-       (say's pic). Where the old card had none, the new one must show exactly that picture, at the same size as the
-       speakers'; it is then put back as it was and everything else is compared */
-    const picOf = {};
-    C.ORDER().forEach((g) => C.sessions(g).forEach((s) => ((s.data || {}).say || []).forEach((p) => {
-      if (p.who || !p.pic) return;
-      const gn = C.norm(p.gn);
-      check('«' + p.gn + '» has one picture wherever it is said', !picOf[gn] || picOf[gn] === p.pic, picOf[gn] + ', ' + p.pic);
-      picOf[gn] = p.pic;
-    })));
+       (say's pic; beside an older engine, which looks for no other picture where this one is not there, the one it had
+       before: window.__tpHad). Where the old card had none, the new one must show exactly that picture, at the same
+       size as the speakers'; it is then put back as it was and everything else is compared */
+    const picsOf = (eng) => {
+      const of = {};
+      eng.ORDER().forEach((g) => eng.sessions(g).forEach((s) => ((s.data || {}).say || []).forEach((p) => {
+        if (p.who || !p.pic) return;
+        const gn = C.norm(p.gn);
+        check('«' + p.gn + '» has one picture wherever it is said', !of[gn] || of[gn] === p.pic, of[gn] + ', ' + p.pic);
+        of[gn] = p.pic;
+      })));
+      return of;
+    };
+    const pics = new Map();
     /* and the sky of the say game keeps clear of the microphone's hint: its stars are the old board's but those in the
        hint's box, and then the old board's are put back too */
     const HINT = [16, 552, 374, 622], LABEL = [16, 480, 374, 540];
@@ -1045,7 +1050,8 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     const bare = (a, b0, eng) => {
       const b = later(a, barer(a, b0, eng));
       if (!a || !b || typeof a === 'string' || typeof b === 'string' || !a.item || !b.item || a.item.hasPic || !b.item.hasPic) return b;
-      const pic = picOf[b.item.gn];
+      if (!pics.has(eng)) pics.set(eng, picsOf(eng));
+      const pic = pics.get(eng)[b.item.gn];
       if (!pic || JSON.stringify(b.item.pic) !== JSON.stringify(eng.pic(pic)) || b.item.picSize !== '96' || !b.item.mine) return b;
       return Object.assign({}, b, { item: Object.assign({}, b.item, { hasPic: a.item.hasPic, pic: a.item.pic, picSize: a.item.picSize }) });
     };

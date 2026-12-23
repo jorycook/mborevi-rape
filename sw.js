@@ -4,10 +4,11 @@
      comes late is kept for the next one, so nobody stays on an old version.
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
      its ?v=, and only once it is written whole: a phone that is full, or a browser closed halfway, keeps the copy it
-     had), and it answers only when the network does not: no connection, a request dropped on a weak line, or a line
-     that is up and answers nothing for LIMIT ms (below). Such an answer says so (X-Mborevi-Copy: 1): a copy may be
-     older than the site's other files (kept before a deploy), so the page asks the network again before it takes one
-     (runtime/dc.js, index.html).
+     had; a file that has not changed is not written again), and it answers only when the network does not: no
+     connection, a request dropped on a weak line, or a line that is up and answers nothing for LIMIT ms (below). Such
+     an answer says so (X-Mborevi-Copy: 1): a copy may be older than the site's other files (kept before a deploy), so
+     the page asks the network again before it takes one (runtime/dc.js, index.html).
+   - On a phone too full for every file a grade's voice gives way to the files the app opens with (squeeze).
    - A page that cannot be reached is answered with its copy; the start page ('./', which the home-screen icon opens,
      or index.html, which a shared link may open) is kept under both addresses at once, so that offline either one
      opens the same version as the rest of the files.
@@ -23,50 +24,70 @@ var PREFIX = 'mborevi-rape-';
 /* The copies kept under an earlier name come along (each file this name has no copy of yet), then that name goes. A
    phone with little room left has none for everything twice: so what this name has is let go of there first, and the
    rest comes one file at a time, each let go of there once it is here. The name stays while there is one that could
-   not come (a full phone); it answers from there meanwhile (copy, below), and the next visit tries again. And then a
-   mark is left among the copies: the workers before this one let a file's copy go as the new one began to come, so
-   while there is no mark the page sets the copies aside, under an earlier name, before it asks for anything
-   (index.html, at its top). Never take the mark away: each visit would then copy everything again. */
-var MARK = 'sw-2';
+   not come (a full phone); it answers from there meanwhile (copy, below), and the next visit tries again.
+   The workers before this one let a file's copy go as the new one began to come. So while the copies have no mark that
+   this one is in charge, the page sets them aside, under an earlier name, before it asks for anything (index.html, at
+   its top). Never take the mark away: each visit would then copy everything again. (ROOM: written for a moment, to see
+   whether there is room; left behind by a browser closed in between, it goes with the first of these) */
+var MARK = 'sw-2', ROOM = 'sw-room';
 var LOOSE = { ignoreSearch: true, ignoreVary: true }, EXACT = { ignoreVary: true };
+function own(name) { return self.registration.scope + name; }
 function others() {
   return caches.keys().then(function (keys) {
     return keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; });
   });
 }
-/* one after another: do(item) for each, whatever became of the one before */
+/* one after another: act(item) for each */
 function each(items, act) {
   return items.reduce(function (before, x) { return before.then(function () { return act(x); }); }, Promise.resolve());
+}
+/* What is written is written one file at a time (two pages open at once, a copy that comes along): each finds what the
+   one before it left, of the same file and of the phone's room (several at once would each count on all of it, and
+   leave a phone with little so full that nothing more is written, not even once a voice is let go of: squeeze) */
+var turn = Promise.resolve();
+function inTurn(act) {
+  var mine = turn.then(act);
+  turn = mine.catch(function () {});
+  return mine;
+}
+function leaveMark(c) {
+  return c.match(own(MARK)).then(function (hit) {
+    return hit ? null : c.put(own(MARK), new Response(''));
+  }).catch(function () {});
 }
 var bringing = Promise.resolve();
 function bring() { return (bringing = bringing.then(bringAll)); }
 function bringAll() {
   return Promise.all([caches.open(CACHE), others()]).then(function (got) {
-    var mine = got[0], left = 0;
-    return each(got[1], function (k) {
-      return caches.open(k).then(function (c) {
-        return c.keys().then(function (reqs) {
-          return Promise.all(reqs.map(function (r) {
-            return mine.match(r, LOOSE).then(function (hit) {
-              return hit ? c.delete(r, EXACT).then(function () { return null; }) : r;
-            });
-          }));
-        }).then(function (rest) {
-          return each(rest.filter(Boolean), function (r) {
-            return c.match(r, EXACT).then(function (res) { return res ? mine.put(r, res) : null; })
-              .then(function () { return c.delete(r, EXACT); }).catch(function () { left++; });
-          });
-        });
-      }).then(function () { return left ? null : caches.delete(k); });
-    }).then(function () {
-      if (left) return null;
-      var mark = self.registration.scope + MARK;
-      return mine.match(mark).then(function (hit) { return hit ? null : mine.put(mark, new Response('')); });
-    });
+    var mine = got[0];
+    return Promise.all([leaveMark(mine), mine.delete(own(ROOM))]).then(function () {
+      return each(got[1], function (k) { return bringFrom(k, mine); });
+    }).then(function () { return leaveMark(mine); });
   }).catch(function () {});
 }
+function bringFrom(k, mine) {
+  var left = 0;
+  return caches.open(k).then(function (c) {
+    return c.keys().then(function (reqs) {
+      return Promise.all(reqs.map(function (r) {
+        return (r.url === own(ROOM) ? Promise.resolve(true) : mine.match(r, LOOSE)).then(function (hit) {
+          return hit ? c.delete(r, EXACT).then(function () { return null; }) : r;
+        });
+      }));
+    }).then(function (rest) {
+      return each(rest.filter(Boolean), function (r) {
+        return inTurn(function () {
+          return mine.match(r, LOOSE).then(function (hit) {
+            return hit ? null : c.match(r, EXACT).then(function (res) { return res ? mine.put(r, res) : null; });
+          });
+        }).then(function () { return c.delete(r, EXACT); }).catch(function () { left++; });
+      });
+    });
+  }).then(function () { return left ? null : caches.delete(k); });
+}
 
-/* a new version takes over at once (it changes no answer the site gives) */
+/* a new version takes over at once (it changes no answer the site gives), or as soon as the one before it has nothing
+   to do: it asks for its turn again when the page says so (index.html, keepOffline) */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(bring().then(function () { return self.clients.claim(); }));
@@ -85,30 +106,101 @@ function startOf(url) {
   return path === start || path === start + 'index.html' ? [start, start + 'index.html'] : null;
 }
 
+/* a file's other address: its own with «next» in the query, which the look-ups that do not mind the query pass over */
+function beside(url) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'next'; }
+/* what the site says of a file's content: the same as long as the file does not change ('' when it says nothing) */
+function tagOf(res) { return ((res && res.headers.get('etag')) || '').replace(/^W\//, ''); }
+
 /* The copy of an answer, kept: it replaces the file's earlier copy, whatever its address's ?v=; the start page's
-   replaces the copies under both of its addresses. The new copy is written first, and only then do the ones the file
-   had before it go: were they to go first, an answer that breaks off, a full phone or a browser closed in between would
-   leave the file with none, and the app would not open without a connection. */
+   replaces the copies under both of its addresses.
+   - A file that has not changed since its copy is left alone: on most days a visit writes nothing.
+   - The answer is read to its end before any copy is touched: one that breaks off changes nothing.
+   - The new copy is written first, and only then do the ones the file had before it go: were they to go first, a full
+     phone or a browser closed in between would leave the file with none, and the app would not open without a
+     connection. And it is written where there is none: a browser asked to write over a copy lets go of it before the
+     new one is there (Chromium does). So a file's copy is under its own address or, when that one was taken as it came,
+     beside it. */
 function keep(req, res) {
+  var tag = tagOf(res), as = { status: res.status, statusText: res.statusText, headers: res.headers };
   return caches.open(CACHE).then(function (c) {
-    return Promise.all((startOf(req.url) || [req.url]).map(function (u) {
-      return c.keys(u, LOOSE).then(function (had) {
-        return c.put(u, res.clone()).then(function () {
-          return Promise.all(had.map(function (r) { return r.url === u ? null : c.delete(r, EXACT); }));
-        });
+    return Promise.all((startOf(req.url) || [req.url.split('#')[0]]).map(function (u) {
+      return here(c, u).then(function (hit) { return hit && tag && tagOf(hit) === tag ? null : u; });
+    })).then(function (urls) {
+      urls = urls.filter(Boolean);
+      if (!urls.length) return drop(res);
+      return res.arrayBuffer().then(function (body) {
+        return Promise.all(urls.map(function (u) {
+          return inTurn(function () { return write(c, u, tag, function () { return new Response(body, as); }); });
+        }));
       });
-    }));
+    });
   }).catch(function () {});
 }
+function write(c, u, tag, make) {
+  return c.keys(u, LOOSE).then(function (reqs) {
+    return Promise.all(reqs.map(function (r) {
+      return c.match(r, EXACT).then(function (res) { return { url: r.url, tag: tagOf(res) }; });
+    }));
+  }).then(function (had) {
+    var taken = function (a) { return had.some(function (h) { return h.url === a; }); };
+    var same = had.filter(function (h) { return tag && h.tag === tag; })[0];
+    var to = same ? same.url : taken(u) ? beside(u) : u;
+    var put = function () { return c.put(to, make()); };
+    /* (both taken: a browser closed before the older one had gone; the other one stays until the new one is there) */
+    return (same ? Promise.resolve() : taken(to) ? c.delete(to, EXACT).then(put) : put()).catch(function (err) {
+      return squeeze(c, u, put, err);
+    }).then(function () {
+      return Promise.all(had.map(function (h) { return h.url === to ? null : c.delete(h.url, EXACT); }));
+    });
+  });
+}
+/* an answer nobody reads: the browser need not hold on to it */
+function drop(res) {
+  try { if (res.body && res.body.cancel) res.body.cancel().catch(function () {}); } catch (e) {}
+}
 
-/* the copy for a request the network did not answer: the same address, else the same file under another ?v=, else,
-   for the start page, the copy of the other start address; and where this name has none, the one under an earlier name
-   that had no room to come along (bring) */
+/* A phone with no room for every file. The app opens without a grade's voice (the words are then written), not without
+   one of its own files, and best with all of them of one version. So where there is no room for one of those the
+   biggest voice kept is let go of, then the next, until it is written (what one voice leaves may do for the visit's
+   other files too), and a voice comes back at the next visit there is room at. But only on a phone that still writes a
+   little: one almost out of space lets a site keep what it has and write nothing more, whatever is let go of, and then
+   all stays as it is; unless the file is one the app does not start without and the phone has no copy of it at all: a
+   voice is no use there, and what looks like such a phone may be one filled to its brim (by the workers before this
+   one, or by a first visit), where letting go does help. */
+var VOICE = /\/project\/tp-sound-(pre|g\d+)\.js/;
+var NEEDED = /\/(index\.html|runtime\/.+\.js|project\/(App\.dc\.html|tp-[a-z]+\.js))?$/;
+function squeeze(c, u, put, err) {
+  if (VOICE.test(u)) throw err;
+  var over = false, again = function () { return put().then(function () { over = true; }); };
+  return copy({ url: u, mode: 'navigate' }).then(function (hit) {
+    if (!hit && NEEDED.test(u.split('?')[0])) return null;
+    return c.put(own(ROOM), new Response('')).then(function () { return c.delete(own(ROOM)); });
+  }).then(function () {
+    return c.keys();
+  }).then(function (reqs) {
+    return Promise.all(reqs.filter(function (r) { return VOICE.test(r.url); }).map(function (r) {
+      return c.match(r, EXACT).then(function (res) {
+        return { r: r, size: Number(res && res.headers.get('content-length')) || 0 };
+      });
+    }));
+  }).then(function (voices) {
+    return each(voices.sort(function (a, b) { return b.size - a.size; }), function (v) {
+      return over ? null : c.delete(v.r, EXACT).then(again).catch(function () {});
+    });
+  }).then(function () { if (!over) throw err; });
+}
+
+/* the copy for a request the network did not answer: the same address, or beside it, else the same file under another
+   ?v=, else, for the start page, the copy of the other start address; and where this name has none, the one under an
+   earlier name that had no room to come along (bring) */
+function here(c, url) {
+  return c.match(url, EXACT).then(function (hit) { return hit || c.match(beside(url), EXACT); });
+}
 function copy(req) {
-  var both = req.mode === 'navigate' ? startOf(req.url) : null;
+  var both = req.mode === 'navigate' ? startOf(req.url) : null, url = req.url.split('#')[0];
   var look = function (c) {
-    return c.match(req, EXACT).then(function (hit) {
-      return hit || c.match(req, LOOSE);
+    return here(c, url).then(function (hit) {
+      return hit || c.match(url, LOOSE);
     }).then(function (hit) {
       if (hit || !both) return hit;
       return c.match(both[0], LOOSE).then(function (h) { return h || c.match(both[1], LOOSE); });
@@ -136,7 +228,8 @@ function marked(hit) {
    network is waited for LIMIT ms at most (for its answer to begin: a big file that comes slowly is not cut), and then
    the copy answers, marked as any other. For the next QUIET ms every file that has a copy is answered with it at once,
    while its request still goes out: the first answer of the network, to any of them, ends that. An answer that comes
-   after its copy has answered is kept all the same, for the next visit. */
+   after its copy has answered is kept all the same, for the next visit. The network's answer waits for nothing the
+   phone keeps: the copy is looked for meanwhile. */
 var LIMIT = 6000, QUIET = 60000, dead = 0;
 
 self.addEventListener('fetch', function (e) {
@@ -147,13 +240,16 @@ self.addEventListener('fetch', function (e) {
     dead = 0;
     if (good(res)) return keep(req, res.clone());
   }, function () {}));
-  e.respondWith(copy(req).catch(function () {}).then(function (hit) {
-    if (!hit) return net;
-    return new Promise(function (answer) {
-      /* (a copy is read once: when the network gives up after it has answered, nothing more is given) */
-      var given = false, give = function () { if (!given) { given = true; answer(marked(hit)); } };
-      var timer = setTimeout(function () { dead = Date.now() + QUIET; give(); }, Date.now() < dead ? 0 : LIMIT);
-      net.then(function (res) { clearTimeout(timer); answer(res); }, function () { clearTimeout(timer); give(); });
+  e.respondWith(new Promise(function (answer, fail) {
+    /* (a copy is read once: when the network gives up after it has answered, nothing more is given) */
+    var over = false, timer, looked = copy(req).catch(function () {});
+    var give = function (hit) { if (!over) { over = true; answer(marked(hit)); } };
+    looked.then(function (hit) {
+      if (!hit || over) return;
+      timer = setTimeout(function () { dead = Date.now() + QUIET; give(hit); }, Date.now() < dead ? 0 : LIMIT);
+    });
+    net.then(function (res) { clearTimeout(timer); if (!over) { over = true; answer(res); } }, function (err) {
+      looked.then(function (hit) { clearTimeout(timer); if (hit) give(hit); else fail(err); });
     });
   }));
 });
@@ -162,6 +258,7 @@ self.addEventListener('fetch', function (e) {
    has them), each unless a copy is kept already; then what a full phone left undone as this worker took charge (bring),
    and, with the room that makes, the files that still have no copy */
 self.addEventListener('message', function (e) {
+  if (e.data && e.data.turn) { self.skipWaiting(); return; }
   var urls = e.data && Array.isArray(e.data.keep) ? e.data.keep.slice(0, 500) : [];
   if (!urls.length) return;
   e.waitUntil(keepAll(urls).then(bring).then(function () { return keepAll(urls); }));
@@ -172,9 +269,9 @@ function keepAll(urls) {
       var href;
       try { href = new URL(u, self.registration.scope).href.split('#')[0]; } catch (x) { return null; }
       if (!ours(href)) return null;
-      var req = new Request(href);
-      return c.match(req, EXACT).then(function (hit) {
+      return here(c, href).then(function (hit) {
         if (hit) return null;
+        var req = new Request(href);
         return fetch(req).then(function (res) { if (good(res)) return keep(req, res); });
       }).catch(function () {});
     }));

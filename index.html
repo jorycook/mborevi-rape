@@ -16,7 +16,7 @@
     var sw = navigator.serviceWorker, KEPT = 'mborevi-rape-1', ASIDE = 'mborevi-rape-0', SPARE = 1 << 20;
     if (!sw || !sw.controller || !window.caches || !window.Promise) return null;
     var loose = { ignoreSearch: true, ignoreVary: true };
-    var at = function (path) { return new URL(path, location.href).href; };
+    var at = function (path) { return new URL(path, location.href).href; }, room = at('sw-room');
     var held = ['runtime/vendor/react.production.min.js', 'runtime/vendor/react-dom.production.min.js', 'runtime/dc.js'].map(function (path) {
       return caches.match(at(path), loose).catch(function () {}).then(function (res) { return { url: at(path), res: res }; });
     });
@@ -25,40 +25,54 @@
     var fill = function (from, to) {
       return from.keys().then(function (reqs) {
         return Promise.all(reqs.map(function (r) {
-          return to.match(r, loose).then(function (hit) {
+          return r.url === room ? null : to.match(r, loose).then(function (hit) {
             return hit ? null : from.match(r, { ignoreVary: true }).then(function (res) { if (res) return to.put(r, res); });
           }).catch(not);
         }));
       });
     };
     /* all of them, with a megabyte to spare for what is new, or none: on a phone with little room left, the copies set
-       aside would be what keeps the new ones from being written. (Each is let go of by itself: a name let go of keeps
-       its room for as long as this page has it open) */
-    var spare = function (c) {
-      var room = at('sw-room');
-      return (left ? Promise.reject() : c.put(room, new Response(new ArrayBuffer(SPARE)))).then(function () { return c.delete(room); });
+       aside would be what keeps the new ones from being written */
+    var all = function (kept, aside) {
+      return Promise.all(held.map(function (p) {
+        return p.then(function (h) { return h.res ? aside.put(h.url, h.res.clone()) : null; }).catch(not);
+      })).then(function () { return fill(kept, aside); }).then(function () {
+        if (left) throw 0;
+        return aside.put(room, new Response(new ArrayBuffer(SPARE)));
+      }).then(function () { return aside.delete(room); });
     };
-    var none = function (c) {
-      return c.keys().then(function (reqs) {
-        return Promise.all(reqs.map(function (r) { return c.delete(r, { ignoreVary: true }).catch(function () {}); }));
-      }).then(function () { return caches.delete(ASIDE); });
+    /* (each is let go of by itself: a name let go of keeps its room for as long as this page has it open; one that has
+       no other copy stays; «room» goes last, so that a visit closed in between is known for one) */
+    var none = function (kept, aside) {
+      var only = 0;
+      return aside.keys().then(function (reqs) {
+        return Promise.all(reqs.map(function (r) {
+          return r.url === room ? null : kept.match(r, loose).then(function (hit) {
+            if (hit) return aside.delete(r, { ignoreVary: true });
+            only++;
+          }).catch(function () { only++; });
+        }));
+      }).then(function () { return only ? aside.delete(room) : caches.delete(ASIDE); }).then(function () {
+        return Promise.all(held.map(function (p) {
+          return p.then(function (h) {
+            return caches.match(h.url, loose).then(function (hit) { return hit || !h.res ? null : kept.put(h.url, h.res); });
+          }).catch(function () {});
+        }));
+      });
     };
     var work = caches.match(at('sw-2')).then(function (mark) {
       if (mark) return;
-      return caches.has(ASIDE).then(function (had) {
-        return Promise.all([caches.open(KEPT), caches.open(ASIDE)]).then(function (c) {
-          if (had) return fill(c[1], c[0]);
-          return Promise.all(held.map(function (p) {
-            return p.then(function (h) { return h.res ? c[1].put(h.url, h.res.clone()) : null; }).catch(not);
-          })).then(function () { return fill(c[0], c[1]); }).then(function () { return spare(c[1]); }).catch(function () {
-            return none(c[1]).then(function () {
-              return Promise.all(held.map(function (p) {
-                return p.then(function (h) {
-                  return c[0].match(h.url, loose).then(function (hit) { return hit || !h.res ? null : c[0].put(h.url, h.res); });
-                }).catch(function () {});
-              }));
-            });
-          });
+      return Promise.all([caches.open(KEPT), caches.open(ASIDE)]).then(function (c) {
+        var kept = c[0], aside = c[1];
+        return fill(aside, kept).then(function () { return Promise.all([aside.keys(), aside.match(room)]); }).then(function (a) {
+          /* what an earlier visit set aside is back; now what has come since (a full phone keeps things as they are) */
+          if (left) return;
+          if (a[0].length && !a[1]) return fill(kept, aside);
+          /* none set aside yet; or a visit closed before all were, for «room» is there until then. (On a phone almost
+             out of space, where not even that can be written, nothing is tried) */
+          return (a[1] ? Promise.resolve() : aside.put(room, new Response(''))).then(function () {
+            return all(kept, aside).catch(function () { return none(kept, aside); });
+          }, function () { return caches.delete(ASIDE); });
         });
       });
     }).catch(function () {});
@@ -393,7 +407,9 @@
   /* «Probar de nuevo»: the page is loaded again. Without a connection a reload would land on the browser's own error
      page, so the page waits for the connection instead: then a start that failed is tried again in place, and one
      still loading is loaded again (unless the app has started meanwhile). Only one wait at a time: a second button
-     tapped meanwhile (the slow note's, then the failure's) waits with the first one */
+     tapped meanwhile (the slow note's, then the failure's) waits with the first one. (But first, where the phone has a
+     copy of the page: what a visit that broke off took away is put back as the page loads, at its top, so it is loaded
+     again from there, once a minute at most) */
   var failed = false, waiting = false;
   function retry(p, b) {
     if (navigator.onLine !== false) { location.reload(); return; }
@@ -408,6 +424,18 @@
       else if (!started) location.reload();
     };
     window.addEventListener('online', back);
+    fromCopies();
+  }
+  function fromCopies() {
+    var KEY = 'mborevi-rape-again', sw = navigator.serviceWorker;
+    try {
+      if (!sw || !sw.controller || Math.abs(Date.now() - sessionStorage.getItem(KEY)) < 60000) return;
+      caches.match(location.href.split('#')[0], { ignoreSearch: true, ignoreVary: true }).then(function (hit) {
+        if (!hit || !waiting) return;
+        sessionStorage.setItem(KEY, Date.now());
+        location.reload();
+      }).catch(function () {});
+    } catch (e) {}
   }
   /* a message in place of the app, with a button that tries again */
   function say(text, role) {
@@ -602,7 +630,15 @@
     try {
       var sw = navigator.serviceWorker;
       if (!sw || !window.isSecureContext) return;
-      sw.register('sw.js').then(function () {
+      sw.register('sw.js').then(function (reg) {
+        /* a new version of sw.js waits while the one before it is at something, and a browser that found it so may look
+           again only half a minute after that one's last answer: so it is told, each second of the first two minutes,
+           to ask for its turn. The sooner it has it, the shorter the time in which the earliest workers can lose a
+           copy */
+        var n = 0, asks = setInterval(function () {
+          if (reg && reg.waiting) reg.waiting.postMessage({ turn: 1 });
+          if (++n >= 120) clearInterval(asks);
+        }, 1000);
         /* each worker that takes charge of the page gets the list once (a new version of sw.js whose copies start
            afresh, under another name, fills them from it) */
         var hand = function () {

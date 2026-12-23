@@ -15,12 +15,14 @@
 //     6's big star, played to its end, and Shine (when this version of the engine offers no unit 6, the big star
 //     before it); the first game of 3.º grado's unit 1 (its cards have a row more), each game that unit brings (what a
 //     task needs, the house at night, the recipe in order, a sentence in its words), each game its unit 2 brings (a
-//     tale, its pages in order, who, where and when, a tale of one's own) and the big star of both, unless this version
-//     of the engine offers none of them. Each step is a page load with the child's progress for it kept on the device.
+//     tale, its pages in order, who, where and when, a tale of one's own) and the big star of both. A unit may be
+//     missing from a mix only when it is new in this version: one the old version offers must be offered still. Each
+//     step is a page load with the child's progress for it kept on the device.
 //     A board is walked through the steps that draw it, a script or a voice file through those that ask for it (the
 //     control tells which), and every file through the first one: the others would be the control's again;
-//   - also with tp-course.js and tp-grades.js failing together, and a visit with no connection at all after one
-//     where tp-course.js failed (the copies are then a mix);
+//   - also with tp-course.js and tp-grades.js failing together («pair»), tp-course.js and tp-pics.js («pair of
+//     pictures»: a line that dies once the lessons have come), and a visit with no connection at all after one where
+//     tp-course.js failed (the copies are then a mix);
 //   - an engine script new in this version has no older copy on the phone: while its requests fail the page must say
 //     that it could not open the app and offer to try again; the line is then given back, «Probar de nuevo» must open
 //     the path, and the walk goes on (a new voice file is a case like the others: the app plays without it). A board
@@ -41,7 +43,7 @@
 //                     version's, put in before the deploy (the visits after it, a later deploy)
 //   DROP=all|<ms>     F's requests fail all through the visit (default), or only in the first <ms> of each page load
 //                     (a line that drops for a moment; the page's asks after that get through)
-//   ONLY=a,b          only these cases (a file's path, «pair», «offline»; the control always runs)
+//   ONLY=a,b          only these cases (a file's path, «pair», «pair of pictures», «offline»; the control always runs)
 //   STEPS=all         every file through every step
 //   JOBS=4            cases run at once (each in a browser of its own; most of a walk is waiting)
 //   PORT=0            the port (default: any free one); OUT=render/mix: screenshots of the steps that fail
@@ -149,6 +151,17 @@ const GONE = /Esta pantalla todavía no llegó a este (aparato|teléfono)/;
 
 /* the child's progress for each step of the walk, written by the new version's engine (each a page load with ?seed=n,
    which an init script puts on the device before the app starts) */
+/* the nights and big stars that the version now on the site has written */
+async function offers(b, base) {
+  const ctx = await b.newContext({ ...VIEW, serviceWorkers: 'block' });
+  const p = await ctx.newPage();
+  await p.goto(base, { waitUntil: 'load' });
+  await p.waitForFunction(() => window.tpCourse && window.__tpSite, null, { timeout: 30000 });
+  const ids = await p.evaluate(() => ['pre', 'g1', 'g2', 'g3'].reduce((l, g) => l.concat(window.tpCourse.sessions(g).filter((s) => s.ready).map((s) => s.id)), []));
+  await ctx.close();
+  return new Set(ids);
+}
+
 async function plan(b, base) {
   const ctx = await b.newContext({ ...VIEW, serviceWorkers: 'block' });
   const p = await ctx.newPage();
@@ -296,10 +309,13 @@ async function visit(profile, site, plan_, opts) {
     }
     return ok;
   };
+  /* a step this mix of versions does not offer: right for what is new in this one, a unit closed to a child who had it
+     for the rest */
+  const missing = (st, note) => { if (plan_.had.has(st.id)) throw new Error(note + ', and the old version offers it'); return note; };
   /* a night's game, from the path: «¡Vamos!», then tonight's «Jaha!» */
   const game = async (st) => {
     const s0 = await load(st.seed);
-    if (s0.screen !== 'Main' || s0.next !== st.id) return 'not offered by this version (the path\'s next step: ' + (s0.next || 'none') + '; ' + s0.text.slice(0, 60) + ')';
+    if (s0.screen !== 'Main' || s0.next !== st.id) return missing(st, 'not offered by this version (the path\'s next step: ' + (s0.next || 'none') + '; ' + s0.text.slice(0, 60) + ')');
     if (!(await tap('link', /¡Vamos!/))) throw new Error('no «¡Vamos!» on the path');
     const t = await usable((s) => s.screen !== 'Main', 'tonight');
     if (t.screen !== 'Tonight' || t.cur !== st.id) throw new Error('«¡Vamos!» opened ' + t.screen + ' ' + (t.cur || ''));
@@ -325,6 +341,7 @@ async function visit(profile, site, plan_, opts) {
       await wait(750);
     }
     await usable(null, 'the big star');
+    await wait(700); // its card takes no tap in its first moment, as a question does
     if (!(await tap('link', /Encender la estrella/))) throw new Error('the big star did not come to its end');
     const s = await usable((x) => x.screen !== 'Check', 'Shine');
     if (s.screen !== 'Shine') throw new Error('after the big star: ' + s.screen);
@@ -364,6 +381,7 @@ async function visit(profile, site, plan_, opts) {
         if (st.kind === 'first' || st.kind === 'game') return game(st);
         const done = await bigStar(st);
         if (done) return done;
+        missing(st, 'not offered by this version');
         if (!st.instead) return 'not offered by this version';
         const other = await bigStar(st.instead);
         if (!other) throw new Error('neither big star was offered');
@@ -450,11 +468,13 @@ function copyOf(from, tmp, name) {
       }
     }
 
-    /* the deploy */
-    site.set({ root: newDir, files: {} });
+    /* what the old version offers; then the deploy */
     const b = await chromium.launch();
-    const plan_ = await plan(b, base);
+    const had = await offers(b, base);
+    site.set({ root: newDir, files: {} });
+    const plan_ = Object.assign(await plan(b, base), { had });
     await b.close();
+    if (plan_.steps.filter((s) => had.has(s.id)).length < 10) throw new Error('the old version offers next to nothing of the walk: ' + [...had].join(' '));
 
     /* the control: nothing fails; it also tells which files the site loads */
     const seen = new Set();
@@ -466,7 +486,8 @@ function copyOf(from, tmp, name) {
     const uses = (f) => EVERY ? null : new Set(control.steps.filter((s, i) => !i || (board(f) ? s.drawn.has(board(f)) : s.files.has(f))).map((s) => s.name));
     const cases = files.map((f) => ({ name: f, fail: [f], only: uses(f), fresh: isNew(f), board: isNew(f) && !!board(f),
       whole: control.steps.some((s) => s.screens.has(board(f))) }))
-      .concat([{ name: 'pair', fail: ['project/tp-course.js', 'project/tp-grades.js'] }, { name: 'offline', fail: ['project/tp-course.js'], offline: true }])
+      .concat([{ name: 'pair', fail: ['project/tp-course.js', 'project/tp-grades.js'] },
+        { name: 'pair of pictures', fail: ['project/tp-course.js', 'project/tp-pics.js'] }, { name: 'offline', fail: ['project/tp-course.js'], offline: true }])
       .filter((c) => !ONLY.length || ONLY.includes(c.name));
     const results = [control];
     let next = 0;

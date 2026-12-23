@@ -542,6 +542,16 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
   check('with the clock put back an hour, the words go on', meet.c.state.i === at + 1, [at, meet.c.state.i]);
   K.clock(HOUR);
   meet.close();
+  /* put back between a right answer and the question after it: the same finger, once it has rested, answers that one */
+  const night = NIGHTS.find((s) => C.gamesFor(s, 'L2').includes('pick')), P = PLAYERS.pick(night), pick = open('Pick', night, 'L2', { game: 'pick', salt: 'k' });
+  hand(300); let v = settle(pick);
+  hand(GAPS, 7); P.right(v, pick)[0]();
+  K.clock(-HOUR);
+  v = pass(pick, 3000);
+  hand(GAPS, 7); P.right(v, pick)[0](); v = pick.draw();
+  check('with the clock put back an hour before a question comes, the finger that rested answers it', P.good(v), v.say);
+  K.clock(HOUR);
+  pick.close();
 }
 
 /* ---------- a finger that goes on tapping ---------- */

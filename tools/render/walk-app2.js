@@ -9,7 +9,8 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render2/walk-';
   p.on('pageerror', (e) => log.push('pageerror: ' + String(e).slice(0, 200)));
   const wait = (ms) => p.waitForTimeout(ms);
   const shot = async (name) => { await p.screenshot({ path: OUT + name + '.png' }); log.push('shot ' + name); };
-  const click = async (role, name, opts) => { const el = p.getByRole(role, { name }).first(); await el.click(opts); await wait(650); };
+  /* (a star's card takes no tap in its first moment, as a question does: tpCourse.hasty) */
+  const click = async (role, name, opts) => { const el = p.getByRole(role, { name }).first(); if (/Seguir|juego que sigue/.test(String(name))) { await el.waitFor(); await wait(700); } await el.click(opts); await wait(650); };
   const visible = async (role, name) => (await p.getByRole(role, { name }).count()) > 0 && p.getByRole(role, { name }).first().isVisible();
   try {
     await p.goto(require('./url.js')('App.dc.html'), { waitUntil: 'networkidle' });
