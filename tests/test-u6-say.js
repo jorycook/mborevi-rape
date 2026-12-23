@@ -579,7 +579,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   /* round 3: the swap, the child's greetings said with no beat, his refrain said */
   v(c).forward(E); run(500);
   x = v(c);
-  check('song, round 3: the turns swap («Nde» on the greetings)', x.beat.rows.every((r, k) => r.nde === (lines[k].who === 'mborevi') && r.his === (lines[k].who === 'nde')) && x.beat.hint.indexOf('Ahora saludás vos') === 0 && x.beat.aria === 'Decí tu parte', x.beat.hint);
+  check('song, round 3: the turns swap («Nde» on the greetings)', x.beat.rows.every((r, k) => r.nde === (lines[k].who === 'mborevi') && r.his === (lines[k].who === 'nde')) && x.beat.hint.indexOf('Ahora saludás vos') === 0 && x.beat.gn === 'Ndeháma!' && x.beat.aria === 'Decí tu parte', [x.beat.gn, x.beat.hint]);
   const n1 = S.tunes().length;
   phases.length = 0;
   c.setState = (p) => { set(p); const st = c.state; const last = phases[phases.length - 1]; const k2 = st.phase + ':' + st.row; if (st.phase !== 'idle' && (!last || last.k !== k2)) phases.push({ k: k2, at: now }); };
@@ -603,7 +603,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   x = v(c);
   /* V03: the child's second greeting started by itself, with its chime, as soon as his answer ended; now it waits for
      a tap, as the first one does, under the round's hint (also said to a screen reader) */
-  check('song, round 3: his answer over, the child\'s next greeting waits for a tap: its row, the microphone, the round\'s hint', c.state.phase === 'wait' && c.state.row === 2 && x.beat.aria === 'Decí tu parte' && x.beat.gn === 'Ere!' && x.beat.hint === "Ahora saludás vos: tocá el micrófono y decí tu parte. Sin voz todavía: un grande lee las partes de Mborevi'i." && x.beat.micOff === 'false' && x.beat.rows[2].chips && x.announce === 'Ahora saludás vos: tocá el micrófono y decí tu parte.', [c.state.phase, c.state.row, x.beat.aria, x.beat.hint, x.announce]);
+  check('song, round 3: his answer over, the child\'s next greeting waits for a tap: its row, the microphone, the round\'s hint', c.state.phase === 'wait' && c.state.row === 2 && x.beat.aria === 'Decí tu parte' && x.beat.gn === 'Ndeháma!' && x.beat.hint === "Ahora saludás vos: tocá el micrófono y decí tu parte. Sin voz todavía: un grande lee las partes de Mborevi'i." && x.beat.micOff === 'false' && x.beat.rows[2].chips && x.announce === 'Ahora saludás vos: tocá el micrófono y decí tu parte.', [c.state.phase, c.state.row, x.beat.aria, x.beat.hint, x.announce]);
   run(30000);
   check('song, round 3: …for as long as it takes: nothing starts by itself, no chime', c.state.phase === 'wait' && beeps().length === b0 && !c.state.stars[2], [c.state.phase, beeps().length - b0]);
   v(c).beat.tap();
@@ -689,6 +689,29 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   for (let ms = 0; ms < 8000 && c.state.phase === 'mine'; ms += 10) run(10);
   check('song, round 3, with clips: the child\'s greeting (its clip 2.4 s) ends by itself at 4.8 s, at least the say game\'s 3.84 s', c.state.r === 2 && Math.abs(now - tm - 4800) <= 10 && now - tm >= Math.max(2500, 1.6 * 2400) && c.state.phase === 'his', [c.state.r, now - tm, c.state.phase]);
   unmount(c);
+
+  /* the turns swap: «Ndeháma!» is said once as the third round opens, with the microphone's bounce, and in no other
+     round; not over the child's tap; with no clip of it, or beside an engine that has not the line, nothing is */
+  const TURN = 'u:' + C.fold(C.VOICE.turn);
+  const third = (more, how) => {
+    S.reset(Object.assign({}, clips, more));
+    c = mount(Board.Say, stateFor(id, 'song', 'L2'));
+    for (let ms = 0; ms < 8000 && v(c).fwdOff === 'true'; ms += 100) run(100);
+    onward(c); run(1500);
+    const before = S.played(TURN).length;
+    onward(c); run(500);
+    if (how === 'quick') v(c).beat.tap();
+    run(700);
+    const out = { r: c.state.r, before, said: S.played(TURN).length, nudge: c.state.nudge === c.lineId };
+    unmount(c);
+    return out;
+  };
+  let t = third({ [TURN]: 1000 });
+  check('song, round 3: «Ndeháma!» said once as it opens, the microphone bouncing, and not before', t.r === 2 && !t.before && t.said === 1 && t.nudge, t);
+  t = third({ [TURN]: 1000 }, 'quick');
+  check('song, round 3: a child who taps at once is not told again whose turn it is', t.r === 2 && !t.said, t);
+  t = third({});
+  check('song, round 3: with no clip of «Ndeháma!», the microphone bounces all the same', t.r === 2 && !t.said && t.nudge, t);
 
   /* K3 in the song's first round: the microphone over the model, then «Parar»: a tap on the grey «Upéi» plays the
      model (the refrain), «Ehendu raẽ» bouncing */

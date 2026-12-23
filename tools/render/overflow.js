@@ -23,9 +23,8 @@
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
 // closest to it, and no line of the header on what is drawn of him, on a star of the path or on another control; and
 // the small stars of every lit big star whole, above the night's card at its tallest too. There too, in the window of
-// the drawing's own size: the title's keyboard ring drawn over him where it crosses him, a tap
-// there reaching him; and, the fonts let in one family at a time, the header measured again as each comes in (each of
-// these also fails the run).
+// the drawing's own size: the title's keyboard ring drawn over him where it crosses him, a tap there reaching him; and,
+// the fonts let in one family at a time, the header measured again as each comes in (each of these also fails the run).
 // Then the sky's sheet of units of every grade with nights, in those three windows: no unit's name broken, each at 12
 // px or more. Then the pairs game's word cards, in those three windows: every word of every night that has the game,
 // face up (each game's word cards its own words, one each), none broken, none past its card, each drawn at 12 px or
@@ -751,9 +750,9 @@ async function ends(b) {
    or when he lands on the star), a star of the path (its 64 px tap area) or any other control (his own tap area, the
    box his drawing sits in, is left to the box of his shapes). The title is on one line, at 18 px or more (a long one is
    drawn smaller to fit its line, never on two). And the small stars a lit big star keeps are whole, on the units that
-   can be played: the unit's own and those of the star that begins the path (the last unit's), which has the night's card
-   right under it; there with the card of the unit's first night too, taller than the one of a unit reopened. None is
-   under the card, on him, on another star, on a line of the header or past the side. Only the units that do not are
+   can be played: the unit's own and those of the star that begins the path (the last unit's), which has the night's
+   card right under it; there with the card of the unit's first night too, taller than the one of a unit reopened. None
+   is under the card, on him, on another star, on a line of the header or past the side. Only the units that do not are
    listed; HEADS_ALL=1 lists every one. */
 const HOP = Math.max(0, ...[...fs.readFileSync(S + '/project/Main.dc.html', 'utf8').matchAll(/@keyframes tp-hop[\w-]*\{((?:[^{}]*\{[^{}]*\})*)\}/g)]
   .flatMap((m) => [...m[1].matchAll(/translateY\((-?[\d.]+)%\)/g)].map((t) => -parseFloat(t[1]))));

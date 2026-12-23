@@ -1825,7 +1825,7 @@
   },
   {
    "id": "G.turn",
-   "where": "the child's turn in a talk and in the story it makes",
+   "where": "the child's turn: as the song's turns swap (2.º grado, unit 6, night 3) and once the story the child made has been told (3.º grado, unit 2, night 3)",
    "gn": "Ndeháma!",
    "es": "¡Ahora vos!",
    "rests": [
@@ -1837,8 +1837,7 @@
     "joj:blogs: «Che haitéma hína ko'ág̃a. ||| Es mi turno ahora.»",
     "«Ko'ág̃a nde!»: none found"
    ],
-   "sure": "medium",
-   "on_a_screen": false
+   "sure": "medium"
   },
   {
    "id": "H.who",
@@ -1926,6 +1925,16 @@
    "ms": 1597,
    "sha1": "f537d9e36e",
    "id": "c66b57715"
+  },
+  {
+   "key": "u:ndeháma",
+   "text": "Ndeháma!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 555251741), read as a line",
+   "threads": 2,
+   "heard": "ndeháma",
+   "ms": 1014,
+   "sha1": "6e30b7092f",
+   "id": "c55b22667"
   },
   {
    "key": "w:tandepyhare porãite, mbyja",

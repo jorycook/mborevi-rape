@@ -141,30 +141,30 @@ should still look at in each, the rhyme game's name among it, is in [MEC.md](MEC
   tongue twister in mb and a greeting song to the star, said in turns with Mborevi'i. Each night's first game ends on a
   card with the whole text, as the planning guide shows a poem on a lámina: a row for each line (the poem's rhyming
   syllables on its couplet's colour, the tongue twister's mb in magenta, the song's lines led by who says them, which a
-  screen reader is told too), the whole text heard once, line after line, and a row's own line at a tap, each line
-  heard keeping a mint edge; «Upéi» waits until every line has had its turn (at once when none can play), and a tap on
-  it meanwhile, while nothing plays, plays the lines not heard yet. The rhyme game deals four rounds, the poem's two
-  pairs and then two pairs of words met before, its wrong cards beginning like the right word wherever the grade has
-  words met that begin so (mb- beside mbujape, a- beside aranduka). A later round never deals as a wrong card a word an
-  earlier round of the play asked or found, nor shows a picture under a second name (the glass is «y» or «Hay'use»,
-  never both); any other wrong card may come back, so that the earlier rounds never use up the words that begin like
-  the right one, and the first letter never finds the answer alone. It names its cards one by one after the word (with
-  the voice off every word is written, and it asks to read: «Emoñe'ẽ» · «Leé: ¿qué dice?»), and marks the last
-  syllable of both words alike once the right one is found.
-  In the poem's speaking game the child says a line before hearing it, its last word shown as its picture beside a
-  blank, then written in (until then «Ehendu raẽ» is named without it, for a screen reader; with the voice off, the
-  hint asks to say the line aloud). The voice says the lines at its own pace: it never sings, and it never plays during
-  a run. The beat is the app's own, short ticks on the audio clock (`tpSound.tune`, `C.beats`): one on every beat, the
-  stressed syllable on the beat and the syllables before it just ahead, never a tick for each syllable; each group of
-  syllables lights from its first one until the next group starts, as the audio clock (less the output's latency)
-  reaches it. A run starts with a tap on the microphone, which counts it in (3, 2, 1 in the tongue twister), sounds with
-  the voice off too, and stops at a tap, «Upéi», Back, the close button or the page put aside; a double tap is one tap
-  (for 400 ms after a tap that started a run or a greeting, another does nothing). In a first round, a tap on the grey
-  «Upéi» while nothing plays and no run is under way plays the model, and «Ehendu raẽ» bounces. The tongue twister is
-  said three times, slow, fast and faster (`C.tempo`, from the voice's own pace: the last faster than the voice, on the
-  L2 track as fast as it). The song has no melody yet, so it is a chant in turns: the refrain on the beat; then
-  Mborevi'i's greetings, said with the beat silent, each answered by the child's refrain on the beat; then the turns
-  swap, and the child says the greetings as greetings are said, never chanted (the Programa's footnote, p. 53:
+  screen reader is told too), the whole text heard once, line after line, and a row's own line at a tap, each line heard
+  keeping a mint edge; «Upéi» waits until every line has had its turn (at once when none can play), and a tap on it
+  meanwhile, while nothing plays, plays the lines not heard yet. The rhyme game deals four rounds, the poem's two pairs
+  and then two pairs of words met before, its wrong cards beginning like the right word wherever the grade has words met
+  that begin so (mb- beside mbujape, a- beside aranduka). A later round never deals as a wrong card a word an earlier
+  round of the play asked or found, nor shows a picture under a second name (the glass is «y» or «Hay'use», never both);
+  any other wrong card may come back, so that the earlier rounds never use up the words that begin like the right one,
+  and the first letter never finds the answer alone. It names its cards one by one after the word (with the voice off
+  every word is written, and it asks to read: «Emoñe'ẽ» · «Leé: ¿qué dice?»), and marks the last syllable of both words
+  alike once the right one is found. In the poem's speaking game the child says a line before hearing it, its last word
+  shown as its picture beside a blank, then written in (until then «Ehendu raẽ» is named without it, for a screen
+  reader; with the voice off, the hint asks to say the line aloud). The voice says the lines at its own pace: it never
+  sings, and it never plays during a run. The beat is the app's own, short ticks on the audio clock (`tpSound.tune`,
+  `C.beats`): one on every beat, the stressed syllable on the beat and the syllables before it just ahead, never a tick
+  for each syllable; each group of syllables lights from its first one until the next group starts, as the audio clock
+  (less the output's latency) reaches it. A run starts with a tap on the microphone, which counts it in (3, 2, 1 in the
+  tongue twister), sounds with the voice off too, and stops at a tap, «Upéi», Back, the close button or the page put
+  aside; a double tap is one tap (for 400 ms after a tap that started a run or a greeting, another does nothing). In a
+  first round, a tap on the grey «Upéi» while nothing plays and no run is under way plays the model, and «Ehendu raẽ»
+  bounces. The tongue twister is said three times, slow, fast and faster (`C.tempo`, from the voice's own pace: the last
+  faster than the voice, on the L2 track as fast as it). The song has no melody yet, so it is a chant in turns: the
+  refrain on the beat; then Mborevi'i's greetings, said with the beat silent, each answered by the child's refrain on
+  the beat; then the turns swap («Ndeháma!» · *¡Ahora vos!*, said as the round opens and written under the microphone),
+  and the child says the greetings as greetings are said, never chanted (the Programa's footnote, p. 53:
   [MEC.md](MEC.md)): each greeting starts at a tap of the microphone, the second one too, with no count-in, and ends at
   another tap, or by itself after max(3.5 s, twice its clip). During Mborevi'i's turns the microphone rests, dimmed
   («Ehendu», «Escuchá a Mborevi'i.»), and a tap on it does nothing. While a round of the tongue twister or the song is
@@ -439,12 +439,11 @@ Both are private until you share them from claude.ai.
 | 3.º grado | 6 | The first two units written (1 «Mba'éichapa ojeporu?», instructions: how to use things and appliances; 2 «Mombe'u», two tales told in Paraguay and a story the child makes), their Guarani drafted and checked string by string as `docs/g3-unit1-check.json` and `docs/g3-unit2-check.json` record: not a Guarani speaker's approval either; the other four outlined |
 | 4.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
-There are 292 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
+There are 293 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
 sound the app plays (see [Making the voice clips](#making-the-voice-clips)). Each grade loads only its own sound file,
 so a clip is in the file of every grade whose nights ask for it: Preescolar's has 54 clips, 1.º grado's 94, 2.º grado's
-93 and 3.º grado's 114, and Mborevi'i's 9 lines (the 8 that every grade plays and the question of the recipe's game) are
-in a file every grade loads (`tp-sound-ui.js`): 364 in all, 292 different. No person has listened yet to the clips made
-since 2026-12-13.
+93 and 3.º grado's 114, and Mborevi'i's own 10 lines, most of them said in every grade, are in a file every grade loads
+(`tp-sound-ui.js`): 365 in all, 293 different. No person has listened yet to the clips made since 2026-12-13.
 
 - **Held back** until a person approves one on the listening page, whose marks decide what enters the app: five. Four
   are left of the 33 that the page held back on 2026-12-13, when each was made again by the re-take rule and 29 entered
@@ -467,10 +466,11 @@ since 2026-12-13.
 - **3.º grado:** 26 clips and the recipe's question were made for its unit 1 (`docs/g3-unit1-check.json`), and 81 for
   its unit 2 (`docs/g3-unit2-check.json`), which plays seven words of earlier grades too, copied from their files. Each
   record's «voice» gives the take, its rate and its seed.
-- **The greetings:** ten clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?» and «Tandepyhare
-  porãite» among it (`docs/greetings-check.json`, «voice»). The clips of the five phrases it no longer says are gone.
+- **The greetings:** eleven clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?», «Tandepyhare
+  porãite» and «Ndeháma!» among it (`docs/greetings-check.json`, «voice»). The clips of the five phrases it no longer
+  says are gone.
 
-The listening page (`voces/`) has 356 clips: the 292, the 5 held, and 59 alternates that are not in the app, for a
+The listening page (`voces/`) has 357 clips: the 293, the 5 held, and 59 alternates that are not in the app, for a
 listener to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*,
 the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again,
 the two Jajotopáta had and the two avati had, another take of avati, the 29 held takes the new clips replaced, a new
@@ -809,20 +809,20 @@ Back or the page put aside, a double tap that starts one run, and the lights by 
 clock, an output that never starts or a clock that stands still; the tempo row, only the tempo in play a pill; a tap on
 the grey «Upéi» that plays the model); the song's three rounds (Mborevi'i's lines said with the beat silent while the
 microphone rests, a tap on it doing nothing, his lines written for max(3000 ms, 130 ms a letter) when they cannot play
-and kept through the child's count-in, the child's refrain on the beat, then the swap: each greeting started by a tap,
-the second waiting for one, said with no beat and ended by a tap or after max(3500 ms, twice its clip)); in both,
-«Ehendu raẽ» resting while a round is under way (dimmed, a tap on it in any phase doing nothing to the round, which goes
-on to its star) and playing the model once the round is over; and the first game's text card (the whole text heard line
-by line, the line playing marked, each line heard marked with a mint edge, the song's rows named with who says them,
-«Upéi» waiting for it, or working at once where no line can play, and a tap on it meanwhile playing the lines not heard
-yet). It checks unit 6's small text at 15 px. It starts from a voice index without unit 6's lines, whether or not the
-app has their clips (it has them all now), so that each path decides: the paths with clips are played with clips the
-test pretends are there, the paths without with none. And the speaking game and the first game of every other night
-give, tap for tap, the values the boards gave before unit 6 (`main` at ed00032, read from git), but for the picture each
-of the child's lines has got since, which must be the one its lesson gives it. Beside main's engine (ed00032's
-`tp-course.js`, which a phone's service worker can serve with the new boards) the two boards give the values main's
-boards gave, on every night of every grade: with the engine run before the lessons, as every page runs it (unit 6 is
-then being written), and after them (unit 6's nights too).
+and kept through the child's count-in, the child's refrain on the beat, then the swap: «Ndeháma!» said once as it opens,
+not over a child who taps at once; each greeting started by a tap, the second waiting for one, said with no beat and
+ended by a tap or after max(3500 ms, twice its clip)); in both, «Ehendu raẽ» resting while a round is under way (dimmed,
+a tap on it in any phase doing nothing to the round, which goes on to its star) and playing the model once the round is
+over; and the first game's text card (the whole text heard line by line, the line playing marked, each line heard marked
+with a mint edge, the song's rows named with who says them, «Upéi» waiting for it, or working at once where no line can
+play, and a tap on it meanwhile playing the lines not heard yet). It checks unit 6's small text at 15 px. It starts from
+a voice index without unit 6's lines, whether or not the app has their clips (it has them all now), so that each path
+decides: the paths with clips are played with clips the test pretends are there, the paths without with none. And the
+speaking game and the first game of every other night give, tap for tap, the values the boards gave before unit 6
+(`main` at ed00032, read from git), but for the picture each of the child's lines has got since, which must be the one
+its lesson gives it. Beside main's engine (ed00032's `tp-course.js`, which a phone's service worker can serve with the
+new boards) the two boards give the values main's boards gave, on every night of every grade: with the engine run before
+the lessons, as every page runs it (unit 6 is then being written), and after them (unit 6's nights too).
 
 ```bash
 node tests/test-g3-unit1.js

@@ -301,9 +301,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    - The song ('song'), a chant in turns (no melody yet, and the voice does not sing): the first round, the refrain,
      its model, then the child's run; the second, call and response: one tap, then Mborevi'i's greetings, said at the
      voice's own pace with the beat silent, each answered by the child's refrain on the beat after a short count-in;
-     the third, the turns swap: the child says the greetings as greetings are said, never chanted (Programa p. 53),
-     each started with a tap (the first with the round's) and ended with one, or by itself once there was time to say
-     it, while Mborevi'i listens, and he answers with the refrain, said. During his turns the microphone rests, dimmed:
+     the third, the turns swap («Ndeháma!», «¡Ahora vos!», said as it opens and written under the microphone): the
+     child says the greetings as greetings are said, never chanted (Programa p. 53), each started with a tap (the first
+     with the round's) and ended with one, or by itself once there was time to say it, while Mborevi'i listens, and he
+     answers with the refrain, said. During his turns the microphone rests, dimmed:
      «Ehendu», listen to him, and a tap on it does nothing. With the voice off his turns are written in his bubble, for
      as long as a grown-up takes to read them, and stay there through the child's count-in. A tap during a run or its
      count-in stops the round, with no star.
@@ -897,7 +898,13 @@ this.setState({ playing: -1, talk: false, ok: rid, row: -1, nudge: first ? rid :
 this.lineId = rid;
 /* the microphone bounces: a round after the first begins with it, and a tap on «Upéi» before it was used shows it */
 const bounce = () => this.setState({ nudge: rid, nth: this.state.nth + 1 });
-this.callMic = () => { const now = this.state; if (this.lineId === rid && now.phase === 'idle' && now.praised !== rid && !now.finished) bounce(); };
+this.callMic = () => {
+const now = this.state;
+if (this.lineId !== rid || now.phase !== 'idle' || now.praised === rid || now.finished) return;
+bounce();
+/* the turns have swapped: Mborevi'i gives the child the turn */
+if (swap) C.say(C.VOICE.turn);
+};
 const id = rid;
 const help = id && st.helped === id ? st.help : 0;
 const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
@@ -1058,7 +1065,7 @@ bg: running || ph === 'mine' ? '#FF8FAB' : his ? '#CFC6FF' : praised ? '#B8F0E0'
 icon: !(ph === 'count' && st.count > 0),
 counting: ph === 'count' && st.count > 0,
 count: st.count ? String(st.count) : '',
-gn: ph === 'mine' ? "Mborevi'i ohendu…" : his ? 'Ehendu' : praised ? 'Iporãite!' : 'Ere!',
+gn: ph === 'mine' ? "Mborevi'i ohendu…" : his ? 'Ehendu' : praised ? 'Iporãite!' : swap ? 'Ndeháma!' : 'Ere!',
 hint: ph === 'mine' ? "Mborevi'i escucha. Tocá cuando termines." : his ? hisHint : praised ? (song ? '¡Muy bien! Podés decirlo otra vez o seguir.' : SAID_AT[r]) : hint
 },
 face: C.pic('mborevi'),

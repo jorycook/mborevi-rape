@@ -455,7 +455,7 @@ wave: { arcs: talk || mute ? 0 : 1, bars: talk ? 1 : 0, mute: mute ? 1 : 0, a0: 
 listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: un grande lee ' : 'Ehendu: escuchá ') + (making ? 'la pregunta' : mute ? 'la página' : 'esta página') + (mute ? ' en voz alta' : ''),
 talk,
 nudge: help && !making ? nudge(0) : st.nudge === id && id ? 'tp-nudge 1.6s ease-in-out' : 'none',
-onward: finished ? { gn: 'Jaha!', es: 'Seguir' } : mine && last ? { gn: 'Opa!', es: fresh ? '¡Fin! Una estrella' : '¡Fin!' } : { gn: 'Upéi', es: told && last ? 'Ahora vos' : 'Siguiente' },
+onward: finished ? { gn: 'Jaha!', es: 'Seguir' } : mine && last ? { gn: 'Opa!', es: fresh ? '¡Fin! Una estrella' : '¡Fin!' } : told && last ? { gn: 'Ndeháma!', es: '¡Ahora vos!' } : { gn: 'Upéi', es: 'Siguiente' },
 prev: () => {
 if (!calm()) return;
 if (p > 0) to({ p: p - 1 });

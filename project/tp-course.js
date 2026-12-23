@@ -593,8 +593,8 @@
     if (Date.now() - board.since < 350) return '';
     return ((o.at ? o.at + 1 + ' de ' + o.of + '. ' : '') + (o.more || '')).trim();
   };
-  /* What a game's end card says of the answers: how many were right at the first try; and to a child who needed a second
-     one every time, that they all came out, never a nought. */
+  /* What a game's end card says of the answers: how many were right at the first try; and to a child who needed a
+     second one every time, that they all came out, never a nought. */
   C.firstTry = function (first, of) {
     return first ? first + ' de ' + of + ' a la primera.' : 'Te salieron las ' + of + '.';
   };
@@ -2353,6 +2353,8 @@
     /* the order game's question, as it opens: a story's, and a recipe's */
     first: "Mba'épa ojehu raẽ?",
     steps: "Mba'épa jajapo raẽ?",
+    /* the child's turn, as the song's turns swap */
+    turn: 'Ndeháma!',
     /* the words from before, as they open (C.RECALL) */
     recall: C.RECALL.gn
   };
