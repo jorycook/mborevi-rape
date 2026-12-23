@@ -3,9 +3,9 @@
    shows, in their order. Every written unit but 2.º grado's unit 6 (the songs, rhymes and tongue twisters, whose
    questions have rules of their own, below) must deal exactly what tests/bigstar.json says, on every track, with three
    salts (three attempts), every unit before it lit (C.sample) and none lit (no word brought back, the unit's own words
-   in their place). A unit added later is not in the snapshot, and not compared, until --write puts it there: node
-   tests/test-bigstar.js --write takes the snapshot again, only for a change meant to change a big star, such as a held
-   clip approved (what is asked by ear follows the voice index) or a unit added. It was first taken from Check as it was
+   in their place). A unit added later fails until it is in the snapshot: node tests/test-bigstar.js --write takes the
+   snapshot again, and says how many attempts are new, changed or gone. Only for a unit added, or a change meant to
+   change a big star, such as a held clip approved (what is asked by ear follows the voice index). It was first taken from Check as it was
    before the rhyme and line questions came, and again since for the clips approved, for the pictures of a question
    asked in 1.º grado's units 6 to 8 (a raised hand and what is asked for, no longer the plain thing: 26 attempts
    changed), for 3.º grado's unit 1 (18 added), and for its recipe's question, whose wrong pictures are now steps
@@ -58,9 +58,11 @@ const deal = () => {
 };
 
 if (process.argv.includes('--write')) {
-  const out = deal();
+  const out = deal(), was = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  const is = Object.keys(out), changed = is.filter((k) => k in was && JSON.stringify(was[k]) !== JSON.stringify(out[k]));
   fs.writeFileSync(FILE, JSON.stringify(out, null, 1) + '\n');
-  console.log('wrote ' + FILE + ': ' + Object.keys(out).length + ' attempts');
+  console.log('wrote ' + FILE + ': ' + is.length + ' attempts, ' + is.filter((k) => !(k in was)).length + ' new, ' + changed.length + ' changed, ' + Object.keys(was).filter((k) => !(k in out)).length + ' gone');
+  changed.slice(0, 20).forEach((k) => console.log('  changed: ' + k));
   process.exit(0);
 }
 
@@ -74,6 +76,8 @@ Object.keys(want).forEach((k) => {
   if (i >= 0 || a.length !== b.length) problems.push(k + ': round ' + ((i >= 0 ? i : a.length) + 1) + ' deals «' + (b[i >= 0 ? i : a.length] || 'nothing') + '», not «' + (a[i >= 0 ? i : a.length] || 'nothing') + '»');
   else same++;
 });
+const fresh = Object.keys(got).filter((k) => !(k in want));
+if (fresh.length) problems.push(fresh.length + ' attempts are not in the snapshot (' + [...new Set(fresh.map((k) => k.split(' ')[0]))].join(', ') + '): read what they deal, then node tests/test-bigstar.js --write');
 console.log(same + ' of ' + Object.keys(want).length + ' attempts of every other unit deal what the snapshot says');
 
 /* The words a child has missed come first. On every big star, track and a few attempts: with one word of the unit to go

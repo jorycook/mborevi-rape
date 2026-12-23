@@ -1937,6 +1937,28 @@ class Marks(unittest.TestCase):
         self.assertEqual(read_json(self.page), page)
 
 
+class Copied(unittest.TestCase):
+    """copy_clips.py: a grade's missing clips taken from the other grades' sound files, in the order of the keys asked
+    for; one its file has already is left as it is there, and one found nowhere is said"""
+    def test_says_what_is_copied_there_already_and_nowhere(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        project, out = os.path.join(tmp, 'project'), os.path.join(tmp, 'out')
+        os.makedirs(project)
+        line = '  c[{}] = {{ b: "{}", ms: 600, kind: "synthetic" }};\n'
+        clips = {'pre': {'w:pira': 'UElSQQ==', 'w:jagua': 'SkFHVUE='}, 'g1': {'w:tesa': 'VEVTQQ=='}, 'g3': {'w:pira': 'T1RSTw=='}}
+        for g, cs in clips.items():
+            write(os.path.join(project, f'tp-sound-{g}.js'), ''.join(line.format(json.dumps(k), b) for k, b in cs.items()))
+        keys = os.path.join(tmp, 'keys.json')
+        write(keys, json.dumps(['w:tesa', 'w:pira', 'w:havõ', 'w:jagua']))
+        said = subprocess.run([sys.executable, os.path.join(HERE, 'copy_clips.py'), project, 'g3', keys, out],
+                              capture_output=True, text=True, check=True).stdout.splitlines()
+        self.assertEqual(said, ['2 copied: w:tesa, w:jagua', 'in tp-sound-g3.js already: w:pira', 'in no file: w:havõ'])
+        with open(os.path.join(out, 'tp-sound-g3.js'), encoding='utf-8') as fh:
+            got = [l for l in fh.read().splitlines() if l.startswith('  c[')]
+        self.assertEqual(got, [line.format('"w:tesa"', 'VEVTQQ==').rstrip('\n'), line.format('"w:jagua"', 'SkFHVUE=').rstrip('\n')])
+
+
 class Approved(unittest.TestCase):
     """a clip a listener let into the app (marks.py: approved on its listening page entry) is judged, reported apart when
     it fails, and never made again; merge_review.py keeps the approval while the audio is the same"""

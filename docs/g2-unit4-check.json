@@ -1,5 +1,6 @@
 {
  "about": "How the Guarani of 2.º grado, unit 4 («Pundie»: the letters k, ch and s, j and h, then the tilde and the nasal mark) was written: two independent drafts (fidelity to the MEC's planning guide; only words, glosses and pictures the child already has in the app), a merge, three independent checks of every string (spelling and syllables; meaning, grammar and truth; usage, register and attestation), a settle step that applied what two checks agreed on («final.changes»), and a re-check of what it changed. «final» is the unit as it is in project/tp-grades.js: the night's mode is written there as «letters» ('start' or 'marks'), and chipa's gloss is «chipa», as 2.º grado unit 2 writes it (the Paraguayan spelling, the MEC's too), where the team's files had «chipá». What the team asked of the app (the gloss hidden on «¿Con qué letra empieza?», the read-only rounds of the words the voice cannot say, the strip of ´ and ~ kept away from the puso) is in «final.notes» and «final.doubts»; MEC.md says what was done.",
+ "made_by": "Every draft, reading, check and verdict told of here was made by artificial intelligence programs working from written sources, not by people (a «listener» is a person). No Guarani speaker has approved it.",
  "drafts": [
   {
    "unit": {

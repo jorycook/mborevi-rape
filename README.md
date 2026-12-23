@@ -2,7 +2,7 @@
 
 A Guarani app for children, organised by the grades of Paraguay's Ministry of Education (MEC). Mborevi'i, a little
 tapir, walks along the Milky Way (*Mborevi Rape*, "the tapir's path") from one lesson to the next. Each grade is a
-constellation of the Guarani sky.
+constellation of the Guarani sky. It is an independent project that follows the MEC's programs, not an app of the MEC.
 
 - **Grades, not CEFR levels:** Preescolar, then 1.º to 9.º grado of the Educación Escolar Básica, in the MEC's three
   cycles.
@@ -41,18 +41,23 @@ night. Each unit ends with its big star, a quiz.
 | Yvága mombe'u · *Cuento del cielo* | listens to the sky story, read aloud page by page | Ahendu, Amoñe'ẽ |
 | Mba'épa ojehu raẽ? · *¿Qué pasó primero?* | puts a story's pictures in order, three and then four, each page heard from its card (after the story: the sky's, on its two nights, and the race of 3.º grado's unit 2) | Ahendu |
 | Mombe'u · *Cuento* | listens to a tale page by page, each with its scene, and says with a picture what is going to happen, with no wrong answer (3.º grado unit 2) | Ahendu, Amoñe'ẽ |
-| Mávapa, moõpa, araka'épa? · *¿Quién, dónde, cuándo?* | answers who, where, when and what about a tale, each answer's picture filling a window of its map; after a miss the page that tells it opens and is read again (3.º grado unit 2) | Amoñe'ẽ, Ahendu |
+| Mávapa, moõpa, araka'épa? · *¿Quién, dónde, cuándo?* | answers who, where, when and what about a tale, each answer's picture filling a window of its map; after a miss the page that tells it opens and is read again (3.º grado unit 2) | Ahendu |
 | Ejapo peteĩ mombe'u · *Hacé un cuento* | makes a story by choosing when, who, where and what is found, hears it told, then tells it over the same pictures (3.º grado unit 2) | Añe'ẽ |
 | Mba'épa jajapo raẽ? · *¿Qué hacemos primero?* | puts the steps of a recipe, a mbeju, in order, three and then four, each heard as it goes in (3.º grado unit 1) | Ahendu |
 | Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit, one or two of them about words of the grade's earlier units (in 2.º grado's unit 6, among them a rhyme and a question about a line of another night's text; in 3.º grado's unit 1, what a task needs and what comes after a step of the recipe; in its unit 2, who, where, when or what in each of its tales) | Ahendu, Amoñe'ẽ |
 
-The Guarani of 2.º grado's unit 6, its three games' names among it (`C.GAMES` and `C.TEXT_UI` in `project/tp-course.js`,
-the unit in `project/tp-grades.js`), was settled by drafting it and checking it string by string, as
-`docs/g2-unit6-check.json` records. 3.º grado's unit 1, its four games' names among it, was drafted and then read string
-by string by one other reader, both against sources (`docs/g3-unit1-check.json`): fewer eyes than 2.º grado's units had.
-Its unit 2, the names of its three games among it, had two drafts, a merge, three readers for every string and a fifth
-reader for the whole (`docs/g3-unit2-check.json`). None of this is a Guarani speaker's approval: what a Guarani teacher
-should still look at in each, the rhyme game's name among it, is in [MEC.md](MEC.md).
+**Who has checked the Guarani: programs, not people.** It was drafted and checked by artificial intelligence working
+from written sources: corpora, dictionaries, grammars and the MEC's documents. Where this file, MEC.md and the records
+in `docs/` speak of a draft, a reader, a check or a judge, they mean a run of such a program. Only the «listener» who
+marked clips on the listening page is a person. No Guarani speaker and no teacher has approved the texts yet: what one
+should look at in each unit is in [MEC.md](MEC.md), and [where to answer](#listen-to-the-voice-clips) is below.
+
+The records say how each unit was settled. 2.º grado's unit 6, its three games' names among it (`C.GAMES` and
+`C.TEXT_UI` in `project/tp-course.js`, the unit in `project/tp-grades.js`), was drafted and then checked string by
+string (`docs/g2-unit6-check.json`). 3.º grado's unit 1, its four games' names among it, had one draft and one reading
+of every string (`docs/g3-unit1-check.json`): fewer than 2.º grado's units had. Its unit 2, the names of its three games
+among it, had two drafts, a merge, three readings of every string, a fifth of the whole, and one more once it was built
+(`docs/g3-unit2-check.json`).
 
 - **A night opens with words from before.** From a grade's second night on, a night not begun yet first asks two or
   three words of the nights already played («Nemandu'ápa?», *¿Te acordás?*), in the board of «Ehendu ha eiporavo»: first
@@ -371,11 +376,14 @@ Settings, open Pages, choose «Deploy from a branch», then the branch `main` an
 After one visit with a connection, the app opens without one: from the home-screen icon, a bookmark or a shared link,
 on the path where the child left off, with the voice of the grade in play. `sw.js`, a service worker, does it:
 
-- Every request for a file of the site goes to the network first, exactly as without it, so a visit with a connection
-  always runs what `main` has now: **a deploy reaches everyone at their next visit with a connection**, as before.
-- It keeps a copy of each good answer (one per file, in the browser's Cache Storage) and answers with the copy only
-  when the network does not answer at all. A page that cannot be reached gets its copy; the start page (`./`, which
-  the icon opens, or `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
+- Every request for a file of the site goes to the network first, so a visit with a good connection runs what `main` has
+  now: **a deploy reaches everyone at their next visit with a good connection**.
+- It keeps a copy of each good answer (one per file, in the browser's Cache Storage), and answers with the copy when the
+  network does not: at once when the request fails, and after 6 s when no answer has begun to come. For the minute after
+  that, or until the network answers something, every file that has a copy is answered with it at once, while its
+  request still goes out. So on a very slow line a visit may run the earlier version once; what comes late is kept for
+  the next one. A page that cannot be reached gets its copy; the start page (`./`, which the icon opens, or
+  `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
 - An answer from a copy says so (`X-Mborevi-Copy: 1`), and the page asks the network again, 0.8 s later and then 2 s
   after that, before it takes one (`runtime/dc.js` for the boards and their scripts, `index.html` for the runtime):
   after a deploy, a request dropped on a weak line would otherwise run the earlier version's file beside the new ones.
@@ -416,18 +424,26 @@ self.addEventListener('activate', function (e) {
 });
 ```
 
-## See it on the canvas
+## Listen to the voice clips
 
-The app also lives on claude.ai as a Claude Design canvas, which keeps the published copy of everything in `project/`:
+**https://jorycook.github.io/mborevi-rape/voces/voces.html** plays every clip. A Guarani speaker can mark each one
+«Suena bien» or «Suena mal» and write how it should be, and the marks decide which clips enter the app
+(`tools/audio/marks.py` applies them). There they stay in the listener's own browser, so that one can go on another day;
+the foot of the page copies them all at once, to be sent to whoever passed the page on, or left in the project's
+[issues](https://github.com/jorycook/mborevi-rape/issues). A mistake in the written Guarani, or an answer to one of the
+questions that [MEC.md](MEC.md) keeps open for a teacher, can be left there too.
 
-- App: https://claude.ai/artifact/2gWEiYnoDjxVwaZC7dnMtx. The **App** board is the whole app, playable in place.
-  The other boards show each screen on its own. The order game («26 · Mba'épa ojehu raẽ: ordená el cuento») sits
-  next to the story it orders, in the row of the games (`project/canvas.json` places every board): on its own it
-  deals the first round of Preescolar's story night, silent, and can be played there.
-- Listening page for the voice clips: https://claude.ai/artifact/MD3owciKYk1epggzWcbMhr. A Guarani speaker can mark
-  each clip as good or not, and the marks decide which clips enter the app (`tools/audio/marks.py` applies them).
+## The owner's pages on claude.ai
 
-Both are private until you share them from claude.ai.
+Two more pages belong to the project's owner, and open only for those the owner shares them with:
+
+- **The canvas,** https://claude.ai/artifact/2gWEiYnoDjxVwaZC7dnMtx, a Claude Design canvas with the published copy of
+  everything in `project/`. The **App** board is the whole app, playable in place. The other boards show each screen on
+  its own. The order game («26 · Mba'épa ojehu raẽ: ordená el cuento») sits next to the story it orders, in the row of
+  the games (`project/canvas.json` places every board): on its own it deals the first round of Preescolar's story night,
+  silent, and can be played there.
+- **The listening page with a database,** https://claude.ai/artifact/MD3owciKYk1epggzWcbMhr: the same page, where the
+  marks of everyone who has it open are kept together.
 
 ## What is written
 
@@ -452,17 +468,17 @@ so a clip is in the file of every grade whose nights ask for it: Preescolar's ha
   though «Ejepohéi havõme» is said right. Preescolar's «Che tĩ», which the check had held (the recognizer still hears it
   «chete»), is in the app because a listener approved it there.
 - **2.º grado's unit 6:** twelve clips were made for it once its Guarani was settled: its new word *purahéi*, the nine
-  different lines of its three texts and the big star's two questions about them (the song's last line was made again
-  with the new greetings). Its other words are Preescolar's and 1.º grado's, copied from their files; every word, line
-  and question it plays has its clip. Every word the rhyme game can name aloud (its rhyme words and every wrong card it
-  can deal) was heard again from its MP3 with the word as its end: apyka (heard «apyha»), avati («ava'i») and Jajotopáta
-  («ñajotopáta») failed, and were made again in the file of every grade that has them. ka'i, whose last syllable beat
-  «kai» by less than +2, was made again, and so was avati, whose first new clip had the thinnest margins, now cut from
-  «avati ha kumanda» (`docs/g2-unit6-check.json`, «voice»). A third round measured each of the app's 38 clips with an
-  end from its MP3 and under four small changes of it: six were not firm (Jajotopáta, mbarakaja, mbyja, nambi, ryguasu
-  and the poem's «Oĩ peteĩ ype,»), and each was made again by the rule of [Making the voice
-  clips](#making-the-voice-clips); every clip of the app with an end is now firm, and so are the ten held words with an
-  end whose new clips entered the app on 2026-12-13.
+  different lines of its three texts and the big star's two questions about them (the song's third line, «Tandepyhare
+  porãite, mbyja!», was made again with the new greetings). Its other words are Preescolar's and 1.º grado's, copied
+  from their files; every word, line and question it plays has its clip. Every word the rhyme game can name aloud (its
+  rhyme words and every wrong card it can deal) was heard again from its MP3 with the word as its end: apyka (heard
+  «apyha»), avati («ava'i») and Jajotopáta («ñajotopáta») failed, and were made again in the file of every grade that
+  has them. ka'i, whose last syllable beat «kai» by less than +2, was made again, and so was avati, whose first new clip
+  had the thinnest margins, now cut from «avati ha kumanda» (`docs/g2-unit6-check.json`, «voice»). A third round
+  measured each of the app's 38 clips with an end from its MP3 and under four small changes of it: six were not firm
+  (Jajotopáta, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,»), and each was made again by the rule of
+  [Making the voice clips](#making-the-voice-clips); every clip of the app with an end is now firm, and so are the ten
+  held words with an end whose new clips entered the app on 2026-12-13.
 - **3.º grado:** 26 clips and the recipe's question were made for its unit 1 (`docs/g3-unit1-check.json`), and 84 for
   its unit 2 (`docs/g3-unit2-check.json`), which plays seven words of earlier grades too, copied from their files. Each
   record's «voice» gives the take, its rate and its seed.
@@ -1228,15 +1244,67 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 
 With `CANVAS=1`, the tools open the boards the way the design canvas does instead. That needs the canvas's own runtime
-saved locally as `project/support.js`, which is not in this repository; a Claude session can fetch it from the canvas
-type. `parity.js`, then `parity_diff.py`, use it to render every board on both runtimes and compare them pixel by pixel,
-then the screens of 2.º grado's unit 6, each board showing that step (`window.__tpSample`) after the same taps on both
-(the rhyme game, the poem's hidden word, the tongue twister and the song with their end cards, the three text cards and
-the five questions of the big star), and those of 3.º grado's unit 1 (a thing's card with its use, what a task needs,
-the house at night, the recipe, the sentence, the evening's talk and the five questions of its big star). `parity.js`
-exits with code 1 when a board throws on this project's runtime; `parity_diff.py` when a pair differs by more than 1 %
-of its pixels (sub-pixel text alone differs by up to about 0.3 %), when its two screenshots differ in size, or when the
-board threw.
+saved locally as `project/support.js`. It belongs to claude.ai and is not in this repository: without it, leave out
+`CANVAS=1` and `parity.js` (CI runs neither). `parity.js`, then `parity_diff.py`, use it to render every board on both
+runtimes and compare them pixel by pixel, then the screens of 2.º grado's unit 6, each board showing that step
+(`window.__tpSample`) after the same taps on both (the rhyme game, the poem's hidden word, the tongue twister and the
+song with their end cards, the three text cards and the five questions of the big star), and those of 3.º grado's unit 1
+(a thing's card with its use, what a task needs, the house at night, the recipe, the sentence, the evening's talk and
+the five questions of its big star). `parity.js` exits with code 1 when a board throws on this project's runtime;
+`parity_diff.py` when a pair differs by more than 1 % of its pixels (sub-pixel text alone differs by up to about 0.3 %),
+when its two screenshots differ in size, or when the board threw.
+
+## Adding a unit
+
+The units that are planned and not written are the `soon(…)` lines of `project/tp-grades.js`: a number, a title and its
+Spanish. The app shows them as «Noches en preparación». To write one, here 3.º grado's unit 3:
+
+1. **Settle its Guarani first,** each string from a source, and keep how it was settled in
+   `docs/g3-unit3-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each, what a review
+   changed, and what is left for a teacher (`left`). `docs/g3-unit2-check.json` is the newest to follow. The tests of a
+   grade's units read the records of all of them, so a clip that no record tells of fails.
+2. **Write the lessons.** The unit takes the place of its `soon(…)` line: `nights`, each with its title, its Spanish,
+   three or four `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
+   does not play the usual three. Its line in the grade's `canBy` (`window.__tpMeta`) is what the screens then say that
+   the child can do. The file's head comment tells the rest.
+3. **Draw its pictures** in `tools/art/pics.js`, and write the app's file again ([Pictures](#pictures)).
+4. **Write its names down,** under which a phone keeps a child's progress: `node tests/test-names.js --write`. A night
+   whose name changes later needs a line in `window.__tpRenamed`.
+5. **Give it its voice.** The keys it needs, and those of them that another grade says already:
+
+   ```bash
+   node tools/audio/unit_keys.js project g3 3 tools/audio/unit.json
+   ```
+
+   ```bash
+   node -p "JSON.stringify(require('./tools/audio/unit.json').map((x) => x.key))" > tools/audio/keys.json
+   ```
+
+   ```bash
+   python3 tools/audio/copy_clips.py project g3 tools/audio/keys.json tools/audio/out-copy
+   ```
+
+   ```bash
+   python3 tools/audio/merge_clips.py tools/audio/out-copy project g3
+   ```
+
+   `copy_clips.py` ends with the keys found in no file: those clips are still to be made ([Making the voice
+   clips](#making-the-voice-clips)). A key that cannot be made stays silent, and the screens allow for it. The new
+   record lists the copied keys (`copied`) and how each new clip was made (`voice`), and a record that lists where a
+   copied clip is (`files`) gets the new file. Then the index of the voice is written again:
+
+   ```bash
+   node tools/audio/voiced.js
+   ```
+
+6. **Take the snapshot of its big star,** once its questions have been read: `node tests/test-bigstar.js --write`, which
+   says how many attempts are new and which older ones changed (none should).
+7. **Test it.** Every `tests/test-*.js`, with a test of its own after `tests/test-g3-unit2.js`. If the unit has a game
+   that the version before cannot play, or a picture that it lacks, `tests/test-mix.js` has to say so in `MIXES`: that
+   version shows it as being written. Then its screens with `overflow.js`, and the site with `site-checks.js`
+   ([Previewing locally](#previewing-locally)).
+8. **Say it:** its section in [MEC.md](MEC.md), [What is written](#what-is-written) here, and the share picture, which
+   counts the grades (`tools/render/site-images.js`).
 
 ## Making the voice clips
 
@@ -1277,7 +1345,7 @@ That bar proves nothing by itself: of 225 takes of six phrases with a plain g, w
 it too, 20 of them takes of two single words (*oguata* 7, *jaguarete* 13). So the clips with a g̃ are the most nasal of
 the takes heard right, and they go first on the listening page, after the held ones.
 
-The check runs without the models, and is tested (172 tests) on the transcripts the recognizer gave for the app's clips
+The check runs without the models, and is tested (173 tests) on the transcripts the recognizer gave for the app's clips
 (and the g̃'s measure and its bar with stand-ins for the recognizer, `unit_keys.js` and `inventory.js` on lessons with
 texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the held words
 among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of `--exact`,
@@ -1798,7 +1866,11 @@ out.png 1400 1000` takes its picture.
   by Meta AI (`facebook/mms-1b-all`, Guarani adapter), CC BY-NC 4.0; it is a tool of `tools/audio` and is not part of
   the app.
 - **Mozilla Common Voice, Guarani** (version 15, CC0): sentences read by 48 people were measured once, to set the bar
-  for a g̃ in the voice check. None of it is in the repository.
+  for a g̃ in the voice check. None of the recordings is in the repository.
+- **Written sources:** the records in `docs/` quote single sentences as evidence, each marked with where it was read: the
+  Guarani Wikipedia (CC BY-SA), Tatoeba (CC BY 2.0 FR), Mozilla Common Voice (CC0), SMOL (CC BY 4.0), MADLAD-400
+  (ODC-BY) and other collections of web pages, Jojajovai, the AmericasNLP data, the Guarani Bible. Those sentences are
+  their authors'; none of the collections is in the repository.
 - **React** 18.3.1 by Meta is included in `runtime/vendor/` under the MIT licence, which is in `LICENSE-react.txt` next to it.
   The runtime that plays the boards (`runtime/dc.js`) is this project's own code.
 - **Fonts** (`runtime/fonts/`), all under the SIL Open Font License 1.1, whose texts are next to them: Andika by SIL
@@ -1806,4 +1878,5 @@ out.png 1400 1000` takes its picture.
   Ek Type, and Nunito by The Nunito Project Authors (cut to the characters the app needs, by
   `tools/fonts/subset-nunito.sh`).
 - **MEC documents:** they are not included. MEC.md cites them by title and page.
-- **App code and content:** no licence file has been chosen yet. Add one if others should be allowed to reuse it.
+- **App code and content:** no licence has been chosen yet. Until there is one, ask before reusing them, in the
+  [issues](https://github.com/jorycook/mborevi-rape/issues).

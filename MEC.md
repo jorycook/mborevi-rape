@@ -4,6 +4,13 @@ This file covers what the app says about the teaching of Guarani in Paraguay, th
 statement, and what the app does not cover yet. It was checked in November 2026 against the MEC documents listed below,
 and 2.º grado's unit 6, 3.º grado's first two units and the greetings in December 2026.
 
+**Who checked it: programs, not people.** The drafts, readings and checks this file tells of were made by artificial
+intelligence working from those documents and from written Guarani: corpora, dictionaries, grammars. No Guarani speaker
+and no teacher has approved the app's Guarani yet; the lists «Still open, for a Guarani teacher» say where to begin.
+Answers and corrections can be left in the project's [issues](https://github.com/jorycook/mborevi-rape/issues), and the
+voice can be judged clip by clip on the [listening page](https://jorycook.github.io/mborevi-rape/voces/voces.html).
+Mborevi Rape is an independent project, not an app of the MEC.
+
 ## Documents checked
 
 | Document | What was used | Pages |
@@ -125,8 +132,9 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | 3.º grado unit 1 («Mba'éichapa ojeporu?»): the things of the house and their use, the light and the television, the recipe, the sentence built word by word | Planning guide 3.º grado week E (p. 64); Priorización items 3 (p. 26), 7 (p. 27), 17 and 20 (p. 28), and item 9 of the mother-tongue table (p. 24) |
 | 3.º grado unit 2 («Mombe'u»): the two tales, the guess before each ends, the race's pictures in order, who, where, when and what, the race as a dialogue, the story the child makes and tells | Planning guide 3.º grado weeks 6 and 11 (pp. 66–67); Priorización items 1, 2 (p. 26), 6, 7, 9, 11, 13 (p. 27) and 17 (p. 28) |
 
-The full check of the Priorización is in `docs/mec-check.json`. Three agents read the document independently, a judge
-gave a verdict on each statement, and a fourth agent challenged each verdict.
+The full check of the Priorización is in `docs/mec-check.json`. Three readers went through the document independently, a
+judge gave a verdict on each statement, and a fourth reader challenged each verdict: programs all of them, as said
+above.
 
 ## What changed after the check
 
@@ -756,8 +764,9 @@ list. The Priorización 2021 has them in its Guarani table for 3.º grado (pp. 2
 | Ka'i ha jaguarete · El mono y el yaguareté | pypore · itakua · Mávapa? · Moõpa? · Araka'épa? · Mba'épa? | hears the monkey's tale, with its guess («Oikétapa ka'i?»); answers who, where, when and what about both tales, four questions each, the page at hand to look at again (items 9 and 11) |
 | Che amombe'u · Lo cuento yo | ysyry · ka'aguy · yvoty · ojuhu | says the race in turns with Mborevi'i (item 13); makes a story: when, who, where and what is found, 144 different ones, hears it told, then tells it (item 17, spoken) |
 
-**The same three nights on every track.** All of it is heard and spoken; the texts are on the screen for the child who
-reads, with the Spanish under them. The big star asks about both tales.
+**The same three nights on every track.** All of it can be heard, and its texts are on the screen for the child who
+reads, with the Spanish under them. The app counts the tales as reading, the questions as listening, and the dialogue
+and the story made as speaking. The big star asks about both tales.
 
 **The tales.** Both are told in Paraguay, and the app tells them in its own short words, seven pages each, with a credit
 line on the screen. The race of the ñandú and the tortoise is in the Guarani Corpus of the University of Southern
@@ -767,7 +776,9 @@ comic](https://www.portalguarani.com/639_domingo_aguilera_jimenez/28580_nandu_ha
 the monkey who reads the footprints at the jaguar's cave is one of the tales of [«Ka'i
 rembihasakue»](https://portalguarani.com/301_feliciano_acosta_alcaraz/17057_kai_rembihasakue__andanzas_del_mono__recopilacion_feliciano_acosta_y_domingo_adolfo_aguilera.html),
 gathered by Feliciano Acosta and Domingo Adolfo Aguilera. The race's own page could not be opened from here (its site
-was out of reach), so the app's race has not been compared with it.
+was out of reach). The pieces of it that the same corpus quotes in its grammar lessons could be read, and they tell the
+same trick: the tortoise's people stand «a lo largo de la cancha, dentro del largo pasto», and the bird finds her «ya
+ahí». The app's race has a road for the field, and has not been compared with the rest.
 
 **What it does not do.** Nobody writes in it: item 17 asks the child to write short narrations, and here the child makes
 one and tells it. The questions stay with who, where, when and what: why the monkey does not go in, the point of that
@@ -793,8 +804,11 @@ among others:
 **Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its 84 clips yet. First:
 
 - «Heta karumbe okañy tape ykére»: is it heard at once as hiding by the road? «Tape yképe» is as right and is written
-  more often. In recordings of children of 5 and 6 at a school of Itapúa, twelve say «okañy» for hiding.
-- «karumbe»: in the same recordings 13 children say «tortúga» and 2 «karumbe». Should a child hear both?
+  more often. And «okañy» is also getting lost: of the twelve children who say it in the [children's
+  narratives](https://guaranicorpus.usc.edu/ChildrensNarrativesAge6.html) of the University of Southern California's
+  corpus (preschool and first grade, schools of Itapúa), ten say it for hiding and nine for losing the way («okañy
+  tapére»).
+- «karumbe»: in the same narratives 13 children say «tortúga» and 2 «karumbe». Should a child hear both?
 - «ojotopa», for two who meet by chance, or «ojojuhu»?
 - «raẽ» or «raẽve», for the first in a race: which would a child shout?
 - May footprints «enter» and «come out» («oike», «osẽ»), or do they only «go» and «come» («oho», «ou»)?

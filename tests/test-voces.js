@@ -13,7 +13,11 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    database lists it, {id, data: {verdict, note, grade, key, text, at}}, by id, and «Copiar»; with no marks (no
    database) the box says so. Its two parts (listed: the documents; exportText: the box's text) run here too, and the
    page writes a mark in one place only (save: marks/<id>). «Copiar» says beside it whether the text was copied, by each
-   route a browser may take (below). Usage: node tests/test-voces.js */
+   route a browser may take (below).
+   The copy the app's site serves has no database: there the marks stay in the browser (localStorage, «mborevi-voces»),
+   each as the database would hold it, are there again on another day, and go out by the same export, which marks.py
+   reads; the foot says how to send them. It is a page a phone can read (a viewport, the language of the text), and it
+   asks nothing of another server while the site's own fonts are beside it. Usage: node tests/test-voces.js */
 const fs = require('fs');
 const vm = require('vm');
 const problems = [];
@@ -175,6 +179,53 @@ if (why) clips.forEach((c) => {
   if (!/navigator\.clipboard/.test(page) || !/box\.select\(\)/.test(page)) problems.push('«Copiar» does not use the clipboard and select the box\'s text');
   const writes = (page.match(/\.set\(/g) || []).length, docs = (page.match(/db\.doc\(/g) || []).length;
   if (writes !== 1 || docs !== 1 || !/db\.doc\('marks\/' \+ c\.id\)\.set\(/.test(decl('function save(c, patch, line) {'))) problems.push('the page writes in ' + writes + ' places (' + docs + ' db.doc), not only save()\'s marks/<id>');
+}
+
+/* the site's copy of the page, without the database: what save(), keep() and useKept() do with the marks */
+{
+  if (!/^<!DOCTYPE html>\n<html lang="es">\n<head>\n/.test(page) || !/<meta name="viewport" content="width=device-width, initial-scale=1">/.test(page)) problems.push('voces.html is not a whole page in Spanish that fits a phone (doctype, <html lang="es">, a viewport)');
+  const asks = [...page.matchAll(/<(?:link|script|img)\b[^>]*?\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
+  asks.filter((u) => /^(https?:)?\/\//.test(u)).forEach((u) => problems.push('voces.html asks another server for ' + u));
+  asks.filter((u) => !/^(https?:)?\/\//.test(u)).forEach((u) => { if (!fs.existsSync('voces/' + u)) problems.push('voces.html asks for ' + u + ', which is not in the repository'); });
+  const parts = ['function listed(snapDocs) {', 'function exportText(all) {', 'function exportBox() {', 'function readKept() {', 'function keep(id, data) {', 'function keptDocs() {', 'function useKept() {', 'function withoutDatabase() {', 'function save(c, patch, line) {'].map(decl);
+  if (parts.some((s) => !s)) problems.push('voces.html has no readKept(), keep(), keptDocs(), useKept(), withoutDatabase() or save() for the marks of a page without the database');
+  else {
+    const open = (store, full) => {
+      const el = {}, heard = {};
+      const node = (id) => ({ id, textContent: '', hidden: true, open: false, rows: 0, value: 'No hay marcas.', kids: [], appendChild(k) { this.kids.push(k); }, addEventListener(e, fn) { this['on' + e] = fn; } });
+      const sb = { document: { getElementById: (id) => el[id] || (el[id] = node(id)), createTextNode: (s) => ({ textContent: s }) }, drawn: 0,
+        window: { addEventListener: (e, fn) => { heard[e] = fn; }, localStorage: { getItem: (k) => { if (full === 'blocked') throw new Error('blocked'); return k in store ? store[k] : null; }, setItem: (k, v) => { if (full) throw new Error('full'); store[k] = String(v); } } } };
+      vm.runInNewContext("var KEPT = 'mborevi-voces', marks = {}, docs = [], db = null, alone = false, kept = {};\nfunction tally() {}\nfunction render() { drawn++; }\nfunction el(t, c, x) { var e = document.getElementById(t); e.textContent = x; return e; }\n" + parts.join('\n'), sb);
+      return { sb, el, heard, box: () => el['export-text'].value };
+    };
+    const A = { id: 'c9abbb0c1', grade: 'pre', key: 'w:che tĩ', text: 'Che tĩ' }, B = { id: 'c08028bf7', grade: 'pre', key: 'w:che akã', text: 'Che akã' };
+    if (!/var KEPT = 'mborevi-voces';/.test(page)) problems.push('the marks of a page without the database are not kept under «mborevi-voces»');
+    const store = {}, p = open(store), line = {};
+    p.sb.save(A, { verdict: 'ok' }, line);
+    if (!/marcalo de nuevo/.test(line.textContent) || Object.keys(store).length) problems.push('a mark made before the page knows whether it has a database says «' + line.textContent + '»');
+    p.sb.withoutDatabase();
+    p.sb.save(A, { verdict: 'ok' }, line);
+    if (line.textContent !== 'Guardado en este navegador.') problems.push('without the database a mark says «' + line.textContent + '»');
+    p.sb.save(B, { verdict: 'bad' }, line); p.sb.save(B, { note: 'akã' }, line);
+    const shape = (text) => { let out; try { out = JSON.parse(text); } catch (e) { return 'not JSON: ' + text; } return JSON.stringify(out.map((d) => [d.id, d.data.verdict, d.data.note, d.data.grade, d.data.key, d.data.text, typeof d.data.at, Object.keys(d.data).join()])); };
+    const keys = 'verdict,note,grade,key,text,at';
+    const both = JSON.stringify([['c08028bf7', 'bad', 'akã', 'pre', 'w:che akã', 'Che akã', 'string', keys], ['c9abbb0c1', 'ok', '', 'pre', 'w:che tĩ', 'Che tĩ', 'string', keys]]);
+    if (shape(p.box()) !== both) problems.push('without the database the export of two marks is ' + shape(p.box()));
+    if (p.box().split('\n').length !== 4) problems.push('the export is not one mark to a line');
+    if (p.el['export-title'].textContent !== 'Mandar tus marcas' || p.el['export-how'].hidden) problems.push('without the database the foot does not say how to send the marks');
+    p.el.a.onclick(); if (!p.el.export.open) problems.push('the line above the list does not open the foot');
+    const q = open(store);   // another day
+    q.sb.withoutDatabase();
+    if (shape(q.box()) !== both || (q.sb.marks.c9abbb0c1 || {}).verdict !== 'ok' || !q.sb.drawn) problems.push('the marks are not there on another day: ' + shape(q.box()));
+    q.sb.save(A, { verdict: '' }, line);   // taken back
+    if (shape(q.box()).indexOf('c9abbb0c1') >= 0 || /c9abbb0c1/.test(store['mborevi-voces'])) problems.push('a mark taken back is still kept');
+    p.heard.storage({ key: 'mborevi-voces' });
+    if (shape(p.box()).indexOf('c9abbb0c1') >= 0) problems.push('a mark taken back in another tab is still in this one');
+    const r = open({}, 'full'); r.sb.withoutDatabase(); r.sb.save(A, { verdict: 'ok' }, line);
+    if (!/no guarda nada/.test(line.textContent) || shape(r.box()).indexOf('c9abbb0c1') < 0) problems.push('a browser that keeps nothing: «' + line.textContent + '», ' + shape(r.box()));
+    ['[]', 'null', '{', '7'].forEach((bad) => { const z = open({ 'mborevi-voces': bad }); try { z.sb.withoutDatabase(); if (z.box() !== 'No hay marcas.') problems.push('a spoilt store (' + bad + ') gives ' + z.box()); } catch (e) { problems.push('a spoilt store (' + bad + ') stops the page: ' + e.message); } });
+    const w = open({}, 'blocked'); try { w.sb.withoutDatabase(); } catch (e) { problems.push('a browser that blocks its store stops the page: ' + e.message); }
+  }
 }
 
 /* «Copiar» says what happened, in a polite status beside it (role="status"): «Copiado.» once the clipboard took the

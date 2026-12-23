@@ -52,9 +52,9 @@ for (const v of all) {
 
 /* ---------- the voice ---------- */
 const { said, silent } = R.voice(record, bad);
-/* every clip of the grade's file, and every string of the unit that a child can hear, is accounted for (the later
+/* every clip of the grade's file, and every string of the unit that a child can hear, is accounted for (the other
    units' records say how theirs were made) */
-const others = new Set(['docs/g3-unit2-check.json'].flatMap((f) => { const r = JSON.parse(fs.readFileSync(f, 'utf8')); return r.voice.concat(r.copied).map((v) => v.key); }));
+const others = R.unitsOf('g3').said;
 Object.keys(R.sounds).filter((k) => R.sounds[k].some((c) => c.file === 'tp-sound-g3.js')).forEach((k) => { if (!said.has(k) && !others.has(k)) bad(k + ' is in tp-sound-g3.js, and no record says how it was made'); });
 const heard = unit.nights.flatMap((n) => n.words.flatMap((w) => [w.gn].concat(w.use ? [w.use.gn, w.use.full] : [])).concat((n.say || []).map((l) => l.gn))).concat(Object.values(C.ASK_UI).map((a) => a.gn)).map((s) => 'w:' + C.fold(s));
 new Set(heard).forEach((k) => { if (!said.has(k) && !silent.has(k)) bad(k + ' has no clip on record, and is not said to be held'); });

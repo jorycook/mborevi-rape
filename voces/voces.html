@@ -1,9 +1,13 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voces de Mborevi Rape</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap">
+<!-- the site's own fonts: on the site the page asks nothing of any other server. A copy of the page kept elsewhere, which
+     has no fonts beside it, takes the same ones from Google -->
+<link rel="stylesheet" href="../runtime/fonts/fonts.css" onerror="this.onerror = null; this.href = 'https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Baloo+2:wght@700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap'">
 <style>
 /* A listening sheet, like a teacher's marking list: one row per clip, the Guarani large, what the machine heard
    beside it, two marks per row. Night-blue and star-yellow from the app; cream paper in light, night sky in dark. */
@@ -30,7 +34,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
 .wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px; }
 .kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 h1 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 6vw, 44px); line-height: 1.05; text-wrap: balance; }
@@ -45,6 +49,7 @@ h1 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-s
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .seg button:focus-visible, .play:focus-visible, .mark:focus-visible, .note:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
 .status-line { font-size: 13px; color: var(--muted); }
+.status-line a, .export-how a { color: var(--accent); font-weight: 800; }
 .list { display: flex; flex-direction: column; gap: 10px; }
 .row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px 14px; align-items: start; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
 .row[data-held="true"] { border-left: 5px solid var(--held); }
@@ -75,10 +80,12 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 .export { font-size: 13px; color: var(--muted); }
 .export summary { width: fit-content; font-weight: 800; cursor: pointer; border-radius: 6px; }
 .export[open] summary { margin-bottom: 8px; }
+.export-how { margin: 0 0 8px; max-width: 68ch; color: var(--ink); }
 .export-text { display: block; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
 .copy { font: inherit; font-weight: 800; font-size: 13px; margin-top: 8px; padding: 9px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .copy:disabled { opacity: 0.5; cursor: default; }
 .copy-said { display: inline-block; vertical-align: middle; max-width: calc(100% - 100px); margin: 8px 0 0 10px; font-weight: 700; }
+.status-line a:focus-visible, .export-how a:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; border-radius: 4px; }
 .export summary:focus-visible, .export-text:focus-visible, .copy:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
 @media (max-width: 640px) {
   .row { grid-template-columns: 52px minmax(0, 1fr); }
@@ -86,14 +93,16 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header>
     <div class="kicker">Mborevi Rape · revisión de audio</div>
     <h1>Voces de Mborevi Rape</h1>
   </header>
-  <p class="lede">Cada palabra, frase y página del cuento que la app dice en guaraní, con la voz sintética MMS-TTS de Meta. Un reconocedor de voz (MMS, con su adaptador de guaraní) escuchó cada audio; debajo de cada uno está lo que entendió. Los audios que no entendió bien quedaron fuera de la app hasta que una persona los escuche.</p>
-  <p class="lede">Escuchá cada audio y marcalo: «Suena bien» o «Suena mal». Si suena mal, escribí cómo debería sonar. Las marcas se guardan para todos los que abren esta página, y con ellas se decide qué audios entran en la app.</p>
+  <p class="lede">Cada palabra, frase y página de los cuentos que la app dice en guaraní, con la voz sintética MMS-TTS de Meta. Un reconocedor de voz (MMS, con su adaptador de guaraní) escuchó cada audio; debajo de cada uno está lo que entendió. Los audios que no entendió bien quedaron fuera de la app hasta que una persona los escuche.</p>
+  <p class="lede">Escuchá cada audio y marcalo: «Suena bien» o «Suena mal». Si suena mal, o si en guaraní no se dice así, escribí cómo debería ser. Con las marcas se decide qué audios entran en la app.</p>
 
   <div class="tally" id="tally" aria-live="polite"></div>
 
@@ -124,6 +133,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 
   <details class="export" id="export">
     <summary id="export-title">Para quien cuida la app: exportar las marcas</summary>
+    <p class="export-how" id="export-how" hidden>Copialas y mandáselas a quien te pasó esta página, o pegalas en <a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener">los avisos del proyecto en GitHub</a> (hace falta tener una cuenta).</p>
     <textarea class="export-text" id="export-text" readonly rows="2" spellcheck="false" aria-labelledby="export-title">No hay marcas.</textarea>
     <button type="button" class="copy" id="export-copy" disabled>Copiar</button>
     <span class="copy-said" id="export-said" role="status"></span>
@@ -146,6 +156,8 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   var marks = {};       // clip id -> {verdict, note}
   var docs = [];        // the marks as the database lists them: [{id, data: {verdict, note, grade, key, text, at}}]
   var db = null;
+  var alone = false;    // no database here (known once the page has asked for it): the marks stay in this browser
+  var kept = {};        // then: clip id -> the document the database would hold
   var filt = { status: 'held', grade: 'all' };
   var current = null;   // the Audio playing, and its button
   var list = document.getElementById('list');
@@ -179,7 +191,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 
   /* the marks for whoever looks after the app: every document of the «marks» collection, as the database lists it
      ({id, data: {verdict, note, grade, key, text, at}}, by id), in one JSON array (tools/audio/marks.py reads it);
-     built from the marks the page reads, nothing is written. «Copiar» selects it and copies it (the clipboard, or else
+     one mark to a line, built from the marks the page reads, nothing is written. «Copiar» selects it and copies it (the clipboard, or else
      the browser's own copy of the selection), and the line beside it says whether it was copied; the text stays
      selected either way, to be copied by hand. When the marks change, that line goes */
   function listed(snapDocs) {
@@ -188,7 +200,9 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
       return { id: d.id, data: { verdict: v.verdict, note: v.note, grade: v.grade, key: v.key, text: v.text, at: v.at } };
     }).sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
   }
-  function exportText(all) { return all.length ? JSON.stringify(all, null, 2) : 'No hay marcas.'; }
+  function exportText(all) {
+    return all.length ? '[\n' + all.map(function (d) { return JSON.stringify(d); }).join(',\n') + '\n]' : 'No hay marcas.';
+  }
   function exportBox() {
     var box = document.getElementById('export-text');
     var text = exportText(docs);
@@ -216,6 +230,46 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   }
   document.getElementById('export-copy').addEventListener('click', copyExport);
 
+  /* a copy of the page without the database (the one the app's site serves) keeps the marks in this browser, each as
+     the database would hold it, so that whoever listens can go on another day; the page's foot then says how to hand
+     them over. A browser that keeps nothing has them while the page is open */
+  var KEPT = 'mborevi-voces';
+  function readKept() {
+    try {
+      var k = JSON.parse(window.localStorage.getItem(KEPT));
+      return k && typeof k === 'object' && !Array.isArray(k) ? k : {};
+    } catch (e) { return {}; }
+  }
+  function keep(id, data) {   // data null: the mark was taken back
+    if (data) kept[id] = data; else delete kept[id];
+    try { window.localStorage.setItem(KEPT, JSON.stringify(kept)); return true; } catch (e) { return false; }
+  }
+  function keptDocs() { return listed(Object.keys(kept).map(function (id) { return { id: id, data: function () { return kept[id]; } }; })); }
+  function useKept() {
+    kept = readKept();
+    marks = {};
+    Object.keys(kept).forEach(function (id) { marks[id] = { verdict: kept[id].verdict || '', note: kept[id].note || '' }; });
+    docs = keptDocs();
+    exportBox();
+    tally();
+    render();
+  }
+  function withoutDatabase() {
+    alone = true;
+    var box = document.getElementById('export'), line = document.getElementById('store-line');
+    document.getElementById('export-title').textContent = 'Mandar tus marcas';
+    document.getElementById('export-how').hidden = false;
+    var go = el('a', null, 'mandalas desde el pie de la página');
+    go.href = '#export';
+    go.addEventListener('click', function () { box.open = true; });
+    line.textContent = 'Las marcas quedan en este navegador: podés seguir otro día. Cuando termines, ';
+    line.appendChild(go);
+    line.appendChild(document.createTextNode('.'));
+    /* the same page open twice in this browser: the marks made in the other one come here too */
+    window.addEventListener('storage', function (e) { if (e.key === KEPT) useKept(); });
+    useKept();
+  }
+
   function stop() {
     if (current) { try { current.audio.pause(); } catch (e) {} current.button.setAttribute('aria-pressed', 'false'); current = null; }
   }
@@ -234,9 +288,17 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     var m = Object.assign({ verdict: '', note: '' }, marks[c.id] || {}, patch);
     marks[c.id] = m;
     tally();
-    if (!db) { line.textContent = 'Esta vista no puede guardar marcas.'; return; }
+    var data = { verdict: m.verdict, note: m.note, grade: c.grade, key: c.key, text: c.text, at: new Date().toISOString() };
+    if (!db && !alone) { line.textContent = 'Todavía se están abriendo las marcas guardadas: marcalo de nuevo en un momento.'; return; }
+    if (alone) {
+      var stays = keep(c.id, m.verdict || m.note ? data : null);
+      docs = keptDocs();
+      exportBox();
+      line.textContent = stays ? 'Guardado en este navegador.' : 'Este navegador no guarda nada: la marca queda mientras la página siga abierta.';
+      return;
+    }
     line.textContent = 'Guardando…';
-    db.doc('marks/' + c.id).set({ verdict: m.verdict, note: m.note, grade: c.grade, key: c.key, text: c.text, at: new Date().toISOString() })
+    db.doc('marks/' + c.id).set(data)
       .then(function () { line.textContent = 'Guardado.'; })
       .catch(function (e) { line.textContent = e && e.code === 'quota_exceeded' ? 'No se pudo guardar: la base de esta página está llena.' : 'No se pudo guardar. Probá de nuevo.'; });
   }
@@ -334,7 +396,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     var use = window.claude && window.claude.use ? window.claude.use('db') : Promise.resolve(null);
     return use.then(function (d) {
       db = d;
-      if (!db) { document.getElementById('store-line').textContent = 'Esta vista no puede guardar marcas: se pueden escuchar los audios, pero las marcas no quedan guardadas.'; exportBox(); return; }
+      if (!db) { withoutDatabase(); return; }
       db.collection('marks').onSnapshot(function (snap) {
         var next = {};
         snap.docs.forEach(function (d) { var v = d.data() || {}; next[d.id] = { verdict: v.verdict || '', note: v.note || '' }; });
@@ -356,3 +418,5 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   });
 })();
 </script>
+</body>
+</html>

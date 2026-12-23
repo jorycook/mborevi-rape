@@ -74,8 +74,8 @@ for (const c of record.revised) {
 
 /* ---------- the voice ---------- */
 const { said, silent } = R.voice(record, bad);
-const one = JSON.parse(fs.readFileSync('docs/g3-unit1-check.json', 'utf8'));
-one.voice.forEach((v) => said.add(v.key)); one.still_held.forEach((v) => silent.add(v.key));
+const every = R.unitsOf('g3');
+every.said.forEach((k) => said.add(k)); every.silent.forEach((k) => silent.add(k));
 const aloud = JSON.parse(require('child_process').execFileSync('node', ['tools/audio/inventory.js'], { encoding: 'utf8', maxBuffer: 1 << 26 })).filter((x) => x.grade === 'g3');
 aloud.forEach((x) => { if (!said.has(x.key) && !silent.has(x.key)) bad(x.key + ' (' + x.text + ') has no clip on record, and is not said to be held'); });
 const wanted = new Set(aloud.map((x) => x.key));

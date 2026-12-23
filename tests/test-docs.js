@@ -1,6 +1,9 @@
 /* The records in docs/ (the checks of the Guarani, of the MEC documents and of the voice), which the public site serves
    as they are. Every docs/*.json is JSON and names no local folder: no «/home/», «/tmp/», «/root/» or «scratchpad» (a
    checking run's own files are named by their file name, and said to be the checking run's scratch files, not kept).
+   And each says, in the same words (MADE_BY), that programs made it and that no Guarani speaker has approved it: a
+   record speaks of readers and judges, and who opens it alone would take them for people. README.md and MEC.md say so
+   too.
    Two records list voice clips in «voice», which their «about» names: docs/g2-unit6-check.json, the dated list of the
    clips made or replaced for 2.º grado's unit 6 after its Guarani was settled, and docs/held-voice-check.json, the
    clips that replaced held ones in the held clips round of 2026-12-13. Each entry has its date, its key, how the clip
@@ -105,16 +108,23 @@ const problems = [];
 let SINK = problems;
 const bad = (what) => { if (SINK.length < 200) SINK.push(what); };
 
-/* ---------- no local folder in any record ---------- */
+/* ---------- no local folder in any record, and who made it said in each ---------- */
 const LOCAL = /\/home\/|\/tmp\/|\/root\/|scratchpad/g;
+const MADE_BY = 'Every draft, reading, check and verdict told of here was made by artificial intelligence programs working from written sources, not by people (a «listener» is a person). No Guarani speaker has approved it.';
 const files = fs.readdirSync('docs').filter((f) => /\.json$/.test(f)).sort();
 for (const f of files) {
   const text = fs.readFileSync('docs/' + f, 'utf8');
-  try { JSON.parse(text); } catch (e) { bad('docs/' + f + ' is not JSON: ' + e.message); continue; }
+  let is;
+  try { is = JSON.parse(text); } catch (e) { bad('docs/' + f + ' is not JSON: ' + e.message); continue; }
+  if (is.made_by !== MADE_BY) bad('docs/' + f + ' does not say in «made_by» that programs made it: ' + JSON.stringify(is.made_by));
   const found = {};
   for (const m of text.matchAll(LOCAL)) found[m[0]] = (found[m[0]] || 0) + 1;
   const what = Object.keys(found);
   if (what.length) bad('docs/' + f + ' names a local folder: ' + what.map((w) => '«' + w + '» ' + found[w] + '×').join(', '));
+}
+
+for (const [f, of] of [['README.md', /\*\*Who has checked the Guarani: programs, not people\.\*\*/], ['MEC.md', /\*\*Who checked it: programs, not people\.\*\*/]]) {
+  if (!of.test(fs.readFileSync(f, 'utf8'))) bad(f + ' no longer says that programs, not people, checked the Guarani');
 }
 
 /* ---------- the voice records: each record, the sound files and the listening page agree ---------- */

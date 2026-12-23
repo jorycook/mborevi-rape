@@ -8,6 +8,9 @@
      «copied» (a word an earlier grade teaches) is in the files it says, the same audio in all; each of «still_held» is
      held on the page and in no sound file. What is not so goes to bad(text). Returns { said, silent }: the keys with a
      clip on record, and those said to have none.
+   - unitsOf(grade): what the records of a grade's units (docs/<grade>-unit*-check.json, each one there is) say between
+     them of their clips, { said, silent } as voice() gives for one: a unit's test takes the others' clips from it, so a
+     new unit's record is read as soon as it is there.
    - same(where, a, b, bad): two plain values, compared part by part.
    - bare(s): a string without its punctuation, as one is compared with what a reader read. */
 const fs = require('fs'), crypto = require('crypto'), zlib = require('zlib');
@@ -58,7 +61,14 @@ function voice(record, bad) {
     const e = page.find((x) => x.key === h.key);
     if (!e || e.id !== h.id || e.status !== 'held' || e.heard !== h.heard) bad(h.key + ' is not held on the listening page as recorded');
   }
-  return { said: new Set((record.voice || []).concat(record.copied || []).map((v) => v.key)), silent: new Set((record.still_held || []).map((h) => h.key)) };
+  const s = spoken(record);
+  return { said: new Set(s.said), silent: new Set(s.silent) };
+}
+
+const spoken = (record) => ({ said: (record.voice || []).concat(record.copied || []).map((v) => v.key), silent: (record.still_held || []).map((h) => h.key) });
+function unitsOf(grade) {
+  const all = fs.readdirSync('docs').filter((f) => f.indexOf(grade + '-unit') === 0 && /-check\.json$/.test(f)).map((f) => spoken(JSON.parse(fs.readFileSync('docs/' + f, 'utf8'))));
+  return { said: new Set(all.flatMap((r) => r.said)), silent: new Set(all.flatMap((r) => r.silent)) };
 }
 
 function same(where, a, b, bad) {
@@ -70,4 +80,4 @@ function same(where, a, b, bad) {
 }
 const bare = (s) => s.normalize('NFC').replace(/[.,;:!?¡¿«»…]/g, '').replace(/\s+/g, ' ').trim();
 
-module.exports = { sounds, page, sha, voice, same, bare };
+module.exports = { sounds, page, sha, voice, unitsOf, same, bare };

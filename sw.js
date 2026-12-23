@@ -1,6 +1,7 @@
 /* Mborevi Rape's service worker: the site's files kept on the phone, so that the app opens without a connection.
-   - Every request for a file of the site goes to the network first, exactly as without this worker: a visit with a
-     connection always gets what the site has now, and nobody is kept on an old version.
+   - Every request for a file of the site goes to the network first: a visit with a good connection gets what the site
+     has now. On a line so slow that no answer begins within LIMIT ms, that visit may run the version before; what
+     comes late is kept for the next one, so nobody stays on an old version.
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
      its ?v=, and only once it is written whole: a phone that is full, or a browser closed halfway, keeps the copy it
      had), and it answers only when the network does not: no connection, a request dropped on a weak line, or a line

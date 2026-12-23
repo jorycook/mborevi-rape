@@ -1,5 +1,6 @@
 {
  "about": "The Guarani the two new games added (their titles and the yes/no game's «No» button), checked against dictionaries, corpora and the app's own audited strings before release. Paths in 'sources' point to the reviewer's local copies of the public corpora it searched.",
+ "made_by": "Every draft, reading, check and verdict told of here was made by artificial intelligence programs working from written sources, not by people (a «listener» is a person). No Guarani speaker has approved it.",
  "verdicts": [
   {
    "text": "Ehendu porã",

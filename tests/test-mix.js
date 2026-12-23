@@ -161,15 +161,20 @@ const SYNTH = [
       const p = h.draw('Pick', h.step('g3', t, 'g3u01n1', { game: 'use' }), 'g3u01n1 ' + t + ' answered', { state: { right: 'x' } });
       if (p && (!p.v.taskOn || p.v.task.tail || !h.C.usesOf(h.C.session('g3u01n1')).some((x) => x.use.full === p.v.task.head))) h.fail('Pick at g3u01n1 ' + t + ', answered, writes «' + p.v.task.head + '|' + p.v.task.tail + '»');
     }) },
-  { drop: 'asksOf', does: "the big star asks about 2.º grado's texts as it did, and only words in 3.º grado's unit 1",
-    probe: (h) => h.steps((s, st, where) => {
-      if (s.kind !== 'check') return;
-      const got = h.draw('Check', st, where), want = h.whole(() => h.draw('Check', st, where + ' (the whole engine)'));
-      const asks = (d) => d.c.qList.map((q) => (q.kind || 'word') + ' ' + q.gn).join(', ');
-      if (!got || !want) return;
-      if (s.grade === 'g3') { if (got.c.qList.some((q) => q.kind) || !want.c.qList.some((q) => q.kind)) h.fail('the big star at ' + where + ' asks ' + asks(got) + '; with asksOf, ' + asks(want)); }
-      else if (asks(got) !== asks(want)) h.fail('the big star at ' + where + ' asks ' + asks(got) + ', not ' + asks(want));
-    }) },
+  { drop: 'asksOf', does: "the big star asks about 2.º grado's texts as it did, and in 3.º grado only words, where its units have more to ask about",
+    probe: (h) => {
+      let n = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'check') return;
+        const got = h.draw('Check', st, where), want = h.whole(() => h.draw('Check', st, where + ' (the whole engine)'));
+        const asks = (d) => d.c.qList.map((q) => (q.kind || 'word') + ' ' + q.gn).join(', '), more = (d) => d.c.qList.some((q) => q.kind);
+        if (!got || !want) return;
+        const has = h.whole(() => h.C.sessions(s.grade).some((x) => x.unit === s.unit && !!h.C.asksOf(x)));
+        if (s.grade === 'g3') { if (has) n++; if (more(got) || more(want) !== has) h.fail('the big star at ' + where + ' asks ' + asks(got) + '; with asksOf, ' + asks(want)); }
+        else if (asks(got) !== asks(want)) h.fail('the big star at ' + where + ' asks ' + asks(got) + ', not ' + asks(want));
+      });
+      if (n < 6) h.fail('of the big stars of 3.º grado, ' + n + ' have more than words to ask about on the three tracks: its units 1 and 2 have');
+    } },
   { drop: 'missedOf', does: 'the big star asks as it does when no word was missed',
     probe: (h) => {
       let n = 0;
@@ -628,10 +633,16 @@ if (MIX.probe) MIX.probe(h);
   if (told !== MIX.tales) problems.push('3.º grado unit 2 is ' + (told ? 'written' : 'being written') + ', not ' + (MIX.tales ? 'written' : 'being written'));
   notes.push('unit 2 ' + (told ? 'written' : 'being written'));
 }
-/* every other unit written, as in this version: 6 in Preescolar, 8 in 1.º grado and 5 in 2.º, three nights each */
+/* every other unit has as many nights written as the lesson file this mix runs gives it (read alone, with no engine to
+   ask what it can play). A unit added later that an older engine cannot play, or that lacks a picture of an older
+   version, is being written there: it needs a mark of its own in MIXES, as these three have */
 {
-  const has = C.grades().map((g) => g.written).join(), want = [18, 24, 15 + (MIX.unit6 ? 3 : 0), (MIX.g3 ? 3 : 0) + (MIX.tales ? 3 : 0), 0, 0, 0, 0, 0, 0].join();
-  if (has !== want) problems.push('the grades have ' + has + ' nights written, not ' + want);
+  const alone = {};
+  vm.runInNewContext(source('tp-grades.js', MIX.files.find(([f]) => f === 'tp-grades.js')[1]), { window: alone });
+  const mark = { 'g2 6': MIX.unit6, 'g3 1': MIX.g3, 'g3 2': MIX.tales };
+  const nights = (g) => (alone.__tpGrades[g].units || []).filter((u) => mark[g + ' ' + u.n] !== false).flatMap((u) => u.nights || []).filter((n) => n.words && n.words.length).length;
+  const has = C.grades().map((g) => g.written).join(), want = C.ORDER().map(nights).join();
+  if (has !== want) problems.push('the grades have ' + has + ' nights written, not ' + want + ', as the lesson file has');
 }
 /* no card with nothing on it: every word of a night that can be played has its picture, and so has every line of a talk
    that names one */
