@@ -2,7 +2,8 @@
    yet opens with.
    - Which words (tpCourse.recallWords), on every night and track with all before it played: two or three, or none where
      there are fewer than two; each from an earlier night, never a word the night teaches nor its picture, no word and no
-     picture twice, no picture of where a thing is, by ear only words that can be heard.
+     picture twice, no picture of where a thing is, by ear only words that can be heard; the same when such a word is the
+     one to go over: it waits for the big star.
    - In what order: two words to go over at most, the latest missed first; then those of a night six nights back or more
      that have not come back; then the rest; always the one asked longest ago first.
    - What is kept (state.asked): a word asked goes last, and counts one more when it comes back, not on its own night's
@@ -10,7 +11,9 @@
      out.
    - The way through the app: the first game of a night not begun opens on it, once a visit; its end is the night's first
      game, with no star; closed, the list of the night's games with the first one next; not on a night begun or played,
-     nor for another game. The night's button says what its tap opens: «¿Te acordás?», or the first game.
+     nor for another game. The night's button says what its tap opens: «¿Te acordás?», or the first game. On the site it
+     opens only when Pick is the board that plays these words (it says so as it loads): with an older Pick in the phone's
+     copies, the night opens on its first game.
    - The game (Pick), on every night and track: his question, then each word heard or, for a child who reads, read and
      heard in turns, among pictures of its own unit; the rounds stay the same while the record changes with every answer;
      each first try is told; the end shows no star.
@@ -27,7 +30,7 @@ const before = (s, track, more) => Object.assign(C.sample(s.grade, track, at(s))
 const all = window.__tpVoiced;
 
 /* ---------- which words */
-let dealt = 0, none = 0;
+let dealt = 0, none = 0, shared = 0, placed = 0;
 nights.forEach((s) => TRACKS.forEach((track) => {
   const where = s.id + ' ' + track, st = before(s, track), oral = C.isOral(s, track);
   const words = C.recallWords(st, s);
@@ -41,8 +44,17 @@ nights.forEach((s) => TRACKS.forEach((track) => {
     if (mine.some((y) => fold(y.gn) === fold(w.gn) || (y.pic || y.gn) === w.picKey)) bad(where + ': «' + w.gn + '» or its picture is one of the night\'s own');
     if (seen[fold(w.gn)] || seen['p:' + w.picKey]) bad(where + ': «' + w.gn + '» or its picture twice');
     seen[fold(w.gn)] = seen['p:' + w.picKey] = 1;
-    if (C.sceneOf(w)) bad(where + ': «' + w.gn + '» is a picture of where a thing is');
+    if (C.sceneOf(w.picKey)) bad(where + ': «' + w.gn + '» is a picture of where a thing is');
   });
+  /* a word to go over that cannot be asked here (its picture is one of tonight's under another name, or it says where a
+     thing is) is left for the big star, and changes nothing else */
+  C.sessions(s.grade).slice(0, at(s)).filter((x) => x.kind === 'night').forEach((x) => x.data.words.forEach((w) => {
+    const own = mine.some((y) => (y.pic || y.gn) === (w.pic || w.gn) && fold(y.gn) !== fold(w.gn)), place = !!C.sceneOf(w.pic || w.gn);
+    if (!own && !place) return;
+    if (own) shared++; else placed++;
+    const over = C.recallWords(Object.assign({}, st, { missed: { [s.grade]: [fold(w.gn)] } }), s);
+    if (names(over) !== names(words)) bad(where + ': with «' + w.gn + '» to go over (' + (own ? 'its picture is one of tonight\'s' : 'a picture of where a thing is') + '), the words from before are ' + names(over) + ', not ' + names(words));
+  }));
   /* only every other word can be heard: by ear no other is asked, and none at all when fewer than two can */
   window.__tpVoiced = new Proxy({}, { get: (o, k) => (String(k).length % 2 ? 1 : undefined), has: (o, k) => String(k).length % 2 === 1 });
   const half = C.recallWords(st, s);
@@ -87,6 +99,7 @@ global.localStorage = { getItem: (k) => (k in STORE ? STORE[k] : null), setItem:
 window.localStorage = global.localStorage;
 {
   window.__tpSite = { key: 'tp-test', build: () => 'one' };
+  delete window.__tpRecall;
   const s = nights.filter((x) => x.grade === 'g1')[4], next = nights.filter((x) => x.grade === 'g1')[5];
   let st = Object.assign(C.fresh(), before(s, 'L2'), { home: 'g1', screen: 'Main' });
   const act = C.handlers(() => st, (fn) => { const p = fn(st); if (p) st = Object.assign({}, st, p); C.store(st); });
@@ -94,6 +107,12 @@ window.localStorage = global.localStorage;
   C.restore(); STORE['tp-test'] = undefined; delete STORE['tp-test'];
   const Tonight = load('Tonight');
   const button = (want, when) => { const es = new Tonight({ app: C.view(st), act }).renderVals().cta.es; if (es !== want) bad(when + ', the night\'s button says «' + es + '», not «' + want + '»'); };
+  /* an older Pick, which knows nothing of the words from before: the night's first game */
+  tap(act.open, s.id); button(C.GAMES.meet.es, 'with an older Pick'); tap(act.open, s.id, 'meet');
+  if (st.screen !== 'Meet' || C.recalls(st, s)) bad('with an older Pick a night not begun opens on ' + st.screen + ' (' + st.game + ')');
+  tap(act.go, 'Main');
+  load('Pick');
+  if (!window.__tpRecall) bad('Pick does not say, as it loads, that it plays the words from before');
   tap(act.open, s.id); button(C.RECALL.es, 'on a night not begun'); tap(act.open, s.id, 'meet');
   if (st.game !== 'recall' || st.screen !== 'Pick') bad('the first game of a night not begun opens on ' + st.screen + ' (' + st.game + '), not on the words from before');
   if (C.depth(st) !== 2 || C.up(st) !== 'Tonight') bad('from the words from before, Back goes ' + C.up(st) + ', ' + C.depth(st) + ' steps deep');
@@ -155,7 +174,7 @@ window.localStorage = global.localStorage;
   STORE['tp-test'] = JSON.stringify({ v: 2, started: true, grade: 'g1', track: 'L2', done: {}, checks: {} });
   C.store(Object.assign(C.restore(), { started: true, voice: false }));
   if ('asked' in rec()) bad('nothing asked is kept as ' + JSON.stringify(rec().asked));
-  delete window.__tpSite;
+  delete window.__tpSite; delete window.__tpRecall;
 }
 
 /* ---------- the game, on every night and track: played with a first miss in its first round */
@@ -246,6 +265,7 @@ C.ORDER().forEach((g) => {
 });
 if (line.length < 3) bad('only ' + line.length + ' grades long enough to tell');
 
+if (shared < 20 || placed < 60) bad('only ' + shared + ' words to go over with one of the night\'s pictures, and ' + placed + ' that say where a thing is, were tried');
 if (dealt < 150 || rounds < 450 || !read || !heard) bad('only ' + dealt + ' nights, ' + rounds + ' rounds (' + read + ' to read, ' + heard + ' to hear) were tried');
 console.log(problems.length ? problems.join('\n') : 'The words that come back: ' + dealt + ' nights and tracks (' + none + ' first ones without), ' + rounds + ' rounds played (' + read + ' to read), the record and the way through the app as they should be; never asked again: ' + line.join('; ') + '.');
 process.exit(problems.length ? 1 : 0);

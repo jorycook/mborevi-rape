@@ -89,7 +89,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-for>
 </div>
 </sc-if>
-<button type="button" onClick="{{ listen }}" aria-label="{{ card.listenAria }}" style="margin-top: 2px; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
+<button type="button" onClick="{{ listen }}" aria-label="{{ card.listenAria }}" style="margin-top: 2px; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; animation: {{ card.earAnim }}">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">Ehendu</span>
 <span style="font-size: 13px; font-weight: 800; color: #2A1B3D">Escuchá</span>
@@ -212,7 +212,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { i: 0, said: false, voiced: false, finished: false, nudge: '', row: -1, heard: {}, allNudge: '' };
+this.state = { i: 0, said: false, voiced: false, finished: false, nudge: '', row: -1, heard: {}, allNudge: '', bump: 0, bumped: '' };
 this.timers = [];
 this.calm = 0;
 this.listens = 0;
@@ -224,9 +224,12 @@ componentWillUnmount() { this.gone = true; if (this.seq && this.seq.stop) this.s
 componentDidMount() { this.onBack(); this.autoPlay(); this.onSound = () => this.setState({}); document.addEventListener('tpsound', this.onSound); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = !!this.state.finished;
-if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
 this.autoPlay();
 }
@@ -314,7 +317,15 @@ const k = ++this.listens;
 const played = C.listen(this, key);
 if (auto && played && S && S.ms) this.timers.push(setTimeout(() => { if (this.listens === k && this.cardId === id && !this.state.finished) this.setState({ nudge: id }); }, Math.max(900, S.ms(key) + 300)));
 };
-const listen = () => hear(false);
+/* (a card's first hearing goes to its end: a child who taps the picture again and again would only ever hear how the
+   word begins, with «Upéi» waiting all the while; «Ehendu» bounces instead. One that nobody hears, on a phone that
+   holds the sound back until a tap, is said from the start at the first) */
+const first = (fn) => () => {
+const deaf = this.woke !== id && !!(S && S.on) && !S.on();
+if (unheard && this.heardIn === id && this.state.said && !deaf) this.setState({ bump: this.state.bump + 1, bumped: id });
+else { this.woke = id; fn(); }
+};
+const listen = first(() => hear(false));
 /* the text, line by line (C.listenSeq): the line playing is marked and Mborevi'i talks while its clip plays; a line
    that cannot play is marked for as long as a grown-up takes to read it. Once every line has had its turn «Upéi»
    bounces, once */
@@ -411,7 +422,7 @@ return [piece(t)];
 const useOn = !!use && st.row === 1 && !finished;
 const useCan = !!use && !quiet && C.voicedKey(useKey);
 const useRow = Object.assign({ on: !!use, head: '', tail: '', es: use ? use.fullEs : '' }, use && C.endingOf ? C.endingOf(use.full) : { head: use ? use.full : '' }, {
-play: () => playUse(false),
+play: first(() => playUse(false)),
 aria: use ? (quiet ? 'Voz apagada: ' : useCan ? 'Escuchar: ' : 'Sin voz todavía: ') + use.full + ', ' + use.fullEs : '',
 current: useOn ? 'true' : 'false', bg: useOn ? '#FFE7A3' : '#FFFFFF', edge: useOn ? '#3B2418' : '#E4DCF2', bar: useOn ? 'inset 4px 0 0 #3B2418' : 'none',
 arcs: useCan ? 1 : 0, mute: useCan ? 0 : 1
@@ -459,6 +470,7 @@ hasSyl: readers && w.syl && w.syl.length > 1,
 syl: (w.syl || []).map((t) => ({ t })),
 sylAria: 'Sílabas: ' + (w.syl || []).join(', '),
 listenAria: (quiet ? 'Voz apagada. Mostrar la palabra escrita: ' : none ? 'Sin voz todavía. Mostrar la palabra escrita: ' : 'Ehendu, escuchá: ') + w.gn,
+earAnim: id && st.bumped === id ? 'tp-nudge-' + (st.bump % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' : 'none',
 /* each card comes in the same way (a and b take turns, so that the motion starts again) */
 anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
 },

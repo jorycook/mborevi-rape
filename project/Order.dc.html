@@ -283,9 +283,12 @@ componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeo
 componentDidMount() { this.onBack(); this.ask(); this.help(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = !!this.state.finished;
-if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
 this.help();
 }
@@ -362,18 +365,24 @@ const alike = (a, b) => (tale ? tale.alike.some((g) => g.indexOf(a + 1) >= 0 && 
 /* page i would make three pages in a row with those chosen: the round would bunch up in one part of the story */
 const bunched = (out, i) => [[i - 2, i - 1], [i - 1, i + 1], [i + 1, i + 2]].some((q) => out.indexOf(q[0]) >= 0 && out.indexOf(q[1]) >= 0);
 /* k pages, no two alike and never three in a row: those given first, then in the seed's order, the pages of `later`
-   last */
+   last. Taken as they come, the ones that fit can leave no room for the last one: another set is looked for then,
+   before any three in a row */
 const choose = (k, first, later, tag) => {
 const all = C.shuffle(pages.map((x, i) => i), seed + tag);
 const rest = all.filter((i) => first.indexOf(i) < 0);
 const ranked = first.concat(rest.filter((i) => later.indexOf(i) < 0), rest.filter((i) => later.indexOf(i) >= 0));
-const out = [];
-const take = (ok) => ranked.forEach((i) => { if (out.length < k && out.indexOf(i) < 0 && ok(i)) out.push(i); });
-take((i) => !out.some((o) => alike(o, i)) && !bunched(out, i));
+const set = (ok, out, from) => {
+if (out.length >= k) return out;
+for (let j = from; j < ranked.length; j++) {
+const got = ok(out, ranked[j]) ? set(ok, out.concat(ranked[j]), j + 1) : null;
+if (got) return got;
+}
+return null;
+};
+const apart = (out, i) => !out.some((o) => alike(o, i));
 /* a story too short or too alike for that: pages in a row, then two that look alike, rather than fewer cards */
-take((i) => !out.some((o) => alike(o, i)));
-take(() => true);
-return out.sort((a, b) => a - b);
+const out = set((o, i) => apart(o, i) && !bunched(o, i), [], 0) || set(apart, [], 0) || ranked.slice(0, k);
+return out.slice().sort((a, b) => a - b);
 };
 /* (of a recipe's middle steps the first round takes one of the inner two, never its second or its last but one: the
    second round then has room for every step the first did not show, and no three in a row) */

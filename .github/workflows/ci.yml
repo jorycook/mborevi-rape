@@ -9,7 +9,7 @@
 # grado's unit 1 (--g3) and unit 2 (--tales), screen by screen, and the app's other screens (--screens).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about twenty minutes),
-# and tools/render/mix-check.js (about 50 minutes here), in a job of its own. GitHub Pages publishes the site from the
+# and tools/render/mix-check.js (about 16 minutes here), in a job of its own. GitHub Pages publishes the site from the
 # branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going
 # live.
 name: CI
@@ -24,7 +24,7 @@ on:
         type: boolean
         default: false
       mix_check:
-        description: Also run tools/render/mix-check.js, main's files mixed with these (about 50 minutes)
+        description: Also run tools/render/mix-check.js, main's files mixed with these (about 16 minutes)
         type: boolean
         default: false
 

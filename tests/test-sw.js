@@ -8,13 +8,16 @@
      not cut, and an answer that comes late is kept for the next visit;
    - whatever breaks a visit off (a full phone, a browser closed after any step of the writing, an answer that ends in
      the middle), every file keeps a copy: the app still opens without a connection;
-   - what is not a file of the site's own is left alone, and the copies kept under an earlier name come along.
+   - what is not a file of the site's own is left alone, and the copies kept under an earlier name come along, on a
+     full phone or in a browser closed halfway too; then the worker's mark is there, and not before (while it is not,
+     the page sets the copies aside: tools/render/site-checks.js, 66).
    Fails (exit code 1) on any problem. Usage: node tests/test-sw.js */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 const SITE = 'https://site.test/app/';
+const MARK = 'sw-2';
 const problems = [];
 const bad = (t) => problems.push(t);
 let checks = 0;
@@ -23,7 +26,8 @@ const settle = async () => { for (let k = 0; k < 40; k++) await new Promise((r) 
 const address = (r) => (typeof r === 'string' ? new URL(r, SITE).href : r.url).split('#')[0];
 const bare = (u) => u.split('?')[0];
 
-/* a phone: its caches (kept between visits), and how the next writes go: full, or killed after so many steps */
+/* a phone: its caches (kept between visits), and how the next writes go: full (or with room for so many letters only),
+   or killed after so many steps */
 const phone = () => {
   const store = {};
   const P = { store, full: false, steps: Infinity, killed: false };
@@ -37,7 +41,7 @@ const phone = () => {
       async put(r, res) {
         const text = await res.text();
         await step();
-        if (P.full) throw new Error('QuotaExceededError');
+        if (P.full === true || (P.full && text.length > P.full)) throw new Error('QuotaExceededError');
         const url = address(r), x = { url, text, headers: { 'content-type': 'text/plain' } }, at = list().findIndex((y) => y.url === url);
         if (at >= 0) list()[at] = x; else list().push(x);
       },
@@ -46,7 +50,8 @@ const phone = () => {
   };
   P.caches = { open: async (n) => { await null; if (!store[n]) store[n] = []; return cache(n); }, keys: async () => Object.keys(store), delete: async (n) => { await step(); const had = n in store; delete store[n]; return had; } };
   /* what is kept: each file's address (without the site's) and its text */
-  P.kept = () => Object.fromEntries(Object.values(store).flat().map((x) => [x.url.slice(SITE.length), x.text]).sort());
+  P.kept = () => Object.fromEntries(Object.values(store).flat().filter((x) => x.url !== SITE + MARK).map((x) => [x.url.slice(SITE.length), x.text]).sort());
+  P.marked = () => (store['mborevi-rape-1'] || []).some((x) => x.url === SITE + MARK);
   return P;
 };
 /* the worker on a phone, on a network: net(address) is an answer, or a promise of one */
@@ -220,8 +225,47 @@ const ALL = FILES.map(bare).sort();
     const Q = phone(); Q.store['mborevi-rape-0'] = P.store['mborevi-rape-1'].slice(); Q.store.another = [{ url: 'https://site.test/z', text: 'z' }];
     const V = worker(Q, down);
     await V.fire('activate');
-    same('the copies kept under an earlier name come along, and that name goes', [Object.keys(Q.store).sort(), Q.store['mborevi-rape-1'].length], [['another', 'mborevi-rape-1'], P.store['mborevi-rape-1'].length]);
+    same('the copies kept under an earlier name come along, and that name goes', [Object.keys(Q.store).sort(), Q.store['mborevi-rape-1'].length, Q.marked()], [['another', 'mborevi-rape-1'], P.store['mborevi-rape-1'].length, true]);
   }
-  console.log(problems.length ? problems.join('\n') : 'The service worker: ' + checks + ' checks, a browser closed after each of ' + kills + ' steps of the writing among them; no problems');
+  /* copies set aside under an earlier name (index.html does, in the charge of a worker from before this one): what this
+     name has stays as it is, whatever its ?v=, what it lacks comes along */
+  const aside = async () => {
+    const P = await visited('one');
+    P.store['mborevi-rape-0'] = P.store['mborevi-rape-1'];
+    P.store['mborevi-rape-1'] = ['project/tp-course.js?v=2', 'runtime/dc.js'].map((u) => ({ url: SITE + u, text: u + ' two', headers: {} }));
+    return P;
+  };
+  const WHOLE = [['mborevi-rape-1'], ['', 'index.html', 'project/tp-course.js?v=2', 'project/tp-sound-g1.js', 'runtime/dc.js'], ['start one', 'start one', 'project/tp-course.js?v=2 two', 'project/tp-sound-g1.js one', 'runtime/dc.js two'], true];
+  const now = (P) => { const k = P.kept(); return [Object.keys(P.store).sort(), Object.keys(k), Object.values(k), P.marked()]; };
+  {
+    const P = await aside();
+    same('a worker that has not been in charge has left no mark', P.marked(), false);
+    await worker(P, down).fire('activate');
+    same('what was set aside comes along, what is new stays, and the mark is there', now(P), WHOLE);
+    /* a full phone: nothing is let go, no mark; the next visit of the page, with room again, does it */
+    const Q = await aside(), W = worker(Q, down);
+    Q.full = 1;
+    await W.fire('activate');
+    same('on a full phone what could not come along stays where it was, and there is no mark', [Object.keys(Q.store).sort(), (Q.store['mborevi-rape-0'] || []).length, Q.marked()], [['mborevi-rape-0', 'mborevi-rape-1'], FILES.length, false]);
+    Q.full = false;
+    await W.fire('message', { data: { keep: ['runtime/dc.js'] } });
+    await W.pass(10);
+    same('and comes along at the next visit', now(Q), WHOLE);
+  }
+  let moves = 0;
+  for (let steps = 0; steps < 40; steps++) {
+    const P = await aside(); P.steps = steps;
+    await worker(P, down).fire('activate');
+    if (!P.killed) break;
+    moves++;
+    same('closed after ' + steps + ' steps of the copies coming along, every file has a copy', names(P), ALL);
+    P.killed = false; P.steps = Infinity;
+    const W = worker(P, down);
+    await W.fire('message', { data: { keep: ['runtime/dc.js'] } });
+    await W.pass(10);
+    same('and the next visit ends it', now(P), WHOLE);
+  }
+  if (moves < 4) bad('only ' + moves + ' steps of the copies coming along were tried');
+  console.log(problems.length ? problems.join('\n') : 'The service worker: ' + checks + ' checks, a browser closed after each of ' + kills + ' steps of the writing, and of ' + moves + ' of the copies coming along, among them; no problems');
   process.exit(problems.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

@@ -121,7 +121,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 16px; font-weight: 700; color: #4A3D72; line-height: 1.4">{{ page.es }}</div>
 </div>
 <div style="display: flex; align-items: center; justify-content: space-between; height: 64px">
-<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; animation: {{ bumpAnim }}">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px">Ehendu</span>
 </button>
@@ -219,7 +219,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    s:rape:1…), the Guarani line marked while it plays; when that reading has ended «Upéi» bounces once, and until then
    it waits, dimmed (a tap on it before the reading has begun begins it): the story is heard, not leafed through. Not
    so for a page read before, on a story heard on another night, or where nothing can play: there it turns at once.
-   «Ehendu» reads the page again; where a clip is missing or the voice is off, the line is only marked. With the voice
+   «Ehendu», or a tap on the picture, reads the page again (not while its first reading is on: that one goes to its
+   end, and «Ehendu» bounces); where a clip is missing or the voice is off, the line is only marked. With the voice
    off, and on a page that has no clip at all (held until a listener approves it: page 3 for now), the speaker is
    crossed out and its label says that a grown-up reads the page («Voz apagada…», «Sin voz todavía…»: what a screen
    reader reads; the button still shows «Ehendu»); a page whose clip may still come (a slow line, or offline a grade
@@ -249,7 +250,7 @@ const WALK_MS = 800;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { p: 0, said: false, voiced: false, finished: false, moving: false, flip: false, fwd: false, nudge: '', guess: -1 };
+this.state = { p: 0, said: false, voiced: false, finished: false, moving: false, flip: false, fwd: false, nudge: '', guess: -1, bump: 0, bumped: '' };
 /* mixed into the seed of the guess's cards: a new order at every play, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
 this.timers = [];
@@ -266,9 +267,12 @@ hush() { if (this.seq && this.seq.stop) this.seq.stop(); }
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = !!this.state.finished;
-if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
 this.autoPlay();
 }
@@ -340,7 +344,14 @@ const k = ++this.listens;
 const played = C.listen(this, key);
 if (auto && played && !page.guess && S && S.ms) this.timers.push(setTimeout(() => { if (this.listens === k && this.pageId === id && !this.state.finished) this.setState({ nudge: id }); }, Math.max(900, S.ms(key) + 300)));
 };
-const listen = () => hear(false);
+/* (the first reading of a page goes to its end: a child who taps the picture again and again would only ever hear how
+   the page begins, with «Upéi» waiting all the while. One that nobody hears, on a phone that holds the sound back until
+   a tap, is read from the start at the first) */
+const listen = () => {
+const deaf = this.woke !== id && !!(S && S.on) && !S.on();
+if (waits && this.heardIn === id && this.state.said && !deaf) this.setState({ bump: this.state.bump + 1, bumped: id });
+else { this.woke = id; hear(false); }
+};
 this.pageId = id;
 this.listenNow = () => hear(true);
 this.askAgain = asking && !chosen ? listen : null;
@@ -363,7 +374,7 @@ const dx = dest.left - from.left;
 const walks = !tale && (dx !== 0 || dest.top !== from.top) && !this.still();
 const k = ++this.turns;
 this.hush();
-this.sounded = this.readIn = '';
+this.sounded = this.readIn = this.heardIn = '';
 if (this.state.said && this.state.voiced && S && S.stop) S.stop();
 this.setState({ p: to, said: false, voiced: false, moving: walks, flip: dx < 0 ? true : dx > 0 ? false : this.state.flip, fwd: to > p, nudge: '' });
 if (walks) this.timers.push(setTimeout(() => { if (this.turns === k) this.setState({ moving: false }); }, WALK_MS));
@@ -443,6 +454,7 @@ listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: u
 nudge: help && !waits && !(asking && !chosen) ? nudge(0) : !finished && id && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 listen,
 earAnim: help ? nudge(0) : 'none',
+bumpAnim: id && st.bumped === id ? 'tp-nudge-' + (st.bump % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' : 'none',
 /* a tap on the picture is a tap on «Ehendu» */
 tapScene: () => { if (!this.state.finished) listen(); },
 credit: story.credit,

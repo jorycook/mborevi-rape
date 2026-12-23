@@ -6118,9 +6118,9 @@
     "Ehecha porã · Volver a mirar la página"
    ],
    "to": [
-    "Ehecha jey · Mirá otra vez la página"
+    "Ehecha porã · Mirá bien la página"
    ],
-   "why": "«Ehecha porã» is «Mirá bien», and the Spanish under it said something else. «jey» is again, as in the app's «Eha'ã jey»; «Ehecha jey» is in ten lines of the corpora (joj: «Ehecha jey moneĩnguéra oĩporãbápa»; bible: «Jesús he'i chupe: --Ehecha jey!»)."
+   "why": "«Ehecha porã» is «Mirá bien», as in the pairs game; the Spanish under it said something else. («Ehecha jey», look again, was tried and left: it is in ten lines of the corpora, some of them translated by a program, and in the Bible's it is what a blind man is told, to see again.)"
   }
  ],
  "left": [
@@ -6229,6 +6229,10 @@
      "alike": [
       [
        1,
+       3
+      ],
+      [
+       2,
        3
       ],
       [

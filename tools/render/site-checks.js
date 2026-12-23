@@ -10,8 +10,10 @@
 // grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being written and a
 // grade played through, a unit reopened, the home language and the grade changed from the grown-ups' screen, a unit
 // opened from it, «Palabras para practicar», the iPhone advice and where the progress is kept, the windows of small
-// phones; a tongue twister's run stopped by a page put aside; the words from before that a night opens on. A context
-// whose requests page.route rewrites blocks the service worker, which would hide them.
+// phones; a tongue twister's run stopped by a page put aside; the words from before that a night opens on; a visit cut
+// after a deploy, with the site's worker of today and of before (sw.js, runtime/dc.js, index.html); and the listening
+// page (voces/voces.html), whose marks stay in the browser. A context whose requests page.route rewrites blocks the
+// service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 // ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
 // commands at once: about twenty minutes in one.
@@ -49,6 +51,8 @@ const lessons = (js) => async (route) => {
   route.fulfill({ response: r, body: (await r.text()) + '\n;(function () {\n' + js + '\n})();\n' });
 };
 
+// the element that has the focus, by its tag
+const focusedOn = (p) => p.evaluate(() => document.activeElement.tagName + (document.activeElement.id ? '#' + document.activeElement.id : ''));
 // the App board's state, read from React's tree under the page's frame
 const APPSTATE = `(() => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
   if (!k) return null; const top = el[k]; const stack = [top && top.stateNode && top.stateNode.current || top]; const seen = new Set();
@@ -212,18 +216,23 @@ async function slowH2(b0, pause) {
    leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists when each ask
    for the watched file came (set({ watch: '/path' }): its address with its query, and the time). set({ dead: true })
    takes every ask and answers none (a line that is up and goes nowhere); dead: 'after index' does so from the start
-   page's answer on. set({ cut: true }) breaks every answer off in the middle. */
+   page's answer on. set({ cut: true }) breaks every answer off in the middle, set({ tear: /re/ }) those of the paths it
+   names, half a second after they began (so that the browser has begun to take them), and set({ lose: /re/ }) drops the
+   asks for those it names; set({ stamp: text }) adds a text to the end of every page, script and board (a deploy that
+   changed them all); set({ wait: ms }) answers each ask that much later (a phone's round trip). */
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
-  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false };
+  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stamp: '', wait: 0, lose: null };
   const asks = [];
-  const srv = http.createServer((req, res) => {
+  const srv = http.createServer((req, res) => { if (opts.wait) setTimeout(() => answer(req, res), opts.wait); else answer(req, res); });
+  const answer = (req, res) => {
     if (opts.down) { req.socket.destroy(); return; }
     let u = decodeURIComponent(req.url.split('?')[0]);
     if (opts.watch && u === opts.watch) asks.push({ url: req.url, at: Date.now() });
     if (opts.hang && u === opts.hang) { opts.hang = ''; return; }
     if (opts.dead === true) return;
+    if (opts.lose && opts.lose.test(u)) { req.socket.destroy(); return; }
     if (u.endsWith('/')) u += 'index.html';
     if (opts.dead && u === '/index.html') opts.dead = true;
     const file = path.join(ROOT, u);
@@ -231,14 +240,15 @@ async function pagesLike() {
     const own = opts.files[u];
     let body;
     try { body = own != null ? Buffer.from(own) : fs.readFileSync(file); } catch (e) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
+    if (opts.stamp && /\.(html|js|css)$/.test(u)) body = Buffer.concat([body, Buffer.from(opts.stamp)]);
     const etag = '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"';
     const head = { 'cache-control': 'max-age=' + opts.maxAge, etag, 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); res.end(); return; }
     head['content-length'] = body.length;
     res.writeHead(200, head);
-    if (opts.cut) { res.write(body.subarray(0, body.length >> 1)); setTimeout(() => res.socket && res.socket.destroy(), 30); return; }
+    if (opts.cut || (opts.tear && opts.tear.test(u))) { res.write(body.subarray(0, body.length >> 1)); setTimeout(() => res.socket && res.socket.destroy(), opts.cut ? 30 : 500); return; }
     res.end(body);
-  });
+  };
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   return { url: 'http://127.0.0.1:' + srv.address().port + '/', set: (o) => Object.assign(opts, o), asks: () => asks.slice(),
     close: () => { srv.closeAllConnections(); return new Promise((ok) => srv.close(ok)); } };
@@ -2477,6 +2487,12 @@ function visits(site) {
     const st = await appState(p), d = await look();
     check('a phone held sideways that cannot be turned: a tap on the note draws the app in its own size, and the page scrolls',
       a.s < 0.4 && a.note && /o tocá acá/.test(a.name) && c.s === 1 && !c.note && c.scrolls > 500 && st.screen === 'Tonight' && d.s === 1, JSON.stringify([a, c, st.screen, d]));
+    /* pressed with a keyboard: it goes, and the focus with it would be lost */
+    const p2 = await ctx.newPage();
+    await seeded(p2, `return C.sample('g1', 'L2', 5);`);
+    await p2.locator('#turn').focus(); await p2.keyboard.press('Enter'); await p2.waitForTimeout(300);
+    const on = await focusedOn(p2);
+    check('…and pressed with a keyboard, it leaves the focus on the screen\'s title', on === 'H1', on);
     await ctx.close();
   }
 
@@ -2611,6 +2627,15 @@ function visits(site) {
     const pinch = await clicks();
     const st = await appState(p);
     check('…two fingers that slide apart press nothing', !pinch.length && st.screen === 'Main', JSON.stringify([pinch, st.screen]));
+    /* two that land together on one, and lift together or one after the other */
+    const both = [];
+    for (const late of [0, 60]) {
+      await send('touchStart', [{ x: m.x - 9, y: m.y, id: 1 }, { x: m.x + 9, y: m.y, id: 2 }]); await p.waitForTimeout(70);
+      if (late) { await send('touchEnd', [{ x: m.x - 9, y: m.y, id: 1 }]); await p.waitForTimeout(late); }
+      await send('touchEnd', []); await p.waitForTimeout(500);
+      both.push((await clicks()).join('; '));
+    }
+    check('…and two that land together on one button press it once', both.every(once), JSON.stringify(both));
     /* a finger that scrolls the grown-ups' list over a button of it */
     const p2 = await ctx.newPage(); const cdp2 = await ctx.newCDPSession(p2);
     await seeded(p2, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
@@ -2650,6 +2675,16 @@ function visits(site) {
     check('a page two fingers enlarged shows whole again at a tap on the round button, as big as ever, in the part in view; and the app goes on',
       first.scale === 1 && !first.button && seen.every(([x, y]) => x.scale > 1.05 && x.button && x.button.size === 64 && x.button.inView && y.scale === 1 && !y.button && y.meta === first.meta) && st.screen === 'Tonight',
       JSON.stringify(seen.map(([x, y]) => [x.scale, x.button, y.scale])) + ' ' + st.screen);
+    /* pressed with a keyboard (or by a screen reader): the focus goes to the screen's title */
+    const wide = (d) => [{ x: 130 - d, y: 250, id: 1 }, { x: 190 + d, y: 250, id: 2 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: wide(0) });
+    for (let d = 4; d <= 40; d += 4) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: wide(d) }); await p.waitForTimeout(25); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(500);
+    const there = !!(await look()).button;
+    if (there) { await p.locator('#whole').focus(); await p.keyboard.press('Enter'); }
+    await p.waitForTimeout(1200);
+    const on = await focusedOn(p);
+    check('…and pressed with a keyboard, it leaves the focus on the screen\'s title', there && on === 'H1' && !(await look()).button, on);
     await ctx.close();
   }
 
@@ -2781,6 +2816,162 @@ function visits(site) {
         await offline(ctx, false);
         await ctx.close();
       }
+    } finally { await site.close(); }
+  }
+
+  // 64. the listening page as whoever opens it on the site gets it (voces/voces.html, with no database behind it): it
+  // counts the clips, lists first those held back and says that the marks stay in this browser; a mark and a note are
+  // there after a reload; the foot of the page copies them all, each with its clip's id, as tools/audio/marks.py reads
+  // them; no other server is asked
+  if (want(64)) {
+    const ctx = await b.newContext({ ...phone, permissions: ['clipboard-read', 'clipboard-write'] }); const p = await ctx.newPage();
+    const others = [], errors = [];
+    p.on('request', (r) => { if (!r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url())) others.push(r.url()); });
+    p.on('pageerror', (e) => errors.push(String(e).split('\n')[0]));
+    const here = async (go) => {
+      await go();
+      await p.waitForSelector('.row', { timeout: 60000 });
+      await p.waitForFunction(() => /quedan en este navegador/.test(document.getElementById('store-line').textContent), null, { timeout: 20000 }).catch(() => {});
+    };
+    await here(() => p.goto(BASE + 'voces/voces.html'));
+    const clips = JSON.parse(fs.readFileSync(path.join(ROOT, 'voces', 'clips.json'), 'utf8')), held = clips.filter((c) => c.status === 'held').length;
+    const line = await p.textContent('#store-line'), rows = await p.locator('.row').count(), tally = await p.textContent('#tally'), over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check('the listening page counts the clips, lists those held back and says where the marks stay, on a phone', rows === (held || clips.length) && tally.startsWith(clips.length + 'audios') && over <= 0 && /quedan en este navegador/.test(line),
+      `${rows} listed, «${tally}», ${over} px too wide, «${line.slice(0, 60)}»`);
+    const note = 'pytã, con el aire por la nariz';
+    await p.locator('.mark[data-v="bad"]').nth(0).tap();
+    await p.locator('.note').nth(0).fill(note); await p.locator('.note').nth(0).blur();
+    await p.locator('.mark[data-v="ok"]').nth(1).tap(); await p.waitForTimeout(300);
+    await here(() => p.reload());
+    const pressed = await p.locator('.mark[aria-pressed="true"]').evaluateAll((all) => all.map((x) => x.dataset.v)), back = await p.locator('.note').nth(0).inputValue();
+    check('…a mark and a note are there after a reload', pressed.join() === 'bad,ok' && back === note, `${pressed.join()} | «${back}»`);
+    await p.locator('#store-line a').tap(); await p.waitForTimeout(400);
+    await p.locator('#export-copy').tap(); await p.waitForTimeout(300);
+    const said = await p.textContent('#export-said'), text = await p.evaluate(() => navigator.clipboard.readText()).catch((e) => String(e));
+    let sent = []; try { sent = JSON.parse(text); } catch (e) { sent = []; }
+    const ids = new Set(clips.map((c) => c.id));
+    check('…the foot of the page copies them all, each with its clip\'s id', /Copiado/.test(said) && sent.length === 2 && sent.every((m) => ids.has(m.id) && m.data.key) && sent[0].data.verdict === 'bad' && sent[0].data.note === note && sent[1].data.verdict === 'ok', text.slice(0, 150));
+    check('…and nothing is asked of another server, nor goes wrong', !others.length && !errors.length, others.concat(errors).slice(0, 3).join(' | ') || 'none');
+    await ctx.close();
+  }
+
+  // 65. a deploy adds boards, and the visit that was to bring them is cut before they come: the phone has the new App
+  // and no copy of them. The app still opens without a connection; the night whose game needs one says so, with a way
+  // back; the rest plays; and once the line is back the game comes by itself, in its place. On a visit with a line, a
+  // board that drops does not keep the app from opening either, and is asked for again
+  if (want(65)) {
+    const site = await pagesLike();
+    const { visit, offline, copied } = visits(site);
+    const text = (p) => p.evaluate(() => document.getElementById('frame').innerText.replace(/\s+/g, ' ').slice(0, 400)).catch((e) => 'no page: ' + e.message.split('\n')[0]);
+    const NEW = /\/project\/(Map|Make|Scene)\.dc\.html/;
+    try {
+      const ctx = await b.newContext(phone);
+      const first = await visit(ctx);
+      await copied(first.p);
+      const state = () => { const C = window.tpCourse; C.store(Object.assign(C.sample('g3', 'L2', 5), { started: true })); };
+      const take = async (re) => { let n = 0; for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (new RegExp(re).test(r.url)) { await c.delete(r); n++; } } return n; };
+      await first.p.evaluate(state);
+      /* (the browser's own cache has them too, after a whole visit: emptied, as it would be) */
+      const forget = async (page) => { const n = await page.evaluate(take, NEW.source); await (await ctx.newCDPSession(page)).send('Network.clearBrowserCache'); return n; };
+      const gone = await forget(first.p);
+      await first.p.close();
+      await offline(ctx, true);
+      const v = await visit(ctx), p = v.p, t0 = await text(p);
+      const tap = async (name) => { await p.getByRole('link', { name }).or(p.getByRole('button', { name })).first().click({ timeout: 6000 }).catch(() => {}); await p.waitForTimeout(1500); return text(p); };
+      const on = () => p.evaluate(() => { const a = document.activeElement; return a ? a.tagName + ' ' + a.textContent.trim().slice(0, 48) : ''; });
+      check('with no copy of three boards that a deploy added, the app opens without a connection', gone === 3 && /NOCHE 2 DE 3/.test(t0), `${gone} copies taken away: ${t0.slice(0, 160)}`);
+      await tap(/¡Vamos!/);
+      const t1 = await tap(/Mávapa, moõpa/), f1 = await on();
+      check('…the game that needs one says that it has not come to this phone, and the focus is on that title', /Esta pantalla todavía no llegó a este teléfono/.test(t1) && /^H1 Esta pantalla/.test(f1), `${t1.slice(0, 90)} | focus: ${f1}`);
+      const t2 = await tap(/Probar de nuevo/), t3 = await tap(/^Volver$/);
+      check('…«Probar de nuevo» without a connection changes nothing, «Volver» leads to the path', /Esta pantalla todavía no llegó/.test(t2) && /NOCHE 2 DE 3/.test(t3), `${t2.slice(0, 50)} → ${t3.slice(0, 60)}`);
+      await tap(/¡Vamos!/);
+      const t4 = await tap(/^Mombe'u/);
+      check('…the tale is told without its pictures', /Ñaimo'ãvo|Página|Ka'i|jaguarete/i.test(t4) && !/no salió bien|todavía no llegó/.test(t4), t4.slice(0, 90));
+      await tap(/Cerrar|Volver/); await tap(/Mávapa, moõpa/);
+      await offline(ctx, false);
+      let t5 = '';
+      for (let i = 0; i < 40 && !/itakuápe/.test(t5); i++) { await p.waitForTimeout(300); t5 = await text(p); }
+      const f5 = await on();
+      await p.evaluate(() => { window.__title = document.querySelector('#frame h1'); });
+      await tap(/karumbe|la tortuga/);
+      const kept = await p.evaluate(() => window.__title === document.querySelector('#frame h1') && window.__title.isConnected);
+      check('…the line back, the game comes in its place, the focus on its title, and stays the same while it is played', /itakuápe/.test(t5) && /^H1 Mávapa/.test(f5) && kept, `${t5.slice(0, 60)} | focus: ${f5} | same: ${kept}`);
+      await copied(p);
+      await forget(p);
+      await p.close();
+      /* the same with a line that brings the rest: a board lost twice */
+      site.set({ lose: /\/Map\.dc\.html/, maxAge: 1 });
+      const w = await visit(ctx), t6 = await text(w.p);
+      site.set({ lose: null });
+      const here = () => w.p.evaluate(async () => { const k = (await caches.keys())[0]; return !!(k && (await (await caches.open(k)).keys()).some((r) => /\/Map\.dc\.html/.test(r.url))); });
+      let came = false;
+      for (let i = 0; i < 60 && !came; i++) { await w.p.waitForTimeout(500); came = await here(); }
+      check('with a line, a board that drops twice does not keep a phone that has the rest from opening the app, and is asked for again', /NOCHE 2 DE 3/.test(t6) && came, `${t6.slice(0, 160)} | came later: ${came}`);
+      await ctx.close();
+    } finally { await site.close(); }
+  }
+
+  // 66. a deploy reaches a phone in the charge of the site's earlier worker, which lets a file's copy go as the new one
+  // begins to come, and the visit breaks off: first at the runtime's files, the next time at the boards and their
+  // scripts (and today's worker, which the browser may ask for at any moment of a visit, does not come). The copies
+  // were set aside before anything was asked for (index.html, at its top): the app opens without a connection after
+  // each. The first whole visit brings today's worker, which takes in what is missing, lets the copies set aside go and
+  // leaves its mark: from then on nothing is set aside
+  if (want(66)) {
+    const site = await pagesLike();
+    const { visit, offline, firstVisit } = visits(site);
+    const today = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const earlier = today.replace(/function keep\(req, res\) \{[\s\S]*?\n\}\n/, `function keep(req, res) {
+  return caches.open(CACHE).then(function (c) {
+    return Promise.all((startOf(req.url) || [req.url]).map(function (u) {
+      return c.delete(u, { ignoreSearch: true, ignoreVary: true }).then(function () { return c.put(u, res.clone()); });
+    }));
+  }).catch(function () {});
+}
+`).replace(/function bring\(\) \{[\s\S]*?\n\}\n/, 'function bring() { return Promise.resolve(); }\n');
+    try {
+      site.set({ files: { '/sw.js': earlier }, maxAge: 0 });
+      const ctx = await b.newContext(phone);
+      const first = await firstVisit(ctx);
+      /* the copies under each name, the mark apart */
+      const kept = (p) => p.evaluate(async () => {
+        const out = {};
+        for (const n of (await caches.keys()).filter((k) => k.indexOf('mborevi-rape-') === 0)) out[n] = (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname);
+        return out;
+      }).catch(() => ({}));
+      const had = (await kept(first.p))['mborevi-rape-1'] || [];
+      await first.p.close();
+      check('a phone in the charge of the site\'s earlier worker, with a copy of every file', first.kept && had.length >= 30 && !had.includes('/sw-2') && earlier.split('mark').length < today.split('mark').length, had.length + ' copies');
+      let n = 0;
+      for (const [what, tear] of [['the runtime\'s files', /\/runtime\//], ['the boards and their scripts', /\/project\//]]) {
+        site.set({ files: {}, stamp: '\n'.repeat(++n), tear, wait: 200, lose: /\/sw\.js$/ });
+        const v = await visit(ctx), after = (await kept(v.p))['mborevi-rape-1'] || [];
+        const lost = had.filter((u) => !after.includes(u));
+        await v.p.close();
+        await offline(ctx, true);
+        const w = await visit(ctx);
+        check('a visit after a deploy that breaks off at ' + what + ' (' + (n < 2 ? 'two or more' : 'twenty or more') + ' copies lost): the app opens without a connection',
+          /NOCHE 3 DE 3/.test(w.t) && lost.length >= (n < 2 ? 2 : 20), lost.length + ' lost, «' + v.t.slice(0, 40) + '» | ' + w.t.slice(0, 80));
+        await w.p.close();
+        await offline(ctx, false);
+      }
+      site.set({ tear: null, wait: 0, lose: null });
+      const v = await visit(ctx);
+      let now = {};
+      for (let i = 0; i < 60 && !(Object.keys(now).length === 1 && now['mborevi-rape-1'].includes('/sw-2')); i++) { await v.p.waitForTimeout(500); now = await kept(v.p); }
+      const all = now['mborevi-rape-1'] || [], missing = had.filter((u) => !all.includes(u));
+      check('a whole visit brings today\'s worker: the copies set aside are gone, its mark is there, and no file is without a copy', /NOCHE 3 DE 3/.test(v.t) && Object.keys(now).join() === 'mborevi-rape-1' && all.includes('/sw-2') && !missing.length,
+        Object.keys(now).join(', ') + ' | missing: ' + (missing.join(', ') || 'none'));
+      await v.p.close();
+      /* from then on a visit sets nothing aside, and one that breaks off loses nothing */
+      site.set({ stamp: '\n\n\n', tear: /\/(runtime|project)\// });
+      const x = await visit(ctx), left = await kept(x.p);
+      await x.p.close();
+      await offline(ctx, true);
+      const y = await visit(ctx);
+      check('and a visit that breaks off after that sets nothing aside, loses nothing, and leaves an app that opens', /NOCHE 3 DE 3/.test(y.t) && Object.keys(left).join() === 'mborevi-rape-1' && !had.some((u) => !left['mborevi-rape-1'].includes(u)), Object.keys(left).join(', ') + ' | ' + y.t.slice(0, 60));
+      await ctx.close();
     } finally { await site.close(); }
   }
 

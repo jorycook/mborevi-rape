@@ -20,27 +20,41 @@
 var CACHE = 'mborevi-rape-1';
 var PREFIX = 'mborevi-rape-';
 
-/* a new version takes over at once (it changes no answer the site gives); the copies kept under an earlier name come
-   along (each file this name has no copy of yet), then that name goes */
-self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
+/* The copies kept under an earlier name come along (each file this name has no copy of yet), then that name goes: not
+   while there is one that could not (a full phone), which the next visit tries again. And then a mark is left among the
+   copies: the workers before this one let a file's copy go as the new one began to come, so while there is no mark the
+   page sets the copies aside, under an earlier name, before it asks for anything (index.html, at its top). Never take
+   the mark away: each visit would then copy everything again. */
+var MARK = 'sw-2';
+function bring() {
+  return caches.keys().then(function (keys) {
     var old = keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; });
     return caches.open(CACHE).then(function (mine) {
+      var left = 0;
       return Promise.all(old.map(function (k) {
         return caches.open(k).then(function (c) {
           return c.keys().then(function (reqs) {
             return Promise.all(reqs.map(function (r) {
-              return mine.match(r, { ignoreVary: true }).then(function (hit) {
+              return mine.match(r, { ignoreSearch: true, ignoreVary: true }).then(function (hit) {
                 if (hit) return null;
                 return c.match(r, { ignoreVary: true }).then(function (res) { if (res) return mine.put(r, res); });
-              }).catch(function () {});
+              }).catch(function () { left++; });
             }));
           });
-        }).then(function () { return caches.delete(k); });
-      }));
+        }).then(function () { return left ? null : caches.delete(k); });
+      })).then(function () {
+        if (left) return null;
+        var mark = self.registration.scope + MARK;
+        return mine.match(mark).then(function (hit) { return hit ? null : mine.put(mark, new Response('')); });
+      });
     });
-  }).catch(function () {}).then(function () { return self.clients.claim(); }));
+  }).catch(function () {});
+}
+
+/* a new version takes over at once (it changes no answer the site gives) */
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (e) {
+  e.waitUntil(bring().then(function () { return self.clients.claim(); }));
 });
 
 /* a file of this site, under this worker's folder (another project on the same host is none of its business) */
@@ -123,7 +137,7 @@ self.addEventListener('fetch', function (e) {
 });
 
 /* the files the page loaded before this worker was in charge: kept too (from the browser's own cache while it still
-   has them), each unless a copy is kept already */
+   has them), each unless a copy is kept already; and what a full phone left undone as this worker took charge (bring) */
 self.addEventListener('message', function (e) {
   var urls = e.data && Array.isArray(e.data.keep) ? e.data.keep.slice(0, 500) : [];
   if (!urls.length) return;
@@ -138,5 +152,5 @@ self.addEventListener('message', function (e) {
         return fetch(req).then(function (res) { if (good(res)) return keep(req, res); });
       }).catch(function () {});
     }));
-  }).catch(function () {}));
+  }).catch(function () {}).then(bring));
 });

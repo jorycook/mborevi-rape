@@ -11,10 +11,13 @@
      bounces for a child who taps, for a screen reader, or on the board on its own; and nothing after the board closed;
    - a new word (Meet) and a page of a story are heard to their end before «Upéi» turns to the next: a tap while they
      play waits, a tap before they have begun begins them; with nothing to hear it turns at once;
-   - a speaking game shows its microphone before it goes on: the first «Upéi» on the child's own line bounces it, the
-     second goes on, and one after the microphone was used goes on at once; a hidden word asks for it at every tap; and
-     the end card says «practicaste» only to a child who used it. */
-const { C, S, CLIP, open, pass, run, hand, reader, said, ended, hush, page, tell, now, E, TRACKS, steps, games } = require('./child.js');
+   - a speaking game shows its microphone before it goes on: the first «Upéi» on the child's own line bounces it, draws
+     a ring round it that stays, and tells a screen reader what is missing; the second goes on (not the second tap of a
+     double tap), and one after the microphone was used goes on at once; a hidden word asks for it at every tap; a
+     double tap on the microphone is one tap, with nothing praised yet; and the end card says «practicaste» only to a
+     child who used it (also to one who goes on with «Upéi» while it still listens, not to one who only touched it).
+   All of it also when the phone's clock is put back meanwhile. */
+const { C, S, CLIP, open, pass, run, hand, reader, said, ended, hush, page, tell, now, clock, E, TRACKS, steps, games } = require('./child.js');
 const problems = [];
 const bad = (where, what) => { if (problems.length < 200) problems.push(where + ': ' + what); };
 const same = (where, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) bad(where, 'is ' + JSON.stringify(a) + ', not ' + JSON.stringify(b)); };
@@ -33,6 +36,7 @@ const list = (xs) => xs.join(', ') || 'nothing';
   ['nothing', null, false]
 ].forEach(([who, e, is]) => same('C.unpointed, ' + who, C.unpointed(e), is));
 
+const HOUR = 36e5;
 /* a board that is nothing but its timers */
 const bare = (alone) => ({ props: alone ? {} : { act: {}, app: {} }, state: {}, drawn: 0, setState() { this.drawn++; } });
 {
@@ -57,6 +61,7 @@ const bare = (alone) => ({ props: alone ? {} : { act: {}, app: {} }, state: {}, 
   calls.length = 0; idle(b, 'h'); reader(100); run(60000); same('C.idle, a screen reader', calls, []);
   hand(0); calls.length = 0; b = bare(true); idle(b, 'i'); run(60000); same('C.idle, a board on its own', calls, []);
   b = bare(); idle(b, 'j'); run(1000); b.gone = true; run(60000); same('C.idle, a board that is closed', calls, []);
+  b = bare(); idle(b, 'k'); run(3000); clock(-HOUR); run(14000); same('C.idle, the clock put back an hour: within 16 s', calls.length, 1); clock(HOUR);
 }
 {
   /* what plays by itself, after a tap: at once after a finger's, 1.5 s later after one no finger made (once: not at
@@ -68,6 +73,11 @@ const bare = (alone) => ({ props: alone ? {} : { act: {}, app: {} }, state: {}, 
   run(1400); same('C.shown, 1.4 s after it', at, null); run(200); same('C.shown, 1.6 s after it', at, 1500);
   at = null; C.shown(b, fn); if (at === null) bad('C.shown', 'waits twice for the same word');
   b = bare(); shown(b); b.gone = true; run(9000); same('C.shown, a board that is closed', at, null);
+  /* two of them within that time (a card's word, and the word of the card after it): each comes, once */
+  reader(0); b = bare();
+  const came = [], start = now(), one = () => came.push(['one', now() - start]), two = () => came.push(['two', now() - start]);
+  C.shown(b, one); run(900); C.shown(b, two); run(9000);
+  same('C.shown, twice within 0.9 s', came, [['one', 1500], ['two', 2400]]);
   hand(0);
 }
 {
@@ -83,6 +93,7 @@ const bare = (alone) => ({ props: alone ? {} : { act: {}, app: {} }, state: {}, 
   if (two[0] === two[1] || two[1] === two[2]) bad('C.told', 'two misses running say the same words, which would not be read again: ' + JSON.stringify(two));
   same('C.told, the answer', told({ at: 1, of: 5, misses: 2, right: 'El gato: mbarakaja' }), 'El gato: mbarakaja');
   same('C.told, a board on its own', told({ at: 2, of: 5, more: 'el gato' }, bare(true)), '');
+  clock(-HOUR); same('C.told, the clock put back an hour', told({ at: 2, of: 5, more: 'el gato' }), '3 de 5. el gato'); clock(HOUR);
 }
 
 /* ---------- every game of every night, left alone ---------- */
@@ -214,12 +225,16 @@ let lines = 0, rounds = 0, blanks = 0;
 each((s, t, m, g, where, o) => {
   if (!SHOWS.test(g)) return;
   const beat = g !== 'say';
-  ['walks by', 'speaks'].forEach((child) => {
+  const LEAVES = { 'goes on while it listens': 1200, 'touches it, and goes on at once': 300 };
+  ['walks by', 'speaks', 'is shown it, and speaks'].concat(beat ? [] : Object.keys(LEAVES)).forEach((child) => {
     const it = where + ', a child who ' + child;
     hand(0);
     const b = open('Say', s, t, o);
     const at = () => (beat ? b.c.state.r : b.c.state.i);
     const micAnim = (v) => (beat ? v.beat.micAnim : v.mic.anim);
+    /* the ring round the microphone, and what a screen reader is told with it (more: that «Upéi» can go on) */
+    const missing = (v, more) => (beat ? v.beat : v.mic).asked && v.announce.trim() === 'Falta decirlo: tocá el micrófono' + (more ? ', o «Upéi» otra vez para seguir.' : '.');
+    const ring = (v) => (beat ? v.beat : v.mic).asked || /Falta/.test(v.announce);
     let v = pass(b, 600), used = false, ok = true;
     const go = () => { hand(0); v.forward(E); v = pass(b, 500); };
     const wait = (until, s2) => { for (let w = 0; w < (s2 || 60) * 5 && !until(); w++) v = pass(b, 200); return until(); };
@@ -230,20 +245,40 @@ each((s, t, m, g, where, o) => {
       const blank = !beat && v.cloze.on && v.cloze.vis === 'hidden';
       if (!blank && !wait(() => v.fwdOff === 'false')) { stuck('«Upéi» never works'); break; }
       if (!mine) { go(); if (on()) stuck('somebody else\'s line does not let the child go on'); }
-      else if (child === 'speaks') {
-        used = true;
+      else if (child !== 'walks by') {
+        if (child === 'is shown it, and speaks') { go(); if (!on() || !missing(v, !blank)) { stuck('the first «Upéi» does not say what is missing: «' + v.announce + '»'); break; } }
+        const leaves = blank ? 0 : LEAVES[child] || 0;
+        if (leaves !== 300) used = true;
         hand(0); (beat ? v.beat.tap : v.mic.tap)(E); v = b.draw();
+        if (ring(v)) stuck('the microphone used, its ring stays, or «' + v.announce + '»');
+        if (leaves) { v = pass(b, leaves); go(); if (on()) stuck('«Upéi» does not go on while the microphone listens'); lines++; continue; }
         if (beat) {
-          /* the round to its star: the child's next greeting waits for a tap */
-          const star = () => { if (b.c.state.phase === 'wait') { hand(450); v.beat.tap(E); v = b.draw(); } return !!b.c.state.stars[was] && b.c.state.phase === 'idle'; };
+          /* the round to its star: the child's next greeting waits for a tap, and has a second at least to be said in */
+          const star = () => {
+            if (b.c.state.phase === 'wait') {
+              pass(b, 450); hand(0); v.beat.tap(E); v = pass(b, 200);
+              if (b.c.state.phase === 'mine') { hand(0); v.beat.tap(E); v = b.draw(); if (b.c.state.phase !== 'mine') stuck('a double tap on the microphone ends the child\'s greeting'); }
+            }
+            return !!b.c.state.stars[was] && b.c.state.phase === 'idle';
+          };
           if (!wait(star, 120)) { stuck('the round does not end'); break; }
-        } else if (!wait(() => b.c.state.step === 'heard')) { stuck('the microphone does not end'); break; }
+        } else {
+          hush(); v = pass(b, 200); hand(0); v.mic.tap(E); v = pass(b, 200);
+          if (b.c.state.step !== 'listening' || said.length) { stuck('a double tap on the microphone ends it, saying ' + list(said)); break; }
+          if (!wait(() => b.c.state.step === 'heard' || (blank && v.cloze.vis === 'visible'))) { stuck('the microphone does not end'); break; }
+          /* a child who meant to end it taps as it ends by itself */
+          hand(0); v.mic.tap(E); v = pass(b, 100);
+          if (b.c.state.step === 'listening') { stuck('a tap as the microphone ends has it listen again'); break; }
+        }
         if (!wait(() => v.fwdOff === 'false')) { stuck('«Upéi» does not work once the microphone was used'); break; }
         go(); if (on()) stuck('the first «Upéi» after the microphone was used does not go on');
       } else {
         const before = micAnim(v);
-        go();
+        hand(0); v.forward(E); v = pass(b, 200);
         if (!on()) { stuck('the first «Upéi» goes on without showing the microphone'); break; }
+        if (!missing(v, !blank)) stuck('the first «Upéi» does not say what is missing: «' + v.announce + '»');
+        hand(0); v.forward(E); v = pass(b, 500);
+        if (!on()) { stuck('the second tap of a double tap on «Upéi» goes on'); break; }
         if (!/tp-nudge/.test(micAnim(v)) || micAnim(v) === before) stuck('the first «Upéi» does not make the microphone bounce (' + before + ', ' + micAnim(v) + ')');
         if (blank) {
           blanks++;

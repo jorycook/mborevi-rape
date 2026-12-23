@@ -30,7 +30,7 @@ function play(track, grade, id, game, check) {
     if (scr === 'Meet') v.next();
     else if (scr === 'Pick' || scr === 'Check') v.options.forEach((o) => o.pick());
     else if (scr === 'Build' || scr === 'Letters') v.keys.forEach((k) => k.tap());
-    else if (scr === 'Say') { v.mic.tap(); v = c.renderVals(); v.mic.tap(); v = c.renderVals(); v.forward(E); }
+    else if (scr === 'Say') { v.mic.tap(); now += 1000; v = c.renderVals(); v.mic.tap(); v = c.renderVals(); v.forward(E); }
     else if (scr === 'Story') v.forward(E);
     else if (scr === 'YesNo') v.answers.forEach((o) => o.pick());
     else if (scr === 'Catch') v.stars.forEach((o) => o.pick());

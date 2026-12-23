@@ -80,9 +80,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 <div style="position: relative; margin-top: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex-shrink: 0; animation: {{ turn }}">
 <sc-for list="{{ windows }}" as="w" hint-placeholder-count="4">
-<div role="img" aria-label="{{ w.aria }}" style="position: relative; height: 92px; box-sizing: border-box; padding: 6px 2px 4px; border-radius: 20px; border: 3px solid {{ w.rim }}; background: {{ w.bg }}; color: #2A1B3D; display: flex; flex-direction: column; align-items: center; justify-content: space-between; opacity: {{ w.o }}">
+<div role="img" aria-label="{{ w.aria }}" style="position: relative; height: 92px; box-sizing: border-box; padding: 6px 2px 4px; border-radius: 20px; border: 3px solid {{ w.rim }}; background: {{ w.bg }}; color: #2A1B3D; display: flex; flex-direction: column; align-items: center; justify-content: space-between">
 <sc-if value="{{ w.now }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -8px; border-radius: 26px; border: 3px solid #FFD34E; pointer-events: none"></div></sc-if>
-<div style="display: flex; animation: {{ w.anim }}">
+<div style="display: flex; opacity: {{ w.o }}; animation: {{ w.anim }}">
 <svg viewBox="0 0 100 100" width="54" height="54" aria-hidden="true">
 <path d="{{ w.pic.f0.d }}" fill="{{ w.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ w.pic.rule }}"/>
 <path d="{{ w.pic.f1.d }}" fill="{{ w.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -115,12 +115,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ page.shut }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ look }}" style="width: 100%; height: 176px; box-sizing: border-box; border-radius: 26px; border: 3px dashed rgba(255, 247, 236, 0.5); background: rgba(255, 247, 236, 0.07); color: #FFF7EC; display: flex; align-items: center; justify-content: center; gap: 14px">
 <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 12C19 8 12 7 5 8V38C12 37 19 38 24 42C29 38 36 37 43 38V8C36 7 29 8 24 12Z"/><path d="M24 12V42"/><path d="M11 16h6M11 23h6M31 16h6M31 23h6"/></svg>
-<span style="display: flex; flex-direction: column; align-items: flex-start; text-align: left"><span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.15">Ehecha jey</span><span style="font-size: 14px; font-weight: 700; color: #CFC6FF">Mirá otra vez la página</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-start; text-align: left"><span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.15">Ehecha porã</span><span style="font-size: 14px; font-weight: 700; color: #CFC6FF">Mirá bien la página</span></span>
 </button>
 </sc-if>
 <sc-if value="{{ page.open }}" hint-placeholder-val="{{ false }}">
 <div style="height: 176px; box-sizing: border-box; padding: 0; border-radius: 26px; border: 3px solid #3B2418; background: #FFF7EC; color: #2A1B3D; display: flex; overflow: hidden; animation: tp-pop 320ms ease-out">
-<button type="button" onClick="{{ reread }}" aria-label="{{ page.aria }}" style="position: relative; width: 190px; height: 170px; box-sizing: border-box; padding: 0; border: none; border-right: 3px solid #3B2418; background: #140D45; overflow: hidden; flex-shrink: 0">
+<button type="button" onClick="{{ reread }}" ref="{{ pageRef }}" aria-label="{{ page.aria }}" style="position: relative; width: 190px; height: 170px; box-sizing: border-box; padding: 0; border: none; border-right: 3px solid #3B2418; background: #140D45; overflow: hidden; flex-shrink: 0">
 <div style="position: absolute; left: -8px; top: 0; width: 352px; height: 294px; transform: scale(.5796); transform-origin: 0 0">
 <dc-import name="Scene" show="{{ page.scene }}" talk="{{ page.talk }}" hint-size="352px,294px"></dc-import>
 </div>
@@ -150,7 +150,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.gnSize }}; line-height: 1.1; text-align: center; overflow-wrap: anywhere">{{ o.gn }}</div>
-<div style="font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; color: #5C4E86">{{ o.es }}</div>
+<div style="font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; color: #4A3D72">{{ o.es }}</div>
 </button>
 </sc-for>
 </div>
@@ -198,14 +198,14 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    - Right: the card turns mint, its picture goes to its window, the whole answer is written in the question's place and
      said, and the next question comes.
    - Not yet: the card shakes, «Eha'ã jey», and the page of the tale that tells it opens, its scene and its words, and
-     is read again: back to the text, as at school. «Ehecha jey» opens that page before answering too, for a child who
+     is read again: back to the text, as at school. «Ehecha porã» opens that page before answering too, for a child who
      wants to look; a tap on its scene reads it once more. After two misses the right card rings.
    - A map filled: «Iporãite!», and the next tale's. At the end, the star (a game played again keeps the one it had),
      said and announced, and «Jaha!», which takes the focus.
-   With the voice off, or on a question with no clip yet, everything stays written and the speaker is crossed out. The
-   close button, and the phone's Back, go back to tonight's games, keeping the star once the game is over. On its own
-   (silent, the same game every time): 3.º grado, unit 2, night 2; or the step a test or a screenshot asks for
-   (tpCourse.sampleOf). */
+   With the voice off, or on a question with no clip yet, everything stays written, the speaker is crossed out and
+   Mborevi'i says to read it. The close button, and the phone's Back, go back to tonight's games, keeping the star once
+   the game is over. On its own (silent, the same game every time): 3.º grado, unit 2, night 2; or the step a test or a
+   screenshot asks for (tpCourse.sampleOf). */
 const WINDOWS = ['who', 'where', 'when', 'what'];
 class Component extends DCLogic {
 constructor(props) {
@@ -216,16 +216,27 @@ this.timers = [];
 this.salt = window.tpCourse.salt(props);
 this.misses = 0;
 this.doneRef = (el) => { this.doneEl = el; };
+this.pageRef = (el) => { this.pageEl = el; };
 }
 componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = !!this.state.finished;
-if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
+/* «Ehecha porã» gives its place to the page it opens: the focus of a keyboard or a screen reader goes with it, or it
+   would be lost, back at the top */
+if (this.looked && this.pageEl) {
+this.looked = false;
+const on = document.activeElement;
+if (this.pageEl.focus && (!on || on === document.body)) this.pageEl.focus({ preventScroll: true });
+}
 this.autoPlay();
 }
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
@@ -295,8 +306,9 @@ const quiet = app.voice === false;
 const id = finished ? '' : s.id + ':' + t + ':' + q;
 const pg = tale.pages[ask.page - 1] || { gn: '', es: '', scene: 'race:1', key: '' };
 /* what is heard now: the question (or, once it is answered, the whole answer), the page, or nothing */
-const hear = (what, key) => { this.heardIn = id; const played = C.listen(this, key); this.setState({ on: what }); return played; };
-/* once the page has been read, a screen reader is told what it says (announce, below) */
+const hear = (what, key) => { this.heardIn = id; if (what === 'ask') this.pageRead = ''; const played = C.listen(this, key); this.setState({ on: what }); return played; };
+/* once the page has been read, a screen reader is told what it says, and nothing else until something else is heard or
+   answered (announce, below) */
 if (st.on === 'page' && !st.said) this.pageRead = id;
 const listen = () => { if (id) hear('ask', this.state.right ? ask.said.key : ask.key); };
 this.roundId = id;
@@ -370,7 +382,7 @@ const a = asks[i], w = C.whOf ? C.whOf(s, k) : blank;
 const full = i < q || (i === q && st.right);
 const now = i === q && !st.right;
 return {
-word: w.gn, size: w.gn.length > 8 ? '13px' : '15px', pic: full && a ? a.right.pic : w.pic,
+word: w.gn, size: C.chars(w.gn).length > 9 ? '12px' : '15px', pic: full && a ? a.right.pic : w.pic,
 aria: w.es + (full && a ? ' ' + a.said.es : now ? ' (la pregunta de ahora)' : ''),
 bg: full ? '#B8F0E0' : '#FFF7EC', rim: '#3B2418', o: full || now ? 1 : 0.62, now,
 anim: full && i === q ? 'tp-pop 420ms ease-out' : 'none'
@@ -379,6 +391,7 @@ anim: full && i === q ? 'tp-pop 420ms ease-out' : 'none'
 const last = q + 1 >= of && st.right;
 const say = st.right ? { gn: C.VOICE.good, es: last ? '¡Completaste el mapa del cuento!' : '¡Muy bien!', ink: '#B8F0E0' }
 : wrong.length ? { gn: C.VOICE.again, es: st.open ? 'Mirá la página y probá otra vez.' : 'Probá otra vez.', ink: '#FFB98A' }
+: mute ? { gn: "Emoñe'ẽ", es: 'Leé la pregunta y tocá la respuesta.', ink: '#FFF7EC' }
 : { gn: 'Ehendu', es: 'Escuchá la pregunta y tocá la respuesta.', ink: '#FFF7EC' };
 const filled = finished ? n - 1 : t - 1;
 const lineGn = st.right ? ask.said.gn : ask.gn;
@@ -407,16 +420,24 @@ shut: !st.open, open: st.open, scene: pg.scene, gn: pg.gn, es: pg.es, aria: (qui
 talk: talk && st.on === 'page', mark: st.said && st.on === 'page' ? '#FFE7A3' : 'transparent',
 size: C.chars(pg.gn).length > 48 ? '15px' : '17px'
 },
-look: () => { if (!this.state.open && !finished) { this.setState({ open: true }); hear('page', pg.key); } },
+/* (opened by keys or a screen reader, which first says what the page is: it is read a moment later) */
+look: (e) => {
+if (this.state.open || finished) return;
+const read = () => { const now = this.state; if (this.roundId === id && now.open && !now.right && !now.finished && !now.said) hear('page', pg.key); };
+this.looked = true;
+this.setState({ open: true });
+if (C.unpointed && C.unpointed(e)) C.shown(this, read);
+else hear('page', pg.key);
+},
 reread: () => { if (!finished) hear('page', pg.key); },
 say, talk,
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : st.said ? 'listen' : 'stand',
 scoreLine: score,
 fresh: !again,
 announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + score
-: C.told ? C.told(this, { right: st.right && say.es + ' ' + ask.said.es, misses: wrong.length, at: q, of, more: (t && !q ? 'Otro cuento: ' + tale.es + '. ' : '') + ask.es })
-+ (this.pageRead === id && !st.right ? ' La página dice: ' + pg.es : '') : say.es,
-doneRef: this.doneRef,
+: this.pageRead === id && !st.right ? 'La página dice: ' + pg.es
+: C.told ? C.told(this, { right: st.right && say.es + ' ' + ask.said.es, misses: wrong.length, at: q, of, more: (t && !q ? 'Otro cuento: ' + tale.es + '. ' : '') + ask.es }) : say.es,
+doneRef: this.doneRef, pageRef: this.pageRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
 done: (e) => { if (act) { e.preventDefault(); act.finish('wh'); } }

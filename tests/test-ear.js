@@ -10,7 +10,8 @@
    the attempt, and the other pictures of such a question are of its own unit (so it is not the one picture from
    elsewhere among this unit's). Say's «Ehendu» shows only on a line that has a clip, on every night,
    and «Upéi» does not go from working to waiting while a line's clip is still on its way. The order game of the story
-   nights is played too, on every track (playOrder, below: a card's speaker only on a page with a clip), once with its
+   nights is played too, on every track (playOrder, below: a card's speaker only on a page with a clip; and dealt 600
+   times over, `deals`: a set of pages that comes up once in six plays is not met in eight), once with its
    clips there (what Mborevi'i says, in order) and once with the voice off (each page written as its card goes in). A
    request for permission is asked beside the same thing wished, as Pick, the big star and the catch game deal it, and
    YesNo never names the wish for it. And no speaker looks live on a word or page that has no clip at all, on any
@@ -208,31 +209,55 @@ function playLetters(app, s, track) {
 const LOOKS = [['stream', 'trail', 'shine'], ['night', 'trail']];
 const dealt = {};
 let orders = 0;
-function playOrder(st, s, track, star) {
-  /* a story of the sky, or a tale (3.º grado's unit 2), whose own list says which of its pages look alike */
+/* a story of the sky, or a tale (3.º grado's unit 2), whose own list says which of its pages look alike; what is wrong
+   with a deal of it, if anything */
+function story(s) {
   const tale = C.taleOf(s);
   const pages = (tale || window.__tpStories[s.data.story]).pages;
-  const key = (p) => (tale ? pages[p].key : 's:' + s.data.story + ':' + (p + 1));
   const alike = (a, b) => a !== b && (tale ? tale.alike.some((x) => x.includes(a + 1) && x.includes(b + 1)) : LOOKS.some((x) => x.includes(pages[a].scene) && x.includes(pages[b].scene)));
+  const wrong = (P) => {
+    const out = [];
+    const sizes = P.rounds.map((x) => x.length).join(',');
+    if (sizes !== '3,4') out.push('rounds of ' + sizes + ' cards, not 3 then 4');
+    const seen = new Set();
+    P.rounds.forEach((list, r) => {
+      const told = ': ' + list.map((p) => p + 1).join(', ');
+      list.forEach((p) => seen.add(p));
+      if (new Set(list).size !== list.length || list.some((a) => list.some((b) => alike(a, b)))) out.push('round ' + (r + 1) + ' has pages that look alike' + told);
+      if (list.some((p, i) => i && p <= list[i - 1])) out.push('round ' + (r + 1) + ' pages not in the story\'s order' + told);
+      if (list.some((p, i) => i >= 2 && list[i - 1] === p - 1 && list[i - 2] === p - 2)) out.push('round ' + (r + 1) + ' has three pages in a row' + told);
+      const deck = P.decks[r];
+      if (deck.slice().sort((a, b) => a - b).join() !== list.join()) out.push('round ' + (r + 1) + ' cards are not its pages: ' + deck.join(','));
+      if (deck.join() === list.join()) out.push('round ' + (r + 1) + ' cards dealt in the story\'s order');
+    });
+    if (!seen.has(0) || !seen.has(pages.length - 1)) out.push('the story\'s first or last page is in no round: ' + [...seen].join(','));
+    return out;
+  };
+  return { tale, pages, wrong };
+}
+const DEALS = 600;
+let deals = 0;
+function dealOften(st, s, track) {
+  const { wrong } = story(s), found = {};
+  for (let k = 0; k < DEALS; k++) {
+    window.__tpSalt = 'deal' + k;
+    const c = new B.Order({ app: C.view(Object.assign({}, st, { screen: 'Order' })), act });
+    c.renderVals();
+    deals++;
+    wrong(c.plan()).forEach((w) => { found[w] = (found[w] || 0) + 1; });
+  }
+  Object.keys(found).forEach((w) => bad(s, track, 'order', w + ' (' + found[w] + ' of ' + DEALS + ' deals)'));
+}
+function playOrder(st, s, track, star) {
+  const { tale, pages, wrong } = story(s);
+  const key = (p) => (tale ? pages[p].key : 's:' + s.data.story + ':' + (p + 1));
   let state = Object.assign({}, st, { screen: 'Order' });
   const H = star ? C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); }) : null;
   const c = new B.Order({ app: C.view(state), act: H || act });
   c.componentDidMount();
   let v = c.renderVals();
   const P = c.plan();
-  const sizes = P.rounds.map((x) => x.length).join(',');
-  if (sizes !== '3,4') bad(s, track, 'order', 'rounds of ' + sizes + ' cards, not 3 then 4');
-  const seen = new Set();
-  P.rounds.forEach((list, r) => {
-    list.forEach((p) => seen.add(p));
-    if (new Set(list).size !== list.length || list.some((a) => list.some((b) => alike(a, b)))) bad(s, track, 'order', 'round ' + (r + 1) + ' has pages that look alike: ' + list.map((p) => p + 1).join(', '));
-    if (list.some((p, i) => i && p <= list[i - 1])) bad(s, track, 'order', 'round ' + (r + 1) + ' pages not in the story\'s order: ' + list.join(','));
-    if (list.some((p, i) => i >= 2 && list[i - 1] === p - 1 && list[i - 2] === p - 2)) bad(s, track, 'order', 'round ' + (r + 1) + ' has three pages in a row: ' + list.map((p) => p + 1).join(', '));
-    const deck = P.decks[r];
-    if (deck.slice().sort((a, b) => a - b).join() !== list.join()) bad(s, track, 'order', 'round ' + (r + 1) + ' cards are not its pages: ' + deck.join(','));
-    if (deck.join() === list.join()) bad(s, track, 'order', 'round ' + (r + 1) + ' cards dealt in the story\'s order');
-  });
-  if (!seen.has(0) || !seen.has(pages.length - 1)) bad(s, track, 'order', 'the story\'s first or last page is in no round: ' + [...seen].join(','));
+  wrong(P).forEach((w) => bad(s, track, 'order', w));
   (dealt[s.id + track] = dealt[s.id + track] || new Set()).add(P.decks.map((d) => d.join('-')).join('|'));
   for (let r = 0; r < P.rounds.length; r++) {
     v = c.renderVals();
@@ -296,6 +321,7 @@ for (const g of C.ORDER()) {
           const st = Object.assign(C.sample(g, track, at), { cur: s.id, game: 'order' });
           st.done[s.id] = { meet: 1, [C.taleOf(s) ? 'tale' : 'story']: 1 };
           playOrder(st, s, track, k === 0);
+          if (!k) { dealOften(st, s, track); window.__tpSalt = 'order' + k; }
         }
         if ((dealt[s.id + track] || new Set()).size < 2) bad(s, track, 'order', 'the same cards at every play');
       }

@@ -5,7 +5,8 @@
      answer then goes on to the next round, and counts for nothing «a la primera»; with none right at the first try, the
      end card says that they came out («Te salieron las 4.»), and counts no nought.
    - Every answer right at the first try: that many «a la primera», the end card, and one star for the night.
-   - The last answer in and the game closed, or left with the phone's Back, before its end card: the star is kept.
+   - The last answer in and the game closed, or left with the phone's Back, before its end card: the star is kept. Left
+     to go on, it is kept as the end card comes, once (tests/test-star.js holds what the app does with it).
    - Two cards struck at once: the first one counts, right or wrong; the second, once the round is answered, does nothing.
    - The pairs: two cards that are no pair turn back, and are not counted; two that are stay up, and the star says the
      word of that pair. No deck has a word that holds another (po, a hand, and Che po, my hand), nor fewer than two
@@ -13,12 +14,15 @@
    - The big star: 9 of 10 at the first try are three small stars, 6 of 10 two, fewer one, on the card and in what is
      kept; played again it never loses any.
    - A game left halfway goes quiet, by its cross or by Back; one that is over ends its «Iporãite!».
+   - A question that is read (Pick, Catch, the big star; with the voice off the house too, and the letters by ear once
+     the crossed speaker is tapped), to a screen reader: what to do, in Spanish, and the text after it by itself, as
+     Guarani; once answered, only how it went.
    - The phone's clock put back an hour: every tap is answered all the same.
    tests/test-help.js holds what is said by itself, the waits and the help; tests/test-tales.js the tales' games.
    Usage: node tests/test-games.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const K = require('./child.js');
-const { C, S, TRACKS, open, pass, run, hand, said, ended, E } = K;
+const { C, S, TRACKS, open, pass, run, hand, said, ended, kept, E } = K;
 const problems = [];
 const check = (what, ok, got) => { if (!ok && problems.length < 60) problems.push(what + (got === undefined ? '' : ': ' + (typeof got === 'string' ? got : JSON.stringify(got)))); return !!ok; };
 const NIGHTS = K.steps().filter((s) => s.kind === 'night'), STARS = K.steps().filter((s) => s.kind === 'check');
@@ -201,6 +205,7 @@ for (const [s, t, game] of list) {
     check(where + ' ends', v && v.finished, v && roundOf(v));
     const f = v && first(v);
     if (f || COUNTED[game]) check(where + ', every round missed first: they came out, and no nought is counted', f && f[0] === 0 && f[1] === rounds && !/\b0\b/.test(line(v)), line(v));
+    check(where + ', over: its star is kept as its card comes', kept.join() === 'won', kept);
     b.close();
   }
   /* each round right at once; two cards struck together */
@@ -220,6 +225,7 @@ for (const [s, t, game] of list) {
     check(where + ', every answer right: over', v && v.finished);
     const f = v && first(v);
     if (f || COUNTED[game]) check(where + ', every answer right: all «a la primera»', f && f[0] === rounds && f[1] === rounds, line(v));
+    check(where + ', over: its star is kept as its card comes', kept.join() === 'won', kept);
     if (v && v.finished) { v.done(E); check(where + ': its end card gives the night its star', ended.join() === game, ended.join()); }
     b.close();
     played[game] = (played[game] || 0) + 1;
@@ -244,6 +250,7 @@ for (const [s, t, game] of list) {
       ended.length = 0;
       v = pass(b, 4200);
     }
+    check(where + ', left before its card: none kept by its card', !kept.length, kept);
     b.close();
   }
 }
@@ -310,7 +317,7 @@ NIGHTS.forEach((s) => TRACKS.forEach((t) => {
       if (parseInt(v.pairsAria, 10) * 2 === n) { v.close(E); check(where + ', closed with the last pair found: its star is kept', ended.join() === 'pairs', ended.join()); ended.length = 0; }
       v = pass(b, 1800);
     }
-    check(where + ' ends', v.finished, v.pairsAria);
+    check(where + ' ends, its star kept', v.finished && kept.join() === 'won', [v.pairsAria].concat(kept));
     if (v.finished) { v.done(E); check(where + ': its end card gives the star', ended.join() === 'pairs', ended.join()); }
     b.close();
     played.pairs = (played.pairs || 0) + 1;
@@ -370,6 +377,7 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
     }
     const share = (n - miss) / n, want = share >= 0.9 ? 3 : share >= 0.6 ? 2 : 1;
     check(where + ', ' + (n - miss) + ' of ' + n + ' at the first try: ' + want + ' small stars', v.finished && v.earnedAria === want + ' de 3 estrellas' && v.resultLine === (miss < n ? n - miss + ' de ' + n + ' a la primera.' : 'Te salieron las ' + n + '.'), [v.earnedAria, v.resultLine]);
+    check(where + ', over: it is kept as its card comes, with its count', kept.join() === 'won ' + (n - miss) + '/' + n, kept);
     if (v.finished) { v.done(E); check(where + ': its card lights it with its count', ended.join() === 'checked ' + (n - miss) + '/' + n, ended.join()); }
     const a = keep({ cur: s.id, grade: s.grade, home: s.grade, track: t }), got = a.checked(n - miss, n);
     check(where + ', ' + (n - miss) + ' of ' + n + ': as many small stars kept as its card shows', got && got.stars === want, got);
@@ -415,6 +423,58 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
   on('Check', { cur: STARS[0].id }).checked(5, 5);
   check('a big star that is over ends its line', calls.length === 0, calls);
   S.stop = stop;
+}
+
+/* ---------- a question that is read, to a screen reader ---------- */
+{
+  const read = {}, TAPS = {
+    Pick: (v) => v.options.map((o) => o.pick), Check: (v) => v.options.map((o) => o.pick), Catch: (v) => v.stars.map((o) => o.pick),
+    House: (v) => [].concat(...v.rooms.map((r) => [r.lamp.pick, r.tv.pick])), Letters: (v) => v.keys.map((o) => o.tap)
+  };
+  /* what the board writes to be read, and whether it does */
+  const reads = { Pick: (v) => v.readMode, Check: (v) => v.readMode || v.lineRead, Catch: (v) => !v.canAsk, House: (v, off) => off, Letters: (v, off) => off };
+  const shown = (v, text) => {
+    const has = (x, d) => (typeof x === 'string' ? x === text : !!x && typeof x === 'object' && d < 4 && Object.keys(x).some((k) => has(x[k], d + 1)));
+    return Object.keys(v).some((k) => k !== 'readGn' && k !== 'announce' && has(v[k], 0));
+  };
+  const look = (b, board, s, t, voice, where) => {
+    const good = (v) => v.say.gn === GOOD || v.pose === 'happy';
+    /* (a word to read in Pick: what to do is said at the first, and after a word that was heard; then only which it is) */
+    const word = board === 'Pick' && b.c.view().game !== 'use';
+    let before = false;
+    hand(300);
+    for (let r = 0; r < 5; r++) {
+      let v = settle(b);
+      if (v.finished) break;
+      const quiet = !voice && board === 'Letters' && C.isOral(s, t);
+      if (quiet) { check(where + ': nothing is written yet, nothing told to read', v.readGn === '', v.readGn); hand(GAPS); v.listen(); v = pass(b, 400); }
+      const at = where + ', ' + roundOf(v);
+      if (reads[board](v, board === 'House' ? !voice : quiet)) {
+        const text = String(v.readGn).slice(1);
+        const line = board === 'Check' && v.lineRead && b.c.qList[b.c.state.r].line.gn;
+        if (!check(at + ': the text to read is told by itself, as it is written', v.readGn[0] === ' ' && text && (line ? text === line : shown(v, text)), v.readGn)) break;
+        check(at + ': what to do comes first, in Spanish, without it', word ? (before ? /^\d de \d\.$/ : /^(\d de \d\. )?Leé y tocá el dibujo:$/).test(v.announce)
+          : v.announce.indexOf(text) < 0 && /[?:]$/.test(v.announce), v.announce);
+        read[board] = (read[board] || 0) + 1;
+        before = true;
+      } else { before = false; check(at + ': nothing to read, nothing told', v.readGn === '', v.readGn); }
+      /* one card after another until the right one */
+      for (let i = 0, on = true; on && i < 12; i++) {
+        hand(GAPS);
+        const tap = TAPS[board](b.draw())[i];
+        if (!tap) break;
+        tap(); v = pass(b, 400);
+        check(at + ': answered, how it went is told, and no text to read', v.readGn === '' && /¡Muy bien!|otra vez/.test(v.announce), [v.announce, v.readGn]);
+        if (good(v)) { on = false; v = pass(b, 4200); }
+      }
+    }
+    b.close();
+  };
+  [true, false].forEach((voice) => {
+    list.filter((x) => TAPS[SCREEN(x[2])]).forEach(([s, t, game]) => look(open(SCREEN(game), s, t, { game, salt: 'r', voice }), SCREEN(game), s, t, voice, game + ' at ' + s.id + ' ' + t + (voice ? '' : ', voice off')));
+    STARS.forEach((s) => TRACKS.forEach((t) => look(open('Check', s, t, { salt: 'r', voice }), 'Check', s, t, voice, 'the big star ' + s.id + ' ' + t + (voice ? '' : ', voice off'))));
+  });
+  Object.keys(TAPS).forEach((board) => check('questions that are read were looked at on ' + board, read[board] >= 9, read[board]));
 }
 
 /* ---------- the phone's clock put back an hour in the middle of it all ---------- */

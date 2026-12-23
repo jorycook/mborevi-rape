@@ -191,7 +191,7 @@ const SYNTH = [
     } },
   /* what a screen reader is told of a game, and the help that comes by itself */
   { drop: 'told', does: "a game's status line says what Mborevi'i's line does, or nothing, and the rest of the screen is the same",
-    probe: (h) => h.asWhole((v) => Object.assign({}, v, { announce: '' })) },
+    probe: (h) => h.asWhole((v) => Object.assign({}, v, { announce: '', readGn: '' })) },
   { drop: 'idle', does: 'no help comes by itself, and every game is the same', probe: (h) => h.asWhole((v) => v) },
   { drop: 'firstTry', does: "a game's end card counts the answers right at the first try, a nought too, and the rest is the same",
     probe: (h) => {

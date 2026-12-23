@@ -419,7 +419,7 @@ window.__tpRenamed = {
               page('Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»', 'El ñandú corre y pregunta: «¿Dónde estás, tortuga?»', 'race:5'),
               page("«Ko'ápe aime!», he'i peteĩ karumbe henondépe.", '«¡Acá estoy!», dice una tortuga delante de él.', 'race:6'),
               page('Karumbe raẽ og̃uahẽ!', '¡La tortuga llegó primero!', 'race:7')],
-            alike: [[1, 3], [5, 6]],
+            alike: [[1, 3], [2, 3], [5, 6]],
             guess: guess(3, 'Máva raẽpa og̃uahẽta?', '¿Quién va a llegar primero?', { gn: 'Jahecháta!', es: '¡Ya vamos a ver!' },
               [pick('ñandu guasu', 'el ñandú', 'ñandu guasu'), pick('karumbe', 'la tortuga', 'karumbe', true)]),
             asks: [

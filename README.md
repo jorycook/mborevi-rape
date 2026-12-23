@@ -320,11 +320,15 @@ What the site adds to the boards:
   has two, so that Back on its end stops on Shine), added only by a tap, because Chrome's Back skips entries a page adds
   without one.
 - **When something fails**, the page says so in Spanish and offers to try again.
-  - A screen that cannot load stops the start with «No se pudo abrir la app»: «Revisá la conexión a internet» when a
-    request did not come through, «Probá de nuevo en un rato» when the fault is the app's own (a file the site answers
-    with an error, a mistake in the code). «Probar de nuevo» loads the page again; without a connection, where a reload
-    would land on the browser's own error page, it waits for the connection and then tries again in place (once, also
-    when the slow note's button and the failure's were both tapped).
+  - On a first visit, a screen that cannot load stops the start with «No se pudo abrir la app»: «Revisá la conexión a
+    internet» when a request did not come through, «Probá de nuevo en un rato» when the fault is the app's own (a file
+    the site answers with an error, a mistake in the code). «Probar de nuevo» loads the page again; without a
+    connection, where a reload would land on the browser's own error page, it waits for the connection and then tries
+    again in place (once, also when the slow note's button and the failure's were both tapped).
+  - On a phone that has opened the app before, a screen no answer brings (one a deploy has added, on a visit cut before
+    it came) stops nothing else. Its place says «Esta pantalla todavía no llegó a este teléfono», with «Probar de nuevo»
+    and «Volver»; it is asked for again now and then and when the connection is back, and once it comes it opens in that
+    place (`runtime/dc.js`).
   - A screen that breaks while playing shows «Algo no salió bien»; «Volver a empezar» draws the app again from what is
     already loaded (offline too) and goes back to the path. If it breaks again at once, «Empezar de cero» is offered.
     It does not erase the saved progress: it sets it aside (under `mborevi-rape-aside`) and the app starts from the
@@ -379,11 +383,12 @@ on the path where the child left off, with the voice of the grade in play. `sw.j
 - Every request for a file of the site goes to the network first, so a visit with a good connection runs what `main` has
   now: **a deploy reaches everyone at their next visit with a good connection**.
 - It keeps a copy of each good answer (one per file, in the browser's Cache Storage), and answers with the copy when the
-  network does not: at once when the request fails, and after 6 s when no answer has begun to come. For the minute after
-  that, or until the network answers something, every file that has a copy is answered with it at once, while its
-  request still goes out. So on a very slow line a visit may run the earlier version once; what comes late is kept for
-  the next one. A page that cannot be reached gets its copy; the start page (`./`, which the icon opens, or
-  `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
+  network does not: at once when the request fails, and after 6 s when no answer has begun to come (on a slow line those
+  seconds count a request's wait for its turn too). For the minute after that, or until the network answers something,
+  every file that has a copy is answered with it at once, while its request still goes out. So on a very slow line a
+  visit may run the earlier version once; what comes late is kept for the next one. A page that cannot be reached gets
+  its copy; the start page (`./`, which the icon opens, or `index.html`) is kept under both addresses at once, so either
+  opens the same version as the rest.
 - An answer from a copy says so (`X-Mborevi-Copy: 1`), and the page asks the network again, 0.8 s later and then 2 s
   after that, before it takes one (`runtime/dc.js` for the boards and their scripts, `index.html` for the runtime):
   after a deploy, a request dropped on a weak line would otherwise run the earlier version's file beside the new ones.
@@ -400,6 +405,13 @@ on the path where the child left off, with the voice of the grade in play. `sw.j
   (`tpCourse.fitPics`), a word drawn since then with a picture of its own has the one it had, and a unit with a word
   that has none shows as being written for that visit, never as a card with nothing on it (`tests/test-mix.js`).
   `tools/render/mix-check.js` checks every file mixed that way.
+- The worker of the site's earlier versions let a file's copy go as soon as the new one began to come, so a visit right
+  after a deploy that broke off halfway left the phone with no copy of those files, and the app did not open without a
+  connection. This `sw.js` writes the new copy first; the visit that brings it, still in the earlier worker's charge, is
+  guarded by `index.html`: at its very top, while the mark this worker leaves (`sw-2`) is not among the copies, it sets
+  them aside under a second name before the app asks for anything, and a start that finds that name puts back what has
+  gone since. This worker then brings along what is missing, lets that name go and leaves its mark, so it happens once.
+  (It cannot help a visit that breaks off while the start page itself is coming.)
 - `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the
   first visit loaded before it was in charge, and again to each new worker that takes charge. A new `sw.js` whose
   copies go under another name carries the earlier copies over before that name goes. Opened from the home screen,
@@ -1057,7 +1069,7 @@ here does not (see «Sharing the link»), but they move no line's width. So its 
 grado's unit 6 titles on two lines in the path's header (which now measures its title again at the size it draws it at),
 and `HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On demand (Actions, «CI», «Run
 workflow», each with its box ticked, `site_checks` and `mix_check`): `tools/render/site-checks.js` (about twenty
-minutes), and `tools/render/mix-check.js` (about 50 minutes here) in a job of its own, the phone having `main`'s files.
+minutes), and `tools/render/mix-check.js` (about 16 minutes here) in a job of its own, the phone having `main`'s files.
 Canvas parity cannot run there, since the canvas's runtime is not in the repository. The workflow's actions
 (`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run on Node 24. The workflow publishes
 nothing: GitHub Pages serves the branch as it is, so a check that fails never keeps the site from going live.
@@ -1225,21 +1237,25 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   Mborevi'i asks as it opens). Its 192 checks take about twenty minutes; `ONLY=1-12,40` runs those of its 49 parts
   alone, so that the whole can be split over several commands at once. It runs them without a connection on a server of
   its own, which serves the repository as GitHub Pages does.
-- `node tools/render/mix-check.js` (on demand, about 50 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
+- `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of
   its own; a phone visits `main` first (its worker, and a copy of every file); then, for each file the site loads (every
-  board, every engine script and voice file, the runtime, the start page), it visits the new files with that file's
-  requests failing, so that the worker answers with `main`'s copy, and walks: a 1.º grado path, tonight and its first
-  game, the first game of a night of Preescolar and of 2.º grado, every game of 2.º grado's unit 6 and its big star
-  played to its end, the same of 3.º grado's unit 1 (which no path offers beside an engine that has none of its games),
-  and Shine. Also with the engine and the lessons failing together, and offline after a visit where the engine failed.
-  It exits with code 1 on «Algo no salió bien», «No se pudo abrir la app», a page error or a screen that does not become
-  usable within 25 s. A board or an engine script that the version before did not have is another case: the phone has no
-  copy of it, so while its requests fail the page must say it could not open, and once the line is back «Probar de
-  nuevo» must open the path. `OLD` and `NEW` (a git ref or a folder; `OLD=origin/main` where the checkout's own `main`
-  is behind the site's), `WORKER=new` (the new `sw.js` in charge first), `DROP=1500` (the requests fail only in the
-  first 1.5 s of each page load), `ONLY`, `JOBS` and `PORT` change what it runs.
+  board, every engine script and voice file, the runtime, the start page), it visits the new files while the server
+  drops that file's requests, so that the worker answers with `main`'s copy, and walks the steps where that file counts
+  (a board, those that draw it; a script or a voice file, those that ask for it: a visit with nothing failing tells
+  which, and `STEPS=all` walks every step for every file): a 1.º grado path, tonight and its first game, the first game
+  of a night of Preescolar and of 2.º grado, every game of 2.º grado's unit 6 and its big star played to its end, each
+  game that 3.º grado's units 1 and 2 bring and their big stars (which no path offers beside an engine that has none of
+  their games), and Shine. Also with the engine and the lessons failing together, and offline after a visit where the
+  engine failed. It exits with code 1 on «Algo no salió bien», «No se pudo abrir la app», a page error or a screen that
+  does not become usable within 25 s. A file that the version before did not have is another case: the phone has no copy
+  of it. While a new board's requests fail the app must open all the same, and the game that is that board say that it
+  has not come to this phone; once the line is back «Probar de nuevo» must draw it there. While a new engine script's
+  fail the page must say it could not open, and once the line is back «Probar de nuevo» must open the path. `OLD` and
+  `NEW` (a git ref or a folder; `OLD=origin/main` where the checkout's own `main` is behind the site's), `WORKER=new`
+  (the new `sw.js` in charge first), `DROP=1500` (the requests fail only in the first 1.5 s of each page load), `ONLY`,
+  `JOBS` and `PORT` change what it runs.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 

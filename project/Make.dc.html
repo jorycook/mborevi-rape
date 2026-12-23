@@ -79,7 +79,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ making }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 14px; display: flex; align-items: center; gap: 12px; height: 64px; flex-shrink: 0; animation: {{ turn }}">
-<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2A1B3D; animation: {{ earAnim }}">
+<button type="button" onClick="{{ listen }}" ref="{{ earRef }}" aria-label="{{ listenAria }}" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2A1B3D; animation: {{ earAnim }}">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 </button>
 <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
@@ -112,9 +112,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="flex-grow: 1"></div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
 <sc-for list="{{ parts }}" as="w" hint-placeholder-count="4">
-<button type="button" onClick="{{ w.go }}" aria-label="{{ w.aria }}" aria-disabled="{{ w.off }}" style="position: relative; height: 76px; box-sizing: border-box; padding: 4px 2px 3px; border-radius: 18px; border: 3px {{ w.line }} #3B2418; background: {{ w.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; opacity: {{ w.o }}; color: #2A1B3D">
-<sc-if value="{{ w.now }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: -8px; border-radius: 24px; border: 3px solid #FFB547; pointer-events: none"></span></sc-if>
-<span style="display: flex; animation: {{ w.anim }}">
+<button type="button" onClick="{{ w.go }}" aria-label="{{ w.aria }}" aria-disabled="{{ w.off }}" style="position: relative; height: 76px; box-sizing: border-box; padding: 4px 2px 3px; border-radius: 18px; border: 3px {{ w.line }} #3B2418; background: {{ w.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #2A1B3D">
+<sc-if value="{{ w.now }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: -8px; border-radius: 24px; border: 3px solid #B4560A; pointer-events: none"></span></sc-if>
+<span style="display: flex; opacity: {{ w.o }}; animation: {{ w.anim }}">
 <svg viewBox="0 0 100 100" width="44" height="44" aria-hidden="true">
 <path d="{{ w.pic.f0.d }}" fill="{{ w.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ w.pic.rule }}"/>
 <path d="{{ w.pic.f1.d }}" fill="{{ w.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -145,6 +145,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ hinted }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; flex-direction: column"><div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15">{{ tell.gn }}</div><div style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ tell.es }}</div></div>
+<sc-if value="{{ clued }}" hint-placeholder-val="{{ true }}">
 <div role="img" aria-label="{{ cluesAria }}" style="display: flex; gap: 10px">
 <sc-for list="{{ clues }}" as="w" hint-placeholder-count="3">
 <div style="width: 76px; height: 76px; box-sizing: border-box; border-radius: 20px; border: 3px solid #3B2418; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
@@ -163,10 +164,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-for>
 </div>
+</sc-if>
 </div>
 </sc-if>
 <div style="display: flex; align-items: center; justify-content: space-between; height: 64px">
-<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; animation: {{ bumpAnim }}">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px">Ehendu</span>
 </button>
@@ -180,7 +182,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <svg viewBox="0 0 64 64" width="80" height="80" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
-<div style="font-size: 14px; font-weight: 700; color: #5C4E86">Inventaste un cuento y lo contaste.</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ endEs }}</div>
 <button type="button" onClick="{{ another }}" style="margin-top: 2px; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #FFF7EC; border: 3px solid #3B2418; font-size: 15px; font-weight: 800; color: #2A1B3D">Inventar otro cuento</button>
 </div>
 </sc-if>
@@ -191,7 +193,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ telling }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ prev }}" aria-label="Volver atrás" style="width: 64px; height: 64px; border-radius: 32px; background: #FFFFFF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 </sc-if>
-<a href="Tonight.dc.html" onClick="{{ forward }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 60px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; animation: {{ nudge }}">
+<a href="Tonight.dc.html" onClick="{{ forward }}" ref="{{ doneRef }}" aria-disabled="{{ waits }}" style="flex-grow: 1; height: 60px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; opacity: {{ forwardO }}; animation: {{ nudge }}">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">{{ onward.gn }}</span>
 <span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ onward.es }}</span>
 </a>
@@ -210,20 +212,24 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
      grows with each choice (the sky of that hour, the hero walking in, the place, the thing found). The four places
      below keep what was chosen; a tap on one goes back to its question and changes it. 144 different tales.
    - The tale is then told, in four pages (tpCourse.madeTale): the picture, its words written and heard, the child
-     turning the pages, as in a tale (Story).
+     turning the pages, as in a tale (Story): «Upéi» waits, dimmed, until the page has been read to its end (a tap on
+     it while nothing is read reads it). Not so for a page heard before, on a night whose star is won, or where nothing
+     can play.
    - Then the child tells it: the same four pages, the words put away, the chosen pictures as clues, and Mborevi'i
-     listening («Ehendu» says the page again, for a child who needs it). Nobody records nor judges it.
+     listening («Ehendu» says the page again, for a child who needs it). Nobody records nor judges it, and the end card
+     says no more than the app can know: that a tale was made, and that it is there to be told at home.
    - The end card: the star (a night played again keeps the one it had) and «Inventar otro cuento», which starts anew;
      the star stays won.
    The close button, and the phone's Back, go back to tonight's games, keeping the star once it is won. On its own
    (silent, always the same): 3.º grado, unit 2, night 3; or the step a test or a screenshot asks for
    (tpCourse.sampleOf). */
-/* who walks into the picture: standing, on the move, and how wide it is drawn (Mborevi'i has his own place in Scene) */
+/* who walks into the picture: standing, on the move, how wide it is drawn, and how high its «!» stands when its head
+   would be under it (Mborevi'i has his own place in Scene) */
 const HEROES = {
 mborevii: null,
 karumbe: { stand: 'karumbe', move: 'karumbe', act: 'walk', w: 108 },
 kai: { stand: "ka'i-walk", move: "ka'i-walk", act: 'walk', w: 118 },
-nandu: { stand: 'ñandu guasu', move: 'ñandu guasu-run', act: 'run', w: 128 }
+nandu: { stand: 'ñandu guasu', move: 'ñandu guasu-run', act: 'run', w: 128, says: 94 }
 };
 const THINGS = { mbyja: 76, yvoty: 76, pelota: 60, aranduka: 66 };
 const OUT = -90;
@@ -238,22 +244,39 @@ this.timers = [];
 this.salt = window.tpCourse.salt(props);
 this.calm = 0;
 this.turns = 0;
+/* the pages of the tale heard to their end, by their lines */
+this.heardOut = {};
 this.doneRef = (el) => { this.doneEl = el; };
+this.earRef = (el) => { this.earEl = el; };
 }
 /* part: make (the questions, i the one asked now), told (the pages, p the one shown), mine (the child's own telling),
    end (star: did this tale win it?) */
-anew() { return { part: 'make', i: 0, pick: {}, p: 0, said: false, voiced: false, act: '', peek: false, nudge: '', star: false }; }
+anew() { return { part: 'make', i: 0, pick: {}, p: 0, said: false, voiced: false, act: '', peek: false, nudge: '', star: false, bump: 0, bumped: '' }; }
 componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 hush() { if (this.seq && this.seq.stop) this.seq.stop(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
-componentDidMount() { this.onBack(); this.autoPlay(); }
+componentDidMount() { this.held = this.roundId; this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = this.state.part === 'end';
-if (f && !this.wasFinished) { this.won = true; if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { this.keep(); this.won = true; if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
+this.hold();
 this.autoPlay();
+}
+/* A tap can take away the button it was made on: a fourth picture where the next question has three, the cards once the
+   tale is made, «Volver atrás» on its first page, «Inventar otro cuento». The focus of a keyboard or a screen reader
+   would be lost with it, back at the top of the page: it goes to what comes next, the question's speaker or «Upéi». */
+hold() {
+const id = this.roundId;
+if (id === this.held) return;
+this.held = id;
+const on = document.activeElement, to = this.state.part === 'make' ? this.earEl : this.state.part === 'end' ? null : this.doneEl;
+if (to && to.focus && (!on || on === document.body)) to.focus({ preventScroll: true });
 }
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
 beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
@@ -271,15 +294,15 @@ if (this.spoken === id && this.roundId === id && this.heardIn !== id && !this.go
 }), 450));
 }
 /* A child who touches nothing for a while (tpCourse.idle) hears the question again and its speaker bounces; the second
-   time the cards bounce too, one after another (at once for a question to read). On a page told, «Upéi» bounces. None
-   while the child tells the tale: nobody touches anything then. */
+   time the cards bounce too, one after another (at once for a question to read). On a page told, «Upéi» bounces; one
+   whose reading was cut short is read again. None while the child tells the tale: nobody touches anything then. */
 help(id) {
 const C = window.tpCourse;
 const part = this.state.part;
 if (C.idle) C.idle(this, part === 'make' || part === 'told' ? id : '', (n) => {
 if (this.roundId !== id || this.state.part !== part || this.state.act) return;
 this.setState({ help: n, helped: id });
-if (part === 'make' && this.listenNow) this.listenNow();
+if ((part === 'make' || this.waits) && this.listenNow) this.listenNow();
 });
 }
 view() {
@@ -301,9 +324,9 @@ return this.sample;
 stage(pick, at, act) {
 const hero = HEROES[pick.who] || null;
 const home = at === 'end' || at === 'fin';
-/* at the stream everything stays on this bank, so that what is found does not lie in the water */
+/* at the stream everything stays on this bank, what is found on the grass and not in the water */
 const bank = pick.where === 'ysyry' && !home;
-const x = !pick.who ? OUT : at === 'end' ? 104 : at === 'fin' ? 132 : at === 'find' || (!at && pick.what) ? (bank ? 92 : 124) : bank ? 112 : 150;
+const x = !pick.who ? OUT : at === 'end' ? 104 : at === 'fin' ? 132 : at === 'find' || (!at && pick.what) ? (bank ? 74 : 124) : bank ? 112 : 150;
 const go = act === 'who' || act === 'where' || at === 'go' || at === 'end';
 const y = 262;
 const thing = pick.what && (!at || at === 'find' || home);
@@ -312,10 +335,10 @@ at: home ? 'óga' : PLACES[pick.where] || 'ñu', when: HOURS[pick.when] || 'pyha
 cast: [
 { pic: 'óga', x: 276, y: 240, w: 150, thing: true, o: home ? 1 : 0 },
 hero ? { pic: go ? hero.move : hero.stand, x, y, w: hero.w, act: go ? hero.act : act === 'what' || at === 'find' || at === 'fin' ? 'hop' : '' } : { pic: 'karumbe', x: OUT, y, w: 108, o: 0 },
-{ pic: pick.what || 'yvoty', x: thing ? (home ? (at === 'fin' ? 206 : 178) : bank ? 176 : 240) : 380, y: 258, w: (THINGS[pick.what] || 70) * (home ? 0.72 : 1), thing: true, o: thing ? 1 : 0, act: act === 'what' || at === 'find' ? 'hop' : '' }
+{ pic: pick.what || 'yvoty', x: thing ? (home ? (at === 'fin' ? 206 : 178) : bank ? 172 : 240) : 380, y: thing && bank ? 250 : 258, w: (THINGS[pick.what] || 70) * (home ? 0.72 : 1), thing: true, o: thing ? 1 : 0, act: act === 'what' || at === 'find' ? 'hop' : '' }
 ],
 tapir: pick.who === 'mborevii' ? { x, y: 262, size: 132, pose: go ? 'walk' : act === 'what' || at === 'find' || at === 'fin' ? 'happy' : 'stand' } : null,
-says: act === 'what' || at === 'find' ? { x: bank ? 138 : 164, y: 124, sign: '!' } : null
+says: act === 'what' || at === 'find' ? { x: bank ? 120 : 164, y: (hero && hero.says) || 124, sign: '!' } : null
 };
 }
 renderVals() {
@@ -356,29 +379,40 @@ onItem: (i, how) => { if (!this.gone && this.roundId === id) this.setState({ sai
 onEnd: (over) => { if (this.gone || this.roundId !== id) return; this.setState({ said: false, voiced: false }); if (over && done) done(); }
 });
 };
+/* the first time a tale is told «Upéi» waits for its page (see above) */
+const lines = page.lines, words = lines.map((x) => x.key).join(' ');
+const waits = told && !!act && !again && !this.won && !this.heardOut[words] && !!(S && S.has && lines.some((x) => S.has(x.key)));
+this.waits = waits;
 const listen = () => {
+/* (a page's first reading goes to its end, whatever is tapped meanwhile, as in Story: «Ehendu» bounces; one that nobody
+   hears, on a phone that holds the sound back until a tap, starts again at the first) */
+if (waits && this.seq) {
+if (this.woke === id || !S.on || S.on()) { this.setState({ bump: this.state.bump + 1, bumped: id }); return; }
+this.woke = id;
+}
 if (making) say([ask]);
-else if (told) say(page.lines, () => this.setState({ nudge: id }));
+else if (told) say(lines, () => { this.heardOut[words] = true; this.setState({ nudge: id }); });
 /* the child's telling: the page again, its words shown meanwhile */
-else if (mine) { this.setState({ peek: true }); say(page.lines); }
+else if (mine) { this.setState({ peek: true }); say(lines); }
 };
 /* what is said by itself as it comes: the child's own pages wait for the child, but for the first, which asks for it */
 this.listenNow = mine ? (p === 0 && make.tell ? () => say([make.tell]) : null) : listen;
 /* nothing of what the speaker says has a clip (held until a listener approves it): crossed out, as with the voice
    off */
-const heard = making ? [ask] : page.lines;
+const heard = making ? [ask] : lines;
 const none = !quiet && !finished && !heard.some((x) => C.voicedKey(x.key));
 const mute = quiet || none;
 /* a double tap is one tap */
 const calm = () => { const t = Date.now(); if (Math.abs(t - this.calm) < 400) return false; this.calm = t; return true; };
 const quietNow = () => { this.hush(); if (S && S.stop) S.stop(); };
-const to = (more) => { quietNow(); this.turns++; this.setState(Object.assign({ said: false, voiced: false, peek: false, nudge: '', act: '' }, more)); };
+const to = (more) => { quietNow(); this.turns++; this.heardIn = ''; this.setState(Object.assign({ said: false, voiced: false, peek: false, nudge: '', act: '' }, more)); };
 const seed = (s ? s.id : '') + 'make' + (this.salt || '');
 const list = making ? C.shuffle(make[k], seed + k) : [];
 const row = list.length > 3;
 const deal = 'tp-deal-' + (st.i % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
-/* a choice: said, shown in the picture, and then the next question (one of those still open, if a choice was changed);
-   the tale once the four are there */
+/* a choice: said, shown in the picture, and then, once it has had the time to be said (whatever becomes of its clip:
+   a page put aside cuts it), the next question (one of those still open, if a choice was changed); the tale once the
+   four are there */
 const choose = (o) => {
 if (!calm() || this.state.part !== 'make' || this.state.i !== st.i) return;
 this.beep('pair');
@@ -392,9 +426,9 @@ const open = KEYS.map((x, j) => j).filter((j) => !pick[KEYS[j]]);
 if (open.length) this.setState({ i: open[0], act: '', said: false, voiced: false });
 else this.setState({ part: 'told', p: 0, act: '', said: false, voiced: false, peek: false, nudge: '' });
 };
-const at = Date.now();
-const wait = () => this.timers.push(setTimeout(on, Math.max(500, 1300 - (Date.now() - at))));
-if (act && C.listenSeq) say([o], wait); else wait();
+const ms = act && S && S.has && S.ms && S.has(o.key) ? S.ms(o.key) : 0;
+if (act) say([o]);
+this.timers.push(setTimeout(on, Math.max(1300, ms + 700)));
 };
 const options = list.map((o, j) => {
 const on = st.pick[k] === o.id;
@@ -412,7 +446,7 @@ const chosen = (x) => (make ? make[x].filter((o) => o.id === st.pick[x])[0] : nu
 const parts = KEYS.map((x, j) => {
 const o = chosen(x), w = C.whOf ? C.whOf(s, x) : { gn: '', es: '', pic: C.pic('') }, now = making && j === st.i;
 return {
-word: w.gn, size: w.gn.length > 8 ? '13px' : '14px', pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.6, bg: o ? '#B8F0E0' : '#FFFFFF',
+word: w.gn, size: C.chars(w.gn).length > 9 ? '12px' : '14px', pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.65, bg: o ? '#B8F0E0' : '#FFFFFF',
 anim: o && st.act === x ? 'tp-pop 420ms ease-out' : 'none',
 aria: w.es + (o ? ' ' + o.es + '. Cambiarlo' : now ? ' (la pregunta de ahora)' : ''), off: o && !now ? 'false' : 'true',
 go: () => { if (o && !now && this.state.part === 'make' && calm()) to({ i: j }); }
@@ -420,7 +454,6 @@ go: () => { if (o && !now && this.state.part === 'make' && calm()) to({ i: j });
 });
 const talk = !!(st.said && st.voiced) && !finished;
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
-const lines = page.lines;
 const pageEs = lines.map((x) => x.es).join(' ');
 const pageAt = 'Página ' + (p + 1) + ' de ' + pages.length + '.';
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
@@ -431,7 +464,8 @@ this.leave = () => { quietNow(); if (finished || this.won) act.finish('make'); e
 /* the chosen pictures a page of the child's telling needs */
 const clues = !mine ? [] : (page.at === 'go' ? ['when', 'who', 'where'] : page.at === 'find' ? ['who', 'what'] : page.at === 'end' ? ['who', 'what'] : []).map((x) => chosen(x)).filter(Boolean).map((o) => ({ pic: o.pic, es: o.es }))
 .concat(page.at === 'end' ? [{ pic: C.pic('óga'), es: 'la casa' }] : []);
-const cluesAria = 'Dibujos para contar: ' + clues.map((x) => x.es).join(', ') + '.';
+const cluesAria = clues.length ? 'Dibujos para contar: ' + clues.map((x) => x.es).join(', ') + '.' : '';
+const endEs = 'Inventaste un cuento. ¡Contalo en tu casa!';
 return {
 titleGn: G.gn, titleEs: G.es,
 /* three parts: made, told, told by the child */
@@ -446,15 +480,17 @@ ask: { gn: ask ? ask.gn : '', es: ask ? ask.es : '', mark: st.said ? '#FFE7A3' :
 cols: row ? 2 : 3,
 options, parts, listen,
 earAnim: help ? nudge(0) : 'none',
+bumpAnim: id && st.bumped === id ? 'tp-nudge-' + (st.bump % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' : 'none',
 page: { gn: lines.map((x) => x.gn).join(' '), es: pageEs },
 tell: { gn: make && make.tell ? make.tell.gn : '', es: make && make.tell ? make.tell.es : '' },
-clues, cluesAria,
+clues, cluesAria, clued: !!clues.length,
 teller: mine ? 'listen' : 'stand',
 turn: 'tp-in-' + ((making ? st.i : p + (mine ? 1 : 0)) % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
 wave: { arcs: talk || mute ? 0 : 1, bars: talk ? 1 : 0, mute: mute ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: un grande lee ' : 'Ehendu: escuchá ') + (making ? 'la pregunta' : mute ? 'la página' : 'esta página') + (mute ? ' en voz alta' : ''),
 talk,
-nudge: help && !making ? nudge(0) : st.nudge === id && id ? 'tp-nudge 1.6s ease-in-out' : 'none',
+waits: waits ? 'true' : 'false', forwardO: waits ? 0.5 : 1,
+nudge: help && !making && !waits ? nudge(0) : st.nudge === id && id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 onward: finished ? { gn: 'Jaha!', es: 'Seguir' } : mine && last ? { gn: 'Opa!', es: fresh ? '¡Fin! Una estrella' : '¡Fin!' } : told && last ? { gn: 'Ndeháma!', es: '¡Ahora vos!' } : { gn: 'Upéi', es: 'Siguiente' },
 prev: () => {
 if (!calm()) return;
@@ -463,21 +499,24 @@ else if (mine) to({ part: 'told', p: pages.length - 1 });
 else if (told) to({ part: 'make', i: KEYS.length - 1 });
 },
 forward: (e) => {
+/* (a double tap on «Opa!» does not leave the end card as soon as it shows) */
+if (Math.abs(Date.now() - this.calm) < 400) { e.preventDefault(); return; }
 if (finished) { if (act) { e.preventDefault(); quietNow(); act.finish('make'); } return; }
 e.preventDefault();
-if (!calm()) return;
+calm();
+if (waits) { if (!this.seq) listen(); return; }
 if (!last) to({ p: p + 1 });
 else if (told) to({ part: 'mine', p: 0 });
 else to({ part: 'end', star: fresh });
 },
 another: () => { if (calm()) { quietNow(); this.turns++; this.spoken = ''; this.heardIn = ''; this.setState(this.anew()); } },
-fresh,
+fresh, endEs,
 /* a screen reader: the question, then what was chosen; a page told, its meaning once it has been read; and, for the
-   child's own telling, which page it is and its pictures */
-announce: finished ? 'Iporãite! ' + (fresh ? 'Rehupyty peteĩ mbyja. ' : '') + 'Inventaste un cuento y lo contaste.'
+   child's own telling, which page it is and its pictures (the last one has none) */
+announce: finished ? 'Iporãite! ' + (fresh ? 'Rehupyty peteĩ mbyja. ' : '') + endEs
 : !C.told ? '' : C.told(this, making ? { right: st.act && chosen(k) && 'Elegiste: ' + stop(chosen(k).es), at: st.i, of: KEYS.length, more: ask.es }
-: { more: told ? (st.nudge === id ? pageEs : pageAt) : st.peek ? (st.said ? '' : pageEs) : (p || !make.tell ? pageAt : make.tell.es) + ' ' + cluesAria }),
-doneRef: this.doneRef,
+: { more: told ? (st.nudge === id ? pageEs : pageAt) : st.peek ? (st.said ? '' : pageEs) : (p || !make.tell ? pageAt : make.tell.es) + ' ' + (cluesAria || 'El final del cuento.') }),
+doneRef: this.doneRef, earRef: this.earRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } }
 };

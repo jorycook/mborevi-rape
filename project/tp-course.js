@@ -334,7 +334,7 @@
     nights.forEach(function (x, i) {
       (x.data.words || []).forEach(function (w) {
         var k = bare(w.gn);
-        if (mine['w:' + k] || mine['p:' + (w.pic || w.gn)] || C.sceneOf(w) || (oral && !C.voiced(w))) return;
+        if (mine['w:' + k] || mine['p:' + (w.pic || w.gn)] || C.sceneOf(w.pic || w.gn) || (oral && !C.voiced(w))) return;
         pool = pool.filter(function (y) { return bare(y.gn) !== k; });
         pool.push(Object.assign(C.word(w), { unitN: x.unit, nightN: x.night, ago: nights.length - i }));
       });
@@ -354,8 +354,12 @@
   }
   C.longAgo = longAgo;
   C.recallWords = recallWords;
-  /* does this night's first game open on the words from before, tapped now? (a night not begun yet, once a visit) */
+  /* Does this night's first game open on the words from before, tapped now? (a night not begun yet, once a visit). On
+     the site the phone can answer Pick alone with its copy from before it knew them (sw.js), which would ask tonight's
+     own words in their place, not taught yet, and promise a star: a Pick that knows them says so as it loads
+     (window.__tpRecall), and without its word none are asked. */
   function recalls(state, s) {
+    if (window.__tpSite && !window.__tpRecall) return false;
     return !!(s && state && state.warmed !== s.id && !(state.done || {})[s.id] && recallWords(state, s).length);
   }
   C.recalls = recalls;
@@ -566,8 +570,9 @@
       (board.timers = board.timers || []).push(setTimeout(poll, 200));
       return;
     }
-    if (!hand && board.readFor !== fn) {
-      board.readFor = fn;
+    /* (each reading waits once: two that come one after the other within that time do not send each other back) */
+    if (!hand && !fn.rested) {
+      fn.rested = true;
       (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) C.shown(board, fn); }, READER));
       return;
     }
@@ -581,12 +586,12 @@
     document.addEventListener('visibilitychange', back);
   };
   /* What a game's status line says: nobody sees it, and a screen reader reads it out each time it changes. The answer
-     (right: Mborevi'i's line in Spanish; his voice says the Guarani); a miss (misses: how many so far; why: what the
-     tap was instead); and, as a question comes, where it is (at, of) and what the eye sees and the ear needs (more: the
-     picture to judge, the word to read, a card's meaning). What his line on the screen says at every question
-     («Escuchá: ¿qué dice…?») is not told each time: it would cover the word. The same words twice running would not be
-     read, so every second miss ends in a space; and what a page holds as it opens is not read either, so the first
-     question's line comes a moment later. */
+     (right: that it is right, and Mborevi'i's line in Spanish; his voice says the Guarani); a miss (misses: how many so
+     far; why: what the tap was instead); and, as a question comes, where it is (at, of) and what the eye sees and the
+     ear needs (more: the picture to judge, what to do with a word to read, a card's meaning). What his line on the
+     screen says at every question («Escuchá: ¿qué dice…?») is not told each time: it would cover the word. The same
+     words twice running would not be read, so every second miss ends in a space; and what a page holds as it opens is
+     not read either, so the first question's line comes a moment later. */
   C.told = function (board, o) {
     if (o.right) return o.right;
     if (o.misses) return (o.why ? o.why + ' ' : '') + 'Probá otra vez.' + (o.misses % 2 ? '' : '\u00a0');
@@ -595,7 +600,7 @@
       board.since = Date.now();
       (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) board.setState({}); }, 400));
     }
-    if (Date.now() - board.since < 350) return '';
+    if (Math.abs(Date.now() - board.since) < 350) return '';
     return ((o.at ? o.at + 1 + ' de ' + o.of + '. ' : '') + (o.more || '')).trim();
   };
   /* What a game's end card says of the answers: how many were right at the first try; and to a child who needed a
@@ -622,6 +627,9 @@
       /* (a clip still playing, or since when it is over) */
       if (S && S.at && S.over && S.at() >= 0) from = Math.max(from, now - Math.max(0, S.over()));
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') from = now;
+      /* (a clock put back meanwhile: what it says is still to come was a moment ago) */
+      from = Math.min(from, now);
+      touched = Math.min(touched, now);
       var rest = IDLE - (now - Math.max(from, touched));
       if (rest > 0) { later(Math.max(200, rest)); return; }
       if (!hand) return;
@@ -920,7 +928,7 @@
     ['mitã', 'maitei'], ['mitã', "neko'ẽ"], ['mitã', "ndeka'aru"], ['mitã', 'tandepyhare'], ['mitã', 'ikatu-ike'], ['mitã', 'irũ'],
     ["neko'ẽ", "ko'ẽ", 'kuarahy'], ["ndeka'aru", "ka'aru", 'kuarahy'], ['tandepyhare', 'pyhare', 'jasy'], ["neko'ẽ", 'tupa'], ['tandepyhare', 'tupa'],
     ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
-    ['porandu', 'nde-réra'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi']];
+    ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi']];
   /* a scene's key, obj@rel@ref, as its parts (null for a picture that is not a scene) */
   C.sceneOf = function (key) {
     var m = /^(.+)@([a-z]+)@(.+)$/.exec(key || '');
@@ -2425,6 +2433,33 @@
       var st = get(), S = window.tpSound;
       if (st && (C.UP[st.screen] === 'Tonight' || st.screen === 'Check') && S && S.stop) { try { S.stop(); } catch (e) {} }
     }
+    /* the step played now: the one opened, or tonight's */
+    function played(st) { return st.cur || (C.tonight(st, st.grade || ORDER[0]) || {}).id; }
+    /* What a game that is over adds to the record: its star; how the night is played, by ear or reading (it stays with
+       its record, so that the grown-ups' count of the four abilities does not change with a later change of home
+       language: C.skillOf); and with the night's last game (rest: those left) its end, and its words asked now. was: the
+       night had been played before; fresh: the star is new */
+    function starred(st, s, kind) {
+      var was = C.complete(st, s), done = Object.assign({}, st.done || {}), had = Object.assign({}, done[s.id] || {});
+      var fresh = !had[kind];
+      had[kind] = 1;
+      had[C.isOral(s, st.track || 'L2') ? 'ear' : 'eye'] = 1;
+      var rest = C.gamesFor(s, st.track || 'L2', had).filter(function (k) { return !had[k]; });
+      if (!rest.length || was) had.ok = 1;
+      done[s.id] = had;
+      var asked = rest.length ? st.asked : C.asked(st.asked, s.grade, (s.data.words || []).map(function (w) { return w.gn; }));
+      return { was: was, fresh: fresh, rest: rest, done: done, asked: asked };
+    }
+    /* what a big star that is over adds: one to three stars by the score, never fewer than it had. had: it was lit */
+    function scored(st, id, score, of) {
+      var checks = Object.assign({}, st.checks || {}), had = checks[id];
+      var stars = of ? (score / of >= 0.9 ? 3 : score / of >= 0.6 ? 2 : 1) : 1;
+      if (!had || had.stars <= stars) checks[id] = { score: score, of: of, stars: stars };
+      return { checks: checks, had: !!had };
+    }
+    /* the end card that is up, and what its star was when it came (won, below) */
+    var card = null;
+    function cardOf(id, kind) { return card && card.id === id && card.kind === kind ? card : null; }
     var api = {
       /* to the path: the step opened there is put down (a night played again is not tonight's); a walk only lives on
          the path. from: the screen that opens this one, when this one's back button is to go back there (the grade or
@@ -2530,6 +2565,7 @@
       open: function (id, game) {
         if (!guard()) return;
         wake();
+        card = null;
         set(function (st) {
           var s = C.session(id);
           var screen = s && s.kind === 'check' ? 'Check' : game ? C.screenOf(game, s) : 'Tonight';
@@ -2543,6 +2579,23 @@
           return out;
         });
       },
+      /* The end card of the game open now is up (of a big star: score, of). What leaving it will write is kept on the
+         phone at once, so that a page closed there, or loaded again, has its star. What the app remembers, and so every
+         screen, changes only as the card is left (finish, checked), which finds the star as new as it was, even when
+         what is kept has come back to this copy meanwhile (from another copy of the app: C.withKept) */
+      won: function (score, of) {
+        var st = get(), id = st && played(st), s = id ? C.session(id) : null, x;
+        if (!s) return;
+        if (s.kind === 'check') {
+          x = scored(st, id, score, of);
+          card = cardOf(id, 'check') || { id: id, kind: 'check', had: x.had };
+          C.store(Object.assign({}, st, { checks: x.checks }));
+        } else if (st.game && st.game !== 'recall') {
+          x = starred(st, s, st.game);
+          card = cardOf(id, st.game) || { id: id, kind: st.game, was: x.was, fresh: x.fresh };
+          C.store(Object.assign({}, st, { done: x.done, asked: x.asked }));
+        }
+      },
       /* a game finished: its star; when it was the night's last game, back to the path and the tapir walks on. The
          next screen keeps its button where this one's was: the second tap of a double tap does not answer it too
          (the guard is set, though the star itself is never held back by it) */
@@ -2550,33 +2603,22 @@
         if (!free) last = Date.now();
         wake();
         set(function (st) {
-          var id = st.cur || (C.tonight(st, st.grade || ORDER[0]) || {}).id;
+          var id = played(st);
           if (!id) return { screen: 'Main', cur: null, game: null, earned: null };
           /* the star is for the game the night opened, whatever its screen calls it: a screen of the version before (a
-             phone's copy of that one file) knows only the game it had then, and Pick plays in the place of a game the App
-             has no screen for (C.screenOf). Kept under that other name, the night would play it in the new one's place
-             for good (C.gamesFor, had) */
+             phone's copy of that one file) knows only the game it had then, and Pick plays in the place of a game the
+             App has no screen for (C.screenOf). Kept under that other name, the night would play it in the new one's
+             place for good (C.gamesFor, had) */
           if (st.game && st.screen !== 'Tonight') kind = st.game;
           var s = C.session(id);
           /* the words from before: no star; the night's first game comes */
           if (kind === 'recall') return { game: 'meet', screen: C.screenOf('meet', s), earned: null };
-          var was = C.complete(st, s);
-          var done = Object.assign({}, st.done || {});
-          var had = Object.assign({}, done[id] || {});
-          var fresh = !had[kind];
-          had[kind] = 1;
-          /* how the night is played, by ear or reading (it stays with its record, so that the grown-ups' count of the
-             four abilities does not change with a later change of home language: C.skillOf) */
-          had[C.isOral(s, st.track || 'L2') ? 'ear' : 'eye'] = 1;
-          var gs = C.gamesFor(s, st.track || 'L2', had);
-          var rest = gs.filter(function (k) { return !had[k]; });
-          if (!rest.length || was) had.ok = 1;
-          done[id] = had;
-          /* the night played: its words were asked now */
-          var asked = rest.length ? st.asked : C.asked(st.asked, s.grade, (s.data.words || []).map(function (w) { return w.gn; }));
+          var x = starred(st, s, kind), own = cardOf(id, kind) || x;
+          var was = own.was, done = x.done, asked = x.asked, rest = x.rest;
+          card = null;
           /* the star just earned lands on tonight's list (earned: never kept on the device); a game played again had
              its star already, and nothing lands */
-          var earned = fresh ? { kind: kind, at: C.now() } : null;
+          var earned = own.fresh ? { kind: kind, at: C.now() } : null;
           /* a night played again: back to its games; there is nowhere new to walk */
           if (was) return { done: done, asked: asked, game: null, screen: 'Tonight', earned: earned };
           if (rest.length) return { done: done, game: rest[0], screen: 'Tonight', earned: earned };
@@ -2608,11 +2650,9 @@
         if (!free) last = Date.now();
         wake();
         set(function (st) {
-          var id = st.cur || (C.tonight(st, st.grade || ORDER[0]) || {}).id;
-          var checks = Object.assign({}, st.checks || {});
-          var stars = of ? (score / of >= 0.9 ? 3 : score / of >= 0.6 ? 2 : 1) : 1;
-          var had = checks[id];
-          if (!had || had.stars <= stars) checks[id] = { score: score, of: of, stars: stars };
+          var id = played(st);
+          var x = scored(st, id, score, of), checks = x.checks, had = (cardOf(id, 'check') || x).had;
+          card = null;
           /* a big star played again was already lit: nothing new lights, back to the path */
           if (had) return { checks: checks, cur: null, game: null, screen: 'Main', walk: null };
           /* in a unit a grown-up opened: the path then shows it with its big star lit, and its card leads back to

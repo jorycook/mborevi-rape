@@ -200,9 +200,13 @@ onBack() { const act = this.props.act; if (!act) return; const f = () => this.le
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
 beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = !!this.state.finished;
 if (f && !this.wasFinished) {
+this.keep();
 if (this.doneEl) this.doneEl.focus();
 this.beep('star');
 window.tpCourse.say(this.endLine);

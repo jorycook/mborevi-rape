@@ -176,7 +176,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -219,9 +219,13 @@ this.doneRef = (el) => { this.doneEl = el; };
 }
 componentDidMount() { this.onBack(); this.autoplay(); }
 componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.timers = []; this.offBack(); }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = !!this.state.finished;
 if (f && !this.wasFinished) {
+this.keep();
 if (this.doneEl) this.doneEl.focus();
 const S = window.tpSound;
 if (this.props.act && S && S.beep) S.beep('star');
@@ -415,6 +419,7 @@ const say = caught
 : st.wrong.length
 ? { gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
 : { gn: listen ? 'Ehendu' : "Emoñe'ẽ", es: listen ? 'Escuchá: ¿cuál dice? Atrapala.' : 'Leé: ¿qué dice? Atrapala.', ink: '#FFF7EC' };
+const told = C.told ? C.told(this, { right: caught && '¡Muy bien! ' + say.es, misses: st.wrong.length, at: r, of: n, more: listen ? '' : '¿Qué dice?' }) : say.es;
 const playingWord = !!(st.said && st.voiced);
 const quiet = app.voice === false;
 /* a word with no clip at all (held until a listener approves it: the voice index does not list it) is asked by ear
@@ -466,8 +471,9 @@ jarAnim: st.full || finished ? 'tp-yes 520ms cubic-bezier(.2,.8,.2,1) 250ms' : '
 jarAria: "El frasco de Mborevi'i: " + got + (got === 1 ? ' estrella' : ' estrellas'),
 scoreLine: '¡Muy bien! ' + tries,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
-: C.told ? C.told(this, { right: caught && say.es, misses: st.wrong.length, at: r, of: n, more: listen ? '' : target.gn }) : say.es,
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries : told,
+/* a word to read, after the question, as Guarani */
+readGn: finished || listen || caught || st.wrong.length || !told ? '' : ' ' + target.gn,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

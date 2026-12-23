@@ -5,11 +5,14 @@
    salts (three attempts), every unit before it lit (C.sample) and none lit (no word brought back, the unit's own words
    in their place). A unit added later fails until it is in the snapshot: node tests/test-bigstar.js --write takes the
    snapshot again, and says how many attempts are new, changed or gone. Only for a unit added, or a change meant to
-   change a big star, such as a held clip approved (what is asked by ear follows the voice index). It was first taken from Check as it was
-   before the rhyme and line questions came, and again since for the clips approved, for the pictures of a question
-   asked in 1.º grado's units 6 to 8 (a raised hand and what is asked for, no longer the plain thing: 26 attempts
-   changed), for 3.º grado's unit 1 (18 added), and for its recipe's question, whose wrong pictures are now steps
-   already done (its 18 changed).
+   change a big star, such as a held clip approved (what is asked by ear follows the voice index). It was first taken
+   from Check as it was before the rhyme and line questions came, and again since for the clips approved, for the
+   pictures of a question asked in 1.º grado's units 6 to 8 (a raised hand and what is asked for, no longer the plain
+   thing: 26 attempts changed), for 3.º grado's unit 1 (18 added), for its recipe's question, whose wrong pictures are
+   now steps already done (its 18 changed), and for the wrong pictures of every other question, which came from the unit's last night
+   first and now come from any of its nights alike (every attempt changed).
+   Then how often the right picture can be told without knowing the word, as the only one of the three that is not of
+   the unit's last night: in no more than 30 of 100 of any big star's questions (it was in up to 68).
    Then the words a child has missed, which come first (tpCourse.missedOf), and the picking games and the big star
    saying which they are (act.tried). Then 2.º grado's unit 6, whose big star asks about its texts first: a rhyme, a
    question on a line of one other night, a word of the night left over, two words brought back, no picture twice, and
@@ -65,6 +68,28 @@ if (process.argv.includes('--write')) {
   changed.slice(0, 20).forEach((k) => console.log('  changed: ' + k));
   process.exit(0);
 }
+
+/* the right picture is not the odd one out: over many attempts, how many questions on a word of the unit show two
+   wrong pictures of its last night beside a right one that is not */
+const ODD = 0.3;
+let worst = ['', 0];
+units().forEach(({ s, at }) => {
+  const nights = C.sessions(s.grade).filter((x) => x.kind === 'night' && x.unit === s.unit).map((x) => x.data.words.map((w) => w.pic || w.gn));
+  const last = nights[nights.length - 1];
+  let n = 0, odd = 0;
+  TRACKS.forEach((t) => {
+    for (let k = 0; k < 40; k++) attempt(s, at, t, 'odd' + k, true).forEach((q) => {
+      const [, back, right, cards] = /^[RL] (\*?).*? @(.*?) \| (.*)$/.exec(q);
+      if (back || !nights.some((x) => x.indexOf(right) >= 0)) return;
+      n++;
+      if (last.indexOf(right) < 0 && cards.split(', ').every((x) => x === right || last.indexOf(x) >= 0)) odd++;
+    });
+  });
+  if (odd / n > worst[1]) worst = [s.id, odd / n];
+  if (!(n > 100) || odd / n > ODD) problems.push(s.id + ': in ' + odd + ' of ' + n + ' questions the right picture is the only one that is not of the unit\'s last night');
+});
+window.__tpSalt = '';
+console.log('the right picture is the odd one out, by its night, in ' + Math.round(100 * worst[1]) + '% of the questions at most (' + worst[0] + ')');
 
 const want = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const got = deal();

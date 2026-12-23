@@ -45,12 +45,16 @@ const reader = (ms) => { now += ms; tell('click', { detail: 0, pointerType: '' }
 
 /* the sound: said, what it was asked for, one after another */
 let voice = true, clips = true, cur = null;
-const said = [], ended = [];
+const said = [], ended = [], kept = [];
 S.has = () => clips && voice; S.coming = () => false; S.ms = () => CLIP; S.unlock = () => true; S.halt = () => {}; S.beep = () => {};
 S.play = (k) => { if (!voice) return false; said.push(k); cur = { k, t: now }; return true; };
 S.at = () => (cur ? Math.min(now - cur.t, CLIP) : -1);
 S.over = () => (cur && now - cur.t >= CLIP ? now - cur.t - CLIP : -1);
 S.stop = () => { cur = null; };
+/* the sound comes out (after deaf(true) it does not, as on a phone that holds it back until a tap) */
+let out = true;
+S.on = () => out;
+const deaf = (yes) => { out = !yes; };
 const all = new Proxy({}, { get: () => 1, has: () => true });
 window.__tpVoiced = all;
 
@@ -63,17 +67,18 @@ const twoMarks = (x, deep) => {
 };
 /* a board in the app, on a step, mounted (more: the app's state besides, { game, voice, clips, salt, done … }); alone:
    the board on its own, with no app behind it. b.draw() draws it again after a change, as the App would; ended: what
-   the board asked the app to do */
+   the board asked the app to do; kept: the stars it asked the app to keep, before it is left */
 const open = (name, s, track, more) => {
   const o = more || {};
-  queue = []; cur = null; said.length = 0; ended.length = 0; page.state = 'visible';
+  queue = []; cur = null; said.length = ended.length = kept.length = 0; page.state = 'visible'; out = true;
   clips = o.clips !== false;
   voice = clips && o.voice !== false;
   window.__tpVoiced = clips ? all : {};
   window.__tpSalt = o.salt || '';
   const at = C.sessions(s.grade).findIndex((x) => x.id === s.id);
   const st = Object.assign(C.sample(s.grade, track, at), { home: s.grade, cur: s.id }, o);
-  const act = Object.assign({}, C.handlers(() => st, () => {}), { finish: (k) => ended.push(k), checked: (score, of) => ended.push('checked ' + score + '/' + of), go: (to) => ended.push('go ' + to) });
+  const act = Object.assign({}, C.handlers(() => st, () => {}), { finish: (k) => ended.push(k), checked: (score, of) => ended.push('checked ' + score + '/' + of), go: (to) => ended.push('go ' + to),
+    won: (score, of) => { kept.push(score === undefined ? 'won' : 'won ' + score + '/' + of); } });
   boards[name] = boards[name] || load(name);
   const c = new boards[name](o.alone ? {} : { app: C.view(st), act });
   window.__tpSalt = '';
@@ -92,10 +97,11 @@ const open = (name, s, track, more) => {
 const pass = (b, ms) => { let v = b.draw(), was = b.c.state; for (let t = 0; t < ms; t += 100) { run(100); if (b.c.state !== was) { v = b.draw(); was = b.c.state; } } return v; };
 
 module.exports = {
-  C, S, CLIP, load, script, open, pass, run, hand, reader, said, ended, page, tell,
+  C, S, CLIP, load, script, open, pass, run, hand, reader, said, ended, kept, page, tell,
   now: () => now,
   /* the phone's clock moved by so many ms */
   clock: (ms) => { skew += ms; },
+  deaf,
   /* forget what was said so far */
   hush: () => { said.length = 0; },
   E: { preventDefault() {} },

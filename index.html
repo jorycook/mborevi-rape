@@ -4,6 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<script>
+  /* What the phone keeps of the site (sw.js), set aside before this visit asks for anything. The worker of the site's
+     earlier versions lets a file's copy go as soon as the new one begins to come, so a visit that broke off halfway
+     after a deploy left the app unable to open without a connection. While that worker is in charge (the one after it
+     leaves a mark among the copies, sw-2), the copies go under a second name too; a visit that finds that name puts
+     back what has gone since; and the new worker, once the app has started, brings along what is missing and lets that
+     name go. The app waits for it (start), four seconds at most; but the browser asks for the page's own scripts as it
+     reads this, so these are taken hold of first, in one step, before any answer can come. */
+  window.__tpAside = (function () {
+    var sw = navigator.serviceWorker, KEPT = 'mborevi-rape-1', ASIDE = 'mborevi-rape-0';
+    if (!sw || !sw.controller || !window.caches || !window.Promise) return null;
+    var loose = { ignoreSearch: true, ignoreVary: true };
+    var at = function (path) { return new URL(path, location.href).href; };
+    var held = ['runtime/vendor/react.production.min.js', 'runtime/vendor/react-dom.production.min.js', 'runtime/dc.js'].map(function (path) {
+      return caches.match(at(path), loose).catch(function () {}).then(function (res) { return { url: at(path), res: res }; });
+    });
+    /* each file of one name that the other has no copy of */
+    var fill = function (from, to) {
+      return from.keys().then(function (reqs) {
+        return Promise.all(reqs.map(function (r) {
+          return to.match(r, loose).then(function (hit) {
+            return hit ? null : from.match(r, { ignoreVary: true }).then(function (res) { if (res) return to.put(r, res); });
+          }).catch(function () {});
+        }));
+      });
+    };
+    var work = caches.match(at('sw-2')).then(function (mark) {
+      if (mark) return;
+      return caches.has(ASIDE).then(function (had) {
+        return Promise.all([caches.open(KEPT), caches.open(ASIDE)]).then(function (c) {
+          if (had) return fill(c[1], c[0]);
+          return Promise.all(held.map(function (p) {
+            return p.then(function (h) { return h.res ? c[1].put(h.url, h.res) : null; }).catch(function () {});
+          })).then(function () { return fill(c[0], c[1]); });
+        });
+      });
+    }).catch(function () {});
+    return Promise.race([work, new Promise(function (ok) { setTimeout(ok, 4000); })]);
+  })();
+</script>
 <title>Mborevi Rape · guaraní para chicos</title>
 <meta name="description" content="Una app para aprender guaraní siguiendo los grados del MEC del Paraguay: Mborevi'i, un tapir, camina por la Vía Láctea de lección en lección. Gratis, sin cuenta. Ya se juegan Preescolar, 1.º grado, 2.º grado y parte de 3.º grado.">
 <link rel="canonical" href="https://jorycook.github.io/mborevi-rape/">
@@ -141,6 +181,15 @@
     if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90;
     return media('(orientation: landscape)');
   }
+  /* one of the page's own two buttons goes once it has been pressed: the focus of a keyboard or a screen reader that
+     was on it goes to the screen's title, as when a screen opens, and not back to the top of the page */
+  function putAway(el, away) {
+    if (away && !el.hidden && document.activeElement === el) {
+      var t = frame.querySelector('h1');
+      if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    }
+    el.hidden = away;
+  }
   function measure() {
     return { w: window.innerWidth, h: window.innerHeight, ow: window.outerWidth, oh: window.outerHeight, r: window.devicePixelRatio || 1 };
   }
@@ -165,7 +214,7 @@
     box.style.height = tall * s + 'px';
     frame.style.transform = 'scale(' + s + ')';
     var side = (w - 390 * s) / 2;
-    turn.hidden = !(sideways && s < 0.5 && side >= 120);
+    putAway(turn, !(sideways && s < 0.5 && side >= 120));
     if (!turn.hidden) turn.style.width = Math.min(220, side - 32) + 'px';
   }
   /* which screen shows (App says so): a list is fitted its own way */
@@ -214,9 +263,9 @@
      the phone, two fingers that land together), and one's that slides as it taps, as a small child's does. Let go on
      the button it came down on, no more than TAP_MS later, such a finger presses it: a click with a finger behind it
      (tpCourse.unpointed asks). Not a finger that slides where the page or a list can scroll, or over an enlarged page:
-     it moves it; nor one of two that slide, which enlarge it. A plain tap is left to the browser, whose click is then
-     the only one */
-  var TAP_MS = 700, SLIDE = 14, fingers = {};
+     it moves it; nor one of two that slide, which enlarge it. Two that land together on one button press it once. A
+     plain tap is left to the browser, whose click is then the only one */
+  var TAP_MS = 700, SLIDE = 14, fingers = {}, pressed = {};
   function scrolls(el) {
     var vv = window.visualViewport, page = document.scrollingElement || document.documentElement;
     if ((vv && vv.scale > 1.01) || page.scrollHeight > page.clientHeight + 1) return true;
@@ -249,6 +298,8 @@
       if (!f || !f.el || (f.many ? f.slid : !f.slid) || Date.now() - f.at > TAP_MS) return;
       if (pressable(document.elementFromPoint(t.clientX, t.clientY)) !== f.el || (f.slid && scrolls(f.el))) return;
       if (e.cancelable) e.preventDefault();
+      if (pressed.el === f.el && Math.abs(Date.now() - pressed.at) < 400) return;
+      pressed = { el: f.el, at: Date.now() };
       f.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, detail: 1, clientX: t.clientX, clientY: t.clientY }));
     });
   }, { passive: false, capture: true });
@@ -262,7 +313,7 @@
     var asked = meta.content, wait = 0;
     var place = function () {
       var k = 1 / vv.scale;
-      whole.hidden = !(vv.scale > 1.05);
+      putAway(whole, !(vv.scale > 1.05));
       if (whole.hidden) return;
       whole.style.transform = 'scale(' + k + ')';
       whole.style.left = vv.offsetLeft + vv.width - 80 * k + 'px';
@@ -482,7 +533,8 @@
     window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); }, shows: shows };
   }
   /* every board at once (a board that fails here is asked for again by the one that imports it, which then fails the
-     start: the page says so) */
+     start, and the page says so; on a phone that has copies of the rest, only the screen that needs it goes without,
+     and says so: runtime/dc.js) */
   function loadBoards() {
     BOARDS.forEach(function (name) { DC.load('project/' + name + '.dc.html').then(step, function () {}); });
   }
@@ -508,7 +560,9 @@
       keepOffline();
     }, fail);
   }
-  document.addEventListener('DOMContentLoaded', function () { start(runtime); });
+  document.addEventListener('DOMContentLoaded', function () {
+    start(Promise.resolve(window.__tpAside).then(function () { return runtime; }));
+  });
   /* The site's files kept on the phone, so that the app opens without a connection: sw.js answers every request from
      the network, as before, and keeps a copy of each good answer, which it uses only when the network does not
      answer. It is asked for once the app has started, so that it never slows the start, and handed the files this

@@ -205,7 +205,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('cloze: «Upéi» waits for the word', x.fwdOff === 'true');
   run(3000);
   check('cloze: no model as the line comes in', !S.played(keyOf(line.gn)).length, S.played());
-  x = v(c); x.mic.tap(); run(300);
+  x = v(c); x.mic.tap(); run(1000);
   x = v(c);
   check('cloze: the microphone listens', x.mic.aria === 'Terminé de decirlo' && x.cloze.vis === 'hidden');
   x.mic.tap(); x = v(c);
@@ -241,7 +241,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   c = mount(Board.Say, stateFor(id, 'say', 'L2'));
   x = toCloze(c);
   check('cloze, no clip: no «Ehendu», «Upéi» waits for the word', x.ear.vis === 'hidden' && x.fwdOff === 'true');
-  x.mic.tap(); run(200); v(c).mic.tap(); x = v(c);
+  x.mic.tap(); run(1000); v(c).mic.tap(); x = v(c);
   check('cloze, no clip: the word written in, the line in his bubble, «Upéi» works', x.cloze.vis === 'visible' && x.bubble.on && x.bubble.text === C.norm(line.gn) && x.fwdOff === 'false' && x.reveal.sr === '', [x.bubble, x.fwdOff]);
   x.forward(E); x = v(c);
   check('cloze, no clip: «Upéi» goes on at once, the microphone having been used', c.state.i === k + 1);
@@ -670,7 +670,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   check('song, voice off: the round ends with its star', c.state.stars[1]);
   /* round 3 with the voice off: his refrain written as long, then the wait for the child's tap */
   v(c).forward(E); run(500);
-  v(c).beat.tap(); run(500); v(c).beat.tap();
+  v(c).beat.tap(); run(1000); v(c).beat.tap();
   const t3 = now;
   check('song, voice off, round 3: his refrain written in his bubble', c.state.phase === 'his' && v(c).bubble.on && v(c).bubble.text === C.norm(lines[1].gn));
   for (let ms = 0; ms < 6000 && c.state.phase === 'his'; ms += 10) run(10);
@@ -1061,7 +1061,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
         out.push(x);
         if (x.finished) break;
         if (name === 'Say') {
-          if (x.mic && x.item.mine) { x.mic.tap(); run(300); out.push(v(c)); v(c).mic.tap(); run(200); out.push(v(c)); }
+          if (x.mic && x.item.mine) { x.mic.tap(); run(1000); out.push(v(c)); v(c).mic.tap(); run(200); out.push(v(c)); }
           v(c).listen(); run(400); out.push(v(c));
           run(2000);
           v(c).forward(E); run(500);

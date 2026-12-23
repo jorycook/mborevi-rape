@@ -187,7 +187,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -237,6 +237,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    of the night's games.
    On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1; or the step a
    test or a screenshot asks for (tpCourse.sampleOf), such as the rhyme game, the use game or the recall. */
+/* This board plays the words from before, and says so as it loads: the engine asks for them only then
+   (tpCourse.recalls) */
+window.__tpRecall = true;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -255,9 +258,12 @@ hush() { this.listN = (this.listN || 0) + 1; if (this.seq && this.seq.stop) this
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = !!this.state.finished;
-if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep(this.noStar ? 'pair' : 'star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep(this.noStar ? 'pair' : 'star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
 this.autoPlay();
 }
@@ -465,7 +471,7 @@ titleGn: G.gn, titleEs: G.es,
 dots: rounds.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Ronda ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
-listenMode: false, readMode: false, askOne: false, askTwo: false,
+listenMode: false, readMode: false, askOne: false, askTwo: false, readGn: '',
 rhymeMode: !finished,
 /* the use game's own: not in this mode */
 taskOn: false, task: { head: '', tail: '', tailBg: 'transparent', size: '20px', es: '' },
@@ -489,7 +495,7 @@ scoreLine: '¡Muy bien! ' + tries,
 scoreSize: '15px',
 fresh: !again,
 announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
-: C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n }) : say.es,
+: C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, at: r, of: n }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
@@ -573,7 +579,9 @@ const key = 'w:' + C.fold(task ? task.gn : target.gn);
 const whole = task ? 'w:' + C.fold(task.full) : '';
 /* read: the game to read, or (for a child who reads) a word or a task that has no voice yet; in the recall a child who
    reads reads one word and hears the next, taking turns */
-const read = mode === 'read' || (recall && r % 2 === 0 && !C.isOral(s, app.track || 'L2')) || !(task ? C.voicedKey(key) : C.voiced(target));
+const reads = (k) => mode === 'read' || (recall && k % 2 === 0 && !C.isOral(s, app.track || 'L2'))
+|| !(task ? C.voicedKey('w:' + C.fold(((words[k] || {}).use || {}).gn)) : C.voiced(words[k] || target));
+const read = reads(r);
 /* the pictures: the target among two others (a word come back, among those of its own unit), or in the place game its
    scene among the same things placed otherwise */
 const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
@@ -677,6 +685,9 @@ const filled = finished ? n - 1 : r - 1;
    whose last answer is in while its end card is still to come; the recall has none to keep) */
 this.leave = () => { if (!recall && (finished || (st.right && r + 1 >= n))) act.finish(mode); else act.go('Tonight'); };
 const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
+/* a screen reader: what to do with the task to read, or with the word (at the first, and after one that was heard),
+   then the task or the word itself, as Guarani (readGn) */
+const told = C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n, more: !read ? '' : task ? stop(G.es) : r && reads(r - 1) ? '' : 'Leé y tocá el dibujo:' }) : say.es;
 return {
 field: C.starfield('pick', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
@@ -711,8 +722,8 @@ pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.sai
 scoreLine: '¡Muy bien! ' + tries,
 scoreSize: '14px',
 fresh: !again && !recall,
-announce: finished && n ? 'Iporãite! ' + (again || recall ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
-: C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n, more: !read ? '' : task ? task.gn : target.gn }) : say.es,
+announce: finished && n ? 'Iporãite! ' + (again || recall ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries : told,
+readGn: finished || !read || st.right || wrong.length || !told ? '' : ' ' + (task ? task.gn : target.gn),
 doneRef: this.doneRef,
 /* the end card's star, or the recall's full moon, with the same face */
 bigStar: recall ? 'M32 7.5a25.5 25.5 0 1 0 .01 0z' : C.puffyD(32, 33.5, 28),

@@ -352,6 +352,12 @@ nights.forEach((s) => {
   if (C.withKept(state)) problems.push('with nothing new kept, withKept asks for a change');
   H.tried('tata', false);
   if (JSON.stringify(kept()) !== '{"g1":["mbyja","tata"]}') problems.push('after another copy\'s, the words kept are ' + JSON.stringify(kept()));
+  /* what this copy did not touch stays as the other one left it: here only the voice changes */
+  const later = JSON.parse(STORE['tp-test']); later.missed = { g1: ['mbyja', 'tata', 'ysyry'] }; later.asked = { g1: { mbyja: 2, ysyry: 1 } }; STORE['tp-test'] = JSON.stringify(later);
+  state = Object.assign({}, state, { voice: false }); C.store(state);
+  const now = JSON.parse(STORE['tp-test']);
+  if (now.voice !== false || JSON.stringify(now.missed) !== JSON.stringify(later.missed) || JSON.stringify(now.asked) !== JSON.stringify(later.asked)) problems.push('the voice turned off in one copy leaves the other\'s words as ' + JSON.stringify(now.missed) + ', ' + JSON.stringify(now.asked) + ', the voice ' + now.voice);
+  later.missed = { g1: ['mbyja', 'tata'] }; STORE['tp-test'] = JSON.stringify(later); state = Object.assign({}, state, C.withKept(state) || {});
   /* started over: none, and what was set aside brings them back with the next version */
   C.forget();
   if (JSON.stringify((C.restore() || {}).missed || {}) !== '{}') problems.push('starting over keeps the words missed');

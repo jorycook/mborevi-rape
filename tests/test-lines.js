@@ -82,7 +82,7 @@ for (const { g, s, id } of nights) {
           const key = 'w:' + C.fold(v.item.gn);
           check(where + ': a tap on the picture says the line', !C.voicedKey(key) || said.indexOf(key) >= 0, said.join());
         }
-        c.v().mic.tap(); run(200); c.v().mic.tap();
+        c.v().mic.tap(); run(1000); c.v().mic.tap();
       } else c.v().listen(); // another's line: heard to its end, then «Upéi» answers
       run(3000);
       c.v().forward({ preventDefault() {} }); run(700);

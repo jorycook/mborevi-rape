@@ -124,6 +124,13 @@ const APP = `(() => { const el = document.getElementById('frame'); const k = Obj
     const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) return s;
     if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); }
   return null; })()`;
+/* A measure of a screen at rest: the motions that end are put at their end first. A card comes in growing to its size
+   (a speaker 63 px wide for a moment), «Upéi» bounces past the edge of its place, and on a busy machine a measure can
+   fall in the middle of either. */
+const atRest = (p, what) => p.evaluate(`(() => {
+  document.getAnimations().forEach((a) => { const t = a.effect && a.effect.getComputedTiming(); if (t && t.endTime !== Infinity && a.playState === 'running') { try { a.finish(); } catch (e) { /* it stays as it is */ } } });
+  return ${what};
+})()`);
 const MEASURE = `(() => {
   const fr = document.getElementById('frame');
   const m = /scale\\(([0-9.]+)\\)/.exec(fr.style.transform); const s = m ? +m[1] : 1;
@@ -602,13 +609,13 @@ async function unitPass(b, grade, unit, screens, atOnce) {
         const u = {
           /* dusty: the path's own screen, whose Milky Way carries its dust under what is written on it (DUSTY) */
           look: async (what, dusty) => {
-            const m = await p.evaluate(MEASURE);
-            const stars = dusty ? [] : await p.evaluate(STARS);
-            const covered = await p.evaluate(COVERED);
-            const clipped = await p.evaluate(CLIPPED);
-            const spilt = await p.evaluate(SPILLS);
-            const rows = await p.evaluate(ROWS);
-            const broken = await p.evaluate(WORDS);
+            const m = await atRest(p, MEASURE);
+            const stars = dusty ? [] : await atRest(p, STARS);
+            const covered = await atRest(p, COVERED);
+            const clipped = await atRest(p, CLIPPED);
+            const spilt = await atRest(p, SPILLS);
+            const rows = await atRest(p, ROWS);
+            const broken = await atRest(p, WORDS);
             const tiny = m.min && m.min < 12 ? 1 : 0;
             await p.screenshot({ path: SHOTS + `${w}x${h}-${screen}-${what}.png`.replace(/[^\w.+-]+/g, '-') });
             problems += m.small.length + stars.length + covered.length + clipped.length + spilt.length + rows.length + tiny + broken.length;
@@ -724,10 +731,10 @@ async function ends(b) {
       }
       await p.waitForTimeout(700);
       const end = ok && (await p.evaluate(ROUND)) === 'end';
-      const stars = end ? await p.evaluate(STARS) : [];
-      const covered = end ? await p.evaluate(COVERED) : [];
-      const clipped = end ? await p.evaluate(CLIPPED) : [];
-      const broken = end ? await p.evaluate(WORDS) : [];
+      const stars = end ? await atRest(p, STARS) : [];
+      const covered = end ? await atRest(p, COVERED) : [];
+      const clipped = end ? await atRest(p, CLIPPED) : [];
+      const broken = end ? await atRest(p, WORDS) : [];
       const line = end ? await p.evaluate(() => { const t = [...document.querySelectorAll('#frame div')].find((d) => /^¡La estrella grande brilla!/.test(d.textContent)); return t ? t.textContent.trim() : ''; }) : '';
       problems += (end ? 0 : 1) + stars.length + covered.length + clipped.length + broken.length;
       console.log(`${w}x${h} ${id.padEnd(8)} end card` + (end ? ` «${line}»` : ': not reached') + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') +
@@ -1735,10 +1742,10 @@ let problems = 0;
       offenders.sort((a, b) => b.over - a.over);
       return { pad: cs.paddingBottom, offenders: offenders.slice(0, 4) };
     });
-    const stars = DUSTY.includes(name.replace('.dc.html', '')) ? [] : await p.evaluate(STARS);
-    const covered = await p.evaluate(COVERED);
-    const spilt = await p.evaluate(SPILLS);
-    const broken = await p.evaluate(WORDS);
+    const stars = DUSTY.includes(name.replace('.dc.html', '')) ? [] : await atRest(p, STARS);
+    const covered = await atRest(p, COVERED);
+    const spilt = await atRest(p, SPILLS);
+    const broken = await atRest(p, WORDS);
     problems += (r.offenders || []).length + stars.length + covered.length + spilt.length + broken.length;
     console.log(name, JSON.stringify(r) + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
     await p.close();
@@ -1760,11 +1767,11 @@ let problems = 0;
         /* the catch game writes the word in the bubble once the round has opened (by ear, when it cannot play) */
         await p.waitForTimeout(/^Catch/.test(screen) ? 1600 : 700);
         if (screen === 'Sky+units') { await p.locator('#frame button[aria-label^="Jugar otra vez"]').first().click(); await p.waitForTimeout(500); }
-        const m = await p.evaluate(MEASURE);
-        const stars = DUSTY.includes(screen.split('+')[0]) ? [] : await p.evaluate(STARS);
-        const covered = await p.evaluate(COVERED);
-        const spilt = await p.evaluate(SPILLS);
-        const broken = await p.evaluate(WORDS);
+        const m = await atRest(p, MEASURE);
+        const stars = DUSTY.includes(screen.split('+')[0]) ? [] : await atRest(p, STARS);
+        const covered = await atRest(p, COVERED);
+        const spilt = await atRest(p, SPILLS);
+        const broken = await atRest(p, WORDS);
         problems += m.small.length + stars.length + covered.length + spilt.length + broken.length;
         console.log(`${w}x${h} ${screen.padEnd(9)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
           (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));

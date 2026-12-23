@@ -133,7 +133,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: 128px; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: 0 3px 0 #3B2418; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
 <sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
 <sc-if value="{{ o.naming }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -3px; border-radius: 24px; border: 4px solid #FFD34E; pointer-events: none"></div></sc-if>
-<svg viewBox="0 0 100 100" width="82" height="82" aria-hidden="true">
+<svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
 <path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ o.pic.f2.d }}" fill="{{ o.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -202,7 +202,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -295,9 +295,12 @@ if (!this.gone && this.roundId === id && this.listN === mine && !now.right && !n
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its result is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(this.state.first, (this.qList || []).length); }
 componentDidUpdate() {
 const f = !!this.state.finished;
-if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
 this.autoPlay();
 }
@@ -410,7 +413,7 @@ list.forEach((q, r) => {
 if (q.kind) { q.cards = C.shuffle([q.kind === 'rhyme' ? q.rhyme.right : q.line.right].concat(q.kind === 'rhyme' ? q.rhyme.others : q.line.foils), sid + 'co' + r + salt); return; }
 const unit = q.review && q.unitN ? C.unit(g, q.unitN) : u;
 const pair = C.CONTRAST[q.picKey];
-const more = C.distractors(q, g, unit.n, 2 + Object.keys(used).length, sid + r + salt, (unit.nights || []).length, { contrast: true });
+const more = C.distractors(q, g, unit.n, 2 + Object.keys(used).length, sid + r + salt, 0, { contrast: true });
 const others = more.filter((w) => w.picKey === pair || !used[w.picKey]).slice(0, 2);
 others.forEach((w) => { used[w.picKey] = 1; });
 q.cards = C.shuffle([q].concat(others), sid + 'co' + r + salt);
@@ -499,15 +502,16 @@ const read = kind === 'rhyme' ? false
 this.endLine = C.VOICE.big;
 const finished = st.finished || n === 0;
 const sid = s ? s.id : '';
-/* the other pictures: the unit's last night first, then its earlier ones, never two that look alike (beside a request
-   for permission, the same thing wished first: tpCourse.CONTRAST); for a word brought back from an earlier unit, that
+/* the other pictures: of any of the unit's nights alike (were they the last night's first, a word of an earlier night
+   would be the one picture from elsewhere, and be found by that), never two that look alike (beside a request for
+   permission, the same thing wished first: tpCourse.CONTRAST); for a word brought back from an earlier unit, that
    unit's, so that it is not the one picture from elsewhere among this unit's: where both of them are this unit's
    pictures too (a unit that shows an earlier one's again: 1.º grado's «Ikatúpa?» those of «Che mbo'ehao»), the second
    is the next of the earlier unit's, or of the grade's, that is not (a text unit's attempt deals every question's
    cards in questions(): no picture twice) */
 const from = target.review && target.unitN ? C.unit(g, target.unitN) : null;
 const back = () => {
-const more = C.distractors(target, g, from.n, 99, sid + r + salt, (from.nights || []).length, { contrast: true });
+const more = C.distractors(target, g, from.n, 99, sid + r + salt, 0, { contrast: true });
 const own = {};
 C.unitWords(g, unitN).forEach((w) => { own[w.pic || w.gn] = 1; });
 const two = more.slice(0, 2);
@@ -516,7 +520,7 @@ if (away) two[1] = away;
 return two;
 };
 const opts = !n ? [] : target.cards ? target.cards : C.shuffle([target].concat(from ? back()
-: C.distractors(target, g, unitN, 2, sid + r + salt, (unit.nights || []).length, { contrast: true })), sid + 'co' + r + salt);
+: C.distractors(target, g, unitN, 2, sid + r + salt, 0, { contrast: true })), sid + 'co' + r + salt);
 const key = 'w:' + C.fold(target.gn);
 const id = finished ? '' : sid + ':' + r;
 /* what is heard for each kind (tpCourse.listenSeq): the rhyme's word (the cue, written in Mborevi'i's bubble when it
@@ -570,8 +574,11 @@ const good = st.right && isT;
    to name them (or once a name could not play) */
 const word = kind === 'rhyme' && (quiet || !C.voiced(o) || bad || good || st.written.indexOf(k) >= 0);
 const part = kind === 'rhyme' ? split(o) : { head: '', tail: '' };
+const label = kind !== 'rhyme' && (good || bad) ? o.es : '';
 return {
-pic: o.pic, key: o.picKey, label: kind !== 'rhyme' && (good || bad) ? o.es : '', aria: 'Dibujo: ' + o.es + (word ? ', ' + o.gn : ''),
+/* (a caption of three lines, under a smaller picture: both keep inside the card) */
+size: C.chars(label).length > 25 ? 62 : 82,
+pic: o.pic, key: o.picKey, label, aria: 'Dibujo: ' + o.es + (word ? ', ' + o.gn : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && app.voice !== false ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
 hint: hint && isT,
@@ -666,6 +673,10 @@ const say = st.right ? (kind === 'rhyme' ? { gn: C.VOICE.good, es: '«' + rh.cue
 : { gn: 'Iporãite!', es: '«' + target.gn + '»: ' + stop(target.es) })
 : wrong.length ? { gn: "Eha'ã jey", es: 'Probá otra vez.' } : { gn: 'Nde katupyry!', es: '¡Sos capaz!' };
 const tries = C.firstTry ? C.firstTry(first, n) : first + ' de ' + n + ' a la primera.';
+/* a screen reader: the question as it is written (what is asked of a line or of a rhyme, how a lamp ends up, what to do
+   with a word to read), then the word or the line to read itself, as Guarani (readGn) */
+const reads = kind === 'line' ? read || !!st.lineOut : kind === 'word' && read;
+const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, at: r, of: n, more: ln ? ln.ask.es : rh ? C.TEXT_UI.rhymeAsk.es : target.turn ? '¿Cómo queda?' : read ? '¿Qué dibujo es?' : '' }) : say.es;
 return {
 field: C.starfield('check', 390, 40, 760, 60, finished ? C.SKY_CLEAR.concat([END_CLEAR], keptLine ? [KEPT_CLEAR] : []) : C.SKY_CLEAR),
 unitLine: (unit.gn ? C.norm(unit.gn) : 'Unidad ' + unitN) + ' · ' + fig.gn,
@@ -707,7 +718,8 @@ earned,
 earnedAria: stars + ' de 3 estrellas',
 hasKept: finished && !!keptLine, keptLine, doneEs: had ? 'Volver al camino' : 'Encender la estrella',
 announce: finished && n ? "Mbyja guasu omimbi! ¡La estrella grande brilla! " + tries + ' ' + stars + ' de 3 estrellas.' + (keptLine ? ' ' + keptLine : '')
-: C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n, more: kind === 'word' && read ? target.gn : kind === 'line' && (read || st.lineOut) ? ln.gn : '' }) : say.es,
+: told,
+readGn: finished || !reads || st.right || wrong.length || !told ? '' : ' ' + (ln ? ln.gn : target.gn),
 doneRef: this.doneRef,
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
 done: (e) => { if (act) { e.preventDefault(); act.checked(first, n); } }

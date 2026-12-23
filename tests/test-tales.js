@@ -18,9 +18,11 @@
      pictures of what was chosen as clues; nobody in the picture stands on another, or out of it; the star is won once,
      and another story keeps it.
    - The order game deals a tale's pages as it does a story's (tests/test-ear.js plays it by ear).
+   Then a child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by keys or
+   hears the screen read (below).
    Usage: node tests/test-tales.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
-const { C, open, pass, run, hand, hush, said, ended, load, E, TRACKS } = require('./child.js');
+const { C, S, CLIP, open, pass, run, hand, reader, hush, said, ended, page, load, deaf, E, TRACKS } = require('./child.js');
 const DRAWN = load('Scene', '{ SCENES, PLACES, TIMES }');
 const TABLES = load('Make', '{ HEROES, THINGS, PLACES, HOURS }');
 const problems = [];
@@ -325,6 +327,189 @@ makes.forEach((s) => {
   b.draw(); b.c.leave();
   if (ended.join() !== 'go Tonight') bad('the story to make', 'left at once goes to ' + list(ended));
   b.close();
+}
+
+/* ---------- at the stream, what is found stands on the bank ---------- */
+{
+  /* where the water begins at each height, along the curves of its edge */
+  const water = load('Scene', '{ PLACES }').PLACES.ysyry({ water: 'water' }).find((x) => x[1] === 'water')[0];
+  const [from, ...curves] = water.replace(/H.*$/, '').split(/[MC]/).filter(Boolean).map((t) => t.match(/[\d.]+/g).map(Number)), edge = {};
+  let at = from;
+  curves.forEach((q) => {
+    for (let t = 0; t <= 1; t += 0.002) { const p = (k) => (1 - t) ** 3 * at[k] + 3 * (1 - t) ** 2 * t * q[k] + 3 * (1 - t) * t * t * q[2 + k] + t ** 3 * q[4 + k], y = Math.round(p(1)); edge[y] = Math.min(edge[y] || 999, p(0)); }
+    at = q.slice(4);
+  });
+  const Make = load('Make'), d = C.makeOf(makes[0]);
+  let seen = 0;
+  ['', 'find'].forEach((page) => d.who.forEach((w) => d.what.forEach((x) => {
+    const st = Make.prototype.stage.call({}, { when: d.when[0].id, who: w.id, where: 'ysyry', what: x.id }, page, ''), thing = st.cast.find((c) => c.thing && c.o && c.pic !== 'óga'), hero = st.tapir || st.cast[1];
+    seen++;
+    if (!(thing.x + thing.w / 2 < edge[thing.y] + 4) || !(hero.x < thing.x - 60) || hero.x < 60) bad('the story to make, at the stream', x.id + ' (' + thing.x + ', ' + thing.y + ', ' + thing.w + ' wide) for ' + w.id + ' (' + hero.x + '): the water begins at ' + Math.round(edge[thing.y]));
+  })));
+  if (seen < 24) bad('the story to make, at the stream', 'only ' + seen + ' scenes were looked at');
+}
+
+/* ---------- a child in a hurry, one who keeps tapping, one who is interrupted ---------- */
+/* the story to make, its four choices made (the same card each time, the first when none is given) */
+const choose = (b, k) => { let v = pass(b, 1300); for (let i = 0; i < 4; i++) { hand(1000); v.options[k || 0].pick(); v = pass(b, 2600); } return v; };
+{
+  /* a choice whose word is cut short: the next question comes all the same, and the tale after the last one */
+  const cuts = {
+    'the speaker tapped': (b) => { run(300); hand(0); b.draw().listen(); },
+    'the page put aside': (b) => { run(300); page.put('hidden'); S.stop(); run(5000); page.put('visible'); }
+  };
+  Object.keys(cuts).forEach((how) => {
+    const b = open('Make', makes[0], 'L2', { game: 'make' }), where = 'the story to make, ' + how + ' while a choice is said';
+    let v = pass(b, 1300);
+    C.MAKE.forEach((k, i) => {
+      hand(1000); v.options[0].pick(); b.draw(); cuts[how](b); v = pass(b, 4000);
+      if (i < 3 ? !v.making || !v.parts[i + 1].now : !v.telling) bad(where, 'after ' + k + ' nothing comes');
+    });
+    b.close();
+  });
+}
+{
+  /* «Upéi» every 0.3 s: each page told is heard to its end all the same, once; the end card says what the app knows */
+  const b = open('Make', makes[0], 'L2', { game: 'make' }), where = 'the story to make, in a hurry';
+  let v = choose(b);
+  if (v.waits !== 'true' || v.forwardO !== 0.5) bad(where, 'its first page is told with «Upéi» ' + v.waits + ', ' + v.forwardO);
+  hush();
+  const lines = [];
+  for (let i = 0; i < 200 && !v.finished; i++) {
+    run(300); v = b.draw();
+    const was = v.dotsAria, reading = !!b.c.seq;
+    hand(0); v.forward(E); v = b.draw();
+    if (v.dotsAria !== was && /Parte 2/.test(was)) { lines.push(said.slice()); if (reading) bad(where, was + ' is left while it is read'); hush(); }
+  }
+  const want = C.madeTale(C.makeOf(makes[0]), Object.fromEntries(C.MAKE.map((k) => [k, b.c.state.pick[k]])));
+  /* (the first page had begun already) */
+  if (lines.length !== want.length || lines.some((l, i) => i && l.join() !== want[i].lines.map((x) => W(x.gn)).join())) bad(where, 'its pages say ' + lines.map(list).join(' / '));
+  if (v.endEs !== 'Inventaste un cuento. ¡Contalo en tu casa!' || !v.announce.endsWith(v.endEs)) bad(where, 'its end says «' + v.endEs + '», «' + v.announce + '»');
+  /* a second story in the same visit is told at the child's own pace */
+  hand(1000); v.another(); v = choose(b, 1);
+  if (!v.telling || v.waits !== 'false' || v.forwardO !== 1) bad(where, 'a second story waits for its pages too');
+  b.close();
+  const won = open('Make', makes[0], 'L2', { game: 'make', done: { [makes[0].id]: { meet: 1, say: 1, make: 1 } } });
+  v = choose(won);
+  if (!v.telling || v.waits !== 'false') bad(where, 'a story made on a night whose star is won waits for its pages');
+  won.close();
+}
+{
+  /* a double tap on «Opa!»: the end card stays */
+  const b = open('Make', makes[0], 'L2', { game: 'make' }), where = 'the story to make';
+  let v = choose(b);
+  for (let i = 0; i < 40 && v.onward.gn !== 'Opa!'; i++) { v = pass(b, 2600); hand(1000); v.forward(E); v = b.draw(); }
+  hand(1000); v.forward(E); v = b.draw(); hand(200); v.forward(E); v = b.draw();
+  if (!v.finished || ended.length) bad(where, 'a double tap on «Opa!» leaves its end card: ' + list(ended));
+  hand(1000); v.forward(E); if (ended.join() !== 'make') bad(where, 'its end card does not close');
+  b.close();
+}
+/* a tap on the picture, or on «Ehendu», every 0.25 s: the first reading of a page (of a word) goes to its end, the
+   speaker bouncing at each tap; heard once, a tap says it again. On a phone that holds the sound back until a tap, the
+   first tap says it from the start, and the next ones let it go on */
+[['Story', tales[0], 'tale', (v) => v.tapScene, (v) => v.bumpAnim, (v) => v.waits], ['Story', tales[0], 'tale', (v) => v.listen, (v) => v.bumpAnim, (v) => v.waits],
+  ['Meet', tales[0], 'meet', (v) => v.listen, (v) => v.card.earAnim, (v) => v.nextOff], ['Make', makes[0], 'make', (v) => v.listen, (v) => v.bumpAnim, (v) => v.waits]].forEach(([board, s, game, tap, anim, waits]) => {
+  const b = open(board, s, 'L2', { game }), where = board + ' (' + game + '), tapped again and again';
+  hand(0);
+  let v = board === 'Make' ? choose(b) : b.draw();
+  for (let i = 0; i < 100 && !(S.at() >= 0 && S.over() < 0); i++) { run(50); v = b.draw(); }
+  const seen = [];
+  hush();
+  for (let i = 0; i < 40; i++) { run(150); v = b.draw(); if (waits(v) !== 'true') break; hand(0); tap(v)(); v = b.draw(); seen.push(anim(v).slice(0, 10)); run(100); v = b.draw(); }
+  if (waits(v) !== 'false') bad(where, '«Upéi» never works');
+  if (said.filter((k, i) => said.indexOf(k) !== i).length) bad(where, 'its first reading begins again: ' + list(said));
+  if (seen.length < 2 || seen.some((x, i) => !/^tp-nudge-/.test(x) || x === seen[i - 1])) bad(where, 'the speaker bounces as ' + list(seen));
+  v = pass(b, 1500); hush(); hand(300); tap(v)(); v = pass(b, 200);
+  if (!said.length) bad(where, 'heard once, it does not say it again');
+  b.close();
+  const c = open(board, s, 'L2', { game });
+  hand(0);
+  v = board === 'Make' ? choose(c) : c.draw();
+  for (let i = 0; i < 100 && !(S.at() >= 0 && S.over() < 0); i++) { run(50); v = c.draw(); }
+  deaf(true);
+  hand(200); tap(v)(); v = c.draw();
+  const first = said[said.length - 1], twice = said.filter((k) => k === first).length;
+  if (twice !== 2) bad(where, 'said to nobody, it is not said again at the first tap: ' + list(said));
+  hush();
+  for (let i = 0; i < 6; i++) { run(50); v = c.draw(); hand(0); tap(v)(); v = c.draw(); }
+  if (said.length) bad(where, 'said again at a tap that had woken the sound, it is not let go on: ' + list(said));
+  c.close();
+});
+/* a page left while it is read, and opened again before the one before it has begun: it is read, and «Upéi» works */
+[300, 900, 1800].forEach((ms) => [hand, reader].forEach((tap) => {
+  const b = open('Story', tales[0], 'L2', { game: 'tale' }), where = 'the tale, back and forth in ' + ms + ' ms' + (tap === reader ? ' without a finger' : '');
+  let v = pass(b, 4000);
+  tap(1000); v.forward(E); v = pass(b, 2300);
+  const at = v.dotsAria;
+  tap(500); v.prev(); v = b.draw(); tap(ms < 450 ? 450 : ms); v.forward(E); v = b.draw();
+  if (v.dotsAria !== at) bad(where, 'is at ' + v.dotsAria + ', not ' + at);
+  hush(); v = pass(b, 6000);
+  if (!said.length || v.waits !== 'false') bad(where, said.length ? '«Upéi» never works' : 'the page is not read');
+  b.close();
+}));
+
+/* ---------- a child who moves by keys, or hears the screen read ---------- */
+{
+  /* the focus, once the button it was on has gone: on what comes next; never taken from where it is */
+  document.body = {};
+  let at = '';
+  const el = (name) => ({ focus() { at = name; document.activeElement = this; } });
+  const lost = (what, v, b, go, want) => {
+    document.activeElement = document.body; at = ''; go(); b.draw();
+    if (at !== want) bad(what, 'the focus is lost, and goes to ' + (at || 'nothing') + ', not to ' + want);
+    const own = document.activeElement = { focus() {} };
+    return own;
+  };
+  const b = open('Make', makes[0], 'L2', { game: 'make' });
+  let v = pass(b, 1300);
+  v.earRef(el('the speaker')); v.doneRef(el('«Upéi»'));
+  C.MAKE.forEach((k, i) => { hand(1000); v.options[0].pick(); b.draw(); lost('the story to make, after ' + k, v, b, () => { v = pass(b, 2600); }, i < 3 ? 'the speaker' : '«Upéi»'); });
+  reader(1000); lost('the story to make, «Volver atrás» on the first page told', v, b, () => { v.prev(); v = b.draw(); }, 'the speaker');
+  const own = document.activeElement;
+  hand(1000); v.options[0].pick(); v = pass(b, 2600);
+  if (document.activeElement !== own) bad('the story to make', 'takes the focus from where it is');
+  b.close();
+  const m = open('Map', maps[0], 'L2', { game: 'wh' });
+  v = pass(m, 1300);
+  v.pageRef(el('the page')); hand(1000);
+  lost('the map, «Ehecha porã»', v, m, () => { v.look({ type: 'click', detail: 1, buttons: 0 }); v = m.draw(); v = m.draw(); }, 'the page');
+  m.close();
+  /* the page opened: by a finger it is read at once; by keys, once what it is has been said */
+  [[hand, 1, 'by a finger'], [reader, 0, 'by keys']].forEach(([tap, detail, how]) => {
+    const x = open('Map', maps[0], 'L2', { game: 'wh' }), asks = C.talesOf(maps[0])[0], key = asks.pages[asks.asks.find((q) => q.wh === 'who').page - 1].key;
+    v = pass(x, 3500); hush(); tap(1000); v.look({ type: 'click', detail, buttons: 0 }); v = pass(x, 1000);
+    const early = said.slice(); v = pass(x, 1200);
+    if (early.length !== detail || said.join() !== key) bad('the map, its page opened ' + how, 'says ' + list(early) + ' within a second, then ' + list(said));
+    x.close();
+  });
+  delete document.body; delete document.activeElement;
+}
+{
+  /* the map's status line: the page's meaning by itself, once it has been heard; then the question again */
+  const b = open('Map', maps[0], 'L2', { game: 'wh' }), where = 'the map, to a screen reader';
+  let v = pass(b, 1500);
+  const t = C.talesOf(maps[0])[0], a = t.asks.find((x) => x.wh === 'who'), says = 'La página dice: ' + t.pages[a.page - 1].es;
+  if (v.announce !== a.es) bad(where, 'the question comes as «' + v.announce + '»');
+  hand(1000); v.look(); v = pass(b, 1500);
+  if (v.announce !== says) bad(where, 'the page heard is told as «' + v.announce + '»');
+  hand(1000); v.listen(); v = pass(b, 300);
+  if (v.announce !== a.es) bad(where, 'the question heard again is told as «' + v.announce + '»');
+  hand(1000); v.options.find((o) => o.key !== a.right.picKey).pick(); v = b.draw();
+  if (!/otra vez/.test(v.announce) || /La página dice/.test(v.announce)) bad(where, 'a miss is told as «' + v.announce + '»');
+  v = pass(b, 4000);
+  if (v.announce !== says) bad(where, 'the page read after a miss is told as «' + v.announce + '»');
+  b.close();
+  /* with nothing to hear he says to read */
+  MODES.forEach((m) => { const x = open('Map', maps[0], 'L2', { game: 'wh', voice: m.voice, clips: m.clips }), say = x.draw().say; if ((say.gn === "Emoñe'ẽ") !== !!m.tag || /[Ee]scuchá/.test(say.es) !== !m.tag) bad('the map' + m.tag, 'he says «' + say.gn + ' · ' + say.es + '»'); x.close(); });
+  /* the child's own last page has no pictures to tell it by: none are announced */
+  const k = open('Make', makes[0], 'L2', { game: 'make' });
+  v = choose(k);
+  for (let i = 0; i < 40 && !v.finished; i++) {
+    v = pass(k, 2600);
+    if (/Dibujos para contar: \./.test(v.announce) || v.clued !== !!v.clues.length || (!v.written && !v.clues.length && !/El final del cuento\.$/.test(v.announce))) bad('the story to make', 'its page «' + v.dotsAria + '» is told as «' + v.announce + '»');
+    hand(1000); v.forward(E); v = k.draw();
+  }
+  k.close();
 }
 
 console.log(tales.length + ' tales, ' + pagesSaid + ' pages turned and ' + guessed + ' guesses; ' + asked + ' questions of ' + maps.length + ' map; ' + made + ' stories made');

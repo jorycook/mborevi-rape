@@ -174,7 +174,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -221,9 +221,12 @@ componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeo
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
 componentDidUpdate() {
 const f = !!this.state.finished;
-if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
 this.autoPlay();
 }
@@ -385,6 +388,9 @@ const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
    when it was asked for and could not play; with its Spanish once done */
 const show = read || wrong.length > 0 || (st.said && !st.voiced) || st.right;
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
+/* an order to read, or one that could not be heard, is told to a screen reader as it is written */
+const wrote = read || (st.said && !st.voiced);
+const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + stop(w.es), misses: wrong.length, why: st.why, at: q, of: n, more: wrote ? "Mborevi'i dice:" : '' }) : '';
 const lamps = lit.filter((x) => x.tesape).length;
 const filled = finished ? n - 1 : st.right ? q : q - 1;
 const doneLine = (C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.') + ' Con las luces apagadas se ve mejor el cielo.';
@@ -419,7 +425,9 @@ talk,
 doneLine,
 fresh: !again,
 announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine
-: C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + stop(w.es), misses: wrong.length, why: st.why, at: q, of: n, more: read || (st.said && !st.voiced) ? w.gn : '' }) : '',
+: told,
+/* the order written, after «Mborevi'i dice:», as Guarani */
+readGn: finished || !wrote || st.right || wrong.length || !told ? '' : ' ' + stop(w.gn),
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

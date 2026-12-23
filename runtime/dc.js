@@ -6,7 +6,8 @@
  *     a ref, a number), a hole inside other text interpolates;
  *   - <sc-if value="{{ c }}"> keeps its content when c is truthy; <sc-for list="{{ xs }}" as="x"> repeats it with
  *     x and $index in scope; <dc-import name="Card" a="{{ v }}"> mounts the sibling board Card.dc.html with props
- *     (attributes keep the case they are written in; kebab-case becomes camelCase; hint-* attributes are ignored);
+ *     (attributes keep the case they are written in; kebab-case becomes camelCase; hint-* attributes are ignored, but
+ *     for the size of a whole screen, asked only when the board could not be had);
  *   - <helmet> holds head content (styles, font links, meta), added to the page while it is rendered;
  *   - the class extends DCLogic, a React class component whose render() fills the template.
  * The head's <script src> files (except the canvas's own support.js) load once, in order, before the first render.
@@ -242,9 +243,9 @@
         if (low === 'name' || low.indexOf('hint-') === 0) return;
         props.push({ name: /[A-Z]/.test(a.name) ? a.name : camel(low), parts: parse(a.value) });
       });
-      var name = (get('name') || '').trim();
+      var name = (get('name') || '').trim(), size = (get('hint-size') || '').split(',').map(parseFloat);
       board.imports.push(name);
-      return { k: 'import', name: name, props: props, kids: compileNodes(node.childNodes, board) };
+      return { k: 'import', name: name, props: props, kids: compileNodes(node.childNodes, board), whole: size[0] >= 390 && size[1] >= 800 };
     }
     var list = [];
     attrs.forEach(function (a) {
@@ -303,7 +304,8 @@
       var props = {};
       n.props.forEach(function (p) { props[p.name] = attrValue({ parts: p.parts }, scope); });
       if (n.kids.length) props.children = renderKids(n.kids, scope, ctx);
-      return h(ctx.child(n.name), props);
+      var child = ctx.child(n.name);
+      return h(child, child.late ? { whole: n.whole, props: props } : props);
     }
     var props2 = {}, important = null;
     for (var j = 0; j < n.attrs.length; j++) {
@@ -371,8 +373,16 @@
      breaks it: then, if the page can set it aside (DC.configure({ startOver })), a second button offers to start from
      scratch. A board inside another is not guarded on its own: a screen with a hole in it would leave a child with no
      way on. */
+  var guards = []; /* the guards on the page, the last one drawn at the end */
+  function button(text, main, onClick, off) {
+    return h('button', { type: 'button', onClick: onClick, disabled: !!off, style: { display: 'block',
+      margin: '18px auto 0', padding: '14px 26px', borderRadius: '999px', border: '3px solid #3B2418',
+      background: main ? '#FFD34E' : '#FFF7EC', color: '#3B2418', font: '800 17px system-ui, sans-serif', cursor: 'pointer' } }, text);
+  }
   class Guard extends React.Component {
     constructor(props) { super(props); this.state = { failed: false, n: 0, again: false }; this.anew = false; }
+    componentDidMount() { guards.push(this); }
+    componentWillUnmount() { guards.splice(guards.indexOf(this), 1); }
     static getDerivedStateFromError() { return { failed: true }; }
     componentDidCatch(error, info) {
       console.error('dc runtime: ' + this.props.name + ' failed:', error, info && info.componentStack || '');
@@ -387,19 +397,14 @@
     render() {
       if (!this.state.failed) return h(React.Fragment, { key: this.state.n }, this.props.children);
       var self = this;
-      var button = function (text, wipe, main) {
-        return h('button', { type: 'button', onClick: function () { self.restart(wipe); }, style: { display: 'block',
-          margin: '18px auto 0', padding: '14px 26px', borderRadius: '999px', border: '3px solid #3B2418',
-          background: main ? '#FFD34E' : '#FFF7EC', color: '#3B2418', font: '800 17px system-ui, sans-serif', cursor: 'pointer' } }, text);
-      };
       var offer = this.state.again && typeof options.startOver === 'function';
       return h('div', { role: 'alert', style: { padding: '120px 28px', textAlign: 'center', color: '#FFF7EC',
           font: '700 17px/1.45 system-ui, sans-serif' } },
         h('p', { style: { margin: 0 } }, 'Algo no salió bien.'),
         offer ? h('p', { style: { margin: '12px 0 0', fontWeight: 600 } },
           'Volvió a pasar. Podés empezar de cero: lo jugado se guarda aparte, y vuelve cuando se actualice la app.') : null,
-        button('Volver a empezar', false, true),
-        offer ? button('Empezar de cero', true, false) : null);
+        button('Volver a empezar', true, function () { self.restart(false); }),
+        offer ? button('Empezar de cero', false, function () { self.restart(true); }) : null);
     }
   }
 
@@ -594,6 +599,65 @@
     return sum ? sum.toString(16) : '';
   }
   function Missing() { return null; }
+
+  /* ---------- a board that has not come to this phone yet ---------- */
+  /* A deploy can add a board, and the visit that was to bring it can be cut: the phone then has the new App, which
+     asks for that board, and no copy of it to open without a connection. So where the site's worker is in charge (an
+     earlier visit left copies of the rest), a board that no answer brings does not fail the board that imports it: the
+     app opens, and only the screen that needs the missing one goes without. A whole screen says so, with a way back;
+     a part of one (a scene, Mborevi'i) is left out. It is asked for again when it is to be drawn, when it is told to,
+     when the connection is back, and now and then; once it comes it is drawn in its place. On a first visit, or when
+     the site itself answers that a board is not there, the start fails, as before, and the page offers to try again. */
+  var late = {}, nextAsk = 0;
+  function here() { return typeof navigator !== 'undefined' && !!(navigator.serviceWorker && navigator.serviceWorker.controller); }
+  function had(url) { return !!(boards[url] && boards[url].Component); }
+  function setLate(url) {
+    if (!late[url]) { late[url] = lateBoard(url); askLate(10000); }
+  }
+  function askLate(wait) {
+    clearTimeout(nextAsk);
+    nextAsk = setTimeout(function () {
+      var urls = Object.keys(late).filter(function (u) { return !had(u); });
+      if (!urls.length) return;
+      Promise.all(urls.map(function (u) { return load(u).catch(function () {}); })).then(function () { askLate(Math.min(wait * 2, 300000)); });
+    }, wait);
+  }
+  if (typeof window.addEventListener === 'function') window.addEventListener('online', function () { if (Object.keys(late).length) askLate(300); });
+  function lateBoard(url) {
+    var shown = [];
+    /* the board drawn in the place of the message: whoever listens to the screen, or moves by keys, is on its title */
+    class Late extends React.Component {
+      constructor(props) { super(props); this.state = { asking: false }; this.box = React.createRef(); }
+      componentDidMount() { shown.push(this); this.was = had(url); if (!this.was) this.ask(); }
+      componentWillUnmount() { shown.splice(shown.indexOf(this), 1); }
+      componentDidUpdate() {
+        if (this.was || !had(url)) return;
+        this.was = true;
+        var t = this.box.current && this.box.current.querySelector('h1');
+        if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); }
+      }
+      ask() {
+        var self = this;
+        this.setState({ asking: true });
+        load(url).catch(function () {}).then(function () { if (shown.indexOf(self) >= 0) self.setState({ asking: false }); });
+      }
+      render() {
+        var self = this, p = this.props;
+        if (had(url)) return p.whole ? h('div', { ref: this.box }, h(boards[url].Component, p.props)) : h(boards[url].Component, p.props);
+        if (!p.whole) return null;
+        return h('div', { ref: this.box, style: { padding: '120px 28px', textAlign: 'center', color: '#FFF7EC', font: '700 17px/1.45 system-ui, sans-serif' } },
+          h('h1', { tabIndex: -1, style: { margin: 0, font: 'inherit', fontSize: '20px', outline: 'none' } }, 'Esta pantalla todavía no llegó a este teléfono.'),
+          h('p', { style: { margin: '12px 0 0', fontWeight: 600 } }, 'Hace falta internet una vez para bajarla. Lo demás de la app anda igual.'),
+          button(this.state.asking ? 'Buscando…' : 'Probar de nuevo', true, function () { self.ask(); }, this.state.asking),
+          button('Volver', false, function () { var g = guards[guards.length - 1]; if (g) g.restart(false); }));
+      }
+    }
+    Late.displayName = url.split('/').pop().replace('.dc.html', '') + ' (late)';
+    Late.late = true;
+    Late.come = function () { shown.forEach(function (x) { x.setState({ asking: false }); }); };
+    return Late;
+  }
+
   function load(url, chain) {
     url = resolve(url);
     chain = chain || [];
@@ -630,7 +694,14 @@
         if (!NAME.test(name)) { console.error('dc runtime: ' + url + ' imports a board with a bad name: ' + name); return null; }
         var u = resolve(name + '.dc.html', url);
         board.children[name] = u;
-        return load(u, below); /* a board that cannot load fails the one that imports it: the page offers to try again */
+        /* a board that cannot load fails the one that imports it: the page offers to try again. Not so one that has
+           not come to a phone with the rest of the app (above) */
+        return load(u, below).catch(function (e) {
+          if (!(e && e.network) || !here()) throw e;
+          console.warn(e.message + ' (it is asked for again when it is needed)');
+          setLate(u);
+          return null;
+        });
       });
       return Promise.all([loadScripts(srcs), Promise.all(kids)]);
     }).then(function () {
@@ -640,8 +711,10 @@
         url: url,
         board: board,
         child: function (name) {
-          var b = boards[board.children[name]];
-          return b && b.Component ? b.Component : Missing;
+          var u = board.children[name], b = boards[u];
+          /* one that came late stays in its wrapper: another kind of component in its place would be drawn anew, and
+             the child's turn lost */
+          return late[u] || (b && b.Component) || Missing;
         }
       };
       var tree = board.tree;
@@ -653,6 +726,7 @@
       };
       Board.displayName = url.split('/').pop().replace('.dc.html', '');
       board.Component = Board;
+      if (late[url]) late[url].come();
       return board;
     }).catch(function (e) {
       delete boards[url]; /* not kept, so that trying again can work */
