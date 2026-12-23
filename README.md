@@ -4,6 +4,9 @@ A Guarani app for children, organised by the grades of Paraguay's Ministry of Ed
 tapir, walks along the Milky Way (*Mborevi Rape*, "the tapir's path") from one lesson to the next. Each grade is a
 constellation of the Guarani sky. It is an independent project that follows the MEC's programs, not an app of the MEC.
 
+**Play it: https://jorycook.github.io/mborevi-rape/**, on a phone or a computer, with nothing to install and no account.
+What a child has played stays on that phone ([Play it online](#play-it-online)).
+
 - **Grades, not CEFR levels:** Preescolar, then 1.º to 9.º grado of the Educación Escolar Básica, in the MEC's three
   cycles.
 - **Three home-language tracks** («¿Qué se habla en casa?», asked from 1.º grado on: Preescolar is the same in every
