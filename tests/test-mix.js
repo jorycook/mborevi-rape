@@ -184,6 +184,10 @@ const SYNTH = [
       });
       if (n < 20) h.fail('with missedOf only ' + n + ' big stars ask otherwise: the check is not reached');
     } },
+  /* what a screen reader is told of a game, and the help that comes by itself */
+  { drop: 'told', does: "a game's status line says what Mborevi'i's line does, or nothing, and the rest of the screen is the same",
+    probe: (h) => h.asWhole((v) => Object.assign({}, v, { announce: '' })) },
+  { drop: 'idle', does: 'no help comes by itself, and every game is the same', probe: (h) => h.asWhole((v) => v) },
   /* 3.º grado's unit 2, its tales */
   { drop: 'taleOf', walk: true, tales: false, does: "the lessons write 3.º grado's unit 2, whose nights have tales, as being written" },
   { drop: 'taleOf', first: true, walk: true, does: "a tale's night tells the story of the sky, and orders it",
@@ -445,8 +449,16 @@ const play = (name, state, where) => {
 const h = {
   C, draw, play, RESULT,
   fail: (m) => problems.push(m),
-  /* the values a board draws, its handlers left out */
-  snap: (v) => JSON.stringify(v, (k, x) => (typeof x === 'function' ? undefined : x)),
+  /* the values a board draws, its handlers left out (a card that names the cards it belongs to: once) */
+  snap: (v) => {
+    const above = [];
+    return JSON.stringify(v, function (k, x) {
+      if (typeof x === 'function') return undefined;
+      while (above.length && above[above.length - 1] !== this) above.pop();
+      if (x && typeof x === 'object') { if (above.indexOf(x) >= 0) return '(again)'; above.push(x); }
+      return x;
+    });
+  },
   /* fn run with this version's whole engine: the name put back for that moment */
   whole: (fn) => { kept.at[kept.key] = kept.value; try { return fn(); } finally { delete kept.at[kept.key]; } },
   at: (g, id) => C.sessions(g).findIndex((x) => x.id === id),
@@ -456,9 +468,16 @@ const h = {
   steps: (fn) => ['L1', 'L2', 'BI'].forEach((track) => ['pre', 'g1', 'g2', 'g3'].forEach((g) => C.sessions(g).forEach((s, i) => {
     if (s.ready) fn(s, Object.assign(C.sample(g, track, i), { home: g, cur: s.id, track }), s.id + ' ' + track);
   }))),
-  /* over: a game with nothing to ask: its end card, at once.
+  /* asWhole: every game and big star drawn as with the whole engine, but for what trim leaves out; each runs its timers
+     to their end (help comes after a while), and throws nothing.
+     over: a game with nothing to ask: its end card, at once.
      instead: a game that is a mode of a board, with its name gone: on every night that plays it, voice on and off, the
      board draws what it draws for its own game with the whole engine */
+  asWhole: (trim) => h.steps((s, st, where) => (s.kind === 'night' ? C.gamesFor(s, st.track).map((k) => [C.GAMES[k].screen, k]) : [['Check', null]]).forEach(([b, game]) => {
+    const got = draw(b, Object.assign({}, st, { game }), where + ' ' + (game || 'big star'));
+    const want = h.whole(() => draw(b, Object.assign({}, st, { game }), where + ' ' + (game || 'big star') + ' (the whole engine)'));
+    if (got && want && h.snap(trim(got.v)) !== h.snap(trim(want.v))) problems.push(b + ' at ' + where + ' ' + (game || 'big star') + ' is not the same');
+  })),
   over: (game, name) => {
     let n = 0;
     h.steps((s, st, where) => {

@@ -18,7 +18,7 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
@@ -41,6 +41,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
 @keyframes tp-nudge{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -183,29 +185,30 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Meet tonight's words, one card at a time: the picture, the word in Guarani, its meaning, its syllables (once the
    child reads Guarani: from 1.º grado with Guarani at home, from 2.º grado as a second language) and «Ehendu» to
-   hear it again. In the app each card says its word by itself a moment after it comes in (a tap on «Upéi» that
-   comes sooner says it first), and once that word has been heard «Upéi» bounces once to say what comes next; while
-   a word plays the speaker's bars move and Mborevi'i talks. The sound is a recorded clip, keyed «w:» + the word
-   (tp-sound.js, one file per grade); where a clip is missing or the voice is off, Mborevi'i says the word in a
-   bubble instead. With the voice off, and on a word that has no clip at all (held until a listener approves it: the
-   voice index does not list it), the speaker is crossed out, and its label says why («Voz apagada…», «Sin voz
-   todavía…»: what a screen reader reads; the button still shows «Ehendu»); a word whose clip may still come (a slow
-   line, or offline a grade whose file was never loaded) keeps its speaker, and on a slow line plays when its file
-   comes. A thing with a use (3.º grado's instructions: C.usesOf) says the word and then its whole task, which a row
-   under «Ehendu» shows, the thing in its place with the ending that joins it to the task marked (jetapa, «Eikytĩ
-   kuatia jetapápe»); the row says it again. On a night with a text (a poem, a tongue twister, a song: C.textOf) one
-   more card follows the words, as the planning guide presents a text on its lámina before the child says it: the whole
-   text, a row for each line (its speaker, the line, its meaning with the gesture; the poem's rhyming syllables on its
-   couplet's colour, the tongue twister's mb in magenta, the song's lines led by who says them, Mborevi'i or the child).
-   A moment after it comes in the whole text plays once, line after line (C.listenSeq), the line playing marked; a row
-   plays its line, «Ehendupaite» the whole text again. A line that cannot play (no clip yet, or the voice off) is marked
-   for as long as a grown-up takes to read it aloud, and its speaker is crossed out. A line heard keeps a mint edge.
-   «Upéi» waits until every line has played once (it works at once when none can play), then bounces once; a tap on it
-   before then, while nothing plays, plays the lines not heard yet and makes «Ehendupaite» bounce. The voice says the
-   song's words and does not sing it, which its card says. After the last card, a star (a game played again keeps the
-   one it had), and the button to go on takes the focus.
-   On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1 (or the step a test or a
-   screenshot asks for: tpCourse.sampleOf). */
+   hear it again. In the app each card says its word by itself a moment after it comes in, and «Upéi» waits, dimmed,
+   until the word has been heard to its end: a small child taps and taps, and cut every word short. A tap on it
+   before the word has begun says it at once; a word that cannot play (its clip missing, the voice off) keeps nobody
+   waiting. Then «Upéi» lights up and bounces once to say what comes next; while a word plays the speaker's bars move
+   and Mborevi'i talks. The sound is a recorded clip, keyed «w:» + the word (tp-sound.js, one file per grade); where a
+   clip is missing or the voice is off, Mborevi'i says the word in a bubble instead. With the voice off, and on a word
+   that has no clip at all (held until a listener approves it: the voice index does not list it), the speaker is
+   crossed out, and its label says why («Voz apagada…», «Sin voz todavía…»: what a screen reader reads; the button
+   still shows «Ehendu»); a word whose clip may still come (a slow line, or offline a grade whose file was never
+   loaded) keeps its speaker, and on a slow line plays when its file comes. A thing with a use (3.º grado's
+   instructions: C.usesOf) says the word and then its whole task, which a row under «Ehendu» shows, the thing in its
+   place with the ending that joins it to the task marked (jetapa, «Eikytĩ kuatia jetapápe»); the row says it again.
+   On a night with a text (a poem, a tongue twister, a song: C.textOf) one more card follows the words, as the
+   planning guide presents a text on its lámina before the child says it: the whole text, a row for each line (its
+   speaker, the line, its meaning with the gesture; the poem's rhyming syllables on its couplet's colour, the tongue
+   twister's mb in magenta, the song's lines led by who says them, Mborevi'i or the child). A moment after it comes in
+   the whole text plays once, line after line (C.listenSeq), the line playing marked; a row plays its line,
+   «Ehendupaite» the whole text again. A line that cannot play (no clip yet, or the voice off) is marked for as long
+   as a grown-up takes to read it aloud, and its speaker is crossed out. A line heard keeps a mint edge. «Upéi» waits
+   until every line has played once (it works at once when none can play), then bounces once; a tap on it before then,
+   while nothing plays, plays the lines not heard yet and makes «Ehendupaite» bounce. The voice says the song's words
+   and does not sing it, which its card says. After the last card, a star (a game played again keeps the one it had),
+   and the button to go on takes the focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to
+   borrow), night 1 (or the step a test or a screenshot asks for: tpCourse.sampleOf). */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -235,11 +238,22 @@ autoPlay() {
 const id = this.cardId;
 if (!this.props.act || id === undefined || id === this.spoken) return;
 this.spoken = id;
+this.help(id);
 if (!id || !this.listenNow) return;
 const listen = this.listenNow;
 this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
 if (this.spoken === id && this.cardId === id && this.heardIn !== id && !this.state.finished) listen();
 }), 450));
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears the card again and «Upéi» bounces; on a text's card,
+   the lines not heard yet, or «Upéi» alone once all have been. */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+if (this.cardId !== id || this.state.finished || this.seq) return;
+this.setState({ help: n, helped: id });
+if (this.remind) this.remind();
+});
 }
 view() {
 const C = window.tpCourse;
@@ -330,6 +344,13 @@ const playable = (x) => !!(S && S.has && (S.has(x.key) || (S.coming && S.coming(
 const canText = () => { const now = this.state; return items.every((x) => now.heard[x.k]) || !items.some(playable); };
 this.cardId = id;
 this.listenNow = onText ? () => playList(items) : () => hear(true);
+this.remind = onText ? () => { if (!canText()) next(); } : () => hear(true);
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
+/* a card heard to its end (the word, and the thing's use after it); «Upéi» waits for it, when it can play */
+if (id && st.said) this.sounded = id;
+if (id && this.sounded === id && !st.said && !this.seq) this.over = id;
+const unheard = !onText && !finished && !!act && this.over !== id && !!(S && S.has && S.has(key));
 /* a double tap is one tap: it must not skip a card; a word still playing stops, so the next picture never comes
    with the last word. On the text card, before every line has had its turn, a tap while nothing plays plays the lines
    not heard yet, in order (a row tapped while the whole text played cut it short), and «Ehendupaite», which plays the
@@ -341,9 +362,9 @@ if (!this.seq) { playList(items.filter((x) => !this.state.heard[x.k])); this.set
 return;
 }
 this.calm = Date.now() + 400;
-/* a tap that comes before the card has said its word says it first (a quick tapper hears every word); the next tap
-   goes on */
-if (!onText && act && this.heardIn !== id && S && S.has && S.has(key)) { hear(true); return; }
+/* every word is heard to its end, however quick the taps: one that comes before the card has said it says it at once,
+   and while it plays a tap waits */
+if (unheard) { if (this.heardIn !== id) hear(true); return; }
 if (this.seq && this.seq.stop) this.seq.stop();
 this.timers.forEach((t) => clearTimeout(t));
 this.timers = [];
@@ -418,7 +439,7 @@ es: l.es
 });
 const all = (ui.the.indexOf('la ') === 0 ? 'toda ' : 'todo ') + ui.the;
 const textEnd = lines.length ? ' y ' + ui.the : '';
-const go = !(onText && !finished && !canText());
+const go = !(onText && !finished && !canText()) && !unheard;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star) */
 this.leave = () => { if (finished) act.finish('meet'); else act.go('Tonight'); };
 return {
@@ -462,7 +483,7 @@ you: TUI.you.gn,
    a grown-up to say) */
 wave: { arcs: talk || quiet || none ? 0 : 1, bars: talk ? 1 : 0, mute: quiet || none ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 talk,
-nudge: !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
+nudge: help && go ? nudge(0) : !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 nextOff: go ? 'false' : 'true',
 nextO: go ? 1 : 0.4,
 bubble: { on: st.said && !st.voiced && !finished && !onText && !useOn, text: w.gn },
@@ -471,7 +492,8 @@ listen, next,
 count: String(n),
 textEnd,
 fresh: !again, again,
-announce: finished && n ? 'Iporãite! ' + (again ? '¡Muy bien! Esta estrella ya era tuya.' : 'Rehupyty peteĩ mbyja. ¡Muy bien! Ganaste una estrella.') + ' Ya conocés las ' + n + ' palabras de esta noche' + textEnd + '.' : '',
+announce: finished && n ? 'Iporãite! ' + (again ? '¡Muy bien! Esta estrella ya era tuya.' : 'Rehupyty peteĩ mbyja. ¡Muy bien! Ganaste una estrella.') + ' Ya conocés las ' + n + ' palabras de esta noche' + textEnd + '.'
+: C.told ? C.told(this, { at: i, of: total, more: onText ? ui.the : w.es + (use ? '. ' + use.fullEs : '') }) : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

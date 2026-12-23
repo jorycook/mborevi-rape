@@ -19,7 +19,7 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
@@ -43,6 +43,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
 @keyframes tp-nudge{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -114,7 +116,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ reading }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 16px; display: flex; flex-direction: column; gap: 6px; min-height: 150px; flex-shrink: 0; animation: {{ textAnim }}">
-<div aria-live="polite" style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-direction: column; gap: 6px">
 <div lang="gn" style="align-self: flex-start; margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ page.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 27px; line-height: 1.2; transition: background 300ms ease">{{ page.gn }}</div>
 <div style="font-size: 16px; font-weight: 700; color: #4A3D72; line-height: 1.4">{{ page.es }}</div>
 </div>
@@ -136,10 +138,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ guessing }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; animation: {{ textAnim }}">
 <div style="display: flex; align-items: center; gap: 12px">
-<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2A1B3D">
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2A1B3D; animation: {{ earAnim }}">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 </button>
-<div aria-live="polite" style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
 <div lang="gn" style="align-self: flex-start; margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ page.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; transition: background 300ms ease">{{ guess.gn }}</div>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.3">{{ guess.es }}</div>
 </div>
@@ -164,7 +166,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </button>
 </sc-for>
 </div>
-<div role="status" style="height: 24px; display: flex; align-items: baseline; justify-content: center; gap: 8px">
+<div style="height: 24px; display: flex; align-items: baseline; justify-content: center; gap: 8px">
 <sc-if value="{{ guessed }}" hint-placeholder-val="{{ false }}">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1">{{ guess.seeGn }}</div>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ guess.seeEs }}</div>
@@ -214,23 +216,25 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    moonlight; the grandparents saw that shining trail in the sky (as the Paraguayan astronomer Blas Servín explains it).
    The scene changes with each page and Mborevi'i walks it, facing the way he goes, and stands still once there. In
    the app each page reads itself a moment after it opens (the clip keyed «s:» + the story + «:» + the page number,
-   s:rape:1…), the Guarani line marked while it plays; when that reading has ended «Upéi» bounces once. «Ehendu» reads
-   the page again; where a clip is missing or the voice is off, the line is only marked. With the voice off, and on a
-   page that has no clip at all (held until a listener approves it: page 3 for now), the speaker is crossed out
-   and its label says that a grown-up reads the page («Voz apagada…», «Sin voz todavía…»: what a screen reader reads;
-   the button still shows «Ehendu»); a page whose clip may still come (a slow line, or offline a grade whose file was
-   never loaded) keeps its speaker, and on a slow line plays when its file comes. «Opa!» on the last page
-   brings the end card of every game: the star (a story heard again keeps the one it had), said and announced, and
-   «Jaha!», which takes the focus. «Upéi», «Opa!» and «Jaha!» are one button, so the focus stays on it. The close
+   s:rape:1…), the Guarani line marked while it plays; when that reading has ended «Upéi» bounces once, and until then
+   it waits, dimmed (a tap on it before the reading has begun begins it): the story is heard, not leafed through. Not
+   so for a page read before, on a story heard on another night, or where nothing can play: there it turns at once.
+   «Ehendu» reads the page again; where a clip is missing or the voice is off, the line is only marked. With the voice
+   off, and on a page that has no clip at all (held until a listener approves it: page 3 for now), the speaker is
+   crossed out and its label says that a grown-up reads the page («Voz apagada…», «Sin voz todavía…»: what a screen
+   reader reads; the button still shows «Ehendu»); a page whose clip may still come (a slow line, or offline a grade
+   whose file was never loaded) keeps its speaker, and on a slow line plays when its file comes. «Opa!» on the last
+   page brings the end card of every game: the star (a story heard again keeps the one it had), said and announced,
+   and «Jaha!», which takes the focus. «Upéi», «Opa!» and «Jaha!» are one button, so the focus stays on it. The close
    button, and the phone's Back, go back to tonight's games, keeping the star once the story is over. On its own: the
    first page, silent.
-   A tale (3.º grado's «Mombe'u»; tpCourse.taleOf) is told on this screen too, its title above, each page's scene drawn
-   by Scene (who is in it walks, runs, hops while the page is read), and Mborevi'i, who is in none of them, beside
-   «Ehendu», telling it. After one of its pages comes a guess, the MEC's «Anticipa posibles informaciones contenidas en
-   un texto… a partir de imágenes»: the scene stays, the question is read, and the child taps one of two pictures
-   («Upéi» waits for it, and asks again when it is tapped before): its words are said, then «¡Ya vamos a ver!». There
-   is no wrong answer, and the choice can be changed; the end card says kindly whether it went as the child thought. A
-   tale's star is kept under «tale» (an engine without tales never opens one here). */
+   A tale (3.º grado's «Mombe'u»; tpCourse.taleOf) is told on this screen too, its title above, each page's scene
+   drawn by Scene (who is in it walks, runs, hops while the page is read), and Mborevi'i, who is in none of them,
+   beside «Ehendu», telling it. After one of its pages comes a guess, the MEC's «Anticipa posibles informaciones
+   contenidas en un texto… a partir de imágenes»: the scene stays, the question is read, and the child taps one of two
+   pictures («Upéi» waits for it, and asks again when it is tapped before): its words are said, then «¡Ya vamos a
+   ver!». There is no wrong answer, and the choice can be changed; the end card says kindly whether it went as the
+   child thought. A tale's star is kept under «tale» (an engine without tales never opens one here). */
 const SCENES = {
 forest: { moon: 0, mw: 0, forest: 1, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 118, top: 168, pose: 'stand', size: 120 } },
 night: { moon: 1, mw: 0, forest: 1, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 40, top: 170, pose: 'walk', size: 120 } },
@@ -252,6 +256,7 @@ this.timers = [];
 this.calm = 0;
 this.turns = 0;
 this.listens = 0;
+this.heardOut = {};
 this.doneRef = (el) => { this.doneEl = el; };
 }
 componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
@@ -277,11 +282,22 @@ autoPlay() {
 const id = this.pageId;
 if (!this.props.act || id === undefined || id === this.spoken) return;
 this.spoken = id;
+this.help(id);
 if (!id || !this.listenNow) return;
 const listen = this.listenNow;
 this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
 if (this.spoken === id && this.pageId === id && this.heardIn !== id && !this.state.finished) listen();
 }), 450));
+}
+/* A child who touches nothing for a while (tpCourse.idle): «Upéi» bounces. At a guess the question is asked again and
+   its speaker bounces, the second time the two pictures too (at once for a question to read). */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+if (this.pageId !== id || this.state.finished) return;
+this.setState({ help: n, helped: id });
+if (this.askAgain) this.askAgain();
+});
 }
 renderVals() {
 const C = window.tpCourse;
@@ -327,6 +343,17 @@ if (auto && played && !page.guess && S && S.ms) this.timers.push(setTimeout(() =
 const listen = () => hear(false);
 this.pageId = id;
 this.listenNow = () => hear(true);
+this.askAgain = asking && !chosen ? listen : null;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
+/* a page read to its end (or for the moment a line with no voice stays marked): readIn, on this visit; heardOut, ever
+   */
+if (id && st.said) this.sounded = id;
+if (id && this.sounded === id && !st.said) { this.readIn = id; this.heardOut[id] = true; }
+/* The first time a story is told «Upéi» waits until its page has been read: a child who taps ahead heard only how the
+   pages begin. A page already read, a story from another night, and a page that cannot play turn at once; back is
+   always free. */
+const waits = !!act && !again && !asking && !finished && !this.heardOut[id] && !!(S && S.has && S.has(key));
 /* a page turn: the reading stops, Mborevi'i turns to face where he goes and walks there (WALK_MS), then stands */
 const turn = (to) => {
 if (to < 0 || to >= n || to === p) return;
@@ -336,6 +363,7 @@ const dx = dest.left - from.left;
 const walks = !tale && (dx !== 0 || dest.top !== from.top) && !this.still();
 const k = ++this.turns;
 this.hush();
+this.sounded = this.readIn = '';
 if (this.state.said && this.state.voiced && S && S.stop) S.stop();
 this.setState({ p: to, said: false, voiced: false, moving: walks, flip: dx < 0 ? true : dx > 0 ? false : this.state.flip, fwd: to > p, nudge: '' });
 if (walks) this.timers.push(setTimeout(() => { if (this.turns === k) this.setState({ moving: false }); }, WALK_MS));
@@ -352,6 +380,7 @@ const quiet = !!app && app.voice === false;
    heard: its speaker is crossed out as with the voice off, and a grown-up reads it. Not a page whose clip is still on
    its way (its grade's sound file on a slow line): that one stays live, and plays when it comes */
 const none = !quiet && n > 0 && !C.voicedKey(key);
+const pageAt = 'Página ' + (page.at + 1) + ' de ' + story.pages.length + '.';
 /* the dot that has just filled: the page just reached going forward */
 const filled = st.fwd ? p : -1;
 /* what the close button does, which the phone's Back does too (a story that is over keeps its star) */
@@ -391,7 +420,7 @@ const on = k === st.guess;
 return {
 pic: o.pic, size: 104, gn: o.gn, es: o.es, aria: o.es + ': ' + o.gn, on: on ? 'true' : 'false',
 bg: on ? '#FFE7A3' : '#FFFFFF', shadow: on ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
-anim: on ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : 'none',
+anim: on ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : !chosen && help > (quiet || none ? 0 : 1) ? nudge(k) : 'none',
 pick: () => { if (calm()) choose(k); }
 };
 }),
@@ -410,23 +439,27 @@ textAnim: 'tp-in-' + (p % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
 /* with the voice off, or on a page with no clip, the speaker is crossed out (the page is read aloud by a grown-up) */
 wave: { arcs: talk || quiet || none ? 0 : 1, bars: talk ? 1 : 0, mute: quiet || none ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: un grande lee ' : 'Ehendu: escuchá ') + (asking ? 'la pregunta' : quiet || none ? 'la página' : 'esta página') + (quiet || none ? ' en voz alta' : ''),
-nudge: !finished && id && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
+nudge: help && !waits && !(asking && !chosen) ? nudge(0) : !finished && id && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 listen,
+earAnim: help ? nudge(0) : 'none',
 /* a tap on the picture is a tap on «Ehendu» */
 tapScene: () => { if (!this.state.finished) listen(); },
 credit: story.credit,
 reading: !finished && !asking,
 turning: !finished,
 finished,
-waits: asking && !chosen ? 'true' : 'false',
-forwardO: asking && !chosen ? 0.5 : 1,
+waits: waits || (asking && !chosen) ? 'true' : 'false',
+forwardO: waits || (asking && !chosen) ? 0.5 : 1,
 last: p === n - 1,
 more: p < n - 1 && !finished,
 opa: p === n - 1 && !finished,
 firstOff: p === 0 ? 'true' : 'false',
 prevO: p === 0 ? 0.4 : 1,
 fresh: !again, again,
-announce: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + (tale ? 'Escuchaste «' + tale.es + '».' : 'Escuchaste el cuento del cielo.') : '',
+announce: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + (tale ? 'Escuchaste «' + tale.es + '».' : 'Escuchaste el cuento del cielo.')
+/* a screen reader: which page it is, then what the page says once it has been read; a guess, and what was chosen */
+: C.told ? C.told(this, asking ? { right: chosen && 'Elegiste: ' + chosen.es + '.' + (g.see ? ' ' + g.see.es : ''), more: g.es }
+: { more: quiet || none ? pageAt + ' ' + page.es : this.readIn === id ? page.es : pageAt }) : '',
 bigStar: C.puffyD(32, 33.5, 28),
 doneRef: this.doneRef,
 prev: () => { if (p > 0 && !this.state.finished && calm()) turn(p - 1); },
@@ -437,6 +470,8 @@ e.preventDefault();
 calm();
 /* a guess waits for its answer: the question again */
 if (asking && !chosen) { listen(); return; }
+/* a page is read to its end: a tap that comes before it has begun begins it at once */
+if (waits) { if (this.heardIn !== id) hear(true); return; }
 if (p < n - 1) { turn(p + 1); return; }
 /* «Opa!»: the end card, with its star */
 if (this.state.said && this.state.voiced && S && S.stop) S.stop();

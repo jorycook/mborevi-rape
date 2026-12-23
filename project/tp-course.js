@@ -460,6 +460,25 @@
      still says it (C.listen). After a wait in vain, the next words do not wait for the same file again. fn checks
      again, when it runs, that its round is still open. */
   var WAIT = 9000, waited = {};
+  /* A tap that no finger, pen or mouse made: the keyboard's, or what a screen reader, a switch or a voice sends. Such
+     a click counts no taps (detail 0) and names no pointer; TalkBack's names a mouse whose button is still down as it
+     clicks, and one through Firefox an unknown source. */
+  C.unpointed = function (e) {
+    if (!e) return false;
+    return (!e.detail && !e.pointerType) || (e.type === 'click' && e.buttons === 1) || (e.mozInputSource === 0 && !!e.isTrusted);
+  };
+  /* When the page was last touched, wherever it was (a page the child comes back to counts as touched), and whether a
+     hand did it (C.shown and C.idle ask) */
+  var touched = 0, hand = true;
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('pointerdown', function () { touched = Date.now(); }, true);
+    document.addEventListener('keydown', function () { touched = Date.now(); }, true);
+    document.addEventListener('click', function (e) { touched = Date.now(); hand = !C.unpointed(e); }, true);
+    document.addEventListener('visibilitychange', function () { touched = Date.now(); });
+  }
+  /* how much longer a word that plays by itself waits after a tap with no pointer behind it: a screen reader is still
+     reading out what the tap did (C.told, a few words), and would cover the word */
+  var READER = 1500;
   C.shown = function (board, fn) {
     var S = window.tpSound, app = board && board.props && board.props.app;
     var g = (app && app.step && app.step.grade) || '';
@@ -476,6 +495,11 @@
       (board.timers = board.timers || []).push(setTimeout(poll, 200));
       return;
     }
+    if (!hand && board.readFor !== fn) {
+      board.readFor = fn;
+      (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) C.shown(board, fn); }, READER));
+      return;
+    }
     if (typeof document === 'undefined' || !document.addEventListener || document.visibilityState !== 'hidden') return fn();
     var back = function () {
       if (document.visibilityState === 'hidden') return;
@@ -484,6 +508,52 @@
       (board.timers = board.timers || []).push(setTimeout(fn, 450));
     };
     document.addEventListener('visibilitychange', back);
+  };
+  /* What a game's status line says: nobody sees it, and a screen reader reads it out each time it changes. The answer
+     (right: Mborevi'i's line in Spanish; his voice says the Guarani); a miss (misses: how many so far; why: what the
+     tap was instead); and, as a question comes, where it is (at, of) and what the eye sees and the ear needs (more: the
+     picture to judge, the word to read, a card's meaning). What his line on the screen says at every question
+     («Escuchá: ¿qué dice…?») is not told each time: it would cover the word. The same words twice running would not be
+     read, so every second miss ends in a space; and what a page holds as it opens is not read either, so the first
+     question's line comes a moment later. */
+  C.told = function (board, o) {
+    if (o.right) return o.right;
+    if (o.misses) return (o.why ? o.why + ' ' : '') + 'Probá otra vez.' + (o.misses % 2 ? '' : '\u00a0');
+    if (!board.props || !board.props.act) return '';
+    if (!board.since) {
+      board.since = Date.now();
+      (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) board.setState({}); }, 400));
+    }
+    if (Date.now() - board.since < 350) return '';
+    return ((o.at ? o.at + 1 + ' de ' + o.of + '. ' : '') + (o.more || '')).trim();
+  };
+  /* Help that comes by itself, in the app only: a child who has touched nothing for IDLE ms on a question (id) gets it
+     again, and what there is to touch bounces (fn(n) does both, the board's own way; n: which time it is); once more
+     after as long again, and no more, so that a phone left on a table falls silent. Any touch anywhere, a clip that
+     plays and a page put aside start the wait anew. None after a tap with no pointer behind it: whoever uses a screen
+     reader or the keyboard may be reading the screen all that while, with no touch to show for it. A board calls this
+     each time it is drawn; a new id starts anew, '' ends it, and its timer is among the board's. */
+  var IDLE = 8000;
+  C.idle = function (board, id, fn) {
+    if (!board.props || !board.props.act || board.idleFor === id) return;
+    board.idleFor = id;
+    if (!id) return;
+    var n = 0, from = Date.now();
+    var later = function (ms) { (board.timers = board.timers || []).push(setTimeout(look, ms)); };
+    var look = function () {
+      if (board.gone || board.idleFor !== id) return;
+      var S = window.tpSound, now = Date.now();
+      /* (a clip still playing, or since when it is over) */
+      if (S && S.at && S.over && S.at() >= 0) from = Math.max(from, now - Math.max(0, S.over()));
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') from = now;
+      var rest = IDLE - (now - Math.max(from, touched));
+      if (rest > 0) { later(Math.max(200, rest)); return; }
+      if (!hand) return;
+      from = now;
+      fn(++n);
+      if (n < 2) later(IDLE);
+    };
+    later(IDLE);
   };
   /* A list heard one after another: a text line by line (the lámina), the rhyme game's cards named, a question and then
      its answer. Each item ({ key, gn }) plays its clip to its end, as the sound's own clock tells it (S.at() while it

@@ -7,6 +7,7 @@
 // Needs a server on 8766 at the repository root: python3 -m http.server 8766 (or BASE=http://127.0.0.1:<port>/)
 // Exits with code 1 when a board throws on this repo's runtime (the report keeps each error).
 const { chromium } = require('playwright');
+const upei = require('./upei.js');
 const fs = require('fs');
 const path = require('path');
 const S = path.resolve(__dirname, '..', '..');
@@ -15,12 +16,12 @@ const only = process.argv.slice(2);
 const OUT = S + '/render/parity/';
 fs.mkdirSync(OUT, { recursive: true });
 /* 2.º grado's unit 6 on the boards that show it: [board, the step asked for (window.__tpSample), what is done there in
-   order]. A name is a screenshot (Board.name); 'next' taps «Upéi»; 'card' taps the text card of the night's first
-   game, after its words; 'answer' answers the round or the question shown (each card in turn, until the next one
-   comes: a board on its own deals the same on both runtimes); 'say' says a line into the microphone (two taps);
-   'hear' plays what is shown by its listen button («Ehendu», «Ehendu raẽ», «Ehendupaite») and waits for «Upéi»: it
-   waits for a line with a clip (a first round's model, every line of a text) to have played, and a board on its own
-   plays nothing by itself */
+   order]. A name is a screenshot (Board.name); 'next' taps «Upéi» (again where the first tap only shows the
+   microphone); 'card' taps on to the text card of the night's first game, after its words; 'answer' answers the round
+   or the question shown (each card in turn, until the next one comes: a board on its own deals the same on both
+   runtimes); 'say' says a line into the microphone (two taps); 'hear' plays what is shown by its listen button
+   («Ehendu», «Ehendu raẽ», «Ehendupaite») and waits for «Upéi»: it waits for a line with a clip (a first round's
+   model, every line of a text) to have played, and a board on its own plays nothing by itself */
 const U6 = [
   ['Pick.dc.html', { id: 'g2u06n1', game: 'rhyme', track: 'L2' }, ['rhyme', 'answer', 'rhyme-2']],
   ['Pick.dc.html', { id: 'g2u06n1', game: 'rhyme', track: 'BI', voice: false }, ['rhyme-off']],
@@ -54,9 +55,9 @@ async function act(p, step, errors) {
   const enabled = (sel) => p.locator(sel.split(', ').map((x) => x + ':not([aria-disabled="true"])').join(', '));
   const tap = async (sel) => { await enabled(sel).first().click({ timeout: 3000 }); await p.waitForTimeout(700); };
   try {
-    if (step === 'next') await tap('a:has-text("Upéi"), button:has-text("Upéi")');
+    if (step === 'next') await upei(p, 700);
     else if (step === 'card') {
-      for (let k = 0; k < 9 && !(await p.locator('button[aria-labelledby]').count()); k++) await tap('button:has-text("Upéi")');
+      for (let k = 0; k < 9 && !(await p.locator('button[aria-labelledby]').count()); k++) await upei(p, 700);
     } else if (step === 'say') { await tap('button[aria-label="Empezar a decirlo"]'); await tap('button[aria-label="Terminé de decirlo"]'); }
     else if (step === 'hear') {
       await tap('button[aria-label^="Ehendu"], button[aria-label^="Escuchar "]');

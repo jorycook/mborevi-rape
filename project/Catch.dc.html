@@ -18,7 +18,7 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
@@ -49,6 +49,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-yes{0%{transform:scale(1)}35%{transform:scale(1.1)}65%{transform:scale(.97)}100%{transform:scale(1)}}
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -127,10 +129,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </div>
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<div role="status" style="flex-grow: 1; min-width: 0; margin-bottom: 14px; display: flex; flex-direction: column">
+<div style="flex-grow: 1; min-width: 0; margin-bottom: 14px; display: flex; flex-direction: column">
 <div style="display: flex; align-items: center; gap: 7px">
 <sc-if value="{{ ear.on }}" hint-placeholder-val="{{ true }}">
-<div aria-hidden="true" style="width: 34px; height: 34px; flex-shrink: 0; box-sizing: border-box; border-radius: 17px; background: #8EC5FF; border: 2.5px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 3px">
+<div aria-hidden="true" style="width: 34px; height: 34px; flex-shrink: 0; box-sizing: border-box; border-radius: 17px; background: #8EC5FF; border: 2.5px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 3px; animation: {{ ear.anim }}">
 <sc-if value="{{ ear.wave }}" hint-placeholder-val="{{ false }}">
 <div style="width: 4px; height: 15px; border-radius: 2px; background: #2A1B3D; transform: scaleY(.7); transform-origin: 50% 100%; animation: tp-wave 520ms ease-in-out infinite"></div>
 <div style="width: 4px; height: 15px; border-radius: 2px; background: #2A1B3D; transform: scaleY(.7); transform-origin: 50% 100%; animation: tp-wave 520ms ease-in-out 130ms infinite"></div>
@@ -296,11 +298,21 @@ return played;
 autoplay() {
 if (!this.props.act || this.state.finished) return;
 const P = this.plan(this.view());
-if (!P.listen || !P.n) return;
+if (!P.n) return;
 const r = this.state.r;
 const id = P.id + ':' + r;
 if (id === this.spoken) return;
 this.spoken = id;
+/* a child who touches nothing for a while (tpCourse.idle) hears the word again and the ear bounces; the second time the
+   stars bounce too, one after another. A word to read only bounces its stars */
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+const st = this.state;
+if (st.r !== r || st.caught || st.finished) return;
+this.setState({ help: n, helped: id });
+if (P.listen) this.listenNow();
+});
+if (!P.listen) return;
 this.later(() => window.tpCourse.shown(this, () => { if (this.state.r === r && !this.state.caught && !this.state.finished && !this.state.wrong.length) this.listenNow(); }), 450);
 }
 /* the right star: it flies into the jar while its word plays; the next round comes when the word has ended */
@@ -359,6 +371,8 @@ const listen = P.listen;
 const again = !!(s && ((app.done || {})[s.id] || {}).catch);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const enter = (r % 2 ? 'tp-in-b' : 'tp-in-a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
+const help = playing && st.helped === P.id + ':' + r ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
 const still = this.still();
 const stars = ZONES[P.many].map((c, z) => {
 const w = R.stars[z] || null;
@@ -384,7 +398,7 @@ hide: w ? 'false' : 'true',
 tab: w ? 0 : -1,
 vis: w ? 'visible' : 'hidden',
 o: bad ? 0.45 : caught && !isT ? 0.6 : 1,
-anim: bad && shook ? (shook % 2 ? 'tp-shake-a' : 'tp-shake-b') + ' 420ms ease-out' : 'none',
+anim: bad && shook ? (shook % 2 ? 'tp-shake-a' : 'tp-shake-b') + ' 420ms ease-out' : !caught && help > (listen && app.voice !== false ? 1 : 0) ? nudge(z) : 'none',
 hint: isT && !caught && st.wrong.length >= 2,
 pick: () => {
 const now = this.state;
@@ -428,7 +442,7 @@ stars,
 starD: C.puffyD(66, 70, 62, 0.7),
 say,
 /* with the voice off, or on a word with no clip at all, the speaker is crossed out (the word shows in his bubble) */
-ear: { on: listen && !caught, wave: playingWord, still: !playingWord, arcs: quiet || none ? 0 : 1, mute: quiet || none ? 1 : 0 },
+ear: { anim: help ? nudge(0) : 'none', on: listen && !caught, wave: playingWord, still: !playingWord, arcs: quiet || none ? 0 : 1, mute: quiet || none ? 1 : 0 },
 canAsk: playing && listen,
 askAria: quiet ? 'Voz apagada: mostrar la palabra escrita' : none ? 'Sin voz todavía. Mostrar la palabra escrita' : 'Ehendu, escuchá otra vez',
 ask: () => { this.askN++; this.listenNow(); },
@@ -451,7 +465,8 @@ jarAnim: st.full || finished ? 'tp-yes 520ms cubic-bezier(.2,.8,.2,1) 250ms' : '
 jarAria: "El frasco de Mborevi'i: " + got + (got === 1 ? ' estrella' : ' estrellas'),
 scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.' : '',
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.'
+: C.told ? C.told(this, { right: caught && say.es, misses: st.wrong.length, at: r, of: n, more: listen ? '' : target.gn }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

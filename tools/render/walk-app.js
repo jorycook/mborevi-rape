@@ -1,5 +1,6 @@
 // Drives the App board like a child would and screenshots the states the standalone boards never show.
 const { chromium } = require('playwright');
+const upei = require('./upei.js');
 const OUT = require('path').resolve(__dirname, '..', '..') + '/render/walk-';
 // It exits with code 1 when the walk stopped (or could not start) or the page threw an error, so that a script or a CI
 // can tell.
@@ -28,7 +29,7 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render/walk-';
     await click('link', /¡Vamos!/);
     await click('link', /^Jaha!/);
     // Meet: next card until the end panel
-    for (let i = 0; i < 12 && !(await visible('link', /Al juego que sigue/)); i++) { await click('button', /Upéi/); }
+    for (let i = 0; i < 12 && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
     await shot('03-meet-done');
     await click('link', /Al juego que sigue/);
     await shot('04-tonight-one-done');
@@ -62,7 +63,7 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render/walk-';
       if (await visible('button', /Empezar a decirlo|Decirlo otra vez/)) await click('button', /Empezar a decirlo/);
       if (await visible('button', /Terminé de decirlo/)) await click('button', /Terminé de decirlo/);
       if (i === 0) await shot('09-say-heard');
-      await click('link', /Upéi/);
+      await upei(p);
     }
     await shot('10-say-done');
     await click('link', /Seguir/);

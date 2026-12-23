@@ -18,7 +18,7 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
@@ -42,6 +42,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
 @keyframes tp-nudge{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -195,7 +197,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ beat.tempoOn }}" hint-placeholder-val="{{ true }}">
 <div role="img" aria-label="{{ beat.tempoAria }}" style="position: relative; margin-top: 16px; display: flex; gap: 6px; flex-shrink: 0">
 <sc-for list="{{ beat.tempo }}" as="tp" hint-placeholder-count="3">
-<div style="flex: 1 1 0; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 4px 6px; border-radius: 14px; background: {{ tp.bg }}; color: {{ tp.ink }}; border: 2px solid {{ tp.edge }}; display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.2">
+<div style="flex: 1 1 0; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 4px 3px; border-radius: 14px; background: {{ tp.bg }}; color: {{ tp.ink }}; border: 2px solid {{ tp.edge }}; display: flex; align-items: center; justify-content: center; gap: 3px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.2">
 <sc-if value="{{ tp.star }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true" style="flex-shrink: 0"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="5" stroke-linejoin="round"/></svg></sc-if>
 <span><span lang="gn">{{ tp.gn }}</span> · {{ tp.es }}</span>
 </div>
@@ -267,12 +269,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    own line; «Ehendu» plays it again, and is there only for a line that has a clip while the voice is on (its place
    stays). While it plays the line is marked, the speaker's bars move and Mborevi'i talks (not over the teacher's or
    the friend's words: then he listens). Once the model of the child's own line has played to its end, the
-   microphone bounces once. «Upéi» never waits for the microphone: it works once the line has played to its end, or
-   at once when there is no clip that can play (the voice off: the line is marked, and the child's own line shows in
-   Mborevi'i's bubble); a line whose clip is still on its way (a slow line) is waited for as the voice waits for it,
-   until it has played or shows written instead, so that «Upéi» never turns off under the child's finger. The microphone is for trying it out loud: one tap, a chime, and Mborevi'i listens, which ends
-   by itself (a tap ends it sooner) with a chime and «Iporãite!», said and written. Nothing is recorded or graded: the
-   canvas grants no microphone and the app trusts the child. After the last line it becomes «Jaha!», with the star.
+   microphone bounces once. «Upéi» works once the line has played to its end, or at once when there is no clip that can
+   play (the voice off: the line is marked, and the child's own line shows in Mborevi'i's bubble); a line whose clip is
+   still on its way (a slow line) is waited for as the voice waits for it, until it has played or shows written
+   instead, so that «Upéi» never turns off under the child's finger. On the child's own line the first tap on «Upéi»,
+   with the microphone not used yet, only makes the microphone bounce, and the next one goes on: nobody has to speak,
+   but nobody goes by without having seen where to. The microphone is for trying it out loud: one tap, a chime, and
+   Mborevi'i listens, which ends by itself (a tap ends it sooner) with a chime and «Iporãite!», said and written.
+   Nothing is recorded or graded: the canvas grants no microphone and the app trusts the child. After the last line it
+   becomes «Jaha!», with the star; the end card says that the child spoke only if the microphone was used.
    A child's line of a poem can hide its last word (a cloze, 2.º grado's poem: the planning guide's «¿cómo termina?»):
    the word shows as its picture beside a blank as wide as the word, and the model does not play as the line comes in.
    The child says the whole line into the microphone («¿Cómo termina? Decilo, y después escuchá.»; with the voice off,
@@ -290,8 +295,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
      grey «Upéi» while nothing plays plays it, and «Ehendu raẽ» bounces). A tap on the microphone starts a run: 3, 2, 1
      counted in the microphone, then the stress groups light one after the other on the beat, yellow while they are
      said, then mint; at its end a chime, «Iporãite!» said and written with the tempo it was said at, and the tempo's
-     star. A tap during a run stops it, with no star; another tap runs it again. A double tap is one tap: a tap that
-     started a run (or a greeting, below) is not undone by another within 400 ms.
+     star, its pill mint then (a yellow star on a yellow pill looked like one still to win). A tap during a run stops
+     it, with no star; another tap runs it again. A double tap is one tap: a tap that started a run (or a greeting,
+     below) is not undone by another within 400 ms.
    - The song ('song'), a chant in turns (no melody yet, and the voice does not sing): the first round, the refrain,
      its model, then the child's run; the second, call and response: one tap, then Mborevi'i's greetings, said at the
      voice's own pace with the beat silent, each answered by the child's refrain on the beat after a short count-in;
@@ -320,6 +326,8 @@ const BEAT = { twister: 1, song: 1 };
 const ROUNDS = 3;
 /* what the tongue twister's runs say once done, by tempo (C.TEXT_UI.tempo: slow, fast, faster) */
 const SAID_AT = ['¡Lo dijiste despacio!', '¡Lo dijiste rápido!', '¡Lo dijiste más rápido!'];
+/* what the end card says of a game gone through without the microphone (the voice on, or off) */
+const LISTENED = ["¡Escuchaste a Mborevi'i! La próxima, decilo vos también.", 'La próxima, decilo vos en voz alta.'];
 /* the end card's note for grown-ups: what the voice does (it says the text once, at its own pace, and does not sing),
    and what they can do at home */
 const NOTE = {
@@ -334,7 +342,7 @@ const IDLE = { phase: 'idle', count: 0, lit: -1, whole: false, playing: -1, talk
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = Object.assign({ i: 0, step: 'ready', said: false, voiced: false, finished: false, ok: '', nudge: '', reveal: '', r: 0, row: -1, stars: {}, praised: '', fwdNudge: '', earNudge: '', status: '' }, IDLE);
+this.state = Object.assign({ i: 0, step: 'ready', said: false, voiced: false, finished: false, ok: '', nudge: '', nth: 0, reveal: '', r: 0, row: -1, stars: {}, praised: '', fwdNudge: '', earNudge: '', status: '' }, IDLE);
 this.timers = [];
 this.mics = 0;
 this.moves = 0;
@@ -373,12 +381,30 @@ autoPlay() {
 const id = this.lineId;
 if (!this.props.act || id === undefined || id === this.spoken) return;
 this.spoken = id;
-if (!id || !this.listenNow) return;
+this.help(id);
+if (!id) return;
 const listen = this.listenNow;
+/* nothing plays by itself where the child begins (a hidden word, a round after the first): the microphone bounces */
+if (!listen) {
+this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => { if (this.spoken === id && this.lineId === id && this.callMic) this.callMic(); }), 1000));
+return;
+}
 this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
 const st = this.state;
 if (this.spoken === id && this.lineId === id && this.heardIn !== id && st.step === 'ready' && st.phase === 'idle' && !st.finished) listen();
 }), 450));
+}
+/* A child who touches nothing for a while (tpCourse.idle), with nothing under way, hears the line or the model again,
+   and what comes next bounces: the microphone, or «Upéi» on another's line and once the child has said theirs. */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+const st = this.state;
+if (this.lineId !== id || st.finished || st.step === 'listening' || st.phase !== 'idle' || this.seq) return;
+this.setState({ help: n, helped: id });
+if (this.listenNow) this.listenNow();
+if (this.callMic) this.callMic();
+});
 }
 view() {
 const C = window.tpCourse;
@@ -634,6 +660,11 @@ const playable = !!(S && S.has && (S.has(key) || (S.coming && S.coming(key))));
 if (cz) return now.reveal === id && (now.ok === id || !playable);
 return now.ok === id || !playable || (mine && now.step === 'heard');
 };
+/* the microphone bounces: it is the child's turn (a and b take turns, so that it bounces at every call) */
+const bounce = () => this.setState({ nudge: id, nth: this.state.nth + 1 });
+this.callMic = mine ? () => { const now = this.state; if (this.lineId === id && now.step === 'ready' && !now.finished) bounce(); } : null;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
 /* the model now: once it has played to its end, «Upéi» works, and on the child's own line the microphone bounces
    once (not when the child has used it meanwhile, nor on the next line) */
 const model = () => {
@@ -644,7 +675,7 @@ const m = this.mics;
 this.timers.push(setTimeout(() => {
 if (this.lineId !== id) return;
 if (this.state.ok !== id) this.setState({ ok: id });
-if (mine && this.mics === m && this.bounced !== id && this.state.step === 'ready' && !this.state.finished) { this.bounced = id; this.setState({ nudge: id }); }
+if (mine && this.mics === m && this.bounced !== id && this.state.step === 'ready' && !this.state.finished) { this.bounced = id; bounce(); }
 }, Math.max(900, S.ms(key) + 300)));
 };
 /* the line, now: by itself once it is in, or on «Ehendu» (which ends the microphone's listening, to hear the model,
@@ -658,7 +689,7 @@ model();
 };
 /* the microphone has ended on a line with its word hidden: a chime, the word written in, then the model (not
    «Iporãite!», which the model would cut short; it is written under the microphone) */
-const reveal = () => { this.setState({ step: 'heard', reveal: id }); this.beep('right'); model(); };
+const reveal = () => { this.usedMic = true; this.setState({ step: 'heard', reveal: id }); this.beep('right'); model(); };
 this.lineId = id;
 /* a line with its word still hidden does not play by itself: the child says it first */
 this.listenNow = shown ? hear : null;
@@ -668,7 +699,7 @@ this.listenNow = shown ? hear : null;
 const tap = () => {
 const now = this.state;
 if (!mine || now.finished || now.i !== i) return;
-if (now.step === 'listening') { this.mics++; if (cz && now.reveal !== id) { reveal(); return; } this.setState({ step: 'heard' }); this.praise(); return; }
+if (now.step === 'listening') { this.mics++; if (cz && now.reveal !== id) { reveal(); return; } this.usedMic = true; this.setState({ step: 'heard' }); this.praise(); return; }
 if (now.said && now.voiced && S && S.stop) S.stop();
 const m = ++this.mics;
 this.beep('pair');
@@ -676,7 +707,7 @@ this.setState({ step: 'listening', said: false, voiced: false, nudge: '' });
 const ms = Math.max(2500, 1.6 * ((S && S.ms && S.ms(key)) || 0));
 this.timers.push(setTimeout(() => {
 const later = this.state;
-if (this.mics === m && later.step === 'listening' && later.i === i && !later.finished) { if (cz && later.reveal !== id) { reveal(); return; } this.setState({ step: 'heard' }); this.praise(); }
+if (this.mics === m && later.step === 'listening' && later.i === i && !later.finished) { if (cz && later.reveal !== id) { reveal(); return; } this.usedMic = true; this.setState({ step: 'heard' }); this.praise(); }
 }, ms));
 };
 /* the next line: a moment passes before «Upéi» answers again, so that a double tap never skips a line (with the voice
@@ -701,6 +732,8 @@ const mic = step === 'listening'
 ? { gn: 'Iporãite!', es: '¡Muy bien! Podés decirlo otra vez o seguir.', bg: '#B8F0E0', live: false, aria: 'Decirlo otra vez' }
 : { gn: 'Ere!', es: shown ? 'Tocá el micrófono y decilo en voz alta. Nadie te graba.' : ask, bg: '#FFD34E', live: false, aria: 'Empezar a decirlo' };
 const go = finished || can();
+/* the end card says what the child did: practised aloud, if the microphone was used at all */
+const endText = this.usedMic ? '¡Practicaste en voz alta con Mborevi\'i!' : LISTENED[app.voice === false ? 1 : 0];
 /* «Ehendu» is there only for a line that can play: it has a clip and the voice is on (its place stays) */
 const canHear = !!it.gn && C.voiced({ gn: it.gn }) && app.voice !== false;
 /* a line playing: it is marked, the speaker's bars move (still under reduced motion), and Mborevi'i talks, but not
@@ -729,16 +762,28 @@ playing: !finished, finished,
 sayCard: !finished,
 fwdOff: go ? 'false' : 'true',
 fwdO: go ? 1 : 0.4,
-fwdAnim: 'none',
+fwdAnim: help && go && (!mine || step === 'heard') ? nudge(0) : 'none',
 forward: (e) => {
 if (this.settling) { e.preventDefault(); return; }
-if (!(this.state.finished || n === 0)) { e.preventDefault(); if (can()) next(); return; }
+if (!(this.state.finished || n === 0)) {
+e.preventDefault();
+const now = this.state;
+/* The child's own line, the microphone not used yet: the first tap on «Upéi» shows it, bouncing, and the next goes on
+   (a shy child, a noisy room). A hidden word asks for it at every tap; a line that has not begun begins at once. */
+if (can()) { if (mine && now.step === 'ready' && this.pointed !== id) { this.pointed = id; bounce(); } else next(); }
+else if (mine && now.step === 'ready' && cz && now.reveal !== id) { this.pointed = id; bounce(); }
+else if (shown && this.heardIn !== id) hear();
+return;
+}
 if (act) { e.preventDefault(); act.finish('say'); }
 },
 done: (e) => { if (act) { e.preventDefault(); act.finish('say'); } },
 fresh: !again,
-endLine: '¡Practicaste en voz alta con Mborevi\'i!',
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Practicaste en voz alta con Mborevi\'i!' : '',
+endLine: endText,
+/* a screen reader: whose line it is and what it means, then the praise once the child has said theirs (a hidden word
+   is told by itself: reveal, below) */
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + endText
+: C.told ? C.told(this, { right: step === 'heard' && !cz && mic.es, at: i, of: n, more: (by ? WHO[by].label : 'Tu parte:') + ' ' + it.es }) : '',
 item: Object.assign({}, it, {
 size: len > 18 ? '24px' : len > 10 ? '30px' : '38px',
 mine, byOther: !mine, byMborevi: his,
@@ -766,7 +811,7 @@ pic: cz.pic, bg: shown ? '#B8F0E0' : 'transparent', vis: shown ? 'visible' : 'hi
 /* the line written in is said to a screen reader (in Guarani) when its clip plays; without one, his bubble says it */
 reveal: { sr: cz && shown && st.voiced ? it.gn : '' },
 lay: { drop: his ? 1 : 0, rest: his ? 0 : 1, below: his ? '46px' : '0px' },
-mic: Object.assign(mic, { tap, anim: mine && step === 'ready' && !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none' }),
+mic: Object.assign(mic, { tap, anim: mine && step === 'ready' && !finished && st.nudge === id ? 'tp-nudge-' + (st.nth % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' : 'none' }),
 ear: { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1 },
 wave: { arcs: sounding ? 0 : 1, bars: sounding ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listen: hear, next,
@@ -845,11 +890,17 @@ onEnd: () => {
 if (this.lineId !== rid) return;
 const first = this.bounced !== rid;
 this.bounced = rid;
-this.setState({ playing: -1, talk: false, ok: rid, row: -1, nudge: first ? rid : this.state.nudge });
+this.setState({ playing: -1, talk: false, ok: rid, row: -1, nudge: first ? rid : this.state.nudge, nth: this.state.nth + (first ? 1 : 0) });
 }
 });
 };
 this.lineId = rid;
+/* the microphone bounces: a round after the first begins with it, and a tap on «Upéi» before it was used shows it */
+const bounce = () => this.setState({ nudge: rid, nth: this.state.nth + 1 });
+this.callMic = () => { const now = this.state; if (this.lineId === rid && now.phase === 'idle' && now.praised !== rid && !now.finished) bounce(); };
+const id = rid;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
 this.listenNow = r === 0 && !finished && modelRows.some(playable) ? playModel : null;
 /* what the child does in this round, under the microphone (the grown-ups' clause follows it there, below), and what a
    screen reader is told as the child's next greeting waits for a tap */
@@ -955,7 +1006,9 @@ const hint = call + clause;
 /* during his turn: listen to him (in the third round, the child's turn comes next), with the grown-ups' clause */
 const hisHint = (swap ? "Escuchá a Mborevi'i; después te toca a vos." : "Escuchá a Mborevi'i.") + clause;
 const allTempos = tempos.every((t, k) => st.stars[k]);
-const endText = song ? "¡Hiciste la canción con Mborevi'i, por turnos!" : allTempos ? '¡Dijiste el trabalenguas despacio, rápido y más rápido!' : "¡Practicaste el trabalenguas con Mborevi'i!";
+/* the end card says what the child did: the whole of it, some of it, or none */
+const done = [0, 1, 2].filter((k) => st.stars[k]).length;
+const endText = !done ? LISTENED[quiet ? 1 : 0] : song ? (done === ROUNDS ? "¡Hiciste la canción con Mborevi'i, por turnos!" : "¡Practicaste la canción con Mborevi'i!") : allTempos ? '¡Dijiste el trabalenguas despacio, rápido y más rápido!' : "¡Practicaste el trabalenguas con Mborevi'i!";
 const sounding = st.playing >= 0 && st.talk && !finished;
 const bar = (ms) => (sounding ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 const ear = { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1 };
@@ -988,13 +1041,14 @@ earOff: earRest ? 'true' : 'false',
 earO: earRest ? 0.4 : 1,
 earAnim: st.earNudge === rid ? 'tp-nudge 1.6s ease-in-out' : 'none',
 tempoOn: !song,
-/* the tempo row is a picture, not buttons: the tempo in play a yellow pill, the others plain text (a star once done) */
-tempo: song ? [] : tempos.map((t, k) => ({ gn: t.gn, es: t.es, star: !!st.stars[k], bg: k === r ? '#FFD34E' : 'transparent', ink: k === r ? '#2A1B3D' : st.stars[k] ? '#FFF7EC' : '#CFC6FF', edge: k === r ? '#3B2418' : 'transparent' })),
+/* the tempo row is a picture, not buttons: the tempo in play a yellow pill (mint once its star
+   is won), the others plain text (a star once done) */
+tempo: song ? [] : tempos.map((t, k) => ({ gn: t.gn, es: t.es, star: !!st.stars[k], bg: k !== r ? 'transparent' : st.stars[k] ? '#B8F0E0' : '#FFD34E', ink: k === r ? '#2A1B3D' : st.stars[k] ? '#FFF7EC' : '#CFC6FF', edge: k === r ? '#3B2418' : 'transparent' })),
 tempoAria: song ? '' : 'Velocidad: ' + tempos[r].es.toLowerCase() + ', ' + (r + 1) + ' de ' + tempos.length,
 micTop: song ? '22px' : '14px',
 /* the microphone bounces once the model has played to its end, as in the say game, and as the child's next greeting
    waits for a tap */
-micAnim: (ph === 'idle' && !praised && st.nudge === rid) || waiting ? 'tp-nudge 1.6s ease-in-out' : 'none',
+micAnim: ph === 'idle' && !praised && st.nudge === rid ? 'tp-nudge-' + (st.nth % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' : waiting ? 'tp-nudge 1.6s ease-in-out' : 'none',
 micOff: his ? 'true' : 'false',
 micO: his ? 0.4 : 1,
 live: running || ph === 'mine',
@@ -1011,12 +1065,14 @@ face: C.pic('mborevi'),
 you: C.TEXT_UI.you.gn,
 fwdOff: go ? 'false' : 'true',
 fwdO: go ? 1 : 0.4,
-fwdAnim: !finished && ph === 'idle' && st.fwdNudge === rid ? 'tp-nudge 1.6s ease-in-out' : 'none',
+fwdAnim: help && praised ? nudge(0) : !finished && ph === 'idle' && st.fwdNudge === rid ? 'tp-nudge 1.6s ease-in-out' : 'none',
 forward: (e) => {
 if (this.settling) { e.preventDefault(); return; }
 if (!this.state.finished) {
 e.preventDefault();
-if (can()) next();
+const now = this.state;
+/* as in the say game: with the microphone not used yet in this round, the first tap shows it and the next goes on */
+if (can()) { if (now.phase === 'idle' && !now.stars[r] && this.pointed !== rid) { this.pointed = rid; bounce(); } else next(); }
 /* a tap on a grey «Upéi» (the first round's model not heard to its end yet) while nothing plays and no run is under
    way: the model plays, and «Ehendu raẽ», which plays it, bounces; while it plays, the tap waits as before */
 else if (!this.seq && this.state.phase === 'idle') { playModel(); this.setState({ earNudge: rid }); }

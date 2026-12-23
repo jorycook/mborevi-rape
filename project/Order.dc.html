@@ -19,7 +19,7 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
@@ -44,6 +44,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
 @keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -175,7 +177,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="96" hint-size="96px,78px"></dc-import>
 </div>
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<div role="status" style="flex-grow: 1; min-width: 0; margin-bottom: 8px; display: flex; flex-direction: column">
+<div style="flex-grow: 1; min-width: 0; margin-bottom: 8px; display: flex; flex-direction: column">
 <sc-if value="{{ line.said }}" hint-placeholder-val="{{ true }}">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; color: {{ line.ink }}">{{ line.gn }}</div>
 <div style="font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.3">{{ line.es }}</div>
@@ -278,13 +280,26 @@ this.doneRef = (el) => { this.doneEl = el; };
 }
 componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
-componentDidMount() { this.onBack(); this.ask(); }
+componentDidMount() { this.onBack(); this.ask(); this.help(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
 componentDidUpdate() {
 const f = !!this.state.finished;
 if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
+this.help();
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears his question again, and the cards still on the table
+   bounce, one after another. */
+help() {
+const C = window.tpCourse;
+const id = this.turnId;
+if (C.idle) C.idle(this, id, (n) => {
+const st = this.state;
+if (this.turnId !== id || st.done || st.finished) return;
+this.setState({ help: n, helped: id });
+this.question();
+});
 }
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
 beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
@@ -296,13 +311,17 @@ const C = window.tpCourse;
 this.timers.push(setTimeout(() => C.shown(this, () => {
 if (this.asked || this.state.finished) return;
 this.asked = true;
+this.question();
+}), 450));
+}
+question() {
+const C = window.tpCourse;
 const S = window.tpSound;
 const line = this.steps() ? C.VOICE.steps : C.VOICE.first;
 if (!C.say(line)) return;
 const ms = S && S.ms ? S.ms('u:' + C.fold(line)) : 0;
 this.setState({ intro: true });
 this.timers.push(setTimeout(() => this.setState({ intro: false }), Math.max(900, ms + 300)));
-}), 450));
 }
 /* the recipe's steps, rather than the story's pages (an older engine, which a phone's copy of the site can run beside
    this board, has none: the story then, as this board always played) */
@@ -424,6 +443,11 @@ y: top + Math.floor(k / 2) * (block + ROW_GAP)
 const slotX = (j) => j * (slotW + sg);
 const placed = st.placed;
 const want = list[placed.length];
+/* where the game is, for the help that comes by itself: the round, the cards in their places and the misses since */
+const id = finished || st.done ? '' : (s ? s.id : '') + ':' + r + ':' + placed.length + ':' + st.miss;
+this.turnId = id;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
 const hint = st.miss >= 2 && !st.done && !finished;
 /* a page now: on its speaker, or once its card is in its place (his question, if it is still being asked, stops) */
 const hear = (p) => { this.asked = true; this.setState({ on: p, intro: false }); return C.listen(this, keyOf(p)); };
@@ -451,7 +475,9 @@ const playing = st.said && st.on === p && !finished;
 const can = hearable(p) && !isIn;
 const wave = playing && st.voiced;
 const bar = (ms) => (wave ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
-const anim = shook ? 'tp-shake-' + (shook % 2 ? 'a' : 'b') + ' 420ms ease-out' : deal + k * 70 + 'ms backwards';
+/* (the bounce of the help comes after the motion the card has: taken away again, it leaves that one alone, which so
+   does not start anew) */
+const anim = (shook ? 'tp-shake-' + (shook % 2 ? 'a' : 'b') + ' 420ms ease-out' : deal + k * 70 + 'ms backwards') + (help && !isIn ? ', ' + nudge(k) : '');
 return {
 x: px(at.x), y: px(at.y),
 /* in its slot the card is the same card, drawn smaller: it flies there (at once with reduced motion) */
@@ -537,9 +563,10 @@ bg: nextSlot ? 'rgba(255, 211, 78, 0.12)' : 'rgba(255, 247, 236, 0.06)'
 const badges = placed.map((k, j) => ({ x: px(slotX(j) - 8), n: String(j + 1) }));
 /* what Mborevi'i says: a page while it is heard (written, while its clip is on its way); the round put together;
    «Eha'ã jey» after a miss; «Iporãite!» for a page with no clip; else his question, with the instruction under it */
+const doneEs = P.recipe ? '¡Muy bien! Así se hace.' : '¡Muy bien! Así va el cuento.';
 const heard = st.said && st.on >= 0 && pages[st.on] && !finished ? pages[st.on] : null;
 const line = heard ? { page: true, said: false, ask: false, gn: C.norm(heard.gn), es: heard.es, ink: '#FFF7EC' }
-: st.done ? { page: false, said: true, ask: false, gn: 'Iporãite!', es: P.recipe ? '¡Muy bien! Así se hace.' : '¡Muy bien! Así va el cuento.', ink: '#B8F0E0' }
+: st.done ? { page: false, said: true, ask: false, gn: 'Iporãite!', es: doneEs, ink: '#B8F0E0' }
 : st.miss ? { page: false, said: true, ask: true, gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
 : st.yay ? { page: false, said: true, ask: true, gn: 'Iporãite!', es: '¡Muy bien!', ink: '#B8F0E0' }
 : { page: false, said: true, ask: true, gn: P.recipe ? C.VOICE.steps : C.VOICE.first, es: G.es, ink: '#FFF7EC' };
@@ -567,7 +594,8 @@ pose: finished || st.done ? 'happy' : st.oops ? 'oops' : heard ? 'listen' : st.y
 talk: !!st.intro && !finished,
 doneLine,
 fresh: !again,
-announce: finished && R ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine : '',
+announce: finished && R ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine
+: C.told ? C.told(this, { right: st.done && doneEs, misses: st.miss, at: placed.length ? 0 : r, of: R, more: placed.length ? '¡Muy bien! ' + placed.length + ' de ' + n + ' en su lugar.' : '' }) : st.done || st.miss ? line.es : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

@@ -70,9 +70,9 @@ function playGame(scr) {
   let r = render(scr);
   for (let guard = 0; guard < 80; guard++) {
     r.v = r.c.renderVals();
-    /* the story: page by page; its end card (finished) when it has one, else its last page */
-    if (scr === 'Story') { if (r.v.finished || (r.v.last && !('finished' in r.v))) break; tick(); r.v.forward(E); flush(); continue; }
     if (r.v.finished) break;
+    /* the story: page by page, to its end card; a tale asks what will happen, and waits for a picture */
+    if (scr === 'Story') { tick(); if (r.v.guessing && !r.v.guessed) r.v.guesses[0].pick(); else r.v.forward(E); flush(); continue; }
     if (scr === 'Meet') { tick(); r.v.next(); }
     else if (scr === 'Pick' || scr === 'Check') { r.v.options.forEach((o) => o.pick()); flush(); }
     else if (scr === 'Pairs') { const n = r.v.cards.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { r.v = r.c.renderVals(); r.v.cards[a].flip(); r.v = r.c.renderVals(); r.v.cards[b].flip(); flush(); } }
@@ -99,9 +99,13 @@ function playGame(scr) {
     else if (scr === 'Order') { (r.v.cards || []).forEach((o) => o.pick()); flush(); }
     /* the house: every thing of its rooms tapped (the one the instruction names obeys, the others say no) */
     else if (scr === 'House') { (r.v.rooms || []).forEach((m) => { m.lamp.pick(); m.tv.pick(); }); flush(); }
+    /* the tales' map: every answer of the question tapped (a miss sends to the page that tells it) */
+    else if (scr === 'Map') { (r.v.options || []).forEach((o) => { tick(); o.pick(); }); flush(); }
+    /* the story to make: a card for each of its four choices, then each page told, by Mborevi'i and by the child */
+    else if (scr === 'Make') { tick(); if (r.v.making) r.v.options[0].pick(); else r.v.forward(E); flush(); }
   }
   r.v = r.c.renderVals();
-  if (scr !== 'Story' && !r.v.finished) problems.push('did not finish ' + scr + ' at ' + app.state.cur);
+  if (!r.v.finished) problems.push('did not finish ' + scr + ' at ' + app.state.cur);
   if (r.c.componentDidUpdate) r.c.componentDidUpdate();
   return r;
 }

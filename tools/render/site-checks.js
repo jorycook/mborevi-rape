@@ -16,6 +16,7 @@
 // ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
 // commands at once: about twenty minutes in one.
 const { chromium } = require('playwright');
+const upei = require('./upei.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -91,7 +92,7 @@ async function playBigStar(p) {
 /* tonight's first game (Meet), played to its end screen */
 async function playMeet(p) {
   await clickName(p, 'link', /^Jaha!/);
-  for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await clickName(p, 'button', /Upéi/);
+  for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await upei(p);
 }
 /* the grown-ups' icon on the path opens their screen only after a press-and-hold: its ring fills, and letting go once
    it is full opens it (ms: how long it is held; handle: the «Voz apagada» chip, the gate's other handle, instead) */
@@ -248,14 +249,14 @@ async function pagesLike() {
     await toPath(p);
     await clickName(p, 'link', /¡Vamos!/);           // the path's card: tonight's games
     await clickName(p, 'link', /^Jaha!/);            // the first game
-    for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await clickName(p, 'button', /Upéi/);
+    for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await upei(p);
     await clickName(p, 'link', /Al juego que sigue/);
     const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mborevi-rape') || 'null'));
     check('progress is written on the device, under the lesson\'s name', kept && kept.v === 2 && kept.grade === 'g1' && kept.track && keptGames(kept).length === 1 && kept.done.g1 && kept.done.g1['Maitei / Maitei'], JSON.stringify(kept).slice(0, 140));
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const t = await screenText(p);
     check('opened again, the child is on the path of 1.º grado', /^1\.º grado/.test(t), t);
-    const main = await p.evaluate(() => { const m = document.querySelectorAll('main, [role="main"]'); return { n: m.length, holds: !!m[0] && [...document.querySelectorAll('h1, button, a[href]')].every((x) => m[0].contains(x)) }; });
+    const main = await p.evaluate(() => { const m = document.querySelectorAll('main, [role="main"]'); return { n: m.length, holds: !!m[0] && [...document.querySelectorAll('h1, button, a[href]')].filter((x) => x.getClientRects().length).every((x) => m[0].contains(x)) }; });
     check('the screen is the page\'s main area, which a screen reader can go to', main.n === 1 && main.holds, JSON.stringify(main));
     await clickName(p, 'link', /¡Vamos!/);
     const done = await p.getByRole('link', { name: /hecho|listo|✓|Ya jugaste/i }).count();
@@ -2374,9 +2375,9 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 51. the space bar presses the app's links, drawn as keys, as it does the buttons beside them: once however long it is
-  //     held, the page not scrolling by a screen; let go on another link it presses neither; the grown-ups' gate, held
-  //     with it, opens as it does with Enter
+  // 51. the space bar presses the app's links, drawn as keys, as it does the buttons beside them: once however long
+  //     it is held, the page not scrolling by a screen; let go on another link it presses neither; the grown-ups'
+  //     gate, held with it, opens as it does with Enter
   if (want(51)) {
     const ctx = await b.newContext({ viewport: { width: 1366, height: 460 } }); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
@@ -2404,9 +2405,10 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 52. the browser's zoom in force as the page opens (kept for the site from an earlier visit) enlarges the app too: at
-  //     150 % it is one and a half times as wide as the window's pixels alone would have it. Not a panel or tabs beside
-  //     the page (they narrow it, and the pixel ratio stays the screen's), nor a phone, whose outer size says other things
+  // 52. the browser's zoom in force as the page opens (kept for the site from an earlier visit) enlarges the app too:
+  //     at 150 % it is one and a half times as wide as the window's pixels alone would have it. Not a panel or tabs
+  //     beside the page (they narrow it, and the pixel ratio stays the screen's), nor a phone, whose outer size says
+  //     other things
   if (want(52)) {
     const open = async (view, inner, outer, ratio) => {
       const ctx = await b.newContext(view); const p = await ctx.newPage();
@@ -2450,9 +2452,9 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 54. the three screens a grown-up reads before the first night (grade, language at home, the grade's sky): on a small
-  //     phone their text is 12 px or more (it was 8 to 10), in a list that scrolls to its last line, with the yellow key
-  //     in the window; on a phone as tall as the drawing nothing scrolls, in any grade
+  // 54. the three screens a grown-up reads before the first night (grade, language at home, the grade's sky): on a
+  //     small phone their text is 12 px or more (it was 8 to 10), in a list that scrolls to its last line, with the
+  //     yellow key in the window; on a phone as tall as the drawing nothing scrolls, in any grade
   if (want(54)) {
     const NODE = APPSTATE.replace('return s.state;', 'return s;');
     const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();

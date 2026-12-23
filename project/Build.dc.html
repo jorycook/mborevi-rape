@@ -18,7 +18,7 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
@@ -46,6 +46,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 @keyframes tp-glow{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -84,7 +86,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ word.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ word.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 <div style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ word.es }}</div>
-<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" aria-hidden="{{ earHidden }}" tabindex="{{ earTab }}" style="visibility: {{ earVis }}; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; flex-shrink: 0">
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" aria-hidden="{{ earHidden }}" tabindex="{{ earTab }}" style="visibility: {{ earVis }}; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; flex-shrink: 0; animation: {{ earAnim }}">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">Ehendu</span>
 <span style="font-size: 13px; font-weight: 800; color: #2A1B3D">Escuchá</span>
@@ -141,7 +143,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="104" hint-size="104px,84px"></dc-import>
 </div>
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<div role="status" style="flex-grow: 1; margin-bottom: 14px; display: flex; flex-direction: column">
+<div style="flex-grow: 1; margin-bottom: 14px; display: flex; flex-direction: column">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1">{{ say.gn }}</div>
 <div style="font-size: 14px; font-weight: 700; color: #CFC6FF">{{ say.es }}</div>
 </div>
@@ -206,12 +208,24 @@ autoPlay() {
 const id = this.roundId;
 if (!this.props.act || id === undefined || id === this.spoken) return;
 this.spoken = id;
+this.help(id);
 if (!id || !this.listenNow) return;
 const listen = this.listenNow;
 this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
 const st = this.state;
 if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.done && !st.finished && st.bad === null) listen();
 }), 450));
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears the word again and «Ehendu» bounces; the second time
+   the keys not used yet bounce too, one after another (at once for a word with no voice). */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+const st = this.state;
+if (this.roundId !== id || st.done || st.finished) return;
+this.setState({ help: n, helped: id });
+if (this.listenNow) this.listenNow();
+});
 }
 /* the words of this play: three of the night's words of two syllables or more, chosen anew at every play; or three of
    its sentences, the shortest first (parts: what goes in the boxes, a word's syllables or a sentence's words) */
@@ -289,6 +303,8 @@ const canHear = !!w.gn && C.voiced(w) && app.voice !== false;
 const listen = () => { this.heardIn = id; if (canHear) C.listen(this, key); };
 this.roundId = id;
 this.listenNow = listen;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
 /* after two misses on this box, one key not used yet with the syllable that goes there rings */
 const hintAt = !st.done && !finished && st.boxMiss >= 2 ? pool.findIndex((k, j) => k.t === low(w.parts[got.length]) && st.used.indexOf(j) < 0) : -1;
 const keys = pool.map((k, j) => {
@@ -304,7 +320,7 @@ hint: j === hintAt,
 tf: used ? 'scale(.86)' : 'none',
 opacity: used ? 0.25 : 1,
 /* a and b take turns, so that a second wrong tap shakes again */
-anim: bad ? 'tp-shake-' + (st.miss % 2 ? 'a' : 'b') + ' 420ms ease-out' : 'none',
+anim: bad ? 'tp-shake-' + (st.miss % 2 ? 'a' : 'b') + ' 420ms ease-out' : !used && !st.done && help > (canHear ? 1 : 0) ? nudge(j) : 'none',
 /* a tap reads the round as it is when it comes: one after the word is built, or on a key used, does nothing; nor
    does a second tap on a key that has just missed, with no other tap between (a double tap is one miss, so that one
    slip of the finger does not ring the key that goes there) */
@@ -361,6 +377,8 @@ const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
 /* the dot that has just filled */
 const filled = finished ? n - 1 : r - 1;
 const built = 'Armaste ' + n + (sentence ? (n === 1 ? ' oración' : ' oraciones') : n === 1 ? ' palabra' : ' palabras') + ' en guaraní.';
+const say = st.done ? { gn: sentence ? C.VOICE.good : bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: sentence ? 'Probá otra vez: esa palabra no va ahí.' : 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' };
+const left = w.parts.length - got.length;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.done && r + 1 >= n)) act.finish(mode); else act.go('Tonight'); };
@@ -378,6 +396,7 @@ dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF
 dotsAria: (sentence ? 'Oración ' : 'Palabra ') + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 word: w, slots, keys,
+earAnim: help ? nudge(0) : 'none',
 /* each word's picture comes in (a and b take turns, so that it does again at the next word) */
 picAnim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
 listen,
@@ -390,11 +409,13 @@ talk,
 bubble: { on: !!(st.said && !st.voiced && st.done && !finished), text: w.gn },
 earVis: canHear ? 'visible' : 'hidden', earHidden: canHear ? 'false' : 'true', earTab: canHear ? 0 : -1,
 slotsAria: (got.length ? 'Armaste: ' + got.join(' ').replace(/[.]$/, '') + '. ' : '') + (w.parts.length - got.length ? 'Cajas vacías: ' + (w.parts.length - got.length) + ' de ' + w.parts.length : sentence ? 'Oración completa' : 'Palabra completa'),
-say: st.done ? { gn: sentence ? C.VOICE.good : bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: sentence ? 'Probá otra vez: esa palabra no va ahí.' : 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' },
+say,
 pose: finished || st.done ? 'happy' : st.bad != null ? 'oops' : st.said ? 'listen' : 'stand',
 builtLine: built,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + built : '',
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + built
+: C.told ? C.told(this, { right: st.done && say.es, misses: st.boxMiss && st.miss, why: sentence ? 'Esa palabra no va ahí.' : 'Esa sílaba no va ahí.', at: got.length ? 0 : r, of: n,
+more: got.length ? 'Armaste: ' + got.join(' ') + '. Falta' + (left > 1 ? 'n ' : ' ') + left + '.' : w.es }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

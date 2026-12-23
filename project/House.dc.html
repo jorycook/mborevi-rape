@@ -18,7 +18,7 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
@@ -46,6 +46,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-glow{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -80,11 +82,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 14px; box-sizing: border-box; height: 108px; padding: 0 14px 0 12px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <div style="position: relative; width: 76px; height: 76px; flex-shrink: 0">
 <sc-if value="{{ wave.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -7px; border-radius: 45px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
-<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="position: relative; width: 76px; height: 76px; padding: 0; border-radius: 38px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center">
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="position: relative; width: 76px; height: 76px; padding: 0; border-radius: 38px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; animation: {{ earAnim }}">
 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 </button>
 </div>
-<div role="status" style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ order.size }}; line-height: 1.2">{{ order.gn }}</div>
 <div style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #5C4E86">{{ order.es }}</div>
 </div>
@@ -159,7 +161,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="96" hint-size="96px,78px"></dc-import>
 </div>
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<div role="status" style="flex-grow: 1; min-width: 0; margin-bottom: 10px; display: flex; flex-direction: column">
+<div style="flex-grow: 1; min-width: 0; margin-bottom: 10px; display: flex; flex-direction: column">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; color: {{ say.ink }}">{{ say.gn }}</div>
 <div style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #CFC6FF">{{ say.es }}</div>
 </div>
@@ -233,12 +235,24 @@ autoPlay() {
 const id = this.askId;
 if (!this.props.act || id === undefined || id === this.spoken) return;
 this.spoken = id;
+this.help(id);
 if (!id || !this.askHeard || !this.listenNow) return;
 const listen = this.listenNow;
 this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
 const st = this.state;
 if (this.spoken === id && this.askId === id && this.heardIn !== id && !st.right && !st.wrong.length && !st.finished) listen();
 }), 450));
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears the instruction again and its speaker bounces; the
+   second time what can be touched in the rooms bounces too (at once for one that is read). */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+const st = this.state;
+if (this.askId !== id || st.right || st.finished) return;
+this.setState({ help: n, helped: id });
+if (this.askHeard && this.listenNow) this.listenNow();
+});
 }
 view() {
 const C = window.tpCourse;
@@ -297,6 +311,8 @@ this.askId = id;
 this.askHeard = !read;
 this.listenNow = listen;
 const wrong = st.wrong;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
 const open = !finished && !st.right;
 const hint = wrong.length >= 2 && open;
 const isRight = (room, thing) => thing === ask.thing && room === ask.room;
@@ -342,7 +358,8 @@ const rooms = [0, 1].map((k) => {
 const lamp = !!lit[k].tesape, tv = !!lit[k]["ta'ãngambyry"];
 const say = (thing) => { const T = THINGS[thing]; return (thing === 'tesape' ? 'Luz ' : 'Televisor ') + SIDE[k] + ', ' + (lit[k][thing] ? T.lit : T.dark); };
 const move = (thing) => (st.right && isRight(k, thing) ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)'
-: st.oops && last === k + thing ? 'tp-shake-' + (this.misses % 2 ? 'a' : 'b') + ' 420ms ease-out' : 'none');
+: st.oops && last === k + thing ? 'tp-shake-' + (this.misses % 2 ? 'a' : 'b') + ' 420ms ease-out'
+: open && help > (read ? 0 : 1) ? nudge(k * 2 + (thing === 'tesape' ? 0 : 1)) : 'none');
 const thingOf = (thing) => ({ pick: pick(k, thing), aria: say(thing), off: open ? 'false' : 'true', hint: hint && isRight(k, thing), anim: move(thing) });
 return {
 x: ROOM_X[k] + 'px',
@@ -393,6 +410,7 @@ order: show ? { gn: stop(w.gn), es: st.right ? stop(w.es) : read ? 'Leé y hacé
 : { gn: 'Ehendu', es: 'Escuchá y hacé lo que dice.', size: '23px' },
 home: { roof: ROOFS[ask.h % ROOFS.length], anim: 'tp-slide-' + (ask.h % 2 ? 'b' : 'a') + ' 420ms cubic-bezier(.2,.8,.2,1)' },
 rooms,
+earAnim: help ? nudge(0) : 'none',
 say: st.right ? { gn: C.VOICE.good, es: '¡Muy bien!', ink: '#B8F0E0' }
 : wrong.length ? { gn: C.VOICE.again, es: st.why + ' Probá otra vez.', ink: '#FFB98A' }
 : { gn: G.gn, es: '¿Qué hay que hacer en la casa?', ink: '#FFF7EC' },
@@ -400,7 +418,8 @@ pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.sai
 talk,
 doneLine,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine : '',
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine
+: C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + stop(w.es), misses: wrong.length, why: st.why, at: q, of: n, more: read || (st.said && !st.voiced) ? w.gn : '' }) : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

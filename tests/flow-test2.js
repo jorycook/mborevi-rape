@@ -270,8 +270,9 @@ play('BI', 'g2', 'g2u06c', null);
      («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º grado.»), and the sky picks 1.º grado;
    - 3.º grado's written nights played while the rest of it is being written («Noches en preparación»): its big button
      goes to a grade with nights to play, else to its own to play again;
-   - every written night played: the path's big button opens the sky on the grade's sheet of units («Jaha!» · «Jugar
-     otra vez»), to play one again, never on the sky's pick alone, which stays on the grade in play;
+   - every written night played: the path's big button opens the sky on a sheet of units («Jaha!» · «Jugar otra vez»),
+     to play one again: the child's own grade's, whichever the path is on, never the sky's pick alone, which stays on
+     the grade in play;
    - a grade played through whose next grade has nights to play: the path opens the sky, and the sky picks that grade;
    - a 2.º grado child playing 1.º grado while 2.º grado has nights to play (its unit 6, new): the path says «¡Hay noches
      nuevas en 2.º grado!» with a second button, «Jaha!» · «Ir a 2.º grado», and the sky picks 2.º grado; not for a
@@ -315,11 +316,11 @@ play('BI', 'g2', 'g2u06c', null);
     { btn: 'Jaha! · Ir a 2.º grado', sub: 'Mientras tanto, jugá en 2.º grado.', big: 'grade g2', home: '', sky: 'Jaha! Ir al camino de 2.º grado' });
   const WRITTEN = [['g2', ALL('g2')], ['g1', ALL('g1')], ['pre', ALL('pre')], ['g3', DONE3]];
   look('3.º grado, every written night played', played(WRITTEN, { grade: 'g3', home: 'g3' }),
-    { btn: 'Jaha! · Jugar otra vez', sub: 'Ya jugaste todo lo que está escrito. Mientras tanto, jugá otra vez las noches de 3.º grado.', big: 'view 1', home: '', sky: 'Jaha! Ir al camino de 3.º grado' });
+    { btn: 'Jaha! · Jugar otra vez', sub: 'Ya jugaste todo lo que está escrito. Mientras tanto, jugá otra vez las noches de 3.º grado.', big: 'view ' + C.sessions('g3')[DONE3 - 1].unit, home: '', sky: 'Jaha! Ir al camino de 3.º grado' });
   look('every written night played', played(WRITTEN, { home: 'g2' }),
     { btn: 'Jaha! · Jugar otra vez', sub: 'Encendiste todas las estrellas de Ñandu Pysã. Mientras tanto, jugá otra vez sus noches.', big: 'go Sky (sheet of g2)', home: '', sky: 'Jaha! Ir al camino de 2.º grado' });
   look('1.º grado played through, every written night played', played([['g1', ALL('g1')], ['g2', ALL('g2')], ['pre', ALL('pre')], ['g3', DONE3]], { home: 'g2' }),
-    { btn: 'Jaha! · Jugar otra vez', big: 'go Sky (sheet of g1)', home: '', sky: 'Jaha! Ir al camino de 1.º grado' });
+    { btn: 'Jaha! · Jugar otra vez', sub: 'Encendiste todas las estrellas de Eichu. Mientras tanto, jugá otra vez las noches de 2.º grado.', big: 'go Sky (sheet of g2)', home: '', sky: 'Jaha! Ir al camino de 1.º grado' });
   look('1.º grado played through, 2.º grado with nights to play', played([['g1', ALL('g1')]], { home: 'g1' }),
     { btn: 'Yvága · Ver el cielo', big: 'go Sky', home: '', sky: 'Jaha! Ir al camino de 2.º grado' });
   look('a 2.º grado child on 1.º grado, unit 6 new in 2.º grado', played([['g1', 2], ['g2', u6]], { grade: 'g1', home: 'g2' }),

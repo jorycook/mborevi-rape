@@ -82,6 +82,7 @@
 // that passes none draws as none when HINTING is unset. So HINTING=full node tools/render/overflow.js --heads shows
 // what CI sees.
 const { chromium } = require('playwright');
+const upei = require('./upei.js');
 const fs = require('fs');
 const zlib = require('zlib');
 const S = require('path').resolve(__dirname, '..', '..');
@@ -525,8 +526,8 @@ async function unitPass(b, grade, unit, screens, atOnce) {
             console.log(`${w}x${h} ${(screen + ' · ' + what).padEnd(34)} «Ehendu raẽ» ${resting ? 'resting, as a round is under way' : 'live, no round under way'}: ` +
               (ok ? 'yes' : `no (aria-disabled ${e.off}, opacity ${e.o})`));
           },
-          /* «Upéi» (a link in the games, a button in the first game) */
-          next: async (ms) => { await p.locator('#frame a:has-text("Upéi"), #frame button:has-text("Upéi")').first().click(); await wait(ms || 700); },
+          /* «Upéi» (a link in the games, a button in the first game), once what it waits for has been heard */
+          next: (ms) => upei(p, ms || 700),
           /* «Upéi» on: at once, or once what it waits for has played (a first round's model, with the voice on) */
           heard: () => p.waitForSelector('#frame a:has-text("Upéi"):not([aria-disabled="true"]), #frame button:has-text("Upéi"):not([aria-disabled="true"])', { timeout: 20000 }),
           mic: async (label, ms) => { await button(label).first().click(); await wait(ms || 500); },

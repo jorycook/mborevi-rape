@@ -168,6 +168,10 @@ const mount = (Cls, st, withAct) => {
   return c;
 };
 const v = (c) => (c.last = c.renderVals());
+/* «Upéi», as a child who has not used the microphone taps it: the first tap only shows the microphone, the next goes
+   on (held on its own below) */
+const at = (c) => [c.state.i, c.state.r, c.state.finished].join();
+const onward = (c) => { const was = at(c); v(c).forward(E); if (at(c) === was) { run(500); v(c).forward(E); } };
 const unmount = (c) => { if (c.componentWillUnmount) c.componentWillUnmount(); c.gone = true; };
 const keyOf = (gn) => 'w:' + C.fold(gn);
 const hide = () => { document.visibilityState = 'hidden'; (listeners.visibilitychange || []).slice().forEach((f) => f()); };
@@ -240,7 +244,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   x.mic.tap(); run(200); v(c).mic.tap(); x = v(c);
   check('cloze, no clip: the word written in, the line in his bubble, «Upéi» works', x.cloze.vis === 'visible' && x.bubble.on && x.bubble.text === C.norm(line.gn) && x.fwdOff === 'false' && x.reveal.sr === '', [x.bubble, x.fwdOff]);
   x.forward(E); x = v(c);
-  check('cloze, no clip: «Upéi» goes on', c.state.i === k + 1);
+  check('cloze, no clip: «Upéi» goes on at once, the microphone having been used', c.state.i === k + 1);
   unmount(c);
 
   /* the voice off */
@@ -267,7 +271,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const seen = [];
   for (let i = 0; i < say.length; i++) { x = v(c); seen.push([x.item.gn, x.cloze.on, x.item.byMborevi]); x.next(); run(500); }
   check('cloze: only the lines with a hidden word have one', seen.every((r, i) => r[1] === (typeof say[i].cloze === 'number') && r[2] === (say[i].who === 'mborevi')), seen);
-  check('cloze: the game ends as the say game does', v(c).finished && v(c).endLine === '¡Practicaste en voz alta con Mborevi\'i!');
+  check('cloze: a game gone through without the microphone does not say that the child spoke', v(c).finished && v(c).endLine === "¡Escuchaste a Mborevi'i! La próxima, decilo vos también." && v(c).announce.endsWith(v(c).endLine), v(c).endLine);
   v(c).forward(E);
   check('cloze: «Jaha!» finishes the say game', same(acts[acts.length - 1], ['finish', 'say']), acts);
   unmount(c);
@@ -293,7 +297,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   check('twister: the tempo row', x.beat.tempoOn && x.beat.tempo.length === 3 && x.beat.tempoAria === 'Velocidad: despacio, 1 de 3' && x.beat.tempo.every((t, k) => t.gn === C.TEXT_UI.tempo[k].gn && t.es === C.TEXT_UI.tempo[k].es && !t.star), x.beat.tempo);
   /* V24: the tempo row is a picture, not buttons: only the tempo in play is a pill (yellow, with its edge); the others
      are plain text */
-  const pills = (y) => y.beat.tempo.map((t) => (t.bg === 'transparent' && t.edge === 'transparent' ? 'text' : t.bg === '#FFD34E' && t.edge === '#3B2418' ? 'pill' : t.bg + '/' + t.edge));
+  const pills = (y) => y.beat.tempo.map((t) => (t.bg === 'transparent' && t.edge === 'transparent' ? 'text' : t.bg === '#FFD34E' && t.edge === '#3B2418' ? 'pill' : t.bg === '#B8F0E0' && t.edge === '#3B2418' ? 'won' : t.bg + '/' + t.edge));
   check('twister: only the tempo in play looks like a pill, the others are plain text', same(pills(x), ['pill', 'text', 'text']), pills(x));
   check('twister: three rounds', x.dots.length === 3 && x.dotsAria === 'Ronda 1 de 3');
   check('twister: the microphone and its hint, no clip yet', x.beat.aria === 'Decilo con las luces' && x.beat.gn === 'Ere!' && x.beat.hint === 'Tocá el micrófono: 3, 2, 1… y decilo con las luces. Sin voz todavía: un grande lo lee primero.', x.beat.hint);
@@ -359,6 +363,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   for (let r = 1; r < 3; r++) {
     v(c).forward(E); run(500);
     x = v(c);
+    check('twister: round ' + (r + 1) + ': its pill is yellow until its star is won', same(pills(x), [0, 1, 2].map((k) => (k === r ? 'pill' : 'text'))), pills(x));
     check('twister: round ' + (r + 1) + ': its tempo', x.dotsAria === 'Ronda ' + (r + 1) + ' de 3' && x.beat.tempoAria === 'Velocidad: ' + C.TEXT_UI.tempo[r].es.toLowerCase() + ', ' + (r + 1) + ' de 3', x.beat.tempoAria);
     check('twister: round ' + (r + 1) + ': «Upéi» works at once', x.fwdOff === 'false');
     run(1000);
@@ -370,7 +375,8 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     check('twister: round ' + (r + 1) + ': the run at its tempo', S.tunes().length === n + 1 && same(S.tunes()[n][1], C.beats(lines, tp).ticks));
     run(C.beats(lines, tp).total + 200);
     check('twister: round ' + (r + 1) + ': its star', v(c).beat.tempo[r].star && v(c).beat.hint === ['¡Lo dijiste despacio!', '¡Lo dijiste rápido!', '¡Lo dijiste más rápido!'][r]);
-    check('twister: round ' + (r + 1) + ': the pill moves to its tempo, the tempos done keep their star as plain text', same(pills(v(c)), [0, 1, 2].map((k) => (k === r ? 'pill' : 'text'))) && v(c).beat.tempo.every((t, k) => !!t.star === (k <= r)), pills(v(c)));
+    /* (a yellow star on a yellow pill looked like one not won yet) */
+    check('twister: round ' + (r + 1) + ': the pill turns mint under its star, the tempos done keep theirs as plain text', same(pills(v(c)), [0, 1, 2].map((k) => (k === r ? 'won' : 'text'))) && v(c).beat.tempo.every((t, k) => !!t.star === (k <= r)), pills(v(c)));
   }
   check('twister: each tempo faster than the one before', Ps[0] > Ps[1] && Ps[1] > Ps[2], Ps);
   v(c).forward(E); run(500);
@@ -391,11 +397,11 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     const lit = c2.state.lit;
     check('twister, ' + how + ': the run is under way', c2.state.phase === 'run' && lit >= 0, c2.state);
     stop(c2);
-    const st1 = JSON.stringify(c2.state);
-    const n1 = c2.updates;
+    const game = () => JSON.stringify(Object.assign({}, c2.state, { help: 0, helped: '', nudge: '', nth: 0 }));
+    const st1 = game();
     check('twister, ' + how + ': the run stops (its ticks: the tune\'s handle)', h.state === 'stopped', h.state);
     run(15000);
-    check('twister, ' + how + ': no star, and nothing moves any more', !c2.state.stars[0] && JSON.stringify(c2.state) === st1 && c2.updates === n1 && (gone || (c2.state.lit === -1 && c2.state.phase === 'idle')), c2.state);
+    check('twister, ' + how + ': no star, and nothing moves any more', !c2.state.stars[0] && game() === st1 && (gone || (c2.state.lit === -1 && c2.state.phase === 'idle')), c2.state);
     check('twister, ' + how + ': no «Iporãite!»', !S.played('u:iporãite').length);
     return c2;
   };
@@ -493,7 +499,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   check('twister, K3: while the model plays, a tap on «Upéi» does nothing', S.played().length === k3 + 1 && c.state.r === 0);
   for (let ms = 0; ms < 8000 && v(c).fwdOff === 'true'; ms += 100) run(100);
   check('twister, K3: «Upéi» works once the model has played to its end, both lines', v(c).fwdOff === 'false' && same(S.played().slice(k3).map((e) => e[1]), lines.map((l) => keyOf(l.gn))), S.played().slice(k3));
-  v(c).forward(E); run(500);
+  onward(c); run(500);
   check('twister, K3: …and goes on to the next round', c.state.r === 1);
   unmount(c);
 
@@ -501,7 +507,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   S.reset();
   c = mount(Board.Say, stateFor(id, 'twister', 'L2'));
   v(c).beat.tap(); run(C.beats(lines, C.tempo('twister', 'L2', s, 0)).total + 300);
-  for (let r = 0; r < 3; r++) { v(c).forward(E); run(500); }
+  for (let r = 0; r < 3; r++) { onward(c); run(500); }
   check('twister: an end card that names only what was done', v(c).finished && v(c).endLine === '¡Practicaste el trabalenguas con Mborevi\'i!', v(c).endLine);
   unmount(c);
 }
@@ -634,7 +640,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   check('song, with clips: the model is the refrain, played by itself', S.played(keyOf(lines[refrain].gn)).length === 1);
   run(2000);
   check('song, with clips: «Upéi» works once the model has played', v(c).fwdOff === 'false');
-  v(c).forward(E); run(500);
+  onward(c); run(500);
   const m0 = S.played().length;
   v(c).beat.tap();
   x = v(c);
@@ -650,7 +656,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   c = mount(Board.Say, stateFor(id, 'song', 'BI', false));
   x = v(c);
   check('song, voice off: the hint\'s clause, «Upéi» at once', x.beat.hint === "Escuchá a Mborevi'i y decí tu parte con las luces. Con la voz apagada, un grande lee las partes de Mborevi'i." && x.fwdOff === 'false' && x.beat.ear.vis === 'hidden', x.beat.hint);
-  x.forward(E); run(500);
+  onward(c); run(500);
   v(c).beat.tap();
   const tw = now;
   x = v(c);
@@ -677,7 +683,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   S.reset(Object.assign({}, clips, { [keyOf(lines[0].gn)]: 2400 }));
   c = mount(Board.Say, stateFor(id, 'song', 'L2'));
   for (let ms = 0; ms < 8000 && v(c).fwdOff === 'true'; ms += 100) run(100);
-  v(c).forward(E); run(500); v(c).forward(E); run(500);
+  onward(c); run(500); onward(c); run(500);
   v(c).beat.tap();
   const tm = now;
   for (let ms = 0; ms < 8000 && c.state.phase === 'mine'; ms += 10) run(10);
@@ -702,7 +708,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   /* V02: a tap during his turn stopped the round, with no star; now it does nothing, and the round goes on to its star */
   S.reset();
   c = mount(Board.Say, stateFor(id, 'song', 'L1'));
-  v(c).forward(E); run(500);
+  onward(c); run(500);
   v(c).beat.tap(); run(500);
   v(c).beat.tap();
   check('song: a tap during his turn does nothing: his turn goes on', c.state.phase === 'his' && c.state.row === 0 && v(c).bubble.on, c.state.phase);
@@ -1003,8 +1009,18 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
       const was = [[], [LABEL]].filter((boxes) => JSON.stringify(a.field) === sky(eng, boxes))[0];
       return was && JSON.stringify(b.field) === sky(eng, [HINT].concat(was)) ? Object.assign({}, b, { field: a.field }) : b;
     };
+    /* and three things that came later: a status line that tells each line and each card (it was empty until the end
+       card), a microphone whose bounce has two names (so that it bounces again), and an end card that says the child
+       spoke only once the microphone was used */
+    const later = (a, b) => {
+      if (!a || !b || typeof a === 'string' || typeof b === 'string') return b;
+      const out = Object.assign({}, b);
+      if (!b.finished && a.announce === '') out.announce = '';
+      if (b.mic) out.mic = Object.assign({}, b.mic, { anim: String(b.mic.anim).replace(/^tp-nudge-[ab] /, 'tp-nudge ') });
+      return out;
+    };
     const bare = (a, b0, eng) => {
-      const b = barer(a, b0, eng);
+      const b = later(a, barer(a, b0, eng));
       if (!a || !b || typeof a === 'string' || typeof b === 'string' || !a.item || !b.item || a.item.hasPic || !b.item.hasPic) return b;
       const pic = picOf[b.item.gn];
       if (!pic || JSON.stringify(b.item.pic) !== JSON.stringify(eng.pic(pic)) || b.item.picSize !== '96' || !b.item.mine) return b;
@@ -1066,9 +1082,12 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
                 }
                 /* the board's own new values, as the markup had them */
                 const last = b.filter((x) => typeof x !== 'string');
+                /* («Upéi» of a card's word waits until the word has been heard, when it can be; the say game's end card
+                   says the child spoke, whose microphone the play above used) */
+                const waits = (x) => voice && !!clips[keyOf((x.card || {}).gn || '')] && !x.finished, spoke = last.some((x) => x.item && x.item.mine);
                 const bad = last.find((x) => name === 'Say'
-                  ? x.mode !== 'say' || x.title.gn !== "Ere Mborevi'i ndive" || x.title.es !== "Decilo en voz alta con Mborevi'i" || x.endLine !== "¡Practicaste en voz alta con Mborevi'i!" || x.bob !== '2.6s' || x.fwdAnim !== 'none' || x.sayCard !== x.playing || x.beat.on || x.note.on || x.cloze.on || !x.item.plain || x.reveal.sr !== ''
-                  : x.textEnd !== '' || x.textCard || x.wordCard !== x.playing || x.nextOff !== 'false' || x.nextO !== 1);
+                  ? x.mode !== 'say' || x.title.gn !== "Ere Mborevi'i ndive" || x.title.es !== "Decilo en voz alta con Mborevi'i" || (x.finished && (x.endLine === "¡Practicaste en voz alta con Mborevi'i!") !== spoke) || x.bob !== '2.6s' || x.fwdAnim !== 'none' || x.sayCard !== x.playing || x.beat.on || x.note.on || x.cloze.on || !x.item.plain || x.reveal.sr !== ''
+                  : x.textEnd !== '' || x.textCard || x.wordCard !== x.playing || x.nextOff !== (waits(x) ? 'true' : 'false') || x.nextO !== (waits(x) ? 0.4 : 1));
                 if (bad) diff.push(s.id + ' ' + track + ' ' + name + ': a new value differs from the markup it replaces');
               }
             }

@@ -1,0 +1,91 @@
+/* The app's boards played in Node as a child plays them on a phone, for tests/test-tales.js, test-help.js and
+   test-games.js (this file is no test of its own): a clock of its own; a sound on it, whose every clip lasts CLIP ms and
+   plays to its end (the voice can be off, the clips missing); a finger that touches the screen (hand), or a tap that
+   none made (reader: a screen reader's, a keyboard's); and each board opened on a step of the path, in the app or on its
+   own, and drawn again after every change, as the App draws it. */
+global.window = global; global.navigator = {};
+const heard = {};
+const page = { state: 'visible', put(state) { page.state = state; (heard.visibilitychange || []).slice().forEach((f) => f({ type: 'visibilitychange' })); } };
+global.document = {
+  addEventListener(t, f) { (heard[t] = heard[t] || []).push(f); },
+  removeEventListener(t, f) { heard[t] = (heard[t] || []).filter((x) => x !== f); },
+  get visibilityState() { return page.state; }
+};
+['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
+const fs = require('fs');
+const C = window.tpCourse, S = window.tpSound;
+global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
+const script = (name) => /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(fs.readFileSync(require('path').join(__dirname, '..', 'project', name + '.dc.html'), 'utf8'))[1];
+/* a board's component, or, asked for by their names, the tables beside it */
+const load = (name, tables) => new Function(script(name) + '\nreturn ' + (tables || 'Component') + ';')();
+const boards = {};
+const CLIP = 600;
+
+/* the clock */
+let now = 1e12, queue = [], seq = 0;
+Date.now = () => now;
+global.setTimeout = (fn, ms) => { queue.push({ fn, at: now + (ms || 0), n: ++seq }); return seq; };
+global.clearTimeout = (id) => { queue = queue.filter((t) => t.n !== id); };
+const run = (ms) => {
+  const until = now + ms;
+  for (let k = 0; k < 20000 && queue.length; k++) {
+    queue.sort((a, b) => a.at - b.at || a.n - b.n);
+    if (queue[0].at > until) break;
+    const t = queue.shift();
+    now = Math.max(now, t.at);
+    t.fn();
+  }
+  now = Math.max(now, until);
+};
+/* a finger touches the screen ms after the last thing, wherever the tap then lands; a tap no finger made */
+const tell = (t, e) => (heard[t] || []).slice().forEach((f) => f(Object.assign({ type: t }, e)));
+const hand = (ms) => { now += ms; tell('pointerdown', { pointerType: 'touch' }); tell('click', { detail: 1, pointerType: 'touch' }); };
+const reader = (ms) => { now += ms; tell('click', { detail: 0, pointerType: '' }); };
+
+/* the sound: said, what it was asked for, one after another */
+let voice = true, clips = true, cur = null;
+const said = [], ended = [];
+S.has = () => clips && voice; S.coming = () => false; S.ms = () => CLIP; S.unlock = () => true; S.halt = () => {}; S.beep = () => {};
+S.play = (k) => { if (!voice) return false; said.push(k); cur = { k, t: now }; return true; };
+S.at = () => (cur ? Math.min(now - cur.t, CLIP) : -1);
+S.over = () => (cur && now - cur.t >= CLIP ? now - cur.t - CLIP : -1);
+S.stop = () => { cur = null; };
+const all = new Proxy({}, { get: () => 1, has: () => true });
+window.__tpVoiced = all;
+
+/* a board in the app, on a step, mounted (more: the app's state besides, { game, voice, clips, salt, done … }); alone:
+   the board on its own, with no app behind it. b.draw() draws it again after a change, as the App would; ended: what
+   the board asked the app to do */
+const open = (name, s, track, more) => {
+  const o = more || {};
+  queue = []; cur = null; said.length = 0; ended.length = 0; page.state = 'visible';
+  clips = o.clips !== false;
+  voice = clips && o.voice !== false;
+  window.__tpVoiced = clips ? all : {};
+  window.__tpSalt = o.salt || '';
+  const at = C.sessions(s.grade).findIndex((x) => x.id === s.id);
+  const st = Object.assign(C.sample(s.grade, track, at), { home: s.grade, cur: s.id }, o);
+  const act = Object.assign({}, C.handlers(() => st, () => {}), { finish: (k) => ended.push(k), checked: (score, of) => ended.push('checked ' + score + '/' + of), go: (to) => ended.push('go ' + to) });
+  boards[name] = boards[name] || load(name);
+  const c = new boards[name](o.alone ? {} : { app: C.view(st), act });
+  window.__tpSalt = '';
+  const draw = () => { c.renderVals(); if (c.componentDidUpdate) c.componentDidUpdate(); return c.renderVals(); };
+  c.renderVals();
+  if (c.componentDidMount) c.componentDidMount();
+  return { c, draw, close: () => { if (c.componentWillUnmount) c.componentWillUnmount(); }, left: () => queue.length };
+};
+/* time passes with the board drawn again after each change, as the App draws it */
+const pass = (b, ms) => { let v = b.draw(), was = b.c.state; for (let t = 0; t < ms; t += 100) { run(100); if (b.c.state !== was) { v = b.draw(); was = b.c.state; } } return v; };
+
+module.exports = {
+  C, S, CLIP, load, script, open, pass, run, hand, reader, said, ended, page, tell,
+  now: () => now,
+  /* forget what was said so far */
+  hush: () => { said.length = 0; },
+  E: { preventDefault() {} },
+  TRACKS: ['L1', 'L2', 'BI'],
+  /* every night and big star that can be played, in the path's order */
+  steps: () => C.ORDER().flatMap((g) => C.sessions(g)).filter((s) => s.ready),
+  /* a night's games with every clip there, or (none) with no clip at all: what cannot be heard changes them */
+  games: (s, track, none) => { window.__tpVoiced = none ? {} : all; return C.gamesFor(s, track); }
+};

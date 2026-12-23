@@ -19,7 +19,7 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
-/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
@@ -45,6 +45,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @keyframes tp-deal-a{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
 @keyframes tp-deal-b{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -77,10 +79,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ making }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 14px; display: flex; align-items: center; gap: 12px; height: 64px; flex-shrink: 0; animation: {{ turn }}">
-<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2A1B3D">
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2A1B3D; animation: {{ earAnim }}">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 </button>
-<div aria-live="polite" style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
 <div lang="gn" style="align-self: flex-start; margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ ask.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.2; transition: background 300ms ease">{{ ask.gn }}</div>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.3">{{ ask.es }}</div>
 </div>
@@ -135,13 +137,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ telling }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 16px; display: flex; flex-direction: column; gap: 6px; min-height: 150px; flex-shrink: 0; animation: {{ turn }}">
 <sc-if value="{{ written }}" hint-placeholder-val="{{ true }}">
-<div aria-live="polite" style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-direction: column; gap: 6px">
 <div lang="gn" style="align-self: flex-start; margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ ask.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.2; transition: background 300ms ease">{{ page.gn }}</div>
 <div style="font-size: 16px; font-weight: 700; color: #4A3D72; line-height: 1.4">{{ page.es }}</div>
 </div>
 </sc-if>
 <sc-if value="{{ hinted }}" hint-placeholder-val="{{ false }}">
-<div aria-live="polite" style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; flex-direction: column"><div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15">{{ tell.gn }}</div><div style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ tell.es }}</div></div>
 <div role="img" aria-label="{{ cluesAria }}" style="display: flex; gap: 10px">
 <sc-for list="{{ clues }}" as="w" hint-placeholder-count="3">
@@ -216,7 +218,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    The close button, and the phone's Back, go back to tonight's games, keeping the star once it is won. On its own
    (silent, always the same): 3.º grado, unit 2, night 3; or the step a test or a screenshot asks for
    (tpCourse.sampleOf). */
-/* who walks into the picture: standing and on the move, and how wide it is drawn (Mborevi'i has his own place in Scene) */
+/* who walks into the picture: standing, on the move, and how wide it is drawn (Mborevi'i has his own place in Scene) */
 const HEROES = {
 mborevii: null,
 karumbe: { stand: 'karumbe', move: 'karumbe', act: 'walk', w: 108 },
@@ -261,11 +263,24 @@ autoPlay() {
 const id = this.roundId;
 if (!this.props.act || id === undefined || id === this.spoken) return;
 this.spoken = id;
+this.help(id);
 if (!id || !this.listenNow) return;
 const listen = this.listenNow;
 this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
 if (this.spoken === id && this.roundId === id && this.heardIn !== id && !this.gone) listen();
 }), 450));
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears the question again and its speaker bounces; the second
+   time the cards bounce too, one after another (at once for a question to read). On a page told, «Upéi» bounces. None
+   while the child tells the tale: nobody touches anything then. */
+help(id) {
+const C = window.tpCourse;
+const part = this.state.part;
+if (C.idle) C.idle(this, part === 'make' || part === 'told' ? id : '', (n) => {
+if (this.roundId !== id || this.state.part !== part || this.state.act) return;
+this.setState({ help: n, helped: id });
+if (part === 'make' && this.listenNow) this.listenNow();
+});
 }
 view() {
 const C = window.tpCourse;
@@ -328,6 +343,8 @@ const page = pages[p] || { at: '', lines: [] };
 const ask = making ? make.ask[k] : null;
 const id = finished ? '' : part + ':' + (making ? st.i : p);
 this.roundId = id;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
 /* a page may be two lines said one after the other (the hour, then who goes where) */
 const say = (items, done) => {
 this.hush();
@@ -347,6 +364,11 @@ else if (mine) { this.setState({ peek: true }); say(page.lines); }
 };
 /* what is said by itself as it comes: the child's own pages wait for the child, but for the first, which asks for it */
 this.listenNow = mine ? (p === 0 && make.tell ? () => say([make.tell]) : null) : listen;
+/* nothing of what the speaker says has a clip (held until a listener approves it): crossed out, as with the voice
+   off */
+const heard = making ? [ask] : page.lines;
+const none = !quiet && !finished && !heard.some((x) => C.voicedKey(x.key));
+const mute = quiet || none;
 /* a double tap is one tap */
 const calm = () => { const t = Date.now(); if (t < this.calm) return false; this.calm = t + 400; return true; };
 const quietNow = () => { this.hush(); if (S && S.stop) S.stop(); };
@@ -380,7 +402,7 @@ return {
 pic: o.pic, gn: o.gn, es: o.es, aria: o.gn + ': ' + o.es, on: on ? 'true' : 'false',
 size: row ? 62 : 84, h: row ? '76px' : '146px', way: row ? 'row' : 'column', just: row ? 'flex-start' : 'center', gap: row ? '8px' : '3px', align: row ? 'left' : 'center',
 bg: on ? '#FFE7A3' : '#FFFFFF', shadow: on ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
-anim: on && st.act === k ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : deal + j * 60 + 'ms backwards',
+anim: on && st.act === k ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (mute ? 0 : 1) ? nudge(j) : deal + j * 60 + 'ms backwards',
 pick: () => choose(o)
 };
 });
@@ -394,13 +416,11 @@ aria: w.es + (o ? ' ' + o.es + '. Cambiarlo' : now ? ' (la pregunta de ahora)' :
 go: () => { if (o && !now && this.state.part === 'make' && calm()) to({ i: j }); }
 };
 });
-/* nothing of what the speaker says has a clip (held until a listener approves it): crossed out, as with the voice off */
-const heard = making ? [ask] : page.lines;
-const none = !quiet && !finished && !heard.some((x) => C.voicedKey(x.key));
-const mute = quiet || none;
 const talk = !!(st.said && st.voiced) && !finished;
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 const lines = page.lines;
+const pageEs = lines.map((x) => x.es).join(' ');
+const pageAt = 'Página ' + (p + 1) + ' de ' + pages.length + '.';
 const last = p >= pages.length - 1;
 /* what the close button does, which the phone's Back does too (the star once won is kept, even while another tale is
    being made) */
@@ -408,6 +428,7 @@ this.leave = () => { quietNow(); if (finished || this.won) act.finish('make'); e
 /* the chosen pictures a page of the child's telling needs */
 const clues = !mine ? [] : (page.at === 'go' ? ['when', 'who', 'where'] : page.at === 'find' ? ['who', 'what'] : page.at === 'end' ? ['who', 'what'] : []).map((x) => chosen(x)).filter(Boolean).map((o) => ({ pic: o.pic, es: o.es }))
 .concat(page.at === 'end' ? [{ pic: C.pic('óga'), es: 'la casa' }] : []);
+const cluesAria = 'Dibujos para contar: ' + clues.map((x) => x.es).join(', ') + '.';
 return {
 titleGn: G.gn, titleEs: G.es,
 /* three parts: made, told, told by the child */
@@ -421,15 +442,16 @@ written: told || (mine && st.peek), hinted: mine && !st.peek,
 ask: { gn: ask ? ask.gn : '', es: ask ? ask.es : '', mark: st.said ? '#FFE7A3' : 'transparent' },
 cols: row ? 2 : 3,
 options, parts, listen,
-page: { gn: lines.map((x) => x.gn).join(' '), es: lines.map((x) => x.es).join(' ') },
+earAnim: help ? nudge(0) : 'none',
+page: { gn: lines.map((x) => x.gn).join(' '), es: pageEs },
 tell: { gn: make && make.tell ? make.tell.gn : '', es: make && make.tell ? make.tell.es : '' },
-clues, cluesAria: 'Dibujos para contar: ' + clues.map((x) => x.es).join(', '),
+clues, cluesAria,
 teller: mine ? 'listen' : 'stand',
 turn: 'tp-in-' + ((making ? st.i : p + (mine ? 1 : 0)) % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
 wave: { arcs: talk || mute ? 0 : 1, bars: talk ? 1 : 0, mute: mute ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: un grande lee ' : 'Ehendu: escuchá ') + (making ? 'la pregunta' : mute ? 'la página' : 'esta página') + (mute ? ' en voz alta' : ''),
 talk,
-nudge: st.nudge === id && id ? 'tp-nudge 1.6s ease-in-out' : 'none',
+nudge: help && !making ? nudge(0) : st.nudge === id && id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 onward: finished ? { gn: 'Jaha!', es: 'Seguir' } : mine && last ? { gn: 'Opa!', es: fresh ? '¡Fin! Una estrella' : '¡Fin!' } : { gn: 'Upéi', es: told && last ? 'Ahora vos' : 'Siguiente' },
 prev: () => {
 if (!calm()) return;
@@ -447,7 +469,11 @@ else to({ part: 'end', star: fresh });
 },
 another: () => { if (calm()) { quietNow(); this.turns++; this.spoken = ''; this.heardIn = ''; this.setState(this.anew()); } },
 fresh,
-announce: finished ? 'Iporãite! ' + (fresh ? 'Rehupyty peteĩ mbyja. ' : '') + 'Inventaste un cuento y lo contaste.' : '',
+/* a screen reader: the question, then what was chosen; a page told, its meaning once it has been read; and, for the
+   child's own telling, which page it is and its pictures */
+announce: finished ? 'Iporãite! ' + (fresh ? 'Rehupyty peteĩ mbyja. ' : '') + 'Inventaste un cuento y lo contaste.'
+: !C.told ? '' : C.told(this, making ? { right: st.act && chosen(k) && 'Elegiste: ' + chosen(k).es + '.', at: st.i, of: KEYS.length, more: ask.es }
+: { more: told ? (st.nudge === id ? pageEs : pageAt) : st.peek ? (st.said ? '' : pageEs) : (p || !make.tell ? pageAt : make.tell.es) + ' ' + cluesAria }),
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } }
