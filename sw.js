@@ -2,9 +2,11 @@
    - Every request for a file of the site goes to the network first, exactly as without this worker: a visit with a
      connection always gets what the site has now, and nobody is kept on an old version.
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
-     its ?v=), and it answers only when the network does not answer at all: no connection, or a request dropped on a
-     weak line. Such an answer says so (X-Mborevi-Copy: 1): a copy may be older than the site's other files (kept
-     before a deploy), so the page asks the network again before it takes one (runtime/dc.js, index.html).
+     its ?v=, and only once it is written whole: a phone that is full, or a browser closed halfway, keeps the copy it
+     had), and it answers only when the network does not: no connection, a request dropped on a weak line, or a line
+     that is up and answers nothing for LIMIT ms (below). Such an answer says so (X-Mborevi-Copy: 1): a copy may be
+     older than the site's other files (kept before a deploy), so the page asks the network again before it takes one
+     (runtime/dc.js, index.html).
    - A page that cannot be reached is answered with its copy; the start page ('./', which the home-screen icon opens,
      or index.html, which a shared link may open) is kept under both addresses at once, so that offline either one
      opens the same version as the rest of the files.
@@ -53,17 +55,20 @@ function startOf(url) {
   return path === start || path === start + 'index.html' ? [start, start + 'index.html'] : null;
 }
 
-/* the copy of an answer, kept: it replaces the file's earlier copy, whatever its address's ?v=; the start page's
-   replaces the copies under both of its addresses */
+/* The copy of an answer, kept: it replaces the file's earlier copy, whatever its address's ?v=; the start page's
+   replaces the copies under both of its addresses. The new copy is written first, and only then do the ones the file
+   had before it go: were they to go first, an answer that breaks off, a full phone or a browser closed in between would
+   leave the file with none, and the app would not open without a connection. */
 function keep(req, res) {
-  var both = startOf(req.url);
+  var loose = { ignoreSearch: true, ignoreVary: true };
   return caches.open(CACHE).then(function (c) {
-    if (both) {
-      return Promise.all(both.map(function (u) {
-        return c.delete(u, { ignoreSearch: true, ignoreVary: true }).then(function () { return c.put(u, res.clone()); });
-      }));
-    }
-    return c.delete(req, { ignoreSearch: true, ignoreVary: true }).then(function () { return c.put(req, res); });
+    return Promise.all((startOf(req.url) || [req.url]).map(function (u) {
+      return c.keys(u, loose).then(function (had) {
+        return c.put(u, res.clone()).then(function () {
+          return Promise.all(had.map(function (r) { return r.url === u ? null : c.delete(r, { ignoreVary: true }); }));
+        });
+      });
+    }));
   }).catch(function () {});
 }
 
@@ -89,16 +94,29 @@ function marked(hit) {
   return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers: head });
 }
 
+/* A line that is up but answers nothing (a Wi-Fi with no internet behind it, a phone whose data has run out) fails no
+   request: each would wait for minutes, the page white, with the whole app on the phone. So where there is a copy the
+   network is waited for LIMIT ms at most (for its answer to begin: a big file that comes slowly is not cut), and then
+   the copy answers, marked as any other. For the next QUIET ms every file that has a copy is answered with it at once,
+   while its request still goes out: the first answer of the network, to any of them, ends that. An answer that comes
+   after its copy has answered is kept all the same, for the next visit. */
+var LIMIT = 6000, QUIET = 60000, dead = 0;
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || req.headers.has('range') || !ours(req.url)) return;
-  e.respondWith(fetch(req).then(function (res) {
-    if (good(res)) e.waitUntil(keep(req, res.clone()));
-    return res;
-  }, function (err) {
-    return copy(req).then(function (hit) {
-      if (hit) return marked(hit);
-      throw err;
+  var net = fetch(req);
+  e.waitUntil(net.then(function (res) {
+    dead = 0;
+    if (good(res)) return keep(req, res.clone());
+  }, function () {}));
+  e.respondWith(copy(req).catch(function () {}).then(function (hit) {
+    if (!hit) return net;
+    return new Promise(function (answer) {
+      /* (a copy is read once: when the network gives up after it has answered, nothing more is given) */
+      var given = false, give = function () { if (!given) { given = true; answer(marked(hit)); } };
+      var timer = setTimeout(function () { dead = Date.now() + QUIET; give(); }, Date.now() < dead ? 0 : LIMIT);
+      net.then(function (res) { clearTimeout(timer); answer(res); }, function () { clearTimeout(timer); give(); });
     });
   }));
 });

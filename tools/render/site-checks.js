@@ -210,18 +210,22 @@ async function slowH2(b0, pause) {
    every connection (no network at all, whatever asks: the page, its service worker or the browser), and
    set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch), set({ hang: '/path' })
    leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists when each ask
-   for the watched file came (set({ watch: '/path' }): its address with its query, and the time). */
+   for the watched file came (set({ watch: '/path' }): its address with its query, and the time). set({ dead: true })
+   takes every ask and answers none (a line that is up and goes nowhere); dead: 'after index' does so from the start
+   page's answer on. set({ cut: true }) breaks every answer off in the middle. */
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
-  const opts = { maxAge: 600, down: false, files: {}, hang: '' };
+  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false };
   const asks = [];
   const srv = http.createServer((req, res) => {
     if (opts.down) { req.socket.destroy(); return; }
     let u = decodeURIComponent(req.url.split('?')[0]);
     if (opts.watch && u === opts.watch) asks.push({ url: req.url, at: Date.now() });
     if (opts.hang && u === opts.hang) { opts.hang = ''; return; }
+    if (opts.dead === true) return;
     if (u.endsWith('/')) u += 'index.html';
+    if (opts.dead && u === '/index.html') opts.dead = true;
     const file = path.join(ROOT, u);
     if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
     const own = opts.files[u];
@@ -232,11 +236,67 @@ async function pagesLike() {
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); res.end(); return; }
     head['content-length'] = body.length;
     res.writeHead(200, head);
+    if (opts.cut) { res.write(body.subarray(0, body.length >> 1)); setTimeout(() => res.socket && res.socket.destroy(), 30); return; }
     res.end(body);
   });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   return { url: 'http://127.0.0.1:' + srv.address().port + '/', set: (o) => Object.assign(opts, o), asks: () => asks.slice(),
     close: () => { srv.closeAllConnections(); return new Promise((ok) => srv.close(ok)); } };
+}
+
+/* a phone's visits to such a server: a new page on the site (`visit`: what its screen shows once the app is there), the
+   first one with a connection (`firstVisit`: Preescolar, its third night), the copies the worker keeps (`copied`), the
+   phone with no connection at all (`offline`), and how many words of the grade have their voice (`words`) */
+function visits(site) {
+  const START = site.url + 'index.html';
+  /* (a page still waiting for its answer may not run anything: it is asked for four seconds at most) */
+  const text = (p) => Promise.race([
+    p.evaluate(() => { const f = document.getElementById('frame'); return f ? f.innerText.replace(/\s+/g, ' ').slice(0, 120) : ''; }).catch((e) => 'no page: ' + e.message.split('\n')[0]),
+    p.waitForTimeout(4000).then(() => 'no page: it runs nothing', () => 'no page: closed')
+  ]);
+  /* the worker in charge of the page, with a copy of every file the page loaded */
+  const copied = async (p) => {
+    for (let i = 0; i < 40; i++) {
+      const ok = await p.evaluate(async () => {
+        if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
+        const names = (await caches.keys()).filter((n) => n.indexOf('mborevi-rape-') === 0);
+        if (!names.length) return false;
+        const have = new Set((await (await caches.open(names[0])).keys()).map((r) => r.url));
+        const want = [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map((r) => r.name.split('#')[0]));
+        return want.every((u) => have.has(u));
+      }).catch(() => false);
+      if (ok) return true;
+      await p.waitForTimeout(500);
+    }
+    return false;
+  };
+  /* a new page on the site: what its screen shows once the app is there (or why there is no page) */
+  const visit = async (ctx, at) => {
+    const p = await ctx.newPage();
+    try { await p.goto(at || START, { waitUntil: 'load', timeout: 20000 }); } catch (e) { return { p, t: 'no page: ' + e.message.split('\n')[0] }; }
+    let t = '';
+    for (let i = 0; i < 40 && !/NOCHE|Epáy|No se pudo/.test(t); i++) { await p.waitForTimeout(300); t = await text(p); }
+    return { p, t };
+  };
+  const offline = async (ctx, on) => { site.set({ down: on }); await ctx.setOffline(on); };
+  const words = async (p) => {
+    let n = 0;
+    for (let i = 0; i < 20 && !n; i++) {
+      n = await Promise.race([p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => 0), p.waitForTimeout(4000).then(() => -1, () => -1)]);
+      if (!n) await p.waitForTimeout(250);
+    }
+    return n;
+  };
+  /* the first visit, with a connection: Preescolar, its third night */
+  const firstVisit = async (ctx) => {
+    const { p } = await visit(ctx);
+    await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('pre', 'L2', 2)); });
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForSelector('text=NOCHE', { timeout: 20000 });
+    const kept = await copied(p);
+    return { p, kept };
+  };
+  return { START, text, copied, visit, offline, words, firstVisit };
 }
 
 (async () => {
@@ -659,8 +719,9 @@ async function pagesLike() {
   }
 
   // 19. a phone held sideways in Chrome (its bars leave a window as short as 260 px) shows the whole screen: each button
-  //     to go on is in the window without scrolling, and a note beside the app says to turn the phone; a short window
-  //     on a computer scrolls, and each new screen starts at its top
+  //     to go on is in the window without scrolling the page (a choice in a list that scrolls by itself, as the grades
+  //     and the languages at home do there, once the list is scrolled to it), and a note beside the app says to turn
+  //     the phone; a short window on a computer scrolls, and each new screen starts at its top
   if (want(19)) for (const [w, h, label] of [[800, 280, 'a 360-dp Android phone in Chrome'], [802, 293, 'Pixel 5'], [658, 320, 'Galaxy S9+']]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
@@ -669,8 +730,13 @@ async function pagesLike() {
     const cut = [];
     for (const [role, name] of steps) {
       const loc = p.getByRole(role, { name }).first();
+      if (role === 'button') await loc.evaluate((el) => {
+        for (let x = el.parentNode; x && x !== document.body; x = x.parentNode) {
+          if (x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) { el.scrollIntoView({ block: 'nearest' }); return; }
+        }
+      });
       const r = await loc.boundingBox();
-      if (!r || r.y < 0 || r.y + r.height > h + 0.5 || r.x < 0 || r.x + r.width > w + 0.5) cut.push(String(name) + ' ' + JSON.stringify(r && { y: Math.round(r.y), h: Math.round(r.height) }));
+      if (!r || r.y < 0 || r.y + r.height > h + 0.5 || r.x < 0 || r.x + r.width > w + 0.5 || await p.evaluate(() => window.scrollY > 0)) cut.push(String(name) + ' ' + JSON.stringify(r && { y: Math.round(r.y), h: Math.round(r.height) }));
       await loc.click(); await p.waitForTimeout(700);
     }
     const turn = await p.evaluate(() => {
@@ -1186,47 +1252,7 @@ async function pagesLike() {
   //     «without a connection» is the browser offline and the server dropping every connection
   if (want(32)) {
     const site = await pagesLike();
-    const START = site.url + 'index.html';
-    const text = (p) => p.evaluate(() => { const f = document.getElementById('frame'); return f ? f.innerText.replace(/\s+/g, ' ').slice(0, 120) : ''; }).catch((e) => 'no page: ' + e.message.split('\n')[0]);
-    /* the worker in charge of the page, with a copy of every file the page loaded */
-    const copied = async (p) => {
-      for (let i = 0; i < 40; i++) {
-        const ok = await p.evaluate(async () => {
-          if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
-          const names = (await caches.keys()).filter((n) => n.indexOf('mborevi-rape-') === 0);
-          if (!names.length) return false;
-          const have = new Set((await (await caches.open(names[0])).keys()).map((r) => r.url));
-          const want = [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map((r) => r.name.split('#')[0]));
-          return want.every((u) => have.has(u));
-        }).catch(() => false);
-        if (ok) return true;
-        await p.waitForTimeout(500);
-      }
-      return false;
-    };
-    /* a new page on the site: what its screen shows once the app is there (or why there is no page) */
-    const visit = async (ctx, at) => {
-      const p = await ctx.newPage();
-      try { await p.goto(at || START, { waitUntil: 'load', timeout: 20000 }); } catch (e) { return { p, t: 'no page: ' + e.message.split('\n')[0] }; }
-      let t = '';
-      for (let i = 0; i < 40 && !/NOCHE|Epáy|No se pudo/.test(t); i++) { await p.waitForTimeout(300); t = await text(p); }
-      return { p, t };
-    };
-    const offline = async (ctx, on) => { site.set({ down: on }); await ctx.setOffline(on); };
-    const words = async (p) => {
-      let n = 0;
-      for (let i = 0; i < 20 && !n; i++) { n = await p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => 0); if (!n) await p.waitForTimeout(250); }
-      return n;
-    };
-    /* the first visit, with a connection: Preescolar, its third night */
-    const firstVisit = async (ctx) => {
-      const { p } = await visit(ctx);
-      await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('pre', 'L2', 2)); });
-      await p.reload({ waitUntil: 'load' });
-      await p.waitForSelector('text=NOCHE', { timeout: 20000 });
-      const kept = await copied(p);
-      return { p, kept };
-    };
+    const { START, text, copied, visit, offline, words, firstVisit } = visits(site);
     try {
       {
         const ctx = await b.newContext(phone);
@@ -1972,7 +1998,7 @@ async function pagesLike() {
       const sh1 = await sheetOf(p);
       await clickName(p, 'button', /^Cerrar/);
       const t3 = await frameText(p);
-      check('…and from 1.º grado, all lit, the same: its sheet of units, and the sky on 1.º grado (2.º grado has nothing left to play)', /Jugar otra vez/.test(t2) && !/Ver el cielo/.test(t2) && /JUGAR OTRA VEZ · 1\.º GRADO/.test(sh1) && /1\.º GRADO · 1\.ER CICLO/.test(t3), sh1 + ' | ' + (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0]);
+      check('…and from 1.º grado, all lit, the child\'s own grade again: its nights, its sheet of units, and the sky on it', /Mientras tanto, jugá otra vez las noches de 2\.º grado\. Jaha! Jugar otra vez/.test(t2) && !/Ver el cielo/.test(t2) && /JUGAR OTRA VEZ · 2\.º GRADO/.test(sh1) && /2\.º GRADO · 1\.ER CICLO/.test(t3), sh1 + ' | ' + (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + t2.slice(-120));
       await ctx.close();
     }
     {
@@ -2627,9 +2653,9 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 59. what a child touches answers: a star that does not open yet shakes, with the soft note, and Mborevi'i hops on the
-  //     one that does (which opens at once after); on the first screen a touch on the sleeping Mborevi'i wakes him, and
-  //     does not go on
+  // 59. what a child touches answers: a star that does not open yet shakes, with the soft note, and Mborevi'i hops on
+  //     the one that does (which opens at once after); on the first screen a touch on the sleeping Mborevi'i wakes him,
+  //     and does not go on
   if (want(59)) {
     const ctx = await b.newContext({ ...phone }); const p = await ctx.newPage();
     await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
@@ -2703,6 +2729,59 @@ async function pagesLike() {
     await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Jaha!/);
     check('a grade\'s first night opens on its first game', (await at()) === 'Meet meet ', await at());
     await ctx.close();
+  }
+
+  // 61. a line that is up and answers nothing (a Wi-Fi with no internet behind it, a phone whose data has run out): the
+  // app opens from the phone's copies after six seconds, whether the line was dead from the start or died once the page
+  // had come. And whatever breaks a visit off after a deploy (every answer cut in the middle, a full phone), the phone
+  // keeps a copy of every file: the next visit without a connection opens
+  if (want(61)) {
+    const site = await pagesLike();
+    const { START, text, visit, offline, words, firstVisit } = visits(site);
+    /* how many files have a copy that ends as it should (a copy cut short would be another length) */
+    const copies = (p) => p.evaluate(async () => {
+      const n = (await caches.keys()).filter((x) => x.indexOf('mborevi-rape-') === 0)[0], c = await caches.open(n), out = {};
+      for (const r of await c.keys()) out[r.url.split('?')[0]] = (await (await c.match(r)).text()).length;
+      return out;
+    });
+    /* (the browser may keep a file for a second only: later every one is asked for again) */
+    site.set({ maxAge: 1 });
+    const first = async (ctx) => { const { p } = await firstVisit(ctx), had = await copies(p); await p.close(); await new Promise((ok) => setTimeout(ok, 1500)); return had; };
+    try {
+      for (const dead of [true, 'after index']) {
+        const ctx = await b.newContext(phone);
+        await first(ctx);
+        site.set({ dead });
+        const q = await ctx.newPage(), t0 = Date.now();
+        await q.goto(START, { waitUntil: 'commit', timeout: 60000 }).catch(() => {});
+        let t = '';
+        for (let i = 0; i < 150 && !/NOCHE|No se pudo/.test(t); i++) { await q.waitForTimeout(200); t = await text(q); }
+        const secs = (Date.now() - t0) / 1000, voice = await words(q);
+        check(`a line that answers nothing (${dead === true ? 'from the start' : 'once the page has come'}): the app opens from its copies, with its voice, in less than 20 s`,
+          /NOCHE 3 DE 3/.test(t) && secs < 20 && voice > 0, `${secs.toFixed(1)} s, ${voice} word clips: ${t.slice(0, 60)}`);
+        site.set({ dead: false });
+        await ctx.close();
+      }
+      for (const how of ['cut', 'full']) {
+        const ctx = await b.newContext(phone);
+        const before = await first(ctx);
+        /* a deploy: every script and board says something new, so no answer is «not modified» */
+        const files = {};
+        for (const u of Object.keys(before)) { const f = new URL(u).pathname; if (/\.(js|html)$/.test(f) && f !== '/sw.js') files[f] = fs.readFileSync(path.join(ROOT, f), 'utf8') + (/\.js$/.test(f) ? '\n/* two */\n' : '\n<!-- two -->\n'); }
+        site.set({ files, cut: how === 'cut' });
+        const q = await ctx.newPage();
+        if (how === 'full') { const cdp = await ctx.newCDPSession(q); await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(START).origin, quotaSize: 1 }); }
+        await q.goto(START, { waitUntil: 'commit', timeout: 20000 }).catch(() => {});
+        await q.waitForTimeout(how === 'cut' ? 6000 : 3500);
+        site.set({ files: {}, cut: false });
+        await offline(ctx, true);
+        const v = await visit(ctx), after = await copies(v.p), short = Object.keys(before).filter((u) => !after[u] || after[u] < before[u]);
+        check(`${how === 'cut' ? 'after a visit whose every answer broke off in the middle' : 'after a visit on a full phone'}, following a deploy, every file still has a whole copy and the app opens without a connection`,
+          /NOCHE 3 DE 3/.test(v.t) && !short.length && Object.keys(before).length > 30, `${Object.keys(before).length} files, ${short.length} lost or cut ${short.slice(0, 3).join(' ')} | ${v.t.slice(0, 60)}`);
+        await offline(ctx, false);
+        await ctx.close();
+      }
+    } finally { await site.close(); }
   }
 
   await b.close();
