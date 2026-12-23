@@ -19,7 +19,10 @@
    - «Ejapo ñe'ẽjoaju» (a mode of Build): three sentences of the night, as they are written (capital and full stop),
      and one word more that ends another; one order only is right.
    - The big star (Check): one question on what a task needs, one on the step that comes next, three on words, no
-     answer twice nor both cards of one thing; once answered, the whole task, or the step found, is said.
+     answer twice nor both cards of one thing; the pictures beside the step that comes next are of steps already done
+     (never one still to come, of which «¿Y después?» would be true too); a thing turned on or off is asked for as it
+     ends up, not as the house game has it tapped; with the voice off what is asked stays written until it is answered;
+     once answered, the whole task, or the step found, is said.
    Usage: node tests/test-instructions.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {}, removeEventListener() {} }; global.navigator = {};
@@ -165,6 +168,7 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
       if (on && (said.join() !== W(w.use.gn) || v.taskOn || !v.listenMode)) bad(where, 'opens saying ' + list(said) + (v.taskOn ? ', its task written' : ''));
       /* the voice off: his bubble writes the task by the crossed speaker; no clip: the task is there to read */
       if (!m.voice && (said.length || !v.listenMode || v.wave.mute !== 1 || !v.bubble.on || v.bubble.text !== w.use.gn)) bad(where, 'his bubble writes «' + (v.bubble.on ? v.bubble.text : '') + '»');
+      if (!m.voice) { run(20000); v = b.draw(); if (!v.bubble.on || v.bubble.text !== w.use.gn) bad(where, 'the voice off, «' + w.use.gn + '» is gone from his bubble before it is answered'); }
       if (!m.clips && (said.length || !v.readMode || v.target.gn !== w.use.gn)) bad(where, 'read, it shows «' + v.target.gn + '»');
       /* a miss: the task is written, and heard again */
       const miss = v.options.findIndex((o) => o.key !== w.picKey);
@@ -354,7 +358,7 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
 }));
 
 /* ---------- the big star ---------- */
-let asked = 0;
+let asked = 0, turned = 0;
 const kinds = {};
 TRACKS.forEach((t) => MODES.forEach((m) => {
   const on = m.voice && m.clips;
@@ -378,8 +382,19 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
         const hear = on && t !== 'L1' && r % 2 === 0;
         if (hear) { run(1500); v = b.draw(); }
         if (hear ? !v.listenMode || v.lineRead || said.join() !== [ln.key, ln.ask.key].join() : v.listenMode || !v.lineRead || said.length || v.line.gn !== C.norm(ln.gn)) bad(where, '«' + ln.gn + '» is asked ' + (v.listenMode ? 'by ear' : 'to be read') + ', saying ' + list(said));
-        if (!night1 && v.options.some((o) => o.key === steps[at].picKey)) bad(where, '«' + ln.gn + '» «' + ln.ask.gn + '»: the step itself is among the cards');
+        if (!night1) {
+          /* the other cards are steps already done, none of them one that comes after too: a step whose own words begin
+             with «Upéi», or the hands to wash when what comes next is to eat */
+          const others = v.options.filter((o) => o.key !== q.picKey).map((o) => steps.findIndex((x) => x.picKey === o.key));
+          if (others.some((k) => k < 0 || k >= at || /^upéi/i.test(steps[k].gn) || (k === 0 && at + 1 === steps.length - 1))) bad(where, '«' + ln.gn + '» «' + ln.ask.gn + '» is asked beside ' + others.map((k) => '«' + (steps[k] || {}).gn + '»').join(' and '));
+        }
         kinds[ln.gn] = 1;
+      } else {
+        /* what is asked, by ear or written: with the voice off it stays in his bubble until it is answered */
+        const by = v.listenMode, ask = q.turn ? (by ? 'Escuchá: ¿cómo queda?' : '¿Cómo queda?') : by ? 'Escuchá y tocá el dibujo' : '¿Qué dibujo es?';
+        if (v.ask !== ask) bad(where, '«' + q.gn + '» is asked «' + v.ask + '», not «' + ask + '»');
+        if (q.turn) turned++;
+        if (!m.voice && by) { run(20000); v = b.draw(); if (!v.bubble.on || v.bubble.text !== q.gn) bad(where, 'the voice off, «' + q.gn + '» is gone from his bubble before it is answered'); }
       }
       said = []; now += 1000; v.options.filter((o) => o.key === q.picKey)[0].pick(); run(50); v = b.draw();
       if (ln && on && said.join() !== ln.said.key) bad(where, '«' + ln.gn + '» answered, it says ' + list(said) + ', not «' + ln.said.gn + '»');
@@ -391,7 +406,9 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
     b.close();
   }
 }));
-if (Object.keys(kinds).length !== uses.length + steps.length - 1) bad('big star', 'asks about ' + Object.keys(kinds).length + ' of the ' + uses.length + ' tasks and the ' + (steps.length - 1) + ' steps that have a next one');
+/* a step is asked about once two before it can stand beside it: the last three that have a next one */
+if (Object.keys(kinds).length !== uses.length + 3) bad('big star', 'asks about ' + Object.keys(kinds).length + ' of the ' + uses.length + ' tasks and the 3 steps that have two done before them');
+if (!turned) bad('big star', 'never asks about a thing turned on or off');
 
 console.log(used + ' tasks, ' + told + ' instructions in the house, ' + put + ' steps put in order, ' + built + ' sentences and ' + asked + ' questions played; ' +
   Object.keys(plans).length + ' houses, ' + Object.keys(decks).length + ' recipes, ' + Object.keys(orders).length + ' orders of tasks dealt');

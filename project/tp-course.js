@@ -417,8 +417,10 @@
      meanwhile, for as long as the file is coming (however slow the line: the voice's own loader gives a stalled file up
      after a minute), and plays once the file is in if the board still says it then: the board is still there (its
      timers run), no other word was asked for since, and it has not moved on (said: each board turns it off when it
-     goes to its next round or card). The timers go in board.timers, which every game board clears when it goes. */
-  C.listen = function (board, key) {
+     goes to its next round or card). stay: a word that cannot be heard (the voice off, say) stays written until the
+     board moves on, not a moment: in a round asked by ear it is all the child has to go by. The timers go in
+     board.timers, which every game board clears when it goes. */
+  C.listen = function (board, key, stay) {
     var S = window.tpSound;
     if (S && S.unlock) S.unlock();
     var played = !!(S && S.has && S.has(key) && S.play(key));
@@ -427,7 +429,7 @@
     board.setState({ said: true, voiced: played });
     clearTimeout(board.saidT);
     board.saidT = 0;
-    if (!coming) {
+    if (!coming && (played || !stay)) {
       board.saidT = setTimeout(function () { board.setState({ said: false }); }, played && S.ms ? Math.max(900, S.ms(key) + 300) : 1800);
       timers.push(board.saidT);
     }
@@ -437,12 +439,13 @@
       if (board.dueWord !== due || board.gone) return;
       if (S.has(key)) {
         board.dueWord = null;
-        if (board.state && board.state.said && !board.state.voiced) C.listen(board, key);
+        if (board.state && board.state.said && !board.state.voiced) C.listen(board, key, stay);
         return;
       }
       if (S.coming(key)) { (board.timers = board.timers || []).push(setTimeout(poll, 200)); return; }
       /* the file did not come (it failed): the written word stays a moment longer, as without a voice */
       board.dueWord = null;
+      if (stay) return;
       clearTimeout(board.saidT);
       board.saidT = setTimeout(function () { board.setState({ said: false }); }, 1800);
       (board.timers = board.timers || []).push(board.saidT);
@@ -959,8 +962,8 @@
   /* The lines of a night the big star can ask about, and the question on each ({ line, gn, es, right, foils, said },
      the words by how they are written; said: what is said once it is answered, when that is not the line again): those
      of a text; a thing's use, its task heard and the thing to find among the night's others; a step, and the one after
-     it to find among those that are neither; a tale's page, and one of its questions (who, where, when, what), whose
-     answers bring their own pictures. text: whether they are a text's. null for a night with none */
+     it to find among steps already done (so from the third on); a tale's page, and one of its questions (who, where,
+     when, what), whose answers bring their own pictures. text: whether they are a text's. null for a night with none */
   C.asksOf = asksOf;
   function asksOf(s) {
     var n = s && (s.data || s), t = C.textOf(s);
@@ -977,9 +980,12 @@
     var steps = n.steps ? cards(s) : [];
     if (steps.length > 3) {
       return { text: false, lines: steps, asks: steps.slice(0, -1).map(function (w, i) {
-        return { line: i, gn: C.ASK_UI.next.gn, es: C.ASK_UI.next.es, right: steps[i + 1].gn, foils: steps.filter(function (x, k) { return k !== i && k !== i + 1; }).map(gnOf),
+        /* the wrong pictures are steps already done: of one still to come «¿Y después?» would be true too, as it would
+           of the step whose own words begin with «Upéi» (después), and of washing the hands before eating */
+        var foils = steps.filter(function (x, k) { return k < i && !/^upéi/i.test(C.norm(x.gn)) && !(k === 0 && i + 1 === steps.length - 1); });
+        return { line: i, gn: C.ASK_UI.next.gn, es: C.ASK_UI.next.es, right: steps[i + 1].gn, foils: foils.map(gnOf),
           said: { gn: steps[i + 1].gn, es: steps[i + 1].es } };
-      }) };
+      }).filter(function (a) { return a.foils.length > 1; }) };
     }
     var tale = taleOf(s);
     if (tale && tale.asks.length) {

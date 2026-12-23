@@ -8,7 +8,8 @@
    clip approved (what is asked by ear follows the voice index) or a unit added. It was first taken from Check as it was
    before the rhyme and line questions came, and again since for the clips approved, for the pictures of a question
    asked in 1.º grado's units 6 to 8 (a raised hand and what is asked for, no longer the plain thing: 26 attempts
-   changed), and for 3.º grado's unit 1 (18 added).
+   changed), for 3.º grado's unit 1 (18 added), and for its recipe's question, whose wrong pictures are now steps
+   already done (its 18 changed).
    Then the words a child has missed, which come first (tpCourse.missedOf), and the picking games and the big star
    saying which they are (act.tried). Then 2.º grado's unit 6, whose big star asks about its texts first: a rhyme, a
    question on a line of each other night, two words brought back, no picture twice, and its fallbacks (below). */

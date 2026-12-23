@@ -273,8 +273,10 @@ const finished = st.over || words.length === 0;
 this.finished = finished;
 const again = !!(s && ((app.done || {})[s.id] || {}).pairs);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
-/* a word heard now, by the card k: Mborevi'i talks while it plays (C.listen) */
-const hear = (k) => { this.setState({ heard: k }); C.listen(this, 'w:' + C.fold(deck[k].w.gn)); };
+/* a word heard now, by the card k: Mborevi'i talks while it plays (C.listen); with the voice off a sound star's word
+   stays written while its card is up */
+const hear = (k) => { this.setState({ heard: k }); C.listen(this, 'w:' + C.fold(deck[k].w.gn), true); };
+const hushed = (x) => (this.state.said && !this.state.voiced ? Object.assign(x, { said: false }) : x);
 /* a tap reads the game as it is when it comes */
 const flip = (k) => () => {
 const now = this.state;
@@ -284,7 +286,7 @@ const turns = Object.assign({}, now.turns);
 turns[k] = (turns[k] || 0) + 1;
 /* a sound star says its word as it turns; a picture or a word is silent */
 if (c.kind === 'sound') hear(k);
-if (!now.open.length) { this.setState({ open: [k], last: null, turns }); return; }
+if (!now.open.length) { this.setState(c.kind === 'sound' ? { open: [k], last: null, turns } : hushed({ open: [k], last: null, turns })); return; }
 const a = now.open[0];
 const tries = now.tries + 1;
 if (deck[a].i === c.i) {
@@ -306,7 +308,7 @@ this.timers.push(setTimeout(() => {
 const t2 = Object.assign({}, this.state.turns);
 t2[a] = (t2[a] || 0) + 1;
 t2[k] = (t2[k] || 0) + 1;
-this.setState({ open: [], busy: false, turns: t2 });
+this.setState(hushed({ open: [], busy: false, turns: t2 }));
 }, 1000));
 }
 };
@@ -377,8 +379,9 @@ backSpark: C.sparkleD(16, 18, 6) + C.sparkleD(64, 62, 5) + C.sparkleD(66, 16, 4)
 playing: !finished, finished,
 say,
 talk,
-/* a sound star's word, written, when it cannot be heard: in his bubble, above the line (which can take two rows) */
-bubble: { on: !!(st.said && !st.voiced && !finished && heardCard && heardCard.kind === 'sound'), text: heardCard ? heardCard.w.gn : '' },
+/* a sound star's word, written, when it cannot be heard: in his bubble, above the line (which can take two rows, and
+   says a found pair's word itself) */
+bubble: { on: !!(st.said && !st.voiced && !finished && !last && heardCard && heardCard.kind === 'sound'), text: heardCard ? heardCard.w.gn : '' },
 pose: finished || last ? 'happy' : miss ? 'oops' : st.said ? 'listen' : 'stand',
 triesLine: 'Los encontraste en ' + st.tries + ' vueltas.',
 fresh: !again,

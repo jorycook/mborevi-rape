@@ -125,6 +125,10 @@ Voz apagada
 <path d="{{ s.fig.lines }}" stroke="#8F80E6" stroke-width="3" stroke-linecap="round" fill="none"/>
 <path d="{{ s.fig.off }}" fill="#4B3D9A" stroke="#B4A8F2" stroke-width="2.4" stroke-linejoin="round"/>
 </g>
+<g stroke-width="1.8" stroke-linejoin="round" opacity="{{ s.keptO }}">
+<path d="{{ s.kept }}" fill="#FFD34E" stroke="#3B2418"/>
+<path d="{{ s.unkept }}" fill="#2E2272" stroke="#CFC6FF"/>
+</g>
 </svg>
 <sc-if value="{{ s.hasNum }}" hint-placeholder-val="{{ true }}"><div style="position: relative; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 15px; line-height: 1; margin-top: 3px; color: {{ s.numInk }}">{{ s.num }}</div></sc-if>
 <sc-if value="{{ s.lit }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 2px; top: 2px; width: 60px; height: 60px; box-sizing: border-box; border-radius: 30px; border: 4px solid #FFD34E; opacity: 0; animation: tp-ring-big 700ms ease-out"></div></sc-if>
@@ -206,6 +210,8 @@ Voz apagada
    once when it opens. */
 /* a step every 160 ms, each moving for 200 ms: the next one starts before he stops, so he never halts mid-walk */
 const STEP_MS = 160;
+/* where a lit big star's small stars stand under it, from its middle */
+const SMALL = [[-14, 31], [0, 34.5], [14, 31]];
 /* how long the grown-ups' gate (their icon, or the «Voz apagada» chip) is held before it opens */
 const HOLD_MS = 1500;
 /* the unit's title: its size, the smallest it is drawn at to fit its one line, and the header's width */
@@ -461,6 +467,7 @@ let d = '';
 let face = 'M0 0';
 let num = '';
 let aria = '';
+let kept = 0;
 let open = (e) => e.preventDefault();
 let href = 'Main.dc.html';
 let off = 'true';
@@ -478,8 +485,10 @@ look = done ? 'done' : isNow ? 'now' : free ? 'open' : s.ready ? 'locked' : 'soo
 d = C.puffyD(0, 0, r);
 if (done) face = big ? 'M-9 -1q3.4-4.6 6.8 0M2.2 -1q3.4-4.6 6.8 0M-4.6 6q4.6 4.6 9.2 0' : FACE;
 if (!big && !done) num = String(s.night);
+/* a lit big star keeps its best small stars (one to three) under it: played again and with fewer, none goes out */
+if (big && done) kept = Math.max(1, Math.min(3, ((app.checks || {})[s.id] || {}).stars || 1));
 const name = big ? 'Estrella grande de la unidad ' + s.unit : 'Noche ' + s.night + ' de la unidad ' + s.unit;
-aria = name + (done ? ': hecha. Jugar otra vez' : isNow ? ': es la de hoy. Abrir' : free ? ': abierta. Jugar' : s.ready ? ': todavía no' : ': en preparación');
+aria = name + (done ? ': hecha' + (kept ? ', ' + kept + ' de 3 estrellas' : '') + '. Jugar otra vez' : isNow ? ': es la de hoy. Abrir' : free ? ': abierta. Jugar' : s.ready ? ': todavía no' : ': en preparación');
 if (done || isNow || free) {
 off = 'false';
 href = big ? 'Check.dc.html' : 'Tonight.dc.html';
@@ -500,6 +509,7 @@ ring: ringOn ? 'tp-ring 1.8s ease-out infinite' : 'none',
 lit,
 pop: lit ? 'tp-yes-big 520ms cubic-bezier(.2,.8,.2,1)' : 'none',
 gateO: st.role === 'gate' ? 1 : 0,
+keptO: kept ? 1 : 0, kept: kept ? SMALL.slice(0, kept).map((q) => C.puffyD(q[0], q[1], 6.4)).join('') : 'M0 0', unkept: kept ? SMALL.slice(kept).map((q) => C.puffyD(q[0], q[1], 5.6)).join('') || 'M0 0' : 'M0 0',
 fig: st.role === 'gate' && nextMeta ? C.figure(nextMeta.sky, 0) : { lines: 'M0 0', off: 'M0 0' }
 });
 });
@@ -578,18 +588,20 @@ href: 'Check.dc.html', go: (e) => { if (act) { e.preventDefault(); act.open(cur.
 } else if (prog.shines) {
 /* the grade shines: the sky, where Mborevi'i walks on to the next grade, when that grade has nights to play; else a
    grade that has (the child's own first: tpCourse.meanwhile); else, with nothing left to play anywhere, the sky opened
-   on this grade's sheet of units, to play one again (as its «Jugar otra vez» does): never the sky's pick alone, whose
-   «Jaha!» would only lead back here */
+   on a sheet of units, to play one again (as its «Jugar otra vez» does): never the sky's pick alone, whose «Jaha!»
+   would only lead back here */
 const onward = !!next && !!C.next(app, next);
 const there = onward ? null : C.meanwhile(app, g);
+/* (the child's own grade's sheet, once it has a lit unit: not the nights of the last grade its path came to) */
+const own = app.home && app.home !== g && C.progress(app, app.home).units.some((u) => u.lit) ? { code: app.home, label: C.meta(app.home).label } : null;
 card = {
 kickerGn: "VY'APAVẼ!", kicker: ' · ' + meta.label.toUpperCase(), kickerInk: '#B4235C',
 title: sky.gn + ' omimbi!', lang: 'gn',
-sub: 'Encendiste todas las estrellas de ' + sky.gn + '. ' + (onward ? 'Mirá el cielo: Mborevi\'i sigue caminando.' : there ? 'Mientras tanto, jugá en ' + there.label + '.' : 'Mientras tanto, jugá otra vez sus noches.'),
+sub: 'Encendiste todas las estrellas de ' + sky.gn + '. ' + (onward ? 'Mirá el cielo: Mborevi\'i sigue caminando.' : there ? 'Mientras tanto, jugá en ' + there.label + '.' : own ? 'Mientras tanto, jugá otra vez las noches de ' + own.label + '.' : 'Mientras tanto, jugá otra vez sus noches.'),
 hasGames: false, games: [], gamesLabel: '', gamesAria: '',
 btn: onward ? 'Yvága' : 'Jaha!', btnLang: 'gn', btnEs: onward ? 'Ver el cielo' : there ? 'Ir a ' + there.label : 'Jugar otra vez',
 href: there ? 'Main.dc.html' : 'Sky.dc.html',
-go: (e) => { if (!act) return; e.preventDefault(); if (onward) act.go('Sky'); else if (there) act.grade(there.code); else act.go('Sky', null, { sheet: g }); }
+go: (e) => { if (!act) return; e.preventDefault(); if (onward) act.go('Sky'); else if (there) act.grade(there.code); else act.go('Sky', null, { sheet: own ? own.code : g }); }
 };
 } else {
 /* a grade with nights left (the child's own first: tpCourse.meanwhile); with every written night played, this grade's

@@ -168,6 +168,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-for>
 </div>
+<sc-if value="{{ hasKept }}" hint-placeholder-val="{{ false }}"><div style="font-size: 15px; font-weight: 800; color: #FFE7A3">{{ keptLine }}</div></sc-if>
 </div>
 </sc-if>
 
@@ -192,7 +193,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <a href="Shine.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Encender la estrella</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ doneEs }}</span>
 </a>
 </sc-if>
 </div>
@@ -212,7 +213,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    after two the right card glows. The other pictures of a question are the unit's (of a word brought back, its own
    unit's). It is a celebration, not an exam: the star always lights, and one to three small stars, counted out one by
    one, say how it went at the first try. At the end the result is announced and the button to light the star takes
-   the focus (it works at once, while the stars still come).
+   the focus (it works at once, while the stars still come). Played again it is lit already, and keeps its best: the
+   card says so when the child has fewer small stars this time, and how many there are now when there are more.
    A unit with texts (2.º grado unit 6: a poem, a tongue twister, a song) asks about them first, each in its night's
    place: a rhyme (a word of the poem heard, its picture on a tile with the word written under it, the cards named one
    by one after it, and the word that ends the same to find; heard on every track, its words written with the voice
@@ -231,6 +233,8 @@ const ROUNDS = 5;
 /* the end card's lines, «Mbyja guasu omimbi!» and how it went under it (390 × 844), kept clear of the sky's stars as
    every board keeps its own lines (C.SKY_CLEAR): a dot by a letter reads as one more mark */
 const END_CLEAR = [16, 302, 374, 374];
+/* and the line under the small stars, on a big star played again */
+const KEPT_CLEAR = [40, 434, 350, 462];
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -495,11 +499,11 @@ const named = opts.map((o, k) => ({ key: 'w:' + C.fold(o.gn), gn: o.gn, k }));
 const lineItems = ln ? [{ key: ln.key, gn: ln.gn, k: -1, line: true }].concat(ln.ask.key && C.voicedKey(ln.ask.key) ? [{ key: ln.ask.key, gn: ln.ask.gn, k: -1 }] : []) : [];
 const listen = () => {
 this.heardIn = id;
-if (kind === 'word') { C.listen(this, key); return; }
+if (kind === 'word') { C.listen(this, key, true); return; }
 if (!id) return;
 if (kind === 'line') { this.hear(id, lineItems); return; }
 /* the rhyme: with the voice off the cue written in his bubble; once answered, the cue and the word found */
-if (quiet) C.listen(this, cueItem.key);
+if (quiet) C.listen(this, cueItem.key, true);
 else if (this.state.right) this.hear(id, [cueItem, { key, gn: target.gn, k: -1 }]);
 else this.hear(id, [cueItem], named);
 };
@@ -507,7 +511,7 @@ else this.hear(id, [cueItem], named);
    is written on the card already) */
 const replay = () => {
 if (kind === 'word') { if (!read || (S && S.has(key))) listen(); return; }
-if (kind === 'rhyme') { if (quiet) C.listen(this, cueItem.key); else this.hear(id, [cueItem]); return; }
+if (kind === 'rhyme') { if (quiet) C.listen(this, cueItem.key, true); else this.hear(id, [cueItem]); return; }
 if (!read) this.hear(id, lineItems);
 else if (!quiet && S && S.has && S.has(ln.key)) this.hear(id, lineItems.slice(0, 1));
 };
@@ -608,6 +612,10 @@ for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6; rays += 'M95 95L' + 
    only fade in. All is in place within 1.6 s (three stars start a little sooner), and the button works from the
    start. */
 const at = Math.min(650, 1590 - 520 - 320 * (stars - 1));
+/* A big star played again: it is lit already, and keeps the best of its results. Fewer small stars than it had, and
+   the card says the others are still there; more, and it says how many there are now. */
+const had = s ? Math.min(3, ((app.checks || {})[s.id] || {}).stars || 0) : 0;
+const keptLine = !had || had === stars ? '' : had > stars ? 'Tus ' + had + ' estrellas siguen encendidas.' : '¡Ahora tenés ' + stars + ' estrellas!';
 const earned = [0, 1, 2].map((k) => (k < stars
 ? { d: C.puffyD(22, 23, 19), fill: '#FFD34E', anim: 'tp-pop-big 520ms cubic-bezier(.2,.8,.2,1) ' + (at + 320 * k) + 'ms both', ring: 'tp-ring-big 700ms ease-out ' + (at + 320 * k) + 'ms' }
 : { d: C.puffyD(22, 23, 19), fill: 'transparent', anim: 'tp-fade 300ms ' + (at + 320 * stars) + 'ms both', ring: 'none' }));
@@ -623,7 +631,7 @@ this.leave = () => { this.hush(); if (finished || (st.right && r + 1 >= n)) act.
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const cp = rh ? split(rh.cue) : { head: '', tail: '' };
 return {
-field: C.starfield('check', 390, 40, 760, 60, finished ? C.SKY_CLEAR.concat([END_CLEAR]) : C.SKY_CLEAR),
+field: C.starfield('check', 390, 40, 760, 60, finished ? C.SKY_CLEAR.concat([END_CLEAR], keptLine ? [KEPT_CLEAR] : []) : C.SKY_CLEAR),
 unitLine: (unit.gn ? C.norm(unit.gn) : 'Unidad ' + unitN) + ' · ' + fig.gn,
 dots: words.map((x, k) => ({ star: C.puffyD(10, 10.5, 8.6), fill: finished || k < r ? '#FFD34E' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Pregunta ' + Math.min(r + 1, n) + ' de ' + n,
@@ -642,10 +650,13 @@ target, wordSize: C.chars(target.gn).length > 14 ? '28px' : '40px',
 /* the question: a word's in Spanish; the rhyme's and a line's in Guarani and Spanish (the Spanish alone while its
    Guarani is still to be written) */
 askOne: kind === 'word', askTwo: kind !== 'word',
-ask: read ? '¿Qué dibujo es?' : 'Escuchá y tocá el dibujo',
+/* a thing turned on or off (3.º grado unit 1): how it ends up. In the house game a child lights the lamp that is dark:
+   here the right picture is the lamp once it is lit, with the dark one beside it */
+ask: target.turn ? (read ? '¿Cómo queda?' : 'Escuchá: ¿cómo queda?') : read ? '¿Qué dibujo es?' : 'Escuchá y tocá el dibujo',
 two: rh ? { gn: C.TEXT_UI.rhymeAsk.gn, es: C.TEXT_UI.rhymeAsk.es } : ln ? { gn: ln.ask.gn, es: ln.ask.es } : { gn: '', es: '' },
 options, listen,
-/* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
+/* with the voice off the speaker is crossed out, and the word written in his bubble, for a grown-up to say, until it is
+   answered (a tap writes it again) */
 wave: { on: wave, arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0, mute: app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: app.voice === false ? 'Voz apagada: mostrar la palabra escrita' : kind === 'rhyme' ? 'Escuchar la palabra y los dibujos' : kind === 'line' ? 'Escuchar la línea' : 'Escuchar la palabra',
 talk,
@@ -661,7 +672,8 @@ rays,
 resultLine: first + ' de ' + n + ' a la primera.',
 earned,
 earnedAria: stars + ' de 3 estrellas',
-announce: finished && n ? "Mbyja guasu omimbi! ¡La estrella grande brilla! " + first + ' de ' + n + ' a la primera: ' + stars + ' de 3 estrellas.' : '',
+hasKept: finished && !!keptLine, keptLine, doneEs: had ? 'Volver al camino' : 'Encender la estrella',
+announce: finished && n ? "Mbyja guasu omimbi! ¡La estrella grande brilla! " + first + ' de ' + n + ' a la primera: ' + stars + ' de 3 estrellas.' + (keptLine ? ' ' + keptLine : '') : '',
 doneRef: this.doneRef,
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
 done: (e) => { if (act) { e.preventDefault(); act.checked(first, n); } }

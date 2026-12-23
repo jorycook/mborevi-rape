@@ -495,6 +495,58 @@ let earlier = 0;
   Object.assign(S, was);
 }
 
+/* With the voice off, what a round by ear would say is all the child has to go by: once written in Mborevi'i's bubble
+   it is still there when every timer has run, until the round is answered. Every night and every big star heard by ear,
+   on every track: Pick, the big star, YesNo, Catch, and Pairs by ear (a sound star's word stays while its card is up,
+   and goes when the two turn back, or once the pair is found: the line under the cards says it) */
+let stayed = 0;
+{
+  window.__tpSalt = 'stay';
+  const E = { preventDefault() {} };
+  const same = (a, b) => C.fold(a) === C.fold(b);
+  C.ORDER().forEach((g) => C.sessions(g).forEach((s, at) => ['L1', 'L2', 'BI'].forEach((track) => {
+    if (!s.ready) return;
+    const boards = s.kind === 'check' ? [['Check', 'check']] : [['Pick', 'pick'], ['YesNo', 'yesno'], ['Catch', 'catch'], ['Pairs', 'pairs']].filter(() => C.isOral(s, track));
+    boards.forEach(([name, game]) => {
+      const c = new B[name]({ app: C.view(Object.assign(C.sample(g, track, at), { cur: s.id, game: s.kind === 'check' ? null : game, voice: false })), act });
+      let v = c.renderVals();
+      if (c.componentDidMount) c.componentDidMount();
+      if (name === 'Pairs') {
+        const D = c.deckOf(s, true), sound = D.cards.findIndex((x) => x.kind === 'sound');
+        if (sound < 0) return;
+        const other = D.cards.findIndex((x) => x.kind === 'pic' && x.i !== D.cards[sound].i), pair = D.cards.findIndex((x) => x.kind === 'pic' && x.i === D.cards[sound].i);
+        const word = D.cards[sound].w.gn, on = () => { v = c.renderVals(); return v.bubble.on && same(v.bubble.text, word); };
+        v.cards[sound].flip(E); flush();
+        if (!on()) bad(s, track, game, 'the voice off: «' + word + '» is gone from the bubble with its sound star still up');
+        c.renderVals().cards[other].flip(E);
+        if (!on()) bad(s, track, game, 'the voice off: «' + word + '» is gone from the bubble with its two cards still up');
+        flush();
+        if (c.renderVals().bubble.on) bad(s, track, game, 'the voice off: «' + word + '» stays in the bubble with its cards turned back');
+        c.renderVals().cards[sound].flip(E); flush(); c.renderVals().cards[pair].flip(E);
+        if (c.renderVals().bubble.on || !same(c.renderVals().say.gn.replace(/!$/, ''), word.replace(/!$/, ''))) bad(s, track, game, 'the voice off: the pair of «' + word + '» found, the bubble ' + (c.renderVals().bubble.on ? 'stays' : 'goes') + ' and the line says «' + c.renderVals().say.gn + '»');
+        stayed++;
+        return;
+      }
+      for (let r = 0; r < 12 && !v.finished; r++) {
+        now += 1000;
+        const what = name === 'Check' ? (v.rhymeMode ? c.qList[r].rhyme.cue.gn : v.target.gn) : '';
+        if (name === 'Check' && !(v.listenMode || v.rhymeMode)) { v.options.forEach((o) => o.pick()); flush(); v = c.renderVals(); continue; }
+        /* the word asked for by its speaker (as it asks for itself when the round opens): written, and still there */
+        const ask = v.listen || v.ask;
+        if (!ask) { bad(s, track, game, 'the voice off: no speaker to write the word'); break; }
+        ask(E); flush();
+        v = c.renderVals();
+        if (!v.bubble.on || !v.bubble.text || (what && !same(v.bubble.text, what))) { bad(s, track, game, 'the voice off: round ' + (r + 1) + '\'s word is gone from the bubble before it is answered (' + (what || v.bubble.text) + ')'); break; }
+        stayed++;
+        if (name !== 'Pick' && name !== 'Check') break;
+        v.options.forEach((o) => o.pick()); flush(); v = c.renderVals();
+      }
+    });
+    timers.length = 0;
+  })));
+  window.__tpSalt = '';
+}
+
 /* A request for permission, as the boards deal it on every track: Pick (by ear and to read), the big star and the
    catch game show the same thing wished beside it (tpCourse.CONTRAST: «Hay'use», a drop of water, beside «Ikatúpa
    hay'u?»), so that catching «y'u» alone does not find it; YesNo never names the wish for the request's picture,
@@ -997,6 +1049,6 @@ let foilRounds = 0;
   if (!back) problems.push('the rhyme game: no wrong card came back in a later round over 1500 plays: more is set aside than the cues, the right words and the pictures of two names');
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + earlier + ' nights and tracks by ear with one of tonight\'s lines heard (simulated), Say on words of the nights before; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + stayed + ' rounds with the voice off, the word written until it is answered; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + earlier + ' nights and tracks by ear with one of tonight\'s lines heard (simulated), Say on words of the nights before; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

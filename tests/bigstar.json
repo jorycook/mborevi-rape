@@ -2387,41 +2387,41 @@
  "g3u01c L1 «»": [
   "L typycha @typycha | typycha, jetapa, japepo",
   "R Embogue ta'ãngambyry @ta'ãngambyry-off | ta'ãngambyry-off, ta'ãngambyry-on, jakaru",
-  "L Ñambojy mbeju páilape @mbeju-4 | mbeju-4, jepohei, mbeju-1",
+  "L Jakaru oñondive! @jakaru | jakaru, mbeju-3, mbeju-1",
   "R jetapa @jetapa | mbeju-4, mbeju-3, jetapa",
   "R Embogue tesape @tesape-off | mbeju-1, tesape-off, tesape-on"
  ],
  "g3u01c L1 «» none lit": [
   "L typycha @typycha | typycha, jetapa, japepo",
   "R Embogue ta'ãngambyry @ta'ãngambyry-off | ta'ãngambyry-off, ta'ãngambyry-on, jakaru",
-  "L Ñambojy mbeju páilape @mbeju-4 | mbeju-4, jepohei, mbeju-1",
+  "L Jakaru oñondive! @jakaru | jakaru, mbeju-3, mbeju-1",
   "R jetapa @jetapa | mbeju-4, mbeju-3, jetapa",
   "R Embogue tesape @tesape-off | mbeju-1, tesape-off, tesape-on"
  ],
  "g3u01c L1 «a»": [
   "R jetapa @jetapa | mbeju-3, mbeju-4, jetapa",
-  "L Emoĩ aramirõ, ñandy ha kesu @mbeju-1 | jakaru, mbeju-4, mbeju-1",
+  "L Jakaru oñondive! @jakaru | mbeju-1, mbeju-3, jakaru",
   "R Emyendy ta'ãngambyry @ta'ãngambyry-on | ta'ãngambyry-on, mbeju-1, ta'ãngambyry-off",
   "R Embogue tesape @tesape-off | tesape-on, tesape-off, mbeju-4",
   "L typycha @typycha | japepo, jetapa, typycha"
  ],
  "g3u01c L1 «a» none lit": [
   "R jetapa @jetapa | mbeju-3, mbeju-4, jetapa",
-  "L Emoĩ aramirõ, ñandy ha kesu @mbeju-1 | jakaru, mbeju-4, mbeju-1",
+  "L Jakaru oñondive! @jakaru | mbeju-1, mbeju-3, jakaru",
   "R Emyendy ta'ãngambyry @ta'ãngambyry-on | ta'ãngambyry-on, mbeju-1, ta'ãngambyry-off",
   "R Embogue tesape @tesape-off | tesape-on, tesape-off, mbeju-4",
   "L typycha @typycha | japepo, jetapa, typycha"
  ],
  "g3u01c L1 «b»": [
   "R Embogue tesape @tesape-off | tesape-on, jepohei, tesape-off",
-  "L Upéi emoĩ juky ha kamby @mbeju-2 | mbeju-3, mbeju-2, jakaru",
+  "L Jakaru oñondive! @jakaru | mbeju-1, jakaru, mbeju-3",
   "L japepo @japepo | japepo, typycha, havõ",
   "R jetapa @jetapa | mbeju-3, jakaru, jetapa",
   "R Embogue ta'ãngambyry @ta'ãngambyry-off | mbeju-2, ta'ãngambyry-on, ta'ãngambyry-off"
  ],
  "g3u01c L1 «b» none lit": [
   "R Embogue tesape @tesape-off | tesape-on, jepohei, tesape-off",
-  "L Upéi emoĩ juky ha kamby @mbeju-2 | mbeju-3, mbeju-2, jakaru",
+  "L Jakaru oñondive! @jakaru | mbeju-1, jakaru, mbeju-3",
   "L japepo @japepo | japepo, typycha, havõ",
   "R jetapa @jetapa | mbeju-3, jakaru, jetapa",
   "R Embogue ta'ãngambyry @ta'ãngambyry-off | mbeju-2, ta'ãngambyry-on, ta'ãngambyry-off"
@@ -2429,41 +2429,41 @@
  "g3u01c L2 «»": [
   "L typycha @typycha | typycha, jetapa, japepo",
   "R Embogue ta'ãngambyry @ta'ãngambyry-off | ta'ãngambyry-off, ta'ãngambyry-on, jakaru",
-  "L Ñambojy mbeju páilape @mbeju-4 | mbeju-4, jepohei, mbeju-1",
+  "L Jakaru oñondive! @jakaru | jakaru, mbeju-3, mbeju-1",
   "R jetapa @jetapa | mbeju-4, mbeju-3, jetapa",
   "L Embogue tesape @tesape-off | mbeju-1, tesape-off, tesape-on"
  ],
  "g3u01c L2 «» none lit": [
   "L typycha @typycha | typycha, jetapa, japepo",
   "R Embogue ta'ãngambyry @ta'ãngambyry-off | ta'ãngambyry-off, ta'ãngambyry-on, jakaru",
-  "L Ñambojy mbeju páilape @mbeju-4 | mbeju-4, jepohei, mbeju-1",
+  "L Jakaru oñondive! @jakaru | jakaru, mbeju-3, mbeju-1",
   "R jetapa @jetapa | mbeju-4, mbeju-3, jetapa",
   "L Embogue tesape @tesape-off | mbeju-1, tesape-off, tesape-on"
  ],
  "g3u01c L2 «a»": [
   "L jetapa @jetapa | mbeju-3, mbeju-4, jetapa",
-  "L Emoĩ aramirõ, ñandy ha kesu @mbeju-1 | jakaru, mbeju-4, mbeju-1",
+  "L Jakaru oñondive! @jakaru | mbeju-1, mbeju-3, jakaru",
   "L Emyendy ta'ãngambyry @ta'ãngambyry-on | ta'ãngambyry-on, mbeju-1, ta'ãngambyry-off",
   "R Embogue tesape @tesape-off | tesape-on, tesape-off, mbeju-4",
   "L typycha @typycha | japepo, jetapa, typycha"
  ],
  "g3u01c L2 «a» none lit": [
   "L jetapa @jetapa | mbeju-3, mbeju-4, jetapa",
-  "L Emoĩ aramirõ, ñandy ha kesu @mbeju-1 | jakaru, mbeju-4, mbeju-1",
+  "L Jakaru oñondive! @jakaru | mbeju-1, mbeju-3, jakaru",
   "L Emyendy ta'ãngambyry @ta'ãngambyry-on | ta'ãngambyry-on, mbeju-1, ta'ãngambyry-off",
   "R Embogue tesape @tesape-off | tesape-on, tesape-off, mbeju-4",
   "L typycha @typycha | japepo, jetapa, typycha"
  ],
  "g3u01c L2 «b»": [
   "L Embogue tesape @tesape-off | tesape-on, jepohei, tesape-off",
-  "L Upéi emoĩ juky ha kamby @mbeju-2 | mbeju-3, mbeju-2, jakaru",
+  "L Jakaru oñondive! @jakaru | mbeju-1, jakaru, mbeju-3",
   "L japepo @japepo | japepo, typycha, havõ",
   "R jetapa @jetapa | mbeju-3, jakaru, jetapa",
   "L Embogue ta'ãngambyry @ta'ãngambyry-off | mbeju-2, ta'ãngambyry-on, ta'ãngambyry-off"
  ],
  "g3u01c L2 «b» none lit": [
   "L Embogue tesape @tesape-off | tesape-on, jepohei, tesape-off",
-  "L Upéi emoĩ juky ha kamby @mbeju-2 | mbeju-3, mbeju-2, jakaru",
+  "L Jakaru oñondive! @jakaru | mbeju-1, jakaru, mbeju-3",
   "L japepo @japepo | japepo, typycha, havõ",
   "R jetapa @jetapa | mbeju-3, jakaru, jetapa",
   "L Embogue ta'ãngambyry @ta'ãngambyry-off | mbeju-2, ta'ãngambyry-on, ta'ãngambyry-off"
@@ -2471,41 +2471,41 @@
  "g3u01c BI «»": [
   "L typycha @typycha | typycha, jetapa, japepo",
   "R Embogue ta'ãngambyry @ta'ãngambyry-off | ta'ãngambyry-off, ta'ãngambyry-on, jakaru",
-  "L Ñambojy mbeju páilape @mbeju-4 | mbeju-4, jepohei, mbeju-1",
+  "L Jakaru oñondive! @jakaru | jakaru, mbeju-3, mbeju-1",
   "R jetapa @jetapa | mbeju-4, mbeju-3, jetapa",
   "L Embogue tesape @tesape-off | mbeju-1, tesape-off, tesape-on"
  ],
  "g3u01c BI «» none lit": [
   "L typycha @typycha | typycha, jetapa, japepo",
   "R Embogue ta'ãngambyry @ta'ãngambyry-off | ta'ãngambyry-off, ta'ãngambyry-on, jakaru",
-  "L Ñambojy mbeju páilape @mbeju-4 | mbeju-4, jepohei, mbeju-1",
+  "L Jakaru oñondive! @jakaru | jakaru, mbeju-3, mbeju-1",
   "R jetapa @jetapa | mbeju-4, mbeju-3, jetapa",
   "L Embogue tesape @tesape-off | mbeju-1, tesape-off, tesape-on"
  ],
  "g3u01c BI «a»": [
   "L jetapa @jetapa | mbeju-3, mbeju-4, jetapa",
-  "L Emoĩ aramirõ, ñandy ha kesu @mbeju-1 | jakaru, mbeju-4, mbeju-1",
+  "L Jakaru oñondive! @jakaru | mbeju-1, mbeju-3, jakaru",
   "L Emyendy ta'ãngambyry @ta'ãngambyry-on | ta'ãngambyry-on, mbeju-1, ta'ãngambyry-off",
   "R Embogue tesape @tesape-off | tesape-on, tesape-off, mbeju-4",
   "L typycha @typycha | japepo, jetapa, typycha"
  ],
  "g3u01c BI «a» none lit": [
   "L jetapa @jetapa | mbeju-3, mbeju-4, jetapa",
-  "L Emoĩ aramirõ, ñandy ha kesu @mbeju-1 | jakaru, mbeju-4, mbeju-1",
+  "L Jakaru oñondive! @jakaru | mbeju-1, mbeju-3, jakaru",
   "L Emyendy ta'ãngambyry @ta'ãngambyry-on | ta'ãngambyry-on, mbeju-1, ta'ãngambyry-off",
   "R Embogue tesape @tesape-off | tesape-on, tesape-off, mbeju-4",
   "L typycha @typycha | japepo, jetapa, typycha"
  ],
  "g3u01c BI «b»": [
   "L Embogue tesape @tesape-off | tesape-on, jepohei, tesape-off",
-  "L Upéi emoĩ juky ha kamby @mbeju-2 | mbeju-3, mbeju-2, jakaru",
+  "L Jakaru oñondive! @jakaru | mbeju-1, jakaru, mbeju-3",
   "L japepo @japepo | japepo, typycha, havõ",
   "R jetapa @jetapa | mbeju-3, jakaru, jetapa",
   "L Embogue ta'ãngambyry @ta'ãngambyry-off | mbeju-2, ta'ãngambyry-on, ta'ãngambyry-off"
  ],
  "g3u01c BI «b» none lit": [
   "L Embogue tesape @tesape-off | tesape-on, jepohei, tesape-off",
-  "L Upéi emoĩ juky ha kamby @mbeju-2 | mbeju-3, mbeju-2, jakaru",
+  "L Jakaru oñondive! @jakaru | mbeju-1, jakaru, mbeju-3",
   "L japepo @japepo | japepo, typycha, havõ",
   "R jetapa @jetapa | mbeju-3, jakaru, jetapa",
   "L Embogue ta'ãngambyry @ta'ãngambyry-off | mbeju-2, ta'ãngambyry-on, ta'ãngambyry-off"

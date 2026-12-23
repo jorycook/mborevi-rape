@@ -334,7 +334,7 @@ const named = R.options.map((o, k) => ({ w: o, k }));
 const listen = () => {
 if (!id) return;
 this.heardIn = id;
-if (quiet) { C.listen(this, key(R.cue)); return; }
+if (quiet) { C.listen(this, key(R.cue), true); return; }
 if (this.state.right) this.hear(id, R.cue, null, R.right);
 else this.hear(id, R.cue, named);
 };
@@ -406,7 +406,7 @@ this.timers.push(setTimeout(() => { if (this.misses === m) this.setState({ oops:
 this.timers.push(setTimeout(() => {
 const later = this.state;
 if (this.misses !== m || later.r !== r || later.right || later.finished) return;
-if (quiet) C.listen(this, key(R.cue));
+if (quiet) C.listen(this, key(R.cue), true);
 else this.hear(id, R.cue, null, null);
 }, 1400));
 }
@@ -536,7 +536,8 @@ const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
 /* two pictures (near or far) are drawn bigger, side by side */
 const two = opts.length === 2;
 const id = finished ? '' : s.id + ':' + r;
-const listen = () => { this.heardIn = id; C.listen(this, key); };
+/* (with the voice off the word shows written until the round is answered) */
+const listen = () => { this.heardIn = id; C.listen(this, key, true); };
 /* after a miss the word comes back; a word to read only when it has a voice (it is written on the card already) */
 const replay = () => { if (!read || (S && S.has(key))) listen(); };
 this.roundId = id;
@@ -648,7 +649,8 @@ ask: use ? { gn: G.gn, es: G.es } : read ? { gn: C.GAMES.read.gn, es: C.GAMES.re
 target: task ? { gn: st.right ? task.full : task.gn } : target, wordSize: task ? '26px' : len > 14 ? '30px' : '42px',
 options, listen, say,
 cols: two ? 2 : 3,
-/* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
+/* with the voice off the speaker is crossed out, and the word written in his bubble, for a grown-up to say, until the
+   round is answered (a tap writes it again) */
 wave: { on: wave, arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0, mute: app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: app.voice === false ? (use ? 'Voz apagada: mostrar la tarea escrita' : 'Voz apagada: mostrar la palabra escrita') : use ? 'Escuchar la tarea' : 'Escuchar la palabra',
 talk,
