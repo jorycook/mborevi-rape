@@ -237,8 +237,8 @@ this.turns = 0;
 this.doneRef = (el) => { this.doneEl = el; };
 }
 /* part: make (the questions, i the one asked now), told (the pages, p the one shown), mine (the child's own telling),
-   end */
-anew() { return { part: 'make', i: 0, pick: {}, p: 0, said: false, voiced: false, on: false, act: '', peek: false, nudge: '' }; }
+   end (star: did this tale win it?) */
+anew() { return { part: 'make', i: 0, pick: {}, p: 0, said: false, voiced: false, act: '', peek: false, nudge: '', star: false }; }
 componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 hush() { if (this.seq && this.seq.stop) this.seq.stop(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
@@ -312,10 +312,13 @@ const make = C.makeOf ? C.makeOf(s) : null;
 const G = C.GAMES.make;
 const quiet = app.voice === false;
 const again = !!(s && ((app.done || {})[s.id] || {}).make);
-this.endLine = again ? C.VOICE.good : C.VOICE.star;
 const KEYS = C.MAKE;
 const part = make ? st.part : 'end';
 const making = part === 'make', told = part === 'told', mine = part === 'mine', finished = part === 'end';
+/* is there a star to win with this tale, or, on its end card, did it win it? (the card says the same however often it
+   is drawn) */
+const fresh = st.part === 'end' ? st.star : !again && !this.won;
+this.endLine = fresh ? C.VOICE.star : C.VOICE.good;
 const k = KEYS[Math.min(st.i, KEYS.length - 1)];
 const pages = make && !making ? C.madeTale(make, st.pick) : [];
 const p = Math.min(st.p, Math.max(0, pages.length - 1));
@@ -397,7 +400,6 @@ const talk = !!(st.said && st.voiced) && !finished;
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 const lines = page.lines;
 const last = p >= pages.length - 1;
-const fresh = !again && !this.won;
 /* what the close button does, which the phone's Back does too (the star once won is kept, even while another tale is
    being made) */
 this.leave = () => { quietNow(); if (finished || this.won) act.finish('make'); else act.go('Tonight'); };
@@ -439,7 +441,7 @@ e.preventDefault();
 if (!calm()) return;
 if (!last) to({ p: p + 1 });
 else if (told) to({ part: 'mine', p: 0 });
-else to({ part: 'end' });
+else to({ part: 'end', star: fresh });
 },
 another: () => { if (calm()) { quietNow(); this.turns++; this.spoken = ''; this.heardIn = ''; this.setState(this.anew()); } },
 fresh,
