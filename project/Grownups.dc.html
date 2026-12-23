@@ -259,6 +259,8 @@ Agregar otra niña u otro niño
 <div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.45">Voz: MMS-TTS guaraní de Meta AI (Pratap et al., 2023), licencia CC BY-NC 4.0: solo uso no comercial.</div>
 <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">La licencia CC BY-NC 4.0</a>
 <sc-if value="{{ about.hasMade }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Versión publicada el {{ about.made }}.</div></sc-if>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El guaraní de la app se armó con textos escritos y con ayuda de inteligencia artificial. Todavía no lo revisó ningún docente de guaraní.</div>
+<sc-if value="{{ about.voices }}" hint-placeholder-val="{{ false }}"><a href="voces/voces.html" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Hablás guaraní? Escuchá las voces y marcá las que suenan mal</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">Baja unos 2 megas. Las marcas quedan en este aparato: al final las copiás y las mandás.</span></a></sc-if>
 <a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">La página está en inglés y pide una cuenta.</span></a>
 <sc-if value="{{ note.on }}" hint-placeholder-val="{{ false }}">
 <div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">O copiá un texto para mandárselo a quien quieras: ya dice el grado, la unidad y la versión de la app.</div>
@@ -301,8 +303,9 @@ Agregar otra niña u otro niño
    (only where the page keeps it: the public site; what iPhones do to it, what keeps it on Android, or that this
    browser cannot keep it, or that what is kept is a newer version's); that the app works without a connection (only
    where it does); the grades of the system; and about the app (not the MEC's; its code, the voice's licence, the
-   version, where to report a mistake in the Guarani, and a text about it to copy, for whoever has no account there:
-   nothing is sent from here). Opened from the path by holding the grown-ups' icon (or, while the voice is off, or
+   version, how its Guarani was made and that no teacher has gone over it yet, the page where whoever speaks it can hear
+   and judge every clip (on the site), where to report a mistake in the Guarani, and a text about it to copy, for
+   whoever has no account there: nothing is sent from here). Opened from the path by holding the grown-ups' icon (or, while the voice is off, or
    nothing can be kept, from its chip). On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2
    played. */
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -588,7 +591,8 @@ toggle: () => { if (act) act.save({ voice: !voiceOn }); }
 },
 kept: { on: site, cannot: site && cannot, newer: site && newer, can: site && !cannot && !newer, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false, android: site && !cannot && !newer && android },
 offline,
-about: { made, hasMade: !!made },
+/* (the listening page is beside the site's page; the canvas has none) */
+about: { made, hasMade: !!made, voices: !!this.props.app && !!window.__tpSite },
 note: {
 on: !!this.props.app && !!window.__tpSite, text, shown: !!told, ref: this.noteRef,
 said: told === 'yes' ? 'Copiado. Pegalo en un mensaje y completá los dos renglones que faltan.' : told === 'no' ? 'No se pudo copiar solo. Mantené apretado este texto y elegí «Copiar».' : '',

@@ -1878,7 +1878,7 @@
      animals: pictures the app has had from its first version on (a phone's copy of an older pictures' file has them
      too), told apart at a glance, small as they are on the path (none is in C.LOOKALIKE), each with its name in
      Spanish for who does not see it. */
-  C.PLAYERS = { gn: 'Máva ohugáta?', es: '¿Quién va a jugar?', most: 6,
+  C.PLAYERS = { gn: 'Mávapa oñembosaráita?', es: '¿Quién va a jugar?', most: 6,
     pics: [['jagua', 'el perro'], ['mbarakaja', 'el gato'], ['guyra', 'el pájaro'], ['kururu', 'el sapo'], ['panambi', 'la mariposa'],
       ['pira', 'el pez'], ['vaka', 'la vaca'], ["ka'i", 'el mono'], ['ryguasu', 'la gallina']] };
 
@@ -1963,9 +1963,9 @@
     return st.screen === 'Check' ? n + 1 : n;
   };
   /* The child's progress kept on this device, when the page asks for it (the site sets window.__tpSite.key; the canvas
-     does not): the grade, the child's own grade, the language of home, the nights and big stars done, the voice
-     switch, the unit a grown-up opened. Never the screen in play: a child who comes back starts on the path. Nothing
-     leaves the device.
+     does not): the grade, the child's own grade, the language of home, the nights and big stars done, the words to go
+     over and how often each word asked came back, the voice switch, the unit a grown-up opened. Never the screen in
+     play: a child who comes back starts on the path. Nothing leaves the device.
      - Each step is kept under its grade and its name (its unit's name, and the night's), never its number, so a unit
        put in between, taken out or replaced later does not move the stars onto other lessons. A unit or a night
        renamed, or moved to another grade, is written in window.__tpRenamed (tp-grades.js), old name → new;
@@ -1973,8 +1973,9 @@
      - A step this copy of the app does not have stays in the record as it is, for a copy that has it (an older or a
        newer version of the app open at the same time, in another tab or on the home screen).
      - Progress is only ever added: what another copy kept in the meantime is kept too. The grade, the child's own
-       grade, the language of home, the voice, the unit opened and the grade a child was sent to are written by the copy
-       that last changed them, so a copy left open does not put its own back.
+       grade, the language of home, the voice, the unit opened, the grade a child was sent to and the two lists of words
+       (a word leaves the first once it is got right) are written by the copy that last changed them, so a copy left
+       open does not put its own back.
      - «Empezar de cero» (the page offers it when the path keeps breaking on what was kept) sets the record aside, and
        every copy open at the time starts over with it. The record comes back the first time the app opens after it
        has changed (a new version, which may mend what broke); with the same app it stays aside.
@@ -2726,7 +2727,9 @@
     /* the child's turn, as the song's turns swap */
     turn: 'Ndeháma!',
     /* the words from before, as they open (C.RECALL) */
-    recall: C.RECALL.gn
+    recall: C.RECALL.gn,
+    /* the board that asks who plays (C.PLAYERS) */
+    who: C.PLAYERS.gn
   };
   C.say = function (line) {
     var S = window.tpSound;

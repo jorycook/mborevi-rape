@@ -2951,22 +2951,22 @@ function visits(site) {
       const t2 = await frameText(p), c2 = await chip(p);
       await back(p); const left = p.url();
       check('the chip on the path leads to who plays, a card for each with their grade and stars; a tap opens that child\'s path; Back leaves there',
-        b1[0] === 'Máva ohugáta?' && /^El perro: 1\.º grado, \d+ estrellas \| El pájaro: Preescolar, 1 estrella$/.test(b1[1]) && b1[2] >= 64 && /^1\.º grado/.test(t2) && /^Juega el perro/.test(c2) && left === 'about:blank',
+        b1[0] === 'Mávapa oñembosaráita?' && /^El perro: 1\.º grado, \d+ estrellas \| El pájaro: Preescolar, 1 estrella$/.test(b1[1]) && b1[2] >= 64 && /^1\.º grado/.test(t2) && /^Juega el perro/.test(c2) && left === 'about:blank',
         [...b1, t2.slice(0, 30), c2, left].join(' | '));
 
-      const t3 = await goTo(p, /Máva ohugáta/);
+      const t3 = await goTo(p, /Mávapa oñembosaráita/);
       await back(p); const left2 = p.url();
       await offline(ctx, true);
-      const t4 = await goTo(p, /Máva ohugáta/);
+      const t4 = await goTo(p, /Mávapa oñembosaráita/);
       await tap(p, 'button', /^El pájaro/);
       const t5 = await frameText(p), c5 = await chip(p);
       await offline(ctx, false);
       check('the page opens on who plays, where Back leaves; without a connection too, and the child\'s path is there',
-        kept1 && /¿Quién va a jugar\?/.test(t3) && left2 === 'about:blank' && /Máva ohugáta/.test(t4) && /^Preescolar/.test(t5) && /^Juega el pájaro/.test(c5), [t3.slice(0, 50), left2, t4.slice(0, 50), t5.slice(0, 30), c5].join(' | '));
+        kept1 && /¿Quién va a jugar\?/.test(t3) && left2 === 'about:blank' && /Mávapa oñembosaráita/.test(t4) && /^Preescolar/.test(t5) && /^Juega el pájaro/.test(c5), [t3.slice(0, 50), left2, t4.slice(0, 50), t5.slice(0, 30), c5].join(' | '));
 
       /* a second page, open on the child who is about to go */
       const q = await ctx.newPage();
-      await goTo(q, /Máva ohugáta/); await tap(q, 'button', /^El perro/);
+      await goTo(q, /Mávapa oñembosaráita/); await tap(q, 'button', /^El perro/);
       const open = await chip(q);
       await p.bringToFront();
       await holdGrownups(p);
@@ -3022,6 +3022,54 @@ function visits(site) {
         [said, 'keys «' + none + '»', s0.screen, s1.screen, await keys()].join(' | '));
       await ctx.close();
     }
+  }
+
+  // 63. a child who listens, taps ahead or does nothing: «Upéi» waits for the word to be heard to its end (a tap on it
+  // before changes nothing), each new card is said to a screen reader, and a question nobody answers is asked again
+  // after eight seconds, twice, its speaker bouncing and then its pictures too; after that the phone stays quiet
+  if (want(63)) {
+    const ctx = await b.newContext({ ...phone }); const p = await ctx.newPage();
+    await seeded(p, `return Object.assign(C.fresh(), { started: true, grade: 'g1', home: 'g1', track: 'L2' });`);
+    await p.evaluate(() => { window.__heard = []; const S = window.tpSound, play = S.play; S.play = function (k) { const r = play.apply(S, arguments); if (r !== false) window.__heard.push([k, Date.now()]); return r; }; });
+    const card = () => p.evaluate(() => {
+      const up = [...document.querySelectorAll('#frame a, #frame button')].filter((x) => /Upéi/.test(x.textContent))[0];
+      return { at: ([...document.querySelectorAll('#frame [role="img"][aria-label]')].map((x) => x.getAttribute('aria-label')).filter((x) => /\d+ de \d+/.test(x))[0] || ''), waits: !!up && up.getAttribute('aria-disabled') === 'true',
+        said: [...document.querySelectorAll('[role="status"]')].map((x) => x.textContent.trim()).filter(Boolean).join(' '), playing: window.tpSound.at() >= 0 && window.tpSound.over() < 0 };
+    });
+    await clickName(p, 'link', /¡Vamos!/);
+    await p.getByRole('link', { name: /^Jaha!/ }).first().click();
+    await p.waitForFunction(() => window.__heard.length > 0 && window.tpSound.at() >= 0, null, { timeout: 8000 });
+    const c1 = await card();
+    await p.locator('#frame a, #frame button').filter({ hasText: 'Upéi' }).first().click({ force: true }); await p.waitForTimeout(120);
+    const c2 = await card();
+    await p.waitForFunction(() => [...document.querySelectorAll('#frame a, #frame button')].some((x) => /Upéi/.test(x.textContent) && x.getAttribute('aria-disabled') !== 'true'), null, { timeout: 8000 });
+    const c3 = await card();
+    await p.waitForTimeout(500);
+    await p.locator('#frame a, #frame button').filter({ hasText: 'Upéi' }).first().click(); await p.waitForTimeout(900);
+    const c4 = await card();
+    check('«Upéi» waits until the word has been heard to its end; a tap on it before changes nothing, one after it goes on',
+      /1 de/.test(c1.at) && c1.waits && c1.playing && c2.at === c1.at && c2.waits && c3.at === c1.at && !c3.waits && !c3.playing && /2 de/.test(c4.at), JSON.stringify([c1, c2, c3, c4]));
+    check('…and the next card is said to a screen reader', c4.said !== c1.said && /2 de/.test(c4.said) && /\. /.test(c4.said), JSON.stringify([c1.said, c4.said]));
+    /* the night's second game, a question by ear, and nobody touches anything */
+    for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await upei(p);
+    await clickName(p, 'link', /Al juego que sigue/);
+    await p.evaluate(() => { window.__heard = []; });
+    await p.getByRole('link', { name: /^Jaha!/ }).first().click();
+    await p.waitForFunction(() => window.__heard.length > 0, null, { timeout: 8000 });
+    const bounce = () => p.evaluate(() => { const on = (x) => [x, ...x.querySelectorAll('*')].some((y) => /tp-nudge/.test(getComputedStyle(y).animationName));
+      return [[...document.querySelectorAll('#frame button[aria-label^="Ehendu"], #frame button[aria-label^="Escuch"]')].some(on), [...document.querySelectorAll('#frame button[aria-label^="Dibujo:"]')].filter(on).length]; });
+    const t0 = Date.now(), seen = [];
+    for (let n = 1; n < 4; n++) {
+      await p.waitForFunction((n) => window.__heard.length > n, n, { timeout: 11500 }).catch(() => {});
+      await p.waitForTimeout(150);
+      seen.push([await p.evaluate(() => window.__heard.length), Math.round((Date.now() - t0) / 100) / 10].concat(await bounce()));
+    }
+    const heard = await p.evaluate(() => window.__heard);
+    const gaps = heard.slice(1).map((x, k) => (x[1] - heard[k][1]) / 1000);
+    check('a question nobody answers is asked again twice, eight seconds after it was last heard, its speaker bouncing, then its pictures too; then the phone stays quiet',
+      heard.length === 3 && heard.every((x) => x[0] === heard[0][0]) && gaps.every((x) => x >= 8 && x < 11) && seen[0][2] === true && seen[0][3] === 0 && seen[1][2] === true && seen[1][3] >= 2,
+      JSON.stringify([heard.map((x) => x[0]), gaps, seen]));
+    await ctx.close();
   }
 
   // 64. the listening page as whoever opens it on the site gets it (voces/voces.html, with no database behind it): it

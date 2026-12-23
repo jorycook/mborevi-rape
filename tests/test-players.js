@@ -99,6 +99,7 @@ const open = (ph, opt) => {
   if (o.renamed) w.__tpRenamed = Object.assign({}, w.__tpRenamed, o.renamed);
   if (o.lessons) o.lessons(w);
   const C = page.C = w.tpCourse;
+  page.w = w;
   ph.open.push(page);
   const App = script('App.dc.html', o.rev).runInContext(w);
   if (o.screens) Object.defineProperty(C, 'screens', { get: () => o.screens, set() {} });
@@ -1211,6 +1212,36 @@ if (had) {
   const P0 = pg.alone('Players');
   check('on its own the board shows a sample', P0.choosing && !P0.adding && P0.kids.length === 3 && P0.head.title === P.gn && P0.head.line === P.es && P0.head.lang === 'gn' && P0.kids[2].start && P0.kids[0].stars === '24' && P0.kids[0].label === '1.º grado', P0.kids.map((k) => k.aria));
   P0.kids[0].play();
+}
+/* Mborevi'i asks it aloud as the board opens, once the sound runs, and again when he is tapped; the board ends it */
+{
+  const talks = (runs, voice) => {
+    const ph = three(), pg = open(ph), w = pg.w, said = [], later = [], S = w.tpSound;
+    if (voice === false) { pg.act.play('jagua'); pg.act.go('Grownups'); pg.act.save({ voice: false }); pg.act.go('Players'); }
+    let looks = 0, stops = 0;
+    Object.assign(S, { on: () => ++looks > 1 && runs, unlock() {}, has: (k) => voice !== false && k === 'u:mávapa oñembosaráita', play: (k) => { said.push(k); return true; }, stop: () => { stops++; }, over: () => -1 });
+    w.setTimeout = (f) => later.push(f);
+    const b = pg.mount('Players');
+    b.v(); b.c.componentDidMount();
+    for (let k = 0; k < 9 && later.length; k++) later.shift()();
+    return { pg, b, said, later, looks: () => looks, stops: () => stops };
+  };
+  let t = talks(true);
+  check('who plays is asked aloud as the board opens, once the sound is seen to run', t.said.join() === 'u:mávapa oñembosaráita' && t.looks() === 2, t.said);
+  t.b.v().him.ask({});
+  check('…and again when he is tapped, who hops', t.said.length === 2 && t.b.v().him.pose === 'happy', t.said);
+  t.b.v().him.ask({});
+  check('…one hop at a time', t.said.length === 2, t.said);
+  t.b.c.componentWillUnmount();
+  check('…and the question ends with the board', t.stops() === 1, t.stops());
+  t = talks(false);
+  check('before the first tap on the page he waits for it, and does not ask over the child\'s answer', t.said.length === 0 && t.looks() === 3 && !t.later.length, [t.said, t.looks()]);
+  t.b.c.componentWillUnmount();
+  check('…nor does the board end what another screen says', t.stops() === 0, t.stops());
+  t.b.v().him.ask({});
+  check('…a tap on him is one', t.said.length === 1, t.said);
+  t = talks(true, false);
+  check('with the voice off he says nothing, and does not offer it', t.said.length === 0 && !/escuchar/.test(t.b.v().him.aria) && /escuchar la pregunta/.test(talks(true).b.v().him.aria), t.b.v().him.aria);
 }
 {
   const ph = three(), pg = open(ph);

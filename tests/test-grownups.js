@@ -425,6 +425,15 @@ for (const track of TRACKS) {
   const says = track === 'L2' ? /En la app, escribir se empieza en 1\.º, con las vocales, y leer, en 2\.º\./ : /lee y escribe en guaraní desde 1\.º grado/;
   check(track + ': its note says where reading and writing begin', says.test(C.TRACKS[track].note) && first('ahai') === 'g1' && first("amoñe'ẽ") === (track === 'L2' ? 'g2' : 'g1'), [first('ahai'), first("amoñe'ẽ"), C.TRACKS[track].note]);
 }
+/* what nobody has checked yet is said, and whoever speaks the language finds the page to judge the clips on (beside the
+   site's page: the canvas has none) */
+{
+  check('it says how the Guarani was made, and that no teacher has gone over it', within('Grownups', 'Todavía no lo revisó ningún docente de guaraní').join() === '' && within('Grownups', 'con ayuda de inteligencia artificial').length === 0);
+  check('the listening page is one tap away, on the site alone', within('Grownups', '¿Hablás guaraní? Escuchá las voces').join() === 'about.voices', within('Grownups', '¿Hablás guaraní? Escuchá las voces'));
+  const at = (site) => { const was = window.__tpSite; window.__tpSite = site; const v = new Board.Grownups({ app: C.view(C.sample('g1', 'L2', 2)), act: {} }).renderVals().about.voices; window.__tpSite = was; return v; };
+  const href = (/<a href="([^"]*)"[^>]*><span[^>]*>¿Hablás guaraní\?/.exec(fs.readFileSync('project/Grownups.dc.html', 'utf8')) || [])[1];
+  check('…and it is there', at({}) === true && at(undefined) === false && !!href && fs.existsSync(href), [at({}), at(undefined), href]);
+}
 check('the MEC\'s test of the language is told as what it proposes to the schools', within('Grownups', 'El MEC propone que la escuela identifique').join() === 'speech.on', within('Grownups', 'El MEC propone que la escuela identifique'));
 for (const g of C.ORDER()) {
   for (const track of TRACKS) {
@@ -606,7 +615,7 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   v = see();
   const late = words.map((w) => C.norm(w.gn)).reverse();
   check('the grown-ups\' screen counts the words missed and names the latest three', v.g.on && v.g.n === '5' && v.g.words === late.slice(0, 3).join(', ') && v.g.more === '…', v.g);
-  check('«Palabras para practicar» has them all first, the latest first, then the units and the tips', v.w.parts[0] === v.w.again && v.w.again.kicker === 'PARA REPASAR' && v.w.parts[v.w.parts.length - 1].tips && v.w.parts.slice(1, -1).every((x, i) => x === v.w.groups[i])
+  check('«Palabras para practicar» has them all first, the latest first, then the units and the tips', v.w.parts[0] === v.w.again && v.w.again.kicker === 'PARA REPASAR' && v.w.again.gn === 'Jahecha jey' && v.w.parts[v.w.parts.length - 1].tips && v.w.parts.slice(1, -1).every((x, i) => x === v.w.groups[i])
     && v.w.again.items.map((i) => i.gn).join() === late.join() && v.w.again.items.every((i) => i.es && i.hasPic), v.w.again && v.w.again.items.map((i) => i.gn));
   /* one word lights its row there alone, not the one in its unit */
   const c = new Board.Words({ app: C.view(a.state), act: a.act });
@@ -615,7 +624,7 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   check('a word playing there lights its own row alone', lit.again.items.filter((i) => i.bg === '#CFE6FF').length === 1 && !lit.groups.some((x) => x.items.some((i) => i.bg === '#CFE6FF')));
   words.slice(0, 4).forEach((w) => a.act.tried(w.gn, true));
   v = see();
-  check('picked right at the first try, a word goes', v.g.n === '1' && v.g.words === late[0] && v.g.more === '' && v.w.again.items.length === 1 && /^La que/.test(v.w.again.es), v.g);
+  check('picked right at the first try, a word goes', v.g.n === '1' && v.g.words === late[0] && v.g.more === '' && v.w.again.items.length === 1 && /^ · La que/.test(v.w.again.es), v.g);
   /* another grade's come after the grade in play's; and the grown-ups' screen speaks of the grade in play */
   a.act.save({ cur: 'preu01n1' }); a.act.tried(C.sessions('pre')[0].data.words[0].gn, false);
   v = see();

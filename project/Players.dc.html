@@ -50,15 +50,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.2; color: #CFC6FF">AGREGAR OTRA NIÑA U OTRO NIÑO</div>
 </div>
 </sc-if>
-<sc-if value="{{ choosing }}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; right: 14px; top: 44px">
-<dc-import name="Mborevi" pose="listen" size="96" flip="{{ true }}" hint-size="96px,78px"></dc-import>
-</div>
-</sc-if>
 <div data-ring="head" style="position: relative; width: {{ head.w }}; min-height: {{ head.h }}; display: flex; flex-direction: column; justify-content: center; gap: 0; flex-shrink: 0">
 <h1 ref="{{ headRef }}" lang="{{ head.lang }}" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ head.size }}; line-height: 1.1">{{ head.title }}</h1>
 <div style="font-size: {{ head.lineSize }}; font-weight: 700; line-height: 1.35; color: #E4DDFF">{{ head.line }}</div>
 </div>
+<sc-if value="{{ choosing }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ him.ask }}" aria-label="{{ him.aria }}" style="position: absolute; right: 8px; top: 42px; width: 108px; height: 88px; padding: 2px 6px 8px; border: 0; background: none">
+<dc-import name="Mborevi" pose="{{ him.pose }}" size="96" flip="{{ true }}" hint-size="96px,78px"></dc-import>
+</button>
+</sc-if>
 
 <div style="position: relative; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 8px -16px 0; padding: 4px 16px 10px; display: flex; flex-direction: column">
 <sc-if value="{{ choosing }}" hint-placeholder-val="{{ true }}">
@@ -124,8 +124,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Who plays: on a phone that several children share, each has a path of their own (tpCourse.PLAYERS), and the app opens
    here, on a card for each of them: their animal, the grade they are in and their stars, or «Empezar» for one who has
-   not started. A tap opens that child's path; no name is asked for, and there is nothing a child has to read. No voice
-   says the question yet, so it has no speaker. With one child this board never shows.
+   not started. A tap opens that child's path; no name is asked for, and there is nothing a child has to read: Mborevi'i
+   asks the question aloud as the board opens, and again, with a hop, when he is tapped (as on the first screen). When
+   the app opens here nothing has been tapped yet, so no phone lets a page speak: he is silent until he is touched.
+   With one child this board never shows.
    A child is added here too, from «Para grandes»: first, when the child who was alone until now has no animal, which
    one is theirs (whose path it is, is said by its grade and stars), then which one is the new child's; an animal
    somebody has is not offered. When it cannot be kept (a full phone), it says so, and the phone is as it was. The
@@ -142,11 +144,29 @@ return { least: rows * least + (rows - 1) * gap + 'px', most: rows * most + (row
 class Component extends DCLogic {
 constructor(props) {
 super(props);
+this.state = { hop: false };
+this.timers = [];
 this.headRef = (el) => { this.head = el; };
+}
+/* once a child is chosen nobody is asked any more: a question still being said ends with the board */
+componentWillUnmount() {
+const S = window.tpSound;
+this.timers.forEach((t) => clearTimeout(t));
+if (this.told && S && S.stop && S.over && S.over() < 0) S.stop();
+}
+/* the question said, once the sound is seen to run: before the first tap on the page it does not, and a clip asked for
+   then would only start with that tap, over the child's answer */
+tell(looks) {
+const C = window.tpCourse, S = window.tpSound;
+if (!C.VOICE.who || !S || !S.on) return;
+if (S.on()) { this.told = true; C.say(C.VOICE.who); } else if (looks > 1) this.timers.push(setTimeout(() => this.tell(looks - 1), 150));
 }
 /* what the board asks now */
 asked() { const ask = (this.props.app || {}).asking; return !ask ? 'who' : ask.mine ? 'mine' : 'new'; }
-componentDidMount() { this.was = this.asked(); }
+componentDidMount() {
+this.was = this.asked();
+if (this.was === 'who' && this.props.act) this.tell(3);
+}
 componentDidUpdate() {
 const now = this.asked(), h = this.head;
 if (now !== this.was && h && h.focus) {
@@ -170,7 +190,19 @@ const head = !ask
 title: of ? 'El animal de quien ya juega' : 'El animal de quien empieza',
 line: of ? 'Está en ' + of.label + (of.stars ? ' y tiene ' + starsSaid(of.stars) : ' y todavía no tiene estrellas') + '. ¿Con qué dibujo va a encontrar su camino?'
 : '¿Con qué dibujo va a encontrar su camino?' };
+const quiet = !!app && app.voice === false;
+const him = {
+pose: this.state.hop ? 'happy' : 'listen',
+aria: quiet ? "Mborevi'i, el tapir" : "Mborevi'i pregunta: escuchar la pregunta",
+ask: () => {
+if (this.state.hop) return;
+if (C.VOICE.who) { this.told = true; C.say(C.VOICE.who); }
+this.setState({ hop: true });
+this.timers.push(setTimeout(() => this.setState({ hop: false }), 1200));
+}
+};
 return {
+him,
 /* no star on the question nor on the lines under it, also where the phone writes larger: a dot by a letter would read
    as one more mark */
 field: C.starfield('players', 390, 40, 760, 46, [ask ? [16, 58, 374, 250] : [16, 46, 374, 176]]),

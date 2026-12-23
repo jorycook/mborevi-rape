@@ -43,7 +43,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">CÓMO SE DICEN</h2>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La y es siempre una vocal, distinta de la i: con los labios como para decir i, sin redondearlos, llevá la lengua un poco hacia atrás, hacia la u. Suena entre la i y la u, como en la palabra <span lang="gn">y</span>, «agua».</div>
-<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La tilde nasal (~) marca una vocal nasal: al decirla, el aire sale también por la nariz, como en <span lang="gn">pytã</span>, «rojo». Cada vocal tiene su nasal: ã, ẽ, ĩ, õ, ũ, ỹ.</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La tilde nasal (~) marca un sonido que sale también por la nariz: una vocal, como en <span lang="gn">pytã</span>, «rojo» (cada vocal tiene su nasal: ã, ẽ, ĩ, õ, ũ, ỹ), o la g̃, como en <span lang="gn">Tereg̃uahẽ porãite</span>, «¡Bienvenida!».</div>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El puso (') es una letra: un cortecito en la voz entre dos vocales. En <span lang="gn">mandi'o</span>, «mandioca», la voz se corta un instante antes de la o.</div>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">La j suena parecido a la y de «yo», no como la jota: <span lang="gn">jagua</span>, «perro», suena casi «yaguá». La h no es muda: suena como una jota suave, y <span lang="gn">haiha</span>, «lápiz», suena casi «jaijá».</div>
 </section>
@@ -258,9 +258,9 @@ const dumb = only ? [].concat(...groups.map((x) => x.items)).filter((i) => i.non
    can run beside this board, keeps none); each is in its unit's list too, where its speaker lights that line alone */
 const again = C.missedWords && !only ? [].concat(...L.all.map((g) => C.missedWords(app, g).map((w) => ({ gn: w.gn, es: w.es, pic: w.picKey, key: 'w:' + C.fold(w.gn), id: 'again ' + g + ' ' + C.fold(w.gn), g })))) : [];
 const repeat = again.length ? [{
-tips: false, list: true, kicker: 'PARA REPASAR', gn: '', aria: 'Para repasar',
-es: again.length > 1 ? 'Las que todavía le cuestan. La estrella grande se las pregunta primero, y salen de acá cuando las elige bien a la primera.'
-: 'La que todavía le cuesta. La estrella grande se la pregunta primero, y sale de acá cuando la elige bien a la primera.',
+tips: false, list: true, kicker: 'PARA REPASAR', gn: 'Jahecha jey', aria: 'Para repasar, Jahecha jey',
+es: again.length > 1 ? ' · Las que todavía le cuestan. La estrella grande se las pregunta primero, y salen de acá cuando las elige bien a la primera.'
+: ' · La que todavía le cuesta. La estrella grande se la pregunta primero, y sale de acá cuando la elige bien a la primera.',
 items: again.map((it) => row(it.g)(it))
 }] : [];
 /* over the words when they do not play, why: the voice is off; or, on the site, the voice file of a grade of theirs

@@ -36,7 +36,8 @@ const AT = {
   'C.arrive': () => in_(night('g3', 2, 1).words, 'og̃uahẽ'),
   'D.card': () => in_(night('g1', 1, 2).words, "Aime mbo'esyry peteĩhápe"),
   'E.next': () => ({ gn: (/Ha upéi\?/.exec(boards['Build.dc.html']) || [])[0], es: '¿Y después?' }),
-  'F.title': () => C.RECALL
+  'F.title': () => C.RECALL,
+  'H.who': () => C.PLAYERS
 };
 for (let i = 1; i <= 5; i++) AT['B.pre.t' + i] = () => line('pre', 1, 3, i);
 for (let i = 1; i <= 6; i++) AT['B.g1.t' + i] = () => line('g1', 1, 3, i);
@@ -59,6 +60,7 @@ for (const f of record.final) {
 }
 ['pre', 'g1'].forEach((g) => { const n = night(g, 1, 3).say.length, has = record.final.filter((f) => f.id.indexOf('B.' + g + '.') === 0).length; if (n !== has) bad(g + '\'s talk has ' + n + ' lines, the record ' + has); });
 if (C.VOICE.recall !== C.RECALL.gn) bad('the voice does not say the title of the words that come back');
+if (C.VOICE.who !== C.PLAYERS.gn) bad('the voice does not ask who plays in the words of the board that asks it');
 
 /* ---------- what they took the place of is nowhere ---------- */
 const OLD = /(?:^|[^\p{L}\p{M}'])((?:ko'ẽ|ka'aru|pyhare) porã)(?![\p{L}\p{M}])/iu, PLAIN = /tandepyhare porã(?!ite)/i;

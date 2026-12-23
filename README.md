@@ -270,31 +270,32 @@ among it, had two drafts, a merge, three readings of every string, a fifth of th
   Preescolar, that it is not chosen yet and why), the voice switch (and that in the songs and tongue twisters the voice
   neither sings nor keeps the beat: it says the words, the app marks the beat with ticks, and a grown-up best says them
   too, with the child), where the progress is kept, that the app works without a connection, «Sobre Mborevi Rape» (not
-  an official MEC app; the code, the voice's licence, the version, where to report a mistake in the Guarani: a page in
+  an official MEC app; the code, the voice's licence, the version, how the Guarani was made and that no teacher of it
+  has gone over it yet, the listening page for whoever speaks it, where to report a mistake in the Guarani: a page in
   English that asks for an account, or a text to copy (the grade, the unit shown, the version), for whoever has none;
   the app itself sends nothing) and a link to «Palabras para practicar»: the words of the nights played, the unit and
   the night last played first (by when their words were last asked), each thing with what it is used for, and the
   nights' dialogues whole («Entre los dos»), each line with whose it is («Vos, de maestra», «Tu hija o hijo»), so that
   the two can say them at home; all with their meaning and a button that plays the clip (a word still waiting for
   approval says «sin voz todavía», and so does each of a grade whose voice file failed, under a note that says why),
-  then four tips on saying them (the y, the nasal mark, the puso, the j and the h).
-  «Ver sus palabras», beside each unit of the list that is written, opens the same screen on that unit alone, played or
-  not, all its nights from the first, and says how many of its words have no voice yet: for who prepares a class, or
-  tonight at home. A tap on a unit of the list that is written opens it on the path, lit or not and whatever its turn:
-  the one the class is on this week, say. All its nights and its big star are then open, in any order, and what is
-  played there counts as always. It stays open, night after night and the next time the app opens too, as the list says
-  («Queda abierta hasta que toques «Volver al camino».»): a child who plays alone in the evening finds the unit that a
-  teacher or a parent opened. Back leaves the app there, as on any path; only its card's «Volver al camino» puts it
-  away. Once all of it is played it is a lit unit like any other: its card leads to the child's own path, where the app
-  opens from then on, so that there is always a night to play; the unit after it is for a grown-up to open. While the
-  voice is off, the path shows «Voz apagada», a second handle of the same press-and-hold (a ring of its own fills around
-  it; a tap says to hold it), and tonight's words show no speaker. In the night's first game, the listening games (Pick
-  and its place game, the catch, ¿sí o no?, the pairs), the story, the big star and the letter game played by ear, the
-  listen buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (the story's page is
-  written already, for a grown-up to read aloud). The speaking, building and order games, and the letter game for a
-  child who reads, hide theirs: the speaking game's line is written, the order game writes each page as its card goes
-  in, and a word written before it is built or answered would give the answer away. Where nothing can be kept (below),
-  the same handle on the path says «No se guarda lo jugado», or both things when both are so.
+  then four tips on saying them (the y, the nasal mark on a vowel or on the g, the puso, the j and the h). «Ver sus
+  palabras», beside each unit of the list that is written, opens the same screen on that unit alone, played or not, all
+  its nights from the first, and says how many of its words have no voice yet: for who prepares a class, or tonight at
+  home. A tap on a unit of the list that is written opens it on the path, lit or not and whatever its turn: the one the
+  class is on this week, say. All its nights and its big star are then open, in any order, and what is played there
+  counts as always. It stays open, night after night and the next time the app opens too, as the list says («Queda
+  abierta hasta que toques «Volver al camino».»): a child who plays alone in the evening finds the unit that a teacher
+  or a parent opened. Back leaves the app there, as on any path; only its card's «Volver al camino» puts it away. Once
+  all of it is played it is a lit unit like any other: its card leads to the child's own path, where the app opens from
+  then on, so that there is always a night to play; the unit after it is for a grown-up to open. While the voice is off,
+  the path shows «Voz apagada», a second handle of the same press-and-hold (a ring of its own fills around it; a tap
+  says to hold it), and tonight's words show no speaker. In the night's first game, the listening games (Pick and its
+  place game, the catch, ¿sí o no?, the pairs), the story, the big star and the letter game played by ear, the listen
+  buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (the story's page is written
+  already, for a grown-up to read aloud). The speaking, building and order games, and the letter game for a child who
+  reads, hide theirs: the speaking game's line is written, the order game writes each page as its card goes in, and a
+  word written before it is built or answered would give the answer away. Where nothing can be kept (below), the same
+  handle on the path says «No se guarda lo jugado», or both things when both are so.
 - **Several children on one phone.** Sisters, brothers and cousins can each have a path of their own, so that their
   nights and stars do not mix. A child is an animal picked for them, one of nine the app has had from its first version
   on (`C.PLAYERS` in `project/tp-course.js`): no name, nothing to type or to read. A grown-up adds them in «Para
@@ -303,11 +304,13 @@ among it, had two drafts, a merge, three readings of every string, a fifth of th
   which is the new child's, who picks a grade and starts; the language of home and the voice switch are the phone's, so
   a new child is not asked for them (for the language only when nobody on the phone has one yet, the first child being
   in Preescolar, and the new one starts in a later grade; the answer is then everyone's). From then on the app opens on
-  a board that asks who plays, «Máva ohugáta?» · «¿Quién va a jugar?» (`project/Players.dc.html`; no voice says it yet),
-  with a card for each child: the animal, the grade and the stars. A tap opens that child's path, where a round button
-  with the animal leads back to that board, with no press-and-hold: children take turns by themselves. «QUIÉN JUEGA»
-  then has a row for each child, with «Quitar», and «Empezar de cero» for the one who plays: both ask once more, in
-  place, saying what is lost, the safe answer first. With one child nothing changes on any screen a child sees.
+  a board where Mborevi'i asks who plays, «Mávapa oñembosaráita?» · «¿Quién va a jugar?» (`project/Players.dc.html`):
+  aloud as the board opens, and again when he is tapped (when the app itself opens there he waits for that tap: no phone
+  lets a page speak before it is touched). It has a card for each child: the animal, the grade and the stars. A tap
+  opens that child's path, where a round button with the animal leads back to that board, with no press-and-hold:
+  children take turns by themselves. «QUIÉN JUEGA» then has a row for each child, with «Quitar», and «Empezar de cero»
+  for the one who plays: both ask once more, in place, saying what is lost, the safe answer first. With one child
+  nothing changes on any screen a child sees.
 
 ## Play it online
 
@@ -335,23 +338,25 @@ repository's `main` branch as it is, with no build step:
 What the site adds to the boards:
 
 - **Progress is kept on the device.** The grade (and whether the app sent the child to it), the child's own grade, the
-  language of home, the nights and big stars done, the unit a grown-up opened and the voice switch are saved in the
-  browser (`localStorage`, under `mborevi-rape`) as they happen, each night with how it was played (by ear or reading);
-  a child who comes back starts on their path. Nothing is sent anywhere. Clearing the site's data in the browser starts
-  again from the Moon. A browser that keeps nothing (site data blocked, a full phone) is found out: the page writes a
-  test entry once at the start, and every write of the progress is checked (`C.keeps()` false, `C.cannotKeep()` true),
-  so the grown-ups' screen says that this browser cannot keep what is played, and what to do, instead of saying that it
-  is kept. The family is told before the first night too, by a line over the last start screen's button («Lo que se
-  juegue acá no se guarda…»), and while the child plays, by the path's chip. All three say so as well over a record a
-  newer version of the app wrote, which this one leaves as it is (`C.newerKept()`).
+  language of home, the nights and big stars done, two lists of words by grade (those missed at the first try, to go
+  over; and those asked, in the order they were last asked, with how often each came back), the unit a grown-up opened
+  and the voice switch are saved in the browser (`localStorage`, under `mborevi-rape`) as they happen, each night with
+  how it was played (by ear or reading); a child who comes back starts on their path. Nothing is sent anywhere. Clearing
+  the site's data in the browser starts again from the Moon. A browser that keeps nothing (site data blocked, a full
+  phone) is found out: the page writes a test entry once at the start, and every write of the progress is checked
+  (`C.keeps()` false, `C.cannotKeep()` true), so the grown-ups' screen says that this browser cannot keep what is
+  played, and what to do, instead of saying that it is kept. The family is told before the first night too, by a line
+  over the last start screen's button («Lo que se juegue acá no se guarda…»), and while the child plays, by the path's
+  chip. All three say so as well over a record a newer version of the app wrote, which this one leaves as it is
+  (`C.newerKept()`).
   - Each step is saved under its grade and the name of its lesson, never its number, so a unit put in between, taken
     out or replaced later does not move the stars onto other lessons. A lesson renamed, or moved to another grade, is
     written in `window.__tpRenamed` (`project/tp-grades.js`); `tests/test-names.js` fails when a name the site has used
     disappears without that.
   - Progress is only ever added: two copies of the app open at once (an old tab, the app on the home screen) do not wipe
     what the other saved, and a step one copy does not have (an older or newer version of the app) is kept as it is. The
-    grade, the child's own grade, the language of home, the voice and the unit a grown-up opened are saved by the copy
-    that last changed them.
+    grade, the child's own grade, the language of home, the voice, the unit a grown-up opened and the two lists of words
+    (a word leaves the first once it is got right) are saved by the copy that last changed them.
   - Several children on one phone have a record each, and all of this holds for each. The first child's stays where an
     only child's is, so that an older copy of the app reads and writes it; the others' are under `mborevi-rape-2`,
     `-3`…, and who they are (a number and an animal each) is a list of its own, `mborevi-rape-players`, there only while
@@ -546,11 +551,11 @@ Two more pages belong to the project's owner, and open only for those the owner 
 | 3.º grado | 6 | The first two units written (1 «Mba'éichapa ojeporu?», instructions: how to use things and appliances; 2 «Mombe'u», two tales told in Paraguay and a story the child makes), their Guarani drafted and checked string by string as `docs/g3-unit1-check.json` and `docs/g3-unit2-check.json` record: not a Guarani speaker's approval either; the other four outlined |
 | 4.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
-There are 296 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
+There are 297 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
 sound the app plays (see [Making the voice clips](#making-the-voice-clips)). Each grade loads only its own sound file,
 so a clip is in the file of every grade whose nights ask for it: Preescolar's has 54 clips, 1.º grado's 94, 2.º grado's
-93 and 3.º grado's 117, and Mborevi'i's own 10 lines, most of them said in every grade, are in a file every grade loads
-(`tp-sound-ui.js`): 368 in all, 296 different. No person has listened yet to the clips made since 2026-12-13.
+93 and 3.º grado's 117, and Mborevi'i's own 11 lines, most of them said in every grade, are in a file every grade loads
+(`tp-sound-ui.js`): 369 in all, 297 different. No person has listened yet to the clips made since 2026-12-13.
 
 - **Held back** until a person approves one on the listening page, whose marks decide what enters the app: five. Four
   are left of the 33 that the page held back on 2026-12-13, when each was made again by the re-take rule and 29 entered
@@ -573,11 +578,11 @@ so a clip is in the file of every grade whose nights ask for it: Preescolar's ha
 - **3.º grado:** 26 clips and the recipe's question were made for its unit 1 (`docs/g3-unit1-check.json`), and 84 for
   its unit 2 (`docs/g3-unit2-check.json`), which plays seven words of earlier grades too, copied from their files. Each
   record's «voice» gives the take, its rate and its seed.
-- **The greetings:** eleven clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?», «Tandepyhare
+- **The greetings:** twelve clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?», «Tandepyhare
   porãite» and «Ndeháma!» among it (`docs/greetings-check.json`, «voice»). The clips of the five phrases it no longer
   says are gone.
 
-The listening page (`voces/`) has 360 clips: the 296, the 5 held, and 59 alternates that are not in the app, for a
+The listening page (`voces/`) has 361 clips: the 297, the 5 held, and 59 alternates that are not in the app, for a
 listener to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*,
 the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again,
 the two Jajotopáta had and the two avati had, another take of avati, the 29 held takes the new clips replaced, a new

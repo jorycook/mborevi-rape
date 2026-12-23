@@ -1821,8 +1821,7 @@
     "opus: «repasar hechajey»",
     "wiki: «muanduhe (hai térã pureko) ojehekuavo pu'ae kangy ári» (the stress on a weak vowel (i, u, y) keeps the two vowels in two syllables: je·Y)"
    ],
-   "sure": "medium",
-   "on_a_screen": false
+   "sure": "medium"
   },
   {
    "id": "G.turn",
@@ -1852,8 +1851,7 @@
     "tato: «Mávapa ohepyme'ẽta?» (the same shape)",
     "the whole question, with this verb or with -huga: none found"
    ],
-   "sure": "medium",
-   "on_a_screen": false
+   "sure": "medium"
   },
   {
    "id": "A.g3.bye",
@@ -1966,6 +1964,16 @@
    "ms": 1267,
    "sha1": "1d7e8746d2",
    "id": "c36ee5b33"
+  },
+  {
+   "key": "u:mávapa oñembosaráita",
+   "text": "Mávapa oñembosaráita?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 105615532), read as a line",
+   "threads": 2,
+   "heard": "mávapa oñembosaráita",
+   "ms": 2075,
+   "sha1": "f0afee303e",
+   "id": "c22a96d56"
   },
   {
    "key": "w:tereg̃uahẽ porãite",
