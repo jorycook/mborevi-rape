@@ -1032,6 +1032,16 @@ star is won once, however many stories are made. Then a child in a hurry, one wh
 interrupted, and one who moves by keys or hears the screen read.
 
 ```bash
+node tests/test-strings.js
+```
+
+`test-strings.js` holds every Guarani string of the app, some 450, to a check on record: it was in the app's first
+version, which a review read whole (`docs/guarani-audit.json`, «read»), or a later record settled it («final»). It looks
+at the lessons, the sky, the engine and what is written in the boards' own code, and names any string that no record
+tells of, with its place. A letter, a tilde or a puso that is not the recorded one fails too. So nothing new gets into
+the app unread: it goes into a record first.
+
+```bash
 node tests/test-greetings.js
 ```
 
@@ -1571,10 +1581,10 @@ alone differs by up to about 0.3 %), when its two screenshots differ in size, or
 The units that are planned and not written are the `soon(…)` lines of `project/tp-grades.js`: a number, a title and its
 Spanish. The app shows them as «Noches en preparación». To write one, here 3.º grado's unit 3:
 
-1. **Settle its Guarani first,** each string from a source, and keep how it was settled in
-   `docs/g3-unit3-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each, what a review
-   changed, and what is left for a teacher (`left`). `docs/g3-unit2-check.json` is the newest to follow. The tests of a
-   grade's units read the records of all of them, so a clip that no record tells of fails.
+1. **Settle its Guarani first,** each string from a source (`tests/test-strings.js` names those in no record), and keep
+   how it was settled in `docs/g3-unit3-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each,
+   what a review changed, and what is left for a teacher (`left`). `docs/g3-unit2-check.json` is the newest to follow.
+   The tests of a grade's units read the records of all of them, so a clip that no record tells of fails.
 2. **Write the lessons.** The unit takes the place of its `soon(…)` line: `nights`, each with its title, its Spanish,
    three or four `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
    does not play the usual three. Its line in the grade's `canBy` (`window.__tpMeta`) is what the screens then say that
