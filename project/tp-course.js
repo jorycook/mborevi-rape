@@ -293,7 +293,16 @@
     use: { gn: "Mba'épa reikotevẽ?", es: '¿Qué necesitás?', screen: 'Pick', skill: 'ahendu' },
     house: { gn: "Mborevi'i he'i", es: "Mborevi'i dice", screen: 'House', skill: 'ahendu' },
     steps: { gn: "Mba'épa jajapo raẽ?", es: '¿Qué hacemos primero?', screen: 'Order', skill: 'ahendu' },
-    sentence: { gn: "Ejapo ñe'ẽjoaju", es: 'Armá la oración', screen: 'Build', skill: 'ahai' }
+    sentence: { gn: "Ejapo ñe'ẽjoaju", es: 'Armá la oración', screen: 'Build', skill: 'ahai' },
+    /* 3.º grado's tales (unit 2, «Mombe'u»; the MEC's «cuentos, fábulas», read and heard, their pictures foretelling
+       them, and «personajes, acciones, lugar y tiempo»; the Guarani is settled with the unit:
+       docs/g3-unit2-check.json). tale, a mode of Story: the night's own tale read page by page, with a guess half way;
+       its pages are then put in order (order); wh, a board of its own: who, where, when and what, asked about the
+       night's tale and the unit's earlier one; make, a board of its own: the child chooses when, who, where and what is
+       found, and the app shows and tells that story */
+    tale: { gn: "Mombe'u", es: 'Un cuento', screen: 'Story', skill: "amoñe'ẽ" },
+    wh: { gn: "Máva, moõ, araka'e?", es: '¿Quién, dónde, cuándo?', screen: 'Map', skill: 'ahendu' },
+    make: { gn: "Ejapo ne mombe'u", es: 'Inventá tu cuento', screen: 'Make', skill: 'ahai' }
   };
   /* the four abilities of the MEC programs, said the way a child says them */
   C.SKILLS = {
@@ -316,14 +325,14 @@
     if (!s) return true;
     return s.grade === 'pre' || !!s.ear || (s.grade === 'g1' && (track || 'L2') === 'L2');
   };
-  /* the ability a game trains: the story, the pairs and the catch are heard when the night was played by ear, read
-     otherwise; the others train their own: the place game listens, as Pick does, also when a card with no voice yet
+  /* the ability a game trains: the story, a tale, the pairs and the catch are heard when the night was played by ear,
+     read otherwise; the others train their own: the place game listens, as Pick does, also when a card with no voice yet
      is read, and the order game is heard on every track (its cards are pictures, each page heard from its card), as
      its GAMES entry says. had, the night's record (optional): how it was played (ear, eye: handlers.finish) decides,
      so that a change of home language does not count games already played again; a record without it (or with
      both) goes by the track given */
   C.skillOf = function (key, s, track, had) {
-    if (key === 'story' || key === 'pairs' || key === 'catch') {
+    if (key === 'story' || key === 'tale' || key === 'pairs' || key === 'catch') {
       var h = had || {};
       var ear = h.ear && !h.eye ? true : h.eye && !h.ear ? false : C.isOral(s, track);
       if (ear) return 'ahendu';
@@ -566,7 +575,8 @@
      A listening game (pick, place, yesno; catch by ear) needs two words that can be heard (else pairs, or read on
      readers' nights); build needs two words to build (else pairs); the alphabet game by ear needs two words of its
      question that can be heard (else pick, or pairs with fewer than two heard); the order game puts the night's story
-     in order, so a night with no story plays pairs instead; the rhyme game names its cards aloud on every track, so it
+     or tale in order, so a night with neither plays pairs instead; a tale, the questions on tales and a story of one's
+     own need theirs in the lesson (n.tale, n.make); the rhyme game names its cards aloud on every track, so it
      needs two rhyming pairs whose words can both be heard (else Pick, with two words heard, or the pairs by ear, or the
      read game); the tongue twister and the song by ear need every line of their text heard, since a child who does not
      read yet follows the voice (else the night's lines are said in Say); the instruction games need what they are made
@@ -604,7 +614,9 @@
       else if (listening && heard < 2) list[i] = oral ? 'pairs' : 'read';
       else if (g === 'build' && buildable < 2) list[i] = 'pairs';
       else if (g === 'letters' && oral && C.letterWords(s, true).length < 2) list[i] = heard >= 2 ? 'pick' : 'pairs';
-      else if (g === 'order' && !n.story) list[i] = 'pairs';
+      else if (g === 'order' && !n.story && !taleOf(s)) list[i] = 'pairs';
+      else if ((g === 'tale' && !taleOf(s)) || (g === 'wh' && !talesOf(s).length)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
+      else if (g === 'make' && !makeOf(s)) list[i] = 'say';
       else if ((g === 'use' && usesOf(s, oral).length < 3) || (g === 'house' && turnsOf(s, oral).length < 2)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
       else if (g === 'steps' && stepsOf(s).length < 3) list[i] = 'pairs';
       else if (g === 'sentence' && sentencesOf(s).length < 2) list[i] = buildable >= 2 ? 'build' : 'pairs';
@@ -624,12 +636,13 @@
      than two words that can be heard), which every App has. The App tells its screens as it starts (C.screens). A phone
      whose request for a new App fails keeps the one it has beside this engine, and a game with a screen of its own that
      is new since then would open there as an empty page. On the site an App that has told nothing is from before the
-     telling, and lacks the House alone; with no App at all (a board on its own, the canvas's frames, the tests) every
-     screen is there. The night's game stays the same: its star is kept under its own name (finish), and it is there to
+     telling, and lacks those that came since (SINCE); with no App at all (a board on its own, the canvas's frames, the
+     tests) every screen is there. The night's game stays the same: its star is kept under its own name (finish), and it is there to
      play again once the new App has come. */
+  var SINCE = ['House', 'Map', 'Make'];
   C.screenOf = function (g, s) {
     var to = (GAMES[g] || {}).screen || 'Tonight';
-    if (C.screens ? C.screens.indexOf(to) >= 0 : to !== 'House' || !window.__tpSite) return to;
+    if (C.screens ? C.screens.indexOf(to) >= 0 : SINCE.indexOf(to) < 0 || !window.__tpSite) return to;
     return C.heard((s && s.data && s.data.words) || []) >= 2 ? 'Pick' : 'Pairs';
   };
 
@@ -709,7 +722,8 @@
      water and the water asked leave for (y, ikatu-y), eating and eating asked leave for (karu, ikatu-karu), one thing
      placed two ways (the scenes of one card). */
   C.LOOKALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape'],
-    ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby']];
+    ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby'],
+    ['yvyra', "ka'aguy"]];
   /* a scene's key, obj@rel@ref, as its parts (null for a picture that is not a scene) */
   C.sceneOf = function (key) {
     var m = /^(.+)@([a-z]+)@(.+)$/.exec(key || '');
@@ -907,7 +921,8 @@
   /* The lines of a night the big star can ask about, and the question on each ({ line, gn, es, right, foils, said },
      the words by how they are written; said: what is said once it is answered, when that is not the line again): those
      of a text; a thing's use, its task heard and the thing to find among the night's others; a step, and the one after
-     it to find among those that are neither. text: whether they are a text's. null for a night with none */
+     it to find among those that are neither; a tale's page, and one of its questions (who, where, when, what), whose
+     answers bring their own pictures. text: whether they are a text's. null for a night with none */
   C.asksOf = asksOf;
   function asksOf(s) {
     var n = s && (s.data || s), t = C.textOf(s);
@@ -928,8 +943,88 @@
           said: { gn: steps[i + 1].gn, es: steps[i + 1].es } };
       }) };
     }
+    var tale = taleOf(s);
+    if (tale && tale.asks.length) {
+      return { text: false, lines: tale.pages, asks: tale.asks.map(function (a) {
+        return { line: a.page - 1, gn: a.gn, es: a.es, right: a.right, foils: a.foils, said: a.said };
+      }) };
+    }
     return null;
   }
+
+  /* ---------- tales (3.º grado unit 2, «Mombe'u») ----------
+     A night may carry a tale (data.tale):
+     - id, gn and es (its title), credit (who gathered it, where it is from), pages ({ gn, es, scene }: the scene that
+       Scene.dc.html draws for the page, by its name);
+     - guess: what the child is asked to foretell after a page (after: its number): the question and two pictures; there
+       is no wrong answer (was marks what happens in the end), and see is what Mborevi'i says to it;
+     - asks: its questions, each with wh (who, where, when, what), the page that tells it, the right answer and its
+       foils (each { gn, es, pic }), and said, the whole answer;
+     - alike: pages whose scenes look alike on a small card (their numbers), never two in a round of the order game.
+     C.taleOf gives it with each text's clip ('s:' + id + ':' + page for a page, 'w:' + the folded text for the rest)
+     and each picture ready to draw, made once; null for a night with none. C.talesOf: the tales the questions game asks
+     about on a night: its own, then those of the unit's earlier nights, the nearest first. */
+  function said(x) { return x ? { gn: C.norm(x.gn), es: x.es || '', key: 'w:' + C.fold(x.gn) } : null; }
+  function shown(x) { return Object.assign(C.word(x), { key: 'w:' + C.fold(x.gn) }); }
+  var TALES = {};
+  C.taleOf = taleOf;
+  function taleOf(s) {
+    var n = s && (s.data || s), t = n && n.tale;
+    if (!t || !t.id || !(t.pages || []).length) return null;
+    /* made once the pictures are there (a board on the canvas may ask before) */
+    if (has(TALES, t.id) && TALES[t.id].from === t) return TALES[t.id].tale;
+    var g = t.guess;
+    var tale = { id: t.id, gn: C.norm(t.gn || n.gn || ''), es: t.es || n.es || '', credit: t.credit || '', alike: t.alike || [],
+      pages: t.pages.map(function (p, i) { return { gn: C.norm(p.gn), es: p.es, scene: p.scene, key: 's:' + t.id + ':' + (i + 1) }; }),
+      guess: g ? Object.assign(said(g), { after: g.after, see: said(g.see), options: g.options.map(function (o) { return Object.assign(shown(o), { was: !!o.was }); }) }) : null,
+      asks: (t.asks || []).map(function (a) {
+        return Object.assign(said(a), { wh: a.wh, page: a.page, said: said(a.said), right: shown(a.right), foils: a.foils.map(shown) });
+      }) };
+    if (window.__tpPics) TALES[t.id] = { from: t, tale: tale };
+    return tale;
+  }
+  C.talesOf = talesOf;
+  function talesOf(s) {
+    if (!s || s.kind !== 'night') return [];
+    var u = C.unit(s.grade, s.unit), nights = (u && u.nights) || [], out = [];
+    for (var k = Math.min(s.night, nights.length) - 1; k >= 0; k--) {
+      var t = taleOf(nights[k]);
+      if (t && t.asks.length > 2) out.push(t);
+    }
+    return out;
+  }
+  /* The word of the unit that asks each question (who, where, when, what), by its picture: the windows of a tale's map
+     (Map) are named with it. */
+  C.WH = { who: 'máva', where: 'moõ', when: "araka'e", what: "mba'e" };
+  C.whOf = function (s, wh) {
+    var u = s && C.unit(s.grade, s.unit), found = null;
+    ((u && u.nights) || []).forEach(function (n) { (n.words || []).forEach(function (w) { if (!found && w.pic === C.WH[wh]) found = w; }); });
+    return C.word(found || { gn: '', es: '', pic: C.WH[wh] });
+  };
+  /* A story of the child's own (data.make): four questions, each with its pictures to choose from (when, who, where,
+     what is found), and the lines the story is told with: one for each time (when), for each hero going to each place
+     (go: 'hero.place'), for each thing found (what), then how it ends (end) and the closing words (fin). C.makeOf gives
+     them with their clips and pictures. C.madeTale: the story of four choices (their ids), as pages, each one line or
+     two said one after the other: { lines: [{ gn, es, key }], at: 'go' | 'find' | 'end' | 'fin' }. */
+  C.MAKE = ['when', 'who', 'where', 'what'];
+  C.makeOf = makeOf;
+  function makeOf(s) {
+    var n = s && (s.data || s), m = n && n.make;
+    if (!m) return null;
+    var out = { ask: {}, go: {}, end: said(m.end), fin: said(m.fin), tell: said(m.tell) };
+    C.MAKE.forEach(function (k) {
+      out.ask[k] = said(m.ask[k]);
+      out[k] = m[k].map(function (o) { return Object.assign(shown(o), { id: o.id, line: said(o.line) }); });
+    });
+    Object.keys(m.go).forEach(function (k) { out.go[k] = said(m.go[k]); });
+    return out;
+  }
+  C.madeTale = function (make, pick) {
+    var of = function (k) { return make[k].filter(function (o) { return o.id === pick[k]; })[0]; };
+    var when = of('when'), what = of('what'), go = make.go[pick.who + '.' + pick.where];
+    if (!when || !what || !go) return [];
+    return [{ at: 'go', lines: [when.line, go] }, { at: 'find', lines: [what.line] }, { at: 'end', lines: [make.end] }, { at: 'fin', lines: [make.fin] }];
+  };
 
   /* ---------- texts: a poem, a tongue twister, a song (2.º grado unit 6) ----------
      A night may carry a text (data.text: its kind, 'poem', 'twister' or 'song', and its lines; for the big star its
@@ -1235,14 +1330,16 @@
     var s = night && night.data ? night : null;
     var ln = (from.lines || [])[ask.line];
     if (!ln) return null;
-    var key = 'w:' + C.fold(ln.gn);
+    var key = ln.key || 'w:' + C.fold(ln.gn);
     if (oral && !C.voicedKey(key)) return null;
     var g = s ? s.grade : null, ex = keySet(exclude), pics = window.__tpPics;
-    var right = wordOf(ask.right, g);
+    /* an answer is a word of the lessons, by how it is written, or one the question brings with its picture */
+    var find = function (x) { return typeof x === 'string' ? wordOf(x, g) : x; };
+    var right = find(ask.right);
     if (!right || ex[right.picKey]) return null;
     var foils = [];
-    C.shuffle(ask.foils || [], String(seed) + 'l').forEach(function (gn) {
-      var w = wordOf(gn, g);
+    C.shuffle(ask.foils || [], String(seed) + 'l').forEach(function (x) {
+      var w = find(x);
       if (!w || foils.length >= 2 || ex[w.picKey] || (pics && !pics[w.picKey]) || alike(w.picKey, right.picKey)) return;
       if (foils.some(function (o) { return alike(o.picKey, w.picKey); })) return;
       foils.push(w);
@@ -1566,7 +1663,8 @@
      first screen have none: there Back leaves. */
   C.UP = { Grade: 'Welcome', Home: 'Grade', Ready: 'Home', Tonight: 'Main', Sky: 'Main', Grownups: 'Main', Words: 'Grownups',
     Check: 'Main', Shine: 'Main', Meet: 'Tonight', Pick: 'Tonight', Pairs: 'Tonight', Build: 'Tonight', Say: 'Tonight',
-    Letters: 'Tonight', Story: 'Tonight', Order: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight', House: 'Tonight' };
+    Letters: 'Tonight', Story: 'Tonight', Order: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight', House: 'Tonight',
+    Map: 'Tonight', Make: 'Tonight' };
   /* where Back goes from a state: as C.UP, except the grade and the home language opened from the grown-ups' screen,
      which go back there; on the path, a unit reopened to play again, or opened by a grown-up, goes back to tonight's,
      in the grade in play (null: Back leaves) */

@@ -97,6 +97,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 </div>
 </sc-if>
+<sc-if value="{{ c.told }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 352px; height: 294px; transform: scale({{ card.k }}); transform-origin: 0 0">
+<dc-import name="Scene" show="{{ c.show }}" still="true" hint-size="352px,294px"></dc-import>
+</div>
+</sc-if>
 <sc-if value="{{ c.scene }}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: 0; top: 0; width: 352px; height: 294px; transform: scale({{ card.k }}); transform-origin: 0 0">
 <svg viewBox="0 0 352 294" width="352" height="294" aria-hidden="true" style="position: absolute; left: 0; top: 0">
@@ -225,6 +230,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    night's pictures on a light ground, each with its speaker (the card's own clip), and the round tells the recipe again
    step by step; three steps in the first round, always with the first and the last, then four, so that each of the six
    is in one round or the other. Its end card says to cook it for real with a grown-up.
+   A tale's pages (3.º grado unit 2, «Mombe'u»; tpCourse.taleOf) are put in order as the sky story's are, after the
+   tale: each card its page's scene, drawn by Scene and still, and the tale says which of its pages look alike on a
+   small card (alike).
    On its own (silent, the same game every time): Preescolar, unit 6, night 3, the story heard; or the step a test or a
    screenshot asks for (tpCourse.sampleOf), such as the recipe. */
 const SCENES = {
@@ -317,15 +325,19 @@ const C = window.tpCourse;
 const s = this.view().step;
 const recipe = this.steps();
 const storyId = (s && s.data && s.data.story) || 'rape';
-const id = (s ? s.id : '') + '|' + (recipe ? 'steps' : storyId) + '|' + (this.salt || '');
+/* tonight's tale (an engine without tales never plays one here) */
+const tale = !recipe && C.taleOf ? C.taleOf(s) : null;
+const id = (s ? s.id : '') + '|' + (recipe ? 'steps' : tale ? tale.id : storyId) + '|' + (this.salt || '');
 if (this.made && this.made.id === id) return this.made;
 const story = (window.__tpStories || {})[storyId] || { pages: [] };
 /* each page with its clip's key: a story's page by its number, a step by what its card says */
 const pages = recipe ? C.stepsOf(s).map((w) => ({ gn: w.gn, es: w.es, pic: w.pic, key: 'w:' + C.fold(w.gn) }))
+: tale ? tale.pages
 : (story.pages || []).map((p, i) => Object.assign({ key: 's:' + storyId + ':' + (i + 1) }, p));
 const n = pages.length;
 const seed = (s ? s.id : '') + 'order' + (this.salt || '');
-const alike = (a, b) => !recipe && ALIKE.some((g) => g.indexOf(pages[a].scene) >= 0 && g.indexOf(pages[b].scene) >= 0);
+const alike = (a, b) => (tale ? tale.alike.some((g) => g.indexOf(a + 1) >= 0 && g.indexOf(b + 1) >= 0)
+: !recipe && ALIKE.some((g) => g.indexOf(pages[a].scene) >= 0 && g.indexOf(pages[b].scene) >= 0));
 /* page i would make three pages in a row with those chosen: the round would bunch up in one part of the story */
 const bunched = (out, i) => [[i - 2, i - 1], [i - 1, i + 1], [i + 1, i + 2]].some((q) => out.indexOf(q[0]) >= 0 && out.indexOf(q[1]) >= 0);
 /* k pages, no two alike and never three in a row: those given first, then in the seed's order, the pages of `later`
@@ -361,7 +373,7 @@ const at = (SCENES[pg.scene] || SCENES.forest).tap.left;
 const was = i ? (SCENES[pages[i - 1].scene] || SCENES.forest).tap.left : at;
 flips.push(at < was ? true : at > was ? false : i ? flips[i - 1] : false);
 });
-this.made = { id, storyId, recipe, pages, rounds, decks, flips };
+this.made = { id, storyId, recipe, tale, pages, rounds, decks, flips };
 return this.made;
 }
 renderVals() {
@@ -444,8 +456,8 @@ x: px(at.x), y: px(at.y),
 fly: isIn ? 'translate(' + px(slotX(j) - at.x) + ', ' + px(-at.y) + ') scale(' + Math.round(f * 10000) / 10000 + ')' : 'none',
 flyT: isIn ? 'transform 480ms cubic-bezier(.2,.8,.2,1)' : 'none',
 z: isIn ? 3 : 1,
-/* the story's scene, or the step's picture */
-scene: !P.recipe, step: P.recipe, pic: page.pic || C.pic(''),
+/* the story's scene, a tale's (drawn by Scene), or the step's picture */
+scene: !P.recipe && !P.tale, told: !!P.tale, show: P.tale ? page.scene : 'race:1', step: P.recipe, pic: page.pic || C.pic(''),
 sc,
 tap: { left: sc.tap.left + 'px', top: sc.tap.top + 'px', pose: sc.tap.pose === 'walk' ? 'stand' : sc.tap.pose, size: String(sc.tap.size), flip: P.flips[p] ? 'true' : 'false', talk: wave ? 'true' : 'false' },
 rim: isIn ? '#B8F0E0' : st.bad === k ? '#FFB98A' : playing ? '#8EC5FF' : hint && isNext ? '#FFD34E' : '#FFF7EC',
@@ -530,7 +542,7 @@ const line = heard ? { page: true, said: false, ask: false, gn: C.norm(heard.gn)
 : st.yay ? { page: false, said: true, ask: true, gn: 'Iporãite!', es: '¡Muy bien!', ink: '#B8F0E0' }
 : { page: false, said: true, ask: true, gn: P.recipe ? C.VOICE.steps : C.VOICE.first, es: G.es, ink: '#FFF7EC' };
 /* a recipe put in order makes one want to cook it: with a grown-up */
-const doneLine = P.recipe ? 'Pusiste en orden todos los pasos. Para cocinar de verdad, llamá a una persona grande.' : 'Ordenaste el cuento del cielo.';
+const doneLine = P.recipe ? 'Pusiste en orden todos los pasos. Para cocinar de verdad, llamá a una persona grande.' : P.tale ? 'Pusiste en orden «' + P.tale.es + '».' : 'Ordenaste el cuento del cielo.';
 /* the dot that has just filled: the round just put together */
 const filledDot = finished ? R - 1 : st.done ? r : r - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one

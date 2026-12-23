@@ -125,6 +125,14 @@ window.__tpRenamed = {};
     });
     return night;
   }
+  /* a tale and its questions (3.º grado's «Mombe'u»; tp-course.js says what the engine makes of each part): page, one
+     of its pages with the scene drawn for it (project/Scene.dc.html, by its name); pick, one thing to choose, by its
+     picture (was: it is what happens); guess, what the child foretells after a page, and what Mborevi'i says to it; ask,
+     a question (wh: who, where, when or what), the page that tells it, the whole answer, the right one and its foils */
+  function page(gn, es, scene) { return { gn: gn, es: es, scene: scene }; }
+  function pick(gn, es, pic, was) { var o = { gn: gn, es: es, pic: pic }; if (was) o.was = true; return o; }
+  function guess(after, gn, es, see, options) { return { after: after, gn: gn, es: es, see: see, options: options }; }
+  function ask(wh, page, gn, es, said, right, foils) { return { wh: wh, page: page, gn: gn, es: es, said: said, right: right, foils: foils }; }
   /* a unit not written yet: its title and as many empty nights as it will have. (A unit with ear: true is played by
      ear on every track: C.isOral in tp-course.js) */
   function soon(n, gn, es) { return { n: n, gn: gn, es: es, nights: [{}, {}, {}] }; }
@@ -374,7 +382,111 @@ window.__tpRenamed = {};
             w('Ñambojy mbeju páilape', 'Cocinemos el mbejú en la sartén', 'mbeju-4'), w('Jakaru oñondive!', '¡Comamos juntos!', 'jakaru')],
           games: { all: ['meet', 'steps', 'sentence'] } }
       ] },
-      soon(2, "Mombe'u", 'Cuentos y fábulas: quién, dónde, cuándo y qué pasó'),
+      /* UNIT2 */ /* «Comprende la información contenida en textos breves escuchados o leídos: … cuentos, descripciones, fábulas,
+         leyendas…», «Anticipa posibles informaciones contenidas en un texto antes de escucharlo o leerlo, a partir de
+         imágenes…», «Secuencia los hechos ocurridos en textos leídos», «Analiza un texto narrativo considerando
+         personajes, acciones, lugar y tiempo», «Expresa diálogos breves…» and «Redacta … narraciones breves»
+         (Priorización 2021, pp. 26 to 28). Two tales told in Paraguay, each in seven short pages of our own words: the
+         ñandú's race with the tortoise, whose relatives wait along the way, and the monkey who reads the footprints at
+         the jaguar's cave. Night 1: the race, a guess of who gets there first, and its pictures in order. Night 2: the
+         monkey's tale, a guess, and who, where, when and what, asked about both. Night 3: the race as a dialogue, then a
+         story the child makes. docs/g3-unit2-check.json says who checked each string and with what */
+      { n: 2, gn: "Mombe'u", es: 'Cuentos y fábulas: quién, dónde, cuándo y qué pasó', nights: [
+        { gn: 'Ñandu guasu ha karumbe', es: 'El ñandú y la tortuga',
+          words: [w('ñandu guasu', 'ñandú', 'ñandu guasu', ['ñan', 'du', 'gua', 'su']), w('karumbe', 'tortuga', 'karumbe', ['ka', 'rum', 'be']), w('ñu', 'campo', 'ñu', ['ñu']),
+            w('oñani', 'corre', 'oñani', ['o', 'ña', 'ni']), w('og̃uahẽ', 'llega', 'og̃uahẽ', ['o', 'g̃ua', 'hẽ'])],
+          tale: { id: 'karrera', credit: 'Un cuento popular del Paraguay, que recogió Domingo Aguilera Jiménez. Acá, con palabras nuestras.',
+            pages: [
+              page('Peteĩ pyhareve ndaje, ñúme, ñandu guasu ojotopa karumbe ndive.', 'Dicen que una mañana, en el campo, el ñandú se encontró con la tortuga.', 'race:1'),
+              page("Che añani pya'e! Nde reguata mbegue, he'i ñandu guasu.", '¡Yo corro rápido! Vos caminás despacio, dice el ñandú.', 'race:2'),
+              page("Jaha jañani!, he'i karumbe.", '¡Vamos a correr!, dice la tortuga.', 'race:3'),
+              page('Karumbe ohenói ipehẽnguekuérape. Oguapy hikuái tape rembére.', 'La tortuga llama a sus parientes. Se sientan junto al camino.', 'race:4'),
+              page('Ñandu guasu oñani ha oporandu: Moõ reime, karumbe?', 'El ñandú corre y pregunta: ¿Dónde estás, tortuga?', 'race:5'),
+              page("Ko'ápe aime!, he'i peteĩ karumbe henondépe.", '¡Acá estoy!, dice una tortuga delante de él.', 'race:6'),
+              page('Karumbe og̃uahẽ raẽ!', '¡La tortuga llegó primero!', 'race:7')],
+            alike: [[1, 3], [5, 6]],
+            guess: guess(3, 'Máva piko og̃uahẽta raẽ?', '¿Quién va a llegar primero?', { gn: 'Jahecháta!', es: '¡Ya vamos a ver!' },
+              [pick('ñandu guasu', 'el ñandú', 'ñandu guasu'), pick('karumbe', 'la tortuga', 'karumbe', true)]),
+            asks: [
+              ask('who', 7, 'Máva piko og̃uahẽ raẽ?', '¿Quién llegó primero?',
+                { gn: 'Karumbe og̃uahẽ raẽ.', es: 'La tortuga llegó primero.' },
+                pick('karumbe', 'la tortuga', 'karumbe'), [pick('ñandu guasu', 'el ñandú', 'ñandu guasu'), pick("ka'i", 'el mono', "ka'i")]),
+              ask('where', 1, 'Moõpa oñani hikuái?', '¿Dónde corren?',
+                { gn: 'Oñani hikuái ñúme.', es: 'Corren en el campo.' },
+                pick('ñúme', 'en el campo', 'ñu'), [pick('ysyrýpe', 'en el arroyo', 'ysyry'), pick("ka'aguýpe", 'en el monte', "ka'aguy")]),
+              ask('when', 1, "Araka'épa oñani hikuái?", '¿Cuándo corren?',
+                { gn: 'Oñani hikuái pyhareve.', es: 'Corren a la mañana.' },
+                pick('pyhareve', 'a la mañana', 'ára-pyhareve'), [pick("ka'aru", 'a la tarde', "ára-ka'aru"), pick('pyhare', 'a la noche', 'ára-pyhare')]),
+              ask('what', 4, "Mba'épa ojapo karumbe?", '¿Qué hace la tortuga?',
+                { gn: 'Ohenói ipehẽnguekuérape.', es: 'Llama a sus parientes.' },
+                pick('Ohenói ipehẽnguekuérape.', 'Llama a sus parientes.', 'karumbe-ohenói'), [pick('Oke.', 'Duerme.', 'karumbe-oke'), pick('Oho ysyrýpe.', 'Va al arroyo.', 'karumbe-ysyry')])] },
+          games: { all: ['meet', 'tale', 'order'] } },
+        { gn: "Ka'i ha jaguarete", es: 'El mono y el yaguareté',
+          words: [w('pypore', 'huella', 'pypore', ['py', 'po', 're']), w('itakua', 'cueva', 'itakua', ['i', 'ta', 'kua']), w('máva?', '¿quién?', 'máva', ['má', 'va']),
+            w('moõ?', '¿dónde?', 'moõ', ['mo', 'õ']), w("araka'e?", '¿cuándo?', "araka'e", ['a', 'ra', 'ka', "'e"]), w("mba'e?", '¿qué?', "mba'e", ['mba', "'e"])],
+          tale: { id: 'itakua', credit: 'Un cuento popular del Paraguay, de los que recogieron Feliciano Acosta y Domingo Aguilera en «Ka\'i rembihasakue». Acá, con palabras nuestras.',
+            pages: [
+              page("Jaguarete ndaje oĩ itakuápe. Che rasy, he'i.", 'Dicen que el yaguareté está en su cueva. Estoy enfermo, dice.', 'cave:1'),
+              page('Umi mymba oho ohecha hag̃ua chupe.', 'Los animales van a verlo.', 'cave:2'),
+              page("Peteĩ ka'aru oho avei ka'i.", 'Una tarde, también va el mono.', 'cave:3'),
+              page("Ka'i ohecha pypore itakua renondépe.", 'El mono ve huellas delante de la cueva.', 'cave:4'),
+              page('Opaite pypore oike. Ndaipóri osẽva!', 'Todas las huellas entran. ¡Ninguna sale!', 'cave:5'),
+              page("Eike, ka'i!, he'i jaguarete.", '¡Entrá, mono!, dice el yaguareté.', 'cave:6'),
+              page("Nahániri!, he'i ka'i ha oñani hógape.", '¡No!, dice el mono, y corre a su casa.', 'cave:7')],
+            alike: [[3, 4, 6]],
+            guess: guess(6, "Oikéta piko ka'i?", '¿Va a entrar el mono?', { gn: 'Jahecháta!', es: '¡Ya vamos a ver!' },
+              [pick('Oike.', 'Entra.', 'itakua'), pick('Oho hógape.', 'Se va a su casa.', 'óga', true)]),
+            asks: [
+              ask('who', 1, 'Máva piko oĩ itakuápe?', '¿Quién está en la cueva?',
+                { gn: 'Jaguarete oĩ itakuápe.', es: 'El yaguareté está en la cueva.' },
+                pick('jaguarete', 'el yaguareté', 'jaguarete'), [pick("ka'i", 'el mono', "ka'i"), pick('guasu', 'el venado', 'guasu')]),
+              ask('where', 5, 'Moõpa oike umi pypore?', '¿Adónde entran las huellas?',
+                { gn: 'Oike itakuápe.', es: 'Entran en la cueva.' },
+                pick('itakuápe', 'en la cueva', 'itakua'), [pick('ógape', 'en la casa', 'óga'), pick("ka'aguýpe", 'en el monte', "ka'aguy")]),
+              ask('when', 3, "Araka'épa oho ka'i?", '¿Cuándo va el mono?',
+                { gn: "Ka'i oho ka'aru.", es: 'El mono va a la tarde.' },
+                pick("ka'aru", 'a la tarde', "ára-ka'aru"), [pick('pyhareve', 'a la mañana', 'ára-pyhareve'), pick('pyhare', 'a la noche', 'ára-pyhare')]),
+              ask('what', 4, "Mba'épa ohecha ka'i?", '¿Qué ve el mono?',
+                { gn: "Ka'i ohecha pypore.", es: 'El mono ve huellas.' },
+                pick('pypore', 'huellas', 'pypore'), [pick('aranduka', 'un libro', 'aranduka'), pick('vakapi', 'una pelota', 'pelota')])] },
+          games: { all: ['meet', 'tale', 'wh'] } },
+        { gn: "Che mombe'u", es: 'Mi cuento',
+          words: [w('ysyry', 'arroyo', 'ysyry', ['y', 'sy', 'ry']), w("ka'aguy", 'monte', "ka'aguy", ['ka', "'a", 'guy']), w('yvoty', 'flor', 'yvoty', ['y', 'vo', 'ty']),
+            w('ojuhu', 'encuentra', 'ojuhu', ['o', 'ju', 'hu'])],
+          say: [{ gn: 'Karumbe, moõ reime?', es: 'Tortuga, ¿dónde estás?', who: 'mborevi' },
+            { gn: "Ko'ápe aime!", es: '¡Acá estoy!', pic: 'karumbe' },
+            { gn: "Ha ko'ág̃a, moõ reime?", es: '¿Y ahora dónde estás?', who: 'mborevi' },
+            { gn: "Ko'ápe, nde renondépe!", es: '¡Acá, delante de vos!', pic: 'karumbe' },
+            { gn: "Che kane'õma!", es: '¡Ya estoy cansado!', who: 'mborevi' },
+            { gn: 'Che ag̃uahẽ raẽ!', es: '¡Yo llegué primero!', pic: 'og̃uahẽ' }],
+          make: {
+            ask: { when: { gn: "Araka'épa?", es: '¿Cuándo?' }, who: { gn: 'Mávapa?', es: '¿Quién?' },
+              where: { gn: 'Moõpa oho?', es: '¿Adónde va?' }, what: { gn: "Mba'épa ojuhu?", es: '¿Qué encuentra?' } },
+            when: [{ id: 'pyhareve', gn: 'pyhareve', es: 'a la mañana', pic: 'ára-pyhareve', line: { gn: 'Peteĩ pyhareve ndaje…', es: 'Una mañana, dicen que…' } },
+              { id: 'kaaru', gn: "ka'aru", es: 'a la tarde', pic: "ára-ka'aru", line: { gn: "Peteĩ ka'aru ndaje…", es: 'Una tarde, dicen que…' } },
+              { id: 'pyhare', gn: 'pyhare', es: 'a la noche', pic: 'ára-pyhare', line: { gn: 'Peteĩ pyhare ndaje…', es: 'Una noche, dicen que…' } }],
+            who: [{ id: 'mborevii', gn: "Mborevi'i", es: "Mborevi'i", pic: 'mborevi' },
+              { id: 'karumbe', gn: 'karumbe', es: 'la tortuga', pic: 'karumbe' },
+              { id: 'kai', gn: "ka'i", es: 'el mono', pic: "ka'i" },
+              { id: 'nandu', gn: 'ñandu guasu', es: 'el ñandú', pic: 'ñandu guasu' }],
+            where: [{ id: 'ysyry', gn: 'ysyry', es: 'el arroyo', pic: 'ysyry' }, { id: 'kaaguy', gn: "ka'aguy", es: 'el monte', pic: "ka'aguy" }, { id: 'nu', gn: 'ñu', es: 'el campo', pic: 'ñu' }],
+            what: [{ id: 'mbyja', gn: 'mbyja', es: 'una estrella', pic: 'mbyja', line: { gn: 'Upépe ojuhu peteĩ mbyja.', es: 'Ahí encuentra una estrella.' } },
+              { id: 'yvoty', gn: 'yvoty', es: 'una flor', pic: 'yvoty', line: { gn: 'Upépe ojuhu peteĩ yvoty.', es: 'Ahí encuentra una flor.' } },
+              { id: 'pelota', gn: 'vakapi', es: 'una pelota', pic: 'pelota', line: { gn: 'Upépe ojuhu peteĩ vakapi.', es: 'Ahí encuentra una pelota.' } },
+              { id: 'aranduka', gn: 'aranduka', es: 'un libro', pic: 'aranduka', line: { gn: 'Upépe ojuhu peteĩ aranduka.', es: 'Ahí encuentra un libro.' } }],
+            go: {
+              'mborevii.ysyry': { gn: "Mborevi'i oho ysyrýpe.", es: "Mborevi'i va al arroyo." }, 'mborevii.kaaguy': { gn: "Mborevi'i oho ka'aguýpe.", es: "Mborevi'i va al monte." },
+              'mborevii.nu': { gn: "Mborevi'i oho ñúme.", es: "Mborevi'i va al campo." },
+              'karumbe.ysyry': { gn: 'karumbe oho ysyrýpe.', es: 'la tortuga va al arroyo.' }, 'karumbe.kaaguy': { gn: "karumbe oho ka'aguýpe.", es: 'la tortuga va al monte.' },
+              'karumbe.nu': { gn: 'karumbe oho ñúme.', es: 'la tortuga va al campo.' },
+              'kai.ysyry': { gn: "ka'i oho ysyrýpe.", es: 'el mono va al arroyo.' }, 'kai.kaaguy': { gn: "ka'i oho ka'aguýpe.", es: 'el mono va al monte.' },
+              'kai.nu': { gn: "ka'i oho ñúme.", es: 'el mono va al campo.' },
+              'nandu.ysyry': { gn: 'ñandu guasu oho ysyrýpe.', es: 'el ñandú va al arroyo.' }, 'nandu.kaaguy': { gn: "ñandu guasu oho ka'aguýpe.", es: 'el ñandú va al monte.' },
+              'nandu.nu': { gn: 'ñandu guasu oho ñúme.', es: 'el ñandú va al campo.' } },
+            end: { gn: "Ovy'aiterei ha ogueraha hógape.", es: 'Se pone muy contento y lo lleva a su casa.' },
+            fin: { gn: "Ha upépe opa che mombe'u.", es: 'Y ahí termina mi cuento.' }, tell: { gn: "Ko'ág̃a emombe'u nde.", es: 'Ahora contalo vos.' } },
+          games: { all: ['meet', 'say', 'make'] } }
+      ] }, /* UNIT2 END */
       soon(3, 'Pundiekõi', 'Las letras dobles mb, nd, ng, nt y rr, y la g̃'),
       soon(4, 'Che ára', 'Mi día: saludos, lo que hago, quiero y necesito'),
       soon(5, "Mombe'ugua'u", 'Leyendas, también las del cielo guaraní'),
@@ -421,8 +533,8 @@ window.__tpRenamed = {};
   /* A unit the engine that runs beside these lessons cannot play shows as being written (soon: its title and Spanish,
      no night written), as it did before that engine learned what it needs, instead of breaking the screens: a phone's
      copy of the site can answer a dropped request with an older tp-course.js (sw.js), and every page runs tp-course.js
-     before this file. Such a unit has a night with a game the engine does not know (tpCourse.GAMES), or a text where
-     the engine has no tpCourse.textOf. Without an engine to ask (a tool that reads the lessons alone), nothing changes. */
+     before this file. Such a unit has a night with a game the engine does not know (tpCourse.GAMES), or a text or a tale
+     where the engine has no tpCourse.textOf or taleOf. Without an engine to ask (a tool that reads the lessons alone), nothing changes. */
   var C = window.tpCourse;
   if (!C || !C.GAMES) return;
   var unknown = function (games) {
@@ -432,7 +544,7 @@ window.__tpRenamed = {};
   Object.keys(window.__tpGrades).forEach(function (g) {
     var units = window.__tpGrades[g].units || [];
     units.forEach(function (u, i) {
-      if ((u.nights || []).some(function (nt) { return unknown(nt.games) || (nt.text && typeof C.textOf !== 'function'); })) units[i] = soon(u.n, u.gn, u.es);
+      if ((u.nights || []).some(function (nt) { return unknown(nt.games) || (nt.text && typeof C.textOf !== 'function') || (nt.tale && typeof C.taleOf !== 'function'); })) units[i] = soon(u.n, u.gn, u.es);
     });
   });
 })();

@@ -36,6 +36,7 @@ const join = (...xs) => xs.filter(Boolean).join('');
 const PICS = {};
 function pic(key, layers, det = {}) {
   PICS[key] = { f: layers.map(([fill, d]) => ({ fill, d })), pink: det.pink || '', white: det.white || '', ink: det.ink || '', line: det.line || '' };
+  if (det.lineW) PICS[key].lineW = det.lineW;
 }
 
 /* ---------- sky ---------- */
@@ -1143,6 +1144,261 @@ const LAYOUT = {
   const f1 = face(27, 43, 0.66), f2 = face(73, 43, 0.66);
   pic('jakaru', [[a.body[0], a.body[1]], [b.body[0], b.body[1]], ['#E0A47A', a.head[1] + b.head[1]], ['#3B2A4A', hair], ['#FFFFFF', E(50, 84, 30, 10)], ['#F7DFB0', E(50, 81, 22, 7)]],
     { ink: f1.ink + f2.ink + C(42, 80, 1.3) + C(52, 78, 1.3) + C(58, 82, 1.3), white: f1.white + f2.white, pink: f1.pink + f2.pink + E(31, 49.4, 2.6, 1.8) + E(69, 49.4, 2.6, 1.8), line: f1.line + f2.line });
+}
+/* ---------- 3.º grado's tales («Mombe'u», unit 2): the animals ----------
+   Whole, from the side, facing right, standing on the bottom of the box: the tales' scenes (project/Scene.dc.html) put
+   them in a place, turn them round and move them. A picture «x~2» is the second frame of x's walk or run. */
+{
+  /* karumbe: the red-footed tortoise of Paraguay: a dark high shell with a yellow patch on each plate, orange scales on
+     its head and feet */
+  const shell = 'M13 66C12 42 28 27 47 27C66 27 79 41 80 64C80 69 77 71 73 71L20 71C15 71 13 70 13 66Z';
+  const rim = 'M12 66C24 71 68 71 81 63C85 65 85 72 80 74C62 79 28 79 14 74C9 72 9 67 12 66Z';
+  const plates = 'M47 35L57 42L55 54L39 54L37 42ZM30 38L33 43L35 55L22 57C22 49 25 42 30 38ZM64 38C70 42 73 48 74 55L60 55L61 43Z';
+  const tail = 'M16 70L5 76L18 78Z';
+  const head = 'M72 66C77 62 78 56 79 50C80 42 86 38 91 39C97 40 99 45 98 50C97 56 92 58 89 61C86 68 82 73 76 74Z';
+  const karumbe = (key, front, back) => pic(key, [
+    ['#8A6F55', back + front + tail], ['#C08A54', head], ['#6E5138', shell], ['#F5C95B', plates], ['#8A6A48', rim],
+  ], {
+    ink: C(90, 47, 2.6), white: C(90.9, 46.1, 1), pink: E(86, 54, 2.8, 1.8),
+    line: 'M92 54q2.5 1.5 4.5-.6',
+  });
+  karumbe('karumbe', RR(60, 70, 13, 19, 6), RR(22, 70, 13, 19, 6));
+  karumbe('karumbe~2', 'M62 72L74 70L80 86C80 91 70 92 68 88Z', 'M24 71L36 72L30 88C27 92 18 91 17 87Z');
+}
+{
+  /* ñandu guasu running: the neck stretched forward, the wings lifted, long strides */
+  const body = 'M14 44C16 32 32 27 48 31C60 34 67 41 66 49C64 58 52 62 38 60C24 60 13 55 14 44Z';
+  const wing = 'M22 38C12 32 7 24 6 15C12 18 16 18 20 21C22 16 24 14 28 12C30 22 38 26 47 36C42 46 28 46 22 38Z';
+  const neck = 'M55 38C63 35 70 28 76 19C80 12 89 12 91 19C92 26 86 29 82 33C77 42 71 49 62 53Z';
+  const beak = 'M89.4 15.6L97 20.6L89 24Z';
+  const run = (key, legs) => pic(key, [['#B8A68E', body], ['#C9B8A0', neck], ['#D8C9B2', wing], ['#FFB547', beak]], {
+    ink: C(84, 18.5, 2.4), white: C(84.8, 17.7, 0.9), line: legs, pink: E(80.6, 25, 2.4, 1.5), lineW: 3.6,
+  });
+  run('ñandu guasu-run', 'M46 59L62 68L60 86H69M34 59L22 70L8 74L6 81');
+  run('ñandu guasu-run~2', 'M44 60L50 73L41 88H50M36 60L34 72L48 82L55 79');
+}
+{
+  /* ñandu guasu worn out: the head low, the tongue out, a drop of sweat */
+  const body = 'M18 58C18 44 32 38 48 40C58 42 64 48 66 56C66 66 56 72 40 72C26 72 18 66 18 58Z';
+  const neck = 'M56 46C62 41 68 39 73 43C78 39 86 42 86 49C86 56 79 59 73 56C68 52 66 55 62 60Z';
+  const beak = 'M85 46.6L95.4 51.4L84.4 55Z';
+  const drop = 'M70 22C66 28 64 31 64 34A6 6 0 0 0 76 34C76 31 74 28 70 22Z';
+  pic('ñandu guasu-tired', [['#B8A68E', body], ['#C9B8A0', neck], ['#FFB547', beak], ['#8FD3FF', drop]], {
+    line: 'M36 72L32 92M50 72L54 92M28 92h8M50 92h8M28 56q10-8 22 0M75 47.6q2.6 2.6 5.2 0', pink: 'M86.4 55.4L91.6 53.6L91.8 60C91.4 63.6 87 63.6 86.8 60Z' + E(73.4, 52, 2, 1.3),
+  });
+}
+{
+  /* ka'i whole: the monkey of the ka'i pictures on its feet, its tail curled up behind */
+  const tail = 'M34 72C20 78 7 68 8 54C9 45 20 43 22 51C23 57 16 57 17 62C19 69 28 69 35 63Z';
+  const headOf = (x, y) => ({
+    head: C(x - 17, y + 2, 6.4) + C(x, y, 18.5) + C(x + 17, y + 2, 6.4),
+    face: `M${x - 9} ${y + 1}C${x - 9} ${y - 7} ${x - 2} ${y - 9} ${x + 4} ${y - 5}C${x + 10} ${y - 9} ${x + 16} ${y - 6} ${x + 16} ${y + 1}C${x + 16} ${y + 10} ${x + 11} ${y + 15} ${x + 4} ${y + 15}C${x - 4} ${y + 15} ${x - 9} ${y + 10} ${x - 9} ${y + 1}Z`,
+  });
+  const kai = (key, legs, arms, o = {}) => {
+    const x = 50, y = 28, h = headOf(x, y);
+    const eye = o.up ? -1 : 0;
+    pic(key, [
+      ['#7A4E34', legs + tail], ['#8C5A3C', 'M36 60C36 48 42 43 50 43C60 43 66 50 66 62C66 74 60 80 51 80C41 80 36 73 36 60Z'], ['#F2D2AE', E(54, 64, 8.4, 11)],
+      ['#8C5A3C', h.head], ['#F2D2AE', h.face], ['#8C5A3C', arms],
+    ], {
+      ink: C(x + 0.5, y + eye + 1, 2.4) + C(x + 9.5, y + eye + 1, 2.4) + C(x + 4, y + 6, 0.9) + C(x + 7.4, y + 6, 0.9),
+      white: C(x + 1.4, y + eye, 0.9) + C(x + 10.4, y + eye, 0.9),
+      pink: C(x - 17, y + 2, 3) + E(x - 4, y + 7, 2.4, 1.5) + E(x + 13, y + 7, 2.2, 1.4),
+      line: o.mouth || `M${x + 1.6} ${y + 10}q4 3.4 8 0`,
+    });
+  };
+  kai("ka'i-walk", 'M40 74L51 77L46 92L35 92C33 89 36 87 38 87ZM53 77L64 72L70 87C73 87 75 89 74 92L63 92Z', 'M60 52C66 53 71 58 74 65C75 69 70 71 68 68C65 63 61 61 57 60Z');
+  kai("ka'i-walk~2", 'M43 75L53 77L51 92L41 92C40 89 42 88 43 87ZM52 77L61 75L60 87C62 88 64 89 63 92L52 92Z', 'M59 53C64 56 66 62 66 69C66 73 61 73 60 69C60 64 58 62 54 60Z');
+  kai("ka'i-run", 'M40 72L50 78L36 90L22 90C21 86 24 85 28 85ZM54 77L63 70L80 80C84 80 85 84 83 87L76 88Z', 'M60 52C68 50 75 46 80 40C84 38 87 42 85 45C80 54 70 61 58 61Z');
+  kai("ka'i-run~2", 'M44 76L56 77L50 92L40 92C39 89 41 88 42 87ZM50 77L60 74L64 84C68 84 70 87 68 90L58 92Z', 'M58 52C66 54 72 54 79 52C83 52 84 56 81 58C73 62 64 63 55 60Z');
+  kai("ka'i-look", 'M40 74L51 77L48 92L37 92C35 89 38 87 40 87ZM53 77L64 73L66 87C69 87 71 89 70 92L59 92Z', 'M60 52C66 48 70 42 70 36C71 32 77 33 76 38C75 48 68 58 58 60Z', { mouth: `M54.4 38.6a2 2 0 1 0 .1 0` });
+}
+{
+  /* jaguarete lying down, a wet cloth on his forehead: ill, or so he says; and the same with one eye open */
+  const body = 'M34 90C30 66 48 52 68 52C88 52 97 68 97 90Z';
+  const head = 'M8 62C8 46 20 39 34 39C48 39 60 46 60 62C60 77 49 85 34 85C19 85 8 77 8 62Z';
+  const ears = C(14, 44, 8.4) + C(54, 44, 8.4);
+  const snout = E(34, 72, 11, 7.6);
+  const cloth = 'M15 45C20 36 48 36 53 45C55 50 52 53 49 52C40 48 28 48 19 52C16 53 13 50 15 45Z';
+  const paws = RR(4, 80, 24, 13, 6.5) + RR(40, 80, 24, 13, 6.5);
+  const spots = E(72, 62, 4, 3) + E(84, 70, 4, 3) + E(72, 76, 4, 3) + E(88, 82, 3, 2.4) + C(17, 68, 2) + C(51, 68, 2) + C(14, 58, 1.8) + C(54, 58, 1.8);
+  const lie = (key, eyes, mouth, white) => pic(key, [['#F2B544', body + ears], ['#F2B544', head], ['#FFF0D2', snout], ['#BFE6FF', cloth], ['#F2B544', paws]], {
+    ink: spots + eyes + 'M30 67h8l-4 4Z', white, pink: C(14, 44, 3.8) + C(54, 44, 3.8) + E(20, 70, 3, 1.8) + E(48, 70, 3, 1.8),
+    line: mouth,
+  });
+  lie('jaguarete-hasy', '', 'M21 60q4.5 3.6 9 0M38 60q4.5 3.6 9 0M34 71v2.4M29 77q2.5-2.6 5-2.6q2.5 0 5 2.6M11 86v5M18 86v5M47 86v5M54 86v5', '');
+  lie('jaguarete-hasy~eye', C(42.5, 60, 3), 'M21 60q4.5 3.6 9 0M34 71v2.4M29 75.4q2.5 2.6 5 0q2.5 2.6 5 0M11 86v5M18 86v5M47 86v5M54 86v5', C(43.6, 58.9, 1.1));
+}
+{
+  /* the jaguar's head alone, both eyes wide: what he hoped for did not come */
+  const ears = C(28, 32, 10) + C(72, 32, 10);
+  const head = 'M20 54C20 34 34 26 50 26C66 26 80 34 80 54C80 72 66 82 50 82C34 82 20 72 20 54Z';
+  const snout = E(50, 67, 13, 9);
+  const spots = C(34, 41, 2.6) + C(66, 41, 2.6) + C(50, 35, 3) + C(28, 60, 2.4) + C(72, 60, 2.4) + C(42, 31, 2) + C(58, 31, 2);
+  pic('jaguarete-oops', [['#F2B544', ears], ['#F2B544', head], ['#FFF0D2', snout], ['#FFFFFF', C(39.5, 51, 6.4) + C(60.5, 51, 6.4)]], {
+    pink: C(26, 29, 4.2) + C(74, 29, 4.2), ink: spots + C(38.4, 52, 3) + C(59.4, 52, 3) + 'M45 61h10l-5 5Z', line: 'M50 66v2M45.5 74a4.5 3.4 0 1 0 9 0a4.5 3.4 0 1 0 -9 0',
+  });
+}
+{
+  /* guasu whole, walking: the deer of the guasu picture */
+  const body = 'M20 50C21 41 36 38 52 40C64 41 70 46 70 54C70 63 62 66 50 66L34 66C24 66 19 60 20 50Z';
+  const neck = 'M58 44C61 36 62 29 66 24C71 17 83 18 88 23C93 27 97 31 96 34C94 38 88 38 82 37C78 37 77 41 76 47C74 55 69 60 62 60Z';
+  const ear = 'M68 24C60 24 54 20 54 16C60 13 67 15 71 20Z';
+  const far = 'M30 62L38 62L33 91L27 91ZM56 62L64 62L62 91L56 91Z';
+  const near = 'M23 60L33 62L30 91L23.5 91ZM58 62L68 60L73 90L66.5 91Z';
+  const near2 = 'M24 60L34 62L38 91L31.5 91ZM57 62L67 60L62 91L55.5 91Z';
+  const far2 = 'M30 62L38 62L26 90L20 88ZM56 62L64 62L76 88L70 91Z';
+  const deer = (key, f, nr) => pic(key, [['#A5672F', f], ['#D08F55', body + 'M21 46L11 42L19 53Z'], ['#D08F55', nr], ['#D08F55', neck], ['#B9773F', ear]], {
+    ink: C(79, 26, 2.5) + E(94.4, 32.6, 2, 1.6), white: C(79.9, 25.1, 0.9) + C(30, 47, 1.8) + C(39, 45, 1.8) + C(48, 47, 1.8) + C(35, 53, 1.7) + C(45, 54, 1.7),
+    pink: E(80, 32, 2.8, 1.7), line: 'M73 19C71 12 74 6 78 3M73 11L68 7',
+  });
+  deer('guasu-walk', far, near);
+  deer('guasu-walk~2', far2, near2);
+}
+/* ---------- 3.º grado's tales: the words ---------- */
+{
+  /* ñu: the open field: grass to the horizon, one mbokaja palm far off, tall grass near */
+  const sky = RR(8, 14, 84, 74, 18);
+  const hill = 'M8 58C24 48 44 50 58 55C70 59 82 56 92 52V72C92 82 84 88 74 88H26C16 88 8 82 8 72Z';
+  const near = 'M8 74C22 66 40 68 54 72C68 76 80 74 92 69V72C92 82 84 88 74 88H26C16 88 8 82 8 72Z';
+  const trunk = 'M69 34L73 34L74 57L68 57Z';
+  const fronds = 'M71 34C64 26 58 26 53 30C58 31 60 33 62 38C64 35 67 34 71 34ZM71 34C78 26 84 26 89 30C84 31 82 33 80 38C78 35 75 34 71 34ZM71 34C68 26 70 20 75 17C75 22 76 26 78 29C75 30 73 31 71 34ZM71 34C66 36 63 40 64 46C67 43 69 42 71 42C73 42 76 43 78 46C79 40 76 36 71 34Z';
+  pic('ñu', [['#BFE6FF', sky], ['#A8DB8B', hill], ['#9C6A45', trunk], ['#4FA653', fronds], ['#7CC46A', near]], {
+    line: 'M20 78l-3-10M22 78v-12M24 78l3-10M44 84l-3-9M46 84v-11M48 84l3-9M76 80l-3-9M78 80v-11M80 80l3-9', white: 'M22 32C18 32 17 27 21 26C22 21 30 21 31 25C35 24 37 31 32 32Z',
+  });
+}
+{
+  /* ka'aguy: the forest: trees close together, one behind the other */
+  const back = C(30, 38, 17) + C(70, 36, 17);
+  const trunks = RR(26, 50, 8, 36, 3) + RR(66, 50, 8, 36, 3);
+  const midTrunk = RR(45, 54, 10, 36, 3);
+  const crown = 'M50 10C62 10 70 18 70 28C80 32 81 48 70 52C66 61 55 62 50 57C45 62 34 61 30 52C19 48 20 32 30 28C30 18 38 10 50 10Z';
+  const bush = 'M8 90C8 80 16 76 22 79C26 72 36 73 38 80C42 82 43 86 42 90ZM58 90C57 84 60 81 64 80C67 73 77 72 80 79C87 77 93 82 92 90Z';
+  pic("ka'aguy", [['#9C6A45', trunks], ['#3E9A4F', back], ['#9C6A45', midTrunk], ['#5CB85C', crown], ['#7CC46A', bush]], {
+    white: E(40, 22, 5, 2.8), ink: '', line: 'M42 36q4 4 8 0M54 44q4 4 8 0M38 48q3 3 6 0M4 90H96',
+  });
+}
+{
+  /* ysyry: the stream, coming from far off between its green banks, with a stone and a little fish's splash */
+  const land = RR(8, 14, 84, 74, 18);
+  const water = 'M52 26C64 32 62 38 50 43C34 50 30 58 44 66C56 73 56 80 46 88L74 88A18 18 0 0 0 92 70C90 65 78 62 70 57C60 51 64 46 72 41C80 35 74 29 62 25Z';
+  const stones = E(26, 62, 7, 4.6) + E(80, 50, 6, 4);
+  pic('ysyry', [['#8FD07A', land], ['#5AB8FF', water], ['#B7B3C9', stones]], {
+    line: 'M58 33q4 2.6 8 0M44 52q5 3 10 0M56 62q5 3 10 0M60 76q6 3.4 12 0M20 78l-3-8M22 78v-9M24 78l3-8M84 30l-2-7M86 30v-8M88 30l2-6', white: E(24, 60, 2.4, 1.2), lineW: 2.8,
+  });
+}
+{
+  /* itakua: a cave in a mound of rock, its mouth dark */
+  const rock = 'M6 88C4 66 14 50 26 44C30 26 46 16 60 20C76 22 84 36 86 48C94 58 97 74 95 88Z';
+  const mouth = 'M30 88C28 64 38 50 52 50C66 50 74 64 73 88Z';
+  const inside = 'M38 88C37 70 43 60 52 60C61 60 66 70 66 88Z';
+  const grass = 'M2 90C4 81 13 79 18 84C22 79 29 83 29 90ZM73 90C73 83 80 79 85 84C90 79 97 81 98 90Z';
+  pic('itakua', [['#B7B3C9', rock], ['#4A3A6A', mouth], ['#2A1B3D', inside], ['#7CC46A', grass]], {
+    line: 'M22 58q6-1 8-6M66 32q6 2 7 9M80 62q5 2 6 8M42 32q4-4 9-3', white: E(44, 26, 5, 2.4),
+  });
+}
+{
+  /* pypore: a trail of paw prints: three, one after the other, climbing to the right */
+  const paw = (x, y, s, deg) => {
+    const a = (deg * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
+    const at = (dx, dy) => [x + s * (dx * co - dy * si), y + s * (dx * si + dy * co)];
+    const pad = [[-9, 3], [-8, -5], [0, -8], [8, -5], [9, 3], [5, 9], [0, 7.4], [-5, 9]].map(([dx, dy]) => at(dx, dy));
+    let d = `M${n((pad[0][0] + pad[7][0]) / 2)} ${n((pad[0][1] + pad[7][1]) / 2)}`;
+    pad.forEach((p, i) => { const q = pad[(i + 1) % 8]; d += `Q${n(p[0])} ${n(p[1])} ${n((p[0] + q[0]) / 2)} ${n((p[1] + q[1]) / 2)}`; });
+    d += 'Z';
+    [[-11, -9, 3.6], [-4.4, -14.6, 4], [4.4, -14.6, 4], [11, -9, 3.6]].forEach(([dx, dy, r]) => { const [px, py] = at(dx, dy); d += C(px, py, r * s); });
+    return d;
+  };
+  pic('pypore', [['#E9CF9B', RR(6, 8, 88, 84, 22)], ['#7A5230', paw(27, 72, 1.08, 38) + paw(63, 62, 1.08, 38) + paw(45, 32, 1.08, 38)]]);
+}
+{
+  /* oñani: a child running: long strides, arms bent, lines behind */
+  const head = C(56, 24, 14.5);
+  const hair = 'M42 24C40 12 49 6 57 8C63 4 72 11 71 23C68 17 62 15 57 17C52 15 45 17 42 24Z';
+  const shirt = 'M46 38L62 38C66 40 68 44 67 48L62 65L41 65L43 48C43 43 43 40 46 38Z';
+  const shorts = 'M41 62L62 62L74 72L68 80L53 72L38 82L31 75Z';
+  const legs = 'M74 70L80 73L78 90L88 90C90 93 88 95 86 95L72 95L73 78L67 80ZM31 74L38 82L22 88L14 97C11 98 9 95 10 93L17 82Z';
+  const arms = 'M62 42L68 40L76 52L87 46C90 45 92 49 90 51L76 60C73 61 72 60 71 58ZM45 41L50 46L36 54L30 65C28 68 24 66 25 63L31 50Z';
+  const f = face(60, 26, 0.6);
+  pic('oñani', [['#E0A47A', legs + arms], ['#3FA7F5', shorts], ['#FFD34E', shirt], ['#E0A47A', head], ['#3B2A4A', hair]], {
+    ink: f.ink, white: f.white, pink: f.pink, line: 'M57.4 30.4q3.4 3.4 6.8 0M4 40H20M2 54H16M8 26H26',
+  });
+}
+{
+  /* og̃uahẽ: arriving: a road that ends at the flag of the goal, on a hill */
+  const hill = 'M4 92C10 66 34 54 60 54C82 54 94 66 96 92Z';
+  const road = 'M14 92C16 80 30 78 42 75C54 72 46 65 54 58L68 58C64 66 76 74 62 80C52 84 44 86 44 92Z';
+  const pole = RR(58, 8, 6, 54, 3);
+  const flag = 'M64 12C72 7 80 17 92 11V37C80 43 72 33 64 38Z';
+  const checks = 'M64 12C68.6 9.2 73 11 77.6 12.9V25.6C73 23.6 68.6 22 64 25ZM77.6 25.6C82.4 27.4 87 28.4 92 25.6V37C87 39.6 82.4 38.8 77.6 37Z';
+  pic('og̃uahẽ', [['#7CC46A', hill], ['#E9CF9B', road], ['#9C6A45', pole], ['#FFFFFF', flag], ['#E8463F', checks]], {
+    line: 'M22 60l-3-8M24 60v-9M26 60l3-8M82 84l-3-8M84 84v-9M86 84l3-8',
+  });
+}
+{
+  /* ojuhu: finding: a magnifying glass, and in it the star that was looked for */
+  const handle = 'M64 68L72 60L94 82C97 86 90 93 86 90Z';
+  const ring = C(42, 40, 33), glass = C(42, 40, 25);
+  const f = face(42, 42, 0.62);
+  pic('ojuhu', [['#B9773F', handle], ['#FFB547', ring], ['#D6EEFF', glass], ['#FFD34E', STAR(42, 41, 19)]], { ...f, white: f.white + E(28, 26, 5, 3), line: f.line + 'M80 18l5-6M86 28l8-2M70 10l2-8' });
+}
+/* the four question words: each its own colour, what it asks for, and a question mark */
+{
+  const mark = (x, y, s) => ({ line: `M${n(x - 6 * s)} ${n(y - 5 * s)}c0-${n(9 * s)} ${n(13 * s)}-${n(9 * s)} ${n(13 * s)} 0c0 ${n(6 * s)}-${n(6.6 * s)} ${n(5.4 * s)}-${n(6.6 * s)} ${n(10.6 * s)}`, ink: C(x + 0.4 * s, y + 12.6 * s, 2.4 * s) });
+  const tag = (x, y) => C(x, y, 17);
+  /* who: someone, not said who: a head and shoulders */
+  const m1 = mark(76, 25, 0.8);
+  pic('máva', [['#FFC2D4', RR(6, 12, 80, 80, 22)], ['#6A4C93', 'M20 92C20 72 32 64 46 64C60 64 72 72 72 92Z' + C(46, 46, 17)], ['#FFFFFF', tag(77, 26)]], { line: m1.line, ink: m1.ink, lineW: 4 });
+  /* where: the pin that marks a place on a map */
+  const m2 = mark(76, 25, 0.8);
+  pic('moõ', [['#B8F0E0', RR(6, 12, 80, 80, 22)], ['#8FD07A', E(44, 82, 24, 6)], ['#E8463F', 'M44 82C30 64 22 54 22 43C22 30 32 22 44 22C56 22 66 30 66 43C66 54 58 64 44 82Z'], ['#FFFFFF', C(44, 43, 9)], ['#FFFFFF', tag(77, 26)]], { line: m2.line, ink: m2.ink, lineW: 4 });
+  /* when: a clock */
+  const m3 = mark(76, 25, 0.8);
+  pic("araka'e", [['#CFE6FF', RR(6, 12, 80, 80, 22)], ['#FFD34E', C(44, 54, 29)], ['#FFFFFF', C(44, 54, 22)], ['#FFFFFF', tag(77, 26)]], { line: 'M44 54V40M44 54L54 60' + m3.line, ink: C(44, 54, 2.6) + C(44, 36, 1.6) + C(62, 54, 1.6) + C(44, 72, 1.6) + C(26, 54, 1.6) + m3.ink, lineW: 4 });
+  /* what: a box still shut */
+  const m4 = mark(76, 25, 0.8);
+  pic("mba'e", [['#FFE7A3', RR(6, 12, 80, 80, 22)], ['#B48CFF', RR(18, 52, 52, 34, 4)], ['#C9A8FF', RR(14, 42, 60, 14, 4)], ['#FFD34E', 'M40 42H48V86H40Z' + 'M44 42C36 42 28 38 30 32C32 27 40 30 44 42C48 30 56 27 58 32C60 38 52 42 44 42Z'], ['#FFFFFF', tag(77, 26)]], { line: m4.line, ink: m4.ink, lineW: 4 });
+}
+/* ---------- 3.º grado's tales: the answers ----------
+   When it happened: the same field and tree under three skies, as in the tales' scenes (project/Scene.dc.html): the sun
+   coming up on the left over a blue sky, going down big and orange on the right, the moon and the stars. The word
+   cards ko'ẽ, ka'aru and kuarahy look alike side by side (tpCourse.LOOKALIKE); these three do not. */
+{
+  const sky = RR(8, 12, 84, 76, 18);
+  const hill = 'M8 66C26 56 48 56 66 62C76 65 84 65 92 62V70A18 18 0 0 1 74 88H26A18 18 0 0 1 8 70Z';
+  const time = (key, skyFill, disc, discFill, ground, det, more) => pic(key, [[skyFill, sky], [discFill, disc], [ground, hill]].concat(more || []), det);
+  time('ára-pyhareve', '#BFE6FF', C(34, 56, 15), '#FFD34E', '#8FD07A', {
+    line: 'M34 34V26M50 41L56 35M18 41L13 36M56 54H64M20 76l-3-7M22 76v-8M24 76l3-7M68 78l-3-7M70 78v-8M72 78l3-7',
+    white: 'M66 36C60 36 59 28 65 27C66 20 77 20 78 26C84 25 87 35 79 36Z', lineW: 3,
+  });
+  time("ára-ka'aru", '#FFB98A', C(64, 58, 20), '#FF7A3D', '#B9B456', {
+    line: 'M20 32q4-4 7 0q3-4 7 0M36 24q3-3 5.4 0q2.4-3 5.4 0M20 76l-3-7M22 76v-8M24 76l3-7M44 80l-3-7M46 80v-8M48 80l3-7', white: '', lineW: 3,
+  });
+  const moon = 'M66 20C50 21 40 32 40 45C40 58 51 67 66 66C58 61 54 53 54 43C54 33 58 25 66 20Z';
+  time('ára-pyhare', '#33277F', moon, '#FFE7A3', '#3F5C96', {
+    line: '', white: STAR(24, 30, 4.6, 0.45) + STAR(78, 32, 5.4, 0.45) + STAR(70, 50, 3.4, 0.45) + STAR(24, 52, 3, 0.45), lineW: 3,
+  });
+}
+{
+  /* what the tortoise of the race does, and what she does not: she calls her relatives, sleeps, goes to the stream */
+  const g = geom(PICS.karumbe), small = (s, tx, ty, flip) => [g, { sx: flip ? -s : s, sy: s, tx: flip ? tx + 100 * s : tx, ty }];
+  compose('karumbe-ohenói', [small(0.38, 60, 4, true), small(0.38, 60, 59, true), small(0.58, -1, 27)], { lineW: 2.8 });
+  PICS['karumbe-ohenói'].line += 'M59 45q4.6 4.6 0 10M66 41q8 9 0 18M73 37q11.4 13 0 26';
+  const legs = E(24, 86, 9, 5) + E(62, 86, 9, 5);
+  const shell = 'M9 80C8 56 24 41 43 41C62 41 75 55 76 78C76 83 73 85 69 85L16 85C11 85 9 84 9 80Z';
+  const rim = 'M8 80C20 85 64 85 77 77C81 79 81 86 76 88C58 93 24 93 10 88C5 86 5 81 8 80Z';
+  const plates = 'M43 49L53 56L51 68L35 68L33 56ZM26 52L29 57L31 69L18 71C18 63 21 56 26 52ZM60 52C66 56 69 62 70 69L56 69L57 57Z';
+  const head = 'M70 80C74 71 83 69 90 72C97 75 99 83 95 88C90 93 78 93 72 90Z';
+  pic('karumbe-oke', [['#8A6F55', legs], ['#C08A54', head], ['#6E5138', shell], ['#F5C95B', plates], ['#8A6A48', rim]], {
+    line: 'M82 79q3.4 3 6.8 0M86 86q3 1.6 5.6-.4M78 44h9l-9 11h9M66 22h12l-12 14h12M2 93H98', pink: E(84, 84.4, 2.4, 1.5),
+  });
+  const land = 'M4 64C20 58 40 58 52 62C60 66 62 78 68 90H16C8 90 4 86 4 80Z';
+  const water = 'M51 62C62 57 82 57 96 61V78C96 86 92 90 84 90H67C62 76 60 66 51 62Z';
+  const bank = geom({ f: [{ fill: '#8FD07A', d: land }, { fill: '#5AB8FF', d: water }] });
+  /* with the two of the bank, one fill too many: the shell's rim is left out */
+  const bare = geom(Object.assign({}, PICS.karumbe, { f: PICS.karumbe.f.slice(0, 4) }));
+  compose('karumbe-ysyry', [[bank, null], [bare, { s: 0.62, tx: 1, ty: 15.6 }]]);
+  PICS['karumbe-ysyry'].line += 'M66 70q3.2-3 6.4 0q3.2 3 6.4 0M76 81q3.2-3 6.4 0q3.2 3 6.4 0M16 86l-3-7M18 86v-8M20 86l3-7';
 }
 /* the scenes the lessons use (project/tp-grades.js: a card's scene { obj, rel, ref }), each with every relation its
    ref allows */

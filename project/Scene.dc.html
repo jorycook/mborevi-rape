@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La escena de un cuento</title>
+<script src="./support.js"></script>
+<script src="./tp-course.js"></script>
+<script src="./tp-pics.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+@keyframes tp-talk-a{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes tp-talk-b{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes tp-hop-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop2-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-hop2-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-recoil-a{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div aria-hidden="true" style="position: relative; width: 352px; height: 294px; overflow: hidden; background: {{ b.sky }}; color: #2A1B3D">
+<svg viewBox="0 0 352 294" width="352" height="294" style="position: absolute; left: 0; top: 0; display: block">
+<path d="{{ b.l0.d }}" fill="{{ b.l0.fill }}" stroke="{{ b.l0.ink }}" stroke-width="{{ b.l0.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l0.o }}"/>
+<path d="{{ b.l1.d }}" fill="{{ b.l1.fill }}" stroke="{{ b.l1.ink }}" stroke-width="{{ b.l1.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l1.o }}"/>
+<path d="{{ b.l2.d }}" fill="{{ b.l2.fill }}" stroke="{{ b.l2.ink }}" stroke-width="{{ b.l2.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l2.o }}"/>
+<path d="{{ b.l3.d }}" fill="{{ b.l3.fill }}" stroke="{{ b.l3.ink }}" stroke-width="{{ b.l3.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l3.o }}"/>
+<path d="{{ b.l4.d }}" fill="{{ b.l4.fill }}" stroke="{{ b.l4.ink }}" stroke-width="{{ b.l4.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l4.o }}"/>
+<path d="{{ b.l5.d }}" fill="{{ b.l5.fill }}" stroke="{{ b.l5.ink }}" stroke-width="{{ b.l5.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l5.o }}"/>
+<path d="{{ b.l6.d }}" fill="{{ b.l6.fill }}" stroke="{{ b.l6.ink }}" stroke-width="{{ b.l6.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l6.o }}"/>
+<path d="{{ b.l7.d }}" fill="{{ b.l7.fill }}" stroke="{{ b.l7.ink }}" stroke-width="{{ b.l7.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l7.o }}"/>
+<path d="{{ b.l8.d }}" fill="{{ b.l8.fill }}" stroke="{{ b.l8.ink }}" stroke-width="{{ b.l8.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l8.o }}"/>
+<path d="{{ b.l9.d }}" fill="{{ b.l9.fill }}" stroke="{{ b.l9.ink }}" stroke-width="{{ b.l9.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l9.o }}"/>
+<path d="{{ b.l10.d }}" fill="{{ b.l10.fill }}" stroke="{{ b.l10.ink }}" stroke-width="{{ b.l10.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l10.o }}"/>
+<path d="{{ b.l11.d }}" fill="{{ b.l11.fill }}" stroke="{{ b.l11.ink }}" stroke-width="{{ b.l11.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l11.o }}"/>
+<path d="{{ b.l12.d }}" fill="{{ b.l12.fill }}" stroke="{{ b.l12.ink }}" stroke-width="{{ b.l12.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l12.o }}"/>
+<path d="{{ b.l13.d }}" fill="{{ b.l13.fill }}" stroke="{{ b.l13.ink }}" stroke-width="{{ b.l13.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l13.o }}"/>
+<path d="{{ b.l14.d }}" fill="{{ b.l14.fill }}" stroke="{{ b.l14.ink }}" stroke-width="{{ b.l14.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l14.o }}"/>
+<path d="{{ b.l15.d }}" fill="{{ b.l15.fill }}" stroke="{{ b.l15.ink }}" stroke-width="{{ b.l15.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.l15.o }}"/>
+</svg>
+<sc-for list="{{ cast }}" as="c" hint-placeholder-count="2">
+<div style="position: absolute; left: 0; top: 0; width: {{ c.w }}; height: {{ c.w }}; opacity: {{ c.o }}; transform: {{ c.at }}; transition: {{ c.glide }}">
+<div style="position: absolute; left: 16%; top: {{ c.shY }}; width: 68%; height: 6%; border-radius: 50%; background: #0B0726; opacity: {{ c.shO }}"></div>
+<div style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: {{ c.face }}">
+<div style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 94%; animation: {{ c.move }}">
+<svg viewBox="0 0 100 100" width="100%" height="100%" style="position: absolute; left: 0; top: 0; overflow: visible; animation: {{ c.first }}">
+<path d="{{ c.a.f0.d }}" fill="{{ c.a.f0.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round" fill-rule="{{ c.a.rule }}"/>
+<path d="{{ c.a.f1.d }}" fill="{{ c.a.f1.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.a.f2.d }}" fill="{{ c.a.f2.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.a.f3.d }}" fill="{{ c.a.f3.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.a.f4.d }}" fill="{{ c.a.f4.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.a.f5.d }}" fill="{{ c.a.f5.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.a.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ c.a.white }}" fill="#FFFFFF"/>
+<path d="{{ c.a.ink }}" fill="#2A1B3D"/>
+<path d="{{ c.a.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ c.a.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<sc-if value="{{ c.two }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 100 100" width="100%" height="100%" style="position: absolute; left: 0; top: 0; overflow: visible; opacity: 0; animation: {{ c.second }}">
+<path d="{{ c.b.f0.d }}" fill="{{ c.b.f0.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round" fill-rule="{{ c.b.rule }}"/>
+<path d="{{ c.b.f1.d }}" fill="{{ c.b.f1.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.b.f2.d }}" fill="{{ c.b.f2.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.b.f3.d }}" fill="{{ c.b.f3.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.b.f4.d }}" fill="{{ c.b.f4.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.b.f5.d }}" fill="{{ c.b.f5.fill }}" stroke="#2A1B3D" stroke-width="{{ c.sw }}" stroke-linejoin="round"/>
+<path d="{{ c.b.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ c.b.white }}" fill="#FFFFFF"/>
+<path d="{{ c.b.ink }}" fill="#2A1B3D"/>
+<path d="{{ c.b.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ c.b.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ tapir.on }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; transform: {{ tapir.at }}; transition: {{ tapir.glide }}">
+<dc-import name="Mborevi" pose="{{ tapir.pose }}" size="{{ tapir.size }}" flip="{{ tapir.flip }}" talk="{{ tapir.talk }}" hint-size="120px,97px"></dc-import>
+</div>
+</sc-if>
+<svg viewBox="0 0 352 294" width="352" height="294" style="position: absolute; left: 0; top: 0; display: block">
+<path d="{{ b.g0.d }}" fill="{{ b.g0.fill }}" stroke="{{ b.g0.ink }}" stroke-width="{{ b.g0.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.g0.o }}"/>
+<path d="{{ b.g1.d }}" fill="{{ b.g1.fill }}" stroke="{{ b.g1.ink }}" stroke-width="{{ b.g1.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.g1.o }}"/>
+<path d="{{ b.g2.d }}" fill="{{ b.g2.fill }}" stroke="{{ b.g2.ink }}" stroke-width="{{ b.g2.w }}" stroke-linejoin="round" stroke-linecap="round" opacity="{{ b.g2.o }}"/>
+</svg>
+<sc-if value="{{ says.on }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: {{ says.x }}; top: {{ says.y }}; width: 68px; height: 50px; transform-origin: {{ says.from }}; animation: {{ says.anim }}">
+<svg viewBox="-36 -20 72 54" width="68" height="51" style="display: block; overflow: visible; transform: {{ says.face }}"><path d="M-20 -17H20A14 14 0 0 1 34 -3V3A14 14 0 0 1 20 17H-5L-21 30L-17 17H-20A14 14 0 0 1 -34 3V-3A14 14 0 0 1 -20 -17Z" fill="#FFFFFF" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/></svg>
+<div style="position: absolute; left: 0; top: 0; width: 68px; height: 38px; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 27px; line-height: 1">{{ says.sign }}</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"show":{"editor":"enum","options":["race:1","race:2","race:3","race:4","race:5","race:6","race:7","cave:1","cave:2","cave:3","cave:4","cave:5","cave:6","cave:7"],"default":"race:1"},"still":{"editor":"boolean","default":false},"talk":{"editor":"boolean","default":false},"$preview":{"width":352,"height":294}}'>
+/* A tale's scene: a place, a time of day and who is there. The tales of 3.º grado («Mombe'u», unit 2) are drawn with
+   it page by page (Story), small on the cards that are put in order (Order), beside the questions on a tale (Map), and
+   in the story a child makes up (Make). It draws at 352 by 294; a board that wants it smaller scales it.
+   show: one of the scenes below by its name («race:1» is the race's first page), or a scene written there and then:
+     at     the place: ñu (the open field), ka'aguy (the forest), ysyry (the stream), itakua (a cave), óga (a house);
+     when   the time: pyhareve (morning), ka'aru (afternoon), pyhare (night): each its own sky and colours;
+     cast   who is there, back to front: { pic, x, y, w, flip, act, o }: a picture w px wide, its feet at x, y (the
+            pictures stand near the bottom of their box: FEET), facing right unless flip; act is what it does: walk or
+            run (a picture with a second frame, «x~2», takes turns with it), hop, nod; o: how much of it shows (0: gone);
+            thing: it casts no shadow;
+     tapir  Mborevi'i, when he is in the scene: { x, y, size, pose, flip };
+     says   who speaks: { x, y, sign, flip }, a bubble whose tail points down to the left (to the right with flip);
+     prints footprints on the ground: [x, y, size, degrees] each; grass: tall grass in front of all: [x, y, size];
+   When a board shows the next scene, whoever keeps the same place in the cast walks there: the places glide (GLIDE ms);
+   one who is not there yet waits outside the picture (x below 0). The walks and runs last a
+   few seconds after a scene comes (as long as talk is on, while its page is read), so that nothing moves for ever.
+   still: nothing moves (the small cards). Reduced motion: the first frame, at once in its place.
+   Paths are drawn in fixed places, one svg behind the cast and one before it: no list is repeated inside a drawing. */
+const GLIDE = 1200;
+const INK = '#3B2418';
+const NONE = 'M0 0';
+/* each time of day: the sky from top to horizon, the far and near ground, the path, the trees, the rock, the water */
+const TIMES = {
+pyhareve: { sky: 'linear-gradient(180deg, #8FD3FF 0%, #FFF3CF 66%)', far: '#B9E39A', near: '#7CC765', tuft: '#93D27A', path: '#EBD3A0', ink: '#3B6B3A', treeA: '#4FA85A', treeB: '#6CC06B', trunk: '#9C6A45', rock: '#B9B5CB', mark: '#7C7796', water: '#5AB8FF', foam: '#D8F0FF', print: '#A9814E' },
+"ka'aru": { sky: 'linear-gradient(180deg, #FF9E6B 0%, #FFE1A6 66%)', far: '#D3C56E', near: '#9DB052', tuft: '#B5BF60', path: '#F0C98A', ink: '#5B5A2A', treeA: '#6E9A48', treeB: '#8FAE52', trunk: '#8A5A3A', rock: '#C9AFB2', mark: '#8D7078', water: '#6BA6E8', foam: '#FFE9CE', print: '#A5703F' },
+pyhare: { sky: 'linear-gradient(180deg, #140D45 0%, #4B379C 66%)', far: '#35538A', near: '#2A4576', tuft: '#38588F', path: '#7A70A0', ink: '#131F45', treeA: '#2A6A80', treeB: '#378292', trunk: '#5A4060', rock: '#6C6598', mark: '#3E3868', water: '#3F7FD6', foam: '#BFD9FF', print: '#4C4378' }
+};
+const n1 = (v) => Math.round(v * 10) / 10;
+/* tall grass: five blades from one root at x, y, s times its size */
+const tuft = (x, y, s) => { const p = (a, b) => n1(x + a * s) + ' ' + n1(y + b * s); return 'M' + p(-13, 0) + 'C' + p(-12, -12) + ' ' + p(-15, -20) + ' ' + p(-19, -25) + 'C' + p(-10, -21) + ' ' + p(-8, -14) + ' ' + p(-7, -8) + 'C' + p(-7, -20) + ' ' + p(-6, -29) + ' ' + p(-2, -37) + 'C' + p(1, -28) + ' ' + p(2, -18) + ' ' + p(2, -9) + 'C' + p(4, -18) + ' ' + p(8, -26) + ' ' + p(16, -30) + 'C' + p(13, -20) + ' ' + p(12, -10) + ' ' + p(13, 0) + 'Z'; };
+const tufts = (list) => list.map((q) => tuft(q[0], q[1], q[2])).join('');
+/* a palm (mbokaja) and a leafy tree, standing at x, y: their trunk and their crown apart, each its own colour */
+const at = (x, y, s, list) => list.map((c) => (typeof c === 'string' ? c : n1(x + c[0] * s) + ' ' + n1(y + c[1] * s))).join(' ');
+const palmTrunk = (x, y, s) => at(x, y, s, ['M', [-4, 0], 'C', [-3, -20], [-2, -34], [0, -50], 'L', [5, -50], 'C', [4, -34], [5, -20], [7, 0], 'Z']);
+const palmCrown = (x, y, s) => at(x, y, s, ['M', [2, -50], 'C', [-10, -64], [-24, -62], [-32, -52], 'C', [-22, -52], [-16, -48], [-12, -40], 'C', [-8, -46], [-3, -49], [2, -50], 'Z', 'M', [2, -50], 'C', [14, -64], [28, -62], [36, -52], 'C', [26, -52], [20, -48], [16, -40], 'C', [12, -46], [7, -49], [2, -50], 'Z', 'M', [2, -50], 'C', [-4, -64], [0, -76], [8, -82], 'C', [8, -73], [11, -66], [14, -60], 'C', [9, -57], [5, -54], [2, -50], 'Z', 'M', [2, -50], 'C', [-7, -46], [-12, -38], [-11, -28], 'C', [-6, -34], [-2, -37], [2, -37], 'C', [6, -37], [11, -34], [15, -28], 'C', [17, -38], [12, -46], [2, -50], 'Z']);
+const treeTrunk = (x, y, s) => at(x, y, s, ['M', [-7, 0], 'L', [-5, -50], 'L', [5, -50], 'L', [7, 0], 'Z']);
+const treeCrown = (x, y, s) => at(x, y, s, ['M', [0, -118], 'C', [20, -118], [32, -106], [32, -90], 'C', [46, -84], [48, -62], [32, -54], 'C', [26, -40], [8, -38], [0, -44], 'C', [-8, -38], [-26, -40], [-32, -54], 'C', [-48, -62], [-46, -84], [-32, -90], 'C', [-32, -106], [-20, -118], [0, -118], 'Z']);
+const disc = (x, y, r) => 'M' + n1(x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0Z';
+const oval = (x, y, a, b) => 'M' + n1(x - a) + ' ' + y + 'a' + a + ' ' + b + ' 0 1 0 ' + 2 * a + ' 0a' + a + ' ' + b + ' 0 1 0 ' + -2 * a + ' 0Z';
+/* a paw's print: the pad and three toes ahead of it, turned deg (0: up; 90: to the right) */
+const paw = (x, y, s, deg) => {
+const a = (deg * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
+const put = (dx, dy) => [n1(x + s * (dx * co - dy * si)), n1(y + s * (dx * si + dy * co) * 0.62)];
+const dot = (dx, dy, r) => { const q = put(dx, dy); return oval(q[0], q[1], n1(r * s), n1(r * s * 0.72)); };
+return dot(0, 1.4, 6) + dot(-6.4, -6.6, 2.7) + dot(0, -9.4, 2.9) + dot(6.4, -6.6, 2.7);
+};
+const FAR = 'M-4 176C40 152 92 158 142 168C200 180 262 150 356 164V298H-4Z';
+const NEAR = 'M-4 208C60 194 128 202 188 204C250 206 304 196 356 202V298H-4Z';
+const CLOUDS = 'M214 62C202 62 200 48 211 46C212 34 230 32 234 42C246 38 254 54 244 60C241 62 238 62 234 62ZM300 88C292 88 290 78 298 77C299 68 312 67 315 74C324 71 329 83 322 87Z';
+const STARS = [[30, 40], [70, 84], [110, 30], [150, 70], [196, 36], [226, 92], [52, 122], [330, 120], [176, 116], [20, 90], [246, 24]].map((q, i) => disc(q[0], q[1], 1.4 + (i % 3) * 0.7)).join('');
+/* what the sky holds at each time: the sun, clouds, the moon and the stars (five layers) */
+const SKY = {
+pyhareve: [[disc(62, 150, 46), '#FFE27A', '', 0, 0.45], ['M62 104V92M95 118L104 109M29 118L20 109M110 150H122', 'none', '#FFB547', 6], [disc(62, 150, 30), '#FFD34E', INK, 3], [CLOUDS, '#FFFFFF', '', 0, 0.95]],
+"ka'aru": [[disc(286, 146, 60), '#FFD98A', '', 0, 0.5], [disc(286, 146, 40), '#FF8A4C', INK, 3], ['M88 66C76 66 74 54 84 52C86 42 102 41 106 49C117 46 124 60 115 65Z', '#FFF0DC', '', 0, 0.85], ['M150 96H206M168 106H190', 'none', '#FFF0DC', 5, 0.8]],
+pyhare: [[STARS, '#FFF6DD'], ['M300 26C280 28 264 44 264 64C264 84 280 100 300 102C291 95 285 82 285 64C285 46 291 33 300 26Z', '#FFE7A3', INK, 2.6], ['M272 60q4 3 8 0', 'none', INK, 2.4]]
+};
+/* each place, back to front, in a time's colours */
+const PLACES = {
+'ñu': (c) => [[FAR, c.far, c.ink, 3], [palmTrunk(214, 176, 0.72) + palmTrunk(250, 172, 0.5), c.trunk, c.ink, 2.6], [palmCrown(214, 176, 0.72) + palmCrown(250, 172, 0.5), c.treeA, c.ink, 2.6], [NEAR, c.near, c.ink, 3], ['M-6 250C60 232 120 246 188 240C250 234 300 242 358 232V262C300 272 250 262 188 268C120 274 60 262 -6 280Z', c.path, c.ink, 3], [tufts([[40, 228, 0.7], [158, 222, 0.6], [312, 224, 0.7]]), c.tuft, c.ink, 2.6]],
+"ka'aguy": (c) => [['M-4 150H356V298H-4Z', c.far], [[[18, 196, 0.9], [72, 188, 0.8], [132, 184, 0.74], [196, 184, 0.78], [256, 188, 0.84], [316, 194, 0.92]].map((q) => treeTrunk(q[0], q[1], q[2])).join(''), c.trunk, c.ink, 3], [[[72, 188, 0.8], [196, 184, 0.78], [316, 194, 0.92]].map((q) => treeCrown(q[0], q[1], q[2])).join(''), c.treeA, c.ink, 3], [[[18, 196, 0.9], [132, 184, 0.74], [256, 188, 0.84]].map((q) => treeCrown(q[0], q[1], q[2])).join(''), c.treeB, c.ink, 3], ['M-4 200C60 190 128 198 188 196C250 194 304 192 356 198V298H-4Z', c.near, c.ink, 3], ['M-6 252C60 238 120 250 188 244C250 238 300 246 358 238V262C300 270 250 262 188 268C120 274 60 262 -6 276Z', c.path, c.ink, 3], [treeTrunk(-8, 266, 1.25) + treeTrunk(362, 262, 1.2), c.trunk, c.ink, 3], [treeCrown(-8, 266, 1.25) + treeCrown(362, 262, 1.2), c.treeA, c.ink, 3]],
+ysyry: (c) => [[FAR, c.far, c.ink, 3], [treeTrunk(28, 190, 0.7) + treeTrunk(74, 184, 0.56), c.trunk, c.ink, 2.6], [treeCrown(28, 190, 0.7) + treeCrown(74, 184, 0.56), c.treeA, c.ink, 2.6], [NEAR, c.near, c.ink, 3], ['M356 190C310 196 280 204 262 218C240 236 214 246 196 262C184 274 180 286 178 300H360Z', c.water, c.ink, 3], ['M296 216q10-6 20 0t20 0M250 246q10-6 20 0t20 0M222 274q10-6 20 0t20 0M298 270q9-5 18 0t18 0', 'none', c.foam, 3], [oval(238, 236, 13, 8) + oval(190, 270, 11, 7), c.rock, c.ink, 2.6], [tufts([[316, 200, 0.7], [164, 284, 0.7]]), c.tuft, c.ink, 2.6]],
+itakua: (c) => [[FAR, c.far, c.ink, 3], [treeTrunk(24, 186, 0.62), c.trunk, c.ink, 2.6], [treeCrown(24, 186, 0.62), c.treeB, c.ink, 2.6], [NEAR, c.near, c.ink, 3], ['M150 262C146 196 178 172 200 160C206 124 244 98 280 104C318 104 340 130 344 152C356 170 360 200 360 262Z', c.rock, c.ink, 3], ['M176 200q12-2 16-12M214 150q6-10 18-10M316 140q12 4 14 18M336 186q8 4 10 14', 'none', c.mark, 3], ['M206 262C202 206 226 172 262 172C300 172 322 208 318 262Z', '#2A1B3D', c.ink, 3], ['M-6 262C80 248 150 258 206 254H318C330 254 344 256 358 254V298H-6Z', c.path, c.ink, 3]],
+/* the cave from near: its mouth and the ground before it, where the footprints are */
+'itakua:near': (c) => [[FAR, c.far, c.ink, 3], ['M-4 196C40 186 90 190 130 190V298H-4Z', c.near, c.ink, 3], ['M92 208C78 132 116 60 196 26C250 4 320 -8 360 -8V208Z', c.rock, c.ink, 3.4], ['M122 132q16-4 24-20M176 62q10-14 30-18M112 176q12-2 18-10', 'none', c.mark, 3.6], ['M170 206C160 130 196 76 254 74C316 72 350 104 362 150V206Z', '#2A1B3D', c.ink, 3.4], ['M-6 214C50 204 110 210 168 206H360V298H-6Z', c.path, c.ink, 3]],
+'óga': (c) => [[FAR, c.far, c.ink, 3], [palmTrunk(116, 178, 0.62), c.trunk, c.ink, 2.6], [palmCrown(116, 178, 0.62), c.treeA, c.ink, 2.6], [NEAR, c.near, c.ink, 3], ['M-6 256C60 240 130 252 188 250C216 249 236 246 252 238H300C306 252 330 262 358 262V284C300 288 250 278 188 280C120 282 60 270 -6 286Z', c.path, c.ink, 3], [tufts([[40, 232, 0.7], [336, 226, 0.7]]), c.tuft, c.ink, 2.6]]
+};
+/* the tales, page by page: «race» is the ñandú and the tortoise («Ñandu ha karumbe»), «cave» the monkey and the jaguar.
+   In the race the cast is always the ñandú, then the tortoise, then her relatives; in the cave the jaguar, the monkey,
+   then the animals who come to see him: each keeps its place in the list, so each walks from page to page */
+const OUT = -90;
+const race = (a, b, more) => [Object.assign({ pic: 'ñandu guasu', x: OUT, y: 258, w: 132 }, a), Object.assign({ pic: 'karumbe', x: OUT, y: 268, w: 84 }, b)].concat(more || []);
+const cave = (a, b, c, d, e) => [Object.assign({ pic: 'jaguarete-hasy', x: 264, y: 268, w: 108 }, a), Object.assign({ pic: "ka'i-walk", x: OUT, y: 284, w: 114 }, b), Object.assign({ pic: 'tatu', x: OUT, y: 284, w: 70 }, c), Object.assign({ pic: 'kururu', x: OUT - 60, y: 286, w: 60 }, d), Object.assign({ pic: 'guasu-walk', x: OUT - 120, y: 284, w: 100 }, e)];
+const IN = [[150, 270, 0.9, 84], [124, 282, 0.9, 96], [178, 283, 0.9, 88], [98, 271, 0.9, 92], [206, 271, 0.9, 86]];
+const CORNERS = [[22, 298, 1.1], [332, 298, 1.15]];
+const SCENES = {
+'race:1': { at: 'ñu', when: 'pyhareve', cast: race({ x: 236, flip: true }, { x: 112, act: 'walk' }), grass: CORNERS },
+'race:2': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-run', x: 222, act: 'run' }, { x: 82 }), says: { x: 286, y: 84, sign: '!' , flip: true }, grass: CORNERS },
+'race:3': { at: 'ñu', when: 'pyhareve', cast: race({ x: 248, flip: true }, { x: 104, w: 96, act: 'nod' }), says: { x: 152, y: 152, sign: '!' }, grass: CORNERS },
+'race:4': { at: 'ñu', when: 'pyhareve', cast: race({ x: OUT, pic: 'ñandu guasu-run' }, { x: 52, y: 240, w: 66 }, [{ pic: 'karumbe', x: 136, y: 236, w: 66 }, { pic: 'karumbe', x: 222, y: 232, w: 66 }, { pic: 'karumbe', x: 306, y: 228, w: 66 }]), grass: [[30, 250, 0.8], [74, 250, 0.8], [114, 246, 0.8], [158, 246, 0.8], [200, 242, 0.8], [244, 242, 0.8], [284, 238, 0.8], [328, 238, 0.8]] },
+'race:5': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-run', x: 128, y: 262, w: 142, act: 'run' }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'karumbe', x: OUT, y: 232, w: 66 }, { pic: 'karumbe', x: 306, y: 228, w: 66 }]), says: { x: 214, y: 84, sign: '?' }, grass: [[284, 238, 0.8], [328, 238, 0.8]].concat(CORNERS) },
+'race:6': { at: 'ñu', when: 'pyhareve', cast: race({ x: 72, y: 260, w: 126 }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'karumbe', x: OUT, y: 232, w: 66 }, { pic: 'karumbe', x: 268, y: 258, w: 96, flip: true, act: 'nod' }]), says: { x: 246, y: 134, sign: '!', flip: true }, grass: [[232, 272, 0.95], [276, 276, 0.95], [318, 270, 1], [22, 298, 1.1]] },
+'race:7': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-tired', x: 58, y: 250, w: 104 }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'og̃uahẽ', x: 292, y: 250, w: 112, thing: true }, { pic: 'karumbe', x: 194, y: 268, w: 100, act: 'hop' }]) },
+'cave:1': { at: 'itakua', when: 'pyhareve', cast: cave({ w: 118, act: 'nod' }), says: { x: 214, y: 118, sign: '…', flip: true } },
+'cave:2': { at: 'itakua', when: 'pyhareve', cast: cave({ pic: 'jaguarete-hasy~eye' }, {}, { x: 38, act: 'nod' }, { x: 98, act: 'hop' }, { x: 164, act: 'walk' }) },
+'cave:3': { at: 'itakua', when: "ka'aru", cast: cave({}, { x: 86, act: 'walk' }), prints: IN.slice(0, 1).concat(IN.slice(2, 3), IN.slice(4)) },
+'cave:4': { at: 'itakua', when: "ka'aru", cast: cave({ pic: 'jaguarete-hasy', o: 0 }, { pic: "ka'i-look", x: 58 }), prints: IN },
+'cave:5': { at: 'itakua:near', when: "ka'aru", cast: cave({ o: 0 }, { pic: "ka'i-look", x: OUT }), prints: [[34, 246, 2.1, 80], [70, 276, 2.3, 84], [106, 244, 1.9, 78], [146, 268, 2.1, 80], [178, 236, 1.7, 74], [220, 258, 1.8, 74], [244, 228, 1.45, 66], [286, 244, 1.5, 62]] },
+'cave:6': { at: 'itakua', when: "ka'aru", cast: cave({ pic: 'jaguarete-hasy~eye', act: 'nod' }, { pic: "ka'i-look", x: 58 }), prints: IN, says: { x: 214, y: 118, sign: '!', flip: true } },
+'cave:7': { at: 'itakua', when: "ka'aru", cast: cave({ pic: 'jaguarete-oops', y: 262, w: 96 }, { pic: "ka'i-run", x: 62, w: 120, flip: true, act: 'run' }), prints: IN, says: { x: 92, y: 128, sign: '!' } }
+};
+/* how far down its box a picture stands (most stand at 93 %) */
+const FEET = { tatu: 0.8, kururu: 0.87, 'jaguarete-oops': 0.84, 'ñandu guasu-run~2': 0.9, mbyja: 0.86, yvoty: 0.95, pelota: 0.88, aranduka: 0.84 };
+/* what each act looks like: the turns its two frames take, and how it moves; seconds it lasts when nobody talks */
+const ACTS = { walk: { turn: 520 }, run: { turn: 260 }, hop: { move: 'tp-hop-a', ms: 1100 }, nod: { move: 'tp-bob', ms: 1500 } };
+const LAST = 4500;
+class Component extends DCLogic {
+renderVals() {
+const C = window.tpCourse;
+const show = this.props.show;
+const sc = (typeof show === 'string' ? SCENES[show] : show) || SCENES['race:1'];
+const still = this.props.still === true || this.props.still === 'true';
+const talk = this.props.talk === true || this.props.talk === 'true';
+const c = TIMES[sc.when] || TIMES.pyhareve;
+const layer = (l) => ({ d: (l && l[0]) || NONE, fill: (l && l[1]) || 'none', ink: (l && l[2]) || 'none', w: (l && l[3]) || 0, o: l && l[4] !== undefined ? l[4] : 1 });
+/* behind the cast: the sky's things, the place, the footprints; before it: the tall grass */
+const back = (SKY[sc.when] || SKY.pyhareve).concat((PLACES[sc.at] || PLACES['ñu'])(c));
+if (sc.prints) back.push([sc.prints.map((q) => paw(q[0], q[1], q[2], q[3])).join(''), c.print]);
+const b = { sky: c.sky };
+for (let i = 0; i < 16; i++) b['l' + i] = layer(back[i]);
+for (let i = 0; i < 3; i++) b['g' + i] = layer(i || !sc.grass ? null : [tufts(sc.grass), c.tuft, c.ink, 2.6]);
+const glide = still ? 'none' : 'transform ' + GLIDE + 'ms ease-in-out, opacity 700ms ease-in-out, width ' + GLIDE + 'ms ease-in-out, height ' + GLIDE + 'ms ease-in-out';
+const times = (ms) => (talk ? 'infinite' : String(Math.max(1, Math.round(LAST / ms))));
+const cast = (sc.cast || []).map((k) => {
+const two = !still && C.pic(k.pic + '~2');
+const act = still ? null : ACTS[k.act];
+const turns = !!(act && act.turn && two && two.has);
+const foot = FEET[k.pic] || 0.93;
+return {
+a: C.pic(k.pic), b: turns ? two : null, two: turns,
+w: k.w + 'px', at: 'translate(' + n1(k.x - k.w / 2) + 'px, ' + n1(k.y - k.w * foot) + 'px)', glide,
+face: k.flip ? 'scaleX(-1)' : 'none',
+o: k.o === undefined ? 1 : k.o,
+sw: k.w < 80 ? 3.4 : 3,
+first: turns ? 'tp-talk-a ' + act.turn + 'ms steps(1) ' + times(act.turn) : 'none',
+second: turns ? 'tp-talk-b ' + act.turn + 'ms steps(1) ' + times(act.turn) : 'none',
+move: act && act.move ? act.move + ' ' + act.ms + 'ms ease-in-out ' + times(act.ms) : 'none',
+shY: n1(foot * 100 - 2.5) + '%', shO: k.thing ? 0 : 0.16
+};
+});
+const t = sc.tapir;
+const s = sc.says;
+return {
+b, cast,
+tapir: t ? { on: true, at: 'translate(' + n1(t.x - t.size / 2) + 'px, ' + n1(t.y - t.size * 0.72) + 'px)', glide, pose: t.pose || 'stand', size: String(t.size), flip: t.flip ? 'true' : 'false', talk: 'false' }
+: { on: false, at: 'none', glide: 'none', pose: 'stand', size: '120', flip: 'false', talk: 'false' },
+says: s ? { on: true, x: s.x - 34 + 'px', y: s.y - 19 + 'px', sign: s.sign, face: s.flip ? 'scaleX(-1)' : 'none', from: s.flip ? '80% 100%' : '20% 100%', anim: still ? 'none' : 'tp-pop 360ms ease-out 500ms backwards' }
+: { on: false, x: '0px', y: '0px', sign: '', face: 'none', from: '50% 50%', anim: 'none' }
+};
+}
+}
+</script>
+</body>
+</html>

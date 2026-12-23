@@ -108,6 +108,8 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
 <sc-if value="{{ at.Story }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Story" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Order }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Order" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.House }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="House" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Map }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Map" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Make }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Make" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.YesNo }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="YesNo" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Catch }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Catch" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Check }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Check" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -138,7 +140,7 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
    - the page is told which screen shows (__tpSite.shows): the grown-ups' two are lists, and fill a short window's width
      (--list-h is then their height).
    On the canvas none of this happens. */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'YesNo', 'Catch', 'Check', 'Shine'];
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check', 'Shine'];
 /* how many steps back a state has before the path or the first screen (tpCourse.depth); the big star has one more, so
    that Back on its end lights it and stops on Shine (as its close button does), not on the path */
 function depthOf(st) { return window.tpCourse.depth(st); }

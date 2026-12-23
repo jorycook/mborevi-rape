@@ -33,7 +33,7 @@ const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; g
 const flush = () => { let n = 0; while (timers.length && n++ < 10000) timers.shift()(); };
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
 const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order'), Build: load('Build'),
-  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight'), House: load('House') };
+  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight'), House: load('House'), Map: load('Map'), Make: load('Make') };
 let now = 1e12; Date.now = () => now;
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
 const SALTS = 8;
@@ -209,9 +209,11 @@ const LOOKS = [['stream', 'trail', 'shine'], ['night', 'trail']];
 const dealt = {};
 let orders = 0;
 function playOrder(st, s, track, star) {
-  const story = window.__tpStories[s.data.story];
-  const pages = story.pages;
-  const alike = (a, b) => a !== b && LOOKS.some((x) => x.includes(pages[a].scene) && x.includes(pages[b].scene));
+  /* a story of the sky, or a tale (3.º grado's unit 2), whose own list says which of its pages look alike */
+  const tale = C.taleOf(s);
+  const pages = (tale || window.__tpStories[s.data.story]).pages;
+  const key = (p) => (tale ? pages[p].key : 's:' + s.data.story + ':' + (p + 1));
+  const alike = (a, b) => a !== b && (tale ? tale.alike.some((x) => x.includes(a + 1) && x.includes(b + 1)) : LOOKS.some((x) => x.includes(pages[a].scene) && x.includes(pages[b].scene)));
   let state = Object.assign({}, st, { screen: 'Order' });
   const H = star ? C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); }) : null;
   const c = new B.Order({ app: C.view(state), act: H || act });
@@ -238,7 +240,7 @@ function playOrder(st, s, track, star) {
     if (v.cards.length !== deck.length || v.slots.length !== list.length) { bad(s, track, 'order', 'round ' + (r + 1) + ' shows ' + v.cards.length + ' cards and ' + v.slots.length + ' slots'); break; }
     /* a card's speaker: exactly when its page has a clip */
     v.cards.forEach((card, k) => {
-      const has = !!window.__tpVoiced['s:' + s.data.story + ':' + (deck[k] + 1)];
+      const has = !!window.__tpVoiced[key(deck[k])];
       if (card.ear.vis !== (has ? 'visible' : 'hidden') || card.ear.hidden !== (has ? 'false' : 'true')) bad(s, track, 'order', 'the speaker is ' + card.ear.vis + ' on page ' + (deck[k] + 1) + (has ? ', which has a clip' : ', which has none'));
     });
     /* the second page's card tapped for the first slot: nothing placed (a double tap is one miss); tapped again, the
@@ -292,7 +294,7 @@ for (const g of C.ORDER()) {
         for (let k = 0; k < SALTS; k++) {
           window.__tpSalt = 'order' + k;
           const st = Object.assign(C.sample(g, track, at), { cur: s.id, game: 'order' });
-          st.done[s.id] = { meet: 1, story: 1 };
+          st.done[s.id] = { meet: 1, [C.taleOf(s) ? 'tale' : 'story']: 1 };
           playOrder(st, s, track, k === 0);
         }
         if ((dealt[s.id + track] || new Set()).size < 2) bad(s, track, 'order', 'the same cards at every play');
@@ -638,9 +640,26 @@ let crossed = 0;
         if (!v.bubble.on || v.bubble.text !== v.card.gn) say(game, 'a tap on the crossed-out speaker does not write «' + v.card.gn + '» in his bubble');
       } else if (scr === 'Meet' && v.card.gn && (v.wave.mute !== 0 || SIN.test(v.card.listenAria))) say(game, 'the speaker on «' + v.card.gn + '», which has a clip, is crossed out');
       if (scr === 'Story') {
-        const key = 's:' + ((s.data && s.data.story) || 'rape') + ':' + ((st.p || 0) + 1);
-        if (!has(key)) { crossed++; if (v.wave.mute !== 1 || v.wave.arcs !== 0 || v.listenAria !== 'Sin voz todavía: un grande lee la página en voz alta') say(game, 'the speaker of ' + key + ', which has no clip, is not crossed out (' + v.listenAria + ')'); }
-        else if (v.wave.mute !== 0 || v.listenAria !== 'Ehendu: escuchá esta página') say(game, 'the speaker of ' + key + ', which has a clip, is crossed out');
+        /* a tale's screens (3.º grado's unit 2): its pages, and its guess after the page it follows */
+        const tale = C.taleOf(s), all = tale ? tale.pages.map((x) => x.key) : [], g = tale && tale.guess;
+        if (g) all.splice(g.after, 0, g.key);
+        const ask = !!g && (st.p || 0) === g.after;
+        const key = tale ? all[st.p || 0] : 's:' + ((s.data && s.data.story) || 'rape') + ':' + ((st.p || 0) + 1);
+        if (!has(key)) { crossed++; if (v.wave.mute !== 1 || v.wave.arcs !== 0 || v.listenAria !== 'Sin voz todavía: un grande lee la ' + (ask ? 'pregunta' : 'página') + ' en voz alta') say(game, 'the speaker of ' + key + ', which has no clip, is not crossed out (' + v.listenAria + ')'); }
+        else if (v.wave.mute !== 0 || v.listenAria !== 'Ehendu: escuchá ' + (ask ? 'la pregunta' : 'esta página')) say(game, 'the speaker of ' + key + ', which has a clip, is crossed out');
+      }
+      /* the questions of a tale, and the child's own tale: what the big speaker says */
+      if (scr === 'Map') {
+        const t = C.talesOf(s)[st.t], a = t.asks.filter((x) => x.wh === ['who', 'where', 'when', 'what'][st.q])[0], key = a.key, no = !has(key);
+        if (no) crossed++;
+        if ((v.wave.mute === 1) !== no || (v.wave.arcs === 0) !== no || /^Sin voz todavía/.test(v.listenAria) !== no) say(game, 'the speaker of ' + key + (no ? ', which has no clip, is not crossed out' : ', which has a clip, is crossed out') + ' (' + v.listenAria + ')');
+        v.look(); v = c.renderVals();
+        if (/^Sin voz todavía/.test(v.page.aria) === has(t.pages[a.page - 1].key)) say(game, 'the page that tells it is labelled «' + v.page.aria + '»');
+      }
+      if (scr === 'Make') {
+        const m = C.makeOf(s), lines = v.making ? [m.ask[C.MAKE[st.i]]] : C.madeTale(m, st.pick)[st.p].lines, no = !lines.some((x) => has(x.key));
+        if (no) crossed++;
+        if ((v.wave.mute === 1) !== no || (v.wave.arcs === 0) !== no || /^Sin voz todavía/.test(v.listenAria) !== no) say(game, 'the speaker of ' + lines.map((x) => x.key).join(' and ') + (no ? ', without a clip, is not crossed out' : ', with a clip, is crossed out') + ' (' + v.listenAria + ')');
       }
       if (scr === 'Catch') {
         const R = c.plan(app).rounds[st.r || 0];
@@ -656,14 +675,16 @@ let crossed = 0;
       if (scr === 'YesNo') { const q = c.plan()[st.r || 0]; if (q && !has(W(q.said.gn))) say(game, 'names «' + q.said.gn + '», which has no clip'); }
       if (scr === 'Pairs') v.cards.forEach((x) => { if (x.kind === 'sound' && !has(W(x.gn || (x.w && x.w.gn) || ''))) say(game, 'a sound card with no clip'); });
       /* a story's page, or a step of the recipe (3.º grado unit 1): each card's own clip */
-      if (scr === 'Order') { const P = c.plan(); const deck = P.decks[Math.min(st.r || 0, P.decks.length - 1)] || []; v.cards.forEach((x, k) => { const key = game === 'steps' ? W(C.word(s.data.words[deck[k]]).gn) : 's:' + P.storyId + ':' + (deck[k] + 1); if (x.ear.vis !== 'hidden' && !has(key)) say(game, 'a speaker on ' + key + ', which has no clip'); }); }
+      if (scr === 'Order') { const P = c.plan(); const deck = P.decks[Math.min(st.r || 0, P.decks.length - 1)] || []; v.cards.forEach((x, k) => { const t = game === 'steps' ? null : C.taleOf(s), key = game === 'steps' ? W(C.word(s.data.words[deck[k]]).gn) : t ? t.pages[deck[k]].key : 's:' + P.storyId + ':' + (deck[k] + 1); if (x.ear.vis !== 'hidden' && !has(key)) say(game, 'a speaker on ' + key + ', which has no clip'); }); }
       /* the house at night: an instruction with no clip is written, its speaker crossed out */
       if (scr === 'House') { const a = c.plan().asks[st.q || 0]; if (a && !has(W(a.word.gn)) && (v.wave.mute !== 1 || v.order.gn !== a.word.gn + '.')) say(game, 'asks «' + a.word.gn + '», which has no clip, by ear'); }
       now += 1000;
       if (scr === 'Meet' || scr === 'Say') v.next();
       else if (scr === 'Pick' || scr === 'Check') v.options.forEach((o) => o.pick());
       else if (scr === 'Build' || scr === 'Letters') v.keys.forEach((k) => k.tap());
-      else if (scr === 'Story') { if (v.last) break; v.forward(E); }
+      else if (scr === 'Story') { if (v.last) break; if (v.guessing) { v.guesses[0].pick(); flush(); v = c.renderVals(); } v.forward(E); }
+      else if (scr === 'Map') v.options.forEach((o) => o.pick());
+      else if (scr === 'Make') { if (v.making) v.options[(i * 7) % v.options.length].pick(); else v.forward(E); }
       else if (scr === 'YesNo') v.answers.forEach((o) => o.pick());
       else if (scr === 'Catch') v.stars.forEach((o) => o.pick());
       else if (scr === 'Order') v.cards.forEach((o) => o.pick());
@@ -692,7 +713,7 @@ let crossed = 0;
           for (let k = 0; k < 3; k++) {
             window.__tpSalt = 'none' + k;
             const st = Object.assign(C.sample(g, track, at), { cur: s.id, game });
-            if (game === 'order') st.done[s.id] = { meet: 1, story: 1 };
+            if (game === 'order') st.done[s.id] = { meet: 1, story: 1, tale: 1 };
             look(game, s, track, C.view(st), !given.includes(game));
             if (game === 'meet' || game === 'story' || game === 'say') break;
           }
