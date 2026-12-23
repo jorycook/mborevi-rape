@@ -436,38 +436,47 @@ Both are private until you share them from claude.ai.
 | Preescolar | 6 | All nights written, all oral |
 | 1.º grado | 8 | All nights written |
 | 2.º grado | 6 | All nights written (4 «Pundie», the letters; 5 «Moõpa?», instructions and places; 6 «Purahéi ha kũjererã», songs, rhymes and tongue twisters, whose Guarani was settled by drafting it and checking it string by string, as `docs/g2-unit6-check.json` records: not a Guarani speaker's approval, and what is still open is in [MEC.md](MEC.md)) |
-| 3.º grado | 6 | The first unit written («Mba'éichapa ojeporu?», instructions: how to use things and appliances), its Guarani drafted and checked string by string as `docs/g3-unit1-check.json` records: not a Guarani speaker's approval either; the other five outlined |
+| 3.º grado | 6 | The first two units written (1 «Mba'éichapa ojeporu?», instructions: how to use things and appliances; 2 «Mombe'u», two tales told in Paraguay and a story the child makes), their Guarani drafted and checked string by string as `docs/g3-unit1-check.json` and `docs/g3-unit2-check.json` record: not a Guarani speaker's approval either; the other four outlined |
 | 4.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
-There are 207 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
-app had was heard again from its MP3 with the stricter check of [Making the voice clips](#making-the-voice-clips), and
-those that failed it were made again or held. On 2026-12-13 the listening page held 33 clips back, and each was made
-again by the re-take rule: 29 new clips entered the app (`docs/held-voice-check.json`), and 4 are still held back until
-a person approves one on the listening page, whose marks decide what enters the app: Preescolar's «Che tĩ», which the
-check had held (the recognizer still hears it «chete»), is in the app because a listener approved it there. A fifth is
-held since 3.º grado's unit 1: havõ (soap), whose nasal vowel the voice does not say in any take of the word alone or
-cut from a phrase, though «Ejepohéi havõme» is said right. The listening page (`voces/`) has 270 clips: the 207, the 5
-held, and 58 alternates that are not in the app, for a listener to compare with those that are (unit 6's alternate
-tongue twister and its question, 12 other takes of *sa'yju*, the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and
-the poem's «Oĩ peteĩ ype,» had before they were made again, the two Jajotopáta had and the two avati had, another take
-of avati, the 29 held takes the new clips replaced, and a new take of two keys still held, heard right but not firm).
-Each grade loads only its own sound file, so a clip is in the file of every grade whose nights ask for it: Preescolar's
-has 52 clips, 1.º grado's 93, 2.º grado's 93 and 3.º grado's 26, and Mborevi'i's 8 lines (the 7 that every grade plays
-and the question of the recipe's game) are in a file every grade loads (`tp-sound-ui.js`): 272 in all, 207 different.
-3.º grado's 26 and that question were made for its unit 1, each passing the check from its MP3
-(`docs/g3-unit1-check.json`, «voice», gives the take, its rate and its seed); no person has listened to them yet. Twelve
-of 2.º grado's were made for unit 6 once its Guarani was settled, each passing the check from its MP3: its new word
-purahéi, the nine different lines of its three texts and the big star's two questions about them. Seven are words of
-Preescolar and 1.º grado that unit 6 uses again, copied from their files: panambi, nambi, Maitei, mbyja and Pyhare porã,
-and apyka and aranduka, the rhyme game's fourth pair. Every word, line and question unit 6 plays has its clip. Every
-word the rhyme game can name aloud (its rhyme words and every wrong card it can deal) was heard again from its MP3 with
-the word as its end: apyka (heard «apyha»), avati («ava'i») and Jajotopáta («ñajotopáta») failed, and were made again in
-the file of every grade that has them. ka'i, whose last syllable beat «kai» by less than +2, was made again, and so was
-avati, whose first new clip had the thinnest margins, now cut from «avati ha kumanda» (`docs/g2-unit6-check.json`,
-«voice»). A third round measured each of the app's 38 clips with an end from its MP3 and under four small changes of it:
-six were not firm (Jajotopáta, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,»), and each was made again
-by the rule of [Making the voice clips](#making-the-voice-clips); every clip of the app with an end is now firm, and so
-are the ten held words with an end whose new clips entered the app on 2026-12-13.
+There are 292 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
+sound the app plays (see [Making the voice clips](#making-the-voice-clips)). Each grade loads only its own sound file,
+so a clip is in the file of every grade whose nights ask for it: Preescolar's has 54 clips, 1.º grado's 94, 2.º grado's
+93 and 3.º grado's 114, and Mborevi'i's 9 lines (the 8 that every grade plays and the question of the recipe's game) are
+in a file every grade loads (`tp-sound-ui.js`): 364 in all, 292 different. No person has listened yet to the clips made
+since 2026-12-13.
+
+- **Held back** until a person approves one on the listening page, whose marks decide what enters the app: five. Four
+  are left of the 33 that the page held back on 2026-12-13, when each was made again by the re-take rule and 29 entered
+  the app (`docs/held-voice-check.json`): *pytã*, *hũ*, *tĩ* and page 3 of the sky story. The fifth is *havõ* (soap), of
+  3.º grado's unit 1, whose nasal vowel the voice does not say in any take of the word alone or cut from a phrase,
+  though «Ejepohéi havõme» is said right. Preescolar's «Che tĩ», which the check had held (the recognizer still hears it
+  «chete»), is in the app because a listener approved it there.
+- **2.º grado's unit 6:** twelve clips were made for it once its Guarani was settled: its new word *purahéi*, the nine
+  different lines of its three texts and the big star's two questions about them (the song's last line was made again
+  with the new greetings). Its other words are Preescolar's and 1.º grado's, copied from their files; every word, line
+  and question it plays has its clip. Every word the rhyme game can name aloud (its rhyme words and every wrong card it
+  can deal) was heard again from its MP3 with the word as its end: apyka (heard «apyha»), avati («ava'i») and Jajotopáta
+  («ñajotopáta») failed, and were made again in the file of every grade that has them. ka'i, whose last syllable beat
+  «kai» by less than +2, was made again, and so was avati, whose first new clip had the thinnest margins, now cut from
+  «avati ha kumanda» (`docs/g2-unit6-check.json`, «voice»). A third round measured each of the app's 38 clips with an
+  end from its MP3 and under four small changes of it: six were not firm (Jajotopáta, mbarakaja, mbyja, nambi, ryguasu
+  and the poem's «Oĩ peteĩ ype,»), and each was made again by the rule of [Making the voice
+  clips](#making-the-voice-clips); every clip of the app with an end is now firm, and so are the ten held words with an
+  end whose new clips entered the app on 2026-12-13.
+- **3.º grado:** 26 clips and the recipe's question were made for its unit 1 (`docs/g3-unit1-check.json`), and 81 for
+  its unit 2 (`docs/g3-unit2-check.json`), which plays seven words of earlier grades too, copied from their files. Each
+  record's «voice» gives the take, its rate and its seed.
+- **The greetings:** ten clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?» and «Tandepyhare
+  porãite» among it (`docs/greetings-check.json`, «voice»). The clips of the five phrases it no longer says are gone.
+
+The listening page (`voces/`) has 356 clips: the 292, the 5 held, and 59 alternates that are not in the app, for a
+listener to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*,
+the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again,
+the two Jajotopáta had and the two avati had, another take of avati, the 29 held takes the new clips replaced, a new
+take of two keys still held, heard right but not firm, and the clip «Tereguahẽ porãite» had before it was written and
+said with its g̃). The app's nine clips with a g̃ come first there, right after the held ones, with a note that asks the
+listener for that letter: it is the one the check is least sure of.
 
 ## Layout
 
@@ -507,6 +516,10 @@ docs/
                     one a listener let into the app («voice»)
   g3-unit1-check.json  the same for 3.º grado, unit 1 («Mba'éichapa ojeporu?»: instructions for using things), with
                     how each of its voice clips was made («voice») and the word still held («havõ»)
+  g3-unit2-check.json  the same for 3.º grado, unit 2 («Mombe'u»: tales), its two tales page by page and everything the
+                    child's own story can say among it
+  greetings-check.json  the same for the greetings and partings, the names of the grades and a few lines of the app's
+                    own, with the sentences each rests on
   held-voice-check.json  the held clips round of 2026-12-13: how each of the 33 keys the listening page held back was
                     made again («rule», «search»), the clips installed («voice») and the keys still held, with why
 ```
@@ -1012,7 +1025,7 @@ GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pu
 `test-clips.js`, `voiced.js --check`, the twelve `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister, the
 song, the first game on the poem's night and the big star) and of 3.º grado's unit 1 (its first game, what a task needs,
-the house at night, the recipe, the sentence and the big star), the voice check's 162 tests
+the house at night, the recipe, the sentence and the big star), the voice check's 172 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions: its
 tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so that
 one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js` draws now
@@ -1233,50 +1246,64 @@ take that comes back closest to the text. Needs Python 3 (made with 3.13), ffmpe
 which go in `tools/hf/` (git ignores it).
 
 The check (`judge` in `make_sound.py`) judges each word of a clip on its own, against the limit for its length (none
-wrong up to 4 letters, a fifth up to 12, a quarter beyond), so a short word inside a phrase (*Che akã*) counts as
-much as alone. The nasal vowels (ã ẽ ĩ õ ũ ỹ, and g̃) are letters of their own (*pytũ* heard «pytu» fails), and a
-word of up to 6 letters must keep them (*tapỹi* heard «tapýi» fails, though one letter in five is within its limit);
-every puso of the text must be heard; a word of up to 6 letters must keep its first letter (*kamby* heard «hamby»
-fails). A line of a poem must end with its last word, said whole, which carries the rhyme (`end`, which
-`unit_keys.js` and `inventory.js` give a poem's lines, and every rhyme word, the text's rhymes and the rhyme bank's,
-as itself, and `inventory.js` every wrong card the rhyme game can deal, as a rhyme word, in every grade that lists it):
-a take whose last syllable the voice cut short fails, though a letter lost is within the word's limit
-(*mbujape* heard «mbujap»), and so does one with anything after it.
-What it forgives is the recognizer's own spelling: the acute accent, its spacing (a break where the text has a puso
-stands for it), *c* for *k*, a puso before a vowel at the start of a word or between two vowels («po'apy» for
+wrong up to 4 letters, a fifth up to 12, a quarter beyond), so a short word inside a phrase (*Che akã*) counts as much
+as alone. The nasal vowels (ã ẽ ĩ õ ũ ỹ) are letters of their own (*pytũ* heard «pytu» fails), and so is g̃ (see below),
+and a word of up to 6 letters must keep them (*tapỹi* heard «tapýi» fails, though one letter in five is within its
+limit); every puso of the text must be heard; a word of up to 6 letters must keep its first letter (*kamby* heard
+«hamby» fails). A line of a poem must end with its last word, said whole, which carries the rhyme (`end`, which
+`unit_keys.js` and `inventory.js` give a poem's lines, and every rhyme word, the text's rhymes and the rhyme bank's, as
+itself, and `inventory.js` every wrong card the rhyme game can deal, as a rhyme word, in every grade that lists it): a
+take whose last syllable the voice cut short fails, though a letter lost is within the word's limit (*mbujape* heard
+«mbujap»), and so does one with anything after it.
+
+What the check forgives is the recognizer's own spelling: the acute accent, its spacing (a break where the text has a
+puso stands for it), *c* for *k*, a puso before a vowel at the start of a word or between two vowels («po'apy» for
 *poapy*, «he'ẽ» for *Héẽ*), and one vowel for the same vowel ending a word and starting the next («ikatúpa guapy»). A
 clip gets three takes, and up to six (the last three with a pause first) when it is a word of up to 6 letters that
-fails, or when its best take lost a nasal vowel, a word's first letter or its end. The takes stop at the first that
-passes with nothing wrong, or, for a text of more than 12 letters, at the first that passes with its nasal vowels and a
+fails, or when its best take lost a nasal letter, a word's first letter or its end. The takes stop at the first that
+passes with nothing wrong, or, for a text of more than 12 letters, at the first that passes with its nasal letters and a
 score (the share of the text's letters that came back wrong) of 0.12 or less, which lets one letter of a long word come
 back wrong (for a tongue twister's line or a rhyme word, see below). `report.json` says why a take was held (`why`) and
-keeps every take tried (`tries`: its transcript, its verdict and its MP3). The check runs without the models, and is
-tested (162 tests) on the transcripts the recognizer gave for the app's clips (and `unit_keys.js` and `inventory.js` on
-lessons with texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the
-held words among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of
-`--exact`, `merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and
-`build_review.py` give them (an id once given to one audio, in the ledger `voces/ids.json`, never given to another, and
-a page the ledger does not hold, or with no ledger at all, left as it is, unless `--record-page` takes its ids in), its
-words for the clips the app had, and the note after a new clip's gloss, which the page keeps when a run brings the same
-audio again and when `merge_review.py` builds it again with nothing to merge (the repository's own page comes back byte
-for byte), `marks.py` on a project of its own (a folder of marks, or the page's export, one file), the approvals
-`recheck.py` keeps, and the re-take rule's `takes.py` and `cut.py` in every part that needs no model: the take numbers,
-the rival spellings, the rule and its bar, the candidate with the largest smallest margin (never the first over the
-bar), the chosen take as a run's report, which `recheck.py --run --pick` installs, the measures, firmness and the survey
-of the installed clips with stand-ins for the recognizer (one hears each of the four small changes as it is set: a clip
-heard otherwise under any one of them is not firm), what the check reads as the text never a rival of it (óga heard
-«oga») and what it passes with a letter wrong always one, a clip measured over rival texts (`--against`, a change it
-passes with a letter wrong not heard exactly), the folders `takes.py` and `cut.py` write into, made when they are not
-there, and a held key with no end in the inventory made and measured with its text's last word as its end, by `takes.py`
-(the chosen take's report has that end) and by `cut.py`, a key with no end that a sound file has a clip of refused, and
-`--pick`'s bar of +2 for a held key; where `cut.py` finds a word in what was heard in a take (once, as the check reads
-it: joined to the word before or after it, with the acute, *c* for *k*; never starting or ending inside any of the six
-digraphs, nor before a letter's mark; not a take heard as the word alone or with it twice), a carrier's takes and a
-word's own takes cut through its `main()`, which take is a word's own, one cut made again from its recorded point
-(`--own`, and `--own` with `--phrase` refused), and another item's own takes by its key (`{"item": KEY}`, `--item`; with
-`--own` or `--phrase`, or a key not in the inventory, refused); with numpy, the four small changes and a cut on sample
-arrays, and with ffmpeg's LAME and scipy, the MP3 step, each skipped where its library is missing: 6 tests without
-numpy, 1 without scipy or ffmpeg's LAME):
+keeps every take tried (`tries`: its transcript, its verdict and its MP3).
+
+A **g̃** needs a measure of its own. The voice has no such letter (it reads it as g), and the recognizer seldom writes
+it, even for people: of the 92 in the sentences that 29 people read for Mozilla Common Voice's Guarani set it wrote 15,
+and put the mark on a vowel beside another 48. So the check asks how much better the recognizer explains the sound with
+that g nasal than with it plain (`g_nasal`, natural log). People's own g̃ come out at −6 or above in 88 of the 92, and
+their plain g in 10 of 176. From −6 up, the «g» the recognizer writes is taken for the letter, and so is the mark it
+puts on the vowels of that syllable; below, the letter counts as a nasal lost, and the clip is held.
+
+That bar proves nothing by itself: of 225 takes of six phrases with a plain g, which the recognizer heard right, 22 pass
+it too, 20 of them takes of two single words (*oguata* 7, *jaguarete* 13). So the clips with a g̃ are the most nasal of
+the takes heard right, and they go first on the listening page, after the held ones.
+
+The check runs without the models, and is tested (172 tests) on the transcripts the recognizer gave for the app's clips
+(and the g̃'s measure and its bar with stand-ins for the recognizer, `unit_keys.js` and `inventory.js` on lessons with
+texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the held words
+among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of `--exact`,
+`merge_review.py`'s alternates, the listening page's ids as `review.py`, `merge_review.py` and `build_review.py` give
+them (an id once given to one audio, in the ledger `voces/ids.json`, never given to another, and a page the ledger does
+not hold, or with no ledger at all, left as it is, unless `--record-page` takes its ids in), its words for the clips the
+app had, and the note after a new clip's gloss, which the page keeps when a run brings the same audio again and when
+`merge_review.py` builds it again with nothing to merge (the repository's own page comes back byte for byte), `marks.py`
+on a project of its own (a folder of marks, or the page's export, one file), the approvals `recheck.py` keeps, and the
+re-take rule's `takes.py` and `cut.py` in every part that needs no model: the take numbers, the rival spellings, the
+rule and its bar, the candidate with the largest smallest margin (never the first over the bar), the chosen take as a
+run's report, which `recheck.py --run --pick` installs, the measures, firmness and the survey of the installed clips
+with stand-ins for the recognizer (one hears each of the four small changes as it is set: a clip heard otherwise under
+any one of them is not firm), what the check reads as the text never a rival of it (óga heard «oga») and what it passes
+with a letter wrong always one, a clip measured over rival texts (`--against`, a change it passes with a letter wrong
+not heard exactly), the folders `takes.py` and `cut.py` write into, made when they are not there, and a held key with no
+end in the inventory made and measured with its text's last word as its end, by `takes.py` (the chosen take's report has
+that end) and by `cut.py`, a key with no end that a sound file has a clip of refused, and `--pick`'s bar of +2 for a
+held key; where `cut.py` finds a word in what was heard in a take (once, as the check reads it: joined to the word
+before or after it, with the acute, *c* for *k*; never starting or ending inside any of the six digraphs, nor before a
+letter's mark; not a take heard as the word alone or with it twice), a carrier's takes and a word's own takes cut
+through its `main()`, which take is a word's own, one cut made again from its recorded point (`--own`, and `--own` with
+`--phrase` refused), and another item's own takes by its key (`{"item": KEY}`, `--item`; with `--own` or `--phrase`, or
+a key not in the inventory, refused); with numpy, the four small changes and a cut on sample arrays, and with ffmpeg's
+LAME and scipy, the MP3 step, each skipped where its library is missing: 6 tests without numpy, 1 without scipy or
+ffmpeg's LAME):
 
 ```bash
 python3 tools/audio/test_make_sound.py
@@ -1465,12 +1492,12 @@ its text from the inventory (it runs `inventory.js`; `--items` adds the strings 
 whose key the inventory no longer lists is reported as unused, not taken out. For a text with a nasal vowel it adds a
 second signal, `nasal`: for each nasal letter, how much better the recognizer explains the text as written than with
 that letter said oral (above 0 the nasal is heard; *pytã* heard «pyta» scores about −4, *mokõi* about +12). The judge
-decides. A word of up to 6 letters that lost a nasal vowel fails it outright: *ovetã* («oveta», −7), and story page 3,
-whose *hag̃ua* the voice cannot say (it has no g̃). In a longer word, which may lose one letter in five, a clip the
-judge passes whose nasal vowel both signals find oral (lost, and a ratio below 0) is held all the same until a listener
-approves it. The re-check hears the MP3, the sound the app plays, while `make_sound.py` hears a take before it becomes
-an MP3: the two transcripts differ for about one clip in eight (*óga* «oga» and «ola»), unless `make_sound.py` runs with
-`--mp3`, which judges each take by its MP3.
+decides. A word of up to 6 letters that lost a nasal vowel fails it outright: *ovetã* («oveta», −7). (A g̃ has its own
+measure, above: story page 3 is held for its *hag̃ua*, −7.55 at best.) In a longer word, which may lose one letter in
+five, a clip the judge passes whose nasal vowel both signals find oral (lost, and a ratio below 0) is held all the same
+until a listener approves it. The re-check hears the MP3, the sound the app plays, while `make_sound.py` hears a take
+before it becomes an MP3: the two transcripts differ for about one clip in eight (*óga* «oga» and «ola»), unless
+`make_sound.py` runs with `--mp3`, which judges each take by its MP3.
 
 ```bash
 tools/venv/bin/python tools/audio/recheck.py tools/audio/out-recheck/installed.json --retake tools/audio/retake.json
@@ -1517,8 +1544,8 @@ picture set aside (a deal can only set pictures aside, so the list holds whateve
 grado's unit 6, 32 words. The game deals only words that have a clip, so the deal looks ahead: it runs as if every key
 the lessons ask for had one, and a held word it would deal once voiced has its end already, which its re-take is made
 and judged with (none today: of the ten held so on 2026-12-13, jagua, kavaju, kururu, jasy, so'o, tatu, guasu, chipa and
-kamby got their clips that day, made and judged with it, and narã in the held clips round's fifth pass; 83 of the
-inventory's 251 items, 48 keys, have an end). A key has the end in every grade that lists it, and `recheck.py` judges a
+kamby got their clips that day, made and judged with it, and narã in the held clips round's fifth pass; 86 of the
+inventory's 371 items, 48 keys, have an end). A key has the end in every grade that lists it, and `recheck.py` judges a
 key with the end any grade gives it (apyka, 1.º grado's chair, is 2.º grado's rhyme word too). A word can also be made
 again as an item with its own `end` (in a re-take run's list: `{"grade": "pre", "key": "w:sa'yju", "text": "sa'yju",
 "kind": "word", "es": "amarillo", "end": "sa'yju"}`): the check then passes a take only when the whole word is heard
@@ -1619,9 +1646,10 @@ entry gives (`takes.py` refuses a key with no end that a sound file has a clip o
 `--project` naming sound files without it). 4 keys stay held: none of their takes and cuts was heard exactly, or, for tĩ
 and hũ, the ones that were are not firm (each of tĩ's 22 is heard otherwise with 30 ms more silence before, 21 as «ti»
 and one as «i»; of hũ's 2, one fails peak 0.7 and the other that silence), and each of these two has its best such take
-on the page as an alternate, `key#nueva`, for a listener to compare. Story page 3 can never be heard right with this
-voice: it has no sign for the tilde of g̃, so «… hag̃ua.» reaches it as «… hagua.», and every take says it oral.
-`test-docs.js` holds the record as it holds unit 6's, and holds it to account for all 33 keys.
+on the page as an alternate, `key#nueva`, for a listener to compare. Story page 3 reaches the voice as «… hagua.», since
+it has no letter for g̃; measured again on 2026-12-23 as a g̃ is measured now, none of its 144 takes says that g through
+the nose (the best −7.55, under the bar of −6). `test-docs.js` holds the record as it holds unit 6's, and holds it to
+account for all 33 keys.
 
 ```bash
 tools/venv/bin/python tools/audio/takes.py --installed tools/audio/out-takes/installed.json
@@ -1769,6 +1797,8 @@ out.png 1400 1000` takes its picture.
 - **Recognizer:** the transcripts on the listening page (`voces/clips.json`, `heard`) come from MMS speech recognition
   by Meta AI (`facebook/mms-1b-all`, Guarani adapter), CC BY-NC 4.0; it is a tool of `tools/audio` and is not part of
   the app.
+- **Mozilla Common Voice, Guarani** (version 15, CC0): sentences read by 48 people were measured once, to set the bar
+  for a g̃ in the voice check. None of it is in the repository.
 - **React** 18.3.1 by Meta is included in `runtime/vendor/` under the MIT licence, which is in `LICENSE-react.txt` next to it.
   The runtime that plays the boards (`runtime/dc.js`) is this project's own code.
 - **Fonts** (`runtime/fonts/`), all under the SIL Open Font License 1.1, whose texts are next to them: Andika by SIL
