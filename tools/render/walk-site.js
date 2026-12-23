@@ -6,6 +6,7 @@
 // that they can run at once.
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
+const recall = require('./recall.js');
 const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ? '/render/site-' : '/render/walk-');
 const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.split(',').indexOf(String(n)) >= 0;
 // It exits with code 1 when the walk stopped (or could not start) or the page threw an error, so that a script or a CI
@@ -105,7 +106,8 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await shot('13-unit6-path');
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
-      // Meet: the words, then the text card (the whole poem), then its end
+      // the words from before, then Meet: the words, then the text card (the whole poem), then its end
+      if (!(await recall(p))) throw new Error('the night did not open on the words from before');
       for (let i = 0; i < 16 && !(await p.locator('#frame button[aria-labelledby]').count()) && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
       if (!(await p.locator('#frame button[aria-labelledby]').count())) throw new Error('the text card did not come after the words');
       await shot('14-unit6-text-card');
@@ -135,6 +137,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await shot('22-grade3-path');
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
+      if (!(await recall(p))) throw new Error('the night did not open on the words from before');
       for (let i = 0; i < 16 && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
       await click('link', /Al juego que sigue/);
       await click('link', /^Jaha!/);

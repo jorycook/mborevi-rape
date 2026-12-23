@@ -10,13 +10,14 @@
 // grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being written and a
 // grade played through, a unit reopened, the home language and the grade changed from the grown-ups' screen, a unit
 // opened from it, «Palabras para practicar», the iPhone advice and where the progress is kept, the windows of small
-// phones; a tongue twister's run stopped by a page put aside. A context whose requests page.route rewrites blocks the
-// service worker, which would hide them.
+// phones; a tongue twister's run stopped by a page put aside; the words from before that a night opens on. A context
+// whose requests page.route rewrites blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 // ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
 // commands at once: about twenty minutes in one.
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
+const recall = require('./recall.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -89,9 +90,10 @@ async function playBigStar(p) {
     await opts.nth(i % n).click().catch(() => {}); await p.waitForTimeout(500);
   }
 }
-/* tonight's first game (Meet), played to its end screen */
+/* tonight's first game (Meet), played to its end screen (the words from before first, where the night opens on them) */
 async function playMeet(p) {
   await clickName(p, 'link', /^Jaha!/);
+  await recall(p);
   for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await upei(p);
 }
 /* the grown-ups' icon on the path opens their screen only after a press-and-hold: its ring fills, and letting go once
@@ -2660,6 +2662,46 @@ async function pagesLike() {
     const g2 = await key();
     await clickName(p2, 'link', /Elegir Preescolar/);
     check('on the first start no grade is chosen, and «Jaha!» waits until one is', g0[0] === 'Jaha! Elegí un grado' && g0[1] === 'true' && g0[2] === 0 && g1 === 'Grade' && g2[0] === 'Jaha! Elegir Preescolar' && g2[1] === 'false' && g2[2] === 1 && (await appState(p2)).screen === 'Home', JSON.stringify([g0, g1, g2]));
+    await ctx.close();
+  }
+
+  // 60. the words from before: a night not begun opens on three words of the nights played («Nemandu'ápa?»), which give
+  // no star and lead to its first game, and are kept as asked; closed, or left by the phone's Back, they do not come
+  // again for that night, and the night's list shows its first game next; a grade's first night has none
+  if (want(60)) {
+    const ctx = await b.newContext({ ...phone }); const p = await ctx.newPage();
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    const h1 = () => p.evaluate(() => (document.querySelector('#frame h1') || {}).textContent);
+    const at = async () => { const s = await appState(p); return [s.screen, s.game, Object.keys((s.done || {})[s.cur] || {}).join()].join(' '); };
+    await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Jaha!/);
+    const open = [await h1(), await at(), await p.locator('#frame button[aria-disabled]').count()];
+    const rounds = await recall(p);
+    const asked = ((await kept(p)) || {}).asked || {};
+    const then = [await h1(), await at()];
+    await p.goBack(); await p.waitForTimeout(700);
+    const back = await at();
+    await clickName(p, 'link', /^Jaha!/);
+    const second = await at();
+    check("a night opens on words from the nights before («Nemandu'ápa?»), which give no star, are kept as asked and lead to its first game",
+      open[0] === "Nemandu'ápa?" && open[1] === 'Pick recall ' && open[2] === 3 && rounds === 3 && Object.values(asked.g1 || {}).join() === '1,1,1' && then[1] === 'Meet meet ' && back === 'Tonight meet ' && second === 'Meet meet ',
+      JSON.stringify([open, rounds, asked, then, back, second]));
+    /* the next visit, closed at once: by its button, and by the phone's Back */
+    const closed = [];
+    for (const how of ['button', 'back']) {
+      await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Jaha!/);
+      closed.push(await at());
+      if (how === 'button') await clickName(p, 'link', /Cerrar el juego/); else { await p.goBack(); await p.waitForTimeout(700); }
+      closed.push(await at(), await p.evaluate(() => [...document.querySelectorAll('#frame [aria-label*=": el que sigue"]')].map((x) => x.getAttribute('aria-label')).join()));
+      await clickName(p, 'link', /^Jaha!/);
+      closed.push(await at());
+    }
+    const one = ['Pick recall ', 'Tonight  ', 'Ehecha ha ehendu, Mirá y escuchá: el que sigue', 'Meet meet '];
+    check('closed, or left by the phone\'s Back, they lead back to the night\'s games, the first one next, and do not come again',
+      JSON.stringify(closed) === JSON.stringify(one.concat(one)), JSON.stringify(closed));
+    await seeded(p, `return Object.assign(C.fresh(), { started: true, grade: 'g2', home: 'g2', track: 'L2' });`);
+    await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Jaha!/);
+    check('a grade\'s first night opens on its first game', (await at()) === 'Meet meet ', await at());
     await ctx.close();
   }
 

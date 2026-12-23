@@ -289,6 +289,71 @@
     return list.filter(is).concat(list.filter(function (w) { return !is(w); }));
   };
 
+  /* Words that come back. A night not begun yet opens with a few of the grade's words from nights played before
+     («Nemandu'ápa?», ¿te acordás?): C.RECALL.most of them, asked one after another in Pick (the game recall, which is
+     none of the night's three: it gives no star, and its end is the night's first game; closed, it does not come again
+     for that night on this visit). C.recallWords picks them: C.RECALL.missed of the words to go over (the latest missed
+     first), then those of a night at least C.RECALL.after nights back that have not come back since (asked again too
+     soon, a word is only repeated), then the rest, always the one asked longest ago first. By ear only words that can
+     be heard; never one that the night teaches too, nor its picture, which come next anyway; one word for each picture;
+     no picture of where a thing is (the place game's: it is told only beside the same things placed otherwise); none at
+     all with fewer than C.RECALL.least.
+     state.asked keeps by grade the words asked, folded as the clips' keys are, in the order they were last asked (the
+     latest last), each with how many times it has come back since its own night: in the recall, the big star or a night
+     played again (act.tried). A night's own words go in as it ends, with none. A word not in it is from before it was
+     kept: asked longer ago than any that is, the earliest night's first.
+     C.asked: the record after these words (back: they came back); C.longAgo: a grade's words, the one asked longest ago
+     first */
+  C.RECALL = { gn: "Nemandu'ápa?", es: '¿Te acordás?', screen: 'Pick', most: 3, least: 2, missed: 2, after: 6 };
+  C.ASKED = 400;
+  C.asked = function (asked, g, words, back) {
+    var was = (asked || {})[g] || {}, now = {}, add = [];
+    (words || []).forEach(function (w) { var k = C.fold(w || ''); if (k && k !== '__proto__' && !now[k]) { now[k] = 1; add.push(k); } });
+    var keys = Object.keys(was);
+    if (!g || !add.length || (!back && keys.slice(-add.length).join('\n') === add.join('\n'))) return asked;
+    var out = Object.assign({}, asked || {});
+    out[g] = {};
+    keys.filter(function (k) { return !now[k]; }).slice(add.length - C.ASKED).forEach(function (k) { out[g][k] = was[k]; });
+    add.forEach(function (k) { out[g][k] = Math.min(99, (was[k] || 0) + (back ? 1 : 0)); });
+    return out;
+  };
+  function askedOf(state, g) { var m = ((state && state.asked) || {})[g]; return m && typeof m === 'object' ? m : {}; }
+  function longAgo(list, state, g) {
+    var at = {};
+    Object.keys(askedOf(state, g)).forEach(function (k, i) { at[k] = i + 1; });
+    return list.map(function (w, i) { return { w: w, i: i, at: at[C.fold(w.gn)] || 0 }; })
+      .sort(function (a, b) { return a.at - b.at || a.i - b.i; }).map(function (x) { return x.w; });
+  }
+  function recallWords(state, s) {
+    if (!s || s.kind !== 'night' || !state) return [];
+    var g = s.grade, oral = C.isOral(s, state.track || 'L2'), mine = {}, pool = [];
+    ((s.data && s.data.words) || []).forEach(function (w) { mine['w:' + bare(w.gn)] = 1; mine['p:' + (w.pic || w.gn)] = 1; });
+    var nights = C.sessions(g).filter(function (x) { return x.kind === 'night' && x.id !== s.id && !!(state.done || {})[x.id]; });
+    /* (a word two nights teach is of the later one) */
+    nights.forEach(function (x, i) {
+      (x.data.words || []).forEach(function (w) {
+        var k = bare(w.gn);
+        if (mine['w:' + k] || mine['p:' + (w.pic || w.gn)] || C.sceneOf(w) || (oral && !C.voiced(w))) return;
+        pool = pool.filter(function (y) { return bare(y.gn) !== k; });
+        pool.push(Object.assign(C.word(w), { unitN: x.unit, nightN: x.night, ago: nights.length - i }));
+      });
+    });
+    var asked = askedOf(state, g), lately = {};
+    ((state.missed || {})[g] || []).forEach(function (k, i) { lately[k] = i + 1; });
+    var at = function (w) { return lately[C.fold(w.gn)] || 0; };
+    var due = function (w) { return w.ago >= C.RECALL.after && !asked[C.fold(w.gn)]; };
+    var rest = longAgo(pool, state, g), out = [], shown = {};
+    var take = function (list, most) {
+      list.forEach(function (w) { if (out.length < most && out.indexOf(w) < 0 && !shown[w.picKey]) { shown[w.picKey] = 1; out.push(w); } });
+    };
+    take(pool.filter(at).sort(function (a, b) { return at(b) - at(a); }), C.RECALL.missed);
+    take(rest.filter(due), C.RECALL.most);
+    take(rest, C.RECALL.most);
+    return out.length < C.RECALL.least ? [] : out;
+  }
+  C.longAgo = longAgo;
+  C.recallWords = recallWords;
+
   /* ---------- the games of a night ----------
      The MEC way (Programa de estudio, 2.º grado, the three bilingual proposals): with Guarani as the mother tongue
      (L1) a child reads and writes it from 1.º grado; with Guarani as the second language (L2) 1.º grado works the four
@@ -1672,7 +1737,8 @@
      with every step before it done (C.sample): each board shows it before its own sample, so that the tools can open
      any game in any mode (the rhyme game, the tongue twister) on both runtimes. null when none is asked for, or the
      step is not one of the app's, or the game is not one the night plays on that track (C.gamesFor: a game is opened
-     on a night only), so that a board never shows another mode in its place unnoticed. */
+     on a night only; recall, the words from before, on a night that has some), so that a board never shows another
+     mode in its place unnoticed. */
   var sampled = { key: '', view: null };
   C.sampleOf = function () {
     var want = window.__tpSample;
@@ -1682,14 +1748,16 @@
     var s = C.session(want.id);
     var track = want.track === 'L1' || want.track === 'BI' ? want.track : 'L2';
     if (!s || s.id !== want.id || !s.ready) return null;
-    if (want.game && (s.kind !== 'night' || !has(GAMES, want.game) || C.gamesFor(s, track).indexOf(want.game) < 0)) return null;
+    var recall = want.game === 'recall';
+    if (want.game && !recall && (s.kind !== 'night' || !has(GAMES, want.game) || C.gamesFor(s, track).indexOf(want.game) < 0)) return null;
     var list = C.sessions(s.grade), at = 0;
     while (at < list.length && list[at].id !== s.id) at++;
     var st = C.sample(s.grade, track, at);
+    if (recall && !recallWords(st, s).length) return null;
     st.cur = s.id;
     st.home = s.grade;
     st.game = s.kind === 'night' ? want.game || null : null;
-    st.screen = s.kind === 'check' ? 'Check' : st.game ? GAMES[st.game].screen : 'Tonight';
+    st.screen = s.kind === 'check' ? 'Check' : recall ? C.RECALL.screen : st.game ? GAMES[st.game].screen : 'Tonight';
     if (want.voice === false) st.voice = false;
     sampled = { key: key, view: C.view(st) };
     return sampled.view;
@@ -1769,9 +1837,9 @@
      (reopened from the sky), the grade in play, which the path comes back to (grade is then the unit's, for the
      screens; the record keeps the grade in play); from: the screen that opened this one, when its back button goes
      there instead (the grade or the home language changed from the grown-ups' screen); sheet: the grade whose sheet of
-     units the sky opens on (act.go) */
+     units the sky opens on (act.go); warmed: the night whose words from before have been opened (C.RECALL) */
   C.fresh = function () {
-    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, missed: {}, cur: null, game: null, walk: null, view: null, viewFrom: null, opened: null, from: null, sheet: null };
+    return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, missed: {}, asked: {}, cur: null, game: null, warmed: null, walk: null, view: null, viewFrom: null, opened: null, from: null, sheet: null };
   };
   /* Where each screen's own back button goes; the phone's Back does the same on the site. The path (Main) and the
      first screen have none: there Back leaves. */
@@ -1919,11 +1987,29 @@
     });
     return out;
   }
+  /* the words asked, as kept: by grade, each folded word and how many times it has come back, in the order they were
+     last asked (C.asked) */
+  function askedIn(x) {
+    var out = {};
+    if (plain(x)) Object.keys(x).forEach(function (g) {
+      if (!/^[a-z0-9]{1,12}$/.test(g) || !plain(x[g])) return;
+      var m = {};
+      Object.keys(x[g]).slice(-C.ASKED).forEach(function (w) {
+        var n = x[g][w];
+        if (w && w !== '__proto__' && w.length <= 80 && typeof n === 'number' && isFinite(n) && n >= 0) m[w] = Math.min(99, Math.floor(n));
+      });
+      if (Object.keys(m).length) out[g] = m;
+    });
+    return out;
+  }
+  /* what is kept by grade beside the steps, each whole in one copy's writing: the order in it means something */
+  var WORDS = ['missed', 'asked'];
   /* a kept record, as this version writes it: { v, started, grade, home, track, voice, wipes, missed: { grade:
-     [word] }, done: { grade: { name: games } }, checks: { grade: { name: result } } } (home, the child's own grade,
-     and missed, the words to go over, came later: a record without them is read as before, and a copy that does not
-     know them leaves them out). The first version (steps by number, their names beside them) is read too. null when
-     nothing usable is there; 'newer' for a record a newer version of the app wrote, which this one leaves be */
+     [word] }, asked: { grade: { word: times it came back } }, done: { grade: { name: games } }, checks: { grade:
+     { name: result } } } (home, the child's own grade, missed, the words to go over, and asked, the words in the order
+     they were last asked, came later: a record without them is read as before, and a copy that does not know them
+     leaves them out). The first version (steps by number, their names beside them) is read too. null when nothing
+     usable is there; 'newer' for a record a newer version of the app wrote, which this one leaves be */
   function recordOf(text) {
     var o;
     try { o = JSON.parse(text || 'null'); } catch (e) { return null; }
@@ -1939,6 +2025,7 @@
     if (o.voice === false) r.voice = false;
     if (typeof o.wipes === 'number' && isFinite(o.wipes) && o.wipes >= 1) r.wipes = Math.floor(o.wipes);
     r.missed = missedIn(o.missed);
+    r.asked = askedIn(o.asked);
     [['done', 'night', flagsOf, games], ['checks', 'check', resultOf, better]].forEach(function (p) {
       var src = o[p[0]];
       if (!plain(src)) return;
@@ -1968,8 +2055,10 @@
     if (r.voice === false) o.voice = false;
     if (r.wipes) o.wipes = r.wipes;
     if (r.made) o.made = r.made;
-    var again = Object.keys(r.missed || {}).sort();
-    if (again.length) { o.missed = {}; again.forEach(function (g) { o.missed[g] = r.missed[g]; }); }
+    WORDS.forEach(function (f) {
+      var gs = Object.keys(r[f] || {}).sort();
+      if (gs.length) { o[f] = {}; gs.forEach(function (g) { o[f][g] = r[f][g]; }); }
+    });
     ['done', 'checks'].forEach(function (k) {
       var by = {};
       Object.keys(r[k] || {}).sort().forEach(function (g) {
@@ -1981,8 +2070,8 @@
     });
     return JSON.stringify(o);
   }
-  /* the steps of one record added to another; the grade, the child's own grade, the language of home, the voice and the
-     words to go over stay the first one's unless it has none */
+  /* the steps of one record added to another; the grade, the child's own grade, the language of home, the voice, the
+     words to go over and the order they were asked in stay the first one's unless it has none */
   function merge(into, from) {
     ['done', 'checks'].forEach(function (k) {
       Object.keys(from[k]).forEach(function (g) {
@@ -1993,7 +2082,7 @@
     if (!into.grade && from.grade) into.grade = from.grade;
     if (!into.home && from.home) into.home = from.home;
     if (!into.track && from.track) into.track = from.track;
-    if (!Object.keys(into.missed || {}).length) into.missed = from.missed || {};
+    WORDS.forEach(function (f) { if (!Object.keys(into[f] || {}).length) into[f] = from[f] || {}; });
     if ((from.wipes || 0) > (into.wipes || 0)) into.wipes = from.wipes;
     return into;
   }
@@ -2020,7 +2109,7 @@
     var r = recordOf(get(key));
     if (!r || r === 'newer') return null;
     var out = { started: !!r.started, grade: r.grade || null, home: r.home || null, track: r.track || null, done: {}, checks: {},
-      voice: r.voice !== false, wipes: r.wipes || 0, missed: r.missed || {} };
+      voice: r.voice !== false, wipes: r.wipes || 0, missed: r.missed || {}, asked: r.asked || {} };
     Object.keys(r.done).forEach(function (g) {
       Object.keys(r.done[g]).forEach(function (n) {
         var s = C.keptStep(g + ':' + n, 'night');
@@ -2078,7 +2167,7 @@
     if (!key || !state) return;
     /* the grade in play: not the grade of a unit reopened from the sky, which a visit to come does not open on */
     var mine = { started: !!state.started, grade: state.viewFrom || state.grade || null, home: state.home || null, track: state.track || null,
-      done: state.done || {}, checks: state.checks || {}, voice: state.voice !== false, missed: state.missed || {} };
+      done: state.done || {}, checks: state.checks || {}, voice: state.voice !== false, missed: state.missed || {}, asked: state.asked || {} };
     try {
       var text = JSON.stringify(mine);
       if (text === kept) return;
@@ -2099,11 +2188,11 @@
       });
       if (mine.started) r.started = true;
       if (wipes > (r.wipes || 0)) r.wipes = wipes;
-      /* the grade, the child's own grade, the language of home, the voice and the words to go over: this copy's when it
-         changed them since it last wrote (or when nothing was kept), else what is kept */
+      /* the grade, the child's own grade, the language of home, the voice, the words to go over and the order they were
+         asked in: this copy's when it changed them since it last wrote (or when nothing was kept), else what is kept */
       var b = base || FRESH;
       ['grade', 'home', 'track', 'voice'].forEach(function (f) { if (!had || mine[f] !== b[f]) r[f] = mine[f]; });
-      if (!had || JSON.stringify(mine.missed) !== (b.missed || '{}')) r.missed = mine.missed;
+      WORDS.forEach(function (f) { if (!had || JSON.stringify(mine[f]) !== (b[f] || '{}')) r[f] = mine[f]; });
       var out = textOf(r);
       if (out !== was) {
         /* the phone is full, or keeping is blocked: the game goes on, unkept, and the next change tries again */
@@ -2111,7 +2200,7 @@
         writes = true;
       }
       kept = text;
-      base = { grade: mine.grade, track: mine.track, voice: mine.voice, home: mine.home, missed: JSON.stringify(mine.missed) };
+      base = { grade: mine.grade, track: mine.track, voice: mine.voice, home: mine.home, missed: JSON.stringify(mine.missed), asked: JSON.stringify(mine.asked) };
     } catch (e) {
       /* the record cannot even be read (keeping blocked, or no storage at all): the game goes on, unkept; whether
          this browser can keep anything is asked again */
@@ -2158,7 +2247,7 @@
     try { o = read(key); } catch (e) { o = null; }
     if (!o) return null;
     wipes = o.wipes;
-    base = { grade: o.grade, track: o.track, voice: o.voice, home: o.home, missed: JSON.stringify(o.missed) };
+    base = { grade: o.grade, track: o.track, voice: o.voice, home: o.home, missed: JSON.stringify(o.missed), asked: JSON.stringify(o.asked) };
     var st = C.fresh();
     st.grade = o.grade;
     /* a record kept before the child's own grade was: the grade it was on, when that grade is written */
@@ -2167,14 +2256,16 @@
     st.done = o.done;
     st.checks = o.checks;
     st.missed = o.missed;
+    st.asked = o.asked;
     if (!o.voice) st.voice = false;
     st.started = o.started || !!st.grade;
     st.screen = st.grade && st.track ? 'Main' : 'Welcome';
     return st;
   };
-  /* what another copy of the app has kept since (a 'storage' event), added to this one's progress (its words to go over
-     in the place of this one's: it wrote them last): the change to make, or null when there is nothing new. When
-     «Empezar de cero» was used in the other copy, this one starts over too, rather than put back what was set aside */
+  /* what another copy of the app has kept since (a 'storage' event), added to this one's progress (its words to go
+     over, and the order they were asked in, in the place of this one's: it wrote them last): the change to make, or
+     null when there is nothing new. When «Empezar de cero» was used in the other copy, this one starts over too, rather
+     than put back what was set aside */
   C.withKept = function (state) {
     var key = keyOf();
     var o;
@@ -2188,8 +2279,8 @@
     }
     var both = union(state, o);
     var same = JSON.stringify(both.done) === JSON.stringify(state.done || {}) && JSON.stringify(both.checks) === JSON.stringify(state.checks || {}) &&
-      JSON.stringify(o.missed) === JSON.stringify(state.missed || {});
-    return same ? null : { done: both.done, checks: both.checks, missed: o.missed };
+      WORDS.every(function (f) { return JSON.stringify(o[f]) === JSON.stringify(state[f] || {}); });
+    return same ? null : { done: both.done, checks: both.checks, missed: o.missed, asked: o.asked };
   };
   /* «Empezar de cero»: the kept progress is set aside (see above), and the record says so, so that every copy of the
      app starts over (the page offers it when a screen keeps breaking on what was kept) */
@@ -2234,7 +2325,9 @@
     joy: "Vy'apavẽ!",
     /* the order game's question, as it opens: a story's, and a recipe's */
     first: "Mba'épa ojehu raẽ?",
-    steps: "Mba'épa jajapo raẽ?"
+    steps: "Mba'épa jajapo raẽ?",
+    /* the words from before, as they open (C.RECALL) */
+    recall: C.RECALL.gn
   };
   C.say = function (line) {
     var S = window.tpSound;
@@ -2285,6 +2378,8 @@
     function moveTo(st, to) {
       var out = { screen: to, started: st.started || to !== 'Welcome', earned: null, from: null, sheet: null };
       if (to === 'Main') { out.cur = null; out.game = null; } else out.walk = null;
+      /* the words from before, closed: the night's games, the first one next */
+      if (st.game === 'recall') out.game = null;
       return out;
     }
     /* each tap that moves on wakes the sound (iPhones let a page start it only inside a tap) */
@@ -2387,7 +2482,8 @@
       },
       /* a step opened: a night or big star played again keeps the unit reopened (Back from it comes back there), and
          so does any step of a unit a grown-up opened; tonight's step puts it down, and the grade it is in is the one
-         in play then */
+         in play then. The first game of a night not begun yet opens on the words from before (C.RECALL), when the grade
+         has some, once a visit */
       open: function (id, game) {
         if (!guard()) return;
         wake();
@@ -2396,6 +2492,11 @@
           var screen = s && s.kind === 'check' ? 'Check' : game ? C.screenOf(game, s) : 'Tonight';
           var out = { cur: id, game: game || null, screen: screen, walk: null, earned: null };
           if (!C.complete(st, s) && !ofOpened(st, s)) { out.view = null; out.viewFrom = null; out.opened = null; }
+          if (game === 'meet' && s && st.warmed !== id && !(st.done || {})[id] && recallWords(st, s).length) {
+            out.game = 'recall';
+            out.screen = C.RECALL.screen;
+            out.warmed = id;
+          }
           return out;
         });
       },
@@ -2414,6 +2515,8 @@
              for good (C.gamesFor, had) */
           if (st.game && st.screen !== 'Tonight') kind = st.game;
           var s = C.session(id);
+          /* the words from before: no star; the night's first game comes */
+          if (kind === 'recall') return { game: 'meet', screen: C.screenOf('meet', s), earned: null };
           var was = C.complete(st, s);
           var done = Object.assign({}, st.done || {});
           var had = Object.assign({}, done[id] || {});
@@ -2426,29 +2529,34 @@
           var rest = gs.filter(function (k) { return !had[k]; });
           if (!rest.length || was) had.ok = 1;
           done[id] = had;
+          /* the night played: its words were asked now */
+          var asked = rest.length ? st.asked : C.asked(st.asked, s.grade, (s.data.words || []).map(function (w) { return w.gn; }));
           /* the star just earned lands on tonight's list (earned: never kept on the device); a game played again had
              its star already, and nothing lands */
           var earned = fresh ? { kind: kind, at: C.now() } : null;
           /* a night played again: back to its games; there is nowhere new to walk */
-          if (was) return { done: done, game: null, screen: 'Tonight', earned: earned };
+          if (was) return { done: done, asked: asked, game: null, screen: 'Tonight', earned: earned };
           if (rest.length) return { done: done, game: rest[0], screen: 'Tonight', earned: earned };
           var then = Object.assign({}, st, { done: done });
           /* in a unit a grown-up opened he walks to its first step not done (none left: nowhere to walk) */
           if (ofOpened(st, s)) {
             var left = C.openedStep(then, s.grade);
-            return { done: done, game: null, cur: null, screen: 'Main', earned: null, walk: left ? { from: id, to: left.id, at: C.now() } : null };
+            return { done: done, asked: asked, game: null, cur: null, screen: 'Main', earned: null, walk: left ? { from: id, to: left.id, at: C.now() } : null };
           }
           var nx = C.onward(then, id);
-          return { done: done, game: null, cur: null, screen: 'Main', earned: null, view: null, viewFrom: null, opened: null, walk: { from: id, to: nx ? nx.id : null, at: C.now() } };
+          return { done: done, asked: asked, game: null, cur: null, screen: 'Main', earned: null, view: null, viewFrom: null, opened: null, walk: { from: id, to: nx ? nx.id : null, at: C.now() } };
         });
       },
       /* a word picked at the first try, right or not, in a picking game or the big star: one missed is kept to go over
-         again, one known goes (C.tried). The screen stays as it is */
+         again, one known goes (C.tried); either way it has been asked now, and has come back unless its own night is
+         being played for the first time (C.asked). The screen stays as it is */
       tried: function (gn, ok) {
         set(function (st) {
           var s = st.cur ? C.session(st.cur) : C.tonight(st, st.grade || ORDER[0]);
-          var to = C.tried(st.missed, s ? s.grade : st.grade || ORDER[0], gn, ok);
-          return to === st.missed ? null : { missed: to };
+          var g = s ? s.grade : st.grade || ORDER[0];
+          var own = !!s && s.kind === 'night' && !C.complete(st, s) && (s.data.words || []).some(function (w) { return C.fold(w.gn) === C.fold(gn); });
+          var to = C.tried(st.missed, g, gn, ok), asked = C.asked(st.asked, g, [gn], !own);
+          return to === st.missed && asked === st.asked ? null : { missed: to, asked: asked };
         });
       },
       /* the big star: one to three stars by the score; it always lights, a star is never taken away (the guard is

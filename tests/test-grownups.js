@@ -263,9 +263,10 @@ for (const g of C.ORDER()) {
     }
   }
 }
-/* the unit with scissors and a fire in it says so */
+/* the unit with scissors and a fire in it says so, and the one whose tale is won by a trick asks to talk about it */
 const units3 = new Board.Grownups({ app: C.view(Object.assign(C.fresh(), { grade: 'g3', home: 'g3' })), act: {} }).renderVals().units;
-check('3.º grado\'s unit 1 says who is there for its scissors and its fire', /tijera.*fuego.*persona grande/.test(units3[0].care) && units3.slice(1).every((u) => !u.hasCare), units3.map((u) => u.care));
+check('3.º grado\'s unit 1 says who is there for its scissors and its fire, unit 2 asks to talk about the race\'s trick, and no other unit says anything',
+  /tijera.*fuego.*persona grande/.test(units3[0].care) && /carrera.*trampa.*conversen/.test(units3[1].care) && units3.slice(2).every((u) => !u.hasCare), units3.map((u) => u.care));
 /* an engine from before a unit could be opened: the units to read */
 {
   const app = C.view(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' }));

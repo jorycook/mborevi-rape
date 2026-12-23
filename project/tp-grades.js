@@ -388,11 +388,13 @@ window.__tpRenamed = {};
          imágenes…», «Secuencia los hechos ocurridos en textos leídos», «Analiza un texto narrativo considerando
          personajes, acciones, lugar y tiempo», «Expresa diálogos breves…» and «Redacta … narraciones breves»
          (Priorización 2021, pp. 26 to 28). Two tales told in Paraguay, each in seven short pages of our own words: the
-         ñandú's race with the tortoise, whose relatives wait along the way, and the monkey who reads the footprints at
+         ñandú's race with the tortoise, whose friends hide along the way, and the monkey who reads the footprints at
          the jaguar's cave. Night 1: the race, a guess of who gets there first, and its pictures in order. Night 2: the
          monkey's tale, a guess, and who, where, when and what, asked about both. Night 3: the race as a dialogue,
-         then a story the child makes. docs/g3-unit2-check.json says who checked each string and with what */
-      { n: 2, gn: "Mombe'u", es: 'Cuentos y fábulas: quién, dónde, cuándo y qué pasó', nights: [
+         then a story the child makes. The tale lets the trick win and says nothing of it: care asks the grown-ups to.
+         docs/g3-unit2-check.json says who checked each string and with what */
+      { n: 2, gn: "Mombe'u", es: 'Cuentos y fábulas: quién, dónde, cuándo y qué pasó',
+        care: 'En la carrera, la tortuga gana con una trampa: conversen si les parece justo.', nights: [
         { gn: 'Ñandu guasu ha karumbe', es: 'El ñandú y la tortuga',
           words: [w('ñandu guasu', 'ñandú', 'ñandu guasu', ['ña', 'ndu', 'gua', 'su']), w('karumbe', 'tortuga', 'karumbe', ['ka', 'ru', 'mbe']), w('ñu', 'campo', 'ñu', ['ñu']),
             w('oñani', 'corre', 'oñani', ['o', 'ña', 'ni']), w('og̃uahẽ', 'llega', 'og̃uahẽ', ['o', 'g̃ua', 'hẽ'])],
@@ -401,7 +403,7 @@ window.__tpRenamed = {};
               page('Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.', 'Dicen que una mañana el ñandú y la tortuga se encontraron en el campo.', 'race:1'),
               page("«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.", '«¡Yo corro rápido! Vos caminás despacio», dice el ñandú.', 'race:2'),
               page("«Jaha ñañani!», he'i karumbe.", '«¡Vamos a correr!», dice la tortuga.', 'race:3'),
-              page('Karumbe ohenói iñirũnguérape. Okañy hikuái tape ykére.', 'La tortuga llama a sus amigas. Se esconden al lado del camino.', 'race:4'),
+              page('Karumbe ohenói iñirũnguérape. Heta karumbe okañy tape ykére.', 'La tortuga llama a sus amigas. Muchas tortugas se esconden al lado del camino.', 'race:4'),
               page('Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»', 'El ñandú corre y pregunta: «¿Dónde estás, tortuga?»', 'race:5'),
               page("«Ko'ápe aime!», he'i peteĩ karumbe henondépe.", '«¡Acá estoy!», dice una tortuga delante de él.', 'race:6'),
               page('Karumbe raẽ og̃uahẽ!', '¡La tortuga llegó primero!', 'race:7')],

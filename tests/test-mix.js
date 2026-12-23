@@ -188,6 +188,29 @@ const SYNTH = [
   { drop: 'told', does: "a game's status line says what Mborevi'i's line does, or nothing, and the rest of the screen is the same",
     probe: (h) => h.asWhole((v) => Object.assign({}, v, { announce: '' })) },
   { drop: 'idle', does: 'no help comes by itself, and every game is the same', probe: (h) => h.asWhole((v) => v) },
+  /* the words from before (an engine that has none never opens them) */
+  { drop: 'recallWords', does: "the picking game asks the night's own words",
+    probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
+      const st = h.step('g1', t, 'g1u02n3', { game: 'recall' }), where = 'g1u02n3 ' + t + ' recall';
+      const d = h.draw('Pick', st, where), w = h.whole(() => h.draw('Pick', st, where + ' (the whole engine)'));
+      if (d && (d.v.titleGn !== h.C.GAMES.pick.gn || d.v.finished || d.v.dots.length !== 3)) h.fail(where + ' shows «' + d.v.titleGn + '», ' + d.v.dots.length + ' rounds');
+      if (!w || w.v.titleGn !== h.C.RECALL.gn) h.fail(where + ' does not open the words from before beside the whole engine: the check is not reached');
+    }) },
+  { drop: 'longAgo', does: 'the big star brings back words of earlier units as it did, in a new order at every play',
+    probe: (h) => {
+      let n = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'check' || s.unit < 2) return;
+        const asked = { [s.grade]: {} };
+        h.C.unitWords(s.grade, 1).forEach((w) => { asked[s.grade][h.C.fold(w.gn)] = 1; });
+        const list = (d) => d.c.qList.map((q) => q.gn).join(', ');
+        const got = h.draw('Check', Object.assign({}, st, { asked }), where + ' with words asked');
+        const plain = h.whole(() => h.draw('Check', st, where + ' (the whole engine, none asked)')), want = h.whole(() => h.draw('Check', Object.assign({}, st, { asked }), where + ' (the whole engine)'));
+        if (got && plain && list(got) !== list(plain)) h.fail('the big star at ' + where + ' asks ' + list(got) + ', not ' + list(plain));
+        if (plain && want && list(plain) !== list(want)) n++;
+      });
+      if (!n) h.fail('no big star asks anything else beside the whole engine: the check is not reached');
+    } },
   { drop: 'unpointed', does: "the grown-ups' gate opens only when it is held, as before",
     probe: (h) => {
       const m = h.draw('Main', h.step('g1', 'L2', 'g1u01n2'), 'the path');
@@ -223,7 +246,7 @@ SYNTH.forEach((x) => {
   };
 });
 /* the names main's engine lacks that the boards read only where a name in SYNTH opened the way, and which one */
-const BEHIND = { textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf', missedFirst: 'missedOf', missedWords: 'missedOf' };
+const BEHIND = { textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf', missedFirst: 'missedOf', missedWords: 'missedOf', RECALL: 'recallWords' };
 const RESULT = { score: 5, of: 5, stars: 3 };
 const source = (f, rev) => (rev ? execFileSync('git', ['show', rev + ':project/' + f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }) : fs.readFileSync('project/' + f, 'utf8'));
 

@@ -117,7 +117,7 @@ r = render('Grade'); const gi = r.v.groups.flatMap((g) => g.items).find((it) => 
 r = render('Home'); r.v.options[['L1', 'L2', 'BI'].indexOf(TRACK)].pick(); r.v = r.c.renderVals(); r.v.next(E); log('track ' + TRACK);
 r = render('Ready'); r.v.next(E); log('ready');
 const total = C.sessions(GRADE).filter((s) => s.ready).length;
-let opened = 0, shines = 0;
+let opened = 0, shines = 0, recalls = 0;
 for (let k = 0; k < 200 && opened < total; k++) {
   if (app.state.screen !== 'Main') { problems.push('expected Main, got ' + app.state.screen); break; }
   r = render('Main');
@@ -133,7 +133,14 @@ for (let k = 0; k < 200 && opened < total; k++) {
   for (let g = 0; g < 4; g++) {
     if (app.state.screen !== 'Tonight') break;
     r = render('Tonight'); r.v.cta.go(E); log('  game');
-    const scr = app.state.screen;
+    let scr = app.state.screen;
+    /* a night after the first opens on the words from before (tpCourse.RECALL), which lead to its first game */
+    if (app.state.game === 'recall') {
+      recalls++;
+      r = playGame(scr); r.v.done(E); log('  the words from before');
+      scr = app.state.screen;
+      if (scr !== 'Meet' || Object.keys((app.state.done || {})[app.state.cur] || {}).length) problems.push('after the words from before: ' + scr + ', at ' + app.state.cur + ' with ' + JSON.stringify((app.state.done || {})[app.state.cur]));
+    }
     r = playGame(scr);
     (r.v.done || r.v.forward)(E); log('  finished ' + scr);
     if (app.state.screen === 'Main') break;
@@ -141,6 +148,8 @@ for (let k = 0; k < 200 && opened < total; k++) {
   if (app.state.walk) { r = render('Main'); app.act.walked(); }
 }
 const pg = C.progress(app.state, GRADE);
+const nights = C.sessions(GRADE).filter((s) => s.ready && s.kind === 'night').length;
+if (recalls !== nights - 1) problems.push('the words from before opened ' + recalls + ' of ' + nights + ' nights, not every one but the first');
 console.log(TRACK, GRADE, 'steps opened', opened, 'of', total, '| lit', pg.lit + '/' + pg.total, '| shines', pg.shines, '| Shine screens', shines, '| stars', C.stars(app.state), '| now on', app.state.screen);
 // a replay of a finished night: back to its games, no walk, nothing lost
 const doneNight = C.sessions(GRADE).find((s) => s.kind === 'night' && C.complete(app.state, s));

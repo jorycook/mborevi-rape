@@ -172,21 +172,22 @@ itakua: (c) => [[FAR, c.far, c.ink, 3], [treeTrunk(24, 186, 0.62), c.trunk, c.in
 'óga': (c) => [[FAR, c.far, c.ink, 3], [palmTrunk(116, 178, 0.62), c.trunk, c.ink, 2.6], [palmCrown(116, 178, 0.62), c.treeA, c.ink, 2.6], [NEAR, c.near, c.ink, 3], ['M-6 256C60 240 130 252 188 250C216 249 236 246 252 238H300C306 252 330 262 358 262V284C300 288 250 278 188 280C120 282 60 270 -6 286Z', c.path, c.ink, 3], [tufts([[40, 232, 0.7], [336, 226, 0.7]]), c.tuft, c.ink, 2.6]]
 };
 /* the tales, page by page: «race» is the ñandú and the tortoise («Ñandu ha karumbe»), «cave» the monkey and the jaguar.
-   In the race the cast is always the ñandú, then the tortoise, then her relatives; in the cave the jaguar, the monkey,
-   then the animals who come to see him: each keeps its place in the list, so each walks from page to page */
+   In the race the cast is always the finish (a flag on its hill: far off from the dare on, near on the last page), the
+   ñandú, the tortoise, then the other tortoises; in the cave the jaguar, the monkey, then the animals who come to see
+   him: each keeps its place in the list, so each walks from page to page */
 const OUT = -90;
-const race = (a, b, more) => [Object.assign({ pic: 'ñandu guasu', x: OUT, y: 258, w: 132 }, a), Object.assign({ pic: 'karumbe', x: OUT, y: 268, w: 84 }, b)].concat(more || []);
+const race = (a, b, more, goal) => [Object.assign({ pic: 'og̃uahẽ', x: 326, y: 180, w: 40, thing: true }, goal), Object.assign({ pic: 'ñandu guasu', x: OUT, y: 258, w: 132 }, a), Object.assign({ pic: 'karumbe', x: OUT, y: 268, w: 84 }, b)].concat(more || []);
 const cave = (a, b, c, d, e) => [Object.assign({ pic: 'jaguarete-hasy', x: 264, y: 268, w: 108 }, a), Object.assign({ pic: "ka'i-walk", x: OUT, y: 284, w: 114 }, b), Object.assign({ pic: 'tatu', x: OUT, y: 284, w: 70 }, c), Object.assign({ pic: 'kururu', x: OUT - 60, y: 286, w: 60 }, d), Object.assign({ pic: 'guasu-walk', x: OUT - 120, y: 284, w: 100 }, e)];
 const IN = [[150, 270, 0.9, 84], [124, 282, 0.9, 96], [178, 283, 0.9, 88], [98, 271, 0.9, 92], [206, 271, 0.9, 86]];
 const CORNERS = [[22, 298, 1.1], [332, 298, 1.15]];
 const SCENES = {
-'race:1': { at: 'ñu', when: 'pyhareve', cast: race({ x: 236, flip: true }, { x: 112, act: 'walk' }), grass: CORNERS },
-'race:2': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-run', x: 222, act: 'run' }, { x: 82 }), says: { x: 286, y: 84, sign: '!' , flip: true }, grass: CORNERS },
+'race:1': { at: 'ñu', when: 'pyhareve', cast: race({ x: 236, flip: true }, { x: 112, act: 'walk' }, [], { o: 0 }), grass: CORNERS },
+'race:2': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-run', x: 222, act: 'run' }, { x: 82 }, [], { o: 0 }), says: { x: 286, y: 84, sign: '!' , flip: true }, grass: CORNERS },
 'race:3': { at: 'ñu', when: 'pyhareve', cast: race({ x: 248, flip: true }, { x: 104, w: 96, act: 'nod' }), says: { x: 152, y: 152, sign: '!' }, grass: CORNERS },
 'race:4': { at: 'ñu', when: 'pyhareve', cast: race({ x: OUT, pic: 'ñandu guasu-run' }, { x: 52, y: 240, w: 66 }, [{ pic: 'karumbe', x: 136, y: 236, w: 66 }, { pic: 'karumbe', x: 222, y: 232, w: 66 }, { pic: 'karumbe', x: 306, y: 228, w: 66 }]), grass: [[30, 250, 0.8], [74, 250, 0.8], [114, 246, 0.8], [158, 246, 0.8], [200, 242, 0.8], [244, 242, 0.8], [284, 238, 0.8], [328, 238, 0.8]] },
 'race:5': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-run', x: 128, y: 262, w: 142, act: 'run' }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'karumbe', x: OUT, y: 232, w: 66 }, { pic: 'karumbe', x: 306, y: 228, w: 66 }]), says: { x: 214, y: 84, sign: '?' }, grass: [[284, 238, 0.8], [328, 238, 0.8]].concat(CORNERS) },
 'race:6': { at: 'ñu', when: 'pyhareve', cast: race({ x: 72, y: 260, w: 126 }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'karumbe', x: OUT, y: 232, w: 66 }, { pic: 'karumbe', x: 268, y: 258, w: 96, flip: true, act: 'nod' }]), says: { x: 246, y: 134, sign: '!', flip: true }, grass: [[232, 272, 0.95], [276, 276, 0.95], [318, 270, 1], [22, 298, 1.1]] },
-'race:7': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-tired', x: 58, y: 250, w: 104 }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'og̃uahẽ', x: 292, y: 250, w: 112, thing: true }, { pic: 'karumbe', x: 194, y: 268, w: 100, act: 'hop' }]) },
+'race:7': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-tired', x: 58, y: 250, w: 104 }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'karumbe', x: OUT, y: 232, w: 66 }, { pic: 'karumbe', x: 194, y: 268, w: 100, act: 'hop' }], { x: 292, y: 250, w: 112 }) },
 'cave:1': { at: 'itakua', when: 'pyhareve', cast: cave({ w: 118, act: 'nod' }), says: { x: 214, y: 118, sign: '…', flip: true } },
 'cave:2': { at: 'itakua', when: 'pyhareve', cast: cave({ pic: 'jaguarete-hasy~eye' }, {}, { x: 38, act: 'nod' }, { x: 98, act: 'hop' }, { x: 164, act: 'walk' }) },
 'cave:3': { at: 'itakua', when: "ka'aru", cast: cave({}, { x: 86, act: 'walk' }), prints: IN.slice(0, 1).concat(IN.slice(2, 3), IN.slice(4)) },

@@ -230,8 +230,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    without the thing («Eikytĩ kuatia»; read where it has no clip or the voice is off) and the thing to find among two
    others of the night. After a miss the task shows written too. Right: the whole task is said and written, the thing in
    its place with the ending that joins it (jetapápe) marked, and what it says in Spanish.
+   The recall («Nemandu'ápa?», ¿te acordás?) is a mode of this one too, and no game of the night: before its first
+   game, three words of nights played before (tpCourse.recallWords), each among pictures of its own unit. Mborevi'i
+   asks «Nemandu'ápa?» as it opens, then the first word comes. A child who reads reads one and hears the next, taking
+   turns. It gives no star (its end card shows a full moon), and leads to the night's first game; closed, to the list
+   of the night's games.
    On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1; or the step a
-   test or a screenshot asks for (tpCourse.sampleOf), such as the rhyme game or the use game. */
+   test or a screenshot asks for (tpCourse.sampleOf), such as the rhyme game, the use game or the recall. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -252,24 +257,31 @@ onBack() { const act = this.props.act; if (!act) return; const f = () => this.le
 offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
 componentDidUpdate() {
 const f = !!this.state.finished;
-if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+if (f && !this.wasFinished) { if (this.doneEl) this.doneEl.focus(); this.beep(this.noStar ? 'pair' : 'star'); window.tpCourse.say(this.endLine); }
 this.wasFinished = f;
 this.autoPlay();
 }
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
 beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
 /* A round to hear plays its word by itself a moment after it opens, in the app only (on its own the board stays
-   silent), unless the child was quicker: a tap on the speaker or on a picture. A round to read waits for the child. */
+   silent), unless the child was quicker: a tap on the speaker or on a picture. A round to read waits for the child.
+   The recall opens with Mborevi'i's question («Nemandu'ápa?»), and its first word comes once he has asked it. */
 autoPlay() {
+const C = window.tpCourse, S = window.tpSound;
 const id = this.roundId;
 if (!this.props.act || id === undefined || id === this.spoken) return;
 this.spoken = id;
 this.help(id);
-if (!id || !this.roundHeard || !this.listenNow) return;
-const listen = this.listenNow;
-this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
+const asks = !!id && id === this.asksIn, heard = this.roundHeard, listen = this.listenNow;
+if (!id || !listen || !(heard || asks)) return;
+const still = () => {
 const st = this.state;
-if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.right && !st.wrong.length && !st.finished) listen();
+return this.spoken === id && this.roundId === id && this.heardIn !== id && !st.right && !st.wrong.length && !st.finished;
+};
+const word = () => { if (heard && still()) listen(); };
+this.timers.push(setTimeout(() => C.shown(this, () => {
+if (!asks || !still() || !C.say(C.RECALL.gn)) { word(); return; }
+this.timers.push(setTimeout(word, (S && S.ms ? S.ms('u:' + C.fold(C.RECALL.gn)) : 0) + 350));
 }), 450));
 }
 /* A child who touches nothing for a while (tpCourse.idle) hears the round again and its speaker bounces; the second
@@ -489,6 +501,13 @@ const C = window.tpCourse;
 const salt = this.salt || '';
 const key = (s ? s.id : '') + '|' + mode + '|' + oral + '|' + salt;
 if (this.wordsKey === key) return this.wordsList;
+/* the recall's: picked once, as it opens, from what the child had played and missed until then (the record changes
+   with every answer; the rounds do not) */
+if (mode === 'recall') {
+this.wordsKey = key;
+this.wordsList = C.recallWords(this.view(), s);
+return this.wordsList;
+}
 /* the use game's rounds: the things of the night that have a use (by ear, those whose task can be heard) */
 if (mode === 'use') {
 this.wordsKey = key;
@@ -533,9 +552,10 @@ const st = this.state;
 /* the rhyme game (an older engine, which a phone's copy of the site can run beside this board, has none: the pick game
    then, as this board always played) */
 if (app.game === 'rhyme' && C.rhymeRounds) return this.rhymeVals(app, s);
-const mode = app.game === 'read' ? 'read' : app.game === 'place' ? 'place' : app.game === 'use' && C.usesOf ? 'use' : 'pick';
-const place = mode === 'place', use = mode === 'use';
-const G = C.GAMES[mode];
+const mode = app.game === 'read' ? 'read' : app.game === 'place' ? 'place' : app.game === 'use' && C.usesOf ? 'use'
+: app.game === 'recall' && C.recallWords ? 'recall' : 'pick';
+const place = mode === 'place', use = mode === 'use', recall = mode === 'recall';
+const G = recall ? C.RECALL : C.GAMES[mode];
 const salt = this.salt || '';
 const words = this.wordsOf(s, mode, C.isOral(s, app.track || 'L2'));
 const n = words.length;
@@ -543,19 +563,26 @@ const r = Math.min(st.r, Math.max(0, n - 1));
 const target = words[r] || C.word({ gn: '', es: '', pic: '' });
 const finished = st.finished || n === 0;
 const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
-this.endLine = again ? C.VOICE.good : C.VOICE.star;
+/* the recall gives no star */
+this.noStar = recall;
+this.endLine = again || recall ? C.VOICE.good : C.VOICE.star;
 /* the use game: the task heard (key), and said whole once the thing is found (whole) */
 const task = use ? target.use || { gn: '', es: '', full: '', fullEs: '' } : null;
 const key = 'w:' + C.fold(task ? task.gn : target.gn);
 const whole = task ? 'w:' + C.fold(task.full) : '';
-/* read: the game to read, or (for a child who reads) a word or a task that has no voice yet */
-const read = mode === 'read' || !(task ? C.voicedKey(key) : C.voiced(target));
-/* the pictures: the target among two others, or in the place game its scene among the same things placed otherwise */
+/* read: the game to read, or (for a child who reads) a word or a task that has no voice yet; in the recall a child who
+   reads reads one word and hears the next, taking turns */
+const read = mode === 'read' || (recall && r % 2 === 0 && !C.isOral(s, app.track || 'L2')) || !(task ? C.voicedKey(key) : C.voiced(target));
+/* the pictures: the target among two others (a word come back, among those of its own unit), or in the place game its
+   scene among the same things placed otherwise */
 const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
-: C.shuffle([target].concat(C.distractors(target, s.grade, s.unit, 2, s.id + r + salt, s.night, { contrast: true })), s.id + 'o' + r + salt);
+: C.shuffle([target].concat(C.distractors(target, s.grade, recall ? target.unitN : s.unit, 2, s.id + (recall ? 'recall' : '') + r + salt,
+recall ? target.nightN : s.night, { contrast: true })), s.id + 'o' + r + salt);
 /* two pictures (near or far) are drawn bigger, side by side */
 const two = opts.length === 2;
 const id = finished ? '' : s.id + ':' + r;
+/* the recall's first round opens with his question (autoPlay) */
+this.asksIn = recall && !r ? id : '';
 /* (with the voice off the word shows written until the round is answered) */
 const listen = () => { this.heardIn = id; C.listen(this, key, true); };
 /* after a miss the word comes back; a word to read only when it has a voice (it is written on the card already) */
@@ -646,8 +673,8 @@ const bar = (ms) => (wave ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
 /* the dot that has just filled */
 const filled = finished ? n - 1 : r - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
-   whose last answer is in while its end card is still to come) */
-this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish(mode); else act.go('Tonight'); };
+   whose last answer is in while its end card is still to come; the recall has none to keep) */
+this.leave = () => { if (!recall && (finished || (st.right && r + 1 >= n))) act.finish(mode); else act.go('Tonight'); };
 return {
 field: C.starfield('pick', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
@@ -681,11 +708,12 @@ bubble: { on: st.said && !st.voiced && !finished && !st.right, text: task ? task
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
 scoreSize: '14px',
-fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.'
+fresh: !again && !recall,
+announce: finished && n ? 'Iporãite! ' + (again || recall ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.'
 : C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n, more: !read ? '' : task ? task.gn : target.gn }) : say.es,
 doneRef: this.doneRef,
-bigStar: C.puffyD(32, 33.5, 28),
+/* the end card's star, or the recall's full moon, with the same face */
+bigStar: recall ? 'M32 7.5a25.5 25.5 0 1 0 .01 0z' : C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
 done: (e) => { if (act) { e.preventDefault(); act.finish(mode); } }
 };

@@ -383,7 +383,9 @@ break;
 }
 const review = [];
 const want = Math.min(C.REVIEW(unitN), ROUNDS);
-first(C.shuffle(want ? C.reviewWords(state, g, unitN, oral) : [], seed + 'r')).forEach((w) => {
+/* (those asked longest ago first, where the engine keeps that) */
+const old = C.shuffle(want ? C.reviewWords(state, g, unitN, oral) : [], seed + 'r');
+first(C.longAgo ? C.longAgo(old, state, g) : old).forEach((w) => {
 const p = 'p:' + w.picKey, t = 't:' + C.fold(w.gn);
 if (review.length >= want || seen[p] || seen[t] || wish(w)) return;
 seen[p] = 1; seen[t] = 1;
