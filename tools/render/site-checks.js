@@ -2890,11 +2890,12 @@ function visits(site) {
 
   // 62. two children on one phone (a small one, 360×640): with one there is no chip and no board; the second is added
   //     from «Para grandes» by the animals, the first child's asked for first, with Back at each step; each plays a
-  //     path of their own, changed from the chip on it; the page opens on who plays, after a reload and without a
-  //     connection too, and Back leaves there and on the path; «Quitar» and «Empezar de cero» ask once more, no answer
-  //     lies where the finger was, and the second tap of a double tap answers nothing; the first child taken away, the
-  //     other is whole and the only one, also in a second page left open on the child who is gone. On a phone with no
-  //     room for a second child, adding says so, and can be tried again
+  //     path of their own, changed from the chip on it, which opens on who plays, asked aloud; the page opens there
+  //     too, after a reload and without a connection too, and Back leaves there and on the path; «Quitar» and
+  //     «Empezar de cero» ask once more, no answer lies where the finger was, and the second tap of a double tap
+  //     answers nothing; the first child taken away, the other is whole and the only one, also in a second page left
+  //     open on the child who is gone. On a phone with no room for a second child, adding says so, and can be tried
+  //     again
   if (want(62)) {
     const site = await pagesLike();
     const { START, copied, offline } = visits(site);
@@ -2911,6 +2912,9 @@ function visits(site) {
       const h1 = (q) => q.evaluate(() => [...document.querySelectorAll('#frame h1')].map((x) => x.textContent).join(' + '));
       const chip = (q) => q.evaluate(() => { const c = document.querySelector('#frame button[aria-label^="Juega "]'); return c ? c.getAttribute('aria-label') : 'no chip'; });
       const who = (q) => q.evaluate(() => [...document.querySelectorAll('#frame button')].map((x) => x.getAttribute('aria-label')).join(' | '));
+      /* whether the board's question sounds (it does within three seconds of what sets it off), and how many looks it
+         took */
+      const asked = async (q, looks) => { for (let i = 1; i <= (looks || 12); i++) { if (await q.evaluate(() => !!window.tpSound && window.tpSound.at() >= 0)) return i; await q.waitForTimeout(250); } return 0; };
       /* what a finger is given to touch, in the drawing's own size */
       const least = (q) => q.evaluate(() => { const k = document.getElementById('frame').getBoundingClientRect().width / document.getElementById('frame').offsetWidth || 1; return Math.floor(Math.min(...[...document.querySelectorAll('#frame button, #frame a[href]')].map((x) => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height) / k; })) + 0.01); });
       const PATH = /NOCHE \d DE 3|EL CAMINO|JUGAR OTRA VEZ/;
@@ -2946,15 +2950,21 @@ function visits(site) {
         [ready, t1.slice(0, 30), c1, keptGames(mine).length + ' night begun', await keys()].join(' | '));
 
       await tap(p, 'button', /^Juega el pájaro/);
-      const b1 = [await h1(p), await who(p), await least(p)];
+      const b1 = [await h1(p), await who(p), await least(p)], aloud1 = await asked(p);
       await tap(p, 'button', /^El perro: 1\.º grado/);
+      const hushed = await p.evaluate(() => window.tpSound.at() < 0 || window.tpSound.over() >= 0);
       const t2 = await frameText(p), c2 = await chip(p);
       await back(p); const left = p.url();
       check('the chip on the path leads to who plays, a card for each with their grade and stars; a tap opens that child\'s path; Back leaves there',
-        b1[0] === 'Mávapa oñembosaráita?' && /^El perro: 1\.º grado, \d+ estrellas \| El pájaro: Preescolar, 1 estrella$/.test(b1[1]) && b1[2] >= 64 && /^1\.º grado/.test(t2) && /^Juega el perro/.test(c2) && left === 'about:blank',
+        b1[0] === 'Mávapa oñembosaráita?' && /^Mborevi'i pregunta: escuchar la pregunta \| El perro: 1\.º grado, \d+ estrellas \| El pájaro: Preescolar, 1 estrella$/.test(b1[1]) && b1[2] >= 64 && /^1\.º grado/.test(t2) && /^Juega el perro/.test(c2) && left === 'about:blank',
         [...b1, t2.slice(0, 30), c2, left].join(' | '));
 
       const t3 = await goTo(p, /Mávapa oñembosaráita/);
+      const alone = await asked(p, 4);
+      await tap(p, 'button', /^Mborevi'i pregunta/); const aloud2 = await asked(p);
+      check('Mborevi\'i asks who plays aloud as the board opens from the path, and is quiet once a child is chosen; where the page opens on it he waits to be tapped',
+        aloud1 > 0 && hushed && alone === 0 && aloud2 > 0, JSON.stringify({ fromThePath: aloud1, hushed, asThePageOpens: alone, tapped: aloud2 }));
+      await goTo(p, /Mávapa oñembosaráita/);
       await back(p); const left2 = p.url();
       await offline(ctx, true);
       const t4 = await goTo(p, /Mávapa oñembosaráita/);
@@ -3117,6 +3127,9 @@ function visits(site) {
     const { visit, offline, copied } = visits(site);
     const text = (p) => p.evaluate(() => document.getElementById('frame').innerText.replace(/\s+/g, ' ').slice(0, 400)).catch((e) => 'no page: ' + e.message.split('\n')[0]);
     const NEW = /\/project\/(Map|Make|Scene)\.dc\.html/;
+    /* the path on the unit's second night, by its title: offline the card's first line says that this grade's voice is
+       not on the phone yet, in the place of «NOCHE 2 DE 3» */
+    const PATH = /^3\.º grado .*UNIDAD 2 DE 6 .*Ka'i ha jaguarete/;
     try {
       const ctx = await b.newContext(phone);
       const first = await visit(ctx);
@@ -3132,12 +3145,12 @@ function visits(site) {
       const v = await visit(ctx), p = v.p, t0 = await text(p);
       const tap = async (name) => { await p.getByRole('link', { name }).or(p.getByRole('button', { name })).first().click({ timeout: 6000 }).catch(() => {}); await p.waitForTimeout(1500); return text(p); };
       const on = () => p.evaluate(() => { const a = document.activeElement; return a ? a.tagName + ' ' + a.textContent.trim().slice(0, 48) : ''; });
-      check('with no copy of three boards that a deploy added, the app opens without a connection', gone === 3 && /NOCHE 2 DE 3/.test(t0), `${gone} copies taken away: ${t0.slice(0, 160)}`);
+      check('with no copy of three boards that a deploy added, the app opens without a connection', gone === 3 && PATH.test(t0), `${gone} copies taken away: ${t0.slice(0, 160)}`);
       await tap(/¡Vamos!/);
       const t1 = await tap(/Mávapa, moõpa/), f1 = await on();
       check('…the game that needs one says that it has not come to this phone, and the focus is on that title', /Esta pantalla todavía no llegó a este teléfono/.test(t1) && /^H1 Esta pantalla/.test(f1), `${t1.slice(0, 90)} | focus: ${f1}`);
       const t2 = await tap(/Probar de nuevo/), t3 = await tap(/^Volver$/);
-      check('…«Probar de nuevo» without a connection changes nothing, «Volver» leads to the path', /Esta pantalla todavía no llegó/.test(t2) && /NOCHE 2 DE 3/.test(t3), `${t2.slice(0, 50)} → ${t3.slice(0, 60)}`);
+      check('…«Probar de nuevo» without a connection changes nothing, «Volver» leads to the path', /Esta pantalla todavía no llegó/.test(t2) && PATH.test(t3), `${t2.slice(0, 50)} → ${t3.slice(0, 60)}`);
       await tap(/¡Vamos!/);
       const t4 = await tap(/^Mombe'u/);
       check('…the tale is told without its pictures', /Ñaimo'ãvo|Página|Ka'i|jaguarete/i.test(t4) && !/no salió bien|todavía no llegó/.test(t4), t4.slice(0, 90));
@@ -3160,7 +3173,7 @@ function visits(site) {
       const here = () => w.p.evaluate(async () => { const k = (await caches.keys())[0]; return !!(k && (await (await caches.open(k)).keys()).some((r) => /\/Map\.dc\.html/.test(r.url))); });
       let came = false;
       for (let i = 0; i < 60 && !came; i++) { await w.p.waitForTimeout(500); came = await here(); }
-      check('with a line, a board that drops twice does not keep a phone that has the rest from opening the app, and is asked for again', /NOCHE 2 DE 3/.test(t6) && came, `${t6.slice(0, 160)} | came later: ${came}`);
+      check('with a line, a board that drops twice does not keep a phone that has the rest from opening the app, and is asked for again', PATH.test(t6) && came, `${t6.slice(0, 160)} | came later: ${came}`);
       await ctx.close();
     } finally { await site.close(); }
   }

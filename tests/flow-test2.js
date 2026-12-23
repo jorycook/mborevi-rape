@@ -265,9 +265,9 @@ play('BI', 'g2', 'g2u06c', null);
 
 /* The big buttons of the path and the sky never send a child round in a circle, and a child's own grade with nights to
    play stays in sight (README «The child's own grade»), as the boards draw them (Main's card, the sky's first pick):
-   - 2.º grado played through, 3.º grado with nights to play (its unit 1): the path opens the sky, which picks 3.º
-     grado; with 3.º grado's written nights played too, 1.º grado not played: the path's big button goes to 1.º grado
-     («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º grado.»), and the sky picks 1.º grado;
+   - 2.º grado played through, 3.º grado with nights to play (its first two units): the path opens the sky, which
+     picks 3.º grado; with 3.º grado's written nights played too, 1.º grado not played: the path's big button goes to
+     1.º grado («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º grado.»), and the sky picks 1.º grado;
    - 3.º grado's written nights played while the rest of it is being written («Noches en preparación»): its big button
      goes to a grade with nights to play, else to its own to play again;
    - every written night played: the path's big button opens the sky on a sheet of units («Jaha!» · «Jugar otra vez»),
