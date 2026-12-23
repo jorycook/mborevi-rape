@@ -70,7 +70,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    Preescolar is oral on every track, with the same games, so its families do not see this screen until a later grade
    is picked, on the sky, on the path or from the grown-ups' screen: that grade waits for the choice (app.wants), and
    the back button goes back to where it was picked. Opened from the grown-ups' screen to change the language, it goes
-   back there, and so does «Jaha!»; there, in Preescolar, the chips are 1.º grado's. In the app nothing is picked the
+   back there, and so does «Jaha!»; there, in Preescolar, the chips are 1.º grado's. On a phone that several children
+   share, it says that the answer is for the path of each of them. In the app nothing is picked the
    first time. On its own the artboard has «Más castellano» picked, the most common case in towns, and 1.º grado. */
 const ORDER = ['L1', 'L2', 'BI'];
 const NOTE = {
@@ -116,16 +117,18 @@ return { gn: C.SKILLS[s].gn, es: C.SKILLS[s].es, bg: lit ? (on ? '#FFF7EC' : '#F
 pick: () => this.setState({ pick: k })
 };
 });
+/* on a phone that several children share, the answer is all of theirs */
+const every = app && app.players && app.players.list.length > 1 ? ' Vale para todos los caminos de este aparato.' : '';
 /* the way back, the same as the phone's own Back (an older engine asks from the start, in Preescolar too) */
 const up = (app && C.up(app)) || 'Grade';
 return {
 /* no star on the title and the lines under it: a dot by a letter would read as one more mark */
-field: C.starfield('home', 390, 40, 760, 46, [[16, 46, 374, 192]]),
-intro: now === 'pre'
+field: C.starfield('home', 390, 40, 760, 46, [[16, 46, 374, every ? 222 : 192]]),
+intro: (now === 'pre'
 ? 'Preescolar se juega igual en todas las casas. Desde 1.º grado, el camino cambia según lo que más se habla.'
 : up === 'Grownups'
 ? 'El camino cambia según lo que más se habla. Lo jugado queda guardado.'
-: 'Que elija un grande: el camino cambia según lo que más se habla. Después se puede cambiar.',
+: 'Que elija un grande: el camino cambia según lo que más se habla. Después se puede cambiar.') + every,
 options,
 back: { href: up + '.dc.html', aria: BACK[up] || 'Volver', go: (e) => { if (act) { e.preventDefault(); act.go(up); } } },
 nextOff: pick ? 'false' : 'true',

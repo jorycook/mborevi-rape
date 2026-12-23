@@ -3,13 +3,17 @@
 // Then the site in two phone windows smaller than the drawing (360×560: a 360×640 Android phone with Chrome's bars;
 // 390×664: an iPhone in Safari), where the whole screen is drawn smaller: for each screen, the scale, its smallest text
 // (in the drawing's px and on the screen) and the controls whose tap area is under 64 px of the drawing. At its end,
-// with several children on the phone: the animals asked for as one is added, six cards on the board that asks who
-// plays, the path with its chip, and the grown-ups' screen with a row for each and «Quitar» asking once more; each of
-// them again with its text 1.3 times larger, as a phone's own setting for it may have it.
+// the path on a unit a grown-up opened (two buttons on its card) and on a grade whose voice file failed, on a night
+// whose title takes two lines; then, with several children on the phone, the animals asked for as one is added, the
+// grade asked for the new one, six cards on the board that asks who plays, the path with its chip, the grade, the
+// language of home and the words with whose they are, and the grown-ups' screen with a row for each and «Quitar» asking
+// once more; each of these again with its text 1.3 times larger, as a phone's own setting for it may have it.
 // On every board on its own and every screen visited, three more checks: no star of the sky on a line of text (a dot by
 // a letter reads as one more mark; the path and the sky of grades, whose Milky Way carries its dust under their labels
 // by design, are left out), no line Mborevi'i says covered by something drawn over it (his bubble), and nothing drawn
-// past the sides of the card it stands in (a sentence too long for its row of boxes).
+// past the sides of the card it stands in (a sentence too long for its row of boxes). On the screens in those two
+// windows two more: no line of the title on Mborevi'i or on the animal beside it, and nothing of tonight's star under
+// the path's card.
 // Then 2.º grado's unit 6 (its poem, tongue twister and song), screen by screen as a child gets through them, in those
 // two windows and in one of the drawing's own size, with the voice on and off (each screen kept in render/overflow/);
 // besides the checks above, there: anything the screen clips, text under 12 px, a line of syllable chips on more than
@@ -72,7 +76,8 @@
 // once it is over. Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a
 // line, a line covered, something past its card, a word broken, and on the three units' screens text under 12 px or a
 // line on more rows than it may take (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the
-// path's header on Mborevi'i, a star or a control, a word card's word not drawn, past its card, under 12 px, faint, low
+// path's header on Mborevi'i, a star or a control, a title on who stands by it, tonight's star under the card, a word
+// card's word not drawn, past its card, under 12 px, faint, low
 // in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not
 // one for each of its words, an animation it cannot hold, or its pixel reader reading its fixture cards wrong.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
@@ -120,14 +125,27 @@ const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Ready+unkept', 'Main', 'M
 /* the catch game, where Mborevi'i's bubble stands over the line: on a night to read (the word written in it from the
    start), and by ear with the voice off (the word written in it, for a grown-up to say) */
 const GAMES = { Order: ['g1u08n3', 'order'], Meet: ['g1u06n1', 'meet'], Letters: ['g1u02n1', 'letters'], Build: ['g1u05n2', 'build'], Say: ['g1u06n3', 'say'], Story: ['g1u08n3', 'story'], Catch: ['g2u03n2', 'catch'], 'Catch+off': ['preu01n2', 'catch'] };
-/* …then with several children on the phone (tpCourse.PLAYERS): what each screen is called here, and the taps that lead
-   to it from the one before, as the app's own handlers (a) take them */
+/* …then the path in two more states of its card: what each is called here, the steps that lead to it, as the app's own
+   handlers (a) take them, and what its card says there. A unit a grown-up opened has two buttons on it; on a grade
+   whose voice file failed (C.lost) a line more, looked at on a unit's first night, whose star is the closest to the
+   card, one with a title on two lines */
+const PATHS = [
+  ['Main+opened', ["a.act.go('Grownups')", 'a.act.openUnit(5)'], /Volver al\s+camino/],
+  ['Main+silent', [`const C = window.tpCourse, st = C.sample('pre', 'L2', C.sessions('pre').findIndex((s) => s.unit === 5)); C.__lost = C.lost; C.lost = () => true;
+    a.act.save({ grade: 'pre', home: 'pre', done: st.done, checks: st.checks, view: null, viewFrom: null, walk: null, cur: null, game: null, screen: 'Main' })`], /Falta la voz de Preescolar/]
+];
+/* …and with several children on the phone (tpCourse.PLAYERS): each screen, the steps to it from the one before, and
+   how many children the phone has by then */
 const FAMILY = [
-  ['Players+whose', ["a.act.go('Grownups')", 'a.act.add()']],
-  ['Players+new', ["a.act.pick('jagua', true)"]],
-  ['Players', ["a.act.pick('mbarakaja', false)", "a.act.startGrade('g2')", ...['guyra', 'kururu', 'panambi', 'vaka'].flatMap((pic) => ["a.act.go('Grownups')", 'a.act.add()', `a.act.pick('${pic}', false)`]), "a.act.go('Players')"]],
-  ['Main+chip', ["a.act.play('jagua')"]],
-  ['Grownups+six', ["a.act.go('Grownups')", "document.querySelector('#frame button[aria-label^=\"Quitar el camino del gato\"]').click()"]]
+  ['Players+whose', ["a.act.go('Grownups')", 'a.act.add()'], 0],
+  ['Players+new', ["a.act.pick('jagua', true)"], 0],
+  ['Grade+new', ["a.act.pick('mbarakaja', false)"], 2],
+  ['Players', ["a.act.startGrade('g2')", ...['guyra', 'kururu', 'panambi', 'vaka'].flatMap((pic) => ["a.act.go('Grownups')", 'a.act.add()', `a.act.pick('${pic}', false)`]), "a.act.go('Players')"], 6],
+  ['Main+chip', ["a.act.play('jagua')"], 6],
+  ['Grade+six', ["a.act.go('Grownups')", "a.act.go('Grade')"], 6],
+  ['Home+six', ['a.act.back()', "a.act.go('Home')"], 6],
+  ['Words+six', ['a.act.back()', "a.act.go('Words')"], 6],
+  ['Grownups+six', ['a.act.back()', "document.querySelector('#frame button[aria-label^=\"Quitar el camino del gato\"]').click()"], 6]
 ];
 /* all the text of the screen n times larger (each size read first, then set); 1: as it was */
 const LARGER = (n) => `(() => {
@@ -214,6 +232,32 @@ const COVERED = `(() => { ${alpha}
     }
   });
   return [...out];
+})()`;
+/* the lines of the screen's title on who stands by it: what is drawn of Mborevi'i (the box of his shapes), or the
+   framed animal of the child whose screen it is. Larger letters make the title longer, and neither of them moves (on
+   the path, whose title is measured to fit, --heads looks at more) */
+const TITLED = `(() => { ${alpha}
+  const { fr, rb, s } = frame();
+  const h1 = fr.querySelector('h1'), hits = []; if (!h1) return ['no title'];
+  const box = (q) => ({ x0: (q.left - rb.left) / s, y0: (q.top - rb.top) / s, x1: (q.right - rb.left) / s, y1: (q.bottom - rb.top) / s });
+  const things = [...fr.querySelectorAll('svg[role=img][aria-label^="Mborevi"], button[aria-label^="Mborevi"] svg')].map((v) => [...v.querySelectorAll('path, ellipse, circle')]
+    .filter((e) => { if (e.closest('defs, clipPath')) return false; for (let a = e; a && a !== v; a = a.parentElement) if (+getComputedStyle(a).opacity === 0) return false; return true; })
+    .map((e) => box(e.getBoundingClientRect())).filter((q) => q.x1 > q.x0 && q.y1 > q.y0)
+    .reduce((m, q) => (m ? { x0: Math.min(m.x0, q.x0), y0: Math.min(m.y0, q.y0), x1: Math.max(m.x1, q.x1), y1: Math.max(m.y1, q.y1), t: m.t } : Object.assign(q, { t: 'Mborevi\\'i' })), null))
+    .concat([...fr.querySelectorAll('div[role=img][aria-label]')].map((e) => Object.assign(box(e.getBoundingClientRect()), { t: e.getAttribute('aria-label') }))).filter((q) => q && q.x1 > q.x0);
+  const w = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const t = n.textContent.trim(); if (!t) continue; lines(n, fr, rb, s).forEach((L) => things.forEach((T) => {
+    const ox = Math.min(L.x1, T.x1) - Math.max(L.x0, T.x0), oy = Math.min(L.y1, T.y1) - Math.max(L.y0, T.y0);
+    if (ox > 0.5 && oy > 0.5) hits.push('«' + t.slice(0, 28) + '» on «' + T.t + '» (' + Math.round(ox) + '×' + Math.round(oy) + ')'); })); }
+  return hits;
+})()`;
+/* how much of tonight's star the path's card covers (the star's own shape, in % of its height) */
+const UNDER = `(() => {
+  const star = [...document.querySelectorAll('#frame a')].find((e) => /es la de hoy/.test(e.getAttribute('aria-label') || ''));
+  const card = [...document.querySelectorAll('#frame div')].find((d) => d.style.bottom === '34px' && d.style.position === 'absolute');
+  if (!star || !card) return [];
+  const q = star.querySelector('svg > path').getBoundingClientRect(), over = Math.round((q.bottom - card.getBoundingClientRect().top) / q.height * 100);
+  return over > 0 ? [Math.min(100, over) + ' % of it'] : [];
 })()`;
 /* what is drawn past the sides of the card it stands in (a box with round corners and a border, 200 px of the drawing
    wide or more): a line of text, or a box with a border of its own, by more than a pixel. A sentence too long for its
@@ -777,19 +821,20 @@ async function ends(b) {
     await ctx.close();
   }
 }
-/* The path's header: the unit's place in its grade and the grade's figure, the unit's title (its Guarani, where it has
-   one) and its Spanish, for each unit of every grade, those still being written too, in the windows of the unit 6 pass
-   (U6SIZES). Each unit is shown as one reopened to play again, with every unit up to it lit: Mborevi'i then waits by
-   its big star, as on its big star's night and on a grade finished, where he stands closest to the header; the voice is
-   off, so that the «Voz apagada» chip is there too. A line of the header (as the browser lays it out: its text's boxes)
-   may not reach what is drawn of him (the box of his shapes, raised by the 4 px of his bob or by his hop, whichever is
-   more: HOP, the most Main's tp-hop keyframes raise the box his pose moves, in % of its height, as he hops when tapped
-   or when he lands on the star), a star of the path (its 64 px tap area) or any other control (his own tap area, the
-   box his drawing sits in, is left to the box of his shapes). The title is on one line, at 18 px or more (a long one is
-   drawn smaller to fit its line, never on two). And the small stars a lit big star keeps are whole, on the units that
-   can be played: the unit's own and those of the star that begins the path (the last unit's), which has the night's
-   card right under it; there with the card of the unit's first night too, taller than the one of a unit reopened. None
-   is under the card, on him, on another star, on a line of the header or past the side. Only the units that do not are
+/* The path's header: the unit's place in its grade and the grade's figure, the unit's title (its Guarani, its Spanish
+   under it; its Spanish alone where it has none in Guarani yet), for each unit of every grade, those still being
+   written too, in the windows of the unit 6 pass (U6SIZES). Each unit is shown as one reopened to play again, with
+   every unit up to it lit: Mborevi'i then waits by its big star, as on its big star's night and on a grade finished,
+   where he stands closest to the header; the voice is off, so that the «Voz apagada» chip is there too. A line of the
+   header (as the browser lays it out: its text's boxes) may not reach what is drawn of him (the box of his shapes,
+   raised by the 4 px of his bob or by his hop, whichever is more: HOP, the most Main's tp-hop keyframes raise the box
+   his pose moves, in % of its height, as he hops when tapped or when he lands on the star), a star of the path (its
+   64 px tap area) or any other control (his own tap area, the box his drawing sits in, is left to the box of his
+   shapes). A title in Guarani is on one line, at 18 px or more (a long one is drawn smaller to fit its line, never on
+   two); one in Spanish may take two. And the small stars a lit big star keeps are whole, on the units that can be
+   played: the unit's own and those of the star that begins the path (the last unit's), which has the night's card
+   right under it; there with the card of the unit's first night too, taller than the one of a unit reopened. None is
+   under the card, on him, on another star, on a line of the header or past the side. Only the units that do not are
    listed; HEADS_ALL=1 lists every one. */
 const HOP = Math.max(0, ...[...fs.readFileSync(S + '/project/Main.dc.html', 'utf8').matchAll(/@keyframes tp-hop[\w-]*\{((?:[^{}]*\{[^{}]*\})*)\}/g)]
   .flatMap((m) => [...m[1].matchAll(/translateY\((-?[\d.]+)%\)/g)].map((t) => -parseFloat(t[1]))));
@@ -836,7 +881,8 @@ const HEAD = `(() => {
   });
   const h1 = head.querySelector('h1');
   /* the title: its line boxes (its text's boxes by their tops) and its size */
-  if (h1) {
+  if (!h1 || !h1.textContent.trim()) hits.push('no title');
+  if (h1 && h1.lang === 'gn') {
     const rg = document.createRange(); rg.selectNodeContents(h1);
     const rows = new Set([...rg.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top / s)));
     const px = parseFloat(getComputedStyle(h1).fontSize), t = h1.textContent.trim().slice(0, 26);
@@ -1013,7 +1059,7 @@ async function heads(b) {
       problems += broken.length;
       if (broken.length) console.log(`${w}x${h} ${(g + ' unit ' + n).padEnd(11)} the path: words broken: ${broken.join(', ')}`);
     }
-    console.log(`${w}x${h} the path's header with ${units.length} units (Mborevi'i's hop ${HOP} % of his box): ` + (bad ? bad + ' reach Mborevi\'i, a star or a control, or draw the title on two lines or under 18 px, or a big star\'s small stars covered' + (rings ? ', or draw its ring under him' : '') : 'none reaches Mborevi\'i, a star or a control; every title on one line, at 18 px or more; every lit big star\'s small stars whole'));
+    console.log(`${w}x${h} the path's header with ${units.length} units (Mborevi'i's hop ${HOP} % of his box): ` + (bad ? bad + ' reach Mborevi\'i, a star or a control, or draw the title on two lines or under 18 px, or a big star\'s small stars covered' + (rings ? ', or draw its ring under him' : '') : 'none reaches Mborevi\'i, a star or a control; every title in Guarani on one line, at 18 px or more; every lit big star\'s small stars whole'));
     if (rings) console.log(`${w}x${h} the title's ring meets Mborevi'i's box in ${rings.met.length} units (${rings.met.join(', ') || 'none'}) and crosses his drawing in ${rings.crossed.length}: ` + (rings.crossed.length ? 'checked there' : 'nothing to look at'));
     if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
     await ctx.close();
@@ -1794,9 +1840,21 @@ let problems = 0;
         const covered = await atRest(p, COVERED);
         const spilt = await atRest(p, SPILLS);
         const broken = await atRest(p, WORDS);
-        problems += m.small.length + stars.length + covered.length + spilt.length + broken.length;
+        const titled = await atRest(p, TITLED);
+        const under = await atRest(p, UNDER);
+        problems += m.small.length + stars.length + covered.length + spilt.length + broken.length + titled.length + under.length;
         console.log(`${w}x${h} ${screen.padEnd(9)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
-          (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
+          (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : '') +
+          (titled.length ? ' | its title: ' + titled.join(', ') : '') + (under.length ? ' | tonight\'s star under the card: ' + under.join(', ') : ''));
+      };
+      /* what leads to a screen (two taps within a moment are one: act's own guard), then the screen with its text as it
+         is and larger */
+      const visit = async (screen, taps) => {
+        for (const tap of taps) { await p.evaluate(`(() => { const a = ${APP}; ${tap}; })()`); await p.waitForTimeout(600); }
+        await measured(screen);
+        await p.evaluate(LARGER(1.3)); await p.waitForTimeout(150);
+        await measured(screen + ', 1.3 times larger');
+        await p.evaluate(LARGER(1));
       };
       for (const screen of SCREENS) {
         /* the voice off for the screen that asks for it, on again after it; and nothing kept, the same way */
@@ -1811,16 +1869,21 @@ let problems = 0;
         await measured(screen);
         if (off) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.save({ voice: true }); })()`);
       }
-      for (const [screen, taps] of FAMILY) {
-        /* (two taps within a moment are one: act's own guard) */
-        for (const tap of taps) { await p.evaluate(`(() => { const a = ${APP}; ${tap}; })()`); await p.waitForTimeout(600); }
-        await measured(screen);
+      /* the child as they were before the two paths, for what follows (the unit opened is put away first: it is kept)
+         */
+      const back = `const C = window.tpCourse, st = C.sample('g1', 'L2', 5); if (C.__lost) { C.lost = C.__lost; delete C.__lost; }
+        a.act.save({ grade: 'g1', home: 'g1', done: st.done, checks: st.checks, view: null, viewFrom: null, walk: null, cur: null, game: null, screen: 'Main' })`;
+      for (const [screen, taps, says] of PATHS) {
+        await visit(screen, taps);
+        const card = await p.evaluate(() => document.getElementById('frame').innerText);
+        if (!says.test(card)) { problems++; console.log(`${w}x${h} ${screen}: not reached`); }
+        for (const step of ['a.act.view(null)', back]) { await p.evaluate(`(() => { const a = ${APP}; ${step}; })()`); await p.waitForTimeout(600); }
+      }
+      for (const [screen, taps, many] of FAMILY) {
+        await visit(screen, taps);
         const at = await p.evaluate(`(() => { const s = ${APP}.state; return s.screen + (s.adding ? '+' + (s.adding.first ? 'new' : 'whose') : ''); })()`);
         const kids = await p.evaluate(() => window.tpCourse.PLAYERS ? JSON.parse(localStorage.getItem('mborevi-rape-players') || '{"list":[]}').list.length : 0);
-        if (at !== (/^Players\+/.test(screen) ? screen : screen.split('+')[0]) || kids !== (/^Players\+/.test(screen) ? 0 : 6)) { problems++; console.log(`${w}x${h} ${screen}: not reached (${at}, ${kids} children)`); }
-        await p.evaluate(LARGER(1.3)); await p.waitForTimeout(100);
-        await measured(screen + ', 1.3 times larger');
-        await p.evaluate(LARGER(1));
+        if (at !== (/^Players\+/.test(screen) ? screen : screen.split('+')[0]) || kids !== many) { problems++; console.log(`${w}x${h} ${screen}: not reached (${at}, ${kids} children)`); }
       }
       await ctx.close();
     }

@@ -47,10 +47,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; flex-shrink: 0">
 <a href="Grownups.dc.html" onClick="{{ back.go }}" aria-label="{{ back.aria }}" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-<div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.2; color: #CFC6FF">AGREGAR OTRA NIÑA U OTRO NIÑO</div>
+<div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.2; color: #CFC6FF">{{ kicker }}</div>
 </div>
 </sc-if>
-<div data-ring="head" style="position: relative; width: {{ head.w }}; min-height: {{ head.h }}; display: flex; flex-direction: column; justify-content: center; gap: 0; flex-shrink: 0">
+<div data-ring="head" style="position: relative; width: {{ head.w }}; min-width: {{ head.least }}; display: flow-root; flex-shrink: 0">
+<sc-if value="{{ choosing }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="float: right; width: 1px; height: 78px"></div>
+</sc-if>
 <h1 ref="{{ headRef }}" lang="{{ head.lang }}" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ head.size }}; line-height: 1.1">{{ head.title }}</h1>
 <div style="font-size: {{ head.lineSize }}; font-weight: 700; line-height: 1.35; color: #E4DDFF">{{ head.line }}</div>
 </div>
@@ -60,9 +63,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </button>
 </sc-if>
 
-<div style="position: relative; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 8px -16px 0; padding: 4px 16px 10px; display: flex; flex-direction: column">
+<div ref="{{ boxRef }}" style="position: relative; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 8px -16px 0; padding: 4px 16px 10px; display: flex; flex-direction: column">
 <sc-if value="{{ choosing }}" hint-placeholder-val="{{ true }}">
-<div style="margin: auto 0; flex: 0 1 {{ cards.most }}; min-height: {{ cards.least }}; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 14px">
+<div ref="{{ gridRef }}" style="margin: auto 0; flex: 0 1 {{ cards.most }}; min-height: {{ cards.least }}; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 14px">
 <sc-for list="{{ kids }}" as="k" hint-placeholder-count="3">
 <button type="button" onClick="{{ k.play }}" aria-label="{{ k.aria }}" style="min-width: 0; min-height: 0; box-sizing: border-box; padding: 8px 8px 10px; border-radius: 28px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; color: #2A1B3D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
 <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 1 1 0; min-height: 0; max-height: 132px; width: 100%">
@@ -94,13 +97,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ cannot }}" hint-placeholder-val="{{ false }}">
 <div style="margin-bottom: 12px; box-sizing: border-box; padding: 10px 14px 0; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; flex-shrink: 0">
-<div role="alert" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.4">No se pudo agregar: este navegador no puede guardar otro camino. Liberá espacio en el aparato y probá de nuevo.</div>
+<div role="alert" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.4">{{ why }}</div>
 <a href="Grownups.dc.html" onClick="{{ toGrownups }}" style="min-height: 64px; margin: -6px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">Volver a Para grandes</a>
 </div>
 </sc-if>
-<div style="flex: 0 1 {{ animals.most }}; min-height: {{ animals.least }}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px">
+<div ref="{{ gridRef }}" style="flex: 0 1 {{ animals.most }}; min-height: {{ animals.least }}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px">
 <sc-for list="{{ animals.list }}" as="a" hint-placeholder-count="9">
-<button type="button" onClick="{{ a.pick }}" aria-label="{{ a.aria }}" style="min-width: 0; min-height: 0; box-sizing: border-box; padding: 8px; border-radius: 26px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; color: #2A1B3D; display: flex; align-items: center; justify-content: center">
+<button type="button" onClick="{{ a.pick }}" aria-label="{{ a.aria }}" style="min-width: 0; min-height: 0; box-sizing: border-box; padding: 3px; border-radius: 26px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; color: #2A1B3D; display: flex; align-items: center; justify-content: center">
 <svg viewBox="0 0 100 100" aria-hidden="true" style="width: 100%; height: 100%; max-height: 104px">
 <path d="{{ a.art.f0.d }}" fill="{{ a.art.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ a.art.rule }}"/>
 <path d="{{ a.art.f1.d }}" fill="{{ a.art.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -128,29 +131,54 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    asks the question aloud as the board opens, and again, with a hop, when he is tapped (as on the first screen). When
    the app opens here nothing has been tapped yet, so no phone lets a page speak: he is silent until he is touched.
    With one child this board never shows.
+   He stands at the question's right end. With a phone's larger letters its long word has no room beside him: it goes
+   under his feet (a strip as high as he is, drawn as nothing, floats at the right end of the title's box, which is as
+   wide as that word).
    A child is added here too, from «Para grandes»: first, when the child who was alone until now has no animal, which
    one is theirs (whose path it is, is said by its grade and stars), then which one is the new child's; an animal
-   somebody has is not offered. When it cannot be kept (a full phone), it says so, and the phone is as it was. The
-   question changes on this same screen, so the focus is moved to it here.
+   somebody has is not offered. And from there too, another animal for a child who has one (their path is the same).
+   When it cannot be kept (a full phone), it says so, and the phone is as it was. The question changes on this same
+   screen, so the focus is moved to it here.
    On its own the artboard has three children, the last one not started. */
 const KIDS = [['jagua', 'el perro', 'g1', 24], ['guyra', 'el pájaro', 'pre', 9], ["ka'i", 'el mono', '', 0]];
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const starsSaid = (n) => n + (n === 1 ? ' estrella' : ' estrellas');
-/* the size of a grid of cards: as tall as it is given room for, no row under least nor over most px */
-const sized = (n, across, least, most, gap) => {
-const rows = Math.max(1, Math.ceil(n / across));
-return { least: rows * least + (rows - 1) * gap + 'px', most: rows * most + (rows - 1) * gap + 'px' };
-};
+/* «el gato» → «del gato», «la vaca» → «de la vaca» */
+const ofThe = (es) => (/^el /.test(es) ? 'del ' + es.slice(3) : 'de ' + es);
+/* the two grids, of who plays and of the animals: how many cards across, and how high (px) their rows are at the least
+   and at the most, and the gap between them */
+const WHO = { across: 2, least: 134, most: 226, gap: 14 }, ANIMALS = { across: 3, least: 76, most: 146, gap: 12 };
+const rowsOf = (grid, n) => Math.max(1, Math.ceil(n / grid.across));
+/* a grid of so many rows, each at the least so high: as tall as it is given room for */
+const sized = (grid, rows, least) => ({ least: rows * (least + grid.gap) - grid.gap + 'px', most: rows * (grid.most + grid.gap) - grid.gap + 'px' });
+/* where the rows do not all fit: how much of the last one in sight shows, and the least of it worth showing (px) */
+const CUT = 0.65, PEEK = 16;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { hop: false };
+this.state = { hop: false, least: 0 };
 this.timers = [];
 this.headRef = (el) => { this.head = el; };
+this.boxRef = (el) => { this.box = el; };
+this.gridRef = (el) => { if (el) this.grid = el; };
+}
+/* The rows of cards are as high as the room there is for all of them. Where that is too little (a phone held sideways),
+   they are of the height at which the last one in sight is cut through: it shows that there are more under it, as rows
+   that end just where the screen does would not. Measured once drawn, and again whenever the room changes (the phone
+   is turned, a font comes in) */
+measure() {
+const box = this.box, at = this.rows;
+if (!box || !box.clientHeight || !this.grid || !at) return;
+const [grid, n] = at, room = box.clientHeight - this.grid.offsetTop, whole = Math.max(0, Math.floor((room - PEEK) / (grid.least + grid.gap)));
+const least = n * (grid.least + grid.gap) - grid.gap <= room ? grid.least
+: Math.min(grid.most, Math.max(grid.least, Math.floor((room - whole * grid.gap) / (whole + CUT))));
+if (least !== this.state.least) this.setState({ least });
 }
 /* once a child is chosen nobody is asked any more: a question still being said ends with the board */
 componentWillUnmount() {
 const S = window.tpSound;
+this.gone = true;
+if (this.sizes) this.sizes.disconnect();
 this.timers.forEach((t) => clearTimeout(t));
 if (this.told && S && S.stop && S.over && S.over() < 0) S.stop();
 }
@@ -162,10 +190,15 @@ if (!C.VOICE.who || !S || !S.on) return;
 if (S.on()) { this.told = true; C.say(C.VOICE.who); } else if (looks > 1) this.timers.push(setTimeout(() => this.tell(looks - 1), 150));
 }
 /* what the board asks now */
-asked() { const ask = (this.props.app || {}).asking; return !ask ? 'who' : ask.mine ? 'mine' : 'new'; }
+asked() { const ask = (this.props.app || {}).asking; return !ask ? 'who' : ask.mine ? 'mine' : ask.other ? 'other' : 'new'; }
 componentDidMount() {
 this.was = this.asked();
 if (this.was === 'who' && this.props.act) this.tell(3);
+this.measure();
+if (typeof ResizeObserver !== 'function' || !this.box) return;
+/* (a moment later, not inside the observer's own call) */
+this.sizes = new ResizeObserver(() => this.timers.push(setTimeout(() => { if (!this.gone) this.measure(); }, 0)));
+this.sizes.observe(this.box);
 }
 componentDidUpdate() {
 const now = this.asked(), h = this.head;
@@ -174,6 +207,7 @@ h.setAttribute('tabindex', '-1');
 try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
 }
 this.was = now;
+this.measure();
 }
 renderVals() {
 const C = window.tpCourse;
@@ -183,12 +217,12 @@ const app = this.props.app || null;
 const words = C.PLAYERS || { gn: '', es: '' };
 const ask = (app && app.asking) || null;
 const list = app ? (app.players || { list: [] }).list : KIDS.map((k) => ({ pic: k[0], es: k[1], art: C.pic(k[0]), label: k[2] ? C.meta(k[2]).label : '', stars: k[3] }));
-const of = ask && ask.mine ? ask.of : null;
+const other = !!ask && !!ask.other, of = ask && (ask.mine || other) ? ask.of : null;
 const head = !ask
-? { lang: 'gn', title: words.gn, line: words.es, size: '32px', lineSize: '18px', w: '250px', h: '78px' }
-: { lang: 'es', size: '25px', lineSize: '15px', w: 'auto', h: '0',
-title: of ? 'Primero, el animal de quien ya juega' : list.length ? 'El animal de quien empieza' : 'Ahora, el animal de quien empieza',
-line: of ? 'Está en ' + of.label + (of.stars ? ' y tiene ' + starsSaid(of.stars) : ' y todavía no tiene estrellas') + '. ¿Con qué dibujo va a encontrar su camino?'
+? { lang: 'gn', title: words.gn, line: words.es, size: '32px', lineSize: '18px', w: 'min-content', least: '250px' }
+: { lang: 'es', size: '25px', lineSize: '15px', w: 'auto', least: '0',
+title: other ? 'Otro animal en lugar ' + ofThe(of.es) : of ? 'Primero, el animal de quien ya juega' : list.length ? 'El animal de quien empieza' : 'Ahora, el animal de quien empieza',
+line: of ? (of.label ? 'Está en ' + of.label + (of.stars ? ' y tiene ' + starsSaid(of.stars) : ' y todavía no tiene estrellas') + '. ' : '') + '¿Con qué dibujo va a encontrar su camino?'
 : '¿Con qué dibujo va a encontrar su camino?' };
 const quiet = !!app && app.voice === false;
 const him = {
@@ -201,25 +235,31 @@ this.setState({ hop: true });
 this.timers.push(setTimeout(() => this.setState({ hop: false }), 1200));
 }
 };
+/* the grid there is now, its rows as measured (measure) */
+const grid = ask ? ANIMALS : WHO, rows = rowsOf(grid, ask ? ask.pics.length : list.length);
+this.rows = [grid, rows];
+const size = sized(grid, rows, Math.max(grid.least, Math.min(grid.most, this.state.least)));
 return {
 him,
 /* no star on the question nor on the lines under it, also where the phone writes larger: a dot by a letter would read
    as one more mark */
-field: C.starfield('players', 390, 40, 760, 46, [ask ? [16, 58, 374, 250] : [16, 46, 374, 176]]),
+field: C.starfield('players', 390, 40, 760, 46, [ask ? [16, 58, 374, 250] : [16, 46, 374, 204]]),
 starIcon: C.puffyD(10, 10.5, 7.6),
-head, headRef: this.headRef,
+head, headRef: this.headRef, boxRef: this.boxRef, gridRef: this.gridRef,
 choosing: !ask, adding: !!ask, cannot: !!(ask && ask.cannot),
-cards: sized(list.length, 2, 134, 226, 14),
+kicker: other ? 'CAMBIAR EL ANIMAL' : 'AGREGAR OTRA NIÑA U OTRO NIÑO',
+why: (other ? 'No se pudo cambiar: este navegador no deja guardar el cambio.' : 'No se pudo agregar: este navegador no puede guardar otro camino.') + ' Liberá espacio en el aparato y probá de nuevo.',
+cards: size,
 kids: ask ? [] : list.map((k) => ({
 art: k.art, label: k.label, stars: String(k.stars), begun: !!k.label, start: !k.label && !k.newer,
 aria: cap(k.es) + (k.label ? ': ' + k.label + ', ' + starsSaid(k.stars) : k.newer ? '' : ': empezar'),
 play: () => { if (act) act.play(k.pic); }
 })),
-animals: Object.assign(sized(ask ? ask.pics.length : 1, 3, 100, 146, 12), {
+animals: Object.assign({}, size, {
 list: ask ? ask.pics.map((p) => ({ art: p.art, aria: cap(p.es), pick: () => { if (act) act.pick(p.pic, ask.mine); } })) : []
 }),
 /* back one animal, or to the grown-ups' screen, as the phone's Back does */
-back: { aria: ask && !ask.mine && !list.length ? 'Volver al animal de quien ya juega' : 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.back(); } } },
+back: { aria: ask && !ask.mine && !other && !list.length ? 'Volver al animal de quien ya juega' : 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.back(); } } },
 toGrownups: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } }
 };
 }

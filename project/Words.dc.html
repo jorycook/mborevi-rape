@@ -25,7 +25,23 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="display: flex; align-items: center; gap: 4px; min-height: 44px; flex-shrink: 0">
 <a href="Grownups.dc.html" onClick="{{ toGrownups }}" aria-label="Volver a Para grandes" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">{{ title }}</h1>
+<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; text-wrap: balance">{{ title }}</h1>
+<sc-if value="{{ whose.on }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="{{ whose.aria }}" style="margin-left: auto; width: 44px; height: 44px; flex-shrink: 0; box-sizing: border-box; border-radius: 14px; border: 2px solid #3B2418; background: #FFF3C4; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="37" height="37">
+<path d="{{ whose.art.f0.d }}" fill="{{ whose.art.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ whose.art.rule }}"/>
+<path d="{{ whose.art.f1.d }}" fill="{{ whose.art.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.f2.d }}" fill="{{ whose.art.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.f3.d }}" fill="{{ whose.art.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.f4.d }}" fill="{{ whose.art.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.f5.d }}" fill="{{ whose.art.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ whose.art.white }}" fill="#FFFFFF"/>
+<path d="{{ whose.art.ink }}" fill="#2A1B3D"/>
+<path d="{{ whose.art.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ whose.art.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+</sc-if>
 </div>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4; flex-shrink: 0">{{ sub }}</div>
 
@@ -36,6 +52,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFC2D4"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
 <span>{{ mute.text }}</span>
 </div>
+</sc-if>
+
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 16px; font-weight: 800; color: #4A3D72; line-height: 1.4; flex-shrink: 0">Todavía no hay palabras: aparecen acá cuando se juega la primera noche.</div>
 </sc-if>
 
 <sc-for list="{{ parts }}" as="grp" hint-placeholder-count="2">
@@ -103,10 +123,6 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </sc-for>
 
-<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
-<div style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.45; flex-shrink: 0">Todavía no hay palabras: aparecen acá cuando se juega la primera noche.</div>
-</sc-if>
-
 </div>
 </div>
 </x-dc>
@@ -123,6 +139,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    plays it (through the same voice the games use, so it follows the voice switch: while the voice is off the buttons
    go, and the screen says so); one whose clip is still waiting for a Guarani speaker's approval says «sin voz todavía»,
    and so does each of a grade whose voice file has failed (tpCourse.lost), under a note that says so as the path does.
+   On a phone that several children share, the animal of the one whose words these are is by the title. With no night
+   played yet that is said first, over the tips.
    Before all of them, the words to go over («PARA REPASAR»: tpCourse.missedWords, those picked wrong at the first try
    and not right since), the latest first, when there are any. Under them all, four tips on saying them, checked string
    by string as the lessons are (docs/strings6-check.json): the y, the nasal mark, the puso, and the j and the h, each
@@ -222,6 +240,7 @@ const act = this.props.act;
 const app = this.view();
 const quiet = app.voice === false;
 const only = app.words || 0;
+const me = app.players && app.players.list.length > 1 ? app.players.me : null;
 const L = this.lists(app);
 const row = (g) => (it) => {
 const voiced = C.voiced({ gn: it.gn }) && !(C.lost && C.lost({ grade: g, voice: app.voice }, it.key));
@@ -281,6 +300,8 @@ mute: { on: !!why, text: why },
 groups, again: repeat[0] || null,
 /* what the screen shows, in order: the words to go over, the units, and last the tips on saying them */
 parts: repeat.concat(groups, [{ tips: true, list: false, items: [] }]),
+/* with several children on the phone, whose words these are: their animal, by the title (an older engine tells none) */
+whose: { on: !!me, art: me ? me.art : C.pic(''), aria: me ? 'Juega ' + me.es : '' },
 empty: !groups.length,
 toGrownups: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } }
 };

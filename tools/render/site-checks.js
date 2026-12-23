@@ -1,20 +1,22 @@
 // Checks what the public site (index.html) does beyond drawing the screens, which the walks and parity.js cover:
 // progress kept on the device (and kept right when lessons are put in, taken out or renamed, or two copies of the app
 // are open, or when the browser keeps nothing), «Abrir sin lo jugado», the phone's Back (also with the browser's own
-// Back, which skips entries a page adds without a tap), windows too short for the app and phones held sideways, a
-// board that fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards
-// one after another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de
-// nuevo» offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a tongue twister, with
-// the voice off), the early sound file, a voice file late, stalled, failed or with a damaged clip, the loading screen
-// and its one wave of boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens
-// around the path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade
-// still being written and a grade played through, a unit reopened, the home language and the grade changed from the
-// grown-ups' screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone advice and where
-// the progress is kept, the windows of small phones; a tongue twister's run stopped by a page put aside; the words
-// from before that a night opens on; several children on one phone, each with a path of their own; larger letters on
-// the screens a family reads; the path where all of these meet; a visit cut after a deploy, with the site's worker of
-// today and of before (sw.js, runtime/dc.js, index.html); and the listening page (voces/voces.html), whose marks stay
-// in the browser. A context whose requests page.route rewrites blocks the service worker, which would hide them.
+// Back, which skips entries a page adds without a tap), windows too short for the app and phones held sideways, a board
+// that fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards one
+// after another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de nuevo»
+// offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a tongue twister, with the voice
+// off), the early sound file, a voice file late, stalled, failed or with a damaged clip, the loading screen and its one
+// wave of boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens around the
+// path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being
+// written and a grade played through, a unit reopened, the home language and the grade changed from the grown-ups'
+// screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone advice and where the progress is
+// kept, the windows of small phones; a tongue twister's run stopped by a page put aside; the words from before that a
+// night opens on; several children on one phone, each with a path of their own; larger letters on the screens a family
+// reads; the path where all of these meet; the grown-ups' screen of such a phone (away and back, its questions, an
+// opened unit put away) and its board that asks who plays, held sideways too; a visit cut after a deploy, with the
+// site's worker of today and of before (sw.js, runtime/dc.js, index.html); and the listening page (voces/voces.html),
+// whose marks stay in the browser. A context whose requests page.route rewrites blocks the service worker, which would
+// hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 // ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over
 // several commands at once: about half an hour in one, half of it checks 21 to 34 (lines that are slow, or answer
@@ -128,6 +130,9 @@ const RULER = `const fr = document.getElementById('frame'), o = document.getElem
   const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter((r) => r.width > 1).map(px); }, box = (e) => px(e.getBoundingClientRect()), leaf = (re) => [...fr.querySelectorAll('div')].filter((d) => re.test(d.textContent.trim())).pop();
   const inside = (a, b, x, y) => a.l >= b.l + x && a.r <= b.r - x && a.t >= b.t + y && a.b <= b.b - y;`;
 const CHIP = '#frame a[aria-label^="Voz apagada"]';
+/* the arrow of the grown-ups' screen; and the second button of the path's card on a unit a grown-up opened, held as
+   their icon is */
+const LEAVE = /^Salir de Para grandes$/, AWAY = '#frame a[aria-label^="Volver al camino: mantené apretado"]';
 /* the site opened again with progress kept: the state a function of tpCourse (C) makes */
 async function seeded(p, src) {
   await p.goto(SITE, { waitUntil: 'networkidle' });
@@ -213,7 +218,8 @@ async function slowH2(b0, pause) {
     startAt = t0;
     await p.goto('https://127.0.0.1:' + relay.address().port + '/index.html', { waitUntil: 'commit', timeout: 120000 });
     let t = '';
-    for (let i = 0; i < 360 && !/Epáy|No se pudo/.test(t); i++) {
+    /* (what a first visit asks for takes about three minutes at this speed: four are waited) */
+    for (let i = 0; i < 480 && !/Epáy|No se pudo/.test(t); i++) {
       await p.waitForTimeout(500);
       t = await p.evaluate(() => { const f = document.getElementById('frame'); return f ? f.innerText.replace(/\s+/g, ' ').slice(0, 110) : ''; }).catch(() => '');
     }
@@ -814,7 +820,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       return { shown: !t.hidden && r.width > 0, apart: r.left >= box.right, inside: r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight, text: t.innerText };
     });
     check(`phone held sideways (${label}, ${w}x${h}): every button to go on is in the window`, !cut.length, cut.join(', '));
-    check(`…and a note beside the app says to turn the phone`, turn.shown && turn.apart && turn.inside && /Girá el teléfono/.test(turn.text), JSON.stringify(turn));
+    check(`…and a note beside the app says to turn the phone`, turn.shown && turn.apart && turn.inside && /Girá el aparato/.test(turn.text), JSON.stringify(turn));
     await ctx.close();
   }
   if (want(19)) {
@@ -1820,7 +1826,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     check('…a short press does not either; a hold of 1.5 s opens it', st2.screen === 'Main' && st3.screen === 'Grownups', st2.screen + ' then ' + st3.screen);
     /* with reduced motion the ring does not slide: it is empty when pressed, then fills a third at a time */
     await p.emulateMedia({ reducedMotion: 'reduce' });
-    await clickName(p, 'link', /Volver al camino/);
+    await clickName(p, 'link', LEAVE);
     const ring = () => p.evaluate(() => { const c = document.querySelector('#frame a[aria-label^="Para grandes"] svg[width="52"] circle'); return c ? Math.round(parseFloat(getComputedStyle(c).strokeDashoffset)) : null; });
     const r = await p.locator('#frame a[aria-label^="Para grandes"]').first().boundingBox();
     await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
@@ -1834,7 +1840,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     /* the keyboard: a hold begun with Space whose key is let go elsewhere (Tab first, so the keyup lands on the next
        control) ends there, unopened: it does not stay on, full, for the next tap to open the screen; Enter held on
        the icon opens it */
-    await clickName(p, 'link', /Volver al camino/);
+    await clickName(p, 'link', LEAVE);
     const ICON = '#frame a[aria-label^="Para grandes"]';
     await p.locator(ICON).first().focus();
     await p.keyboard.down(' '); await p.waitForTimeout(200); await p.keyboard.press('Tab'); await p.keyboard.up(' ');
@@ -1842,7 +1848,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     const t5 = await frameText(p);
     await p.locator(ICON).first().click(); await p.waitForTimeout(600);
     const st5 = await appState(p);
-    if (st5.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    if (st5.screen !== 'Main') await clickName(p, 'link', LEAVE);
     await p.locator(ICON).first().focus();
     await p.keyboard.down('Enter'); await p.waitForTimeout(1700); await p.keyboard.up('Enter'); await p.waitForTimeout(700);
     const st6 = await appState(p);
@@ -1900,11 +1906,11 @@ const copiesOf = (p) => p.evaluate(async () => {
     await p.locator(CHIP).first().click(); await p.waitForTimeout(500);
     const st0 = await appState(p), t0 = await frameText(p);
     check('…a tap on the chip does not open the grown-ups\' screen: it says to hold it, as their icon does', st0.screen === 'Main' && /Mantené apretado/.test(t0) && /mantené apretado para abrir Para grandes/.test(aria || ''), st0.screen + ' | ' + (t0.match(/Mantené apretado|Para grandes/) || [''])[0] + ' | ' + aria);
-    if (st0.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    if (st0.screen !== 'Main') await clickName(p, 'link', LEAVE);
     await p.waitForTimeout(2800);
     await holdGrownups(p, 700, CHIP);
     const st1 = await appState(p);
-    if (st1.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    if (st1.screen !== 'Main') await clickName(p, 'link', LEAVE);
     /* the two rings, the chip's (a path 324 long around it) and the icon's (a circle 151 long): how much of each is
        left to fill, and whether it shows */
     const rings = () => p.evaluate(() => {
@@ -1927,7 +1933,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       st.screen === 'Grownups' && /un grande tiene que decir cada palabra en voz alta/.test(t),
       st1.screen + ' | chip ring ' + [h1.chip.off, h2.chip.off].join(' → ') + ' (shown ' + h1.chip.o + ', the icon\'s ' + h1.icon.o + ') | ' + st.screen);
     /* with reduced motion the chip's ring does not slide: it is empty when pressed, then fills a third at a time */
-    await clickName(p, 'link', /Volver al camino/);
+    await clickName(p, 'link', LEAVE);
     await p.emulateMedia({ reducedMotion: 'reduce' });
     const [q1, q2, q3] = await holdChip([250, 600, 750]);
     const st2 = await appState(p);
@@ -1937,14 +1943,14 @@ const copiesOf = (p) => p.evaluate(async () => {
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     /* the keyboard: a hold begun with Space whose key is let go elsewhere (Tab first) ends there, unopened, and a tap
        after it does not open their screen; Space held on the chip does */
-    if (st2.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    if (st2.screen !== 'Main') await clickName(p, 'link', LEAVE);
     await p.locator(CHIP).first().focus();
     await p.keyboard.down(' '); await p.waitForTimeout(200); await p.keyboard.press('Tab'); await p.keyboard.up(' ');
     await p.waitForTimeout(1700);
     const k1 = Object.assign(await rings(), { text: await frameText(p) });
     await p.locator(CHIP).first().click(); await p.waitForTimeout(600);
     const st3 = await appState(p);
-    if (st3.screen !== 'Main') await clickName(p, 'link', /Volver al camino/);
+    if (st3.screen !== 'Main') await clickName(p, 'link', LEAVE);
     await p.locator(CHIP).first().focus();
     await p.keyboard.down(' '); await p.waitForTimeout(1700); await p.keyboard.up(' '); await p.waitForTimeout(700);
     const st4 = await appState(p);
@@ -1953,7 +1959,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       (k1.text.match(/Soltá para abrir|Mantené apretado|Para grandes/) || [''])[0] + ' (ring shown ' + k1.chip.o + '), then a tap: ' + st3.screen + ' | Space held: ' + st4.screen);
     if (st4.screen !== 'Grownups') await holdGrownups(p, 1700, CHIP);
     await clickName(p, 'button', /Voz sintética/);
-    await clickName(p, 'link', /Volver al camino/);
+    await clickName(p, 'link', LEAVE);
     const after = await p.getByRole('link', { name: /Voz apagada/ }).count();
     await clickName(p, 'link', /¡Vamos!/);
     const back = await p.locator('#frame button[aria-label^="Ehendu:"]').count();
@@ -2427,10 +2433,11 @@ const copiesOf = (p) => p.evaluate(async () => {
     await ctx.close();
   }
 
-  // 48. a unit opened from the grown-ups' screen (the one the class is on), its big star not lit nor its turn yet: the
-  //     path shows every one of its nights open, in any order, and stays on it once a night is played, and after a
-  //     reload; Back leaves there, as on any path, and does not put it away; «Volver al camino» does: tonight's path
-  //     again, and after a reload too, with what was played there kept
+  // 48. a unit opened from the grown-ups' screen (the one the class is on), its big star not lit nor its turn yet:
+  //     the path shows every one of its nights open, in any order, and stays on it once a night is played, and after
+  //     a reload; Back leaves there, as on any path, and does not put it away, nor does a tap on «Volver al camino»,
+  //     which says to hold it; held, it does: tonight's path again, and after a reload too, with what was played
+  //     there kept
   if (want(48)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -2462,12 +2469,15 @@ const copiesOf = (p) => p.evaluate(async () => {
     await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const at5 = await night();
     check('…Back leaves there, as on any path, and does not put it away', !left.startsWith(BASE) && at5.screen === 'Main' && at5.view === 4, left + ', then ' + at5.screen + ' unit ' + at5.view);
-    await clickName(p, 'link', /^Volver al camino/); await p.waitForTimeout(500);
+    await p.locator(AWAY).click(); await p.waitForTimeout(500);
+    const tap = await night(), told = await frameText(p);
+    check('…nor does a tap on «Volver al camino»: it says to hold it', tap.screen === 'Main' && tap.view === 4 && /Mantené apretado/.test(told) && !/Volver al camino/.test(told), tap.screen + ' unit ' + tap.view + ' | ' + (told.match(/Mantené apretado|Volver al camino/) || [''])[0]);
+    await holdGrownups(p, 1700, AWAY);
     const at6 = await night(), k = await kept(p);
     const played = Object.keys(k.done.g1).length;
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const at7 = await night();
-    check('…«Volver al camino» puts it away: tonight\'s path again, after a reload too, the night played kept',
+    check('…«Volver al camino» held puts it away: tonight\'s path again, after a reload too, the night played kept',
       [at6, at7].every((x) => x.screen === 'Main' && x.view === 0 && x.tonight === at0.tonight) && played === 5 && !('held' in k), [at6, at7].map((x) => x.screen + ' unit ' + x.view + ' ' + x.tonight).join(' → ') + ', ' + played + ' nights kept');
     await ctx.close();
   }
@@ -3340,7 +3350,7 @@ const copiesOf = (p) => p.evaluate(async () => {
   //     slow, and all of it goes by itself once the phone is online and the file comes: then the word plays
   if (want(70)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
-    const FILE = '**/project/tp-sound-pre.js*', SAYS = 'La voz de Preescolar todavía no está en este aparato: abrí este grado una vez con internet.';
+    const FILE = '**/project/tp-sound-pre.js*', SAYS = 'Falta la voz de Preescolar: abrilo una vez con internet.';
     const open = (code) => p.evaluate(`((app) => { app.act.${code}; })(${APPSTATE.replace('return s.state;', 'return s;')})`);
     /* the listening game's speaker: its name, whether it is crossed out, and the word written in the bubble */
     const speaker = () => p.evaluate(() => {
@@ -3357,7 +3367,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     await open("open('preu01n1', 'pick')"); await p.waitForTimeout(2000);
     const game0 = await speaker();
     check('a voice file that is only slow: the path says nothing of it, and the speaker is not crossed out',
-      asks >= 1 && !/La voz de/.test(path0) && /NOCHE|ESTRELLA GRANDE/.test(path0) && game0 && /^Escuchar/.test(game0.name) && !game0.crossed, JSON.stringify([asks, game0]));
+      asks >= 1 && !/la voz de/i.test(path0) && /NOCHE|ESTRELLA GRANDE/.test(path0) && game0 && /^Escuchar/.test(game0.name) && !game0.crossed, JSON.stringify([asks, game0]));
     fails = true; slow.splice(0).forEach((r) => r.abort().catch(() => {}));
     await p.waitForTimeout(1200);
     const game1 = await speaker(); await p.waitForTimeout(5000);
@@ -3367,7 +3377,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     await open('save({ voice: false })'); await p.waitForTimeout(300);
     const mute = await frameText(p); await open('save({ voice: true })'); await p.waitForTimeout(300);
     check('a voice file that failed: the speaker is crossed out, the word stays written, and the path tells the grown-ups why (not with the voice off, which it says)',
-      game1 && /^Sin voz todavía/.test(game1.name) && game1.crossed && !!game1.word && game2.word === game1.word && path1.includes(SAYS) && !/La voz de/.test(mute) && /Voz apagada/.test(mute), JSON.stringify([game1, game2, path1.includes(SAYS), mute.slice(0, 60)]));
+      game1 && /^Sin voz todavía/.test(game1.name) && game1.crossed && !!game1.word && game2.word === game1.word && path1.includes(SAYS) && !/la voz de/i.test(mute) && /Voz apagada/.test(mute), JSON.stringify([game1, game2, path1.includes(SAYS), mute.slice(0, 60)]));
     check('and the file is not asked for over and over', n <= asks && n - 1 <= 4, `${n} asks in the 6 s after the failure`);
     fails = false; await p.unroute(FILE);
     await ctx.setOffline(true); await p.waitForTimeout(300); await ctx.setOffline(false);
@@ -3467,7 +3477,7 @@ const copiesOf = (p) => p.evaluate(async () => {
   //     change, and this check with them
   if (want(72)) {
     const site = await pagesLike(), { START, copied, visit, offline, words } = visits(site), APP = APPSTATE.replace('return s.state;', 'return s;');
-    const TEXT = /\.(html|js|css|json|webmanifest)$/, WHERE = [/La primera vez baja 1.o.2.megas\. Después anda sin internet; cada grado pide internet una vez, para su voz\./, /Después de abrirla una vez con internet, la app anda sin internet\. Cada grado pide internet una vez, para su voz\. La primera vez baja 1.o.2.megas\./];
+    const TEXT = /\.(html|js|css|json|webmanifest)$/, WHERE = [/La primera vez baja 1.o.2.megas\. Después anda sin internet; cada grado pide internet una vez, para su voz\./, /Después de abrirla una vez con internet, la app anda sin internet, si en el teléfono queda lugar\. Cada grado pide internet una vez, para su voz\. La primera vez baja 1.o.2.megas\./];
     const rows = [], said = [];
     let grades = [['pre', 'Preescolar']];
     try {
@@ -3673,12 +3683,12 @@ const copiesOf = (p) => p.evaluate(async () => {
       await p.goBack(); await p.waitForTimeout(700); went.push(await place());
       card = await frameText(p);
       pet = await p.evaluate(() => (document.querySelector('#frame button[aria-label^="Juega "]') || { getAttribute: () => 'no chip' }).getAttribute('aria-label'));
-      await clickName(p, 'link', /^Volver al camino/); went.push(await place());
+      await holdGrownups(p, 1700, AWAY); went.push(await place());
     } catch (e) { went.push('stopped: ' + String(e).split('\n')[0].slice(0, 80)); }
     check('a first child in Preescolar is not asked the language of home, nor is the second, and none is written down for them', asked.join() === 'Ready,Ready' && langs === 'pre not asked, pre not asked', asked.join() + ' | ' + langs);
     check('the second child\'s grown-up looks at the words of a unit while another is open on the path: Back leads to their screen and to that unit, open still; the words and its card say that the voice could not come (not that the words have none), and the card keeps the way back',
-      JSON.stringify(went) === JSON.stringify(['Main Papapy', 'Words Palabras de la unidad 2', 'Grownups Para grandes', 'Main Papapy', 'Main Maitei']) && [words, card].every((x) => /La voz de Preescolar todavía no está en este aparato/.test(x)) && !/no tienen? voz/.test(words) && /Volver al camino/.test(card) && /^Juega el pájaro/.test(pet),
-      [JSON.stringify(went)].concat([words, card].map((x) => (x.match(/La voz de Preescolar.*/) || [x])[0].slice(0, 160)), (words.match(/.{0,12}no tienen? voz.{0,20}/) || ['no word said to have none'])[0], pet).join(' | '));
+      JSON.stringify(went) === JSON.stringify(['Main Papapy', 'Words Palabras de la unidad 2', 'Grownups Para grandes', 'Main Papapy', 'Main Maitei']) && /La voz de Preescolar todavía no está en este aparato/.test(words) && /Falta la voz de Preescolar: abrilo una vez con internet/.test(card) && !/no tienen? voz/.test(words) && /Volver al camino/.test(card) && /^Juega el pájaro/.test(pet),
+      [JSON.stringify(went)].concat([words, card].map((x) => (x.match(/la voz de Preescolar.*/i) || [x])[0].slice(0, 160)), (words.match(/.{0,12}no tienen? voz.{0,20}/) || ['no word said to have none'])[0], pet).join(' | '));
     await ctx.close();
   }
 
@@ -3839,6 +3849,182 @@ const copiesOf = (p) => p.evaluate(async () => {
     check('…and a palm laid on two cards at once chooses neither', palm.over && palm.first === 5 && palm.seen === '1, 2, 3, 4, 5', JSON.stringify(palm));
     check('…and a wrong card tapped once the question has been there a while counts as a first try', slow.over && slow.first === 0 && slow.seen === '1, 2, 3, 4, 5', JSON.stringify(slow));
     await ctx.close();
+  }
+
+  // 79. the grown-ups' screen of a phone that several children share, in three windows. Away through one of its
+  //     buttons (the words of a unit, the language of home, the picture of a child's animal) and back, by the arrow
+  //     or by the phone's Back: the list is as far down as it was, and the focus is on that button. «Quitar» and
+  //     «Empezar de cero» ask in the child's own row, which is named by the animal alone, and the question by its
+  //     first sentence; Escape is «No», the focus back on the button that asked. Asked at the lower end of the window,
+  //     the question comes up into sight, but never with its «Sí» under the finger that asked; asked below what the
+  //     last question came to, which is gone then, its row stays where it was; on a phone held sideways it comes up no
+  //     more than it has to, so that what it asks can be read. What came of it is said where the question was: nothing
+  //     that can be tapped comes under a finger that taps once more, wherever it was on the button
+  if (want(79)) {
+    const seen = { back: [], under: [], ask: [], yes: [], stopped: [] };
+    /* the list of the screen: how far down it is; and what has the focus */
+    const place = (p) => p.evaluate(() => {
+      const box = [...document.querySelectorAll('#frame div')].find((d) => /auto|scroll/.test(getComputedStyle(d).overflowY)), e = document.activeElement;
+      return { top: box ? Math.round(box.scrollTop) : -1, on: (e.getAttribute('aria-label') || e.innerText || e.tagName).replace(/\s+/g, ' ').trim() };
+    });
+    /* what a finger would tap at each of five places of a box: its middle, and near its corners */
+    const under = (p, r) => p.evaluate(({ x, y, width: w, height: h }) => [[0.5, 0.5], [0.08, 0.12], [0.92, 0.12], [0.08, 0.88], [0.92, 0.88]].map(([a, b]) => { const e = document.elementFromPoint(x + w * a, y + h * b), t = e && e.closest('a, button'); return t ? (t.getAttribute('aria-label') || t.innerText).replace(/\s+/g, ' ').trim() : ''; }).filter(Boolean), r);
+    for (const [w, h] of [[320, 640], [360, 640], [390, 844], [740, 360]]) {
+      const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h } }), p = await ctx.newPage(), at = w + 'x' + h + ' ';
+      p.setDefaultTimeout(8000);
+      const act = async (...codes) => { for (const c of codes) { await p.evaluate(`((app) => { app.act.${c}; })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(450); } };
+      /* (a step that finds nothing to tap ends the walk in that window, and the checks say how far it went) */
+      try {
+        await seeded(p, `return Object.assign(C.sample('g1', 'L2', 9), { home: 'g1' });`);
+        await act("go('Grownups')", 'add()', "pick('mbarakaja', true)", "pick('guyra', false)", "startGrade('pre')");
+        await act("go('Grownups')", 'add()', "pick('kururu', false)", "startGrade('g1')", "go('Players')", "play('mbarakaja')", "go('Grownups')");
+        /* (held sideways: the button a little below the middle of the list's window) */
+        if (h < w) {
+          const quit = p.getByRole('button', { name: 'Quitar el camino del gato' });
+          const list = await quit.evaluate((e) => {
+            let l = e; while (!/auto|scroll/.test(getComputedStyle(l).overflowY)) l = l.parentElement;
+            const r = l.getBoundingClientRect(), q = e.getBoundingClientRect();
+            l.scrollTop += (q.top - r.top - 0.6 * (r.height - q.height)) * l.offsetHeight / r.height;
+            return { top: Math.round(r.top), bottom: Math.round(r.bottom) };
+          });
+          const low = await quit.boundingBox();
+          await quit.click(); await p.waitForTimeout(700);
+          const q = await p.getByRole('group', { name: '¿Quitar el camino del gato?' }).boundingBox(), yes = await p.getByRole('button', { name: /^Sí, / }).boundingBox();
+          seen.yes.push({ at, ok: q.y >= list.top - 1 && yes.y >= low.y + low.height && yes.y + yes.height <= list.bottom + 1, from: Math.round(low.y), q: Math.round(q.y), yes: Math.round(yes.y), list });
+          continue;
+        }
+        for (const [name, how] of [[/^Ver las palabras de la unidad 6/, 'arrow'], [/^Cambiar la lengua de casa/, 'Back'], [/^Cambiar el dibujo del sapo/, 'arrow'], [/^Ver las palabras de la unidad 3/, 'Back']]) {
+          const e = p.locator('#frame a, #frame button'), n = await e.evaluateAll((all, re) => all.findIndex((x) => new RegExp(re).test((x.getAttribute('aria-label') || x.innerText).replace(/\s+/g, ' ').trim())), name.source);
+          if (n < 0) { seen.back.push({ at, ok: false, missing: name.source }); continue; }
+          await e.nth(n).evaluate((x) => x.scrollIntoView({ block: 'center' }));
+          const was = await place(p);
+          await e.nth(n).click(); await p.waitForTimeout(700);
+          const there = (await appState(p)).screen;
+          if (how === 'Back') await p.goBack(); else await p.locator('#frame a[aria-label^="Volver"]').first().click();
+          await p.waitForTimeout(800);
+          const now = await place(p), st = await appState(p);
+          seen.back.push({ at: at + how, ok: there !== 'Grownups' && st.screen === 'Grownups' && Math.abs(now.top - was.top) <= 1 && was.top > 0 && name.test(now.on), was: was.top, now: now.top, on: now.on.slice(0, 40) });
+        }
+        /* the question, by the keyboard: its names, Escape, the focus */
+        const row = p.getByRole('group', { name: 'El pájaro', exact: true }), quit = row.getByRole('button', { name: 'Quitar el camino del pájaro', exact: true });
+        await quit.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(600);
+        const q = row.getByRole('group', { name: '¿Quitar el camino del pájaro?', exact: true });
+        const asked = await q.count() === 1 && await q.evaluate((e) => e === document.activeElement && e.getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(' '));
+        await p.keyboard.press('Escape'); await p.waitForTimeout(600);
+        const shut = await q.count() === 0, on = (await place(p)).on, said = await p.locator('#frame [role="status"]').allInnerTexts();
+        seen.ask.push({ at, ok: /^Se borra todo lo que jugó \(Preescolar, .*\) y no se puede recuperar\.$/.test(asked) && shut && on === 'Quitar el camino del pájaro' && said.includes('Quedó como estaba.'), asked, shut, on, said });
+        /* the finger: where the button was that asked (at the lower end of the window, or in the middle of it), and
+           then the one that answered, once the answer is drawn and a second tap counts */
+        const answer = async (which, name, middle) => {
+          const from = p.getByRole('button', { name: which }), own = p.getByRole('group', { name: 'El ' + which.split(' del ')[1], exact: true });
+          await from.evaluate((e, block) => e.scrollIntoView({ block }), middle ? 'center' : 'end');
+          const low = await from.boundingBox(), top = (await own.boundingBox()).y;
+          await from.click(); await p.waitForTimeout(700);
+          const yes = await p.getByRole('button', { name: /^Sí, / }).boundingBox(), moved = Math.round((await own.boundingBox()).y - top);
+          const clear = !!yes && (yes.y >= low.y + low.height || yes.y + yes.height <= low.y);
+          seen.yes.push({ at: at + which, ok: clear && yes.y >= 0 && yes.y + yes.height <= h && (!middle || Math.abs(moved) <= 1), from: Math.round(low.y), yes: yes && Math.round(yes.y), moved });
+          const b = p.getByRole('button', { name, exact: true }), r = await b.boundingBox();
+          await b.click(); await p.waitForTimeout(600);
+          const told = (await p.locator('#frame [role="status"]').allInnerTexts()).filter(Boolean).join(' '), hits = await under(p, r);
+          seen.under.push({ at: at + name, ok: !hits.length && !!told, told, hits });
+        };
+        await answer('Quitar el camino del sapo', 'No, dejarlo como está');
+        await answer('Empezar de cero el camino del gato', 'No, dejarlo como está');
+        await answer('Quitar el camino del pájaro', 'No, dejarlo como está', true);
+        await answer('Quitar el camino del sapo', 'Sí, quitar');
+        await answer('Quitar el camino del gato', 'No, dejarlo como está');
+        await answer('Quitar el camino del gato', 'Sí, quitar');
+      } catch (e) { seen.stopped.push(at + String(e).split('\n')[0].slice(0, 90)); } finally { await ctx.close(); }
+    }
+    const wrong = (kind) => JSON.stringify(seen[kind].filter((x) => !x.ok).slice(0, 4).concat(seen.stopped)), right = (kind, n) => seen[kind].length === n && seen[kind].every((x) => x.ok);
+    check('«Para grandes», away through one of its buttons and back, by the arrow or the phone\'s Back: as far down as it was, the focus on that button', right('back', 12), right('back', 12) ? seen.back.map((x) => x.at + ' ' + x.was).join(', ') : wrong('back'));
+    check('…a question about a child is in the row named by the animal, and is told by its first sentence, what is lost after it; Escape is «No», with the focus back on the button', right('ask', 3), right('ask', 3) ? seen.ask[0].asked : wrong('ask'));
+    check('…asked at the lower end of the window, the question comes into sight with its «Sí» out from under the finger; asked below what the last one came to, its row stays where it was; on a phone held sideways too', right('yes', 19), right('yes', 19) ? seen.yes.slice(0, 5).map((x) => x.from + ' > ' + x.yes).join(', ') : wrong('yes'));
+    check('…what came of a question is said in its place: nothing to tap comes under a finger that taps there once more', right('under', 18), right('under', 18) ? [...new Set(seen.under.map((x) => x.told))].join(' | ') : wrong('under'));
+  }
+
+  // 80. a unit a grown-up opened is put away from the path's card as their screen is opened: held. By the keyboard
+  //     and by a screen reader's click, which is no finger's: a key pressed or one click only says what to do, and
+  //     fills the button's own ring alone; held, or clicked again, the child's own path comes back, with the focus on
+  //     its title. The two buttons of that card stand 10 px apart
+  if (want(80)) {
+    const ctx = await b.newContext(phone), p = await ctx.newPage();
+    p.setDefaultTimeout(8000);
+    const act = async (...codes) => { for (const c of codes) { await p.evaluate(`((app) => { app.act.${c}; })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(450); } };
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    /* the unit on the path, what the button says, its ring and the icon's (what is left to fill, and whether it shows),
+       and what has the focus */
+    const look = () => p.evaluate(`(() => { const s = ${APPSTATE}, h1 = document.querySelector('#frame h1'), e = document.activeElement, link = document.querySelector('#frame a[aria-label^="Volver al camino: mantené"]');
+      const ring = (x) => { if (!x) return null; const cs = getComputedStyle(x); return Math.round(parseFloat(cs.strokeDashoffset)) + '/' + cs.opacity; };
+      return { screen: s.screen, unit: window.tpCourse.viewOf(s, s.grade), title: h1.textContent.trim(), says: link ? link.innerText.replace(/\\s+/g, ' ').trim() : '', status: [...document.querySelectorAll('#frame [role=status]')].map((x) => x.textContent.trim()).join(''),
+        mine: ring(link && link.querySelector('svg[width="130"] path')), icon: ring(document.querySelector('#frame a[aria-label^="Para grandes"] svg[width="52"] circle')), on: e === h1 ? 'the title' : e === link ? 'the button' : e.tagName }; })()`);
+    /* (a step that finds nothing to tap ends the walk there, and says so) */
+    try {
+      const own = await look();
+      const open = async () => { await act("go('Grownups')", 'openUnit(5)'); await p.waitForTimeout(3000); return look(); };
+      const at0 = await open();
+      await p.locator(AWAY).focus();
+      await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+      const at1 = await look();
+      await p.keyboard.down('Enter'); await p.waitForTimeout(900); const at2 = await look();
+      await p.waitForTimeout(900); const at3 = await look();
+      await p.keyboard.up('Enter'); await p.waitForTimeout(700);
+      const at4 = await look();
+      check('a unit a grown-up opened, by the keyboard: a key pressed only says to hold «Volver al camino»', at0.unit === 5 && at0.says === 'Volver al camino' && at1.unit === 5 && at1.says === 'Mantené apretado' && at1.status === 'Mantené apretado para volver al camino.', JSON.stringify([at0, at1]));
+      check('…held, its own ring fills, the icon\'s stays off, and it says to let go; let go, the child\'s own path is there, the focus on its title',
+        /\/1$/.test(at2.mine) && parseInt(at2.mine, 10) > 0 && /\/0$/.test(at2.icon) && at3.mine === '0/1' && at3.says === 'Soltá ahora' && at4.screen === 'Main' && at4.unit === 0 && at4.title === own.title && at4.on === 'the title', JSON.stringify([at2, at3, at4]));
+      await open();
+      const click = async (sel) => { await p.evaluate((sel) => document.querySelector(sel).click(), sel); await p.waitForTimeout(500); };
+      await click(AWAY); const c1 = await look();
+      await click(AWAY); const c2 = await look();
+      check('…a click with no finger behind it says to tap again, and the second leads back', c1.unit === 5 && c1.says === 'Tocá otra vez' && c1.status === 'Para volver al camino, tocá otra vez.' && c2.unit === 0 && c2.title === own.title, JSON.stringify([c1, c2]));
+      await open();
+      const gap = await p.evaluate(`(() => { ${RULER} const [a, z] = [/^Jaha!/, /^Volver al camino/].map((re) => box([...fr.querySelectorAll('a')].find((e) => re.test(e.innerText.replace(/\\s+/g, ' ').trim())))); return { gap: Math.round(z.l - a.r), high: [a.b - a.t, z.b - z.t].map(Math.round) }; })()`);
+      check('…its card\'s two buttons are 64 px high or more, 10 px apart', gap.gap >= 10 && gap.high.every((x) => x >= 64), JSON.stringify(gap));
+    } catch (e) { check('…its button is held, by the keyboard and by a reader\'s click', false, 'stopped: ' + String(e).split('\n')[0].slice(0, 90)); }
+    await ctx.close();
+  }
+
+  // 81. the board that asks who plays. Sideways the rows of its cards do not all fit: part of the one that is cut
+  //     shows, the animals' third row too, in the windows of eight phones, for each question it asks. In a short
+  //     window it is as wide as the window, as the other lists are. As a child is added the question changes: the
+  //     focus goes to the new one, and a reader says it
+  if (want(81)) {
+    const rows = [], cards = [], bad = [];
+    const app = (p) => async (...codes) => { for (const c of codes) { await p.evaluate(`((app) => { app.act.${c}; })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(450); } };
+    /* the rows of cards on the screen: how many are whole, and how much of the next one shows (px of the drawing) */
+    const seen = (p) => p.evaluate(`(() => { ${RULER} const all = [...fr.querySelectorAll('button')].filter((e) => !/^Mborevi/.test(e.getAttribute('aria-label') || ''));
+      let list = all[0].parentElement; while (list && !/auto|scroll/.test(getComputedStyle(list).overflowY)) list = list.parentElement;
+      const end = Math.min(box(list).b, (innerHeight - o.top) / s), tops = [...new Set(all.map((e) => Math.round(box(e).t)))], each = tops.map((t) => { const q = box(all.find((e) => Math.round(box(e).t) === t)); return { high: q.b - q.t, seen: Math.max(0, Math.min(q.b, end) - q.t) }; });
+      const whole = each.filter((r) => r.seen >= r.high - 1).length, next = each[whole];
+      return { rows: each.length, whole, next: next ? Math.round(next.seen) : null, share: next ? Math.round(100 * next.seen / next.high) : null }; })()`);
+    for (const [w, h] of [[568, 320], [640, 320], [667, 375], [740, 360], [780, 360], [800, 360], [844, 390], [915, 412]]) {
+      const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h } }), p = await ctx.newPage(), act = app(p);
+      await seeded(p, `return Object.assign(C.sample('g1', 'L2', 9), { home: 'g1' });`);
+      await act("go('Grownups')", 'add()'); await p.waitForTimeout(300); const mine = await seen(p);
+      await act("pick('mbarakaja', true)"); await p.waitForTimeout(300); const other = await seen(p);
+      await act("pick('jagua', false)", "startGrade('g1')", "go('Grownups')", 'add()', "pick('guyra', false)", "startGrade('g1')", "go('Grownups')", 'add()', "pick('vaka', false)", "startGrade('g1')", "go('Players')"); await p.waitForTimeout(300);
+      const who = await seen(p);
+      rows.push([w + 'x' + h, mine, other, who]);
+      [mine, other, who].forEach((x, i) => { if (x.next !== null && (x.next < 14 || x.share > 95)) bad.push(w + 'x' + h + ' ' + ['the first animal', 'the new one', 'who plays'][i] + ' ' + JSON.stringify(x)); });
+      await ctx.close();
+    }
+    check('sideways, where the cards of «¿Quién va a jugar?» do not all fit, part of the row that is cut shows, for each question', !bad.length && rows.length === 8 && rows.every((r) => r[1].rows === 3 && r[1].next !== null), (bad.length ? bad : rows.map((r) => r[0] + ' ' + r.slice(1).map((x) => x.whole + ' rows and ' + x.next + ' px').join('; '))).join(' | '));
+    for (const [w, h] of [[360, 480], [320, 568]]) {
+      const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h } }), p = await ctx.newPage(), act = app(p);
+      await seeded(p, `return Object.assign(C.sample('g1', 'L2', 9), { home: 'g1' });`);
+      await act("go('Grownups')", 'add()');
+      const title = () => p.evaluate(() => { const h1 = document.querySelector('#frame h1'); return (document.activeElement === h1 ? 'on ' : 'not on ') + h1.textContent.trim(); });
+      const first = await title();
+      /* (tapped: the focus is then on a picture that is there no more) */
+      await p.getByRole('button', { name: 'El gato', exact: true }).click(); await p.waitForTimeout(450); const second = await title();
+      await act("pick('jagua', false)", "startGrade('g1')", "go('Players')"); await p.waitForTimeout(300);
+      const r = await p.evaluate(() => { const f = document.getElementById('frame').getBoundingClientRect(), c = document.querySelector('#frame button[aria-label^="El gato"]').getBoundingClientRect(); return { frame: Math.round(f.width), card: [Math.round(c.width), Math.round(c.height)] }; });
+      cards.push(Object.assign({ at: w + 'x' + h, wide: Math.abs(r.frame - w) <= 1, first, second }, r));
+      await ctx.close();
+    }
+    check('…in a short window the board is as wide as the window, as the lists are: a card is most of half of it', cards.every((x) => x.wide && x.card[0] >= 0.42 * x.frame), JSON.stringify(cards.map((x) => [x.at, x.frame, x.card])));
+    check('…as a child is added the focus goes to each new question', cards.every((x) => /^on Primero, el animal de quien ya juega/.test(x.first) && /^on (Ahora, e|E)l animal de quien empieza/.test(x.second)), JSON.stringify(cards.map((x) => [x.first, x.second])));
   }
 
   // 82. a new version of sw.js gets its turn only once the worker before it has nothing to do, and the browser may look

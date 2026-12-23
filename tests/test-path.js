@@ -6,6 +6,8 @@
      first time its key lights the star, and the card says nothing of what was kept.
    - With everything written played, the card's «Jugar otra vez» opens the child's own grade once it has a lit unit, not
      the last grade the path came to; a child in their own grade gets that one.
+   - The path has a title on every unit of every grade: the unit's in Guarani, its Spanish under it, or, on one that has
+     none in Guarani yet (7.º to 9.º grado), its Spanish, marked as such.
    Usage: node tests/test-path.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {}, removeEventListener() {} }; global.navigator = {};
@@ -89,6 +91,21 @@ homes.forEach((home) => homes.forEach((g) => {
   } else if (to[0] !== 'view') bad(where, '«Jaha!» opens ' + JSON.stringify(went));
 }));
 
+/* ---------- the path's title ---------- */
+let titles = 0, spanish = 0;
+const MAIN = fs.readFileSync('project/Main.dc.html', 'utf8');
+if (!/<h1 lang="\{\{ title\.lang \}\}"[^>]*>\{\{ title\.text \}\}<\/h1>/.test(MAIN)) bad('the path', 'its h1 is not the title the board gives');
+C.ORDER().forEach((g) => C.units(g).forEach((u) => {
+  const where = 'the path of ' + g + ', unit ' + u.n, st = Object.assign(C.sample(g, 'L2', 0), { home: g, cur: null });
+  C.sessions(g).filter((s) => s.unit < u.n).forEach((s) => { if (s.kind === 'check') st.checks[s.id] = { score: 5, of: 5, stars: 3 }; else st.done[s.id] = { meet: 1, pick: 1, say: 1, ear: 1, catch: 1, pairs: 1, story: 1, order: 1, read: 1, write: 1, build: 1, letters: 1, yesno: 1 }; });
+  const app = C.view(st), at = C.path(app, g).unit, v = path(st), want = at.gn ? ['gn', C.norm(at.gn), at.es] : ['es', at.es, ''];
+  const got = [v.title.lang, v.title.text, v.hasUnitGn ? v.unitEs : ''];
+  if (!want[1] || got.join('|') !== want.join('|')) bad(where, 'its title is «' + got.join('|') + '», not «' + want.join('|') + '»');
+  titles++; if (!at.gn) spanish++;
+}));
+if (!spanish || spanish === titles) bad('the path', 'its titles are all in one language: the other is not tried');
+
+console.log(titles + ' units titled on the path, ' + spanish + ' of them in Spanish');
 console.log(stars + ' big stars on the path, ' + ends + ' ends of a big star, ' + homes.length + ' grades with everything played');
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.slice(0, 40).join('\n  ') + (problems.length > 40 ? '\n  … ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

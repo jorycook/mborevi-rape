@@ -41,9 +41,25 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ field.dots }}" fill="#FFF6DD" opacity="0.8" style="animation: tp-tw 3.6s ease-in-out infinite"/>
 </svg>
 
-<div style="position: relative; display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
+<div style="position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; flex-shrink: 0">
 <a href="{{ back.href }}" onClick="{{ back.go }}" aria-label="{{ back.aria }}" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; white-space: nowrap">¿En qué grado estás?</h1>
+<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; white-space: {{ whose.wrap }}">¿En qué grado estás?</h1>
+<sc-if value="{{ whose.on }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="{{ whose.aria }}" style="margin-left: auto; width: 44px; height: 44px; flex-shrink: 0; box-sizing: border-box; border-radius: 14px; border: 2px solid #3B2418; background: #FFF3C4; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="37" height="37">
+<path d="{{ whose.art.f0.d }}" fill="{{ whose.art.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ whose.art.rule }}"/>
+<path d="{{ whose.art.f1.d }}" fill="{{ whose.art.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.f2.d }}" fill="{{ whose.art.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.f3.d }}" fill="{{ whose.art.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.f4.d }}" fill="{{ whose.art.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.f5.d }}" fill="{{ whose.art.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ whose.art.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ whose.art.white }}" fill="#FFFFFF"/>
+<path d="{{ whose.art.ink }}" fill="#2A1B3D"/>
+<path d="{{ whose.art.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ whose.art.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+</sc-if>
 </div>
 <div style="position: relative; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -16px; padding: 0 16px 4px; display: flex; flex-direction: column">
 <div style="position: relative; margin-top: 2px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; max-width: 262px; flex-shrink: 0">Los grados de la escuela paraguaya, como los ordena el MEC. {{ note }}</div>
@@ -107,8 +123,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    grade chosen here is the child's own. Opened from the grown-ups'
    screen («Cambiar de grado»), the child's own grade is the one picked (not one played meanwhile), its back button and
    «Jaha!» go back there, and the line under the title says that what was played in each grade stays. For one of several
-   children who has not started (Players), it is the first start, and its back button asks who plays. On its own the
-   artboard has 1.º grado picked. */
+   children who has not started (Players), it is the first start, and its back button asks who plays; with several, the
+   animal of the one whose grade this is, is by the title. On its own the artboard has 1.º grado picked. */
 const CYCLES = [
 { key: 'Inicial', title: 'EDUCACIÓN INICIAL', aria: 'Educación Inicial' },
 { key: '1.er ciclo', title: '1.ER CICLO · 6 A 8 AÑOS', aria: 'Primer ciclo de la Educación Escolar Básica' },
@@ -169,6 +185,7 @@ const m = all.filter((g) => g.code === pick)[0] || null;
 const fig = m ? C.figure(m.sky, 0) : { gn: '', outline: 'M0 0', lines: 'M0 0', off: C.puffyD(50, 52, 24) };
 const written = m ? C.writtenLine(m.code) : '';
 const fromGrownups = !!(app && app.from === 'Grownups');
+const me = app && app.players && app.players.list.length > 1 ? app.players.me : null;
 const sel = {
 fig,
 /* the grade in Spanish, then its figure's name, marked as Guarani */
@@ -183,8 +200,11 @@ written
 return {
 /* no star on the title and the lines under it, nor on the labels of the cycles: a dot by a letter would read as one
    more mark */
-field: C.starfield('grade', 390, 40, 760, 46, [[16, 46, 374, 156], [16, 159, 200, 179], [16, 249, 200, 269], [16, 339, 200, 359], [16, 429, 200, 449]]),
+/* (with several children, the lines under the title also where the phone writes larger and it takes two) */
+field: C.starfield('grade', 390, 40, 760, 46, [[16, 46, 374, me ? 220 : 156], [16, 159, 200, 179], [16, 249, 200, 269], [16, 339, 200, 359], [16, 429, 200, 449]]),
 groups, sel, cardRef: this.cardRef,
+/* (the title goes on two lines beside the animal where the phone writes larger) */
+whose: { on: !!me, art: me ? me.art : C.pic(''), aria: me ? (me.label ? 'Juega ' : 'Empieza ') + me.es : '', wrap: me ? 'normal' : 'nowrap' },
 nextOff: m ? 'false' : 'true',
 nextBg: m ? '#FFD34E' : '#CFC6FF',
 nextShadow: m ? '0 5px 0 #3B2418' : 'none',

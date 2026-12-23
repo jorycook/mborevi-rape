@@ -231,7 +231,7 @@ function games() {
   const card = (s, more, site) => { if (site) window.__tpSite = {}; const b = open('Main', s, 'L2', more), v = b.draw().card; b.close(); delete window.__tpSite; return v; };
   let paths = 0;
   ['pre', 'g1', 'g2', 'g3'].forEach((g) => {
-    const label = C.meta(g).label, line = 'La voz de ' + label + ' todavía no está en este aparato: abrí este grado una vez con internet.';
+    const label = C.meta(g).label, line = 'Falta la voz de ' + label + ': abrilo una vez con internet.';
     const s = C.sessions(g)[1];
     [[{ lost: true }, true, line], [{}, true, ''], [{ lost: true, voice: false }, true, ''], [{ lost: true }, false, '']].forEach(([more, site, want]) => {
       const v = card(s, more, site), where = 'the path of ' + label + (site ? '' : ' on the canvas') + ' (' + JSON.stringify(more) + ')';
@@ -239,7 +239,7 @@ function games() {
       /* …and «Para grandes», where a grown-up goes to see why nothing sounds, says the same under «La voz» */
       if (site) window.__tpSite = {};
       const b = open('Grownups', s, 'L2', more), u = b.draw(); b.close(); delete window.__tpSite;
-      same(where + ', «La voz»', [u.voice.lost, 'La voz de ' + u.gradeName + ' todavía no está en este aparato: abrí este grado una vez con internet.'], [!!want, line]);
+      same(where + ', «La voz»', [u.voice.lost, u.gradeName], [!!want, label]);
       paths++;
     });
     if (g === 'g3') return;
@@ -260,7 +260,7 @@ function games() {
     window.__tpVoiced = new Proxy({}, { get: (x, k) => (k === o.dumb ? undefined : 1) });
     const v = b.draw();
     b.close(); delete window.__tpSite; Object.assign(S, was); window.__tpVoiced = index;
-    return { note: v.mute && v.mute.on ? v.mute.text : '', sub: v.sub, rows: [].concat(...v.groups.map((x) => x.items)) };
+    return { note: v.mute && v.mute.on ? v.mute.text : '', empty: v.empty, sub: v.sub, rows: [].concat(...v.groups.map((x) => x.items)) };
   };
   const off = 'La voz está apagada, así que las palabras no suenan: se prende en Para grandes, en «La voz».';
   let units = 0, spoken = 0;
@@ -276,9 +276,17 @@ function games() {
     const talks = there.rows.some((r) => r.role);
     if (talks) spoken++;
     same(where + ', talks said to be there', / y sus conversaciones para decir entre los dos\./.test(there.sub), talks);
+    /* …and the words to practise too, where this unit alone was played */
+    const nights = {}, all = C.sample(g, 'L2', C.sessions(g).length).done;
+    C.sessions(g).filter((x) => x.unit === n && x.kind === 'night').forEach((x) => { nights[x.id] = all[x.id]; });
+    const mine = listed(s, { done: nights, checks: {} }, { dumb });
+    same(where + ', played: talks said to be among the words to practise', [/ y conversaciones para decir entre los dos\./.test(mine.sub), mine.rows.some((r) => r.role), mine.rows.length > 0], [talks, talks, true]);
     same(where + ', how many have no voice yet, its file there and failed', [/ Una todavía no tiene voz: la dice un grande\./.test(there.sub), gone.sub], [true, there.sub]);
     units++;
   }));
+  /* nothing played yet: that is said first, over how the letters are said */
+  const none = listed(C.sessions('pre')[0], { done: {}, checks: {} }, {}), page = fs.readFileSync('project/Words.dc.html', 'utf8');
+  same('the words to practise with no night played: none, said over the tips', [none.rows.length, none.empty, page.indexOf('value="{{ empty }}"') > 0 && page.indexOf('value="{{ empty }}"') < page.indexOf('list="{{ parts }}"')], [0, true, true]);
   if (!spoken || spoken === units) problems.push('the units with a talk to say are ' + spoken + ' of ' + units + ': the two ways to say it are not both tried');
   const some = (n) => { const x = listed(C.sessions('pre')[n], { done: Object.assign({}, C.sample('pre', 'L2', n).done) }, {}); return [/ y conversaciones para decir entre los dos\./.test(x.sub), x.rows.some((r) => r.role)]; };
   same('the words of what was played in Preescolar, its first unit alone, and with the second', [some(3), some(7)], [[some(3)[1], some(3)[1]], [some(7)[1], some(7)[1]]]);

@@ -132,8 +132,9 @@ a[data-ring="chip"]:focus-visible,a[aria-label^="Voz apagada: mant"]:focus-visib
    On the public site (window.__tpSite):
    - the progress is kept on the device as it is made (tpCourse.store, from every change the screens ask for) and comes
      back at the next visit, on the path (with several children, once one is chosen on Players); what another copy of
-     the app keeps meanwhile (another tab) is added in, and «Empezar de cero» used in another copy starts this one over
-     too, as a child taken away there gives way here to whoever plays next (keep, onKept);
+     the app keeps meanwhile (another tab) is added in, and a child started over there («Empezar de cero», or the error
+     screen's «Abrir sin lo jugado») starts over here too, as one taken away there gives way here to whoever plays next
+     (keep, onKept);
    - the phone's Back does what the screen's own back or close button does (tpCourse.up; a game or the big star that
      is over keeps its star), and on the path, the first screen and Players it leaves the site; on a unit of the path
      reopened to play again, it goes back to tonight's. The page keeps one history entry for each step back the screen
@@ -254,8 +255,10 @@ if (window.__tpSite) { try { window.scrollTo(0, 0); } catch (e) {} }
 const el = this.screenEl;
 const h = el.querySelector ? el.querySelector('h1') : null;
 const to = h || el;
+const on = document.activeElement;
 if (h && !h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
-try { to.focus({ preventScroll: true }); } catch (e) { try { to.focus(); } catch (e2) {} }
+/* (a screen that has put the focus somewhere itself, back from one of its own, keeps it there) */
+if (!on || on === el || !el.contains(on)) { try { to.focus({ preventScroll: true }); } catch (e) { try { to.focus(); } catch (e2) {} } }
 }
 this.shown = now;
 this.keep();

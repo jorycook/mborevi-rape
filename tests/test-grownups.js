@@ -528,7 +528,7 @@ check('3.º grado\'s unit 1 says who is there for its scissors and its fire, uni
 {
   const a = appOf(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' }));
   const open = () => { const v = a.board('Grownups'); return { stays: v.stays, on: v.units.filter((u) => /^Abierta en el camino\. /.test(u.state) && u.aria.indexOf(u.state) > 0).map((u) => u.n).join() }; };
-  check('the units say that one opened stays open, until when', open().stays === ' Queda abierta hasta que esté toda jugada, o hasta que toques «Volver al camino» en su tarjeta. Una que ya está toda jugada se muestra solo hasta que se cierre la app.' && open().on === '', open());
+  check('the units say that one opened stays open, until when', open().stays === ' Queda abierta hasta que esté toda jugada, o hasta que mantengas apretado «Volver al camino» en su tarjeta. Una que ya está toda jugada se muestra solo hasta que se cierre la app.' && open().on === '', open());
   a.act.openUnit(5);
   check('…and the one that is, is marked', open().on === '5', open());
   a.act.view(null);

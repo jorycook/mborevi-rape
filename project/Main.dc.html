@@ -136,10 +136,10 @@ a[data-ring="chip"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible
 
 <div ref="{{ headRef }}" data-ring="head" style="position: absolute; left: 20px; top: 108px; width: 210px; display: flex; flex-direction: column; gap: 1px">
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ unitKicker }}<span lang="gn">{{ unitKickerGn }}</span></div>
+<h1 lang="{{ title.lang }}" style="margin: 0; font-family: {{ title.font }}; font-weight: {{ title.weight }}; font-size: {{ title.size }}; line-height: {{ title.line }}; color: {{ title.ink }}">{{ title.text }}</h1>
 <sc-if value="{{ hasUnitGn }}" hint-placeholder-val="{{ true }}">
-<h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ titleSize }}; line-height: 1.05; color: #FFF7EC">{{ unitGn }}</h1>
-</sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.3">{{ unitEs }}</div>
+</sc-if>
 </div>
 
 <button type="button" onClick="{{ hop }}" aria-label="{{ tap.aria }}" style="position: absolute; left: 0; top: 0; width: 104px; height: 84px; padding: 0; border: 0; background: none; transform: {{ tap.t }}; transition: transform 200ms linear"></button>
@@ -196,15 +196,16 @@ a[data-ring="chip"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible
 <sc-if value="{{ card.home.on }}" hint-placeholder-val="{{ false }}">
 <div style="font-size: 15px; font-weight: 800; color: #B4235C; line-height: 1.2">{{ card.home.line }}</div>
 </sc-if>
-<div style="display: flex; gap: 8px">
+<div style="display: flex; gap: 10px">
 <a href="{{ card.href }}" onClick="{{ card.go }}" style="flex: 1 1 0; min-width: 0; height: 58px; border-radius: 29px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; column-gap: 10px; color: #2A1B3D">
 <span lang="{{ card.btnLang }}" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px; line-height: 1">{{ card.btn }}</span>
 <span style="font-size: 15px; font-weight: 800; color: #5C4E86; line-height: 1.2">{{ card.btnEs }}</span>
 </a>
 <sc-if value="{{ card.home.back }}" hint-placeholder-val="{{ false }}">
-<a href="Main.dc.html" onClick="{{ card.home.go }}" style="flex-shrink: 0; min-width: 116px; height: 58px; box-sizing: border-box; padding: 0 11px; border-radius: 29px; background: #FFFFFF; border: 2px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 4px; color: #2A1B3D">
+<a href="Main.dc.html" onClick="{{ gate.homeClick }}" onPointerDown="{{ gate.homeDown }}" onPointerUp="{{ gate.up }}" onPointerLeave="{{ gate.cancel }}" onPointerCancel="{{ gate.cancel }}" onKeyDown="{{ gate.homeKey }}" onKeyUp="{{ gate.keyUp }}" onBlur="{{ gate.blur }}" aria-label="{{ card.home.aria }}" style="position: relative; flex-shrink: 0; min-width: 116px; height: 64px; box-sizing: border-box; padding: 0 11px; border-radius: 32px; background: #FFFFFF; border: 2px solid #3B2418; display: flex; align-items: center; justify-content: center; gap: 4px; color: #2A1B3D; -webkit-user-select: none; user-select: none">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M15 5l-7 7 7 7"/></svg>
 <div style="width: min-content; min-width: 62px; font-size: 14px; font-weight: 800; line-height: 1.15"><div aria-hidden="true" style="height: 0; white-space: nowrap; visibility: hidden">Volver al</div>{{ card.home.btnEs }}</div>
+<svg width="130" height="78" viewBox="0 0 130 78" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: -9px; top: -9px; width: calc(100% + 18px); height: calc(100% + 18px); pointer-events: none"><path d="{{ gate.homeRing }}" fill="none" stroke="#6B4FD8" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{ gate.homeDash }}" style="stroke-dashoffset: {{ gate.home.off }}; opacity: {{ gate.home.o }}; transition: stroke-dashoffset {{ gate.ms }} linear"/></svg>
 </a>
 </sc-if>
 <sc-if value="{{ card.home.other }}" hint-placeholder-val="{{ false }}">
@@ -233,7 +234,8 @@ a[data-ring="chip"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible
    A grown-up can open any written unit (from «Para grandes»: the one the class is on, say): the path shows it with all
    its nights and its big star open, in any order, Mborevi'i on the first one not done, and stays on it night after
    night, the next time the app opens too; the card offers that night, and beside it the way back to the child's own
-   path, which puts the unit away. Once all of it is done it is a lit unit like any other, and the card leads back.
+   path, which puts the unit away: held, as the grown-ups' gate is, so that a child alone does not put it away with a
+   tap. Once all of it is done it is a lit unit like any other, and the card leads back.
    On the top bar: the grade (it opens the sky), the stars, and the grown-ups' screen, which opens only after a
    press-and-hold (the ring around it fills, a third at a time with reduced motion; let go once it is full), so that a
    child does not land there by chance. A click that nothing holds (a screen reader's, a switch's, the voice's) opens it
@@ -252,7 +254,7 @@ a[data-ring="chip"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible
    the header would still reach him there (a long place or Spanish, as some units still being written have), he waits
    beside the big star instead, lower and to its left. Where a line reaches only the room his hop takes above him (he
    hops when tapped and when he lands there), he stands that much lower on the star, so that his ears never cross it.
-   Every other header is drawn as it always was.
+   Every other header is drawn as it always was. A unit with no title in Guarani yet has its Spanish for a title.
    On its own, this artboard shows 1.º grado with unit 1 lit and the first night of unit 2 done, and plays that walk
    once when it opens. */
 /* a step every 160 ms, each moving for 200 ms: the next one starts before he stops, so he never halts mid-walk */
@@ -319,7 +321,7 @@ this.sized = new ResizeObserver(() => { if (!this.gone) this.timers.push(setTime
 this.sized.observe(this.headEl);
 }
 }
-componentDidUpdate() { this.walk(); this.fit(); }
+componentDidUpdate() { this.refocus(); this.walk(); this.fit(); }
 componentWillUnmount() {
 this.gone = true;
 this.timers.forEach((t) => clearTimeout(t));
@@ -336,7 +338,7 @@ fit() {
 const el = this.headEl;
 if (!el || !el.isConnected || typeof el.getBoundingClientRect !== 'function' || typeof getComputedStyle !== 'function') return;
 const key = this.headKey;
-const h1 = el.querySelector('h1');
+const h1 = el.querySelector('h1[lang="gn"]');
 const size = h1 ? this.titleSize(h1.textContent) : TITLE_PX;
 const was = this.state.fit && this.state.fit.key === key ? this.state.fit : { key, size: TITLE_PX, aside: 0, dip: 0 };
 if (size !== was.size) { this.setState({ fit: { key, size, aside: was.aside, dip: was.dip } }); return; }
@@ -410,11 +412,12 @@ else if (y1 > p[1] + HIM[1] - HOP) dip = Math.max(dip, Math.ceil(y1 - (p[1] + HI
 }
 return reach ? { aside: Math.max(ASIDE[1], Math.ceil(low + 4 - HIM[1] + HOP)), dip: 0 } : { aside: 0, dip };
 }
-/* the grown-ups' gate held down (by: the handle, their icon or the chip under it): its ring fills, and once it is
-   full letting go opens the screen. The screen opens on the release, not by a timer, so that the page adds its
-   history entry inside a tap (Chrome's Back skips one added without). A hold begun with the keyboard (key) ends,
-   unopened, when its handle loses the focus (Tab while the key is down, another window): the key is then let go
-   elsewhere, and the hold would stay on, full, for the next tap on either handle to open the screen */
+/* the grown-ups' gate held down (by: the handle, which is their icon, the chip under it, or home, the way out of a unit
+   they opened): its ring fills, and once it is full letting go opens the screen. The screen opens on the release, not
+   by a timer, so that the page adds its history entry inside a tap (Chrome's Back skips one added without). A hold
+   begun with the keyboard (key) ends, unopened, when its handle loses the focus (Tab while the key is down, another
+   window): the key is then let go elsewhere, and the hold would stay on, full, for the next tap on any handle to open
+   the screen */
 holdStart(by, key) {
 if (this.state.hold) return;
 this.keyHold = !!key;
@@ -436,21 +439,37 @@ clearTimeout(this.holdT);
 this.parts = (this.parts || 0) + 1;
 const full = this.state.full;
 this.setState({ hold: false, full: false, hint: !full && open, part: 0 });
-if (full && open && this.props.act) { this.props.act.go('Grownups'); return; }
+if (full && open && this.props.act) { this.through(this.state.by); return; }
 /* a short tap: the label under the icon says to hold it, for a moment */
 clearTimeout(this.hintT);
 this.hintT = setTimeout(() => { if (!this.gone) this.setState({ hint: false }); }, 2600);
 this.timers.push(this.hintT);
 }
+/* the gate open: their screen, or the child's own path, with the unit they opened put away */
+through(by) {
+if (by !== 'home') { this.props.act.go('Grownups'); return; }
+this.moved = true;
+this.props.act.view(null);
+}
+/* the card's second button goes with the path it leads away from: the focus that was on it goes to the title of the
+   path that is there now */
+refocus() {
+if (!this.moved || !this.headEl) return;
+this.moved = false;
+const on = document.activeElement, h = this.headEl.querySelector('h1');
+if (!h || (on && on !== document.body)) return;
+h.setAttribute('tabindex', '-1');
+try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
+}
 /* a click with no finger, mouse or key behind it (a screen reader's double tap, a switch, the voice) cannot be held:
-   the first says to tap again, and a second one on the gate within AGAIN_MS opens the screen. A finger's tap is never
-   one of these (tpCourse.unpointed), so a child does not come in this way */
-again() {
+   the first says to tap again, and a second one on the same handle within AGAIN_MS opens the gate. A finger's tap is
+   never one of these (tpCourse.unpointed), so a child does not come in this way */
+again(by) {
 if (this.state.hold) this.holdEnd(false);
 clearTimeout(this.againT);
-const twice = this.state.again;
-this.setState({ again: !twice, hint: false });
-if (twice) { this.props.act.go('Grownups'); return; }
+const twice = this.state.again && (this.state.by === 'home') === (by === 'home');
+this.setState({ again: !twice, hint: false, by });
+if (twice) { this.through(by); return; }
 this.againT = setTimeout(() => { if (!this.gone) this.setState({ again: false }); }, AGAIN_MS);
 this.timers.push(this.againT);
 }
@@ -708,25 +727,28 @@ go: (e) => { if (!act) return; e.preventDefault(); if (there) act.grade(there.co
 const order = C.ORDER();
 const sent = app.sent === undefined || app.sent === g;
 const mine = sent && !seen && !!cur && !!app.home && order.indexOf(app.home) > order.indexOf(g) && !!C.next(app, app.home) ? C.meta(app.home) : null;
-/* in a unit a grown-up opened, a smaller button with an arrow, no second «Jaha!», leads back to the child's own path:
-   it puts the unit away. (With larger letters it widens with its first line, which stands in it once more, not shown;
-   and the big button's words, beside another as big, go one under the other) */
+/* in a unit a grown-up opened, a smaller button with an arrow, no second «Jaha!», leads back to the child's own path,
+   held as the grown-ups' gate is (below): it puts the unit away. (With larger letters it widens with its first line,
+   which stands in it once more, not shown; and the big button's words, beside another as big, go one under the
+   other) */
 card.home = opened
-? { on: true, back: true, other: false, line: 'Esta unidad la abrió un grande.', btn: '', btnEs: 'Volver al camino', go: (e) => { if (act) { e.preventDefault(); act.view(null); } } }
+? { on: true, back: true, other: false, line: 'Esta unidad la abrió un grande.', btn: '', btnEs: 'Volver al camino', aria: 'Volver al camino: mantené apretado', go: null }
 : mine
-? { on: true, back: false, other: true, line: '¡Hay noches nuevas en ' + mine.label + '!', btn: 'Jaha!', btnEs: 'Ir a ' + mine.label, go: (e) => { if (act) { e.preventDefault(); act.grade(app.home); } } }
-: { on: false, back: false, other: false, line: '', btn: '', btnEs: '', go: (e) => e.preventDefault() };
+? { on: true, back: false, other: true, line: '¡Hay noches nuevas en ' + mine.label + '!', btn: 'Jaha!', btnEs: 'Ir a ' + mine.label, aria: '', go: (e) => { if (act) { e.preventDefault(); this.moved = true; act.grade(app.home); } } }
+: { on: false, back: false, other: false, line: '', btn: '', btnEs: '', aria: '', go: (e) => e.preventDefault() };
 /* on the site, a grade whose voice file failed (no connection, and it was never loaded on this phone): the card opens
    on a line that says so to the grown-ups, until the file comes. It takes the kicker's place, and the line above gives
-   way to it (its button says where it leads), so that the card still leaves the Moon in sight */
+   way to it (its button says where it leads), so that the card still leaves the Moon in sight; and it is a short one
+   (two lines with a phone's larger letters too), so that it leaves tonight's star in sight then */
 const silent = !!window.__tpSite && !!C.lost && C.lost(app);
-card.silent = { on: silent, off: !silent, line: silent ? 'La voz de ' + meta.label + ' todavía no está en este aparato: abrí este grado una vez con internet.' : '' };
+card.silent = { on: silent, off: !silent, line: silent ? 'Falta la voz de ' + meta.label + ': abrilo una vez con internet.' : '' };
 if (silent) card.home.on = false;
 card.gap = silent || card.home.on ? '6px' : '10px';
 /* the grown-ups' gate: held, a handle's ring fills; a short tap says to hold it, and a click that nothing holds says to
    tap again (again). Two handles, the same gate: their icon, and the chip under it, when there is one (each fills its
-   own ring, around what the finger holds). What the label under the icon says as it changes, a status line tells
-   whoever does not see it */
+   own ring, around what the finger holds); and on a unit they opened a third, «Volver al camino», which leads back to
+   the child's own path. What the label under the icon says as it changes (the third's: what the button itself says), a
+   status line tells whoever does not see it */
 const press = (by) => (e) => { if (!act || (e && e.button > 0)) return; this.holdStart(by); };
 const keyed = (by) => (e) => { if (!act || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); if (!e.repeat) this.holdStart(by, true); };
 /* held: a ring (len long) slides full in HOLD_MS; with reduced motion (no transition) it fills a third at a time */
@@ -758,12 +780,19 @@ ring: ['M71 2H', 140 - r, 'A', r, ' ', r, ' 0 0 1 ', 140 - r, ' ', 2 * r + 2, 'H
 len: Math.ceil(2 * (138 - 2 * r) + 2 * Math.PI * r)
 };
 sign.dash = sign.len + ' ' + sign.len;
+/* (the third's ring: 5 px off its pill of 116 by 64, wider with larger letters) */
+const home = this.state.by === 'home' && opened, homeLen = 337;
+const now = this.state.full ? 'full' : this.state.hint ? 'hint' : this.state.again ? 'again' : '';
+if (home && now) card.home.btnEs = { full: 'Soltá ahora', hint: 'Mantené apretado', again: 'Tocá otra vez' }[now];
+const clicked = (by) => (e) => { if (!act) return; e.preventDefault(); if (C.unpointed && C.unpointed(e)) this.again(by); };
 const gate = {
 down: press('icon'), key: keyed('icon'),
+homeDown: press('home'), homeKey: keyed('home'), homeClick: clicked('home'), home: ring('home', homeLen), homeDash: homeLen + ' ' + homeLen,
+homeRing: 'M65 2H91A37 37 0 0 1 91 76H39A37 37 0 0 1 39 2Z',
 chipDown: press('chip'), chipKey: keyed('chip'),
 up: () => this.holdEnd(true),
 cancel: () => this.holdEnd(false),
-click: (e) => { if (!act) return; e.preventDefault(); if (C.unpointed && C.unpointed(e)) this.again(); },
+click: clicked('icon'),
 keyUp: (e) => { if (e.key === 'Enter' || e.key === ' ') this.holdEnd(true); },
 /* the focus leaves the handle the keyboard holds: its key will be let go elsewhere, so the hold ends here, unopened (a
    pointer's hold is left alone: pressing one handle moves the focus off the other) */
@@ -771,9 +800,10 @@ blur: () => { if (this.keyHold) this.holdEnd(false); },
 /* the icon's circle is 151 long */
 icon: ring('icon', 151), chip: ring('chip', sign.len),
 ms: this.state.hold ? HOLD_MS + 'ms' : '160ms',
-label: this.state.full ? 'Soltá para abrir' : this.state.hint ? 'Mantené apretado' : this.state.again ? 'Tocá otra vez' : 'Para grandes',
-told: this.state.full ? 'Soltá para abrir.' : this.state.hint ? 'Mantené apretado para abrir.' : this.state.again ? 'Para abrir Para grandes, tocá otra vez.' : '',
-ink: this.state.full || this.state.hint || this.state.again ? '#FFD34E' : '#CFC6FF',
+label: (!home && { full: 'Soltá para abrir', hint: 'Mantené apretado', again: 'Tocá otra vez' }[now]) || 'Para grandes',
+told: !now ? '' : home ? { full: 'Soltá para volver al camino.', hint: 'Mantené apretado para volver al camino.', again: 'Para volver al camino, tocá otra vez.' }[now]
+: { full: 'Soltá para abrir.', hint: 'Mantené apretado para abrir.', again: 'Para abrir Para grandes, tocá otra vez.' }[now],
+ink: now && !home ? '#FFD34E' : '#CFC6FF',
 aria: 'Para grandes: lo que pide el MEC y cómo va. Mantené apretado para abrir'
 };
 /* one of several children: the animal of the one who plays (with one child, or an older engine, there is none); the
@@ -794,8 +824,10 @@ starsAria: (app.stars != null ? app.stars : C.stars(app)) + ' estrellas ganadas'
 starIcon: C.puffyD(10, 10.5, 8.6),
 /* the unit's kicker: its place in Spanish, then the figure's name, marked as Guarani */
 unitKicker: kicker, unitKickerGn: sky.gn.toUpperCase(),
-hasUnitGn: !!unit.gn, unitGn: C.norm(unit.gn || ''), unitEs: unit.es || '',
-headRef: this.headRef, titleSize: fit.size + 'px',
+hasUnitGn: !!unit.gn, unitEs: unit.es || '',
+title: unit.gn ? { lang: 'gn', text: C.norm(unit.gn), font: "'Baloo 2', 'Nunito', sans-serif", weight: '800', size: fit.size + 'px', line: '1.05', ink: '#FFF7EC' }
+: { lang: 'es', text: unit.es || '', font: 'inherit', weight: '700', size: '14px', line: '1.3', ink: '#CFC6FF' },
+headRef: this.headRef,
 toSky: nav('Sky'),
 talk: !!(this.state.said && this.state.voiced),
 /* the card comes in when the path opens, and stays while the tapir walks: it already shows the night he walks to */
