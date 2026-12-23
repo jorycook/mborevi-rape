@@ -17,6 +17,8 @@ body{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
 button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+/* the title, where the App moves the focus on a screen change: the keyboard's ring goes round it and the line under it */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
@@ -55,7 +57,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="position: absolute; left: 16px; right: 16px; top: 46px; box-sizing: border-box; padding: 6px 14px 8px 4px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; align-items: center; gap: 2px">
 <a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-<div style="display: flex; flex-direction: column; min-width: 0">
+<div data-ring="head" style="display: flex; flex-direction: column; min-width: 0">
 <h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 22px; font-weight: 800; line-height: 1.1">El cielo de los grados</h1>
 <div style="font-size: 12.5px; font-weight: 700; color: #5C4E86; line-height: 1.3">De la Luna al Sol, Mborevi'i camina toda la noche.</div>
 </div>

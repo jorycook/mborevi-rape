@@ -20,7 +20,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -31,7 +31,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <a href="{{ back.href }}" onClick="{{ back.go }}" aria-label="{{ back.aria }}" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; white-space: nowrap">¿Qué se habla en casa?</h1>
 </div>
-<div style="position: relative; margin-top: 2px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35">Para grandes: según la lengua de casa, el camino se parece a uno de los tres modelos bilingües del MEC.</div>
+<div style="position: relative; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -16px; padding: 0 16px 4px; display: flex; flex-direction: column">
+<div style="position: relative; margin-top: 2px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; flex-shrink: 0">Para grandes: según la lengua de casa, el camino se parece a uno de los tres modelos bilingües del MEC.</div>
 
 <div role="group" aria-label="La lengua que más se habla en casa" style="position: relative; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <sc-for list="{{ options }}" as="op" hint-placeholder-count="3">
@@ -39,13 +40,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="display: flex; align-items: center; gap: 10px">
 <div aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 3px solid #3B2418; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><div style="width: 10px; height: 10px; border-radius: 50%; background: #3B2418; opacity: {{ op.dotO }}"></div></div>
 <span style="flex-grow: 1; min-width: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.1">{{ op.es }}</span>
-<span style="flex-shrink: 0; padding: 1px 8px; border-radius: 10px; border: 1.5px solid #3B2418; background: {{ op.pill }}; font-size: 12px; font-weight: 800; line-height: 1.3; color: #2A1B3D">{{ op.model }}</span>
+<span style="flex-shrink: 0; padding: 1px 8px; border-radius: 10px; border: 1.5px solid #3B2418; background: {{ op.pill }}; font-size: 13px; font-weight: 800; line-height: 1.3; color: #2A1B3D">{{ op.model }}</span>
 </div>
 <div style="font-size: 13px; font-weight: 800; color: #5C4E86; line-height: 1.25">{{ op.short }}</div>
 <div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.3">{{ op.note }}</div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{ op.skills }}" as="sk" hint-placeholder-count="4">
-<div style="min-width: 0; box-sizing: border-box; padding: 2px 4px 3px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; border: {{ sk.border }}; background: {{ sk.bg }}; color: #2A1B3D"><span lang="gn" style="font-size: 13px; font-weight: {{ sk.weight }}">{{ sk.gn }}</span><span style="font-size: 12px; font-weight: 700; color: #5C4E86">{{ sk.es }}</span></div>
+<div style="min-width: 0; box-sizing: border-box; padding: 2px 4px 3px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; border: {{ sk.border }}; background: {{ sk.bg }}; color: #2A1B3D"><span lang="gn" style="font-size: 13px; font-weight: {{ sk.weight }}">{{ sk.gn }}</span><span style="font-size: 13px; font-weight: 700; color: #5C4E86">{{ sk.es }}</span></div>
 </sc-for>
 </div>
 </button>
@@ -53,8 +54,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 
 <div style="position: relative; margin-top: 6px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; flex-shrink: 0">La ley 1264/98 (art. 31) pide enseñar en la lengua materna desde el comienzo, y la otra lengua oficial también desde el inicio, como segunda lengua. Acá lo elegís vos y lo podés cambiar; en Preescolar todo es oral.</div>
-
-<div style="flex-grow: 1"></div>
+</div>
 <a href="Ready.dc.html" onClick="{{ next }}" aria-disabled="{{ nextOff }}" style="position: relative; height: 60px; border-radius: 30px; background: {{ nextBg }}; border: 3px solid #3B2418; box-shadow: {{ nextShadow }}; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; flex-shrink: 0; transition: background 200ms ease">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
 <span style="font-size: 15px; font-weight: 800; color: #4A3D72">{{ nextEs }}</span>

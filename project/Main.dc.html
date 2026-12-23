@@ -24,7 +24,7 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
    (the unit's place, its title, its Spanish), since round the title alone it would cross the lines above and under it;
    while it shows, the header is lifted above Mborevi'i (and lets taps through to him), so that the ring never passes
    behind him by the big star */
-@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid #FFF7EC;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
 @keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 @keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}

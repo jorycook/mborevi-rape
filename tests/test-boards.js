@@ -95,6 +95,24 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   if (rule === undefined) { if (/data-ring="head"/.test(src.replace(/<helmet>[\s\S]*?<\/helmet>/g, ''))) problems.push(f + ' rings its header with no rule for the title\'s ring'); return; }
   if (!/(^|;)z-index:2(;|$)/.test(rule) || !/(^|;)pointer-events:none(;|$)/.test(rule)) problems.push(f + ': while the title\'s ring shows, the header is not lifted above what is drawn after it and letting taps through (' + rule + ')');
 });
+/* Every screen the App shows has one heading, its title, which the App moves the focus to on a screen change (else a
+   screen reader or the keyboard would land on a nameless box that holds the whole screen); with a line of text right
+   under it in the same block, the title's ring goes round the block (data-ring), not through that line */
+{
+  const app = fs.readFileSync('project/App.dc.html', 'utf8');
+  const screens = [...app.matchAll(/<sc-if value="\{\{ at\.(\w+) \}\}"/g)].map((m) => m[1]);
+  if (screens.length < 20) problems.push('App.dc.html shows ' + screens.length + ' screens: the headings are not looked at');
+  screens.forEach((n) => {
+    const src = fs.readFileSync('project/' + n + '.dc.html', 'utf8');
+    const t = src.slice(src.indexOf('</helmet>'), src.indexOf('</x-dc>'));
+    const h = [...t.matchAll(/<h1[^>]*>/g)];
+    if (h.length !== 1) { problems.push(n + '.dc.html has ' + h.length + ' headings, not one'); return; }
+    if (!/margin: 0/.test(h[0][0])) problems.push(n + '.dc.html: its heading has the browser\'s own margins');
+    const before = t.slice(0, h[0].index).trimEnd(), after = t.slice(t.indexOf('</h1>', h[0].index) + 5).trimStart();
+    const block = before.slice(before.lastIndexOf('<'));
+    if (/^<div [^>]*flex-direction: column/.test(block) && /^<div [^>]*font-size/.test(after) && !/data-ring="head"/.test(block) && !/gap: [1-9]/.test(block)) problems.push(n + '.dc.html: the title\'s ring would cross the line under it');
+  });
+}
 /* The rhyme game's end card (2.º grado unit 6) draws its line, «¡Muy bien! 4 de 4 a la primera.», at 15 px: unit 6's
    small text was raised from 14 px (9.3 px on a 360×560 phone), and the card has room. The size the template gives
    that line, as the board's logic fills it in once the rhyme game is over */

@@ -34,6 +34,9 @@
   #box { margin: auto; position: relative; flex: none; width: 390px; height: 844px; }
   /* no grey or blue box over a tapped button on Android: each button answers a press with its own motion */
   #frame { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; -webkit-tap-highlight-color: transparent; }
+  /* a high-contrast theme of the system keeps the app's own colours, whose contrast is good: with the theme's, the
+     close and back keys, the speaker and the option chosen were lost */
+  @media (forced-colors: active) { #frame, #turn { forced-color-adjust: none; } }
   /* the app's links are its buttons: a long press on an iPhone does not open a preview of the page */
   #frame a { -webkit-touch-callout: none; }
   .msg { color: #FFF7EC; font: 700 17px/1.45 system-ui, sans-serif; padding: 120px 28px; text-align: center; }
@@ -57,10 +60,10 @@
   @keyframes tp-nap-zz { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.45; transform: translateY(-4px); } }
   @media (prefers-reduced-motion: reduce) { #loading * { animation: none !important; transition: none !important; } }
   #turn { position: fixed; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); color: #FFF7EC; text-align: center;
-    font: 700 15px/1.35 system-ui, sans-serif; }
+    margin: 0; padding: 12px 8px; border: 0; background: none; font: 700 15px/1.35 system-ui, sans-serif; cursor: pointer; }
   #turn[hidden] { display: none; }
   #turn svg { display: block; margin: 0 auto 8px; }
-  #turn p { margin: 0; }
+  #turn b { color: #FFD34E; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 </style>
 <noscript><style>#loading { display: none; }</style></noscript>
 <script defer src="runtime/vendor/react.production.min.js" onerror="window.__tpShellCut = 1"></script>
@@ -75,7 +78,7 @@
 </div>
 <noscript><p class="msg">Mborevi Rape necesita JavaScript: activalo en el navegador para jugar.</p></noscript>
 </div></div>
-<div id="turn" hidden><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="10" width="22" height="40" rx="5" stroke="#FFF7EC" stroke-width="4"/><path d="M34 44h6" stroke="#FFF7EC" stroke-width="4"/><path d="M9 40A22 22 0 0 1 12 15" stroke="#FFD34E" stroke-width="4"/><path d="M5 21l7-6 6 7" stroke="#FFD34E" stroke-width="4"/></svg><p>Girá el teléfono para verlo más grande.</p></div>
+<button type="button" id="turn" hidden><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="10" width="22" height="40" rx="5" stroke="#FFF7EC" stroke-width="4"/><path d="M34 44h6" stroke="#FFF7EC" stroke-width="4"/><path d="M9 40A22 22 0 0 1 12 15" stroke="#FFD34E" stroke-width="4"/><path d="M5 21l7-6 6 7" stroke="#FFD34E" stroke-width="4"/></svg>Girá el teléfono para verlo más grande, <b>o tocá acá</b></button>
 <script>
 (function () {
   var box = document.getElementById('box'), frame = document.getElementById('frame'), turn = document.getElementById('turn');
@@ -96,16 +99,34 @@
   /* The scale that fits the window, but never so small that the text cannot be read (then the page scrolls), nor
      more than one and a half times the drawing. A phone held sideways (Chrome's bars leave it a window as short as
      260 px) shows the whole screen, however small, with a note beside it to turn the phone, rather than hide its
-     buttons below the fold. A phone is told by its touch screen's size, and «sideways» by the screen, not the window:
+     buttons below the fold; a tap on the note (a phone in a holder, a child who cannot turn it) draws it at its own size
+     instead, and the page scrolls. A phone is told by its touch screen's size, and «sideways» by the screen, not the window:
      a phone in split screen has a short, wide window while upright, and turning it would not help (it scrolls
      instead, as any short window does). The browser's own zoom (Ctrl +) made while the page is open is kept: the
      window keeps its size while the page's pixels grow, and the app grows with them (the page scrolls) instead of
-     being fitted back to the size it had.
-     The grown-ups' two screens are text in a list that scrolls by itself, so nothing is hidden by showing less of it at
-     once: in a window too short for the whole drawing they fill its width instead, up to their own size (13 px text
-     would be under 9 px on a small phone), and are as tall as the window (--list-h, at least LIST_H of the drawing). */
-  var zoom = 1, last = null, list = false;
-  var LISTS = ['Grownups', 'Words'], LIST_H = 420;
+     being fitted back to the size it had. So is one in force when the page opens (the browser keeps for a site the zoom
+     made on an earlier visit): already, below.
+     The grown-ups' two screens, and the three a grown-up reads before the first night (the grade, the language at home,
+     the grade's sky), are text in a list that scrolls by itself, so nothing is hidden by showing less of it at once: in
+     a window too short for the whole drawing they fill its width instead, up to their own size (13 px text would be
+     under 9 px on a small phone), and are as tall as the window (--list-h, at least LIST_H of the drawing). */
+  var zoom = 1, last = null, list = false, large = false;
+  /* The zoom in force as the page opens, read once the window's outer size is known: with a mouse (a phone has no such
+     zoom), one of the browser's own steps (Chrome's and Edge's) by which the page's window, grown, is as wide as the
+     browser's and leaves room above it for the tabs and bars only, and without which the pixel ratio is a screen's own
+     (a multiple of a quarter). A panel or tabs beside the page narrow it without that, and are not taken for a zoom */
+  var STEPS = [1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5], known = false;
+  function already(now) {
+    if (known || !now.ow || !now.oh) return 1;
+    known = true;
+    if (!media('(pointer: fine)')) return 1;
+    for (var i = 0; i < STEPS.length; i++) {
+      var side = now.ow - now.w * STEPS[i], bars = now.oh - now.h * STEPS[i], own = 4 * now.r / STEPS[i];
+      if (Math.abs(own - Math.round(own)) < 0.05 && Math.abs(side) < Math.max(24, 0.02 * now.ow) && bars > -8 && bars < 240) return STEPS[i];
+    }
+    return 1;
+  }
+  var LISTS = ['Grownups', 'Words', 'Grade', 'Home', 'Ready'], LIST_H = 420;
   function phoneSideways() {
     var sc = window.screen || {};
     if (!media('(pointer: coarse)') || !(Math.min(sc.width || 0, sc.height || 0) < 600)) return false;
@@ -121,10 +142,11 @@
     var now = measure(), w = now.w, h = now.h;
     if (last && last.ow && last.oh && now.r !== last.r && now.ow === last.ow && now.oh === last.oh && (w !== last.w || h !== last.h) &&
         media('(pointer: fine)')) zoom = Math.max(1, zoom * now.r / last.r);
+    zoom = Math.max(zoom, already(now));
     last = now;
     var s = Math.min(w * zoom / 390, h * zoom / 844, 1.5);
     var sideways = phoneSideways();
-    var least = sideways ? 0.2 : 0.6;
+    var least = sideways ? (large ? Math.min(1, w / 390) : 0.2) : 0.6;
     if (!(s > least)) s = least;
     var tall = 844;
     if (list) {
@@ -153,13 +175,31 @@
     if (!last) return;
     var n = measure();
     if (n.r === last.r && (n.w !== last.w || n.h !== last.h)) fit();
-    else if ((!last.ow || !last.oh) && n.r === last.r) last = n;
+    else if ((!last.ow || !last.oh) && n.r === last.r) { last = n; if (n.ow && n.oh) fit(); }
   };
   remeasure();
   if (window.requestAnimationFrame) window.requestAnimationFrame(remeasure);
   document.addEventListener('DOMContentLoaded', remeasure);
   window.addEventListener('load', remeasure);
-  /* the app's buttons are links (to this page): a long press opens no link menu (Android; the iPhone's is the CSS above) */
+  turn.addEventListener('click', function () { large = true; fit(); try { window.scrollTo(0, 0); } catch (e) {} });
+  /* The app's buttons are links (to this page), drawn like the buttons beside them: the space bar presses them too, as
+     it does a button (the page does not scroll by a screen; let go on the same link, it is pressed), but for a link that
+     answers the key itself (the grown-ups' gate, held) */
+  var spaced = null;
+  function linkOf(t) { return t && t.closest ? t.closest('#frame a[href]') : null; }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== ' ' && e.key !== 'Spacebar') return;
+    var a = e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey ? null : linkOf(e.target);
+    if (a) e.preventDefault();
+    if (!e.repeat) spaced = a;
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.key !== ' ' && e.key !== 'Spacebar') return;
+    var a = spaced;
+    spaced = null;
+    if (a && a === linkOf(e.target)) a.click();
+  });
+  /* a long press on one of them opens no link menu (Android; the iPhone's is the CSS above) */
   frame.addEventListener('contextmenu', function (e) {
     var t = e.target;
     if (t && t.closest && t.closest('a[href]')) e.preventDefault();

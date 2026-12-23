@@ -2361,6 +2361,136 @@ async function pagesLike() {
     await ctx.close();
   }
 
+  // 50. a high-contrast theme of the system (forced colours) leaves the app its own colours, by which its keys, its
+  //     crossed-out speaker and the option chosen are told apart
+  if (want(50)) {
+    const ctx = await b.newContext({ ...phone, forcedColors: 'active' }); const p = await ctx.newPage();
+    await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+    const m = await p.evaluate(() => {
+      const a = document.querySelector('#frame a[href]'), c = getComputedStyle(a);
+      return { theme: matchMedia('(forced-colors: active)').matches, key: c.backgroundColor, ink: c.color, sky: getComputedStyle(a.parentElement).backgroundImage.slice(0, 15) };
+    });
+    check('with a high-contrast theme the app keeps its own colours', m.theme && m.key === 'rgb(255, 211, 78)' && m.ink === 'rgb(42, 27, 61)', JSON.stringify(m));
+    await ctx.close();
+  }
+
+  // 51. the space bar presses the app's links, drawn as keys, as it does the buttons beside them: once however long it is
+  //     held, the page not scrolling by a screen; let go on another link it presses neither; the grown-ups' gate, held
+  //     with it, opens as it does with Enter
+  if (want(51)) {
+    const ctx = await b.newContext({ viewport: { width: 1366, height: 460 } }); const p = await ctx.newPage();
+    await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+    const at = () => p.evaluate(`(() => { const s = ${APPSTATE}, h = document.querySelector('#frame a[href]'); return { screen: s && s.screen, key: h ? h.innerText.replace(/\\s+/g, ' ').trim() : '', y: Math.round(window.scrollY) }; })()`);
+    const scrolls = await p.evaluate(() => document.scrollingElement.scrollHeight - window.innerHeight);
+    await p.locator('#frame a[href]').first().focus();
+    await p.keyboard.down(' '); await p.keyboard.down(' '); await p.keyboard.down(' '); await p.keyboard.up(' ');
+    await p.waitForTimeout(900);
+    const a1 = await at();
+    await p.keyboard.press(' '); await p.waitForTimeout(900);
+    const a2 = await at();
+    check('the space bar presses a link drawn as a key, once however long it is held, and the page stays where it is',
+      scrolls > 0 && a1.screen === 'Welcome' && /^Jaha!/.test(a1.key) && a1.y === 0 && a2.screen === 'Grade' && a2.y === 0, scrolls + ' px to scroll; ' + JSON.stringify([a1, a2]));
+    await p.locator('#frame a[href]').last().focus();
+    await p.keyboard.down(' '); await p.locator('#frame a[href]').first().focus(); await p.keyboard.up(' '); await p.waitForTimeout(700);
+    const a3 = await at();
+    check('…let go on another link, it presses neither', a3.screen === 'Grade', JSON.stringify(a3));
+    await seeded(p, `return C.sample('g1', 'L2', 5);`);
+    const gate = p.locator('#frame a[aria-label^="Para grandes"]');
+    await gate.focus(); await p.keyboard.press(' '); await p.waitForTimeout(700);
+    const a4 = await at();
+    await gate.focus(); await p.keyboard.down(' '); await p.waitForTimeout(1700); await p.keyboard.up(' '); await p.waitForTimeout(700);
+    const a5 = await at();
+    check('…and the grown-ups\' gate still opens only when it is held', a4.screen === 'Main' && a5.screen === 'Grownups', a4.screen + ' → ' + a5.screen);
+    await ctx.close();
+  }
+
+  // 52. the browser's zoom in force as the page opens (kept for the site from an earlier visit) enlarges the app too: at
+  //     150 % it is one and a half times as wide as the window's pixels alone would have it. Not a panel or tabs beside
+  //     the page (they narrow it, and the pixel ratio stays the screen's), nor a phone, whose outer size says other things
+  if (want(52)) {
+    const open = async (view, inner, outer, ratio) => {
+      const ctx = await b.newContext(view); const p = await ctx.newPage();
+      await p.addInitScript(([iw, ih, ow, oh, r]) => {
+        const put = (k, v) => Object.defineProperty(window, k, { get: () => v, configurable: true });
+        put('innerWidth', iw); put('innerHeight', ih); put('outerWidth', ow); put('outerHeight', oh); put('devicePixelRatio', r);
+      }, [...inner, ...outer, ratio]);
+      await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
+      const w = await p.evaluate(() => document.getElementById('box').getBoundingClientRect().width / 390);
+      await ctx.close();
+      return w;
+    };
+    const desk = { viewport: { width: 1366, height: 657 } }, near = (x, y) => Math.abs(x - y) < 0.01;
+    const plain = await open(desk, [1366, 657], [1366, 768], 1);
+    const zoomed = [];
+    for (const z of [1.1, 1.25, 1.5, 2]) zoomed.push([z, await open(desk, [Math.round(1366 / z), Math.round(657 / z)], [1366, 768], z)]);
+    check('the zoom in force as the page opens enlarges the app', near(plain, 657 / 844) && zoomed.every(([, s]) => near(s, plain)), plain.toFixed(3) + '; ' + zoomed.map(([z, s]) => z + ' → ' + s.toFixed(3)).join(', '));
+    const panel = await open(desk, [911, 657], [1366, 768], 1);
+    const tabs = await open(desk, [1240, 700], [1366, 768], 1);
+    const sharp = await open(desk, [1093, 648], [1366, 768], 1.25);
+    const touch = await open({ ...phone, viewport: { width: 360, height: 560 } }, [360, 560], [540, 940], 1.5);
+    check('…a panel or tabs beside the page (also on a screen of finer pixels), or a phone, are not taken for a zoom',
+      near(panel, 657 / 844) && near(tabs, 700 / 844) && near(sharp, 648 / 844) && near(touch, 560 / 844), [panel, tabs, sharp, touch].map((x) => x.toFixed(3)).join(', '));
+  }
+
+  // 53. the note beside the app on a phone held sideways can be tapped by whoever cannot turn it (a phone in a holder):
+  //     the app is then drawn in its own size, the page scrolls, and the note goes
+  if (want(53)) {
+    const ctx = await b.newContext({ viewport: { width: 802, height: 293 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
+    await seeded(p, `return C.sample('g1', 'L2', 5);`);
+    const look = () => p.evaluate(() => ({ s: +(document.getElementById('box').getBoundingClientRect().width / 390).toFixed(3), note: !document.getElementById('turn').hidden,
+      name: document.getElementById('turn').innerText.replace(/\s+/g, ' ').trim(), scrolls: document.scrollingElement.scrollHeight - window.innerHeight }));
+    const a = await look();
+    await p.locator('#turn').tap(); await p.waitForTimeout(300);
+    const c = await look();
+    const go = p.getByRole('link', { name: /^Jaha!/ }).first();
+    await go.tap(); await p.waitForTimeout(800);
+    const st = await appState(p), d = await look();
+    check('a phone held sideways that cannot be turned: a tap on the note draws the app in its own size, and the page scrolls',
+      a.s < 0.4 && a.note && /o tocá acá/.test(a.name) && c.s === 1 && !c.note && c.scrolls > 500 && st.screen === 'Tonight' && d.s === 1, JSON.stringify([a, c, st.screen, d]));
+    await ctx.close();
+  }
+
+  // 54. the three screens a grown-up reads before the first night (grade, language at home, the grade's sky): on a small
+  //     phone their text is 12 px or more (it was 8 to 10), in a list that scrolls to its last line, with the yellow key
+  //     in the window; on a phone as tall as the drawing nothing scrolls, in any grade
+  if (want(54)) {
+    const NODE = APPSTATE.replace('return s.state;', 'return s;');
+    const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();
+    await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
+    const show = async (screen, g) => { await p.evaluate(`(() => { const a = ${NODE}; a.setState({ screen: '${screen}', grade: '${g}', gradeSet: true, home: '${g}', track: 'L2', trackSet: true }); })()`); await p.waitForTimeout(160); };
+    const read = () => p.evaluate(() => {
+      const fr = document.getElementById('frame'), s = document.getElementById('box').getBoundingClientRect().width / 390;
+      const list = [...fr.querySelectorAll('div')].find((e) => getComputedStyle(e).overflowY === 'auto');
+      let least = 99, what = '';
+      fr.querySelectorAll('*').forEach((e) => {
+        if (e.closest('svg, [aria-hidden="true"]') || ![...e.childNodes].some((x) => x.nodeType === 3 && x.data.trim())) return;
+        const px = parseFloat(getComputedStyle(e).fontSize) * s;
+        if (px < least) { least = px; what = e.textContent.trim().slice(0, 24); }
+      });
+      const over = list ? list.scrollHeight - list.clientHeight : null;
+      if (list) list.scrollTop = 9999;
+      const texts = list ? [...list.querySelectorAll('div, span')].filter((x) => !x.childElementCount && x.textContent.trim()) : [];
+      const end = texts.length ? texts[texts.length - 1].getBoundingClientRect().bottom : null, box = list ? list.getBoundingClientRect().bottom : null;
+      if (list) list.scrollTop = 0;
+      const keys = [...fr.querySelectorAll('a[href]')], key = keys[keys.length - 1].getBoundingClientRect();
+      return { least: +least.toFixed(1), what, over, end: end !== null && end <= box + 0.5, key: key.top >= 0 && key.bottom <= window.innerHeight };
+    });
+    const small = [];
+    for (const n of ['Grade', 'Home', 'Ready']) { await show(n, 'g1'); small.push([n, await read()]); }
+    check('360x640: the grade, the language at home and the sky are read at 12 px or more, scroll to their last line, and keep their key in the window',
+      small.every(([, r]) => r.least >= 12 && r.over > 0 && r.end && r.key), JSON.stringify(small));
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
+    const cut = []; let seen = 0;
+    const grades = await p.evaluate(() => window.tpCourse.grades().map((g) => g.code));
+    for (const n of ['Grade', 'Home', 'Ready']) for (const g of grades) {
+      await show('Welcome', g); await show(n, g);
+      const r = await read(); seen++;
+      if (r.over === null || r.over > 0 || !r.key) cut.push(n + ' ' + g + ' ' + JSON.stringify(r));
+    }
+    check('390x844: they show whole, nothing to scroll, in every grade', seen === 30 && !cut.length, seen + ' seen' + (cut.length ? ': ' + cut.join('; ') : ''));
+    await ctx.close();
+  }
+
   await b.close();
   const bad = results.filter((r) => !r.ok);
   console.log(`\n${results.length - bad.length} of ${results.length} checks passed`);

@@ -64,7 +64,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ awake }}" hint-placeholder-val="{{ false }}">
 <div role="status" style="position: absolute; left: 150px; right: 20px; top: 150px; box-sizing: border-box; padding: 12px 14px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; flex-direction: column; gap: 2px; animation: tp-pop 420ms ease-out">
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.2">Maitei! Che réra Mborevi'i.</div>
-<div style="font-size: 13px; font-weight: 700; color: #5C4E86">¡Hola! Me llamo Mborevi'i, el tapir.</div>
+<div style="font-size: 15px; font-weight: 700; line-height: 1.3; color: #5C4E86">¡Hola! Me llamo Mborevi'i, el tapir.</div>
 </div>
 </sc-if>
 
@@ -87,7 +87,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </a>
 
-<div style="position: absolute; left: 24px; right: 24px; bottom: 40px; text-align: center; font-size: 13px; font-weight: 700; color: #C9BEFF; line-height: 1.4">Sigue los grados de la escuela paraguaya, del Preescolar al 9.º grado.</div>
+<div style="position: absolute; left: 24px; right: 24px; bottom: 40px; text-align: center; font-size: 15px; font-weight: 700; color: #C9BEFF; line-height: 1.35">Sigue los grados de la escuela paraguaya. {{ written }}</div>
 
 </div>
 </x-dc>
@@ -123,12 +123,15 @@ return;
 if (Date.now() - (this.wokeAt || 0) < 600) { e.preventDefault(); return; }
 if (act) { e.preventDefault(); act.go('Grade'); }
 };
+/* the grades that can be played today (the program goes on to 9.º grado) */
+const now = C.grades().filter((g) => g.ready).map((g) => g.label);
 /* Safari on an iPhone or iPad, outside the home-screen icon (navigator.standalone is false only there), on the site */
 const ios = !!(window.__tpSite && typeof navigator !== 'undefined' && navigator.standalone === false);
 return {
 /* no star on the title and the lines under it (with the iPhone note under them, the three stand higher) */
 field: C.starfield('welcome', 390, 30, 600, 72, [[20, ios ? 484 : 500, 370, 640]]),
 ios,
+written: now.length > 1 ? 'Por ahora, de ' + now[0] + ' a ' + now[now.length - 1] + '.' : now.length ? 'Por ahora, ' + now[0] + '.' : '',
 /* the title at its height; with the note under it, the two stand above the button (12 px clear of it) */
 head: ios ? { top: 'auto', bottom: '172px' } : { top: '520px', bottom: 'auto' },
 awake,
