@@ -21,7 +21,7 @@
 # alternates of a key (below) stay with it.
 # Each entry keeps what the check found wrong with its take (why: lost_nasal, lost_first, lost_puso), which the page
 # says.
-# With --alt, the run's clips go on the page as alternates (status «alt», «Alternativa: no está en la app»), to be
+# With --alt, the run's clips go on the page as alternates (status «alt», «Otra toma: no está en la app»), to be
 # compared with the app's, which they never replace: a clip of a key the app has (an entry on the page that is not an
 # alternate) is listed under that key, «#» and its take number (`w:sa'yju#3`, «toma 3»), or «#» and --tag's word,
 # right after the entries of its key; a clip of a key the app does not have (an alternate line of a text) keeps its

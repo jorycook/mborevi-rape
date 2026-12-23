@@ -28,7 +28,10 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
 const fs = require('fs');
-const { lost } = require('./records.js'); /* the words whose clip a listener has taken out since */
+/* the words whose clip a listener has taken out since: the rules of the big star of 2.º grado's unit 6 and of the rhyme
+   game's wrong cards are tried with it put back (records.js) */
+const { lost } = require('./records.js');
+const withLost = () => Object.assign({}, window.__tpVoiced, ...lost.map((w) => ({ ['w:' + w]: 1 })));
 const C = window.tpCourse;
 global.DCLogic = class { constructor(p) { this.props = p || {}; this.state = {}; } setState(x) { this.state = Object.assign({}, this.state, typeof x === 'function' ? x(this.state) : x); } };
 const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; global.clearTimeout = () => {};
@@ -972,7 +975,8 @@ let rhymes = 0, texts6 = 0;
   const lineKeys = C.sessions('g2').filter((x) => x.unit === 6 && C.textOf(x)).flatMap((x) => C.textLines(x).map((l) => W(l.gn)).concat((C.textOf(x).asks || []).filter((a) => a.gn).map((a) => W(a.gn))));
   for (const lines of [false, true]) {
     const voicedWas = window.__tpVoiced;
-    if (lines) { window.__tpVoiced = Object.assign({}, voicedWas); lineKeys.forEach((k) => { window.__tpVoiced[k] = 1; }); }
+    window.__tpVoiced = withLost();
+    if (lines) lineKeys.forEach((k) => { window.__tpVoiced[k] = 1; });
     for (const quiet of [false, true]) {
       for (const track of ['L1', 'L2', 'BI']) {
         for (let k = 0; k < 4; k++) {
@@ -1057,6 +1061,8 @@ let foilRounds = 0;
   const twoNamed = (k) => !!named[k] && named[k].size > 1;
   if (!twoNamed('y')) problems.push('the rhyme game: 2.º grado no longer names the glass «y» and «Hay\'use» (this test\'s case)');
   let vowelRights = 0, alikeRounds = 0, back = 0;
+  const voicedWas = window.__tpVoiced;
+  window.__tpVoiced = withLost();
   for (let k = 0; k < 1500; k++) {
     const salt = 'foils' + k;
     const rounds = C.rhymeRounds(s, 'L2', salt);
@@ -1082,8 +1088,7 @@ let foilRounds = 0;
       if (C.onset(r.cue) === C.onset(r.right)) {
         alikeRounds++;
         const any = C.rhymeFoils(r.cue, r.right, s, 99, 'all', null).some((f) => C.onset(f) === C.onset(r.right));
-        /* (one less where a listener has taken the clip of such a word out: the deal cannot say it) */
-        if (any && !lost.some((gn) => C.onset({ gn }) === C.onset(r.right)) && !foils.some((f) => C.onset(f) === C.onset(r.right))) bad(s, 'L2', 'rhyme', where + ': «' + r.cue.gn + '» and «' + r.right.gn + '» begin alike and no wrong card does (' + foils.map((f) => f.gn).join(', ') + '): the first letter finds the answer');
+        if (any && !foils.some((f) => C.onset(f) === C.onset(r.right))) bad(s, 'L2', 'rhyme', where + ': «' + r.cue.gn + '» and «' + r.right.gn + '» begin alike and no wrong card does (' + foils.map((f) => f.gn).join(', ') + '): the first letter finds the answer');
       }
       asked[C.fold(r.cue.gn)] = 1;
       asked[C.fold(r.right.gn)] = 1;
@@ -1094,6 +1099,7 @@ let foilRounds = 0;
     });
     Object.keys(names).forEach((p) => { if (names[p].size > 1) bad(s, 'L2', 'rhyme', 'the rhyme game, salt «' + salt + '»: the picture ' + p + ' shows as «' + [...names[p]].join('» and «') + '»'); });
   }
+  window.__tpVoiced = voicedWas;
   if (!vowelRights) problems.push('the rhyme game: no round over 1500 plays whose right word begins with a vowel');
   if (!alikeRounds) problems.push('the rhyme game: no round over 1500 plays whose cue begins like the right word');
   /* only those are set aside: another wrong card of an earlier round may come back (none did when every picture shown

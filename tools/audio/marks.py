@@ -21,8 +21,10 @@
 #   - a clip of the app marked «Suena bien» stays in it, approved (as a clip that enters it): recheck.py will not make
 #     it again;
 #   - a mark whose entry is not on the page, or whose entry has another key than the mark says, is reported;
-#   - the others change nothing: a held clip marked «Suena mal» stays held, a mark taken back (no verdict) counts as
-#     none.
+#   - the others change nothing: a held clip marked «Suena mal» stays held, a mark cleared (no verdict) counts as none.
+# A mark once applied is taken back by the other one, applied in its turn: a clip marked «Suena mal» and then «Suena
+# bien» is again in the files it was in, the same audio, and its entry over its other takes, without that why (and
+# approved).
 # A note is shown with its mark. It runs dry: it says what it would do. With --apply it writes the sound files, the
 # index and the page; with --check it fails (exit code 1) when a mark is still to be applied.
 # Usage: python3 tools/audio/marks.py MARKS_DIR|MARKS.json [--page voces/clips.json] [--inventory inventory.json]
@@ -186,11 +188,19 @@ def main():
         if c['id'] in entering or c['id'] in approving:
             c['status'] = 'app'
             c['approved'] = (entering.get(c['id']) or approving.get(c['id'])).get('at') or True
+            if BAD in c.get('why', []):   # an earlier «Suena mal», taken back
+                c['why'] = [w for w in c['why'] if w != BAD]
         elif c['id'] in holding:
             c['status'] = 'held'
             c['why'] = [w for w in c.get('why', []) if w != BAD] + [BAD]
             c.pop('approved', None)
     page.sort(key=lambda c: c['status'] != 'held')   # stable: the held clips first, as the page lists them
+    # a clip that enters stands over its other takes (key#…), if the page has any: their notes say so
+    for c in [c for c in page if c['id'] in entering]:
+        rest = [x for x in page if x is not c]
+        at = next((i for i, x in enumerate(rest) if x['key'].startswith(c['key'] + '#')), None)
+        if at is not None:
+            page = rest[:at] + [c] + rest[at:]
     with open(a.page, 'w', encoding='utf-8') as fh:
         json.dump(page, fh, ensure_ascii=False)
     after = sound_files()

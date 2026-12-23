@@ -1163,7 +1163,7 @@ class Ids(unittest.TestCase):
 
 class Review(unittest.TestCase):
     """merge_review.py: a run's clips on the listening page (voces/clips.json), each id naming one audio; with --alt, as
-    alternates («Alternativa: no está en la app»), never in the place of the app's clip"""
+    alternates («Otra toma: no está en la app»), never in the place of the app's clip"""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -1935,6 +1935,30 @@ class Marks(unittest.TestCase):
         c = next(x for x in read_json(self.page) if x['key'] == 'w:pira')
         self.assertEqual((c['status'], c['why'], c['id']), ('held', ['marked_bad'], review.key_id('w:pira')))
         self.assertNotIn('approved', c)
+
+    def test_a_mark_is_taken_back_by_the_other_one(self):
+        # «Suena mal», applied, then «Suena bien»: the clip is again in every file it was in, the index has it, and its
+        # entry is where it was, over its other take, with nothing left of the first mark but for approved
+        before = self.files()
+        self.mark('w:tesa', 'bad')
+        self.marks_py('--apply')
+        self.assertEqual([c['key'] for c in read_json(self.page)], ['w:che tĩ', 'w:jasy', 'w:tesa', 'w:pira', 'w:kururu', 'w:tesa#antes'])
+        self.assertNotIn('w:tesa', self.voiced())
+        self.mark('w:tesa', 'ok')
+        self.assertIn('enters the app: w:tesa', self.marks_py('--apply'))
+        self.assertEqual(self.files(), before)
+        self.assertEqual(self.voiced(), self.voiced0)
+        at = '2026-12-03T15:57:18.549Z'
+        self.assertEqual(read_json(self.page), [dict(c, approved=at) if c['key'] == 'w:tesa' else c for c in self.before])
+        # the other way round: let in, then marked «Suena mal», it is held again, and the app is as it was
+        self.mark('w:che tĩ', 'ok')
+        self.marks_py('--apply')
+        self.assertIn('w:che tĩ', self.files()['g1'])
+        self.mark('w:che tĩ', 'bad')
+        self.marks_py('--apply')
+        self.assertEqual(self.files(), before)
+        c = next(x for x in read_json(self.page) if x['key'] == 'w:che tĩ')
+        self.assertEqual((c['status'], c['why'], c.get('approved')), ('held', ['lost_nasal', 'marked_bad'], None))
 
     def test_an_alternate_marked_ok_is_only_reported(self):
         self.mark('w:tesa#antes', 'ok', listed=True)

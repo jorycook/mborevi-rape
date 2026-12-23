@@ -1314,14 +1314,17 @@ first (an approved clip of the app «Alguien lo escuchó y lo marcó «Suena bie
 reconocedor, que …» when the recognizer found something; a clip marked «Suena mal» «No suena en la app porque alguien lo
 escuchó y lo marcó «Suena mal».» when held, «Alguien lo escuchó…» when not, then « Además, el reconocedor …»), then the
 recognizer's findings as before. Every code the page's clips carry and the voice tools write must have its words, and
-every held clip's line must say why. The page opens on the clips the app says, and the line over the list says how many
-wait for a person, leads to them and there says what their marks do. Every grade with clips must have its name on the
-page and its button in the filter of grades. It also holds the marks' export at the page's foot: folded away, a
-read-only box with every mark as one JSON array (`{id, data: {verdict, note, grade, key, text, at}}`, by id), «Copiar»,
-and «No hay marcas.» with none; and the page writes nothing but a mark. «Copiar» says beside it what happened, on every
-route a browser may take: «Copiado.» when the clipboard took the text or the browser's own copy of the selection worked,
-«No se pudo copiar: el texto quedó seleccionado.» when neither did; the text stays selected either way, and the line
-goes at each tap (so that a second «Copiado.» is said again) and when the marks change.
+every held clip's line must say why. A row says that the recognizer «lo oyó igual» only when the text it heard has every
+letter of the clip's, marks too; «lo oyó casi igual» when only what it does not always write changed (an accent, a puso
+before a vowel, the mark of a g̃). The page opens on the clips the app says, and the line over the list says how many of
+the grade chosen wait for a person (one marked «Suena mal» waits for nobody), leads to them and there says what their
+marks do. Every grade with clips must have its name on the page and its button in the filter of grades. It also holds
+the marks' export at the page's foot: folded away, a read-only box with every mark as one JSON array (`{id, data:
+{verdict, note, grade, key, text, at}}`, by id), «Copiar», and «No hay marcas.» with none; and the page writes nothing
+but a mark. «Copiar» says beside it what happened, on every route a browser may take: «Copiado.» when the clipboard took
+the text or the browser's own copy of the selection worked, «No se pudo copiar: el texto quedó seleccionado.» when
+neither did; the text stays selected either way, and the line goes at each tap (so that a second «Copiado.» is said
+again) and when the marks change.
 
 ```bash
 node tests/test-sw.js
@@ -1337,8 +1340,9 @@ have come along.
 
 Two files there are no tests of their own. `tests/child.js` plays the boards on a clock and a sound of its own for
 test-tales.js, test-games.js, test-help.js, test-recall.js, test-star.js and test-lost.js, and `tests/records.js` holds
-a record's clips for test-g3-unit1.js, test-g3-unit2.js and test-greetings.js, and tells the tests of the lessons which
-words a listener has taken the clip of since (`marks.py`, further on).
+a record's clips for test-g3-unit1.js, test-g3-unit2.js, test-greetings.js and test-docs.js, and tells the tests of the
+lessons which words a listener has taken the clip of since (`marks.py`, further on); `tests/test-records.js` tries it on
+small trees of its own, with a mark applied, taken back or left half applied.
 
 ```bash
 node tests/test-clips.js
@@ -1358,7 +1362,7 @@ GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pu
 with `TP_SAMPLE`, on the screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister, the
 song, the first game on the poem's night and the big star), of 3.º grado's units 1 (its first game, what a task needs,
 the house at night, the recipe, the sentence and the big star) and 2 (a tale, its pictures in order, its map, a story
-made, the race said in turns and the big star), and of the words a night opens with, the voice check's 173 tests
+made, the race said in turns and the big star), and of the words a night opens with, the voice check's 174 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions: its
 tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so that
 one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js` draws now
@@ -1702,7 +1706,7 @@ That bar proves nothing by itself: of 225 takes of six phrases with a plain g, w
 it too, 20 of them takes of two single words (*oguata* 7, *jaguarete* 13). So the clips with a g̃ are the most nasal of
 the takes heard right, and they go first on the listening page, after the held ones.
 
-The check runs without the models, and is tested (173 tests) on the transcripts the recognizer gave for the app's clips
+The check runs without the models, and is tested (175 tests) on the transcripts the recognizer gave for the app's clips
 (and the g̃'s measure and its bar with stand-ins for the recognizer, `unit_keys.js` and `inventory.js` on lessons with
 texts and a rhyme bank, `inventory.js`'s ends for the wrong cards the project's own rhyme games deal, the held words
 among them (the deal looks ahead: a word taken out of the voice index keeps its end), the takes of `--exact`,
@@ -1773,18 +1777,20 @@ marked «Suena bien» is approved the same way). A clip of the app marked «Suen
 alternate marked «Suena bien» is only reported, and so is a mark made on a clip of the app that a re-take has since
 replaced: its entry, the same take under the same id, is now the alternate `key#antes…` (or `w:sa'yju#3`), and the mark,
 which names the key it had then, is that alternate's. A mark whose entry is gone, or has another key, is reported as not
-found. Then run `node tests/test-engine.js --write`, so that `tests/unvoiced.json` lists the silent words as they now
-are, and `node tests/test-bigstar.js --write`, since a word that can now be heard changes what the big star asks by ear.
-The records in `docs/` stay as they are: they tell how a clip was chosen, and their tests undo a mark applied since
-before they compare (`tests/records.js`), and hold that it was applied whole. A word whose clip a listener took out is
-left out of what the tests of the lessons expect to be heard, and the rules of the rhyme game and of the big star of 2.º
-grado's unit 6 are tried with it put back; a test that still fails after a «Suena mal» tells what its night has lost
-with that clip. The marks of 2026-12-03 were all on held clips: eleven «Suena mal», which stayed held, and «Suena bien»
-on Preescolar's «Che tĩ», which entered the app; its night («Che akã») then had two words that can be heard, and plays
-the listening game again (since 2026-12-13 all three). On 2026-12-13 the re-take rule gave all eleven keys marked «Suena
-mal» new clips (jagua, vaka, kavaju, pira, kururu, jasy, akã, tesa, «Che akã», «Che juru» and the story's page 5): each
-mark stays with the take it was made on, now the alternate `key#antes` under the same id, which `marks.py` reports and
-leaves as it is. Exported with the page's ids, the twelve marks leave `marks.py --check` nothing to apply.
+found. A mark once applied is taken back by marking the clip the other way and applying that: a clip marked «Suena mal»
+and then «Suena bien» is again in the files it was in, and its entry over its other takes. Then run `node
+tests/test-engine.js --write`, so that `tests/unvoiced.json` lists the silent words as they now are, and `node
+tests/test-bigstar.js --write`, since a word that can now be heard changes what the big star asks by ear. The records in
+`docs/` stay as they are: they tell how a clip was chosen, and their tests undo a mark applied since before they compare
+(`tests/records.js`), and hold that it was applied whole. A word whose clip a listener took out is left out of what the
+tests of the lessons expect to be heard, and the rules of the rhyme game and of the big star of 2.º grado's unit 6 are
+tried with it put back; a test that still fails after a «Suena mal» tells what its night has lost with that clip. The
+marks of 2026-12-03 were all on held clips: eleven «Suena mal», which stayed held, and «Suena bien» on Preescolar's «Che
+tĩ», which entered the app; its night («Che akã») then had two words that can be heard, and plays the listening game
+again (since 2026-12-13 all three). On 2026-12-13 the re-take rule gave all eleven keys marked «Suena mal» new clips
+(jagua, vaka, kavaju, pira, kururu, jasy, akã, tesa, «Che akã», «Che juru» and the story's page 5): each mark stays with
+the take it was made on, now the alternate `key#antes` under the same id, which `marks.py` reports and leaves as it is.
+Exported with the page's ids, the twelve marks leave `marks.py --check` nothing to apply.
 
 ```bash
 python3 tools/audio/marks.py path/to/marks --apply
@@ -1844,10 +1850,10 @@ night's questions once the alternate is swapped in), so that a swap has every cl
 `make_sound.py` into a folder of their own, and merge that folder (`merge_clips.py`, as below) only once the lessons
 swap the alternate in. `inventory.js` lists what the app asks for, so the active lines and questions, not the
 alternates, and each night's rhyme bank (`night.rhymeBank`) for its grade, since the rhyme game names its words aloud
-(apyka and aranduka, 1.º grado's words, are in 2.º grado's file). For 2.º grado's unit 6 (`unit_keys.js project g2 6`)
-the main list has 27 keys (its 11 cards, the rhyme bank's 5 other words, the poem's 4 lines, the tongue twister's 2, the
-song's 3 different lines and the big star's 2 questions), and the alternates' list 3: the two «ombojy» lines and
-«Mba'épa ombojy?», which are made and on the listening page, not in the app.
+(apyka and aranduka, 1.º grado's words, are in 2.º grado's file). For 2.º grado's unit 6 (`unit_keys.js project g2 6
+keys.json`) the main list has 27 keys (its 11 cards, the rhyme bank's 5 other words, the poem's 4 lines, the tongue
+twister's 2, the song's 3 different lines and the big star's 2 questions), and the alternates' list 3: the two «ombojy»
+lines and «Mba'épa ombojy?», which are made and on the listening page, not in the app.
 
 ```bash
 node tools/audio/unit_keys.js project g1 5 tools/audio/unit.json

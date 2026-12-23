@@ -1,6 +1,6 @@
 // Checks what the public site (index.html) does beyond drawing the screens, which the walks and parity.js cover:
 // progress kept on the device (and kept right when lessons are put in, taken out or renamed, or two copies of the app
-// are open, or when the browser keeps nothing), «Empezar de cero», the phone's Back (also with the browser's own Back,
+// are open, or when the browser keeps nothing), «Abrir sin lo jugado», the phone's Back (also with the browser's own Back,
 // which skips entries a page adds without a tap), windows too short for the app and phones held sideways, a board that
 // fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards one after
 // another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de nuevo»
@@ -3144,21 +3144,23 @@ const copiesOf = (p) => p.evaluate(async () => {
     }
     await here(() => p.goto(BASE + 'voces/voces.html'));
     const clips = JSON.parse(fs.readFileSync(path.join(ROOT, 'voces', 'clips.json'), 'utf8')), held = clips.filter((c) => c.status === 'held').length;
+    /* of those held, the ones no listener has marked «Suena mal» wait for a person */
+    const waits = clips.filter((c) => c.status === 'held' && !(c.why || []).includes('marked_bad')).length;
     const line = await p.textContent('#store-line'), rows = await p.locator('.row').count(), tally = await p.textContent('#tally'), over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     const inApp = clips.filter((c) => c.status === 'app').length;
     check('the listening page counts the clips, lists those the app says and tells where the marks stay, on a phone', rows === inApp && tally.startsWith(clips.length + 'audios') && over <= 0 && /quedan en este navegador/.test(line),
       `${rows} listed, «${tally}», ${over} px too wide, «${line.slice(0, 60)}»`);
     const wait0 = await p.locator('#waiting').innerText();
-    if (held) await p.locator('#waiting-go').tap();
-    const rows1 = await p.locator('.row').count(), wait1 = held ? await p.locator('#waiting').innerText() : '', at = await p.evaluate(() => document.activeElement.id);
-    check('…a line over the list leads to those that wait for a person', !held || (wait0.includes(String(held)) && /Escucharlos/.test(wait0) && rows1 === held && at === 'f-held' && !/Escucharlos/.test(wait1) && await p.getAttribute('#f-held', 'aria-pressed') === 'true' && await p.getAttribute('#f-app', 'aria-pressed') === 'false'),
+    if (waits) await p.locator('#waiting-go').tap();
+    const rows1 = await p.locator('.row').count(), wait1 = waits ? await p.locator('#waiting').innerText() : '', at = await p.evaluate(() => document.activeElement.id);
+    check('…a line over the list leads to those that wait for a person', !waits || (wait0.includes(waits === 1 ? 'un audio' : String(waits)) && /Escucharlos/.test(wait0) && rows1 === held && at === 'f-held' && !/Escucharlos/.test(wait1) && await p.getAttribute('#f-held', 'aria-pressed') === 'true' && await p.getAttribute('#f-app', 'aria-pressed') === 'false'),
       `«${wait0.replace(/\s+/g, ' ')}», then ${rows1} listed, «${wait1.replace(/\s+/g, ' ')}», the focus on ${at}`);
     const note = 'pytã, con el aire por la nariz';
     await p.locator('.mark[data-v="bad"]').nth(0).tap();
     await p.locator('.note').nth(0).fill(note); await p.locator('.note').nth(0).blur();
     await p.locator('.mark[data-v="ok"]').nth(1).tap(); await p.waitForTimeout(300);
     await here(() => p.reload());
-    if (held) await p.locator('#waiting-go').tap();
+    if (waits) await p.locator('#waiting-go').tap();
     const pressed = await p.locator('.mark[aria-pressed="true"]').evaluateAll((all) => all.map((x) => x.dataset.v)), back = await p.locator('.note').nth(0).inputValue();
     check('…a mark and a note are there after a reload', pressed.join() === 'bad,ok' && back === note, `${pressed.join()} | «${back}»`);
     await p.locator('#store-line a').tap(); await p.waitForTimeout(400);

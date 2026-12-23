@@ -629,12 +629,12 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   «ha», not aranduka's «ka»), so it was made again: the new clip is heard «apyka» («ka» over «ha» by 10.9). A listener
   should confirm its «ka», beside the old clip on the listening page.
 - One-word sentences as the rhyme game's wrong words: Akaruse, Hay'use, Ejapyhy, Chepytyvõ, Iporã and Jajotopáta are
-  each one word, and the game deals them beside nouns, one at least in 6171 of 9000 plays (3000 deals, alike on the
-  three tracks; Akaruse, one of the two a- words beside apyka and aranduka, in 4614; in 6900 and 4767 before the held
-  clips round of 2026-12-13 gave nine more words it can deal their clips, and in 6309 and 4671 before its fifth pass
-  gave narã its clip). The game asks about «ñe'ẽ» that end the same: is a sentence of one word a fair «ñe'ẽ» there, or
-  should it deal only words that are not sentences? Without them, fewer words would begin like the right one (beside
-  apyka and aranduka, avati alone).
+  each one word, and the game deals them beside nouns, one at least in 5850 of 9000 plays (3000 deals, alike on the
+  three tracks; Akaruse, one of the two a- words beside apyka and aranduka, in 4644; in 6171 and 4614 until 2026-12-23,
+  when two more pairs of look-alike pictures were kept apart; in 6900 and 4767 before the held clips round of 2026-12-13
+  gave nine more words it can deal their clips, and in 6309 and 4671 before its fifth pass gave narã its clip). The game
+  asks about «ñe'ẽ» that end the same: is a sentence of one word a fair «ñe'ẽ» there, or should it deal only words that
+  are not sentences? Without them, fewer words would begin like the right one (beside apyka and aranduka, avati alone).
 - The pictures: mbujape beside mbeju, and sa'yju's yellow beside the star mbyja, can meet in the rhyme game; the new
   purahéi (notes on a mint disc) was drawn to stand apart from mbyja, kuarahy, pyhare, ñe'ẽ and porandu. A look at
   them side by side is still advised.
@@ -979,7 +979,8 @@ the other differences were left as they are.
 - **The tilde and the nasal mark:** in the guide's 2.º grado week 20 (p. 63), after the consonants; in the app, the
   last night of the same unit.
 - **Colours:** the guide has them in 1.º grado (week 18, p. 55); the app has them in Preescolar, so a child who starts
-  in 1.º grado meets no colours.
+  in 1.º grado meets only «pytã» there, among the words of the nasal vowels (sa'yju, hovy and morotĩ come again in 2.º
+  grado's unit 4).
 - **The puso:** the guide has it in 2.º grado (week 19, p. 62); the app teaches it in 1.º grado, and 2.º grado's unit 4
   says it again in its dialogue («Hay'use»).
 - **The double letters mb, nd, ng, nt, rr:** the guide has them in 3.º grado (weeks 12 and 19, pp. 67 and 69), and so

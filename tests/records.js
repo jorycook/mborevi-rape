@@ -4,8 +4,9 @@
    - marked: each clip that a listener's mark has moved since its record was written, by its key: { how, id, b, ms,
      files }. A record tells what was done on its day; tools/audio/marks.py writes a later mark on the page and in the
      sound files only. how is 'out', a clip of the app marked «Suena mal» (held now, marked_bad among its why), or
-     'in', a clip that a record says is still held, marked «Suena bien» (in the app now, approved). Its id and its
-     audio stay; files are the sound files it was in ('out') or is in ('in').
+     'in', a clip that a record says is still held, marked «Suena bien» (in the app now, approved). One of those let in
+     and then taken out again is held as its record says: no mark is left to undo. Its id and its audio stay; files are
+     the sound files it was in ('out') or is in ('in').
    - out(word), a word or its Guarani: a listener has taken its clip out since; lost: the Guarani of every such word. A
      test of what the lessons do with their voice leaves those words out of what it asks for.
    - sounds: every clip of the sound files, by key: [{ file, b (its base64), ms }], and page: the listening page's
@@ -42,8 +43,11 @@ const marked = {}, now = {};
   const all = (list) => records.flatMap((r) => (Array.isArray(r[list]) ? r[list] : [])).filter(Boolean);
   const held = {};
   all('still_held').forEach((h) => { held[h.key] = h.id; });
+  /* when a listener let a clip in, where its record tells it (Preescolar's «Che tĩ»): the page said so until it went */
+  const letIn = {};
+  all('voice').forEach((v) => { if (v.mark && v.mark.verdict === 'ok') letIn[v.mark.id] = v.mark.at; });
   page.forEach((c) => {
-    const how = c.status === 'held' && (c.why || []).indexOf('marked_bad') >= 0 ? 'out' : c.status === 'app' && typeof c.approved === 'string' && held[c.key] === c.id ? 'in' : '';
+    const how = c.status === 'held' && (c.why || []).indexOf('marked_bad') >= 0 && held[c.key] !== c.id ? 'out' : c.status === 'app' && typeof c.approved === 'string' && held[c.key] === c.id ? 'in' : '';
     if (!how) return;
     now[c.key] = (sounds[c.key] || []).slice();
     const files = how === 'in' ? now[c.key].map((x) => x.file)
@@ -57,7 +61,7 @@ const marked = {}, now = {};
     /* back among the app's, over the takes it is heard beside */
     page = page.filter((x) => x !== c);
     const at = page.findIndex((x) => x.key.indexOf(k + '#') === 0);
-    page.splice(at < 0 ? page.length : at, 0, Object.assign({}, c, { status: 'app', why: c.why.filter((w) => w !== 'marked_bad') }));
+    page.splice(at < 0 ? page.length : at, 0, Object.assign({}, c, { status: 'app', why: c.why.filter((w) => w !== 'marked_bad') }, letIn[c.id] ? { approved: letIn[c.id] } : {}));
   });
 }
 function marks(bad) {

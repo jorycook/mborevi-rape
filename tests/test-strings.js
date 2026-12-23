@@ -2,7 +2,9 @@
    read whole (docs/guarani-audit.json, «read»), or a later record settled it («final»; in games-guarani-check.json,
    «use»). So nothing written since goes into the app unread.
    - The strings: every gn of the lessons, the sky and what the engine shows (and wrong, the misspelled form of the
-     letter game), and those written in the code of the engine and the boards (gn: '…', lang="gn").
+     letter game), and those written in the code of the engine, the boards and the page that opens them, index.html
+     (gn: '…', lang="gn"). A line that the code makes of a name and some words (gn + ' omimbi!', a lit figure's) is
+     held in two parts: the name is one of those strings, and some line on record ends in those words.
    - They are compared as they are read: the marks round a string and its capitals may differ, since the same words
      stand as a title on one screen and as a sentence on another; a letter, a tilde or a puso may not.
    - ELSEWHERE: the few whose check a record tells in another place than its settled text.
@@ -45,7 +47,13 @@ const written = (text, each) => {
   for (const m of text.matchAll(TWO)) { say(m[1] || m[2]); say(m[3] || m[4]); }
   for (const m of text.matchAll(/lang="gn"[^>]*>([^<{]*)</g)) say(m[1]);
 };
-for (const f of fs.readdirSync('project').filter((f) => /\.dc\.html$|^tp-(course|grades|sky)\.js$/.test(f))) written(fs.readFileSync('project/' + f, 'utf8'), (s) => add(s, f));
+const joined = new Map();
+for (const f of fs.readdirSync('project').filter((f) => /\.dc\.html$|^tp-(course|grades|sky)\.js$/.test(f)).map((f) => 'project/' + f).concat('index.html')) {
+  const text = fs.readFileSync(f, 'utf8'), at = f.replace('project/', '');
+  written(text, (s) => add(s, at));
+  /* (after a name in Guarani, words in Spanish come with a sign of their own first: «» terminan igual.») */
+  for (const m of text.matchAll(/\b(?:gn|[a-z]+Gn)\s*\+\s*'( \p{L}[^'\n]*)'/gu)) joined.set(m[1], (joined.get(m[1]) || []).concat(at));
+}
 
 /* ---------- what the records settled ---------- */
 const NOT = new Set(['es', 'note', 'notes', 'doubts', 'changes', 'why', 'rests', 'where', 'sure', 'syl', 'pic', 'id']); /* what is said about a string */
@@ -80,6 +88,11 @@ for (const [k, s] of app) {
   else if (first.has(k)) old++;
   else bad('«' + s.gn + '» (' + s.at.slice(0, 3).join('; ') + ') is on no record in docs/: have it checked, and settle it in one');
 }
+
+for (const [words, at] of joined) {
+  if (![...settled.keys(), ...first].some((k) => k.endsWith(' ' + bare(words)))) bad('«…' + words + '» (joined to a name: ' + [...new Set(at)].join('; ') + ') ends no line on record in docs/: have it checked, and settle it in one');
+}
+if (!joined.size) bad('no words joined to a name were found («Mbyja guasu omimbi!»): the collecting is broken');
 
 /* ---------- «read» is the first version's ---------- */
 const V1 = '8f767e6';

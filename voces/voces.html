@@ -132,7 +132,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     <div class="empty">Cargando los audios…</div>
   </div>
 
-  <footer>Voz sintética: MMS-TTS guaraní de Meta AI (facebook/mms-tts-grn), licencia CC BY-NC 4.0, solo para uso no comercial. Reconocedor: MMS (facebook/mms-1b-all, adaptador de guaraní). El porcentaje es la parte de las letras que el reconocedor no oyó igual.</footer>
+  <footer>Voz sintética: MMS-TTS guaraní de Meta AI (facebook/mms-tts-grn), licencia CC BY-NC 4.0, solo para uso no comercial. Reconocedor: MMS (facebook/mms-1b-all, adaptador de guaraní). El porcentaje es la parte de las letras que el reconocedor no oyó igual; «casi igual» es que cambió apenas algo que él no siempre escribe, como un acento, un puso o la tilde de la g̃.</footer>
 
   <details class="export" id="export">
     <summary id="export-title">Para quien cuida la app: exportar las marcas</summary>
@@ -168,13 +168,21 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   var list = document.getElementById('list');
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function score(c) { return c.cer === 0 ? 'lo oyó igual' : Math.max(1, Math.round(100 * c.cer)) + ' % distinto'; }
+  /* how near what the recognizer heard is to the text: «igual» when every letter is the same, its marks too (capitals,
+     punctuation and spaces aside). The check's measure (cer) forgives what the recognizer does not always write (an
+     accent, a puso before a vowel, the mark of a g̃): then it is «casi igual», and the text heard, over it, shows what
+     changed */
+  function letters(s) { return String(s || '').normalize('NFC').toLowerCase().replace(/[ʼ’]/g, "'").replace(/[\s.,;:!?¡¿«»\u0022“”…()–—-]/g, ''); }
+  function score(c) { return letters(c.text) === letters(c.heard) ? 'lo oyó igual' : c.cer === 0 ? 'lo oyó casi igual' : Math.max(1, Math.round(100 * c.cer)) + ' % distinto'; }
+  /* a listener marked it «Suena mal» (tools/audio/marks.py writes it among its why): held, it waits for nobody */
+  function markedBad(c) { return (c.why || []).indexOf('marked_bad') >= 0; }
+  function label(c) { return c.status === 'held' && markedBad(c) ? 'No suena en la app' : STATUS[c.status] || STATUS.app; }
   /* a listener's mark comes first, said as it stands whatever the clip's status: «Suena mal» (why: marked_bad) holds a
      clip of the app, and a re-take may keep such a clip as an alternate; «Suena bien» (approved) lets a held clip in,
      or keeps a clip of the app in it, and outranks the recognizer. Then the recognizer's findings (r), as before: a
      held clip with none was held for its letters */
   function why(c) {
-    var bad = (c.why || []).indexOf('marked_bad') >= 0;
+    var bad = markedBad(c);
     var r = (c.why || []).map(function (w) { return WHY[w]; }).filter(Boolean).join(' y ');
     if (bad) return (c.status === 'held' ? 'No suena en la app porque alguien lo escuchó y lo marcó «Suena mal».' : 'Alguien lo escuchó y lo marcó «Suena mal».') + (r ? ' Además, el reconocedor ' + r + '.' : '');
     if (c.approved && c.status === 'app') return r ? 'Alguien lo escuchó y lo marcó «Suena bien»; su marca vale más que el reconocedor, que ' + r + '.' : 'Alguien lo escuchó y lo marcó «Suena bien».';
@@ -329,7 +337,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     if (why(c)) w.appendChild(el('div', 'why', why(c)));
     var meta = el('div', 'meta');
     var status = STATUS[c.status] ? c.status : 'app';
-    meta.appendChild(el('span', 'pill ' + status, STATUS[status]));
+    meta.appendChild(el('span', 'pill ' + status, label(c)));
     meta.appendChild(el('span', 'pill plain', score(c)));
     meta.appendChild(el('span', 'pill plain', GRADES[c.grade] + ' · ' + kind(c)));
     w.appendChild(meta);
@@ -383,10 +391,10 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     shown.forEach(function (c) { list.appendChild(row(c)); });
   }
 
-  /* over the list: how many clips wait for a person before the app says them, and the way to them; over those, what
-     their marks do */
+  /* over the list: how many clips of the grade chosen wait for a person before the app says them, and the way to them;
+     over those, what their marks do. One that somebody marked «Suena mal» waits for no one */
   function waiting() {
-    var n = clips.filter(function (c) { return c.status === 'held'; }).length, here = filt.status === 'held';
+    var n = clips.filter(function (c) { return c.status === 'held' && !markedBad(c) && (filt.grade === 'all' || c.grade === filt.grade); }).length, here = filt.status === 'held';
     document.getElementById('waiting').hidden = !n;
     document.getElementById('waiting-go').hidden = here;
     document.getElementById('waiting-said').textContent = n === 1

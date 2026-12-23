@@ -7,7 +7,9 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    and run in a context of their own; then every code a clip of the page carries (voces/clips.json), and every code the
    voice tools write (make_sound.py's WHY, recheck.py's «letters», marks.py's «Suena mal»), must have its words, and
    every clip of the page gets a line it can show. Every grade with clips has its name there, and its button in the
-   filter of grades.
+   filter of grades. What a row says of the recognizer (score: «lo oyó igual», «lo oyó casi igual», «6 % distinto») is
+   «igual» only when the text it heard has every letter of the clip's, marks too; and the line over the list (waiting)
+   counts the clips of the grade chosen that wait for a person, one marked «Suena mal» not among them.
    The page's foot also hands the marks to whoever looks after the app (marks.py reads them): folded away, «Para quien
    cuida la app: exportar las marcas» opens on a read-only box with every mark as one JSON array, each document as the
    database lists it, {id, data: {verdict, note, grade, key, text, at}}, by id, and «Copiar»; with no marks (no
@@ -40,11 +42,11 @@ const decl = (head) => {
   return '';
 };
 let why = null, WHY = null;
-const src = [decl('var WHY = {'), decl('function why(c) {')];
+const src = [decl('var WHY = {'), decl('function why(c) {')], more = decl('function markedBad(c) {');
 if (!src[0]) problems.push('voces.html has no «var WHY = {…}»');
 if (!src[1]) problems.push('voces.html has no «function why(c) {…}»');
 if (src[0] && src[1]) {
-  try { ({ why, WHY } = vm.runInNewContext(src[0] + ';\n' + src[1] + '\n({ why: why, WHY: WHY });', {})); }
+  try { ({ why, WHY } = vm.runInNewContext(src[0] + ';\n' + more + '\n' + src[1] + '\n({ why: why, WHY: WHY });', {})); }
   catch (e) { problems.push('voces.html\'s why() and WHY do not run on their own: ' + e.message); }
 }
 
@@ -118,6 +120,48 @@ if (why) clips.forEach((c) => {
   if (/undefined|null|NaN/.test(t)) problems.push(c.key + ' (' + c.id + '): «' + t + '»');
   if (c.status === 'held' && !/^(Todavía no|No) suena en la app porque /.test(t)) problems.push(c.key + ' (' + c.id + ') is held, and its line does not say why: «' + t + '»');
 });
+
+/* what each row says of the recognizer: [text, heard, the check's measure, what the row says] */
+{
+  let P = null;
+  try {
+    P = vm.runInNewContext([decl('var STATUS = {') + ';', decl('function letters(s) {'), decl('function score(c) {'), more, decl('function label(c) {'), '({ score: score, label: label });'].join('\n'), {});
+  } catch (e) { problems.push('voces.html\'s score() and label() do not run on their own: ' + e.message); }
+  if (P) {
+    [['Che tĩ', 'che tĩ', 0, 'lo oyó igual'], ['Che resa', 'cheresa', 0, 'lo oyó igual'], ['Máva raẽpa og̃uahẽ?', 'máva raẽpa og̃uahẽ', 0, 'lo oyó igual'],
+      ['Tereg̃uahẽ porãite', 'tereg̃uahẽ porãite', 0.062, 'lo oyó igual'], ['og̃uahẽ', 'oguahẽ', 0, 'lo oyó casi igual'], ['ñúme', 'ñume', 0, 'lo oyó casi igual'],
+      ['ama', 'ʼama', 0, 'lo oyó casi igual'], ['jagua', 'hagua', 0.2, '20 % distinto'], ['x', 'y', 0.004, '1 % distinto'], ['x', undefined, 1, '100 % distinto'],
+    ].forEach(([text, heard, cer, want]) => { const got = P.score({ text, heard, cer }); if (got !== want) problems.push('«' + text + '» heard «' + heard + '» (' + cer + '): the row says «' + got + '», not «' + want + '»'); });
+    /* and each clip of the page, its letters compared here one by one */
+    const bare = (s) => [...(s || '').normalize('NFC').toLowerCase().replace(/ʼ/g, "'")].filter((x) => /[\p{L}\p{M}']/u.test(x)).join('');
+    clips.forEach((c) => {
+      const said = P.score(c), same = bare(c.text) === bare(c.heard);
+      if ((said === 'lo oyó igual') !== same) problems.push(c.key + ' (' + c.id + '), «' + c.text + '» heard «' + c.heard + '»: the row says «' + said + '»');
+    });
+    [['held', [], 'Todavía no suena en la app'], ['held', [BAD], 'No suena en la app'], ['app', [], 'Suena en la app'], ['alt', [BAD], 'Otra toma: no está en la app']]
+      .forEach(([status, codes, want]) => { const got = P.label({ status, why: codes }); if (got !== want) problems.push('a clip ' + status + ' (' + codes.join() + ') is labelled «' + got + '», not «' + want + '»'); });
+  }
+}
+
+/* the line over the list, with five clips held, one of them marked «Suena mal» */
+{
+  const held = (grade, codes) => ({ status: 'held', grade, why: codes });
+  const some = [held('pre', ['lost_nasal']), held('g1', []), held('g1', ['lost_nasal', BAD]), held('g2', undefined), held('g3', [BAD]), { status: 'app', grade: 'g3', why: [] }];
+  const line = (filt) => {
+    const el = { waiting: {}, 'waiting-go': {}, 'waiting-said': {} };
+    vm.runInNewContext(more + '\n' + decl('function waiting() {') + '\nwaiting();', { clips: some, filt, document: { getElementById: (id) => el[id] } });
+    return el.waiting.hidden ? '' : el['waiting-said'].textContent + (el['waiting-go'].hidden ? '' : ' [Escucharlos]');
+  };
+  [[{ status: 'app', grade: 'all' }, 'Hay 3 audios que todavía no suenan en la app: falta que una persona los escuche. [Escucharlos]'],
+    [{ status: 'held', grade: 'all' }, 'Estos 3 audios todavía no suenan en la app: falta que una persona los escuche. Si uno suena bien, marcalo.'],
+    [{ status: 'app', grade: 'g1' }, 'Hay un audio que todavía no suena en la app: falta que una persona lo escuche. [Escucharlos]'],
+    [{ status: 'held', grade: 'g2' }, 'Este audio todavía no suena en la app: falta que una persona lo escuche. Si suena bien, marcalo.'],
+    [{ status: 'app', grade: 'g3' }, '']].forEach(([filt, want]) => {
+    let got;
+    try { got = line(filt); } catch (e) { got = 'throws ' + e.message; }
+    if (got !== want) problems.push('the line over the list, with ' + JSON.stringify(filt) + ': «' + got + '», not «' + want + '»');
+  });
+}
 
 /* The page opens on what the app says: its filter pressed at first is the one the list is made with. The clips that wait
    for a person are a tap away, in a line over the list (tools/render/site-checks.js, part 64, taps it). Each filter of
