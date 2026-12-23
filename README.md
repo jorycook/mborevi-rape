@@ -462,7 +462,7 @@ What the site adds to the boards:
   (`site/icon-*.png`, `manifest.webmanifest`). Both are made from the boards: `node tools/render/site-images.js`, then
   `python3 tools/render/site_icons.py`. The share tags name the address above; change them in `index.html` if the site
   moves. The picture's chips name what can be played, as the two descriptions do (`test-boards.js` holds them to the
-  lessons), and a new picture needs a new address (`og:image`'s `?v=`, now 3): messaging apps keep a link's picture by
+  lessons), and a new picture needs a new address (`og:image`'s `?v=`, now 4): messaging apps keep a link's picture by
   its address. `site-checks.js` checks both, and that `site/og.png` is the picture `site-images.js` draws now, pixel for
   pixel but for anti-aliasing: a chip changed, or the Welcome screen, needs the picture drawn again, at a new address.
   `node tools/render/site-images.js --check` makes that comparison alone (in about two seconds, writing nothing), and CI
