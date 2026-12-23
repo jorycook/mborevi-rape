@@ -2,8 +2,10 @@
 # share image: rounded icons for browser tabs and Android ("any"), full squares where the system rounds them itself
 # (the iPhone's home screen; Android's "maskable" icon, shot with the drawing at 80% so the launcher's crop keeps it).
 # Usage: python3 tools/render/site_icons.py
+#        python3 tools/render/site_icons.py --screens     (instead: README's pictures of the app, which
+#        readme-screens.js drew in render/screens/, saved as small as they go in docs/screens/)
 import os
-import shutil
+import sys
 
 from PIL import Image, ImageDraw
 
@@ -23,7 +25,16 @@ def rounded(img, size):
     return out
 
 
+def screens():
+    for name in ('app.png', 'games.png'):
+        out = os.path.join(ROOT, 'docs', 'screens', name)
+        Image.open(os.path.join(ROOT, 'render', 'screens', name)).save(out, optimize=True)
+        print(name, os.path.getsize(out), 'bytes')
+
+
 def main():
+    if '--screens' in sys.argv[1:]:
+        return screens()
     os.makedirs(OUT, exist_ok=True)
     square = Image.open(os.path.join(SRC, 'icon-square-512.png')).convert('RGB')
     assert square.size == (512, 512), square.size

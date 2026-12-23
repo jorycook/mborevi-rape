@@ -8,6 +8,8 @@ the MEC's programs, not an app of the MEC.
 **Play it: https://jorycook.github.io/mborevi-rape/**, on a phone or a computer, with nothing to install and no account.
 What a child has played stays on that phone ([Play it online](#play-it-online)).
 
+![Five of the app's screens: Mborevi'i asleep on the moon; the path, with tonight's lesson; a word to find among three pictures; a page of a tale; and the sky, with its grades](docs/screens/app.png)
+
 - **Grades, not CEFR levels:** Preescolar, then 1.º to 9.º grado of the Educación Escolar Básica, in the MEC's three
   cycles.
 - **Three home-language tracks** («¿Qué se habla en casa?», asked from 1.º grado on: Preescolar is the same in every
@@ -24,6 +26,8 @@ Every claim the app makes about the MEC, with the document and page behind it, i
 
 Each night has three games: first «Ehecha ha ehendu» to meet the night's words, then two that change from night to
 night. Each unit ends with its big star, a quiz.
+
+![Ten of the games: the letters, the floating stars, the pairs, yes or no, the syllables, where a thing is, the song, the house at night, the recipe in order, and a tale of the child's own](docs/screens/games.png)
 
 | Game | What the child does | Ability |
 | --- | --- | --- |
@@ -491,7 +495,9 @@ What the site adds to the boards:
   pixel but for anti-aliasing: a chip changed, or the Welcome screen, needs the picture drawn again, at a new address.
   `node tools/render/site-images.js --check` makes that comparison alone (in about two seconds, writing nothing), and CI
   makes it on every push. Letters are drawn differently from one browser set-up to another: the tool sets its own (its
-  header says which, and why), so that the picture comes out the same everywhere.
+  header says which, and why), so that the picture comes out the same everywhere. The two pictures of the app in this
+  file are drawn from the app too, whenever its screens have changed enough: `node tools/render/readme-screens.js`, then
+  `python3 tools/render/site_icons.py --screens`.
 
 Every push to `main` updates the site within a minute or two. To turn the site on, or back on: in the repository's
 Settings, open Pages, choose «Deploy from a branch», then the branch `main` and the folder `/ (root)`, and save.
@@ -692,7 +698,8 @@ tools/fonts/      cuts the font Nunito to the characters the app needs
 voces/            the listening page, its clips (clips.json) and the ids they have had (ids.json)
 .github/          the checks GitHub runs on every push
 docs/
-  screens/        screenshots of the app as it was on 18 November 2026 (older than the app: 1.º grado had 7 units)
+  screens/        app.png and games.png, the pictures in this file; and, numbered, screenshots of the app as it was
+                  on 18 November 2026 (older than the app: 1.º grado had 7 units)
   mec-check.json  claim-by-claim check against the Priorización curricular 2021
   guarani-audit.json  review of every Guarani string the app had on 18 November 2026 (what was written since has its own
                     record, below)

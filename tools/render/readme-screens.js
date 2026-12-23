@@ -1,0 +1,96 @@
+// Draws the two pictures README.md shows of the app, from the app itself: docs/screens/app.png (five screens: the first
+// one, the path, a game, a tale, the sky) and docs/screens/games.png (ten of the games). Each screen is the real one,
+// opened with a record of its own and played with taps to where it is worth seeing; the sheets have no background, so
+// that they sit well on GitHub's light pages and on its dark ones. Run it again when the screens change.
+// Needs a server on the repository; BASE=http://127.0.0.1:8766/ by default.
+// Usage: node tools/render/readme-screens.js     (then: python3 tools/render/site_icons.py --screens, which makes the
+//        files small)
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..', '..');
+const BASE = process.env.BASE || 'http://127.0.0.1:8766/';
+const OUT = path.join(ROOT, 'render', 'screens');
+const PHONE = { width: 390, height: 844 }, GAP = 22, WIDE = 312;
+
+/* the app on the page (its act does what the buttons do) */
+const APP = `(() => { const el = document.getElementById('frame'), k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
+  const stack = k ? [el[k].stateNode.current] : [], seen = new Set();
+  while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n);
+    const s = n.stateNode; if (s && s.act && s.state && typeof s.state.screen === 'string') return s;
+    if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); }
+  return null; })()`;
+
+/* The screens. at: the night opened (all before it played) and its game; or a screen of the app. then: what is done on
+   it: «next» (Upéi, once it answers), a tap on a button by its name, or a wait in ms */
+const next = 'next';
+const SHEETS = {
+  app: [
+    { name: 'first' },
+    { name: 'path', at: 'g1u03n1', screen: 'Main', then: [1500] },
+    { name: 'pick', at: 'preu02n1', game: 'pick', then: [900] },
+    { name: 'tale', at: 'g3u02n1', game: 'tale', then: [next, next, 1200] },
+    { name: 'sky', at: 'g2u03n1', screen: 'Sky', then: [1200] }
+  ],
+  games: [
+    { name: 'letters', at: 'g1u02n1', game: 'letters', then: [900] },
+    { name: 'catch', at: 'g1u05n2', game: 'catch', then: [900] },
+    { name: 'pairs', at: 'g1u07n2', game: 'pairs', then: [900, /^Carta/, 900] },
+    { name: 'yesno', at: 'g1u03n3', game: 'yesno', then: [900] },
+    { name: 'build', at: 'g2u02n1', game: 'build', then: [900] },
+    { name: 'place', at: 'g2u05n1', game: 'place', then: [900] },
+    { name: 'song', at: 'g2u06n3', game: 'song', then: [900] },
+    { name: 'house', at: 'g3u01n2', game: 'house', then: [900] },
+    { name: 'steps', at: 'g3u01n3', game: 'steps', then: [900] },
+    { name: 'make', at: 'g3u02n3', game: 'make', then: [900] }
+  ]
+};
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const b = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb'] });
+  const failed = [];
+  const shot = async (s) => {
+    const ctx = await b.newContext({ viewport: PHONE, serviceWorkers: 'block' }), p = await ctx.newPage();
+    p.setDefaultTimeout(20000);
+    try {
+      await p.goto(BASE, { waitUntil: 'load' });
+      await p.waitForSelector('#frame h1');
+      if (s.at) {
+        /* (a tap first, as every child begins: after one, the headings that take the focus show no keyboard's frame) */
+        await p.locator('#frame :is(a, button):has-text("Epáy")').first().click();
+        await p.waitForTimeout(700);
+        await p.evaluate(`((app) => { const C = window.tpCourse, id = ${JSON.stringify(s.at)}, g = C.session(id).grade, list = C.sessions(g);
+          const st = C.sample(g, 'L2', list.findIndex((x) => x.id === id));
+          app.act.save({ started: true, grade: g, home: g, track: 'L2', voice: true, done: st.done, checks: st.checks, warmed: id, screen: 'Main', cur: null, game: null }); })(${APP})`);
+        await p.waitForTimeout(700);
+        await p.evaluate(`((app) => app.act.${s.game ? `open(${JSON.stringify(s.at)}, ${JSON.stringify(s.game)})` : `go(${JSON.stringify(s.screen)})`})(${APP})`);
+      }
+      await p.waitForTimeout(700);
+      for (const what of s.then || []) {
+        if (typeof what === 'number') await p.waitForTimeout(what);
+        else if (what === next) { await p.locator('#frame :is(a, button):has-text("Upéi"):not([aria-disabled="true"])').first().click(); await p.waitForTimeout(700); }
+        else await p.getByRole('button', { name: what }).first().click();
+      }
+      return (await p.screenshot()).toString('base64');
+    } catch (e) {
+      failed.push(s.name + ': ' + String(e.message || e).split('\n')[0]);
+      return '';
+    } finally { await ctx.close(); }
+  };
+  for (const [sheet, list] of Object.entries(SHEETS)) {
+    const shots = [];
+    for (const s of list) shots.push(await shot(s));
+    if (failed.length) break;
+    const wide = 5 * WIDE + 4 * GAP, tall = Math.round(WIDE * PHONE.height / PHONE.width), rows = Math.ceil(list.length / 5);
+    const p = await b.newPage({ viewport: { width: wide, height: rows * tall + (rows - 1) * GAP } });
+    await p.setContent(`<style>body { margin: 0; display: grid; grid-template-columns: repeat(5, ${WIDE}px); gap: ${GAP}px; }
+      img { display: block; width: ${WIDE}px; height: ${tall}px; border-radius: 30px; }</style>` + shots.map((x) => `<img src="data:image/png;base64,${x}">`).join(''));
+    await p.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth));
+    await p.screenshot({ path: path.join(OUT, sheet + '.png'), omitBackground: true });
+    await p.close();
+    console.log(path.relative(ROOT, path.join(OUT, sheet + '.png')) + ': ' + list.map((s) => s.name).join(', '));
+  }
+  await b.close();
+  if (failed.length) { console.log(failed.join('\n')); process.exit(1); }
+})().catch((e) => { console.error(e); process.exit(1); });
