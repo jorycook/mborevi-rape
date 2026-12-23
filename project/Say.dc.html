@@ -298,8 +298,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
      counted in the microphone, then the stress groups light one after the other on the beat, yellow while they are
      said, then mint; at its end a chime, «Iporãite!» said and written with the tempo it was said at, and the tempo's
      star, its pill mint then (a yellow star on a yellow pill looked like one still to win). A tap during a run stops
-     it, with no star; another tap runs it again. A double tap is one tap: a tap that started a run (or a greeting,
-     below) is not undone by another within 400 ms.
+     it, with no star; another tap runs it again. A double tap is one tap: a tap that started a run is not undone by
+     another within 400 ms (one that started a greeting, below, within a second: LEAST).
    - The song ('song'), a chant in turns (no melody yet, and the voice does not sing): the first round, the refrain,
      its model, then the child's run; the second, call and response: one tap, then Mborevi'i's greetings, said at the
      voice's own pace with the beat silent, each answered by the child's refrain on the beat after a short count-in;
@@ -335,13 +335,14 @@ const LISTENED = ["¡Escuchaste a Mborevi'i! La próxima, decilo vos también.",
    and what they can do at home */
 const NOTE = {
 twister: 'Para grandes: la voz lo dice una vez, a su ritmo; lo rápido lo hacen ustedes. Pregunten en casa por otro trabalenguas en guaraní.',
-song: "Para grandes: la voz sintética no canta, y esta canción todavía no tiene melodía: Mborevi'i dice sus partes y la app marca el ritmo de las de tu hija o tu hijo. Díganla juntos, por turnos, con los gestos; si quieren, invéntenle una melodía."
+song: "Para grandes: la voz sintética no canta, y esta canción todavía no tiene melodía: Mborevi'i dice sus partes y la app le marca el ritmo a la niña o al niño. Díganla juntos, por turnos, con los gestos; si quieren, invéntenle una melodía."
 };
 /* a chip of the text: as it is, lit (said now, on the beat, or a turn said whole), done (said in this run) and playing
    (the model) */
 const CHIP = { off: ['#FFFFFF', '#E4DCF2'], now: ['#FFD34E', '#3B2418'], done: ['#B8F0E0', '#5FBFA3'], soft: ['#FFE7A3', '#E0BE5C'] };
-/* The microphone listens for a second at least: a tap that comes sooner is the same one as the tap that opened it (a
-   double tap, two fingers that land together), and by then nobody has said anything to be praised for */
+/* The child's turn lasts a second at least (the microphone marks it; nothing is recorded or listened to): a tap on it
+   that comes sooner is the same one as the tap that began it (a double tap, two fingers that land together), and by
+   then nobody has said anything to be praised for */
 const LEAST = 1000;
 /* what a screen reader is told when «Upéi» is tapped before the child has said their part: more, that it can be left */
 const MISSING = (more) => 'Falta decirlo: tocá el micrófono' + (more ? ', o «Upéi» otra vez para seguir.' : '.');
@@ -614,10 +615,10 @@ onEnd: (ok) => { if (this.runId !== id) return; if (ok) done(); else this.stopBe
 });
 }
 /* The child's own greeting, in the song's third round: said as greetings are said, with no beat (never chanted:
-   Programa p. 53), while Mborevi'i listens, as the microphone listens in the say game. It starts on a tap (the round's
-   own for the first greeting, the next one waits for one: myWait), with a chime, the row lit whole, and ends on a tap,
-   or by itself once the child has had time to say it: max(3500 ms, twice its clip), never less than the say game's
-   microphone, max(2500 ms, 1.6 times the clip) */
+   Programa p. 53), while Mborevi'i listens, a turn like the say game's. It starts on a tap (the round's own for the
+   first greeting, the next one waits for one: myWait), with a chime, the row lit whole, and ends on a tap, or by itself
+   once the child has had time to say it: max(3500 ms, twice its clip), never less than the say game's turn,
+   max(2500 ms, 1.6 times the clip) */
 myTurn(id, k, line, done, status) {
 const C = window.tpCourse;
 const S = window.tpSound;
@@ -737,7 +738,7 @@ if (this.mics === m && later.step === 'listening' && later.i === i && !later.fin
 const next = () => {
 const now = this.state;
 if (now.finished) return;
-/* «Upéi» while the microphone listens: the child has said it, and goes on without waiting for its end */
+/* «Upéi» in the child's turn: the child has said it, and goes on without waiting for its end */
 if (now.step === 'listening' && Math.abs(Date.now() - this.micAt) >= LEAST) this.usedMic = true;
 if (now.said && now.voiced && S && S.stop) S.stop();
 this.mics++;

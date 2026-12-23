@@ -521,13 +521,13 @@ check('3.º grado\'s unit 1 says who is there for its scissors and its fire, uni
       check(g + ' unit ' + n + ': three nights of three games, then its big star', nights.length === 3 && mine.length === 4 && mine[3].kind === 'check' && TRACKS.every((t) => nights.every((s) => C.gamesFor(s, t, {}).length === 3)), mine.map((s) => s.id));
     }
   }
-  check('…in those words', within('Grownups', 'Cada unidad tiene tres noches, de tres juegos cada una, y al final su estrella grande: preguntas de toda la unidad.').join() === 'hasNights');
+  check('…in those words', within('Grownups', 'Cada unidad tiene tres noches, de tres juegos cada una, y al final su estrella grande: preguntas de toda la unidad. Cada juego da una estrella; la estrella grande, hasta tres.').join() === 'hasNights');
 }
 /* a unit opened stays open until it is put away, or all played: the list says so, and which one is */
 {
   const a = appOf(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' }));
   const open = () => { const v = a.board('Grownups'); return { stays: v.stays, on: v.units.filter((u) => /^Abierta en el camino\. /.test(u.state) && u.aria.indexOf(u.state) > 0).map((u) => u.n).join() }; };
-  check('the units say that one opened stays open, until when', open().stays === ' Queda abierta hasta que esté toda jugada, o hasta que toques «Volver al camino» en su tarjeta.' && open().on === '', open());
+  check('the units say that one opened stays open, until when', open().stays === ' Queda abierta hasta que esté toda jugada, o hasta que toques «Volver al camino» en su tarjeta. Una que ya está toda jugada se muestra solo hasta que se cierre la app.' && open().on === '', open());
   a.act.openUnit(5);
   check('…and the one that is, is marked', open().on === '5', open());
   a.act.view(null);

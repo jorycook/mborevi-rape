@@ -113,7 +113,7 @@ Agregar otra niña u otro niño
 
 <section style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS UNIDADES</h2>
-<sc-if value="{{ hasNights }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Cada unidad tiene tres noches, de tres juegos cada una, y al final su estrella grande: preguntas de toda la unidad.</div></sc-if>
+<sc-if value="{{ hasNights }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Cada unidad tiene tres noches, de tres juegos cada una, y al final su estrella grande: preguntas de toda la unidad. Cada juego da una estrella; la estrella grande, hasta tres.</div></sc-if>
 <sc-if value="{{ canOpen }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Tocá una para abrirla, por ejemplo la que están dando en la escuela: el camino la muestra con todas sus noches abiertas.{{ stays }}</div></sc-if>
 <sc-for list="{{ units }}" as="u" hint-placeholder-count="8">
 <sc-if value="{{ u.can }}" hint-placeholder-val="{{ true }}">
@@ -222,7 +222,7 @@ Agregar otra niña u otro niño
 <sc-if value="{{ kept.can }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Se guarda solo en este aparato, en este navegador: no se manda a ningún lado. Si se borran los datos del sitio, se borra también.</div></sc-if>
 <sc-if value="{{ kept.icon }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Abriste la app desde el ícono de la pantalla de inicio: lo jugado se guarda ahí, aparte de Safari.</div></sc-if>
 <sc-if value="{{ kept.safari }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">En iPhone y iPad, Safari borra lo guardado tras unos 7 días de uso sin abrir la app. El ícono de la pantalla de inicio guarda lo suyo aparte: si lo agregás ahora, empieza de cero.</div></sc-if>
-<sc-if value="{{ kept.android }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Para que el teléfono no lo borre si le falta lugar, agregá la app a la pantalla de inicio y abrila desde el ícono: está en el menú ⋮ del navegador, «Agregar a la pantalla…» o «Instalar».</div></sc-if>
+<sc-if value="{{ kept.android }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Para que no se borre si falta lugar, agregá la app a la pantalla de inicio y abrila desde el ícono: está en el menú ⋮ del navegador, «Agregar a la pantalla…» o «Instalar».</div></sc-if>
 </section>
 </sc-if>
 <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
@@ -262,7 +262,7 @@ Agregar otra niña u otro niño
 <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -10px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">La licencia CC BY-NC 4.0</a>
 <sc-if value="{{ about.hasMade }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Versión publicada el {{ about.made }}.</div></sc-if>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">El guaraní de la app se armó con textos escritos y con ayuda de inteligencia artificial. Todavía no lo revisó ningún docente de guaraní.</div>
-<sc-if value="{{ about.voices }}" hint-placeholder-val="{{ false }}"><a href="../voces/voces.html" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Hablás guaraní? Escuchá las voces y marcá cuáles suenan bien y cuáles mal</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">Baja unos 2 megas. Las marcas quedan en este aparato: al final las copiás y las mandás.</span></a></sc-if>
+<sc-if value="{{ about.voices }}" hint-placeholder-val="{{ false }}"><a href="../voces/voces.html" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Hablás guaraní? Escuchá las voces y marcá cuáles suenan bien y cuáles mal</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">Baja unos 2 megas. Las marcas quedan en este aparato: al final las copiás y las pegás en GitHub, con tu cuenta o la de alguien que tenga una.</span></a></sc-if>
 <a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">La página está en inglés y pide una cuenta.</span></a>
 <sc-if value="{{ note.on }}" hint-placeholder-val="{{ false }}">
 <div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">¿No tenés cuenta? Copiá este texto y pedile a alguien que tenga una que lo ponga ahí: ya dice el grado, la unidad y la versión de la app.</div>
@@ -576,7 +576,7 @@ written, hasWritten: !!written,
 again: { on: missed.length > 0, n: String(missed.length), words: missed.slice(0, 3).join(', '), more: missed.length > 3 ? '…' : '' },
 units, hasNights: units.some((u) => u.can), canOpen: opens && units.some((u) => u.can), canList: lists,
 /* (an older engine forgets it when the app is closed) */
-stays: !this.props.app || app.held !== undefined ? ' Queda abierta hasta que esté toda jugada, o hasta que toques «Volver al camino» en su tarjeta.' : '',
+stays: !this.props.app || app.held !== undefined ? ' Queda abierta hasta que esté toda jugada, o hasta que toques «Volver al camino» en su tarjeta. Una que ya está toda jugada se muestra solo hasta que se cierre la app.' : '',
 who: this.who(app, act, cannot, newer),
 gradeName: meta.label,
 skills, hasSkills: !!skills.length, off, hasOff: !!off, track, speech,

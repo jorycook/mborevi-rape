@@ -269,7 +269,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     go.addEventListener('click', function () { box.open = true; });
     line.textContent = 'Las marcas quedan en este navegador: podés seguir otro día. Cuando termines, ';
     line.appendChild(go);
-    line.appendChild(document.createTextNode('.'));
+    line.appendChild(document.createTextNode(': se pegan en GitHub, con tu cuenta o la de alguien que tenga una.'));
     /* the same page open twice in this browser: the marks made in the other one come here too */
     window.addEventListener('storage', function (e) { if (e.key === KEPT) useKept(); });
     useKept();

@@ -127,9 +127,9 @@ another once it was built (`docs/g3-unit2-check.json`).
   again and again for joy does not answer the next one by it. The other pictures are words the child has met (tonight's
   first), never two drawings that look alike (`C.LOOKALIKE`), and never one the word would be right for too (`C.SHOWS`:
   the night, which has stars in it, for «mbyja»; the moon, the maize or the fish for «sa'yju»). In 2.º grado's
-  «Aikotevẽ» a request for permission is asked beside the same thing wished, the difference that unit teaches: «Ikatúpa
-  hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop of water); in 1.º grado it is asked beside the thing
-  alone (the door, the chair).
+  «Aikotevẽ» a request for permission is mostly asked beside the same thing wished, the difference that unit teaches:
+  «Ikatúpa hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop of water); in 1.º grado it is asked, as a rule,
+  beside the thing alone (the door, the chair).
 - **Help comes by itself.** A child who touches nothing for 8 s hears the question again and what there is to touch
   bounces, once more 8 s later, and then no more, so that a phone left on a table falls silent (`C.idle`). A clip that
   plays, any touch and a page put aside start the wait anew; after a tap that no finger made (a keyboard, a screen
@@ -310,19 +310,21 @@ another once it was built (`docs/g3-unit2-check.json`).
   whatever its turn: the one the class is on this week, say. All its nights and its big star are then open, in any
   order, and what is played there counts as always. It stays open, night after night and the next time the app opens
   too, as the list says («Queda abierta hasta que esté toda jugada, o hasta que toques «Volver al camino» en su
-  tarjeta.»): a child who plays alone in the evening finds the unit that a teacher or a parent opened. Back leaves the
-  app there, as on any path; only its card's «Volver al camino» puts it away. Once all of it is played it is a lit unit
-  like any other: its card leads to the child's own path, where the app opens from then on, so that there is always a
-  night to play; the unit after it is for a grown-up to open.
+  tarjeta.»; one that is all played already, opened to go over it, is there until the app is closed): a child who plays
+  alone in the evening finds the unit that a teacher or a parent opened. Back leaves the app there, as on any path; only
+  its card's «Volver al camino» puts it away. Once all of it is played it is a lit unit like any other: its card leads
+  to the child's own path, where the app opens from then on, so that there is always a night to play; the unit after it
+  is for a grown-up to open.
 - **With the voice off** the path shows «Voz apagada», a second handle of the same press-and-hold (a ring of its own
   fills around it; a tap says to hold it), and tonight's words show no speaker. In the night's first game, the listening
   games (Pick with its place, task and rhyme games, «Mborevi'i he'i», the catch, ¿sí o no?, the pairs), the stories (the
   sky's, the tales with their questions, the child's own), the big star and the letter game played by ear, the listen
-  buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (a story's page is written
-  already, for a grown-up to read aloud). The speaking, building and order games, and the letter game for a child who
-  reads, hide theirs: the speaking game's line is written, the order game writes each page as its card goes in, and a
-  word written before it is built or answered would give the answer away. Where nothing can be kept (below), the same
-  handle on the path says «No se guarda lo jugado», or both things when both are so.
+  buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (a story's page, the house's
+  order and the questions of the tale's map and of the child's own story are written already, for a grown-up to read
+  aloud). The speaking, building and order games, and the letter game for a child who reads, hide theirs: the speaking
+  game's line is written, the order game writes each page as its card goes in, and a word written before it is built or
+  answered would give the answer away. Where nothing can be kept (below), the same handle on the path says «No se guarda
+  lo jugado», or both things when both are so.
 - **Several children on one phone.** Sisters, brothers and cousins can each have a path of their own, so that their
   nights and stars do not mix. A child is an animal picked for them, one of nine the app has had from its first version
   on (`C.PLAYERS` in `project/tp-course.js`): no name, nothing to type or to read. A grown-up adds them in «Para

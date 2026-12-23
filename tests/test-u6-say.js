@@ -624,7 +624,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   c.setState = set;
   v(c).forward(E); run(500);
   x = v(c);
-  check('song: the end card and its note for grown-ups', x.finished && x.endLine === "¡Hiciste la canción con Mborevi'i, por turnos!" && x.note.text === "Para grandes: la voz sintética no canta, y esta canción todavía no tiene melodía: Mborevi'i dice sus partes y la app marca el ritmo de las de tu hija o tu hijo. Díganla juntos, por turnos, con los gestos; si quieren, invéntenle una melodía.", [x.endLine, x.note]);
+  check('song: the end card and its note for grown-ups', x.finished && x.endLine === "¡Hiciste la canción con Mborevi'i, por turnos!" && x.note.text === "Para grandes: la voz sintética no canta, y esta canción todavía no tiene melodía: Mborevi'i dice sus partes y la app le marca el ritmo a la niña o al niño. Díganla juntos, por turnos, con los gestos; si quieren, invéntenle una melodía.", [x.endLine, x.note]);
   x.forward(E);
   check('song: «Jaha!» finishes the song', same(acts[acts.length - 1], ['finish', 'song']));
   unmount(c);

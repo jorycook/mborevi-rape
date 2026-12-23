@@ -244,7 +244,9 @@ const cards = (pg) => pg.board('Players').kids.map((k) => k.aria + (k.start ? ' 
   pg.act.play('mbarakaja');
   check('…and a tap opens that child\'s path, on their own night', where(pg) === 'Main 1 g1' && pg.view().stars === 6 && pg.view().step.id === pg.C.sessions('g1')[2].id, where(pg));
   /* a third, a child who has not started; and as many as a phone can have */
-  add(pg, 'guyra');
+  pg.act.go('Grownups'); pg.act.add();
+  check('a third child\'s animal is asked for with no «Ahora»: no other question came before it', asks(pg) === 'new 7' && pg.board('Players').head.title === 'El animal de quien empieza', [asks(pg), pg.board('Players').head.title]);
+  pg.act.pick('guyra', false);
   pg.act.back();
   check('a third child is asked for only their own animal; not started, their card says «Empezar»', ph.list() === '1 mbarakaja,2 jagua,3 guyra' && / \| El pájaro: empezar \+$/.test(cards(pg)), cards(pg));
   pg.act.play('guyra');

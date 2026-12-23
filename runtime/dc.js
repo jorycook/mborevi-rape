@@ -402,7 +402,7 @@
           font: '700 17px/1.45 system-ui, sans-serif' } },
         h('p', { style: { margin: 0 } }, 'Algo no salió bien.'),
         offer ? h('p', { style: { margin: '12px 0 0', fontWeight: 600 } },
-          'Volvió a pasar. Podés abrirla sin lo jugado: queda guardado aparte, y vuelve cuando se actualice la app.') : null,
+          'Volvió a pasar. Podés abrir la app sin lo jugado: queda guardado aparte, y vuelve cuando la app se actualice.') : null,
         button('Abrir otra vez', true, function () { self.restart(false); }),
         offer ? button('Abrir sin lo jugado', false, function () { self.restart(true); }) : null);
     }
