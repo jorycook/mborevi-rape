@@ -211,7 +211,7 @@ pose: landed ? 'cheer' : 'stand',
 talk: !!(this.state.said && this.state.voiced),
 countLine: (lit + ' DE ' + fig.count + ' ESTRELLAS · ' + fig.gn + ', ' + fig.es).toUpperCase(),
 cta: over
-? { gn: 'Yvága', es: onward ? 'Hacia ' + nm.label : 'Ver el cielo', href: 'Sky.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Sky'); } } }
+? { gn: 'Yvága', es: onward ? 'El cielo: hacia ' + nm.label : 'Ver el cielo', href: 'Sky.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Sky'); } } }
 : { gn: 'Jaguata!', es: '¡A caminar!', href: 'Main.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Main'); } } },
 soon: { on: soon, text: nm ? 'Las noches de ' + nm.label + ' se están escribiendo.' : '' }
 };

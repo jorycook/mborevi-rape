@@ -5,6 +5,7 @@
 // --sizes 196,84,64,48 and some keys, those pictures at the sizes the screens use (see the end of this file).
 // Layer slots (drawing order): f0..f5 = filled shapes outlined in ink; pink = cheeks/tongue (no outline);
 // white = highlights (no outline); ink = solid ink shapes (eyes, noses); line = ink strokes only (mouths, details).
+const PATH = require('./paths.js');
 const INK = '#2A1B3D';
 const n = (v) => +(+v).toFixed(1);
 const C = (cx, cy, r) => `M${n(cx - r)} ${n(cy)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0Z`;
@@ -32,6 +33,36 @@ function face(cx, cy, s = 1, o = {}) {
   return { ink, white, line, pink };
 }
 const join = (...xs) => xs.filter(Boolean).join('');
+
+/* outlines made of strokes: a path's subpaths (T) and back (W); a line, or each part of one, as a filled stroke w wide,
+   round at its ends; and several shapes (paths, or the subpaths of one) as one outline, its corners rounded a little,
+   for an arm with its hand or the strokes of a numeral */
+const T = PATH.parse, W = PATH.write;
+const polyline = (pts) => ({ x: pts[0][0], y: pts[0][1], closed: false, segs: pts.slice(1).map(([x, y]) => ({ t: 'L', x, y })) });
+const strokes = (subs, w) => PATH.band(subs.map((s) => polyline(PATH.points(s, 0.6))), w, 0.05);
+const stroke = (d, w) => strokes(T(d), w);
+const inked = (d, w) => W(stroke(d, w));
+function fuse(...shapes) {
+  const rings = PATH.union(shapes.map((d) => (typeof d === 'string' ? T(d) : d)), 0.25, 0);
+  return W(rings.map((r) => {
+    let pts = [[r.x, r.y]].concat(r.segs.map((g) => [g.x, g.y]));
+    for (let k = 0; k < 7; k++) {
+      pts = pts.map((p, i) => {
+        const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+        return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4];
+      });
+    }
+    let far = 0, best = -1;
+    pts.forEach(([x, y], k) => { const d = Math.hypot(x - pts[0][0], y - pts[0][1]); if (d > best) { best = d; far = k; } });
+    const ring = PATH.simplify(pts.slice(0, far + 1), 0.07).concat(PATH.simplify(pts.slice(far).concat([pts[0]]), 0.07).slice(1, -1));
+    return Object.assign(polyline(ring), { closed: true });
+  }));
+}
+/* a question mark in solid ink, h tall, its line w wide, centred on (x, y): thick enough to be read at 48 px */
+function qmark(x, y, h, w) {
+  const r = 0.58 * w, R = 0.245 * h, a = y - h / 2 + w / 2, b = y + h / 2 - 2 * r - 0.9 * w;
+  return W(stroke(`M${x - R} ${a + R}C${x - R} ${a - 0.34 * R} ${x + R} ${a - 0.34 * R} ${x + R} ${a + R}C${x + R} ${a + 1.9 * R} ${x} ${a + 1.7 * R} ${x} ${b}`, w)) + C(x, y + h / 2 - r, r);
+}
 
 const PICS = {};
 function pic(key, layers, det = {}) {
@@ -254,7 +285,65 @@ person('sy', '#E0A47A', '#3B2A4A', '#FF8FAB', { back: 'M28 44C24 64 26 74 34 76L
 person('ru', '#C98B5A', '#2A1B3D', '#6EC6FF', { hair: 'M30 38C30 24 40 20 50 20C60 20 70 24 70 38C66 30 58 28 50 28C42 28 34 30 30 38Z', line: 'M42 52q8 4 16 0' });
 person('jarýi', '#E0A47A', '#E8E4F2', '#B48CFF', { back: 'M30 40C26 52 28 60 34 62L66 62C72 60 74 52 70 40Z', extra: ['#E8E4F2', C(50, 18, 8)], line: 'M36 42h10M54 42h10' });
 person('ramói', '#C98B5A', '#E8E4F2', '#7CC46A', { hair: 'M30 36C32 30 36 28 40 30C36 32 32 36 30 40ZM70 36C68 30 64 28 60 30C64 32 68 36 70 40Z', line: 'M36 42h10M54 42h10M40 56q10 6 20 0' });
-person('mitã', '#E0A47A', '#3B2A4A', '#FFD34E', { hair: 'M30 40C28 24 40 16 50 18C58 14 70 22 70 40C66 30 58 26 50 30C44 26 34 30 30 40Z' });
+/* The child of mitã, and of the other pictures that show one (greeting, thanking, asked its name, six years old, in
+   first grade, eating, walking): a round head big for its shoulders, a mop of hair combed to one side that is neither a
+   girl's nor a boy's, a wide smile, a yellow shirt. Each head of hair is drawn for a head of radius 20 centred on
+   (50, 42), as the grown-ups' are, and put on another head by hairOn(); flip combs it the other way */
+const HAIR = {
+  mop: 'M28.5 49C24.5 38 26.5 25 36 19.5C44 14.5 58 14.5 65 20.5C74 27 75.5 38 71.5 49C68.5 46 67 41 66.5 36C62.5 35.5 59 33.5 56.5 30.5C50.5 36.5 42 39 33.5 38.5C33 42.5 31.5 46.5 28.5 49Z',
+  /* straight, down to the jaw (another child) */
+  long: 'M28 60C22 46 23 26 36 19C44 14.5 56 14.5 64 19C77 26 78 46 72 60C67 58 66 47 66 37C58 36 52 34 48 30C45 35 40 37.5 34 38C34 47 33 58 28 60Z',
+  /* gathered in a bun on top (a grown-up) */
+  bun: 'M29 44C26 26 36 17 46 16.6C43 6 57 6 54 16.6C64 17 74 26 71 44C69 40 67 37 66 34C58 33 52 31 48 27C45 32 40 35 34 35.5C32 38 31 41 29 44Z',
+  /* the mop on a head seen half from behind, looking back over its left shoulder */
+  back: 'M30.6 41C27 30 30.5 21 39 17.2C47 13.6 60 14.4 67.4 20.4C76.6 28 78.4 41 74.6 51C72.2 57.4 67 61 60.6 61.6C62.4 56.6 62.8 51.4 61.8 46.8C63.4 42.6 62.8 38 60.6 34.2C52 38 41 38.6 30.6 41Z',
+};
+function hairOn(kind, cx, cy, r, flip) {
+  const s = r / 20, sx = flip ? -s : s;
+  return W(PATH.move(T(HAIR[kind]), { sx, sy: s, tx: cx - 50 * sx, ty: cy - 42 * s }));
+}
+/* its face, for a head of radius r: the eyes, the cheeks and the smile, larger for the head than face()'s so that they
+   hold at 48 px; dx turns it to a side, dy lowers it, m is half the smile's width (all for a head of radius 13). A
+   cheek stays inside the head's outline, and between long hair (side: how far from the middle the hair begins, in
+   radii), for it is drawn over both. The radii have one decimal, as the paths do: a circle's two halves must meet */
+function kidFace(cx, cy, r, o = {}) {
+  const k = r / 13, x = cx + (o.dx || 0) * k, y = cy + (o.dy === undefined ? 1.8 : o.dy) * k, m = (o.m || 3) * k;
+  const e = 4.7 * k, er = n(Math.max(1.7, 2.05 * k)), cy2 = y + 3.7 * k, most = Math.min(Math.sqrt(r * r - (cy2 - cy) * (cy2 - cy)), (o.side || 1) * r) - 2.2 * k - 1.6;
+  const cheek = (to) => E(cx + Math.max(-most, Math.min(most, x + to - cx)), cy2, n(2.2 * k), n(1.4 * k));
+  return {
+    ink: C(x - e, y, er) + C(x + e, y, er),
+    pink: cheek(-e - 2.6 * k) + cheek(e + 2.6 * k),
+    line: `M${n(x - m)} ${n(y + 4.4 * k)}q${n(m)} ${n(2.6 * k)} ${n(2 * m)} 0`,
+  };
+}
+/* its shoulders, when the rest of it is out of the picture: w to each side of x, from top down to foot */
+const bust = (x, top, w, foot) => {
+  const y = top + (foot - top) * 0.4;
+  return `M${n(x - w)} ${n(foot)}C${n(x - w)} ${n(y)} ${n(x - 0.66 * w)} ${n(top)} ${n(x)} ${n(top)}C${n(x + 0.66 * w)} ${n(top)} ${n(x + w)} ${n(y)} ${n(x + w)} ${n(foot)}Z`;
+};
+/* all of it, standing, h tall, on foot, centred on cx: a picture of four fills (its skin is one, under its clothes), so
+   that a scene has two left. Its smile is ink, which grows and shrinks with it: a picture's lines are all as thick as
+   its lineW */
+function wholeKid(cx, foot, h) {
+  const s = h / 76, m = { s, tx: cx - 50 * s, ty: foot - 96 * s }, put = (d) => W(PATH.move(typeof d === 'string' ? T(d) : d, m));
+  const limb = (d, w) => put(stroke(d, w)), shoe = (x) => E(x * s + m.tx, 93.2 * s + m.ty, n(5.4 * s), n(3 * s));
+  const hy = 39.2 * s + m.ty, r = 14 * s, f = kidFace(cx, hy, r, { m: 3.3, dy: 2 });
+  return {
+    f: [
+      { fill: '#E0A47A', d: C(cx, hy, r) + limb('M62 58L70 71.4', 6.6) + limb('M38 58L30 71.4', 6.6) + limb('M44.2 77L43.6 91', 7) + limb('M55.8 77L56.4 91', 7) },
+      { fill: '#3FA7F5', d: put('M39 70.4H61L62 82H51.8L50 77.6L48.2 82H38Z') },
+      { fill: '#FFD34E', d: put('M43 51.3A14 14 0 0 0 57 51.3C62 51.9 65 53 66.6 56.4L70.4 63.8L63 67.4L60.4 62.8L61 72.4H39L39.6 62.8L37 67.4L29.6 63.8L33.4 56.4C35 53 38 51.9 43 51.3Z') },
+      { fill: '#3B2A4A', d: hairOn('mop', cx, hy, r) },
+    ],
+    pink: f.pink, white: '', ink: f.ink + shoe(42.6) + shoe(57.4) + inked(f.line, Math.min(2.5, 3.1 * s)), line: '',
+  };
+}
+{
+  /* mitã: a child of five or six, whole and on its feet. sy and ru, always dealt beside it, are head and shoulders: what
+     says «child» is a body that all fits, its head two thirds of theirs. Smaller, or with short legs, it is a baby */
+  const k = wholeKid(50, 96.6, 69);
+  pic('mitã', k.f.map((l) => [l.fill, l.d]), k);
+}
 
 /* ---------- food ---------- */
 {
@@ -398,13 +487,47 @@ function hand(cx, cy, s, fill) {
   pic('iporã', [['#F2C08F', d], ['#6EC6FF', RR(16, 46, 18, 44, 5)]], { line: 'M62 60h18M60 72h16', white: '' });
 }
 {
-  const heart = 'M50 86C30 72 12 58 12 38C12 24 22 16 32 16C40 16 46 20 50 28C54 20 60 16 68 16C78 16 88 24 88 38C88 58 70 72 50 86Z';
-  const f = face(50, 46, 0.95);
-  pic('aguyje', [['#FF6F91', heart]], { ...f, pink: E(30, 54, 4, 2.4) + E(70, 54, 4, 2.4), white: f.white + E(28, 30, 5, 3) });
+  /* aguyje: «gracias»: a child hugs the present it was given, its eyes shut with joy, and says a heart. In its arms, for
+     two hands that hold a present out are giving it; and the present as well as the heart, which alone says «te quiero» */
+  const x = 32.6, y = 38, f = kidFace(x, y, 15.6, { dx: 1.2, m: 3.4 }), glad = (ex) => `M${n(ex - 2.6)} ${n(y + 3.2)}q2.6 -3.9 5.2 0`;
+  const bow = 'M32.6 67C25.2 67 17.2 63 18.8 57.6C20.6 53 29 56 32.6 67C36.2 56 44.6 53 46.4 57.6C48 63 40 67 32.6 67Z';
+  const heart = PATH.move(T('M50 86C30 72 12 58 12 38C12 24 22 16 32 16C40 16 46 20 50 28C54 20 60 16 68 16C78 16 88 24 88 38C88 58 70 72 50 86Z'), { s: 0.38, tx: 58, ty: 4.4 });
+  const bub = 'M68 2.6H86.4C93.4 2.6 97.4 6.6 97.4 13.6V31.4C97.4 38.4 93.4 42.4 86.4 42.4H73L58.4 52.4L61 41C58.4 39 56.6 35.6 56.6 31.4V13.6C56.6 6.6 61 2.6 68 2.6Z';
+  pic('aguyje', [['#FFD34E', bust(x, 56, 27, 98)], ['#3FA7F5', RR(14.2, 67, 37, 28, 3)], ['#FFFFFF', bub], ['#FF6F91', 'M28.6 67H36.6V95H28.6Z' + bow + W(heart)],
+    ['#E0A47A', C(x, y, 15.6) + inked('M7.6 77C8.6 85 13.6 87.4 24 85.4', 8.8) + inked('M57.6 77C56.6 85 51.6 87.4 41.2 85.4', 8.8)], ['#3B2A4A', hairOn('mop', x, y, 15.6)]],
+  { pink: f.pink, line: f.line + glad(x - 4.4) + glad(x + 7.4), white: E(71.8, 18, 3, 2) });
+}
+/* a small open hand, its fingers spread, as subpaths for fuse(): (x, y) the middle of the palm, k its size, deg where
+   the middle finger points (0 is up, clockwise), and the thumb's side (-1 left, 1 right). hand() is the big one, for a
+   picture that is a hand and nothing else */
+function openHand(x, y, k, deg, side) {
+  const finger = (t, l, w) => {
+    const a = ((deg + t) * Math.PI) / 180;
+    return stroke(`M${x} ${y}L${x + l * k * Math.sin(a)} ${y - l * k * Math.cos(a)}`, w * k);
+  };
+  return [C(x, y, 5.8 * k), finger(-27, 10.9, 5), finger(0, 11.5, 5), finger(27, 10.9, 5), finger(78 * side, 9.6, 4.8)];
 }
 {
-  // jajotopáta: two waving hands (see you!)
-  pic('jajotopáta', [['#F2C08F', hand(32, 54, 0.85)], ['#E0A47A', hand(70, 50, 0.85)]], { line: 'M10 36q-5 7 0 14M92 30q5 7 0 14' });
+  /* jajotopáta: «¡nos vemos!»: one goes off along a road, up and away, looking back with a hand up, and the one who stays
+     waves too. Both, for a hand that waves is maitei, the one who arrives; and no bag, with which a child goes to school */
+  const a = kidFace(20.4, 62, 14.4, { dx: 1.6, dy: 1.2, side: 0.74 }), b = kidFace(75, 21, 12, { dx: -3.6, dy: 2, m: 2.8 });
+  pic('jajotopáta', [['#8FD07A', 'M2 97.6V61C16 52 38 48.4 58 48.4C77 48.4 90 50 98 52.4V97.6Z'],
+    ['#E9CF9B', 'M46 97.6C52 88 61 81 66.6 72C70.4 66 72.4 56 73.6 48.8L84.4 49.2C87.6 58 95 67 95 78C95 87 91.6 92.6 88 97.6Z'],
+    ['#FFD34E', fuse('M66 35.6C69 34.2 81 34.2 84 35.6C87 38 87.4 47.4 87 57H63C62.6 47.4 63 38 66 35.6Z', stroke('M68 40L56 29.6', 8))],
+    ['#FF8FAB', fuse(bust(20.4, 78.4, 18, 97.6), stroke('M30 89L43 77', 9.6))],
+    ['#E0A47A', C(75, 21, 12) + C(20.4, 62, 14.4) + fuse(...openHand(51.6, 22.6, 0.96, -14, -1)) + fuse(...openHand(46, 70.4, 1.04, 14, 1))], ['#3B2A4A', hairOn('back', 75, 21, 12) + hairOn('long', 20.4, 62, 14.4)]],
+  { ink: a.ink + b.ink + inked('M71 60.4L69.4 71', 7.6) + inked('M80.4 60.4L86.4 68', 7.6) + E(67.8, 73.4, 5, 3) + E(88.8, 69.4, 4.8, 3.2), pink: a.pink + b.pink, line: a.line + b.line });
+}
+{
+  /* tereguahẽ: «¡bienvenidos!»: a doorway full of light, a grown-up in it with her arms wide open, and the child who
+     comes. She is not sy (her hair is up), and there is more of the two of them than of the door, so that the picture is
+     not named «casa» (óga) or «puerta» (okẽ) */
+  const f = kidFace(43.6, 32, 14.2, { dx: 1, dy: 2.4 }), k = kidFace(80.4, 72, 12.4, { dx: -2.2, dy: 1.4 });
+  const dress = fuse('M24.2 97.6C25 78 26.6 62 30.6 55C34 49.6 38 48.6 43.6 48.6C49.2 48.6 53.2 49.6 56.6 55C60.6 62 62.2 78 63 97.6Z', stroke('M43.6 54.8C35 56.6 25 58 18.4 51.4', 11.4), stroke('M43.6 54.8C53 56.6 63 55.6 69 47', 11.4));
+  const hands = fuse(...openHand(14.8, 45.6, 1.06, -20, 1)) + fuse(...openHand(73, 41, 1.06, 24, -1));
+  pic('tereguahẽ', [['#B9773F', 'M10 97.6V8C10 5 12 3 15 3H74.6C77.6 3 79.6 5 79.6 8V97.6Z'], ['#FFE7A3', 'M18 97.6V13C18 11.6 19 11 20.2 11H69.4C70.6 11 71.6 11.6 71.6 13V97.6Z'],
+    ['#FF7A59', dress], ['#E0A47A', C(43.6, 32, 14.2) + C(80.4, 72, 12.4) + hands], ['#FFD34E', bust(80.4, 86.2, 15.6, 97.6)], ['#3B2A4A', hairOn('bun', 43.6, 32, 14.2) + hairOn('mop', 80.4, 72, 12.4, true)]],
+  { ink: f.ink + k.ink, pink: f.pink + k.pink, line: f.line + k.line });
 }
 {
   // ko'ẽ (dawn): sun rising behind a hill
@@ -428,14 +551,14 @@ function hand(cx, cy, s, fill) {
   pic('pyhare', [['#2E2272', sky], ['#FFE7A3', moon], ['#FFD34E', STAR(72, 34, 7) + STAR(30, 66, 5) + STAR(74, 64, 4)]], {});
 }
 {
-  // réra (name): a name badge
-  pic('réra', [['#FFFFFF', RR(10, 26, 80, 52, 12)], ['#FF8FAB', RR(10, 26, 80, 16, 8)]], { line: 'M24 58h32M24 68h20', ink: C(74, 62, 6) });
-}
-{
-  // porandu (question): speech bubble with a question mark
-  const bub = 'M20 18h60c8 0 12 4 12 12v32c0 8-4 12-12 12H44L28 88l2-14h-10c-8 0-12-4-12-12V30c0-8 4-12 12-12Z';
-  pic('porandu', [['#B8F0E0', bub]], { line: 'M42 36c0-8 16-8 16 0c0 6-8 6-8 14', ink: C(50, 60, 3) });
-  PICS.porandu.lineW = 4.4;
+  /* porandu: «Mba'éichapa?», «¿cómo estás?»: two children meet, and one asks the other: glad, or sad? With a space
+     between them, so that they are not irũ, the two friends side by side */
+  const y = 73.4, a = kidFace(19.4, y, 13, { dx: 1.8 }), b = kidFace(80.6, y, 13, { dx: -1.4, side: 0.74 });
+  const bub = 'M24 2.6H76C86 2.6 92 8 92 17V29.4C92 38 86 43.4 76 43.4H48L34 57L35.6 43.4H24C14 43.4 8 38 8 29.4V17C8 8 14 2.6 24 2.6Z';
+  const eyes = (x) => E(x - 5.4, 20.4, 2.2, 2.9) + E(x + 5.4, 20.4, 2.2, 2.9);
+  pic('porandu', [['#B8F0E0', bub], ['#FFD34E', C(31, 23, 14.6) + bust(19.4, 88.4, 17, 98)], ['#6EC6FF', C(69, 23, 14.6)], ['#7CC46A', bust(80.6, 88.4, 17, 98)],
+    ['#E0A47A', C(19.4, y, 13) + C(80.6, y, 13)], ['#3B2A4A', hairOn('mop', 19.4, y, 13) + hairOn('long', 80.6, y, 13)]],
+  { ink: a.ink + b.ink + eyes(31) + eyes(69), pink: a.pink + b.pink, line: a.line + b.line + 'M24.2 26.6q6.8 7.8 13.6 0M63.2 31.4q5.8 -6.4 11.6 0' });
 }
 {
   // ñe'ẽ (word, language): speech bubble with little lines
@@ -535,28 +658,57 @@ pic('po', [['#E8AE84', hand(50, 52, 1.3)]], { line: 'M38 62q12 8 24 0' });
   });
 }
 
-/* ---------- numbers: count the stars ---------- */
+/* ---------- numbers: the numeral, and as many to count ----------
+   A round numeral as tall as the box allows, since four numbers are dealt together, and the ones that float in Catch's
+   stars go by at 64 px and at 48, where no one counts; and beside it as many stars, or dots on dice, to be counted at
+   84 and at 196 px. A numeral is given by the middle line of its strokes, in a box 74 tall and w wide */
+const DIGIT = {
+  0: { w: 40, d: 'M20 0C6 0 0 16 0 37C0 58 6 74 20 74C34 74 40 58 40 37C40 16 34 0 20 0Z' },
+  1: { w: 18, d: 'M0 15L18 0V74' },
+  2: { w: 42, d: 'M1 18C2 6 10 0 21 0C33 0 41 7 41 19C41 34 20 48 1 74H42' },
+  3: { w: 40, d: 'M2 9C6 3 13 0 20 0C31 0 38 7 38 17C38 28 29 34 17 34C31 34 40 42 40 54C40 66 31 74 19 74C11 74 4 71 0 64' },
+  4: { w: 46, d: 'M33 74V0L0 54H46' },
+  5: { w: 40, d: 'M36 0H6L3 33C8 28 14 26 20 26C32 26 40 36 40 49C40 64 31 74 18 74C10 74 4 71 0 65' },
+  6: { w: 42, d: 'M35 0C15 9 0 29 0 52C0 65 9 74 21 74C33 74 42 65 42 53C42 41 33 32 21 32C12 32 5 37 1.5 44' },
+  7: { w: 42, d: 'M0 0H42L16 74' },
+  8: { w: 42, d: 'M21 34C10 34 3 27 3 17C3 7 10 0 21 0C32 0 39 7 39 17C39 27 32 34 21 34C9 34 0 42 0 54C0 66 9 74 21 74C33 74 42 66 42 54C42 42 33 34 21 34' },
+  9: { w: 42, d: 'M7 74C27 65 42 45 42 22C42 9 33 0 21 0C9 0 0 9 0 21C0 33 9 42 21 42C30 42 37 37 40.5 30' },
+};
+/* the numeral of num inside the box [x, y, w, h], its strokes t thick */
+function numeral(num, [bx, by, bw, bh], t) {
+  const ds = String(num).split(''), gap = 0.54 * t, wide = ds.reduce((a, q) => a + DIGIT[q].w, 0);
+  const sy = (bh - t) / 74, sx = Math.min(sy, (bw - t * ds.length - gap * (ds.length - 1)) / wide);
+  let x = bx + (bw - (wide * sx + t * ds.length + gap * (ds.length - 1))) / 2;
+  return ds.map((q) => {
+    /* stroke by stroke, so that a corner (the 4's, the 7's) is round and not cut across */
+    const parts = [];
+    PATH.move(T(DIGIT[q].d), { sx, sy, tx: x + t / 2, ty: by + t / 2 }).forEach((s) => {
+      let from = s;
+      s.segs.forEach((g) => { parts.push(strokes([{ x: from.x, y: from.y, segs: [g] }], t)); from = g; });
+    });
+    x += DIGIT[q].w * sx + t + gap;
+    return fuse(...parts);
+  }).join('');
+}
 {
+  const BLUE = '#3FA7F5', GOLD = '#FFD34E', PINK = '#FF8FAB';
+  const star = ([x, y, r]) => STAR(x, y + 0.09 * r, r, 0.56);
+  /* one to five: as large as there is room for, set out as on a die */
   const LAY = {
-    1: [[50, 50, 30]],
-    2: [[30, 50, 20], [70, 50, 20]],
-    3: [[50, 28, 17], [28, 66, 17], [72, 66, 17]],
-    4: [[30, 30, 16], [70, 30, 16], [30, 70, 16], [70, 70, 16]],
-    5: [[28, 28, 14], [72, 28, 14], [50, 50, 14], [28, 72, 14], [72, 72, 14]],
-    6: [[24, 32, 13], [50, 32, 13], [76, 32, 13], [24, 68, 13], [50, 68, 13], [76, 68, 13]],
-    7: [[24, 26, 12], [50, 26, 12], [76, 26, 12], [50, 50, 12], [24, 74, 12], [50, 74, 12], [76, 74, 12]],
-    8: [[18, 32, 11], [40, 32, 11], [62, 32, 11], [84, 32, 11], [18, 68, 11], [40, 68, 11], [62, 68, 11], [84, 68, 11]],
-    9: [[24, 24, 11], [50, 24, 11], [76, 24, 11], [24, 50, 11], [50, 50, 11], [76, 50, 11], [24, 76, 11], [50, 76, 11], [76, 76, 11]],
-    10: [[14, 34, 9.5], [32, 34, 9.5], [50, 34, 9.5], [68, 34, 9.5], [86, 34, 9.5], [14, 66, 9.5], [32, 66, 9.5], [50, 66, 9.5], [68, 66, 9.5], [86, 66, 9.5]],
+    1: [[75, 50, 21]],
+    2: [[75, 28, 16], [75, 73, 16]],
+    3: [[75, 20, 13.5], [75, 50.5, 13.5], [75, 81, 13.5]],
+    4: [[63, 31, 10], [87.4, 31, 10], [63, 69, 10], [87.4, 69, 10]],
+    5: [[63.4, 23, 10], [87.6, 23, 10], [75.5, 50, 10], [63.4, 77, 10], [87.6, 77, 10]],
   };
-  Object.keys(LAY).forEach((k) => { if (+k <= 5) pic('n' + k, [['#FFD34E', LAY[k].map(([x, y, r]) => STAR(x, y, r, 0.52)).join('')]], {}); });
-  /* six to ten as ten-frames: a full top row of five gold stars, and the rest from the left on the row below, in
-     Mborevi'i's pink, so that eight (five and three) and ten (five and five) cannot be taken for each other */
-  const ROW = [14, 32, 50, 68, 86];
+  Object.keys(LAY).forEach((k) => pic('n' + k, [[BLUE, k === '4' ? numeral(k, [1.6, 12, 45, 76], 12.6) : numeral(k, [2, 12, 47, 76], 14.4)], [GOLD, LAY[k].map(star).join('')]]));
+  /* six to ten: two dice, a gold one that always says five, a hand's worth, and one in Mborevi'i's pink with the rest, as
+     the words are built (poteĩ, pokõi, poapy, porundy: five and one, two, three, four). Dice, for ten small stars run
+     together at 48 px, and how many dots a die has is seen without counting */
+  const DOTS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]] };
+  const die = (y) => RR(61.6, y, 36, 36, 8.4), dots = (k, y) => DOTS[k].map(([a, b]) => C(79.6 + 9.8 * a, y + 18 + 9.8 * b, 4.5)).join('');
   for (let k = 6; k <= 10; k++) {
-    const top = ROW.map((x) => STAR(x, 34, 9.5, 0.52)).join('');
-    const rest = ROW.slice(0, k - 5).map((x) => STAR(x, 66, 9.5, 0.52)).join('');
-    pic('n' + k, [['#FFD34E', top], ['#FFC2D4', rest]], {});
+    pic('n' + k, [[BLUE, k === 10 ? numeral(k, [2.2, 17, 54, 66], 9.6) : numeral(k, [2.4, 12, 51, 76], 14.4)], [GOLD, die(10.2)], [PINK, die(53.8)]], { ink: dots(5, 10.2) + dots(k - 5, 53.8) });
   }
 }
 
@@ -570,6 +722,15 @@ person("mbo'ehára", '#E0A47A', '#3B2A4A', '#7CC46A', { back: 'M30 44C28 56 30 6
     line: 'M25 57q3 2.5 6 0M69 57q3 2.5 6 0M44 82q6-6 12 0',
     pink: E(19, 57, 2.6, 1.6) + E(37, 57, 2.6, 1.6) + E(63, 57, 2.6, 1.6) + E(81, 57, 2.6, 1.6),
   });
+}
+{
+  /* mbo'esyry-1: «estoy en primer grado»: a pupil in the white smock, the bag on the back, holding a 1 as tall as the box.
+     No blackboard, before which stands the teacher, and no building, which is the school (mbo'ehao) */
+  const f = kidFace(66, 32.4, 14.8, { dx: -0.8, m: 3.4 });
+  const smock = fuse('M58.6 47.4C62 49.6 70 49.6 73.4 47.4C79 47.8 82 52 83.4 60L87 84.6H45L48.6 60C50 52 53 47.8 58.6 47.4Z', stroke('M54.6 55.6L45.6 61.6', 9));
+  pic("mbo'esyry-1", [['#E8463F', RR(70, 47, 27, 34, 10)], ['#FFFFFF', smock], ['#3FA7F5', numeral(1, [2.6, 7.6, 37, 88.8], 17.4)],
+    ['#E0A47A', C(66, 32.4, 14.8) + fuse(C(42.4, 65, 5), stroke('M42 62.4L35.4 62.4', 5.6), stroke('M42 67.6L36.4 67.6', 5.6)) + inked('M57.6 88.4V92', 7.6) + inked('M74.4 88.4V92', 7.6)], ['#3B2A4A', hairOn('mop', 66, 32.4, 14.8)]],
+  { ...f, ink: f.ink + E(56, 94, 6.2, 3) + E(76, 94, 6.2, 3), line: f.line + 'M66 51.4V83.4' });
 }
 pic('kuatia', [['#FFFFFF', 'M22 10h40l18 18v62H22Z'], ['#E8E4F2', 'M62 10v18h18Z']], { line: 'M32 40h36M32 52h36M32 64h30M32 76h20' });
 
@@ -674,14 +835,13 @@ function turn(d, cx, cy, deg) {
     { line: 'M18 56l-3 6M27 58l-1 6M36 57l1 6' });
 }
 {
-  // karu: «comer»: the child of mitã, with a bowl and a spoon, licking its lips
-  const head = C(50, 36, 18);
-  const body = 'M24 92C24 74 35 66 50 66C65 66 76 74 76 92Z';
-  const hairD = 'M32 34C30 20 41 13 50 15C57 11 68 18 68 34C64 26 57 23 50 26C45 23 36 26 32 34Z';
-  const bowl = 'M24 68L76 68C76 82 66 90 50 90C34 90 24 82 24 68Z';
-  const f = face(50, 38, 0.78);
-  pic('karu', [['#FFD34E', body], ['#E0A47A', head], ['#3B2A4A', hairD], ['#FF8FAB', bowl], ['#D9D6E8', E(80, 44, 5, 7)]],
-    { ink: f.ink, white: f.white + E(36, 74, 5, 2.5), pink: f.pink + E(55, 46.5, 3.2, 2.2), line: 'M43 44q7 6 14 0M74 66L79 51' });
+  // karu: «comer»: the child of mitã brings the spoon to its open mouth, a bowl full of food before it
+  const x = 42, y = 29.6, r = 18.4;
+  const body = fuse('M10 97.4C10 72 20 50 42 50C64 50 74 72 74 97.4Z', stroke('M64 80C76 82 84 74 86 63', 12));
+  const bowl = 'M12 75H68C68 90 56 97.4 40 97.4C24 97.4 12 90 12 75Z', food = 'M17 75C17 66 25 64.4 29 66.4C33 61 43 61 47 65.6C53 63.6 62 66 63 75Z';
+  const spoon = fuse(PATH.turn(T(E(62, 41.2, 8, 5.6)), 62, 41.2, 24), stroke('M65 42.6L86 52', 5));
+  pic('karu', [['#FFD34E', body], ['#E0A47A', C(x, y, r) + C(87, 54.4, 7.6)], ['#3B2A4A', hairOn('mop', x, y, r)], ['#D9D6E8', spoon], ['#FFF0D2', food], ['#FF8FAB', bowl]],
+    { ink: C(x - 4.4, y + 1.6, 2.8) + C(x + 8, y + 1.6, 2.8) + E(x + 4, y + 10.2, 4.8, 4.2), pink: E(x - 9.6, y + 6.4, 3, 1.9), white: E(22, 83.6, 4, 2.2) });
 }
 {
   // mbogueha: an eraser, a little worn at one corner, with crumbs
@@ -698,7 +858,6 @@ function turn(d, cx, cy, deg) {
    or not at all, a line cut where it goes under (the blanket's lines under the dog, the path under the walkers). Fills
    of one colour are taken into one layer when nothing they overlap comes between them; a picture that still needs
    more than six is an error, since the app would drop the seventh without a word. */
-const PATH = require('./paths.js');
 /* a picture as geometry: its fills and its details, each as subpaths */
 function geom(p) {
   const sp = (d) => PATH.parse(d || '');
@@ -794,20 +953,34 @@ function raised() {
   ask('ikatu-haiha', 'haiha', 0.62, 46, 39.5);
 }
 
-/* ---------- «¿Cómo te llamás?» (Preescolar, unit 1, night 2) ----------
-   a question: a speech bubble holding a name tag with no name on it yet, only a question mark; apart from réra (the
-   name tag with a name) and porandu (the question bubble of «Mba'éichapa?») */
+/* ---------- the names («Che réra…», «Mba'éichapa nde réra?»: Preescolar, unit 1) ----------
+   The two are dealt side by side, and the hand is what tells them apart: on his own chest, held out to another. Over it,
+   in a speech bubble, who is named: his own face, or one not known yet. No name tag: to who cannot read it is a paper. */
 {
-  const bub = 'M20 14h60c8 0 12 4 12 12v36c0 8-4 12-12 12H44L28 90l2-16h-10c-8 0-12-4-12-12V26c0-8 4-12 12-12Z';
-  pic('nde-réra', [['#FFE7A3', bub], ['#FFFFFF', RR(20, 24, 60, 40, 9)], ['#FF8FAB', RR(20, 24, 60, 13, 6.5)]], {
-    line: 'M44 46c0-6 12-6 12 0c0 5-6 4-6 9', ink: C(50, 59.5, 2.3),
-  });
-  PICS['nde-réra'].lineW = 3.6;
+  /* réra: Mborevi'i says who he is: «Che réra Mborevi'i». He is in no other of these pictures */
+  const FUR = '#A0704E', head = geom(PICS.mborevi);
+  const body = geom({ f: [{ fill: '#7F5236', d: 'M8 98C8 82 18 69.4 36 69.4C54 69.4 64 81 65 98Z' }] });
+  const bub = geom({ f: [{ fill: '#FFFFFF', d: 'M62 2.6H84C92.4 2.6 97.4 7.6 97.4 16V32C97.4 40.4 92.4 45.4 84 45.4H76L63.4 57L65 45.4H62C53.6 45.4 48.6 40.4 48.6 32V16C48.6 7.6 53.6 2.6 62 2.6Z' }] });
+  /* his face again, small: one outline, and only what still shows at 48 px */
+  const face2 = geom({ f: [{ fill: FUR, d: fuse(...head.f.map((l) => PATH.move(l.subs, { s: 0.43, tx: 48.2, ty: 6.4 }))) }],
+    pink: E(60.2, 14.4, 2.6, 4) + E(65.8, 31.6, 3.2, 2.1), ink: E(71.6, 25.2, 3.2, 3.8) + inked('M69.4 32.6q2.4 2.4 4.8 0', 2.2) });
+  const arm = geom({ f: [{ fill: FUR, d: 'M63.6 97.6C67 88 62 79.6 53.6 77.8C47 76.4 35.6 76.2 30.4 78.2C23.8 80.8 24.4 89.4 30.8 91C37 92.4 44 91.4 48 92.6C50.2 93.6 50.6 95.6 50.4 97.6Z' }], line: 'M29 82.4h7M29.6 87h6' });
+  compose('réra', [[body, null], [head, { s: 0.6, tx: -3.6, ty: 26.4 }], [bub, null], [face2, null], [arm, null]]);
+}
+{
+  /* nde-réra: whoever asks is at the left, outside: only the hand comes in, palm up, to the child whose name is asked. Not
+     Mborevi'i's hand, nor held out to him */
+  const f = kidFace(77.4, 46.6, 15.8, { dx: -1.8 }), put = (d) => PATH.move(typeof d === 'string' ? T(d) : d, { s: 0.98, tx: 8.4, ty: 82.6 });
+  const bub = 'M15 2.6H41C49.4 2.6 54 7.2 54 15.6V38C54 46.4 49.4 51 41 51H21L7.4 61.4L10.2 50.4C5.2 48.6 2.6 44.4 2.6 38V15.6C2.6 7.2 7 2.6 15 2.6Z';
+  const who = fuse(C(28.3, 22.2, 15), RR(21.8, 32, 13, 12, 3), 'M9 51C9 43 16.6 38.4 28.3 38.4C40 38.4 47.6 43 47.6 51Z');
+  const asks = fuse(put('M0 -8C6 -11.6 12 -11 17 -8.6C20.4 -7 23.6 -5.6 27 -5.2C31.4 -4.6 31.4 1.4 27 2L20 2.4C14 8.4 6 9.4 0 8.4Z'), put(stroke('M14 -6L36 -9', 6.4)), put(stroke('M16 -1.2L39 -1.4', 6.4)), put(stroke('M4 -7L13 -18', 6.6)));
+  pic('nde-réra', [['#FFFFFF', bub], ['#6A4C93', who], ['#FFD34E', bust(77.4, 64.6, 20, 98)], ['#E0A47A', C(77.4, 46.6, 15.8) + asks], ['#7CC46A', RR(1.8, 71.8, 9.2, 21.6, 2.4)], ['#3B2A4A', hairOn('mop', 77.4, 46.6, 15.8, true)]],
+    { ...f, white: qmark(28.3, 22.4, 24, 5) });
 }
 
 /* ---------- «Tengo … años» (the child's own line, 1.º grado) ----------
-   a birthday cake whose candle is a question mark: it asks for the child's own age and shows no number (n6, the six
-   stars, would tell a child of seven to say «six») */
+   a birthday cake whose candle is a question mark: it asks for the child's own age and shows no number (n6, or
+   poteĩ-ary, would tell a child of seven to say «six») */
 {
   const plate = E(50, 89, 43, 7), cake = 'M17 62L83 62L83 80C83 87 68 90 50 90C32 90 17 87 17 80Z';
   const icing = 'M17 58C17 50 24 48 32 48L68 48C76 48 83 50 83 58L83 68C80 74 73 74 71 68C68 74 59 75 56 69C53 76 43 76 41 69C38 75 29 74 27 68C25 73 19 72 17 68Z';
@@ -816,6 +989,17 @@ function raised() {
   pic('ary', [['#FFFFFF', plate], ['#E5A15A', cake], ['#FF8FAB', icing], ['#8EC5FF', candle], ['#FFD34E', flame]], {
     white: E(28, 55, 4, 2.2), line: 'M27 81v.1M41 84v.1M59 84v.1M73 81v.1',
   });
+}
+{
+  /* poteĩ-ary: «tengo seis años»: a child behind its cake, the candles three at each side of it, apart enough to be
+     counted, and a 6. The child, for it is who is six: a cake alone says «cumpleaños» */
+  const xs = [8.2, 19.6, 31, 69, 80.4, 91.8], f = kidFace(50, 20.6, 14, { m: 3.6 });
+  const cake = 'M4 60H96V86C96 93.6 90 97.4 80 97.4H20C10 97.4 4 93.6 4 86Z';
+  const icing = 'M4 60C4 55 8 53 14 53H86C92 53 96 55 96 60V62.6C93.8 68.6 82.8 68.6 80.6 62.6C78.4 68.6 67.4 68.6 65.2 62.6C63 68.6 52.2 68.6 50 62.6C47.8 68.6 37 68.6 34.8 62.6C32.6 68.6 21.6 68.6 19.4 62.6C17.2 68.6 6.2 68.6 4 62.6Z';
+  const flame = (x) => W(PATH.move(T('M0 0C3.4 5.2 4.4 8 3.5 11.2C2.4 14.4 -2.4 14.4 -3.5 11.2C-4.4 8 -3.4 5.2 0 0Z'), { tx: x, ty: 28.6 }));
+  pic('poteĩ-ary', [['#FFD34E', bust(50, 36.2, 12.8, 61) + xs.map(flame).join('')], ['#E0A47A', C(50, 20.6, 14)], ['#3B2A4A', hairOn('mop', 50, 20.6, 14)],
+    ['#6EC6FF', xs.map((x) => RR(x - 3.2, 42.6, 6.4, 14, 2)).join('')], ['#9C6A45', cake], ['#FF8FAB', icing]],
+  { ...f, white: numeral(6, [36, 69, 28, 26.4], 7.2) });
 }
 
 /* ---------- moving and placing («Moõpa?», 2.º grado, unit 5) ---------- */
@@ -850,7 +1034,6 @@ const AJAKA_DOWN = {
      so that both show whole; both are frozen mid-stride, since the mascot's legs swing only by animation. Six fills: he
      is one brown silhouette (his far legs a darker brown behind it, the school's door the same brown), and the roof,
      the windows and the bag share one blue */
-  const T = (d) => PATH.parse(d);
   /* the mascot's shapes in its own 210 by 170 box: the head and the ear grown by 1.12 about (150, 86) as it draws them,
      the ear tilted as when he walks, each leg swung about its hip */
   const big = (subs) => PATH.move(PATH.move(subs, { tx: -150, ty: -86 }), { s: 1.12, tx: 150, ty: 86 });
@@ -896,7 +1079,7 @@ const AJAKA_DOWN = {
   /* the child, drawn in the 100 box: mitã's head, hair and face, a shirt, an arm reaching forward to his rump, legs in
      stride (ink, as dark trousers), the bag on the back */
   const hc = [27, 38], hr = 10.5;
-  const hairD = PATH.write(PATH.move(T('M30 40C28 24 40 16 50 18C58 14 70 22 70 40C66 30 58 26 50 30C44 26 34 30 30 40Z'), { s: hr / 20, tx: hc[0] - (50 * hr) / 20, ty: hc[1] - (42 * hr) / 20 }));
+  const hairD = hairOn('mop', hc[0], hc[1], hr);
   const f = face(hc[0] + 2, hc[1] + 2.5, 0.42);
   const arm = PATH.union([T('M33 50L39 48.5L48.5 59L44.5 62.5Z'), T(C(47.5, 61, 3.6))]);
   const child = {
@@ -1400,6 +1583,59 @@ const LAYOUT = {
   compose('karumbe-ysyry', [[bank, null], [bare, { s: 0.62, tx: 1, ty: 15.6 }]]);
   PICS['karumbe-ysyry'].line += 'M66 70q3.2-3 6.4 0q3.2 3 6.4 0M76 81q3.2-3 6.4 0q3.2 3 6.4 0M16 86l-3-7M18 86v-8M20 86l3-7';
 }
+/* A thing is put on a chair, under it, near or far as it is; the child does something there: it sits («Eguapy», «sentate»,
+   shows this scene), it is under the chair on all fours, or it comes running to Mborevi'i, who calls it («Eju ko'ápe»,
+   «vení acá»). Each is drawn in place, as the parts LAYOUT gives. Beside the chair the child stands: the picture of mitã */
+/* Mborevi'i sitting up, a paw raised, calling: one outline, his neck and the crook of his arm drawn as lines, and his two
+   long stripes and his spots, as the mascot has them */
+const CALLING = (() => {
+  const m = { s: 0.575, tx: -4, ty: 3 }, head = moved(REF.mborevi, m), body = T('M9.4 95.4C1.6 84 1.6 62 14 50C24 42 38 45 42 57C45 67 45 80 44 95.4Z');
+  /* what is round in the head, at its size here (PATH.move() would leave a small circle's halves apart) */
+  const spot = ([x, y, rx, ry]) => E(n(x * m.s + m.tx), n(y * m.s + m.ty), n(rx * m.s), n((ry || rx) * m.s));
+  const neck = PATH.points(head.f[1].subs[0], 0.4).filter(([x, y]) => PATH.inside([PATH.points(body[0], 0.5)], x, y));
+  return {
+    f: [{ fill: '#A0704E', subs: T(fuse(body, E(34, 90.8, 15, 5.8), stroke('M33 62C40 68.4 48.4 66 52 51.6', 11), ...head.f.map((l) => l.subs))) }],
+    pink: T(spot([28, 17.5, 6, 9.5]) + spot([49, 58, 7.2, 4.4])), ink: T(spot([54, 44, 7, 8.2]) + spot([89.5, 56, 1.7, 2.4])),
+    white: T([[56.6, 40.4, 2.8], [51.6, 47.6, 1.4], [30, 40, 2.6], [24, 56, 2.4], [38, 28, 2]].map(spot).join('') + C(27, 71, 2.2) + C(26, 81, 2.2)).concat(stroke('M13 58C9 65 7.6 74 9 83', 3.8), stroke('M21.6 60C17.4 68 16.4 78 17.8 88', 3.8)),
+    line: head.line.concat([polyline(PATH.simplify(neck, 0.1))], T('M31.6 57.6C36.6 63.4 43 62.6 46.4 54.6M24 90.2C26 86 32 84.4 37 85.2')), lineW: 3,
+  };
+})();
+const POSE = {
+  'mitã@on@apyka'() {
+    const f = kidFace(48, 24.4, 13, { dx: 1, m: 3.2 });
+    const child = geom({ f: [{ fill: '#3FA7F5', d: 'M36.4 49H63.4C70 49 74.6 52.6 74.6 59.4V66.4H64.2V63C64.2 61 63.4 60 61.4 60H43C38.8 60 36.4 57.4 36.4 54Z' },
+      { fill: '#FFD34E', d: 'M43.4 37.6C45.4 39 51 39 53 37.6C57.8 38 60 41 60.6 45L61.4 50.4C54 52.4 44 52.4 36.4 50.8L37.4 44C38 40 39.4 37.8 43.4 37.6Z' },
+      { fill: '#E0A47A', d: C(48, 24.4, 13) + inked('M56 44.4L66.6 50.8', 7) + 'M65.2 66.9H73.6V78H65.2Z' }, { fill: '#3B2A4A', d: hairOn('mop', 48, 24.4, 13) }],
+    ink: f.ink + E(71.8, 80, 6.4, 2.9) + inked(f.line, 2.6), pink: f.pink });
+    return [[REF.apyka, at(REF.apyka, 0.92, 46, 97)], [child, null]];
+  },
+  /* a chair as large as the box, so that all of the child fits under it */
+  'mitã@under@apyka'() {
+    const f = kidFace(57.6, 72.6, 12.8, { dx: 0.8, m: 3.4 });
+    const chair = geom({ f: [{ fill: '#B9773F', d: RR(11.6, 2.4, 10.4, 95.2, 3) + RR(77, 44, 10.4, 53.6, 3) }, { fill: '#D08F55', d: RR(8.4, 40, 83, 10.6, 3.6) }], line: 'M16.8 11v19' });
+    const child = geom({ f: [{ fill: '#3FA7F5', d: 'M37 65.4C29.6 64.6 25.4 69 25.4 76C25.4 82.6 28.6 87 34 87.6L42 87V65.4Z' },
+      { fill: '#FFD34E', d: 'M36.4 65.2C40 64.8 43 65 46.1 66.9A12.8 12.8 0 0 0 52.3 84.2C51 87 48 87.4 45 87.2C42 87 39 86.6 36.4 86.4C38 79 38 72 36.4 65.2Z' },
+      { fill: '#E0A47A', d: C(57.6, 72.6, 12.8) + inked('M43.6 85.6L45.6 91.6', 7.4) + inked('M31.4 84.6L32 91.2L25.6 92', 7.4) }, { fill: '#3B2A4A', d: hairOn('mop', 57.6, 72.6, 12.8) }],
+    ink: f.ink + E(48, 94, 5.4, 2.6) + inked(f.line, 2.6), pink: f.pink });
+    return [[child, null], [chair, null]];
+  },
+  'mitã@near@mborevi'() {
+    const f = kidFace(78, 47.6, 12.4, { dx: -2.6, m: 3.2 });
+    const child = geom({ f: [{ fill: '#E0A47A', d: C(78, 47.6, 12.4) + inked('M72 66L62.8 60.6', 7) + inked('M88 65.6L92.4 58.8', 7) + inked('M74.6 80L67.6 86.2L66 91.6', 7.4) + inked('M83.6 80L88.4 85.6L92 87', 7.4) },
+      { fill: '#3FA7F5', d: 'M70.6 75.4H90L90.8 83.8L82.8 86.4L80.2 82L75.4 86L68.8 82.4Z' },
+      { fill: '#FFD34E', d: 'M72.2 59.2C75.2 61 80.8 61 83.8 59.2C88.2 59.6 90.6 61.6 91 65.4L91.2 77.6H70.2L70.6 71.2L66.8 69.2L69.8 61.2Z' }, { fill: '#3B2A4A', d: hairOn('mop', 78, 47.6, 12.4, true) }],
+    ink: f.ink + E(64.2, 93.6, 5, 2.9) + E(93.4, 90, 3.2, 4.4) + inked(f.line, 2.6), pink: f.pink });
+    return [[CALLING, null], [child, null]];
+  },
+  /* far off it is small, and drawn for that size: arms and legs as wide as their outlines need, a face of three marks */
+  'mitã@far@mborevi'() {
+    const child = geom({ f: [{ fill: '#E0A47A', d: C(81, 14.2, 8.6) + inked('M75 25.2L70.6 31.6', 4.8) + inked('M87 25.2L91.4 31.6', 4.8) + inked('M77.4 34.6V41', 5.2) + inked('M84.6 34.6V41', 5.2) },
+      { fill: '#3FA7F5', d: 'M74 30.6H88L88.4 37H73.6Z' },
+      { fill: '#FFD34E', d: 'M76 21.8H86C88.6 21.8 89.6 23.6 91 26L87.6 28V32.2H74.4V28L71 26C72.4 23.6 73.4 21.8 76 21.8Z' }, { fill: '#3B2A4A', d: hairOn('mop', 81, 14.2, 8.6) }],
+    ink: C(77.7, 15.4, 1.5) + C(84.3, 15.4, 1.5) + inked('M78.5 18.2q2.5 2 5 0', 2) });
+    return [[CALLING, null], [child, null]];
+  },
+};
 /* the scenes the lessons use (project/tp-grades.js: a card's scene { obj, rel, ref }), each with every relation its
    ref allows */
 function lessonScenes() {
@@ -1417,8 +1653,9 @@ function lessonScenes() {
   return Object.keys(out).map((k) => out[k]);
 }
 function drawScene(obj, rel, ref) {
-  if (!PICS[obj]) throw new Error('scene ' + obj + '@' + rel + '@' + ref + ': no picture ' + obj);
-  return compose(obj + '@' + rel + '@' + ref, LAYOUT[ref][rel](geom(PICS[obj])));
+  const key = obj + '@' + rel + '@' + ref;
+  if (!PICS[obj]) throw new Error('scene ' + key + ': no picture ' + obj);
+  return compose(key, POSE[key] ? POSE[key]() : LAYOUT[ref][rel](geom(PICS[obj])));
 }
 lessonScenes().forEach((sc) => SCENE_RELS[sc.ref].forEach((rel) => drawScene(sc.obj, rel, sc.ref)));
 

@@ -27,12 +27,12 @@ window.__tpMeta = [
   { code: 'pre', label: 'Preescolar', gn: '', cycle: 'Educación Inicial', cycleShort: 'Inicial', age: '5 años', sky: 'jasy',
     can: 'Escucha y dice saludos y palabras de todos los días, todo de oído.',
     mec: 'La ley pide enseñar desde el comienzo en la lengua materna del niño, y también desde el inicio la otra lengua oficial, como segunda lengua (Ley 1264/98, art. 31). En Preescolar o al empezar 1.º grado, la escuela puede aplicar el Test de Competencia Lingüística, oral, para saber qué lengua domina mejor cada niño.' },
-  { code: 'g1', label: '1.º grado', gn: "Peteĩha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '6 años', sky: 'eichu',
+  { code: 'g1', label: '1.º grado', gn: "Mbo'esyry peteĩha", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '6 años', sky: 'eichu',
     can: 'Saluda, dice su nombre, su edad y su grado, nombra su cuerpo, su familia, su casa y su escuela, pide ayuda y permiso, cuenta hasta 10 y conoce las vocales. Si el guaraní es su lengua materna, empieza a leer y escribir.',
     mec: '1.er ciclo. Como lengua materna, el guaraní se empieza a leer y escribir. Como segunda lengua, sobre todo se escucha y se habla, y se empiezan a escribir textos cortos; para pasar de grado cuenta lo oral. Temas: saludos, datos personales (nombre, edad, grado), su cuerpo, su familia, su casa, su escuela y su país, las actividades del día, las vocales y las consonantes, pedir ayuda o permiso.' },
   /* canBy: the can text unit by unit ([units, what the child does, what is coming]): the screens say what the written
      units do and «Pronto:» the others, so that a unit moves over by itself once its nights are written */
-  { code: 'g2', label: '2.º grado', gn: "Mokõiha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '7 años', sky: 'nandupysa',
+  { code: 'g2', label: '2.º grado', gn: "Mbo'esyry mokõiha", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '7 años', sky: 'nandupysa',
     can: 'Lee y escribe palabras de animales y comida, pide lo que necesita, aprende las letras k, ch, s, j y h, la tilde y la marca nasal, sigue instrucciones para ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.',
     canBy: [[[1, 2], 'lee y escribe palabras de animales y comida', 'palabras de animales y comida'],
       [[3], 'pide lo que necesita', 'pedir lo que necesita'],
@@ -40,7 +40,7 @@ window.__tpMeta = [
       [[5], 'sigue instrucciones para ubicar cosas e ir a un lugar', 'instrucciones para ubicar cosas e ir a un lugar'],
       [[6], 'aprende canciones, rimas y trabalenguas', 'canciones, rimas y trabalenguas']],
     mec: '1.er ciclo. Como segunda lengua, el guaraní ya se usa en forma oral y escrita: se leen y se escriben textos cortos, como tarjetas, adivinanzas y poemas. Como lengua materna, se sigue desarrollando la lectoescritura. Temas: presentarse y presentar a otros, pedir lo que necesita (ir al baño, tomar agua, comida, permiso), seguir instrucciones, el abecedario.' },
-  { code: 'g3', label: '3.º grado', gn: "Mbohapyha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '8 años', sky: 'nanduguasu',
+  { code: 'g3', label: '3.º grado', gn: "Mbo'esyry mbohapyha", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '8 años', sky: 'nanduguasu',
     can: 'Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, lee cuentos, fábulas y leyendas, aprende las letras dobles, cuenta su día, y lee y escribe poesías, adivinanzas y descripciones.',
     canBy: [[[1], 'sigue instrucciones para usar las cosas de la casa y cocinar un mbejú', 'instrucciones para usar las cosas de la casa'],
       [[2], 'lee cuentos y fábulas', 'cuentos y fábulas'],
@@ -49,22 +49,22 @@ window.__tpMeta = [
       [[5], 'lee leyendas', 'leyendas'],
       [[6], 'lee y escribe poesías, adivinanzas y descripciones', 'poesías, adivinanzas y descripciones']],
     mec: '1.er ciclo. Como lengua materna, al terminar 3.º grado se logra la competencia del ciclo: tema e idea principal, orden de los hechos, instrucciones como reglas de juegos y recetas. Como segunda lengua, se lee y se escribe en guaraní: orden de los hechos; personajes, acciones, lugar y tiempo de un cuento; instrucciones breves. Todavía puede haber errores propios de quien aprende una segunda lengua.' },
-  { code: 'g4', label: '4.º grado', gn: "Irundyha mbo'esyry", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '9 años', sky: 'guasu',
+  { code: 'g4', label: '4.º grado', gn: "Mbo'esyry irundyha", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '9 años', sky: 'guasu',
     can: 'Escribe cartas y esquelas, describe, y sigue instrucciones orales y escritas.',
     mec: '2.º ciclo: entiende textos escritos y escuchados, ni muy largos ni muy cortos, con palabras de todos los días; cuenta, hablando y escribiendo, lo que necesita y lo que pasa en su comunidad.' },
-  { code: 'g5', label: '5.º grado', gn: "Poha mbo'esyry", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '10 años', sky: 'mborevi',
+  { code: 'g5', label: '5.º grado', gn: "Mbo'esyry poha", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '10 años', sky: 'mborevi',
     can: 'Lee mitos, leyendas y poesías, cuenta historias y cuida los acentos.',
     mec: '2.º ciclo: empieza a leer con soltura y entiende textos orales y escritos con palabras un poco más difíciles; cuenta, hablando y escribiendo, lo que necesita, lo que siente y lo que pasa a su alrededor.' },
-  { code: 'g6', label: '6.º grado', gn: "Poteĩha mbo'esyry", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '11 años', sky: 'tuyai',
+  { code: 'g6', label: '6.º grado', gn: "Mbo'esyry poteĩha", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '11 años', sky: 'tuyai',
     can: 'Escucha y lee noticias, describe personajes y deduce lo que un texto no dice.',
     mec: '2.º ciclo, último grado: ya lee con buena soltura textos con palabras más difíciles y cuenta lo que necesita, siente y piensa; todavía puede tener pequeños errores.' },
-  { code: 'g7', label: '7.º grado', gn: "Pokõiha mbo'esyry", cycle: '3.er ciclo', cycleShort: '3.er ciclo', age: '12 años', sky: 'rokai',
+  { code: 'g7', label: '7.º grado', gn: "Mbo'esyry pokõiha", cycle: '3.er ciclo', cycleShort: '3.er ciclo', age: '12 años', sky: 'rokai',
     can: 'Lee y escribe relatos, poesía y noticias en guaraní.',
     mec: "3.er ciclo: la materia se llama Guarani Ñe'ẽ ha Iñe'ẽporãhaipyre, la lengua y su literatura." },
-  { code: 'g8', label: '8.º grado', gn: "Poapyha mbo'esyry", cycle: '3.er ciclo', cycleShort: '3.er ciclo', age: '13 años', sky: 'koe',
+  { code: 'g8', label: '8.º grado', gn: "Mbo'esyry poapyha", cycle: '3.er ciclo', cycleShort: '3.er ciclo', age: '13 años', sky: 'koe',
     can: 'Escribe cuentos y ensayos breves, debate y traduce.',
     mec: "3.er ciclo: Guarani Ñe'ẽ ha Iñe'ẽporãhaipyre." },
-  { code: 'g9', label: '9.º grado', gn: "Porundyha mbo'esyry", cycle: '3.er ciclo', cycleShort: '3.er ciclo', age: '14 años', sky: 'kuarahy',
+  { code: 'g9', label: '9.º grado', gn: "Mbo'esyry porundyha", cycle: '3.er ciclo', cycleShort: '3.er ciclo', age: '14 años', sky: 'kuarahy',
     can: 'Lee la literatura en guaraní y argumenta por escrito.',
     mec: "3.er ciclo: Guarani Ñe'ẽ ha Iñe'ẽporãhaipyre. Cierra la Educación Escolar Básica." }
 ];
@@ -146,7 +146,7 @@ window.__tpRenamed = {};
           w("Mba'éichapa?", '¡Hola! ¿Cómo estás?', 'porandu'), w('Iporã', 'Bien', 'iporã'), w('Aguyje', 'Gracias', 'aguyje'), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta')],
           say: [{ gn: "Mba'éichapa?", es: '¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?', pic: 'iporã' }] },
         { gn: 'Che réra', es: 'Me llamo…', words: [
-          w("Che réra Mborevi'i", "Me llamo Mborevi'i", 'réra'), w("Mba'éichapa nde réra?", '¿Cómo te llamás?', 'nde-réra'), w('Tereguahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'óga')],
+          w("Che réra Mborevi'i", "Me llamo Mborevi'i", 'réra'), w("Mba'éichapa nde réra?", '¿Cómo te llamás?', 'nde-réra'), w('Tereg̃uahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'tereguahẽ')],
           say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)', pic: 'réra' }, { gn: "Mba'éichapa nde réra?", es: '¿Cómo te llamás?', pic: 'nde-réra' }] },
         { gn: 'Pyhare porã', es: 'Buenas noches', words: [
           w("Ko'ẽ porã", 'Buen día', "ko'ẽ"), w("Ka'aru porã", 'Buenas tardes', "ka'aru"), w('Pyhare porã', 'Buenas noches', 'pyhare')] }
@@ -184,11 +184,11 @@ window.__tpRenamed = {};
        track and the second is the vowels («Achegety»): reading and writing start after them for L1 and BI ---------- */
     g1: { units: [
       { n: 1, gn: 'Maitei', es: 'Saludar, presentarse y despedirse', ear: true, nights: [
-        { gn: 'Maitei', es: 'Saludar', words: [w('Maitei', '¡Hola! (un saludo)', 'maitei', ['Mai', 'tei']), w("Mba'éichapa?", '¿Cómo estás?', 'porandu', ['Mba', "'éi", 'cha', 'pa']), w('Iporã', 'Bien', 'iporã', ['I', 'po', 'rã']), w('Tereguahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'óga')],
+        { gn: 'Maitei', es: 'Saludar', words: [w('Maitei', '¡Hola! (un saludo)', 'maitei', ['Mai', 'tei']), w("Mba'éichapa?", '¿Cómo estás?', 'porandu', ['Mba', "'éi", 'cha', 'pa']), w('Iporã', 'Bien', 'iporã', ['I', 'po', 'rã']), w('Tereg̃uahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'tereguahẽ')],
           say: [{ gn: "Maitei! Mba'éichapa?", es: '¡Hola! ¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?', pic: 'iporã' }] },
-        { gn: 'Che réra', es: 'Mi nombre', words: [w('Che réra…', 'Me llamo…', 'réra'), w('Aguereko poteĩ ary', 'Tengo seis años', 'n6'), w("Aime mbo'esyry peteĩhápe", 'Estoy en primer grado', "mbo'ehao"), w('Che paraguaigua', 'Soy de Paraguay', 'poyvi')],
+        { gn: 'Che réra', es: 'Mi nombre', words: [w('Che réra…', 'Me llamo…', 'réra'), w('Aguereko poteĩ ary', 'Tengo seis años', 'poteĩ-ary'), w("Aime mbo'esyry peteĩhápe", 'Estoy en primer grado', "mbo'esyry-1"), w('Che paraguaigua', 'Soy de Paraguay', 'poyvi')],
           say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)', pic: 'réra' }, { gn: 'Mboy arýpa reguereko?', es: '¿Cuántos años tenés?', who: 'mborevi' }, { gn: 'Aguereko … ary.', es: 'Tengo … años. (decí tu edad)', pic: 'ary' },
-            { gn: "Mba'e mbo'esyrýpepa reime?", es: '¿En qué grado estás?', who: 'mborevi' }, { gn: "Aime mbo'esyry peteĩhápe.", es: 'Estoy en primer grado.', pic: "mbo'ehao" }] },
+            { gn: "Mba'e mbo'esyrýpepa reime?", es: '¿En qué grado estás?', who: 'mborevi' }, { gn: "Aime mbo'esyry peteĩhápe.", es: 'Estoy en primer grado.', pic: "mbo'esyry-1" }] },
         { gn: 'Jajotopáta', es: 'Despedirse', words: [w('Aguyje', 'Gracias', 'aguyje', ['A', 'guy', 'je']), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta', ['Ja', 'jo', 'to', 'pá', 'ta']), w('Pyhare porã', 'Buenas noches', 'pyhare')] }
       ] },
       { n: 2, gn: 'Achegety', es: 'El alfabeto: las vocales y el puso', nights: [
@@ -242,8 +242,8 @@ window.__tpRenamed = {};
        tongue twisters (unit 6); for L2, reading and writing count from here ---------- */
     g2: { units: [
       { n: 1, gn: 'Mymbakuéra', es: 'Los animales', nights: [
-        { gn: 'Mymba ógape', es: 'Animales de la casa', words: [w('jagua', 'perro', 'jagua', ['ja', 'gua']), w('mbarakaja', 'gato', 'mbarakaja', ['mba', 'ra', 'ka', 'ja']), w('ryguasu', 'gallina', 'ryguasu', ['ry', 'gua', 'su']), w('ype', 'pato', 'ype', ['y', 'pe'])] },
-        { gn: "Mymba ka'aguýpe", es: 'Animales del monte', words: [w("ka'i", 'mono', "ka'i", ['ka', "'i"]), w('tatu', 'tatú', 'tatu', ['ta', 'tu']), w('jaguarete', 'yaguareté', 'jaguarete', ['ja', 'gua', 're', 'te']), w('kururu', 'sapo', 'kururu', ['ku', 'ru', 'ru'])] },
+        { gn: 'Mymba ógape', es: 'Animales en la casa', words: [w('jagua', 'perro', 'jagua', ['ja', 'gua']), w('mbarakaja', 'gato', 'mbarakaja', ['mba', 'ra', 'ka', 'ja']), w('ryguasu', 'gallina', 'ryguasu', ['ry', 'gua', 'su']), w('ype', 'pato', 'ype', ['y', 'pe'])] },
+        { gn: "Mymba ka'aguýpe", es: 'Animales en el monte', words: [w("ka'i", 'mono', "ka'i", ['ka', "'i"]), w('tatu', 'tatú', 'tatu', ['ta', 'tu']), w('jaguarete', 'yaguareté', 'jaguarete', ['ja', 'gua', 're', 'te']), w('kururu', 'sapo', 'kururu', ['ku', 'ru', 'ru'])] },
         { gn: 'Mymba yvágape', es: 'Animales que están en el cielo', words: [w('ñandu guasu', 'ñandú', 'ñandu guasu'), w('guasu', 'venado', 'guasu', ['gua', 'su']), w('mborevi', 'tapir', 'mborevi', ['mbo', 're', 'vi'])] }
       ] },
       { n: 2, gn: "Tembi'u", es: 'La comida', nights: [

@@ -2033,8 +2033,8 @@ function visits(site) {
 
   // 42. a lit unit reopened from the sky («Jugar otra vez», then its star in the sheet of the grade's units): the path
   //     shows its nights to play again; Back from a night played again comes back to it, then to tonight's unit, then
-  //     leaves; «Volver a esta noche» puts it down too. A unit of another grade (Preescolar, from 1.º grado) shows in
-  //     its grade, and «Volver a esta noche», the phone's Back and a reload all lead back to 1.º grado's tonight. Each
+  //     leaves; «A esta noche» puts it down too. A unit of another grade (Preescolar, from 1.º grado) shows in
+  //     its grade, and «A esta noche», the phone's Back and a reload all lead back to 1.º grado's tonight. Each
   //     unit's star in the sheet is at least 64 px of the drawing
   if (want(42)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
@@ -2047,7 +2047,7 @@ function visits(site) {
     check('the sky\'s «Jugar otra vez» opens a sheet of the grade\'s units, each lit one a target of 64 px or more', sizes.length >= 2 && sizes.every((x) => x >= 63.5), sizes.map((x) => Math.round(x)).join(', '));
     await clickName(p, 'button', /^Unidad 1, [^:]*: jugar otra vez/);
     const st1 = await appState(p), t1 = await frameText(p);
-    check('a lit unit\'s star in the sky\'s sheet reopens its nights on the path', st1.screen === 'Main' && st1.view === 1 && /JUGAR OTRA VEZ · UNIDAD 1/.test(t1) && /Volver a esta noche/.test(t1), st1.screen + ' view ' + st1.view);
+    check('a lit unit\'s star in the sky\'s sheet reopens its nights on the path', st1.screen === 'Main' && st1.view === 1 && /JUGAR OTRA VEZ · UNIDAD 1/.test(t1) && /A esta noche/.test(t1), st1.screen + ' view ' + st1.view);
     await clickName(p, 'link', /Noche 1 de la unidad 1: hecha/);
     const st2 = await appState(p);
     await p.goBack(); await p.waitForTimeout(800);
@@ -2061,10 +2061,10 @@ function visits(site) {
     await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
     await clickName(p, 'button', /^Jugar otra vez/);
     await clickName(p, 'button', /^Unidad 2, [^:]*: jugar otra vez/);
-    await clickName(p, 'link', /Volver a esta noche/);
+    await clickName(p, 'link', /A esta noche/);
     const st5 = await appState(p);
     await p.goBack(); await p.waitForTimeout(900);
-    check('…«Volver a esta noche» shows tonight\'s unit, and Back then leaves', st5.screen === 'Main' && !st5.view && p.url() === 'about:blank', st5.screen + ':' + st5.view + ' → ' + p.url());
+    check('…«A esta noche» shows tonight\'s unit, and Back then leaves', st5.screen === 'Main' && !st5.view && p.url() === 'about:blank', st5.screen + ':' + st5.view + ' → ' + p.url());
     /* a unit of another grade: Preescolar's units 1 to 3 lit, tonight in 1.º grado's unit 3 */
     await p.goForward(); await p.waitForTimeout(1500);
     await seeded(p, `const P = C.sessions('pre'), G = C.sessions('g1'); const a = C.sample('pre', 'L2', P.findIndex((s) => s.unit === 4));
@@ -2079,9 +2079,9 @@ function visits(site) {
     const at = (st) => st.screen + ' ' + st.grade + (st.view ? ' unit ' + st.view : '') + (st.viewFrom ? ' from ' + st.viewFrom : '');
     await pre(2);
     const v1 = await appState(p), t6 = await frameText(p), k6 = await kept(p);
-    await clickName(p, 'link', /Volver a esta noche/);
+    await clickName(p, 'link', /A esta noche/);
     const v2 = await appState(p);
-    check('a Preescolar unit reopened from 1.º grado shows in Preescolar; «Volver a esta noche» goes back to 1.º grado\'s tonight, and the grade kept stays 1.º grado',
+    check('a Preescolar unit reopened from 1.º grado shows in Preescolar; «A esta noche» goes back to 1.º grado\'s tonight, and the grade kept stays 1.º grado',
       v1.grade === 'pre' && v1.view === 2 && /JUGAR OTRA VEZ · PREESCOLAR · UNIDAD 2/.test(t6) && k6.grade === 'g1' && v2.grade === 'g1' && !v2.view && (await p.evaluate(`window.tpCourse.next(${APPSTATE}, 'g1').id`)) === tonight,
       at(v1) + ' (kept ' + k6.grade + ') → ' + at(v2));
     await pre(1);
@@ -2755,7 +2755,7 @@ function visits(site) {
         const q = await ctx.newPage(), t0 = Date.now();
         await q.goto(START, { waitUntil: 'commit', timeout: 60000 }).catch(() => {});
         let t = '';
-        for (let i = 0; i < 150 && !/NOCHE|No se pudo/.test(t); i++) { await q.waitForTimeout(200); t = await text(q); }
+        while (Date.now() - t0 < 40000 && !/NOCHE|No se pudo/.test(t)) { await q.waitForTimeout(200); t = await text(q); }
         const secs = (Date.now() - t0) / 1000, voice = await words(q);
         check(`a line that answers nothing (${dead === true ? 'from the start' : 'once the page has come'}): the app opens from its copies, with its voice, in less than 20 s`,
           /NOCHE 3 DE 3/.test(t) && secs < 20 && voice > 0, `${secs.toFixed(1)} s, ${voice} word clips: ${t.slice(0, 60)}`);

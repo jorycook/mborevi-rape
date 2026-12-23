@@ -129,7 +129,9 @@ window.__tpSalt = saltWas;
    written here too, so that a group taken out of C.LOOKALIKE (project/tp-course.js) is caught: a group may be added
    there (and then here), never dropped */
 const ALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape'],
-  ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby']];
+  ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby'],
+  ['yvyra', "ka'aguy"], ['mitã', 'porandu'], ['mitã', 'tereguahẽ'], ['mitã', 'aguyje'], ['mitã', 'jajotopáta'], ['mitã', 'poteĩ-ary'],
+  ['mitã', "mbo'esyry-1"], ["mbo'ehao", "mbo'esyry-1"], ['n6', 'poteĩ-ary']];
 ALIKE.forEach((grp) => grp.forEach((a) => grp.forEach((b) => {
   if (a < b && !C.LOOKALIKE.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0)) problems.push('C.LOOKALIKE no longer keeps «' + a + '» and «' + b + '» apart');
 })));
@@ -502,14 +504,14 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
 }
 
 /* ---------- 1.º grado: the grade among the personal data (name, age and grade, Priorización item 5) ----------
-   «Che réra»'s card «Aime mbo'esyry peteĩhápe» (the school's picture) comes right after the age, and its dialogue
+   «Che réra»'s card «Aime mbo'esyry peteĩhápe» (a picture of its own) comes right after the age, and its dialogue
    ends with Mborevi'i's question and the child's answer, which shares the card's clip: unit 1 is played by ear */
 {
   const s = C.sessions('g1').find((x) => x.unit === 1 && x.night === 2);
   const words = (s && s.data.words) || [], say = (s && s.data.say) || [];
   const at = words.findIndex((w) => w.gn === "Aime mbo'esyry peteĩhápe");
   const card = words[at] || {};
-  if (at < 0 || at !== words.findIndex((w) => w.gn === 'Aguereko poteĩ ary') + 1 || card.pic !== "mbo'ehao" || card.syl) problems.push('1.º grado «Che réra»: the grade card is not right after the age, with the school\'s picture: ' + words.map((w) => w.gn).join(' | '));
+  if (at < 0 || at !== words.findIndex((w) => w.gn === 'Aguereko poteĩ ary') + 1 || card.pic !== "mbo'esyry-1" || card.syl) problems.push('1.º grado «Che réra»: the grade card is not right after the age, with its picture: ' + words.map((w) => w.gn).join(' | '));
   const q = say[say.length - 2] || {}, a = say[say.length - 1] || {};
   if (q.gn !== "Mba'e mbo'esyrýpepa reime?" || q.who !== 'mborevi' || a.gn !== "Aime mbo'esyry peteĩhápe." || a.who) problems.push('1.º grado «Che réra»: the dialogue does not end with the grade question and its answer: ' + say.map((l) => l.gn).join(' | '));
   if (C.fold(a.gn || '') !== C.fold(card.gn || '') || !C.voiced(card) || !C.voiced(q)) problems.push('1.º grado «Che réra»: the grade card, its question and its answer cannot all be heard (one clip for the card and the answer)');
@@ -603,7 +605,7 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   H.view(1, 'pre');
   if (state.viewFrom !== 'g1' || state.view !== 1) problems.push('another unit of the same grade reopened forgets the grade in play: ' + state.viewFrom);
   H.view(null);
-  if (state.grade !== 'g1' || state.view || state.viewFrom) problems.push('«Volver a esta noche» from a Preescolar unit does not lead back to 1.º grado: ' + state.grade);
+  if (state.grade !== 'g1' || state.view || state.viewFrom) problems.push('«¡Vamos! A esta noche» from a Preescolar unit does not lead back to 1.º grado: ' + state.grade);
   /* a grade played meanwhile, below the child's own, does not move the child's own grade back */
   const preAll = C.sample('pre', 'L2', 999);
   state = Object.assign({}, state, { grade: 'pre', view: null, viewFrom: null, home: 'g2', done: Object.assign({}, state.done, preAll.done), checks: Object.assign({}, state.checks, preAll.checks) });

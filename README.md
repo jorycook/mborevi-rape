@@ -622,7 +622,7 @@ wrong spelling is its word with a tilde or nasal mark changed; the rule's exampl
 strings are NFC with the ASCII puso; each night is read, with its dialogue); 1.º grado's grade card, right after the
 age, and its question and answer; the big star's review words (also on a big star played again with every unit lit:
 only words of the units before it, never one the unit teaches too); «Mientras tanto» (the nearest grade below the
-child's own with nights left); a unit of another grade reopened from the sky (Back and «Volver a esta noche» lead back
+child's own with nights left); a unit of another grade reopened from the sky (Back and «¡Vamos! A esta noche» lead back
 to the grade in play, which is the one kept); a word due while its voice file is still coming (kept written however
 long, then played); and the order game on the two story nights: after the story on every track, a listening game
 whatever the track, never on a night without a story, and a night half played before it came keeps its game and its

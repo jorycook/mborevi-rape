@@ -895,12 +895,14 @@
   C.holds = function (a, b) { a = bare(a); b = bare(b); return within(a, b) || within(b, a); };
   /* Pictures that look alike (by picture key): never two of one group side by side. jaha shows Mborevi'i walking to
      the school, so it is kept from the tapir and the school; the water asked leave for (ikatu-y) is a glass, kept from
-     the glass of milk. A contrast a lesson teaches is never one group: the open and the closed door (eipe'a, okẽ), the
+     the glass of milk; a child who asks, thanks or tells its age is kept from the child alone (mitã), which is there
+     too. A contrast a lesson teaches is never one group: the open and the closed door (eipe'a, okẽ), the
      water and the water asked leave for (y, ikatu-y), eating and eating asked leave for (karu, ikatu-karu), one thing
      placed two ways (the scenes of one card). */
   C.LOOKALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape'],
     ['kuarahy', "ko'ẽ", "ka'aru"], ['sy', "mbo'ehára"], ['ru', 'ramói'], ['jaha', 'mborevi'], ['jaha', "mbo'ehao"], ['ikatu-y', 'kamby'],
-    ['yvyra', "ka'aguy"]];
+    ['yvyra', "ka'aguy"], ['mitã', 'porandu'], ['mitã', 'tereguahẽ'], ['mitã', 'aguyje'], ['mitã', 'jajotopáta'],
+    ['mitã', 'poteĩ-ary'], ['mitã', "mbo'esyry-1"], ["mbo'ehao", "mbo'esyry-1"], ['n6', 'poteĩ-ary']];
   /* a scene's key, obj@rel@ref, as its parts (null for a picture that is not a scene) */
   C.sceneOf = function (key) {
     var m = /^(.+)@([a-z]+)@(.+)$/.exec(key || '');
@@ -2221,13 +2223,14 @@
   };
   /* The pictures' file can be from before the lessons: a phone's copy of the site answers a dropped request with the
      file it kept (sw.js). For that visit a word, or a line of a talk, drawn since then with a picture of its own goes
-     back to the one it had (C.CONTRAST: the thing alone, for what is asked leave for), and a line with none goes
+     back to the one it had (HAD; C.CONTRAST: the thing alone, for what is asked leave for), and a line with none goes
      without; a unit with a word left with no picture shows as being written, as it does beside an engine that cannot
      play it (tp-grades.js): a card with nothing on it could only be guessed. Asked once, as the app starts. */
+  var HAD = { 'tereguahẽ': 'óga', 'poteĩ-ary': 'n6', "mbo'esyry-1": "mbo'ehao" };
   C.fitPics = function () {
     var P = window.__tpPics;
     if (!P) return;
-    var had = function (key) { return P[key] ? key : P[C.CONTRAST[key]] ? C.CONTRAST[key] : ''; };
+    var had = function (key) { return P[key] ? key : P[HAD[key]] ? HAD[key] : P[C.CONTRAST[key]] ? C.CONTRAST[key] : ''; };
     ORDER.forEach(function (g) {
       C.units(g).forEach(function (u) {
         var bare = false;

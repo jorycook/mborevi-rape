@@ -52,7 +52,7 @@ const render = (name) => {
   return { c, v };
 };
 const log = (label) => { if (!quiet) console.log(label + ' -> ' + app.state.screen + (app.state.cur ? ' cur=' + app.state.cur : '') + (app.state.game ? ' game=' + app.state.game : '')); };
-/* Shine's button after the last star of a grade promises the next grade («Hacia 2.º grado») only when that grade can be
+/* Shine's button after the last star of a grade promises the next grade («El cielo: hacia 2.º grado») only when that grade can be
    played (some of its nights are written: written here from the lessons, not taken from the engine); else it reads «Ver
    el cielo», with the line that the next grade's nights are being written under it (none after the last grade); after
    any other star, «¡A caminar!» */
@@ -61,7 +61,7 @@ const shineLabel = (state, g, v, where) => {
   const all = C.progress(state, g).shines;
   const next = C.ORDER()[C.ORDER().indexOf(g) + 1] || null;
   const label = next ? C.meta(next).label : '';
-  const want = !all ? ['¡A caminar!', false, ''] : next && writtenGrade(next) ? ['Hacia ' + label, false, ''] : next ? ['Ver el cielo', true, 'Las noches de ' + label + ' se están escribiendo.'] : ['Ver el cielo', false, ''];
+  const want = !all ? ['¡A caminar!', false, ''] : next && writtenGrade(next) ? ['El cielo: hacia ' + label, false, ''] : next ? ['Ver el cielo', true, 'Las noches de ' + label + ' se están escribiendo.'] : ['Ver el cielo', false, ''];
   const soon = v.soon || {};
   const got = [v.cta.es, !!soon.on, soon.on ? soon.text : ''];
   if (got.join(' | ') !== want.join(' | ')) problems.push(where + ': Shine shows «' + got[0] + '»' + (got[1] ? ' and «' + got[2] + '»' : '') + ', not «' + want[0] + '»' + (want[1] ? ' and «' + want[2] + '»' : ''));
