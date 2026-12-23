@@ -1,7 +1,8 @@
 # Tests the clip check of make_sound.py (judge, keep_trying) and its takes (schedule, and the takes of --exact: takes,
-# done, kept, options), the report recheck.py --pick writes for the takes it chooses (a run made with --exact too), the
-# list recheck.py --retake writes for a re-take run, and the text recheck.py judges a key against (index: the end any
-# grade gives it), with plain Python: no model, no venv. The transcripts are the ones the recognizer gave for the app's
+# done, kept, options), a g with its mark heard as g, which passes only when it sounds nasal (NasalG), the report
+# recheck.py --pick writes for the takes it chooses (a run made with --exact too), the list recheck.py --retake writes
+# for a re-take run, and the text recheck.py judges a key against (index: the end any grade gives it), with plain
+# Python: no model, no venv. The transcripts are the ones the recognizer gave for the app's
 # clips (docs: the review of the voice check), and what each must give; those of the check of a poem line's last word
 # (End) are made up, on phrases the app has. It also runs unit_keys.js and inventory.js (with Node) on lessons that have
 # texts and a rhyme bank: a copy of the project whose 2.º grado unit 6 is made, as the tests run, of say lines and words
@@ -707,6 +708,139 @@ class Pick(unittest.TestCase):
         # a run made without it keeps the judge's own bar
         self.assertIn('c["w:c"] = { b: "w:c#0"', clips)
         self.assertTrue(chosen['w:b']['exact'])
+
+
+class NasalG(unittest.TestCase):
+    """a g with its mark (g̃): the recognizer mostly writes it g, so how nasal it sounds (make_sound.g_nasal) says whether
+    that g is the letter heard. The numbers are those of the app's clips and of the takes made for them"""
+
+    def test_a_g_is_that_letter_heard_only_when_it_sounds_nasal(self):
+        for text, heard in (('Og̃uahẽ', 'oguahẽ'), ('Tereg̃uahẽ porãite', 'tereguahẽ porãite')):
+            at = ms.judge(text, heard, None, ms.G_BAR)
+            self.assertTrue(at['ok'] and at['score'] == 0 and not at['lost_nasal'], at)
+            # a plain g: a letter wrong and its nasal lost, as when nothing measured it
+            for g in (ms.G_BAR - 0.01, None):
+                v = ms.judge(text, heard, None, g)
+                self.assertTrue(v['lost_nasal'] and v['score'] > 0, v)
+        # a word of six letters fails without it, whatever its other letters
+        self.assertFalse(ms.judge('Og̃uahẽ', 'oguahẽ', None, -9.0)['ok'])
+        self.assertFalse(ms.judge("Ko'ág̃a", "ko'ága")['ok'])
+
+    def test_its_mark_heard_on_the_vowels_after_it_is_its_syllable_s(self):
+        # heard «ko'ágã» with the g nasal: the mark is the syllable's, wherever the recognizer writes it
+        self.assertEqual(ms.judge("Ko'ág̃a nde emombe'u!", "ko'ágã nde mombe'u", None, 1.08)['score'], 0)
+        self.assertEqual(ms.judge('hag̃ua', 'haguã', None, 2.27)['score'], 0)
+        self.assertEqual(ms.judge('hag̃ua', 'hag̃uã', None, 2.27)['score'], 0)
+        # but not of any other vowel, nor of a word with no such letter, nor when the g sounds plain
+        self.assertGreater(ms.judge("Ko'ág̃a", "kõ'ága", None, 1.08)['score'], 0)
+        self.assertGreater(ms.judge("Ko'ág̃a ágape", "ko'ágã ágãpe", None, 1.08)['score'], 0)
+        self.assertGreater(ms.judge('hag̃ua', 'haguã', None, -9.0)['score'], 0)
+        # two vowels at most: a third is the next syllable's (hag̃uáicha)
+        self.assertEqual(ms.judge('hag̃uáicha', 'hagũãicha', None, 2.0)['score'], 0)
+        self.assertGreater(ms.judge('hag̃uáicha', 'haguaĩcha', None, 2.0)['score'], 0)
+
+    def test_another_nasal_is_still_asked_for(self):
+        v = ms.judge('Og̃uahẽ', 'oguahe', None, 0.0)
+        self.assertTrue(v['lost_nasal'])
+        self.assertFalse(v['ok'])
+
+    def test_a_line_that_ends_with_it_ends_whole(self):
+        end = {'end': "ko'ág̃a"}
+        for heard in ("jaha ko'ága", "jaha ko'ágã", "jaha ko'ág̃a"):
+            self.assertFalse(ms.judge("Jaha ko'ág̃a", heard, end, 0.5)['lost_end'], heard)
+        self.assertTrue(ms.judge("Jaha ko'ág̃a", "jaha ko'ága", end, -9.0)['lost_end'])
+        self.assertTrue(ms.judge("Jaha ko'ág̃a", "jaha ko'á", end, 0.5)['lost_end'])
+
+    def test_the_texts_compared(self):
+        self.assertEqual(ms.g_texts('Og̃uahẽ.'), [('og̃uahẽ', 'oguahẽ', [
+            'og̃uahẽ', 'oguãhẽ', 'og̃uãhẽ', 'ogũahẽ', 'og̃ũahẽ', 'ogũãhẽ', 'og̃ũãhẽ'])])
+        # one vowel after it, and two such letters in one text: each is measured with the other one plain
+        two = ms.g_texts("Ha ko'ág̃a, hag̃ua")
+        self.assertEqual([w for w, plain, ways in two], ["ko'ág̃a", 'hag̃ua'])
+        self.assertEqual([plain for w, plain, ways in two], ["ha ko'ága hagua"] * 2)
+        self.assertEqual(two[0][2], ["ha ko'ág̃a hagua", "ha ko'ágã hagua", "ha ko'ág̃ã hagua"])
+        for text in ('Jagua', 'Ñandu guasu', 'Pytã', ''):
+            self.assertEqual(ms.g_texts(text), [], text)
+
+    def test_how_nasal_is_how_much_better_the_text_explains_the_sound_with_it_nasal(self):
+        said = {'oguahẽ': -10.0, 'og̃uahẽ': -16.5, 'oguãhẽ': -12.36}
+        got = ms.g_nasal(lambda t: said.get(t, -40.0), 'Og̃uahẽ')
+        self.assertEqual(got, [{'letter': 'g̃', 'word': 'og̃uahẽ', 'llr': -2.36}])
+        self.assertEqual(ms.least(got), -2.36)
+        # of two, the least; none in a text without one, nor in a clip too short to say it
+        self.assertEqual(ms.least([{'llr': 1.0}, {'llr': None}, {'llr': -7.0}]), -7.0)
+        self.assertIsNone(ms.least(ms.g_nasal(lambda t: -1.0, 'Jagua')))
+        self.assertEqual(ms.g_nasal(lambda t: float('-inf'), 'Og̃uahẽ')[0]['llr'], None)
+
+    def test_the_takes_of_a_run_go_on_until_it_sounds_nasal(self):
+        item = {'grade': 'g3', 'key': 'w:og̃uahẽ', 'text': 'og̃uahẽ', 'kind': 'word'}
+        said = [('oguahẽ', -9.4), ('oguahẽ', -7.2), ('oguahẽ', -1.64), ('oguahẽ', 3.0)]
+        verdicts, best = ms.takes(item, lambda n: said[n])
+        self.assertEqual((len(verdicts), best), (3, 2))
+        self.assertEqual([v['lost_nasal'] for v in verdicts], [True, True, False])
+        # a run whose recognizer says only what it heard is judged as before: no take of these passes
+        verdicts, best = ms.takes(item, lambda n: 'oguahẽ')
+        self.assertEqual([v['ok'] for v in verdicts], [False] * 6)
+
+    def test_a_take_whose_g_sounds_plain_is_not_installed(self):
+        # a long text, so a letter wrong is within the judge's limit: máva raẽpa og̃uahẽta, −8.92, was let in without it
+        plain = dict(lost_nasal=True, bad=[], ok=True, why=['lost_nasal'], g_min=-8.92)
+        text = 'Máva raẽpa og̃uahẽta?'
+        report = [{'grade': 'g3', 'key': k, 'text': text, 'heard': 'máva raẽpa oguahẽta', 'cer': 0.06, 'takes': 1,
+                   'why': ['lost_nasal'], 'ms': 500, 'b64': k + '#0', 'tries': []} for k in ('w:a', 'w:b')]
+        rows = [Pick.take('w:a', 0, 'máva raẽpa oguahẽta', 0.06, nasal_min=6.0, **plain),
+                Pick.take('w:b', 0, 'máva raẽpa oguahẽta', 0.06, nasal_min=6.0, **plain),
+                # heard right on two takes: the one whose g is the more nasal is installed, the earlier or not
+                Pick.take('w:b', 1, 'máva raẽpa oguahẽta', 0, nasal_min=9.0, g_min=-5.9),
+                Pick.take('w:b', 2, 'máva raẽpa oguahẽta', 0, nasal_min=6.0, g_min=-4.7),
+                Pick.take('w:b', 3, 'máva raẽpa oguahẽta', 0, nasal_min=8.0, g_min=-5.0)]
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
+            rc.pick(report, rows, out)
+            chosen = {e['key']: e for e in read_json(os.path.join(out, 'report.json'))}
+            held = read_json(os.path.join(out, 'held.json'))
+            clips = read(os.path.join(out, 'tp-sound-g3.js'))
+        self.assertEqual(held, ['w:a'])
+        self.assertIn('c["w:b"] = { b: "w:b#2"', clips)
+        self.assertEqual((chosen['w:a']['g'], chosen['w:b']['g']), (-8.92, -4.7))
+        self.assertIs(chosen['w:a']['excluded'], True)
+
+    def test_the_clip_check_measures_it_apart_from_the_nasal_vowels(self):
+        # recheck.py's Ear on a clip whose transcript has a g: its verdict takes the measure, and the row says it
+        class Said(rc.Ear):
+            def __init__(self, scores):
+                self.sr, self.scores = 16000, scores
+
+            def decode(self, b64):
+                return [0.0] * 8000
+
+            def listen(self, w):
+                return 'oguahẽ', None
+
+            def likelihood(self, logp, text):
+                return self.scores.get(text, -40.0)
+        nasal = {'oguahẽ': -10.0, 'oguãhẽ': -11.64, 'og̃uahẽ': -14.0, 'og̃uahe': -30.0}
+        r = Said(nasal).check('', 'og̃uahẽ')
+        self.assertTrue(r['ok'] and r['score'] == 0 and not r['lost_nasal'])
+        self.assertEqual((r['g_min'], r['nasal_min']), (-1.64, 16.0))
+        self.assertEqual([x['letter'] for x in r['nasal']], ['ẽ'])
+        r = Said(dict(nasal, **{'oguãhẽ': -19.0, 'og̃uahẽ': -18.0})).check('', 'og̃uahẽ')
+        self.assertFalse(r['ok'])
+        self.assertEqual((r['g_min'], r['why']), (-8.0, ['lost_nasal']))
+        self.assertTrue(rc.oral(dict(r, ok=True)))
+        # a text with none has no such measure
+        self.assertNotIn('g_min', Said({}).check('', 'jagua'))
+
+    def test_the_re_take_rule_s_measures_take_it_too(self):
+        # takes.py, on a take and on a clip held against other texts: heard exactly when that g sounds nasal, and only then
+        item = {'grade': 'g3', 'key': 'w:og̃uahẽ', 'text': 'og̃uahẽ', 'kind': 'word'}
+        for least, right in ((-1.64, True), (-8.0, False)):
+            said = {'oguahẽ': -10.0, 'oguãhẽ': -10.0 + least, 'og̃uahẽ': -20.0, 'oguahe': -26.0}
+            r = takes.measure(FakeEar('oguahẽ', 'o', said), b'mp3', item)
+            self.assertEqual((r['g'], r['exact'], r['passes']), (least, right, right))
+            with changes_stood_in():
+                r = takes.against(ChangingEar('oguahẽ', 'o', said), b'mp3', item, ['oguahe'])
+            self.assertEqual((r['exact'], [c['exact'] for c in r['changes']]), (right, [right] * 4))
+        self.assertNotIn('g', takes.measure(FakeEar("ka'i", 'k', {"ka'i": -10.0}), b'mp3', Measure.item))
 
 
 class Retake(unittest.TestCase):

@@ -145,7 +145,8 @@ def measure(ear, data, item):
     item = item_end(item)
     w = ear.decode(base64.b64encode(data).decode())
     heard, logp = ear.listen(w)
-    v = ms.judge(item['text'], heard, item)
+    g = ms.least(ms.g_nasal(lambda t: ear.likelihood(logp, t), item['text']))
+    v = ms.judge(item['text'], heard, item, g)
     alts = rivals(item['text'])
     said = ms.clean(heard).replace(chr(0x2bc), "'")
     if said and v['score'] > 0:
@@ -161,6 +162,8 @@ def measure(ear, data, item):
            'pre': pre[pre_alt] if pre_alt else float('nan'), 'pre_alt': pre_alt,
            'decoded_ms': int(round(len(w) / ear.sr * 1000))}
     row['least'] = min(row['last'], row['pre'])
+    if g is not None:
+        row['g'] = g
     return row
 
 
@@ -201,7 +204,7 @@ def against(ear, data, item, others):
 
     def hear(d):
         heard, logp = ear.listen(ear.decode(base64.b64encode(d).decode()))
-        v = ms.judge(item['text'], heard, item)
+        v = ms.judge(item['text'], heard, item, ms.least(ms.g_nasal(lambda t: ear.likelihood(logp, t), item['text'])))
         return {'heard': heard, 'exact': bool(v['ok'] and v['score'] == 0), 'margins': margins(ear, logp, item['text'], others)}
 
     row = hear(data)

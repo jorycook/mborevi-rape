@@ -40,6 +40,14 @@ CACHE = os.path.join(HERE, '..', 'hf')
 NASAL = chr(0x303)            # the nasal mark (combining tilde)
 VOWELS = set('aeiouy')
 BREAK = '|'   # a break between two of the transcript's words
+# G_TILDE, the letter with its mark: the recognizer seldom writes it, so its g for one says little by itself. Of the 92
+# in the sentences 29 people read for Mozilla Common Voice (Guarani, version 15, its test and validation sentences) it
+# wrote 15, and marked a vowel beside another 48. How much better it finds the text with that g nasal than with it plain
+# (g_nasal, natural log) tells the two apart: 88 of those 92 are at G_BAR or above it, and 10 of 176 plain g of the same
+# collection. The voice's own alphabet has no such letter (it reads it as g), so many of its takes say a plain g, below
+# the bar: those are held, and the takes above it are what a search looks for. A g̃ makes its whole syllable nasal and
+# only one mark is written in it (ko'ág̃a, not ko'ág̃ã), so the mark heard on the vowels after it is no fault either.
+G_TILDE, G_BAR = 'g' + NASAL, -6.0
 
 
 def clean(t):
@@ -114,19 +122,37 @@ def onset_puso(hyp, j):
     return after is not None and vowel(after) and onset
 
 
-def ends_with(heard, end):
+def after_g(word):
+    """the places, in a word's letters, of the vowels (two at most) right after a g with its mark: its syllable's"""
+    out = set()
+    for at in (i for i, x in enumerate(word) if x == G_TILDE):
+        for i in range(at + 1, min(at + 3, len(word))):
+            if word[i] not in VOWELS:
+                break
+            out.add(i)
+    return out
+
+
+def same_g(x, y, after):
+    """is y how the recognizer writes x, a letter of a word whose g with its mark sounds nasal (see G_TILDE)? A g for
+    that letter, or the mark on a vowel after it"""
+    return (x == G_TILDE and y == 'g') or (after and y == x + NASAL)
+
+
+def ends_with(heard, end, g=False):
     """does the transcript end with the word, said whole? Its letters, its puso and nasal marks included, must be the
     transcript's last ones, with the recognizer's own spelling forgiven as judge forgives it: its spacing (che nambi
-    heard «chenambi»), the acute accent, c for k, and a puso it writes for a vowel's glottal onset"""
+    heard «chenambi»), the acute accent, c for k, a puso it writes for a vowel's glottal onset, and (g) its spelling of a
+    g with its mark that sounds nasal (same_g)"""
     want = [x for w in words(end) for x in w]
-    hyp = transcript(heard)
+    soft, hyp = after_g(want), transcript(heard)
     i, j = len(want) - 1, len(hyp) - 1
     while i >= 0:
         while j >= 0 and hyp[j] == BREAK:
             j -= 1
         if j < 0:
             return False
-        if hyp[j] == want[i]:
+        if hyp[j] == want[i] or (g and same_g(want[i], hyp[j], i in soft)):
             i, j = i - 1, j - 1
         elif hyp[j] == "'" and onset_puso(hyp, j):
             j -= 1
@@ -135,15 +161,65 @@ def ends_with(heard, end):
     return bool(want)
 
 
-def judge(text, heard, item=None):
+def g_texts(text):
+    """for each g with its mark in a text: its word, the text with every such g said plain, and the ways the recognizer
+    may write that one g nasal (its own mark, the mark on the vowels right after it, or both)"""
+    plain, marks = '', []
+    for ch in unicodedata.normalize('NFC', clean(text)):      # in NFC only a g keeps its mark apart
+        if ch != NASAL:
+            plain += ch
+        elif plain.endswith('g'):
+            marks.append(len(plain) - 1)
+    out = []
+    for at in marks:
+        after = []
+        for j in range(at + 1, min(at + 3, len(plain))):
+            letter = unicodedata.normalize('NFD', plain[j])
+            if letter[0] not in VOWELS or NASAL in letter:
+                break
+            after.append(j)
+        ways = [plain[:at + 1] + NASAL + plain[at + 1:]]
+        for some in ([after[-1:]] if after else []) + ([after[:1], after] if len(after) == 2 else []):
+            said = list(plain)
+            for j in some:
+                said[j] = unicodedata.normalize('NFC', unicodedata.normalize('NFD', said[j])[0] + NASAL)
+            said = ''.join(said)
+            ways += [said, said[:at + 1] + NASAL + said[at + 1:]]
+        start, end = plain.rfind(' ', 0, at) + 1, plain.find(' ', at)
+        word = plain[start:at + 1] + NASAL + plain[at + 1:end if end >= 0 else len(plain)]
+        out.append((word, plain, ways))
+    return out
+
+
+def g_nasal(likelihood, text):
+    """how nasal each g with its mark of a text sounds in a clip: how much better the recognizer finds the text with
+    that g nasal than plain; likelihood(text) is log P(text | sound) (recheck.py's Ear): [{letter, word, llr}], llr None
+    when the clip is too short to say it"""
+    out = []
+    for word, plain, ways in g_texts(text):
+        d = max(likelihood(w) for w in ways) - likelihood(plain)
+        out.append({'letter': G_TILDE, 'word': word, 'llr': round(d, 2) if d == d and abs(d) != float('inf') else None})
+    return out
+
+
+def least(measures):
+    """the smallest measure of a list of g_nasal's (None when there is none)"""
+    return min((x['llr'] for x in measures if x['llr'] is not None), default=None)
+
+
+def judge(text, heard, item=None, g=None):
     """How the transcript of a take compares with its text, word by word.
     Returns score (the share of the text's letters that came back wrong), ok (every word within its limit, every puso
     there, and the first letter and the nasal letters of every word of up to 6 letters kept), and what went wrong: bad
     (the numbers of the words over their limit), lost_nasal (a nasal letter heard without its mark, or not at all, in
     any word), lost_first, lost_puso. For an item with end (a poem's line: its last word, the rhyme), also lost_end: the
-    transcript does not end with that word said whole (see ends_with), and then the take fails."""
-    ref = []                                   # the text's letters, each with its word's number
+    transcript does not end with that word said whole (see ends_with), and then the take fails. g is how nasal the least
+    nasal g with its mark sounds (least(g_nasal(…))): at G_BAR or above it, the recognizer's spelling of that letter
+    is right (see G_TILDE)."""
+    nasal_g = g is not None and g >= G_BAR
+    ref, soft = [], set()                      # the text's letters, each with its word's number; the vowels after a g̃
     for k, w in enumerate(words(text.replace('…', ' '))):
+        soft |= set(len(ref) + i for i in after_g(w))
         ref.extend((x, k) for x in w)
     hyp = transcript(heard)                    # the transcript's letters, with a BREAK between its words
     n, m = len(ref), len(hyp)
@@ -158,11 +234,12 @@ def judge(text, heard, item=None):
         else:
             extra.append(1)
 
-    def pair(x, y):
-        """what one of the text's letters heard as one of the transcript's costs (None: not a pair)"""
+    def pair(i, y):
+        """what the text's letter number i heard as one of the transcript's costs (None: not a pair)"""
+        x = ref[i][0]
         if y == BREAK:
             return 0 if x == "'" else None
-        return 0 if x == y else 1
+        return 0 if x == y or (nasal_g and same_g(x, y, i in soft)) else 1
     # what losing one of the text's letters costs: nothing for a vowel that starts a word when the word before ends in
     # the same vowel (its nasal mark aside): connected speech says them once («ikatúpa guapy» for ikatúpa aguapy)
     starts = set(i for i in range(n) if i == 0 or ref[i][1] != ref[i - 1][1])
@@ -177,7 +254,7 @@ def judge(text, heard, item=None):
     for i in range(n + 1):
         for j in range(m + 1):
             if i and j:
-                c = pair(ref[i - 1][0], hyp[j - 1])
+                c = pair(i - 1, hyp[j - 1])
                 if c is not None:
                     d[i][j] = min(d[i][j], d[i - 1][j - 1] + c)
             if i:
@@ -202,7 +279,7 @@ def judge(text, heard, item=None):
             first_ok[k] = False
     i, j = n, m
     while i or j:
-        c = pair(ref[i - 1][0], hyp[j - 1]) if i and j else None
+        c = pair(i - 1, hyp[j - 1]) if i and j else None
         if c is not None and d[i][j] == d[i - 1][j - 1] + c:
             if c:
                 wrong(i - 1)
@@ -231,7 +308,7 @@ def judge(text, heard, item=None):
          'bad': bad, 'lost_nasal': lost['nasal'], 'lost_first': bool(lost_first), 'lost_puso': lost['puso']}
     end = (item or {}).get('end')
     if end:
-        v['lost_end'] = not ends_with(heard, end)
+        v['lost_end'] = not ends_with(heard, end, nasal_g)
         v['ok'] = v['ok'] and not v['lost_end']
     return v
 
@@ -293,12 +370,15 @@ def kept(v, exact=False):
 
 def takes(item, hear, most=6, exact=False):
     """the takes of one item, as a run makes them: hear(n) makes take n and says what the recognizer hears in it (in
-    its MP3 with --mp3); another is made while keep_trying says so, and none after one that is done. Returns every
-    take's verdict, in order, and the number of the best (better's order)"""
+    its MP3 with --mp3), alone or with how nasal its g with the mark is (judge's g); another is made while keep_trying
+    says so, and none after one that is done. Returns every take's verdict, in order, and the number of the best
+    (better's order)"""
     letters = size(item['text'])
     verdicts, best = [], None
     while best is None or keep_trying(len(verdicts), letters, verdicts[best], most, exact):
-        v = judge(item['text'], hear(len(verdicts)), item)
+        said = hear(len(verdicts))
+        heard, g = said if isinstance(said, tuple) else (said, None)
+        v = judge(item['text'], heard, item, g)
         verdicts.append(v)
         if best is None or better(v, verdicts[best]):
             best = len(verdicts) - 1
@@ -424,8 +504,7 @@ class Voice:
 
 # ---------- the voice and the recognizer ----------
 def main():
-    import torch
-    from transformers import Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor, Wav2Vec2CTCTokenizer, Wav2Vec2Processor
+    import recheck   # here, not above: it imports this file. Its Ear is the recognizer, and measures a g with its mark
 
     args = options()
     with open(args.inventory) as f:
@@ -436,17 +515,7 @@ def main():
     # the models, from the local snapshots; Voice sets torch's threads first
     voice = Voice()
     SR = voice.sr
-    ASR_DIR = snapshot('mms-1b-all')
-    asr_proc = Wav2Vec2Processor(
-        feature_extractor=Wav2Vec2FeatureExtractor.from_pretrained(ASR_DIR),
-        tokenizer=Wav2Vec2CTCTokenizer.from_pretrained(ASR_DIR, target_lang='grn'))
-    asr = Wav2Vec2ForCTC.from_pretrained(ASR_DIR, target_lang='grn', ignore_mismatched_sizes=True).eval()
-
-    def hear(w):
-        x = asr_proc(w, sampling_rate=SR, return_tensors='pt')
-        with torch.no_grad():
-            logits = asr(**x).logits
-        return asr_proc.decode(torch.argmax(logits, dim=-1)[0])
+    ear = recheck.Ear()
 
     report, files = [], {}
     for k, item in enumerate(inv):
@@ -455,8 +524,9 @@ def main():
         def hear_take(n):
             w = voice.take(item, n)
             data = mp3(w, SR)
-            made.append((w, data, hear(decode_mp3(data, SR) if args.mp3 else w)))
-            return made[-1][2]
+            heard, logp = ear.listen(decode_mp3(data, SR) if args.mp3 else w)
+            made.append((w, data, heard))
+            return heard, ear.g_least(logp, item['text'])
         verdicts, n = takes(item, hear_take, args.takes, args.exact)
         # every take: what was heard, the verdict, the MP3 (another take can be chosen from the report)
         tries = [{'take': i, 'heard': heard, 'score': v['score'], 'ok': v['ok'], 'why': reasons(v),

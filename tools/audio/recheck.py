@@ -162,10 +162,18 @@ class Ear:
             best = max(best, -loss.item())
         return best
 
+    def g_nasal(self, logp, text):
+        """how nasal each g with its mark sounds (make_sound.g_nasal): nothing is asked for a text with none"""
+        return ms.g_nasal(lambda t: self.likelihood(logp, t), text)
+
+    def g_least(self, logp, text):
+        """how nasal the least nasal of them sounds (None when the text has none), as make_sound.judge takes it"""
+        return ms.least(self.g_nasal(logp, text))
+
     def nasal(self, logp, text):
-        """for each nasal letter of the text: how much better the written text explains the sound than its oral twin
-        (None when neither can be said in the clip's length)"""
-        twins = nasal_twins(text)
+        """for each nasal vowel of the text: how much better the written text explains the sound than its oral twin
+        (None when neither can be said in the clip's length); a g with its mark has a measure of its own (g_nasal)"""
+        twins = [t for t in nasal_twins(text) if t[0].lower() != ms.G_TILDE]
         if not twins:
             return []
         written = self.likelihood(logp, text)
@@ -180,12 +188,15 @@ class Ear:
         clip's item (inventory or run), brings a poem line's end"""
         w = self.decode(b64)
         heard, logp = self.listen(w)
-        v = ms.judge(text, heard, item)
+        g = self.g_nasal(logp, text)
+        v = ms.judge(text, heard, item, ms.least(g))
         n = self.nasal(logp, text)
         row = {'heard': heard, 'ok': v['ok'], 'score': v['score'], 'why': why(v), 'bad': v['bad'],
                'lost_nasal': v['lost_nasal'], 'lost_first': v['lost_first'], 'lost_puso': v['lost_puso'],
                'nasal': n, 'nasal_min': min((x['llr'] for x in n if x['llr'] is not None), default=None),
                'decoded_ms': int(round(len(w) / self.sr * 1000))}
+        if g:
+            row.update(g=g, g_min=ms.least(g))
         if 'lost_end' in v:
             row['lost_end'] = v['lost_end']
         return row
@@ -196,9 +207,11 @@ CLEAR = 2.0   # a nasal ratio from which the nasal is clearly heard (the app's c
 
 def oral(t):
     """a take the judge passes though both signals find a nasal vowel of it oral: the transcript lost it and the ratio
-    is below 0 (ovetã heard «oveta», -7; one letter in five is within the judge's limit). It would teach a wrong sound,
-    so it is not installed: a clip with no other take that passes is held for a listener"""
-    return t['lost_nasal'] and t['nasal_min'] is not None and t['nasal_min'] < 0
+    is below 0 (ovetã heard «oveta», -7; one letter in five is within the judge's limit), or a g with its mark plain:
+    written g, and below its own bar (make_sound.G_BAR). It would teach a wrong sound, so it is not installed: a clip
+    with no other take that passes is held for a listener"""
+    vowel, g = t['nasal_min'], t.get('g_min')
+    return bool(t['lost_nasal'] and ((vowel is not None and vowel < 0) or (g is not None and g < ms.G_BAR)))
 
 
 def retake(rows, asked):
@@ -213,10 +226,12 @@ def retake(rows, asked):
 
 def rank(t):
     """the order of a clip's passing takes, the one to install first: a take that lost a nasal vowel last, then the
-    judge's own order (fewest words over their limit, the lowest score), then a clear nasal, the clearer the better. An
-    exact transcript is not traded for a clearer nasal (a letter wrong in another word can be the lesson's own word)"""
+    judge's own order (fewest words over their limit, the lowest score), then a clear nasal vowel, then the most nasal
+    g with its mark, then the clearer nasal vowel. An exact transcript is not traded for a clearer nasal (a letter wrong
+    in another word can be the lesson's own word)"""
     clear = t['nasal_min'] is None or t['nasal_min'] >= CLEAR
-    return (t['lost_nasal'], len(t['bad']), t['score'], not clear, -(t['nasal_min'] or 0), t['take'])
+    order = (t['lost_nasal'], len(t['bad']), t['score'], not clear)
+    return order + (-(t.get('g_min') or 0), -(t['nasal_min'] or 0), t['take'])
 
 
 def closest(t):
@@ -248,6 +263,8 @@ def pick(report, rows, out):
         if t:
             entry.update({'heard': t['heard'], 'cer': t['score'], 'takes': t['take'] + 1, 'why': t['why'], 'ms': t['ms'],
                           'b64': t['b64'], 'nasal': t['nasal_min']})
+            if t.get('g_min') is not None:
+                entry['g'] = t['g_min']
         if passing:
             files.setdefault(r['grade'], []).append(
                 f'  c[{json.dumps(r["key"], ensure_ascii=False)}] = {{ b: "{t["b64"]}", ms: {t["ms"]}, kind: "synthetic" }};')
@@ -288,7 +305,8 @@ def main():
                        'ok_run': t['ok'], 'kept': t['take'] == r['takes'] - 1, 'ms': t.get('ms'), 'b64': t['b64']}
                 row.update(ear.check(t['b64'], r['text'], r))
                 rows.append(row)
-                print(f"{r['key']} take {t['take']}: {row['heard']!r} ok={row['ok']} nasal={row['nasal_min']}", flush=True)
+                print(f"{r['key']} take {t['take']}: {row['heard']!r} ok={row['ok']} nasal={row['nasal_min']}"
+                      + (f" g={row['g_min']}" if row.get('g_min') is not None else ''), flush=True)
         if a.pick:
             pick(report, rows, a.pick)
     else:
