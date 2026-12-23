@@ -89,7 +89,7 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #110A38; color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif">
+<div style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; background: #110A38; color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif">
 <sc-if value="{{ at.Welcome }}" hint-placeholder-val="{{ true }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Welcome" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Grade }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Grade" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Home }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Home" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -107,6 +107,7 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
 <sc-if value="{{ at.Letters }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Letters" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Story }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Story" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Order }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Order" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.House }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="House" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.YesNo }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="YesNo" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Catch }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Catch" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Check }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Check" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -133,9 +134,11 @@ a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[aria-label^="Voz
      its end stops on Shine, as its close button does), added by the tap that goes a step deeper: nothing is ever
      added while Back is handled, because Chrome jumps over an entry a page adds without a tap, and the next Back
      would leave the site;
-   - each new screen starts at its top, so that a window too short for the whole screen shows its heading first.
+   - each new screen starts at its top, so that a window too short for the whole screen shows its heading first;
+   - the page is told which screen shows (__tpSite.shows): the grown-ups' two are lists, and fill a short window's width
+     (--list-h is then their height).
    On the canvas none of this happens. */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'YesNo', 'Catch', 'Check', 'Shine'];
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'YesNo', 'Catch', 'Check', 'Shine'];
 /* how many steps back a state has before the path or the first screen (tpCourse.depth); the big star has one more, so
    that Back on its end lights it and stops on Shine (as its close button does), not on the path */
 function depthOf(st) { return window.tpCourse.depth(st); }
@@ -159,6 +162,8 @@ try { window.history.go(to - have); } catch (e) { travel = null; }
 class Component extends DCLogic {
 constructor(props) {
 super(props);
+/* the engine is told which screens there are: a game whose own screen is not one of them opens on another */
+window.tpCourse.screens = SCREENS;
 this.state = window.tpCourse.restore() || window.tpCourse.fresh();
 /* each change is kept at once, before it is drawn: a screen that then fails to draw does not lose the star */
 this.act = window.tpCourse.handlers(() => this.state, (fn) => { this.setState(fn); window.tpCourse.store(this.state); });
@@ -168,6 +173,7 @@ this.screenRef = (el) => { if (el) this.screenEl = el; };
 componentDidMount() {
 this.shown = this.state.screen;
 if (!window.__tpSite) return;
+this.tell(this.shown);
 if (window.history && typeof window.history.pushState === 'function') {
 this.onPop = () => {
 /* the history went back by itself (the phone's Back, one step or more): so do the screens, without adding anything
@@ -192,7 +198,10 @@ if (more) this.setState(more);
 };
 window.addEventListener('storage', this.onKept);
 }
+/* the page fits the grown-ups' two lists its own way: they fill a short window's width */
+tell(name) { const site = window.__tpSite; if (site && typeof site.shows === 'function') site.shows(name); }
 componentWillUnmount() {
+this.tell('');
 if (this.onKept) window.removeEventListener('storage', this.onKept);
 if (!this.onPop) return;
 window.removeEventListener('popstate', this.onPop);
@@ -215,6 +224,7 @@ else if (want < have) goTo(want);
 }
 componentDidUpdate() {
 const now = this.state.screen;
+if (now !== this.shown) this.tell(now);
 if (this.shown && now !== this.shown && this.screenEl) {
 /* on the site the page may scroll (a short window): the new screen starts at its top */
 if (window.__tpSite) { try { window.scrollTo(0, 0); } catch (e) {} }

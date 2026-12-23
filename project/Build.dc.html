@@ -42,6 +42,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-read{0%,100%{transform:none}50%{transform:translateY(-8px)}}
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
 @keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes tp-glow{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -56,8 +57,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
 <a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
-<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Emopu'ã ñe'ẽ</div>
-<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">Armá la palabra, sílaba por sílaba</div>
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</div>
+<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
 </div>
 <div role="img" aria-label="{{ dotsAria }}" style="display: flex; gap: 5px; flex-shrink: 0">
 <sc-for list="{{ dots }}" as="d" hint-placeholder-count="3">
@@ -68,7 +69,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 14px; box-sizing: border-box; padding: 16px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0">
-<svg viewBox="0 0 100 100" width="132" height="132" role="img" aria-label="{{ word.es }}" style="animation: {{ picAnim }}">
+<svg viewBox="0 0 100 100" width="132" height="132" role="img" aria-label="{{ word.es }}" onClick="{{ listen }}" style="animation: {{ picAnim }}">
 <path d="{{ word.pic.f0.d }}" fill="{{ word.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round" fill-rule="{{ word.pic.rule }}"/>
 <path d="{{ word.pic.f1.d }}" fill="{{ word.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round"/>
 <path d="{{ word.pic.f2.d }}" fill="{{ word.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round"/>
@@ -86,13 +87,24 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">Ehendu</span>
 <span style="font-size: 13px; font-weight: 800; color: #2A1B3D">Escuchá</span>
 </button>
-<div role="img" aria-label="{{ slotsAria }}" style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center">
+<div role="img" aria-label="{{ slotsAria }}" style="display: flex; gap: {{ box.gap }}; flex-wrap: {{ box.wrap }}; justify-content: center; width: {{ box.row }}">
 <sc-for list="{{ slots }}" as="sl" hint-placeholder-count="3">
-<div lang="gn" style="min-width: 52px; height: 52px; box-sizing: border-box; padding: 0 8px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 24px; border: {{ sl.border }}; background: {{ sl.bg }}"><span style="display: inline-block; animation: {{ sl.read }}"><span style="display: inline-block; animation: {{ sl.land }}">{{ sl.t }}</span></span></div>
+<div lang="gn" style="flex: {{ box.flex }}; min-width: {{ box.w }}; white-space: nowrap; height: 52px; box-sizing: border-box; padding: 0 {{ box.pad }}; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ box.fs }}; border: {{ sl.border }}; background: {{ sl.bg }}"><span style="display: inline-block; animation: {{ sl.read }}"><span style="display: inline-block; animation: {{ sl.land }}">{{ sl.t }}</span></span></div>
 </sc-for>
 </div>
 </div>
 
+<sc-if value="{{ wordKeys }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 20px; display: flex; gap: 12px 10px; flex-wrap: wrap; justify-content: center; flex-shrink: 0">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="4">
+<button type="button" onClick="{{ k.tap }}" aria-label="{{ k.aria }}" aria-disabled="{{ k.off }}" style="position: relative; min-width: 72px; height: 64px; padding: 0; border: 0; background: none; animation: {{ k.anim }}">
+<sc-if value="{{ k.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -5px; border-radius: 25px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-glow 1.2s ease-in-out infinite"></div></sc-if>
+<span lang="gn" style="box-sizing: border-box; height: 64px; padding: 0 14px; border-radius: 20px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 20px; color: #2A1B3D; white-space: nowrap; transform: {{ k.tf }}; opacity: {{ k.opacity }}; transition: transform 160ms ease-out, opacity 160ms ease-out">{{ k.t }}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ starKeys }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; flex-shrink: 0">
 <sc-for list="{{ keys }}" as="k" hint-placeholder-count="4">
 <button type="button" onClick="{{ k.tap }}" aria-label="{{ k.aria }}" aria-disabled="{{ k.off }}" style="position: relative; width: 78px; height: 78px; padding: 0; border: 0; background: none; animation: {{ k.anim }}">
@@ -104,6 +116,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </button>
 </sc-for>
 </div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
@@ -153,8 +166,16 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    nothing is lost; after two misses on the same box, a key with the syllable that goes there rings (a key wrong for
    one box can be right for the next, so no key is ever put out of play); the finished word is read out syllable by
    syllable while it plays. Three of the night's words to build, chosen anew at every play with the order of the keys
-   and the extra ones, the same during it. At the end, a star (a game played again keeps the one it had). On its own
-   (silent, the same game every time): 1.º grado, a child with Guarani at home (L1), unit 7 (the numbers), night 1. */
+   and the extra ones, the same during it. At the end, a star (a game played again keeps the one it had).
+   A sentence is built the same way from its words («Ejapo ñe'ẽjoaju», 3.º grado unit 1: the step between building a
+   word and writing a short text, with the MEC's «Las mayúsculas», Priorización item 20, p. 28): a mode of this game
+   (app.game 'sentence') on a night with sentences of three words or more (tpCourse.sentencesOf). Its keys are tiles
+   with the sentence's words as they are written, the first with its capital and the last with its full stop, so that
+   only one order is right, and one word more, the end of another of the night's sentences, which has a full stop too:
+   the ear and the picture say which. The boxes are all of one width, so that they do not tell the word. Three
+   sentences, the shortest first.
+   On its own (silent, the same game every time): 1.º grado, a child with Guarani at home (L1), unit 7 (the numbers),
+   night 1; or the step a test or a screenshot asks for (tpCourse.sampleOf), such as the sentences. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -190,13 +211,20 @@ const st = this.state;
 if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.done && !st.finished && st.bad === null) listen();
 }), 450));
 }
-/* the words of this play: three of the night's words of two syllables or more, chosen anew at every play */
-wordsOf(s) {
+/* the words of this play: three of the night's words of two syllables or more, chosen anew at every play; or three of
+   its sentences, the shortest first (parts: what goes in the boxes, a word's syllables or a sentence's words) */
+wordsOf(s, words) {
 const C = window.tpCourse;
 const salt = this.salt || '';
-const key = (s ? s.id : '') + '|' + salt;
+const key = (s ? s.id : '') + '|' + (words ? 'sentence|' : '') + salt;
 if (this.wordsKey === key) return this.wordsList;
-const all = (s && s.data && s.data.words ? s.data.words : []).filter((w) => w.syl && w.syl.length > 1).map((w) => C.word(w));
+if (words) {
+this.wordsKey = key;
+this.wordsList = C.shuffle(C.sentencesOf(s), (s ? s.id : '') + 'q' + salt).slice(0, 3)
+.map((x, i) => ({ x: Object.assign(x, { parts: x.tiles }), i })).sort((a, b) => a.x.parts.length - b.x.parts.length || a.i - b.i).map((q) => q.x);
+return this.wordsList;
+}
+const all = (s && s.data && s.data.words ? s.data.words : []).filter((w) => w.syl && w.syl.length > 1).map((w) => C.word(w)).map((w) => Object.assign(w, { parts: w.syl }));
 this.wordsKey = key;
 this.wordsList = C.shuffle(all, (s ? s.id : '') + 'w' + salt).slice(0, 3);
 return this.wordsList;
@@ -204,6 +232,9 @@ return this.wordsList;
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
 if (!this.sample) { const st = C.sample('g1', 'L1', C.sessions('g1').findIndex((x) => x.id === 'g1u07n1')); st.cur = 'g1u07n1'; st.done.g1u07n1 = { meet: 1, read: 1 }; st.game = 'build'; this.sample = C.view(st); }
 return this.sample;
 }
@@ -216,20 +247,32 @@ const s = app.step;
 const st = this.state;
 const salt = this.salt || '';
 const sid = s ? s.id : '';
-const words = this.wordsOf(s);
+/* a sentence to build, not a word (an older engine, which a phone's copy of the site can run beside this board, knows
+   none: words then, as this board always played) */
+const sentence = app.game === 'sentence' && !!C.sentencesOf;
+const mode = sentence ? 'sentence' : 'build';
+const G = C.GAMES[mode];
+const words = this.wordsOf(s, sentence);
 const n = words.length;
 const r = Math.min(st.r, Math.max(0, n - 1));
-const w = words[r] || C.word({ gn: '', es: '', pic: '', syl: [] });
-/* the keys are lowercase; a box shows the syllable as the word writes it */
-const low = (t) => String(t || '').toLowerCase();
-const mine = w.syl.map(low);
-const others = [].concat.apply([], C.unitWords(s ? s.grade : 'g1', s ? s.unit : 1).map((x) => (x.syl || []).map(low)))
+const w = words[r] || Object.assign(C.word({ gn: '', es: '', pic: '', syl: [] }), { parts: [] });
+/* the keys of a word are lowercase, and a box shows the syllable as the word writes it; a sentence's words stay as
+   they are written: their capital and their full stop are part of the task */
+const low = (t) => (sentence ? String(t || '') : String(t || '').toLowerCase());
+const mine = w.parts.map(low);
+const others = (sentence ? C.sentencesOf(s).map((x) => x.tiles[x.tiles.length - 1])
+: [].concat.apply([], C.unitWords(s ? s.grade : 'g1', s ? s.unit : 1).map((x) => (x.syl || []).map(low))))
 .filter((t, j, all) => mine.indexOf(t) < 0 && all.indexOf(t) === j);
-const extra = C.shuffle(others, sid + 'x' + r + salt).slice(0, w.syl.length > 3 ? 1 : 2);
-const pool = C.shuffle(mine.map((t, i) => ({ t, i, real: true })).concat(extra.map((t, i) => ({ t, i: 100 + i, real: false }))), sid + 'k' + r + salt);
+const extra = C.shuffle(others, sid + 'x' + r + salt).slice(0, sentence || w.parts.length > 3 ? 1 : 2);
+/* a sentence's words never come already in its order: a child would tap them from left to right without reading */
+const tiles = mine.map((t, i) => ({ t, i, real: true })).concat(extra.map((t, i) => ({ t, i: 100 + i, real: false })));
+const deal = (k) => C.shuffle(tiles, sid + 'k' + r + salt + (k ? '+' + k : ''));
+const inOrder = (list) => list.filter((k) => k.real).every((k, i) => k.i === i);
+let pool = deal(0);
+for (let k = 1; sentence && k < 20 && inOrder(pool); k++) pool = deal(k);
 const got = st.got;
 const finished = st.finished || n === 0;
-const again = !!(s && ((app.done || {})[s.id] || {}).build);
+const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* the word's meaning, quoted after the praise: bare, a gloss such as «Ayudame» or «¡Nos vemos!» would read as
    Mborevi'i's own words */
@@ -245,14 +288,14 @@ const listen = () => { this.heardIn = id; if (canHear) C.listen(this, key); };
 this.roundId = id;
 this.listenNow = listen;
 /* after two misses on this box, one key not used yet with the syllable that goes there rings */
-const hintAt = !st.done && !finished && st.boxMiss >= 2 ? pool.findIndex((k, j) => k.t === low(w.syl[got.length]) && st.used.indexOf(j) < 0) : -1;
+const hintAt = !st.done && !finished && st.boxMiss >= 2 ? pool.findIndex((k, j) => k.t === low(w.parts[got.length]) && st.used.indexOf(j) < 0) : -1;
 const keys = pool.map((k, j) => {
 const used = st.used.indexOf(j) >= 0;
 const bad = st.bad === j;
 return {
 t: k.t,
 star: C.puffyD(39, 41, 36, 0.62),
-aria: 'Sílaba ' + k.t,
+aria: (sentence ? 'Palabra ' : 'Sílaba ') + k.t,
 off: used || st.done ? 'true' : 'false',
 hint: j === hintAt,
 /* a key used sinks and fades (its button keeps the press and the shake) */
@@ -267,21 +310,23 @@ tap: () => {
 const now = this.state;
 if (now.finished || now.done || now.r !== r || now.used.indexOf(j) >= 0) return;
 if (this.missed && this.missed.j === j && this.missed.r === r && Date.now() - this.missed.at < 450) return;
-if (k.t === low(w.syl[now.got.length])) {
+if (k.t === low(w.parts[now.got.length])) {
 this.missed = null;
-const g2 = now.got.concat([w.syl[now.got.length]]);
-const complete = g2.length === w.syl.length;
+const g2 = now.got.concat([w.parts[now.got.length]]);
+const complete = g2.length === w.parts.length;
 this.beep('right');
 this.setState({ got: g2, used: now.used.concat([j]), bad: null, done: complete, boxMiss: 0 });
 if (complete) {
 /* the word built: Mborevi'i says it while its syllables are read out */
 listen();
+/* a sentence takes longer to say than a word: the next one waits for it */
+const wait = sentence && canHear && S && S.has && S.has(key) && S.ms ? Math.max(1700, S.ms(key) + 600) : sentence ? 1700 : 1300;
 this.timers.push(setTimeout(() => {
 const later = this.state;
 if (later.r !== r || later.finished) return;
 if (r + 1 < n) this.setState({ r: r + 1, got: [], used: [], bad: null, done: false, boxMiss: 0, said: false, voiced: false });
 else this.setState({ finished: true, said: false, voiced: false });
-}, 1300));
+}, wait));
 }
 } else {
 this.beep('wrong');
@@ -300,8 +345,8 @@ if (later.miss === m && later.r === r && !later.done && !later.finished) listen(
 };
 });
 /* a syllable lands in its box (the box stays); the word built is read out, one syllable after another */
-const step = Math.max(140, (S && S.has && S.has(key) && S.ms ? S.ms(key) : 0) / Math.max(1, w.syl.length));
-const slots = w.syl.map((t, i) => ({
+const step = Math.max(140, (S && S.has && S.has(key) && S.ms ? S.ms(key) : 0) / Math.max(1, w.parts.length));
+const slots = w.parts.map((t, i) => ({
 t: i < got.length ? got[i] : '',
 border: i < got.length ? '3px solid #3B2418' : i === got.length ? '3px dashed #6B4FD8' : '3px dashed #8C7CC8',
 bg: st.done ? '#B8F0E0' : i < got.length ? '#FFE7A3' : i === got.length ? '#EDE6FF' : '#FFFFFF',
@@ -313,36 +358,45 @@ const talk = !!(st.said && st.voiced) && !finished;
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
 const filled = finished ? n - 1 : r - 1;
+const built = 'Armaste ' + n + (sentence ? (n === 1 ? ' oración' : ' oraciones') : n === 1 ? ' palabra' : ' palabras') + ' en guaraní.';
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
-this.leave = () => { if (finished || (st.done && r + 1 >= n)) act.finish('build'); else act.go('Tonight'); };
+this.leave = () => { if (finished || (st.done && r + 1 >= n)) act.finish(mode); else act.go('Tonight'); };
 return {
-field: C.starfield('build', 390, 40, 760, 46, C.SKY_CLEAR),
+/* (the words' tiles, dimmed once used, are kept clear of the sky's stars too) */
+field: C.starfield('build', 390, 40, 760, 46, sentence ? C.SKY_CLEAR.concat([[16, 450, 374, 620]]) : C.SKY_CLEAR),
+titleGn: G.gn, titleEs: sentence ? 'Armá la oración, palabra por palabra' : 'Armá la palabra, sílaba por sílaba',
+starKeys: !sentence, wordKeys: sentence,
+/* the boxes of a sentence share the row (314 px, the card's inside) in equal parts while they are empty, so that
+   they do not tell their word; a filled one is as wide as its word at least, and the others share what is left. Five
+   words or more stand closer and a little smaller, so that the sentence whole stays inside its card */
+box: sentence ? Object.assign({ flex: '1 1 0', w: 'max-content', wrap: 'nowrap', row: '314px' }, w.parts.length > 4 ? { pad: '5px', fs: '17px', gap: '5px' } : { pad: '8px', fs: '19px', gap: '6px' })
+: { flex: '0 0 auto', w: '52px', pad: '8px', fs: '24px', wrap: 'wrap', row: 'auto', gap: '6px' },
 dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
-dotsAria: 'Palabra ' + Math.min(r + 1, n) + ' de ' + n,
+dotsAria: (sentence ? 'Oración ' : 'Palabra ') + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 word: w, slots, keys,
 /* each word's picture comes in (a and b take turns, so that it does again at the next word) */
 picAnim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
 listen,
 /* the word itself is not in the label: a screen reader would spell the word to build */
-listenAria: 'Ehendu: escuchá la palabra',
+listenAria: sentence ? 'Ehendu: escuchá la oración' : 'Ehendu: escuchá la palabra',
 wave: { arcs: talk ? 0 : 1, bars: talk ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 talk,
 /* the word built, written, when its clip could not play: in his bubble, above the line (which can take two rows);
    never before it is built */
 bubble: { on: !!(st.said && !st.voiced && st.done && !finished), text: w.gn },
 earVis: canHear ? 'visible' : 'hidden', earHidden: canHear ? 'false' : 'true', earTab: canHear ? 0 : -1,
-slotsAria: (got.length ? 'Armaste: ' + got.join(' ') + '. ' : '') + (w.syl.length - got.length ? 'Cajas vacías: ' + (w.syl.length - got.length) + ' de ' + w.syl.length : 'Palabra completa'),
-say: st.done ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' },
+slotsAria: (got.length ? 'Armaste: ' + got.join(' ').replace(/[.]$/, '') + '. ' : '') + (w.parts.length - got.length ? 'Cajas vacías: ' + (w.parts.length - got.length) + ' de ' + w.parts.length : sentence ? 'Oración completa' : 'Palabra completa'),
+say: st.done ? { gn: sentence ? C.VOICE.good : bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: sentence ? 'Probá otra vez: esa palabra no va ahí.' : 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' },
 pose: finished || st.done ? 'happy' : st.bad != null ? 'oops' : st.said ? 'listen' : 'stand',
-builtLine: 'Armaste ' + n + (n === 1 ? ' palabra' : ' palabras') + ' en guaraní.',
+builtLine: built,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + 'Armaste ' + n + (n === 1 ? ' palabra' : ' palabras') + ' en guaraní.' : '',
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + built : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
-done: (e) => { if (act) { e.preventDefault(); act.finish('build'); } }
+done: (e) => { if (act) { e.preventDefault(); act.finish(mode); } }
 };
 }
 }

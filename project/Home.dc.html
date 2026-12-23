@@ -55,9 +55,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 6px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; flex-shrink: 0">La ley 1264/98 (art. 31) pide enseñar en la lengua materna desde el comienzo, y la otra lengua oficial también desde el inicio, como segunda lengua. Acá lo elegís vos y lo podés cambiar; en Preescolar todo es oral.</div>
 
 <div style="flex-grow: 1"></div>
-<a href="Ready.dc.html" onClick="{{ next }}" style="position: relative; height: 60px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; flex-shrink: 0">
+<a href="Ready.dc.html" onClick="{{ next }}" aria-disabled="{{ nextOff }}" style="position: relative; height: 60px; border-radius: 30px; background: {{ nextBg }}; border: 3px solid #3B2418; box-shadow: {{ nextShadow }}; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; flex-shrink: 0; transition: background 200ms ease">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
+<span style="font-size: 15px; font-weight: 800; color: #4A3D72">{{ nextEs }}</span>
 </a>
 
 </div>
@@ -70,8 +70,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    Preescolar is oral on every track; with Guarani as a second language 1.º grado adds the vowels' letter game (Ahai)
    to listening and speaking, and reading joins from 2.º grado; with Guarani at home, or both, all four are played from
    1.º grado (reading and writing first in the chips, for Guarani at home).
-   Opened from the grown-ups' screen, its back button and «Jaha!» go back there. On its own the artboard has «Más
-   castellano» picked, the most common case in towns, and 1.º grado. */
+   In the app nothing is picked the first time. Opened from the grown-ups' screen, its back button and «Jaha!» go back
+   there. On its own the artboard has «Más castellano» picked, the most common case in towns, and 1.º grado. */
 const ORDER = ['L1', 'L2', 'BI'];
 const FIRST = { L1: ["amoñe'ẽ", 'ahai', 'ahendu', "añe'ẽ"], L2: ['ahendu', "añe'ẽ", "amoñe'ẽ", 'ahai'], BI: ['ahendu', "añe'ẽ", "amoñe'ẽ", 'ahai'] };
 class Component extends DCLogic {
@@ -83,7 +83,8 @@ renderVals() {
 const C = window.tpCourse;
 const act = this.props.act;
 const app = this.props.app || null;
-const pick = this.state.pick || (app && app.track) || 'L2';
+/* the first time nothing is picked for the family, and «Jaha!» waits until it is: a preset one would be taken unread */
+const pick = this.state.pick || (app ? app.track || '' : 'L2');
 const g = (app && app.gradeSet && app.grade) || 'g1';
 const options = ORDER.map((k) => {
 const t = C.TRACKS[k];
@@ -117,7 +118,11 @@ options,
 back: fromGrownups
 ? { href: 'Grownups.dc.html', aria: 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.go('Grownups'); } } }
 : { href: 'Grade.dc.html', aria: 'Volver a los grados', go: (e) => { if (act) { e.preventDefault(); act.go('Grade'); } } },
-next: (e) => { if (act) { e.preventDefault(); act.track(pick); } }
+nextOff: pick ? 'false' : 'true',
+nextBg: pick ? '#FFD34E' : '#CFC6FF',
+nextShadow: pick ? '0 5px 0 #3B2418' : 'none',
+nextEs: pick ? '¡Vamos!' : 'Elegí una de las tres',
+next: (e) => { if (act || !pick) e.preventDefault(); if (act && pick) act.track(pick); }
 };
 }
 }

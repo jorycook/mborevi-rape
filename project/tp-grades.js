@@ -1,8 +1,8 @@
 /* Mborevi Rape: the grades and their lessons.
  * The levels are the grades of Paraguayan schooling in which the MEC teaches Guarani: Preescolar (Educación Inicial)
  * and the nine grades of the Educación Escolar Básica in three cycles. Each grade is a figure of the Guarani sky and
- * has as many units as the figure has stars. Preescolar, 1.º grado and 2.º grado are written; the other units show
- * their titles while their nights are being written (as Epu'ã shows A2 to C2).
+ * has as many units as the figure has stars. Preescolar, 1.º grado, 2.º grado and 3.º grado's first unit are written;
+ * the other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
  * What the MEC asks for, checked against the MEC's own documents (Ley 1264/98; Programa de estudio 2.º grado;
  * Priorización curricular 2021; Guía para la planificación de clases, 1.er ciclo, 2021):
  * - Programa de estudio, the three bilingual proposals: in the mother tongue (L1) a child reads and writes from 1.º
@@ -25,7 +25,7 @@
  * to be checked against the MEC's Programas de Estudio of each grade. */
 window.__tpMeta = [
   { code: 'pre', label: 'Preescolar', gn: '', cycle: 'Educación Inicial', cycleShort: 'Inicial', age: '5 años', sky: 'jasy',
-    can: 'Escucha, canta y dice saludos y palabras de todos los días, todo de oído.',
+    can: 'Escucha y dice saludos y palabras de todos los días, todo de oído.',
     mec: 'La ley pide enseñar desde el comienzo en la lengua materna del niño, y también desde el inicio la otra lengua oficial, como segunda lengua (Ley 1264/98, art. 31). En Preescolar o al empezar 1.º grado, la escuela puede aplicar el Test de Competencia Lingüística, oral, para saber qué lengua domina mejor cada niño.' },
   { code: 'g1', label: '1.º grado', gn: "Peteĩha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '6 años', sky: 'eichu',
     can: 'Saluda, dice su nombre, su edad y su grado, nombra su cuerpo, su familia, su casa y su escuela, pide ayuda y permiso, cuenta hasta 10 y conoce las vocales. Si el guaraní es su lengua materna, empieza a leer y escribir.',
@@ -41,7 +41,13 @@ window.__tpMeta = [
       [[6], 'aprende canciones, rimas y trabalenguas', 'canciones, rimas y trabalenguas']],
     mec: '1.er ciclo. Como segunda lengua, el guaraní ya se usa en forma oral y escrita: se leen y se escriben textos cortos, como tarjetas, adivinanzas y poemas. Como lengua materna, se sigue desarrollando la lectoescritura. Temas: presentarse y presentar a otros, pedir lo que necesita (ir al baño, tomar agua, comida, permiso), seguir instrucciones, el abecedario.' },
   { code: 'g3', label: '3.º grado', gn: "Mbohapyha mbo'esyry", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '8 años', sky: 'nanduguasu',
-    can: 'Sigue instrucciones, lee cuentos, fábulas y leyendas, aprende las letras dobles, cuenta su día, y lee y escribe poesías, adivinanzas y descripciones.',
+    can: 'Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, lee cuentos, fábulas y leyendas, aprende las letras dobles, cuenta su día, y lee y escribe poesías, adivinanzas y descripciones.',
+    canBy: [[[1], 'sigue instrucciones para usar las cosas de la casa y cocinar un mbejú', 'instrucciones para usar las cosas de la casa'],
+      [[2], 'lee cuentos y fábulas', 'cuentos y fábulas'],
+      [[3], 'aprende las letras dobles y la g̃', 'las letras dobles y la g̃'],
+      [[4], 'cuenta su día', 'contar su día'],
+      [[5], 'lee leyendas', 'leyendas'],
+      [[6], 'lee y escribe poesías, adivinanzas y descripciones', 'poesías, adivinanzas y descripciones']],
     mec: '1.er ciclo. Como lengua materna, al terminar 3.º grado se logra la competencia del ciclo: tema e idea principal, orden de los hechos, instrucciones como reglas de juegos y recetas. Como segunda lengua, se lee y se escribe en guaraní: orden de los hechos; personajes, acciones, lugar y tiempo de un cuento; instrucciones breves. Todavía puede haber errores propios de quien aprende una segunda lengua.' },
   { code: 'g4', label: '4.º grado', gn: "Irundyha mbo'esyry", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '9 años', sky: 'guasu',
     can: 'Escribe cartas y esquelas, describe, y sigue instrucciones orales y escritas.',
@@ -80,6 +86,15 @@ window.__tpRenamed = {};
      in, beside, near or far; its picture is the scene obj@rel@ref (tools/art/pics.js draws one for every relation the
      ref allows, and the place game shows them side by side) */
   function scene(gn, es, obj, rel, ref, syl) { var o = w(gn, es, obj + '@' + rel + '@' + ref, syl); o.scene = { obj: obj, rel: rel, ref: ref }; return o; }
+  /* a thing and what it is for (3.º grado's instructions): its use, the task without the thing (gn, es) and whole, with
+     the thing in its place (full, fullEs): Meet says the whole one, and the use game asks the task */
+  function tool(gn, es, pic, syl, use, useEs, full, fullEs) {
+    var o = w(gn, es, pic, syl);
+    o.use = { gn: use, es: useEs, full: full, fullEs: fullEs };
+    return o;
+  }
+  /* a card that turns a thing of the house on or off; its picture is the thing lit or dark, thing-on or thing-off */
+  function turn(gn, es, thing, on) { var o = w(gn, es, thing + (on ? '-on' : '-off')); o.turn = { thing: thing, on: on }; return o; }
   /* a line of a text (a poem, a tongue twister, a song): gn as written; sy, its syllables, for the chips and the beat
      (words split by spaces, syllables by '·', all lowercase but the stressed syllable of each word, in capitals; a word
      that is a card keeps the card's syllables, peteĩ is pe·TEĨ; a short word such as ha or che has none); es as said in
@@ -120,10 +135,10 @@ window.__tpRenamed = {};
       { n: 1, gn: 'Maitei', es: '¡Hola!', nights: [
         { gn: "Mba'éichapa?", es: '¡Hola! ¿Cómo estás?', words: [
           w("Mba'éichapa?", '¡Hola! ¿Cómo estás?', 'porandu'), w('Iporã', 'Bien', 'iporã'), w('Aguyje', 'Gracias', 'aguyje'), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta')],
-          say: [{ gn: "Mba'éichapa?", es: '¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?' }] },
+          say: [{ gn: "Mba'éichapa?", es: '¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?', pic: 'iporã' }] },
         { gn: 'Che réra', es: 'Me llamo…', words: [
           w("Che réra Mborevi'i", "Me llamo Mborevi'i", 'réra'), w("Mba'éichapa nde réra?", '¿Cómo te llamás?', 'nde-réra'), w('Tereguahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'óga')],
-          say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)' }, { gn: "Mba'éichapa nde réra?", es: '¿Cómo te llamás?' }] },
+          say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)', pic: 'réra' }, { gn: "Mba'éichapa nde réra?", es: '¿Cómo te llamás?', pic: 'nde-réra' }] },
         { gn: 'Pyhare porã', es: 'Buenas noches', words: [
           w("Ko'ẽ porã", 'Buen día', "ko'ẽ"), w("Ka'aru porã", 'Buenas tardes', "ka'aru"), w('Pyhare porã', 'Buenas noches', 'pyhare')] }
       ] },
@@ -131,7 +146,7 @@ window.__tpRenamed = {};
         { gn: 'Che akã', es: 'Mi cabeza', words: [w('Che akã', 'Mi cabeza', 'akã'), w('Che resa', 'Mis ojos', 'resa'), w('Che tĩ', 'Mi nariz', 'tĩ')] },
         { gn: 'Che po', es: 'Mis manos', words: [w('Che juru', 'Mi boca', 'juru'), w('Che nambi', 'Mi oreja', 'nambi'), w('Che po', 'Mi mano', 'po'), w('Che py', 'Mi pie', 'py')] },
         { gn: 'Japurahéi', es: 'Cantemos', words: [w('Che akã', 'Mi cabeza', 'akã'), w('Che resa', 'Mis ojos', 'resa'), w('Che juru', 'Mi boca', 'juru'), w('Che po', 'Mi mano', 'po')],
-          say: [{ gn: 'Akã, tesa, tĩ, juru!', es: '¡Cabeza, ojos, nariz, boca! (tocalos mientras cantás)' }] }
+          say: [{ gn: 'Akã, tesa, tĩ, juru!', es: '¡Cabeza, ojos, nariz, boca! (tocalos mientras cantás)', pic: 'akã' }] }
       ] },
       { n: 3, gn: 'Mymba', es: 'Los animales', nights: [
         { gn: 'Jagua ha mbarakaja', es: 'El perro y el gato', words: [w('jagua', 'perro'), w('mbarakaja', 'gato'), w('ryguasu', 'gallina')] },
@@ -161,10 +176,10 @@ window.__tpRenamed = {};
     g1: { units: [
       { n: 1, gn: 'Maitei', es: 'Saludar, presentarse y despedirse', ear: true, nights: [
         { gn: 'Maitei', es: 'Saludar', words: [w('Maitei', '¡Hola! (un saludo)', 'maitei', ['Mai', 'tei']), w("Mba'éichapa?", '¿Cómo estás?', 'porandu', ['Mba', "'éi", 'cha', 'pa']), w('Iporã', 'Bien', 'iporã', ['I', 'po', 'rã']), w('Tereguahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'óga')],
-          say: [{ gn: "Maitei! Mba'éichapa?", es: '¡Hola! ¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?' }] },
+          say: [{ gn: "Maitei! Mba'éichapa?", es: '¡Hola! ¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?', pic: 'iporã' }] },
         { gn: 'Che réra', es: 'Mi nombre', words: [w('Che réra…', 'Me llamo…', 'réra'), w('Aguereko poteĩ ary', 'Tengo seis años', 'n6'), w("Aime mbo'esyry peteĩhápe", 'Estoy en primer grado', "mbo'ehao"), w('Che paraguaigua', 'Soy de Paraguay', 'poyvi')],
-          say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)' }, { gn: 'Mboy arýpa reguereko?', es: '¿Cuántos años tenés?', who: 'mborevi' }, { gn: 'Aguereko … ary.', es: 'Tengo … años. (decí tu edad)' },
-            { gn: "Mba'e mbo'esyrýpepa reime?", es: '¿En qué grado estás?', who: 'mborevi' }, { gn: "Aime mbo'esyry peteĩhápe.", es: 'Estoy en primer grado.' }] },
+          say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)', pic: 'réra' }, { gn: 'Mboy arýpa reguereko?', es: '¿Cuántos años tenés?', who: 'mborevi' }, { gn: 'Aguereko … ary.', es: 'Tengo … años. (decí tu edad)', pic: 'ary' },
+            { gn: "Mba'e mbo'esyrýpepa reime?", es: '¿En qué grado estás?', who: 'mborevi' }, { gn: "Aime mbo'esyry peteĩhápe.", es: 'Estoy en primer grado.', pic: "mbo'ehao" }] },
         { gn: 'Jajotopáta', es: 'Despedirse', words: [w('Aguyje', 'Gracias', 'aguyje', ['A', 'guy', 'je']), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta', ['Ja', 'jo', 'to', 'pá', 'ta']), w('Pyhare porã', 'Buenas noches', 'pyhare')] }
       ] },
       { n: 2, gn: 'Achegety', es: 'El alfabeto: las vocales y el puso', nights: [
@@ -177,7 +192,7 @@ window.__tpRenamed = {};
       ] },
       { n: 3, gn: 'Che rogaygua', es: 'Mi familia y mi casa', nights: [
         { gn: 'Che sy ha che ru', es: 'Mi mamá y mi papá', words: [w('Che sy', 'Mi mamá', 'sy'), w('Che ru', 'Mi papá', 'ru'), w('mitã', 'niña, niño', 'mitã', ['mi', 'tã'])],
-          say: [{ gn: "Kóva ha'e che sy.", es: 'Esta es mi mamá.' }, { gn: "Kóva ha'e che ru.", es: 'Este es mi papá.' }] },
+          say: [{ gn: "Kóva ha'e che sy.", es: 'Esta es mi mamá.', pic: 'sy' }, { gn: "Kóva ha'e che ru.", es: 'Este es mi papá.', pic: 'ru' }] },
         { gn: 'Che jarýi ha che ramói', es: 'Mi abuela y mi abuelo', words: [w('Che jarýi', 'Mi abuela', 'jarýi'), w('Che ramói', 'Mi abuelo', 'ramói'), w('Che sy', 'Mi mamá', 'sy')] },
         { gn: 'Che róga', es: 'Mi casa', words: [w('óga', 'casa', 'óga', ['ó', 'ga']), w('tupa', 'cama', 'tupa', ['tu', 'pa']), w('apyka', 'silla', 'apyka', ['a', 'py', 'ka'])] }
       ] },
@@ -193,17 +208,17 @@ window.__tpRenamed = {};
       ] },
       { n: 6, gn: 'Ikatúpa?', es: 'Pedir con cortesía y agradecer', nights: [
         { gn: 'Chepytyvõmína', es: 'Pedir ayuda y favores', words: [w("mbo'ehára", 'maestra, maestro', "mbo'ehára", ['mbo', "'e", 'há', 'ra']), w('Chepytyvõ', 'Ayudame', 'pytyvõ', ['Che', 'py', 'ty', 'võ']), w("Eipe'amína ovetã", 'Abrí la ventana, por favor', 'ovetã'), w('Aguyje', 'Gracias', 'aguyje', ['A', 'guy', 'je'])],
-          say: [{ gn: "Mbo'ehára, chepytyvõmína.", es: 'Maestra, ayudame, por favor.' }, { gn: 'Héẽ, roipytyvõta.', es: 'Sí, te ayudo.', who: "mbo'ehára" }, { gn: 'Aguyje!', es: '¡Gracias!' }] },
-        { gn: 'Ikatúpa aike?', es: 'Pedir permiso', words: [w('Ikatúpa aike?', '¿Puedo pasar?', 'okẽ'), w('Ikatúpa aguapy?', '¿Puedo sentarme?', 'apyka'), w('Ikatúpa ahecha?', '¿Puedo ver?', 'resa'), w('Ikatúpa añembosarái?', '¿Puedo jugar?', 'pelota')],
-          say: [{ gn: 'Ikatúpa aike?', es: '¿Puedo pasar?' }, { gn: 'Héẽ, eike. Eguapy.', es: 'Sí, pasá. Sentate.', who: "mbo'ehára" }, { gn: "Aguyje, mbo'ehára.", es: 'Gracias, maestra.' }] },
-        { gn: 'Aguyjevete', es: 'Pedir prestado y dar las gracias', words: [w('irũ', 'amiga, amigo', 'irũ', ['i', 'rũ']), w('Ikatúpa aiporu nde haiha?', '¿Puedo usar tu lápiz?', 'haiha'), w("Eme'ẽmína chéve kuatia", 'Dame una hoja, por favor', 'kuatia'), w('Aguyjevete', 'Muchas gracias', 'aguyje', ['A', 'guy', 'je', 've', 'te'])],
-          say: [{ gn: 'Ikatúpa aiporu nde haiha?', es: '¿Puedo usar tu lápiz?' }, { gn: 'Héẽ, ejapyhy.', es: 'Sí, tomá.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!' }] }
+          say: [{ gn: "Mbo'ehára, chepytyvõmína.", es: 'Maestra, ayudame, por favor.', pic: 'pytyvõ' }, { gn: 'Héẽ, roipytyvõta.', es: 'Sí, te ayudo.', who: "mbo'ehára" }, { gn: 'Aguyje!', es: '¡Gracias!', pic: 'aguyje' }] },
+        { gn: 'Ikatúpa aike?', es: 'Pedir permiso', words: [w('Ikatúpa aike?', '¿Puedo pasar?', 'ikatu-ike'), w('Ikatúpa aguapy?', '¿Puedo sentarme?', 'ikatu-guapy'), w('Ikatúpa ahecha?', '¿Puedo ver?', 'ikatu-hecha'), w('Ikatúpa añembosarái?', '¿Puedo jugar?', 'ikatu-nembosarai')],
+          say: [{ gn: 'Ikatúpa aike?', es: '¿Puedo pasar?', pic: 'ikatu-ike' }, { gn: 'Héẽ, eike. Eguapy.', es: 'Sí, pasá. Sentate.', who: "mbo'ehára" }, { gn: "Aguyje, mbo'ehára.", es: 'Gracias, maestra.', pic: 'aguyje' }] },
+        { gn: 'Aguyjevete', es: 'Pedir prestado y dar las gracias', words: [w('irũ', 'amiga, amigo', 'irũ', ['i', 'rũ']), w('Ikatúpa aiporu nde haiha?', '¿Puedo usar tu lápiz?', 'ikatu-haiha'), w("Eme'ẽmína chéve kuatia", 'Dame una hoja, por favor', 'kuatia'), w('Aguyjevete', 'Muchas gracias', 'aguyje', ['A', 'guy', 'je', 've', 'te'])],
+          say: [{ gn: 'Ikatúpa aiporu nde haiha?', es: '¿Puedo usar tu lápiz?', pic: 'ikatu-haiha' }, { gn: 'Héẽ, ejapyhy.', es: 'Sí, tomá.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!', pic: 'aguyje' }] }
       ] },
       { n: 7, gn: 'Papapy', es: 'Los números del 1 al 10', nights: [
         { gn: '1 – 5', es: 'Del uno al cinco', words: [w('peteĩ', 'uno', 'n1', ['pe', 'teĩ']), w('mokõi', 'dos', 'n2', ['mo', 'kõi']), w('mbohapy', 'tres', 'n3', ['mbo', 'ha', 'py']), w('irundy', 'cuatro', 'n4', ['i', 'ru', 'ndy']), w('po', 'cinco', 'n5')] },
         { gn: '6 – 10', es: 'Del seis al diez', words: [w('poteĩ', 'seis', 'n6', ['po', 'teĩ']), w('pokõi', 'siete', 'n7', ['po', 'kõi']), w('poapy', 'ocho', 'n8', ['po', 'a', 'py']), w('porundy', 'nueve', 'n9', ['po', 'ru', 'ndy']), w('pa', 'diez', 'n10')] },
         { gn: 'Mboy arýpa?', es: '¿Cuántos años?', words: [w('mbohapy', 'tres', 'n3', ['mbo', 'ha', 'py']), w('poteĩ', 'seis', 'n6', ['po', 'teĩ']), w('poapy', 'ocho', 'n8', ['po', 'a', 'py']), w('pa', 'diez', 'n10')],
-          say: [{ gn: 'Mboy arýpa reguereko?', es: '¿Cuántos años tenés?', who: 'mborevi' }, { gn: 'Aguereko … ary.', es: 'Tengo … años. (decí tu edad)' }] }
+          say: [{ gn: 'Mboy arýpa reguereko?', es: '¿Cuántos años tenés?', who: 'mborevi' }, { gn: 'Aguereko … ary.', es: 'Tengo … años. (decí tu edad)', pic: 'ary' }] }
       ] },
       { n: 8, gn: 'Ñande yvága', es: 'Nuestro cielo, de la mañana a la noche', nights: [
         { gn: 'Kuarahy ha jasy', es: 'El sol y la luna', words: [w('kuarahy', 'sol', 'kuarahy', ['kua', 'ra', 'hy']), w('jasy', 'luna', 'jasy', ['ja', 'sy']), w('mbyja', 'estrella', 'mbyja', ['mby', 'ja'])] },
@@ -229,11 +244,11 @@ window.__tpRenamed = {};
       ] },
       { n: 3, gn: 'Aikotevẽ', es: 'Pedir lo que necesito', nights: [
         { gn: "Hay'use, akaruse", es: 'Pedir agua y comida', words: [w("Hay'use", 'Quiero tomar agua', 'y', ['Ha', 'y', "'u", 'se']), w('Akaruse', 'Quiero comer', 'karu', ['A', 'ka', 'ru', 'se']), w("Eme'ẽmína chéve mbujape", 'Dame pan, por favor', 'mbujape')],
-          say: [{ gn: "Mbo'ehára, akaruse.", es: 'Maestra, quiero comer.' }, { gn: 'Ejapyhy ko mbujape.', es: 'Tomá este pan.', who: "mbo'ehára" }, { gn: 'Aguyje!', es: '¡Gracias!' }] },
+          say: [{ gn: "Mbo'ehára, akaruse.", es: 'Maestra, quiero comer.', pic: 'karu' }, { gn: 'Ejapyhy ko mbujape.', es: 'Tomá este pan.', who: "mbo'ehára" }, { gn: 'Aguyje!', es: '¡Gracias!', pic: 'aguyje' }] },
         { gn: 'Ikatúpa asẽ?', es: 'Ir al baño y pedir permiso', words: [w("Ikatúpa asẽ sapy'aite?", '¿Puedo salir un ratito? (al baño)', 'baño'), w("Ikatúpa hay'u?", '¿Puedo tomar agua?', 'ikatu-y'), w('Ikatúpa akaru?', '¿Puedo comer?', 'ikatu-karu')],
-          say: [{ gn: "Ikatúpa asẽ sapy'aite?", es: '¿Puedo salir un ratito? (al baño)' }, { gn: 'Héẽ, ikatu.', es: 'Sí, podés.', who: "mbo'ehára" }, { gn: "Aguyje, mbo'ehára.", es: 'Gracias, maestra.' }] },
+          say: [{ gn: "Ikatúpa asẽ sapy'aite?", es: '¿Puedo salir un ratito? (al baño)', pic: 'baño' }, { gn: 'Héẽ, ikatu.', es: 'Sí, podés.', who: "mbo'ehára" }, { gn: "Aguyje, mbo'ehára.", es: 'Gracias, maestra.', pic: 'aguyje' }] },
         { gn: 'Ejapyhy', es: 'Prestar algo', words: [w('mbogueha', 'borrador', 'mbogueha', ['mbo', 'gue', 'ha']), w('Ejapyhy', 'Tomá', 'ejapyhy', ['E', 'ja', 'py', 'hy']), w('Eiporu che haiha', 'Usá mi lápiz', 'haiha')],
-          say: [{ gn: 'Aikotevẽ mbogueha.', es: 'Necesito un borrador.' }, { gn: 'Ejapyhy che mbogueha.', es: 'Tomá mi borrador.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!' }] }
+          say: [{ gn: 'Aikotevẽ mbogueha.', es: 'Necesito un borrador.', pic: 'mbogueha' }, { gn: 'Ejapyhy che mbogueha.', es: 'Tomá mi borrador.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!', pic: 'aguyje' }] }
       ] },
       /* the consonants a reader of Spanish writes or says otherwise, in the planning guide's 2.º grado weeks: k, ch
          and s (week 16), j and h (week 19), then the tilde and the nasal mark (week 20). The letter game asks «¿Con
@@ -243,34 +258,34 @@ window.__tpRenamed = {};
         { gn: 'K, ch ha s', es: 'Las letras k, ch y s', letters: 'start', keys: ['k', 'ch', 's'],
           rule: { a: 'La ch suena casi «shhh», no como en castellano; la s, «sss»; y la k, como la c de «casa»: ', gn: 'kururu', b: ', «sapo».' }, ask: '¿Con qué letra empieza?',
           words: [w('kuarahy', 'sol', 'kuarahy', ['kua', 'ra', 'hy']), w('kavaju', 'caballo', 'kavaju', ['ka', 'va', 'ju']), w('Chepytyvõ', 'Ayudame', 'pytyvõ', ['Che', 'py', 'ty', 'võ']), w('chipa', 'chipa', 'chipa', ['chi', 'pa']), w("sa'yju", 'amarillo', "c-sa'yju", ['sa', "'y", 'ju']), w("so'o", 'carne', "so'o", ['so', "'o"])],
-          say: [{ gn: "Kóva ha'e che sy.", es: 'Esta es mi mamá.' }, { gn: "Kóva ha'e che ru.", es: 'Este es mi papá.' }],
+          say: [{ gn: "Kóva ha'e che sy.", es: 'Esta es mi mamá.', pic: 'sy' }, { gn: "Kóva ha'e che ru.", es: 'Este es mi papá.', pic: 'ru' }],
           games: { all: ['meet', 'letters', 'say'] } },
         { gn: 'J ha h', es: 'Las letras j y h', letters: 'start', keys: ['j', 'h', 'y'],
           rule: { a: 'La h no es muda: suena como una j suave. La j, casi como la y de «yo». La y es vocal: ', gn: 'pyhare', b: ', «noche».' }, ask: '¿Con qué letra empieza?',
           words: [w('jaguarete', 'yaguareté', 'jaguarete', ['ja', 'gua', 're', 'te']), w('jasy', 'luna', 'jasy', ['ja', 'sy']), w('hovy', 'azul', 'c-hovy', ['ho', 'vy']), w('haiha', 'lápiz', 'haiha', ['hai', 'ha']), w('ype', 'pato', 'ype', ['y', 'pe']), w('y', 'agua', 'y')],
-          say: [{ gn: "Hay'use.", es: 'Quiero tomar agua.' }, { gn: 'Héẽ, ejapyhy.', es: 'Sí, tomá.', who: 'irũ' }, { gn: 'Aguyje!', es: '¡Gracias!' }],
+          say: [{ gn: "Hay'use.", es: 'Quiero tomar agua.', pic: 'y' }, { gn: 'Héẽ, ejapyhy.', es: 'Sí, tomá.', who: 'irũ' }, { gn: 'Aguyje!', es: '¡Gracias!', pic: 'aguyje' }],
           games: { all: ['meet', 'letters', 'say'] } },
         { gn: 'Á ha ã', es: 'La tilde y la marca nasal', letters: 'marks', keys: ['´', '~'],
           rule: { a: 'Si la voz no carga al final, lleva tilde (´): ', gn: 'Ikatúpa', b: '; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).' }, ask: '¿Cuál está bien escrita?',
           words: [w('óga', 'casa', 'óga', ['ó', 'ga'], 'oga'), w("mbo'ehára", 'maestra, maestro', "mbo'ehára", ['mbo', "'e", 'há', 'ra'], "mbo'ehara"), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta', ['Ja', 'jo', 'to', 'pá', 'ta'], 'Jajotopata'), w('mokõi', 'dos', 'n2', ['mo', 'kõi'], 'mokoi'), w('morotĩ', 'blanco', 'c-morotĩ', ['mo', 'ro', 'tĩ'], 'moroti'), w('Iporã', 'Bien', 'iporã', ['I', 'po', 'rã'], 'Iporá')],
-          say: [{ gn: "Mba'éichapa?", es: '¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?' }],
+          say: [{ gn: "Mba'éichapa?", es: '¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?', pic: 'iporã' }],
           games: { all: ['meet', 'letters', 'say'] } }
       ] },
       { n: 5, gn: 'Moõpa?', es: 'Instrucciones y lugares', nights: [
         { gn: "Epu'ã, eguapy", es: 'Seguir instrucciones en la clase', words: [
           scene('Eguapy', 'Sentate', 'mitã', 'on', 'apyka', ['E', 'gua', 'py']), scene("Eju ko'ápe", 'Vení acá', 'mitã', 'near', 'mborevi'),
           w("Eipe'a okẽ", 'Abrí la puerta', "eipe'a"), w('Emboty okẽ', 'Cerrá la puerta', 'okẽ')],
-          say: [{ gn: "Epu'ã ha egueru nde kuatia.", es: 'Levantate y traé tu hoja.', who: "mbo'ehára" }, { gn: "Héẽ, mbo'ehára.", es: 'Sí, maestra.' }, { gn: 'Aguyje. Eguapy.', es: 'Gracias. Sentate.', who: "mbo'ehára" }],
+          say: [{ gn: "Epu'ã ha egueru nde kuatia.", es: 'Levantate y traé tu hoja.', who: "mbo'ehára" }, { gn: "Héẽ, mbo'ehára.", es: 'Sí, maestra.', pic: 'iporã' }, { gn: 'Aguyje. Eguapy.', es: 'Gracias. Sentate.', who: "mbo'ehára" }],
           games: { all: ['meet', 'place', 'say'] } },
         { gn: 'Ári ha guýpe', es: 'Sobre y debajo', words: [
           scene('Aranduka oĩ apyka ári', 'El libro está sobre la silla', 'aranduka', 'on', 'apyka'), scene('Mbarakaja oĩ apyka guýpe', 'El gato está debajo de la silla', 'mbarakaja', 'under', 'apyka'),
           scene('Narã oĩ ajaka ryepýpe', 'La naranja está dentro de la canasta', 'narã', 'in', 'ajaka'), scene('Jagua oĩ tupa ykére', 'El perro está al lado de la cama', 'jagua', 'beside', 'tupa')],
-          say: [{ gn: 'Emoĩ ne aranduka apyka ári.', es: 'Poné tu libro sobre la silla.', who: "mbo'ehára" }, { gn: "Oĩma, mbo'ehára.", es: 'Ya está, maestra.' }, { gn: 'Iporã!', es: '¡Bien!', who: "mbo'ehára" }],
+          say: [{ gn: 'Emoĩ ne aranduka apyka ári.', es: 'Poné tu libro sobre la silla.', who: "mbo'ehára" }, { gn: "Oĩma, mbo'ehára.", es: 'Ya está, maestra.', pic: 'aranduka@on@apyka' }, { gn: 'Iporã!', es: '¡Bien!', who: "mbo'ehára" }],
           games: { all: ['meet', 'place', 'say'] } },
         { gn: "Ko'ápe ha amo", es: 'Acá y allá', words: [
           scene("Jagua oĩ ko'ápe", 'El perro está acá', 'jagua', 'near', 'mborevi'), scene('Jagua oĩ amo', 'El perro está allá', 'jagua', 'far', 'mborevi'),
           w("Jaha mbo'ehaópe!", '¡Vamos a la escuela!', 'jaha')],
-          say: [{ gn: 'Moõpa oĩ che haiha?', es: '¿Dónde está mi lápiz?' }, { gn: 'Oĩ pépe, nde ykére.', es: 'Está ahí, a tu lado.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!' }],
+          say: [{ gn: 'Moõpa oĩ che haiha?', es: '¿Dónde está mi lápiz?', pic: 'haiha' }, { gn: 'Oĩ pépe, nde ykére.', es: 'Está ahí, a tu lado.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!', pic: 'aguyje' }],
           games: { all: ['meet', 'place', 'say'] } }
       ] },
       /* Songs, rhymes and tongue twisters (the MEC's «trabalenguas, rimas, poesías, canciones»): a short poem with two
@@ -322,12 +337,43 @@ window.__tpRenamed = {};
       ] }
     ] },
 
-    /* ---------- 3.º to 9.º grado: their units, nights in preparation ----------
-       3.º grado's follow its planning guide: instructions for objects and appliances (week E), stories: who, where,
+    /* ---------- 3.º grado ----------
+       Its units follow its planning guide: instructions for objects and appliances (week E), stories: who, where,
        when and what happened (weeks 6 and 11), the double letters and the g̃ («Digramas», «Digramas nasales»: weeks
-       12 and 19), the day (weeks 4, 14 and 16), legends, then poems, riddles and descriptions (weeks 7, 17 and 22) */
+       12 and 19), the day (weeks 4, 14 and 16), legends, then poems, riddles and descriptions (weeks 7, 17 and 22).
+       Unit 1 is written; the nights of the others are in preparation. */
     g3: { units: [
-      soon(1, "Mba'éichapa ojeporu?", 'Instrucciones: usar objetos y aparatos'),
+      /* «Nombre de electrodomésticos. Instrucciones de manipulaciones» (planning guide, week E, p. 64) and «Sigue
+         instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos»
+         (Priorización 2021, p. 26); the mother-tongue table adds «reglas de juegos, recetas de cocina, cómo usar
+         electrodomésticos» (p. 24). Night 1: four things and what each is for, whose sentence teaches the ending -pe or
+         -me, «con» and «en» (jetapa, jetapápe; havõ, havõme). Night 2: a lamp and a television turned on and off, first
+         told by Mborevi'i in a house at night, then asked nicely (the -mína of 2.º grado's requests). Night 3: a mbejú
+         in six steps, the hands washed first. What goes on the fire is never told to a child alone: it is said as «we»,
+         inclusive (ñambojy, «cocinemos»), and care tells the grown-ups' screen what to do with the child, not alone.
+         docs/g3-unit1-check.json says who checked each string and with what */
+      { n: 1, gn: "Mba'éichapa ojeporu?", es: 'Instrucciones: usar objetos y aparatos',
+        care: 'La tijera y el fuego, siempre con una persona grande.', nights: [
+        { gn: 'Typycha ha jetapa', es: 'Las cosas de la casa y para qué se usan',
+          words: [
+            tool('typycha', 'escoba', 'typycha', ['ty', 'py', 'cha'], 'Eitypei óga', 'Barré la casa', 'Eitypei óga typychápe', 'Barré la casa con la escoba'),
+            tool('jetapa', 'tijera', 'jetapa', ['je', 'ta', 'pa'], 'Eikytĩ kuatia', 'Cortá el papel', 'Eikytĩ kuatia jetapápe', 'Cortá el papel con la tijera'),
+            tool('havõ', 'jabón', 'havõ', ['ha', 'võ'], 'Ejepohéi', 'Lavate las manos', 'Ejepohéi havõme', 'Lavate las manos con jabón'),
+            tool('japepo', 'olla', 'japepo', ['ja', 'pe', 'po'], "Ñambojy mandi'o", 'Cocinemos la mandioca', "Ñambojy mandi'o japepópe", 'Cocinemos la mandioca en la olla')],
+          games: { all: ['meet', 'use', 'build'] } },
+        { gn: 'Emyendy, embogue', es: 'Prender y apagar',
+          words: [turn('Emyendy tesape', 'Prendé la luz', 'tesape', true), turn('Embogue tesape', 'Apagá la luz', 'tesape', false),
+            turn("Emyendy ta'ãngambyry", 'Prendé el televisor', "ta'ãngambyry", true), turn("Embogue ta'ãngambyry", 'Apagá el televisor', "ta'ãngambyry", false)],
+          say: [{ gn: 'Pytũma. Emyendymína tesape.', es: 'Ya está oscuro. Prendé la luz, por favor.', who: 'mborevi' }, { gn: "Oĩma, Mborevi'i.", es: "Ya está, Mborevi'i.", pic: 'tesape-on' },
+            { gn: "Jaha jake. Emboguemína ta'ãngambyry.", es: 'Vamos a dormir. Apagá el televisor, por favor.', who: 'mborevi' },
+            { gn: 'Néi. Tandepyhare porã!', es: '¡Bueno! ¡Que tengas buenas noches!', pic: 'pyhare' }],
+          games: { all: ['meet', 'house', 'say'] } },
+        { gn: 'Jajapo mbeju', es: 'Un mbejú, paso a paso', steps: true,
+          words: [w('Ejepohéi havõme', 'Lavate las manos con jabón', 'jepohei'), w('Emoĩ aramirõ, ñandy ha kesu', 'Poné almidón, grasa y queso', 'mbeju-1'),
+            w('Upéi emoĩ juky ha kamby', 'Después poné sal y leche', 'mbeju-2'), w("Embojehe'a nde pópe", 'Mezclá con la mano', 'mbeju-3'),
+            w('Ñambojy mbeju páilape', 'Cocinemos el mbejú en la sartén', 'mbeju-4'), w('Jakaru oñondive!', '¡Comamos juntos!', 'jakaru')],
+          games: { all: ['meet', 'steps', 'sentence'] } }
+      ] },
       soon(2, "Mombe'u", 'Cuentos y fábulas: quién, dónde, cuándo y qué pasó'),
       soon(3, 'Pundiekõi', 'Las letras dobles mb, nd, ng, nt y rr, y la g̃'),
       soon(4, 'Che ára', 'Mi día: saludos, lo que hago, quiero y necesito'),

@@ -155,6 +155,11 @@ const fig = C.figure(meta.sky, lit);
 const sky = C.sky(meta.sky) || { stars: [[50, 50]] };
 const p = sky.stars[Math.max(0, lit - 1)] || [50, 50];
 const all = fig.all;
+/* every star lit, the figure shines; the grade is over only with every night played too (a grown-up can open a later
+   unit, and its big star be lit before its nights): with some left, the line says how many and the button leads to
+   them */
+const left = C.sessions(g).filter((s) => s.kind === 'night' && s.ready && !C.complete(app, s)).length;
+const over = all && !left;
 /* until the new star lands, its place waits unlit; its lines are drawn apart, to fade in as it lands */
 const landed = this.state.landed;
 const before = C.figure(meta.sky, Math.max(0, lit - 1));
@@ -174,7 +179,7 @@ const nm = next ? C.meta(next) : null;
    are still being written it opens the sky, and says so under it (an older engine, which a phone's copy of the site
    can run beside this board, has no gradeReady: the grades say it) */
 const onward = !!nm && (C.gradeReady ? C.gradeReady(next) : C.grades().some((x) => x.code === next && x.ready));
-const soon = all && !!nm && !onward;
+const soon = over && !!nm && !onward;
 const title = all ? fig.gn + ' omimbi!' : "Vy'apavẽ!";
 return {
 /* no star on the kicker, the title and the two lines under it (a title of over 20 letters takes two lines), nor on the
@@ -184,7 +189,7 @@ field: C.starfield('shine-' + g, 390, 30, 760, 80, [[24, 50, 366, Array.from(tit
 kicker: (meta.gn ? meta.label + ' · ' : meta.label).toUpperCase(),
 kickerGn: (meta.gn || '').toUpperCase(),
 title,
-sub: all ? '¡Encendiste todas las estrellas de ' + fig.gn + '! Terminaste ' + meta.label + '.' : '¡Felicitaciones! Se encendió una estrella de ' + fig.gn + '.',
+sub: all ? '¡Encendiste todas las estrellas de ' + fig.gn + '! ' + (over ? 'Terminaste ' + meta.label + '.' : left === 1 ? 'Te queda una noche por jugar.' : 'Te quedan ' + left + ' noches por jugar.') : '¡Felicitaciones! Se encendió una estrella de ' + fig.gn + '.',
 fig,
 outlineInk: all ? '#FFE7A3' : '#B9A6FF',
 dash: all ? 'none' : '2.5 2.5',
@@ -205,7 +210,7 @@ d: C.sparkleD(10, 10, 9.5), fill: SPARK[k % 4]
 pose: landed ? 'cheer' : 'stand',
 talk: !!(this.state.said && this.state.voiced),
 countLine: (lit + ' DE ' + fig.count + ' ESTRELLAS · ' + fig.gn + ', ' + fig.es).toUpperCase(),
-cta: all
+cta: over
 ? { gn: 'Yvága', es: onward ? 'Hacia ' + nm.label : 'Ver el cielo', href: 'Sky.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Sky'); } } }
 : { gn: 'Jaguata!', es: '¡A caminar!', href: 'Main.dc.html', go: (e) => { if (act) { e.preventDefault(); act.go('Main'); } } },
 soon: { on: soon, text: nm ? 'Las noches de ' + nm.label + ' se están escribiendo.' : '' }

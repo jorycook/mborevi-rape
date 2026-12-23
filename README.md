@@ -22,14 +22,17 @@ night. Each unit ends with its big star, a quiz.
 
 | Game | What the child does | Ability |
 | --- | --- | --- |
-| Ehecha ha ehendu · *Mirá y escuchá* | meets the night's words, each heard as its card opens; on a night with a text (2.º grado's unit 6), then the whole poem, tongue twister or song on one card, a row for each line, heard line after line | Ahendu |
+| Ehecha ha ehendu · *Mirá y escuchá* | meets the night's words, each heard as its card opens; on a night with a text (2.º grado's unit 6), then the whole poem, tongue twister or song on one card, a row for each line, heard line after line; under a thing with a use (3.º grado's unit 1), a row that says what to do with it | Ahendu |
 | Ehendu ha eiporavo · *Escuchá y elegí* | hears a word and taps its picture | Ahendu |
 | Emoñe'ẽ ha eiporavo · *Leé y elegí* | reads a word and taps its picture | Amoñe'ẽ |
 | Ejapyhy mbyja · *Atrapá la estrella* | catches the floating star whose picture Mborevi'i names (on reading nights he writes it) | Ahendu, Amoñe'ẽ |
 | Ehendu porã · *Escuchá bien: ¿sí o no?* | hears Mborevi'i name a picture, sometimes wrongly on purpose, and answers Héẽ or Nahániri | Ahendu |
 | Moõpa oĩ? · *¿Dónde está?* | hears where a thing is (or reads it) and taps the scene that shows it, among the same things placed otherwise: on, under or beside the chair, near or far from Mborevi'i (2.º grado unit 5) | Ahendu |
+| Mba'épa reikotevẽ? · *¿Qué necesitás?* | hears a task («Eitypei óga», sweep the house) and taps the thing it needs (the broom), then hears the whole of it with the thing in its place, «Eitypei óga typychápe» (3.º grado unit 1) | Ahendu |
+| Mborevi'i he'i · *Mborevi'i dice* | does what Mborevi'i says in a house of two rooms at night: turns the light or the television on or off, in the room where that is still to be done (3.º grado unit 1) | Ahendu |
 | Mbyja joja · *Estrellas iguales* | turns cards over to match each sound (or written word) with its picture | Ahendu, Amoñe'ẽ |
-| Emopu'ã ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
+| Ejapo ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
+| Ejapo ñe'ẽjoaju · *Armá la oración* | builds a sentence of the night from its words, with its capital and its full stop, one word too many among them (3.º grado unit 1) | Ahai |
 | Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «¿Con qué letra empieza?» (k, ch, s; j, h, y) and «¿Cuál está bien escrita?» (the word, or the word with its tilde or nasal mark wrong) | Ahai |
 | Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend; in 2.º grado's poem the child's lines hide their last word (its picture and a blank) until the child has said them | Añe'ẽ |
 | Ñe'ẽ opáva peteĩcha · *Palabras que riman* | hears a word (with the voice off, reads it) and taps the picture whose word ends the same; the other words end otherwise, and most begin like the right one (2.º grado unit 6) | Ahendu |
@@ -37,12 +40,15 @@ night. Each unit ends with its big star, a quiz.
 | Ñande purahéi · *Nuestra canción* | says a greeting song in turns with Mborevi'i: his lines spoken, the child's refrain on a beat, then the turns swapped | Añe'ẽ |
 | Yvága mombe'u · *Cuento del cielo* | listens to the sky story, read aloud page by page | Ahendu, Amoñe'ẽ |
 | Mba'épa ojehu raẽ? · *¿Qué pasó primero?* | puts the sky story's pictures in order, three and then four, each page heard from its card (after the story, on the two nights that have it) | Ahendu |
-| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit, one or two of them about words of the grade's earlier units (in 2.º grado's unit 6, among them a rhyme and a question about a line of each other night's text) | Ahendu, Amoñe'ẽ |
+| Mba'épa jajapo raẽ? · *¿Qué hacemos primero?* | puts the steps of a recipe, a mbeju, in order, three and then four, each heard as it goes in (3.º grado unit 1) | Ahendu |
+| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit, one or two of them about words of the grade's earlier units (in 2.º grado's unit 6, among them a rhyme and a question about a line of each other night's text; in 3.º grado's unit 1, what a task needs and what comes after a step of the recipe) | Ahendu, Amoñe'ẽ |
 
 The Guarani of 2.º grado's unit 6, its three games' names among it (`C.GAMES` and `C.TEXT_UI` in
 `project/tp-course.js`, the unit in `project/tp-grades.js`), was settled by drafting it and checking it string by
-string, as `docs/g2-unit6-check.json` records. That is not a Guarani speaker's approval: what a Guarani teacher should
-still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
+string, as `docs/g2-unit6-check.json` records. 3.º grado's unit 1, its four games' names among it, was drafted and
+then read string by string by one other reader, both against sources (`docs/g3-unit1-check.json`): fewer eyes than
+2.º grado's units had. Neither is a Guarani speaker's approval: what a Guarani teacher should still look at in each,
+the rhyme game's name among it, is in [MEC.md](MEC.md).
 
 - **A night's three games** (`gamesFor` in `project/tp-course.js`) change with the night's place in its unit, so no
   two nights in a row are alike, and every track trains the four abilities: the L1 track says the dialogues too. A
@@ -80,14 +86,14 @@ still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
   before can be heard). The speaking, building and letter games show their listen button only on a line or word that has
   one and while the voice is on (the letter game played by ear crosses it out instead), and the building game never
   writes a word before it is built. No speaker looks live on a word or page that has no clip at all: in the night's
-  first game and the story, such a word or page (story page 3, and pytã, hũ and tĩ on the nights that have them, for
-  now) gets the crossed-out speaker of the voice turned off, still marked «Ehendu», whose label (what a screen reader
-  reads) says «Sin voz todavía» (a tap writes the word in Mborevi'i's bubble; a grown-up reads the page aloud), and so
-  does the catch game where it is kept from before on a night with fewer than two words heard. A word or page whose clip
-  may still come keeps a live speaker: on a slow line it plays when its file comes, and offline, on a grade whose voice
-  file was never loaded, a tap writes the word until the file comes (it is asked for again once the phone is back
-  online). `tests/unvoiced.json` lists the words of nights played by ear that still have none (held clips that a Guarani
-  speaker has to approve).
+  first game and the story, such a word or page (story page 3, and pytã, hũ, tĩ and havõ on the nights that have them,
+  for now) gets the crossed-out speaker of the voice turned off, still marked «Ehendu», whose label (what a screen
+  reader reads) says «Sin voz todavía» (a tap writes the word in Mborevi'i's bubble; a grown-up reads the page aloud),
+  and so does the catch game where it is kept from before on a night with fewer than two words heard. A word or page
+  whose clip may still come keeps a live speaker: on a slow line it plays when its file comes, and offline, on a grade
+  whose voice file was never loaded, a tap writes the word until the file comes (it is asked for again once the phone is
+  back online). `tests/unvoiced.json` lists the words of nights played by ear that still have none (held clips that a
+  Guarani speaker has to approve).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
   answer is one miss, and nothing is lost. The
@@ -145,6 +151,25 @@ still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
   cards tell grown-ups what the voice does not do and what they can do, and so does their screen; with the voice off a
   grown-up reads Mborevi'i's parts (in the song, his turns are written in his bubble for max(3 s, 130 ms a letter), and
   stay there through the child's count-in).
+- **Instructions** (3.º grado's unit 1, «Mba'éichapa ojeporu?»: how to use the things and the appliances of the house).
+  Three nights, on every track. The first: a broom, scissors, soap and a pot, each with a row under it that says what to
+  do with it, heard after its word («Eikytĩ kuatia jetapápe»); then «Mba'épa reikotevẽ?», a mode of «Ehendu ha eiporavo»
+  (`project/Pick.dc.html`), where the task is heard without the thing and the thing is found among two others of the
+  night. The second: the light and the television, turned on and off. In «Mborevi'i he'i» (`project/House.dc.html`)
+  three houses are dealt at each play, each of two rooms with a light and a television, and each asks one thing of the
+  light and one of the television. The same thing in the other room is always so already, so what to do has to be
+  understood, not only which thing; the last house ends dark, and the Milky Way shows. Then an evening's talk
+  («Emyendymína tesape.»). The third: a mbeju in six steps, put in order in «Mba'épa jajapo raẽ?», a mode of the order
+  game (three steps, the first and the last among them, then four), and «Ejapo ñe'ẽjoaju», a mode of the building game,
+  whose one word too many ends another sentence of the night. What cuts or burns is said with a grown-up: what goes on
+  the fire is said as «we» («Ñambojy…»), the recipe's end card asks for a grown-up to cook it for real, and the
+  grown-ups' screen says of the unit «La tijera y el fuego, siempre con una persona grande.» (`care`, in
+  `project/tp-grades.js`).
+- **For a child who does not read yet** every line of their own in the speaking game has its picture above it (`pic` on
+  the line, in `project/tp-grades.js`), and a tap on a big picture says its word, line or page, as «Ehendu» does (in the
+  night's first game, the speaking game, the building game played with words, the letter game and the story). Asking
+  leave has a picture of its own, a raised hand beside the thing, and never the thing alone. In 1.º grado's vowels each
+  letter above plays a word of the night that starts with it (`tests/test-lines.js` holds all this).
 - **Words come back.** The big star of a unit asks one word (two from a grade's third unit on) of the grade's earlier
   units whose big star is lit, never with a picture already asked nor a word the unit teaches too, and shows it among
   pictures of its own unit, so that it is not the one picture from elsewhere: never beside two pictures this unit shows
@@ -159,18 +184,22 @@ still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
 - **Small sounds** that are not a voice answer each tap (right, wrong, a pair, a star), also with the synthetic voice
   turned off.
 - **The child's own grade** is the one chosen at the start; it moves on when a grade whose stars are all lit is left for
-  a later one (not for a grade below it played meanwhile). In the sky of grades a tap on a grade only picks it (the
-  card below names it) and «Jaha!» goes there; the child's own grade is marked «tu grado». A grade whose nights are
-  still being written offers the child's own grade meanwhile, else the nearest grade below it with nights left to play
-  (a 2.º grado child goes to 1.º grado before Preescolar), else the lowest one that has, else to play its own nights
-  again, so the big button never sends a child round in a circle. A grade played through does the same when the grade
-  after it has no nights to play (still being written, or played already): its path's big button offers a grade with
-  nights left, chosen the same way («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º grado.»), and with nothing
-  left to play anywhere it opens the sky on the grade's own sheet of units («Jaha!» · «Jugar otra vez»); the sky picks
-  the next grade while it has nights to play, else the grade the path offers. A child playing a grade below their own
-  while their own grade has nights to play (a unit new there) reads «¡Hay noches nuevas en 2.º grado!» on tonight's
-  night or big star, with a second button beside tonight's, «Jaha!» · «Ir a 2.º grado»; the sky then picks their own
-  grade first.
+  a later one (not for a grade below it played meanwhile), and a grown-up can change it on their screen («Cambiar de
+  grado»: a wrong one put right, a new school year; the child's own is the one picked there at first, whatever grade is
+  in play), with everything played kept. In the sky of grades a tap on a grade only picks it (the card below names it)
+  and «Jaha!» goes there; the child's own grade is marked «tu grado». A grade whose nights are still being written
+  offers the child's own grade meanwhile, else the nearest grade below it with nights left to play (a 2.º grado child
+  goes to 1.º grado before Preescolar), else the lowest one that has, else to play its own nights again, so the big
+  button never sends a child round in a circle. A grade played through does the same when the grade after it has no
+  nights to play (still being written, or played already): its path's big button offers a grade with nights left, chosen
+  the same way («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º grado.»), and with nothing left to play
+  anywhere it opens the sky on the grade's own sheet of units («Jaha!» · «Jugar otra vez»); the sky picks the next grade
+  while it has nights to play, else the grade the path offers, as it does from a grade written in part whose written
+  nights are all played (3.º grado today). A grade with every star lit is not over while some of its nights are not
+  played (a grown-up opened a later unit and its big star was lit first): Shine says how many are left, «Te quedan 3
+  noches por jugar.», and its button leads to them, as the sky's does. A child playing a grade below their own while
+  their own grade has nights to play (a unit new there) reads «¡Hay noches nuevas en 2.º grado!» on tonight's night or
+  big star, with a second button beside tonight's, «Jaha!» · «Ir a 2.º grado»; the sky then picks their own grade first.
 - **Playing a unit again.** In the sky, «Jugar otra vez» on the card of a grade with lit units opens a sheet of its
   units, one big star each, its name under it, wrapped only at its spaces (a word too wide for the star draws the name
   smaller, down to 12 px; «Mymbakuéra», wider still, takes some of the gap beside its star): a lit one reopens that
@@ -178,22 +207,30 @@ still look at, the rhyme game's name among it, is in [MEC.md](MEC.md).
   another grade shows in its grade, and they lead back to tonight's in the grade in play, which stays the one kept.
 - **For grown-ups («Para grandes»).** The people icon on the path opens their screen only after a press-and-hold of
   about a second and a half (its ring fills; letting go once it is full opens it; a tap says to hold it; Enter or Space
-  held does the same, and a hold whose key is let go after the focus has moved on ends unopened), so a child
-  does not land there by chance. It says what the program asks for and what the app does, how much of the grade is
-  written yet (from the units' nights) and what is coming, the four abilities, the language of home (with the MEC
-  model it is closest to), the voice switch (and that in the songs and tongue twisters the voice neither sings nor
-  keeps the beat: it says the words, the app marks the beat with ticks, and a grown-up best says them too, with the
-  child), where the progress is kept, «Sobre Mborevi Rape» (not an official MEC app; the code, the voice's licence, the
-  version, where to report a mistake in the Guarani) and a link to «Palabras para practicar»: the words and dialogue
-  lines of the nights played, latest unit first, with their meaning and a button that plays the clip (a word still
-  waiting for approval says «sin voz todavía»), and four tips on saying them (the y, the nasal mark, the puso, the j and
-  the h). While the voice is off, the path shows «Voz apagada», a second handle of the same press-and-hold (a ring of
-  its own fills around it; a tap says to hold it), and tonight's words show no speaker. In the night's first game, the
-  listening games (Pick and its place game, the catch, ¿sí o no?, the pairs), the story, the big star and the letter
-  game played by ear, the listen buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say
-  (the story's page is written already, for a grown-up to read aloud). The speaking, building and order games, and the
-  letter game for a child who reads, hide theirs: the speaking game's line is written, the order game writes each page
-  as its card goes in, and a word written before it is built or answered would give the answer away.
+  held does the same, and a hold whose key is let go after the focus has moved on ends unopened), so a child does not
+  land there by chance. It says what the program asks for and what the app does, how the child is doing (each unit of
+  the grade with its state, a lit one with nights left with how many of them are played, and a bar for each of the four
+  abilities that counts the games played of those the grade has on this track; an ability with no game there has no bar
+  and is named), how much of the grade is written yet (from the units' nights) and what is coming, the language of home
+  (none is chosen beforehand at the start; it is said with the MEC model it is closest to), the voice switch (and that
+  in the songs and tongue twisters the voice neither sings nor keeps the beat: it says the words, the app marks the beat
+  with ticks, and a grown-up best says them too, with the child), where the progress is kept, «Sobre Mborevi Rape» (not
+  an official MEC app; the code, the voice's licence, the version, where to report a mistake in the Guarani) and a link
+  to «Palabras para practicar»: the words of the nights played, the latest first, each thing with what it is used for,
+  and the nights' dialogues whole («Entre los dos»), each line with whose it is («Vos, de maestra», «Tu hija o hijo»),
+  so that the two can say them at home; all with their meaning and a button that plays the clip (a word still waiting
+  for approval says «sin voz todavía»), and four tips on saying them (the y, the nasal mark, the puso, the j and the h).
+  A tap on a unit of the list that is written opens it on the path, lit or not and whatever its turn: the one the class
+  is on this week, say. All its nights and its big star are then open, in any order; the path stays on it night after
+  night, and Back or its card's «Volver al camino» puts it down. What is played there counts as always. The app itself
+  does not stay there: closed and opened again, it is on the child's own night. While the voice is off, the path shows
+  «Voz apagada», a second handle of the same press-and-hold (a ring of its own fills around it; a tap says to hold it),
+  and tonight's words show no speaker. In the night's first game, the listening games (Pick and its place game, the
+  catch, ¿sí o no?, the pairs), the story, the big star and the letter game played by ear, the listen buttons' speaker
+  is crossed out: a tap shows the word written, for a grown-up to say (the story's page is written already, for a
+  grown-up to read aloud). The speaking, building and order games, and the letter game for a child who reads, hide
+  theirs: the speaking game's line is written, the order game writes each page as its card goes in, and a word written
+  before it is built or answered would give the answer away.
 
 ## Play it online
 
@@ -202,8 +239,11 @@ repository's `main` branch as it is, with no build step:
 
 - `index.html` starts the App board and scales it to fit the screen. A phone held sideways shows the whole screen,
   smaller, with a note beside it to turn the phone. Any other window too short to show it at a size that can still be
-  read (a split screen, a big zoom) scrolls instead, and each new screen starts at its top. A zoom made with the
-  browser (Ctrl +) while the app is open enlarges it.
+  read (a split screen, a big zoom) scrolls instead, and each new screen starts at its top. The grown-ups' two screens,
+  whose text is a list that scrolls by itself, fill a short window's width instead, up to their own size, so that their
+  text can be read on a small phone. A phone narrower than the drawing gives its window larger than it is until the page
+  is fitted, so the window is measured again then. A zoom made with the browser (Ctrl +) while the app is open enlarges
+  it. The screen is the page's main area (`role="main"`), so a screen reader can go straight to it.
 - `runtime/dc.js` is this project's own runtime for the `.dc.html` boards, written from the format's specification.
 - React 18.3.1 runs it (`runtime/vendor/`, MIT licence in `LICENSE-react.txt`). The fonts are served by the site too
   (`runtime/fonts/`), so a visit asks nothing of any other server.
@@ -232,10 +272,11 @@ What the site adds to the boards:
     grown-ups' screen says its progress is kept there.
 - **The phone's Back does what the screen's own back or close button does**: a game → tonight's games → the path, and a
   game or big star that is over keeps its star (a big star lit for the first time shows Shine, its celebration, first).
-  A unit reopened on the path goes back to tonight's (in the grade in play, for a unit of another grade), and the
-  language of home changed from the grown-ups' screen goes back there. On the path and the first screen it leaves the site. The page keeps one browser history entry per step
-  back (the big star has two, so that Back on its end stops on Shine), added only by a tap, because Chrome's Back skips
-  entries a page adds without one.
+  A unit reopened on the path, or opened from the grown-ups' screen, goes back to tonight's (in the grade in play, for a
+  unit of another grade), and the grade and the language of home changed from the grown-ups' screen go back there. On
+  the path and the first screen it leaves the site. The page keeps one browser history entry per step back (the big star
+  has two, so that Back on its end stops on Shine), added only by a tap, because Chrome's Back skips entries a page adds
+  without one.
 - **When something fails**, the page says so in Spanish and offers to try again.
   - A screen that cannot load stops the start with «No se pudo abrir la app»: «Revisá la conexión a internet» when a
     request did not come through, «Probá de nuevo en un rato» when the fault is the app's own (a file the site answers
@@ -270,7 +311,7 @@ What the site adds to the boards:
   (`site/icon-*.png`, `manifest.webmanifest`). Both are made from the boards: `node tools/render/site-images.js`, then
   `python3 tools/render/site_icons.py`. The share tags name the address above; change them in `index.html` if the site
   moves. The picture's chips name what can be played, as the two descriptions do (`test-boards.js` holds them to the
-  lessons), and a new picture needs a new address (`og:image`'s `?v=`, now 2): messaging apps keep a link's picture
+  lessons), and a new picture needs a new address (`og:image`'s `?v=`, now 3): messaging apps keep a link's picture
   by its address. `site-checks.js` checks both, and that `site/og.png` is the picture `site-images.js` draws now,
   pixel for pixel but for anti-aliasing: a chip changed, or the Welcome screen, needs the picture drawn again, at a new
   address. `node tools/render/site-images.js --check` makes that comparison alone (in about two seconds, writing
@@ -306,8 +347,14 @@ on the path where the child left off, with the voice of the grade in play. `sw.j
 - A worker from before this `sw.js` does not mark its copies, and on the first visit after the deploy that brings it,
   that worker answers the whole start (the browser takes the new one about two seconds in). So the boards and the
   lessons also work beside an older engine: the boards ask the engine for what they use and do without what it lacks,
-  and a unit whose games or text the engine that runs before the lessons does not know shows as being written, as it
-  did before (`tests/test-mix.js`). `tools/render/mix-check.js` checks every file mixed that way.
+  and a unit whose games or text the engine that runs before the lessons does not know shows as being written, as it did
+  before. In an App board that stayed older than the engine, a game whose screen it does not have opens on the listening
+  game's (`tpCourse.screenOf`: a new App tells the engine its screens, an older one tells none). The star is for the
+  night's own game whatever its screen calls it, so that a board that stayed older, which knows only the game it had,
+  does not put that one in the new one's place for good. And beside a pictures' file that stayed older than the lessons
+  (`tpCourse.fitPics`), a word drawn since then with a picture of its own has the one it had, and a unit with a word
+  that has none shows as being written for that visit, never as a card with nothing on it (`tests/test-mix.js`).
+  `tools/render/mix-check.js` checks every file mixed that way.
 - `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the
   first visit loaded before it was in charge, and again to each new worker that takes charge. A new `sw.js` whose
   copies go under another name carries the earlier copies over before that name goes. Opened from the home screen,
@@ -352,33 +399,38 @@ Both are private until you share them from claude.ai.
 | Preescolar | 6 | All nights written, all oral |
 | 1.º grado | 8 | All nights written |
 | 2.º grado | 6 | All nights written (4 «Pundie», the letters; 5 «Moõpa?», instructions and places; 6 «Purahéi ha kũjererã», songs, rhymes and tongue twisters, whose Guarani was settled by drafting it and checking it string by string, as `docs/g2-unit6-check.json` records: not a Guarani speaker's approval, and what is still open is in [MEC.md](MEC.md)) |
-| 3.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
+| 3.º grado | 6 | The first unit written («Mba'éichapa ojeporu?», instructions: how to use things and appliances), its Guarani drafted and checked string by string as `docs/g3-unit1-check.json` records: not a Guarani speaker's approval either; the other five outlined |
+| 4.º–9.º grado | 5–6 each | Outlined: titles, «what the program asks» and «in the app» texts |
 
-There are 180 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
+There are 207 voice clips, made with a synthetic Guarani voice and each checked by speech recognition. Every clip the
 app had was heard again from its MP3 with the stricter check of [Making the voice clips](#making-the-voice-clips), and
 those that failed it were made again or held. On 2026-12-13 the listening page held 33 clips back, and each was made
 again by the re-take rule: 29 new clips entered the app (`docs/held-voice-check.json`), and 4 are still held back until
 a person approves one on the listening page, whose marks decide what enters the app: Preescolar's «Che tĩ», which the
-check had held (the recognizer still hears it «chete»), is in the app because a listener approved it there. The
-listening page (`voces/`) has 242 clips: the 180, the 4 held, and 58 alternates that are not in the app, for a listener
-to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*, the
-clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again, the
-two Jajotopáta had and the two avati had, another take of avati, the 29 held takes the new clips replaced, and a new
-take of two keys still held, heard right but not firm). Each grade loads only its own sound file, so a clip is in the
-file of every grade whose nights ask for it: Preescolar's has 52 clips, 1.º grado's 93 and 2.º grado's 93, and
-Mborevi'i's 7 lines that every grade plays are in a file every grade loads (`tp-sound-ui.js`): 245 in all, 180
-different. Twelve of 2.º grado's were made for unit 6 once its Guarani was settled, each passing the check from its MP3:
-its new word purahéi, the nine different lines of its three texts and the big star's two questions about them. Seven are
-words of Preescolar and 1.º grado that unit 6 uses again, copied from their files: panambi, nambi, Maitei, mbyja and
-Pyhare porã, and apyka and aranduka, the rhyme game's fourth pair. Every word, line and question unit 6 plays has its
-clip. Every word the rhyme game can name aloud (its rhyme words and every wrong card it can deal) was heard again from
-its MP3 with the word as its end: apyka (heard «apyha»), avati («ava'i») and Jajotopáta («ñajotopáta») failed, and were
-made again in the file of every grade that has them. ka'i, whose last syllable beat «kai» by less than +2, was made
-again, and so was avati, whose first new clip had the thinnest margins, now cut from «avati ha kumanda»
-(`docs/g2-unit6-check.json`, «voice»). A third round measured each of the app's 38 clips with an end from its MP3 and
-under four small changes of it: six were not firm (Jajotopáta, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ
-ype,»), and each was made again by the rule of [Making the voice clips](#making-the-voice-clips); every clip of the app
-with an end is now firm, and so are the ten held words with an end whose new clips entered the app on 2026-12-13.
+check had held (the recognizer still hears it «chete»), is in the app because a listener approved it there. A fifth is
+held since 3.º grado's unit 1: havõ (soap), whose nasal vowel the voice does not say in any take of the word alone or
+cut from a phrase, though «Ejepohéi havõme» is said right. The listening page (`voces/`) has 270 clips: the 207, the 5
+held, and 58 alternates that are not in the app, for a listener to compare with those that are (unit 6's alternate
+tongue twister and its question, 12 other takes of *sa'yju*, the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and
+the poem's «Oĩ peteĩ ype,» had before they were made again, the two Jajotopáta had and the two avati had, another take
+of avati, the 29 held takes the new clips replaced, and a new take of two keys still held, heard right but not firm).
+Each grade loads only its own sound file, so a clip is in the file of every grade whose nights ask for it: Preescolar's
+has 52 clips, 1.º grado's 93, 2.º grado's 93 and 3.º grado's 26, and Mborevi'i's 8 lines (the 7 that every grade plays
+and the question of the recipe's game) are in a file every grade loads (`tp-sound-ui.js`): 272 in all, 207 different.
+3.º grado's 26 and that question were made for its unit 1, each passing the check from its MP3
+(`docs/g3-unit1-check.json`, «voice», gives the take, its rate and its seed); no person has listened to them yet. Twelve
+of 2.º grado's were made for unit 6 once its Guarani was settled, each passing the check from its MP3: its new word
+purahéi, the nine different lines of its three texts and the big star's two questions about them. Seven are words of
+Preescolar and 1.º grado that unit 6 uses again, copied from their files: panambi, nambi, Maitei, mbyja and Pyhare porã,
+and apyka and aranduka, the rhyme game's fourth pair. Every word, line and question unit 6 plays has its clip. Every
+word the rhyme game can name aloud (its rhyme words and every wrong card it can deal) was heard again from its MP3 with
+the word as its end: apyka (heard «apyha»), avati («ava'i») and Jajotopáta («ñajotopáta») failed, and were made again in
+the file of every grade that has them. ka'i, whose last syllable beat «kai» by less than +2, was made again, and so was
+avati, whose first new clip had the thinnest margins, now cut from «avati ha kumanda» (`docs/g2-unit6-check.json`,
+«voice»). A third round measured each of the app's 38 clips with an end from its MP3 and under four small changes of it:
+six were not firm (Jajotopáta, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,»), and each was made again
+by the rule of [Making the voice clips](#making-the-voice-clips); every clip of the app with an end is now firm, and so
+are the ten held words with an end whose new clips entered the app on 2026-12-13.
 
 ## Layout
 
@@ -392,7 +444,7 @@ project/          the app as published on the canvas
   tp-sound*.js    the voice player and the clips (MP3, base64)
   canvas.json     where the boards sit on the canvas
 tests/            the app's logic run in Node, no browser, the lesson names the site has used, and every unit's big
-                  star as it was dealt before unit 6 of 2.º grado (test-clips.js decodes every voice clip in Chromium)
+                  star as it is dealt (test-clips.js decodes every voice clip in Chromium)
 index.html        the public site's start page (and manifest.webmanifest, for the home screen)
 sw.js             the site's service worker: the app opens without a connection after one visit
 runtime/          the runtime that plays the boards in any browser (dc.js, board.html, vendor/, fonts/)
@@ -416,6 +468,8 @@ docs/
   g2-unit6-check.json  the same for 2.º grado, unit 6 («Purahéi ha kũjererã»: songs, rhymes and tongue twisters),
                     with the re-checks of what was changed and, dated, the voice clips made or replaced since, and
                     one a listener let into the app («voice»)
+  g3-unit1-check.json  the same for 3.º grado, unit 1 («Mba'éichapa ojeporu?»: instructions for using things), with
+                    how each of its voice clips was made («voice») and the word still held («havõ»)
   held-voice-check.json  the held clips round of 2026-12-13: how each of the 33 keys the listening page held back was
                     made again («rule», «search»), the clips installed («voice») and the keys still held, with why
 ```
@@ -435,8 +489,8 @@ node tests/flow-test.js L2 g1
 `flow-test.js` plays a whole grade like a child would: every night, every game, with replays (also the big star of a
 unit reopened on the path, which brings back words of the units before it and ends on that unit again) and a change
 of home language, which must change neither the progress nor how the games played count (the grown-ups' bars of the
-four abilities, tonight's list). Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`. It prints `no problems` when all
-is well.
+four abilities, tonight's list). Tracks: `L1`, `L2`, `BI`. Grades: `pre`, `g1`, `g2`, `g3`. It prints `no problems` when
+all is well.
 `flow-test2.js` plays chosen nights and games one by one and lists any game that does not reach its end. It also
 plays 2.º grado's letter nights, and 1.º grado's vowels, round by round, over a few plays, as the board deals them:
 the night's keys in their order, the right key the word's first letter (ch is one; ó is o), the Spanish that waits for
@@ -498,27 +552,36 @@ in the card's own font and again as each font comes in.
 node tests/test-mix.js
 ```
 
-`test-mix.js` plays the app's screens with two versions mixed, as a phone's copy of the site can run them when a
-request drops on the first visit after a deploy (`sw.js` answers it with the copy it kept). It runs main's engine
-(`ed00032`'s `tp-course.js`, read from git) beside these boards and lessons, the same with the lessons run first,
-this engine beside main's lessons, and this version, each in a process of its own. On every step of Preescolar, 1.º
-and 2.º grado that can be played, on every track, it draws the path, tonight's list and each game, or the big star and
-Shine; for each grade played through, the path, the sky, Shine, the grown-ups' screen and their words. A screen that
-throws fails it. So does 2.º grado's unit 6 written beside an engine that cannot play it, when the engine runs before
-the lessons as on every page: it must show as being written («Noches en preparación» after unit 5), as on main. With
-the lessons run first (no engine to ask yet) it stays written, and its screens must draw all the same. Without the git
-history the mixes with main are skipped. Main's engine lacks every name this engine added, so beside it some of the
-boards' checks for those names are never reached; so it also runs this engine with one name deleted, for each name the
-boards check for (`sampleOf`, `listenSeq`, `textOf` with the lessons after it and before it, the games `rhyme`,
-`twister` and `song`, `rhymeQuestion`, `lineQuestion`, `TEXT_UI`, `textParts`, `rhymeRounds` and `gradeReady`), each
-in a process of its own (these need no history). It draws the boards in the modes that reach that check, plays the big
-star and the rhyme game through where the check sits further in, and holds what each check falls back to against the
-whole engine: each board on its own draws its own sample; nothing is heard and the game goes on to its end; unit 6
-shows as being written; the big star asks words; the first game has no text card; the speaking game plays its say game
-and says each line whole; the rhyme game is the pick game; Shine draws as before. With the history it also fails on a
-name a board reads that main's engine lacks, unless the boards check for it or read it only behind `textOf`
-(`textLines`, `tempo`, `TEMPO`, `beats`, `textHeard`), and when the games main's engine lacks are not those it goes
-without. The 17 runs go side by side, in about three seconds.
+`test-mix.js` plays the app's screens with two versions mixed, as a phone's copy of the site can run them when a request
+drops on the first visit after a deploy (`sw.js` answers it with the copy it kept). It runs two older engines
+(`tp-course.js` as it was at `ed00032`, before 2.º grado's unit 6, and at `4a58ba0`, before 3.º grado's unit 1, read
+from git) beside these boards and lessons, the same with the lessons run first, this engine beside the lessons of each,
+this version beside the pictures of each (`tp-pics.js`), and this version, each in a process of its own. On every step
+of Preescolar and 1.º to 3.º grado that can be played, on every track, it draws the path, tonight's list and each game,
+or the big star and Shine; for each grade played through, or as far as it is written, the path, the sky, Shine, the
+grown-ups' screen and their words. A screen that throws fails it. So does a unit written beside an engine that cannot
+play it (2.º grado's unit 6 at `ed00032`, 3.º grado's unit 1 at both), when the engine runs before the lessons as on
+every page: it must show as being written («Noches en preparación» after 2.º grado's unit 5), as it did there. With the
+lessons run first (no engine to ask yet) it stays written, and its screens must draw all the same. Beside older pictures
+a unit with a word that has none must show as being written too, and no word of a night that can be played may be
+without a picture, in any of these. An App board of another version beside this engine is checked apart: every night, on
+every track, is played through, each of its three games must open on a screen that App has (`4a58ba0`'s has no House,
+and an App without each of the other games' screens is tried too), and, whichever of its games' names the screen gives,
+the night must keep its own three and have them again the next time. Without the git history the mixes with the older
+versions are skipped. An older engine lacks every name added since, so beside it some of the boards' checks for those
+names are never reached; so it also runs this engine with one name deleted, for each name the boards check for
+(`sampleOf`, `listenSeq`, `textOf` with the lessons after it and before it, the seven games of those two units,
+`rhymeQuestion`, `lineQuestion`, `TEXT_UI`, `textParts`, `rhymeRounds`, `gradeReady`, `usesOf`, `stepsOf`,
+`sentencesOf`, `housePlan`, `endingOf`, `asksOf`), each in a process of its own (these need no history). It draws the
+boards in the modes that reach that check, plays the big star and the rhyme game through where the check sits further
+in, and holds what each check falls back to against the whole engine: each board on its own draws its own sample;
+nothing is heard and the game goes on to its end; the unit shows as being written; the big star asks words; the first
+game has no text card; the speaking game plays its say game and says each line whole; the rhyme game and «Mba'épa
+reikotevẽ?» are the pick game, the recipe the story's order game, the sentence the word's building game; the house at
+night goes to its end card; Shine draws as before. With the history it also fails on a name a board reads that an older
+engine lacks, unless the boards check for it or read it only behind `textOf` (`textLines`, `tempo`, `TEMPO`, `beats`,
+`textHeard`), and when the games the older engines lack are not those it goes without. The 32 runs go side by side, in
+about five seconds.
 
 ```bash
 node tests/test-ignore.js
@@ -547,8 +610,9 @@ sound files of two grades is one clip, on the listening page as the app plays it
 still without a voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and
 that no round puts look-alike pictures side by side (against a list of its own, so a group taken out of
 `C.LOOKALIKE` is caught), nor a scene beside a picture it shows (the dog beside the bed, and the dog), while no
-contrast a lesson teaches is kept apart (the open and the closed door), and that a request for permission is asked
-beside the same thing wished (`C.CONTRAST`). It checks 1.º grado's order too: the alphabet unit second, nothing to
+contrast a lesson teaches is kept apart (the open and the closed door), that a request for permission is asked
+beside the same thing wished (`C.CONTRAST`), and that the light, or the television, is asked with both its pictures
+there, on and off, whichever of the two is asked. It checks 1.º grado's order too: the alphabet unit second, nothing to
 read before it on any track, progress kept from before the move still on the same lessons,
 and the tapir walking past steps already done
 once the moved unit's big star lights; that BI builds words as often as L2; that how a night was played (by ear or
@@ -656,11 +720,12 @@ cannot be; `tpCourse.sampleOf`.
 node tests/test-bigstar.js
 ```
 
-`test-bigstar.js` deals the big star of every unit as `Check.dc.html` does, on every track, three attempts each, with
-the units before it lit and with none, and compares it with `tests/bigstar.json`, taken before the big star learned to
-ask about texts: every unit written before 2.º grado's unit 6 must ask the same words in the same order, heard or read
-as before, with the same pictures. A change meant to change them (a held clip approved: what is asked by ear follows
-the voice index) takes the snapshot again with `node tests/test-bigstar.js --write`. Then unit 6's big star: a rhyme,
+`test-bigstar.js` deals the big star of every unit but 2.º grado's unit 6 as `Check.dc.html` does, on every track, three
+attempts each, with the units before it lit and with none, and compares it with `tests/bigstar.json`: every unit must
+ask the same words in the same order, heard or read as before, with the same pictures. A change meant to change them (a
+held clip approved: what is asked by ear follows the voice index) takes the snapshot again with
+`node tests/test-bigstar.js --write`: last when asking leave got pictures of its own (1.º grado's big stars 6 to 8 deal
+those) and 3.º grado's unit 1 came, whose big star is in it since. Then unit 6's big star: a rhyme,
 a question about a line of each other night's text and two words brought back, the same with the voice off, no
 picture twice and attempts that differ. Then the clips it depends on, taken out of the voice index or put in whatever
 the app has: with the poem's words held (no clip), no rhyme, and a word of night 1 in its place; by ear with no clip
@@ -683,30 +748,80 @@ tap), each tone stopped and disconnected.
 node tests/test-u6-say.js
 ```
 
-`test-u6-say.js` plays 2.º grado's unit 6 in the speaking game and the night's first game (`Say.dc.html`, `Meet.dc.html`)
-on a harness of its own: timers the test moves on, an act that records what a board asks, and a stand-in for the sound
-player whose audio clock the test moves on, stops or lets go silent. It plays the poem's lines whose last word is
-hidden (its picture and a blank, no model before the child has said the line, then the word written in and the model,
-and «Upéi»; «Ehendu raẽ» named without the hidden word; with the voice off, the hint to say the line aloud); the tongue
-twister at its three tempos (a run started in the tap with the ticks of `C.beats`, the count-in in the microphone, each
-stress group lit when the audio clock, less the output's latency, reaches it, a run stopped by a tap, Back or the page
-put aside, a double tap that starts one run, and the lights by the wall clock where there is no audio clock, an output
-that never starts or a clock that stands still; the tempo row, only the tempo in play a pill; a tap on the grey
-«Upéi» that plays the model); the song's three rounds (Mborevi'i's lines said with the beat silent while the
+`test-u6-say.js` plays 2.º grado's unit 6 in the speaking game and the night's first game (`Say.dc.html`,
+`Meet.dc.html`) on a harness of its own: timers the test moves on, an act that records what a board asks, and a stand-in
+for the sound player whose audio clock the test moves on, stops or lets go silent. It plays the poem's lines whose last
+word is hidden (its picture and a blank, no model before the child has said the line, then the word written in and the
+model, and «Upéi»; «Ehendu raẽ» named without the hidden word; with the voice off, the hint to say the line aloud); the
+tongue twister at its three tempos (a run started in the tap with the ticks of `C.beats`, the count-in in the
+microphone, each stress group lit when the audio clock, less the output's latency, reaches it, a run stopped by a tap,
+Back or the page put aside, a double tap that starts one run, and the lights by the wall clock where there is no audio
+clock, an output that never starts or a clock that stands still; the tempo row, only the tempo in play a pill; a tap on
+the grey «Upéi» that plays the model); the song's three rounds (Mborevi'i's lines said with the beat silent while the
 microphone rests, a tap on it doing nothing, his lines written for max(3000 ms, 130 ms a letter) when they cannot play
 and kept through the child's count-in, the child's refrain on the beat, then the swap: each greeting started by a tap,
 the second waiting for one, said with no beat and ended by a tap or after max(3500 ms, twice its clip)); in both,
-«Ehendu raẽ» resting while a round is under way (dimmed, a tap on it in any phase doing nothing to the round, which
-goes on to its star) and playing the model once the round is over; and the first
-game's text card (the whole text heard line by line, the line playing marked, each line heard marked with a mint edge,
-the song's rows named with who says them, «Upéi» waiting for it, or working at once where no line can play, and a tap
-on it meanwhile playing the lines not heard yet). It checks unit 6's small text at 15 px. It starts from a voice index
-without unit 6's lines, whether or not the app has their clips (it has them all now), so that each path decides: the
-paths with clips are played with clips the test pretends are there, the paths without with none. And the speaking game
-and the first game of every other night give, tap for tap, the values the boards gave before unit 6 (`main` at
-ed00032, read from git). Beside main's engine (ed00032's `tp-course.js`, which a phone's service worker can serve with
-the new boards) the two boards give the values main's boards gave, on every night of every grade: with the engine run
-before the lessons, as every page runs it (unit 6 is then being written), and after them (unit 6's nights too).
+«Ehendu raẽ» resting while a round is under way (dimmed, a tap on it in any phase doing nothing to the round, which goes
+on to its star) and playing the model once the round is over; and the first game's text card (the whole text heard line
+by line, the line playing marked, each line heard marked with a mint edge, the song's rows named with who says them,
+«Upéi» waiting for it, or working at once where no line can play, and a tap on it meanwhile playing the lines not heard
+yet). It checks unit 6's small text at 15 px. It starts from a voice index without unit 6's lines, whether or not the
+app has their clips (it has them all now), so that each path decides: the paths with clips are played with clips the
+test pretends are there, the paths without with none. And the speaking game and the first game of every other night
+give, tap for tap, the values the boards gave before unit 6 (`main` at ed00032, read from git), but for the picture each
+of the child's lines has got since, which must be the one its lesson gives it. Beside main's engine (ed00032's
+`tp-course.js`, which a phone's service worker can serve with the new boards) the two boards give the values main's
+boards gave, on every night of every grade: with the engine run before the lessons, as every page runs it (unit 6 is
+then being written), and after them (unit 6's nights too).
+
+```bash
+node tests/test-g3-unit1.js
+```
+
+`test-g3-unit1.js` holds 3.º grado's unit 1 to its settled text (`docs/g3-unit1-check.json`, «final», string for string:
+its titles, cards and syllables, what each thing is used for, its lines and who says them, its games' names and its big
+star's two questions), every Guarani string of it read by the reader who had not written it (found right, or changed to
+what that reader gave). And it holds the unit's clips to the record's «voice»: the same MP3 in the sound file and on the
+listening page, under the id and heard as recorded, each made by the take the record gives, at the rate and with the
+seed `make_sound.py`'s schedule gives that take; and the word still held is on the page and in no sound file.
+
+```bash
+node tests/test-instructions.js
+```
+
+`test-instructions.js` plays that unit's games and its big star as the boards deal them, on every track, forty plays of
+each, on a stand-in for the sound player: with the clips, with the voice off, and with no clip at all. In «Mba'épa
+reikotevẽ?» every task is heard, not written, until a miss, and is said and written whole once its thing is found. In
+«Mborevi'i he'i», in every house, one thing only does what is said, and the same thing in the other room is so already,
+so that what to do must be understood; a wrong tap changes nothing in the house and says why, a double tap is one miss,
+two misses ring the right thing alone, and the last house ends dark. The recipe is dealt in three steps, its first and
+its last among them, and then four, never in order nor three in a row, each of its six steps in one round or the other,
+and is told once it is put together. A sentence is one of the night's, with its capital, its full stop and one word more
+that ends another; one order only is right. The big star asks what a task needs, what comes after a step, and three
+words, no answer twice.
+
+```bash
+node tests/test-lines.js
+```
+
+`test-lines.js` holds what a child who does not read yet can hold on to, on every night of every grade and every track:
+a picture over each line of their own in the speaking game, which plays the line when tapped, the same picture for the
+same line everywhere; asking leave drawn apart from the thing, and the two side by side where the child picks; the big
+picture of the first game, the story, the building and the letter game, which says its word or page; and 1.º grado's
+vowels, each of which plays a word of the night that starts with it.
+
+```bash
+node tests/test-grownups.js
+```
+
+`test-grownups.js` plays the grown-ups' screen on the engine's own handlers: any written unit of any grade opened on the
+path (all its nights and its big star open, in any order; the path stays on it; Back puts it down once; it is not kept
+on the device), the grade changed with everything played kept, and what the screen says of the child (each unit's state,
+a bar only for an ability the grade has games of on this track, never more played than there are, and 3.º grado's line
+on the scissors and the fire). A grade's last big star lit before its unit's nights must leave the grade open: what
+Shine says and where its button leads, the sky, and the unit's line. Beside an engine that cannot open a unit, the units
+must be a list to read. And «Palabras para practicar»: the latest night first, each word once, each dialogue once, whole
+and in its order, with whose each line is.
 
 ```bash
 node tests/test-docs.js
@@ -856,25 +971,27 @@ npm install --no-save playwright@1.63.0 && npx playwright install chromium
 ```
 
 GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
-`test-clips.js`, `voiced.js --check`, the nine `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
-with `TP_SAMPLE`, on the new screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister,
-the song, the first game on the poem's night and the big star), the voice check's 161 tests
-(`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions:
-its tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so
-that one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js`
-draws now (`site-images.js --check`, on a server of its own), `test-clips.js`, two nights played through the site's
-start page, 1.º grado's first and the first of 2.º grado's unit 6 (`SITE=1 tools/render/walk-site.js`), and on the
-walk's server `tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can
-deal) and `--heads` (the path's header with every unit), which take about 65 and 80 s on GitHub's runner and about 70
-and 85 s here. GitHub's runner lays text out as Chromium does here with `--font-render-hinting` `medium` or `full`:
-headless Chromium hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script
-passed it `none`). It also draws that text with colour fringes, which Chromium here does not (see «Sharing the link»),
-but they move no line's width. So its first run of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in
-the path's header (which now measures its title again at the size it draws it at), and
-`HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On demand (Actions, «CI», «Run
+`test-clips.js`, `voiced.js --check`, the twelve `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
+with `TP_SAMPLE`, on the screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister, the
+song, the first game on the poem's night and the big star) and of 3.º grado's unit 1 (its first game, what a task needs,
+the house at night, the recipe, the sentence and the big star), the voice check's 161 tests
+(`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions: its
+tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so that
+one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js` draws now
+(`site-images.js --check`, on a server of its own), `test-clips.js`, three nights played through the site's start page,
+1.º grado's first, the first of 2.º grado's unit 6 and 3.º grado's second (`SITE=1 tools/render/walk-site.js`), and on
+the walk's server `tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can
+deal), `--heads` (the path's header with every unit), `--g3` (3.º grado's unit 1, screen by screen) and `--screens` (the
+app's other screens in two phone windows, each thing to tap at least 64 px of the drawing), which take about 65, 80, 80
+and 40 s on GitHub's runner and about as long here. GitHub's runner lays text out as Chromium does here with
+`--font-render-hinting` `medium` or `full`: headless Chromium hints in full unless told otherwise, and nothing tells it
+otherwise there (here, a launcher script passed it `none`). It also draws that text with colour fringes, which Chromium
+here does not (see «Sharing the link»), but they move no line's width. So its first run of `--heads` found 3.º and 4.º
+grado's unit 6 titles on two lines in the path's header (which now measures its title again at the size it draws it at),
+and `HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On demand (Actions, «CI», «Run
 workflow», each with its box ticked, `site_checks` and `mix_check`): `tools/render/site-checks.js` (about twenty
-minutes), and `tools/render/mix-check.js` (about half an hour here) in a job of its own, the phone having `main`'s
-files. Canvas parity cannot run there, since the canvas's runtime is not in the repository. The workflow's actions
+minutes), and `tools/render/mix-check.js` (about 50 minutes here) in a job of its own, the phone having `main`'s files.
+Canvas parity cannot run there, since the canvas's runtime is not in the repository. The workflow's actions
 (`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run on Node 24. The workflow publishes
 nothing: GitHub Pages serves the branch as it is, so a check that fails never keeps the site from going live.
 
@@ -899,16 +1016,20 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   drawing (the screens around the path, the order game on 1.º grado's story night, and the games with a listen button
   under the picture: Meet, Letters, Build, Say and Story). On every board and screen it also looks for a star of the sky
   on a line of text (a dot by a letter reads as one more mark; the path and the sky of grades, whose Milky Way carries
-  its dust under their labels, are left out) and for a line Mborevi'i says that something is drawn over (his bubble in
-  the catch game, on a night to read and by ear with the voice off). Then 2.º grado's unit 6, in those two windows and
-  in one of the drawing's own size, with the voice on and off, screen by screen as a child gets through them (the rhyme
-  game's rounds, the poem's hidden word and then the word written in, a run of the tongue twister, Mborevi'i's turn in
-  the song and the child's greetings in its third round, each game's end card, the first game's text card, every
-  question of the big star and its end card, Shine on the grade's last star); there it also looks for anything the
-  screen clips, text under 12 px (the size of the line under every game's title), a line of syllable chips on more than
-  two rows, a row of the text card whose Guarani takes more than two lines and «Ehendu raẽ» live while a round of the
-  tongue twister or the song is under way (it rests then, dimmed), and keeps each screen in `render/overflow/`. Then
-  every big star that can be played (the 20 of Preescolar, 1.º and 2.º grado), with the voice off, played to its end
+  its dust under their labels, are left out) for a line Mborevi'i says that something is drawn over (his bubble in the
+  catch game, on a night to read and by ear with the voice off), and for anything drawn past the sides of the card it
+  stands in. Then 2.º grado's unit 6, in those two windows and in one of the drawing's own size, with the voice on and
+  off, screen by screen as a child gets through them (the rhyme game's rounds, the poem's hidden word and then the word
+  written in, a run of the tongue twister, Mborevi'i's turn in the song and the child's greetings in its third round,
+  each game's end card, the first game's text card, every question of the big star and its end card, Shine on the
+  grade's last star); there it also looks for anything the screen clips, text under 12 px (the size of the line under
+  every game's title), a line of syllable chips on more than two rows, a row of the text card whose Guarani takes more
+  than two lines and «Ehendu raẽ» live while a round of the tongue twister or the song is under way (it rests then,
+  dimmed), and keeps each screen in `render/overflow/`. Then 3.º grado's unit 1 in the same way, in the same three
+  windows: a thing's card with its task under it, what a task needs, the house at night, the recipe in order, the
+  sentence and every question of the big star, each as it opens, after a miss, answered and at its end, each of the
+  night's sentences whole in its boxes, then its star on Shine and the path once all that is written is played. Then
+  every big star that can be played (the 21 of Preescolar and 1.º to 3.º grado), with the voice off, played to its end
   card in the two phone windows: a star of the sky on the card's lines, a line Mborevi'i says covered, anything the
   screen clips. Then the path's header (the unit's place in its grade, its title, its Spanish) with each of the 61
   units, those of the grades still being written too, in the three windows of the unit 6 pass: each unit is shown
@@ -988,24 +1109,28 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   the screen's clip (5.3 px inside it at its closest): nothing is cut off in play. On every board and screen it visits
   it also looks for a word broken inside a line (a run of letters, with ' or ’ inside it, whose boxes, as a Range gives
   them, lie on two lines: «Mymbakué / ra»). It exits with code 1 when it finds anything clipped, a tap area under 64 px,
-  a star on a line, a line covered, a word broken, text too small, a line on too many rows, «Ehendu raẽ» live during a
-  round, a header on Mborevi'i, a star or a control, a title on two lines or under 18 px, the title's ring drawn under
-  him or a tap there not reaching him, a header's measure kept stale as a font comes in, a word card's word not drawn,
-  past its card, under 12 px, faint, low in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a
-  card on another, a game's word cards face up not one for each of its words, an animation it cannot hold, its pixel
-  reader reading its fixture cards wrong, a screen or an end card it cannot reach, or an error the page throws in those
-  last five passes. `--unit6`, `--ends`, `--heads` or `--words` runs only that pass: unit 6's screens, the big stars'
-  end cards, the path's headers, or the sky's sheets of units and the pairs game's word cards. CI runs `--words` and
-  `--heads` on every push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with
-  `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the run, with exit code 2). Where
-  fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner lays text out as `medium` or
-  `full` do here (headless Chromium hints in full unless told otherwise; the colour fringes it also draws move no
-  width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
+  a star on a line, a line covered, something past its card, a word broken, text too small, a line on too many rows,
+  «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a control, a title on two lines or under 18 px, the
+  title's ring drawn under him or a tap there not reaching him, a header's measure kept stale as a font comes in, a word
+  card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not shown, mirrored, turned,
+  blurred, cut or covered, a card on another, a game's word cards face up not one for each of its words, an animation it
+  cannot hold, its pixel reader reading its fixture cards wrong, a screen or an end card it cannot reach, or an error
+  the page throws in those last six passes. `--boards`, `--screens`, `--unit6`, `--g3`, `--ends`, `--heads` or `--words`
+  runs only that pass: every board on its own, the app's screens in the two phone windows, 2.º grado's unit 6, 3.º
+  grado's unit 1, the big stars' end cards, the path's headers, or the sky's sheets of units and the pairs game's word
+  cards; several commands with a pass each make the whole, at once. CI runs `--words`, `--heads`, `--g3` and `--screens`
+  on every push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with `--font-render-hinting=` that
+  value (unset, nothing is passed; any other value stops the run, with exit code 2). Where fonts are hinted, a line's
+  width does not follow its size in proportion: GitHub's runner lays text out as `medium` or `full` do here (headless
+  Chromium hints in full unless told otherwise; the colour fringes it also draws move no width), so `HINTING=full node
+  tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
-  tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from
-  the path with units 1 to 5 lit (kept on the device as a child's would be), its first night, the text card after the
-  words, the rhyme game and the poem with its hidden word. Both exit with code 1 when the walk stops (or cannot start)
-  or the page throws an error.
+  tools/render/walk-site.js` does the same through the site's start page, then plays 2.º grado's unit 6 there: from the
+  path with units 1 to 5 lit (kept on the device as a child's would be), its first night, the text card after the words,
+  the rhyme game and the poem with its hidden word; then 3.º grado's second night, the things that turn on and off, the
+  house at night, whose instructions it does, and the evening's talk. `PART=1`, `2` or `3` (with `SITE=1`) walks one of
+  the three alone, so that they can go side by side. Both exit with code 1 when the walk stops (or cannot start) or the
+  page throws an error.
 - `node tools/render/site-checks.js` checks what the site adds: progress kept (also across lessons put in, taken out and
   renamed, with two copies of the app open, and in a browser that keeps nothing), the phone's Back (also with Chrome's
   own Back button, through a small test extension), short windows and phones held sideways, a screen that fails to load
@@ -1016,8 +1141,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   and the version mark says so; offline, or once the line is down, the copies are taken at once), a line that answers
   nothing, a voice file late (in Meet, Build and Letters), stalled (also with the service worker in charge) or with a
   damaged clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's silent switch
-  (simulated), the share tags (and that the share picture names what can be played, at an address with a version, and
-  is the picture `site-images.js` draws now), the grown-ups' press-and-hold (also held by touch, with the browser's own
+  (simulated), the share tags (and that the share picture names what can be played, at an address with a version, and is
+  the picture `site-images.js` draws now), the grown-ups' press-and-hold (also held by touch, with the browser's own
   Back, with reduced motion, and by the keyboard, whose hold let go elsewhere opens nothing), «Voz apagada» (a hold
   opens, filling its own ring, also with reduced motion; a tap does not) and the crossed-out speakers, the child's own
   grade and the sky's pick then «Jaha!», a grade still being written, a grade played through (it offers a grade with
@@ -1025,34 +1150,42 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   its nights again), a child on a grade below their own while their own has nights to play (the line and the second
   button on the path, and the sky's pick), the beat of a tongue twister (with the voice off its tap still sets the
   iPhone's media playback, and a page put aside stops its ticks and its lights), a unit reopened from the sky's sheet
-  and Back from it (also a unit of another grade), the language of home changed from the grown-ups' screen, «Palabras
-  para practicar», the iPhone advice (and that it covers nothing), and the newer games played to their end with Back
-  keeping their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it opens). Its 172
-  checks take about twenty minutes. It runs them without a connection on a server of its own, which serves the
-  repository as GitHub Pages does.
-- `node tools/render/mix-check.js` (on demand, about half an hour; in CI, «Run workflow» with `mix_check` ticked) checks
+  and Back from it (also a unit of another grade), the language of home and the grade changed from the grown-ups' screen
+  (what was played is kept; Back changes nothing), a unit opened from it (all its nights open, Back puts it down once, a
+  reload does not keep it), small phones' windows (the path whole with nothing to scroll, the grown-ups' lists as wide
+  as the window lets them), «Palabras para practicar», the iPhone advice (and that it covers nothing), and the newer
+  games played to their end with Back keeping their star (¿sí o no?, the catch, and the order game, whose question
+  Mborevi'i asks as it opens). Its 192 checks take about twenty minutes; `ONLY=1-12,40` runs those of its 49 parts
+  alone, so that the whole can be split over several commands at once. It runs them without a connection on a server of
+  its own, which serves the repository as GitHub Pages does.
+- `node tools/render/mix-check.js` (on demand, about 50 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of
   its own; a phone visits `main` first (its worker, and a copy of every file); then, for each file the site loads (every
   board, every engine script and voice file, the runtime, the start page), it visits the new files with that file's
   requests failing, so that the worker answers with `main`'s copy, and walks: a 1.º grado path, tonight and its first
-  game, the first game of a night of Preescolar and of 2.º grado, every game of 2.º grado's unit 6, its big star played
-  to its end, and Shine. Also with the engine and the lessons failing together, and offline after a visit where the
-  engine failed. It exits with code 1 on «Algo no salió bien», «No se pudo abrir la app», a page error or a screen that
-  does not become usable within 25 s. `OLD` and `NEW` (a git ref or a folder), `WORKER=new` (the new `sw.js` in charge
-  first), `DROP=1500` (the requests fail only in the first 1.5 s of each page load), `ONLY`, `JOBS` and `PORT` change
-  what it runs.
+  game, the first game of a night of Preescolar and of 2.º grado, every game of 2.º grado's unit 6 and its big star
+  played to its end, the same of 3.º grado's unit 1 (which no path offers beside an engine that has none of its games),
+  and Shine. Also with the engine and the lessons failing together, and offline after a visit where the engine failed.
+  It exits with code 1 on «Algo no salió bien», «No se pudo abrir la app», a page error or a screen that does not become
+  usable within 25 s. A board or an engine script that the version before did not have is another case: the phone has no
+  copy of it, so while its requests fail the page must say it could not open, and once the line is back «Probar de
+  nuevo» must open the path. `OLD` and `NEW` (a git ref or a folder; `OLD=origin/main` where the checkout's own `main`
+  is behind the site's), `WORKER=new` (the new `sw.js` in charge first), `DROP=1500` (the requests fail only in the
+  first 1.5 s of each page load), `ONLY`, `JOBS` and `PORT` change what it runs.
 
 The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
 
 With `CANVAS=1`, the tools open the boards the way the design canvas does instead. That needs the canvas's own runtime
 saved locally as `project/support.js`, which is not in this repository; a Claude session can fetch it from the canvas
 type. `parity.js`, then `parity_diff.py`, use it to render every board on both runtimes and compare them pixel by pixel,
-then the new screens of 2.º grado's unit 6, each board showing that step (`window.__tpSample`) after the same taps on
-both: the rhyme game, the poem's hidden word, the tongue twister and the song with their end cards, the three text cards
-and the five questions of the big star. `parity.js` exits with code 1 when a board throws on this project's runtime;
-`parity_diff.py` when a pair differs by more than 1 % of its pixels (sub-pixel text alone differs by up to about 0.3 %),
-when its two screenshots differ in size, or when the board threw.
+then the screens of 2.º grado's unit 6, each board showing that step (`window.__tpSample`) after the same taps on both
+(the rhyme game, the poem's hidden word, the tongue twister and the song with their end cards, the three text cards and
+the five questions of the big star), and those of 3.º grado's unit 1 (a thing's card with its use, what a task needs,
+the house at night, the recipe, the sentence, the evening's talk and the five questions of its big star). `parity.js`
+exits with code 1 when a board throws on this project's runtime; `parity_diff.py` when a pair differs by more than 1 %
+of its pixels (sub-pixel text alone differs by up to about 0.3 %), when its two screenshots differ in size, or when the
+board threw.
 
 ## Making the voice clips
 
@@ -1577,14 +1710,14 @@ out.png 1400 1000` takes its picture.
   beside, near, far) to another thing (ref), keyed obj@rel@ref (`aranduka@on@apyka`, the book on the chair; in
   `project/tp-grades.js`, `scene(…)`). `compose()` makes the two one picture: each moved and scaled into its place and
   layered as the relation asks (the cat behind the chair's legs, the orange behind the basket's front rim), a part's
-  details hidden where a part in front of it covers them (the blanket's lines under the dog), fills of one colour
-  joined in one layer where that changes nothing that shows. Each ref allows the relations the Guarani team found to
-  read clearly (`SCENE_RELS`, exported as `window.__tpScenes`): on, under and beside the chair (apyka); in, on and
-  beside the basket (ajaka; on is on the basket turned upside down, so the thing sits plainly on top, never on the rim,
-  where it would read as in); beside, on and under the bed (tupa, its legs drawn longer so that the thing fits wholly
-  under the frame); near and far from Mborevi'i (mborevi, who stands for the one who speaks; far is small and away at
-  the top right). For every scene a card uses, the scene of every relation its ref allows is drawn, since the place
-  game shows them side by side.
+  details hidden where a part in front of it covers them (the blanket's lines under the dog), fills of one colour joined
+  in one layer where that changes nothing that shows. Each ref allows the relations that the check of the unit's Guarani
+  found to read clearly (`SCENE_RELS`, exported as `window.__tpScenes`): on, under and beside the chair (apyka); in, on
+  and beside the basket (ajaka; on is on the basket turned upside down, so the thing sits plainly on top, never on the
+  rim, where it would read as in); beside, on and under the bed (tupa, its legs drawn longer so that the thing fits
+  wholly under the frame); near and far from Mborevi'i (mborevi, who stands for the one who speaks; far is small and
+  away at the top right). For every scene a card uses, the scene of every relation its ref allows is drawn, since the
+  place game shows them side by side.
 - **Made of the mascot.** `jaha` («Jaha mbo'ehaópe!») is composed the same way: the walking mascot's own shapes from
   `project/Mborevi.dc.html`, frozen mid-stride, his body, head and ear one silhouette (`union` in
   `tools/art/paths.js`), mitã's child drawn whole a step behind him, and a small school at the end of the path, in six

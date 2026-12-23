@@ -154,9 +154,10 @@ Jugar otra vez
    each (as big as a child's finger needs): a lit one opens its nights on the path to play again (of another grade, the
    path then leads back to the grade in play); the others show dim, dashed while still being written. Picked at first:
    the child's own grade, when it is above the grade in play and has nights to play (a unit new there); else the grade
-   in play, but when it shines: the next grade while that one has nights to play, else the grade its path offers
-   meanwhile (tpCourse.meanwhile: the child's own first), so that «Jaha!» never leads back to a path with nothing left;
-   from a grade still being written, the grade its path offers meanwhile, never one still being written. Opened on a
+   in play, but when it has nothing left to play: the next grade, when this one shines and that one has nights to play,
+   else the grade its path offers meanwhile (tpCourse.meanwhile: the child's own first), also when this one is written
+   in part and played as far as that, so that «Jaha!» never leads back to a path with nothing left; from a grade still
+   being written, the grade its path offers meanwhile, never one still being written. Opened on a
    grade's sheet of units (app.sheet: the path's «Jugar otra vez», when nothing is left to play anywhere), that grade
    is picked and its sheet is open. A unit's name under its star wraps only at its spaces, never inside a word: a word
    wider than the star's 72 px draws the name smaller, half a pixel at a time, down to 12 px; one still wider at 12 px
@@ -264,8 +265,8 @@ const shines = C.progress(app, grades[here].code).shines;
 let first = here;
 const nextIx = here + 1 < grades.length ? here + 1 : -1;
 if (mine > here && left(mine)) first = mine;
-else if (shines && left(nextIx)) first = nextIx;
-else if (shines) { const m = C.meanwhile(app, grades[here].code); if (m) first = ix(m.code); }
+else if (shines && !left(here) && left(nextIx)) first = nextIx;
+else if (grades[here].ready && !left(here)) { const m = C.meanwhile(app, grades[here].code); if (m) first = ix(m.code); }
 else if (!grades[here].ready) {
 const m = C.meanwhile(app, grades[here].code);
 const below = C.nearestReady(grades[here].code);

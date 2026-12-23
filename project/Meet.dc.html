@@ -64,7 +64,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ wordCard }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 14px; box-sizing: border-box; padding: 18px 16px 16px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; animation: {{ card.anim }}">
-<svg viewBox="0 0 100 100" width="196" height="196" role="img" aria-label="{{ card.picAria }}">
+<svg viewBox="0 0 100 100" width="196" height="196" role="img" aria-label="{{ card.picAria }}" onClick="{{ listen }}">
 <path d="{{ card.pic.f0.d }}" fill="{{ card.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="2.6" stroke-linejoin="round" fill-rule="{{ card.pic.rule }}"/>
 <path d="{{ card.pic.f1.d }}" fill="{{ card.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="2.6" stroke-linejoin="round"/>
 <path d="{{ card.pic.f2.d }}" fill="{{ card.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="2.6" stroke-linejoin="round"/>
@@ -90,6 +90,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 18px">Ehendu</span>
 <span style="font-size: 13px; font-weight: 800; color: #2A1B3D">Escuchá</span>
 </button>
+<sc-if value="{{ use.on }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ use.play }}" aria-label="{{ use.aria }}" aria-current="{{ use.current }}" style="margin-top: 4px; width: 100%; min-height: 66px; box-sizing: border-box; padding: 7px 12px; border-radius: 20px; border: 2px solid {{ use.edge }}; background: {{ use.bg }}; box-shadow: {{ use.bar }}; display: flex; align-items: center; gap: 10px; text-align: left; color: #2A1B3D">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#8EC5FF"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ use.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ use.arcs }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ use.mute }}"/></svg>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">{{ use.head }}<span style="border-radius: 5px; background: #FFD34E">{{ use.tail }}</span></span>
+<span style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.25">{{ use.es }}</span>
+</span>
+</button>
+</sc-if>
 </div>
 </sc-if>
 
@@ -180,18 +189,21 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    voice index does not list it), the speaker is crossed out, and its label says why («Voz apagada…», «Sin voz
    todavía…»: what a screen reader reads; the button still shows «Ehendu»); a word whose clip may still come (a slow
    line, or offline a grade whose file was never loaded) keeps its speaker, and on a slow line plays when its file
-   comes. On a night with a text (a poem, a tongue twister, a song: C.textOf) one more card follows the words, as the
-   planning guide presents a text on its lámina before the child says it: the whole text, a row for each line (its
-   speaker, the line, its meaning with the gesture; the poem's rhyming syllables on its couplet's colour, the tongue
-   twister's mb in magenta, the song's lines led by who says them, Mborevi'i or the child). A moment after it comes
-   in the whole text plays once, line after line (C.listenSeq), the line playing marked; a row plays its line,
-   «Ehendupaite» the whole text again. A line that cannot play (no clip yet, or the voice off) is marked for as long as
-   a grown-up takes to read it aloud, and its speaker is crossed out. A line heard keeps a mint edge. «Upéi» waits
-   until every line has played once (it works at once when none can play), then bounces once; a tap on it before then,
-   while nothing plays, plays the lines not heard yet and makes «Ehendupaite» bounce. The voice says the song's words
-   and does not sing it, which its card says. After the last card, a star (a game played again keeps the one it had),
-   and the button to go on takes the focus. On its own (silent): 1.º grado, unit 6 (asking for help, permission and to
-   borrow), night 1 (or the step a test or a screenshot asks for: tpCourse.sampleOf). */
+   comes. A thing with a use (3.º grado's instructions: C.usesOf) says the word and then its whole task, which a row
+   under «Ehendu» shows, the thing in its place with the ending that joins it to the task marked (jetapa, «Eikytĩ
+   kuatia jetapápe»); the row says it again. On a night with a text (a poem, a tongue twister, a song: C.textOf) one
+   more card follows the words, as the planning guide presents a text on its lámina before the child says it: the whole
+   text, a row for each line (its speaker, the line, its meaning with the gesture; the poem's rhyming syllables on its
+   couplet's colour, the tongue twister's mb in magenta, the song's lines led by who says them, Mborevi'i or the child).
+   A moment after it comes in the whole text plays once, line after line (C.listenSeq), the line playing marked; a row
+   plays its line, «Ehendupaite» the whole text again. A line that cannot play (no clip yet, or the voice off) is marked
+   for as long as a grown-up takes to read it aloud, and its speaker is crossed out. A line heard keeps a mint edge.
+   «Upéi» waits until every line has played once (it works at once when none can play), then bounces once; a tap on it
+   before then, while nothing plays, plays the lines not heard yet and makes «Ehendupaite» bounce. The voice says the
+   song's words and does not sing it, which its card says. After the last card, a star (a game played again keeps the
+   one it had), and the button to go on takes the focus.
+   On its own (silent): 1.º grado, unit 6 (asking for help, permission and to borrow), night 1 (or the step a test or a
+   screenshot asks for: tpCourse.sampleOf). */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -259,9 +271,28 @@ const readers = !!s && !C.isOral(s, app.track || 'L2');
 const key = 'w:' + C.fold(w.gn);
 const finished = st.finished || n === 0;
 const id = finished ? '' : (s ? s.id : '') + ':' + i;
+/* a thing's use: its whole task, in a row of its own, which plays after the word when the card plays by itself, and
+   when it is tapped (C.listenSeq: the row is marked while it plays, or for as long as it takes to read) */
+const use = !onText && w.use && w.use.full && C.listenSeq ? w.use : null;
+const useKey = use ? 'w:' + C.fold(use.full) : '';
+const playUse = (both) => {
+this.heardIn = id;
+++this.listens;
+clearTimeout(this.saidT);
+C.listenSeq(this, (both ? [{ key, gn: w.gn, k: 0 }] : []).concat([{ key: useKey, gn: use.full, k: 1 }]), {
+onItem: (j, how, x) => {
+if (this.cardId !== id) return;
+if (how === 'end') this.setState({ row: -1, said: false, voiced: false });
+else this.setState({ row: x.k, said: true, voiced: how === 'playing' });
+},
+onEnd: (over) => { if (this.cardId === id) this.setState({ row: -1, said: false, voiced: false, nudge: over && both && this.state.nudge !== id ? id : this.state.nudge }); }
+});
+};
 /* the word, now: by itself (auto) once the card is in, or on «Ehendu»; a word said by itself that plays to its end
    makes «Upéi» bounce once (not when the child played it again meanwhile, nor on the next card) */
 const hear = (auto) => {
+if (use && auto) { playUse(true); return; }
+if (use) { if (this.seq && this.seq.stop) this.seq.stop(); this.setState({ row: -1 }); }
 this.heardIn = id;
 const k = ++this.listens;
 const played = C.listen(this, key);
@@ -353,6 +384,15 @@ return out;
 }
 return [piece(t)];
 };
+/* the row of a thing's use: the task in two parts, its last word's ending apart (C.endingOf) */
+const useOn = !!use && st.row === 1 && !finished;
+const useCan = !!use && !quiet && C.voicedKey(useKey);
+const useRow = Object.assign({ on: !!use, head: '', tail: '', es: use ? use.fullEs : '' }, use && C.endingOf ? C.endingOf(use.full) : { head: use ? use.full : '' }, {
+play: () => playUse(false),
+aria: use ? (quiet ? 'Voz apagada: ' : useCan ? 'Escuchar: ' : 'Sin voz todavía: ') + use.full + ', ' + use.fullEs : '',
+current: useOn ? 'true' : 'false', bg: useOn ? '#FFE7A3' : '#FFFFFF', edge: useOn ? '#3B2418' : '#E4DCF2', bar: useOn ? 'inset 4px 0 0 #3B2418' : 'none',
+arcs: useCan ? 1 : 0, mute: useCan ? 0 : 1
+});
 const rows = items.map((x, k) => {
 const l = lines[k];
 const can = !quiet && C.voicedKey(x.key);
@@ -413,6 +453,7 @@ allAnim: !finished && st.allNudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 noteOn: kind === 'song', note: 'La voz dice la letra; no canta. Para grandes: díganla con ritmo, por turnos, y hagan los gestos.',
 anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
 },
+use: useRow,
 face: C.pic('mborevi'),
 you: TUI.you.gn,
 /* with the voice off, or for a word with no clip, the speaker is crossed out (a tap writes the word in his bubble, for
@@ -422,7 +463,7 @@ talk,
 nudge: !finished && st.nudge === id ? 'tp-nudge 1.6s ease-in-out' : 'none',
 nextOff: go ? 'false' : 'true',
 nextO: go ? 1 : 0.4,
-bubble: { on: st.said && !st.voiced && !finished && !onText, text: w.gn },
+bubble: { on: st.said && !st.voiced && !finished && !onText && !useOn, text: w.gn },
 pose: finished ? 'happy' : st.said ? 'listen' : 'stand',
 listen, next,
 count: String(n),

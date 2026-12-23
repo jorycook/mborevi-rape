@@ -91,8 +91,11 @@ for r in report:
 # the clips each key's app had before, named by age
 for k in sorted({base(c['key']) for c in clips}):
     name_old(clips, k)
-# stable: each group keeps its order, and a key's alternates come with it
-clips.sort(key=lambda c: 0 if c['status'] == 'held' else 1 if base(c['key']) in run else 2)
+# the held clips first, right after them the alternates of a key still held, then this run's; stable: each group keeps
+# its order, and a key's alternates come with it
+still = {base(c['key']) for c in clips if c['status'] == 'held'}
+clips.sort(key=lambda c: (0 if c['status'] == 'held' else 1 if base(c['key']) in still else
+                          2 if base(c['key']) in run else 3))
 wrong = broken(ledger, clips, path)
 if wrong:
     sys.exit(wrong)

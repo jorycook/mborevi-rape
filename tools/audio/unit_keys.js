@@ -3,7 +3,9 @@
 // (kind 'line'); a poem's line also gives its last word (end), which the line's clip must end with, said whole
 // (make_sound.py's check: the rhyme is heard). The rhyme game's words, the text's rhymes (night.text.rhymes, the
 // night's own words) and its bank's (night.rhymeBank: pairs met before, maybe in another grade), are words with
-// themselves as their end. The questions the big star asks about a text (night.text.asks) are phrases. The alternate
+// themselves as their end. The questions the big star asks about a text (night.text.asks) are phrases, and so are the
+// tasks of a thing with a use (without it and whole) and what the big star asks about them, or about a recipe's steps
+// (tpCourse.asksOf). The alternate
 // lines of a text (night.text.alt: a tongue twister approved in case a line's clip is held) go to a list of their own,
 // OUT-alt.json, and the questions that go with them (night.text.altAsks, which take the place of the asks once the
 // alternate is swapped in) after them, as phrases, so that a swap has every clip it needs: made with make_sound.py into
@@ -48,6 +50,10 @@ u.nights.forEach((n) => {
   (text.lines || []).forEach((l) => line(items, text, l));
   /* a question whose Guarani is not written yet (its Spanish shows alone on the big star) has nothing to voice */
   (text.asks || []).forEach((a) => { if (a.gn) add(items, a.gn, a.es, 'phrase'); });
+  /* a thing's use, its task without the thing and whole, and the question about it, or about a recipe's step */
+  (n.words || []).forEach((w) => { if (w.use) { add(items, w.use.gn, w.use.es, 'phrase'); add(items, w.use.full, w.use.fullEs, 'phrase'); } });
+  const about = C.asksOf(n);
+  if (about && !about.text) about.asks.forEach((a) => add(items, a.gn, a.es, 'phrase'));
   (n.say || []).forEach((p) => add(items, p.gn, p.es, 'phrase'));
 });
 /* the alternate lines, then their questions (a question with no Guarani yet has nothing to voice, as above) */

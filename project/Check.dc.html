@@ -221,6 +221,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    words heard again, their last syllable marked alike, «ype» y «mbujape» terminan igual; the line heard again. Such an
    attempt shows no picture twice, among answers or cards. A rhyme that cannot be made (its four words must have clips)
    or a line by ear with no clip: a word question in its place.
+   A unit with instructions (3.º grado unit 1: things and what each is for, a recipe) asks about them the same way
+   (tpCourse.asksOf): a task, and what it needs («Eikytĩ kuatia», «Mba'épa reikotevẽ?»), and a step of the recipe, and
+   the one after it («Ha upéi?»), each with its pictures; once answered, the whole task, or the step found, is said. Its
+   answers are never asked twice; the cards beside them may come again, as in any unit.
    On its own (silent, the same questions every time): 1.º grado, unit 1 (Maitei), Spanish at home; or the step a test
    or a screenshot asks for (tpCourse.sampleOf), such as 2.º grado's unit 6. */
 const ROUNDS = 5;
@@ -323,10 +327,12 @@ const out = [];
 const texts = this.textQuestions(g, unitN, oral, seed, seen);
 const asked = {};
 texts.forEach((q) => { asked[q.night] = 1; out.push(q); });
+/* a text's questions (an older engine, which asks no others, does not say so); an instruction's are not strict */
+const strict = texts.some((q) => q.text !== false);
 /* beside a text's questions, which show no picture twice: a request for permission is asked only while the thing
    wished, shown beside it, is in the attempt nowhere else, and that thing is then asked nowhere else */
-const wish = (w) => !!texts.length && !!C.CONTRAST[w.picKey] && !!seen['p:' + C.CONTRAST[w.picKey]];
-const keep = (w) => { if (texts.length && C.CONTRAST[w.picKey]) seen['p:' + C.CONTRAST[w.picKey]] = 1; };
+const wish = (w) => strict && !!C.CONTRAST[w.picKey] && !!seen['p:' + C.CONTRAST[w.picKey]];
+const keep = (w) => { if (strict && C.CONTRAST[w.picKey]) seen['p:' + C.CONTRAST[w.picKey]] = 1; };
 const nights = (u.nights || []).map((nt, i) => C.shuffle((nt.words || []).map((w) => C.word(w)).filter((w) => !oral || C.voiced(w)), seed + 'n' + i));
 const from = nights.length ? Math.floor(C.rng(seed + 's')() * nights.length) : 0;
 const at = nights.map(() => 0);
@@ -337,8 +343,10 @@ const i = (from + j) % nights.length, l = nights[i];
 if (!pass && asked[i + 1]) { more = true; continue; }
 while (at[i] < l.length) {
 const w = l[at[i]++], p = 'p:' + w.picKey, t = 't:' + C.fold(w.gn);
-if (seen[p] || seen[t] || wish(w)) continue;
-seen[p] = 1; seen[t] = 1;
+/* a thing turned on and off (3.º grado unit 1) is asked about once: the other card beside it is its opposite */
+const x = w.turn ? 'x:' + w.turn.thing : p;
+if (seen[p] || seen[t] || seen[x] || wish(w)) continue;
+seen[p] = 1; seen[t] = 1; seen[x] = 1;
 keep(w);
 out.push(w);
 more = true;
@@ -360,8 +368,11 @@ const list = C.shuffle(out.slice(0, ROUNDS - review.length).concat(review), seed
 /* An attempt with a text's questions shows no picture twice, among the answers or the cards: each word question's
    other two pictures are taken as for any word question (its own unit's, the thing wished beside a request), but
    never a picture another question shows (every answer and the thing wished beside a request first, then the cards,
-   question by question). Every other unit's cards are dealt as they always were (renderVals). */
-if (texts.length) {
+   question by question). Every other unit's cards are dealt as they always were (renderVals), an instruction's
+   question with its own. */
+if (!strict) {
+list.forEach((q, r) => { if (q.kind) q.cards = C.shuffle([q.line.right].concat(q.line.foils), (s ? s.id : '') + 'co' + r + salt); });
+} else {
 const sid = s ? s.id : '', used = {};
 list.forEach((q) => { used[q.picKey] = 1; if (C.CONTRAST[q.picKey]) used[C.CONTRAST[q.picKey]] = 1; (q.shows || []).forEach((p) => { used[p] = 1; }); });
 list.forEach((q, r) => {
@@ -384,16 +395,19 @@ return this.qList;
    that answers it among two others). Every picture they show (cue, answer and cards) goes into seen, so that none
    comes back in the attempt; the rhyme's cards are never the lines' answers, so that the lines can still be asked.
    None of the kind can be made (a clip held: the rhyme needs its four words heard; by ear a line with no clip): its
-   night gets a word question instead. Nothing for a unit with no text, nor beside an older engine that knows no texts
-   (a phone's copy of the site can run one beside this board): its big stars ask words, as they always did. */
+   night gets a word question instead. A unit with instructions (3.º grado unit 1) has the second kind too: a thing's
+   task and what it needs, a recipe's step and the next one (tpCourse.asksOf); only their answers go into seen. Nothing
+   for a unit with neither, nor beside an older engine that knows none (a phone's copy of the site can run one beside
+   this board): its big stars ask words, as they always did. */
 textQuestions(g, unitN, oral, seed, seen) {
 const C = window.tpCourse;
 if (!C.textOf || !C.rhymeQuestion || !C.lineQuestion) return [];
-const nights = C.sessions(g).filter((x) => x.unit === unitN && x.kind === 'night' && x.ready && C.textOf(x));
+const nights = C.sessions(g).filter((x) => x.unit === unitN && x.kind === 'night' && x.ready && (C.asksOf || C.textOf)(x));
 if (!nights.length) return [];
 const out = [];
 const show = (q) => {
 out.push(q);
+if (q.text === false) { seen['p:' + q.picKey] = 1; seen['t:' + C.fold(q.gn)] = 1; return; }
 (q.shows || []).forEach((p) => { seen['p:' + p] = 1; });
 [q].concat(q.kind === 'rhyme' ? [q.rhyme.cue].concat(q.rhyme.others) : q.line.foils).forEach((w) => { seen['t:' + C.fold(w.gn)] = 1; });
 };
@@ -546,11 +560,12 @@ this.beep('pair');
 if (!quiet) this.hear(id, [cueItem, { key, gn: target.gn, k: -1 }]);
 wait = !quiet && S && S.has && S.ms && S.has(cueItem.key) && S.has(key) ? Math.max(1600, S.ms(cueItem.key) + 250 + S.ms(key) + 400) : 1600;
 } else {
-/* the line heard again when it has a clip, else «Iporãite!» */
+/* the line heard again (an instruction: the whole task, or the step found) when it has a clip, else «Iporãite!» */
 this.beep('right');
-const again = !quiet && !!(S && S.has && S.has(ln.key));
-if (again) this.hear(id, lineItems.slice(0, 1)); else C.say(C.VOICE.good);
-wait = again && S.ms ? Math.max(1000, S.ms(ln.key) + 400) : 1000;
+const end = ln.said || ln;
+const again = !quiet && !!(S && S.has && S.has(end.key));
+if (again) this.hear(id, [{ key: end.key, gn: end.gn, k: -1 }]); else C.say(C.VOICE.good);
+wait = Math.max(ln.said ? 1600 : 1000, again && S.ms ? S.ms(end.key) + (ln.said ? 700 : 400) : 0);
 }
 this.setState({ right: true, oops: false, naming: -1, first: now.first + (now.wrong.length ? 0 : 1) });
 /* the next question once «Iporãite!» is over: its word then plays by itself */
@@ -626,6 +641,7 @@ wave: { on: wave, arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0,
 listenAria: app.voice === false ? 'Voz apagada: mostrar la palabra escrita' : kind === 'rhyme' ? 'Escuchar la palabra y los dibujos' : kind === 'line' ? 'Escuchar la línea' : 'Escuchar la palabra',
 talk,
 say: st.right ? (kind === 'rhyme' ? { gn: C.VOICE.good, es: '«' + rh.cue.gn + '» y «' + target.gn + '» terminan igual.' }
+: ln && ln.said ? { gn: C.VOICE.good, es: '«' + ln.said.gn.replace(/[.!?]$/, '') + '»: ' + stop(ln.said.es) }
 : kind === 'line' ? { gn: C.VOICE.good, es: stop(target.es.charAt(0).toUpperCase() + target.es.slice(1)) }
 : { gn: 'Iporãite!', es: '«' + target.gn + '»: ' + stop(target.es) })
 : wrong.length ? { gn: "Eha'ã jey", es: 'Probá otra vez.' } : { gn: 'Nde katupyry!', es: '¡Sos capaz!' },

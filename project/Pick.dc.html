@@ -90,6 +90,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-size: 16px; font-weight: 800; line-height: 22px">{{ ask.gn }}</div><div style="font-size: 14px; font-weight: 700; line-height: 19px; color: #5C4E86">{{ ask.es }}</div></div>
 </sc-if>
 </sc-if>
+<sc-if value="{{ taskOn }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ task.size }}; line-height: 1.2">{{ task.head }}<span style="border-radius: 5px; background: {{ task.tailBg }}">{{ task.tail }}</span></div><div style="font-size: 14px; font-weight: 700; line-height: 18px; color: #5C4E86">{{ task.es }}</div></div>
+</sc-if>
 <sc-if value="{{ rhymeMode }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: flex-start; justify-content: center; gap: 22px">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 96px">
@@ -218,8 +221,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    both words is marked alike, «Iporãite!» with «ype» y «mbujape» terminan igual, and both words are heard again; the
    next round once they have been. Not yet: as in the other rounds (the word again; two misses, the right card
    rings). Back stops the naming.
+   The use game («Mba'épa reikotevẽ?», 3.º grado unit 1; the MEC's «sigue instrucciones»: what a task needs) is a mode
+   of this one: a round for each thing of the night that has a use (tpCourse.usesOf), in a new order, its task heard
+   without the thing («Eikytĩ kuatia»; read where it has no clip or the voice is off) and the thing to find among two
+   others of the night. After a miss the task shows written too. Right: the whole task is said and written, the thing in
+   its place with the ending that joins it (jetapápe) marked, and what it says in Spanish.
    On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1; or the step a
-   test or a screenshot asks for (tpCourse.sampleOf), such as the rhyme game. */
+   test or a screenshot asks for (tpCourse.sampleOf), such as the rhyme game or the use game. */
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -428,6 +436,8 @@ dotsAria: 'Ronda ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 listenMode: false, readMode: false, askOne: false, askTwo: false,
 rhymeMode: !finished,
+/* the use game's own: not in this mode */
+taskOn: false, task: { head: '', tail: '', tailBg: 'transparent', size: '20px', es: '' },
 /* the word heard: its picture on a tile (a screen reader hears it said in Spanish), and the word written under it,
    its last syllable marked once the word that ends the same is found */
 cue: { pic: R.cue.pic, aria: 'Palabra: ' + R.cue.gn + ' (' + R.cue.es + ')', wordOn: !oral, head: cp.head, tail: cp.tail, tailBg: st.right ? MARK : 'transparent' },
@@ -459,6 +469,12 @@ const C = window.tpCourse;
 const salt = this.salt || '';
 const key = (s ? s.id : '') + '|' + mode + '|' + oral + '|' + salt;
 if (this.wordsKey === key) return this.wordsList;
+/* the use game's rounds: the things of the night that have a use (by ear, those whose task can be heard) */
+if (mode === 'use') {
+this.wordsKey = key;
+this.wordsList = s ? C.shuffle(C.usesOf(s, oral), s.id + mode + salt) : [];
+return this.wordsList;
+}
 let list = s && s.data && s.data.words ? C.shuffle(s.data.words.map((w) => C.word(w)), s.id + mode + salt) : [];
 if (mode !== 'read' && oral) {
 /* by ear: the words that can be heard, one per picture; on a night where none can (a game kept from before the
@@ -497,8 +513,8 @@ const st = this.state;
 /* the rhyme game (an older engine, which a phone's copy of the site can run beside this board, has none: the pick game
    then, as this board always played) */
 if (app.game === 'rhyme' && C.rhymeRounds) return this.rhymeVals(app, s);
-const mode = app.game === 'read' ? 'read' : app.game === 'place' ? 'place' : 'pick';
-const place = mode === 'place';
+const mode = app.game === 'read' ? 'read' : app.game === 'place' ? 'place' : app.game === 'use' && C.usesOf ? 'use' : 'pick';
+const place = mode === 'place', use = mode === 'use';
 const G = C.GAMES[mode];
 const salt = this.salt || '';
 const words = this.wordsOf(s, mode, C.isOral(s, app.track || 'L2'));
@@ -508,14 +524,17 @@ const target = words[r] || C.word({ gn: '', es: '', pic: '' });
 const finished = st.finished || n === 0;
 const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
-/* read: the game to read, or (for a child who reads) a word that has no voice yet */
-const read = mode === 'read' || !C.voiced(target);
+/* the use game: the task heard (key), and said whole once the thing is found (whole) */
+const task = use ? target.use || { gn: '', es: '', full: '', fullEs: '' } : null;
+const key = 'w:' + C.fold(task ? task.gn : target.gn);
+const whole = task ? 'w:' + C.fold(task.full) : '';
+/* read: the game to read, or (for a child who reads) a word or a task that has no voice yet */
+const read = mode === 'read' || !(task ? C.voicedKey(key) : C.voiced(target));
 /* the pictures: the target among two others, or in the place game its scene among the same things placed otherwise */
 const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
 : C.shuffle([target].concat(C.distractors(target, s.grade, s.unit, 2, s.id + r + salt, s.night, { contrast: true })), s.id + 'o' + r + salt);
 /* two pictures (near or far) are drawn bigger, side by side */
 const two = opts.length === 2;
-const key = 'w:' + C.fold(target.gn);
 const id = finished ? '' : s.id + ':' + r;
 const listen = () => { this.heardIn = id; C.listen(this, key); };
 /* after a miss the word comes back; a word to read only when it has a voice (it is written on the card already) */
@@ -554,10 +573,13 @@ if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) retur
 if (isT) {
 this.beep('right');
 /* answered before its word was heard (a quick tap), or a round to read: the word now, after the chime, when it has a
-   clip, and the next round once it has been said; otherwise «Iporãite!» */
-const word = (read || this.heardIn !== id) && !!(S && S.has && S.has(key));
-if (word) listen(); else C.say(C.VOICE.good);
-const wait = word && S.ms ? Math.max(1100, S.ms(key) + 400) : 1100;
+   clip, and the next round once it has been said; otherwise «Iporãite!»
+   (the use game says the whole task, the thing in its place) */
+const after = task ? whole : key;
+const word = (!!task || read || this.heardIn !== id) && !!(S && S.has && S.has(after));
+if (word) { this.heardIn = id; C.listen(this, after); } else C.say(C.VOICE.good);
+/* the whole task stays to be read (1.6 s at least) */
+const wait = Math.max(task ? 1600 : 1100, word && S.ms ? S.ms(after) + (task ? 700 : 400) : 0);
 this.setState({ right: true, oops: false, first: now.first + (now.wrong.length ? 0 : 1) });
 /* the next round once «Iporãite!» is over: its word then plays by itself */
 this.timers.push(setTimeout(() => {
@@ -582,11 +604,15 @@ if (this.misses === m && later.r === r && !later.right && !later.finished) repla
 /* word data can end in its own ? ! or …: no second stop after it */
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const say = st.right
-? { gn: 'Iporãite!', es: '¡Muy bien! «' + target.gn + '»: ' + stop(target.es), ink: '#B8F0E0' }
+? { gn: 'Iporãite!', es: task ? '¡Muy bien! Para eso: ' + stop(target.es) : '¡Muy bien! «' + target.gn + '»: ' + stop(target.es), ink: '#B8F0E0' }
 : wrong.length
 ? { gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
 : { gn: read ? "Emoñe'ẽ" : 'Ehendu', es: read ? 'Leé: ¿qué dice?' : 'Escuchá: ¿qué dice Mborevi\'i?', ink: '#FFF7EC' };
-const len = C.chars(target.gn).length;
+const len = C.chars(task ? task.gn : target.gn).length;
+/* the task as its card writes it: nothing while it is only heard, the task with its Spanish after a miss, and once the
+   thing is found the whole of it, its last word's ending marked (jetapá + pe) */
+const written = !!task && !st.right && wrong.length > 0;
+const cut = task && st.right && C.endingOf ? C.endingOf(task.full) : { head: task ? (st.right ? task.full : task.gn) : '', tail: '' };
 /* a word playing: the speaker rings and its bars move, and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;
 const wave = talk && !read;
@@ -602,24 +628,28 @@ titleGn: G.gn, titleEs: G.es,
 dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Ronda ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
-listenMode: !read, readMode: read,
+/* (a task to read gives its place to the same with its Spanish after a miss, then to the whole one: taskOn, below) */
+listenMode: !read, readMode: read && !(use && (written || st.right)),
 /* the rhyme game's prompt (the word's tile beside the speaker): not in these modes */
 rhymeMode: false, cue: { pic: C.pic(''), aria: '', wordOn: false, head: '', tail: '', tailBg: 'transparent' },
 /* what to do, under the title: Pick's own line, or the place game's in Guarani and Spanish (to hear, or the read
    game's line in a round to read) */
-askOne: !place, askTwo: place,
+askOne: !place && !use, askTwo: place || (use && !written && !st.right),
+/* the use game: its task written (after a miss), or whole once the thing is found; under the speaker, smaller */
+taskOn: !!task && (written || st.right) && !finished,
+task: { head: cut.head, tail: cut.tail, tailBg: st.right ? '#FFD34E' : 'transparent', size: read ? '26px' : '20px', es: task ? stop(st.right ? task.fullEs : task.es) : '' },
 /* the place game's card is as tall in a round to read as in one to hear (the speaker, 96, and its two lines, 22 and
    19, in 16 of padding and a border of 3), so that the pictures do not move when the read round comes */
-cardMin: place ? '185px' : '168px',
-ask: read ? { gn: C.GAMES.read.gn, es: C.GAMES.read.es } : { gn: C.GAMES.pick.gn, es: C.GAMES.pick.es },
-target, wordSize: len > 14 ? '30px' : '42px',
+cardMin: place || use ? '185px' : '168px',
+ask: use ? { gn: G.gn, es: G.es } : read ? { gn: C.GAMES.read.gn, es: C.GAMES.read.es } : { gn: C.GAMES.pick.gn, es: C.GAMES.pick.es },
+target: task ? { gn: st.right ? task.full : task.gn } : target, wordSize: task ? '26px' : len > 14 ? '30px' : '42px',
 options, listen, say,
 cols: two ? 2 : 3,
 /* with the voice off the speaker is crossed out (a tap writes the word in his bubble, for a grown-up to say) */
 wave: { on: wave, arcs: wave || app.voice === false ? 0 : 1, bars: wave ? 1 : 0, mute: app.voice === false ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
-listenAria: app.voice === false ? 'Voz apagada: mostrar la palabra escrita' : 'Escuchar la palabra',
+listenAria: app.voice === false ? (use ? 'Voz apagada: mostrar la tarea escrita' : 'Voz apagada: mostrar la palabra escrita') : use ? 'Escuchar la tarea' : 'Escuchar la palabra',
 talk,
-bubble: { on: st.said && !st.voiced && !finished && !st.right, text: target.gn },
+bubble: { on: st.said && !st.voiced && !finished && !st.right, text: task ? task.gn : target.gn },
 pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 scoreLine: '¡Muy bien! ' + st.first + ' de ' + n + ' a la primera.',
 scoreSize: '14px',

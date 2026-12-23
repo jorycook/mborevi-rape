@@ -79,11 +79,12 @@ The Priorización curricular 2021 agrees:
   p. 54). From 2.º grado the L2 track reads and writes too.
 - Every track trains all four abilities, as the Programa lists them for each proposal (pp. 28, 30, 31). In particular
   the L1 track, which reads and writes from 1.º grado, also speaks: it says the dialogues and lines of the units that
-  have them («Maitei», the presentation lines of «Che rogaygua», «Ikatúpa?» and the last night of «Papapy» in 1.º
-  grado; «Aikotevẽ», «Pundie» and «Moõpa?» in 2.º grado). It listens in each night's first game, in the sky story, in
-  putting the story's pictures in order and in finding where things are («Moõpa?»). Apart from 1.º grado's first unit
-  («Maitei»), which every track plays by ear, with its listening games, the listening games for single words are left
-  to the other tracks, since a child who speaks Guarani at home already knows those words by ear.
+  have them («Maitei», the presentation lines of «Che rogaygua», «Ikatúpa?» and the last night of «Papapy» in 1.º grado;
+  «Aikotevẽ», «Pundie» and «Moõpa?» in 2.º grado; the evening's talk of «Mba'éichapa ojeporu?» in 3.º grado). It listens
+  in each night's first game, in the sky story, in putting the story's pictures in order, in finding where things are
+  («Moõpa?») and in doing what is asked («Mba'éichapa ojeporu?», whose three nights every track plays alike). Apart from
+  1.º grado's first unit («Maitei»), which every track plays by ear, with its listening games, the listening games for
+  single words are left to the other tracks, since a child who speaks Guarani at home already knows those words by ear.
 
 ### Who decides the track
 
@@ -115,9 +116,11 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | 3.º grado, «Lo que pide el programa» | Priorización p. 23 (mother-tongue scope and item 4), p. 24 (item 9), p. 26 (L2 scope and item 3), item 6 and item 11 (p. 27) |
 | 3.º grado, the six units of its outline | Planning guide, 3.º grado: week E (p. 64), weeks 4, 6 and 7 (pp. 65–66), 11 and 12 (p. 67), 14, 16 and 17 (p. 68), 19 (p. 69) and 22 (p. 70); Priorización items 3, 6, 7, 11, 14 (pp. 26–27) and 16–17 (p. 28) |
 | 4.º–6.º grado, «Lo que pide el programa» | Priorización, the 2.º ciclo Guarani scope of each grade, p. 45 (written in Guarani) |
+| 3.º grado, «En la app»: «Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú» (the rest of the line is still being written, and the screens say so) | Priorización item 3 (p. 26) and, for the recipe, item 9 of the mother-tongue table (p. 24) |
 | Units of 2.º grado 5–6 and of 3.º grado 1 | Priorización item 3 (p. 26) and item 7 (p. 27); «kũjererã» is the document's own word (item 11, p. 46) |
 | 2.º grado unit 5 («Moõpa?»): its nights and the place game | Programa 2.º grado, Segunda Lengua, pp. 56–58; Priorización item 3 (p. 26); planning guide 1.º grado week E (p. 51), 2.º grado weeks 7 and 22 (pp. 59, 63) |
 | 2.º grado unit 6 («Purahéi ha kũjererã»): its poem, tongue twister and song, the rhyme game, the poem's hidden word, the beat, the song in turns with its greetings never chanted, and the big star's questions about the texts | Programa 2.º grado p. 53 (and its footnote on greetings), pp. 56–57, 63–64; Priorización items 7, 8 and 12 (p. 27); planning guide 2.º grado weeks C and D (pp. 57–58) and 7 (p. 59), 1.º grado week 7 (p. 52); Comunicación 2.º grado, guía didáctica, Unidad 1 (PDF pp. 35–36) |
+| 3.º grado unit 1 («Mba'éichapa ojeporu?»): the things of the house and their use, the light and the television, the recipe, the sentence built word by word | Planning guide 3.º grado week E (p. 64); Priorización items 3 (p. 26), 7 (p. 27), 17 and 20 (p. 28), and item 9 of the mother-tongue table (p. 24) |
 
 The full check of the Priorización is in `docs/mec-check.json`. Three agents read the document independently, a judge
 gave a verdict on each statement, and a fourth agent challenged each verdict.
@@ -140,9 +143,9 @@ gave a verdict on each statement, and a fourth agent challenged each verdict.
 - **«En la app» of 2.º grado** says only what is written, and «Pronto:» for the units still being written, built from
   the units' nights so that it changes as they are written; «frases cortas» is gone until such phrases are in the app.
   The grade card of the setup and Grownups say which units can be played and which are being written, from the same
-  nights («Ya se juegan las unidades 1 a 5; la unidad 6 se está escribiendo.» while 2.º grado's unit 6 was being
-  written; nothing for a grade written in full, as Preescolar, 1.º and now 2.º grado are: `C.writtenLine` is empty),
-  and for a grade with nothing written yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
+  nights («Ya se juega la unidad 1; las unidades 2 a 6 se están escribiendo.» for 3.º grado today; nothing for a grade
+  written in full, as Preescolar, 1.º and 2.º grado are: `C.writtenLine` is empty), and for a grade with nothing written
+  yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
 - **Vowels for L2.** L2 1.º grado now plays the letter game in the two vowel nights.
 - **«Lo que pide el programa» for Preescolar to 6.º grado** was rewritten from the documents. Dropped as unsupported:
   - «palabras que se escriben igual en castellano y en guaraní»
@@ -411,8 +414,8 @@ Found in published sources:
 
 **Not in the unit:**
 
-- The appliances («manipular … electrodomésticos»): the guide repeats them in 3.º grado (week E, p. 64), so they stay
-  in 3.º grado's first unit, «Instrucciones: usar objetos y aparatos».
+- The appliances («manipular … electrodomésticos»): the guide repeats them in 3.º grado (week E, p. 64), so they are in
+  3.º grado's first unit, «Instrucciones: usar objetos y aparatos» (see «Added: instructions in 3.º grado»).
 - «Comprende carteles, indicadores, mapas, croquis» (Programa p. 58).
 - Moving around the school beyond «Jaha mbo'ehaópe!» and «Eju ko'ápe» (no instruction to go to a named place), and
   places in front of or behind something.
@@ -496,9 +499,10 @@ adecuado y postura correcta.», p. 54) beyond saying them, and writing them are 
 **The grade, written in full.** With unit 6, 2.º grado can be played from its first night to its last star, as
 Preescolar and 1.º grado can: the grade card and the grown-ups' screen no longer say which units are being written
 (`C.writtenLine` is empty for it), «En la app» lists all six units with no «Pronto:» («…, sigue instrucciones para
-ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.»), the site's descriptions say «Ya se juegan
-Preescolar, 1.º grado y 2.º grado.», and Shine, at the grade's last star, opens the sky rather than promise 3.º grado,
-whose nights are still being written («Las noches de 3.º grado se están escribiendo.»).
+ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.»), the site's descriptions named it with them
+(«Ya se juegan Preescolar, 1.º grado y 2.º grado.»), and Shine, at the grade's last star, opened the sky rather than
+promise 3.º grado, whose nights were still to be written. 3.º grado has its first unit now («Added: instructions in 3.º
+grado»), so that star's button goes on to it, and the descriptions say «…2.º grado y parte de 3.º grado.».
 
 **How the Guarani was checked.** Every Guarani string of the unit (its nights' titles, the three texts with their
 syllables and the alternate tongue twister, the big star's questions, the rhyme bank, and the words of its games and
@@ -647,6 +651,82 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   the cut, with the clips made since, in its dated «voice» list. The song's
   «Maitei, mbyja sa'yju!» has a clip of its own, heard «maitei mbyjása yju» from its MP3: its sa'yju ends in «ju».
 
+## Added: instructions in 3.º grado
+
+Unit 1 of 3.º grado, «Mba'éichapa ojeporu?» (Instrucciones: usar objetos y aparatos), teaches what the planning guide
+gives the grade first, in its week E (p. 64): «Nombre de electrodomésticos. Instrucciones de manipulaciones». The
+Priorización 2021 asks for it twice:
+
+- **Guaraní, item 3 (p. 26), in every grade of the cycle:** «Sigue instrucciones breves para realizar determinadas
+  acciones como manipular objetos y electrodomésticos, ubicarlos en un lugar determinado y trasladarse de un lugar a
+  otro.»
+- **The mother-tongue table, 3.º grado, item 9 (p. 24):** «Interpreta órdenes e instrucciones dadas como reglas de
+  juegos, recetas de cocina, cómo usar electrodomésticos, cómo manipular objetos, cómo realizar acciones y participar en
+  debates.»
+
+It also touches item 7 (p. 27: short texts «escuchados o leídos», among them «diálogos e instrucciones») and prepares
+items 17 and 20 (p. 28: «Redacta…»; «Aplica normas acerca del uso de: … Las mayúsculas…»).
+
+| Night | Cards | What the child does |
+| --- | --- | --- |
+| Typycha ha jetapa · Las cosas de la casa y para qué se usan | typycha · jetapa · havõ · japepo, each with its task: Eitypei óga typychápe · Eikytĩ kuatia jetapápe · Ejepohéi havõme · Ñambojy mandi'o japepópe | hears a task without its thing and finds the thing; builds the words |
+| Emyendy, embogue · Prender y apagar | Emyendy tesape · Embogue tesape · Emyendy ta'ãngambyry · Embogue ta'ãngambyry | does what Mborevi'i says in a house of two rooms at night; says the evening's talk: Pytũma. Emyendymína tesape. — Oĩma, Mborevi'i. — Jaha jake. Emboguemína ta'ãngambyry. — Néi. Tandepyhare porã! |
+| Jajapo mbeju · Un mbejú, paso a paso | Ejepohéi havõme · Emoĩ aramirõ, ñandy ha kesu · Upéi emoĩ juky ha kamby · Embojehe'a nde pópe · Ñambojy mbeju páilape · Jakaru oñondive! | puts the recipe's steps in order; builds three of its sentences word by word, with the capital and the full stop |
+
+**The same three nights on every track.** Recipes are only in the mother-tongue tables: item 9 above and, for a child
+whose mother tongue is Guarani, the Programa of 2.º grado (p. 53: «instrucciones breves como reglas de juego y recetas
+de cocina»). The check of the Priorización (`docs/mec-check.json`) found that they do not fit, as an aim, a child who
+learns Guarani as a second language. It is played on every track all the same, as six short instructions, each heard
+with its picture (item 3), not as a text to read alone. If a teacher finds it too much for the second-language track,
+that night can be given another pair of games there.
+
+**What a tap can and cannot do.** The program asks the child to follow the instruction with the hands. In the house at
+night a tap is the act itself: the lamp lights, the television goes off, and the other room shows whether the child
+understood what to do or only which thing. For the broom, the scissors, the soap and the pot, the app checks the thing,
+not the act: sweeping, cutting and washing are for the class or the family.
+
+**Safety.** A house has scissors and a fire, so the unit has them. What goes on the fire is said as «we» («Ñambojy…»,
+cocinemos), never as an order to a child alone; the recipe begins with washing the hands; its end card says to ask a
+grown-up to cook it for real; and the grown-ups' screen says under the unit «La tijera y el fuego, siempre con una
+persona grande.».
+
+**How the Guarani was checked.** One draft, made from the MEC pages above; one check of its 33 strings by a second
+reader who had not written them, against written corpora (31 right, 2 to fix); and a second check of what was rewritten
+(9 of 10 right, 1 to fix). That is fewer eyes than 2.º grado's units had (two drafts, a merge, three or four checks
+each). The record, with the sentences each string rests on, is `docs/g3-unit1-check.json`; `tests/test-g3-unit1.js`
+holds the app's unit to it, string for string. The checks changed, among others:
+
+- «Pyhare porã!» at bedtime into «Tandepyhare porã!»: the first copies the Spanish greeting;
+- the bare orders of the evening's talk into requests, «Emyendymína…», «Emboguemína…»;
+- the recipe, which had no washing, no fat and no salt;
+- the building games' titles, in every grade: «Emopu'ã ñe'ẽ» into «Ejapo ñe'ẽ», and «Ejapo ñe'ẽjoaju» for the sentence.
+  «Mopu'ã» is for raising a house or a hand, and with «ñe'ẽ» it says to lift up the language. The MEC's own Guarani
+  textbooks, which may have the school's words for it, could not be read (their site was out of reach).
+
+Found in published sources: «Emyendy» as «Prender» and «Embogue» as «Apagar» (Jojajovai); «opu'ã omyendy tesape
+kotypegua» (Common Voice); «aitypeíta ñehundi typychápe» (the Guarani Bible); «Kytĩ jetapápe» and «ñambojy ñandy akúpe
+peteĩ páila térã japepópe» (web pages, in MADLAD-400); the mbeju of Guarani Wikipedia, starch first and then «ñandy ha
+kesu»; «jakaru oñondive» (Tatoeba).
+
+**Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its clips yet. First:
+
+- The whole unit read aloud once, as a child of the grade would hear it: is anything here not said at home or at school?
+- «Ñambojy» as «cocinemos», and a child told «Ñambojy mandi'o»: recipes more often say «mbopupu» (hervir).
+- «Eitypei óga»: bare «óga» is the thing swept; «nde róga», the child's own house, is said more often.
+- «ta'ãngambyry» is the school word (also written «ta'angambyry»); at home people say «tele». Should a child hear both?
+- «japepópe» stands beside three tasks whose -pe is «con» (typychápe, jetapápe, havõme) while its own is «en». It is
+  kept, with its Spanish «en la olla»; it could move to the recipe's night.
+- «Emboguemína» has no use found in print, though its build is regular (Emyendymína and many others are found).
+- «Mborevi'i he'i» is «Simón dice»; no Guarani name of that game was found.
+- The mbeju: every family makes it its own way. Are these the steps, in this order, that a child would know?
+- The voice: 27 clips, each heard right by the recognizer from its MP3, none by a person. havõ (jabón) has none: alone,
+  the voice says its last vowel oral («havo»), and a cut from a phrase takes the next letter with it. It is shown
+  written, without a speaker, until a person records it; «Ejepohéi havõme», the whole sentence, has its clip.
+
+**Not in the unit:** the other appliances (the fan, the refrigerator, the washing machine), a text of instructions to
+read alone, the rules of a game (item 9 of the mother-tongue table), and directions to go somewhere (2.º grado's
+«Moõpa?» has the first ones).
+
 ## Added: the grade in 1.º grado
 
 1.º grado's personal data now has the grade (Priorización item 5, p. 26: «Comprende el significado de preguntas acerca
@@ -700,8 +780,8 @@ sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» 
 
 ## The 3.º grado outline
 
-3.º grado's units are not written yet; their titles now follow its planning guide, and were checked like the lessons
-(`docs/strings6-check.json`):
+3.º grado's first unit is written (see «Added: instructions in 3.º grado»); the other five are not yet. Their titles
+follow its planning guide, and were checked like the lessons (`docs/strings6-check.json`):
 
 | Unit | Title | Source |
 | --- | --- | --- |
@@ -721,8 +801,9 @@ Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿C�
 - **Asking for things, 3.º grado.** 1.º and 2.º grado now have their own units (see «Added»). Still missing: 3.º
   grado, planning guide week 16 (p. 68): «Comunica sus deseos y necesidades en situaciones sociales cotidianas».
 - **Following short instructions** (item 3, p. 26): «manipular objetos y electrodomésticos, ubicarlos en un lugar
-  determinado y trasladarse de un lugar a otro». 2.º grado now places things and goes to a place (see «Added»); the
-  appliances are planned for 3.º grado; not in 1.º grado.
+  determinado y trasladarse de un lugar a otro». 2.º grado places things and goes to a place, and 3.º grado uses the
+  things of the house, turns its light and its television on and off and follows a recipe (see «Added»); not in 1.º
+  grado.
 - **Short texts heard in 1.º grado** (item 7, p. 27): rhymes, tongue twisters, poems, songs, stories. 1.º grado has one
   sky story. Preescolar has a night to sing («Japurahéi»), and 2.º grado's unit 6 a poem with rhymes, a tongue twister
   and a song (see «Added»); 1.º grado has none of these yet.
@@ -740,7 +821,8 @@ Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿C�
     personajes del texto y su actitud emocional.»), but for 2.º grado's questions on a line (above).
 - **Dialogues, agreeing and disagreeing, and what one does in the day** (items 13–15, p. 27). The sky unit teaches the
   words for morning, afternoon and night, but not the day's activities.
-- **Writing short texts:** cards, riddles, dialogues (item 17, p. 28). The L1 and BI tracks build words, not texts.
+- **Writing short texts:** cards, riddles, dialogues (item 17, p. 28). The app builds words from their syllables and, in
+  3.º grado's first unit, three sentences from their words; no child writes a text of their own in it.
 - **2.º grado:**
   - introducing classmates and family (item 12): unit 6's song greets, but nobody is introduced
   - capital letters (item 20, p. 28; planning guide week 20, p. 63): the tilde and the nasal mark of the same item are

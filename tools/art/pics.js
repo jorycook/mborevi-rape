@@ -780,6 +780,18 @@ function raised() {
     line: 'M65 56q-3-4 0-8q3-4 0-8M75 54q-3-4 0-8q3-4 0-8M84 57q-3-4 0-8', white: E(67, 69, 4, 2.4),
   });
 }
+/* The same hand for 1.º grado's «Ikatúpa…?» (unit 6): asked beside the door, the chair, the eye, the ball or the
+   pencil, so that asking leave to come in does not look like «okẽ», the door by itself. */
+{
+  const r = raised();
+  const arm = geom({ f: [{ fill: '#FFD34E', d: r.sleeve }, { fill: '#F2C08F', d: r.hand }] });
+  const ask = (key, of, s, tx, ty) => compose(key, [[arm, null], [geom(PICS[of]), { s, tx, ty }]]);
+  ask('ikatu-ike', 'okẽ', 0.78, 36, 22.5);
+  ask('ikatu-guapy', 'apyka', 0.64, 40, 37);
+  ask('ikatu-hecha', 'resa', 0.6, 42.5, 38);
+  ask('ikatu-nembosarai', 'pelota', 0.66, 41.5, 41.5);
+  ask('ikatu-haiha', 'haiha', 0.62, 46, 39.5);
+}
 
 /* ---------- «¿Cómo te llamás?» (Preescolar, unit 1, night 2) ----------
    a question: a speech bubble holding a name tag with no name on it yet, only a question mark; apart from réra (the
@@ -790,6 +802,19 @@ function raised() {
     line: 'M44 46c0-6 12-6 12 0c0 5-6 4-6 9', ink: C(50, 59.5, 2.3),
   });
   PICS['nde-réra'].lineW = 3.6;
+}
+
+/* ---------- «Tengo … años» (the child's own line, 1.º grado) ----------
+   a birthday cake whose candle is a question mark: it asks for the child's own age and shows no number (n6, the six
+   stars, would tell a child of seven to say «six») */
+{
+  const plate = E(50, 89, 43, 7), cake = 'M17 62L83 62L83 80C83 87 68 90 50 90C32 90 17 87 17 80Z';
+  const icing = 'M17 58C17 50 24 48 32 48L68 48C76 48 83 50 83 58L83 68C80 74 73 74 71 68C68 74 59 75 56 69C53 76 43 76 41 69C38 75 29 74 27 68C25 73 19 72 17 68Z';
+  const candle = 'M37 28C36 15 64 14 64 28C64 37 55 36 55 43L45 43C45 32 54 34 54 28C54 24 47 24 47 28Z' + RR(45, 45, 10, 7, 2);
+  const flame = 'M50.5 2C55 7 57 10 55 13.5C53 16.5 47.5 16.5 46 13.5C44.5 10 47 7 50.5 2Z';
+  pic('ary', [['#FFFFFF', plate], ['#E5A15A', cake], ['#FF8FAB', icing], ['#8EC5FF', candle], ['#FFD34E', flame]], {
+    white: E(28, 55, 4, 2.2), line: 'M27 81v.1M41 84v.1M59 84v.1M73 81v.1',
+  });
 }
 
 /* ---------- moving and placing («Moõpa?», 2.º grado, unit 5) ---------- */
@@ -961,10 +986,10 @@ const AJAKA_DOWN = {
 /* ---------- scenes: a thing put somewhere («Moõpa?», 2.º grado, unit 5) ----------
    A scene shows a thing (obj) placed by a relation to another (ref): on, under, in, beside, near, far, as one picture
    of the two, keyed obj@rel@ref («aranduka@on@apyka», the book on the chair). The relations each ref allows are those
-   that read clearly with it (the Guarani team's checks): on, under and beside the chair; in, on and beside the basket
-   (on the basket turned upside down, so that the thing sits plainly on top and never on the rim, where it would read
-   as in); beside, on and under the bed, the thing small and wholly under its frame, between its legs (made longer for
-   that); and near and far from Mborevi'i, who stands for the one who speaks (far: small and away at the top right).
+   that read clearly with it (the check of the unit's Guarani): on, under and beside the chair; in, on and beside the
+   basket (on the basket turned upside down, so that the thing sits plainly on top and never on the rim, where it would
+   read as in); beside, on and under the bed, the thing small and wholly under its frame, between its legs (made longer
+   for that); and near and far from Mborevi'i, who stands for the one who speaks (far: small and away at the top right).
    Every relation its ref allows is drawn for every scene a lesson uses, since the place game (Pick) shows them side by
    side. */
 const SCENE_RELS = { apyka: ['on', 'under', 'beside'], ajaka: ['in', 'on', 'beside'], tupa: ['beside', 'on', 'under'], mborevi: ['near', 'far'] };
@@ -1014,6 +1039,111 @@ const LAYOUT = {
     far(o) { const r = REF.mborevi; return [[r, at(r, 0.6, 30, 90)], [o, atTop(o, fitIn(o, 30, 30), 81, 4)]]; },
   },
 };
+/* ---------- using the things of the house («Mba'éichapa ojeporu?», 3.º grado, unit 1) ----------
+   Night 1: the four things a task needs. */
+{
+  // typycha: a straw broom, leaning
+  const t = (d) => turn(d, 50, 50, 24);
+  const straw = 'M39 54L61 54C62 65 67 76 75 86C59 91 41 91 25 86C33 76 38 65 39 54Z';
+  pic('typycha', [['#B9773F', t('M46.5 5C46.5 1 53.5 1 53.5 5L53.5 52L46.5 52Z')], ['#F2CF6B', t(straw)], ['#E8463F', t('M38 48L62 48L63 58L37 58Z')]],
+    { line: t('M43 64L38 83') + t('M50 64L50 85') + t('M57 64L62 83') });
+}
+{
+  // jetapa: open scissors, the blades up, a screw where they cross
+  const pv = [50, 54];
+  const half = (s) => turn(`M${50 - 6 * s} 58L${50 - 6 * s} 20C${50 - 5 * s} 10 ${50 + 1 * s} 6 ${50 + 4 * s} 4L${50 + 5 * s} 58L${50 + 9 * s} 72L${50 + 1 * s} 72Z`, pv[0], pv[1], -17 * s);
+  const rings = C(29, 81, 14) + C(29, 81, 7.5) + C(71, 81, 14) + C(71, 81, 7.5);
+  pic('jetapa', [['#FF5C8A', rings], ['#C9CDE0', half(-1)], ['#E4E7F4', half(1)]], { ink: C(50, 53, 3) });
+}
+{
+  // havõ: a bar of soap in its suds, three bubbles
+  const bar = 'M16 56C16 46 24 42 34 42L68 42C78 42 86 46 86 56L86 64C86 74 78 78 68 78L34 78C24 78 16 74 16 64Z';
+  const top = 'M16 54C16 45 24 41 34 41L68 41C78 41 86 45 86 54C86 63 78 67 68 67L34 67C24 67 16 63 16 54Z';
+  const suds = 'M12 84C6 76 16 68 23 73C28 65 40 67 42 75C50 69 60 72 61 79C68 74 80 76 79 85C78 92 70 93 64 92L22 92C16 92 13 89 12 84Z';
+  const bubbles = C(72, 22, 11) + C(50, 28, 6.5) + C(90, 34, 5);
+  pic('havõ', [['#F58CB0', bar], ['#FFC2D6', top], ['#D6EEFF', bubbles], ['#FFFFFF', suds]],
+    { white: E(68, 18, 3.4, 2.4) + E(48, 26, 2, 1.4) + E(34, 49, 9, 3), line: 'M40 55q11 5 22 0' });
+}
+{
+  // japepo: a cooking pot with two handles, steam over it
+  const body = 'M18 44L82 44L80 72C79 84 68 90 50 90C32 90 21 84 20 72Z';
+  const ears = 'M20 52C8 50 4 56 6 62C8 68 14 69 21 68L21 62C16 63 12 62 12 59C12 57 15 57 20 58ZM80 52C92 50 96 56 94 62C92 68 86 69 79 68L79 62C84 63 88 62 88 59C88 57 85 57 80 58Z';
+  pic('japepo', [['#5C6480', ears], ['#7C87A8', body], ['#A9B2CC', RR(13, 36, 74, 11, 5.5)]],
+    { white: 'M29 54C28 64 29 72 33 79C29 76 26 70 26 60C26 57 27 54 29 54Z', line: 'M36 28q-5-6 0-11q5-5 0-11M50 28q-5-6 0-11q5-5 0-11M64 28q-5-6 0-11q5-5 0-11' });
+}
+/* Night 2: the lamp and the television, lit and dark: the same drawing on a bright and on a night ground, so that the
+   pair differs in one thing only, which is what «emyendy» and «embogue» say. */
+{
+  const shade = 'M34 34L66 34L80 58L20 58Z', cord = 'M47.5 8L52.5 8L52.5 34L47.5 34Z', bulb = 'M38 58L62 58C62 68 57 74 50 74C43 74 38 68 38 58Z';
+  const room = RR(6, 6, 88, 88, 14);
+  pic('tesape-on', [['#FFE27A', room], ['#7A5230', cord], ['#FFFFFF', bulb], ['#E8463F', shade]],
+    { white: 'M38 38L46 38L38 53L30 53Z', line: 'M50 80v7M34 76l-5 6M66 76l5 6M22 67l-7 3M78 67l7 3' });
+  pic('tesape-off', [['#2E2272', room], ['#8E86B8', cord], ['#6A6390', bulb], ['#A9455A', shade]], { white: '' });
+}
+{
+  const room = RR(6, 6, 88, 88, 14);
+  const set = RR(16, 32, 68, 48, 8), glass = RR(22, 38, 46, 36, 6), legs = 'M28 80L36 80L32 88L26 88ZM64 80L72 80L74 88L68 88Z';
+  const ears = 'M48 32L34 16L37 13L51 29L64 12L67.5 15L54 32Z';
+  const knobs = C(76, 46, 2.6) + C(76, 56, 2.6);
+  const f = face(45, 54, 0.85);
+  pic("ta'ãngambyry-on", [['#FFE27A', room], ['#8A5A3C', legs + ears], ['#C97B4A', set], ['#8FE3FF', glass]],
+    { ...f, ink: f.ink + knobs, line: f.line });
+  pic("ta'ãngambyry-off", [['#2E2272', room], ['#6B5A6E', legs + ears], ['#8D6470', set], ['#3B3558', glass]],
+    { ink: knobs, white: 'M27 58L38 43L43 43L30 61Z' });
+}
+/* Night 3: a mbejú made in six steps: the hands washed, then the same bowl, seen a little from above, from step to
+   step, the pan and the table. */
+{
+  // step 1: two hands washed under the tap, in suds
+  const left = turn(hand(35, 62, 0.86), 35, 62, 24), right = turn(hand(65, 62, 0.86), 65, 62, -24);
+  const tap = 'M34 4L58 4C66 4 68 8 68 14L68 20L56 20L56 15L34 15Z', water = 'M57.5 20L66.5 20L68 58L56 58Z';
+  const suds = 'M20 88C14 80 24 71 32 76C36 67 48 68 51 76C57 67 69 69 70 77C79 72 87 81 80 89C78 94 70 95 64 94L34 94C28 95 22 93 20 88Z';
+  const bubbles = C(18, 38, 6.5) + C(84, 36, 8) + C(26, 24, 4.4);
+  pic('jepohei', [['#A9B2CC', tap], ['#8FD3FF', water], ['#E8AE84', left], ['#F2C08F', right], ['#D6EEFF', bubbles], ['#FFFFFF', suds]],
+    { white: E(81.5, 33, 2.6, 1.8) + E(16, 36, 2, 1.4) + E(40, 9, 5, 1.6), line: 'M29 85q4-5 9-1M59 82q5-5 9 1' });
+}
+{
+  const bowl = 'M14 58C24 70 76 70 86 58C86 80 72 93 50 93C28 93 14 80 14 58Z';
+  const mouth = E(50, 58, 36, 11), shine = E(25, 74, 3.6, 6);
+  // step 2: starch heaped in the bowl, a piece of cheese and a spoon of fat falling in
+  const heap = 'M20 60C24 46 36 38 50 38C64 38 76 46 80 60C66 68 34 68 20 60Z';
+  const cheese = turn('M13 11L41 11L41 27L13 27Z', 27, 19, -14);
+  const spoon = 'M60 22C58 16 64 10 71 11C76 12 78 15 78.5 17L95 10L97 15L79.5 23C76 31 63 31 60 22Z';
+  const fat = 'M61 18C60 9 68 3 74 7C80 8 80 15 78 19C74 23 64 23 61 18Z';
+  pic('mbeju-1', [['#4AA8E0', mouth], ['#FFFFFF', heap], ['#6EC6FF', bowl], ['#FFD84D', cheese], ['#A9B2CC', spoon], ['#FFF3DC', fat]],
+    { ink: C(21, 20.5, 1.7) + C(29, 15.5, 1.7) + C(33, 21.5, 1.7), white: shine, line: 'M27 31v4M70 32v4' });
+  // step 3: salt shaken in, and milk poured from its glass (kamby's)
+  const glass = (d) => turn(d, 50, 50, 118).replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => n(70 + (x - 50) * 0.56) + ' ' + n(23 + (y - 50) * 0.56));
+  const stream = 'M51 28C46 31 44 37 44 45L44 58C46 61 52 61 54 58L54 45C54 40 55 37 59 35Z';
+  const shaker = (d) => turn(d, 18, 20, 148);
+  pic('mbeju-2', [['#4AA8E0', mouth], ['#FFF0C2', E(50, 60, 32, 8.6)], ['#6EC6FF', bowl], ['#FFFFFF', stream],
+    ['#D6EBFF', glass('M26 14L74 14L67 90L33 90Z') + shaker('M10 16L26 16L28 36L8 36Z')], ['#FFFFFF', glass('M50 26L72.5 30L67 90L33 90L30.5 62Z') + shaker('M10 16C10 4 26 4 26 16Z')]],
+    { white: shine, ink: C(27, 41, 1.3) + C(32, 45, 1.3) + C(27, 49, 1.3) + C(34, 38, 1.3), line: shaker('M15 11L15 12M21 11L21 12M18 9L18 10') });
+  // step 4: a hand mixing it
+  const hd = turn(hand(50, 34, 0.84), 50, 34, 184);
+  pic('mbeju-3', [['#4AA8E0', mouth], ['#FFF0C2', E(50, 60, 32, 8.6)], ['#6EC6FF', bowl], ['#E8AE84', hd], ['#FFD34E', 'M33 5L68 5L68 18L33 18Z']],
+    { white: shine, line: 'M24 60q3 5 10 6M76 60q-3 5 -10 6' });
+}
+{
+  // step 5: the mbejú in the pan, on the fire
+  const flames = 'M18 94C12 84 20 78 22 70C28 74 30 78 30 82C34 78 36 72 36 66C44 72 46 78 46 82C50 78 52 72 52 66C60 72 62 78 62 82C66 78 68 74 68 70C76 78 78 86 72 94Z';
+  const inner = 'M28 94C26 88 30 86 32 82C36 86 38 88 40 90C42 87 43 84 45 81C50 86 52 88 53 90C55 87 57 85 59 82C63 86 64 90 62 94Z';
+  const pan = 'M8 46A37 13 0 0 1 82 46C82 58 74 68 62 68L28 68C16 68 8 58 8 46Z';
+  pic('mbeju-4', [['#FF9A3D', flames], ['#FFD34E', inner], ['#4A4F68', pan + 'M80 42L97 37L99 44L81 50Z'], ['#6B7290', E(45, 46, 37, 12)], ['#F7DFB0', E(45, 45, 28, 8)]],
+    { ink: C(34, 44, 1.4) + C(47, 41, 1.4) + C(56, 46, 1.4) + C(42, 48, 1.4), line: 'M32 28q-4-5 0-9q4-4 0-9M46 26q-4-5 0-9q4-4 0-9M60 28q-4-5 0-9q4-4 0-9' });
+}
+{
+  // step 6: eating together: two children and the mbejú on its plate between them
+  const kid = (x, skin, hair, shirt, long) => ({
+    body: [shirt, `M${x - 21} 94C${x - 21} 70 ${x - 13} 58 ${x} 58C${x + 13} 58 ${x + 21} 70 ${x + 21} 94Z`],
+    head: [skin, C(x, 42, 17)],
+  });
+  const a = kid(27, '#E0A47A', 0, '#FFD34E'), b = kid(73, '#E0A47A', 0, '#7CC46A');
+  const hair = 'M11 41C9 27 18 21 27 23C34 19 44 26 43 41C39 33 33 30 27 33C22 30 14 33 11 41ZM57 44C54 28 62 21 73 22C84 21 92 28 89 44C91 50 91 56 88 60C85 56 86 46 84 38C78 32 68 32 62 38C60 46 61 56 58 60C55 56 55 50 57 44Z';
+  const f1 = face(27, 43, 0.66), f2 = face(73, 43, 0.66);
+  pic('jakaru', [[a.body[0], a.body[1]], [b.body[0], b.body[1]], ['#E0A47A', a.head[1] + b.head[1]], ['#3B2A4A', hair], ['#FFFFFF', E(50, 84, 30, 10)], ['#F7DFB0', E(50, 81, 22, 7)]],
+    { ink: f1.ink + f2.ink + C(42, 80, 1.3) + C(52, 78, 1.3) + C(58, 82, 1.3), white: f1.white + f2.white, pink: f1.pink + f2.pink + E(31, 49.4, 2.6, 1.8) + E(69, 49.4, 2.6, 1.8), line: f1.line + f2.line });
+}
 /* the scenes the lessons use (project/tp-grades.js: a card's scene { obj, rel, ref }), each with every relation its
    ref allows */
 function lessonScenes() {

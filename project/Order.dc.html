@@ -7,6 +7,7 @@
 <script src="./tp-sound.js"></script>
 <script src="./tp-course.js"></script>
 <script src="./tp-grades.js"></script>
+<script src="./tp-pics.js"></script>
 <script src="./tp-sky.js"></script>
 </head>
 <body>
@@ -80,6 +81,23 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <button type="button" onClick="{{ c.pick }}" aria-label="{{ c.aria }}" aria-disabled="{{ c.off }}" style="position: relative; display: block; width: 100%; height: 100%; box-sizing: border-box; padding: 0; border-radius: 20px; border: 4px solid {{ c.rim }}; background: #140D45; box-shadow: 0 0 0 3px #3B2418, 0 6px 0 3px #3B2418; animation: {{ c.anim }}">
 <sc-if value="{{ c.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -12px; border-radius: 30px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
 <div style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 16px; overflow: hidden">
+<sc-if value="{{ c.step }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 352px; height: 294px; transform: scale({{ card.k }}); transform-origin: 0 0; background: #FFF7EC; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="264" height="264" aria-hidden="true">
+<path d="{{ c.pic.f0.d }}" fill="{{ c.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ c.pic.rule }}"/>
+<path d="{{ c.pic.f1.d }}" fill="{{ c.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ c.pic.f2.d }}" fill="{{ c.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ c.pic.f3.d }}" fill="{{ c.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ c.pic.f4.d }}" fill="{{ c.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ c.pic.f5.d }}" fill="{{ c.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ c.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ c.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ c.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ c.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ c.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+</sc-if>
+<sc-if value="{{ c.scene }}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; left: 0; top: 0; width: 352px; height: 294px; transform: scale({{ card.k }}); transform-origin: 0 0">
 <svg viewBox="0 0 352 294" width="352" height="294" aria-hidden="true" style="position: absolute; left: 0; top: 0">
 <rect width="352" height="294" fill="url(#tp-order-sky)"/>
@@ -121,6 +139,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <dc-import name="Mborevi" pose="{{ c.tap.pose }}" size="{{ c.tap.size }}" flip="{{ c.tap.flip }}" talk="{{ c.tap.talk }}" hint-size="120px,97px"></dc-import>
 </div>
 </div>
+</sc-if>
 </div>
 </button>
 </div>
@@ -201,7 +220,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    Back, go back to tonight's games, keeping the star once the game is over. The cards' scenes are the same art as
    Story's (Story.dc.html: its SCENES and the scene's SVG), drawn here smaller: change both together
    (tests/test-boards.js checks that they match). With reduced motion the cards are put in their slots at once.
-   On its own (silent, the same game every time): Preescolar, unit 6, night 3, the story heard. */
+   A recipe's steps («Mba'épa jajapo raẽ?», 3.º grado unit 1; the MEC's «recetas de cocina») are put in order the same
+   way: a mode of this game (app.game 'steps') on a night whose cards are steps (tpCourse.stepsOf). Its cards are the
+   night's pictures on a light ground, each with its speaker (the card's own clip), and the round tells the recipe again
+   step by step; three steps in the first round, always with the first and the last, then four, so that each of the six
+   is in one round or the other. Its end card says to cook it for real with a grown-up.
+   On its own (silent, the same game every time): Preescolar, unit 6, night 3, the story heard; or the step a test or a
+   screenshot asks for (tpCourse.sampleOf), such as the recipe. */
 const SCENES = {
 forest: { moon: 0, mw: 0, forest: 1, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 118, top: 168, pose: 'stand', size: 120 } },
 night: { moon: 1, mw: 0, forest: 1, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 40, top: 170, pose: 'walk', size: 120 } },
@@ -262,15 +287,22 @@ this.timers.push(setTimeout(() => C.shown(this, () => {
 if (this.asked || this.state.finished) return;
 this.asked = true;
 const S = window.tpSound;
-if (!C.say(C.VOICE.first)) return;
-const ms = S && S.ms ? S.ms('u:' + C.fold(C.VOICE.first)) : 0;
+const line = this.steps() ? C.VOICE.steps : C.VOICE.first;
+if (!C.say(line)) return;
+const ms = S && S.ms ? S.ms('u:' + C.fold(line)) : 0;
 this.setState({ intro: true });
 this.timers.push(setTimeout(() => this.setState({ intro: false }), Math.max(900, ms + 300)));
 }), 450));
 }
+/* the recipe's steps, rather than the story's pages (an older engine, which a phone's copy of the site can run beside
+   this board, has none: the story then, as this board always played) */
+steps() { const app = this.view(); return app.game === 'steps' && !!window.tpCourse.stepsOf; }
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
 if (!this.sample) {
 const id = 'preu06n3';
 const st = C.sample('pre', 'L2', Math.max(0, C.sessions('pre').findIndex((x) => x.id === id)));
@@ -283,14 +315,17 @@ return this.sample;
 plan() {
 const C = window.tpCourse;
 const s = this.view().step;
+const recipe = this.steps();
 const storyId = (s && s.data && s.data.story) || 'rape';
-const id = (s ? s.id : '') + '|' + storyId + '|' + (this.salt || '');
+const id = (s ? s.id : '') + '|' + (recipe ? 'steps' : storyId) + '|' + (this.salt || '');
 if (this.made && this.made.id === id) return this.made;
 const story = (window.__tpStories || {})[storyId] || { pages: [] };
-const pages = story.pages || [];
+/* each page with its clip's key: a story's page by its number, a step by what its card says */
+const pages = recipe ? C.stepsOf(s).map((w) => ({ gn: w.gn, es: w.es, pic: w.pic, key: 'w:' + C.fold(w.gn) }))
+: (story.pages || []).map((p, i) => Object.assign({ key: 's:' + storyId + ':' + (i + 1) }, p));
 const n = pages.length;
 const seed = (s ? s.id : '') + 'order' + (this.salt || '');
-const alike = (a, b) => ALIKE.some((g) => g.indexOf(pages[a].scene) >= 0 && g.indexOf(pages[b].scene) >= 0);
+const alike = (a, b) => !recipe && ALIKE.some((g) => g.indexOf(pages[a].scene) >= 0 && g.indexOf(pages[b].scene) >= 0);
 /* page i would make three pages in a row with those chosen: the round would bunch up in one part of the story */
 const bunched = (out, i) => [[i - 2, i - 1], [i - 1, i + 1], [i + 1, i + 2]].some((q) => out.indexOf(q[0]) >= 0 && out.indexOf(q[1]) >= 0);
 /* k pages, no two alike and never three in a row: those given first, then in the seed's order, the pages of `later`
@@ -307,7 +342,9 @@ take((i) => !out.some((o) => alike(o, i)));
 take(() => true);
 return out.sort((a, b) => a - b);
 };
-const one = n >= 2 ? choose(Math.min(3, n), [0, n - 1], [], 'one') : [];
+/* (of a recipe's middle steps the first round takes one of the inner two, never its second or its last but one: the
+   second round then has room for every step the first did not show, and no three in a row) */
+const one = n >= 2 ? choose(Math.min(3, n), [0, n - 1], recipe ? [1, n - 2] : [], 'one') : [];
 const two = n >= 2 ? choose(Math.min(4, n), [], one, 'two') : [];
 const rounds = [one, two].filter((x) => x.length >= 2);
 /* the cards of a round in a new order, never already the story's */
@@ -324,7 +361,7 @@ const at = (SCENES[pg.scene] || SCENES.forest).tap.left;
 const was = i ? (SCENES[pages[i - 1].scene] || SCENES.forest).tap.left : at;
 flips.push(at < was ? true : at > was ? false : i ? flips[i - 1] : false);
 });
-this.made = { id, storyId, pages, rounds, decks, flips };
+this.made = { id, storyId, recipe, pages, rounds, decks, flips };
 return this.made;
 }
 renderVals() {
@@ -334,8 +371,9 @@ const act = this.props.act;
 const app = this.view();
 const s = app.step;
 const st = this.state;
-const G = C.GAMES.order;
 const P = this.plan();
+const mode = P.recipe ? 'steps' : 'order';
+const G = C.GAMES[mode];
 const pages = P.pages;
 const R = P.rounds.length;
 const r = Math.min(st.r, Math.max(0, R - 1));
@@ -343,9 +381,9 @@ const list = P.rounds[r] || [];
 const deck = P.decks[r] || [];
 const n = deck.length;
 const finished = st.finished || R === 0;
-const again = !!(s && ((app.done || {})[s.id] || {}).order);
+const again = !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
-const keyOf = (p) => 's:' + P.storyId + ':' + (p + 1);
+const keyOf = (p) => pages[p].key;
 /* a page can be heard: it has a clip (here, or its voice file still on its way) and the voice is on */
 const hearable = (p) => app.voice !== false && C.voicedKey(keyOf(p));
 /* the scenes' stars, the Milky Way's dust and the shining leaves: the same on every card, made once */
@@ -406,6 +444,8 @@ x: px(at.x), y: px(at.y),
 fly: isIn ? 'translate(' + px(slotX(j) - at.x) + ', ' + px(-at.y) + ') scale(' + Math.round(f * 10000) / 10000 + ')' : 'none',
 flyT: isIn ? 'transform 480ms cubic-bezier(.2,.8,.2,1)' : 'none',
 z: isIn ? 3 : 1,
+/* the story's scene, or the step's picture */
+scene: !P.recipe, step: P.recipe, pic: page.pic || C.pic(''),
 sc,
 tap: { left: sc.tap.left + 'px', top: sc.tap.top + 'px', pose: sc.tap.pose === 'walk' ? 'stand' : sc.tap.pose, size: String(sc.tap.size), flip: P.flips[p] ? 'true' : 'false', talk: wave ? 'true' : 'false' },
 rim: isIn ? '#B8F0E0' : st.bad === k ? '#FFB98A' : playing ? '#8EC5FF' : hint && isNext ? '#FFD34E' : '#FFF7EC',
@@ -485,17 +525,20 @@ const badges = placed.map((k, j) => ({ x: px(slotX(j) - 8), n: String(j + 1) }))
    «Eha'ã jey» after a miss; «Iporãite!» for a page with no clip; else his question, with the instruction under it */
 const heard = st.said && st.on >= 0 && pages[st.on] && !finished ? pages[st.on] : null;
 const line = heard ? { page: true, said: false, ask: false, gn: C.norm(heard.gn), es: heard.es, ink: '#FFF7EC' }
-: st.done ? { page: false, said: true, ask: false, gn: 'Iporãite!', es: '¡Muy bien! Así va el cuento.', ink: '#B8F0E0' }
+: st.done ? { page: false, said: true, ask: false, gn: 'Iporãite!', es: P.recipe ? '¡Muy bien! Así se hace.' : '¡Muy bien! Así va el cuento.', ink: '#B8F0E0' }
 : st.miss ? { page: false, said: true, ask: true, gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
 : st.yay ? { page: false, said: true, ask: true, gn: 'Iporãite!', es: '¡Muy bien!', ink: '#B8F0E0' }
-: { page: false, said: true, ask: true, gn: C.VOICE.first, es: G.es, ink: '#FFF7EC' };
+: { page: false, said: true, ask: true, gn: P.recipe ? C.VOICE.steps : C.VOICE.first, es: G.es, ink: '#FFF7EC' };
+/* a recipe put in order makes one want to cook it: with a grown-up */
+const doneLine = P.recipe ? 'Pusiste en orden todos los pasos. Para cocinar de verdad, llamá a una persona grande.' : 'Ordenaste el cuento del cielo.';
 /* the dot that has just filled: the round just put together */
 const filledDot = finished ? R - 1 : st.done ? r : r - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last round is put together while its end card is still to come) */
-this.leave = () => { if (finished || (st.done && r + 1 >= R)) act.finish('order'); else act.go('Tonight'); };
+this.leave = () => { if (finished || (st.done && r + 1 >= R)) act.finish(mode); else act.go('Tonight'); };
 return {
-field: C.starfield('order', 390, 40, 760, 46, C.SKY_CLEAR),
+/* no star behind the numbered places: a dot by a number reads as part of it */
+field: C.starfield('order', 390, 40, 760, 46, C.SKY_CLEAR.concat([[16, 110, 374, 204]])),
 titleGn: G.gn, titleEs: G.es,
 dots: P.rounds.map((x, k) => ({ bg: finished || k < r || (k === r && st.done) ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filledDot ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Ronda ' + Math.min(r + 1, R) + ' de ' + R,
@@ -508,13 +551,13 @@ line,
 ask: { gn: "Emohenda umi ta'ãnga", es: 'Ordená los dibujos' },
 pose: finished || st.done ? 'happy' : st.oops ? 'oops' : heard ? 'listen' : st.yay ? 'happy' : 'stand',
 talk: !!st.intro && !finished,
-doneLine: 'Ordenaste el cuento del cielo.',
+doneLine,
 fresh: !again,
-announce: finished && R ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + 'Ordenaste el cuento del cielo.' : '',
+announce: finished && R ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
-done: (e) => { if (act) { e.preventDefault(); act.finish('order'); } }
+done: (e) => { if (act) { e.preventDefault(); act.finish(mode); } }
 };
 }
 }

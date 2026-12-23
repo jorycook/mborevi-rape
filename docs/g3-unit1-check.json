@@ -1,0 +1,1348 @@
+{
+ "about": "How the Guarani of 3.º grado, unit 1 («Mba'éichapa ojeporu?», Instrucciones: usar objetos y aparatos) was written, on 2026-12-22: one draft made from the MEC pages in «mec»; one check of its 33 strings by a second reader, who had not written them and read them against written corpora («verdicts»: each string, what it says read back, and the sentences it rests on; 31 right, 2 to fix); the changes that check led to («changed»); and a second check of the ten strings rewritten or asked about because of it («rechecks»: 9 right, 1 to fix, the older building game's title). «left» is what the checks said that was not done, and why. «evidence» gathers the sentences read, each with its corpus; they are quoted as written there, loose spellings and all. «final» is the unit as it is in project/tp-grades.js, with the titles of its games and the questions of its big star as in project/tp-course.js, string for string (tests/test-g3-unit1.js checks it). «voice» says how each of its clips was made (the take of tools/audio/make_sound.py's schedule, or the phrase it is cut from; the same take is the same sound byte for byte only with the same number of threads) and what the recognizer heard in it; «still_held», the word with no clip. It went through fewer eyes than 2.º grado's units (two drafts, a merge and three or four checks each), and no Guarani speaker has read or listened to it yet: MEC.md says what a teacher should confirm first.",
+ "mec": [
+  {
+   "page": "planning guide, 3.º grado, week E (p. 64)",
+   "says": "Nombre de electrodomésticos. Instrucciones de manipulaciones",
+   "here": "nights 1 and 2"
+  },
+  {
+   "page": "Priorización curricular 2021, Guarani, 1.er ciclo, item 3 (p. 26)",
+   "says": "Sigue instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos, ubicarlos en un lugar determinado y trasladarse de un lugar a otro",
+   "here": "«Mba'épa reikotevẽ?» and «Mborevi'i he'i»"
+  },
+  {
+   "page": "Priorización curricular 2021, Castellano as the mother tongue, 3.º grado, item 9 (p. 24)",
+   "says": "Interpreta órdenes e instrucciones dadas como reglas de juegos, recetas de cocina, cómo usar electrodomésticos, cómo manipular objetos, cómo realizar acciones y participar en debates.",
+   "here": "the whole unit; the recipe of night 3 is only in this table"
+  },
+  {
+   "page": "Priorización curricular 2021, Guarani, 3.º grado, items 7 (p. 27), 17 and 20 (p. 28)",
+   "says": "Comprende la información contenida en textos breves escuchados o leídos: … diálogos e instrucciones …; Redacta …; Aplica normas acerca del uso de: … Las mayúsculas …",
+   "here": "night 3 on every track; «Ejapo ñe'ẽjoaju», the step between building a word and writing a short text"
+  }
+ ],
+ "draft": {
+  "unit": {
+   "grade": "g3",
+   "n": 1,
+   "gn": "Mba'éichapa ojeporu?",
+   "es": "Instrucciones: usar objetos y aparatos"
+  },
+  "strings": [
+   {
+    "id": "n1.title",
+    "gn": "Typycha ha jetapa",
+    "es": "La escoba y la tijera (título de la noche 1)"
+   },
+   {
+    "id": "n1.w1",
+    "gn": "typycha",
+    "es": "escoba",
+    "syl": "ty·py·cha"
+   },
+   {
+    "id": "n1.w2",
+    "gn": "jetapa",
+    "es": "tijera",
+    "syl": "je·ta·pa"
+   },
+   {
+    "id": "n1.w3",
+    "gn": "havõ",
+    "es": "jabón",
+    "syl": "ha·võ"
+   },
+   {
+    "id": "n1.w4",
+    "gn": "japepo",
+    "es": "olla",
+    "syl": "ja·pe·po"
+   },
+   {
+    "id": "n1.u1",
+    "gn": "Eitypei óga",
+    "es": "Barré la casa"
+   },
+   {
+    "id": "n1.u1full",
+    "gn": "Eitypei óga typychápe",
+    "es": "Barré la casa con la escoba"
+   },
+   {
+    "id": "n1.u2",
+    "gn": "Eikytĩ kuatia",
+    "es": "Cortá el papel"
+   },
+   {
+    "id": "n1.u2full",
+    "gn": "Eikytĩ kuatia jetapápe",
+    "es": "Cortá el papel con la tijera"
+   },
+   {
+    "id": "n1.u3",
+    "gn": "Ejepohéi",
+    "es": "Lavate las manos"
+   },
+   {
+    "id": "n1.u3full",
+    "gn": "Ejepohéi havõme",
+    "es": "Lavate las manos con jabón"
+   },
+   {
+    "id": "n1.u4",
+    "gn": "Embojy mandi'o",
+    "es": "Cociná la mandioca"
+   },
+   {
+    "id": "n1.u4full",
+    "gn": "Embojy mandi'o japepópe",
+    "es": "Cociná la mandioca en la olla"
+   },
+   {
+    "id": "n2.title",
+    "gn": "Emyendy, embogue",
+    "es": "Prendé, apagá (título de la noche 2)"
+   },
+   {
+    "id": "n2.w1",
+    "gn": "Emyendy tesape",
+    "es": "Prendé la luz"
+   },
+   {
+    "id": "n2.w2",
+    "gn": "Embogue tesape",
+    "es": "Apagá la luz"
+   },
+   {
+    "id": "n2.w3",
+    "gn": "Emyendy ta'ãngambyry",
+    "es": "Prendé el televisor"
+   },
+   {
+    "id": "n2.w4",
+    "gn": "Embogue ta'ãngambyry",
+    "es": "Apagá el televisor"
+   },
+   {
+    "id": "n2.s1",
+    "gn": "Pytũma. Emyendy tesape.",
+    "es": "Ya está oscuro. Prendé la luz. (dice Mborevi'i)"
+   },
+   {
+    "id": "n2.s2",
+    "gn": "Oĩma, Mborevi'i.",
+    "es": "Ya está, Mborevi'i. (contesta el niño)"
+   },
+   {
+    "id": "n2.s3",
+    "gn": "Jaha jake. Embogue ta'ãngambyry.",
+    "es": "Vamos a dormir. Apagá el televisor. (dice Mborevi'i)"
+   },
+   {
+    "id": "n2.s4",
+    "gn": "Néi. Pyhare porã!",
+    "es": "Bueno. ¡Buenas noches! (contesta el niño)"
+   },
+   {
+    "id": "n3.title",
+    "gn": "Jajapo mbeju",
+    "es": "Hagamos mbejú (título de la noche 3)"
+   },
+   {
+    "id": "n3.w1",
+    "gn": "Emoĩ aramirõ ha kesu",
+    "es": "Poné almidón y queso"
+   },
+   {
+    "id": "n3.w2",
+    "gn": "Upéi emoĩ kamby",
+    "es": "Después poné leche"
+   },
+   {
+    "id": "n3.w3",
+    "gn": "Embojehe'a nde pópe",
+    "es": "Mezclá con la mano"
+   },
+   {
+    "id": "n3.w4",
+    "gn": "Embojy mbeju páilape",
+    "es": "Cociná el mbejú en la sartén (con una persona grande)"
+   },
+   {
+    "id": "n3.w5",
+    "gn": "Jakaru oñondive!",
+    "es": "¡Comamos juntos!"
+   },
+   {
+    "id": "g.tool",
+    "gn": "Mba'épa reikotevẽ?",
+    "es": "¿Qué necesitás? (título del juego: se oye una instrucción y se elige la cosa que hace falta)"
+   },
+   {
+    "id": "g.house",
+    "gn": "Mborevi'i he'i",
+    "es": "Mborevi'i dice (título del juego, como «Simón dice»: el niño hace lo que Mborevi'i dice en una casa dibujada)"
+   },
+   {
+    "id": "g.steps",
+    "gn": "Mba'épa jajapo raẽ?",
+    "es": "¿Qué hacemos primero? (título del juego: poner en orden los pasos de una receta)"
+   },
+   {
+    "id": "g.sentence",
+    "gn": "Emopu'ã ñe'ẽjoaju",
+    "es": "Armá la oración (título del juego: poner las palabras en orden)"
+   },
+   {
+    "id": "c.next",
+    "gn": "Ha upéi?",
+    "es": "¿Y después? (pregunta: qué paso sigue)"
+   }
+  ]
+ },
+ "verdicts": [
+  {
+   "id": "n1.title",
+   "gn": "Typycha ha jetapa",
+   "verdict": "ok",
+   "back": "La escoba y la tijera",
+   "why": "Two everyday nouns joined with «ha», spelled as in the sources.",
+   "evidence": [
+    "wiki: Typycha (karaiñe'ẽme: escoba) ha'e peteĩ tembiporu ojeipurúva otypei hag̃ua",
+    "wiki: Peteĩ jetapa ha'e peteĩ tembiporu ojeipurúva ñeikytĩ hag̃ua heta mba'e."
+   ]
+  },
+  {
+   "id": "n1.w1",
+   "gn": "typycha",
+   "verdict": "ok",
+   "back": "escoba",
+   "why": "Right word, spelling and syllables; the stress is on the last syllable, so no accent.",
+   "evidence": [
+    "wiki: Typycha (karaiñe'ẽme: escoba) ha'e peteĩ tembiporu ojeipurúva otypei hag̃ua",
+    "cv: Heta niko ñamba'apókuri typycha apópe."
+   ]
+  },
+  {
+   "id": "n1.w2",
+   "gn": "jetapa",
+   "verdict": "ok",
+   "back": "tijera",
+   "why": "Right word, spelling and syllables.",
+   "evidence": [
+    "wiki: Peteĩ jetapa ha'e peteĩ tembiporu ojeipurúva ñeikytĩ hag̃ua heta mba'e.",
+    "smol: Eiporúnte peteĩ jetapa ogapypegua térã peteĩ kyse haimbe eikytĩ hag̃ua"
+   ]
+  },
+  {
+   "id": "n1.w3",
+   "gn": "havõ",
+   "verdict": "ok",
+   "back": "jabón",
+   "why": "Right word, spelling and syllables; the nasal vowel is the last one, so the tilde is enough.",
+   "evidence": [
+    "cv: Py'ỹi jajepoheiva'erã havõ ha ýre.",
+    "tato: Ndaipóri havõ."
+   ]
+  },
+  {
+   "id": "n1.w4",
+   "gn": "japepo",
+   "verdict": "ok",
+   "back": "olla",
+   "why": "Right word, spelling and syllables.",
+   "evidence": [
+    "joj:blogs: Peteî japepo guasúpe katu oñembopupu mandi'o. ||| En tanto, en una enorme olla se hierve la mandioca."
+   ]
+  },
+  {
+   "id": "n1.u1",
+   "gn": "Eitypei óga",
+   "verdict": "ok",
+   "back": "Barré la casa",
+   "why": "«typei» takes the place swept as its plain object, and bare «óga» is used with cleaning verbs when the owner does not matter, which fits a drawn house; «nde róga» is also said, but only for the child's own house. The exact phrase has no hit in the corpus, and some speakers say «etypei», so accept that form too.",
+   "evidence": [
+    "madlad: Og̃uahẽvo otopa pe óga nandi, péro ojetypei ha oñemoporãmbaite hague [bare «óga» as the thing swept]",
+    "web: Upe árape ojerure chupe ra'e ohomi haĝua omopotî hendive óga ha ombosako'i tembi'u [bare «óga» with «clean»]",
+    "tw: ehona etypei la nde roga hermana [with owner, scolding]",
+    "gscr: che aikéta aitypeimí ñande koty [a room, with owner]"
+   ]
+  },
+  {
+   "id": "n1.u1full",
+   "gn": "Eitypei óga typychápe",
+   "verdict": "ok",
+   "back": "Barré la casa con la escoba",
+   "why": "-pe on the tool is the real pattern with this very verb («typycha reheve» has no hit), and the accent is right. For «óga» see n1.u1.",
+   "evidence": [
+    "bible: aitypeíta ñehundi typychápe",
+    "cv: Peteĩ ka'aru omuña chupe typychápe."
+   ]
+  },
+  {
+   "id": "n1.u2",
+   "gn": "Eikytĩ kuatia",
+   "verdict": "ok",
+   "back": "Cortá el papel",
+   "why": "Right verb form, and «kuatia» is paper as a material. The pair itself turns up in only one text.",
+   "evidence": [
+    "joj:libro_gn: Eikytĩ ||| Cortar",
+    "anlp24: Yvyra, oñekytĩ rire, ojepuru ojejapo hag̃ua kuatia",
+    "opus: ñeikytí kuatia jetapápe [loose spelling in the source]"
+   ]
+  },
+  {
+   "id": "n1.u2full",
+   "gn": "Eikytĩ kuatia jetapápe",
+   "verdict": "ok",
+   "back": "Cortá el papel con la tijera",
+   "why": "Attested with the same words in the same order; «jetapa reheve» has no hit.",
+   "evidence": [
+    "opus: ñeikytí kuatia jetapápe [loose spelling in the source]",
+    "madlad: tijeretear. intr. Kytĩ jetapápe. [dictionary entry]"
+   ]
+  },
+  {
+   "id": "n1.u3",
+   "gn": "Ejepohéi",
+   "verdict": "ok",
+   "back": "Lavate las manos",
+   "why": "The normal order, used on its own; it already contains «po» (hand).",
+   "evidence": [
+    "tato: Ejepohéi!",
+    "gscr: Ejepohéi eike mboyve fila-pe."
+   ]
+  },
+  {
+   "id": "n1.u3full",
+   "gn": "Ejepohéi havõme",
+   "verdict": "ok",
+   "back": "Lavate las manos con jabón",
+   "why": "-me is right after a nasal, and this is the wording of the hand-washing campaign. «havõ reheve» is also correct, so accept it as an answer.",
+   "evidence": [
+    "web: Ejepohéi py'ỹiete y ha havõme.",
+    "pdf: Tajohéi jepe ra'e che po havõme",
+    "madlad: Kuña ojepohéi havõ reheve. [the alternative]"
+   ]
+  },
+  {
+   "id": "n1.u4",
+   "gn": "Embojy mandi'o",
+   "verdict": "ok",
+   "back": "Cociná la mandioca",
+   "why": "A mother calling her girls uses this same verb with mandi'o. Recipes more often say «mbopupu» (hervir), so «Embopupu mandi'o» is there if you want the exact action.",
+   "evidence": [
+    "anlp24: pya'éke mitãkuña tapehóke peheka... ko'ẽtĩ jave mandi'o ñambojy hag̃ua",
+    "joj:blogs: Peteî japepo guasúpe katu oñembopupu mandi'o. [the alternative]"
+   ]
+  },
+  {
+   "id": "n1.u4full",
+   "gn": "Embojy mandi'o japepópe",
+   "verdict": "ok",
+   "back": "Cociná la mandioca en la olla",
+   "why": "Correct, but here -pe means «en» (a place), not «con» as in the other three; do not present the pot as a tool.",
+   "evidence": [
+    "madlad: ñambojy ñandy akúpe peteĩ páila térã japepópe.",
+    "wiki: oñembojy japepópe opa peve ichugui ikyrakue"
+   ]
+  },
+  {
+   "id": "n2.title",
+   "gn": "Emyendy, embogue",
+   "verdict": "ok",
+   "back": "Prendé, apagá",
+   "why": "The standard pair for on and off.",
+   "evidence": [
+    "joj:libro_gn: Emyendy ||| Prender",
+    "joj:libro_gn: Embogue ||| Apagar",
+    "hplt: emyendy; embogue enciende (prende); apaga"
+   ]
+  },
+  {
+   "id": "n2.w1",
+   "gn": "Emyendy tesape",
+   "verdict": "ok",
+   "back": "Prendé la luz",
+   "why": "«tesape» is what gets switched on in real sentences. «tataindy» is a candle or an oil lamp in the examples, so it would be wrong for an electric light.",
+   "evidence": [
+    "cv: opu'ã omyendy tesape kotypegua",
+    "joj:blogs: omyendy tataindy ha oñembo'e [a candle, at a grave]"
+   ]
+  },
+  {
+   "id": "n2.w2",
+   "gn": "Embogue tesape",
+   "verdict": "ok",
+   "back": "Apagá la luz",
+   "why": "Used for switching lights off both in the news and in everyday sentences.",
+   "evidence": [
+    "cv: Roñeno ha rombogue'ỹre tesape okapegua",
+    "joj:abc: omboguéva planta hidroeléctrica tesape aravo 20:30 ha 21:30 jave."
+   ]
+  },
+  {
+   "id": "n2.w3",
+   "gn": "Emyendy ta'ãngambyry",
+   "verdict": "ok",
+   "back": "Prendé el televisor",
+   "why": "The school word is used for the set itself and with this verb; it is also written «ta'angambyry». In speech people also say «tele» (see n2.w4), so let the child hear once that it is the same thing.",
+   "evidence": [
+    "tato: Ikatumírõ, emyendymi ta'angambyry.",
+    "tato: Ta'ãngambyry ndokói.",
+    "anlp24: Ta'ãngambyry (karaiñe'ẽ: televisor) mba'e ohechaukáva"
+   ]
+  },
+  {
+   "id": "n2.w4",
+   "gn": "Embogue ta'ãngambyry",
+   "verdict": "ok",
+   "back": "Apagá el televisor",
+   "why": "«mbogue» is the verb a speaker uses for a TV set. For the noun see n2.w3.",
+   "evidence": [
+    "gscr: Embogue nde tele, oñehendúpa [one senator to another in a video session]",
+    "joj:hackaton: ta'angambyry ndoikói ||| la televisión no funciona."
+   ]
+  },
+  {
+   "id": "n2.s1",
+   "gn": "Pytũma. Emyendy tesape.",
+   "verdict": "ok",
+   "back": "Ya oscureció. Prendé la luz.",
+   "why": "«Pytũma» is a normal way to say that it has got dark, and the order follows naturally.",
+   "evidence": [
+    "madlad: Upérõ pytũma ha Jesús ndoúi gueteri",
+    "gscr: Pytũma: 20:00 - 21:00 aravo jave",
+    "cv: opu'ã omyendy tesape kotypegua"
+   ]
+  },
+  {
+   "id": "n2.s2",
+   "gn": "Oĩma, Mborevi'i.",
+   "verdict": "ok",
+   "back": "Ya está, Mborevi'i.",
+   "why": "«Oĩma» on its own is a real reply («ya está», «listo», «bien»), and adding the name after a comma is natural.",
+   "evidence": [
+    "joj:blogs: – Oĩma, che irũ. ||| – Bien, amigo.",
+    "bible: he'íva: “Oĩma!” [Rev 16:17, «¡Hecho está!»]"
+   ]
+  },
+  {
+   "id": "n2.s3",
+   "gn": "Jaha jake. Embogue ta'ãngambyry.",
+   "verdict": "ok",
+   "back": "Vamos a dormir. Apagá el televisor.",
+   "why": "A verb of going plus the bare second verb is the right pattern, with no «hag̃ua».",
+   "evidence": [
+    "joj:blogs: Jaha jake mbohapyve ha ko'ẽramo [translated there «Vamos los tres a dormir y mañana»]",
+    "gscr: Tereho eke!",
+    "gscr: Embogue nde tele, oñehendúpa"
+   ]
+  },
+  {
+   "id": "n2.s4",
+   "gn": "Néi. Pyhare porã!",
+   "verdict": "fix",
+   "back": "Bueno. ¡Linda noche!",
+   "why": "«Néi» is right, but «Pyhare porã!» alone copies «Buenas noches» word for word: none of the corpus lines with bare «pyhare porã» is a goodbye, and two web searches found no source for it. People going to bed wish it with ta-: «Tandepyhare porã(ite)».",
+   "better": "Néi. Tandepyhare porã!",
+   "evidence": [
+    "madlad: Amy: \"Tande pyhare porâite, chesy.\" [a daughter to her mother]",
+    "joj:anlp: avy'a ñañomongeta rehe tandepyhare porâite. [translated there «que tengas una buena noche»]",
+    "smol: Tandepyhare porãite, chemborayhu",
+    "web: he'i moyve \"Tandepyhare porâite\" ha okañy",
+    "tw: Tapereko peteî pyhare porã [to several people, also with ta-]",
+    "cv: Néi che patrón, ajapótama. [«Néi» as a reply]"
+   ]
+  },
+  {
+   "id": "n3.title",
+   "gn": "Jajapo mbeju",
+   "verdict": "ok",
+   "back": "Hagamos mbejú",
+   "why": "The normal verb with mbeju; «jajapo» covers both «hacemos» and «hagamos».",
+   "evidence": [
+    "web: Nelson Rubén Zarza ojapo mbeju",
+    "opus: Aramirõgui ojejapo mbeju ha chipa.",
+    "joj:abc: Heta mba'e ikatu jajapo oñondive"
+   ]
+  },
+  {
+   "id": "n3.w1",
+   "gn": "Emoĩ aramirõ ha kesu",
+   "verdict": "ok",
+   "back": "Poné almidón y queso",
+   "why": "Both ingredients are in the written mbeju recipes, and «emoĩ» is the recipe verb.",
+   "evidence": [
+    "wiki: aramirõ, avati ku'i, ryguasu rupi'a, kure ñandy, juky ku'i, kesu pyahu ha kamby [mbeju ingredients]",
+    "web search: Emoĩ aramirõ mba'yrúpe [ABC Color school supplement, «Ñe'ẽjoaju (1)», 2023; seen only in the search summary, www.abc.com.py is not reachable from this session]"
+   ]
+  },
+  {
+   "id": "n3.w2",
+   "gn": "Upéi emoĩ kamby",
+   "verdict": "ok",
+   "back": "Después poné leche",
+   "why": "Recipes use «moĩ» for adding milk, the mbeju recipe included; «ñohẽ» is for pouring it over something. «pype» (adentro) could be added but is not needed.",
+   "evidence": [
+    "wiki: Upe rire, emoĩ kamby pype ha eha'arõ oñepyrũ haku.",
+    "wiki: Oñemoĩ pype ryguasu rupi'a, juky, kamby ha upéi oñembovu jey [the mbeju recipe]",
+    "wiki: oñeñohẽ hese kamby [pouring over]"
+   ]
+  },
+  {
+   "id": "n3.w3",
+   "gn": "Embojehe'a nde pópe",
+   "verdict": "ok",
+   "back": "Mezclá con tu mano",
+   "why": "The written mbeju recipe says the same thing with «ñande pópe», so -pe is clearly «con» here.",
+   "evidence": [
+    "wiki: ñambojehe'apa ñande pópe opyta peve galléta ku'ícha [the mbeju recipe]",
+    "opus: Ñambojehe'a jahávo mokoïvéva, ñande pópe.",
+    "anlp24: Ikatúpa ejapo nde pópe."
+   ]
+  },
+  {
+   "id": "n3.w4",
+   "gn": "Embojy mbeju páilape",
+   "verdict": "ok",
+   "back": "Cociná el mbejú en la sartén",
+   "why": "Mbeju recipes use both «mbojy» and «páila», and «páilape» is attested with its accent. The grown-up is only in the Spanish note, not in the Guarani.",
+   "evidence": [
+    "madlad: Oñemoĩ tata ári peteĩ páilape ha upápe oñembojy mbeguekatu mokõive hendáguio. [a mbeju recipe]",
+    "bible: umi mba'e kuave'ẽre oñembojýva páilape"
+   ]
+  },
+  {
+   "id": "n3.w5",
+   "gn": "Jakaru oñondive!",
+   "verdict": "ok",
+   "back": "¡Comamos juntos!",
+   "why": "Attested word for word; «oñondive» is the usual form with ja- too.",
+   "evidence": [
+    "tato: Ejúpy oremoirũ, jakaru oñondive.",
+    "web: jakarúta oñondive"
+   ]
+  },
+  {
+   "id": "g.tool",
+   "gn": "Mba'épa reikotevẽ?",
+   "verdict": "ok",
+   "back": "¿Qué necesitás?",
+   "why": "A normal question, attested word for word.",
+   "evidence": [
+    "web: Mba'épa reikotevẽ”, omba'eporandúkuri kuñakarai óga jára."
+   ]
+  },
+  {
+   "id": "g.house",
+   "gn": "Mborevi'i he'i",
+   "verdict": "ok",
+   "back": "Mborevi'i dice",
+   "why": "Name + «he'i» is the normal way to introduce someone's words, so it works as a title and as the cue. The corpus has no Guarani name for the game itself.",
+   "evidence": [
+    "wiki: Perurima he'i chupe",
+    "bible: Simón he'i chupe:"
+   ]
+  },
+  {
+   "id": "g.steps",
+   "gn": "Mba'épa jajapo raẽ?",
+   "verdict": "ok",
+   "back": "¿Qué hacemos primero?",
+   "why": "«raẽ» after the verb is how speakers say «primero», in recipes too.",
+   "evidence": [
+    "hplt: ñambopupu raẽ y, ha upéi japoi pype ñande avati [a recipe: «first… and then…»]",
+    "gscr: mávapa tekotevẽ rejapo raẽ?",
+    "bible: Ejapo raẽ peteĩ mbujape chéve guarã"
+   ]
+  },
+  {
+   "id": "g.sentence",
+   "gn": "Emopu'ã ñe'ẽjoaju",
+   "verdict": "fix",
+   "back": "Levantá la oración",
+   "why": "«mopu'ã» is for raising houses, altars or a hand, and with «ñe'ẽ» it reads as «lift up the language»; no line in the corpus uses it with a sentence. A Guarani course and a text on teaching both say «japo», which the child already has in this unit (school books themselves could not be checked).",
+   "better": "Ejapo ñe'ẽjoaju",
+   "evidence": [
+    "madlad: Ajapo Ñe'ẽjoaju Mbykymíva (Elaboro Frases Sencillas) [lesson title in a Guarani course]",
+    "wiki: ojejapo ñe'ẽjoaju mbykymínte [about teaching Guarani]",
+    "tw: “Ñamopu'ã Ñane Ñe'ẽ” [motto of a fair: what «mopu'ã» + «ñe'ẽ» means]"
+   ]
+  },
+  {
+   "id": "c.next",
+   "gn": "Ha upéi?",
+   "verdict": "ok",
+   "back": "¿Y después?",
+   "why": "The normal way to ask it, used on its own.",
+   "evidence": [
+    "cv: Ha upéi?",
+    "web: B - Ha upéi?"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "where": "night 1, card 4: the task and its whole sentence",
+   "from": "Embojy mandi'o (japepópe)",
+   "to": "Ñambojy mandi'o (japepópe)",
+   "why": "An order would send a child of eight to the fire alone. «We», inclusive, says it is done together."
+  },
+  {
+   "where": "night 2, lines 1 and 3",
+   "from": "Pytũma. Emyendy tesape. / Jaha jake. Embogue ta'ãngambyry.",
+   "to": "Pytũma. Emyendymína tesape. / Jaha jake. Emboguemína ta'ãngambyry.",
+   "why": "The first check: every order was bare, which sounds curt from a friend. The -mína of 2.º grado's requests («por favor») softens the two Mborevi'i asks for in the dialogue; the house game keeps the bare order, which is the night's word."
+  },
+  {
+   "where": "night 2, line 4",
+   "from": "Néi. Pyhare porã!",
+   "to": "Néi. Tandepyhare porã!",
+   "why": "The first check: «Pyhare porã!» copies the Spanish greeting; people going to bed wish it with ta-, which is attested."
+  },
+  {
+   "where": "night 3, a first step",
+   "from": "",
+   "to": "Ejepohéi havõme",
+   "why": "The first check: the dough was mixed by hand with no washing first. The step is night 1's sentence, said again where it is needed."
+  },
+  {
+   "where": "night 3, steps 2 and 3",
+   "from": "Emoĩ aramirõ ha kesu / Upéi emoĩ kamby",
+   "to": "Emoĩ aramirõ, ñandy ha kesu / Upéi emoĩ juky ha kamby",
+   "why": "The first check: the fat and the salt of the written recipes were missing, and families would notice."
+  },
+  {
+   "where": "night 3, step 5",
+   "from": "Embojy mbeju páilape",
+   "to": "Ñambojy mbeju páilape",
+   "why": "As night 1's pot: what goes on the fire is said as «we»."
+  },
+  {
+   "where": "the sentence game, title",
+   "from": "Emopu'ã ñe'ẽjoaju",
+   "to": "Ejapo ñe'ẽjoaju",
+   "why": "The first check: «mopu'ã» is for raising a house or a hand, and with «ñe'ẽ» it says to lift up the language; «japo» is what a course and a text on teaching use of a sentence."
+  },
+  {
+   "where": "the older building game's title (every grade)",
+   "from": "Emopu'ã ñe'ẽ",
+   "to": "Ejapo ñe'ẽ",
+   "why": "The second check, asked because of the change above: the same reason, and the grammar's «ñe'ẽapo» for the formation of words. docs/guarani-audit.json (g257) had said that schools write «embojoaju» or «ejapo»."
+  },
+  {
+   "where": "the Spanish of the three nights",
+   "from": "La escoba y la tijera / Prendé, apagá / Hagamos mbejú",
+   "to": "Las cosas de la casa y para qué se usan / Prender y apagar / Un mbejú, paso a paso",
+   "why": "What the night is about, as the path shows it under the Guarani."
+  }
+ ],
+ "rechecks": [
+  {
+   "id": "n1.u4",
+   "gn": "Ñambojy mandi'o",
+   "verdict": "ok",
+   "back": "Cocinemos la mandioca",
+   "why": "«Ñambojy» serves for both «cocinamos» and «cocinemos», and a recipe has it with mandi'o. It means «you and I», with the tapir speaking, so it does not by itself bring in a grown-up.",
+   "evidence": [
+    "wiki: Jaipiro mandi'o ha ñambojy y he'ẽ jukývape hu'ũ porã meve",
+    "bible: “Jajapo adóve ha ñambojy tatápe.” [Genesis 11:3, «let us…»]",
+    "anlp24: ko'ẽtĩ jave mandi'o ñambojy hag̃ua"
+   ]
+  },
+  {
+   "id": "n1.u4full",
+   "gn": "Ñambojy mandi'o japepópe",
+   "verdict": "ok",
+   "back": "Cocinemos la mandioca en la olla",
+   "why": "A recipe has the same verb form with the same word for the place; -pe is «en» here, not «con».",
+   "evidence": [
+    "madlad: ñambojy ñandy akúpe peteĩ páila térã japepópe."
+   ]
+  },
+  {
+   "id": "n2.s1",
+   "gn": "Pytũma. Emyendymína tesape.",
+   "verdict": "ok",
+   "back": "Ya oscureció. Prendé la luz, por favor.",
+   "why": "The accent is right and the exact form is attested: -mi takes the stress and -na does not, so the accent goes on the í and the verb keeps none.",
+   "evidence": [
+    "web: Emyendymína ore korasõme pe mbohayhu ndehegui osẽva [the exact form, in a prayer]",
+    "opus: Embotymína pe ovetã. [same build on a verb in -y]",
+    "wiki: Epukavymína mitãkuña [another verb in -y, said to a girl]",
+    "tato: Ikatumírõ, emyendymi ta'angambyry."
+   ]
+  },
+  {
+   "id": "n2.s3",
+   "gn": "Jaha jake. Emboguemína ta'ãngambyry.",
+   "verdict": "ok",
+   "back": "Vamos a dormir. Apagá el televisor, por favor.",
+   "why": "The accent goes in the same place as in «Emyendymína», which is attested. «Emboguemína» itself has no hit, but the build is regular (hundreds of orders end in -mína) and the verb is the one used for a TV set.",
+   "evidence": [
+    "web: Emyendymína ore korasõme pe mbohayhu ndehegui osẽva [the exact form, in a prayer]",
+    "opus: Embotymína pe ovetã. [same build on a verb in -y]",
+    "gscr: Embogue nde tele, oñehendúpa",
+    "joj:blogs: Jaha jake mbohapyve ha ko'ẽramo"
+   ]
+  },
+  {
+   "id": "n2.s4",
+   "gn": "Néi. Tandepyhare porã!",
+   "verdict": "ok",
+   "back": "Bueno. ¡Que tengas una linda noche!",
+   "why": "This is what people going to bed say, and it is written the way most sources write it: one word, then «porã».",
+   "evidence": [
+    "joj:anlp: avy'a ñañomongeta rehe tandepyhare porâite. [translated there «que tengas una buena noche»]",
+    "smol: Tandepyhare porãite, chemborayhu",
+    "madlad: Amy: \"Tande pyhare porâite, chesy.\" [a daughter to her mother]"
+   ]
+  },
+  {
+   "id": "n3.w1",
+   "gn": "Ejepohéi havõme",
+   "verdict": "ok",
+   "back": "Lavate las manos con jabón",
+   "why": "Right form, and the washing now comes before the mixing by hand.",
+   "evidence": [
+    "web: Ejepohéi py'ỹiete y ha havõme."
+   ]
+  },
+  {
+   "id": "n3.w2",
+   "gn": "Emoĩ aramirõ, ñandy ha kesu",
+   "verdict": "ok",
+   "back": "Poné almidón, grasa y queso",
+   "why": "Judged in its new form, «Emoĩ aramirõ, ñandy ha kesu»: the written mbeju recipe goes in this same order, starch first and then «ñandy ha kesu». Two separate mbeju recipes say plain «ñandy», so it is understood as the fat; «kure ñandy» is only the fuller name (grasa de cerdo).",
+   "evidence": [
+    "wiki: Oñemoĩ pype ñandy ha kesu oñembyasa'i pyre. [mbeju recipe, right after preparing the starch]",
+    "opus: Ñandy ha kesu, kamby ha juky,",
+    "hplt: Mbeju ojejapo 5 avati moroti hatavagui, nandy ha ytakuvy michími ha juky reipotaháicha. [another mbeju recipe, loose spelling]"
+   ]
+  },
+  {
+   "id": "n3.w3",
+   "gn": "Upéi emoĩ juky ha kamby",
+   "verdict": "ok",
+   "back": "Después poné sal y leche",
+   "why": "The pair «juky ha kamby» is attested, and the written mbeju recipe adds both after the fat and the cheese, as here.",
+   "evidence": [
+    "wiki: Oñemoĩ pype ryguasu rupi'a, juky, kamby ha upéi oñembovu jey [mbeju recipe]",
+    "web: juky ha kamby ha ojy haĝua oñemoinge tatakuápe",
+    "bible: Emoĩ juky opa ne mba'e kuave'ẽme."
+   ]
+  },
+  {
+   "id": "n3.w5",
+   "gn": "Ñambojy mbeju páilape",
+   "verdict": "ok",
+   "back": "Cocinemos el mbejú en la sartén",
+   "why": "Going from «e-» to «ña-» is natural when the speaker joins in, and here it leads into «Jakaru oñondive!» and matches the title «Jajapo mbeju». The written mbeju recipe also moves to «ña-» partway through.",
+   "evidence": [
+    "tato: Ejúpy oremoirũ, jakaru oñondive. [order, then «we»]",
+    "cv: Eju, ñarambosátama. [order, then «we»]",
+    "wiki: Ñambovu ñande pópe ág̃a ojogua peve peteĩ mbaipýpe. [mbeju recipe, after «Oñemoĩ…»]",
+    "madlad: Oñemoĩ tata ári peteĩ páilape ha upápe oñembojy mbeguekatu [mbeju recipe]"
+   ]
+  },
+  {
+   "id": "old.build",
+   "gn": "Emopu'ã ñe'ẽ",
+   "verdict": "fix",
+   "back": "Levantá la palabra (o la lengua)",
+   "why": "Yes, change it: «mopu'ã» with «ñe'ẽ» means lifting up a language, and nothing in the corpus uses it for putting a word together (the nearest is a technical text that builds a logic formula out of symbols). The grammar's own term for forming words is «ñe'ẽapo», from this same verb, and it pairs with «Ejapo ñe'ẽjoaju»; «mohenda» arranges or classifies whole words, so it would not fit joining syllables.",
+   "better": "Ejapo ñe'ẽ",
+   "evidence": [
+    "joj:libro_gn: Ñe'ẽapo ||| Formación de palabras",
+    "joj:libro_gn: mba'éichapa oñeñe'ẽapo [translated there «la formación de palabras en esta lengua»]",
+    "anlp24: Ejapo ñe'ẽñemi pyahúgui iñambue ha ha'eñóva [an order to make a password, literally a «secret word»]",
+    "wiki: ojejapo ko ñe'ẽ \"Kuarahy Ypykatu\" [a word being coined]",
+    "wiki: omopu'ã mayma ñe'ẽnguéra [lifting up all the languages]",
+    "tw: “Ñamopu'ã Ñane Ñe'ẽ” [motto of a fair]",
+    "gscr: peteĩreko oñemopu'ãva'ekue ojeporúvo umi símbolo [the logic text]",
+    "gscr: omohendakuaa ñe'ẽ ha ñe'ẽjoajukatu [arranging words, of a writer]"
+   ]
+  }
+ ],
+ "left": [
+  "japepópe stays in night 1, beside three sentences whose -pe is «con»: the check would teach «en» in night 3, with páilape. It is kept: the pot is the fourth thing of the kitchen, its Spanish says «en la olla», and night 3 says -pe as «en» again. A teacher may move it.",
+  "The scissors carry no word of warning in Guarani. The grown-ups' screen says under the unit «La tijera y el fuego, siempre con una persona grande.», and the recipe's end card tells the child to call a grown-up to cook for real.",
+  "«Emboguemína» has no hit of its own in the corpora read; the build is regular (Emyendymína, Embotymína, Eipe'amína are attested or in the app).",
+  "«Eitypei óga»: bare «óga» as the thing swept; «nde róga» is the child's own house, said more often.",
+  "«Ñambojy mandi'o»: recipes more often say «mbopupu» (hervir).",
+  "«ta'ãngambyry» is the school word, also written «ta'angambyry»; at home people say «tele».",
+  "The game «Mborevi'i he'i» is «Simón dice»; no Guarani name for that game was found.",
+  "The words of the schools for «armar una palabra, una oración» in the MEC's Guarani textbooks: they could not be read (their site was out of reach)."
+ ],
+ "evidence": [
+  {
+   "of": "tesape, the light of a room",
+   "read": [
+    "cv: opu'ã omyendy tesape kotypegua",
+    "cv: Roñeno ha rombogue'ỹre tesape okapegua"
+   ]
+  },
+  {
+   "of": "Emyendy / Embogue, prender / apagar",
+   "read": [
+    "joj:libro_gn: Emyendy ||| Prender",
+    "joj:libro_gn: Embogue ||| Apagar",
+    "gscr: Embogue nde tele, oñehendúpa",
+    "tato: Ikatumírõ, emyendymi ta'angambyry."
+   ]
+  },
+  {
+   "of": "the ending -pe or -me, «con»",
+   "read": [
+    "bible: aitypeíta ñehundi typychápe",
+    "cv: Peteĩ ka'aru omuña chupe typychápe.",
+    "madlad: Kytĩ jetapápe.",
+    "web: Ejepohéi py'ỹiete y ha havõme."
+   ]
+  },
+  {
+   "of": "the ending -pe, «en» (what is cooked, and in what)",
+   "read": [
+    "madlad: ñambojy ñandy akúpe peteĩ páila térã japepópe.",
+    "anlp24: ko'ẽtĩ jave mandi'o ñambojy hag̃ua",
+    "madlad: Oñemoĩ tata ári peteĩ páilape ha upápe oñembojy mbeguekatu"
+   ]
+  },
+  {
+   "of": "mbeju, its things and its order",
+   "read": [
+    "wiki: aramirõ, avati ku'i, ryguasu rupi'a, kure ñandy, juky ku'i, kesu pyahu ha kamby",
+    "wiki: Oñemoĩ pype ñandy ha kesu oñembyasa'i pyre.",
+    "wiki: Oñemoĩ pype ryguasu rupi'a, juky, kamby ha upéi oñembovu jey",
+    "wiki: ñambojehe'apa ñande pópe opyta peve galléta ku'ícha"
+   ]
+  },
+  {
+   "of": "jakaru oñondive",
+   "read": [
+    "tato: Ejúpy oremoirũ, jakaru oñondive."
+   ]
+  },
+  {
+   "of": "Tandepyhare porã",
+   "read": [
+    "joj:anlp: tandepyhare porâite ||| que tengas una buena noche",
+    "smol: Tandepyhare porãite, chemborayhu"
+   ]
+  },
+  {
+   "of": "Mba'épa reikotevẽ? · … raẽ? · Ha upéi?",
+   "read": [
+    "web: Mba'épa reikotevẽ”, omba'eporandúkuri kuñakarai óga jára.",
+    "gscr: mávapa tekotevẽ rejapo raẽ?",
+    "cv: Ha upéi?"
+   ]
+  },
+  {
+   "of": "Ejapo ñe'ẽjoaju · Ejapo ñe'ẽ",
+   "read": [
+    "madlad: Ajapo Ñe'ẽjoaju Mbykymíva (Elaboro Frases Sencillas)",
+    "wiki: ojejapo ñe'ẽjoaju mbykymínte",
+    "joj:libro_gn: Ñe'ẽapo ||| Formación de palabras"
+   ]
+  }
+ ],
+ "final": {
+  "unit": {
+   "gn": "Mba'éichapa ojeporu?",
+   "es": "Instrucciones: usar objetos y aparatos"
+  },
+  "nights": [
+   {
+    "gn": "Typycha ha jetapa",
+    "es": "Las cosas de la casa y para qué se usan",
+    "words": [
+     {
+      "gn": "typycha",
+      "es": "escoba",
+      "syl": [
+       "ty",
+       "py",
+       "cha"
+      ],
+      "use": {
+       "gn": "Eitypei óga",
+       "es": "Barré la casa",
+       "full": "Eitypei óga typychápe",
+       "fullEs": "Barré la casa con la escoba"
+      }
+     },
+     {
+      "gn": "jetapa",
+      "es": "tijera",
+      "syl": [
+       "je",
+       "ta",
+       "pa"
+      ],
+      "use": {
+       "gn": "Eikytĩ kuatia",
+       "es": "Cortá el papel",
+       "full": "Eikytĩ kuatia jetapápe",
+       "fullEs": "Cortá el papel con la tijera"
+      }
+     },
+     {
+      "gn": "havõ",
+      "es": "jabón",
+      "syl": [
+       "ha",
+       "võ"
+      ],
+      "use": {
+       "gn": "Ejepohéi",
+       "es": "Lavate las manos",
+       "full": "Ejepohéi havõme",
+       "fullEs": "Lavate las manos con jabón"
+      }
+     },
+     {
+      "gn": "japepo",
+      "es": "olla",
+      "syl": [
+       "ja",
+       "pe",
+       "po"
+      ],
+      "use": {
+       "gn": "Ñambojy mandi'o",
+       "es": "Cocinemos la mandioca",
+       "full": "Ñambojy mandi'o japepópe",
+       "fullEs": "Cocinemos la mandioca en la olla"
+      }
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "use",
+      "build"
+     ]
+    }
+   },
+   {
+    "gn": "Emyendy, embogue",
+    "es": "Prender y apagar",
+    "words": [
+     {
+      "gn": "Emyendy tesape",
+      "es": "Prendé la luz",
+      "turn": {
+       "thing": "tesape",
+       "on": true
+      }
+     },
+     {
+      "gn": "Embogue tesape",
+      "es": "Apagá la luz",
+      "turn": {
+       "thing": "tesape",
+       "on": false
+      }
+     },
+     {
+      "gn": "Emyendy ta'ãngambyry",
+      "es": "Prendé el televisor",
+      "turn": {
+       "thing": "ta'ãngambyry",
+       "on": true
+      }
+     },
+     {
+      "gn": "Embogue ta'ãngambyry",
+      "es": "Apagá el televisor",
+      "turn": {
+       "thing": "ta'ãngambyry",
+       "on": false
+      }
+     }
+    ],
+    "say": [
+     {
+      "gn": "Pytũma. Emyendymína tesape.",
+      "es": "Ya está oscuro. Prendé la luz, por favor.",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Oĩma, Mborevi'i.",
+      "es": "Ya está, Mborevi'i."
+     },
+     {
+      "gn": "Jaha jake. Emboguemína ta'ãngambyry.",
+      "es": "Vamos a dormir. Apagá el televisor, por favor.",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Néi. Tandepyhare porã!",
+      "es": "¡Bueno! ¡Que tengas buenas noches!"
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "house",
+      "say"
+     ]
+    }
+   },
+   {
+    "gn": "Jajapo mbeju",
+    "es": "Un mbejú, paso a paso",
+    "words": [
+     {
+      "gn": "Ejepohéi havõme",
+      "es": "Lavate las manos con jabón"
+     },
+     {
+      "gn": "Emoĩ aramirõ, ñandy ha kesu",
+      "es": "Poné almidón, grasa y queso"
+     },
+     {
+      "gn": "Upéi emoĩ juky ha kamby",
+      "es": "Después poné sal y leche"
+     },
+     {
+      "gn": "Embojehe'a nde pópe",
+      "es": "Mezclá con la mano"
+     },
+     {
+      "gn": "Ñambojy mbeju páilape",
+      "es": "Cocinemos el mbejú en la sartén"
+     },
+     {
+      "gn": "Jakaru oñondive!",
+      "es": "¡Comamos juntos!"
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "steps",
+      "sentence"
+     ]
+    }
+   }
+  ],
+  "games": {
+   "use": {
+    "gn": "Mba'épa reikotevẽ?",
+    "es": "¿Qué necesitás?"
+   },
+   "house": {
+    "gn": "Mborevi'i he'i",
+    "es": "Mborevi'i dice"
+   },
+   "steps": {
+    "gn": "Mba'épa jajapo raẽ?",
+    "es": "¿Qué hacemos primero?"
+   },
+   "sentence": {
+    "gn": "Ejapo ñe'ẽjoaju",
+    "es": "Armá la oración"
+   },
+   "build": {
+    "gn": "Ejapo ñe'ẽ",
+    "es": "Armá la palabra"
+   }
+  },
+  "asks": {
+   "need": {
+    "gn": "Mba'épa reikotevẽ?",
+    "es": "¿Qué necesitás?"
+   },
+   "next": {
+    "gn": "Ha upéi?",
+    "es": "¿Y después?"
+   }
+  }
+ },
+ "voice": [
+  {
+   "key": "w:typycha",
+   "text": "typycha",
+   "made": "cut from take 2 of «Eru typycha» (rate 0.8556, seed 1889358660), from 428.0 ms",
+   "threads": 2,
+   "heard": "typycha",
+   "ms": 809,
+   "sha1": "af08edd2a0",
+   "id": "c602997f7"
+  },
+  {
+   "key": "w:jetapa",
+   "text": "jetapa",
+   "made": "cut from take 14 of «Peteĩ jetapa» (rate 0.8556, seed 797654841), from 456.0 ms",
+   "threads": 2,
+   "heard": "jetapa",
+   "ms": 814,
+   "sha1": "d56b6e5d86",
+   "id": "c8fdbd719"
+  },
+  {
+   "key": "w:japepo",
+   "text": "japepo",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 3403602249), read as a word",
+   "threads": 4,
+   "heard": "japepo",
+   "ms": 834,
+   "sha1": "7e62480afc",
+   "id": "c15886355"
+  },
+  {
+   "key": "w:eitypei óga",
+   "text": "Eitypei óga",
+   "made": "take 15 of make_sound.py's schedule (rate 0.9752, seed 3429205530), read as a phrase",
+   "threads": 2,
+   "heard": "eitypei óga",
+   "ms": 1264,
+   "sha1": "77487f2ce4",
+   "id": "c73f826c9"
+  },
+  {
+   "key": "w:eitypei óga typychápe",
+   "text": "Eitypei óga typychápe",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1983234590), read as a phrase",
+   "threads": 4,
+   "heard": "eitypei óga typychápe",
+   "ms": 2076,
+   "sha1": "f0501bceaf",
+   "id": "c85c8274a"
+  },
+  {
+   "key": "w:eikytĩ kuatia",
+   "text": "Eikytĩ kuatia",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1202922505), read as a phrase",
+   "threads": 4,
+   "heard": "eikytĩ kuatía",
+   "ms": 1313,
+   "sha1": "5cb7b11244",
+   "id": "c55e4ba0d"
+  },
+  {
+   "key": "w:eikytĩ kuatia jetapápe",
+   "text": "Eikytĩ kuatia jetapápe",
+   "made": "take 8 of make_sound.py's schedule (rate 0.8556, seed 1736233238), read as a phrase",
+   "threads": 2,
+   "heard": "eikytĩ kuatia jetapápe",
+   "ms": 2008,
+   "sha1": "78f9518290",
+   "id": "c2faab0ed"
+  },
+  {
+   "key": "w:ejepohéi",
+   "text": "Ejepohéi",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 3304188872), read as a phrase",
+   "threads": 4,
+   "heard": "ejepohéi",
+   "ms": 1067,
+   "sha1": "3e6cfc3833",
+   "id": "c7b8e3b43"
+  },
+  {
+   "key": "w:ejepohéi havõme",
+   "text": "Ejepohéi havõme",
+   "made": "take 13 of make_sound.py's schedule (rate 0.92, seed 1613839075), read as a phrase",
+   "threads": 2,
+   "heard": "ejepohéi havõme",
+   "ms": 1507,
+   "sha1": "1948a6503b",
+   "id": "c7c1f1bd3"
+  },
+  {
+   "key": "w:ñambojy mandi'o",
+   "text": "Ñambojy mandi'o",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2113642867), read as a phrase",
+   "threads": 2,
+   "heard": "ñambojy mandi'o",
+   "ms": 1324,
+   "sha1": "8fd08e505f",
+   "id": "ce3a9a117"
+  },
+  {
+   "key": "w:ñambojy mandi'o japepópe",
+   "text": "Ñambojy mandi'o japepópe",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 146214094), read as a phrase",
+   "threads": 2,
+   "heard": "ñambojy mandi'o jape pópe",
+   "ms": 1960,
+   "sha1": "d3349ab480",
+   "id": "c34b8cf27"
+  },
+  {
+   "key": "w:mba'épa reikotevẽ",
+   "text": "Mba'épa reikotevẽ?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3715003359), read as a phrase",
+   "threads": 2,
+   "heard": "mba'épa reikotevẽ",
+   "ms": 1524,
+   "sha1": "96451a1b82",
+   "id": "c6c99e451"
+  },
+  {
+   "key": "w:emyendy tesape",
+   "text": "Emyendy tesape",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 581837556), read as a word",
+   "threads": 4,
+   "heard": "emyendy tesape",
+   "ms": 1463,
+   "sha1": "af0c9d9934",
+   "id": "ced57a467"
+  },
+  {
+   "key": "w:embogue tesape",
+   "text": "Embogue tesape",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 4265083823), read as a word",
+   "threads": 4,
+   "heard": "embogue tesape",
+   "ms": 1314,
+   "sha1": "00384cf1d8",
+   "id": "c1ec8ec8d"
+  },
+  {
+   "key": "w:emyendy ta'ãngambyry",
+   "text": "Emyendy ta'ãngambyry",
+   "made": "cut from take 7 of «Emyendy ta'ãngambyry ha eguapy» (rate 0.92, seed 3553633231), to 1806.0 ms",
+   "threads": 2,
+   "heard": "emyendy ta'ãnga mbyry",
+   "ms": 1926,
+   "sha1": "e446f94a4a",
+   "id": "cfb3ef99f"
+  },
+  {
+   "key": "w:embogue ta'ãngambyry",
+   "text": "Embogue ta'ãngambyry",
+   "made": "take 13 of make_sound.py's schedule (rate 0.85, seed 3744232782), read as a word",
+   "threads": 2,
+   "heard": "embogue ta'ãnga mbyry",
+   "ms": 1829,
+   "sha1": "914f1cad6e",
+   "id": "c7860814f"
+  },
+  {
+   "key": "w:pytũma. emyendymína tesape",
+   "text": "Pytũma. Emyendymína tesape.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2498919737), read as a phrase",
+   "threads": 2,
+   "heard": "pytũma emyendymína tesape",
+   "ms": 2401,
+   "sha1": "fdfa427645",
+   "id": "c2af65506"
+  },
+  {
+   "key": "w:oĩma, mborevi'i",
+   "text": "Oĩma, Mborevi'i.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3051442715), read as a phrase",
+   "threads": 4,
+   "heard": "oĩma mborevi'i",
+   "ms": 1266,
+   "sha1": "2f96d87bd9",
+   "id": "c964700e2"
+  },
+  {
+   "key": "w:jaha jake. emboguemína ta'ãngambyry",
+   "text": "Jaha jake. Emboguemína ta'ãngambyry.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1081975064), read as a phrase",
+   "threads": 2,
+   "heard": "jaha jake emboguemína ta'ãnga mbyry",
+   "ms": 3872,
+   "sha1": "dd0c796b21",
+   "id": "ca8ecca6f"
+  },
+  {
+   "key": "w:néi. tandepyhare porã",
+   "text": "Néi. Tandepyhare porã!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1095386902), read as a phrase",
+   "threads": 2,
+   "heard": "néita nde pyhare porã",
+   "ms": 1669,
+   "sha1": "595aa2dc03",
+   "id": "c5c16adae"
+  },
+  {
+   "key": "w:emoĩ aramirõ, ñandy ha kesu",
+   "text": "Emoĩ aramirõ, ñandy ha kesu",
+   "made": "take 15 of make_sound.py's schedule (rate 0.9752, seed 3087531441), read as a phrase",
+   "threads": 2,
+   "heard": "emoĩ aramirõ ñandy ha kesú",
+   "ms": 2340,
+   "sha1": "ef32e0dceb",
+   "id": "cdc8dfa85"
+  },
+  {
+   "key": "w:upéi emoĩ juky ha kamby",
+   "text": "Upéi emoĩ juky ha kamby",
+   "made": "take 2 of make_sound.py's schedule (rate 0.7905, seed 3296194561), read as a word",
+   "threads": 2,
+   "heard": "upéi emoĩ juky ha kamby",
+   "ms": 2563,
+   "sha1": "2592a1b334",
+   "id": "cb395ef93"
+  },
+  {
+   "key": "w:embojehe'a nde pópe",
+   "text": "Embojehe'a nde pópe",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 1516665923), read as a word",
+   "threads": 4,
+   "heard": "embojehe'a nde pópe",
+   "ms": 1776,
+   "sha1": "d4aef611fa",
+   "id": "cc0d77551"
+  },
+  {
+   "key": "w:ñambojy mbeju páilape",
+   "text": "Ñambojy mbeju páilape",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 3342319557), read as a word",
+   "threads": 2,
+   "heard": "ñambojy mbeju páilape",
+   "ms": 2129,
+   "sha1": "f8af00d60e",
+   "id": "ca77b3746"
+  },
+  {
+   "key": "w:jakaru oñondive",
+   "text": "Jakaru oñondive!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 113218931), read as a word",
+   "threads": 4,
+   "heard": "jakaru oñondive",
+   "ms": 1503,
+   "sha1": "ab0161cc20",
+   "id": "cf3c33c40"
+  },
+  {
+   "key": "w:ha upéi",
+   "text": "Ha upéi?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1699647250), read as a phrase",
+   "threads": 4,
+   "heard": "ha upéi",
+   "ms": 925,
+   "sha1": "2f8f862441",
+   "id": "ce72c7cd4"
+  },
+  {
+   "key": "u:mba'épa jajapo raẽ",
+   "text": "Mba'épa jajapo raẽ?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1168863858), read as a line",
+   "threads": 4,
+   "heard": "mba'épa jajapo raẽ",
+   "ms": 1584,
+   "sha1": "9d203fad30",
+   "id": "cfa36e5cf"
+  }
+ ],
+ "still_held": [
+  {
+   "key": "w:havõ",
+   "es": "jabón",
+   "id": "c303a6e96",
+   "heard": "havo",
+   "searched": "64 takes of its own schedule, 16 of them cut at the word; 16 takes of each of eight phrases with the word in them (Che, Eru, Ko, Pe and Peteĩ havõ, Havõ morotĩ, Jetapa ha havõ, Y ha havõ), and 24 of each of four where a nasal comes after it (Ejepohéi havõme, Eru havõ mokõi, Havõ mokõi, Peteĩ havõ michĩ), each cut at the word: none was heard «havõ».",
+   "why": "Alone, the voice's last vowel is oral («havo»); before a nasal the vowel is right, but a cut there takes the next consonant with it («havom») or loses the vowel. «Ejepohéi havõme», the whole sentence, has its clip. The word is shown written, without a speaker, until a person records it."
+  }
+ ]
+}

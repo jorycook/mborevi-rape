@@ -20,7 +20,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 50px 16px 0; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="width: 390px; height: var(--list-h, 844px); box-sizing: border-box; padding: 50px 16px 0; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; overflow: hidden">
 
 <div style="display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
 <a href="Main.dc.html" onClick="{{ toMain }}" aria-label="Volver al camino" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
@@ -42,6 +42,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ gradeKicker }}</div>
 <div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1">{{ gradeTitle }}</div>
 <div style="font-size: 15px; font-weight: 700; color: #E4DDFF; line-height: 1.35">{{ progressLine }}</div>
+<a href="Grade.dc.html" onClick="{{ toGrade }}" style="align-self: flex-start; min-height: 64px; margin: -12px 0 -18px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #FFD34E; text-decoration: underline; text-underline-offset: 3px">Cambiar de grado</a>
 </div>
 </section>
 
@@ -55,6 +56,42 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </a>
 
 <section style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS UNIDADES</h2>
+<sc-if value="{{ canOpen }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Tocá una para abrirla, por ejemplo la que están dando en la escuela: el camino la muestra con todas sus noches abiertas.</div></sc-if>
+<sc-for list="{{ units }}" as="u" hint-placeholder-count="8">
+<sc-if value="{{ u.can }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ u.open }}" aria-disabled="{{ u.off }}" aria-label="{{ u.aria }}" style="box-sizing: border-box; cursor: {{ u.cursor }}; width: 100%; min-height: 64px; padding: 6px 10px 6px 8px; border-radius: 18px; border: 2px solid #3B2418; background: {{ u.bg }}; color: #2A1B3D; display: flex; align-items: center; gap: 10px; text-align: left">
+<div style="position: relative; width: 44px; height: 44px; flex-shrink: 0">
+<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><path d="{{ u.star }}" fill="{{ u.fill }}" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/></svg>
+<div style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; line-height: 18px; color: #3B2418">{{ u.n }}</div>
+</div>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.15">{{ u.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.25">{{ u.es }}</div>
+<div style="font-size: 13px; font-weight: 800; color: {{ u.stateInk }}; line-height: 1.3">{{ u.state }}</div>
+<sc-if value="{{ u.hasCare }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ u.care }}</div></sc-if>
+</div>
+<sc-if value="{{ u.lit }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 54 18" width="54" height="18" aria-hidden="true" style="flex-shrink: 0"><path d="{{ u.won }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.4" stroke-linejoin="round"/><path d="{{ u.left }}" fill="#FFFFFF" stroke="#8C7CC8" stroke-width="1.4" stroke-linejoin="round"/></svg></sc-if>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; opacity: {{ u.arrow }}"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+</sc-if>
+<sc-if value="{{ u.soon }}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; width: 100%; min-height: 56px; padding: 4px 10px 4px 8px; border-radius: 18px; border: 2px dashed #8F80E6; color: #2A1B3D; display: flex; align-items: center; gap: 10px">
+<div style="position: relative; width: 44px; height: 44px; flex-shrink: 0">
+<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><path d="{{ u.star }}" fill="none" stroke="#8F80E6" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"/></svg>
+<div style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; line-height: 18px; color: #5C4E86">{{ u.n }}</div>
+</div>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<sc-if value="{{ u.hasGn }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.15">{{ u.gn }}</div></sc-if>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.25">{{ u.es }}</div>
+<div style="font-size: 13px; font-weight: 800; color: #8A3F00; line-height: 1.3">En preparación</div>
+</div>
+</div>
+</sc-if>
+</sc-for>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO QUE PIDE EL PROGRAMA</h2>
 <div style="font-size: 16px; font-weight: 700; line-height: 1.45">{{ mec }}</div>
 <sc-if value="{{ hasWritten }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 800; color: #8A3F00; line-height: 1.4">{{ written }}</div></sc-if>
@@ -63,6 +100,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <section style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS CUATRO CAPACIDADES</h2>
+<sc-if value="{{ hasSkills }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Los juegos que ya hizo, de los que hay en {{ gradeName }}.</div></sc-if>
 <sc-for list="{{ skills }}" as="k" hint-placeholder-count="4">
 <div role="img" aria-label="{{ k.aria }}" style="display: flex; align-items: center; gap: 10px">
 <div style="width: 112px; flex-shrink: 0; display: flex; flex-direction: column">
@@ -73,6 +111,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="width: 68px; flex-shrink: 0; text-align: right; font-size: 14px; font-weight: 800">{{ k.n }}</div>
 </div>
 </sc-for>
+<sc-if value="{{ hasOff }}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">{{ off }}</div></sc-if>
 </section>
 
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
@@ -143,11 +182,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* For parents and teachers: the grade as the MEC places it, the words played to practise at home (their own screen),
-   what the grade's program asks for and what the app does of it (with how much of the grade is written yet, and what
-   is coming), the four abilities the games train (a bar per ability, counting the games played in this grade; the
-   story, the pairs and the catch count as listening on a night played by ear, as its record says, else as the track
-   says), the home-language track (the MEC's model it is closest to; changing it comes back here), the voice
+/* For parents and teachers: the grade as the MEC places it («Cambiar de grado»: the setup's grade screen, which comes
+   back here), the words played to practise at home (their own screen), the grade's units (how far each is: its big
+   star's one to three stars, how many of its nights are played, which one the child is on; a tap opens it on the
+   path with all its nights open, whether the child got there or not: the one the class is on, say), what the grade's
+   program asks for and what the app does of it (with how much of the grade is written yet, and what is coming), the
+   four abilities the games train (a bar per ability: the games played in this grade out of the ones it has on this
+   track; the story, the pairs and the catch count as listening on a night played by ear, as its record says, else as
+   the track says; an ability the grade has no game for on this track has no bar, and a line says so), the
+   home-language track (the MEC's model it is closest to; changing it comes back here), the voice
    (synthetic, with a switch, and what the listening games do without it: on a grade, or tonight's unit, played by ear
    a grown-up then says each word; in the songs and tongue twisters it says the words and never sings, and the beat is
    the app's ticks), where the progress is kept (only where the page keeps it: the public site; what
@@ -178,17 +221,63 @@ const g = app.grade;
 const meta = C.meta(g);
 const prog = C.progress(app, g);
 const fig = C.figure(meta.sky, prog.lit);
-const counts = { ahendu: 0, "añe'ẽ": 0, "amoñe'ẽ": 0, ahai: 0 };
-Object.keys(app.done || {}).filter((id) => C.gradeOf(id) === g).forEach((id) => {
-const had = app.done[id] || {};
-const s = C.session(id);
-Object.keys(had).forEach((k) => { if (had[k] && C.GAMES[k]) counts[C.skillOf(k, s, app.track || 'L2', had)]++; });
+const t = app.track || 'L2';
+/* each ability: the games played in this grade, and the ones it has (each written night's games on this track, and any
+   other played there: under an earlier rotation, or on another track) */
+const tally = { ahendu: [0, 0], "añe'ẽ": [0, 0], "amoñe'ẽ": [0, 0], ahai: [0, 0] };
+C.sessions(g).filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
+const had = (app.done || {})[s.id] || {};
+const games = C.gamesFor(s, t, had);
+games.concat(Object.keys(had).filter((k) => had[k] && C.GAMES[k] && games.indexOf(k) < 0)).forEach((k) => {
+const at = tally[C.skillOf(k, s, t, had)];
+at[1]++;
+if (had[k]) at[0]++;
 });
-const most = Math.max(1, counts.ahendu, counts["añe'ẽ"], counts["amoñe'ẽ"], counts.ahai);
-const skills = ['ahendu', "añe'ẽ", "amoñe'ẽ", 'ahai'].map((k) => {
+});
+const ABLE = ['ahendu', "añe'ẽ", "amoñe'ẽ", 'ahai'];
+const skills = ABLE.filter((k) => tally[k][1]).map((k) => {
 const S = C.SKILLS[k];
-const n = counts[k];
-return { gn: S.gn, mec: S.mec, n: n + (n === 1 ? ' juego' : ' juegos'), w: Math.round((n / most) * 100) + '%', aria: S.gn + ', ' + S.mec + ': ' + n + (n === 1 ? ' juego' : ' juegos') };
+const n = tally[k][0], of = tally[k][1];
+return { gn: S.gn, mec: S.mec, n: n + ' de ' + of, w: Math.round((n / of) * 100) + '%', aria: S.gn + ', ' + S.mec + ': ' + n + ' de ' + of + ' juegos' };
+});
+/* the abilities the grade has no game for on this track */
+const VERB = { ahendu: 'Escuchar', "añe'ẽ": 'Hablar', "amoñe'ẽ": 'Leer', ahai: 'Escribir' };
+const none = skills.length ? ABLE.filter((k) => !tally[k][1]).map((k) => VERB[k]) : [];
+const off = none.length
+? none.map((v, i) => (i ? v.toLowerCase() : v)).join(' y ') + (none.length > 1 ? ' todavía no se juegan' : ' todavía no se juega') +
+(g === 'pre' ? ' en Preescolar: es todo oral.' : ' en ' + meta.label + ' con «' + C.TRACKS[t].es.toLowerCase() + '» en casa.')
+: '';
+/* the units: how far each is, and the one the child is on (never the one a grown-up opened) */
+const next = C.next(app, g);
+/* an engine from before the units could be opened (a phone's copy of that one file, for a visit): the same list, to
+   read */
+const opens = !act || typeof act.openUnit === 'function';
+const units = prog.units.map((u) => {
+const mine = C.sessions(g).filter((s) => s.unit === u.n);
+const big = mine.filter((s) => s.kind === 'check')[0];
+const nights = mine.filter((s) => s.kind === 'night');
+const can = !!(big && big.ready);
+const got = Math.max(1, Math.min(3, ((app.checks || {})[big && big.id] || {}).stars || 1));
+const done = nights.filter((s) => C.complete(app, s)).length;
+const here = !!next && next.unit === u.n && can;
+const gn = C.norm(u.gn || '');
+const count = done + ' de ' + nights.length + ' noches';
+/* what in it is to be done with a grown-up (scissors, fire) */
+const care = (can && (C.unit(g, u.n) || {}).care) || '';
+const state = u.lit ? 'Estrella grande: ' + got + ' de 3' + (done < nights.length ? ' · ' + count.replace(/ /g, '\u00a0') : '') : here ? (done ? 'Va por acá: ' + count : 'Le toca esta') : done ? count : 'Sin jugar todavía';
+return {
+care, hasCare: !!care,
+n: String(u.n), gn, hasGn: !!gn, es: u.es, can, soon: !can, lit: u.lit, state,
+star: C.puffyD(22, 23, 18),
+fill: u.lit ? '#FFD34E' : done || here ? '#FFF3C4' : '#FFFFFF',
+bg: here ? '#FFF3C4' : '#FFFFFF',
+stateInk: u.lit || done || here ? '#8A3F00' : '#5C4E86',
+won: u.lit ? [0, 1, 2].filter((i) => i < got).map((i) => C.puffyD(9 + i * 18, 9.5, 7.4)).join('') : 'M0 0',
+left: u.lit && got < 3 ? [0, 1, 2].filter((i) => i >= got).map((i) => C.puffyD(9 + i * 18, 9.5, 7.4)).join('') : 'M0 0',
+aria: 'Unidad ' + u.n + (gn ? ', ' + gn : '') + ', ' + u.es + '. ' + state + '.' + (care ? ' ' + care : '') + (opens ? ' Abrir en el camino' : ''),
+off: opens ? 'false' : 'true', cursor: opens ? 'pointer' : 'default', arrow: opens ? 1 : 0,
+open: () => { if (act && opens) act.openUnit(u.n); }
+};
 });
 const learned = C.learned(app, g).length;
 const track = C.TRACKS[app.track || 'L2'];
@@ -213,7 +302,9 @@ progressLine: prog.lit + ' de ' + prog.total + ' estrellas de ' + fig.gn + ' · 
 mec: meta.mec,
 can: can.charAt(0).toLowerCase() + can.slice(1),
 written, hasWritten: !!written,
-skills, track,
+units, canOpen: opens && units.some((u) => u.can),
+gradeName: meta.label,
+skills, hasSkills: !!skills.length, off, hasOff: !!off, track,
 voice: {
 pressed: voiceOn ? 'true' : 'false',
 label: voiceOn ? 'sí' : 'no',
@@ -227,7 +318,8 @@ kept: { on: site, cannot: site && cannot, can: site && !cannot, icon: site && !c
 about: { made, hasMade: !!made },
 toMain: nav('Main'),
 toWords: nav('Words'),
-/* the home language: its screen comes back here */
+/* the grade and the home language: their screens come back here */
+toGrade: (e) => { if (act) { e.preventDefault(); act.go('Grade', 'Grownups'); } },
 toHome: (e) => { if (act) { e.preventDefault(); act.go('Home', 'Grownups'); } }
 };
 }

@@ -814,7 +814,7 @@ if (!twoNamed('y')) bad('2.º grado no longer names the glass «y» and «Hay\'u
   delete window.__tpSample;
   window.tpSound.synthetic(true);
   const ready = C.ORDER().filter((g) => C.gradeReady(g)).join(',');
-  if (ready !== 'pre,g1,g2' || C.gradeReady('g10') || C.gradeReady('')) bad('tpCourse.gradeReady says these grades can be played: ' + ready);
+  if (ready !== 'pre,g1,g2,g3' || C.gradeReady('g10') || C.gradeReady('')) bad('tpCourse.gradeReady says these grades can be played: ' + ready);
 }
 
 console.log(nights.length + ' nights with a text (' + Object.keys(byKind).map((k) => byKind[k].length + ' ' + k).join(', ') + '); ' + nights.reduce((n, s) => n + C.textLines(s).length, 0) + ' lines');

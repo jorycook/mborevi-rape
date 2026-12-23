@@ -68,7 +68,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 14px; margin-bottom: {{ lay.below }}; box-sizing: border-box; padding: 18px 16px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; flex-shrink: 0">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: {{ item.anim }}">
 <sc-if value="{{ item.hasPic }}" hint-placeholder-val="{{ false }}">
-<svg viewBox="0 0 100 100" width="{{ item.picSize }}" height="{{ item.picSize }}" aria-hidden="true">
+<svg viewBox="0 0 100 100" width="{{ item.picSize }}" height="{{ item.picSize }}" aria-hidden="true" onClick="{{ item.tapPic }}">
 <path d="{{ item.pic.f0.d }}" fill="{{ item.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round" fill-rule="{{ item.pic.rule }}"/>
 <path d="{{ item.pic.f1.d }}" fill="{{ item.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round"/>
 <path d="{{ item.pic.f2.d }}" fill="{{ item.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round"/>
@@ -409,12 +409,13 @@ if (say.length && (!oral || say.some((p) => !WHO[p.who]))) {
 const cards = (data.words || []).map((w) => C.word(w));
 list = say.map((p) => {
 const by = WHO[p.who] ? p.who : '';
-const pk = by ? WHO[by].pic : '';
+/* who is speaking, or what the child's own line is about: a child who does not read yet sees what to say */
+const pk = by ? WHO[by].pic : p.pic || '';
 const o = { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96', cloze: null };
 /* a child's line with its last word hidden; by ear (a child who does not read yet) it stays whole, under the word's
    picture */
 const cz = by ? null : this.clozeOf(p, cards);
-if (cz && oral) { o.pic = cz.pic; o.hasPic = true; } else if (cz) o.cloze = cz;
+if (cz && oral) { o.pic = cz.pic; o.hasPic = true; } else if (cz) { o.cloze = cz; o.hasPic = false; }
 return o;
 });
 have = say.map((p) => ({ gn: p.gn, picKey: '' }));
@@ -711,10 +712,11 @@ const his = by === 'mborevi' && !finished;
 const filled = finished ? n - 1 : i - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star) */
 this.leave = () => { if (finished) act.finish('say'); else act.go('Tonight'); };
-/* the sky keeps clear of the microphone's label and hint, which a poem's line with its last word hidden brings lower
-   (its picture and the blank take a row of their own): on such a night for every line, so that the sky stays the same
-   from line to line */
-const clear = items.some((x) => x.cloze) ? C.SKY_CLEAR.concat([[16, 480, 374, 540]]) : C.SKY_CLEAR;
+/* the sky keeps clear of the microphone's hint wherever the line above leaves it (a child's line with its picture
+   brings it down to between 554 and 620), and on a poem's night, whose lines with their last word hidden are laid out
+   otherwise (their picture and the blank take a row of their own), of the label too: the same for every line of a
+   night, so that the sky does not change from line to line */
+const clear = C.SKY_CLEAR.concat([[16, 552, 374, 622]], items.some((x) => x.cloze) ? [[16, 480, 374, 540]] : []);
 return Object.assign(this.offBeat(), {
 mode: 'say',
 title: { gn: C.GAMES.say.gn, es: 'Decilo en voz alta con Mborevi\'i' },
@@ -741,6 +743,8 @@ mine, byOther: !mine, byMborevi: his,
 plain: !cz,
 label: by ? WHO[by].label : '',
 mark: st.said && !finished ? '#FFE7A3' : 'transparent',
+/* a tap on the picture is a tap on «Ehendu» */
+tapPic: canHear ? hear : () => {},
 listenGn: mine ? 'Ehendu raẽ' : 'Ehendu',
 listenEs: mine ? 'Escuchá primero' : 'Escuchá',
 /* named by the line it plays; while a word is hidden, by the words before it only, so that a screen reader does not
@@ -1025,7 +1029,7 @@ note: { on: true, text: NOTE[mode] },
 /* the status region: «Empieza…» as a run starts, «Mborevi'i saluda.» on his turns, «¡Listo! Iporãite!» at the end of
    a run or a round, nothing in between; then the end card */
 announce: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + endText : st.status,
-item: { gn: C.norm(first.gn), es: first.es, by: '', pic: C.pic(''), hasPic: false, picSize: '96', size: '24px', mine: true, byOther: false, byMborevi: false, plain: true, label: '', mark: 'transparent', listenGn: '', listenEs: '', listenAria: '', anim: 'none' },
+item: { gn: C.norm(first.gn), es: first.es, by: '', pic: C.pic(''), tapPic: () => {}, hasPic: false, picSize: '96', size: '24px', mine: true, byOther: false, byMborevi: false, plain: true, label: '', mark: 'transparent', listenGn: '', listenEs: '', listenAria: '', anim: 'none' },
 lay: { drop: 0, rest: 1, below: '0px' },
 mic: { gn: '', es: '', bg: '#FFD34E', live: false, aria: '', tap, anim: 'none' },
 ear,

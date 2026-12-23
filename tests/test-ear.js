@@ -33,7 +33,7 @@ const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; g
 const flush = () => { let n = 0; while (timers.length && n++ < 10000) timers.shift()(); };
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
 const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order'), Build: load('Build'),
-  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight') };
+  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight'), House: load('House') };
 let now = 1e12; Date.now = () => now;
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
 const SALTS = 8;
@@ -646,13 +646,19 @@ let crossed = 0;
         const R = c.plan(app).rounds[st.r || 0];
         if (R && v.ear.on && !has(W(R.target.gn))) { crossed++; if (v.ear.mute !== 1 || v.ear.arcs !== 0 || !/^Sin voz todavía/.test(v.askAria)) say(game, 'the speaker on «' + R.target.gn + '», which has no clip, is not crossed out'); }
       }
-      if ((scr === 'Pick' || scr === 'Check') && v.listenMode && !has(W(v.target.gn))) say(game, 'a speaker asks «' + v.target.gn + '», which has no clip');
+      /* (a line of a text, or an instruction of 3.º grado's unit 1, is asked by its own clip, not by the word of the
+         card found) */
+      const ln = scr === 'Check' && ((c.qList || [])[st.r || 0] || {}).line;
+      if ((scr === 'Pick' || scr === 'Check') && v.listenMode && !has(ln ? ln.key : W(v.target.gn))) say(game, 'a speaker asks «' + (ln || v.target).gn + '», which has no clip');
       if (scr === 'Say' && v.ear.vis !== 'hidden' && !has(W(v.item.gn))) say(game, '«Ehendu» on «' + v.item.gn + '», which has no clip');
       if (scr === 'Build' && v.earVis !== 'hidden' && !has(W(v.word.gn))) say(game, '«Ehendu» on «' + v.word.gn + '», which has no clip');
       if (scr === 'Letters' && v.canHear && v.wave.mute !== 1 && !has(W(v.word.gn))) say(game, '«Ehendu» on «' + v.word.gn + '», which has no clip');
       if (scr === 'YesNo') { const q = c.plan()[st.r || 0]; if (q && !has(W(q.said.gn))) say(game, 'names «' + q.said.gn + '», which has no clip'); }
       if (scr === 'Pairs') v.cards.forEach((x) => { if (x.kind === 'sound' && !has(W(x.gn || (x.w && x.w.gn) || ''))) say(game, 'a sound card with no clip'); });
-      if (scr === 'Order') { const P = c.plan(); const deck = P.decks[Math.min(st.r || 0, P.decks.length - 1)] || []; v.cards.forEach((x, k) => { const key = 's:' + P.storyId + ':' + (deck[k] + 1); if (x.ear.vis !== 'hidden' && !has(key)) say(game, 'a speaker on ' + key + ', which has no clip'); }); }
+      /* a story's page, or a step of the recipe (3.º grado unit 1): each card's own clip */
+      if (scr === 'Order') { const P = c.plan(); const deck = P.decks[Math.min(st.r || 0, P.decks.length - 1)] || []; v.cards.forEach((x, k) => { const key = game === 'steps' ? W(C.word(s.data.words[deck[k]]).gn) : 's:' + P.storyId + ':' + (deck[k] + 1); if (x.ear.vis !== 'hidden' && !has(key)) say(game, 'a speaker on ' + key + ', which has no clip'); }); }
+      /* the house at night: an instruction with no clip is written, its speaker crossed out */
+      if (scr === 'House') { const a = c.plan().asks[st.q || 0]; if (a && !has(W(a.word.gn)) && (v.wave.mute !== 1 || v.order.gn !== a.word.gn + '.')) say(game, 'asks «' + a.word.gn + '», which has no clip, by ear'); }
       now += 1000;
       if (scr === 'Meet' || scr === 'Say') v.next();
       else if (scr === 'Pick' || scr === 'Check') v.options.forEach((o) => o.pick());
@@ -661,6 +667,7 @@ let crossed = 0;
       else if (scr === 'YesNo') v.answers.forEach((o) => o.pick());
       else if (scr === 'Catch') v.stars.forEach((o) => o.pick());
       else if (scr === 'Order') v.cards.forEach((o) => o.pick());
+      else if (scr === 'House') v.rooms.forEach((m) => { m.lamp.pick(); m.tv.pick(); });
       else if (scr === 'Pairs') { const n = v.cards.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { v = c.renderVals(); v.cards[a].flip(); v = c.renderVals(); v.cards[b].flip(); flush(); } }
       flush(); v = c.renderVals();
     }

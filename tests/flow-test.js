@@ -97,6 +97,8 @@ function playGame(scr) {
     /* the order game: every card of the round tapped (the one that comes next goes into its slot, the others shake),
        then the round's timers run */
     else if (scr === 'Order') { (r.v.cards || []).forEach((o) => o.pick()); flush(); }
+    /* the house: every thing of its rooms tapped (the one the instruction names obeys, the others say no) */
+    else if (scr === 'House') { (r.v.rooms || []).forEach((m) => { m.lamp.pick(); m.tv.pick(); }); flush(); }
   }
   r.v = r.c.renderVals();
   if (scr !== 'Story' && !r.v.finished) problems.push('did not finish ' + scr + ' at ' + app.state.cur);

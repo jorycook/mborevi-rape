@@ -1,11 +1,14 @@
 /* The big star of every unit, as Check deals it: its questions (the attempt's words, in their order, the ones brought
    back from earlier units marked) and, round by round, whether the question is heard or read and the three pictures it
-   shows, in their order. Every unit that was written before 2.º grado's unit 6 (the songs, rhymes and tongue twisters)
-   must deal exactly what tests/bigstar.json says: the snapshot was taken from Check as it was before the rhyme and line
-   questions came, on every track, with three salts (three attempts), every unit before it lit (C.sample) and none lit
-   (no word brought back, the unit's own words in their place). A unit added later is not in the snapshot and is not
-   compared. node tests/test-bigstar.js --write takes the snapshot again: only for a change meant to change the big star
-   of the units written before, such as a held clip approved (what is asked by ear follows the voice index).
+   shows, in their order. Every written unit but 2.º grado's unit 6 (the songs, rhymes and tongue twisters, whose
+   questions have rules of their own, below) must deal exactly what tests/bigstar.json says, on every track, with three
+   salts (three attempts), every unit before it lit (C.sample) and none lit (no word brought back, the unit's own words
+   in their place). A unit added later is not in the snapshot, and not compared, until --write puts it there: node
+   tests/test-bigstar.js --write takes the snapshot again, only for a change meant to change a big star, such as a held
+   clip approved (what is asked by ear follows the voice index) or a unit added. It was first taken from Check as it was
+   before the rhyme and line questions came, and again since for the clips approved, for the pictures of a question
+   asked in 1.º grado's units 6 to 8 (a raised hand and what is asked for, no longer the plain thing: 26 attempts
+   changed), and for 3.º grado's unit 1 (18 added).
    Then 2.º grado's unit 6, whose big star asks about its texts first: a rhyme, a question on a line of each other
    night, two words brought back, no picture twice, and its fallbacks (below). */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
@@ -23,7 +26,7 @@ const TRACKS = ['L1', 'L2', 'BI'];
 const SALTS = ['', 'a', 'b'];
 const problems = [];
 
-/* the units of the snapshot: every big star that can be played, but 2.º grado's unit 6 (new with the snapshot) */
+/* the units of the snapshot: every big star that can be played, but 2.º grado's unit 6 (its own rules, below) */
 const NEW = ['g2u06c'];
 const units = () => C.ORDER().flatMap((g) => C.sessions(g).map((s, at) => ({ s, at })).filter(({ s }) => s.kind === 'check' && s.ready && NEW.indexOf(s.id) < 0));
 
@@ -68,7 +71,7 @@ Object.keys(want).forEach((k) => {
   if (i >= 0 || a.length !== b.length) problems.push(k + ': round ' + ((i >= 0 ? i : a.length) + 1) + ' deals «' + (b[i >= 0 ? i : a.length] || 'nothing') + '», not «' + (a[i >= 0 ? i : a.length] || 'nothing') + '»');
   else same++;
 });
-console.log(same + ' of ' + Object.keys(want).length + ' attempts of the units written before 2.º grado\'s unit 6 deal what they dealt');
+console.log(same + ' of ' + Object.keys(want).length + ' attempts of every other unit deal what the snapshot says');
 
 /* 2.º grado's unit 6 (its texts: a poem, a tongue twister, a song), every unit before it lit, on every track and over
    a few attempts: a rhyme question (night 1's poem), a question about a line of night 2's text and of night 3's, and two

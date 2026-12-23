@@ -984,6 +984,32 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
       Object.keys(o).sort().forEach((k) => { out[k] = shape(o[k], n[k]); });
       return out;
     };
+    /* what those boards did not have yet: a picture over each line the child says, the one its lesson gives the line
+       (say's pic). Where the old card had none, the new one must show exactly that picture, at the same size as the
+       speakers'; it is then put back as it was and everything else is compared */
+    const picOf = {};
+    C.ORDER().forEach((g) => C.sessions(g).forEach((s) => ((s.data || {}).say || []).forEach((p) => {
+      if (p.who || !p.pic) return;
+      const gn = C.norm(p.gn);
+      check('«' + p.gn + '» has one picture wherever it is said', !picOf[gn] || picOf[gn] === p.pic, picOf[gn] + ', ' + p.pic);
+      picOf[gn] = p.pic;
+    })));
+    /* and the sky of the say game keeps clear of the microphone's hint: its stars are the old board's but those in the
+       hint's box, and then the old board's are put back too */
+    const HINT = [16, 552, 374, 622], LABEL = [16, 480, 374, 540];
+    const sky = (eng, boxes) => JSON.stringify(eng.starfield('say', 390, 40, 760, 46, eng.SKY_CLEAR.concat(boxes)));
+    const barer = (a, b, eng) => {
+      if (!a || !b || typeof a === 'string' || typeof b === 'string' || !a.field || !b.field) return b;
+      const was = [[], [LABEL]].filter((boxes) => JSON.stringify(a.field) === sky(eng, boxes))[0];
+      return was && JSON.stringify(b.field) === sky(eng, [HINT].concat(was)) ? Object.assign({}, b, { field: a.field }) : b;
+    };
+    const bare = (a, b0, eng) => {
+      const b = barer(a, b0, eng);
+      if (!a || !b || typeof a === 'string' || typeof b === 'string' || !a.item || !b.item || a.item.hasPic || !b.item.hasPic) return b;
+      const pic = picOf[b.item.gn];
+      if (!pic || JSON.stringify(b.item.pic) !== JSON.stringify(eng.pic(pic)) || b.item.picSize !== '96' || !b.item.mine) return b;
+      return Object.assign({}, b, { item: Object.assign({}, b.item, { hasPic: a.item.hasPic, pic: a.item.pic, picSize: a.item.picSize }) });
+    };
     /* one board played tap by tap; at each step its values (the say game: the microphone twice, «Ehendu», «Upéi»;
        the first game: «Ehendu», «Upéi») */
     const trace = (Cls, st, name, clips) => {
@@ -1035,7 +1061,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
                 if (a.length !== b.length) { diff.push(s.id + ' ' + track + ' ' + name + ': ' + a.length + ' steps, now ' + b.length); continue; }
                 for (let i = 0; i < a.length; i++) {
                   const x = typeof a[i] === 'string' ? a[i] : JSON.stringify(shape(a[i], a[i]));
-                  const y = typeof b[i] === 'string' ? b[i] : JSON.stringify(shape(a[i], b[i]));
+                  const y = typeof b[i] === 'string' ? b[i] : JSON.stringify(shape(a[i], bare(a[i], b[i], C)));
                   if (x !== y) { diff.push(s.id + ' ' + track + ' ' + name + (voice ? '' : ' (voice off)') + (clips === all ? '' : ' (no clips)') + ' step ' + i + ': ' + (typeof a[i] === 'string' ? x + ' → ' + y : firstDiff(JSON.parse(x), JSON.parse(y)))); break; }
                 }
                 /* the board's own new values, as the markup had them */
@@ -1086,7 +1112,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
           const a = render(A, props), b = render(B, props);
           mixed++;
           const x = typeof a === 'string' ? a : JSON.stringify(shape(a, a));
-          const y = typeof b === 'string' ? b : JSON.stringify(shape(a, b));
+          const y = typeof b === 'string' ? b : JSON.stringify(shape(a, bare(a, b, OC)));
           if (x !== y) mixDiff.push(name + ' ' + what + ': ' + (typeof b === 'string' ? b : typeof a === 'string' ? 'main\'s ' + a : firstDiff(JSON.parse(x), JSON.parse(y))));
         };
         pair('on its own', {});

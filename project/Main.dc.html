@@ -184,6 +184,10 @@ Voz apagada
    shows that unit's stars to play again, Mborevi'i waits by its big star, and its card leads back to tonight's. A unit
    of another grade (from the sky) shows in its grade, only its own lit stars open, and the card leads back to
    tonight's in the grade in play.
+   A grown-up can open any written unit (from «Para grandes»: the one the class is on, say): the path shows it with all
+   its nights and its big star open, in any order, Mborevi'i on the first one not done, and stays on it night after
+   night; the card offers that night, and beside it the way back to the child's own path. Once all of it is done it is
+   a lit unit like any other, and the card leads back.
    On the top bar: the grade (it opens the sky), the stars, and the grown-ups' screen, which opens only after a
    press-and-hold (the ring around it fills, a third at a time with reduced motion; let go once it is full), so that a
    child does not land there by chance.
@@ -218,6 +222,7 @@ const ASIDE = [50, 302];
 const LOOK = {
   done: { fill: '#FFD34E', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.2, ringO: 0, numInk: '#3B2418' },
   now: { fill: '#FFF3C4', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.34, ringO: 1, numInk: '#3B2418' },
+  open: { fill: '#FFF3C4', stroke: '#3B2418', sw: 2.6, dash: 'none', glow: '#FFD34E', glowO: 0.2, ringO: 0, numInk: '#3B2418' },
   locked: { fill: '#2E2272', stroke: '#9C8BF0', sw: 2.2, dash: 'none', glow: '#B9A6FF', glowO: 0, ringO: 0, numInk: '#D3CBFF' },
   soon: { fill: '#1E1650', stroke: '#8F80E6', sw: 2, dash: '4 4', glow: '#B9A6FF', glowO: 0, ringO: 0, numInk: '#C4BAF5' },
   moon: { fill: '#FFE7A3', stroke: '#3B2418', sw: 2.4, dash: 'none', glow: '#FFE7A3', glowO: 0.18, ringO: 0, numInk: '#3B2418' },
@@ -441,12 +446,14 @@ const dust = C.dust(band, 'dust-' + g, 170, 76);
 /* a unit of another grade reopened from the sky: only its own lit stars open (that grade's next night is not
    tonight's: the card and Back lead back to the grade in play) */
 const visiting = !!(path.view && app.viewFrom && app.viewFrom !== g);
+/* a unit opened by a grown-up, not all done yet: each of its steps can be played */
+const opened = !!(path.view && path.opened);
 let nowIx = -1;
 const stops = path.stops.map((st, i) => {
 const p = band.at(C.MAIN_STOPS[i]);
 const s = st.s;
 const done = s ? C.complete(app, s) : false;
-const isNow = !!(s && cur && s.id === cur.id) && !visiting;
+const isNow = !!(s && cur && s.id === cur.id) && (opened || !visiting);
 if (isNow) nowIx = i;
 let look = 'locked';
 let r = 17;
@@ -466,13 +473,14 @@ open = nav('Sky'); href = 'Sky.dc.html'; off = 'false';
 } else {
 const big = s.kind === 'check';
 r = big ? 25 : st.role === 'ahead' ? 14 : 17;
-look = done ? 'done' : isNow ? 'now' : s.ready ? 'locked' : 'soon';
+const free = opened && s.ready && s.unit === path.view;
+look = done ? 'done' : isNow ? 'now' : free ? 'open' : s.ready ? 'locked' : 'soon';
 d = C.puffyD(0, 0, r);
 if (done) face = big ? 'M-9 -1q3.4-4.6 6.8 0M2.2 -1q3.4-4.6 6.8 0M-4.6 6q4.6 4.6 9.2 0' : FACE;
 if (!big && !done) num = String(s.night);
 const name = big ? 'Estrella grande de la unidad ' + s.unit : 'Noche ' + s.night + ' de la unidad ' + s.unit;
-aria = name + (done ? ': hecha. Jugar otra vez' : isNow ? ': es la de hoy. Abrir' : s.ready ? ': todavía no' : ': en preparación');
-if (done || isNow) {
+aria = name + (done ? ': hecha. Jugar otra vez' : isNow ? ': es la de hoy. Abrir' : free ? ': abierta. Jugar' : s.ready ? ': todavía no' : ': en preparación');
+if (done || isNow || free) {
 off = 'false';
 href = big ? 'Check.dc.html' : 'Tonight.dc.html';
 open = (e) => { if (act) { e.preventDefault(); act.open(s.id); } };
@@ -501,7 +509,7 @@ if (at < 0) { for (let i = stops.length - 1; i >= 0; i--) { const s = path.stops
 if (at < 0) at = 0;
 /* on a unit reopened to play again he waits by its big star */
 const checkIx = path.stops.findIndex((x) => x.role === 'check');
-if (path.view && checkIx >= 0) at = checkIx;
+if (path.view && !opened && checkIx >= 0) at = checkIx;
 /* a walk not started yet: the tapir waits on the star it comes from */
 if (pending) { for (let i = 0; i < path.stops.length; i++) { const s = path.stops[i].s; if (s && s.id === app.walk.from) { at = i; break; } } }
 const walking = this.state.f != null;
@@ -533,7 +541,7 @@ this.timers.push(setTimeout(() => this.setState({ pose: null }), 900));
 const units = C.units(g).length;
 const seen = path.view || 0;
 let card;
-if (seen) {
+if (seen && !opened) {
 /* tonight's night, in the grade in play (the one the unit was reopened from, when it is of another grade) */
 const tonight = visiting ? C.next(app, app.viewFrom) : cur;
 card = {
@@ -603,10 +611,13 @@ go: (e) => { if (!act) return; e.preventDefault(); if (there) act.grade(there.co
    card's rows then stand closer, so that it grows by only a few pixels and leaves the Moon by the path in sight */
 const order = C.ORDER();
 const mine = !seen && !!cur && !!app.home && order.indexOf(app.home) > order.indexOf(g) && !!C.next(app, app.home) ? C.meta(app.home) : null;
-card.home = mine
+/* in a unit a grown-up opened, the second button leads back to the child's own path */
+card.home = opened
+? { on: true, line: 'Esta unidad la abrió un grande.', btn: 'Jaha!', btnEs: 'Volver al camino', go: (e) => { if (act) { e.preventDefault(); act.view(null); } } }
+: mine
 ? { on: true, line: '¡Hay noches nuevas en ' + mine.label + '!', btn: 'Jaha!', btnEs: 'Ir a ' + mine.label, go: (e) => { if (act) { e.preventDefault(); act.grade(app.home); } } }
 : { on: false, line: '', btn: '', btnEs: '', go: (e) => e.preventDefault() };
-card.gap = mine ? '6px' : '10px';
+card.gap = opened || mine ? '6px' : '10px';
 /* the grown-ups' gate: held, a handle's ring fills; a short tap says to hold it. Two handles, the same gate: their
    icon, and while the voice is off the «Voz apagada» chip (each fills its own ring, around what the finger holds) */
 const press = (by) => (e) => { if (!act || (e && e.button > 0)) return; this.holdStart(by); };

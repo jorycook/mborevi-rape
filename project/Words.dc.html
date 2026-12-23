@@ -21,7 +21,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 50px 16px 0; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="width: 390px; height: var(--list-h, 844px); box-sizing: border-box; padding: 50px 16px 0; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; overflow: hidden">
 
 <div style="display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
 <a href="Grownups.dc.html" onClick="{{ toGrownups }}" aria-label="Volver a Para grandes" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
@@ -57,6 +57,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.3"><span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 18px; font-weight: 800; color: #2A1B3D">{{ grp.gn }}</span>{{ grp.es }}</div>
 </div>
 <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: {{ it.top }}">
+<sc-if value="{{ it.head }}" hint-placeholder-val="{{ false }}">
+<h3 style="margin: 6px 0 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">ENTRE LOS DOS</h3>
+</sc-if>
 <div style="min-height: 60px; box-sizing: border-box; padding: 4px 6px 4px 4px; border-radius: 18px; background: {{ it.bg }}; border: 2px solid #E4DCF2; display: flex; align-items: center; gap: 10px">
 <div aria-hidden="true" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
 <sc-if value="{{ it.hasPic }}" hint-placeholder-val="{{ true }}">
@@ -78,6 +82,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<sc-if value="{{ it.role }}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-start; padding: 1px 8px; border-radius: 10px; background: {{ it.roleBg }}; font-size: 13px; font-weight: 800; color: #2A1B3D; line-height: 1.35">{{ it.role }}</div>
+</sc-if>
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2">{{ it.gn }}</div>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ it.es }}</div>
 </div>
@@ -92,6 +99,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="flex-shrink: 0; box-sizing: border-box; max-width: 86px; padding: 3px 8px; border-radius: 12px; border: 1.5px dashed #8F80E6; font-size: 13px; font-weight: 800; color: #5C4E86; line-height: 1.2; text-align: center">sin voz todavía</div>
 </sc-if>
 </div>
+</div>
 </sc-for>
 </section>
 </sc-for>
@@ -100,16 +108,24 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* «Palabras para practicar», for the grown-ups (opened from their screen): the words and the dialogue lines of every
-   night the child has played (a game of it, at least), unit by unit, the latest unit first (the grade in play first,
-   then the others from the highest), each once, with its picture and what it means in Spanish. A word or line with a
-   voice clip has a button that plays it (through the same voice the games use, so it follows the voice switch: while
-   the voice is off the buttons go, and the screen says so); one whose clip is still waiting for a Guarani speaker's
-   approval says «sin voz todavía». Above them, four tips on saying them, checked by the Guarani team like the
-   lessons: the y, the nasal mark, the puso, and the j and the h, each with a word of the app as its example (in a
-   Guarani span, so that a screen reader says it in Guarani). The clips of a grade other than the one in play are asked
-   for when the screen opens.
+/* «Palabras para practicar», for the grown-ups (opened from their screen): the words and the lines of every night the
+   child has played (a game of it, at least), unit by unit, the latest unit first (the grade in play first, then the
+   others from the highest) and in a unit its latest night first, each word once, with its picture and what it means in
+   Spanish (a thing with a use, then what it is used for). A night's lines said between two (a dialogue, a poem or a
+   song in turns) come after its words as they are said, all of them and in their order, under «ENTRE LOS DOS»: each
+   says whose it is, the grown-up's («Vos», with the part to play: Mborevi'i's, the teacher's or the friend's) or the
+   child's («Tu hija o hijo»); lines the child says alone are listed as the words are. A word or line with a voice clip
+   has a button that plays it (through the same voice the games use, so it follows the voice switch: while the voice is
+   off the buttons go, and the screen says so); one whose clip is still waiting for a Guarani speaker's approval says
+   «sin voz todavía». Above them, four tips on saying them, checked string by string as the lessons are
+   (docs/strings6-check.json): the y, the nasal mark, the puso, and the j and the h, each with a word of the app as its
+   example (in a Guarani span, so that a screen reader says it in Guarani). The clips of a grade other than the one in
+   play are asked for when the screen opens.
    On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2 played. */
+/* the part a grown-up plays in a night's lines, by who says them there (tp-grades.js: who; the child's have none, or
+   nde in a song) */
+const PART = { mborevi: 'Vos, de Mborevi\'i', "mbo'ehára": 'Vos, de maestra', 'irũ': 'Vos, de amiga' };
+const CHILD = 'Tu hija o hijo';
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -127,13 +143,14 @@ if (this.props.app) return this.props.app;
 if (!this.sample) this.sample = C.view(C.sample('g1', 'L2', 5));
 return this.sample;
 }
-/* the units played, latest first, each with its words and lines; every word or line once */
+/* the units played, latest first, each with its nights, latest first: a night's words, each word once in the whole
+   list, then its lines (said between two: all, in their order, but a talk that is listed already) */
 lists(app) {
 const C = window.tpCourse;
 const played = (id) => { const had = (app.done || {})[id] || {}; return Object.keys(had).some((k) => had[k] && (k === 'ok' || C.GAMES[k])); };
 const order = C.ORDER().slice().reverse();
 const grades = [app.grade].concat(order.filter((g) => g !== app.grade)).filter((g) => g);
-const seen = {};
+const seen = {}, talks = {};
 const groups = [];
 const used = [];
 grades.forEach((g) => {
@@ -146,10 +163,24 @@ const add = (gn, es, pic) => {
 const k = C.fold(gn);
 if (!k || seen[k]) return;
 seen[k] = 1;
-items.push({ gn: C.norm(gn), es, pic, key: 'w:' + k });
+items.push({ gn: C.norm(gn), es, pic, key: 'w:' + k, id: k });
 };
-nights.forEach((s) => (s.data.words || []).forEach((w) => add(w.gn, w.es, w.pic || w.gn)));
-nights.forEach((s) => (s.data.say || []).forEach((l) => add(l.gn, l.es, null)));
+/* a night: its words, then what is said in it */
+const night = (s) => {
+(s.data.words || []).forEach((w) => { add(w.gn, w.es, w.pic || w.gn); if (w.use) add(w.use.full, w.use.fullEs, w.pic || w.gn); });
+const say = s.data.say || [];
+const his = (l) => !!PART[l.who];
+if (!say.some(his) || say.every(his)) { say.forEach((l) => add(l.gn, l.es, l.pic || null)); return; }
+const whole = say.map((l) => C.fold(l.gn)).join('|');
+if (talks[whole]) return;
+talks[whole] = 1;
+say.forEach((l, i) => items.push({ gn: C.norm(l.gn), es: l.es, pic: l.pic || null, key: 'w:' + C.fold(l.gn), id: s.id + ' ' + i, head: i === 0, role: PART[l.who] || CHILD, child: !his(l) }));
+};
+nights.slice().reverse().forEach((s) => {
+const at = items.length;
+night(s);
+if (at && items[at]) items[at].first = true;
+});
 if (!items.length) return;
 if (used.indexOf(g) < 0) used.push(g);
 groups.push({ grade: g, unit: u, items });
@@ -173,9 +204,10 @@ es: (gn ? ' · ' : '') + (x.unit.es || ''),
 aria: meta.label + ', unidad ' + x.unit.n + (gn ? ', ' + gn : ''),
 items: x.items.map((it) => {
 const voiced = C.voiced({ gn: it.gn });
-const playing = this.state.said && this.state.on === it.key;
+const playing = this.state.said && this.state.on === it.id;
 return {
 gn: it.gn, es: it.es,
+head: !!it.head, top: it.first ? '10px' : '0', role: it.role || '', roleBg: it.child ? '#FFE7A3' : '#EDE6FF',
 hasPic: !!it.pic, isLine: !it.pic,
 pic: C.pic(it.pic || ''),
 can: voiced && !quiet,
@@ -183,13 +215,13 @@ held: !voiced,
 bg: playing ? '#CFE6FF' : '#FFFFFF',
 btnBg: playing ? '#8EC5FF' : '#FFD34E',
 aria: 'Escuchar: ' + it.gn,
-listen: () => { this.setState({ on: it.key }); C.listen(this, it.key); }
+listen: () => { this.setState({ on: it.id }); C.listen(this, it.key); }
 };
 })
 };
 });
 return {
-sub: 'Las palabras y frases de las noches que ya jugó tu hija o tu hijo, con lo que quieren decir, para decirlas juntos en casa.',
+sub: 'Las palabras de las noches que ya jugó tu hija o tu hijo, con lo que quieren decir, y conversaciones para decir entre los dos.',
 quiet,
 groups,
 empty: !groups.length,

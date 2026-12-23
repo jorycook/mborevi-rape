@@ -2,7 +2,9 @@
 // bank (night.rhymeBank: pairs met before, maybe in another grade, which the rhyme game names aloud: words, with their
 // gloss), the lines of its text (night.text: a poem, a tongue twister or a song; kind 'line', and a poem's line with
 // its last word, end, which the clip must end with) and the questions the big star asks about it (night.text.asks,
-// phrases), the story pages ('s:' + story + ':' + page). Every rhyme word (the text's rhymes, night.text.rhymes, and
+// phrases), the tasks of its things (a word's use, without the thing and whole: 3.º grado's instructions) and what the
+// big star asks about them, or about a recipe's steps (C.asksOf), phrases too, the story pages ('s:' + story + ':' +
+// page). Every rhyme word (the text's rhymes, night.text.rhymes, and
 // the bank's) has itself as its end, so that its clip is heard to end with the whole word, its last syllable the rhyme;
 // so has every word the rhyme game can deal as a wrong card (see wrongCards), which it names aloud too: each in every
 // grade that lists its key, since a key has one clip in every sound file that has it.
@@ -24,7 +26,7 @@ function add(grade, key, text, kind, es, more) {
 /* a poem line's last word (a rhyme word's: the word), as its clip must end with it: folded (lower case, one puso),
    without its punctuation */
 const lastWord = (t) => { const ws = C.fold(t).replace(/[.,;:!?¿¡…"«»()]/g, ' ').trim().split(/\s+/); return ws[ws.length - 1] || ''; };
-const VOICE_ES = { hello: "¡Hola! Me llamo Mborevi'i.", good: '¡Muy bien!', again: 'Probá otra vez.', star: 'Ganaste una estrella.', big: '¡La estrella grande brilla!', joy: '¡Felicitaciones!', first: '¿Qué pasó primero?' };
+const VOICE_ES = { hello: "¡Hola! Me llamo Mborevi'i.", good: '¡Muy bien!', again: 'Probá otra vez.', star: 'Ganaste una estrella.', big: '¡La estrella grande brilla!', joy: '¡Felicitaciones!', first: '¿Qué pasó primero?', steps: '¿Qué hacemos primero?' };
 C.grades().forEach((g) => {
   C.sessions(g.code).forEach((s) => {
     if (!s.ready) return;
@@ -42,6 +44,11 @@ C.grades().forEach((g) => {
       (text.lines || []).forEach((l) => add(g.code, 'w:' + C.fold(l.gn), l.gn, 'line', l.es, text.kind === 'poem' ? { end: lastWord(l.gn) } : {}));
       /* a question whose Guarani is not written yet (its Spanish shows alone on the big star) has nothing to voice */
       (text.asks || []).forEach((a) => { if (a.gn) add(g.code, 'w:' + C.fold(a.gn), a.gn, 'phrase', a.es); });
+      /* a thing's use, its task without the thing and whole, and the question the big star asks about it or about a
+         recipe's step */
+      (s.data.words || []).forEach((w) => { if (w.use) [[w.use.gn, w.use.es], [w.use.full, w.use.fullEs]].forEach((x) => add(g.code, 'w:' + C.fold(x[0]), x[0], 'phrase', x[1])); });
+      const about = C.asksOf(s);
+      if (about && !about.text) about.asks.forEach((a) => add(g.code, 'w:' + C.fold(a.gn), a.gn, 'phrase', a.es));
       (s.data.say || []).forEach((p) => add(g.code, 'w:' + C.fold(p.gn), p.gn, 'phrase', p.es));
       if (s.data.story) {
         const st = (window.__tpStories || {})[s.data.story];
