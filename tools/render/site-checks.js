@@ -2842,7 +2842,8 @@ function visits(site) {
   if (want(61)) {
     const site = await pagesLike();
     const { START, text, visit, offline, words, firstVisit } = visits(site);
-    /* how many files have a copy that ends as it should (a copy cut short would be another length) */
+    /* how many files have a copy that ends as it should (a copy cut short would be another length; the worker's own
+       mark among them, sw-2, is empty) */
     const copies = (p) => p.evaluate(async () => {
       const n = (await caches.keys()).filter((x) => x.indexOf('mborevi-rape-') === 0)[0], c = await caches.open(n), out = {};
       for (const r of await c.keys()) out[r.url.split('?')[0]] = (await (await c.match(r)).text()).length;
@@ -2879,7 +2880,7 @@ function visits(site) {
         await q.waitForTimeout(how === 'cut' ? 6000 : 3500);
         site.set({ files: {}, cut: false });
         await offline(ctx, true);
-        const v = await visit(ctx), after = await copies(v.p), short = Object.keys(before).filter((u) => !after[u] || after[u] < before[u]);
+        const v = await visit(ctx), after = await copies(v.p), short = Object.keys(before).filter((u) => !(u in after) || after[u] < before[u]);
         check(`${how === 'cut' ? 'after a visit whose every answer broke off in the middle' : 'after a visit on a full phone'}, following a deploy, every file still has a whole copy and the app opens without a connection`,
           /NOCHE 3 DE 3/.test(v.t) && !short.length && Object.keys(before).length > 30, `${Object.keys(before).length} files, ${short.length} lost or cut ${short.slice(0, 3).join(' ')} | ${v.t.slice(0, 60)}`);
         await offline(ctx, false);
