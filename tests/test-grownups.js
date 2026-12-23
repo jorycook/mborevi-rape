@@ -65,7 +65,8 @@ const appOf = (st) => {
   const a = { state: Object.assign(C.fresh(), { started: true, screen: 'Main' }, st) };
   const h = C.handlers(() => a.state, (fn) => { a.state = Object.assign({}, a.state, fn(a.state) || {}); });
   a.act = new Proxy(h, { get: (o, k) => (typeof o[k] === 'function' ? (...x) => { now += 1000; checked++; return o[k](...x); } : o[k]), set: (o, k, v) => { o[k] = v; return true; } });
-  a.board = (name) => new Board[name]({ app: C.view(a.state), act: a.act }).renderVals();
+  /* a board as it stands: Shine's star in its place, which its button waits for */
+  a.board = (name) => { const b = new Board[name]({ app: C.view(a.state), act: a.act }); if (name === 'Shine') b.setState({ flown: true, landed: true }); return b.renderVals(); };
   a.path = () => C.path(a.state, a.state.grade);
   a.play = () => { for (let i = 0; i < 9 && a.state.screen === 'Tonight'; i++) a.act.finish(C.view(a.state).game); };
   return a;
@@ -393,8 +394,8 @@ check('a grade with its last star lit early was played', early > 0, early);
 }
 
 /* the grades: a tap picks one, and its card, which on a short phone is under the big button, comes into view then
-   (tools/render/site-checks.js, part 76, measures it). The second tap of a double tap, which may land on another grade as
-   the list moves, picks nothing; an engine from before act.tap leaves it to the finger */
+   (tools/render/site-checks.js, part 76, measures it). The second tap of a double tap, which may land on another
+   grade as the list moves, picks nothing; an engine from before act.tap leaves it to the finger */
 {
   let free = true, seen = 0;
   const grades = (v) => [].concat(...v.groups.map((y) => y.items)), on = (x) => grades(x.renderVals()).filter((i) => i.pressed === 'true').map((i) => i.code).join();

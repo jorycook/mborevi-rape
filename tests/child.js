@@ -1,10 +1,10 @@
 /* The app's boards played in Node as a child plays them on a phone, for tests/test-tales.js, test-help.js,
    test-lost.js, test-games.js, test-recall.js and test-star.js (this file is no test of its own): a clock of its own;
    a sound on it, whose every clip lasts CLIP ms and plays to its end (the voice can be off, the clips missing, the
-   grade's voice file failed); a finger that touches the screen (hand), or a tap that none made (reader: a screen
-   reader's, a keyboard's); and each board opened on a step of the path, in the app or on its own, and drawn again
-   after every change, as the App draws it. A line that ends in two marks («¡Hola!.», «Va a entrar..»), whether the
-   eye or a screen reader gets it, stops the test. */
+   grade's voice file failed); a finger that touches the screen (hand), each time at another place or again and again at
+   the same one, or a tap that none made (reader: a screen reader's, a keyboard's); and each board opened on a step of
+   the path, in the app or on its own, and drawn again after every change, as the App draws it. A line that ends in two
+   marks («¡Hola!.», «Va a entrar..»), whether the eye or a screen reader gets it, stops the test. */
 global.window = global; global.navigator = {};
 const heard = {};
 const page = { state: 'visible', put(state) { page.state = state; (heard.visibilitychange || []).slice().forEach((f) => f({ type: 'visibilitychange' })); } };
@@ -39,10 +39,22 @@ const run = (ms) => {
   }
   now = Math.max(now, until);
 };
-/* a finger touches the screen ms after the last thing, wherever the tap then lands; a tap no finger made */
 const tell = (t, e) => (heard[t] || []).slice().forEach((f) => f(Object.assign({ type: t }, e)));
-const hand = (ms) => { now += ms; tell('pointerdown', { pointerType: 'touch' }); tell('click', { detail: 1, pointerType: 'touch' }); };
-const reader = (ms) => { now += ms; tell('click', { detail: 0, pointerType: '' }); };
+/* the places of the screen: a button each, 110 px from the next. What a tap needs to know of it is where it lies */
+const button = (k) => {
+  const box = { left: 110 * (k % 10), top: 110 * Math.floor(k / 10) }, el = { closest: (q) => (/\bbutton\b/.test(q) ? el : null), getBoundingClientRect: () => box };
+  return Object.assign(box, { right: box.left + 100, bottom: box.top + 100 }) && el;
+};
+/* a finger touches the screen ms after the last thing: on a button no tap was on of late, or at the place given (at, a
+   number from 0 to 99: the same one each time, for a finger that goes on tapping there); a tap no finger made, which
+   names a button and no point of it */
+let spot = 0;
+const hand = (ms, at) => {
+  const target = button(at === undefined ? 100 + (spot = (spot + 1) % 100) : at), box = target.getBoundingClientRect();
+  const e = { target, pointerType: 'touch', clientX: box.left + 50, clientY: box.top + 50 };
+  now += ms; tell('pointerdown', e); tell('click', Object.assign({ detail: 1 }, e));
+};
+const reader = (ms, at) => { now += ms; tell('click', { target: button(at === undefined ? 100 + (spot = (spot + 1) % 100) : at), detail: 0, pointerType: '', clientX: 0, clientY: 0 }); };
 
 /* the sound: said, what it was asked for, one after another */
 let voice = true, clips = true, lost = false, cur = null;

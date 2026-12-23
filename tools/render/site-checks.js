@@ -1,23 +1,24 @@
 // Checks what the public site (index.html) does beyond drawing the screens, which the walks and parity.js cover:
 // progress kept on the device (and kept right when lessons are put in, taken out or renamed, or two copies of the app
-// are open, or when the browser keeps nothing), «Abrir sin lo jugado», the phone's Back (also with the browser's own Back,
-// which skips entries a page adds without a tap), windows too short for the app and phones held sideways, a board that
-// fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards one after
-// another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de nuevo»
-// offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a tongue twister, with the voice
-// off), the early sound file, a voice file late, stalled, failed or with a damaged clip, the loading screen and its one
-// wave of boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens around the
-// path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being
-// written and a grade played through, a unit reopened, the home language and the grade changed from the grown-ups'
-// screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone advice and where the progress is
-// kept, the windows of small phones; a tongue twister's run stopped by a page put aside; the words from before that a
-// night opens on; several children on one phone, each with a path of their own; larger letters on the screens a family
-// reads; the path where all of these meet; a visit cut after a deploy, with the site's worker of today and of before
-// (sw.js, runtime/dc.js, index.html); and the listening page (voces/voces.html), whose marks stay in the browser. A
-// context whose requests page.route rewrites blocks the service worker, which would hide them.
+// are open, or when the browser keeps nothing), «Abrir sin lo jugado», the phone's Back (also with the browser's own
+// Back, which skips entries a page adds without a tap), windows too short for the app and phones held sideways, a
+// board that fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards
+// one after another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de
+// nuevo» offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a tongue twister, with
+// the voice off), the early sound file, a voice file late, stalled, failed or with a damaged clip, the loading screen
+// and its one wave of boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens
+// around the path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade
+// still being written and a grade played through, a unit reopened, the home language and the grade changed from the
+// grown-ups' screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone advice and where
+// the progress is kept, the windows of small phones; a tongue twister's run stopped by a page put aside; the words
+// from before that a night opens on; several children on one phone, each with a path of their own; larger letters on
+// the screens a family reads; the path where all of these meet; a visit cut after a deploy, with the site's worker of
+// today and of before (sw.js, runtime/dc.js, index.html); and the listening page (voces/voces.html), whose marks stay
+// in the browser. A context whose requests page.route rewrites blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
-// ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
-// commands at once: about half an hour in one, half of it checks 21 to 34 (lines that are slow, or answer nothing).
+// ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over
+// several commands at once: about half an hour in one, half of it checks 21 to 34 (lines that are slow, or answer
+// nothing).
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
 const recall = require('./recall.js');
@@ -316,16 +317,26 @@ function visits(site) {
     }
     return n;
   };
-  /* the first visit, with a connection: Preescolar, its third night */
+  /* the worker that a visit brings (the page asks for it once the app has started) in charge: the browser lets the one
+     before it finish first, which, on a busy machine, can be half a minute with nothing to do */
+  const changed = async (p) => {
+    for (let i = 0, calm = 0; i < 240 && calm < 4; i++) {
+      await p.waitForTimeout(500);
+      calm = (await p.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => !!r && !r.installing && !r.waiting && !!r.active && r.active.state === 'activated')).catch(() => false)) ? calm + 1 : 0;
+    }
+  };
+  /* the first visit, with a connection: Preescolar, its third night (opened again once every file has its copy: with
+     an earlier worker the start page then sets them all aside) */
   const firstVisit = async (ctx) => {
     const { p } = await visit(ctx);
+    await copied(p);
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; C.store(C.sample('pre', 'L2', 2)); });
     await p.reload({ waitUntil: 'load' });
     await p.waitForSelector('text=NOCHE', { timeout: 20000 });
     const kept = await copied(p);
     return { p, kept };
   };
-  return { START, text, copied, visit, offline, words, firstVisit };
+  return { START, text, copied, visit, offline, words, changed, firstVisit };
 }
 
 /* the site's worker as it was before today's: it lets a file's copy go as the new one begins to come, leaves the copies
@@ -3241,7 +3252,7 @@ const copiesOf = (p) => p.evaluate(async () => {
   // leaves its mark: from then on nothing is set aside
   if (want(66)) {
     const site = await pagesLike();
-    const { visit, offline, firstVisit } = visits(site);
+    const { visit, offline, changed, firstVisit } = visits(site);
     const earlier = earlierWorker(), kept = copiesOf;
     try {
       site.set({ files: { '/sw.js': earlier }, maxAge: 0 });
@@ -3265,6 +3276,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       }
       site.set({ tear: null, wait: 0, lose: null });
       const v = await visit(ctx);
+      await changed(v.p);
       let now = {};
       for (let i = 0; i < 60 && !(Object.keys(now).length === 1 && now['mborevi-rape-1'].includes('/sw-2')); i++) { await v.p.waitForTimeout(500); now = await kept(v.p); }
       const all = now['mborevi-rape-1'] || [], missing = had.filter((u) => !all.includes(u));
@@ -3668,7 +3680,7 @@ const copiesOf = (p) => p.evaluate(async () => {
   // without a connection after that visit and after the next; and with room again a visit leaves nothing aside
   if (want(77)) {
     const site = await pagesLike();
-    const { START, visit, offline, firstVisit } = visits(site);
+    const { START, visit, offline, changed, firstVisit } = visits(site);
     const earlier = earlierWorker(), rows = [], wrong = [];
     try {
       for (const room of [300, 1000, 2000, 3000]) {
@@ -3682,9 +3694,10 @@ const copiesOf = (p) => p.evaluate(async () => {
         await limit(room);
         site.set({ files: {}, stamp: '\n' });
         const row = [room + ' KB'], count = (k) => Object.keys(k).sort().map((n) => n.slice(-1) + ':' + k[n].length).join(' ');
-        /* a visit with a connection, until the copies have stayed as they are for two seconds */
+        /* a visit with a connection, until the copies have stayed as they are for two seconds under today's worker */
         const online = async () => {
           const v = await visit(ctx);
+          await changed(v.p);
           let last = '', same = 0, k = {};
           for (let i = 0; i < 60 && same < 4; i++) { await v.p.waitForTimeout(500); k = await copiesOf(v.p); const now = count(k); same = now === last ? same + 1 : 0; last = now; }
           await v.p.close();
@@ -3712,12 +3725,14 @@ const copiesOf = (p) => p.evaluate(async () => {
 
   // 78. a finger that goes on tapping, with real touches: each right card of a big star tapped five times, 300 ms
   // apart, so that the last ones fall on the next question. None of them answers it: every question is right at the
-  // first try. Then a child who waits: one tap on a wrong card, a second after the question came, is an answer
+  // first try. The same with each right card tapped once while a second finger goes on tapping a corner of the screen,
+  // and with a palm laid on two cards at once before it, which chooses neither. Then a child who waits: one tap on a
+  // wrong card, a second after the question came, is an answer
   if (want(78)) {
     const ctx = await b.newContext(Object.assign({}, phone, { viewport: { width: 360, height: 640 } }));
     const p = await ctx.newPage(), line = await ctx.newCDPSession(p);
-    const tap = async ({ x, y }) => {
-      await line.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    const tap = async (...at) => {
+      await line.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at.map(({ x, y }, id) => ({ x, y, id })) });
       await line.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     };
     /* the question on screen, how many were right at the first try, and where the right card and a wrong one are */
@@ -3725,7 +3740,8 @@ const copiesOf = (p) => p.evaluate(async () => {
       const v = b.renderVals(), q = (b.qList || [])[b.state.r], c = [...document.querySelectorAll('#frame button[aria-disabled]')];
       const at = q ? v.options.findIndex((o) => o.key === q.picKey) : -1, mid = (e) => { const r = e && e.getBoundingClientRect(); return e ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
       return { r: b.state.r, first: b.state.first, over: !!v.finished, wrong: (b.state.wrong || []).length, right: mid(c[at]), other: mid(c[at ? 0 : 1]) }; })()`);
-    const play = async (drum) => {
+    const play = async (how) => {
+      const drum = how === 'drum';
       await seeded(p, "return Object.assign(C.sample('g1', 'L2', C.sessions('g1').findIndex((s) => s.id === 'g1u02c')), { home: 'g1' });");
       await clickName(p, 'link', /¡Vamos!/);
       const seen = [];
@@ -3733,18 +3749,28 @@ const copiesOf = (p) => p.evaluate(async () => {
         const q = await look();
         if (!q || q.over || !q.right) break;
         seen.push(q.r + 1);
-        await p.waitForTimeout(1000);
-        if (!drum) { await tap(q.other); await p.waitForTimeout(700); }
+        const corner = async (n) => { for (let i = 0; i < n; i++) { await tap({ x: 12, y: 628 }); await p.waitForTimeout(300); } };
+        if (how === 'corner') await corner(4); else await p.waitForTimeout(1000);
+        if (how === 'wait') { await tap(q.other); await p.waitForTimeout(700); }
+        if (how === 'palm') {
+          await tap(q.other, q.right); await p.waitForTimeout(700);
+          const now = await look();
+          if (now.r !== q.r || now.wrong || (await p.evaluate(`${BOARD('questions')}.renderVals().say.gn`)) === 'Iporãite!') seen.push('the palm chose a card');
+        }
         const wrong = (await look()).wrong;
         for (let i = 0; i < (drum ? 5 : 1); i++) { await tap(q.right); if (drum) await p.waitForTimeout(300); }
-        if (!drum && !wrong) seen.push('a wrong card not taken');
-        await p.waitForFunction(`(() => { const b = ${BOARD('questions')}; return !b || b.state.r !== ${q.r} || b.renderVals().finished; })()`, null, { timeout: 15000 }).catch(() => seen.push('stays on it'));
+        if (how === 'wait' && !wrong) seen.push('a wrong card not taken');
+        const next = p.waitForFunction(`(() => { const b = ${BOARD('questions')}; return !b || b.state.r !== ${q.r} || b.renderVals().finished; })()`, null, { timeout: 15000 }).then(() => true, () => seen.push('stays on it'));
+        if (how === 'corner') { let on = true; next.then(() => { on = false; }); while (on) await corner(1); }
+        await next;
       }
       const end = await look();
       return { seen: seen.join(', '), first: end && end.first, over: !!(end && end.over), text: (await frameText(p)).match(/\d de \d a la primera/) };
     };
-    const glad = await play(true), slow = await play(false);
+    const glad = await play('drum'), two = await play('corner'), palm = await play('palm'), slow = await play('wait');
     check('a finger that drums on each right card of a big star answers no other question: all right at the first try', glad.over && glad.first === 5 && glad.seen === '1, 2, 3, 4, 5', JSON.stringify(glad));
+    check('…a right card tapped once counts, though a second finger goes on tapping a corner of the screen', two.over && two.first === 5 && two.seen === '1, 2, 3, 4, 5', JSON.stringify(two));
+    check('…and a palm laid on two cards at once chooses neither', palm.over && palm.first === 5 && palm.seen === '1, 2, 3, 4, 5', JSON.stringify(palm));
     check('…and a wrong card tapped once the question has been there a while counts as a first try', slow.over && slow.first === 0 && slow.seen === '1, 2, 3, 4, 5', JSON.stringify(slow));
     await ctx.close();
   }

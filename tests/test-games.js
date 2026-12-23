@@ -20,9 +20,11 @@
      Guarani; once answered, only how it went.
    - The phone's clock put back an hour: every tap is answered all the same.
    - A finger that goes on tapping the card that was right, quickly or once in a while, in every game that asks one
-     question after another, the big stars and the tales' games too: no tap answers the next question before that
-     finger has rested or the question has been there for a moment; then the first one does, and one that mends a slip
-     at once counts as well.
+     question after another, the big stars and the tales' games too, and on the last piece of a word, a sentence, a
+     story or a recipe put together: none of its taps answers what comes next. Once it has rested, twice as long as it
+     had been pausing (0.6 seconds at the least, 1.2 at the most), the first one does; one on another card always does,
+     whatever a second finger does meanwhile; and a question 4 seconds old takes them all. In a question's first moment
+     no tap counts, whoever makes it.
    tests/test-help.js holds what is said by itself, the waits and the help; tests/test-tales.js the tales' games.
    Usage: node tests/test-games.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
@@ -561,7 +563,7 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
       at: (v, f) => v.options.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
     })
   };
-  /* what lies under the finger at a place, as the screen is now */
+  /* what lies under the finger at a place, as the screen is now (the places are the cards', in their order) */
   const under = (v, at) => {
     const l = v.rooms ? [].concat(...v.rooms.map((r) => [r.lamp, r.tv])) : v.options || v.stars || v.answers || v.keys;
     const o = (l || [])[at];
@@ -569,13 +571,15 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
   };
   const missed = (b) => { const x = b.c.state; return (Array.isArray(x.wrong) ? x.wrong.length : 0) + (x.tried ? x.tried.length : 0) + (typeof x.miss === 'number' ? x.miss : 0); };
   const question = (b) => { const x = b.c.state; return [x.part || '', x.t || 0, x.q || 0, x.r || 0, x.i || 0].join(':'); };
+  /* 50 ms go by; the board is drawn again if that changed it (v: as it was drawn last) */
+  const tick = (b, v) => { const x = b.c.state; run(50); return b.c.state === x ? v : b.draw(); };
   /* (the games that ask one thing after another: a word built or a story put in order is one round of many taps) */
   const all = list.filter(([, , g]) => !/^(build|sentence|order|steps)$/.test(g)).concat(
     ...NIGHTS.map((s) => TRACKS.map((t) => K.games(s, t).filter((g) => g === 'wh' || g === 'make').map((g) => [s, t, g]))).flat(), STARS.flatMap((s) => TRACKS.map((t) => [s, t, 'check'])));
   const count = {};
   all.forEach(([s, t, game]) => {
     if (TRACKS.indexOf(t) !== (NIGHTS.indexOf(s) + STARS.indexOf(s) + 2) % 3) return;
-    [200, 450, 700].forEach((gap) => {
+    [200, 450, 700, 900].forEach((gap) => {
       const P = (tales[game] || PLAYERS[game])(s), where = game + ' at ' + s.id + ' ' + t + ', a tap every ' + gap + ' ms';
       const b = open(game === 'check' ? 'Check' : SCREEN(game), s, t, { game: game === 'check' ? null : game, salt: 'd' });
       hand(300);
@@ -585,46 +589,148 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
         if (!check(where + ': its right answer can be told', !!right, was)) break;
         /* (the first question: a slip mended at once, 250 ms later) */
         const slip = k === 0 && gap === 450 && P.wrong(v, b);
-        hand(GAPS);
-        if (slip) { slip(); v = b.draw(); run(250); hand(0); P.right(v, b)[0](); } else right();
+        hand(GAPS, slip ? P.at(v, slip) : at);
+        if (slip) { slip(); v = b.draw(); run(250); hand(0, at); P.right(v, b)[0](); } else right();
         v = b.draw();
         if (!check(where + ', question ' + (k + 1) + ': the right answer is taken' + (slip ? ' right after a miss' : ''), P.good(v, b), v.say)) break;
         /* it goes on for 4 seconds at the same place, whatever comes there */
         let since = -1, taken = false, beat = 0;
         for (let ms = 0; ms < 4000 && !taken; ms += gap) {
-          for (let x = 0; x < gap; x += 50) { run(50); if (question(b) !== was && since < 0) since = 0; else if (since >= 0) since += 50; v = b.draw(); }
-          if (v.finished) break;
-          hand(0);
+          for (let x = 0; x < gap; x += 50) { v = tick(b, v); if (question(b) !== was && since < 0) since = 0; else if (since >= 0) since += 50; }
+          if (v.finished || since >= 4000) break;
+          hand(0, at);
           const f = under(v, at), before = missed(b);
           if (f) f();
           v = b.draw();
           if (since < 0) continue;
           beat++;
           taken = P.good(v, b) || missed(b) > before;
-          /* a quick finger never answers; one that rests 700 ms between taps does, once the question is 600 ms old */
-          if (taken || gap < 600 || since < 550) check(where + ', question ' + (k + 2) + ': ' + (taken ? 'answered by the same finger ' + since + ' ms after it came' : 'not answered'), !taken || (gap > 600 && since >= 600), [was, question(b)]);
+          check(where + ', question ' + (k + 2) + ': answered by the same finger ' + since + ' ms after it came', !taken, [was, question(b)]);
         }
         if (v.finished || taken) break;
         if (since >= 0) count[game] = (count[game] || 0) + beat;
+        /* (it rests: the next question's answer, on that card or on another, counts) */
         v = pass(b, 1500);
-        /* (its last tap was more than 600 ms ago) */
       }
       b.close();
     });
   });
   check('fingers that go on tapping were tried on every game that asks one thing after another', ['pick', 'read', 'recall', 'place', 'use', 'rhyme', 'catch', 'yesno', 'letters', 'house', 'wh', 'make', 'check'].every((g) => count[g] > 20), count);
-  /* in a question's first moment no tap counts, whoever makes it; then each does, close to another or not */
-  const s = STARS[0], b = open('Check', s, 'L2', { salt: 'd' }), P = tales.check(s);
-  hand(300);
-  let v = settle(b);
-  hand(GAPS); P.right(v, b)[0](); v = b.draw();
-  const was = question(b);
-  for (let i = 0; i < 60 && question(b) === was; i++) { run(50); v = b.draw(); }
-  run(300); hand(0); P.right(b.draw(), b)[0](); v = b.draw();
-  check('a tap 300 ms after a question came does not answer it', !P.good(v, b) && question(b) !== was, v.say);
-  run(400); hand(0); P.right(v, b)[0](); v = b.draw();
-  check('the next one, 400 ms later, does', P.good(v, b), v.say);
-  b.close();
+
+  /* …and on what is put together: the finger on the last piece of the word, the sentence, the story or the recipe puts
+     none in the next one, right or wrong */
+  let words = 0;
+  list.filter(([, , g]) => /^(build|sentence|order|steps)$/.test(g)).forEach(([s, t, game], n) => [200, 450, 700].forEach((gap) => {
+    if (TRACKS.indexOf(t) !== n % 3 && game === 'build') return;
+    const P = PLAYERS[game](s), where = game + ' at ' + s.id + ' ' + t + ', a tap every ' + gap + ' ms', b = open(SCREEN(game), s, t, { game, salt: 'd' });
+    hand(300);
+    let v = settle(b), at = -1;
+    for (let i = 0; i < 12 && !P.good(v); i++) { const f = P.right(v)[0]; at = P.at(v, f); hand(GAPS, at); f(); v = b.draw(); }
+    if (!check(where + ': its first round is put together', P.good(v))) return;
+    const was = b.c.state.r, bare = () => { const x = b.c.state; return !(x.used || x.placed || []).length && !(x.miss || 0); };
+    let came = 0;
+    for (let ms = 0; ms < 4000; ms += gap) {
+      run(gap); v = b.draw();
+      if (v.finished) break;
+      hand(0, at);
+      (v.keys ? v.keys[at] ? v.keys[at].tap : () => {} : v.cards[at].pick)();
+      v = b.draw();
+      if (b.c.state.r === was) continue;
+      came++;
+      if (!check(where + ': the same finger puts a piece in the next round', bare(), [ms, b.c.state.used || b.c.state.placed, b.c.state.miss])) break;
+    }
+    if (came) {
+      words += came;
+      v = pass(b, 1500);
+      const f = P.right(v)[0];
+      hand(0, P.at(v, f)); f(); v = b.draw();
+      check(where + ': once it has rested, a tap puts one in', (b.c.state.used || b.c.state.placed).length === 1, [b.c.state.used || b.c.state.placed, b.c.state.miss]);
+    }
+    b.close();
+  }));
+  check('…and on every game where something is put together', words > 300, words);
+
+  /* the big star from its first answer on (at: the place of that card): every 50 ms, the places tapped then, as tap
+     says them (told how long ago the answer was, how old the next question is, -1 before it comes, and where the two
+     right cards are); by: whose taps they are. What comes back is how old that question was as it was answered: 0 if
+     it never was, in the 9 seconds this goes on */
+  const s = STARS[0], P = tales.check(s), OTHER = 50;
+  const play = (tap, by) => {
+    const b = open('Check', s, 'L2', { salt: 'd' });
+    hand(1500);
+    let v = settle(b), since = -1, got = 0;
+    const first = P.right(v, b)[0], at = P.at(v, first), was = question(b);
+    hand(GAPS, at); first(); v = b.draw();
+    for (let ms = 50; ms <= 9000 && !got; ms += 50) {
+      v = tick(b, v);
+      since = question(b) === was ? -1 : since < 0 ? 0 : since + 50;
+      const is = since < 0 ? -1 : P.at(v, P.right(v, b)[0]);
+      if (is === at) check('the second answer lies elsewhere than the first', false, at);
+      [].concat(tap(ms, since, at, is)).filter((x) => x >= 0).forEach((place) => {
+        (by || hand)(0, place);
+        const f = under(v, place), before = missed(b);
+        if (f) f();
+        v = b.draw();
+        if (since >= 0 && !got && (P.good(v, b) || missed(b) > before)) got = since;
+      });
+    }
+    b.close();
+    return got;
+  };
+  const every = (gap) => (ms) => ms % gap === 0;
+  /* in a question's first moment no tap counts, whoever makes it; then each does */
+  check('a tap 550 ms after a question came does not answer it, the next one, at 700 ms, does', play((ms, since, at, is) => (since === 550 || since === 700 ? is : -1)) === 700);
+  check('…a screen reader\'s, or a keyboard\'s, the same', play((ms, since, at, is) => (since === 550 || since === 700 ? is : -1), K.reader) === 700);
+  [200, 300, 450, 600].forEach((gap) => {
+    const goes = every(gap);
+    [[hand, 'a finger'], [K.reader, 'a key']].forEach(([by, who]) => {
+      const alone = play((ms, since, at) => (goes(ms) ? at : -1), by);
+      check(who + ' every ' + gap + ' ms on the card that was right: the next question is answered only as it is 4 seconds old', alone >= 4000 && alone < 4000 + gap, alone);
+      check('…and an answer on another card counts, though that goes on', play((ms, since, at, is) => (goes(ms) ? [at] : []).concat(since === 700 ? is : []), by) === 700);
+    });
+    check('a second finger every ' + gap + ' ms where no card is: the answer counts', play((ms, since, at, is) => (goes(ms) ? [OTHER] : []).concat(since === 700 ? is : [])) === 700);
+    const over = play((ms) => (goes(ms) ? (ms / gap) % 3 : -1));
+    check('a finger from card to card, one every ' + gap + ' ms: none counts before the question is 4 seconds old, whichever it is on', gap * 3 > 1200 || (over >= 4000 && over < 4000 + gap), over);
+  });
+  /* it rests: twice its longest pause of late, 600 ms at the least and 1200 at the most */
+  [[200, 600], [250, 600], [450, 900], [550, 1100], [700, 1200], [1000, 1200]].forEach(([gap, rest]) => [0, 50].forEach((more) => {
+    let last = 0;
+    const got = play((ms, since, at) => {
+      if (since < 200 ? every(gap)(ms) : !last && every(gap)(ms)) { if (since >= 200) last = ms; return at; }
+      return last && ms === last + rest + more ? at : -1;
+    });
+    check('a finger every ' + gap + ' ms, and then a pause of ' + (rest + more) + ' ms: its next tap ' + (more ? 'counts' : 'does not count'), (got > 0) === !!more, got);
+  }));
+  /* an uneven one: the longest of its last three pauses is the one that counts; and two taps make no rhythm yet */
+  const uneven = (pauses) => { let next = pauses[0], k = 0; return (ms, since, at) => { if (ms !== next) return -1; next += pauses[++k % pauses.length]; return at; }; };
+  [[500, 500, 500, 900], [300, 600, 300, 1000], [350, 650, 1150]].forEach((p) => { const got = play(uneven(p)); check('a finger that pauses ' + p.join(', ') + ' ms, over and over: no answer before the question is 4 seconds old', got >= 4000, got); });
+  let came = 0;
+  play((ms, since) => { if (since === 0) came = ms; return -1; });
+  [[1150, false], [1250, true]].forEach(([rest, counts]) => {
+    const got = play((ms, since, at) => ([came - 200, came - 50, came - 50 + rest].indexOf(ms) >= 0 ? at : -1));
+    check('two taps close together just before the question, and one ' + rest + ' ms later: it ' + (counts ? 'counts' : 'does not count'), (got > 0) === counts, got);
+  });
+  /* what a place is: the whole of a button, or 44 px about a tap that fell on none. Two taps, a question, and a third
+     tap a second after the last: [where the first two fall, where the third does, on a button or not, the same
+        place?] */
+  const wide = { getBoundingClientRect: () => ({ left: 100, right: 300, top: 200, bottom: 320 }), closest: () => wide }, air = { closest: () => null };
+  [[110, 210, wide, 290, 310, wide, true], [200, 500, air, 235, 540, air, true], [200, 500, air, 250, 500, air, false], [200, 350, air, 200, 310, wide, true], [200, 400, air, 200, 310, wide, false]]
+    .forEach(([x, y, on, x2, y2, on2, same], i) => {
+      const at = (ms, cx, cy, target) => { run(ms); const e = { target, pointerType: 'touch', clientX: cx, clientY: cy }; K.tell('pointerdown', e); K.tell('click', Object.assign({ detail: 1 }, e)); };
+      const asks = { props: { act: {} } };
+      at(5000, x, y, on); at(300, x, y, on);
+      C.idle(asks, 'place ' + i, () => {});
+      at(1000, x2, y2, on2);
+      check('a tap at ' + [x, y] + ', a question and a tap at ' + [x2, y2] + ' are ' + (same ? '' : 'not ') + 'at one place', C.hasty(asks) === same);
+      asks.gone = true;
+    });
+  /* one tap from when the finger comes down to when it goes up, however long that is: laid there before the question */
+  const asks = { props: { act: {} } }, e = { target: wide, pointerType: 'touch', clientX: 200, clientY: 260 };
+  run(5000); K.tell('pointerdown', e); C.idle(asks, 'long', () => {}); run(1500); K.tell('click', Object.assign({ detail: 1 }, e));
+  check('a finger that was down before the question came, and goes up 1.5 seconds later, does not answer it', C.hasty(asks));
+  run(1300); K.tell('pointerdown', e); K.tell('click', Object.assign({ detail: 1 }, e));
+  check('…and its next tap does', !C.hasty(asks));
+  asks.gone = true;
 }
 
 const missing = Object.keys(C.GAMES).filter((g) => !played[g] && ['meet', 'say', 'story', 'song', 'twister', 'tale', 'wh', 'make'].indexOf(g) < 0);

@@ -14,9 +14,10 @@
      alone; the whole answer is written and said once found; looking at the page before answering is no miss, and a
      double tap one.
    - «Ejapo peteĩ mombe'u» (Make): every story of the four choices (144) is told in the words tp-grades.js has for it,
-     each line said, in its order; a choice can be changed; then the child tells it, with the words put away and the
-     pictures of what was chosen as clues; nobody in the picture stands on another, or out of it; the star is won once,
-     and another story keeps it.
+     each line said, in its order; a choice can be changed, but for ever by a hand that goes on over the cards: 4
+     seconds after the first one the tale goes on with the last; then the child tells it, with the words put away and
+     the pictures of what was chosen as clues; nobody in the picture stands on another, or out of it; the star is won
+     once, and another story keeps it.
    - The order game deals a tale's pages as it does a story's (tests/test-ear.js plays it by ear).
    Then a child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by keys or
    hears the screen read (below).
@@ -376,6 +377,30 @@ const choose = (b, k) => { let v = pass(b, 1300); for (let i = 0; i < 4; i++) { 
       hand(1000); v.options[0].pick(); b.draw(); cuts[how](b); v = pass(b, 4000);
       if (i < 3 ? !v.making || !v.parts[i + 1].now : !v.telling) bad(where, 'after ' + k + ' nothing comes');
     });
+    b.close();
+  });
+}
+{
+  /* a hand that goes on over the cards of the story to make, each 0.45 s another one, and on over the next question's:
+     while its line is said a card chosen gives way to another, for 4 seconds; then the last one stays */
+  TRACKS.forEach((track) => {
+    const b = open('Make', makes[0], track, { game: 'make' }), where = 'the story to make on ' + track + ', a hand that goes on over its cards';
+    let v = pass(b, 1300);
+    C.MAKE.forEach((k, i) => {
+      let first = 0, last = '', ms = 0, changed = 0;
+      for (; ms < 15000 && v.making && b.c.state.i === i; ms += 450) {
+        run(450); v = b.draw();
+        if (!v.making || b.c.state.i !== i) break;
+        hand(0); v.options[(ms / 450) % v.options.length].pick(); v = b.draw();
+        const now = b.c.state.pick[k];
+        if (now && !first) first = ms; else if (now && now !== last) changed++;
+        last = now || last;
+      }
+      if (ms - first < 4000 || ms - first > 4000 + 1300 + 900) bad(where, 'after ' + k + ' the next question comes ' + (ms - first) + ' ms after the first choice');
+      if (changed < 4) bad(where, 'another card takes the place of ' + k + ' ' + changed + ' times');
+      if (b.c.state.pick[k] !== last) bad(where, 'goes on with ' + b.c.state.pick[k] + ', not with the last one chosen, ' + last);
+    });
+    if (!v.telling) bad(where, 'does not come to its tale');
     b.close();
   });
 }

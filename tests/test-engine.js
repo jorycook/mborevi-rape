@@ -172,12 +172,18 @@ Object.keys(C.CONTRAST || {}).forEach((k) => {
 });
 /* what else shows the thing asked: the word by its picture, then the pictures that are never a wrong answer to it
    (C.SHOWS; written here too, so that none is dropped). One way: the star stays a fair wrong picture for «pyhare» */
-const SHOWS = { mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'tandepyhare', 'n1', 'n2', 'n3', 'n4', 'n5'], arai: ['ama'], 'óga': ["mbo'ehao"],
+const SHOWS = { mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape', 'tandepyhare', 'n1', 'n2', 'n3', 'n4', 'n5'], arai: ['ama'], 'óga': ["mbo'ehao"],
+  maitei: ['porandu'], porandu: ['maitei'], guyra: ['ryguasu', 'ype', "urukure'a", 'ñandu guasu'], mbujape: ['ikatu-karu'], 'ñu': ['og̃uahẽ', 'ysyry'],
+  'jagua@near@mborevi': ['jagua@beside@tupa'], 'jagua@far@mborevi': ['jagua@beside@tupa'], 'mitã@near@mborevi': ['jagua@near@mborevi'],
   po: ['iporã'], 'mitã': ['akã'], 'irũ': ['porandu'], mborevi: ['réra'], sy: ['tereguahẽ'], 'okẽ': ['tereguahẽ', 'ikatu-ike'], 'havõ': ['jepohei'],
   "ñe'ẽ": ['porandu', 'réra', 'aguyje'], y: ['ikatu-y'], karu: ['ikatu-karu'], haiha: ['ikatu-haiha'], pelota: ['ikatu-nembosarai'],
   "c-sa'yju": ['kuarahy', 'chipa', 'narã'], 'c-morotĩ': ['vaka'] };
 Object.keys(SHOWS).forEach((a) => SHOWS[a].forEach((p) => { if (!C.shows(a, p)) problems.push('«' + p + '» shows «' + a + '» too, and may be dealt as a wrong picture for it (C.SHOWS)'); }));
-Object.keys(C.SHOWS).forEach((a) => [a].concat(C.SHOWS[a]).forEach((p) => { if (!window.__tpPics[p]) problems.push('C.SHOWS names «' + p + '», which is no picture'); }));
+/* …and what a picture shows as well only while it is alone, with a word said of it: beside the eye, the face is a fair
+   wrong picture for «Che resa» */
+const ALONE = { resa: ['akã'], juru: ['akã'], nambi: ['akã'], 'tĩ': ['akã'] };
+Object.keys(ALONE).forEach((a) => ALONE[a].forEach((p) => { if (!C.shows(a, p, true) || C.shows(a, p)) problems.push('«' + p + '» shows «' + a + '» too, alone and only then (C.ALONE)'); }));
+[C.SHOWS, C.ALONE].forEach((all) => Object.keys(all).forEach((a) => [a].concat(all[a]).forEach((p) => { if (!window.__tpPics[p]) problems.push('C.SHOWS or C.ALONE names «' + p + '», which is no picture'); })));
 /* a colour's word is right beside every picture that is half of that colour or more: how much of each picture of a
    grade that asks a colour is of it (its filled shapes, looked at every 2.5 units; green is «hovy» too) */
 {
@@ -216,7 +222,7 @@ C.ORDER().forEach((g) => C.units(g).forEach((u) => (u.nights || []).forEach((nt,
       if (C.shows(w.picKey, o.picKey)) problems.push(g + ' unit ' + u.n + ': «' + o.picKey + '» is dealt as a wrong picture for «' + w.gn + '», which it shows too');
     });
     C.distractors(w, g, u.n, 3, g + u.n + w.gn + salt, night, { said: true }).forEach((o) => {
-      if (C.shows(o.picKey, w.picKey)) problems.push(g + ' unit ' + u.n + ': «' + o.gn + '» is said of the picture «' + w.picKey + '» as wrong, which shows it too');
+      if (C.shows(o.picKey, w.picKey, true)) problems.push(g + ' unit ' + u.n + ': «' + o.gn + '» is said of the picture «' + w.picKey + '» as wrong, which shows it too');
     });
   }));
   if (others.size < 3) problems.push(g + ' unit ' + u.n + ': only ' + others.size + ' wrong pictures for «' + w.gn + '»');

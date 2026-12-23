@@ -289,9 +289,10 @@
      the phone, two fingers that land together), and one's that slides as it taps, as a small child's does. Let go on
      the button it came down on, no more than TAP_MS later, such a finger presses it: a click with a finger behind it
      (tpCourse.unpointed asks). Not a finger that slides where the page or a list can scroll, or over an enlarged page:
-     it moves it; nor one of two that slide, which enlarge it. Two that land together on one button press it once. A
-     plain tap is left to the browser, whose click is then the only one */
-  var TAP_MS = 700, SLIDE = 14, fingers = {}, pressed = {};
+     it moves it; nor one of two that slide, which enlarge it. Two that land together on one button press it once; on
+     different ones, no more than PALM_MS apart, they are a palm laid on the screen, which chooses nothing. A plain tap
+     is left to the browser, whose click is then the only one */
+  var TAP_MS = 700, SLIDE = 14, PALM_MS = 150, fingers = {}, down = [], pressed = {};
   function scrolls(el) {
     var vv = window.visualViewport, page = document.scrollingElement || document.documentElement;
     if ((vv && vv.scale > 1.01) || page.scrollHeight > page.clientHeight + 1) return true;
@@ -305,7 +306,9 @@
     var many = e.touches.length > 1;
     if (many) Object.keys(fingers).forEach(function (k) { fingers[k].many = true; });
     [].forEach.call(e.changedTouches, function (t) {
-      fingers[t.identifier] = { el: pressable(t.target), x: t.clientX, y: t.clientY, at: Date.now(), many: many, slid: false };
+      var f = fingers[t.identifier] = { el: pressable(t.target), x: t.clientX, y: t.clientY, at: Date.now(), many: many, slid: false };
+      down = down.filter(function (g) { return Math.abs(f.at - g.at) < PALM_MS; }).concat(f);
+      if (down.some(function (g) { return f.el && g.el && g.el !== f.el; })) down.forEach(function (g) { g.palm = true; });
     });
   }, { passive: true, capture: true });
   document.addEventListener('touchmove', function (e) {
@@ -321,7 +324,7 @@
     [].forEach.call(e.changedTouches, function (t) {
       var f = fingers[t.identifier];
       delete fingers[t.identifier];
-      if (!f || !f.el || (f.many ? f.slid : !f.slid) || Date.now() - f.at > TAP_MS) return;
+      if (!f || !f.el || f.palm || (f.many ? f.slid : !f.slid) || Date.now() - f.at > TAP_MS) return;
       if (pressable(document.elementFromPoint(t.clientX, t.clientY)) !== f.el || (f.slid && scrolls(f.el))) return;
       if (e.cancelable) e.preventDefault();
       if (pressed.el === f.el && Math.abs(Date.now() - pressed.at) < 400) return;

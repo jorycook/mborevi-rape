@@ -521,6 +521,9 @@ listen: () => { const now = this.state; if (!can || now.finished || now.r !== r)
 pick: () => {
 const now = this.state;
 if (now.finished || now.done || now.r !== r || now.placed.indexOf(k) >= 0) return;
+/* (nor does a finger that goes on from the round before: C.hasty, which hears of each card placed as a question of its
+   own: only a round's first card asks it) */
+if (!now.placed.length && !now.miss && C.hasty && C.hasty(this)) return;
 if (this.missed && this.missed.k === k && this.missed.r === r && Math.abs(Date.now() - this.missed.at) < 450) return;
 this.asked = true;
 if (now.intro) this.setState({ intro: false });

@@ -243,6 +243,7 @@ this.timers = [];
 /* mixed into every seed: the cards in a new order at every play, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
 this.calm = 0;
+this.chose = 0;
 this.turns = 0;
 /* the pages of the tale heard to their end, by their lines */
 this.heardOut = {};
@@ -416,9 +417,12 @@ const deal = 'tp-deal-' + (st.i % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2
    four are there */
 const choose = (o) => {
 /* (the card just chosen, tapped again while its line is said, changes nothing: the line ends and the tale goes on; nor
-   does a finger that goes on from the question before: C.hasty) */
-if (this.state.act === k && this.state.pick[k] === o.id) return;
+   does a finger that goes on from the question before: C.hasty. Another card, while the line is said, is chosen in its
+   place, for 4 seconds: a restless hand would change it for good, and the tale never go on) */
+const more = this.state.act === k, at = Date.now();
+if (more && (this.state.pick[k] === o.id || Math.abs(at - this.chose) > 4000)) return;
 if ((C.hasty && C.hasty(this)) || !calm() || this.state.part !== 'make' || this.state.i !== st.i) return;
+if (!more) this.chose = at;
 this.beep('pair');
 const pick = Object.assign({}, this.state.pick);
 pick[k] = o.id;

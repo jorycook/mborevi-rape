@@ -556,28 +556,50 @@
     return (!e.detail && !e.pointerType) || (e.type === 'click' && e.buttons === 1) || (e.mozInputSource === 0 && !!e.isTrusted);
   };
   /* When the page was last touched, wherever it was (a page the child comes back to counts as touched), and whether a
-     hand did it (C.shown and C.idle ask); and which run of taps the last one is of, the taps of a run each within HASTE
-     of the one before it, whatever they fell on (C.hasty asks) */
-  var touched = 0, hand = true, HASTE = 600, runs = 0, tapped = 0;
-  function tap() {
-    touched = Date.now();
-    if (!runs || Math.abs(touched - tapped) > HASTE) runs++;
-    tapped = touched;
+     hand did it (C.shown and C.idle ask) */
+  var touched = 0, hand = true;
+  /* The places tapped of late, each with the run of taps that goes on there; here: the last one's (C.hasty asks). A
+     place is the button tapped, or what lies NEAR a tap that fell on none, in px; a tap with no pointer behind it is in
+     the middle of its button. A run goes on until its finger rests: a pause twice as long as the longest of its last
+     three, HASTE ms at the least and REST at the most (REST until its third tap: nobody knows its rhythm yet, and a
+     double tap has none). A finger goes down and comes up: one tap, however long it stays. n: the run's number, one
+     more for each */
+  var HASTE = 600, REST = 1200, LONG = 4000, NEAR = 44, runs = 0, places = [], here = null;
+  function tap(e) {
+    var now = touched = Date.now(), up = e.type === 'click', x = e.clientX || 0, y = e.clientY || 0;
+    var el = e.target && e.target.closest ? e.target.closest('a[href], button') : null;
+    var box = el ? el.getBoundingClientRect() : null;
+    if (box && !x && !y) { x = (box.left + box.right) / 2; y = (box.top + box.bottom) / 2; }
+    places = places.filter(function (p) {
+      var rest = p.pauses.length > 1 ? Math.min(REST, Math.max(HASTE, 2 * Math.max.apply(null, p.pauses))) : REST;
+      return (up && p.down) || Math.abs(now - p.at) <= rest;
+    });
+    here = places.filter(function (p) { return x >= p.box.left && x <= p.box.right && y >= p.box.top && y <= p.box.bottom; })[0];
+    if (!here) here = { n: ++runs, pauses: [] };
+    else if (!(up && here.down)) here.pauses = [Math.abs(now - here.at)].concat(here.pauses).slice(0, 3);
+    here.at = now;
+    here.down = !up;
+    here.box = box || { left: x - NEAR, right: x + NEAR, top: y - NEAR, bottom: y + NEAR };
+    places = [here].concat(places.filter(function (p) { return p !== here; }));
   }
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('pointerdown', tap, true);
     document.addEventListener('keydown', function () { touched = Date.now(); }, true);
-    document.addEventListener('click', function (e) { tap(); hand = !C.unpointed(e); }, true);
+    document.addEventListener('click', function (e) { tap(e); hand = !C.unpointed(e); }, true);
     document.addEventListener('visibilitychange', function () { touched = Date.now(); });
   }
   /* A tap that is no answer yet. A small child goes on tapping the card that was right, for joy, and the next question
      comes under the same finger: it would be answered before it was heard. So no tap counts in a question's first
-     moment (HASTE ms: its cards are still coming in), nor while the finger goes on from before it came, without a rest
-     of HASTE between two taps; once it has rested, every tap counts, close together or not. The question is the one
-     the board last told C.idle of. A board asks as one of its cards is tapped, and such a tap does nothing. (With no
-     tap seen at all, no page behind the board, every answer counts) */
+     moment (HASTE ms: its cards are still coming in), nor where a finger goes on from before it came (tap, above).
+     Once that finger has rested every tap counts, close together or not; one on another card always did, whatever a
+     second finger does meanwhile; and a question LONG ms old takes them all, so that no hand, however restless, is
+     left before a question that answers nothing. The question is the one the board last told C.idle of. A board asks as
+     one of its cards is tapped, and such a tap does nothing. (With no tap seen at all, no page behind the board, every
+     answer counts) */
   C.hasty = function (board) {
-    return !!(runs && board.idleFor && (board.askedIn === runs || Math.abs(Date.now() - board.askedAt) < HASTE));
+    if (!here || !board.idleFor) return false;
+    var age = Math.abs(Date.now() - board.askedAt);
+    return age < HASTE || (age < LONG && here.n <= board.askedIn);
   };
   /* how much longer a word that plays by itself waits after a tap with no pointer behind it: a screen reader is still
      reading out what the tap did (C.told, a few words), and would cover the word */
@@ -966,11 +988,19 @@
   /* What else shows the thing asked: beside a word (by its picture's key) none of these is dealt as a wrong picture,
      for the word would be right there too. One way only: the night's picture has stars in it, but a star is a fair
      wrong picture for «pyhare»; rain falls from a cloud, a school is a house, the thumb up is a hand, the tapir also
-     says its name. A colour's picture is a splash of it, and what is mostly of that colour shows it too, the moon
-     «sa'yju», the cloud «morotĩ» (tests/test-engine.js measures the pictures): green is «hovy» as well («ka'aguy
-     hovy»), and so is the night; the sun, the chipa and the orange pass for «sa'yju» */
+     says its name. A hen is a bird too, the Milky Way is made of stars, there is bread on the plate one asks leave to
+     eat from, and the girl who waves may well be saying «Mba'éichapa?», as the two who ask it are greeting each other.
+     «Oĩ ko'ápe» and «oĩ amo» tell where from the one who speaks (Mborevi'i, in their pictures): a dog beside a bed,
+     with nobody there to say it, may be here or there; and a dog that has come near was told «Eju ko'ápe» as well. The
+     hill of the goal and the banks of the stream are open grass, as «ñu» is. A colour's picture is a splash of it, and
+     what is mostly of that colour shows it too, the moon «sa'yju», the cloud «morotĩ» (tests/test-engine.js measures
+     the pictures): green is «hovy» as well («ka'aguy hovy»), and so is the night; the sun, the chipa and the orange
+     pass for «sa'yju» */
   C.SHOWS = {
-    mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'tandepyhare', 'n1', 'n2', 'n3', 'n4', 'n5'],
+    mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape', 'tandepyhare', 'n1', 'n2', 'n3', 'n4', 'n5'],
+    maitei: ['porandu'], porandu: ['maitei'], guyra: ['ryguasu', 'ype', "urukure'a", 'ñandu guasu'],
+    mbujape: ['ikatu-karu'], 'ñu': ['og̃uahẽ', 'ysyry'], 'mitã@near@mborevi': ['jagua@near@mborevi'],
+    'jagua@near@mborevi': ['jagua@beside@tupa'], 'jagua@far@mborevi': ['jagua@beside@tupa'],
     arai: ['ama'], 'óga': ["mbo'ehao"], po: ['iporã'], 'mitã': ['akã'], 'irũ': ['porandu'], mborevi: ['réra'],
     sy: ['tereguahẽ'], 'okẽ': ['tereguahẽ'], 'havõ': ['jepohei'], "ñe'ẽ": ['porandu', 'réra', 'aguyje'],
     'c-pytã': ['juru'],
@@ -978,6 +1008,10 @@
     'c-hovy': ['guyra', 'kururu', 'pyhare', 'mborevirape', 'n1', 'n2', 'n3', 'n4', 'n5', "neko'ẽ", "mbo'ehára"],
     'c-morotĩ': ['arai', 'kamby', 'ype', 'ryguasu', 'vaka', 'resa', 'baño', 'aranduka@on@apyka']
   };
+  /* …and what a picture shows only while nothing lies beside it. Beside an eye, the face is a fair wrong picture for
+     «Che resa»; alone on the screen («Ehendu porã»: is it what was said?) it has two eyes, a mouth, ears, and a place
+     for the nose, and «héẽ» is no mistake */
+  C.ALONE = { resa: ['akã'], juru: ['akã'], nambi: ['akã'], 'tĩ': ['akã'] };
   /* a scene's key, obj@rel@ref, as its parts (null for a picture that is not a scene) */
   C.sceneOf = function (key) {
     var m = /^(.+)@([a-z]+)@(.+)$/.exec(key || '');
@@ -997,14 +1031,17 @@
      a round that asks the request shows the wish beside it, so that a child who catches only «y'u» or «karu» does not
      find the answer, and must hear «Ikatúpa». Never the other way round: beside «Hay'use», the raised hand with a glass
      could be read as «quiero agua» too, and is dealt there not even by chance (C.shows; by picture key: the request's,
-     then the wish's). A thing turned on and the same thing turned off (3.º grado's «Emyendy, embogue»), both ways round:
-     a child who catches only «tesape» finds two lamps, and must hear what to do with it */
+     then the wish's). A thing turned on and the same thing turned off (3.º grado's «Emyendy, embogue»), both ways
+     round: a child who catches only «tesape» finds two lamps, and must hear what to do with it */
   C.CONTRAST = { 'ikatu-y': 'y', 'ikatu-karu': 'karu', 'ikatu-ike': 'okẽ', 'ikatu-guapy': 'apyka', 'ikatu-hecha': 'resa',
     'ikatu-nembosarai': 'pelota', 'ikatu-haiha': 'haiha', 'tesape-on': 'tesape-off', 'tesape-off': 'tesape-on',
     "ta'ãngambyry-on": "ta'ãngambyry-off", "ta'ãngambyry-off": "ta'ãngambyry-on" };
   /* does this picture (p, its key) show what is asked (asked, the key of its own) as well? The thing asked leave for
-     shows the thing wished; what turns on and off is asked about with both */
-  C.shows = function (asked, p) { return (C.SHOWS[asked] || []).indexOf(p) >= 0 || (C.CONTRAST[p] === asked && C.CONTRAST[asked] !== p); };
+     shows the thing wished; what turns on and off is asked about with both. alone: p is the only picture there */
+  C.shows = function (asked, p, alone) {
+    return (C.SHOWS[asked] || []).indexOf(p) >= 0 || (!!alone && (C.ALONE[asked] || []).indexOf(p) >= 0)
+      || (C.CONTRAST[p] === asked && C.CONTRAST[asked] !== p);
+  };
   /* Taken in bands, each shuffled with the seed: the words met tonight (night: its number in the unit), then the
      unit's earlier nights, then the grade's earlier units, and only if still short the nights and units to come, so
      that a child is mostly asked to tell apart words already met. opts.voiced keeps only words that can be heard.
@@ -1012,8 +1049,8 @@
      puts first the word a lesson contrasts with this one (C.CONTRAST), when the child has met it. The bands: 0
      tonight's, 1 the unit's earlier nights (all its nights, with no night given), 2 the grade's earlier units, 3 the
      nights and units to come (the rhyme game's wrong cards are taken from the same bands). A picture that shows what
-     is asked too is no wrong one (C.shows); with opts.said it is this word's picture that is shown and the other word
-     that is said of it («Ehendu porã»: is it a star?) */
+     is asked too is no wrong one (C.shows); with opts.said it is this word's picture that is shown, by itself, and the
+     other word that is said of it («Ehendu porã»: is it a star?) */
   function bandsOf(g, unitN, night) {
     var bands = [[], [], [], []];
     C.units(g).forEach(function (u) {
@@ -1049,7 +1086,7 @@
         var k = 'p:' + (w.pic || w.gn), t = bare(w.gn);
         if (seen[k] || seen['w:' + t] || within(t, target) || within(target, t)) return;
         if (opts.voiced && !C.voiced(w)) return;
-        if (opts.said ? C.shows(w.pic || w.gn, tpic) : C.shows(tpic, w.pic || w.gn)) return;
+        if (opts.said ? C.shows(w.pic || w.gn, tpic, true) : C.shows(tpic, w.pic || w.gn)) return;
         seen[k] = 1; seen['w:' + t] = 1;
         cands.push(w);
       });
@@ -2933,12 +2970,15 @@
       if (!had || had.stars <= stars) checks[id] = { score: score, of: of, stars: stars };
       return { checks: checks, had: !!had };
     }
-    /* the end card that is up, and what its star was when it came (won, below) */
-    var card = null;
+    /* the end card that is up, and what its star was when it came (won, below); up: the card itself, as C.hasty knows a
+       question. It comes where the last thing tapped was, with its own button there, and one tap too many would take
+       the star away before anybody saw it */
+    var card = null, up = null;
+    function early() { return !free && !!up && C.hasty(up); }
     function cardOf(id, kind) { return card && card.id === id && card.kind === kind ? card : null; }
     /* another child's state, or nobody's, in the place of this one's (worked out before it is set: C.store then keeps
        each state under its own child) */
-    function change(to) { card = null; setState(function () { return to; }); }
+    function change(to) { card = up = null; setState(function () { return to; }); }
     /* the board that asks who plays: the child who was playing is put down, kept as they are */
     function toBoard() { C.store(get()); change(opening()); }
     /* the child who plays, kept as they are now; true when another copy has taken them away, or started them over, and
@@ -3144,7 +3184,7 @@
       open: function (id, game) {
         if (!guard()) return;
         wake();
-        card = null;
+        card = up = null;
         set(function (st) {
           var s = C.session(id);
           var screen = s && s.kind === 'check' ? 'Check' : game ? C.screenOf(game, s) : 'Tonight';
@@ -3163,6 +3203,7 @@
          screen, changes only as the card is left (finish, checked), which finds the star as new as it was, even when
          what is kept has come back to this copy meanwhile (from another copy of the app: C.withKept) */
       won: function (score, of) {
+        up = { idleFor: 'end', askedAt: Date.now(), askedIn: runs };
         var st = get(), id = st && played(st), s = id ? C.session(id) : null, x;
         if (!s) return;
         if (s.kind === 'check') {
@@ -3180,8 +3221,11 @@
       },
       /* a game finished: its star; when it was the night's last game, back to the path and the tapir walks on. The
          next screen keeps its button where this one's was: the second tap of a double tap does not answer it too
-         (the guard is set, though the star itself is never held back by it) */
+         (the guard is set, though the star itself is never held back by it). Its end card stays while the finger that
+         brought it goes on (early, above); its star is kept already */
       finish: function (kind) {
+        if (early()) return;
+        up = null;
         if (!free) last = Date.now();
         wake();
         set(function (st) {
@@ -3227,8 +3271,10 @@
         });
       },
       /* the big star: one to three stars by the score; it always lights, a star is never taken away (the guard is
-         set as for a game) */
+         set as for a game, and its end card stays as a game's does) */
       checked: function (score, of) {
+        if (early()) return;
+        up = null;
         if (!free) last = Date.now();
         wake();
         set(function (st) {

@@ -10,6 +10,10 @@
    - The app drawn again with the card up (its voice file failed) writes back nothing it had from before the card: the
      order the words were asked in stays the new one.
    - The words from before have no star, and keep none; and a card that was up says nothing about the next game.
+   - The card stays while the finger that brought it goes on tapping where it was, and in its own first moment: its
+     button is there, and the star would be gone before anybody saw it. A finger that has rested, or one that taps
+     elsewhere, leaves it; a card 4 seconds old goes with any tap; the phone's Back always leaves it. The screen of the
+     big star does the same, from the moment its star has landed.
    Usage: node tests/test-star.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
@@ -135,6 +139,62 @@ check('stars landed, he walked and big stars lit', lands > 200 && walks > 60 && 
   a.do('open', s.id); a.do('open', s.id, 'meet');
   a.do('finish', 'meet');
   check('a card never closed: played again, its game lands no star', a.st.earned === null, a.st.earned);
+}
+/* one tap too many on a card that has just come: a star of a night, of a big star, and the big star's own screen */
+{
+  const s = NIGHTS.find((x) => x.grade === 'g1'), big = STARS.find((x) => x.grade === 'g1'), HERE = 5, AWAY = 27;
+  /* the last thing tapped, at HERE, brings the card; then taps on its button: [ms after the one before, its place]…
+     What comes back is how old the card was when one of them left it, 0 if none did */
+  const leave = (step, taps) => {
+    const g = step.kind === 'check' ? null : 'meet', a = app(step, 'L2', { warmed: step.id });
+    a.do('open', step.id); if (g) a.do('open', step.id, g);
+    K.hand(1500, HERE);
+    if (g) a.act.won(); else a.act.won(7, 10);
+    let age = 0;
+    for (const [ms, at] of taps) {
+      age += ms;
+      K.hand(ms, at);
+      if (g) a.act.finish(g); else a.act.checked(7, 10);
+      if (a.st.screen !== (g ? C.screenOf(g, step) : 'Check')) return age;
+    }
+    return 0;
+  };
+  /* the board of the lit star, its star flown in, tapped the same way */
+  const shine = (taps) => {
+    K.hand(1500, HERE);
+    const b = open('Shine', big, 'L2');
+    let age = 0;
+    for (const [ms, at] of taps) {
+      age += ms;
+      for (let t = 0; t < ms; t += 10) run(10);
+      K.hand(0, at);
+      b.draw().cta.go(K.E);
+      if (ended.length) break;
+    }
+    b.close();
+    return ended.length ? age : 0;
+  };
+  const again = (ms, n) => new Array(n).fill([ms, HERE]);
+  [['a game\'s card', (t) => leave(s, t), 0], ['the big star\'s card', (t) => leave(big, t), 0], ['the lit star', shine, 760]].forEach(([what, go, from]) => {
+    check(what + ' stays for a second tap 300 ms after the one that brought it', go([[from + 300, HERE]]) === 0);
+    check(what + ': and for one elsewhere, in its first moment', go([[from + 550, AWAY]]) === 0);
+    check(what + ': a tap elsewhere leaves it once it is there', go([[from + 700, AWAY]]) === from + 700, go([[from + 700, AWAY]]));
+    check(what + ': a finger that goes on every 300 ms leaves it only as it is 4 seconds old', go(again(300, 40)) >= from + 4000 && go(again(300, 40)) < from + 4300, go(again(300, 40)));
+    check(what + ': a finger every 700 ms, the same', go(again(700, 20)) >= from + 4000, go(again(700, 20)));
+    check(what + ': one tap too many, then a rest: the next one leaves it', go([[from + 300, HERE], [1300, HERE]]) === from + 1600, go([[from + 300, HERE], [1300, HERE]]));
+  });
+  check('the lit star: a tap while its star still flies leaves nothing', shine([[400, AWAY]]) === 0);
+  /* the phone's Back, right after the card came: it does what the card's button does */
+  const a = app(s, 'L2', { warmed: s.id });
+  a.do('open', s.id); a.do('open', s.id, 'meet');
+  K.hand(1500, HERE); a.act.won(); run(50);
+  a.act.leave = () => a.act.finish('meet');
+  a.act.back();
+  check('the phone\'s Back leaves a card that has just come', a.st.screen === 'Tonight' && !!a.st.earned && a.st.earned.kind === 'meet', [a.st.screen, a.st.earned]);
+  /* a card left by the page itself holds nothing of the next one: a game opened again closes at once by its own card */
+  a.do('open', s.id, 'meet'); K.hand(1500, HERE); a.act.won();
+  K.hand(1000, AWAY); a.act.open(s.id, 'meet'); K.hand(100, HERE); a.act.finish('meet');
+  check('a card that was up holds back nothing of a game opened after it', a.st.screen === 'Tonight', a.st.screen);
 }
 console.log(cards + ' end cards of ' + NIGHTS.length + ' nights and ' + STARS.length + ' big stars, on three tracks; ' + Object.keys(seen).length + ' games on ' + withCard.length + ' boards');
 if (problems.length) { console.log('PROBLEMS:\n  ' + problems.join('\n  ')); process.exit(1); }

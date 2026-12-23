@@ -122,14 +122,17 @@ another once it was built (`docs/g3-unit2-check.json`).
     comes ([Without a connection](#without-a-connection)).
 - **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
   letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
-  answer is one miss, and nothing is lost. A tap is no answer yet in the first 0.6 seconds of a question, nor when the
-  finger goes on from the question before without a rest of 0.6 seconds (`C.hasty`): a child who taps the right card
-  again and again for joy does not answer the next one by it. The other pictures are words the child has met (tonight's
-  first), never two drawings that look alike (`C.LOOKALIKE`), and never one the word would be right for too (`C.SHOWS`:
-  the night, which has stars in it, for «mbyja»; the moon, the maize or the fish for «sa'yju»). In 2.º grado's
-  «Aikotevẽ» a request for permission is mostly asked beside the same thing wished, the difference that unit teaches:
-  «Ikatúpa hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop of water); in 1.º grado it is asked, as a rule,
-  beside the thing alone (the door, the chair).
+  answer is one miss, and nothing is lost. A tap is no answer yet in the first 0.6 seconds of a question, nor while a
+  finger goes on tapping the place it was tapping as the question came (`C.hasty`), until it has rested, twice as long
+  as it had been pausing (0.6 seconds at the least, 1.2 at the most), or the question is 4 seconds old: a child who taps
+  the right card again and again for joy does not answer the next one by it, while a tap on another card always counts,
+  whatever a second finger does. The card that brings a star stays the same way for the finger that brought it. The
+  other pictures are words the child has met (tonight's first), never two drawings that look alike (`C.LOOKALIKE`), and
+  never one the word would be right for too (`C.SHOWS`: the night, which has stars in it, for «mbyja»; the hen for
+  «guyra»; the moon, the maize or the fish for «sa'yju»); nor is a word said of a picture it is right for, the eyes or
+  the mouth of a face (`C.ALONE`). In 2.º grado's «Aikotevẽ» a request for permission is mostly asked beside the same
+  thing wished, the difference that unit teaches: «Ikatúpa hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop
+  of water); in 1.º grado it is asked, as a rule, beside the thing alone (the door, the chair).
 - **Help comes by itself.** A child who touches nothing for 8 s hears the question again and what there is to touch
   bounces, once more 8 s later, and then no more, so that a phone left on a table falls silent (`C.idle`). A clip that
   plays, any touch and a page put aside start the wait anew; after a tap that no finger made (a keyboard, a screen
@@ -356,11 +359,12 @@ repository's `main` branch as it is, with no build step:
   measured again then. The browser's own zoom (Ctrl +) enlarges it, made while the app is open or in force as it opens.
   The screen is the page's main area (`role="main"`), so a screen reader can go straight to it.
 - **Small fingers, keys and eyes.** A tap is heard while a thumb rests on the glass, when two fingers land on one button
-  (as one tap), and when the finger slides as it taps, as a small child's does. Two fingers that slide apart enlarge the
-  page, for whoever sees little; a round button in the corner then shows the whole screen again, since a child who did
-  it by chance would have no other button in view. The space bar presses the app's links, which are drawn as keys, as it
-  does its buttons. A high-contrast theme of the system leaves the app its own colours: with the theme's, the close and
-  back keys, the speaker and the option chosen were lost.
+  (as one tap), and when the finger slides as it taps, as a small child's does. Fingers that come down together on
+  different buttons are a palm laid on the screen, and press none. Two fingers that slide apart enlarge the page, for
+  whoever sees little; a round button in the corner then shows the whole screen again, since a child who did it by
+  chance would have no other button in view. The space bar presses the app's links, which are drawn as keys, as it does
+  its buttons. A high-contrast theme of the system leaves the app its own colours: with the theme's, the close and back
+  keys, the speaker and the option chosen were lost.
 - `runtime/dc.js` is this project's own runtime for the `.dc.html` boards, written from the format's specification.
 - React 18.3.1 runs it (`runtime/vendor/`, MIT licence in `LICENSE-react.txt`). The fonts are served by the site too
   (`runtime/fonts/`), so a visit asks nothing of any other server.
@@ -825,25 +829,26 @@ files of two grades is one clip, on the listening page as the app plays it), the
 voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and that no round
 puts look-alike pictures side by side (against a list of its own, so a group taken out of `C.LOOKALIKE` is caught), nor
 a scene beside a picture it shows (the dog beside the bed, and the dog), nor as a wrong picture one that shows what is
-asked too (`C.SHOWS`: against a list of its own, and by measuring the pictures: one of which half or more is of a colour
-is never a wrong picture for that colour's word), with three wrong ones left for every word, while no contrast a lesson
-teaches is kept apart (the open and the closed door), that a request for permission is asked beside the same thing
-wished, and the wish never beside its request (`C.CONTRAST`), and that the light, or the television, is asked with both
-its pictures there, on and off, whichever of the two is asked. It checks 1.º grado's order too: the alphabet unit
-second, nothing to read before it on any track, progress kept from before the move still on the same lessons, and the
-tapir walking past steps already done once the moved unit's big star lights; that BI builds words as often as L2; that
-how a night was played (by ear or reading) is kept with it and counted by it; that the letter game is never given by ear
-with fewer than two words heard; 2.º grado's letter nights (every word starts with one of the night's keys and every key
-starts a word; every wrong spelling is its word with a tilde or nasal mark changed; the rule's example is never a word
-of its night; the strings are NFC with the ASCII puso; each night is read, with its dialogue); 1.º grado's grade card,
-right after the age, and its question and answer; the big star's review words (also on a big star played again with
-every unit lit: only words of the units before it, never one the unit teaches too); «Mientras tanto» (the nearest grade
-below the child's own with nights left); a unit of another grade reopened from the sky (Back and «¡Vamos! A esta noche»
-lead back to the grade in play, which is the one kept); a word due while its voice file is still coming (kept written
-however long, then played); and the order game on the two story nights: after the story on every track, a listening game
-whatever the track, never on a night without a story, and a night half played before it came keeps its game and its
-story (a night played through stays done). And `tpCourse.sampleOf` opens a game only on a night that plays it on that
-track, and `runlogic.js` fails such a step, or one another board shows.
+asked too (`C.SHOWS`, and `C.ALONE` for a picture with a word said of it: against lists of its own, and by measuring the
+pictures: one of which half or more is of a colour is never a wrong picture for that colour's word), with three wrong
+ones left for every word, while no contrast a lesson teaches is kept apart (the open and the closed door), that a
+request for permission is asked beside the same thing wished, and the wish never beside its request (`C.CONTRAST`), and
+that the light, or the television, is asked with both its pictures there, on and off, whichever of the two is asked. It
+checks 1.º grado's order too: the alphabet unit second, nothing to read before it on any track, progress kept from
+before the move still on the same lessons, and the tapir walking past steps already done once the moved unit's big star
+lights; that BI builds words as often as L2; that how a night was played (by ear or reading) is kept with it and counted
+by it; that the letter game is never given by ear with fewer than two words heard; 2.º grado's letter nights (every word
+starts with one of the night's keys and every key starts a word; every wrong spelling is its word with a tilde or nasal
+mark changed; the rule's example is never a word of its night; the strings are NFC with the ASCII puso; each night is
+read, with its dialogue); 1.º grado's grade card, right after the age, and its question and answer; the big star's
+review words (also on a big star played again with every unit lit: only words of the units before it, never one the unit
+teaches too); «Mientras tanto» (the nearest grade below the child's own with nights left); a unit of another grade
+reopened from the sky (Back and «¡Vamos! A esta noche» lead back to the grade in play, which is the one kept); a word
+due while its voice file is still coming (kept written however long, then played); and the order game on the two story
+nights: after the story on every track, a listening game whatever the track, never on a night without a story, and a
+night half played before it came keeps its game and its story (a night played through stays done). And
+`tpCourse.sampleOf` opens a game only on a night that plays it on that track, and `runlogic.js` fails such a step, or
+one another board shows.
 
 ```bash
 node tests/test-ear.js
@@ -1053,8 +1058,9 @@ clip at all. A page of a tale is heard to its end before the next one comes, how
 a picture, and the end card never says that the child was wrong. On the map, a miss opens the page that tells the
 answer, two misses ring the right card alone, and looking at the page first is no miss. Each of the 144 stories a child
 can make is told in the words the lesson has for it, with nobody in its picture on top of another or out of it, and the
-star is won once, however many stories are made. Then a child in a hurry, one who keeps tapping the picture, one who is
-interrupted, and one who moves by keys or hears the screen read.
+star is won once, however many stories are made; a hand that never stops choosing comes to the end of its story too.
+Then a child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by keys or hears
+the screen read.
 
 ```bash
 node tests/test-strings.js
@@ -1094,10 +1100,11 @@ right answer out by itself, from what the child hears or reads and from the less
 answer keeps the round, with «Eha'ã jey» and then the word again; a second one rings the right card and no other. Every
 answer right at the first try gives as many «a la primera», and one star; with none right at the first try the end card
 counts no nought («Te salieron las 4.»). A game left halfway goes quiet and gives none; one left after its last answer
-keeps its star. It also holds what a big star's small stars count, a finger that goes on tapping the right card (quickly
-or once in a while, in every game that asks one thing after another and in the big stars: it answers no question by it,
-and the first tap after a rest does), two cards struck at once, a deck of pairs whose words do not hold one another,
-what a screen reader is told of a question that is read, and a phone whose clock is put back an hour.
+keeps its star. It also holds what a big star's small stars count, a finger that goes on tapping the right card, or the
+last piece of a word or a story (quickly or once in a while, evenly or not, in every game and in the big stars: it
+answers no question by it until that is 4 seconds old, while a tap elsewhere does, and its own first one after a rest),
+two cards struck at once, a deck of pairs whose words do not hold one another, what a screen reader is told of a
+question that is read, and a phone whose clock is put back an hour.
 
 ```bash
 node tests/test-help.js
@@ -1134,7 +1141,9 @@ node tests/test-star.js
 what is then on the phone is what leaving the card writes. Leaving it does what it did before: the star lands on the
 night's list, Mborevi'i walks on, a big star lights, also when another copy of the app wrote meanwhile; the card goes on
 saying what it came with, and the app drawn again while it is up puts nothing back as it was. A game played again lands
-nothing, and the words from before, which have no star, keep none.
+nothing, and the words from before, which have no star, keep none. One tap too many does not take the card away before
+it has been seen, nor the star just lit: it stays while the finger that brought it goes on where it was, 4 seconds at
+the most, and goes at once with the phone's Back.
 
 ```bash
 node tests/test-grownups.js
@@ -1362,7 +1371,7 @@ GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pu
 with `TP_SAMPLE`, on the screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister, the
 song, the first game on the poem's night and the big star), of 3.º grado's units 1 (its first game, what a task needs,
 the house at night, the recipe, the sentence and the big star) and 2 (a tale, its pictures in order, its map, a story
-made, the race said in turns and the big star), and of the words a night opens with, the voice check's 174 tests
+made, the race said in turns and the big star), and of the words a night opens with, the voice check's 175 tests
 (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions: its
 tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so that
 one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js` draws now
@@ -1571,12 +1580,13 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   their own; the button on the path and the board that asks who plays, aloud; a reload, Back and no connection; «Quitar»
   and «Empezar de cero» asked once more, with nothing under the finger; the first child taken away while another page is
   open on them; a phone with no room), a deploy on a phone with hardly any room left, a finger that goes on tapping
-  through a big star, and the path where all of these meet (its top with two children and something to say there, and
-  the words of its card's two buttons, with larger letters too; a second child in Preescolar, asked no language either;
-  the words of one unit read while another is open: they and its card say that the voice could not come, and the card
-  keeps «Volver al camino»). Its 269 checks take about half an hour; `ONLY=1-12,40` runs those of its 75 parts alone
-  (numbered 1 to 66 and 70 to 78), so that the whole can be split over several commands at once. It runs them without a
-  connection on a server of its own, which serves the repository as GitHub Pages does.
+  through a big star, a second one that taps a corner of it all the while, a palm laid on two of its cards (it chooses
+  neither), and the path where all of these meet (its top with two children and something to say there, and the words of
+  its card's two buttons, with larger letters too; a second child in Preescolar, asked no language either; the words of
+  one unit read while another is open: they and its card say that the voice could not come, and the card keeps «Volver
+  al camino»). Its 280 checks take about half an hour; `ONLY=1-12,40` runs those of its 75 parts alone (numbered 1 to 66
+  and 70 to 78), so that the whole can be split over several commands at once. It runs them without a connection on a
+  server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of

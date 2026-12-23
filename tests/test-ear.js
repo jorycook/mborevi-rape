@@ -368,16 +368,16 @@ for (const g of C.ORDER()) {
 }
 
 /* «Ehendu porã» on every night with a picture that shows another word too (the night, for the star; the rain, for the
-   cloud): he never says that word of it, to be told «no». Today's path gives the game to none of these nights: it is
-   there only for a phone that kept it from before */
+   cloud; a face, for the eyes and the mouth in it): he never says that word of it, to be told «no». Today's path gives
+   the game to some of these nights only: to the others it is there for a phone that kept it from before */
 {
-  const twice = new Set([].concat(...Object.values(C.SHOWS))), nights = C.ORDER().flatMap((g) => C.sessions(g)).filter((s) => s.kind === 'night' && s.ready && s.data.words.some((w) => twice.has(w.pic || w.gn)));
+  const twice = new Set([].concat(...Object.values(C.SHOWS), ...Object.values(C.ALONE))), nights = C.ORDER().flatMap((g) => C.sessions(g)).filter((s) => s.kind === 'night' && s.ready && s.data.words.some((w) => twice.has(w.pic || w.gn)));
   let said = 0;
   nights.forEach((s) => {
     const at = C.sessions(s.grade).findIndex((x) => x.id === s.id), app = C.view(Object.assign(C.sample(s.grade, 'L2', at), { cur: s.id, game: 'yesno' }));
     for (let k = 0; k < 30; k++) {
       window.__tpSalt = 'twice' + k;
-      new B.YesNo({ app, act }).plan().filter((q) => !q.right).forEach((q) => { said++; if (C.shows(q.said.picKey, q.word.picKey)) bad(s, 'L2', 'yesno', 'says «' + q.said.gn + '» of the picture «' + q.word.picKey + '», which shows it too, and wants «no»'); });
+      new B.YesNo({ app, act }).plan().filter((q) => !q.right).forEach((q) => { said++; if (C.shows(q.said.picKey, q.word.picKey, true)) bad(s, 'L2', 'yesno', 'says «' + q.said.gn + '» of the picture «' + q.word.picKey + '», which shows it too, and wants «no»'); });
     }
   });
   window.__tpSalt = '';

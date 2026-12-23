@@ -53,10 +53,10 @@ const render = (name) => {
   return { c, v };
 };
 const log = (label) => { if (!quiet) console.log(label + ' -> ' + app.state.screen + (app.state.cur ? ' cur=' + app.state.cur : '') + (app.state.game ? ' game=' + app.state.game : '')); };
-/* Shine's button after the last star of a grade promises the next grade («El cielo: hacia 2.º grado») only when that grade can be
-   played (some of its nights are written: written here from the lessons, not taken from the engine); else it reads «Ver
-   el cielo», with the line that the next grade's nights are being written under it (none after the last grade); after
-   any other star, «¡A caminar!» */
+/* Shine's button after the last star of a grade promises the next grade («El cielo: hacia 2.º grado») only when that
+   grade can be played (some of its nights are written: written here from the lessons, not taken from the engine);
+   else it reads «Ver el cielo», with the line that the next grade's nights are being written under it (none after the
+   last grade); after any other star, «¡A caminar!» */
 const writtenGrade = (g) => C.units(g).some((u) => (u.nights || []).some((n) => n.words && n.words.length));
 const shineLabel = (state, g, v, where) => {
   const all = C.progress(state, g).shines;
@@ -67,6 +67,9 @@ const shineLabel = (state, g, v, where) => {
   const got = [v.cta.es, !!soon.on, soon.on ? soon.text : ''];
   if (got.join(' | ') !== want.join(' | ')) problems.push(where + ': Shine shows «' + got[0] + '»' + (got[1] ? ' and «' + got[2] + '»' : '') + ', not «' + want[0] + '»' + (want[1] ? ' and «' + want[2] + '»' : ''));
 };
+/* a game to its end card, which a child looks at before going on: its button, and that of the star just lit, take no
+   tap in their first moment (tpCourse.hasty) */
+const look = () => { flush(); tick(1300); };
 function playGame(scr) {
   let r = render(scr);
   for (let guard = 0; guard < 80; guard++) {
@@ -108,6 +111,7 @@ function playGame(scr) {
   r.v = r.c.renderVals();
   if (!r.v.finished) problems.push('did not finish ' + scr + ' at ' + app.state.cur);
   if (r.c.componentDidUpdate) r.c.componentDidUpdate();
+  look();
   return r;
 }
 let r;
@@ -129,7 +133,7 @@ for (let k = 0; k < 200 && opened < total; k++) {
   r.v.card.go(E); opened++; log('open step');
   if (app.state.screen === 'Check') {
     r = playGame('Check'); r.v.done(E); log('checked');
-    if (app.state.screen === 'Shine') { shines++; r = render('Shine'); shineLabel(app.state, app.state.grade, r.v, 'after ' + C.progress(app.state, app.state.grade).lit + ' stars of ' + app.state.grade); r.v.cta.go(E); log('shine ->'); }
+    if (app.state.screen === 'Shine') { shines++; r = render('Shine'); look(); shineLabel(app.state, app.state.grade, r.v, 'after ' + C.progress(app.state, app.state.grade).lit + ' stars of ' + app.state.grade); r.v.cta.go(E); log('shine ->'); }
     if (app.state.screen === 'Sky') break;
     if (app.state.walk) { r = render('Main'); app.act.walked(); }
     continue;
