@@ -423,6 +423,7 @@ const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
 const lines = page.lines;
 const pageEs = lines.map((x) => x.es).join(' ');
 const pageAt = 'Página ' + (p + 1) + ' de ' + pages.length + '.';
+const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const last = p >= pages.length - 1;
 /* what the close button does, which the phone's Back does too (the star once won is kept, even while another tale is
    being made) */
@@ -474,7 +475,7 @@ fresh,
 /* a screen reader: the question, then what was chosen; a page told, its meaning once it has been read; and, for the
    child's own telling, which page it is and its pictures */
 announce: finished ? 'Iporãite! ' + (fresh ? 'Rehupyty peteĩ mbyja. ' : '') + 'Inventaste un cuento y lo contaste.'
-: !C.told ? '' : C.told(this, making ? { right: st.act && chosen(k) && 'Elegiste: ' + chosen(k).es + '.', at: st.i, of: KEYS.length, more: ask.es }
+: !C.told ? '' : C.told(this, making ? { right: st.act && chosen(k) && 'Elegiste: ' + stop(chosen(k).es), at: st.i, of: KEYS.length, more: ask.es }
 : { more: told ? (st.nudge === id ? pageEs : pageAt) : st.peek ? (st.said ? '' : pageEs) : (p || !make.tell ? pageAt : make.tell.es) + ' ' + cluesAria }),
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),

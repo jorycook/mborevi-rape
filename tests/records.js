@@ -1,0 +1,73 @@
+/* What the tests of the content records share (docs/*-check.json; test-g3-unit1.js, test-g3-unit2.js, test-greetings.js):
+   the clips a record lists are the app's, on the listening page as recorded, and made as its words say.
+   - sounds: every clip of the sound files, by key: [{ file, b (its base64), ms }].
+   - sha(b): the name a record gives an audio, the first ten signs of the SHA-1 of its base64.
+   - voice(record, bad): each clip of «voice» is the recorded one in every sound file that has its key, is the app's on
+     the listening page under the id recorded, heard there as recorded, and was made at the rate and with the seed that
+     tools/audio/make_sound.py's schedule gives that take (of its own key, or of the phrase it is cut from); each of
+     «copied» (a word an earlier grade teaches) is in the files it says, the same audio in all; each of «still_held» is
+     held on the page and in no sound file. What is not so goes to bad(text). Returns { said, silent }: the keys with a
+     clip on record, and those said to have none.
+   - same(where, a, b, bad): two plain values, compared part by part.
+   - bare(s): a string without its punctuation, as one is compared with what a reader read. */
+const fs = require('fs'), crypto = require('crypto'), zlib = require('zlib');
+const LINE = /^ {2}c\[("(?:[^"\\]|\\.)*")\] = \{ b: "([^"]*)", ms: (\d+), kind: "\w+" \};$/gm;
+const FACTOR = [1, 0.93, 1.06];
+const sounds = {};
+for (const n of fs.readdirSync('project').filter((x) => /^tp-sound-.+\.js$/.test(x))) {
+  for (const m of fs.readFileSync('project/' + n, 'utf8').matchAll(LINE)) {
+    const k = JSON.parse(m[1]);
+    (sounds[k] = sounds[k] || []).push({ file: n, b: m[2], ms: +m[3] });
+  }
+}
+const page = JSON.parse(fs.readFileSync('voces/clips.json', 'utf8'));
+const sha = (b64) => crypto.createHash('sha1').update(b64).digest('hex').slice(0, 10);
+const fold = (s) => window.tpCourse.fold(s);
+
+function madeAsSaid(v, at, bad) {
+  const own = /^take (\d+) of make_sound\.py's schedule \(rate ([\d.]+), seed (\d+)(, the pause first)?\), read as a (word|phrase|line|story)$/.exec(v.made);
+  const cut = /^cut from take (\d+) of «([^»]+)» \(rate ([\d.]+), seed (\d+)(, the pause first)?\), (from [\d.]+ ms|to [\d.]+ ms|from [\d.]+ ms, to [\d.]+ ms)$/.exec(v.made);
+  if (!own && !cut) { bad(at + ': made as «' + v.made + '», which no form says'); return; }
+  const n = +(own || cut)[1] - 1;
+  const rate = Math.round((own && own[5] === 'word' ? 0.85 : 0.92) * FACTOR[n % 3] * 1e4) / 1e4;
+  /* a phrase's seed is of the phrase as written */
+  const seeds = own ? [v.key + '#' + n] : ['w:' + fold(cut[2]) + '#' + n, cut[2] + '#' + n];
+  const got = own ? { rate: +own[2], seed: +own[3], pause: !!own[4] } : { rate: +cut[3], seed: +cut[4], pause: !!cut[5] };
+  if (got.rate !== rate) bad(at + ': rate ' + got.rate + ', and the schedule gives that take ' + rate);
+  if (seeds.map((s) => zlib.crc32(Buffer.from(s, 'utf8')) >>> 0).indexOf(got.seed) < 0) bad(at + ': seed ' + got.seed + ', which that take of the schedule has not');
+  if (got.pause !== (Math.floor(n / 3) % 2 === 1)) bad(at + ': the pause first is said wrong');
+  if ([2, 4].indexOf(v.threads) < 0) bad(at + ' does not say with how many threads it was made');
+}
+
+function voice(record, bad) {
+  for (const v of record.voice || []) {
+    const at = 'the clip of ' + v.key, has = sounds[v.key] || [];
+    if (!has.length) bad(at + ' is in no sound file');
+    for (const c of has) if (sha(c.b) !== v.sha1 || c.ms !== v.ms) bad(at + ' in ' + c.file + ' is another (' + sha(c.b) + ', ' + c.ms + ' ms) than the record\'s (' + v.sha1 + ', ' + v.ms + ' ms)');
+    const e = page.find((x) => x.key === v.key);
+    if (!e || e.id !== v.id || e.status !== 'app' || sha(e.b64) !== v.sha1 || e.heard !== v.heard) bad(at + ' is not the app\'s on the listening page, as recorded');
+    madeAsSaid(v, at, bad);
+  }
+  for (const v of record.copied || []) {
+    const has = sounds[v.key] || [];
+    for (const g of v.files) if (!has.some((c) => c.file === 'tp-sound-' + g + '.js')) bad(v.key + ' is said to be copied, and is not in tp-sound-' + g + '.js');
+    if (new Set(has.map((c) => c.b)).size !== 1) bad(v.key + ' is said to be one audio in every grade that has it, and is ' + new Set(has.map((c) => c.b)).size);
+  }
+  for (const h of record.still_held || []) {
+    if (sounds[h.key]) bad(h.key + ' is still held, and is in ' + sounds[h.key].map((c) => c.file).join(', '));
+    const e = page.find((x) => x.key === h.key);
+    if (!e || e.id !== h.id || e.status !== 'held' || e.heard !== h.heard) bad(h.key + ' is not held on the listening page as recorded');
+  }
+  return { said: new Set((record.voice || []).concat(record.copied || []).map((v) => v.key)), silent: new Set((record.still_held || []).map((h) => h.key)) };
+}
+
+function same(where, a, b, bad) {
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+    if (a !== b) bad(where + ': the app has «' + a + '», settled «' + b + '»');
+    return;
+  }
+  for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) same(where + (where ? '.' : '') + k, a[k], b[k], bad);
+}
+const bare = (s) => s.normalize('NFC').replace(/[.,;:!?¡¿«»…]/g, '').replace(/\s+/g, ' ').trim();
+
+module.exports = { sounds, page, sha, voice, same, bare };

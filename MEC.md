@@ -468,7 +468,7 @@ only the refrain is said on the beat.
 | --- | --- | --- | --- |
 | Ype ha panambi · El pato y la mariposa | ype · mbujape · panambi · nambi | a poem: Oĩ peteĩ ype, — Ho'u che mbujape! — Oĩ peteĩ panambi, — Opoko che nambi! Its four lines rhyme two by two, on the cards' last syllables (ype and mbujape, panambi and nambi); Mborevi'i says the first and the third, the child the second and the fourth, whose last word is hidden until said | the text card, the rhyme game, the poem said in turns |
 | Kũjererã · Un trabalenguas | mborevi · mbarakaja · mbeju | a tongue twister in mb: Mborevi ha mbarakaja ho'u mbeju. — Mbarakaja ha mborevi ho'u mbeju. The second line says the first's words in another order | the text card, the building game, the tongue twister on a beat |
-| Mbyja purahéi · La canción de la estrella | Maitei · mbyja · Pyhare porã · purahéi | a greeting song to the star: Maitei, mbyja sa'yju! — Mbyja, mbyja, emimbi! — Pyhare porã, mbyja! — Mbyja, mbyja, emimbi! A greeting in the first and the third line (Mborevi'i's), the refrain in the second and the fourth (the child's) | the text card, the pairs (L1) or the catch (L2, BI), the song in turns |
+| Mbyja purahéi · La canción de la estrella | Maitei · mbyja · Tandepyhare porãite · purahéi | a greeting song to the star: Maitei, mbyja sa'yju! — Mbyja, mbyja, emimbi! — Tandepyhare porãite, mbyja! — Mbyja, mbyja, emimbi! A greeting in the first and the third line (Mborevi'i's), the refrain in the second and the fourth (the child's) | the text card, the pairs (L1) or the catch (L2, BI), the song in turns |
 
 - **The text on a lámina.** Each night's first game ends with its whole text on one card, as the planning guide shows a
   poem on a lámina, a row for each line with its meaning and, in the poem and the song, a gesture to go with it, in
@@ -485,8 +485,9 @@ only the refrain is said on the beat.
   language, as fast as the voice): the Programa's «la fluidez y el ritmo». The mb is drawn as one sound, a digraph
   (p. 54, with Guarani as mother tongue: «Reconoce: […] Digramas en el caso del guaraní.»), not taught as a letter:
   3.º grado's «Pundiekõi» does that.
-- **The big star** asks a rhyme, a question about a line of the tongue twister («Mba'épa ho'u?», «¿Qué comen?») and
-  of the song («Mávapepa omomaitei?», «¿A quién saluda?») (item 8), and two words of the grade's earlier units.
+- **The big star** asks a rhyme, a question about a line of the tongue twister («Mba'épa ho'u?», «¿Qué comen?») or of
+  the song («Mávapepa omomaitei?», «¿A quién saluda?») (item 8), now one, now the other, a word of the night left over,
+  and two words of the grade's earlier units.
 
 **What it does not do.** Nothing is sung. The voice is synthetic: it says the lines at its own pace and never sings, and
 no melody has been written for the song, so the song is said, in turns; its card in the night's first game and its end
@@ -619,27 +620,28 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   purahéi (notes on a mint disc) was drawn to stand apart from mbyja, kuarahy, pyhare, ñe'ẽ and porandu. A look at
   them side by side is still advised.
 - The voice: all 12 of the unit's new clips (the word purahéi, the poem's four lines, the tongue twister's two, the
-  song's three different lines and the two questions) pass the speech-recognition check, heard from the MP3 the app
-  plays, and are on the listening page for a person to confirm. The tongue twister's first line was made again so
-  that its three mb are heard (its first take was heard «marakaja»); a listener should still confirm the mb of both
-  lines. The recognizer cannot hear stress: a listener should check y·PE in «Oĩ peteĩ ype,» (said Ý·pe, it sounds like
-  ýpe, «en el agua»), py·ha·RE in «Pyhare porã, mbyja!» (the card's clip was heard «pyháre») and «Mávapepa
-  omomaitei?» (the voice moved the stress in another -pepa question, «…mbo'esyry pepá reime»). The y of «Oĩ peteĩ
-  ype,» too: in the line's first clip «ype» fitted only a little better than «hype» (by 1.7) or «vype» (by 3.5), and six
-  of its seven takes were heard with a sound before the y, or «oẽ»; that clip was not firm (with 30 ms more silence
-  before it, it was heard «oĩ peteĩ hype»), and its new clip fits «ype» better by 5.6 and 4.2 (the card's own clip by
-  7.3 and 9.9). avati, which the rhyme game can deal and names aloud, was heard «ava'i»: alone, the voice says it so (4
-  of 240 takes were heard «avati», one of them firmly), and its clip is now cut from a take of «avati ha kumanda», which
-  the voice says right, where avati ends: heard «avati» («avati» over «ava'i» by 10.7). Jajotopáta, which the game can
-  also deal, was heard «ñajotopáta» and was made again, heard «jajotopáta», and once more in a third round, since that
-  clip was not firm (with 30 ms more silence before it, it was heard «jajotopãta»). ka'i, another wrong card, was made
-  again so that its «'i» is clearly not «kai» (by 4.8, where the old clip had 1.6). The third round also made firm clips
-  of mbarakaja, mbyja, nambi, ryguasu and the poem's first line, each heard exactly from its MP3 and under four small
-  changes; mbarakaja, mbyja and ryguasu are cut from carrier phrases, as avati is. A listener should compare each with
-  its old clips, right under it on the listening page (the page says after each new clip's gloss that it is new, and
-  for a cut the phrase it is cut from: «toma nueva, recortada de la frase «Ko'ã mbarakaja»»), and say whether avati,
-  mbarakaja, mbyja and ryguasu, each cut from a phrase, sound whole. The alternate tongue twister and its question are
-  made, pass the check, and are on the listening page, not in the app.
+  song's three different lines, the third made anew with its words on 2026-12-23, and the two questions) pass the
+  speech-recognition check, heard from the MP3 the app plays, and are on the listening page for a person to confirm. The
+  tongue twister's first line was made again so that its three mb are heard (its first take was heard «marakaja»); a
+  listener should still confirm the mb of both lines. The recognizer cannot hear stress: a listener should check y·PE in
+  «Oĩ peteĩ ype,» (said Ý·pe, it sounds like ýpe, «en el agua»), py·ha·RE in «Tandepyhare porãite, mbyja!» (the clip of
+  «Pyhare porã», which the card said until 2026-12-23, was heard «pyháre») and «Mávapepa omomaitei?» (the voice moved
+  the stress in another -pepa question, «…mbo'esyry pepá reime»). The y of «Oĩ peteĩ ype,» too: in the line's first clip
+  «ype» fitted only a little better than «hype» (by 1.7) or «vype» (by 3.5), and six of its seven takes were heard with
+  a sound before the y, or «oẽ»; that clip was not firm (with 30 ms more silence before it, it was heard «oĩ peteĩ
+  hype»), and its new clip fits «ype» better by 5.6 and 4.2 (the card's own clip by 7.3 and 9.9). avati, which the rhyme
+  game can deal and names aloud, was heard «ava'i»: alone, the voice says it so (4 of 240 takes were heard «avati», one
+  of them firmly), and its clip is now cut from a take of «avati ha kumanda», which the voice says right, where avati
+  ends: heard «avati» («avati» over «ava'i» by 10.7). Jajotopáta, which the game can also deal, was heard «ñajotopáta»
+  and was made again, heard «jajotopáta», and once more in a third round, since that clip was not firm (with 30 ms more
+  silence before it, it was heard «jajotopãta»). ka'i, another wrong card, was made again so that its «'i» is clearly
+  not «kai» (by 4.8, where the old clip had 1.6). The third round also made firm clips of mbarakaja, mbyja, nambi,
+  ryguasu and the poem's first line, each heard exactly from its MP3 and under four small changes; mbarakaja, mbyja and
+  ryguasu are cut from carrier phrases, as avati is. A listener should compare each with its old clips, right under it
+  on the listening page (the page says after each new clip's gloss that it is new, and for a cut the phrase it is cut
+  from: «toma nueva, recortada de la frase «Ko'ã mbarakaja»»), and say whether avati, mbarakaja, mbyja and ryguasu, each
+  cut from a phrase, sound whole. The alternate tongue twister and its question are made, pass the check, and are on the
+  listening page, not in the app.
 - sa'yju, the rhyme game's pair of mbeju: alone, the voice never says it right (none of 128 takes: the last syllable is
   heard «du», «tu», «hu» or another, or a sound comes before the s), so its clip, which Preescolar's colours and unit
   4's letter game play too, is now cut from a take of «mbyja sa'yju», which the voice says right, at the start of its
@@ -670,7 +672,7 @@ items 17 and 20 (p. 28: «Redacta…»; «Aplica normas acerca del uso de: … L
 | Night | Cards | What the child does |
 | --- | --- | --- |
 | Typycha ha jetapa · Las cosas de la casa y para qué se usan | typycha · jetapa · havõ · japepo, each with its task: Eitypei óga typychápe · Eikytĩ kuatia jetapápe · Ejepohéi havõme · Ñambojy mandi'o japepópe | hears a task without its thing and finds the thing; builds the words |
-| Emyendy, embogue · Prender y apagar | Emyendy tesape · Embogue tesape · Emyendy ta'ãngambyry · Embogue ta'ãngambyry | does what Mborevi'i says in a house of two rooms at night; says the evening's talk: Pytũma. Emyendymína tesape. — Oĩma, Mborevi'i. — Jaha jake. Emboguemína ta'ãngambyry. — Néi. Tandepyhare porã! |
+| Emyendy, embogue · Prender y apagar | Emyendy tesape · Embogue tesape · Emyendy ta'ãngambyry · Embogue ta'ãngambyry | does what Mborevi'i says in a house of two rooms at night; says the evening's talk: Pytũma. Emyendymína tesape. — Oĩma, Mborevi'i. — Jaha jake. Emboguemína ta'ãngambyry. — Néi. Tandepyhare porãite! |
 | Jajapo mbeju · Un mbejú, paso a paso | Ejepohéi havõme · Emoĩ aramirõ, ñandy ha kesu · Upéi emoĩ juky ha kamby · Embojehe'a nde pópe · Ñambojy mbeju páilape · Jakaru oñondive! | puts the recipe's steps in order; builds three of its sentences word by word, with the capital and the full stop |
 
 **The same three nights on every track.** Recipes are only in the mother-tongue tables: item 9 above and, for a child
@@ -696,7 +698,8 @@ reader who had not written them, against written corpora (31 right, 2 to fix); a
 each). The record, with the sentences each string rests on, is `docs/g3-unit1-check.json`; `tests/test-g3-unit1.js`
 holds the app's unit to it, string for string. The checks changed, among others:
 
-- «Pyhare porã!» at bedtime into «Tandepyhare porã!»: the first copies the Spanish greeting;
+- «Pyhare porã!» at bedtime into «Tandepyhare porã!»: the first copies the Spanish greeting (since 2026-12-23
+  «Tandepyhare porãite!», as everywhere in the app: «Changed: the greetings», below);
 - the bare orders of the evening's talk into requests, «Emyendymína…», «Emboguemína…»;
 - the recipe, which had no washing, no fat and no salt;
 - the building games' titles, in every grade: «Emopu'ã ñe'ẽ» into «Ejapo ñe'ẽ», and «Ejapo ñe'ẽjoaju» for the sentence.
@@ -736,8 +739,41 @@ ends with Mborevi'i's «Mba'e mbo'esyrýpepa reime?» («¿En qué grado estás?
 peteĩhápe.». The three strings went through two drafts, a merge and the three checks (record:
 `docs/strings6-check.json`). One change came from the checks: the ordinal goes after the noun, the order David Galeano
 Olivera's grammar gives with this very sentence («Mbo'esyry mbohapyhápe aime»); the phrase is attested («…oikéva
-mbo'esyry peteĩhápe…», Jojajovai). Still open: -pe or -me (the corpora write peteĩháme more often), and the app's own
-grade names, which put the ordinal first («Peteĩha mbo'esyry»).
+mbo'esyry peteĩhápe…», Jojajovai). Still open: -pe or -me (the corpora write peteĩháme more often). The app's own grade
+names, which put the ordinal first («Peteĩha mbo'esyry») until 2026-12-23, follow the same order now («Mbo'esyry
+peteĩha … porundyha»).
+
+## Changed: the greetings
+
+Greetings open the app: Preescolar's unit 1 and 1.º grado's, night 3 (Priorización, Guarani, 1.º grado, p. 26, item 4,
+«Comprende el significado de saludos y otras expresiones de cortesía»; p. 27, item 12, «Expresa diversas formas de
+saludo y presentación.»). Until 2026-12-23 they taught «Ko'ẽ porã», «Ka'aru porã» and «Pyhare porã» as «Buen día»,
+«Buenas tardes» and «Buenas noches»: the Spanish greetings in Guarani words. In the texts read, «ko'ẽ porã» is the hour
+before dawn, a place or a radio programme, «ka'aru porã» greets somebody once, and «pyhare porã», by itself, nobody.
+People ask in the morning, in the afternoon and on arriving at night, and wish at bedtime:
+
+| When | Guarani | Spanish on the card | Where |
+| --- | --- | --- | --- |
+| in the morning | Mba'éichapa neko'ẽ? | ¡Buen día! ¿Cómo amaneciste? | Preescolar, a card |
+| in the afternoon | Mba'éichapa ndeka'aru? | ¡Buenas tardes! ¿Cómo estás? | Preescolar, a card |
+| at night, on arriving | Mba'éichapa ndepyhare? | ¡Buenas noches! ¿Cómo estás? | Preescolar's talk, Mborevi'i's line |
+| at bedtime, or on leaving at night | Tandepyhare porãite | ¡Que tengas buenas noches! | a card in Preescolar, 1.º and 2.º grado; the last line of three talks; the song |
+
+- **The talks** follow what people say: «Mba'éichapa?» — «Iporã, ha nde?» — «Iporã avei, aguyje.» The thanks come
+  after «avei»: before «ha nde?», where the Spanish «Bien, gracias, ¿y vos?» has them, no line read has them.
+- **The song** keeps its star: «Tandepyhare porãite, mbyja!» is the wish followed by whom it is for, as people say it
+  («Tandepyhare porãite, chemborayhu…»). Like the song's other greeting, it is said at its own pace, never on the beat.
+- **The welcome has its g̃ again**: «Tereg̃uahẽ porãite». An earlier check had taken it off, as if a word could carry
+  one nasal mark; the Academy's rule is of the syllable («No concurren en la sílaba dos letras nasales.»): og̃uahẽ,
+  hag̃ua, never «hag̃uã». Newspapers and the Bibles leave the mark out, and children will meet both.
+- **How it was checked.** Two drafts of 37 strings made apart, a merge, two checks by readers who had written none, a
+  settling, and one more reader for the strings changed after it; the sentences each string rests on are in
+  `docs/greetings-check.json`, and `tests/test-greetings.js` holds the app to them. No Guarani speaker has read them.
+
+**For a Guarani teacher**, the most important first: «porãite» or the shorter «porã» for a child of five; whether a song
+may wish a star good night so (nobody was found doing it); «Mávapa oñembosaráita?», «Máva oñembosaráita?» or «Máva
+ohugáta?» to ask who is going to play; «Ndeháma!», «Ndeha!» or «Nde haite!» to tell a child it is their turn; «Iporã
+avei, aguyje» or «Iporãnte avei, aguyje»; «neko'ẽ» and «ndeka'aru» joined, as here, or apart («ne ko'ẽ», «nde ka'aru»).
 
 ## Added: the order of a story's events
 

@@ -2227,7 +2227,7 @@
      back to the one it had (HAD; C.CONTRAST: the thing alone, for what is asked leave for), and a line with none goes
      without; a unit with a word left with no picture shows as being written, as it does beside an engine that cannot
      play it (tp-grades.js): a card with nothing on it could only be guessed. Asked once, as the app starts. */
-  var HAD = { 'tereguahẽ': 'óga', 'poteĩ-ary': 'n6', "mbo'esyry-1": "mbo'ehao" };
+  var HAD = { 'tereguahẽ': 'óga', 'poteĩ-ary': 'n6', "mbo'esyry-1": "mbo'ehao", "neko'ẽ": "ko'ẽ", "ndeka'aru": "ka'aru", 'tandepyhare': 'pyhare' };
   C.fitPics = function () {
     var P = window.__tpPics;
     if (!P) return;

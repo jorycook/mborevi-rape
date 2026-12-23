@@ -1,0 +1,6814 @@
+{
+ "about": "How the Guarani of 3.º grado, unit 2 («Mombe'u», Cuentos y fábulas: quién, dónde, cuándo y qué pasó) was written, on 2026-12-23: two drafts of its 99 strings made apart from each other, one from a storyteller's side and one from a teacher's («drafts»), put together («merged»); three checks of every string by readers who had written none («verdicts»: the form; the text read back with no Spanish beside it; whether it is said so and the tale works), each verdict with the sentences it rests on; a settling («changed», and what was turned down, «rejected»); and a fifth reader over the settled whole («rechecks»). The evidence is quoted from written corpora: joj (Jojajovai), wiki (Vikipetã), cv (Common Voice), tato (Tatoeba), anlp24 (AmericasNLP 2024), smol (SMOL), madlad, opus, hplt, glot, gscr and web (web text), bible (the Bible in Guarani), tw (tweets), pdf. None of this is a Guarani speaker's approval: what is still open is in «left» and in MEC.md. The two tales are oral tradition of Paraguay, told here in our own short words; their credits, on the screens, name who collected them. «final» is the unit as it is in project/tp-grades.js, without its pictures, and the titles of its games (tests/test-g3-unit2.js compares them string for string). «voice» says how each of its clips was made (the take of tools/audio/make_sound.py's schedule, or the phrase it is cut from; the same take is the same sound byte for byte only with the same number of threads) and what the recognizer heard in it; «copied», the clips of words an earlier grade teaches, the same audio in this grade's file; «still_held», what has no clip.",
+ "mec": [
+  {
+   "page": "Priorización curricular 2021, Guarani, 3.º grado, item 7 (p. 27)",
+   "says": "Comprende la información contenida en textos breves escuchados o leídos: trabalenguas, chistes, rimas, poesías, canciones, cuentos, descripciones, fábulas, leyendas, diálogos e instrucciones, noticias breves.",
+   "here": "the two tales"
+  },
+  {
+   "page": "the same, items 1 and 2 (p. 26)",
+   "says": "Anticipa posibles informaciones contenidas en un texto antes de escucharlo o leerlo, a partir de imágenes u otros soportes paratextuales. / Predice el posible contenido del texto a partir de datos que se le facilitan.",
+   "here": "the guess before each tale ends"
+  },
+  {
+   "page": "the same, item 6 (p. 27)",
+   "says": "Secuencia los hechos ocurridos en textos leídos.",
+   "here": "the pictures of the race in order"
+  },
+  {
+   "page": "the same, items 9 and 11 (p. 27)",
+   "says": "Identifica los personajes de un texto escuchado y los caracteriza brevemente. / Analiza un texto narrativo considerando personajes, acciones, lugar y tiempo.",
+   "here": "«Mávapa, moõpa, araka'épa?»: who, where, when and what, about both tales"
+  },
+  {
+   "page": "the same, item 13 (p. 27)",
+   "says": "Sostiene diálogos breves sobre temas cotidianos.",
+   "here": "the race as a dialogue"
+  },
+  {
+   "page": "the same, item 17 (p. 28)",
+   "says": "Redacta esquelas, tarjetas, adivinanzas, poemas, acrósticos, diálogos, descripciones (personas, personajes de textos, paisajes, animales, plantas, objetos y situaciones) y narraciones breves, teniendo en cuenta la estructura de cada tipo de texto.",
+   "here": "the story the child makes: when, who, where and what"
+  },
+  {
+   "page": "planning guide, 3.º grado, weeks 6 (p. 66) and 11 (p. 67)",
+   "here": "the unit"
+  }
+ ],
+ "drafts": [
+  {
+   "by": "a storyteller's side",
+   "strings": [
+    {
+     "id": "n1.title",
+     "gn": "Ñandu guasu ha karumbe",
+     "es": "El ñandú y la tortuga"
+    },
+    {
+     "id": "n2.title",
+     "gn": "Ka'i ha jaguarete",
+     "es": "El mono y el yaguareté"
+    },
+    {
+     "id": "n3.title",
+     "gn": "Che mombe'u",
+     "es": "Mi cuento"
+    },
+    {
+     "id": "w.nandu",
+     "gn": "ñandu guasu",
+     "es": "ñandú"
+    },
+    {
+     "id": "w.karumbe",
+     "gn": "karumbe",
+     "es": "tortuga"
+    },
+    {
+     "id": "w.nu",
+     "gn": "ñu",
+     "es": "campo"
+    },
+    {
+     "id": "w.onani",
+     "gn": "oñani",
+     "es": "corre"
+    },
+    {
+     "id": "w.oguahe",
+     "gn": "og̃uahẽ",
+     "es": "llega"
+    },
+    {
+     "id": "w.pypore",
+     "gn": "pypore",
+     "es": "huella"
+    },
+    {
+     "id": "w.itakua",
+     "gn": "itakua",
+     "es": "cueva"
+    },
+    {
+     "id": "w.mava",
+     "gn": "máva?",
+     "es": "¿quién?"
+    },
+    {
+     "id": "w.moo",
+     "gn": "moõ?",
+     "es": "¿dónde?"
+    },
+    {
+     "id": "w.arakae",
+     "gn": "araka'e?",
+     "es": "¿cuándo?"
+    },
+    {
+     "id": "w.mbae",
+     "gn": "mba'e?",
+     "es": "¿qué?"
+    },
+    {
+     "id": "w.ysyry",
+     "gn": "ysyry",
+     "es": "arroyo"
+    },
+    {
+     "id": "w.kaaguy",
+     "gn": "ka'aguy",
+     "es": "monte"
+    },
+    {
+     "id": "w.yvoty",
+     "gn": "yvoty",
+     "es": "flor"
+    },
+    {
+     "id": "w.ojuhu",
+     "gn": "ojuhu",
+     "es": "encuentra"
+    },
+    {
+     "id": "t1.p1",
+     "gn": "Peteĩ pyhareve ndaje ñandu guasu ojotopa karumbe ndive ñúme.",
+     "es": "Dicen que una mañana el ñandú se encontró con la tortuga en el campo."
+    },
+    {
+     "id": "t1.p2",
+     "gn": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+     "es": "«¡Yo corro rápido! Vos caminás despacio», dice el ñandú."
+    },
+    {
+     "id": "t1.p3",
+     "gn": "«Jaha ñañani!», he'i karumbe.",
+     "es": "«¡Vamos a correr!», dice la tortuga."
+    },
+    {
+     "id": "t1.ask",
+     "gn": "Máva raẽpa og̃uahẽta?",
+     "es": "¿Quién va a llegar primero?"
+    },
+    {
+     "id": "t1.p4",
+     "gn": "Karumbe ohenói iñirũnguérape. Oguapy hikuái tape ykére.",
+     "es": "La tortuga llama a sus amigas. Se sientan al lado del camino."
+    },
+    {
+     "id": "t1.p5",
+     "gn": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+     "es": "El ñandú corre y pregunta: «¿Dónde estás, tortuga?»"
+    },
+    {
+     "id": "t1.p6",
+     "gn": "«Ápe aime!», he'i peteĩ karumbe henondépe.",
+     "es": "«¡Acá estoy!», dice una tortuga delante de él."
+    },
+    {
+     "id": "t1.p7",
+     "gn": "Karumbe raẽ og̃uahẽ!",
+     "es": "¡La tortuga llegó primero!"
+    },
+    {
+     "id": "t1.who",
+     "gn": "Máva raẽpa og̃uahẽ?",
+     "es": "¿Quién llegó primero?"
+    },
+    {
+     "id": "t1.who.said",
+     "gn": "Karumbe raẽ og̃uahẽ.",
+     "es": "La tortuga llegó primero."
+    },
+    {
+     "id": "t1.where",
+     "gn": "Moõpa oñani hikuái?",
+     "es": "¿Dónde corren?"
+    },
+    {
+     "id": "t1.where.said",
+     "gn": "Oñani hikuái ñúme.",
+     "es": "Corren en el campo."
+    },
+    {
+     "id": "t1.when",
+     "gn": "Araka'épa oñani hikuái?",
+     "es": "¿Cuándo corren?"
+    },
+    {
+     "id": "t1.when.said",
+     "gn": "Oñani hikuái pyhareve.",
+     "es": "Corren a la mañana."
+    },
+    {
+     "id": "t1.what",
+     "gn": "Mba'épa ojapo karumbe?",
+     "es": "¿Qué hace la tortuga?"
+    },
+    {
+     "id": "t1.what.said",
+     "gn": "Ohenói iñirũnguérape.",
+     "es": "Llama a sus amigas."
+    },
+    {
+     "id": "t1.what.a",
+     "gn": "Oke.",
+     "es": "Duerme."
+    },
+    {
+     "id": "t1.what.b",
+     "gn": "Oho ysyrýpe.",
+     "es": "Va al arroyo."
+    },
+    {
+     "id": "t2.p1",
+     "gn": "Jaguarete ndaje oĩ itakuápe. «Che rasy», he'i.",
+     "es": "Dicen que el yaguareté está en la cueva. «Estoy enfermo», dice."
+    },
+    {
+     "id": "t2.p2",
+     "gn": "Mymbakuéra oho ohecha chupe.",
+     "es": "Los animales van a verlo."
+    },
+    {
+     "id": "t2.p3",
+     "gn": "Peteĩ ka'aru oho avei ka'i.",
+     "es": "Una tarde va también el mono."
+    },
+    {
+     "id": "t2.p4",
+     "gn": "Ka'i ohecha pypore itakua renondépe.",
+     "es": "El mono ve huellas delante de la cueva."
+    },
+    {
+     "id": "t2.p5",
+     "gn": "Opa umi pypore oike itakuápe. Ni peteĩ nosẽi!",
+     "es": "Todas esas huellas entran en la cueva. ¡Ni una sale!"
+    },
+    {
+     "id": "t2.p6",
+     "gn": "«Eike, ka'i!», he'i jaguarete.",
+     "es": "«¡Entrá, mono!», dice el yaguareté."
+    },
+    {
+     "id": "t2.ask",
+     "gn": "Oikétapa ka'i?",
+     "es": "¿Va a entrar el mono?"
+    },
+    {
+     "id": "t2.ask.a",
+     "gn": "Oike.",
+     "es": "Entra."
+    },
+    {
+     "id": "t2.ask.b",
+     "gn": "Oho hógape.",
+     "es": "Se va a su casa."
+    },
+    {
+     "id": "t2.p7",
+     "gn": "«Nahániri!», he'i ka'i, ha oñani oho hógape.",
+     "es": "«¡No!», dice el mono, y se va corriendo a su casa."
+    },
+    {
+     "id": "t2.who",
+     "gn": "Mávapa oĩ itakuápe?",
+     "es": "¿Quién está en la cueva?"
+    },
+    {
+     "id": "t2.who.said",
+     "gn": "Jaguarete oĩ itakuápe.",
+     "es": "El yaguareté está en la cueva."
+    },
+    {
+     "id": "t2.where",
+     "gn": "Moõpa oike umi pypore?",
+     "es": "¿Adónde entran esas huellas?"
+    },
+    {
+     "id": "t2.where.said",
+     "gn": "Umi pypore oike itakuápe.",
+     "es": "Esas huellas entran en la cueva."
+    },
+    {
+     "id": "t2.when",
+     "gn": "Araka'épa oho ka'i?",
+     "es": "¿Cuándo va el mono?"
+    },
+    {
+     "id": "t2.when.said",
+     "gn": "Ka'i oho ka'aru.",
+     "es": "El mono va a la tarde."
+    },
+    {
+     "id": "t2.what",
+     "gn": "Mba'épa ohecha ka'i?",
+     "es": "¿Qué ve el mono?"
+    },
+    {
+     "id": "t2.what.said",
+     "gn": "Ka'i ohecha pypore.",
+     "es": "El mono ve huellas."
+    },
+    {
+     "id": "a.nu",
+     "gn": "ñúme",
+     "es": "en el campo"
+    },
+    {
+     "id": "a.ysyry",
+     "gn": "ysyrýpe",
+     "es": "en el arroyo / al arroyo"
+    },
+    {
+     "id": "a.kaaguy",
+     "gn": "ka'aguýpe",
+     "es": "en el monte / al monte"
+    },
+    {
+     "id": "a.itakua",
+     "gn": "itakuápe",
+     "es": "en la cueva"
+    },
+    {
+     "id": "a.oga",
+     "gn": "ógape",
+     "es": "en la casa / a la casa"
+    },
+    {
+     "id": "a.pyhareve",
+     "gn": "pyhareve",
+     "es": "a la mañana"
+    },
+    {
+     "id": "a.kaaru",
+     "gn": "ka'aru",
+     "es": "a la tarde"
+    },
+    {
+     "id": "a.pyhare",
+     "gn": "pyhare",
+     "es": "a la noche"
+    },
+    {
+     "id": "s1",
+     "gn": "Karumbe, moõpa reime?",
+     "es": "Tortuga, ¿dónde estás?"
+    },
+    {
+     "id": "s2",
+     "gn": "Ápe aime!",
+     "es": "¡Acá estoy!"
+    },
+    {
+     "id": "s3",
+     "gn": "Ha ko'ág̃a, moõpa reime?",
+     "es": "¿Y ahora dónde estás?"
+    },
+    {
+     "id": "s4",
+     "gn": "Ápe, nde renondépe!",
+     "es": "¡Acá, delante de vos!"
+    },
+    {
+     "id": "s5",
+     "gn": "Che kane'õma!",
+     "es": "¡Ya estoy cansado!"
+    },
+    {
+     "id": "s6",
+     "gn": "Che raẽ ag̃uahẽ!",
+     "es": "¡Yo llegué primero!"
+    },
+    {
+     "id": "m.when.pyhareve",
+     "gn": "Peteĩ pyhareve ndaje…",
+     "es": "Una mañana, dicen que…"
+    },
+    {
+     "id": "m.when.kaaru",
+     "gn": "Peteĩ ka'aru ndaje…",
+     "es": "Una tarde, dicen que…"
+    },
+    {
+     "id": "m.when.pyhare",
+     "gn": "Peteĩ pyhare ndaje…",
+     "es": "Una noche, dicen que…"
+    },
+    {
+     "id": "m.go.mborevii.ysyry",
+     "gn": "Mborevi'i oho ysyrýpe.",
+     "es": "Mborevi'i va al arroyo."
+    },
+    {
+     "id": "m.go.mborevii.kaaguy",
+     "gn": "Mborevi'i oho ka'aguýpe.",
+     "es": "Mborevi'i va al monte."
+    },
+    {
+     "id": "m.go.mborevii.nu",
+     "gn": "Mborevi'i oho ñúme.",
+     "es": "Mborevi'i va al campo."
+    },
+    {
+     "id": "m.go.karumbe.ysyry",
+     "gn": "karumbe oho ysyrýpe.",
+     "es": "la tortuga va al arroyo."
+    },
+    {
+     "id": "m.go.karumbe.kaaguy",
+     "gn": "karumbe oho ka'aguýpe.",
+     "es": "la tortuga va al monte."
+    },
+    {
+     "id": "m.go.karumbe.nu",
+     "gn": "karumbe oho ñúme.",
+     "es": "la tortuga va al campo."
+    },
+    {
+     "id": "m.go.kai.ysyry",
+     "gn": "ka'i oho ysyrýpe.",
+     "es": "el mono va al arroyo."
+    },
+    {
+     "id": "m.go.kai.kaaguy",
+     "gn": "ka'i oho ka'aguýpe.",
+     "es": "el mono va al monte."
+    },
+    {
+     "id": "m.go.kai.nu",
+     "gn": "ka'i oho ñúme.",
+     "es": "el mono va al campo."
+    },
+    {
+     "id": "m.go.nandu.ysyry",
+     "gn": "ñandu guasu oho ysyrýpe.",
+     "es": "el ñandú va al arroyo."
+    },
+    {
+     "id": "m.go.nandu.kaaguy",
+     "gn": "ñandu guasu oho ka'aguýpe.",
+     "es": "el ñandú va al monte."
+    },
+    {
+     "id": "m.go.nandu.nu",
+     "gn": "ñandu guasu oho ñúme.",
+     "es": "el ñandú va al campo."
+    },
+    {
+     "id": "m.find.mbyja",
+     "gn": "Upépe ojuhu peteĩ mbyja.",
+     "es": "Ahí encuentra una estrella."
+    },
+    {
+     "id": "m.find.yvoty",
+     "gn": "Upépe ojuhu peteĩ yvoty.",
+     "es": "Ahí encuentra una flor."
+    },
+    {
+     "id": "m.find.pelota",
+     "gn": "Upépe ojuhu peteĩ vakapipopo.",
+     "es": "Ahí encuentra una pelota."
+    },
+    {
+     "id": "m.find.aranduka",
+     "gn": "Upépe ojuhu peteĩ aranduka.",
+     "es": "Ahí encuentra un libro."
+    },
+    {
+     "id": "m.end",
+     "gn": "Ovy'aiterei ha ogueraha hógape.",
+     "es": "Se alegra mucho y lo lleva a su casa."
+    },
+    {
+     "id": "m.fin",
+     "gn": "Ha upépe opa che mombe'u.",
+     "es": "Y ahí termina mi cuento."
+    },
+    {
+     "id": "m.q.when",
+     "gn": "Araka'épa?",
+     "es": "¿Cuándo?"
+    },
+    {
+     "id": "m.q.who",
+     "gn": "Mávapa?",
+     "es": "¿Quién?"
+    },
+    {
+     "id": "m.q.where",
+     "gn": "Moõpa oho?",
+     "es": "¿Adónde va?"
+    },
+    {
+     "id": "m.q.what",
+     "gn": "Mba'épa ojuhu?",
+     "es": "¿Qué encuentra?"
+    },
+    {
+     "id": "m.tell",
+     "gn": "Ko'ág̃a nde emombe'u ne mombe'u.",
+     "es": "Ahora contá vos tu cuento."
+    },
+    {
+     "id": "g.tale",
+     "gn": "Mombe'u",
+     "es": "Cuento"
+    },
+    {
+     "id": "g.wh",
+     "gn": "Máva, moõ, araka'e?",
+     "es": "¿Quién, dónde, cuándo?"
+    },
+    {
+     "id": "g.make",
+     "gn": "Ejapo ne mombe'u",
+     "es": "Hacé tu cuento"
+    },
+    {
+     "id": "ui.predict",
+     "gn": "Mba'épa oikóta?",
+     "es": "¿Qué va a pasar?"
+    },
+    {
+     "id": "ui.see",
+     "gn": "Jahecháta!",
+     "es": "¡Ya vamos a ver!"
+    }
+   ]
+  },
+  {
+   "by": "a teacher's side",
+   "strings": [
+    {
+     "id": "n1.title",
+     "gn": "Ñandu guasu ha karumbe",
+     "es": "El ñandú y la tortuga"
+    },
+    {
+     "id": "n2.title",
+     "gn": "Ka'i ha jaguarete",
+     "es": "El mono y el yaguareté"
+    },
+    {
+     "id": "n3.title",
+     "gn": "Che mombe'u",
+     "es": "Mi cuento"
+    },
+    {
+     "id": "w.nandu",
+     "gn": "ñandu guasu",
+     "es": "ñandú"
+    },
+    {
+     "id": "w.karumbe",
+     "gn": "karumbe",
+     "es": "tortuga"
+    },
+    {
+     "id": "w.nu",
+     "gn": "ñu",
+     "es": "campo"
+    },
+    {
+     "id": "w.onani",
+     "gn": "oñani",
+     "es": "corre"
+    },
+    {
+     "id": "w.oguahe",
+     "gn": "og̃uahẽ",
+     "es": "llega"
+    },
+    {
+     "id": "w.pypore",
+     "gn": "pypore",
+     "es": "huella"
+    },
+    {
+     "id": "w.itakua",
+     "gn": "itakua",
+     "es": "cueva"
+    },
+    {
+     "id": "w.mava",
+     "gn": "Mávapa?",
+     "es": "¿Quién?"
+    },
+    {
+     "id": "w.moo",
+     "gn": "Moõpa?",
+     "es": "¿Dónde?"
+    },
+    {
+     "id": "w.arakae",
+     "gn": "Araka'épa?",
+     "es": "¿Cuándo?"
+    },
+    {
+     "id": "w.mbae",
+     "gn": "Mba'épa?",
+     "es": "¿Qué?"
+    },
+    {
+     "id": "w.ysyry",
+     "gn": "ysyry",
+     "es": "arroyo"
+    },
+    {
+     "id": "w.kaaguy",
+     "gn": "ka'aguy",
+     "es": "monte"
+    },
+    {
+     "id": "w.yvoty",
+     "gn": "yvoty",
+     "es": "flor"
+    },
+    {
+     "id": "w.ojuhu",
+     "gn": "ojuhu",
+     "es": "encuentra"
+    },
+    {
+     "id": "t1.p1",
+     "gn": "Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.",
+     "es": "Dicen que una mañana el ñandú y la tortuga se encontraron en el campo."
+    },
+    {
+     "id": "t1.p2",
+     "gn": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+     "es": "«¡Yo corro rápido! Vos caminás despacio», dice el ñandú."
+    },
+    {
+     "id": "t1.p3",
+     "gn": "«Jaha ñañani!», he'i karumbe.",
+     "es": "«¡Vamos a correr!», dice la tortuga."
+    },
+    {
+     "id": "t1.ask",
+     "gn": "Máva raẽvépa og̃uahẽta?",
+     "es": "¿Quién va a llegar primero?"
+    },
+    {
+     "id": "t1.p4",
+     "gn": "Karumbe ohenói iñirũnguérape. Oguapy hikuái tape ykére.",
+     "es": "La tortuga llama a sus amigas. Se sientan junto al camino."
+    },
+    {
+     "id": "t1.p5",
+     "gn": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+     "es": "El ñandú corre y pregunta: «¿Dónde estás, tortuga?»"
+    },
+    {
+     "id": "t1.p6",
+     "gn": "«Ko'ápe aime!», he'i peteĩ karumbe henondépe.",
+     "es": "«¡Acá estoy!», dice una tortuga delante de él."
+    },
+    {
+     "id": "t1.p7",
+     "gn": "Karumbe raẽve og̃uahẽ!",
+     "es": "¡La tortuga llegó primero!"
+    },
+    {
+     "id": "t1.who",
+     "gn": "Máva raẽvépa og̃uahẽ?",
+     "es": "¿Quién llegó primero?"
+    },
+    {
+     "id": "t1.who.said",
+     "gn": "Karumbe raẽve og̃uahẽ.",
+     "es": "La tortuga llegó primero."
+    },
+    {
+     "id": "t1.where",
+     "gn": "Moõpa oñani hikuái?",
+     "es": "¿Dónde corren?"
+    },
+    {
+     "id": "t1.where.said",
+     "gn": "Oñani hikuái ñúme.",
+     "es": "Corren en el campo."
+    },
+    {
+     "id": "t1.when",
+     "gn": "Araka'épa oñani hikuái?",
+     "es": "¿Cuándo corren?"
+    },
+    {
+     "id": "t1.when.said",
+     "gn": "Oñani hikuái pyhareve.",
+     "es": "Corren a la mañana."
+    },
+    {
+     "id": "t1.what",
+     "gn": "Mba'épa ojapo karumbe?",
+     "es": "¿Qué hace la tortuga?"
+    },
+    {
+     "id": "t1.what.said",
+     "gn": "Ohenói iñirũnguérape.",
+     "es": "Llama a sus amigas."
+    },
+    {
+     "id": "t1.what.a",
+     "gn": "Oke.",
+     "es": "Duerme."
+    },
+    {
+     "id": "t1.what.b",
+     "gn": "Oho ysyrýpe.",
+     "es": "Va al arroyo."
+    },
+    {
+     "id": "t2.p1",
+     "gn": "Jaguarete ndaje oĩ itakuápe. «Cherasy», he'i.",
+     "es": "Dicen que el yaguareté está en la cueva. «Estoy enfermo», dice."
+    },
+    {
+     "id": "t2.p2",
+     "gn": "Mymbakuéra oho ohecha chupe.",
+     "es": "Los animales van a verlo."
+    },
+    {
+     "id": "t2.p3",
+     "gn": "Peteĩ ka'aru oho avei ka'i.",
+     "es": "Una tarde, también va el mono."
+    },
+    {
+     "id": "t2.p4",
+     "gn": "Ka'i ohecha pypore itakua renondépe.",
+     "es": "El mono ve huellas delante de la cueva."
+    },
+    {
+     "id": "t2.p5",
+     "gn": "Opaite pypore oike. Ndaipóri osẽva!",
+     "es": "Todas las huellas entran. ¡Ninguna sale!"
+    },
+    {
+     "id": "t2.p6",
+     "gn": "«Eike, ka'i!», he'i jaguarete.",
+     "es": "«¡Entrá, mono!», dice el yaguareté."
+    },
+    {
+     "id": "t2.ask",
+     "gn": "Oikétapa ka'i?",
+     "es": "¿Va a entrar el mono?"
+    },
+    {
+     "id": "t2.ask.a",
+     "gn": "Oike.",
+     "es": "Entra."
+    },
+    {
+     "id": "t2.ask.b",
+     "gn": "Oho hógape.",
+     "es": "Se va a su casa."
+    },
+    {
+     "id": "t2.p7",
+     "gn": "«Nahániri!», he'i ka'i, ha oñani hógape.",
+     "es": "«¡No!», dice el mono, y corre a su casa."
+    },
+    {
+     "id": "t2.who",
+     "gn": "Mávapa oĩ itakuápe?",
+     "es": "¿Quién está en la cueva?"
+    },
+    {
+     "id": "t2.who.said",
+     "gn": "Jaguarete oĩ itakuápe.",
+     "es": "El yaguareté está en la cueva."
+    },
+    {
+     "id": "t2.where",
+     "gn": "Moõpa oike pypore?",
+     "es": "¿Adónde entran las huellas?"
+    },
+    {
+     "id": "t2.where.said",
+     "gn": "Oike itakuápe.",
+     "es": "Entran en la cueva."
+    },
+    {
+     "id": "t2.when",
+     "gn": "Araka'épa oho ka'i?",
+     "es": "¿Cuándo va el mono?"
+    },
+    {
+     "id": "t2.when.said",
+     "gn": "Ka'i oho ka'aru.",
+     "es": "El mono va a la tarde."
+    },
+    {
+     "id": "t2.what",
+     "gn": "Mba'épa ohecha ka'i?",
+     "es": "¿Qué ve el mono?"
+    },
+    {
+     "id": "t2.what.said",
+     "gn": "Ka'i ohecha pypore.",
+     "es": "El mono ve huellas."
+    },
+    {
+     "id": "a.nu",
+     "gn": "ñúme",
+     "es": "en el campo"
+    },
+    {
+     "id": "a.ysyry",
+     "gn": "ysyrýpe",
+     "es": "en el arroyo / al arroyo"
+    },
+    {
+     "id": "a.kaaguy",
+     "gn": "ka'aguýpe",
+     "es": "en el monte / al monte"
+    },
+    {
+     "id": "a.itakua",
+     "gn": "itakuápe",
+     "es": "en la cueva"
+    },
+    {
+     "id": "a.oga",
+     "gn": "ógape",
+     "es": "en la casa / a la casa"
+    },
+    {
+     "id": "a.pyhareve",
+     "gn": "pyhareve",
+     "es": "a la mañana"
+    },
+    {
+     "id": "a.kaaru",
+     "gn": "ka'aru",
+     "es": "a la tarde"
+    },
+    {
+     "id": "a.pyhare",
+     "gn": "pyhare",
+     "es": "a la noche"
+    },
+    {
+     "id": "s1",
+     "gn": "Karumbe, moõpa reime?",
+     "es": "Tortuga, ¿dónde estás?"
+    },
+    {
+     "id": "s2",
+     "gn": "Ko'ápe aime!",
+     "es": "¡Acá estoy!"
+    },
+    {
+     "id": "s3",
+     "gn": "Ha ko'ág̃a, moõpa reime?",
+     "es": "¿Y ahora dónde estás?"
+    },
+    {
+     "id": "s4",
+     "gn": "Ko'ápe, ne renondépe!",
+     "es": "¡Acá, delante de vos!"
+    },
+    {
+     "id": "s5",
+     "gn": "Chekane'õma!",
+     "es": "¡Ya estoy cansado!"
+    },
+    {
+     "id": "s6",
+     "gn": "Che raẽve ag̃uahẽ!",
+     "es": "¡Yo llegué primero!"
+    },
+    {
+     "id": "m.when.pyhareve",
+     "gn": "Peteĩ pyhareve ndaje…",
+     "es": "Una mañana, dicen que…"
+    },
+    {
+     "id": "m.when.kaaru",
+     "gn": "Peteĩ ka'aru ndaje…",
+     "es": "Una tarde, dicen que…"
+    },
+    {
+     "id": "m.when.pyhare",
+     "gn": "Peteĩ pyhare ndaje…",
+     "es": "Una noche, dicen que…"
+    },
+    {
+     "id": "m.go.mborevii.ysyry",
+     "gn": "Mborevi'i oho ysyrýpe.",
+     "es": "Mborevi'i va al arroyo."
+    },
+    {
+     "id": "m.go.mborevii.kaaguy",
+     "gn": "Mborevi'i oho ka'aguýpe.",
+     "es": "Mborevi'i va al monte."
+    },
+    {
+     "id": "m.go.mborevii.nu",
+     "gn": "Mborevi'i oho ñúme.",
+     "es": "Mborevi'i va al campo."
+    },
+    {
+     "id": "m.go.karumbe.ysyry",
+     "gn": "karumbe oho ysyrýpe.",
+     "es": "la tortuga va al arroyo."
+    },
+    {
+     "id": "m.go.karumbe.kaaguy",
+     "gn": "karumbe oho ka'aguýpe.",
+     "es": "la tortuga va al monte."
+    },
+    {
+     "id": "m.go.karumbe.nu",
+     "gn": "karumbe oho ñúme.",
+     "es": "la tortuga va al campo."
+    },
+    {
+     "id": "m.go.kai.ysyry",
+     "gn": "ka'i oho ysyrýpe.",
+     "es": "el mono va al arroyo."
+    },
+    {
+     "id": "m.go.kai.kaaguy",
+     "gn": "ka'i oho ka'aguýpe.",
+     "es": "el mono va al monte."
+    },
+    {
+     "id": "m.go.kai.nu",
+     "gn": "ka'i oho ñúme.",
+     "es": "el mono va al campo."
+    },
+    {
+     "id": "m.go.nandu.ysyry",
+     "gn": "ñandu guasu oho ysyrýpe.",
+     "es": "el ñandú va al arroyo."
+    },
+    {
+     "id": "m.go.nandu.kaaguy",
+     "gn": "ñandu guasu oho ka'aguýpe.",
+     "es": "el ñandú va al monte."
+    },
+    {
+     "id": "m.go.nandu.nu",
+     "gn": "ñandu guasu oho ñúme.",
+     "es": "el ñandú va al campo."
+    },
+    {
+     "id": "m.find.mbyja",
+     "gn": "Upépe ojuhu peteĩ mbyja.",
+     "es": "Ahí encuentra una estrella."
+    },
+    {
+     "id": "m.find.yvoty",
+     "gn": "Upépe ojuhu peteĩ yvoty.",
+     "es": "Ahí encuentra una flor."
+    },
+    {
+     "id": "m.find.pelota",
+     "gn": "Upépe ojuhu peteĩ vakapipopo.",
+     "es": "Ahí encuentra una pelota."
+    },
+    {
+     "id": "m.find.aranduka",
+     "gn": "Upépe ojuhu peteĩ aranduka.",
+     "es": "Ahí encuentra un libro."
+    },
+    {
+     "id": "m.end",
+     "gn": "Ovy'aiterei ha ogueraha hógape.",
+     "es": "Se alegra mucho y lo lleva a su casa."
+    },
+    {
+     "id": "m.fin",
+     "gn": "Ha upépe opa che mombe'u.",
+     "es": "Y ahí termina mi cuento."
+    },
+    {
+     "id": "m.q.when",
+     "gn": "Araka'épa?",
+     "es": "¿Cuándo?"
+    },
+    {
+     "id": "m.q.who",
+     "gn": "Mávapa?",
+     "es": "¿Quién?"
+    },
+    {
+     "id": "m.q.where",
+     "gn": "Moõpa oho?",
+     "es": "¿Adónde va?"
+    },
+    {
+     "id": "m.q.what",
+     "gn": "Mba'épa ojuhu?",
+     "es": "¿Qué encuentra?"
+    },
+    {
+     "id": "m.tell",
+     "gn": "Ko'ág̃a nde emombe'u!",
+     "es": "¡Ahora contalo vos!"
+    },
+    {
+     "id": "g.tale",
+     "gn": "Mombe'u",
+     "es": "Cuento"
+    },
+    {
+     "id": "g.wh",
+     "gn": "Mávapa, moõpa, araka'épa?",
+     "es": "¿Quién, dónde, cuándo?"
+    },
+    {
+     "id": "g.make",
+     "gn": "Ejapo ne mombe'u",
+     "es": "Hacé tu cuento"
+    },
+    {
+     "id": "ui.predict",
+     "gn": "Mba'épa oikóta?",
+     "es": "¿Qué va a pasar?"
+    },
+    {
+     "id": "ui.see",
+     "gn": "Jahecháta!",
+     "es": "¡Ya vamos a ver!"
+    }
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "id": "n1.title",
+   "gn": "Ñandu guasu ha karumbe",
+   "es": "El ñandú y la tortuga"
+  },
+  {
+   "id": "n2.title",
+   "gn": "Ka'i ha jaguarete",
+   "es": "El mono y el yaguareté"
+  },
+  {
+   "id": "n3.title",
+   "gn": "Che amombe'u",
+   "es": "Lo cuento yo"
+  },
+  {
+   "id": "w.nandu",
+   "gn": "ñandu guasu",
+   "es": "ñandú"
+  },
+  {
+   "id": "w.karumbe",
+   "gn": "karumbe",
+   "es": "tortuga"
+  },
+  {
+   "id": "w.nu",
+   "gn": "ñu",
+   "es": "campo"
+  },
+  {
+   "id": "w.onani",
+   "gn": "oñani",
+   "es": "corre"
+  },
+  {
+   "id": "w.oguahe",
+   "gn": "og̃uahẽ",
+   "es": "llega"
+  },
+  {
+   "id": "w.pypore",
+   "gn": "pypore",
+   "es": "huella"
+  },
+  {
+   "id": "w.itakua",
+   "gn": "itakua",
+   "es": "cueva"
+  },
+  {
+   "id": "w.mava",
+   "gn": "Mávapa?",
+   "es": "¿Quién?"
+  },
+  {
+   "id": "w.moo",
+   "gn": "Moõpa?",
+   "es": "¿Dónde?"
+  },
+  {
+   "id": "w.arakae",
+   "gn": "Araka'épa?",
+   "es": "¿Cuándo?"
+  },
+  {
+   "id": "w.mbae",
+   "gn": "Mba'épa?",
+   "es": "¿Qué?"
+  },
+  {
+   "id": "w.ysyry",
+   "gn": "ysyry",
+   "es": "arroyo"
+  },
+  {
+   "id": "w.kaaguy",
+   "gn": "ka'aguy",
+   "es": "monte"
+  },
+  {
+   "id": "w.yvoty",
+   "gn": "yvoty",
+   "es": "flor"
+  },
+  {
+   "id": "w.ojuhu",
+   "gn": "ojuhu",
+   "es": "encuentra"
+  },
+  {
+   "id": "t1.p1",
+   "gn": "Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.",
+   "es": "Dicen que una mañana el ñandú y la tortuga se encontraron en el campo."
+  },
+  {
+   "id": "t1.p2",
+   "gn": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+   "es": "«¡Yo corro rápido! Vos caminás despacio», dice el ñandú."
+  },
+  {
+   "id": "t1.p3",
+   "gn": "«Jaha ñañani!», he'i karumbe.",
+   "es": "«¡Vamos a correr!», dice la tortuga."
+  },
+  {
+   "id": "t1.ask",
+   "gn": "Máva raẽpa og̃uahẽta?",
+   "es": "¿Quién va a llegar primero?"
+  },
+  {
+   "id": "t1.p4",
+   "gn": "Karumbe ohenói iñirũnguérape. Oguapy hikuái tape ykére.",
+   "es": "La tortuga llama a sus amigas. Se sientan al lado del camino."
+  },
+  {
+   "id": "t1.p5",
+   "gn": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+   "es": "El ñandú corre y pregunta: «¿Dónde estás, tortuga?»"
+  },
+  {
+   "id": "t1.p6",
+   "gn": "«Ko'ápe aime!», he'i peteĩ karumbe henondépe.",
+   "es": "«¡Acá estoy!», dice una tortuga delante de él."
+  },
+  {
+   "id": "t1.p7",
+   "gn": "Karumbe raẽ og̃uahẽ!",
+   "es": "¡La tortuga llegó primero!"
+  },
+  {
+   "id": "t1.who",
+   "gn": "Máva raẽpa og̃uahẽ?",
+   "es": "¿Quién llegó primero?"
+  },
+  {
+   "id": "t1.who.said",
+   "gn": "Karumbe raẽ og̃uahẽ.",
+   "es": "La tortuga llegó primero."
+  },
+  {
+   "id": "t1.where",
+   "gn": "Moõpa oñani hikuái?",
+   "es": "¿Dónde corren?"
+  },
+  {
+   "id": "t1.where.said",
+   "gn": "Oñani hikuái ñúme.",
+   "es": "Corren en el campo."
+  },
+  {
+   "id": "t1.when",
+   "gn": "Araka'épa oñani hikuái?",
+   "es": "¿Cuándo corren?"
+  },
+  {
+   "id": "t1.when.said",
+   "gn": "Oñani hikuái pyhareve.",
+   "es": "Corren a la mañana."
+  },
+  {
+   "id": "t1.what",
+   "gn": "Mba'épa ojapo karumbe?",
+   "es": "¿Qué hace la tortuga?"
+  },
+  {
+   "id": "t1.what.said",
+   "gn": "Ohenói iñirũnguérape.",
+   "es": "Llama a sus amigas."
+  },
+  {
+   "id": "t1.what.a",
+   "gn": "Oke.",
+   "es": "Duerme."
+  },
+  {
+   "id": "t1.what.b",
+   "gn": "Oho ysyrýpe.",
+   "es": "Va al arroyo."
+  },
+  {
+   "id": "t2.p1",
+   "gn": "Jaguarete ndaje oĩ itakuápe. «Cherasy», he'i.",
+   "es": "Dicen que el yaguareté está en la cueva. «Estoy enfermo», dice."
+  },
+  {
+   "id": "t2.p2",
+   "gn": "Mymbakuéra oho ohecha chupe.",
+   "es": "Los animales van a verlo."
+  },
+  {
+   "id": "t2.p3",
+   "gn": "Peteĩ ka'aru oho avei ka'i.",
+   "es": "Una tarde, también va el mono."
+  },
+  {
+   "id": "t2.p4",
+   "gn": "Ka'i ohecha pypore itakua renondépe.",
+   "es": "El mono ve huellas delante de la cueva."
+  },
+  {
+   "id": "t2.p5",
+   "gn": "Opaite pypore oike itakuápe. Ndaipóri osẽva!",
+   "es": "Todas las huellas entran en la cueva. ¡Ninguna sale!"
+  },
+  {
+   "id": "t2.p6",
+   "gn": "«Eike, ka'i!», he'i jaguarete.",
+   "es": "«¡Entrá, mono!», dice el yaguareté."
+  },
+  {
+   "id": "t2.ask",
+   "gn": "Oikétapa ka'i?",
+   "es": "¿Va a entrar el mono?"
+  },
+  {
+   "id": "t2.ask.a",
+   "gn": "Oike.",
+   "es": "Entra."
+  },
+  {
+   "id": "t2.ask.b",
+   "gn": "Oho hógape.",
+   "es": "Se va a su casa."
+  },
+  {
+   "id": "t2.p7",
+   "gn": "«Nahániri!», he'i ka'i, ha oñani oho hógape.",
+   "es": "«¡No!», dice el mono, y se va corriendo a su casa."
+  },
+  {
+   "id": "t2.who",
+   "gn": "Mávapa oĩ itakuápe?",
+   "es": "¿Quién está en la cueva?"
+  },
+  {
+   "id": "t2.who.said",
+   "gn": "Jaguarete oĩ itakuápe.",
+   "es": "El yaguareté está en la cueva."
+  },
+  {
+   "id": "t2.where",
+   "gn": "Moõpa oike umi pypore?",
+   "es": "¿Adónde entran esas huellas?"
+  },
+  {
+   "id": "t2.where.said",
+   "gn": "Oike itakuápe.",
+   "es": "Entran en la cueva."
+  },
+  {
+   "id": "t2.when",
+   "gn": "Araka'épa oho ka'i?",
+   "es": "¿Cuándo va el mono?"
+  },
+  {
+   "id": "t2.when.said",
+   "gn": "Ka'i oho ka'aru.",
+   "es": "El mono va a la tarde."
+  },
+  {
+   "id": "t2.what",
+   "gn": "Mba'épa ohecha ka'i?",
+   "es": "¿Qué ve el mono?"
+  },
+  {
+   "id": "t2.what.said",
+   "gn": "Ka'i ohecha pypore.",
+   "es": "El mono ve huellas."
+  },
+  {
+   "id": "a.nu",
+   "gn": "ñúme",
+   "es": "en el campo"
+  },
+  {
+   "id": "a.ysyry",
+   "gn": "ysyrýpe",
+   "es": "en el arroyo / al arroyo"
+  },
+  {
+   "id": "a.kaaguy",
+   "gn": "ka'aguýpe",
+   "es": "en el monte / al monte"
+  },
+  {
+   "id": "a.itakua",
+   "gn": "itakuápe",
+   "es": "en la cueva"
+  },
+  {
+   "id": "a.oga",
+   "gn": "ógape",
+   "es": "en la casa / a la casa"
+  },
+  {
+   "id": "a.pyhareve",
+   "gn": "pyhareve",
+   "es": "a la mañana"
+  },
+  {
+   "id": "a.kaaru",
+   "gn": "ka'aru",
+   "es": "a la tarde"
+  },
+  {
+   "id": "a.pyhare",
+   "gn": "pyhare",
+   "es": "a la noche"
+  },
+  {
+   "id": "s1",
+   "gn": "Karumbe, moõpa reime?",
+   "es": "Tortuga, ¿dónde estás?"
+  },
+  {
+   "id": "s2",
+   "gn": "Ko'ápe aime!",
+   "es": "¡Acá estoy!"
+  },
+  {
+   "id": "s3",
+   "gn": "Ha ko'ág̃a, moõpa reime?",
+   "es": "¿Y ahora dónde estás?"
+  },
+  {
+   "id": "s4",
+   "gn": "Ko'ápe, ne renondépe!",
+   "es": "¡Acá, delante de vos!"
+  },
+  {
+   "id": "s5",
+   "gn": "Chekane'õma!",
+   "es": "¡Ya estoy cansado!"
+  },
+  {
+   "id": "s6",
+   "gn": "Che raẽ ag̃uahẽ!",
+   "es": "¡Yo llegué primero!"
+  },
+  {
+   "id": "m.when.pyhareve",
+   "gn": "Peteĩ pyhareve ndaje…",
+   "es": "Una mañana, dicen que…"
+  },
+  {
+   "id": "m.when.kaaru",
+   "gn": "Peteĩ ka'aru ndaje…",
+   "es": "Una tarde, dicen que…"
+  },
+  {
+   "id": "m.when.pyhare",
+   "gn": "Peteĩ pyhare ndaje…",
+   "es": "Una noche, dicen que…"
+  },
+  {
+   "id": "m.go.mborevii.ysyry",
+   "gn": "Mborevi'i oho ysyrýpe.",
+   "es": "Mborevi'i va al arroyo."
+  },
+  {
+   "id": "m.go.mborevii.kaaguy",
+   "gn": "Mborevi'i oho ka'aguýpe.",
+   "es": "Mborevi'i va al monte."
+  },
+  {
+   "id": "m.go.mborevii.nu",
+   "gn": "Mborevi'i oho ñúme.",
+   "es": "Mborevi'i va al campo."
+  },
+  {
+   "id": "m.go.karumbe.ysyry",
+   "gn": "karumbe oho ysyrýpe.",
+   "es": "la tortuga va al arroyo."
+  },
+  {
+   "id": "m.go.karumbe.kaaguy",
+   "gn": "karumbe oho ka'aguýpe.",
+   "es": "la tortuga va al monte."
+  },
+  {
+   "id": "m.go.karumbe.nu",
+   "gn": "karumbe oho ñúme.",
+   "es": "la tortuga va al campo."
+  },
+  {
+   "id": "m.go.kai.ysyry",
+   "gn": "ka'i oho ysyrýpe.",
+   "es": "el mono va al arroyo."
+  },
+  {
+   "id": "m.go.kai.kaaguy",
+   "gn": "ka'i oho ka'aguýpe.",
+   "es": "el mono va al monte."
+  },
+  {
+   "id": "m.go.kai.nu",
+   "gn": "ka'i oho ñúme.",
+   "es": "el mono va al campo."
+  },
+  {
+   "id": "m.go.nandu.ysyry",
+   "gn": "ñandu guasu oho ysyrýpe.",
+   "es": "el ñandú va al arroyo."
+  },
+  {
+   "id": "m.go.nandu.kaaguy",
+   "gn": "ñandu guasu oho ka'aguýpe.",
+   "es": "el ñandú va al monte."
+  },
+  {
+   "id": "m.go.nandu.nu",
+   "gn": "ñandu guasu oho ñúme.",
+   "es": "el ñandú va al campo."
+  },
+  {
+   "id": "m.find.mbyja",
+   "gn": "Upépe ojuhu peteĩ mbyja.",
+   "es": "Ahí encuentra una estrella."
+  },
+  {
+   "id": "m.find.yvoty",
+   "gn": "Upépe ojuhu peteĩ yvoty.",
+   "es": "Ahí encuentra una flor."
+  },
+  {
+   "id": "m.find.pelota",
+   "gn": "Upépe ojuhu peteĩ vakapipopo.",
+   "es": "Ahí encuentra una pelota."
+  },
+  {
+   "id": "m.find.aranduka",
+   "gn": "Upépe ojuhu peteĩ aranduka.",
+   "es": "Ahí encuentra un libro."
+  },
+  {
+   "id": "m.end",
+   "gn": "Ovy'aiterei ha ogueraha hógape.",
+   "es": "Se alegra mucho y lo lleva a su casa."
+  },
+  {
+   "id": "m.fin",
+   "gn": "Ha upépe opa ko mombe'u.",
+   "es": "Y ahí termina este cuento."
+  },
+  {
+   "id": "m.q.when",
+   "gn": "Araka'épa?",
+   "es": "¿Cuándo?"
+  },
+  {
+   "id": "m.q.who",
+   "gn": "Mávapa?",
+   "es": "¿Quién?"
+  },
+  {
+   "id": "m.q.where",
+   "gn": "Moõpa oho?",
+   "es": "¿Adónde va?"
+  },
+  {
+   "id": "m.q.what",
+   "gn": "Mba'épa ojuhu?",
+   "es": "¿Qué encuentra?"
+  },
+  {
+   "id": "m.tell",
+   "gn": "Ko'ág̃a nde emombe'u!",
+   "es": "¡Ahora contalo vos!"
+  },
+  {
+   "id": "g.tale",
+   "gn": "Mombe'u",
+   "es": "Cuento"
+  },
+  {
+   "id": "g.wh",
+   "gn": "Mávapa, moõpa, araka'épa?",
+   "es": "¿Quién, dónde, cuándo?"
+  },
+  {
+   "id": "g.make",
+   "gn": "Ejapo peteĩ mombe'u",
+   "es": "Hacé un cuento"
+  },
+  {
+   "id": "ui.predict",
+   "gn": "Mba'épa oikóta?",
+   "es": "¿Qué va a pasar?"
+  },
+  {
+   "id": "ui.see",
+   "gn": "Jahecháta!",
+   "es": "¡Ya vamos a ver!"
+  }
+ ],
+ "readers": {
+  "form": "form: spelling, joining, endings, syllables",
+  "blind": "blind: read back with no Spanish beside it",
+  "use": "use: is it said so, and does the tale work"
+ },
+ "verdicts": [
+  {
+   "id": "n1.title",
+   "by": "form",
+   "gn": "Ñandu guasu ha karumbe",
+   "verdict": "ok",
+   "back": "El ñandú y la tortuga",
+   "why": "«ñandu guasu» is the taught name and names the bird, not the spider; karumbe has one spelling in all the texts; capital only at the start.",
+   "evidence": [
+    "web: Tapiti ha Karumbe",
+    "wiki: Ñandu guasu (Rhea) ha'e peteĩ guyra oikóva Ñembyamérika-pe"
+   ]
+  },
+  {
+   "id": "n2.title",
+   "by": "form",
+   "gn": "Ka'i ha jaguarete",
+   "verdict": "ok",
+   "back": "El mono y el yaguareté",
+   "why": "Both names are taught in the app and are the main spellings; the puso in ka'i is right.",
+   "evidence": [
+    "web: Heta avei oĩ ka'i rehegua, jaguarete, leõ, guasu'i"
+   ]
+  },
+  {
+   "id": "n3.title",
+   "by": "form",
+   "gn": "Che amombe'u",
+   "verdict": "ok",
+   "back": "Yo lo cuento",
+   "why": "Areal a- + mombe'u, first person; «che» stresses who tells. It is not literally «mi cuento», and the Spanish «Lo cuento yo» already says so.",
+   "evidence": [
+    "pdf: ha che amombe'u umi hetã'ỹme oikóvape"
+   ]
+  },
+  {
+   "id": "w.nandu",
+   "by": "form",
+   "gn": "ñandu guasu",
+   "verdict": "ok",
+   "back": "ñandú",
+   "why": "Taught in 2.º grado. Syllables right: nd opens the second one and gua is a single syllable.",
+   "evidence": [
+    "wiki: Ñandu guasu (Rhea) ha'e peteĩ guyra oikóva Ñembyamérika-pe"
+   ]
+  },
+  {
+   "id": "w.karumbe",
+   "by": "form",
+   "gn": "karumbe",
+   "verdict": "ok",
+   "back": "tortuga",
+   "why": "One spelling in all the texts; mb opens the last syllable; stress on the last vowel, so no accent.",
+   "evidence": [
+    "wiki: Karumbe (, ) mymba oikóva ýpe térã yvýre."
+   ]
+  },
+  {
+   "id": "w.nu",
+   "by": "form",
+   "gn": "ñu",
+   "verdict": "ok",
+   "back": "campo",
+   "why": "One syllable. No tilde on the u: ñ already makes the syllable nasal, and the Academia allows one nasal letter per syllable.",
+   "evidence": [
+    "joj:blogs: Ojepyso henondépe ñu tenyhẽmbáva kapi'i pytã"
+   ]
+  },
+  {
+   "id": "w.onani",
+   "by": "form",
+   "gn": "oñani",
+   "verdict": "ok",
+   "back": "corre",
+   "why": "o- + ñani, three open syllables, stress on the last.",
+   "evidence": [
+    "cv: Oñani hatã ha ojupi yvyráre"
+   ]
+  },
+  {
+   "id": "w.oguahe",
+   "by": "form",
+   "gn": "og̃uahẽ",
+   "verdict": "ok",
+   "back": "llega",
+   "why": "Right by the brief and by the Academia's third rule, which forbids two nasal letters in one syllable, not in one word: o·g̃ua·hẽ has one in each. Official texts write it so (joj:spl, 68 with g̃ and 1 without), and so do writers who use hag̃ua or g̃uarã, 94 times in 100. But it clashes with «Tereguahẽ porãite», which the app teaches (pre.u1.n2, g1.u1.n1) on a rule of one nasal mark per word that is not in the Academia's text; that greeting should be «Tereg̃uahẽ porãite».",
+   "evidence": [
+    "joj:spl: Ñe'ẽpehẽme ndoikéi oñondive mokõi taipu tĩguáva. ||| No concurren en la sílaba dos letras nasales.",
+    "joj:libro_gn: Tereg̃uahẽ porãite",
+    "joj:spl: og̃uahẽta 70 temimoĩmbýrupipe"
+   ]
+  },
+  {
+   "id": "w.pypore",
+   "by": "form",
+   "gn": "pypore",
+   "verdict": "ok",
+   "back": "huella",
+   "why": "Main spelling; three open syllables, stress on the last.",
+   "evidence": [
+    "joj:blogs: ojuhu ityai pe y ha oĩ pypore upe ijerérehe"
+   ]
+  },
+  {
+   "id": "w.itakua",
+   "by": "form",
+   "gn": "itakua",
+   "verdict": "ok",
+   "back": "cueva",
+   "why": "One spelling in all the texts; kua is a single syllable.",
+   "evidence": [
+    "web: ka'i oñembojere ha hesaho sapy'a itakua mombyrymi ijatukupépe opytávare"
+   ]
+  },
+  {
+   "id": "w.mava",
+   "by": "form",
+   "gn": "Mávapa?",
+   "verdict": "ok",
+   "back": "¿Quién?",
+   "why": "máva + -pa keeps the stress on the first syllable, so á; nearly all the texts write the accent (4495 lines to 59). No opening «¿», as in the rest of the app.",
+   "evidence": [
+    "bible: —Mávapa oĩ che ndive?"
+   ]
+  },
+  {
+   "id": "w.moo",
+   "by": "form",
+   "gn": "Moõpa?",
+   "verdict": "ok",
+   "back": "¿Dónde?",
+   "why": "moõ + -pa: the tilde on õ already marks the stress, so no acute. The app has it in «Moõpa oĩ che haiha?» (g2.u5.n3).",
+   "evidence": [
+    "tato: Moõpa oho?"
+   ]
+  },
+  {
+   "id": "w.arakae",
+   "by": "form",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "-pa takes the stress off the last syllable, so é; the puso opens its syllable.",
+   "evidence": [
+    "opus: Araka'épa oho va'ekue?"
+   ]
+  },
+  {
+   "id": "w.mbae",
+   "by": "form",
+   "gn": "Mba'épa?",
+   "verdict": "ok",
+   "back": "¿Qué?",
+   "why": "mba'e + -pa, so é; the puso opens its syllable.",
+   "evidence": [
+    "tato: Mba'épa ojuhu kuri hikuái?"
+   ]
+  },
+  {
+   "id": "w.ysyry",
+   "by": "form",
+   "gn": "ysyry",
+   "verdict": "ok",
+   "back": "arroyo",
+   "why": "Main spelling (6014 of 6023); stress on the last syllable, no accent.",
+   "evidence": [
+    "madlad: En verano voy mucho al río - Arahakúpe aha meme ysyrýpe"
+   ]
+  },
+  {
+   "id": "w.kaaguy",
+   "by": "form",
+   "gn": "ka'aguy",
+   "verdict": "ok",
+   "back": "monte",
+   "why": "Puso right and opening its syllable; stress on the last, no accent. Taught in «Mymba ka'aguýpe».",
+   "evidence": [
+    "web: Ha'e oho ka'aguýpe ha oheka yvyramáta"
+   ]
+  },
+  {
+   "id": "w.yvoty",
+   "by": "form",
+   "gn": "yvoty",
+   "verdict": "ok",
+   "back": "flor",
+   "why": "Main spelling (4722 of 4727); three open syllables.",
+   "evidence": [
+    "tato: Heta yvoty opaichagua oĩ."
+   ]
+  },
+  {
+   "id": "w.ojuhu",
+   "by": "form",
+   "gn": "ojuhu",
+   "verdict": "ok",
+   "back": "encuentra",
+   "why": "o- before the oral root -juhu; main spelling (3138 of 3146).",
+   "evidence": [
+    "tato: Tom ojuhu peteĩ tejurusu rupi'a."
+   ]
+  },
+  {
+   "id": "t1.p1",
+   "by": "form",
+   "gn": "Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.",
+   "verdict": "ok",
+   "back": "Una mañana, dicen, el ñandú y la tortuga se encontraron en el campo.",
+   "why": "«ndaje» comes after the time phrase, where storytellers put it; jo- before the oral root -topa («oñotopa»: 0 in the texts); -me after the nasal ñu («ñúpe»: 0). 9 words.",
+   "evidence": [
+    "web: Peteĩ ára ndaje karai Poli",
+    "pdf: Jacob ha Esaú ojotopa",
+    "bible: —Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "t1.p2",
+   "by": "form",
+   "gn": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+   "verdict": "ok",
+   "back": "«¡Yo corro rápido! Vos caminás despacio», dice el ñandú.",
+   "why": "a- and re- right; both adverbs follow the verb, as in the texts. 9 words, the most a page may have.",
+   "evidence": [
+    "tato: Chehechávoi ha'e, oñani pya'e.",
+    "cv: Hymba guéi kuéra oguata mbegue."
+   ]
+  },
+  {
+   "id": "t1.p3",
+   "by": "form",
+   "gn": "«Jaha ñañani!», he'i karumbe.",
+   "verdict": "ok",
+   "back": "«¡Vamos a correr!», dice la tortuga.",
+   "why": "Inclusive ña-, not ja-, before a nasal root (ñañani 43, jañani 0).",
+   "evidence": [
+    "web: Ñasẽ jaha ñañani,",
+    "web: Ñañani ha jahecha mavaraẽvépa og̃uahẽ."
+   ]
+  },
+  {
+   "id": "t1.ask",
+   "by": "form",
+   "gn": "Máva raẽpa og̃uahẽta?",
+   "verdict": "ok",
+   "back": "¿Quién llegará primero?",
+   "why": "-pa closes the group «máva raẽ», -ta goes on the verb; the texts say it of a race.",
+   "evidence": [
+    "web: ñañani chendive jahecha mava raẽpa oguahẽ amo kurupa'y rakã guasu",
+    "opus: reikuaápa nde máva raẽpa osẽ ohug̃uaitĩ chupe?"
+   ]
+  },
+  {
+   "id": "t1.p4",
+   "by": "form",
+   "gn": "Karumbe ohenói iñirũnguérape. Oguapy hikuái tape ykére.",
+   "verdict": "ok",
+   "back": "La tortuga llama a sus compañeras. Se sientan al lado del camino.",
+   "why": "-nguéra after the nasal irũ, then -pe for those who are called; the acute goes on the later stressed vowel, é. The texts prefer «tape yképe» (167 to 48), but «ykére» is also right and is what the app teaches.",
+   "evidence": [
+    "web: Ha upépe ndaje Hesu ohenói iñirũnguérape",
+    "bible: oguapy hína tape ykére."
+   ]
+  },
+  {
+   "id": "t1.p5",
+   "by": "form",
+   "gn": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+   "verdict": "ok",
+   "back": "El ñandú corre y pregunta: «¿Dónde estás, tortuga?»",
+   "why": "Aireal rei- in reime; o- in oñani and oporandu; comma before the name.",
+   "evidence": [
+    "wiki: Mborayhu che mborayhúgui moõpa reime.",
+    "gscr: Moõpiko reime. —Ápe—ombohovái eiru'i"
+   ]
+  },
+  {
+   "id": "t1.p6",
+   "by": "form",
+   "gn": "«Ko'ápe aime!», he'i peteĩ karumbe henondépe.",
+   "verdict": "ok",
+   "back": "«¡Acá estoy!», dice una tortuga delante de él.",
+   "why": "First person aime; the h- of henondépe says «delante de él»; «peteĩ karumbe» rightly hints that it is another tortoise.",
+   "evidence": [
+    "gscr: ¡Ko'ápe aime, aháta che!",
+    "cv: Ag̃uahẽvo henondépe ajuhu iñipytũha."
+   ]
+  },
+  {
+   "id": "t1.p7",
+   "by": "form",
+   "gn": "Karumbe raẽ og̃uahẽ!",
+   "verdict": "ok",
+   "back": "¡La tortuga llegó primero!",
+   "why": "«X raẽ» before the verb stresses who was first; a race tale in the texts says it the same way.",
+   "evidence": [
+    "web: Che raẽko aguahẽ ndeheguíkuri ko'ápe, he'i guasuvirápe.",
+    "bible: Jesús raẽ imandu'a Pédrope"
+   ]
+  },
+  {
+   "id": "t1.who",
+   "by": "form",
+   "gn": "Máva raẽpa og̃uahẽ?",
+   "verdict": "ok",
+   "back": "¿Quién llegó primero?",
+   "why": "As t1.ask without -ta: the bare verb tells what has happened.",
+   "evidence": [
+    "web: ñañani chendive jahecha mava raẽpa oguahẽ amo kurupa'y rakã guasu"
+   ]
+  },
+  {
+   "id": "t1.who.said",
+   "by": "form",
+   "gn": "Karumbe raẽ og̃uahẽ.",
+   "verdict": "ok",
+   "back": "La tortuga llegó primero.",
+   "why": "As t1.p7.",
+   "evidence": [
+    "web: Che raẽko aguahẽ ndeheguíkuri ko'ápe, he'i guasuvirápe."
+   ]
+  },
+  {
+   "id": "t1.where",
+   "by": "form",
+   "gn": "Moõpa oñani hikuái?",
+   "verdict": "doubt",
+   "back": "¿Dónde corren?",
+   "why": "The form is right; the doubt is its answer. With oñani, «moõpa» can also be heard as «¿adónde?», and the tale lets them meet in the field (page 1) but puts the race by the road (page 4), so «tapére» would be as true as «ñúme». Asking what page 1 says leaves one answer and keeps the label «ñúme»; change it together with t1.where.said.",
+   "better": "Moõpa ojotopa hikuái?",
+   "evidence": [
+    "bible: Osẽ oñani hikuái táva Bet-Sitá peve",
+    "bible: Ojotopa hikuái Nabot Jezreelgua yvýpe"
+   ]
+  },
+  {
+   "id": "t1.where.said",
+   "by": "form",
+   "gn": "Oñani hikuái ñúme.",
+   "verdict": "doubt",
+   "back": "Corren en el campo (o: corren al campo).",
+   "why": "Each word is well formed; the ending is the doubt. After oñani, -pe/-me names the place one runs TO in at least five texts (Midas runs to the river and dives in) and the place one runs in only once («oñani tapépe»); for the ground one runs over, nine texts use -re (ka'aguýre, tapére, ñúre). So this leans to «corren al campo». The answer proposed goes with the question «Moõpa ojotopa hikuái?» and repeats page 1; if the question stays as it is, write «Oñani hikuái ñúre.»",
+   "better": "Ojotopa hikuái ñúme.",
+   "evidence": [
+    "web: Midas oñani ysyryguasúpe ha oñapymi ipype.",
+    "bible: osẽ tapégui ha oñani ñúre",
+    "bible: Ojotopa hikuái Nabot Jezreelgua yvýpe"
+   ]
+  },
+  {
+   "id": "t1.when",
+   "by": "form",
+   "gn": "Araka'épa oñani hikuái?",
+   "verdict": "ok",
+   "back": "¿Cuándo corren?",
+   "why": "Right; page 1 gives the answer.",
+   "evidence": [
+    "opus: Araka'épa oho va'ekue?"
+   ]
+  },
+  {
+   "id": "t1.when.said",
+   "by": "form",
+   "gn": "Oñani hikuái pyhareve.",
+   "verdict": "ok",
+   "back": "Corren a la mañana.",
+   "why": "Bare «pyhareve» is an adverb of time and needs no ending.",
+   "evidence": [
+    "opus: Gentekuéa Sicargua oho pyhareve ha ka'aruete ykuápe."
+   ]
+  },
+  {
+   "id": "t1.what",
+   "by": "form",
+   "gn": "Mba'épa ojapo karumbe?",
+   "verdict": "ok",
+   "back": "¿Qué hace la tortuga?",
+   "why": "Question word first, then verb and subject: the usual order.",
+   "evidence": [
+    "madlad: ¿Mba'épa ojapo ha'e oipytyvõ hag̃ua ótrope?"
+   ]
+  },
+  {
+   "id": "t1.what.said",
+   "by": "form",
+   "gn": "Ohenói iñirũnguérape.",
+   "verdict": "ok",
+   "back": "Llama a sus compañeras.",
+   "why": "As page 4: -nguéra + -pe.",
+   "evidence": [
+    "web: Ha upépe ndaje Hesu ohenói iñirũnguérape"
+   ]
+  },
+  {
+   "id": "t1.what.a",
+   "by": "form",
+   "gn": "Oke.",
+   "verdict": "ok",
+   "back": "Duerme.",
+   "why": "Right. It is one tilde away from «okẽ» (puerta), which the app teaches (g1.u5.n3, g2.u5.n1): watch the data and the voice.",
+   "evidence": [
+    "madlad: Oke = Pe mitã oke Okẽ = Nati ombotýkuri okẽ"
+   ]
+  },
+  {
+   "id": "t1.what.b",
+   "by": "form",
+   "gn": "Oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "Va al arroyo.",
+   "why": "-pe for the place one goes to; the added syllable brings the accent on ý.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y",
+    "madlad: En verano voy mucho al río - Arahakúpe aha meme ysyrýpe"
+   ]
+  },
+  {
+   "id": "t2.p1",
+   "by": "form",
+   "gn": "Jaguarete ndaje oĩ itakuápe. «Cherasy», he'i.",
+   "verdict": "ok",
+   "back": "El yaguareté, dicen, está en la cueva. «Estoy enfermo», dice.",
+   "why": "«ndaje» after the first noun is right; che- is joined to the state verb (Academia, fourth rule) and hasy takes its r- form.",
+   "evidence": [
+    "cv: Cherasy.",
+    "opus: Ka'i ndaje oguereko heta kavaju saite ñúre",
+    "web: upéva ningo oĩ itakuápe"
+   ]
+  },
+  {
+   "id": "t2.p2",
+   "by": "form",
+   "gn": "Mymbakuéra oho ohecha chupe.",
+   "verdict": "ok",
+   "back": "Los animales van a verlo.",
+   "why": "mymba takes -kuéra (907 to 6); «oho ohecha» is the usual «ir a ver», and «chupe» is «a él».",
+   "evidence": [
+    "joj:abc: ministro oho ohecha isymíme hasyetévape"
+   ]
+  },
+  {
+   "id": "t2.p3",
+   "by": "form",
+   "gn": "Peteĩ ka'aru oho avei ka'i.",
+   "verdict": "ok",
+   "back": "Una tarde va también el mono.",
+   "why": "Bare «peteĩ ka'aru» opens stories in the texts; avei after the verb is right.",
+   "evidence": [
+    "joj:blogs: Peteĩ ka'aru yryvu oguapy aturu hína takuru ári"
+   ]
+  },
+  {
+   "id": "t2.p4",
+   "by": "form",
+   "gn": "Ka'i ohecha pypore itakua renondépe.",
+   "verdict": "ok",
+   "back": "El mono ve huellas delante de la cueva.",
+   "why": "renondépe keeps its r- after the noun and is written apart, as the Academia asks of postpositions of more than one syllable.",
+   "evidence": [
+    "bible: opyta oguapy pe itakua renondépe."
+   ]
+  },
+  {
+   "id": "t2.p5",
+   "by": "form",
+   "gn": "Opaite pypore oike itakuápe. Ndaipóri osẽva!",
+   "verdict": "ok",
+   "back": "Todas las huellas entran en la cueva. ¡No hay ninguna que salga!",
+   "why": "Aireal oi- in oike; «ndaipóri» + verb + -va is the usual way to say «ninguna».",
+   "evidence": [
+    "bible: ha ndaipóri osẽva ipa'ũgui",
+    "opus: Moñái oike itakuápe.",
+    "web: ñane irũnguéra pypore oho kuévo guare añónte ha ou kuevogua ndaipóri"
+   ]
+  },
+  {
+   "id": "t2.p6",
+   "by": "form",
+   "gn": "«Eike, ka'i!», he'i jaguarete.",
+   "verdict": "ok",
+   "back": "«¡Entrá, mono!», dice el yaguareté.",
+   "why": "Imperative of -ike, taught in g1.u6.n2; comma before the name.",
+   "evidence": [
+    "joj:libro_gn: oñembohasáta péicha: Eike, ejopy, ehai"
+   ]
+  },
+  {
+   "id": "t2.ask",
+   "by": "form",
+   "gn": "Oikétapa ka'i?",
+   "verdict": "ok",
+   "back": "¿Entrará el mono?",
+   "why": "-ta before -pa, and the accent moves to é.",
+   "evidence": [
+    "opus: odesidíta jave oikétapa térã ndoikemo'ãi polítikape"
+   ]
+  },
+  {
+   "id": "t2.ask.a",
+   "by": "form",
+   "gn": "Oike.",
+   "verdict": "ok",
+   "back": "Entra.",
+   "why": "Aireal oi-, third person.",
+   "evidence": [
+    "opus: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "t2.ask.b",
+   "by": "form",
+   "gn": "Oho hógape.",
+   "verdict": "ok",
+   "back": "Va a su casa.",
+   "why": "The h- of hógape says «su casa»; -pe for the place one goes to.",
+   "evidence": [
+    "bible: Upepete voi opa Israelgua oho hógape."
+   ]
+  },
+  {
+   "id": "t2.p7",
+   "by": "form",
+   "gn": "«Nahániri!», he'i ka'i, ha oñani oho hógape.",
+   "verdict": "ok",
+   "back": "«¡No!», dice el mono, y se va corriendo a su casa.",
+   "why": "«oñani oho» is «se va corriendo»: two verbs in a row with no «ha» between them, as in the texts.",
+   "evidence": [
+    "gscr: ha oñani oho kosináme omaña hag̃ua ijehe",
+    "joj:hackaton: nahániri, ndaha'éi che róga"
+   ]
+  },
+  {
+   "id": "t2.who",
+   "by": "form",
+   "gn": "Mávapa oĩ itakuápe?",
+   "verdict": "ok",
+   "back": "¿Quién está en la cueva?",
+   "why": "Right; the stressed ĩ of oĩ carries only the tilde.",
+   "evidence": [
+    "bible: —Mávapa oĩ che ndive?"
+   ]
+  },
+  {
+   "id": "t2.who.said",
+   "by": "form",
+   "gn": "Jaguarete oĩ itakuápe.",
+   "verdict": "ok",
+   "back": "El yaguareté está en la cueva.",
+   "why": "Right.",
+   "evidence": [
+    "web: upéva ningo oĩ itakuápe"
+   ]
+  },
+  {
+   "id": "t2.where",
+   "by": "form",
+   "gn": "Moõpa oike umi pypore?",
+   "verdict": "ok",
+   "back": "¿Adónde entran esas huellas?",
+   "why": "«moõpa» serves for «adónde» as for «dónde»; «umi» makes it clear that the footprints are many and known.",
+   "evidence": [
+    "web: Ha ohechakuaa vaerã mamópa oike"
+   ]
+  },
+  {
+   "id": "t2.where.said",
+   "by": "form",
+   "gn": "Oike itakuápe.",
+   "verdict": "ok",
+   "back": "Entran en la cueva.",
+   "why": "Right.",
+   "evidence": [
+    "opus: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "t2.when",
+   "by": "form",
+   "gn": "Araka'épa oho ka'i?",
+   "verdict": "ok",
+   "back": "¿Cuándo va el mono?",
+   "why": "Right.",
+   "evidence": [
+    "opus: Araka'épa oho va'ekue?"
+   ]
+  },
+  {
+   "id": "t2.when.said",
+   "by": "form",
+   "gn": "Ka'i oho ka'aru.",
+   "verdict": "ok",
+   "back": "El mono va a la tarde.",
+   "why": "Bare «ka'aru» at the end is an adverb of time; it matches page 3 and the label.",
+   "evidence": [
+    "bible: Osẽvo oguata ñu rupi ka'aru"
+   ]
+  },
+  {
+   "id": "t2.what",
+   "by": "form",
+   "gn": "Mba'épa ohecha ka'i?",
+   "verdict": "ok",
+   "back": "¿Qué ve el mono?",
+   "why": "Right.",
+   "evidence": [
+    "madlad: ¿Mba'épa ohecha Samuel ojapoha Elí ra'ykuéra"
+   ]
+  },
+  {
+   "id": "t2.what.said",
+   "by": "form",
+   "gn": "Ka'i ohecha pypore.",
+   "verdict": "ok",
+   "back": "El mono ve huellas.",
+   "why": "Right; no plural mark is needed.",
+   "evidence": [
+    "joj:blogs: ojuhu ityai pe y ha oĩ pypore upe ijerérehe"
+   ]
+  },
+  {
+   "id": "a.nu",
+   "by": "form",
+   "gn": "ñúme",
+   "verdict": "ok",
+   "back": "en el campo / al campo",
+   "why": "-me after a nasal syllable («ñúpe»: 0 in the texts); it serves for both «en» and «a».",
+   "evidence": [
+    "bible: —Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "a.ysyry",
+   "by": "form",
+   "gn": "ysyrýpe",
+   "verdict": "ok",
+   "back": "en el arroyo / al arroyo",
+   "why": "-pe after an oral word; accent on ý.",
+   "evidence": [
+    "madlad: En verano voy mucho al río - Arahakúpe aha meme ysyrýpe"
+   ]
+  },
+  {
+   "id": "a.kaaguy",
+   "by": "form",
+   "gn": "ka'aguýpe",
+   "verdict": "ok",
+   "back": "en el monte / al monte",
+   "why": "Taught in g2.u1.n2; accent on ý.",
+   "evidence": [
+    "web: Ha'e oho ka'aguýpe ha oheka yvyramáta"
+   ]
+  },
+  {
+   "id": "a.itakua",
+   "by": "form",
+   "gn": "itakuápe",
+   "verdict": "ok",
+   "back": "en la cueva",
+   "why": "-pe, not -me: the word ends oral (itakuápe 167, itakuáme 0).",
+   "evidence": [
+    "opus: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "a.oga",
+   "by": "form",
+   "gn": "ógape",
+   "verdict": "ok",
+   "back": "en la casa / a la casa",
+   "why": "In the app's title «Mymba ógape» (g2.u1.n1). Without h- it is «la casa»; the tales say hógape, «su casa».",
+   "evidence": [
+    "joj:anlp: Ha ha'e he'i: Mama, aime ógape. ||| Y él dijo: Mamá, estoy en casa."
+   ]
+  },
+  {
+   "id": "a.pyhareve",
+   "by": "form",
+   "gn": "pyhareve",
+   "verdict": "ok",
+   "back": "a la mañana",
+   "why": "Adverb of time without an ending; taught.",
+   "evidence": [
+    "opus: Gentekuéa Sicargua oho pyhareve ha ka'aruete ykuápe."
+   ]
+  },
+  {
+   "id": "a.kaaru",
+   "by": "form",
+   "gn": "ka'aru",
+   "verdict": "ok",
+   "back": "a la tarde",
+   "why": "Adverb of time without an ending; taught.",
+   "evidence": [
+    "bible: Osẽvo oguata ñu rupi ka'aru"
+   ]
+  },
+  {
+   "id": "a.pyhare",
+   "by": "form",
+   "gn": "pyhare",
+   "verdict": "ok",
+   "back": "a la noche",
+   "why": "Adverb of time without an ending; taught.",
+   "evidence": [
+    "web: Ñandu osẽ pyhare"
+   ]
+  },
+  {
+   "id": "s1",
+   "by": "form",
+   "gn": "Karumbe, moõpa reime?",
+   "verdict": "ok",
+   "back": "Tortuga, ¿dónde estás?",
+   "why": "Name, comma, question: how one calls. Aireal rei- right.",
+   "evidence": [
+    "wiki: Mborayhu che mborayhúgui moõpa reime."
+   ]
+  },
+  {
+   "id": "s2",
+   "by": "form",
+   "gn": "Ko'ápe aime!",
+   "verdict": "ok",
+   "back": "¡Acá estoy!",
+   "why": "First person aime.",
+   "evidence": [
+    "gscr: ¡Ko'ápe aime, aháta che!",
+    "hplt: Abraham: “ko'ápe aime.\""
+   ]
+  },
+  {
+   "id": "s3",
+   "by": "form",
+   "gn": "Ha ko'ág̃a, moõpa reime?",
+   "verdict": "ok",
+   "back": "Y ahora, ¿dónde estás?",
+   "why": "ko'ág̃a: g̃ is its only nasal letter and the acute marks the stress; both right.",
+   "evidence": [
+    "cv: Ha ko'ág̃a piko mba'eteko?"
+   ]
+  },
+  {
+   "id": "s4",
+   "by": "form",
+   "gn": "Ko'ápe, ne renondépe!",
+   "verdict": "ok",
+   "back": "¡Acá, delante de vos!",
+   "why": "«ne», not «nde», before a nasal word (255 to 7), and written apart as in the example of a style guide that follows the Academia's rules.",
+   "evidence": [
+    "joj:libro_gn: Ne akã mbytépe, teroja mba'éva ne ( nde rãngue) ombohyapuporã tapykuévo",
+    "cv: Peteĩ okẽ akóinte ojepe'áva ne renondépe"
+   ]
+  },
+  {
+   "id": "s5",
+   "by": "form",
+   "gn": "Chekane'õma!",
+   "verdict": "ok",
+   "back": "¡Ya estoy cansado!",
+   "why": "che- joined to the state verb, like «Cherasy»; -ma is «ya». Natural for someone out of breath.",
+   "evidence": [
+    "tato: Che kane'õma ha ndaikatúi aguatave.",
+    "joj:hackaton: chekane'õ ha ndaikatuvéima aguata",
+    "joj:libro_gn: Me duele la cabeza, Cheakãrasy"
+   ]
+  },
+  {
+   "id": "s6",
+   "by": "form",
+   "gn": "Che raẽ ag̃uahẽ!",
+   "verdict": "ok",
+   "back": "¡Yo llegué primero!",
+   "why": "Areal a-; «che raẽ» before the verb, as in t1.p7. For the g̃ see w.oguahe.",
+   "evidence": [
+    "glot: Che raẽ aĝuahẽta ha upéi peẽkuéra.",
+    "web: Che raẽko aguahẽ ndeheguíkuri ko'ápe, he'i guasuvirápe."
+   ]
+  },
+  {
+   "id": "m.when.pyhareve",
+   "by": "form",
+   "gn": "Peteĩ pyhareve ndaje…",
+   "verdict": "ok",
+   "back": "Una mañana, dicen que…",
+   "why": "«ndaje» right after the time phrase; the dots leave the sentence open for the next line.",
+   "evidence": [
+    "web: Peteĩ ára ndaje karai Poli"
+   ]
+  },
+  {
+   "id": "m.when.kaaru",
+   "by": "form",
+   "gn": "Peteĩ ka'aru ndaje…",
+   "verdict": "ok",
+   "back": "Una tarde, dicen que…",
+   "why": "As above; the bare noun is right, and «peteĩ ka'arúpe» is said too.",
+   "evidence": [
+    "joj:blogs: Peteĩ ka'aru yryvu oguapy aturu hína takuru ári",
+    "glot: Upéi ndaje peteĩ ka'arúpe"
+   ]
+  },
+  {
+   "id": "m.when.pyhare",
+   "by": "form",
+   "gn": "Peteĩ pyhare ndaje…",
+   "verdict": "ok",
+   "back": "Una noche, dicen que…",
+   "why": "As above.",
+   "evidence": [
+    "cv: Péicha ndaje peteĩ pyhare ohókuri Peru peteĩ jerokyhápe."
+   ]
+  },
+  {
+   "id": "m.go.mborevii.ysyry",
+   "by": "form",
+   "gn": "Mborevi'i oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "Mborevi'i va al arroyo.",
+   "why": "-pe for the place one goes to; capital because it is a name. The app already says «oho ysyrýpe» of the tapir (tp-sky.js).",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.kaaguy",
+   "by": "form",
+   "gn": "Mborevi'i oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "Mborevi'i va al monte.",
+   "why": "-pe for the place one goes to, in the form the app teaches.",
+   "evidence": [
+    "web: Ha'e oho ka'aguýpe ha oheka yvyramáta"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.nu",
+   "by": "form",
+   "gn": "Mborevi'i oho ñúme.",
+   "verdict": "ok",
+   "back": "Mborevi'i va al campo.",
+   "why": "-me for the place one goes to is attested. The texts also have «oho ñúre», rather «to go off across the field»; for «va al campo», and to match the label, ñúme is right.",
+   "evidence": [
+    "web: Ambue ko'ẽme oñembosako'i hikuái oho haguã ñúme.",
+    "bible: —Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "m.go.karumbe.ysyry",
+   "by": "form",
+   "gn": "karumbe oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "la tortuga va al arroyo.",
+   "why": "As m.go.mborevii.ysyry. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.kaaguy",
+   "by": "form",
+   "gn": "karumbe oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "la tortuga va al monte.",
+   "why": "As m.go.mborevii.kaaguy. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: Ha'e oho ka'aguýpe ha oheka yvyramáta"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.nu",
+   "by": "form",
+   "gn": "karumbe oho ñúme.",
+   "verdict": "ok",
+   "back": "la tortuga va al campo.",
+   "why": "As m.go.mborevii.nu. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: Ambue ko'ẽme oñembosako'i hikuái oho haguã ñúme.",
+    "bible: —Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "m.go.kai.ysyry",
+   "by": "form",
+   "gn": "ka'i oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "el mono va al arroyo.",
+   "why": "As m.go.mborevii.ysyry. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.kai.kaaguy",
+   "by": "form",
+   "gn": "ka'i oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "el mono va al monte.",
+   "why": "As m.go.mborevii.kaaguy. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: Ha'e oho ka'aguýpe ha oheka yvyramáta"
+   ]
+  },
+  {
+   "id": "m.go.kai.nu",
+   "by": "form",
+   "gn": "ka'i oho ñúme.",
+   "verdict": "ok",
+   "back": "el mono va al campo.",
+   "why": "As m.go.mborevii.nu. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: Ambue ko'ẽme oñembosako'i hikuái oho haguã ñúme.",
+    "bible: —Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "m.go.nandu.ysyry",
+   "by": "form",
+   "gn": "ñandu guasu oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "el ñandú va al arroyo.",
+   "why": "As m.go.mborevii.ysyry. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.nandu.kaaguy",
+   "by": "form",
+   "gn": "ñandu guasu oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "el ñandú va al monte.",
+   "why": "As m.go.mborevii.kaaguy. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: Ha'e oho ka'aguýpe ha oheka yvyramáta"
+   ]
+  },
+  {
+   "id": "m.go.nandu.nu",
+   "by": "form",
+   "gn": "ñandu guasu oho ñúme.",
+   "verdict": "ok",
+   "back": "el ñandú va al campo.",
+   "why": "As m.go.mborevii.nu. Lower case is right only because the line goes on after «ndaje…»; alone it needs a capital.",
+   "evidence": [
+    "web: Ambue ko'ẽme oñembosako'i hikuái oho haguã ñúme.",
+    "bible: —Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "m.find.mbyja",
+   "by": "form",
+   "gn": "Upépe ojuhu peteĩ mbyja.",
+   "verdict": "ok",
+   "back": "Ahí encuentra una estrella.",
+   "why": "Place, verb, object: the order of the texts; mbyja is taught.",
+   "evidence": [
+    "bible: Upépe ojuhu peteĩ kuimba'e Eneas héravape",
+    "bible: ahecha peteĩ mbyja ho'ava'ekue yvatégui yvýpe"
+   ]
+  },
+  {
+   "id": "m.find.yvoty",
+   "by": "form",
+   "gn": "Upépe ojuhu peteĩ yvoty.",
+   "verdict": "ok",
+   "back": "Ahí encuentra una flor.",
+   "why": "As above.",
+   "evidence": [
+    "bible: Upépe ojuhu peteĩ kuimba'e Eneas héravape",
+    "opus: Ohetũ vove peteĩ yvoty"
+   ]
+  },
+  {
+   "id": "m.find.pelota",
+   "by": "form",
+   "gn": "Upépe ojuhu peteĩ vakapipopo.",
+   "verdict": "ok",
+   "back": "Ahí encuentra una pelota de fútbol.",
+   "why": "As above. vakapipopo is a ball for football, and also the game: right for the app's picture, a football. The texts also have the loan «pelóta», far less often (58 lines to 1435).",
+   "evidence": [
+    "bible: Upépe ojuhu peteĩ kuimba'e Eneas héravape",
+    "joj:hackaton: mba'éihagua vakapipopo ha'e morotĩva"
+   ]
+  },
+  {
+   "id": "m.find.aranduka",
+   "by": "form",
+   "gn": "Upépe ojuhu peteĩ aranduka.",
+   "verdict": "ok",
+   "back": "Ahí encuentra un libro.",
+   "why": "As above; aranduka is taught.",
+   "evidence": [
+    "bible: Upépe ojuhu peteĩ kuimba'e Eneas héravape",
+    "cv: Karai avei omoñe'ẽ ohóvo peteĩ aranduka ijapehũva."
+   ]
+  },
+  {
+   "id": "m.end",
+   "by": "form",
+   "gn": "Ovy'aiterei ha ogueraha hógape.",
+   "verdict": "ok",
+   "back": "Se pone muy contento y lo lleva a su casa.",
+   "why": "-iterei is the main form (ovy'aiterei 590, ovy'aeterei 10); ogueraha needs no word for «lo»; no gender, so it fits every hero.",
+   "evidence": [
+    "bible: Upe rire ogueraha hógape ha omongaru.",
+    "joj:anlp: Ha'e ovy'aiterei. ||| Ella estaba muy feliz."
+   ]
+  },
+  {
+   "id": "m.fin",
+   "by": "form",
+   "gn": "Ha upépe opa ko mombe'u.",
+   "verdict": "ok",
+   "back": "Y ahí termina este cuento.",
+   "why": "The closing words of a told story, as in the texts.",
+   "evidence": [
+    "web: Ha upépe opa ko mombe'u'i",
+    "cv: Ha upépe opa ko mombe'u'i"
+   ]
+  },
+  {
+   "id": "m.q.when",
+   "by": "form",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "As the card.",
+   "evidence": [
+    "opus: Araka'épa oho va'ekue?"
+   ]
+  },
+  {
+   "id": "m.q.who",
+   "by": "form",
+   "gn": "Mávapa?",
+   "verdict": "ok",
+   "back": "¿Quién?",
+   "why": "As the card.",
+   "evidence": [
+    "bible: —Mávapa oĩ che ndive?"
+   ]
+  },
+  {
+   "id": "m.q.where",
+   "by": "form",
+   "gn": "Moõpa oho?",
+   "verdict": "ok",
+   "back": "¿Adónde va?",
+   "why": "Right; «moõpa» serves for «adónde».",
+   "evidence": [
+    "tato: Moõpa oho?"
+   ]
+  },
+  {
+   "id": "m.q.what",
+   "by": "form",
+   "gn": "Mba'épa ojuhu?",
+   "verdict": "ok",
+   "back": "¿Qué encuentra?",
+   "why": "Right.",
+   "evidence": [
+    "tato: Mba'épa ojuhu kuri hikuái?"
+   ]
+  },
+  {
+   "id": "m.tell",
+   "by": "form",
+   "gn": "Ko'ág̃a nde emombe'u!",
+   "verdict": "ok",
+   "back": "¡Ahora contalo vos!",
+   "why": "Imperative e-; «nde» before an order stresses «vos», as in the texts.",
+   "evidence": [
+    "gscr: Ha nde esẽ raẽ, ikatu haĝua che amboty",
+    "cv: Chupéke emombe'u",
+    "anlp24: Ko'ág̃a eike ha embosako'i ne mba'ete."
+   ]
+  },
+  {
+   "id": "g.tale",
+   "by": "form",
+   "gn": "Mombe'u",
+   "verdict": "ok",
+   "back": "Cuento",
+   "why": "The noun is the bare root; stress on the last, no accent.",
+   "evidence": [
+    "joj:spl: MOMBE'U MBYKY",
+    "tato: Amoñe'ẽ akue ko mombe'u peteĩ arandukáre."
+   ]
+  },
+  {
+   "id": "g.wh",
+   "by": "form",
+   "gn": "Mávapa, moõpa, araka'épa?",
+   "verdict": "ok",
+   "back": "¿Quién, dónde, cuándo?",
+   "why": "Each question word with its own -pa and one question mark at the end: right.",
+   "evidence": [
+    "bible: —Mávapa oĩ che ndive?",
+    "tato: Moõpa oho?",
+    "opus: Araka'épa oho va'ekue?"
+   ]
+  },
+  {
+   "id": "g.make",
+   "by": "form",
+   "gn": "Ejapo peteĩ mombe'u",
+   "verdict": "ok",
+   "back": "Hacé un cuento",
+   "why": "Imperative e- + peteĩ + noun. This very phrase is not in the texts, but its pattern is.",
+   "evidence": [
+    "web: Ejapo peteĩ mbói ra'ãnga ha emoĩ yvyráre."
+   ]
+  },
+  {
+   "id": "ui.predict",
+   "by": "form",
+   "gn": "Mba'épa oikóta?",
+   "verdict": "ok",
+   "back": "¿Qué va a pasar?",
+   "why": "-ta takes the stress off the last syllable of oiko, so ó.",
+   "evidence": [
+    "cv: Avavéngo ndoikuaái mba'épa oikóta ko'ẽrõ.",
+    "joj:libro_gn: Ehechami mba'emba'épa oikóta"
+   ]
+  },
+  {
+   "id": "ui.see",
+   "by": "form",
+   "gn": "Jahecháta!",
+   "verdict": "ok",
+   "back": "¡Ya veremos!",
+   "why": "Inclusive ja- before an oral root; -ta brings the accent on á. The monkey of the tales says it himself.",
+   "evidence": [
+    "web: Upéva jahecháta upéi -he'i ka'i"
+   ]
+  },
+  {
+   "id": "n1.title",
+   "by": "blind",
+   "gn": "Ñandu guasu ha karumbe",
+   "verdict": "ok",
+   "back": "El ñandú y la tortuga",
+   "why": "Clear. The same pair is the title of a Paraguayan folk tale, there with plain `ñandu`.",
+   "evidence": [
+    "gscr: Ñandu ha karumbe oha'â karréra."
+   ]
+  },
+  {
+   "id": "n2.title",
+   "by": "blind",
+   "gn": "Ka'i ha jaguarete",
+   "verdict": "ok",
+   "back": "El mono y el jaguareté",
+   "why": "Clear, and an attested tale title.",
+   "evidence": [
+    "glot: Ka'i Ha Jaguarete - O Macaco e a Onça"
+   ]
+  },
+  {
+   "id": "n3.title",
+   "by": "blind",
+   "gn": "Che amombe'u",
+   "verdict": "ok",
+   "back": "Yo cuento (soy yo quien narra)",
+   "why": "The verb without an object is fine as the title of a game where the child tells.",
+   "evidence": [
+    "mala: Che amombe'u peẽme umi mba'e che Ru ohechauka vaekue chéve"
+   ]
+  },
+  {
+   "id": "w.nandu",
+   "by": "blind",
+   "gn": "ñandu guasu",
+   "verdict": "ok",
+   "back": "ñandú",
+   "why": "With `guasu` it can only be the bird; `ñandu` alone is also the spider, so the long form is the right choice.",
+   "evidence": [
+    "wiki: Ñandu guasu (Rhea) ha'e peteĩ guyra"
+   ]
+  },
+  {
+   "id": "w.karumbe",
+   "by": "blind",
+   "gn": "karumbe",
+   "verdict": "ok",
+   "back": "tortuga",
+   "why": "Clear and correct.",
+   "evidence": [
+    "joj:hackaton: Karumbe kuéra ndahãiri ||| las tortugas no tienen dientes."
+   ]
+  },
+  {
+   "id": "w.nu",
+   "by": "blind",
+   "gn": "ñu",
+   "verdict": "ok",
+   "back": "campo",
+   "why": "Clear and correct.",
+   "evidence": [
+    "joj:hackaton: iporã ku ñu potýicha ||| era hermosa como una flor del campo."
+   ]
+  },
+  {
+   "id": "w.onani",
+   "by": "blind",
+   "gn": "oñani",
+   "verdict": "ok",
+   "back": "corre",
+   "why": "The same form is also «corrió», which is how the tale uses it.",
+   "evidence": [
+    "joj:anlp: Upe kuimba'e oñani ambue henda gotyo. ||| El hombre corrió hacia el lado contrario."
+   ]
+  },
+  {
+   "id": "w.oguahe",
+   "by": "blind",
+   "gn": "og̃uahẽ",
+   "verdict": "ok",
+   "back": "llega",
+   "why": "Also «llegó». Same spelling as in the tale.",
+   "evidence": []
+  },
+  {
+   "id": "w.pypore",
+   "by": "blind",
+   "gn": "pypore",
+   "verdict": "ok",
+   "back": "huella, pisada",
+   "why": "Clear and correct.",
+   "evidence": [
+    "joj:blogs: ha oĩ pypore upe ijerérehe"
+   ]
+  },
+  {
+   "id": "w.itakua",
+   "by": "blind",
+   "gn": "itakua",
+   "verdict": "ok",
+   "back": "cueva (en la piedra)",
+   "why": "Clear and correct.",
+   "evidence": [
+    "opus: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "w.mava",
+   "by": "blind",
+   "gn": "Mávapa?",
+   "verdict": "ok",
+   "back": "¿Quién?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "w.moo",
+   "by": "blind",
+   "gn": "Moõpa?",
+   "verdict": "ok",
+   "back": "¿Dónde?",
+   "why": "With a verb of going it is also «¿adónde?».",
+   "evidence": []
+  },
+  {
+   "id": "w.arakae",
+   "by": "blind",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "w.mbae",
+   "by": "blind",
+   "gn": "Mba'épa?",
+   "verdict": "ok",
+   "back": "¿Qué?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "w.ysyry",
+   "by": "blind",
+   "gn": "ysyry",
+   "verdict": "ok",
+   "back": "arroyo (también río)",
+   "why": "The word covers both, so a picture of either is right.",
+   "evidence": [
+    "joj:hackaton: ysyry iporã ||| ese río es lindo."
+   ]
+  },
+  {
+   "id": "w.kaaguy",
+   "by": "blind",
+   "gn": "ka'aguy",
+   "verdict": "ok",
+   "back": "monte, bosque",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "w.yvoty",
+   "by": "blind",
+   "gn": "yvoty",
+   "verdict": "ok",
+   "back": "flor",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "w.ojuhu",
+   "by": "blind",
+   "gn": "ojuhu",
+   "verdict": "ok",
+   "back": "encuentra",
+   "why": "Also «encontró», as in the story kit.",
+   "evidence": []
+  },
+  {
+   "id": "t1.p1",
+   "by": "blind",
+   "gn": "Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.",
+   "verdict": "ok",
+   "back": "Dicen que una mañana el ñandú y la tortuga se encontraron en el campo.",
+   "why": "Natural tale opening: `ndaje` sits after the first phrase, and `ñúme` has the right nasal ending.",
+   "evidence": [
+    "glot: Peteĩ pyhareve ndaje osẽ oho tujami pira rekávo",
+    "bible: Oho aja upe táva gotyo ojotopa hikuái kuñataĩnguéra ndive"
+   ]
+  },
+  {
+   "id": "t1.p2",
+   "by": "blind",
+   "gn": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+   "verdict": "ok",
+   "back": "«¡Yo corro rápido! Vos caminás despacio», dijo el ñandú.",
+   "why": "Clear boast and contrast. `Nde katu` («vos, en cambio») would be a touch smoother, but nothing is wrong.",
+   "evidence": [
+    "tato: Chehechávoi ha'e, oñani pya'e.",
+    "cv: Hymba guéi kuéra oguata mbegue.",
+    "joj:blogs: Nde katu rekaru ryguasu ra'y oikovévare"
+   ]
+  },
+  {
+   "id": "t1.p3",
+   "by": "blind",
+   "gn": "«Jaha ñañani!», he'i karumbe.",
+   "verdict": "ok",
+   "back": "«¡Vamos a correr!», dijo la tortuga.",
+   "why": "Correct, but it only says «let's run»: not that it is a race, nor how far. Two race tales in the corpus name the end. `Jaha ñañani amo yvyra peve!` would do it and give `og̃uahẽ` («llegar») a place to arrive at.",
+   "evidence": [
+    "madlad: \"Jaha, ñañani ñaguahê hendápe.\"",
+    "gscr: Amo ita oĩha peve ñaha'ãta. Ñañani ha jahecha mavaraẽvépa og̃uahẽ.",
+    "web: - Che aguahẽ mboyve ndehegui amo ipahápe."
+   ]
+  },
+  {
+   "id": "t1.ask",
+   "by": "blind",
+   "gn": "Máva raẽpa og̃uahẽta?",
+   "verdict": "ok",
+   "back": "¿Quién va a llegar primero?",
+   "why": "`-pa` closing the first phrase (`Máva raẽpa`) is attested.",
+   "evidence": [
+    "gscr: Ñañani ha jahecha mavaraẽvépa og̃uahẽ.",
+    "opus: máva raẽpa osẽ ohug̃uaitĩ chupe?"
+   ]
+  },
+  {
+   "id": "t1.p4",
+   "by": "blind",
+   "gn": "Karumbe ohenói iñirũnguérape. Oguapy hikuái tape ykére.",
+   "verdict": "doubt",
+   "back": "La tortuga llamó a sus amigos. Se sentaron al costado del camino. (Sin el dibujo, un niño entiende que los amigos vinieron a mirar.)",
+   "why": "Good Guarani, but the trick of the tale is not in it: `iñirũnguéra` are friends of any kind (in one tale the monkey's `iñirũ` is a sheep), and `tape ykére` does not say they are spread along the road. I mark doubt, not fix, because `peteĩ karumbe` on page 6 and the picture may be enough. `hapichakuérape` («los de su especie») also works, but is a harder word.",
+   "better": "Karumbe ohenói ambue karumbekuérape. Oguapy hikuái tape pukukue.",
+   "evidence": [
+    "glot: Peteĩ ka'i ndaje osena hína tataipýpe, iñirũ ovecha hendive",
+    "web: peteĩa umi tapiti apytégui osẽ he'i hapichakuérape:",
+    "bible: omoirũva chupekuéra tape pukukue."
+   ]
+  },
+  {
+   "id": "t1.p5",
+   "by": "blind",
+   "gn": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+   "verdict": "ok",
+   "back": "El ñandú corría y preguntó: «¿Dónde estás, tortuga?»",
+   "why": "Clear and correct.",
+   "evidence": [
+    "wiki: Mborayhu che mborayhúgui moõpa reime."
+   ]
+  },
+  {
+   "id": "t1.p6",
+   "by": "blind",
+   "gn": "«Ko'ápe aime!», he'i peteĩ karumbe henondépe.",
+   "verdict": "ok",
+   "back": "«¡Acá estoy!», dijo una tortuga delante de él.",
+   "why": "`peteĩ karumbe` («una tortuga») is the only sign in the text that another tortoise answers, so keep `peteĩ`.",
+   "evidence": [
+    "gscr: ¡Ko'ápe aime, aháta che!"
+   ]
+  },
+  {
+   "id": "t1.p7",
+   "by": "blind",
+   "gn": "Karumbe raẽ og̃uahẽ!",
+   "verdict": "ok",
+   "back": "¡La tortuga llegó primero!",
+   "why": "`raẽ` right after the noun is idiomatic for «was the first to»; `og̃uahẽ raẽ` is equally good.",
+   "evidence": [
+    "web: Pe kopéro raẽ omombe'u Josépe la osoña va'ekue",
+    "glot: Che raẽ aĝuahẽta ha upéi peẽkuéra."
+   ]
+  },
+  {
+   "id": "t1.who",
+   "by": "blind",
+   "gn": "Máva raẽpa og̃uahẽ?",
+   "verdict": "ok",
+   "back": "¿Quién llegó primero?",
+   "why": "Same pattern as t1.ask, without the future.",
+   "evidence": [
+    "gscr: Ñañani ha jahecha mavaraẽvépa og̃uahẽ."
+   ]
+  },
+  {
+   "id": "t1.who.said",
+   "by": "blind",
+   "gn": "Karumbe raẽ og̃uahẽ.",
+   "verdict": "ok",
+   "back": "La tortuga llegó primero.",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "t1.where",
+   "by": "blind",
+   "gn": "Moõpa oñani hikuái?",
+   "verdict": "ok",
+   "back": "¿Dónde corrieron?",
+   "why": "Can also be heard as «¿adónde corrieron?»; `ñúme` answers both.",
+   "evidence": []
+  },
+  {
+   "id": "t1.where.said",
+   "by": "blind",
+   "gn": "Oñani hikuái ñúme.",
+   "verdict": "ok",
+   "back": "Corrieron en el campo.",
+   "why": "True to page 1. Page 4 brings in a road, so `tapépe` must not be offered as a wrong answer.",
+   "evidence": []
+  },
+  {
+   "id": "t1.when",
+   "by": "blind",
+   "gn": "Araka'épa oñani hikuái?",
+   "verdict": "ok",
+   "back": "¿Cuándo corrieron?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "t1.when.said",
+   "by": "blind",
+   "gn": "Oñani hikuái pyhareve.",
+   "verdict": "ok",
+   "back": "Corrieron de mañana.",
+   "why": "`pyhareve` alone, with no ending, is the normal adverb.",
+   "evidence": [
+    "madlad: Gentekuéa Sicargua oho pyhareve ha ka'aruete ykuápe."
+   ]
+  },
+  {
+   "id": "t1.what",
+   "by": "blind",
+   "gn": "Mba'épa ojapo karumbe?",
+   "verdict": "ok",
+   "back": "¿Qué hizo la tortuga?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "t1.what.said",
+   "by": "blind",
+   "gn": "Ohenói iñirũnguérape.",
+   "verdict": "ok",
+   "back": "Llamó a sus amigos.",
+   "why": "Correct. If page 4 changes, change this with it: `Ohenói ambue karumbekuérape.`",
+   "evidence": [
+    "web: Ha upépe ndaje Hesu ohenói iñirũnguérape"
+   ]
+  },
+  {
+   "id": "t1.what.a",
+   "by": "blind",
+   "gn": "Oke.",
+   "verdict": "ok",
+   "back": "Durmió. (También: duerme.)",
+   "why": "Clearly wrong for this tale, so a fair distractor.",
+   "evidence": []
+  },
+  {
+   "id": "t1.what.b",
+   "by": "blind",
+   "gn": "Oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "Fue al arroyo.",
+   "why": "Clear and correct.",
+   "evidence": [
+    "opus: Arahakúpe aha meme ysyrýpe"
+   ]
+  },
+  {
+   "id": "t2.p1",
+   "by": "blind",
+   "gn": "Jaguarete ndaje oĩ itakuápe. «Cherasy», he'i.",
+   "verdict": "ok",
+   "back": "Dicen que el jaguareté estaba en la cueva. «Estoy enfermo», dijo.",
+   "why": "`Cherasy` is the everyday form.",
+   "evidence": [
+    "joj:anlp: Akaru mbeguekatu asy ani haĝua cherasy. ||| Comí muy despacio para no enfermar."
+   ]
+  },
+  {
+   "id": "t2.p2",
+   "by": "blind",
+   "gn": "Mymbakuéra oho ohecha chupe.",
+   "verdict": "ok",
+   "back": "Los animales fueron a verlo.",
+   "why": "Clear and correct.",
+   "evidence": [
+    "web: ha che ñe'ê oho ohecha chupe"
+   ]
+  },
+  {
+   "id": "t2.p3",
+   "by": "blind",
+   "gn": "Peteĩ ka'aru oho avei ka'i.",
+   "verdict": "ok",
+   "back": "Una tarde fue también el mono.",
+   "why": "Clear and correct.",
+   "evidence": [
+    "joj:blogs: Peteĩ ka'aru yryvu oguapy aturu hína takuru ári ojepe'e."
+   ]
+  },
+  {
+   "id": "t2.p4",
+   "by": "blind",
+   "gn": "Ka'i ohecha pypore itakua renondépe.",
+   "verdict": "ok",
+   "back": "El mono vio huellas delante de la cueva.",
+   "why": "Clear and correct.",
+   "evidence": [
+    "bible: opyta oguapy pe itakua renondépe.",
+    "joj:blogs: ha oĩ pypore upe ijerérehe"
+   ]
+  },
+  {
+   "id": "t2.p5",
+   "by": "blind",
+   "gn": "Opaite pypore oike itakuápe. Ndaipóri osẽva!",
+   "verdict": "ok",
+   "back": "Todas las huellas entran en la cueva. ¡No hay ninguna que salga!",
+   "why": "The key page, and it is clear.",
+   "evidence": [
+    "bible: ha ndaipóri osẽva ipa'ũgui",
+    "opus: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "t2.p6",
+   "by": "blind",
+   "gn": "«Eike, ka'i!», he'i jaguarete.",
+   "verdict": "ok",
+   "back": "«¡Entrá, mono!», dijo el jaguareté.",
+   "why": "Clear and correct.",
+   "evidence": [
+    "bible: Adonías he'i chupe: —Eike katu"
+   ]
+  },
+  {
+   "id": "t2.ask",
+   "by": "blind",
+   "gn": "Oikétapa ka'i?",
+   "verdict": "ok",
+   "back": "¿Va a entrar el mono?",
+   "why": "Clear and correct.",
+   "evidence": [
+    "opus: ¿Oikétapa hikuái ohechárõ jepe orekoha umi mba'e naiporãiva?"
+   ]
+  },
+  {
+   "id": "t2.ask.a",
+   "by": "blind",
+   "gn": "Oike.",
+   "verdict": "fix",
+   "back": "Entra. (O: entró.)",
+   "why": "The question is in the future and this answer is not: `Oike.` answers «¿entró?». In the real question-and-answer pairs I found, a question in `-ta` gets an answer in `-ta`; I found none with a bare verb, though the pairs are few.",
+   "better": "Oikéta.",
+   "evidence": [
+    "pdf: Oútapa Saúl che piári, ahendu haguéicha? […] Ha Ñandejára he'i: —Saúl oúta.",
+    "tw: Ha upéi mba'e rejapóta? - Aketa."
+   ]
+  },
+  {
+   "id": "t2.ask.b",
+   "by": "blind",
+   "gn": "Oho hógape.",
+   "verdict": "fix",
+   "back": "Se va a su casa. (O: se fue a su casa.)",
+   "why": "Same mismatch as t2.ask.a: a guess about what comes next needs `-ta`.",
+   "better": "Ohóta hógape.",
+   "evidence": [
+    "pdf: Oútapa Saúl che piári, ahendu haguéicha? […] Ha Ñandejára he'i: —Saúl oúta.",
+    "gscr: Ourõ ohóta hógape"
+   ]
+  },
+  {
+   "id": "t2.p7",
+   "by": "blind",
+   "gn": "«Nahániri!», he'i ka'i, ha oñani oho hógape.",
+   "verdict": "ok",
+   "back": "«¡No!», dijo el mono, y se fue corriendo a su casa.",
+   "why": "`oñani oho` + place is attested.",
+   "evidence": [
+    "opus: Pedro oñani oho María rógape."
+   ]
+  },
+  {
+   "id": "t2.who",
+   "by": "blind",
+   "gn": "Mávapa oĩ itakuápe?",
+   "verdict": "ok",
+   "back": "¿Quién está en la cueva?",
+   "why": "Clear and correct.",
+   "evidence": [
+    "bible: —Mávapa oĩ che ndive?"
+   ]
+  },
+  {
+   "id": "t2.who.said",
+   "by": "blind",
+   "gn": "Jaguarete oĩ itakuápe.",
+   "verdict": "ok",
+   "back": "El jaguareté está en la cueva.",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "t2.where",
+   "by": "blind",
+   "gn": "Moõpa oike umi pypore?",
+   "verdict": "ok",
+   "back": "¿Dónde entran esas huellas?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "t2.where.said",
+   "by": "blind",
+   "gn": "Oike itakuápe.",
+   "verdict": "ok",
+   "back": "Entran en la cueva.",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "t2.when",
+   "by": "blind",
+   "gn": "Araka'épa oho ka'i?",
+   "verdict": "ok",
+   "back": "¿Cuándo fue el mono?",
+   "why": "Clear and correct.",
+   "evidence": [
+    "opus: Araka'épa oho va'ekue?"
+   ]
+  },
+  {
+   "id": "t2.when.said",
+   "by": "blind",
+   "gn": "Ka'i oho ka'aru.",
+   "verdict": "ok",
+   "back": "El mono fue de tarde.",
+   "why": "`ka'aru` alone works as an adverb; `ka'arúpe` is more frequent and also right.",
+   "evidence": [
+    "glot: Mba'epa rejapo ka'aru? Che ka'aru añembosarai vakapipopore."
+   ]
+  },
+  {
+   "id": "t2.what",
+   "by": "blind",
+   "gn": "Mba'épa ohecha ka'i?",
+   "verdict": "ok",
+   "back": "¿Qué vio el mono?",
+   "why": "Clear and correct.",
+   "evidence": [
+    "madlad: ¿Mba'épa ohecha Jesús og̃uahẽvo hikuái Jairo rógape?"
+   ]
+  },
+  {
+   "id": "t2.what.said",
+   "by": "blind",
+   "gn": "Ka'i ohecha pypore.",
+   "verdict": "ok",
+   "back": "El mono vio huellas.",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "a.nu",
+   "by": "blind",
+   "gn": "ñúme",
+   "verdict": "ok",
+   "back": "en el campo / al campo",
+   "why": "One form for both «en» and «a», so it answers either question.",
+   "evidence": [
+    "bible: Oho hikuái ñúme oñondive"
+   ]
+  },
+  {
+   "id": "a.ysyry",
+   "by": "blind",
+   "gn": "ysyrýpe",
+   "verdict": "ok",
+   "back": "en el arroyo / al arroyo",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "a.kaaguy",
+   "by": "blind",
+   "gn": "ka'aguýpe",
+   "verdict": "ok",
+   "back": "en el monte / al monte",
+   "why": "Clear and correct.",
+   "evidence": [
+    "web: oho ka'aguýpe ohekávo yvyra"
+   ]
+  },
+  {
+   "id": "a.itakua",
+   "by": "blind",
+   "gn": "itakuápe",
+   "verdict": "ok",
+   "back": "en la cueva / a la cueva",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "a.oga",
+   "by": "blind",
+   "gn": "ógape",
+   "verdict": "ok",
+   "back": "en la casa / a la casa",
+   "why": "Fine as a general «casa»; «a su casa», as in the tale, is `hógape`.",
+   "evidence": []
+  },
+  {
+   "id": "a.pyhareve",
+   "by": "blind",
+   "gn": "pyhareve",
+   "verdict": "ok",
+   "back": "de mañana",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "a.kaaru",
+   "by": "blind",
+   "gn": "ka'aru",
+   "verdict": "ok",
+   "back": "de tarde",
+   "why": "Correct alone; `ka'arúpe` is the more frequent form.",
+   "evidence": [
+    "glot: Mba'epa rejapo ka'aru? Che ka'aru añembosarai vakapipopore."
+   ]
+  },
+  {
+   "id": "a.pyhare",
+   "by": "blind",
+   "gn": "pyhare",
+   "verdict": "ok",
+   "back": "de noche",
+   "why": "Clear and correct.",
+   "evidence": [
+    "madlad: ¿Mba'érepa oho pyhare?"
+   ]
+  },
+  {
+   "id": "s1",
+   "by": "blind",
+   "gn": "Karumbe, moõpa reime?",
+   "verdict": "ok",
+   "back": "Tortuga, ¿dónde estás?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "s2",
+   "by": "blind",
+   "gn": "Ko'ápe aime!",
+   "verdict": "ok",
+   "back": "¡Acá estoy!",
+   "why": "Clear and correct.",
+   "evidence": [
+    "gscr: ¡Ko'ápe aime, aháta che!"
+   ]
+  },
+  {
+   "id": "s3",
+   "by": "blind",
+   "gn": "Ha ko'ág̃a, moõpa reime?",
+   "verdict": "ok",
+   "back": "Y ahora, ¿dónde estás?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "s4",
+   "by": "blind",
+   "gn": "Ko'ápe, ne renondépe!",
+   "verdict": "ok",
+   "back": "¡Acá, delante de vos!",
+   "why": "`ne`, not `nde`, before the nasal root: right.",
+   "evidence": [
+    "cv: Peteĩ okẽ akóinte ojepe'áva ne renondépe"
+   ]
+  },
+  {
+   "id": "s5",
+   "by": "blind",
+   "gn": "Chekane'õma!",
+   "verdict": "ok",
+   "back": "¡Ya me cansé!",
+   "why": "Clear and correct.",
+   "evidence": [
+    "gscr: Chekane'õma aikovehague!",
+    "tato: Che kane'õma ha ndaikatúi aguatave."
+   ]
+  },
+  {
+   "id": "s6",
+   "by": "blind",
+   "gn": "Che raẽ ag̃uahẽ!",
+   "verdict": "ok",
+   "back": "¡Yo llegué primero!",
+   "why": "Clear and correct.",
+   "evidence": [
+    "glot: Che raẽ aĝuahẽta ha upéi peẽkuéra."
+   ]
+  },
+  {
+   "id": "m.when.pyhareve",
+   "by": "blind",
+   "gn": "Peteĩ pyhareve ndaje…",
+   "verdict": "ok",
+   "back": "Dicen que una mañana…",
+   "why": "Clear and correct.",
+   "evidence": [
+    "glot: Peteĩ pyhareve ndaje osẽ oho tujami pira rekávo"
+   ]
+  },
+  {
+   "id": "m.when.kaaru",
+   "by": "blind",
+   "gn": "Peteĩ ka'aru ndaje…",
+   "verdict": "ok",
+   "back": "Dicen que una tarde…",
+   "why": "Clear and correct.",
+   "evidence": [
+    "cv: Peteĩ ka'aru omuña chupe typychápe."
+   ]
+  },
+  {
+   "id": "m.when.pyhare",
+   "by": "blind",
+   "gn": "Peteĩ pyhare ndaje…",
+   "verdict": "ok",
+   "back": "Dicen que una noche…",
+   "why": "Clear and correct.",
+   "evidence": [
+    "web: Péicha ndaje peteĩ pyhare"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.ysyry",
+   "by": "blind",
+   "gn": "Mborevi'i oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "Mborevi'i (el tapircito) fue al arroyo.",
+   "why": "Joins well with the «when» line. Capital letter right only because it is his name.",
+   "evidence": [
+    "opus: Arahakúpe aha meme ysyrýpe"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.kaaguy",
+   "by": "blind",
+   "gn": "Mborevi'i oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "Mborevi'i (el tapircito) fue al monte.",
+   "why": "Joins well with the «when» line. Capital letter right only because it is his name.",
+   "evidence": [
+    "web: oho ka'aguýpe ohekávo yvyra"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.nu",
+   "by": "blind",
+   "gn": "Mborevi'i oho ñúme.",
+   "verdict": "ok",
+   "back": "Mborevi'i (el tapircito) fue al campo.",
+   "why": "Joins well with the «when» line. Capital letter right only because it is his name.",
+   "evidence": [
+    "bible: Oho hikuái ñúme oñondive"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.ysyry",
+   "by": "blind",
+   "gn": "karumbe oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "la tortuga fue al arroyo.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "opus: Arahakúpe aha meme ysyrýpe"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.kaaguy",
+   "by": "blind",
+   "gn": "karumbe oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "la tortuga fue al monte.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "web: oho ka'aguýpe ohekávo yvyra"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.nu",
+   "by": "blind",
+   "gn": "karumbe oho ñúme.",
+   "verdict": "ok",
+   "back": "la tortuga fue al campo.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "bible: Oho hikuái ñúme oñondive"
+   ]
+  },
+  {
+   "id": "m.go.kai.ysyry",
+   "by": "blind",
+   "gn": "ka'i oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "el mono fue al arroyo.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "opus: Arahakúpe aha meme ysyrýpe"
+   ]
+  },
+  {
+   "id": "m.go.kai.kaaguy",
+   "by": "blind",
+   "gn": "ka'i oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "el mono fue al monte.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "web: oho ka'aguýpe ohekávo yvyra"
+   ]
+  },
+  {
+   "id": "m.go.kai.nu",
+   "by": "blind",
+   "gn": "ka'i oho ñúme.",
+   "verdict": "ok",
+   "back": "el mono fue al campo.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "bible: Oho hikuái ñúme oñondive"
+   ]
+  },
+  {
+   "id": "m.go.nandu.ysyry",
+   "by": "blind",
+   "gn": "ñandu guasu oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "el ñandú fue al arroyo.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "opus: Arahakúpe aha meme ysyrýpe"
+   ]
+  },
+  {
+   "id": "m.go.nandu.kaaguy",
+   "by": "blind",
+   "gn": "ñandu guasu oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "el ñandú fue al monte.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "web: oho ka'aguýpe ohekávo yvyra"
+   ]
+  },
+  {
+   "id": "m.go.nandu.nu",
+   "by": "blind",
+   "gn": "ñandu guasu oho ñúme.",
+   "verdict": "ok",
+   "back": "el ñandú fue al campo.",
+   "why": "Lower case is right: it goes on from «…ndaje…».",
+   "evidence": [
+    "bible: Oho hikuái ñúme oñondive"
+   ]
+  },
+  {
+   "id": "m.find.mbyja",
+   "by": "blind",
+   "gn": "Upépe ojuhu peteĩ mbyja.",
+   "verdict": "ok",
+   "back": "Allí encontró una estrella.",
+   "why": "Clear and correct.",
+   "evidence": [
+    "bible: Upépe ojuhu peteĩ kuimba'e Eneas héravape"
+   ]
+  },
+  {
+   "id": "m.find.yvoty",
+   "by": "blind",
+   "gn": "Upépe ojuhu peteĩ yvoty.",
+   "verdict": "ok",
+   "back": "Allí encontró una flor.",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "m.find.pelota",
+   "by": "blind",
+   "gn": "Upépe ojuhu peteĩ vakapipopo.",
+   "verdict": "ok",
+   "back": "Allí encontró una pelota (de fútbol).",
+   "why": "`vakapipopo` is mostly the sport, but it is the ball too, and the verb makes it the ball here. `manga` is the general word for a ball.",
+   "evidence": [
+    "joj:hackaton: mba'éihagua vakapipopo ha'e morotĩva ||| qué pelota es blanca",
+    "wiki: Mangápe ikatu oje'e avei vakapipopo, apu'apopo, kapipo térã mangapopo."
+   ]
+  },
+  {
+   "id": "m.find.aranduka",
+   "by": "blind",
+   "gn": "Upépe ojuhu peteĩ aranduka.",
+   "verdict": "ok",
+   "back": "Allí encontró un libro.",
+   "why": "Clear and correct.",
+   "evidence": [
+    "cv: Karai avei omoñe'ẽ ohóvo peteĩ aranduka ijapehũva."
+   ]
+  },
+  {
+   "id": "m.end",
+   "by": "blind",
+   "gn": "Ovy'aiterei ha ogueraha hógape.",
+   "verdict": "ok",
+   "back": "Se puso muy contento y lo (la) llevó a su casa.",
+   "why": "Fits every hero and every find: Guarani marks no gender here.",
+   "evidence": [
+    "wiki: ha ovy'aiterei ha omboja'o mbyte rupi",
+    "web: ogueraha hógape ha omohenda peteï tenda iporävehápe"
+   ]
+  },
+  {
+   "id": "m.fin",
+   "by": "blind",
+   "gn": "Ha upépe opa ko mombe'u.",
+   "verdict": "ok",
+   "back": "Y ahí termina este cuento.",
+   "why": "A published tale closes with this same line, there with `mombe'u'i` («cuentito»).",
+   "evidence": [
+    "web: Ha upépe opa ko mombe'u'i"
+   ]
+  },
+  {
+   "id": "m.q.when",
+   "by": "blind",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "m.q.who",
+   "by": "blind",
+   "gn": "Mávapa?",
+   "verdict": "ok",
+   "back": "¿Quién?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "m.q.where",
+   "by": "blind",
+   "gn": "Moõpa oho?",
+   "verdict": "ok",
+   "back": "¿Adónde fue?",
+   "why": "Clear and correct.",
+   "evidence": [
+    "tato: Moõpa oho?"
+   ]
+  },
+  {
+   "id": "m.q.what",
+   "by": "blind",
+   "gn": "Mba'épa ojuhu?",
+   "verdict": "ok",
+   "back": "¿Qué encontró?",
+   "why": "Clear and correct.",
+   "evidence": [
+    "tato: Mba'épa ojuhu kuri hikuái?"
+   ]
+  },
+  {
+   "id": "m.tell",
+   "by": "blind",
+   "gn": "Ko'ág̃a nde emombe'u!",
+   "verdict": "ok",
+   "back": "¡Ahora contá vos!",
+   "why": "`nde` before the command gives the right «now it's your turn».",
+   "evidence": [
+    "web: ha nde tereho emombe'u opárupi Ñandejára Rréino"
+   ]
+  },
+  {
+   "id": "g.tale",
+   "by": "blind",
+   "gn": "Mombe'u",
+   "verdict": "ok",
+   "back": "Cuento (relato)",
+   "why": "General word for something told, and right for these tales. The school word for «cuento» is `mombe'urã`.",
+   "evidence": [
+    "joj:blogs: Yryvu ha jatyta (mombe'urã) ||| El cuervo y el caracol (cuento)"
+   ]
+  },
+  {
+   "id": "g.wh",
+   "by": "blind",
+   "gn": "Mávapa, moõpa, araka'épa?",
+   "verdict": "ok",
+   "back": "¿Quién, dónde, cuándo?",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "g.make",
+   "by": "blind",
+   "gn": "Ejapo peteĩ mombe'u",
+   "verdict": "ok",
+   "back": "Hacé un cuento",
+   "why": "Clear and correct.",
+   "evidence": []
+  },
+  {
+   "id": "ui.predict",
+   "by": "blind",
+   "gn": "Mba'épa oikóta?",
+   "verdict": "ok",
+   "back": "¿Qué va a pasar?",
+   "why": "Clear and correct.",
+   "evidence": [
+    "cv: Avavéngo ndoikuaái mba'épa oikóta ko'ẽrõ."
+   ]
+  },
+  {
+   "id": "ui.see",
+   "by": "blind",
+   "gn": "Jahecháta!",
+   "verdict": "ok",
+   "back": "¡Vamos a ver!",
+   "why": "Clear and correct.",
+   "evidence": [
+    "tato: Jahecháta katu."
+   ]
+  },
+  {
+   "id": "n1.title",
+   "by": "use",
+   "gn": "Ñandu guasu ha karumbe",
+   "verdict": "ok",
+   "back": "El ñandú y la tortuga",
+   "why": "Title of the tale as we name it: the two animals joined by «ha». «Ñandu guasu» is right for the bird, since «ñandu» alone is the spider.",
+   "evidence": [
+    "wiki: Ñandu guasu (Rhea) ha'e peteĩ guyra oikóva Ñembyamérika-pe"
+   ]
+  },
+  {
+   "id": "n2.title",
+   "by": "use",
+   "gn": "Ka'i ha jaguarete",
+   "verdict": "ok",
+   "back": "El mono y el yaguareté",
+   "why": "The usual pair of our Ka'i tales, named the usual way.",
+   "evidence": [
+    "glot: jaguarete ou, ou oike voi ka'i rupápe"
+   ]
+  },
+  {
+   "id": "n3.title",
+   "by": "use",
+   "gn": "Che amombe'u",
+   "verdict": "ok",
+   "back": "Yo cuento / Lo cuento yo",
+   "why": "Natural, and it rightly avoids «Che mombe'u», which people hear as «he tells on me».",
+   "evidence": [
+    "madlad: Che amombe'u opa mba'e ahecha va'ekue aĩ aja che Túvandi",
+    "gscr: Anikéna chemombe'u he'i ojepilláva'ekue"
+   ]
+  },
+  {
+   "id": "w.nandu",
+   "by": "use",
+   "gn": "ñandu guasu",
+   "verdict": "ok",
+   "back": "ñandú",
+   "why": "The everyday name of the bird, already taught.",
+   "evidence": [
+    "wiki: Ñandu guasu (Rhea) ha'e peteĩ guyra oikóva Ñembyamérika-pe"
+   ]
+  },
+  {
+   "id": "w.karumbe",
+   "by": "use",
+   "gn": "karumbe",
+   "verdict": "ok",
+   "back": "tortuga",
+   "why": "The only common word; it is the land tortoise every country child knows.",
+   "evidence": [
+    "web: ha karumbe osẽma ojeporeka ka'aguýre"
+   ]
+  },
+  {
+   "id": "w.nu",
+   "by": "use",
+   "gn": "ñu",
+   "verdict": "ok",
+   "back": "campo (abierto, de pasto)",
+   "why": "Exactly the open grassland where the ñandú lives.",
+   "evidence": [
+    "cv: Ñúme katu ynambu oĩva'ekue."
+   ]
+  },
+  {
+   "id": "w.onani",
+   "by": "use",
+   "gn": "oñani",
+   "verdict": "ok",
+   "back": "corre",
+   "why": "The everyday verb.",
+   "evidence": [
+    "tato: Chehechávoi ha'e, oñani pya'e."
+   ]
+  },
+  {
+   "id": "w.oguahe",
+   "by": "use",
+   "gn": "og̃uahẽ",
+   "verdict": "ok",
+   "back": "llega",
+   "why": "The everyday verb, well spelled.",
+   "evidence": [
+    "cv: Peteĩ ára ndaje og̃uahẽ upe távape peteĩ mitãkaria'y"
+   ]
+  },
+  {
+   "id": "w.pypore",
+   "by": "use",
+   "gn": "pypore",
+   "verdict": "ok",
+   "back": "huella (de pie o de pata)",
+   "why": "The word a countryman uses for an animal's track, and the one used in the native telling of this same tale.",
+   "evidence": [
+    "joj:blogs: oĩ pypore upe ijerérehe",
+    "web: pypore oho kuévo guare añónte ha ou kuevogua ndaipóri"
+   ]
+  },
+  {
+   "id": "w.itakua",
+   "by": "use",
+   "gn": "itakua",
+   "verdict": "ok",
+   "back": "cueva (hueco en la piedra)",
+   "why": "Right for a rock cave, which is what the picture shows, and Ka'i tales use the word.",
+   "evidence": [
+    "glot: Moñái oike itakuápe.",
+    "web: hesaho sapy'a itakua mombyrymi"
+   ]
+  },
+  {
+   "id": "w.mava",
+   "by": "use",
+   "gn": "Mávapa?",
+   "verdict": "ok",
+   "back": "¿Quién?",
+   "why": "The normal question word, with its accent.",
+   "evidence": [
+    "joj:blogs: Mávapa ikerayvoty porãve (mombe'urã)"
+   ]
+  },
+  {
+   "id": "w.moo",
+   "by": "use",
+   "gn": "Moõpa?",
+   "verdict": "ok",
+   "back": "¿Dónde?",
+   "why": "The normal question word; it also serves for «adónde».",
+   "evidence": [
+    "tato: Moõpa oho?"
+   ]
+  },
+  {
+   "id": "w.arakae",
+   "by": "use",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "The normal question word.",
+   "evidence": [
+    "joj:anlp: aikuaa porâ araka'épa oúta"
+   ]
+  },
+  {
+   "id": "w.mbae",
+   "by": "use",
+   "gn": "Mba'épa?",
+   "verdict": "ok",
+   "back": "¿Qué?",
+   "why": "The normal question word.",
+   "evidence": [
+    "tato: Mba'épa ojapo pe koronavíru?"
+   ]
+  },
+  {
+   "id": "w.ysyry",
+   "by": "use",
+   "gn": "ysyry",
+   "verdict": "ok",
+   "back": "arroyo",
+   "why": "What we call the stream near the house.",
+   "evidence": [
+    "tato: Jahákuri ysyrýpe."
+   ]
+  },
+  {
+   "id": "w.kaaguy",
+   "by": "use",
+   "gn": "ka'aguy",
+   "verdict": "ok",
+   "back": "monte",
+   "why": "The everyday word for the woods; the split into syllables is right.",
+   "evidence": [
+    "cv: Heta yvyra oĩ ka'aguýpe."
+   ]
+  },
+  {
+   "id": "w.yvoty",
+   "by": "use",
+   "gn": "yvoty",
+   "verdict": "ok",
+   "back": "flor",
+   "why": "The everyday word.",
+   "evidence": [
+    "joj:hackaton: yvoty ryakuã oñuava'ekue ñanderóga"
+   ]
+  },
+  {
+   "id": "w.ojuhu",
+   "by": "use",
+   "gn": "ojuhu",
+   "verdict": "ok",
+   "back": "encuentra",
+   "why": "The right verb for finding a thing.",
+   "evidence": [
+    "cv: Osẽ ha ojuhu peteĩ kuña",
+    "joj:hackaton: tomás ojuhu peteĩ tejurusu rupi'a"
+   ]
+  },
+  {
+   "id": "t1.p1",
+   "by": "use",
+   "gn": "Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.",
+   "verdict": "ok",
+   "back": "Dicen que una mañana el ñandú y la tortuga se encontraron en el campo.",
+   "why": "This is how we open a tale: the time, then «ndaje», then who. «Ojotopa» is the right verb for two who meet.",
+   "evidence": [
+    "glot: Peteĩ pyhareve ndaje osẽ oho tujami pira rekávo",
+    "pdf: Jacob ha Esaú ojotopa"
+   ]
+  },
+  {
+   "id": "t1.p2",
+   "by": "use",
+   "gn": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+   "verdict": "ok",
+   "back": "«¡Yo corro rápido! Vos caminás despacio», dice el ñandú.",
+   "why": "Natural boast; «oguata mbegue» is how we speak of a slow animal. The mocking is mild and the end answers it.",
+   "evidence": [
+    "tato: Chehechávoi ha'e, oñani pya'e.",
+    "cv: Hymba guéi kuéra oguata mbegue."
+   ]
+  },
+  {
+   "id": "t1.p3",
+   "by": "use",
+   "gn": "«Jaha ñañani!», he'i karumbe.",
+   "verdict": "ok",
+   "back": "«¡Vamos a correr!», dice la tortuga.",
+   "why": "Good spoken Guarani. A native dare says a bit more («ñañani chendive, jahecha mava raẽpa oguahẽ…»), but the question that comes next on the screen supplies it.",
+   "evidence": [
+    "web: Ñasẽ jaha ñañani,",
+    "web: ñañani chendive jahecha mava raẽpa oguahẽ amo kurupa'y rakã guasu",
+    "tato: Jaha jajeroky."
+   ]
+  },
+  {
+   "id": "t1.ask",
+   "by": "use",
+   "gn": "Máva raẽpa og̃uahẽta?",
+   "verdict": "ok",
+   "back": "¿Quién va a llegar primero?",
+   "why": "The very wording of a native race tale (Guasuvira ha tũngusu), put in the future.",
+   "evidence": [
+    "web: ñañani chendive jahecha mava raẽpa oguahẽ amo kurupa'y rakã guasu",
+    "web: Ñañani ha jahecha mavaraẽvépa og̃uahẽ."
+   ]
+  },
+  {
+   "id": "t1.p4",
+   "by": "use",
+   "gn": "Karumbe ohenói iñirũnguérape. Oguapy hikuái tape ykére.",
+   "verdict": "fix",
+   "back": "La tortuga llama a sus amigas. Se sientan al lado del camino.",
+   "why": "The first sentence is right. The second spoils the tale: a tortoise does not sit (I found no «karumbe oguapy»), the picture shows them standing half covered by the grass, and above all the joke is that they HIDE. Without that word the child cannot see why a tortoise is always ahead. «Okañy» is the everyday verb, the one of hide-and-seek, and a native animal tale uses it beside «tape ykére». It is a new word, but the picture explains it; if no new word may enter, «Oĩ hikuái tape ykére» uses only taught ones and is at least true to the picture.",
+   "better": "Karumbe ohenói iñirũnguérape. Okañy hikuái tape ykére. (La tortuga llama a sus amigas. Se esconden al lado del camino.)",
+   "evidence": [
+    "joj:blogs: Okañy ju'i, ha ojerévo omaña upe karia'y, ohecha mbóipe oñekoni ohóvo tape ykére, kapi'ipe kuápe.",
+    "anlp24: Okañymba hikuái, Sele oñepyrũ oheka",
+    "cv: José okañy yvyra kupépe."
+   ]
+  },
+  {
+   "id": "t1.p5",
+   "by": "use",
+   "gn": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+   "verdict": "ok",
+   "back": "El ñandú corre y pregunta: «¿Dónde estás, tortuga?»",
+   "why": "Short, spoken and in order.",
+   "evidence": [
+    "wiki: Mborayhu che mborayhúgui moõpa reime."
+   ]
+  },
+  {
+   "id": "t1.p6",
+   "by": "use",
+   "gn": "«Ko'ápe aime!», he'i peteĩ karumbe henondépe.",
+   "verdict": "ok",
+   "back": "«¡Acá estoy!», dice una tortuga delante de él.",
+   "why": "Natural, and «peteĩ karumbe» lets the child notice that it is another tortoise. «Ápe aime!» is the more common shout, but «ko'ápe» is the taught word and just as much ours.",
+   "evidence": [
+    "pdf: Ha'e he'i: —Ápe aime!",
+    "gscr: ¡Ko'ápe aime, aháta che!",
+    "cv: Ag̃uahẽvo henondépe ajuhu iñipytũha."
+   ]
+  },
+  {
+   "id": "t1.p7",
+   "by": "use",
+   "gn": "Karumbe raẽ og̃uahẽ!",
+   "verdict": "ok",
+   "back": "¡La tortuga llegó primero!",
+   "why": "Same order as the winner's shout in the native tale («Che raẽko aguahẽ»).",
+   "evidence": [
+    "web: Che raẽko aguahẽ ndeheguíkuri ko'ápe",
+    "madlad: he'i Elías raẽ ou va'erãha"
+   ]
+  },
+  {
+   "id": "t1.who",
+   "by": "use",
+   "gn": "Máva raẽpa og̃uahẽ?",
+   "verdict": "ok",
+   "back": "¿Quién llegó primero?",
+   "why": "Native wording.",
+   "evidence": [
+    "web: ñañani chendive jahecha mava raẽpa oguahẽ amo kurupa'y rakã guasu"
+   ]
+  },
+  {
+   "id": "t1.who.said",
+   "by": "use",
+   "gn": "Karumbe raẽ og̃uahẽ.",
+   "verdict": "ok",
+   "back": "La tortuga llegó primero.",
+   "why": "Answers the question with its own words.",
+   "evidence": [
+    "web: Che raẽko aguahẽ ndeheguíkuri ko'ápe"
+   ]
+  },
+  {
+   "id": "t1.where",
+   "by": "use",
+   "gn": "Moõpa oñani hikuái?",
+   "verdict": "ok",
+   "back": "¿Dónde corren?",
+   "why": "Clear and natural.",
+   "evidence": []
+  },
+  {
+   "id": "t1.where.said",
+   "by": "use",
+   "gn": "Oñani hikuái ñúme.",
+   "verdict": "ok",
+   "back": "Corren en el campo.",
+   "why": "Natural; the verb with «hikuái» and then «ñúme» is attested in this same order.",
+   "evidence": [
+    "bible: Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "t1.when",
+   "by": "use",
+   "gn": "Araka'épa oñani hikuái?",
+   "verdict": "ok",
+   "back": "¿Cuándo corren?",
+   "why": "Clear; the present tense goes with the way the tale is told.",
+   "evidence": [
+    "web: Araka'épa oho va'ekue?"
+   ]
+  },
+  {
+   "id": "t1.when.said",
+   "by": "use",
+   "gn": "Oñani hikuái pyhareve.",
+   "verdict": "ok",
+   "back": "Corren a la mañana.",
+   "why": "«Pyhareve» after the verb needs no ending.",
+   "evidence": [
+    "opus: oho pyhareve ha ka'aruete ykuápe"
+   ]
+  },
+  {
+   "id": "t1.what",
+   "by": "use",
+   "gn": "Mba'épa ojapo karumbe?",
+   "verdict": "ok",
+   "back": "¿Qué hace la tortuga?",
+   "why": "The normal question.",
+   "evidence": [
+    "tato: Mba'épa ojapo pe koronavíru?"
+   ]
+  },
+  {
+   "id": "t1.what.said",
+   "by": "use",
+   "gn": "Ohenói iñirũnguérape.",
+   "verdict": "ok",
+   "back": "Llama a sus amigas (a sus compañeras).",
+   "why": "Natural, with «-pe» for the persons called.",
+   "evidence": [
+    "web: Ha upépe ndaje Hesu ohenói iñirũnguérape ha he'i",
+    "web: Ka'i oñe'ẽ mbegue iñirũnguérape."
+   ]
+  },
+  {
+   "id": "t1.what.a",
+   "by": "use",
+   "gn": "Oke.",
+   "verdict": "ok",
+   "back": "Duerme.",
+   "why": "Right, and a good wrong answer.",
+   "evidence": []
+  },
+  {
+   "id": "t1.what.b",
+   "by": "use",
+   "gn": "Oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "Va al arroyo.",
+   "why": "Right, and a good wrong answer.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "t2.p1",
+   "by": "use",
+   "gn": "Jaguarete ndaje oĩ itakuápe. «Cherasy», he'i.",
+   "verdict": "ok",
+   "back": "Dicen que el yaguareté está en la cueva. «Estoy enfermo», dice.",
+   "why": "«Ndaje» sits well after the one the tale is about, and it warns that this is only what is said. «Cherasy» is just what one says.",
+   "evidence": [
+    "joj:blogs: Jagua ha mbarakaja ndaje mokõivénte oñembochúko.",
+    "cv: Cherasy.",
+    "web: jaguarete omomarandu ka'ípe hasy katueteha"
+   ]
+  },
+  {
+   "id": "t2.p2",
+   "by": "use",
+   "gn": "Mymbakuéra oho ohecha chupe.",
+   "verdict": "ok",
+   "back": "Los animales van a verlo.",
+   "why": "«Oho ohecha chupe» is how we say that one goes to visit a sick person.",
+   "evidence": [
+    "opus: Ahenói chupe ha che ñe'ê oho ohecha chupe ko'êmbota jave."
+   ]
+  },
+  {
+   "id": "t2.p3",
+   "by": "use",
+   "gn": "Peteĩ ka'aru oho avei ka'i.",
+   "verdict": "ok",
+   "back": "Una tarde también va el mono.",
+   "why": "Good telling order: time, verb, «avei», then who.",
+   "evidence": [
+    "joj:blogs: Peteĩ ka'aru yryvu oguapy aturu hína",
+    "pdf: Israel ñemoñare ndive oho avei heta tekove ahë"
+   ]
+  },
+  {
+   "id": "t2.p4",
+   "by": "use",
+   "gn": "Ka'i ohecha pypore itakua renondépe.",
+   "verdict": "ok",
+   "back": "El mono ve huellas delante de la cueva.",
+   "why": "Clear; «itakua renondépe» is attested.",
+   "evidence": [
+    "bible: opyta oguapy pe itakua renondépe",
+    "joj:blogs: oĩ pypore upe ijerérehe"
+   ]
+  },
+  {
+   "id": "t2.p5",
+   "by": "use",
+   "gn": "Opaite pypore oike itakuápe. Ndaipóri osẽva!",
+   "verdict": "ok",
+   "back": "Todas las huellas entran en la cueva. ¡No hay ninguna que salga!",
+   "why": "The heart of the tale in two short sentences; «Ndaipóri osẽva» is real Guarani, not Spanish in disguise. It leaves the discovery to the child and frightens nobody.",
+   "evidence": [
+    "web: pypore oho kuévo guare añónte ha ou kuevogua ndaipóri",
+    "bible: ndaipóri osẽva ipa'ũgui",
+    "joj:blogs: opaite tymba ka'aguy hoy'uha"
+   ]
+  },
+  {
+   "id": "t2.p6",
+   "by": "use",
+   "gn": "«Eike, ka'i!», he'i jaguarete.",
+   "verdict": "ok",
+   "back": "«¡Entrá, mono!», dice el yaguareté.",
+   "why": "Right, and taught. A wheedling host would say «Eike katu, ka'i!», but the plain form is fine for a learner.",
+   "evidence": [
+    "bible: —Eike katu, nde hína kuimba'e ne tenondéva"
+   ]
+  },
+  {
+   "id": "t2.ask",
+   "by": "use",
+   "gn": "Oikétapa ka'i?",
+   "verdict": "ok",
+   "back": "¿Va a entrar el mono?",
+   "why": "The normal future question.",
+   "evidence": [
+    "cv: Óscar ohótapa ko pyhare.",
+    "anlp24: Rejútapa ko'ẽrõ - Ohótapiko hógape"
+   ]
+  },
+  {
+   "id": "t2.ask.a",
+   "by": "use",
+   "gn": "Oike.",
+   "verdict": "doubt",
+   "back": "Entra.",
+   "why": "The question is «Oikétapa ka'i?», about what has not happened yet, and we answer such a question with the same «-ta». Plain «Oike» says he is already going in. It is understood, but the echo is what a speaker would say, and it teaches the ending.",
+   "better": "Oikéta. (Va a entrar.)",
+   "evidence": [
+    "pdf: Che pytyvõtapa che pu'aka haguã hese kuéra? … roipytyvõtã ha nde pu'akáta hese kuéra"
+   ]
+  },
+  {
+   "id": "t2.ask.b",
+   "by": "use",
+   "gn": "Oho hógape.",
+   "verdict": "doubt",
+   "back": "Se va a su casa.",
+   "why": "Same as the other answer: a prediction carries «-ta». The plain form does have one merit, that it is repeated word for word on the next page. If one answer changes, change both.",
+   "better": "Ohóta hógape. (Se va a ir a su casa.)",
+   "evidence": [
+    "anlp24: Rejútapa ko'ẽrõ - Ohótapiko hógape",
+    "pdf: Che pytyvõtapa che pu'aka haguã hese kuéra? … roipytyvõtã ha nde pu'akáta hese kuéra"
+   ]
+  },
+  {
+   "id": "t2.p7",
+   "by": "use",
+   "gn": "«Nahániri!», he'i ka'i, ha oñani oho hógape.",
+   "verdict": "ok",
+   "back": "«¡No!», dice el mono, y se va corriendo a su casa.",
+   "why": "«Oñani oho» plus the place is exactly how we say «se va corriendo». A clear and kind ending.",
+   "evidence": [
+    "gscr: og̃uahẽ hógape, ha oñani oho kosináme",
+    "web: Nahániri, he'i katu ichupe"
+   ]
+  },
+  {
+   "id": "t2.who",
+   "by": "use",
+   "gn": "Mávapa oĩ itakuápe?",
+   "verdict": "ok",
+   "back": "¿Quién está en la cueva?",
+   "why": "Clear and natural.",
+   "evidence": [
+    "glot: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "t2.who.said",
+   "by": "use",
+   "gn": "Jaguarete oĩ itakuápe.",
+   "verdict": "ok",
+   "back": "El yaguareté está en la cueva.",
+   "why": "Full answer in the words of the tale.",
+   "evidence": []
+  },
+  {
+   "id": "t2.where",
+   "by": "use",
+   "gn": "Moõpa oike umi pypore?",
+   "verdict": "ok",
+   "back": "¿Dónde (adónde) entran esas huellas?",
+   "why": "Good; «umi» points at the footprints the child has just seen.",
+   "evidence": [
+    "tato: Moõpa oho?"
+   ]
+  },
+  {
+   "id": "t2.where.said",
+   "by": "use",
+   "gn": "Oike itakuápe.",
+   "verdict": "ok",
+   "back": "Entran en la cueva.",
+   "why": "Natural.",
+   "evidence": [
+    "glot: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "t2.when",
+   "by": "use",
+   "gn": "Araka'épa oho ka'i?",
+   "verdict": "ok",
+   "back": "¿Cuándo va el mono?",
+   "why": "Clear.",
+   "evidence": [
+    "web: Araka'épa oho va'ekue?"
+   ]
+  },
+  {
+   "id": "t2.when.said",
+   "by": "use",
+   "gn": "Ka'i oho ka'aru.",
+   "verdict": "ok",
+   "back": "El mono va a la tarde.",
+   "why": "Bare «ka'aru» after the clause is attested, and it matches the label «ka'aru» and «pyhareve» in the first tale. «Ka'arúpe» and «ka'aru jave» are also usual, so accept them if a child says them.",
+   "evidence": [
+    "web: ho'ysãta pyhareve ha hakúta ka'aru"
+   ]
+  },
+  {
+   "id": "t2.what",
+   "by": "use",
+   "gn": "Mba'épa ohecha ka'i?",
+   "verdict": "ok",
+   "back": "¿Qué ve el mono?",
+   "why": "Clear.",
+   "evidence": []
+  },
+  {
+   "id": "t2.what.said",
+   "by": "use",
+   "gn": "Ka'i ohecha pypore.",
+   "verdict": "ok",
+   "back": "El mono ve huellas.",
+   "why": "No plural mark is needed; we say it so.",
+   "evidence": [
+    "joj:blogs: oĩ pypore upe ijerérehe"
+   ]
+  },
+  {
+   "id": "a.nu",
+   "by": "use",
+   "gn": "ñúme",
+   "verdict": "ok",
+   "back": "en el campo / al campo",
+   "why": "«-me» is right after the nasal; nobody says «ñúpe».",
+   "evidence": [
+    "cv: Ñúme katu ynambu oĩva'ekue."
+   ]
+  },
+  {
+   "id": "a.ysyry",
+   "by": "use",
+   "gn": "ysyrýpe",
+   "verdict": "ok",
+   "back": "en el arroyo / al arroyo",
+   "why": "Right form and accent, and it serves for both meanings.",
+   "evidence": [
+    "tato: Jahákuri ysyrýpe."
+   ]
+  },
+  {
+   "id": "a.kaaguy",
+   "by": "use",
+   "gn": "ka'aguýpe",
+   "verdict": "ok",
+   "back": "en el monte / al monte",
+   "why": "Right form and accent.",
+   "evidence": [
+    "cv: Heta yvyra oĩ ka'aguýpe."
+   ]
+  },
+  {
+   "id": "a.itakua",
+   "by": "use",
+   "gn": "itakuápe",
+   "verdict": "ok",
+   "back": "en la cueva",
+   "why": "Right form and accent.",
+   "evidence": [
+    "glot: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "a.oga",
+   "by": "use",
+   "gn": "ógape",
+   "verdict": "ok",
+   "back": "en la casa / a la casa",
+   "why": "Right as the label of a house that is nobody's in particular; in the tale it is rightly «hógape», his own house.",
+   "evidence": []
+  },
+  {
+   "id": "a.pyhareve",
+   "by": "use",
+   "gn": "pyhareve",
+   "verdict": "ok",
+   "back": "a la mañana",
+   "why": "The bare word answers «araka'épa».",
+   "evidence": [
+    "opus: oho pyhareve ha ka'aruete ykuápe"
+   ]
+  },
+  {
+   "id": "a.kaaru",
+   "by": "use",
+   "gn": "ka'aru",
+   "verdict": "ok",
+   "back": "a la tarde",
+   "why": "The bare word answers «araka'épa».",
+   "evidence": [
+    "web: ho'ysãta pyhareve ha hakúta ka'aru"
+   ]
+  },
+  {
+   "id": "a.pyhare",
+   "by": "use",
+   "gn": "pyhare",
+   "verdict": "ok",
+   "back": "a la noche",
+   "why": "The bare word answers «araka'épa».",
+   "evidence": [
+    "bible: Abimélec osẽ pyhare"
+   ]
+  },
+  {
+   "id": "s1",
+   "by": "use",
+   "gn": "Karumbe, moõpa reime?",
+   "verdict": "ok",
+   "back": "Tortuga, ¿dónde estás?",
+   "why": "What a child would call out, name first.",
+   "evidence": [
+    "wiki: Mborayhu che mborayhúgui moõpa reime."
+   ]
+  },
+  {
+   "id": "s2",
+   "by": "use",
+   "gn": "Ko'ápe aime!",
+   "verdict": "ok",
+   "back": "¡Acá estoy!",
+   "why": "A real shout. «Ápe aime!» is shorter and more common; keep «ko'ápe» because it is taught and page 6 says it.",
+   "evidence": [
+    "gscr: ¡Ko'ápe aime, aháta che!",
+    "pdf: Ha'e he'i: —Ápe aime!"
+   ]
+  },
+  {
+   "id": "s3",
+   "by": "use",
+   "gn": "Ha ko'ág̃a, moõpa reime?",
+   "verdict": "ok",
+   "back": "Y ahora, ¿dónde estás?",
+   "why": "«Ha ko'ág̃a» opens a new question just as we speak.",
+   "evidence": [
+    "cv: Ha ko'ág̃a piko mba'eteko?"
+   ]
+  },
+  {
+   "id": "s4",
+   "by": "use",
+   "gn": "Ko'ápe, ne renondépe!",
+   "verdict": "ok",
+   "back": "¡Acá, delante de vos!",
+   "why": "Natural, and «ne renondépe» with nasal «ne» is the right form.",
+   "evidence": [
+    "web: Ko'ápe añesû ne renondépe"
+   ]
+  },
+  {
+   "id": "s5",
+   "by": "use",
+   "gn": "Chekane'õma!",
+   "verdict": "ok",
+   "back": "¡Ya me cansé! / ¡Ya estoy cansado!",
+   "why": "Just what anyone says out of breath; «-ma» gives the «ya».",
+   "evidence": [
+    "tato: Che kane'õma ha ndaikatúi aguatave."
+   ]
+  },
+  {
+   "id": "s6",
+   "by": "use",
+   "gn": "Che raẽ ag̃uahẽ!",
+   "verdict": "ok",
+   "back": "¡Yo llegué primero!",
+   "why": "The winner's shout of our race tales.",
+   "evidence": [
+    "web: Che raẽko aguahẽ ndeheguíkuri ko'ápe",
+    "glot: Che raẽ aĝuahẽta ha upéi peẽkuéra."
+   ]
+  },
+  {
+   "id": "m.when.pyhareve",
+   "by": "use",
+   "gn": "Peteĩ pyhareve ndaje…",
+   "verdict": "ok",
+   "back": "Una mañana, dicen que…",
+   "why": "A true storyteller's opening, attested, and it joins well with every «oho» line.",
+   "evidence": [
+    "glot: Peteĩ pyhareve ndaje osẽ oho tujami pira rekávo"
+   ]
+  },
+  {
+   "id": "m.when.kaaru",
+   "by": "use",
+   "gn": "Peteĩ ka'aru ndaje…",
+   "verdict": "ok",
+   "back": "Una tarde, dicen que…",
+   "why": "I found no exact example with «ka'aru», but the frame is regular («peteĩ ára ndaje», «peteĩ pyhareve ndaje») and nobody would find it odd.",
+   "evidence": [
+    "glot: Upéi ndaje peteĩ ka'arúpe",
+    "joj:blogs: Peteĩ ka'aru yryvu oguapy aturu hína"
+   ]
+  },
+  {
+   "id": "m.when.pyhare",
+   "by": "use",
+   "gn": "Peteĩ pyhare ndaje…",
+   "verdict": "ok",
+   "back": "Una noche, dicen que…",
+   "why": "Regular frame; the same words appear with «ndaje» in front.",
+   "evidence": [
+    "cv: Péicha ndaje peteĩ pyhare ohókuri Peru peteĩ jerokyhápe."
+   ]
+  },
+  {
+   "id": "m.go.mborevii.ysyry",
+   "by": "use",
+   "gn": "Mborevi'i oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "Mborevi'i va al arroyo.",
+   "why": "Natural alone and after each «when» line, and true: the tapir loves water.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.kaaguy",
+   "by": "use",
+   "gn": "Mborevi'i oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "Mborevi'i va al monte.",
+   "why": "Natural; it is his home.",
+   "evidence": [
+    "cv: Mborevi ojehekýi chugui ha osẽ oñani ka'aguýre.",
+    "madlad: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.nu",
+   "by": "use",
+   "gn": "Mborevi'i oho ñúme.",
+   "verdict": "ok",
+   "back": "Mborevi'i va al campo.",
+   "why": "Natural; the tapir also comes out to graze.",
+   "evidence": [
+    "bible: Jaha ñúme jaguata. Oho hikuái ñúme oñondive.",
+    "wiki: Mborevi okaru ka'a ha ambue kapi'i."
+   ]
+  },
+  {
+   "id": "m.go.karumbe.ysyry",
+   "by": "use",
+   "gn": "karumbe oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "La tortuga va al arroyo.",
+   "why": "Natural; the small letter is right because it follows the «when» line.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.kaaguy",
+   "by": "use",
+   "gn": "karumbe oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "La tortuga va al monte.",
+   "why": "Natural and true.",
+   "evidence": [
+    "web: ha karumbe osẽma ojeporeka ka'aguýre"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.nu",
+   "by": "use",
+   "gn": "karumbe oho ñúme.",
+   "verdict": "ok",
+   "back": "La tortuga va al campo.",
+   "why": "Natural, and it is where the first tale puts her.",
+   "evidence": [
+    "bible: Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "m.go.kai.ysyry",
+   "by": "use",
+   "gn": "ka'i oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "El mono va al arroyo.",
+   "why": "Natural; in the tales Ka'i goes to the water often.",
+   "evidence": [
+    "web: ka'i oho hikuái la ýre"
+   ]
+  },
+  {
+   "id": "m.go.kai.kaaguy",
+   "by": "use",
+   "gn": "ka'i oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "El mono va al monte.",
+   "why": "Natural; it is his home.",
+   "evidence": [
+    "madlad: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape"
+   ]
+  },
+  {
+   "id": "m.go.kai.nu",
+   "by": "use",
+   "gn": "ka'i oho ñúme.",
+   "verdict": "ok",
+   "back": "El mono va al campo.",
+   "why": "Natural; in the tales Ka'i wanders everywhere.",
+   "evidence": [
+    "bible: Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "m.go.nandu.ysyry",
+   "by": "use",
+   "gn": "ñandu guasu oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "El ñandú va al arroyo.",
+   "why": "Natural; he goes to drink.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.nandu.kaaguy",
+   "by": "use",
+   "gn": "ñandu guasu oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "El ñandú va al monte.",
+   "why": "The sentence is good. A country child may smile, because this bird lives in the open field and does not go into the monte; in a story the child invents, that is allowed.",
+   "evidence": [
+    "wiki: Heta mymba oikove Pampa rendápe"
+   ]
+  },
+  {
+   "id": "m.go.nandu.nu",
+   "by": "use",
+   "gn": "ñandu guasu oho ñúme.",
+   "verdict": "ok",
+   "back": "El ñandú va al campo.",
+   "why": "Natural and true.",
+   "evidence": [
+    "bible: Jaha ñúme jaguata. Oho hikuái ñúme oñondive."
+   ]
+  },
+  {
+   "id": "m.find.mbyja",
+   "by": "use",
+   "gn": "Upépe ojuhu peteĩ mbyja.",
+   "verdict": "ok",
+   "back": "Ahí encuentra una estrella.",
+   "why": "«Upépe ojuhu…» right after «oho ka'aguýpe» is how our legends go on. «Mbyja» is taught.",
+   "evidence": [
+    "madlad: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape",
+    "web: ha upépe ojuhu peteĩ Jesús reroviaha"
+   ]
+  },
+  {
+   "id": "m.find.yvoty",
+   "by": "use",
+   "gn": "Upépe ojuhu peteĩ yvoty.",
+   "verdict": "ok",
+   "back": "Ahí encuentra una flor.",
+   "why": "Natural.",
+   "evidence": [
+    "web: ha upépe ojuhu peteĩ Jesús reroviaha"
+   ]
+  },
+  {
+   "id": "m.find.pelota",
+   "by": "use",
+   "gn": "Upépe ojuhu peteĩ vakapipopo.",
+   "verdict": "ok",
+   "back": "Ahí encuentra una pelota.",
+   "why": "Natural; «vakapipopo» is the word people know and children enjoy saying it.",
+   "evidence": [
+    "joj:hackaton: mba'éihagua vakapipopo ha'e morotĩva"
+   ]
+  },
+  {
+   "id": "m.find.aranduka",
+   "by": "use",
+   "gn": "Upépe ojuhu peteĩ aranduka.",
+   "verdict": "ok",
+   "back": "Ahí encuentra un libro.",
+   "why": "Natural; the word is taught.",
+   "evidence": [
+    "joj:hackaton: tomás ojuhu peteĩ tejurusu rupi'a"
+   ]
+  },
+  {
+   "id": "m.end",
+   "by": "use",
+   "gn": "Ovy'aiterei ha ogueraha hógape.",
+   "verdict": "fix",
+   "back": "Se alegra muchísimo y lo/la lleva a su casa.",
+   "why": "The Guarani is right and fits every hero and every thing, because «ogueraha» needs no pronoun. The Spanish does not: «lo lleva» is wrong after una estrella, una flor and una pelota. Only the Spanish has to change.",
+   "better": "Guarani unchanged: «Ovy'aiterei ha ogueraha hógape.» Spanish: «Se alegra mucho y lleva a su casa lo que encontró.»",
+   "evidence": [
+    "wiki: ha ovy'aiterei ha omboja'o mbyte rupi itaju",
+    "wiki: Hose upepe oikytĩ pe yvyra ha ogueraha hógape",
+    "cv: Ohupi karrétape ha ogueraha hikuái hógape."
+   ]
+  },
+  {
+   "id": "m.fin",
+   "by": "use",
+   "gn": "Ha upépe opa ko mombe'u.",
+   "verdict": "ok",
+   "back": "Y ahí termina este cuento.",
+   "why": "Our own closing formula; tellers also end with just «ha upépe opa».",
+   "evidence": [
+    "web: Ha upépe opa ko mombe'u'i… Y allí terminó este cuentito",
+    "anlp24: Péicha Perurima ombyatýkuri kuarahy... ...ha upépe opa."
+   ]
+  },
+  {
+   "id": "m.q.when",
+   "by": "use",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "Natural.",
+   "evidence": [
+    "joj:anlp: aikuaa porâ araka'épa oúta"
+   ]
+  },
+  {
+   "id": "m.q.who",
+   "by": "use",
+   "gn": "Mávapa?",
+   "verdict": "ok",
+   "back": "¿Quién?",
+   "why": "Natural.",
+   "evidence": [
+    "joj:blogs: Mávapa ikerayvoty porãve (mombe'urã)"
+   ]
+  },
+  {
+   "id": "m.q.where",
+   "by": "use",
+   "gn": "Moõpa oho?",
+   "verdict": "ok",
+   "back": "¿Adónde va?",
+   "why": "Exactly what one asks.",
+   "evidence": [
+    "tato: Moõpa oho?"
+   ]
+  },
+  {
+   "id": "m.q.what",
+   "by": "use",
+   "gn": "Mba'épa ojuhu?",
+   "verdict": "ok",
+   "back": "¿Qué encuentra?",
+   "why": "Natural.",
+   "evidence": [
+    "tato: Mba'épa ojuhu kuri hikuái?"
+   ]
+  },
+  {
+   "id": "m.tell",
+   "by": "use",
+   "gn": "Ko'ág̃a nde emombe'u!",
+   "verdict": "ok",
+   "back": "¡Ahora contá vos!",
+   "why": "I doubted «nde» before a command, but our plays have it when the turn passes to someone. «Ko'ág̃a emombe'u nde!» is just as good. It rightly avoids «ne mombe'u».",
+   "evidence": [
+    "madlad: Ha nde esẽ raẽ, ikatu haĝua che amboty.",
+    "madlad: Nde tereho eru chupe ko izapatilla",
+    "cv: Ere nde."
+   ]
+  },
+  {
+   "id": "g.tale",
+   "by": "use",
+   "gn": "Mombe'u",
+   "verdict": "ok",
+   "back": "Cuento / relato",
+   "why": "The common word for a tale, and the unit's own name.",
+   "evidence": [
+    "joj:spl: MOMBE'U MBYKY, YPYKUÉRA MÉXICO PEGUA ÑE'ẼME.",
+    "cv: Omombe'u peteĩ mombe'u peteĩ kuñapaje rehegua"
+   ]
+  },
+  {
+   "id": "g.wh",
+   "by": "use",
+   "gn": "Mávapa, moõpa, araka'épa?",
+   "verdict": "ok",
+   "back": "¿Quién, dónde, cuándo?",
+   "why": "Three taught question words in a row; clear as the name of a game.",
+   "evidence": []
+  },
+  {
+   "id": "g.make",
+   "by": "use",
+   "gn": "Ejapo peteĩ mombe'u",
+   "verdict": "ok",
+   "back": "Hacé un cuento",
+   "why": "I found no exact example, but «ojapo» with a song or a poem is everyday, so a child will understand it at once.",
+   "evidence": [
+    "tato: Ajapo peteĩ purahéi ndehegui.",
+    "opus: ajapo ñe'ẽpoty"
+   ]
+  },
+  {
+   "id": "ui.predict",
+   "by": "use",
+   "gn": "Mba'épa oikóta?",
+   "verdict": "ok",
+   "back": "¿Qué va a pasar?",
+   "why": "The everyday way to ask it.",
+   "evidence": [
+    "cv: Avavéngo ndoikuaái mba'épa oikóta ko'ẽrõ."
+   ]
+  },
+  {
+   "id": "ui.see",
+   "by": "use",
+   "gn": "Jahecháta!",
+   "verdict": "ok",
+   "back": "¡Ya vamos a ver!",
+   "why": "What a grandmother answers to a child who wants to know the end.",
+   "evidence": [
+    "tato: Jahecháta katu.",
+    "web: Upéva jahecháta upéi -he'i ka'i"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "id": "t1.p4",
+   "from": "Karumbe ohenói iñirũnguérape. Oguapy hikuái tape ykére. · La tortuga llama a sus amigas. Se sientan al lado del camino.",
+   "to": "Karumbe ohenói iñirũnguérape. Okañy hikuái tape ykére. · La tortuga llama a sus amigas. Se esconden al lado del camino.",
+   "why": "Hiding is the trick of the tale and the page did not say it: the use checker asked for «okañy», the form checker offered it, and the blind reader lost the thread here. The picture shows the tortoises standing half hidden in the grass, not sitting. In the texts «okañy» with a hiding place nearly always means 'hides': a frog does it by a road in a bilingual tale, children do it at hide-and-seek in a poem, and in the collection that holds this very race a monkey does it under a bed. It is one new word, and the picture explains it."
+  },
+  {
+   "id": "t1.where",
+   "from": "Moõpa oñani hikuái? · ¿Dónde corren?",
+   "to": "Moõpa ojotopa hikuái? · ¿Dónde se encontraron?",
+   "why": "The app shows page 1 with this question, and page 1 says where they met, not where they ran; it also leaves one right answer, since the race is drawn by a road."
+  },
+  {
+   "id": "t1.where.said",
+   "from": "Oñani hikuái ñúme. · Corren en el campo.",
+   "to": "Ojotopa hikuái ñúme. · Se encontraron en el campo.",
+   "why": "After «oñani», -pe/-me names the place one runs TO in almost all of the 44 different lines I read, so the old answer leaned to «corren al campo»; after «ojotopa» it can only be the place where they are, and the label «ñúme» stays."
+  },
+  {
+   "id": "t1.when",
+   "from": "Araka'épa oñani hikuái? · ¿Cuándo corren?",
+   "to": "Araka'épa ojotopa hikuái? · ¿Cuándo se encontraron?",
+   "why": "My own change, which no checker asked for: page 1 is shown with it too and says when they met, and the where/when pair stays one sentence with only the question word changed."
+  },
+  {
+   "id": "t1.when.said",
+   "from": "Oñani hikuái pyhareve. · Corren a la mañana.",
+   "to": "Ojotopa hikuái pyhareve. · Se encontraron a la mañana.",
+   "why": "It goes with the new question and repeats what page 1 says."
+  },
+  {
+   "id": "t2.ask.a",
+   "from": "Oike. · Entra.",
+   "to": "Oikéta. · Va a entrar.",
+   "why": "Two checkers objected and the texts agree: every real answer I found to a question in -ta is in the future too, none is a bare verb."
+  },
+  {
+   "id": "t2.ask.b",
+   "from": "Oho hógape. · Se va a su casa.",
+   "to": "Ohóta hógape. · Se va a ir a su casa.",
+   "why": "The same reason, and the two answers must match each other; page 7 still says «oho hógape», now as what happened."
+  },
+  {
+   "id": "m.end",
+   "from": "Ovy'aiterei ha ogueraha hógape. · Se alegra mucho y lo lleva a su casa.",
+   "to": "Ovy'aiterei ha ogueraha hógape. · Se alegra mucho y lleva a su casa lo que encontró.",
+   "why": "Only the Spanish changes: «lo» is wrong after una estrella, una flor and una pelota, while the Guarani names no object and was right."
+  },
+  {
+   "id": "t1.p4",
+   "from": "Karumbe ohenói iñirũnguérape. Okañy hikuái tape ykére. · La tortuga llama a sus amigas. Se esconden al lado del camino.",
+   "to": "Karumbe ohenói iñirũnguérape. Heta karumbe okañy tape ykére. · La tortuga llama a sus amigas. Muchas tortugas se esconden al lado del camino.",
+   "why": "The fifth reader, who read the settled tale as a whole: the page did not say that the friends are tortoises, nor that there are many, and the trick rests on both. The sentence is that reader's own («la frase es mía, no una cita»); one more reader read it afterwards («rechecks», t1.p4)."
+  }
+ ],
+ "rejected": [
+  "t1.p4: «Karumbe ohenói ambue karumbekuérape» (blind): once they hide they no longer look like an audience, page 6 says «peteĩ karumbe», the picture shows tortoises, «iñirũnguéra» grows from the taught «irũ», and «ambue karumbe» is in no text.",
+  "t1.p4: «tape pukukue» for «tape ykére» (blind): a new word, said of going along the whole road; the picture already spreads them, and «ykére» is taught.",
+  "t1.p4: «hapichakuérape», los de su especie (blind, as a possibility): right, but a harder word that the app has not taught, as the blind reader says too.",
+  "t1.p4: «Oĩ hikuái tape ykére» (use, if no new word may enter): true, but it leaves out that they hide, which is the whole point of the page.",
+  "t1.where.said: «Oñani hikuái ñúre.» (form, if the question had stayed): not needed now that the question asks where they met, and it would not match the label «ñúme».",
+  "t1.p3: say that it is a race and name its goal (blind; use: «amo ita oĩha peve ñaha'ãta»): the question right after the page, «Máva raẽpa og̃uahẽta?», makes it a race, and a page says only what its picture shows; drawing the flag from page 3 on is a good idea for the pictures, not for the text.",
+  "t1.p5, t1.p6: repeat the call and the answer along the road (form): each of the seven pages has its picture, and the dialogue of the third night repeats them.",
+  "t1.p6, s2: «Ápe aime!» (use, as the more common shout): «Ko'ápe aime!» is Paraguayan too, as that checker says, and «ko'ápe» is the word the app teaches.",
+  "t2.ask.b: keep «Oho hógape» because page 7 repeats it word for word (use, as its one merit): the echo is still heard, and the two answers must change together.",
+  "a.kaaru, t2.when.said: «ka'arúpe» (blind, as the more frequent form): bare «ka'aru» is taught, is right alone as that reader says, and is what page 3 uses.",
+  "m.find.pelota: «manga» (blind, as the general word for a ball): the picture is a football, and «vakapipopo» is far more common in the texts (1435 lines to 137).",
+  "g.tale, g.make: «mombe'urã» (blind, as the school's word for «cuento»): the unit's title and the app's sky tale already say «mombe'u», and the story itself ends «opa ko mombe'u».",
+  "w.mava: let the child hear «Máva raẽpa…?» before the game (form): already so, since it is asked after page 3 on the first night and the game comes on the second.",
+  "s2, s4: make it heard that different tortoises answer (blind): the child plays all of them, and «ne renondépe» says that the second is ahead of him; nothing in the words need change.",
+  "m.go.karumbe.*, m.go.kai.*, m.go.nandu.*: capitals (form, in case a line is ever shown alone): the lines only ever follow «ndaje…» on the same page.",
+  "m.go.nandu.kaaguy: the ñandú in the monte is odd (use): kept, since that checker allows it in an invented story.",
+  "t1.p2 to t2.p7: the past tense the blind reader heard («dijo», «fueron»): a difference, not a fault, because a Guarani verb without an ending is both present and past, and the app tells its tales in the present.",
+  "t1.p4, t1.what.said: «amigos» (blind) for our «amigas»: a difference, not a fault, because Guarani marks no gender and the companions are tortugas.",
+  "m.tell: «contá» (blind) for our «contalo»: a difference, not a fault, because a Guarani verb leaves a known object unsaid, as in m.end, and Spanish has to say it.",
+  "m.find.pelota: «pelota de fútbol» (blind) for our «pelota»: a difference, not a fault, because the picture is a football."
+ ],
+ "rechecks": [
+  {
+   "id": "n1.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ñandu guasu ha karumbe",
+   "verdict": "ok",
+   "back": "El ñandú y la tortuga",
+   "why": "Nombres correctos de los dos animales; un libro de kásos trae un cuento con casi el mismo título.",
+   "evidence": [
+    "gscr: Ñandu ha karumbe oha'â karréra.",
+    "wiki: Ñandu guasu (Rhea) ha'e peteĩ guyra oikóva Ñembyamérika-pe"
+   ]
+  },
+  {
+   "id": "n2.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'i ha jaguarete",
+   "verdict": "ok",
+   "back": "El mono y el jaguar (yaguareté)",
+   "why": "Título normal con «ha»; así figura también en otra fuente.",
+   "evidence": [
+    "glot: Ka'i Ha Jaguarete - O Macaco e a Onça"
+   ]
+  },
+  {
+   "id": "n3.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Che amombe'u",
+   "verdict": "ok",
+   "back": "Yo cuento / Yo lo cuento",
+   "why": "«Che amombe'u» es primera persona bien formada y muy usada.",
+   "evidence": [
+    "web: Ko'ävako che amombe'u aikuaaukapotávo peëme"
+   ]
+  },
+  {
+   "id": "w.nandu",
+   "by": "a fifth reader, after the settling",
+   "gn": "ñandu guasu",
+   "verdict": "ok",
+   "back": "ñandú",
+   "why": "Nombre corriente del ave (solo «ñandu» también es la araña); las sílabas unen bien.",
+   "evidence": [
+    "wiki: Ñandu guasu (Rhea) ha'e peteĩ guyra oikóva Ñembyamérika-pe"
+   ]
+  },
+  {
+   "id": "w.karumbe",
+   "by": "a fifth reader, after the settling",
+   "gn": "karumbe",
+   "verdict": "ok",
+   "back": "tortuga",
+   "why": "Palabra y sílabas correctas.",
+   "evidence": [
+    "opus: karumbe tr. tortuga, javoty oikóva yvyrente ndoikéiva ýpe."
+   ]
+  },
+  {
+   "id": "w.nu",
+   "by": "a fifth reader, after the settling",
+   "gn": "ñu",
+   "verdict": "ok",
+   "back": "campo",
+   "why": "Palabra correcta, una sola sílaba nasal.",
+   "evidence": [
+    "opus: Ñu (karaiñe'ẽme: campo, llanura) yvy perei oĩha kapi'ipe ha ka'avo"
+   ]
+  },
+  {
+   "id": "w.onani",
+   "by": "a fifth reader, after the settling",
+   "gn": "oñani",
+   "verdict": "ok",
+   "back": "corre",
+   "why": "Forma correcta de «ñani» y sílabas correctas.",
+   "evidence": [
+    "tato: Chehechávoi ha'e, oñani pya'e."
+   ]
+  },
+  {
+   "id": "w.oguahe",
+   "by": "a fifth reader, after the settling",
+   "gn": "og̃uahẽ",
+   "verdict": "ok",
+   "back": "llega",
+   "why": "Grafía oficial con g̃; «g̃ua» es una sola sílaba.",
+   "evidence": [
+    "web: Ñañani ha jahecha mavaraẽvépa og̃uahẽ."
+   ]
+  },
+  {
+   "id": "w.pypore",
+   "by": "a fifth reader, after the settling",
+   "gn": "pypore",
+   "verdict": "ok",
+   "back": "huella(s)",
+   "why": "Palabra correcta; sirve para una huella o para varias.",
+   "evidence": [
+    "joj:blogs: ojuhu ityai pe y ha oĩ pypore upe ijerérehe. ||| encontró el agua turbia y había pisadas alrededor."
+   ]
+  },
+  {
+   "id": "w.itakua",
+   "by": "a fifth reader, after the settling",
+   "gn": "itakua",
+   "verdict": "ok",
+   "back": "cueva (de piedra)",
+   "why": "Palabra correcta; «kua» es una sola sílaba.",
+   "evidence": [
+    "anlp24: Itakua (karaiñe'ẽ: Cueva) ita ikuáva."
+   ]
+  },
+  {
+   "id": "w.mava",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mávapa?",
+   "verdict": "ok",
+   "back": "¿Quién?",
+   "why": "Pregunta normal; acento y sílabas correctos.",
+   "evidence": [
+    "tato: Mávapa?"
+   ]
+  },
+  {
+   "id": "w.moo",
+   "by": "a fifth reader, after the settling",
+   "gn": "Moõpa?",
+   "verdict": "ok",
+   "back": "¿Dónde?",
+   "why": "Pregunta normal; «mamópa» también se dice, pero «moõpa» es más frecuente en los textos.",
+   "evidence": [
+    "wiki: Mborayhu che mborayhúgui moõpa reime."
+   ]
+  },
+  {
+   "id": "w.arakae",
+   "by": "a fifth reader, after the settling",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "Pregunta normal; el puso abre la sílaba, como corresponde.",
+   "evidence": [
+    "web: araka'épa? trj ¿cuándo? (Palabra Interrogativa)"
+   ]
+  },
+  {
+   "id": "w.mbae",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'épa?",
+   "verdict": "ok",
+   "back": "¿Qué?",
+   "why": "La pregunta más frecuente de las cuatro; sílabas correctas.",
+   "evidence": [
+    "web: Mba'épa ohecha ra'e Pedro"
+   ]
+  },
+  {
+   "id": "w.ysyry",
+   "by": "a fifth reader, after the settling",
+   "gn": "ysyry",
+   "verdict": "ok",
+   "back": "arroyo / río (agua que corre)",
+   "why": "Palabra y sílabas correctas; nombra tanto el arroyo como el río.",
+   "evidence": [
+    "web: YSYRY // ARROYO"
+   ]
+  },
+  {
+   "id": "w.kaaguy",
+   "by": "a fifth reader, after the settling",
+   "gn": "ka'aguy",
+   "verdict": "ok",
+   "back": "monte, bosque",
+   "why": "Palabra correcta; el puso abre la segunda sílaba.",
+   "evidence": [
+    "web: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape"
+   ]
+  },
+  {
+   "id": "w.yvoty",
+   "by": "a fifth reader, after the settling",
+   "gn": "yvoty",
+   "verdict": "ok",
+   "back": "flor",
+   "why": "Palabra y sílabas correctas.",
+   "evidence": [
+    "wiki: Peteĩ yvoty"
+   ]
+  },
+  {
+   "id": "w.ojuhu",
+   "by": "a fifth reader, after the settling",
+   "gn": "ojuhu",
+   "verdict": "ok",
+   "back": "encuentra",
+   "why": "Forma correcta de «juhu» y sílabas correctas.",
+   "evidence": [
+    "joj:hackaton: tomás ojuhu peteĩ tejurusu rupi'a ||| tomás encontró un huevo de dinosaurio."
+   ]
+  },
+  {
+   "id": "t1.p1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.",
+   "verdict": "ok",
+   "back": "Una mañana, dicen, el ñandú y la tortuga se encontraron en el campo.",
+   "why": "Comienzo de káso con «ndaje» en su lugar; «ojotopa» y «ñúme» están bien formados.",
+   "evidence": [
+    "glot: Peteĩ pyhareve ndaje osẽ oho tujami pira rekávo",
+    "bible: Ojotopa hikuái Nabot Jezreelgua yvýpe.",
+    "cv: Ñúme katu ynambu oĩva'ekue."
+   ]
+  },
+  {
+   "id": "t1.p2",
+   "by": "a fifth reader, after the settling",
+   "gn": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+   "verdict": "ok",
+   "back": "«¡Yo corro rápido! Vos caminás despacio», dijo el ñandú.",
+   "why": "«pya'e» y «mbegue» van como adverbios después del verbo, como se dice; la burla se entiende.",
+   "evidence": [
+    "joj:blogs: ndaikatuivéirô reñani pya'e, eñanimbeguénte",
+    "cv: Hymba guéi kuéra oguata mbegue."
+   ]
+  },
+  {
+   "id": "t1.p3",
+   "by": "a fifth reader, after the settling",
+   "gn": "«Jaha ñañani!», he'i karumbe.",
+   "verdict": "ok",
+   "back": "«¡Vamos a correr!», dijo la tortuga.",
+   "why": "«Jaha» más verbo con ña- es la invitación normal.",
+   "evidence": [
+    "web: Ñasẽ jaha ñañani",
+    "madlad: Jaha, ñañani ñaguahê hendápe."
+   ]
+  },
+  {
+   "id": "t1.ask",
+   "by": "a fifth reader, after the settling",
+   "gn": "Máva raẽpa og̃uahẽta?",
+   "verdict": "ok",
+   "back": "¿Quién va a llegar primero?",
+   "why": "«Máva raẽpa» es la fórmula para «quién primero», y aparece en un cuento de carrera.",
+   "evidence": [
+    "web: ñañani chendive jahecha mava raẽpa oguahẽ amo kurupa'y rakã guasu ho'ava'ekue ári",
+    "web: Máva raẽpa oñemoingove jey va'ekue peteĩ espírituicha?"
+   ]
+  },
+  {
+   "id": "t1.p4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Karumbe ohenói iñirũnguérape. Okañy hikuái tape ykére.",
+   "verdict": "ok",
+   "back": "La tortuga llamó a sus compañeros. Se escondieron al costado del camino.",
+   "why": "La lengua está bien. Lo que no queda claro es quiénes son esos compañeros (otras tortugas): lo trato en «whole».",
+   "evidence": [
+    "web: Ha upépe ndaje Hesu ohenói iñirũnguérape",
+    "joj:blogs: ohecha mbóipe oñekoni ohóvo tape ykére",
+    "cv: José okañy yvyra kupépe."
+   ]
+  },
+  {
+   "id": "t1.p5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+   "verdict": "ok",
+   "back": "El ñandú corre y pregunta: «¿Dónde estás, tortuga?»",
+   "why": "«oporandu» introduce bien la pregunta y «moõpa reime» es normal.",
+   "evidence": [
+    "wiki: Mborayhu che mborayhúgui moõpa reime.",
+    "joj:blogs: –oporandu Aguara. ||| –preguntó Aguará."
+   ]
+  },
+  {
+   "id": "t1.p6",
+   "by": "a fifth reader, after the settling",
+   "gn": "«Ko'ápe aime!», he'i peteĩ karumbe henondépe.",
+   "verdict": "ok",
+   "back": "«¡Aquí estoy!», dijo una tortuga delante de él.",
+   "why": "Respuesta natural; «henondépe» es la forma correcta para «delante de él».",
+   "evidence": [
+    "web: ¡Péina ko'ápe aime, aretémako roha'ãrõ!"
+   ]
+  },
+  {
+   "id": "t1.p7",
+   "by": "a fifth reader, after the settling",
+   "gn": "Karumbe raẽ og̃uahẽ!",
+   "verdict": "ok",
+   "back": "¡La tortuga llegó primero!",
+   "why": "«raẽ» detrás de quien llega primero es un orden atestiguado.",
+   "evidence": [
+    "glot: Che raẽ aĝuahẽta ha upéi peẽkuéra.",
+    "web: Che raẽko aguahẽ ndeheguíkuri ko'ápe, he'i guasuvirápe."
+   ]
+  },
+  {
+   "id": "t1.who",
+   "by": "a fifth reader, after the settling",
+   "gn": "Máva raẽpa og̃uahẽ?",
+   "verdict": "ok",
+   "back": "¿Quién llegó primero?",
+   "why": "Pregunta normal para «quién primero».",
+   "evidence": [
+    "web: ñañani chendive jahecha mava raẽpa oguahẽ amo kurupa'y rakã guasu ho'ava'ekue ári"
+   ]
+  },
+  {
+   "id": "t1.who.said",
+   "by": "a fifth reader, after the settling",
+   "gn": "Karumbe raẽ og̃uahẽ.",
+   "verdict": "ok",
+   "back": "La tortuga llegó primero.",
+   "why": "Repite bien la frase del cuento.",
+   "evidence": [
+    "glot: Che raẽ aĝuahẽta ha upéi peẽkuéra."
+   ]
+  },
+  {
+   "id": "t1.where",
+   "by": "a fifth reader, after the settling",
+   "gn": "Moõpa ojotopa hikuái?",
+   "verdict": "ok",
+   "back": "¿Dónde se encontraron?",
+   "why": "«hikuái» detrás del verbo es normal en preguntas.",
+   "evidence": [
+    "web: moõpa oho hikuái?",
+    "bible: Ojotopa hikuái Nabot Jezreelgua yvýpe."
+   ]
+  },
+  {
+   "id": "t1.where.said",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ojotopa hikuái ñúme.",
+   "verdict": "ok",
+   "back": "Se encontraron en el campo.",
+   "why": "Respuesta completa y natural.",
+   "evidence": [
+    "bible: Ojotopa hikuái Nabot Jezreelgua yvýpe.",
+    "cv: Ñúme katu ynambu oĩva'ekue."
+   ]
+  },
+  {
+   "id": "t1.when",
+   "by": "a fifth reader, after the settling",
+   "gn": "Araka'épa ojotopa hikuái?",
+   "verdict": "ok",
+   "back": "¿Cuándo se encontraron?",
+   "why": "«Araka'épa» con verbo sin marca de pasado y «hikuái» se usa para hechos pasados.",
+   "evidence": [
+    "web: Araka'épa osẽ hikuái Babilonia Guasu poguýgui?"
+   ]
+  },
+  {
+   "id": "t1.when.said",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ojotopa hikuái pyhareve.",
+   "verdict": "ok",
+   "back": "Se encontraron a la mañana.",
+   "why": "«pyhareve» solo ya significa «a la mañana».",
+   "evidence": [
+    "opus: Gentekuéa Sicargua oho pyhareve ha ka'aruete ykuápe."
+   ]
+  },
+  {
+   "id": "t1.what",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'épa ojapo karumbe?",
+   "verdict": "ok",
+   "back": "¿Qué hizo la tortuga?",
+   "why": "Pregunta normal.",
+   "evidence": [
+    "web: Mba'épa ohecha ra'e Pedro"
+   ]
+  },
+  {
+   "id": "t1.what.said",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ohenói iñirũnguérape.",
+   "verdict": "ok",
+   "back": "Llamó a sus compañeros.",
+   "why": "Repite bien la frase del cuento.",
+   "evidence": [
+    "web: Ha upépe ndaje Hesu ohenói iñirũnguérape",
+    "madlad: vokóike ohenói iñirûnguérape"
+   ]
+  },
+  {
+   "id": "t1.what.a",
+   "by": "a fifth reader, after the settling",
+   "gn": "Oke.",
+   "verdict": "ok",
+   "back": "Durmió / Duerme.",
+   "why": "Verbo correcto; buen distractor, porque es lo que hace la liebre del cuento conocido.",
+   "evidence": [
+    "web: ojeity oñeno yvyraguýpe ha opyta oke."
+   ]
+  },
+  {
+   "id": "t1.what.b",
+   "by": "a fifth reader, after the settling",
+   "gn": "Oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "Fue al arroyo.",
+   "why": "Movimiento a un lugar con -pe, correcto.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "t2.p1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Jaguarete ndaje oĩ itakuápe. «Cherasy», he'i.",
+   "verdict": "ok",
+   "back": "Dicen que el jaguar estaba en la cueva. «Estoy enfermo», dijo.",
+   "why": "«Cherasy» es la forma correcta y corriente; «ndaje» va bien después del sujeto.",
+   "evidence": [
+    "web: tuicha cherasy",
+    "web: Peteĩ ko'ẽme jaguarete omomarandu ka'ípe hasy katueteha",
+    "web: Jepiguaicha ndaje oiko"
+   ]
+  },
+  {
+   "id": "t2.p2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mymbakuéra oho ohecha chupe.",
+   "verdict": "ok",
+   "back": "Los animales fueron a verlo.",
+   "why": "Correcto y fácil. Para visitar a un enfermo la palabra tradicional es «oñandu»; «ohecha» también se dice.",
+   "evidence": [
+    "wiki: oho ohecha ichupe hi'angirũ coronel Arturo Bray",
+    "bible: Mávapa ohóta oñandu chupe?"
+   ]
+  },
+  {
+   "id": "t2.p3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Peteĩ ka'aru oho avei ka'i.",
+   "verdict": "ok",
+   "back": "Una tarde fue también el mono.",
+   "why": "«Peteĩ ka'aru» abre bien la escena.",
+   "evidence": [
+    "joj:blogs: Peteĩ ka'aru yryvu oguapy aturu hína takuru ári ojepe'e. ||| Una tarde un cuervo estaba sentado"
+   ]
+  },
+  {
+   "id": "t2.p4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'i ohecha pypore itakua renondépe.",
+   "verdict": "ok",
+   "back": "El mono vio huellas delante de la cueva.",
+   "why": "«renondépe» es la forma correcta detrás de un nombre.",
+   "evidence": [
+    "joj:blogs: ojuhu ityai pe y ha oĩ pypore upe ijerérehe. ||| encontró el agua turbia y había pisadas alrededor.",
+    "opus: osẽ opyta pe itakua renondépe"
+   ]
+  },
+  {
+   "id": "t2.p5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Opaite pypore oike itakuápe. Ndaipóri osẽva!",
+   "verdict": "ok",
+   "back": "Todas las huellas entraban en la cueva. ¡No había ninguna que saliera!",
+   "why": "Las huellas pueden ser sujeto de un verbo de movimiento, y Acosta cuenta lo mismo con otras palabras; «ndaipóri osẽva» también está atestiguado.",
+   "evidence": [
+    "opus: na'ápe ipypore ou, ápe voi okañỹ",
+    "web: ñane irũnguéra pypore oho kuévo guare añónte ha ou kuevogua ndaipóri",
+    "bible: Ndaipóri osẽva térã oikéva Jericópe."
+   ]
+  },
+  {
+   "id": "t2.p6",
+   "by": "a fifth reader, after the settling",
+   "gn": "«Eike, ka'i!», he'i jaguarete.",
+   "verdict": "ok",
+   "back": "«¡Entrá, mono!», dijo el jaguar.",
+   "why": "Imperativo correcto.",
+   "evidence": [
+    "madlad: ¿Rambhau, ndepiko? Eike."
+   ]
+  },
+  {
+   "id": "t2.ask",
+   "by": "a fifth reader, after the settling",
+   "gn": "Oikétapa ka'i?",
+   "verdict": "ok",
+   "back": "¿Va a entrar el mono?",
+   "why": "Futuro más -pa, en el orden normal.",
+   "evidence": [
+    "web: ¿Oikétapa hikuái ohechárõ jepe orekoha umi mba'e naiporãiva?"
+   ]
+  },
+  {
+   "id": "t2.ask.a",
+   "by": "a fifth reader, after the settling",
+   "gn": "Oikéta.",
+   "verdict": "ok",
+   "back": "Va a entrar.",
+   "why": "Futuro correcto.",
+   "evidence": [
+    "web: ¿Oikétapa hikuái ohechárõ jepe orekoha umi mba'e naiporãiva?"
+   ]
+  },
+  {
+   "id": "t2.ask.b",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ohóta hógape.",
+   "verdict": "ok",
+   "back": "Se va a ir a su casa.",
+   "why": "Futuro correcto con «hógape».",
+   "evidence": [
+    "gscr: Ourõ ohóta hógape"
+   ]
+  },
+  {
+   "id": "t2.p7",
+   "by": "a fifth reader, after the settling",
+   "gn": "«Nahániri!», he'i ka'i, ha oñani oho hógape.",
+   "verdict": "ok",
+   "back": "«¡No!», dijo el mono, y se fue corriendo a su casa.",
+   "why": "«oñani oho» más lugar es la manera normal de decir «se fue corriendo».",
+   "evidence": [
+    "joj:blogs: -Nahániri -he'i Tembiguái. ||| -No -dijo el Esclavo.",
+    "opus: Ha'e pya'e voi oguejy ha odipara oho hógape",
+    "gscr: Pedro oñani oho María rógape."
+   ]
+  },
+  {
+   "id": "t2.who",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mávapa oĩ itakuápe?",
+   "verdict": "ok",
+   "back": "¿Quién está en la cueva?",
+   "why": "Pregunta normal.",
+   "evidence": [
+    "web: Mávapa oĩ pe Jesús 'ovecha atymi' apytépe"
+   ]
+  },
+  {
+   "id": "t2.who.said",
+   "by": "a fifth reader, after the settling",
+   "gn": "Jaguarete oĩ itakuápe.",
+   "verdict": "ok",
+   "back": "El jaguar está en la cueva.",
+   "why": "Respuesta completa y natural.",
+   "evidence": [
+    "wiki: Teju jagua oiko peteĩ itakuápe"
+   ]
+  },
+  {
+   "id": "t2.where",
+   "by": "a fifth reader, after the settling",
+   "gn": "Moõpa oike umi pypore?",
+   "verdict": "ok",
+   "back": "¿Adónde entran esas huellas?",
+   "why": "Correcto; la huella como sujeto de movimiento está atestiguada.",
+   "evidence": [
+    "opus: na'ápe ipypore ou, ápe voi okañỹ",
+    "glot: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "t2.where.said",
+   "by": "a fifth reader, after the settling",
+   "gn": "Oike itakuápe.",
+   "verdict": "ok",
+   "back": "Entran en la cueva.",
+   "why": "Respuesta correcta.",
+   "evidence": [
+    "glot: Moñái oike itakuápe."
+   ]
+  },
+  {
+   "id": "t2.when",
+   "by": "a fifth reader, after the settling",
+   "gn": "Araka'épa oho ka'i?",
+   "verdict": "ok",
+   "back": "¿Cuándo fue el mono?",
+   "why": "«Araka'épa» con verbo sin marca de pasado se usa para hechos pasados.",
+   "evidence": [
+    "web: Araka'épa oñepyrũ oñekumpli upe pákto?",
+    "web: Araka'épa osẽ hikuái Babilonia Guasu poguýgui?"
+   ]
+  },
+  {
+   "id": "t2.when.said",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'i oho ka'aru.",
+   "verdict": "ok",
+   "back": "El mono fue a la tarde.",
+   "why": "«ka'aru» sin sufijo vale «a la tarde».",
+   "evidence": [
+    "web: Rosẽ roho ka'aru ha roguata 25 kilómetro",
+    "glot: Mba'epa rejapo ka'aru? Che ka'aru añembosarai vakapipopore."
+   ]
+  },
+  {
+   "id": "t2.what",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'épa ohecha ka'i?",
+   "verdict": "ok",
+   "back": "¿Qué vio el mono?",
+   "why": "Pregunta normal.",
+   "evidence": [
+    "web: Mba'épa ohecha ra'e Pedro"
+   ]
+  },
+  {
+   "id": "t2.what.said",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'i ohecha pypore.",
+   "verdict": "ok",
+   "back": "El mono vio huellas.",
+   "why": "Repite bien la frase del cuento.",
+   "evidence": [
+    "joj:blogs: ojuhu ityai pe y ha oĩ pypore upe ijerérehe. ||| encontró el agua turbia y había pisadas alrededor."
+   ]
+  },
+  {
+   "id": "a.nu",
+   "by": "a fifth reader, after the settling",
+   "gn": "ñúme",
+   "verdict": "ok",
+   "back": "en el campo",
+   "why": "Forma nasal correcta (-me).",
+   "evidence": [
+    "cv: Ñúme katu ynambu oĩva'ekue."
+   ]
+  },
+  {
+   "id": "a.ysyry",
+   "by": "a fifth reader, after the settling",
+   "gn": "ysyrýpe",
+   "verdict": "ok",
+   "back": "en el arroyo / al arroyo",
+   "why": "Forma correcta.",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "a.kaaguy",
+   "by": "a fifth reader, after the settling",
+   "gn": "ka'aguýpe",
+   "verdict": "ok",
+   "back": "en el monte",
+   "why": "Forma correcta.",
+   "evidence": [
+    "web: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape"
+   ]
+  },
+  {
+   "id": "a.itakua",
+   "by": "a fifth reader, after the settling",
+   "gn": "itakuápe",
+   "verdict": "ok",
+   "back": "en la cueva",
+   "why": "Forma correcta.",
+   "evidence": [
+    "wiki: Teju jagua oiko peteĩ itakuápe"
+   ]
+  },
+  {
+   "id": "a.oga",
+   "by": "a fifth reader, after the settling",
+   "gn": "ógape",
+   "verdict": "ok",
+   "back": "en la casa",
+   "why": "Forma correcta para «en la casa» sin dueño.",
+   "evidence": [
+    "opus: Opyta ógape chendivegua."
+   ]
+  },
+  {
+   "id": "a.pyhareve",
+   "by": "a fifth reader, after the settling",
+   "gn": "pyhareve",
+   "verdict": "ok",
+   "back": "a la mañana",
+   "why": "Correcto como respuesta a «Araka'épa?».",
+   "evidence": [
+    "opus: Gentekuéa Sicargua oho pyhareve ha ka'aruete ykuápe."
+   ]
+  },
+  {
+   "id": "a.kaaru",
+   "by": "a fifth reader, after the settling",
+   "gn": "ka'aru",
+   "verdict": "ok",
+   "back": "a la tarde",
+   "why": "Correcto como respuesta a «Araka'épa?».",
+   "evidence": [
+    "web: Rosẽ roho ka'aru ha roguata 25 kilómetro"
+   ]
+  },
+  {
+   "id": "a.pyhare",
+   "by": "a fifth reader, after the settling",
+   "gn": "pyhare",
+   "verdict": "ok",
+   "back": "de noche",
+   "why": "Correcto como respuesta a «Araka'épa?».",
+   "evidence": [
+    "web: Ikatu jalee pyhareve, pyhare térã oimeha óra.",
+    "web: Ñandu osẽ pyhare"
+   ]
+  },
+  {
+   "id": "s1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Karumbe, moõpa reime?",
+   "verdict": "ok",
+   "back": "Tortuga, ¿dónde estás?",
+   "why": "Llamar por el nombre y preguntar «moõpa reime» es natural.",
+   "evidence": [
+    "wiki: Mborayhu che mborayhúgui moõpa reime."
+   ]
+  },
+  {
+   "id": "s2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ko'ápe aime!",
+   "verdict": "ok",
+   "back": "¡Aquí estoy!",
+   "why": "Respuesta natural.",
+   "evidence": [
+    "web: ¡Péina ko'ápe aime, aretémako roha'ãrõ!"
+   ]
+  },
+  {
+   "id": "s3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ha ko'ág̃a, moõpa reime?",
+   "verdict": "ok",
+   "back": "Y ahora, ¿dónde estás?",
+   "why": "«Ha ko'ág̃a» encadena bien el turno.",
+   "evidence": [
+    "madlad: ¿Ha ko'ág̃a mba'e?",
+    "wiki: Mborayhu che mborayhúgui moõpa reime."
+   ]
+  },
+  {
+   "id": "s4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ko'ápe, ne renondépe!",
+   "verdict": "ok",
+   "back": "¡Aquí, delante de vos!",
+   "why": "«ne renondépe» es la forma nasal correcta (mucho más frecuente que «nde renondépe»).",
+   "evidence": [
+    "wiki: Ko'ápe añesũ ne renondépe"
+   ]
+  },
+  {
+   "id": "s5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Chekane'õma!",
+   "verdict": "ok",
+   "back": "¡Ya me cansé!",
+   "why": "«-ma» expresa bien «ya»; junto o separado («che kane'õ») se escribe de las dos maneras.",
+   "evidence": [
+    "tato: Che kane'õma ha ndaikatúi aguatave.",
+    "joj:hackaton: chekane'õ ha ndaikatuvéima aguata ||| estoy cansado y no puedo caminar más."
+   ]
+  },
+  {
+   "id": "s6",
+   "by": "a fifth reader, after the settling",
+   "gn": "Che raẽ ag̃uahẽ!",
+   "verdict": "ok",
+   "back": "¡Yo llegué primero!",
+   "why": "Mismo orden que en el cuento de Sanabria.",
+   "evidence": [
+    "web: Che raẽko aguahẽ ndeheguíkuri ko'ápe, he'i guasuvirápe.",
+    "glot: Che raẽ aĝuahẽta ha upéi peẽkuéra."
+   ]
+  },
+  {
+   "id": "m.when.pyhareve",
+   "by": "a fifth reader, after the settling",
+   "gn": "Peteĩ pyhareve ndaje…",
+   "verdict": "ok",
+   "back": "Una mañana, dicen…",
+   "why": "Comienzo de káso.",
+   "evidence": [
+    "glot: Peteĩ pyhareve ndaje osẽ oho tujami pira rekávo"
+   ]
+  },
+  {
+   "id": "m.when.kaaru",
+   "by": "a fifth reader, after the settling",
+   "gn": "Peteĩ ka'aru ndaje…",
+   "verdict": "ok",
+   "back": "Una tarde, dicen…",
+   "why": "Mismo molde que «Peteĩ ára ndaje» y «peteĩ ko'ẽme ndaje».",
+   "evidence": [
+    "web: Peteĩ ára ndaje vichokuéra oñomboaty hikuái ka'aguýpe.",
+    "cv: ha peteĩ ko'ẽme ndaje kirirĩhapete osẽkuri oho."
+   ]
+  },
+  {
+   "id": "m.when.pyhare",
+   "by": "a fifth reader, after the settling",
+   "gn": "Peteĩ pyhare ndaje…",
+   "verdict": "ok",
+   "back": "Una noche, dicen…",
+   "why": "Mismo molde; «ndaje» con «peteĩ pyhare» está atestiguado, en otro orden.",
+   "evidence": [
+    "cv: Péicha ndaje peteĩ pyhare ohókuri Peru peteĩ jerokyhápe."
+   ]
+  },
+  {
+   "id": "m.go.mborevii.ysyry",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mborevi'i oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "Tapircito fue al arroyo.",
+   "why": "«Mborevi'i» es un diminutivo regular usado como nombre propio; la frase es correcta.",
+   "evidence": [
+    "madlad: Mborevi = Tapir",
+    "wiki: Jaguarete'i",
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.kaaguy",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mborevi'i oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "Tapircito fue al monte.",
+   "why": "«Mborevi'i» es un diminutivo regular usado como nombre propio; la frase es correcta.",
+   "evidence": [
+    "madlad: Mborevi = Tapir",
+    "wiki: Jaguarete'i",
+    "web: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape"
+   ]
+  },
+  {
+   "id": "m.go.mborevii.nu",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mborevi'i oho ñúme.",
+   "verdict": "ok",
+   "back": "Tapircito fue al campo.",
+   "why": "«Mborevi'i» es un diminutivo regular usado como nombre propio; la frase es correcta.",
+   "evidence": [
+    "madlad: Mborevi = Tapir",
+    "wiki: Jaguarete'i",
+    "gscr: pohãnohára he'i ichupe ñúme ohóramo añoite oñeñanduporã"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.ysyry",
+   "by": "a fifth reader, after the settling",
+   "gn": "karumbe oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "la tortuga fue al arroyo.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.kaaguy",
+   "by": "a fifth reader, after the settling",
+   "gn": "karumbe oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "la tortuga fue al monte.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "web: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape"
+   ]
+  },
+  {
+   "id": "m.go.karumbe.nu",
+   "by": "a fifth reader, after the settling",
+   "gn": "karumbe oho ñúme.",
+   "verdict": "ok",
+   "back": "la tortuga fue al campo.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "gscr: pohãnohára he'i ichupe ñúme ohóramo añoite oñeñanduporã"
+   ]
+  },
+  {
+   "id": "m.go.kai.ysyry",
+   "by": "a fifth reader, after the settling",
+   "gn": "ka'i oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "el mono fue al arroyo.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.kai.kaaguy",
+   "by": "a fifth reader, after the settling",
+   "gn": "ka'i oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "el mono fue al monte.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "web: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape"
+   ]
+  },
+  {
+   "id": "m.go.kai.nu",
+   "by": "a fifth reader, after the settling",
+   "gn": "ka'i oho ñúme.",
+   "verdict": "ok",
+   "back": "el mono fue al campo.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "gscr: pohãnohára he'i ichupe ñúme ohóramo añoite oñeñanduporã"
+   ]
+  },
+  {
+   "id": "m.go.nandu.ysyry",
+   "by": "a fifth reader, after the settling",
+   "gn": "ñandu guasu oho ysyrýpe.",
+   "verdict": "ok",
+   "back": "el ñandú fue al arroyo.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "web: osê oho ysyrýpe ogueru haĝua y"
+   ]
+  },
+  {
+   "id": "m.go.nandu.kaaguy",
+   "by": "a fifth reader, after the settling",
+   "gn": "ñandu guasu oho ka'aguýpe.",
+   "verdict": "ok",
+   "back": "el ñandú fue al monte.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "web: peteĩ ko'ẽme oho ka'aguýpe ohekávo yvyra. Upépe ojuhu guaikuru kuérape"
+   ]
+  },
+  {
+   "id": "m.go.nandu.nu",
+   "by": "a fifth reader, after the settling",
+   "gn": "ñandu guasu oho ñúme.",
+   "verdict": "ok",
+   "back": "el ñandú fue al campo.",
+   "why": "Correcto; la minúscula continúa la línea del «cuándo».",
+   "evidence": [
+    "gscr: pohãnohára he'i ichupe ñúme ohóramo añoite oñeñanduporã"
+   ]
+  },
+  {
+   "id": "m.find.mbyja",
+   "by": "a fifth reader, after the settling",
+   "gn": "Upépe ojuhu peteĩ mbyja.",
+   "verdict": "ok",
+   "back": "Allí encontró una estrella.",
+   "why": "Frase natural, dentro de la fantasía del cuento.",
+   "evidence": [
+    "web: Upépe ojuhu peteĩ ygára guasu osẽmbotáva Tarsíspe",
+    "bible: ahecha peteĩ mbyja ho'ava'ekue yvatégui yvýpe"
+   ]
+  },
+  {
+   "id": "m.find.yvoty",
+   "by": "a fifth reader, after the settling",
+   "gn": "Upépe ojuhu peteĩ yvoty.",
+   "verdict": "ok",
+   "back": "Allí encontró una flor.",
+   "why": "Frase natural.",
+   "evidence": [
+    "web: Upépe ojuhu peteĩ ygára guasu osẽmbotáva Tarsíspe",
+    "wiki: Peteĩ yvoty"
+   ]
+  },
+  {
+   "id": "m.find.pelota",
+   "by": "a fifth reader, after the settling",
+   "gn": "Upépe ojuhu peteĩ vakapipopo.",
+   "verdict": "ok",
+   "back": "Allí encontró una pelota.",
+   "why": "Correcto: «vakapipopo» también es el objeto, aunque en los textos casi siempre es el fútbol; en casa se oye además «pelóta».",
+   "evidence": [
+    "opus: Karia'ykuéra ojogua vakapipopo oha'â haguâ fúbol.",
+    "joj:hackaton: mba'éihagua vakapipopo ha'e morotĩva ||| qué pelota es blanca."
+   ]
+  },
+  {
+   "id": "m.find.aranduka",
+   "by": "a fifth reader, after the settling",
+   "gn": "Upépe ojuhu peteĩ aranduka.",
+   "verdict": "ok",
+   "back": "Allí encontró un libro.",
+   "why": "Frase natural.",
+   "evidence": [
+    "web: Upépe ojuhu peteĩ ygára guasu osẽmbotáva Tarsíspe",
+    "tato: Ha'e ogueraha peteĩ aranduka ijyva guýre."
+   ]
+  },
+  {
+   "id": "m.end",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ovy'aiterei ha ogueraha hógape.",
+   "verdict": "ok",
+   "back": "Se alegró muchísimo y lo llevó a su casa.",
+   "why": "Dos verbos unidos con «ha», natural; sirve para los cuatro hallazgos porque el objeto no se nombra.",
+   "evidence": [
+    "joj:abc: Itúva ovy'aiterei ha ome'ë hi'aguyje",
+    "wiki: oikytĩ pe yvyra ha ogueraha hógape"
+   ]
+  },
+  {
+   "id": "m.fin",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ha upépe opa ko mombe'u.",
+   "verdict": "ok",
+   "back": "Y ahí termina este cuento.",
+   "why": "Cierre de cuento atestiguado casi igual.",
+   "evidence": [
+    "web: Ha upépe opa ko mombe'u'i… Y allí terminó este cuentito…",
+    "cv: Ha upépe opa ko mombe'u'i"
+   ]
+  },
+  {
+   "id": "m.q.when",
+   "by": "a fifth reader, after the settling",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "Pregunta normal.",
+   "evidence": [
+    "web: araka'épa? trj ¿cuándo? (Palabra Interrogativa)"
+   ]
+  },
+  {
+   "id": "m.q.who",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mávapa?",
+   "verdict": "ok",
+   "back": "¿Quién?",
+   "why": "Pregunta normal; en los cuentos los animales se tratan como personas.",
+   "evidence": [
+    "tato: Mávapa?"
+   ]
+  },
+  {
+   "id": "m.q.where",
+   "by": "a fifth reader, after the settling",
+   "gn": "Moõpa oho?",
+   "verdict": "ok",
+   "back": "¿Adónde fue?",
+   "why": "«Moõpa oho» es normal para «adónde fue».",
+   "evidence": [
+    "joj:abc: oikuaávo moõpa oho pe itaju incautado",
+    "web: moõpa oho hikuái?"
+   ]
+  },
+  {
+   "id": "m.q.what",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'épa ojuhu?",
+   "verdict": "ok",
+   "back": "¿Qué encontró?",
+   "why": "Pregunta normal.",
+   "evidence": [
+    "tato: Mba'épa ojuhu kuri hikuái?"
+   ]
+  },
+  {
+   "id": "m.tell",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ko'ág̃a nde emombe'u!",
+   "verdict": "ok",
+   "back": "¡Ahora contá vos!",
+   "why": "«nde» delante del imperativo da el énfasis de «ahora te toca a vos».",
+   "evidence": [
+    "gscr: Nde raẽ eñe'ẽ ha upéi che akontestáta"
+   ]
+  },
+  {
+   "id": "g.tale",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mombe'u",
+   "verdict": "ok",
+   "back": "Cuento",
+   "why": "«Mombe'u» como nombre está atestiguado; en literatura se ven más «mombe'urã» y «mombe'ugua'u».",
+   "evidence": [
+    "cv: Omombe'u peteĩ mombe'u peteĩ kuñapaje rehegua",
+    "tato: Amoñe'ẽ akue ko mombe'u peteĩ arandukáre."
+   ]
+  },
+  {
+   "id": "g.wh",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mávapa, moõpa, araka'épa?",
+   "verdict": "ok",
+   "back": "¿Quién, dónde, cuándo?",
+   "why": "Tres palabras de pregunta bien escritas.",
+   "evidence": [
+    "anlp24: moõpa reiko / araka'épa reju / mba'éichapa reñeñandu"
+   ]
+  },
+  {
+   "id": "g.make",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ejapo peteĩ mombe'u",
+   "verdict": "ok",
+   "back": "Hacé un cuento",
+   "why": "«Ejapo peteĩ…» es correcto, y «japo» con «mombe'u» está atestiguado.",
+   "evidence": [
+    "hplt: upepe ojejapo peteĩ mombe'u osẽva'ekue ary 1845-pe",
+    "wiki: ojapo umi mombe'u herakuãitéva hérava Ilíada ha Odisea"
+   ]
+  },
+  {
+   "id": "ui.predict",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'épa oikóta?",
+   "verdict": "ok",
+   "back": "¿Qué va a pasar?",
+   "why": "Fórmula muy frecuente.",
+   "evidence": [
+    "joj:anlp: Aikuaa mba'épa oikóta ha'e ojaporamoguare upéva. ||| Sabía lo que iba a pasar"
+   ]
+  },
+  {
+   "id": "ui.see",
+   "by": "a fifth reader, after the settling",
+   "gn": "Jahecháta!",
+   "verdict": "ok",
+   "back": "¡Vamos a ver!",
+   "why": "Fórmula corriente; aparece igual en un cuento de animales.",
+   "evidence": [
+    "web: —¡Jahecháta! —osapukái jaguarete"
+   ]
+  }
+ ],
+ "left": [
+  "t1.p4: is «Heta karumbe okañy tape ykére» heard at once as hiding by the road, and is «iñirũnguéra» clear for the other tortoises? The telling I found calls them «ihénte», her own people, and puts them inside the grass («kapi'ípe»).",
+  "t1.p4: «tape ykére», with the taught word, or «tape yképe», which is written more often (167 lines to 48)?",
+  "t1.p1, t1.where, t1.where.said, t1.when, t1.when.said: «ojotopa» for two who meet by chance, or «ojojuhu», as the tale of the deer and the flea has it?",
+  "t1.ask, t1.p7, t1.who, t1.who.said, s6: «raẽ» or «raẽve» for first in a race: which would a child shout?",
+  "t2.p5, t2.where, t2.where.said: may footprints «enter» and «come out» (oike, osẽ), or only «go» and «come» (oho, ou), as in the printed tale?",
+  "n3.title: «Che amombe'u» (I tell it), or would a class rather say «Che mombe'urã» for «mi cuento»?",
+  "g.tale, g.make, m.fin: «mombe'u», or the school's «mombe'urã», for a tale that is read?",
+  "t1.p6, s2, s4: «ko'ápe», which the app teaches, or the shorter «ápe» that people shout more?",
+  "t2.p1, s5: «Cherasy» and «Chekane'õma» as one word, as the app writes «Chepytyvõ», or as two, if the class's books do so?",
+  "a.kaaru, t2.p3, t2.when.said, m.when.kaaru: bare «ka'aru», or «ka'arúpe» or «ka'arukue», for «a la tarde»?",
+  "m.find.pelota: which word does a class use for a child's ball, «vakapipopo», «manga» or the loan «pelota»?",
+  "The tale of the race lets the trick win and says nothing of it: the grown-ups' screen says under the unit «En la carrera, la tortuga gana con una trampa: conversen si les parece justo.»",
+  "No question asks why the monkey does not go in, which is the point of that tale (the fifth reader): «Mba'érepa ndoikéi ka'i?», «Okyhyje jaguaretégui.» A fifth question would need a card for «Mba'érepa?» and pictures of its own."
+ ],
+ "final": {
+  "unit": {
+   "gn": "Mombe'u",
+   "es": "Cuentos y fábulas: quién, dónde, cuándo y qué pasó"
+  },
+  "nights": [
+   {
+    "gn": "Ñandu guasu ha karumbe",
+    "es": "El ñandú y la tortuga",
+    "words": [
+     {
+      "gn": "ñandu guasu",
+      "es": "ñandú",
+      "syl": [
+       "ña",
+       "ndu",
+       "gua",
+       "su"
+      ]
+     },
+     {
+      "gn": "karumbe",
+      "es": "tortuga",
+      "syl": [
+       "ka",
+       "ru",
+       "mbe"
+      ]
+     },
+     {
+      "gn": "ñu",
+      "es": "campo",
+      "syl": [
+       "ñu"
+      ]
+     },
+     {
+      "gn": "oñani",
+      "es": "corre",
+      "syl": [
+       "o",
+       "ña",
+       "ni"
+      ]
+     },
+     {
+      "gn": "og̃uahẽ",
+      "es": "llega",
+      "syl": [
+       "o",
+       "g̃ua",
+       "hẽ"
+      ]
+     }
+    ],
+    "tale": {
+     "id": "karrera",
+     "credit": "Un cuento popular del Paraguay, que recogió Domingo Aguilera Jiménez. Acá, con palabras nuestras.",
+     "pages": [
+      {
+       "gn": "Peteĩ pyhareve ndaje ñandu guasu ha karumbe ojotopa ñúme.",
+       "es": "Dicen que una mañana el ñandú y la tortuga se encontraron en el campo."
+      },
+      {
+       "gn": "«Che añani pya'e! Nde reguata mbegue», he'i ñandu guasu.",
+       "es": "«¡Yo corro rápido! Vos caminás despacio», dice el ñandú."
+      },
+      {
+       "gn": "«Jaha ñañani!», he'i karumbe.",
+       "es": "«¡Vamos a correr!», dice la tortuga."
+      },
+      {
+       "gn": "Karumbe ohenói iñirũnguérape. Heta karumbe okañy tape ykére.",
+       "es": "La tortuga llama a sus amigas. Muchas tortugas se esconden al lado del camino."
+      },
+      {
+       "gn": "Ñandu guasu oñani ha oporandu: «Moõpa reime, karumbe?»",
+       "es": "El ñandú corre y pregunta: «¿Dónde estás, tortuga?»"
+      },
+      {
+       "gn": "«Ko'ápe aime!», he'i peteĩ karumbe henondépe.",
+       "es": "«¡Acá estoy!», dice una tortuga delante de él."
+      },
+      {
+       "gn": "Karumbe raẽ og̃uahẽ!",
+       "es": "¡La tortuga llegó primero!"
+      }
+     ],
+     "alike": [
+      [
+       1,
+       3
+      ],
+      [
+       5,
+       6
+      ]
+     ],
+     "guess": {
+      "after": 3,
+      "gn": "Máva raẽpa og̃uahẽta?",
+      "es": "¿Quién va a llegar primero?",
+      "see": {
+       "gn": "Jahecháta!",
+       "es": "¡Ya vamos a ver!"
+      },
+      "options": [
+       {
+        "gn": "ñandu guasu",
+        "es": "el ñandú"
+       },
+       {
+        "gn": "karumbe",
+        "es": "la tortuga",
+        "was": true
+       }
+      ]
+     },
+     "asks": [
+      {
+       "wh": "who",
+       "page": 7,
+       "gn": "Máva raẽpa og̃uahẽ?",
+       "es": "¿Quién llegó primero?",
+       "said": {
+        "gn": "Karumbe raẽ og̃uahẽ.",
+        "es": "La tortuga llegó primero."
+       },
+       "right": {
+        "gn": "karumbe",
+        "es": "la tortuga"
+       },
+       "foils": [
+        {
+         "gn": "ñandu guasu",
+         "es": "el ñandú"
+        },
+        {
+         "gn": "ka'i",
+         "es": "el mono"
+        }
+       ]
+      },
+      {
+       "wh": "where",
+       "page": 1,
+       "gn": "Moõpa ojotopa hikuái?",
+       "es": "¿Dónde se encontraron?",
+       "said": {
+        "gn": "Ojotopa hikuái ñúme.",
+        "es": "Se encontraron en el campo."
+       },
+       "right": {
+        "gn": "ñúme",
+        "es": "en el campo"
+       },
+       "foils": [
+        {
+         "gn": "ysyrýpe",
+         "es": "en el arroyo"
+        },
+        {
+         "gn": "ka'aguýpe",
+         "es": "en el monte"
+        }
+       ]
+      },
+      {
+       "wh": "when",
+       "page": 1,
+       "gn": "Araka'épa ojotopa hikuái?",
+       "es": "¿Cuándo se encontraron?",
+       "said": {
+        "gn": "Ojotopa hikuái pyhareve.",
+        "es": "Se encontraron a la mañana."
+       },
+       "right": {
+        "gn": "pyhareve",
+        "es": "a la mañana"
+       },
+       "foils": [
+        {
+         "gn": "ka'aru",
+         "es": "a la tarde"
+        },
+        {
+         "gn": "pyhare",
+         "es": "a la noche"
+        }
+       ]
+      },
+      {
+       "wh": "what",
+       "page": 4,
+       "gn": "Mba'épa ojapo karumbe?",
+       "es": "¿Qué hace la tortuga?",
+       "said": {
+        "gn": "Ohenói iñirũnguérape.",
+        "es": "Llama a sus amigas."
+       },
+       "right": {
+        "gn": "Ohenói iñirũnguérape.",
+        "es": "Llama a sus amigas."
+       },
+       "foils": [
+        {
+         "gn": "Oke.",
+         "es": "Duerme."
+        },
+        {
+         "gn": "Oho ysyrýpe.",
+         "es": "Va al arroyo."
+        }
+       ]
+      }
+     ]
+    },
+    "games": {
+     "all": [
+      "meet",
+      "tale",
+      "order"
+     ]
+    }
+   },
+   {
+    "gn": "Ka'i ha jaguarete",
+    "es": "El mono y el yaguareté",
+    "words": [
+     {
+      "gn": "pypore",
+      "es": "huella",
+      "syl": [
+       "py",
+       "po",
+       "re"
+      ]
+     },
+     {
+      "gn": "itakua",
+      "es": "cueva",
+      "syl": [
+       "i",
+       "ta",
+       "kua"
+      ]
+     },
+     {
+      "gn": "Mávapa?",
+      "es": "¿Quién?",
+      "syl": [
+       "Má",
+       "va",
+       "pa"
+      ]
+     },
+     {
+      "gn": "Moõpa?",
+      "es": "¿Dónde?",
+      "syl": [
+       "Mo",
+       "õ",
+       "pa"
+      ]
+     },
+     {
+      "gn": "Araka'épa?",
+      "es": "¿Cuándo?",
+      "syl": [
+       "A",
+       "ra",
+       "ka",
+       "'é",
+       "pa"
+      ]
+     },
+     {
+      "gn": "Mba'épa?",
+      "es": "¿Qué?",
+      "syl": [
+       "Mba",
+       "'é",
+       "pa"
+      ]
+     }
+    ],
+    "tale": {
+     "id": "itakua",
+     "credit": "Un cuento popular del Paraguay, de los que recogieron Feliciano Acosta y Domingo Aguilera en «Ka'i rembihasakue». Acá, con palabras nuestras.",
+     "pages": [
+      {
+       "gn": "Jaguarete ndaje oĩ itakuápe. «Cherasy», he'i.",
+       "es": "Dicen que el yaguareté está en la cueva. «Estoy enfermo», dice."
+      },
+      {
+       "gn": "Mymbakuéra oho ohecha chupe.",
+       "es": "Los animales van a verlo."
+      },
+      {
+       "gn": "Peteĩ ka'aru oho avei ka'i.",
+       "es": "Una tarde, también va el mono."
+      },
+      {
+       "gn": "Ka'i ohecha pypore itakua renondépe.",
+       "es": "El mono ve huellas delante de la cueva."
+      },
+      {
+       "gn": "Opaite pypore oike itakuápe. Ndaipóri osẽva!",
+       "es": "Todas las huellas entran en la cueva. ¡Ninguna sale!"
+      },
+      {
+       "gn": "«Eike, ka'i!», he'i jaguarete.",
+       "es": "«¡Entrá, mono!», dice el yaguareté."
+      },
+      {
+       "gn": "«Nahániri!», he'i ka'i, ha oñani oho hógape.",
+       "es": "«¡No!», dice el mono, y se va corriendo a su casa."
+      }
+     ],
+     "alike": [
+      [
+       3,
+       4,
+       6
+      ]
+     ],
+     "guess": {
+      "after": 6,
+      "gn": "Oikétapa ka'i?",
+      "es": "¿Va a entrar el mono?",
+      "see": {
+       "gn": "Jahecháta!",
+       "es": "¡Ya vamos a ver!"
+      },
+      "options": [
+       {
+        "gn": "Oikéta.",
+        "es": "Va a entrar."
+       },
+       {
+        "gn": "Ohóta hógape.",
+        "es": "Se va a ir a su casa.",
+        "was": true
+       }
+      ]
+     },
+     "asks": [
+      {
+       "wh": "who",
+       "page": 1,
+       "gn": "Mávapa oĩ itakuápe?",
+       "es": "¿Quién está en la cueva?",
+       "said": {
+        "gn": "Jaguarete oĩ itakuápe.",
+        "es": "El yaguareté está en la cueva."
+       },
+       "right": {
+        "gn": "jaguarete",
+        "es": "el yaguareté"
+       },
+       "foils": [
+        {
+         "gn": "ka'i",
+         "es": "el mono"
+        },
+        {
+         "gn": "guasu",
+         "es": "el venado"
+        }
+       ]
+      },
+      {
+       "wh": "where",
+       "page": 5,
+       "gn": "Moõpa oike umi pypore?",
+       "es": "¿Adónde entran esas huellas?",
+       "said": {
+        "gn": "Oike itakuápe.",
+        "es": "Entran en la cueva."
+       },
+       "right": {
+        "gn": "itakuápe",
+        "es": "en la cueva"
+       },
+       "foils": [
+        {
+         "gn": "ógape",
+         "es": "en la casa"
+        },
+        {
+         "gn": "ka'aguýpe",
+         "es": "en el monte"
+        }
+       ]
+      },
+      {
+       "wh": "when",
+       "page": 3,
+       "gn": "Araka'épa oho ka'i?",
+       "es": "¿Cuándo va el mono?",
+       "said": {
+        "gn": "Ka'i oho ka'aru.",
+        "es": "El mono va a la tarde."
+       },
+       "right": {
+        "gn": "ka'aru",
+        "es": "a la tarde"
+       },
+       "foils": [
+        {
+         "gn": "pyhareve",
+         "es": "a la mañana"
+        },
+        {
+         "gn": "pyhare",
+         "es": "a la noche"
+        }
+       ]
+      },
+      {
+       "wh": "what",
+       "page": 4,
+       "gn": "Mba'épa ohecha ka'i?",
+       "es": "¿Qué ve el mono?",
+       "said": {
+        "gn": "Ka'i ohecha pypore.",
+        "es": "El mono ve huellas."
+       },
+       "right": {
+        "gn": "pypore",
+        "es": "huellas"
+       },
+       "foils": [
+        {
+         "gn": "aranduka",
+         "es": "un libro"
+        },
+        {
+         "gn": "vakapipopo",
+         "es": "una pelota"
+        }
+       ]
+      }
+     ]
+    },
+    "games": {
+     "all": [
+      "meet",
+      "tale",
+      "wh"
+     ]
+    }
+   },
+   {
+    "gn": "Che amombe'u",
+    "es": "Lo cuento yo",
+    "words": [
+     {
+      "gn": "ysyry",
+      "es": "arroyo",
+      "syl": [
+       "y",
+       "sy",
+       "ry"
+      ]
+     },
+     {
+      "gn": "ka'aguy",
+      "es": "monte",
+      "syl": [
+       "ka",
+       "'a",
+       "guy"
+      ]
+     },
+     {
+      "gn": "yvoty",
+      "es": "flor",
+      "syl": [
+       "y",
+       "vo",
+       "ty"
+      ]
+     },
+     {
+      "gn": "ojuhu",
+      "es": "encuentra",
+      "syl": [
+       "o",
+       "ju",
+       "hu"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "gn": "Karumbe, moõpa reime?",
+      "es": "Tortuga, ¿dónde estás?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Ko'ápe aime!",
+      "es": "¡Acá estoy!"
+     },
+     {
+      "gn": "Ha ko'ág̃a, moõpa reime?",
+      "es": "¿Y ahora dónde estás?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Ko'ápe, ne renondépe!",
+      "es": "¡Acá, delante de vos!"
+     },
+     {
+      "gn": "Chekane'õma!",
+      "es": "¡Ya estoy cansado!",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Che raẽ ag̃uahẽ!",
+      "es": "¡Yo llegué primero!"
+     }
+    ],
+    "make": {
+     "ask": {
+      "when": {
+       "gn": "Araka'épa?",
+       "es": "¿Cuándo?"
+      },
+      "who": {
+       "gn": "Mávapa?",
+       "es": "¿Quién?"
+      },
+      "where": {
+       "gn": "Moõpa oho?",
+       "es": "¿Adónde va?"
+      },
+      "what": {
+       "gn": "Mba'épa ojuhu?",
+       "es": "¿Qué encuentra?"
+      }
+     },
+     "when": [
+      {
+       "id": "pyhareve",
+       "gn": "pyhareve",
+       "es": "a la mañana",
+       "line": {
+        "gn": "Peteĩ pyhareve ndaje…",
+        "es": "Una mañana, dicen que…"
+       }
+      },
+      {
+       "id": "kaaru",
+       "gn": "ka'aru",
+       "es": "a la tarde",
+       "line": {
+        "gn": "Peteĩ ka'aru ndaje…",
+        "es": "Una tarde, dicen que…"
+       }
+      },
+      {
+       "id": "pyhare",
+       "gn": "pyhare",
+       "es": "a la noche",
+       "line": {
+        "gn": "Peteĩ pyhare ndaje…",
+        "es": "Una noche, dicen que…"
+       }
+      }
+     ],
+     "who": [
+      {
+       "id": "mborevii",
+       "gn": "Mborevi'i",
+       "es": "Mborevi'i"
+      },
+      {
+       "id": "karumbe",
+       "gn": "karumbe",
+       "es": "la tortuga"
+      },
+      {
+       "id": "kai",
+       "gn": "ka'i",
+       "es": "el mono"
+      },
+      {
+       "id": "nandu",
+       "gn": "ñandu guasu",
+       "es": "el ñandú"
+      }
+     ],
+     "where": [
+      {
+       "id": "ysyry",
+       "gn": "ysyry",
+       "es": "el arroyo"
+      },
+      {
+       "id": "kaaguy",
+       "gn": "ka'aguy",
+       "es": "el monte"
+      },
+      {
+       "id": "nu",
+       "gn": "ñu",
+       "es": "el campo"
+      }
+     ],
+     "what": [
+      {
+       "id": "mbyja",
+       "gn": "mbyja",
+       "es": "una estrella",
+       "line": {
+        "gn": "Upépe ojuhu peteĩ mbyja.",
+        "es": "Ahí encuentra una estrella."
+       }
+      },
+      {
+       "id": "yvoty",
+       "gn": "yvoty",
+       "es": "una flor",
+       "line": {
+        "gn": "Upépe ojuhu peteĩ yvoty.",
+        "es": "Ahí encuentra una flor."
+       }
+      },
+      {
+       "id": "pelota",
+       "gn": "vakapipopo",
+       "es": "una pelota",
+       "line": {
+        "gn": "Upépe ojuhu peteĩ vakapipopo.",
+        "es": "Ahí encuentra una pelota."
+       }
+      },
+      {
+       "id": "aranduka",
+       "gn": "aranduka",
+       "es": "un libro",
+       "line": {
+        "gn": "Upépe ojuhu peteĩ aranduka.",
+        "es": "Ahí encuentra un libro."
+       }
+      }
+     ],
+     "go": {
+      "mborevii.ysyry": {
+       "gn": "Mborevi'i oho ysyrýpe.",
+       "es": "Mborevi'i va al arroyo."
+      },
+      "mborevii.kaaguy": {
+       "gn": "Mborevi'i oho ka'aguýpe.",
+       "es": "Mborevi'i va al monte."
+      },
+      "mborevii.nu": {
+       "gn": "Mborevi'i oho ñúme.",
+       "es": "Mborevi'i va al campo."
+      },
+      "karumbe.ysyry": {
+       "gn": "karumbe oho ysyrýpe.",
+       "es": "la tortuga va al arroyo."
+      },
+      "karumbe.kaaguy": {
+       "gn": "karumbe oho ka'aguýpe.",
+       "es": "la tortuga va al monte."
+      },
+      "karumbe.nu": {
+       "gn": "karumbe oho ñúme.",
+       "es": "la tortuga va al campo."
+      },
+      "kai.ysyry": {
+       "gn": "ka'i oho ysyrýpe.",
+       "es": "el mono va al arroyo."
+      },
+      "kai.kaaguy": {
+       "gn": "ka'i oho ka'aguýpe.",
+       "es": "el mono va al monte."
+      },
+      "kai.nu": {
+       "gn": "ka'i oho ñúme.",
+       "es": "el mono va al campo."
+      },
+      "nandu.ysyry": {
+       "gn": "ñandu guasu oho ysyrýpe.",
+       "es": "el ñandú va al arroyo."
+      },
+      "nandu.kaaguy": {
+       "gn": "ñandu guasu oho ka'aguýpe.",
+       "es": "el ñandú va al monte."
+      },
+      "nandu.nu": {
+       "gn": "ñandu guasu oho ñúme.",
+       "es": "el ñandú va al campo."
+      }
+     },
+     "end": {
+      "gn": "Ovy'aiterei ha ogueraha hógape.",
+      "es": "Se alegra mucho y lleva a su casa lo que encontró."
+     },
+     "fin": {
+      "gn": "Ha upépe opa ko mombe'u.",
+      "es": "Y ahí termina este cuento."
+     },
+     "tell": {
+      "gn": "Ko'ág̃a nde emombe'u!",
+      "es": "¡Ahora contalo vos!"
+     }
+    },
+    "games": {
+     "all": [
+      "meet",
+      "say",
+      "make"
+     ]
+    }
+   }
+  ],
+  "games": {
+   "tale": {
+    "gn": "Mombe'u",
+    "es": "Cuento"
+   },
+   "wh": {
+    "gn": "Mávapa, moõpa, araka'épa?",
+    "es": "¿Quién, dónde, cuándo?"
+   },
+   "make": {
+    "gn": "Ejapo peteĩ mombe'u",
+    "es": "Hacé un cuento"
+   }
+  }
+ },
+ "voice": [],
+ "copied": [],
+ "still_held": []
+}

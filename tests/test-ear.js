@@ -673,7 +673,9 @@ if (!quietLetters) problems.push('no letter game by ear with the voice off: the 
 let crossed = 0;
 {
   const E = { preventDefault() {} };
-  const v1 = JSON.parse(fs.readFileSync('tests/games-v1.json', 'utf8'));
+  /* the games each night had before, under the name it has now */
+  const v1 = {};
+  Object.entries(JSON.parse(fs.readFileSync('tests/games-v1.json', 'utf8'))).forEach(([name, games]) => { const s = C.keptStep(name, 'night'); if (s) v1[C.keptName(s)] = games; });
   const has = (k) => !!window.__tpVoiced[k];
   const W = (gn) => 'w:' + C.fold(gn);
   const SIN = /^Sin voz todavía\. Mostrar la palabra escrita: /;
@@ -937,7 +939,7 @@ let rhymes = 0, texts6 = 0;
           c.componentDidMount();
           checkMix(c, app, sc, track);
           const qs = c.qList;
-          if (!qs.some((q) => q.kind === 'rhyme') || qs.filter((q) => q.kind === 'line').length !== 2) bad(sc, track, where, 'asks ' + qs.map((q) => q.kind || 'word').join(', ') + ': not a rhyme and two lines');
+          if (!qs.some((q) => q.kind === 'rhyme') || qs.filter((q) => q.kind === 'line').length !== 1) bad(sc, track, where, 'asks ' + qs.map((q) => q.kind || 'word').join(', ') + ': not a rhyme and a line');
           for (let r = 0; r < qs.length && !v.finished; r++) {
             texts6++;
             const q = qs[r];

@@ -67,7 +67,7 @@
 // inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
 // tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again
 // once it is over. Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a
-// line, a line covered, something past its card, a word broken, and on the two units' screens text under 12 px or a
+// line, a line covered, something past its card, a word broken, and on the three units' screens text under 12 px or a
 // line on more rows than it may take (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the
 // path's header on Mborevi'i, a star or a control, a word card's word not drawn, past its card, under 12 px, faint, low
 // in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not

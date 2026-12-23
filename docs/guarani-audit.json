@@ -1148,6 +1148,11 @@
    "fix_gn": "Tereguahẽ porãite",
    "fix_es": "¡Bienvenida! ¡Bienvenido!",
    "status": "confirmed",
+   "superseded": {
+    "date": "2026-12-23",
+    "gn": "Tereg̃uahẽ porãite",
+    "why": "This finding was wrong, and the app writes the g̃ again. The Academy's rule is that two nasal letters do not meet in one syllable («Ñe'ẽpehẽme ndoikéi oñondive mokõi taipu tĩguáva»), not that a word has one: Te·re·g̃ua·hẽ has them in two syllables. The State language office writes the verb with g̃ in 117 lines and without it in 2. docs/greetings-check.json («rule») has the sentences."
+   },
    "votes": "3/3",
    "claims": [
     {

@@ -3,7 +3,8 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
 // TP_SAMPLE='{"id":"g2u06n2","game":"twister","track":"L1","voice":false}' shows that step instead of the board's own
 // sample: it is window.__tpSample before the board's logic runs (each board shows tpCourse.sampleOf() first). A step
 // the app does not have, or a game its night does not play on that track, fails the run, and so does a step another
-// board shows (the game's screen; Check for a big star; Meet or Tonight for a night with no game asked).
+// board shows (the game's screen, Pick's for the words from before, «recall»; Check for a big star; Meet or Tonight for
+// a night with no game asked).
 global.document = { addEventListener(){} }; global.navigator = {};
 global.window = global;
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -20,7 +21,8 @@ if (process.env.TP_SAMPLE) {
   else {
     /* nor is a step another board shows checked here (a board shows its own mode in place of another's) */
     const board = file.split('/').pop().replace(/\.dc\.html$/, '');
-    const shows = view.step.kind === 'check' ? ['Check'] : window.__tpSample.game ? [window.tpCourse.GAMES[window.__tpSample.game].screen] : ['Meet', 'Tonight'];
+    const game = window.__tpSample.game, C = window.tpCourse;
+    const shows = view.step.kind === 'check' ? ['Check'] : game ? [(game === 'recall' ? C.RECALL : C.GAMES[game]).screen] : ['Meet', 'Tonight'];
     if (shows.indexOf(board) < 0) { console.log(file.split('/').pop() + asked, 'TP_SAMPLE is a step ' + shows.join(' or ') + ' shows, not ' + board); process.exitCode = 1; }
   }
 }
@@ -37,25 +39,21 @@ const holes = [...s.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/\{\{\s*(
 const loops = {};
 for (const m of s.matchAll(/<sc-for list="\{\{\s*([\w.]+)\s*\}\}" as="(\w+)"/g)) loops[m[2]] = m[1];
 const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
-/* the first element of a loop's list, the list followed through the loops it sits in (an inner loop over grp.items:
-   the items of the outer list's first grp); undefined for an empty list */
-const first = (name, inside = []) => {
+/* the elements of a loop's list, the list followed through the loops it sits in (an inner loop over grp.items: the
+   items of every grp of the outer list); none for an empty list */
+const each = (name, inside = []) => {
   const path = loops[name], head = path.split('.')[0];
-  let scope = v;
-  if (loops[head] && head !== name && !inside.includes(head)) {
-    const outer = first(head, inside.concat([name]));
-    if (outer === undefined) return undefined;
-    scope = { [head]: outer };
-  }
-  const arr = get(scope, path);
-  return Array.isArray(arr) ? arr[0] : undefined;
+  const scopes = loops[head] && head !== name && !inside.includes(head) ? each(head, inside.concat([name])).map((x) => ({ [head]: x })) : [v];
+  return scopes.flatMap((scope) => { const arr = get(scope, path); return Array.isArray(arr) ? arr : []; });
 };
 const missing = new Set();
 for (const h of holes) {
   if (/^(true|false|\d+)$/.test(h) || h === '$index') continue;
   const head = h.split('.')[0];
   let val;
-  if (loops[head]) { const it = first(head); val = it === undefined ? '(empty list)' : get({ [head]: it }, h); }
+  /* in a list, a hole that one element fills is no empty hole: the others may not show it (sc-if: a tale's scene has
+     animals and people, each drawn from holes of its own) */
+  if (loops[head]) { const all = each(head); val = all.length ? all.map((it) => get({ [head]: it }, h)).find((x) => x !== undefined) : '(empty list)'; }
   else val = get(v, h);
   if (val === undefined) missing.add(h);
 }

@@ -381,6 +381,7 @@ const quiet = !!app && app.voice === false;
    its way (its grade's sound file on a slow line): that one stays live, and plays when it comes */
 const none = !quiet && n > 0 && !C.voicedKey(key);
 const pageAt = 'Página ' + (page.at + 1) + ' de ' + story.pages.length + '.';
+const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 /* the dot that has just filled: the page just reached going forward */
 const filled = st.fwd ? p : -1;
 /* what the close button does, which the phone's Back does too (a story that is over keeps its star) */
@@ -458,7 +459,7 @@ prevO: p === 0 ? 0.4 : 1,
 fresh: !again, again,
 announce: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + (tale ? 'Escuchaste «' + tale.es + '».' : 'Escuchaste el cuento del cielo.')
 /* a screen reader: which page it is, then what the page says once it has been read; a guess, and what was chosen */
-: C.told ? C.told(this, asking ? { right: chosen && 'Elegiste: ' + chosen.es + '.' + (g.see ? ' ' + g.see.es : ''), more: g.es }
+: C.told ? C.told(this, asking ? { right: chosen && 'Elegiste: ' + stop(chosen.es) + (g.see ? ' ' + g.see.es : ''), more: g.es }
 : { more: quiet || none ? pageAt + ' ' + page.es : this.readIn === id ? page.es : pageAt }) : '',
 bigStar: C.puffyD(32, 33.5, 28),
 doneRef: this.doneRef,

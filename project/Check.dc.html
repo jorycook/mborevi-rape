@@ -219,14 +219,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    one, say how it went at the first try. At the end the result is announced and the button to light the star takes
    the focus (it works at once, while the stars still come). Played again it is lit already, and keeps its best: the
    card says so when the child has fewer small stars this time, and how many there are now when there are more.
-   A unit with texts (2.º grado unit 6: a poem, a tongue twister, a song) asks about them first, each in its night's
-   place: a rhyme (a word of the poem heard, its picture on a tile with the word written under it, the cards named one
-   by one after it, and the word that ends the same to find; heard on every track, its words written with the voice
-   off, where nothing is named), and a question about a line of each other night's text (the line heard, then its
-   question, by the turns of a word, or read: written; the picture that answers it to find). Right: the rhyme's two
-   words heard again, their last syllable marked alike, «ype» y «mbujape» terminan igual; the line heard again. Such an
-   attempt shows no picture twice, among answers or cards. A rhyme that cannot be made (its four words must have clips)
-   or a line by ear with no clip: a word question in its place.
+   A unit with texts (2.º grado unit 6: a poem, a tongue twister, a song) asks about two of them first, each in its
+   night's place: a rhyme (a word of the poem heard, its picture on a tile with the word written under it, the cards
+   named one by one after it, and the word that ends the same to find; heard on every track, its words written with the
+   voice off, where nothing is named), and a question about a line of one other night's text, now one's, now another's
+   (the line heard, then its question, by the turns of a word, or read: written; the picture that answers it to find);
+   the night left over asks a word of its own. Right: the rhyme's two words heard again, their last syllable marked
+   alike, «ype» y «mbujape» terminan igual; the line heard again. Such an attempt shows no picture twice, among answers
+   or cards. A rhyme that cannot be made (its four words must have clips) or a line by ear with no clip: a word question
+   in its place.
    A unit with instructions (3.º grado unit 1: things and what each is for, a recipe) asks about them the same way
    (tpCourse.asksOf): a task, and what it needs («Eikytĩ kuatia», «Mba'épa reikotevẽ?»), and a step of the recipe, and
    the one after it («Ha upéi?»), each with its pictures; once answered, the whole task, or the step found, is said. Its
@@ -344,8 +345,10 @@ const u = C.unit(g, unitN) || { nights: [] };
 const seed = (s ? s.id : C.checkId(g, unitN)) + 'check' + salt;
 const seen = {};
 const out = [];
-/* a unit with texts asks about them first (its rhyme, its lines); each night asked so has had its turn */
-const texts = this.textQuestions(g, unitN, oral, seed, seen);
+/* (an older engine, which a phone's copy of the site can run beside this board, keeps no missed words) */
+const again = C.missedOf ? C.missedOf(state, g) : null;
+/* a unit with texts asks about them first (its rhyme, a line); each night asked so has had its turn */
+const texts = this.textQuestions(g, unitN, oral, seed, seen, again);
 const asked = {};
 texts.forEach((q) => { asked[q.night] = 1; out.push(q); });
 /* a text's questions (an older engine, which asks no others, does not say so); an instruction's are not strict */
@@ -354,20 +357,19 @@ const strict = texts.some((q) => q.text !== false);
    wished, shown beside it, is in the attempt nowhere else, and that thing is then asked nowhere else */
 const wish = (w) => strict && !!C.CONTRAST[w.picKey] && !!seen['p:' + C.CONTRAST[w.picKey]];
 const keep = (w) => { if (strict && C.CONTRAST[w.picKey]) seen['p:' + C.CONTRAST[w.picKey]] = 1; };
-/* (an older engine, which a phone's copy of the site can run beside this board, keeps no missed words) */
-const again = C.missedOf ? C.missedOf(state, g) : null;
 const first = (l) => (again && C.missedFirst ? C.missedFirst(l, again) : l);
 const nights = (u.nights || []).map((nt, i) => first(C.shuffle((nt.words || []).map((w) => C.word(w)).filter((w) => !oral || C.voiced(w)), seed + 'n' + i)));
 const from = nights.length ? Math.floor(C.rng(seed + 's')() * nights.length) : 0;
 const at = nights.map(() => 0);
-/* a night with a word to go over still unasked has its turn before the others */
-const due = (i) => !!again && nights[i].slice(at[i]).some((w) => again[C.fold(w.gn)]);
+/* a night with a word to go over, neither asked nor shown yet, has its turn before the others, also when a question
+   about its text was asked */
+const due = (i) => !!again && nights[i].slice(at[i]).some((w) => again[C.fold(w.gn)] && !seen['p:' + w.picKey] && !seen['t:' + C.fold(w.gn)]);
 for (let more = true, pass = 0; more && out.length < ROUNDS; pass++) {
 more = false;
 const round = nights.map((l, j) => (from + j) % nights.length), turns = round.filter(due).concat(round.filter((i) => !due(i)));
 for (let j = 0; j < turns.length && out.length < ROUNDS; j++) {
 const i = turns[j], l = nights[i];
-if (!pass && asked[i + 1]) { more = true; continue; }
+if (!pass && asked[i + 1] && !due(i)) { more = true; continue; }
 while (at[i] < l.length) {
 const w = l[at[i]++], p = 'p:' + w.picKey, t = 't:' + C.fold(w.gn);
 /* a thing turned on and off (3.º grado unit 1) is asked about once: the other card beside it is its opposite */
@@ -418,17 +420,20 @@ this.qList = list;
 return this.qList;
 }
 /* The questions a unit with texts asks about them (2.º grado unit 6, its poem, tongue twister and song: the MEC's
-   «responde preguntas breves sobre el contenido del texto», and its rhymes): a rhyme (tpCourse.rhymeQuestion: a word
-   of the poem's pairs heard, and the word that ends the same to find among two others), then a question about a line
-   of each night's text that has one (tpCourse.lineQuestion: the line heard or read, its question, and the picture
-   that answers it among two others). Every picture they show (cue, answer and cards) goes into seen, so that none
-   comes back in the attempt; the rhyme's cards are never the lines' answers, so that the lines can still be asked.
-   None of the kind can be made (a clip held: the rhyme needs its four words heard; by ear a line with no clip): its
-   night gets a word question instead. A unit with instructions (3.º grado unit 1) has the second kind too: a thing's
-   task and what it needs, a recipe's step and the next one (tpCourse.asksOf); only their answers go into seen. Nothing
-   for a unit with neither, nor beside an older engine that knows none (a phone's copy of the site can run one beside
-   this board): its big stars ask words, as they always did. */
-textQuestions(g, unitN, oral, seed, seen) {
+   «responde preguntas breves sobre el contenido del texto», and its rhymes): a rhyme (tpCourse.rhymeQuestion: a word of
+   the poem's pairs heard, and the word that ends the same to find among two others), then a question about a line of
+   one other night's text (tpCourse.lineQuestion: the line heard or read, its question, and the picture that answers it
+   among two others): two of the five at most, now one text's, now another's, so that the night left over asks a word of
+   its own (else a night's own words, «mborevi», «purahéi», would never be asked); a night with a word to go over
+   (again) is left over first, and such a word is no card of theirs while it can be helped. Every picture they show
+   (cue, answer and cards) goes into seen, so that none comes back in the attempt; the rhyme's cards are never the
+   lines' answers, so that the lines can still be asked. None of the kind can be made (a clip held: the rhyme needs its
+   four words heard; by ear a line with no clip): its night gets a word question instead. A unit with instructions (3.º
+   grado unit 1) or tales (its unit 2) has the second kind too, one for each night: a thing's task and what it needs, a
+   recipe's step and the next one, a tale's page and who, where, when or what (tpCourse.asksOf); only their answers go
+   into seen. Nothing for a unit with neither, nor beside an older engine that knows none (a phone's copy of the site
+   can run one beside this board): its big stars ask words, as they always did. */
+textQuestions(g, unitN, oral, seed, seen, again) {
 const C = window.tpCourse;
 if (!C.textOf || !C.rhymeQuestion || !C.lineQuestion) return [];
 const nights = C.sessions(g).filter((x) => x.unit === unitN && x.kind === 'night' && x.ready && (C.asksOf || C.textOf)(x));
@@ -441,13 +446,18 @@ if (q.text === false) { seen['p:' + q.picKey] = 1; seen['t:' + C.fold(q.gn)] = 1
 [q].concat(q.kind === 'rhyme' ? [q.rhyme.cue].concat(q.rhyme.others) : q.line.foils).forEach((w) => { seen['t:' + C.fold(w.gn)] = 1; });
 };
 const answers = nights.map((x) => C.lineQuestion(x, null, oral, seed + 'l' + x.night, null)).filter(Boolean).map((q) => q.picKey);
-const rhyme = C.rhymeQuestion(g, unitN, oral, seed + 'y', answers);
+const texts = nights.every((x) => C.textOf(x)), most = texts ? 2 : nights.length;
+/* the words to go over, left out of a text's cards where it can be, so that they can still be asked */
+const owed = (x) => (again ? (x.data.words || []).filter((w) => again[C.fold(w.gn)]).map((w) => C.word(w).picKey) : []);
+const kept = texts ? nights.reduce((l, x) => l.concat(owed(x)), []) : [];
+const rhyme = (kept.length ? C.rhymeQuestion(g, unitN, oral, seed + 'y', answers.concat(kept)) : null) || C.rhymeQuestion(g, unitN, oral, seed + 'y', answers);
 if (rhyme) show(rhyme);
-nights.forEach((x) => {
-if (out.some((q) => q.night === x.night)) return;
-const q = C.lineQuestion(x, null, oral, seed + 'l' + x.night, Object.keys(seen).filter((k) => k.indexOf('p:') === 0).map((k) => k.slice(2)));
+const turns = texts ? C.shuffle(nights, seed + 't').sort((a, b) => (owed(a).length ? 1 : 0) - (owed(b).length ? 1 : 0)) : nights;
+(kept.length ? [kept, []] : [kept]).forEach((but) => turns.forEach((x) => {
+if (out.length >= most || out.some((q) => q.night === x.night)) return;
+const q = C.lineQuestion(x, null, oral, seed + 'l' + x.night, Object.keys(seen).filter((k) => k.indexOf('p:') === 0).map((k) => k.slice(2)).concat(but));
 if (q) show(q);
-});
+}));
 return out;
 }
 view() {

@@ -74,7 +74,10 @@ window.__tpMeta = [
    'grade:unit' for a unit and its big star (its nights follow it) and 'grade:unit / night' for one night, old → new;
    null for one taken out on purpose. tests/test-names.js fails when a name the site has used disappears without an
    entry here; a unit put in between the others needs none. */
-window.__tpRenamed = {};
+window.__tpRenamed = {
+  /* 2026-12: the night teaches the good night that is said in Guarani */
+  'pre:Maitei / Pyhare porã': 'pre:Maitei / Tandepyhare porãite'
+};
 
 (function () {
   /* a word: gn as written, es as said in Spanish, the picture, its syllables (for armar la palabra), and on a night
@@ -148,8 +151,14 @@ window.__tpRenamed = {};
         { gn: 'Che réra', es: 'Me llamo…', words: [
           w("Che réra Mborevi'i", "Me llamo Mborevi'i", 'réra'), w("Mba'éichapa nde réra?", '¿Cómo te llamás?', 'nde-réra'), w('Tereg̃uahẽ porãite', '¡Bienvenida! ¡Bienvenido!', 'tereguahẽ')],
           say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)', pic: 'réra' }, { gn: "Mba'éichapa nde réra?", es: '¿Cómo te llamás?', pic: 'nde-réra' }] },
-        { gn: 'Pyhare porã', es: 'Buenas noches', words: [
-          w("Ko'ẽ porã", 'Buen día', "ko'ẽ"), w("Ka'aru porã", 'Buenas tardes', "ka'aru"), w('Pyhare porã', 'Buenas noches', 'pyhare')] }
+        /* the greetings of each part of the day as they are said in Guarani: a question about how the night or the day
+           went, and a wish («Pyhare porã» and its like copy the Spanish greeting); docs/greetings-check.json */
+        { gn: 'Tandepyhare porãite', es: 'Buenas noches', words: [
+          w("Mba'éichapa neko'ẽ?", '¡Buen día! ¿Cómo amaneciste?', "neko'ẽ"), w("Mba'éichapa ndeka'aru?", '¡Buenas tardes! ¿Cómo estás?', "ndeka'aru"),
+          w('Tandepyhare porãite', '¡Que tengas buenas noches!', 'tandepyhare')],
+          say: [{ gn: "Mba'éichapa ndepyhare?", es: '¡Buenas noches! ¿Cómo estás?', who: 'mborevi' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?', pic: 'iporã' },
+            { gn: 'Iporã avei.', es: 'Bien también.', who: 'mborevi' }, { gn: 'Tandepyhare porãite!', es: '¡Que tengas buenas noches!', who: 'mborevi' },
+            { gn: 'Tandepyhare porãite!', es: '¡Que tengas buenas noches!', pic: 'tandepyhare' }] }
       ] },
       { n: 2, gn: 'Che rete', es: 'Mi cuerpo', nights: [
         { gn: 'Che akã', es: 'Mi cabeza', words: [w('Che akã', 'Mi cabeza', 'akã'), w('Che resa', 'Mis ojos', 'resa'), w('Che tĩ', 'Mi nariz', 'tĩ')] },
@@ -189,7 +198,9 @@ window.__tpRenamed = {};
         { gn: 'Che réra', es: 'Mi nombre', words: [w('Che réra…', 'Me llamo…', 'réra'), w('Aguereko poteĩ ary', 'Tengo seis años', 'poteĩ-ary'), w("Aime mbo'esyry peteĩhápe", 'Estoy en primer grado', "mbo'esyry-1"), w('Che paraguaigua', 'Soy de Paraguay', 'poyvi')],
           say: [{ gn: 'Che réra…', es: 'Me llamo… (decí tu nombre)', pic: 'réra' }, { gn: 'Mboy arýpa reguereko?', es: '¿Cuántos años tenés?', who: 'mborevi' }, { gn: 'Aguereko … ary.', es: 'Tengo … años. (decí tu edad)', pic: 'ary' },
             { gn: "Mba'e mbo'esyrýpepa reime?", es: '¿En qué grado estás?', who: 'mborevi' }, { gn: "Aime mbo'esyry peteĩhápe.", es: 'Estoy en primer grado.', pic: "mbo'esyry-1" }] },
-        { gn: 'Jajotopáta', es: 'Despedirse', words: [w('Aguyje', 'Gracias', 'aguyje', ['A', 'guy', 'je']), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta', ['Ja', 'jo', 'to', 'pá', 'ta']), w('Pyhare porã', 'Buenas noches', 'pyhare')] }
+        { gn: 'Jajotopáta', es: 'Despedirse', words: [w('Aguyje', 'Gracias', 'aguyje', ['A', 'guy', 'je']), w('Jajotopáta', '¡Nos vemos!', 'jajotopáta', ['Ja', 'jo', 'to', 'pá', 'ta']), w('Tandepyhare porãite', '¡Que tengas buenas noches!', 'tandepyhare')],
+          say: [{ gn: "Mba'éichapa?", es: '¿Cómo estás?', pic: 'porandu' }, { gn: 'Iporã, ha nde?', es: 'Bien, ¿y vos?', who: 'mborevi' }, { gn: 'Iporã avei, aguyje.', es: 'Bien también, gracias.', pic: 'aguyje' },
+            { gn: 'Jajotopáta!', es: '¡Nos vemos!', who: 'mborevi' }, { gn: 'Jajotopáta!', es: '¡Nos vemos!', pic: 'jajotopáta' }, { gn: 'Tandepyhare porãite!', es: '¡Que tengas buenas noches!', pic: 'tandepyhare' }] }
       ] },
       { n: 2, gn: 'Achegety', es: 'El alfabeto: las vocales y el puso', nights: [
         { gn: 'A, e, i, o, u, y', es: 'Las vocales orales', letters: 'first', words: [w('avati', 'maíz', 'avati', ['a', 'va', 'ti']), w('Eichu', 'las Cabrillas (Pléyades)', 'eichu', ['Ei', 'chu']), w('ita', 'piedra', 'ita', ['i', 'ta']), w('óga', 'casa', 'óga', ['ó', 'ga']), w("urukure'a", 'lechuza', "urukure'a", ['u', 'ru', 'ku', 're', "'a"]), w('y', 'agua', 'y')],
@@ -335,11 +346,11 @@ window.__tpRenamed = {};
           altAsks: [{ line: 0, gn: "Mba'épa ombojy?", es: '¿Qué cocinan?', right: 'mbeju', foils: ["mandi'o", 'avati', 'pakova'] }] }),
           games: { all: ['meet', 'build', 'twister'] } }),
         lyric({ gn: 'Mbyja purahéi', es: 'La canción de la estrella',
-          words: [w('Maitei', '¡Hola! (un saludo)', 'maitei', ['Mai', 'tei']), w('mbyja', 'estrella', 'mbyja', ['mby', 'ja']), w('Pyhare porã', 'Buenas noches', 'pyhare'), w('purahéi', 'canción', 'purahéi', ['pu', 'ra', 'héi'])],
+          words: [w('Maitei', '¡Hola! (un saludo)', 'maitei', ['Mai', 'tei']), w('mbyja', 'estrella', 'mbyja', ['mby', 'ja']), w('Tandepyhare porãite', '¡Que tengas buenas noches!', 'tandepyhare'), w('purahéi', 'canción', 'purahéi', ['pu', 'ra', 'héi'])],
           text: text('song', [
             line("Maitei, mbyja sa'yju!", "mai·TEI mby·JA sa·'y·JU", '¡Hola, estrella amarilla! (saludá con la mano)', 'mborevi'),
             line('Mbyja, mbyja, emimbi!', 'mby·JA mby·JA e·mi·MBI', '¡Estrella, estrella, brillá! (abrí y cerrá las manos)', 'nde'),
-            line('Pyhare porã, mbyja!', 'py·ha·RE po·RÃ mby·JA', '¡Buenas noches, estrella! (apoyá la cara en las manos)', 'mborevi'),
+            line('Tandepyhare porãite, mbyja!', 'ta·nde·py·ha·RE po·rãi·TE mby·JA', '¡Que tengas buenas noches, estrella! (apoyá la cara en las manos)', 'mborevi'),
             line('Mbyja, mbyja, emimbi!', 'mby·JA mby·JA e·mi·MBI', '¡Estrella, estrella, brillá! (abrí y cerrá las manos)', 'nde')
           ], { asks: [{ line: 0, gn: 'Mávapepa omomaitei?', es: '¿A quién saluda?', right: 'mbyja', foils: ['ype', 'mbarakaja', 'panambi', "ka'i"] }] }),
           games: { L1: ['meet', 'pairs', 'song'], L2: ['meet', 'catch', 'song'], BI: ['meet', 'catch', 'song'] } })
@@ -375,7 +386,7 @@ window.__tpRenamed = {};
             turn("Emyendy ta'ãngambyry", 'Prendé el televisor', "ta'ãngambyry", true), turn("Embogue ta'ãngambyry", 'Apagá el televisor', "ta'ãngambyry", false)],
           say: [{ gn: 'Pytũma. Emyendymína tesape.', es: 'Ya está oscuro. Prendé la luz, por favor.', who: 'mborevi' }, { gn: "Oĩma, Mborevi'i.", es: "Ya está, Mborevi'i.", pic: 'tesape-on' },
             { gn: "Jaha jake. Emboguemína ta'ãngambyry.", es: 'Vamos a dormir. Apagá el televisor, por favor.', who: 'mborevi' },
-            { gn: 'Néi. Tandepyhare porã!', es: '¡Bueno! ¡Que tengas buenas noches!', pic: 'pyhare' }],
+            { gn: 'Néi. Tandepyhare porãite!', es: '¡Bueno! ¡Que tengas buenas noches!', pic: 'tandepyhare' }],
           games: { all: ['meet', 'house', 'say'] } },
         { gn: 'Jajapo mbeju', es: 'Un mbejú, paso a paso', steps: true,
           words: [w('Ejepohéi havõme', 'Lavate las manos con jabón', 'jepohei'), w('Emoĩ aramirõ, ñandy ha kesu', 'Poné almidón, grasa y queso', 'mbeju-1'),
@@ -386,13 +397,14 @@ window.__tpRenamed = {};
       /* «Comprende la información contenida en textos breves escuchados o leídos: … cuentos, descripciones, fábulas,
          leyendas…», «Anticipa posibles informaciones contenidas en un texto antes de escucharlo o leerlo, a partir de
          imágenes…», «Secuencia los hechos ocurridos en textos leídos», «Analiza un texto narrativo considerando
-         personajes, acciones, lugar y tiempo», «Expresa diálogos breves…» and «Redacta … narraciones breves»
-         (Priorización 2021, pp. 26 to 28). Two tales told in Paraguay, each in seven short pages of our own words: the
-         ñandú's race with the tortoise, whose friends hide along the way, and the monkey who reads the footprints at
-         the jaguar's cave. Night 1: the race, a guess of who gets there first, and its pictures in order. Night 2: the
-         monkey's tale, a guess, and who, where, when and what, asked about both. Night 3: the race as a dialogue,
-         then a story the child makes. The tale lets the trick win and says nothing of it: care asks the grown-ups to.
-         docs/g3-unit2-check.json says who checked each string and with what */
+         personajes, acciones, lugar y tiempo», «Sostiene diálogos breves sobre temas cotidianos» and «Redacta …
+         narraciones breves» (Priorización 2021, 3.º grado, items 7, 1, 6, 11, 13 and 17, pp. 26 to 28). Two tales told
+         in Paraguay, each in seven short pages of our own words: the ñandú's race with the tortoise, whose friends hide
+         along the way, and the monkey who reads the footprints at the jaguar's cave. Night 1: the race, a guess of who
+         gets there first, and its pictures in order. Night 2: the monkey's tale, a guess, and who, where, when and
+         what, asked about both. Night 3: the race as a dialogue, then a story the child makes. The tale lets the trick
+         win and says nothing of it: care asks the grown-ups to. docs/g3-unit2-check.json says who checked each string
+         and with what */
       { n: 2, gn: "Mombe'u", es: 'Cuentos y fábulas: quién, dónde, cuándo y qué pasó',
         care: 'En la carrera, la tortuga gana con una trampa: conversen si les parece justo.', nights: [
         { gn: 'Ñandu guasu ha karumbe', es: 'El ñandú y la tortuga',

@@ -376,6 +376,7 @@ const miss = open.length === 2;
 const sound = mode === 'sound';
 const shown = open.map((k) => (deck[k].kind === 'word' ? 'palabra «' + deck[k].w.gn + '»' : deck[k].kind === 'sound' ? 'un sonido' : 'dibujo «' + deck[k].w.es + '»'));
 const bang = (t) => (/[!?…]$/.test(t) ? t : t + '!');
+const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 /* by ear, what the two cards were: a sound and a picture that do not go together, or two of a kind */
 const missWhy = () => {
 if (!sound) return 'No son iguales: ' + shown.join(' y ') + '.';
@@ -413,7 +414,7 @@ pose: finished || last ? 'happy' : miss ? 'oops' : st.said ? 'listen' : 'stand',
 triesLine: 'Los encontraste en ' + st.tries + ' vueltas.',
 fresh: !again,
 announce: finished && words.length ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + 'Los encontraste en ' + st.tries + ' vueltas.'
-: C.told ? C.told(this, { right: last && 'Encontraste un par: ' + last.es + '.', misses: miss && st.tries, why: miss && missWhy(), more: one && one.kind !== 'sound' ? 'Abriste: ' + shown[0] + '.' : '' }) : say.es,
+: C.told ? C.told(this, { right: last && 'Encontraste un par: ' + stop(last.es), misses: miss && st.tries, why: miss && missWhy(), more: one && one.kind !== 'sound' ? 'Abriste: ' + shown[0] + '.' : '' }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

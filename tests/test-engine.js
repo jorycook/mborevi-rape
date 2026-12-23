@@ -79,7 +79,13 @@ if (canon(listed) !== canon(silent)) problems.push('the words of oral nights wit
 console.log('oral words with no voice yet:', Object.values(silent).reduce((n, l) => n + l.length, 0));
 
 /* the rotation */
-const v1 = JSON.parse(fs.readFileSync('tests/games-v1.json', 'utf8'));
+/* the games each night had before, under the name the night has now (window.__tpRenamed) */
+const v1 = {};
+Object.entries(JSON.parse(fs.readFileSync('tests/games-v1.json', 'utf8'))).forEach(([name, games]) => {
+  const s = C.keptStep(name, 'night');
+  if (s === undefined) problems.push('tests/games-v1.json: «' + name + '» is no night of the app, nor a renamed one');
+  if (s) v1[C.keptName(s)] = games;
+});
 nights.forEach((s) => {
   const name = C.keptName(s);
   const n = s.data;

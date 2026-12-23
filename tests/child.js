@@ -2,7 +2,8 @@
    test-games.js (this file is no test of its own): a clock of its own; a sound on it, whose every clip lasts CLIP ms and
    plays to its end (the voice can be off, the clips missing); a finger that touches the screen (hand), or a tap that
    none made (reader: a screen reader's, a keyboard's); and each board opened on a step of the path, in the app or on its
-   own, and drawn again after every change, as the App draws it. */
+   own, and drawn again after every change, as the App draws it. A line that ends in two marks («¡Hola!.», «Va a
+   entrar..»), whether the eye or a screen reader gets it, stops the test. */
 global.window = global; global.navigator = {};
 const heard = {};
 const page = { state: 'visible', put(state) { page.state = state; (heard.visibilitychange || []).slice().forEach((f) => f({ type: 'visibilitychange' })); } };
@@ -53,6 +54,13 @@ S.stop = () => { cur = null; };
 const all = new Proxy({}, { get: () => 1, has: () => true });
 window.__tpVoiced = all;
 
+/* the first text in what a board draws (its values, and those in them) with a full stop after a mark that ends a line */
+const twoMarks = (x, deep) => {
+  if (typeof x === 'string') return /[!?…]\.|[^.]\.\.(?!\.)/.test(x) ? x : '';
+  if (!x || typeof x !== 'object' || deep > 5) return '';
+  for (const k in x) { const at = twoMarks(x[k], deep + 1); if (at) return at; }
+  return '';
+};
 /* a board in the app, on a step, mounted (more: the app's state besides, { game, voice, clips, salt, done … }); alone:
    the board on its own, with no app behind it. b.draw() draws it again after a change, as the App would; ended: what
    the board asked the app to do */
@@ -69,7 +77,13 @@ const open = (name, s, track, more) => {
   boards[name] = boards[name] || load(name);
   const c = new boards[name](o.alone ? {} : { app: C.view(st), act });
   window.__tpSalt = '';
-  const draw = () => { c.renderVals(); if (c.componentDidUpdate) c.componentDidUpdate(); return c.renderVals(); };
+  const draw = () => {
+    c.renderVals();
+    if (c.componentDidUpdate) c.componentDidUpdate();
+    const v = c.renderVals(), slip = twoMarks(v, 0);
+    if (slip) throw new Error(name + ' on ' + s.id + ' ' + track + ': two marks end a line: «' + slip + '»');
+    return v;
+  };
   c.renderVals();
   if (c.componentDidMount) c.componentDidMount();
   return { c, draw, close: () => { if (c.componentWillUnmount) c.componentWillUnmount(); }, left: () => queue.length };

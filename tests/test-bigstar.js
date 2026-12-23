@@ -12,7 +12,8 @@
    already done (its 18 changed).
    Then the words a child has missed, which come first (tpCourse.missedOf), and the picking games and the big star
    saying which they are (act.tried). Then 2.º grado's unit 6, whose big star asks about its texts first: a rhyme, a
-   question on a line of each other night, two words brought back, no picture twice, and its fallbacks (below). */
+   question on a line of one other night, a word of the night left over, two words brought back, no picture twice, and
+   its fallbacks (below). */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -76,9 +77,9 @@ Object.keys(want).forEach((k) => {
 console.log(same + ' of ' + Object.keys(want).length + ' attempts of every other unit deal what the snapshot says');
 
 /* The words a child has missed come first. On every big star, track and a few attempts: with one word of the unit to go
-   over (each that the attempt did not ask without it, whose picture and word no other of the unit has), it is asked
-   whenever the attempt asks a word of the unit at all; with one of an earlier unit, it is brought back whenever a word
-   is, and no more words are than before. */
+   over (each that the attempt did not ask without it, nor show in a question about a text, whose picture and word no
+   other of the unit has), it is asked whenever the attempt asks a word of the unit at all; with one of an earlier unit,
+   it is brought back whenever a word is, and no more words are than before. */
 {
   let own = 0, back = 0;
   C.ORDER().flatMap((g) => C.sessions(g).map((s, at) => ({ g, s, at }))).filter(({ s }) => s.kind === 'check' && s.ready).forEach(({ g, s, at }) => TRACKS.forEach((track) => SALTS.concat(['c', 'd']).forEach((salt) => {
@@ -93,8 +94,9 @@ console.log(same + ' of ' + Object.keys(want).length + ' attempts of every other
     const was = ask([]), words = C.unitWords(g, s.unit).map((w) => C.word(w));
     const alone = (w) => words.filter((x) => x.picKey === w.picKey || C.fold(x.gn) === C.fold(w.gn) || (w.turn && x.turn && x.turn.thing === w.turn.thing)).length === 1;
     const asked = (list, w) => list.some((q) => !q.kind && C.fold(q.gn) === C.fold(w.gn));
+    const cards = (q) => (q.kind === 'rhyme' ? [q.rhyme.cue, q.rhyme.right].concat(q.rhyme.others) : q.kind === 'line' && q.text !== false ? [q].concat(q.line.foils) : [q]);
     if (was.some((q) => !q.kind && !q.review)) {
-      words.filter((w) => alone(w) && (!oral || C.voiced(w)) && !asked(was, w) && !was.some((q) => q.kind && (q.picKey === w.picKey || C.fold(q.gn) === C.fold(w.gn)))).slice(0, 4).forEach((w) => {
+      words.filter((w) => alone(w) && (!oral || C.voiced(w)) && !asked(was, w) && !was.some((q) => q.kind && cards(q).some((x) => x.picKey === w.picKey || C.fold(x.gn) === C.fold(w.gn)))).slice(0, 4).forEach((w) => {
         const now = ask([C.fold(w.gn)]);
         own++;
         if (!asked(now, w)) problems.push(where + ': «' + w.gn + '», missed, is not asked: ' + now.map((q) => q.gn).join(', '));
@@ -145,13 +147,14 @@ console.log(same + ' of ' + Object.keys(want).length + ' attempts of every other
 }
 
 /* 2.º grado's unit 6 (its texts: a poem, a tongue twister, a song), every unit before it lit, on every track and over
-   a few attempts: a rhyme question (night 1's poem), a question about a line of night 2's text and of night 3's, and two
-   words brought back from the units before it; every question a word and its picture (gn, picKey: the answer's); no
-   picture twice in the attempt, counting every answer and every card shown; the attempts differ. With the voice off,
-   the same questions (the switch decides only whether a clip plays). The fallbacks: with the poem's words held (no
-   clip), no rhyme, and night 1 asks a word instead; by ear (simulated: the unit played by ear) with no clip for the
-   lines, no line question, and nights 2 and 3 ask words that can be heard instead; by ear with every line's clip, the
-   question on a line of night 2 and of night 3. */
+   a few attempts: a rhyme question (night 1's poem), a question about a line of night 2's text or of night 3's, a word
+   of the other of the two, and two words brought back from the units before it; every question a word and its picture
+   (gn, picKey: the answer's); no picture twice in the attempt, counting every answer and every card shown; the attempts
+   differ, and over many each night's line is asked, and every word of nights 2 and 3. With the voice off, the same
+   questions (the switch decides only whether a clip plays). A missed word of nights 2 and 3 is always asked.
+   The fallbacks: with the poem's words held (no clip), no rhyme, a line of night 2 and one of night 3, and night 1 asks
+   a word; by ear (simulated: the unit played by ear) with no clip for the lines, no line question, and nights 2 and 3
+   ask words that can be heard instead; by ear with every line's clip, the question on a line of one of the two. */
 const s6 = C.session('g2u06c'), at6 = C.sessions('g2').findIndex((x) => x.id === s6.id);
 const nightOf = {};
 C.units('g2').forEach((u) => (u.nights || []).forEach((n, i) => (n.words || []).forEach((w) => { if (u.n === 6) nightOf[w.pic || w.gn] = i + 1; })));
@@ -180,8 +183,8 @@ TRACKS.forEach((track) => ['', 'a', 'b', 'c', 'd'].forEach((salt) => {
   const kinds = A.qs.map((q) => q.kind || (q.review ? 'review' : 'word'));
   asked6 += A.qs.length;
   deals6.add(A.rounds.join(' / '));
-  const rhyme = A.qs.filter((q) => q.kind === 'rhyme'), lines = A.qs.filter((q) => q.kind === 'line');
-  if (A.qs.length !== 5 || rhyme.length !== 1 || rhyme[0].night !== 1 || lines.map((q) => q.night).sort().join() !== '2,3' || kinds.filter((k) => k === 'review').length !== 2) problems.push(where + ': asks ' + kinds.join(', ') + ', not a rhyme (night 1), two lines (nights 2 and 3) and two words brought back');
+  const rhyme = A.qs.filter((q) => q.kind === 'rhyme'), lines = A.qs.filter((q) => q.kind === 'line'), own = A.qs.filter((q) => !q.kind && !q.review);
+  if (A.qs.length !== 5 || rhyme.length !== 1 || rhyme[0].night !== 1 || lines.length !== 1 || own.length !== 1 || [lines[0].night, nightOf[own[0].picKey]].sort().join() !== '2,3' || kinds.filter((k) => k === 'review').length !== 2) problems.push(where + ': asks ' + kinds.join(', ') + ', not a rhyme (night 1), a line of night 2 or 3, a word of the other and two words brought back');
   A.qs.forEach((q) => {
     const answer = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q;
     if (!q.gn || !q.picKey || q.gn !== answer.gn || q.picKey !== answer.picKey) problems.push(where + ': the ' + (q.kind || 'word') + ' question «' + q.gn + '» is not its answer\'s word and picture');
@@ -192,6 +195,19 @@ TRACKS.forEach((track) => ['', 'a', 'b', 'c', 'd'].forEach((salt) => {
   if (off.rounds.join(' / ') !== A.rounds.join(' / ')) problems.push(where + ': the voice off asks other questions: ' + off.rounds.join(' / '));
 }));
 if (deals6.size < 4) problems.push('g2u06c: only ' + deals6.size + ' different attempts in 5 plays');
+/* over many attempts: a line of each night, each about as often as the other, and every word of the two nights */
+{
+  const lines = { 2: 0, 3: 0 }, words = {};
+  for (let k = 0; k < 120; k++) attempt6('L2', 'many' + k).qs.forEach((q) => { if (q.kind === 'line') lines[q.night]++; else if (!q.kind && !q.review) words[q.picKey] = 1; });
+  if (Math.min(lines[2], lines[3]) < 40) problems.push('g2u06c: in 120 attempts ' + lines[2] + ' ask about night 2\'s line and ' + lines[3] + ' about night 3\'s');
+  const never = Object.keys(nightOf).filter((p) => nightOf[p] > 1 && !words[p]);
+  if (never.length) problems.push('g2u06c: in 120 attempts never asks ' + never.join(', '));
+  [2, 3].forEach((n) => (C.unit('g2', 6).nights[n - 1].words || []).forEach((w) => ['', 'a', 'b', 'c', 'd', 'e'].forEach((salt) => {
+    const A = attempt6('L2', salt, { missed: { g2: [C.fold(w.gn)] } });
+    if (!A.qs.some((q) => !q.kind && !q.review && C.fold(q.gn) === C.fold(w.gn))) problems.push('g2u06c «' + salt + '»: «' + w.gn + '», missed, is not asked: ' + A.rounds.join(' / '));
+    if (A.qs.filter((q) => q.kind === 'rhyme' || q.kind === 'line').length !== 2) problems.push('g2u06c «' + salt + '»: with «' + w.gn + '» missed, not two questions about its texts: ' + A.rounds.join(' / '));
+  })));
+}
 /* the poem's words held: no rhyme, a word of night 1 in its place */
 {
   const was = window.__tpVoiced;
@@ -199,13 +215,13 @@ if (deals6.size < 4) problems.push('g2u06c: only ' + deals6.size + ' different a
   (C.session('g2u06n1').data.text.rhymes || []).forEach((p) => p.forEach((gn) => { delete window.__tpVoiced['w:' + C.fold(gn)]; }));
   TRACKS.forEach((track) => ['', 'a', 'b'].forEach((salt) => {
     const A = attempt6(track, salt);
-    if (A.qs.some((q) => q.kind === 'rhyme') || !A.qs.some((q) => !q.kind && !q.review && nightOf[q.picKey] === 1)) problems.push('g2u06c ' + track + ' «' + salt + '», the poem\'s words held: ' + A.rounds.join(' / '));
+    if (A.qs.some((q) => q.kind === 'rhyme') || A.qs.filter((q) => q.kind === 'line').map((q) => q.night).sort().join() !== '2,3' || !A.qs.some((q) => !q.kind && !q.review && nightOf[q.picKey] === 1)) problems.push('g2u06c ' + track + ' «' + salt + '», the poem\'s words held: ' + A.rounds.join(' / '));
   }));
   window.__tpVoiced = was;
 }
 /* by ear, the lines' clips decide, whatever the voice index has: with none (taken out of the index), no line question,
    words of nights 2 and 3 that can be heard instead; with every line's clip and its question's (put in), the question
-   on a line of night 2 and of night 3 */
+   on a line of one of the two */
 {
   const u6 = C.unit('g2', 6);
   u6.ear = true;
@@ -222,7 +238,7 @@ if (deals6.size < 4) problems.push('g2u06c: only ' + deals6.size + ' different a
   texts.forEach((t) => t.lines.concat((t.asks || []).filter((a) => a.gn)).forEach((l) => { window.__tpVoiced['w:' + C.fold(l.gn)] = 1; }));
   TRACKS.forEach((track) => ['', 'a', 'b'].forEach((salt) => {
     const A = attempt6(track, salt);
-    if (A.qs.filter((q) => q.kind === 'line').map((q) => q.night).sort().join() !== '2,3') problems.push('g2u06c ' + track + ' «' + salt + '», by ear with every line\'s clip: ' + A.rounds.join(' / '));
+    if (!/^[23]$/.test(A.qs.filter((q) => q.kind === 'line').map((q) => q.night).join())) problems.push('g2u06c ' + track + ' «' + salt + '», by ear with every line\'s clip: ' + A.rounds.join(' / '));
   }));
   window.__tpVoiced = was;
   delete u6.ear;

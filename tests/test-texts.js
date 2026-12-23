@@ -157,15 +157,19 @@ nights.forEach((s) => {
   } else if (t.kind === 'song') {
     if (t.lines.length !== 4) bad(where + ': ' + t.lines.length + ' lines, not 4');
     if (JSON.stringify(t.lines[1]) !== JSON.stringify(t.lines[3])) bad(where + ': lines 2 and 4 (the refrain) differ');
-    const GREETINGS = ['maitei', 'pyhare porã', "ko'ẽ porã", "ka'aru porã"];
+    /* the greetings (Mborevi'i's lines) are never on the beat: the voice says them, and then the child, as greetings are
+       said, so they keep no measure but their three stresses, and are as long as the longest of them (10 syllables); the
+       refrain is on the beat, and keeps it */
+    const GREETINGS = ['maitei', 'tandepyhare porãite', "mba'éichapa neko'ẽ", "mba'éichapa ndeka'aru", 'jajotopáta'];
     GREETINGS.forEach((g) => { if (!cards[g]) bad('the greeting «' + g + '» is no card of the app'); });
     parts.forEach((P, i) => {
       const at = where + ' line ' + (i + 1), l = t.lines[i], f = ' ' + C.fold(l.gn).replace(/[.,;:!?¿¡]/g, ' ').replace(/\s+/g, ' ') + ' ';
-      if (sylls(P) < 6 || sylls(P) > 8) bad(at + ': ' + sylls(P) + ' syllables (6 to 8)');
+      const greets = i % 2 === 0, most = greets ? 10 : 8;
+      if (sylls(P) < 6 || sylls(P) > most) bad(at + ': ' + sylls(P) + ' syllables (6 to ' + most + ')');
       if (P.groups.length !== 3) bad(at + ': ' + P.groups.length + ' stresses (3)');
-      if (pickups(P) > 3) bad(at + ': ' + pickups(P) + ' syllables before a stress (3 at most)');
+      if (!greets && pickups(P) > 3) bad(at + ': ' + pickups(P) + ' syllables before a stress (3 at most)');
       if (f.indexOf(' mbyja ') < 0) bad(at + ': no mbyja');
-      if (i % 2 === 0 && !GREETINGS.some((g) => f.indexOf(' ' + g + ' ') >= 0)) bad(at + ': no greeting the app teaches');
+      if (greets && !GREETINGS.some((g) => f.indexOf(' ' + g + ' ') >= 0)) bad(at + ': no greeting the app teaches');
       if (l.who !== (i % 2 ? 'nde' : 'mborevi')) bad(at + ': said by ' + l.who);
     });
   }
@@ -378,15 +382,14 @@ function checkRun(lines, opts, where) {
       });
       else {
         const tempo = C.tempo('song', track, s);
-        const run = checkRun(lines, tempo, s.id + ' ' + track + ' (' + t.kind + ')');
-        /* a song line is four beats: its three stresses and a held beat, the next line's first stress after them */
-        if (t.kind === 'song') {
-          const firsts = lines.map((l, li) => run.onsets.find((o) => o.line === li && o.stress).at);
-          firsts.forEach((x, i) => { if (i && Math.abs(x - firsts[i - 1] - 4 * tempo.P) > 1) bad(s.id + ' ' + track + ': song line ' + i + ' lasts ' + (x - firsts[i - 1]) + ' ms, not four beats'); });
-          if (Math.abs(run.total - run.onsets.find((o) => o.line === lines.length - 1 && o.stress).at - 4 * tempo.P) > 1) bad(s.id + ' ' + track + ': the song\'s last line is not four beats');
-          /* the refrain alone, answered after a call: two ticks to count in */
-          checkRun([lines[1]], Object.assign({}, tempo, { count: C.TEMPO.song.turnCount }), s.id + ' ' + track + ' (the refrain in turns)');
-        }
+        checkRun(lines, tempo, s.id + ' ' + track + ' (' + t.kind + ')');
+        /* the refrain, the one part of the song the app puts on the beat, is four beats, its three stresses and a held
+           beat: alone (the first round), and answered after a call, with two ticks to count in */
+        if (t.kind === 'song') [[tempo.count, 'alone'], [C.TEMPO.song.turnCount, 'in turns']].forEach(([count, how]) => {
+          const at = s.id + ' ' + track + ' (the refrain ' + how + ')', ref = checkRun([lines[1]], Object.assign({}, tempo, { count: count }), at);
+          const long = ref.total - ref.onsets.find((o) => o.stress).at;
+          if (Math.abs(long - 4 * tempo.P) > 1) bad(at + ': it lasts ' + long + ' ms, not four beats');
+        });
       }
     });
   });

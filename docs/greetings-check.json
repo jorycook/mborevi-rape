@@ -1,0 +1,1829 @@
+{
+ "about": "How the app's greetings and partings, the names of the grades and a few lines of its own were settled, on 2026-12-23. A review of the app's Guarani had found that «Ko'ẽ porã», «Ka'aru porã» and «Pyhare porã», which the app taught as «Buen día», «Buenas tardes» and «Buenas noches», are Spanish greetings in Guarani words: people ask in the morning and in the afternoon («Mba'éichapa neko'ẽ?», «Mba'éichapa ndeka'aru?») and wish at night («Tandepyhare porãite»). Two drafts of the 37 strings were made apart from each other («drafts»), put together («merged»), and read by two checkers who had written none («verdicts»: the form, spelling, endings, syllables; the use, whether it is said so, by whom and when), then settled («changed»; what was turned down, «turned_down»). «after» is what was decided later, and «rechecks» one more reader's verdict on those strings. «final» is each string as the app has it, where it is, and the sentences it rests on, quoted from written corpora with today's letters: joj (Jojajovai), web, gscr, madlad, hplt, opus, glot (web text), cv (Common Voice), tato (Tatoeba), tw (tweets), wiki (Vikipetã), smol (SMOL). tests/test-greetings.js compares it with the app, string for string («on_a_screen» false: settled, and on no screen yet). «rule» is the reason for the g̃ of «Tereg̃uahẽ». «voice» says how each new clip was made and what the recognizer heard in it. None of this is a Guarani speaker's approval: «left» is what a teacher should say first, the most important before.",
+ "drafts": [
+  {
+   "strings": [
+    {
+     "id": "A.pre.title",
+     "gn": "Tandepyhare porã",
+     "es": "Buenas noches",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "A.pre.w1",
+     "gn": "Mba'éichapa neko'ẽ?",
+     "es": "¡Buen día! ¿Cómo amaneciste?",
+     "syl": "mba·'ÉI·cha·pa ne·ko·'Ẽ"
+    },
+    {
+     "id": "A.pre.w2",
+     "gn": "Mba'éichapa ndeka'aru?",
+     "es": "¡Buenas tardes! ¿Cómo va tu tarde?",
+     "syl": "mba·'ÉI·cha·pa nde·ka·'a·RU"
+    },
+    {
+     "id": "A.pre.w3",
+     "gn": "Tandepyhare porã",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "A.g1.title",
+     "gn": "Jajotopáta",
+     "es": "Despedirse",
+     "syl": "ja·jo·to·PÁ·ta"
+    },
+    {
+     "id": "A.g1.w3",
+     "gn": "Tandepyhare porã",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "A.g2.card",
+     "gn": "Tandepyhare porã",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "A.g2.song3",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches! (apoyá la cara en las manos)",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "B.pre.t1",
+     "gn": "Mba'éichapa neko'ẽ?",
+     "es": "¡Buen día! ¿Cómo amaneciste?",
+     "syl": "mba·'ÉI·cha·pa ne·ko·'Ẽ"
+    },
+    {
+     "id": "B.pre.t2",
+     "gn": "Cheko'ẽ porã, ha nde?",
+     "es": "Amanecí bien, ¿y vos?",
+     "syl": "che·ko·'Ẽ po·RÃ, ha NDE"
+    },
+    {
+     "id": "B.pre.t3",
+     "gn": "Cheko'ẽ porã avei.",
+     "es": "Yo también amanecí bien.",
+     "syl": "che·ko·'Ẽ po·RÃ a·VEI"
+    },
+    {
+     "id": "B.pre.t4",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "B.pre.t5",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "B.g1.t1",
+     "gn": "Mba'éichapa ndeka'aru?",
+     "es": "¡Buenas tardes! ¿Cómo va tu tarde?",
+     "syl": "mba·'ÉI·cha·pa nde·ka·'a·RU"
+    },
+    {
+     "id": "B.g1.t2",
+     "gn": "Cheka'aru porã, ha nde?",
+     "es": "Va bien, ¿y vos?",
+     "syl": "che·ka·'a·RU po·RÃ, ha NDE"
+    },
+    {
+     "id": "B.g1.t3",
+     "gn": "Iporã avei, aguyje.",
+     "es": "Bien también, gracias.",
+     "syl": "i·po·RÃ a·VEI, a·guy·JE"
+    },
+    {
+     "id": "B.g1.t4",
+     "gn": "Jajotopáta!",
+     "es": "¡Nos vemos!",
+     "syl": "ja·jo·to·PÁ·ta"
+    },
+    {
+     "id": "B.g1.t5",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "B.g1.t6",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "C.welcome",
+     "gn": "Tereg̃uahẽ porãite",
+     "es": "¡Bienvenida! ¡Bienvenido!"
+    },
+    {
+     "id": "C.arrive",
+     "gn": "og̃uahẽ",
+     "es": "llega",
+     "syl": "o·g̃ua·HẼ"
+    },
+    {
+     "id": "C.rule",
+     "gn": "Tereg̃uahẽ / Tereguahẽ",
+     "es": "La g̃ es una letra, como la m, la n y la ñ: se escribe en toda palabra que la tiene (hag̃ua, ko'ág̃a, og̃uahẽ, Tereg̃uahẽ), aunque otra sílaba lleve una vocal con ~; lo que no va es la g̃ con una vocal con ~ en la misma sílaba (hag̃ua, no hag̃uã)."
+    },
+    {
+     "id": "D.g1",
+     "gn": "Mbo'esyry peteĩha",
+     "es": "Primer grado"
+    },
+    {
+     "id": "D.g2",
+     "gn": "Mbo'esyry mokõiha",
+     "es": "Segundo grado"
+    },
+    {
+     "id": "D.g3",
+     "gn": "Mbo'esyry mbohapyha",
+     "es": "Tercer grado"
+    },
+    {
+     "id": "D.g4",
+     "gn": "Mbo'esyry irundyha",
+     "es": "Cuarto grado"
+    },
+    {
+     "id": "D.g5",
+     "gn": "Mbo'esyry poha",
+     "es": "Quinto grado"
+    },
+    {
+     "id": "D.g6",
+     "gn": "Mbo'esyry poteĩha",
+     "es": "Sexto grado"
+    },
+    {
+     "id": "D.g7",
+     "gn": "Mbo'esyry pokõiha",
+     "es": "Séptimo grado"
+    },
+    {
+     "id": "D.g8",
+     "gn": "Mbo'esyry poapyha",
+     "es": "Octavo grado"
+    },
+    {
+     "id": "D.g9",
+     "gn": "Mbo'esyry porundyha",
+     "es": "Noveno grado"
+    },
+    {
+     "id": "D.card",
+     "gn": "Aime mbo'esyry peteĩhápe",
+     "es": "Estoy en primer grado"
+    },
+    {
+     "id": "E.next",
+     "gn": "Ha upéi?",
+     "es": "¿Y después?",
+     "syl": "ha u·PÉI"
+    },
+    {
+     "id": "F.title",
+     "gn": "Nemandu'ápa?",
+     "es": "¿Te acordás?",
+     "syl": "ne·ma·ndu·'Á·pa"
+    },
+    {
+     "id": "F.repasar",
+     "gn": "Jahecha jey",
+     "es": "Para repasar",
+     "syl": "ja·he·CHA JEY"
+    },
+    {
+     "id": "G.turn",
+     "gn": "Ndeha!",
+     "es": "¡Ahora vos!",
+     "syl": "nde·HA"
+    },
+    {
+     "id": "H.who",
+     "gn": "Máva oñembosaráita?",
+     "es": "¿Quién juega?",
+     "syl": "MÁ·va o·ñe·mbo·sa·RÁI·ta"
+    }
+   ]
+  },
+  {
+   "strings": [
+    {
+     "id": "A.pre.title",
+     "gn": "Tandepyhare porã",
+     "es": "Buenas noches",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "A.pre.w1",
+     "gn": "Mba'éichapa neko'ẽ?",
+     "es": "Buen día. ¿Cómo amaneciste?",
+     "syl": "mba·'ÉI·cha·pa ne·ko·'Ẽ"
+    },
+    {
+     "id": "A.pre.w2",
+     "gn": "Mba'éichapa ndeka'aru?",
+     "es": "Buenas tardes. ¿Cómo estás?",
+     "syl": "mba·'ÉI·cha·pa nde·ka·'a·RU"
+    },
+    {
+     "id": "A.pre.w3",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "A.g1.title",
+     "gn": "Jajotopáta",
+     "es": "Despedirse"
+    },
+    {
+     "id": "A.g1.w3",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "A.g2.card",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "A.g2.song3",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches! (apoyá la cara en las manos)",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "B.pre.t1",
+     "gn": "Mba'éichapa ndeka'aru?",
+     "es": "Buenas tardes. ¿Cómo estás?"
+    },
+    {
+     "id": "B.pre.t2",
+     "gn": "Iporã, ha nde?",
+     "es": "Bien, ¿y vos?",
+     "syl": "i·po·RÃ ha NDE"
+    },
+    {
+     "id": "B.pre.t3",
+     "gn": "Iporã avei. Tandepyhare porã!",
+     "es": "Bien también. ¡Que tengas buenas noches!"
+    },
+    {
+     "id": "B.pre.t4",
+     "gn": "Tandepyhare porã!",
+     "es": "¡Que tengas buenas noches!",
+     "syl": "ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "B.g1.t1",
+     "gn": "Mba'éichapa ndepyhare?",
+     "es": "Buenas noches. ¿Cómo estás?",
+     "syl": "mba·'ÉI·cha·pa nde·py·ha·RE"
+    },
+    {
+     "id": "B.g1.t2",
+     "gn": "Iporãnte, aguyje. Ha nde?",
+     "es": "Bien nomás, gracias. ¿Y vos?",
+     "syl": "i·po·RÃ·nte a·guy·JE ha NDE"
+    },
+    {
+     "id": "B.g1.t3",
+     "gn": "Iporã avei. Jajotopáta!",
+     "es": "Bien también. ¡Nos vemos!"
+    },
+    {
+     "id": "B.g1.t4",
+     "gn": "Jajotopáta! Tandepyhare porã!",
+     "es": "¡Nos vemos! ¡Que tengas buenas noches!",
+     "syl": "ja·jo·to·PÁ·ta ta·nde·py·ha·RE po·RÃ"
+    },
+    {
+     "id": "C.welcome",
+     "gn": "Tereg̃uahẽ porãite",
+     "es": "¡Bienvenida! ¡Bienvenido!"
+    },
+    {
+     "id": "C.arrive",
+     "gn": "og̃uahẽ",
+     "es": "llega"
+    },
+    {
+     "id": "C.rule",
+     "gn": "tereg̃uahẽ, og̃uahẽ, hag̃ua / tereguahẽ, oguahẽ, haguã",
+     "es": "La g̃ es una letra del alfabeto y se escribe siempre que suena, aunque la palabra tenga otra vocal con tilde: el límite es una letra nasal por sílaba (te-re-g̃ua-hẽ), no por palabra."
+    },
+    {
+     "id": "D.g1",
+     "gn": "Mbo'esyry peteĩha",
+     "es": "Primer grado"
+    },
+    {
+     "id": "D.g2",
+     "gn": "Mbo'esyry mokõiha",
+     "es": "Segundo grado"
+    },
+    {
+     "id": "D.g3",
+     "gn": "Mbo'esyry mbohapyha",
+     "es": "Tercer grado"
+    },
+    {
+     "id": "D.g4",
+     "gn": "Mbo'esyry irundyha",
+     "es": "Cuarto grado"
+    },
+    {
+     "id": "D.g5",
+     "gn": "Mbo'esyry poha",
+     "es": "Quinto grado"
+    },
+    {
+     "id": "D.g6",
+     "gn": "Mbo'esyry poteĩha",
+     "es": "Sexto grado"
+    },
+    {
+     "id": "D.g7",
+     "gn": "Mbo'esyry pokõiha",
+     "es": "Séptimo grado"
+    },
+    {
+     "id": "D.g8",
+     "gn": "Mbo'esyry poapyha",
+     "es": "Octavo grado"
+    },
+    {
+     "id": "D.g9",
+     "gn": "Mbo'esyry porundyha",
+     "es": "Noveno grado"
+    },
+    {
+     "id": "D.card",
+     "gn": "Aime mbo'esyry peteĩhápe",
+     "es": "Estoy en primer grado"
+    },
+    {
+     "id": "E.next",
+     "gn": "Ha upéi?",
+     "es": "¿Y después?"
+    },
+    {
+     "id": "F.title",
+     "gn": "Nemandu'ápa?",
+     "es": "¿Te acordás?",
+     "syl": "ne·ma·ndu·'Á·pa"
+    },
+    {
+     "id": "F.repasar",
+     "gn": "Jahecha jey",
+     "es": "Para repasar (veamos otra vez)"
+    },
+    {
+     "id": "G.turn",
+     "gn": "Ere nde!",
+     "es": "¡Decilo vos!",
+     "syl": "e·RE NDE"
+    },
+    {
+     "id": "H.who",
+     "gn": "Mávapa oñembosaráita?",
+     "es": "¿Quién juega?",
+     "syl": "MÁ·va·pa o·ñe·mbo·sa·RÁI·ta"
+    }
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "id": "A.pre.title",
+   "gn": "Tandepyhare porã",
+   "es": "Buenas noches",
+   "syl": "ta·nde·py·ha·RE po·RÃ"
+  },
+  {
+   "id": "A.pre.w1",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "es": "¡Buen día! ¿Cómo amaneciste?",
+   "syl": "mba·'ÉI·cha·pa ne·ko·'Ẽ"
+  },
+  {
+   "id": "A.pre.w2",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "es": "¡Buenas tardes! ¿Cómo estás?",
+   "syl": "mba·'ÉI·cha·pa nde·ka·'a·RU"
+  },
+  {
+   "id": "A.pre.w3",
+   "gn": "Tandepyhare porã",
+   "es": "¡Que tengas buenas noches!",
+   "syl": "ta·nde·py·ha·RE po·RÃ"
+  },
+  {
+   "id": "A.g1.title",
+   "gn": "Jajotopáta",
+   "es": "Despedirse",
+   "syl": "ja·jo·to·PÁ·ta"
+  },
+  {
+   "id": "A.g1.w3",
+   "gn": "Tandepyhare porã",
+   "es": "¡Que tengas buenas noches!",
+   "syl": "ta·nde·py·ha·RE po·RÃ"
+  },
+  {
+   "id": "A.g2.card",
+   "gn": "Tandepyhare porã",
+   "es": "¡Que tengas buenas noches!",
+   "syl": "ta·nde·py·ha·RE po·RÃ"
+  },
+  {
+   "id": "A.g2.song3",
+   "gn": "Tandepyhare porã!",
+   "es": "¡Que tengas buenas noches! (apoyá la cara en las manos)",
+   "syl": "ta·nde·py·ha·RE po·RÃ"
+  },
+  {
+   "id": "B.pre.t1",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "es": "¡Buenas tardes! ¿Cómo estás?"
+  },
+  {
+   "id": "B.pre.t2",
+   "gn": "Iporã, ha nde?",
+   "es": "Bien, ¿y vos?"
+  },
+  {
+   "id": "B.pre.t3",
+   "gn": "Iporã avei.",
+   "es": "Bien también."
+  },
+  {
+   "id": "B.pre.t4",
+   "gn": "Tandepyhare porã!",
+   "es": "¡Que tengas buenas noches!"
+  },
+  {
+   "id": "B.pre.t5",
+   "gn": "Tandepyhare porã!",
+   "es": "¡Que tengas buenas noches!"
+  },
+  {
+   "id": "B.g1.t1",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "es": "¡Buenas tardes! ¿Cómo estás?"
+  },
+  {
+   "id": "B.g1.t2",
+   "gn": "Iporãnte, aguyje. Ha nde?",
+   "es": "Bien, gracias. ¿Y vos?",
+   "syl": "i·po·RÃ·nte a·guy·JE ha NDE"
+  },
+  {
+   "id": "B.g1.t3",
+   "gn": "Iporã avei.",
+   "es": "Bien también."
+  },
+  {
+   "id": "B.g1.t4",
+   "gn": "Jajotopáta!",
+   "es": "¡Nos vemos!"
+  },
+  {
+   "id": "B.g1.t5",
+   "gn": "Tandepyhare porã!",
+   "es": "¡Que tengas buenas noches!"
+  },
+  {
+   "id": "B.g1.t6",
+   "gn": "Tandepyhare porã!",
+   "es": "¡Que tengas buenas noches!"
+  },
+  {
+   "id": "C.welcome",
+   "gn": "Tereg̃uahẽ porãite",
+   "es": "¡Bienvenida! ¡Bienvenido!"
+  },
+  {
+   "id": "C.arrive",
+   "gn": "og̃uahẽ",
+   "es": "llega",
+   "syl": "o·g̃ua·HẼ"
+  },
+  {
+   "id": "C.rule",
+   "gn": "Tereg̃uahẽ · Tereguahẽ",
+   "es": "La g̃ es una letra del alfabeto y se escribe en toda palabra que la tiene (hag̃ua, ko'ág̃a, og̃uahẽ, Tereg̃uahẽ), aunque la palabra lleve además una vocal nasal: el límite de la Academia es una letra nasal por sílaba, no por palabra."
+  },
+  {
+   "id": "D.g1",
+   "gn": "Mbo'esyry peteĩha",
+   "es": "Primer grado"
+  },
+  {
+   "id": "D.g2",
+   "gn": "Mbo'esyry mokõiha",
+   "es": "Segundo grado"
+  },
+  {
+   "id": "D.g3",
+   "gn": "Mbo'esyry mbohapyha",
+   "es": "Tercer grado"
+  },
+  {
+   "id": "D.g4",
+   "gn": "Mbo'esyry irundyha",
+   "es": "Cuarto grado"
+  },
+  {
+   "id": "D.g5",
+   "gn": "Mbo'esyry poha",
+   "es": "Quinto grado"
+  },
+  {
+   "id": "D.g6",
+   "gn": "Mbo'esyry poteĩha",
+   "es": "Sexto grado"
+  },
+  {
+   "id": "D.g7",
+   "gn": "Mbo'esyry pokõiha",
+   "es": "Séptimo grado"
+  },
+  {
+   "id": "D.g8",
+   "gn": "Mbo'esyry poapyha",
+   "es": "Octavo grado"
+  },
+  {
+   "id": "D.g9",
+   "gn": "Mbo'esyry porundyha",
+   "es": "Noveno grado"
+  },
+  {
+   "id": "D.card",
+   "gn": "Aime mbo'esyry peteĩhápe",
+   "es": "Estoy en primer grado"
+  },
+  {
+   "id": "E.next",
+   "gn": "Ha upéi?",
+   "es": "¿Y después?",
+   "syl": "ha u·PÉI"
+  },
+  {
+   "id": "F.title",
+   "gn": "Nemandu'ápa?",
+   "es": "¿Te acordás?",
+   "syl": "ne·ma·ndu·'Á·pa"
+  },
+  {
+   "id": "F.repasar",
+   "gn": "Jahecha jey",
+   "es": "Para repasar",
+   "syl": "ja·he·CHA JEY"
+  },
+  {
+   "id": "G.turn",
+   "gn": "Ndeháma!",
+   "es": "¡Ahora vos!",
+   "syl": "nde·HÁ·ma"
+  },
+  {
+   "id": "H.who",
+   "gn": "Mávapa oñembosaráita?",
+   "es": "¿Quién juega?",
+   "syl": "MÁ·va·pa o·ñe·mbo·sa·RÁI·ta"
+  }
+ ],
+ "readers": {
+  "form": "form: spelling, joining, endings, syllables",
+  "use": "use: is it said so, by whom and when"
+ },
+ "verdicts": [
+  {
+   "id": "A.pre.title",
+   "by": "form",
+   "gn": "Tandepyhare porã",
+   "verdict": "ok",
+   "why": "One word (ta- + nde- + pyhare), with porã apart. It is nde and not ne because pyhare has no nasal sound: «ta ne pyhare» is found 0 times. 15 of the 17 different lines join it. The stress is on the last syllable (pyharépe), so no accent is written.",
+   "source": "joj:anlp; gscr; madlad; Academy's rules, joj:spl"
+  },
+  {
+   "id": "A.pre.w1",
+   "by": "form",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "verdict": "ok",
+   "why": "ne- is right before ko'ẽ, which is nasal, and «reko'ẽ» is never written. Joining it follows the Academy's rule 4 and most lines (about 50 joined, about 15 apart). The accent on éi and the syllables are right. «¿Cómo amaneciste?» is the gloss the lessons give.",
+   "source": "joj:spl; gscr; gscr"
+  },
+  {
+   "id": "A.pre.w2",
+   "by": "form",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "verdict": "ok",
+   "why": "nde- is right because ka'aru has no nasal sound; «reka'aru» is found 0 times. For this one greeting, writing it apart is commoner (about 24 lines to 8). Joined is still the better choice: it is the rule 4 spelling, and a conjugation table writes «ndeka'aru». The stress is on the last syllable (ka'arúpe 264 times, ka'áru 0). One lesson has this same question with this same gloss, «Buenas tardes. ¿Cómo estás?».",
+   "source": "hplt; cv; madlad; joj:spl"
+  },
+  {
+   "id": "A.pre.w3",
+   "by": "form",
+   "gn": "Tandepyhare porã",
+   "verdict": "ok",
+   "why": "Same form as A.pre.title, and ta- makes it a wish, so «que tengas» matches. The note's reason is incomplete: in the children's plays two children say it plain (Ana, Hudson) and two say «porãite» (Felipe, Amy). Both are right, and the plain form is shorter.",
+   "source": "gscr; web; madlad; madlad"
+  },
+  {
+   "id": "A.g1.title",
+   "by": "form",
+   "gn": "Jajotopáta",
+   "verdict": "ok",
+   "why": "The -ta is unstressed, so the stress falls before the end of the word and the accent on á is required: 18 lines write it, 4 leave it out. The syllables ja·jo·to·PÁ·ta are right. The Spanish names the topic, as the other night titles do.",
+   "source": "joj:spl; cv"
+  },
+  {
+   "id": "A.g1.w3",
+   "by": "form",
+   "gn": "Tandepyhare porã",
+   "verdict": "ok",
+   "why": "Same string as A.pre.w3: spelling, syllables, stress and gloss are right.",
+   "source": "gscr; madlad"
+  },
+  {
+   "id": "A.g2.card",
+   "by": "form",
+   "gn": "Tandepyhare porã",
+   "verdict": "ok",
+   "why": "Same string as A.pre.w3: spelling, syllables, stress and gloss are right.",
+   "source": "gscr; madlad"
+  },
+  {
+   "id": "A.g2.song3",
+   "by": "form",
+   "gn": "Tandepyhare porã!",
+   "verdict": "fix",
+   "why": "The words are right, but they do not fit this song. The line has 2 stresses where the app's test wants 3, 4 light syllables before the first stress where 3 is the most, and no «mbyja». The other idea, «Jajotopáta, mbyja!», also has only 2 stresses, and it fills 3 of the 4 beats. «Eke porã, mbyja!» passes every count (6 syllables, 3 stresses, 1 light syllable, 4 beats) and says what the gesture shows. Its parts are ordinary Guarani: eke is 'dormí', and «oke porã» is in 25 lines. I did not find it said as a ready-made wish, so a teacher should hear it. It needs a new clip, and the test's list of taught greetings must change. To avoid a new clip, keep «Pyhare porã, mbyja!» and gloss it «¡Qué linda noche, estrella!», which is how bare «pyhare porã» is really used.",
+   "better": "Eke porã, mbyja! — «¡Dormí bien, estrella! (apoyá la cara en las manos)» — e·KE po·RÃ mby·JA",
+   "source": "the song's rules in tests/test-texts.js, counted with the app's own engine; opus («ha upéi eke. Embojo'a nde po ne akã guýpe»); gscr; cv and tw (pyhare porã = linda noche)"
+  },
+  {
+   "id": "B.pre.t1",
+   "by": "form",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "verdict": "ok",
+   "why": "Same string as A.pre.w2. A lesson has it with the same gloss.",
+   "source": "hplt; cv"
+  },
+  {
+   "id": "B.pre.t2",
+   "by": "form",
+   "gn": "Iporã, ha nde?",
+   "verdict": "ok",
+   "why": "The whole reply is in 13 lines, one of them a lesson that glosses it «Bien y Tú?». There is no question ending because «ha nde?» does not need one. «¿Y vos?» matches nde.",
+   "source": "web; hplt"
+  },
+  {
+   "id": "B.pre.t3",
+   "by": "form",
+   "gn": "Iporã avei.",
+   "verdict": "ok",
+   "why": "It stands alone as a sentence in the sources, and a lesson gives this gloss, «Bien también».",
+   "source": "cv; web; hplt"
+  },
+  {
+   "id": "B.pre.t4",
+   "by": "form",
+   "gn": "Tandepyhare porã!",
+   "verdict": "ok",
+   "why": "Same string as A.pre.w3. In the plays an adult says it to a child at bedtime.",
+   "source": "madlad; madlad"
+  },
+  {
+   "id": "B.pre.t5",
+   "by": "form",
+   "gn": "Tandepyhare porã!",
+   "verdict": "ok",
+   "why": "Same string. In the plays the child gives the same wish back to the adult.",
+   "source": "madlad; madlad"
+  },
+  {
+   "id": "B.g1.t1",
+   "by": "form",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "verdict": "ok",
+   "why": "Same string as A.pre.w2.",
+   "source": "hplt; cv"
+  },
+  {
+   "id": "B.g1.t2",
+   "by": "form",
+   "gn": "Iporãnte, aguyje. Ha nde?",
+   "verdict": "ok",
+   "why": "«iporãnte, aguyje» is attested word for word with the gloss «bien, gracias», and «Iporãnte … ha nde?» is attested too. The -nte is unstressed, so the stress stays on rã, and a nasal vowel takes no accent. a·guy·JE is right (aguyjépe, aguyjégui). The -nte adds «nomás», which the gloss can leave out.",
+   "source": "web; web; joj:spl"
+  },
+  {
+   "id": "B.g1.t3",
+   "by": "form",
+   "gn": "Iporã avei.",
+   "verdict": "ok",
+   "why": "Same string as B.pre.t3.",
+   "source": "cv; hplt"
+  },
+  {
+   "id": "B.g1.t4",
+   "by": "form",
+   "gn": "Jajotopáta!",
+   "verdict": "ok",
+   "why": "Same word as A.g1.title. ja- … -ta means 'nos encontraremos', so «¡Nos vemos!» matches.",
+   "source": "cv; joj:spl"
+  },
+  {
+   "id": "B.g1.t5",
+   "by": "form",
+   "gn": "Tandepyhare porã!",
+   "verdict": "ok",
+   "why": "Same string as A.pre.w3.",
+   "source": "madlad; gscr"
+  },
+  {
+   "id": "B.g1.t6",
+   "by": "form",
+   "gn": "Tandepyhare porã!",
+   "verdict": "ok",
+   "why": "Same string as A.pre.w3, given back by the child as in the plays.",
+   "source": "madlad; madlad"
+  },
+  {
+   "id": "C.welcome",
+   "by": "form",
+   "gn": "Tereg̃uahẽ porãite",
+   "verdict": "ok",
+   "why": "g̃ua·hẽ has two nasal letters, but in two different syllables, which the Academy's rule 3 allows. Official texts write g̃ in this verb: the State language office in 117 lines to 2, public seminars 54 to 4, Common Voice 115 to 1. ABC Color and the Bible always write plain g. The translators' guide has «Tereg̃uahẽ porãite» with porãite apart. The app wrote og̃uahẽ in 3.º grado and «Tereguahẽ» on the welcome cards, so this also leaves one spelling.",
+   "source": "joj:spl; joj:libro_gn"
+  },
+  {
+   "id": "C.arrive",
+   "by": "form",
+   "gn": "og̃uahẽ",
+   "verdict": "ok",
+   "why": "o·g̃ua·HẼ is right: g̃ua is one syllable, the stress is on the last one, and the nasal mark needs no accent beside it. The app already writes it this way.",
+   "source": "joj:spl; joj:spl"
+  },
+  {
+   "id": "C.rule",
+   "by": "form",
+   "gn": "Tereg̃uahẽ · Tereguahẽ",
+   "verdict": "ok",
+   "why": "I read rule 3 itself: «Ñe'ẽpehẽme ndoikéi oñondive mokõi taipu tĩguáva», «No concurren en la sílaba dos letras nasales». It says syllable, not word. g̃ is in its list of nasal consonants and in the official alphabet. Nothing in the published rules supports audit item g20's «one nasal mark per word», so undoing it is right. The sentence is true but circular («se escribe en toda palabra que la tiene»), so a clearer one is offered.",
+   "better": "La g̃ es una letra del alfabeto y se escribe aunque otra sílaba de la palabra tenga una vocal nasal (og̃uahẽ, Tereg̃uahẽ). La Academia solo impide dos letras nasales en la misma sílaba (hag̃ua, no hag̃uã).",
+   "source": "joj:spl; joj:libro_gn"
+  },
+  {
+   "id": "D.g1",
+   "by": "form",
+   "gn": "Mbo'esyry peteĩha",
+   "verdict": "ok",
+   "why": "Noun first in 40 different lines, ordinal first in 3. The stress is on the final -ha (peteĩháme), so no accent. The Academy names its own rules this way («Mbojojaha peteĩha»), and an Ateneo grammar calls the other order wrong.",
+   "source": "joj:spl; wiki"
+  },
+  {
+   "id": "D.g2",
+   "by": "form",
+   "gn": "Mbo'esyry mokõiha",
+   "verdict": "ok",
+   "why": "Noun first in 26 different lines, ordinal first in 6. Stress on the final -ha, so no accent.",
+   "source": "joj:spl («Mbojojaha mokõiha»); wiki"
+  },
+  {
+   "id": "D.g3",
+   "by": "form",
+   "gn": "Mbo'esyry mbohapyha",
+   "verdict": "ok",
+   "why": "Noun first in 114 different lines, ordinal first in 14. The Ateneo grammar uses this very grade as its example: «Mbo'esyry mbohapyhápe aime» is right, «Mbohapyha mbo'esyrýpe aime» is wrong.",
+   "source": "wiki; joj:spl"
+  },
+  {
+   "id": "D.g4",
+   "by": "form",
+   "gn": "Mbo'esyry irundyha",
+   "verdict": "ok",
+   "why": "Noun first in 11 different lines, ordinal first in 7. Stress on the final -ha, so no accent.",
+   "source": "joj:spl («Mbojojaha irundyha»); wiki"
+  },
+  {
+   "id": "D.g5",
+   "by": "form",
+   "gn": "Mbo'esyry poha",
+   "verdict": "ok",
+   "why": "Noun first in 6 different lines, ordinal first in 2. po + -ha gives poha, stressed on the last syllable.",
+   "source": "Count over all the corpora; wiki"
+  },
+  {
+   "id": "D.g6",
+   "by": "form",
+   "gn": "Mbo'esyry poteĩha",
+   "verdict": "ok",
+   "why": "Noun first in 3 different lines, ordinal first in 2: few lines, but the same rule as the other grades. The nasal mark on ĩ is right.",
+   "source": "Count over all the corpora; wiki"
+  },
+  {
+   "id": "D.g7",
+   "by": "form",
+   "gn": "Mbo'esyry pokõiha",
+   "verdict": "ok",
+   "why": "Noun first in 5 different lines, ordinal first in 2. The nasal mark on õ is right.",
+   "source": "smol («mbo'esyry pokõihápe»); wiki"
+  },
+  {
+   "id": "D.g8",
+   "by": "form",
+   "gn": "Mbo'esyry poapyha",
+   "verdict": "ok",
+   "why": "Noun first in 5 different lines, ordinal first in 2. No nasal mark is needed.",
+   "source": "joj:anlp («mbo'esyry 8hápe» = 8.º grado); wiki"
+  },
+  {
+   "id": "D.g9",
+   "by": "form",
+   "gn": "Mbo'esyry porundyha",
+   "verdict": "ok",
+   "why": "Noun first in 5 different lines, ordinal first in 1. No nasal mark is needed.",
+   "source": "Count over all the corpora; wiki"
+  },
+  {
+   "id": "D.card",
+   "by": "form",
+   "gn": "Aime mbo'esyry peteĩhápe",
+   "verdict": "ok",
+   "why": "aime is 'estoy', and the noun is first. Both endings are written after -ha. «peteĩháme» is commoner overall (464 lines to 146), but official texts use -pe after nasal numbers: the language office 10 to 0, public seminars 8 to 0, and the MEC's 6.º grado programme writes «6hápe». A seminar text says «mbo'esyry peteĩhápe» of children starting school.",
+   "source": "joj:seminario; madlad; madlad"
+  },
+  {
+   "id": "E.next",
+   "by": "form",
+   "gn": "Ha upéi?",
+   "verdict": "ok",
+   "why": "The stressed é comes before the last vowel, so the accent is required: «ha upéi» is in 5,401 lines, and «ha upei» in 332, mostly tweets. péi is one syllable.",
+   "source": "joj:spl; wiki"
+  },
+  {
+   "id": "F.title",
+   "by": "form",
+   "gn": "Nemandu'ápa?",
+   "verdict": "ok",
+   "why": "ne- is right because mandu'a is nasal. The -pa is joined and unstressed, so the á needs its accent: nemandu'ápa is in 149 lines, «ne mandu'ápa» in 19, and the form without the accent in 2. «¿Te acordás?» matches.",
+   "source": "joj:spl; count over all the corpora"
+  },
+  {
+   "id": "F.repasar",
+   "by": "form",
+   "gn": "Jahecha jey",
+   "verdict": "fix",
+   "why": "The syllables are wrong: jey has two, je·Y. With an ending the accent goes on the y (jeýma, jeýta) in 8,730 lines and on the e in 10. A stressed weak vowel beside a strong one makes two syllables, the same rule the app follows in pu·ra·héi and Ha·y·'u·se. The older form jevy divides the same way. The words can stay: «Jahecha jey ñane rembiapokue» is in a 1995 school book. One question is for the whole app: the MEC's writing guide joins jey when it means 'again' («oguerujey»), but the app writes «Eha'ã jey» apart. Ask a teacher, and change every case or none. «Nemandu'a hag̃ua» (ne·ma·ndu·'A ha·G̃UA) is also right, is closer to «Para repasar» and avoids that question. The MEC's 2006 module uses it as a heading four times, though over reminders and not over a review.",
+   "better": "Jahecha jey — «Para repasar» — ja·he·CHA je·Y",
+   "source": "wiki; madlad; madlad; madlad"
+  },
+  {
+   "id": "G.turn",
+   "by": "form",
+   "gn": "Ndeháma!",
+   "verdict": "ok",
+   "why": "One word, with the accent on há because -ma is unstressed: ndeháma is in 5 lines and «nde háma» in 2, cheháma in 8 and «che háma» in 2. The -ma gives the «ahora». «Ndeha!» is also a real form, but the same letters can mean 'que sos vos'. Which one children say is a question for a teacher, not one of form.",
+   "source": "gscr; gscr; opus"
+  },
+  {
+   "id": "H.who",
+   "by": "form",
+   "gn": "Mávapa oñembosaráita?",
+   "verdict": "ok",
+   "why": "The accent on ái is right and -ta does not move it: oñembosarái is written with it in 238 lines and without it in 28. Mávapa needs its accent too (3,875 lines to 38). «Mávapa» + a verb in -ta is a common frame (200 lines), though I did not find this exact question. The -ta is future, so «¿Quién va a jugar?» is the closer Spanish; «¿Quién juega?» still works just before a game.",
+   "source": "joj:spl; count over all the corpora"
+  },
+  {
+   "id": "A.pre.title",
+   "by": "use",
+   "gn": "Tandepyhare porã",
+   "verdict": "fix",
+   "why": "The wish is right, but people say it with -ite: «tande/tapende pyhare porãite» in 19 lines, 14 distinct, against 4 lines, 3 distinct, for plain «porã», and those come from one series of translated children's plays. A Paraguayan novelist opens evening events with «Tapendepyhare porãite» in three speeches. In the same plays two other children say -ite (a boy to his aunt, a girl to her mother at bedtime), so the merged note «the two children say it plain» is only half true. Plain is understood and not wrong. Bare «Pyhare porã» said to someone: none found, so dropping it is right. No recording of a grown-up wishing a child good night was found.",
+   "better": "Tandepyhare porãite · Buenas noches",
+   "source": "web; madlad; joj:anlp. Plain: gscr, web"
+  },
+  {
+   "id": "A.pre.w1",
+   "by": "use",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "verdict": "ok",
+   "why": "A real greeting: 40 lines, 31 distinct. Children say it to their mother in three family texts, neighbours say it to each other, and it is in tweets and a dictionary. 7 syllables, the same as the longest card today. The known answer «Iporã, ha nde?» fits it, and so does «Cheko'ẽ porã, ha nde?». Not found: a grown-up saying it to a child (in the texts it goes from child to mother).",
+   "source": "web, gscr; tw; web"
+  },
+  {
+   "id": "A.pre.w2",
+   "by": "use",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "verdict": "ok",
+   "why": "25 lines, 21 distinct, mostly lessons and lists of greetings. As a real greeting it is rarer: a tale (hawk to vulture), a visitor to a priest, two tweets. Nothing more natural was found for the afternoon; the wish «tandeka'aru porã» has 0 lines. 8 syllables, one more than today's longest card, so the voice should leave a small breath after «Mba'éichapa».",
+   "source": "joj:blogs; web; tw"
+  },
+  {
+   "id": "A.pre.w3",
+   "by": "use",
+   "gn": "Tandepyhare porã",
+   "verdict": "fix",
+   "why": "Same count as the title: 14 distinct lines with «porãite» against 3 plain. The morning wish of the same shape («Taneko'ẽ porãite») was found only with -ite. 8 syllables (ta·nde·py·ha·RE po·rãi·TE), as long as the afternoon card, and the children know «porãite» from «Tereg̃uahẽ porãite». If a teacher prefers the shorter card, plain is correct and understood.",
+   "better": "Tandepyhare porãite · ¡Que tengas buenas noches!",
+   "source": "web; madlad; joj:anlp"
+  },
+  {
+   "id": "A.g1.title",
+   "by": "use",
+   "gn": "Jajotopáta",
+   "verdict": "ok",
+   "why": "A real goodbye: the word is in 28 lines, 20 distinct, about 6 of them as a goodbye (the end of a phone call, leaving the house). 5 syllables. «Jajohecha peve» is the commoner goodbye in writing (about 20 distinct lines outside one web crawl); that is worth a note for families, not a reason to change a card the children have.",
+   "source": "hplt; cv; web. The other goodbye: joj:anlp, cv"
+  },
+  {
+   "id": "A.g1.w3",
+   "by": "use",
+   "gn": "Tandepyhare porã",
+   "verdict": "fix",
+   "why": "As A.pre.w3: 14 distinct lines with -ite against 3 plain. All grades should keep one form, so 3.º grado's line «Néi. Tandepyhare porã!» should follow too.",
+   "better": "Tandepyhare porãite · ¡Que tengas buenas noches!",
+   "source": "web; madlad; joj:anlp"
+  },
+  {
+   "id": "A.g2.card",
+   "by": "use",
+   "gn": "Tandepyhare porã",
+   "verdict": "fix",
+   "why": "As A.pre.w3: 14 distinct lines with -ite against 3 plain. The card must match the card of Preescolar and 1.º and the song line of the same night.",
+   "better": "Tandepyhare porãite · ¡Que tengas buenas noches!",
+   "source": "web; madlad; joj:anlp"
+  },
+  {
+   "id": "A.g2.song3",
+   "by": "use",
+   "gn": "Tandepyhare porã!",
+   "verdict": "doubt",
+   "why": "The wish sung, or said to a star: 0 lines. The song is the app's own, so no source can settle it. As Guarani the wish works for a star too. If the card becomes -ite, the line should say the same words: 8 syllables, inside the song's 6 to 8. If the star must be named, «Jajotopáta, mbyja!» (7 syllables, waving) keeps the word, but then the night's card is «Jajotopáta». A teacher should sing both.",
+   "better": "Tandepyhare porãite! · ¡Que tengas buenas noches! (apoyá la cara en las manos)",
+   "source": "none found for the use; for the words, madlad"
+  },
+  {
+   "id": "B.pre.t1",
+   "by": "use",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "verdict": "fix",
+   "why": "Question and parting do not fit: an afternoon greeting followed within 7 lines by a good-night wish or a goodbye was found 0 times outside drills that run through the whole day. The night greeting is real: 55 lines, 25 distinct; a dictionary gives «buenas noches (al llegar)», a folktale has visitors say it at the owl's house, and a children's song by a member of the Academy opens with it. Mborevi'i says it, so the child only hears it; it has the shape of the other two cards and shares «ndepyhare» with the parting. Keep «ndeka'aru?» only if the picture shows night falling before turn 4.",
+   "better": "Mba'éichapa ndepyhare? · ¡Buenas noches! ¿Cómo estás? (Mborevi'i)",
+   "source": "web; gscr = web; hplt"
+  },
+  {
+   "id": "B.pre.t2",
+   "by": "use",
+   "gn": "Iporã, ha nde?",
+   "verdict": "ok",
+   "why": "«Iporã…, ha nde?»: 67 lines, 52 distinct, 19 of them tweets. 5 syllables, already known from night 1, and it answers any of the greetings.",
+   "source": "web; hplt; web"
+  },
+  {
+   "id": "B.pre.t3",
+   "by": "use",
+   "gn": "Iporã avei.",
+   "verdict": "ok",
+   "why": "23 lines, 19 distinct, and it follows «Iporã, ha nde?» in lessons. In real talk «Iporãnte avei» is said as well.",
+   "source": "web; hplt; cv"
+  },
+  {
+   "id": "B.pre.t4",
+   "by": "use",
+   "gn": "Tandepyhare porã!",
+   "verdict": "fix",
+   "why": "The line quoted for this turn says -ite both times: «Tandepyhare porãite, Felipe.» — «Tandepyhare porãite, Tía Margarita.» Same count as the card: 14 distinct lines against 3.",
+   "better": "Tandepyhare porãite! · ¡Que tengas buenas noches! (Mborevi'i)",
+   "source": "madlad"
+  },
+  {
+   "id": "B.pre.t5",
+   "by": "use",
+   "gn": "Tandepyhare porã!",
+   "verdict": "fix",
+   "why": "Giving the same wish back is real: a boy to his aunt and a girl to her mother at bedtime, both with -ite. The child repeats what was just heard, so 8 syllables are within reach.",
+   "better": "Tandepyhare porãite! · ¡Que tengas buenas noches! (child)",
+   "source": "madlad"
+  },
+  {
+   "id": "B.g1.t1",
+   "by": "use",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "verdict": "fix",
+   "why": "A child who starts in 1.º has never met «ndeka'aru», and an afternoon greeting that ends in a good-night wish was found 0 times. «Mba'éichapa?» alone is the commonest greeting (196 lines, 165 distinct), fits any hour and is known from this unit's night 1. Better still, let the child say it: the thanks then falls where people put it (see t2). The app already has exchanges that the child opens, such as «Ikatúpa aike?».",
+   "better": "Mba'éichapa? · ¿Cómo estás? (child)",
+   "source": "web; tp-grades.js, 1.º unit 1 night 1"
+  },
+  {
+   "id": "B.g1.t2",
+   "by": "use",
+   "gn": "Iporãnte, aguyje. Ha nde?",
+   "verdict": "fix",
+   "why": "Thanks before «ha nde?»: 0 lines; the turn follows Spanish «Bien, gracias, ¿y vos?». Where thanks is found, it closes the last reply: «Iporãnte avei. Aguije» (children's song), «Iporãnte avei, aguyje ñande Rúpe!» and «Che ko'e porã avei, aguyje mante!» (tweets). «Iporãnte» is also a new form here. Turning the roles gives 5 turns instead of 6 and uses all three cards: child «Mba'éichapa?» — Mborevi'i «Iporã, ha nde?» — child «Iporã avei, aguyje.» — Mborevi'i «Jajotopáta!» — child «Tandepyhare porãite!». If Mborevi'i must ask first, the child says «Iporã, aguyje.» without «Ha nde?».",
+   "better": "Iporã, ha nde? · Bien, ¿y vos? (Mborevi'i)",
+   "source": "hplt; tw; web"
+  },
+  {
+   "id": "B.g1.t3",
+   "by": "use",
+   "gn": "Iporã avei.",
+   "verdict": "ok",
+   "why": "The reply is right (19 distinct lines). If the roles are turned as in t2, the child says it and the thanks goes here: «Iporã avei, aguyje.», which is where the song and the tweets have it.",
+   "source": "web; hplt; tw"
+  },
+  {
+   "id": "B.g1.t4",
+   "by": "use",
+   "gn": "Jajotopáta!",
+   "verdict": "ok",
+   "why": "A real goodbye in a play's phone call and on leaving. It was never seen answered by a night wish, so the pair is built, but nothing speaks against it. In the 5-turn version Mborevi'i says it and the child answers with the wish.",
+   "source": "hplt; cv"
+  },
+  {
+   "id": "B.g1.t5",
+   "by": "use",
+   "gn": "Tandepyhare porã!",
+   "verdict": "fix",
+   "why": "-ite, as in B.pre.t4. In the 5-turn version this is the child's last turn.",
+   "better": "Tandepyhare porãite! · ¡Que tengas buenas noches! (child)",
+   "source": "madlad"
+  },
+  {
+   "id": "B.g1.t6",
+   "by": "use",
+   "gn": "Tandepyhare porã!",
+   "verdict": "fix",
+   "why": "A sixth turn is over the 3 to 5 asked for. In the 5-turn version it goes away; if six turns stay, it takes -ite like the turn before it.",
+   "better": "Drop it; if it stays: Tandepyhare porãite! · ¡Que tengas buenas noches! (child)",
+   "source": "madlad"
+  },
+  {
+   "id": "C.welcome",
+   "by": "use",
+   "gn": "Tereg̃uahẽ porãite",
+   "verdict": "ok",
+   "why": "With the mark 58 lines, 43 distinct; without it 38 lines, 33 distinct. People say it for real (two tweets welcome someone home; they type it without the mark). It was found with -ite in real talk, and 7 syllables are fine for a child.",
+   "source": "joj:libro_gn; tato; cv; tw"
+  },
+  {
+   "id": "C.arrive",
+   "by": "use",
+   "gn": "og̃uahẽ",
+   "verdict": "ok",
+   "why": "Grown-ups use this verb with children of 4 to 6: «Ha moõ oguahẽ ju'i ohóvo?», «Upéi moõ oguahẽ?» (typed without the mark there). With the mark 5956 lines, 3605 distinct; without it 10714 lines, 7822 distinct, mostly a newspaper and the Bible, which leave the mark out everywhere.",
+   "source": "cv; web"
+  },
+  {
+   "id": "C.rule",
+   "by": "use",
+   "gn": "Tereg̃uahẽ · Tereguahẽ",
+   "verdict": "ok",
+   "why": "The State language office's text limits nasal letters per syllable, not per word, lists g̃ among them, and keeps «one per word» for the accent only. Careful sources follow it: that office 122 with the mark and 2 without, the 2018 seminar 58 and 4, Common Voice 122 and 1. Against: ABC Color 0 and 1245, the Bible 0 and 1043. Tell teachers that newspapers and Bibles leave the mark out, so they do not take the app's spelling for a mistake.",
+   "source": "joj:spl"
+  },
+  {
+   "id": "D.g1",
+   "by": "use",
+   "gn": "Mbo'esyry peteĩha",
+   "verdict": "ok",
+   "why": "Noun first 65 lines, 35 distinct; number first 3 lines, 2 distinct. A grammar gives the noun first as right and the app's present order as wrong. For all nine: families say the grade in Spanish («… gradope» 41 lines, 33 distinct; a mother: «oime Octavo grado-pe»), so keep the Spanish beside the Guarani.",
+   "source": "wiki; web; joj:seminario; web"
+  },
+  {
+   "id": "D.g2",
+   "by": "use",
+   "gn": "Mbo'esyry mokõiha",
+   "verdict": "ok",
+   "why": "Noun first 47 lines, 20 distinct; number first 7 lines, 4 distinct.",
+   "source": "web; gscr"
+  },
+  {
+   "id": "D.g3",
+   "by": "use",
+   "gn": "Mbo'esyry mbohapyha",
+   "verdict": "ok",
+   "why": "Noun first 184 lines, 77 distinct; number first 9 lines, 6 distinct. It is the grammar's own example, and a school book has it on its cover.",
+   "source": "wiki; gscr; cv"
+  },
+  {
+   "id": "D.g4",
+   "by": "use",
+   "gn": "Mbo'esyry irundyha",
+   "verdict": "ok",
+   "why": "Noun first 17 lines, 8 distinct; number first 7 lines, 6 distinct. The closest count of the nine, but the grammar's rule and the other eight names decide it.",
+   "source": "joj:anlp; wiki"
+  },
+  {
+   "id": "D.g5",
+   "by": "use",
+   "gn": "Mbo'esyry poha",
+   "verdict": "ok",
+   "why": "Noun first 9 lines, 4 distinct; number first 8 lines, 2 distinct. Few lines either way; it rests on the rule.",
+   "source": "web; opus; wiki"
+  },
+  {
+   "id": "D.g6",
+   "by": "use",
+   "gn": "Mbo'esyry poteĩha",
+   "verdict": "ok",
+   "why": "Noun first 9 lines, 3 distinct; number first 1 line. The MEC's own programme writes the noun first.",
+   "source": "madlad; gscr"
+  },
+  {
+   "id": "D.g7",
+   "by": "use",
+   "gn": "Mbo'esyry pokõiha",
+   "verdict": "ok",
+   "why": "Noun first 5 lines, 4 distinct; number first 2 lines, 2 distinct. A school book of 1999 has it.",
+   "source": "gscr; smol"
+  },
+  {
+   "id": "D.g8",
+   "by": "use",
+   "gn": "Mbo'esyry poapyha",
+   "verdict": "ok",
+   "why": "Noun first 5 lines, 4 distinct; number first 2 lines, 1 distinct. The other order is on a real textbook («POAPYHA MBO'ESYRY 8°»), so a teacher may have seen both.",
+   "source": "madlad; opus; against: madlad"
+  },
+  {
+   "id": "D.g9",
+   "by": "use",
+   "gn": "Mbo'esyry porundyha",
+   "verdict": "ok",
+   "why": "Noun first 9 lines, 4 distinct; number first 1 line, a textbook cover («PORUNPYHA MBO'ESYRY 9°»).",
+   "source": "gscr; cv; against: madlad"
+  },
+  {
+   "id": "D.card",
+   "by": "use",
+   "gn": "Aime mbo'esyry peteĩhápe",
+   "verdict": "ok",
+   "why": "The exact sentence was found 0 times, but its parts and order are right: the grammar's example for 3.º, and an adult student's «aime avei hína mbo'esyry pahápe». With this noun -háme is commoner than -hápe (55 lines, 26 distinct, against 7 lines, 6 distinct), while the State language office writes -hápe (8 to 0) and so does the grammar. Which of the two is a teacher's call. It is long for a card, about 11 syllables, so it belongs in 1.º and not earlier; families would say it with «primer grado».",
+   "source": "wiki; gscr; joj:seminario"
+  },
+  {
+   "id": "E.next",
+   "by": "use",
+   "gn": "Ha upéi?",
+   "verdict": "ok",
+   "why": "The best-attested string of all. In 29 recordings of grown-ups getting children of 4 to 6 to tell a story, they say «Ha upéi?» 39 times in 16 recordings, 34 times as the whole turn, with «¿Y después?» or «¿Y luego?» as its Spanish. «Upéi?» alone: 0; it only opens a longer question («Upéi moõ oho ju'i?»). 3 syllables.",
+   "source": "web; cv"
+  },
+  {
+   "id": "F.title",
+   "by": "use",
+   "gn": "Nemandu'ápa?",
+   "verdict": "ok",
+   "why": "As a whole question 10 lines, all distinct; as the start of a longer one it is common (186 lines, 139 distinct in all). A book for small children uses it alone to recall an earlier chapter, which is exactly this moment. 5 syllables.",
+   "source": "web; gscr"
+  },
+  {
+   "id": "F.repasar",
+   "by": "use",
+   "gn": "Jahecha jey",
+   "verdict": "ok",
+   "why": "«Jahecha jey» has 41 lines, 36 distinct, mostly «let's see it again». As a review heading it is only in the 3.er grado maths book, «Jahecha jey ñane rembiapokue», so the short form is a fair cut of a real school heading. The heading school readers use most to close a unit is «Nemandu'a ha eñembosarái» (15 lines, 13 distinct), a good second choice next to «Nemandu'ápa?».",
+   "source": "gscr = madlad; gscr"
+  },
+  {
+   "id": "G.turn",
+   "by": "use",
+   "gn": "Ndeháma!",
+   "verdict": "ok",
+   "why": "The turn word is real: second person with -ma 11 lines, 10 distinct, among them a whole call («¡Guarini 40-ygua, peẽháma!»), a talk to young people («nde háma ko'aga ejapo tape») and a play. A word list and Guasch's grammar explain «ndeha» as your turn, and a children's riddle goes «Ndeha, cheha, ndeha, cheha». 3 syllables. «Ko'ág̃a nde!» and «nde turno» as a turn: 0. Not found: a grown-up saying «Ndeháma!» to a small child. The only recorded grown-up who gives the turn to a child of 5 says «emombe'umi chéve nde haite», so «Nde haite!» (8 distinct lines) is the one to try if a teacher finds «Ndeháma!» bookish.",
+   "source": "web = gscr; web; gscr; web; hplt; for «nde haite»: web"
+  },
+  {
+   "id": "H.who",
+   "by": "use",
+   "gn": "Mávapa oñembosaráita?",
+   "verdict": "fix",
+   "why": "The question was found nowhere, with either verb or ending, so any form is built. This one is correct school Guarani but stiff and long (9 syllables). In the recordings grown-ups ask children «Máva…» 28 times and «Mávapa…» never, and for playing four children and three teachers say «ohuga», nobody «ñembosarái». The State language office named its own game «Jahuga». «Máva ohugáta?» has 6 syllables. If the app prefers the word of its own 1.º card «Ikatúpa añembosarái?», then «Máva oñembosaráita?» (8 syllables), still without -pa.",
+   "better": "Máva ohugáta? · ¿Quién juega?",
+   "source": "web (children); web (teachers); web («Máva oñemondýi?»); joj:spl"
+  }
+ ],
+ "changed": [
+  {
+   "id": "A.pre.title",
+   "from": "Tandepyhare porã · Buenas noches",
+   "to": "Tandepyhare porãite · Buenas noches",
+   "why": "The wish is said with -ite: with copies taken out, about ten different lines have it («Tandepyhare porãite», «Tapendepyhare porãite») and two do not, and those two are from the same translated plays, where a boy and a mother with her daughter say -ite. Sister wishes lean the same way («Taneko'ẽ porãite», «Tereg̃uahẽ porãite»). «Tandepyhare porã» is right too, and shorter."
+  },
+  {
+   "id": "A.pre.w3",
+   "from": "Tandepyhare porã · ¡Que tengas buenas noches!",
+   "to": "Tandepyhare porãite · ¡Que tengas buenas noches!",
+   "why": "The wish is said with -ite: with copies taken out, about ten different lines have it («Tandepyhare porãite», «Tapendepyhare porãite») and two do not, and those two are from the same translated plays, where a boy and a mother with her daughter say -ite. Sister wishes lean the same way («Taneko'ẽ porãite», «Tereg̃uahẽ porãite»). «Tandepyhare porã» is right too, and shorter."
+  },
+  {
+   "id": "A.g1.w3",
+   "from": "Tandepyhare porã · ¡Que tengas buenas noches!",
+   "to": "Tandepyhare porãite · ¡Que tengas buenas noches!",
+   "why": "The wish is said with -ite: with copies taken out, about ten different lines have it («Tandepyhare porãite», «Tapendepyhare porãite») and two do not, and those two are from the same translated plays, where a boy and a mother with her daughter say -ite. Sister wishes lean the same way («Taneko'ẽ porãite», «Tereg̃uahẽ porãite»). «Tandepyhare porã» is right too, and shorter."
+  },
+  {
+   "id": "A.g2.card",
+   "from": "Tandepyhare porã · ¡Que tengas buenas noches!",
+   "to": "Tandepyhare porãite · ¡Que tengas buenas noches!",
+   "why": "The wish is said with -ite: with copies taken out, about ten different lines have it («Tandepyhare porãite», «Tapendepyhare porãite») and two do not, and those two are from the same translated plays, where a boy and a mother with her daughter say -ite. Sister wishes lean the same way («Taneko'ẽ porãite», «Tereg̃uahẽ porãite»). «Tandepyhare porã» is right too, and shorter."
+  },
+  {
+   "id": "A.g2.song3",
+   "from": "Tandepyhare porã! · ¡Que tengas buenas noches! (apoyá la cara en las manos)",
+   "to": "Tandepyhare porãite! · ¡Que tengas buenas noches! (apoyá la cara en las manos)",
+   "why": "The wish is said with -ite: with copies taken out, about ten different lines have it («Tandepyhare porãite», «Tapendepyhare porãite») and two do not, and those two are from the same translated plays, where a boy and a mother with her daughter say -ite. Sister wishes lean the same way («Taneko'ẽ porãite», «Tereg̃uahẽ porãite»). «Tandepyhare porã» is right too, and shorter."
+  },
+  {
+   "id": "B.pre.t1",
+   "from": "Mba'éichapa ndeka'aru? · ¡Buenas tardes! ¿Cómo estás?",
+   "to": "Mba'éichapa ndepyhare? · ¡Buenas noches! ¿Cómo estás?",
+   "why": "With the afternoon's greeting the talk went from the afternoon to bedtime in five lines, which no source does. «Mba'éichapa ndepyhare?» is what people say on arriving at night."
+  },
+  {
+   "id": "B.pre.t4",
+   "from": "Tandepyhare porã! · ¡Que tengas buenas noches!",
+   "to": "Tandepyhare porãite! · ¡Que tengas buenas noches!",
+   "why": "The wish is said with -ite: with copies taken out, about ten different lines have it («Tandepyhare porãite», «Tapendepyhare porãite») and two do not, and those two are from the same translated plays, where a boy and a mother with her daughter say -ite. Sister wishes lean the same way («Taneko'ẽ porãite», «Tereg̃uahẽ porãite»). «Tandepyhare porã» is right too, and shorter."
+  },
+  {
+   "id": "B.pre.t5",
+   "from": "Tandepyhare porã! · ¡Que tengas buenas noches!",
+   "to": "Tandepyhare porãite! · ¡Que tengas buenas noches!",
+   "why": "The wish is said with -ite: with copies taken out, about ten different lines have it («Tandepyhare porãite», «Tapendepyhare porãite») and two do not, and those two are from the same translated plays, where a boy and a mother with her daughter say -ite. Sister wishes lean the same way («Taneko'ẽ porãite», «Tereg̃uahẽ porãite»). «Tandepyhare porã» is right too, and shorter."
+  },
+  {
+   "id": "B.g1.t1",
+   "from": "Mba'éichapa ndeka'aru? · ¡Buenas tardes! ¿Cómo estás?",
+   "to": "Mba'éichapa? · ¿Cómo estás?",
+   "why": "The child opens the talk, with the greeting its own night 1 taught, good at any hour."
+  },
+  {
+   "id": "B.g1.t2",
+   "from": "Iporãnte, aguyje. Ha nde? · Bien, gracias. ¿Y vos?",
+   "to": "Iporã, ha nde? · Bien, ¿y vos?",
+   "why": "No line was found with the thanks before «ha nde?»; a song of greetings and a tweet have it after «avei». So Mborevi'i asks back, and the child thanks in the next line."
+  },
+  {
+   "id": "B.g1.t3",
+   "from": "Iporã avei. · Bien también.",
+   "to": "Iporã avei, aguyje. · Bien también, gracias.",
+   "why": "The thanks go where people put them, after «avei»."
+  },
+  {
+   "id": "B.g1.t5",
+   "from": "Tandepyhare porã! · ¡Que tengas buenas noches!",
+   "to": "Jajotopáta! · ¡Nos vemos!",
+   "why": "The child says the parting back before the wish, so that it says the three cards of the night."
+  },
+  {
+   "id": "B.g1.t6",
+   "from": "Tandepyhare porã! · ¡Que tengas buenas noches!",
+   "to": "Tandepyhare porãite! · ¡Que tengas buenas noches!",
+   "why": "The wish is said with -ite: with copies taken out, about ten different lines have it («Tandepyhare porãite», «Tapendepyhare porãite») and two do not, and those two are from the same translated plays, where a boy and a mother with her daughter say -ite. Sister wishes lean the same way («Taneko'ẽ porãite», «Tereg̃uahẽ porãite»). «Tandepyhare porã» is right too, and shorter."
+  },
+  {
+   "id": "H.who",
+   "from": "Mávapa oñembosaráita? · ¿Quién juega?",
+   "to": "Mávapa oñembosaráita? · ¿Quién va a jugar?",
+   "why": "«-ta» is future: who is going to play."
+  }
+ ],
+ "turned_down": [
+  "A.g2.song3: «Eke porã, mbyja!» (form): it was offered to keep a beat the greetings do not have; «eke porã» was found said by nobody as a wish, and it tells the star to sleep right before the refrain asks it to shine («emimbi»).",
+  "A.g2.song3: «Jajotopáta, mbyja!» (use): the greeting «Jajotopáta» followed by a name was found nowhere, and the night's card is the good night.",
+  "A.g2.song3: «Pyhare porã, mbyja!» with another gloss (form): the child would go on hearing the words the cards drop.",
+  "H.who: «Máva ohugáta?» (use): in recordings of grown-ups with children they do ask «Máva…», never «Mávapa», and the children say -huga; -pa and ñembosarái stay because every full question of the app has -pa and the app teaches ñembosarái. A teacher may prefer the shorter one.",
+  "B.g1.t6: five lines instead of six (use): the child would not say «Jajotopáta», which is the night's title.",
+  "F.repasar: «Nemandu'a hag̃ua» (form, as another way): «Jahecha jey» heads the review pages of a school book."
+ ],
+ "after": [
+  {
+   "id": "A.g2.song3",
+   "from": "Tandepyhare porãite! · ¡Que tengas buenas noches! (apoyá la cara en las manos)",
+   "to": "Tandepyhare porãite, mbyja! · ¡Que tengas buenas noches, estrella! (apoyá la cara en las manos)",
+   "why": "The settled line was the wish alone, with low certainty. The wish followed by whom it is for is how people say it, and so the line keeps its three stresses and the star, as the song's other lines do. The song's greetings are said at their own pace, never on the beat: only its refrain is beaten, so the wish's light syllables at the start do no harm.",
+   "evidence": [
+    "smol: Tandepyhare porãite, chemborayhu, ha chembovy'áite jeke…",
+    "madlad: Tande pyhare porãite, chesy.",
+    "smol: …tereiko porã, che angirũ."
+   ]
+  },
+  {
+   "id": "A.g3.bye",
+   "from": "Néi. Tandepyhare porã! · ¡Bueno! ¡Que tengas buenas noches!",
+   "to": "Néi. Tandepyhare porãite! · ¡Bueno! ¡Que tengas buenas noches!",
+   "why": "So that the app has one way to say good night (docs/g3-unit1-check.json has the string it replaces).",
+   "evidence": [
+    "madlad: Tía Margarita: \"Tandepyhare porãite, Felipe."
+   ]
+  }
+ ],
+ "rechecks": [],
+ "left": [
+  "«Tandepyhare porãite» or the shorter «Tandepyhare porã» for a child of 5? Both are right; which would you say to a child going to bed?",
+  "The song's third line, «Tandepyhare porãite, mbyja!»: may a song wish a star good night so? Nobody was found singing the wish, or saying it to a star.",
+  "«Mávapa oñembosaráita?», «Máva oñembosaráita?» or «Máva ohugáta?», to settle who plays now?",
+  "To a child of 5 to 7: «Ndeháma!», the bare «Ndeha!», or «Nde haite!»?",
+  "«Iporã avei, aguyje.» or «Iporãnte avei, aguyje.», as in the song it was taken from?",
+  "«neko'ẽ», «ndeka'aru», «ndepyhare» joined, as here, or apart («ne ko'ẽ», «nde ka'aru»)? The sources have both.",
+  "«Jahecha jey» or «Nemandu'a hag̃ua» for «Para repasar»?",
+  "«mbo'esyry peteĩhápe» or «peteĩháme»? Both endings are printed.",
+  "On Preescolar's night 3 the speaking game says the talk, not the cards, so the child hears the morning's and the afternoon's greeting and does not say them."
+ ],
+ "rule": {
+  "gn": "Tereg̃uahẽ",
+  "es": "Se escribe con g̃ (Tereg̃uahẽ, og̃uahẽ, hag̃ua): la g̃ es una letra del alfabeto y se pone aunque otra sílaba de la palabra tenga una vocal nasal, porque lo que la Academia no admite son dos letras nasales en una misma sílaba (hag̃ua, no «hag̃uã»).",
+  "rests": [
+   "joj:spl: «Ñe'ẽpehẽme ndoikéi oñondive mokõi taipu tĩguáva. ||| No concurren en la sílaba dos letras nasales.» (the Academy's third spelling rule)",
+   "joj:spl: «las consonantes nasales (g̃, m, n, ñ)»",
+   "joj:libro_gn: «G g, G̃ g̃ , H h» (the 33 letters of the alphabet)",
+   "joj:spl: «La palabra solamente puede llevar una tilde acentual» (one accent to a word, which is not said of the nasal mark)",
+   "madlad: «mba éichapa oguahẽ ndéve» (against: an older MEC module writes it without the mark)"
+  ]
+ },
+ "final": [
+  {
+   "id": "A.pre.title",
+   "where": "Preescolar, unit 1, night 3: its title",
+   "gn": "Tandepyhare porãite",
+   "es": "Buenas noches",
+   "rests": [
+    "web: «Kuñakarai ha karaikuéra mayma: Tapendepyhare porãite.» (Tadeo Zarratea opens an evening talk with it, to several people; two other copies of the talks have it too)",
+    "madlad: «¡Tandepyhare porãite! ¡Terepytu'u porãite!» (a mother sends her daughter to bed)",
+    "madlad: «Amy: \"Tande pyhare porãite, chesy.\"» (and the girl answers)",
+    "joj:anlp: «tandepyhare porãite. ||| No lo sé, vale, bueno me ha gustado hablar contigo y que tengas una buena noche.»",
+    "gscr: «Aháma vaerã cherupápe. Tandepyhare porã.» (without -ite, also right)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "A.pre.w1",
+   "where": "Preescolar, unit 1, night 3: card 1",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "es": "¡Buen día! ¿Cómo amaneciste?",
+   "rests": [
+    "gscr: «Mba'éichapa neko'ẽ? - ¡Buenos días! ¿Cómo amaneciste?»",
+    "madlad: «- Mba'éichapa neko'ẽ?» (under «Maitei pyhareve ojepurúva (saludos de la mañana)»)",
+    "madlad: «Equivalen a \"Buenos Días\"»",
+    "web: «mba'éichapa neko'ẽ !buenos días¡, ¿cómo amaneció?» (a dictionary)",
+    "gscr: «Mba'éichapa neko'ẽ?. Ña Nati : Cheko'ẽ porã che memby ha nde?.» (a son greets his mother)",
+    "joj:libro_gn: «adjetivo posesivo ne (en vez de nde) representa una armonización regresiva» (ne, not nde, before a nasal word)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "A.pre.w2",
+   "where": "Preescolar, unit 1, night 3: card 2",
+   "gn": "Mba'éichapa ndeka'aru?",
+   "es": "¡Buenas tardes! ¿Cómo estás?",
+   "rests": [
+    "hplt: «- Mba'éichapa ndeka'aru? Buenas tardes. ¿Cómo estás?»",
+    "web: «mba'éichapa ndeka'aru buenas tardes» (a dictionary)",
+    "joj:seminario: «Mba'éichapa pendeasaje, pendeka'aru» (the 2018 seminar, to several people)",
+    "cv: «Mba'éichapa ndeka'aru.»",
+    "madlad: «Mba'éichapa nde ka'aru?» (the same, written apart)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "A.pre.w3",
+   "where": "Preescolar, unit 1, night 3: card 3",
+   "gn": "Tandepyhare porãite",
+   "es": "¡Que tengas buenas noches!",
+   "rests": [
+    "madlad: «¡Tandepyhare porãite! ¡Terepytu'u porãite!» (a mother sends her daughter to bed)",
+    "madlad: «Amy: \"Tande pyhare porãite, chesy.\"» (and the girl answers)",
+    "madlad: «Tía Margarita: \"Tandepyhare porãite, Felipe.»",
+    "madlad: «Felipe: \"Tandepyhare porãite, Tía Margarita.\"»",
+    "web: «Kuñakarai ha karaikuéra mayma: Tapendepyhare porãite.» (Tadeo Zarratea opens an evening talk with it, to several people; two other copies of the talks have it too)",
+    "joj:anlp: «tandepyhare porãite. ||| No lo sé, vale, bueno me ha gustado hablar contigo y que tengas una buena noche.»",
+    "gscr: «Aháma vaerã cherupápe. Tandepyhare porã.» (without -ite, also right)",
+    "web: «Hudson: \"¡Tande pyhare porã!\"» (without -ite; two lines before, the same boy says «Tandepyhare porãite»)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "A.g1.title",
+   "where": "1.º grado, unit 1, night 3: its title",
+   "gn": "Jajotopáta",
+   "es": "Despedirse",
+   "rests": [
+    "hplt: «- Victor: Jajotopáta upéicharõ.»",
+    "hplt: «ahava'erã Carla rógape, jajotopáta!»",
+    "cv: «Jajotopáta kurive.»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "A.g1.w3",
+   "where": "1.º grado, unit 1, night 3: card 3",
+   "gn": "Tandepyhare porãite",
+   "es": "¡Que tengas buenas noches!",
+   "rests": [
+    "madlad: «¡Tandepyhare porãite! ¡Terepytu'u porãite!» (a mother sends her daughter to bed)",
+    "madlad: «Amy: \"Tande pyhare porãite, chesy.\"» (and the girl answers)",
+    "web: «Kuñakarai ha karaikuéra mayma: Tapendepyhare porãite.» (Tadeo Zarratea opens an evening talk with it, to several people; two other copies of the talks have it too)",
+    "gscr: «Aháma vaerã cherupápe. Tandepyhare porã.» (without -ite, also right)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "A.g2.card",
+   "where": "2.º grado, unit 6, night 3: card 3",
+   "gn": "Tandepyhare porãite",
+   "es": "¡Que tengas buenas noches!",
+   "rests": [
+    "madlad: «¡Tandepyhare porãite! ¡Terepytu'u porãite!» (a mother sends her daughter to bed)",
+    "madlad: «Amy: \"Tande pyhare porãite, chesy.\"» (and the girl answers)",
+    "web: «Kuñakarai ha karaikuéra mayma: Tapendepyhare porãite.» (Tadeo Zarratea opens an evening talk with it, to several people; two other copies of the talks have it too)",
+    "gscr: «Aháma vaerã cherupápe. Tandepyhare porã.» (without -ite, also right)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "A.g2.song3",
+   "where": "2.º grado, unit 6, night 3: the song's line 3, said by Mborevi'i",
+   "gn": "Tandepyhare porãite, mbyja!",
+   "es": "¡Que tengas buenas noches, estrella! (apoyá la cara en las manos)",
+   "rests": [
+    "smol: Tandepyhare porãite, chemborayhu, ha chembovy'áite jeke…",
+    "madlad: Tande pyhare porãite, chesy.",
+    "smol: …tereiko porã, che angirũ."
+   ],
+   "sure": "low"
+  },
+  {
+   "id": "B.pre.t1",
+   "where": "Preescolar, unit 1, night 3: the talk's line 1, said by Mborevi'i",
+   "gn": "Mba'éichapa ndepyhare?",
+   "es": "¡Buenas noches! ¿Cómo estás?",
+   "rests": [
+    "web: «mba'éichapa ndepyhare buenas noches (al llegar)» (a dictionary)",
+    "hplt: «- Mba'éichapa ndepyhare? - Buenas noches.» (a lesson; next line «¿Cómo estás?»)",
+    "gscr: «\"Mba'éichapa pendepyhare\", he'íjekoraka'e hikuái. \"Iporãmínte\", ombohováikuri karai Ulo» (two visitors arrive on a moonlit night, and the answer)",
+    "cv: «Mba'éichapa ndepyhare.»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.pre.t2",
+   "where": "Preescolar, unit 1, night 3: the talk's line 2, said by the child",
+   "gn": "Iporã, ha nde?",
+   "es": "Bien, ¿y vos?",
+   "rests": [
+    "web: «Iporã, ha nde? Bien y Tú?» (the answer to «Mba'éichapa?»)",
+    "web: «¿Bien y tú? Iporãnte …ha nde?» (the answer to «Mba'éichapa neko'ẽ karai?»)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.pre.t3",
+   "where": "Preescolar, unit 1, night 3: the talk's line 3, said by Mborevi'i",
+   "gn": "Iporã avei.",
+   "es": "Bien también.",
+   "rests": [
+    "web: «Iporã avei. Bien tambien» (the answer to «Iporã, ha nde?»)",
+    "hplt: «- Iporã avei - Bien también»",
+    "cv: «Iporã avei.»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.pre.t4",
+   "where": "Preescolar, unit 1, night 3: the talk's line 4, said by Mborevi'i",
+   "gn": "Tandepyhare porãite!",
+   "es": "¡Que tengas buenas noches!",
+   "rests": [
+    "madlad: «Tía Margarita: \"Tandepyhare porãite, Felipe.»",
+    "madlad: «¡Tandepyhare porãite! ¡Terepytu'u porãite!» (a mother sends her daughter to bed)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.pre.t5",
+   "where": "Preescolar, unit 1, night 3: the talk's line 5, said by the child",
+   "gn": "Tandepyhare porãite!",
+   "es": "¡Que tengas buenas noches!",
+   "rests": [
+    "madlad: «Felipe: \"Tandepyhare porãite, Tía Margarita.\"»",
+    "madlad: «Amy: \"Tande pyhare porãite, chesy.\"» (and the girl answers)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.g1.t1",
+   "where": "1.º grado, unit 1, night 3: the talk's line 1, said by the child",
+   "gn": "Mba'éichapa?",
+   "es": "¿Cómo estás?",
+   "rests": [
+    "web: «Mba'éichapa? Como estás?»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.g1.t2",
+   "where": "1.º grado, unit 1, night 3: the talk's line 2, said by Mborevi'i",
+   "gn": "Iporã, ha nde?",
+   "es": "Bien, ¿y vos?",
+   "rests": [
+    "web: «Iporã, ha nde? Bien y Tú?» (the answer to «Mba'éichapa?»)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.g1.t3",
+   "where": "1.º grado, unit 1, night 3: the talk's line 3, said by the child",
+   "gn": "Iporã avei, aguyje.",
+   "es": "Bien también, gracias.",
+   "rests": [
+    "hplt: «che pyhare pora ha nde. Iporante avei. Aguije» (the end of a song of greetings by Julia Segovia de Borba, typed without its marks)",
+    "tw: «che asaje porã ha nde? iporãnte avei, aguije» (the same song)",
+    "tw: «Iporãnte avei, aguyje ñande Rúpe!»",
+    "web: «Iporã avei. Bien tambien» (the answer to «Iporã, ha nde?»)",
+    "«Iporã avei, aguyje» without -nte, word for word: none found"
+   ],
+   "sure": "medium"
+  },
+  {
+   "id": "B.g1.t4",
+   "where": "1.º grado, unit 1, night 3: the talk's line 4, said by Mborevi'i",
+   "gn": "Jajotopáta!",
+   "es": "¡Nos vemos!",
+   "rests": [
+    "hplt: «ahava'erã Carla rógape, jajotopáta!»",
+    "hplt: «- Victor: Jajotopáta upéicharõ.»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.g1.t5",
+   "where": "1.º grado, unit 1, night 3: the talk's line 5, said by the child",
+   "gn": "Jajotopáta!",
+   "es": "¡Nos vemos!",
+   "rests": [
+    "hplt: «ahava'erã Carla rógape, jajotopáta!»",
+    "hplt: «- Victor: Jajotopáta upéicharõ.»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "B.g1.t6",
+   "where": "1.º grado, unit 1, night 3: the talk's line 6, said by the child",
+   "gn": "Tandepyhare porãite!",
+   "es": "¡Que tengas buenas noches!",
+   "rests": [
+    "madlad: «¡Tandepyhare porãite! ¡Terepytu'u porãite!» (a mother sends her daughter to bed)",
+    "madlad: «Amy: \"Tande pyhare porãite, chesy.\"» (and the girl answers)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "C.welcome",
+   "where": "Preescolar and 1.º grado, unit 1, night 2: the welcome",
+   "gn": "Tereg̃uahẽ porãite",
+   "es": "¡Bienvenida! ¡Bienvenido!",
+   "rests": [
+    "joj:libro_gn: «Tereg̃uahẽ porãite ||| Benvenido/a»",
+    "joj:libro_gn: «Tereg̃uahẽ porãite ||| Welcome»",
+    "tato: «Tereg̃uahẽ porãite Tatoeba Rembiaporã rendápe.»",
+    "joj:spl: «Ñe'ẽpehẽme ndoikéi oñondive mokõi taipu tĩguáva. ||| No concurren en la sílaba dos letras nasales.» (the Academy's third spelling rule)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "C.arrive",
+   "where": "3.º grado, unit 2, night 1: a card",
+   "gn": "og̃uahẽ",
+   "es": "llega",
+   "rests": [
+    "cv: «Mba'éichapa og̃uahẽ upépe.»",
+    "joj:spl: «Ñe'ẽpehẽme ndoikéi oñondive mokõi taipu tĩguáva. ||| No concurren en la sílaba dos letras nasales.» (the Academy's third spelling rule)",
+    "lines with and without the mark on this verb, counted in the corpora of this check: State language office 117 to 2, 2018 seminar 54 to 4, Common Voice 121 to 1; ABC Color 0 to 1159 and the Bible 0 to 987, which write «hagua» without it too"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g1",
+   "where": "the Guarani name of 1.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry peteĩha",
+   "es": "Primer grado",
+   "rests": [
+    "web: «Mbo'esyry peteĩha, Mbo'esyry mokõiha, Mbo'esyry mbohapyha» (titles of school books)",
+    "joj:seminario: «Ñomongeta peteĩha . ||| Primer panel .»",
+    "wiki: «Mbo'esyry mbohapyhápe aime» (a grammar, under «Ja'ekuaa:» (it can be said))",
+    "wiki: «Mbohapyha mbo'esyrýpe aime» (the same page, under «Ndaja'ekuaái:» (it cannot))"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g2",
+   "where": "the Guarani name of 2.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry mokõiha",
+   "es": "Segundo grado",
+   "rests": [
+    "web: «Mbo'esyry peteĩha, Mbo'esyry mokõiha, Mbo'esyry mbohapyha» (titles of school books)",
+    "gscr: «mbo'ehaópe mbo'esyry mokõiha ha mbohapyhápe»",
+    "joj:seminario: «Ñomongeta mokõiha . ||| Segundo panel .»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g3",
+   "where": "the Guarani name of 3.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry mbohapyha",
+   "es": "Tercer grado",
+   "rests": [
+    "wiki: «oñemohendáva tero rire. Techapyrã: Mbo'esyry mbohapyha.» (the grammar's rule: the ordinal goes after the noun)",
+    "cv: «upépe omohu'ãkuri mbo'esyry mbohapyha»",
+    "gscr: «SURUKU'A MBO'ESYRY MBOHAPYHA» (a school book)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g4",
+   "where": "the Guarani name of 4.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry irundyha",
+   "es": "Cuarto grado",
+   "rests": [
+    "joj:anlp: «Ahayhu mbo'esyry irundyha. ||| Me gustaba el cuarto grado.»",
+    "joj:seminario: «Ñomongeta irundyha . ||| Cuarto panel .»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g5",
+   "where": "the Guarani name of 5.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry poha",
+   "es": "Quinto grado",
+   "rests": [
+    "web: «Ha'e omotenondéramoguare mbo'esyry poha»",
+    "joj:seminario: «Ñomongeta poha . ||| Quinto panel .»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g6",
+   "where": "the Guarani name of 6.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry poteĩha",
+   "es": "Sexto grado",
+   "rests": [
+    "madlad: «Temimbo'ekuéra mbo'esyry poteĩha pegua rembiapo» (a school's own work)",
+    "gscr: «ojapo mbo'esyry poteĩha»",
+    "joj:seminario: «Ñomongeta poteĩha . ||| Sexto panel .»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g7",
+   "where": "the Guarani name of 7.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry pokõiha",
+   "es": "Séptimo grado",
+   "rests": [
+    "gscr: «7mo Ñe'ẽ ha ñe'ẽporãhaipyre guarani. Mbo'esyry Pokõiha» (a school book)",
+    "gscr: «añemoarandu mbo'esyry pokõiha guive»",
+    "joj:seminario: «Ñomongeta pokõiha . ||| Séptimo panel .»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g8",
+   "where": "the Guarani name of 8.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry poapyha",
+   "es": "Octavo grado",
+   "rests": [
+    "madlad: «Temimbo'ekuéra mbo'esyry poapyha pegua rembiapo»",
+    "opus: «mbo'esyry poapyha guarani»",
+    "joj:seminario: «Ñomongeta poapyha . ||| Octavo panel .»",
+    "madlad: «POAPYHA MBO'ESYRY 8°» (against: one school book series puts the ordinal first)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.g9",
+   "where": "the Guarani name of 9.º grado (window.__tpMeta)",
+   "gn": "Mbo'esyry porundyha",
+   "es": "Noveno grado",
+   "rests": [
+    "gscr: «Temimbo'ekuéra omohu'ã mbo'esyry porundyha»",
+    "cv: «mbo'esyry porundyhápema oĩ.»",
+    "joj:seminario: «Ñomongeta porundyha . ||| Noveno panel .»"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "D.card",
+   "where": "1.º grado, unit 1, night 2: a card",
+   "gn": "Aime mbo'esyry peteĩhápe",
+   "es": "Estoy en primer grado",
+   "rests": [
+    "madlad: «Pe mbo'esyry peteĩhápe roĩme»",
+    "joj:seminario: «oikéva mbo'esyry peteĩhápe»",
+    "wiki: «Mbo'esyry mbohapyhápe aime» (a grammar, under «Ja'ekuaa:» (it can be said))",
+    "gscr: «mbo'esyry peteĩháme» (the other ending, also right)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "E.next",
+   "where": "the sentence game (Build.dc.html): what Mborevi'i asks after a miss",
+   "gn": "Ha upéi?",
+   "es": "¿Y después?",
+   "rests": [
+    "web: «B - Ha upéi?» (a grown-up helps a child tell a story; the next line says «Y después?»)",
+    "web: «B - Ha upéi? Y luego? And then?»",
+    "cv: «Ha upéi?»",
+    "«Upéi?» alone as a question: none found"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "F.title",
+   "where": "the words that come back at the start of a night (C.RECALL and C.VOICE.recall)",
+   "gn": "Nemandu'ápa?",
+   "es": "¿Te acordás?",
+   "rests": [
+    "web: «¿Nemandu'ápa?»",
+    "gscr: «¿Nemandu'ápa? Si, rréi Nabucodonosor»",
+    "madlad: «Nemandu'a ha eñembosarái» (a heading that comes back in a 1.er grado school book)"
+   ],
+   "sure": "high"
+  },
+  {
+   "id": "F.repasar",
+   "where": "Para grandes, «PARA REPASAR»",
+   "gn": "Jahecha jey",
+   "es": "Para repasar",
+   "rests": [
+    "madlad: «Jahecha jey ñane rembiapokue.» (a heading that comes back in a 3.er grado mathematics book)",
+    "web: «Jahecha jeymína mba'épa he'i»",
+    "opus: «repasar hechajey»",
+    "wiki: «muanduhe (hai térã pureko) ojehekuavo pu'ae kangy ári» (the stress on a weak vowel (i, u, y) keeps the two vowels in two syllables: je·Y)"
+   ],
+   "sure": "medium",
+   "on_a_screen": false
+  },
+  {
+   "id": "G.turn",
+   "where": "the child's turn in a talk and in the story it makes",
+   "gn": "Ndeháma!",
+   "es": "¡Ahora vos!",
+   "rests": [
+    "web: «turno s. -ha; cheha es mi turno, ndeha tu turno.» (a dictionary)",
+    "web: «O que é o que é: Agora tu, agora» (the riddle «Ndeha, cheha, ndeha, cheha», whose answer is the feet)",
+    "gscr: «Eremína chupe, ndeháma, tosẽ?» (a play)",
+    "web: «peẽháma!- osapukái upe karai» (called out to several: your turn)",
+    "tato: «Cheháma amba'apo hag̃ua ka'aru peve.»",
+    "joj:blogs: «Che haitéma hína ko'ág̃a. ||| Es mi turno ahora.»",
+    "«Ko'ág̃a nde!»: none found"
+   ],
+   "sure": "medium",
+   "on_a_screen": false
+  },
+  {
+   "id": "H.who",
+   "where": "the question of the screen where a child says who is playing",
+   "gn": "Mávapa oñembosaráita?",
+   "es": "¿Quién va a jugar?",
+   "rests": [
+    "madlad: «Máva ome'ẽta ko'ág̃a?» (a play, people at a ring game settle whose turn it is; the next line answers «Che ame'ẽta»)",
+    "glot: «Ojejaho'iva'erã ava oñembosaráitava resa aópe» (rules of a children's game: the one who is going to play is blindfolded)",
+    "tato: «Mávapa omomarandúta?» (the same shape)",
+    "tato: «Mávapa ohepyme'ẽta?» (the same shape)",
+    "the whole question, with this verb or with -huga: none found"
+   ],
+   "sure": "medium",
+   "on_a_screen": false
+  },
+  {
+   "id": "A.g3.bye",
+   "where": "3.º grado, unit 1, night 2: the talk's last line, said by the child",
+   "gn": "Néi. Tandepyhare porãite!",
+   "es": "¡Bueno! ¡Que tengas buenas noches!",
+   "rests": [
+    "madlad: Tía Margarita: \"Tandepyhare porãite, Felipe."
+   ],
+   "sure": "high"
+  }
+ ],
+ "voice": [],
+ "still_held": []
+}

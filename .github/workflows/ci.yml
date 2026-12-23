@@ -1,11 +1,12 @@
 # The checks, on every push (main's too) and every pull request, and on demand: the app's logic in Node (every
 # tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the
-# screens of 2.º grado's unit 6 and of 3.º grado's unit 1), the voice check's tests (numpy and scipy installed for those
-# on waves and of the MP3 step), then a browser: the share picture (site/og.png) held to what
-# tools/render/site-images.js draws, every voice clip decoded, three nights played through the site's start page (1.º
-# grado's first, the first of 2.º grado's unit 6, and 3.º grado's second), and four passes of tools/render/overflow.js
-# (a minute or so each): the sky's sheets of units and the pairs game's word cards (--words), the path's header with
-# every unit (--heads), 3.º grado's unit 1, screen by screen (--g3), and the app's other screens (--screens).
+# screens of 2.º grado's unit 6, of 3.º grado's units and of the words a night opens with), the voice check's tests
+# (numpy and scipy installed for those on waves and of the MP3 step), then a browser: the share picture (site/og.png)
+# held to what tools/render/site-images.js draws, every voice clip decoded, three nights played through the site's
+# start page (1.º grado's first, the first of 2.º grado's unit 6, and 3.º grado's second), and five passes of
+# tools/render/overflow.js (a minute or so each): the sky's sheets of units and the pairs game's word cards (--words),
+# the path's header with every unit (--heads), 3.º grado's unit 1 (--g3) and unit 2 (--tales), screen by screen, and the
+# app's other screens (--screens).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about twenty minutes),
 # and tools/render/mix-check.js (about 50 minutes here), in a job of its own. GitHub Pages publishes the site from the
@@ -81,6 +82,17 @@ jobs:
           TP_SAMPLE='{"id":"g3u01n3","game":"steps","track":"L2"}' node tests/runlogic.js project/Order.dc.html
           TP_SAMPLE='{"id":"g3u01n3","game":"sentence","track":"BI"}' node tests/runlogic.js project/Build.dc.html
           TP_SAMPLE='{"id":"g3u01c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
+          # 3.º grado's unit 2: a tale told, its pictures in order, its map of questions (with the voice off), a story
+          # made, the race said with Mborevi'i, and the big star that asks about the tales
+          TP_SAMPLE='{"id":"g3u02n1","game":"tale","track":"L2"}' node tests/runlogic.js project/Story.dc.html
+          TP_SAMPLE='{"id":"g3u02n1","game":"order","track":"L2"}' node tests/runlogic.js project/Order.dc.html
+          TP_SAMPLE='{"id":"g3u02n2","game":"wh","track":"L1","voice":false}' node tests/runlogic.js project/Map.dc.html
+          TP_SAMPLE='{"id":"g3u02n3","game":"make","track":"BI"}' node tests/runlogic.js project/Make.dc.html
+          TP_SAMPLE='{"id":"g3u02n3","game":"say","track":"L2"}' node tests/runlogic.js project/Say.dc.html
+          TP_SAMPLE='{"id":"g3u02c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
+          # the words from before that a night opens with, heard and read
+          TP_SAMPLE='{"id":"g1u02n3","game":"recall","track":"L2"}' node tests/runlogic.js project/Pick.dc.html
+          TP_SAMPLE='{"id":"g1u04n1","game":"recall","track":"L1"}' node tests/runlogic.js project/Pick.dc.html
 
       # the versions of tools/audio/requirements.txt: the voice check's tests on waves (the four changes, cut.py) and of
       # the MP3 step need them (the MP3 step's also needs ffmpeg with LAME, and is skipped, saying so, without it)
@@ -115,14 +127,15 @@ jobs:
 
       # on the walk's server (8766): every unit's name whole in the sky's sheets, and every word card the pairs game can
       # deal whole on its card, each at 12 px or more; the path's header with each unit, off Mborevi'i, its ring over
-      # him, measured again as each font comes in; 3.º grado's unit 1, every screen of its games, its big star and its
-      # end cards, in three phone windows, with the voice on and off; the app's other screens in two, each thing to tap
-      # at least 64 px of the drawing and no star on a line of text (each exits 1 on a problem)
-      - name: The sky's sheets, word cards, path headers, 3.º grado's unit 1 and the app's screens (overflow.js)
+      # him, measured again as each font comes in; 3.º grado's units 1 and 2, every screen of their games, their big
+      # stars and their end cards, in three phone windows, with the voice on and off; the app's other screens in two,
+      # each thing to tap at least 64 px of the drawing and no star on a line of text (each exits 1 on a problem)
+      - name: The sky's sheets, word cards, path headers, 3.º grado's units and the app's screens (overflow.js)
         run: |
           node tools/render/overflow.js --words
           node tools/render/overflow.js --heads
           node tools/render/overflow.js --g3
+          node tools/render/overflow.js --tales
           node tools/render/overflow.js --screens
 
       - name: What the site adds (tools/render/site-checks.js)
