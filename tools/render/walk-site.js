@@ -1,9 +1,12 @@
 // Drives the App board like a child would (SITE=1: through the site's start page, index.html) and screenshots the states the standalone boards never show.
 // Through the site it then plays 2.º grado's unit 6 too: from 2.º grado with units 1 to 5 lit (kept on the device),
 // tonight's night, the poem's: the first game with its text card after the words, the rhyme game, the poem said with
-// its hidden word.
+// its hidden word. And 3.º grado's second night: its first game, the house where the child does what Mborevi'i says
+// (every instruction carried out), the evening's talk. PART=1, 2 or 3 (with SITE=1) walks one of these three alone, so
+// that they can run at once.
 const { chromium } = require('playwright');
 const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ? '/render/site-' : '/render/walk-');
+const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.split(',').indexOf(String(n)) >= 0;
 // It exits with code 1 when the walk stopped (or could not start) or the page threw an error, so that a script or a CI
 // can tell.
 (async () => {
@@ -52,45 +55,49 @@ const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ?
     p.on('pageerror', (e) => log.push('pageerror: ' + String(e).slice(0, 200)));
     await p.goto(process.env.SITE ? require('./url.js').BASE + 'index.html' : require('./url.js')('App.dc.html'), { waitUntil: 'networkidle' });
     await wait(1200);
-    await click('link', /Epáy/); await wait(900);
-    await shot('01-welcome-awake');
-    await click('link', /Jaha, vamos/);
-    await click('button', /^1\.º grado/);
-    await click('link', /Elegir 1\.º grado/);
-    await click('link', /¡Vamos!/);
-    await click('link', /A caminar/);
-    await shot('02-main-start');
-    await click('link', /¡Vamos!/);
-    await click('link', /^Jaha!/);
-    // Meet: next card until the end panel
-    for (let i = 0; i < 12 && !(await visible('link', /Al juego que sigue/)); i++) { await click('button', /Upéi/); }
-    await shot('03-meet-done');
-    await click('link', /Al juego que sigue/);
-    await shot('04-tonight-one-done');
-    await click('link', /^Jaha!/);
-    // Pick: a first try (may be wrong), then answer every round
-    const opts = p.getByRole('button', { name: /^Dibujo:/ });
-    await opts.nth(0).click(); await wait(250);
-    await shot('05-pick-first-try');
-    await pickAll(opts, '06-pick-feedback');
-    await shot('07-pick-done');
-    await click('link', /Seguir/);
-    await click('link', /^Jaha!/);
-    await shot('08-third-game');
-    // Say: say each phrase, then go on
-    await sayAll((i, when) => (i === 0 && when === 'said' ? '09-say-heard' : ''));
-    await shot('10-say-done');
-    await click('link', /Seguir/);
-    await wait(1800);
-    await shot('11-main-walked');
-    /* the grown-ups' icon opens on a press-and-hold (its ring fills; letting go once it is full opens their screen) */
-    const icon = await p.locator('a[aria-label^="Para grandes"]').first().boundingBox();
-    await p.mouse.move(icon.x + icon.width / 2, icon.y + icon.height / 2); await p.mouse.down(); await wait(1700); await p.mouse.up(); await wait(650);
-    await wait(500);
-    await p.evaluate(() => { document.querySelectorAll('*').forEach((el) => { const s = getComputedStyle(el); if (s.overflowY === 'auto' && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; }); });
-    await wait(400);
-    await shot('12-grownups-voice');
-    if (process.env.SITE) {
+    if (part(1)) {
+      await click('link', /Epáy/); await wait(900);
+      await shot('01-welcome-awake');
+      await click('link', /Jaha, vamos/);
+      await click('button', /^1\.º grado/);
+      await click('link', /Elegir 1\.º grado/);
+      await click('button', /^Más castellano/);
+      await click('link', /¡Vamos!/);
+      await click('link', /A caminar/);
+      await shot('02-main-start');
+      await click('link', /¡Vamos!/);
+      await click('link', /^Jaha!/);
+      // Meet: next card until the end panel
+      for (let i = 0; i < 12 && !(await visible('link', /Al juego que sigue/)); i++) { await click('button', /Upéi/); }
+      await shot('03-meet-done');
+      await click('link', /Al juego que sigue/);
+      await shot('04-tonight-one-done');
+      await click('link', /^Jaha!/);
+      // Pick: a first try (may be wrong), then answer every round
+      const opts = p.getByRole('button', { name: /^Dibujo:/ });
+      await opts.nth(0).click(); await wait(250);
+      await shot('05-pick-first-try');
+      await pickAll(opts, '06-pick-feedback');
+      await shot('07-pick-done');
+      await click('link', /Seguir/);
+      await click('link', /^Jaha!/);
+      await shot('08-third-game');
+      // Say: say each phrase, then go on
+      await sayAll((i, when) => (i === 0 && when === 'said' ? '09-say-heard' : ''));
+      await shot('10-say-done');
+      await click('link', /Seguir/);
+      await wait(1800);
+      await shot('11-main-walked');
+      /* the grown-ups' icon opens on a press-and-hold (its ring fills; letting go once it is full opens their
+         screen) */
+      const icon = await p.locator('a[aria-label^="Para grandes"]').first().boundingBox();
+      await p.mouse.move(icon.x + icon.width / 2, icon.y + icon.height / 2); await p.mouse.down(); await wait(1700); await p.mouse.up(); await wait(650);
+      await wait(500);
+      await p.evaluate(() => { document.querySelectorAll('*').forEach((el) => { const s = getComputedStyle(el); if (s.overflowY === 'auto' && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; }); });
+      await wait(400);
+      await shot('12-grownups-voice');
+    }
+    if (process.env.SITE && part(2)) {
       // 2.º grado's unit 6, its first night (the poem's), from the path with units 1 to 5 lit, kept on the device
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g2', 'L2', C.sessions('g2').findIndex((s) => s.unit === 6)); st.home = 'g2'; C.store(st); });
       await p.reload({ waitUntil: 'networkidle' }); await wait(1200);
@@ -119,6 +126,38 @@ const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ?
       await click('link', /Seguir/);
       await wait(1800);
       await shot('21-unit6-night-done');
+    }
+    if (process.env.SITE && part(3)) {
+      // 3.º grado's second night, from its path with the first night done, kept on the device
+      await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g3', 'L2', 1); st.home = 'g3'; C.store(st); });
+      await p.reload({ waitUntil: 'networkidle' }); await wait(1200);
+      await shot('22-grade3-path');
+      await click('link', /¡Vamos!/);
+      await click('link', /^Jaha!/);
+      for (let i = 0; i < 16 && !(await visible('link', /Al juego que sigue/)); i++) await click('button', /Upéi/);
+      await click('link', /Al juego que sigue/);
+      await click('link', /^Jaha!/);
+      const things = p.locator('#frame button[aria-label^="Luz de la "], #frame button[aria-label^="Televisor de la "]');
+      if (!(await things.count())) throw new Error('the house did not open');
+      await shot('23-grade3-house');
+      /* each instruction: every lamp and set in turn until one does what was said; they answer again once the next
+         instruction comes (or the end card does) */
+      const ready = () => p.waitForFunction(() => [...document.querySelectorAll('#frame a')].some((x) => /Seguir/.test(x.textContent)) || ![...document.querySelectorAll('#frame button')].some((x) => /^(Luz|Televisor) de la /.test(x.getAttribute('aria-label')) && x.getAttribute('aria-disabled') === 'true'), null, { timeout: 8000 });
+      for (let round = 0; round < 9; round++) {
+        await ready();
+        if (await visible('link', /Seguir/)) break;
+        if (round === 2) { await wait(700); await shot('24-grade3-second-house'); }
+        for (let k = 0; k < await things.count(); k++) { await things.nth(k).click(); await wait(350); if (await p.getByText(/Iporãite!/).count()) break; }
+      }
+      if (!(await visible('link', /Seguir/))) throw new Error('the house did not end');
+      await wait(700);
+      await shot('25-grade3-house-done');
+      await click('link', /Seguir/);
+      await click('link', /^Jaha!/);
+      await sayAll((i, when) => (i === 1 && when === 'said' ? '26-grade3-say' : ''));
+      await click('link', /Seguir/);
+      await wait(1800);
+      await shot('27-grade3-night-done');
     }
   } catch (e) {
     log.push('stopped: ' + String(e).split('\n')[0].slice(0, 300));

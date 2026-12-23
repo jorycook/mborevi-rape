@@ -1,13 +1,14 @@
 # The checks, on every push (main's too) and every pull request, and on demand: the app's logic in Node (every
-# tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the new
-# screens of 2.º grado's unit 6), the voice check's tests (numpy and scipy installed for those on waves and of the MP3
-# step), then a browser: the share picture (site/og.png) held to what tools/render/site-images.js draws, every voice
-# clip decoded, two nights played through the site's start page (1.º grado's first, and the first of 2.º grado's unit
-# 6), and two passes of tools/render/overflow.js (about 65 and 80 s on GitHub's runner): the sky's sheets
-# of units and the pairs game's word cards (--words), and the path's header with every unit (--heads).
+# tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the
+# screens of 2.º grado's unit 6 and of 3.º grado's unit 1), the voice check's tests (numpy and scipy installed for those
+# on waves and of the MP3 step), then a browser: the share picture (site/og.png) held to what
+# tools/render/site-images.js draws, every voice clip decoded, three nights played through the site's start page (1.º
+# grado's first, the first of 2.º grado's unit 6, and 3.º grado's second), and four passes of tools/render/overflow.js
+# (a minute or so each): the sky's sheets of units and the pairs game's word cards (--words), the path's header with
+# every unit (--heads), 3.º grado's unit 1, screen by screen (--g3), and the app's other screens (--screens).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about twenty minutes),
-# and tools/render/mix-check.js (about half an hour here), in a job of its own. GitHub Pages publishes the site from the
+# and tools/render/mix-check.js (about 50 minutes here), in a job of its own. GitHub Pages publishes the site from the
 # branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going
 # live.
 name: CI
@@ -22,7 +23,7 @@ on:
         type: boolean
         default: false
       mix_check:
-        description: Also run tools/render/mix-check.js, main's files mixed with these (about half an hour)
+        description: Also run tools/render/mix-check.js, main's files mixed with these (about 50 minutes)
         type: boolean
         default: false
 
@@ -59,7 +60,7 @@ jobs:
           done
           node tools/audio/voiced.js --check
           for track in L1 L2 BI; do
-            for grade in pre g1 g2; do QUIET=1 node tests/flow-test.js "$track" "$grade"; done
+            for grade in pre g1 g2 g3; do QUIET=1 node tests/flow-test.js "$track" "$grade"; done
           done
           node tests/flow-test2.js
           for board in project/*.dc.html; do node tests/runlogic.js "$board"; done
@@ -72,6 +73,14 @@ jobs:
           TP_SAMPLE='{"id":"g2u06n3","game":"song","track":"BI"}' node tests/runlogic.js project/Say.dc.html
           TP_SAMPLE='{"id":"g2u06n1","track":"L2"}' node tests/runlogic.js project/Meet.dc.html
           TP_SAMPLE='{"id":"g2u06c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
+          # 3.º grado's unit 1: the first game with what each thing is used for, what a task needs, the house at night,
+          # the recipe in order, a sentence to build, and the big star that asks about the tasks and the recipe
+          TP_SAMPLE='{"id":"g3u01n1","track":"L2"}' node tests/runlogic.js project/Meet.dc.html
+          TP_SAMPLE='{"id":"g3u01n1","game":"use","track":"L2"}' node tests/runlogic.js project/Pick.dc.html
+          TP_SAMPLE='{"id":"g3u01n2","game":"house","track":"L1","voice":false}' node tests/runlogic.js project/House.dc.html
+          TP_SAMPLE='{"id":"g3u01n3","game":"steps","track":"L2"}' node tests/runlogic.js project/Order.dc.html
+          TP_SAMPLE='{"id":"g3u01n3","game":"sentence","track":"BI"}' node tests/runlogic.js project/Build.dc.html
+          TP_SAMPLE='{"id":"g3u01c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
 
       # the versions of tools/audio/requirements.txt: the voice check's tests on waves (the four changes, cut.py) and of
       # the MP3 step need them (the MP3 step's also needs ffmpeg with LAME, and is skipped, saying so, without it)
@@ -97,7 +106,7 @@ jobs:
       - name: Every voice clip decodes
         run: node tests/test-clips.js
 
-      - name: Two nights played through the site's start page (walk-site.js exits 1 on a stop or a page error)
+      - name: Three nights played through the site's start page (walk-site.js exits 1 on a stop or a page error)
         run: |
           python3 -m http.server 8766 --bind 127.0.0.1 > /dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8766/index.html > /dev/null && break; sleep 1; done
@@ -106,11 +115,15 @@ jobs:
 
       # on the walk's server (8766): every unit's name whole in the sky's sheets, and every word card the pairs game can
       # deal whole on its card, each at 12 px or more; the path's header with each unit, off Mborevi'i, its ring over
-      # him, measured again as each font comes in (each exits 1 on a problem)
-      - name: The sky's sheets of units, the pairs game's word cards and the path's headers (tools/render/overflow.js --words, --heads)
+      # him, measured again as each font comes in; 3.º grado's unit 1, every screen of its games, its big star and its
+      # end cards, in three phone windows, with the voice on and off; the app's other screens in two, each thing to tap
+      # at least 64 px of the drawing and no star on a line of text (each exits 1 on a problem)
+      - name: The sky's sheets, word cards, path headers, 3.º grado's unit 1 and the app's screens (overflow.js)
         run: |
           node tools/render/overflow.js --words
           node tools/render/overflow.js --heads
+          node tools/render/overflow.js --g3
+          node tools/render/overflow.js --screens
 
       - name: What the site adds (tools/render/site-checks.js)
         if: ${{ inputs.site_checks }}

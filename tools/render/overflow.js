@@ -3,13 +3,18 @@
 // Then the site in two phone windows smaller than the drawing (360×560: a 360×640 Android phone with Chrome's bars;
 // 390×664: an iPhone in Safari), where the whole screen is drawn smaller: for each screen, the scale, its smallest text
 // (in the drawing's px and on the screen) and the controls whose tap area is under 64 px of the drawing.
-// On every board on its own and every screen visited, two more checks: no star of the sky on a line of text (a dot by a
-// letter reads as one more mark; the path and the sky of grades, whose Milky Way carries its dust under their labels by
-// design, are left out), and no line Mborevi'i says covered by something drawn over it (his bubble).
+// On every board on its own and every screen visited, three more checks: no star of the sky on a line of text (a dot by
+// a letter reads as one more mark; the path and the sky of grades, whose Milky Way carries its dust under their labels
+// by design, are left out), no line Mborevi'i says covered by something drawn over it (his bubble), and nothing drawn
+// past the sides of the card it stands in (a sentence too long for its row of boxes).
 // Then 2.º grado's unit 6 (its poem, tongue twister and song), screen by screen as a child gets through them, in those
 // two windows and in one of the drawing's own size, with the voice on and off (each screen kept in render/overflow/);
 // besides the checks above, there: anything the screen clips, text under 12 px, a line of syllable chips on more than
 // two rows, a row of the text card whose Guarani takes more than two lines.
+// Then 3.º grado's unit 1 (its instructions), the same way and with the same checks, the three windows at once: a
+// thing's card with its task under it, «Mba'épa reikotevẽ?», the house at night, the recipe in order, the sentence in
+// words and the big star, each as it opens, after a miss, answered and at its end; and each of the night's sentences
+// whole in its boxes.
 // Then every unit's big star played to its end in those two phone windows: no star of the sky on its end card's lines.
 // Then the path's header (the unit's place in its grade, its title, its Spanish) with each unit of every grade, those
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
@@ -59,14 +64,15 @@
 // inside a line (a run of letters, with ' or ’ inside it, whose boxes lie on two lines: «Mymbakué / ra»). On unit 6's
 // tongue twister and song, «Ehendu raẽ» rests (aria-disabled, dimmed) while a round is under way, and is live again
 // once it is over. Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a
-// line, a line covered, a word broken, and on unit 6's screens text under 12 px or a line on more rows than it may take
-// (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the path's header on Mborevi'i, a star or a
-// control, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not shown,
-// mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not one for each of its words, an
-// animation it cannot hold, or its pixel reader reading its fixture cards wrong.
-// Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --unit6, --ends, --heads
-// or --words runs only that pass: unit 6's screens, the big stars' end cards, the path's headers, the sky's sheets of
-// units and the pairs game's word cards (several may be named)
+// line, a line covered, something past its card, a word broken, and on the two units' screens text under 12 px or a
+// line on more rows than it may take (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the
+// path's header on Mborevi'i, a star or a control, a word card's word not drawn, past its card, under 12 px, faint, low
+// in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not
+// one for each of its words, an animation it cannot hold, or its pixel reader reading its fixture cards wrong.
+// Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
+// --unit6, --g3, --ends, --heads or --words runs only that pass: every board on its own, the app's screens in two phone
+// windows, 2.º grado's unit 6, 3.º grado's unit 1, the big stars' end cards, the path's headers, the sky's sheets of
+// units and the pairs game's word cards (several may be named, so that the whole can be split over several commands)
 // HINTING=none, slight, medium or full launches Chromium with --font-render-hinting= that value (nothing when it is
 // unset, as before; any other value stops the run with exit code 2). Where fonts are hinted, a line's width does not
 // follow its size in proportion. Headless Chromium hints them in full unless told otherwise, as on GitHub's runner,
@@ -87,9 +93,15 @@ if (HINTING && !/^(none|slight|medium|full)$/.test(HINTING)) {
   process.exit(2);
 }
 const only = process.argv.slice(2).filter((a) => !/^--/.test(a));
-/* only the passes named: --unit6 (unit 6's screens), --ends (the big stars' end cards), --heads (the path's headers),
-   --words (the sky's sheets of units, the pairs game's word cards) */
+/* only the passes named: --boards (every board on its own), --screens (the app's screens in two phone windows),
+   --unit6 (2.º grado's unit 6), --g3 (3.º grado's unit 1), --ends (the big stars' end cards), --heads (the path's
+   headers), --words (the sky's sheets of units, the pairs game's word cards) */
 const pass = process.argv.slice(2).filter((a) => /^--/.test(a)).map((a) => a.slice(2));
+const PASSES = ['boards', 'screens', 'unit6', 'g3', 'ends', 'heads', 'words'];
+if (pass.some((x) => !PASSES.includes(x))) {
+  console.error('no such pass: --' + pass.filter((x) => !PASSES.includes(x)).join(', --') + ' (they are --' + PASSES.join(', --') + ')');
+  process.exit(2);
+}
 const SIZES = [[360, 560], [390, 664]];
 /* the screens visited in each window, through the App's own handlers (as a tap would), from 1.º grado with unit 1
    lit; 'Sky+units' is the sky with its sheet of units open («Jugar otra vez»), whose stars a child taps; a game is
@@ -171,6 +183,25 @@ const COVERED = `(() => { ${alpha}
   });
   return [...out];
 })()`;
+/* what is drawn past the sides of the card it stands in (a box with round corners and a border, 200 px of the drawing
+   wide or more): a line of text, or a box with a border of its own, by more than a pixel. A sentence too long for its
+   row of boxes shows here, though the screen clips none of it; a ring laid over a key does not count (it lets taps
+   through) */
+const SPILLS = `(() => { ${alpha}
+  const { fr, rb, s } = frame();
+  const edge = (cs) => (cs.borderLeftStyle === 'none' ? 0 : parseFloat(cs.borderLeftWidth));
+  const cardOf = (el) => { for (let e = el; e && e !== fr; e = e.parentElement) { const cs = getComputedStyle(e);
+    if (edge(cs) >= 2 && parseFloat(cs.borderTopLeftRadius) >= 16 && e.getBoundingClientRect().width >= 200 * s) return e.getBoundingClientRect(); } return null; };
+  const at = (x) => Math.round((x - rb.left) / s);
+  const out = [];
+  const past = (q, el, what) => { const c = cardOf(el); if (c && (q.left < c.left - s || q.right > c.right + s)) out.push(what + ' (' + at(q.left) + ' to ' + at(q.right) + ', its card ' + at(c.left) + ' to ' + at(c.right) + ')'); };
+  const w = document.createTreeWalker(fr, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const t = n.textContent.trim(); if (t && !n.parentElement.closest('svg')) lines(n, fr, rb, s).forEach((L) => past(L.r, n.parentElement, '«' + t.slice(0, 28) + '»')); }
+  fr.querySelectorAll('div, span, a, button').forEach((el) => { const cs = getComputedStyle(el); const q = el.getBoundingClientRect();
+    if (!el.parentElement || edge(cs) < 2 || q.width < 2 || cs.visibility === 'hidden' || +cs.opacity === 0 || cs.pointerEvents === 'none') return;
+    past(q, el.parentElement, 'a box «' + (el.innerText || el.getAttribute('aria-label') || '').replace(/\\s+/g, ' ').trim().slice(0, 28) + '»'); });
+  return [...new Set(out)];
+})()`;
 /* the words broken inside a line, on every screen visited: a word (a run of letters, with ' or ’ inside it, also across
    the text nodes of one box: «y» + «pe») of text that shows (in no svg, not hidden, not a screen reader's clipped box)
    whose boxes, as a Range gives them, lie on more than one line (boxes whose middles are a quarter of their height
@@ -247,7 +278,10 @@ const BOARD = (method) => `(() => { const el = document.getElementById('frame');
 const ROUND = `(() => { const b = ${BOARD('questions')} || ${BOARD('roundsOf')}; return !b ? null : b.state.finished ? 'end' : b.state.r; })()`;
 const RIGHT = `(() => { const b = ${BOARD('questions')};
   if (b) { const q = b.qList[Math.min(b.state.r, b.qList.length - 1)]; const right = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q;
-    return { at: (q.cards || []).findIndex((c) => c.picKey === right.picKey), kind: q.kind || (q.review ? 'review word' : 'word') }; }
+    /* a question on a word keeps no cards of its own: its card on the screen, by the Spanish its label begins with */
+    const at = q.cards ? q.cards.findIndex((c) => c.picKey === right.picKey) : [...document.querySelectorAll('#frame button[aria-label^="Dibujo:"]')]
+      .map((e) => e.getAttribute('aria-label')).findIndex((l) => l === 'Dibujo: ' + right.es || l.indexOf('Dibujo: ' + right.es + ', ') === 0);
+    return { at, kind: q.kind || (q.review ? 'review word' : 'word') }; }
   const p = ${BOARD('roundsOf')}; const R = p && (p.roundsList || [])[p.state.r];
   return R ? { at: R.options.findIndex((o) => o.right), kind: R.options.length + ' cards' } : { at: -1, kind: '' }; })()`;
 /* the big star's cards in the order to try them: the right one first (its Spanish begins its label: «Dibujo: pato» or
@@ -376,41 +410,108 @@ const U6 = [
   /* the grade's last star: every step of 2.º grado done, Shine's button opens the sky, and says why under it */
   ['Shine+all', null, null, async (u) => { await u.allDone(); await u.look('the last star'); }]
 ];
-/* the unit 6 pass (U6): in each window, from 2.º grado with units 1 to 5 lit, every screen with the voice on, then
-   off */
-async function unit6(b) {
+/* 3.º grado's unit 1, its instructions: the same, on each of its games. A round is answered through the board on screen
+   (u.do: its own handlers, as a tap would call them, the wrong thing or the right one, by what the board was dealt),
+   and the end card is reached as the last answer reaches it (u.over) */
+const DO = {
+  /* what a task needs: the picture of the thing, or another */
+  use: `const b = ${BOARD('roundsOf')}; const w = b.wordsList[b.state.r]; b.renderVals().options.filter((o) => (o.key === w.picKey) === right)[0].pick();`,
+  /* the house: the thing the instruction names in its room, or the same thing in the other room */
+  house: `const b = ${BOARD('plan')}; const a = b.plan().asks[b.state.q]; b.renderVals().rooms[right ? a.room : 1 - a.room][a.thing === 'tesape' ? 'lamp' : 'tv'].pick();`,
+  /* the recipe: the next step's card, or the one after it */
+  steps: `const b = ${BOARD('plan')}; const P = b.plan(), r = b.state.r, n = b.state.placed.length; b.renderVals().cards[P.decks[r].indexOf(P.rounds[r][n + (right ? 0 : 1)])].pick();`,
+  /* the sentence: the next word's key, or another one still in its place */
+  sentence: `const b = ${BOARD('wordsOf')}; const w = b.wordsList[b.state.r]; b.renderVals().keys.filter((k) => k.off !== 'true' && (k.t === w.parts[b.state.got.length]) === right)[0].tap();`
+};
+const G3 = [
+  /* a thing's card: its word, its picture, and its task in a row under «Ehendu» (the longest is the pot's, the last) */
+  ['Meet+use', 'g3u01n1', 'meet', async (u) => {
+    await u.look('broom'); await u.next(400); await u.next(400); await u.next(400); await u.look('pot'); await u.next(); await u.look('end');
+  }],
+  ['Use', 'g3u01n1', 'use', async (u) => {
+    await u.look('round 1'); await u.do('use', false); await u.look('a miss'); await u.do('use', true); await u.look('found');
+    await u.over('roundsOf'); await u.look('end');
+  }],
+  ['Meet+turn', 'g3u01n2', 'meet', async (u) => { await u.look('light on'); await u.next(400); await u.next(400); await u.look('television on'); }],
+  /* the house as it is dealt, after two misses (what to do rings), once it is done, and dark at its end */
+  ['House', 'g3u01n2', 'house', async (u) => {
+    await u.look('instruction 1'); await u.do('house', false); await u.wait(500); await u.do('house', false); await u.look('two misses');
+    await u.do('house', true); await u.look('done'); await u.over('plan'); await u.look('end');
+  }],
+  ['Say+turn', 'g3u01n2', 'say', async (u) => { for (let k = 0; k < 4; k++) { await u.look('line ' + (k + 1)); await u.next(400); } await u.look('end'); }],
+  ['Meet+steps', 'g3u01n3', 'meet', async (u) => { await u.look('step 1'); for (let k = 0; k < 4; k++) await u.next(400); await u.look('step 5'); }],
+  ['Steps', 'g3u01n3', 'steps', async (u) => {
+    await u.look('round 1'); await u.do('steps', false); await u.look('a miss'); await u.do('steps', true); await u.look('a step in');
+    await u.over('plan', { r: 1, placed: [], finished: false }); await u.look('round 2'); await u.over('plan'); await u.look('end');
+  }],
+  ['Sentence', 'g3u01n3', 'sentence', async (u) => {
+    await u.look('sentence 1'); await u.do('sentence', false); await u.look('a miss'); await u.do('sentence', true); await u.look('a word in');
+    await u.over('wordsOf', { r: 2, got: [], used: [], bad: null, done: false }); await u.look('sentence 3');
+    for (let k = 0; k < 6 && !(await u.state('wordsOf', 'done')); k++) await u.do('sentence', true, 60);
+    await u.look('built'); await u.over('wordsOf'); await u.look('end');
+  }],
+  /* each of the night's sentences whole in its boxes, over as many plays as deal them all */
+  ['Sentence+whole', 'g3u01n3', 'sentence', async (u) => {
+    const seen = [], all = await u.sentences();
+    for (let play = 0; play < 12 && seen.length < all.length; play++) {
+      await u.again('play' + play);
+      const dealt = await u.dealt('wordsOf');
+      for (let r = 0; r < dealt.length; r++) {
+        if (seen.includes(dealt[r])) continue;
+        seen.push(dealt[r]);
+        await u.over('wordsOf', { r, got: [], used: [], bad: null, done: false });
+        for (let k = 0; k < 9 && !(await u.state('wordsOf', 'done')); k++) await u.do('sentence', true, 60);
+        await u.look('whole ' + seen.length + ', ' + dealt[r].split(/\s+/).length + ' words');
+      }
+    }
+    if (seen.length < all.length) throw new Error('only ' + seen.length + ' of the ' + all.length + ' sentences were dealt');
+  }],
+  /* the big star: each of its questions, as it is asked and once it is answered, then its end card */
+  ['Check+g3', 'g3u01c', null, async (u) => {
+    for (let k = 0; k < 6 && (await u.where()) !== 'end'; k++) { const kind = (await u.right()).kind; await u.look('question ' + (k + 1) + ', ' + kind); await u.answer(); if (kind === 'line') await u.look('answered ' + (k + 1)); await u.round(); }
+    await u.look('end');
+  }],
+  /* its first star lit on Shine, and the path once all that is written of the grade is played */
+  ['Shine+g3', null, null, async (u) => { await u.allDone(); await u.look('its star'); await u.main(); await u.look('the path, all that is written played', true); }]
+];
+/* a unit's pass (2.º grado's unit 6: U6; 3.º grado's unit 1: G3): in each window, from its grade with the units before
+   it lit, every screen with the voice on, then off; the windows one after another, or (at once) all at the same
+   time */
+async function unitPass(b, grade, unit, screens, atOnce) {
   fs.mkdirSync(SHOTS, { recursive: true });
-  for (const [w, h] of U6SIZES) {
+  const visitAll = async ([w, h]) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     const p = await ctx.newPage();
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
     const wait = (ms) => p.waitForTimeout(ms);
     const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
-    const before = `const C = window.tpCourse; const st = C.sample('g2', 'L2', C.sessions('g2').findIndex((s) => s.unit === 6));`;
+    const before = `const C = window.tpCourse; const st = C.sample('${grade}', 'L2', C.sessions('${grade}').findIndex((s) => s.unit === ${unit}));`;
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
-    await p.evaluate(`(() => { localStorage.clear(); ${before} st.home = 'g2'; C.store(st); })()`);
+    await p.evaluate(`(() => { localStorage.clear(); ${before} st.home = '${grade}'; C.store(st); })()`);
     await p.reload({ waitUntil: 'networkidle' }); await wait(900);
     await p.evaluate(() => { window.__tpSalt = ''; });
     for (const off of [false, true]) {
       await app(`a.act.save({ voice: ${!off} });`);
-      for (const [name, id, game, visit] of U6) {
+      for (const [name, id, game, visit] of screens) {
         const screen = name + (off ? '+off' : '');
         let was = null;
         const button = (label) => p.locator(`#frame button[aria-label="${label}"]`);
         const u = {
-          look: async (what) => {
+          /* dusty: the path's own screen, whose Milky Way carries its dust under what is written on it (DUSTY) */
+          look: async (what, dusty) => {
             const m = await p.evaluate(MEASURE);
-            const stars = await p.evaluate(STARS);
+            const stars = dusty ? [] : await p.evaluate(STARS);
             const covered = await p.evaluate(COVERED);
             const clipped = await p.evaluate(CLIPPED);
+            const spilt = await p.evaluate(SPILLS);
             const rows = await p.evaluate(ROWS);
             const broken = await p.evaluate(WORDS);
             const tiny = m.min && m.min < 12 ? 1 : 0;
             await p.screenshot({ path: SHOTS + `${w}x${h}-${screen}-${what}.png`.replace(/[^\w.+-]+/g, '-') });
-            problems += m.small.length + stars.length + covered.length + clipped.length + rows.length + tiny + broken.length;
+            problems += m.small.length + stars.length + covered.length + clipped.length + spilt.length + rows.length + tiny + broken.length;
             console.log(`${w}x${h} ${(screen + ' · ' + what).padEnd(34)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
-              (tiny ? ' | text under 12 px' : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : '') + (rows.length ? ' | ' + rows.join(', ') : '') +
+              (tiny ? ' | text under 12 px' : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (rows.length ? ' | ' + rows.join(', ') : '') +
               (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
           },
           /* «Ehendu raẽ» on a beat (the tongue twister, the song), where it is on the screen (the voice on): resting
@@ -444,22 +545,41 @@ async function unit6(b) {
             await p.locator('#frame button[aria-label^="Dibujo:"]').nth(r.at).click(); await wait(450);
           },
           round: async () => { await p.waitForFunction(`(${ROUND}) !== ${JSON.stringify(was)}`, null, { timeout: 9000 }); await wait(800); },
+          /* every step of the grade that is written, done, and Shine */
           allDone: async () => {
-            await app(`const C = window.tpCourse; const all = C.sample('g2', 'L2', C.sessions('g2').length); a.act.save({ done: all.done, checks: all.checks }); a.act.go('Shine');`);
+            await app(`const C = window.tpCourse; const all = C.sample('${grade}', 'L2', C.sessions('${grade}').map((s) => s.ready).lastIndexOf(true) + 1); a.act.save({ done: all.done, checks: all.checks }); a.act.go('Shine');`);
             await wait(1500);
+          },
+          main: async () => { await app("a.act.go('Main');"); await wait(900); },
+          wait,
+          /* one answer on the game on screen (DO), right or wrong; a field of the board's state; the board's state set
+             as its last answer (or the last of a round) leaves it */
+          do: async (what, right, ms) => { await p.evaluate(`(() => { const right = ${!!right}; ${DO[what]} })()`); await wait(ms || 450); },
+          state: (method, field) => p.evaluate(`(${BOARD(method)} || { state: {} }).state[${JSON.stringify(field)}]`),
+          /* the game opened again with another deal (the salt); what it dealt, by its Guarani; the night's sentences */
+          again: async (salt) => { await p.evaluate((x) => { window.__tpSalt = x; }, salt); await app(`a.act.go('Tonight');`); await wait(700); await app(`a.act.open(${JSON.stringify(id)}, ${JSON.stringify(game)});`); await wait(500); },
+          dealt: (method) => p.evaluate(`${BOARD(method)}.wordsList.map((w) => w.gn)`),
+          sentences: () => p.evaluate(`window.tpCourse.sentencesOf(window.tpCourse.session(${JSON.stringify(id)})).map((w) => w.gn)`),
+          over: async (method, st) => {
+            await p.evaluate(`(() => { const b = ${BOARD(method)}; b.timers.forEach((t) => clearTimeout(t)); b.setState(${JSON.stringify(st || { finished: true, right: false, done: false, said: false, voiced: false })}); })()`);
+            await wait(900);
           }
         };
         if (id) { await app(`a.act.open(${JSON.stringify(id)}, ${JSON.stringify(game)});`); await wait(900); }
         try { await visit(u); } catch (e) { problems++; console.log(`${w}x${h} ${screen}: stopped: ${String(e).split('\n')[0].slice(0, 160)}`); }
-        /* back on the path, with units 1 to 5 lit again (the last star lit them all) */
+        await p.evaluate(() => { window.__tpSalt = ''; });
+        /* back on the path, with the units before this one lit again (the last star lit them all) */
         await app(`${before} a.act.save({ done: st.done, checks: st.checks }); a.act.go('Main');`); await wait(600);
       }
     }
     if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
     await ctx.close();
-  }
+  };
+  if (atOnce) await Promise.all(U6SIZES.map(visitAll));
+  else for (const size of U6SIZES) await visitAll(size);
 }
-/* every unit's big star (Preescolar, 1.º and 2.º grado), with the units before it lit, played to its end card (each
+/* every unit's big star that is written (Preescolar and 1.º to 3.º grado), with the units before it lit, played to its
+   end card (each
    question answered by its right card, PICK), the voice off, in the two phone windows: the stars of the sky on the
    card's lines («Mbyja guasu omimbi!», «¡La estrella grande brilla!» and how it went), a line Mborevi'i says covered,
    anything the screen clips */
@@ -474,7 +594,7 @@ async function ends(b) {
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
     await p.evaluate(() => { window.__tpSalt = ''; });
-    const checks = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...['pre', 'g1', 'g2'].map((g) => C.sessions(g).filter((s) => s.kind === 'check').map((s) => [g, s.id]))); });
+    const checks = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...['pre', 'g1', 'g2', 'g3'].map((g) => C.sessions(g).filter((s) => s.kind === 'check' && s.ready).map((s) => [g, s.id]))); });
     for (const [g, id] of checks) {
       await app(`const C = window.tpCourse; const st = C.sample(${JSON.stringify(g)}, 'L2', C.sessions(${JSON.stringify(g)}).findIndex((s) => s.id === ${JSON.stringify(id)}));
         a.act.save({ grade: ${JSON.stringify(g)}, home: ${JSON.stringify(g)}, done: st.done, checks: st.checks, voice: false, view: null, viewFrom: null, walk: null, cur: null, game: null, screen: 'Main' }); a.act.open(${JSON.stringify(id)});`);
@@ -1449,7 +1569,7 @@ let problems = 0;
   if (HINTING) console.log('Chromium launched with --font-render-hinting=' + HINTING);
   const b = await chromium.launch(HINTING ? { args: ['--font-render-hinting=' + HINTING] } : {});
   for (const name of canvas.order) {
-    if (pass.length || only.length && !only.includes(name)) continue;
+    if (pass.length && !pass.includes('boards') || only.length && !only.includes(name)) continue;
     const fr = canvas.boards[name];
     const p = await b.newPage({ viewport: { width: fr.w, height: fr.h }, deviceScaleFactor: 1 });
     await p.goto(require('./url.js')(name), { waitUntil: 'networkidle' });
@@ -1480,12 +1600,13 @@ let problems = 0;
     });
     const stars = DUSTY.includes(name.replace('.dc.html', '')) ? [] : await p.evaluate(STARS);
     const covered = await p.evaluate(COVERED);
+    const spilt = await p.evaluate(SPILLS);
     const broken = await p.evaluate(WORDS);
-    problems += (r.offenders || []).length + stars.length + covered.length + broken.length;
-    console.log(name, JSON.stringify(r) + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
+    problems += (r.offenders || []).length + stars.length + covered.length + spilt.length + broken.length;
+    console.log(name, JSON.stringify(r) + (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
     await p.close();
   }
-  if (!only.length && !pass.length) {
+  if (!only.length && (!pass.length || pass.includes('screens'))) {
     for (const [w, h] of SIZES) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
       const p = await ctx.newPage();
@@ -1505,16 +1626,18 @@ let problems = 0;
         const m = await p.evaluate(MEASURE);
         const stars = DUSTY.includes(screen.split('+')[0]) ? [] : await p.evaluate(STARS);
         const covered = await p.evaluate(COVERED);
+        const spilt = await p.evaluate(SPILLS);
         const broken = await p.evaluate(WORDS);
-        problems += m.small.length + stars.length + covered.length + broken.length;
+        problems += m.small.length + stars.length + covered.length + spilt.length + broken.length;
         console.log(`${w}x${h} ${screen.padEnd(9)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
-          (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
+          (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : ''));
         if (off) await p.evaluate(`(() => { const a = ${APP}; if (a) a.act.save({ voice: true }); })()`);
       }
       await ctx.close();
     }
   }
-  if (!only.length && (!pass.length || pass.includes('unit6'))) await unit6(b);
+  if (!only.length && (!pass.length || pass.includes('unit6'))) await unitPass(b, 'g2', 6, U6);
+  if (!only.length && (!pass.length || pass.includes('g3'))) await unitPass(b, 'g3', 1, G3, true);
   if (!only.length && (!pass.length || pass.includes('ends'))) await ends(b);
   if (!only.length && (!pass.length || pass.includes('heads'))) await heads(b);
   if (!only.length && (!pass.length || pass.includes('words'))) { await sheets(b); await pairs(b); }

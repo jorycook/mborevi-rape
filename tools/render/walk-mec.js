@@ -18,6 +18,7 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render/mec-';
     await click('button', /^3\.º grado/); await shot('grade-g3');
     await click('button', /^2\.º grado/); await shot('grade-g2');
     await click('link', /Elegir 2\.º grado/);
+    await click('button', /^Más castellano/);
     await click('link', /¡Vamos!/);
     await click('link', /A caminar/); await wait(800);
     await shot('main-g2');

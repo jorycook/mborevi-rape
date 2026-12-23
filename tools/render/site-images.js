@@ -35,8 +35,8 @@ const OG = `<!doctype html>
   h1 { margin: 0; font: 800 112px/1 'Baloo 2', 'Nunito', sans-serif; letter-spacing: -1px; }
   .sub { margin: 14px 0 0; font: 800 44px/1.1 'Nunito', sans-serif; color: #FFD34E; }
   .lead { margin: 30px 0 0; font: 700 27px/1.4 'Nunito', sans-serif; color: #E6DEFF; max-width: 640px; }
-  .chips { margin: 30px 0 0; display: flex; gap: 12px; }
-  .chips span { padding: 8px 18px; border-radius: 999px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418;
+  .chips { margin: 30px 0 0; display: flex; gap: 12px; white-space: nowrap; }
+  .chips span { padding: 8px 16px; border-radius: 999px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418;
     font: 800 22px/1.2 'Nunito', sans-serif; }
   .phone { position: absolute; right: 80px; top: 26px; width: 266px; height: 576px; border-radius: 40px; overflow: hidden;
     border: 6px solid #3B2418; box-shadow: 0 10px 0 #3B2418; background: #110A38; }
@@ -51,7 +51,7 @@ const OG = `<!doctype html>
 <h1>Mborevi Rape</h1>
 <p class="sub">guaraní para chicos</p>
 <p class="lead">Mborevi'i, un tapir bebé, camina por la Vía Láctea de lección en lección, con los grados del MEC del Paraguay.</p>
-<div class="chips"><span>Preescolar</span><span>1.º grado</span><span>2.º grado</span></div>
+<div class="chips"><span>Preescolar</span><span>1.º grado</span><span>2.º grado</span><span>Parte de 3.º grado</span></div>
 </div>
 <div class="phone"><div id="welcome"></div></div>
 <script>

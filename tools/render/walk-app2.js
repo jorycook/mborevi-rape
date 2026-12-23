@@ -18,6 +18,7 @@ const OUT = require('path').resolve(__dirname, '..', '..') + '/render2/walk-';
     await click('link', /Jaha, vamos/);
     await click('button', /^1\.º grado/);
     await click('link', /Elegir 1\.º grado/);
+    await click('button', /^Más castellano/);
     await click('link', /¡Vamos!/);
     await click('link', /A caminar/);
     await shot('02-main-start');

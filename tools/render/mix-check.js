@@ -11,15 +11,22 @@
 //     them with the old version's copy) and walks: the start page (a 1.º grado child's path), tonight, its first game;
 //     the first game of a night of Preescolar and of 2.º grado; every game of each of 2.º grado's unit 6 nights; unit
 //     6's big star, played to its end, and Shine (when this version of the engine offers no unit 6, the big star
-//     before it). Each step is a page load with the child's progress for it kept on the device;
+//     before it); the first game of 3.º grado's unit 1 (its cards have a row more), each game that unit brings (what a
+//     task needs, the house at night, the recipe in order, a sentence in its words) and its big star, unless this
+//     version of the engine offers none of them. Each step is a page load with the child's progress for it kept on the
+//     device;
 //   - also with tp-course.js and tp-grades.js failing together, and a visit with no connection at all after one
 //     where tp-course.js failed (the copies are then a mix);
+//   - a board or an engine script new in this version has no older copy on the phone: while its requests fail the page
+//     must say that it could not open the app and offer to try again; the line is then given back, «Probar de nuevo»
+//     must open the path, and the walk goes on (a new voice file is a case like the others: the app plays without it);
 //   - first a control: the same walk with nothing failing, which also tells which files the site loads.
 // A case fails on «Algo no salió bien», «No se pudo abrir la app», an error the page throws, or a screen that does
 // not become usable (one with a button to go on) within 25 s. It reports, for each case, how many requests for F
 // were made and failed, and whether the first visit's version mark (DC.build) is the new version's (the copy was not
 // taken) or not. Exit code 1 when a case fails. It needs no server: it runs its own.
-//   OLD=main          the version the phone has before the deploy (a git ref, or a folder with the site's files)
+//   OLD=main          the version the phone has before the deploy (a git ref, as origin/main where the branch of
+//                     here is behind the one published; or a folder with the site's files)
 //   NEW=<git ref>     the version deployed (default: the working tree; a folder works too)
 //   WORKER=main|new   the service worker in charge at the visit: main (default), the old version's, as at the first
 //                     visit after a deploy that brings a new sw.js (the browser takes the new one after the page has
@@ -143,6 +150,20 @@ async function plan(b, base) {
     const before = C.sessions('g2').filter((s) => s.kind === 'check' && s.unit < 6).pop();
     steps.push({ name: 'unit 6\'s big star, played to its end, and Shine', kind: 'star', grade: 'g2', id: star.id, seed: put(child('g2', at('g2', star.id))),
       instead: { id: before.id, seed: put(child('g2', at('g2', before.id))) } });
+    const one = C.sessions('g3').filter((s) => s.unit === 1), asked = {};
+    one.filter((s) => s.kind === 'night').forEach((s) => {
+      const games = C.gamesFor(s, 'L2');
+      games.forEach((game, j) => {
+        if (asked[game] || ['meet', 'use', 'house', 'steps', 'sentence'].indexOf(game) < 0) return;
+        asked[game] = 1;
+        const had = {}; games.slice(0, j).forEach((x) => { had[x] = 1; });
+        const st = child('g3', at('g3', s.id));
+        if (j) st.done[s.id] = had;
+        steps.push({ name: '3.º grado, ' + s.id + ': ' + game, kind: 'game', grade: 'g3', id: s.id, game, seed: put(st) });
+      });
+    });
+    const last = one.find((s) => s.kind === 'check');
+    if (last && last.ready) steps.push({ name: '3.º grado\'s big star, played to its end, and Shine', kind: 'star', grade: 'g3', id: last.id, seed: put(child('g3', at('g3', last.id))) });
     return { seeds, steps };
   }, KEY);
   await ctx.close();
@@ -192,7 +213,7 @@ async function visit(profile, base, plan_, opts) {
     throw new Error(what + ': not usable after 25 s (' + (s.screen || 'no screen') + ': ' + s.text.slice(0, 70) + ')');
   };
   const load = async (seed) => {
-    line.until = Date.now() + DROP_MS;
+    line.until = opts.fresh ? 0 : Date.now() + DROP_MS;
     try { await p.goto(base + '?seed=' + seed, { waitUntil: 'load', timeout: 30000 }); } catch (e) { throw new Error('the page did not open: ' + e.message.split('\n')[0]); }
     return usable((s) => s.screen === 'Main' || s.screen === 'Welcome', 'the start page');
   };
@@ -205,7 +226,7 @@ async function visit(profile, base, plan_, opts) {
   };
   /* one tap on the game's own button, to see it answer */
   const poke = async () => {
-    for (const name of [/Upéi/, /^Dibujo:/, /Empezar a decirlo|micrófono/, /Ehendu/]) {
+    for (const name of [/Upéi/, /^Dibujo:/, /Empezar a decirlo|micrófono/, /^(Luz|Televisor) de la /, /^(Palabra|Sílaba) /, /Ehendu/]) {
       const el = p.locator('#frame').getByRole('button', { name }).first();
       if (await el.count().catch(() => 0)) { await el.click({ timeout: 4000 }).catch(() => {}); await wait(1200); return; }
     }
@@ -259,6 +280,20 @@ async function visit(profile, base, plan_, opts) {
     return st.id + ' played, then Shine';
   };
   try {
+    /* a file the phone has no copy of: the page says so; the line back, «Probar de nuevo» opens the path (the errors of
+       the first load are the failure itself) */
+    if (opts.fresh) await step('its first visit, with no copy of it: the page says it could not open; the line back, «Probar de nuevo» opens the path', async () => {
+      line.until = Infinity;
+      await p.goto(base + '?seed=' + plan_.steps[0].seed, { waitUntil: 'load', timeout: 30000 });
+      const button = p.getByRole('button', { name: 'Probar de nuevo' });
+      await p.getByText('No se pudo abrir la app. Revisá la conexión a internet.').waitFor({ timeout: 25000 }).catch(() => { throw new Error('the page does not say that it could not open'); });
+      const failed = r.failed;
+      line.until = 0;
+      errs = [];
+      await Promise.all([p.waitForNavigation({ waitUntil: 'load', timeout: 30000 }), button.click()]);
+      const s = await usable((x) => x.screen === 'Main', 'the path, tried again');
+      return failed + ' requests failed, then ' + s.screen + ' of ' + s.grade;
+    });
     const steps = plan_.steps.filter((s) => !opts.steps || opts.steps.includes(s.kind));
     for (const st of steps) {
       await step(st.name, async () => {
@@ -278,6 +313,7 @@ async function visit(profile, base, plan_, opts) {
         if (st.kind === 'first' || st.kind === 'game') return game(st);
         const done = await bigStar(st);
         if (done) return done;
+        if (!st.instead) return 'not offered by this version';
         const other = await bigStar(st.instead);
         if (!other) throw new Error('neither big star was offered');
         return 'unit 6 not offered by this version: ' + other;
@@ -316,11 +352,11 @@ function copyOf(from, tmp, name) {
       const p = ctx.pages()[0] || await ctx.newPage();
       await p.goto(base, { waitUntil: 'load' });
       await p.waitForFunction(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller), null, { timeout: 30000 }).catch(() => {});
-      for (const g of ['pre', 'g2', 'g1']) {
+      for (const g of ['pre', 'g3', 'g2', 'g1']) {
         await p.evaluate(([g, key]) => { localStorage.removeItem(key); const C = window.tpCourse; const st = C.sample(g, 'L2', 3); st.home = g; C.store(st); }, [g, KEY]);
         await p.reload({ waitUntil: 'load' });
         await p.waitForFunction(() => window.tpSound && window.DC && window.DC.build(), null, { timeout: 30000 }).catch(() => {});
-        await p.evaluate(() => ['ui', 'pre', 'g1', 'g2'].forEach((x) => window.tpSound.need(x))).catch(() => {});
+        await p.evaluate(() => ['ui', 'pre', 'g1', 'g2', 'g3'].forEach((x) => window.tpSound.need(x))).catch(() => {});
         await p.waitForFunction(() => !window.tpSound.pending(), null, { timeout: 60000 }).catch(() => {});
       }
       let kept = null;
@@ -370,7 +406,8 @@ function copyOf(from, tmp, name) {
     const control = await visit(copyOf(phone, tmp, 'control'), base, plan_, { name: 'control', seen });
     const files = [...seen].filter((f) => /^(project\/[^/]+\.(dc\.html|js)|runtime\/dc\.js|index\.html)$/.test(f)).sort();
     const never = fs.readdirSync(path.join(newDir, 'project')).filter((f) => /\.(dc\.html|js)$/.test(f) && !seen.has('project/' + f) && f !== 'support.js');
-    const cases = files.map((f) => ({ name: f, fail: [f] }))
+    const isNew = (f) => !fs.existsSync(path.join(oldDir, f)) && !/tp-sound-/.test(f);
+    const cases = files.map((f) => ({ name: f, fail: [f], fresh: isNew(f) }))
       .concat([{ name: 'pair', fail: ['project/tp-course.js', 'project/tp-grades.js'] }, { name: 'offline', fail: ['project/tp-course.js'], offline: true }])
       .filter((c) => !ONLY.length || ONLY.includes(c.name));
     const results = [control];
@@ -387,7 +424,7 @@ function copyOf(from, tmp, name) {
             const r = await visit(prof, base, plan_, { name: c.name, offline: true });
             r.before = partial;
             results.push(r);
-          } else results.push(await visit(prof, base, plan_, { name: c.name, fail: c.fail }));
+          } else results.push(await visit(prof, base, plan_, { name: c.name, fail: c.fail, fresh: c.fresh }));
         } catch (e) {
           results.push({ name: c.name, steps: [{ name: 'the visit', ok: false, note: e.message.split('\n')[0] }], asked: 0, failed: 0, errors: [], mark: '' });
         } finally {

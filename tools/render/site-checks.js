@@ -8,10 +8,13 @@
 // off), the early sound file, a voice file late, stalled or with a damaged clip, the loading screen and its one wave of
 // boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens around the path: the
 // grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being written and a
-// grade played through, a unit reopened, the home language changed from the grown-ups' screen, «Palabras para
-// practicar», the iPhone advice and where the progress is kept; a tongue twister's run stopped by a page put aside. A
-// context whose requests page.route rewrites blocks the service worker, which would hide them.
+// grade played through, a unit reopened, the home language and the grade changed from the grown-ups' screen, a unit
+// opened from it, «Palabras para practicar», the iPhone advice and where the progress is kept, the windows of small
+// phones; a tongue twister's run stopped by a page put aside. A context whose requests page.route rewrites blocks the
+// service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
+// ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
+// commands at once: about twenty minutes in one.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const os = require('os');
@@ -29,6 +32,10 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log((ok ? 'ok   ' : 'FAIL ') + name + (detail ? ' — ' + detail : '')); };
 const skip = (name, why) => console.log('skip ' + name + ' — ' + why);
+/* which of the numbered checks below run: all, or those ONLY names («1-12,40»). None needs another's: a long run can be
+   split over several commands at once */
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean).map((x) => x.split('-').map(Number)).map(([from, to]) => [from, to || from]);
+const want = (n) => !ONLY.length || ONLY.some(([from, to]) => n >= from && n <= to);
 const KEY = 'mborevi-rape';
 const kept = (p, key) => p.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return 'unreadable'; } }, key || KEY);
 /* what a kept record holds, whatever the grade and the lesson's name: each night's games, each big star's result */
@@ -64,7 +71,7 @@ async function toPath(p) {
   await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500);
   await clickName(p, 'link', /Jaha, vamos/);
   await clickName(p, 'button', /^1\.º grado/);
-  await clickName(p, 'link', /Elegir 1\.º grado/);
+  await clickName(p, 'link', /Elegir 1\.º grado/); await clickName(p, 'button', /^Más castellano/);
   await clickName(p, 'link', /¡Vamos!/);
   await clickName(p, 'link', /A caminar/);
 }
@@ -236,7 +243,7 @@ async function pagesLike() {
   const routed = { ...phone, serviceWorkers: 'block' };
 
   // 1. progress kept: on the path, a night's first game played, then the page is opened again
-  {
+  if (want(1)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await toPath(p);
     await clickName(p, 'link', /¡Vamos!/);           // the path's card: tonight's games
@@ -248,6 +255,8 @@ async function pagesLike() {
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     const t = await screenText(p);
     check('opened again, the child is on the path of 1.º grado', /^1\.º grado/.test(t), t);
+    const main = await p.evaluate(() => { const m = document.querySelectorAll('main, [role="main"]'); return { n: m.length, holds: !!m[0] && [...document.querySelectorAll('h1, button, a[href]')].every((x) => m[0].contains(x)) }; });
+    check('the screen is the page\'s main area, which a screen reader can go to', main.n === 1 && main.holds, JSON.stringify(main));
     await clickName(p, 'link', /¡Vamos!/);
     const done = await p.getByRole('link', { name: /hecho|listo|✓|Ya jugaste/i }).count();
     const t2 = await screenText(p);
@@ -263,7 +272,7 @@ async function pagesLike() {
   }
 
   // 2. the phone's Back: one screen back, as the screen's own button; on the path it leaves the site
-  {
+  if (want(2)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.goto('about:blank');
     await toPath(p);
@@ -291,7 +300,7 @@ async function pagesLike() {
   }
 
   // 3. windows too short for the app: nothing is cut out of reach
-  for (const [w, h] of [[740, 280], [844, 390], [1366, 330]]) {
+  if (want(3)) for (const [w, h] of [[740, 280], [844, 390], [1366, 330]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
     const m = await p.evaluate(() => {
@@ -307,7 +316,7 @@ async function pagesLike() {
   }
 
   // 4. a board that cannot load: the page says so and offers to try again (it does not open with a hole)
-  {
+  if (want(4)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     let tries = 0;
     await p.route('**/project/Meet.dc.html*', (route) => { tries++; route.abort(); });
@@ -318,7 +327,7 @@ async function pagesLike() {
   }
 
   // 5. a board that throws while drawing: a message and a way back, progress kept
-  {
+  if (want(5)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Meet.dc.html*', async (route) => {
       const r = await route.fetch(); let body = await r.text();
@@ -341,7 +350,7 @@ async function pagesLike() {
   }
 
   // 6. a slow connection: after 25 s the page says it is still loading, and the app replaces that when it comes
-  {
+  if (want(6)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     let release; const held = new Promise((ok) => { release = ok; });
     await p.route('**/project/App.dc.html*', async (route) => { await held; route.continue(); });
@@ -354,7 +363,7 @@ async function pagesLike() {
   }
 
   // 7. no JavaScript: the explanation is on screen, the loading line is not
-  {
+  if (want(7)) {
     const ctx = await b.newContext({ ...phone, javaScriptEnabled: false }); const p = await ctx.newPage();
     await p.goto(SITE);
     const m = await p.evaluate(() => {
@@ -368,7 +377,7 @@ async function pagesLike() {
 
   // 8. the iPhone's silent switch, simulated: newer iPhones get navigator.audioSession set to 'playback'; older ones
   //    a silent <audio> plays along; the first tap wakes the sound even before Mborevi'i's lines arrive
-  {
+  if (want(8)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.addInitScript(() => { navigator.audioSession = { type: 'auto' }; });
     await p.goto(SITE, { waitUntil: 'networkidle' });
@@ -376,7 +385,7 @@ async function pagesLike() {
     check('newer iPhone: the audio session says playback after the first tap', (await p.evaluate(() => navigator.audioSession.type)) === 'playback');
     await ctx.close();
   }
-  {
+  if (want(8)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'iPhone', configurable: true });
@@ -415,7 +424,7 @@ async function pagesLike() {
   //    channel more than 48 apart): a chip changed, or the Welcome screen, without the picture drawn again fails.
   //    That comparison is site-images.js's own (shareCheck, drawn as its LAUNCH pins it: no hinting, no colour
   //    fringes), which CI also runs on every push (site-images.js --check)
-  {
+  if (want(9)) {
     const ctx = await b.newContext(); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' });
     const tags = await p.evaluate(() => {
@@ -444,7 +453,7 @@ async function pagesLike() {
 
   // 10. loading: the runtime is revalidated before it runs; each engine script is revalidated once, however many
   //     boards list it
-  {
+  if (want(10)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     const seen = [];
     p.on('request', (r) => { const u = r.url(); if (/runtime\/dc\.js|project\/tp-course\.js/.test(u)) seen.push(r.resourceType() + ' ' + u.replace(BASE, '')); });
@@ -457,7 +466,7 @@ async function pagesLike() {
 
   // 11. runtime details on a test board: inert follows its hole, an option keeps its value, a relative url() in a
   //     board's style points next to the board
-  {
+  if (want(11)) {
     const ctx = await b.newContext({ serviceWorkers: 'block' }); const p = await ctx.newPage();
     const board = `<!doctype html><html><head><meta charset="utf-8"><style>.bg{background-image:url(pics/a.png)}</style></head><body><x-dc>
 <div id="off" inert="{{ no }}"><button>a</button></div><div id="on" inert="{{ yes }}"><button>b</button></div><div id="bare" inert><button>c</button></div>
@@ -478,7 +487,7 @@ async function pagesLike() {
 
   // 12. the browser's own Back (the toolbar's and Android's, through a test extension): Chrome skips a history entry
   //     a page added without a tap, which Playwright's goBack does not; Backs in a row must still walk the screens
-  {
+  if (want(12)) {
     const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-ext-'));
     const run = async (label, setup, want) => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-prof-'));
@@ -514,7 +523,7 @@ async function pagesLike() {
       await run('from the start: each screen back to the Moon, then out', async (p) => {
         await p.goto(SITE, { waitUntil: 'networkidle' });
         await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500); await clickName(p, 'link', /Jaha, vamos/);
-        await clickName(p, 'button', /^1\.º grado/); await clickName(p, 'link', /Elegir 1\.º grado/);
+        await clickName(p, 'button', /^1\.º grado/); await clickName(p, 'link', /Elegir 1\.º grado/); await clickName(p, 'button', /^Más castellano/);
         await clickName(p, 'link', /¡Vamos!/);
       }, ['Ready', 'Home', 'Grade', 'Welcome', 'left']);
       await run('from the big star\'s end: Shine, the path, then out', async (p) => { await toPath(p); await playBigStar(p); },
@@ -523,7 +532,7 @@ async function pagesLike() {
   }
 
   // 13. Back on a game's or the big star's end screen keeps the star, as the screen's own close button does
-  {
+  if (want(13)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await toPath(p);
     await clickName(p, 'link', /¡Vamos!/);
@@ -545,7 +554,7 @@ async function pagesLike() {
 
   // 14. progress kept before a unit was put in the middle of a grade (and before the alphabet unit moved up to unit 2)
   //     keeps its stars on the same lessons
-  {
+  if (want(14)) {
     let old = null;
     try { old = execSync('git show cd96199~1:project/tp-grades.js', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) {}
     if (!old) skip('progress across renumbered lessons', 'no git history here');
@@ -566,7 +575,7 @@ async function pagesLike() {
   }
 
   // 15. two copies of the app (an old tab, the home-screen app): one does not wipe what the other kept
-  {
+  if (want(15)) {
     const ctx = await b.newContext(phone);
     const a = await ctx.newPage(); await toPath(a);
     const c = await ctx.newPage(); await c.goto(SITE, { waitUntil: 'networkidle' }); await c.waitForTimeout(600);
@@ -581,7 +590,7 @@ async function pagesLike() {
   }
 
   // 16. a star is kept even when the screen after it fails to draw
-  {
+  if (want(16)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Tonight.dc.html*', breaking('window.__boom'));
     await toPath(p);
@@ -595,7 +604,7 @@ async function pagesLike() {
 
   // 17. «Volver a empezar» draws the app again from what is loaded (offline too); Back after a failure leaves at once;
   //     a failure again while drawing anew offers to start from scratch, which sets what is kept aside (25 has more)
-  {
+  if (want(17)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Meet.dc.html*', breaking('window.__boom'));
     await p.goto('about:blank');
@@ -615,7 +624,7 @@ async function pagesLike() {
     check('Back on «Algo no salió bien» leaves at once', p.url() === 'about:blank', p.url());
     await ctx.close();
   }
-  {
+  if (want(17)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Main.dc.html*', breaking("localStorage.getItem('zz-break-main') && this.props.app && this.props.app.gradeSet"));
     await toPath(p);
@@ -634,7 +643,7 @@ async function pagesLike() {
   }
 
   // 18. a board with a mistake in its code: the page does not send the visitor to check the connection
-  {
+  if (want(18)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Letters.dc.html*', async (route) => {
       const r = await route.fetch(); const body = (await r.text()).replace(/(<script type="text\/x-dc"[^>]*>)/, '$1\nconst = ;\n');
@@ -649,10 +658,10 @@ async function pagesLike() {
   // 19. a phone held sideways in Chrome (its bars leave a window as short as 260 px) shows the whole screen: each button
   //     to go on is in the window without scrolling, and a note beside the app says to turn the phone; a short window
   //     on a computer scrolls, and each new screen starts at its top
-  for (const [w, h, label] of [[800, 280, 'a 360-dp Android phone in Chrome'], [802, 293, 'Pixel 5'], [658, 320, 'Galaxy S9+']]) {
+  if (want(19)) for (const [w, h, label] of [[800, 280, 'a 360-dp Android phone in Chrome'], [802, 293, 'Pixel 5'], [658, 320, 'Galaxy S9+']]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
-    const steps = [['link', /Epáy/], ['link', /Jaha, vamos/], ['button', /^1\.º grado/], ['link', /Elegir 1\.º grado/], ['link', /¡Vamos!/],
+    const steps = [['link', /Epáy/], ['link', /Jaha, vamos/], ['button', /^1\.º grado/], ['link', /Elegir 1\.º grado/], ['button', /^Más castellano/], ['link', /¡Vamos!/],
       ['link', /A caminar/], ['link', /¡Vamos!/], ['link', /^Jaha!/], ['button', /Upéi/]];
     const cut = [];
     for (const [role, name] of steps) {
@@ -669,7 +678,7 @@ async function pagesLike() {
     check(`…and a note beside the app says to turn the phone`, turn.shown && turn.apart && turn.inside && /Girá el teléfono/.test(turn.text), JSON.stringify(turn));
     await ctx.close();
   }
-  {
+  if (want(19)) {
     /* a phone in split screen: its window is short and wide while the phone is upright. It is not taken for a phone held
        sideways (it scrolls, with no note); a phone held sideways still is. The screen is set apart from the window */
     const ctx = await b.newContext({ viewport: { width: 412, height: 240 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
@@ -686,7 +695,7 @@ async function pagesLike() {
     check('…while a phone held sideways still shows the whole screen, with the note', side.s < 0.4 && side.note, JSON.stringify(side));
     await ctx.close();
   }
-  {
+  if (want(19)) {
     /* upright, and on a tablet held sideways, no note */
     const notes = [];
     for (const vp of [{ width: 390, height: 844 }, { width: 1024, height: 700 }]) {
@@ -697,7 +706,7 @@ async function pagesLike() {
     }
     check('no note to turn the phone upright, nor on a tablet held sideways', notes.every((x) => !x), JSON.stringify(notes));
   }
-  {
+  if (want(19)) {
     const ctx = await b.newContext({ viewport: { width: 844, height: 390 } }); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
     await clickName(p, 'link', /Epáy/); await p.waitForTimeout(400);
@@ -708,7 +717,7 @@ async function pagesLike() {
   }
 
   // 20. a long press on a button opens no link menu; the browser's zoom made during a visit enlarges the app
-  {
+  if (want(20)) {
     const ctx = await b.newContext({ viewport: { width: 1366, height: 657 } }); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
     const prevented = await p.evaluate(() => {
@@ -731,7 +740,7 @@ async function pagesLike() {
     check('the browser\'s zoom enlarges the app (the page scrolls)', Math.abs(m.after * 1.5 / m.before - 1.5) < 0.02, JSON.stringify(m));
     await ctx.close();
   }
-  {
+  if (want(20)) {
     /* the window's outer size can read 0 while the page is still being read (about half of the loads, in Chromium): the
        first zoom made afterwards still enlarges the app */
     const ctx = await b.newContext({ viewport: { width: 1366, height: 657 } }); const p = await ctx.newPage();
@@ -756,7 +765,7 @@ async function pagesLike() {
 
   // 21. sound: nothing starts while the page is put aside; with the voice off, the phone is not switched to media
   //     playback; an audio session the page may not set falls back to the silent <audio>; a board on its own is silent
-  {
+  if (want(21)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.addInitScript(() => {
       window.__contexts = 0;
@@ -775,7 +784,7 @@ async function pagesLike() {
     check('a line due after the page is put aside starts no sound', n.before >= 1 && n.after === n.before && n.any, JSON.stringify(n));
     await ctx.close();
   }
-  {
+  if (want(21)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.addInitScript((k) => { navigator.audioSession = { type: 'auto' }; localStorage.setItem(k, JSON.stringify({ v: 1, voice: false, done: {}, checks: {} })); }, KEY);
     await p.goto(SITE, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
@@ -783,7 +792,7 @@ async function pagesLike() {
     check('voice off: a tap leaves the audio session as it was', (await p.evaluate(() => navigator.audioSession.type)) === 'auto');
     await ctx.close();
   }
-  {
+  if (want(21)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'iPhone', configurable: true });
@@ -797,14 +806,14 @@ async function pagesLike() {
     check('an audio session the page may not set (a frame): the silent <audio> plays instead', (await p.evaluate(() => window.__plays)) >= 1);
     await ctx.close();
   }
-  {
+  if (want(21)) {
     const ctx = await b.newContext(); const p = await ctx.newPage();
     await p.addInitScript(() => { window.__contexts = 0; const AC = window.AudioContext; window.AudioContext = class extends AC { constructor(o) { super(o); window.__contexts++; } }; });
     await p.goto(BASE + 'runtime/board.html?b=Shine.dc.html'); await p.waitForSelector('body[data-ready], body[data-error]'); await p.waitForTimeout(500);
     check('the big star\'s cheer on its own (the canvas) makes no sound', (await p.evaluate(() => window.__contexts)) === 0);
     await ctx.close();
   }
-  {
+  if (want(21)) {
     /* Mborevi'i's lines are asked for when the engine runs, not when the whole app has loaded: with one board late, the
        request still goes out long before the first screen */
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
@@ -818,7 +827,7 @@ async function pagesLike() {
   }
 
   // 22. a board that comes slowly but steadily (a throttled prepaid line) is waited for: only a stall gives up
-  {
+  if (want(22)) {
     const srv = http.createServer(async (req, res) => {
       try {
         const r = await fetch(BASE + req.url.slice(1));
@@ -844,13 +853,13 @@ async function pagesLike() {
   // 22b. a first visit on a slow line over HTTP/2, as GitHub Pages serves: Chrome asks for the boards to come one after
   //      another, so the last ones get nothing for a long while though the line is busy; they are waited for, and the
   //      app starts (a server of our own, over TLS, behind a line paced at 24 kbit/s with 400 ms there and back)
-  await slowH2(b);
-  await slowH2(b, [30, 42]);
+  if (want(22)) await slowH2(b);
+  if (want(22)) await slowH2(b, [30, 42]);
 
   // 23. lessons changed after progress was kept: a unit taken out does not light the one that takes its place; a unit
   //     renamed is dark until window.__tpRenamed says so, then lit (its stars were kept meanwhile); two copies with
   //     different lessons open at once (a deploy that put a unit in) light only what was played
-  {
+  if (want(23)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.goto(SITE, { waitUntil: 'networkidle' });
     await p.evaluate(() => { const C = window.tpCourse; C.store(C.sample('g1', 'L2', C.sessions('g1').findIndex((s) => s.unit === 6))); });
@@ -869,7 +878,7 @@ async function pagesLike() {
     check('a unit renamed: dark until __tpRenamed says so, then lit again (and the unit taken out before is back too)', /Che retekuéra 0/.test(dark) && /Che retekuéra 4/.test(lit) && /Che mbo'ehao 4/.test(lit), dark + ' → ' + lit);
     await ctx.close();
   }
-  {
+  if (want(23)) {
     const ctx = await b.newContext(routed);
     const insert = "var u = window.__tpGrades.g1.units; u.splice(2, 0, { n: 0, gn: 'Ñañembosarái', es: 'Jugamos', nights: [{ gn: 'Ñañembosarái 1', es: 'Jugamos 1', words: u[0].nights[0].words }] }); u.forEach(function (x, i) { x.n = i + 1; });";
     const old = await ctx.newPage(); await toPath(old); /* the copy left open from before the deploy */
@@ -888,7 +897,7 @@ async function pagesLike() {
 
   // 24. a copy left open (an old tab on the Moon, next to the app on the home screen) does not put its own grade,
   //     language or voice back over the ones chosen in another copy
-  {
+  if (want(24)) {
     const ctx = await b.newContext(phone);
     const idle = await ctx.newPage(); await idle.goto(SITE, { waitUntil: 'networkidle' }); await idle.waitForTimeout(600);
     const a = await ctx.newPage(); await toPath(a);
@@ -908,7 +917,7 @@ async function pagesLike() {
 
   // 25. «Empezar de cero»: a copy open at the time starts over too and puts nothing back; opened again with the same
   //     app, the progress stays aside; once the app has changed (a new version) it comes back
-  {
+  if (want(25)) {
     const ctx = await b.newContext(routed);
     const other = await ctx.newPage(); await toPath(other);
     await clickName(other, 'link', /¡Vamos!/); await playMeet(other); await clickName(other, 'link', /Al juego que sigue/);
@@ -953,7 +962,7 @@ async function pagesLike() {
   // 26. history after a failure: reloaded in a game, a path that fails at start lets Back leave at once (the entries
   //     above the page's own are taken back before the app starts); a game that breaks, then «Volver a empezar» and
   //     «¡Vamos!» straight away: tonight still gets its own entry, so Back goes to the path
-  {
+  if (want(26)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Main.dc.html*', breaking("localStorage.getItem('zz-break-main') && this.props.app && this.props.app.gradeSet"));
     await p.goto('about:blank');
@@ -967,7 +976,7 @@ async function pagesLike() {
     check('reloaded in a game, the path fails at start: Back leaves at once', deep === 2 && /Algo no salió bien/.test(t) && !d && p.url() === 'about:blank', `depth ${deep} → ${d}; ${t.slice(0, 30)}; then ${p.url()}`);
     await ctx.close();
   }
-  {
+  if (want(26)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Meet.dc.html*', breaking('window.__boom'));
     await toPath(p); await clickName(p, 'link', /¡Vamos!/);
@@ -985,7 +994,7 @@ async function pagesLike() {
 
   // 27. a double tap on a game's last button: the second tap does not also answer the next screen's button, which sits
   //     in the same place
-  {
+  if (want(27)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await toPath(p); await clickName(p, 'link', /¡Vamos!/); await playMeet(p);
     const r = await p.getByRole('link', { name: /Al juego que sigue/ }).first().boundingBox();
@@ -999,7 +1008,7 @@ async function pagesLike() {
 
   // 28. a file the site does not have (a deploy that left it out) is the site's fault: «Probá de nuevo en un rato»,
   //     not «Revisá la conexión»
-  for (const f of ['project/tp-sky.js', 'runtime/dc.js']) {
+  if (want(28)) for (const f of ['project/tp-sky.js', 'runtime/dc.js']) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/' + f + '*', (r) => r.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' }));
     await p.goto(SITE);
@@ -1012,7 +1021,7 @@ async function pagesLike() {
   // 29. a screen that breaks just after the app asked the history to go back: «Algo no salió bien» stays on the site
   //     (the page is not taken back past its own entry), with two pages before the site; the next Back leaves. With the
   //     browser's own Back (a test extension), as check 12
-  {
+  if (want(29)) {
     const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-ext-'));
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-back-prof-'));
     let ctx = null;
@@ -1055,7 +1064,7 @@ async function pagesLike() {
 
   // 30. a download of the page's own files that breaks off halfway (the runtime, React, an engine script): it is asked
   //     for again and the app starts, and the version mark is the same as on a visit where nothing broke off
-  {
+  if (want(30)) {
     const cut = new Set();
     const srv = http.createServer(async (req, res) => {
       try {
@@ -1093,7 +1102,7 @@ async function pagesLike() {
   // 31. the games: a round's word plays by itself (no speaker tap); the new games (¿sí o no?, the catch, and the
   //     story's pictures put in order, whose question Mborevi'i asks as it opens) played to their end, where the
   //     phone's Back keeps their star; a night half played under the earlier rotation finishes with one more game
-  {
+  if (want(31)) {
     /* progress with tonight's first game played on night `id`, the next one ready to open from tonight's list */
     const seed = async (p, grade, id, had) => {
       await p.goto(SITE, { waitUntil: 'networkidle' });
@@ -1172,7 +1181,7 @@ async function pagesLike() {
   //     a reload (C). A deploy is picked up at the next visit with a connection, and kept for the next one without.
   //     The kill switch shown in README takes the worker and its copies away. Our own server, as GitHub Pages serves;
   //     «without a connection» is the browser offline and the server dropping every connection
-  {
+  if (want(32)) {
     const site = await pagesLike();
     const START = site.url + 'index.html';
     const text = (p) => p.evaluate(() => { const f = document.getElementById('frame'); return f ? f.innerText.replace(/\s+/g, ' ').slice(0, 120) : ''; }).catch((e) => 'no page: ' + e.message.split('\n')[0]);
@@ -1473,7 +1482,7 @@ async function pagesLike() {
 
   // 33. «Probar de nuevo» without a connection does not reload the page onto the browser's error page: it waits for
   //     the connection, then tries again in place
-  {
+  if (want(33)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/Meet.dc.html*', (route) => route.abort());
     await p.goto(SITE); await p.waitForTimeout(4000);
@@ -1492,7 +1501,7 @@ async function pagesLike() {
     check('…and back online the app starts in place, without a reload', /Epáy/.test(t2) && same, t2.slice(0, 60) + ' | same page: ' + same);
     await ctx.close();
   }
-  {
+  if (want(33)) {
     /* both buttons tapped while offline (the slow note's, then the failure's): one wait for the connection, and back
        online the app starts in place, not by a reload */
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
@@ -1516,7 +1525,7 @@ async function pagesLike() {
     check('…also when both «Probar de nuevo» (the slow note\'s, then the failure\'s) were tapped offline', /No se pudo/.test(t1) && /Epáy/.test(t2) && same, t1.slice(0, 40) + ' → ' + t2.slice(0, 30) + ' | same page: ' + same);
     await ctx.close();
   }
-  {
+  if (want(33)) {
     /* a line that answers nothing: the runtime's revalidation hangs; it is given up once nothing at all has come for
        45 s, and the runtime then runs from its own <script> (a copy the browser keeps may answer it), instead of the
        page staying on «cargando» */
@@ -1534,7 +1543,7 @@ async function pagesLike() {
   // 34. the voice file late (a slow line): a word due before its grade's file has arrived plays when it comes, with
   //     no tap (with the voice off it shows at once); a stalled download is asked for again when the phone is back
   //     online, and after a minute with nothing
-  {
+  if (want(34)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.addInitScript(() => {
       window.__played = [];
@@ -1621,7 +1630,7 @@ async function pagesLike() {
   }
 
   // 35. one clip that does not decode silences only itself: the other words still play
-  {
+  if (want(35)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     await p.route('**/project/tp-sound-pre.js*', async (route) => {
       const r = await route.fetch(); const body = await r.text();
@@ -1640,7 +1649,7 @@ async function pagesLike() {
   // 36. a browser that keeps nothing (site data blocked, a full phone): the app is played as usual, and the engine says
   //     the progress cannot be kept, so the grown-ups' screen (opened by holding its icon) does not promise that it is,
   //     and says what to do instead
-  for (const mode of ['blocked', 'full']) {
+  if (want(36)) for (const mode of ['blocked', 'full']) {
     const ctx = await b.newContext(phone);
     await ctx.addInitScript((mode) => {
       if (mode === 'blocked') Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } });
@@ -1662,7 +1671,7 @@ async function pagesLike() {
   //     every board needs, are held back, as on a slow line where they come last: the bar still moves with the boards);
   //     the first word card loads no latin-ext font (ĩ, ũ and ỹ come from the small Vietnamese file); the share text
   //     says the app is free and needs no account
-  {
+  if (want(37)) {
     const ctx = await b.newContext(routed); const p = await ctx.newPage();
     const asked = []; let appAt = 0; const t0 = Date.now();
     p.on('request', (r) => { const m = /project\/([A-Za-z]+)\.dc\.html/.exec(r.url()); if (m) asked.push([m[1], Date.now() - t0]); });
@@ -1681,7 +1690,7 @@ async function pagesLike() {
     await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500);
     await clickName(p, 'link', /Jaha, vamos/);
     await clickName(p, 'button', /^1\.º grado/);
-    await clickName(p, 'link', /Elegir 1\.º grado/);
+    await clickName(p, 'link', /Elegir 1\.º grado/); await clickName(p, 'button', /^Más castellano/);
     await clickName(p, 'link', /¡Vamos!/);
     await clickName(p, 'link', /A caminar/);
     await clickName(p, 'link', /¡Vamos!/);
@@ -1696,7 +1705,7 @@ async function pagesLike() {
   //     does not open it, a hold opens it once let go (also with reduced motion, and Enter held); a hold begun with the
   //     keyboard whose key is let go elsewhere ends unopened; held by touch on a page whose first touch it is, the
   //     screen still gets a history entry that the browser's own Back keeps (it returns to the path, then leaves)
-  {
+  if (want(38)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await seeded(p, `const s = C.sample('g1', 'L2', 5); s.home = 'g1'; return s;`);
     await p.locator('#frame a[aria-label^="Para grandes"]').first().click(); await p.waitForTimeout(500);
@@ -1772,7 +1781,7 @@ async function pagesLike() {
   //     their screen (it says to hold), a hold does (on a grade, or in a unit, played by ear their screen says a
   //     grown-up must then say each word), filling the chip's own ring (a third at a time with reduced motion), Space
   //     held on it too, and a hold whose key is let go elsewhere ends unopened; tonight's words show no speaker
-  {
+  if (want(39)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await seeded(p, `const s = C.sample('g1', 'L2', 5); s.voice = false; return s;`);
     const chip = await p.getByRole('link', { name: /Voz apagada/ }).count();
@@ -1860,7 +1869,7 @@ async function pagesLike() {
   //     names it) and «Jaha!» goes there; a grade still being written sends the child back to their own grade, not to
   //     the nearest written one below (when their own grade is itself still being written: the nearest written grade
   //     below it, not the lowest)
-  {
+  if (want(40)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.emulateMedia({ reducedMotion: 'reduce' });
     await p.goto(SITE, { waitUntil: 'networkidle' });
@@ -1868,6 +1877,7 @@ async function pagesLike() {
     await clickName(p, 'link', /Jaha, vamos/);
     await clickName(p, 'button', /^Preescolar/);
     await clickName(p, 'link', /Elegir Preescolar/);
+    await clickName(p, 'button', /^Más castellano/);
     await clickName(p, 'link', /¡Vamos!/);
     await clickName(p, 'link', /A caminar/);
     const k0 = await kept(p);
@@ -1886,36 +1896,55 @@ async function pagesLike() {
     check('…and goes back there', k2.grade === 'pre' && k2.home === 'pre', JSON.stringify({ grade: k2.grade, home: k2.home }));
     await seeded(p, `const s = C.sample('g5', 'L2', 0); s.home = 'g5'; return s;`);
     const t3 = await frameText(p);
-    check('…and for a child whose own grade is still being written (5.º grado), the nearest written grade below it', /Mientras tanto, jugá en 2\.º grado/.test(t3), (t3.match(/Mientras tanto[^.]*\./) || [''])[0]);
-    /* a child whose own grade is still being written, with everything of the grade below it played: the nearest grade
-       below with nights left, 1.º grado, closer to their age, before Preescolar. (Written while 2.º grado still had a
-       unit being written, this was a 2.º grado child with all of 2.º grado played; 2.º grado is written in full now, and
-       shines for that child: check 41.) A 3.º grado child with all of 2.º grado played, on 3.º grado's path */
-    await seeded(p, `const s = C.sample('g2', 'L1', C.sessions('g2').length); s.grade = 'g3'; s.home = 'g3'; return s;`);
+    check('…and for a child whose own grade is still being written (5.º grado), the nearest written grade below it', /Mientras tanto, jugá en 3\.º grado/.test(t3), (t3.match(/Mientras tanto[^.]*\./) || [''])[0]);
+    /* a child whose own grade is still being written, with everything written of the two grades below it played: the
+       nearest grade below with nights left, 1.º grado, closer to their age, before Preescolar. A 4.º grado child on
+       4.º grado's path, with all of 2.º grado and of what 3.º grado has written played */
+    await seeded(p, `const s = C.sample('g2', 'L1', C.sessions('g2').length); const t = C.sample('g3', 'L1', C.sessions('g3').map((x) => x.ready).lastIndexOf(true) + 1);
+      Object.assign(s.done, t.done); Object.assign(s.checks, t.checks); s.grade = 'g4'; s.home = 'g4'; return s;`);
     const t4 = await frameText(p);
-    check('…and a 3.º grado child (their grade still being written) with all of 2.º grado played, the nearest grade below with nights left (1.º grado, not Preescolar)', /Mientras tanto, jugá en 1\.º grado/.test(t4), (t4.match(/Mientras tanto[^.]*\./) || [''])[0]);
+    check('…and a 4.º grado child (their grade still being written) with everything written of 2.º and 3.º grado played, the nearest grade below with nights left (1.º grado, not Preescolar)', /Mientras tanto, jugá en 1\.º grado/.test(t4), (t4.match(/Mientras tanto[^.]*\./) || [''])[0]);
     await ctx.close();
   }
 
-  // 41. no circle between the path and the sky. A grade played through whose next grade is still being written offers a
-  //     grade with nights left (2.º grado, 1.º grado not played: «Ir a 1.º grado», and the sky picks 1.º grado); with
-  //     everything written played, it offers to play its nights again: the sky opened on the grade's sheet of units
-  //     (2.º grado, then 1.º grado, never the sky's pick alone); a grade still being written with all its written nights
-  //     played offers to play them again (2.º grado as it was before its unit 6, its lessons served so). A 2.º grado
-  //     child playing 1.º grado while 2.º grado has nights to play is told so on the path, with a second button that
-  //     goes there, and the sky picks 2.º grado
-  {
-    /* every written step of Preescolar, 1.º and 2.º grado done, a 2.º grado child */
-    const all = `const all = ['pre', 'g1', 'g2'].map((g) => C.sample(g, 'BI', C.sessions(g).map((s) => s.ready).lastIndexOf(true) + 1));
+  // 41. no circle between the path and the sky. A grade played through opens the sky, which picks the next grade
+  //     while it has nights to play (2.º grado: 3.º grado, written in part); once what is written of it is played too,
+  //     the path offers a grade with nights left (1.º grado not played: «Ir a 1.º grado», and the sky picks 1.º grado);
+  //     with everything written played, it offers to play its nights again: the sky opened on the grade's sheet of
+  //     units (2.º grado, then 1.º grado, never the sky's pick alone); a grade still being written with all its written
+  //     nights played offers to play them again (2.º grado as it was before its unit 6, its lessons served so). A 2.º
+  //     grado child playing 1.º grado while 2.º grado has nights to play is told so on the path, with a second button
+  //     that goes there, and the sky picks 2.º grado
+  if (want(41)) {
+    /* every written step of every grade done, a 2.º grado child */
+    const all = `const all = ['pre', 'g1', 'g2', 'g3'].map((g) => C.sample(g, 'BI', C.sessions(g).map((s) => s.ready).lastIndexOf(true) + 1));
       const s = all[2]; all.forEach((x) => { Object.assign(s.done, x.done); Object.assign(s.checks, x.checks); }); s.home = 'g2'; return s;`;
     /* the sheet of units the sky is open on, if any: its kicker */
     const sheetOf = (p) => p.evaluate(() => { const d = document.querySelector('#frame [role="dialog"]'); return d ? d.innerText.replace(/\s+/g, ' ').slice(0, 30) : ''; });
     {
-      /* 2.º grado played through, 1.º grado not played: the path's button goes to 1.º grado, and so does the sky's */
+      /* 2.º grado played through, 3.º grado not begun: the path opens the sky, whose pick is 3.º grado */
       const ctx = await b.newContext(phone); const p = await ctx.newPage();
       await seeded(p, `const s = C.sample('g2', 'L2', C.sessions('g2').length); s.home = 'g2'; return s;`);
       const t0 = await frameText(p);
-      check('2.º grado played through, 1.º grado not played: its path shines and offers 1.º grado meanwhile, not the sky', /VY'APAVẼ/.test(t0) && /Mientras tanto, jugá en 1\.º grado\./.test(t0) && /Ir a 1\.º grado/.test(t0) && !/Ver el cielo/.test(t0), (t0.match(/Encendiste[^.]*\.[^.]*\./) || [t0.slice(0, 80)])[0]);
+      await clickName(p, 'link', /Ver el cielo/); await p.waitForTimeout(600);
+      const t1 = await frameText(p);
+      /* (Mborevi'i walks over to it first) */
+      await clickName(p, 'link', /^Jaha! Ir al camino de 3\.º grado/);
+      for (let i = 0; i < 24 && (await appState(p)).screen !== 'Main'; i++) await p.waitForTimeout(250);
+      await p.waitForTimeout(600);
+      const st1 = await appState(p), t2 = await frameText(p);
+      check('2.º grado played through: its path shines and opens the sky, which picks 3.º grado, and 3.º grado\'s first night can be played', /VY'APAVẼ/.test(t0) && /Mirá el cielo/.test(t0) && /3\.º GRADO · 1\.ER CICLO/.test(t1) && st1.screen === 'Main' && st1.grade === 'g3' && /NOCHE 1 DE 3/.test(t2),
+        (t0.match(/Encendiste[^.]*\.[^.]*\./) || [t0.slice(0, 80)])[0] + ' | ' + st1.screen + ' ' + st1.grade + ' ' + (t2.match(/NOCHE \d DE \d/) || ['?'])[0]);
+      await ctx.close();
+    }
+    {
+      /* 2.º grado played through and what 3.º grado has written, 1.º grado not played: the path's button goes to 1.º
+         grado, and so does the sky's */
+      const ctx = await b.newContext(phone); const p = await ctx.newPage();
+      await seeded(p, `const s = C.sample('g2', 'L2', C.sessions('g2').length); const t = C.sample('g3', 'L2', C.sessions('g3').map((x) => x.ready).lastIndexOf(true) + 1);
+        Object.assign(s.done, t.done); Object.assign(s.checks, t.checks); s.home = 'g2'; return s;`);
+      const t0 = await frameText(p);
+      check('2.º grado played through and what 3.º grado has written, 1.º grado not played: its path shines and offers 1.º grado meanwhile, not the sky', /VY'APAVẼ/.test(t0) && /Mientras tanto, jugá en 1\.º grado\./.test(t0) && /Ir a 1\.º grado/.test(t0) && !/Ver el cielo/.test(t0), (t0.match(/Encendiste[^.]*\.[^.]*\./) || [t0.slice(0, 80)])[0]);
       await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(900);
       const t1 = await frameText(p);
       await p.goBack(); await p.waitForTimeout(900);
@@ -1978,7 +2007,7 @@ async function pagesLike() {
   //     leaves; «Volver a esta noche» puts it down too. A unit of another grade (Preescolar, from 1.º grado) shows in
   //     its grade, and «Volver a esta noche», the phone's Back and a reload all lead back to 1.º grado's tonight. Each
   //     unit's star in the sheet is at least 64 px of the drawing
-  {
+  if (want(42)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.goto('about:blank');
     await seeded(p, `const s = C.sample('g1', 'L2', 9); s.home = 'g1'; return s;`);
@@ -2038,7 +2067,7 @@ async function pagesLike() {
 
   // 43. the home language changed from the grown-ups' screen: its back arrow, the phone's Back and «Jaha!» (the language
   //     saved) all go back there, not into the setup
-  {
+  if (want(43)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await seeded(p, `return C.sample('g1', 'L2', 5);`);
     await holdGrownups(p);
@@ -2060,10 +2089,11 @@ async function pagesLike() {
     await ctx.close();
   }
 
-  // 44. «Palabras para practicar», from the grown-ups' screen: the words of the nights played, latest unit first; a word
-  //     with a voice plays it, one still waiting for approval says «sin voz todavía»; with the voice off nothing plays and
-  //     the screen says so; Back returns to the grown-ups' screen
-  {
+  // 44. «Palabras para practicar», from the grown-ups' screen: the words of the nights played, latest unit first, and
+  //     their dialogues, each line with whose it is; a word with a voice plays it, one still waiting for approval says
+  //     «sin voz todavía»; with the voice off nothing plays and the screen says so; Back returns to the grown-ups'
+  //     screen
+  if (want(44)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.addInitScript(() => {
       window.__played = [];
@@ -2076,6 +2106,8 @@ async function pagesLike() {
     const st = await appState(p), t = await frameText(p);
     const u3 = t.indexOf('UNIDAD 3'), u2 = t.indexOf('UNIDAD 2'), u1 = t.indexOf('UNIDAD 1');
     check('«Palabras para practicar» lists the words of the nights played, latest unit first', st.screen === 'Words' && u3 >= 0 && u3 < u2 && u2 < u1 && /Maitei/.test(t), st.screen + ' units at ' + [u3, u2, u1].join(', '));
+    const talk = t.slice(t.lastIndexOf('ENTRE LOS DOS')).replace(/\s+/g, ' ');
+    check('…and the nights\' dialogues, each line with whose it is', talk.indexOf("ENTRE LOS DOS Vos, de Mborevi'i Maitei! Mba'éichapa? ¡Hola! ¿Cómo estás? Tu hija o hijo Iporã, ha nde? Bien, ¿y vos?") === 0, talk.slice(0, 130));
     const held = await p.evaluate(`(() => { const C = window.tpCourse; const st = ${APPSTATE}; return C.sessions('g1').filter((s) => s.kind === 'night' && st.done[s.id]).flatMap((s) => s.data.words || []).filter((w) => !C.voiced(w)).map((w) => C.norm(w.gn)); })()`);
     const heldTags = await p.getByText('sin voz todavía').count();
     const heldButtons = held.length ? await p.locator(`#frame button[aria-label="Escuchar: ${held[0]}"]`).count() : 0;
@@ -2097,7 +2129,7 @@ async function pagesLike() {
   //     icon) gets the advice to add the app to the home screen on the first screen, before anything is chosen; other
   //     browsers do not; opened from the icon, the grown-ups' screen says its progress is kept there. With a browser
   //     that cannot keep it (the engine tells: tpCourse.cannotKeep), their screen says so and what to do
-  {
+  if (want(45)) {
     const visit = async (init, then) => {
       const ctx = await b.newContext(phone); const p = await ctx.newPage();
       if (init) await p.addInitScript(init);
@@ -2155,7 +2187,7 @@ async function pagesLike() {
   //     session says playback; an older one: the looping silent <audio> plays), where a tap that plays nothing leaves
   //     the phone as it was (21). A page put aside stops the run: its ticks (its handle stopped, since() -1) and its
   //     lights, which stay off when the page comes back
-  {
+  if (want(46)) {
     /* the night of the tongue twister from the path, the voice off (2.º grado with units 1 to 5 and night 1 played),
        then its game from tonight's list; every run tpSound.tune starts is kept to look at */
     const twister = async (p) => {
@@ -2212,6 +2244,121 @@ async function pagesLike() {
         `lit during the run: ${lit}, the run ${under}; put aside: ${JSON.stringify(hid)}; back: ${later} lit`);
       await ctx.close();
     }
+  }
+
+  // 47. a grade put right from the grown-ups' screen («Cambiar de grado»: a wrong one picked at the start, a new school
+  //     year): its back arrow and the phone's Back leave it as it was; «Jaha!» makes it the child's own and the one in
+  //     play, keeps what was played, and goes back to the grown-ups' screen, not into the setup; Back then goes to the
+  //     path, and leaves the site from there
+  if (want(47)) {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await p.goto('about:blank');
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    await holdGrownups(p);
+    await clickName(p, 'link', /^Cambiar de grado/);
+    const st1 = await appState(p), t1 = await frameText(p);
+    await clickName(p, 'button', /^3\.º grado/);
+    await clickName(p, 'link', /Volver a Para grandes/);
+    const st2 = await appState(p);
+    await clickName(p, 'link', /^Cambiar de grado/);
+    await clickName(p, 'button', /^3\.º grado/);
+    await p.goBack(); await p.waitForTimeout(800);
+    const st3 = await appState(p);
+    check('«Cambiar de grado», from Para grandes, says that what was played is kept; its back arrow and the phone\'s Back change nothing',
+      st1.screen === 'Grade' && /Lo jugado en cada grado queda guardado/.test(t1) && [st2, st3].every((x) => x.screen === 'Grownups' && x.grade === 'g1' && x.home === 'g1'),
+      [st1, st2, st3].map((x) => x.screen + ' ' + x.grade + ' ' + x.home).join(' → '));
+    const had = keptGames(await kept(p)).length;
+    await clickName(p, 'link', /^Cambiar de grado/);
+    await clickName(p, 'button', /^3\.º grado/);
+    await clickName(p, 'link', /Elegir 3\.º grado/);
+    const st4 = await appState(p), k = await kept(p), t4 = await frameText(p);
+    await p.goBack(); await p.waitForTimeout(800);
+    const st5 = await appState(p), t5 = await frameText(p);
+    await p.goBack(); await p.waitForTimeout(900);
+    check('…«Jaha!» makes it the child\'s own grade, keeps what was played and goes back to Para grandes; Back goes to its path, and then leaves',
+      st4.screen === 'Grownups' && k.grade === 'g3' && k.home === 'g3' && had > 0 && keptGames(k).length === had && /3\.º grado · /.test(t4) && st5.screen === 'Main' && st5.grade === 'g3' && /^3\.º grado/.test(t5) && !p.url().startsWith(BASE),
+      st4.screen + ' ' + k.grade + ' ' + k.home + ', ' + keptGames(k).length + ' of ' + had + ' nights kept, «' + t4.slice(0, 60) + '» → ' + st5.screen + ' ' + st5.grade + ' → ' + p.url());
+    await ctx.close();
+  }
+
+  // 48. a unit opened from the grown-ups' screen (the one the class is on), its big star not lit nor its turn yet: the
+  //     path shows every one of its nights open, in any order, stays on it once a night is played, and says how to put
+  //     it down; Back does, once, and the path is tonight's again; what was played there is kept. Opened again and the
+  //     page reloaded: tonight's path
+  if (want(48)) {
+    const ctx = await b.newContext(phone); const p = await ctx.newPage();
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    const night = async () => p.evaluate(`(() => { const C = window.tpCourse; const s = ${APPSTATE}; return { screen: s.screen, view: C.viewOf(s, s.grade), tonight: (C.tonight(s, s.grade) || {}).id }; })()`);
+    const at0 = await night();
+    await holdGrownups(p);
+    await p.locator('#frame button[aria-label^="Unidad 4"]').click(); await p.waitForTimeout(800);
+    const at1 = await night(), t1 = await frameText(p);
+    const nights = await p.locator('#frame a[aria-label*="de la unidad 4"]').count();
+    await p.locator('#frame a[aria-label^="Noche 3 de la unidad 4"]').click(); await p.waitForTimeout(700);
+    const at2 = await night(), id = (await appState(p)).cur;
+    /* its games ended through the app's own handlers, as the boards call them */
+    await p.evaluate(`(() => { const find = () => { const el = document.getElementById('frame'); const k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
+      const stack = [el[k].stateNode.current]; while (stack.length) { const n = stack.pop(); if (!n) continue; const s = n.stateNode; if (s && s.act && s.state && typeof s.state.screen === 'string') return s; if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); } return null; };
+      window.__end = () => { const a = find(); a.act.finish(window.tpCourse.view(a.state).game); }; })()`);
+    for (let i = 0; i < 4 && (await night()).screen !== 'Main'; i++) { await p.evaluate(() => window.__end()); await p.waitForTimeout(500); }
+    await p.waitForTimeout(1200);
+    const at3 = await night();
+    check('a unit opened from Para grandes: all its nights open on the path, whatever its turn; a night played, the path stays on it',
+      at0.view === 0 && at1.screen === 'Main' && at1.view === 4 && nights >= 3 && /Volver al camino/.test(t1) && at2.screen === 'Tonight' && id === 'g1u04n3' && at3.screen === 'Main' && at3.view === 4,
+      [at0, at1, at2, at3].map((x) => x.screen + ' unit ' + x.view + ' ' + x.tonight).join(' → ') + '; ' + nights + ' steps, played ' + id);
+    await p.goBack(); await p.waitForTimeout(900);
+    const at4 = await night(), k = await kept(p);
+    const played = Object.keys(k.done.g1).length;
+    check('…Back puts it down, once: tonight\'s path again, the night played kept', at4.screen === 'Main' && at4.view === 0 && at4.tonight === at0.tonight && played === 5 && p.url().startsWith(BASE), at4.screen + ' unit ' + at4.view + ' ' + at4.tonight + ', ' + played + ' nights kept');
+    await holdGrownups(p);
+    await p.locator('#frame button[aria-label^="Unidad 6"]').click(); await p.waitForTimeout(800);
+    const at5 = await night();
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+    const at6 = await night();
+    check('…it is not kept: opened again after a reload, the path is tonight\'s', at5.view === 6 && at6.screen === 'Main' && at6.view === 0 && at6.tonight === at0.tonight, at5.view + ' → ' + at6.view + ' ' + at6.tonight);
+    await ctx.close();
+  }
+
+  // 49. the app in the windows of small phones: the whole screen at once with nothing to scroll (a 360×740 phone's
+  //     browser gives its window as 372×763 until the page is fitted); the grown-ups' lists as wide as the window lets
+  //     them be, up to their own size, and as tall as it, their last line in reach; the path in its own size on return
+  if (want(49)) for (const [w, h] of [[360, 740], [360, 560], [320, 568], [393, 600]]) {
+    const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h }, screen: { width: w, height: Math.max(h, w * 2) } }); const p = await ctx.newPage();
+    await seeded(p, `return C.sample('g1', 'L2', 9);`);
+    const size = () => p.evaluate(() => {
+      const r = document.getElementById('frame').getBoundingClientRect(), se = document.scrollingElement;
+      return { w: r.width, h: r.height, scrolls: se.scrollHeight - window.innerHeight, wide: se.scrollWidth - window.innerWidth, win: [window.innerWidth, window.innerHeight] };
+    });
+    const path0 = await size();
+    const own = Math.max(0.6, Math.min(w / 390, h / 844, 1.5));
+    const near = (x, y) => Math.abs(x - y) < 1;
+    /* where the drawing at its least size fits (three fifths of it), the window shows all of it */
+    check(`${w}x${h}: the path fits the window whole`, near(path0.w, 390 * own) && near(path0.h, 844 * own) && path0.scrolls <= 0 && path0.wide <= 0 && path0.win.join() === [w, h].join(), JSON.stringify(path0));
+    await holdGrownups(p);
+    const lists = [], last = [];
+    for (const [name, open] of [['Grownups', null], ['Words', /Palabras para practicar/]]) {
+      if (open) await clickName(p, 'link', open);
+      const st = await appState(p);
+      lists.push(Object.assign({ screen: st.screen, want: name }, await size()));
+      /* the list scrolled to its end: its last text is whole inside the window */
+      last.push(await p.evaluate(() => {
+        const box = [...document.querySelectorAll('#frame div')].filter((d) => /auto|scroll/.test(getComputedStyle(d).overflowY) && d.scrollHeight > d.clientHeight + 4)[0];
+        if (!box) return null;
+        box.scrollTop = box.scrollHeight;
+        const texts = [...box.querySelectorAll('p, span, a, li, h2, div')].filter((x) => x.childElementCount === 0 && x.textContent.trim());
+        const r = texts[texts.length - 1].getBoundingClientRect();
+        return { bottom: Math.round(r.bottom * 10) / 10, right: Math.round(r.right * 10) / 10 };
+      }));
+    }
+    const wide = Math.min(w / 390, Math.max(own, 1), h / 420);
+    check(`${w}x${h}: the grown-ups' lists fill the window's width (${Math.round(wide * 100)} % of their own size, the path ${Math.round(own * 100)} %), as tall as it, and scroll to their last line`,
+      lists.every((x) => x.screen === x.want && near(x.w, 390 * Math.max(own, wide)) && near(x.h, Math.min(844 * Math.max(own, wide), h)) && x.scrolls <= 0 && x.wide <= 0) && last.every((x) => x && x.bottom <= h + 0.5 && x.right <= w + 0.5),
+      JSON.stringify(lists.map((x) => [x.screen, Math.round(x.w), Math.round(x.h), x.scrolls])) + ' ' + JSON.stringify(last));
+    await p.goBack(); await p.waitForTimeout(700); await p.goBack(); await p.waitForTimeout(800);
+    const back = await size(), st = await appState(p);
+    check(`${w}x${h}: …and the path is its own size again on return`, st.screen === 'Main' && near(back.w, path0.w) && near(back.h, path0.h) && back.scrolls <= 0, st.screen + ' ' + JSON.stringify(back));
+    await ctx.close();
   }
 
   await b.close();
