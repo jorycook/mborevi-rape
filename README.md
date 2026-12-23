@@ -521,10 +521,11 @@ in play. `sw.js`, a service worker, does it:
   `index.html`, `project/tp-course.js` and `project/tp-grades.js` as they are, unless the fault is theirs. Should every
   file have to go back, nothing a child has won is erased, and all of it shows again once the newer version returns.
   Until then (tried with the version before several children could share a phone): a night renamed since counts as not
-  played, three stars fewer, and its grade's path goes back to it; a child who began in Preescolar, which no longer asks
-  for the language of home, sees the first screen, as if nothing were kept; of several children only the first one's
-  path shows. And since the mark `sw-2` stays, the next deploy's first visit is not guarded as above: if it breaks off,
-  the app may not open without a connection until a visit ends well.
+  played, three stars fewer, and its grade's path goes back to it (unless `project/tp-grades.js`, put back, is given the
+  rename the other way round in `window.__tpRenamed`: the new name first, then the old); a child who began in
+  Preescolar, which no longer asks for the language of home, sees the first screen, as if nothing were kept; of several
+  children only the first one's path shows. And since the mark `sw-2` stays, the next deploy's first visit is not
+  guarded as above: if it breaks off, the app may not open without a connection until a visit ends well.
 - `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the
   first visit loaded before it was in charge, and again to each new worker that takes charge. A new `sw.js` whose
   copies go under another name carries the earlier copies over before that name goes. Opened from the home screen,
