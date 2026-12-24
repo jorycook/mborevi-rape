@@ -292,20 +292,22 @@
     if (is !== list) { list = is; fit(); }
     if (stars > 0) keepData();
   }
-  window.addEventListener('resize', fit);
+  window.addEventListener('resize', function () { fit(); soon(); });
   try { if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', fit); } catch (e) {}
   fit();
-  /* What is worked out from a window given larger than it is (measure, above) can be a pixel off: once the box fits it
-     is measured again. And while the page is still being read the window's outer size can read 0: it too is measured
-     again once it is known, so that the first zoom made is not missed */
+  /* What is worked out from a window given larger than it is (measure, above) can be a pixel off, and a window made
+     smaller has scroll bars for a moment, which on a touch laptop take room beside the page: once the box fits it is
+     measured again. And while the page is still being read the window's outer size can read 0: it too is measured again
+     once it is known, so that the first zoom made is not missed */
   var remeasure = function () {
     if (!last) return;
     var n = measure();
     if (n.r === last.r && (n.w !== last.w || n.h !== last.h)) fit();
     else if ((!last.ow || !last.oh) && n.r === last.r) { last = n; if (n.ow && n.oh) fit(); }
   };
+  function soon() { if (window.requestAnimationFrame) window.requestAnimationFrame(remeasure); }
   remeasure();
-  if (window.requestAnimationFrame) window.requestAnimationFrame(remeasure);
+  soon();
   document.addEventListener('DOMContentLoaded', remeasure);
   window.addEventListener('load', remeasure);
   turn.addEventListener('click', function () { large = true; fit(); try { window.scrollTo(0, 0); } catch (e) {} });

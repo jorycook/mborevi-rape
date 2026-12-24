@@ -97,8 +97,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ use.on }}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{ use.play }}" aria-label="{{ use.aria }}" aria-current="{{ use.current }}" style="margin-top: 4px; width: 100%; min-height: 66px; box-sizing: border-box; padding: 7px 12px; border-radius: 20px; border: 2px solid {{ use.edge }}; background: {{ use.bg }}; box-shadow: {{ use.bar }}; display: flex; align-items: center; gap: 10px; text-align: left; color: #2A1B3D">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#8EC5FF"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ use.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ use.arcs }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ use.mute }}"/></svg>
-<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
-<span lang="gn" style="position: relative; z-index: 0; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">{{ use.head }}<span style="position: relative; z-index: -1; border-radius: 5px; background: #FFD34E">{{ use.tail }}</span></span>
+<span style="position: relative; z-index: 0; flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">{{ use.head }}<span style="position: relative; z-index: -1; border-radius: 5px; background: #FFD34E">{{ use.tail }}</span></span>
 <span style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.25">{{ use.es }}</span>
 </span>
 </button>
@@ -128,8 +128,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 </sc-if>
 <sc-if value="{{ row.nde }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" lang="gn" style="flex-shrink: 0; height: 28px; box-sizing: border-box; padding: 0 8px; border-radius: 14px; background: #FFD34E; border: 2px solid #3B2418; display: inline-flex; align-items: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 14px; font-weight: 800; line-height: 1">{{ you }}</span></sc-if>
-<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
-<span id="{{ row.idB }}" lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ text.size }}; line-height: 1.2; position: relative; z-index: 0"><sc-for list="{{ row.parts }}" as="pt" hint-placeholder-count="1"><span style="position: relative; z-index: {{ pt.z }}; color: {{ pt.ink }}; background: {{ pt.bg }}; border-radius: 6px; padding: {{ pt.pad }}">{{ pt.t }}</span></sc-for></span>
+<span style="position: relative; z-index: 0; flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<span id="{{ row.idB }}" lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ text.size }}; line-height: 1.2"><sc-for list="{{ row.parts }}" as="pt" hint-placeholder-count="1"><span style="position: relative; z-index: {{ pt.z }}; color: {{ pt.ink }}; background: {{ pt.bg }}; border-radius: 6px; padding: {{ pt.pad }}">{{ pt.t }}</span></sc-for></span>
 <span id="{{ row.idC }}" style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.25">{{ row.es }}</span>
 </span>
 </button>

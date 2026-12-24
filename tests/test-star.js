@@ -1,8 +1,9 @@
 /* The star of a game is kept on the phone as its end card comes, not only as the card is left: a page closed there, or
    loaded again by a phone short of memory, has it (tpCourse's act.won, and act.finish and act.checked after it).
    - Every board with an end card says so once, as the card comes: a game its star, the big star its count. The card
-     goes on saying what it came with when another copy of the app brings that star back to this one. Neither its
-     button nor Back silences what is being said (its «Iporãite!»): the app may let a tap there pass.
+     goes on saying what it came with, a star new to the child, as the app draws it again and again, and when another
+     copy of the app brings that star back to this one. Neither its button nor Back silences what is being said (its
+     «Iporãite!»): the app may let a tap there pass.
    - What is then on the phone is what leaving the card writes: the star, whether the night was played by ear or read,
      the night's end and its words with its last game, the big star's small ones. What the app remembers is as it was.
    - Leaving the card does what it did before: the new star lands on the night's list, Mborevi'i walks on, a big star
@@ -36,9 +37,12 @@ NIGHTS.concat(STARS).forEach((s) => TRACKS.forEach((t) => (s.kind === 'check' ? 
   let v = b.draw();
   check(board + ' (' + g + ') keeps no star while it is played', kept.length === 0, kept);
   /* (its last round over, whatever each board calls that) */
-  b.c.setState(Object.assign({ finished: true, over: true, first: 3 }, board === 'Make' ? { part: 'end' } : {}));
+  b.c.setState(Object.assign({ finished: true, over: true, first: 3 }, board === 'Make' ? { part: 'end', star: true } : {}));
+  const card = (x) => JSON.stringify([b.c.endLine, x.fresh, x.announce]), came = card(b.c.renderVals());
   v = b.draw(); v = b.draw();
   const n = g === 'check' ? b.c.qList.length : 0;
+  check(board + ' (' + g + '): its card goes on saying what it came with', card(v) === came, came + ' became ' + card(v));
+  if (!n) check(board + ' (' + g + '): its card says the star is new', v.fresh === true && /Rehupyty peteĩ mbyja\./.test(v.announce) && b.c.endLine === C.VOICE.star, card(v));
   check(board + ' (' + g + ') has its star kept as its card comes, once', v.finished && kept.join() === (n ? 'won 3/' + n : 'won') && !ended.length, [kept, ended]);
   const says = () => JSON.stringify([b.c.endLine, b.draw()], (k, x) => (typeof x === 'function' ? undefined : x));
   const before = says(), was = b.c.props.app;

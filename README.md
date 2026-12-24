@@ -143,17 +143,17 @@ another once it was built (`docs/g3-unit2-check.json`).
 - **Help comes by itself.** A child who touches nothing for 8 s hears the question again and what there is to touch
   bounces, once more 8 s later, and then no more, so that a phone left on a table falls silent (`C.idle`). A story or a
   recipe that is half put in order says its last card again, and «Ha upéi?» («¿Y después?») is what stands under it.
-  What a game writes of a mistake stays until the next right answer (in the letter game, where a word is written for a
-  grown-up to say, that word is back a moment later). A clip that plays, any touch and a page put aside start the wait
-  anew; after a tap that no finger made (a keyboard, a screen reader: `C.unpointed`) nothing comes by itself, since
-  whoever uses one may be reading the screen all that while. Tonight's words and the story's pages are heard, not leafed
-  through: «Upéi» waits, dimmed, until the word or page has been heard once (never where nothing can play, nor on the
-  pages of a story the child has been told before). In the speaking game a first «Upéi» shows where the microphone is
-  before it goes on, and a hidden word is not passed until it has been said or shown. The microphone is a key that only
-  marks the child's turn (the app hears and records nothing): it stays lit for a second at least, so that the second tap
-  of a double tap does not end it, and the end card says «¡Practicaste en voz alta con Mborevi'i!» only to a child who
-  used it, else «¡Escuchaste a Mborevi'i! La próxima, decilo vos también.» `tests/test-help.js` plays every game left
-  alone and every one of these waits.
+  What a game writes of a mistake stays until the next right answer (in the pairs, until the next card is turned; in the
+  letter game, where a word is written for a grown-up to say, that word is back a moment later). A clip that plays, any
+  touch and a page put aside start the wait anew; after a tap that no finger made (a keyboard, a screen reader:
+  `C.unpointed`) nothing comes by itself, since whoever uses one may be reading the screen all that while. Tonight's
+  words and the story's pages are heard, not leafed through: «Upéi» waits, dimmed, until the word or page has been heard
+  once (never where nothing can play, nor on the pages of a story the child has been told before). In the speaking game
+  a first «Upéi» shows where the microphone is before it goes on, and a hidden word is not passed until it has been said
+  or shown. The microphone is a key that only marks the child's turn (the app hears and records nothing): it stays lit
+  for a second at least, so that the second tap of a double tap does not end it, and the end card says «¡Practicaste en
+  voz alta con Mborevi'i!» only to a child who used it, else «¡Escuchaste a Mborevi'i! La próxima, decilo vos también.»
+  `tests/test-help.js` plays every game left alone and every one of these waits.
 - **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys, the rule shown above
   them (with an example that is not a word of the night) and its question. On «¿Con qué letra empieza?» the keys are the
   night's letters in their order (ch is one key) and the Spanish under the picture waits for the right key, since «sol»
@@ -334,16 +334,16 @@ another once it was built (`docs/g3-unit2-check.json`).
   path, where the app opens from then on, so that there is always a night to play; the unit after it is for a grown-up
   to open.
 - **With the voice off** the path shows «Voz apagada», a second handle of the same press-and-hold (a ring of its own
-  fills around it; a tap says to hold it), which opens the grown-ups' screen at the voice's switch (and, where nothing
-  can be kept, at «Lo jugado»), and tonight's words show no speaker. In the night's first game, the listening games
-  (Pick with its place, task and rhyme games, «Mborevi'i he'i», the catch, ¿sí o no?, the pairs), the stories (the
-  sky's, the tales with their questions, the child's own), the big star and the letter game played by ear, the listen
-  buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (a story's page, the house's
-  order and the questions of the tale's map and of the child's own story are written already, for a grown-up to read
-  aloud). The speaking, building and order games, and the letter game for a child who reads, hide theirs: the speaking
-  game's line is written, the order game writes each page as its card goes in, and a word written before it is built or
-  answered would give the answer away. Where nothing can be kept (below), the same handle on the path says «No se guarda
-  lo jugado», or both things when both are so.
+  fills around it; a tap says to hold it), which opens the grown-ups' screen at the voice's switch, and tonight's words
+  show no speaker. In the night's first game, the listening games (Pick with its place, task and rhyme games, «Mborevi'i
+  he'i», the catch, ¿sí o no?, the pairs), the stories (the sky's, the tales with their questions, the child's own), the
+  big star and the letter game played by ear, the listen buttons' speaker is crossed out: a tap shows the word written,
+  for a grown-up to say (a story's page, the house's order and the questions of the tale's map and of the child's own
+  story are written already, for a grown-up to read aloud). The speaking, building and order games, and the letter game
+  for a child who reads, hide theirs: the speaking game's line is written, the order game writes each page as its card
+  goes in, and a word written before it is built or answered would give the answer away. Where nothing can be kept
+  (below), the same handle on the path says «No se guarda lo jugado» and opens that screen at «Lo jugado»; when both are
+  so it says both things, and opens it at the voice's switch.
 - **Several children on one phone.** Sisters, brothers and cousins can each have a path of their own, so that their
   nights and stars do not mix. A child is an animal picked for them, one of nine the app has had from its first version
   on (`C.PLAYERS` in `project/tp-course.js`): no name, nothing to type or to read. A grown-up adds them in «Para
@@ -378,9 +378,10 @@ repository's `main` branch as it is, with no build step:
   (where its cards do not all fit, the last ones in sight are cut through, which shows that there are more). A phone
   narrower than the drawing gives its window as large as the drawing until the page is fitted, so on a touch screen the
   width is read from the page itself: taken at its word, the window of a long phone with the app on its home screen
-  (360×800) was never fitted, and the app was cut at its right edge. The browser's own zoom (Ctrl +) enlarges it, made
-  while the app is open or in force as it opens. The screen is the page's main area (`role="main"`), so a screen reader
-  can go straight to it.
+  (360×800) was never fitted, and the app was cut at its right edge. After a change of size it is measured once more,
+  since the scroll bars of a touch laptop take room for a moment as its window is made smaller. The browser's own zoom
+  (Ctrl +) enlarges it, made while the app is open or in force as it opens. The screen is the page's main area
+  (`role="main"`), so a screen reader can go straight to it.
 - **Small fingers, keys and eyes.** A tap is heard while a thumb rests on the glass, when two fingers land on one button
   (as one tap), and when the finger slides as it taps, as a small child's does; on what is no button too, a picture that
   says its word again or a grade's name in the sky (`data-tap` on it says so), though not a swipe across it, as one
@@ -401,6 +402,13 @@ repository's `main` branch as it is, with no build step:
   keep theirs inside them, and a long title takes a second line, as the question of the board that asks who plays does,
   under Mborevi'i, and as a unit's name does in the list under a grade's figure (parts 74 and 75 of `site-checks.js`,
   and `overflow.js --screens`).
+- **Browsers.** The tools here drive Chromium. On 24 December 2026 the walks of `tools/render/` were played in others
+  too: Firefox 162, WebKitGTK 2.52 (the engine of Safari, on Linux) and Chromium 119, 106 and 95, where the Chrome of a
+  phone with Android 7, 6 or 5 stops. Each walk went to its end, with no error, and the screens compared looked as they
+  do in today's Chromium. In Firefox and in WebKit `overflow.js --screens` found nothing, the voice sounded after the
+  first tap, and the app opened without a connection, as in Chromium 119. Chromium 81 plays it all too, but draws the
+  things of a row close together (it knows no `gap` between them; Chrome does since 84, Safari since 14.1). No phone was
+  among these, nor a screen reader.
 
 What the site adds to the boards:
 

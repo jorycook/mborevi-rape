@@ -303,7 +303,7 @@ if (C.idle) C.idle(this, id, (n) => {
 const st = this.state;
 if (this.turnId !== id || st.done || st.finished) return;
 this.setState({ help: n, helped: id });
-this.again();
+this.askAgain();
 });
 }
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
@@ -466,7 +466,7 @@ const hint = st.miss >= 2 && !st.done && !finished;
 /* a page now: on its speaker, or once its card is in its place (his question, if it is still being asked, stops) */
 const hear = (p) => { this.asked = true; this.setState({ on: p, intro: false }); return C.listen(this, keyOf(p)); };
 /* what the help says: the last card in its place, or, with none there yet, his question */
-this.again = () => { const p = list[placed.length - 1]; if (!placed.length) this.question(); else if (hearable(p)) hear(p); };
+this.askAgain = () => { const p = list[placed.length - 1]; if (!placed.length) this.question(); else if (hearable(p)) hear(p); };
 /* the next round, or the end card, once the round's last page has been read (or a moment after it) */
 const next = (wait) => {
 this.timers.push(setTimeout(() => {

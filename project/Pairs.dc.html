@@ -163,7 +163,7 @@ const WORD_W = 96;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { open: [], matched: [], tries: 0, busy: false, last: null, over: false, turns: {}, heard: -1, said: false, voiced: false };
+this.state = { open: [], apart: [], matched: [], tries: 0, busy: false, last: null, over: false, turns: {}, heard: -1, said: false, voiced: false };
 this.timers = [];
 /* mixed into every seed: a new game at every play, '' on its own and in the tests */
 this.salt = window.tpCourse.salt(props);
@@ -317,7 +317,7 @@ const turns = Object.assign({}, now.turns);
 turns[k] = (turns[k] || 0) + 1;
 /* a sound star says its word as it turns; a picture or a word is silent */
 if (c.kind === 'sound') hear(k);
-if (!now.open.length) { this.setState(c.kind === 'sound' ? { open: [k], last: null, turns } : hushed({ open: [k], last: null, turns })); return; }
+if (!now.open.length) { this.setState(c.kind === 'sound' ? { open: [k], apart: [], last: null, turns } : hushed({ open: [k], apart: [], last: null, turns })); return; }
 const a = now.open[0];
 const tries = now.tries + 1;
 if (deck[a].i === c.i) {
@@ -334,12 +334,12 @@ this.timers.push(setTimeout(() => this.setState({ over: true, said: false }), Ma
 }
 } else {
 this.setState({ open: [a, k], busy: true, tries, last: null, turns });
-/* a moment to look, then both turn back (a turn too) */
+/* a moment to look, then both turn back (a turn too); what he writes of them stays until the next card (apart) */
 this.timers.push(setTimeout(() => {
 const t2 = Object.assign({}, this.state.turns);
 t2[a] = (t2[a] || 0) + 1;
 t2[k] = (t2[k] || 0) + 1;
-this.setState(hushed({ open: [], busy: false, turns: t2 }));
+this.setState(hushed({ open: [], apart: [a, k], busy: false, turns: t2 }));
 }, 1000));
 }
 };
@@ -377,15 +377,16 @@ flip: flip(k)
 });
 const pairs = matched.length / 2;
 const last = st.last;
-const miss = open.length === 2;
+/* the two that are no pair, still up or turned back already */
+const two = open.length ? open : st.apart, miss = two.length === 2;
 const sound = mode === 'sound';
-const shown = open.map((k) => (deck[k].kind === 'word' ? 'palabra «' + deck[k].w.gn + '»' : deck[k].kind === 'sound' ? 'un sonido' : 'dibujo «' + deck[k].w.es + '»'));
+const shown = two.map((k) => (deck[k].kind === 'word' ? 'palabra «' + deck[k].w.gn + '»' : deck[k].kind === 'sound' ? 'un sonido' : 'dibujo «' + deck[k].w.es + '»'));
 const bang = (t) => (/[!?…]$/.test(t) ? t : t + '!');
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 /* by ear, what the two cards were: a sound and a picture that do not go together, or two of a kind */
 const missWhy = () => {
 if (!sound) return 'No son iguales: ' + shown.join(' y ') + '.';
-const pic = open.filter((k) => deck[k].kind === 'pic');
+const pic = two.filter((k) => deck[k].kind === 'pic');
 return pic.length === 1 ? 'Ese sonido no es del dibujo «' + deck[pic[0]].w.es + '».' : 'Un par es un sonido y un dibujo.';
 };
 const one = open.length === 1 ? deck[open[0]] : null;
@@ -415,7 +416,7 @@ talk,
 /* a sound star's word, written, when it cannot be heard: in his bubble, above the line (which can take two rows, and
    says a found pair's word itself) */
 bubble: { on: !!(st.said && !st.voiced && !finished && !last && heardCard && heardCard.kind === 'sound'), text: heardCard ? heardCard.w.gn : '' },
-pose: finished || last ? 'happy' : miss ? 'oops' : st.said ? 'listen' : 'stand',
+pose: finished || last ? 'happy' : open.length === 2 ? 'oops' : st.said ? 'listen' : 'stand',
 triesLine: 'Los encontraste en ' + st.tries + ' vueltas.',
 fresh: !again,
 announce: finished && words.length ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + 'Los encontraste en ' + st.tries + ' vueltas.'

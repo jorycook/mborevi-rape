@@ -684,7 +684,7 @@ let doubles = 0;
 /* The letter game with the voice off: by ear (1.º grado with Guarani as a second language) its speaker is there,
    crossed out, and a tap writes the round's word in Mborevi'i's line until the round is answered, for a grown-up to
    say it aloud; for a child who reads it is not there (the written word would give the answer away) */
-let quietLetters = 0;
+let quietLetters = 0, missedLetters = 0;
 for (const [track, oral] of [['L2', true], ['L1', false]]) {
   const list = C.sessions('g1');
   list.forEach((s, at) => {
@@ -700,12 +700,19 @@ for (const [track, oral] of [['L2', true], ['L1', false]]) {
         if (v.say.gn === w.gn) problems.push(where + ': the word is written before the speaker is tapped');
         v.listen(); v = c.renderVals();
         if (v.say.gn !== w.gn || !/^Voz apagada/.test(v.say.es)) problems.push(where + ': the crossed-out speaker writes «' + v.say.gn + '», not the word');
+        /* a wrong letter: «Eha'ã jey» for a moment, and then the word again, for the grown-up to say once more */
+        const was = c.state.miss; now += 1000; v.keys[0].tap(); v = c.renderVals();
+        if (c.state.miss > was) {
+          const told = v.say.gn; missedLetters++; flush(); v = c.renderVals();
+          if (told !== "Eha'ã jey" || v.say.gn !== w.gn) problems.push(where + ': after a wrong letter he writes «' + told + '», and then «' + v.say.gn + '», not the word');
+        }
       } else if (v.canHear || !v.noHear) problems.push(where + ': a speaker shows for a child who reads, with the voice off');
       now += 1000; v.keys.forEach((k) => k.tap()); flush(); v = c.renderVals();
     }
     if (!v.finished) problems.push(s.id + ' ' + track + ' letters, voice off: not finished');
   });
 }
+if (!missedLetters) problems.push('no wrong letter with the voice off: the check found nothing to check');
 if (!quietLetters) problems.push('no letter game by ear with the voice off: the check found nothing to check');
 
 /* No speaker looks live on a key that has no clip at all (held until a listener approves it, or never voiced: the

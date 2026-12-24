@@ -303,12 +303,14 @@ NIGHTS.forEach((s) => TRACKS.forEach((t) => {
         if (go) { check(where + ': two cards that go together are a pair', v.pairsAria !== shut, v.pairsAria); break; }
         apart++;
         check(where + ': two cards that are no pair are «Eha\'ã jey», and none is found', v.say.gn === AGAIN && v.pairsAria === shut, [v.say.gn, v.pairsAria]);
-        const third = v.cards.find((c) => c.back);
+        const third = v.cards.find((c) => c.back), why = lineOf(v);
         if (!third) break;
         hand(GAPS); third.flip(); v = b.draw();
         check(where + ': only the two of them are up', v.cards.filter((c) => !c.back).length === 2, v.cards.map((c) => c.back));
         v = pass(b, 1500);
         check(where + ': and both turn back', v.cards.every((c) => c.back) && v.pairsAria === shut, v.pairsAria);
+        v = pass(b, 4000);
+        check(where + ': what he writes of the two is still there four seconds later, and he is startled no more', lineOf(v) === why && v.pose === 'stand', [why, lineOf(v), v.pose]);
       }
       unlike += apart;
       b.close();

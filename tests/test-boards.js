@@ -72,8 +72,9 @@ if (!fs.readdirSync('.').some((f) => /^(LICEN[CS]E|COPYING)/i.test(f))) {
   });
 }
 /* A mark drawn behind some letters of a line (a span with a ground of its own and no box of its own) is painted after
-   the lines above it, over the tails of their y and j, once the line breaks («Ñambojy mandi'o japepópe»): it lies
-   behind all the letters of its block, unless its line never breaks */
+   the lines above it, over the tails of their y and j, once the line breaks («Ñambojy mandi'o japepópe»). It lies
+   behind all the letters, unless its line never breaks: those of the Spanish under it too, whose accents it would cover
+   if the line of Guarani were a layer alone («Lavate las manos con jabón»). So the layer is the box of both lines */
 let behind = 0;
 fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   const src = fs.readFileSync('project/' + f, 'utf8'), body = src.slice(src.indexOf('<x-dc'), src.indexOf('</x-dc>'));
@@ -82,12 +83,13 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     if (end) { while (open.length && open.pop().tag !== tag); return ''; }
     const css = (/\bstyle="([^"]*)"/.exec(more) || [])[1] || '';
     if (tag === 'span' && /(^|;)\s*background:/.test(css) && !/(^|;)\s*(display|position: absolute|width)\b/.test(css)) {
-      const block = open.filter((x) => x.tag !== 'sc-for' && x.tag !== 'sc-if').pop() || { css: '' };
+      const [box, block] = [{ css: '' }, { css: '' }].concat(open.filter((x) => x.tag !== 'sc-for' && x.tag !== 'sc-if')).slice(-2);
       const back = (/z-index: ([^;]+)/.exec(css) || [])[1];
       if (/white-space: nowrap/.test(block.css)) return '';
       behind++;
       if (!/position: relative/.test(css) || !(back === '-1' || /^\{\{ \w+\.z \}\}$/.test(back || ''))) problems.push(f + ': a mark (' + css.slice(0, 60) + ') is painted over the letters of the line above it');
-      if (!/position: relative/.test(block.css) || !/z-index: 0/.test(block.css)) problems.push(f + ': the block of a mark that lies behind its letters is no layer of its own: the mark goes behind the card');
+      if (!/position: relative/.test(box.css) || !/z-index: 0/.test(box.css)) problems.push(f + ': the box of the lines around a mark that lies behind their letters is no layer of its own: the mark goes behind the card');
+      if (/z-index/.test(block.css)) problems.push(f + ': the line of a mark is a layer alone: the mark goes over the letters of the line under it');
     }
     if (!own && !VOID.test(tag)) open.push({ tag, css });
     return '';

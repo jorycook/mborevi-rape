@@ -1904,7 +1904,23 @@ let problems = 0;
       if (!fits) problems++;
       console.log(`${W}x${H}${w2 ? ` (from ${w}x${h})` : ''} the drawing ${fits ? 'fits' : 'does not fit'}: ${Math.round(r[2] - r[0])}x${Math.round(r[3] - r[1])}`);
       await ctx.close();
-    }));
+    }).concat((async () => {
+      /* a touch laptop, whose scroll bars take room beside the page: they are there for a moment as its window is made
+         shorter, and the drawing is as tall as the window all the same */
+      const t = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'], args: ['--disable-features=OverlayScrollbar'] });
+      const p = await t.newPage({ viewport: { width: 500, height: 700 }, hasTouch: true });
+      await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
+      await p.setViewportSize({ width: 500, height: 480 }); await p.waitForTimeout(500);
+      const r = await p.evaluate(() => {
+        const box = document.createElement('div'); box.style.cssText = 'position: absolute; width: 90px; height: 90px; overflow: scroll'; document.body.appendChild(box);
+        const bar = box.offsetWidth - box.clientWidth; box.remove();
+        return { h: document.getElementById('frame').getBoundingClientRect().height, bar, coarse: matchMedia('(pointer: coarse)').matches };
+      });
+      const fits = r.coarse && r.bar > 4 && Math.abs(r.h - 480) < 1.5;
+      if (!fits) problems++;
+      console.log(`500x480 (from 500x700), scroll bars ${r.bar} px wide: the drawing is ${Math.round(r.h)} px tall`);
+      await t.close();
+    })()));
     for (const [w, h] of SIZES) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
       const p = await ctx.newPage();

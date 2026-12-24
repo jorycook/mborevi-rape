@@ -177,18 +177,20 @@ let halves = 0;
 each((s, t, m, g, where, o) => {
   if (!/^(order|steps)$/.test(g)) return;
   hand(0);
-  const b = open('Order', s, t, o), P = b.c.plan(), first = P.rounds[0][0];
+  const b = open('Order', s, t, o), P = b.c.plan(), [first, last] = P.rounds[0];
   let v = pass(b, 3000);
   if (v.line.gn !== (g === 'steps' ? C.VOICE.steps : C.VOICE.first)) bad(where, 'no card in its place yet, and he asks «' + v.line.gn + '»');
+  /* two cards in their places: of the two, the last one is what is said again */
   hand(0); v.cards[P.decks[0].indexOf(first)].pick();
+  v = pass(b, 5000); hand(0); v.cards[P.decks[0].indexOf(last)].pick();
   /* 100 ms at a time until the help comes: its page is said again (where it can be), never «what is first?» */
   let line = null, late = null;
   for (let k = 0; k < 200 && !late; k++) {
     hush(); v = pass(b, 100);
     if (b.c.state.help) late = list(said); else line = v.line;
   }
-  if (line.gn !== 'Ha upéi?' || line.es !== '¿Y después?') bad(where, 'with a card in its place he asks «' + line.gn + '»');
-  if (late !== (m.tag ? 'nothing' : P.pages[first].key)) bad(where, 'with a card in its place the help says ' + late);
+  if (line.gn !== 'Ha upéi?' || line.es !== '¿Y después?') bad(where, 'with two cards in their places he asks «' + line.gn + '»');
+  if (late !== (m.tag ? 'nothing' : P.pages[last].key)) bad(where, 'with two cards in their places the help says ' + late);
   if (m.tag && v.line.gn !== 'Ha upéi?') bad(where, 'nothing can be heard, and the help writes «' + v.line.gn + '» where «Ha upéi?» was');
   halves++;
   b.close();
