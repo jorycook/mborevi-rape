@@ -114,6 +114,13 @@ async function holdGrownups(p, ms, handle) {
   await p.mouse.down(); await p.waitForTimeout(ms || 1700); await p.mouse.up();
   await p.waitForTimeout(700);
 }
+/* the grown-ups' screen as it opens: is the title of one of its parts in sight, what has the focus, and is that in
+   sight */
+const opensAt = (p, title) => p.evaluate((title) => {
+  const seen = (e) => { const r = e && e.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; };
+  const h = [...document.querySelectorAll('#frame h2')].find((x) => x.textContent === title), a = document.activeElement;
+  return { part: seen(h), on: a.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), seen: seen(a) };
+}, title);
 /* a phone whose owner asks for larger letters: all the text of the page, so many times its size */
 const larger = (p, by) => p.evaluate((by) => {
   (window.__was || []).forEach(([e, size]) => { e.style.fontSize = size; });
@@ -1889,7 +1896,8 @@ const copiesOf = (p) => p.evaluate(async () => {
   // 39. the voice turned off: the path says so with a chip, a second handle of the grown-ups' gate: a tap does not open
   //     their screen (it says to hold), a hold does (on a grade, or in a unit, played by ear their screen says a
   //     grown-up must then say each word), filling the chip's own ring (a third at a time with reduced motion), Space
-  //     held on it too, and a hold whose key is let go elsewhere ends unopened; tonight's words show no speaker
+  //     held on it too, and a hold whose key is let go elsewhere ends unopened; tonight's words show no speaker. From
+  //     the chip their screen opens at the voice's switch, from their icon at its top
   if (want(39)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await seeded(p, `const s = C.sample('g1', 'L2', 5); s.voice = false; return s;`);
@@ -1933,6 +1941,12 @@ const copiesOf = (p) => p.evaluate(async () => {
       st1.screen === 'Main' && h1.chip.o === '1' && h1.chip.off > 0 && h1.chip.off < 324 && h1.icon.o === '0' && h2.chip.off === 0 && /Soltá para abrir/.test(h2.text) &&
       st.screen === 'Grownups' && /un grande tiene que decir cada palabra en voz alta/.test(t),
       st1.screen + ' | chip ring ' + [h1.chip.off, h2.chip.off].join(' → ') + ' (shown ' + h1.chip.o + ', the icon\'s ' + h1.icon.o + ') | ' + st.screen);
+    const from1 = await opensAt(p, 'LA VOZ');
+    await clickName(p, 'link', LEAVE);
+    await holdGrownups(p);
+    const from2 = await opensAt(p, 'LA VOZ');
+    check('…at the voice\'s switch, in sight and with the focus; from their icon it opens at its top',
+      from1.part && from1.seen && from1.on === 'Voz sintética: no' && !from2.part && from2.on === 'Para grandes', JSON.stringify([from1, from2]));
     /* with reduced motion the chip's ring does not slide: it is empty when pressed, then fills a third at a time */
     await clickName(p, 'link', LEAVE);
     await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -2148,8 +2162,8 @@ const copiesOf = (p) => p.evaluate(async () => {
 
   // 42. a lit unit reopened from the sky («Jugar otra vez», then its star in the sheet of the grade's units): the path
   //     shows its nights to play again; Back from a night played again comes back to it, then to tonight's unit, then
-  //     leaves; «A esta noche» puts it down too. A unit of another grade (Preescolar, from 1.º grado) shows in
-  //     its grade, and «A esta noche», the phone's Back and a reload all lead back to 1.º grado's tonight. Each
+  //     leaves; «A la noche de hoy» puts it down too. A unit of another grade (Preescolar, from 1.º grado) shows in
+  //     its grade, and «A la noche de hoy», the phone's Back and a reload all lead back to 1.º grado's tonight. Each
   //     unit's star in the sheet is at least 64 px of the drawing
   if (want(42)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
@@ -2162,7 +2176,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     check('the sky\'s «Jugar otra vez» opens a sheet of the grade\'s units, each lit one a target of 64 px or more', sizes.length >= 2 && sizes.every((x) => x >= 63.5), sizes.map((x) => Math.round(x)).join(', '));
     await clickName(p, 'button', /^Unidad 1, [^:]*: jugar otra vez/);
     const st1 = await appState(p), t1 = await frameText(p);
-    check('a lit unit\'s star in the sky\'s sheet reopens its nights on the path', st1.screen === 'Main' && st1.view === 1 && /JUGAR OTRA VEZ · UNIDAD 1/.test(t1) && /A esta noche/.test(t1), st1.screen + ' view ' + st1.view);
+    check('a lit unit\'s star in the sky\'s sheet reopens its nights on the path', st1.screen === 'Main' && st1.view === 1 && /JUGAR OTRA VEZ · UNIDAD 1/.test(t1) && /A la noche de hoy/.test(t1), st1.screen + ' view ' + st1.view);
     await clickName(p, 'link', /Noche 1 de la unidad 1: hecha/);
     const st2 = await appState(p);
     await p.goBack(); await p.waitForTimeout(800);
@@ -2176,10 +2190,10 @@ const copiesOf = (p) => p.evaluate(async () => {
     await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(800);
     await clickName(p, 'button', /^Jugar otra vez/);
     await clickName(p, 'button', /^Unidad 2, [^:]*: jugar otra vez/);
-    await clickName(p, 'link', /A esta noche/);
+    await clickName(p, 'link', /A la noche de hoy/);
     const st5 = await appState(p);
     await p.goBack(); await p.waitForTimeout(900);
-    check('…«A esta noche» shows tonight\'s unit, and Back then leaves', st5.screen === 'Main' && !st5.view && p.url() === 'about:blank', st5.screen + ':' + st5.view + ' → ' + p.url());
+    check('…«A la noche de hoy» shows tonight\'s unit, and Back then leaves', st5.screen === 'Main' && !st5.view && p.url() === 'about:blank', st5.screen + ':' + st5.view + ' → ' + p.url());
     /* a unit of another grade: Preescolar's units 1 to 3 lit, tonight in 1.º grado's unit 3 */
     await p.goForward(); await p.waitForTimeout(1500);
     await seeded(p, `const P = C.sessions('pre'), G = C.sessions('g1'); const a = C.sample('pre', 'L2', P.findIndex((s) => s.unit === 4));
@@ -2194,9 +2208,9 @@ const copiesOf = (p) => p.evaluate(async () => {
     const at = (st) => st.screen + ' ' + st.grade + (st.view ? ' unit ' + st.view : '') + (st.viewFrom ? ' from ' + st.viewFrom : '');
     await pre(2);
     const v1 = await appState(p), t6 = await frameText(p), k6 = await kept(p);
-    await clickName(p, 'link', /A esta noche/);
+    await clickName(p, 'link', /A la noche de hoy/);
     const v2 = await appState(p);
-    check('a Preescolar unit reopened from 1.º grado shows in Preescolar; «A esta noche» goes back to 1.º grado\'s tonight, and the grade kept stays 1.º grado',
+    check('a Preescolar unit reopened from 1.º grado shows in Preescolar; «A la noche de hoy» goes back to 1.º grado\'s tonight, and the grade kept stays 1.º grado',
       v1.grade === 'pre' && v1.view === 2 && /JUGAR OTRA VEZ · PREESCOLAR · UNIDAD 2/.test(t6) && k6.grade === 'g1' && v2.grade === 'g1' && !v2.view && (await p.evaluate(`window.tpCourse.next(${APPSTATE}, 'g1').id`)) === tonight,
       at(v1) + ' (kept ' + k6.grade + ') → ' + at(v2));
     await pre(1);
@@ -2687,7 +2701,8 @@ const copiesOf = (p) => p.evaluate(async () => {
     await unheld(CHIP); await p.waitForTimeout(300);
     const c1 = [await at(), await told()];
     await unheld(CHIP); await p.waitForTimeout(700);
-    check('…and so does the «Voz apagada» chip', c1[0] === 'Main' && /tocá otra vez/.test(c1[1]) && (await at()) === 'Grownups', JSON.stringify(c1));
+    const c2 = await opensAt(p, 'LA VOZ');
+    check('…and so does the «Voz apagada» chip, at the voice\'s switch', c1[0] === 'Main' && /tocá otra vez/.test(c1[1]) && (await at()) === 'Grownups' && c2.part && c2.on === 'Voz sintética: no', JSON.stringify([c1, c2]));
     await ctx.close();
   }
 
@@ -2713,9 +2728,10 @@ const copiesOf = (p) => p.evaluate(async () => {
   }
 
   // 57. fingers, as a small child has them: a tap is heard while a thumb rests on the glass, and when the finger slides
-  //     as it taps, also on what is no button (a grade's name in the sky, the picture of a new word); a finger that lands
-  //     on that picture as another taps a button takes nothing from it, and a swipe across the picture is no tap; two
-  //     fingers that slide are no tap, a plain tap is one click, and a finger that scrolls a list presses nothing in it
+  //     as it taps, also on what is no button (a grade's name in the sky, the picture of a new word); a finger that
+  //     lands on that picture as another taps a button takes nothing from it, and a swipe across the picture is no
+  //     tap; two fingers that slide are no tap, a plain tap is one click, and a finger that scrolls a list presses
+  //     nothing in it
   if (want(57)) {
     const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();
     const cdp = await ctx.newCDPSession(p);
@@ -3238,7 +3254,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     const wait0 = await p.locator('#waiting').innerText();
     if (waits) await p.locator('#waiting-go').tap();
     const rows1 = await p.locator('.row').count(), wait1 = waits ? await p.locator('#waiting').innerText() : '', at = await p.evaluate(() => document.activeElement.id);
-    check('…a line over the list leads to those that wait for a person', !waits || (wait0.includes(waits === 1 ? 'un audio' : String(waits)) && /Escucharlos/.test(wait0) && rows1 === held && at === 'f-held' && !/Escucharlos/.test(wait1) && await p.getAttribute('#f-held', 'aria-pressed') === 'true' && await p.getAttribute('#f-app', 'aria-pressed') === 'false'),
+    check('…a line over the list leads to those that wait for a person', !waits || (wait0.includes(waits === 1 ? 'un audio' : String(waits)) && /Escuchar/.test(wait0) && rows1 === held && at === 'f-held' && !/Escuchar/.test(wait1) && await p.getAttribute('#f-held', 'aria-pressed') === 'true' && await p.getAttribute('#f-app', 'aria-pressed') === 'false'),
       `«${wait0.replace(/\s+/g, ' ')}», then ${rows1} listed, «${wait1.replace(/\s+/g, ' ')}», the focus on ${at}`);
     const note = 'pytã, con el aire por la nariz';
     await p.locator('.mark[data-v="bad"]').nth(0).tap();
@@ -3521,9 +3537,9 @@ const copiesOf = (p) => p.evaluate(async () => {
     await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.waitForTimeout(350);
     const part = await at(); await p.waitForTimeout(1300);
     const full = await at(); await p.mouse.up(); await p.waitForTimeout(700);
-    const st = await appState(p), t = await frameText(p);
-    check('…a tap on it says to hold it, and a hold fills its ring and opens the grown-ups\' screen, which says what to do', tap[0] === 'Main' && tap[1] && idle[1] === '0' && part[1] === '1' && part[0] > 0 && part[0] < idle[0] && full[0] === 0 && st.screen === 'Grownups' && /En este navegador no se puede guardar lo jugado: al cerrar la app, se pierde\. Para que se guarde/.test(t),
-      JSON.stringify([tap, idle, part, full, st.screen]));
+    const st = await appState(p), t = await frameText(p), says = await opensAt(p, 'LO JUGADO');
+    check('…a tap on it says to hold it, and a hold fills its ring and opens the grown-ups\' screen where it says what to do', tap[0] === 'Main' && tap[1] && idle[1] === '0' && part[1] === '1' && part[0] > 0 && part[0] < idle[0] && full[0] === 0 && st.screen === 'Grownups' && /En este navegador no se puede guardar lo jugado: al cerrar la app, se pierde\. Para que se guarde/.test(t) && says.part && says.on === 'LO JUGADO',
+      JSON.stringify([tap, idle, part, full, st.screen, says]));
     await ctx.close();
     const [ctx2, p2] = await start(false, 390, 844);
     const kept0 = await line(p2);

@@ -150,16 +150,35 @@ if (why) clips.forEach((c) => {
   const line = (filt) => {
     const el = { waiting: {}, 'waiting-go': {}, 'waiting-said': {} };
     vm.runInNewContext(more + '\n' + decl('function waiting() {') + '\nwaiting();', { clips: some, filt, document: { getElementById: (id) => el[id] } });
-    return el.waiting.hidden ? '' : el['waiting-said'].textContent + (el['waiting-go'].hidden ? '' : ' [Escucharlos]');
+    return el.waiting.hidden ? '' : el['waiting-said'].textContent + (el['waiting-go'].hidden ? '' : ' [Escuchar]');
   };
-  [[{ status: 'app', grade: 'all' }, 'Hay 3 audios que todavía no suenan en la app: falta que una persona los escuche. [Escucharlos]'],
+  [[{ status: 'app', grade: 'all' }, 'Hay 3 audios que todavía no suenan en la app: falta que una persona los escuche. [Escuchar]'],
     [{ status: 'held', grade: 'all' }, 'Estos 3 audios todavía no suenan en la app: falta que una persona los escuche. Si uno suena bien, marcalo.'],
-    [{ status: 'app', grade: 'g1' }, 'Hay un audio que todavía no suena en la app: falta que una persona lo escuche. [Escucharlos]'],
+    [{ status: 'app', grade: 'g1' }, 'Hay un audio que todavía no suena en la app: falta que una persona lo escuche. [Escuchar]'],
     [{ status: 'held', grade: 'g2' }, 'Este audio todavía no suena en la app: falta que una persona lo escuche. Si suena bien, marcalo.'],
     [{ status: 'app', grade: 'g3' }, '']].forEach(([filt, want]) => {
     let got;
     try { got = line(filt); } catch (e) { got = 'throws ' + e.message; }
     if (got !== want) problems.push('the line over the list, with ' + JSON.stringify(filt) + ': «' + got + '», not «' + want + '»');
+  });
+}
+
+if (!/ id="waiting-go">Escuchar<\/button>/.test(page)) problems.push('voces.html: the button beside «Hay … audios que todavía no suenan» does not say «Escuchar»');
+/* the counts at the top, as the marks come: one of a kind «suena», several «suenan» */
+{
+  const clip = (id, status) => ({ id, status }), some = [clip('a', 'app'), clip('b', 'app'), clip('c', 'held'), clip('d', 'alt')];
+  const line = (marks) => {
+    const t = { textContent: '', appendChild(d) { this.textContent += (this.textContent ? ' · ' : '') + d.kids.join(' '); } };
+    const el = (tag, c, x) => ({ kids: [], text: x, appendChild(k) { this.kids.push(k.text); } });
+    vm.runInNewContext(decl('function tally() {') + '\ntally();', { clips: some, marks, el, document: { getElementById: () => t, createTextNode: (x) => ({ text: x }) } });
+    return t.textContent;
+  };
+  const head = '4 audios · 2 en la app · 1 todavía no · 1 otras tomas · ';
+  [[{}, '0 suenan bien · 0 suenan mal'], [{ a: { verdict: 'ok' }, c: { verdict: 'bad' } }, '1 suena bien · 1 suena mal'],
+    [{ a: { verdict: 'ok' }, b: { verdict: 'ok' }, c: { verdict: 'bad' }, d: { verdict: 'bad' } }, '2 suenan bien · 2 suenan mal']].forEach(([marks, want]) => {
+    let got;
+    try { got = line(marks); } catch (e) { got = 'throws ' + e.message; }
+    if (got !== head + want) problems.push('the counts with ' + JSON.stringify(marks) + ': «' + got + '», not «' + head + want + '»');
   });
 }
 

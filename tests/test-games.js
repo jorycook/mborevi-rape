@@ -1,9 +1,10 @@
 /* Every game played to its end, with right answers and wrong ones, on every night and track that has it. The right
    answer is worked out here, from what the child hears or reads and from the lessons, and never asked of the board.
    - A wrong answer: «Eha'ã jey», the round stays, the word comes back once that has been said, and no star is near:
-     closing the game then goes back to the night. After a second one the right card rings, and no other. The right
-     answer then goes on to the next round, and counts for nothing «a la primera»; with none right at the first try, the
-     end card says that they came out («Te salieron las 4.»), and counts no nought.
+     closing the game then goes back to the night. After a second one the right card rings, and no other. What it says
+     of the mistake stays written until the next right answer: a child of eight takes a few seconds to read it. The
+     right answer then goes on to the next round, and counts for nothing «a la primera»; with none right at the first
+     try, the end card says that they came out («Te salieron las 4.»), and counts no nought.
    - Every answer right at the first try: that many «a la primera», the end card, and one star for the night.
    - The last answer in and the game closed, or left with the phone's Back, before its end card: the star is kept. Left
      to go on, it is kept as the end card comes, once (tests/test-star.js holds what the app does with it).
@@ -148,6 +149,8 @@ function orderer(s) {
     good: (v) => v.pose === 'happy' && v.cards.every((c) => c.off === 'true'), bad: (v) => v.line.gn === AGAIN || v.pose === 'oops'
   };
 }
+/* the line under the game, in both languages */
+const lineOf = (v) => { const x = v.say || v.line; return x.gn + ' · ' + x.es; };
 const SCREEN = (game) => (game === 'recall' ? 'Pick' : C.GAMES[game].screen);
 const roundOf = (v) => v.dotsAria;
 /* the games with rounds, on the nights and tracks that have them; the recall on every night that opens with it */
@@ -187,7 +190,7 @@ for (const [s, t, game] of list) {
       const was = roundOf(v);
       if (!check(where + ', ' + was + ': its right answer can be told from what is heard or read', P.right(v, b).length === 1, { heard: lastWord(), written: v.target && v.target.gn })) break;
       const n = said.length, heard = P.cue || lastWord();
-      let missed = 0;
+      let missed = 0, why = '';
       for (let m = 0; m < 2; m++) {
         const w = P.wrong(b.draw(), b);
         if (!w) break;
@@ -195,10 +198,15 @@ for (const [s, t, game] of list) {
         v = b.draw();
         check(where + ', ' + was + ': a wrong answer is «Eha\'ã jey»', P.bad ? P.bad(v) : v.say.gn === AGAIN, v.say || v.line);
         check(where + ', ' + was + ': a wrong answer leaves the round open', roundOf(v) === was && !v.finished && !P.good(v));
+        why = lineOf(v);
         if (m === 0 && !P.quietAgain && heard && (game === 'rhyme' || (v.listenMode !== false && v.canAsk !== false))) {
           v = pass(b, 2200);
           check(where + ', ' + was + ': the word comes back after a miss', said.slice(n).some((x) => x === 'w:' + heard), said.slice(n));
         } else v = pass(b, 1000);
+      }
+      if (missed) {
+        v = pass(b, 4000);
+        check(where + ', ' + was + ': what it says of the mistake is still there four seconds later', lineOf(v) === why, [why, lineOf(v)]);
       }
       if (missed === 2) {
         const on = P.rings(v), at = P.at(v, P.right(v, b)[0]);

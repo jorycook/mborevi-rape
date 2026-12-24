@@ -141,16 +141,19 @@ another once it was built (`docs/g3-unit2-check.json`).
   thing wished, the difference that unit teaches: «Ikatúpa hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop
   of water); in 1.º grado it is asked, as a rule, beside the thing alone (the door, the chair).
 - **Help comes by itself.** A child who touches nothing for 8 s hears the question again and what there is to touch
-  bounces, once more 8 s later, and then no more, so that a phone left on a table falls silent (`C.idle`). A clip that
-  plays, any touch and a page put aside start the wait anew; after a tap that no finger made (a keyboard, a screen
-  reader: `C.unpointed`) nothing comes by itself, since whoever uses one may be reading the screen all that while.
-  Tonight's words and the story's pages are heard, not leafed through: «Upéi» waits, dimmed, until the word or page has
-  been heard once (never where nothing can play, nor on the pages of a story the child has been told before). In the
-  speaking game a first «Upéi» shows where the microphone is before it goes on, and a hidden word is not passed until it
-  has been said or shown. The microphone is a key that only marks the child's turn (the app hears and records nothing):
-  it stays lit for a second at least, so that the second tap of a double tap does not end it, and the end card says
-  «¡Practicaste en voz alta con Mborevi'i!» only to a child who used it, else «¡Escuchaste a Mborevi'i! La próxima,
-  decilo vos también.» `tests/test-help.js` plays every game left alone and every one of these waits.
+  bounces, once more 8 s later, and then no more, so that a phone left on a table falls silent (`C.idle`). A story or a
+  recipe that is half put in order says its last card again, and «Ha upéi?» («¿Y después?») is what stands under it.
+  What a game writes of a mistake stays until the next right answer (in the letter game, where a word is written for a
+  grown-up to say, that word is back a moment later). A clip that plays, any touch and a page put aside start the wait
+  anew; after a tap that no finger made (a keyboard, a screen reader: `C.unpointed`) nothing comes by itself, since
+  whoever uses one may be reading the screen all that while. Tonight's words and the story's pages are heard, not leafed
+  through: «Upéi» waits, dimmed, until the word or page has been heard once (never where nothing can play, nor on the
+  pages of a story the child has been told before). In the speaking game a first «Upéi» shows where the microphone is
+  before it goes on, and a hidden word is not passed until it has been said or shown. The microphone is a key that only
+  marks the child's turn (the app hears and records nothing): it stays lit for a second at least, so that the second tap
+  of a double tap does not end it, and the end card says «¡Practicaste en voz alta con Mborevi'i!» only to a child who
+  used it, else «¡Escuchaste a Mborevi'i! La próxima, decilo vos también.» `tests/test-help.js` plays every game left
+  alone and every one of these waits.
 - **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys, the rule shown above
   them (with an example that is not a word of the night) and its question. On «¿Con qué letra empieza?» the keys are the
   night's letters in their order (ch is one key) and the Spanish under the picture waits for the right key, since «sol»
@@ -331,8 +334,9 @@ another once it was built (`docs/g3-unit2-check.json`).
   path, where the app opens from then on, so that there is always a night to play; the unit after it is for a grown-up
   to open.
 - **With the voice off** the path shows «Voz apagada», a second handle of the same press-and-hold (a ring of its own
-  fills around it; a tap says to hold it), and tonight's words show no speaker. In the night's first game, the listening
-  games (Pick with its place, task and rhyme games, «Mborevi'i he'i», the catch, ¿sí o no?, the pairs), the stories (the
+  fills around it; a tap says to hold it), which opens the grown-ups' screen at the voice's switch (and, where nothing
+  can be kept, at «Lo jugado»), and tonight's words show no speaker. In the night's first game, the listening games
+  (Pick with its place, task and rhyme games, «Mborevi'i he'i», the catch, ¿sí o no?, the pairs), the stories (the
   sky's, the tales with their questions, the child's own), the big star and the letter game played by ear, the listen
   buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (a story's page, the house's
   order and the questions of the tale's map and of the child's own story are written already, for a grown-up to read
@@ -936,10 +940,10 @@ mark changed; the rule's example is never a word of its night; the strings are N
 read, with its dialogue); 1.º grado's grade card, right after the age, and its question and answer; the big star's
 review words (also on a big star played again with every unit lit: only words of the units before it, never one the unit
 teaches too); «Mientras tanto» (the nearest grade below the child's own with nights left); a unit of another grade
-reopened from the sky (Back and «¡Vamos! A esta noche» lead back to the grade in play, which is the one kept); a word
-due while its voice file is still coming (kept written however long, then played); and the order game on the two story
-nights: after the story on every track, a listening game whatever the track, never on a night without a story, and a
-night half played before it came keeps its game and its story (a night played through stays done). And
+reopened from the sky (Back and «¡Vamos! A la noche de hoy» lead back to the grade in play, which is the one kept); a
+word due while its voice file is still coming (kept written however long, then played); and the order game on the two
+story nights: after the story on every track, a listening game whatever the track, never on a night without a story, and
+a night half played before it came keeps its game and its story (a night played through stays done). And
 `tpCourse.sampleOf` opens a game only on a night that plays it on that track, and `runlogic.js` fails such a step, or
 one another board shows.
 
@@ -1215,10 +1219,11 @@ node tests/test-help.js
 ```
 
 `test-help.js` plays every game as three children would. One touches nothing: the question comes again after 8 seconds
-and something bounces, once more after 16, and then no more. One hurries: a new word, or a page of a story, is heard to
-its end before «Upéi» turns to the next. One taps with no finger (a screen reader, a keyboard): no help is sprung on
-them, and a clip waits until the screen reader has said what the tap did. The speaking games show their microphone
-before they go on, and their end card says «practicaste» only to a child who used it.
+and something bounces, once more after 16, and then no more; of a story or a recipe half put in order, the last card is
+said again, and «Ha upéi?» is written under it. One hurries: a new word, or a page of a story, is heard to its end
+before «Upéi» turns to the next. One taps with no finger (a screen reader, a keyboard): no help is sprung on them, and a
+clip waits until the screen reader has said what the tap did. The speaking games show their microphone before they go
+on, and their end card says «practicaste» only to a child who used it.
 
 ```bash
 node tests/test-recall.js
@@ -1719,7 +1724,7 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top with two children
   and something to say there, and the words of its card's two buttons, with larger letters too; a second child in
   Preescolar, asked no language either; the words of one unit read while another is open: they and its card say that the
-  voice could not come, and the card keeps «Volver al camino»). Its 308 checks take about 40 minutes; `ONLY=1-12,40`
+  voice could not come, and the card keeps «Volver al camino»). Its 309 checks take about 40 minutes; `ONLY=1-12,40`
   runs those of its 80 parts alone (numbered 1 to 66 and 70 to 83), so that the whole can be split over several commands
   at once. It runs them without a connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks

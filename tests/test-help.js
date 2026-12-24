@@ -10,6 +10,8 @@
    - a child who opens it and touches nothing gets the question again after 8 seconds, and something bounces: the
      speaker, or what there is to touch (at once where nothing can be heard); once more after 16; then no more. Nothing
      bounces for a child who taps, for a screen reader, or on the board on its own; and nothing after the board closed;
+   - a story or a recipe with a card in its place, left alone: that card is said again, and «Ha upéi?» (and then?) is
+     what is asked, no longer what comes first;
    - a new word (Meet) and a page of a story are heard to their end before «Upéi» turns to the next: a tap while they
      play waits, a tap before they have begun begins them; with nothing to hear it turns at once;
    - a speaking game shows its microphone before it goes on: the first «Upéi» on the child's own line bounces it, draws
@@ -170,6 +172,28 @@ each((s, t, m, g, where, o) => {
   b.close();
 });
 
+/* ---------- a story or a recipe half put together: what comes after the last card is what is asked ---------- */
+let halves = 0;
+each((s, t, m, g, where, o) => {
+  if (!/^(order|steps)$/.test(g)) return;
+  hand(0);
+  const b = open('Order', s, t, o), P = b.c.plan(), first = P.rounds[0][0];
+  let v = pass(b, 3000);
+  if (v.line.gn !== (g === 'steps' ? C.VOICE.steps : C.VOICE.first)) bad(where, 'no card in its place yet, and he asks «' + v.line.gn + '»');
+  hand(0); v.cards[P.decks[0].indexOf(first)].pick();
+  /* 100 ms at a time until the help comes: its page is said again (where it can be), never «what is first?» */
+  let line = null, late = null;
+  for (let k = 0; k < 200 && !late; k++) {
+    hush(); v = pass(b, 100);
+    if (b.c.state.help) late = list(said); else line = v.line;
+  }
+  if (line.gn !== 'Ha upéi?' || line.es !== '¿Y después?') bad(where, 'with a card in its place he asks «' + line.gn + '»');
+  if (late !== (m.tag ? 'nothing' : P.pages[first].key)) bad(where, 'with a card in its place the help says ' + late);
+  if (m.tag && v.line.gn !== 'Ha upéi?') bad(where, 'nothing can be heard, and the help writes «' + v.line.gn + '» where «Ha upéi?» was');
+  halves++;
+  b.close();
+});
+
 /* ---------- a word and a page are heard before «Upéi» turns ---------- */
 let words = 0, pages = 0;
 each((s, t, m, g, where, o) => {
@@ -305,6 +329,6 @@ each((s, t, m, g, where, o) => {
   });
 });
 
-console.log(left + ' games left alone; ' + words + ' words and ' + pages + ' pages heard before they turn; ' + lines + ' lines (' + blanks + ' with a hidden word) and ' + rounds + ' rounds with their microphone');
+console.log(left + ' games left alone, and ' + halves + ' stories and recipes half put together; ' + words + ' words and ' + pages + ' pages heard before they turn; ' + lines + ' lines (' + blanks + ' with a hidden word) and ' + rounds + ' rounds with their microphone');
 if (problems.length) { console.log('PROBLEMS:\n  ' + problems.join('\n  ')); process.exit(1); }
 console.log('no problems');

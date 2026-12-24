@@ -437,13 +437,14 @@ const own = talk && !st.vowel;
 const bar = (ms) => (own ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
 const filled = finished ? n - 1 : r - 1;
-const say = right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: 'Probá otra vez: mirá bien la palabra.' } : wrote ? { gn: w.gn, es: (off ? 'Voz apagada' : 'Sin voz todavía') + ': un grande dice la palabra en voz alta.' } : { gn: "Ehecha porã", es: 'Mirá bien. ' + R.ask };
+/* a letter tried that is not the one: said until the right one is found (or, where the word is written for a grown-up
+   to say, for a moment, and then the word again) */
+const missed = (st.bad != null || !wrote) && st.tried.length && st.miss;
+const say = right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : missed ? { gn: "Eha'ã jey", es: 'Probá otra vez: mirá bien la palabra.' } : wrote ? { gn: w.gn, es: (off ? 'Voz apagada' : 'Sin voz todavía') + ': un grande dice la palabra en voz alta.' } : { gn: "Ehecha porã", es: 'Mirá bien. ' + R.ask };
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('letters'); else act.go('Tonight'); };
 const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
-/* (missed: a letter tried that is not the one) */
-const missed = (st.bad != null || !wrote) && st.tried.length && st.miss;
 const told = C.told ? C.told(this, { right: right && say.es, misses: missed, at: r, of: n, more: wrote ? 'La palabra:' : hideGloss ? '' : w.es }) : say.es;
 return {
 /* no star on the title, on the lines Mborevi'i says (where the word answered is written) and behind the rule's

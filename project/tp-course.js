@@ -1999,7 +1999,8 @@
      yet); adding: a child being added, on the board that asks who plays (first: the animal picked for the child who was
      alone until now; of: nobody new, another animal for the child who has this one; cannot: it could not be kept);
      spot: where the grown-ups' screen was when a button of its own led to another one, for the way back ({ at: which
-     button, top: how far down }: the board's own, see moveTo) */
+     button, top: how far down }: the board's own, see moveTo), or the part a sign of the path opens it at ({ at }:
+     act.go) */
   C.fresh = function () {
     return { screen: 'Welcome', started: false, grade: null, track: null, home: null, done: {}, checks: {}, missed: {}, asked: {}, cur: null, game: null, warmed: null, walk: null, earned: null, view: null, viewFrom: null, opened: null, held: null, sent: null, from: null, sheet: null, wants: null, words: null, who: who, adding: null, spot: null };
   };
@@ -3273,6 +3274,7 @@
           if (typeof from === 'string') out.from = from;
           else if (up && up.screen === to) out.from = up.from;
           if (to === 'Sky' && more && typeof more.sheet === 'string') out.sheet = more.sheet;
+          if (to === 'Grownups' && more && typeof more.at === 'string') out.spot = { at: more.at };
           return out;
         });
       },

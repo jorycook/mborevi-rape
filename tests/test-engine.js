@@ -682,7 +682,7 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   H.view(1, 'pre');
   if (state.viewFrom !== 'g1' || state.view !== 1) problems.push('another unit of the same grade reopened forgets the grade in play: ' + state.viewFrom);
   H.view(null);
-  if (state.grade !== 'g1' || state.view || state.viewFrom) problems.push('«¡Vamos! A esta noche» from a Preescolar unit does not lead back to 1.º grado: ' + state.grade);
+  if (state.grade !== 'g1' || state.view || state.viewFrom) problems.push('«¡Vamos! A la noche de hoy» from a Preescolar unit does not lead back to 1.º grado: ' + state.grade);
   /* a grade played meanwhile, below the child's own, does not move the child's own grade back */
   const preAll = C.sample('pre', 'L2', 999);
   state = Object.assign({}, state, { grade: 'pre', view: null, viewFrom: null, home: 'g2', done: Object.assign({}, state.done, preAll.done), checks: Object.assign({}, state.checks, preAll.checks) });

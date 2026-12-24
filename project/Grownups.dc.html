@@ -230,7 +230,7 @@ Agregar otra niña u otro niño
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LA VOZ</h2>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Mborevi'i dice las palabras con una voz sintética del guaraní, hecha por computadora (MMS-TTS de Meta). Puede sonar distinta de una persona: lo mejor es que un grande las diga también.</div>
-<button type="button" onClick="{{ voice.toggle }}" aria-pressed="{{ voice.pressed }}" style="align-self: flex-start; min-height: 64px; margin: -10px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
+<button type="button" ref="{{ ways.voice }}" onClick="{{ voice.toggle }}" aria-pressed="{{ voice.pressed }}" style="align-self: flex-start; min-height: 64px; margin: -10px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
 <div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: {{ voice.bg }}; color: #2A1B3D; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="{{ voice.wave }}"/></svg>
 <span>Voz sintética: {{ voice.label }}</span>
@@ -243,7 +243,7 @@ Agregar otra niña u otro niño
 </section>
 <sc-if value="{{ kept.on }}" hint-placeholder-val="{{ false }}">
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
-<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO JUGADO</h2>
+<h2 ref="{{ ways.kept }}" tabindex="-1" style="align-self: flex-start; margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LO JUGADO</h2>
 <sc-if value="{{ kept.cannot }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">En este navegador no se puede guardar lo jugado: al cerrar la app, se pierde. Para que se guarde, abrila desde el ícono de la pantalla de inicio o en otro navegador, o liberá espacio en el aparato. Si sabés cambiar los ajustes del navegador, permití ahí los datos de los sitios.</div></sc-if>
 <sc-if value="{{ kept.newer }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.45">Lo guardado en este aparato es de una versión más nueva de la app: no se toca, y lo que se juegue ahora no se guarda. Cerrá la app y abrila otra vez con internet, para que vuelva a la versión nueva.</div></sc-if>
 <sc-if value="{{ kept.can }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Se guarda solo en este aparato, en este navegador: no se manda a ningún lado. Si se borran los datos del sitio, se borra también.</div></sc-if>
@@ -404,11 +404,12 @@ this.noteRef = (el) => { this.noteEl = el; };
 this.listRef = (el) => { this.listEl = el; };
 }
 /* back from a screen that a button here opened: as far down as it was, and on that button (the engine keeps where:
-   app.spot; the App leaves the focus where a screen has put it) */
+   app.spot; the App leaves the focus where a screen has put it). Come through a sign of the path («Voz apagada», «No se
+   guarda lo jugado»): that part first, on the voice's switch or on the part's title */
 componentDidMount() {
-const app = this.props.app, spot = app && app.spot, el = spot && this.els[spot.at];
-if (!el || !this.listEl) return;
-this.listEl.scrollTop = spot.top;
+const app = this.props.app, spot = app && app.spot, el = spot && this.els[spot.at], list = this.listEl;
+if (!el || !list) return;
+list.scrollTop = spot.top === undefined ? el.closest('section').offsetTop - list.offsetTop : spot.top;
 try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
 }
 /* away through one of its buttons (at: its name in els), and back to it (an older engine keeps no such thing) */
@@ -698,7 +699,7 @@ stays: this.props.app && app.held === undefined ? '' : ' Queda abierta' + (me ? 
 who: this.who(app, act, cannot, newer),
 /* the animal of who plays, by the title: with several children, all on this screen but who they are is that one's */
 whose: { on: !!me, art: me ? me.art : C.pic(''), aria: me ? 'Juega ' + me.es : '' },
-listRef: this.listRef, ways: { grade: this.refOf('grade'), home: this.refOf('home'), words: this.refOf('words'), add: this.refOf('add') },
+listRef: this.listRef, ways: { grade: this.refOf('grade'), home: this.refOf('home'), words: this.refOf('words'), add: this.refOf('add'), voice: this.refOf('voice'), kept: this.refOf('kept') },
 gradeName: meta.label,
 skills, hasSkills: !!skills.length, off, hasOff: !!off, track, speech,
 /* the speaking games count as done, not as said well: nobody but the family hears them */

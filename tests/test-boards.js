@@ -71,6 +71,32 @@ if (!fs.readdirSync('.').some((f) => /^(LICEN[CS]E|COPYING)/i.test(f))) {
     if (/c[oó]digo abierto|open source/i.test(fs.readFileSync('project/' + f, 'utf8'))) problems.push(f + ' calls the app «código abierto», but the repository has no licence');
   });
 }
+/* A mark drawn behind some letters of a line (a span with a ground of its own and no box of its own) is painted after
+   the lines above it, over the tails of their y and j, once the line breaks («Ñambojy mandi'o japepópe»): it lies
+   behind all the letters of its block, unless its line never breaks */
+let behind = 0;
+fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
+  const src = fs.readFileSync('project/' + f, 'utf8'), body = src.slice(src.indexOf('<x-dc'), src.indexOf('</x-dc>'));
+  const open = [], VOID = /^(path|circle|rect|ellipse|line|polygon|img|input|br|use|stop)$/;
+  body.replace(/<(\/?)([a-z][a-z0-9-]*)((?:"[^"]*"|[^">])*?)(\/?)>/gi, (m, end, tag, more, own) => {
+    if (end) { while (open.length && open.pop().tag !== tag); return ''; }
+    const css = (/\bstyle="([^"]*)"/.exec(more) || [])[1] || '';
+    if (tag === 'span' && /(^|;)\s*background:/.test(css) && !/(^|;)\s*(display|position: absolute|width)\b/.test(css)) {
+      const block = open.filter((x) => x.tag !== 'sc-for' && x.tag !== 'sc-if').pop() || { css: '' };
+      const back = (/z-index: ([^;]+)/.exec(css) || [])[1];
+      if (/white-space: nowrap/.test(block.css)) return '';
+      behind++;
+      if (!/position: relative/.test(css) || !(back === '-1' || /^\{\{ \w+\.z \}\}$/.test(back || ''))) problems.push(f + ': a mark (' + css.slice(0, 60) + ') is painted over the letters of the line above it');
+      if (!/position: relative/.test(block.css) || !/z-index: 0/.test(block.css)) problems.push(f + ': the block of a mark that lies behind its letters is no layer of its own: the mark goes behind the card');
+    }
+    if (!own && !VOID.test(tag)) open.push({ tag, css });
+    return '';
+  });
+});
+/* (Meet works out the marks of its lines: each part with a ground has its place, behind) */
+const marked = fs.readFileSync('project/Meet.dc.html', 'utf8').match(/piece\(\w+, \{ bg: [^}]*\}/g) || [];
+if (!marked.length || !marked.every((x) => /\bz: '-1'/.test(x))) problems.push('Meet.dc.html: a part of a line with a ground of its own does not lie behind the letters: ' + (marked.join('; ') || 'none found'));
+if (behind < 3) problems.push('only ' + behind + ' marks behind letters were found (a thing\'s use in Meet, a poem\'s rhyme there, the task in Pick)');
 /* where a board's plain links and pictures lead (href="…", src="…", and an href in its code): a file that is there,
    read from the board's own folder, as the site's runtime does («voces/voces.html» from «Para grandes» was a page not
    found) */
@@ -113,7 +139,8 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
    its style is written (a second one has the word's speaker's, whose circle is wider, a little further out); the sky's
    «Jugar otra vez», whose area reaches over the line above it, round its pill; and a button that draws a dark edge of
    its own, round that edge, for on it nobody could tell the ring. (And the card of a figure of the sky shows its lines
-   whole with letters one and a half times larger, which overflow.js does not draw) */
+   whole with letters one and a half times larger, which overflow.js does not draw; but for the second line of 7.º
+   grado's name, whole at the 1.3 times larger the app promises) */
 {
   const app = fs.readFileSync('project/App.dc.html', 'utf8'), at = (tag) => tag + '[style*="width: 64px"][style*="margin: -"]:focus-visible';
   if (!app.includes(at('a') + ',' + at('button') + '{outline-offset:-10px}')) problems.push('App.dc.html: the keyboard\'s ring on Back goes round its whole tap area, past the window\'s edge and through the words beside it');
@@ -186,6 +213,28 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   if (!v.finished || !/^¡Muy bien! \d+ de \d+ a la primera\.$/.test(v.scoreLine || '')) problems.push('Pick.dc.html: the rhyme game played to its end shows no end card with its line («' + v.scoreLine + '»)');
   if (!open) problems.push('Pick.dc.html: the end card\'s line ({{ scoreLine }}) is not in the template once');
   else if (drawn !== '15px') problems.push('Pick.dc.html: the rhyme game\'s end card draws its line at ' + (drawn || 'no size') + ' (font-size: ' + size + '), not 15px');
+}
+/* The grade's sky (Ready.dc.html) draws the figure as large as the grade's words leave room for, a little smaller in
+   3.º and 5.º grado: in every grade it has the same middle, and each star's number stands beside its star as the
+   template draws the figure (14 px from the star's middle to the number's at the least, 28 at the most) */
+{
+  const C = window.tpCourse, src = fs.readFileSync('project/Ready.dc.html', 'utf8');
+  const Ready = new Function(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(src)[1] + '\nreturn Component;')();
+  const fig = /<svg viewBox="0 0 100 100" width="([^"]+)" height="([^"]+)" role="img"[^>]*style="position: absolute; left: ([^;]+);/.exec(src) || [];
+  const sizes = new Set();
+  let stars = 0;
+  C.ORDER().forEach((g) => {
+    const v = new Ready({ app: C.view(C.sample(g, 'L2', 0)) }).renderVals(), px = (t) => parseFloat(String(t).replace(/\{\{ (\w+) \}\}/g, (m, k) => v[k]));
+    const [w, h, left] = [1, 2, 3].map((k) => px(fig[k]));
+    if (!(w > 150) || w !== h || left + w / 2 !== 174) problems.push('Ready.dc.html: the figure of ' + g + ' is drawn ' + w + ' by ' + h + ' px, from ' + left);
+    sizes.add(w);
+    C.sky(C.meta(g).sky).stars.forEach((p, i) => {
+      stars++;
+      const n = v.marks[i], d = Math.hypot(px(n.left) + 10 - left - p[0] * w / 100, px(n.top) + 10 - p[1] * w / 100);
+      if (n.n !== String(i + 1) || !(d >= 14 && d <= 28)) problems.push('Ready.dc.html: in ' + g + ' the number ' + n.n + ' stands ' + d.toFixed(1) + ' px from star ' + (i + 1));
+    });
+  });
+  if (stars < 55 || sizes.size < 2) problems.push('Ready.dc.html: ' + stars + ' stars were looked at, in figures of ' + [...sizes].join(', ') + ' px');
 }
 /* The share picture (site/og.png, which tools/render/site-images.js draws) names on its chips what can be played, by
    the rule of the two descriptions above: each grade with all its units written, by name; a grade with some, as «Parte

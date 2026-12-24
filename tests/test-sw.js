@@ -301,17 +301,24 @@ const ALL = FILES.map(bare).sort();
     { let part; const S = await visited('one'), L = worker(S, () => (part ? answer('start two') : answer(new ReadableStream({ start(c) { part = c; c.enqueue(new TextEncoder().encode('half ')); } })))), j = L.ask('', nav);
       await L.pass(6000); part.error(new TypeError('Failed to fetch')); await L.pass(10);
       same('…also where a part of it had come', [j.at, j.text, L.asked.length, S.kept()['']], [6000, 'start one', 2, 'start two']); }
-    /* …the worker is kept alive until it has come, and the answer ends the quiet minute, as any other does */
-    { let come; const S = await visited('one'), L = worker(S, (u) => (/dc\.js/.test(u) || L.asked.length < 2 ? never() : new Promise((ok) => { come = () => ok(answer('start two')); })));
+    /* …the worker is kept alive until it has come and is written, and the answer ends the quiet minute, as any other
+       does */
+    { let come, held = []; const S = await visited('one'), L = worker(S, (u) => (/dc\.js/.test(u) || L.asked.length < 2 ? never() : new Promise((ok) => { come = () => ok(answer('start two')); })));
       const alive = () => Promise.race([Promise.all(L.waits).then(() => 'ended'), settle().then(() => 'waiting')]);
       L.ask('', cold); await L.pass(8000); const before = await alive(), quiet = L.ask('runtime/dc.js'); await L.pass(10);
-      come(); await L.pass(10); L.waits.length = 1; const after = await alive(), ended = L.ask('runtime/dc.js'); await L.pass(1000);
-      same('…the worker is kept alive until it has come', [before, after, S.kept()['']], ['waiting', 'ended', 'start two']);
+      /* (from here on the phone writes only once it is let to) */
+      const open = S.caches.open;
+      S.caches.open = async (n) => { const c = await open(n), put = c.put; c.put = async (r, res) => { if (held) await new Promise((ok) => held.push(ok)); return put(r, res); }; return c; };
+      come(); await L.pass(10); L.waits.length = 2; const writing = [await alive(), S.kept()['']], due = held; held = null; due.forEach((ok) => ok()); await L.pass(10);
+      const after = await alive(), ended = L.ask('runtime/dc.js'); await L.pass(1000);
+      same('…the worker is kept alive until it has come and is written', [before, writing, after, S.kept()['']], ['waiting', ['waiting', 'start one'], 'ended', 'start two']);
       same('…and it ends the quiet minute', [quiet.at, ended.at], [0, null]); }
     /* …and it is let go of when a page is asked for anew, not for another file (the browser has the second of two
        requests for one address wait for the first); a browser that cannot let go of a request asks for it all the same */
     { const S = await visited('one'), L = worker(S, never); L.ask('', cold); await L.pass(8000); L.ask('runtime/dc.js'); await L.pass(10); const before = L.gone.length; L.ask('', nav); await L.pass(10);
       same('…and is let go of when a page is asked for anew', [L.asked.map((u) => u.slice(SITE.length)), before, L.gone], [['', '', 'runtime/dc.js', ''], 0, [SITE]]);
+      const O = await visited('one'), B = worker(O, never); B.ask('', cold); B.ask('', cold); await B.pass(8000); const two = B.asked.length; B.ask('', nav); await B.pass(10);
+      same('…of two pages open, both', [two, B.asked.length, B.gone], [4, 5, [SITE, SITE]]);
       const T = await visited('one'), M = worker(T, () => (M.asked.length < 2 ? never() : answer('start two'))); delete M.self.AbortController; M.ask('', cold); await M.pass(8000);
       same('…with no AbortController too', [T.kept()[''], M.asked.length], ['start two', 2]); }
     /* …not where its copy answered because the request failed: there is no line to ask on */

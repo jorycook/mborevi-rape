@@ -95,7 +95,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </sc-if>
 <sc-if value="{{ taskOn }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ task.size }}; line-height: 1.2">{{ task.head }}<span style="border-radius: 5px; background: {{ task.tailBg }}">{{ task.tail }}</span></div><div style="font-size: 14px; font-weight: 700; line-height: 18px; color: #5C4E86">{{ task.es }}</div></div>
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ task.size }}; line-height: 1.2; position: relative; z-index: 0">{{ task.head }}<span style="position: relative; z-index: -1; border-radius: 5px; background: {{ task.tailBg }}">{{ task.tail }}</span></div><div style="font-size: 14px; font-weight: 700; line-height: 18px; color: #5C4E86">{{ task.es }}</div></div>
 </sc-if>
 <sc-if value="{{ rhymeMode }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; align-items: flex-start; justify-content: center; gap: 22px">

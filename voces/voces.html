@@ -127,7 +127,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     </div>
   </div>
   <div class="status-line" id="store-line">Cargando los audios…</div>
-  <div class="waiting" id="waiting" hidden><span id="waiting-said"></span> <button type="button" class="copy" id="waiting-go">Escucharlos</button></div>
+  <div class="waiting" id="waiting" hidden><span id="waiting-said"></span> <button type="button" class="copy" id="waiting-go">Escuchar</button></div>
 
   <div class="list" id="list">
     <div class="empty">Cargando los audios…</div>
@@ -198,7 +198,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
     var ok = 0, bad = 0;
     clips.forEach(function (c) { var m = marks[c.id]; if (m && m.verdict === 'ok') ok++; if (m && m.verdict === 'bad') bad++; });
     t.textContent = '';
-    [[clips.length, 'audios'], [count('app'), 'en la app'], [held, 'todavía no']].concat(alt ? [[alt, 'otras tomas']] : []).concat([[ok, 'suenan bien'], [bad, 'suenan mal']]).forEach(function (p) {
+    [[clips.length, 'audios'], [count('app'), 'en la app'], [held, 'todavía no']].concat(alt ? [[alt, 'otras tomas']] : []).concat([[ok, ok === 1 ? 'suena bien' : 'suenan bien'], [bad, bad === 1 ? 'suena mal' : 'suenan mal']]).forEach(function (p) {
       var d = el('div'); d.appendChild(el('b', null, String(p[0]))); d.appendChild(document.createTextNode(p[1])); t.appendChild(d);
     });
   }

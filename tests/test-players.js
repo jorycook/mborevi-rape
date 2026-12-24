@@ -2946,6 +2946,25 @@ if (had) {
   check('…and another animal', where(pg) === 'Grownups 2 g1' && back() === 'turn 2 77', back());
   pg.act.go('Main'); pg.act.go('Grownups');
   check('…and opened from the path again it is at its top', back() === ' 0', back());
+  /* the path's chip («Voz apagada», «No se guarda lo jugado») leads to what it says: that part at the top of the list,
+     and the focus on the voice's switch, or on the part's title; the icon beside it leads to the top. From there to
+     another screen and back, as from any button; by the path again, nothing of it is left */
+  const PARTS = { voice: 640, kept: 910 };
+  const part = () => {
+    const g = pg.mount('Grownups'), got = []; g.v(); g.c.listEl = { scrollTop: 0, offsetTop: 40 };
+    Object.keys(PARTS).forEach((k) => { g.c.els[k] = { focus() { got.push(k); }, closest: (q) => (q === 'section' ? { offsetTop: PARTS[k] } : null) }; });
+    g.c.componentDidMount();
+    return got.join() + ' ' + g.c.listEl.scrollTop;
+  };
+  const sign = (by, what) => { pg.act.go('Main'); pg.act.save({ voice: what !== 'voice' }); const m = pg.mount('Main'); m.v(); m.c.through(by); return pg.st().screen + ' ' + part(); };
+  check('the chip «Voz apagada» opens the grown-ups\' screen at the voice\'s switch', sign('chip', 'voice') === 'Grownups voice 600', sign('chip', 'voice'));
+  check('…the icon beside it at its top', sign('icon', 'voice') === 'Grownups  0', sign('icon', 'voice'));
+  check('…and the chip, with the voice on, where it says what is kept', sign('chip', '') === 'Grownups kept 870', sign('chip', ''));
+  drawn(55).v().toGrade(stop); pg.act.back();
+  check('…from there to the grades and back: on that button', back() === 'grade 55' && part() === ' 0', [back(), part()]);
+  sign('chip', 'voice'); pg.act.go('Main'); pg.act.go('Grownups');
+  check('…and from the path by another way it is at its top', part() === ' 0', part());
+  pg.act.save({ voice: true });
 }
 /* the text about a mistake that can be copied names the grade and the unit of the child who plays: once that child is
    taken away and the screen stays, on the one who is left, it is another text, and nothing says that it was copied */

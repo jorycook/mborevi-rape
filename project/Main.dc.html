@@ -118,7 +118,7 @@ a[data-ring="chip"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible
 <div aria-hidden="true" style="position: absolute; right: 16px; top: 97px; font-size: 12px; font-weight: 800; line-height: 1.2; color: {{ gate.ink }}; text-align: right; white-space: nowrap; pointer-events: none">{{ gate.label }}</div>
 <div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ gate.told }}</div>
 <sc-if value="{{ sign.on }}" hint-placeholder-val="{{ false }}">
-<a href="Grownups.dc.html" onClick="{{ gate.click }}" onPointerDown="{{ gate.chipDown }}" onPointerUp="{{ gate.up }}" onPointerLeave="{{ gate.cancel }}" onPointerCancel="{{ gate.cancel }}" onKeyDown="{{ gate.chipKey }}" onKeyUp="{{ gate.keyUp }}" onBlur="{{ gate.blur }}" aria-label="{{ sign.aria }}" data-ring="chip" style="position: absolute; right: 16px; top: 106px; min-height: 64px; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none">
+<a href="Grownups.dc.html" onClick="{{ gate.chipClick }}" onPointerDown="{{ gate.chipDown }}" onPointerUp="{{ gate.up }}" onPointerLeave="{{ gate.cancel }}" onPointerCancel="{{ gate.cancel }}" onKeyDown="{{ gate.chipKey }}" onKeyUp="{{ gate.keyUp }}" onBlur="{{ gate.blur }}" aria-label="{{ sign.aria }}" data-ring="chip" style="position: absolute; right: 16px; top: 106px; min-height: 64px; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none">
 <div aria-hidden="true" style="margin-top: {{ sign.down }}; font-size: 12px; line-height: 1.2; visibility: hidden">&nbsp;</div>
 <div style="position: relative; width: 128px; min-height: {{ sign.h }}; box-sizing: border-box; padding: 1px 4px 1px 0; border-radius: {{ sign.round }}; background: #FFF7EC; border: 2px solid #3B2418; display: flex; justify-content: center; color: #2A1B3D; font-size: 13px; font-weight: 800; line-height: 1.15; white-space: pre">
 <div style="min-width: 0; display: flex; flex-direction: column; justify-content: center">
@@ -445,9 +445,10 @@ clearTimeout(this.hintT);
 this.hintT = setTimeout(() => { if (!this.gone) this.setState({ hint: false }); }, 2600);
 this.timers.push(this.hintT);
 }
-/* the gate open: their screen, or the child's own path, with the unit they opened put away */
+/* the gate open: their screen (from the chip, at what it says: the voice's switch, or what is kept), or the child's own
+   path, with the unit they opened put away */
 through(by) {
-if (by !== 'home') { this.props.act.go('Grownups'); return; }
+if (by !== 'home') { this.props.act.go('Grownups', undefined, by === 'chip' ? { at: this.about } : undefined); return; }
 this.moved = true;
 this.props.act.view(null);
 }
@@ -660,7 +661,7 @@ kickerGn: '', kicker: 'JUGAR OTRA VEZ · ' + (visiting ? meta.label.toUpperCase(
 title: C.norm(unit.gn || unit.es), lang: unit.gn ? 'gn' : 'es',
 sub: 'Tocá una estrella encendida para jugarla otra vez.',
 hasGames: false, games: [], gamesLabel: '', gamesAria: '',
-btn: 'Jaha!', btnLang: 'gn', btnEs: tonight ? '¡Vamos! A esta noche' : '¡Vamos! Al camino',
+btn: 'Jaha!', btnLang: 'gn', btnEs: tonight ? '¡Vamos! A la noche de hoy' : '¡Vamos! Al camino',
 href: 'Main.dc.html', go: (e) => { if (act) { e.preventDefault(); act.view(null); } }
 };
 } else if (cur && cur.kind === 'night') {
@@ -769,6 +770,7 @@ const lose = { body: 'M12 3.5L22 20.5H2z', mark: 'M12 10v4.5M12 17.6v.1', text: 
 const high = unkept ? 40 : 32, r = high / 2 + 5, side = off && unkept ? 16 : 18;
 /* a row is as high as its picture, or as its words where they are two lines (of 15 px): the lower one in its middle */
 const row = (x) => { const words = 15 * x.text.split('\n').length; return Object.assign(x, { air: Math.max(0, side - words) / 2 + 'px', drop: Math.max(0, words - side) / 2 + 'px' }); };
+this.about = off ? 'voice' : 'kept';
 const sign = {
 on: off || unkept,
 rows: (off ? [mute] : []).concat(unkept ? [lose] : []).map(row),
@@ -789,7 +791,7 @@ const gate = {
 down: press('icon'), key: keyed('icon'),
 homeDown: press('home'), homeKey: keyed('home'), homeClick: clicked('home'), home: ring('home', homeLen), homeDash: homeLen + ' ' + homeLen,
 homeRing: 'M65 2H91A37 37 0 0 1 91 76H39A37 37 0 0 1 39 2Z',
-chipDown: press('chip'), chipKey: keyed('chip'),
+chipDown: press('chip'), chipKey: keyed('chip'), chipClick: clicked('chip'),
 up: () => this.holdEnd(true),
 cancel: () => this.holdEnd(false),
 click: clicked('icon'),

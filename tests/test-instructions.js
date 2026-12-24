@@ -269,6 +269,15 @@ if (Object.keys(plans).length < 10) bad('house', 'only ' + Object.keys(plans).le
   b.close();
 }
 
+/* ---------- the cards' end: a recipe's are its steps, the others are words ---------- */
+TRACKS.forEach((t) => [['las 4 palabras', 0], ['las 4 palabras', 1], ['los 6 pasos', 2]].forEach(([want, k]) => {
+  const b = open('Meet', N[k].id, t, { voice: false }), where = 'Meet ' + t + ', ' + N[k].id;
+  for (let i = 0; i < 40 && !b.draw().finished; i++) { now += 1000; run(2500); b.draw().next(); }
+  const v = b.draw();
+  if (!v.finished || v.known !== want || v.announce.indexOf(' Ya conocés ' + want + ' de esta noche.') < 0) bad(where, 'its end card counts «' + v.known + '», not «' + want + '»: ' + v.announce);
+  b.close();
+}));
+
 /* ---------- «Mba'épa jajapo raẽ?»: the recipe in order ---------- */
 let put = 0;
 const decks = {};

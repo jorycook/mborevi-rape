@@ -384,7 +384,7 @@ const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
 /* the dot that has just filled */
 const filled = finished ? n - 1 : r - 1;
 const built = 'Armaste ' + n + (sentence ? (n === 1 ? ' oración' : ' oraciones') : n === 1 ? ' palabra' : ' palabras') + ' en guaraní.';
-const say = st.done ? { gn: sentence ? C.VOICE.good : bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.bad != null ? { gn: "Eha'ã jey", es: sentence ? 'Probá otra vez: esa palabra no va ahí.' : 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Ha upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' };
+const say = st.done ? { gn: sentence ? C.VOICE.good : bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.boxMiss ? { gn: "Eha'ã jey", es: sentence ? 'Probá otra vez: esa palabra no va ahí.' : 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Ha upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' };
 const left = w.parts.length - got.length;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */

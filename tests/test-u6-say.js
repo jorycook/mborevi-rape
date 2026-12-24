@@ -1037,14 +1037,17 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
       const was = [[], [LABEL]].filter((boxes) => JSON.stringify(a.field) === sky(eng, boxes))[0];
       return was && JSON.stringify(b.field) === sky(eng, [HINT].concat(was)) ? Object.assign({}, b, { field: a.field }) : b;
     };
-    /* and three things that came later: a status line that tells each line and each card (it was empty until the end
-       card), a microphone whose bounce has two names (so that it bounces again), and an end card that says the child
-       spoke only once the microphone was used */
+    /* and four things that came later: a status line that tells each line and each card (it was empty until the end
+       card), a microphone whose bounce has two names (so that it bounces again), an end card that says the child spoke
+       only once the microphone was used, and one that names what it counts, a recipe's steps too («las 4 palabras»,
+       where the markup had «palabras» after the count) */
     const later = (a, b) => {
       if (!a || !b || typeof a === 'string' || typeof b === 'string') return b;
       const out = Object.assign({}, b);
       if (!b.finished && a.announce === '') out.announce = '';
       if (b.mic) out.mic = Object.assign({}, b.mic, { anim: String(b.mic.anim).replace(/^tp-nudge-[ab] /, 'tp-nudge ') });
+      const words = 'las ' + a.count + ' palabras', steps = 'los ' + a.count + ' pasos';
+      if (a.count && (b.known === words || b.known === steps)) { out.count = a.count; out.announce = String(out.announce).replace(steps, words); }
       return out;
     };
     const bare = (a, b0, eng) => {

@@ -225,10 +225,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
      after the second, the end card and its star (a game played again keeps the one it had), said and announced, and
      «Jaha!», which takes the focus.
    Mborevi'i asks the question once as the game opens (C.VOICE.first, «Mba'épa ojehu raẽ?»; written only, while the
-   voice is off or its clip is missing), and the instruction stays written under it. The close button, and the phone's
-   Back, go back to tonight's games, keeping the star once the game is over. The cards' scenes are the same art as
-   Story's (Story.dc.html: its SCENES and the scene's SVG), drawn here smaller: change both together
-   (tests/test-boards.js checks that they match). With reduced motion the cards are put in their slots at once.
+   voice is off or its clip is missing), and the instruction stays written under it; once a card is in its place,
+   «Ha upéi?» (and then?) is written there instead. The close button, and the phone's Back, go back to tonight's games,
+   keeping the star once the game is over. The cards' scenes are the same art as Story's (Story.dc.html: its SCENES and
+   the scene's SVG), drawn here smaller: change both together (tests/test-boards.js checks that they match). With
+   reduced motion the cards are put in their slots at once.
    A recipe's steps («Mba'épa jajapo raẽ?», 3.º grado unit 1; the MEC's «recetas de cocina») are put in order the same
    way: a mode of this game (app.game 'steps') on a night whose cards are steps (tpCourse.stepsOf). Its cards are the
    night's pictures on a light ground, each with its speaker (the card's own clip), and the round tells the recipe again
@@ -292,8 +293,9 @@ if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus();
 this.wasFinished = f;
 this.help();
 }
-/* A child who touches nothing for a while (tpCourse.idle) hears his question again, and the cards still on the table
-   bounce, one after another. */
+/* A child who touches nothing for a while (tpCourse.idle) hears his question again (or, once a card is in its place,
+   the last of those, since what comes after it is what he asks), and the cards still on the table bounce, one after
+   another. */
 help() {
 const C = window.tpCourse;
 const id = this.turnId;
@@ -301,7 +303,7 @@ if (C.idle) C.idle(this, id, (n) => {
 const st = this.state;
 if (this.turnId !== id || st.done || st.finished) return;
 this.setState({ help: n, helped: id });
-this.question();
+this.again();
 });
 }
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
@@ -463,6 +465,8 @@ const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' 
 const hint = st.miss >= 2 && !st.done && !finished;
 /* a page now: on its speaker, or once its card is in its place (his question, if it is still being asked, stops) */
 const hear = (p) => { this.asked = true; this.setState({ on: p, intro: false }); return C.listen(this, keyOf(p)); };
+/* what the help says: the last card in its place, or, with none there yet, his question */
+this.again = () => { const p = list[placed.length - 1]; if (!placed.length) this.question(); else if (hearable(p)) hear(p); };
 /* the next round, or the end card, once the round's last page has been read (or a moment after it) */
 const next = (wait) => {
 this.timers.push(setTimeout(() => {
@@ -577,14 +581,16 @@ bg: nextSlot ? 'rgba(255, 211, 78, 0.12)' : 'rgba(255, 247, 236, 0.06)'
 });
 const badges = placed.map((k, j) => ({ x: px(slotX(j) - 8), n: String(j + 1) }));
 /* what Mborevi'i says: a page while it is heard (written, while its clip is on its way); the round put together;
-   «Eha'ã jey» after a miss; «Iporãite!» for a page with no clip; else his question, with the instruction under it */
+   «Eha'ã jey» after a miss; «Iporãite!» for a page with no clip; else his question, with the instruction under it, or
+   «Ha upéi?» once a card is in its place */
 const doneEs = P.recipe ? '¡Muy bien! Así se hace.' : '¡Muy bien! Así va el cuento.';
 const heard = st.said && st.on >= 0 && pages[st.on] && !finished ? pages[st.on] : null;
 const line = heard ? { page: true, said: false, ask: false, gn: C.norm(heard.gn), es: heard.es, ink: '#FFF7EC' }
 : st.done ? { page: false, said: true, ask: false, gn: 'Iporãite!', es: doneEs, ink: '#B8F0E0' }
 : st.miss ? { page: false, said: true, ask: true, gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
 : st.yay ? { page: false, said: true, ask: true, gn: 'Iporãite!', es: '¡Muy bien!', ink: '#B8F0E0' }
-: { page: false, said: true, ask: true, gn: P.recipe ? C.VOICE.steps : C.VOICE.first, es: G.es, ink: '#FFF7EC' };
+: Object.assign({ page: false, said: true, ask: true, ink: '#FFF7EC' }, placed.length ? { gn: 'Ha upéi?', es: '¿Y después?' }
+: { gn: P.recipe ? C.VOICE.steps : C.VOICE.first, es: G.es });
 /* a recipe put in order makes one want to cook it: with a grown-up */
 const doneLine = P.recipe ? 'Pusiste en orden todos los pasos. Para cocinar de verdad, llamá a una persona grande.' : P.tale ? 'Pusiste en orden «' + P.tale.es + '».' : 'Ordenaste el cuento del cielo.';
 /* the dot that has just filled: the round just put together */
