@@ -1,81 +1,95 @@
 # Preguntas para quien enseña o habla guaraní
 
 Mborevi Rape es una aplicación gratuita para que las niñas y los niños del Paraguay aprendan guaraní, desde Preescolar:
-https://jorycook.github.io/mborevi-rape/. Su guaraní se armó con textos escritos (cuentos, noticias, diccionarios,
-gramáticas y los programas del MEC) y con ayuda de inteligencia artificial. **Todavía no lo revisó ningún docente de
-guaraní.** Estas son las dudas que quedaron.
+https://jorycook.github.io/mborevi-rape/. No es del MEC: es un proyecto independiente. Su guaraní lo armó una
+inteligencia artificial a partir de textos escritos: cuentos, noticias, diccionarios, gramáticas y los programas del
+MEC. **Todavía no lo revisó ningún docente de guaraní.**
+
+Estas son las primeras dudas, no todas. Con las respuestas se corrige lo que las niñas y los niños leen y escuchan: una
+sola ya ayuda. ¡Aguyje!
 
 Lo que está en **negrita** es lo que la aplicación dice hoy. Lo que está en *cursiva* es otra forma posible.
 
-**Para contestar** alcanza con el número: «1: la segunda», «6: está bien», «13: así no se dice, se dice…». Las
-respuestas se pueden mandar a la persona que pasó esta página, o dejar en los
-[avisos del proyecto](https://github.com/jorycook/mborevi-rape/issues), que piden una cuenta de GitHub.
+**Para contestar** alcanza con el número y una palabra: «la primera», «la segunda», «las dos», «ninguna, se dice…» o «no
+sé». Se puede escribir o mandar un audio a la persona que pasó esta página, contando de qué departamento es quien
+contesta: hay palabras que cambian de un lugar a otro. Quien llegó desde la aplicación puede dejar las respuestas en los
+[avisos del proyecto](https://github.com/jorycook/mborevi-rape/issues), con su cuenta de GitHub o la de alguien que
+tenga una.
 
-**Si hay tiempo para pocas:** 1, 6, 7, 13, 17, 20, 23 y 25.
+**Si hay tiempo para pocas:** las ocho primeras.
 
-## Los saludos
+## Las ocho que más ayudan
 
-1. A una niña o un niño de cinco años, al irse a dormir: ¿**«Tandepyhare porãite»** o *«Tandepyhare porã»*?
-2. ¿Se escriben juntas, **«Mba'éichapa neko'ẽ?»** y **«Mba'éichapa ndeka'aru?»**, o separadas, *«ne ko'ẽ»* y
-   *«nde ka'aru»*?
-3. Para contestar «Bien también, gracias»: ¿**«Iporã avei, aguyje.»** o *«Iporãnte avei, aguyje.»*?
-4. Para decir «Estoy en primer grado»: ¿**«Aime mbo'esyry peteĩhápe»** o *«mbo'esyry peteĩháme»*?
-5. Una canción de 2.º grado le desea buenas noches a una estrella: **«Tandepyhare porãite, mbyja!»**. ¿Suena natural
-   cantado así? No encontramos a nadie que lo cante, ni que se lo diga a una estrella.
+1. «Que tengas buenas noches», a una niña o un niño de cinco años que se va a dormir: ¿qué sale más natural,
+   **«Tandepyhare porãite»** o *«Tandepyhare porã»*?
+2. ¿Se escribe junto, **«Mba'éichapa neko'ẽ?»** y **«Mba'éichapa ndeka'aru?»**, o separado, *«ne ko'ẽ»* y *«nde
+   ka'aru»*?
+3. En la charla **«Mba'éichapa?»**, **«Iporã, ha nde?»**, **«Iporã avei, aguyje.»**: ¿está bien «Iporã» las dos veces, o
+   se dice *«Iporãnte»*?
+4. Para decir «sí»: ¿se escribe **«Héẽ»**, *«hẽe»* o *«heẽ»*?
+5. «Tomá», al darle algo a alguien: ¿**«Ejapyhy»**, *«Eipyhy»* o *«Kóina»*?
+6. «Probá otra vez», cuando alguien se equivoca, es **«Eha'ã jey»**. ¿«Jey» va separado, así, o junto, como en
+   *«He'ijey»*, del programa del MEC?
+7. El mbejú, paso a paso: **«Ejepohéi havõme»**, **«Emoĩ aramirõ, ñandy ha kesu»**, **«Upéi emoĩ juky ha kamby»**,
+   **«Embojehe'a nde pópe»**, **«Ñambojy mbeju páilape»** y **«Jakaru oñondive!»**. ¿Son estos los pasos, en este orden?
+8. En una poesía de 2.º grado, que se dice con gestos: **«Oĩ peteĩ panambi,»** **«Opoko che nambi!»** («Hay una
+   mariposa. ¡Me toca la oreja!»). ¿Está bien así, o parece que busca pelea, como en «tocar la oreja»? Sería más común
+   *«che nambíre»*, pero así no rima.
 
 ## Lo que dicen los juegos
 
-6. «¿Quién va a jugar?», para elegir a quién le toca: ¿**«Mávapa oñembosaráita?»**, *«Máva oñembosaráita?»* o
-   *«Máva ohugáta?»*?
-7. «¡Ahora vos!», a quien tiene de cinco a ocho años: ¿**«Ndeháma!»**, *«Ndeha!»* o *«Nde haite!»*?
-8. El título de la lista «Para repasar»: ¿**«Jahecha jey»** o *«Nemandu'a hag̃ua»*?
-9. El juego de las rimas se llama **«Ñe'ẽ opáva peteĩcha»** («Palabras que riman») y pregunta
-   **«Mávapa opa peteĩcha?»** («¿Cuál termina igual?»). ¿Se entiende, o es mejor *«Mávapa ipaha peteĩcha?»*? ¿Hay en la
-   escuela una palabra en guaraní para «rima»?
-10. «Simón dice», el juego de hacer lo que manda uno, se llama acá **«Mborevi'i he'i»**. ¿Tiene un nombre en guaraní?
-11. «Armá la palabra» es **«Ejapo ñe'ẽ»**, y «Armá la oración» es **«Ejapo ñe'ẽjoaju»**. ¿Cómo lo dicen los libros de la
-    escuela?
-12. El signo que llevan ã, ẽ, ĩ: ¿se llama «tilde nasal» o «marca nasal» en la escuela? La aplicación usa los dos
-    nombres.
+9. «Estoy en primer grado»: ¿**«Aime mbo'esyry peteĩhápe»** o *«mbo'esyry peteĩháme»*?
+10. «¿Quién va a jugar?», cuando varios comparten el teléfono y cada uno toca su animal: ¿**«Mávapa oñembosaráita?»**,
+    *«Máva oñembosaráita?»* o *«Máva ohugáta?»*?
+11. «¡Ahora vos!», para darle el turno a una niña o un niño de 2.º o 3.º grado: ¿**«Ndeháma!»**, *«Ndeha!»* o *«Nde
+    haite!»*?
+12. En el juego de las rimas, para preguntar «¿Cuál termina igual?»: ¿**«Mávapa opa peteĩcha?»** o *«Mávapa ipaha
+    peteĩcha?»*?
+13. «Palabras que riman», el nombre de ese juego, es **«Ñe'ẽ opáva peteĩcha»**. ¿Está bien, o en la escuela se usa
+    *«pujoja»* para decir «rima»?
+14. «Armá la palabra», juntando sus sílabas, es **«Ejapo ñe'ẽ»**. ¿Está bien, o en clase se dice de otra manera?
 
 ## Los cuentos de 3.º grado
 
-13. En la carrera, las tortugas se esconden al lado del camino: **«Heta karumbe okañy tape ykére.»** ¿Se entiende
-    enseguida que se esconden, y no que se pierden? ¿Es mejor *«tape yképe»*?
-14. La tortuga es **«karumbe»**. En unas grabaciones de escolares de Itapúa, trece dicen *«tortúga»* y dos, «karumbe».
-    ¿Conviene que se escuchen las dos palabras?
-15. Dos que se encuentran por casualidad: ¿**«ojotopa»** o *«ojojuhu»*?
-16. «¡La tortuga llegó primero!»: ¿**«Karumbe raẽ og̃uahẽ!»**, o con *«raẽve»*?
-17. El mono ve las huellas delante de la cueva: **«Opaite pypore oike itakuápe. Ndaipóri osẽva!»** («Todas las huellas
-    entran en la cueva. ¡Ninguna sale!»). ¿Una huella puede «entrar» y «salir», o solo ir y venir, *«oho»* y *«ou»*?
-18. El cuento que cada uno inventa se llama **«Che amombe'u»** («Lo cuento yo»). ¿O en la escuela dirían
-    *«Che mombe'urã»*? Y un cuento que se lee, ¿es **«Mombe'u»** o *«mombe'urã»*?
-19. «¿Cuándo va el mono?» «A la tarde»: ¿alcanza con **«ka'aru»**, o es *«ka'arúpe»* o *«ka'arukue»*?
-20. La pelota con la que se juega: ¿**«vakapipopo»**, *«manga»* o *«pelota»*?
+15. «Hacé un cuento» es **«Ejapo peteĩ mombe'u»**. Para «cuento», ¿**«mombe'u»** o *«mombe'urã»*, como en el programa
+    del MEC?
+16. La tortuga le gana la carrera al ñandú con una trampa: otras tortugas se esconden al lado del camino y contestan por
+    ella. **«Heta karumbe okañy tape ykére.»** ¿Se entiende que se esconden, o es mejor *«oñemi»*?
+17. Dos que se encuentran por casualidad: ¿**«ojotopa»** o *«ojojuhu»*?
+18. «¡Acá estoy!», que grita la tortuga escondida: ¿**«Ko'ápe aime!»** o, más corto, *«Ápe aime!»*?
+19. «¡Yo llegué primero!», que grita quien gana la carrera: ¿**«Che raẽ ag̃uahẽ!»**, o con *«raẽve»*?
+20. En otro cuento, el mono ve que todas las huellas van hacia adentro de la cueva: **«Opaite pypore oike itakuápe.
+    Ndaipóri osẽva!»** («Todas las huellas entran en la cueva. ¡Ninguna sale!»). ¿Se puede decir así de una huella, o
+    hay que decir que *«oho»* (va) y *«ou»* (viene)?
+21. «El mono va a la tarde»: ¿**«Ka'i oho ka'aru.»**, o con *«ka'arúpe»* o *«ka'arukue»*?
+22. La pelota con la que se juega: ¿**«vakapipopo»**, *«manga»* o *«pelota»*?
 
 ## La casa y la cocina, en 3.º grado
 
-21. «Barré la casa»: ¿**«Eitypei óga»**, o con *«nde róga»*?
-22. El televisor es **«ta'ãngambyry»**, y en casa se dice *«tele»*. ¿Conviene que se escuchen las dos palabras?
-23. El mbejú, paso a paso: **«Ejepohéi havõme»**, **«Emoĩ aramirõ, ñandy ha kesu»**, **«Upéi emoĩ juky ha kamby»**,
-    **«Embojehe'a nde pópe»**, **«Ñambojy mbeju páilape»** y **«Jakaru oñondive!»**. ¿Son estos los pasos, y en este
-    orden?
-24. «Cocinemos la mandioca»: ¿**«Ñambojy mandi'o»**, o con *«mbopupu»* (hervir), como en las recetas?
+23. «Barré la casa»: ¿**«Eitypei óga»**, o con *«nde róga»*?
+24. «Cocinemos la mandioca»: ¿**«Ñambojy mandi'o»** o *«Ñambopupu mandi'o»* (hervir), como en las recetas?
+25. Hay cosas que tienen su palabra en guaraní y que en casa se nombran con la del castellano: la tortuga, **«karumbe»**
+    y *«tortúga»*; el televisor, **«ta'ãngambyry»** y *«tele»*. ¿La aplicación debe enseñar las dos, o solo la primera?
 
 ## Las canciones y los lugares, en 2.º grado
 
-25. En una poesía, la mariposa toca la oreja: **«Opoko che nambi!»** («¡Me toca la oreja!»). Es más común con *«-re»*,
-    como en *«Epoko che retére»*, pero así se pierde la rima. ¿Suena natural sin *«-re»*?
-26. Para pedirle a la estrella que brille: **«Mbyja, mbyja, emimbi!»**. ¿Se dice «emimbi»?
-27. Para señalar algo que está lejos: ¿**«Jagua oĩ amo»**, o con *«amoite»*?
-28. La naranja está dentro de la canasta: ¿**«Narã oĩ ajaka ryepýpe»**, o con *«ajakápe»*?
-29. «¿Dónde?»: ¿**«Moõpa»** o *«Mamópa»*?
-30. La maestra pide poner el libro sobre la silla. «Ya está, maestra» es **«Oĩma, mbo'ehára.»**. ¿O se contesta
-    *«Amoĩma»*?
+26. Dos líneas de una canción que se dice con ritmo, sin melodía: **«Mbyja, mbyja, emimbi!»** («¡Estrella, estrella,
+    brillá!») y **«Tandepyhare porãite, mbyja!»** («¡Que tengas buenas noches, estrella!»). ¿Suenan bien las dos?
+27. «El perro está allá», lejos: ¿**«Jagua oĩ amo»** o *«Jagua oĩ amoite»*?
+28. En un juego de «sobre», «debajo», «dentro» y «al lado», la naranja está dentro de la canasta: ¿**«Narã oĩ ajaka
+    ryepýpe»**, o alcanza con *«Narã oĩ ajakápe»*?
+29. La maestra pide poner el libro sobre la silla. Para contestar «Ya está, maestra»: ¿**«Oĩma, mbo'ehára.»** o
+    *«Amoĩma»* («Ya lo puse»)?
+
+## Lo que no preguntamos
+
+30. ¿Hay algo más en la aplicación que no se diga así, esté mal escrito o tenga doble sentido? Alcanza con copiar la
+    frase, o con una foto de la pantalla.
 
 ## La voz
 
-La voz es sintética, hecha por computadora, y en varias palabras dudamos de una letra o de la sílaba más fuerte. En
-[la página para escucharla](https://jorycook.github.io/mborevi-rape/voces/voces.html) se puede marcar cada palabra y
-cada frase, «Suena bien» o «Suena mal», sin cuenta. Las marcas quedan guardadas en ese teléfono; al pie de la página se
-copian todas juntas para mandarlas.
+La voz es sintética, hecha por computadora, y en varias palabras dudamos de una letra o de la sílaba más fuerte. En [la
+página para escucharla](https://jorycook.github.io/mborevi-rape/voces/voces.html), que baja unos 2 megas, cada audio se
+puede marcar «Suena bien» o «Suena mal», sin cuenta. No hace falta escucharlos todos: se puede elegir un solo grado, o
+los pocos que la aplicación todavía no usa porque falta que una persona los escuche. Las marcas quedan guardadas en ese
+teléfono; al pie de la página se copian todas juntas para mandarlas.

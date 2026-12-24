@@ -1,7 +1,7 @@
 /* PREGUNTAS.md, the open questions for whoever teaches or speaks Guarani: in Spanish, numbered, one page. What it says
    the app says (in bold) is what the app says, letter for letter: a whole text of a lesson, a game or a screen, or
    words of one. Each other way it offers (in italics) is one that MEC.md or a record in docs/ gives, so that nobody is
-   asked about words made up there. The numbers run from 1 without a gap, and the few to answer first are among them.
+   asked about words made up there. The numbers run from 1 without a gap, and the eight to answer first come first.
    So a string that changes, or a question that gets its answer, changes the page too. README.md, MEC.md, «Para
    grandes» and the listening page lead to it.
    Run: node tests/test-questions.js */
@@ -38,8 +38,8 @@ for (const s of other) {
 }
 const numbers = [...read('PREGUNTAS.md').matchAll(/^(\d+)\. /gm)].map((m) => +m[1]);
 if (numbers.length < 20 || numbers.some((n, i) => n !== i + 1)) bad('the questions are not numbered from 1 on without a gap: ' + numbers.join(' '));
-const first = ((page.match(/\*\*Si hay tiempo para pocas:\*\*([^.]*)\./) || [])[1] || '').match(/\d+/g) || [];
-if (first.length < 3 || first.some((n) => !numbers.includes(+n))) bad('the questions to answer first are not among them: ' + first.join(' '));
+const first = [...((read('PREGUNTAS.md').split('## Las ocho que más ayudan\n')[1] || '').split('\n## ')[0]).matchAll(/^(\d+)\. /gm)].map((m) => +m[1]);
+if (first.join() !== '1,2,3,4,5,6,7,8' || !/\*\*Si hay tiempo para pocas:\*\* las ocho primeras\./.test(page)) bad('the eight questions to answer first are not the first eight: ' + first.join(' '));
 if (!/\*\*Todavía no lo revisó ningún docente de guaraní\.\*\*/.test(page)) bad('PREGUNTAS.md does not say that no teacher has gone over the app\'s Guarani yet');
 for (const f of ['README.md', 'MEC.md']) if (!read(f).includes('](PREGUNTAS.md)')) bad(f + ' does not lead to PREGUNTAS.md');
 const URL = '"https://github.com/jorycook/mborevi-rape/blob/main/PREGUNTAS.md"';

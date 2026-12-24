@@ -447,7 +447,7 @@ for (const track of TRACKS) {
 /* what nobody has checked yet is said, and whoever speaks the language finds the page to judge the clips on (beside the
    site's page: the canvas has none) */
 {
-  check('it says how the Guarani was made, and that no teacher has gone over it', within('Grownups', 'Todavía no lo revisó ningún docente de guaraní').join() === '' && within('Grownups', 'con ayuda de inteligencia artificial').length === 0);
+  check('it says how the Guarani was made, and that no teacher has gone over it', within('Grownups', 'Todavía no lo revisó ningún docente de guaraní').join() === '' && within('Grownups', 'lo armó una inteligencia artificial a partir de textos escritos').length === 0);
   check('the listening page is one tap away, on the site alone', within('Grownups', '¿Hablás guaraní? Escuchá las voces').join() === 'about.voices', within('Grownups', '¿Hablás guaraní? Escuchá las voces'));
   const at = (site) => { const was = window.__tpSite; window.__tpSite = site; const v = new Board.Grownups({ app: C.view(C.sample('g1', 'L2', 2)), act: {} }).renderVals().about.voices; window.__tpSite = was; return v; };
   const href = (/<a href="([^"]*)"[^>]*><span[^>]*>¿Hablás guaraní\?/.exec(fs.readFileSync('project/Grownups.dc.html', 'utf8')) || [])[1];

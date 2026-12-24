@@ -225,7 +225,9 @@ haiha?» (¿Puedo usar tu lápiz?). It is the attested form, and it repeats nigh
 **Still open, for a Guarani teacher:**
 
 - «Héẽ» («sí»): the usual school spelling, but «hẽe» and «heẽ» are also seen.
-- «Héẽ, ejapyhy.» («Sí, tomá»): «eipyhy» and «Héẽ, eiporu.» («Sí, usalo») are also used.
+- «Héẽ, ejapyhy.» («Sí, tomá»): «eipyhy» and «Héẽ, eiporu.» («Sí, usalo») are also used, and so is «kóina» («acá
+  tenés»): «Kóina, kóva ne mba'e hína» in a Guarani Bible (Matthew 25:25), and «Kóina, ne mba'erã» in a play, as a
+  banknote is handed over.
 - «aiporu» or «aipuru» («uso»): both are correct and the MEC writes both; the Tatoeba sentence has «Ikatúpa aipuru nde
   haiha?».
 - «Ikatúpa ahecha?» is the least common of the four permission cards.
@@ -577,7 +579,9 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   reason). Decide before the unit ships: the title is part of the name a child's progress is kept under, so a change
   made later needs an entry in `window.__tpRenamed`.
 - «Opoko che nambi!»: poko with a bare body part is attested, but «-re» is more frequent («Epoko che retére»), and «che
-  nambíre» would break the rhyme. A native ear should confirm that the bare form sounds natural in a poem.
+  nambíre» would break the rhyme. A native ear should confirm that the bare form sounds natural in a poem, and that the
+  line does not bring provoking to mind: «tocar la oreja» is also that, and a sermon names «opoko ñane nambíre» among
+  what makes us angry.
 - «Ho'u che mbujape!» and «Opoko che nambi!»: ho'u and opoko are each their line's one new word for a child with
   Guarani as a second language. Without the possessive, «Ha ho'u mbujape.» keeps every count, but loses the joke (the
   duck eats the child's bread).
@@ -620,7 +624,9 @@ web for each, and the poem, the tongue twister and the song are the app's own.
   tilde, como ramói y jarýi.»
 - The rhyme game's name, «Ñe'ẽ opáva peteĩcha» («palabras que terminan igual»), and its question, «Mávapa opa
   peteĩcha?», are built on the grammars' «tero opáva…» and are not attested as phrases; «Ipaha peteĩcha» and «Mávapa
-  ipaha peteĩcha?» are alternatives. No school word for «rima» was found, so the poem's kicker stays «Ñe'ẽpoty».
+  ipaha peteĩcha?» are alternatives. The contents page of a school book, «Ko'ẽmbota 5» (5.º grado, Feliciano Acosta and
+  Silvia Vigo, 1997), has «Pujoja (rima)» and «Ajapo pujoja»: whether teachers say it is a question for one; the poem's
+  kicker stays «Ñe'ẽpoty».
 - «Ehendupaite» («Escuchá todo») is one long word for a seven-year-old; «Ehendupa» is the plain form. The child's chip
   in the song, «Nde», is «vos» but also «tu»; «Ndéve» is more explicit but new, and «Nde!» is an interjection.
 - apyka and aranduka, the rhyme bank's fourth pair, both begin with a-, which would give a hint; the app deals wrong
@@ -724,7 +730,9 @@ holds the app's unit to it, string for string. The checks changed, among others:
 - the recipe, which had no washing, no fat and no salt;
 - the building games' titles, in every grade: «Emopu'ã ñe'ẽ» into «Ejapo ñe'ẽ», and «Ejapo ñe'ẽjoaju» for the sentence.
   «Mopu'ã» is for raising a house or a hand, and with «ñe'ẽ» it says to lift up the language. The MEC's own Guarani
-  textbooks, which may have the school's words for it, could not be read (their site was out of reach).
+  textbooks, which may have the school's words for it, could not be read (their site was out of reach); the contents
+  page of another school book, «Ko'ẽmbota 6» (6.º grado, Feliciano Acosta and Silvia Vigo, 1997), has «Ajapo ñe'ejoaju
+  (escribo oraciones)».
 
 Found in published sources: «Emyendy» as «Prender» and «Embogue» as «Apagar» (Jojajovai); «opu'ã omyendy tesape
 kotypegua» (Common Voice); «aitypeíta ñehundi typychápe» (the Guarani Bible); «Kytĩ jetapápe» and «ñambojy ñandy akúpe
@@ -734,7 +742,8 @@ kesu»; «jakaru oñondive» (Tatoeba).
 **Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its clips yet. First:
 
 - The whole unit read aloud once, as a child of the grade would hear it: is anything here not said at home or at school?
-- «Ñambojy» as «cocinemos», and a child told «Ñambojy mandi'o»: recipes more often say «mbopupu» (hervir).
+- «Ñambojy» as «cocinemos», and a child told «Ñambojy mandi'o»: of mandioca written texts say «oñembopupu mandi'o»
+  (hervir), none of those read «oñembojy», so «Ñambopupu mandi'o» may come more naturally.
 - «Eitypei óga»: bare «óga» is the thing swept; «nde róga», the child's own house, is said more often.
 - «ta'ãngambyry» is the school word (also written «ta'angambyry»); at home people say «tele». Should a child hear both?
 - «japepópe» stands beside three tasks whose -pe is «con» (typychápe, jetapápe, havõme) while its own is «en». It is
@@ -870,7 +879,9 @@ People ask in the morning, in the afternoon and on arriving at night, and wish a
 **For a Guarani teacher**, the most important first: «porãite» or the shorter «porã» for a child of five; whether a song
 may wish a star good night so (nobody was found doing it); «Mávapa oñembosaráita?», «Máva oñembosaráita?» or «Máva
 ohugáta?» to ask who is going to play; «Ndeháma!», «Ndeha!» or «Nde haite!» to tell a child it is their turn; «Iporã
-avei, aguyje» or «Iporãnte avei, aguyje»; «neko'ẽ» and «ndeka'aru» joined, as here, or apart («ne ko'ẽ», «nde ka'aru»).
+avei, aguyje» or «Iporãnte avei, aguyje»; «neko'ẽ» and «ndeka'aru» joined, as here, or apart («ne ko'ẽ», «nde ka'aru»);
+and «jey» («otra vez») apart, as in the app's «Eha'ã jey», or joined, as the MEC's writing guide has it and its programs
+write («He'ijey»).
 
 ## Added: the order of a story's events
 
