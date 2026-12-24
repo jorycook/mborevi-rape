@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
 <script>
+  /* A start page of which only a part has come (the line dropped, or went silent, in the middle of it) stays as it is:
+     the browser tells it nothing, and the picture would say «cargando» for ever. Once the site's worker is in charge, it
+     gives a page only when all of it has come (sw.js); a first visit has this: where the page's last line, which stops
+     it, has not come ten seconds after the first, the page is loaded again, once a minute at most */
+  window.__tpHalf = (function (from) {
+    return setInterval(function () {
+      var KEY = 'mborevi-rape-again', now = Date.now();
+      try {
+        if (now - from < 10000 || Math.abs(now - sessionStorage.getItem(KEY)) < 60000) return;
+        sessionStorage.setItem(KEY, now);
+        location.reload();
+      } catch (e) {}
+    }, 1000);
+  })(Date.now());
+</script>
+<script>
   /* What the phone keeps of the site (sw.js), set aside before this visit asks for anything. The worker of the site's
      earlier versions lets a file's copy go as soon as the new one begins to come, so a visit that broke off halfway
      after a deploy left the app unable to open without a connection. While that worker is in charge (the one after it
@@ -691,5 +707,6 @@
   }
 })();
 </script>
+<script>clearInterval(window.__tpHalf); /* the page has come whole: see its first script */</script>
 </body>
 </html>

@@ -10,9 +10,10 @@
      the site's other files (kept before a deploy), so the page asks the network again before it takes one
      (runtime/dc.js, index.html).
    - On a phone too full for every file, what the app does without best gives way to the rest (squeeze).
-   - A page that cannot be reached is answered with its copy; the start page ('./', which the home-screen icon opens,
-     or index.html, which a shared link may open) is kept under both addresses at once, so that offline either one
-     opens the same version as the rest of the files.
+   - A page is given once it has come whole (whole, below): one that cannot be reached, or of which only a part comes,
+     is answered with its copy. The start page ('./', which the home-screen icon opens, or index.html, which a shared
+     link may open) is kept under both addresses at once, so that offline either one opens the same version as the rest
+     of the files.
    - The page hands over the files its first visit loaded before this worker was in charge (index.html does, once the
      app has started), so one visit is enough.
    index.html asks for it once the app has started, and hands the list over again to each new worker that takes
@@ -286,21 +287,32 @@ function marked(hit) {
 
 /* A line that is up but answers nothing (a Wi-Fi with no internet behind it, a phone whose data has run out) fails no
    request: each would wait for minutes, the page white, with the whole app on the phone. So where there is a copy the
-   network is waited for LIMIT ms at most (for its answer to begin: a big file that comes slowly is not cut), and then
-   the copy answers, marked as any other. For the next QUIET ms every file that has a copy is answered with it at once,
+   network is waited for LIMIT ms at most (for its answer to begin: a big file that comes slowly is not cut; a page, for
+   all of it), and then the copy answers, marked as any other. For the next QUIET ms every file that has a copy is answered with it at once,
    while its request still goes out: the first answer of the network, to any of them, ends that. An answer that comes
    after its copy has answered is kept all the same, for the next visit. The network's answer waits for nothing the
    phone keeps: the copy is looked for meanwhile. */
 var LIMIT = 6000, QUIET = 60000, dead = 0;
 
+/* A page, once all of it has come. Half a page (the line dropped in the middle of it, or went silent) would stay on the
+   screen as it is, «cargando» for ever: the browser tells it nothing. And loaded again it may get the same half, while
+   this worker still waits for the rest of it, to keep it */
+function whole(res) {
+  return !good(res) ? res : res.arrayBuffer().then(function (body) {
+    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+  });
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || req.headers.has('range') || !ours(req.url)) return;
-  var net = fetch(req);
-  e.waitUntil(net.then(function (res) {
+  var asked = fetch(req);
+  e.waitUntil(asked.then(function (res) {
     dead = 0;
     if (good(res)) return keep(req, res.clone());
   }, function () {}));
+  /* (in this order: an answer is cloned before it is read) */
+  var net = req.mode === 'navigate' ? asked.then(whole) : asked;
   e.respondWith(new Promise(function (answer, fail) {
     /* (a copy is read once: when the network gives up after it has answered, nothing more is given) */
     var over = false, timer, looked = copy(req).catch(function () {});

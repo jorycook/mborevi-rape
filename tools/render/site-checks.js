@@ -241,13 +241,13 @@ async function slowH2(b0, pause) {
    for the watched file came (set({ watch: '/path' }): its address with its query, and the time). set({ dead: true })
    takes every ask and answers none (a line that is up and goes nowhere); dead: 'after index' does so from the start
    page's answer on. set({ cut: true }) breaks every answer off in the middle, set({ tear: /re/ }) those of the paths it
-   names, half a second after they began (so that the browser has begun to take them), and set({ lose: /re/ }) drops the
-   asks for those it names; set({ stamp: text }) adds a text to the end of every page, script and board (a deploy that
+   names, half a second after they began (so that the browser has begun to take them), set({ stall: /re/ }) sends half
+   of the next one of them and then nothing more, and set({ lose: /re/ }) drops the asks for those it names; set({ stamp: text }) adds a text to the end of every page, script and board (a deploy that
    changed them all); set({ wait: ms }) answers each ask that much later (a phone's round trip). */
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
-  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stamp: '', wait: 0, lose: null, sent: null };
+  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stall: null, stamp: '', wait: 0, lose: null, sent: null };
   const asks = [];
   const srv = http.createServer((req, res) => { if (opts.wait) setTimeout(() => answer(req, res), opts.wait); else answer(req, res); });
   const answer = (req, res) => {
@@ -271,6 +271,7 @@ async function pagesLike() {
     head['content-length'] = body.length;
     if (opts.sent) opts.sent(u, body);
     res.writeHead(200, head);
+    if (opts.stall && opts.stall.test(u)) { opts.stall = null; res.write(body.subarray(0, body.length >> 1)); return; }
     if (opts.cut || (opts.tear && opts.tear.test(u))) { res.write(body.subarray(0, body.length >> 1)); setTimeout(() => res.socket && res.socket.destroy(), opts.cut ? 30 : 500); return; }
     res.end(body);
   };
@@ -4069,6 +4070,40 @@ const copiesOf = (p) => p.evaluate(async () => {
     check('while a new version of sw.js waits, the page tells it each second to ask for its turn, and nothing before or after',
       !before.length && during.length >= 2 && during.length <= 5 && during.every((m) => m === '{"turn":1}') && !after.length, [before, during, after].map((l) => l.join(' ') || 'nothing').join(' | '));
     await ctx.close();
+  }
+
+  // 83. a start page of which only a part comes: the line drops in the middle of it, or goes silent. The browser tells
+  // the page nothing, and it would say «cargando» for ever. With the worker in charge half of it never reaches the
+  // screen: the phone's copies open the app, at once, or after the six seconds a silent line is waited for. A first
+  // visit has none: the page loads itself again ten seconds later, and opens if the line is back. One that came whole
+  // is let be
+  if (want(83)) {
+    const one = async (known, how) => {
+      const site = await pagesLike(), { START, text, firstVisit } = visits(site), ctx = await b.newContext(phone);
+      try {
+        /* (the browser does not answer by itself from what it has) */
+        site.set({ maxAge: 0 });
+        if (known) await (await firstVisit(ctx)).p.close();
+        const PAGE = /^\/index\.html$/;
+        site.set({ stamp: '\n', tear: how === 'breaks off' ? PAGE : null, stall: how === 'goes silent' ? PAGE : null, lose: known ? /^\/(runtime|project)\// : null });
+        const p = await ctx.newPage(), t0 = Date.now();
+        /* (the load of a page that never comes whole never ends) */
+        p.goto(START).catch(() => {});
+        let t = '';
+        while (Date.now() - t0 < 25000 && !/NOCHE 3 DE 3|Epáy/.test(t)) {
+          await p.waitForTimeout(250);
+          t = await text(p);
+          if (!known && Date.now() - t0 > 2000) site.set({ tear: null });
+        }
+        const at = Date.now() - t0;
+        if (!how) await p.waitForTimeout(12000);
+        return { how, t, at, open: /NOCHE 3 DE 3|Epáy/.test(t), again: await p.evaluate(() => !!sessionStorage.getItem('mborevi-rape-again')).catch(() => null) };
+      } finally { await ctx.close(); await site.close(); }
+    };
+    const [cut, silent, first, whole] = await Promise.all([one(true, 'breaks off'), one(true, 'goes silent'), one(false, 'breaks off'), one(false, '')]);
+    const said = (r) => (r.how || 'whole') + ': «' + r.t.slice(-60) + '» after ' + r.at + ' ms' + (r.again ? ', loaded again' : '');
+    check('a start page that breaks off halfway, or goes silent, with the worker in charge: the phone\'s copies open the app, at once, or after six seconds', cut.open && silent.open && silent.at > 6000 && cut.at < silent.at - 2000 && cut.again === false && silent.again === false, said(cut) + ' | ' + said(silent));
+    check('…on a first visit it loads itself again ten seconds later; one that came whole is let be', first.open && first.again === true && first.at > 9500 && whole.open && whole.again === false, said(first) + ' | ' + said(whole));
   }
 
   await b.close();

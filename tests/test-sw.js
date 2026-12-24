@@ -9,6 +9,8 @@
    - on a line that is up and answers nothing the copy answers after six seconds, the next files at once for a minute,
      and the first answer of the network ends that; a file with no copy goes on waiting, a big one that comes slowly is
      not cut, and an answer that comes late is kept for the next visit;
+   - a page is given once all of it has come: its copy answers for one that breaks off halfway, at once, and for one
+     that goes silent halfway, after the same six seconds;
    - whatever breaks a visit off (a full phone, a browser closed after any step of the writing, an answer that ends in
      the middle), every file keeps a copy, two pages open at once too: the app still opens without a connection. (The
      cache here lets go of the copy at an address before it writes another there, as Chromium's does);
@@ -23,6 +25,8 @@
    - the page (index.html, at its top), while the worker in charge is from before this one, sets the copies aside before
      it asks for anything: closed after any step of that, the next visit puts things right, and then, whatever that
      worker loses, every file has a copy; on a full phone none is lost for it, and a spare megabyte is never left there;
+   - a start page of which only a part has come is loaded again ten seconds later, once a minute at most; one that came
+     whole is let be;
    - a new version asks for its turn as it is installed, and again each time the page says so;
    - what is not a file of the site's own is left alone, and the copies kept under an earlier name come along, on a
      phone with room for one file more, a full one (which answers meanwhile from where they are) or in a browser closed
@@ -114,7 +118,7 @@ const worker = (P, net) => {
     waiting.add(got);
     const headers = new Headers((o && o.headers) || {});
     on.fetch({ request: { url: new URL(url, SITE).href, method: (o && o.method) || 'GET', headers, mode: (o && o.mode) || 'no-cors' }, waitUntil: (p) => W.waits.push(p),
-      respondWith: (p) => { taken = true; Promise.resolve(p).then(async (r) => { got.at = clock.now - t0; got.mark = r.headers.get('X-Mborevi-Copy') === '1'; try { got.text = await r.text(); } catch (e) { got.error = String(e.message || e); } }, (e) => { got.at = clock.now - t0; got.error = String(e.message || e); }); } });
+      respondWith: (p) => { taken = true; Promise.resolve(p).then(async (r) => { got.at = clock.now - t0; got.mark = r.headers.get('X-Mborevi-Copy') === '1'; got.tag = r.headers.get('etag'); try { got.text = await r.text(); } catch (e) { got.error = String(e.message || e); } }, (e) => { got.at = clock.now - t0; got.error = String(e.message || e); }); } });
     got.left = !taken;
     return got;
   };
@@ -156,7 +160,7 @@ const ALL = FILES.map(bare).sort();
     const W = worker(P, (u) => answer('two'));
     const a = W.ask('project/tp-course.js?v=2'), b = W.ask('', { mode: 'navigate' });
     await W.pass(10);
-    same('with a connection the network answers', [a.text, a.mark, a.at, b.text, b.mark], ['two', false, 0, 'two', false]);
+    same('with a connection the network answers, a page as it was sent, headers and all', [a.text, a.mark, a.at, b.text, b.mark, b.at, b.tag], ['two', false, 0, 'two', false, 0, 'W/"two"']);
     const k = P.kept();
     same('one copy per file, the new one, whatever its ?v=; the start page under both addresses', [Object.keys(k).filter((u) => /tp-course/.test(u)), k['project/tp-course.js?v=2'], k[''], k['index.html']], [['project/tp-course.js?v=2'], 'two', 'two', 'two']);
     const again = worker(P, (u) => answer('three')), c = again.ask('index.html?a=1', { mode: 'navigate' });
@@ -239,6 +243,47 @@ const ALL = FILES.map(bare).sort();
     more();
     await W.pass(10);
     same('a big file that comes slowly', [a.text, a.mark, P.kept()['project/tp-sound-g1.js']], ['half and half', false, 'half and half']);
+  }
+  /* a page is given once it has come whole */
+  {
+    const nav = { mode: 'navigate' }, sent = [];
+    const half = () => {
+      let c;
+      const r = answer(new ReadableStream({ start(x) { c = x; c.enqueue(new TextEncoder().encode('half ')); } }));
+      sent.push({ more: () => { c.enqueue(new TextEncoder().encode('and half')); c.close(); }, breaks: () => c.error(new TypeError('network error')) });
+      return r;
+    };
+    const P = await visited('one'), W = worker(P, half), a = W.ask('', nav);
+    await W.pass(3000);
+    const early = a.at;
+    sent[0].more();
+    await W.pass(10);
+    same('a page is given once all of it has come, and is kept', [early, a.at, a.text, a.mark, P.kept()[''], P.kept()['index.html']], [null, 3000, 'half and half', false, 'half and half', 'half and half']);
+    const b = W.ask('index.html', nav);
+    await W.pass(1000);
+    sent[1].breaks();
+    await W.pass(10);
+    same('for one that breaks off halfway its copy answers, at once', [b.at, b.text, b.mark], [1000, 'half and half', true]);
+    const c = W.ask('?utm=x', nav);
+    await W.pass(5900);
+    const six = c.at;
+    await W.pass(200);
+    same('for one that goes silent halfway, after six seconds', [six, c.at, c.text, c.mark], [null, 6000, 'half and half', true]);
+    sent[2].more();
+    await W.pass(10);
+    /* with no copy there is only the network */
+    const V = worker(phone(), half), d = V.ask('', nav), e = V.ask('index.html', nav);
+    await V.pass(20000);
+    const late = [d.at, e.at];
+    sent[3].more(); sent[4].breaks();
+    await V.pass(10);
+    same('with no copy a page is waited for, and one that breaks off fails as it would', [late, d.text, e.text, e.error], [[null, null], 'half and half', null, 'network error']);
+    /* (a page sent elsewhere: the browser is told so by an answer with nothing in it, not even a status) */
+    const elsewhere = Object.defineProperty(Response.error(), 'type', { value: 'opaqueredirect' });
+    const F = worker(await visited('one'), () => elsewhere), f = F.ask('', nav);
+    const G = worker(await visited('one'), () => answer('gone', { status: 404 })), g = G.ask('voces/voces.html', nav);
+    await F.pass(10); await G.pass(10);
+    same('a page sent elsewhere, or that the site has not got, is given as it is', [f.text, f.mark, g.text, g.mark], ['', false, 'gone', false]);
   }
   /* a full phone; a browser closed after any step of the writing; an answer that ends in the middle */
   {
@@ -522,6 +567,29 @@ const ALL = FILES.map(bare).sort();
     await W.pass(10);
     const l = Object.keys(P.kept()).filter((u) => /tp-course/.test(u));
     checks++; if (!l.length || l.includes('project/tp-course.js?v=1')) bad('two requests for one file at once leave ' + JSON.stringify(l));
+  }
+  /* the page of which only a part has come: its first script and its last, and a clock */
+  {
+    const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    const first = /^[\s\S]*?<script\b[^>]*>([\s\S]*?)<\/script>/.exec(page)[1], last = /<script>([^<]*)<\/script>\s*<\/body>\s*<\/html>\s*$/.exec(page)[1];
+    let now = 1e12;
+    /* a page open for so many seconds: at which of them it asks to be loaded again */
+    const open = (whole, secs, kept) => {
+      const all = new Map(), out = [], from = now;
+      const ctx = { window: {}, Date: { now: () => now }, sessionStorage: kept, location: { reload: () => out.push((now - from) / 1000) },
+        setInterval: (f, ms) => { if (ms !== 1000) bad('the page looks every ' + ms + ' ms'); all.set(all.size + 1, f); return all.size; }, clearInterval: (id) => all.delete(id) };
+      vm.runInNewContext(first, ctx);
+      if (whole) vm.runInNewContext(last, ctx);
+      for (let s = 0; s < secs; s++) { now += 1000; [...all.values()].forEach((f) => f()); }
+      return out;
+    };
+    const store = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; };
+    const tab = store();
+    same('a start page that came whole is let be', open(true, 200, store()), []);
+    same('one of which only a part came is loaded again ten seconds later, and then each minute', open(false, 135, store()), [10, 70, 130]);
+    same('…once a minute at most, though it is another page each time', [open(false, 11, tab), open(false, 40, tab), open(false, 25, tab)], [[10], [], [19]]);
+    same('where the browser keeps nothing it is not loaded again: it could go on for ever', [
+      open(false, 100, { getItem() { throw new Error('SecurityError'); }, setItem() {} }), open(false, 100, { getItem: () => null, setItem() { throw new Error('QuotaExceededError'); } })], [[], []]);
   }
   /* the page setting the copies aside, in the charge of a worker from before this one */
   {

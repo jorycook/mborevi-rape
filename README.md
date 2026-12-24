@@ -522,8 +522,9 @@ in play. `sw.js`, a service worker, does it:
   answer has begun to come (on a slow line those seconds count a request's wait for its turn too). For the minute after
   that, or until the network answers something, every file that has a copy is answered with it at once, while its
   request still goes out. So on a very slow line a visit may run the earlier version once; what comes late is kept for
-  the next one. A page that cannot be reached gets its copy; the start page (`./`, which the icon opens, or
-  `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
+  the next one. A page is given once all of it has come: one that cannot be reached, breaks off halfway or goes silent
+  gets its copy too (half of it would stay on the screen, saying «cargando» for ever). The start page (`./`, which the
+  icon opens, or `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
 - **A file's copy never goes before the next one is there.** A browser asked to write over a copy lets go of it first
   (Chromium does), so a phone switched off at that moment would have none, and the app would not open without a
   connection. So a file that has not changed (the site's `ETag` for it is the same) is not written at all, as on most
@@ -599,13 +600,15 @@ in play. `sw.js`, a service worker, does it:
   Preescolar, which no longer asks for the language of home, sees the first screen, as if nothing were kept; of several
   children only the first one's path shows. And since the mark `sw-2` stays, the next deploy's first visit is not
   guarded as above: if it breaks off, the app may not open without a connection until a visit ends well.
-- `index.html` registers it only once the app has started, so it never slows a start, and hands it the files the first
-  visit loaded before it was in charge, and again to each new worker that takes charge. (A new worker waits while the
-  one before it is at something, and a browser may look again only half a minute later: the page has it ask for its turn
-  each second.) A new `sw.js` whose copies go under another name carries the earlier copies over before that name goes.
-  Opened from the home screen, the page also asks the browser to keep the site's data when the phone runs short of space
-  (`navigator.storage.persist()`). In a browser's tab it asks once the child has a star, and only a browser made on
-  Chromium, which answers by itself: another one might put a question to the child.
+- A first visit has no copies yet. A start page of which only a part has come then loads itself again ten seconds later,
+  once a minute at most, and opens if the line is back (its first script waits for its last line).
+- `index.html` registers the worker only once the app has started, so it never slows a start, and hands it the files the
+  first visit loaded before it was in charge, and again to each new worker that takes charge. (A new worker waits while
+  the one before it is at something, and a browser may look again only half a minute later: the page has it ask for its
+  turn each second.) A new `sw.js` whose copies go under another name carries the earlier copies over before that name
+  goes. Opened from the home screen, the page also asks the browser to keep the site's data when the phone runs short of
+  space (`navigator.storage.persist()`). In a browser's tab it asks once the child has a star, and only a browser made
+  on Chromium, which answers by itself: another one might put a question to the child.
 - The family is told, where the browser can do all this. The first screen says «La primera vez baja 1 o 2 megas. Después
   anda sin internet; cada grado pide internet una vez, para su voz.» (in Safari on an iPhone, the steps to the home
   screen are there instead), and so does the grown-ups' screen. The figure is measured: a first visit in one grade, its
@@ -1642,52 +1645,52 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   no connection at all (a second visit, a reload, a deploy, the start page under either address, a new `sw.js` whose
   copies go under another name, the kill switch, «Probar de nuevo», also tapped twice, or in a visit that broke off; and
   the visit that brings a new worker, closed as it sets the copies aside, broken off at the runtime or at the boards, or
-  on a phone with little room, or none), a request dropped while the worker is in charge (its copy marked and asked for
-  again: dropped twice, the deployed engine runs; every time, the copy is taken and the version mark says so; offline,
-  or once the line is down, the copies are taken at once), a line that answers nothing, a voice file late (in Meet,
-  Build and Letters), stalled (also with the service worker in charge), failed (its words written, the path saying why,
-  and all of it gone once the file comes) or with a damaged clip, the loading screen and its bar, the fonts a first
-  visit loads, no JavaScript, the iPhone's silent switch (simulated), the share tags (and that the share picture names
-  what can be played, at an address with a version, and is the picture `site-images.js` draws now), the grown-ups'
-  press-and-hold (also held by touch, with the browser's own Back, with reduced motion, and by the keyboard, whose hold
-  let go elsewhere opens nothing), «Voz apagada» (a hold opens, filling its own ring, also with reduced motion; a tap
-  does not) and the crossed-out speakers, the child's own grade and the sky's pick then «Jaha!», a grade still being
-  written, a grade played through (it offers a grade with nights left, and with everything written played the sky opened
-  on its sheet of units; one still being written offers its nights again), a child sent to a grade below their own while
-  their own has nights to play (the line and the second button on the path, and the sky's pick; one who went there by
-  themselves reads no such line), the beat of a tongue twister (with the voice off its tap still sets the iPhone's media
-  playback, and a page put aside stops its ticks and its lights), a unit reopened from the sky's sheet and Back from it
-  (also a unit of another grade), the language of home and the grade changed from the grown-ups' screen (what was played
-  is kept; Back changes nothing), a unit opened from it (all its nights open; a reload keeps it, Back leaves with it
-  open, a tap on «Volver al camino» only says to hold it, and held it puts the unit away, by the keyboard and by a
-  screen reader's second tap too, the focus then on the path's title), small phones' windows (the path whole with
-  nothing to scroll, the grown-ups' lists as wide as the window lets them), «Palabras para practicar», the iPhone advice
-  (its two steps, in five windows, Mborevi'i asleep and awake, and that it covers nothing), what the family is told
-  where nothing can be kept (the last start screen's line, the path's chip, which opens the grown-ups' screen when
-  held), what a first visit in each grade downloads, against «1 o 2 megas», and that each opens offline then, when the
-  browser is asked to keep the data (in a tab only a browser made on Chromium, from the first star on), what the family
-  reads with letters 1.3 times larger (the first screen, the chip, the last start screen and the long titles, nothing
-  over anything), the newer games played to their end with Back keeping their star (¿sí o no?, the catch, and the order
-  game, whose question Mborevi'i asks as it opens), the app in a high-contrast theme, by the space bar, and in a browser
-  whose zoom is on as it opens, a page two fingers enlarged (a round button shows the whole screen again), a tap heard
-  while a thumb rests on the glass or as the finger slides, the grown-ups' door for a screen reader's tap, the keyboard
-  kept in the sky's sheet, a star that does not open yet and shakes when touched, the words from before that open a
-  night, a child who listens, taps ahead or does nothing (a word heard to its end before «Upéi», the next one said to a
-  screen reader, a question asked again twice and then silence), the listening page (its marks kept, copied, and sent
-  nowhere), a deploy cut halfway on a phone in the charge of today's worker and of the one before, several children on
-  one phone (one added by the animals, with Back at each step; each on a path of their own; the button on the path and
-  the board that asks who plays, aloud; a reload, Back and no connection; «Quitar» and «Empezar de cero» asked once
-  more, with no «Sí» under the finger that asks, and nothing to tap under it where the answer was; two taps half a
-  second apart on what brings the animals, which pick none; away from «Para grandes» and back to the same button; the
-  cards of the board cut through in a short window; the first child taken away while another page is open on them; a
-  phone with no room), a deploy on a phone with hardly any room left, a finger that goes on tapping through a big star,
-  a second one that taps a corner of it all the while, a palm laid on two of its cards (it chooses neither), and the
-  path where all of these meet (its top with two children and something to say there, and the words of its card's two
-  buttons, with larger letters too; a second child in Preescolar, asked no language either; the words of one unit read
-  while another is open: they and its card say that the voice could not come, and the card keeps «Volver al camino»).
-  Its 291 checks take about 40 minutes; `ONLY=1-12,40` runs those of its 79 parts alone (numbered 1 to 66 and 70 to 82),
-  so that the whole can be split over several commands at once. It runs them without a connection on a server of its
-  own, which serves the repository as GitHub Pages does.
+  on a phone with little room, or none), a start page that breaks off halfway or goes silent (on a first visit too), a
+  request dropped while the worker is in charge (its copy marked and asked for again: dropped twice, the deployed engine
+  runs; every time, the copy is taken and the version mark says so; offline, or once the line is down, the copies are
+  taken at once), a line that answers nothing, a voice file late (in Meet, Build and Letters), stalled (also with the
+  service worker in charge), failed (its words written, the path saying why, and all of it gone once the file comes) or
+  with a damaged clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's silent
+  switch (simulated), the share tags (and that the share picture names what can be played, at an address with a version,
+  and is the picture `site-images.js` draws now), the grown-ups' press-and-hold (also held by touch, with the browser's
+  own Back, with reduced motion, and by the keyboard, whose hold let go elsewhere opens nothing), «Voz apagada» (a hold
+  opens, filling its own ring, also with reduced motion; a tap does not) and the crossed-out speakers, the child's own
+  grade and the sky's pick then «Jaha!», a grade still being written, a grade played through (it offers a grade with
+  nights left, and with everything written played the sky opened on its sheet of units; one still being written offers
+  its nights again), a child sent to a grade below their own while their own has nights to play (the line and the second
+  button on the path, and the sky's pick; one who went there by themselves reads no such line), the beat of a tongue
+  twister (with the voice off its tap still sets the iPhone's media playback, and a page put aside stops its ticks and
+  its lights), a unit reopened from the sky's sheet and Back from it (also a unit of another grade), the language of
+  home and the grade changed from the grown-ups' screen (what was played is kept; Back changes nothing), a unit opened
+  from it (all its nights open; a reload keeps it, Back leaves with it open, a tap on «Volver al camino» only says to
+  hold it, and held it puts the unit away, by the keyboard and by a screen reader's second tap too, the focus then on
+  the path's title), small phones' windows (the path whole with nothing to scroll, the grown-ups' lists as wide as the
+  window lets them), «Palabras para practicar», the iPhone advice (its two steps, in five windows, Mborevi'i asleep and
+  awake, and that it covers nothing), what the family is told where nothing can be kept (the last start screen's line,
+  the path's chip, which opens the grown-ups' screen when held), what a first visit in each grade downloads, against «1
+  o 2 megas», and that each opens offline then, when the browser is asked to keep the data (in a tab only a browser made
+  on Chromium, from the first star on), what the family reads with letters 1.3 times larger (the first screen, the chip,
+  the last start screen and the long titles, nothing over anything), the newer games played to their end with Back
+  keeping their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it opens), the app in a
+  high-contrast theme, by the space bar, and in a browser whose zoom is on as it opens, a page two fingers enlarged (a
+  round button shows the whole screen again), a tap heard while a thumb rests on the glass or as the finger slides, the
+  grown-ups' door for a screen reader's tap, the keyboard kept in the sky's sheet, a star that does not open yet and
+  shakes when touched, the words from before that open a night, a child who listens, taps ahead or does nothing (a word
+  heard to its end before «Upéi», the next one said to a screen reader, a question asked again twice and then silence),
+  the listening page (its marks kept, copied, and sent nowhere), a deploy cut halfway on a phone in the charge of
+  today's worker and of the one before, several children on one phone (one added by the animals, with Back at each step;
+  each on a path of their own; the button on the path and the board that asks who plays, aloud; a reload, Back and no
+  connection; «Quitar» and «Empezar de cero» asked once more, with no «Sí» under the finger that asks, and nothing to
+  tap under it where the answer was; two taps half a second apart on what brings the animals, which pick none; away from
+  «Para grandes» and back to the same button; the cards of the board cut through in a short window; the first child
+  taken away while another page is open on them; a phone with no room), a deploy on a phone with hardly any room left, a
+  finger that goes on tapping through a big star, a second one that taps a corner of it all the while, a palm laid on
+  two of its cards (it chooses neither), and the path where all of these meet (its top with two children and something
+  to say there, and the words of its card's two buttons, with larger letters too; a second child in Preescolar, asked no
+  language either; the words of one unit read while another is open: they and its card say that the voice could not
+  come, and the card keeps «Volver al camino»). Its 291 checks take about 40 minutes; `ONLY=1-12,40` runs those of its
+  80 parts alone (numbered 1 to 66 and 70 to 83), so that the whole can be split over several commands at once. It runs
+  them without a connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of
