@@ -514,45 +514,54 @@ in play. `sw.js`, a service worker, does it:
 
 - Every request for a file of the site goes to the network first, so a visit with a good connection runs what `main` has
   now: **a deploy reaches everyone at their next visit with a good connection**.
-- It keeps a copy of each good answer (one per file, in the browser's Cache Storage), and answers with the copy when the
-  network does not: at once when the request fails, and after 6 s when no answer has begun to come (on a slow line those
-  seconds count a request's wait for its turn too). For the minute after that, or until the network answers something,
-  every file that has a copy is answered with it at once, while its request still goes out. So on a very slow line a
-  visit may run the earlier version once; what comes late is kept for the next one. A page that cannot be reached gets
-  its copy; the start page (`./`, which the icon opens, or `index.html`) is kept under both addresses at once, so either
-  opens the same version as the rest.
+- It keeps a copy of each good answer (one per file, in the browser's Cache Storage; two for a while, when the browser
+  is closed as one is replaced), and answers with the copy when the network does not: at once when the request fails, or
+  when the site answers that it is in trouble (500 or more, or 429; not 404, which is an answer), and after 6 s when no
+  answer has begun to come (on a slow line those seconds count a request's wait for its turn too). For the minute after
+  that, or until the network answers something, every file that has a copy is answered with it at once, while its
+  request still goes out. So on a very slow line a visit may run the earlier version once; what comes late is kept for
+  the next one. A page that cannot be reached gets its copy; the start page (`./`, which the icon opens, or
+  `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
 - **A file's copy never goes before the next one is there.** A browser asked to write over a copy lets go of it first
   (Chromium does), so a phone switched off at that moment would have none, and the app would not open without a
   connection. So a file that has not changed (the site's `ETag` for it is the same) is not written at all, as on most
   days; a new one is read to its end, written beside the copy the phone has (its address with `next` in the query), and
-  only then does the older one go. They are written one at a time, so that each counts on the room there really is.
-- **On a phone with no room for every file the voices give way.** Where one of the app's own files has no room, the
-  biggest voice kept is let go of, then the next, until it is written: the app opens without a grade's voice (its words
-  are then written), and the voice comes back at the next visit there is room at. The listening page's files (`voces/`),
-  on a phone where somebody has opened it, give way in the same manner, its three megabytes of clips before any voice,
-  and take nobody's place. On a phone almost out of space a browser lets a site keep what it has and write nothing more,
-  whatever is let go of; there everything stays as it is, the version before with its voices, unless one of the files
-  the app starts with has no copy at all, for then a voice is no use.
+  only then does the older one go. They are written one at a time, so that each counts on the room there really is. (The
+  one exception: a grade's voice on a phone with no room for two versions of it is written in the place of the one
+  before. Closed at that very moment, the phone lacks that voice until the next visit with a connection.)
+- **On a phone with no room for every file, what the app does without best gives way first,** one file after another,
+  until the one that is to be kept has room. First the listening page's files (`voces/`), where somebody has opened it
+  on that phone. Then the letters' files, `runtime/fonts/`: the screens are then written in the phone's own letters
+  (tried with another common font in their place: no text is cut). Then the grades' voices, the biggest first, whose
+  words are then written: for a file of the app, so that all of it is of one version, and for the voice of a grade that
+  has none there, since that is the one being played. And for a file the app does not start without, where the phone has
+  none, a screen or two (never the path): each says that it has not come yet. What has room after all comes back at
+  once, and the rest at the next visit there is room at. The listening page's files take nobody's place, and the
+  letters' files only theirs. A file of the app bigger than all the room there is with the voices and the letters gone
+  keeps its earlier copy, beside the new ones; and so does a voice whose new version does not fit in the place of the
+  one before. On a phone almost out of space a browser lets a site keep what it has and write nothing more, whatever is
+  let go of; there everything stays as it is, the version before with its voices, unless one of the files the app starts
+  with has no copy at all, for then the rest is no use.
 - An answer from a copy says so (`X-Mborevi-Copy: 1`), and the page asks the network again, 0.8 s later and then 2 s
   after that, before it takes one (`runtime/dc.js` for the boards and their scripts, `index.html` for the runtime):
   after a deploy, a request dropped on a weak line would otherwise run the earlier version's file beside the new ones.
   Without a connection the copies are taken at once; on a line that is down (the phone online, the site not answering)
   only the runtime's own file waits for its asks. The version mark counts the text that is taken.
-- A worker from before this `sw.js` does not mark its copies, and on the first visit after the deploy that brings it,
-  that worker answers the whole start (the browser takes the new one about two seconds in). So the boards and the
-  lessons also work beside an older engine: the boards ask the engine for what they use and do without what it lacks,
-  and a unit whose games or text the engine that runs before the lessons does not know shows as being written, as it did
-  before. In an App board that stayed older than the engine, a game whose screen it does not have opens on the listening
-  game's (`tpCourse.screenOf`: a new App tells the engine its screens, an older one tells none). The star is for the
-  night's own game whatever its screen calls it, so that a board that stayed older, which knows only the game it had,
-  does not put that one in the new one's place for good. A picking board that stayed older cannot play the words from
-  before that open a night: the night then opens on its first game. An App board that stayed older has no board that
-  asks who plays either: the first child plays, for that visit. And beside a pictures' file that stayed older than the
-  lessons (`tpCourse.fitPics`), a word drawn since then with a picture of its own has the one it had (the lessons say
-  which, `window.__tpHad`, and put it there themselves when the engine too is one that would not look), and a unit with
-  a word that has none shows as being written for that visit, never as a card with nothing on it (`tests/test-mix.js`);
-  one that a grown-up had opened is open again at the next visit. `tools/render/mix-check.js` checks every file mixed
-  that way.
+- A worker from before 2026-12-03 does not mark its copies, and where one is still in charge it answers the whole start
+  of the first visit after a deploy (the browser takes the new one about two seconds in); and a copy that is marked is
+  taken too, in the end. So the boards and the lessons also work beside an older engine: the boards ask the engine for
+  what they use and do without what it lacks, and a unit whose games or text the engine that runs before the lessons
+  does not know shows as being written, as it did before. In an App board that stayed older than the engine, a game
+  whose screen it does not have opens on the listening game's (`tpCourse.screenOf`: a new App tells the engine its
+  screens, an older one tells none). The star is for the night's own game whatever its screen calls it, so that a board
+  that stayed older, which knows only the game it had, does not put that one in the new one's place for good. A picking
+  board that stayed older cannot play the words from before that open a night: the night then opens on its first game.
+  An App board that stayed older has no board that asks who plays either: the first child plays, for that visit. And
+  beside a pictures' file that stayed older than the lessons (`tpCourse.fitPics`), a word drawn since then with a
+  picture of its own has the one it had (the lessons say which, `window.__tpHad`, and put it there themselves when the
+  engine too is one that would not look), and a unit with a word that has none shows as being written for that visit,
+  never as a card with nothing on it (`tests/test-mix.js`); one that a grown-up had opened is open again at the next
+  visit. `tools/render/mix-check.js` checks every file mixed that way.
 - The worker of the site's earlier versions let a file's copy go as soon as the new one began to come, so a visit right
   after a deploy that broke off halfway left the phone with no copy of those files, and the app did not open without a
   connection. This `sw.js` does not; but the visit that brings it, still in the earlier worker's charge, is guarded by
@@ -565,9 +574,9 @@ in play. `sw.js`, a service worker, does it:
   stays there and answers from there, and the next visit tries again. Once all have come, that name goes (`test-sw.js`;
   parts 66 and 77 of `site-checks.js`). (It cannot help a visit that breaks off while the start page itself is coming.
   And on a phone with less room than the new version adds, about half a megabyte when this worker came, nothing is set
-  aside and the earlier worker loses what it cannot write: the app then opens without its voice, and perhaps without a
-  screen or two, until there is room. Where the phone's disk has nothing left at all, the browser may not even take this
-  worker in: then the app may need a connection to open, for a visit or two.)
+  aside and the earlier worker loses what it cannot write: this one then brings back first what the app needs to open,
+  and the rest, letters, voice or a screen, as there is room for it. Where the phone's disk has nothing left at all, the
+  browser may not even take this worker in: then the app may need a connection to open, until it does.)
 - **To withdraw a version,** put right, or put back, the file at fault alone: each file of the version before works
   beside the new ones, as a phone's copy brings them anyway (`mix-check.js` tries every one). Leave `sw.js`,
   `index.html`, `project/tp-course.js` and `project/tp-grades.js` as they are, unless the fault is theirs. Should every
@@ -588,7 +597,7 @@ in play. `sw.js`, a service worker, does it:
 - The family is told, where the browser can do all this. The first screen says «La primera vez baja 1 o 2 megas. Después
   anda sin internet; cada grado pide internet una vez, para su voz.» (in Safari on an iPhone, the steps to the home
   screen are there instead), and so does the grown-ups' screen. The figure is measured: a first visit in one grade, its
-  voice in it, downloads 0.9 to 1.36 MB, compressed as the site sends it, no file twice (3.º grado the most, since its
+  voice in it, downloads 0.9 to 1.4 MB, compressed as the site sends it, no file twice (3.º grado the most, since its
   unit 2 brought 84 clips), and a new unit's clips add up to 0.6 MB to its grade's. Part 72 of `site-checks.js` fails
   once they take one past 2.5 MB: both sentences change then.
 - A file never loaded with a connection (another grade's voice) is not there offline. Once its download has failed
@@ -597,8 +606,9 @@ in play. `sw.js`, a service worker, does it:
   grown-ups why: «Falta la voz de Preescolar: abrilo una vez con internet.» (on a unit a grown-up opened, in the place
   of the line that says so, «Volver al camino» still beside it); so do their screen, under the voice switch, and
   «Palabras para practicar», over its list, in more words. The file is asked for again at the next screen, and as soon
-  as the phone is back online; when it comes, all of that goes by itself. No grade is fetched ahead: a family's data is
-  spent on the grade in play.
+  as the phone is back online; when it comes, all of that goes by itself. (On a phone where it does not fit even in the
+  place of the others, it is heard with a connection alone.) No grade is fetched ahead: a family's data is spent on the
+  grade in play.
 
 **Never delete `sw.js`**: a browser keeps a service worker whose file has gone. If it ever misbehaves, publish this
 kill switch as `sw.js` instead; at each phone's next visit with a connection it deletes the copies and unregisters
@@ -1405,12 +1415,14 @@ node tests/test-sw.js
 ```
 
 `test-sw.js` runs the service worker (`sw.js`) in Node, beside a network, a cache and a clock of the test's own. With a
-connection every file comes from the network and its copy is kept; without one, or with a request dropped, the copy
-answers; on a line that is up and answers nothing the copy answers after six seconds, and the next files at once for a
-minute. Whatever breaks a visit off (a full phone, a browser closed at any step of the writing, an answer cut in the
-middle), every file keeps a copy, so that the app still opens without a connection; so do the copies an earlier worker
-kept, as this one takes over, on a phone with room for one file more or for none, and its mark is there only once they
-have come along.
+connection every file comes from the network and its copy is kept; without one, with a request dropped, or where the
+site is in trouble, the copy answers; on a line that is up and answers nothing the copy answers after six seconds, and
+the next files at once for a minute. Whatever breaks a visit off (a full phone, a browser closed at any step of the
+writing, an answer cut in the middle), every file keeps a copy, so that the app still opens without a connection; so do
+the copies an earlier worker kept, as this one takes over, on a phone with room for one file more or for none, and its
+mark is there from the moment it begins, so that no later visit sets them aside again. And on a phone with no room for
+every file it tries which one gives way to which, in what order, that no more go than it takes, and that what went for
+nothing comes back.
 
 Two files there are no tests of their own. `tests/child.js` plays the boards on a clock and a sound of its own for
 test-tales.js, test-games.js, test-help.js, test-recall.js, test-star.js and test-lost.js, and `tests/records.js` holds

@@ -1,15 +1,15 @@
 /* Mborevi Rape's service worker: the site's files kept on the phone, so that the app opens without a connection.
    - Every request for a file of the site goes to the network first: a visit with a good connection gets what the site
      has now. On a line so slow that no answer begins within LIMIT ms, that visit may run the version before; what
-     comes late is kept for the next one, so nobody stays on an old version.
+     comes late is kept for the next one.
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
      its ?v=, and only once it is written whole: a phone that is full, or a browser closed halfway, keeps the copy it
      had; a file that has not changed is not written again), and it answers only when the network does not: no
-     connection, a request dropped on a weak line, or a line that is up and answers nothing for LIMIT ms (below). Such
-     an answer says so (X-Mborevi-Copy: 1): a copy may be older than the site's other files (kept before a deploy), so
-     the page asks the network again before it takes one (runtime/dc.js, index.html).
-   - On a phone too full for every file the listening page gives way to the app, and a grade's voice to the files the
-     app opens with (squeeze).
+     connection, a request dropped on a weak line, a line that is up and answers nothing for LIMIT ms (below), or a
+     site in trouble (an answer of 500 or more). Such an answer says so (X-Mborevi-Copy: 1): a copy may be older than
+     the site's other files (kept before a deploy), so the page asks the network again before it takes one
+     (runtime/dc.js, index.html).
+   - On a phone too full for every file, what the app does without best gives way to the rest (squeeze).
    - A page that cannot be reached is answered with its copy; the start page ('./', which the home-screen icon opens,
      or index.html, which a shared link may open) is kept under both addresses at once, so that offline either one
      opens the same version as the rest of the files.
@@ -101,6 +101,10 @@ function ours(url) { return url.indexOf(self.registration.scope) === 0; }
    page may not be answered with) */
 function good(res) { return !!res && res.status === 200 && res.type === 'basic' && !res.redirected; }
 
+/* an answer that is none, where there is a copy: the site is in trouble, or has been asked too much. (A file it says it
+   has not got, 404, is an answer: a deploy that took it out) */
+function trouble(res) { return res.status >= 500 || res.status === 429; }
+
 /* the start page, under either of its addresses ('./' or index.html, whatever their ?query): null for any other file */
 function startOf(url) {
   var start = self.registration.scope, path = url.split('#')[0].split('?')[0];
@@ -125,7 +129,11 @@ function keep(req, res) {
   var tag = tagOf(res), as = { status: res.status, statusText: res.statusText, headers: res.headers };
   return caches.open(CACHE).then(function (c) {
     return Promise.all((startOf(req.url) || [req.url.split('#')[0]]).map(function (u) {
-      return here(c, u).then(function (hit) { return hit && tag && tagOf(hit) === tag ? null : u; });
+      return here(c, u).then(function (hit) {
+        if (!hit || !tag || tagOf(hit) !== tag) return u;
+        /* (a browser closed before the older copy had gone: it goes now) */
+        return c.keys(u, LOOSE).then(function (reqs) { return reqs.length > 1 ? u : null; });
+      });
     })).then(function (urls) {
       urls = urls.filter(Boolean);
       if (!urls.length) return drop(res);
@@ -160,39 +168,64 @@ function drop(res) {
   try { if (res.body && res.body.cancel) res.body.cancel().catch(function () {}); } catch (e) {}
 }
 
-/* A phone with no room for every file. The app opens without a grade's voice (the words are then written), not without
-   one of its own files, and best with all of them of one version. So where there is no room for one of those the
-   biggest voice kept is let go of, then the next, until it is written (what one voice leaves may do for the visit's
-   other files too), and a voice comes back at the next visit there is room at. The listening page's files, on a phone
-   where a grown-up has opened it, give way as the voices do (and its clips, three megabytes, are the biggest of all, so
-   they go first), and to a voice too; they take the place of nothing. But all this only on a phone that still writes a
-   little: one almost out of space lets a site keep what it has and write nothing more, whatever is let go of, and then
-   all stays as it is; unless the file is one the app does not start without and the phone has no copy of it at all: a
-   voice is no use there, and what looks like such a phone may be one filled to its brim (by the workers before this
-   one, or by a first visit), where letting go does help. */
-var VOICE = /\/project\/tp-sound-(pre|g\d+)\.js/;
+/* A phone with no room for every file. What the app does without best gives way first, until the file is written:
+   1. the listening page's files, on a phone where a grown-up has opened it;
+   2. for a new version of a grade's voice, the version the phone has: it is written in its place;
+   3. the letters' files (fonts), without which the app only looks different;
+   4. the voices, the biggest first: the words are then written. To the app's own files, which are best all of one
+      version; and to the voice of a grade that has none here, the one that is played now;
+   5. to a file the app does not start without, and only where there is no copy of it at all, the others too.
+   The listening page's files take nobody's place, and a letters' file no other's than theirs. What went is held
+   meanwhile, and as much of it as has room in the end comes back, the last one first, which is worth the most; the rest
+   does at the next visit there is room at.
+   But all this only on a phone that still writes a little: one almost out of space lets a site keep what it has and
+   write nothing more, whatever is let go of, and then all stays as it is; unless the file is one the app does not
+   start without and the phone has no copy of it: the rest is no use there, and what looks like such a phone may be one
+   filled to its brim (by the workers before this one, or by a first visit), where letting go does help. */
+var VOICE = /\/project\/tp-sound-(pre|g\d+)\.js$/, FONT = /\/runtime\/fonts\//;
+var NEEDED = /\/(index\.html|runtime\/.+\.js|project\/((App|Main)\.dc\.html|tp-[a-z]+\.js))?$/;
 function listening(url) { return url.indexOf(own('voces/')) === 0; }
-var NEEDED = /\/(index\.html|runtime\/.+\.js|project\/(App\.dc\.html|tp-[a-z]+\.js))?$/;
+function bare(url) { return url.split('?')[0]; }
+/* whether what is kept at a gives way to the file u, and when (0: it does not); none: there is no copy of u */
+function gives(a, u, none) {
+  if (listening(a)) return 1;
+  if (a === u) return VOICE.test(u) ? 2 : 0;
+  if (FONT.test(u)) return 0;
+  if (FONT.test(a)) return 3;
+  if (VOICE.test(a)) return VOICE.test(u) && !none ? 0 : 4;
+  return none && NEEDED.test(u) && !NEEDED.test(a) && a !== own(MARK) ? 5 : 0;
+}
 function squeeze(c, u, put, err) {
+  u = bare(u);
   if (listening(u)) throw err;
-  var over = false, again = function () { return put().then(function () { over = true; }); };
+  var over = false, none = false, gone = [];
   return copy({ url: u, mode: 'navigate' }).then(function (hit) {
-    if (!hit && NEEDED.test(u.split('?')[0])) return null;
+    none = !hit;
+    if (none && NEEDED.test(u)) return null;
     return c.put(own(ROOM), new Response('')).then(function () { return c.delete(own(ROOM)); });
   }).then(function () {
     return c.keys();
   }).then(function (reqs) {
-    return Promise.all(reqs.filter(function (r) {
-      return listening(r.url) || (VOICE.test(r.url) && !VOICE.test(u));
-    }).map(function (r) {
-      return c.match(r, EXACT).then(function (res) {
-        return { r: r, size: Number(res && res.headers.get('content-length')) || 0 };
+    return Promise.all(reqs.map(function (r) {
+      return { url: r.url, when: gives(bare(r.url), u, none) };
+    }).filter(function (x) { return x.when; }).map(function (x) {
+      return c.match(x.url, EXACT).then(function (res) {
+        x.size = Number(res && res.headers.get('content-length')) || 0;
+        drop(res);
+        return x;
       });
     }));
   }).then(function (some) {
-    return each(some.sort(function (a, b) { return b.size - a.size; }), function (v) {
-      return over ? null : c.delete(v.r, EXACT).then(again).catch(function () {});
+    return each(some.sort(function (a, b) { return a.when - b.when || b.size - a.size; }), function (x) {
+      return over ? null : c.match(x.url, EXACT).then(function (res) {
+        return res.arrayBuffer().then(function (body) {
+          gone.push({ url: x.url, res: new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }) });
+          return c.delete(x.url, EXACT);
+        });
+      }).then(put).then(function () { over = true; }).catch(function () {});
     });
+  }).then(function () {
+    return each(gone.reverse(), function (x) { return c.put(x.url, x.res).catch(function () {}); });
   }).then(function () { if (!over) throw err; });
 }
 
@@ -254,7 +287,10 @@ self.addEventListener('fetch', function (e) {
       if (!hit || over) return;
       timer = setTimeout(function () { dead = Date.now() + QUIET; give(hit); }, Date.now() < dead ? 0 : LIMIT);
     });
-    net.then(function (res) { clearTimeout(timer); if (!over) { over = true; answer(res); } }, function (err) {
+    net.then(function (res) {
+      var take = function (hit) { clearTimeout(timer); if (hit) give(hit); else if (!over) { over = true; answer(res); } };
+      if (trouble(res)) looked.then(take); else take();
+    }, function (err) {
       looked.then(function (hit) { clearTimeout(timer); if (hit) give(hit); else fail(err); });
     });
   }));

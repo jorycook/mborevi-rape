@@ -2,25 +2,30 @@
    the test's own:
    - with a connection every file comes from the network, whatever is kept (and also when the phone's Cache Storage
      answers nothing), and its copy is kept: one per file, whatever its ?v=, the start page's under both of its
-     addresses; a file that has not changed is not written again;
-   - with none, or a request dropped, the copy answers, marked; a file with no copy fails as without the worker;
+     addresses; a file that has not changed is not written again, but a second copy that a browser closed halfway left
+     goes;
+   - with none, a request dropped, or a site in trouble (503, 429), the copy answers, marked; a file with no copy fails
+     as without the worker, and one the site says it has not got (404) is not answered with a copy;
    - on a line that is up and answers nothing the copy answers after six seconds, the next files at once for a minute,
      and the first answer of the network ends that; a file with no copy goes on waiting, a big one that comes slowly is
      not cut, and an answer that comes late is kept for the next visit;
    - whatever breaks a visit off (a full phone, a browser closed after any step of the writing, an answer that ends in
      the middle), every file keeps a copy, two pages open at once too: the app still opens without a connection. (The
      cache here lets go of the copy at an address before it writes another there, as Chromium's does);
-   - on a phone too full for every file the listening page's files give way first, to a voice too, and take nobody's
-     place; then a grade's voice gives way to the files the app opens with, and to nothing else: not to another voice,
-     not when the line broke, nor where nothing at all can be written, unless the app would not start as it is; and the
-     files are written one at a time, so that none counts on the room another is taking;
+   - on a phone too full for every file the listening page's files give way first, and take nobody's place; then the
+     letters' files, which take only theirs; then the grades' voices, the biggest first, to the files of the app and to
+     the voice of a grade that has none there, while a new version of a voice takes the place of the one before; and to
+     a file the app does not start without, where there is none, a screen too (not the path). None of it when the line
+     broke, nor where nothing at all can be written, unless the app would not start as it is; what went for nothing, or
+     has room after all, comes back; and the files are written one at a time, so that none counts on the room another is
+     taking;
    - the page (index.html, at its top), while the worker in charge is from before this one, sets the copies aside before
      it asks for anything: closed after any step of that, the next visit puts things right, and then, whatever that
      worker loses, every file has a copy; on a full phone none is lost for it, and a spare megabyte is never left there;
    - a new version asks for its turn as it is installed, and again each time the page says so;
    - what is not a file of the site's own is left alone, and the copies kept under an earlier name come along, on a
      phone with room for one file more, a full one (which answers meanwhile from where they are) or in a browser closed
-     halfway too; then the worker's mark is there, and not before (while it is not, the page sets the copies aside:
+     halfway too; the worker's mark is there from the moment it begins (while it is not, the page sets them aside:
      tools/render/site-checks.js, 66 and 77).
    Fails (exit code 1) on any problem. Usage: node tests/test-sw.js */
 const fs = require('fs');
@@ -152,6 +157,19 @@ const ALL = FILES.map(bare).sort();
     same('with no connection the copy answers at once, marked, whatever the ?v=', [a.text, a.mark, a.at, b.text, b.mark], ['project/tp-course.js one', true, 0, 'start one', true]);
     same('a file with no copy fails as it would', [c.text, c.error], [null, 'Failed to fetch']);
   }
+  /* a site in trouble */
+  {
+    for (const status of [500, 503, 429]) {
+      const W = worker(await visited('one'), () => answer('trouble', { status }));
+      const a = W.ask('project/tp-course.js?v=9'), b = W.ask('?utm=x', { mode: 'navigate' }), c = W.ask('project/new.js');
+      await W.pass(10);
+      same('where the site answers ' + status + ' the copy does, marked', [a.text, a.mark, b.text, b.mark], ['project/tp-course.js one', true, 'start one', true]);
+      same('…and a file with no copy gets that answer', [c.text, c.mark, names(W.P)], ['trouble', false, ALL]);
+    }
+    const W = worker(await visited('one'), () => answer('trouble', { status: 503 })), a = W.ask('runtime/dc.js');
+    await W.pass(20000);
+    same('…once', [a.text, a.at], ['runtime/dc.js one', 0]);
+  }
   /* a line that is up and answers nothing */
   {
     let net = never;
@@ -264,6 +282,18 @@ const ALL = FILES.map(bare).sort();
       if (on) same('which the next day finds, and leaves one', await day(Q, 'five'), [n, n, true]);
     }
   }
+  /* a file under both of its addresses, closed before the older copy had gone: that one goes at the next visit, though
+     the site has nothing new; whichever of them is the older */
+  for (const first of [true, false]) {
+    const P = await visited('one'), l = P.store['mborevi-rape-1'], c = l.find((x) => /tp-sound-g1/.test(x.url)), n = P.count();
+    const other = { url: first ? c.url + '?next' : c.url, text: 'project/tp-sound-g1.js zero', headers: { etag: 'zero' } };
+    if (!first) c.url += '?next';
+    l.push(other);
+    const W = worker(P, (u) => answer('project/tp-sound-g1.js one'));
+    P.writes = 0;
+    W.ask('project/tp-sound-g1.js'); await W.pass(10);
+    same('a second copy of a file, older, goes at the next visit' + (first ? '' : ', under the file\'s own address too'), [P.count(), P.kept()['project/tp-sound-g1.js'], P.writes], [n, 'project/tp-sound-g1.js one', 0]);
+  }
   /* a file under both of its addresses (closed before the older copy had gone), on a phone with no room to spare: the
      new version takes the place of the one, and then the other goes */
   {
@@ -271,8 +301,9 @@ const ALL = FILES.map(bare).sort();
     l.push(Object.assign({}, c, { url: c.url + '&next', text: 'project/tp-course.js two', headers: { etag: 'two' } }));
     P.room = P.used();
     const W = worker(P, () => answer('project/tp-course.js six')), n = P.count();
+    P.writes = 0;
     W.ask('project/tp-course.js?v=1'); await W.pass(10);
-    same('a file under both of its addresses has one copy after the next visit, the new one', [P.count(), P.kept()['project/tp-course.js?v=1']], [n - 1, 'project/tp-course.js six']);
+    same('a file under both of its addresses has one copy after the next visit, the new one, and nothing else gave way to it', [P.count(), P.kept()['project/tp-course.js?v=1'], P.writes], [n - 1, 'project/tp-course.js six', 1]);
   }
   /* a phone with no room for every file: a file with no copy (its answer comes, and finds no room), and a grade's
      voices */
@@ -296,8 +327,60 @@ const ALL = FILES.map(bare).sort();
     P = await full(APP, 0);
     const four = APP.concat('project/new.js', 'project/new2.js');
     same('…and then the next voice, when that was not enough', [await come(P, four), keeps(P)], [four, ['pre', true]]);
+    /* the voice of a grade that has none there (a child who goes up a grade, or plays there now): in the place of the
+       others, the biggest first; or, where even that is not enough, of none */
     P = await full(['project/tp-sound-g1.js'], 10);
-    same('a voice takes the place of none of them', [await come(P, ['project/tp-sound-g1.js']), keeps(P)], [[], ['pre,g2', true]]);
+    same('the voice of a grade that has none takes the place of the biggest of the others', [await come(P, ['project/tp-sound-g1.js']), keeps(P), P.count()], [['project/tp-sound-g1.js'], ['pre,g1', true], FILES.length + 1]);
+    P = await full(['project/tp-sound-g2.js'], 0); let was = JSON.stringify(P.kept());
+    big['project/tp-sound-g2.js'] = 160;
+    same('…or of none, where all of them would not be enough', [await come(P, ['project/tp-sound-g2.js']), JSON.stringify(P.kept())], [[], was]);
+    big['project/tp-sound-g2.js'] = 120;
+    /* a new version of a voice, on a phone with no room for both: in the place of the one before, and no other's */
+    const later = (more) => (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? 'z'.repeat(more) : ''));
+    const spoken = (P) => VOICES.filter((f) => /z$/.test(P.kept()[f] || '')).map((f) => /-(\w+)\.js/.exec(f)[1]).join();
+    for (const next of [false, true]) {
+      P = await full([], 10);
+      if (next) P.store['mborevi-rape-1'].forEach((x) => { if (VOICES.includes(x.url.slice(SITE.length))) x.url += '?next'; });
+      W = worker(P, later(5)); W.ask('project/tp-sound-g1.js?v=2'); await W.pass(10);
+      P.store['mborevi-rape-1'].forEach((x) => { x.url = x.url.replace('?v=2', ''); });
+      same('a new version of a voice is written in the place of the one before' + (next ? ', beside its own address too' : ''), [spoken(P), keeps(P), P.count()], ['g1', ['pre,g1,g2', true], FILES.length + 2]);
+    }
+    P = await full([], 10); was = JSON.stringify(P.kept());
+    W = worker(P, later(11)); W.ask('project/tp-sound-g1.js'); await W.pass(10);
+    same('…or, where that place is too small for it, not at all: the one before comes back', JSON.stringify(P.kept()), was);
+    /* …the browser closed after any step of that: nothing but that voice may be missing, and the next visit brings
+       it */
+    let steps = 0, without = 0;
+    for (let on = true; on && steps < 60; steps++) {
+      P = await full([], 10); P.steps = steps;
+      W = worker(P, later(5)); W.ask('project/tp-sound-g1.js'); await W.pass(10);
+      on = P.killed; P.killed = false; P.steps = Infinity;
+      if (!names(P).includes('project/tp-sound-g1.js')) without++;
+      same('a new version of a voice, closed after ' + steps + ' steps: every other file has its copy', FILES.concat(VOICES).filter((f) => !names(P).includes(bare(f)) && !/g1/.test(f)), []);
+      await come(P, ['project/tp-sound-g1.js'], later(5)); W = worker(P, later(5)); W.ask('project/tp-sound-g1.js'); await W.pass(10);
+      same('…and the next visit has it', [spoken(P), keeps(P), P.count()], ['g1', ['pre,g1,g2', true], FILES.length + 2]);
+    }
+    if (steps < 5 || !without) bad('only ' + steps + ' steps of a voice\'s new version were tried, ' + without + ' of them without it');
+    kills += steps;
+    /* the letters' files: before any voice, and in nobody's place but the listening page's */
+    big['runtime/fonts/a.woff2'] = 40; big['runtime/fonts/b.woff2'] = 15;
+    const LETTERS = ['runtime/fonts/a.woff2', 'runtime/fonts/b.woff2'], drawn = (P) => LETTERS.filter((f) => names(P).includes(f)).map((f) => f.slice(14, 15)).join();
+    const lettered = async (lost, room) => { const P = await full(lost, Infinity); await come(P, LETTERS); P.room = P.used() + room; return P; };
+    P = await lettered([APP[0]], 10);
+    P.writes = 0;
+    same('the letters\' files give way before any voice, and no more of them than it takes', [await come(P, [APP[0]]), keeps(P), drawn(P), P.writes], [[APP[0]], ['pre,g1,g2', true], 'b', 1]);
+    P = await lettered([APP[0]], 0);
+    same('…all of them, when that is what it takes', [await come(P, [APP[0]]), keeps(P), drawn(P)], [[APP[0]], ['pre,g1,g2', true], '']);
+    big['project/tp-pics.js'] = 100;
+    P = await lettered([], 0);
+    same('…then a voice, and those that have room after all come back', [await come(P, ['project/tp-pics.js']), keeps(P), drawn(P)], [['project/tp-pics.js'], ['pre,g1', true], 'a,b']);
+    P = await full([], 5); was = JSON.stringify(P.kept());
+    same('they take no voice\'s place', [await come(P, LETTERS), JSON.stringify(P.kept())], [[], was]);
+    P = await lettered(['project/tp-sound-g1.js'], 40);
+    same('…and give way to a voice', [await come(P, ['project/tp-sound-g1.js']), keeps(P), drawn(P)], [['project/tp-sound-g1.js'], ['pre,g1,g2', true], '']);
+    P = await lettered([], 10);
+    W = worker(P, later(60)); W.ask('project/tp-sound-g1.js'); await W.pass(10);
+    same('…to a new version of one too, where the place of the one before is too small', [spoken(P), keeps(P), drawn(P)], ['g1', ['pre,g1,g2', true], '']);
     /* the listening page, which a grown-up may open with the child's phone: its files take nobody's place, and give way
        to a voice and to the app's files (its clips, the biggest there is, before any voice) */
     big['voces/clips.json'] = 200; big['voces/voces.html'] = 40;
@@ -316,10 +399,15 @@ const ALL = FILES.map(bare).sort();
     P = await full([], 10);
     const OWN = FILES.filter((f) => !VOICES.includes(f)), newer = (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'y'));
     const old = () => Object.entries(P.kept()).filter(([u, t]) => !VOICES.includes(u) && !t.endsWith('y')).map(([u]) => u);
-    let W = worker(P, newer); OWN.forEach((f) => W.ask(f)); await W.pass(10);
+    W = worker(P, newer); OWN.forEach((f) => W.ask(f)); await W.pass(10);
     same('the app\'s files are all of one version', [old(), P.count(), keeps(P)], [[], OWN.length + 2, ['pre,g1', true]]);
     W = worker(P, newer); OWN.concat(VOICES).forEach((f) => W.ask(f)); await W.pass(10);
     same('…and the voice comes back with room', [old(), P.count(), keeps(P)], [[], OWN.length + 3, ['pre,g1,g2', true]]);
+    P = await full([], 10);
+    P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => !VOICES.includes(bare(x.url).slice(SITE.length)));
+    P.room = P.used() + 10; was = JSON.stringify(P.kept());
+    W = worker(P, newer); OWN.forEach((f) => W.ask(f)); await W.pass(10);
+    same('…and with nothing left that gives way to it, a new version there is no room for leaves every copy where it was', JSON.stringify(P.kept()), was);
     P = await full(APP, 10);
     same('a line that is down is no lack of room', [await come(P, APP, down), keeps(P)], [[], ['pre,g1,g2', true]]);
     P = await full(APP, 10);
@@ -329,14 +417,14 @@ const ALL = FILES.map(bare).sort();
     /* a phone where nothing at all is written: almost out of space, where letting go helps nothing, or filled to its
        brim by several writes at once, where it does (the one cannot be told from the other) */
     P = await full([], 10); P.frozen = true;
-    let was = JSON.stringify(P.kept());
+    was = JSON.stringify(P.kept());
     W = worker(P, newer); FILES.concat(VOICES, 'project/New.dc.html').forEach((f) => W.ask(f)); await W.pass(10);
     same('a phone where nothing is written keeps every copy it had when the site has something new, its voices too', JSON.stringify(P.kept()), was);
     for (const lost of [['project/Map.dc.html'], ['runtime/fonts/a.woff2']]) {
       P = await full(lost, -5); was = JSON.stringify(P.kept());
       same('…and for want of ' + lost + ' too', [await come(P, lost), JSON.stringify(P.kept())], [[], was]);
     }
-    for (const lost of [['project/tp-course.js'], ['runtime/dc.js'], ['', 'index.html'], ['runtime/vendor/react.production.min.js'], ['project/App.dc.html'], ['project/Map.dc.html', 'project/tp-sky.js']]) {
+    for (const lost of [['project/tp-course.js'], ['runtime/dc.js'], ['', 'index.html'], ['runtime/vendor/react.production.min.js'], ['project/App.dc.html'], ['project/Main.dc.html'], ['project/Map.dc.html', 'project/tp-sky.js']]) {
       P = await full(lost, -5);
       same('but a file the app does not start without takes a voice\'s place: ' + lost, [(await come(P, lost), await come(P, lost)), keeps(P)], [lost, ['pre,g1', true]]);
     }
@@ -344,6 +432,22 @@ const ALL = FILES.map(bare).sort();
     same('(not the start page kept under its other address)', [await come(P, ['index.html']), JSON.stringify(P.kept())], [[], was]);
     P = await full(['runtime/dc.js'], -5); P.store['mborevi-rape-0'] = [{ url: SITE + 'runtime/dc.js', text: 'older', headers: {} }];
     same('(nor one kept under an earlier name)', [await come(P, ['runtime/dc.js']), keeps(P), Object.keys(P.store)], [['runtime/dc.js'], ['pre,g1,g2', true], ['mborevi-rape-1', 'mborevi-rape-0']]);
+    /* …and, with no voice left, a screen's, the biggest first; not that of the path, nor the worker's mark */
+    big['project/Say.dc.html'] = 70; big['project/Main.dc.html'] = 80; big['project/Pick.dc.html'] = 60;
+    const SCREENS = ['project/Main.dc.html', 'project/Pick.dc.html', 'project/Map.dc.html', 'project/Say.dc.html'], shown = (P) => SCREENS.filter((f) => names(P).includes(f)).map((f) => /(\w+)\.dc/.exec(f)[1]).join();
+    const screens = async (lost, room) => { const P = await full(lost.concat(VOICES), Infinity); await come(P, SCREENS); P.room = P.used() + room; return P; };
+    for (const room of [10, -5]) {
+      P = await screens([], room);
+      same('a file the app does not start without takes a screen\'s place where no voice is left' + (room < 0 ? ', on a phone filled to its brim too' : ''), [await come(P, ['project/tp-pics.js']), shown(P), P.marked(), names(P).length], [['project/tp-pics.js'], 'Main,Map', true, 7]);
+    }
+    big['project/tp-sound-pre.js'] = 65; big['project/tp-pics.js'] = 110;
+    P = await full(VOICES, Infinity); await come(P, SCREENS.concat('runtime/fonts/a.woff2', 'project/tp-sound-pre.js')); P.room = P.used();
+    same('…and what comes back first is what is worth the most: a voice before the letters\' files', [await come(P, ['project/tp-pics.js']), shown(P), keeps(P), drawn(P)], [['project/tp-pics.js'], 'Main,Pick,Map', ['pre', true], '']);
+    big['project/tp-sound-pre.js'] = 60; big['project/tp-pics.js'] = 100;
+    P = await screens([], 10); was = JSON.stringify(P.kept());
+    same('…a screen, or a voice, does not', [await come(P, ['project/Order.dc.html', 'project/tp-sound-g1.js']), JSON.stringify(P.kept())], [[], was]);
+    W = worker(P, newer); OWN.forEach((f) => W.ask(f)); await W.pass(10);
+    same('…nor does a new version of such a file', JSON.stringify(P.kept()), was);
     P = await full(APP, 10); P.frozen = true;
     same('on a phone almost out of space that costs its voices, no use to an app that does not start', [await come(P, APP), keeps(P), names(P).length], [[], ['', true], FILES.length - 3]);
     P.frozen = false; P.room = Infinity;
@@ -572,13 +676,13 @@ const ALL = FILES.map(bare).sort();
     await W.fire('message', { data: { keep: ['runtime/dc.js'] } });
     await W.pass(10);
     same('and comes along at the next visit', now(Q), WHOLE);
-    /* a voice the page hands over (no other gives way to it) that there is no room for until what is there twice has
-       gone */
+    /* a letters' file the page hands over (nothing here gives way to it) that there is no room for until what is there
+       twice has gone */
     const N = await visited('one'); N.store['mborevi-rape-0'] = N.store['mborevi-rape-1'].slice(); N.room = N.used();
-    const V = worker(N, () => answer('voice'));
-    await V.fire('message', { data: { keep: ['project/tp-sound-g2.js'] } });
+    const V = worker(N, () => answer('letters'));
+    await V.fire('message', { data: { keep: ['runtime/fonts/a.woff2'] } });
     await V.pass(10);
-    same('the files handed over are kept with the room that makes', [N.kept()['project/tp-sound-g2.js'], N.kept()['project/tp-sound-g1.js'], Object.keys(N.store)], ['voice', 'project/tp-sound-g1.js one', ['mborevi-rape-1']]);
+    same('the files handed over are kept with the room that makes', [N.kept()['runtime/fonts/a.woff2'], N.kept()['project/tp-sound-g1.js'], Object.keys(N.store)], ['letters', 'project/tp-sound-g1.js one', ['mborevi-rape-1']]);
   }
   let moves = 0;
   for (let steps = 0; steps < 40; steps++) {
