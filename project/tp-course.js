@@ -2698,6 +2698,13 @@
     PHONES.forEach(function (f) { b[f] = u.mine[f]; });
     return b;
   }
+  /* …and once a record of theirs is written, all of it is in: nothing is left to write (nor of what broke: put in again
+     by each later write, the grade and the words of then would take the place of what they have played since) */
+  function allIn(r) {
+    delete unkept[r.wipes || 0];
+    delete unkept[r.was];
+    if (broke && [r.wipes || 0, r.was].indexOf(broke.wipes) >= 0) broke.more = null;
+  }
   function rest() {
     if (!Object.keys(unkept).length) return;
     (players() || []).forEach(function (p) {
@@ -2705,8 +2712,7 @@
       if (!u) return;
       var now = baseOf(readOf(text));
       try { window.localStorage.setItem(keyOf(p.n), textOf(added(older(r, now), u.mine, theirs(u, now)))); } catch (e) { writes = false; return; }
-      delete unkept[r.wipes || 0];
-      delete unkept[r.was];
+      allIn(r);
     });
   }
   /* Several entries of the phone's storage changed as one (a text of null: the entry goes), in the order given: all of
@@ -2787,8 +2793,7 @@
         }
         writes = true;
       } else if (writes === false) writes = null; // (another copy has kept the same: nothing was written now)
-      delete unkept[wipes];
-      delete unkept[r.was];
+      allIn(r);
       kept = text;
       base = baseOf(mine);
       share(mine, b, said);

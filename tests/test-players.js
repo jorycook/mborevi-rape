@@ -1347,6 +1347,18 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   const r = ph.rec(it === 'come to the first place' ? 1 : n), played = nights(ph, it === 'come to the first place' ? 1 : n);
   check('the night that was not kept as the path broke is in the end, ' + it, over ? played === '' && !r.missed : played === 'pre 3' && JSON.stringify(r.missed) === '{"pre":["x"]}', played + ' ' + JSON.stringify(r.missed));
 });
+/* …once: the grade it was played in does not come back over the one picked since, at each later write */
+{
+  const ph = phoneOf(), pg = open(ph);
+  start(pg, 'g1', 'L2'); pg.night();
+  ph.shut = true;
+  pg.act.grade('g2'); pg.act.go('Main'); pg.night();
+  pg.crash(true);
+  start(pg, 'g1', 'L2');
+  ph.shut = false;
+  const on = [1, 2, 3].map(() => { pg.night(); return ph.rec(1).grade; }).join();
+  check('…and once: the grade picked since stays', on === 'g1,g1,g1' && nights(ph, 1) === 'g1 3,g2 1' && where(pg.again()) === 'Main 1 g1', on + ' ' + nights(ph, 1) + ' ' + where(pg.again()));
+}
 /* …and a record that a newer version wrote is no more touched by it than by anything else: the only child's, or that of
    one of several */
 [[['jagua', 'g1', 3]], [['jagua', 'g1', 3], ['guyra', 'g2', 3]]].forEach((list) => {
