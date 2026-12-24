@@ -22,11 +22,14 @@
    - Another animal for a child: their path the same, here and in every copy.
    - «Empezar de cero» for the child who plays alone; what the error screen sets aside («Abrir sin lo jugado») comes
      back to its own child, once there is room for it. Where it cannot be set aside, the page goes on without it, and it
-     stays where it is. The board that asks who plays may be what breaks: the page goes on with a child.
+     stays where it is, with what had not been kept of it. The page closed in the middle of either: nothing that was
+     played is lost, nor comes back to a child who started over. The board that asks who plays may be what breaks: the
+     page goes on with a child.
    - A full phone: what cannot be written stays with its child while the page is open, and is written once there is
-     room.
+     room, whoever plays then; what another copy has changed since stays.
    - Storage that cannot be read for a moment, a list or a record that is damaged or missing, all of it erased while the
-     app is open: nobody is left out, and what this copy holds of its child is kept again.
+     app is open: nobody is left out, a child whose line of the list is whole keeps their animal, and what this copy
+     holds of its child is kept again.
    - A list, or a child's record, or what is set aside of one, that a newer version wrote is left as it is, and what
      cannot be done with it is not offered; a version from before the players reads and writes the first child's record,
      and leaves the others and the list alone; beside an App that has no board to choose on, the first child plays; on
@@ -868,6 +871,47 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   });
   check('a child taken away with the page closed half way: the others are whole, and nobody is without a record', !wrong.length && cut >= 6, cut + ': ' + wrong.join('; '));
 }
+/* «Abrir sin lo jugado» with the page closed in the middle of it, wherever that is, with room for both or in the room
+   the record leaves: nothing that was played is lost */
+{
+  const wrong = [];
+  [Infinity, 0].forEach((room) => {
+    for (let k = 0, whole = false; k < 9 && !whole; k++) {
+      const ph = family([['jagua', 'pre', 2]]), a = open(ph);
+      if (!room) ph.room = ph.size();
+      ph.left = k;
+      try { a.crash(true); } catch (e) {}
+      whole = ph.left > 0;
+      ph.left = ph.room = Infinity;
+      a.close();
+      ph.build = 'two';
+      open(ph).close();
+      if (room ? nights(ph, 1) !== 'pre 2' : whole && nights(ph, 1) !== 'pre 2') wrong.push('room ' + room + ', closed after ' + k + ': ' + nights(ph, 1));
+    }
+  });
+  check('«Abrir sin lo jugado» with the page closed half way: a new version has all that was played', !wrong.length, wrong.join('; '));
+}
+/* «Empezar de cero» with something set aside from before: where the new record cannot be written, neither is touched;
+   and with the page closed in the middle of it, wherever that is, nothing erased comes back with the next version to
+   a child who has started over */
+{
+  const before = () => { const ph = family([['jagua', 'pre', 2]]), a = open(ph); a.crash(true); start(a, 'pre'); a.act.go('Grownups'); return [ph, a]; }, wrong = [];
+  const [ph, a] = before(), was = ph.text();
+  ph.refuse = () => ph.last === KEY;
+  check('«Empezar de cero» that cannot be written takes nothing away, not what was set aside either', a.act.startOver() === false && ph.text() === was && ph.keys() === ',-aside', ph.keys());
+  for (let k = 0, whole = false; k < 9 && !whole; k++) {
+    const [phone, page] = before(), wipes = phone.rec(1).wipes;
+    phone.left = k;
+    whole = page.act.startOver() === true;
+    phone.left = Infinity;
+    page.close();
+    phone.build = 'two';
+    const over = phone.rec(1).wipes !== wipes;
+    open(phone).close();
+    if (over && nights(phone, 1)) wrong.push('closed after ' + k + ': ' + nights(phone, 1));
+  }
+  check('…and closed half way, it leaves nothing that comes back to a child who has started over', !wrong.length, wrong.join('; '));
+}
 /* …and a copy that is open on the next one meanwhile goes on with them, in whichever place their record is */
 {
   const wrong = [];
@@ -1277,6 +1321,32 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
     check('…and the next visit has it all', back.view().stars >= 9 && nights(ph, n).indexOf(had) === 0 && (what === 'nothing can be written' || ph.kept[at(n) + '-aside'].indexOf('album') > 0), where(back) + ' ' + back.view().stars + ' ' + ph.keys());
   });
 });
+/* …and the night that was not kept as the path broke is, with the next thing of theirs that can be: played by them, or
+   by another child, also after one more that was not. Started over meanwhile, here or in another copy, nothing of it
+   comes back */
+['alone', 'the first', 'the second', 'as another child plays', 'come to the first place', 'started over here', 'started over there', 'nothing kept before'].forEach((it) => {
+  const one = it === 'alone' || it === 'nothing kept before', n = it === 'the first' || one ? 1 : 2, pic = ['', 'jagua', 'guyra'][n], over = /^started/.test(it);
+  const ph = one ? phoneOf() : family([['jagua', 'pre', 1], ['guyra', 'pre', 1], ["ka'i", 'pre', 1]]);
+  let pg = open(ph);
+  if (it === 'nothing kept before') ph.shut = true;
+  if (one) { start(pg, 'pre'); pg.night(); } else pg.act.play(pic);
+  ph.shut = true;
+  const ids = pg.C.sessions('pre').map((s) => s.id), play = (i) => { if (pg.st().screen === 'Players') pg.act.play(pic); if (!pg.st().grade) start(pg, 'pre'); pg.night(ids[i]); };
+  pg.night(ids[1]);
+  pg.act.save({ missed: { pre: ['x'] } });
+  pg.crash(true);
+  check('(' + it + ': the path that broke is not gone on with)', !Object.keys(pg.st().done || {}).length, where(pg));
+  play(2);
+  if (it === 'as another child plays') { pg.act.go('Players'); pg.act.play('jagua'); }
+  ph.shut = false;
+  const there = (fn) => { const b = open(ph); b.act.play(it === 'started over there' ? pic : 'ka\'i'); b.act.go('Grownups'); fn(b.act); b.close(); };
+  if (it === 'started over here') { pg.act.go('Grownups'); pg.act.startOver(); }
+  if (it === 'started over there') there((act) => act.startOver());
+  if (it === 'come to the first place') there((act) => act.remove('jagua'));
+  pg.act.save({ voice: false }); // (one thing that is written, and no more)
+  const r = ph.rec(it === 'come to the first place' ? 1 : n), played = nights(ph, it === 'come to the first place' ? 1 : n);
+  check('the night that was not kept as the path broke is in the end, ' + it, over ? played === '' && !r.missed : played === 'pre 3' && JSON.stringify(r.missed) === '{"pre":["x"]}', played + ' ' + JSON.stringify(r.missed));
+});
 /* …and a record that a newer version wrote is no more touched by it than by anything else: the only child's, or that of
    one of several */
 [[['jagua', 'g1', 3]], [['jagua', 'g1', 3], ['guyra', 'g2', 3]]].forEach((list) => {
@@ -1467,6 +1537,22 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   wipe(ph);
   a.night(); b.night();
   check('…and what was started over stays so', nights(ph, 1) === 'g2 1', nights(ph, 1));
+  /* …with another child than the first playing: they are the only one there is now, on the path they are on; a copy
+     open on another one, whose path is gone, takes theirs up, and mixes nothing into it (the first one had started
+     over last, so that their count was the higher one) */
+  [false, true].forEach((told) => ['guyra', 'jagua'].forEach((pic) => {
+    const p = three(), c = open(p);
+    c.act.play('jagua'); c.act.go('Grownups'); c.act.startOver(); c.act.startGrade('g1'); c.act.go('Main'); c.night();
+    const d = open(p), other = pic === 'guyra' ? d : c, x = pic === 'guyra' ? c : d, had = pic === 'guyra' ? 'pre 2' : 'g1 1';
+    d.act.play('guyra');
+    wipe(p);
+    if (told) { other.on.storage({ key: null }); other.settle(); }
+    other.night();
+    const kept = nights(p, 1);
+    check('…also of ' + pic + ', one of three' + (told ? ', told of it' : ''), kept === had.slice(0, -1) + (+had.slice(-1) + 1) && where(other).indexOf('Main 1 ') === 0 && p.keys() === '' && !other.board('Main').who.on, kept + ' ' + where(other) + ' ' + p.keys());
+    x.night();
+    check('…and the one who was open in another copy is not mixed into their path', nights(p, 1) === kept && where(x) === where(other), nights(p, 1) + ' ' + where(x));
+  }));
   /* …with the voice and the language of home this copy has, for a child added before anything is played */
   ph = family([['jagua', 'g1', 1]]);
   a = open(ph);
@@ -1560,6 +1646,44 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   a.close();
   check('what a full phone did not keep of a child is kept once there is room, though another one plays', Object.keys(ph.rec(1).checks.g1 || {}).length === 1 && Object.keys(ph.rec(2).done.pre).length === 3, ph.text());
   check('…with the voice as it was put on since, for every child', [1, 2, 3].every((n) => ph.rec(n).voice !== false), [1, 2, 3].map((n) => ph.rec(n).voice));
+}
+/* …but what another copy has changed since is the later one, and stays: the grade in play, the words to go over. Where
+   it was changed there before (this copy was not told), what was not kept is the later one */
+['as another child plays', 'as they are chosen again', 'as they play on', 'as it is set aside'].forEach((way) => [true, false].forEach((since) => {
+  const ph = three(), a = open(ph), b = open(ph), s = a.C.sessions('g1')[0].data.words.map((w) => w.gn);
+  a.act.play('guyra'); b.act.play('guyra');
+  const change = (p, g, word) => { p.act.grade(g); p.act.save({ missed: { g1: [p.C.fold(word)] } }); };
+  if (!since) change(b, 'g2', s[1]);
+  ph.shut = true;
+  a.night(); change(a, 'g3', s[0]);
+  if (/another|again/.test(way)) a.act.go('Players');
+  ph.shut = false;
+  if (since) change(b, 'g2', s[1]);
+  const it = () => { const r = JSON.parse(ph.kept[at(2) + '-aside'] || ph.kept[at(2)]); return r.grade + ' ' + JSON.stringify(r.missed) + ' ' + Object.keys(r.done.pre).length; };
+  const kept = it(), word = (n) => ' {"g1":["' + a.C.fold(s[n]) + '"]} ';
+  if (/another/.test(way)) { a.act.play("ka'i"); a.night(); } else if (/aside/.test(way)) a.crash(true); else { if (/again/.test(way)) a.act.play('guyra'); a.act.save({ voice: false }); }
+  check('what a full phone did not keep, and another copy has changed ' + (since ? 'since: that one stays, ' : 'before: this one does, ') + way, kept === 'g2' + word(1) + '2' && it() === (since ? 'g2' + word(1) : 'g3' + word(0)) + '3', kept + ' | ' + it());
+}));
+/* …unless it is changed here again after that */
+{
+  const ph = three(), a = open(ph), b = open(ph);
+  a.act.play('guyra'); b.act.play('guyra');
+  ph.shut = true; a.act.grade('g3'); ph.shut = false;
+  b.act.grade('g2');
+  a.act.grade('g1');
+  check('a grade that was not kept, another one in another copy, and a third here: the last one is kept', ph.rec(2).grade === 'g1', ph.rec(2).grade);
+}
+/* …and a copy that is told of what another one has kept still has what it could not write itself: the words missed */
+{
+  const ph = three(), a = open(ph), b = open(ph);
+  a.act.play('guyra'); b.act.play('guyra');
+  ph.shut = true;
+  a.act.save({ missed: { g1: ['x'] } });
+  ph.shut = false;
+  b.night(); ph.tell();
+  check('a copy told of a night played in another one has the words that it could not write still', JSON.stringify(a.st().missed) === '{"g1":["x"]}' && Object.keys(a.st().done).length === 3, JSON.stringify(a.st().missed) + ' ' + Object.keys(a.st().done).join());
+  a.act.save({ voice: false });
+  check('…and writes them once it can', JSON.stringify(ph.rec(2).missed) === '{"g1":["x"]}' && nights(ph, 2) === 'pre 3', JSON.stringify(ph.rec(2).missed));
 }
 /* …where the room is enough for the one who plays alone, it is still said that something is not kept; a record of a
    newer version is not written over; and nothing is written of a child who was started over in another copy since */
@@ -1950,6 +2074,16 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
     pg.act.play(want.split(',')[1]); pg.act.go('Grownups');
     check('(…and the first)', pg.act.remove(want.split(',')[0]) === true && ph.keys() === '' && nights(ph, 1) === had[1], what + ': ' + ph.keys() + ' ' + nights(ph, 1));
   });
+  /* …cut short, whoever has their line whole keeps their own animal: nobody finds another's path under theirs */
+  {
+    const ph = three(), had = [1, 2, 3].map((n) => nights(ph, n)), text = L([{ n: 1, pic: 'mbarakaja' }, { n: 2, pic: 'jagua' }, ape]), got = [];
+    for (let cut = text.length - 1; cut > 0; cut--) {
+      ph.kept[LIST] = text.slice(0, cut);
+      const list = open(ph).view().players.list.map((k) => k.pic), whole = cut > text.indexOf('}', text.indexOf('jagua')) ? 2 : cut > text.indexOf('}') ? 1 : 0;
+      if (list.length !== 3 || (whole && list[0] !== 'mbarakaja') || (whole > 1 && list[1] !== 'jagua') || new Set(list).size !== 3) got.push(cut + ': ' + list.join());
+    }
+    check('a list cut short: each child whose line is whole has their own animal', !got.length && had.join() === [1, 2, 3].map((n) => nights(ph, n)).join(), got.slice(0, 4).join(' | '));
+  }
   /* …and one that names a single child, with nothing kept of any other, is as no list at all */
   const single = phoneOf(), solo = open(single);
   start(solo, 'g1', 'L2'); solo.night();

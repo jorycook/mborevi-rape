@@ -423,10 +423,12 @@ What the site adds to the boards:
     children; one left open on a child who was taken away, or started over, in the other writes nothing of them back,
     wipes nothing of whoever has that place since, and asks who plays; one left open on the child who came to the first
     place goes on with them there. What a full phone does not keep stays with its child while the page is open, and is
-    kept as soon as there is room, whoever plays by then. What a newer version wrote is left alone, neither taken away
-    nor started over: beside its list the first child plays, and beside a child's record that child's games are not
-    kept. A list that is damaged leaves nobody out: a child whose record is there, and whom no line of it names, gets an
-    animal that nobody has. A phone with no room for another child says so, and stays as it was.
+    kept as soon as there is room, whoever plays by then (what another copy has changed since, the grade in play or the
+    words to go over, stays as it is there). What a newer version wrote is left alone, neither taken away nor started
+    over: beside its list the first child plays, and beside a child's record that child's games are not kept. A list
+    that is damaged leaves nobody out: a child whose line is still whole keeps their animal, and one whose record is
+    there, and whom no line names, gets one that nobody has. A phone with no room for another child says so, and stays
+    as it was.
   - A child of Preescolar is kept with no language of home, and opens on the path all the same. (An engine from before,
     which asked for it from the start, opens such a record on its first screen; going through the start again there
     loses nothing that was played.)
@@ -1235,11 +1237,14 @@ asked again), and that a child who starts there has the phone's language of home
 ones; the first child taken away, and down to one again, who goes on in every copy, with the night they were on, under
 another animal too; a child taken away whole, or not at all, whichever of its writes is refused, and nobody else harmed
 where the page is closed in the middle; what the error screen set aside coming back to its own child, or staying where
-it is, and the page going on without it, where it cannot be set aside; a phone that fills up (what it did not keep goes
-with that child; the language of home and the voice hold for whoever plays next as they were chosen last, in whichever
-copy, and what was changed back is owed to nobody), or that comes to write nothing, where nothing is taken away; storage
-that cannot be read for a moment, or that loses what it had while a child plays, whose games are written again; a list
-that is damaged, which leaves nobody out. A list or a record that a newer version wrote is left as it is, neither taken
+it is, and the page going on without it, where it cannot be set aside (what of it was not kept yet goes in with the next
+thing that is), and that the page closed in the middle of that, or of «Empezar de cero», loses nothing that was played
+and brings nothing back to a child who started over; a phone that fills up (what it did not keep goes with that child;
+the language of home and the voice hold for whoever plays next as they were chosen last, in whichever copy, as do the
+grade and the words to go over, and what was changed back is owed to nobody), or that comes to write nothing, where
+nothing is taken away; storage that cannot be read for a moment, or that loses what it had while a child plays, whose
+games are written again, whichever child of them it is; a list that is damaged, which leaves nobody out, nor gives one
+the animal of another whose line is whole. A list or a record that a newer version wrote is left as it is, neither taken
 away nor started over (that nothing is kept is said of that child alone), and a child added takes no number under which
 anything is kept; the version before (`25adc67`, read from git; skipped without the history) reads and writes the first
 child's record and leaves the others alone; beside an App with no board to choose on, and on the canvas, there is one

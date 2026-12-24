@@ -2388,14 +2388,15 @@
   }
   /* ---------- the phone's children ---------- */
   /* their list as it is kept: null (one child), 'newer' (a newer version of the app wrote it), else [{ n, pic }]. In
-     one that is damaged, whoever has a record is still somebody: a child whom no good line names gets an animal that
-     nobody has (mended). */
+     one that is damaged, whoever has a record is still somebody: a child whom no good line names (one still whole in a
+     list cut short is) gets an animal that nobody has (mended). */
   function listOf(text) {
     var o = null, out = [];
     if (text == null) return null;
     try { o = JSON.parse(text); } catch (e) {}
     if (plain(o) && typeof o.v === 'number' && o.v > LIST) return 'newer';
     var lines = plain(o) && Array.isArray(o.list) ? o.list : [];
+    if (!o) text.replace(/\{"n":(\d+),"pic":"([^"\\]+)"\}/g, function (all, n, pic) { lines.push({ n: +n, pic: pic }); });
     lines.forEach(function (p) {
       if (!plain(p) || !(p.n >= 1 && p.n <= 99) || Math.floor(p.n) !== p.n || typeof p.pic !== 'string' || !p.pic || p.pic.length > 40) return;
       if (!out.some(function (x) { return x.n === p.n || x.pic === p.pic; })) out.push({ n: p.n, pic: p.pic });
@@ -2446,13 +2447,19 @@
   /* Is the child this copy plays gone from where it was loaded (taken away in another copy)? The list says so, by
      number and picture; beside one that a newer version wrote, the record does: every child but the first has one from
      the day it is added. (A child of the list with no record, which only damage leaves, is still there, and what this
-     copy holds of them is written again.) The first child learns its picture here, when another copy has added a
-     second one, and any child another one than it had. */
+     copy holds of them is written again; and when all of it was erased, whoever plays here is the only one there is,
+     and goes on as such.) The first child learns its picture here, when another copy has added a second one, and any
+     child another one than it had. */
   function strayed() {
     var list = listNow();
     if (unread) return true;
     follow(list);
     if (list === 'newer') return who > 1 && get(keyOf(who)) == null;
+    if (!list && who > 1 && get(siteKey()) == null) {
+      moved = who;
+      who = 1;
+      wipes = newCount();
+    }
     if (!list) { face = ''; return who > 1; }
     var p = list.filter(function (x) { return x.n === who; })[0];
     if (p && p.pic !== face && (!face || countOf(who) === wipes)) face = p.pic;
@@ -2483,24 +2490,31 @@
   var ONE = ['grade', 'home', 'track', 'voice', 'held', 'sent'], PHONES = ['track', 'voice'];
   function baseOf(o) {
     var b = {};
-    ONE.forEach(function (f) { b[f] = o[f]; });
-    WORDS.forEach(function (f) { b[f] = JSON.stringify(o[f]); });
+    ONE.forEach(function (f) { b[f] = (o || FRESH)[f]; });
+    WORDS.forEach(function (f) { b[f] = JSON.stringify((o || FRESH)[f] || {}); });
     return b;
   }
   /* What this copy could not write of a child (a full phone), as long as the page is open, by the count of wipes they
      had, which is theirs alone: laid over what is kept of them, as C.store would have written it, when they play again
      after another child, or are shown (once they are taken away, or started over, nobody has that count; the one who
-     has come to the first place had it: was). */
+     has come to the first place had it: was). mine: what this copy had of them; base: what it had last written, or
+     read; seen: what was kept of them as it could not be written. What there is one of, or is whole, and another copy
+     has changed since, is the later one, and stays (baseFor: the base for it, beside what is kept now). */
   var unkept = {};
   function unkeptOf(o) { return (o && (unkept[o.wipes || 0] || (o.was && unkept[o.was]))) || null; }
-  function laid(o) {
+  function baseFor(u, now) {
+    var b = Object.assign({}, u.base), mine = baseOf(u.mine);
+    Object.keys(now).forEach(function (f) { if (now[f] !== u.seen[f]) b[f] = mine[f]; });
+    return b;
+  }
+  function laid(o, now) {
     var u = unkeptOf(o);
     if (!u) return o;
-    var both = union(u.mine, o);
+    var both = union(u.mine, o), b = baseFor(u, now);
     o.done = both.done;
     o.checks = both.checks;
-    ONE.forEach(function (f) { if (u.mine[f] !== u.base[f]) o[f] = u.mine[f]; });
-    WORDS.forEach(function (f) { if (JSON.stringify(u.mine[f]) !== (u.base[f] || '{}')) o[f] = u.mine[f]; });
+    ONE.forEach(function (f) { if (u.mine[f] !== b[f]) o[f] = u.mine[f]; });
+    WORDS.forEach(function (f) { if (JSON.stringify(u.mine[f]) !== (b[f] || '{}')) o[f] = u.mine[f]; });
     return o;
   }
   /* Was a child in a grade below their own sent there (act.grade)? For a record from before that was kept, as far as it
@@ -2535,10 +2549,16 @@
     });
     return its;
   }
-  /* What broke this page and could not be set aside (C.forget): the child's number, the record's text and what of
-     theirs was not kept (more). While that text is what is kept of them, this page alone goes on without it, and with
-     what they have played since. */
+  /* What broke this page and could not be set aside (C.forget): the child's number and count of wipes, the record's
+     text and what of theirs was not kept (more). While that text is what is kept of them, this page alone goes on
+     without it, and with what they have played since; what was not kept goes into their record with the next thing of
+     theirs that does. */
   var broke = null;
+  function older(r, now) {
+    var u = broke && broke.more;
+    if (!u || (r ? [r.wipes || 0, r.was].indexOf(broke.wipes) < 0 : broke.text != null)) return r;
+    return added(r, u.mine, theirs(u, now));
+  }
   /* …nothing of a record but what is the phone's (several) */
   function blank(o, several) {
     return Object.assign(o, { started: false, grade: null, home: null, track: several ? o.track : null, done: {}, checks: {}, missed: {}, asked: {}, held: null, sent: null });
@@ -2573,11 +2593,11 @@
     if (!o && !pic) return null;
     var st = C.fresh(), its;
     if (o) {
-      var without = !!broke && broke.n === n && broke.text === text;
+      var without = !!broke && broke.n === n && broke.text === text, now = baseOf(o);
       if (without) blank(o, !!pic);
       wipes = o.wipes;
       base = baseOf(o);
-      if (!without || unkeptOf(o) !== broke.more) laid(o);
+      if (!without || unkeptOf(o) !== broke.more) laid(o, now);
       st.grade = o.grade;
       /* a record kept before the child's own grade was: the grade it was on, when that grade is written */
       st.home = o.home || (o.grade && C.grades().some(function (x) { return x.code === o.grade && x.ready; }) ? o.grade : null);
@@ -2653,14 +2673,19 @@
   }
   /* What a full phone did not keep of the children who do not play now, tried again as soon as something can be
      written: the page may be closed before they play again. The phone's own (the voice, the language of home) stays
-     as it is kept with them. */
+     as it is kept with them (theirs). */
+  function theirs(u, now) {
+    var b = baseFor(u, now);
+    PHONES.forEach(function (f) { b[f] = u.mine[f]; });
+    return b;
+  }
   function rest() {
     if (!Object.keys(unkept).length) return;
     (players() || []).forEach(function (p) {
-      var r = p.n === who ? null : recordOf(get(keyOf(p.n))), u = r && r !== 'newer' ? unkeptOf(r) : null;
+      var text = p.n === who ? null : get(keyOf(p.n)), r = recordOf(text), u = r && r !== 'newer' ? unkeptOf(r) : null;
       if (!u) return;
-      var mine = Object.assign({}, u.mine, { track: u.base.track, voice: u.base.voice });
-      try { window.localStorage.setItem(keyOf(p.n), textOf(added(r, mine, u.base))); } catch (e) { writes = false; return; }
+      var now = baseOf(readOf(text));
+      try { window.localStorage.setItem(keyOf(p.n), textOf(added(older(r, now), u.mine, theirs(u, now)))); } catch (e) { writes = false; return; }
       delete unkept[r.wipes || 0];
       delete unkept[r.was];
     });
@@ -2727,14 +2752,17 @@
         b[f] = mine[f];
         delete owed[f];
       });
-      r = added(r, mine, b);
+      /* (…nor anything else that could not be written, and is as it was then) */
+      var now = baseOf(readOf(was)), u = unkept[wipes], is = baseOf(mine), had = u && baseOf(u.mine);
+      if (u) Object.keys(now).forEach(function (f) { if (now[f] !== u.seen[f] && is[f] === had[f]) b[f] = is[f]; });
+      r = added(older(r, now), mine, b);
       if (wipes > (r.wipes || 0)) r.wipes = wipes;
       var out = textOf(r);
       if (out !== was) {
         /* the phone is full, or keeping is blocked: the game goes on, unkept, and the next change tries again */
         try { window.localStorage.setItem(key, out); } catch (e) {
           writes = false;
-          unkept[wipes] = { mine: mine, base: b };
+          unkept[wipes] = { mine: mine, base: b, seen: now };
           PHONES.forEach(function (f) { if (mine[f] !== b[f]) owed[f] = { to: mine[f], from: said[f] }; });
           return;
         }
@@ -2827,6 +2855,7 @@
       o = read(keyOf(who));
     } catch (e) { return null; }
     if (o && renewed(o.wipes)) return opening();
+    if (o) laid(o, baseOf(o)); // (what this one could not write is still its own)
     had = had || !!list || (typeof state.who === 'number' && state.who !== who);
     if (!o) return had ? { who: who } : null;
     var both = union(state, o);
@@ -2914,16 +2943,14 @@
     });
   }
   /* «Empezar de cero» from the grown-ups' screen: all that the child who plays has played goes, for good (nothing is
-     set aside, unlike below: nothing broke), and the count of wipes starts every other copy over. false: it could not
-     be done. */
+     set aside, unlike below: nothing broke), and the count of wipes starts every other copy over. What was set aside
+     of theirs before goes first: closed in the middle of it, the page leaves nothing that would come back to a child
+     started over. false: it could not be done, and nothing has changed (together). */
   function wipeOut(state) {
     return !!orNull(function () {
-      var ls = window.localStorage, key = keyOf(who);
+      var key = keyOf(who);
       if (!who || bound(who)) return false;
-      /* (in the room the record leaves; when it cannot be written, nothing has changed) */
-      ls.setItem(key, textOf(Object.assign(phones(state), { wipes: newCount() })));
-      ls.removeItem(key + '-aside');
-      return true;
+      return together([[key + '-aside', null], [key, textOf(Object.assign(phones(state), { wipes: newCount() }))]]);
     });
   }
   /* «Abrir sin lo jugado» (the page offers it when a screen keeps breaking on what was kept): the kept progress is set
@@ -2941,10 +2968,10 @@
     if (!siteKey() || !who || orNull(stale)) return;
     var key = keyOf(who), several = !!orNull(players);
     orNull(function () {
-      broke = { n: who, text: get(key), more: null };
+      broke = { n: who, wipes: wipes, text: get(key), more: null };
       var is = recordOf(broke.text), was = get(key + '-aside'), u = broke.more = unkept[wipes] || unkeptOf(is);
       if (is === 'newer' || recordOf(was) === 'newer') return;
-      var all = u ? added(recordOf(broke.text), u.mine, u.base) : is, ways = [], played = false;
+      var all = u ? added(recordOf(broke.text), u.mine, baseFor(u, baseOf(readOf(broke.text)))) : is, ways = [], played = false;
       var mark = { v: KEEP, done: {}, checks: {}, wipes: several ? newCount() : Math.max(wipes, (is && is.wipes) || 0) + 1 };
       if (all && all.voice === false) mark.voice = false;
       if (all && several) mark.track = all.track; // (the phone's, not this child's)
@@ -3008,7 +3035,7 @@
     try { text = get(key); } catch (e) { return had ? had.is : null; }
     if (!had || had.text !== text || (!aside && had.more !== unkeptOf(had.is))) {
       var is = recordOf(text) === 'newer' ? 'newer' : readOf(text);
-      if (!aside && is !== 'newer') laid(is);
+      if (!aside && is !== 'newer') laid(is, baseOf(is));
       had = peeked[key] = { text: text, is: is, more: unkeptOf(is) };
     }
     return had.is;
