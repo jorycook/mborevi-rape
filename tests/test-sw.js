@@ -407,9 +407,12 @@ const ALL = FILES.map(bare).sort();
       P.store['mborevi-rape-1'].forEach((x) => { x.url = x.url.replace('?v=2', ''); });
       same('a new version of a voice is written in the place of the one before' + (next ? ', beside its own address too' : ''), [spoken(P), keeps(P), P.count()], ['g1', ['pre,g1,g2', true], FILES.length + 2]);
     }
-    P = await full([], 10); was = JSON.stringify(P.kept());
-    W = worker(P, later(11)); W.ask('project/tp-sound-g1.js'); await W.pass(10);
-    same('…or, where that place is too small for it, not at all: the one before comes back', JSON.stringify(P.kept()), was);
+    for (const pages of [1, 2]) {
+      P = await full([], 10); was = JSON.stringify(P.kept());
+      W = worker(P, later(11)); for (let i = 0; i < pages; i++) W.ask('project/tp-sound-g1.js');
+      await W.pass(10);
+      same('…or, where that place is too small for it, not at all: the one before comes back' + (pages > 1 ? ', and another child\'s voice is not taken for it either as a second page asks for it' : ''), JSON.stringify(P.kept()), was);
+    }
     /* …the browser closed after any step of that: nothing but that voice may be missing, and the next visit brings
        it */
     let steps = 0, without = 0;
@@ -443,6 +446,11 @@ const ALL = FILES.map(bare).sort();
     P = await lettered([], 10);
     W = worker(P, later(60)); W.ask('project/tp-sound-g1.js'); await W.pass(10);
     same('…to a new version of one too, where the place of the one before is too small', [spoken(P), keeps(P), drawn(P)], ['g1', ['pre,g1,g2', true], '']);
+    /* …a voice that has no room even so: what went for it is back before a letters' file the phone lacks, asked for in
+       the same visit, is written where it was */
+    P = await full(['project/tp-sound-g2.js'], Infinity); await come(P, [LETTERS[1]]); P.room = P.used() + 5; big['project/tp-sound-g2.js'] = 260;
+    same('what went for nothing is back before a letters\' file takes its place', [await come(P, ['project/tp-sound-g2.js', LETTERS[0]]), keeps(P), drawn(P)], [[], ['pre,g1', true], 'b']);
+    big['project/tp-sound-g2.js'] = 120;
     /* the listening page, which a grown-up may open with the child's phone: its files take nobody's place, and give way
        to a voice and to the app's files (its clips, the biggest there is, before any voice) */
     big['voces/clips.json'] = 200; big['voces/voces.html'] = 40;
@@ -474,12 +482,29 @@ const ALL = FILES.map(bare).sort();
     W = worker(P, newer); OWN.concat('project/tp-sound-pre.js').forEach((f) => W.ask(f)); await W.pass(10);
     same('the app\'s files are all of one version, and the voice that gave way to them is back', [old(), P.count(), keeps(P)], [[], OWN.length + 3, ['pre,g1,g2', true]]);
     same('…written once, beside what tries the room', P.writes, OWN.length + 2);
+    P = await full([], 10);
+    W = worker(P, newer); OWN.forEach((f) => W.ask(f)); await Promise.all(W.waits);
+    same('…and the browser is asked to wait until it is', keeps(P), ['pre,g1,g2', true]);
+    /* …and before the letters' files, which a deploy renews too, where the new versions are bigger */
+    P = await lettered(['project/tp-sound-g2.js'], 10);
+    W = worker(P, (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'y'.repeat(10)))); OWN.concat(LETTERS).forEach((f) => W.ask(f)); await W.pass(10);
+    same('a deploy that needs more room than there is costs a letters\' file, not another child\'s voice', [old().filter((f) => !LETTERS.includes(f)), keeps(P), drawn(P)], [[], ['pre,g1', true], 'b']);
+    /* …nor before the listening page's, open beside the app as it renews itself */
+    P = await full([], Infinity); await come(P, [PAGE[0]]); P.room = P.used() + 10;
+    W = worker(P, (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'yyy'))); OWN.concat(PAGE[0]).forEach((f) => W.ask(f)); await W.pass(10);
+    same('…or a file of the listening page', [old(), keeps(P), heard(P)], [[], ['pre,g1,g2', true], 0]);
+    /* …and what gave way to one file, and then to the next, is all of it back */
+    P = await lettered([], Infinity); await come(P, ['project/tp-pics.js']); P.room = P.used() + 10;
+    W = worker(P, newer); ['runtime/dc.js', 'project/tp-pics.js'].forEach((f) => W.ask(f)); await W.pass(10);
+    same('the letters gave way to one file and a voice to the next: both are back', [['runtime/dc.js', 'project/tp-pics.js'].filter((f) => old().includes(f)), keeps(P), drawn(P)], [[], ['pre,g1,g2', true], 'a,b']);
     /* (the voice in play, the biggest one there, went for the first of them; its own new version, a much smaller one, is
        written then: the older one does not come back over it, though there is room) */
-    P = await full([], 20);
     const renewed = (u) => answer(VOICES.includes(bare(u).slice(SITE.length)) ? 'short z' : text(u) + 'y');
-    W = worker(P, renewed); OWN.concat('project/tp-sound-g2.js').forEach((f) => W.ask(f)); await W.pass(10);
-    same('a voice that gave way and has its new version by then stays the new one', [old(), P.count(), keeps(P), spoken(P)], [[], OWN.length + 3, ['pre,g1,g2', true], 'g2']);
+    for (const next of ['', '?next']) {
+      P = await full([], 20); P.store['mborevi-rape-1'].forEach((x) => { if (/sound-g2/.test(x.url)) x.url += next; });
+      W = worker(P, renewed); OWN.concat('project/tp-sound-g2.js').forEach((f) => W.ask(f)); await W.pass(10);
+      same('a voice that gave way and has its new version by then stays the new one' + (next && ', the older one beside its own address too'), [old(), P.count(), keeps(P), spoken(P)], [[], OWN.length + 3, ['pre,g1,g2', true], 'g2']);
+    }
     /* …which it does not find where the new versions are bigger: then when it is asked for again and there is room */
     P = await full([], 10);
     const bigger = (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'y'.repeat(30)));

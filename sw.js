@@ -46,21 +46,19 @@ function each(items, act) {
 /* What is written is written one file at a time (two pages open at once, a copy that comes along): each finds what the
    one before it left, of the same file and of the phone's room (several at once would each count on all of it, and
    leave a phone with little so full that nothing more is written, not even once a voice is let go of: squeeze).
-   What gave way meanwhile (gone) comes back once nothing more waits to be written, as much of it as has room, and the
-   last one first, which is worth the most. Sooner, it would find the older copy of the file it gave way to still
-   there, or have to go again for the next file */
+   What gave way meanwhile (gone) comes back once nothing more waits to be written. Sooner, it would find the older copy
+   of the file it gave way to still there, or have to go again for the next file */
 var turn = Promise.resolve(), waiting = 0, gone = [];
 function inTurn(act) {
   waiting++;
-  var mine = turn.then(act), done = function () { return --waiting ? null : back(); };
+  var mine = turn.then(act), done = function () { return --waiting ? null : back(gone.splice(0)); };
   turn = mine.then(done, done);
   return turn.then(function () { return mine; });
 }
-function back() {
-  var some = gone.reverse();
-  gone = [];
+/* …as much of it as has room, and the last one first, which is worth the most */
+function back(some) {
   return !some.length ? null : caches.open(CACHE).then(function (c) {
-    return each(some, function (x) {
+    return each(some.reverse(), function (x) {
       /* (not a voice's older version, once the new one has its place) */
       return c.keys(x.url, LOOSE).then(function (reqs) { return reqs.length ? null : c.put(x.url, x.res); }).catch(function () {});
     });
@@ -157,7 +155,12 @@ function keep(req, res) {
       if (!urls.length) return drop(res);
       return res.arrayBuffer().then(function (body) {
         return Promise.all(urls.map(function (u) {
-          return inTurn(function () { return write(c, u, tag, function () { return new Response(body, as); }); });
+          return inTurn(function () {
+            /* (a letters' file, or the listening page's, takes nobody's place: what gave way has its own first) */
+            return Promise.resolve(FONT.test(u) || listening(u) ? back(gone.splice(0)) : null).then(function () {
+              return write(c, u, tag, function () { return new Response(body, as); });
+            });
+          });
         }));
       });
     });
@@ -195,9 +198,11 @@ function drop(res) {
    4. the voices, the biggest first: the words are then written. To the app's own files, which are best all of one
       version; and to the voice of a grade that has none here, the one that is played now;
    5. to a file the app does not start without, and only where there is no copy of it at all, the others too.
-   The listening page's files take nobody's place, and a letters' file no other's than theirs. What went is held, and
-   comes back if there is room for it in the end (inTurn); if not, when it is asked for again and there is: the letters
-   at the next visit, the voice of another child's grade as that child next plays with a connection.
+   The listening page's files take nobody's place, and a letters' file no other's than theirs: what gave way has its own
+   first (keep). What went is held, and comes back as soon as nothing waits to be written, if there is room for it
+   (inTurn), or at once where the file found none even so; if there is none, when it is asked for again and there is:
+   the letters at the next visit, the voice of another child's grade as that child next plays with a connection. (Held
+   in this worker's memory alone: a browser closed just then loses it.)
    But all this only on a phone that still writes a little: one almost out of space lets a site keep what it has and
    write nothing more, whatever is let go of, and then all stays as it is; unless the file is one the app does not
    start without and the phone has no copy of it: the rest is no use there, and what looks like such a phone may be one
@@ -222,7 +227,7 @@ function gives(a, u, none) {
 function squeeze(c, u, put, err) {
   u = bare(u);
   if (listening(u)) throw err;
-  var over = false, none = false;
+  var over = false, none = false, went = [];
   return copy({ url: u, mode: 'navigate' }).then(function (hit) {
     none = !hit;
     drop(hit);
@@ -244,12 +249,17 @@ function squeeze(c, u, put, err) {
     return each(some.sort(function (a, b) { return a.when - b.when || b.size - a.size; }), function (x) {
       return over ? null : c.match(x.url, EXACT).then(function (res) {
         return res.arrayBuffer().then(function (body) {
-          gone.push({ url: x.url, res: new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }) });
+          went.push({ url: x.url, res: new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }) });
           return c.delete(x.url, EXACT);
         });
       }).then(put).then(function () { over = true; }).catch(function () {});
     });
-  }).then(function () { if (!over) throw err; });
+  }).then(function () {
+    if (over) { gone = gone.concat(went); return; }
+    /* it went for nothing: it is back at once, before another file takes its room, or a voice asked for twice finds none
+       of its own and takes another child's */
+    return Promise.resolve(back(went)).then(function () { throw err; });
+  });
 }
 
 /* the copy for a request the network did not answer: the same address, or beside it, else the same file under another
@@ -288,10 +298,10 @@ function marked(hit) {
 /* A line that is up but answers nothing (a Wi-Fi with no internet behind it, a phone whose data has run out) fails no
    request: each would wait for minutes, the page white, with the whole app on the phone. So where there is a copy the
    network is waited for LIMIT ms at most (for its answer to begin: a big file that comes slowly is not cut; a page, for
-   all of it), and then the copy answers, marked as any other. For the next QUIET ms every file that has a copy is answered with it at once,
-   while its request still goes out: the first answer of the network, to any of them, ends that. An answer that comes
-   after its copy has answered is kept all the same, for the next visit. The network's answer waits for nothing the
-   phone keeps: the copy is looked for meanwhile. */
+   all of it), and then the copy answers, marked as any other. For the next QUIET ms every file that has a copy is
+   answered with it at once, while its request still goes out: the first answer of the network, to any of them, ends
+   that. An answer that comes after its copy has answered is kept all the same, for the next visit. The network's answer
+   waits for nothing the phone keeps: the copy is looked for meanwhile. */
 var LIMIT = 6000, QUIET = 60000, dead = 0;
 
 /* A page, once all of it has come. Half a page (the line dropped in the middle of it, or went silent) would stay on the

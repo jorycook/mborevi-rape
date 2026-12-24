@@ -531,25 +531,28 @@ in play. `sw.js`, a service worker, does it:
   days; a new one is read to its end, written beside the copy the phone has (its address with `next` in the query), and
   only then does the older one go. They are written one at a time, so that each counts on the room there really is; and
   a copy that is only looked at, for its `ETag`, is let go of at once, for Chromium keeps its room on the disk for as
-  long as somebody holds it unread, also once the copy has gone. (The one exception: a grade's voice on a phone with no
-  room for two versions of it is written in the place of the one before. Closed at that very moment, the phone lacks
-  that voice until the next visit with a connection.)
+  long as somebody holds it unread, also once the copy has gone. (Not so on a phone with no room for every file: there a
+  grade's voice is written in the place of its version before, and what gives way to another file, as the next paragraph
+  says, is gone while that one is written.)
 - **On a phone with no room for every file, what the app does without best gives way first,** one file after another,
   until the one that is to be kept has room. First the listening page's files (`voces/`), where somebody has opened it
   on that phone. Then the letters' files, `runtime/fonts/`: the screens are then written in the phone's own letters
   (tried with another common font in their place: no text is cut). Then the grades' voices, the biggest first, whose
   words are then written: for a file of the app, so that all of it is of one version, and for the voice of a grade that
   has none there, since that is the one being played. And for a file the app does not start without, where the phone has
-  none, a screen or two (never the path): each says that it has not come yet. As much of all that as has room in the end
-  comes back once every file is written; the rest when it is asked for again and there is room: the letters at the next
-  visit, the voice of another child's grade when that child next plays with a connection. The listening page's files
-  take nobody's place, and the letters' files only theirs. A file of the app bigger than all the room there is with the
-  voices and the letters gone keeps its earlier copy, beside the new ones; and so does a voice whose new version does
-  not fit in the place of the one before. On a phone almost out of space a browser may let a site keep what it has and
-  write nothing more, whatever is let go of; there everything stays as it is, the version before with its voices, unless
-  one of the files the app starts with has no copy at all, for then the rest is no use. (So no deploy should bring a new
-  file of that kind, a script like `project/tp-course.js` or one in `runtime/`: such a phone would let go of its
-  letters, its voices and nearly all its screens for it, and get nothing. New code has its place in the files there
+  none, a screen or two (never the path): each says that it has not come yet. As much of all that as has room comes back
+  as soon as no file waits to be written (at a deploy on a slow line more than once, between one file and the next), and
+  at once where the file found no room even so. Until then it is in the worker's memory alone: a browser closed at that
+  moment (half a second of a visit after a deploy, on a fast line) loses it. That, and what has no room, comes when it
+  is asked for again and there is: the letters at the next visit, the voice of another child's grade when that child
+  next plays with a connection. The listening page's files take nobody's place, and the letters' files only theirs: what
+  gave way is back in its own before one of them is written. A file of the app bigger than all the room there is with
+  the voices and the letters gone keeps its earlier copy, beside the new ones; and so does a voice whose new version
+  does not fit in the place of the one before. On a phone almost out of space a browser may let a site keep what it has
+  and write nothing more, whatever is let go of; there everything stays as it is, the version before with its voices,
+  unless one of the files the app starts with has no copy at all, for then the rest is no use. (So no deploy should
+  bring a new file of that kind, a script like `project/tp-course.js` or one in `runtime/`: such a phone would let go of
+  its letters, its voices and nearly all its screens for it, and get nothing. New code has its place in the files there
   are.) Where it is the phone's disk itself that is full, the browser takes part of what is let go of for a cache of its
   own: some letters, or a voice, may then be missing until a visit finds room. (Tried on a small disk with 300 KB to 2
   MB free: the voice of the grade in play was there after each of 32 deploys.) With nothing left at all the browser may
