@@ -1718,16 +1718,21 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   if (/another/.test(way)) { a.act.play("ka'i"); a.night(); } else if (/aside/.test(way)) a.crash(true); else { if (/again/.test(way)) a.act.play('guyra'); a.act.save({ voice: false }); }
   check('what a full phone did not keep, and another copy has changed ' + (since ? 'since: that one stays, ' : 'before: this one does, ') + way, kept === 'g2 g2' + word(1) + '2' && it() === (since ? 'g2 g2' + word(1) : 'g3 g3' + word(0)) + '3', kept + ' | ' + it());
 }));
-/* …nor over the grade picked since for one who has come to the first place, in a copy that was told so */
-{
-  const ph = three(), a = open(ph), b = open(ph);
-  a.act.play('guyra'); b.act.play("ka'i");
-  ph.shut = true; a.night(); a.act.grade('g3'); ph.shut = false;
-  b.act.go('Grownups'); b.act.remove('jagua'); ph.tell();
-  b.act.go('Players'); b.act.play('guyra'); b.act.grade('g1');
+/* …nor over what was chosen since for one who has come to the first place, before that or after it, in a copy that was
+   told so or that finds it out as it writes */
+[true, false].forEach((told) => [true, false].forEach((before) => {
+  const ph = three(), a = open(ph), b = open(ph), away = () => { b.act.go('Grownups'); b.act.remove('jagua'); };
+  a.act.play('guyra'); b.act.play('guyra');
+  ph.shut = true; a.night(); a.act.grade('g3'); a.act.openUnit(2); a.act.save({ missed: { g1: ['x'] } }); ph.shut = false;
+  if (!before) away();
+  if (!before && told) ph.tell();
+  b.act.grade('g1'); b.act.openUnit(3); b.act.save({ missed: { g1: ['y'] } });
+  if (before) away();
+  if (before && told) ph.tell();
   a.act.save({ voice: false });
-  check('…also of one who has come to the first place meanwhile', where(a) === 'Main 1 g3' && ph.rec(1).grade === 'g1' && nights(ph, 1) === 'pre 3', where(a) + ' ' + ph.rec(1).grade + ' ' + nights(ph, 1));
-}
+  const r = ph.rec(1), it = [r.grade, String(r.held).slice(0, 2), JSON.stringify(r.missed), nights(ph, 1)].join(' ');
+  check('…also of one who has come to the first place ' + (before ? 'since' : 'meanwhile') + (told ? ', in a copy that was told' : ', which finds it out as it writes'), it === 'g1 g1 {"g1":["y"]} pre 3', it);
+}));
 /* …unless it is changed here again after that */
 {
   const ph = three(), a = open(ph), b = open(ph);

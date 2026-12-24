@@ -2788,8 +2788,9 @@
         b[f] = mine[f];
         delete owed[f];
       });
-      /* (…nor anything else that could not be written, once or more, and is as it was then) */
-      var now = baseOf(readOf(was)), u = unkept[wipes], is = baseOf(mine), had = u && baseOf(u.mine), then = u && baseFor(u, now);
+      /* (…nor anything else that could not be written, once or more, and is as it was then: also before that child came
+         to the first place) */
+      var now = baseOf(readOf(was)), u = unkept[wipes] || unkeptOf(r), is = baseOf(mine), had = u && baseOf(u.mine), then = u && baseFor(u, now);
       if (u) Object.keys(now).forEach(function (f) { if (is[f] === had[f]) b[f] = then[f]; });
       r = added(older(r, now), mine, b);
       if (wipes > (r.wipes || 0)) r.wipes = wipes;
