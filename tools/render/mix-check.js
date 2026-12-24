@@ -151,12 +151,17 @@ const GONE = /Esta pantalla todavía no llegó a este (aparato|teléfono)/;
 
 /* the child's progress for each step of the walk, written by the new version's engine (each a page load with ?seed=n,
    which an init script puts on the device before the app starts) */
+/* a page of the version now on the site, its engine and its lessons in (the lessons' file comes after the engine's) */
+async function ready(ctx, base) {
+  const p = await ctx.newPage();
+  await p.goto(base, { waitUntil: 'load' });
+  await p.waitForFunction(() => window.__tpSite && window.tpCourse && window.tpCourse.sessions('g1').length, null, { timeout: 30000 });
+  return p;
+}
 /* the nights and big stars that the version now on the site has written */
 async function offers(b, base) {
   const ctx = await b.newContext({ ...VIEW, serviceWorkers: 'block' });
-  const p = await ctx.newPage();
-  await p.goto(base, { waitUntil: 'load' });
-  await p.waitForFunction(() => window.tpCourse && window.__tpSite, null, { timeout: 30000 });
+  const p = await ready(ctx, base);
   const ids = await p.evaluate(() => ['pre', 'g1', 'g2', 'g3'].reduce((l, g) => l.concat(window.tpCourse.sessions(g).filter((s) => s.ready).map((s) => s.id)), []));
   await ctx.close();
   return new Set(ids);
@@ -164,9 +169,7 @@ async function offers(b, base) {
 
 async function plan(b, base) {
   const ctx = await b.newContext({ ...VIEW, serviceWorkers: 'block' });
-  const p = await ctx.newPage();
-  await p.goto(base, { waitUntil: 'load' });
-  await p.waitForFunction(() => window.tpCourse && window.__tpSite, null, { timeout: 30000 });
+  const p = await ready(ctx, base);
   const out = await p.evaluate((key) => {
     const C = window.tpCourse;
     const seeds = [], steps = [];
