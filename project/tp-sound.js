@@ -299,7 +299,11 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
        come one after another), is given up and asked for again at once. Each ask after the first has an address of its
        own (&r=2, 3…): a download given up here can still hang in the site's service worker, which would hold the next
        one at the same address behind it.
-     - Elsewhere (the design canvas, which serves its files by name) it is a plain <script>.
+     - On the design canvas each board is a page of its own and is handed copies of the scripts it lists, at addresses
+       (blob:…) that say no folder. The tag of the canvas's own runtime says where the canvas keeps its files: the file
+       is fetched from there, from the copy the browser holds (the canvas has just fetched every file of its own), or
+       each of its boards would download it once more.
+     - Elsewhere (a board opened from its folder) it is a plain <script>.
      A file that failed is asked for again at the next screen that wants it, and as soon as the phone is back online.
      Until a download of it brings something again its words cannot be heard: api.lost says so, and the 'tplost' event
      tells the open screen each time that changes. */
@@ -348,7 +352,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     };
     return pump();
   }
-  function fetchFile(f, url, grade) {
+  function fetchFile(f, url, grade, how) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var load = loads[f] = { ctl: ctl, last: Date.now(), stalled: false, dropped: false };
     var dog = setInterval(function () {
@@ -356,7 +360,9 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
       load.stalled = true;
       ctl.abort();
     }, 5000);
-    fetch(url, { signal: ctl ? ctl.signal : undefined }).then(function (r) {
+    var init = { signal: ctl ? ctl.signal : undefined };
+    if (how) init.cache = how;
+    fetch(url, init).then(function (r) {
       load.last = Date.now();
       if (!r.ok) throw new Error(url + ' answered ' + r.status);
       /* the site answers: a file that had failed is on its way after all */
@@ -386,15 +392,20 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     if (asked[f] || Math.abs(Date.now() - rests[f]) < REST) return;
     if (typeof document === 'undefined' || !document.createElement || !document.getElementsByTagName) return;
     asked[f] = 'coming';
-    var base = '';
+    var base = '', own = false, shelf = null;
     var tags = document.getElementsByTagName('script');
-    for (var i = 0; i < tags.length; i++) { var s = tags[i].getAttribute('src') || ''; if (/(^|\/)tp-sound\.js$/.test(s)) base = s.replace(/tp-sound\.js$/, ''); }
+    for (var i = 0; i < tags.length; i++) {
+      var s = tags[i].getAttribute('src') || '';
+      if (/(^|\/)tp-sound\.js$/.test(s)) { base = s.replace(/tp-sound\.js$/, ''); own = true; }
+      else shelf = /^(.*\/)artifact-type\/dc-runtime\.js(\?.*)?$/.exec(s) || shelf;
+    }
     var v = (window.__tpSoundHashes || {})[f];
     if (window.__tpSite && typeof fetch === 'function') {
       var n = tries[f] = (tries[f] || 0) + 1;
       var q = [v ? 'v=' + v : '', n > 1 ? 'r=' + n : ''].filter(Boolean).join('&');
       return fetchFile(f, base + f + (q ? '?' + q : ''), grade);
     }
+    if (!own && shelf && typeof fetch === 'function') return fetchFile(f, shelf[1] + 'project/' + f + (shelf[2] || ''), grade, 'force-cache');
     var el = document.createElement('script');
     el.async = true;
     el.src = base + f;

@@ -502,11 +502,13 @@ What the site adds to the boards:
     come (a step as each of the page's own files arrives). Every board the app shows is asked for at once, as soon as
     the runtime runs (the list `BOARDS` in `index.html`; `tests/test-boards.js` checks it is the boards `App.dc.html`
     imports).
-  - A grade's voice file (`project/tp-sound-<grade>.js`) is fetched with its version in its address (`?v=`, written
-    by `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips. A download of it
+  - A grade's voice file (`project/tp-sound-<grade>.js`) is fetched with its version in its address (`?v=`, written by
+    `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips. A download of it
     that brings nothing for a minute is given up and asked for again, and one that failed is asked for again as soon as
     the phone is back online, each time at an address of its own (`&r=2`…), which a download still hanging in the
-    service worker cannot hold up. (The canvas loads it by name, as a plain script.)
+    service worker cannot hold up. (The design canvas gives each board copies of its scripts, at addresses that say no
+    folder: there the file is fetched from the canvas's own folder, out of the copy the browser already holds. A board
+    opened alone, `runtime/board.html`, loads it by name, as a plain script.)
 - **On iPhones the silent switch does not mute the voice**: the page says it plays media (`navigator.audioSession`, or a
   silent `<audio>` on older iPhones), only once a clip can actually be heard, or when the child starts the beat of a
   song or a tongue twister (with the voice off too), since media playback stops other music.
@@ -1000,14 +1002,15 @@ node tests/test-lost.js
 `test-lost.js` holds what happens when a grade's voice file fails. The loader (`tp-sound.js`) runs on a page, a network
 and a clock of its own: `tpSound.lost` says yes once a download failed, never while it is only slow, and no again as
 soon as a later one is answered; a screen drawn again does not ask for the file again for 3 seconds; the phone back
-online asks at once. Then every game of every night and every big star, on every track, is played with the file failed
-and with the voice off, the same cards dealt: both draw the same all the way, but for the words that tell why, and count
-the same first tries. A word that plays by itself waits for a file that is only slow, and not for one that failed. And
-the path's card says it, with the grade's own name, only on the site, and on a unit a grown-up opened keeps the way back
-to the child's own path beside it. So do the words of «Para grandes», where only a word with no clip is counted as one
-with no voice yet; the two screens that list them say that there are talks for the two to say only where there is one,
-on each of the 22 units written, and the words to practise, with no night played yet, that there are none, before the
-tips on saying them.
+online asks at once. It holds too where the file is asked for: on the site, on the design canvas and by a board opened
+alone. Then every game of every night and every big star, on every track, is played with the file failed and with the
+voice off, the same cards dealt: both draw the same all the way, but for the words that tell why, and count the same
+first tries. A word that plays by itself waits for a file that is only slow, and not for one that failed. And the path's
+card says it, with the grade's own name, only on the site, and on a unit a grown-up opened keeps the way back to the
+child's own path beside it. So do the words of «Para grandes», where only a word with no clip is counted as one with no
+voice yet; the two screens that list them say that there are talks for the two to say only where there is one, on each
+of the 22 units written, and the words to practise, with no night played yet, that there are none, before the tips on
+saying them.
 
 ```bash
 node tests/test-place.js

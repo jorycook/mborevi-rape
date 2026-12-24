@@ -8,7 +8,9 @@
    - the open screen, told of a failure, is drawn at once, and every drawing asks for the file: it is not fetched again
      for 3 seconds, then once at the next drawing, and at once when the phone is back online, or its clock was put back
      since;
-   - a download given up because the phone came back online has not failed: it is asked for anew.
+   - a download given up because the phone came back online has not failed: it is asked for anew;
+   - where the file is asked for: on the site beside this file, with its version; on the design canvas, whose boards get
+     copies of their scripts, in the canvas's own folder and from the browser's copy; elsewhere beside this file.
    2. Every game of every night and every big star, on every track, with the file failed and with the voice off, the
       same cards dealt: opened, left until the first help, then played with every card tapped in turn. Both draw the
       same all the way (but for the words that tell why there is no voice), and the same first tries are counted: a word
@@ -33,8 +35,9 @@ const same = (where, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) bad
 const SOUND = fs.readFileSync(path.join(__dirname, '..', 'project', 'tp-sound.js'), 'utf8');
 const realTick = setImmediate;
 const settled = () => new Promise((ok) => realTick(() => realTick(() => realTick(ok))));
-/* a page with the sound engine: site (the public page, which fetches) or the canvas (which adds a <script>) */
-function page(site) {
+/* a page with the sound engine: site (the public page, which fetches) or a board opened by itself (which adds a
+   <script>); srcs: the addresses its <script> tags give, the sound engine's own unless told */
+function page(site, srcs) {
   const P = { now: 1e12, asks: [], events: [], tags: [], on: {} };
   let timers = [], id = 0;
   const listen = (t, f) => { (P.on[t] = P.on[t] || []).push(f); };
@@ -44,7 +47,7 @@ function page(site) {
     setTimeout: (f, ms) => { timers.push({ f, at: P.now + (ms || 0), n: ++id }); return id; }, clearTimeout: (n) => { timers = timers.filter((t) => t.n !== n); },
     setInterval: (f, ms) => { timers.push({ f, at: P.now + ms, n: ++id, every: ms }); return id; }, clearInterval: (n) => { timers = timers.filter((t) => t.n !== n); },
     fetch: (url, o) => new Promise((ok, no) => {
-      const ask = { url, ok: (r) => ok(r), no: () => no(new TypeError('Failed to fetch')), given: false };
+      const ask = { url, cache: o && o.cache, ok: (r) => ok(r), no: () => no(new TypeError('Failed to fetch')), given: false };
       if (o && o.signal) o.signal.addEventListener('abort', () => { ask.given = true; no(new Error('aborted')); });
       P.asks.push(ask);
     })
@@ -54,7 +57,7 @@ function page(site) {
   const run = (el) => { if (el.text) vm.runInContext(el.text, ctx); P.tags.push(el); };
   ctx.document = {
     addEventListener: listen, visibilityState: 'visible', head: { appendChild: run }, createElement: () => ({}),
-    getElementsByTagName: () => [{ getAttribute: () => 'project/tp-sound.js' }],
+    getElementsByTagName: () => (srcs || ['project/tp-sound.js']).map((src) => ({ getAttribute: () => src })),
     dispatchEvent: (e) => { P.events.push(e.type + ' ' + e.detail.file); (P.on[e.type] || []).forEach((f) => f(e)); }
   };
   vm.createContext(ctx);
@@ -90,6 +93,8 @@ async function loader() {
   same('the loader, before it is asked', S(), [false, false, false]);
   P.S.need('pre'); await settled();
   same('the loader, a file asked for', [S(), P.asks.length, P.said()], [[false, true, false], 1, []]);
+  const at = (Q) => Q.asks.map((a) => [a.url, a.cache]), version = 'project/' + FILE + '?v=' + JSON.parse(/^window\.__tpSoundHashes = .*?(\{.*\});$/m.exec(SOUND)[1])[FILE];
+  same('the loader, where the site asks', at(P), [[version, undefined]]);
   P.pass(50000); await settled();
   same('the loader, 50 seconds without a byte: only slow', [S(), P.said()], [[false, true, false], []]);
   P.asks[0].no(); await settled();
@@ -133,9 +138,26 @@ async function loader() {
   same('the loader, another grade', P.S.lost('g1'), false);
 
   P = page(false);
-  P.S.need('pre'); same('the canvas, a file asked for', [P.tags.length, S(), P.said()], [1, [false, true, false], []]);
-  P.tags[0].onerror(); same('the canvas, a file that is not there', [S(), P.said()], [[true, false, false], ['tplost ' + FILE]]);
-  P.pass(3000); P.S.need('pre'); P.tags[1].onload(); same('the canvas, the file in', [P.tags.length, S(), P.said()], [2, [false, false, false], ['tplost ' + FILE, 'tpsound ' + FILE]]);
+  P.S.need('pre'); same('a board by itself, a file asked for', [P.tags.map((t) => t.src), P.asks.length, S(), P.said()], [['project/' + FILE], 0, [false, true, false], []]);
+  P.tags[0].onerror(); same('a board by itself, a file that is not there', [S(), P.said()], [[true, false, false], ['tplost ' + FILE]]);
+  P.pass(3000); P.S.need('pre'); P.tags[1].onload(); same('a board by itself, the file in', [P.tags.length, S(), P.said()], [2, [false, false, false], ['tplost ' + FILE, 'tpsound ' + FILE]]);
+
+  /* the design canvas: every script a board lists is a copy (blob:…), and only its runtime's tag has an address */
+  const COPY = 'blob:https://canvas.example/1b2c', RUN = '/_f/v7/artifact-type/dc-runtime.js';
+  P = page(false, [null, COPY, RUN, COPY]);
+  P.S.need('pre'); await settled();
+  same('the canvas, a file asked for', [at(P), P.tags.length, S(), P.said()], [[['/_f/v7/project/' + FILE, 'force-cache']], 0, [false, true, false], []]);
+  b = body(); P.asks[0].ok(b.answer); await settled(); b.more(CLIPS); b.end(); await settled();
+  same('the canvas, the file in', [S(), P.said()], [[false, false, true], ['tpsound ' + FILE]]);
+  P = page(false, [RUN + '?k=3', COPY]);
+  P.S.need('pre'); await settled(); P.asks[0].no(); await settled();
+  same('the canvas, an address with a key, and no answer', [at(P)[0][0], S(), P.said()], ['/_f/v7/project/' + FILE + '?k=3', [true, false, false], ['tplost ' + FILE]]);
+  P = page(false, [RUN, 'project/tp-sound.js']);
+  P.S.need('pre'); same('a board whose own tag says its folder: from there', [P.asks.length, P.tags.map((t) => t.src)], [0, ['project/' + FILE]]);
+  P = page(true, [RUN, 'project/tp-sound.js']);
+  P.S.need('pre'); same('the site, always beside this file', at(P), [[version, undefined]]);
+  P = page(false, [COPY]);
+  P.S.need('pre'); same('copies and no runtime: by its name', [P.asks.length, P.tags.map((t) => t.src)], [0, [FILE]]);
 }
 
 /* ---------- 2. the games ---------- */
