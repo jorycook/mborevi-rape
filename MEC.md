@@ -6,10 +6,11 @@ and 2.º grado's unit 6, 3.º grado's first two units and the greetings in Decem
 
 **Who checked it: programs, not people.** The drafts, readings and checks this file tells of were made by artificial
 intelligence working from those documents and from written Guarani: corpora, dictionaries, grammars. No Guarani speaker
-and no teacher has approved the app's Guarani yet; the lists «Still open, for a Guarani teacher» say where to begin.
-Answers and corrections can be left in the project's [issues](https://github.com/jorycook/mborevi-rape/issues), and the
-voice can be judged clip by clip on the [listening page](https://jorycook.github.io/mborevi-rape/voces/voces.html).
-Mborevi Rape is an independent project, not an app of the MEC.
+and no teacher has approved the app's Guarani yet. The lists «Still open, for a Guarani teacher» say what is in doubt in
+each unit, and [PREGUNTAS.md](PREGUNTAS.md) asks the first of them in Spanish, on one page. Answers and corrections can
+be left in the project's [issues](https://github.com/jorycook/mborevi-rape/issues), and the voice can be judged clip by
+clip on the [listening page](https://jorycook.github.io/mborevi-rape/voces/voces.html). Mborevi Rape is an independent
+project, not an app of the MEC.
 
 ## Documents checked
 

@@ -58,8 +58,9 @@ night. Each unit ends with its big star, a quiz.
 **Who has checked the Guarani: programs, not people.** It was drafted and checked by artificial intelligence working
 from written sources: corpora, dictionaries, grammars and the MEC's documents. Where this file, MEC.md and the records
 in `docs/` speak of a draft, a reader, a check or a judge, they mean a run of such a program. Only the «listener» who
-marked clips on the listening page is a person. No Guarani speaker and no teacher has approved the texts yet: what one
-should look at in each unit is in [MEC.md](MEC.md), and [where to answer](#listen-to-the-voice-clips) is below.
+marked clips on the listening page is a person. No Guarani speaker and no teacher has approved the texts yet: the
+questions for one, in Spanish and on one page, are in [PREGUNTAS.md](PREGUNTAS.md), all that is open in each unit is in
+[MEC.md](MEC.md), and [where to answer](#listen-to-the-voice-clips) is below.
 
 The records say how each unit was settled. 2.º grado's unit 6, its three games' names among it (`C.GAMES` and
 `C.TEXT_UI` in `project/tp-course.js`, the unit in `project/tp-grades.js`), was drafted and then checked string by
@@ -656,8 +657,8 @@ can mark each one «Suena bien» or «Suena mal» and write how it should be, an
 (`tools/audio/marks.py` applies them). They stay in the listener's own browser, so that one can go on another day; the
 foot of the page copies them all at once, to be left in the project's
 [issues](https://github.com/jorycook/mborevi-rape/issues) or, by whoever has no account there, sent to whoever passed
-the page on. A mistake in the written Guarani, or an answer to one of the questions that [MEC.md](MEC.md) keeps open for
-a teacher, can be left there too.
+the page on. A mistake in the written Guarani, or an answer to one of the questions of [PREGUNTAS.md](PREGUNTAS.md) or
+of [MEC.md](MEC.md), can be left there too.
 
 ## What is written
 
@@ -734,6 +735,8 @@ tools/art/        draws the word pictures and the scenes (pics.js writes project
 tools/fonts/      cuts the font Nunito to the characters the app needs
 voces/            the listening page, its clips (clips.json) and the ids they have had (ids.json)
 .github/          the checks GitHub runs on every push
+MEC.md            what the app says about the MEC's program, with the document and page, and what each unit leaves open
+PREGUNTAS.md      the open questions for a Guarani teacher, in Spanish, numbered
 docs/
   screens/        app.png and games.png, the pictures in this file; and, numbered, screenshots of the app as it was
                   on 18 November 2026 (older than the app: 1.º grado had 7 units)
@@ -1169,6 +1172,14 @@ node tests/test-greetings.js
 settled text (`docs/greetings-check.json`), each where it is said. The greetings they took the place of, Spanish ones in
 Guarani words («Ko'ẽ porã», «Ka'aru porã», «Pyhare porã»), must be nowhere in the app, not even as a clip; a string
 settled but on no screen yet must be on none. Their clips are held to the record too.
+
+```bash
+node tests/test-questions.js
+```
+
+`test-questions.js` holds [PREGUNTAS.md](PREGUNTAS.md) to the app and the records: each text in bold is one the app says
+today, letter for letter, and each other way, in italics, one that MEC.md or a record in `docs/` gives. So a string that
+changes, or a question that gets its answer, changes the page too.
 
 ```bash
 node tests/test-lines.js
@@ -1791,9 +1802,10 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    that the version before cannot play, or a picture that it lacks, `tests/test-mix.js` has to say so in `MIXES`: that
    version shows it as being written. Then its screens with `overflow.js`, and the site with `site-checks.js`
    ([Previewing locally](#previewing-locally)).
-8. **Say it:** its section in [MEC.md](MEC.md), [What is written](#what-is-written) here, and the share picture, which
-   counts the grades (`tools/render/site-images.js`). The screens that say what is written (the grades at the start, the
-   sky, «Para grandes») read it from the lessons.
+8. **Say it:** its section in [MEC.md](MEC.md), what a teacher should look at first in [PREGUNTAS.md](PREGUNTAS.md),
+   [What is written](#what-is-written) here, and the share picture, which counts the grades
+   (`tools/render/site-images.js`). The screens that say what is written (the grades at the start, the sky, «Para
+   grandes») read it from the lessons.
 
 ## Making the voice clips
 
