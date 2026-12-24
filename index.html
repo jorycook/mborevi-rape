@@ -340,7 +340,8 @@
     }
     return false;
   }
-  function pressable(el) { return el && el.closest ? el.closest('a[href], button') : null; }
+  /* (data-tap: a picture or a name that answers a tap as the button beside it does) */
+  function pressable(el) { return el && el.closest ? el.closest('a[href], button, [data-tap]') : null; }
   document.addEventListener('touchstart', function (e) {
     var many = e.touches.length > 1;
     if (many) Object.keys(fingers).forEach(function (k) { fingers[k].many = true; });

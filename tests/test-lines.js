@@ -130,7 +130,7 @@ check('the first game\'s picture', drawn('Meet', 196, 'listen'));
 check('the picture of the word to build', drawn('Build', 132, 'listen'));
 check('the letters\' picture', drawn('Letters', 110, 'tapPic'));
 check('a line\'s picture', drawn('Say', '\\{\\{ item.picSize \\}\\}', 'item.tapPic'));
-check('the story\'s picture', /<div onClick="\{\{ tapScene \}\}"[^>]*width: 358px; height: 300px/.test(text('Story')));
+check('the story\'s picture', /<div data-tap="" onClick="\{\{ tapScene \}\}"[^>]*width: 358px; height: 300px/.test(text('Story')));
 {
   const m = mount('Meet', 'g1', 'L2', 'g1u03n1', 'meet'); said = []; m.v().listen();
   check('…says its word', said.join() === 'w:che sy', said.join());

@@ -63,7 +63,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </div>
 
-<div onClick="{{ tapScene }}" style="position: relative; margin-top: 12px; width: 358px; height: 300px; border-radius: 28px; overflow: hidden; border: 3px solid #3B2418; box-sizing: border-box; flex-shrink: 0">
+<div data-tap="" onClick="{{ tapScene }}" style="position: relative; margin-top: 12px; width: 358px; height: 300px; border-radius: 28px; overflow: hidden; border: 3px solid #3B2418; box-sizing: border-box; flex-shrink: 0">
 <sc-if value="{{ told }}" hint-placeholder-val="{{ false }}">
 <dc-import name="Scene" show="{{ show }}" talk="{{ talk }}" hint-size="352px,294px"></dc-import>
 </sc-if>

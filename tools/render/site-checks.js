@@ -2711,8 +2711,8 @@ const copiesOf = (p) => p.evaluate(async () => {
   }
 
   // 57. fingers, as a small child has them: a tap is heard while a thumb rests on the glass, and when the finger slides
-  //     as it taps; two fingers that slide are no tap, a plain tap is one click, and a finger that scrolls a list
-  //     presses nothing in it
+  //     as it taps, also on what is no button (a grade's name in the sky, the picture of a new word); two fingers that
+  //     slide are no tap, a plain tap is one click, and a finger that scrolls a list presses nothing in it
   if (want(57)) {
     const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();
     const cdp = await ctx.newCDPSession(p);
@@ -2772,6 +2772,22 @@ const copiesOf = (p) => p.evaluate(async () => {
     await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p2.waitForTimeout(500);
     const moved = await p2.evaluate(() => window.__clicks.length);
     check('…and a finger that scrolls a list presses nothing in it', !!over && moved === 0 && (await appState(p2)).screen === s0.screen, over.name + ': ' + moved + ' clicks');
+    /* what is no button and answers a tap: a grade's name in the sky, the picture of a new word */
+    const p3 = await ctx.newPage(), cdp3 = await ctx.newCDPSession(p3), touch = (type, ...pts) => cdp3.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+    const act = async (code) => { await p3.evaluate(`((app) => { app.act.${code}; })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p3.waitForTimeout(900); };
+    await seeded(p3, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
+    const slid = async ({ x, y }) => { await touch('touchStart', { x: x - 10, y, id: 1 }); for (let k = 1; k <= 4; k++) { await p3.waitForTimeout(25); await touch('touchMove', { x: x - 10 + 5 * k, y, id: 1 }); } await touch('touchEnd'); await p3.waitForTimeout(700); };
+    const thumbed = async ({ x, y }) => { const thumb = { x: 14, y: 400, id: 1 }; await touch('touchStart', thumb); await p3.waitForTimeout(900); await touch('touchStart', thumb, { x, y, id: 2 }); await p3.waitForTimeout(70); await touch('touchEnd', { x, y, id: 2 }); await p3.waitForTimeout(700); await touch('touchEnd'); };
+    const middle = (sel, text) => p3.evaluate(([sel, text]) => { const e = [...document.querySelectorAll(sel)].find((x) => !text || x.textContent.startsWith(text)), r = e && e.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, [sel, text]);
+    const picked = () => p3.evaluate(() => (document.querySelector('#frame [aria-pressed="true"]') || document.body).getAttribute('aria-label'));
+    await act("go('Sky')");
+    const names = [];
+    for (const [g, how] of [['5.º grado', slid], ['3.º grado', thumbed]]) { await how(await middle('#frame [data-tap]', g)); names.push(await picked()); }
+    await act("open('g1u02n1', 'meet')");
+    await p3.evaluate(() => { const was = window.tpSound.play; window.__said = 0; window.tpSound.play = function () { window.__said++; return was.apply(this, arguments); }; });
+    const said = [];
+    for (const how of [slid, thumbed]) { await p3.waitForTimeout(1500); const at = await middle('#frame svg[data-tap]'); await p3.evaluate(() => { window.__said = 0; }); await how(at); said.push(await p3.evaluate(() => window.__said)); }
+    check('…and both are heard on what is no button: a grade\'s name in the sky picks it, the picture of a new word says it again', /^5\.º/.test(names[0]) && /^3\.º/.test(names[1]) && said.every((n) => n === 1), JSON.stringify([names, said]));
     await ctx.close();
   }
 

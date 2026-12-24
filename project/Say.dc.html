@@ -72,7 +72,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 14px; margin-bottom: {{ lay.below }}; box-sizing: border-box; padding: 18px 16px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; flex-shrink: 0">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: {{ item.anim }}">
 <sc-if value="{{ item.hasPic }}" hint-placeholder-val="{{ false }}">
-<svg viewBox="0 0 100 100" width="{{ item.picSize }}" height="{{ item.picSize }}" aria-hidden="true" onClick="{{ item.tapPic }}">
+<svg viewBox="0 0 100 100" width="{{ item.picSize }}" height="{{ item.picSize }}" aria-hidden="true" data-tap="" onClick="{{ item.tapPic }}">
 <path d="{{ item.pic.f0.d }}" fill="{{ item.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round" fill-rule="{{ item.pic.rule }}"/>
 <path d="{{ item.pic.f1.d }}" fill="{{ item.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round"/>
 <path d="{{ item.pic.f2.d }}" fill="{{ item.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round"/>

@@ -24,7 +24,7 @@ const APP = `(() => { const el = document.getElementById('frame'), k = Object.ke
 
 /* The screens. at: the night opened (all before it played) and its game; or a screen of the app. then: what is done on
    it: «next» (Upéi, once it answers), «lit» (the same, only waited for: it bounces then for a moment), a tap on a
-   button by its name, or a wait in ms */
+   button by its name, or a wait in ms (longer where a phrase would end just as the picture is taken) */
 const next = 'next', lit = 'lit';
 const UPEI = '#frame :is(a, button):has-text("Upéi"):not([aria-disabled="true"])';
 const SHEETS = {
@@ -43,9 +43,9 @@ const SHEETS = {
     { name: 'build', at: 'g2u02n1', game: 'build', then: [900] },
     { name: 'place', at: 'g2u05n1', game: 'place', then: [900] },
     { name: 'song', at: 'g2u06n3', game: 'song', then: [900] },
-    { name: 'house', at: 'g3u01n2', game: 'house', then: [900] },
+    { name: 'house', at: 'g3u01n2', game: 'house', then: [1500] },
     { name: 'steps', at: 'g3u01n3', game: 'steps', then: [900] },
-    { name: 'make', at: 'g3u02n3', game: 'make', then: [900] }
+    { name: 'make', at: 'g3u02n3', game: 'make', then: [1500] }
   ]
 };
 

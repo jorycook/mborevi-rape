@@ -374,7 +374,8 @@ repository's `main` branch as it is, with no build step:
   then. The browser's own zoom (Ctrl +) enlarges it, made while the app is open or in force as it opens. The screen is
   the page's main area (`role="main"`), so a screen reader can go straight to it.
 - **Small fingers, keys and eyes.** A tap is heard while a thumb rests on the glass, when two fingers land on one button
-  (as one tap), and when the finger slides as it taps, as a small child's does. Fingers that come down together on
+  (as one tap), and when the finger slides as it taps, as a small child's does; on what is no button too, a picture that
+  says its word again or a grade's name in the sky (`data-tap` on it says so). Fingers that come down together on
   different buttons are a palm laid on the screen, and press none. Two fingers that slide apart enlarge the page, for
   whoever sees little; a round button in the corner then shows the whole screen again, since a child who did it by
   chance would have no other button in view. The space bar presses the app's links, which are drawn as keys, as it does
@@ -820,21 +821,24 @@ the beat; it says the text while the app marks the beat, and a grown-up says it 
 end card, whose line is drawn at 15 px; and each board whose header has a line under its title: the keyboard's ring goes
 round both (`data-ring="head"`), and its rule must lift the header above what is drawn after it and let taps through
 while the ring shows (z-index 2, pointer-events none). A small control whose 64 px tap area reaches over what is beside
-it (Back, close, «Para grandes») has that ring round what is drawn of it, by one rule in `App.dc.html`, and the sky's
-«Jugar otra vez» has it round its pill. Every screen of the app has one heading, its title, where the focus goes as the
-screen opens. On the site App's rule and Main's both apply, so `overflow.js --heads`, which looks at the ring as drawn,
-would not see the rule gone from one of them. The share picture's chips (`tools/render/site-images.js`) must name what
-can be played by the descriptions' rule («Parte de» a grade written in part). And it runs three boards' logic with a
-page's measures stood in for (a word's width at a size, the fonts' events, a ResizeObserver), as `overflow.js --words`
-and `--heads` see them drawn: the sky's sheet of units writes a unit's name whole (it wraps only at its spaces, and a
-word wider than its star draws the name smaller, half a pixel at a time from 13 px down to 12 px, never below; a word
-still wider at 12 px widens the name, up to 80 px), measured again as each font comes in; the path measures its header
-again as each font face comes in and when the header's box changes size, and its title again at the size it draws it at,
-a quarter pixel smaller at a time until its one line fits (never under 18 px) with at least 1 px to spare in the header,
-as a hinted font's line does not follow its size in proportion (held with stand-in rulers whose lines are 6, 4.6 or 12
-px wider than in proportion under 28 px, down to 19 or 18 px: one quarter pixel smaller, or three); the pairs game
-writes a word card's word whole (it wraps only at its spaces, at 26 px, or half a pixel smaller at a time until its
-widest word fits the card, never under 12 px), measured in the card's own font and again as each font comes in.
+it (Back, close, «Para grandes», a word's speaker) has that ring round what is drawn of it, by a rule in `App.dc.html`,
+the sky's «Jugar otra vez» has it round its pill, and a button that draws a dark edge of its own has it round that edge
+(on it nobody could tell the ring). What answers a tap though it is no button (a picture that says its word again, a
+grade's name in the sky) says so with `data-tap`, by which `index.html` hears a child's finger on it as on a button.
+Every screen of the app has one heading, its title, where the focus goes as the screen opens. On the site App's rule and
+Main's both apply, so `overflow.js --heads`, which looks at the ring as drawn, would not see the rule gone from one of
+them. The share picture's chips (`tools/render/site-images.js`) must name what can be played by the descriptions' rule
+(«Parte de» a grade written in part). And it runs three boards' logic with a page's measures stood in for (a word's
+width at a size, the fonts' events, a ResizeObserver), as `overflow.js --words` and `--heads` see them drawn: the sky's
+sheet of units writes a unit's name whole (it wraps only at its spaces, and a word wider than its star draws the name
+smaller, half a pixel at a time from 13 px down to 12 px, never below; a word still wider at 12 px widens the name, up
+to 80 px), measured again as each font comes in; the path measures its header again as each font face comes in and when
+the header's box changes size, and its title again at the size it draws it at, a quarter pixel smaller at a time until
+its one line fits (never under 18 px) with at least 1 px to spare in the header, as a hinted font's line does not follow
+its size in proportion (held with stand-in rulers whose lines are 6, 4.6 or 12 px wider than in proportion under 28 px,
+down to 19 or 18 px: one quarter pixel smaller, or three); the pairs game writes a word card's word whole (it wraps only
+at its spaces, at 26 px, or half a pixel smaller at a time until its widest word fits the card, never under 12 px),
+measured in the card's own font and again as each font comes in.
 
 ```bash
 node tests/test-mix.js

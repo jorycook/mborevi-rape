@@ -110,10 +110,14 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
 });
 /* …and a small control whose tap area reaches over what is beside it (64 px square, with margins under nothing: Back,
    close, «Para grandes», a word's speaker) has its ring round what is drawn of it, by App's one rule, which finds it by
-   how its style is written; the sky's «Jugar otra vez», whose area reaches over the line above it, round its pill */
+   how its style is written (the word's speaker, whose circle is wider, has it a little further out); the sky's «Jugar
+   otra vez», whose area reaches over the line above it, round its pill; and a button that draws a dark edge of its own,
+   round that edge, for on it nobody could tell the ring */
 {
   const app = fs.readFileSync('project/App.dc.html', 'utf8'), at = (tag) => tag + '[style*="width: 64px"][style*="margin: -"]:focus-visible';
   if (!app.includes(at('a') + ',' + at('button') + '{outline-offset:-10px}')) problems.push('App.dc.html: the keyboard\'s ring on Back goes round its whole tap area, past the window\'s edge and through the words beside it');
+  if (!app.includes('button[style*="px solid"]:focus-visible,button[style*="px dashed"]:focus-visible{outline-offset:3px}a,button{scroll-margin:7px}')) problems.push('App.dc.html: the keyboard\'s ring lies on a button\'s own dark edge, where nobody can tell it');
+  if (!app.includes('{outline-offset:-10px}button[style*="width: 64px"][style*="margin: -8px;"]:focus-visible{outline-offset:-5px}') || !/<button [^>]*style="width: 64px; height: 64px; margin: -8px;/.test(fs.readFileSync('project/Words.dc.html', 'utf8'))) problems.push('Words.dc.html: the ring of a word\'s speaker cuts through its circle');
   let small = 0;
   fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     for (const [, tag, style] of fs.readFileSync('project/' + f, 'utf8').matchAll(/<(a|button)\b[^>]*? style="([^"]*)"/g)) {
@@ -125,6 +129,21 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   if (small < 20) problems.push('only ' + small + ' small controls were looked at for their ring');
   const sky = fs.readFileSync('project/Sky.dc.html', 'utf8');
   if (!/button\[data-ring="pill"\]:focus-visible\{outline:none\}button\[data-ring="pill"\]:focus-visible>div\{outline:2px solid/.test(sky) || !/openUnits \}\}"[^>]*data-ring="pill"/.test(sky)) problems.push('Sky.dc.html: the ring of «Jugar otra vez» goes through the line above it');
+}
+/* What answers a tap though it is no button (a picture that says its word again, a grade's name in the sky, Mborevi'i
+   asleep) says so with data-tap: index.html then hears it as it hears a button, also with a thumb at rest on the glass
+   and from a finger that slides. (Not the shade beside the sky's sheet: a finger that slides there would close it) */
+{
+  const page = fs.readFileSync('index.html', 'utf8');
+  if (!page.includes("el.closest('a[href], button, [data-tap]')")) problems.push('index.html does not hear a tap that slides on what is no button (data-tap)');
+  let heard = 0;
+  fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
+    for (const [, tag, rest] of fs.readFileSync('project/' + f, 'utf8').matchAll(/<(?!a\b|button\b|dc-import\b)([a-z]+)\b([^>]*? onClick="[^>]*)>/g)) {
+      if (/ data-tap=""/.test(rest)) heard++;
+      else if (!/onClick="\{\{ sheet\.close \}\}"/.test(rest)) problems.push(f + ': a <' + tag + '> that answers a tap does not say so (data-tap): ' + rest.trim().slice(0, 80));
+    }
+  });
+  if (heard < 7) problems.push('only ' + heard + ' things that answer a tap without being buttons were found');
 }
 /* Every screen the App shows has one heading, its title, which the App moves the focus to on a screen change (else a
    screen reader or the keyboard would land on a nameless box that holds the whole screen); with a line of text right

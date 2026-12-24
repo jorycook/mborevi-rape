@@ -77,7 +77,7 @@ button[data-ring="pill"]:focus-visible{outline:none}button[data-ring="pill"]:foc
 </svg>
 </div>
 </button>
-<div aria-hidden="true" onClick="{{ s.pick }}" style="position: absolute; left: {{ s.labelLeft }}; right: {{ s.labelRight }}; top: {{ s.labelTop }}; transform: translateY(-50%); width: max-content; min-width: 112px; max-width: 200px; box-sizing: border-box; padding: 3px 7px; border-radius: 12px; background: rgba(17, 10, 56, 0.6); display: flex; flex-direction: column; align-items: {{ s.align }}; text-align: {{ s.textAlign }}; cursor: pointer">
+<div aria-hidden="true" data-tap="" onClick="{{ s.pick }}" style="position: absolute; left: {{ s.labelLeft }}; right: {{ s.labelRight }}; top: {{ s.labelTop }}; transform: translateY(-50%); width: max-content; min-width: 112px; max-width: 200px; box-sizing: border-box; padding: 3px 7px; border-radius: 12px; background: rgba(17, 10, 56, 0.6); display: flex; flex-direction: column; align-items: {{ s.align }}; text-align: {{ s.textAlign }}; cursor: pointer">
 <div style="display: flex; align-items: baseline; gap: 6px; line-height: 1.1; white-space: nowrap">
 <div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 15px; color: #FFF7EC">{{ s.label }}</div>
 <sc-if value="{{ s.mine }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: #FFD34E">TU GRADO</div></sc-if>
@@ -94,11 +94,11 @@ button[data-ring="pill"]:focus-visible{outline:none}button[data-ring="pill"]:foc
 
 <div style="position: absolute; left: 16px; right: 16px; bottom: 34px; box-sizing: border-box; padding: 12px 12px 12px 16px; border-radius: 26px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; gap: 12px">
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
-<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.36; max-height: 1.36em; display: flex; flex-wrap: wrap; column-gap: 0.3em; overflow: hidden; color: #6B4FD8">
+<div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.36em; max-height: 1.36em; display: flex; flex-wrap: wrap; gap: 0.3em; overflow: hidden; color: #6B4FD8">
 <div>{{ sel.kicker }}</div>
 <div>{{ sel.cycle }}</div>
 </div>
-<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.15; max-height: calc(74px - 1.8em); padding-bottom: 7px; margin-bottom: -7px; display: flex; flex-flow: column wrap; overflow: hidden">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.15; max-height: max(1.15em, calc(74px - 1.8em)); padding-bottom: 7px; margin-bottom: -7px; display: flex; flex-flow: column wrap; overflow: hidden">
 <div style="width: 100%">{{ sel.title }}</div>
 <sc-if value="{{ sel.gn }}" hint-placeholder-val="{{ true }}"><div style="width: 100%; font-size: 15px">{{ sel.gn }}</div></sc-if>
 </div>

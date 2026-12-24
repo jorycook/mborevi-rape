@@ -22,9 +22,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 /* the path's chip under «Para grandes» («Voz apagada»…): its keyboard focus ring goes round the pill, not round its
    64 px tap area, which reaches under those words (a path from before this has no data-ring on it) */
 a[data-ring="chip"]:focus-visible,a[aria-label^="Voz apagada: mant"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible>div:last-child,a[aria-label^="Voz apagada: mant"]:focus-visible>div:last-child{outline:2px solid #FFF7EC;outline-offset:2px}
+/* a button that draws a dark edge of its own: the keyboard's ring goes round that edge, for on it nobody could tell the
+   one from the other (and a control brought into view has room for its ring) */
+button[style*="px solid"]:focus-visible,button[style*="px dashed"]:focus-visible{outline-offset:3px}a,button{scroll-margin:7px}
 /* a small square control whose 64 px tap area reaches over what is beside it (Back, close, «Para grandes», a word's
    speaker): its ring goes round what is drawn of it, not through those words or past the edge of the window */
-a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 64px"][style*="margin: -"]:focus-visible{outline-offset:-10px}
+a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 64px"][style*="margin: -"]:focus-visible{outline-offset:-10px}button[style*="width: 64px"][style*="margin: -8px;"]:focus-visible{outline-offset:-5px}
 /* the title the focus moves to on a screen change: the keyboard's ring goes round the whole header the title is part of
    (data-ring), since round the title alone it would cross the lines right above and under it, in the ink of that header
    (pale on the night's screens, dark on the paper of the tales); while it shows, the header is lifted above what is
