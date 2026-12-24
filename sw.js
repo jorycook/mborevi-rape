@@ -8,7 +8,8 @@
      connection, a request dropped on a weak line, or a line that is up and answers nothing for LIMIT ms (below). Such
      an answer says so (X-Mborevi-Copy: 1): a copy may be older than the site's other files (kept before a deploy), so
      the page asks the network again before it takes one (runtime/dc.js, index.html).
-   - On a phone too full for every file a grade's voice gives way to the files the app opens with (squeeze).
+   - On a phone too full for every file the listening page gives way to the app, and a grade's voice to the files the
+     app opens with (squeeze).
    - A page that cannot be reached is answered with its copy; the start page ('./', which the home-screen icon opens,
      or index.html, which a shared link may open) is kept under both addresses at once, so that offline either one
      opens the same version as the rest of the files.
@@ -162,15 +163,18 @@ function drop(res) {
 /* A phone with no room for every file. The app opens without a grade's voice (the words are then written), not without
    one of its own files, and best with all of them of one version. So where there is no room for one of those the
    biggest voice kept is let go of, then the next, until it is written (what one voice leaves may do for the visit's
-   other files too), and a voice comes back at the next visit there is room at. But only on a phone that still writes a
+   other files too), and a voice comes back at the next visit there is room at. The listening page's files, on a phone
+   where a grown-up has opened it, give way as the voices do (and its clips, three megabytes, are the biggest of all, so
+   they go first), and to a voice too; they take the place of nothing. But all this only on a phone that still writes a
    little: one almost out of space lets a site keep what it has and write nothing more, whatever is let go of, and then
    all stays as it is; unless the file is one the app does not start without and the phone has no copy of it at all: a
    voice is no use there, and what looks like such a phone may be one filled to its brim (by the workers before this
    one, or by a first visit), where letting go does help. */
 var VOICE = /\/project\/tp-sound-(pre|g\d+)\.js/;
+function listening(url) { return url.indexOf(own('voces/')) === 0; }
 var NEEDED = /\/(index\.html|runtime\/.+\.js|project\/(App\.dc\.html|tp-[a-z]+\.js))?$/;
 function squeeze(c, u, put, err) {
-  if (VOICE.test(u)) throw err;
+  if (listening(u)) throw err;
   var over = false, again = function () { return put().then(function () { over = true; }); };
   return copy({ url: u, mode: 'navigate' }).then(function (hit) {
     if (!hit && NEEDED.test(u.split('?')[0])) return null;
@@ -178,13 +182,15 @@ function squeeze(c, u, put, err) {
   }).then(function () {
     return c.keys();
   }).then(function (reqs) {
-    return Promise.all(reqs.filter(function (r) { return VOICE.test(r.url); }).map(function (r) {
+    return Promise.all(reqs.filter(function (r) {
+      return listening(r.url) || (VOICE.test(r.url) && !VOICE.test(u));
+    }).map(function (r) {
       return c.match(r, EXACT).then(function (res) {
         return { r: r, size: Number(res && res.headers.get('content-length')) || 0 };
       });
     }));
-  }).then(function (voices) {
-    return each(voices.sort(function (a, b) { return b.size - a.size; }), function (v) {
+  }).then(function (some) {
+    return each(some.sort(function (a, b) { return b.size - a.size; }), function (v) {
       return over ? null : c.delete(v.r, EXACT).then(again).catch(function () {});
     });
   }).then(function () { if (!over) throw err; });

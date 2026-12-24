@@ -18,9 +18,8 @@
 // whose marks stay in the browser. A context whose requests page.route rewrites blocks the service worker, which would
 // hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
-// ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over
-// several commands at once: about half an hour in one, half of it checks 21 to 34 (lines that are slow, or answer
-// nothing).
+// ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
+// commands at once: about 40 minutes in one, much of it checks 21 to 34 (lines that are slow, or answer nothing).
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
 const recall = require('./recall.js');

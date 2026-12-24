@@ -20,12 +20,13 @@
     var held = ['runtime/vendor/react.production.min.js', 'runtime/vendor/react-dom.production.min.js', 'runtime/dc.js'].map(function (path) {
       return caches.match(at(path), loose).catch(function () {}).then(function (res) { return { url: at(path), res: res }; });
     });
-    /* each file of one name that the other has no copy of; and how many files could not be written, in all */
-    var left = 0, not = function () { left++; };
+    /* each file of one name that the other has no copy of (but the listening page's: three megabytes the app does not
+       need); and how many files could not be written, in all */
+    var left = 0, not = function () { left++; }, listening = at('voces/');
     var fill = function (from, to) {
       return from.keys().then(function (reqs) {
         return Promise.all(reqs.map(function (r) {
-          return r.url === room ? null : to.match(r, loose).then(function (hit) {
+          return r.url === room || r.url.indexOf(listening) === 0 ? null : to.match(r, loose).then(function (hit) {
             return hit ? null : from.match(r, { ignoreVary: true }).then(function (res) { if (res) return to.put(r, res); });
           }).catch(not);
         }));

@@ -524,10 +524,11 @@ in play. `sw.js`, a service worker, does it:
   only then does the older one go. They are written one at a time, so that each counts on the room there really is.
 - **On a phone with no room for every file the voices give way.** Where one of the app's own files has no room, the
   biggest voice kept is let go of, then the next, until it is written: the app opens without a grade's voice (its words
-  are then written), and the voice comes back at the next visit there is room at. On a phone almost out of space a
-  browser lets a site keep what it has and write nothing more, whatever is let go of; there everything stays as it is,
-  the version before with its voices, unless one of the files the app starts with has no copy at all, for then a voice
-  is no use.
+  are then written), and the voice comes back at the next visit there is room at. The listening page's files (`voces/`),
+  on a phone where somebody has opened it, give way in the same manner, its three megabytes of clips before any voice,
+  and take nobody's place. On a phone almost out of space a browser lets a site keep what it has and write nothing more,
+  whatever is let go of; there everything stays as it is, the version before with its voices, unless one of the files
+  the app starts with has no copy at all, for then a voice is no use.
 - An answer from a copy says so (`X-Mborevi-Copy: 1`), and the page asks the network again, 0.8 s later and then 2 s
   after that, before it takes one (`runtime/dc.js` for the boards and their scripts, `index.html` for the runtime):
   after a deploy, a request dropped on a weak line would otherwise run the earlier version's file beside the new ones.
@@ -1443,7 +1444,7 @@ tells it otherwise there (here, a launcher script passed it `none`). It also dra
 Chromium here does not (see «Sharing the link»), but they move no line's width. So its first run of `--heads` found 3.º
 and 4.º grado's unit 6 titles on two lines in the path's header (which now measures its title again at the size it draws
 it at), and `HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On demand (Actions, «CI», «Run
-workflow», each with its box ticked, `site_checks` and `mix_check`): `tools/render/site-checks.js` (about half an hour),
+workflow», each with its box ticked, `site_checks` and `mix_check`): `tools/render/site-checks.js` (about 40 minutes),
 and `tools/render/mix-check.js` (about 16 minutes here) in a job of its own, the phone having `main`'s files. Canvas
 parity cannot run there, since the canvas's runtime is not in the repository. The workflow's actions
 (`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run on Node 24. The workflow publishes
@@ -1648,7 +1649,7 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   its cards (it chooses neither), and the path where all of these meet (its top with two children and something to say
   there, and the words of its card's two buttons, with larger letters too; a second child in Preescolar, asked no
   language either; the words of one unit read while another is open: they and its card say that the voice could not
-  come, and the card keeps «Volver al camino»). Its 280 checks take about half an hour; `ONLY=1-12,40` runs those of its
+  come, and the card keeps «Volver al camino»). Its 291 checks take about 40 minutes; `ONLY=1-12,40` runs those of its
   79 parts alone (numbered 1 to 66 and 70 to 82), so that the whole can be split over several commands at once. It runs
   them without a connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks

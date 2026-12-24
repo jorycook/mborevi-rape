@@ -8,7 +8,7 @@
 # sky's sheets of units and the pairs game's word cards (--words), the path's header with every unit (--heads), 3.º
 # grado's unit 1 (--g3) and unit 2 (--tales), screen by screen, and the app's other screens (--screens).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
-# On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about half an hour),
+# On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about 40 minutes),
 # and tools/render/mix-check.js (about 16 minutes here), in a job of its own. GitHub Pages publishes the site from the
 # branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going
 # live.
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       site_checks:
-        description: Also run tools/render/site-checks.js (about half an hour)
+        description: Also run tools/render/site-checks.js (about 40 minutes)
         type: boolean
         default: false
       mix_check:
@@ -34,7 +34,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     # bash with -eo pipefail (GitHub's default shell has no pipefail): a command that fails inside a pipe, as the walk
     # piped through tee, fails its step
     defaults:

@@ -10,9 +10,10 @@
    - whatever breaks a visit off (a full phone, a browser closed after any step of the writing, an answer that ends in
      the middle), every file keeps a copy, two pages open at once too: the app still opens without a connection. (The
      cache here lets go of the copy at an address before it writes another there, as Chromium's does);
-   - on a phone too full for every file a grade's voice gives way to the files the app opens with, and to nothing else:
-     not to another voice, not when the line broke, nor where nothing at all can be written, unless the app would not
-     start as it is; and the files are written one at a time, so that none counts on the room another is taking;
+   - on a phone too full for every file the listening page's files give way first, to a voice too, and take nobody's
+     place; then a grade's voice gives way to the files the app opens with, and to nothing else: not to another voice,
+     not when the line broke, nor where nothing at all can be written, unless the app would not start as it is; and the
+     files are written one at a time, so that none counts on the room another is taking;
    - the page (index.html, at its top), while the worker in charge is from before this one, sets the copies aside before
      it asks for anything: closed after any step of that, the next visit puts things right, and then, whatever that
      worker loses, every file has a copy; on a full phone none is lost for it, and a spare megabyte is never left there;
@@ -296,7 +297,20 @@ const ALL = FILES.map(bare).sort();
     const four = APP.concat('project/new.js', 'project/new2.js');
     same('…and then the next voice, when that was not enough', [await come(P, four), keeps(P)], [four, ['pre', true]]);
     P = await full(['project/tp-sound-g1.js'], 10);
-    same('a voice takes nobody\'s place', [await come(P, ['project/tp-sound-g1.js']), keeps(P)], [[], ['pre,g2', true]]);
+    same('a voice takes the place of none of them', [await come(P, ['project/tp-sound-g1.js']), keeps(P)], [[], ['pre,g2', true]]);
+    /* the listening page, which a grown-up may open with the child's phone: its files take nobody's place, and give way
+       to a voice and to the app's files (its clips, the biggest there is, before any voice) */
+    big['voces/clips.json'] = 200; big['voces/voces.html'] = 40;
+    const PAGE = ['voces/voces.html', 'voces/clips.json'], heard = (P) => PAGE.filter((f) => names(P).includes(f)).length;
+    P = await full([], 60);
+    same('the listening page takes no voice\'s place', [await come(P, PAGE), keeps(P)], [[PAGE[0]], ['pre,g1,g2', true]]);
+    const listened = async (lost, room) => { const P = await full(lost, Infinity); await come(P, PAGE); P.room = P.used() + room; return P; };
+    P = await listened(['project/tp-sound-g1.js'], 10);
+    same('…it gives way to a voice', [await come(P, ['project/tp-sound-g1.js']), keeps(P), heard(P)], [['project/tp-sound-g1.js'], ['pre,g1,g2', true], 1]);
+    P = await listened(APP, 10);
+    same('…and to the app\'s files, before any voice does', [await come(P, APP), keeps(P), heard(P)], [APP, ['pre,g1,g2', true], 1]);
+    P = await listened(APP.concat('project/tp-sound-g2.js'), 0);
+    same('…its last file too', [await come(P, APP.concat('project/tp-sound-g2.js')), keeps(P), heard(P)], [APP.concat('project/tp-sound-g2.js'), ['pre,g1,g2', true], 0]);
     /* a new version of the app's files: each is written beside the one it had, in a voice's room; the voice comes back
        at the next visit there is room at */
     P = await full([], 10);
@@ -398,6 +412,9 @@ const ALL = FILES.map(bare).sort();
     P.store['mborevi-rape-1'].push({ url: SITE + 'project/Map.dc.html', text: 'Map', headers: {} });
     await visit(P); loses(P, SITE_FILES.concat('project/Map.dc.html'));
     same('…and sets aside what has come since', everywhere(P), all.concat('project/Map.dc.html').sort());
+    P = before(); P.store['mborevi-rape-1'].push({ url: SITE + 'voces/clips.json', text: 'clips', headers: {} });
+    await visit(P);
+    same('the listening page\'s files are not set aside', [everywhere(P).length, P.store['mborevi-rape-0'].some((x) => /voces/.test(x.url)), P.store['mborevi-rape-1'].some((x) => /voces/.test(x.url))], [all.length + 1, false, true]);
     P = before(); P.store['mborevi-rape-1'].push({ url: SITE + MARK, text: '', headers: {} });
     same('nothing is set aside once this worker is in charge', [await visit(P), Object.keys(P.store)], [true, ['mborevi-rape-1']]);
     /* closed after each step; the next visit goes on from there, and the worker of before loses everything it asks

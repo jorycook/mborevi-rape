@@ -1287,6 +1287,16 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   pg.crash(true);
   check('a newer version\'s record is not set aside, nor written over (' + n + ')', ph.text() === text, ph.keys() + ' ' + ph.kept[at(n)].slice(0, 60));
 });
+/* …nor is anything written beside what it set aside of a child who has not started since: no mark in the place of a
+   record with nothing to lose, either */
+{
+  const ph = family([['jagua', 'g1', 1], ['guyra', null]]), pg = open(ph);
+  pg.act.play('guyra');
+  ph.kept[at(2) + '-aside'] = '{"v":3,"album":["x"],"made":"three"}';
+  const text = ph.text();
+  pg.crash(true);
+  check('…nor is a mark put beside what it set aside of a child who has not started since', ph.text() === text && where(pg) === 'Players 0', where(pg) + ' ' + ph.kept[at(2)]);
+}
 
 /* what is set aside of one child, which a full phone has no room to bring back, keeps nobody else's from coming back,
    nor the app from opening; it comes back too once there is room */
