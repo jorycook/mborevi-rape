@@ -75,7 +75,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </svg>
 </div>
 </button>
-<div aria-hidden="true" style="position: absolute; left: {{ s.labelLeft }}; top: {{ s.labelTop }}; width: 112px; box-sizing: border-box; padding: 3px 7px; border-radius: 12px; background: rgba(17, 10, 56, 0.6); display: flex; flex-direction: column; align-items: {{ s.align }}; text-align: {{ s.textAlign }}; pointer-events: none">
+<div aria-hidden="true" style="position: absolute; left: {{ s.labelLeft }}; top: {{ s.labelTop }}; transform: translateY(-50%); width: 112px; box-sizing: border-box; padding: 3px 7px; border-radius: 12px; background: rgba(17, 10, 56, 0.6); display: flex; flex-direction: column; align-items: {{ s.align }}; text-align: {{ s.textAlign }}; pointer-events: none">
 <div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 15px; line-height: 1.1; color: #FFF7EC">{{ s.label }}</div>
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 13px; line-height: 1.15; color: #D9D0FF">{{ s.figName }}</div>
 <sc-if value="{{ s.mine }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 800; line-height: 1.15; letter-spacing: 0.04em; color: #FFD34E">TU GRADO</div></sc-if>
@@ -361,7 +361,8 @@ dash: fig.all ? 'none' : '5 5',
 label: g.code === 'pre' ? 'Preescolar' : g.label,
 figName: fig.gn,
 labelLeft: right ? (p[0] - 34 - 112) + 'px' : (p[0] + 34) + 'px',
-labelTop: (p[1] - 18) + 'px',
+/* (centred on its medallion: 7.º grado's name takes two lines, and «TU GRADO» one more) */
+labelTop: p[1] + 'px',
 align: right ? 'flex-end' : 'flex-start',
 textAlign: right ? 'right' : 'left',
 pressed: on ? 'true' : 'false',

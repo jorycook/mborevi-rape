@@ -1602,20 +1602,20 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   finds anything clipped, a tap area under 64 px, a star on a line, a line covered, something past its card, a word
   broken, text too small, a line on too many rows, «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a
   control, a title in Guarani on two lines or under 18 px, a screen's title on who stands by it, tonight's star under
-  the card, a line of text cut by its own box, the title's ring drawn under him or a tap there not reaching him, a
-  header's measure kept stale as a font comes in, a big star's small stars covered, a word card's word not drawn, past
-  its card, under 12 px, faint, low in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on
-  another, a game's word cards face up not one for each of its words, an animation it cannot hold, its pixel reader
-  reading its fixture cards wrong, a screen or an end card it cannot reach, or an error the page throws in those last
-  seven passes. `--boards`, `--screens`, `--unit6`, `--g3`, `--tales`, `--ends`, `--heads` or `--words` runs only that
-  pass: every board on its own, the app's screens in the two phone windows, 2.º grado's unit 6, 3.º grado's unit 1, its
-  unit 2, the big stars' end cards, the path's headers, or the sky's sheets of units and the pairs game's word cards;
-  several commands with a pass each make the whole, at once. CI runs `--words`, `--heads`, `--g3`, `--tales` and
-  `--screens` on every push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with
-  `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the run, with exit code 2). Where
-  fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner lays text out as `medium` or
-  `full` do here (headless Chromium hints in full unless told otherwise; the colour fringes it also draws move no
-  width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
+  the card, a grade of the sky behind its card or on another, a line of text cut by its own box, the title's ring drawn
+  under him or a tap there not reaching him, a header's measure kept stale as a font comes in, a big star's small stars
+  covered, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not shown, mirrored,
+  turned, blurred, cut or covered, a card on another, a game's word cards face up not one for each of its words, an
+  animation it cannot hold, its pixel reader reading its fixture cards wrong, a screen or an end card it cannot reach,
+  or an error the page throws in those last seven passes. `--boards`, `--screens`, `--unit6`, `--g3`, `--tales`,
+  `--ends`, `--heads` or `--words` runs only that pass: every board on its own, the app's screens in the two phone
+  windows, 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars' end cards, the path's headers, or the
+  sky's sheets of units and the pairs game's word cards; several commands with a pass each make the whole, at once. CI
+  runs `--words`, `--heads`, `--g3`, `--tales` and `--screens` on every push. `HINTING=none`, `slight`, `medium` or
+  `full` launches its Chromium with `--font-render-hinting=` that value (unset, nothing is passed; any other value stops
+  the run, with exit code 2). Where fonts are hinted, a line's width does not follow its size in proportion: GitHub's
+  runner lays text out as `medium` or `full` do here (headless Chromium hints in full unless told otherwise; the colour
+  fringes it also draws move no width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays four more nights there: the first
   of 2.º grado's unit 6, from the path with units 1 to 5 lit (kept on the device as a child's would be), with the text

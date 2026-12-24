@@ -77,10 +77,11 @@
 // once it is over. Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a
 // line, a line covered, something past its card, a word broken, and on the three units' screens text under 12 px or a
 // line on more rows than it may take (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the
-// path's header on Mborevi'i, a star or a control, a title on who stands by it, tonight's star under the card, a line
-// of text cut by its own box, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly
-// not shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not one for each of its
-// words, an animation it cannot hold, or its pixel reader reading its fixture cards wrong.
+// path's header on Mborevi'i, a star or a control, a title on who stands by it, tonight's star under the card, a grade
+// of the sky behind its card or on another, a line of text cut by its own box, a word card's word not drawn, past its
+// card, under 12 px, faint, low in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on
+// another, a game's word cards not one for each of its words, an animation it cannot hold, or its pixel reader reading
+// its fixture cards wrong.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
 // --unit6, --g3, --tales, --ends, --heads or --words runs only that pass: every board on its own, the app's screens in
 // two phone windows, 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars' end cards, the path's headers,
@@ -1076,9 +1077,25 @@ async function heads(b) {
     if (rings) (await lateFonts(b, w, h)).forEach((l) => console.log(l));
   }
 }
+/* The sky's grades: ten of them, none's name on another's, none's figure or name behind the card of the grade picked */
+const SKYROWS = `(() => {
+  const sky = document.querySelector('#frame [data-sky]'), k = sky ? sky.getBoundingClientRect().width / 390 : 1;
+  const figs = sky ? [...sky.querySelectorAll('button[aria-pressed]')] : [];
+  if (figs.length !== 10) return ['not open: ' + figs.length + ' grades'];
+  let card = [...sky.querySelectorAll('a')].find((a) => /Jaha/.test(a.textContent));
+  while (card && card.parentElement !== sky && card.getBoundingClientRect().width < 300 * k) card = card.parentElement;
+  if (!card) return ['no card'];
+  const top = card.getBoundingClientRect().top, bad = [];
+  const at = figs.map((f) => ({ fig: f.firstElementChild.getBoundingClientRect(), name: f.nextElementSibling.getBoundingClientRect(), t: f.nextElementSibling.firstElementChild.textContent.trim() }));
+  at.forEach((a, i) => {
+    if (Math.max(a.fig.bottom, a.name.bottom) > top - k) bad.push(a.t + ' behind the card');
+    at.slice(i + 1).forEach((c) => { if (a.name.top < c.name.bottom && c.name.top < a.name.bottom && a.name.left < c.name.right && c.name.left < a.name.right) bad.push(a.t + ' and ' + c.t + ' on each other'); });
+  });
+  return bad; })()`;
 /* The sky's sheet of units («Jugar otra vez») of every grade with nights, every unit lit, opened as the path's «Jugar
    otra vez» opens it, in the windows of the unit 6 pass (U6SIZES): no unit's name broken inside a word (WORDS), each
-   drawn at 12 px or more, and nothing clipped; each sheet kept in render/overflow/ */
+   drawn at 12 px or more, and nothing clipped; each sheet kept in render/overflow/. And the sky itself, once the sheet
+   is closed (SKYROWS): the card is at its tallest then, for that grade */
 async function sheets(b) {
   fs.mkdirSync(SHOTS, { recursive: true });
   for (const [w, h] of U6SIZES) {
@@ -1091,6 +1108,13 @@ async function sheets(b) {
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
     const grades = await p.evaluate(() => window.tpCourse.grades().filter((g) => g.ready).map((g) => g.code));
+    const rows = async (g) => {
+      const bad = await p.evaluate(SKYROWS);
+      if (!bad.length) return;
+      problems += bad.length;
+      await p.screenshot({ path: SHOTS + `${w}x${h}-Sky-${g}.png` });
+      console.log(`${w}x${h} the sky, ${g} the child's own: ${bad.join(', ')}`);
+    };
     for (const g of grades) {
       await app(`a.act.go('Main');`); await p.waitForTimeout(700);
       await app(`const C = window.tpCourse; const st = C.sample(${JSON.stringify(g)}, 'L2', C.sessions(${JSON.stringify(g)}).length);
@@ -1106,7 +1130,13 @@ async function sheets(b) {
       problems += (names.length ? 0 : 1) + broken.length + clipped.length + small.length;
       console.log(`${w}x${h} the sky's sheet of ${g}: ` + (names.length ? names.map((x) => x.t + ' ' + x.px).join(', ') : 'not open') +
         (broken.length ? ' | words broken: ' + broken.join(', ') : '') + (small.length ? ' | under 12 px: ' + small.map((x) => x.t).join(', ') : '') + (clipped.length ? ' | clipped: ' + clipped.join(', ') : ''));
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      await rows(g);
     }
+    /* (7.º grado's name takes two lines, and «TU GRADO» one more) */
+    await app(`a.act.go('Main');`); await p.waitForTimeout(700);
+    await app(`a.act.save({ grade: 'g1', home: 'g7' }); a.act.go('Sky');`); await p.waitForTimeout(900);
+    await rows('g7');
     if (errors.length) { problems += errors.length; console.log(`${w}x${h} page errors: ${errors.join(' | ')}`); }
     await ctx.close();
   }
