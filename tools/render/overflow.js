@@ -14,7 +14,8 @@
 // by design, are left out), no line Mborevi'i says covered by something drawn over it (his bubble), and nothing drawn
 // past the sides of the card it stands in (a sentence too long for its row of boxes). On the screens in those two
 // windows three more: no line of the title on Mborevi'i or on the animal beside it, nothing of tonight's star under the
-// path's card, and no line of text cut by its own box (its end in «…», or the top of its letters shaved off).
+// path's card, and no line of text cut by its own box (its end in «…», or the top of its letters shaved off) or by one
+// around it (the tail of a «y»).
 // Then 2.º grado's unit 6 (its poem, tongue twister and song), screen by screen as a child gets through them, in those
 // two windows and in one of the drawing's own size, with the voice on and off (each screen kept in render/overflow/);
 // besides the checks above, there: anything the screen clips, text under 12 px, a line of syllable chips on more than
@@ -78,10 +79,10 @@
 // line, a line covered, something past its card, a word broken, and on the three units' screens text under 12 px or a
 // line on more rows than it may take (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the
 // path's header on Mborevi'i, a star or a control, a title on who stands by it, tonight's star under the card, a grade
-// of the sky behind its card or on another, a line of text cut by its own box, a word card's word not drawn, past its
-// card, under 12 px, faint, low in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on
-// another, a game's word cards not one for each of its words, an animation it cannot hold, or its pixel reader reading
-// its fixture cards wrong.
+// of the sky behind its card, under its header or on another, a line of text cut by its own box or by one around it, a
+// word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not shown, mirrored, turned,
+// blurred, cut or covered, a card on another, a game's word cards not one for each of its words, an animation it cannot
+// hold, or its pixel reader reading its fixture cards wrong.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
 // --unit6, --g3, --tales, --ends, --heads or --words runs only that pass: every board on its own, the app's screens in
 // two phone windows, 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars' end cards, the path's headers,
@@ -269,6 +270,21 @@ const CUT = `(() => [...document.querySelectorAll('#frame *')].filter((e) => { c
   return s.overflowX !== 'visible' && !/auto|scroll/.test(s.overflowX + s.overflowY) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim() || n.nodeType === 1 && getComputedStyle(n).display === 'inline')
     && e.clientWidth > 4 && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
 }).map((e) => '«' + e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '»'))()`;
+/* …and those a box around them shaves: letters whose tails or accents go more than half a pixel of the drawing past the
+   edge of a box that hides what overflows it, though the line's own box fits in it («Jasy» in the sky's card). A line
+   left out whole is not one, nor is what a list that scrolls cuts at its edge */
+const SHAVED = `(() => { ${alpha}
+  const { fr, s } = frame(), out = [], cv = document.createElement('canvas').getContext('2d');
+  const w = document.createTreeWalker(fr, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const t = n.textContent.trim(), e = n.parentElement, cs = getComputedStyle(e); if (!t || e.closest('svg') || cs.visibility === 'hidden') continue;
+    cv.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const m = cv.measureText(t), r = document.createRange(); r.selectNodeContents(n);
+    [...r.getClientRects()].forEach((q) => { if (q.width < 2) return;
+      const top = q.top + (m.fontBoundingBoxAscent - m.actualBoundingBoxAscent) * s, bottom = q.bottom - (m.fontBoundingBoxDescent - m.actualBoundingBoxDescent) * s;
+      for (let a = e; a && a !== fr; a = a.parentElement) { const o = getComputedStyle(a).overflowY; if (/auto|scroll/.test(o)) return; if (o === 'visible' || a.clientHeight < 5) continue;
+        const b = a.getBoundingClientRect().top + a.clientTop * s, end = b + a.clientHeight * s, past = Math.max(b - top, bottom - end) / s;
+        if (past > 0.5 && Math.min(bottom, end) - Math.max(top, b) > 0.5 * s && !out.some((x) => x.startsWith('«' + t.slice(0, 40) + '»'))) out.push('«' + t.slice(0, 40) + '» by ' + past.toFixed(1) + ' px of its letters'); } }); }
+  return out; })()`;
 /* what is drawn past the sides of the card it stands in (a box with round corners and a border, 200 px of the drawing
    wide or more): a line of text, or a box with a border of its own, by more than a pixel. A sentence too long for its
    row of boxes shows here, though the screen clips none of it; a ring laid over a key does not count (it lets taps
@@ -1077,7 +1093,8 @@ async function heads(b) {
     if (rings) (await lateFonts(b, w, h)).forEach((l) => console.log(l));
   }
 }
-/* The sky's grades: ten of them, none's name on another's, none's figure or name behind the card of the grade picked */
+/* The sky's grades: ten of them, none's name on another's, none's figure or name behind the card of the grade picked or
+   under the header */
 const SKYROWS = `(() => {
   const sky = document.querySelector('#frame [data-sky]'), k = sky ? sky.getBoundingClientRect().width / 390 : 1;
   const figs = sky ? [...sky.querySelectorAll('button[aria-pressed]')] : [];
@@ -1085,17 +1102,19 @@ const SKYROWS = `(() => {
   let card = [...sky.querySelectorAll('a')].find((a) => /Jaha/.test(a.textContent));
   while (card && card.parentElement !== sky && card.getBoundingClientRect().width < 300 * k) card = card.parentElement;
   if (!card) return ['no card'];
-  const top = card.getBoundingClientRect().top, bad = [];
-  const at = figs.map((f) => ({ fig: f.firstElementChild.getBoundingClientRect(), name: f.nextElementSibling.getBoundingClientRect(), t: f.nextElementSibling.firstElementChild.textContent.trim() }));
+  const top = card.getBoundingClientRect().top, head = sky.querySelector('[data-ring=head]').parentElement.getBoundingClientRect().bottom, bad = [];
+  const at = figs.map((f) => ({ fig: f.firstElementChild.getBoundingClientRect(), name: f.nextElementSibling.getBoundingClientRect(), t: f.nextElementSibling.innerText.split('\\n')[0].trim() }));
   at.forEach((a, i) => {
     if (Math.max(a.fig.bottom, a.name.bottom) > top - k) bad.push(a.t + ' behind the card');
+    if (Math.min(a.fig.top, a.name.top) < head) bad.push(a.t + ' under the header');
     at.slice(i + 1).forEach((c) => { if (a.name.top < c.name.bottom && c.name.top < a.name.bottom && a.name.left < c.name.right && c.name.left < a.name.right) bad.push(a.t + ' and ' + c.t + ' on each other'); });
   });
   return bad; })()`;
 /* The sky's sheet of units («Jugar otra vez») of every grade with nights, every unit lit, opened as the path's «Jugar
    otra vez» opens it, in the windows of the unit 6 pass (U6SIZES): no unit's name broken inside a word (WORDS), each
    drawn at 12 px or more, and nothing clipped; each sheet kept in render/overflow/. And the sky itself, once the sheet
-   is closed (SKYROWS): the card is at its tallest then, for that grade */
+   is closed (SKYROWS), with its letters as they are and 1.3 times larger: the card is at its tallest then, for that
+   grade */
 async function sheets(b) {
   fs.mkdirSync(SHOTS, { recursive: true });
   for (const [w, h] of U6SIZES) {
@@ -1109,11 +1128,14 @@ async function sheets(b) {
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
     const grades = await p.evaluate(() => window.tpCourse.grades().filter((g) => g.ready).map((g) => g.code));
     const rows = async (g) => {
-      const bad = await p.evaluate(SKYROWS);
-      if (!bad.length) return;
-      problems += bad.length;
-      await p.screenshot({ path: SHOTS + `${w}x${h}-Sky-${g}.png` });
-      console.log(`${w}x${h} the sky, ${g} the child's own: ${bad.join(', ')}`);
+      for (const n of [1.3, 1]) {
+        await p.evaluate(LARGER(n)); await p.waitForTimeout(100);
+        const bad = (await p.evaluate(SKYROWS)).concat((await p.evaluate(SHAVED)).map((x) => 'cut: ' + x));
+        if (!bad.length) continue;
+        problems += bad.length;
+        await p.screenshot({ path: SHOTS + `${w}x${h}-Sky-${g}${n > 1 ? '-larger' : ''}.png` });
+        console.log(`${w}x${h} the sky, ${g} the child's own${n > 1 ? ', larger letters' : ''}: ${bad.join(', ')}`);
+      }
     };
     for (const g of grades) {
       await app(`a.act.go('Main');`); await p.waitForTimeout(700);
@@ -1133,7 +1155,7 @@ async function sheets(b) {
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await rows(g);
     }
-    /* (7.º grado's name takes two lines, and «TU GRADO» one more) */
+    /* (7.º grado's name is the longest of the ten) */
     await app(`a.act.go('Main');`); await p.waitForTimeout(700);
     await app(`a.act.save({ grade: 'g1', home: 'g7' }); a.act.go('Sky');`); await p.waitForTimeout(900);
     await rows('g7');
@@ -1881,7 +1903,7 @@ let problems = 0;
         const spilt = await atRest(p, SPILLS);
         const broken = await atRest(p, WORDS);
         const titled = await atRest(p, TITLED);
-        const under = await atRest(p, UNDER), cut = await atRest(p, CUT);
+        const under = await atRest(p, UNDER), cut = (await atRest(p, CUT)).concat(await atRest(p, SHAVED));
         problems += m.small.length + stars.length + covered.length + spilt.length + broken.length + titled.length + under.length + cut.length;
         console.log(`${w}x${h} ${screen.padEnd(9)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
           (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : '') +

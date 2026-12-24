@@ -54,7 +54,8 @@ const SHEETS = {
   const b = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb'] });
   const failed = [];
   const shot = async (s) => {
-    const ctx = await b.newContext({ viewport: PHONE, serviceWorkers: 'block' }), p = await ctx.newPage();
+    /* (motion asked to rest: else a picture would hold the moment its stars and its Mborevi'i were at) */
+    const ctx = await b.newContext({ viewport: PHONE, serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await ctx.newPage();
     p.setDefaultTimeout(20000);
     /* (one deal, the engine's own for a board shown alone: with it the game of places opens on a place) */
     await p.addInitScript(() => { window.__tpSalt = ''; });

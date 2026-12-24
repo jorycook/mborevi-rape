@@ -819,21 +819,22 @@ grown-ups' screen's line on the songs and tongue twisters, word for word (the sy
 the beat; it says the text while the app marks the beat, and a grown-up says it too, with the child); the rhyme game's
 end card, whose line is drawn at 15 px; and each board whose header has a line under its title: the keyboard's ring goes
 round both (`data-ring="head"`), and its rule must lift the header above what is drawn after it and let taps through
-while the ring shows (z-index 2, pointer-events none). Every screen of the app has one heading, its title, where the
-focus goes as the screen opens. On the site App's rule and Main's both apply, so `overflow.js --heads`, which looks at
-the ring as drawn, would not see the rule gone from one of them. The share picture's chips
-(`tools/render/site-images.js`) must name what can be played by the descriptions' rule («Parte de» a grade written in
-part). And it runs three boards' logic with a page's measures stood in for (a word's width at a size, the fonts' events,
-a ResizeObserver), as `overflow.js --words` and `--heads` see them drawn: the sky's sheet of units writes a unit's name
-whole (it wraps only at its spaces, and a word wider than its star draws the name smaller, half a pixel at a time from
-13 px down to 12 px, never below; a word still wider at 12 px widens the name, up to 80 px), measured again as each font
-comes in; the path measures its header again as each font face comes in and when the header's box changes size, and its
-title again at the size it draws it at, a quarter pixel smaller at a time until its one line fits (never under 18 px)
-with at least 1 px to spare in the header, as a hinted font's line does not follow its size in proportion (held with
-stand-in rulers whose lines are 6, 4.6 or 12 px wider than in proportion under 28 px, down to 19 or 18 px: one quarter
-pixel smaller, or three); the pairs game writes a word card's word whole (it wraps only at its spaces, at 26 px, or half
-a pixel smaller at a time until its widest word fits the card, never under 12 px), measured in the card's own font and
-again as each font comes in.
+while the ring shows (z-index 2, pointer-events none). A small control whose 64 px tap area reaches over what is beside
+it (Back, close, «Para grandes») has that ring round what is drawn of it, by one rule in `App.dc.html`, and the sky's
+«Jugar otra vez» has it round its pill. Every screen of the app has one heading, its title, where the focus goes as the
+screen opens. On the site App's rule and Main's both apply, so `overflow.js --heads`, which looks at the ring as drawn,
+would not see the rule gone from one of them. The share picture's chips (`tools/render/site-images.js`) must name what
+can be played by the descriptions' rule («Parte de» a grade written in part). And it runs three boards' logic with a
+page's measures stood in for (a word's width at a size, the fonts' events, a ResizeObserver), as `overflow.js --words`
+and `--heads` see them drawn: the sky's sheet of units writes a unit's name whole (it wraps only at its spaces, and a
+word wider than its star draws the name smaller, half a pixel at a time from 13 px down to 12 px, never below; a word
+still wider at 12 px widens the name, up to 80 px), measured again as each font comes in; the path measures its header
+again as each font face comes in and when the header's box changes size, and its title again at the size it draws it at,
+a quarter pixel smaller at a time until its one line fits (never under 18 px) with at least 1 px to spare in the header,
+as a hinted font's line does not follow its size in proportion (held with stand-in rulers whose lines are 6, 4.6 or 12
+px wider than in proportion under 28 px, down to 19 or 18 px: one quarter pixel smaller, or three); the pairs game
+writes a word card's word whole (it wraps only at its spaces, at 26 px, or half a pixel smaller at a time until its
+widest word fits the card, never under 12 px), measured in the card's own font and again as each font comes in.
 
 ```bash
 node tests/test-mix.js
@@ -1516,61 +1517,63 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   home and the words, with whose they are, and the grown-ups' screen as «Quitar» asks once more, and the figure of each
   grade with the list of its units, each of these again with its text 1.3 times larger). On these it also looks for a
   line of the title on Mborevi'i, or on the animal beside it, for tonight's star under the path's card, and for a line
-  of text cut by its own box. On every board and screen it also looks for a star of the sky on a line of text (a dot by
-  a letter reads as one more mark; the path and the sky of grades, whose Milky Way carries its dust under their labels,
-  are left out), for a line Mborevi'i says that something is drawn over (his bubble in the catch game, on a night to
-  read and by ear with the voice off), and for anything drawn past the sides of the card it stands in. A screen is
-  measured at rest, the motions that end put at their end first. Then 2.º grado's unit 6, in those two windows and in
-  one of the drawing's own size, with the voice on and off, screen by screen as a child gets through them (the rhyme
-  game's rounds, the poem's hidden word and then the word written in, a run of the tongue twister, Mborevi'i's turn in
-  the song and the child's greetings in its third round, each game's end card, the first game's text card, every
-  question of the big star and its end card, Shine on the grade's last star); there it also looks for anything the
-  screen clips, text under 12 px (the size of the line under every game's title), a line of syllable chips on more than
-  two rows, a row of the text card whose Guarani takes more than two lines and «Ehendu raẽ» live while a round of the
-  tongue twister or the song is under way (it rests then, dimmed), and keeps each screen in `render/overflow/`. Then 3.º
-  grado's unit 1 in the same way, in the same three windows: a thing's card with its task under it, what a task needs,
-  the house at night, the recipe in order, the sentence and every question of the big star, each as it opens, after a
-  miss, answered and at its end, each of the night's sentences whole in its boxes, then its star on Shine and the path
-  once all that is written is played. Then 3.º grado's unit 2, the same way: the words from before that open a night,
-  every page of its two tales, the guess, the pictures in order, each question of the map with its page open, the story
-  a child makes and tells, and the big star. Then every big star that can be played (the 22 of Preescolar and 1.º to 3.º
-  grado), with the voice off, played to its end card in the two phone windows: a star of the sky on the card's lines, a
-  line Mborevi'i says covered, anything the screen clips. Then the path's header (the unit's place in its grade, its
-  title, its Spanish, or that alone where it has no title in Guarani yet) with each of the 61 units, those of the grades
-  still being written too, in the three windows of the unit 6 pass: each unit is shown reopened by its big star, where
-  Mborevi'i stands closest to the header, and no line of the header may reach what is drawn of him (raised by the 4 px
-  of his bob or by his hop, whichever is more: the rise of the path's hop keyframes, read from `Main.dc.html`), a star
-  of the path or another control; each title in Guarani is on one line, at 18 px or more. The small stars each lit big
-  star keeps must show whole, also those of the star that begins the path, right above the night's card, with the card
-  of the unit's first night, the tallest. In the window of the drawing's own size it also focuses the title as the
-  keyboard does, on each unit whose ring meets Mborevi'i (1.º grado's units 1, 2 and 8, 2.º grado's unit 4): where the
-  ring's line crosses his drawing it must be drawn over him (the pixels with the ring, without it, and without it and
-  him), and a tap where the header meets his tap area must reach him. And it holds every font file back from the first
-  request and lets the fonts in one family at a time (Nunito, then Baloo 2 while Andika is still loading, then Andika)
-  on 2.º grado's unit 6 and 3.º grado's unit 1, whose headers change most as they come in: after each, the measure the
-  path keeps (the title's size, where Mborevi'i waits by the big star) must be the one a fresh measure gives. Then the
-  sky's sheet of units of every grade with nights, every unit lit, in those three windows: no unit's name broken, each
-  at 12 px or more. Then the pairs game's word cards, in those three windows: every word of every night that has the
-  game on some track (43 of them), face up three to a game on a reader's night, none broken, none past its card, each
-  drawn at 12 px or more (the least font size of it, its first letter and its first line, as the transforms it is drawn
-  through scale it, so that a word an animation's frame shrinks counts at the size it is drawn: in 3D where a box keeps
-  its children's 3D, `preserve-3d` with nothing that draws it flat, and not drawn at all through a transform that cannot
-  be inverted, such as a scale of 0 on any axis), whole (opacity and ink, 0.9 or more; the ink's alpha the strongest of
-  its fill's and of what else draws its letters, a shadow's or a stroke's colour, or its background, counted whole), at
-  a contrast of 3 or more to its card (WCAG's bar for large text; read from its pixels where its colours alone do not
-  give it, its ink, where the word drawn and the word hidden differ, against what is behind it, in each eighth of it
-  across that holds a twentieth of that ink (each at least 8 px wide: a narrow word has fewer parts), so that a part of
-  it drawn near the colour behind it counts where it fills about as much: a filter that changes colours, a backdrop
-  filter, a blend mode, a background image on the card or inside it, a face that lets what is behind it through, what
-  its card draws itself, its `::before` or `::after`, its letters drawn with their background, a shadow or a stroke, or
-  a box drawn over it; and then shown, its ink at least six tenths of the pixels its letters cover drawn plain, in black
-  and in white (without a box drawn over it), and four tenths in each eighth of it across, so that a part of it drawn in
-  the colour behind it counts), neither mirrored nor turned (by more than 5°, written down the card, or turned along an
-  offset path, a `path()`'s way read where the word is on it), blurred, cut by a clip-path or a mask (one that leaves
-  its letters as they are drawn without it, as rounded corners do, is not counted), nor covered (what the page's hit
-  test finds at the middle of each of its lines must be the word or inside it, the word made to take taps while it is
-  asked: not its own card's face, a box inside the card or one over it, unless the word shows through it, three quarters
-  of its ink or more in all and in each eighth of it across, as its pixels with that box and without it say), no card on
+  of text cut by its own box or by one around it (the tail of a «y»). On every board and screen it also looks for a star
+  of the sky on a line of text (a dot by a letter reads as one more mark; the path and the sky of grades, whose Milky
+  Way carries its dust under their labels, are left out), for a line Mborevi'i says that something is drawn over (his
+  bubble in the catch game, on a night to read and by ear with the voice off), and for anything drawn past the sides of
+  the card it stands in. A screen is measured at rest, the motions that end put at their end first. Then 2.º grado's
+  unit 6, in those two windows and in one of the drawing's own size, with the voice on and off, screen by screen as a
+  child gets through them (the rhyme game's rounds, the poem's hidden word and then the word written in, a run of the
+  tongue twister, Mborevi'i's turn in the song and the child's greetings in its third round, each game's end card, the
+  first game's text card, every question of the big star and its end card, Shine on the grade's last star); there it
+  also looks for anything the screen clips, text under 12 px (the size of the line under every game's title), a line of
+  syllable chips on more than two rows, a row of the text card whose Guarani takes more than two lines and «Ehendu raẽ»
+  live while a round of the tongue twister or the song is under way (it rests then, dimmed), and keeps each screen in
+  `render/overflow/`. Then 3.º grado's unit 1 in the same way, in the same three windows: a thing's card with its task
+  under it, what a task needs, the house at night, the recipe in order, the sentence and every question of the big star,
+  each as it opens, after a miss, answered and at its end, each of the night's sentences whole in its boxes, then its
+  star on Shine and the path once all that is written is played. Then 3.º grado's unit 2, the same way: the words from
+  before that open a night, every page of its two tales, the guess, the pictures in order, each question of the map with
+  its page open, the story a child makes and tells, and the big star. Then every big star that can be played (the 22 of
+  Preescolar and 1.º to 3.º grado), with the voice off, played to its end card in the two phone windows: a star of the
+  sky on the card's lines, a line Mborevi'i says covered, anything the screen clips. Then the path's header (the unit's
+  place in its grade, its title, its Spanish, or that alone where it has no title in Guarani yet) with each of the 61
+  units, those of the grades still being written too, in the three windows of the unit 6 pass: each unit is shown
+  reopened by its big star, where Mborevi'i stands closest to the header, and no line of the header may reach what is
+  drawn of him (raised by the 4 px of his bob or by his hop, whichever is more: the rise of the path's hop keyframes,
+  read from `Main.dc.html`), a star of the path or another control; each title in Guarani is on one line, at 18 px or
+  more. The small stars each lit big star keeps must show whole, also those of the star that begins the path, right
+  above the night's card, with the card of the unit's first night, the tallest. In the window of the drawing's own size
+  it also focuses the title as the keyboard does, on each unit whose ring meets Mborevi'i (1.º grado's units 1, 2 and 8,
+  2.º grado's unit 4): where the ring's line crosses his drawing it must be drawn over him (the pixels with the ring,
+  without it, and without it and him), and a tap where the header meets his tap area must reach him. And it holds every
+  font file back from the first request and lets the fonts in one family at a time (Nunito, then Baloo 2 while Andika is
+  still loading, then Andika) on 2.º grado's unit 6 and 3.º grado's unit 1, whose headers change most as they come in:
+  after each, the measure the path keeps (the title's size, where Mborevi'i waits by the big star) must be the one a
+  fresh measure gives. Then the sky's sheet of units of every grade with nights, every unit lit, in those three windows:
+  no unit's name broken, each at 12 px or more; and the sky itself with that grade the child's own, its letters as they
+  are and 1.3 times larger: no grade's name on another's, none behind the card or under the header, nor its figure. Then
+  the pairs game's word cards, in those three windows: every word of every night that has the game on some track (43 of
+  them), face up three to a game on a reader's night, none broken, none past its card, each drawn at 12 px or more (the
+  least font size of it, its first letter and its first line, as the transforms it is drawn through scale it, so that a
+  word an animation's frame shrinks counts at the size it is drawn: in 3D where a box keeps its children's 3D,
+  `preserve-3d` with nothing that draws it flat, and not drawn at all through a transform that cannot be inverted, such
+  as a scale of 0 on any axis), whole (opacity and ink, 0.9 or more; the ink's alpha the strongest of its fill's and of
+  what else draws its letters, a shadow's or a stroke's colour, or its background, counted whole), at a contrast of 3 or
+  more to its card (WCAG's bar for large text; read from its pixels where its colours alone do not give it, its ink,
+  where the word drawn and the word hidden differ, against what is behind it, in each eighth of it across that holds a
+  twentieth of that ink (each at least 8 px wide: a narrow word has fewer parts), so that a part of it drawn near the
+  colour behind it counts where it fills about as much: a filter that changes colours, a backdrop filter, a blend mode,
+  a background image on the card or inside it, a face that lets what is behind it through, what its card draws itself,
+  its `::before` or `::after`, its letters drawn with their background, a shadow or a stroke, or a box drawn over it;
+  and then shown, its ink at least six tenths of the pixels its letters cover drawn plain, in black and in white
+  (without a box drawn over it), and four tenths in each eighth of it across, so that a part of it drawn in the colour
+  behind it counts), neither mirrored nor turned (by more than 5°, written down the card, or turned along an offset
+  path, a `path()`'s way read where the word is on it), blurred, cut by a clip-path or a mask (one that leaves its
+  letters as they are drawn without it, as rounded corners do, is not counted), nor covered (what the page's hit test
+  finds at the middle of each of its lines must be the word or inside it, the word made to take taps while it is asked:
+  not its own card's face, a box inside the card or one over it, unless the word shows through it, three quarters of its
+  ink or more in all and in each eighth of it across, as its pixels with that box and without it say), no card on
   another, and nothing clipped (past the screen's clip on any side, or past its padded content box at the bottom),
   measured as a child who asked for less motion sees the game (each word card focused too, as a tap leaves it and as the
   keyboard does, every card measured then, and the pairs found, every card matched), and as one who did not sees it
@@ -1618,20 +1621,21 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   finds anything clipped, a tap area under 64 px, a star on a line, a line covered, something past its card, a word
   broken, text too small, a line on too many rows, «Ehendu raẽ» live during a round, a header on Mborevi'i, a star or a
   control, a title in Guarani on two lines or under 18 px, a screen's title on who stands by it, tonight's star under
-  the card, a grade of the sky behind its card or on another, a line of text cut by its own box, the title's ring drawn
-  under him or a tap there not reaching him, a header's measure kept stale as a font comes in, a big star's small stars
-  covered, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not shown, mirrored,
-  turned, blurred, cut or covered, a card on another, a game's word cards face up not one for each of its words, an
-  animation it cannot hold, its pixel reader reading its fixture cards wrong, a screen or an end card it cannot reach,
-  or an error the page throws in those last seven passes. `--boards`, `--screens`, `--unit6`, `--g3`, `--tales`,
-  `--ends`, `--heads` or `--words` runs only that pass: every board on its own, the app's screens in the two phone
-  windows, 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars' end cards, the path's headers, or the
-  sky's sheets of units and the pairs game's word cards; several commands with a pass each make the whole, at once. CI
-  runs `--words`, `--heads`, `--g3`, `--tales` and `--screens` on every push. `HINTING=none`, `slight`, `medium` or
-  `full` launches its Chromium with `--font-render-hinting=` that value (unset, nothing is passed; any other value stops
-  the run, with exit code 2). Where fonts are hinted, a line's width does not follow its size in proportion: GitHub's
-  runner lays text out as `medium` or `full` do here (headless Chromium hints in full unless told otherwise; the colour
-  fringes it also draws move no width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
+  the card, a grade of the sky behind its card, under its header or on another, a line of text cut by its own box or by
+  one around it, the title's ring drawn under him or a tap there not reaching him, a header's measure kept stale as a
+  font comes in, a big star's small stars covered, a word card's word not drawn, past its card, under 12 px, faint, low
+  in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards face
+  up not one for each of its words, an animation it cannot hold, its pixel reader reading its fixture cards wrong, a
+  screen or an end card it cannot reach, or an error the page throws in those last seven passes. `--boards`,
+  `--screens`, `--unit6`, `--g3`, `--tales`, `--ends`, `--heads` or `--words` runs only that pass: every board on its
+  own, the app's screens in the two phone windows, 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars'
+  end cards, the path's headers, or the sky's sheets of units and the pairs game's word cards; several commands with a
+  pass each make the whole, at once. CI runs `--words`, `--heads`, `--g3`, `--tales` and `--screens` on every push.
+  `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with `--font-render-hinting=` that value (unset,
+  nothing is passed; any other value stops the run, with exit code 2). Where fonts are hinted, a line's width does not
+  follow its size in proportion: GitHub's runner lays text out as `medium` or `full` do here (headless Chromium hints in
+  full unless told otherwise; the colour fringes it also draws move no width), so `HINTING=full node
+  tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays four more nights there: the first
   of 2.º grado's unit 6, from the path with units 1 to 5 lit (kept on the device as a child's would be), with the text

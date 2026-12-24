@@ -108,6 +108,24 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   if (rule === undefined) { if (/data-ring="head"/.test(src.replace(/<helmet>[\s\S]*?<\/helmet>/g, ''))) problems.push(f + ' rings its header with no rule for the title\'s ring'); return; }
   if (!/(^|;)z-index:2(;|$)/.test(rule) || !/(^|;)pointer-events:none(;|$)/.test(rule)) problems.push(f + ': while the title\'s ring shows, the header is not lifted above what is drawn after it and letting taps through (' + rule + ')');
 });
+/* …and a small control whose tap area reaches over what is beside it (64 px square, with margins under nothing: Back,
+   close, «Para grandes», a word's speaker) has its ring round what is drawn of it, by App's one rule, which finds it by
+   how its style is written; the sky's «Jugar otra vez», whose area reaches over the line above it, round its pill */
+{
+  const app = fs.readFileSync('project/App.dc.html', 'utf8'), at = (tag) => tag + '[style*="width: 64px"][style*="margin: -"]:focus-visible';
+  if (!app.includes(at('a') + ',' + at('button') + '{outline-offset:-10px}')) problems.push('App.dc.html: the keyboard\'s ring on Back goes round its whole tap area, past the window\'s edge and through the words beside it');
+  let small = 0;
+  fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
+    for (const [, tag, style] of fs.readFileSync('project/' + f, 'utf8').matchAll(/<(a|button)\b[^>]*? style="([^"]*)"/g)) {
+      if (!/width: 64px; height: 64px/.test(style) || !/margin[a-z-]*:[^;]*-\d/.test(style)) continue;
+      small++;
+      if (!style.includes('margin: -')) problems.push(f + ': App\'s rule for the ring of a small control does not find this ' + tag + ' (' + style.slice(0, 80) + '…)');
+    }
+  });
+  if (small < 20) problems.push('only ' + small + ' small controls were looked at for their ring');
+  const sky = fs.readFileSync('project/Sky.dc.html', 'utf8');
+  if (!/button\[data-ring="pill"\]:focus-visible\{outline:none\}button\[data-ring="pill"\]:focus-visible>div\{outline:2px solid/.test(sky) || !/openUnits \}\}"[^>]*data-ring="pill"/.test(sky)) problems.push('Sky.dc.html: the ring of «Jugar otra vez» goes through the line above it');
+}
 /* Every screen the App shows has one heading, its title, which the App moves the focus to on a screen change (else a
    screen reader or the keyboard would land on a nameless box that holds the whole screen); with a line of text right
    under it in the same block, the title's ring goes round the block (data-ring), not through that line */
