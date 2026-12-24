@@ -377,12 +377,13 @@ repository's `main` branch as it is, with no build step:
   the page's main area (`role="main"`), so a screen reader can go straight to it.
 - **Small fingers, keys and eyes.** A tap is heard while a thumb rests on the glass, when two fingers land on one button
   (as one tap), and when the finger slides as it taps, as a small child's does; on what is no button too, a picture that
-  says its word again or a grade's name in the sky (`data-tap` on it says so). Fingers that come down together on
-  different buttons are a palm laid on the screen, and press none. Two fingers that slide apart enlarge the page, for
-  whoever sees little; a round button in the corner then shows the whole screen again, since a child who did it by
-  chance would have no other button in view. The space bar presses the app's links, which are drawn as keys, as it does
-  its buttons. A high-contrast theme of the system leaves the app its own colours: with the theme's, the close and back
-  keys, the speaker and the option chosen were lost.
+  says its word again or a grade's name in the sky (`data-tap` on it says so), though not a swipe across it, as one
+  turns a page. Fingers that come down together on different buttons are a palm laid on the screen, and press none;
+  beside a button, one on such a picture counts for nothing. Two fingers that slide apart enlarge the page, for whoever
+  sees little; a round button in the corner then shows the whole screen again, since a child who did it by chance would
+  have no other button in view. The space bar presses the app's links, which are drawn as keys, as it does its buttons.
+  A high-contrast theme of the system leaves the app its own colours: with the theme's, the close and back keys, the
+  speaker and the option chosen were lost.
 - `runtime/dc.js` is this project's own runtime for the `.dc.html` boards, written from the format's specification.
 - React 18.3.1 runs it (`runtime/vendor/`, MIT licence in `LICENSE-react.txt`). The fonts are served by the site too
   (`runtime/fonts/`), so a visit asks nothing of any other server.

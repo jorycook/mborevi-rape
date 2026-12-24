@@ -302,7 +302,7 @@ function marked(hit) {
    answered with it at once, while its request still goes out: the first answer of the network, to any of them, ends
    that. An answer that comes after its copy has answered is kept all the same, for the next visit. The network's answer
    waits for nothing the phone keeps: the copy is looked for meanwhile. */
-var LIMIT = 6000, QUIET = 60000, dead = 0;
+var LIMIT = 6000, QUIET = 60000, dead = 0, more = null;
 
 /* A page, once all of it has come. Half a page (the line dropped in the middle of it, or went silent) would stay on the
    screen as it is, «cargando» for ever: the browser tells it nothing. And loaded again it may get the same half, while
@@ -325,11 +325,21 @@ self.addEventListener('fetch', function (e) {
   var page = req.mode === 'navigate', net = page ? asked.then(whole) : asked, late = false;
   /* The request of a page asked for as this worker starts is the browser's own: Chromium lets go of it, and of all that
      has come of it, once the copy has answered. So such a page is asked for once more, to be kept for the next visit:
-     on a line that is always so slow the phone would show the page it has for ever */
-  if (page) e.waitUntil(net.catch(function () {
-    var again = late && new Request(req.url);
-    return again && fetch(again).then(function (res) { if (good(res)) return keep(again, res); });
-  }).catch(function () {}));
+     on a line that is always so slow the phone would show the page it has for ever. (That request is let go of when a
+     page is asked for anew: of two requests for one address the browser makes the second wait for the first, up to
+     twenty seconds, so on a line that answers again the child would have to wait all the same) */
+  if (page) {
+    if (more) more.abort();
+    more = null;
+    e.waitUntil(net.catch(function () {
+      var again = late && new Request(req.url);
+      more = again && self.AbortController ? new AbortController() : null;
+      return again && fetch(again, more ? { signal: more.signal } : {}).then(function (res) {
+        dead = 0;
+        if (good(res)) return keep(again, res);
+      });
+    }).catch(function () {}));
+  }
   e.respondWith(new Promise(function (answer, fail) {
     /* (a copy is read once: when the network gives up after it has answered, nothing more is given) */
     var over = false, timer, looked = copy(req).catch(function () {});

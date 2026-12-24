@@ -2712,8 +2712,9 @@ const copiesOf = (p) => p.evaluate(async () => {
   }
 
   // 57. fingers, as a small child has them: a tap is heard while a thumb rests on the glass, and when the finger slides
-  //     as it taps, also on what is no button (a grade's name in the sky, the picture of a new word); two fingers that
-  //     slide are no tap, a plain tap is one click, and a finger that scrolls a list presses nothing in it
+  //     as it taps, also on what is no button (a grade's name in the sky, the picture of a new word); a finger that lands
+  //     on that picture as another taps a button takes nothing from it, and a swipe across the picture is no tap; two
+  //     fingers that slide are no tap, a plain tap is one click, and a finger that scrolls a list presses nothing in it
   if (want(57)) {
     const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 640 } }); const p = await ctx.newPage();
     const cdp = await ctx.newCDPSession(p);
@@ -2761,6 +2762,12 @@ const copiesOf = (p) => p.evaluate(async () => {
       both.push((await clicks()).join('; '));
     }
     check('…and two that land together on one button press it once', both.every(once), JSON.stringify(both));
+    /* one that slides far, but on one wide button */
+    await send('touchStart', [{ x: cx + 60, y: cy, id: 1 }]);
+    for (let k = 1; k <= 5; k++) { await p.waitForTimeout(25); await send('touchMove', [{ x: cx + 60 - 24 * k, y: cy, id: 1 }]); }
+    await send('touchEnd', []); await p.waitForTimeout(500);
+    const wide = await clicks();
+    check('…and one that slides far on a wide button, and lifts on it, presses it', wide.length === 1 && /¡Vamos!/.test(wide[0]) && !/no finger/.test(wide[0]), JSON.stringify(wide));
     /* a finger that scrolls the grown-ups' list over a button of it */
     const p2 = await ctx.newPage(); const cdp2 = await ctx.newCDPSession(p2);
     await seeded(p2, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
@@ -2789,6 +2796,23 @@ const copiesOf = (p) => p.evaluate(async () => {
     const said = [];
     for (const how of [slid, thumbed]) { await p3.waitForTimeout(1500); const at = await middle('#frame svg[data-tap]'); await p3.evaluate(() => { window.__said = 0; }); await how(at); said.push(await p3.evaluate(() => window.__said)); }
     check('…and both are heard on what is no button: a grade\'s name in the sky picks it, the picture of a new word says it again', /^5\.º/.test(names[0]) && /^3\.º/.test(names[1]) && said.every((n) => n === 1), JSON.stringify([names, said]));
+    /* a swipe across the picture, as to turn a page */
+    const pic = await middle('#frame svg[data-tap]');
+    await p3.waitForTimeout(1500); await p3.evaluate(() => { window.__said = 0; });
+    await touch('touchStart', { x: pic.x + 70, y: pic.y, id: 1 }); for (let k = 1; k <= 7; k++) { await p3.waitForTimeout(25); await touch('touchMove', { x: pic.x + 70 - 20 * k, y: pic.y, id: 1 }); } await touch('touchEnd'); await p3.waitForTimeout(700);
+    const swipe = await p3.evaluate(() => window.__said);
+    check('…but a swipe across that picture says nothing', swipe === 0, String(swipe));
+    /* two at once, one on the picture and one on the button that says the word: whichever lands first */
+    await p3.evaluate(() => { window.__hit = []; document.addEventListener('click', (e) => { const t = e.target.closest('a, button'); window.__hit.push(t ? t.getAttribute('aria-label') || t.textContent.trim() : 'the picture'); }); });
+    const beside = [];
+    for (const gap of [0, 60, -60]) {
+      await p3.waitForTimeout(1500);
+      const pic = { ...(await middle('#frame svg[data-tap]')), id: 1 }, key = { ...(await middle('#frame button[aria-label^="Ehendu"]')), id: 2 }, [a, z] = gap < 0 ? [key, pic] : [pic, key];
+      if (gap) { await touch('touchStart', a); await p3.waitForTimeout(Math.abs(gap)); }
+      await touch('touchStart', a, z); await p3.waitForTimeout(70); await touch('touchEnd'); await p3.waitForTimeout(500);
+      beside.push((await p3.evaluate(() => window.__hit.splice(0))).join('; '));
+    }
+    check('…and a finger on that picture as another taps a button takes nothing from it: the button is pressed, once', beside.every((s) => /^Ehendu[^;]*$/.test(s)), JSON.stringify(beside));
     await ctx.close();
   }
 
@@ -4093,9 +4117,11 @@ const copiesOf = (p) => p.evaluate(async () => {
   // the page nothing, and it would say «cargando» for ever. With the worker in charge half of it never reaches the
   // screen: the phone's copies open the app, at once, or after the six seconds a silent line is waited for; and in a
   // browser just opened (its worker is not running: the page's request is then the browser's own, which lets go of it
-  // as the copy answers) the page is asked for once more, so that the next visit has the new one. A first visit has no
-  // copies: the page loads itself again ten seconds later, and opens if the line is back. One that came whole is let be
+  // as the copy answers) the page is asked for once more, so that the next visit has the new one; and if that is not
+  // answered either, it does not keep the next visit waiting. A first visit has no copies: the page loads itself again
+  // ten seconds later, and opens if the line is back. One that came whole is let be
   if (want(83)) {
+    const stopped = async (ctx, p) => { const s = await ctx.newCDPSession(p); await s.send('ServiceWorker.enable'); await s.send('ServiceWorker.stopAllWorkers'); await s.detach(); };
     const one = async (known, how, opened) => {
       const site = await pagesLike(), { START, text, firstVisit } = visits(site), ctx = await b.newContext(phone);
       try {
@@ -4105,7 +4131,7 @@ const copiesOf = (p) => p.evaluate(async () => {
         const PAGE = /^\/index\.html$/;
         site.set({ stamp: '\n', tear: how === 'breaks off' ? PAGE : null, stall: how === 'goes silent' ? PAGE : null, lose: known ? /^\/(runtime|project)\// : null });
         const p = await ctx.newPage();
-        if (opened) { const s = await ctx.newCDPSession(p); await s.send('ServiceWorker.enable'); await s.send('ServiceWorker.stopAllWorkers'); await s.detach(); }
+        if (opened) await stopped(ctx, p);
         const t0 = Date.now();
         /* (the load of a page that never comes whole never ends) */
         p.goto(START).catch(() => {});
@@ -4125,10 +4151,29 @@ const copiesOf = (p) => p.evaluate(async () => {
         return { kept: kept.map((n) => (n === now ? 'new' : 'the one before')).join(), how, t, at, open: /NOCHE 3 DE 3|Epáy/.test(t), again: await p.evaluate(() => !!sessionStorage.getItem('mborevi-rape-again')).catch(() => null) };
       } finally { await ctx.close(); await site.close(); }
     };
-    const [cut, silent, first, whole, late] = await Promise.all([one(true, 'breaks off'), one(true, 'goes silent'), one(false, 'breaks off'), one(false, ''), one(true, 'goes silent', true)]);
+    /* a new start page, two requests for it that are never answered, and then the next visit */
+    const anew = async () => {
+      const site = await pagesLike(), { START, firstVisit } = visits(site), ctx = await b.newContext(phone), PAGE = '/index.html';
+      try {
+        site.set({ maxAge: 0 });
+        await (await firstVisit(ctx)).p.close();
+        site.set({ files: { [PAGE]: fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('<title>', '<meta name="tp-new"><title>') }, watch: PAGE, hang: PAGE });
+        const p = await ctx.newPage(), asked = async (n) => { for (let i = 0; i < 100 && site.asks().length < n; i++) await p.waitForTimeout(100); return site.asks().length; };
+        await stopped(ctx, p);
+        const fresh = () => p.evaluate(() => !!document.querySelector('meta[name="tp-new"]')).catch((e) => e.message), open = p.goto(START, { waitUntil: 'commit' });
+        await asked(1); site.set({ hang: PAGE });
+        await open; const before = await fresh(), twice = await asked(2);
+        await p.waitForTimeout(1500);
+        const t0 = Date.now(); await p.goto(START, { waitUntil: 'commit' }); const at = Date.now() - t0;
+        await p.waitForTimeout(500);
+        return { before, twice, at, after: await fresh() };
+      } finally { await ctx.close(); await site.close(); }
+    };
+    const [cut, silent, first, whole, late, next] = await Promise.all([one(true, 'breaks off'), one(true, 'goes silent'), one(false, 'breaks off'), one(false, ''), one(true, 'goes silent', true), anew()]);
     const said = (r) => (r.how || 'whole') + ': «' + r.t.slice(-60) + '» after ' + r.at + ' ms' + (r.again ? ', loaded again' : '');
     check('a start page that breaks off halfway, or goes silent, with the worker in charge: the phone\'s copies open the app, at once, or after six seconds', cut.open && silent.open && silent.at > 6000 && cut.at < silent.at - 2000 && cut.again === false && silent.again === false, said(cut) + ' | ' + said(silent));
     check('…and in a browser just opened the page that did not come in time is kept even so, for the next visit', late.open && late.at > 6000 && late.kept === 'new,new', said(late) + ', its copies: ' + late.kept);
+    check('…and where that request is not answered either, the next visit does not wait for it: the new page comes at once', next.before === false && next.twice === 2 && next.after === true && next.at < 4000, JSON.stringify(next));
     check('…on a first visit it loads itself again ten seconds later; one that came whole is let be', first.open && first.again === true && first.at > 9500 && whole.open && whole.again === false, said(first) + ' | ' + said(whole));
   }
 

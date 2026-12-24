@@ -109,10 +109,11 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   if (!/(^|;)z-index:2(;|$)/.test(rule) || !/(^|;)pointer-events:none(;|$)/.test(rule)) problems.push(f + ': while the title\'s ring shows, the header is not lifted above what is drawn after it and letting taps through (' + rule + ')');
 });
 /* …and a small control whose tap area reaches over what is beside it (64 px square, with margins under nothing: Back,
-   close, «Para grandes», a word's speaker) has its ring round what is drawn of it, by App's one rule, which finds it by
-   how its style is written (the word's speaker, whose circle is wider, has it a little further out); the sky's «Jugar
-   otra vez», whose area reaches over the line above it, round its pill; and a button that draws a dark edge of its own,
-   round that edge, for on it nobody could tell the ring */
+   close, «Para grandes», a word's speaker) has its ring round what is drawn of it, by App's rule, which finds it by how
+   its style is written (a second one has the word's speaker's, whose circle is wider, a little further out); the sky's
+   «Jugar otra vez», whose area reaches over the line above it, round its pill; and a button that draws a dark edge of
+   its own, round that edge, for on it nobody could tell the ring. (And the card of a figure of the sky shows its lines
+   whole with letters one and a half times larger, which overflow.js does not draw) */
 {
   const app = fs.readFileSync('project/App.dc.html', 'utf8'), at = (tag) => tag + '[style*="width: 64px"][style*="margin: -"]:focus-visible';
   if (!app.includes(at('a') + ',' + at('button') + '{outline-offset:-10px}')) problems.push('App.dc.html: the keyboard\'s ring on Back goes round its whole tap area, past the window\'s edge and through the words beside it');
@@ -128,6 +129,7 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   });
   if (small < 20) problems.push('only ' + small + ' small controls were looked at for their ring');
   const sky = fs.readFileSync('project/Sky.dc.html', 'utf8');
+  if (!sky.includes('line-height: 1.36em; max-height: 1.36em; display: flex; flex-wrap: wrap; gap: 0.3em') || !sky.includes('max-height: max(1.15em, calc(74px - 1.8em))')) problems.push('Sky.dc.html: with letters one and a half times larger the card\'s lines are cut at the foot');
   if (!/button\[data-ring="pill"\]:focus-visible\{outline:none\}button\[data-ring="pill"\]:focus-visible>div\{outline:2px solid/.test(sky) || !/openUnits \}\}"[^>]*data-ring="pill"/.test(sky)) problems.push('Sky.dc.html: the ring of «Jugar otra vez» goes through the line above it');
 }
 /* What answers a tap though it is no button (a picture that says its word again, a grade's name in the sky, Mborevi'i

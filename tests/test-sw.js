@@ -8,7 +8,8 @@
      as without the worker, and one the site says it has not got (404) is not answered with a copy;
    - on a line that is up and answers nothing the copy answers after six seconds, the next files at once for a minute,
      and the first answer of the network ends that; a file with no copy goes on waiting, a big one that comes slowly is
-     not cut, and an answer that comes late is kept for the next visit;
+     not cut, and an answer that comes late is kept for the next visit: a page whose request the browser lets go of is
+     asked for once more for it, until it is asked for anew;
    - a page is given once all of it has come: its copy answers for one that breaks off halfway, at once, and for one
      that goes silent halfway, after the same six seconds;
    - whatever breaks a visit off (a full phone, a browser closed after any step of the writing, an answer that ends in
@@ -103,14 +104,20 @@ const phone = () => {
 const worker = (P, net) => {
   const on = {}, clock = { now: 1e12, queue: [] }, waiting = new Set();
   P.open = new Set();
-  const self = { addEventListener: (t, f) => { on[t] = f; }, skipWaiting() { W.turns++; }, clients: { claim: async () => {} }, registration: { scope: SITE } };
+  const self = { AbortController, addEventListener: (t, f) => { on[t] = f; }, skipWaiting() { W.turns++; }, clients: { claim: async () => {} }, registration: { scope: SITE } };
   const asked = [];
+  const gone = [];
   vm.runInNewContext(SRC, { self, caches: P.caches, Headers, Response, Request, URL, Promise, console,
-    fetch: (r) => { asked.push(address(r)); const sent = Promise.resolve().then(() => net(address(r))); return r.dropped ? Promise.race([sent, r.dropped]) : sent; },
+    get AbortController() { if (!self.AbortController) throw new ReferenceError('AbortController is not defined'); return self.AbortController; },
+    fetch: (r, o) => {
+      asked.push(address(r));
+      const sent = Promise.resolve().then(() => net(address(r))), stop = o && o.signal && new Promise((_, no) => o.signal.addEventListener('abort', () => { gone.push(address(r)); no(new DOMException('let go of', 'AbortError')); }));
+      return Promise.race([sent, r.dropped, stop].filter(Boolean));
+    },
     Date: { now: () => clock.now },
     setTimeout: (f, ms) => { const t = { f, at: clock.now + ms }; clock.queue.push(t); return t; },
     clearTimeout: (t) => { clock.queue = clock.queue.filter((x) => x !== t); } });
-  const W = { asked, P, waits: [], turns: 0 };
+  const W = { asked, gone, self, P, waits: [], turns: 0 };
   /* a request: what it was answered with, once it is (text, whether it is marked as the copy), and when (o.cold: for a
      page, as the worker starts; that request is the browser's own, and Chromium lets go of it once the page has its
      answer) */
@@ -289,6 +296,24 @@ const ALL = FILES.map(bare).sort();
     /* …to which the site may answer that it is in trouble, or send the browser elsewhere: that is no page to keep */
     const poor = async (o) => { const S = await visited('one'), out = [], L = worker(S, () => (out.push(1), out.length > 1 ? answer('start two', o) : new Promise(() => {}))); L.ask('', { mode: 'navigate', cold: true }); await L.pass(8000); return [S.kept()[''], out.length]; };
     same('…and kept only if it is a good answer', [await poor(), await poor({ status: 503 })], [['start two', 2], ['start one', 2]]);
+    const cold = { mode: 'navigate', cold: true };
+    /* …also where a part of the page had come when the browser let go of it */
+    { let part; const S = await visited('one'), L = worker(S, () => (part ? answer('start two') : answer(new ReadableStream({ start(c) { part = c; c.enqueue(new TextEncoder().encode('half ')); } })))), j = L.ask('', nav);
+      await L.pass(6000); part.error(new TypeError('Failed to fetch')); await L.pass(10);
+      same('…also where a part of it had come', [j.at, j.text, L.asked.length, S.kept()['']], [6000, 'start one', 2, 'start two']); }
+    /* …the worker is kept alive until it has come, and the answer ends the quiet minute, as any other does */
+    { let come; const S = await visited('one'), L = worker(S, (u) => (/dc\.js/.test(u) || L.asked.length < 2 ? never() : new Promise((ok) => { come = () => ok(answer('start two')); })));
+      const alive = () => Promise.race([Promise.all(L.waits).then(() => 'ended'), settle().then(() => 'waiting')]);
+      L.ask('', cold); await L.pass(8000); const before = await alive(), quiet = L.ask('runtime/dc.js'); await L.pass(10);
+      come(); await L.pass(10); L.waits.length = 1; const after = await alive(), ended = L.ask('runtime/dc.js'); await L.pass(1000);
+      same('…the worker is kept alive until it has come', [before, after, S.kept()['']], ['waiting', 'ended', 'start two']);
+      same('…and it ends the quiet minute', [quiet.at, ended.at], [0, null]); }
+    /* …and it is let go of when a page is asked for anew, not for another file (the browser has the second of two
+       requests for one address wait for the first); a browser that cannot let go of a request asks for it all the same */
+    { const S = await visited('one'), L = worker(S, never); L.ask('', cold); await L.pass(8000); L.ask('runtime/dc.js'); await L.pass(10); const before = L.gone.length; L.ask('', nav); await L.pass(10);
+      same('…and is let go of when a page is asked for anew', [L.asked.map((u) => u.slice(SITE.length)), before, L.gone], [['', '', 'runtime/dc.js', ''], 0, [SITE]]);
+      const T = await visited('one'), M = worker(T, () => (M.asked.length < 2 ? never() : answer('start two'))); delete M.self.AbortController; M.ask('', cold); await M.pass(8000);
+      same('…with no AbortController too', [T.kept()[''], M.asked.length], ['start two', 2]); }
     /* …not where its copy answered because the request failed: there is no line to ask on */
     const N = worker(await visited('one'), down), i = N.ask('', nav);
     await N.pass(20000);
