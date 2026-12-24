@@ -72,8 +72,8 @@ const script = (f, rev) => {
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* what its browser keeps. room: how many characters fit (a full phone has none to spare); shut: nothing is written;
    blind: nothing can be read either, or not the entries a function says; refuse: is the write of this number refused
-   (tries: those asked for so far)?; left: how many more changes are made before the page that makes them is closed;
-   build: the version of the app that the site gives it */
+   (tries: those asked for so far; last: the entry it is for)?; left: how many more changes are made before the page
+   that makes them is closed; build: the version of the app that the site gives it */
 const phoneOf = (kept) => {
   const ph = { kept: Object.assign({}, kept), room: Infinity, shut: false, blind: false, tries: 0, refuse: null, left: Infinity, open: [], build: 'one', wrote: [] };
   ph.size = () => Object.keys(ph.kept).reduce((n, k) => n + k.length + ph.kept[k].length, 0);
@@ -96,6 +96,7 @@ const storageOf = (ph, page) => {
     getItem(k) { if (typeof ph.blind === 'function' ? ph.blind(k) : ph.blind) throw new Error('SecurityError'); return own(ph.kept, k) ? ph.kept[k] : null; },
     setItem(k, v) {
       const text = String(v), had = own(ph.kept, k) ? k.length + ph.kept[k].length : 0;
+      ph.last = k;
       if (ph.shut || ph.blind || (ph.tries++, ph.refuse && ph.refuse(ph.tries)) || ph.size() - had + k.length + text.length > ph.room) throw new Error('QuotaExceededError');
       if (own(ph.kept, k) && ph.kept[k] === text) return;
       closed();
@@ -1504,8 +1505,10 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   a.night('g1u01n2'); a.act.go('Players'); a.act.play('guyra');
   ph.room = Infinity;
   b.night('g1u01n3');
+  ph.room = ph.size();
   a.act.go('Players');
   const card = cards(a).split(' | ')[0], kept = nights(ph, 1);
+  ph.room = Infinity;
   a.act.play('jagua');
   check('what a full phone did not keep of a child is there beside what another copy has kept since', kept === 'g1 2' && nights(ph, 1) === 'g1 3' && card === 'El perro: 1.º grado, 9 estrellas' && a.view().stars === 9, kept + ' ' + nights(ph, 1) + ' ' + card + ' ' + a.view().stars);
 }
@@ -1523,24 +1526,97 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   pg.night();
   check('…with the word they missed there still to go over', ph.rec(2).grade === 'pre' && (ph.rec(2).missed.pre || []).join() === pg.C.fold(word), ph.kept[at(2)]);
 }
-/* …on the way to the board that asks who plays too, once there is room: the page may be closed there. What is kept then
-   is no more this page's own: what another copy changes since stays changed */
-[false, true].forEach((first) => {
-  const ph = three(), a = open(ph), it = first ? ', also of one who has come to the first place' : '';
+/* …on the way to the board that asks who plays too, once there is room: the page may be closed there; and with the next
+   thing done, by them or by another child. What is kept then is no more this page's own: what another copy changes
+   since stays changed */
+[false, true].forEach((first) => ['on the way to who plays', 'as they play on', 'as another child plays'].forEach((way) => {
+  const ph = three(), a = open(ph), it = way + (first ? ', also of one who has come to the first place' : '');
   a.act.play('guyra');
   ph.room = ph.size();
   const night = a.night();
   a.act.grade('g3');
-  if (first) { a.act.go('Players'); a.act.play("ka'i"); a.act.go('Grownups'); a.act.remove('jagua'); ph.room = ph.size(); a.act.go('Players'); a.act.play('guyra'); }
+  if (first) { const c = open(ph); c.act.play("ka'i"); c.act.go('Grownups'); c.act.remove('jagua'); ph.room = ph.size(); c.close(); a.act.go('Players'); a.act.play('guyra'); }
+  if (/another/.test(way)) { a.act.go('Players'); a.act.play("ka'i"); }
   const n = first ? 1 : 2, had = ph.rec(n).grade + ' ' + nights(ph, n);
   ph.room = Infinity;
-  a.act.go('Players');
-  check('what a full phone did not keep is, once there is room, on the way to who plays' + it, had === 'pre pre 2' && ph.rec(n).grade === 'g3' && nights(ph, n) === 'pre 3' && !!a.C.session(night), had + ' | ' + ph.rec(n).grade + ' ' + nights(ph, n));
+  if (/who plays$/.test(way)) a.act.go('Players'); else a.night();
+  check('what a full phone did not keep is, once there is room, ' + it, had === 'pre pre 2' && ph.rec(n).grade === 'g3' && /pre 3$/.test(nights(ph, n)) && !!a.C.session(night), had + ' | ' + ph.rec(n).grade + ' ' + nights(ph, n));
   const b = open(ph);
   b.act.play('guyra'); b.act.grade('g1'); b.close();
+  a.act.go('Players'); a.act.play('guyra');
+  check('…and does not come back over what another copy changes since (' + it + ')', where(a) === 'Main ' + n + ' g1' && ph.rec(n).grade === 'g1', where(a) + ' ' + ph.rec(n).grade);
+}));
+/* …and as soon as there is room, whoever plays: the page may be closed before that child plays again. The voice and the
+   language of home are the phone's, and stay as they are kept by then */
+{
+  const ph = three(), a = open(ph);
+  a.act.play('jagua');
+  ph.room = ph.size();
+  a.night(); a.act.save({ voice: false });
+  a.act.go('Players'); a.act.play('guyra'); a.night();
+  check('(two children played on a full phone: nothing of either is kept, and it is said)', nights(ph, 1) === 'g1 3' && nights(ph, 2) === 'pre 2' && !ph.rec(1).checks.g1 && a.C.cannotKeep(), nights(ph, 1) + ' ' + nights(ph, 2));
+  ph.room = Infinity;
+  a.C.store(Object.assign({}, a.st(), { voice: true }));
+  a.close();
+  check('what a full phone did not keep of a child is kept once there is room, though another one plays', Object.keys(ph.rec(1).checks.g1 || {}).length === 1 && Object.keys(ph.rec(2).done.pre).length === 3, ph.text());
+  check('…with the voice as it was put on since, for every child', [1, 2, 3].every((n) => ph.rec(n).voice !== false), [1, 2, 3].map((n) => ph.rec(n).voice));
+}
+/* …where the room is enough for the one who plays alone, it is still said that something is not kept; a record of a
+   newer version is not written over; and nothing is written of a child who was started over in another copy since */
+{
+  const ph = three(), a = open(ph);
+  a.act.play('jagua');
+  ph.room = ph.size();
+  a.night();
+  a.act.go('Players'); a.act.play("ka'i"); a.night();
+  a.act.go('Players'); a.act.play('guyra');
+  const before = ph.kept[at(1)];
+  ph.refuse = () => ph.last === at(1) || ph.last === at(3);
+  ph.room = Infinity;
+  a.night();
+  check('…where the other one\'s still cannot be written, it is still said so', Object.keys(ph.rec(2).done.pre).length === 3 && ph.kept[at(1)] === before && a.C.cannotKeep(), nights(ph, 2));
+  ph.refuse = null;
+  const newer = JSON.stringify(Object.assign(ph.rec(1), { v: 99 }));
+  ph.kept[at(1)] = newer;
+  a.C.store(a.st());
+  check('…over a newer version\'s record it is not, and the next child\'s is kept all the same', ph.kept[at(1)] === newer && nights(ph, 3) === 'g2 2' && !a.C.cannotKeep(), nights(ph, 3) + ' ' + a.C.cannotKeep());
+  ph.kept[at(1)] = before;
+  const b = open(ph);
+  b.act.play('jagua'); b.act.go('Grownups'); b.act.startOver();
+  const over = ph.kept[at(1)];
+  a.C.store(a.st());
+  check('…nor into the path of one who has started over in another copy since', ph.kept[at(1)] === over && nights(ph, 1) === '', ph.kept[at(1)]);
+}
+/* …also as the app goes out of sight, where it may be closed for good: the one who plays, and on who plays */
+['guyra', ''].forEach((pic) => {
+  const ph = three(), a = open(ph), hide = (state) => { a.w.document.visibilityState = state; a.on.visibilitychange(); a.settle(); };
   a.act.play('guyra');
-  check('…and does not come back over what another copy changes since' + it, where(a) === 'Main ' + n + ' g1' && ph.rec(n).grade === 'g1', where(a) + ' ' + ph.rec(n).grade);
+  ph.room = ph.size();
+  a.night();
+  if (!pic) a.act.go('Players');
+  ph.room = Infinity;
+  hide('visible');
+  const had = nights(ph, 2);
+  hide('hidden');
+  check('what a full phone did not keep is tried again as the app goes out of sight' + (pic ? '' : ', on who plays too'), had === 'pre 2' && nights(ph, 2) === 'pre 3', had + ' ' + nights(ph, 2));
+  a.app.componentWillUnmount();
+  check('(it asks no more once it is gone)', !a.on.visibilitychange);
 });
+/* …and nothing of the first child, who had never started anew, shows with one whose own record cannot be read */
+{
+  const ph = family([['jagua', 'g1', 1], ['guyra', 'pre', 1]]);
+  ph.kept[at(2)] = ph.kept[at(2)].slice(0, 40);
+  const a = open(ph);
+  a.act.play('guyra'); a.act.startGrade('g1'); a.act.go('Main');
+  a.act.go('Players'); a.act.play('jagua');
+  ph.room = ph.size();
+  a.night();
+  a.act.go('Players'); a.act.play('guyra');
+  check('a child whose record cannot be read has a count of wipes of their own: what the first one could not keep is not theirs', a.view().stars === 0 && ph.rec(2).wipes > 0, a.view().stars + ' ' + ph.kept[at(2)]);
+  ph.room = Infinity;
+  a.night();
+  check('…and each has what they played', nights(ph, 1) === 'g1 2' && nights(ph, 2) === 'g1 1', nights(ph, 1) + ' | ' + nights(ph, 2));
+}
 /* …what could not be kept is nobody else's: not of a child added since under that number, with that animal */
 {
   const ph = family([['jagua', 'g1', 2], ['guyra', 'pre', 1]]), a = open(ph), b = open(ph);
@@ -1748,14 +1824,24 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   const ph = three(), pg = open(ph);
   pg.act.play('guyra');
   ph.room = ph.size();
-  const night = pg.night();
-  pg.act.go('Players'); pg.act.play("ka'i"); pg.act.go('Grownups');
-  check('(the first child taken away on a full phone)', pg.act.remove('jagua') === true && nights(ph, 1) === 'pre 2', nights(ph, 1));
+  const night = pg.night(), b = open(ph);
+  b.act.play("ka'i"); b.act.go('Grownups');
+  check('(the first child taken away on a full phone, in another copy)', b.act.remove('jagua') === true && nights(ph, 1) === 'pre 2', nights(ph, 1));
+  ph.room = ph.size();
   pg.act.go('Players'); pg.act.play('guyra');
   check('a night a full phone did not keep is still there when that child comes to the first place', !!pg.st().done[night] && pg.view().stars === 9, pg.view().stars);
   ph.room = Infinity;
   pg.night();
   check('…and is kept once there is room', nights(ph, 1) === 'pre 3' && pg.view().stars === 12 && Object.keys(ph.rec(1).checks.pre || {}).length === 1, nights(ph, 1) + ', ' + pg.view().stars);
+}
+/* …and in the room that the one taken away leaves, when it is this copy that takes them away */
+{
+  const ph = three(), pg = open(ph);
+  pg.act.play('guyra');
+  ph.room = ph.size();
+  pg.night();
+  pg.act.go('Players'); pg.act.play("ka'i"); pg.act.go('Grownups');
+  check('a night a full phone did not keep is kept in the room that a child taken away leaves', pg.act.remove('jagua') === true && nights(ph, 1) === 'pre 3', nights(ph, 1));
 }
 /* …also when they are the only one left */
 {
@@ -1777,9 +1863,9 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   ph.room = ph.size();
   const night = pg.night();
   pg.act.go('Players');
-  ph.room = Infinity;
   pg.act.play('jagua');
   pg.C.forget();
+  ph.room = Infinity;
   pg.app.state = pg.C.restore();
   check('(the first child\'s path set aside)', where(pg) === 'Players 0' && ph.keys() === ',-2,-3,-aside,-players' && nights(ph, 2) === 'pre 2', where(pg) + ' ' + ph.keys() + ' ' + nights(ph, 2));
   pg.act.play('guyra');

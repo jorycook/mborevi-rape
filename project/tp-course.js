@@ -2563,8 +2563,9 @@
     try { text = get(keyOf(n)); } catch (e) { return null; }
     onTo(n, pic);
     var o = orNull(function () {
-      if (n === 1 || text != null) return readOf(text);
-      /* (nothing kept of a child of the list: a record as on the day they were added) */
+      if (n === 1 || recordOf(text)) return readOf(text);
+      /* (nothing kept of a child of the list, or nothing that can be read: a record as on the day they were added, with
+         a count of wipes that is theirs alone) */
       return readOf(textOf(Object.assign(chosen(), { wipes: lacked[n + pic] || (lacked[n + pic] = newCount()) })));
     });
     /* (nothing kept of the first child, on a phone that was full from the start: what this page holds of them) */
@@ -2650,6 +2651,20 @@
     WORDS.forEach(function (f) { if (!had || JSON.stringify(mine[f]) !== (b[f] || '{}')) r[f] = mine[f]; });
     return r;
   }
+  /* What a full phone did not keep of the children who do not play now, tried again as soon as something can be
+     written: the page may be closed before they play again. The phone's own (the voice, the language of home) stays
+     as it is kept with them. */
+  function rest() {
+    if (!Object.keys(unkept).length) return;
+    (players() || []).forEach(function (p) {
+      var r = p.n === who ? null : recordOf(get(keyOf(p.n))), u = r && r !== 'newer' ? unkeptOf(r) : null;
+      if (!u) return;
+      var mine = Object.assign({}, u.mine, { track: u.base.track, voice: u.base.voice });
+      try { window.localStorage.setItem(keyOf(p.n), textOf(added(r, mine, u.base))); } catch (e) { writes = false; return; }
+      delete unkept[r.wipes || 0];
+      delete unkept[r.was];
+    });
+  }
   /* Several entries of the phone's storage changed as one (a text of null: the entry goes), in the order given: all of
      them (true), or, when one cannot be written, none: what was there is put back (twice over: an entry may need the
      room that one after it gives back). A browser that has come to write nothing at all could not put it back: it is
@@ -2668,11 +2683,15 @@
   /* Kept, as it changes. true when the child this copy plays is not there to be written any more: taken away, or
      started over, in another copy since this one read it (what this one holds is from before that). Nothing is written
      then, and the App asks what to show in its place (C.withKept), as it does when a 'storage' event tells it. true too
-     when that child has come to the first place: what they play is kept there, and the App goes on with them. */
+     when that child has come to the first place: what they play is kept there, and the App goes on with them. (Asked
+     for as the app goes out of sight too, and with nothing changed: what could not be written may have room by now,
+     of whoever it is.) */
   C.store = function (state) {
     var at = state && state.who;
+    if (!siteKey() || !state) return;
     /* (nobody plays yet; or the state is of another child than the one this copy has gone on to) */
-    if (!siteKey() || !state || !who || (typeof at === 'number' && at !== who && at !== moved)) return;
+    if (!who) { orNull(rest); return; }
+    if (typeof at === 'number' && at !== who && at !== moved) return;
     /* the grade in play: not the grade of a unit reopened from the sky, which a visit to come does not open on; the
        unit a grown-up opened, until all of it is done */
     var big = heldOf(state);
@@ -2690,6 +2709,7 @@
            next, and whether this browser can keep anything is asked again) */
         delete unkept[wipes];
         if (writes === false) writes = null;
+        rest();
         return;
       }
       found(mine);
@@ -2725,6 +2745,7 @@
       kept = text;
       base = baseOf(mine);
       share(mine, b, said);
+      rest();
       if (moved && at === moved) return true;
     } catch (e) {
       /* the record cannot even be read (keeping blocked, or no storage at all): the game goes on, unkept; whether

@@ -420,11 +420,11 @@ What the site adds to the boards:
     a copy of the app knows the child it plays, whatever the phone's clock says: two copies open at once can play two
     children; one left open on a child who was taken away, or started over, in the other writes nothing of them back,
     wipes nothing of whoever has that place since, and asks who plays; one left open on the child who came to the first
-    place goes on with them there. What a full phone does not keep stays with its child while the page is open. What a
-    newer version wrote is left alone, neither taken away nor started over: beside its list the first child plays, and
-    beside a child's record that child's games are not kept. A list that is damaged leaves nobody out: a child whose
-    record is there, and whom no line of it names, gets an animal that nobody has. A phone with no room for another
-    child says so, and stays as it was.
+    place goes on with them there. What a full phone does not keep stays with its child while the page is open, and is
+    kept as soon as there is room, whoever plays by then. What a newer version wrote is left alone, neither taken away
+    nor started over: beside its list the first child plays, and beside a child's record that child's games are not
+    kept. A list that is damaged leaves nobody out: a child whose record is there, and whom no line of it names, gets an
+    animal that nobody has. A phone with no room for another child says so, and stays as it was.
   - A child of Preescolar is kept with no language of home, and opens on the path all the same. (An engine from before,
     which asked for it from the start, opens such a record on its first screen; going through the start again there
     loses nothing that was played.)
