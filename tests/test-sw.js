@@ -106,19 +106,24 @@ const worker = (P, net) => {
   const self = { addEventListener: (t, f) => { on[t] = f; }, skipWaiting() { W.turns++; }, clients: { claim: async () => {} }, registration: { scope: SITE } };
   const asked = [];
   vm.runInNewContext(SRC, { self, caches: P.caches, Headers, Response, Request, URL, Promise, console,
-    fetch: (r) => { asked.push(address(r)); return Promise.resolve().then(() => net(address(r))); },
+    fetch: (r) => { asked.push(address(r)); const sent = Promise.resolve().then(() => net(address(r))); return r.dropped ? Promise.race([sent, r.dropped]) : sent; },
     Date: { now: () => clock.now },
     setTimeout: (f, ms) => { const t = { f, at: clock.now + ms }; clock.queue.push(t); return t; },
     clearTimeout: (t) => { clock.queue = clock.queue.filter((x) => x !== t); } });
   const W = { asked, P, waits: [], turns: 0 };
-  /* a request: what it was answered with, once it is (text, whether it is marked as the copy), and when */
+  /* a request: what it was answered with, once it is (text, whether it is marked as the copy), and when (o.cold: for a
+     page, as the worker starts; that request is the browser's own, and Chromium lets go of it once the page has its
+     answer) */
   W.ask = (url, o) => {
     const got = { at: null, text: null, mark: false, error: null, left: false }, t0 = clock.now;
     let taken = false;
     waiting.add(got);
     const headers = new Headers((o && o.headers) || {});
-    on.fetch({ request: { url: new URL(url, SITE).href, method: (o && o.method) || 'GET', headers, mode: (o && o.mode) || 'no-cors' }, waitUntil: (p) => W.waits.push(p),
-      respondWith: (p) => { taken = true; Promise.resolve(p).then(async (r) => { got.at = clock.now - t0; got.mark = r.headers.get('X-Mborevi-Copy') === '1'; got.tag = r.headers.get('etag'); try { got.text = await r.text(); } catch (e) { got.error = String(e.message || e); } }, (e) => { got.at = clock.now - t0; got.error = String(e.message || e); }); } });
+    let drop = () => {};
+    const dropped = o && o.cold && new Promise((_, no) => { drop = () => no(new TypeError('Failed to fetch')); });
+    if (dropped) dropped.catch(() => {});
+    on.fetch({ request: { url: new URL(url, SITE).href, method: (o && o.method) || 'GET', headers, mode: (o && o.mode) || 'no-cors', dropped }, waitUntil: (p) => W.waits.push(p),
+      respondWith: (p) => { taken = true; Promise.resolve(p).then(drop, drop); Promise.resolve(p).then(async (r) => { got.at = clock.now - t0; got.mark = r.headers.get('X-Mborevi-Copy') === '1'; got.tag = r.headers.get('etag'); try { got.text = await r.text(); } catch (e) { got.error = String(e.message || e); } }, (e) => { got.at = clock.now - t0; got.error = String(e.message || e); }); } });
     got.left = !taken;
     return got;
   };
@@ -271,13 +276,30 @@ const ALL = FILES.map(bare).sort();
     same('for one that goes silent halfway, after six seconds', [six, c.at, c.text, c.mark], [null, 6000, 'half and half', true]);
     sent[2].more();
     await W.pass(10);
+    /* one that has not come by then is kept as it does, for the next visit: the line may be as slow again */
+    const late = async (cold) => {
+      const S = await visited('one'), out = [], L = worker(S, () => new Promise((r) => out.push(r))), h = L.ask('', { mode: 'navigate', cold });
+      await L.pass(8000);
+      out.forEach((r) => r(answer('start two')));
+      await L.pass(10);
+      return [h.at, h.text, S.kept()[''], S.kept()['index.html'], out.length];
+    };
+    same('a page that comes late is kept for the next visit', await late(false), [6000, 'start one', 'start two', 'start two', 1]);
+    same('…and where the browser let go of its request as the copy answered: it is asked for once more', await late(true), [6000, 'start one', 'start two', 'start two', 2]);
+    /* …to which the site may answer that it is in trouble, or send the browser elsewhere: that is no page to keep */
+    const poor = async (o) => { const S = await visited('one'), out = [], L = worker(S, () => (out.push(1), out.length > 1 ? answer('start two', o) : new Promise(() => {}))); L.ask('', { mode: 'navigate', cold: true }); await L.pass(8000); return [S.kept()[''], out.length]; };
+    same('…and kept only if it is a good answer', [await poor(), await poor({ status: 503 })], [['start two', 2], ['start one', 2]]);
+    /* …not where its copy answered because the request failed: there is no line to ask on */
+    const N = worker(await visited('one'), down), i = N.ask('', nav);
+    await N.pass(20000);
+    same('without a connection a page is asked for once', [i.at, i.text, N.asked.length], [0, 'start one', 1]);
     /* with no copy there is only the network */
     const V = worker(phone(), half), d = V.ask('', nav), e = V.ask('index.html', nav);
     await V.pass(20000);
-    const late = [d.at, e.at];
+    const both = [d.at, e.at];
     sent[3].more(); sent[4].breaks();
     await V.pass(10);
-    same('with no copy a page is waited for, and one that breaks off fails as it would', [late, d.text, e.text, e.error], [[null, null], 'half and half', null, 'network error']);
+    same('with no copy a page is waited for, and one that breaks off fails as it would', [both, d.text, e.text, e.error], [[null, null], 'half and half', null, 'network error']);
     /* (a page sent elsewhere: the browser is told so by an answer with nothing in it, not even a status) */
     const elsewhere = Object.defineProperty(Response.error(), 'type', { value: 'opaqueredirect' });
     const F = worker(await visited('one'), () => elsewhere), f = F.ask('', nav);
@@ -482,6 +504,7 @@ const ALL = FILES.map(bare).sort();
     W = worker(P, newer); OWN.concat('project/tp-sound-pre.js').forEach((f) => W.ask(f)); await W.pass(10);
     same('the app\'s files are all of one version, and the voice that gave way to them is back', [old(), P.count(), keeps(P)], [[], OWN.length + 3, ['pre,g1,g2', true]]);
     same('…written once, beside what tries the room', P.writes, OWN.length + 2);
+    same('…with its tag and its length, as it was: at the next visit it is not written again, and its size tells which goes first', P.store['mborevi-rape-1'].filter((x) => /tp-sound/.test(x.url)).map((x) => [x.headers.etag === 'W/"' + x.text + '"', x.headers['content-length'] === String(x.text.length)]), [[true, true], [true, true], [true, true]]);
     P = await full([], 10);
     W = worker(P, newer); OWN.forEach((f) => W.ask(f)); await Promise.all(W.waits);
     same('…and the browser is asked to wait until it is', keeps(P), ['pre,g1,g2', true]);
@@ -489,6 +512,12 @@ const ALL = FILES.map(bare).sort();
     P = await lettered(['project/tp-sound-g2.js'], 10);
     W = worker(P, (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'y'.repeat(10)))); OWN.concat(LETTERS).forEach((f) => W.ask(f)); await W.pass(10);
     same('a deploy that needs more room than there is costs a letters\' file, not another child\'s voice', [old().filter((f) => !LETTERS.includes(f)), keeps(P), drawn(P)], [[], ['pre,g1', true], 'b']);
+    /* …all that gave way is back before one of them is written, also where that is two voices */
+    big['project/tp-pics.js'] = 190;
+    P = await full([], Infinity); await come(P, ['project/tp-pics.js', LETTERS[1]]); P.room = P.used() + 10;
+    W = worker(P, (u) => answer(text(u) + 'y'.repeat(LETTERS.includes(bare(u).slice(SITE.length)) ? 10 : 1))); ['project/tp-pics.js', LETTERS[1]].forEach((f) => W.ask(f)); await W.pass(10);
+    same('two voices that gave way to one file are both back before a letters\' file is renewed', [/y$/.test(P.kept()['project/tp-pics.js']), keeps(P), drawn(P)], [true, ['pre,g1,g2', true], 'b']);
+    big['project/tp-pics.js'] = 100;
     /* …nor before the listening page's, open beside the app as it renews itself */
     P = await full([], Infinity); await come(P, [PAGE[0]]); P.room = P.used() + 10;
     W = worker(P, (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'yyy'))); OWN.concat(PAGE[0]).forEach((f) => W.ask(f)); await W.pass(10);
@@ -497,8 +526,8 @@ const ALL = FILES.map(bare).sort();
     P = await lettered([], Infinity); await come(P, ['project/tp-pics.js']); P.room = P.used() + 10;
     W = worker(P, newer); ['runtime/dc.js', 'project/tp-pics.js'].forEach((f) => W.ask(f)); await W.pass(10);
     same('the letters gave way to one file and a voice to the next: both are back', [['runtime/dc.js', 'project/tp-pics.js'].filter((f) => old().includes(f)), keeps(P), drawn(P)], [[], ['pre,g1,g2', true], 'a,b']);
-    /* (the voice in play, the biggest one there, went for the first of them; its own new version, a much smaller one, is
-       written then: the older one does not come back over it, though there is room) */
+    /* (the voice in play, the biggest one there, went for the first of them; its own new version, a much smaller one,
+       is written then: the older one does not come back over it, though there is room) */
     const renewed = (u) => answer(VOICES.includes(bare(u).slice(SITE.length)) ? 'short z' : text(u) + 'y');
     for (const next of ['', '?next']) {
       P = await full([], 20); P.store['mborevi-rape-1'].forEach((x) => { if (/sound-g2/.test(x.url)) x.url += next; });
@@ -598,10 +627,11 @@ const ALL = FILES.map(bare).sort();
     const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
     const first = /^[\s\S]*?<script\b[^>]*>([\s\S]*?)<\/script>/.exec(page)[1], last = /<script>([^<]*)<\/script>\s*<\/body>\s*<\/html>\s*$/.exec(page)[1];
     let now = 1e12;
-    /* a page open for so many seconds: at which of them it asks to be loaded again */
-    const open = (whole, secs, kept) => {
+    /* a page open for so many seconds: at which of them it asks to be loaded again (line: from which second on the
+       phone says it has a connection) */
+    const open = (whole, secs, kept, line) => {
       const all = new Map(), out = [], from = now;
-      const ctx = { window: {}, Date: { now: () => now }, sessionStorage: kept, location: { reload: () => out.push((now - from) / 1000) },
+      const ctx = { window: {}, navigator: { get onLine() { return now - from >= (line || 0) * 1000; } }, Date: { now: () => now }, sessionStorage: kept, location: { reload: () => out.push((now - from) / 1000) },
         setInterval: (f, ms) => { if (ms !== 1000) bad('the page looks every ' + ms + ' ms'); all.set(all.size + 1, f); return all.size; }, clearInterval: (id) => all.delete(id) };
       vm.runInNewContext(first, ctx);
       if (whole) vm.runInNewContext(last, ctx);
@@ -613,6 +643,10 @@ const ALL = FILES.map(bare).sort();
     same('a start page that came whole is let be', open(true, 200, store()), []);
     same('one of which only a part came is loaded again ten seconds later, and then each minute', open(false, 135, store()), [10, 70, 130]);
     same('…once a minute at most, though it is another page each time', [open(false, 11, tab), open(false, 40, tab), open(false, 25, tab)], [[10], [], [19]]);
+    same('…not while the phone says it has no connection, where the browser would put its own error page in its place: as soon as it has one', open(false, 60, store(), 41), [41]);
+    const early = store(), first10 = open(false, 11, early);
+    now -= 3.6e6;
+    same('…and a clock put back an hour after that does not put the next off for an hour', [first10, open(false, 30, early)], [[10], [10]]);
     same('where the browser keeps nothing it is not loaded again: it could go on for ever', [
       open(false, 100, { getItem() { throw new Error('SecurityError'); }, setItem() {} }), open(false, 100, { getItem: () => null, setItem() { throw new Error('QuotaExceededError'); } })], [[], []]);
   }

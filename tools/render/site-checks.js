@@ -242,8 +242,9 @@ async function slowH2(b0, pause) {
    takes every ask and answers none (a line that is up and goes nowhere); dead: 'after index' does so from the start
    page's answer on. set({ cut: true }) breaks every answer off in the middle, set({ tear: /re/ }) those of the paths it
    names, half a second after they began (so that the browser has begun to take them), set({ stall: /re/ }) sends half
-   of the next one of them and then nothing more, and set({ lose: /re/ }) drops the asks for those it names; set({ stamp: text }) adds a text to the end of every page, script and board (a deploy that
-   changed them all); set({ wait: ms }) answers each ask that much later (a phone's round trip). */
+   of the next one of them and then nothing more, and set({ lose: /re/ }) drops the asks for those it names; set({
+   stamp: text }) adds a text to the end of every page, script and board (a deploy that changed them all); set({ wait:
+   ms }) answers each ask that much later (a phone's round trip). */
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
@@ -4090,11 +4091,12 @@ const copiesOf = (p) => p.evaluate(async () => {
 
   // 83. a start page of which only a part comes: the line drops in the middle of it, or goes silent. The browser tells
   // the page nothing, and it would say «cargando» for ever. With the worker in charge half of it never reaches the
-  // screen: the phone's copies open the app, at once, or after the six seconds a silent line is waited for. A first
-  // visit has none: the page loads itself again ten seconds later, and opens if the line is back. One that came whole
-  // is let be
+  // screen: the phone's copies open the app, at once, or after the six seconds a silent line is waited for; and in a
+  // browser just opened (its worker is not running: the page's request is then the browser's own, which lets go of it
+  // as the copy answers) the page is asked for once more, so that the next visit has the new one. A first visit has no
+  // copies: the page loads itself again ten seconds later, and opens if the line is back. One that came whole is let be
   if (want(83)) {
-    const one = async (known, how) => {
+    const one = async (known, how, opened) => {
       const site = await pagesLike(), { START, text, firstVisit } = visits(site), ctx = await b.newContext(phone);
       try {
         /* (the browser does not answer by itself from what it has) */
@@ -4102,7 +4104,9 @@ const copiesOf = (p) => p.evaluate(async () => {
         if (known) await (await firstVisit(ctx)).p.close();
         const PAGE = /^\/index\.html$/;
         site.set({ stamp: '\n', tear: how === 'breaks off' ? PAGE : null, stall: how === 'goes silent' ? PAGE : null, lose: known ? /^\/(runtime|project)\// : null });
-        const p = await ctx.newPage(), t0 = Date.now();
+        const p = await ctx.newPage();
+        if (opened) { const s = await ctx.newCDPSession(p); await s.send('ServiceWorker.enable'); await s.send('ServiceWorker.stopAllWorkers'); await s.detach(); }
+        const t0 = Date.now();
         /* (the load of a page that never comes whole never ends) */
         p.goto(START).catch(() => {});
         let t = '';
@@ -4113,12 +4117,18 @@ const copiesOf = (p) => p.evaluate(async () => {
         }
         const at = Date.now() - t0;
         if (!how) await p.waitForTimeout(12000);
-        return { how, t, at, open: /NOCHE 3 DE 3|Epáy/.test(t), again: await p.evaluate(() => !!sessionStorage.getItem('mborevi-rape-again')).catch(() => null) };
+        /* (the copies of the start page: each is a character longer once it is the new one) */
+        const copies = () => p.evaluate(async () => { const out = []; for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) if (/\/(index\.html)?(\?next)?$/.test(r.url)) out.push((await (await c.match(r)).arrayBuffer()).byteLength); } return out; }).catch(() => []);
+        const now = fs.statSync(path.join(ROOT, 'index.html')).size + 1;
+        let kept = [];
+        for (let i = 0; opened && i < 20 && !(kept.length && kept.every((n) => n === now)); i++) { await p.waitForTimeout(500); kept = await copies(); }
+        return { kept: kept.map((n) => (n === now ? 'new' : 'the one before')).join(), how, t, at, open: /NOCHE 3 DE 3|Epáy/.test(t), again: await p.evaluate(() => !!sessionStorage.getItem('mborevi-rape-again')).catch(() => null) };
       } finally { await ctx.close(); await site.close(); }
     };
-    const [cut, silent, first, whole] = await Promise.all([one(true, 'breaks off'), one(true, 'goes silent'), one(false, 'breaks off'), one(false, '')]);
+    const [cut, silent, first, whole, late] = await Promise.all([one(true, 'breaks off'), one(true, 'goes silent'), one(false, 'breaks off'), one(false, ''), one(true, 'goes silent', true)]);
     const said = (r) => (r.how || 'whole') + ': «' + r.t.slice(-60) + '» after ' + r.at + ' ms' + (r.again ? ', loaded again' : '');
     check('a start page that breaks off halfway, or goes silent, with the worker in charge: the phone\'s copies open the app, at once, or after six seconds', cut.open && silent.open && silent.at > 6000 && cut.at < silent.at - 2000 && cut.again === false && silent.again === false, said(cut) + ' | ' + said(silent));
+    check('…and in a browser just opened the page that did not come in time is kept even so, for the next visit', late.open && late.at > 6000 && late.kept === 'new,new', said(late) + ', its copies: ' + late.kept);
     check('…on a first visit it loads itself again ten seconds later; one that came whole is let be', first.open && first.again === true && first.at > 9500 && whole.open && whole.again === false, said(first) + ' | ' + said(whole));
   }
 

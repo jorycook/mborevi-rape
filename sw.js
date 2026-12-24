@@ -1,7 +1,7 @@
 /* Mborevi Rape's service worker: the site's files kept on the phone, so that the app opens without a connection.
    - Every request for a file of the site goes to the network first: a visit with a good connection gets what the site
-     has now. On a line so slow that no answer begins within LIMIT ms, that visit may run the version before; what
-     comes late is kept for the next one.
+     has now. On a line so slow that no answer begins within LIMIT ms, or that the page has not all come by then, that
+     visit may run the version before; what comes late is kept for the next one.
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
      its ?v=, and only once it is written whole: a phone that is full, or a browser closed halfway, keeps the copy it
      had; a file that has not changed is not written again), and it answers only when the network does not: no
@@ -10,10 +10,10 @@
      the site's other files (kept before a deploy), so the page asks the network again before it takes one
      (runtime/dc.js, index.html).
    - On a phone too full for every file, what the app does without best gives way to the rest (squeeze).
-   - A page is given once it has come whole (whole, below): one that cannot be reached, or of which only a part comes,
-     is answered with its copy. The start page ('./', which the home-screen icon opens, or index.html, which a shared
-     link may open) is kept under both addresses at once, so that offline either one opens the same version as the rest
-     of the files.
+   - A page is given once it has come whole (whole, below): one that cannot be reached, or has not all come within
+     LIMIT ms, is answered with its copy. The start page ('./', which the home-screen icon opens, or index.html, which
+     a shared link may open) is kept under both addresses at once, so that offline either one opens the same version as
+     the rest of the files.
    - The page hands over the files its first visit loaded before this worker was in charge (index.html does, once the
      app has started), so one visit is enough.
    index.html asks for it once the app has started, and hands the list over again to each new worker that takes
@@ -209,8 +209,8 @@ function drop(res) {
    filled to its brim (by the workers before this one, or by a first visit), where letting go does help. (So a deploy
    should bring no new file whose name fits NEEDED: such a phone would let all the rest go for it, and get nothing. New
    code has its place in the files there are.)
-   Where it is the phone's disk that is full, the browser takes part of what is let go of for a cache of its own: some of
-   it may then be missing until a visit finds room. */
+   Where it is the phone's disk that is full, the browser takes part of what is let go of for a cache of its own: some
+   of it may then be missing until a visit finds room. */
 var VOICE = /\/project\/tp-sound-(pre|g\d+)\.js$/, FONT = /\/runtime\/fonts\//;
 var NEEDED = /\/(index\.html|runtime\/.+\.js|project\/((App|Main)\.dc\.html|tp-[a-z]+\.js))?$/;
 function listening(url) { return url.indexOf(own('voces/')) === 0; }
@@ -256,8 +256,8 @@ function squeeze(c, u, put, err) {
     });
   }).then(function () {
     if (over) { gone = gone.concat(went); return; }
-    /* it went for nothing: it is back at once, before another file takes its room, or a voice asked for twice finds none
-       of its own and takes another child's */
+    /* it went for nothing: it is back at once, before another file takes its room, or a voice asked for twice finds
+       none of its own and takes another child's */
     return Promise.resolve(back(went)).then(function () { throw err; });
   });
 }
@@ -322,14 +322,21 @@ self.addEventListener('fetch', function (e) {
     if (good(res)) return keep(req, res.clone());
   }, function () {}));
   /* (in this order: an answer is cloned before it is read) */
-  var net = req.mode === 'navigate' ? asked.then(whole) : asked;
+  var page = req.mode === 'navigate', net = page ? asked.then(whole) : asked, late = false;
+  /* The request of a page asked for as this worker starts is the browser's own: Chromium lets go of it, and of all that
+     has come of it, once the copy has answered. So such a page is asked for once more, to be kept for the next visit:
+     on a line that is always so slow the phone would show the page it has for ever */
+  if (page) e.waitUntil(net.catch(function () {
+    var again = late && new Request(req.url);
+    return again && fetch(again).then(function (res) { if (good(res)) return keep(again, res); });
+  }).catch(function () {}));
   e.respondWith(new Promise(function (answer, fail) {
     /* (a copy is read once: when the network gives up after it has answered, nothing more is given) */
     var over = false, timer, looked = copy(req).catch(function () {});
     var give = function (hit) { if (!over) { over = true; answer(marked(hit)); } };
     looked.then(function (hit) {
       if (!hit || over) return;
-      timer = setTimeout(function () { dead = Date.now() + QUIET; give(hit); }, Date.now() < dead ? 0 : LIMIT);
+      timer = setTimeout(function () { dead = Date.now() + QUIET; late = true; give(hit); }, Date.now() < dead ? 0 : LIMIT);
     });
     net.then(function (res) {
       var take = function (hit) { clearTimeout(timer); if (hit) give(hit); else if (!over) { over = true; answer(res); looked.then(drop); } };

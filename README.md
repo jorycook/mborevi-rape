@@ -520,12 +520,14 @@ in play. `sw.js`, a service worker, does it:
 - It keeps a copy of each good answer (one per file, in the browser's Cache Storage; two for a while, when the browser
   is closed as one is replaced), and answers with the copy when the network does not: at once when the request fails, or
   when the site answers that it is in trouble (500 or more, or 429; not 404, which is an answer), and after 6 s when no
-  answer has begun to come (on a slow line those seconds count a request's wait for its turn too). For the minute after
-  that, or until the network answers something, every file that has a copy is answered with it at once, while its
-  request still goes out. So on a very slow line a visit may run the earlier version once; what comes late is kept for
-  the next one. A page is given once all of it has come: one that cannot be reached, breaks off halfway or goes silent
-  gets its copy too (half of it would stay on the screen, saying «cargando» for ever). The start page (`./`, which the
-  icon opens, or `index.html`) is kept under both addresses at once, so either opens the same version as the rest.
+  answer has begun to come or, for a page, when not all of it has (on a slow line those seconds count a request's wait
+  for its turn too). For the minute after that, or until the network answers something, every file that has a copy is
+  answered with it at once, while its request still goes out. So on a very slow line a visit may run the earlier version
+  once; what comes late is kept for the next one (a page is asked for once more where that takes it: Chromium drops a
+  page's own request, and what has come of it, once the copy has answered). A page is given once all of it has come: one
+  that cannot be reached, breaks off halfway, goes silent or takes longer than those 6 s gets its copy too (half of it
+  would stay on the screen, saying «cargando» for ever). The start page (`./`, which the icon opens, or `index.html`) is
+  kept under both addresses at once, so either opens the same version as the rest.
 - **A file's copy never goes before the next one is there.** A browser asked to write over a copy lets go of it first
   (Chromium does), so a phone switched off at that moment would have none, and the app would not open without a
   connection. So a file that has not changed (the site's `ETag` for it is the same) is not written at all, as on most
@@ -605,7 +607,8 @@ in play. `sw.js`, a service worker, does it:
   children only the first one's path shows. And since the mark `sw-2` stays, the next deploy's first visit is not
   guarded as above: if it breaks off, the app may not open without a connection until a visit ends well.
 - A first visit has no copies yet. A start page of which only a part has come then loads itself again ten seconds later,
-  once a minute at most, and opens if the line is back (its first script waits for its last line).
+  once a minute at most, and opens if the line is back (its first script waits for its last line). While the phone says
+  it has no connection it waits: the browser's own error page would take its place.
 - `index.html` registers the worker only once the app has started, so it never slows a start, and hands it the files the
   first visit loaded before it was in charge, and again to each new worker that takes charge. (A new worker waits while
   the one before it is at something, and a browser may look again only half a minute later: the page has it ask for its

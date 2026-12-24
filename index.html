@@ -6,14 +6,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
 <script>
   /* A start page of which only a part has come (the line dropped, or went silent, in the middle of it) stays as it is:
-     the browser tells it nothing, and the picture would say «cargando» for ever. Once the site's worker is in charge, it
-     gives a page only when all of it has come (sw.js); a first visit has this: where the page's last line, which stops
-     it, has not come ten seconds after the first, the page is loaded again, once a minute at most */
+     the browser tells it nothing, and the picture would say «cargando» for ever. Once the site's worker is in charge,
+     it gives a page only when all of it has come (sw.js); a first visit has this: where the page's last line, which
+     stops it, has not come ten seconds after the first, the page is loaded again, once a minute at most; not while
+     the phone says it has no connection, for the browser's own error page would take this one's place */
   window.__tpHalf = (function (from) {
     return setInterval(function () {
       var KEY = 'mborevi-rape-again', now = Date.now();
       try {
-        if (now - from < 10000 || Math.abs(now - sessionStorage.getItem(KEY)) < 60000) return;
+        if (navigator.onLine === false || now - from < 10000) return;
+        if (Math.abs(now - sessionStorage.getItem(KEY)) < 60000) return;
         sessionStorage.setItem(KEY, now);
         location.reload();
       } catch (e) {}
@@ -36,8 +38,8 @@
     var held = ['runtime/vendor/react.production.min.js', 'runtime/vendor/react-dom.production.min.js', 'runtime/dc.js'].map(function (path) {
       return caches.match(at(path), loose).catch(function () {}).then(function (res) { return { url: at(path), res: res }; });
     });
-    /* an answer that is only looked at: the browser keeps a copy's room for as long as one of it is there, also when the
-       copy is let go of */
+    /* an answer that is only looked at: the browser keeps a copy's room for as long as one of it is there, also when
+       the copy is let go of */
     var drop = function (res) { try { res.body.cancel().catch(function () {}); } catch (e) {} };
     /* each file of one name that the other has no copy of (but the listening page's: three megabytes the app does not
        need); and how many files could not be written, in all */
