@@ -1599,6 +1599,14 @@ const three = () => family([['jagua', 'g1', 3], ['guyra', 'pre', 2], ["ka'i", 'g
   const had = nights(ph, 2);
   hide('hidden');
   check('what a full phone did not keep is tried again as the app goes out of sight' + (pic ? '' : ', on who plays too'), had === 'pre 2' && nights(ph, 2) === 'pre 3', had + ' ' + nights(ph, 2));
+  /* (and then no more: with nothing owed the app writes nothing as it goes, not even over a record put there in its own
+     page, as the checks in a browser do before they open the page again) */
+  if (pic) {
+    a.C.store(Object.assign({}, a.st(), { grade: 'g2', home: 'g2' }));
+    const since = ph.kept[at(2)];
+    hide('visible'); hide('hidden');
+    check('…and with nothing left to try, nothing is written', ph.rec(2).grade === 'g2' && ph.kept[at(2)] === since, since + ' ' + ph.kept[at(2)]);
+  }
   a.app.componentWillUnmount();
   check('(it asks no more once it is gone)', !a.on.visibilitychange);
 });
@@ -2497,6 +2505,30 @@ if (had) {
   h.v().who.rows[2].quit({});
   check('…as the question says', question(h.v().who) === '¿Quitar el camino de la vaca? Todavía no jugó nada.', question(h.v().who));
 }
+/* an animal is picked by a tap that comes a second after its question, or later: a slow second tap on what brought the
+   question (a picture in the list, «Agregar», the animal just picked) lands on an animal, and is not for it */
+{
+  const ph = three(), pg = open(ph), list = ph.list();
+  pg.act.play('guyra'); pg.act.go('Grownups');
+  let b = null;
+  const draw = () => { b.c.props = { app: pg.view(), act: pg.app.act }; return b.c.renderVals(); };
+  /* the board as it comes up, and then a tap on an animal so long after (or before: the phone's clock put back) */
+  const comes = (name) => { const rows = pg.board('Grownups').who; (name ? rows.rows.filter((r) => r.aria === name)[0].turn : rows.add)({}); b = pg.mount('Players'); draw(); b.c.componentDidMount(); return b.c.renderVals().head.title; };
+  const tap = (after, name) => { now += after; draw().animals.list.filter((x) => x.aria === name)[0].pick(); pg.settle(); if (pg.st().screen === 'Players') { draw(); b.c.componentDidUpdate(); } return pg.st().screen === 'Players' ? asks(pg) : pg.st().screen + ' ' + ph.list(); };
+  const other = comes('El mono'), first = [tap(450, 'El sapo'), tap(540, 'El sapo'), tap(20, 'El sapo')];
+  check('another animal for a child: not by the second tap on their picture, a second later it is', /mono/.test(other) && first[0] === first[1] && !/Grownups/.test(first[0]) && first[2] === 'Grownups ' + list.replace("ka'i", 'kururu'), [other, first]);
+  comes();
+  const added = [tap(450, 'El gato'), tap(-3600000, 'El gato')];
+  check('a new child\'s: not by the second tap on «Agregar», a second later it is; a clock put back leaves no animal dead', added[0] === 'new 6' && /^Grade .*,4 mbarakaja$/.test(added[1]), added);
+  const one = open(phoneOf());
+  start(one, 'g1', 'L2'); one.night(); one.act.go('Grownups'); one.board('Grownups').who.add();
+  b = one.mount('Players');
+  const see = () => { b.c.props = { app: one.view(), act: one.app.act }; return b.c.renderVals(); };
+  see(); b.c.componentDidMount();
+  const pick = (after, name) => { now += after; see().animals.list.filter((x) => x.aria === name)[0].pick(); one.settle(); if (one.st().screen === 'Players') { see(); b.c.componentDidUpdate(); } return asks(one); };
+  const two = [pick(1100, 'El gato'), pick(600, 'El perro'), pick(500, 'El perro')];
+  check('the animal of who plays already: a second tap on it is no answer to the question after it', two.join() === 'new 8,new 8,Grade', two);
+}
 /* the grade in a row is the one in play, also while a unit of another one is on the path, to play again */
 {
   const pg = open(family([['jagua', 'g1', 4], ['guyra', 'pre', 1]]));
@@ -2581,7 +2613,7 @@ if (had) {
 {
   const ph = three(), pg = open(ph), stays = () => pg.board('Grownups').stays;
   pg.act.play('guyra'); pg.act.go('Grownups');
-  check('the units say for whom one stays open', stays().indexOf(' Queda abierta para el pájaro hasta que esté toda jugada, o hasta que mantengas apretado «Volver al camino» en su tarjeta.') === 0, stays());
+  check('the units say for whom one stays open', stays().indexOf(' Queda abierta para el pájaro hasta que esté toda jugada, hasta que abras otra, o hasta que mantengas apretado «Volver al camino» en su tarjeta.') === 0, stays());
   pg.act.go('Players'); pg.act.play('jagua'); pg.act.go('Grownups');
   check('…each', stays().indexOf(' Queda abierta para el perro hasta') === 0, stays());
 }
@@ -2694,13 +2726,13 @@ if (had) {
 {
   const pg = open(family([['jagua', 'g1', 3], ['guyra', 'pre', 2]]));
   pg.act.play('guyra'); pg.act.go('Grownups');
-  const g = pg.mount('Grownups'), note = () => g.v().note, grade = (n) => (/Grado: [^,]*/.exec(n.text) || [''])[0];
+  const g = pg.mount('Grownups'), note = () => g.v().note, grade = (n) => (/\nGrado: (.*?)\.(?: En el camino|\n)/.exec(n.text) || [])[1];
   note().copy();
   const had = note();
-  check('what became of the copy is said under the text copied', had.shown && had.said && grade(had) === 'Grado: Preescolar', [had.shown, had.said, grade(had)]);
+  check('what became of the copy is said under the text copied', had.shown && had.said && grade(had) === 'Preescolar', [had.shown, had.said, grade(had)]);
   g.v().who.rows[1].quit({}); g.v().who.ask.yes();
   const left = note();
-  check('…and not under another child\'s, once that one is taken away', where(pg) === 'Grownups 1 g1' && grade(left) === 'Grado: 1.º grado' && !left.shown && left.said === '', [where(pg), grade(left), left.shown, left.said]);
+  check('…and not under another child\'s, once that one is taken away', where(pg) === 'Grownups 1 g1' && grade(left) === '1.º grado' && !left.shown && left.said === '', [where(pg), grade(left), left.shown, left.said]);
   note().copy();
   check('…until it is copied too', note().shown && !!note().said, note().said);
 }

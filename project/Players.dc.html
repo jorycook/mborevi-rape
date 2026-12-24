@@ -189,10 +189,14 @@ const C = window.tpCourse, S = window.tpSound;
 if (!C.VOICE.who || !S || !S.on) return;
 if (S.on()) { this.told = true; C.say(C.VOICE.who); } else if (looks > 1) this.timers.push(setTimeout(() => this.tell(looks - 1), 150));
 }
+/* A question less than a second old: a slow second tap on what brought it (a picture in the grown-ups' list, «Agregar»,
+   the animal just picked) lands on an animal, and is not for it */
+fresh() { return Math.abs(Date.now() - this.since) < 1000; }
 /* what the board asks now */
 asked() { const ask = (this.props.app || {}).asking; return !ask ? 'who' : ask.mine ? 'mine' : ask.other ? 'other' : 'new'; }
 componentDidMount() {
 this.was = this.asked();
+this.since = Date.now();
 if (this.was === 'who' && this.props.act) this.tell(3);
 this.measure();
 if (typeof ResizeObserver !== 'function' || !this.box) return;
@@ -202,6 +206,7 @@ this.sizes.observe(this.box);
 }
 componentDidUpdate() {
 const now = this.asked(), h = this.head;
+if (now !== this.was) this.since = Date.now();
 if (now !== this.was && h && h.focus) {
 h.setAttribute('tabindex', '-1');
 try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
@@ -256,7 +261,7 @@ aria: cap(k.es) + (k.label ? ': ' + k.label + ', ' + starsSaid(k.stars) : k.newe
 play: () => { if (act) act.play(k.pic); }
 })),
 animals: Object.assign({}, size, {
-list: ask ? ask.pics.map((p) => ({ art: p.art, aria: cap(p.es), pick: () => { if (act) act.pick(p.pic, ask.mine); } })) : []
+list: ask ? ask.pics.map((p) => ({ art: p.art, aria: cap(p.es), pick: () => { if (act && !this.fresh()) act.pick(p.pic, ask.mine); } })) : []
 }),
 /* back one animal, or to the grown-ups' screen, as the phone's Back does */
 back: { aria: ask && !ask.mine && !other && !list.length ? 'Volver al animal de quien ya juega' : 'Volver a Para grandes', go: (e) => { if (act) { e.preventDefault(); act.back(); } } },

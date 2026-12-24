@@ -216,9 +216,9 @@ const more = C.withKept(this.state);
 if (more) this.setState(more);
 };
 window.addEventListener('storage', this.onKept);
-/* out of sight, the app may be closed for good: what a full phone did not keep is tried once more, for there may be
-   room by now */
-this.onHide = () => { if (document.visibilityState === 'hidden') window.tpCourse.store(this.state); };
+/* out of sight, the app may be closed for good: what a full phone did not keep (and nothing else) is tried once more,
+   for there may be room by now */
+this.onHide = () => { const C = window.tpCourse; if (document.visibilityState === 'hidden' && C.cannotKeep && C.cannotKeep()) C.store(this.state); };
 document.addEventListener('visibilitychange', this.onHide);
 /* a voice file that has failed, or that comes after all (tpSound.lost), changes what the open screen says of it */
 this.onLost = () => this.setState({});

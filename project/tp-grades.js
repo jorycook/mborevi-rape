@@ -26,7 +26,7 @@
 window.__tpMeta = [
   { code: 'pre', label: 'Preescolar', gn: '', cycle: 'Educación Inicial', cycleShort: 'Inicial', age: '5 años', sky: 'jasy',
     can: 'Escucha y dice saludos y palabras de todos los días, todo de oído.',
-    mec: 'La ley pide enseñar desde el comienzo en la lengua materna del niño, y también desde el inicio la otra lengua oficial, como segunda lengua (Ley 1264/98, art. 31). En Preescolar o al empezar 1.º grado, la escuela puede aplicar el Test de Competencia Lingüística, oral, para saber qué lengua domina mejor cada niño.' },
+    mec: 'La ley pide enseñar desde el comienzo en la lengua materna de la niña o del niño, y también desde el inicio la otra lengua oficial, como segunda lengua (Ley 1264/98, art. 31). En Preescolar o al empezar 1.º grado, la escuela puede aplicar el Test de Competencia Lingüística, oral, para saber qué lengua domina mejor cada niña o niño.' },
   { code: 'g1', label: '1.º grado', gn: "Mbo'esyry peteĩha", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '6 años', sky: 'eichu',
     can: 'Saluda, dice su nombre, su edad y su grado, nombra su cuerpo, su familia, su casa y su escuela, pide ayuda y permiso, cuenta hasta 10 y conoce las vocales. Si el guaraní es su lengua materna, empieza a leer y escribir.',
     mec: '1.er ciclo. Como lengua materna, el guaraní se empieza a leer y escribir. Como segunda lengua, sobre todo se escucha y se habla, y se empiezan a escribir textos cortos; para pasar de grado cuenta lo oral. Temas: saludos, datos personales (nombre, edad, grado), su cuerpo, su familia, su casa, su escuela y su país, las actividades del día, las vocales y las consonantes, pedir ayuda o permiso.' },

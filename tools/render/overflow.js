@@ -7,13 +7,14 @@
 // whose title takes two lines; then, with several children on the phone, the animals asked for as one is added, the
 // grade asked for the new one, six cards on the board that asks who plays, the path with its chip, the grade, the
 // language of home and the words with whose they are, and the grown-ups' screen with a row for each and «Quitar» asking
-// once more; each of these again with its text 1.3 times larger, as a phone's own setting for it may have it.
+// once more, and between the two the figure of each grade with its list of units; each of these again with its text 1.3
+// times larger, as a phone's own setting for it may have it.
 // On every board on its own and every screen visited, three more checks: no star of the sky on a line of text (a dot by
 // a letter reads as one more mark; the path and the sky of grades, whose Milky Way carries its dust under their labels
 // by design, are left out), no line Mborevi'i says covered by something drawn over it (his bubble), and nothing drawn
 // past the sides of the card it stands in (a sentence too long for its row of boxes). On the screens in those two
-// windows two more: no line of the title on Mborevi'i or on the animal beside it, and nothing of tonight's star under
-// the path's card.
+// windows three more: no line of the title on Mborevi'i or on the animal beside it, nothing of tonight's star under the
+// path's card, and no line of text cut by its own box (its end in «…», or the top of its letters shaved off).
 // Then 2.º grado's unit 6 (its poem, tongue twister and song), screen by screen as a child gets through them, in those
 // two windows and in one of the drawing's own size, with the voice on and off (each screen kept in render/overflow/);
 // besides the checks above, there: anything the screen clips, text under 12 px, a line of syllable chips on more than
@@ -77,9 +78,9 @@
 // line, a line covered, something past its card, a word broken, and on the three units' screens text under 12 px or a
 // line on more rows than it may take (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the
 // path's header on Mborevi'i, a star or a control, a title on who stands by it, tonight's star under the card, a word
-// card's word not drawn, past its card, under 12 px, faint, low
-// in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not
-// one for each of its words, an animation it cannot hold, or its pixel reader reading its fixture cards wrong.
+// line cut by its own box, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not
+// shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not one for each of its
+// words, an animation it cannot hold, or its pixel reader reading its fixture cards wrong.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
 // --unit6, --g3, --tales, --ends, --heads or --words runs only that pass: every board on its own, the app's screens in
 // two phone windows, 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars' end cards, the path's headers,
@@ -134,6 +135,8 @@ const PATHS = [
   ['Main+silent', [`const C = window.tpCourse, st = C.sample('pre', 'L2', C.sessions('pre').findIndex((s) => s.unit === 5)); C.__lost = C.lost; C.lost = () => true;
     a.act.save({ grade: 'pre', home: 'pre', done: st.done, checks: st.checks, view: null, viewFrom: null, walk: null, cur: null, game: null, screen: 'Main' })`], /Falta la voz de Preescolar/]
 ];
+/* …the figure of each grade, with the list of its units (some names are long)… */
+const FIGURES = ['pre', 'g1', 'g2', 'g3'].map((g) => ['Ready+' + g, [`a.act.save({ grade: '${g}', home: '${g}', screen: 'Ready' })`]]);
 /* …and with several children on the phone (tpCourse.PLAYERS): each screen, the steps to it from the one before, and
    how many children the phone has by then */
 const FAMILY = [
@@ -196,16 +199,16 @@ const alpha = `const alpha = (c) => { const a = /rgba?\\(([^)]*)\\)/.exec(c || '
       .filter((r) => r.right - r.left > 2 && r.bottom - r.top > 2)
       .map((r) => ({ r, x0: (r.left - rb.left) / s, y0: (r.top - rb.top) / s, x1: (r.right - rb.left) / s, y1: (r.bottom - rb.top) / s })); };
   const frame = () => { const fr = document.getElementById('frame') || document.body; const m = /scale\\(([0-9.]+)\\)/.exec(fr.style && fr.style.transform || ''); return { fr, rb: fr.getBoundingClientRect(), s: m ? +m[1] : 1 }; };`;
-/* the stars of the sky (C.starfield's small circles, in an svg over the whole screen) that show on a line of text:
+/* the stars of the sky (C.starfield's small circles, in an svg as wide as the screen) that show on a line of text:
    the dot seen (nothing opaque drawn over it), its centre on the line or within 6 px of either end */
 const STARS = `(() => { ${alpha}
   const { fr, rb, s } = frame();
   const dots = [];
-  [...fr.querySelectorAll('svg')].filter((v) => getComputedStyle(v).position === 'absolute' && v.getBoundingClientRect().width >= rb.width - 2).forEach((v) => v.querySelectorAll('path').forEach((p) => {
+  [...fr.querySelectorAll('svg')].filter((v) => getComputedStyle(v).position === 'absolute' && v.getBoundingClientRect().width >= rb.width - 2).forEach((v) => { const at = v.getBoundingClientRect(), ox = (at.left - rb.left) / s, oy = (at.top - rb.top) / s; v.querySelectorAll('path').forEach((p) => {
     const d = p.getAttribute('d') || ''; if (!/a[0-9.]+ [0-9.]+ 0 1 0/.test(d) || +getComputedStyle(p).opacity < 0.3) return;
     const re = /M(-?[0-9.]+) (-?[0-9.]+)a([0-9.]+) /g; let q;
-    while ((q = re.exec(d))) dots.push({ x: +q[1] + +q[3], y: +q[2], el: p });
-  }));
+    while ((q = re.exec(d))) dots.push({ x: ox + +q[1] + +q[3], y: oy + +q[2], el: p });
+  }); });
   const seen = (D) => { const cx = rb.left + D.x * s, cy = rb.top + D.y * s; if (cx < 0 || cy < 0 || cx >= innerWidth || cy >= innerHeight) return false;
     for (const e of document.elementsFromPoint(cx, cy)) { if (e === D.el) return true; if (opaque(e)) return false; } return false; };
   const all = []; const w = document.createTreeWalker(fr, NodeFilter.SHOW_TEXT); let n;
@@ -259,6 +262,12 @@ const UNDER = `(() => {
   const q = star.querySelector('svg > path').getBoundingClientRect(), over = Math.round((q.bottom - card.getBoundingClientRect().top) / q.height * 100);
   return over > 0 ? [Math.min(100, over) + ' % of it'] : [];
 })()`;
+/* the lines of text that their own box cuts: at their end, or above or below their letters (what is there for a screen
+   reader alone, in a box of one pixel, is not one) */
+const CUT = `(() => [...document.querySelectorAll('#frame *')].filter((e) => { const s = getComputedStyle(e);
+  return s.overflowX !== 'visible' && !/auto|scroll/.test(s.overflowX + s.overflowY) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim() || n.nodeType === 1 && getComputedStyle(n).display === 'inline')
+    && e.clientWidth > 4 && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
+}).map((e) => '«' + e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '»'))()`;
 /* what is drawn past the sides of the card it stands in (a box with round corners and a border, 200 px of the drawing
    wide or more): a line of text, or a box with a border of its own, by more than a pixel. A sentence too long for its
    row of boxes shows here, though the screen clips none of it; a ring laid over a key does not count (it lets taps
@@ -647,9 +656,9 @@ const G3B = [
     await u.look('end');
   }]
 ];
-/* a unit's pass (2.º grado's unit 6: U6; 3.º grado's units 1 and 2: G3, G3B): in each window, from its grade with the units before
-   it lit, every screen with the voice on, then off; the windows one after another, or (at once) all at the same
-   time */
+/* a unit's pass (2.º grado's unit 6: U6; 3.º grado's units 1 and 2: G3, G3B): in each window, from its grade with the
+   units before it lit, every screen with the voice on, then off; the windows one after another, or (at once) all at
+   the same time */
 async function unitPass(b, grade, unit, screens, atOnce) {
   fs.mkdirSync(SHOTS, { recursive: true });
   const visitAll = async ([w, h]) => {
@@ -1028,9 +1037,9 @@ async function heads(b) {
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
-    const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) => C.units(g).map((u) => [g, u.n, C.sessions(g).some((s) => s.unit === u.n && s.ready)]))); });
-    let bad = 0;
-    /* the title's ring over Mborevi'i, in the window of the drawing's own size: the units whose ring meets his box,
+    const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) =>
+    C.units(g).map((u) => [g, u.n, C.sessions(g).some((s) => s.unit === u.n && s.ready)]))); }); let bad = 0; /* the
+    title's ring over Mborevi'i, in the window of the drawing's own size: the units whose ring meets his box,
        those where it crosses his drawing */
     const rings = w === 390 && h === 844 ? { met: [], crossed: [] } : null;
     for (const [g, n, ready] of units) {
@@ -1841,11 +1850,11 @@ let problems = 0;
         const spilt = await atRest(p, SPILLS);
         const broken = await atRest(p, WORDS);
         const titled = await atRest(p, TITLED);
-        const under = await atRest(p, UNDER);
-        problems += m.small.length + stars.length + covered.length + spilt.length + broken.length + titled.length + under.length;
+        const under = await atRest(p, UNDER), cut = await atRest(p, CUT);
+        problems += m.small.length + stars.length + covered.length + spilt.length + broken.length + titled.length + under.length + cut.length;
         console.log(`${w}x${h} ${screen.padEnd(9)} scale ${m.s.toFixed(3)} | smallest text ${m.text.join(', ')} | tap areas under 64 drawn px: ${m.small.length ? m.small.join('; ') : 'none'}` +
           (stars.length ? ' | stars on text: ' + stars.join(', ') : '') + (covered.length ? ' | covered: ' + covered.join(', ') : '') + (spilt.length ? ' | past its card: ' + spilt.join(', ') : '') + (broken.length ? ' | words broken: ' + broken.join(', ') : '') +
-          (titled.length ? ' | its title: ' + titled.join(', ') : '') + (under.length ? ' | tonight\'s star under the card: ' + under.join(', ') : ''));
+          (titled.length ? ' | its title: ' + titled.join(', ') : '') + (under.length ? ' | tonight\'s star under the card: ' + under.join(', ') : '') + (cut.length ? ' | cut: ' + cut.join(', ') : ''));
       };
       /* what leads to a screen (two taps within a moment are one: act's own guard), then the screen with its text as it
          is and larger */
@@ -1879,6 +1888,8 @@ let problems = 0;
         if (!says.test(card)) { problems++; console.log(`${w}x${h} ${screen}: not reached`); }
         for (const step of ['a.act.view(null)', back]) { await p.evaluate(`(() => { const a = ${APP}; ${step}; })()`); await p.waitForTimeout(600); }
       }
+      for (const [screen, taps] of FIGURES) await visit(screen, taps);
+      await p.evaluate(`(() => { const a = ${APP}; ${back}; })()`); await p.waitForTimeout(600);
       for (const [screen, taps, many] of FAMILY) {
         await visit(screen, taps);
         const at = await p.evaluate(`(() => { const s = ${APP}.state; return s.screen + (s.adding ? '+' + (s.adding.first ? 'new' : 'whose') : ''); })()`);

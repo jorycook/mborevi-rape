@@ -4,8 +4,9 @@
      open, in any order; the tapir walks to its first step not done and the unit stays on the path night after night;
      its big star goes to Shine and back to the unit, lit; «Volver al camino» goes to the child's own night, where it
      was, and Back leaves the app there, as on any path (C.depth), while he walks too. A unit not written yet does not
-     open. It is kept on the device, and the app opens on it again, until «Volver al camino», or all of it is done; the
-     units' list says so, and which one is open.
+     open. It is kept on the device, and the app opens on it again, until «Volver al camino», or all of it is done, or
+     another one with something left to play is opened (one all played is gone over, and leads back to it); the units'
+     list says so, and which one is open.
    - A unit's big star lit before its nights: with every star of the grade lit its figure shines, but the grade is not
      over until those nights are played: Shine says how many are left and leads to them, the sky stays on the grade,
      and the unit's line on the grown-ups' screen counts them.
@@ -508,7 +509,7 @@ check('3.º grado\'s unit 1 says who is there for its scissors and its fire, uni
   const app = C.view(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' }));
   const old = new Board.Grownups({ app, act: { go() {}, save() {} } }).renderVals(), now2 = new Board.Grownups({ app, act: { openUnit() {}, go() {}, save() {} } }).renderVals();
   check('beside an engine that cannot open a unit, no unit is a button and no line says to tap one', !old.canOpen && old.units.every((u) => u.off === 'true' && u.arrow === 0 && !/Abrir/.test(u.aria)), old.units[0].aria);
-  check('…nor is there one to see its words', !old.canList && within('Grownups', 'Ver sus palabras').join() === 'u.can,canList', within('Grownups', 'Ver sus palabras'));
+  check('…nor is there one to see its words', !old.canList && within('Grownups', '>Ver sus palabras<').join() === 'u.can,canList', within('Grownups', '>Ver sus palabras<'));
   check('…and beside this one each written unit is', now2.canOpen && now2.units.every((u) => u.off === 'false' && u.arrow === 1 && (!u.can || /Abrir en el camino$/.test(u.aria))), now2.units[0].aria);
 }
 /* what a night and a big star are is said over the units, where the grade has some written: three nights of three games
@@ -528,7 +529,7 @@ check('3.º grado\'s unit 1 says who is there for its scissors and its fire, uni
 {
   const a = appOf(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' }));
   const open = () => { const v = a.board('Grownups'); return { stays: v.stays, on: v.units.filter((u) => /^Abierta en el camino\. /.test(u.state) && u.aria.indexOf(u.state) > 0).map((u) => u.n).join() }; };
-  check('the units say that one opened stays open, until when', open().stays === ' Queda abierta hasta que esté toda jugada, o hasta que mantengas apretado «Volver al camino» en su tarjeta. Una que ya está toda jugada se muestra solo hasta que se cierre la app.' && open().on === '', open());
+  check('the units say that one opened stays open, until when', open().stays === ' Queda abierta hasta que esté toda jugada, hasta que abras otra, o hasta que mantengas apretado «Volver al camino» en su tarjeta. Una que ya está toda jugada se muestra solo hasta que se cierre la app.' && open().on === '', open());
   a.act.openUnit(5);
   check('…and the one that is, is marked', open().on === '5', open());
   a.act.view(null);
@@ -536,6 +537,16 @@ check('3.º grado\'s unit 1 says who is there for its scissors and its fire, uni
   /* …or all played: one that already is shows its nights, but is not kept open */
   a.act.openUnit(1);
   check('…and one all played is not one that stays', open().on === '' && a.state.view === 1 && C.openedStep(a.state, 'g1') === null, open());
+  a.act.view(null);
+  /* …and, while another one stays open, is gone over as from the sky: that one is still the one open, and the path
+     leads back to it (its card, Back), as it does the next time the app opens */
+  a.act.openUnit(5); a.act.openUnit(1);
+  check('a unit all played opened from the list does not put away the one open', a.state.screen === 'Main' && a.path().unit.n === 1 && !a.path().opened && open().on === '5', [a.path().unit.n, open()]);
+  check('…its card leads back there, and so does Back', !a.board('Main').card.home.on && C.depth(a.state) === 1 && C.up(a.state) === 'Main', [a.board('Main').card.home, C.depth(a.state)]);
+  a.act.view(null);
+  check('…where it is as it was', a.path().unit.n === 5 && a.path().opened && open().on === '5', [a.path().unit.n, open()]);
+  a.act.openUnit(1); a.act.openUnit(4);
+  check('…while one with something left to play takes its place', a.path().unit.n === 4 && a.path().opened && open().on === '4', [a.path().unit.n, open()]);
   a.act.view(null);
   const app = C.view(a.state);
   delete app.held; // an engine that does not keep it
@@ -545,7 +556,7 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
 
 /* ---------- «Palabras para practicar» ---------- */
 {
-  const WHOSE = { mborevi: /^Vos, de Mborevi'i$/, "mbo'ehára": /^Vos, de maestra$/, 'irũ': /^Vos, de amiga$/ };
+  const WHOSE = { mborevi: /^Vos, de Mborevi'i$/, "mbo'ehára": /^Vos, de maestra o maestro$/, 'irũ': /^Vos, de amiga o amigo$/ };
   let talks = 0;
   const ready = (g) => C.sessions(g).filter((s) => s.ready);
   /* what the list must have for these nights, in this order: each word once, each talk once */
@@ -687,7 +698,7 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   const b = new Board.Grownups({ app: C.view(a.state), act: a.act });
   let v = b.renderVals().note;
   check('on the site there is, with the grade, the unit, the version and where the app is', v.on && !v.shown && v.said === ''
-    && v.text === 'Mborevi Rape, la app para aprender guaraní. Encontré algo para corregir.\nGrado: 1.º grado, unidad 2 (Achegety).\nLa palabra o la frase: \nCómo se dice bien: \nVersión de la app: c0ffee12.\nhttps://example.org/app/', v.text);
+    && v.text === 'Mborevi Rape, la app para aprender guaraní. Encontré algo para corregir.\nGrado: 1.º grado. En el camino: unidad 2 (Achegety).\nLa palabra o la frase: \nCómo se dice bien: \nVersión de la app: c0ffee12.\nhttps://example.org/app/', v.text);
   check('the link says what the page behind it asks for', within('Grownups', 'La página está en inglés y pide una cuenta.').length === 0, within('Grownups', 'La página está en inglés y pide una cuenta.'));
   /* the clipboard takes it, or not (then the text is there to copy by hand); nothing else is done with it */
   let had = '';

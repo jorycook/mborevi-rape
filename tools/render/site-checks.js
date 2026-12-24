@@ -2948,9 +2948,10 @@ const copiesOf = (p) => p.evaluate(async () => {
   //     path of their own, changed from the chip on it, which opens on who plays, asked aloud; the page opens there
   //     too, after a reload and without a connection too, and Back leaves there and on the path; «Quitar» and
   //     «Empezar de cero» ask once more, no answer lies where the finger was, and the second tap of a double tap
-  //     answers nothing; the first child taken away, the other is whole and the only one, also in a second page left
-  //     open on the child who is gone. On a phone with no room for a second child, adding says so, and can be tried
-  //     again
+  //     answers nothing; two taps half a second apart on what brings the animals (the button that adds a child, a
+  //     child's picture, an animal) pick none that nobody chose; the first child taken away, the other is whole and the
+  //     only one, also in a second page left open on the child who is gone. On a phone with no room for a second child,
+  //     adding says so, and can be tried again
   if (want(62)) {
     const site = await pagesLike();
     const { START, copied, offline } = visits(site);
@@ -2962,8 +2963,19 @@ const copiesOf = (p) => p.evaluate(async () => {
       const goTo = async (q, re) => { await q.goto(START, { waitUntil: 'load' }); return until(q, re); };
       const keys = () => p.evaluate(() => Object.keys(localStorage).sort().map((k) => k.replace('mborevi-rape', '')).join());
       const text = (k) => p.evaluate((x) => localStorage.getItem(x), k);
-      const tap = async (q, role, name) => { await q.getByRole(role, { name }).first().tap(); await q.waitForTimeout(700); };
+      /* (an animal is picked a second after its question came, not before) */
+      const tap = async (q, role, name, ms) => { await q.getByRole(role, { name }).first().tap(); await q.waitForTimeout(ms || 700); };
       const back = async (q) => { await q.goBack(); await q.waitForTimeout(900); };
+      /* two taps on a button, half a second apart: what lay under the second one */
+      const twice = async (q, name) => {
+        const l = q.getByRole('button', { name }).first();
+        await l.evaluate((e) => e.scrollIntoView({ block: 'center' })); await q.waitForTimeout(200);
+        const r = await l.boundingBox(), at = [r.x + r.width / 2, r.y + r.height / 2];
+        await q.touchscreen.tap(...at); await q.waitForTimeout(450);
+        const under = await q.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y), t = e && e.closest('button'); return t ? t.getAttribute('aria-label') : ''; }, at);
+        await q.touchscreen.tap(...at); await q.waitForTimeout(1100);
+        return under;
+      };
       const h1 = (q) => q.evaluate(() => [...document.querySelectorAll('#frame h1')].map((x) => x.textContent).join(' + '));
       const chip = (q) => q.evaluate(() => { const c = document.querySelector('#frame button[aria-label^="Juega "]'); return c ? c.getAttribute('aria-label') : 'no chip'; });
       const who = (q) => q.evaluate(() => [...document.querySelectorAll('#frame button')].map((x) => x.getAttribute('aria-label')).join(' | '));
@@ -2983,15 +2995,18 @@ const copiesOf = (p) => p.evaluate(async () => {
       const seen = [[await h1(p), (await who(p)).split(' | ').length, await least(p)]];
       const whose = (await frameText(p)).match(/Está en 1\.º grado y tiene \d+ estrellas/);
       await back(p); seen.push([(await appState(p)).screen]);
-      await tap(p, 'button', /^Agregar otra niña u otro niño/);
-      await tap(p, 'button', 'El perro'); seen.push([await h1(p), (await who(p)).split(' | ').length]);
+      const slow = [[await twice(p, /^Agregar otra niña u otro niño/), await h1(p)]];
+      slow.push([await twice(p, 'El perro'), await h1(p)]);
+      seen.push([await h1(p), (await who(p)).split(' | ').length]);
       await back(p); seen.push([await h1(p)]);
-      const early = await keys();
-      await tap(p, 'button', 'El perro'); await tap(p, 'button', 'El pájaro');
+      const early = await keys(); await p.waitForTimeout(400);
+      await tap(p, 'button', 'El perro', 1100); await tap(p, 'button', 'El pájaro');
       seen.push([(await appState(p)).screen]);
       check('a second child is added by the animals: first the one of the child who plays, said by grade and stars, then the new one\'s; Back goes one step back each time, with nothing written',
         one.join() === 'no chip,' && whose && early === '' && JSON.stringify(seen) === JSON.stringify([['Primero, el animal de quien ya juega', 9, 64], ['Grownups'], ['Ahora, el animal de quien empieza', 8], ['Primero, el animal de quien ya juega'], ['Grade']]),
         JSON.stringify([one, whose && whose[0], early, seen]));
+      check('two taps half a second apart on what brings the animals pick none: the second falls on an animal and is not taken for the answer',
+        slow.every((x) => /^(El|La) /.test(x[0])) && slow.map((x) => x[1]).join() === 'Primero, el animal de quien ya juega,Ahora, el animal de quien empieza', JSON.stringify(slow));
 
       await tap(p, 'button', /^Preescolar/); await tap(p, 'link', /Elegir Preescolar/);
       const ready = (await appState(p)).screen;
@@ -3054,6 +3069,10 @@ const copiesOf = (p) => p.evaluate(async () => {
       check('«Quitar» and «Empezar de cero» ask once more: the safe answer first, none where the finger was, and a double tap answers nothing; «No, dejarlo como está» gives the place back',
         all === ',-2,-players' && JSON.stringify(asks) === JSON.stringify(['Sí, quitar clear no first in view', 'Quitar el camino del perro', 'Sí, quitar clear no first in view', 'Quitar el camino del pájaro', 'Sí, empezar de cero clear no first in view', 'Empezar de cero el camino del pájaro']), JSON.stringify(asks));
 
+      const list = await text(KEY + '-players'), pic = [await twice(p, /^Cambiar el dibujo del perro/), await h1(p), (await appState(p)).screen];
+      await back(p);
+      check('…nor do they give a child another animal', /^(El|La) /.test(pic[0]) && pic[2] === 'Players' && (await text(KEY + '-players')) === list, JSON.stringify(pic));
+
       const birds = await kept(p, KEY + '-2');
       await tap(p, 'button', /^Quitar el camino del perro/); await tap(p, 'button', 'Sí, quitar');
       const st = await appState(p), k = await kept(p), t6 = await frameText(p);
@@ -3077,7 +3096,9 @@ const copiesOf = (p) => p.evaluate(async () => {
       await p.evaluate(() => { let n = 0; for (let size = 1 << 20; size >= 1; size >>= 1) { try { for (;;) localStorage.setItem('fill' + n++, 'x'.repeat(size)); } catch (e) {} } });
       const had = await kept(p);
       await holdGrownups(p);
-      await clickName(p, 'button', /^Agregar otra niña u otro niño/); await clickName(p, 'button', 'El perro'); await clickName(p, 'button', 'El pájaro');
+      /* (an animal is picked a second after its question came, not before) */
+      await clickName(p, 'button', /^Agregar otra niña u otro niño/); await p.waitForTimeout(1100);
+      await clickName(p, 'button', 'El perro'); await p.waitForTimeout(1100); await clickName(p, 'button', 'El pájaro');
       const said = await p.evaluate(() => (document.querySelector('#frame [role="alert"]') || { textContent: 'nothing' }).textContent), none = await keys(), s0 = await appState(p);
       const same = JSON.stringify(await kept(p)) === JSON.stringify(had);
       await p.evaluate(() => Object.keys(localStorage).filter((k) => /^fill/.test(k)).forEach((k) => localStorage.removeItem(k)));
@@ -3672,11 +3693,13 @@ const copiesOf = (p) => p.evaluate(async () => {
       await p.goto(SITE, { waitUntil: 'networkidle' });
       await clickName(p, 'link', /Epáy/); await p.waitForTimeout(500); await clickName(p, 'link', /Jaha, vamos/);
       await begin();
-      await holdGrownups(p); await clickName(p, 'button', /^Agregar otra niña u otro niño/); await clickName(p, 'button', 'El perro'); await clickName(p, 'button', 'El pájaro');
+      /* (an animal is picked a second after its question came, not before) */
+      await holdGrownups(p);
+      for (const name of [/^Agregar otra niña u otro niño/, 'El perro', 'El pájaro']) { await clickName(p, 'button', name); await p.waitForTimeout(1100); }
       await begin();
       langs = [await kept(p, KEY), await kept(p, KEY + '-2')].map((k) => k.grade + ' ' + (k.track || 'not asked')).join(', ');
       await holdGrownups(p); await clickName(p, 'button', /^Unidad 5, .*Abrir en el camino$/); went.push(await place());
-      await holdGrownups(p); await clickName(p, 'button', /^Ver las palabras de la unidad 2/); went.push(await place());
+      await holdGrownups(p); await clickName(p, 'button', /^Ver sus palabras: unidad 2/); went.push(await place());
       words = await frameText(p);
       await p.goBack(); await p.waitForTimeout(700); went.push(await place());
       await p.goBack(); await p.waitForTimeout(700); went.push(await place());
@@ -3892,7 +3915,7 @@ const copiesOf = (p) => p.evaluate(async () => {
           seen.yes.push({ at, ok: q.y >= list.top - 1 && yes.y >= low.y + low.height && yes.y + yes.height <= list.bottom + 1, from: Math.round(low.y), q: Math.round(q.y), yes: Math.round(yes.y), list });
           continue;
         }
-        for (const [name, how] of [[/^Ver las palabras de la unidad 6/, 'arrow'], [/^Cambiar la lengua de casa/, 'Back'], [/^Cambiar el dibujo del sapo/, 'arrow'], [/^Ver las palabras de la unidad 3/, 'Back']]) {
+        for (const [name, how] of [[/^Ver sus palabras: unidad 6/, 'arrow'], [/^Cambiar la lengua de casa/, 'Back'], [/^Cambiar el dibujo del sapo/, 'arrow'], [/^Ver sus palabras: unidad 3/, 'Back']]) {
           const e = p.locator('#frame a, #frame button'), n = await e.evaluateAll((all, re) => all.findIndex((x) => new RegExp(re).test((x.getAttribute('aria-label') || x.innerText).replace(/\s+/g, ' ').trim())), name.source);
           if (n < 0) { seen.back.push({ at, ok: false, missing: name.source }); continue; }
           await e.nth(n).evaluate((x) => x.scrollIntoView({ block: 'center' }));
@@ -4015,8 +4038,8 @@ const copiesOf = (p) => p.evaluate(async () => {
       await act("go('Grownups')", 'add()');
       const title = () => p.evaluate(() => { const h1 = document.querySelector('#frame h1'); return (document.activeElement === h1 ? 'on ' : 'not on ') + h1.textContent.trim(); });
       const first = await title();
-      /* (tapped: the focus is then on a picture that is there no more) */
-      await p.getByRole('button', { name: 'El gato', exact: true }).click(); await p.waitForTimeout(450); const second = await title();
+      /* (tapped, once a tap counts: the focus is then on a picture that is there no more) */
+      await p.waitForTimeout(700); await p.getByRole('button', { name: 'El gato', exact: true }).click(); await p.waitForTimeout(450); const second = await title();
       await act("pick('jagua', false)", "startGrade('g1')", "go('Players')"); await p.waitForTimeout(300);
       const r = await p.evaluate(() => { const f = document.getElementById('frame').getBoundingClientRect(), c = document.querySelector('#frame button[aria-label^="El gato"]').getBoundingClientRect(); return { frame: Math.round(f.width), card: [Math.round(c.width), Math.round(c.height)] }; });
       cards.push(Object.assign({ at: w + 'x' + h, wide: Math.abs(r.frame - w) <= 1, first, second }, r));

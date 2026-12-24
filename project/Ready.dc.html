@@ -39,12 +39,6 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </helmet>
 <div style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
-<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
-<path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
-<path d="{{ field.dots }}" fill="#FFF6DD" opacity="0.85" style="animation: tp-tw 3.6s ease-in-out infinite"/>
-<path d="{{ field.sparks }}" fill="#FFF6DD" style="animation: tp-tw 2.8s 1s ease-in-out infinite"/>
-</svg>
-
 <div style="position: relative; display: flex; align-items: center; gap: 4px; height: 44px; flex-shrink: 0">
 <a href="{{ back.href }}" onClick="{{ back.go }}" aria-label="Volver" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
 <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ kicker }}<span lang="gn">{{ kickerGn }}</span></div>
@@ -56,6 +50,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div role="group" aria-label="Tu cielo y sus unidades" tabindex="0" style="position: relative; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -16px; padding: 0 16px 4px; display: flex; flex-direction: column">
 <div style="position: relative; height: 248px; margin-top: 2px; flex-shrink: 0">
+<svg width="390" height="248" viewBox="0 0 390 248" style="position: absolute; left: -16px; top: 0" aria-hidden="true">
+<path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
+<path d="{{ field.dots }}" fill="#FFF6DD" opacity="0.85" style="animation: tp-tw 3.6s ease-in-out infinite"/>
+<path d="{{ field.sparks }}" fill="#FFF6DD" style="animation: tp-tw 2.8s 1s ease-in-out infinite"/>
+</svg>
 <svg viewBox="0 0 100 100" width="248" height="248" role="img" aria-label="{{ figAria }}" style="position: absolute; left: 50px; top: 0; overflow: visible">
 <circle cx="50" cy="50" r="50" fill="#B9A6FF" opacity="0.08"/>
 <path d="{{ fig.outline }}" fill="#FFE7A3" fill-opacity="0.06" stroke="#B9A6FF" stroke-width="0.9" stroke-dasharray="2.5 2.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
@@ -78,11 +77,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 
 <div style="position: relative; margin-top: 6px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF; flex-shrink: 0">CADA ESTRELLA ES UNA UNIDAD · {{ unitCount }}</div>
-<div style="position: relative; margin-top: 4px; display: flex; flex-direction: column; flex-shrink: 0">
+<div style="position: relative; margin-top: 4px; display: flex; flex-direction: column; gap: 1px; flex-shrink: 0">
 <sc-for list="{{ units }}" as="u" hint-placeholder-count="7">
-<div style="height: 18px; display: flex; align-items: center; gap: 6px; min-width: 0; opacity: {{ u.o }}">
-<div aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 8px; border: {{ u.ring }}; background: {{ u.dot }}; color: {{ u.ink }}; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 11px; line-height: {{ u.lh }}; text-align: center; flex-shrink: 0">{{ u.n }}</div>
-<div style="min-width: 0; font-size: 13px; font-weight: 700; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span lang="gn" style="font-weight: 800">{{ u.gn }}</span>{{ u.soon }} {{ u.es }}</div>
+<div style="display: flex; align-items: flex-start; gap: 6px; min-width: 0; opacity: {{ u.o }}">
+<div aria-hidden="true" style="width: 16px; height: 16px; margin-top: 1px; box-sizing: border-box; border-radius: 8px; border: {{ u.ring }}; background: {{ u.dot }}; color: {{ u.ink }}; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 11px; line-height: {{ u.lh }}; text-align: center; flex-shrink: 0">{{ u.n }}</div>
+<div style="min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.38"><span lang="gn" style="font-weight: 800">{{ u.gn }}</span>{{ u.soon }} {{ u.es }}</div>
 </div>
 </sc-for>
 </div>
@@ -146,9 +145,9 @@ o: ready ? 1 : 0.8
 };
 });
 return {
-/* no star on the title (two lines for a long name) nor on the list of units, which comes lower or higher with the
-   figure's note: a dot by a letter would read as one more mark */
-field: C.starfield('ready-' + g, 390, 40, 760, 60, [[16, 58, 374, Array.from('Tu cielo: ' + fig.gn).length > 22 ? 190 : 150], [16, 512, 374, 747]]),
+/* the stars of the sky are round the figure and go where it goes, clear of its numbers: a dot by a letter would read
+   as one more mark, and the title and the units take more room with larger letters, or come up as they are scrolled */
+field: C.starfield('ready-' + g, 390, 4, 244, 34, placed.map((b) => [b.x + 6, b.y - 10, b.x + 26, b.y + 10])),
 /* the grade in Spanish, then its Guarani name, marked as Guarani */
 kicker: (meta.gn ? meta.label + ' · ' : meta.label).toUpperCase(),
 kickerGn: (meta.gn || '').toUpperCase(),

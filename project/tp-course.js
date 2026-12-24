@@ -3375,13 +3375,15 @@
          after night, the next time the app opens too (held), until all of it is done or its card's «Volver al camino»
          puts it away. What is played there counts as always; the rest of the path waits where it was. Once all of it is
          done the child's own path is one tap away, and is what the app opens on the next time: the unit after it is not
-         opened by itself (the class may not be there yet), and a child alone is never left without a night to play */
+         opened by itself (the class may not be there yet), and a child alone is never left without a night to play. A
+         unit all played is only gone over, as from the sky: it puts away none that is open, and leads back to it */
       openUnit: function (n) {
         if (!guard()) return;
         wake();
         set(function (st) {
           var big = C.sessions(st.grade || ORDER[0]).filter(function (s) { return s.unit === n && s.kind === 'check'; })[0];
           var out = { screen: 'Main', cur: null, game: null, walk: null, earned: null, from: null, view: n, opened: true, held: (big && C.keptName(big)) || null };
+          if (big && C.sessions(big.grade).every(function (s) { return s.unit !== n || C.complete(st, s); })) { out.opened = null; out.held = st.held; }
           return C.viewOf(Object.assign({}, st, out), st.grade || ORDER[0]) ? out : null;
         });
       },

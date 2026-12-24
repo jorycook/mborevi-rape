@@ -149,7 +149,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2 played. */
 /* the part a grown-up plays in a night's lines, by who says them there (tp-grades.js: who; the child's have none, or
    nde in a song) */
-const PART = { mborevi: 'Vos, de Mborevi\'i', "mbo'ehára": 'Vos, de maestra', 'irũ': 'Vos, de amiga' };
+const PART = { mborevi: 'Vos, de Mborevi\'i', "mbo'ehára": 'Vos, de maestra o maestro', 'irũ': 'Vos, de amiga o amigo' };
 const CHILD = 'Tu hija o hijo';
 class Component extends DCLogic {
 constructor(props) {
@@ -270,7 +270,8 @@ aria: meta.label + ', unidad ' + x.unit.n + (gn ? ', ' + gn : ''),
 items: x.items.map(row(x.grade))
 };
 });
-/* is there a talk to say between two? (Preescolar's units but the first have none, nor have some of 1.º and 2.º grado) */
+/* is there a talk to say between two? (Preescolar's units but the first have none, nor have some of 1.º and 2.º
+   grado) */
 const talks = groups.some((x) => x.items.some((i) => i.head));
 /* in a unit opened to see its words: how many have no voice yet, each counted once (not those whose file failed: they
    have theirs) */

@@ -292,7 +292,7 @@ Agregar otra niña u otro niño
 <sc-if value="{{ about.voices }}" hint-placeholder-val="{{ false }}"><a href="../voces/voces.html" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Hablás guaraní? Escuchá las voces y marcá cuáles suenan bien y cuáles mal</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">Baja unos 2 megas. Las marcas quedan en este aparato: al final las copiás y las pegás en GitHub, con tu cuenta o la de alguien que tenga una.</span></a></sc-if>
 <a href="https://github.com/jorycook/mborevi-rape/issues" target="_blank" rel="noopener" style="align-self: flex-start; min-height: 64px; margin: -6px 0; display: flex; flex-direction: column; justify-content: center; font-size: 15px; font-weight: 800; color: #4B32B8; line-height: 1.35"><span style="text-decoration: underline; text-underline-offset: 3px">¿Encontraste un error en el guaraní? Contanos</span><span style="font-size: 14px; font-weight: 700; color: #4A3D72">La página está en inglés y pide una cuenta.</span></a>
 <sc-if value="{{ note.on }}" hint-placeholder-val="{{ false }}">
-<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">¿No tenés cuenta? Copiá un texto ya empezado y pedile a alguien que tenga una que lo ponga ahí: ya dice el grado, la unidad y la versión de la app.</div>
+<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.4">¿No tenés cuenta? Copiá un texto ya empezado y pedile a alguien que tenga una que lo ponga ahí: ya dice el grado, la unidad que está en el camino y la versión de la app.</div>
 <button type="button" onClick="{{ note.copy }}" style="align-self: flex-start; min-height: 64px; margin: -8px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
 <div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: #FFFFFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8h11v13H9z" fill="#FFF7EC"/><path d="M15 8V3H4v13h5"/></svg>
@@ -593,6 +593,7 @@ const next = C.next(app, g);
 const opens = !act || typeof act.openUnit === 'function';
 /* …nor the words of one, played or not */
 const lists = !act || typeof act.words === 'function';
+const held = app.held ? C.keptStep(app.held, 'check') : null;
 const units = prog.units.map((u) => {
 const mine = C.sessions(g).filter((s) => s.unit === u.n);
 const big = mine.filter((s) => s.kind === 'check')[0];
@@ -605,8 +606,9 @@ const gn = C.norm(u.gn || '');
 const count = done + ' de ' + nights.length + ' noches';
 /* what in it is to be done with a grown-up (scissors, fire) */
 const care = (can && (C.unit(g, u.n) || {}).care) || '';
-/* the one a grown-up opened, which the path shows until it is put away or all done */
-const open = !!(app.path && app.path.opened && app.path.view === u.n);
+/* the one a grown-up opened, until it is put away or all done: the path shows it, or leads back to it from one that
+   is gone over meanwhile */
+const open = mine.some((s) => !C.complete(app, s)) && (held ? held.grade === g && held.unit === u.n : !!(app.path && app.path.opened && app.path.view === u.n));
 const state = (open ? 'Abierta en el camino. ' : '') + (u.lit ? 'Estrella grande: ' + got + ' de 3' + (done < nights.length ? ' · ' + count.replace(/ /g, '\u00a0') : '') : here ? (done ? 'Va por acá: ' + count : 'Le toca esta') : done ? count : 'Sin jugar todavía');
 return {
 care, hasCare: !!care,
@@ -621,7 +623,7 @@ aria: 'Unidad ' + u.n + (gn ? ', ' + gn : '') + ', ' + u.es + (/[.!?]$/.test(u.e
 off: opens ? 'false' : 'true', cursor: opens ? 'pointer' : 'default', arrow: opens ? 1 : 0,
 open: () => { if (act && opens) act.openUnit(u.n); },
 words: () => { if (act && lists) this.leave('words ' + u.n, () => act.words(u.n)); }, wordsRef: this.refOf('words ' + u.n),
-wordsAria: 'Ver las palabras de la unidad ' + u.n + (gn ? ', ' + gn : '')
+wordsAria: 'Ver sus palabras: unidad ' + u.n + (gn ? ', ' + gn : '')
 };
 });
 /* how far the grade is: the nights played and the big stars lit, not the steps of the path, a word no screen explains;
@@ -670,7 +672,7 @@ const at = (app.path && app.path.view) || (next && next.unit) || 0;
 const unit = at ? (C.unit(g, at) || {}).gn || '' : '';
 const mark = window.__tpSite && typeof window.__tpSite.build === 'function' ? String(window.__tpSite.build() || '') : '';
 const text = ['Mborevi Rape, la app para aprender guaraní. Encontré algo para corregir.',
-'Grado: ' + meta.label + (at ? ', unidad ' + at + (unit ? ' (' + C.norm(unit) + ')' : '') : '') + '.',
+'Grado: ' + meta.label + '.' + (at ? ' En el camino: unidad ' + at + (unit ? ' (' + C.norm(unit) + ')' : '') + '.' : ''),
 'La palabra o la frase: ',
 'Cómo se dice bien: ',
 'Versión de la app: ' + [made, mark].filter(Boolean).join(', ') + '.',
@@ -691,7 +693,7 @@ units, hasNights: units.some((u) => u.can), canOpen: opens && units.some((u) => 
 /* (an older engine forgets it when the app is closed, and a browser that can keep nothing, or a newer version's
    record, has nowhere to write it) */
 stays: this.props.app && app.held === undefined ? '' : ' Queda abierta' + (me ? ' para ' + me.es : '') + (cannot || newer ? ' solo hasta que se cierre la app.'
-: ' hasta que esté toda jugada, o hasta que mantengas apretado «Volver al camino» en su tarjeta. Una que ya está toda jugada se muestra solo hasta que se cierre la app.'),
+: ' hasta que esté toda jugada, hasta que abras otra, o hasta que mantengas apretado «Volver al camino» en su tarjeta. Una que ya está toda jugada se muestra solo hasta que se cierre la app.'),
 who: this.who(app, act, cannot, newer),
 /* the animal of who plays, by the title: with several children, all on this screen but who they are is that one's */
 whose: { on: !!me, art: me ? me.art : C.pic(''), aria: me ? 'Juega ' + me.es : '' },
