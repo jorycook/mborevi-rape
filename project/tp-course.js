@@ -2526,6 +2526,13 @@
     Object.keys(now).forEach(function (f) { if (now[f] !== u.seen[f]) b[f] = mine[f]; });
     return b;
   }
+  /* …and two of them, of one child: the steps of both, the rest as it was changed last */
+  function onTop(u, later) {
+    var b = baseFor(u, later.seen), is = baseOf(later.mine);
+    var out = { mine: Object.assign({}, later.mine, union(u.mine, later.mine)), base: Object.assign({}, later.base), seen: later.seen };
+    Object.keys(is).forEach(function (f) { if (is[f] === later.base[f]) { out.mine[f] = u.mine[f]; out.base[f] = b[f]; } });
+    return out;
+  }
   function laid(o, now) {
     var u = unkeptOf(o);
     if (!u) return o;
@@ -2753,6 +2760,10 @@
     owed = {};
     PHONES.forEach(function (f) { if (due[f]) owed[f] = { to: mine[f], from: due[f].from }; });
     try {
+      /* (a star that could not be written is in no state of the App's while its end card is up: it is tried again with
+         whatever is kept meanwhile. What this page goes on without is put in below: older) */
+      var left = unkept[wipes];
+      if (left && !(broke && broke.more === left)) Object.assign(mine, union(mine, left.mine));
       var text = JSON.stringify(mine);
       if (text === kept) {
         /* (what could not be written was changed back since: nothing of it is left to write, here or for who plays
@@ -2777,9 +2788,9 @@
         b[f] = mine[f];
         delete owed[f];
       });
-      /* (…nor anything else that could not be written, and is as it was then) */
-      var now = baseOf(readOf(was)), u = unkept[wipes], is = baseOf(mine), had = u && baseOf(u.mine);
-      if (u) Object.keys(now).forEach(function (f) { if (now[f] !== u.seen[f] && is[f] === had[f]) b[f] = is[f]; });
+      /* (…nor anything else that could not be written, once or more, and is as it was then) */
+      var now = baseOf(readOf(was)), u = unkept[wipes], is = baseOf(mine), had = u && baseOf(u.mine), then = u && baseFor(u, now);
+      if (u) Object.keys(now).forEach(function (f) { if (is[f] === had[f]) b[f] = then[f]; });
       r = added(older(r, now), mine, b);
       if (wipes > (r.wipes || 0)) r.wipes = wipes;
       var out = textOf(r);
@@ -2833,13 +2844,20 @@
   /* What was kept, as the state to start from: the path, or, with several children, the board that asks who plays; null
      when nothing usable was kept. A page that draws the app anew (a screen broke) goes on with the child who was
      playing: a path that breaks again on what is kept can then be set aside (C.forget). Where nobody was, that board
-     may be what broke: the path of the first child who has one, or the first one's grades. */
+     may be what broke: the path of the first child who has one, or the first one's grades. What could not be written is
+     tried again then, for the page may be closed with nothing more played; not of a path that this page goes on
+     without (broke): it would open whole again. */
   C.restore = function () {
     load();
     C.fitPics();
-    var again = drawn;
+    var again = drawn, st;
     drawn = true;
     if (!siteKey()) return null;
+    st = openedOn(again);
+    if (again && !broke && Object.keys(unkept).length) orNull(function () { C.store(st); });
+    return st;
+  };
+  function openedOn(again) {
     writes = null;
     writable();
     var list, st = null;
@@ -2992,6 +3010,9 @@
     if (!siteKey() || !who || orNull(stale)) return;
     var key = keyOf(who), several = !!orNull(players);
     orNull(function () {
+      /* (what could not be written of a record that broke here before, this child's or another one's, still waits) */
+      var left = broke && broke.more, later = left && unkept[broke.wipes];
+      if (left) unkept[broke.wipes] = later && later !== left ? onTop(left, later) : left;
       broke = { n: who, wipes: wipes, text: get(key), more: null };
       var is = recordOf(broke.text), was = get(key + '-aside'), u = broke.more = unkept[wipes] || unkeptOf(is);
       if (is === 'newer' || recordOf(was) === 'newer') return;
