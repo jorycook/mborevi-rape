@@ -252,8 +252,14 @@
     }
     el.hidden = away;
   }
+  /* A phone's browser gives as its window what would show all of a drawing wider than it: 390×867 for a window of
+     360×800, until the drawing is fitted. In a window long for its width (the app on a phone's home screen, with no
+     browser's bars) that is a size the drawing fits as it is, so it stayed 390 px wide for good, cut at its right edge.
+     So on a touch screen the width is the page's own, and the height goes down with it */
   function measure() {
-    return { w: window.innerWidth, h: window.innerHeight, ow: window.outerWidth, oh: window.outerHeight, r: window.devicePixelRatio || 1 };
+    var w = window.innerWidth, h = window.innerHeight, own = document.documentElement.clientWidth;
+    if (own > 0 && own < w && media('(pointer: coarse)')) { h = Math.floor(h * own / w); w = own; }
+    return { w: w, h: h, ow: window.outerWidth, oh: window.outerHeight, r: window.devicePixelRatio || 1 };
   }
   function fit() {
     var now = measure(), w = now.w, h = now.h;
@@ -289,10 +295,9 @@
   window.addEventListener('resize', fit);
   try { if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', fit); } catch (e) {}
   fit();
-  /* Until it is fitted the box is wider than a phone 360 px wide, and the phone's browser then gives the window as the
-     size that would show all of it (372×763 for 360×740): once the box fits it is measured again, or the app would be a
-     little taller than the window and scroll. And while the page is still being read the window's outer size can read
-     0: it too is measured again once it is known, so that the first zoom made is not missed */
+  /* What is worked out from a window given larger than it is (measure, above) can be a pixel off: once the box fits it
+     is measured again. And while the page is still being read the window's outer size can read 0: it too is measured
+     again once it is known, so that the first zoom made is not missed */
   var remeasure = function () {
     if (!last) return;
     var n = measure();

@@ -82,12 +82,12 @@
 // of the sky behind its card, under its header or on another, a line of text cut by its own box or by one around it, a
 // word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not shown, mirrored, turned,
 // blurred, cut or covered, a card on another, a game's word cards not one for each of its words, an animation it cannot
-// hold, or its pixel reader reading its fixture cards wrong.
+// hold, its pixel reader reading its fixture cards wrong, or a long phone's window that the drawing does not fit.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
 // --unit6, --g3, --tales, --ends, --heads or --words runs only that pass: every board on its own, the app's screens in
-// two phone windows, 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars' end cards, the path's headers,
-// the sky's sheets of units and the pairs game's word cards (several may be named, so that the whole can be split over
-// several commands)
+// two phone windows (and whether the drawing fits a long phone's), 2.º grado's unit 6, 3.º grado's unit 1, its unit 2,
+// the big stars' end cards, the path's headers, the sky's sheets of units and the pairs game's word cards (several may
+// be named, so that the whole can be split over several commands)
 // HINTING=none, slight, medium or full launches Chromium with --font-render-hinting= that value (nothing when it is
 // unset, as before; any other value stops the run with exit code 2). Where fonts are hinted, a line's width does not
 // follow its size in proportion. Headless Chromium hints them in full unless told otherwise, as on GitHub's runner,
@@ -119,6 +119,9 @@ if (pass.some((x) => !PASSES.includes(x))) {
   process.exit(2);
 }
 const SIZES = [[360, 560], [390, 664]];
+/* windows narrower than the drawing and longer for their width than it, as the app has on a long phone's home screen,
+   with no browser's bars; and one that becomes so while the app is open (a phone folded, two apps side by side) */
+const LONG = [[360, 776], [360, 800], [375, 812], [320, 712], [412, 915, 360, 800]];
 /* the screens visited in each window, through the App's own handlers (as a tap would), from 1.º grado with unit 1
    lit; 'Sky+units' is the sky with its sheet of units open («Jugar otra vez»), whose stars a child taps; a game is
    opened on its night (GAMES), as from tonight's list: the order game, and the games with a listen button under the
@@ -1889,6 +1892,19 @@ let problems = 0;
     await p.close();
   }
   if (!only.length && (!pass.length || pass.includes('screens'))) {
+    /* a phone's browser gives such a window as large as the drawing until that is fitted: it is as wide as the window
+       all the same, with nothing of it past an edge */
+    await Promise.all(LONG.map(async ([w, h, w2, h2]) => {
+      const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+      const p = await ctx.newPage();
+      await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
+      if (w2) { await p.setViewportSize({ width: w2, height: h2 }); await p.waitForTimeout(500); }
+      const [W, H] = [w2 || w, h2 || h], r = await p.evaluate(() => { const q = document.getElementById('frame').getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; });
+      const fits = Math.abs(r[2] - r[0] - W) < 1.5 && r[0] > -1 && r[1] > -1 && r[2] < W + 1 && r[3] < H + 1;
+      if (!fits) problems++;
+      console.log(`${W}x${H}${w2 ? ` (from ${w}x${h})` : ''} the drawing ${fits ? 'fits' : 'does not fit'}: ${Math.round(r[2] - r[0])}x${Math.round(r[3] - r[1])}`);
+      await ctx.close();
+    }));
     for (const [w, h] of SIZES) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
       const p = await ctx.newPage();

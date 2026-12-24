@@ -2483,10 +2483,11 @@ const copiesOf = (p) => p.evaluate(async () => {
     await ctx.close();
   }
 
-  // 49. the app in the windows of small phones: the whole screen at once with nothing to scroll (a 360×740 phone's
-  //     browser gives its window as 372×763 until the page is fitted); the grown-ups' lists as wide as the window lets
-  //     them be, up to their own size, and as tall as it, their last line in reach; the path in its own size on return
-  if (want(49)) for (const [w, h] of [[360, 740], [360, 560], [320, 568], [393, 600]]) {
+  // 49. the app in the windows of small phones and of a long one (the app on its home screen): the whole screen at once
+  //     with nothing to scroll (a 360×800 phone's browser gives its window as 390×867 until the page is fitted); the
+  //     grown-ups' lists as wide as the window lets them be, up to their own size, and as tall as it, their last line
+  //     in reach; the path in its own size on return
+  if (want(49)) for (const [w, h] of [[360, 800], [360, 740], [360, 560], [320, 568], [393, 600]]) {
     const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h }, screen: { width: w, height: Math.max(h, w * 2) } }); const p = await ctx.newPage();
     await seeded(p, `return C.sample('g1', 'L2', 9);`);
     const size = () => p.evaluate(() => {

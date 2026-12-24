@@ -372,9 +372,11 @@ repository's `main` branch as it is, with no build step:
   grown-up reads before the first night, whose text is a list that scrolls by itself, fill a short window's width
   instead, up to their own size, so that their text can be read on a small phone; so does the board that asks who plays
   (where its cards do not all fit, the last ones in sight are cut through, which shows that there are more). A phone
-  narrower than the drawing gives its window larger than it is until the page is fitted, so the window is measured again
-  then. The browser's own zoom (Ctrl +) enlarges it, made while the app is open or in force as it opens. The screen is
-  the page's main area (`role="main"`), so a screen reader can go straight to it.
+  narrower than the drawing gives its window as large as the drawing until the page is fitted, so on a touch screen the
+  width is read from the page itself: taken at its word, the window of a long phone with the app on its home screen
+  (360×800) was never fitted, and the app was cut at its right edge. The browser's own zoom (Ctrl +) enlarges it, made
+  while the app is open or in force as it opens. The screen is the page's main area (`role="main"`), so a screen reader
+  can go straight to it.
 - **Small fingers, keys and eyes.** A tap is heard while a thumb rests on the glass, when two fingers land on one button
   (as one tap), and when the finger slides as it taps, as a small child's does; on what is no button too, a picture that
   says its word again or a grade's name in the sky (`data-tap` on it says so), though not a swipe across it, as one
@@ -1499,17 +1501,18 @@ tools/render/walk-site.js`), and on the walk's server `tools/render/overflow.js 
 every word card the pairs game can deal), `--heads` (the path's header with every unit), `--g3` and `--tales` (3.º
 grado's units 1 and 2, screen by screen, with a wrong answer and a right one given; one that changes nothing is a
 problem too) and `--screens` (the app's other screens in two phone windows, each thing to tap at least 64 px of the
-drawing), which take a minute or two each, here and on GitHub's runner. GitHub's runner lays text out as Chromium does
-here with `--font-render-hinting` `medium` or `full`: headless Chromium hints in full unless told otherwise, and nothing
-tells it otherwise there (here, a launcher script passed it `none`). It also draws that text with colour fringes, which
-Chromium here does not (see «Sharing the link»), but they move no line's width. So its first run of `--heads` found 3.º
-and 4.º grado's unit 6 titles on two lines in the path's header (which now measures its title again at the size it draws
-it at), and `HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On demand (Actions, «CI», «Run
-workflow», each with its box ticked, `site_checks` and `mix_check`): `tools/render/site-checks.js` (about 40 minutes),
-and `tools/render/mix-check.js` (about 16 minutes here) in a job of its own, the phone having `main`'s files. Canvas
-parity cannot run there, since the canvas's runtime is not in the repository. The workflow's actions
-(`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run on Node 24. The workflow publishes
-nothing: GitHub Pages serves the branch as it is, so a check that fails never keeps the site from going live.
+drawing, and the drawing as wide as the window of a long phone), which take a minute or two each, here and on GitHub's
+runner. GitHub's runner lays text out as Chromium does here with `--font-render-hinting` `medium` or `full`: headless
+Chromium hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script passed it
+`none`). It also draws that text with colour fringes, which Chromium here does not (see «Sharing the link»), but they
+move no line's width. So its first run of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in the path's
+header (which now measures its title again at the size it draws it at), and `HINTING=full node tools/render/overflow.js
+--heads` shows here what CI sees. On demand (Actions, «CI», «Run workflow», each with its box ticked, `site_checks` and
+`mix_check`): `tools/render/site-checks.js` (about 40 minutes), and `tools/render/mix-check.js` (about 16 minutes here)
+in a job of its own, the phone having `main`'s files. Canvas parity cannot run there, since the canvas's runtime is not
+in the repository. The workflow's actions (`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7,
+which run on Node 24. The workflow publishes nothing: GitHub Pages serves the branch as it is, so a check that fails
+never keeps the site from going live.
 
 ## Previewing locally
 
@@ -1646,16 +1649,17 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   font comes in, a big star's small stars covered, a word card's word not drawn, past its card, under 12 px, faint, low
   in contrast, partly not shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards face
   up not one for each of its words, an animation it cannot hold, its pixel reader reading its fixture cards wrong, a
-  screen or an end card it cannot reach, or an error the page throws in those last seven passes. `--boards`,
-  `--screens`, `--unit6`, `--g3`, `--tales`, `--ends`, `--heads` or `--words` runs only that pass: every board on its
-  own, the app's screens in the two phone windows, 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars'
-  end cards, the path's headers, or the sky's sheets of units and the pairs game's word cards; several commands with a
-  pass each make the whole, at once. CI runs `--words`, `--heads`, `--g3`, `--tales` and `--screens` on every push.
-  `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with `--font-render-hinting=` that value (unset,
-  nothing is passed; any other value stops the run, with exit code 2). Where fonts are hinted, a line's width does not
-  follow its size in proportion: GitHub's runner lays text out as `medium` or `full` do here (headless Chromium hints in
-  full unless told otherwise; the colour fringes it also draws move no width), so `HINTING=full node
-  tools/render/overflow.js --heads` shows what CI sees.
+  long phone's window that the drawing does not fit, a screen or an end card it cannot reach, or an error the page
+  throws in those last seven passes. `--boards`, `--screens`, `--unit6`, `--g3`, `--tales`, `--ends`, `--heads` or
+  `--words` runs only that pass: every board on its own, the app's screens in the two phone windows (and whether the
+  drawing fits a long phone's), 2.º grado's unit 6, 3.º grado's unit 1, its unit 2, the big stars' end cards, the path's
+  headers, or the sky's sheets of units and the pairs game's word cards; several commands with a pass each make the
+  whole, at once. CI runs `--words`, `--heads`, `--g3`, `--tales` and `--screens` on every push. `HINTING=none`,
+  `slight`, `medium` or `full` launches its Chromium with `--font-render-hinting=` that value (unset, nothing is passed;
+  any other value stops the run, with exit code 2). Where fonts are hinted, a line's width does not follow its size in
+  proportion: GitHub's runner lays text out as `medium` or `full` do here (headless Chromium hints in full unless told
+  otherwise; the colour fringes it also draws move no width), so `HINTING=full node tools/render/overflow.js --heads`
+  shows what CI sees.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays four more nights there: the first
   of 2.º grado's unit 6, from the path with units 1 to 5 lit (kept on the device as a child's would be), with the text
@@ -1691,33 +1695,33 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   home and the grade changed from the grown-ups' screen (what was played is kept; Back changes nothing), a unit opened
   from it (all its nights open; a reload keeps it, Back leaves with it open, a tap on «Volver al camino» only says to
   hold it, and held it puts the unit away, by the keyboard and by a screen reader's second tap too, the focus then on
-  the path's title), small phones' windows (the path whole with nothing to scroll, the grown-ups' lists as wide as the
-  window lets them), «Palabras para practicar», the iPhone advice (its two steps, in five windows, Mborevi'i asleep and
-  awake, and that it covers nothing), what the family is told where nothing can be kept (the last start screen's line,
-  the path's chip, which opens the grown-ups' screen when held), what a first visit in each grade downloads, against «1
-  o 2 megas», and that each opens offline then, when the browser is asked to keep the data (in a tab only a browser made
-  on Chromium, from the first star on), what the family reads with letters 1.3 times larger (the first screen, the chip,
-  the last start screen and the long titles, nothing over anything), the newer games played to their end with Back
-  keeping their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it opens), the app in a
-  high-contrast theme, by the space bar, and in a browser whose zoom is on as it opens, a page two fingers enlarged (a
-  round button shows the whole screen again), a tap heard while a thumb rests on the glass or as the finger slides, the
-  grown-ups' door for a screen reader's tap, the keyboard kept in the sky's sheet, a star that does not open yet and
-  shakes when touched, the words from before that open a night, a child who listens, taps ahead or does nothing (a word
-  heard to its end before «Upéi», the next one said to a screen reader, a question asked again twice and then silence),
-  the listening page (its marks kept, copied, and sent nowhere), a deploy cut halfway on a phone in the charge of
-  today's worker and of the one before, several children on one phone (one added by the animals, with Back at each step;
-  each on a path of their own; the button on the path and the board that asks who plays, aloud; a reload, Back and no
-  connection; «Quitar» and «Empezar de cero» asked once more, with no «Sí» under the finger that asks, and nothing to
-  tap under it where the answer was; two taps half a second apart on what brings the animals, which pick none; away from
-  «Para grandes» and back to the same button; the cards of the board cut through in a short window; the first child
-  taken away while another page is open on them; a phone with no room), a deploy on a phone with hardly any room left, a
-  finger that goes on tapping through a big star, a second one that taps a corner of it all the while, a palm laid on
-  two of its cards (it chooses neither), and the path where all of these meet (its top with two children and something
-  to say there, and the words of its card's two buttons, with larger letters too; a second child in Preescolar, asked no
-  language either; the words of one unit read while another is open: they and its card say that the voice could not
-  come, and the card keeps «Volver al camino»). Its 305 checks take about 40 minutes; `ONLY=1-12,40` runs those of its
-  80 parts alone (numbered 1 to 66 and 70 to 83), so that the whole can be split over several commands at once. It runs
-  them without a connection on a server of its own, which serves the repository as GitHub Pages does.
+  the path's title), small and long phones' windows (the path whole with nothing to scroll, the grown-ups' lists as wide
+  as the window lets them), «Palabras para practicar», the iPhone advice (its two steps, in five windows, Mborevi'i
+  asleep and awake, and that it covers nothing), what the family is told where nothing can be kept (the last start
+  screen's line, the path's chip, which opens the grown-ups' screen when held), what a first visit in each grade
+  downloads, against «1 o 2 megas», and that each opens offline then, when the browser is asked to keep the data (in a
+  tab only a browser made on Chromium, from the first star on), what the family reads with letters 1.3 times larger (the
+  first screen, the chip, the last start screen and the long titles, nothing over anything), the newer games played to
+  their end with Back keeping their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it
+  opens), the app in a high-contrast theme, by the space bar, and in a browser whose zoom is on as it opens, a page two
+  fingers enlarged (a round button shows the whole screen again), a tap heard while a thumb rests on the glass or as the
+  finger slides, the grown-ups' door for a screen reader's tap, the keyboard kept in the sky's sheet, a star that does
+  not open yet and shakes when touched, the words from before that open a night, a child who listens, taps ahead or does
+  nothing (a word heard to its end before «Upéi», the next one said to a screen reader, a question asked again twice and
+  then silence), the listening page (its marks kept, copied, and sent nowhere), a deploy cut halfway on a phone in the
+  charge of today's worker and of the one before, several children on one phone (one added by the animals, with Back at
+  each step; each on a path of their own; the button on the path and the board that asks who plays, aloud; a reload,
+  Back and no connection; «Quitar» and «Empezar de cero» asked once more, with no «Sí» under the finger that asks, and
+  nothing to tap under it where the answer was; two taps half a second apart on what brings the animals, which pick
+  none; away from «Para grandes» and back to the same button; the cards of the board cut through in a short window; the
+  first child taken away while another page is open on them; a phone with no room), a deploy on a phone with hardly any
+  room left, a finger that goes on tapping through a big star, a second one that taps a corner of it all the while, a
+  palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top with two children
+  and something to say there, and the words of its card's two buttons, with larger letters too; a second child in
+  Preescolar, asked no language either; the words of one unit read while another is open: they and its card say that the
+  voice could not come, and the card keeps «Volver al camino»). Its 308 checks take about 40 minutes; `ONLY=1-12,40`
+  runs those of its 80 parts alone (numbered 1 to 66 and 70 to 83), so that the whole can be split over several commands
+  at once. It runs them without a connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of
