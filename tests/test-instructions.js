@@ -19,10 +19,10 @@
    - «Ejapo ñe'ẽjoaju» (a mode of Build): three sentences of the night, as they are written (capital and full stop),
      and one word more that ends another; one order only is right.
    - The big star (Check): one question on what a task needs, one on the step that comes next, three on words, no
-     answer twice nor both cards of one thing; the pictures beside the step that comes next are of steps already done
-     (never one still to come, of which «¿Y después?» would be true too); a thing turned on or off is asked for as it
-     ends up, not as the house game has it tapped; with the voice off what is asked stays written until it is answered;
-     once answered, the whole task, or the step found, is said.
+     answer twice nor both cards of one thing; beside the step that comes next is always one already done, and another
+     or a thing no recipe needs (never one still to come, nor the hands to wash, of which «¿Y después?» would be true
+     too); a thing turned on or off is asked for as it ends up, not as the house game has it tapped; with the voice off
+     what is asked stays written until it is answered; once answered, the whole task, or the step found, is said.
    Usage: node tests/test-instructions.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {}, removeEventListener() {} }; global.navigator = {};
@@ -383,10 +383,11 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
         if (hear) { run(1500); v = b.draw(); }
         if (hear ? !v.listenMode || v.lineRead || said.join() !== [ln.key, ln.ask.key].join() : v.listenMode || !v.lineRead || said.length || v.line.gn !== C.norm(ln.gn)) bad(where, '«' + ln.gn + '» is asked ' + (v.listenMode ? 'by ear' : 'to be read') + ', saying ' + list(said));
         if (!night1) {
-          /* the other cards are steps already done, none of them one that comes after too: a step whose own words begin
-             with «Upéi», or the hands to wash when what comes next is to eat */
-          const others = v.options.filter((o) => o.key !== q.picKey).map((o) => steps.findIndex((x) => x.picKey === o.key));
-          if (others.some((k) => k < 0 || k >= at || /^upéi/i.test(steps[k].gn) || (k === 0 && at + 1 === steps.length - 1))) bad(where, '«' + ln.gn + '» «' + ln.ask.gn + '» is asked beside ' + others.map((k) => '«' + (steps[k] || {}).gn + '»').join(' and '));
+          /* the other cards: a step already done, and another one or a thing no recipe needs; never one that comes
+             after too: a step whose own words begin with «Upéi», or the hands to wash */
+          const others = v.options.filter((o) => o.key !== q.picKey), done = others.map((o) => steps.findIndex((x) => x.picKey === o.key)).filter((k) => k >= 0);
+          const idle = others.filter((o) => ['typycha', 'jetapa'].indexOf(o.key) >= 0).length;
+          if (!done.length || done.length + idle !== 2 || done.some((k) => k >= at || /^upéi/i.test(steps[k].gn) || steps[k].picKey === 'jepohei')) bad(where, '«' + ln.gn + '» «' + ln.ask.gn + '» is asked beside ' + others.map((o) => o.key).join(' and '));
         }
         kinds[ln.gn] = 1;
       } else {
@@ -406,8 +407,8 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
     b.close();
   }
 }));
-/* a step is asked about once two before it can stand beside it: the last three that have a next one */
-if (Object.keys(kinds).length !== uses.length + 3) bad('big star', 'asks about ' + Object.keys(kinds).length + ' of the ' + uses.length + ' tasks and the 3 steps that have two done before them');
+/* a step is asked about once one before it can stand beside its answer: the last three that have a next one */
+if (Object.keys(kinds).length !== uses.length + 3) bad('big star', 'asks about ' + Object.keys(kinds).length + ' of the ' + uses.length + ' tasks and the 3 steps that have one done before them');
 if (!turned) bad('big star', 'never asks about a thing turned on or off');
 
 console.log(used + ' tasks, ' + told + ' instructions in the house, ' + put + ' steps put in order, ' + built + ' sentences and ' + asked + ' questions played; ' +

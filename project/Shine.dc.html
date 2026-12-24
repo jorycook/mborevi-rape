@@ -133,9 +133,9 @@ this.timers.push(setTimeout(() => this.setState({ flown: true }), 40));
 this.timers.push(setTimeout(() => { this.setState({ landed: true }); chime(); this.lands(); }, LAND_MS));
 }
 /* The button under the figure comes where the one that lit the star was: one tap too many would lead away before the
-   star has landed, or as it does. It answers once the star is there, as a question takes its answer (tpCourse.hasty):
-   not in its first moment, nor to a finger that goes on from before */
-lands() { const C = window.tpCourse; if (C.idle) C.idle(this, 'landed', () => {}); }
+   star has landed, or as it does. It answers once the star is there, as an end card does (tpCourse.hasty): not in its
+   first moment, nor yet to a finger that drums on it from before */
+lands() { const C = window.tpCourse; this.end = true; if (C.idle) C.idle(this, 'landed', () => {}); }
 early() { const C = window.tpCourse; return !this.state.landed || !!(C.hasty && C.hasty(this)); }
 componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
 still() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }

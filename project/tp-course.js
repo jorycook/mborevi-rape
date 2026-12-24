@@ -559,27 +559,40 @@
      hand did it (C.shown and C.idle ask) */
   var touched = 0, hand = true;
   /* The places tapped of late, each with the run of taps that goes on there; here: the last one's (C.hasty asks). A
-     place is the button tapped, or what lies NEAR a tap that fell on none, in px; a tap with no pointer behind it is in
-     the middle of its button. A run goes on until its finger rests: a pause twice as long as the longest of its last
-     three, HASTE ms at the least and REST at the most (REST until its third tap: nobody knows its rhythm yet, and a
-     double tap has none). A finger goes down and comes up: one tap, however long it stays. n: the run's number, one
-     more for each */
-  var HASTE = 600, REST = 1200, LONG = 4000, NEAR = 44, runs = 0, places = [], here = null;
+     place is the button tapped, or the point where a tap fell on none; a tap with no pointer behind it is in the middle
+     of its button. A small finger slips off its card: a tap on nothing belongs to the place it is NEAR, in px, and one
+     on another button to the place whose last tap it is as NEAR (whoever means the button beside it taps farther off);
+     and a place takes in each button its finger finds there, since a new question's cards come in from below, a little
+     smaller. A run goes on until its finger rests: a pause twice as long as the longest of its last three, HASTE ms at
+     the least and REST at the most (REST until its third tap: nobody knows its rhythm yet, and a double tap has none).
+     A finger goes down and comes up: one tap, however long it stays. n: the run's number, one more for each */
+  var HASTE = 600, REST = 1200, DRUM = 800, LONG = 4000, SEEN = 1500, NEAR = 44, runs = 0, places = [], here = null;
+  function longest(p) { return p.pauses.length > 1 ? Math.max.apply(null, p.pauses) : Infinity; }
   function tap(e) {
     var now = touched = Date.now(), up = e.type === 'click', x = e.clientX || 0, y = e.clientY || 0;
     var el = e.target && e.target.closest ? e.target.closest('a[href], button') : null;
     var box = el ? el.getBoundingClientRect() : null;
     if (box && !x && !y) { x = (box.left + box.right) / 2; y = (box.top + box.bottom) / 2; }
+    /* (a touch beside a button, which the browser gives to that button, is on its edge) */
+    if (box) { x = Math.max(box.left, Math.min(box.right, x)); y = Math.max(box.top, Math.min(box.bottom, y)); }
+    var point = { left: x, right: x, top: y, bottom: y };
+    var by = function (b, m) { return x >= b.left - m && x <= b.right + m && y >= b.top - m && y <= b.bottom + m; };
     places = places.filter(function (p) {
-      var rest = p.pauses.length > 1 ? Math.min(REST, Math.max(HASTE, 2 * Math.max.apply(null, p.pauses))) : REST;
-      return (up && p.down) || Math.abs(now - p.at) <= rest;
+      return (up && p.down) || Math.abs(now - p.at) <= Math.min(REST, Math.max(HASTE, 2 * longest(p)));
     });
-    here = places.filter(function (p) { return x >= p.box.left && x <= p.box.right && y >= p.box.top && y <= p.box.bottom; })[0];
-    if (!here) here = { n: ++runs, pauses: [] };
+    var on = places.filter(function (p) { return by(p.box, 0); })[0];
+    here = on || places.filter(function (p) { return by(el ? p.last : p.box, NEAR); })[0];
+    if (!here) here = { n: ++runs, pauses: [], box: box || point };
     else if (!(up && here.down)) here.pauses = [Math.abs(now - here.at)].concat(here.pauses).slice(0, 3);
     here.at = now;
     here.down = !up;
-    here.box = box || { left: x - NEAR, right: x + NEAR, top: y - NEAR, bottom: y + NEAR };
+    /* (a place on no button yet takes in the first one its finger finds) */
+    if (on || !here.key) {
+      var was = here.box, b = box || point;
+      here.box = { left: Math.min(was.left, b.left), right: Math.max(was.right, b.right), top: Math.min(was.top, b.top), bottom: Math.max(was.bottom, b.bottom) };
+      here.last = point;
+      here.key = here.key || !!box;
+    }
     places = [here].concat(places.filter(function (p) { return p !== here; }));
   }
   if (typeof document !== 'undefined' && document.addEventListener) {
@@ -593,13 +606,16 @@
      moment (HASTE ms: its cards are still coming in), nor where a finger goes on from before it came (tap, above).
      Once that finger has rested every tap counts, close together or not; one on another card always did, whatever a
      second finger does meanwhile; and a question LONG ms old takes them all, so that no hand, however restless, is
-     left before a question that answers nothing. The question is the one the board last told C.idle of. A board asks as
-     one of its cards is tapped, and such a tap does nothing. (With no tap seen at all, no page behind the board, every
-     answer counts) */
+     left before a question that answers nothing. An end card, and the star just lit (board.end), have nothing to answer
+     wrong, and their button lies where the last «Upéi» was: a child who has seen them goes on at the first tap, and
+     only a finger that drums (three taps or more, less than DRUM ms apart) has them before it for SEEN ms. The question
+     is the one the board last told C.idle of. A board asks as one of its cards is tapped, and such a tap does nothing.
+     (With no tap seen at all, no page behind the board, every answer counts) */
   C.hasty = function (board) {
     if (!here || !board.idleFor) return false;
     var age = Math.abs(Date.now() - board.askedAt);
-    return age < HASTE || (age < LONG && here.n <= board.askedIn);
+    if (age < HASTE || here.n > board.askedIn) return age < HASTE;
+    return board.end ? age < SEEN && longest(here) < DRUM : age < LONG;
   };
   /* how much longer a word that plays by itself waits after a tap with no pointer behind it: a screen reader is still
      reading out what the tap did (C.told, a few words), and would cover the word */
@@ -1218,7 +1234,7 @@
   /* The lines of a night the big star can ask about, and the question on each ({ line, gn, es, right, foils, said },
      the words by how they are written; said: what is said once it is answered, when that is not the line again): those
      of a text; a thing's use, its task heard and the thing to find among the night's others; a step, and the one after
-     it to find among steps already done (so from the third on); a tale's page, and one of its questions (who, where,
+     it to find beside steps already done (so from the third on); a tale's page, and one of its questions (who, where,
      when, what), whose answers bring their own pictures. text: whether they are a text's. null for a night with none */
   C.asksOf = asksOf;
   function asksOf(s) {
@@ -1237,9 +1253,12 @@
     if (steps.length > 3) {
       return { text: false, lines: steps, asks: steps.slice(0, -1).map(function (w, i) {
         /* the wrong pictures are steps already done: of one still to come «¿Y después?» would be true too, as it would
-           of the step whose own words begin with «Upéi» (después), and of washing the hands before eating */
-        var foils = steps.filter(function (x, k) { return k < i && !/^upéi/i.test(C.norm(x.gn)) && !(k === 0 && i + 1 === steps.length - 1); });
-        return { line: i, gn: C.ASK_UI.next.gn, es: C.ASK_UI.next.es, right: steps[i + 1].gn, foils: foils.map(gnOf),
+           of the step whose own words begin with «Upéi» (después), and of washing the hands, which is done again by
+           whoever has had one in the dough or is about to eat. Beside a step left alone goes a thing that no recipe
+           needs (the night's foils, now one, now the other) */
+        var foils = steps.filter(function (x, k) { return k < i && !/^upéi/i.test(C.norm(x.gn)) && x.pic !== 'jepohei'; }).map(gnOf);
+        if (foils.length === 1 && n.foils) foils.push(n.foils[i % n.foils.length]);
+        return { line: i, gn: C.ASK_UI.next.gn, es: C.ASK_UI.next.es, right: steps[i + 1].gn, foils: foils,
           said: { gn: steps[i + 1].gn, es: steps[i + 1].es } };
       }).filter(function (a) { return a.foils.length > 1; }) };
     }
@@ -3440,7 +3459,7 @@
          screen, changes only as the card is left (finish, checked), which finds the star as new as it was, even when
          what is kept has come back to this copy meanwhile (from another copy of the app: C.withKept) */
       won: function (score, of) {
-        up = { idleFor: 'end', askedAt: Date.now(), askedIn: runs };
+        up = { idleFor: 'end', askedAt: Date.now(), askedIn: runs, end: true };
         var st = get(), id = st && played(st), s = id ? C.session(id) : null, x;
         if (!s) return;
         if (s.kind === 'check') {

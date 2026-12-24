@@ -377,9 +377,10 @@ window.__tpHad = {
          electrodomésticos» (p. 24). Night 1: four things and what each is for, whose sentence teaches the ending -pe or
          -me, «con» and «en» (jetapa, jetapápe; havõ, havõme). Night 2: a lamp and a television turned on and off, first
          told by Mborevi'i in a house at night, then asked nicely (the -mína of 2.º grado's requests). Night 3: a mbejú
-         in six steps, the hands washed first. What goes on the fire is never told to a child alone: it is said as «we»,
-         inclusive (ñambojy, «cocinemos»), and care tells the grown-ups' screen what to do with the child, not alone.
-         docs/g3-unit1-check.json says who checked each string and with what */
+         in six steps, the hands washed first (foils: what the big star shows beside a step, when only one is done).
+         What goes on the fire is never told to a child alone: it is said as «we», inclusive (ñambojy, «cocinemos»),
+         and care tells the grown-ups' screen what to do with the child, not alone. docs/g3-unit1-check.json says who
+         checked each string and with what */
       { n: 1, gn: "Mba'éichapa ojeporu?", es: 'Instrucciones: usar objetos y aparatos',
         care: 'La tijera y el fuego, siempre con una persona grande.', nights: [
         { gn: 'Typycha ha jetapa', es: 'Las cosas de la casa y para qué se usan',
@@ -396,7 +397,7 @@ window.__tpHad = {
             { gn: "Jaha jake. Emboguemína ta'ãngambyry.", es: 'Vamos a dormir. Apagá el televisor, por favor.', who: 'mborevi' },
             { gn: 'Néi. Tandepyhare porãite!', es: '¡Bueno! ¡Que tengas buenas noches!', pic: 'tandepyhare' }],
           games: { all: ['meet', 'house', 'say'] } },
-        { gn: 'Jajapo mbeju', es: 'Un mbejú, paso a paso', steps: true,
+        { gn: 'Jajapo mbeju', es: 'Un mbejú, paso a paso', steps: true, foils: ['typycha', 'jetapa'],
           words: [w('Ejepohéi havõme', 'Lavate las manos con jabón', 'jepohei'), w('Emoĩ aramirõ, ñandy ha kesu', 'Poné almidón, grasa y queso', 'mbeju-1'),
             w('Upéi emoĩ juky ha kamby', 'Después poné sal y leche', 'mbeju-2'), w("Embojehe'a nde pópe", 'Mezclá con la mano', 'mbeju-3'),
             w('Ñambojy mbeju páilape', 'Cocinemos el mbejú en la sartén', 'mbeju-4'), w('Jakaru oñondive!', '¡Comamos juntos!', 'jakaru')],

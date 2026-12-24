@@ -8,7 +8,7 @@
    - The last answer in and the game closed, or left with the phone's Back, before its end card: the star is kept. Left
      to go on, it is kept as the end card comes, once (tests/test-star.js holds what the app does with it).
    - Two cards struck at once: the first one counts, right or wrong; the second, once the round is answered, does
-   nothing.
+     nothing.
    - The pairs: two cards that are no pair turn back, and are not counted; two that are stay up, and the star says the
      word of that pair. No deck has a word that holds another (po, a hand, and Che po, my hand), nor fewer than two
      pairs.
@@ -21,10 +21,11 @@
    - The phone's clock put back an hour: every tap is answered all the same.
    - A finger that goes on tapping the card that was right, quickly or once in a while, in every game that asks one
      question after another, the big stars and the tales' games too, and on the last piece of a word, a sentence, a
-     story or a recipe put together: none of its taps answers what comes next. Once it has rested, twice as long as it
-     had been pausing (0.6 seconds at the least, 1.2 at the most), the first one does; one on another card always does,
-     whatever a second finger does meanwhile; and a question 4 seconds old takes them all. In a question's first moment
-     no tap counts, whoever makes it.
+     story or a recipe put together: none of its taps answers what comes next, though it slip off the card or a little
+     way onto the next one. Once it has rested, twice as long as it had been pausing (0.6 seconds at the least, 1.2 at
+     the most), the first one does; one on another card, farther off, always does, whatever a second finger does
+     meanwhile; and a question 4 seconds old takes them all. In a question's first moment no tap counts, whoever makes
+     it.
    tests/test-help.js holds what is said by itself, the waits and the help; tests/test-tales.js the tales' games.
    Usage: node tests/test-games.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
@@ -720,20 +721,46 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
     const got = play((ms, since, at) => ([came - 200, came - 50, came - 50 + rest].indexOf(ms) >= 0 ? at : -1));
     check('two taps close together just before the question, and one ' + rest + ' ms later: it ' + (counts ? 'counts' : 'does not count'), (got > 0) === counts, got);
   });
-  /* what a place is: the whole of a button, or 44 px about a tap that fell on none. Two taps, a question, and a third
-     tap a second after the last: [where the first two fall, where the third does, on a button or not, the same
-        place?] */
-  const wide = { getBoundingClientRect: () => ({ left: 100, right: 300, top: 200, bottom: 320 }), closest: () => wide }, air = { closest: () => null };
-  [[110, 210, wide, 290, 310, wide, true], [200, 500, air, 235, 540, air, true], [200, 500, air, 250, 500, air, false], [200, 350, air, 200, 310, wide, true], [200, 400, air, 200, 310, wide, false]]
-    .forEach(([x, y, on, x2, y2, on2, same], i) => {
-      const at = (ms, cx, cy, target) => { run(ms); const e = { target, pointerType: 'touch', clientX: cx, clientY: cy }; K.tell('pointerdown', e); K.tell('click', Object.assign({ detail: 1 }, e)); };
-      const asks = { props: { act: {} } };
-      at(5000, x, y, on); at(300, x, y, on);
-      C.idle(asks, 'place ' + i, () => {});
-      at(1000, x2, y2, on2);
-      check('a tap at ' + [x, y] + ', a question and a tap at ' + [x2, y2] + ' are ' + (same ? '' : 'not ') + 'at one place', C.hasty(asks) === same);
-      asks.gone = true;
-    });
+  /* what a place is: the whole of a button, or the point where a tap fell on none; and a finger that slips off it is
+     still there, 44 px at the most from the button, on nothing, or from its own last tap, on another one. Taps every
+     half a second, a question right after them, and more taps from 0.7 seconds after it on: [where the last one is, the
+     taps before, the taps after, does it go on where the first ones were?]; a tap: its point and what it falls on (no
+     point: a key's) */
+  const key = (left, top, right, bottom) => { const k = { getBoundingClientRect: () => ({ left, top, right, bottom }), closest: () => k }; return k; };
+  const wide = key(100, 200, 300, 320), next = key(308, 200, 508, 320), coming = key(108, 218, 292, 330), air = { closest: () => null };
+  const small = key(100, 600, 140, 640), beside = key(148, 600, 188, 640);
+  [['at the other end of the button', [[110, 210, wide]], [[290, 310, wide]], true],
+    ['40 px from a tap on nothing, on nothing', [[200, 500, air]], [[235, 540, air]], true],
+    ['50 px from a tap on nothing, on nothing', [[200, 500, air]], [[250, 500, air]], false],
+    ['40 px from a tap on nothing, on a button', [[200, 350, air]], [[200, 310, wide]], true],
+    ['90 px from a tap on nothing, on a button', [[200, 400, air]], [[200, 310, wide]], false],
+    ['at the other end of a button first tapped beside it', [[200, 350, air], [200, 315, wide]], [[110, 210, wide]], true],
+    ['a little under the button, as the browser gives it a touch there', [[110, 210, wide]], [[290, 330, wide]], true],
+    ['40 px under the button, on nothing', [[110, 210, wide]], [[290, 360, air]], true],
+    ['50 px under the button, on nothing', [[110, 210, wide]], [[290, 370, air]], false],
+    ['on the button again after one tap beside it', [[200, 310, wide]], [[200, 350, air], [110, 210, wide]], true],
+    ['on the next button, 30 px from the last tap', [[110, 210, wide], [290, 260, wide]], [[320, 260, next]], true],
+    ['on the next button, 50 px from the last tap', [[290, 260, wide]], [[340, 260, next]], false],
+    ['further on that next button, after a slip on it', [[290, 260, wide]], [[320, 260, next], [360, 260, next]], false],
+    ['on the button again after a slip on the next one', [[290, 260, wide]], [[320, 260, next], [110, 210, wide]], true],
+    ['at a corner of the button that it had not yet as it came in', [[110, 210, wide]], [[115, 225, coming], [290, 204, wide]], true],
+    ["on the button, beside another finger's tap on the next one", [[200, 260, wide]], [[312, 260, next], [295, 260, wide]], true],
+    ["a key's, on the same small button", [[small]], [[small]], true],
+    ["a key's, on the small button beside it", [[small]], [[beside]], false]
+  ].forEach(([where, before, after, same]) => {
+    const at = (ms, t) => {
+      run(ms);
+      if (t.length === 1) { K.tell('click', { target: t[0], pointerType: '', detail: 0, clientX: 0, clientY: 0 }); return; }
+      const e = { target: t[2], pointerType: 'touch', clientX: t[0], clientY: t[1] };
+      K.tell('pointerdown', e); K.tell('click', Object.assign({ detail: 1 }, e));
+    };
+    const asks = { props: { act: {} } };
+    run(5000); before.concat(before.slice(-1)).forEach((t) => at(500, t));
+    run(100); C.idle(asks, where, () => {});
+    after.forEach((t, i) => at(i ? 300 : 700, t));
+    check('a tap ' + where + (same ? ': the same finger goes on there' : ': another place, and it counts'), C.hasty(asks) === same);
+    asks.gone = true;
+  });
   /* one tap from when the finger comes down to when it goes up, however long that is: laid there before the question */
   const asks = { props: { act: {} } }, e = { target: wide, pointerType: 'touch', clientX: 200, clientY: 260 };
   run(5000); K.tell('pointerdown', e); C.idle(asks, 'long', () => {}); run(1500); K.tell('click', Object.assign({ detail: 1 }, e));

@@ -1,7 +1,8 @@
 /* The star of a game is kept on the phone as its end card comes, not only as the card is left: a page closed there, or
    loaded again by a phone short of memory, has it (tpCourse's act.won, and act.finish and act.checked after it).
    - Every board with an end card says so once, as the card comes: a game its star, the big star its count. The card
-     goes on saying what it came with when another copy of the app brings that star back to this one.
+     goes on saying what it came with when another copy of the app brings that star back to this one. Neither its
+     button nor Back silences what is being said (its «Iporãite!»): the app may let a tap there pass.
    - What is then on the phone is what leaving the card writes: the star, whether the night was played by ear or read,
      the night's end and its words with its last game, the big star's small ones. What the app remembers is as it was.
    - Leaving the card does what it did before: the new star lands on the night's list, Mborevi'i walks on, a big star
@@ -11,15 +12,15 @@
      order the words were asked in stays the new one. On a phone that was full meanwhile, all it could not keep is kept
      then, once there is room: that order too.
    - The words from before have no star, and keep none; and a card that was up says nothing about the next game.
-   - The card stays while the finger that brought it goes on tapping where it was, and in its own first moment: its
-     button is there, and the star would be gone before anybody saw it. A finger that has rested, or one that taps
-     elsewhere, leaves it; a card 4 seconds old goes with any tap; the phone's Back always leaves it. The screen of the
-     big star does the same, from the moment its star has landed.
+   - The card stays in its own first moment, whoever taps; its button lies where the last «Upéi» was, and a finger that
+     goes on drumming there (three taps or more, less than 0.8 seconds apart) has it before it for a second and a half:
+     the star would be gone before anybody saw it. Any other tap leaves it, on that spot too; the phone's Back always
+     does. The screen of the big star does the same, from the moment its star has landed.
    Usage: node tests/test-star.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const K = require('./child.js');
-const { C, TRACKS, open, run, ended, kept, steps, games } = K;
+const { C, S, TRACKS, open, run, ended, kept, steps, games } = K;
 const problems = [];
 const check = (what, ok, got) => { if (!ok && problems.length < 60) problems.push(what + (got === undefined ? '' : ': ' + (typeof got === 'string' ? got : JSON.stringify(got)))); return !!ok; };
 const NIGHTS = steps().filter((s) => s.kind === 'night'), STARS = steps().filter((s) => s.kind === 'check');
@@ -44,6 +45,15 @@ NIGHTS.concat(STARS).forEach((s) => TRACKS.forEach((t) => (s.kind === 'check' ? 
   const got = g === 'check' ? { checks: Object.assign({}, was.checks, { [s.id]: { stars: 1, score: 3, of: n } }) } : { done: Object.assign({}, was.done, { [s.id]: Object.assign({}, (was.done || {})[s.id], { [g]: 1 }) }) };
   b.c.props = Object.assign({}, b.c.props, { app: Object.assign({}, was, got) });
   check(board + ' (' + g + '): its card says the same once another copy of the app has brought its star here', says() === before, says().slice(0, 300));
+  let ways = 0;
+  ['done', 'forward', 'close'].forEach((k) => {
+    v = b.draw(); ended.length = 0; run(1000);
+    S.play('u:iporaite!'); run(100);
+    if (!v[k]) return;
+    v[k](K.E);
+    if (ended.length && ++ways) check(board + ' (' + g + '): «' + k + '» on its card leaves what is being said', S.at() === 100, S.at());
+  });
+  check(board + ' (' + g + '): its card is left by its button and by its cross, or Back', ways > 1, ways);
   b.close();
 })));
 check('every board with an end card was seen: ' + withCard.join(', '), withCard.every((b) => Object.keys(seen).some((g) => seen[g] === b)), withCard.filter((b) => !Object.keys(seen).some((g) => seen[g] === b)));
@@ -161,12 +171,14 @@ check('stars landed, he walked and big stars lit', lands > 200 && walks > 60 && 
 /* one tap too many on a card that has just come: a star of a night, of a big star, and the big star's own screen */
 {
   const s = NIGHTS.find((x) => x.grade === 'g1'), big = STARS.find((x) => x.grade === 'g1'), HERE = 5, AWAY = 27;
-  /* the last thing tapped, at HERE, brings the card; then taps on its button: [ms after the one before, its place]…
-     What comes back is how old the card was when one of them left it, 0 if none did */
-  const leave = (step, taps) => {
+  /* the last thing tapped, at HERE, brings the card (gap: the third tap there, each gap ms after the one before); then
+     taps on its button: [ms after the one before, its place]… What comes back is how old the card was when one of them
+     left it, 0 if none did */
+  const brings = (gap) => { K.hand(1500, HERE); if (gap) { K.hand(gap, HERE); K.hand(gap, HERE); } };
+  const leave = (step, taps, gap) => {
     const g = step.kind === 'check' ? null : 'meet', a = app(step, 'L2', { warmed: step.id });
     a.do('open', step.id); if (g) a.do('open', step.id, g);
-    K.hand(1500, HERE);
+    brings(gap);
     if (g) a.act.won(); else a.act.won(7, 10);
     let age = 0;
     for (const [ms, at] of taps) {
@@ -178,8 +190,8 @@ check('stars landed, he walked and big stars lit', lands > 200 && walks > 60 && 
     return 0;
   };
   /* the board of the lit star, its star flown in, tapped the same way */
-  const shine = (taps) => {
-    K.hand(1500, HERE);
+  const shine = (taps, gap) => {
+    brings(gap);
     const b = open('Shine', big, 'L2');
     let age = 0;
     for (const [ms, at] of taps) {
@@ -192,13 +204,14 @@ check('stars landed, he walked and big stars lit', lands > 200 && walks > 60 && 
     b.close();
     return ended.length ? age : 0;
   };
-  const again = (ms, n) => new Array(n).fill([ms, HERE]);
-  [['a game\'s card', (t) => leave(s, t), 0], ['the big star\'s card', (t) => leave(big, t), 0], ['the lit star', shine, 760]].forEach(([what, go, from]) => {
+  const again = (ms, n) => new Array(n || 40).fill([ms, HERE]);
+  [['a game\'s card', (t, gap) => leave(s, t, gap), 0], ['the big star\'s card', (t, gap) => leave(big, t, gap), 0], ['the lit star', shine, 760]].forEach(([what, go, from]) => {
     check(what + ' stays for a second tap 300 ms after the one that brought it', go([[from + 300, HERE]]) === 0);
     check(what + ': and for one elsewhere, in its first moment', go([[from + 550, AWAY]]) === 0);
     check(what + ': a tap elsewhere leaves it once it is there', go([[from + 700, AWAY]]) === from + 700, go([[from + 700, AWAY]]));
-    check(what + ': a finger that goes on every 300 ms leaves it only as it is 4 seconds old', go(again(300, 40)) >= from + 4000 && go(again(300, 40)) < from + 4300, go(again(300, 40)));
-    check(what + ': a finger every 700 ms, the same', go(again(700, 20)) >= from + 4000, go(again(700, 20)));
+    [650, 900, 1150].forEach((ms) => check(what + ': …and so does one where the last one was, ' + ms + ' ms after it came', go([[from + ms, HERE]]) === from + ms, go([[from + ms, HERE]])));
+    [150, 300, 450, 600, 750].forEach((gap) => { const got = go(again(gap), gap); check(what + ': a finger that drums every ' + gap + ' ms has it before it for a second and a half', got >= from + 1500 && got < from + 1500 + gap, got); });
+    [850, 1000].forEach((gap) => { const got = go(again(gap), gap); check(what + ': one that taps every ' + gap + ' ms leaves it at its first tap once it is there', got >= from + 600 && got < from + 600 + gap, got); });
     check(what + ': one tap too many, then a rest: the next one leaves it', go([[from + 300, HERE], [1300, HERE]]) === from + 1600, go([[from + 300, HERE], [1300, HERE]]));
   });
   check('the lit star: a tap while its star still flies leaves nothing', shine([[400, AWAY]]) === 0);

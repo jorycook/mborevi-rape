@@ -129,10 +129,12 @@ another once it was built (`docs/g3-unit2-check.json`).
   answer is one miss, and nothing is lost. A tap is no answer yet in the first 0.6 seconds of a question, nor while a
   finger goes on tapping the place it was tapping as the question came (`C.hasty`), until it has rested, twice as long
   as it had been pausing (0.6 seconds at the least, 1.2 at the most), or the question is 4 seconds old: a child who taps
-  the right card again and again for joy does not answer the next one by it, while a tap on another card always counts,
-  whatever a second finger does. The card that brings a star stays the same way for the finger that brought it. The
-  other pictures are words the child has met (tonight's first), never two drawings that look alike (`C.LOOKALIKE`), and
-  never one the word would be right for too (`C.SHOWS`: the night, which has stars in it, for «mbyja»; the hen for
+  the right card again and again for joy does not answer the next one by it, not even when the finger slips off its
+  edge, or onto the card beside it (44 px at the most); a tap on another card, farther from the last one, always counts,
+  whatever a second finger does. The card that brings a star stays for its first 0.6 seconds, whoever taps, and for a
+  second and a half before a finger that drums where its button comes (three taps or more, less than 0.8 seconds apart).
+  The other pictures are words the child has met (tonight's first), never two drawings that look alike (`C.LOOKALIKE`),
+  and never one the word would be right for too (`C.SHOWS`: the night, which has stars in it, for «mbyja»; the hen for
   «guyra»; the moon, the maize or the fish for «sa'yju»); nor is a word said of a picture it is right for, the eyes or
   the mouth of a face (`C.ALONE`). In 2.º grado's «Aikotevẽ» a request for permission is mostly asked beside the same
   thing wished, the difference that unit teaches: «Ikatúpa hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop
@@ -1099,7 +1101,8 @@ two misses ring the right thing alone, and the last house ends dark. The recipe 
 its last among them, and then four, never in order nor three in a row, each of its six steps in one round or the other,
 and is told once it is put together. A sentence is one of the night's, with its capital, its full stop and one word more
 that ends another; one order only is right. The big star asks what a task needs, what comes after a step, and three
-words, no answer twice.
+words, no answer twice; beside the step that comes next stands no other that could: none still to come, nor the hands to
+wash.
 
 ```bash
 node tests/test-g3-unit2.js
@@ -1165,8 +1168,8 @@ counts no nought («Te salieron las 4.»). A game left halfway goes quiet and gi
 keeps its star. It also holds what a big star's small stars count, a finger that goes on tapping the right card, or the
 last piece of a word or a story (quickly or once in a while, evenly or not, in every game and in the big stars: it
 answers no question by it until that is 4 seconds old, while a tap elsewhere does, and its own first one after a rest),
-two cards struck at once, a deck of pairs whose words do not hold one another, what a screen reader is told of a
-question that is read, and a phone whose clock is put back an hour.
+how far a finger may slip and still be there, two cards struck at once, a deck of pairs whose words do not hold one
+another, what a screen reader is told of a question that is read, and a phone whose clock is put back an hour.
 
 ```bash
 node tests/test-help.js
@@ -1205,8 +1208,9 @@ what is then on the phone is what leaving the card writes. Leaving it does what 
 night's list, Mborevi'i walks on, a big star lights, also when another copy of the app wrote meanwhile; the card goes on
 saying what it came with, and the app drawn again while it is up puts nothing back as it was. A game played again lands
 nothing, and the words from before, which have no star, keep none. One tap too many does not take the card away before
-it has been seen, nor the star just lit: it stays while the finger that brought it goes on where it was, 4 seconds at
-the most, and goes at once with the phone's Back.
+it has been seen, nor the star just lit: no tap does in its first 0.6 seconds, nor a finger that drums where its button
+is in its first second and a half; any other does, and the phone's Back at any moment. Leaving it cuts nothing that is
+being said.
 
 ```bash
 node tests/test-grownups.js

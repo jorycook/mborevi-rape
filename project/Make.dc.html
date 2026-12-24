@@ -468,7 +468,7 @@ const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const last = p >= pages.length - 1;
 /* what the close button does, which the phone's Back does too (the star once won is kept, even while another tale is
    being made) */
-this.leave = () => { quietNow(); if (finished || this.won) act.finish('make'); else act.go('Tonight'); };
+this.leave = () => { if (!finished) quietNow(); if (finished || this.won) act.finish('make'); else act.go('Tonight'); };
 /* the chosen pictures a page of the child's telling needs */
 const clues = !mine ? [] : (page.at === 'go' ? ['when', 'who', 'where'] : page.at === 'find' ? ['who', 'what'] : page.at === 'end' ? ['who', 'what'] : []).map((x) => chosen(x)).filter(Boolean).map((o) => ({ pic: o.pic, es: o.es }))
 .concat(page.at === 'end' ? [{ pic: C.pic('óga'), es: 'la casa' }] : []);
@@ -509,7 +509,7 @@ else if (told) to({ part: 'make', i: KEYS.length - 1 });
 forward: (e) => {
 /* (a double tap on «Opa!» does not leave the end card as soon as it shows) */
 if (Math.abs(Date.now() - this.calm) < 400) { e.preventDefault(); return; }
-if (finished) { if (act) { e.preventDefault(); quietNow(); act.finish('make'); } return; }
+if (finished) { if (act) { e.preventDefault(); act.finish('make'); } return; }
 e.preventDefault();
 calm();
 if (waits) { if (!this.seq) listen(); return; }

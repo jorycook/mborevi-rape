@@ -331,6 +331,11 @@ makes.forEach((s) => {
     if (!v.finished || v.fresh !== first || /peteĩ mbyja/.test(v.announce) !== first || said[0] !== 'u:' + C.fold(first ? C.VOICE.star : C.VOICE.good)) bad(where, (first ? 'the first' : 'it') + ' ends with ' + JSON.stringify([v.finished, v.fresh, v.announce, said[0]]));
     hand(1000); v.another();
   });
+  /* (a third, left as its first choice is said: the star is the first one's, and the voice falls silent) */
+  const v = b.draw(), was = ended.length;
+  hand(1000); v.options[0].pick(); run(100);
+  const speaks = S.at(); b.draw(); b.c.leave();
+  if (speaks !== 100 || S.at() >= 0 || ended.slice(was).join() !== 'make') bad(where, 'left halfway goes on ' + list(ended.slice(was)) + ', the voice at ' + speaks + ' and then ' + S.at() + ' ms');
   b.close();
 }
 /* left before the child has told it: no star */
