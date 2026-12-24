@@ -2,7 +2,8 @@
    the app says (in bold) is what the app says, letter for letter: a whole text of a lesson, a game or a screen, or
    words of one. Each other way it offers (in italics) is one that MEC.md or a record in docs/ gives, so that nobody is
    asked about words made up there. The numbers run from 1 without a gap, and the few to answer first are among them.
-   So a string that changes, or a question that gets its answer, changes the page too.
+   So a string that changes, or a question that gets its answer, changes the page too. README.md, MEC.md, «Para
+   grandes» and the listening page lead to it.
    Run: node tests/test-questions.js */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').normalize('NFC');
@@ -41,6 +42,8 @@ const first = ((page.match(/\*\*Si hay tiempo para pocas:\*\*([^.]*)\./) || [])[
 if (first.length < 3 || first.some((n) => !numbers.includes(+n))) bad('the questions to answer first are not among them: ' + first.join(' '));
 if (!/\*\*Todavía no lo revisó ningún docente de guaraní\.\*\*/.test(page)) bad('PREGUNTAS.md does not say that no teacher has gone over the app\'s Guarani yet');
 for (const f of ['README.md', 'MEC.md']) if (!read(f).includes('](PREGUNTAS.md)')) bad(f + ' does not lead to PREGUNTAS.md');
+const URL = '"https://github.com/jorycook/mborevi-rape/blob/main/PREGUNTAS.md"';
+for (const f of ['project/Grownups.dc.html', 'voces/voces.html']) if (!read(f).includes('<a href=' + URL)) bad(f + ' does not lead to PREGUNTAS.md on GitHub');
 
 console.log(numbers.length + ' questions, ' + bold.length + ' texts of the app, ' + other.length + ' other ways');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.join('\n') : 'no problems');

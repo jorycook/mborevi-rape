@@ -306,9 +306,10 @@ another once it was built (`docs/g3-unit2-check.json`).
     grown-up best says them too, with the child;
   - where the progress is kept, and that the app works without a connection;
   - «Sobre Mborevi Rape»: not an official MEC app; the code, the voice's licence, the version, how the Guarani was made
-    and that no teacher of it has gone over it yet, the listening page for whoever speaks it, and where to report a
-    mistake in the Guarani: a page in English that asks for an account, or a text to copy (the grade, the unit on the
-    path, the version), for whoever has none. The app itself sends nothing.
+    and that no teacher of it has gone over it yet, the questions for one ([PREGUNTAS.md](PREGUNTAS.md)), the listening
+    page for whoever speaks it, and where to report a mistake in the Guarani: a page in English that asks for an
+    account, or a text to copy (the grade, the unit on the path, the version), for whoever has none. The app itself
+    sends nothing.
 - **«Palabras para practicar»**, a link of that screen: the words of the nights played, the unit and the night last
   played first (by when their words were last asked), each thing with what it is used for, and the nights' dialogues
   whole («Entre los dos»), each line with whose it is («Vos, de maestra o maestro», «Tu hija o hijo»), so that the two
@@ -1179,7 +1180,7 @@ node tests/test-questions.js
 
 `test-questions.js` holds [PREGUNTAS.md](PREGUNTAS.md) to the app and the records: each text in bold is one the app says
 today, letter for letter, and each other way, in italics, one that MEC.md or a record in `docs/` gives. So a string that
-changes, or a question that gets its answer, changes the page too.
+changes, or a question that gets its answer, changes the page too. «Para grandes» and the listening page lead to it.
 
 ```bash
 node tests/test-lines.js

@@ -51,7 +51,7 @@ h1 { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-s
 .status-line { font-size: 13px; color: var(--muted); }
 .waiting { padding: 10px 14px; border-radius: 14px; background: var(--held-bg); color: var(--held); font-size: 14px; font-weight: 700; }
 .waiting .copy { margin: 0 0 0 4px; border-color: var(--held); color: var(--held); }
-.status-line a, .export-how a { color: var(--accent); font-weight: 800; }
+.status-line a, .export-how a, .lede a { color: var(--accent); font-weight: 800; }
 .list { display: flex; flex-direction: column; gap: 10px; }
 .row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px 14px; align-items: start; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
 .row[data-held="true"] { border-left: 5px solid var(--held); }
@@ -87,7 +87,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
 .copy { font: inherit; font-weight: 800; font-size: 13px; margin-top: 8px; padding: 9px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .copy:disabled { opacity: 0.5; cursor: default; }
 .copy-said { display: inline-block; vertical-align: middle; max-width: calc(100% - 100px); margin: 8px 0 0 10px; font-weight: 700; }
-.status-line a:focus-visible, .export-how a:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; border-radius: 4px; }
+.status-line a:focus-visible, .export-how a:focus-visible, .lede a:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; border-radius: 4px; }
 .export summary:focus-visible, .export-text:focus-visible, .copy:focus-visible { outline: 3px solid var(--star); outline-offset: 2px; }
 @media (max-width: 640px) {
   .row { grid-template-columns: 52px minmax(0, 1fr); }
@@ -105,6 +105,7 @@ footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
   </header>
   <p class="lede">Cada palabra, frase y página de los cuentos que la app dice en guaraní, con una voz hecha por computadora. Otro programa, un reconocedor de voz, escuchó cada audio: debajo de cada uno está lo que entendió. Los que no entendió bien no suenan en la app hasta que una persona los escuche.</p>
   <p class="lede">Escuchá cada audio y marcalo: «Suena bien» o «Suena mal». Las dos marcas sirven. Si suena mal, o si en guaraní no se dice así, escribí cómo debería ser. Con las marcas se decide qué audios entran en la app.</p>
+  <p class="lede">¿Enseñás o hablás guaraní? Hay también <a href="https://github.com/jorycook/mborevi-rape/blob/main/PREGUNTAS.md" target="_blank" rel="noopener">unas preguntas sobre lo que la app dice</a>: son cortas y están en español.</p>
 
   <div class="tally" id="tally" aria-live="polite"></div>
 
