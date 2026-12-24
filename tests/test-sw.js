@@ -17,8 +17,9 @@
      the voice of a grade that has none there, while a new version of a voice takes the place of the one before; and to
      a file the app does not start without, where there is none, a screen too (not the path). None of it when the line
      broke, nor where nothing at all can be written, unless the app would not start as it is; what went for nothing, or
-     has room after all, comes back; and the files are written one at a time, so that none counts on the room another is
-     taking;
+     has room in the end, comes back, another child's voice too, once and not after each file; and the files are written
+     one at a time, so that none counts on the room another is taking;
+   - a copy that is only looked at is let go of, by the worker and by the page, so that its room is there once it goes;
    - the page (index.html, at its top), while the worker in charge is from before this one, sets the copies aside before
      it asks for anything: closed after any step of that, the next visit puts things right, and then, whatever that
      worker loses, every file has a copy; on a full phone none is lost for it, and a spare megabyte is never left there;
@@ -45,17 +46,28 @@ const bare = (u) => u.split('?')[0];
 /* a phone: its caches (kept between visits), and how the next writes go: full (or with room for so many letters a file
    only), with room for so many letters in all (asked as a write begins, so that several at once each count on all of
    it), frozen (almost out of space: it keeps what it has and writes nothing, whatever is let go of), or killed after so
-   many steps; and how many were made */
+   many steps; and how many were made. An answer taken out of a cache and neither read nor cancelled (P.open) keeps the
+   room of its copy, also once the copy is let go of, for as long as the page or the worker that took it is there
+   (Chromium does so on the phone's disk) */
 const phone = () => {
   const store = {};
-  const P = { store, full: false, room: Infinity, frozen: false, steps: Infinity, killed: false, writes: 0, meanwhile: null };
-  P.used = () => Object.values(store).flat().reduce((n, x) => n + x.text.length, 0);
+  const P = { store, full: false, room: Infinity, frozen: false, steps: Infinity, killed: false, writes: 0, meanwhile: null, open: new Set() };
+  P.used = () => {
+    const l = Object.values(store).flat(), gone = [...new Set([...P.open].map((a) => a.x))].filter((x) => !l.includes(x));
+    return l.concat(gone).reduce((n, x) => n + x.text.length, 0);
+  };
+  const lend = (x) => {
+    const mine = P.open, a = { x };
+    if (x.text) mine.add(a);
+    const body = new ReadableStream({ pull(c) { mine.delete(a); if (x.text) c.enqueue(new TextEncoder().encode(x.text)); c.close(); }, cancel() { mine.delete(a); } }, { highWaterMark: 0 });
+    return new Response(body, { status: 200, headers: x.headers });
+  };
   const step = async () => { await null; if (P.killed) return new Promise(() => {}); if (P.steps-- <= 0) { P.killed = true; return new Promise(() => {}); } };
   const cache = (name) => {
     const list = () => store[name] || (store[name] = []);
     const find = (r, o) => list().filter((x) => (o && o.ignoreSearch ? bare(x.url) === bare(address(r)) : x.url === address(r)));
     return {
-      async match(r, o) { await null; const x = find(r, o)[0]; return x ? new Response(x.text, { status: 200, headers: x.headers }) : undefined; },
+      async match(r, o) { await null; const x = find(r, o)[0]; return x ? lend(x) : undefined; },
       async keys(r, o) { await null; return (r === undefined ? list().slice() : find(r, o)).map((x) => ({ url: x.url })); },
       async put(r, res) {
         const text = await res.text(), none = P.frozen || P.full === true || (P.full && text.length > P.full) || P.used() + text.length > P.room;
@@ -79,11 +91,14 @@ const phone = () => {
   P.kept = () => Object.fromEntries(Object.values(store).flat().filter((x) => x.url !== SITE + MARK).map((x) => [x.url.slice(SITE.length).replace(/[?&]next$/, ''), x.text]).sort());
   P.count = () => Object.values(store).flat().filter((x) => x.url !== SITE + MARK).length;
   P.marked = () => (store['mborevi-rape-1'] || []).some((x) => x.url === SITE + MARK);
+  /* whoever took copies out has done with every one of them */
+  P.done = (who) => { checks++; if (!P.killed && P.open.size) bad(who + ' holds on to copies it only looked at: ' + [...new Set([...P.open].map((a) => a.x.url.slice(SITE.length)))].join(', ')); };
   return P;
 };
 /* the worker on a phone, on a network: net(address) is an answer, or a promise of one */
 const worker = (P, net) => {
-  const on = {}, clock = { now: 1e12, queue: [] };
+  const on = {}, clock = { now: 1e12, queue: [] }, waiting = new Set();
+  P.open = new Set();
   const self = { addEventListener: (t, f) => { on[t] = f; }, skipWaiting() { W.turns++; }, clients: { claim: async () => {} }, registration: { scope: SITE } };
   const asked = [];
   vm.runInNewContext(SRC, { self, caches: P.caches, Headers, Response, Request, URL, Promise, console,
@@ -96,13 +111,15 @@ const worker = (P, net) => {
   W.ask = (url, o) => {
     const got = { at: null, text: null, mark: false, error: null, left: false }, t0 = clock.now;
     let taken = false;
+    waiting.add(got);
     const headers = new Headers((o && o.headers) || {});
     on.fetch({ request: { url: new URL(url, SITE).href, method: (o && o.method) || 'GET', headers, mode: (o && o.mode) || 'no-cors' }, waitUntil: (p) => W.waits.push(p),
       respondWith: (p) => { taken = true; Promise.resolve(p).then(async (r) => { got.at = clock.now - t0; got.mark = r.headers.get('X-Mborevi-Copy') === '1'; try { got.text = await r.text(); } catch (e) { got.error = String(e.message || e); } }, (e) => { got.at = clock.now - t0; got.error = String(e.message || e); }); } });
     got.left = !taken;
     return got;
   };
-  W.pass = async (ms) => { await settle(); const until = clock.now + ms; for (;;) { const t = clock.queue.filter((x) => x.at <= until).sort((a, b) => a.at - b.at)[0]; if (!t) break; clock.queue = clock.queue.filter((x) => x !== t); clock.now = Math.max(clock.now, t.at); t.f(); await settle(); } clock.now = until; await settle(); };
+  const rest = () => { if ([...waiting].every((got) => got.left || got.at !== null)) P.done('the worker'); };
+  W.pass = async (ms) => { await settle(); const until = clock.now + ms; for (;;) { const t = clock.queue.filter((x) => x.at <= until).sort((a, b) => a.at - b.at)[0]; if (!t) break; clock.queue = clock.queue.filter((x) => x !== t); clock.now = Math.max(clock.now, t.at); t.f(); await settle(); } clock.now = until; await settle(); rest(); };
   W.fire = async (type, more) => { const waits = []; on[type](Object.assign({ waitUntil: (p) => waits.push(p) }, more || {})); await settle(); await Promise.race([Promise.all(waits), settle()]); };
   return W;
 };
@@ -394,15 +411,38 @@ const ALL = FILES.map(bare).sort();
     same('…and to the app\'s files, before any voice does', [await come(P, APP), keeps(P), heard(P)], [APP, ['pre,g1,g2', true], 1]);
     P = await listened(APP.concat('project/tp-sound-g2.js'), 0);
     same('…its last file too', [await come(P, APP.concat('project/tp-sound-g2.js')), keeps(P), heard(P)], [APP.concat('project/tp-sound-g2.js'), ['pre,g1,g2', true], 0]);
-    /* a new version of the app's files: each is written beside the one it had, in a voice's room; the voice comes back
-       at the next visit there is room at */
-    P = await full([], 10);
+    /* a new version of the app's files, on a phone with room for one more of them: each is written beside the one it
+       had, which makes room for the next, and nothing gives way; the page may have handed its list over to the same
+       worker before */
     const OWN = FILES.filter((f) => !VOICES.includes(f)), newer = (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'y'));
     const old = () => Object.entries(P.kept()).filter(([u, t]) => !VOICES.includes(u) && !t.endsWith('y')).map(([u]) => u);
-    W = worker(P, newer); OWN.forEach((f) => W.ask(f)); await W.pass(10);
-    same('the app\'s files are all of one version', [old(), P.count(), keeps(P)], [[], OWN.length + 2, ['pre,g1', true]]);
-    W = worker(P, newer); OWN.concat(VOICES).forEach((f) => W.ask(f)); await W.pass(10);
-    same('…and the voice comes back with room', [old(), P.count(), keeps(P)], [[], OWN.length + 3, ['pre,g1,g2', true]]);
+    for (const handed of [false, true]) {
+      P = await full([], 55); W = worker(P, newer);
+      if (handed) { await W.fire('message', { data: { keep: OWN.concat(VOICES) } }); await W.pass(10); }
+      P.writes = 0;
+      OWN.forEach((f) => W.ask(f)); await W.pass(10);
+      same('with room for one file more the app\'s files are all renewed, and nothing else is touched' + (handed ? ', the list handed over before' : ''), [old(), P.count(), keeps(P), P.writes], [[], OWN.length + 3, ['pre,g1,g2', true], OWN.length]);
+    }
+    /* …with no room beside: in a voice's, which comes back once they are all written (another child's, whom the page
+       does not ask for: nobody else would bring it), and is written once for it, not after each file */
+    P = await full([], 10); P.writes = 0;
+    W = worker(P, newer); OWN.concat('project/tp-sound-pre.js').forEach((f) => W.ask(f)); await W.pass(10);
+    same('the app\'s files are all of one version, and the voice that gave way to them is back', [old(), P.count(), keeps(P)], [[], OWN.length + 3, ['pre,g1,g2', true]]);
+    same('…written once, beside what tries the room', P.writes, OWN.length + 2);
+    /* (the voice in play, the biggest one there, went for the first of them; its own new version, a much smaller one, is
+       written then: the older one does not come back over it, though there is room) */
+    P = await full([], 20);
+    const renewed = (u) => answer(VOICES.includes(bare(u).slice(SITE.length)) ? 'short z' : text(u) + 'y');
+    W = worker(P, renewed); OWN.concat('project/tp-sound-g2.js').forEach((f) => W.ask(f)); await W.pass(10);
+    same('a voice that gave way and has its new version by then stays the new one', [old(), P.count(), keeps(P), spoken(P)], [[], OWN.length + 3, ['pre,g1,g2', true], 'g2']);
+    /* …which it does not find where the new versions are bigger: then when it is asked for again and there is room */
+    P = await full([], 10);
+    const bigger = (u) => answer(text(u) + (VOICES.includes(bare(u).slice(SITE.length)) ? '' : 'y'.repeat(30)));
+    W = worker(P, bigger); OWN.forEach((f) => W.ask(f)); await W.pass(10);
+    same('a voice there is no room for in the end stays away', [old(), P.count(), keeps(P)], [[], OWN.length + 2, ['pre,g1', true]]);
+    P.room += 120;
+    W = worker(P, bigger); OWN.concat(VOICES).forEach((f) => W.ask(f)); await W.pass(10);
+    same('…until it is asked for and there is', [old(), P.count(), keeps(P)], [[], OWN.length + 3, ['pre,g1,g2', true]]);
     P = await full([], 10);
     P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => !VOICES.includes(bare(x.url).slice(SITE.length)));
     P.room = P.used() + 10; was = JSON.stringify(P.kept());
@@ -428,6 +468,8 @@ const ALL = FILES.map(bare).sort();
       P = await full(lost, -5);
       same('but a file the app does not start without takes a voice\'s place: ' + lost, [(await come(P, lost), await come(P, lost)), keeps(P)], [lost, ['pre,g1', true]]);
     }
+    P = await full(['project/tp-course.js'], -5); await come(P, ['project/tp-course.js?v=7']);
+    same('…whatever its ?v=', [names(P).includes('project/tp-course.js'), keeps(P)], [true, ['pre,g1', true]]);
     P = await full(['index.html'], -5); was = JSON.stringify(P.kept());
     same('(not the start page kept under its other address)', [await come(P, ['index.html']), JSON.stringify(P.kept())], [[], was]);
     P = await full(['runtime/dc.js'], -5); P.store['mborevi-rape-0'] = [{ url: SITE + 'runtime/dc.js', text: 'older', headers: {} }];
@@ -496,11 +538,13 @@ const ALL = FILES.map(bare).sort();
     /* a visit of the page: until that is done, or the browser is closed (P.steps) */
     const visit = async (P) => {
       const window = { caches: P.caches, Promise };
+      P.open = new Set();
       vm.runInNewContext(script, { window, caches: P.caches, URL, Response, ArrayBuffer, Promise, setTimeout: () => 0,
         navigator: { serviceWorker: { controller: {} } }, location: { href: SITE + 'index.html' } });
       let done = false;
       window.__tpAside.then(() => { done = true; });
       for (let i = 0; i < 6; i++) await settle();
+      if (done) P.done('the page');
       return done;
     };
     /* what that worker does with an answer: the file's copy goes, and, where it comes whole, the new one is written */

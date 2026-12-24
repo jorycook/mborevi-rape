@@ -44,12 +44,26 @@ function each(items, act) {
 }
 /* What is written is written one file at a time (two pages open at once, a copy that comes along): each finds what the
    one before it left, of the same file and of the phone's room (several at once would each count on all of it, and
-   leave a phone with little so full that nothing more is written, not even once a voice is let go of: squeeze) */
-var turn = Promise.resolve();
+   leave a phone with little so full that nothing more is written, not even once a voice is let go of: squeeze).
+   What gave way meanwhile (gone) comes back once nothing more waits to be written, as much of it as has room, and the
+   last one first, which is worth the most. Sooner, it would find the older copy of the file it gave way to still
+   there, or have to go again for the next file */
+var turn = Promise.resolve(), waiting = 0, gone = [];
 function inTurn(act) {
-  var mine = turn.then(act);
-  turn = mine.catch(function () {});
-  return mine;
+  waiting++;
+  var mine = turn.then(act), done = function () { return --waiting ? null : back(); };
+  turn = mine.then(done, done);
+  return turn.then(function () { return mine; });
+}
+function back() {
+  var some = gone.reverse();
+  gone = [];
+  return !some.length ? null : caches.open(CACHE).then(function (c) {
+    return each(some, function (x) {
+      /* (not a voice's older version, once the new one has its place) */
+      return c.keys(x.url, LOOSE).then(function (reqs) { return reqs.length ? null : c.put(x.url, x.res); }).catch(function () {});
+    });
+  }).catch(function () {});
 }
 function leaveMark(c) {
   return c.match(own(MARK)).then(function (hit) {
@@ -72,6 +86,7 @@ function bringFrom(k, mine) {
     return c.keys().then(function (reqs) {
       return Promise.all(reqs.map(function (r) {
         return (r.url === own(ROOM) ? Promise.resolve(true) : mine.match(r, LOOSE)).then(function (hit) {
+          drop(hit);
           return hit ? c.delete(r, EXACT).then(function () { return null; }) : r;
         });
       }));
@@ -79,9 +94,10 @@ function bringFrom(k, mine) {
       return each(rest.filter(Boolean), function (r) {
         return inTurn(function () {
           return mine.match(r, LOOSE).then(function (hit) {
+            drop(hit);
             return hit ? null : c.match(r, EXACT).then(function (res) { return res ? mine.put(r, res) : null; });
-          });
-        }).then(function () { return c.delete(r, EXACT); }).catch(function () { left++; });
+          }).then(function () { return c.delete(r, EXACT); });
+        }).catch(function () { left++; });
       });
     });
   }).then(function () { return left ? null : caches.delete(k); });
@@ -130,6 +146,7 @@ function keep(req, res) {
   return caches.open(CACHE).then(function (c) {
     return Promise.all((startOf(req.url) || [req.url.split('#')[0]]).map(function (u) {
       return here(c, u).then(function (hit) {
+        drop(hit);
         if (!hit || !tag || tagOf(hit) !== tag) return u;
         /* (a browser closed before the older copy had gone: it goes now) */
         return c.keys(u, LOOSE).then(function (reqs) { return reqs.length > 1 ? u : null; });
@@ -148,7 +165,7 @@ function keep(req, res) {
 function write(c, u, tag, make) {
   return c.keys(u, LOOSE).then(function (reqs) {
     return Promise.all(reqs.map(function (r) {
-      return c.match(r, EXACT).then(function (res) { return { url: r.url, tag: tagOf(res) }; });
+      return c.match(r, EXACT).then(function (res) { drop(res); return { url: r.url, tag: tagOf(res) }; });
     }));
   }).then(function (had) {
     var taken = function (a) { return had.some(function (h) { return h.url === a; }); };
@@ -163,7 +180,9 @@ function write(c, u, tag, make) {
     });
   });
 }
-/* an answer nobody reads: the browser need not hold on to it */
+/* An answer nobody reads: the browser need not hold on to it. A copy that was only looked at, for its tag, neither: for
+   as long as such an answer is there, Chromium keeps the copy's room on the disk, also once the copy has gone, and a
+   phone whose disk is nearly full would lose its voice for want of room that nothing uses */
 function drop(res) {
   try { if (res.body && res.body.cancel) res.body.cancel().catch(function () {}); } catch (e) {}
 }
@@ -175,13 +194,17 @@ function drop(res) {
    4. the voices, the biggest first: the words are then written. To the app's own files, which are best all of one
       version; and to the voice of a grade that has none here, the one that is played now;
    5. to a file the app does not start without, and only where there is no copy of it at all, the others too.
-   The listening page's files take nobody's place, and a letters' file no other's than theirs. What went is held
-   meanwhile, and as much of it as has room in the end comes back, the last one first, which is worth the most; the rest
-   does at the next visit there is room at.
+   The listening page's files take nobody's place, and a letters' file no other's than theirs. What went is held, and
+   comes back if there is room for it in the end (inTurn); if not, when it is asked for again and there is: the letters
+   at the next visit, the voice of another child's grade as that child next plays with a connection.
    But all this only on a phone that still writes a little: one almost out of space lets a site keep what it has and
    write nothing more, whatever is let go of, and then all stays as it is; unless the file is one the app does not
    start without and the phone has no copy of it: the rest is no use there, and what looks like such a phone may be one
-   filled to its brim (by the workers before this one, or by a first visit), where letting go does help. */
+   filled to its brim (by the workers before this one, or by a first visit), where letting go does help. (So a deploy
+   should bring no new file whose name fits NEEDED: such a phone would let all the rest go for it, and get nothing. New
+   code has its place in the files there are.)
+   Where it is the phone's disk that is full, the browser takes part of what is let go of for a cache of its own: some of
+   it may then be missing until a visit finds room. */
 var VOICE = /\/project\/tp-sound-(pre|g\d+)\.js$/, FONT = /\/runtime\/fonts\//;
 var NEEDED = /\/(index\.html|runtime\/.+\.js|project\/((App|Main)\.dc\.html|tp-[a-z]+\.js))?$/;
 function listening(url) { return url.indexOf(own('voces/')) === 0; }
@@ -198,9 +221,10 @@ function gives(a, u, none) {
 function squeeze(c, u, put, err) {
   u = bare(u);
   if (listening(u)) throw err;
-  var over = false, none = false, gone = [];
+  var over = false, none = false;
   return copy({ url: u, mode: 'navigate' }).then(function (hit) {
     none = !hit;
+    drop(hit);
     if (none && NEEDED.test(u)) return null;
     return c.put(own(ROOM), new Response('')).then(function () { return c.delete(own(ROOM)); });
   }).then(function () {
@@ -224,8 +248,6 @@ function squeeze(c, u, put, err) {
         });
       }).then(put).then(function () { over = true; }).catch(function () {});
     });
-  }).then(function () {
-    return each(gone.reverse(), function (x) { return c.put(x.url, x.res).catch(function () {}); });
   }).then(function () { if (!over) throw err; });
 }
 
@@ -288,7 +310,7 @@ self.addEventListener('fetch', function (e) {
       timer = setTimeout(function () { dead = Date.now() + QUIET; give(hit); }, Date.now() < dead ? 0 : LIMIT);
     });
     net.then(function (res) {
-      var take = function (hit) { clearTimeout(timer); if (hit) give(hit); else if (!over) { over = true; answer(res); } };
+      var take = function (hit) { clearTimeout(timer); if (hit) give(hit); else if (!over) { over = true; answer(res); looked.then(drop); } };
       if (trouble(res)) looked.then(take); else take();
     }, function (err) {
       looked.then(function (hit) { clearTimeout(timer); if (hit) give(hit); else fail(err); });
@@ -312,7 +334,7 @@ function keepAll(urls) {
       try { href = new URL(u, self.registration.scope).href.split('#')[0]; } catch (x) { return null; }
       if (!ours(href)) return null;
       return here(c, href).then(function (hit) {
-        if (hit) return null;
+        if (hit) return drop(hit);
         var req = new Request(href);
         return fetch(req).then(function (res) { if (good(res)) return keep(req, res); });
       }).catch(function () {});

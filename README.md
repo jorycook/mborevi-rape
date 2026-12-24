@@ -528,22 +528,32 @@ in play. `sw.js`, a service worker, does it:
   (Chromium does), so a phone switched off at that moment would have none, and the app would not open without a
   connection. So a file that has not changed (the site's `ETag` for it is the same) is not written at all, as on most
   days; a new one is read to its end, written beside the copy the phone has (its address with `next` in the query), and
-  only then does the older one go. They are written one at a time, so that each counts on the room there really is. (The
-  one exception: a grade's voice on a phone with no room for two versions of it is written in the place of the one
-  before. Closed at that very moment, the phone lacks that voice until the next visit with a connection.)
+  only then does the older one go. They are written one at a time, so that each counts on the room there really is; and
+  a copy that is only looked at, for its `ETag`, is let go of at once, for Chromium keeps its room on the disk for as
+  long as somebody holds it unread, also once the copy has gone. (The one exception: a grade's voice on a phone with no
+  room for two versions of it is written in the place of the one before. Closed at that very moment, the phone lacks
+  that voice until the next visit with a connection.)
 - **On a phone with no room for every file, what the app does without best gives way first,** one file after another,
   until the one that is to be kept has room. First the listening page's files (`voces/`), where somebody has opened it
   on that phone. Then the letters' files, `runtime/fonts/`: the screens are then written in the phone's own letters
   (tried with another common font in their place: no text is cut). Then the grades' voices, the biggest first, whose
   words are then written: for a file of the app, so that all of it is of one version, and for the voice of a grade that
   has none there, since that is the one being played. And for a file the app does not start without, where the phone has
-  none, a screen or two (never the path): each says that it has not come yet. What has room after all comes back at
-  once, and the rest at the next visit there is room at. The listening page's files take nobody's place, and the
-  letters' files only theirs. A file of the app bigger than all the room there is with the voices and the letters gone
-  keeps its earlier copy, beside the new ones; and so does a voice whose new version does not fit in the place of the
-  one before. On a phone almost out of space a browser lets a site keep what it has and write nothing more, whatever is
-  let go of; there everything stays as it is, the version before with its voices, unless one of the files the app starts
-  with has no copy at all, for then the rest is no use.
+  none, a screen or two (never the path): each says that it has not come yet. As much of all that as has room in the end
+  comes back once every file is written; the rest when it is asked for again and there is room: the letters at the next
+  visit, the voice of another child's grade when that child next plays with a connection. The listening page's files
+  take nobody's place, and the letters' files only theirs. A file of the app bigger than all the room there is with the
+  voices and the letters gone keeps its earlier copy, beside the new ones; and so does a voice whose new version does
+  not fit in the place of the one before. On a phone almost out of space a browser may let a site keep what it has and
+  write nothing more, whatever is let go of; there everything stays as it is, the version before with its voices, unless
+  one of the files the app starts with has no copy at all, for then the rest is no use. (So no deploy should bring a new
+  file of that kind, a script like `project/tp-course.js` or one in `runtime/`: such a phone would let go of its
+  letters, its voices and nearly all its screens for it, and get nothing. New code has its place in the files there
+  are.) Where it is the phone's disk itself that is full, the browser takes part of what is let go of for a cache of its
+  own: some letters, or a voice, may then be missing until a visit finds room. (Tried on a small disk with 300 KB to 2
+  MB free: the voice of the grade in play was there after each of 32 deploys.) With nothing left at all the browser may
+  even lose this worker (it did after 2 of them): the copies stay, and the app needs a connection to open until a visit
+  can register it again.
 - An answer from a copy says so (`X-Mborevi-Copy: 1`), and the page asks the network again, 0.8 s later and then 2 s
   after that, before it takes one (`runtime/dc.js` for the boards and their scripts, `index.html` for the runtime):
   after a deploy, a request dropped on a weak line would otherwise run the earlier version's file beside the new ones.

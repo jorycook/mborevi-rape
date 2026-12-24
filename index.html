@@ -20,6 +20,9 @@
     var held = ['runtime/vendor/react.production.min.js', 'runtime/vendor/react-dom.production.min.js', 'runtime/dc.js'].map(function (path) {
       return caches.match(at(path), loose).catch(function () {}).then(function (res) { return { url: at(path), res: res }; });
     });
+    /* an answer that is only looked at: the browser keeps a copy's room for as long as one of it is there, also when the
+       copy is let go of */
+    var drop = function (res) { try { res.body.cancel().catch(function () {}); } catch (e) {} };
     /* each file of one name that the other has no copy of (but the listening page's: three megabytes the app does not
        need); and how many files could not be written, in all */
     var left = 0, not = function () { left++; }, listening = at('voces/');
@@ -27,6 +30,7 @@
       return from.keys().then(function (reqs) {
         return Promise.all(reqs.map(function (r) {
           return r.url === room || r.url.indexOf(listening) === 0 ? null : to.match(r, loose).then(function (hit) {
+            drop(hit);
             return hit ? null : from.match(r, { ignoreVary: true }).then(function (res) { if (res) return to.put(r, res); });
           }).catch(not);
         }));
@@ -49,6 +53,7 @@
       return aside.keys().then(function (reqs) {
         return Promise.all(reqs.map(function (r) {
           return r.url === room ? null : kept.match(r, loose).then(function (hit) {
+            drop(hit);
             if (hit) return aside.delete(r, { ignoreVary: true });
             only++;
           }).catch(function () { only++; });
@@ -56,7 +61,7 @@
       }).then(function () { return only ? aside.delete(room) : caches.delete(ASIDE); }).then(function () {
         return Promise.all(held.map(function (p) {
           return p.then(function (h) {
-            return caches.match(h.url, loose).then(function (hit) { return hit || !h.res ? null : kept.put(h.url, h.res); });
+            return caches.match(h.url, loose).then(function (hit) { drop(hit); return hit || !h.res ? null : kept.put(h.url, h.res); });
           }).catch(function () {});
         }));
       });
@@ -67,6 +72,7 @@
         var kept = c[0], aside = c[1];
         return fill(aside, kept).then(function () { return Promise.all([aside.keys(), aside.match(room)]); }).then(function (a) {
           /* what an earlier visit set aside is back; now what has come since (a full phone keeps things as they are) */
+          drop(a[1]);
           if (left) return;
           if (a[0].length && !a[1]) return fill(kept, aside);
           /* none set aside yet; or a visit closed before all were, for «room» is there until then. (On a phone almost
@@ -76,7 +82,9 @@
           }, function () { return caches.delete(ASIDE); });
         });
       });
-    }).catch(function () {});
+    }).catch(function () {}).then(function () {
+      held.forEach(function (p) { p.then(function (h) { drop(h.res); }); });
+    });
     return Promise.race([work, new Promise(function (ok) { setTimeout(ok, 4000); })]);
   })();
 </script>
