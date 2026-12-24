@@ -548,6 +548,19 @@ check('3.º grado\'s unit 1 says who is there for its scissors and its fire, uni
   a.act.openUnit(1); a.act.openUnit(4);
   check('…while one with something left to play takes its place', a.path().unit.n === 4 && a.path().opened && open().on === '4', [a.path().unit.n, open()]);
   a.act.view(null);
+  /* …and once all of it is played it is a lit unit like any other: the list says no more that it is open */
+  {
+    const d = appOf(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' })), seen = [];
+    const marked = () => seen.push(d.board('Grownups').units.filter((u) => /^Abierta en el camino\. /.test(u.state)).map((u) => u.n).join());
+    d.act.openUnit(5);
+    C.sessions('g1').filter((s) => s.unit === 5).forEach((s) => {
+      marked();
+      d.act.open(s.id);
+      if (s.kind === 'check') d.act.checked(5, 5); else d.play();
+    });
+    marked();
+    check('…and one played whole is marked open no more', seen.join() === '5,5,5,5,', seen);
+  }
   const app = C.view(a.state);
   delete app.held; // an engine that does not keep it
   check('beside an engine that forgets it, nothing is promised', new Board.Grownups({ app, act: a.act }).renderVals().stays === '');

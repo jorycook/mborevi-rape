@@ -1,7 +1,8 @@
 // Draws the two pictures README.md shows of the app, from the app itself: docs/screens/app.png (five screens: the first
 // one, the path, a game, a tale, the sky) and docs/screens/games.png (ten of the games). Each screen is the real one,
 // opened with a record of its own and played with taps to where it is worth seeing; the sheets have no background, so
-// that they sit well on GitHub's light pages and on its dark ones. Run it again when the screens change.
+// that they sit well on GitHub's light pages and on its dark ones. The games are dealt the same at every run. Run it
+// again when the screens change.
 // Needs a server on the repository; BASE=http://127.0.0.1:8766/ by default.
 // Usage: node tools/render/readme-screens.js     (then: python3 tools/render/site_icons.py --screens, which makes the
 //        files small)
@@ -22,14 +23,16 @@ const APP = `(() => { const el = document.getElementById('frame'), k = Object.ke
   return null; })()`;
 
 /* The screens. at: the night opened (all before it played) and its game; or a screen of the app. then: what is done on
-   it: «next» (Upéi, once it answers), a tap on a button by its name, or a wait in ms */
-const next = 'next';
+   it: «next» (Upéi, once it answers), «lit» (the same, only waited for: it bounces then for a moment), a tap on a
+   button by its name, or a wait in ms */
+const next = 'next', lit = 'lit';
+const UPEI = '#frame :is(a, button):has-text("Upéi"):not([aria-disabled="true"])';
 const SHEETS = {
   app: [
     { name: 'first' },
     { name: 'path', at: 'g1u03n1', screen: 'Main', then: [1500] },
     { name: 'pick', at: 'preu02n1', game: 'pick', then: [900] },
-    { name: 'tale', at: 'g3u02n1', game: 'tale', then: [next, next, 1200] },
+    { name: 'tale', at: 'g3u02n1', game: 'tale', then: [next, next, lit, 1500] },
     { name: 'sky', at: 'g2u03n1', screen: 'Sky', then: [1200] }
   ],
   games: [
@@ -53,6 +56,8 @@ const SHEETS = {
   const shot = async (s) => {
     const ctx = await b.newContext({ viewport: PHONE, serviceWorkers: 'block' }), p = await ctx.newPage();
     p.setDefaultTimeout(20000);
+    /* (one deal, the engine's own for a board shown alone: with it the game of places opens on a place) */
+    await p.addInitScript(() => { window.__tpSalt = ''; });
     try {
       await p.goto(BASE, { waitUntil: 'load' });
       await p.waitForSelector('#frame h1');
@@ -69,7 +74,8 @@ const SHEETS = {
       await p.waitForTimeout(700);
       for (const what of s.then || []) {
         if (typeof what === 'number') await p.waitForTimeout(what);
-        else if (what === next) { await p.locator('#frame :is(a, button):has-text("Upéi"):not([aria-disabled="true"])').first().click(); await p.waitForTimeout(700); }
+        else if (what === lit) await p.locator(UPEI).first().waitFor();
+        else if (what === next) { await p.locator(UPEI).first().click(); await p.waitForTimeout(700); }
         else await p.getByRole('button', { name: what }).first().click();
       }
       return (await p.screenshot()).toString('base64');

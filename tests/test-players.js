@@ -2834,9 +2834,9 @@ if (had) {
 {
   const ph = three(), pg = open(ph), stays = () => pg.board('Grownups').stays;
   pg.act.play('guyra'); pg.act.go('Grownups');
-  check('the units say for whom one stays open', stays().indexOf(' Queda abierta para el pájaro hasta que esté toda jugada, hasta que abras otra, o hasta que mantengas apretado «Volver al camino» en su tarjeta.') === 0, stays());
+  check('the units say for whom one stays open', stays().indexOf(' Queda abierta en el camino del pájaro hasta que esté toda jugada, hasta que abras otra, o hasta que mantengas apretado «Volver al camino» en su tarjeta.') === 0, stays());
   pg.act.go('Players'); pg.act.play('jagua'); pg.act.go('Grownups');
-  check('…each', stays().indexOf(' Queda abierta para el perro hasta') === 0, stays());
+  check('…each', stays().indexOf(' Queda abierta en el camino del perro hasta') === 0, stays());
 }
 /* …and where nothing can be kept, it is not promised for longer than the app is open */
 [['a browser that keeps nothing', () => { const ph = phoneOf(); ph.blind = true; return ph; }], ['a record of a newer version', () => phoneOf({ [KEY]: '{"v":3,"done":["?"]}' })]].forEach(([what, phone]) => {

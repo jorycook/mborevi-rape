@@ -77,9 +77,9 @@
 // once it is over. Exits with code 1 when it finds any of these: something clipped, a tap area under 64 px, a star on a
 // line, a line covered, something past its card, a word broken, and on the three units' screens text under 12 px or a
 // line on more rows than it may take (or a screen not reached, or «Ehendu raẽ» live during a round), a line of the
-// path's header on Mborevi'i, a star or a control, a title on who stands by it, tonight's star under the card, a word
-// line cut by its own box, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly not
-// shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not one for each of its
+// path's header on Mborevi'i, a star or a control, a title on who stands by it, tonight's star under the card, a line
+// of text cut by its own box, a word card's word not drawn, past its card, under 12 px, faint, low in contrast, partly
+// not shown, mirrored, turned, blurred, cut or covered, a card on another, a game's word cards not one for each of its
 // words, an animation it cannot hold, or its pixel reader reading its fixture cards wrong.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
 // --unit6, --g3, --tales, --ends, --heads or --words runs only that pass: every board on its own, the app's screens in
@@ -1038,9 +1038,10 @@ async function heads(b) {
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
     const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) =>
-    C.units(g).map((u) => [g, u.n, C.sessions(g).some((s) => s.unit === u.n && s.ready)]))); }); let bad = 0; /* the
-    title's ring over Mborevi'i, in the window of the drawing's own size: the units whose ring meets his box,
-       those where it crosses his drawing */
+    C.units(g).map((u) => [g, u.n, C.sessions(g).some((s) => s.unit === u.n && s.ready)]))); });
+    let bad = 0;
+    /* the title's ring over Mborevi'i, in the window of the drawing's own size: the units whose ring meets his box, those
+       where it crosses his drawing */
     const rings = w === 390 && h === 844 ? { met: [], crossed: [] } : null;
     for (const [g, n, ready] of units) {
       await app(`const C = window.tpCourse; const list = C.sessions(${JSON.stringify(g)}); const st = C.sample(${JSON.stringify(g)}, 'L2', list.findIndex((s) => s.unit === ${n} && s.kind === 'check') + 1);
