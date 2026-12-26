@@ -267,6 +267,38 @@ nights.forEach((s) => {
   });
 });
 
+/* a word asked with one picture from an earlier night among the wrong ones (opts.old: Pick), wherever there is a night
+   before with one that may stand there: with tonight's alone, those left to ask are told by those asked already */
+{
+  let old = 0, none = 0;
+  nights.forEach((s) => {
+    const tonight = new Set((s.data.words || []).map((w) => w.pic || w.gn));
+    (s.data.words || []).map(C.word).forEach((w, r) => ['', 'a', 'b'].forEach((salt) => {
+      const three = C.distractors(w, s.grade, s.unit, 3, s.id + r + salt, s.night, { old: true });
+      if (three.length < 3 || new Set(three.map((o) => o.picKey).concat(w.picKey)).size !== 4) problems.push(s.id + ' «' + w.gn + '»: with one from before, its other pictures are ' + three.map((o) => o.picKey).join(', '));
+      const from = three.filter((o) => !tonight.has(o.picKey));
+      if (from.length) { old++; return; }
+      none++;
+      const could = C.distractors(w, s.grade, s.unit, 99, s.id + r + salt, s.night).filter((o) => !tonight.has(o.picKey) && C.sessions(s.grade).some((x) => x.kind === 'night' && x.ready && (x.unit < s.unit || (x.unit === s.unit && x.night < s.night)) && (x.data.words || []).some((y) => (y.pic || y.gn) === o.picKey)));
+      if (could.length) problems.push(s.id + ' «' + w.gn + '»: none of its other pictures is from an earlier night, though ' + could[0].picKey + ' is');
+    }));
+  });
+  if (old < 500) problems.push('only ' + old + ' rounds with a picture from an earlier night (' + none + ' without)');
+}
+/* the words of a game that asks each one twice (Pick, the star catching): all of them, then again in another order that
+   does not begin with the one just asked; six rounds, or one for each word where there are more */
+[1, 2, 3, 4, 5, 6, 7, 9].forEach((n) => ['a', 'b', 'c', 'd', 'e', 'f'].forEach((seed) => {
+  const list = Array.from({ length: n }, (x, i) => 'w' + i), t = C.twice(list, seed), want = n < 2 ? n : Math.max(6, n);
+  const again = t.slice(n), good = t.length === Math.min(want, 2 * n) && t.slice(0, n).join() === list.join() && new Set(again).size === again.length;
+  if (!good || (again.length && again[0] === t[n - 1])) problems.push('C.twice of ' + n + ' words (' + seed + '): ' + t.join(' '));
+}));
+/* a game's name on a night: the place game on the night that is all orders is Mborevi'i's own, as in the house */
+{
+  const orders = nights.filter((s) => s.data.orders), names = nights.map((s) => C.GAMES && C.nameOf('place', s).gn);
+  if (orders.map((s) => s.id).join() !== 'g2u05n1' || C.nameOf('place', orders[0]) !== C.GAMES.house) problems.push('the night of orders: ' + orders.map((s) => s.id + ' «' + C.nameOf('place', s).gn + '»').join(', '));
+  if (names.filter((x) => x === C.GAMES.house.gn).length !== 1 || C.nameOf('pick', orders[0]) !== C.GAMES.pick) problems.push('a game that is not that night\'s has its name');
+}
+
 /* ---------- the order game: after the story, on the two story nights. A night half played before it came keeps the
    game played and still has its story; one played through stays done ---------- */
 {
@@ -525,7 +557,7 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
     });
     /* the same night with all but one of its words unvoiced (clips held after a check) */
     const fewer = Object.assign({}, was);
-    s.data.words.slice(1).forEach((w) => { delete fewer['w:' + C.fold(w.gn)]; });
+    s.data.words.slice(1).concat(s.data.more || []).forEach((w) => { delete fewer['w:' + C.fold(w.gn)]; });
     window.__tpVoiced = fewer;
     const gs = C.gamesFor(s, 'L2');
     if (gs.includes('letters')) problems.push(s.id + ' L2: Letters by ear dealt with one word that can be heard: ' + gs.join('+'));
@@ -566,7 +598,8 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
         else if (ACUTE.test(w.gn) === ACUTE.test(w.wrong) && NASAL.test(w.gn) === NASAL.test(w.wrong)) problems.push(at + ': «' + w.wrong + '» has the same marks as «' + w.gn + '»');
       });
     }
-    if (C.letterWords(s, false).length !== words.length) problems.push(at + ': the letter game asks ' + C.letterWords(s, false).length + ' of the night\'s ' + words.length + ' words');
+    const all = words.length + (n.more || []).length;
+    if (C.letterWords(s, false).length !== all) problems.push(at + ': the letter game asks ' + C.letterWords(s, false).length + ' of the night\'s ' + all + ' words, those met before among them');
     ['L1', 'L2', 'BI'].forEach((t) => {
       const gs = C.gamesFor(s, t).join('+');
       if (C.isOral(s, t) || gs !== 'meet+letters+say' || !(n.say || []).length) problems.push(at + ' ' + t + ': ' + (C.isOral(s, t) ? 'by ear, ' : '') + gs + ' (meet, the letter game and the dialogue, read)');
@@ -577,6 +610,69 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
     gn.concat(es.filter((t) => !(n.letters === 'marks' && (t === rule.a || t === rule.b)))).forEach((t) => { if (PUSO_LIKE.test(t || '')) problems.push(at + ': «' + t + '» has a puso (or an accent) that is not the ASCII \''); });
   });
   if (lettered.length < 3) problems.push('only ' + lettered.length + ' letter nights carry their own keys («Pundie» has three)');
+}
+
+/* ---------- the letters: words from nights before (data.more), and the letters asked in the big star ---------- */
+{
+  /* on the two spelling nights a word met before whose right form has no mark, beside it with one: with the marked
+     word right every time, «the one with the little sign» would do; on the nasal night, words that end in a vowel said
+     through the mouth */
+  const MARKS = /['áéíóúýÁÉÍÓÚÝãẽĩõũỹÃẼĨÕŨỸ\u0303]/, grades = C.ORDER();
+  /* (in its own grade, or in one before: «jagua» is Preescolar's) */
+  const before = (s) => new Set([].concat(...nights.filter((x) => grades.indexOf(x.grade) < grades.indexOf(s.grade) || (x.grade === s.grade && (x.unit < s.unit || (x.unit === s.unit && x.night < s.night)))).map((x) => (x.data.words || []).map((w) => C.fold(w.gn)))));
+  let more = 0;
+  nights.filter((s) => s.data.letters).forEach((s) => {
+    const mode = s.data.letters, own = s.data.words.map((w) => C.fold(w.gn)), met = before(s);
+    (s.data.more || []).forEach((w) => {
+      more++;
+      if (own.indexOf(C.fold(w.gn)) >= 0 || !met.has(C.fold(w.gn))) problems.push(s.id + ': «' + w.gn + '» is brought back, but it is ' + (met.has(C.fold(w.gn)) ? 'a word of the night itself' : 'met on no night before'));
+      if (!C.voiced(w)) problems.push(s.id + ': «' + w.gn + '» is brought back with no clip');
+      if (/^(puso|marks)$/.test(mode) && (MARKS.test(w.gn) || !w.wrong || !MARKS.test(w.wrong) || C.fold(w.wrong.normalize('NFD').replace(/[\u0301\u0303']/g, '')) !== C.fold(w.gn))) problems.push(s.id + ': «' + w.gn + '» beside «' + w.wrong + '»: not a word with no mark beside itself with one');
+      if (mode === 'nasal' && !/[aeiouy]$/.test(w.gn)) problems.push(s.id + ': «' + w.gn + '» does not end in a vowel said through the mouth');
+    });
+    if (/^(puso|marks|nasal)$/.test(mode) && (s.data.more || []).length < 2) problems.push(s.id + ' (' + mode + '): no words with no mark to choose among the rest: ' + (s.data.more || []).length);
+    if (mode === 'nasal') { const asked = C.letterWords(s, false).map((w) => w.gn); ['avati', 'ita'].forEach((x) => { if (asked.indexOf(x) < 0) problems.push(s.id + ': the letter game does not ask «' + x + '»'); }); }
+  });
+  if (more < 6) problems.push('only ' + more + ' words brought back on the letter nights');
+
+  /* the nasal night's three keys: the vowel, its twin, and another nasal one: never two alike, both sorts there */
+  const V = ['a', 'e', 'i', 'o', 'u', 'y'], N = ['ã', 'ẽ', 'ĩ', 'õ', 'ũ', 'ỹ'];
+  V.concat(N).forEach((v) => {
+    const k = C.nasalKeys(v), twin = V.indexOf(v) >= 0 ? N[V.indexOf(v)] : V[N.indexOf(v)];
+    if (k.length !== 3 || new Set(k).size !== 3 || k[0] !== v || k[1] !== twin || N.indexOf(k[2]) < 0) problems.push('C.nasalKeys(' + v + '): ' + k.join(' '));
+  });
+
+  /* C.letterQuestion: for every letter night, track and forty attempts, a word that can be heard, with its picture; two
+     or three keys, one of them right, each with a name of its own; the word whole again with the letter in its place;
+     nothing where the child does not play that night's letter game, nor a word or a picture that is in the attempt */
+  let asked = 0;
+  const found = {};
+  C.ORDER().forEach((g) => C.sessions(g).forEach((s) => ['L1', 'L2', 'BI'].forEach((t) => {
+    const mode = s.kind === 'night' && s.ready && s.data.letters, plays = !!mode && C.gamesFor(s, t).indexOf('letters') >= 0;
+    for (let k = 0; k < 40; k++) {
+      const q = C.letterQuestion(s, t, 'try' + k, {}), at = s.id + ' ' + t + ' question on letters ' + k;
+      if (!q) { if (plays) problems.push(at + ': none, though its letter game is played'); break; }
+      if (!plays) { problems.push(at + ': asked, though its letter game is not played there'); break; }
+      asked++;
+      const w = q.word, spelt = mode === 'puso' || mode === 'marks', keys = q.keys.map((x) => x.t);
+      (found[s.id] = found[s.id] || new Set()).add(w.gn);
+      if (!C.voiced(w) || !C.pic(w.picKey).has) problems.push(at + ': «' + w.gn + '» has no clip or no picture');
+      if (keys.length !== (spelt ? 2 : 3) || new Set(keys).size !== keys.length || keys.indexOf(q.right) < 0) problems.push(at + ' «' + w.gn + '»: its keys are ' + keys.join(' ') + ', right ' + q.right);
+      if (new Set(q.keys.map((x) => x.aria)).size !== keys.length) problems.push(at + ' «' + w.gn + '»: two keys read alike: ' + q.keys.map((x) => x.aria).join(' | '));
+      if (spelt ? q.a + q.b + q.c || q.right !== w.gn : q.a + q.b + q.c !== C.norm(w.gn) || !q.b) problems.push(at + ' «' + w.gn + '»: written «' + q.a + '[' + q.b + ']' + q.c + '»');
+      const starts = mode === 'first' || mode === 'start';
+      if (q.ask !== (starts ? C.LETTER_ASK.starts : C.LETTER_ASK.written) || q.hide !== starts || (starts && q.a)) problems.push(at + ' «' + w.gn + '»: asks «' + q.ask.es + '», its meaning ' + (q.hide ? 'hidden' : 'shown'));
+      if (mode === 'nasal' && keys.slice().sort().join() !== C.nasalKeys(q.right).slice().sort().join()) problems.push(at + ' «' + w.gn + '»: not the vowel, its twin and another: ' + keys.join(' '));
+      const but = {}; but['p:' + w.picKey] = 1;
+      const o = C.letterQuestion(s, t, 'try' + k, but), u = C.letterQuestion(s, t, 'try' + k, { ['t:' + C.fold(w.gn)]: 1 });
+      if ((o && o.word.picKey === w.picKey) || (u && C.fold(u.word.gn) === C.fold(w.gn))) problems.push(at + ': «' + w.gn + '» is asked though its picture or word is in the attempt already');
+    }
+  })));
+  if (asked < 40 * 15) problems.push('only ' + asked + ' questions on letters made');
+  Object.keys(found).forEach((id) => { if (found[id].size < 3) problems.push(id + ': forty questions on letters ask only ' + [...found[id]].join(', ')); });
+  /* two spellings of one word: read by their marks, with and without */
+  const says = (id) => { for (let k = 0; ; k++) { const q = C.letterQuestion(C.session(id), 'L1', 'say' + k, {}); if (q) return q.keys.map((x) => x.aria).sort(); } };
+  if (!says('g1u02n3').every((x, i, all) => /^Se escribe .+, (con|sin) puso$/.test(x) && all.length === 2)) problems.push('the two spellings of a word with the puso are read ' + says('g1u02n3').join(' | '));
 }
 
 /* ---------- 1.º grado: the grade among the personal data (name, age and grade, Priorización item 5) ----------

@@ -33,7 +33,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tp-in-a{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -51,10 +51,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-pop-big{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-ring-big{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.2);opacity:0}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="770" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -79,16 +81,16 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: absolute; left: {{ s.x }}; top: {{ s.y }}; width: 132px; height: 132px; z-index: {{ s.z }}; transform: {{ s.fly }}; transition: {{ s.flyT }}; opacity: {{ s.flyO }}">
 <div style="width: 132px; height: 132px; animation: {{ s.enter }}">
 <div style="width: 132px; height: 132px; animation: {{ s.float }}">
-<button type="button" onClick="{{ s.pick }}" aria-label="{{ s.aria }}" aria-disabled="{{ s.off }}" aria-hidden="{{ s.hide }}" tabindex="{{ s.tab }}" style="position: relative; display: block; width: 132px; height: 132px; margin: 0; padding: 0; border: 0; border-radius: 66px; background: none; visibility: {{ s.vis }}; opacity: {{ s.o }}; animation: {{ s.anim }}; transition: transform 90ms cubic-bezier(.2,.8,.2,1), opacity 240ms ease-out">
+<button type="button" onClick="{{ s.pick }}" aria-label="{{ s.aria }}" aria-disabled="{{ s.off }}" aria-hidden="{{ s.hide }}" tabindex="{{ s.tab }}" style="position: relative; display: block; width: 132px; height: 132px; margin: 0; padding: 0; border: 0; border-radius: 66px; background: none; visibility: {{ s.vis }}; opacity: {{ s.o }}; animation: {{ s.anim }}; transition: transform 90ms cubic-bezier(.2,.8,.2,1), opacity 240ms ease-out"><div style="position: absolute; left: 0; top: 0; width: 132px; height: 132px; transform: {{ s.big }}">
 <sc-if value="{{ s.hint }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; left: 0; top: 0; width: 132px; height: 132px; box-sizing: border-box; border-radius: 66px; border: 4px solid #FFD34E"></div>
 <div style="position: absolute; left: 0; top: 0; width: 132px; height: 132px; box-sizing: border-box; border-radius: 66px; border: 4px solid #FFD34E; animation: tp-ring 1.4s ease-out infinite"></div>
 </sc-if>
 <svg viewBox="0 0 132 132" width="132" height="132" aria-hidden="true" style="position: absolute; left: 0; top: 0">
 <path d="{{ starD }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="66" cy="70" r="38" fill="{{ s.disc }}" stroke="#3B2418" stroke-width="3"/>
+<circle cx="66" cy="69" r="39.5" fill="{{ s.disc }}" stroke="#3B2418" stroke-width="3"/>
 </svg>
-<svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true" style="position: absolute; left: 34px; top: 38px">
+<svg viewBox="0 0 100 100" width="70" height="70" aria-hidden="true" style="position: absolute; left: 31px; top: 34px">
 <path d="{{ s.pic.f0.d }}" fill="{{ s.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round" fill-rule="{{ s.pic.rule }}"/>
 <path d="{{ s.pic.f1.d }}" fill="{{ s.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
 <path d="{{ s.pic.f2.d }}" fill="{{ s.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
@@ -99,7 +101,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ s.pic.white }}" fill="#FFFFFF"/>
 <path d="{{ s.pic.ink }}" fill="#2A1B3D"/>
 <path d="{{ s.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ s.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+</svg></div>
 </button>
 </div>
 </div>
@@ -109,7 +111,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
-<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="position: relative; width: 140px; height: 140px"><div aria-hidden="true" style="position: absolute; inset: 20px; box-sizing: border-box; border-radius: 50px; border: 5px solid #FFB800; opacity: 0; pointer-events: none; animation: tp-ring-big 900ms ease-out 420ms"></div><svg viewBox="0 0 64 64" width="140" height="140" aria-hidden="true" style="position: relative; display: block; animation: tp-pop-big 520ms cubic-bezier(.2,.8,.2,1) 160ms both"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg></div>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ scoreLine }}</div>
@@ -151,7 +153,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Seguir</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
 </a>
 </sc-if>
 <sc-if value="{{ canAsk }}" hint-placeholder-val="{{ true }}">
@@ -188,22 +190,26 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    - With the voice off, the speaker is crossed out and the word is written in his bubble; so too for a word with no
      clip at all, which is asked by ear only where the game was kept from before on a night with fewer than two words
      that can be heard (a word whose clip is still on its way keeps its speaker, and plays when it comes).
-   The right star turns mint and flies into the jar, the word plays, and the line gives its meaning; a moment later a
+   The right star turns mint and jumps while its word begins, then flies into the jar, and the line gives its meaning; a
    small star lands in the jar. A star that is not the one shakes and dims for the round, Mborevi'i is surprised,
-   «Eha'ã jey», and the word comes again; after two misses the right star rings. Nothing is lost.
-   One round per word of the night (by ear: the words that can be heard), one per picture, three at least; the other
-   stars are tonight's words first (beside a request for permission, the same thing wished: tpCourse.CONTRAST), and
-   never two pictures that look alike. After the last star the jar jumps, then a
-   star (a game played again keeps the one it had), and the button to go on takes the focus.
+   «Eha'ã jey», and he says what that star's picture is called, then the word again; after two misses the right star
+   rings. Nothing is lost.
+   The words of the night (by ear: those that can be heard), one per picture, each asked twice, six rounds at most
+   (tpCourse.twice); the other stars are tonight's words first (beside a request for permission, the same thing wished:
+   tpCourse.CONTRAST), and never two pictures that look alike. After the last star the jar jumps, then a star (a game
+   played again keeps the one it had), and the button to go on takes the focus.
    The motion is CSS only: each star floats on an inner wrapper and flies on its outer one with a transform transition,
    and the next round puts every wrapper back with no transition, so nothing flies back. Nothing is drawn frame by
    frame, and nothing waits for a motion to end. With reduced motion the stars stand still and the flight is instant.
    On its own: by ear, 1.º grado, unit 3 (the family), night 2. */
 /* the centres of the stars (in the 390 × 844 screen), by how many there are */
-const ZONES = { 3: [[100, 250], [290, 250], [195, 470]], 4: [[102, 220], [288, 262], [96, 468], [292, 510]] };
+const ZONES = { 3: [[103, 226], [289, 262], [178, 500]], 4: [[103, 206], [289, 236], [101, 424], [289, 462]] };
+/* how wide a star is, drawn 132 and scaled */
+const BIG = { 3: 180, 4: 172 };
 /* each zone floats its own way: name, seconds, start (a negative delay, so they are never in step) */
 const FLOAT = [['tp-float-a', 6.4, -1.2], ['tp-float-b', 7.6, -3.4], ['tp-float-c', 7, -2.3], ['tp-float-d', 8, -5.1]];
-/* where a caught star flies: the middle of the jar (78 × 92, 16 px from the right, 40 px from the bottom) */
+/* where a caught star flies: the middle of the jar (78 × 92, 16 px from the right, 40 px from the bottom), in the
+   whole drawing; in a window that makes it shorter (--list-h) the jar stands that much higher */
 const JAR = [335, 762];
 /* the caught stars' places in the jar, from the bottom up (centres in the jar's box) */
 const SLOTS = [[22, 72], [39, 72], [56, 72], [30, 55], [48, 55], [39, 38]];
@@ -267,6 +273,8 @@ let words = one(listen ? all.filter((w) => C.voiced(w)) : all);
 if (words.length < 2) words = one(all);
 const base = s ? C.shuffle(words, s.id + 'catch' + salt) : [];
 const list = base.slice(0, 6);
+/* each word twice, six rounds at most (tpCourse.twice; beside an older engine, three rounds at least) */
+if (C.twice && base.length > 1) list.splice(0, list.length, ...C.twice(base.slice(0, 6), s.id + 'catch' + salt));
 for (let k = 0; base.length && list.length < 3; k++) {
 const prev = list[list.length - 1];
 const pool = C.shuffle(base, s.id + 'more' + k + salt);
@@ -329,16 +337,19 @@ const last = r + 1 >= P.n;
 if (this.props.act && S && S.beep) S.beep('right');
 this.askN++;
 this.setState({ caught: true, landed: false, oops: false, first: st.first + (st.wrong.length ? 0 : 1) });
+/* (a word's first try, right or not, is kept for the big star: act.tried; an older engine keeps none) */
+if (this.props.act && this.props.act.tried && !st.wrong.length) this.props.act.tried(P.rounds[r].target.gn, true);
 const key = 'w:' + C.fold(P.rounds[r].target.gn);
 const played = C.listen(this, key);
 const ms = played && S && S.ms ? S.ms(key) : 0;
-const next = played ? Math.min(1600, Math.max(1000, ms + 600)) : 1600;
-this.later(() => { if (this.state.r === r && this.state.caught) this.setState({ landed: true, full: last }); }, 650);
+/* it stays half a second, mint, while its word begins, and then flies */
+const next = played ? Math.min(1900, Math.max(1500, ms + 600)) : 1900;
+this.later(() => { if (this.state.r === r && this.state.caught) this.setState({ landed: true, full: last }); }, 1150);
 this.later(() => {
 if (this.state.r !== r || !this.state.caught || this.state.finished) return;
 if (last) this.setState({ finished: true, said: false });
 else this.setState({ r: r + 1, caught: false, landed: false, wrong: [], shook: {}, oops: false, said: false });
-}, last ? Math.max(1500, played ? ms + 300 : 0) : next);
+}, last ? Math.max(2000, played ? ms + 300 : 0) : next);
 }
 /* not the one: it shakes and dims for the round, Mborevi'i is surprised for a moment, and the word comes again */
 miss(r, z) {
@@ -353,8 +364,15 @@ shook[z] = st.misses + 1;
 const oops = ++this.oopsN;
 const ask = ++this.askN;
 this.setState({ wrong: st.wrong.concat([z]), shook, misses: st.misses + 1, oops: true });
+if (this.props.act && this.props.act.tried && !st.wrong.length) this.props.act.tried(P.rounds[r].target.gn, false);
 this.later(() => { if (this.oopsN === oops) this.setState({ oops: false }); }, 900);
-if (P.listen) this.later(() => window.tpCourse.shown(this, () => { if (this.askN === ask && this.state.r === r && !this.state.caught && !this.state.finished) this.listenNow(); }), 1400);
+/* once «Eha'ã jey» has been said: what the star's picture is called (where it has a clip and the voice is on), then the
+   word again */
+const own = 'w:' + C.fold((P.rounds[r].stars[z] || {}).gn || '');
+const names = !!this.props.act && this.view().voice !== false && !!(S && S.has && S.has(own));
+const open = () => this.askN === ask && this.state.r === r && !this.state.caught && !this.state.finished;
+if (names) this.later(() => C.shown(this, () => { if (open()) C.listen(this, own); }), 1400);
+if (P.listen) this.later(() => C.shown(this, () => { if (open()) this.listenNow(); }), 1400 + (names && S.ms ? S.ms(own) + 350 : 0));
 }
 renderVals() {
 const C = window.tpCourse;
@@ -393,12 +411,12 @@ const bad = st.wrong.indexOf(z) >= 0;
 const flying = caught && isT;
 const shook = st.shook[z] || 0;
 return {
-x: c[0] - 66 + 'px', y: c[1] - 66 + 'px',
+x: c[0] - 66 + 'px', y: c[1] - 66 + 'px', big: 'scale(' + BIG[P.many] / 132 + ')',
 z: flying ? 3 : 2,
 /* the star caught flies into the jar and fades on the way; with reduced motion it stays where it was, mint, until its
    little star is in the jar */
-fly: flying && !still ? 'translate(' + (JAR[0] - c[0]) + 'px, ' + (JAR[1] - c[1]) + 'px) scale(.3)' : 'none',
-flyT: flying ? 'transform 600ms cubic-bezier(.5,0,.7,1), opacity 200ms linear 450ms' : 'none',
+fly: flying && !still ? 'translate(' + (JAR[0] - c[0]) + 'px, calc(var(--list-h, 844px) - ' + (844 - JAR[1] + c[1]) + 'px)) scale(.22)' : 'none',
+flyT: flying ? 'transform 600ms cubic-bezier(.5,0,.7,1) 500ms, opacity 200ms linear 950ms' : 'none',
 flyO: flying && (st.landed || !still) ? 0 : 1,
 enter: enter + z * 70 + 'ms both',
 float: FLOAT[z][0] + ' ' + FLOAT[z][1] + 's ease-in-out ' + FLOAT[z][2] + 's infinite',
@@ -410,7 +428,7 @@ hide: w ? 'false' : 'true',
 tab: w ? 0 : -1,
 vis: w ? 'visible' : 'hidden',
 o: bad ? 0.45 : caught && !isT ? 0.6 : 1,
-anim: bad && shook ? (shook % 2 ? 'tp-shake-a' : 'tp-shake-b') + ' 420ms ease-out' : !caught && help > (listen && !quiet && !none ? 1 : 0) ? nudge(z) : 'none',
+anim: flying ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : bad && shook ? (shook % 2 ? 'tp-shake-a' : 'tp-shake-b') + ' 420ms ease-out' : !caught && help > (listen && !quiet && !none ? 1 : 0) ? nudge(z) : 'none',
 hint: isT && !caught && st.wrong.length >= 2,
 pick: () => {
 const now = this.state;

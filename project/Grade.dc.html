@@ -30,7 +30,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>

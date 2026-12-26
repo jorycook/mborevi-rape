@@ -38,8 +38,8 @@
      all done; a unit renamed is still found, one this copy does not have stays in the record. Another unit's words read
      meanwhile, or a later grade that waits for the language of home, leave it where it is. The path's button that puts
      it away is held, or tapped twice by what holds nothing.
-   - A child whom the app sent to a lower grade is told of new nights in their own; one who went there by themselves is
-     not; a record from before says it by what was played.
+   - A child whom the app sent to a lower grade is told of new nights in their own; one who went there by themselves,
+     only whose grade it is; a record from before says it by what was played.
    - The boards: Players on its own; its question read aloud, its animals, the rows that the window cuts; «QUIÉN JUEGA»
      on the grown-ups' screen, what it says, asks and answers, each in the child's own row; that screen left through one
      of its buttons and come back to; whose the screens that a grown-up reads are.
@@ -2581,7 +2581,7 @@ if (had) {
     after(pg);
     return [ph, pg];
   };
-  const news = (pg) => { const c = cardOf(pg); return c.on && !c.back ? c.line : ''; };
+  const news = (pg) => { const c = cardOf(pg); return c.on && !c.back ? c.line : ''; }, OWN = 'Tu grado es 3.º grado.';
   let [ph, pg] = first((p) => cardOf(p).go());
   check('with all their grade had played, the card sends the child to another', where(pg) === 'Main 1 g2' && ph.rec(1).sent === 'g2' && ph.rec(1).home === 'g3', where(pg) + ' ' + ph.rec(1).sent);
   check('…with nothing new in their own, nothing is said', news(pg) === '', news(pg));
@@ -2593,9 +2593,9 @@ if (had) {
   cardOf(pg).home();
   check('…and its button goes there, where they are at home again', where(pg) === 'Main 1 g3' && !('sent' in ph.rec(1)), where(pg) + ' ' + ph.rec(1).sent);
   pg.act.grade('g1');
-  check('one who goes to a lower grade by themselves is told of nothing', news(pg) === '' && ph.rec(1).sent === false, news(pg));
+  check('one who goes to a lower grade by themselves is told only which is theirs', news(pg) === OWN && ph.rec(1).sent === false, news(pg));
   pg = pg.again();
-  check('…the next time either', where(pg) === 'Main 1 g1' && news(pg) === '', news(pg));
+  check('…the next time either', where(pg) === 'Main 1 g1' && news(pg) === OWN, news(pg));
   /* a record from before that was kept: by what was played */
   const strip = (h) => { const r = h.rec(1); delete r.sent; h.kept[KEY] = JSON.stringify(r); };
   [ph, pg] = first((p) => cardOf(p).go());
@@ -2604,11 +2604,11 @@ if (had) {
   check('a record from before that was kept: sent there, since all their grade had was played', news(pg) === '¡Hay noches nuevas en 3.º grado!', news(pg));
   const ph2 = phoneOf(), two = open(ph2);
   start(two, 'g3', 'L1'); two.night(); two.act.grade('g1'); two.close(); strip(ph2);
-  check('…or by themselves, since there was more of it to play', news(open(ph2)) === '' && ph2.rec(1).grade === 'g1', news(open(ph2)));
+  check('…or by themselves, since there was more of it to play', news(open(ph2)) === OWN && ph2.rec(1).grade === 'g1', news(open(ph2)));
   /* (a night of a later unit played, and none of the first: from a unit a grown-up opened) */
   const ph3 = phoneOf(), later = open(ph3);
   start(later, 'g3', 'L1'); later.act.go('Grownups'); later.act.openUnit(2); later.night(); later.act.view(null); later.act.grade('g1'); later.close(); strip(ph3);
-  check('…also when what they played of it was of a later unit', nights(ph3, 1) === 'g3 1' && news(open(ph3)) === '', nights(ph3, 1) + ' ' + news(open(ph3)));
+  check('…also when what they played of it was of a later unit', nights(ph3, 1) === 'g3 1' && news(open(ph3)) === OWN, nights(ph3, 1) + ' ' + news(open(ph3)));
   /* …and what a copy makes of such a record is not written over what another one keeps since: they went there again by
      themselves */
   [ph, pg] = first((p) => cardOf(p).go());
@@ -2618,7 +2618,7 @@ if (had) {
   b.act.grade('g3'); b.act.grade('g2');
   check('(by themselves, in another copy)', ph.rec(1).sent === false && pg.st().sent === 'g2', ph.rec(1).sent + ' ' + pg.st().sent);
   pg.night();
-  check('…and what this copy took a record from before for is not written over what another has kept', ph.rec(1).sent === false && news(open(ph)) === '', ph.rec(1).sent + ' ' + news(open(ph)));
+  check('…and what this copy took a record from before for is not written over what another has kept', ph.rec(1).sent === false && news(open(ph)) === OWN, ph.rec(1).sent + ' ' + news(open(ph)));
 }
 
 /* ---------- the boards ---------- */

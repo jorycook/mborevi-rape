@@ -13,5 +13,5 @@ module.exports = async (p, ms) => {
   const was = await at();
   await up.click(); await p.waitForTimeout(ms || 650);
   if (was && await up.count() && (await at()) === was) { await up.click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(ms || 650); }
-  if (await p.locator('a:has-text("Seguir"), a:has-text("Al juego que sigue")').count()) await p.waitForTimeout(Math.max(0, 1300 - (ms || 650)));
+  if (await p.locator('a:has-text("¡Vamos!")').count()) await p.waitForTimeout(Math.max(0, 1300 - (ms || 650)));
 };

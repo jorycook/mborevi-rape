@@ -864,7 +864,9 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     let c = mount(Board.Meet, stateFor(id, 'meet', 'L2'));
     check('meet ' + kind + ': the \'tpsound\' listener is added', (listeners.tpsound || []).includes(c.onSound));
     let x = v(c);
-    check('meet ' + kind + ': one more dot for the text', x.dots.length === n + 1 && x.dotsAria === 'Palabra 1 de ' + n, x.dotsAria);
+    /* (a night whose cards are not all single words counts cards) */
+    const cards = C.session(id).data.words.some((w) => / /.test(w.gn)), counts = cards ? 'tarjetas' : 'palabras';
+    check('meet ' + kind + ': one more dot for the text', x.dots.length === n + 1 && x.dotsAria === (cards ? 'Tarjeta 1 de ' : 'Palabra 1 de ') + n, x.dotsAria);
     x = toText(c);
     check('meet ' + kind + ': the text card after the words', x.textCard && !x.wordCard && x.playing && x.dotsAria === 'Tarjeta ' + (n + 1) + ' de ' + (n + 1) + ': ' + ui.the, [x.textCard, x.dotsAria]);
     check('meet ' + kind + ': the kicker', x.text.kickGn === ui.gn.toUpperCase() && x.text.kick === ' · ' + ui.es.toUpperCase());
@@ -884,7 +886,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     x = v(c);
     check('meet ' + kind + ': once every line has had its turn «Upéi» bounces', x.nudge !== 'none' && now - t0 >= 450 + lines.reduce((ms, l) => ms + Math.max(1200, 70 * C.chars(C.norm(l.gn)).length), 0), now - t0);
     x.next(); x = v(c);
-    check('meet ' + kind + ': the end card', x.finished && x.textEnd === ' y ' + ui.the && x.announce.endsWith('palabras de esta noche y ' + ui.the + '.'), x.announce);
+    check('meet ' + kind + ': the end card', x.finished && x.textEnd === ' y ' + ui.the && x.announce.endsWith(' ' + counts + ' de esta noche y ' + ui.the + '.'), x.announce);
     unmount(c);
     check('meet ' + kind + ': the \'tpsound\' listener is removed', !(listeners.tpsound || []).includes(c.onSound));
 
@@ -1013,14 +1015,14 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
       Object.keys(o).sort().forEach((k) => { out[k] = shape(o[k], n[k]); });
       return out;
     };
-    /* what those boards did not have yet: a picture over each line the child says, the one its lesson gives the line
-       (say's pic; beside an older engine, which looks for no other picture where this one is not there, the one it had
-       before: window.__tpHad). Where the old card had none, the new one must show exactly that picture, at the same
-       size as the speakers'; it is then put back as it was and everything else is compared */
+    /* what those boards did not have yet: a picture over each line the child or Mborevi'i says, the one its lesson gives
+       the line (say's pic; beside an older engine, which looks for no other picture where this one is not there, the
+       one it had before: window.__tpHad). Where the old card had none, the new one must show exactly that picture, at
+       the same size as the speakers'; it is then put back as it was and everything else is compared */
     const picsOf = (eng) => {
       const of = {};
       eng.ORDER().forEach((g) => eng.sessions(g).forEach((s) => ((s.data || {}).say || []).forEach((p) => {
-        if (p.who || !p.pic) return;
+        if ((p.who && p.who !== 'mborevi') || !p.pic) return;
         const gn = C.norm(p.gn);
         check('«' + p.gn + '» has one picture wherever it is said', !of[gn] || of[gn] === p.pic, of[gn] + ', ' + p.pic);
         of[gn] = p.pic;
@@ -1037,17 +1039,21 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
       const was = [[], [LABEL]].filter((boxes) => JSON.stringify(a.field) === sky(eng, boxes))[0];
       return was && JSON.stringify(b.field) === sky(eng, [HINT].concat(was)) ? Object.assign({}, b, { field: a.field }) : b;
     };
-    /* and four things that came later: a status line that tells each line and each card (it was empty until the end
-       card), a microphone whose bounce has two names (so that it bounces again), an end card that says the child spoke
-       only once the microphone was used, and one that names what it counts, a recipe's steps too («las 4 palabras»,
-       where the markup had «palabras» after the count) */
+    /* and what came later: a status line that tells each line and each card (it was empty until the end card), a
+       microphone whose bounce has two names (so that it bounces again), an end card that says the child spoke only once
+       the microphone was used, one that names what it counts (words, a recipe's steps, phrases, or cards of both kinds;
+       the markup had «palabras» after the count), and so do the dots; Mborevi'i with both arms up at the end; and a
+       word's picture as large as the page leaves room for (it was 120) */
     const later = (a, b) => {
       if (!a || !b || typeof a === 'string' || typeof b === 'string') return b;
       const out = Object.assign({}, b);
       if (!b.finished && a.announce === '') out.announce = '';
       if (b.mic) out.mic = Object.assign({}, b.mic, { anim: String(b.mic.anim).replace(/^tp-nudge-[ab] /, 'tp-nudge ') });
-      const words = 'las ' + a.count + ' palabras', steps = 'los ' + a.count + ' pasos';
-      if (a.count && (b.known === words || b.known === steps)) { out.count = a.count; out.announce = String(out.announce).replace(steps, words); }
+      const words = 'las ' + a.count + ' palabras', other = ['los ' + a.count + ' pasos', 'las ' + a.count + ' frases', 'las ' + a.count + ' tarjetas'];
+      if (a.count && (b.known === words || other.includes(b.known))) { out.count = a.count; out.announce = String(out.announce).replace(b.known, words); }
+      if (other.includes(b.known)) out.dotsAria = String(b.dotsAria).replace(/^Tarjeta /, 'Palabra ');
+      if (b.finished && a.pose === 'happy' && b.pose === 'cheer') out.pose = 'happy';
+      if (a.item && b.item) out.item = Object.assign({}, b.item, { picSize: a.item.picSize === '120' && /^clamp\(130px, .*, 180px\)$/.test(b.item.picSize) ? '120' : String(b.item.picSize).replace(/^(96|120)px$/, '$1') });
       return out;
     };
     const bare = (a, b0, eng) => {
@@ -1055,7 +1061,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
       if (!a || !b || typeof a === 'string' || typeof b === 'string' || !a.item || !b.item || a.item.hasPic || !b.item.hasPic) return b;
       if (!pics.has(eng)) pics.set(eng, picsOf(eng));
       const pic = pics.get(eng)[b.item.gn];
-      if (!pic || JSON.stringify(b.item.pic) !== JSON.stringify(eng.pic(pic)) || b.item.picSize !== '96' || !b.item.mine) return b;
+      if (!pic || JSON.stringify(b.item.pic) !== JSON.stringify(eng.pic(pic)) || b.item.picSize !== '96' || !(b.item.mine || b.item.byMborevi)) return b;
       return Object.assign({}, b, { item: Object.assign({}, b.item, { hasPic: a.item.hasPic, pic: a.item.pic, picSize: a.item.picSize }) });
     };
     /* one board played tap by tap; at each step its values (the say game: the microphone twice, «Ehendu», «Upéi»;

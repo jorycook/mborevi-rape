@@ -104,7 +104,7 @@ async function playBigStar(p) {
 async function playMeet(p) {
   await clickName(p, 'link', /^Jaha!/);
   await recall(p);
-  for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await upei(p);
+  for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /¡Vamos!/ }).count()); i++) await upei(p);
 }
 /* the grown-ups' icon on the path opens their screen only after a press-and-hold: its ring fills, and letting go once
    it is full opens it (ms: how long it is held; handle: the «Voz apagada» chip, the gate's other handle, instead) */
@@ -132,7 +132,7 @@ const larger = (p, by) => p.evaluate((by) => {
 }, by);
 /* what a page measures with, in the drawing's px: the lines a thing's words are written in (as high as its font asks,
    blank and all), its own box, and the last (innermost) box whose words start so */
-const RULER = `const fr = document.getElementById('frame'), o = document.getElementById('box').getBoundingClientRect(), s = o.width / 390, px = (r) => ({ l: (r.left - o.left) / s, t: (r.top - o.top) / s, r: (r.right - o.left) / s, b: (r.bottom - o.top) / s });
+const RULER = `const fr = document.getElementById('frame'), o = fr.getBoundingClientRect(), s = o.width / 390, px = (r) => ({ l: (r.left - o.left) / s, t: (r.top - o.top) / s, r: (r.right - o.left) / s, b: (r.bottom - o.top) / s });
   const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter((r) => r.width > 1).map(px); }, box = (e) => px(e.getBoundingClientRect()), leaf = (re) => [...fr.querySelectorAll('div')].filter((d) => re.test(d.textContent.trim())).pop();
   const inside = (a, b, x, y) => a.l >= b.l + x && a.r <= b.r - x && a.t >= b.t + y && a.b <= b.b - y;`;
 const CHIP = '#frame a[aria-label^="Voz apagada"]';
@@ -395,8 +395,8 @@ const copiesOf = (p) => p.evaluate(async () => {
     await toPath(p);
     await clickName(p, 'link', /¡Vamos!/);           // the path's card: tonight's games
     await clickName(p, 'link', /^Jaha!/);            // the first game
-    for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await upei(p);
-    await clickName(p, 'link', /Al juego que sigue/);
+    for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /¡Vamos!/ }).count()); i++) await upei(p);
+    await clickName(p, 'link', /¡Vamos!/);
     const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mborevi-rape') || 'null'));
     check('progress is written on the device, under the lesson\'s name', kept && kept.v === 2 && kept.grade === 'g1' && kept.track && keptGames(kept).length === 1 && kept.done.g1 && kept.done.g1['Maitei / Maitei'], JSON.stringify(kept).slice(0, 140));
     await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
@@ -726,7 +726,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     const ctx = await b.newContext(phone);
     const a = await ctx.newPage(); await toPath(a);
     const c = await ctx.newPage(); await c.goto(SITE, { waitUntil: 'networkidle' }); await c.waitForTimeout(600);
-    await clickName(c, 'link', /¡Vamos!/); await playMeet(c); await clickName(c, 'link', /Al juego que sigue/);
+    await clickName(c, 'link', /¡Vamos!/); await playMeet(c); await clickName(c, 'link', /¡Vamos!/);
     await a.waitForTimeout(500);
     const seen = await a.evaluate(APPSTATE);
     check('the other copy learns of the game at once', seen && Object.values(seen.done || {}).some((d) => d.meet), JSON.stringify(seen && seen.done));
@@ -743,7 +743,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     await toPath(p);
     await clickName(p, 'link', /¡Vamos!/); await playMeet(p);
     await p.evaluate(() => { window.__boom = true; });
-    await clickName(p, 'link', /Al juego que sigue/);
+    await clickName(p, 'link', /¡Vamos!/);
     const k = await kept(p);
     check('the screen after a star breaks: the star is kept', /Algo no salió bien/.test(await screenText(p)) && keptGames(k).some((d) => d.meet), JSON.stringify(k && k.done));
     await ctx.close();
@@ -1054,7 +1054,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     const ctx = await b.newContext(phone);
     const idle = await ctx.newPage(); await idle.goto(SITE, { waitUntil: 'networkidle' }); await idle.waitForTimeout(600);
     const a = await ctx.newPage(); await toPath(a);
-    await clickName(a, 'link', /¡Vamos!/); await playMeet(a); await clickName(a, 'link', /Al juego que sigue/);
+    await clickName(a, 'link', /¡Vamos!/); await playMeet(a); await clickName(a, 'link', /¡Vamos!/);
     await idle.waitForTimeout(600);
     const seen = await idle.evaluate(APPSTATE);
     let k = await kept(a);
@@ -1073,7 +1073,7 @@ const copiesOf = (p) => p.evaluate(async () => {
   if (want(25)) {
     const ctx = await b.newContext(routed);
     const other = await ctx.newPage(); await toPath(other);
-    await clickName(other, 'link', /¡Vamos!/); await playMeet(other); await clickName(other, 'link', /Al juego que sigue/);
+    await clickName(other, 'link', /¡Vamos!/); await playMeet(other); await clickName(other, 'link', /¡Vamos!/);
     /* the pages from here on are served the same files (the path made to break while 'zz-break-main' is set), so that
        they are the same version of the app; only the last one is served a new version */
     const broken = breaking("localStorage.getItem('zz-break-main') && this.props.app && this.props.app.gradeSet");
@@ -1150,12 +1150,12 @@ const copiesOf = (p) => p.evaluate(async () => {
   if (want(27)) {
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await toPath(p); await clickName(p, 'link', /¡Vamos!/); await playMeet(p);
-    const r = await p.getByRole('link', { name: /Al juego que sigue/ }).first().boundingBox();
+    const r = await p.getByRole('link', { name: /¡Vamos!/ }).first().boundingBox();
     const x = r.x + r.width / 2, y = r.y + r.height / 2;
     await p.touchscreen.tap(x, y); await p.waitForTimeout(120); await p.touchscreen.tap(x, y); await p.waitForTimeout(900);
     const st = await p.evaluate(APPSTATE);
     const under = await p.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); const a = el && el.closest('a'); return a ? a.innerText.replace(/\s+/g, ' ') : null; }, [x, y]);
-    check('a double tap on «Al juego que sigue» stops on tonight\'s games (whose own button is under the same spot)', st && st.screen === 'Tonight' && !!under, (st && st.screen) + ' | under the tap: ' + under);
+    check('a double tap on «¡Vamos!» stops on tonight\'s games (whose own button is under the same spot)', st && st.screen === 'Tonight' && !!under, (st && st.screen) + ' | under the tap: ' + under);
     await ctx.close();
   }
 
@@ -1209,7 +1209,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
       await clickName(p, 'link', /¡Vamos!/); await playMeet(p);
       await p.evaluate(() => { window.__boom = true; window.__n = 0; });
-      await clickName(p, 'link', /Al juego que sigue/); await p.waitForTimeout(800);
+      await clickName(p, 'link', /¡Vamos!/); await p.waitForTimeout(800);
       const t2 = p.url().startsWith(SITE) ? await screenText(p) : 'left for ' + p.url();
       check('the night\'s last game ends as the path\'s walk breaks: «Algo no salió bien» on the site', /Algo no salió bien/.test(t2), t2.slice(0, 60));
     } finally { if (ctx) await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); }
@@ -1271,12 +1271,12 @@ const copiesOf = (p) => p.evaluate(async () => {
     };
     /* every answer of each round, by its label, until the end card's «Jaha!» shows */
     const playToEnd = async (p, answers) => {
-      for (let i = 0; i < 60 && !(await p.getByRole('link', { name: /Seguir/ }).count()); i++) {
+      for (let i = 0; i < 60 && !(await p.getByRole('link', { name: /¡Vamos!/ }).count()); i++) {
         const n = await p.locator(answers).count();
         for (let k = 0; k < n; k++) await p.locator(answers).nth(k).dispatchEvent('click').catch(() => {});
         await p.waitForTimeout(750);
       }
-      return (await p.getByRole('link', { name: /Seguir/ }).count()) > 0;
+      return (await p.getByRole('link', { name: /¡Vamos!/ }).count()) > 0;
     };
     const ctx = await b.newContext(phone); const p = await ctx.newPage();
     await p.addInitScript(() => {
@@ -2265,7 +2265,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     const u3 = t.indexOf('UNIDAD 3'), u2 = t.indexOf('UNIDAD 2'), u1 = t.indexOf('UNIDAD 1');
     check('«Palabras para practicar» lists the words of the nights played, latest unit first', st.screen === 'Words' && u3 >= 0 && u3 < u2 && u2 < u1 && /Maitei/.test(t), st.screen + ' units at ' + [u3, u2, u1].join(', '));
     const talk = t.slice(t.lastIndexOf('ENTRE LOS DOS')).replace(/\s+/g, ' ');
-    check('…and the nights\' dialogues, each line with whose it is', talk.indexOf("ENTRE LOS DOS Vos, de Mborevi'i Maitei! Mba'éichapa? ¡Hola! ¿Cómo estás? Tu hija o hijo Iporã, ha nde? Bien, ¿y vos?") === 0, talk.slice(0, 130));
+    check('…and the nights\' dialogues, each line with whose it is', talk.indexOf("ENTRE LOS DOS Vos, de Mborevi'i Maitei! Mba'éichapa? ¡Hola! ¿Cómo estás? La niña o el niño Iporã, ha nde? Bien, ¿y vos?") === 0, talk.slice(0, 130));
     const held = await p.evaluate(`(() => { const C = window.tpCourse; const st = ${APPSTATE}; return C.sessions('g1').filter((s) => s.kind === 'night' && st.done[s.id]).flatMap((s) => s.data.words || []).filter((w) => !C.voiced(w)).map((w) => C.norm(w.gn)); })()`);
     const heldTags = await p.getByText('sin voz todavía').count();
     const heldButtons = held.length ? await p.locator(`#frame button[aria-label="Escuchar: ${held[0]}"]`).count() : 0;
@@ -2313,7 +2313,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       const moon = fr.querySelector('svg path[stroke="#3B2418"][fill="#FFE7A3"]').getBoundingClientRect(), him = fr.querySelector('svg[aria-label^="Mborevi"]').getBoundingClientRect(), key = [...fr.querySelectorAll('a')].find((a) => /Epáy|Jaha/.test(a.getAttribute('aria-label') || '')).getBoundingClientRect();
       const steps = fr.querySelector('[role="note"]'), under = steps ? [steps] : [leaf(/^La primera vez baja/), leaf(/^Sigue los grados/)], line = under[0];
       if (!under.every(Boolean)) return null;
-      const w = words(line), side = line.getBoundingClientRect(), rows = [[moon.top, Math.max(moon.bottom, him.bottom)], fr.querySelector('h1').getBoundingClientRect(), words(leaf(/^El camino del tapir/)), [key.top, key.bottom + 5 * s], ...under.map((e) => e.getBoundingClientRect())].map((r) => (Array.isArray(r) ? r : [r.top, r.bottom]));
+      const w = words(line), side = line.getBoundingClientRect(), rows = [[moon.top, Math.max(moon.bottom, him.bottom)], fr.querySelector('h1').getBoundingClientRect(), words(leaf(/^(El camino del tapir|¿No lo escuchaste)/)), [key.top, key.bottom + 5 * s], ...under.map((e) => e.getBoundingClientRect())].map((r) => (Array.isArray(r) ? r : [r.top, r.bottom]));
       const free = rows.every((r, i) => !i || r[0] >= rows[i - 1][1] - 0.5) && w.left >= side.left && w.right <= side.right && side.left >= all.left && side.right <= all.right && rows[rows.length - 1][1] <= innerHeight - 4;
       return { free, px: +(parseFloat(getComputedStyle(line).fontSize) * s).toFixed(1), rows: rows.map((r) => r.map((x) => Math.round(x))) };
     });
@@ -2498,21 +2498,24 @@ const copiesOf = (p) => p.evaluate(async () => {
   }
 
   // 49. the app in the windows of small phones and of a long one (the app on its home screen): the whole screen at once
-  //     with nothing to scroll (a 360×800 phone's browser gives its window as 390×867 until the page is fitted); the
-  //     grown-ups' lists as wide as the window lets them be, up to their own size, and as tall as it, their last line
-  //     in reach; the path in its own size on return
+  //     with nothing to scroll (a 360×800 phone's browser gives its window as 390×867 until the page is fitted), the
+  //     empty room it keeps for a phone's own bars (36 px above, 20 below) given up first where the window is short;
+  //     the grown-ups' lists as wide as the window lets them be, up to their own size, and as tall as it, their last
+  //     line in reach; the path in its own size on return
   if (want(49)) for (const [w, h] of [[360, 800], [360, 740], [360, 560], [320, 568], [393, 600]]) {
     const ctx = await b.newContext({ ...phone, viewport: { width: w, height: h }, screen: { width: w, height: Math.max(h, w * 2) } }); const p = await ctx.newPage();
     await seeded(p, `return C.sample('g1', 'L2', 9);`);
     const size = () => p.evaluate(() => {
-      const r = document.getElementById('frame').getBoundingClientRect(), se = document.scrollingElement;
-      return { w: r.width, h: r.height, scrolls: se.scrollHeight - window.innerHeight, wide: se.scrollWidth - window.innerWidth, win: [window.innerWidth, window.innerHeight] };
+      const r = document.getElementById('frame').getBoundingClientRect(), q = document.getElementById('box').getBoundingClientRect(), se = document.scrollingElement;
+      return { w: r.width, h: q.height, above: q.top - r.top, below: r.bottom - q.bottom, scrolls: se.scrollHeight - window.innerHeight, wide: se.scrollWidth - window.innerWidth, win: [window.innerWidth, window.innerHeight] };
     });
     const path0 = await size();
-    const own = Math.max(0.6, Math.min(w / 390, h / 844, 1.5));
+    const own = Math.max(0.6, Math.min(w / 390, h / 788, 1.5));
     const near = (x, y) => Math.abs(x - y) < 1;
+    /* how much of the empty room is given up at a scale: as much as the window lacks */
+    const cut = (s) => Math.min(56, Math.max(0, 844 - h / s));
     /* where the drawing at its least size fits (three fifths of it), the window shows all of it */
-    check(`${w}x${h}: the path fits the window whole`, near(path0.w, 390 * own) && near(path0.h, 844 * own) && path0.scrolls <= 0 && path0.wide <= 0 && path0.win.join() === [w, h].join(), JSON.stringify(path0));
+    check(`${w}x${h}: the path fits the window whole`, near(path0.w, 390 * own) && near(path0.h, (844 - cut(own)) * own) && near(path0.above, cut(own) * own * 36 / 56) && near(path0.below, cut(own) * own * 20 / 56) && path0.scrolls <= 0 && path0.wide <= 0 && path0.win.join() === [w, h].join(), JSON.stringify(path0));
     await holdGrownups(p);
     const lists = [], last = [];
     for (const [name, open] of [['Grownups', null], ['Words', /Palabras para practicar/]]) {
@@ -2531,7 +2534,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     }
     const wide = Math.min(w / 390, Math.max(own, 1), h / 420);
     check(`${w}x${h}: the grown-ups' lists fill the window's width (${Math.round(wide * 100)} % of their own size, the path ${Math.round(own * 100)} %), as tall as it, and scroll to their last line`,
-      lists.every((x) => x.screen === x.want && near(x.w, 390 * Math.max(own, wide)) && near(x.h, Math.min(844 * Math.max(own, wide), h)) && x.scrolls <= 0 && x.wide <= 0) && last.every((x) => x && x.bottom <= h + 0.5 && x.right <= w + 0.5),
+      lists.every((x) => x.screen === x.want && near(x.w, 390 * Math.max(own, wide)) && near(x.h, Math.min((844 - cut(Math.max(own, wide))) * Math.max(own, wide), h)) && x.scrolls <= 0 && x.wide <= 0) && last.every((x) => x && x.bottom <= h + 0.5 && x.right <= w + 0.5),
       JSON.stringify(lists.map((x) => [x.screen, Math.round(x.w), Math.round(x.h), x.scrolls])) + ' ' + JSON.stringify(last));
     await p.goBack(); await p.waitForTimeout(700); await p.goBack(); await p.waitForTimeout(800);
     const back = await size(), st = await appState(p);
@@ -2602,13 +2605,13 @@ const copiesOf = (p) => p.evaluate(async () => {
     const plain = await open(desk, [1366, 657], [1366, 768], 1);
     const zoomed = [];
     for (const z of [1.1, 1.25, 1.5, 2]) zoomed.push([z, await open(desk, [Math.round(1366 / z), Math.round(657 / z)], [1366, 768], z)]);
-    check('the zoom in force as the page opens enlarges the app', near(plain, 657 / 844) && zoomed.every(([, s]) => near(s, plain)), plain.toFixed(3) + '; ' + zoomed.map(([z, s]) => z + ' → ' + s.toFixed(3)).join(', '));
+    check('the zoom in force as the page opens enlarges the app', near(plain, 657 / 788) && zoomed.every(([, s]) => near(s, plain)), plain.toFixed(3) + '; ' + zoomed.map(([z, s]) => z + ' → ' + s.toFixed(3)).join(', '));
     const panel = await open(desk, [911, 657], [1366, 768], 1);
     const tabs = await open(desk, [1240, 700], [1366, 768], 1);
     const sharp = await open(desk, [1093, 648], [1366, 768], 1.25);
     const touch = await open({ ...phone, viewport: { width: 360, height: 560 } }, [360, 560], [540, 940], 1.5);
     check('…a panel or tabs beside the page (also on a screen of finer pixels), or a phone, are not taken for a zoom',
-      near(panel, 657 / 844) && near(tabs, 700 / 844) && near(sharp, 648 / 844) && near(touch, 560 / 844), [panel, tabs, sharp, touch].map((x) => x.toFixed(3)).join(', '));
+      near(panel, 657 / 788) && near(tabs, 700 / 788) && near(sharp, 648 / 788) && near(touch, 560 / 788), [panel, tabs, sharp, touch].map((x) => x.toFixed(3)).join(', '));
   }
 
   // 53. the note beside the app on a phone held sideways can be tapped by whoever cannot turn it (a phone in a holder):
@@ -2625,7 +2628,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     await go.tap(); await p.waitForTimeout(800);
     const st = await appState(p), d = await look();
     check('a phone held sideways that cannot be turned: a tap on the note draws the app in its own size, and the page scrolls',
-      a.s < 0.4 && a.note && /o tocá acá/.test(a.name) && c.s === 1 && !c.note && c.scrolls > 500 && st.screen === 'Tonight' && d.s === 1, JSON.stringify([a, c, st.screen, d]));
+      a.s < 0.4 && a.note && /o tocá acá/.test(a.name) && c.s === 1 && !c.note && c.scrolls > 400 && st.screen === 'Tonight' && d.s === 1, JSON.stringify([a, c, st.screen, d]));
     /* pressed with a keyboard: it goes, and the focus with it would be lost */
     const p2 = await ctx.newPage();
     await seeded(p2, `return C.sample('g1', 'L2', 5);`);
@@ -3072,7 +3075,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       await tap(p, 'link', /A caminar/);
       const t1 = await frameText(p), c1 = await chip(p);
       await clickName(p, 'link', /¡Vamos!/); await playMeet(p);
-      await clickName(p, 'link', /Al juego que sigue/); await back(p);
+      await clickName(p, 'link', /¡Vamos!/); await back(p);
       const mine = await kept(p, KEY + '-2');
       check('the new child picks a grade, is not asked the language of home again, and plays a path of their own; the first child\'s record is as it was',
         ready === 'Ready' && /^Preescolar/.test(t1) && /^Juega el pájaro\. Tocá para cambiar/.test(c1) && keptGames(mine).length === 1 && mine.track === 'L2' && (await text(KEY)) === first && (await keys()) === ',-2,-players',
@@ -3196,8 +3199,8 @@ const copiesOf = (p) => p.evaluate(async () => {
       /1 de/.test(c1.at) && c1.waits && c1.playing && c2.at === c1.at && c2.waits && c3.at === c1.at && !c3.waits && !c3.playing && /2 de/.test(c4.at), JSON.stringify([c1, c2, c3, c4]));
     check('…and the next card is said to a screen reader', c4.said !== c1.said && /2 de/.test(c4.said) && /\. /.test(c4.said), JSON.stringify([c1.said, c4.said]));
     /* the night's second game, a question by ear, and nobody touches anything */
-    for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /Al juego que sigue/ }).count()); i++) await upei(p);
-    await clickName(p, 'link', /Al juego que sigue/);
+    for (let i = 0; i < 12 && !(await p.getByRole('link', { name: /¡Vamos!/ }).count()); i++) await upei(p);
+    await clickName(p, 'link', /¡Vamos!/);
     await p.evaluate(() => { window.__heard = []; });
     await p.getByRole('link', { name: /^Jaha!/ }).first().click();
     await p.waitForFunction(() => window.__heard.length > 0, null, { timeout: 8000 });
@@ -3629,7 +3632,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       const bad = [], him = box(fr.querySelector('svg[aria-label^="Mborevi"]')), a = [...fr.querySelectorAll('a')].find((x) => /Epáy|Jaha/.test(x.getAttribute('aria-label') || '')), key = box(a), hello = fr.querySelector('[role="status"]');
       /* a line that gives its room up is alone in a box that hides what goes past it */
       const line = (name, re) => { const e = leaf(re), r = box(e), c = getComputedStyle(e.parentElement).overflowX === 'hidden' ? box(e.parentElement) : { l: 0, t: 0, r: 390, b: 844 }, whole = inside(r, c, -0.5, -0.5); if (!whole && r.l < c.r - 0.5 && r.t < c.b - 0.5) bad.push(name + ' cut'); return whole ? [name, r] : null; };
-      const rows = [['him', him], ['title', box(fr.querySelector('h1'))], line('way', /^El camino del tapir/), ['key', { t: key.t, b: key.b + 5 }], line('megas', /^La primera vez baja/), line('grades', /^Sigue los grados/)].filter(Boolean);
+      const rows = [['him', him], ['title', box(fr.querySelector('h1'))], line('way', /^(El camino del tapir|¿No lo escuchaste)/), ['key', { t: key.t, b: key.b + 5 }], line('megas', /^La primera vez baja/), line('grades', /^Sigue los grados/)].filter(Boolean);
       rows.slice(1).forEach(([name, r], i) => { if (r.t < rows[i][1].b - 0.5) bad.push(name + ' over ' + rows[i][0]); });
       if (rows[rows.length - 1][1].b > 844) bad.push('past the end');
       if (lines(a).some((r) => !inside(r, key, 8, -5))) bad.push('words out of the key');

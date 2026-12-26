@@ -33,16 +33,16 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes tp-nudge-x{0%,100%{transform:none}50%{transform:translateX(6px)}}
-@keyframes tp-land-star{0%{transform:translateY(-90px) scale(1.8) rotate(-20deg);opacity:0}55%{transform:translateY(4px) scale(.92);opacity:1}75%{transform:translateY(-2px) scale(1.06)}100%{transform:none}}
+@keyframes tp-land-star{0%{transform:translateY(-90px) scale(1.8) rotate(-20deg);opacity:0}15%{opacity:1}55%{transform:translateY(4px) scale(.92);opacity:1}75%{transform:translateY(-2px) scale(1.06)}100%{transform:none}}
 @keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -107,7 +107,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ g.star }}" fill="{{ g.starFill }}" stroke="{{ g.starStroke }}" stroke-width="2.4" stroke-linejoin="round"/>
 <path d="{{ g.face }}" fill="none" stroke="#3B2418" stroke-width="2.2" stroke-linecap="round"/>
 </svg>
-<sc-if value="{{ g.landing }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: -8px; top: -8px; width: 60px; height: 60px; box-sizing: border-box; border-radius: 30px; border: 4px solid #FFD34E; opacity: 0; animation: tp-ring 700ms ease-out 460ms"></div></sc-if>
+<sc-if value="{{ g.landing }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: -8px; top: -8px; width: 60px; height: 60px; box-sizing: border-box; border-radius: 30px; border: 4px solid #FFD34E; opacity: 0; animation: tp-ring 700ms ease-out 760ms"></div></sc-if>
 </div>
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.1">{{ g.gn }}</div>
@@ -149,8 +149,8 @@ this.timers = [];
 componentDidMount() {
 const S = window.tpSound;
 if (!this.props.act || !this.landed(this.view())) return;
-this.timers.push(setTimeout(() => { if (S && S.beep) S.beep('star'); this.setState({ joy: true }); }, 500));
-this.timers.push(setTimeout(() => this.setState({ joy: false }), 1400));
+this.timers.push(setTimeout(() => { if (S && S.beep) S.beep('star'); this.setState({ joy: true }); }, 800));
+this.timers.push(setTimeout(() => this.setState({ joy: false }), 1700));
 }
 componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
 /* the game whose star was just earned: decided once for each star (a star earned over 3 s ago, or this screen drawn
@@ -195,7 +195,7 @@ const keys = C.gamesFor(s, app.track || 'L2', (app.done || {})[s.id]).filter((k)
 const had = (app.done || {})[s.id] || {};
 const nextKey = keys.filter((k) => !had[k])[0] || null;
 const games = keys.map((k, i) => {
-const G = C.GAMES[k];
+const G = C.nameOf ? C.nameOf(k, s) : C.GAMES[k];
 const done = !!had[k];
 const on = k === nextKey;
 /* the ability: a game played counts as it was played (by ear or reading: the night's record), one to play as the
@@ -219,9 +219,9 @@ href: G.screen + '.dc.html',
 aria: G.gn + ', ' + G.es + (done ? ': hecho, jugar otra vez' : on ? ': el que sigue' : ''),
 /* the rows come in one after another; back from a game, the next one nudges (no fill after the entrance, so a row
    still sinks under the finger) */
-anim: 'tp-in 320ms cubic-bezier(.2,.8,.2,1) ' + i * 60 + 'ms backwards' + (landing && on ? ', tp-nudge-x 480ms ease-in-out 800ms 2' : ''),
+anim: 'tp-in 320ms cubic-bezier(.2,.8,.2,1) ' + i * 60 + 'ms backwards' + (landing && on ? ', tp-nudge-x 480ms ease-in-out 1200ms 2' : ''),
 landing: landing === k,
-land: landing === k ? 'tp-land-star 620ms cubic-bezier(.2,.8,.2,1) 120ms both' : 'none',
+land: landing === k ? 'tp-land-star 620ms cubic-bezier(.4,.1,.4,1) 420ms both' : 'none',
 open: (e) => { if (act) { e.preventDefault(); act.open(s.id, k); } }
 };
 });
@@ -240,7 +240,7 @@ bg: playing ? '#CFE6FF' : '#FFF7EC',
 listen: () => { this.setState({ on: i }); C.listen(this, 'w:' + C.fold(x.gn)); }
 });
 });
-const nextG = nextKey ? C.GAMES[nextKey] : null;
+const nextG = nextKey ? (C.nameOf ? C.nameOf(nextKey, s) : C.GAMES[nextKey]) : null;
 /* the button says what its tap opens: the words from before, on a night that starts with them */
 const warm = nextKey === 'meet' && C.recalls && C.recalls(app, s);
 return {

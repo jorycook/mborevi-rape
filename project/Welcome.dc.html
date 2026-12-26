@@ -30,7 +30,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 @keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
@@ -73,7 +73,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <h1 lang="gn" style="margin: 0 -14px; flex-shrink: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">Mborevi Rape</h1>
 <div style="flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; flex-flow: column wrap">
 <div style="width: 100%"></div>
-<div style="width: 100%; box-sizing: border-box; padding-top: 6px; font-size: 16px; color: #CFC6FF; line-height: 1.35">El camino del tapir es la Vía Láctea. Caminalo noche a noche y aprendé guaraní.</div>
+<div style="width: 100%; box-sizing: border-box; padding-top: 6px; font-size: 16px; color: #CFC6FF; line-height: 1.35">{{ under }}</div>
 </div>
 <div style="flex: 1 1 0; min-height: 0; max-height: {{ stand.air }}"></div>
 <a href="Grade.dc.html" onClick="{{ main }}" aria-label="{{ mainAria }}" style="flex-shrink: 0; margin: 14px 0 {{ stand.off }}; min-height: 64px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; column-gap: 10px; color: #2A1B3D">
@@ -105,7 +105,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* The first screen: Mborevi'i sleeps on the crescent moon (Jasy). «Epáy, Mborevi'i!», or a tap on him, wakes him: he
    jumps down, says his name in Guarani (out loud too, once the shared sound file is in), and the button becomes
-   «Jaha!», which goes on to choose the grade. Under the button, what a grown-up reads before starting: the grades
+   «Jaha!», which goes on to choose the grade. The line under the title then says what to do when nothing was heard: a
+   page cannot tell that a phone's volume is down, and a child who hears no word would guess at the first game of
+   listening. Under the button, what a grown-up reads before starting: the grades
    there are, and on the site, which works with no connection, what the first visit downloads (measured in every grade:
    part 72 of site-checks.js) and what still asks for one. In Safari on an iPhone or iPad (not opened from the
    home-screen icon) a note takes their place, with the steps that put the app on the home screen: Safari erases what a
@@ -159,7 +161,7 @@ ios, offline, others: !ios,
 /* where the column stands: its foot off the bottom of the screen, its lines off the key over them, and how much
    further than 14 px the title's line may stand over the key (where only the grades are under it, the title keeps the
    height it always had) */
-stand: ios || offline ? { low: '24px', off: '23px', air: '0px' } : { low: '40px', off: '15.5px', air: '50.8px' },
+stand: ios || offline ? { low: '30px', off: '23px', air: '0px' } : { low: '40px', off: '15.5px', air: '50.8px' },
 written: now.length > 1 ? 'Por ahora, de ' + now[0] + ' a ' + now[now.length - 1] + '.' : now.length ? 'Por ahora, ' + now[0] + '.' : '',
 awake,
 asleep: !awake,
@@ -168,6 +170,8 @@ tap: awake
 ? { left: '120px', top: '312px', turn: 'rotate(0deg)', pose: this.state.hop ? 'happy' : 'stand', anim: 'none' }
 : { left: '150px', top: '250px', turn: 'rotate(-14deg)', pose: 'sleep', anim: 'tp-breathe 3.2s ease-in-out infinite' },
 main, wake,
+under: awake && !((this.props.app || {}).voice === false) ? "¿No lo escuchaste? Subí el volumen y tocá a Mborevi'i otra vez."
+: 'El camino del tapir es la Vía Láctea. Caminalo noche a noche y aprendé guaraní.',
 mainAria: awake ? 'Jaha, vamos: elegir el grado' : "Epáy, Mborevi'i: despertalo"
 };
 }

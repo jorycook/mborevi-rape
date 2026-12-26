@@ -22,8 +22,9 @@
    nothing named), and its big star on every track (a rhyme heard, the cards named; a line read, or heard by a word's
    turns where it has a clip; no picture twice). Fails on a round that asks a word with no clip, on a round to
    read where a word could be heard, on a game with no round at all, on a big star that does not mix as it should, on
-   an order game that does not deal, say or end as it should, on a request for permission asked without its wish, and
-   on a speaker that looks live with nothing to play (or crossed out with a clip on its way). */
+   an order game that does not deal, say or end as it should, on a letter of the big star whose word is written before it
+   is answered, on a request for permission asked without its wish, and on a speaker that looks live with nothing to
+   play (or crossed out with a clip on its way). */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -45,7 +46,7 @@ const SALTS = 8;
 const ROUNDS = 5;
 const heard = (gn) => !!window.__tpVoiced['w:' + C.fold(gn)];
 const problems = [];
-let rounds = 0, mixed = 0, odd = 0;
+let rounds = 0, mixed = 0, odd = 0, letters = 0;
 const bad = (s, track, game, what) => { if (problems.length < 200) problems.push(s.id + ' ' + track + ' ' + game + ': ' + what); };
 
 /* Pick and the big star, played round by round: every card tapped, so each round ends on its right answer. A child
@@ -65,8 +66,16 @@ function playRounds(Board, app, s, track, game) {
       const others = v.options.map((o) => o.key).filter((k) => k !== v.target.picKey);
       if (others.length && others.every((k) => own.has(k))) { odd++; bad(s, track, game, 'brings back «' + v.target.gn + '» among this unit\'s pictures only: ' + others.join(', ')); }
     }
-    if (v.listenMode) { rounds++; if (!heard(v.target.gn)) bad(s, track, game, 'asks «' + v.target.gn + '» by ear, which has no clip'); }
+    /* a letter of the big star: its word is heard on every track, and nothing of it is written before it is answered */
+    const lt = v.target.kind === 'letter' ? v.target.letter : null;
+    if (v.listenMode || lt) { rounds++; if (!heard(v.target.gn)) bad(s, track, game, 'asks «' + v.target.gn + '» by ear, which has no clip'); }
     else if (some) bad(s, track, game, 'gives «' + v.target.gn + '» to read to a child who does not read yet');
+    if (lt) {
+      letters++;
+      const night = C.unit(s.grade, s.unit).nights[v.target.night - 1];
+      if (!night || !night.letters || !C.gamesFor(C.session(s.grade + 'u0' + s.unit + 'n' + v.target.night), track).includes('letters')) bad(s, track, game, 'asks for a letter of «' + v.target.gn + '», of a night with no letter game here');
+      if (v.bubble.on || v.readMode || v.lineRead || v.gap.b || !v.tileMode || v.earVis === 'hidden') bad(s, track, game, 'a letter of «' + v.target.gn + '»: ' + JSON.stringify([v.bubble.on, v.readMode, v.lineRead, v.gap.b, v.tileMode, v.earVis]));
+    }
     now += 1000;
     v.options.forEach((o) => o.pick());
     flush();
@@ -715,6 +724,42 @@ for (const [track, oral] of [['L2', true], ['L1', false]]) {
 if (!missedLetters) problems.push('no wrong letter with the voice off: the check found nothing to check');
 if (!quietLetters) problems.push('no letter game by ear with the voice off: the check found nothing to check');
 
+/* The big star's letters with the voice off: the word written would be the answer, so nothing writes it by itself. By
+   ear its crossed-out speaker does, once tapped (for a grown-up to say), until the question is answered; a child who
+   reads has the picture, and no speaker */
+let quietStars = 0;
+C.ORDER().forEach((g) => C.sessions(g).forEach((s, at) => ['L1', 'L2', 'BI'].forEach((track) => {
+  if (s.kind !== 'check' || !s.ready) return;
+  for (let k = 0; k < 4; k++) {
+    window.__tpSalt = 'q' + k;
+    const c = new B.Check({ app: C.view(Object.assign(C.sample(g, track, at), { cur: s.id, game: null, voice: false })), act }), oral = C.isOral(s, track);
+    let v = c.renderVals();
+    if (c.componentDidMount) c.componentDidMount();
+    for (let r = 0; r < 12 && !v.finished; r++) {
+      flush(); v = c.renderVals();
+      const q = v.target, say = (what) => bad(s, track, 'check', 'the voice off, a letter of «' + q.gn + '»: ' + what);
+      if (q.kind === 'letter') {
+        quietStars++;
+        const spelled = () => { const now = c.renderVals(); return now.bubble.on || (now.gap.on && !!now.gap.b); };
+        if (spelled()) say('its word is written by itself');
+        if ((v.earVis === 'hidden') !== !oral) say('its speaker is ' + v.earVis + ' for a child who ' + (oral ? 'does not read' : 'reads'));
+        if (oral) {
+          if (v.wave.mute !== 1 || v.wave.arcs !== 0 || !/^Voz apagada/.test(v.listenAria)) say('its speaker is not crossed out: ' + v.listenAria);
+          v.listen(); flush();
+          if (!c.renderVals().bubble.on || C.fold(c.renderVals().bubble.text) !== C.fold(q.gn)) say('its speaker does not write the word once tapped');
+        }
+        now += 1000; v = c.renderVals(); v.options.find((o) => o.gn === q.letter.right || o.text === q.letter.right).pick();
+        if (c.renderVals().bubble.on) say('its word stays in the bubble once it is answered');
+      }
+      now += 1000; c.renderVals().options.forEach((o) => o.pick()); flush(); v = c.renderVals();
+    }
+    if (!v.finished) bad(s, track, 'check', 'the voice off: not finished');
+  }
+})));
+window.__tpSalt = '';
+if (quietStars < 40) problems.push('only ' + quietStars + ' letters of the big stars with the voice off were tried');
+if (letters < 8) problems.push('only ' + letters + ' letters of the big stars were asked by ear');
+
 /* No speaker looks live on a key that has no clip at all (held until a listener approves it, or never voiced: the
    voice index does not list it, so no sound file will ever bring it). On every night and big star of every grade
    and track, in every game that can be opened there (the rotation's on any track, or the earlier rotation's: a game
@@ -780,7 +825,7 @@ let crossed = 0;
       /* (a line of a text, or an instruction of 3.º grado's unit 1, is asked by its own clip, not by the word of the
          card found) */
       const ln = scr === 'Check' && ((c.qList || [])[st.r || 0] || {}).line;
-      if ((scr === 'Pick' || scr === 'Check') && v.listenMode && !has(ln ? ln.key : W(v.target.gn))) say(game, 'a speaker asks «' + (ln || v.target).gn + '», which has no clip');
+      if ((scr === 'Pick' || scr === 'Check') && (v.listenMode || v.target.kind === 'letter') && !has(ln ? ln.key : W(v.target.gn))) say(game, 'a speaker asks «' + (ln || v.target).gn + '», which has no clip');
       if (scr === 'Say' && v.ear.vis !== 'hidden' && !has(W(v.item.gn))) say(game, '«Ehendu» on «' + v.item.gn + '», which has no clip');
       if (scr === 'Build' && v.earVis !== 'hidden' && !has(W(v.word.gn))) say(game, '«Ehendu» on «' + v.word.gn + '», which has no clip');
       if (scr === 'Letters' && v.canHear && v.wave.mute !== 1 && !has(W(v.word.gn))) say(game, '«Ehendu» on «' + v.word.gn + '», which has no clip');
@@ -1114,6 +1159,6 @@ let foilRounds = 0;
   if (!back) problems.push('the rhyme game: no wrong card came back in a later round over 1500 plays: more is set aside than the cues, the right words and the pictures of two names');
 }
 
-console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + stayed + ' rounds with the voice off, the word written until it is answered; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + earlier + ' nights and tracks by ear with one of tonight\'s lines heard (simulated), Say on words of the nights before; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');
+console.log(rounds + ' rounds played by ear (' + SALTS + ' plays of every night and big star heard by ear); ' + mixed + ' big-star questions brought back from earlier units; ' + orders + ' order games played to their end; ' + contrasts + ' rounds asking leave, each beside the thing wished; ' + doubles + ' double taps, each one miss; ' + stayed + ' rounds with the voice off, the word written until it is answered; ' + quietLetters + ' letter rounds by ear with the voice off, the word written on the crossed-out speaker, and ' + quietStars + ' letters of the big stars; ' + crossed + ' speakers on a word or page with no clip, crossed out; ' + thin + ' nights and tracks by ear with fewer than two of tonight\'s lines heard, Say filled up as it should; ' + firsts + ' grades\' first nights and tracks by ear with nothing of tonight\'s heard (simulated), Say on the unit\'s words; ' + earlier + ' nights and tracks by ear with one of tonight\'s lines heard (simulated), Say on words of the nights before; ' + rhymes + ' rounds of 2.º grado\'s rhyme game by ear and with the voice off, and ' + texts6 + ' questions of its big star, on a sound that plays and ends');
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

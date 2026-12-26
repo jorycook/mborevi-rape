@@ -1,6 +1,6 @@
 /* The big star of every unit, as Check deals it: its questions (the attempt's words, in their order, the ones brought
-   back from earlier units marked) and, round by round, whether the question is heard or read and the three pictures it
-   shows, in their order. Every written unit but 2.º grado's unit 6 (the songs, rhymes and tongue twisters, whose
+   back from earlier units marked) and, round by round, whether the question is heard or read, or is about a letter of
+   its word, and the pictures (or the letters) it shows, in their order. Every written unit but 2.º grado's unit 6 (the songs, rhymes and tongue twisters, whose
    questions have rules of their own, below) must deal exactly what tests/bigstar.json says, on every track, with three
    salts (three attempts), every unit before it lit (C.sample) and none lit (no word brought back, the unit's own words
    in their place). A unit added later fails until it is in the snapshot: node tests/test-bigstar.js --write takes the
@@ -12,10 +12,11 @@
    now steps already done (its 18 changed), for 3.º grado's unit 2 (18 added), for the pictures drawn again and the
    greetings people use in place of «Ko'ẽ porã» and its like (76 changed, then 109), for the wrong pictures of every
    other question, which came from the unit's last night first and now come from any of its nights alike (every attempt
-   changed), and for the wrong pictures that would have been right too (tpCourse.SHOWS: 55 changed, each asking the same
-   word as before).
-   Then how often the right picture can be told without knowing the word, as the only one of the three that is not of
-   the unit's last night: in no more than 30 of 100 of any big star's questions (it was in up to 68).
+   changed), for the wrong pictures that would have been right too (tpCourse.SHOWS: 55 changed, each asking the same
+   word as before), and for the questions on letters (1.º grado's unit 2, 2.º grado's unit 4) and the fourth picture
+   that every word has from 1.º grado on (every attempt but Preescolar's changed).
+   Then how often the right picture can be told without knowing the word, as the only one that is not of the unit's last
+   night: in no more than 30 of 100 of any big star's questions (it was in up to 68).
    Then the words a child has missed, which come first (tpCourse.missedOf), and the picking games and the big star
    saying which they are (act.tried). Then 2.º grado's unit 6, whose big star asks about its texts first: a rhyme, a
    question on a line of one other night, a word of the night left over, two words brought back, no picture twice, and
@@ -40,8 +41,8 @@ const problems = [];
 const NEW = ['g2u06c'];
 const units = () => C.ORDER().flatMap((g) => C.sessions(g).map((s, at) => ({ s, at })).filter(({ s }) => s.kind === 'check' && s.ready && NEW.indexOf(s.id) < 0));
 
-/* one attempt as the board deals it: its questions, then each round heard (L) or read (R), its word (* when brought
-   back from an earlier unit) and its pictures in their order */
+/* one attempt as the board deals it: its questions, then each round heard (L) or read (R), or on a letter of its word
+   (A), its word (* when brought back from an earlier unit) and its pictures, or letters, in their order */
 function attempt(s, at, track, salt, lit) {
   window.__tpSalt = salt;
   const st = Object.assign(C.sample(s.grade, track, at), { cur: s.id, game: null });
@@ -52,7 +53,7 @@ function attempt(s, at, track, salt, lit) {
   return qs.map((q, r) => {
     c.state = Object.assign({}, c.state, { r });
     const v = c.renderVals();
-    return (v.readMode ? 'R ' : 'L ') + (q.review ? '*' : '') + q.gn + ' @' + q.picKey + ' | ' + v.options.map((o) => o.key).join(', ');
+    return (q.kind === 'letter' ? 'A ' : v.readMode ? 'R ' : 'L ') + (q.review ? '*' : '') + q.gn + ' @' + q.picKey + ' | ' + v.options.map((o) => o.key || o.text).join(', ');
   });
 }
 const deal = () => {
@@ -83,8 +84,8 @@ units().forEach(({ s, at }) => {
   let n = 0, odd = 0;
   TRACKS.forEach((t) => {
     for (let k = 0; k < 40; k++) attempt(s, at, t, 'odd' + k, true).forEach((q) => {
-      const [, back, right, cards] = /^[RL] (\*?).*? @(.*?) \| (.*)$/.exec(q);
-      if (back || !nights.some((x) => x.indexOf(right) >= 0)) return;
+      const [, on, back, right, cards] = /^([ARL]) (\*?).*? @(.*?) \| (.*)$/.exec(q);
+      if (on === 'A' || back || !nights.some((x) => x.indexOf(right) >= 0)) return;
       n++;
       if (last.indexOf(right) < 0 && cards.split(', ').every((x) => x === right || last.indexOf(x) >= 0)) odd++;
     });

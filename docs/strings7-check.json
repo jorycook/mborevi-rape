@@ -1,0 +1,801 @@
+{
+ "about": "The short Guarani strings of the round of 26 December 2026 that belong to no unit of their own: the questions on letters that the big stars ask now («Mba'éichapa oñepyrũ?», «Mba'éichapa ojehai?»), the one on a thing turned on or off, what Mborevi'i says before a question, the words that the letter nights ask besides their own (with the wrong spellings shown beside three of them), the rules above those nights, which are in Spanish with a Guarani example, the drill «Akã – Che akã» of 1.º grado, and the name of the game on 2.º grado's night of orders. «asked»: the list as it was read; «verdicts»: two readers, each by themselves, who first translated every string back without seeing its Spanish; «changed»: what was changed after them; «final»: the strings as they are in the app.",
+ "made_by": "Every draft, reading, check and verdict told of here was made by artificial intelligence programs working from written sources, not by people (a «listener» is a person). No Guarani speaker has approved it.",
+ "asked": [
+  {
+   "id": "s7.check.open",
+   "gn": "Ndekatupyry!",
+   "es": "¡Sos capaz!",
+   "use": "what Mborevi'i says under every question of the unit's big star, before the child answers (written, no voice). Until now the app wrote «Nde katupyry!»"
+  },
+  {
+   "id": "s7.ask.starts",
+   "gn": "Mba'éichapa oñepyrũ?",
+   "es": "¿Cómo empieza?",
+   "use": "the question on a word heard and seen as a picture whose first letter is left out («_ta», «_kõi»): the child taps one of three letters. The app already asks it where a word is built from its syllables"
+  },
+  {
+   "id": "s7.ask.written",
+   "gn": "Mba'éichapa ojehai?",
+   "es": "¿Cómo se escribe?",
+   "use": "the question on a word heard and seen as a picture: a letter inside it is left out («pyt_»), or two spellings stand side by side («óga» and «oga») and the child taps the right one"
+  },
+  {
+   "id": "s7.ask.turn",
+   "gn": "Mba'éichapa opyta?",
+   "es": "¿Cómo queda?",
+   "use": "the question on an order such as «Emyendy tataindy» or «Embogue tataindy»: the child taps the picture that shows how the lamp is after it"
+  },
+  {
+   "id": "s7.letters.listen",
+   "gn": "Ehendu porã",
+   "es": "Escuchá bien.",
+   "use": "said (written) by Mborevi'i while a word with a missing letter is heard; already the name of another game of the app"
+  },
+  {
+   "id": "s7.more.nasal.1",
+   "gn": "avati",
+   "es": "maíz",
+   "use": "the nasal night of 1.º grado asks «avat_» with the keys i, ĩ, ỹ, so that the nasal vowel is not always the answer"
+  },
+  {
+   "id": "s7.more.nasal.2",
+   "gn": "ita",
+   "es": "piedra",
+   "use": "the same with «it_» and the keys a, ã, õ"
+  },
+  {
+   "id": "s7.more.puso.1",
+   "gn": "jagua",
+   "es": "perro",
+   "use": "the night of the puso shows «jagua» beside the wrong spelling «jagu'a»: is «jagu'a» surely no word of its own?"
+  },
+  {
+   "id": "s7.more.puso.2",
+   "gn": "mokõi",
+   "es": "dos",
+   "use": "the night of the puso shows «mokõi» beside the wrong spelling «mokõ'i»: is «mokõ'i» surely no word of its own?"
+  },
+  {
+   "id": "s7.more.tilde.1",
+   "gn": "avati",
+   "es": "maíz",
+   "use": "the night of the tilde (2.º grado) shows «avati» beside the wrong spelling «avatí» (a tilde at the end, as Spanish would have it)"
+  },
+  {
+   "id": "s7.more.tilde.2",
+   "gn": "kururu",
+   "es": "sapo",
+   "use": "the same with «kururu» beside the wrong spelling «kururú»"
+  },
+  {
+   "id": "s7.rule.tilde",
+   "gn": "Ikatúpa",
+   "es": "´ va donde la voz carga, si no es al final: Ikatúpa.",
+   "use": "the rule above that night's game, in Spanish with a Guarani example. Is the rule true as it stands, for a child of 7?"
+  },
+  {
+   "id": "s7.rule.nasal",
+   "gn": "akã",
+   "es": "~ va donde la vocal suena por la nariz: akã.",
+   "use": "the second line of the same rule"
+  },
+  {
+   "id": "s7.body.1",
+   "gn": "Akã",
+   "es": "Cabeza",
+   "use": "1.º grado, the night «Che resa» (a word that begins with t takes r after «che»): Mborevi'i says «Akã», the child answers with the next line. The words have been taught; judge the little exercise: he names a part of the body, the child says it as its own"
+  },
+  {
+   "id": "s7.body.2",
+   "gn": "Che akã",
+   "es": "Mi cabeza",
+   "use": "the child's answer"
+  },
+  {
+   "id": "s7.body.3",
+   "gn": "Tesa",
+   "es": "Ojo",
+   "use": "Mborevi'i's second line"
+  },
+  {
+   "id": "s7.body.4",
+   "gn": "Che resa",
+   "es": "Mis ojos",
+   "use": "the child's answer"
+  },
+  {
+   "id": "s7.body.5",
+   "gn": "Po",
+   "es": "Mano",
+   "use": "Mborevi'i's third line"
+  },
+  {
+   "id": "s7.body.6",
+   "gn": "Che po",
+   "es": "Mi mano",
+   "use": "the child's answer"
+  },
+  {
+   "id": "s7.house",
+   "gn": "Mborevi'i he'i",
+   "es": "Mborevi'i dice",
+   "use": "the name of a game in which Mborevi'i gives orders («Eguapy», «Eipe'a okẽ») and the child does what he says; new on the night «Epu'ã, eguapy» of 2.º grado, whose game was called «Moõpa?» (¿Dónde está?)"
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "s7.check.open",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Ndekatupyry!",
+   "verdict": "ok",
+   "back": "¡Vos sos hábil! / ¡Sos capaz! (dicho a un solo chico: «¡qué bien que sabés hacer las cosas!»)",
+   "why": "Right, and better than the old «Nde katupyry!»: a quality said of a person takes its mark joined (the Academia's own example is cheakãhatã; the app has Chekane'õma, neko'ẽ). Apart, «nde katupyry» also reads «tu habilidad», as in the Bible line below. People do write the predicate apart as well, as in the phrase list quoted first, so the old form was no scandal, only off the norm. The root is oral, so nde- and not ne-. A Spanish–Guarani dictionary gives «capaz: katupyry».",
+   "better": "",
+   "evidence": [
+    "opus (a phrase list, for the meaning; written apart there): Nde katupyry Nde katupyryete Sos capaz",
+    "web (Academia, 4th spelling rule): Tembiecharã: Cheakãhatãitémi, etémi cheakãhatã.",
+    "bible (apart, a noun: «tu habilidad»): Upévare eiporu nde katupyry ha ani reheja chupe omano py'a guapýpe."
+   ]
+  },
+  {
+   "id": "s7.ask.starts",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Mba'éichapa oñepyrũ?",
+   "verdict": "ok",
+   "back": "¿Cómo empieza?",
+   "why": "Verb, person, final nasal mark and the accent of mba'éichapa are right, and «mba'éichapa oñepyrũ» is an everyday question (113 lines). It asks «how», not «with which letter», just as the app's Spanish does; the three keys say the rest. Only the note is off: «_kõi» is no word of these nights without its first letter (mokõi would leave «_okõi»); the real gaps (_ta, _vati, _uarahy) are fine.",
+   "better": "",
+   "evidence": [
+    "hplt: ¿Mba'éichapa oñepyrũ umi testígo de Jehová ñane tiempopegua?"
+   ]
+  },
+  {
+   "id": "s7.ask.written",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Mba'éichapa ojehai?",
+   "verdict": "ok",
+   "back": "¿Cómo se escribe?",
+   "why": "Right form (hai, ojehai = «se escribe»), no accent because the stress is last, and the very question a children's quiz in Guarani asks of a word.",
+   "better": "",
+   "evidence": [
+    "hplt (quiz «mitãnguérape ĝuarã 8 guive 10 ary peve»): Mba'éichapa ojehai cara guaraníme TOVA TESA HÓGA",
+    "tw: Ndaikuaa porãi avei mba'éichapa ojehai guaranime"
+   ]
+  },
+  {
+   "id": "s7.ask.turn",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Mba'éichapa opyta?",
+   "verdict": "ok",
+   "back": "¿Cómo queda?",
+   "why": "Not a calque: opyta is how Guarani says the state a thing is left in, of lights too (opyta hendy, opyta pytũmbýpe), and «mba'éichapa opyta» is found for seeing how a thing turned out. No future is needed: the picture shows the result.",
+   "better": "",
+   "evidence": [
+    "glot (a play): Tesapeha heta ogue ha hendy, upéi opyta hendy",
+    "gscr (news): Ange pyhare ojehesapepa Ñu Guasu ojehecha haguã mba'éichapa opyta karai guasu Francisco jejurã.",
+    "glot (a tale): Karai Chive ou ohechávo mba'éichapa opyta ijavatity"
+   ]
+  },
+  {
+   "id": "s7.letters.listen",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Ehendu porã",
+   "verdict": "ok",
+   "back": "Escuchá bien",
+   "why": "Regular order of hendu with porã as «bien», said in this very sense; the child knows the string from the other game.",
+   "better": "",
+   "evidence": [
+    "bible: Kuimba'e, emoinge nde py'ápe ha ehendu porã ko'ã mba'e ha'étava ndéve"
+   ]
+  },
+  {
+   "id": "s7.more.nasal.1",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "avati",
+   "verdict": "ok",
+   "back": "maíz (choclo)",
+   "why": "Spelling right (1049 lines). avatĩ and avatỹ are found nowhere (0 lines each; the maize field is avatity), so only the i makes a word, and that i is stressed and oral, which is what the night needs.",
+   "better": "",
+   "evidence": [
+    "cv: Avati, mandi'o, jety, kurapepẽ umíva."
+   ]
+  },
+  {
+   "id": "s7.more.nasal.2",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "ita",
+   "verdict": "ok",
+   "back": "piedra",
+   "why": "Right. Know that the key ã does make an old word: itã, «concha», in Montoya's Tesoro of 1639 (seen in a search result, not on the page); today's texts write the shell ytã. It misleads nobody here: the voice says ita, the picture is a stone, and a wrong key's letter never lands in the space. The night already works like that: pyt_ with the a gives pyta, «talón; quedarse». itõ: 0 lines.",
+   "better": "",
+   "evidence": [
+    "tato (the shell as it is written today): Reipota piko ytã térã iporãve ndéve tamba?",
+    "web (a glossary): pyta talón pyta pararse. detenerse. quedarse pytã rojo"
+   ]
+  },
+  {
+   "id": "s7.more.puso.1",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "jagua",
+   "verdict": "ok",
+   "back": "perro",
+   "why": "jagu'a is no word I could find, and no accepted spelling: 0 lines in the whole corpus, in Paraguayan or any other Guarani there; I know of no root gu'a that ja- could join, and the one word family with -gu'a in it is angu'a (mortero). A child who taps it cuts the voice inside «gua», which is one syllable: the mistake this night is about. I found no adult who writes it, so it is a child's possible mistake, not a proven one.",
+   "better": "",
+   "evidence": [
+    "anlp24 (a school grammar, words with no written accent): Techapyrã: jagua / juru / temimbo'e"
+   ]
+  },
+  {
+   "id": "s7.more.puso.2",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "mokõi",
+   "verdict": "doubt",
+   "back": "dos",
+   "why": "mokõi is right, but «mokõ'i» is not surely «no word»: mokõ is «tragar» and -'i the diminutive, so a speaker can read «un traguito», and the verb lives in exactly that shape: in a ñe'ẽnga (whoever collects the money, like whoever gargles, always swallows a little) and of somebody who took only a sip. The bare «mokõ'i» I did not find in print, hence doubt and not fix. It weighs more because the game asks «¿Cuál está bien escrita?» only on the tracks of children who speak Guarani (L1, BI), the ones who know amokõ. Eichu does the same work: met two nights before in the same unit, already voiced in 1.º grado's file, and e'ichu has 0 lines; guyra beside «gu'yra» (0 lines) would do too. Not peteĩ: the voice nearly breaks there, and people do write pete'ĩ (15 lines).",
+   "better": "Eichu (beside the wrong «E'ichu»)",
+   "evidence": [
+    "gscr (ñe'ẽnga): Plata ombyatýva ha gárgara ojapóva katuete omokô'imi",
+    "cv: Omokõ'imínte ha oñepyrũma oñe'ẽreipa.",
+    "wiki (for it: the misspelling does happen, here for mokõiha): oikóva mokõ'iha pu'akave"
+   ]
+  },
+  {
+   "id": "s7.more.tilde.1",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "avati",
+   "verdict": "ok",
+   "back": "maíz (choclo)",
+   "why": "avatí is no other word and no accepted spelling today: the Academia forbids the accent on a stressed last vowel. It is the old and the Spanish way (13 lines against 1049), so a child who writes it makes just the mistake a reader of Spanish makes.",
+   "better": "",
+   "evidence": [
+    "web (Academia, 2nd spelling rule): No se debe usar, en ningún caso, la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra. Ejemplos: guata, ñani, ao.",
+    "web (an old dictionary): Se dice avatí mbixy, maíz asado"
+   ]
+  },
+  {
+   "id": "s7.more.tilde.2",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "kururu",
+   "verdict": "ok",
+   "back": "sapo",
+   "why": "The same: kururú is the same toad written the old or Spanish way (11 lines against 417), never another word. With avati it shows the child what «si no es al final» means.",
+   "better": "",
+   "evidence": [
+    "tw (the rule, as a user puts it): Guaraníme pu'ae atã oĩva ipahápe ndoguerahái muanduhẽ […] Guaraníme = kafe En español = café.",
+    "web (written with the accent): Ivaí la cuadro he'i kururú omañaramo espejo pe"
+   ]
+  },
+  {
+   "id": "s7.rule.tilde",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Ikatúpa",
+   "verdict": "ok",
+   "back": "¿Se puede? / ¿Puede ser?",
+   "why": "A Guarani teacher would sign this line: it is the MEC's own formula, «al final» is the Academia's wording for the last vowel (so it holds for purahéi and ramói too), and Ikatúpa is a good example, since -pa is unstressed. But it is whole only if the next line says that a vowel with ~ takes no ´: tonight's mokõi breaks it, for the voice leans on the õ, which is not last, and there is no ´. The clause belongs in s7.rule.nasal; this line can stay as it is.",
+   "better": "",
+   "evidence": [
+    "madlad (MEC, La Educación Bilingüe en la Reforma Educativa Paraguaya): La tilde se utiliza cuando la vocal sobre la que recae la acentuación de la palabra no se encuentra en posición final. Ej.: opáma",
+    "web (Academia, 2nd spelling rule): cuando se halla ubicada antes del final se debe usar indefectiblemente. Ejemplos: ára, purahéi.",
+    "web (the same rule): Sobre las vocales nasales no se usa la tilde acentual. Ejemplos: mokõi, ko'ẽrõ, akãme."
+   ]
+  },
+  {
+   "id": "s7.rule.nasal",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "akã",
+   "verdict": "fix",
+   "back": "cabeza",
+   "why": "A Guarani teacher would not sign it: the line is turned round. Not every vowel that sounds through the nose takes ~: in a syllable with m, n, ñ, g̃, mb, nd, ng or nt it goes without. ama (lluvia), which the children know, ends in a nasal a and has no ~, nor has the first o of mokõi, asked tonight; a child who follows the line writes «amã», «ñũ». What is always true is the other direction, and the app's present rule says it («La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´)»). Missing too is that second half, no ´ on a vowel with ~, without which the first line fails for mokõi. The new line is as long as the first one (52 characters). If it must open with the sign: «~ dice que la vocal suena por la nariz, y ahí no va ´: akã.»",
+   "better": "La vocal con ~ suena por la nariz y no lleva ´: akã.",
+   "evidence": [
+    "madlad (MEC, the same text; its font prints akã as akä): La marca nasal se utiliza según los requerimientos de la tonalidad nasal siempre que la vocal nasal forme sílaba con una consonante oral. Ej.: akä",
+    "madlad (school grammar, Muanduhe tîgua): La vocal nasal que forma sílaba con una consonante nasal, no lleva tilde nasal (~), porque la consonante nasal ya nasaliza toda la sílaba.",
+    "web (Academia, 2nd spelling rule): Sobre las vocales nasales no se usa la tilde acentual. Ejemplos: mokõi, ko'ẽrõ, akãme."
+   ]
+  },
+  {
+   "id": "s7.body.1",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Akã",
+   "verdict": "ok",
+   "back": "Cabeza",
+   "why": "The bare form of the noun (akã takes no t-), right as the name of the part. The exercise is a fair one: he names it, the child makes it its own.",
+   "better": "",
+   "evidence": []
+  },
+  {
+   "id": "s7.body.2",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Che akã",
+   "verdict": "ok",
+   "back": "Mi cabeza",
+   "why": "che stands apart when it means «mi» (it joins only to say how one is: cheakãhatã).",
+   "better": "",
+   "evidence": [
+    "cv: Che akã ituichaiterei."
+   ]
+  },
+  {
+   "id": "s7.body.3",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Tesa",
+   "verdict": "doubt",
+   "back": "Ojo (el ojo, los ojos)",
+   "why": "The Guarani is right (tesa, che resa, hesa) and needs no new clip; the doubt is in the Spanish beside it. The pair is there to show one change, t to r, but «Ojo» and then «Mis ojos» change the number in the same step, while «Cabeza / Mi cabeza» and «Mano / Mi mano» do not. The dialogue is played by the Spanish-speaking track, which leans on the gloss, and such a child can take resa for «ojos». Guarani does not mark number here, and the app's own title already has it so: «Akã ha tesa», «La cabeza y los ojos».",
+   "better": "Tesa (the same; only its Spanish: «Ojos»)",
+   "evidence": []
+  },
+  {
+   "id": "s7.body.4",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Che resa",
+   "verdict": "ok",
+   "back": "Mi ojo / mis ojos",
+   "why": "Right, and the one line of the three where something changes, which is the point of the night. Keep the rule as the title says it, «tesa con che»: «every word with t takes r» would be false, since the app itself teaches Che tĩ.",
+   "better": "",
+   "evidence": [
+    "tato: Che resa hovy hína.",
+    "tato: Che tĩ pa'ã."
+   ]
+  },
+  {
+   "id": "s7.body.5",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Po",
+   "verdict": "ok",
+   "back": "Mano",
+   "why": "The bare form is po (no t-). It is also the app's «cinco»; the picture of the hand decides.",
+   "better": "",
+   "evidence": []
+  },
+  {
+   "id": "s7.body.6",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Che po",
+   "verdict": "ok",
+   "back": "Mi mano",
+   "why": "Regular: che apart, the noun unchanged, as with akã. It is the word of the same night's cards.",
+   "better": "",
+   "evidence": [
+    "wiki: Che po mokõivépe añemoakãngyta"
+   ]
+  },
+  {
+   "id": "s7.house",
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "gn": "Mborevi'i he'i",
+   "verdict": "ok",
+   "back": "Mborevi'i dice (Dice Mborevi'i)",
+   "why": "he'i is the right third person of 'e, and subject, he'i and then the words said is how Guarani brings in what somebody says, down to «Simón he'i». For a night of orders (Eguapy, Eipe'a okẽ) it fits better than «Moõpa?».",
+   "better": "",
+   "evidence": [
+    "web: Simón he'i chupe: — Ha mba'éiko péva, Mbo'ehára.",
+    "opus (a tale): Ha jaguarete he'i ichupe: - Che ro'úta!"
+   ]
+  },
+  {
+   "id": "s7.check.open",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Ndekatupyry!",
+   "verdict": "ok",
+   "back": "¡Sos muy capaz! (¡Qué hábil que sos!)",
+   "why": "Joined is right: a quality said of someone takes its person mark in one word, as the Academy writes «cheakãhatã». Parted, «nde katupyry» is «tu habilidad» (third quote), so the change from «Nde katupyry!» is a real correction. It is said to praise someone for what he can do (first quote, to a «kunumi»), so it suits a child, and «¡Sos capaz!» says the same. One closing «!» is the Guarani use.",
+   "better": "",
+   "evidence": [
+    "glot: kunumi..aguerohory ne rembiapo ,,ndekatupyry ñaneñe'eguaranime",
+    "web (the Academy's rules, 2016): Ejemplo: cheakãhatãitémi; etémi cheakãhatã.",
+    "bible: Upévare eiporu nde katupyry ha ani reheja chupe omano py'a guapýpe."
+   ]
+  },
+  {
+   "id": "s7.ask.starts",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Mba'éichapa oñepyrũ?",
+   "verdict": "ok",
+   "back": "¿Cómo empieza?",
+   "why": "«Oñepyrũ» is what Guarani grammars say of a word and its first letter, so the question fits a word whose first letter is left out. The child already knows it from the syllable game.",
+   "better": "",
+   "evidence": [
+    "wiki: Kóva ojepuruva'erã umi tero oñepyrũva taipu \"T\" térã \"O\"-pe",
+    "wiki: Kóva katu ojepuruva'erã umi tero oñepyrũva pu'aépe."
+   ]
+  },
+  {
+   "id": "s7.ask.written",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Mba'éichapa ojehai?",
+   "verdict": "ok",
+   "back": "¿Cómo se escribe?",
+   "why": "The ordinary way to ask how a word is written; a Guarani quiz for children of 8 to 10 (Ituzaingó, Corrientes) asks it in these words, and so do the other two lines. It serves both uses, the letter left out and the two spellings.",
+   "better": "",
+   "evidence": [
+    "hplt: MITÃNGUÉRAPE ĜUARÃ 8 GUIVE 10 ARY PEVE OIKUAASÉVA AVAÑE'Ê Mba'éichapa ojehai cara guaraníme TOVA TESA HÓGA",
+    "tw: Ndaikuaa porãi avei mba'éichapa ojehai guaranime",
+    "belele: Mba'éichapa ojehai umi ñe'ẽ oĩva Independencia Independencia Ñemoñeï kupépe?"
+   ]
+  },
+  {
+   "id": "s7.ask.turn",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Mba'éichapa opyta?",
+   "verdict": "ok",
+   "back": "¿Cómo queda? (¿Cómo quedó?)",
+   "why": "I doubted it as a calque of «¿cómo queda?» and it is not one: «opyta» is what Guarani says of the state in which a thing is left, a light too. In a talk about a story, recorded in a school of Itapúa in 2023, the adult asks a child just this, and the Spanish printed under it is «cómo quedaron». A word about the use, not the string: «tataindy» is a candle (all 11 lines with a Spanish version have «vela»); the lamp of the app is «tesape», the word 3.º grado has taught, so the orders shown must be «Emyendy tesape», «Embogue tesape».",
+   "better": "",
+   "evidence": [
+    "web: Ha Pini ha Kuri'i mba'éicha opyta? … Y Pini y Kuri'i cómo quedaron?",
+    "glot: Karai Chive ou ohechávo mba'éichapa opyta ijavatity",
+    "glot: Tesapeha heta ogue ha hendy, upéi opyta hendy"
+   ]
+  },
+  {
+   "id": "s7.letters.listen",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Ehendu porã",
+   "verdict": "ok",
+   "back": "Escuchá bien",
+   "why": "Plain, common and right for a word that has to be heard with care; «porã» after the verb is «bien».",
+   "better": "",
+   "evidence": [
+    "bible: “Kuimba'e, emoinge nde py'ápe ha ehendu porã ko'ã mba'e ha'étava ndéve,",
+    "web: Ehendu porã la he'íva hikuái irreunionhápe"
+   ]
+  },
+  {
+   "id": "s7.more.nasal.1",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "avati",
+   "verdict": "ok",
+   "back": "maíz",
+   "why": "«avati» ends in a plain i, and the voice and the picture leave one answer. The other two keys make no word: «avatĩ» and «avatỹ» are in no line of the corpus, «avati» is in 1049.",
+   "better": "",
+   "evidence": []
+  },
+  {
+   "id": "s7.more.nasal.2",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "ita",
+   "verdict": "ok",
+   "back": "piedra",
+   "why": "«ita» ends in a plain a; «itõ» is nothing. «itã» is a word, though hardly one of Paraguay: a shell, in one line of Mbya; Paraguayan texts write the shell «ytã». It does no harm here: the question is «¿Qué vocal falta?», the voice says «ita», the picture is a stone, and a child who taps ã makes the very mistake the night is about.",
+   "better": "",
+   "evidence": [
+    "opus (Mbya): Namixã'i maje yma ramo nhande kuery oiporu raka'e itã pekue'i guigua.",
+    "tato: Reipota piko ytã térã iporãve ndéve tamba?"
+   ]
+  },
+  {
+   "id": "s7.more.puso.1",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "jagua",
+   "verdict": "ok",
+   "back": "perro",
+   "why": "Surely no word: not one line of the 177 MB has «jagu'» in any form. It can be read aloud, though (its end is that of «angu'a», mortero), so the child can hear that the little cut is not in «jagua». I found nobody who writes it by mistake, so it is an easy key, which is no harm in 1.º grado.",
+   "better": "",
+   "evidence": []
+  },
+  {
+   "id": "s7.more.puso.2",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "mokõi",
+   "verdict": "doubt",
+   "back": "dos",
+   "why": "Not surely. «mokõ» is «tragar, tomar un trago», and with the «-'i» that the child knows from Mborevi'i's own name it gives «mokõ'i», «tragar un poquito, echarse un traguito». It is alive in a sentence read aloud by volunteers, in a ñe'ẽnga (quotes) and in tweets («ñamokõ'ii chupe», «emoko'i chupe»), nearly always of drink and always with its person in front; bare «mokõ'i» I did not find. The voice and the 2 in the picture still make «mokõi» the answer, so nothing false is taught; but the question is «¿Cuál está bien escrita?», and for a child who speaks Guarani at home both are. «pete'ĩ» beside «peteĩ» does the same work and is a slip that people really make (some 15 different sentences with pete'ĩ or pete'i for peteĩ, against 3 with a puso in mokõi). It must keep its ĩ: «pete'ĩ» is no other word, «pete'i» could be «palmadita». It costs no new voice: «peteĩ» has its clip in 1.º grado and its picture.",
+   "better": "peteĩ, beside the wrong spelling «pete'ĩ» (uno)",
+   "evidence": [
+    "cv: Omokõ'imínte ha oñepyrũma oñe'ẽreipa.",
+    "opus: Plata ombyatýva ha gárgara ojapóva katuete omokô'imi va'erâ",
+    "wiki: Nueva Colombia ha'e pete'ĩ tetãvore'i opytáva tetãvore Kordilléra, Paraguáipe."
+   ]
+  },
+  {
+   "id": "s7.more.tilde.1",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "avati",
+   "verdict": "ok",
+   "back": "maíz",
+   "why": "«avatí» is no other word and no accepted spelling: the Academy never lets a stressed last vowel take ´. It is a true mistake of people who read Spanish, found in print and in a tweet.",
+   "better": "",
+   "evidence": [
+    "web (the Academy's rules, 2016): No se debe usar, en ningún caso, la tilde acentual cuando la vocal tónica se halla ubicada al final de la palabra. Ejemplos: guata, ñani, ao.",
+    "tw: omba'apo hina ñande rapicha ikogape, oñoty hina avatí.",
+    "web: Kumandá avatí"
+   ]
+  },
+  {
+   "id": "s7.more.tilde.2",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "kururu",
+   "verdict": "ok",
+   "back": "sapo",
+   "why": "The same: no other word, never accepted, and a mistake people do make.",
+   "better": "",
+   "evidence": [
+    "gscr: ohecha peteí kururú ha ojagarra"
+   ]
+  },
+  {
+   "id": "s7.rule.tilde",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Ikatúpa",
+   "verdict": "doubt",
+   "back": "¿Se puede? (¿Puedo?)",
+   "why": "It is the Academy's rule and the example is a good one, but a teacher would ask for the word «vocal». The rule is about the last VOWEL («purahéi» is the Academy's own example of a word that does take ´). A child of 7 who counts by syllables, as the app teaches her (pu·ra·héi), hears «al final» as the last syllable, and then the line is false for words she has met: jarýi, ramói, añembosarái in 1.º grado, purahéi in 2.º. Said of the vowel it holds: of the 208 words in taught.txt none has ´ on its last vowel. What else is missing, that a vowel with ~ takes no ´ (mokõi, in this very night: the voice loads before the end and there is no ´), belongs in the second line. No voice is needed: the line is only written.",
+   "better": "´ va en la vocal donde la voz carga, si no es la última: Ikatúpa.",
+   "evidence": [
+    "web (the Academy's rules, 2016): Sin embargo, cuando se halla ubicada antes del final se debe usar indefectiblemente. Ejemplos: ára, purahéi.",
+    "madlad (a school grammar in both languages): 1) La vocal tónica no final de las palabras monotónicas, lleva acento gráfico.",
+    "wiki: 5.1. Pu'ae atã ndaha'éirõ pu'ae paha ñe'ẽ imuanduheteĩvape, oguerãhava'erã muanduhe hai."
+   ]
+  },
+  {
+   "id": "s7.rule.nasal",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "akã",
+   "verdict": "fix",
+   "back": "cabeza",
+   "why": "A Guarani teacher would not sign this one. It tells the child where to WRITE the mark, and a vowel also sounds through the nose beside m, n, ñ and g̃, where no ~ is written: 45 of the 208 words taught have such a vowel (ama, ramói, the «mo» of mokõi and of morotĩ). Whoever follows the line writes «amã», «mõkõi»; in its own example the first a sounds nasal too, and people who go by ear do write «ãkã» and «kuñã». It has also lost what the app's text says today and the Academy asks: the vowel with ~ takes no ´, which is what decides mokõi and «Iporã / Iporá» on this very night. Said the other way round, from the mark to the sound, as the nasal night of 1.º grado says it, the line is true of every word. No voice is needed: the line is only written.",
+   "better": "La vocal con ~ suena por la nariz y no lleva ´: akã.",
+   "evidence": [
+    "joj:spl (the Academy's rules): Cuando la vocal oral (a, e, i, o, u, y) forma sílaba con las consonantes nasales (ĝ, m, n, ñ) o naso-orales (mb, nd, ng, nt) queda nasalizada por dichas consonantes.",
+    "madlad (a school grammar in both languages): 2) La vocal nasal que forma sílaba con una consonante nasal, no lleva tilde nasal (~), porque la consonante nasal ya nasaliza toda la sílaba.",
+    "web (the Academy's rules, 2016): Sobre las vocales nasales no se usa la tilde acentual. Ejemplos: mokõi, ko'ẽrõ, akãme."
+   ]
+  },
+  {
+   "id": "s7.body.1",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Akã",
+   "verdict": "ok",
+   "back": "Cabeza",
+   "why": "The bare name of the part, as in any list of the body. The little exercise is sound: he names it, the child makes it her own with «che», and the first pair is an easy one.",
+   "better": "",
+   "evidence": []
+  },
+  {
+   "id": "s7.body.2",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Che akã",
+   "verdict": "ok",
+   "back": "Mi cabeza",
+   "why": "Right: «che» apart before a noun, and «akã» stays as it is.",
+   "better": "",
+   "evidence": [
+    "cv: Che akã ituichaiterei."
+   ]
+  },
+  {
+   "id": "s7.body.3",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Tesa",
+   "verdict": "ok",
+   "back": "Ojo (el ojo, los ojos)",
+   "why": "The form without an owner, the one the child has to turn into «che resa»; «tesa» is one eye or both. The Spanish goes from «Ojo» here to «Mis ojos» in the answer: both are true and both were taught so; a parent might ask, no more.",
+   "better": "",
+   "evidence": []
+  },
+  {
+   "id": "s7.body.4",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Che resa",
+   "verdict": "ok",
+   "back": "Mi ojo (mis ojos)",
+   "why": "The point of the night, and right: t becomes r after «che». One line of a story has both forms side by side.",
+   "better": "",
+   "evidence": [
+    "gscr: Ndaipóri tesa omanóva. Che resa ohechajeýta chupe"
+   ]
+  },
+  {
+   "id": "s7.body.5",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Po",
+   "verdict": "ok",
+   "back": "Mano",
+   "why": "«Po» is «mano» and also «cinco», but after head and eyes nobody takes it for the number.",
+   "better": "",
+   "evidence": []
+  },
+  {
+   "id": "s7.body.6",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Che po",
+   "verdict": "ok",
+   "back": "Mi mano",
+   "why": "Right, and well placed: the last pair does not change, so the child sees that only the word with t does.",
+   "better": "",
+   "evidence": [
+    "tw: Che po rasy paitema aamasa hague la chiparã"
+   ]
+  },
+  {
+   "id": "s7.house",
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "gn": "Mborevi'i he'i",
+   "verdict": "ok",
+   "back": "Mborevi'i dice (como «Simón dice»)",
+   "why": "The name, then «he'i», then what is said: that is how Guarani brings in someone's words, in tales as in talk. For «Simón dice» I found no Guarani name in print, so this rests on the grammar and on lines like these; «Mborevi'i dice» is exactly what it says.",
+   "better": "",
+   "evidence": [
+    "glot: Ka'i he'i jaguaretépe: - Ágã aitýta che hácha ko'ápe",
+    "web: Ju'i he'i cháke",
+    "tw: Che sy he'i voi cheve"
+   ]
+  }
+ ],
+ "whole": [
+  {
+   "by": "a reader of the form (spelling, person, number, the question marks), after a translation back from the Guarani alone",
+   "says": "The list holds together: my blind translations match the app's Spanish, and every Guarani string is right in spelling, person and question form. One line must change: the rule for ~ is turned round (in ama the vowel sounds through the nose and has no ~) and has lost «no lleva ´»; a Guarani teacher would sign the first line, which is the MEC's own formula, but only beside a second line that says so, because tonight's mokõi breaks it. The 1.º grado rule in the working copy, outside this list, makes the same slip with «sin la marca, por la boca»: ama breaks it, and so does the first e of that night's ñe'ẽ. jagu'a, avatí and kururú are no words of their own and no accepted spelling today, but a grandmother can read «mokõ'i» as «un traguito»; Eichu beside «E'ichu» does the same work with a clip that exists. In the body exercise a careful parent could ask why «Ojo» turns into «Mis ojos» just where t turns into r; «Ojos» costs no voice. The new questions (oñepyrũ, ojehai, opyta) are found in real texts, and Ndekatupyry joined is the Academia's way. All of this rests on written texts, the Academia's rules and the MEC's norms, and not on a speaker's ear."
+  },
+  {
+   "by": "a reader of the use (what the sentence is for, who says it to whom, what a teacher or a grandmother would object to), after a translation back from the Guarani alone",
+   "says": "The list holds together: the questions are ones really asked of children («Ha Pini ha Kuri'i mba'éicha opyta?», in a school of Itapúa), the name of the game is natural, and «Akã – Che akã, Tesa – Che resa, Po – Che po» is a good drill, with the word that changes between two that do not. A Guarani teacher would object to the two lines of the rule. She would not sign the one on ~, because it says where to write the mark and by it «ama» or the «mo» of «mokõi» would need one, and because it no longer says, as the app does today, that a vowel with ~ takes no ´. The one on ´ is the Academy's rule, but she would say «la última vocal» and not «al final», or jarýi, ramói and purahéi go against it. A grandmother would smile at «mokõ'i», which to her is «tragar un poquito», so that to «¿Cuál está bien escrita?» both keys are right; «peteĩ» beside «pete'ĩ» does the same work and has its clip and its picture. The other wrong spellings are safe: «jagu'a» is found nowhere, and «avatí» and «kururú» are real slips of people who read Spanish, never accepted ones. A careful parent could ask only why «Tesa» is «Ojo» and «Che resa» «Mis ojos», and whether an order with «tataindy», a candle, goes with the picture of a lamp, which the app has taught as «tesape». None of the three changes needs a new voice clip."
+  }
+ ],
+ "changed": [
+  {
+   "id": "s7.more.puso.2",
+   "from": "mokõi · dos (beside the wrong spelling «mokõ'i»)",
+   "to": "Eichu · las Cabrillas (Pléyades) (beside the wrong spelling «E'ichu»)",
+   "why": "Both readers: «mokõ'i» can be read as «un traguito» (mokõ, tragar, with the diminutive -'i), so that both spellings would be right. Eichu is the night's own word, has its clip and its picture, and «E'ichu» is found nowhere. The second reader's «peteĩ» beside «pete'ĩ» was not taken: people do write «pete'ĩ» (15 lines of the texts looked through)."
+  },
+  {
+   "id": "s7.rule.nasal",
+   "from": "~ va donde la vocal suena por la nariz: akã.",
+   "to": "La vocal con ~ suena por la nariz y no lleva ´: akã.",
+   "why": "Both readers: turned round, the rule is not true (the vowels of «ama», rain, sound through the nose and have no mark), and it had lost what it said before, that a vowel with ~ takes no ´."
+  },
+  {
+   "id": "s7.rule.tilde",
+   "from": "´ va donde la voz carga, si no es al final: Ikatúpa.",
+   "to": "´ va en la vocal donde carga la voz, si no es la última: Ikatúpa.",
+   "why": "The reader of the use: the Academia's rule speaks of the last vowel, not of the end of the word: «jarýi», «ramói» and «purahéi» have their mark near the end."
+  },
+  {
+   "id": "s7.body.3",
+   "from": "Tesa · Ojo",
+   "to": "Tesa · Ojos",
+   "why": "The reader of the form: so that only the t turns into r between Mborevi'i's line and the child's («Che resa», mis ojos), and not the number too. The Guarani is the same."
+  },
+  {
+   "id": "(outside the list)",
+   "from": "Con la marca nasal (~) la vocal suena por la nariz, como en akã, «cabeza»; sin la marca, por la boca.",
+   "to": "Con la marca nasal (~) la vocal suena por la nariz, como en akã, «cabeza». No todas la llevan.",
+   "why": "The rule above the nasal vowels of 1.º grado (Letters), of which the reader of the form said that «sin la marca, por la boca» is not true: «ama», and the first e of that night's «ñe'ẽ»."
+  }
+ ],
+ "left": [
+  "«tataindy» (candle) stands beside the picture of a lamp that the app teaches as «tesape»: both readers noticed it, an earlier round had settled it (docs/g3-unit1-check.json), and it is a question for a teacher.",
+  "«Ndekatupyry!», joined, is the Academia's way with a quality said of a person (its own example: «Cheakãhatã»); people also write it apart, as the app did until now."
+ ],
+ "final": {
+  "items": [
+   {
+    "id": "s7.check.open",
+    "gn": "Ndekatupyry!",
+    "es": "¡Sos capaz!",
+    "where": "Check: what Mborevi'i says under a question of the big star"
+   },
+   {
+    "id": "s7.ask.starts",
+    "gn": "Mba'éichapa oñepyrũ?",
+    "es": "¿Cómo empieza?",
+    "where": "tpCourse.LETTER_ASK.starts; Check, a letter that begins the word"
+   },
+   {
+    "id": "s7.ask.written",
+    "gn": "Mba'éichapa ojehai?",
+    "es": "¿Cómo se escribe?",
+    "where": "tpCourse.LETTER_ASK.written; Check, a letter inside the word, or two spellings"
+   },
+   {
+    "id": "s7.ask.turn",
+    "gn": "Mba'éichapa opyta?",
+    "es": "¿Cómo queda?",
+    "where": "Check: a lamp or a television turned on or off"
+   },
+   {
+    "id": "s7.letters.listen",
+    "gn": "Ehendu porã",
+    "es": "Escuchá bien.",
+    "where": "Letters: the round's word, heard"
+   },
+   {
+    "id": "s7.more.nasal.1",
+    "gn": "avati",
+    "es": "maíz",
+    "where": "1.º grado, unit 2, night 2, more"
+   },
+   {
+    "id": "s7.more.nasal.2",
+    "gn": "ita",
+    "es": "piedra",
+    "where": "1.º grado, unit 2, night 2, more"
+   },
+   {
+    "id": "s7.more.puso.1",
+    "gn": "jagua",
+    "es": "perro",
+    "wrong": "jagu'a",
+    "where": "1.º grado, unit 2, night 3, more"
+   },
+   {
+    "id": "s7.more.puso.2",
+    "gn": "Eichu",
+    "es": "las Cabrillas (Pléyades)",
+    "wrong": "E'ichu",
+    "where": "1.º grado, unit 2, night 3, more"
+   },
+   {
+    "id": "s7.more.tilde.1",
+    "gn": "avati",
+    "es": "maíz",
+    "wrong": "avatí",
+    "where": "2.º grado, unit 4, night 3, more"
+   },
+   {
+    "id": "s7.more.tilde.2",
+    "gn": "kururu",
+    "es": "sapo",
+    "wrong": "kururú",
+    "where": "2.º grado, unit 4, night 3, more"
+   },
+   {
+    "id": "s7.rule.tilde",
+    "gn": "Ikatúpa",
+    "es": "´ va en la vocal donde carga la voz, si no es la última: Ikatúpa.",
+    "where": "2.º grado, unit 4, night 3, rule"
+   },
+   {
+    "id": "s7.rule.nasal",
+    "gn": "akã",
+    "es": "La vocal con ~ suena por la nariz y no lleva ´: akã.",
+    "where": "2.º grado, unit 4, night 3, rule, second line"
+   },
+   {
+    "id": "s7.body.1",
+    "gn": "Akã",
+    "es": "Cabeza",
+    "where": "1.º grado, unit 4, night «Che resa», say"
+   },
+   {
+    "id": "s7.body.2",
+    "gn": "Che akã",
+    "es": "Mi cabeza",
+    "where": "the same"
+   },
+   {
+    "id": "s7.body.3",
+    "gn": "Tesa",
+    "es": "Ojos",
+    "where": "the same"
+   },
+   {
+    "id": "s7.body.4",
+    "gn": "Che resa",
+    "es": "Mis ojos",
+    "where": "the same"
+   },
+   {
+    "id": "s7.body.5",
+    "gn": "Po",
+    "es": "Mano",
+    "where": "the same"
+   },
+   {
+    "id": "s7.body.6",
+    "gn": "Che po",
+    "es": "Mi mano",
+    "where": "the same"
+   },
+   {
+    "id": "s7.house",
+    "gn": "Mborevi'i he'i",
+    "es": "Mborevi'i dice",
+    "where": "2.º grado, unit 5, night 1: the name of its game"
+   }
+  ]
+ }
+}

@@ -47,6 +47,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: 10px -16px 0; padding: 2px 16px 34px; display: flex; flex-direction: column; gap: 14px">
 
+<sc-if value="{{ print.on }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ print.go }}" style="align-self: flex-start; min-height: 64px; margin: -10px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center; flex-shrink: 0">
+<div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: #FFFFFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><path d="M7 17H3V9h18v8h-4" fill="#FFF7EC"/><path d="M7 14h10v7H7z" fill="#FFFFFF"/></svg>
+<span>Imprimir</span>
+</div>
+</button>
+</sc-if>
+
 <sc-if value="{{ mute.on }}" hint-placeholder-val="{{ false }}">
 <div role="status" style="box-sizing: border-box; padding: 10px 14px; border-radius: 18px; background: #FFE7A3; border: 2px solid #3B2418; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: #2A1B3D; line-height: 1.4; flex-shrink: 0">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFC2D4"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
@@ -73,6 +82,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="display: flex; flex-direction: column; gap: 1px">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ grp.kicker }}</h2>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.3"><span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 18px; font-weight: 800; color: #2A1B3D">{{ grp.gn }}</span>{{ grp.es }}</div>
+<sc-if value="{{ grp.hasMec }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.35">Del programa del MEC: {{ grp.mec }}.</div></sc-if>
 </div>
 <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="4">
 <div style="display: flex; flex-direction: column; gap: 6px; margin-top: {{ it.top }}">
@@ -134,8 +144,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    app.words), that unit's alone, played or not, from its first night on, and how many of them have no voice yet, for
    who prepares a lesson or a night. A night's lines said between two (a dialogue, a poem or a song in turns) come
    after its words as they are said, all of them and in their order, under «ENTRE LOS DOS»: each says whose it is, the
-   grown-up's («Vos», with the part to play: Mborevi'i's, the teacher's or the friend's) or the child's («Tu hija o
-   hijo»); lines the child says alone are listed as the words are. A word or line with a voice clip has a button that
+   grown-up's («Vos», with the part to play: Mborevi'i's, the teacher's or the friend's) or the child's («La niña o
+   el niño»); lines the child says alone are listed as the words are. A word or line with a voice clip has a button that
    plays it (through the same voice the games use, so it follows the voice switch: while the voice is off the buttons
    go, and the screen says so); one whose clip is still waiting for a Guarani speaker's approval says «sin voz todavía»,
    and so does each of a grade whose voice file has failed (tpCourse.lost), under a note that says so as the path does.
@@ -145,12 +155,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    and not right since), the latest first, when there are any. Under them all, four tips on saying them, checked string
    by string as the lessons are (docs/strings6-check.json): the y, the nasal mark, the puso, and the j and the h, each
    with a word of the app as its example (in a Guarani span, so that a screen reader says it in Guarani). The clips of a
-   grade other than the one in play are asked for when the screen opens.
+   grade other than the one in play are asked for when the screen opens. In a unit's own words, under its title, the
+   points of the MEC's program it covers, for the units whose points are on record (MEC.md).
    On its own: 1.º grado, Spanish at home, unit 1 lit and one night of unit 2 played. */
 /* the part a grown-up plays in a night's lines, by who says them there (tp-grades.js: who; the child's have none, or
    nde in a song) */
 const PART = { mborevi: 'Vos, de Mborevi\'i', "mbo'ehára": 'Vos, de maestra o maestro', 'irũ': 'Vos, de amiga o amigo' };
-const CHILD = 'Tu hija o hijo';
+const CHILD = 'La niña o el niño';
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -266,6 +277,8 @@ tips: false, list: true,
 kicker: (meta.label + ' · unidad ' + x.unit.n).toUpperCase(),
 gn,
 es: (gn ? ' · ' : '') + (x.unit.es || ''),
+/* in a unit opened to see its words: the points of the program it covers, where they are on record (tp-grades.js) */
+mec: x.unit.mec || '', hasMec: !!only && !!x.unit.mec,
 aria: meta.label + ', unidad ' + x.unit.n + (gn ? ', ' + gn : ''),
 items: x.items.map(row(x.grade))
 };
@@ -298,6 +311,12 @@ sub: (only ? 'Todas, jugadas o no, con lo que quieren decir' + (talks ? ', y sus
 : 'Lo que ya jugó la niña o el niño, lo último primero' + (talks ? ', y conversaciones para decir entre los dos.' : '.'))
 + ' Al final, cómo se dicen la y, la tilde nasal, el puso, la j y la h.',
 mute: { on: !!why, text: why },
+/* on paper the whole list prints, in two columns, without the buttons (index.html has the style): a button for it
+   where there is a mouse, a class's computer or one at home (on a phone, the browser's own menu) */
+print: {
+on: !!window.__tpSite && groups.length > 0 && typeof window.print === 'function' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches,
+go: () => window.print()
+},
 groups, again: repeat[0] || null,
 /* what the screen shows, in order: the words to go over, the units, and last the tips on saying them */
 parts: repeat.concat(groups, [{ tips: true, list: false, items: [] }]),

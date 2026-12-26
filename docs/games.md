@@ -8,17 +8,17 @@ night. Each unit ends with its big star, a quiz.
 | Game | What the child does | Ability |
 | --- | --- | --- |
 | Ehecha ha ehendu · *Mirá y escuchá* | meets the night's words, each heard as its card opens; on a night with a text (2.º grado's unit 6), then the whole poem, tongue twister or song on one card, a row for each line, heard line after line; under a thing with a use (3.º grado's unit 1), a row that says what to do with it | Ahendu |
-| Ehendu ha eiporavo · *Escuchá y elegí* | hears a word and taps its picture | Ahendu |
-| Emoñe'ẽ ha eiporavo · *Leé y elegí* | reads a word and taps its picture | Amoñe'ẽ |
+| Ehendu ha eiporavo · *Escuchá y elegí* | hears a word and taps its picture, among three in Preescolar and four from 1.º grado on; each word is asked twice | Ahendu |
+| Emoñe'ẽ ha eiporavo · *Leé y elegí* | reads a word and taps its picture, the same way | Amoñe'ẽ |
 | Ejapyhy mbyja · *Atrapá la estrella* | catches the floating star whose picture Mborevi'i names (on reading nights he writes it) | Ahendu, Amoñe'ẽ |
 | Ehendu porã · *Escuchá bien: ¿sí o no?* | hears Mborevi'i name a picture, sometimes wrongly on purpose, and answers Héẽ or Nahániri | Ahendu |
-| Moõpa oĩ? · *¿Dónde está?* | hears where a thing is (or reads it) and taps the scene that shows it, among the same things placed otherwise: on, under or beside the chair, near or far from Mborevi'i (2.º grado unit 5) | Ahendu |
+| Moõpa oĩ? · *¿Dónde está?* | hears where a thing is (or reads it) and taps the scene that shows it, among the same things placed otherwise: on, under or beside the chair, near or far from Mborevi'i (2.º grado unit 5; its first night, all orders, calls the game «Mborevi'i he'i») | Ahendu |
 | Mba'épa reikotevẽ? · *¿Qué necesitás?* | hears a task («Eitypei óga», sweep the house) and taps the thing it needs (the broom), then hears the whole of it with the thing in its place, «Eitypei óga typychápe» (3.º grado unit 1) | Ahendu |
 | Mborevi'i he'i · *Mborevi'i dice* | does what Mborevi'i says in a house of two rooms at night: turns the light or the television on or off, in the room where that is still to be done (3.º grado unit 1) | Ahendu |
 | Mbyja joja · *Estrellas iguales* | turns cards over to match each sound (or written word) with its picture | Ahendu, Amoñe'ẽ |
 | Ejapo ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
 | Ejapo ñe'ẽjoaju · *Armá la oración* | builds a sentence of the night from its words, with its capital and its full stop, one word too many among them (3.º grado unit 1) | Ahai |
-| Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «¿Con qué letra empieza?» (k, ch, s; j, h, y) and «¿Cuál está bien escrita?» (the word, or the word with its tilde or nasal mark wrong) | Ahai |
+| Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «Mba'éichapa oñepyrũ?» (how does it begin? k, ch, s; j, h, y) and «Mba'éichapa ojehai?» (how is it written? the word, or the word with its tilde or nasal mark wrong) | Ahai |
 | Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend; in 2.º grado's poem the child's lines hide their last word (its picture and a blank) until the child has said them | Añe'ẽ |
 | Ñe'ẽ opáva peteĩcha · *Palabras que riman* | hears a word (with the voice off, reads it) and taps the picture whose word ends the same; the other words end otherwise, and most begin like the right one (2.º grado unit 6) | Ahendu |
 | Ere pya'e · *Decilo rápido* | says a tongue twister on a beat, slow, fast and faster, its stress groups lit one after another | Añe'ẽ |
@@ -29,7 +29,7 @@ night. Each unit ends with its big star, a quiz.
 | Mávapa, moõpa, araka'épa? · *¿Quién, dónde, cuándo?* | answers who, where, when and what about a tale, each answer's picture filling a window of its map; after a miss the page that tells it opens and is read again (3.º grado unit 2) | Ahendu |
 | Ejapo peteĩ mombe'u · *Hacé un cuento* | makes a story by choosing when, who, where and what is found, hears it told, then tells it over the same pictures (3.º grado unit 2) | Añe'ẽ |
 | Mba'épa jajapo raẽ? · *¿Qué hacemos primero?* | puts the steps of a recipe, a mbeju, in order, three and then four, each heard as it goes in (3.º grado unit 1) | Ahendu |
-| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit; from a grade's second unit on, one of them (two from the third) is about a word of its earlier units (in 2.º grado's unit 6, among the questions a rhyme and a question about a line of another night's text; in 3.º grado's unit 1, what a task needs and what comes after a step of the recipe; in its unit 2, who, where, when or what in each of its tales) | Ahendu, Amoñe'ẽ |
+| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit; from a grade's second unit on, one of them (two from the third) is about a word of its earlier units (in the alphabet units, up to two are about a letter; in 2.º grado's unit 6, among the questions a rhyme and a question about a line of another night's text; in 3.º grado's unit 1, what a task needs and what comes after a step of the recipe; in its unit 2, who, where, when or what in each of its tales) | Ahendu, Amoñe'ẽ |
 
 ## How the nights are put together
 
@@ -38,9 +38,13 @@ night. Each unit ends with its big star, a quiz.
   up to two that the child missed the last time they were asked, then words at least six nights old that have not come
   back yet, then the one asked longest ago. It is none of the night's three games: the night's button says «Jaha! · ¿Te
   acordás?» for it, it gives no star, it ends in the night's first game, and closed it does not come again for that
-  night on that visit. Never a word the night teaches too, by ear only words that can be heard. Played night after
-  night, the share of a grade's words never asked again after their own night falls from 43 % to 15 % in Preescolar,
-  from 54 % to 14 % in 1.º grado and from 61 % to 28 % in 2.º grado (`tests/test-recall.js` counts it).
+  night on that visit. Never a word the night teaches too, by ear only words that can be heard. The last words of a
+  grade come back in the next one: its warm-ups begin with a word of the last two units of the grade before (one a
+  night, more on the first nights), played there and not asked since, or missed. Such a word is read, since its clip is
+  in the other grade's voice file; by ear it is asked only while that file is here. Played night after night, the share
+  of a grade's words never asked again after their own night falls from 43 % to 15 % in Preescolar, from 57 % to 14 % in
+  1.º grado and from 63 % to 29 % in 2.º grado, and of those never asked again a week or more later from 78 % to 33 %,
+  from 80 % to 31 % and from 85 % to 42 % (`tests/test-recall.js` counts it).
 - **A night's three games** (`gamesFor` in `project/tp-course.js`) change with the night's place in its unit, so that
   most nights differ from the one before (1.º grado's vowels, «Pundie» and «Moõpa?» keep their games, with other words
   and other questions), and every track trains the four abilities: the L1 track says the dialogues too. A listening game
@@ -89,7 +93,14 @@ night. Each unit ends with its big star, a quiz.
     keeps a live speaker: on a slow line it plays when its file comes. Once a grade's voice file has failed (offline, on
     a grade never loaded), its words are as with the voice off, written and their speaker crossed out, until the file
     comes ([Without a connection](offline.md)).
-- **Mistakes are gentle.** After a miss the word plays again; after two, the right answer glows (in the building and
+- **Each word is asked twice** in the picking and the catching games: once each, then once more in another order, six
+  rounds or one for each word where there are more (`C.twice`). One of the wrong pictures is a word of an earlier night
+  (in Preescolar, the second time a word is asked), so that tonight's pictures alone do not tell which are left. Asked
+  once each, half the words could be found by keeping off the pictures that were right before: a child who listened to
+  nothing and did only that got 61 rounds of 100 right at the first try, and now gets 26, as by chance.
+- **Mistakes are gentle.** After a miss Mborevi'i says «Eha'ã jey», then what the picture tapped is called, its card
+  lit, and then the word asked, again; after a right answer the word is said once more, and «Iporãite!» only at the end
+  (in the picking and catching games and the big star). After two misses the right answer glows (in the building and
   letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
   answer is one miss, and nothing is lost. A tap is no answer yet in the first 0.6 seconds of a question, nor while a
   finger goes on tapping the place it was tapping as the question came (`C.hasty`), until it has rested, twice as long
@@ -118,12 +129,18 @@ night. Each unit ends with its big star, a quiz.
   for a second at least, so that the second tap of a double tap does not end it, and the end card says «¡Practicaste en
   voz alta con Mborevi'i!» only to a child who used it, else «¡Escuchaste a Mborevi'i! La próxima, decilo vos también.»
   `tests/test-help.js` plays every game left alone and every one of these waits.
-- **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys, the rule shown above
-  them (with an example that is not a word of the night) and its question. On «¿Con qué letra empieza?» the keys are the
-  night's letters in their order (ch is one key) and the Spanish under the picture waits for the right key, since «sol»
-  or «carne» would point to a wrong letter (so it does on 1.º grado's «¿Con qué vocal empieza?», where «agua» under «y»
-  would point to the a); on «¿Cuál está bien escrita?» the two keys are the word and its wrong spelling, in a new order
-  each round, and a screen reader says what each has («con tilde», «sin marca nasal»).
+- **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys and the rule shown
+  above them (with an example that is not a word of the night); the question is in Guarani, as the rest of the game is.
+  On «Mba'éichapa oñepyrũ?» the keys are the night's letters in their order (ch is one key) and the Spanish under the
+  picture waits for the right key, since «sol» or «carne» would point to a wrong letter (so it does on the night of 1.º
+  grado's vowels, where «agua» under «y» would point to the a); on «Mba'éichapa ojehai?» the two keys are the word and
+  its wrong spelling, in a new order each round, and a screen reader says what each has («con tilde», «sin marca
+  nasal»). The nasal vowels, the puso and the spellings are asked of words without the mark too (`more`: avati beside
+  «avatí», jagua beside «jagu'a»), so that «the one with the little sign» is not always right; a missing nasal vowel has
+  its plain twin among its three keys.
+- **The big stars of the alphabet units ask letters too** (`C.letterQuestion`): one from each of up to two of their
+  letter nights, on a tile with the word's letter left out and three keys, or with the word and its wrong spelling on
+  two cards. With the voice off nothing on the screen gives the letter away.
 - **Where things are** (2.º grado's «Moõpa?»). A card that says where something is shows it as a scene: the book on the
   chair, the cat under it, the orange in the basket, the dog beside the bed, near Mborevi'i (who stands for the one who
   speaks) or far from him. The place game, a mode of «Ehendu ha eiporavo» (`project/Pick.dc.html`), asks each card of
@@ -189,16 +206,20 @@ night. Each unit ends with its big star, a quiz.
   own (`project/Scene.dc.html`: who is in them walks, runs and hides), a guess before its end («Máva raẽpa og̃uahẽta?»:
   two pictures, no wrong answer, and the end card says kindly whether it went so), then its pictures put in order. The
   second: the monkey who reads the footprints at the jaguar's cave, a guess, then «Mávapa, moõpa, araka'épa?»
-  (`project/Map.dc.html`) on both tales. The third: the race said with Mborevi'i, then «Ejapo peteĩ mombe'u»
+  (`project/Map.dc.html`) on both tales: one of the two wrong answers is the right one to another question of that tale
+  (a place where a person is asked for), so that the question word decides, and the Spanish of the question and the
+  answers comes once a card has been tapped. The third: the race said with Mborevi'i, then «Ejapo peteĩ mombe'u»
   (`project/Make.dc.html`): the child chooses when, who, where and what is found (144 stories), hears the story told in
   four pages, then tells it with the words put away and the chosen pictures to go by. Nobody records or judges it. The
   race is won with a trick, and the tale says nothing of it: the grown-ups' screen asks them to talk about whether it
   was fair (`care`).
-- **For a child who does not read yet** every line of their own in the speaking game has its picture above it (`pic` on
-  the line, in `project/tp-grades.js`), and a tap on a big picture says its word, line or page, as «Ehendu» does (in the
-  night's first game, the speaking game, the building game played with words, the letter game and the story). Asking
-  leave has a picture of its own, a raised hand beside the thing, and never the thing alone. In 1.º grado's vowels each
-  letter above plays a word of the night that starts with it (`tests/test-lines.js` holds all this).
+- **For a child who does not read yet** every line of a talk in the speaking game has its picture, their own above it
+  and Mborevi'i's in his speech bubble (`pic` on the line, in `project/tp-grades.js`); the first time in a game that it
+  is their turn he says so («Ndeháma!», as the microphone bounces); and a tap on a big picture says its word, line or
+  page, as «Ehendu» does (in the night's first game, the speaking game, the building game played with words, the letter
+  game and the story). Asking leave has a picture of its own, a raised hand beside the thing, and never the thing alone.
+  In 1.º grado's vowels each letter above plays a word of the night that starts with it (`tests/test-lines.js` holds all
+  this).
 - **Words come back.** Beside the words each night opens with (above), the big star of a unit asks one word (two from a
   grade's third unit on) of the grade's earlier units whose big star is lit, never with a picture already asked nor a
   word the unit teaches too, and shows it among pictures of its own unit, so that it is not the one picture from
@@ -213,8 +234,11 @@ night. Each unit ends with its big star, a quiz.
   nights of its unit alike, so that the picture seen least does not give the answer away.
 - **Motion.** One vocabulary of animations (`tests/keyframes.css`; `tests/test-keyframes.js` checks every board uses
   it). Mborevi'i hops at a right answer, flinches at a miss, perks up to listen, moves his mouth while a word plays and
-  blinks. The star just earned lands on tonight's list, the big star's stars are counted out, a new star flies into its
-  place in the grade's figure, and screens enter from the side the child is going. What a child touches answers: a tap
+  blinks. At a game's end the star comes in as large as a picture, a ring opening round it, and he cheers. The star just
+  earned lands on tonight's list once the child is looking at it, the big star's stars are counted out, a new star flies
+  into its place in the grade's figure, and stays a little larger than the others, and screens enter from the side the
+  child is going. The stars of the sky twinkle in steps, and the small cards of the order game stand still: drawn anew
+  sixty times a second, they kept a slow phone at work while nothing else moved. What a child touches answers: a tap
   on Mborevi'i asleep on the first screen wakes him, as «Epáy, Mborevi'i!» does, and a star of the path that does not
   open yet shakes, with the soft note of a miss, while he hops on the one that does. With reduced motion (the system
   setting) all of it is off, and nothing a child needs waits for an animation.
@@ -238,8 +262,9 @@ night. Each unit ends with its big star, a quiz.
   jugar.», and its button leads to them, as the sky's does. A child whom the app sent to a grade below their own, while
   theirs had nothing left to play («Mientras tanto», or the grade the sky picked), reads «¡Hay noches nuevas en 2.º
   grado!» on tonight's night or big star once theirs has nights to play again (a unit new there), with a second button
-  beside tonight's, «Jaha!» · «Ir a 2.º grado»; one who went to a lower grade by themselves is not told, since nothing
-  there is new to them. For both, the sky picks their own grade first while it has nights to play.
+  beside tonight's, «Jaha!» · «Ir a 2.º grado»; one who went to a lower grade by themselves reads «Tu grado es 2.º
+  grado.» there, with the same button: a small child who had tapped a grade in the sky stayed in it for good. For both,
+  the sky picks their own grade first while it has nights to play.
 - **The language of home** («¿Qué se habla en casa?») is asked after the grade, but not for Preescolar, played by ear
   with the same games in every home: a child who starts there goes straight to its figure and its path. A later grade
   picked from there (in the sky, on the path's card, or by a grown-up with «Cambiar de grado») asks for it first, and
@@ -259,6 +284,8 @@ night. Each unit ends with its big star, a quiz.
   second one within ten seconds opens it. Back from a screen that one of its buttons opened, it is as far down as it
   was, with the focus on that button. The screen says:
   - what the program asks for and what the app does;
+  - with another grade in play than the child's own, how that one goes («Su grado es 1.º grado: 9 de 24 noches…»), since
+    the noughts of a grade just opened look like progress lost;
   - how the child is doing: the stars, the nights played and the big stars lit, of those the grade has, and the words
     met; what a unit is made of (three nights and its big star) and each unit of the grade with its state, a lit one
     with nights left with how many of them are played; and a bar for each of the four abilities that counts the games
@@ -271,6 +298,11 @@ night. Each unit ends with its big star, a quiz.
   - the voice switch, with a line under it while this grade's voice has not come; and that in the songs and tongue
     twisters the voice neither sings nor keeps the beat: it says the words, the app marks the beat with ticks, and a
     grown-up best says them too, with the child;
+  - for who hears nothing, to turn the device's volume up (a page cannot tell that it is down; the first screen says it
+    too, once Mborevi'i has said his name);
+  - «Para tenerla a mano», on Android, until the app is opened from its icon: where the browser's menu has «Agregar a la
+    pantalla…» or, when the browser itself offers to put the app there, a button that asks for it; and, in a wide window
+    with a mouse, the two keys that make the app large on a class's screen;
   - where the progress is kept, and that the app works without a connection;
   - «Sobre Mborevi Rape»: not an official MEC app; the code, the voice's licence, the version, how the Guarani was made
     and that no teacher of it has gone over it yet, the questions for one ([PREGUNTAS.md](../PREGUNTAS.md)), the
@@ -279,12 +311,15 @@ night. Each unit ends with its big star, a quiz.
     sends nothing.
 - **«Palabras para practicar»**, a link of that screen: the words of the nights played, the unit and the night last
   played first (by when their words were last asked), each thing with what it is used for, and the nights' dialogues
-  whole («Entre los dos»), each line with whose it is («Vos, de maestra o maestro», «Tu hija o hijo»), so that the two
-  can say them at home. All have their meaning and a button that plays the clip (a word still waiting for approval says
-  «sin voz todavía», and so does each of a grade whose voice file failed, under a note that says why); then come four
-  tips on saying them (the y, the nasal mark on a vowel or on the g, the puso, the j and the h). «Ver sus palabras»,
-  beside each unit of the list that is written, opens the same screen on that unit alone, played or not, all its nights
-  from the first, and says how many of its words have no voice yet: for who prepares a class, or tonight at home.
+  whole («Entre los dos»), each line with whose it is («Vos, de maestra o maestro», «La niña o el niño»), so that the
+  two can say them at home. All have their meaning and a button that plays the clip (a word still waiting for approval
+  says «sin voz todavía», and so does each of a grade whose voice file failed, under a note that says why); then come
+  four tips on saying them (the y, the nasal mark on a vowel or on the g, the puso, the j and the h). «Ver sus
+  palabras», beside each unit of the list that is written, opens the same screen on that unit alone, played or not, all
+  its nights from the first, and says how many of its words have no voice yet: for who prepares a class, or tonight at
+  home. Under the unit's title stand the points of the MEC's program it covers («Del programa del MEC: …», `mec` in
+  `project/tp-grades.js`), where they are on record in [MEC.md](../MEC.md). On a computer «Imprimir» puts the list on
+  paper, whole and in two columns, without the buttons.
 - **A unit opened by a grown-up.** A tap on a unit of their list that is written opens it on the path, lit or not and
   whatever its turn: the one the class is on this week, say. All its nights and its big star are then open, in any
   order, and what is played there counts as always. It stays open, night after night and the next time the app opens

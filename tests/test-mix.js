@@ -105,8 +105,62 @@ const SYNTH = [
     probe: (h) => h.steps((s, st, where) => {
       if (s.kind !== 'check') return;
       const ch = h.draw('Check', st, where);
-      if (ch && ch.c.qList.some((q) => q.kind)) h.fail('the big star at ' + where + ' asks about the texts');
+      if (ch && ch.c.qList.some((q) => q.kind && q.kind !== 'letter')) h.fail('the big star at ' + where + ' asks about the texts');
     }) })),
+  { drop: 'letterQuestion', does: 'every big star asks about words, and none about a letter',
+    probe: (h) => {
+      let n = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'check') return;
+        const letters = (d) => d.c.qList.filter((q) => q.kind === 'letter').length, d = h.draw('Check', st, where), w = h.whole(() => h.draw('Check', st, where + ' (the whole engine)'));
+        if (d && (letters(d) || d.v.dots.length !== (w ? w.v.dots.length : 0))) h.fail('the big star at ' + where + ' asks ' + letters(d) + ' letters, ' + d.v.dots.length + ' questions');
+        if (w) n += letters(w);
+      });
+      if (n < 12) h.fail('only ' + n + ' letters are asked beside the whole engine: the check is not reached');
+    } },
+  { drop: 'twice', does: 'the picking and the catching game ask each word once, in the order dealt',
+    probe: (h) => {
+      let more = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'night') return;
+        h.C.gamesFor(s, st.track).filter((k) => /^(pick|read|catch)$/.test(k)).forEach((k) => {
+          const at = where + ' ' + k, step = Object.assign({}, st, { game: k }), b = k === 'catch' ? 'Catch' : 'Pick';
+          const d = h.draw(b, step, at), w = h.whole(() => h.draw(b, step, at + ' (the whole engine)'));
+          if (!d || !w) return;
+          const words = d.c.plan ? d.c.plan(d.c.view()).rounds.map((r) => r.target.gn) : d.c.wordsList.map((x) => x.gn);
+          /* (the catching game goes on to three with a word again, as it did, where a night has two it can ask) */
+          const once = new Set(words).size, fills = k === 'catch' && once < 3 && words.length === 3;
+          if (words.length !== d.v.dots.length || (once !== words.length && !fills)) h.fail(at + ' asks ' + words.join(', '));
+          if (w.v.dots.length > d.v.dots.length) more++;
+        });
+      });
+      if (more < 30) h.fail('only ' + more + ' games ask a word twice beside the whole engine: the check is not reached');
+    } },
+  { drop: 'nasalKeys', does: 'the missing nasal vowel has the three keys it had: its own, its plain one and another',
+    probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
+      const d = h.draw('Letters', h.step('g1', t, 'g1u02n2', { game: 'letters' }), 'g1u02n2 ' + t + ' letters');
+      if (d && (d.v.keys.length !== 3 || new Set(d.v.keys.map((k) => k.t)).size !== 3)) h.fail('g1u02n2 ' + t + ' letters: its keys are ' + d.v.keys.map((k) => k.t).join(', '));
+    }) },
+  { drop: 'LETTER_ASK', does: "the letter games ask in Spanish, with each night's own question",
+    probe: (h) => {
+      let n = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'night' || h.C.gamesFor(s, st.track).indexOf('letters') < 0) return;
+        const step = Object.assign({}, st, { game: 'letters' }), d = h.draw('Letters', step, where + ' letters'), w = h.whole(() => h.draw('Letters', step, where + ' letters (the whole engine)'));
+        if (d && (d.v.ask.lang !== 'es' || !/^¿.+\?$/.test(d.v.ask.text))) h.fail(where + ' letters asks «' + d.v.ask.text + '» (' + d.v.ask.lang + ')');
+        if (w && w.v.ask.lang === 'gn') n++;
+      });
+      if (n < 10) h.fail('only ' + n + ' letter games ask in Guarani beside the whole engine: the check is not reached');
+    } },
+  { drop: 'nameOf', does: 'the night of orders names its game as every place game is named',
+    probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
+      const st = h.step('g2', t, 'g2u05n1', { game: 'place' }), where = 'g2u05n1 ' + t;
+      const title = (d) => d && d.v.titleGn, d = h.draw('Pick', st, where + ' place'), w = h.whole(() => h.draw('Pick', st, where + ' place (the whole engine)'));
+      if (title(d) !== h.C.GAMES.place.gn) h.fail(where + ': its game is titled «' + title(d) + '»');
+      if (title(w) !== h.C.GAMES.house.gn) h.fail(where + ': beside the whole engine its game is titled «' + title(w) + '»: the check is not reached');
+      const n = h.draw('Tonight', h.step('g2', t, 'g2u05n1', { screen: 'Tonight' }), where + ' tonight');
+      if (n && !JSON.stringify(n.v).includes(h.C.GAMES.place.gn)) h.fail(where + ': tonight does not name the place game');
+    }) },
   { drop: 'TEXT_UI', does: "the first game takes its text card's own words from the board's table (none): every night, its words and its text card",
     probe: (h) => h.steps((s, st, where) => {
       if (s.kind !== 'night') return;

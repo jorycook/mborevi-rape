@@ -125,11 +125,11 @@ asks.forEach(({ g, s, w }) => {
 check('some requests are picked beside the thing', beside >= 6, beside);
 
 /* ---------- the big pictures speak ---------- */
-const drawn = (name, size, to) => new RegExp('<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '"[^>]*onClick="\\{\\{ ' + to + ' \\}\\}"').test(text(name));
-check('the first game\'s picture', drawn('Meet', 196, 'listen'));
-check('the picture of the word to build', drawn('Build', 132, 'listen'));
-check('the letters\' picture', drawn('Letters', 110, 'tapPic'));
-check('a line\'s picture', drawn('Say', '\\{\\{ item.picSize \\}\\}', 'item.tapPic'));
+const drawn = (name, size, to) => new RegExp('<svg viewBox="0 0 100 100"[^>]*onClick="\\{\\{ ' + to + ' \\}\\}"[^>]*style="width: \\{\\{ ' + size + ' \\}\\}; height: \\{\\{ ' + size + ' \\}\\}').test(text(name));
+check('the first game\'s picture', drawn('Meet', 'card.side', 'listen'));
+check('the picture of the word to build', drawn('Build', 'picSize', 'listen'));
+check('the letters\' picture', drawn('Letters', 'picSize', 'tapPic'));
+check('a line\'s picture', drawn('Say', 'item.picSize', 'item.tapPic'));
 check('the story\'s picture', /<div data-tap="" onClick="\{\{ tapScene \}\}"[^>]*width: 358px; height: 300px/.test(text('Story')));
 {
   const m = mount('Meet', 'g1', 'L2', 'g1u03n1', 'meet'); said = []; m.v().listen();

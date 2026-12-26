@@ -19,22 +19,22 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
   const wait = (ms) => p.waitForTimeout(ms);
   const shot = async (name) => { await p.screenshot({ path: OUT + name + '.png' }); log.push('shot ' + name); };
   /* (a star's card takes no tap in its first moment, as a question does: tpCourse.hasty) */
-  const click = async (role, name, opts) => { const el = p.getByRole(role, { name }).first(); if (/Seguir|juego que sigue/.test(String(name))) { await el.waitFor(); await wait(700); } await el.click(opts); await wait(650); };
+  const click = async (role, name, opts) => { const el = p.getByRole(role, { name }).first(); if (/¡Vamos!/.test(String(name))) { await el.waitFor(); await wait(700); } await el.click(opts); await wait(650); };
   const visible = async (role, name) => (await p.getByRole(role, { name }).count()) > 0 && p.getByRole(role, { name }).first().isVisible();
   /* a game of pictures (Pick, its rhyme game) answered round by round, each picture in turn until the right one (a
      screenshot of the second round's first answer, when named). A question takes no tap in its first moment
      (tpCourse.hasty): the finger rests before each */
   const DRAWN = 'button[aria-label^="Dibujo:"]';
   const pickAll = async (opts, feedback, cards = DRAWN) => {
-    for (let round = 0; round < 12 && !(await visible('link', /Seguir/)); round++) {
+    for (let round = 0; round < 12 && !(await visible('link', /¡Vamos!/)); round++) {
       /* a round answered right (the first try may have been) gives way to the next one, or to the end card, after
          «Iporãite!» or the word itself: wait for a picture that can be tapped again */
       await p.waitForFunction((cards) => [...document.querySelectorAll(cards)].some((x) => x.getAttribute('aria-disabled') !== 'true')
-        || [...document.querySelectorAll('a')].some((x) => /Seguir/.test(x.textContent)), cards, { timeout: 8000 }).catch(() => {});
+        || [...document.querySelectorAll('a')].some((x) => /¡Vamos!/.test(x.textContent)), cards, { timeout: 8000 }).catch(() => {});
       await wait(700);
       const n = await opts.count();
       for (let k = 0; k < n; k++) {
-        if (await visible('link', /Seguir/)) break;
+        if (await visible('link', /¡Vamos!/)) break;
         const o = opts.nth(k);
         if ((await o.getAttribute('aria-disabled')) === 'true') continue;
         await o.click(); await wait(300);
@@ -48,7 +48,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
      as it comes in) */
   const sayAll = async (named, seen) => {
     for (let i = 0; i < 10; i++) {
-      if (await visible('link', /Seguir/)) break;
+      if (await visible('link', /¡Vamos!/)) break;
       if (seen) await seen(i);
       if (named(i, 'in')) await shot(named(i, 'in'));
       if (await visible('button', /Empezar a decirlo|Decirlo otra vez/)) await click('button', /Empezar a decirlo/);
@@ -76,9 +76,9 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
       // Meet: next card until the end panel
-      for (let i = 0; i < 12 && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
+      for (let i = 0; i < 12 && !(await visible('link', /¡Vamos!/)); i++) await upei(p);
       await shot('03-meet-done');
-      await click('link', /Al juego que sigue/);
+      await click('link', /¡Vamos!/);
       await shot('04-tonight-one-done');
       await click('link', /^Jaha!/);
       // Pick: a first try (may be wrong), then answer every round
@@ -88,13 +88,13 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await shot('05-pick-first-try');
       await pickAll(opts, '06-pick-feedback');
       await shot('07-pick-done');
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
       await shot('08-third-game');
       // Say: say each phrase, then go on
       await sayAll((i, when) => (i === 0 && when === 'said' ? '09-say-heard' : ''));
       await shot('10-say-done');
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       await wait(1800);
       await shot('11-main-walked');
       /* the grown-ups' icon opens on a press-and-hold (its ring fills; letting go once it is full opens their
@@ -115,25 +115,25 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /^Jaha!/);
       // the words from before, then Meet: the words, then the text card (the whole poem), then its end
       if (!(await recall(p))) throw new Error('the night did not open on the words from before');
-      for (let i = 0; i < 16 && !(await p.locator('#frame button[aria-labelledby]').count()) && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
+      for (let i = 0; i < 16 && !(await p.locator('#frame button[aria-labelledby]').count()) && !(await visible('link', /¡Vamos!/)); i++) await upei(p);
       if (!(await p.locator('#frame button[aria-labelledby]').count())) throw new Error('the text card did not come after the words');
       await shot('14-unit6-text-card');
-      for (let i = 0; i < 4 && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
-      await click('link', /Al juego que sigue/);
+      for (let i = 0; i < 4 && !(await visible('link', /¡Vamos!/)); i++) await upei(p);
+      await click('link', /¡Vamos!/);
       // the rhyme game: every round answered
       await click('link', /^Jaha!/);
       if (!(await p.locator('#frame [role="img"][aria-label^="Palabra:"]').count())) throw new Error('the rhyme game did not open');
       await shot('15-unit6-rhyme');
       await pickAll(p.getByRole('button', { name: /^Dibujo:/ }), '16-unit6-rhyme-right');
       await shot('17-unit6-rhyme-done');
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       // the poem said in turns, the child's lines with their last word hidden, then written in
       await click('link', /^Jaha!/);
       await sayAll((i, when) => (i === 1 ? (when === 'in' ? '18-unit6-hidden-word' : '19-unit6-written-in') : ''), async (i) => {
         if (i === 1 && !(await p.getByText(/espacio en blanco/).count())) throw new Error('the child\'s line of the poem came with no hidden word');
       });
       await shot('20-unit6-say-done');
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       await wait(1800);
       await shot('21-unit6-night-done');
     }
@@ -145,29 +145,29 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
       if (!(await recall(p))) throw new Error('the night did not open on the words from before');
-      for (let i = 0; i < 16 && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
-      await click('link', /Al juego que sigue/);
+      for (let i = 0; i < 16 && !(await visible('link', /¡Vamos!/)); i++) await upei(p);
+      await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
       const things = p.locator('#frame button[aria-label^="Luz de la "], #frame button[aria-label^="Televisor de la "]');
       if (!(await things.count())) throw new Error('the house did not open');
       await shot('23-grade3-house');
       /* each instruction: every lamp and set in turn until one does what was said; they answer again once the next
          instruction comes (or the end card does) */
-      const ready = () => p.waitForFunction(() => [...document.querySelectorAll('#frame a')].some((x) => /Seguir/.test(x.textContent)) || ![...document.querySelectorAll('#frame button')].some((x) => /^(Luz|Televisor) de la /.test(x.getAttribute('aria-label')) && x.getAttribute('aria-disabled') === 'true'), null, { timeout: 8000 });
+      const ready = () => p.waitForFunction(() => [...document.querySelectorAll('#frame a')].some((x) => /¡Vamos!/.test(x.textContent)) || ![...document.querySelectorAll('#frame button')].some((x) => /^(Luz|Televisor) de la /.test(x.getAttribute('aria-label')) && x.getAttribute('aria-disabled') === 'true'), null, { timeout: 8000 });
       for (let round = 0; round < 9; round++) {
         await ready();
-        if (await visible('link', /Seguir/)) break;
+        if (await visible('link', /¡Vamos!/)) break;
         await wait(700);
         if (round === 2) await shot('24-grade3-second-house');
         for (let k = 0; k < await things.count(); k++) { await things.nth(k).click(); await wait(350); if (await p.getByText(/Iporãite!/).count()) break; }
       }
-      if (!(await visible('link', /Seguir/))) throw new Error('the house did not end');
+      if (!(await visible('link', /¡Vamos!/))) throw new Error('the house did not end');
       await wait(700);
       await shot('25-grade3-house-done');
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
       await sayAll((i, when) => (i === 1 && when === 'said' ? '26-grade3-say' : ''));
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       await wait(1800);
       await shot('27-grade3-night-done');
     }
@@ -180,8 +180,8 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
       if (!(await recall(p))) throw new Error('the night did not open on the words from before');
-      for (let i = 0; i < 16 && !(await visible('link', /Al juego que sigue/)); i++) await upei(p);
-      await click('link', /Al juego que sigue/);
+      for (let i = 0; i < 16 && !(await visible('link', /¡Vamos!/)); i++) await upei(p);
+      await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
     };
     /* where a tale is: its dots («Página 3 de 7», «Pregunta, después de la página 4 de 7», «Parte 2 de 3: …») */
@@ -191,7 +191,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await night('g3u02n2', '28-tales-path');
       // the tale: every page heard, the guess before its end (a picture chosen, then «Upéi»), then its end card
       const seen = [];
-      for (let i = 0; i < 24 && !(await visible('link', /Seguir/)); i++) {
+      for (let i = 0; i < 24 && !(await visible('link', /¡Vamos!/)); i++) {
         const at = await dots();
         if (seen[seen.length - 1] === at) throw new Error('the tale stays on «' + at + '»');
         seen.push(at);
@@ -209,16 +209,16 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       if (seen.length !== 8 || seen.filter((x) => /^Pregunta/.test(x)).length !== 1) throw new Error('the tale was not seven pages and a guess: ' + seen.join(', '));
       await wait(700);
       await shot('31-tale-end');
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       // the map: who, where, when and what of both tales, each picture in turn until the right one
       await click('link', /^Jaha!/);
       if (!/^Cuento 1 de 2/.test(await dots())) throw new Error('the map of questions did not open: ' + (await dots()));
       await shot('32-tales-map');
       const answers = '#frame button[aria-disabled][aria-label*=": "]';
       await pickAll(p.locator(answers), '33-tales-map-answered', answers);
-      if (!(await visible('link', /Seguir/))) throw new Error('the map of questions did not end: ' + (await dots()));
+      if (!(await visible('link', /¡Vamos!/))) throw new Error('the map of questions did not end: ' + (await dots()));
       await shot('34-tales-map-done');
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       await wait(1800);
       await shot('35-tales-night-done');
     }
@@ -226,13 +226,13 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await night('g3u02n3');
       // the race told in turns
       await sayAll((i, when) => (i === 1 ? (when === 'in' ? '36-race-turn' : '37-race-told') : ''));
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       // a tale of the child's own: when, who, where and what (a choice goes on by itself), told in four pages, then
       // told by the child
       await click('link', /^Jaha!/);
       if (!/^Parte 1 de 3/.test(await dots())) throw new Error('the making of a tale did not open: ' + (await dots()));
       const parts = {};
-      for (let i = 0; i < 24 && !(await visible('link', /Seguir/)); i++) {
+      for (let i = 0; i < 24 && !(await visible('link', /¡Vamos!/)); i++) {
         const at = await dots();
         if (parts[at]) throw new Error('the making of a tale stays on «' + at + '»');
         parts[at] = 1;
@@ -247,10 +247,10 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
         if (/^Parte 3/.test(at) && !parts.mine) { parts.mine = 1; await shot('40-made-mine'); }
         if (await visible('link', /Opa!/)) await click('link', /Opa!/); else await upei(p);
       }
-      if (!parts.told || !parts.mine || !(await visible('link', /Seguir/))) throw new Error('the made tale was not told, or did not end: ' + Object.keys(parts).join(', '));
+      if (!parts.told || !parts.mine || !(await visible('link', /¡Vamos!/))) throw new Error('the made tale was not told, or did not end: ' + Object.keys(parts).join(', '));
       await wait(700);
       await shot('41-made-end');
-      await click('link', /Seguir/);
+      await click('link', /¡Vamos!/);
       await wait(1800);
       await shot('42-tales-unit-path');
       // the unit's big star: its questions about both tales

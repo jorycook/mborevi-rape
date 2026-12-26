@@ -133,7 +133,7 @@
   html { height: 100%; }
   html, body { margin: 0; background: #140D45; overscroll-behavior: none; touch-action: manipulation; }
   body { min-height: 100%; display: flex; }
-  #box { margin: auto; position: relative; flex: none; width: 390px; height: 844px; }
+  #box { margin: auto; position: relative; flex: none; width: 390px; height: 844px; overflow: hidden; }
   /* no grey or blue box over a tapped button on Android: each button answers a press with its own motion */
   #frame { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; -webkit-tap-highlight-color: transparent; }
   /* a high-contrast theme of the system keeps the app's own colours, whose contrast is good: with the theme's, the
@@ -161,6 +161,10 @@
   @keyframes tp-nap-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   @keyframes tp-nap-zz { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.45; transform: translateY(-4px); } }
   @media (prefers-reduced-motion: reduce) { #loading * { animation: none !important; transition: none !important; } }
+  /* a letter to measure: 100 px high, unless the phone makes a page's letters larger (Safari's «aA»); its padding is what
+     the phone draws over the page itself (a status bar, the line at the bottom) */
+  #letter { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; font: 100px/1 system-ui, sans-serif; white-space: nowrap;
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0); }
   #turn { position: fixed; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); color: #FFF7EC; text-align: center;
     margin: 0; padding: 12px 8px; border: 0; background: none; font: 700 15px/1.35 system-ui, sans-serif; cursor: pointer; }
   #turn[hidden] { display: none; }
@@ -170,6 +174,20 @@
   #whole { position: fixed; left: 0; top: 0; z-index: 9; width: 64px; height: 64px; box-sizing: border-box; padding: 0; border-radius: 32px;
     border: 3px solid #3B2418; background: #FFD34E; display: flex; align-items: center; justify-content: center; transform-origin: 0 0; cursor: pointer; }
   #whole[hidden] { display: none; }
+  /* on paper: the whole of the list that shows (a unit's words), in two columns, without the buttons */
+  @media print {
+    @page { margin: 12mm; }
+    html, body { height: auto; background: #fff !important; }
+    body { display: block; }
+    #box, #frame { position: static !important; width: auto !important; height: auto !important; transform: none !important; overflow: visible !important; }
+    #frame h1 { outline: none !important; }
+    #turn, #whole, #letter, #frame button, #frame a[aria-label^="Volver"] { display: none !important; }
+    #frame [style*="--list-h"], #frame [style*="overflow-y"] { display: block !important; width: auto !important; height: auto !important;
+      overflow: visible !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+    #frame section { display: block !important; columns: 2; column-gap: 6mm; margin-top: 4mm; }
+    #frame section > div { break-inside: avoid; margin-bottom: 1.6mm; }
+    #frame section:last-of-type { break-inside: avoid; }
+  }
 </style>
 <noscript><style>#loading { display: none; }</style></noscript>
 <script defer src="runtime/vendor/react.production.min.js" onerror="window.__tpShellCut = 1"></script>
@@ -184,11 +202,12 @@
 </div>
 <noscript><p class="msg">Mborevi Rape necesita JavaScript: activalo en el navegador para jugar.</p></noscript>
 </div></div>
+<div id="letter" aria-hidden="true">a</div>
 <button type="button" id="turn" hidden><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="10" width="22" height="40" rx="5" stroke="#FFF7EC" stroke-width="4"/><path d="M34 44h6" stroke="#FFF7EC" stroke-width="4"/><path d="M9 40A22 22 0 0 1 12 15" stroke="#FFD34E" stroke-width="4"/><path d="M5 21l7-6 6 7" stroke="#FFD34E" stroke-width="4"/></svg>Girá el aparato para verlo más grande, <b>o tocá acá</b></button>
 <button type="button" id="whole" aria-label="Ver toda la pantalla" hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3B2418" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 <script>
 (function () {
-  var box = document.getElementById('box'), frame = document.getElementById('frame'), turn = document.getElementById('turn'), whole = document.getElementById('whole');
+  var letter = document.getElementById('letter'), box = document.getElementById('box'), frame = document.getElementById('frame'), turn = document.getElementById('turn'), whole = document.getElementById('whole');
   var started = false;
   function media(q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } }
   /* Every start is on the path or the Moon: history entries left above the page's own (a reload in a game, a tab the
@@ -217,7 +236,12 @@
      home, the grade's sky), are text in a list that scrolls by itself, so nothing is hidden by showing less of it at
      once: in a window too short for the whole drawing they fill its width instead, up to their own size (13 px text
      would be under 9 px on a small phone), and are as tall as the window (--list-h, at least LIST_H of the
-     drawing). So does the board that asks who plays, whose cards take the height there is. */
+     drawing). So does the board that asks who plays, whose cards take the height there is.
+     In a window short for its width (a small phone, any phone with its browser's bars) the room goes first that the
+     drawing keeps for a phone's own status bar and for the line at its bottom, where nothing is drawn (its first 36 px
+     and its last 20), but for what the phone does draw over the page there. Then a screen that says how short it can be (data-need on its board: a game, whose pictures
+     give way) is made as short as the window needs, and so is drawn wider: every word and button in it larger. Not
+     where the phone's own setting makes the letters larger already: its lines then need the height of the whole. */
   var zoom = 1, last = null, list = false, large = false;
   /* The zoom in force as the page opens, read once the window's outer size is known: with a mouse (a phone has no such
      zoom), one of the browser's own steps (Chrome's and Edge's) by which the page's window, grown, is as wide as the
@@ -234,7 +258,7 @@
     }
     return 1;
   }
-  var LISTS = ['Grownups', 'Words', 'Grade', 'Home', 'Ready', 'Players'], LIST_H = 420;
+  var LISTS = ['Grownups', 'Words', 'Grade', 'Home', 'Ready', 'Players'], LIST_H = 420, need = 844;
   function phoneSideways() {
     var sc = window.screen || {};
     if (!media('(pointer: coarse)') || !(Math.min(sc.width || 0, sc.height || 0) < 600)) return false;
@@ -267,30 +291,56 @@
         media('(pointer: fine)')) zoom = Math.max(1, zoom * now.r / last.r);
     zoom = Math.max(zoom, already(now));
     last = now;
-    var s = Math.min(w * zoom / 390, h * zoom / 844, 1.5);
+    var over = window.getComputedStyle(letter), bar = parseFloat(over.paddingTop) || 0, line = parseFloat(over.paddingBottom) || 0;
+    var above = Math.max(0, 36 - bar), empty = above + Math.max(0, 20 - line);
+    var full = Math.min(w * zoom / 390, 1.5), short = need < 844 && !(letter.offsetHeight - bar - line > 105) ? need : 844;
+    var s = Math.min(full, h * zoom / (short - empty));
     var sideways = phoneSideways();
     var least = sideways ? (large ? Math.min(1, w / 390) : 0.2) : 0.6;
     if (!(s > least)) s = least;
-    var tall = 844;
-    if (list) {
-      var wide = Math.min(w * zoom / 390, Math.max(s, 1), h * zoom / LIST_H);
-      if (wide > s) { s = wide; tall = Math.min(844, h * zoom / s); }
-    }
+    if (list) s = Math.max(s, Math.min(w * zoom / 390, Math.max(s, 1), h * zoom / LIST_H));
+    /* the drawing's height that shows at that size; what it lacks of the whole comes off the empty room first */
+    var room = h * zoom / s, cut = Math.min(empty, Math.max(0, 844 - room)), top = empty ? cut * above / empty : 0;
+    var tall = Math.min(844, Math.max(list ? LIST_H + cut : short, room + cut));
     if (tall < 844) frame.style.setProperty('--list-h', tall + 'px'); else frame.style.removeProperty('--list-h');
     frame.style.height = tall + 'px';
     box.style.width = 390 * s + 'px';
-    box.style.height = tall * s + 'px';
-    frame.style.transform = 'scale(' + s + ')';
+    box.style.height = (tall - cut) * s + 'px';
+    frame.style.transform = (cut ? 'translateY(' + -top * s + 'px) ' : '') + 'scale(' + s + ')';
     var side = (w - 390 * s) / 2;
     putAway(turn, !(sideways && s < 0.5 && side >= 120));
     if (!turn.hidden) turn.style.width = Math.min(220, side - 32) + 'px';
   }
-  /* which screen shows and how many stars there are (App says so): a list is fitted its own way, and from the first
-     star on the browser is asked to keep them (keepData, below) */
+  /* what shows beside the drawing, in a window of another shape, goes on with the colours of its screen's own ground */
+  var CREAM = '#FFF7EC', SKY = 'linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%)', NIGHT = 'linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%)';
+  var GROUND = {
+    Story: CREAM, Make: CREAM, Grownups: CREAM, Words: CREAM,
+    Welcome: 'linear-gradient(180deg, #0E0832 0%, #1E1460 50%, #3B2585 100%)', Grade: NIGHT, Home: NIGHT, Ready: NIGHT, Players: NIGHT, Tonight: NIGHT, House: NIGHT,
+    Main: 'linear-gradient(180deg, #110A38 0%, #1E1460 42%, #33207E 78%, #4A2A8F 100%)',
+    Check: 'linear-gradient(180deg, #2C1B74 0%, #33207E 25%, #1E1460 70%, #110A38 100%)',
+    Shine: 'linear-gradient(180deg, #1E1460 0%, #1E1460 60%, #0E0832 100%)',
+    Sky: 'linear-gradient(180deg, #F7A86E 0%, #B9619E 12%, #4A2A8F 26%, #1E1460 58%, #110A38 100%)'
+  };
+  /* which screen shows and how many stars there are (App says so): a list is fitted its own way, a board that says how
+     short it can be by that (one from an earlier version says nothing, and is drawn whole), and from the first star on
+     the browser is asked to keep them (keepData, below) */
   function shows(name, stars) {
-    var is = LISTS.indexOf(name) >= 0;
-    if (is !== list) { list = is; fit(); }
+    document.body.style.background = name ? GROUND[name] || SKY : '';
+    var is = LISTS.indexOf(name) >= 0, el = is ? null : frame.querySelector('[data-need]'), n = (el && +el.getAttribute('data-need')) || 844;
+    if (is !== list || n !== need) { list = is; need = n; fit(); }
     if (stars > 0) keepData();
+  }
+  /* the browser's own offer to put the app on the home screen (Chrome on Android, while it is not there): kept for the
+     grown-ups' screen, which has a button for it. Whether there is one; and with ask, from that button's tap, it shows */
+  var offer = null;
+  window.addEventListener('beforeinstallprompt', function (e) { offer = e; });
+  window.addEventListener('appinstalled', function () { offer = null; });
+  function install(ask) {
+    if (!offer || !ask) return !!offer;
+    var it = offer;
+    offer = null;
+    try { var done = it.prompt(); if (done && done.catch) done.catch(function () {}); } catch (e) { return false; }
+    return true;
   }
   window.addEventListener('resize', function () { fit(); soon(); });
   try { if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', fit); } catch (e) {}
@@ -630,7 +680,7 @@
     DC.configure({ boardLinks: 'app', fonts: { 'https://fonts.googleapis.com/css2': 'runtime/fonts/fonts.css' },
       also: [runtimeText], down: lineDown, startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
     /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere */
-    window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); }, shows: shows };
+    window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); }, shows: shows, install: install };
   }
   /* every board at once (a board that fails here is asked for again by the one that imports it, which then fails the
      start, and the page says so; on a phone that has copies of the rest, only the screen that needs it goes without,

@@ -4,9 +4,10 @@
 # (numpy and scipy installed for those on waves and of the MP3 step), then a browser: the share picture (site/og.png)
 # held to what tools/render/site-images.js draws, every voice clip decoded, five nights played through the site's start
 # page (1.º grado's first, the first of 2.º grado's unit 6, 3.º grado's second, and the two of its tales in which a
-# child answers on the map and makes a story), and five passes of tools/render/overflow.js (a minute or so each): the
-# sky's sheets of units and the pairs game's word cards (--words), the path's header with every unit (--heads), 3.º
-# grado's unit 1 (--g3) and unit 2 (--tales), screen by screen, and the app's other screens (--screens).
+# child answers on the map and makes a story), every game drawn as short as a small phone's window makes it
+# (tools/render/fits.js), and five passes of tools/render/overflow.js (a minute or so each): the sky's sheets of units
+# and the pairs game's word cards (--words), the path's header with every unit (--heads), 3.º grado's unit 1 (--g3) and
+# unit 2 (--tales), screen by screen, and the app's other screens (--screens).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about 40 minutes),
 # and tools/render/mix-check.js (about 16 minutes here), in a job of its own. GitHub Pages publishes the site from the
@@ -137,6 +138,11 @@ jobs:
           node tools/render/overflow.js --g3
           node tools/render/overflow.js --tales
           node tools/render/overflow.js --screens
+
+      # on the same server: every game of every written night, each round as it opens, missed and answered, on a board as
+      # short as it says it can be drawn (data-need): nothing past its floor (exits 1 when something is)
+      - name: Every game in a short window (fits.js)
+        run: node tools/render/fits.js
 
       - name: What the site adds (tools/render/site-checks.js)
         if: ${{ inputs.site_checks }}

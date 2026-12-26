@@ -9,10 +9,12 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    The tests of a grade's units read the records of all of them, so a clip that no record tells of fails.
 2. **Write the lessons.** The unit takes the place of its `soon(…)` line: `nights`, each with its title, its Spanish,
    three to six `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
-   does not play the usual three. Its line in the grade's `canBy` (`window.__tpMeta`) is what the screens then say that
-   the child can do. What a game reads of its night beyond that (`letters`, `text`, `tale`, `steps`…) is told at the
-   head of that game's board and in `project/tp-course.js`; the file's head comment tells what the MEC asks of each
-   grade, and the units written are the examples.
+   does not play the usual three. `care` is a line for grown-ups, shown on their screen, and `mec` the points of the
+   MEC's program it covers, with their pages as [MEC.md](../MEC.md) has them, shown under the title of its words. Its
+   line in the grade's `canBy` (`window.__tpMeta`) is what the screens then say that the child can do. What a game reads
+   of its night beyond that (`letters`, `text`, `tale`, `steps`…) is told at the head of that game's board and in
+   `project/tp-course.js`; the file's head comment tells what the MEC asks of each grade, and the units written are the
+   examples.
 3. **Draw its pictures** in `tools/art/pics.js`, and write the app's file again ([Pictures](pictures.md)).
 4. **Write its names down,** under which a phone keeps a child's progress: `node tests/test-names.js --write`. A night
    whose name changes later needs a line in `window.__tpRenamed`.
@@ -49,8 +51,8 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    says how many attempts are new and which older ones changed (none should).
 7. **Test it.** Every `tests/test-*.js`, with a test of its own after `tests/test-g3-unit2.js`. If the unit has a game
    that the version before cannot play, or a picture that it lacks, `tests/test-mix.js` has to say so in `MIXES`: that
-   version shows it as being written. Then its screens with `overflow.js`, and the site with `site-checks.js`
-   ([Previewing locally](preview.md)).
+   version shows it as being written. Then its screens with `fits.js` and `overflow.js`, and the site with
+   `site-checks.js` ([Previewing locally](preview.md)).
 8. **Say it:** its section in [MEC.md](../MEC.md), what a teacher should look at first in
    [PREGUNTAS.md](../PREGUNTAS.md), [What is written](../README.md#what-is-written) in README.md, and the share picture,
    which counts the grades (`tools/render/site-images.js`). The screens that say what is written (the grades at the

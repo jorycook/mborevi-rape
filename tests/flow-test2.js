@@ -84,28 +84,27 @@ play('L1', 'pre', 'preu03n3', 'yesno');
 play('L2', 'g1', 'g1u06n3', 'yesno');
 play('L2', 'g1', 'g1u03n2', 'catch');
 play('L1', 'g1', 'g1u03n2', 'catch');
-/* 2.º grado's letter nights («Pundie»): «¿Con qué letra empieza?» twice, then «¿Cuál está bien escrita?» */
+/* 2.º grado's letter nights («Pundie»): «Mba'éichapa oñepyrũ?» twice, then «Mba'éichapa ojehai?» */
 play('L2', 'g2', 'g2u04n1', 'letters');
 play('BI', 'g2', 'g2u04n2', 'letters');
 play('L1', 'g2', 'g2u04n3', 'letters');
 
-/* The same nights round by round, as the board deals them, over a few plays: «¿Con qué letra empieza?» shows the
-   night's keys in their order and they are the keys, the space is the first letter and the right key is that letter
-   (ch is one), and the Spanish under the picture waits for it; «¿Cuál está bien escrita?» offers exactly the word
-   and its wrong spelling, each said with the marks that tell them apart, with no tiles, and the right key is the
-   word, not always on the same side. 1.º grado's vowels («¿Con qué vocal empieza?», whose keys, title and question
-   the board writes itself) the same as «¿Con qué letra empieza?»: the six vowels, the space the first letter, the
-   right key its vowel (ó is o), and the Spanish waits for it too («agua» under «y» would point to the a). Every word
-   is asked once a play (by ear, every word that can be heard); the misses come first, and after two the right key
-   rings. */
+/* The same nights round by round, as the board deals them, over a few plays: «Mba'éichapa oñepyrũ?» shows the night's
+   keys in their order and they are the keys, the space is the first letter and the right key is that letter (ch is
+   one), and the Spanish under the picture waits for it; «Mba'éichapa ojehai?» offers exactly the word and its wrong
+   spelling, each said with the marks that tell them apart, with no tiles, and the right key is the word, not always on
+   the same side, nor always the one with a mark (the night's more). 1.º grado's vowels (whose keys and title the board
+   writes itself) the same as «Mba'éichapa oñepyrũ?»: the six vowels, the space the first letter, the right key its
+   vowel (ó is o), and the Spanish waits for it too («agua» under «y» would point to the a). Every word is asked once a
+   play (by ear, every word that can be heard); the misses come first, and after two the right key rings. */
 const ACUTE = /[áéíóúýÁÉÍÓÚÝ]/, NASAL = /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/;
-const VOWELS = { keys: ['a', 'e', 'i', 'o', 'u', 'y'], es: 'Las vocales', ask: '¿Con qué vocal empieza?' };
+const VOWELS = { keys: ['a', 'e', 'i', 'o', 'u', 'y'], es: 'Las vocales' };
 const Letters = load('Letters');
 function letterRounds(track, grade, id) {
   const s = C.session(id);
-  /* the vowels' night carries no keys, title nor question of its own (the board writes them) */
-  const n = s.data.keys ? s.data : Object.assign({}, s.data, { keys: VOWELS.keys, es: VOWELS.es, ask: VOWELS.ask, rule: { gn: '' } });
-  const vowels = n.letters === 'first';
+  /* the vowels' night carries no keys nor title of its own (the board writes them) */
+  const n = s.data.keys ? s.data : Object.assign({}, s.data, { keys: VOWELS.keys, es: VOWELS.es, rule: { gn: '' } });
+  const vowels = n.letters === 'first', ask = vowels || n.letters === 'start' ? "Mba'éichapa oñepyrũ?" : "Mba'éichapa ojehai?", own = n.words.concat(n.more || []);
   const asks = C.letterWords(s, C.isOral(s, track)).length;
   const sides = new Set();
   ['', 'a', 'b', 'c'].forEach((salt) => {
@@ -118,7 +117,7 @@ function letterRounds(track, grade, id) {
       const w = v.word, where = track + ' ' + id + ' «' + w.gn + '»';
       asked.push(w.gn);
       const strip = v.strip.map((x) => x.t), keys = v.keys.map((k) => k.t);
-      if (strip.join(' ') !== n.keys.join(' ') || v.subtitle !== n.es || v.ask !== n.ask || v.rule.gn !== n.rule.gn) problems.push(where + ': the strip, title, ask or rule are not the night\'s: ' + strip.join(' ') + ' | ' + v.subtitle + ' | ' + v.ask);
+      if (strip.join(' ') !== n.keys.join(' ') || v.subtitle !== n.es || v.ask.lang !== 'gn' || v.ask.text !== ask || v.rule.gn !== n.rule.gn) problems.push(where + ': the strip, title, ask or rule are not the night\'s: ' + strip.join(' ') + ' | ' + v.subtitle + ' | ' + v.ask.text);
       let want;
       if (n.letters === 'start' || vowels) {
         want = (C.letters(w.gn)[0] || '').toLowerCase();
@@ -154,9 +153,10 @@ function letterRounds(track, grade, id) {
       if (v.say.es !== '¡Muy bien! «' + w.es + '».') problems.push(where + ': after the right key Mborevi\'i says «' + v.say.es + '», not the meaning quoted');
       flush(); v = c.renderVals();
     }
-    if (!v.finished || asked.length !== (vowels ? asks : n.words.length) || !asked.length || new Set(asked).size !== asked.length) problems.push(track + ' ' + id + ' salt «' + salt + '»: asked ' + asked.join(', ') + (v.finished ? '' : ' and did not finish'));
+    if (!v.finished || asked.length !== (vowels ? asks : own.length) || !asked.length || new Set(asked).size !== asked.length) problems.push(track + ' ' + id + ' salt «' + salt + '»: asked ' + asked.join(', ') + (v.finished ? '' : ' and did not finish'));
   });
   if (n.letters === 'marks' && sides.size < 2) problems.push(track + ' ' + id + ': the right spelling is always on the same side');
+  if (n.letters === 'marks' && !own.some((w) => !ACUTE.test(w.gn) && !NASAL.test(w.gn))) problems.push(track + ' ' + id + ': the right spelling is always the one with a mark');
   window.__tpSalt = '';
   console.log(track, id, 'Letters round by round (' + n.letters + '): checked');
 }
@@ -278,9 +278,9 @@ play('BI', 'g2', 'g2u06c', null);
      below); one they pick themselves does not;
    - a 2.º grado child sent to 1.º grado («Mientras tanto»: act.grade is told so, and it is kept: state.sent) while 2.º
      grado has nights to play (its unit 6, new): the path says «¡Hay noches nuevas en 2.º grado!» with a second button,
-     «Jaha!» · «Ir a 2.º grado», and the sky picks 2.º grado; not for a child who went to 1.º grado by themselves (they
-     know those nights are there), nor one whose own grade is the one in play, nor once the own grade has nothing left
-     to play. */
+     «Jaha!» · «Ir a 2.º grado», and the sky picks 2.º grado; to a child who went to 1.º grado by themselves (they know
+     those nights are there) it says «Tu grado es 2.º grado.», with the same button; neither to one whose own grade is
+     the one in play, nor once the own grade has nothing left to play. */
 {
   const Main = load('Main'), Sky = load('Sky');
   const called = [];
@@ -337,7 +337,7 @@ play('BI', 'g2', 'g2u06c', null);
   look('a 2.º grado child sent to 1.º grado, at its big star', played([['g1', 3], ['g2', u6]], { grade: 'g1', home: 'g2', sent: 'g1' }),
     { btn: 'Jaha! · ¡Vamos!', home: '¡Hay noches nuevas en 2.º grado! | Jaha! · Ir a 2.º grado | grade g2', sky: 'Jaha! Ir al camino de 2.º grado' });
   [false, null, 'pre'].forEach((sent) => look('a 2.º grado child on 1.º grado by themselves (sent: ' + sent + ')', played([['g1', 2], ['g2', u6]], { grade: 'g1', home: 'g2', sent }),
-    { btn: 'Jaha! · ¡Vamos!', home: '', sky: 'Jaha! Ir al camino de 2.º grado' }));
+    { btn: 'Jaha! · ¡Vamos!', home: 'Tu grado es 2.º grado. | Jaha! · Ir a 2.º grado | grade g2', sky: 'Jaha! Ir al camino de 2.º grado' }));
   /* (an engine that keeps nothing of it: the line shows as it did) */
   const older = played([['g1', 2], ['g2', u6]], { grade: 'g1', home: 'g2' });
   delete older.sent;

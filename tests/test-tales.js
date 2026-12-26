@@ -10,9 +10,10 @@
      for a picture, asking again; the picture's words are said, then what Mborevi'i answers; the choice can be changed;
      the end card says whether it went so, never that it was wrong.
    - «Mávapa, moõpa, araka'épa?» (Map): the night's tale and then the unit's earlier one, a window filled by each
-     answer, in their order; a miss opens the page that tells it, and it is read; two misses ring the right card
-     alone; the whole answer is written and said once found; looking at the page before answering is no miss, and a
-     double tap one.
+     answer, in their order, one of its two wrong cards the answer to another question of the tale; the Spanish comes
+     once a card is tapped; a miss opens the page that tells it, and it is read; two misses ring the right card alone;
+     the whole answer is written and said once found; looking at the page before answering is no miss, and a double tap
+     one.
    - «Ejapo peteĩ mombe'u» (Make): every story of the four choices (144) is told in the words tp-grades.js has for it,
      each line said, in its order; a choice can be changed, but for ever by a hand that goes on over the cards: 4
      seconds after the first one the tale goes on with the last; then the child tells it, with the words put away and
@@ -193,14 +194,22 @@ maps.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.from
     if (heard && said.join() !== a.key) bad(at, 'comes saying ' + list(said));
     if (!!v.wave.mute !== !heard) bad(at, 'its speaker is ' + (v.wave.mute ? '' : 'not ') + 'crossed out');
     if (v.windows.map((w) => (w.now ? 'now' : w.bg === '#B8F0E0' ? 'full' : 'open')).join() !== [0, 1, 2, 3].map((i) => (i < q ? 'full' : i === q ? 'now' : 'open')).join()) bad(at, 'its windows are ' + v.windows.map((w) => (w.now ? 'now' : w.bg)).join());
-    const names = v.options.map((o) => o.key).sort().join();
-    if (names !== [a.right].concat(a.foils).map((o) => o.picKey).sort().join()) bad(at, 'its cards are ' + names);
+    /* its cards: the answer, one of the lesson's wrong ones, and the answer to another question of the tale, of another
+       kind (a place where a person is asked for), so that the question word decides */
+    const twin = t.asks.find((x) => x.wh === { who: 'where', where: 'when', when: 'where', what: 'when' }[wh]).right.picKey;
+    const names = v.options.map((o) => o.key), foil = names.filter((x) => x !== a.right.picKey && x !== twin);
+    if (names.length !== 3 || !names.includes(a.right.picKey) || !names.includes(twin) || twin === a.right.picKey || foil.length !== 1 || !a.foils.some((x) => x.picKey === foil[0])) bad(at, 'its cards are ' + names.join());
+    names.forEach((x, i) => names.slice(0, i).forEach((y) => { if (alike(x, y)) bad(at, 'its cards ' + x + ' and ' + y + ' look alike'); }));
+    /* what it says in Spanish waits for a card to be tapped */
+    const spanish = () => [v.ask.esVis].concat(v.options.map((o) => o.esVis)).join();
+    if (spanish() !== 'hidden,hidden,hidden,hidden') bad(at, 'its Spanish is ' + spanish() + ' before a card is tapped');
     const right = v.options.findIndex((o) => o.key === a.right.picKey), others = [0, 1, 2].filter((i) => i !== right);
     /* a look at the page first, in some rounds: it opens and is read, and is no miss */
     if ((q + k) % 3 === 0) {
       hush(); hand(1000); v.look(); v = pass(b, 1000);
       if (!v.page.open || v.page.gn !== t.pages[a.page - 1].gn || v.page.scene !== t.pages[a.page - 1].scene || (heard && said.join() !== t.pages[a.page - 1].key)) bad(at, 'its page opens as «' + v.page.gn + '», saying ' + list(said));
       if (v.options.some((o) => o.off === 'true')) bad(at, 'a look at its page counts as a try');
+      if (spanish() !== 'hidden,hidden,hidden,hidden') bad(at, 'its Spanish is ' + spanish() + ' after a look at its page');
     }
     /* in the second play every question is missed */
     const some = k === 1 ? PICKS.slice(1) : PICKS, misses = some[(q + ti + k) % some.length];
@@ -209,12 +218,14 @@ maps.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.from
       v.options[others[m]].pick(); v = b.draw(); hand(60); v.options[others[m]].pick(); v = pass(b, 2400);
       if (v.options.filter((o) => o.bg === '#FFB98A').length !== i + 1 || v.ask.gn !== a.gn) bad(at, 'after ' + (i + 1) + ' misses ' + v.options.filter((o) => o.bg === '#FFB98A').length + ' cards are marked');
       if (!v.page.open || (heard && said.join() !== ['u:' + C.fold(C.VOICE.again), t.pages[a.page - 1].key].join())) bad(at, 'a miss ' + (v.page.open ? 'says ' + list(said) : 'opens no page'));
+      if (spanish() !== 'visible,visible,visible,visible') bad(at, 'its Spanish is ' + spanish() + ' after a miss');
       const ring = v.options.map((o, j) => (o.hint ? j : -1)).filter((j) => j >= 0).join();
       if (ring !== (i ? String(right) : '')) bad(at, 'after ' + (i + 1) + ' misses the ring is on «' + ring + '»');
     });
     if (!misses.length) first++;
     hush(); hand(1000); v.options[right].pick(); v = b.draw();
     if (v.ask.gn !== a.said.gn || v.ask.es !== a.said.es || !v.windows[q] || v.windows[q].bg !== '#B8F0E0') bad(at, 'found, it is written as «' + v.ask.gn + '»');
+    if (spanish() !== 'visible,visible,visible,visible') bad(at, 'its Spanish is ' + spanish() + ' once it is found');
     if (heard && said.join() !== a.said.key) bad(at, 'found, it says ' + list(said));
     v.options[others[0]].pick();
     hush();

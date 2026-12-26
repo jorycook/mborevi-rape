@@ -3,19 +3,25 @@
 **https://jorycook.github.io/mborevi-rape/** opens the whole app, on a phone or a computer. GitHub Pages serves the
 repository's `main` branch as it is, with no build step:
 
-- `index.html` starts the App board and scales it to fit the screen. A phone held sideways shows the whole screen,
-  smaller, with a note beside it to turn the phone (a tap on the note, for whoever cannot turn it, draws the app at its
-  own size, and the page scrolls). Any other window too short to show it at a size that can still be read (a split
-  screen, a big zoom) scrolls instead, and each new screen starts at its top. The grown-ups' two screens and the three a
-  grown-up reads before the first night, whose text is a list that scrolls by itself, fill a short window's width
-  instead, up to their own size, so that their text can be read on a small phone; so does the board that asks who plays
-  (where its cards do not all fit, the last ones in sight are cut through, which shows that there are more). A phone
-  narrower than the drawing gives its window as large as the drawing until the page is fitted, so on a touch screen the
-  width is read from the page itself: taken at its word, the window of a long phone with the app on its home screen
-  (360×800) was never fitted, and the app was cut at its right edge. After a change of size it is measured once more,
-  since the scroll bars of a touch laptop take room for a moment as its window is made smaller. The browser's own zoom
-  (Ctrl +) enlarges it, made while the app is open or in force as it opens. The screen is the page's main area
-  (`role="main"`), so a screen reader can go straight to it.
+- `index.html` starts the App board and scales it to fit the screen. The drawing is 390×844. In a window shorter than
+  that for its width, most phones' in a browser, the room goes first that the drawing keeps for a phone's own bars (36
+  px above, 20 below, less what the phone itself draws over the page); then a board that says how short it can be drawn
+  (`data-need` on its root) is made that short, its pictures a little smaller where they must be, so that it is drawn
+  wider: at 360×640 a night's first game fills the width, where a tenth of it was left empty on either side. Not on a
+  phone set to larger letters, which need the room. A board that says nothing is drawn whole. Beside a drawing narrower
+  than its window the page takes the screen's own colour. (`tools/render/fits.js` opens every game that short.) A phone
+  held sideways shows the whole screen, smaller, with a note beside it to turn the phone (a tap on the note, for whoever
+  cannot turn it, draws the app at its own size, and the page scrolls). Any other window too short to show it at a size
+  that can still be read (a split screen, a big zoom) scrolls instead, and each new screen starts at its top. The
+  grown-ups' two screens and the three a grown-up reads before the first night, whose text is a list that scrolls by
+  itself, fill a short window's width instead, up to their own size, so that their text can be read on a small phone; so
+  does the board that asks who plays (where its cards do not all fit, the last ones in sight are cut through, which
+  shows that there are more). A phone narrower than the drawing gives its window as large as the drawing until the page
+  is fitted, so on a touch screen the width is read from the page itself: taken at its word, the window of a long phone
+  with the app on its home screen (360×800) was never fitted, and the app was cut at its right edge. After a change of
+  size it is measured once more, since the scroll bars of a touch laptop take room for a moment as its window is made
+  smaller. The browser's own zoom (Ctrl +) enlarges it, made while the app is open or in force as it opens. The screen
+  is the page's main area (`role="main"`), so a screen reader can go straight to it.
 - **Small fingers, keys and eyes.** A tap is heard while a thumb rests on the glass, when two fingers land on one button
   (as one tap), and when the finger slides as it taps, as a small child's does; on what is no button too, a picture that
   says its word again or a grade's name in the sky (`data-tap` on it says so), though not a swipe across it, as one

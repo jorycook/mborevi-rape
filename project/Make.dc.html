@@ -34,7 +34,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tp-in-a{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -50,7 +50,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="772" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <div style="display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
 <a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
@@ -499,7 +499,7 @@ listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: u
 talk,
 waits: waits ? 'true' : 'false', forwardO: waits ? 0.5 : 1,
 nudge: help && !making && !waits ? nudge(0) : st.nudge === id && id ? 'tp-nudge 1.6s ease-in-out' : 'none',
-onward: finished ? { gn: 'Jaha!', es: 'Seguir' } : mine && last ? { gn: 'Opa!', es: fresh ? '¡Fin! Una estrella' : '¡Fin!' } : told && last ? { gn: 'Ndeháma!', es: '¡Ahora vos!' } : { gn: 'Upéi', es: 'Siguiente' },
+onward: finished ? { gn: 'Jaha!', es: '¡Vamos!' } : mine && last ? { gn: 'Opa!', es: fresh ? '¡Fin! Una estrella' : '¡Fin!' } : told && last ? { gn: 'Ndeháma!', es: '¡Ahora vos!' } : { gn: 'Upéi', es: 'Siguiente' },
 prev: () => {
 if (!calm()) return;
 if (p > 0) to({ p: p - 1 });

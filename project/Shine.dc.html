@@ -31,7 +31,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob-big{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes tp-pop-big{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tp-ring-big{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.2);opacity:0}}
@@ -44,7 +44,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: radial-gradient(circle at 50% 36%, #4A2A8F 0%, #1E1460 55%, #0E0832 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; align-items: center">
+<div style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: radial-gradient(circle at 50% 36%, #4A2A8F 0%, #1E1460 55%, #0E0832 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column; align-items: center">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.4"/>
@@ -202,8 +202,8 @@ outlineAnim: all ? 'tp-glow 2s ease-in-out infinite' : 'none',
 figAria: fig.gn + ': ' + lit + ' de ' + fig.count + ' estrellas encendidas' + (all ? '. La figura brilla entera' : ''),
 fresh: {
 left: Math.round(cx - 20) + 'px', top: Math.round(cy - 20) + 'px', star: C.puffyD(20, 21, 17),
-/* from the middle of the figure (150, 150), big, to its place */
-t: this.state.flown ? 'none' : 'translate(' + Math.round(150 - cx) + 'px, ' + Math.round(150 - cy) + 'px) scale(2.6)'
+/* from the middle of the figure (150, 150), big, to its place, where it stays a little larger than those lit before */
+t: this.state.flown ? 'scale(1.36)' : 'translate(' + Math.round(150 - cx) + 'px, ' + Math.round(150 - cy) + 'px) scale(2.6)'
 },
 lines: { dim: dim || 'M0 0', lit: lit0 || 'M0 0', fresh: fresh0 || 'M0 0' },
 stars: landed ? { on: fig.on, off: fig.off } : { on: before.on, off: before.off },

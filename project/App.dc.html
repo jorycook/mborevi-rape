@@ -34,7 +34,7 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
    drawn after it (Mborevi'i by the path's big star) and lets taps through, so that the ring never passes behind him
    (each screen's helmet has the same rule, for when it is on its own) */
 @supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-bob-big{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes tp-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
@@ -53,9 +53,9 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-screen{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes tp-enter-fwd{from{transform:translateX(28px);opacity:.15}to{transform:none;opacity:1}}
-@keyframes tp-enter-back{from{transform:translateX(-28px);opacity:.15}to{transform:none;opacity:1}}
-@keyframes tp-enter-zoom{from{transform:scale(.94);opacity:.15}to{transform:none;opacity:1}}
+@keyframes tp-enter-fwd{from{transform:translateX(28px);opacity:.45}to{transform:none;opacity:1}}
+@keyframes tp-enter-back{from{transform:translateX(-28px);opacity:.45}to{transform:none;opacity:1}}
+@keyframes tp-enter-zoom{from{transform:scale(.94);opacity:.45}to{transform:none;opacity:1}}
 @keyframes tp-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes tp-in-a{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes tp-in-b{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -86,9 +86,10 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
 @keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 @keyframes tp-ring-big{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.2);opacity:0}}
 @keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+@keyframes tp-ring-card{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.12);opacity:0}}
 @keyframes tp-glow{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes tp-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes tp-land-star{0%{transform:translateY(-90px) scale(1.8) rotate(-20deg);opacity:0}55%{transform:translateY(4px) scale(.92);opacity:1}75%{transform:translateY(-2px) scale(1.06)}100%{transform:none}}
+@keyframes tp-land-star{0%{transform:translateY(-90px) scale(1.8) rotate(-20deg);opacity:0}15%{opacity:1}55%{transform:translateY(4px) scale(.92);opacity:1}75%{transform:translateY(-2px) scale(1.06)}100%{transform:none}}
 @keyframes tp-burst{0%{transform:translateY(0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translateY(-38px) scale(1);opacity:0}}
 @keyframes tp-float-a{0%,100%{transform:translate(0,0)}25%{transform:translate(10px,-8px)}50%{transform:translate(14px,4px)}75%{transform:translate(-6px,12px)}}
 @keyframes tp-float-b{0%,100%{transform:translate(0,0)}25%{transform:translate(-12px,6px)}50%{transform:translate(-4px,-12px)}75%{transform:translate(8px,-6px)}}
@@ -97,7 +98,7 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; background: #110A38; color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif">
+<div style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; background: {{ ground }}; color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif">
 <sc-if value="{{ at.Welcome }}" hint-placeholder-val="{{ true }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Welcome" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Grade }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Grade" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Home }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Home" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -300,7 +301,9 @@ renderVals() {
 const s = this.state;
 const at = {};
 SCREENS.forEach((n) => { at[n] = s.screen === n; });
-return { at, app: window.tpCourse.view(s), act: this.act, screenRef: this.screenRef, enter: this.entrance(s) };
+/* what is behind a screen as it comes in, half seen for a moment: a page's paper, or the night */
+const ground = at.Story || at.Make || at.Grownups || at.Words ? '#FFF7EC' : 'linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%)';
+return { at, app: window.tpCourse.view(s), act: this.act, screenRef: this.screenRef, enter: this.entrance(s), ground };
 }
 }
 </script>

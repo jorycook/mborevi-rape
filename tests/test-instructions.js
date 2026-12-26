@@ -269,8 +269,8 @@ if (Object.keys(plans).length < 10) bad('house', 'only ' + Object.keys(plans).le
   b.close();
 }
 
-/* ---------- the cards' end: a recipe's are its steps, the others are words ---------- */
-TRACKS.forEach((t) => [['las 4 palabras', 0], ['las 4 palabras', 1], ['los 6 pasos', 2]].forEach(([want, k]) => {
+/* ---------- the cards' end: a recipe's are its steps, the house's are whole orders, the others are words ---------- */
+TRACKS.forEach((t) => [['las 4 palabras', 0], ['las 4 frases', 1], ['los 6 pasos', 2]].forEach(([want, k]) => {
   const b = open('Meet', N[k].id, t, { voice: false }), where = 'Meet ' + t + ', ' + N[k].id;
   for (let i = 0; i < 40 && !b.draw().finished; i++) { now += 1000; run(2500); b.draw().next(); }
   const v = b.draw();
@@ -383,7 +383,8 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
     for (let r = 0; r < qs.length; r++) {
       said = []; let v = b.draw(); run(700); v = b.draw();
       const q = qs[r], ln = q.line;
-      if (v.options.length !== 3 || new Set(v.options.map((o) => o.key)).size !== 3 || v.options.filter((o) => o.key === q.picKey).length !== 1) bad(where, 'question ' + (r + 1) + ' has the cards ' + v.options.map((o) => o.key).join(', '));
+      /* (a word among four pictures, a text among three) */
+      if (v.options.length !== (ln ? 3 : 4) || new Set(v.options.map((o) => o.key)).size !== v.options.length || v.options.filter((o) => o.key === q.picKey).length !== 1) bad(where, 'question ' + (r + 1) + ' has the cards ' + v.options.map((o) => o.key).join(', '));
       if (ln) {
         const night1 = q.night === 1, w = night1 ? uses.filter((x) => x.use.gn === ln.gn)[0] : null, at = night1 ? -1 : steps.findIndex((x) => x.gn === ln.gn);
         if (night1 ? !w || w.gn !== q.gn || ln.ask.gn !== C.ASK_UI.need.gn : at < 0 || steps[at + 1].gn !== q.gn || ln.ask.gn !== C.ASK_UI.next.gn) bad(where, '«' + ln.gn + '» «' + ln.ask.gn + '» is answered «' + q.gn + '»');
@@ -401,8 +402,8 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
         kinds[ln.gn] = 1;
       } else {
         /* what is asked, by ear or written: with the voice off it stays in his bubble until it is answered */
-        const by = v.listenMode, ask = q.turn ? (by ? 'Escuchá: ¿cómo queda?' : '¿Cómo queda?') : by ? 'Escuchá y tocá el dibujo' : '¿Qué dibujo es?';
-        if (v.ask !== ask) bad(where, '«' + q.gn + '» is asked «' + v.ask + '», not «' + ask + '»');
+        const by = v.listenMode, ask = q.turn ? { gn: "Mba'éichapa opyta?", es: '¿Cómo queda?' } : by ? { gn: 'Ehendu ha eiporavo', es: 'Escuchá y elegí' } : { gn: "Emoñe'ẽ ha eiporavo", es: 'Leé y elegí' };
+        if (v.two.gn !== ask.gn || v.two.es !== ask.es) bad(where, '«' + q.gn + '» is asked «' + v.two.gn + '» · «' + v.two.es + '», not «' + ask.gn + '»');
         if (q.turn) turned++;
         if (!m.voice && by) { run(20000); v = b.draw(); if (!v.bubble.on || v.bubble.text !== q.gn) bad(where, 'the voice off, «' + q.gn + '» is gone from his bubble before it is answered'); }
       }

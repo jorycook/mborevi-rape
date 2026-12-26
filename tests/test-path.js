@@ -60,7 +60,7 @@ TRACKS.forEach((t) => [0, 1, 2, 3].forEach((had) => [1, 3, 5].forEach((first) =>
   if (v.earnedAria !== now + ' de 3 estrellas') bad(where, 'counts ' + v.earnedAria);
   if (v.hasKept !== !!want || v.keptLine !== want) bad(where, 'says «' + (v.hasKept ? v.keptLine : '') + '», not «' + want + '»');
   if (want && v.announce.indexOf(want) < 0) bad(where, 'a screen reader is not told «' + want + '»');
-  if (v.doneEs !== (had ? 'Volver al camino' : 'Encender la estrella')) bad(where, 'its key says «' + v.doneEs + '»');
+  if (v.doneEs !== (had ? '¡Vamos! Al camino' : 'Encender la estrella')) bad(where, 'its key says «' + v.doneEs + '»');
   went = []; v.done(E);
   if (went.join() !== 'checked,' + first + ',5') bad(where, 'its key does ' + JSON.stringify(went));
   ends++;

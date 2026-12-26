@@ -33,7 +33,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tp-turn-a{0%{transform:scaleX(.08)}100%{transform:scaleX(1)}}
@@ -46,7 +46,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="720" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -133,7 +133,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Seguir</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
 </a>
 </sc-if>
 </div>
@@ -359,9 +359,10 @@ const bar = (ms) => (wave ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
 return {
 kind: c.kind,
 back: !up,
-showPic: up && c.kind === 'pic',
+/* a pair found shows its picture on both cards, so that the word heard is seen too */
+showPic: up && (c.kind === 'pic' || (got && c.kind === 'sound')),
 showWord: up && c.kind === 'word',
-showSound: up && c.kind === 'sound',
+showSound: up && !got && c.kind === 'sound',
 pic: c.w.pic, gn: c.w.gn,
 /* a word card's word, measured to fit its card whole (wordFit); the other cards write no word */
 size: (c.kind === 'word' ? this.wordFit(c.w.gn) : WORD_PX) + 'px',
@@ -416,7 +417,7 @@ talk,
 /* a sound star's word, written, when it cannot be heard: in his bubble, above the line (which can take two rows, and
    says a found pair's word itself) */
 bubble: { on: !!(st.said && !st.voiced && !finished && !last && heardCard && heardCard.kind === 'sound'), text: heardCard ? heardCard.w.gn : '' },
-pose: finished || last ? 'happy' : open.length === 2 ? 'oops' : st.said ? 'listen' : 'stand',
+pose: finished ? 'cheer' : last ? 'happy' : open.length === 2 ? 'oops' : st.said ? 'listen' : 'stand',
 triesLine: 'Los encontraste en ' + st.tries + ' vueltas.',
 fresh: !again,
 announce: finished && words.length ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + 'Los encontraste en ' + st.tries + ' vueltas.'

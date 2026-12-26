@@ -4,6 +4,10 @@
      there are fewer than two; each from an earlier night, never a word the night teaches nor its picture, no word and no
      picture twice, no picture of where a thing is, by ear only words that can be heard; the same when such a word is the
      one to go over: it waits for the big star.
+   - The last words of the grade before (its last two units', which had no night left to come back on): one opens each of
+     the new grade's warm-ups until all have come back, and the first nights', which have none or few of their own to ask,
+     two or three; those missed first; never one the new grade teaches too; by ear only while the other grade's voice file
+     is there, and to a child who reads always written; each kept in its own grade's record.
    - In what order: two words to go over at most, the latest missed first; then those of a night six nights back or more
      that have not come back; then the rest; always the one asked longest ago first.
    - What is kept (state.asked): a word asked goes last, and counts one more when it comes back, not on its own night's
@@ -16,7 +20,7 @@
      copies, the night opens on its first game.
    - The game (Pick), on every night and track: his question, then each word heard or, for a child who reads, read and
      heard in turns, among pictures of its own unit; the rounds stay the same while the record changes with every answer;
-     each first try is told; the end shows no star.
+     each first try is told; once right, the word is said again (where it has a clip); the end shows no star.
    - What it is for: a child who plays every step once is asked again far more of the words, and a week later too.
    Run it: node tests/test-recall.js */
 const child = require('./child.js');
@@ -91,6 +95,73 @@ nights.forEach((s) => TRACKS.forEach((track) => {
   const kept = {}; list.forEach((x, i) => x.data.words.forEach((w) => { if (i < 6) kept[fold(w.gn)] = 1; }));
   const soon = ask({ asked: { g1: kept } });
   if (soon.some((w) => of(10).includes(w))) bad('last night\'s words come before those asked longest ago: ' + soon.join(', '));
+}
+
+/* ---------- the last words of the grade before */
+let left = 0;
+C.ORDER().slice(1).filter((g) => nights.some((s) => s.grade === g)).forEach((g) => TRACKS.forEach((track) => {
+  const p = C.ORDER()[C.ORDER().indexOf(g) - 1], own = nights.filter((s) => s.grade === g), prev = nights.filter((s) => s.grade === p), where = 'after ' + p + ', in ' + g + ' ' + track;
+  const last = [...new Set(prev.map((s) => s.unit))].slice(-2), taught = new Set(own.flatMap((s) => s.data.words.map((w) => fold(w.gn))));
+  const sources = prev.filter((s) => last.includes(s.unit)).flatMap((s) => s.data.words), played = C.sample(p, track, C.sessions(p).length);
+  const start = (more) => { const st = before(own[0], track, more); st.done = Object.assign({}, played.done, st.done); st.checks = Object.assign({}, played.checks, st.checks); return st; };
+  let st = start();
+  const act = C.handlers(() => st, (fn) => { const x = fn(st); if (x) st = Object.assign({}, st, x); });
+  const back = {}, could = [...new Set(sources.filter((w) => !taught.has(fold(w.gn)) && !C.sceneOf(w.pic || w.gn)).map((w) => fold(w.gn)))];
+  own.forEach((s, i) => {
+    const words = C.recallWords(st, s), old = words.filter((w) => w.of), at = where + ', night ' + (i + 1);
+    if (i < 2 && (words.length !== 3 || (!old.length && could.some((w) => !back[w])) || (!i && old.length !== 3))) bad(at + ': ' + words.length + ' words from before, ' + old.length + ' of the grade before: ' + names(words));
+    if (i > 1 && old.length > 1) bad(at + ': ' + old.length + ' words of the grade before, not one: ' + names(old));
+    if (old.length && words[0] !== old[0]) bad(at + ': begins with «' + words[0].gn + '», not with the word of the grade before');
+    old.forEach((w) => {
+      left++;
+      if (w.of !== p || !sources.some((y) => fold(y.gn) === fold(w.gn))) bad(at + ': «' + w.gn + '» is not of the last two units of ' + p);
+      if (taught.has(fold(w.gn))) bad(at + ': «' + w.gn + '» comes back though ' + g + ' teaches it too');
+      if (C.sceneOf(w.picKey)) bad(at + ': «' + w.gn + '» is a picture of where a thing is');
+      if (back[fold(w.gn)]) bad(at + ': «' + w.gn + '» comes back again');
+      back[fold(w.gn)] = 1;
+    });
+    words.forEach((w) => act.tried(w.gn, true, w.of));
+    if (old.some((w) => !((st.asked[p] || {})[fold(w.gn)] > 0) || fold(w.gn) in (st.asked[g] || {}))) bad(at + ': the words of the grade before are not kept in its own record: ' + JSON.stringify(st.asked[p]));
+    st.cur = s.id;
+    C.gamesFor(s, track).forEach((game) => { st.cur = s.id; st.game = game; st.screen = C.screenOf(game, s); act.finish(game); });
+  });
+  if (could.some((w) => !back[w]) && Object.keys(back).length < own.length) bad(where + ': of its ' + could.length + ' words that no night of ' + g + ' teaches, only ' + Object.keys(back).length + ' came back in ' + own.length + ' nights');
+  /* one missed there comes first, though it has come back */
+  const again = could[could.length - 1], over = C.recallWords(Object.assign(start(), { missed: { [p]: [again] }, asked: { [p]: { [again]: 2 } } }), own[0]);
+  if (!over.length || fold(over[0].gn) !== again) bad(where + ': «' + again + '», missed in the grade before, does not come first: ' + names(over));
+  /* the grade before not played: nothing of it; its voice file not there: by ear nothing of it, written all the same */
+  if (C.recallWords(before(own[1], track), own[1]).some((w) => w.of)) bad(where + ': words come back of a grade not played');
+  const has = S.has; S.has = () => false;
+  const without = C.recallWords(start(), own[0]).filter((w) => w.of).length;
+  S.has = has;
+  if (without !== (C.isOral(own[0], track) ? 0 : 3)) bad(where + ', its voice file not there: ' + without + ' of its words come back');
+}));
+if (left < 70) bad('only ' + left + ' words of a grade before came back');
+/* …and in the game: written to a child who reads, whatever its turn, its cards of its own grade, each try in its record */
+{
+  let seen = 0;
+  ['g2', 'g3'].forEach((g) => TRACKS.forEach((track) => {
+    const p = C.ORDER()[C.ORDER().indexOf(g) - 1], s = nights.find((x) => x.grade === g), played = C.sample(p, track, C.sessions(p).length);
+    let st = Object.assign(before(s, track), { cur: s.id, game: 'recall', screen: 'Pick' });
+    st.done = Object.assign({}, played.done, st.done);
+    const words = C.recallWords(st, s), b = open('Pick', s, track, { game: 'recall', done: st.done }), here = 'the grade before in ' + s.id + ' ' + track;
+    const real = C.handlers(() => st, (fn) => { const x = fn(st); if (x) st = Object.assign({}, st, x); });
+    b.c.props = { app: C.view(st), act: Object.assign({}, b.c.props.act, { tried: real.tried }) };
+    const theirs = new Set(C.sessions(p).filter((x) => x.kind === 'night' && x.ready).flatMap((x) => x.data.words.map((w) => w.pic || w.gn)));
+    words.forEach((w, r) => {
+      const v = b.draw(), good = v.options.findIndex((o) => o.key === w.picKey), wrong = v.options.findIndex((o) => o.key !== w.picKey);
+      if (!v.readMode || v.listenMode || v.target.gn !== w.gn) bad(here + ' round ' + (r + 1) + ': «' + w.gn + '» is not written: ' + v.target.gn);
+      if (good < 0 || v.options.some((o) => !theirs.has(o.key))) { bad(here + ' round ' + (r + 1) + ': its cards are ' + v.options.map((o) => o.key).join(', ')); return; }
+      hand(700);
+      if (r === 1) { v.options[wrong].pick(); pass(b, 2600); hand(700); }
+      b.draw().options[good].pick();
+      pass(b, 2400);
+      seen++;
+    });
+    if (Object.keys(st.asked[p] || {}).join() !== words.map((w) => fold(w.gn)).join() || (st.missed[p] || []).join() !== fold(words[1].gn) || st.missed[g]) bad(here + ': kept as ' + JSON.stringify([st.asked, st.missed]));
+    b.close();
+  }));
+  if (seen !== 18) bad('only ' + seen + ' rounds of the grade before were played');
 }
 
 /* ---------- what is kept, and the way through the app */
@@ -213,9 +284,9 @@ nights.forEach((s) => TRACKS.forEach((track) => {
     v = b.draw();
     if (v.say.gn !== 'Iporãite!') bad(here + ': the right card says «' + v.say.gn + '»');
     v = pass(b, 2200);
-    /* the word read, or «Iporãite!», and then the next word to hear; at the end «Iporãite!» again */
+    /* the word once more, heard or read, and then the next word to hear; at the end «Iporãite!» */
     const next = words[r + 1], good2 = 'u:' + fold(C.VOICE.good);
-    const then = [reads ? word : good2].concat(!next ? [good2] : oral || (r + 1) % 2 ? ['w:' + fold(next.gn)] : []);
+    const then = [word].concat(!next ? [good2] : oral || (r + 1) % 2 ? ['w:' + fold(next.gn)] : []);
     if (said.join() !== then.join()) bad(here + ': once right it says ' + said.join(', ') + ', not ' + then.join(', '));
     rounds++;
   });

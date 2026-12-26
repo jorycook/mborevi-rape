@@ -1,0 +1,98 @@
+// Every game in a short window. A board says on its root how short it can be drawn (data-need, in the drawing's px),
+// and the site draws it so where the window is short, which makes it wider (index.html, fit). Here each night's games
+// are opened that short, in each round as it opens, after a miss and answered, and at their end, and what each board
+// holds is measured against its own floor: a screen whose content goes past it fails. A board that says nothing is
+// measured at the whole drawing's height, 844. At its end, for each game: the least room that was left under its
+// content, where, and the smallest picture shown there.
+// Not opened here: the path, tonight's games, the star's own screen, and what only a person does (the microphone while
+// it listens, the tale that a child tells).
+// Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/fits.js
+// [grade:track,…] [game,…]: every written night of Preescolar and 1.º grado by ear, of 1.º grado and 3.º grado read at
+// home and of 2.º grado, four at once, about a minute; HEIGHT=780 measures every board at that height instead.
+// It exits with code 1 when a screen goes past its floor or the page throws an error.
+const { chromium } = require('playwright');
+const { BASE } = require('./url.js');
+const PARTS = (process.argv[2] || 'g1:L2,g2:L2,g1:L1,g3:L1,pre:L2').split(',').filter(Boolean);
+const ONLY = (process.argv[3] || '').split(',').filter(Boolean);
+const HEIGHT = +process.env.HEIGHT || 0;
+/* the first component of React's tree under the page's frame for which test, a function's text, gives something */
+const walk = (test) => `(() => { const el = document.getElementById('frame'), k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
+  if (!k) return null;
+  const stack = [el[k].stateNode.current], seen = new Set();
+  while (stack.length) {
+    const n = stack.pop();
+    if (!n || seen.has(n)) continue;
+    seen.add(n);
+    const s = n.stateNode, hit = s && typeof s === 'object' ? (${test})(s) : null;
+    if (hit) return hit;
+    if (n.child) stack.push(n.child);
+    if (n.sibling) stack.push(n.sibling);
+  }
+  return null; })()`;
+const APP = walk('(s) => (s.state && typeof s.state.screen === "string" && s.act ? s : null)');
+const BOARD = walk('(s) => [s, s.logic, s.inst, s.comp].find((x) => x && typeof x.renderVals === "function" && !x.act && x.props && x.props.act) || null');
+/* the board made as tall as it says it needs (or HEIGHT); then the room left under what stands in its column, the
+   spacers' own height counted as room, the smallest picture shown, and the board's height */
+const ROOM = `(() => { const f = document.getElementById('frame'), said = f.querySelector('[data-need]'), H = ${HEIGHT} || (said && +said.getAttribute('data-need')) || 844;
+  f.style.setProperty('--list-h', H + 'px'); f.style.height = H + 'px';
+  const root = [...f.querySelectorAll('div')].find((e) => { const c = getComputedStyle(e); return e.style.width === '390px' && e.style.position === 'relative' && c.paddingBottom === '34px' && c.display === 'flex'; });
+  if (!root) return null;
+  const flow = [...root.children].filter((e) => { const c = getComputedStyle(e); return !/absolute|fixed/.test(c.position) && !(e instanceof SVGElement) && c.display !== 'none'; });
+  const end = Math.max(...flow.map((e) => e.offsetTop + e.offsetHeight));
+  const spare = flow.filter((e) => !e.children.length && !e.textContent && +getComputedStyle(e).flexGrow >= 1).reduce((a, e) => a + e.offsetHeight, 0);
+  const pics = [...root.querySelectorAll('svg[viewBox="0 0 100 100"]')].map((e) => { const c = getComputedStyle(e); return Math.min(parseFloat(c.width) || 999, parseFloat(c.height) || 999); }).filter((x) => x > 40);
+  return { left: Math.round(root.clientHeight - 34 - end + spare), pic: pics.length ? Math.round(Math.min(...pics)) : 0, height: root.clientHeight }; })()`;
+(async () => {
+  const b = await chromium.launch();
+  const least = {}, over = [], errors = [];
+  let seen = 0;
+  const part = async (gt) => {
+    const [g, t] = gt.split(':');
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(gt + ': ' + String(e).slice(0, 300)));
+    const app = (js) => p.evaluate(`(() => { const a = ${APP}, C = window.tpCourse; ${js} })()`);
+    const board = (js) => p.evaluate(`(() => { const c = ${BOARD}, C = window.tpCourse; if (!c) return null; const v = c.renderVals(), st = c.state; ${js} })()`);
+    const open = async () => { await p.waitForFunction(() => !!document.querySelector('#frame h1')); await p.waitForTimeout(300); };
+    await p.goto(BASE + 'index.html', { waitUntil: 'load' });
+    await open();
+    /* the whole grade played, so that every night can be opened */
+    await app(`const st = C.sample('${g}', '${t}', 99); st.home = '${g}'; C.store(st);`);
+    await p.reload({ waitUntil: 'load' });
+    await open();
+    const nights = await app(`return C.sessions('${g}').filter((s) => s.ready).map((s) => [s.id, s.kind === 'check' ? ['check'] : C.gamesFor(s, '${t}')]);`);
+    for (const [id, games] of nights) for (const game of games) {
+      if (ONLY.length && !ONLY.includes(game)) continue;
+      await app(`const s = C.session('${id}'), big = '${game}' === 'check'; a.setState({ cur: '${id}', game: big ? null : '${game}', screen: big ? 'Check' : C.screenOf('${game}', s), walk: null, earned: null, warmed: '${id}' });`);
+      await p.waitForTimeout(60);
+      const note = async (what) => {
+        await p.waitForTimeout(25);
+        const r = await p.evaluate(ROOM), at = `${game} ${id} ${t}, ${what}`;
+        seen++;
+        if (!r) { errors.push('no board found: ' + at); return; }
+        if (r.left < 0) over.push(`${at}: ${-r.left} px past its floor at ${r.height}`);
+        if (!least[game] || r.left < least[game].left) least[game] = Object.assign({ at }, r);
+      };
+      const rounds = Math.min((await board('return (v.dots || []).length;')) || 1, 12);
+      for (let k = 0; k < rounds; k++) {
+        await board(`const o = {}; ['r', 'i', 'q', 'p'].forEach((x) => { if (x in st) o[x] = ${k}; }); ['wrong', 'tried', 'got', 'used', 'placed'].forEach((x) => { if (x in st) o[x] = []; }); ['right', 'done'].forEach((x) => { if (x in st) o[x] = false; }); if ('written' in st) o.written = []; c.setState(o);`);
+        await note(`round ${k + 1}`);
+        await board(`const o = {}; if (Array.isArray(st.wrong)) o.wrong = [0, 1]; ['fix', 'oops'].forEach((x) => { if (x in st) o[x] = true; }); if ('miss' in st) o.miss = 1; if ('step' in st) o.step = 'heard'; c.setState(o);`);
+        await note(`round ${k + 1} missed`);
+        await board(`const o = {}; ['right', 'done', 'joy'].forEach((x) => { if (x in st) o[x] = true; }); if ('written' in st) o.written = [0, 1, 2, 3]; if ('oops' in st) o.oops = false; if ('step' in st) o.step = 'ready'; c.setState(o);`);
+        await note(`round ${k + 1} answered`);
+      }
+      if (await board(`return 'finished' in st;`)) { await board('c.setState({ finished: true });'); await note('at its end'); }
+      await app(`a.setState({ screen: 'Main', cur: null, game: null });`);
+      await p.waitForTimeout(30);
+    }
+    await ctx.close();
+  };
+  const queue = PARTS.slice();
+  await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await part(queue.shift()); }));
+  Object.keys(least).sort().forEach((k) => console.log(k.padEnd(9), `${least[k].left} px left of ${least[k].height}, pictures of ${least[k].pic} px or more: ${least[k].at}`));
+  console.log(`${seen} screens of ${Object.keys(least).length} games drawn as short as each says it can be: ${over.length} past their floor`);
+  over.concat(errors).slice(0, 60).forEach((x) => console.log('  ' + x));
+  await b.close();
+  process.exitCode = over.length || errors.length || !seen ? 1 : 0;
+})().catch((e) => { console.error(String(e).slice(0, 400)); process.exitCode = 1; });

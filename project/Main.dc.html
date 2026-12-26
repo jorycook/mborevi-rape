@@ -38,7 +38,7 @@ a[data-ring="chip"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 @keyframes tp-ring-big{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.2);opacity:0}}
@@ -720,14 +720,15 @@ href: there || again ? 'Main.dc.html' : 'Sky.dc.html',
 go: (e) => { if (!act) return; e.preventDefault(); if (there) act.grade(there.code, true); else if (again) act.view(again); else act.go('Sky'); }
 };
 }
-/* the child's own grade, above the one in play, with nights to play, for a child who was sent here while it had none
-   («Mientras tanto»: app.sent; a child who came by themselves has seen nothing new there; an older engine does not say,
-   and the line shows as it did): on tonight's night or big star, a line says so and a second button, beside tonight's,
-   goes there (the other cards' big buttons lead on). The card's rows then stand closer, so that it grows by only a few
-   pixels and leaves the Moon by the path in sight */
+/* the child's own grade, when it is not the one in play and has nights to play: on tonight's night or big star a line
+   says so and a second button, beside tonight's, goes there (the other cards' big buttons lead on). To a child who was
+   sent here while it had none («Mientras tanto»: app.sent; an older engine does not say) it tells of the new nights; to
+   one who came through the sky, which is three taps away, whose grade this is not. The card's rows then stand closer,
+   so that it grows by only a few pixels and leaves the Moon by the path in sight */
 const order = C.ORDER();
 const sent = app.sent === undefined || app.sent === g;
-const mine = sent && !seen && !!cur && !!app.home && order.indexOf(app.home) > order.indexOf(g) && !!C.next(app, app.home) ? C.meta(app.home) : null;
+const mine = !seen && !!cur && !!app.home && app.home !== g && !!C.next(app, app.home) ? C.meta(app.home) : null;
+const fresh = !!mine && sent && order.indexOf(app.home) > order.indexOf(g);
 /* in a unit a grown-up opened, a smaller button with an arrow, no second «Jaha!», leads back to the child's own path,
    held as the grown-ups' gate is (below): it puts the unit away. (With larger letters it widens with its first line,
    which stands in it once more, not shown; and the big button's words, beside another as big, go one under the
@@ -735,7 +736,7 @@ const mine = sent && !seen && !!cur && !!app.home && order.indexOf(app.home) > o
 card.home = opened
 ? { on: true, back: true, other: false, line: 'Esta unidad la abrió un grande.', btn: '', btnEs: 'Volver al camino', aria: 'Volver al camino: mantené apretado', go: null }
 : mine
-? { on: true, back: false, other: true, line: '¡Hay noches nuevas en ' + mine.label + '!', btn: 'Jaha!', btnEs: 'Ir a ' + mine.label, aria: '', go: (e) => { if (act) { e.preventDefault(); this.moved = true; act.grade(app.home); } } }
+? { on: true, back: false, other: true, line: fresh ? '¡Hay noches nuevas en ' + mine.label + '!' : 'Tu grado es ' + mine.label + '.', btn: 'Jaha!', btnEs: 'Ir a ' + mine.label, aria: '', go: (e) => { if (act) { e.preventDefault(); this.moved = true; act.grade(app.home); } } }
 : { on: false, back: false, other: false, line: '', btn: '', btnEs: '', aria: '', go: (e) => e.preventDefault() };
 /* on the site, a grade whose voice file failed (no connection, and it was never loaded on this phone): the card opens
    on a line that says so to the grown-ups, until the file comes. It takes the kicker's place, and the line above gives

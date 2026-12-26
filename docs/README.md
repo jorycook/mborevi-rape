@@ -54,6 +54,8 @@ docs/
   g2-unit4-check.json  the same for 2.º grado, unit 4 («Pundie»: the letters, the tilde and the nasal mark)
   strings6-check.json  the same for 1.º grado's grade line, 3.º grado's unit titles, the new games' prompts and the
                     tips of «Palabras para practicar»
+  strings7-check.json  the same for the questions on letters that the big stars ask, the words that the letter nights
+                    ask besides their own, the rules above those nights, and a few lines more (26 December 2026)
   g2-unit5-check.json  the same for 2.º grado, unit 5 («Moõpa?»), with the re-checks of what was changed
   g2-unit6-check.json  the same for 2.º grado, unit 6 («Purahéi ha kũjererã»: songs, rhymes and tongue twisters),
                     with the re-checks of what was changed and, dated, the voice clips made or replaced since, and

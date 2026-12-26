@@ -58,9 +58,25 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #CFC6FF">{{ gradeKicker }}</div>
 <div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1">{{ gradeTitle }}</div>
 <div style="font-size: 15px; font-weight: 700; color: #E4DDFF; line-height: 1.35">{{ progressLine }}</div>
+<sc-if value="{{ own.on }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 4px; font-size: 15px; font-weight: 800; color: #FFD34E; line-height: 1.35">{{ own.line }}</div></sc-if>
 <a href="Grade.dc.html" ref="{{ ways.grade }}" onClick="{{ toGrade }}" style="align-self: flex-start; min-height: 64px; margin: -12px 0 -18px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #FFD34E; text-decoration: underline; text-underline-offset: 3px">Cambiar de grado</a>
 </div>
 </section>
+
+<sc-if value="{{ handy.on }}" hint-placeholder-val="{{ false }}">
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; background: #EDE6FF; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">PARA TENERLA A MANO</h2>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Poné la app en la pantalla de inicio: se ve más grande, y lo jugado queda más seguro.<sc-if value="{{ handy.how }}" hint-placeholder-val="{{ true }}"> Es en el menú ⋮ del navegador: «Agregar a la pantalla…» o «Instalar».</sc-if></div>
+<sc-if value="{{ handy.can }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ handy.put }}" style="align-self: flex-start; min-height: 64px; margin: -8px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
+<div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: #FFFFFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7z" fill="#FFF7EC"/><path d="M12 6v7M9 10l3 3 3-3"/></svg>
+<span>Ponerla en la pantalla de inicio</span>
+</div>
+</button>
+</sc-if>
+</section>
+</sc-if>
 
 <sc-if value="{{ who.on }}" hint-placeholder-val="{{ false }}">
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
@@ -142,6 +158,7 @@ Agregar otra niña u otro niño
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LAS UNIDADES</h2>
 <sc-if value="{{ hasNights }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Cada unidad tiene tres noches, de tres juegos cada una, y al final su estrella grande: preguntas de toda la unidad. Cada juego da una estrella; la estrella grande, hasta tres.</div></sc-if>
 <sc-if value="{{ canOpen }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Tocá una para abrirla, por ejemplo la que están dando en la escuela: el camino la muestra con todas sus noches abiertas.{{ stays }}</div></sc-if>
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ false }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">En la pantalla de la clase: apretá Ctrl y + para agrandar la app, y F11 para que ocupe toda la pantalla.</div></sc-if>
 <sc-for list="{{ units }}" as="u" hint-placeholder-count="8">
 <sc-if value="{{ u.can }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; align-items: stretch; gap: 10px">
@@ -230,6 +247,7 @@ Agregar otra niña u otro niño
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">LA VOZ</h2>
 <div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Mborevi'i dice las palabras con una voz sintética del guaraní, hecha por computadora (MMS-TTS de Meta). Puede sonar distinta de una persona: lo mejor es que un grande las diga también.</div>
+<sc-if value="{{ voice.on }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 800; color: #4A3D72; line-height: 1.45">¿No se escucha? Subí el volumen del aparato.</div></sc-if>
 <button type="button" ref="{{ ways.voice }}" onClick="{{ voice.toggle }}" aria-pressed="{{ voice.pressed }}" style="align-self: flex-start; min-height: 64px; margin: -10px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
 <div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: {{ voice.bg }}; color: #2A1B3D; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="{{ voice.wave }}"/></svg>
@@ -249,7 +267,7 @@ Agregar otra niña u otro niño
 <sc-if value="{{ kept.can }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Se guarda solo en este aparato, en este navegador: no se manda a ningún lado. Si se borran los datos del sitio, se borra también.</div></sc-if>
 <sc-if value="{{ kept.icon }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Abriste la app desde el ícono de la pantalla de inicio: lo jugado se guarda ahí, aparte de Safari.</div></sc-if>
 <sc-if value="{{ kept.safari }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">En iPhone y iPad, Safari borra lo guardado tras unos 7 días de uso sin abrir la app. El ícono de la pantalla de inicio guarda lo suyo aparte: si lo agregás ahora, empieza de cero.</div></sc-if>
-<sc-if value="{{ kept.android }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Para que no se borre si falta lugar, agregá la app a la pantalla de inicio (en el menú ⋮ del navegador: «Agregar a la pantalla…» o «Instalar») y abrila desde el ícono.</div></sc-if>
+<sc-if value="{{ kept.android }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.4">Para que no se borre si falta lugar, poné la app en la pantalla de inicio (arriba dice cómo) y abrila desde el ícono.</div></sc-if>
 </section>
 </sc-if>
 <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
@@ -403,6 +421,8 @@ this.refs = {};
 this.noteRef = (el) => { this.noteEl = el; };
 this.listRef = (el) => { this.listEl = el; };
 }
+/* whether the browser offers, now, to put the app on the home screen (an older index.html keeps no offer) */
+offer() { const site = window.__tpSite; return !!(site && typeof site.install === 'function' && site.install()); }
 /* back from a screen that a button here opened: as far down as it was, and on that button (the engine keeps where:
    app.spot; the App leaves the focus where a screen has put it). Come through a sign of the path («Voz apagada», «No se
    guarda lo jugado»): that part first, on the voice's switch or on the part's title */
@@ -687,6 +707,14 @@ gradeTitle: meta.label + ' · ' + fig.gn,
 /* (a line breaks between two of them, never inside one) */
 progressLine: [some(app.stars, 'estrella', 'estrellas') + ' en total', played + ' de ' + nights.length + ' noches', prog.lit + ' de ' + prog.total + ' estrellas grandes',
 some(learned, 'palabra', 'palabras')].map((t) => t.replace(/ /g, '\u00a0')).join(' · '),
+/* with another grade in play (opened from the sky, or «Mientras tanto»), how the child's own goes: the zeros above are
+   not all there is */
+own: (() => {
+const h = app.home;
+if (!h || h === g) return { on: false, line: '' };
+const o = C.progress(app, h), all = C.sessions(h).filter((s) => s.kind === 'night');
+return { on: true, line: 'Su grado es ' + C.meta(h).label + ': ' + all.filter((s) => C.complete(app, s)).length + ' de ' + all.length + ' noches, ' + o.lit + ' de ' + o.total + ' estrellas grandes. Ahora mira ' + meta.label + '.' };
+})(),
 mec: meta.mec,
 can: can.charAt(0).toLowerCase() + can.slice(1),
 written, hasWritten: !!written,
@@ -705,7 +733,7 @@ skills, hasSkills: !!skills.length, off, hasOff: !!off, track, speech,
 /* the speaking games count as done, not as said well: nobody but the family hears them */
 speaks: !!tally["añe'ẽ"][1],
 voice: {
-pressed: voiceOn ? 'true' : 'false',
+on: voiceOn, pressed: voiceOn ? 'true' : 'false',
 label: voiceOn ? 'sí' : 'no',
 bg: voiceOn ? '#FFD34E' : '#FFFFFF',
 wave: voiceOn ? 'M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12' : 'M16 9l5 6M21 9l-5 6',
@@ -715,6 +743,14 @@ where: gradeOral ? 'En este grado' : 'En esta unidad',
 lost: !!window.__tpSite && !!C.lost && C.lost(app),
 toggle: () => { if (act) act.save({ voice: !voiceOn }); }
 },
+/* until it is opened from its icon: where that is in the browser's menu, or, when the browser itself offers to put it
+   there (index.html keeps the offer), a button that asks for it */
+handy: {
+on: site && android, how: !this.offer(), can: this.offer(),
+put: () => { if (this.offer()) { window.__tpSite.install(true); this.setState({ put: true }); } }
+},
+/* a class's screen: a wide window with a mouse */
+wide: !!window.__tpSite && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine)').matches,
 kept: { on: site, cannot: site && cannot, newer: site && newer, can: site && !cannot && !newer, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false, android: site && !cannot && !newer && android },
 offline,
 /* (the listening page is beside the site's page; the canvas has none) */

@@ -33,7 +33,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tp-in-a{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -44,10 +44,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-nudge{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-pop-big{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-ring-big{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.2);opacity:0}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="{{ need }}" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -72,7 +74,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 14px; margin-bottom: {{ lay.below }}; box-sizing: border-box; padding: 18px 16px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; flex-shrink: 0">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; animation: {{ item.anim }}">
 <sc-if value="{{ item.hasPic }}" hint-placeholder-val="{{ false }}">
-<svg viewBox="0 0 100 100" width="{{ item.picSize }}" height="{{ item.picSize }}" aria-hidden="true" data-tap="" onClick="{{ item.tapPic }}">
+<svg viewBox="0 0 100 100" aria-hidden="true" data-tap="" onClick="{{ item.tapPic }}" style="width: {{ item.picSize }}; height: {{ item.picSize }}">
 <path d="{{ item.pic.f0.d }}" fill="{{ item.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round" fill-rule="{{ item.pic.rule }}"/>
 <path d="{{ item.pic.f1.d }}" fill="{{ item.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round"/>
 <path d="{{ item.pic.f2.d }}" fill="{{ item.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="2.8" stroke-linejoin="round"/>
@@ -221,7 +223,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
-<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="position: relative; width: 140px; height: 140px"><div aria-hidden="true" style="position: absolute; inset: 20px; box-sizing: border-box; border-radius: 50px; border: 5px solid #FFB800; opacity: 0; pointer-events: none; animation: tp-ring-big 900ms ease-out 420ms"></div><svg viewBox="0 0 64 64" width="140" height="140" aria-hidden="true" style="position: relative; display: block; animation: tp-pop-big 520ms cubic-bezier(.2,.8,.2,1) 160ms both"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg></div>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ endLine }}</div>
@@ -248,7 +250,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Seguir</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
 </sc-if>
 </a>
 </div>
@@ -259,27 +261,28 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Say it aloud with Mborevi'i: the night's phrases (say), or else its words, one line at a time. By ear (a child who
-   does not read yet) the words are only those that can be heard, and a dialogue keeps only its lines that can be
-   heard (the words instead, when none of the child's own is left). Where fewer than two of tonight's lines can be
-   heard (their clips held), more words that can be heard come after them, up to three lines (fill, below): those
-   with one of tonight's pictures («Che akã» for «akã»), then those of the nights already played, the latest first;
-   never one of a later night but for its picture, and the unit's words only where nothing met before can be heard
-   (the grade's very first night). In a dialogue the child says only their own lines; the other's line is said by
-   Mborevi'i (his card is his speech bubble), the teacher or a friend (their picture, «La maestra dice:», «Tu amiga
-   dice:»), with no microphone.
-   In the app every line plays by itself a moment after it comes in: the other's line, or the model of the child's
-   own line; «Ehendu» plays it again, and is there only for a line that has a clip while the voice is on (its place
-   stays). While it plays the line is marked, the speaker's bars move and Mborevi'i talks (not over the teacher's or
-   the friend's words: then he listens). Once the model of the child's own line has played to its end, the
-   microphone bounces once. «Upéi» works once the line has played to its end, or at once when there is no clip that can
-   play (the voice off: the line is marked, and the child's own line shows in Mborevi'i's bubble); a line whose clip is
-   still on its way (a slow line) is waited for as the voice waits for it, until it has played or shows written
-   instead, so that «Upéi» never turns off under the child's finger. On the child's own line the first tap on «Upéi»,
-   with the microphone not used yet, only makes the microphone bounce, and the next one goes on: nobody has to speak,
-   but nobody goes by without having seen where to. The microphone is for trying it out loud: one tap, a chime, and
-   Mborevi'i listens, which ends by itself (a tap ends it sooner) with a chime and «Iporãite!», said and written.
-   Nothing is recorded or graded: the canvas grants no microphone and the app trusts the child. After the last line it
-   becomes «Jaha!», with the star; the end card says that the child spoke only if the microphone was used.
+   does not read yet) the words are only those that can be heard, and a dialogue keeps only its lines that can be heard
+   (the words instead, when none of the child's own is left). Where fewer than two of tonight's lines can be heard
+   (their clips held), more words that can be heard come after them, up to three lines (fill, below): those with one of
+   tonight's pictures («Che akã» for «akã»), then those of the nights already played, the latest first; never one of a
+   later night but for its picture, and the unit's words only where nothing met before can be heard (the grade's very
+   first night). In a dialogue the child says only their own lines; the other's line is said by Mborevi'i (his card is
+   his speech bubble, with a picture of what he says for a child who does not read), the teacher or a friend (their
+   picture, «La maestra dice:», «Tu amiga dice:»), with no microphone.
+   In the app every line plays by itself a moment after it comes in: the other's line, or the model of the child's own
+   line; «Ehendu» plays it again, and is there only for a line that has a clip while the voice is on (its place stays).
+   While it plays the line is marked, the speaker's bars move and Mborevi'i talks (not over the teacher's or the
+   friend's words: then he listens). Once the model of the child's own line has played to its end, the microphone
+   bounces once (and the first time in a game Mborevi'i says «Ndeháma!», your turn). «Upéi» works once the line has
+   played to its end, or at once when there is no clip that can play (the voice off: the line is marked, and the child's
+   own line shows in Mborevi'i's bubble); a line whose clip is still on its way (a slow line) is waited for as the voice
+   waits for it, until it has played or shows written instead, so that «Upéi» never turns off under the child's finger.
+   On the child's own line the first tap on «Upéi», with the microphone not used yet, only makes the microphone bounce,
+   and the next one goes on: nobody has to speak, but nobody goes by without having seen where to. The microphone is for
+   trying it out loud: one tap, a chime, and Mborevi'i listens, which ends by itself (a tap ends it sooner) with a chime
+   and «Iporãite!», said and written. Nothing is recorded or graded: the canvas grants no microphone and the app trusts
+   the child. After the last line it becomes «Jaha!», with the star; the end card says that the child spoke only if the
+   microphone was used.
    A child's line of a poem can hide its last word (a cloze, 2.º grado's poem: the planning guide's «¿cómo termina?»):
    the word shows as its picture beside a blank as wide as the word, and the model does not play as the line comes in.
    The child says the whole line into the microphone («¿Cómo termina? Decilo, y después escuchá.»; with the voice off,
@@ -443,7 +446,7 @@ const C = window.tpCourse;
 const key = (s ? s.id : '') + '|' + !!oral;
 if (this.linesKey === key) return this.linesList;
 const data = (s && s.data) || {};
-const item = (x) => ({ gn: x.gn, es: x.es, by: '', pic: x.pic, hasPic: x.pic.has, picSize: '120', cloze: null });
+const item = (x) => ({ gn: x.gn, es: x.es, by: '', pic: x.pic, hasPic: x.pic.has, picSize: 'clamp(130px, calc(var(--list-h, 844px) - 634px), 180px)', cloze: null });
 /* by ear, the dialogue's lines that can be heard: a line with no clip would be one the child cannot read; a dialogue
    left with none of the child's own lines would have nothing to say, so the words come instead */
 const say = (data.say || []).filter((p) => !oral || C.voiced({ gn: p.gn }));
@@ -453,8 +456,8 @@ const cards = (data.words || []).map((w) => C.word(w));
 list = say.map((p) => {
 const by = WHO[p.who] ? p.who : '';
 /* who is speaking, or what the child's own line is about: a child who does not read yet sees what to say */
-const pk = by ? WHO[by].pic : p.pic || '';
-const o = { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96', cloze: null };
+const pk = (by && WHO[by].pic) || p.pic || '';
+const o = { gn: C.norm(p.gn), es: p.es, by, pic: C.pic(pk), hasPic: !!pk, picSize: '96px', cloze: null };
 /* a child's line with its last word hidden; by ear (a child who does not read yet) it stays whole, under the word's
    picture */
 const cz = by ? null : this.clozeOf(p, cards);
@@ -653,7 +656,7 @@ const st = this.state;
 const items = this.linesOf(s, !!s && C.isOral(s, app.track || 'L2'));
 const n = items.length;
 const i = Math.min(st.i, Math.max(0, n - 1));
-const it = items[i] || { gn: '', es: '', by: '', pic: C.pic(''), hasPic: false, picSize: '120', cloze: null };
+const it = items[i] || { gn: '', es: '', by: '', pic: C.pic(''), hasPic: false, picSize: '120px', cloze: null };
 const finished = st.finished || n === 0;
 /* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
 const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).say);
@@ -677,7 +680,11 @@ if (cz) return now.reveal === id && (now.ok === id || !playable);
 return now.ok === id || !playable || (mine && now.step === 'heard');
 };
 /* the microphone bounces: it is the child's turn (a and b take turns, so that it bounces at every call) */
-const bounce = () => this.setState({ nudge: id, nth: this.state.nth + 1 });
+const bounce = () => {
+this.setState({ nudge: id, nth: this.state.nth + 1 });
+/* said too, the first time in each game: a child who does not read yet hears that it is their turn */
+if (!this.called) { this.called = true; if (C.VOICE.turn) C.say(C.VOICE.turn); }
+};
 this.callMic = mine ? () => { const now = this.state; if (this.lineId === id && now.step === 'ready' && !now.finished) bounce(); } : null;
 /* «Upéi» tapped with the child's line still to be said: the microphone bounces, with a ring round it that stays until
    it is used (still, and so seen where the phone asks for little motion too), and a screen reader is told what is
@@ -779,6 +786,9 @@ this.leave = () => { if (finished) act.finish('say'); else act.go('Tonight'); };
 const clear = C.SKY_CLEAR.concat([[16, 552, 374, 622]], items.some((x) => x.cloze) ? [[16, 480, 374, 540]] : []);
 return Object.assign(this.offBeat(), {
 mode: 'say',
+/* how short the page may draw this board (index.html): a night's words, with their large pictures, less than its
+   dialogue */
+need: items.some((x) => !x.by && x.hasPic && x.picSize !== '96px') ? 780 : 744,
 title: { gn: C.GAMES.say.gn, es: 'Decilo en voz alta con Mborevi\'i' },
 field: C.starfield('say', 390, 40, 760, 46, clear),
 dots: items.map((x, k) => ({ bg: finished || k < i ? '#FFD34E' : k === i ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
@@ -844,7 +854,7 @@ listen: hear, next,
 talk,
 /* the written stand-in of the child's model, when no clip plays (the other's line is on its card, marked) */
 bubble: { on: st.said && !st.voiced && !finished && mine, text: it.gn },
-pose: finished || step === 'heard' ? 'happy' : step === 'listening' ? 'listen' : st.said ? (by === 'mborevi' ? 'stand' : 'listen') : 'stand',
+pose: finished ? 'cheer' : step === 'heard' ? 'happy' : step === 'listening' ? 'listen' : st.said ? (by === 'mborevi' ? 'stand' : 'listen') : 'stand',
 bob: '2.6s',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
@@ -1056,7 +1066,7 @@ const clear = C.SKY_CLEAR.concat([song ? [16, 500, 374, 660] : [16, 600, 374, 74
 /* what the close button does, which the phone's Back does too: a run stops; a game that is over keeps its star */
 this.leave = () => { this.halt(); if (finished) act.finish(mode); else act.go('Tonight'); };
 return Object.assign(off, {
-mode,
+mode, need: song ? 744 : 824,
 title: { gn: C.GAMES[mode].gn, es: C.GAMES[mode].es },
 field: C.starfield('say', 390, 40, 760, 46, clear),
 dots: [0, 1, 2].map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
@@ -1122,7 +1132,7 @@ note: { on: true, text: NOTE[mode] },
 /* the status region: «Empieza…» as a run starts, «Mborevi'i saluda.» on his turns, «¡Listo! Iporãite!» at the end of
    a run or a round, what «Upéi» misses before the round has been said, nothing in between; then the end card */
 announce: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + endText : asked ? MISSING(true) + (st.nth % 2 ? '' : '\u00a0') : st.status,
-item: { gn: C.norm(first.gn), es: first.es, by: '', pic: C.pic(''), tapPic: () => {}, hasPic: false, picSize: '96', size: '24px', mine: true, byOther: false, byMborevi: false, plain: true, label: '', mark: 'transparent', listenGn: '', listenEs: '', listenAria: '', anim: 'none' },
+item: { gn: C.norm(first.gn), es: first.es, by: '', pic: C.pic(''), tapPic: () => {}, hasPic: false, picSize: '96px', size: '24px', mine: true, byOther: false, byMborevi: false, plain: true, label: '', mark: 'transparent', listenGn: '', listenEs: '', listenAria: '', anim: 'none' },
 lay: { drop: 0, rest: 1, below: '0px' },
 mic: { gn: '', es: '', bg: '#FFD34E', live: false, asked: false, aria: '', tap, anim: 'none' },
 ear,
@@ -1132,7 +1142,7 @@ talk: !!st.talk && !finished,
 /* his line written in his bubble, during his turn when it cannot play (the tongue twister writes nothing there: its
    lines are too long for it, and its chips are written) */
 bubble: { on: !!st.bubble && !finished, text: st.bubble },
-pose: finished || praised ? 'happy' : running || ph === 'mine' ? 'listen' : 'stand',
+pose: finished ? 'cheer' : praised ? 'happy' : running || ph === 'mine' ? 'listen' : 'stand',
 /* Mborevi'i bobs once every two beats during a run */
 bob: running && st.beatP ? ((2 * st.beatP) / 1000).toFixed(2) + 's' : '2.6s',
 doneRef: this.doneRef,

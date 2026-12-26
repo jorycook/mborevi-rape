@@ -33,7 +33,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tp-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
@@ -46,10 +46,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-pop-big{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-ring-big{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.2);opacity:0}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="780" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -146,7 +148,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ o.pic.ink }}" fill="#2A1B3D"/>
 <path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div style="font-size: 15px; font-weight: 800; line-height: 1.1; text-align: center; min-height: {{ labelH }}; flex-shrink: 0">{{ o.label }}<sc-if value="{{ o.wordOn }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.wordSize }}; white-space: nowrap">{{ o.head }}<span style="border-radius: 5px; background: {{ o.tailBg }}">{{ o.tail }}</span></span></sc-if></div>
+<div style="position: relative; z-index: 0; font-size: 15px; font-weight: 800; line-height: 1.1; text-align: center; min-height: {{ labelH }}; flex-shrink: 0"><sc-if value="{{ o.wordOn }}" hint-placeholder-val="{{ false }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.wordSize }}; white-space: {{ o.wordWrap }}">{{ o.head }}<span style="position: relative; z-index: -1; border-radius: 5px; background: {{ o.tailBg }}">{{ o.tail }}</span></div></sc-if>{{ o.label }}</div>
 </button>
 </sc-for>
 </div>
@@ -154,7 +156,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
-<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="position: relative; width: 140px; height: 140px"><div aria-hidden="true" style="position: absolute; inset: 20px; box-sizing: border-box; border-radius: 50px; border: 5px solid #FFB800; opacity: 0; pointer-events: none; animation: tp-ring-big 900ms ease-out 420ms"></div><svg viewBox="0 0 64 64" width="140" height="140" aria-hidden="true" style="position: relative; display: block; animation: tp-pop-big 520ms cubic-bezier(.2,.8,.2,1) 160ms both"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg></div>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: {{ scoreSize }}; font-weight: 700; color: #5C4E86">{{ scoreLine }}</div>
@@ -182,7 +184,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Seguir</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
 </a>
 </sc-if>
 </div>
@@ -191,20 +193,22 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* One round per word of the night: hear it (or, for a child who reads Guarani at home, read it) and tap its picture
-   among three: two above and one below, as big as the room under the question allows (a small child finds a picture,
-   and hits it, the better the bigger it is). In the app each round to hear plays its word by itself as it opens; the
-   big speaker plays it again, and shows while it plays. By ear (Preescolar, 1.º grado with Guarani as a second
-   language) only the words that can be heard are asked, one per picture; a child who reads gets a word with no voice
-   yet to read. Right: the card turns mint and Mborevi'i jumps («Iporãite!»; in a round to read he says the word
-   instead, when it has a clip), and the next round comes once that is over. Not yet: the card
-   shakes, Mborevi'i is surprised for a moment, «Eha'ã jey» (try again), then the word again; after two misses the
-   right card glows. The round goes on: nothing is lost. The other pictures are tonight's words first (beside a
-   request for permission, the same thing wished: tpCourse.CONTRAST), never two that look alike. A new game at every
-   play (the order of the rounds, the other pictures), the same during it.
-   A right picture tapped before its word was heard says the word first, and the next round comes after it. Where a
-   clip is missing or the voice is off, Mborevi'i shows the word in his bubble instead. At the end, a star
-   (a game played again keeps the one it had); the end is announced and the button to go on takes the focus.
+/* The words of the night, each asked twice (six rounds at most, tpCourse.twice; a night with more words asks each
+   once): hear it (or, for a child who reads Guarani at home, read it) and tap its picture among three in Preescolar,
+   two above and one below, and from 1.º grado on among four, as big as the room under the question allows (a small
+   child finds a picture, and hits it, the better the bigger it is). In the app each round to hear plays its word by
+   itself as it opens; the big speaker plays it again, and shows while it plays. By ear (Preescolar, 1.º grado with
+   Guarani as a second language) only the words that can be heard are asked, one per picture; a child who reads gets a
+   word with no voice yet to read. Right: the card turns mint, with its word and what it means written on it, Mborevi'i
+   jumps and says the word once more («Iporãite!» stands written; it is said where the word has no clip), and the next
+   round comes once that is over. Not yet: the card shakes, Mborevi'i is surprised for a moment, «Eha'ã jey» (try
+   again), then he says what the picture tapped is called, its border lit, its word written on it, and then the word
+   asked again; after two misses the right card glows. The round goes on: nothing is lost. The other pictures are
+   tonight's words (beside a request for permission, the same thing wished: tpCourse.CONTRAST) and one from an earlier
+   night (in Preescolar only the second time a word is asked), never two that look alike. A new game at every play (the
+   order of the rounds, the other pictures), the same during it. Where a clip is missing or the voice is off, Mborevi'i
+   shows the word in his bubble instead. At the end, a star (a game played again keeps the one it had); the end is
+   announced and the button to go on takes the focus.
    The place game («Moõpa oĩ?», 2.º grado unit 5) is a mode of this one: the same rounds, one per card of the night in
    a new order, each heard (or read, a card with no voice yet: 2.º grado reads on every track), and «Ehendu ha
    eiporavo» (or the read game's «Emoñe'ẽ ha eiporavo») under its title. A card that shows where something is (a
@@ -232,10 +236,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    others of the night. After a miss the task shows written too. Right: the whole task is said and written, the thing in
    its place with the ending that joins it (jetapápe) marked, and what it says in Spanish.
    The recall («Nemandu'ápa?», ¿te acordás?) is a mode of this one too, and no game of the night: before its first
-   game, three words of nights played before (tpCourse.recallWords), each among pictures of its own unit. Mborevi'i
-   asks «Nemandu'ápa?» as it opens, then the first word comes. A child who reads reads one and hears the next, taking
-   turns. It gives no star (its end card shows a full moon), and leads to the night's first game; closed, to the list
-   of the night's games.
+   game, three words of nights played before (tpCourse.recallWords), each among three pictures of its own unit.
+   Mborevi'i asks «Nemandu'ápa?» as it opens, then the first word comes. A child who reads reads one and hears the
+   next, taking turns; a word of the grade before is read, its clip being in that grade's voice file. It gives no star
+   (its end card shows a full moon), and leads to the night's first game; closed, to the list of the night's games.
    On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1; or the step a
    test or a screenshot asks for (tpCourse.sampleOf), such as the rhyme game, the use game or the recall. */
 /* This board plays the words from before, and says so as it loads: the engine asks for them only then
@@ -414,7 +418,7 @@ hint: hint && o.right,
 opacity: st.right && !o.right ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
 wordOn: on, head: part.head, tail: part.tail, tailBg: good ? MARK : 'transparent',
-wordSize: '20px',
+wordSize: '20px', wordWrap: 'nowrap',
 /* the card whose name plays now: its border lit (still: no motion) */
 naming: st.naming === k && !finished,
 /* a tap answers at any time and stops the naming; one after the right answer, or on a card already tried, does
@@ -494,7 +498,7 @@ wave: { on: talk, arcs: talk || quiet ? 0 : 1, bars: talk ? 1 : 0, mute: quiet ?
 listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la palabra escrita' : 'Escuchar la palabra y los dibujos',
 talk,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: R.cue.gn },
-pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
+pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 scoreLine: '¡Muy bien! ' + tries,
 /* the end card's line, larger in the rhyme game (2.º grado unit 6: read on small phones, the card has room) */
 scoreSize: '15px',
@@ -534,6 +538,8 @@ const seen = {}, once = {};
 const heard = list.filter((w) => { if (!C.voiced(w) || seen[w.picKey]) return false; seen[w.picKey] = 1; return true; });
 list = heard.length ? heard : list.filter((w) => { if (once[w.picKey]) return false; once[w.picKey] = 1; return true; });
 }
+/* (the place game's cards are asked once each; an older engine asks every word once) */
+if (mode !== 'place' && C.twice) list = C.twice(list, s ? s.id + mode + salt : '');
 this.wordsKey = key;
 this.wordsList = list;
 return list;
@@ -567,7 +573,7 @@ if (app.game === 'rhyme' && C.rhymeRounds) return this.rhymeVals(app, s);
 const mode = app.game === 'read' ? 'read' : app.game === 'place' ? 'place' : app.game === 'use' && C.usesOf ? 'use'
 : app.game === 'recall' && C.recallWords ? 'recall' : 'pick';
 const place = mode === 'place', use = mode === 'use', recall = mode === 'recall';
-const G = recall ? C.RECALL : C.GAMES[mode];
+const G = recall ? C.RECALL : C.nameOf ? C.nameOf(mode, s) : C.GAMES[mode];
 const salt = this.salt || '';
 const words = this.wordsOf(s, mode, C.isOral(s, app.track || 'L2'));
 const n = words.length;
@@ -585,14 +591,16 @@ const key = 'w:' + C.fold(task ? task.gn : target.gn);
 const whole = task ? 'w:' + C.fold(task.full) : '';
 /* read: the game to read, or (for a child who reads) a word or a task that has no voice yet; in the recall a child who
    reads reads one word and hears the next, taking turns */
-const reads = (k) => mode === 'read' || (recall && k % 2 === 0 && !C.isOral(s, app.track || 'L2'))
+const reads = (k) => mode === 'read' || (recall && (k % 2 === 0 || !!(words[k] || {}).of) && !C.isOral(s, app.track || 'L2'))
 || !(task ? C.voicedKey('w:' + C.fold(((words[k] || {}).use || {}).gn)) : C.voiced(words[k] || target));
 const read = reads(r);
-/* the pictures: the target among two others (a word come back, among those of its own unit), or in the place game its
-   scene among the same things placed otherwise */
+/* the pictures: the target among two others (a word come back, among those of its own unit; a thing used, among the
+   night's), from 1.º grado on among three where a word is asked, one of them from an earlier night (in Preescolar the
+   second time a word is asked), or in the place game its scene among the same things placed otherwise */
+const asks = mode === 'pick' || mode === 'read', four = asks && !!s && s.grade !== 'pre';
 const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
-: C.shuffle([target].concat(C.distractors(target, s.grade, recall ? target.unitN : s.unit, 2, s.id + (recall ? 'recall' : '') + r + salt,
-recall ? target.nightN : s.night, { contrast: true })), s.id + 'o' + r + salt);
+: C.shuffle([target].concat(C.distractors(target, target.of || s.grade, recall ? target.unitN : s.unit, four ? 3 : 2, s.id + (recall ? 'recall' : '') + r + salt,
+recall ? target.nightN : s.night, { contrast: true, old: asks && (four || words.indexOf(target) < r) })), s.id + 'o' + r + salt);
 /* two pictures (near or far): one row */
 const two = opts.length === 2;
 const id = finished ? '' : s.id + ':' + r;
@@ -619,19 +627,22 @@ const bad = wrong.indexOf(k) >= 0;
 const good = st.right && isT;
 /* what the picture shows, in Spanish (a scene: «el libro sobre la silla»; under it once tapped, only where) */
 const said = o.es.charAt(0).toUpperCase() + o.es.slice(1);
+/* a picture tapped says what it is called in Guarani too, above the Spanish (a scene says only where) */
+const tapped = (good || bad) && !place && !!o.gn;
 return {
 pic: o.pic, key: o.picKey,
-at: k === 2 ? '2 / span 2' : 'span 2',
+at: k === 2 && opts.length === 3 ? '2 / span 2' : 'span 2',
 label: good || bad ? (place ? o.place : o.es) : '',
-aria: read ? said : 'Dibujo: ' + o.es,
+aria: (read ? said : 'Dibujo: ' + o.es) + (tapped ? ', ' + o.gn : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
 anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && !quiet ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
 hint: hint && isT,
 opacity: st.right && !isT ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
-/* the rhyme game's own (its word under the picture, the naming border): not in these modes */
-wordOn: false, head: '', tail: '', tailBg: 'transparent', wordSize: '18px', naming: false,
+wordOn: tapped, head: tapped ? o.gn : '', tail: '', tailBg: 'transparent', wordSize: C.chars(o.gn || '').length > 14 ? '15px' : '18px', wordWrap: 'normal',
+/* the picture tapped by mistake while he says what it is called: its border lit (still: no motion) */
+naming: st.naming === k && !finished,
 /* a tap reads the round as it is when it comes: one after the right answer, or on a card already tried, does nothing */
 pick: () => {
 const now = this.state;
@@ -640,19 +651,18 @@ if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) retur
 if (C.hasty && C.hasty(this)) return;
 /* a word's first try, right or not: the big star asks one missed again, first (act.tried; an older engine keeps none).
    What a task needs is no word missed */
-if (!task && !now.wrong.length && act && act.tried) act.tried(target.gn, isT);
+if (!task && !now.wrong.length && act && act.tried) act.tried(target.gn, isT, target.of);
 if (isT) {
 this.beep('right');
-/* answered before its word was heard (a quick tap), or a round to read: the word now, after the chime, when it has a
-   clip, and the next round once it has been said; otherwise «Iporãite!»
-   (the use game says the whole task, the thing in its place) */
+/* the word once more, after the chime, when it has a clip, and the next round once it has been said; otherwise
+   «Iporãite!» (the use game says the whole task, the thing in its place) */
 const after = task ? whole : key;
-const word = (!!task || read || this.heardIn !== id) && !!(S && S.has && S.has(after));
+const word = !!(S && S.has && S.has(after));
 if (word) { this.heardIn = id; C.listen(this, after); } else C.say(C.VOICE.good);
 /* the whole task stays to be read (1.6 s at least) */
 const wait = Math.max(task ? 1600 : 1100, word && S.ms ? S.ms(after) + (task ? 700 : 400) : 0);
-this.setState({ right: true, oops: false, first: now.first + (now.wrong.length ? 0 : 1) });
-/* the next round once «Iporãite!» is over: its word then plays by itself */
+this.setState({ right: true, oops: false, naming: -1, first: now.first + (now.wrong.length ? 0 : 1) });
+/* the next round once that is over: its word then plays by itself */
 this.timers.push(setTimeout(() => {
 if (r + 1 < n) this.setState({ r: r + 1, wrong: [], right: false, said: false, oops: false });
 else this.setState({ finished: true, right: false, said: false, oops: false });
@@ -661,13 +671,18 @@ else this.setState({ finished: true, right: false, said: false, oops: false });
 this.beep('wrong');
 C.say(C.VOICE.again);
 const m = ++this.misses;
-this.setState({ wrong: now.wrong.concat([k]), oops: true });
-/* surprised for a moment, then listening again; the word again once «Eha'ã jey» has been said */
+this.setState({ wrong: now.wrong.concat([k]), oops: true, naming: -1 });
+/* surprised for a moment, then listening again; once «Eha'ã jey» has been said, what the picture tapped is called
+   (where it has a clip and the voice is on), and then the word asked again */
 this.timers.push(setTimeout(() => { if (this.misses === m) this.setState({ oops: false }); }, 900));
+const own = 'w:' + C.fold(o.gn || ''), names = !task && !place && !off && !!(S && S.has && S.has(own));
+const open = () => { const later = this.state; return this.misses === m && later.r === r && !later.right && !later.finished; };
+if (names) this.timers.push(setTimeout(() => { if (open()) { this.setState({ naming: k }); C.listen(this, own); } }, 1400));
 this.timers.push(setTimeout(() => {
-const later = this.state;
-if (this.misses === m && later.r === r && !later.right && !later.finished) replay();
-}, 1400));
+if (!open()) return;
+this.setState({ naming: -1 });
+replay();
+}, 1400 + (names && S.ms ? S.ms(own) + 350 : 0)));
 }
 }
 };
@@ -686,7 +701,7 @@ const written = !!task && !st.right && wrong.length > 0;
 const cut = task && st.right && C.endingOf ? C.endingOf(task.full) : { head: task ? (st.right ? task.full : task.gn) : '', tail: '' };
 /* a word playing: the speaker rings and its bars move, and Mborevi'i talks */
 const talk = !!(st.said && st.voiced) && !finished;
-const wave = talk && !read;
+const wave = talk && !read && st.naming < 0;
 const bar = (ms) => (wave ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* the dot that has just filled */
 const filled = finished ? n - 1 : r - 1;
@@ -727,7 +742,7 @@ wave: { on: wave, arcs: wave || quiet ? 0 : 1, bars: wave ? 1 : 0, mute: quiet ?
 listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la ' + (use ? 'tarea' : 'palabra') + ' escrita' : use ? 'Escuchar la tarea' : 'Escuchar la palabra',
 talk,
 bubble: { on: st.said && !st.voiced && !finished && !st.right, text: task ? task.gn : target.gn },
-pose: finished || st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
+pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 scoreLine: '¡Muy bien! ' + tries,
 scoreSize: '14px',
 fresh: !again && !recall,

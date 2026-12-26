@@ -38,6 +38,12 @@
    - Only on the site: that the app works with no connection, where the browser can keep it, here and on the first
      screen (in Safari on an iPhone, its two steps to the home screen in that line's place); and a text about a mistake
      to copy, with the grade, the unit and the version, which says so when the browser does not take it.
+   - With another grade in play, the child's own is named on the grown-ups' screen, with its nights and big stars, and on
+     the path a second button leads to it while it has nights to play (whoever was sent away while it had none is told
+     of the new nights; whoever came through the sky, that it is their grade), not once they are all played.
+   - On Android, in a tab: how to have the app on the home screen, and a button that asks the browser for it when the
+     browser offers; in a class's window, with a mouse: how to have it large, and a unit's words to print. A unit's
+     words name the points of the MEC's program it covers, where MEC.md has them, and the practice list does not.
    - The words to go over (missed at the first try, and not right since): counted on the grown-ups' screen, with the
      latest three, and before all others on «Palabras para practicar», the grade in play first; none, no line
      and no list; beside an engine that keeps none, neither.
@@ -229,7 +235,7 @@ check('a grade with its last star lit early was played', early > 0, early);
   const offline = () => a.board('Grownups').offline;
   /* the first screen: which of its lines show under the key, and how its column (title, key, lines) stands for them */
   const first = () => { const v = a.board('Welcome'); return [v.others && 'grades', v.offline && 'offline', v.ios && 'steps', v.stand.low, v.stand.off, v.stand.air].filter(Boolean).join(' '); };
-  const PLAIN = 'grades 40px 15.5px 50.8px', LINE = 'grades offline 24px 23px 0px', STEPS = 'steps 24px 23px 0px';
+  const PLAIN = 'grades 40px 15.5px 50.8px', LINE = 'grades offline 30px 23px 0px', STEPS = 'steps 30px 23px 0px';
   check('a browser with no workers is not told that the app works with no connection', !offline() && first() === PLAIN, first());
   navigator.serviceWorker = {};
   check('…and one that has them is', offline() && within('Grownups', 'Después de abrirla una vez con internet').join() === 'offline', within('Grownups', 'Después de abrirla una vez con internet'));
@@ -593,7 +599,7 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
     check(where + ': the units, the one last played first', v.groups.map((x) => x.kicker).join() === kickers(nights).join(), v.groups.map((x) => x.kicker));
     const want = holds(nights), got = [].concat(...v.groups.map((x) => x.items)).map((r) => [r.gn, r.es, r.role, r.head]);
     const same = got.length === want.length && want.every((w, i) => got[i][0] === w[0] && got[i][1] === w[1] && got[i][3] === w[3]
-      && (w[2] === '' ? got[i][2] === '' : w[2] === 'child' ? got[i][2] === 'Tu hija o hijo' : !!WHOSE[w[2]] && WHOSE[w[2]].test(got[i][2])));
+      && (w[2] === '' ? got[i][2] === '' : w[2] === 'child' ? got[i][2] === 'La niña o el niño' : !!WHOSE[w[2]] && WHOSE[w[2]].test(got[i][2])));
     const at = same ? 0 : want.findIndex((w, i) => !got[i] || got[i][0] !== w[0] || got[i][3] !== w[3] || (w[2] === '') !== (got[i][2] === ''));
     check(where + ': every word once, night by night, and each talk whole, with whose each line is', same, { at, got: got[at], want: want[at], rows: got.length, of: want.length });
     check(where + ': the tips on saying them come after them all', v.parts.length === v.groups.length + 1 && v.parts[v.parts.length - 1].tips && v.parts.slice(0, -1).every((x, i) => x === v.groups[i]) && /Al final, cómo se dicen la y, .*la j y la h\.$/.test(v.sub), v.sub);
@@ -700,6 +706,95 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   v = see();
   check('beside an engine that keeps none, neither screen speaks of them', !v.g.on && !v.w.again && v.w.parts[0] === v.w.groups[0], v.g);
   C.missedWords = keep;
+}
+
+/* ---------- another grade in play: the child's own is named, and is one tap away ---------- */
+{
+  const all = (g) => C.sessions(g).filter((s) => s.kind === 'night');
+  for (const own of ['pre', 'g1', 'g2', 'g3']) for (const g of ['pre', 'g1', 'g2', 'g3']) for (const upto of [0, 6]) {
+    const st = Object.assign(C.sample(own, 'L2', upto), { home: own, grade: g, cur: null });
+    const a = appOf(st), v = a.board('Grownups').own, m = a.board('Main').card.home;
+    const where = 'a child of ' + own + ', ' + upto + ' steps played, on the path of ' + g;
+    const did = all(own).filter((s) => C.complete(a.state, s)).length, prog = C.progress(a.state, own);
+    const says = 'Su grado es ' + C.meta(own).label + ': ' + did + ' de ' + all(own).length + ' noches, ' + prog.lit + ' de ' + prog.total + ' estrellas grandes. Ahora mira ' + C.meta(g).label + '.';
+    check(where + ': the grown-ups\' screen names their own grade, and only then', v.on === (own !== g) && v.line === (own !== g ? says : ''), v);
+    check(where + ': the path has a way to it, and only then', m.on === (own !== g) && (own === g || (m.line === 'Tu grado es ' + C.meta(own).label + '.' && m.btn === 'Jaha!' && m.btnEs === 'Ir a ' + C.meta(own).label)), m);
+    if (own !== g) { m.go(E); check(where + ': …which leads there', a.state.grade === own && a.state.screen === 'Main', [a.state.grade, a.state.screen]); }
+  }
+  /* all of theirs played: nothing to go back to, and the grown-ups' screen still says how it went */
+  const b = appOf(Object.assign(C.sample('pre', 'L2', C.sessions('pre').length), { home: 'pre', grade: 'g1', cur: null }));
+  check('their own grade all played: the path does not call them back', !b.board('Main').card.home.on, b.board('Main').card.home);
+  check('…and the grown-ups\' screen says it is all played', b.board('Grownups').own.line === 'Su grado es Preescolar: 18 de 18 noches, 6 de 6 estrellas grandes. Ahora mira 1.º grado.', b.board('Grownups').own);
+  const c = appOf(Object.assign(C.sample('g1', 'L2', 3), { home: '', grade: 'g1' }));
+  check('a record that says no grade of their own: no line', !c.board('Grownups').own.on);
+}
+
+/* ---------- the app at hand, a class's screen, a unit's words on paper ---------- */
+{
+  const a = appOf(Object.assign(C.sample('g3', 'L2', 5), { home: 'g3' }));
+  const was = global.navigator, UA = 'Mozilla/5.0 (Linux; Android 12; moto e20) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36';
+  const media = (...on) => { window.matchMedia = (q) => ({ matches: q.split(' and ').every((x) => on.indexOf(x) >= 0) }); };
+  const MOUSE = ['(hover: hover)', '(pointer: fine)'], see = () => new Board.Grownups({ app: C.view(a.state), act: a.act }).renderVals();
+  media(); global.navigator = { userAgent: UA };
+  check('off the site it says nothing of the home screen', !see().handy.on);
+  let asked = 0, offers = false;
+  const site = { key: 'test', build: () => '' };
+  window.__tpSite = site;
+  let v = see().handy;
+  check('on Android, in a tab: how to put it there', v.on && v.how && !v.can, v);
+  site.install = (ask) => { if (!offers) return false; if (ask) { asked++; offers = false; } return true; };
+  check('…and so with a page that has no offer yet', see().handy.how && !see().handy.can);
+  offers = true;
+  const b = new Board.Grownups({ app: C.view(a.state), act: a.act });
+  v = b.renderVals().handy;
+  check('the browser offers it: a button, in the place of where it is in the menu', v.on && v.can && !v.how && !asked, v);
+  v.put(); v = b.renderVals().handy;
+  check('…which asks for it once, and then says where it is', asked === 1 && !v.can && v.how, [asked, v]);
+  b.renderVals().handy.put();
+  check('…and asks for nothing more', asked === 1, asked);
+  media('(display-mode: standalone)');
+  check('opened from its icon, it says nothing of it', !see().handy.on);
+  global.navigator = { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }; media();
+  check('…nor on a computer', !see().handy.on);
+  /* a class's screen */
+  check('a window that is not wide has no word on a class\'s', !see().wide);
+  media(...MOUSE); check('…nor a small one with a mouse', !see().wide);
+  media('(min-width: 1000px)'); check('…nor a wide one to touch', !see().wide);
+  media('(min-width: 1000px)', ...MOUSE); check('a wide one with a mouse says how to have the app large', see().wide);
+  check('…in the units\' part', within('Grownups', 'apretá Ctrl y + para agrandar la app').join() === 'wide', within('Grownups', 'apretá Ctrl y + para agrandar la app'));
+  /* paper */
+  let printed = 0;
+  window.print = () => { printed++; };
+  a.act.words(2);
+  let w = a.board('Words');
+  check('with a mouse, a unit\'s words have a button to print them', w.print.on && (w.print.go(), printed === 1), printed);
+  media(); check('…with a finger, none', !a.board('Words').print.on);
+  media(...MOUSE); delete window.__tpSite;
+  check('…nor off the site', !a.board('Words').print.on);
+  delete window.print; delete window.matchMedia; global.navigator = was;
+  /* the volume: said while there is a voice to hear */
+  check('the voice\'s card says to turn the volume up', within('Grownups', '¿No se escucha? Subí el volumen del aparato.').join() === 'voice.on' && see().voice.on === true);
+  a.act.save({ voice: false });
+  check('…not with the voice off', see().voice.on === false);
+}
+/* the points of the program under a unit's words: only there, for the units that have them, each page as MEC.md has it */
+{
+  const MEC = fs.readFileSync('MEC.md', 'utf8');
+  let told = 0;
+  for (const g of C.ORDER()) for (const u of C.units(g)) {
+    if (written(g).indexOf(u.n) < 0) { check(g + ' unit ' + u.n + ': not written, and has no points', !u.mec, u.mec); continue; }
+    const a = appOf(Object.assign(C.sample(g, 'L2', C.sessions(g).length), { home: g })), where = g + ' unit ' + u.n;
+    a.act.go('Grownups'); a.act.words(u.n);
+    const x = a.board('Words').groups[0];
+    check(where + ': its words name its points when it has them', x.hasMec === !!u.mec && x.mec === (u.mec || ''), [x.hasMec, x.mec]);
+    a.act.back(); a.act.go('Words');
+    check(where + ': the practice list does not', a.board('Words').groups.every((y) => !y.hasMec));
+    if (!u.mec) continue;
+    told++;
+    check(where + ': its points have the document, its year or grade, and pages, and no full stop of their own', /(Priorización 2021|[Gg]uía de planificación|programa de \d\.º grado)/.test(u.mec) && /\((p\. \d+|pp\. \d+)/.test(u.mec) && !/\.$/.test(u.mec), u.mec);
+    (u.mec.match(/\(pp?\. [^)]*\)/g) || []).forEach((p) => (p.match(/\d+/g) || []).forEach((n) => check(where + ': page ' + n + ' is in MEC.md', new RegExp('pp?\\.[^)|]*\\b' + n + '\\b').test(MEC), p)));
+  }
+  check('some units have their points on record', told >= 8, told);
 }
 
 /* ---------- a text about a mistake, to copy ---------- */

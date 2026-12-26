@@ -144,6 +144,12 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   proportion: GitHub's runner lays text out as `medium` or `full` do here (headless Chromium hints in full unless told
   otherwise; the colour fringes it also draws move no width), so `HINTING=full node tools/render/overflow.js --heads`
   shows what CI sees.
+- `node tools/render/fits.js` opens every game of every written night on a board as short as it says it can be drawn
+  (`data-need` on its root, what a small phone's window makes of it; see [The public site](site.md)): each round as it
+  opens, after a miss, answered, and the end card. It tells, for each game, the least room left above its floor, and
+  exits with code 1 when something goes past it or the page throws an error. `node tools/render/fits.js g2:L1,g3:L1
+  pick,say` does only those grades, tracks and games, and `HEIGHT=780` measures all of them at that height: how the
+  number on a new board, or a changed one, is found.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays four more nights there: the first
   of 2.º grado's unit 6, from the path with units 1 to 5 lit (kept on the device as a child's would be), with the text

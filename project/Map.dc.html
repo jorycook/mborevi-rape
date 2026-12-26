@@ -34,7 +34,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tp-slide-a{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
@@ -50,10 +50,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-deal-b{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
 @keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-pop-big{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-ring-big{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.2);opacity:0}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="794" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -107,7 +109,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </button>
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; animation: {{ ask.anim }}">
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ ask.size }}; line-height: 1.15">{{ ask.gn }}</div>
-<div style="font-size: 14px; font-weight: 700; line-height: 1.25; color: #5C4E86">{{ ask.es }}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.25; color: #5C4E86; visibility: {{ ask.esVis }}">{{ ask.es }}</div>
 </div>
 </div>
 
@@ -150,7 +152,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.gnSize }}; line-height: 1.1; text-align: center; overflow-wrap: anywhere">{{ o.gn }}</div>
-<div style="font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; color: #4A3D72">{{ o.es }}</div>
+<div style="font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; color: #4A3D72; visibility: {{ o.esVis }}">{{ o.es }}</div>
 </button>
 </sc-for>
 </div>
@@ -158,7 +160,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
-<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="position: relative; width: 140px; height: 140px"><div aria-hidden="true" style="position: absolute; inset: 20px; box-sizing: border-box; border-radius: 50px; border: 5px solid #FFB800; opacity: 0; pointer-events: none; animation: tp-ring-big 900ms ease-out 420ms"></div><svg viewBox="0 0 64 64" width="140" height="140" aria-hidden="true" style="position: relative; display: block; animation: tp-pop-big 520ms cubic-bezier(.2,.8,.2,1) 160ms both"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg></div>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: 15px; font-weight: 700; color: #5C4E86">{{ scoreLine }}</div>
@@ -179,7 +181,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Seguir</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
 </a>
 </sc-if>
 </div>
@@ -194,7 +196,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    pictures as the child finds them. Two maps at every play, the night's own tale and then the unit's earlier one
    (tpCourse.talesOf), four questions each, in the windows' order.
    - A question is heard as it comes (and again on the speaker) and stays written: its answer is among three cards, each
-     its picture, its words and what they say in Spanish, in a new order at every play.
+     its picture and its words, in a new order at every play. One of the two wrong ones answers another question of the
+     same tale (a place where a person is asked for), so that the question word decides. The Spanish of the question and
+     of the cards comes once a card has been tapped.
    - Right: the card turns mint, its picture goes to its window, the whole answer is written in the question's place and
      said, and the next question comes.
    - Not yet: the card shakes, «Eha'ã jey», and the page of the tale that tells it opens, its scene and its words, and
@@ -207,6 +211,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    the game is over. On its own (silent, the same game every time): 3.º grado, unit 2, night 2; or the step a test or a
    screenshot asks for (tpCourse.sampleOf). */
 const WINDOWS = ['who', 'where', 'when', 'what'];
+const OTHER = { who: 'where', where: 'when', when: 'where', what: 'when' };
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -335,13 +340,20 @@ else if (t + 1 < n) this.setState(Object.assign(fresh, { t: t + 1, q: 0 }));
 else this.setState(Object.assign(fresh, { finished: true }));
 };
 const deal = 'tp-deal-' + ((q + t) % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
-const cards = id ? C.shuffle([Object.assign({ yes: true }, ask.right)].concat(ask.foils), id + 'wh' + (this.salt || '')) : [];
+/* one of the two wrong answers is the right answer to another question of the same tale (a place where a person is
+   asked for, a time where a place is), so that the question word decides, and not the tale alone */
+const twin = (asks.filter((a) => a.wh === OTHER[ask.wh])[0] || {}).right;
+const foils = twin ? ask.foils.filter((x) => x.picKey !== twin.picKey).slice(0, 1).concat([twin]) : ask.foils;
+const cards = id ? C.shuffle([Object.assign({ yes: true }, ask.right)].concat(foils), id + 'wh' + (this.salt || '')) : [];
+/* the Spanish of the question and of the answers comes once a card has been tapped: before it, the Guarani is what
+   there is to read and to hear, and the pictures (with the voice off, or where a question has no clip, too) */
+const told = st.right || wrong.length > 0;
 const hint = wrong.length >= 2 && !st.right && !finished;
 const options = cards.map((o, k) => {
 const bad = wrong.indexOf(k) >= 0, good = st.right && o.yes;
 const long = C.chars(o.gn).length, run = Math.max.apply(null, o.gn.split(' ').map((x) => C.chars(x).length));
 return {
-pic: o.pic, key: o.picKey, gn: o.gn, es: o.es,
+pic: o.pic, key: o.picKey, gn: o.gn, es: o.es, esVis: told ? 'visible' : 'hidden',
 size: long > 16 ? 72 : 84, gnSize: run > 13 ? '13px' : long > 16 ? '14px' : long > 10 ? '15px' : '16px',
 aria: o.gn + ': ' + o.es,
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
@@ -416,7 +428,7 @@ tale: { gn: tale.gn, es: tale.es },
 turn: t ? 'tp-slide-' + (t % 2 ? 'a' : 'b') + ' 420ms cubic-bezier(.2,.8,.2,1)' : 'none',
 windows, options, listen,
 earAnim: help ? nudge(0) : 'none',
-ask: { gn: lineGn, es: st.right ? ask.said.es : ask.es, bg: st.right ? '#B8F0E0' : '#FFF7EC', size: C.chars(lineGn).length > 24 ? '19px' : '22px', anim: st.right ? 'tp-pop 320ms ease-out' : 'none' },
+ask: { gn: lineGn, es: st.right ? ask.said.es : ask.es, esVis: told ? 'visible' : 'hidden', bg: st.right ? '#B8F0E0' : '#FFF7EC', size: C.chars(lineGn).length > 24 ? '19px' : '22px', anim: st.right ? 'tp-pop 320ms ease-out' : 'none' },
 wave: { arcs: waving || mute ? 0 : 1, bars: waving ? 1 : 0, mute: mute ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: un grande lee ' : 'Escuchar ') + (st.right ? 'la respuesta' : 'la pregunta') + (mute ? ' en voz alta' : ''),
 /* the page that tells the answer, shut until it is asked for or a card misses */
@@ -436,7 +448,7 @@ else hear('page', pg.key);
 },
 reread: () => { if (!finished) hear('page', pg.key); },
 say, talk,
-pose: finished || st.right ? 'happy' : st.oops ? 'oops' : st.said ? 'listen' : 'stand',
+pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : st.said ? 'listen' : 'stand',
 scoreLine: score,
 fresh: !again,
 announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + score

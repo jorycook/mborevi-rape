@@ -7,7 +7,7 @@
    otherwise), in a new order; another card's are the night's other pictures, those that are not scenes first (the open
    door always with the closed one); the pictures of a round are distinct and never two look-alikes; a card with a clip
    is asked by ear, one with none is read (every card of the unit has a clip now, so a card is taken out of the voice
-   index to try that); the title and the line under it are the game's; the right picture is the one the board takes as
+   index to try that); the title is the game's (on the night of orders, «Mborevi'i he'i»), and so is the line under it; the right picture is the one the board takes as
    right; the game ends with its star. Fails (exit code 1) on any. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
@@ -107,7 +107,9 @@ function playNight(s, tag, n) {
       const c = new Pick({ app, act });
       let v = c.renderVals();
       const where = s.id + ' ' + track + ' play ' + (k + 1) + tag;
-      if (v.titleGn !== P.gn || v.titleEs !== P.es) bad(where + ': titled «' + v.titleGn + ' / ' + v.titleEs + '»');
+      /* (the night that is all orders, «Epu'ã, eguapy», asks for nothing's place: its game is «Mborevi'i he'i») */
+      const T = s.id === 'g2u05n1' ? { gn: "Mborevi'i he'i", es: "Mborevi'i dice" } : P;
+      if (v.titleGn !== T.gn || v.titleEs !== T.es) bad(where + ': titled «' + v.titleGn + ' / ' + v.titleEs + '»');
       if (!v.askTwo || v.askOne) bad(where + ': not the place game\'s line under the title');
       const order = [];
       for (let i = 0; i < 12 && !v.finished; i++) {

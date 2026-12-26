@@ -33,7 +33,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
 @keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
 @keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
-@keyframes tp-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tp-slide-a{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
@@ -43,10 +43,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
 @keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-pop-big{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-ring-big{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.2);opacity:0}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="{{ need }}" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -68,7 +70,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ wordCard }}" hint-placeholder-val="{{ true }}">
 <div style="position: relative; margin-top: 14px; box-sizing: border-box; padding: 18px 16px 16px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; animation: {{ card.anim }}">
-<svg viewBox="0 0 100 100" width="196" height="196" role="img" aria-label="{{ card.picAria }}" data-tap="" onClick="{{ listen }}">
+<svg viewBox="0 0 100 100" role="img" aria-label="{{ card.picAria }}" data-tap="" onClick="{{ listen }}" style="width: {{ card.side }}; height: {{ card.side }}">
 <path d="{{ card.pic.f0.d }}" fill="{{ card.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="2.6" stroke-linejoin="round" fill-rule="{{ card.pic.rule }}"/>
 <path d="{{ card.pic.f1.d }}" fill="{{ card.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="2.6" stroke-linejoin="round"/>
 <path d="{{ card.pic.f2.d }}" fill="{{ card.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="2.6" stroke-linejoin="round"/>
@@ -146,7 +148,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <div style="position: relative; margin-top: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
-<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="position: relative; width: 140px; height: 140px"><div aria-hidden="true" style="position: absolute; inset: 20px; box-sizing: border-box; border-radius: 50px; border: 5px solid #FFB800; opacity: 0; pointer-events: none; animation: tp-ring-big 900ms ease-out 420ms"></div><svg viewBox="0 0 64 64" width="140" height="140" aria-hidden="true" style="position: relative; display: block; animation: tp-pop-big 520ms cubic-bezier(.2,.8,.2,1) 160ms both"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg></div>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86"><sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}">¡Muy bien! Ganaste una estrella.</sc-if><sc-if value="{{ again }}" hint-placeholder-val="{{ false }}">¡Muy bien! Esta estrella ya era tuya.</sc-if> Ya conocés {{ known }} de esta noche{{ textEnd }}.</div>
@@ -174,7 +176,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
 <a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 60px; margin-bottom: 8px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">Al juego que sigue</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
 </a>
 </sc-if>
 </div>
@@ -184,20 +186,20 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Meet tonight's words, one card at a time: the picture, the word in Guarani, its meaning, its syllables (once the
-   child reads Guarani: from 1.º grado with Guarani at home, from 2.º grado as a second language) and «Ehendu» to
-   hear it again. In the app each card says its word by itself a moment after it comes in, and «Upéi» waits, dimmed,
-   until the word has been heard to its end: a small child taps and taps, and cut every word short. A tap on it
-   before the word has begun says it at once; a word that cannot play (its clip missing, the voice off) keeps nobody
-   waiting. Then «Upéi» lights up and bounces once to say what comes next; while a word plays the speaker's bars move
-   and Mborevi'i talks. The sound is a recorded clip, keyed «w:» + the word (tp-sound.js, one file per grade); where a
-   clip is missing or the voice is off, Mborevi'i says the word in a bubble instead. With the voice off, and on a word
-   that has no clip at all (held until a listener approves it: the voice index does not list it), the speaker is
-   crossed out, and its label says why («Voz apagada…», «Sin voz todavía…»: what a screen reader reads; the button
-   still shows «Ehendu»); so too while the grade's voice file has failed (tpCourse.lost: no connection, and none kept on
-   the phone). A word whose clip is still coming, however slow the line, keeps its speaker, and plays when its file
-   comes. A thing with a use (3.º grado's
-   instructions: C.usesOf) says the word and then its whole task, which a row under «Ehendu» shows, the thing in its
-   place with the ending that joins it to the task marked (jetapa, «Eikytĩ kuatia jetapápe»); the row says it again.
+   child reads Guarani: from 1.º grado with Guarani at home, from 2.º grado as a second language) and «Ehendu» to hear
+   it again. In the app each card says its word by itself a moment after it comes in, and «Upéi» waits, dimmed, until
+   the word has been heard to its end: a small child taps and taps, and cut every word short. A tap on it before the
+   word has begun says it at once; a word that cannot play (its clip missing, the voice off) keeps nobody waiting. Then
+   «Upéi» lights up and bounces once to say what comes next; while a word plays the speaker's bars move and Mborevi'i
+   talks. The sound is a recorded clip, keyed «w:» + the word (tp-sound.js, one file per grade); where a clip is missing
+   or the voice is off, Mborevi'i says the word in a bubble instead. With the voice off, and on a word that has no clip
+   at all (held until a listener approves it: the voice index does not list it), the speaker is crossed out, and its
+   label says why («Voz apagada…», «Sin voz todavía…»: what a screen reader reads; the button still shows «Ehendu»); so
+   too while the grade's voice file has failed (tpCourse.lost: no connection, and none kept on the phone). A word whose
+   clip is still coming, however slow the line, keeps its speaker, and plays when its file comes. A thing with a use
+   (3.º grado's instructions: C.usesOf) says the word and then its whole task, which a row under «Ehendu» shows, the
+   thing in its place with the ending that joins it to the task marked (jetapa, «Eikytĩ kuatia jetapápe»); the row says
+   it again.
    On a night with a text (a poem, a tongue twister, a song: C.textOf) one more card follows the words, as the
    planning guide presents a text on its lámina before the child says it: the whole text, a row for each line (its
    speaker, the line, its meaning with the gesture; the poem's rhyming syllables on its couplet's colour, the tongue
@@ -455,14 +457,17 @@ es: l.es
 const all = (ui.the.indexOf('la ') === 0 ? 'toda ' : 'todo ') + ui.the;
 const textEnd = lines.length ? ' y ' + ui.the : '';
 /* what the end card counts: a recipe's cards are its steps */
-const known = C.stepsOf && C.stepsOf(s).length ? 'los ' + n + ' pasos' : 'las ' + n + ' palabras';
+const phrases = words.filter((x) => /\s/.test(x.gn)).length;
+const known = C.stepsOf && C.stepsOf(s).length ? 'los ' + n + ' pasos' : 'las ' + n + (phrases === n ? ' frases' : phrases ? ' tarjetas' : ' palabras');
 const go = !(onText && !finished && !canText()) && !unheard;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star) */
 this.leave = () => { if (finished) act.finish('meet'); else act.go('Tonight'); };
 return {
+/* how short the page may draw this board (index.html): the same for every card of the night, a text's rows included */
+need: lines.length ? 844 : words.some((x) => x.use && x.use.full) ? 772 : 720,
 field: C.starfield('meet', 390, 40, 760, 46, C.SKY_CLEAR),
 dots: words.concat(lines.length ? [null] : []).map((x, k) => ({ bg: finished || k < i ? '#FFD34E' : k === i ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
-dotsAria: onText ? 'Tarjeta ' + (i + 1) + ' de ' + total + ': ' + ui.the : 'Palabra ' + (Math.min(i + 1, n)) + ' de ' + n,
+dotsAria: onText ? 'Tarjeta ' + (i + 1) + ' de ' + total + ': ' + ui.the : (phrases ? 'Tarjeta ' : 'Palabra ') + (Math.min(i + 1, n)) + ' de ' + n,
 playing: !finished,
 wordCard: !finished && !onText,
 textCard: !finished && onText,
@@ -470,6 +475,8 @@ finished,
 card: {
 pic: w.pic,
 picAria: w.es,
+/* as large as the card has room for: less in a window that makes the drawing shorter, less still over a thing's task */
+side: use ? 'clamp(180px, calc(var(--list-h, 844px) - 566px), 260px)' : 'clamp(230px, calc(var(--list-h, 844px) - 480px), 260px)',
 gn: w.gn, es: w.es,
 size: len > 16 ? '28px' : len > 10 ? '34px' : '42px',
 hasSyl: readers && w.syl && w.syl.length > 1,
@@ -505,7 +512,7 @@ nudge: help && go ? nudge(0) : !finished && st.nudge === id ? 'tp-nudge 1.6s eas
 nextOff: go ? 'false' : 'true',
 nextO: go ? 1 : 0.4,
 bubble: { on: st.said && !st.voiced && !finished && !onText && !useOn, text: w.gn },
-pose: finished ? 'happy' : st.said ? 'listen' : 'stand',
+pose: finished ? 'cheer' : st.said ? 'listen' : 'stand',
 listen, next,
 known,
 textEnd,

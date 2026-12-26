@@ -200,7 +200,7 @@ for (const [s, t, game] of list) {
         check(where + ', ' + was + ': a wrong answer leaves the round open', roundOf(v) === was && !v.finished && !P.good(v));
         why = lineOf(v);
         if (m === 0 && !P.quietAgain && heard && (game === 'rhyme' || (v.listenMode !== false && v.canAsk !== false))) {
-          v = pass(b, 2200);
+          v = pass(b, 3000);
           check(where + ', ' + was + ': the word comes back after a miss', said.slice(n).some((x) => x === 'w:' + heard), said.slice(n));
         } else v = pass(b, 1000);
       }
@@ -346,12 +346,22 @@ check('two cards that do not go together were turned over', unlike > 40, unlike)
 
 /* ---------- the big stars ---------- */
 const keep = (st) => { const a = { state: Object.assign(C.fresh(), { started: true, screen: 'Check' }, st) }; const h = C.handlers(() => a.state, (fn) => { a.state = Object.assign({}, a.state, fn(a.state) || {}); }); a.checked = (n, of) => { run(1000); h.checked(n, of); return a.state.checks[a.state.cur || s0.id] || a.state.checks[s0.id]; }; const s0 = C.session(st.cur); return a; };
+let letters = 0;
 STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
   const where = 'the big star ' + s.id + ' ' + t;
   const rounds = (b) => /(\d+) de (\d+)/.exec(b.draw().dotsAria).slice(1).map(Number);
-  /* the right card of a question: of a word, by what is heard or read; of a text's question, by the lessons' own */
+  /* the right card of a question: of a word, by what is heard or read; of a text's question, by the lessons' own; of
+     a letter, the one that is written in the place left empty in the word just heard */
   const right = (b, v) => {
     const q = b.c.qList[rounds(b)[0] - 1], heard = v.listenMode && !q.kind ? lastWord() : v.target.gn;
+    if (q.kind === 'letter') {
+      const own = known(s, lastWord()).map((w) => C.fold(w.gn)), fits = v.options.map((o, k) => k).filter((k) => own.includes(v.gap.on ? C.fold(v.gap.a + v.options[k].text + v.gap.c) : C.fold(v.options[k].text)));
+      letters++;
+      /* (or, of two spellings, both on the cards and none over them) */
+      const over = v.gap.on ? v.gap.b === '' : v.options.length === 2 && fits.length === 1;
+      check(where + ': a question on a letter shows it nowhere', over && !v.bubble.on && !v.listenMode && !v.readMode && v.tileMode, [v.gap, v.bubble]);
+      return fits.length === 1 ? fits[0] : -1;
+    }
     if (q.kind) return v.options.findIndex((o) => o.key === q.picKey && o.aria.indexOf('Dibujo: ' + q.es) === 0);
     const all = known(s, heard);
     const list = v.options.map((o, k) => k).filter((k) => all.some((w) => v.options[k].key === w.picKey && v.options[k].aria === 'Dibujo: ' + w.es));
@@ -374,16 +384,17 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
         const w = v.options.findIndex((o, j) => j !== r);
         hand(GAPS); v.options[w].pick(); v = b.draw();
         check(where + ', question ' + (k + 1) + ': a wrong card is «Eha\'ã jey», and the question stays', v.say.gn === AGAIN && rounds(b)[0] === k + 1, v.say.gn);
-        if (k === 0) {
-          const w2 = v.options.findIndex((o, j) => j !== r && o.off !== 'true');
-          v = pass(b, 2200);
+        /* (of two spellings, one missed, only the right one is left) */
+        const w2 = v.options.findIndex((o, j) => j !== r && o.off !== 'true');
+        if (k === 0 && w2 >= 0) {
+          v = pass(b, 3000);
           hand(GAPS); v.options[w2].pick(); v = b.draw();
           check(where + ': after two misses the right card rings, and it alone', v.options.every((o, j) => !!o.hint === (j === r)), v.options.map((o) => o.hint));
         }
         v.close(E);
         check(where + ', closed halfway: not lit', ended.join() === 'go Main', ended.join());
         ended.length = 0;
-        v = pass(b, 2200);
+        v = pass(b, 3000);
       }
       hand(GAPS); v.options[r].pick();
       const other = v.options.findIndex((o, j) => j !== r && o.off !== 'true');
@@ -403,6 +414,7 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
     played.check = (played.check || 0) + 1;
   });
 }));
+check('questions on a letter were asked in the big stars', letters >= 40, letters);
 /* the limits themselves, and a big star played again */
 {
   const s = STARS[0], of = (n, m) => keep({ cur: s.id, grade: s.grade, home: s.grade, track: 'L2' }).checked(n, m).stars;
@@ -473,7 +485,7 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
         const line = board === 'Check' && v.lineRead && b.c.qList[b.c.state.r].line.gn;
         if (!check(at + ': the text to read is told by itself, as it is written', v.readGn[0] === ' ' && text && (line ? text === line : shown(v, text)), v.readGn)) break;
         check(at + ': what to do comes first, in Spanish, without it', word ? (before ? /^\d de \d\.$/ : /^(\d de \d\. )?Leé y tocá el dibujo:$/).test(v.announce)
-          : v.announce.indexOf(text) < 0 && /[?:]$/.test(v.announce), v.announce);
+          : v.announce.replace('Leé y tocá', '').indexOf(text) < 0 && /[?:]$/.test(v.announce), v.announce);
         read[board] = (read[board] || 0) + 1;
         before = true;
       } else { before = false; check(at + ': nothing to read, nothing told', v.readGn === '', v.readGn); }
@@ -520,7 +532,7 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
     hand(300);
     let v = settle(b);
     const w = P.wrong(v, b), same2 = w && P.at(v, w);
-    if (w) { hand(GAPS); w(); v = pass(b, 2200); }
+    if (w) { hand(GAPS); w(); v = pass(b, 3000); }
     K.clock(-HOUR);
     hand(GAPS);
     /* the same wrong one once more, where it can still be touched: a miss of its own, and after two the right one
@@ -530,13 +542,13 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
       (more.pick || more.tap)();
       v = b.draw();
       check('with the clock put back an hour, a second miss in ' + game + ' counts', P.rings(v).some(Boolean), P.rings(v));
-      v = pass(b, 2200);
+      v = pass(b, 3000);
     } else if (game === 'house') {
       const all = [].concat(...v.rooms.map((x) => [x.lamp, x.tv]));
       all[same2].pick();
       v = b.draw();
       check('with the clock put back an hour, a second miss in the house counts', P.rings(v).some(Boolean), P.rings(v));
-      v = pass(b, 2200);
+      v = pass(b, 3000);
     }
     v = answer(b, P, b.draw());
     check('with the clock put back an hour, ' + game + ' takes the right answer', v && P.good(v));
@@ -579,7 +591,7 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
       at: (v, f) => v.options.findIndex((o) => o.pick === f), good: (v, b) => !b.c.state.act === false
     }),
     check: (s) => ({
-      right: (v, b) => { const q = b.c.qList[b.c.state.r], x = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q; return v.options.filter((o) => o.key === x.picKey).map((o) => o.pick); },
+      right: (v, b) => { const q = b.c.qList[b.c.state.r], x = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q; return v.options.filter((o) => (q.kind === 'letter' ? o.text === q.letter.right : o.key === x.picKey)).map((o) => o.pick); },
       wrong(v, b) { const r = this.right(v, b)[0]; return (v.options.find((o) => o.pick !== r && o.off !== 'true') || {}).pick; },
       at: (v, f) => v.options.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
     })

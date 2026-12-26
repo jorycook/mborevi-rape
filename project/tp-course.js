@@ -171,8 +171,9 @@
   };
   /* the boxes every game screen keeps clear of stars (390 × 844): its header (a dot by a letter would read as one more
      mark, a dot beside the dots of its rounds as one more round), and what Mborevi'i says beside him at the bottom (a
-     word or a page, then up to three lines of Spanish) */
-  C.SKY_CLEAR = [[0, 46, 390, 92], [118, 700, 390, 806]];
+     word or a page, then up to three lines of Spanish), wherever that stands: a short window makes the drawing shorter,
+     by up to 124 px (data-need, index.html), and the bottom comes up with it */
+  C.SKY_CLEAR = [[0, 46, 390, 92], [118, 576, 390, 806]];
   /* dust inside the Milky Way band: tiny dots scattered along the curve */
   C.dust = function (band, seed, count, spread) {
     var r = C.rng(seed), a = '', b = '';
@@ -299,6 +300,11 @@
      be heard; never one that the night teaches too, nor its picture, which come next anyway; one word for each picture;
      no picture of where a thing is (the place game's: it is told only beside the same things placed otherwise); none at
      all with fewer than C.RECALL.least.
+     A grade's last words would never come back, with no nights left after them: so the next grade's warm-ups begin with
+     one of them each (left, below: the words of the last two units of the grade before, if they were played and have not
+     come back since, or were missed), the first nights' with as many as the new grade is short of. Such a word (of: its
+     grade) is read, for its clip is in the other grade's voice file; by ear it is asked only while that file is here.
+     It is kept in its own grade's record (act.tried's third).
      state.asked keeps by grade the words asked, folded as the clips' keys are, in the order they were last asked (the
      latest last), each with how many times it has come back since its own night: in the recall, the big star or a night
      played again (act.tried). A night's own words go in as it ends, with none. A word not in it is from before it was
@@ -325,6 +331,27 @@
     return list.map(function (w, i) { return { w: w, i: i, at: at[C.fold(w.gn)] || 0 }; })
       .sort(function (a, b) { return a.at - b.at || a.i - b.i; }).map(function (x) { return x.w; });
   }
+  function left(state, s, oral, mine) {
+    load();
+    var p = ORDER[ORDER.indexOf(s.grade) - 1], S = window.tpSound, by = {}, out = [];
+    if (!p) return out;
+    var last = C.units(p).filter(function (u) { return (u.nights || []).some(function (x) { return x.words && x.words.length; }); })
+      .slice(-2).map(function (u) { return u.n; });
+    var was = askedOf(state, p), here = askedOf(state, s.grade), missed = ((state.missed || {})[p] || []);
+    C.units(s.grade).forEach(function (u) { (u.nights || []).forEach(function (x) { (x.words || []).forEach(function (w) { by[C.fold(w.gn)] = 1; }); }); });
+    C.sessions(p).forEach(function (x) {
+      if (x.kind !== 'night' || last.indexOf(x.unit) < 0 || !(state.done || {})[x.id]) return;
+      (x.data.words || []).forEach(function (w) {
+        var k = C.fold(w.gn), again = missed.indexOf(k) >= 0;
+        if (by[k] || mine['w:' + bare(w.gn)] || mine['p:' + (w.pic || w.gn)] || C.sceneOf(w.pic || w.gn)) return;
+        if (!again && (was[k] || here[k])) return;
+        if (oral && !(C.voiced(w) && S && S.has && S.has('w:' + k))) return;
+        by[k] = 1;
+        out.push(Object.assign(C.word(w), { unitN: x.unit, nightN: x.night, of: p, again: again }));
+      });
+    });
+    return out.filter(function (w) { return w.again; }).concat(out.filter(function (w) { return !w.again; }));
+  }
   function recallWords(state, s) {
     if (!s || s.kind !== 'night' || !state) return [];
     var g = s.grade, oral = C.isOral(s, state.track || 'L2'), mine = {}, pool = [];
@@ -347,9 +374,12 @@
     var take = function (list, most) {
       list.forEach(function (w) { if (out.length < most && out.indexOf(w) < 0 && !shown[w.picKey]) { shown[w.picKey] = 1; out.push(w); } });
     };
-    take(pool.filter(at).sort(function (a, b) { return at(b) - at(a); }), C.RECALL.missed);
+    var before = left(state, s, oral, mine);
+    take(before, 1);
+    take(pool.filter(at).sort(function (a, b) { return at(b) - at(a); }), out.length + C.RECALL.missed);
     take(rest.filter(due), C.RECALL.most);
     take(rest, C.RECALL.most);
+    take(before, C.RECALL.most);
     return out.length < C.RECALL.least ? [] : out;
   }
   C.longAgo = longAgo;
@@ -431,6 +461,9 @@
     BI: { gn: 'Mokõivéva', es: 'Las dos por igual', short: 'Las dos lenguas maternas', model: 'Propuesta C', note: 'En casa se hablan las dos: escucha, habla, lee y escribe en guaraní desde 1.º grado.' }
   };
   C.GAMES = GAMES;
+  /* a game's name on a night: the place game, on the night that is all orders («Epu'ã, eguapy»), is «Mborevi'i he'i» as
+     the house game is, whose orders it gives, and not «Moõpa?», where is it? */
+  C.nameOf = function (k, s) { return GAMES[k === 'place' && s && s.data && s.data.orders ? 'house' : k]; };
   /* is a night played by ear only? Preescolar always; a unit marked to be played by ear on every track (1.º grado's
      first: reading starts after the vowels, its second unit); 1.º grado too for a child with Guarani as second
      language (the alphabet unit still gives that child the vowels' letter game: see its nights' games) */
@@ -818,21 +851,75 @@
      and 'puso' in 1.º grado's alphabet unit, 'start' and 'marks' in 2.º grado's «Pundie». «¿Con qué vocal empieza?»
      asks only the words that start with a vowel, «¿Con qué letra empieza?» only those whose first letter (ch is one)
      is one of the night's keys, and «¿Cuál está bien escrita?» on the tilde and the nasal mark only those written
-     beside a wrong spelling (data.words[].wrong). By ear (oral) only the words that can be heard, since a word with no
-     voice would be a guess there. */
+     beside a wrong spelling (data.words[].wrong). The spelling nights bring back words met before whose right form has
+     no mark (data.more: avati, kururu), so that «the one with the little sign» is not always right; on the nasal night
+     such a word is asked for its last vowel. By ear (oral) only the words that can be heard, since a word with no voice
+     would be a guess there. */
   var VOWELS = ['a', 'e', 'i', 'o', 'u', 'y'];
   var PLAIN = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y' };
   C.letterWords = function (s, oral) {
     var n = (s && s.data) || {};
     var mode = n.letters || 'first';
     var keys = n.keys || [];
-    return (n.words || []).map(C.word).filter(function (w) {
+    return (n.words || []).concat(n.more || []).map(C.word).filter(function (w) {
       var l = (C.letters(w.gn)[0] || '').toLowerCase();
       if (mode === 'first' && VOWELS.indexOf(PLAIN[l] || l) < 0) return false;
       if (mode === 'start' && keys.indexOf(PLAIN[l] || l) < 0) return false;
       if (mode === 'marks' && !(w.wrong && w.wrong !== w.gn)) return false;
       return !oral || C.voiced(w);
     });
+  };
+  /* A letter in the big star (Check): a unit with letter nights (1.º grado's alphabet, 2.º grado's «Pundie», 3.º
+     grado's «Pundiekõi») asks about letters there too. For one such night (track: only where the child plays its letter
+     game; seed: this attempt; shown: the pictures and words already in it, as 'p:' and 't:' keys), one of its words
+     that can be heard, with the letter the night asks for missing, and three keys to choose from (the night's own, or
+     vowels); or, where the night asks which one is well written, the word and its wrong spelling: { night, word, a, b,
+     c (the word before the space, the letter as it writes it, and after; all empty with two spellings), keys: [{ t,
+     aria }], right (its t), ask { gn, es }, hide (its meaning waits for the answer: «sol» would give the k of kuarahy
+     away as an s) }, or null */
+  var NASALS = ['ã', 'ẽ', 'ĩ', 'õ', 'ũ', 'ỹ'];
+  /* the three keys of a word with a vowel missing on the nasal night: the vowel, its twin (nasal or plain), and another
+     nasal one */
+  C.nasalKeys = function (v) {
+    var i = NASALS.indexOf(v), k = i >= 0 ? i : Math.max(0, VOWELS.indexOf(v));
+    return [v, i >= 0 ? VOWELS[k] : NASALS[k], NASALS[(k + 3) % 6]];
+  };
+  C.LETTER_ASK = { starts: { gn: "Mba'éichapa oñepyrũ?", es: '¿Cómo empieza?' }, written: { gn: "Mba'éichapa ojehai?", es: '¿Cómo se escribe?' } };
+  function letterSaid(l) {
+    var i = NASALS.indexOf(l);
+    return 'Letra ' + (i >= 0 ? VOWELS[i] + ' nasal' : /^g\u0303/i.test(l) ? 'g nasal' : C.chars(l).join(' '));
+  }
+  function spellingSaid(t, other) {
+    var marks = [['con puso', 'sin puso', /'/], ['con tilde', 'sin tilde', /[áéíóúýÁÉÍÓÚÝ]/], ['con marca nasal', 'sin marca nasal', /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/]];
+    var said = marks.filter(function (m) { return m[2].test(t) !== m[2].test(other); }).map(function (m) { return m[2].test(t) ? m[0] : m[1]; });
+    return 'Se escribe ' + t + (said.length ? ', ' + said.join(' y ') : '');
+  }
+  C.letterQuestion = function (s, track, seed, shown) {
+    var d = (s && s.data) || {}, games = C.gamesFor(s, track), had = shown || {};
+    var mode = games.indexOf('letters') >= 0 ? d.letters || 'first' : games.indexOf('jars') >= 0 && d.jars ? 'jars' : '';
+    if (!mode) return null;
+    var keys = (mode === 'jars' ? d.jars.keys : d.keys) || [], spelt = mode === 'puso' || mode === 'marks';
+    var list = (mode === 'jars' ? (d.words || []).map(C.word).filter(function (w) { return C.voiced(w); }) : C.letterWords(s, true)).map(function (w) {
+      var l = C.letters(w.gn), low = l.map(function (x) { return x.toLowerCase(); }), at = [];
+      var other = mode === 'puso' ? w.wrong || w.gn.replace(/'/g, '') : mode === 'marks' ? w.wrong || w.gn : '';
+      if (spelt) return other === w.gn ? null : { word: w, other: other };
+      if (mode === 'first' || mode === 'start') at = [0];
+      else low.forEach(function (x, i) { if ((mode === 'nasal' ? NASALS : keys).indexOf(x) >= 0) at.push(i); });
+      if (mode === 'nasal' && !at.length) at = [low.length - 1];
+      if (!at.length || (at.length > 1 && mode !== 'nasal')) return null;
+      var want = low[at[0]];
+      return { word: w, want: NASALS.indexOf(want) >= 0 ? want : PLAIN[want] || want, a: l.slice(0, at[0]).join(''), b: l[at[0]], c: l.slice(at[0] + 1).join('') };
+    }).filter(function (x) { return x && !had['p:' + x.word.picKey] && !had['t:' + C.fold(x.word.gn)]; });
+    var q = C.shuffle(list, seed + 'letter')[0], from, three;
+    if (!q) return null;
+    if (spelt) three = C.shuffle([q.word.gn, q.other], seed + 'keys').map(function (t, i, both) { return { t: t, aria: spellingSaid(t, both[1 - i]) }; });
+    else {
+      from = mode === 'nasal' ? C.nasalKeys(q.want) : mode === 'first' ? VOWELS : keys;
+      three = [q.want].concat(C.shuffle(from.filter(function (k) { return k !== q.want; }), seed + 'keys').slice(0, 2));
+      three = (mode === 'nasal' ? C.shuffle(three, seed + 'order') : from.filter(function (k) { return three.indexOf(k) >= 0; })).map(function (t) { return { t: t, aria: letterSaid(t) }; });
+    }
+    return { night: s.night, word: q.word, a: q.a || '', b: q.b || '', c: q.c || '', keys: three, right: spelt ? q.word.gn : q.want,
+      ask: mode === 'first' || mode === 'start' ? C.LETTER_ASK.starts : C.LETTER_ASK.written, hide: mode === 'first' || mode === 'start' };
   };
   /* A night's three games: meet the words, then two that change with the night's place in its unit (k), so that most
      nights differ from the one before (the nights of a unit made round one game keep it: the vowels, «Pundie»,
@@ -1066,7 +1153,9 @@
      tonight's, 1 the unit's earlier nights (all its nights, with no night given), 2 the grade's earlier units, 3 the
      nights and units to come (the rhyme game's wrong cards are taken from the same bands). A picture that shows what
      is asked too is no wrong one (C.shows); with opts.said it is this word's picture that is shown, by itself, and the
-     other word that is said of it («Ehendu porã»: is it a star?) */
+     other word that is said of it («Ehendu porã»: is it a star?). opts.old (Pick: every round from 1.º grado on, a word
+     asked the second time in Preescolar) takes one of them from an earlier night, where there is one: tonight's
+     pictures alone would tell which are left */
   function bandsOf(g, unitN, night) {
     var bands = [[], [], [], []];
     C.units(g).forEach(function (u) {
@@ -1096,24 +1185,42 @@
         return true;
       });
     }
-    bands.forEach(function (band, bi) {
+    var fill = function (band, key, most, met) {
       var cands = [];
       band.forEach(function (w) {
         var k = 'p:' + (w.pic || w.gn), t = bare(w.gn);
-        if (seen[k] || seen['w:' + t] || within(t, target) || within(target, t)) return;
+        if (met[k] || met['w:' + t] || within(t, target) || within(target, t)) return;
         if (opts.voiced && !C.voiced(w)) return;
         if (opts.said ? C.shows(w.pic || w.gn, tpic, true) : C.shows(tpic, w.pic || w.gn)) return;
-        seen[k] = 1; seen['w:' + t] = 1;
+        met[k] = 1; met['w:' + t] = 1;
         cands.push(w);
       });
-      C.shuffle(cands, seed + (bi ? 'b' + bi : 'n')).forEach(function (w) {
-        if (out.length >= n) return;
+      C.shuffle(cands, seed + key).forEach(function (w) {
+        if (out.length >= most) return;
         var p = w.pic || w.gn;
         if (alike(p, tpic) || out.some(function (o) { return alike(p, o.pic || o.gn); })) return;
+        seen['p:' + p] = 1; seen['w:' + bare(w.gn)] = 1;
         out.push(w);
       });
-    });
+    };
+    if (opts.old) {
+      /* (not one that is tonight's as well: a word met before and practised again) */
+      var tonight = Object.assign({}, seen);
+      bands[0].forEach(function (w) { tonight['p:' + (w.pic || w.gn)] = 1; tonight['w:' + bare(w.gn)] = 1; });
+      fill(bands[1].concat(bands[2]), 'o', Math.min(n, out.length + 1), tonight);
+    }
+    bands.forEach(function (band, bi) { fill(band, bi ? 'b' + bi : 'n', n, seen); });
     return out.slice(0, n).map(C.word);
+  };
+
+  /* A game that asks its words twice (Pick, the star catching): the words in the order given, then once more in another
+     order, which does not begin with the word just asked; six rounds, or one for each word where there are more. Asked
+     only once each, half of them could be found by keeping off the pictures that were right before */
+  C.twice = function (list, seed, most) {
+    if (list.length < 2) return list.slice();
+    var more = C.shuffle(list, seed + 'again');
+    if (more[0] === list[list.length - 1]) more.push(more.shift());
+    return list.concat(more).slice(0, Math.max(most || 6, list.length));
   };
 
   /* ---------- scenes: where something is («Moõpa?», 2.º grado unit 5) ----------
@@ -3545,11 +3652,12 @@
       },
       /* a word picked at the first try, right or not, in a picking game or the big star: one missed is kept to go over
          again, one known goes (C.tried); either way it has been asked now, and has come back unless its own night is
-         being played for the first time (C.asked). The screen stays as it is */
-      tried: function (gn, ok) {
+         being played for the first time (C.asked). of: the word's own grade, where it is not the night's (a warm-up's
+         word from the grade before). The screen stays as it is */
+      tried: function (gn, ok, of) {
         set(function (st) {
           var s = st.cur ? C.session(st.cur) : C.tonight(st, st.grade || ORDER[0]);
-          var g = s ? s.grade : st.grade || ORDER[0];
+          var g = of || (s ? s.grade : st.grade || ORDER[0]);
           var own = !!s && s.kind === 'night' && !C.complete(st, s) && (s.data.words || []).some(function (w) { return C.fold(w.gn) === C.fold(gn); });
           var to = C.tried(st.missed, g, gn, ok), asked = C.asked(st.asked, g, [gn], !own);
           return to === st.missed && asked === st.asked ? null : { missed: to, asked: asked };
