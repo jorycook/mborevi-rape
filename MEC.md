@@ -514,9 +514,10 @@ only the refrain is said on the beat.
 no melody has been written for the song, so the song is said, in turns; its card in the night's first game and its end
 card tell grown-ups so, and the end card that they may make up a melody of their own. The beat is the app's ticks, one
 on each beat, where the stressed syllables fall, not music. Nobody's voice is recorded: the child's turns are trusted,
-not heard or graded, and no person has recorded a text yet (README, «A melody, or a person's voice, later»). Jokes,
-riddles and the other texts of the same lists, reading the texts aloud with fluency («Lee oralmente con fluidez, tono
-adecuado y postura correcta.», p. 54) beyond saying them, and writing them are not in the unit.
+not heard or graded, and no person has recorded a text yet
+([docs/voice.md](docs/voice.md#a-melody-or-a-persons-voice-later)). Jokes, riddles and the other texts of the same
+lists, reading the texts aloud with fluency («Lee oralmente con fluidez, tono adecuado y postura correcta.», p. 54)
+beyond saying them, and writing them are not in the unit.
 
 **The grade, written in full.** With unit 6, 2.º grado can be played from its first night to its last star, as
 Preescolar and 1.º grado can: the grade card and the grown-ups' screen no longer say which units are being written
@@ -920,7 +921,7 @@ sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» 
   was heard right), but after «Kuehe» it keeps it, and a cut from «Kuehe jasy ombohesape tape, …» is heard right and
   firm (+8.78); a person should hear it. Page 3 has never passed with this voice: it has no letter for g̃, so «hag̃ua»
   reaches it as «hagua», and none of its 144 takes says that g through the nose (for the check's measure of a g̃, see
-  «Making the voice clips» in README.md); it needs a person's recording.
+  [Making the clips](docs/voice.md#making-the-clips)); it needs a person's recording.
 
 ## The 3.º grado outline
 

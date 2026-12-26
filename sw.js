@@ -18,7 +18,7 @@
      app has started), so one visit is enough.
    index.html asks for it once the app has started, and hands the list over again to each new worker that takes
    charge. Never delete this file: a browser keeps a worker whose file has gone. To turn it off, publish the kill
-   switch in its place (README, «Without a connection»). CACHE may be renamed: the copies kept under the earlier name
+   switch in its place (docs/offline.md). CACHE may be renamed: the copies kept under the earlier name
    come along to the new one before that name goes, so a phone is never left without them. */
 var CACHE = 'mborevi-rape-1';
 var PREFIX = 'mborevi-rape-';

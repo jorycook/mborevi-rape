@@ -46,7 +46,7 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
 {
   const now = require('../tools/art/pics.js').exportData();
   const keys = (o) => Object.keys(o).sort().join(',');
-  if (keys(now.pics) !== keys(PICS)) problems.push('project/tp-pics.js does not have the pictures tools/art/pics.js draws: export them again (README «Pictures»)');
+  if (keys(now.pics) !== keys(PICS)) problems.push('project/tp-pics.js does not have the pictures tools/art/pics.js draws: export them again (docs/pictures.md)');
   else Object.keys(PICS).forEach((k) => { if (JSON.stringify(now.pics[k]) !== JSON.stringify(PICS[k])) problems.push(k + ': project/tp-pics.js differs from tools/art/pics.js (export them again)'); });
   if (JSON.stringify(now.scenes) !== JSON.stringify(SCENES)) problems.push('window.__tpScenes differs from the relations tools/art/pics.js allows');
 }

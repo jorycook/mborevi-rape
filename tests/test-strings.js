@@ -9,7 +9,7 @@
      stand as a title on one screen and as a sentence on another; a letter, a tilde or a puso may not.
    - ELSEWHERE: the few whose check a record tells in another place than its settled text.
    - «read» holds only what the first version had: its commit is looked at where git has it.
-   New Guarani goes into a record first, with the sentences it rests on (README, «Adding a unit»); until then this
+   New Guarani goes into a record first, with the sentences it rests on (docs/units.md); until then this
    fails (exit code 1), saying where the string is. Usage: node tests/test-strings.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};

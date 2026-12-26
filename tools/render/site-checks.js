@@ -1332,7 +1332,7 @@ const copiesOf = (p) => p.evaluate(async () => {
   // 32. without a connection (sw.js): after one visit with a connection the app opens offline, on the path and with
   //     the voice of its grade: a new visit while the browser may still keep its files (A), one after they expired (B),
   //     a reload (C). A deploy is picked up at the next visit with a connection, and kept for the next one without.
-  //     The kill switch shown in README takes the worker and its copies away. Our own server, as GitHub Pages serves;
+  //     The kill switch shown in docs/offline.md takes the worker and its copies away. Our own server, as GitHub Pages serves;
   //     «without a connection» is the browser offline and the server dropping every connection
   if (want(32)) {
     const site = await pagesLike();
@@ -1385,10 +1385,10 @@ const copiesOf = (p) => p.evaluate(async () => {
         check('…and kept for the next visit without one', /NOCHE/.test(v2.t) && d2 === 'two', d2 + ' | ' + v2.t);
         await v2.p.close();
         await offline(ctx, false);
-        /* the kill switch, as README shows it, published as sw.js */
-        const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
-        const kill = (/```js\n(\/\* Mborevi Rape's service worker, turned off[\s\S]*?)```/.exec(readme) || [])[1];
-        if (!kill) check('README shows the kill switch', false);
+        /* the kill switch, as docs/offline.md shows it, published as sw.js */
+        const page = fs.readFileSync(path.join(ROOT, 'docs/offline.md'), 'utf8');
+        const kill = (/```js\n(\/\* Mborevi Rape's service worker, turned off[\s\S]*?)```/.exec(page) || [])[1];
+        if (!kill) check('docs/offline.md shows the kill switch', false);
         else {
           site.set({ files: { '/sw.js': kill } });
           const v3 = await visit(ctx);

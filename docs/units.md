@@ -1,0 +1,57 @@
+# Adding a unit
+
+The units that are planned and not written are the `soon(…)` lines of `project/tp-grades.js`: a number, a title and its
+Spanish. The app shows them as «Noches en preparación». To write one, here 3.º grado's unit 3:
+
+1. **Settle its Guarani first,** each string from a source (`tests/test-strings.js` names those in no record), and keep
+   how it was settled in `docs/g3-unit3-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each,
+   what a review changed, and what is left for a teacher (`left`). `docs/g3-unit2-check.json` is the newest to follow.
+   The tests of a grade's units read the records of all of them, so a clip that no record tells of fails.
+2. **Write the lessons.** The unit takes the place of its `soon(…)` line: `nights`, each with its title, its Spanish,
+   three to six `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
+   does not play the usual three. Its line in the grade's `canBy` (`window.__tpMeta`) is what the screens then say that
+   the child can do. What a game reads of its night beyond that (`letters`, `text`, `tale`, `steps`…) is told at the
+   head of that game's board and in `project/tp-course.js`; the file's head comment tells what the MEC asks of each
+   grade, and the units written are the examples.
+3. **Draw its pictures** in `tools/art/pics.js`, and write the app's file again ([Pictures](pictures.md)).
+4. **Write its names down,** under which a phone keeps a child's progress: `node tests/test-names.js --write`. A night
+   whose name changes later needs a line in `window.__tpRenamed`.
+5. **Give it its voice.** The keys it needs, and those of them that another grade says already:
+
+   ```bash
+   node tools/audio/unit_keys.js project g3 3 tools/audio/unit.json
+   ```
+
+   ```bash
+   node -p "JSON.stringify(require('./tools/audio/unit.json').map((x) => x.key))" > tools/audio/keys.json
+   ```
+
+   ```bash
+   python3 tools/audio/copy_clips.py project g3 tools/audio/keys.json tools/audio/out-copy
+   ```
+
+   ```bash
+   python3 tools/audio/merge_clips.py tools/audio/out-copy project g3
+   ```
+
+   `copy_clips.py` ends with the keys found in no file: those clips are still to be made ([Making the voice
+   clips](voice.md#making-the-clips)). A key that cannot be made stays silent, and the screens allow for it: the
+   listening page holds its best take (`merge_review.py`), and the record names it in `still_held`, with its id there
+   and what the recognizer heard. The new record lists the copied keys (`copied`) and how each new clip was made
+   (`voice`), and a record that lists where a copied clip is (`files`) gets the new file. Then the index of the voice is
+   written again:
+
+   ```bash
+   node tools/audio/voiced.js
+   ```
+
+6. **Take the snapshot of its big star,** once its questions have been read: `node tests/test-bigstar.js --write`, which
+   says how many attempts are new and which older ones changed (none should).
+7. **Test it.** Every `tests/test-*.js`, with a test of its own after `tests/test-g3-unit2.js`. If the unit has a game
+   that the version before cannot play, or a picture that it lacks, `tests/test-mix.js` has to say so in `MIXES`: that
+   version shows it as being written. Then its screens with `overflow.js`, and the site with `site-checks.js`
+   ([Previewing locally](preview.md)).
+8. **Say it:** its section in [MEC.md](../MEC.md), what a teacher should look at first in
+   [PREGUNTAS.md](../PREGUNTAS.md), [What is written](../README.md#what-is-written) in README.md, and the share picture,
+   which counts the grades (`tools/render/site-images.js`). The screens that say what is written (the grades at the
+   start, the sky, «Para grandes») read it from the lessons.
