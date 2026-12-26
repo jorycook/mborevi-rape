@@ -9,6 +9,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { boards } = require('./url.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASE = process.env.BASE || 'http://127.0.0.1:8766/';
 const OUT = path.join(ROOT, 'render', 'screens');
@@ -62,6 +63,7 @@ const SHEETS = {
     try {
       await p.goto(BASE, { waitUntil: 'load' });
       await p.waitForSelector('#frame h1');
+      await boards(p);
       if (s.at) {
         /* (a tap first, as every child begins: after one, the headings that take the focus show no keyboard's frame) */
         await p.locator('#frame :is(a, button):has-text("Epáy")').first().click();

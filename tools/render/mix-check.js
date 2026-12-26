@@ -149,7 +149,8 @@ const DRAWN = `(() => {
 /* the files the page has loaded, wherever they came from (what the phone has already never reaches the server) */
 const LOADED = `performance.getEntriesByType('resource').map((r) => r.name.split('?')[0]).filter((u) => u.indexOf(location.origin + '${PREFIX}') === 0)
   .map((u) => decodeURIComponent(u.slice((location.origin + '${PREFIX}').length)))`;
-/* a screen whose board has not come to the phone */
+/* a screen whose board is on its way, and one whose board has not come to the phone */
+const COMING = /^Ya viene…/;
 const GONE = /Esta pantalla todavía no llegó a este (aparato|teléfono)/;
 
 /* the child's progress for each step of the walk, written by the new version's engine (each a page load with ?seed=n,
@@ -267,7 +268,7 @@ async function visit(profile, site, plan_, opts) {
       if (/Algo no salió bien/.test(s.text)) throw new Error(what + ': «Algo no salió bien»');
       if (/No se pudo abrir la app/.test(s.text)) throw new Error(what + ': «' + s.text.slice(0, 70) + '»');
       if (GONE.test(s.text) && !opts.fresh) throw new Error(what + ': «' + s.text.slice(0, 70) + '»');
-      if (!s.loading && s.screen && s.actions > 0 && (!want || want(s))) return s;
+      if (!s.loading && s.screen && s.actions > 0 && !COMING.test(s.text) && (!want || want(s))) return s;
       await wait(250);
     }
     throw new Error(what + ': not usable after 25 s (' + (s.screen || 'no screen') + ': ' + s.text.slice(0, 70) + ')');

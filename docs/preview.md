@@ -170,7 +170,9 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   or breaks, «Abrir sin lo jugado», a slow connection (also one that sends the boards one after another, over HTTP/2),
   what a phone that has the site asks for on an ordinary day (the start page alone) and after a deploy (that page, and
   of all the rest what has changed; also where the site is caught between two versions, where somebody changed a board
-  and did not renew the list of the files, and with no list at all),
+  and did not renew the list of the files, and with no list at all), the first screens first (the first one there while
+  the boards of the games are still on their way; a game tapped before its board says «Ya viene…» and then opens by
+  itself; one whose board does not come, or is broken, says so),
   no connection at all (a second visit, a reload, a deploy, the start page under either address, a new `sw.js` whose
   copies go under another name, the kill switch, «Probar de nuevo», also tapped twice, or in a visit that broke off; and
   the visit that brings a new worker, closed as it sets the copies aside, broken off at the runtime or at the boards, or
@@ -217,8 +219,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top with two children
   and something to say there, and the words of its card's two buttons, with larger letters too; a second child in
   Preescolar, asked no language either; the words of one unit read while another is open: they and its card say that the
-  voice could not come, and the card keeps «Volver al camino»). Its 326 checks take about 40 minutes; `ONLY=1-12,40`
-  runs those of its 82 parts alone (numbered 1 to 66 and 70 to 85), so that the whole can be split over several commands
+  voice could not come, and the card keeps «Volver al camino»). Its 337 checks take about 40 minutes; `ONLY=1-12,40`
+  runs those of its 83 parts alone (numbered 1 to 66 and 70 to 86), so that the whole can be split over several commands
   at once. It runs them without a connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
@@ -240,7 +242,9 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   (the new `sw.js` in charge first), `DROP=1500` (the requests fail only in the first 1.5 s of each page load), `ONLY`,
   `JOBS` and `PORT` change what it runs.
 
-The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another.
+The tools expect the server on port 8766; `BASE=http://127.0.0.1:8768/` points them at another. On the site the boards
+of the games come once the first screen is there: a tool that opens a game by itself, faster than a finger would, waits
+for all of them first (`boards` in `tools/render/url.js`).
 
 With `CANVAS=1`, the tools open the boards the way the design canvas does instead. That needs the canvas's own runtime
 saved locally as `project/support.js`. It belongs to claude.ai and is not in this repository: without it, leave out

@@ -50,7 +50,8 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
 6. **Take the snapshot of its big star,** once its questions have been read: `node tests/test-bigstar.js --write`, which
    says how many attempts are new and which older ones changed (none should).
 7. **Test it.** First `node tools/files.js`: the lessons have changed, and it writes the new version of each file into
-   `index.html`, by which every phone knows what to ask for ([Without a connection](offline.md)). Then every
+   `index.html`, by which every phone knows what to ask for ([Without a connection](offline.md)). A new game's board
+   goes into `BOARDS` there too, after the first nine, which are all that the start waits for. Then every
    `tests/test-*.js`, with a test of its own after `tests/test-g3-unit2.js`. If the unit has a game that the version
    before cannot play, or a picture that it lacks, `tests/test-mix.js` has to say so in `MIXES`: that version shows it
    as being written. Then its screens with `fits.js` and `overflow.js`, and the site with `site-checks.js` ([Previewing

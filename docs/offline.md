@@ -138,6 +138,21 @@ in play. `sw.js`, a service worker, does it:
   Preescolar, which no longer asks for the language of home, sees the first screen, as if nothing were kept; of several
   children only the first one's path shows. And since the mark `sw-2` stays, the next deploy's first visit is not
   guarded as above: if it breaks off, the app may not open without a connection until a visit ends well.
+- **The games, the sky and the grown-ups' screens come once the first screen is there** ([The public site](site.md)):
+  a visit has brought all of the app some seconds after it opens.
+  - One closed before that is like any other that breaks off: what has come is kept, and the rest has the copy it had.
+    Without a connection the phone then opens on the new first screens, with games of the version before beside them
+    (`mix-check.js` tries each). After a first visit those games say that they have not come to this phone. The next
+    visit with a connection brings what is missing.
+  - They are asked for four at a time, so that the six seconds above are each file's own. Asked for all at once on a
+    slow line, the last ones would be answered with the version before, for having waited behind the others.
+  - The grade's voice is by far the largest file. It is asked for after the first four of them, and as the least urgent
+    (`priority: 'low'`), so that a server that heeds this sends the boards first. One that does not, and sends the files
+    in the order they are asked for, sends a new voice before the other games: on a line under 1 Mbit/s those are then,
+    for that visit, the version before.
+  - Where a file that the app starts with is an older copy (the line fell once the start page of a deploy had come), the
+    app does not open without them: they come from the same copies, all at once, so that no game of the new version runs
+    beside an engine of the one before, and the version mark counts them as they are.
 - A first visit has no copies yet. A start page of which only a part has come then loads itself again ten seconds later,
   once a minute at most, and opens if the line is back (its first script waits for its last line). While the phone says
   it has no connection it waits: the browser's own error page would take its place.
@@ -171,8 +186,10 @@ removes itself again each time). `tools/render/site-checks.js` tests this very t
 
 ```js
 /* Mborevi Rape's service worker, turned off: it deletes the copies it kept and unregisters itself; the site's pages
-   load from the network again, as before it existed. */
+   load from the network again, as before it existed. (Where the one before it is still at something, index.html has it
+   ask for its turn again.) */
 self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('message', function (e) { if (e.data && e.data.turn) self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) { return k.indexOf('mborevi-rape-') === 0; }).map(function (k) { return caches.delete(k); }));

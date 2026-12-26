@@ -387,9 +387,11 @@
   /* Does this night's first game open on the words from before, tapped now? (a night not begun yet, once a visit). On
      the site the phone can answer Pick alone with its copy from before it knew them (sw.js), which would ask tonight's
      own words in their place, not taught yet, and promise a star: a Pick that knows them says so as it loads
-     (window.__tpRecall), and without its word none are asked. */
+     (window.__tpRecall), and without its word none are asked. One still on its way (the site's games come once its
+     first screen is there) is taken to know them, and the tap waits for it: or a child who is quick would lose them. */
   function recalls(state, s) {
-    if (window.__tpSite && !window.__tpRecall) return false;
+    var site = window.__tpSite;
+    if (site && !window.__tpRecall && !(site.coming && site.coming(C.RECALL.screen))) return false;
     return !!(s && state && state.warmed !== s.id && !(state.done || {})[s.id] && recallWords(state, s).length);
   }
   C.recalls = recalls;

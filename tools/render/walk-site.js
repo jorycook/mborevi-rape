@@ -9,6 +9,7 @@
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
 const recall = require('./recall.js');
+const url = require('./url.js');
 const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ? '/render/site-' : '/render/walk-');
 const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.split(',').indexOf(String(n)) >= 0;
 // It exits with code 1 when the walk stopped (or could not start) or the page threw an error, so that a script or a CI
@@ -61,7 +62,8 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
     b = await chromium.launch();
     p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     p.on('pageerror', (e) => log.push('pageerror: ' + String(e).slice(0, 200)));
-    await p.goto(process.env.SITE ? require('./url.js').BASE + 'index.html' : require('./url.js')('App.dc.html'), { waitUntil: 'networkidle' });
+    await p.goto(process.env.SITE ? url.BASE + 'index.html' : url('App.dc.html'), { waitUntil: 'networkidle' });
+    if (process.env.SITE) await url.boards(p);
     await wait(1200);
     if (part(1)) {
       await click('link', /Epáy/); await wait(900);
@@ -109,7 +111,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
     if (process.env.SITE && part(2)) {
       // 2.º grado's unit 6, its first night (the poem's), from the path with units 1 to 5 lit, kept on the device
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g2', 'L2', C.sessions('g2').findIndex((s) => s.unit === 6)); st.home = 'g2'; C.store(st); });
-      await p.reload({ waitUntil: 'networkidle' }); await wait(1200);
+      await p.reload({ waitUntil: 'networkidle' }); await url.boards(p); await wait(1200);
       await shot('13-unit6-path');
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
@@ -140,7 +142,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
     if (process.env.SITE && part(3)) {
       // 3.º grado's second night, from its path with the first night done, kept on the device
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g3', 'L2', 1); st.home = 'g3'; C.store(st); });
-      await p.reload({ waitUntil: 'networkidle' }); await wait(1200);
+      await p.reload({ waitUntil: 'networkidle' }); await url.boards(p); await wait(1200);
       await shot('22-grade3-path');
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);
@@ -175,7 +177,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
        its first game's end: the words from before, then the words */
     const night = async (id, path) => {
       await p.evaluate((id) => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g3', 'L2', C.sessions('g3').findIndex((s) => s.id === id)); st.home = 'g3'; C.store(st); }, id);
-      await p.reload({ waitUntil: 'networkidle' }); await wait(1200);
+      await p.reload({ waitUntil: 'networkidle' }); await url.boards(p); await wait(1200);
       if (path) await shot(path);
       await click('link', /¡Vamos!/);
       await click('link', /^Jaha!/);

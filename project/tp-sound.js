@@ -361,6 +361,9 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
       ctl.abort();
     }, 5000);
     var init = { signal: ctl ? ctl.signal : undefined };
+    /* (a grade's file is by far the largest the app has, and no word of it plays until all of it is in: whatever else
+       the page asks for goes first, as the boards of the games, which come once the app has started) */
+    if (grade !== 'ui') init.priority = 'low';
     if (how) init.cache = how;
     fetch(url, init).then(function (r) {
       load.last = Date.now();

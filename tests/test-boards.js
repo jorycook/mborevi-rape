@@ -1,7 +1,9 @@
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
-/* The site's start page (index.html) asks for every board the app shows at once, as soon as the runtime runs, from a
-   list of its own (BOARDS). That list must be the boards App.dc.html imports, directly or through another board: one
-   left out would come one wave later, and one too many would be a request for nothing. Usage: node tests/test-boards.js */
+/* The site's start page (index.html) asks for the boards the app shows from a list of its own (BOARDS): the first of
+   them (FIRST) at once, as soon as the runtime runs, and the others (LATER) once the app is on the page. That list must
+   be the boards App.dc.html imports, directly or through another board: one left out would come one wave later, and one
+   too many would be a request for nothing. And the first ones must be all that the app can open on and what those show:
+   the start waits for nothing else, so the first screen would have a hole. Usage: node tests/test-boards.js */
 const fs = require('fs'), path = require('path');
 const problems = [];
 const page = fs.readFileSync('index.html', 'utf8');
@@ -20,9 +22,15 @@ while (queue.length) importsOf(queue.shift()).forEach((n) => { if (!seen.has(n))
 const want = [...seen].sort(), got = [...new Set(listed)].sort();
 if (listed.length !== got.length) problems.push('index.html lists a board twice: ' + listed.join(', '));
 const missing = want.filter((n) => !got.includes(n)), extra = got.filter((n) => !want.includes(n));
-if (missing.length) problems.push('index.html does not ask at once for ' + missing.join(', ') + ' (add them to BOARDS)');
+if (missing.length) problems.push('index.html does not ask for ' + missing.join(', ') + ' (add them to BOARDS: a game, after the first ones)');
 if (extra.length) problems.push('index.html asks for ' + extra.join(', ') + ', which App does not show (take them out of BOARDS)');
 if (listed[0] !== 'App') problems.push('index.html should ask for App first: ' + listed[0]);
+const cut = /var FIRST = BOARDS\.slice\(0, (\d+)\), LATER = BOARDS\.slice\((\d+)\);/.exec(page);
+const first = cut ? listed.slice(0, +cut[1]) : [], later = cut ? listed.slice(+cut[2]) : [];
+if (!cut || cut[1] !== cut[2]) problems.push('index.html does not say which boards the start waits for (FIRST) and which come after it (LATER)');
+/* (App's first screen: the Moon, the path, or who plays) */
+['Welcome', 'Main', 'Players'].filter((n) => !first.includes(n)).forEach((n) => problems.push('the app may open on ' + n + ', which index.html does not have among the first boards (FIRST)'));
+first.filter((n) => n !== 'App').forEach((n) => importsOf(n).filter((x) => later.includes(x)).forEach((x) => problems.push(n + ', one of the first boards, shows ' + x + ', which comes later (index.html, FIRST)')));
 
 /* The order game's cards are the story's scenes drawn small (Order.dc.html repeats Story.dc.html's art): the same
    scenes (SCENES: what each shows, where Mborevi'i stands and how), the same drawing (the scene's SVG, but for the
@@ -450,6 +458,6 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     Object.keys(keep).forEach((k) => { if (keep[k] === undefined) delete global[k]; else global[k] = keep[k]; });
   }
 }
-console.log(listed.length + ' boards asked for at once; App shows ' + want.length + '; ' + links + ' links of the boards lead to a file that is there');
+console.log(first.length + ' boards asked for at once and ' + later.length + ' once the app is there; App shows ' + want.length + '; ' + links + ' links of the boards lead to a file that is there');
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

@@ -324,7 +324,9 @@
   /* which screen shows and how many stars there are (App says so): a list is fitted its own way, a board that says how
      short it can be by that (one from an earlier version says nothing, and is drawn whole), and from the first star on
      the browser is asked to keep them (keepData, below) */
+  var showing = null;
   function shows(name, stars) {
+    showing = [name, stars];
     document.body.style.background = name ? GROUND[name] || SKY : '';
     var is = LISTS.indexOf(name) >= 0, el = is ? null : frame.querySelector('[data-need]'), n = (el && +el.getAttribute('data-need')) || 844;
     if (is !== list || n !== need) { list = is; need = n; fit(); }
@@ -463,12 +465,18 @@
       wait = setTimeout(function () { meta.content = asked; place(); }, 600);
     });
   })();
-  /* Every board the app shows, asked for at once as soon as the runtime runs (App, its screens, and Mborevi'i, whom
-     they show), rather than in three waves (App, then its screens, then him) one after another on a slow line.
-     tests/test-boards.js checks that this is the list of boards App.dc.html imports, directly or through another. */
-  var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words',
-    'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check',
-    'Shine', 'Scene', 'Mborevi'];
+  /* Every board the app shows. The start waits for the first of them alone, up to the path and tonight's games (App,
+     the screens a child sees before a game, and Mborevi'i, whom they show): on a slow line the others held the first
+     screen up by a third of its time. Those first ones are asked for at once, as soon as the runtime runs, rather than
+     in three waves (App, then its screens, then him) one after another. The others come by themselves once the app is
+     on the page, in this order: the first game of every night, the games that come most, and at the end what a child
+     needs least (runtime/dc.js; a screen opened before its board is there says «Ya viene…»).
+     tests/test-boards.js checks that these are the boards App.dc.html imports, directly or through another, and that no
+     screen of the first ones shows one of the others. */
+  var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Mborevi',
+    'Meet', 'Pick', 'Pairs', 'Say', 'Build', 'YesNo', 'Catch', 'Letters', 'Story', 'Scene', 'Order', 'House', 'Map', 'Make',
+    'Check', 'Shine', 'Sky', 'Grownups', 'Words'];
+  var FIRST = BOARDS.slice(0, 9), LATER = BOARDS.slice(9);
   /* The version of each file the app is made of: the first ten signs of its SHA-1. (tools/files.js writes them, after
      any change to one of the files; tests/test-files.js fails while one is not right.) A file is asked for with its
      version in the address, which the site's worker answers with the phone's own copy where that is the very version
@@ -503,24 +511,24 @@
     'project/Welcome.dc.html': 'a69dfd3521',
     'project/Words.dc.html': 'fcd9a97ee7',
     'project/YesNo.dc.html': '605e3f82bf',
-    'project/tp-course.js': '3e80b57a54',
+    'project/tp-course.js': '46198fa72e',
     'project/tp-grades.js': 'ec5f2f5f62',
     'project/tp-pics.js': 'ee6e2f36d7',
     'project/tp-sky.js': '53c551a285',
-    'project/tp-sound.js': '877564b820',
-    'runtime/dc.js': '5899760cb1',
+    'project/tp-sound.js': 'b04c26d7e0',
+    'runtime/dc.js': '253432b666',
     'runtime/fonts/fonts.css': 'f0ff2f6287'
   };
   function versioned(file) { var v = (window.__tpFiles || {})[file]; return v ? file + '?v=' + v : file; }
-  /* the loading picture (Mborevi'i asleep on the moon), whose bar fills as the page's own files come in, one step each
-     as it arrives (React's two, the runtime, the boards and the engine's scripts, not the voice files): on a slow line
+  /* the loading picture (Mborevi'i asleep on the moon), whose bar fills as the files that the start waits for come in,
+     one step each as it arrives (React's two, the runtime, the first boards and the engine's scripts): on a slow line
      they come one after another, and the bar moves with them. Without a way to see the files arrive (an old browser),
      a step when React, the runtime and each board with what it imports is in. Kept, so that a try again in place shows
      it once more */
   var loading = document.getElementById('loading'), bar = document.getElementById('bar'), note = null;
   var SCRIPTS = ['tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js', 'tp-sound.js'];
   var byFile = false, came = {}, lastByte = Date.now();
-  var steps = 0, total = 2 + BOARDS.length;
+  var steps = 0, total = 2 + FIRST.length;
   function show() { if (bar) bar.style.width = Math.round(100 * Math.min(total, steps) / total) + '%'; }
   function step() { if (!byFile) { steps++; show(); } }
   try {
@@ -536,7 +544,7 @@
         });
       }).observe({ type: 'resource', buffered: true });
       byFile = true;
-      total = 3 + BOARDS.length + SCRIPTS.length;
+      total = 3 + FIRST.length + SCRIPTS.length;
     }
   } catch (e) { byFile = false; }
   /* «Probar de nuevo»: the page is loaded again. Without a connection a reload would land on the browser's own error
@@ -719,18 +727,22 @@
     }
     /* a link between boards opens the app again; the fonts come from this site, not from Google; a screen that keeps
        failing at once may be broken by what is kept: the page can then offer to open the app without it, which sets it
-       aside until the app has changed */
+       aside until the app has changed; and a screen that had to wait for its board is fitted once it shows */
     DC.configure({ files: window.__tpFiles, also: [runtimeText], down: lineDown, boardLinks: 'app',
+      later: LATER.map(file), drawn: function () { if (showing) shows(showing[0], showing[1]); },
       fonts: { 'https://fonts.googleapis.com/css2': versioned('runtime/fonts/fonts.css') },
       startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
-    /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere */
-    window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); }, shows: shows, install: install };
+    /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere.
+       (coming: is this screen's board still on its way?) */
+    window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); }, shows: shows, install: install,
+      coming: function (name) { return !!DC.coming && DC.coming(file(name)); } };
   }
-  /* every board at once (a board that fails here is asked for again by the one that imports it, which then fails the
-     start, and the page says so; on a phone that has copies of the rest, only the screen that needs it goes without,
-     and says so: runtime/dc.js) */
+  /* the first boards, all at once (one that fails here is asked for again by the one that imports it, which then fails
+     the start, and the page says so; on a phone that has copies of the rest, only the screen that needs it goes
+     without, and says so: runtime/dc.js) */
+  function file(name) { return 'project/' + name + '.dc.html'; }
   function loadBoards() {
-    BOARDS.forEach(function (name) { DC.load('project/' + name + '.dc.html').then(step, function () {}); });
+    FIRST.forEach(function (name) { DC.load(file(name)).then(step, function () {}); });
   }
   function start(first) {
     first.then(vendor).then(function () {

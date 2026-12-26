@@ -182,6 +182,14 @@ window.localStorage = global.localStorage;
   tap(act.open, s.id); button(C.GAMES.meet.es, 'with an older Pick'); tap(act.open, s.id, 'meet');
   if (st.screen !== 'Meet' || C.recalls(st, s)) bad('with an older Pick a night not begun opens on ' + st.screen + ' (' + st.game + ')');
   tap(act.go, 'Main');
+  /* a Pick still on its way (the site's games come once its first screen is there): the tap waits for it */
+  const was = st;
+  window.__tpSite.coming = (name) => name === 'Pick';
+  tap(act.open, s.id); button(C.RECALL.es, 'with Pick on its way'); tap(act.open, s.id, 'meet');
+  if (st.game !== 'recall' || st.screen !== 'Pick') bad('with Pick on its way a night not begun opens on ' + st.screen + ' (' + st.game + '), not on the words from before');
+  st = was;
+  window.__tpSite.coming = () => false;
+  if (C.recalls(st, s)) bad('with a Pick that did not come a night not begun opens on the words from before');
   load('Pick');
   if (!window.__tpRecall) bad('Pick does not say, as it loads, that it plays the words from before');
   tap(act.open, s.id); button(C.RECALL.es, 'on a night not begun'); tap(act.open, s.id, 'meet');
