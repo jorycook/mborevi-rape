@@ -163,6 +163,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   renamed, with two copies of the app open, and in a browser that keeps nothing), the phone's Back (also with Chrome's
   own Back button, through a small test extension), short windows and phones held sideways, a screen that fails to load
   or breaks, «Abrir sin lo jugado», a slow connection (also one that sends the boards one after another, over HTTP/2),
+  what a deploy brings down to a phone that has the site (of the voice, React and the fonts, only what has changed; also
+  where the site is caught between two versions),
   no connection at all (a second visit, a reload, a deploy, the start page under either address, a new `sw.js` whose
   copies go under another name, the kill switch, «Probar de nuevo», also tapped twice, or in a visit that broke off; and
   the visit that brings a new worker, closed as it sets the copies aside, broken off at the runtime or at the boards, or
@@ -209,8 +211,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top with two children
   and something to say there, and the words of its card's two buttons, with larger letters too; a second child in
   Preescolar, asked no language either; the words of one unit read while another is open: they and its card say that the
-  voice could not come, and the card keeps «Volver al camino»). Its 309 checks take about 40 minutes; `ONLY=1-12,40`
-  runs those of its 80 parts alone (numbered 1 to 66 and 70 to 83), so that the whole can be split over several commands
+  voice could not come, and the card keeps «Volver al camino»). Its 312 checks take about 40 minutes; `ONLY=1-12,40`
+  runs those of its 81 parts alone (numbered 1 to 66 and 70 to 84), so that the whole can be split over several commands
   at once. It runs them without a connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a

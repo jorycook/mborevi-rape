@@ -714,15 +714,26 @@ again) and when the marks change.
 node tests/test-sw.js
 ```
 
-`test-sw.js` runs the service worker (`sw.js`) in Node, beside a network, a cache and a clock of the test's own. With a
-connection every file comes from the network and its copy is kept; without one, with a request dropped, or where the
-site is in trouble, the copy answers; on a line that is up and answers nothing the copy answers after six seconds, and
-the next files at once for a minute. Whatever breaks a visit off (a full phone, a browser closed at any step of the
-writing, an answer cut in the middle), every file keeps a copy, so that the app still opens without a connection; so do
-the copies an earlier worker kept, as this one takes over, on a phone with room for one file more or for none, and its
-mark is there from the moment it begins, so that no later visit sets them aside again. And on a phone with no room for
-every file it tries which one gives way to which, in what order, that no more go than it takes, and that what went for
-nothing comes back.
+`test-sw.js` runs the service worker (`sw.js`) in Node, beside a network, a cache and a clock of the test's own. A file
+the phone is sure to have (its address names its version, or it is React or a font) is answered by the copy at once and
+nothing is asked, whatever mark a deploy gave it and however full the phone is; a copy that is another version than the
+address names, or cannot be read, is asked for, and the next visit is right. With a connection every other file comes
+from the network and its copy is kept; without one, with a request dropped, or where the site is in trouble, the copy
+answers; on a line that is up and answers nothing the copy answers after six seconds, and the next files at once for a
+minute. Whatever breaks a visit off (a full phone, a browser closed at any step of the writing, an answer cut in the
+middle), every file keeps a copy, so that the app still opens without a connection; so do the copies an earlier worker
+kept, as this one takes over, on a phone with room for one file more or for none, and its mark is there from the moment
+it begins, so that no later visit sets them aside again. And on a phone with no room for every file it tries which one
+gives way to which, in what order, that no more go than it takes, and that what went for nothing comes back.
+
+```bash
+node tests/test-files.js
+```
+
+`test-files.js` holds the files that never change under their names, React and the fonts, which a phone that has them
+does not ask for again: each is what it was, by its SHA-1, when its name was first used, and a new version of one takes
+a new name. Which files those are it reads from `sw.js` itself; and it checks that `index.html` and
+`runtime/fonts/fonts.css` ask for names that are there.
 
 Two files there are no tests of their own. `tests/child.js` plays the boards on a clock and a sound of its own for
 test-tales.js, test-games.js, test-help.js, test-recall.js, test-star.js and test-lost.js, and `tests/records.js` holds

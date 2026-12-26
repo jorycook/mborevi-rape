@@ -245,7 +245,9 @@ async function slowH2(b0, pause) {
    every connection (no network at all, whatever asks: the page, its service worker or the browser), and
    set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch), set({ hang: '/path' })
    leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists when each ask
-   for the watched file came (set({ watch: '/path' }): its address with its query, and the time). set({ dead: true })
+   for the watched files came (set({ watch: '/path' or /re/ }): its address with its query, and the time).
+   set({ deploy: text }) makes another ETag of every file, also of those that are the same, as each deploy on GitHub
+   Pages does (without it, a file that has not changed is answered with a 304). set({ dead: true })
    takes every ask and answers none (a line that is up and goes nowhere); dead: 'after index' does so from the start
    page's answer on. set({ cut: true }) breaks every answer off in the middle, set({ tear: /re/ }) those of the paths it
    names, half a second after they began (so that the browser has begun to take them), set({ stall: /re/ }) sends half
@@ -255,13 +257,13 @@ async function slowH2(b0, pause) {
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
-  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stall: null, stamp: '', wait: 0, lose: null, sent: null };
+  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stall: null, stamp: '', wait: 0, lose: null, sent: null, deploy: '' };
   const asks = [];
   const srv = http.createServer((req, res) => { if (opts.wait) setTimeout(() => answer(req, res), opts.wait); else answer(req, res); });
   const answer = (req, res) => {
     if (opts.down) { req.socket.destroy(); return; }
     let u = decodeURIComponent(req.url.split('?')[0]);
-    if (opts.watch && u === opts.watch) asks.push({ url: req.url, at: Date.now() });
+    if (opts.watch && (opts.watch.test ? opts.watch.test(u) : u === opts.watch)) asks.push({ url: req.url, at: Date.now() });
     if (opts.hang && u === opts.hang) { opts.hang = ''; return; }
     if (opts.dead === true) return;
     if (opts.lose && opts.lose.test(u)) { req.socket.destroy(); return; }
@@ -273,7 +275,7 @@ async function pagesLike() {
     let body;
     try { body = own != null ? Buffer.from(own) : fs.readFileSync(file); } catch (e) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
     if (opts.stamp && /\.(html|js|css)$/.test(u)) body = Buffer.concat([body, Buffer.from(opts.stamp)]);
-    const etag = '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"';
+    const etag = '"' + crypto.createHash('sha1').update(body).update(opts.deploy).digest('hex').slice(0, 16) + '"';
     const head = { 'cache-control': 'max-age=' + opts.maxAge, etag, 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); res.end(); return; }
     head['content-length'] = body.length;
@@ -354,8 +356,18 @@ function visits(site) {
   return { START, text, copied, visit, offline, words, changed, firstVisit };
 }
 
+/* a deploy that brings a new version of a grade's voice (more: text at its end): the file, and the loader, which names
+   its version in the file's address (tools/audio/voiced.js) */
+function newVoice(grade, more) {
+  const name = 'tp-sound-' + grade + '.js', text = fs.readFileSync(path.join(ROOT, 'project', name), 'utf8') + more;
+  const loader = fs.readFileSync(path.join(ROOT, 'project', 'tp-sound.js'), 'utf8'), sign = crypto.createHash('sha1').update(text).digest('hex').slice(0, 10);
+  const says = loader.replace(new RegExp('("' + name + '":")[0-9a-f]{10}"'), (m, a) => a + sign + '"');
+  if (says === loader) throw new Error('project/tp-sound.js names no version of ' + name);
+  return { ['/project/' + name]: text, '/project/tp-sound.js': says };
+}
+
 /* the site's worker as it was before today's: it lets a file's copy go as the new one begins to come, leaves the copies
-   under an earlier name where they are, and looks for none there */
+   under an earlier name where they are, and looks for none there; and it asks the site for every file */
 function earlierWorker() {
   const today = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const was = {
@@ -368,7 +380,8 @@ function earlierWorker() {
 }
 `,
     bring: 'function bring() { return Promise.resolve(); }\n',
-    others: 'function others() { return Promise.resolve([]); }\n'
+    others: 'function others() { return Promise.resolve([]); }\n',
+    knowable: 'function knowable() { return false; }\n'
   };
   return Object.keys(was).reduce((src, name) => {
     const now = new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}\\n').exec(src);
@@ -1474,14 +1487,15 @@ const copiesOf = (p) => p.evaluate(async () => {
         site.set({ files: {}, maxAge: 600 });
       }
       {
-        /* the worker in charge, and the grade's voice file hangs at the server: back online, it is asked for again at
-           once, at an address of its own (the worker may still hold the one that hangs) */
+        /* the worker in charge, and a new version of the grade's voice, which the phone has not got, hangs at the
+           server: back online, it is asked for again at once, at an address of its own (the worker may still hold the
+           one that hangs) */
         site.set({ files: {}, maxAge: 2 });
         const ctx = await b.newContext(phone);
         const { p } = await firstVisit(ctx);
         await p.close();
         await new Promise((ok) => setTimeout(ok, 3000));
-        site.set({ watch: '/project/tp-sound-pre.js', hang: '/project/tp-sound-pre.js' });
+        site.set({ files: newVoice('pre', '\n/* newer */\n'), watch: '/project/tp-sound-pre.js', hang: '/project/tp-sound-pre.js' });
         const v = await visit(ctx);
         await v.p.waitForTimeout(2500);
         const stalled = await v.p.evaluate(() => Object.keys(window.__tpClips || {}).filter((k) => /^w:/.test(k)).length).catch(() => -1);
@@ -1498,7 +1512,7 @@ const copiesOf = (p) => p.evaluate(async () => {
         const again = asks.find((a) => /&r=2$/.test(a.url));
         check('with the worker in charge, a voice file that hangs is asked for again as soon as the phone is back online (an address of its own)', !stalled && got > 0 && again && again.ms > -100 && again.ms < 4000,
           `${stalled} clips while it hung, ${got} after; asks (ms after): ${asks.map((a) => a.url.split('/').pop() + ' ' + a.ms).join(', ')}; the server saw ${site.asks().length}`);
-        site.set({ watch: '', hang: '', maxAge: 600 });
+        site.set({ files: {}, watch: '', hang: '', maxAge: 600 });
         await ctx.close();
       }
       {
@@ -4195,6 +4209,49 @@ const copiesOf = (p) => p.evaluate(async () => {
     check('…and in a browser just opened the page that did not come in time is kept even so, for the next visit', late.open && late.at > 6000 && late.kept === 'new,new', said(late) + ', its copies: ' + late.kept);
     check('…and where that request is not answered either, the next visit does not wait for it: the new page comes at once', next.before === false && next.twice === 2 && next.after === true && next.at < 4000, JSON.stringify(next));
     check('…on a first visit it loads itself again ten seconds later; one that came whole is let be', first.open && first.again === true && first.at > 9500 && whole.open && whole.again === false, said(first) + ' | ' + said(whole));
+  }
+
+  // 84. a deploy on GitHub Pages gives every file another ETag, also those that are the same, so a browser brings them
+  //     all down again. What the phone is sure to have is answered by its copy, and the site is not asked for it: the
+  //     voice of the grade, whose address names its version, React and the letters, which never change under their
+  //     names. A new version of the voice comes and is heard at that visit, and later without a connection. Where the
+  //     site is caught between two versions (for the minutes a deploy takes to reach all of its servers) and gives the
+  //     voice before under the new one's address, that one is heard, and the next visit has the new one, though the
+  //     browser itself would keep what the address brought for ten minutes
+  if (want(84)) {
+    const site = await pagesLike(), { visit, offline, words, copied, firstVisit } = visits(site);
+    const SURE = /\/project\/tp-sound-(pre|g\d)\.js$|\/runtime\/vendor\/|\.woff2$/, said = (n) => `\nwindow.__tpVoice = ${n};\n`;
+    try {
+      site.set({ deploy: 'one', maxAge: 0, watch: SURE });
+      const ctx = await b.newContext(phone), first = await firstVisit(ctx);
+      const had = new Set(site.asks().map((a) => a.url.split('?')[0]));
+      await first.p.close();
+      /* a visit: what it asks for of all that, which voice it has, and how many of the letters' files it is written in */
+      const next = async (o) => {
+        const n = site.asks().length;
+        site.set(o || {});
+        const v = await visit(ctx), clips = await words(v.p);
+        await copied(v.p);
+        const voice = await v.p.evaluate(() => window.__tpVoice || 1).catch(() => 0);
+        const letters = await v.p.evaluate(() => document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').length)).catch(() => 0);
+        await v.p.close();
+        return { opens: /NOCHE 3 DE 3/.test(v.t), clips, voice, letters, asks: site.asks().slice(n).map((a) => a.url.split('/').pop()) };
+      };
+      const same = await next({ deploy: 'two' });
+      check('after a deploy that changed none of it, the grade\'s voice, React and the letters are not asked for again: the phone has them',
+        had.size >= 5 && same.opens && same.clips > 0 && same.letters > 1 && !same.asks.length, had.size + ' files at the first visit; ' + JSON.stringify(same));
+      const two = await next({ deploy: 'three', files: newVoice('pre', said(2)) }), then = await next({ deploy: 'four' });
+      await offline(ctx, true);
+      const off = await next();
+      await offline(ctx, false);
+      check('a new version of the voice comes at the first visit after its deploy, alone, and is heard; the visits after it have it from the phone, without a connection too',
+        two.voice === 2 && two.asks.length === 1 && /^tp-sound-pre\.js\?v=/.test(two.asks[0]) && [then, off].every((r) => r.opens && r.voice === 2 && r.clips > 0 && r.letters > 1 && !r.asks.length), JSON.stringify([two, then, off]));
+      const three = newVoice('pre', said(3)), before = newVoice('pre', said(2))['/project/tp-sound-pre.js'];
+      const half = await next({ deploy: 'five', maxAge: 600, files: { ...three, '/project/tp-sound-pre.js': before } }), whole = await next({ files: three }), last = await next({ deploy: 'six' });
+      check('a site caught between two versions gives the voice before under the new one\'s address: that one is heard, and the next visit asks again and has the new one',
+        half.voice === 2 && half.clips > 0 && half.asks.length === 1 && whole.voice === 3 && whole.asks.length === 1 && last.voice === 3 && !last.asks.length, JSON.stringify([half, whole, last]));
+      await ctx.close();
+    } finally { await site.close(); }
   }
 
   await b.close();

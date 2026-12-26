@@ -1,7 +1,10 @@
 /* Mborevi Rape's service worker: the site's files kept on the phone, so that the app opens without a connection.
-   - Every request for a file of the site goes to the network first: a visit with a good connection gets what the site
-     has now. On a line so slow that no answer begins within LIMIT ms, or that the page has not all come by then, that
-     visit may run the version before; what comes late is kept for the next one.
+   - A file whose address says which version of it is meant (?v= and the first ten signs of its SHA-1), and one that
+     never changes under its name (React, the letters), is answered by its copy at once where the phone has that very
+     file, and nothing is asked (atOnce, below).
+   - Every other request for a file of the site goes to the network first: a visit with a good connection gets what the
+     site has now. On a line so slow that no answer begins within LIMIT ms, or that the page has not all come by then,
+     that visit may run the version before; what comes late is kept for the next one.
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
      its ?v=, and only once it is written whole: a phone that is full, or a browser closed halfway, keeps the copy it
      had; a file that has not changed is not written again), and it answers only when the network does not: no
@@ -74,9 +77,20 @@ function bring() { return (bringing = bringing.then(bringAll)); }
 function bringAll() {
   return Promise.all([caches.open(CACHE), others()]).then(function (got) {
     var mine = got[0];
-    return Promise.all([leaveMark(mine), mine.delete(own(ROOM))]).then(function () {
+    return Promise.all([leaveMark(mine), mine.delete(own(ROOM)), alone(mine)]).then(function () {
       return each(got[1], function (k) { return bringFrom(k, mine); });
     }).then(function () { return leaveMark(mine); });
+  }).catch(function () {});
+}
+/* The older copy of a file that a browser closed halfway left beside the new one (write): it goes with the file's next
+   answer, or here, for a file that is not asked for again (atOnce). The last one written is the new one */
+function alone(c) {
+  return inTurn(function () {
+    return c.keys().then(function (reqs) {
+      var last = {};
+      reqs.forEach(function (r) { last[bare(r.url)] = r.url; });
+      return each(reqs.filter(function (r) { return last[bare(r.url)] !== r.url; }), function (r) { return c.delete(r, EXACT); });
+    });
   }).catch(function () {});
 }
 function bringFrom(k, mine) {
@@ -128,7 +142,8 @@ function startOf(url) {
 
 /* a file's other address: its own with «next» in the query, which the look-ups that do not mind the query pass over */
 function beside(url) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'next'; }
-/* what the site says of a file's content: the same as long as the file does not change ('' when it says nothing) */
+/* what the site says of a file's content: the same as long as neither the file nor the site changes, for GitHub Pages
+   gives every file another at each deploy ('' when it says nothing) */
 function tagOf(res) { return ((res && res.headers.get('etag')) || '').replace(/^W\//, ''); }
 
 /* The copy of an answer, kept: it replaces the file's earlier copy, whatever its address's ?v=; the start page's
@@ -313,11 +328,69 @@ function whole(res) {
   });
 }
 
+/* What the copy answers at once, and the network is not asked: a deploy gives every file of the site a new mark, also
+   those that are the same, and they would all come down again, the grade's voice (up to 1 MB) among them. The copy must
+   be, beyond doubt, the file that is meant:
+   - one whose address names its version (named: ?v= and the first ten signs of its SHA-1, as window.__tpSoundHashes in
+     project/tp-sound.js has the voices'), when it is that version. That is worked out each time from what is in the
+     copy, not taken from the address it was kept under: a site caught between two versions, for the minutes a deploy
+     takes to reach all of its servers, may give the one before under the new one's address. Such a copy serves, marked,
+     where the network does not answer, but the next visit asks for the file again. A browser that cannot work it out
+     asks for every one;
+   - React (runtime/vendor/) and the letters (runtime/fonts/), which never change under their names: a new version of
+     one has a new name (tests/test-files.js sees to that).
+   A copy is read to its end before it is given: one that has come to harm on a phone's worn disk would otherwise stand
+   in the way of the site's own file for good. And a Cache Storage that answers nothing (no browser seen doing it) is
+   waited for PATIENCE ms, and for a minute after that not at all. */
+var SAME = /\/runtime\/(vendor\/[^\/?]+\.js|fonts\/[^\/?]+\.woff2)$/, PATIENCE = 3000, stuck = 0;
+function named(url) { return (/[?&]v=([0-9a-f]{10})(?=&|$)/.exec(url) || [])[1]; }
+function versionOf(body) {
+  return self.crypto.subtle.digest('SHA-1', body).then(function (sum) {
+    return Array.prototype.map.call(new Uint8Array(sum, 0, 5), function (n) { return (n < 16 ? '0' : '') + n.toString(16); }).join('');
+  });
+}
+/* can a copy be known for the file this address means? */
+function knowable(url) {
+  return named(url) ? !!(self.crypto && self.crypto.subtle) : SAME.test(url);
+}
+/* that copy, under whatever address it was kept, as an answer; or nothing */
+function meant(c, url) {
+  var version = named(url), found = null;
+  return each([[url, EXACT], [beside(url), EXACT], [url, LOOSE]], function (way) {
+    return found || c.match(way[0], way[1]).then(function (hit) {
+      return hit && hit.arrayBuffer().then(function (body) {
+        return Promise.resolve(version && versionOf(body)).then(function (is) {
+          if (is === version) found = new Response(body, { status: hit.status, statusText: hit.statusText, headers: hit.headers });
+        });
+      });
+    }).catch(function () {});
+  }).then(function () { return found; });
+}
+function atOnce(url) {
+  return new Promise(function (ok) {
+    var quick = Date.now() < stuck, timer = setTimeout(function () {
+      if (!quick) stuck = Date.now() + QUIET;
+      ok(null);
+    }, quick ? 0 : PATIENCE);
+    caches.open(CACHE).then(function (c) { return meant(c, url); }, function () {}).then(function (res) { clearTimeout(timer); ok(res); });
+  });
+}
+
 self.addEventListener('fetch', function (e) {
-  var req = e.request;
-  if (req.method !== 'GET' || req.headers.has('range') || !ours(req.url)) return;
-  var asked = fetch(req);
-  e.waitUntil(asked.then(function (res) {
+  var req = e.request, url = req.url.split('#')[0];
+  if (req.method !== 'GET' || req.headers.has('range') || !ours(url)) return;
+  e.respondWith(req.mode === 'navigate' || !knowable(url) ? fromSite(e, req) : atOnce(url).then(function (res) {
+    return res || fromSite(e, req, !!named(url));
+  }));
+});
+/* the worker is to live until that is done. (A browser from before 2017 takes no word of it once the event is over: it
+   lets the worker live on for a while by itself) */
+function until(e, done) { try { e.waitUntil(done); } catch (err) {} }
+/* The network's answer, and where it gives none the copy's; what comes is kept. (past: past the browser's own cache,
+   which holds for ten minutes what an address brought: the wrong version, where the site was caught between two) */
+function fromSite(e, req, past) {
+  var asked = past ? fetch(req, { cache: 'no-cache' }) : fetch(req);
+  until(e, asked.then(function (res) {
     dead = 0;
     if (good(res)) return keep(req, res.clone());
   }, function () {}));
@@ -332,7 +405,7 @@ self.addEventListener('fetch', function (e) {
      next visit may still wait its six seconds) */
   if (page) {
     more.splice(0).forEach(function (m) { m.abort(); });
-    e.waitUntil(net.catch(function () {
+    until(e, net.catch(function () {
       var again = late && new Request(req.url), stop = again && self.AbortController ? new AbortController() : null;
       if (stop) more.push(stop);
       return again && fetch(again, stop ? { signal: stop.signal } : {}).then(function (res) {
@@ -341,7 +414,7 @@ self.addEventListener('fetch', function (e) {
       });
     }).catch(function () {}));
   }
-  e.respondWith(new Promise(function (answer, fail) {
+  return new Promise(function (answer, fail) {
     /* (a copy is read once: when the network gives up after it has answered, nothing more is given) */
     var over = false, timer, looked = copy(req).catch(function () {});
     var give = function (hit) { if (!over) { over = true; answer(marked(hit)); } };
@@ -355,12 +428,13 @@ self.addEventListener('fetch', function (e) {
     }, function (err) {
       looked.then(function (hit) { clearTimeout(timer); if (hit) give(hit); else fail(err); });
     });
-  }));
-});
+  });
+}
 
 /* the files the page loaded before this worker was in charge: kept too (from the browser's own cache while it still
-   has them), each unless a copy is kept already; then what a full phone left undone as this worker took charge (bring),
-   and, with the room that makes, the files that still have no copy */
+   has them), each unless a copy is kept already, under whatever address (a voice asked for twice, tp-sound.js, does not
+   come down once more); then what a full phone left undone as this worker took charge (bring), and, with the room that
+   makes, the files that still have no copy */
 self.addEventListener('message', function (e) {
   if (e.data && e.data.turn) { self.skipWaiting(); return; }
   var urls = e.data && Array.isArray(e.data.keep) ? e.data.keep.slice(0, 500) : [];
@@ -373,7 +447,7 @@ function keepAll(urls) {
       var href;
       try { href = new URL(u, self.registration.scope).href.split('#')[0]; } catch (x) { return null; }
       if (!ours(href)) return null;
-      return here(c, href).then(function (hit) {
+      return here(c, href).then(function (hit) { return hit || c.match(href, LOOSE); }).then(function (hit) {
         if (hit) return drop(hit);
         var req = new Request(href);
         return fetch(req).then(function (res) { if (good(res)) return keep(req, res); });

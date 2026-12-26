@@ -33,7 +33,8 @@ repository's `main` branch as it is, with no build step:
   speaker and the option chosen were lost.
 - `runtime/dc.js` is this project's own runtime for the `.dc.html` boards, written from the format's specification.
 - React 18.3.1 runs it (`runtime/vendor/`, MIT licence in `LICENSE-react.txt`). The fonts are served by the site too
-  (`runtime/fonts/`), so a visit asks nothing of any other server.
+  (`runtime/fonts/`), so a visit asks nothing of any other server. A phone that has these files does not ask for them
+  again, so a new version of one takes a new name ([Without a connection](offline.md); `tests/test-files.js`).
 - `sw.js` keeps the site's files on the phone, so that after one visit the app opens without a connection too (see
   [Without a connection](offline.md)).
 - A phone may also be set to larger letters (on Android), and a browser may then make the text alone larger. With
@@ -143,12 +144,13 @@ What the site adds to the boards:
     the runtime runs (the list `BOARDS` in `index.html`; `tests/test-boards.js` checks it is the boards `App.dc.html`
     imports).
   - A grade's voice file (`project/tp-sound-<grade>.js`) is fetched with its version in its address (`?v=`, written by
-    `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips. A download of it
-    that brings nothing for a minute is given up and asked for again, and one that failed is asked for again as soon as
-    the phone is back online, each time at an address of its own (`&r=2`…), which a download still hanging in the
-    service worker cannot hold up. (The design canvas gives each board copies of its scripts, at addresses that say no
-    folder: there the file is fetched from the canvas's own folder, out of the copy the browser already holds. A board
-    opened alone, `runtime/board.html`, loads it by name, as a plain script.)
+    `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips, and a phone that has
+    that version does not bring it down again after a deploy that changed other files. A download of it that brings
+    nothing for a minute is given up and asked for again, and one that failed is asked for again as soon as the phone is
+    back online, each time at an address of its own (`&r=2`…), which a download still hanging in the service worker
+    cannot hold up. (The design canvas gives each board copies of its scripts, at addresses that say no folder: there
+    the file is fetched from the canvas's own folder, out of the copy the browser already holds. A board opened alone,
+    `runtime/board.html`, loads it by name, as a plain script.)
 - **On iPhones the silent switch does not mute the voice**: the page says it plays media (`navigator.audioSession`, or a
   silent `<audio>` on older iPhones), only once a clip can actually be heard, or when the child starts the beat of a
   song or a tongue twister (with the voice off too), since media playback stops other music.

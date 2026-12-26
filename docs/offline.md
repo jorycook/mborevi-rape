@@ -4,8 +4,22 @@ After one visit with a connection, the app opens without one: from the home-scre
 the path where the child left off (with several children, on the board that asks who plays), with the voice of the grade
 in play. `sw.js`, a service worker, does it:
 
-- Every request for a file of the site goes to the network first, so a visit with a good connection runs what `main` has
-  now: **a deploy reaches everyone at their next visit with a good connection**.
+- **What the phone is sure to have is not asked for again.** At each deploy GitHub Pages gives every file of the site
+  another `ETag`, also those that have not changed, so a browser would bring them all down once more, the voice of the
+  grade in play (up to 1 MB) among them. The copy answers at once, and the site is not asked, where it is beyond doubt
+  the file that is meant:
+  - One whose address names its version, `?v=` and the first ten signs of its SHA-1, as a grade's voice has
+    (`window.__tpSoundHashes`, which `tools/audio/voiced.js` writes). The worker works out which version its copy is
+    each time, and does not take the address's word for it: a site caught between two versions, for the minutes a
+    deploy takes to reach all of its servers, may give the version before under the new one's address. That one serves
+    the visit, and the next visit asks again. (A browser that cannot work it out asks for the file, as for any other.)
+  - React and the letters (`runtime/vendor/*.js`, `runtime/fonts/*.woff2`), which never change under their names. **A
+    new version of one of them takes a new name**: under the old one, every phone that knows the site would keep the
+    file it has for good. `tests/test-files.js` fails when one changes under its name, and says what to add to its list
+    for a new one. `index.html` asks for React, in two places, and `runtime/fonts/fonts.css` for the letters. The old
+    file can then go from the site: a phone that still opens on the page from before has its copy.
+- Every other request for a file of the site goes to the network first, so a visit with a good connection runs what
+  `main` has now: **a deploy reaches everyone at their next visit with a good connection**.
 - It keeps a copy of each good answer (one per file, in the browser's Cache Storage; two for a while, when the browser
   is closed as one is replaced), and answers with the copy when the network does not: at once when the request fails, or
   when the site answers that it is in trouble (500 or more, or 429; not 404, which is an answer), and after 6 s when no
