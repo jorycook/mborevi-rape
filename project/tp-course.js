@@ -403,49 +403,57 @@
      write from 1.º grado. On every track 1.º grado's first unit is played by ear and its second is the vowels, so that
      reading starts after them. Every night has three games: meet the words, then two to practise them. */
   var GAMES = {
-    meet: { gn: 'Ehecha ha ehendu', es: 'Mirá y escuchá', screen: 'Meet', skill: 'ahendu' },
-    pick: { gn: 'Ehendu ha eiporavo', es: 'Escuchá y elegí', screen: 'Pick', skill: 'ahendu' },
-    read: { gn: "Emoñe'ẽ ha eiporavo", es: 'Leé y elegí', screen: 'Pick', skill: "amoñe'ẽ" },
-    pairs: { gn: 'Mbyja joja', es: 'Estrellas iguales', screen: 'Pairs', skill: "amoñe'ẽ" },
-    build: { gn: "Ejapo ñe'ẽ", es: 'Armá la palabra', screen: 'Build', skill: 'ahai' },
-    say: { gn: "Ere Mborevi'i ndive", es: "Decilo con Mborevi'i", screen: 'Say', skill: "añe'ẽ" },
-    letters: { gn: 'Achegety', es: 'Las letras', screen: 'Letters', skill: 'ahai' },
-    story: { gn: "Yvága mombe'u", es: 'Cuento del cielo', screen: 'Story', skill: "amoñe'ẽ" },
+    meet: { gn: 'Ehecha ha ehendu', es: 'Mirá y escuchá', screen: 'Meet', skill: 'ahendu', pic: 'g:meet' },
+    pick: { gn: 'Ehendu ha eiporavo', es: 'Escuchá y elegí', screen: 'Pick', skill: 'ahendu', pic: 'g:pick' },
+    read: { gn: "Emoñe'ẽ ha eiporavo", es: 'Leé y elegí', screen: 'Pick', skill: "amoñe'ẽ", pic: 'g:read' },
+    pairs: { gn: 'Mbyja joja', es: 'Estrellas iguales', screen: 'Pairs', skill: "amoñe'ẽ", pic: 'g:pairs' },
+    build: { gn: "Ejapo ñe'ẽ", es: 'Armá la palabra', screen: 'Build', skill: 'ahai', pic: 'g:build' },
+    say: { gn: "Ere Mborevi'i ndive", es: "Decilo con Mborevi'i", screen: 'Say', skill: "añe'ẽ", pic: 'g:say' },
+    letters: { gn: 'Achegety', es: 'Las letras', screen: 'Letters', skill: 'ahai', pic: 'g:letters' },
+    story: { gn: "Yvága mombe'u", es: 'Cuento del cielo', screen: 'Story', skill: "amoñe'ẽ", pic: 'g:story' },
     /* the story's pictures put in order (the MEC's «secuencia de los hechos»), after the story on the nights that have
        one */
-    order: { gn: "Mba'épa ojehu raẽ?", es: '¿Qué pasó primero?', screen: 'Order', skill: 'ahendu' },
-    yesno: { gn: 'Ehendu porã', es: 'Escuchá bien: ¿sí o no?', screen: 'YesNo', skill: 'ahendu' },
-    catch: { gn: 'Ejapyhy mbyja', es: 'Atrapá la estrella', screen: 'Catch', skill: 'ahendu' },
+    order: { gn: "Mba'épa ojehu raẽ?", es: '¿Qué pasó primero?', screen: 'Order', skill: 'ahendu', pic: 'g:order' },
+    yesno: { gn: 'Ehendu porã', es: 'Escuchá bien: ¿sí o no?', screen: 'YesNo', skill: 'ahendu', pic: 'g:yesno' },
+    catch: { gn: 'Ejapyhy mbyja', es: 'Atrapá la estrella', screen: 'Catch', skill: 'ahendu', pic: 'g:catch' },
     /* where something is: a card heard (or read, with no voice yet), and its scene tapped among the scenes of the same
        things placed otherwise (the book on, under or beside the chair): Pick's place mode */
-    place: { gn: 'Moõpa oĩ?', es: '¿Dónde está?', screen: 'Pick', skill: 'ahendu' },
+    place: { gn: 'Moõpa oĩ?', es: '¿Dónde está?', screen: 'Pick', skill: 'ahendu', pic: 'g:place' },
     /* 2.º grado's songs, rhymes and tongue twisters (unit 6; the three Guarani titles are settled with the unit:
        docs/g2-unit6-check.json). The rhyme game, a mode of Pick: a word heard, and the picture whose word ends the
        same tapped among words that begin like it (the MEC's «rimas»: the ear goes to the end of the word). The tongue
        twister, a mode of Say: said on a beat, from slow to faster than the voice. The song, a mode of Say: a chant in
        turns with Mborevi'i, on a beat (the voice speaks, it does not sing) */
-    rhyme: { gn: "Ñe'ẽ opáva peteĩcha", es: 'Palabras que riman', screen: 'Pick', skill: 'ahendu' },
-    twister: { gn: "Ere pya'e", es: 'Decilo rápido', screen: 'Say', skill: "añe'ẽ" },
-    song: { gn: 'Ñande purahéi', es: 'Nuestra canción', screen: 'Say', skill: "añe'ẽ" },
+    rhyme: { gn: "Ñe'ẽ opáva peteĩcha", es: 'Palabras que riman', screen: 'Pick', skill: 'ahendu', pic: 'g:rhyme' },
+    twister: { gn: "Ere pya'e", es: 'Decilo rápido', screen: 'Say', skill: "añe'ẽ", pic: 'g:twister' },
+    song: { gn: 'Ñande purahéi', es: 'Nuestra canción', screen: 'Say', skill: "añe'ẽ", pic: 'g:song' },
     /* 3.º grado's instructions (unit 1, «Mba'éichapa ojeporu?»; the MEC's «Sigue instrucciones breves» and «recetas de
        cocina»; the Guarani is settled with the unit: docs/g3-unit1-check.json). use, a mode of Pick: a task heard
        («Eikytĩ kuatia») and the thing it needs tapped; house, a board of its own: Mborevi'i says what to do with the
        lamps and televisions of a house at night, and the child does it by touching them; steps, a mode of Order: the
        night's cards are the steps of a recipe, put in order; sentence, a mode of Build: one of the night's sentences
        put together from its words, the first with its capital letter and the last with its full stop */
-    use: { gn: "Mba'épa reikotevẽ?", es: '¿Qué necesitás?', screen: 'Pick', skill: 'ahendu' },
-    house: { gn: "Mborevi'i he'i", es: "Mborevi'i dice", screen: 'House', skill: 'ahendu' },
-    steps: { gn: "Mba'épa jajapo raẽ?", es: '¿Qué hacemos primero?', screen: 'Order', skill: 'ahendu' },
-    sentence: { gn: "Ejapo ñe'ẽjoaju", es: 'Armá la oración', screen: 'Build', skill: 'ahai' },
+    use: { gn: "Mba'épa reikotevẽ?", es: '¿Qué necesitás?', screen: 'Pick', skill: 'ahendu', pic: 'g:use' },
+    house: { gn: "Mborevi'i he'i", es: "Mborevi'i dice", screen: 'House', skill: 'ahendu', pic: 'g:house' },
+    steps: { gn: "Mba'épa jajapo raẽ?", es: '¿Qué hacemos primero?', screen: 'Order', skill: 'ahendu', pic: 'g:steps' },
+    sentence: { gn: "Ejapo ñe'ẽjoaju", es: 'Armá la oración', screen: 'Build', skill: 'ahai', pic: 'g:sentence' },
     /* 3.º grado's tales (unit 2, «Mombe'u»; the MEC's «cuentos, fábulas», read and heard, their pictures foretelling
        them, and «personajes, acciones, lugar y tiempo»; the Guarani is settled with the unit:
        docs/g3-unit2-check.json). tale, a mode of Story: the night's own tale read page by page, with a guess half way;
        its pages are then put in order (order); wh, a board of its own: who, where, when and what, asked about the
        night's tale and the unit's earlier one; make, a board of its own: the child chooses when, who, where and what is
        found, and the app shows and tells that story */
-    tale: { gn: "Mombe'u", es: 'Cuento', screen: 'Story', skill: "amoñe'ẽ" },
-    wh: { gn: "Mávapa, moõpa, araka'épa?", es: '¿Quién, dónde, cuándo?', screen: 'Map', skill: 'ahendu' },
-    make: { gn: "Ejapo peteĩ mombe'u", es: 'Hacé un cuento', screen: 'Make', skill: "añe'ẽ" }
+    tale: { gn: "Mombe'u", es: 'Cuento', screen: 'Story', skill: "amoñe'ẽ", pic: 'g:tale' },
+    wh: { gn: "Mávapa, moõpa, araka'épa?", es: '¿Quién, dónde, cuándo?', screen: 'Map', skill: 'ahendu', pic: 'g:wh' },
+    make: { gn: "Ejapo peteĩ mombe'u", es: 'Hacé un cuento', screen: 'Make', skill: "añe'ẽ", pic: 'g:make' },
+    /* 3.º grado's double letters (unit 3, «Pundiekõi ha g̃»; the MEC's «Digramas» and «Digramas nasales»; the Guarani
+       is settled with the unit: docs/g3-unit3-check.json). jars, a board of its own: fireflies come with a picture
+       each, its word is heard, and each goes into the jar of the letter its word has */
+    jars: { gn: 'Embyaty muã', es: 'Juntá luciérnagas', screen: 'Jars', skill: 'ahendu', pic: 'g:jars' },
+    /* 3.º grado's day (unit 4, «Ára ha ára»; the MEC's «actividades que realiza durante el día: a la mañana, a la tarde
+       y a la noche»; docs/g3-unit4-check.json). day, a board of its own: a sentence says what is done and when, and the
+       sun crosses the sky to the hour the child sends it to */
+    day: { gn: "Ko'ẽ guive pyhare peve", es: 'De la mañana a la noche', screen: 'Day', skill: 'ahendu', pic: 'g:day' }
   };
   /* the four abilities of the MEC programs, said the way a child says them */
   C.SKILLS = {
@@ -461,6 +469,12 @@
     BI: { gn: 'Mokõivéva', es: 'Las dos por igual', short: 'Las dos lenguas maternas', model: 'Propuesta C', note: 'En casa se hablan las dos: escucha, habla, lee y escribe en guaraní desde 1.º grado.' }
   };
   C.GAMES = GAMES;
+  /* what is said as a game's last scene ends, after the star's own line, where that scene has one: the fireflies' sky,
+     the house as the day is over (Jars, Day; their clips are in the voice of the grade that plays them) */
+  C.GAME_END = {
+    jars: { gn: 'Yvága henyhẽ muãgui!', es: '¡El cielo se llenó de luciérnagas!' },
+    day: { gn: 'Tandepyhare porãite!', es: '¡Que tengas buenas noches!' }
+  };
   /* a game's name on a night: the place game, on the night that is all orders («Epu'ã, eguapy»), is «Mborevi'i he'i» as
      the house game is, whose orders it gives, and not «Moõpa?», where is it? */
   C.nameOf = function (k, s) { return GAMES[k === 'place' && s && s.data && s.data.orders ? 'house' : k]; };
@@ -848,12 +862,14 @@
     return handle;
   };
   /* The words the alphabet game (Letters) asks on a letter night, in the night's mode (data.letters): 'first', 'nasal'
-     and 'puso' in 1.º grado's alphabet unit, 'start' and 'marks' in 2.º grado's «Pundie». «¿Con qué vocal empieza?»
-     asks only the words that start with a vowel, «¿Con qué letra empieza?» only those whose first letter (ch is one)
-     is one of the night's keys, and «¿Cuál está bien escrita?» on the tilde and the nasal mark only those written
-     beside a wrong spelling (data.words[].wrong). The spelling nights bring back words met before whose right form has
-     no mark (data.more: avati, kururu), so that «the one with the little sign» is not always right; on the nasal night
-     such a word is asked for its last vowel. By ear (oral) only the words that can be heard, since a word with no voice
+     and 'puso' in 1.º grado's alphabet unit, 'start' and 'marks' in 2.º grado's «Pundie», 'double' in 3.º grado's
+     «Pundiekõi ha g̃». «¿Con qué vocal empieza?» asks only the words that start with a vowel, «¿Con qué letra empieza?»
+     only those whose first letter (ch is one) is one of the night's keys, «¿Cuál está bien escrita?» on the tilde and
+     the nasal mark only those written beside a wrong spelling (data.words[].wrong), and «¿Qué letra falta?» only those
+     that have one of the night's keys, a letter of two or g̃, once. Words met before come back with them (data.more):
+     on the spelling nights, words whose right form has no mark (avati, kururu), so that «the one with the little sign»
+     is not always right; on the nasal night, such words asked for their last vowel; on the night of the letter of two,
+     enough that every key is right for one. By ear (oral) only the words that can be heard, since a word with no voice
      would be a guess there. */
   var VOWELS = ['a', 'e', 'i', 'o', 'u', 'y'];
   var PLAIN = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y' };
@@ -866,17 +882,18 @@
       if (mode === 'first' && VOWELS.indexOf(PLAIN[l] || l) < 0) return false;
       if (mode === 'start' && keys.indexOf(PLAIN[l] || l) < 0) return false;
       if (mode === 'marks' && !(w.wrong && w.wrong !== w.gn)) return false;
+      if (mode === 'double' && !jarOf(w, keys)) return false;
       return !oral || C.voiced(w);
     });
   };
   /* A letter in the big star (Check): a unit with letter nights (1.º grado's alphabet, 2.º grado's «Pundie», 3.º
-     grado's «Pundiekõi») asks about letters there too. For one such night (track: only where the child plays its letter
-     game; seed: this attempt; shown: the pictures and words already in it, as 'p:' and 't:' keys), one of its words
-     that can be heard, with the letter the night asks for missing, and three keys to choose from (the night's own, or
-     vowels); or, where the night asks which one is well written, the word and its wrong spelling: { night, word, a, b,
-     c (the word before the space, the letter as it writes it, and after; all empty with two spellings), keys: [{ t,
-     aria }], right (its t), ask { gn, es }, hide (its meaning waits for the answer: «sol» would give the k of kuarahy
-     away as an s) }, or null */
+     grado's «Pundiekõi ha g̃») asks about letters there too. For one such night (track: only where the child plays its
+     letter game; seed: this attempt; shown: the pictures and words already in it, as 'p:' and 't:' keys), one of its
+     words that can be heard, with the letter the night asks for missing, and three keys to choose from (the night's
+     own, or vowels); or, where the night asks which one is well written, the word and its wrong spelling: { night,
+     word, a, b, c (the word before the space, the letter as it writes it, and after; all empty with two spellings),
+     keys: [{ t, aria }], right (its t), ask { gn, es }, hide (its meaning waits for the answer: «sol» would give the k
+     of kuarahy away as an s) }, or null */
   var NASALS = ['ã', 'ẽ', 'ĩ', 'õ', 'ũ', 'ỹ'];
   /* the three keys of a word with a vowel missing on the nasal night: the vowel, its twin (nasal or plain), and another
      nasal one */
@@ -970,6 +987,7 @@
       else if ((g === 'tale' && !taleOf(s)) || (g === 'wh' && !talesOf(s).length)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
       else if (g === 'make' && !makeOf(s)) list[i] = 'say';
       else if ((g === 'use' && usesOf(s, oral).length < 3) || (g === 'house' && turnsOf(s, oral).length < 2)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
+      else if ((g === 'jars' && jarsPlan(s, '').asks.length < 4) || (g === 'day' && dayPlan(s, '').asks.length < 4)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
       else if (g === 'steps' && stepsOf(s).length < 3) list[i] = 'pairs';
       else if (g === 'sentence' && sentencesOf(s).length < 2) list[i] = buildable >= 2 ? 'build' : 'pairs';
     }
@@ -991,7 +1009,7 @@
      telling, and lacks those that came since (SINCE); with no App at all (a board on its own, the canvas's frames, the
      tests) every screen is there. The night's game stays the same: its star is kept under its own name (finish), and it
      is there to play again once the new App has come. */
-  var SINCE = ['House', 'Map', 'Make'];
+  var SINCE = ['House', 'Map', 'Make', 'Jars', 'Day'];
   C.screenOf = function (g, s) {
     var to = (GAMES[g] || {}).screen || 'Tonight';
     if (C.screens ? C.screens.indexOf(to) >= 0 : SINCE.indexOf(to) < 0 || !window.__tpSite) return to;
@@ -1087,7 +1105,7 @@
     ["neko'ẽ", "ko'ẽ", 'kuarahy'], ["ndeka'aru", "ka'aru", 'kuarahy'], ['tandepyhare', 'pyhare', 'jasy'], ["neko'ẽ", 'tupa'], ['tandepyhare', 'tupa'],
     ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
     ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi'],
-    ['óga', 'tapỹi'], ['c-hovy', 'y']];
+    ['óga', 'tapỹi'], ['c-hovy', 'y'], ['apáy', "neko'ẽ"], ['apáy', "araka'e", "ko'ág̃a"], ['ake', 'tandepyhare']];
   /* What else shows the thing asked: beside a word (by its picture's key) none of these is dealt as a wrong picture,
      for the word would be right there too. One way only: the night's picture has stars in it, but a star is a fair
      wrong picture for «pyhare»; rain falls from a cloud, a school is a house, the thumb up is a hand, the tapir also
@@ -1098,18 +1116,19 @@
      hill of the goal and the banks of the stream are open grass, as «ñu» is. A colour's picture is a splash of it, and
      what is mostly of that colour shows it too, the moon «sa'yju», the cloud «morotĩ» (tests/test-engine.js measures
      the pictures): green is «hovy» as well («ka'aguy hovy»), and so is the night; the sun, the chipa and the orange
-     pass for «sa'yju» */
+     pass for «sa'yju». The squash lies there with a piece of it cut off, and there is a bone in the meat */
   C.SHOWS = {
-    mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape', 'tandepyhare', 'n1', 'n2', 'n3', 'n4', 'n5'],
+    mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape', 'tandepyhare', 'ake', 'akaru-pyhare', 'n1', 'n2', 'n3', 'n4', 'n5'],
     maitei: ['porandu'], porandu: ['maitei'], guyra: ['ryguasu', 'ype', "urukure'a", 'ñandu guasu'],
     mbujape: ['ikatu-karu'], 'ñu': ['og̃uahẽ', 'ysyry'], 'mitã@near@mborevi': ['jagua@near@mborevi'],
     'jagua@near@mborevi': ['jagua@beside@tupa'], 'jagua@far@mborevi': ['jagua@beside@tupa'],
     arai: ['ama'], 'óga': ["mbo'ehao"], po: ['iporã'], 'mitã': ['akã'], 'irũ': ['porandu'], mborevi: ['réra'],
-    sy: ['tereguahẽ'], 'okẽ': ['tereguahẽ'], 'havõ': ['jepohei'], "ñe'ẽ": ['porandu', 'réra', 'aguyje'],
-    'c-pytã': ['juru'],
+    sy: ['tereguahẽ'], 'okẽ': ['tereguahẽ'], 'havõ': ['jepohei', 'ajahu'], "ñe'ẽ": ['porandu', 'réra', 'aguyje'],
+    'c-pytã': ['juru', "so'o"],
     "c-sa'yju": ['jasy', 'mbyja', 'kuarahy', 'pakova', 'haiha', 'avati', 'chipa', 'narã', 'pira', 'jaguarete'],
-    'c-hovy': ['guyra', 'kururu', 'pyhare', 'mborevirape', 'n1', 'n2', 'n3', 'n4', 'n5', "neko'ẽ", "mbo'ehára"],
-    'c-morotĩ': ['arai', 'kamby', 'ype', 'ryguasu', 'vaka', 'resa', 'baño', 'aranduka@on@apyka']
+    'c-hovy': ['guyra', 'pyhare', 'mborevirape', 'n1', 'n2', 'n3', 'n4', 'n5', "neko'ẽ", "mbo'ehára"],
+    'c-morotĩ': ['arai', 'kamby', 'ype', 'ryguasu', 'vaka', 'resa', 'baño', 'aranduka@on@apyka'],
+    'pehẽngue': ['andai'], chipa: ['peteĩnte'], mbokaja: ['ñu'], kangue: ["so'o"]
   };
   /* …and what a picture shows only while nothing lies beside it. Beside an eye, the face is a fair wrong picture for
      «Che resa»; alone on the screen («Ehendu porã»: is it what was said?) it has two eyes, a mouth, ears, and a place
@@ -1302,7 +1321,8 @@
   function stepsOf(s) { var n = s && (s.data || s); return n && n.steps ? cards(s).map(C.word) : []; }
   C.sentencesOf = sentencesOf;
   function sentencesOf(s) {
-    return cards(s).map(function (w) {
+    var n = s && (s.data || s);
+    return cards(s).concat((n && n.sentences) || []).map(function (w) {
       var t = C.norm(w.gn).trim(), parts = t.split(/\s+/);
       if (parts.length < 3) return null;
       if (!/[.!?…]$/.test(t)) parts[parts.length - 1] += '.';
@@ -1333,16 +1353,81 @@
     }
     return out;
   };
-  /* what the big star asks after an instruction (C.asksOf): what it needs, or what comes next */
+  /* The jars' colours, in the order of a night's keys: a jar's lid, and the letter on that ground wherever its word is
+     shown whole (Jars, Meet) */
+  C.JARS = ['#8EC5FF', '#FF9DB8', '#B8F0E0'];
+  /* A word cut where its letter of two is, or its g̃ (keys: those the night teaches): { word, jar, a, b, c }, the key's
+     place among the keys, the letter as the word writes it (b), and what stands before and after it; null for a word
+     with none of them, or with more than one, which could go in two jars */
+  function jarOf(word, keys) {
+    var w = C.word(word), l = C.letters(w.gn), at = [];
+    l.forEach(function (x, i) { if (keys.indexOf(x.toLowerCase()) >= 0) at.push(i); });
+    if (at.length !== 1) return null;
+    return { word: w, jar: keys.indexOf(l[at[0]].toLowerCase()), a: l.slice(0, at[0]).join(''), b: l[at[0]], c: l.slice(at[0] + 1).join('') };
+  }
+  C.jarOf = jarOf;
+  /* The fireflies' game: the night's jars (data.jars.keys) and the words that go in them, in a new order for each seed:
+     those of the night, and those met before that it brings back (data.jars.more), once each. The first two go to two
+     jars, and no more than two running to the same one */
+  function jarsPlan(s, seed) {
+    var j = s && s.data && s.data.jars, keys = (j && j.keys) || [], had = {};
+    var list = ((s && s.data && s.data.words) || []).concat((j && j.more) || []).filter(function (w) {
+      var k = C.fold(w.gn), was = had[k];
+      had[k] = true;
+      return !was;
+    }).map(function (w) { return jarOf(w, keys); }).filter(Boolean);
+    return { keys: keys, asks: spread(list, function (x) { return x.jar; }, String(seed) + 'jars') };
+  }
+  C.jarsPlan = jarsPlan;
+  /* The day game: the parts of a day, in their order, and what the night says is done in them (data.day: { gn, es, pic,
+     when }, in the order of a day). Two for each part in a play, in a new order for each seed; never two with one
+     picture (the school, which some have in the morning and some in the afternoon: now one, now the other), and always
+     the last of the list, which ends the day. Each: { word, when, at, a, b, c }: its place in the day, and the sentence
+     cut where it tells the hour (b), which is marked once it is found */
+  var DAY = C.DAY = ['pyhareve', "ka'aru", 'pyhare'];
+  function dayOf(s) { var n = s && (s.data || s); return ((n && n.day) || []).filter(function (x) { return DAY.indexOf(x.when) >= 0; }); }
+  function dayPlan(s, seed) {
+    var all = dayOf(s), had = {}, asks = [];
+    var mixed = C.shuffle(all.slice(0, -1), String(seed) + 'day');
+    (all.length ? [all[all.length - 1]].concat(mixed) : []).forEach(function (x) {
+      if (had[x.pic] || asks.filter(function (a) { return a.when === x.when; }).length > 1) return;
+      had[x.pic] = true;
+      var t = C.norm(x.gn), m = /pyhareve|ka'aru|pyhare/i.exec(t), i = m ? m.index : t.length, b = m ? m[0] : '';
+      asks.push({ word: C.word(x), when: x.when, at: all.indexOf(x), a: t.slice(0, i), b: b, c: t.slice(i + b.length) });
+    });
+    return { times: DAY.slice(), asks: spread(asks, function (x) { return x.when; }, String(seed) + 'hour') };
+  }
+  C.dayPlan = dayPlan;
+  /* a list in a new order for each seed, its kinds (of) well mixed: the first two of two kinds, no more than two of one
+     kind running while others are left */
+  function spread(list, of, seed) {
+    var left = C.shuffle(list, seed), out = [];
+    while (left.length) {
+      var n = out.length, last = n ? of(out[n - 1]) : null, stay = n === 1 || (n > 1 && of(out[n - 2]) === last);
+      var many = {}, most = null;
+      left.forEach(function (x) { var k = of(x); many[k] = (many[k] || 0) + 1; if (most === null || many[k] > many[most]) most = k; });
+      /* the kind with the most left goes now where it would otherwise be left to the end, too many in a row */
+      var press = many[most] > 2 * (left.length - many[most]) - 1 && !(stay && most === last);
+      var i = left.findIndex(function (x) { var k = of(x); return !(stay && k === last) && (!press || k === most); });
+      out.push(left.splice(Math.max(0, i), 1)[0]);
+    }
+    return out;
+  }
+  /* what the big star asks after a line (C.asksOf): what a task needs, what comes next, or when it is done */
   C.ASK_UI = {
     need: { gn: "Mba'épa reikotevẽ?", es: '¿Qué necesitás?' },
-    next: { gn: 'Ha upéi?', es: '¿Y después?' }
+    next: { gn: 'Ha upéi?', es: '¿Y después?' },
+    when: { gn: "Araka'épa?", es: '¿Cuándo?' }
   };
+  /* the parts of a day as the answers of that question, each with its picture */
+  var HOURS = [{ gn: 'pyhareve', es: 'a la mañana', pic: 'ára-pyhareve' }, { gn: "ka'aru", es: 'a la tarde', pic: "ára-ka'aru" },
+    { gn: 'pyhare', es: 'a la noche', pic: 'ára-pyhare' }];
   /* The lines of a night the big star can ask about, and the question on each ({ line, gn, es, right, foils, said },
      the words by how they are written; said: what is said once it is answered, when that is not the line again): those
      of a text; a thing's use, its task heard and the thing to find among the night's others; a step, and the one after
-     it to find beside steps already done (so from the third on); a tale's page, and one of its questions (who, where,
-     when, what), whose answers bring their own pictures. text: whether they are a text's. null for a night with none */
+     it to find beside steps already done (so from the third on); what is done in a day, and when; a tale's page, and
+     one of its questions (who, where, when, what), whose answers bring their own pictures. text: whether they are a
+     text's. null for a night with none */
   C.asksOf = asksOf;
   function asksOf(s) {
     var n = s && (s.data || s), t = C.textOf(s);
@@ -1368,6 +1453,13 @@
         return { line: i, gn: C.ASK_UI.next.gn, es: C.ASK_UI.next.es, right: steps[i + 1].gn, foils: foils,
           said: { gn: steps[i + 1].gn, es: steps[i + 1].es } };
       }).filter(function (a) { return a.foils.length > 1; }) };
+    }
+    var day = dayOf(s);
+    if (day.length > 2) {
+      return { text: false, lines: day, asks: day.map(function (x, i) {
+        var h = HOURS.map(shown);
+        return { line: i, gn: C.ASK_UI.when.gn, es: C.ASK_UI.when.es, right: h[DAY.indexOf(x.when)], foils: h.filter(function (o, k) { return k !== DAY.indexOf(x.when); }) };
+      }) };
     }
     var tale = taleOf(s);
     if (tale && tale.asks.length) {
@@ -2115,8 +2207,8 @@
      screen and the board that asks who plays (Players) have none: there Back leaves. */
   C.UP = { Grade: 'Welcome', Home: 'Grade', Ready: 'Home', Tonight: 'Main', Sky: 'Main', Grownups: 'Main', Words: 'Grownups',
     Check: 'Main', Shine: 'Main', Meet: 'Tonight', Pick: 'Tonight', Pairs: 'Tonight', Build: 'Tonight', Say: 'Tonight',
-    Letters: 'Tonight', Story: 'Tonight', Order: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight', House: 'Tonight',
-    Map: 'Tonight', Make: 'Tonight' };
+    Letters: 'Tonight', Story: 'Tonight', Order: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight', House: 'Tonight', Jars: 'Tonight',
+    Day: 'Tonight', Map: 'Tonight', Make: 'Tonight' };
   /* Does the path show a unit reopened to play again (or one a grown-up opened, once all of it is done)? Back puts it
      down. A unit a grown-up opened that is not all done is the path itself, today and the next time the app opens: Back
      leaves there, as on any path, and only its card's «Volver al camino» puts it away (a child who leaves the app with

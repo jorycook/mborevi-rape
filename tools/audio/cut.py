@@ -3,7 +3,8 @@
 # rates and seeds), and heard from its own wave by the recognizer recheck.py loads (its Ear). Where the check hears the
 # word once in what was heard, with something before or after it (places: the shortest run of the transcript that judge
 # hears as the word exactly, with its end, the recognizer's own spelling forgiven as judge forgives it, its spacing too:
-# so a word heard joined to the one before it, «tesa hatĩ» for tesa ha tĩ, or with the acute, «ypíra», is found; a run
+# so a word heard joined to the one before it, «tesa hatĩ» for tesa ha tĩ, or with the acute, «ypíra», is found, and one
+# whose g̃ is heard as a g, for the recognizer seldom writes that mark: the cut's own measure says how nasal it is; a run
 # never starts or ends inside a digraph, ch mb nd ng nt rr, nor before a letter's mark), it is cut out where it starts
 # or ends: where something is heard before it, at the quietest 10 ms (1 ms steps) between the last frame of the letter
 # before it and its own first frame in the recognizer's CTC alignment of what it heard, faded in; where something is
@@ -231,8 +232,9 @@ def places(ear, said, item):
     """where the check hears the key in a transcript (said: cleaned, «'» for the puso): [(first, last)], indexes of the
     recognizer's letters (its signs, word breaks left out), one for each shortest run of what was heard that judge hears
     as the key's text exactly, with its end (as takes.measure's exact: nothing wrong but the recognizer's own spelling,
-    which judge forgives: its spacing, the acute accent, c for k, a puso for a vowel's onset). A run never starts or
-    ends inside a digraph (DIGRAPHS), nor before a letter's mark (g̃'s tilde, a letter of its own to the check)"""
+    which judge forgives: its spacing, the acute accent, c for k, a puso for a vowel's onset; and a g for a g̃, whose
+    mark it seldom writes: how nasal that g sounds is measured on the cut). A run never starts or ends inside a digraph
+    (DIGRAPHS), nor before a letter's mark (g̃'s tilde, a letter of its own to the check)"""
     item = takes.item_end(item)
     chars = list(said)
     signs = [0 if c == ' ' else len(ear.ids(c)) for c in chars]
@@ -257,7 +259,7 @@ def places(ear, said, item):
                 break
             if not signs[b] or edge(b, b + 1) or n < want - shared:
                 continue
-            v = ms.judge(item['text'], run, item)
+            v = ms.judge(item['text'], run, item, ms.G_BAR)
             if v['ok'] and v['score'] == 0:
                 runs.append((a, b))
     shortest = [(a, b) for a, b in runs if not any((c, d) != (a, b) and a <= c and d <= b for c, d in runs)]

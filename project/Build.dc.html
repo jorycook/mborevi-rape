@@ -389,6 +389,9 @@ const filled = finished ? n - 1 : r - 1;
 const built = 'Armaste ' + n + (sentence ? (n === 1 ? ' oración' : ' oraciones') : n === 1 ? ' palabra' : ' palabras') + ' en guaraní.';
 const say = st.done ? { gn: sentence ? C.VOICE.good : bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : st.boxMiss ? { gn: "Eha'ã jey", es: sentence ? 'Probá otra vez: esa palabra no va ahí.' : 'Probá otra vez: esa sílaba no va ahí.' } : { gn: got.length ? 'Ha upéi?' : 'Mba\'éichapa oñepyrũ?', es: got.length ? '¿Y después?' : '¿Cómo empieza?' };
 const left = w.parts.length - got.length;
+/* how wide a sentence is once whole, its tiles of this letter, side space and gap (a letter is .547 of its size, a
+   tile's border 3 px) */
+const wide = (fs, pad, gap) => C.chars(w.parts.join('')).length * fs * 0.547 + w.parts.length * (pad * 2 + 6 + gap) - gap;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.done && r + 1 >= n)) act.finish(mode); else act.go('Tonight'); };
@@ -398,12 +401,14 @@ field: C.starfield('build', 390, 40, 760, 46, sentence ? C.SKY_CLEAR.concat([[16
 titleGn: G.gn, titleEs: sentence ? 'Armá la oración, palabra por palabra' : 'Armá la palabra, sílaba por sílaba',
 starKeys: !sentence, wordKeys: sentence,
 /* the picture as large as the card has room for (a sentence's tiles can take three rows), less in a window that makes
-   the drawing shorter, and how short the page may make it (index.html) */
-picSize: sentence ? '148px' : 'clamp(140px, calc(var(--list-h, 844px) - 620px), 200px)', need: sentence ? 744 : 780,
+   the drawing shorter, and how short the page may make it (index.html): less for a play with a long sentence */
+picSize: sentence ? '148px' : 'clamp(140px, calc(var(--list-h, 844px) - 620px), 200px)', need: !sentence ? 780 : words.some((x) => C.chars(x.gn).length > 28) ? 820 : 744,
 /* the boxes of a sentence share the row (314 px, the card's inside) in equal parts while they are empty, so that
    they do not tell their word; a filled one is as wide as its word at least, and the others share what is left. Five
-   words or more stand closer and a little smaller, so that the sentence whole stays inside its card */
-box: sentence ? Object.assign({ flex: '1 1 0', w: 'max-content', wrap: 'nowrap', row: '314px' }, w.parts.length > 4 ? { pad: '5px', fs: '17px', gap: '5px' } : { pad: '8px', fs: '19px', gap: '6px' })
+   words or more, or fewer that are long, stand closer and a little smaller, and the longest sentences closer still, in
+   a row as wide as the card itself, so that the sentence whole stays inside it */
+box: sentence ? Object.assign({ flex: '1 1 0', w: 'max-content', wrap: 'nowrap' }, w.parts.length < 5 && wide(19, 8, 6) <= 314 ? { pad: '8px', fs: '19px', gap: '6px', row: '314px' }
+: wide(17, 5, 5) <= 344 ? { pad: '5px', fs: '17px', gap: '5px', row: '314px' } : { pad: '4px', fs: '16px', gap: '4px', row: '344px' })
 : { flex: '0 0 auto', w: '52px', pad: '8px', fs: '24px', wrap: 'wrap', row: 'auto', gap: '6px' },
 dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: (sentence ? 'Oración ' : 'Palabra ') + Math.min(r + 1, n) + ' de ' + n,

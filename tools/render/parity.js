@@ -1,9 +1,9 @@
 // Renders every board twice, with the design canvas's runtime (project/X.dc.html, which loads project/support.js; only
 // present locally) and with this repo's runtime (runtime/board.html?b=X.dc.html), and writes both screenshots plus a
 // pixel diff report (tools/render/parity_diff.py). Usage: node tools/render/parity.js [Board.dc.html ...]
-// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6, of 3.º grado's units 1 and 2 and
+// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6, of 3.º grado's units 1 to 4 and
 // of the words a night opens with: each board showing that step (window.__tpSample: tpCourse.sampleOf, with that
-// grade's voice file), after the same taps on both runtimes (U6, G3 and G3B below).
+// grade's voice file), after the same taps on both runtimes (U6, G3, G3B and G3C below).
 // Needs a server on 8766 at the repository root: python3 -m http.server 8766 (or BASE=http://127.0.0.1:<port>/)
 // Exits with code 1 when a board throws on this repo's runtime (the report keeps each error).
 const { chromium } = require('playwright');
@@ -66,9 +66,26 @@ const G3B = [
   ['Check.dc.html', { id: 'g3u02c', track: 'L2' }, ['tales-1', 'answer', 'tales-2', 'answer', 'tales-3', 'answer', 'tales-4', 'answer', 'tales-5']],
   ['Pick.dc.html', { id: 'g1u02n3', game: 'recall', track: 'L2' }, ['recall', 'answer', 'recall-2']]
 ];
+/* 3.º grado's third and fourth units: a card whose letter of two is marked, the fireflies' jars (two, and three), the
+   missing letter, a card that is a sentence, the morning's steps, the day game, a sentence whose tiles are narrower, a
+   dialogue, and the big star that asks when something is done */
+const G3C = [
+  ['Meet.dc.html', { id: 'g3u03n1', track: 'L2' }, ['two-1', 'next', 'two-2']],
+  ['Jars.dc.html', { id: 'g3u03n1', game: 'jars', track: 'L2' }, ['jars-1', 'answer', 'jars-2']],
+  ['Jars.dc.html', { id: 'g3u03n3', game: 'jars', track: 'L1', voice: false }, ['three-off', 'answer', 'three-off-2']],
+  ['Letters.dc.html', { id: 'g3u03n2', game: 'letters', track: 'L2' }, ['two', 'answer', 'two-2']],
+  ['Meet.dc.html', { id: 'g3u04n2', track: 'BI', voice: false }, ['day-off']],
+  ['Order.dc.html', { id: 'g3u04n1', game: 'steps', track: 'L2' }, ['day']],
+  ['Day.dc.html', { id: 'g3u04n2', game: 'day', track: 'L2' }, ['day-1', 'answer', 'day-2']],
+  ['Day.dc.html', { id: 'g3u04n2', game: 'day', track: 'BI', voice: false }, ['off']],
+  ['Build.dc.html', { id: 'g3u04n3', game: 'sentence', track: 'L2' }, ['day']],
+  ['Say.dc.html', { id: 'g3u03n3', game: 'say', track: 'L2' }, ['two', 'hear', 'next', 'two-2']],
+  ['Check.dc.html', { id: 'g3u04c', track: 'L2' }, ['day-1', 'answer', 'day-2', 'answer', 'day-3', 'answer', 'day-4', 'answer', 'day-5']]
+];
 /* where a round or a question is: the label of the dots in the header («Ronda 2 de 4», «Pregunta 3 de 5», «Cuento 1 de
-   2, pregunta 2 de 4», «Parte 1 de 3: inventar, pregunta 2 de 4») */
-const AT = "[...document.querySelectorAll('[role=img][aria-label]')].map((e) => e.getAttribute('aria-label')).filter((x) => /^(Ronda|Pregunta|Cuento|Parte) \\d/.test(x)).join('|')";
+   2, pregunta 2 de 4», «Parte 1 de 3: inventar, pregunta 2 de 4», «Luciérnaga 2 de 8», «Oración 2 de 6», «Palabra 2 de
+   8») */
+const AT = "[...document.querySelectorAll('[role=img][aria-label]')].map((e) => e.getAttribute('aria-label')).filter((x) => /^(Ronda|Pregunta|Cuento|Parte|Luciérnaga|Oración|Palabra) \\d/.test(x)).join('|')";
 /* the steps that do something (any other name is a screenshot) */
 const ACTS = ['next', 'turn', 'card', 'say', 'answer', 'hear', 'obey', 'choose', 'then', 'look'];
 async function act(p, step, errors) {
@@ -96,8 +113,11 @@ async function act(p, step, errors) {
       /* each card in turn: a wrong one turns off and the others stay; the right one turns them all off until the next
          round or question comes */
       const was = await p.evaluate(AT);
-      /* the pictures to choose among: «Dibujo: …», or (the tale's map) each with its words, «itakuápe: en la cueva» */
-      const card = (await p.locator('button[aria-label^="Dibujo:"]').count()) ? 'button[aria-label^="Dibujo:"]' : 'button[aria-disabled][aria-label*=": "]';
+      /* the pictures to choose among: «Dibujo: …», the fireflies' jars, the parts of the day, the letters' keys, or
+         (the tale's map) each with its words, «itakuápe: en la cueva» */
+      const kinds = ['button[aria-label^="Dibujo:"]', 'button[aria-label^="Frasco"]', 'button[aria-disabled][aria-label*=", a la "]', 'button[aria-disabled][aria-label^="Letra "]'];
+      let card = 'button[aria-disabled][aria-label*=": "]';
+      for (const k of kinds) if (await p.locator(k).count()) { card = k; break; }
       for (let k = 0; k < 4; k++) {
         await enabled(card).first().click({ timeout: 3000 });
         await p.waitForTimeout(400);
@@ -151,7 +171,7 @@ async function act(p, step, errors) {
     if (only.length && !only.includes(name)) continue;
     await both(name, canvas.boards[name]);
   }
-  for (const [name, sample, steps] of U6.concat(G3, G3B)) {
+  for (const [name, sample, steps] of U6.concat(G3, G3B, G3C)) {
     if (only.length && !only.includes(name)) continue;
     await both(name, canvas.boards[name], sample, steps);
   }

@@ -103,6 +103,10 @@ function playGame(scr) {
     else if (scr === 'Order') { (r.v.cards || []).forEach((o) => o.pick()); flush(); }
     /* the house: every thing of its rooms tapped (the one the instruction names obeys, the others say no) */
     else if (scr === 'House') { (r.v.rooms || []).forEach((m) => { m.lamp.pick(); m.tv.pick(); }); flush(); }
+    /* the fireflies: every jar tapped (the word's own takes it in, the others say no) */
+    else if (scr === 'Jars') { (r.v.jars || []).forEach((o) => { tick(); o.pick(); }); flush(); }
+    /* the day: every part of it tapped */
+    else if (scr === 'Day') { (r.v.times || []).forEach((o) => { tick(); o.pick(); }); flush(); }
     /* the tales' map: every answer of the question tapped (a miss sends to the page that tells it) */
     else if (scr === 'Map') { (r.v.options || []).forEach((o) => { tick(); o.pick(); }); flush(); }
     /* the story to make: a card for each of its four choices, then each page told, by Mborevi'i and by the child */

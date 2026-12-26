@@ -3,7 +3,7 @@
 Each night has three games: first «Ehecha ha ehendu» to meet the night's words, then two that change from night to
 night. Each unit ends with its big star, a quiz.
 
-![Ten of the games: the letters, the floating stars, the pairs, yes or no, the syllables, where a thing is, the song, the house at night, the recipe in order, and a tale of the child's own](screens/games.png)
+![Ten of the games: the letters, the floating stars, the pairs, yes or no, the syllables, the song, the house at night, a tale of the child's own, the fireflies and their jars, and the hours of the day](screens/games.png)
 
 | Game | What the child does | Ability |
 | --- | --- | --- |
@@ -17,8 +17,8 @@ night. Each unit ends with its big star, a quiz.
 | Mborevi'i he'i · *Mborevi'i dice* | does what Mborevi'i says in a house of two rooms at night: turns the light or the television on or off, in the room where that is still to be done (3.º grado unit 1) | Ahendu |
 | Mbyja joja · *Estrellas iguales* | turns cards over to match each sound (or written word) with its picture | Ahendu, Amoñe'ẽ |
 | Ejapo ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
-| Ejapo ñe'ẽjoaju · *Armá la oración* | builds a sentence of the night from its words, with its capital and its full stop, one word too many among them (3.º grado unit 1) | Ahai |
-| Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «Mba'éichapa oñepyrũ?» (how does it begin? k, ch, s; j, h, y) and «Mba'éichapa ojehai?» (how is it written? the word, or the word with its tilde or nasal mark wrong) | Ahai |
+| Ejapo ñe'ẽjoaju · *Armá la oración* | builds a sentence of the night from its words, with its capital and its full stop, one word too many among them (3.º grado units 1 and 4) | Ahai |
+| Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «Mba'éichapa oñepyrũ?» (how does it begin? k, ch, s; j, h, y) and «Mba'éichapa ojehai?» (how is it written? the word, or the word with its tilde or nasal mark wrong); in 3.º grado's «Pundiekõi ha g̃», which letter is missing: ng, nt or nd | Ahai |
 | Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend; in 2.º grado's poem the child's lines hide their last word (its picture and a blank) until the child has said them | Añe'ẽ |
 | Ñe'ẽ opáva peteĩcha · *Palabras que riman* | hears a word (with the voice off, reads it) and taps the picture whose word ends the same; the other words end otherwise, and most begin like the right one (2.º grado unit 6) | Ahendu |
 | Ere pya'e · *Decilo rápido* | says a tongue twister on a beat, slow, fast and faster, its stress groups lit one after another | Añe'ẽ |
@@ -28,8 +28,10 @@ night. Each unit ends with its big star, a quiz.
 | Mombe'u · *Cuento* | listens to a tale page by page, each with its scene, and says with a picture what is going to happen, with no wrong answer (3.º grado unit 2) | Amoñe'ẽ |
 | Mávapa, moõpa, araka'épa? · *¿Quién, dónde, cuándo?* | answers who, where, when and what about a tale, each answer's picture filling a window of its map; after a miss the page that tells it opens and is read again (3.º grado unit 2) | Ahendu |
 | Ejapo peteĩ mombe'u · *Hacé un cuento* | makes a story by choosing when, who, where and what is found, hears it told, then tells it over the same pictures (3.º grado unit 2) | Añe'ẽ |
-| Mba'épa jajapo raẽ? · *¿Qué hacemos primero?* | puts the steps of a recipe, a mbeju, in order, three and then four, each heard as it goes in (3.º grado unit 1) | Ahendu |
-| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit; from a grade's second unit on, one of them (two from the third) is about a word of its earlier units (in the alphabet units, up to two are about a letter; in 2.º grado's unit 6, among the questions a rhyme and a question about a line of another night's text; in 3.º grado's unit 1, what a task needs and what comes after a step of the recipe; in its unit 2, who, where, when or what in each of its tales) | Ahendu, Amoñe'ẽ |
+| Mba'épa jajapo raẽ? · *¿Qué hacemos primero?* | puts the steps of a recipe, a mbeju, or of a morning in order, three and then four, each heard as it goes in (3.º grado units 1 and 4) | Ahendu |
+| Embyaty muã · *Juntá luciérnagas* | a firefly brings a picture; the child hears its word (with the voice off, reads it with a letter missing) and sends the firefly to the jar of the letter that the word has: mb or nd; rr, g̃ or mb (3.º grado unit 3) | Ahendu |
+| Ko'ẽ guive pyhare peve · *De la mañana a la noche* | hears a sentence of the day («Pyhareve arambosa.») and taps when it is, morning, afternoon or night; the sky over the house turns to that hour (3.º grado unit 4) | Ahendu |
+| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit; from a grade's second unit on, one of them (two from the third) is about a word of its earlier units (in the alphabet units, up to two are about a letter; in 2.º grado's unit 6, among the questions a rhyme and a question about a line of another night's text; in 3.º grado's unit 1, what a task needs and what comes after a step of the recipe; in its unit 2, who, where, when or what in each of its tales; in its unit 3, the letter that a word lacks; in its unit 4, what comes next in a morning and when something is done) | Ahendu, Amoñe'ẽ |
 
 ## How the nights are put together
 
@@ -213,6 +215,25 @@ night. Each unit ends with its big star, a quiz.
   four pages, then tells it with the words put away and the chosen pictures to go by. Nobody records or judges it. The
   race is won with a trick, and the tale says nothing of it: the grown-ups' screen asks them to talk about whether it
   was fair (`care`).
+- **The double letters and the g̃** (3.º grado's unit 3, «Pundiekõi ha g̃»). Three nights, on every track. In «Embyaty
+  muã» (`project/Jars.dc.html`) a firefly flies in with a picture and its word is heard; the child taps the jar of the
+  letter that the word has, and the lid opens, the firefly goes in and stays there as a light: the ear finds the sound,
+  the eye the two letters that write it. After a miss the firefly bumps on that lid and comes back; after two the word
+  is written with a space where its letter goes, and the right jar glows. Each word goes in one jar only (`C.jarsPlan`),
+  words met in earlier units come back among them, and no jar has a letter that the voice says like another's: never an
+  ng beside the g̃. Once found, the word is written whole, its letter on its jar's colour, as on its card in the night's
+  first game. At the end the lids open and the sky fills («Yvága henyhẽ muãgui!»). On the second night the letter game
+  asks «¿Qué letra falta?», with ng, nt and nd for its three keys, each one key; the rule above them says that a double
+  letter is never parted. The big star asks up to two questions of the letters, as the alphabets' do.
+- **A child's day** (3.º grado's unit 4, «Ára ha ára»). Three nights, on every track, all in the child's own voice
+  («Apáy», «Añembosarái»). The first: the steps of a morning, put in order. The second: «Ko'ẽ guive pyhare peve»
+  (`project/Day.dc.html`): a sentence is heard, the child taps the part of the day it tells of, the sun goes across the
+  sky over Mborevi'i's house until it is that hour, and what is done stays there as a small picture. Six sentences at a
+  play, two for each part, always with the one that ends the day (`C.dayPlan`); school is of the morning in one play and
+  of the afternoon in another, as its shifts are. At the end the whole day goes by, from dawn to the stars, and the game
+  says good night. The third: what one wants, needs, cannot and must, in sentences to build and in a talk that turns
+  down a game with thanks and a reason. The grown-ups' screen gives the words from Spanish that many homes say for some
+  of these (`care`).
 - **For a child who does not read yet** every line of a talk in the speaking game has its picture, their own above it
   and Mborevi'i's in his speech bubble (`pic` on the line, in `project/tp-grades.js`); the first time in a game that it
   is their turn he says so («Ndeháma!», as the microphone bounces); and a tap on a big picture says its word, line or

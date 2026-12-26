@@ -3895,10 +3895,11 @@ const copiesOf = (p) => p.evaluate(async () => {
       await line.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at.map(({ x, y }, id) => ({ x, y, id })) });
       await line.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     };
-    /* the question on screen, how many were right at the first try, and where the right card and a wrong one are */
+    /* the question on screen, how many were right at the first try, and where the right card (of a word's pictures, or of
+       a letter's keys) and a wrong one are */
     const look = () => p.evaluate(`(() => { const b = ${BOARD('questions')}; if (!b) return null;
       const v = b.renderVals(), q = (b.qList || [])[b.state.r], c = [...document.querySelectorAll('#frame button[aria-disabled]')];
-      const at = q ? v.options.findIndex((o) => o.key === q.picKey) : -1, mid = (e) => { const r = e && e.getBoundingClientRect(); return e ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
+      const at = q ? v.options.findIndex((o) => (q.kind === 'letter' ? o.text === q.letter.right : o.key === q.picKey)) : -1, mid = (e) => { const r = e && e.getBoundingClientRect(); return e ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
       return { r: b.state.r, first: b.state.first, over: !!v.finished, wrong: (b.state.wrong || []).length, right: mid(c[at]), other: mid(c[at ? 0 : 1]) }; })()`);
     const play = async (how) => {
       const drum = how === 'drum';

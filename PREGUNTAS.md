@@ -81,9 +81,26 @@ tenga una.
 29. La maestra pide poner el libro sobre la silla. Para contestar «Ya está, maestra»: ¿**«Oĩma, mbo'ehára.»** o
     *«Amoĩma»* («Ya lo puse»)?
 
+## Las letras y el día, en 3.º grado
+
+30. Las letras que se escriben con dos signos, mb, nd, ng, nt y rr, son **«Pundiekõi»**. ¿Se llaman así en la escuela, o
+    se dice *«digramas»* o *«pundie itaipukõiva»*?
+31. La rr de **«karréta»** y **«arro»**: ¿se dice fuerte, como en castellano, o suave, *«karéta»* y *«aro»*?
+32. La luciérnaga es **«muã»**. ¿Las niñas y los niños dicen así, o *«muãmuã»* o *«ysoindy»*? Y un baúl,
+    **«karameg̃ua»**: ¿conocen la palabra, o dicen *«baúl»*?
+33. Lo que se hace todos los días: **«Pyhareve arambosa.»**, **«Ka'aru añembosarái.»**, **«Pyhare ake.»** ¿Está bien
+    así, o es *«pyharevekue»*, *«ka'arukue»* y *«pyharekue»*?
+34. «Ceno» es **«Akaru pyhare»**. ¿Se entiende que es la cena, o hay que decir *«asena»*?
+35. «Ayudo a mi mamá» es **«Aipytyvõ che sýpe»**. ¿Hay una manera natural de decir «ayudo en casa», para quien vive con
+    su abuela o con su papá?
+36. «Quiero comer chipa y tomar leche»: ¿**«Ha'use chipa ha kamby.»** está bien, o la leche va con *«hay'use»*, como el
+    agua?
+37. Para decirle que no a un amigo que te invita a jugar: **«Aguyje! Ndaikatúi.»** («¡Gracias! No puedo.»), y después
+    **«Ajapova'erã che rembiaporã.»** («Tengo que hacer mi tarea.»). ¿Suena natural?
+
 ## Lo que no preguntamos
 
-30. ¿Hay algo más en la aplicación que no se diga así, esté mal escrito o tenga doble sentido? Alcanza con copiar la
+38. ¿Hay algo más en la aplicación que no se diga así, esté mal escrito o tenga doble sentido? Alcanza con copiar la
     frase, o con una foto de la pantalla.
 
 ## La voz

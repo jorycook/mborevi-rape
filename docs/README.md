@@ -13,7 +13,8 @@ The records say how each unit was settled. 2.º grado's unit 6, its three games'
 string (`docs/g2-unit6-check.json`). 3.º grado's unit 1, its four games' names among it, had one draft and one reading
 of every string (`docs/g3-unit1-check.json`): fewer than 2.º grado's units had. Its unit 2, the names of its three games
 among it, had two drafts, a merge, three readings of every string, one more of the whole once it was settled, and
-another once it was built (`docs/g3-unit2-check.json`).
+another once it was built (`docs/g3-unit2-check.json`); so had units 3 and 4 with their new games, but for the last
+reading (`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`).
 
 ```
 project/          the app as published on the canvas
@@ -64,6 +65,8 @@ docs/
                     how each of its voice clips was made («voice») and the word still held («havõ»)
   g3-unit2-check.json  the same for 3.º grado, unit 2 («Mombe'u»: tales), its two tales page by page and everything the
                     child's own story can say among it
+  g3-unit3-check.json  the same for 3.º grado, unit 3 («Pundiekõi ha g̃»: the double letters and the g̃)
+  g3-unit4-check.json  the same for 3.º grado, unit 4 («Ára ha ára»: a child's day, wishes and needs)
   greetings-check.json  the same for the greetings and partings, the names of the grades and a few lines of the app's
                     own, with the sentences each rests on
   held-voice-check.json  the held clips round of 2026-12-13: how each of the 33 keys the listening page held back was

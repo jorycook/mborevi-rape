@@ -1,20 +1,22 @@
-// The clip keys a unit needs (its words, its rhyme bank's words, its say phrases, the lines of its texts, the pages of
-// its story from the sky, what its tales say and the story a child makes), with their text and Spanish gloss: what
-// inventory.js lists for a grade, for one unit of it (test_make_sound.py holds the one to the other). A night's text
-// (night.text: a poem, a tongue twister or a song) gives each of its lines (kind 'line'); a poem's line also gives
-// its last word (end), which the line's clip must end with, said whole (make_sound.py's check: the rhyme is heard).
-// The rhyme game's words, the text's rhymes (night.text.rhymes, the night's own words) and its bank's
-// (night.rhymeBank: pairs met before, maybe in another grade), are words with themselves as their end. The questions
-// the big star asks about a text (night.text.asks) are phrases, and so are the tasks of a thing with a use (without
-// it and whole) and what the big star asks about them, or about a recipe's steps (tpCourse.asksOf). A story's page,
-// and a tale's (tpCourse.taleOf), has a key of its own, 's:' + the story + ':' + the page; a tale also gives its
-// guess with its choices, and its questions with their whole answers; the story a child makes (tpCourse.makeOf) its
-// questions, every choice and every line. The alternate lines of a text (night.text.alt: a tongue twister approved in
-// case a line's clip is held) go to a list of their own, OUT-alt.json, and the questions that go with them
-// (night.text.altAsks, which take the place of the asks once the alternate is swapped in) after them, as phrases, so
-// that a swap has every clip it needs: made with make_sound.py into a folder of their own, they reach the app only
-// once the lessons swap them in (then merge_clips.py from that folder). A key the main list has already (a question
-// the alternate shares) stays there only. Without alternates, no such list is left beside OUT.json.
+// The clip keys a unit needs (its words, the other words and the sentences its games deal, its rhyme bank's words, its
+// say phrases, the lines of its texts, the pages of its story from the sky, what its tales say and the story a child
+// makes), with their text and Spanish gloss: what inventory.js lists for a grade, for one unit of it
+// (test_make_sound.py holds the one to the other). A night's text (night.text: a poem, a tongue twister or a song)
+// gives each of its lines (kind 'line'); a poem's line also gives its last word (end), which the line's clip must end
+// with, said whole (make_sound.py's check: the rhyme is heard). The rhyme game's words, the text's rhymes
+// (night.text.rhymes, the night's own words) and its bank's (night.rhymeBank: pairs met before, maybe in another
+// grade), are words with themselves as their end. The questions the big star asks about a text (night.text.asks) are
+// phrases, and so are the tasks of a thing with a use (without it and whole) and what the big star asks about them, or
+// about a recipe's steps (tpCourse.asksOf). A story's page, and a tale's (tpCourse.taleOf), has a key of its own, 's:'
+// + the story + ':' + the page; a tale also gives its guess with its choices, and its questions with their whole
+// answers; the story a child makes (tpCourse.makeOf) its questions, every choice and every line; and a night whose game
+// says something as its last scene ends gives that line (tpCourse.GAME_END). The alternate lines of a text
+// (night.text.alt: a tongue twister approved in case a line's clip is held) go to a list of their own, OUT-alt.json,
+// and the questions that go with them (night.text.altAsks, which take the place of the asks once the alternate is
+// swapped in) after them, as phrases, so that a swap has every clip it needs: made with make_sound.py into a folder of
+// their own, they reach the app only once the lessons swap them in (then merge_clips.py from that folder). A key the
+// main list has already (a question the alternate shares) stays there only. Without alternates, no such list is left
+// beside OUT.json.
 // Usage: node unit_keys.js PROJECT_DIR grade unitN OUT.json
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 const fs = require('fs');
@@ -38,6 +40,9 @@ const add = (list, t, es, kind, more, own) => {
   seen.set(key, item);
   list.push(item);
 };
+/* what a night's games deal and say that is no card of it: other words with the letters asked (night.more, and
+   night.jars.more in the fireflies' jars), the sentences of the day (night.day) and those to build (night.sentences) */
+const others = (n) => [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || []);
 const line = (list, text, l) => {
   const gn = typeof l === 'string' ? l : l.gn;
   add(list, gn, typeof l === 'string' ? '' : l.es || '', 'line', text.kind === 'poem' ? { end: lastWord(gn) } : {});
@@ -45,6 +50,7 @@ const line = (list, text, l) => {
 u.nights.forEach((n) => {
   const text = n.text || {};
   (n.words || []).forEach((w) => add(items, w.gn, w.es, 'word'));
+  others(n).forEach((w) => add(items, w.gn, w.es, /\s/.test(w.gn) ? 'phrase' : 'word'));
   /* the rhyme words, each its own end: the bank's, then the text's rhymes (tonight's words, listed above) */
   (n.rhymeBank || []).forEach((p) => (p || []).forEach((w) => { if (w && w.gn) add(items, w.gn, w.es, 'word', { end: lastWord(w.gn) }); }));
   (text.rhymes || []).forEach((p) => (p || []).forEach((gn) => {
@@ -76,6 +82,12 @@ u.nights.forEach((n) => {
     Object.keys(make.go).forEach((k) => say(make.go[k]));
     [make.end, make.fin, make.tell].forEach((x) => say(x));
   }
+  /* what a game says as its last scene ends, on a night that plays it on some track */
+  const s = C.sessions(g).find((x) => x.data === n);
+  Object.keys(C.GAME_END || {}).forEach((k) => {
+    const end = C.GAME_END[k];
+    if (['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf(k) >= 0)) add(items, end.gn, end.es, 'phrase');
+  });
 });
 /* the alternate lines, then their questions (a question with no Guarani yet has nothing to voice, as above) */
 u.nights.forEach((n) => {

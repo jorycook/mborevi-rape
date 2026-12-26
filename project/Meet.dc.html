@@ -82,7 +82,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ card.pic.ink }}" fill="#2A1B3D"/>
 <path d="{{ card.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ card.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ card.size }}; line-height: 1.1; text-align: center">{{ card.gn }}</div>
+<div lang="gn" style="position: relative; z-index: 0; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ card.size }}; line-height: 1.1; text-align: center"><sc-if value="{{ card.cut }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; color: transparent">{{ card.a }}<span style="position: relative; z-index: -1; border-radius: 8px; background: {{ card.tint }}; box-shadow: 0 0 0 2px {{ card.tint }}; clip-path: inset(.2em -2px .1em round 8px)">{{ card.b }}</span>{{ card.c }}</div></sc-if>{{ card.gn }}</div>
 <div style="font-size: 17px; font-weight: 800; color: #5C4E86; text-align: center">{{ card.es }}</div>
 <sc-if value="{{ card.hasSyl }}" hint-placeholder-val="{{ true }}">
 <div role="img" aria-label="{{ card.sylAria }}" style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center">
@@ -200,6 +200,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    (3.º grado's instructions: C.usesOf) says the word and then its whole task, which a row under «Ehendu» shows, the
    thing in its place with the ending that joins it to the task marked (jetapa, «Eikytĩ kuatia jetapápe»); the row says
    it again.
+   On a night of 3.º grado's letters of two (the jars' and the missing letter's: C.jarOf) the word's own, mb, nd…, lies
+   on the colour of its jar in the fireflies' game (a ground behind the word, which stays whole for a screen reader).
    On a night with a text (a poem, a tongue twister, a song: C.textOf) one more card follows the words, as the
    planning guide presents a text on its lámina before the child says it: the whole text, a row for each line (its
    speaker, the line, its meaning with the gesture; the poem's rhyming syllables on its couplet's colour, the tongue
@@ -456,6 +458,9 @@ es: l.es
 });
 const all = (ui.the.indexOf('la ') === 0 ? 'toda ' : 'todo ') + ui.the;
 const textEnd = lines.length ? ' y ' + ui.the : '';
+/* the word's letter of two, where the night puts it in a jar */
+const two = (s && s.data && ((s.data.jars && s.data.jars.keys) || (s.data.letters === 'double' && s.data.keys))) || null;
+const cut = C.jarOf && two ? C.jarOf(w, two) : null;
 /* what the end card counts: a recipe's cards are its steps */
 const phrases = words.filter((x) => /\s/.test(x.gn)).length;
 const known = C.stepsOf && C.stepsOf(s).length ? 'los ' + n + ' pasos' : 'las ' + n + (phrases === n ? ' frases' : phrases ? ' tarjetas' : ' palabras');
@@ -478,6 +483,7 @@ picAria: w.es,
 /* as large as the card has room for: less in a window that makes the drawing shorter, less still over a thing's task */
 side: use ? 'clamp(180px, calc(var(--list-h, 844px) - 566px), 260px)' : 'clamp(230px, calc(var(--list-h, 844px) - 480px), 260px)',
 gn: w.gn, es: w.es,
+cut: !!cut, a: cut ? cut.a : '', b: cut ? cut.b : '', c: cut ? cut.c : '', tint: cut ? C.JARS[cut.jar % C.JARS.length] : 'transparent',
 size: len > 16 ? '28px' : len > 10 ? '34px' : '42px',
 hasSyl: readers && w.syl && w.syl.length > 1,
 syl: (w.syl || []).map((t) => ({ t })),

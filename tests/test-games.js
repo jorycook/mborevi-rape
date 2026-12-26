@@ -125,7 +125,27 @@ const PLAYERS = {
       wrong(v) { const r = this.right(v)[0]; const o = [].concat(...v.rooms.map((x) => [x.lamp, x.tv])).filter((x) => x.pick !== r); return o[(this.i = (this.i || 0) + 1) % o.length].pick; },
       rings: (v) => [].concat(...v.rooms.map((r) => [!!r.lamp.hint, !!r.tv.hint])), at: (v, f) => [].concat(...v.rooms.map((r) => [r.lamp.pick, r.tv.pick])).indexOf(f), good: (v) => v.say.gn === GOOD
     };
-  }
+  },
+  /* the jar whose letters the word heard has (or, where it is read, the word of this picture) */
+  jars: (s) => ({
+    right(v) {
+      const said = lastWord(), all = C.jarsPlan(s, '').asks, a = all.find((x) => (said ? same(x.word.gn, said) : v.word.on && x.a === v.word.a && x.c === v.word.c));
+      const list = a ? v.jars.filter((o) => o.t === lower(a.b)) : [];
+      return list.length === 1 ? [list[0].pick] : [];
+    },
+    wrong(v) { const r = this.right(v)[0]; const o = v.jars.find((x) => x.pick !== r); return o && o.pick; },
+    rings: (v) => v.jars.map((o) => !!o.hint), at: (v, f) => v.jars.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
+  }),
+  /* the part of the day the sentence heard, or written, tells of */
+  day: (s) => ({
+    right(v) {
+      const said = lastWord(), a = s.data.day.find((x) => same(x.gn, said || v.order.a + v.order.b + v.order.c));
+      const list = a ? v.times.filter((o) => o.gn === a.when) : [];
+      return list.length === 1 ? [list[0].pick] : [];
+    },
+    wrong(v) { const r = this.right(v)[0]; const o = v.times.find((x) => x.pick !== r); return o && o.pick; },
+    rings: (v) => v.times.map((o) => !!o.hint), at: (v, f) => v.times.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
+  })
 };
 /* the word's syllables (or the sentence's words), one after another: the lessons say them in order */
 function builder(sentence) {
@@ -175,7 +195,7 @@ const answer = (b, P, v) => {
 };
 const NOSTAR = { recall: true };
 /* the games whose end card counts the answers right at the first try */
-const COUNTED = { pick: 1, read: 1, place: 1, use: 1, rhyme: 1, recall: 1, letters: 1, yesno: 1, catch: 1, house: 1 };
+const COUNTED = { pick: 1, read: 1, place: 1, use: 1, rhyme: 1, recall: 1, letters: 1, yesno: 1, catch: 1, house: 1, jars: 1, day: 1 };
 for (const [s, t, game] of list) {
   const where = game + ' at ' + s.id + ' ' + t, salt = 'g' + s.id + t;
   const line = (v) => v.scoreLine || v.doneLine || '';
@@ -598,7 +618,7 @@ check('questions on a letter were asked in the big stars', letters >= 40, letter
   };
   /* what lies under the finger at a place, as the screen is now (the places are the cards', in their order) */
   const under = (v, at) => {
-    const l = v.rooms ? [].concat(...v.rooms.map((r) => [r.lamp, r.tv])) : v.options || v.stars || v.answers || v.keys;
+    const l = v.rooms ? [].concat(...v.rooms.map((r) => [r.lamp, r.tv])) : v.options || v.stars || v.answers || v.jars || v.times || v.keys;
     const o = (l || [])[at];
     return o && (o.pick || o.tap);
   };
@@ -648,7 +668,7 @@ check('questions on a letter were asked in the big stars', letters >= 40, letter
       b.close();
     });
   });
-  check('fingers that go on tapping were tried on every game that asks one thing after another', ['pick', 'read', 'recall', 'place', 'use', 'rhyme', 'catch', 'yesno', 'letters', 'house', 'wh', 'make', 'check'].every((g) => count[g] > 20), count);
+  check('fingers that go on tapping were tried on every game that asks one thing after another', ['pick', 'read', 'recall', 'place', 'use', 'rhyme', 'catch', 'yesno', 'letters', 'house', 'jars', 'day', 'wh', 'make', 'check'].every((g) => count[g] > 20), count);
 
   /* …and on what is put together: the finger on the last piece of the word, the sentence, the story or the recipe puts
      none in the next one, right or wrong */

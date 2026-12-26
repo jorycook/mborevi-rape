@@ -108,9 +108,9 @@ in play. `sw.js`, a service worker, does it:
 - The family is told, where the browser can do all this. The first screen says «La primera vez baja 1 o 2 megas. Después
   anda sin internet; cada grado pide internet una vez, para su voz.» (in Safari on an iPhone, the steps to the home
   screen are there instead), and so does the grown-ups' screen. The figure is measured: a first visit in one grade, its
-  voice in it, downloads 0.9 to 1.4 MB, compressed as the site sends it, no file twice (3.º grado the most, since its
-  unit 2 brought 84 clips), and a new unit's clips add up to 0.6 MB to its grade's. Part 72 of `site-checks.js` fails
-  once they take one past 2.5 MB: both sentences change then.
+  voice in it, downloads 1 to 1.9 MB, compressed as the site sends it, no file twice (3.º grado the most: its four units
+  have 201 clips), and a new unit's clips add up to 0.6 MB to its grade's. Part 72 of `site-checks.js` fails once they
+  take one past 2.5 MB: both sentences change then.
 - A file never loaded with a connection (another grade's voice) is not there offline. Once its download has failed
   (`tpSound.lost`; one that is only slow is waited for, however long), every game on that grade is as with the voice
   off, its words written and their speakers crossed out (`tpCourse.lost`), and tonight's card on the path tells the

@@ -1,11 +1,11 @@
 # Adding a unit
 
 The units that are planned and not written are the `soon(…)` lines of `project/tp-grades.js`: a number, a title and its
-Spanish. The app shows them as «Noches en preparación». To write one, here 3.º grado's unit 3:
+Spanish. The app shows them as «Noches en preparación». To write one, here 3.º grado's unit 5:
 
 1. **Settle its Guarani first,** each string from a source (`tests/test-strings.js` names those in no record), and keep
-   how it was settled in `docs/g3-unit3-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each,
-   what a review changed, and what is left for a teacher (`left`). `docs/g3-unit2-check.json` is the newest to follow.
+   how it was settled in `docs/g3-unit5-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each,
+   what a review changed, and what is left for a teacher (`left`). `docs/g3-unit4-check.json` is the newest to follow.
    The tests of a grade's units read the records of all of them, so a clip that no record tells of fails.
 2. **Write the lessons.** The unit takes the place of its `soon(…)` line: `nights`, each with its title, its Spanish,
    three to six `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
@@ -21,7 +21,7 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
 5. **Give it its voice.** The keys it needs, and those of them that another grade says already:
 
    ```bash
-   node tools/audio/unit_keys.js project g3 3 tools/audio/unit.json
+   node tools/audio/unit_keys.js project g3 5 tools/audio/unit.json
    ```
 
    ```bash
@@ -49,11 +49,35 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
 
 6. **Take the snapshot of its big star,** once its questions have been read: `node tests/test-bigstar.js --write`, which
    says how many attempts are new and which older ones changed (none should).
-7. **Test it.** Every `tests/test-*.js`, with a test of its own after `tests/test-g3-unit2.js`. If the unit has a game
-   that the version before cannot play, or a picture that it lacks, `tests/test-mix.js` has to say so in `MIXES`: that
-   version shows it as being written. Then its screens with `fits.js` and `overflow.js`, and the site with
-   `site-checks.js` ([Previewing locally](preview.md)).
+7. **Test it.** Every `tests/test-*.js`, with a test of its own like `tests/test-g3-unit4.js`, one line that holds it to
+   its record (`tests/settled.js`). If the unit has a game that the version before cannot play, or a picture that it
+   lacks, `tests/test-mix.js` has to say so in `MIXES`: that version shows it as being written. Then its screens with
+   `fits.js` and `overflow.js`, and the site with `site-checks.js` ([Previewing locally](preview.md)).
 8. **Say it:** its section in [MEC.md](../MEC.md), what a teacher should look at first in
    [PREGUNTAS.md](../PREGUNTAS.md), [What is written](../README.md#what-is-written) in README.md, and the share picture,
    which counts the grades (`tools/render/site-images.js`). The screens that say what is written (the grades at the
    start, the sky, «Para grandes») read it from the lessons.
+
+## Adding a game
+
+A game is a board of its own, or a way to play one that is there (`steps` is the order game with a recipe). Here the
+fireflies, `jars`, whose board is `project/Jars.dc.html`:
+
+1. **The engine** (`project/tp-course.js`): its line in `C.GAMES`, with its two titles (settled first, as a unit's words
+   are), its board (`screen`), the ability it trains (`skill`) and its picture (`pic`); what it deals, by a seed
+   (`C.jarsPlan`), so that a test plays the rounds the child gets; in `gamesFor`, what is played in its place where too
+   little can be heard; in `C.sampleOf`, the night its board shows by itself.
+2. **The board.** It listens with `C.listen`, tells a screen reader how it goes with `C.told`, helps with `C.idle`,
+   takes no tap for an answer that was meant for the question before (`C.hasty`), and ends with the star and «Jaha!».
+   Its root says how short it can be drawn (`data-need`), and its animations are those of `tests/keyframes.css`, word
+   for word; a new one goes there and into `App.dc.html` too. What it takes from the engine that an older version lacks,
+   it checks for first.
+3. **Where the app finds it:** `SCREENS` and its `dc-import` in `project/App.dc.html`; `BOARDS`, and `GROUND` (the
+   colour beside the drawing), in `index.html`; its place in `project/canvas.json`.
+4. **Its picture,** `g:jars`, in `tools/art/pics.js` ([Pictures](pictures.md)), and the words it says besides the
+   night's own (`others` in `tools/audio/inventory.js` and in `unit_keys.js`), so that the grade's voice file has them.
+5. **Its tests:** one of its own that plays every deal (`tests/test-jars.js`), and its way to be played in the tests
+   that play every game: `test-games.js` (the taps), `test-help.js` (what bounces), `test-ear.js`, `test-engine.js`,
+   `test-mix.js` (what an older version does without it) and `test-players.js`.
+6. **Its looks:** a pass of its own in `tools/render/overflow.js`, `fits.js` to find its `data-need`, its steps in
+   `parity.js`, and its row in [The games](games.md).

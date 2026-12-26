@@ -1,0 +1,4405 @@
+{
+ "about": "How the Guarani of 3.º grado, unit 4 («Ára ha ára», Cada día: lo que hago y lo que quiero) was written, on 2026-12-26: two drafts made apart from each other («drafts»), put together («merged», 52 strings); three checks of every string by readers who had written none («verdicts»: the form; the text read back with no Spanish beside it; whether it is said so); a settling («changed»); and a fifth reader over the settled whole, the lines the app says around it among it («rechecks»). The evidence is quoted from written texts: joj (Jojajovai), wiki (Vikipetã), cv (Common Voice), tato (Tatoeba), anlp24 (AmericasNLP 2024), smol (SMOL), madlad, opus, hplt, glot, gscr and web (web text), bible (the Bible in Guarani), tw (tweets), pdf; and from dictionaries and the ministry's own documents, named where they are quoted. None of this is a Guarani speaker's approval: what is still open is in «left» and in MEC.md. «final» is the unit as it is in project/tp-grades.js, without its pictures, and the title of its new game with what it says as its last scene ends (tests/test-g3-unit4.js compares them string for string). «voice» says how each of its clips was made (the take of tools/audio/make_sound.py's schedule, or the phrase it is cut from; the same take is the same sound byte for byte only with the same number of threads) and what the recognizer heard in it; «copied», the clips of words an earlier grade teaches, the same audio in this grade's file; «still_held», what has no clip.",
+ "made_by": "Every draft, reading, check and verdict told of here was made by artificial intelligence programs working from written sources, not by people (a «listener» is a person). No Guarani speaker has approved it.",
+ "mec": [
+  {
+   "page": "Priorización curricular 2021, Guarani, 3.º grado, item 14 (p. 27)",
+   "says": "Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche.",
+   "here": "nights 1 and 2: the steps of a morning, and the day's game"
+  },
+  {
+   "page": "planning guide, 3.º grado, week 14 (p. 68)",
+   "says": "Horarios del día. · Presentación de láminas con actividades realizadas durante el día. · Clasificación de las actividades realizadas según el horario. · Representación gráfica de actividades realizadas durante el día y la noche.",
+   "here": "the day's game: a sentence, and the part of the day it is of"
+  },
+  {
+   "page": "planning guide, 2.º ciclo, 4.º grado, week 14 (p. 62)",
+   "says": "He'i mba'épa ojapo hógape pyhareve, ka'aru ha pyharekue. · Tembiapo pyhareve. · Tembiapo ka'aru. · Tembiapo pyhare.",
+   "here": "the ministry's own Guarani for the three parts of the day"
+  },
+  {
+   "page": "planning guide, 3.º grado, week 4 (p. 65)",
+   "says": "El saludo en diferentes tiempos del día.",
+   "here": "the talk of night 1, which greets the morning"
+  },
+  {
+   "page": "Priorización curricular 2021, Guarani, 3.º grado, item 13 (p. 27); planning guide, week 13 (p. 68)",
+   "says": "Sostiene diálogos breves sobre temas cotidianos.",
+   "here": "the talks of nights 1 and 3"
+  },
+  {
+   "page": "Priorización curricular 2021, Guarani, 3.º grado, item 15 (p. 27); planning guide, week 15 (p. 68)",
+   "says": "Expresa sus ideas, acuerdos/desacuerdos, gustos/disgustos sobre situaciones habituales.",
+   "here": "night 3: saying no politely, with the reason"
+  },
+  {
+   "page": "Priorización curricular 2021, Guarani, 3.º grado, item 16 (p. 28); planning guide, week 16 (p. 68)",
+   "says": "Comunica sus deseos y necesidades en situaciones sociales cotidianas. · Expresión de necesidades.",
+   "here": "night 3: I want, I need, I do not want, I cannot, I have to"
+  }
+ ],
+ "drafts": [
+  {
+   "by": "a first draft",
+   "strings": [
+    {
+     "id": "u4.title",
+     "gn": "Che ára",
+     "es": "Mi día"
+    },
+    {
+     "id": "u4.n1.title",
+     "gn": "Pyhareve",
+     "es": "La mañana"
+    },
+    {
+     "id": "u4.n1.w.apay",
+     "gn": "Apáy",
+     "es": "Me despierto"
+    },
+    {
+     "id": "u4.n1.w.apua",
+     "gn": "Apu'ã",
+     "es": "Me levanto"
+    },
+    {
+     "id": "u4.n1.w.ajovahei",
+     "gn": "Ajovahéi",
+     "es": "Me lavo la cara"
+    },
+    {
+     "id": "u4.n1.w.arambosa",
+     "gn": "Arambosa",
+     "es": "Desayuno"
+    },
+    {
+     "id": "u4.n1.w.aha-mboehaope",
+     "gn": "Aha mbo'ehaópe",
+     "es": "Voy a la escuela"
+    },
+    {
+     "id": "u4.n1.say.1",
+     "gn": "Mba'éichapa neko'ẽ?",
+     "es": "¡Buen día! ¿Cómo amaneciste?"
+    },
+    {
+     "id": "u4.n1.say.2",
+     "gn": "Cheko'ẽ porã, ha nde?",
+     "es": "Amanecí bien, ¿y vos?"
+    },
+    {
+     "id": "u4.n1.say.3",
+     "gn": "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?",
+     "es": "Yo también amanecí bien. ¿Qué hacés a la mañana?"
+    },
+    {
+     "id": "u4.n1.say.4",
+     "gn": "Arambosa ha aha mbo'ehaópe.",
+     "es": "Desayuno y voy a la escuela."
+    },
+    {
+     "id": "u4.n1.say.5",
+     "gn": "Néi, jaha mbo'ehaópe!",
+     "es": "Bueno, ¡vamos a la escuela!"
+    },
+    {
+     "id": "u4.n1.say.6",
+     "gn": "Jaha!",
+     "es": "¡Vamos!"
+    },
+    {
+     "id": "u4.n2.title",
+     "gn": "Ka'aru ha pyhare",
+     "es": "La tarde y la noche"
+    },
+    {
+     "id": "u4.n2.w.anembosarai",
+     "gn": "Añembosarái",
+     "es": "Juego"
+    },
+    {
+     "id": "u4.n2.w.aipytyvo",
+     "gn": "Aipytyvõ che sýpe",
+     "es": "Ayudo a mi mamá"
+    },
+    {
+     "id": "u4.n2.w.ajapo-tembiapora",
+     "gn": "Ajapo che rembiaporã",
+     "es": "Hago mi tarea"
+    },
+    {
+     "id": "u4.n2.w.ajahu",
+     "gn": "Ajahu",
+     "es": "Me baño"
+    },
+    {
+     "id": "u4.n2.w.akaru",
+     "gn": "Akaru",
+     "es": "Como"
+    },
+    {
+     "id": "u4.n2.w.ake",
+     "gn": "Ake",
+     "es": "Duermo"
+    },
+    {
+     "id": "u4.n2.s.1",
+     "gn": "Añembosarái che irũ ndive.",
+     "es": "Juego con mi amiga."
+    },
+    {
+     "id": "u4.n2.s.2",
+     "gn": "Pyhare ajahu ha ake.",
+     "es": "A la noche me baño y duermo."
+    },
+    {
+     "id": "u4.n3.title",
+     "gn": "Aipota, aikotevẽ",
+     "es": "Quiero y necesito"
+    },
+    {
+     "id": "u4.n3.w.mbaepa-reipota",
+     "gn": "Mba'épa reipota?",
+     "es": "¿Qué querés?"
+    },
+    {
+     "id": "u4.n3.w.aipota-nara",
+     "gn": "Aipota peteĩ narã",
+     "es": "Quiero una naranja"
+    },
+    {
+     "id": "u4.n3.w.ndaipotai",
+     "gn": "Ndaipotái",
+     "es": "No quiero"
+    },
+    {
+     "id": "u4.n3.w.aikoteve",
+     "gn": "Aikotevẽ haiha ha kuatia",
+     "es": "Necesito un lápiz y una hoja"
+    },
+    {
+     "id": "u4.n3.w.ndaikatui",
+     "gn": "Ndaikatúi",
+     "es": "No puedo"
+    },
+    {
+     "id": "u4.n3.w.ajapovaera",
+     "gn": "Ajapova'erã che rembiaporã",
+     "es": "Tengo que hacer mi tarea"
+    },
+    {
+     "id": "u4.n3.s.1",
+     "gn": "Ndaipotái kamby, aipota y.",
+     "es": "No quiero leche, quiero agua."
+    },
+    {
+     "id": "u4.n3.say.1",
+     "gn": "Reñembosaraisépa chendive?",
+     "es": "¿Querés jugar conmigo?"
+    },
+    {
+     "id": "u4.n3.say.2",
+     "gn": "Ndaikatúi, che irũ. Ajapova'erã che rembiaporã.",
+     "es": "No puedo, amigo. Tengo que hacer mi tarea."
+    },
+    {
+     "id": "u4.n3.say.3",
+     "gn": "Oĩ porã. Roipytyvõta.",
+     "es": "Está bien. Te ayudo."
+    },
+    {
+     "id": "u4.n3.say.4",
+     "gn": "Néi, aguyje!",
+     "es": "Bueno, ¡gracias!"
+    },
+    {
+     "id": "u4.n3.say.5",
+     "gn": "Ha upéi ñañembosarái!",
+     "es": "¡Y después jugamos!"
+    },
+    {
+     "id": "u4.game.title",
+     "gn": "Ko'ẽ guive pyhare peve",
+     "es": "De la mañana a la noche"
+    },
+    {
+     "id": "u4.game.open",
+     "gn": "Ko'ẽma!",
+     "es": "¡Ya amanece!"
+    },
+    {
+     "id": "u4.game.ask",
+     "gn": "Mba'épa ajapo pyhareve, ka'aru ha pyhare?",
+     "es": "¿Qué hago a la mañana, a la tarde y a la noche?"
+    },
+    {
+     "id": "u4.game.how",
+     "gn": "Ehendu ha eiporavo",
+     "es": "Escuchá: ¿a la mañana, a la tarde o a la noche?"
+    },
+    {
+     "id": "u4.game.place.pyhareve",
+     "gn": "Pyhareve",
+     "es": "a la mañana"
+    },
+    {
+     "id": "u4.game.place.kaaru",
+     "gn": "Ka'aru",
+     "es": "a la tarde"
+    },
+    {
+     "id": "u4.game.place.pyhare",
+     "gn": "Pyhare",
+     "es": "a la noche"
+    },
+    {
+     "id": "u4.game.act.mboehao",
+     "gn": "Pyhareve aha mbo'ehaópe.",
+     "es": "A la mañana voy a la escuela."
+    },
+    {
+     "id": "u4.game.act.anembosarai",
+     "gn": "Ka'aru añembosarái.",
+     "es": "A la tarde juego."
+    },
+    {
+     "id": "u4.game.act.aipytyvo",
+     "gn": "Ka'aru aipytyvõ che sýpe.",
+     "es": "A la tarde ayudo a mi mamá."
+    },
+    {
+     "id": "u4.game.act.tembiapora",
+     "gn": "Ka'aru ajapo che rembiaporã.",
+     "es": "A la tarde hago mi tarea."
+    },
+    {
+     "id": "u4.game.act.ajahu",
+     "gn": "Pyhare ajahu.",
+     "es": "A la noche me baño."
+    },
+    {
+     "id": "u4.game.act.akaru",
+     "gn": "Pyhare akaru.",
+     "es": "A la noche ceno."
+    },
+    {
+     "id": "u4.game.act.ake",
+     "gn": "Pyhare ake.",
+     "es": "A la noche duermo."
+    },
+    {
+     "id": "u4.game.greet.kaaru",
+     "gn": "Mba'éichapa ndeka'aru?",
+     "es": "¡Buenas tardes! ¿Cómo estás?"
+    },
+    {
+     "id": "u4.game.done",
+     "gn": "Pytũma! Tandepyhare porãite!",
+     "es": "¡Ya está oscuro! ¡Que tengas buenas noches!"
+    },
+    {
+     "id": "u4.care.ask",
+     "gn": "Mba'épa rejapo ka'aru?",
+     "es": "¿Qué hacés a la tarde?"
+    }
+   ]
+  },
+  {
+   "by": "a second one, made apart",
+   "strings": [
+    {
+     "id": "u4.title",
+     "gn": "Che ára",
+     "es": "Mi día"
+    },
+    {
+     "id": "u4.n1.title",
+     "gn": "Pyhareve",
+     "es": "Lo que hago a la mañana"
+    },
+    {
+     "id": "u4.n2.title",
+     "gn": "Ka'aru ha pyhare",
+     "es": "Lo que hago a la tarde y a la noche"
+    },
+    {
+     "id": "u4.n3.title",
+     "gn": "Mba'épa reipota?",
+     "es": "Lo que quiero y lo que necesito"
+    },
+    {
+     "id": "u4.n1.w.apua",
+     "gn": "Apu'ã",
+     "es": "Me levanto"
+    },
+    {
+     "id": "u4.n1.w.ajovahei",
+     "gn": "Ajovahéi",
+     "es": "Me lavo la cara"
+    },
+    {
+     "id": "u4.n1.w.arambosa",
+     "gn": "Arambosa",
+     "es": "Desayuno"
+    },
+    {
+     "id": "u4.n1.w.aha_mboehaope",
+     "gn": "Aha mbo'ehaópe",
+     "es": "Voy a la escuela"
+    },
+    {
+     "id": "u4.n1.say.1",
+     "gn": "Mba'éichapa neko'ẽ?",
+     "es": "¡Buen día! ¿Cómo amaneciste?"
+    },
+    {
+     "id": "u4.n1.say.2",
+     "gn": "Cheko'ẽ porã, ha nde?",
+     "es": "Amanecí bien, ¿y vos?"
+    },
+    {
+     "id": "u4.n1.say.3",
+     "gn": "Cheko'ẽ porã avei. Eju, ñarambosátama.",
+     "es": "Yo también amanecí bien. Vení, ya vamos a desayunar."
+    },
+    {
+     "id": "u4.n1.say.4",
+     "gn": "Néi. Aháta ajovahéi.",
+     "es": "Bueno. Voy a lavarme la cara."
+    },
+    {
+     "id": "u4.n1.say.5",
+     "gn": "Jaha mbo'ehaópe!",
+     "es": "¡Vamos a la escuela!"
+    },
+    {
+     "id": "u4.n1.say.6",
+     "gn": "Néi, jaha!",
+     "es": "¡Bueno, vamos!"
+    },
+    {
+     "id": "u4.n2.w.anembosarai",
+     "gn": "Añembosarái",
+     "es": "Juego"
+    },
+    {
+     "id": "u4.n2.w.ajapo_rembiapora",
+     "gn": "Ajapo che rembiaporã",
+     "es": "Hago mi tarea"
+    },
+    {
+     "id": "u4.n2.w.aipytyvo_che_sype",
+     "gn": "Aipytyvõ che sýpe",
+     "es": "Ayudo a mi mamá"
+    },
+    {
+     "id": "u4.n2.w.ajahu",
+     "gn": "Ajahu",
+     "es": "Me baño"
+    },
+    {
+     "id": "u4.n2.w.akaru_pyhare",
+     "gn": "Akaru pyhare",
+     "es": "Ceno"
+    },
+    {
+     "id": "u4.n2.w.ake",
+     "gn": "Ake",
+     "es": "Duermo"
+    },
+    {
+     "id": "u4.n2.sent.1",
+     "gn": "Ka'aru añembosarái che irũ ndive.",
+     "es": "A la tarde juego con mi amiga."
+    },
+    {
+     "id": "u4.n2.sent.2",
+     "gn": "Pyhare ake che rupápe.",
+     "es": "A la noche duermo en mi cama."
+    },
+    {
+     "id": "u4.n3.w.reipota",
+     "gn": "Mba'épa reipota?",
+     "es": "¿Qué querés?"
+    },
+    {
+     "id": "u4.n3.w.chevarea",
+     "gn": "Chevare'a",
+     "es": "Tengo hambre"
+    },
+    {
+     "id": "u4.n3.w.aipota",
+     "gn": "Aipota pe vakapipopo",
+     "es": "Quiero esa pelota"
+    },
+    {
+     "id": "u4.n3.w.ndaipotai",
+     "gn": "Ndaipotái",
+     "es": "No quiero"
+    },
+    {
+     "id": "u4.n3.w.ndaikatui_aha",
+     "gn": "Ndaikatúi aha",
+     "es": "No puedo ir"
+    },
+    {
+     "id": "u4.n3.w.ajapovaera",
+     "gn": "Ajapova'erã che rembiaporã",
+     "es": "Tengo que hacer mi tarea"
+    },
+    {
+     "id": "u4.n3.sent.1",
+     "gn": "Ha'use chipa ha kojói.",
+     "es": "Quiero chipa y cocido."
+    },
+    {
+     "id": "u4.n3.sent.2",
+     "gn": "Aikotevẽ kuatia ha haiha.",
+     "es": "Necesito una hoja y un lápiz."
+    },
+    {
+     "id": "u4.n3.sent.3",
+     "gn": "Ndaikatúi aha mbo'ehaópe.",
+     "es": "No puedo ir a la escuela."
+    },
+    {
+     "id": "u4.n3.say.1",
+     "gn": "Mba'épa reipota?",
+     "es": "¿Qué querés?"
+    },
+    {
+     "id": "u4.n3.say.2",
+     "gn": "Chevare'a. Ha'use chipa.",
+     "es": "Tengo hambre. Quiero comer chipa."
+    },
+    {
+     "id": "u4.n3.say.3",
+     "gn": "Ejapyhy. Ñañembosarái!",
+     "es": "Tomá. ¡Juguemos!"
+    },
+    {
+     "id": "u4.n3.say.4",
+     "gn": "Ndaikatúi, Mborevi'i. Ajapova'erã che rembiaporã.",
+     "es": "No puedo, Mborevi'i. Tengo que hacer mi tarea."
+    },
+    {
+     "id": "u4.n3.say.5",
+     "gn": "Roipytyvõta. Ha upéi ñañembosarái!",
+     "es": "Te voy a ayudar. ¡Y después jugamos!"
+    },
+    {
+     "id": "u4.n3.say.6",
+     "gn": "Néi, aguyje!",
+     "es": "¡Bueno, gracias!"
+    },
+    {
+     "id": "u4.n3.alt.3",
+     "gn": "Ejapyhy. Re'usépa kamby?",
+     "es": "Tomá. ¿Querés tomar leche?"
+    },
+    {
+     "id": "u4.n3.alt.4",
+     "gn": "Nahániri, aguyje. Hay'use.",
+     "es": "No, gracias. Quiero tomar agua."
+    },
+    {
+     "id": "u4.day.title",
+     "gn": "Ko'ẽ guive pyhare peve",
+     "es": "Del amanecer a la noche"
+    },
+    {
+     "id": "u4.day.open",
+     "gn": "Mba'épa ajapo pyhareve, ka'aru ha pyhare?",
+     "es": "¿Qué hago a la mañana, a la tarde y a la noche?"
+    },
+    {
+     "id": "u4.day.task",
+     "gn": "Emohenda umi ta'ãnga",
+     "es": "Ordená los dibujos"
+    },
+    {
+     "id": "u4.day.ask",
+     "gn": "Araka'épa?",
+     "es": "¿Cuándo?"
+    },
+    {
+     "id": "u4.day.part.1",
+     "gn": "pyhareve",
+     "es": "la mañana"
+    },
+    {
+     "id": "u4.day.part.2",
+     "gn": "ka'aru",
+     "es": "la tarde"
+    },
+    {
+     "id": "u4.day.part.3",
+     "gn": "pyhare",
+     "es": "la noche"
+    },
+    {
+     "id": "u4.day.s.1",
+     "gn": "Pyhareve apu'ã.",
+     "es": "A la mañana me levanto."
+    },
+    {
+     "id": "u4.day.s.2",
+     "gn": "Pyhareve ajovahéi.",
+     "es": "A la mañana me lavo la cara."
+    },
+    {
+     "id": "u4.day.s.3",
+     "gn": "Pyhareve arambosa.",
+     "es": "A la mañana desayuno."
+    },
+    {
+     "id": "u4.day.s.4",
+     "gn": "Pyhareve aha mbo'ehaópe.",
+     "es": "A la mañana voy a la escuela."
+    },
+    {
+     "id": "u4.day.s.5",
+     "gn": "Ka'aru aha mbo'ehaópe.",
+     "es": "A la tarde voy a la escuela."
+    },
+    {
+     "id": "u4.day.s.6",
+     "gn": "Ka'aru ajapo che rembiaporã.",
+     "es": "A la tarde hago mi tarea."
+    },
+    {
+     "id": "u4.day.s.7",
+     "gn": "Ka'aru añembosarái.",
+     "es": "A la tarde juego."
+    },
+    {
+     "id": "u4.day.s.8",
+     "gn": "Ka'aru aipytyvõ che sýpe.",
+     "es": "A la tarde ayudo a mi mamá."
+    },
+    {
+     "id": "u4.day.s.9",
+     "gn": "Ka'aru ajahu.",
+     "es": "A la tarde me baño."
+    },
+    {
+     "id": "u4.day.s.10",
+     "gn": "Pyhare ajohéi che rãi.",
+     "es": "A la noche me lavo los dientes."
+    },
+    {
+     "id": "u4.day.s.11",
+     "gn": "Pyhare ake.",
+     "es": "A la noche duermo."
+    },
+    {
+     "id": "u4.day.s.12",
+     "gn": "Ake asaje.",
+     "es": "Duermo la siesta."
+    },
+    {
+     "id": "u4.day.done",
+     "gn": "Pytũma. Jaha jake!",
+     "es": "Ya está oscuro. ¡Vamos a dormir!"
+    },
+    {
+     "id": "u4.day.riddle.1",
+     "gn": "Maravichu, maravichu, mba'émotepa?",
+     "es": "Adivina, adivinador: ¿qué será?"
+    },
+    {
+     "id": "u4.day.riddle.2",
+     "gn": "Ko'ẽvo opu'ã ha pyhare oke.",
+     "es": "Al amanecer se levanta y a la noche duerme."
+    },
+    {
+     "id": "u4.day.riddle.3",
+     "gn": "Kuarahy!",
+     "es": "¡El sol!"
+    },
+    {
+     "id": "u4.steps.title",
+     "gn": "Mba'épa jajapo raẽ?",
+     "es": "¿Qué hacemos primero?"
+    },
+    {
+     "id": "u4.steps.next",
+     "gn": "Ha upéi?",
+     "es": "¿Y después?"
+    },
+    {
+     "id": "u4.quiz.1",
+     "gn": "Mba'épa rejapo pyhareve?",
+     "es": "¿Qué hacés a la mañana?"
+    },
+    {
+     "id": "u4.quiz.2",
+     "gn": "Mba'épa rejapo ka'aru?",
+     "es": "¿Qué hacés a la tarde?"
+    },
+    {
+     "id": "u4.quiz.3",
+     "gn": "Mba'épa rejapo pyhare?",
+     "es": "¿Qué hacés a la noche?"
+    }
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "id": "u4.title",
+   "gn": "Che ára",
+   "es": "Mi día"
+  },
+  {
+   "id": "u4.n1.title",
+   "gn": "Pyhareve",
+   "es": "La mañana"
+  },
+  {
+   "id": "u4.n1.w.1",
+   "gn": "Apáy",
+   "es": "Me despierto"
+  },
+  {
+   "id": "u4.n1.w.2",
+   "gn": "Apu'ã",
+   "es": "Me levanto"
+  },
+  {
+   "id": "u4.n1.w.3",
+   "gn": "Ajovahéi",
+   "es": "Me lavo la cara"
+  },
+  {
+   "id": "u4.n1.w.4",
+   "gn": "Arambosa",
+   "es": "Desayuno"
+  },
+  {
+   "id": "u4.n1.w.5",
+   "gn": "Aha mbo'ehaópe",
+   "es": "Voy a la escuela"
+  },
+  {
+   "id": "u4.n1.say.1",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "es": "¡Buen día! ¿Cómo amaneciste?"
+  },
+  {
+   "id": "u4.n1.say.2",
+   "gn": "Cheko'ẽ porã, ha nde?",
+   "es": "Amanecí bien, ¿y vos?"
+  },
+  {
+   "id": "u4.n1.say.3",
+   "gn": "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?",
+   "es": "Yo también amanecí bien. ¿Qué hacés a la mañana?"
+  },
+  {
+   "id": "u4.n1.say.4",
+   "gn": "Arambosa ha aha mbo'ehaópe.",
+   "es": "Desayuno y voy a la escuela."
+  },
+  {
+   "id": "u4.n1.say.5",
+   "gn": "Jaha mbo'ehaópe!",
+   "es": "¡Vamos a la escuela!"
+  },
+  {
+   "id": "u4.n1.say.6",
+   "gn": "Néi, jaha!",
+   "es": "¡Bueno, vamos!"
+  },
+  {
+   "id": "u4.n2.title",
+   "gn": "Ka'aru ha pyhare",
+   "es": "La tarde y la noche"
+  },
+  {
+   "id": "u4.n2.w.1",
+   "gn": "Añembosarái",
+   "es": "Juego"
+  },
+  {
+   "id": "u4.n2.w.2",
+   "gn": "Ajapo che rembiaporã",
+   "es": "Hago mi tarea"
+  },
+  {
+   "id": "u4.n2.w.3",
+   "gn": "Aipytyvõ che sýpe",
+   "es": "Ayudo a mi mamá"
+  },
+  {
+   "id": "u4.n2.w.4",
+   "gn": "Ajahu",
+   "es": "Me baño"
+  },
+  {
+   "id": "u4.n2.w.5",
+   "gn": "Akaru pyhare",
+   "es": "Ceno"
+  },
+  {
+   "id": "u4.n2.w.6",
+   "gn": "Ake",
+   "es": "Duermo"
+  },
+  {
+   "id": "u4.n2.s.1",
+   "gn": "Ka'aru añembosarái che irũ ndive.",
+   "es": "A la tarde juego con mi amiga."
+  },
+  {
+   "id": "u4.n2.s.2",
+   "gn": "Pyhare ake che rupápe.",
+   "es": "A la noche duermo en mi cama."
+  },
+  {
+   "id": "u4.n3.title",
+   "gn": "Aipota, aikotevẽ",
+   "es": "Quiero y necesito"
+  },
+  {
+   "id": "u4.n3.w.1",
+   "gn": "Chevare'a",
+   "es": "Tengo hambre"
+  },
+  {
+   "id": "u4.n3.w.2",
+   "gn": "Aipota pe vakapipopo",
+   "es": "Quiero esa pelota"
+  },
+  {
+   "id": "u4.n3.w.3",
+   "gn": "Ndaipotái",
+   "es": "No quiero"
+  },
+  {
+   "id": "u4.n3.w.4",
+   "gn": "Aikotevẽ haiha ha kuatia",
+   "es": "Necesito un lápiz y una hoja"
+  },
+  {
+   "id": "u4.n3.w.5",
+   "gn": "Ndaikatúi aha",
+   "es": "No puedo ir"
+  },
+  {
+   "id": "u4.n3.w.6",
+   "gn": "Ajapova'erã che rembiaporã",
+   "es": "Tengo que hacer mi tarea"
+  },
+  {
+   "id": "u4.n3.s.1",
+   "gn": "Ndaikatúi aha mbo'ehaópe.",
+   "es": "No puedo ir a la escuela."
+  },
+  {
+   "id": "u4.n3.s.2",
+   "gn": "Ha'use chipa ha kamby.",
+   "es": "Quiero chipa y leche."
+  },
+  {
+   "id": "u4.n3.say.1",
+   "gn": "Mba'épa reipota?",
+   "es": "¿Qué querés?"
+  },
+  {
+   "id": "u4.n3.say.2",
+   "gn": "Chevare'a. Ha'use chipa.",
+   "es": "Tengo hambre. Quiero comer chipa."
+  },
+  {
+   "id": "u4.n3.say.3",
+   "gn": "Ejapyhy. Ñañembosarái!",
+   "es": "Tomá. ¡Juguemos!"
+  },
+  {
+   "id": "u4.n3.say.4",
+   "gn": "Ndaikatúi, Mborevi'i. Ajapova'erã che rembiaporã.",
+   "es": "No puedo, Mborevi'i. Tengo que hacer mi tarea."
+  },
+  {
+   "id": "u4.n3.say.5",
+   "gn": "Roipytyvõta. Ha upéi ñañembosarái!",
+   "es": "Te voy a ayudar. ¡Y después jugamos!"
+  },
+  {
+   "id": "u4.n3.say.6",
+   "gn": "Néi, aguyje!",
+   "es": "¡Bueno, gracias!"
+  },
+  {
+   "id": "u4.day.title",
+   "gn": "Ko'ẽ guive pyhare peve",
+   "es": "De la mañana a la noche"
+  },
+  {
+   "id": "u4.day.open",
+   "gn": "Mba'épa ajapo pyhareve, ka'aru ha pyhare?",
+   "es": "¿Qué hago a la mañana, a la tarde y a la noche?"
+  },
+  {
+   "id": "u4.day.ask",
+   "gn": "Araka'épa?",
+   "es": "¿Cuándo?"
+  },
+  {
+   "id": "u4.day.1",
+   "gn": "Pyhareve apu'ã.",
+   "es": "A la mañana me levanto."
+  },
+  {
+   "id": "u4.day.2",
+   "gn": "Pyhareve ajovahéi.",
+   "es": "A la mañana me lavo la cara."
+  },
+  {
+   "id": "u4.day.3",
+   "gn": "Pyhareve arambosa.",
+   "es": "A la mañana desayuno."
+  },
+  {
+   "id": "u4.day.4",
+   "gn": "Pyhareve aha mbo'ehaópe.",
+   "es": "A la mañana voy a la escuela."
+  },
+  {
+   "id": "u4.day.5",
+   "gn": "Ka'aru aha mbo'ehaópe.",
+   "es": "A la tarde voy a la escuela."
+  },
+  {
+   "id": "u4.day.6",
+   "gn": "Ka'aru ajapo che rembiaporã.",
+   "es": "A la tarde hago mi tarea."
+  },
+  {
+   "id": "u4.day.7",
+   "gn": "Ka'aru añembosarái.",
+   "es": "A la tarde juego."
+  },
+  {
+   "id": "u4.day.8",
+   "gn": "Ka'aru aipytyvõ che sýpe.",
+   "es": "A la tarde ayudo a mi mamá."
+  },
+  {
+   "id": "u4.day.9",
+   "gn": "Pyhare ajahu.",
+   "es": "A la noche me baño."
+  },
+  {
+   "id": "u4.day.10",
+   "gn": "Pyhare ajohéi che rãi.",
+   "es": "A la noche me lavo los dientes."
+  },
+  {
+   "id": "u4.day.11",
+   "gn": "Pyhare ake.",
+   "es": "A la noche duermo."
+  },
+  {
+   "id": "u4.day.done",
+   "gn": "Tandepyhare porãite!",
+   "es": "¡Que tengas buenas noches!"
+  }
+ ],
+ "readers": {
+  "form": "form: spelling, joining, endings, syllables",
+  "blind": "blind: read back with no Spanish beside it",
+  "use": "use: is it said so, and does it hold together"
+ },
+ "verdicts": [
+  {
+   "id": "u4.title",
+   "by": "form",
+   "gn": "Che ára",
+   "verdict": "ok",
+   "back": "Mi día",
+   "why": "Grammatical, short, and attested for the day one is living. Other readings exist: in texts born in Guarani a person's «ára» is oftener the feast day (birthday, Mother's Day) or, in the Bible, one's hour; I found it nowhere for the weather. «Mi día» has the first of these in Spanish too, and the picture and the Spanish settle it. Both daily examples are translations from Spanish, so it is worth a question to a native reader; no attested title does the same work better («che ára pukukue»: not found).",
+   "evidence": [
+    "joj:anlp: Mba'etekópa nde ára? ||| ¿Cómo va tu día?",
+    "joj:anlp: Upéva che ára. ||| De todos modos, terminé de llegar a casa a las 6:30 de hoy y ese fue mi día.",
+    "glot: Vy'a pave ko nde ára pe, mbo'ehára David Galeano Olivera."
+   ]
+  },
+  {
+   "id": "u4.n1.title",
+   "by": "form",
+   "gn": "Pyhareve",
+   "verdict": "ok",
+   "back": "La mañana; a la mañana",
+   "why": "Taught already; the noun and the adverb are one word."
+  },
+  {
+   "id": "u4.n1.w.1",
+   "by": "form",
+   "gn": "Apáy",
+   "verdict": "ok",
+   "back": "Me despierto",
+   "why": "páy is to wake up and pu'ã to get up: grammars and writers keep them apart. The accent is right (the stress is on the a of the final diphthong) and so is the cut A·páy.",
+   "evidence": [
+    "madlad: * Páy= Despertar/se * Pu'â = Levantar/se * Jovahéi = Lavar/se la cara",
+    "tato: Mba'e aravópe repáy jepi?",
+    "web: Ange pyhare apáy"
+   ]
+  },
+  {
+   "id": "u4.n1.w.2",
+   "by": "form",
+   "gn": "Apu'ã",
+   "verdict": "ok",
+   "back": "Me levanto",
+   "why": "First person of pu'ã (Epu'ã is taught). The puso opens the last syllable, A·pu·'ã, and no accent is needed.",
+   "evidence": [
+    "cv: apu'ã ajejuruhéi, ajovahéi ha aha kosináme"
+   ]
+  },
+  {
+   "id": "u4.n1.w.3",
+   "by": "form",
+   "gn": "Ajovahéi",
+   "verdict": "ok",
+   "back": "Me lavo la cara",
+   "why": "jovahéi is by itself to wash one's own face, so no object is missing. Accent and syllables right.",
+   "evidence": [
+    "cv: Ajovahéi ha amopotĩ che rãi.",
+    "madlad: * Páy= Despertar/se * Pu'â = Levantar/se * Jovahéi = Lavar/se la cara"
+   ]
+  },
+  {
+   "id": "u4.n1.w.4",
+   "by": "form",
+   "gn": "Arambosa",
+   "verdict": "ok",
+   "back": "Desayuno (verbo)",
+   "why": "rambosa is noun and verb, and as a verb it takes a-, re-, o-, ña- like any other. The rivals fail: «arambohasa» and «ha'u rambosa» are not found at all. mb stays whole in A·ra·mbo·sa.",
+   "evidence": [
+    "madlad: desayunar. intr. Rambosa.",
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei",
+    "cv: Mba'épa oĩ ñarambosa hag̃ua."
+   ]
+  },
+  {
+   "id": "u4.n1.w.5",
+   "by": "form",
+   "gn": "Aha mbo'ehaópe",
+   "verdict": "ok",
+   "back": "Voy a la escuela",
+   "why": "aha is the first person of ho (jaha is taught); mbo'ehao + -pe is joined and takes its accent, as taught.",
+   "evidence": [
+    "joj:hackaton: mitãnguéra oho mbo'ehaópe pyharevekue ||| los niños van a la escuela por la mañana."
+   ]
+  },
+  {
+   "id": "u4.n1.say.1",
+   "by": "form",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "verdict": "ok",
+   "back": "¿Cómo amaneciste?",
+   "why": "Taught, with the same Spanish."
+  },
+  {
+   "id": "u4.n1.say.2",
+   "by": "form",
+   "gn": "Cheko'ẽ porã, ha nde?",
+   "verdict": "ok",
+   "back": "Amanecí bien, ¿y vos?",
+   "why": "The set answer, word for word as grammars and school dialogues give it; the pronoun is joined, as it should be with this verb.",
+   "evidence": [
+    "gscr: Cheko'ẽ porã, ha nde? . Amanecí bien, y tú?",
+    "cv: Cheko'ẽ porã ha nde."
+   ]
+  },
+  {
+   "id": "u4.n1.say.3",
+   "by": "form",
+   "gn": "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?",
+   "verdict": "ok",
+   "back": "Yo también amanecí bien. ¿Qué hacés a la mañana?",
+   "why": "The first sentence is the set reply; the second follows a question found with the afternoon. rejapo agrees.",
+   "evidence": [
+    "gscr: - Cheko'ẽ porã ha nde? - Cheko'ẽ porã avei.",
+    "glot: Mba'epa rejapo ka'aru? Che ka'aru añembosarai vakapipopore."
+   ]
+  },
+  {
+   "id": "u4.n1.say.4",
+   "by": "form",
+   "gn": "Arambosa ha aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "Desayuno y voy a la escuela.",
+   "why": "Two verbs in the first person joined by ha: right.",
+   "evidence": [
+    "glot: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake."
+   ]
+  },
+  {
+   "id": "u4.n1.say.5",
+   "by": "form",
+   "gn": "Jaha mbo'ehaópe!",
+   "verdict": "ok",
+   "back": "¡Vamos a la escuela!",
+   "why": "Taught."
+  },
+  {
+   "id": "u4.n1.say.6",
+   "by": "form",
+   "gn": "Néi, jaha!",
+   "verdict": "ok",
+   "back": "¡Bueno, vamos!",
+   "why": "Both words are taught, and the pair is what people say.",
+   "evidence": [
+    "cv: Néi, jaha lo mitã.",
+    "cv: Néi, jaha upéicharõ."
+   ]
+  },
+  {
+   "id": "u4.n2.title",
+   "by": "form",
+   "gn": "Ka'aru ha pyhare",
+   "verdict": "ok",
+   "back": "La tarde y la noche",
+   "why": "Taught words."
+  },
+  {
+   "id": "u4.n2.w.1",
+   "by": "form",
+   "gn": "Añembosarái",
+   "verdict": "ok",
+   "back": "Juego",
+   "why": "First person of a verb taught in other persons (Ñañembosarái!, Ikatúpa añembosarái?). ñ and mb stay whole; the accent is right."
+  },
+  {
+   "id": "u4.n2.w.2",
+   "by": "form",
+   "gn": "Ajapo che rembiaporã",
+   "verdict": "ok",
+   "back": "Hago mi tarea (lo que tengo que hacer)",
+   "why": "Right: tembiaporã changes to che rembiaporã (hembiaporã, his). It is the word used of what the teacher leaves to do, and a dictionary gives it for tarea; tembiapo is the work or the deed itself, and taréa is the everyday loan that the line for grown-ups names. In official prose tembiaporã is also a plan or a project; here nobody could take it so.",
+   "evidence": [
+    "cv: Che ajapo che rembiaporã.",
+    "wiki: Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára",
+    "madlad: tarea. f. Tembiapo, mba'apo, tembiaporã."
+   ]
+  },
+  {
+   "id": "u4.n2.w.3",
+   "by": "form",
+   "gn": "Aipytyvõ che sýpe",
+   "verdict": "ok",
+   "back": "Ayudo a mi mamá",
+   "why": "pytyvõ takes ai-, rei-, oi-, and the person helped takes -pe: sy + -pe, joined, with its accent.",
+   "evidence": [
+    "opus: Pe mitã hekombo'e porã oipytyvõ che sýpe.",
+    "web: ¿mba'épepa ikatu reipytyvõ nde sýpe?"
+   ]
+  },
+  {
+   "id": "u4.n2.w.4",
+   "by": "form",
+   "gn": "Ajahu",
+   "verdict": "ok",
+   "back": "Me baño",
+   "why": "jahu is by itself to bathe. Form and syllables right.",
+   "evidence": [
+    "tato: Akóinte ajahu aha mboyve che rupápe."
+   ]
+  },
+  {
+   "id": "u4.n2.w.5",
+   "by": "form",
+   "gn": "Akaru pyhare",
+   "verdict": "fix",
+   "back": "Ceno (como a la noche)",
+   "why": "The Guarani is right: karu pyhare is the dictionary's verb for cenar. What is wrong is its list of syllables, left from the older card «Akaru»: A·ka·ru spells only the first word (a check by code finds this in no other string of the unit). The card shows the syllables under the word, and the building game takes its boxes from them (project/Build.dc.html, parts: w.syl), so a child would lay A·ka·ru and hear «Akaru pyhare». The one taught card of two words that has syllables, «ñandu guasu», has all of them: ña·ndu·gua·su. No new voice clip is needed.",
+   "better": "Akaru pyhare, with syl A · ka · ru · py · ha · re (the string itself stays; or no syl at all, like the unit's other cards of several words)",
+   "evidence": [
+    "madlad: cenar. intr. Karu pyhare.",
+    "gscr: Ropyta rokaru pyhare ore departamento-pe ha rohecha película",
+    "wiki: Karu pyhare: pyharekue, oje'u jukyry, mbujape, so'o térã tembi'u kangymi."
+   ]
+  },
+  {
+   "id": "u4.n2.w.6",
+   "by": "form",
+   "gn": "Ake",
+   "verdict": "ok",
+   "back": "Duermo",
+   "why": "Plain areal verb; syllables right.",
+   "evidence": [
+    "web: Pyhare ake che'año tyre' ỹ."
+   ]
+  },
+  {
+   "id": "u4.n2.s.1",
+   "by": "form",
+   "gn": "Ka'aru añembosarái che irũ ndive.",
+   "verdict": "ok",
+   "back": "A la tarde juego con mi amiga (o amigo).",
+   "why": "Right: ndive is written apart, irũ is taught as amiga/amigo, and the bare «ka'aru» before the verb is found in the same sentence type.",
+   "evidence": [
+    "glot: Mba'epa rejapo ka'aru? Che ka'aru añembosarai vakapipopore.",
+    "joj:libro_gn: Che irũ ndive, ojehairãngue Che irũ ndie (con mi compañero)"
+   ]
+  },
+  {
+   "id": "u4.n2.s.2",
+   "by": "form",
+   "gn": "Pyhare ake che rupápe.",
+   "verdict": "ok",
+   "back": "A la noche duermo en mi cama.",
+   "why": "tupa changes to che rupa, and with -pe takes its accent: che rupápe.",
+   "evidence": [
+    "cv: Apytamive che rupápe.",
+    "web: Pyhare ake che'año tyre' ỹ."
+   ]
+  },
+  {
+   "id": "u4.n3.title",
+   "by": "form",
+   "gn": "Aipota, aikotevẽ",
+   "verdict": "ok",
+   "back": "Quiero, necesito",
+   "why": "Two verbs side by side, both in the first person; a comma does well for «y» in a title."
+  },
+  {
+   "id": "u4.n3.w.1",
+   "by": "form",
+   "gn": "Chevare'a",
+   "verdict": "ok",
+   "back": "Tengo hambre",
+   "why": "The pronoun is joined to the verb, as the Academia writes it; the puso opens the last syllable, Che·va·re·'a.",
+   "evidence": [
+    "cv: Chevare'a.",
+    "joj:anlp: Chevare'a ha upéicha rupi aha akaru. ||| Tenía hambre, así que decidí comerme mi almuerzo."
+   ]
+  },
+  {
+   "id": "u4.n3.w.2",
+   "by": "form",
+   "gn": "Aipota pe vakapipopo",
+   "verdict": "ok",
+   "back": "Quiero esa pelota",
+   "why": "aipota takes its object bare, and «pe» is right for a thing pointed at near the other speaker. vakapipopo is the usual Guarani word in writing (some 1,450 hits, many of them football); «manga» and the loan «pelota» are its rivals, and that is already question 22 of PREGUNTAS.md.",
+   "evidence": [
+    "joj:hackaton: mba'éihagua vakapipopo ha'e morotĩva ||| qué pelota es blanca."
+   ]
+  },
+  {
+   "id": "u4.n3.w.3",
+   "by": "form",
+   "gn": "Ndaipotái",
+   "verdict": "ok",
+   "back": "No quiero",
+   "why": "nd(a)-…-i closes round aipota: right, and used of things refused as much as of food. Nd stays whole and the cut after the diphthong is right: Ndai·po·tái.",
+   "evidence": [
+    "joj:hackaton: ndaipotái upéva itujáma ||| no quiero eso está viejo.",
+    "joj:hackaton: ndaipotái mba'eve ||| no quiero nada."
+   ]
+  },
+  {
+   "id": "u4.n3.w.4",
+   "by": "form",
+   "gn": "Aikotevẽ haiha ha kuatia",
+   "verdict": "ok",
+   "back": "Necesito un lápiz y (una hoja de) papel",
+   "why": "aikotevẽ takes its object bare. kuatia is paper, a sheet and also a document; the app has taught it as the sheet («Dame una hoja»), and beside haiha nobody will think of a document. kuatiarogue is the page of a book.",
+   "evidence": [
+    "web: ome'êva,ichupe haiha ha kuatia",
+    "web: Aikotevẽ tembi'u ha aiko hag̃ua."
+   ]
+  },
+  {
+   "id": "u4.n3.w.5",
+   "by": "form",
+   "gn": "Ndaikatúi aha",
+   "verdict": "ok",
+   "back": "No puedo ir",
+   "why": "ndaikatúi does not change and the verb after it carries the person. Guasch's grammar glosses these very words, and a tale has them with the picture's own rain.",
+   "evidence": [
+    "hplt: ndaikatúi aha no puedo ir",
+    "gscr: Tuichaiterei oky ha ndaikatúi aha."
+   ]
+  },
+  {
+   "id": "u4.n3.w.6",
+   "by": "form",
+   "gn": "Ajapova'erã che rembiaporã",
+   "verdict": "ok",
+   "back": "Tengo que hacer mi tarea",
+   "why": "-va'erã is joined to its verb. The web has it both ways, but the ministry's texts for the first six grades have it joined 88 times and never parted (ojapova'erã, oikuaava'erã), and the Language Secretariat's texts mostly so. For «che rembiaporã» see the card of night 2: the same pair of words is found in a sentence about homework.",
+   "evidence": [
+    "wiki: Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára",
+    "MEC, guía del 2.º ciclo: mba'emba'épa ojapova'erã ohuga hagua",
+    "joj:anlp: Ajapo ajapova'erâ ko árape. ||| Estoy haciendo lo que debo hacer hoy."
+   ]
+  },
+  {
+   "id": "u4.n3.s.1",
+   "by": "form",
+   "gn": "Ndaikatúi aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "No puedo ir a la escuela.",
+   "why": "As the card, with the place in its taught form.",
+   "evidence": [
+    "gscr: Tuichaiterei oky ha ndaikatúi aha."
+   ]
+  },
+  {
+   "id": "u4.n3.s.2",
+   "by": "form",
+   "gn": "Ha'use chipa ha kamby.",
+   "verdict": "ok",
+   "back": "Quiero (comer) chipa y (tomar) leche.",
+   "why": "Yes, -'use holds for milk: 'u serves food and every drink but water, and hay'u has the y of water inside it. «ha'u kamby» and its persons have some 48 hits; «hay'u kamby» has none, and its third person one, in a doubtful text. The children know «Hay'use» from water, so some will try «hay'use kamby»: the sentence is a good place to show it.",
+   "evidence": [
+    "web: ha'use kamby haku vai, quiero leche bien caliente.",
+    "joj:anlp: Ndaikatúi ha'u kamby. ||| No puedo beber leche.",
+    "opus: Pyharevekue ha'u kamby."
+   ]
+  },
+  {
+   "id": "u4.n3.say.1",
+   "by": "form",
+   "gn": "Mba'épa reipota?",
+   "verdict": "ok",
+   "back": "¿Qué querés?",
+   "why": "The usual question, glossed so in a vocabulary.",
+   "evidence": [
+    "web: ¿Qué quieres mba'épa reipota?"
+   ]
+  },
+  {
+   "id": "u4.n3.say.2",
+   "by": "form",
+   "gn": "Chevare'a. Ha'use chipa.",
+   "verdict": "ok",
+   "back": "Tengo hambre. Quiero comer chipa.",
+   "why": "Two short true sentences, as a child says them.",
+   "evidence": [
+    "cv: Chevare'a.",
+    "web: MAMA, HA'USE GALLÉTA"
+   ]
+  },
+  {
+   "id": "u4.n3.say.3",
+   "by": "form",
+   "gn": "Ejapyhy. Ñañembosarái!",
+   "verdict": "ok",
+   "back": "Tomá. ¡Juguemos!",
+   "why": "Taught, and for food already («Ejapyhy ko mbujape.»). It is also the Bible's word when a cup is handed over. «Na'ápe» is what one often hears at home with the thing in hand; no reason to change.",
+   "evidence": [
+    "bible: Pejapyhy kóva ha pemboja'o ojoapytépe",
+    "web: Na'ápe rojapo ndéve ko chipa kavure haku vevúi asýva"
+   ]
+  },
+  {
+   "id": "u4.n3.say.4",
+   "by": "form",
+   "gn": "Ndaikatúi, Mborevi'i. Ajapova'erã che rembiaporã.",
+   "verdict": "ok",
+   "back": "No puedo, Mborevi'i. Tengo que hacer mi tarea.",
+   "why": "A refusal with its reason after it: polite and real. «Ndaikatúi» stands alone for «no puedo» in a tale too. Vocative and full stops right.",
+   "evidence": [
+    "wiki: Kachíke ombovái chupe: “Ndaikatúi, cero a cero gueterei”"
+   ]
+  },
+  {
+   "id": "u4.n3.say.5",
+   "by": "form",
+   "gn": "Roipytyvõta. Ha upéi ñañembosarái!",
+   "verdict": "ok",
+   "back": "Te voy a ayudar. ¡Y después jugamos!",
+   "why": "ro- is I to you, one person, which is the case here («Héẽ, roipytyvõta.» is taught); -ta is joined. upéi is taught.",
+   "evidence": [
+    "joj:hackaton: ikatu roipytyvõ ||| te puedo ayudar."
+   ]
+  },
+  {
+   "id": "u4.n3.say.6",
+   "by": "form",
+   "gn": "Néi, aguyje!",
+   "verdict": "ok",
+   "back": "¡Bueno, gracias!",
+   "why": "Both words are taught, and the pair is found.",
+   "evidence": [
+    "web: Néi, aguyje ndéve"
+   ]
+  },
+  {
+   "id": "u4.day.title",
+   "by": "form",
+   "gn": "Ko'ẽ guive pyhare peve",
+   "verdict": "ok",
+   "back": "Desde el amanecer hasta la noche",
+   "why": "Found word for word, among others in a tale and in an interview: not a calque. guive and peve are rightly written apart. ko'ẽ is dawn rather than morning, which suits a day that opens with waking up.",
+   "evidence": [
+    "tato: Amba'apo ko'ẽ guive pyhare peve.",
+    "web: omombe'u chéve omba'apoha ko'ẽ guive pyhare peve hogayguakuérandi."
+   ]
+  },
+  {
+   "id": "u4.day.open",
+   "by": "form",
+   "gn": "Mba'épa ajapo pyhareve, ka'aru ha pyhare?",
+   "verdict": "ok",
+   "back": "¿Qué hago a la mañana, a la tarde y a la noche?",
+   "why": "Almost the ministry's own line for this theme. It has pyharekue for the third part there, and bare «pyhare» in its guide for the same capacity («Tembiapo pyhare»): both are in use.",
+   "evidence": [
+    "MEC, Priorización curricular 2021, Comunicación Guaraní, 4.º grado: He'i mba'épa ojapo hógape pyhareve, ka'aru ha pyharekue."
+   ]
+  },
+  {
+   "id": "u4.day.ask",
+   "by": "form",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "Taught in unit 2. It asks for any «when»; mba'e aravópe would ask for the hour. Not found: an example of it answered by a part of the day."
+  },
+  {
+   "id": "u4.day.1",
+   "by": "form",
+   "gn": "Pyhareve apu'ã.",
+   "verdict": "ok",
+   "back": "A la mañana me levanto.",
+   "why": "A time word first and the verb bare after it is how people tell a day (the two «my day» texts found do just this), and in sentences that are certainly habits (with jepi, akóinte, káda día) the bare word is at least as common as the one in -kue. «Pyharevekue» says «por las mañanas» more openly; the bare word is the taught one.",
+   "evidence": [
+    "madlad: térã ñaneate'ỹ jepi ñapu'ã hag̃ua pyhareve",
+    "joj:hackaton: mba'e aravo epu'ã pyharevekue ||| a qué hora te levantas por las mañanas."
+   ]
+  },
+  {
+   "id": "u4.day.2",
+   "by": "form",
+   "gn": "Pyhareve ajovahéi.",
+   "verdict": "ok",
+   "back": "A la mañana me lavo la cara.",
+   "why": "Right; for the order and the bare time word see u4.day.1."
+  },
+  {
+   "id": "u4.day.3",
+   "by": "form",
+   "gn": "Pyhareve arambosa.",
+   "verdict": "ok",
+   "back": "A la mañana desayuno.",
+   "why": "Right, and found word for word at the head of two «my day» texts.",
+   "evidence": [
+    "glot: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake."
+   ]
+  },
+  {
+   "id": "u4.day.4",
+   "by": "form",
+   "gn": "Pyhareve aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "A la mañana voy a la escuela.",
+   "why": "Right.",
+   "evidence": [
+    "opus: Pyhareve aha mbo'ehape,"
+   ]
+  },
+  {
+   "id": "u4.day.5",
+   "by": "form",
+   "gn": "Ka'aru aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "A la tarde voy a la escuela.",
+   "why": "Right. Bare «ka'aru» with a verb of going is already question 21 of PREGUNTAS.md (ka'arúpe, ka'arukue); in sentences about habits I count the bare word at least as often as -kue, and ka'arúpe never."
+  },
+  {
+   "id": "u4.day.6",
+   "by": "form",
+   "gn": "Ka'aru ajapo che rembiaporã.",
+   "verdict": "ok",
+   "back": "A la tarde hago mi tarea.",
+   "why": "Right; see the card of night 2."
+  },
+  {
+   "id": "u4.day.7",
+   "by": "form",
+   "gn": "Ka'aru añembosarái.",
+   "verdict": "ok",
+   "back": "A la tarde juego.",
+   "why": "Right, and found so.",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.day.8",
+   "by": "form",
+   "gn": "Ka'aru aipytyvõ che sýpe.",
+   "verdict": "ok",
+   "back": "A la tarde ayudo a mi mamá.",
+   "why": "Right; see the card of night 2."
+  },
+  {
+   "id": "u4.day.9",
+   "by": "form",
+   "gn": "Pyhare ajahu.",
+   "verdict": "ok",
+   "back": "A la noche me baño.",
+   "why": "Right; a tale has the same habit with the same bare word.",
+   "evidence": [
+    "gscr: Pyhare oú jepi ojahu, ho'u ho'úva ha oñeno oke."
+   ]
+  },
+  {
+   "id": "u4.day.10",
+   "by": "form",
+   "gn": "Pyhare ajohéi che rãi.",
+   "verdict": "ok",
+   "back": "A la noche me lavo los dientes.",
+   "why": "Right: johéi with the teeth is a grammar's own example. «amopotĩ che rãi» is as well attested, once of cleaning them with a toothpick; no reason to change. tãi changes to che rãi, and the nasal mark carries the stress.",
+   "evidence": [
+    "hplt: -Che ajohéi che räi -Yo me lavo mi diente",
+    "tato: Che ajohéi aína che rãi.",
+    "cv: Ajovahéi ha amopotĩ che rãi."
+   ]
+  },
+  {
+   "id": "u4.day.11",
+   "by": "form",
+   "gn": "Pyhare ake.",
+   "verdict": "ok",
+   "back": "A la noche duermo.",
+   "why": "Right, and found word for word.",
+   "evidence": [
+    "web: Pyhare ake che'año tyre' ỹ."
+   ]
+  },
+  {
+   "id": "u4.day.done",
+   "by": "form",
+   "gn": "Tandepyhare porãite!",
+   "verdict": "ok",
+   "back": "¡Que tengas muy buenas noches!",
+   "why": "Taught, with the same Spanish."
+  },
+  {
+   "id": "u4.day.12",
+   "by": "form",
+   "gn": "Akaru pyhare.",
+   "verdict": "ok",
+   "back": "Ceno (como a la noche).",
+   "why": "Right, and in the right order: karu pyhare is one expression, so here the time word does not go first as in the other lines.",
+   "evidence": [
+    "madlad: cenar. intr. Karu pyhare."
+   ]
+  },
+  {
+   "id": "u4.es.care",
+   "by": "form",
+   "gn": "En casa también se dice ahuga, taréa y asena: usen las dos palabras.",
+   "verdict": "doubt",
+   "back": "(ahuga = juego; taréa = tarea; asena = ceno)",
+   "why": "True: the three loans are said, and they are spelled as they sound, with the accent of taréa right (the ministry's own guide writes ohuga). In doubt is the end: three words are named and then «las dos palabras», so a parent counts and finds three. «Las dos formas» says what is meant, the lesson's word and the home's. Spanish text, no Guarani touched.",
+   "better": "En casa también se dice ahuga, taréa y asena: usen las dos formas.",
+   "evidence": [
+    "web: Ñamoĩ chupe rejapo va'erãha nde taréa eskuelapegua",
+    "joj:anlp: Ikatu jaha ñasena jahecha rire upe mba'eporâ. ||| Podemos ir a cenar después del espectáculo.",
+    "web: ¿MBA'ÉPA ndegustave: remba'apo térã rehuga?"
+   ]
+  },
+  {
+   "id": "u4.es.day.1",
+   "by": "form",
+   "gn": "Escuchá y tocá cuándo es.",
+   "verdict": "ok",
+   "why": "Clear with the three parts of the day on the screen; voseo and the accent of cuándo are right."
+  },
+  {
+   "id": "u4.es.day.2",
+   "by": "form",
+   "gn": "¿Cuándo es? ¿A la mañana, a la tarde o a la noche?",
+   "verdict": "ok",
+   "why": "Clear, and «a la mañana, a la tarde, a la noche» is what is said in Paraguay."
+  },
+  {
+   "id": "u4.es.day.3",
+   "by": "form",
+   "gn": "Esa es la tarde.",
+   "verdict": "ok",
+   "why": "True and kind after a wrong tap: it names what was touched. All three parts are feminine in Spanish, so the line works for each of them."
+  },
+  {
+   "id": "u4.es.day.4",
+   "by": "form",
+   "gn": "5 de 6 a la primera. ¡Mirá cómo pasa el día!",
+   "verdict": "ok",
+   "why": "Clear; «a la primera» is natural. The number must follow the game that was played."
+  },
+  {
+   "id": "u4.title",
+   "by": "blind",
+   "gn": "Che ára",
+   "verdict": "ok",
+   "back": "Mi día. (Segunda lectura: mi tiempo, mi hora, «el día que me toca».)",
+   "why": "Mine is the same. It has the two senses that «mi día» has in Spanish: what I did today, and the day that is mine (the teacher's day). The birthday is aramboty, there is no weather in it with «che», and in the Bible it is also «mi hora» (John 2:4). I read 47 different uses: none would mislead a child.",
+   "evidence": [
+    "joj:anlp: Opáichavo, angete aĝuahê ógape ko 6:30 rupi. Upéva che ára. ||| De todos modos, terminé de llegar a casa a las 6:30 de hoy y ese fue mi día",
+    "joj:anlp: Mba'etekópa nde ára? ||| ¿Cómo va tu día?",
+    "gscr (the second reading): ¡HETA VY'APAVÊ NDÉVE MBO'EHÁRA NDE ÁRAPE!"
+   ]
+  },
+  {
+   "id": "u4.n1.title",
+   "by": "blind",
+   "gn": "Pyhareve",
+   "verdict": "ok",
+   "back": "De mañana / A la mañana. (También: mañana temprano, «mañana por la mañana».)",
+   "why": "Mine is «de mañana, a la mañana»: the word is the noun and the adverb both, and 1.er grado has taught it as «la mañana», right for a title.",
+   "evidence": [
+    "madlad (a Spanish-Guarani dictionary): mañana. f. Pyhareve"
+   ]
+  },
+  {
+   "id": "u4.n1.w.1",
+   "by": "blind",
+   "gn": "Apáy",
+   "verdict": "ok",
+   "back": "Me despierto.",
+   "why": "Mine is the same. «páy» is the everyday verb for waking up oneself (waking somebody else is «mombáy»). The split A·páy is right.",
+   "evidence": [
+    "cv: Peteĩ ára ko'ẽme opáy ha opu'ã.",
+    "tato: Mba'e aravópe repáy pyharevekue?",
+    "madlad (a Spanish-Guarani dictionary): despertar. tr. Mombáy. 2. prnl. Páy."
+   ]
+  },
+  {
+   "id": "u4.n1.w.2",
+   "by": "blind",
+   "gn": "Apu'ã",
+   "verdict": "ok",
+   "back": "Me levanto. (También: me pongo de pie.)",
+   "why": "Mine is the same. It is also «me pongo de pie»; between waking up and washing the face it can only be getting up.",
+   "evidence": [
+    "cv: apu'ã ajejuruhéi, ajovahéi ha aha kosináme",
+    "joj:hackaton: mba'e aravo epu'ã pyharevekue ||| a qué hora te levantas por las mañanas",
+    "wiki: apu'ã ajovahéi y morotĩ asýpe"
+   ]
+  },
+  {
+   "id": "u4.n1.w.3",
+   "by": "blind",
+   "gn": "Ajovahéi",
+   "verdict": "ok",
+   "back": "Me lavo la cara.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "cv: Aike kotyjahuhápe ha ajovahéi."
+   ]
+  },
+  {
+   "id": "u4.n1.w.4",
+   "by": "blind",
+   "gn": "Arambosa",
+   "verdict": "ok",
+   "back": "Desayuno (tomo el desayuno).",
+   "why": "Mine is the same. The verb is «rambosa», and «arambosa» is its first person: 12 lines in the texts (some are copies), one of them Darío Gómez Serrato's «Ypaka'a». «Arambohasa» and «ha'u rambosa»: not found, not once.",
+   "evidence": [
+    "web: - Che ka'aýpe guarãmínte, ne'írãko arambosa.",
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei",
+    "madlad (a Spanish-Guarani dictionary): desayunar. intr. Rambosa."
+   ]
+  },
+  {
+   "id": "u4.n1.w.5",
+   "by": "blind",
+   "gn": "Aha mbo'ehaópe",
+   "verdict": "ok",
+   "back": "Voy a la escuela.",
+   "why": "Mine is the same; common words.",
+   "evidence": [
+    "tato: Aha mbo'ehaópe."
+   ]
+  },
+  {
+   "id": "u4.n1.say.1",
+   "by": "blind",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "verdict": "ok",
+   "back": "¿Cómo amaneciste?",
+   "why": "Mine is «¿Cómo amaneciste?»; the «¡Buen día!» in front is what the greeting does, and the app has taught it so.",
+   "evidence": [
+    "cv: Mba'éichapa neko'ẽ."
+   ]
+  },
+  {
+   "id": "u4.n1.say.2",
+   "by": "blind",
+   "gn": "Cheko'ẽ porã, ha nde?",
+   "verdict": "ok",
+   "back": "Amanecí bien, ¿y vos?",
+   "why": "Mine is the same.",
+   "evidence": [
+    "gscr: Cheko'ẽ porã, ha nde? . Amanecí bien, y tú?"
+   ]
+  },
+  {
+   "id": "u4.n1.say.3",
+   "by": "blind",
+   "gn": "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?",
+   "verdict": "ok",
+   "back": "Yo también amanecí bien. ¿Qué hacés de mañana? (También: ¿qué hiciste a la mañana?)",
+   "why": "Mine is the same. Alone, the question could also be «¿qué hiciste a la mañana?», since the verb has no mark of time. Harmless: the child's answer is the same words either way.",
+   "evidence": [
+    "cv: Cheko'ẽ porã avei.",
+    "opus: Mba'épa rejapo pyhareve, asaje, ka'aru, ha pyhare"
+   ]
+  },
+  {
+   "id": "u4.n1.say.4",
+   "by": "blind",
+   "gn": "Arambosa ha aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "Desayuno y voy a la escuela. (También: desayuné y fui / me voy a la escuela.)",
+   "why": "Mine is the same. «ha aha» side by side looks like a slip and is not: people join the steps of the morning so.",
+   "evidence": [
+    "cv: apu'ã ajejuruhéi, ajovahéi ha aha kosináme",
+    "opus: Pyhareve aha mbo'ehape,"
+   ]
+  },
+  {
+   "id": "u4.n1.say.5",
+   "by": "blind",
+   "gn": "Jaha mbo'ehaópe!",
+   "verdict": "ok",
+   "back": "¡Vamos a la escuela!",
+   "why": "Mine is the same; taught in 2.º grado.",
+   "evidence": [
+    "wiki: Néike mitãnguéra jaha mbo'ehaópe"
+   ]
+  },
+  {
+   "id": "u4.n1.say.6",
+   "by": "blind",
+   "gn": "Néi, jaha!",
+   "verdict": "ok",
+   "back": "¡Dale, vamos!",
+   "why": "Mine is «¡Dale, vamos!», the same thing.",
+   "evidence": [
+    "cv: Néi, jaha lo mitã."
+   ]
+  },
+  {
+   "id": "u4.n2.title",
+   "by": "blind",
+   "gn": "Ka'aru ha pyhare",
+   "verdict": "ok",
+   "back": "La tarde y la noche. / De tarde y de noche.",
+   "why": "Mine is the same; taught in 1.er grado."
+  },
+  {
+   "id": "u4.n2.w.1",
+   "by": "blind",
+   "gn": "Añembosarái",
+   "verdict": "ok",
+   "back": "Juego.",
+   "why": "Mine is the same; the verb is taught. The everyday loan is «ahuga» (the line for grown-ups says so).",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.n2.w.2",
+   "by": "blind",
+   "gn": "Ajapo che rembiaporã",
+   "verdict": "ok",
+   "back": "Hago mi tarea. (También: hago mi trabajo, lo que me toca hacer.)",
+   "why": "Mine is the same, and «che rembiaporã» is right: «tembiaporã» is the work still to be done, what the teacher leaves; «tembiapo» alone is any work, or work already done. «Taréa» is said at home too and belongs where it is, in the line for grown-ups.",
+   "evidence": [
+    "cv: Che ajapo che rembiaporã.",
+    "wiki: Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára",
+    "madlad (a Spanish-Guarani dictionary): tarea. f. Tembiapo, mba'apo, tembiaporã."
+   ]
+  },
+  {
+   "id": "u4.n2.w.3",
+   "by": "blind",
+   "gn": "Aipytyvõ che sýpe",
+   "verdict": "ok",
+   "back": "Ayudo a mi mamá.",
+   "why": "Mine is the same. The person helped takes -pe. These three words together: not found; the same verb with «che sýpe», «nde sýpe» and «isýpe» is common.",
+   "evidence": [
+    "cv: Aguyje mante ndéve reipytyvõhaguére che sýpe",
+    "web: Oipytyvõjepi isýpe, oitypei, omongaru mymba omongakuaáva hogapýpe",
+    "web: mba'épepa ikatu reipytyvõ nde sýpe?"
+   ]
+  },
+  {
+   "id": "u4.n2.w.4",
+   "by": "blind",
+   "gn": "Ajahu",
+   "verdict": "ok",
+   "back": "Me baño.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "tato: Akóinte ajahu aha mboyve che rupápe.",
+    "cv: Aháta ajahu."
+   ]
+  },
+  {
+   "id": "u4.n2.w.5",
+   "by": "blind",
+   "gn": "Akaru pyhare",
+   "verdict": "fix",
+   "back": "Ceno (como de noche).",
+   "why": "The words are right and stay, and so does their clip: «karu pyhare» is «cenar» in the dictionary and in the news (the first person itself was not found). What is wrong is «syl»: A·ka·ru spells half of the card, what is left of Draft A's «Akaru». The app writes the syllables under the card (Meet), and wherever a night has the word-building game (Build) the child builds the word from them: it would read or build «akaru» and hear «Akaru pyhare». I counted project/tp-grades.js: all 133 cards with syllables spell the whole card with them, «ñandu guasu» (ña·ndu·gua·su) too. This one would be the first that does not.",
+   "better": "Akaru pyhare, the same words and the same clip; «syl»: none, like the other cards of several words in this unit (or all six: A·ka·ru·py·ha·re)",
+   "evidence": [
+    "madlad (a Spanish-Guarani dictionary): cenar. intr. Karu pyhare.",
+    "gscr: okaru pyhare hikuái Enrique Bacchetta rógape",
+    "gscr: Ropyta rokaru pyhare ore departamento-pe ha rohecha película"
+   ]
+  },
+  {
+   "id": "u4.n2.w.6",
+   "by": "blind",
+   "gn": "Ake",
+   "verdict": "ok",
+   "back": "Duermo.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "joj:anlp: pyharekue ake mitâicha. ||| En la noche duermo como un bebé."
+   ]
+  },
+  {
+   "id": "u4.n2.s.1",
+   "by": "blind",
+   "gn": "Ka'aru añembosarái che irũ ndive.",
+   "verdict": "ok",
+   "back": "A la tarde juego con mi amigo. (También: con mi amiga, con mi compañero.)",
+   "why": "Mine has «mi amigo»: «irũ» is amigo or amiga, so the Spanish is right if the picture shows a girl. The time word first is how people tell a day (see u4.day.1).",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.n2.s.2",
+   "by": "blind",
+   "gn": "Pyhare ake che rupápe.",
+   "verdict": "ok",
+   "back": "De noche duermo en mi cama.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "tato: Akóinte ajahu aha mboyve che rupápe.",
+    "joj:anlp: pyharekue ake mitâicha. ||| En la noche duermo como un bebé."
+   ]
+  },
+  {
+   "id": "u4.n3.title",
+   "by": "blind",
+   "gn": "Aipota, aikotevẽ",
+   "verdict": "ok",
+   "back": "Quiero, necesito.",
+   "why": "Mine is «Quiero, necesito»: the Guarani has no «y», and nothing is lost."
+  },
+  {
+   "id": "u4.n3.w.1",
+   "by": "blind",
+   "gn": "Chevare'a",
+   "verdict": "ok",
+   "back": "Tengo hambre.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "cv: Chevare'a."
+   ]
+  },
+  {
+   "id": "u4.n3.w.2",
+   "by": "blind",
+   "gn": "Aipota pe vakapipopo",
+   "verdict": "ok",
+   "back": "Quiero esa pelota.",
+   "why": "Mine is the same. «Vakapipopo» is the ball one kicks, and is used for a ball in general too (first quote); «pelóta» is said as well (58 lines), which is no reason to change.",
+   "evidence": [
+    "joj:hackaton: mba'éihagua vakapipopo ha'e morotĩva ||| qué pelota es blanca",
+    "madlad (a Spanish-Guarani dictionary): pelota. f. Apu'apopo. p. de cuero. Vakapipopo."
+   ]
+  },
+  {
+   "id": "u4.n3.w.3",
+   "by": "blind",
+   "gn": "Ndaipotái",
+   "verdict": "ok",
+   "back": "No quiero.",
+   "why": "Mine is the same. Said of a thing and not of food: good, in that way no child learns to turn food away with it.",
+   "evidence": [
+    "joj:hackaton: ndaipotái upéva itujáma ||| no quiero eso está viejo"
+   ]
+  },
+  {
+   "id": "u4.n3.w.4",
+   "by": "blind",
+   "gn": "Aikotevẽ haiha ha kuatia",
+   "verdict": "ok",
+   "back": "Necesito un lápiz y papel. (También: un papel, una hoja.)",
+   "why": "Mine is «un lápiz y papel»: «kuatia» is paper or a sheet of it, and 1.er grado has taught it as the sheet. The exact name of one sheet is «kuatia rogue» (68 lines), more than an 8-year-old needs. The same two words, in the same order, are in a real sentence.",
+   "evidence": [
+    "web: ome'êva,ichupe haiha ha kuatia",
+    "madlad (a Spanish-Guarani dictionary): papel. m. Kuatia.",
+    "madlad (a Spanish-Guarani dictionary): necesitar. tr. Kotevẽ."
+   ]
+  },
+  {
+   "id": "u4.n3.w.5",
+   "by": "blind",
+   "gn": "Ndaikatúi aha",
+   "verdict": "ok",
+   "back": "No puedo ir.",
+   "why": "Mine is the same, and the picture is the very scene of the sentence I found: «It rains so much and I cannot go».",
+   "evidence": [
+    "gscr: Tuichaiterei oky ha ndaikatúi aha."
+   ]
+  },
+  {
+   "id": "u4.n3.w.6",
+   "by": "blind",
+   "gn": "Ajapova'erã che rembiaporã",
+   "verdict": "ok",
+   "back": "Tengo que hacer mi tarea.",
+   "why": "Mine is the same. -va'erã is «tengo que», joined to the verb as the MEC writes it too («ojapova'erã»); «che rembiaporã» as in u4.n2.w.2.",
+   "evidence": [
+    "wiki: Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára",
+    "cv: Che ajapo che rembiaporã."
+   ]
+  },
+  {
+   "id": "u4.n3.s.1",
+   "by": "blind",
+   "gn": "Ndaikatúi aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "No puedo ir a la escuela.",
+   "why": "Mine is the same. The whole sentence: not found; each half is common.",
+   "evidence": [
+    "gscr: Tuichaiterei oky ha ndaikatúi aha.",
+    "tato: Aha mbo'ehaópe."
+   ]
+  },
+  {
+   "id": "u4.n3.s.2",
+   "by": "blind",
+   "gn": "Ha'use chipa ha kamby.",
+   "verdict": "ok",
+   "back": "Quiero comer chipa y leche (quiero chipa y leche).",
+   "why": "Mine is the same. -'use holds for milk: «'u» is to eat and to drink, and a page of notes on Guarani glosses «ha'use kamby» as «quiero leche». For the Spanish only, optional and with no clip: the dialogue of this same night has «Ha'use chipa» as «Quiero comer chipa», so «Quiero comer chipa y tomar leche.» would keep «ha'use» apart from «aipota», which this night teaches as «quiero».",
+   "evidence": [
+    "web: ha'use kamby haku vai, quiero leche bien caliente",
+    "joj:anlp: Ndaikatúi ha'u kamby. ||| No puedo beber leche.",
+    "cv: Che ha'use chipa héva."
+   ]
+  },
+  {
+   "id": "u4.n3.say.1",
+   "by": "blind",
+   "gn": "Mba'épa reipota?",
+   "verdict": "ok",
+   "back": "¿Qué querés?",
+   "why": "Mine is the same.",
+   "evidence": [
+    "cv: Mba'épa reipota ajapo"
+   ]
+  },
+  {
+   "id": "u4.n3.say.2",
+   "by": "blind",
+   "gn": "Chevare'a. Ha'use chipa.",
+   "verdict": "ok",
+   "back": "Tengo hambre. Quiero comer chipa.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "cv: Chevare'a.",
+    "cv: Che ha'use chipa héva."
+   ]
+  },
+  {
+   "id": "u4.n3.say.3",
+   "by": "blind",
+   "gn": "Ejapyhy. Ñañembosarái!",
+   "verdict": "ok",
+   "back": "Agarrá. ¡Vamos a jugar!",
+   "why": "Mine is «Agarrá»: the same as «Tomá» when a thing is held out, and 2.º grado has taught it so, with food too. Handing over a chipa, a grandmother would rather say «Kóina» (260 lines); no reason to record again.",
+   "evidence": [
+    "smol: Eiporavo mbarakaja raza ehayhuvéva, ejapyhy peteĩ haiha ha eñepyrũ emoha'ãnga!",
+    "bible: Eliseo he'i chupe: —Ejapyhy guyrapa ha hu'ykuéra.",
+    "joj:blogs (for «Kóina»): Kóina ápe he'u kóva. ||| Aquí tienes esto."
+   ]
+  },
+  {
+   "id": "u4.n3.say.4",
+   "by": "blind",
+   "gn": "Ndaikatúi, Mborevi'i. Ajapova'erã che rembiaporã.",
+   "verdict": "doubt",
+   "back": "No puedo, Mborevi'i. Tengo que hacer mi tarea.",
+   "why": "Mine is the same, and as a no it is right and polite: it calls the other by name and gives the reason. What I doubt is the answer to «Ejapyhy»: the child has just been given a chipa and does not say thank you; «aguyje» comes only at the end, for the help. In all four earlier dialogues of the app «ejapyhy» is followed at once by «Aguyje» or «Aguyjevete» (g1u06n3, g2u03n1, g2u03n3, g2u04n2). In the night that teaches a polite no, that is a poor model. The other line («¡Gracias! No puedo, tengo que hacer mi tarea.») has as many words, all of them taught. If the clip is already made and stays, nothing in it is wrong Guarani.",
+   "better": "Aguyje! Ndaikatúi, ajapova'erã che rembiaporã.",
+   "evidence": [
+    "app, g2u03n1: Ejapyhy ko mbujape. … Aguyje!",
+    "app, g1u06n3: Héẽ, ejapyhy. … Aguyjevete, che irũ!",
+    "wiki: Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára"
+   ]
+  },
+  {
+   "id": "u4.n3.say.5",
+   "by": "blind",
+   "gn": "Roipytyvõta. Ha upéi ñañembosarái!",
+   "verdict": "ok",
+   "back": "Te voy a ayudar. ¡Y después jugamos! (Otra lectura de la primera, sin contexto: «nosotros le vamos a ayudar».)",
+   "why": "Mine is the same. «ro-» is «yo a vos»: right from Mborevi'i to one child. Alone it could also be «nosotros le vamos a ayudar» (the second quote); here there is nobody else to help.",
+   "evidence": [
+    "cv: Ani rekyhyjéti, che roipytyvõta.",
+    "joj:abc (the other reading): “Roguereko ramo candidato, roipytyvõta candidato. ||| … vamos a apoyar a nuestro candidato"
+   ]
+  },
+  {
+   "id": "u4.n3.say.6",
+   "by": "blind",
+   "gn": "Néi, aguyje!",
+   "verdict": "ok",
+   "back": "¡Dale, gracias!",
+   "why": "Mine is the same; both words are taught."
+  },
+  {
+   "id": "u4.day.title",
+   "by": "blind",
+   "gn": "Ko'ẽ guive pyhare peve",
+   "verdict": "ok",
+   "back": "Desde que amanece hasta la noche.",
+   "why": "Mine is «Desde que amanece hasta la noche»: the same day, whole. People say it of a full day's work, with the same words.",
+   "evidence": [
+    "tato: Amba'apo ko'ẽ guive pyhare peve.",
+    "wiki: omombe'u chéve omba'apoha ko'ẽ guive pyhare peve hogayguakuérandi"
+   ]
+  },
+  {
+   "id": "u4.day.open",
+   "by": "blind",
+   "gn": "Mba'épa ajapo pyhareve, ka'aru ha pyhare?",
+   "verdict": "ok",
+   "back": "¿Qué hago de mañana, de tarde y de noche? (También: ¿qué hice…?)",
+   "why": "Mine is the same. The three parts of the day in a row are how the school puts it. With «ajapo» the voice asks about its own day, which fits: every sentence that follows is in the first person. (Alone it could also be «¿qué hice…?».)",
+   "evidence": [
+    "MEC, Priorización curricular 2021, Guaraní, 4.º grado, 9: He'i mba'épa ojapo hógape pyhareve, ka'aru ha pyharekue.",
+    "MEC, Priorización curricular 2021, Comunicación Guaraní, 3.º grado, 14: Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche.",
+    "opus: Mba'épa rejapo pyhareve, asaje, ka'aru, ha pyhare"
+   ]
+  },
+  {
+   "id": "u4.day.ask",
+   "by": "blind",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "Mine is the same. It asks for any «when», and the parts of the day answer it (Mark 13:35: at dusk, at midnight, at dawn). «Mba'e aravópepa» asks for the hour; «mba'e javépa»: not found.",
+   "evidence": [
+    "web (a dictionary): aramboty cumpleaños s. Araka'épa nde nearamboty? ¿Cuándo es tu…",
+    "bible: ndapeikuaái hína araka'etépa oúta pe óga jára, ka'aru pytũvo, térã pyharepytévo, térã gállo osapukáivo, térã ko'ẽmbávo",
+    "madlad (a Spanish-Guarani dictionary): cuándo. adv. int. Araka'e, máramo."
+   ]
+  },
+  {
+   "id": "u4.day.1",
+   "by": "blind",
+   "gn": "Pyhareve apu'ã.",
+   "verdict": "ok",
+   "back": "De mañana me levanto.",
+   "why": "Mine says «de mañana» where the app says «a la mañana»: the same, and the app's is the wording of the program. The time word first and the plain verb after it is how people tell what they do every day, no calque. Fuller forms exist (pyharevekue, or -jepi on the verb) and are not needed. Second reading, harmless here: «esta mañana me levanté».",
+   "evidence": [
+    "opus: Pyhareve che ru ojapo ka'ay ho'u haĝua che sy ndive.",
+    "opus: Pyhareve ñahendu heta guyra ñe'ẽ.",
+    "joj:hackaton: mba'e aravo epu'ã pyharevekue ||| a qué hora te levantas por las mañanas"
+   ]
+  },
+  {
+   "id": "u4.day.2",
+   "by": "blind",
+   "gn": "Pyhareve ajovahéi.",
+   "verdict": "ok",
+   "back": "De mañana me lavo la cara.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "cv: apu'ã ajejuruhéi, ajovahéi ha aha kosináme"
+   ]
+  },
+  {
+   "id": "u4.day.3",
+   "by": "blind",
+   "gn": "Pyhareve arambosa.",
+   "verdict": "ok",
+   "back": "De mañana desayuno.",
+   "why": "Mine is the same, and the same two words open a real sentence.",
+   "evidence": [
+    "opus: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake."
+   ]
+  },
+  {
+   "id": "u4.day.4",
+   "by": "blind",
+   "gn": "Pyhareve aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "De mañana voy a la escuela.",
+   "why": "Mine is the same, and the sentence itself was found (there spelled «mbo'ehape»).",
+   "evidence": [
+    "opus: Pyhareve aha mbo'ehape,",
+    "joj:hackaton: mitãnguéra oho mbo'ehaópe pyharevekue ||| los niños van a la escuela por la mañana"
+   ]
+  },
+  {
+   "id": "u4.day.5",
+   "by": "blind",
+   "gn": "Ka'aru aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "De tarde voy a la escuela.",
+   "why": "Mine is the same. Not found with «ka'aru», the same pattern as u4.day.4. Good that the afternoon shift is in the game.",
+   "evidence": [
+    "opus: Pyhareve aha mbo'ehape,"
+   ]
+  },
+  {
+   "id": "u4.day.6",
+   "by": "blind",
+   "gn": "Ka'aru ajapo che rembiaporã.",
+   "verdict": "ok",
+   "back": "De tarde hago mi tarea.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "cv: Che ajapo che rembiaporã."
+   ]
+  },
+  {
+   "id": "u4.day.7",
+   "by": "blind",
+   "gn": "Ka'aru añembosarái.",
+   "verdict": "ok",
+   "back": "De tarde juego.",
+   "why": "Mine is the same, and the same two words are in a real sentence about somebody's day.",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.day.8",
+   "by": "blind",
+   "gn": "Ka'aru aipytyvõ che sýpe.",
+   "verdict": "ok",
+   "back": "De tarde ayudo a mi mamá.",
+   "why": "Mine is the same; see u4.n2.w.3.",
+   "evidence": [
+    "cv: Aguyje mante ndéve reipytyvõhaguére che sýpe"
+   ]
+  },
+  {
+   "id": "u4.day.9",
+   "by": "blind",
+   "gn": "Pyhare ajahu.",
+   "verdict": "ok",
+   "back": "De noche me baño.",
+   "why": "Mine is the same. The bath belongs to the dusk or to the night, before bed: both are said, and the sentence names its hour, so the child has nothing to guess.",
+   "evidence": [
+    "cv: Pyhare oújepi ojahu ho'u ho'úva ha oñeno oke.",
+    "cv: Ka'arupytũvo, mitã ojahu ha ipotĩ'asýma",
+    "tato: Akóinte ajahu aha mboyve che rupápe."
+   ]
+  },
+  {
+   "id": "u4.day.10",
+   "by": "blind",
+   "gn": "Pyhare ajohéi che rãi.",
+   "verdict": "ok",
+   "back": "De noche me lavo los dientes.",
+   "why": "Mine is the same. «Johéi» is said of the teeth; «amopotĩ che rãi» is said too. Neither is a calque of «cepillarse».",
+   "evidence": [
+    "tato: Che ajohéi aína che rãi.",
+    "cv: Ajovahéi ha amopotĩ che rãi.",
+    "madlad (a Spanish-Guarani dictionary): c. de dientes. Tãi joheiha."
+   ]
+  },
+  {
+   "id": "u4.day.11",
+   "by": "blind",
+   "gn": "Pyhare ake.",
+   "verdict": "ok",
+   "back": "De noche duermo.",
+   "why": "Mine is the same.",
+   "evidence": [
+    "opus: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake."
+   ]
+  },
+  {
+   "id": "u4.day.done",
+   "by": "blind",
+   "gn": "Tandepyhare porãite!",
+   "verdict": "ok",
+   "back": "¡Que tengas una noche muy linda! (¡Muy buenas noches!)",
+   "why": "Mine is «¡Que tengas una noche muy linda!»; the app says this line already, with this Spanish.",
+   "evidence": [
+    "smol: Tandepyhare porãite, chemborayhu"
+   ]
+  },
+  {
+   "id": "u4.day.12",
+   "by": "blind",
+   "gn": "Akaru pyhare.",
+   "verdict": "ok",
+   "back": "Ceno (como de noche).",
+   "why": "Mine is «Ceno (como de noche)». The card has just «Ceno» for the same words; here the Spanish says the part of the day as well, and the game needs it. The Guarani as in u4.n2.w.5.",
+   "evidence": [
+    "madlad (a Spanish-Guarani dictionary): cenar. intr. Karu pyhare.",
+    "gscr: Ropyta rokaru pyhare ore departamento-pe ha rohecha película"
+   ]
+  },
+  {
+   "id": "u4.es.care",
+   "by": "blind",
+   "gn": "En casa también se dice ahuga, taréa y asena: usen las dos palabras.",
+   "verdict": "doubt",
+   "why": "Spanish only. True: the three are what people say, and they are well spelled. Not clear: it names three words and then says «las dos palabras», and on the grown-ups' screen (Grownups, under the unit's name) the cards that would explain «dos» are not in sight. No voice, so no cost.",
+   "better": "También se dice ahuga, taréa y asena: usen la palabra de casa y la de la escuela.",
+   "evidence": [
+    "web: Ñamoĩ chupe rejapo va'erãha nde taréa eskuelapegua, péro nderejapopái.",
+    "web: aguahẽ ógape ka'aru putũma, namerendái, ne'ĩra ni asena ha omokõ hína ko'ápe.",
+    "madlad: Arekópe 10 áño, ahuga jave tuka'ẽkañy"
+   ]
+  },
+  {
+   "id": "u4.es.day.1",
+   "by": "blind",
+   "gn": "Escuchá y tocá cuándo es.",
+   "verdict": "doubt",
+   "why": "Spanish only. «Tocá» takes a thing («tocá el dibujo», «tocá lo que dice») or a moment: the app already says «Tocá cuando termines» (Say), which is to wait and then tap. Only an accent keeps «tocá cuándo es» from meaning «tap when it is time», and an 8-year-old may wait. «Elegí cuándo es» has one reading, and «Escuchá y elegí» is a name the app uses already. No voice, so no cost.",
+   "better": "Escuchá y elegí cuándo es."
+  },
+  {
+   "id": "u4.es.day.2",
+   "by": "blind",
+   "gn": "¿Cuándo es? ¿A la mañana, a la tarde o a la noche?",
+   "verdict": "ok",
+   "why": "Spanish only. Natural in Paraguay, and the very words of the program of 3.º grado.",
+   "evidence": [
+    "MEC, Priorización curricular 2021, Comunicación Guaraní, 3.º grado, 14: Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche."
+   ]
+  },
+  {
+   "id": "u4.es.day.3",
+   "by": "blind",
+   "gn": "Esa es la tarde.",
+   "verdict": "ok",
+   "why": "Spanish only. Clear and kind: it names what was tapped and does not give the answer away. True as long as it changes with the part tapped. An idea, not a correction: with the Guarani beside it («Esa es la tarde, ka'aru.») the child would get the word it needs for the next try."
+  },
+  {
+   "id": "u4.es.day.4",
+   "by": "blind",
+   "gn": "5 de 6 a la primera. ¡Mirá cómo pasa el día!",
+   "verdict": "ok",
+   "why": "Spanish only. Natural, and «a la primera» as in the app's other games."
+  },
+  {
+   "id": "u4.title",
+   "by": "use",
+   "gn": "Che ára",
+   "verdict": "doubt",
+   "back": "Mi día (y también: mi hora, mi fecha)",
+   "why": "I cannot call it wrong: it is good grammar, and two texts use it for how a day goes (joj:anlp below; hplt «Umi che ára niko henyhẽ mba'e intrascendente-gui»). But it is the Spanish «Mi día» word for word, and that is not what a Guarani speaker hears first. Of some 55 lines with «che ára» nearly all say something else: my hour has come (the Gospel, the songs), my date. (The birthday has its own word, «che aramboty».) And on the school's calendar «X ára» is the feast of X: Sy ára, Mitã ára, Mbo'ehára ára; so a child may hear «the day they celebrate me». It is never the weather. As the title of a lesson on the day it was not found, in the corpus or in four web searches. The ministry calls what a child does in the day «tembiapo» (He'i mba'épa hembiapo hógape ha mbo'ehaópe), and «tembiapo ára ha ára» is the daily round (14 lines, one of them «hembiapo ára ha árape»; none with «che»): «Che rembiapo ára ha ára», lo que hago cada día. The name of the game, «Ko'ẽ guive pyhare peve», is attested word for word and could name the unit too. To keep «Che ára», a native speaker should say yes first.",
+   "better": "Che rembiapo ára ha ára",
+   "evidence": [
+    "bible (Jn 2:4: my hour): Mba'ére piko ere chéve upéva? Ne'ĩra gueteri niko oguahẽ chéve che ára.",
+    "web (list of feast days: X ára = the day of X): Mbo'ehára ára (Día del Maestro)",
+    "joj:anlp (for: how my day went): Upéva che ára. ||| De todos modos, terminé de llegar a casa a las 6:30 de hoy y ese fue mi día."
+   ]
+  },
+  {
+   "id": "u4.n1.title",
+   "by": "use",
+   "gn": "Pyhareve",
+   "verdict": "ok",
+   "back": "La mañana",
+   "why": "Taught in 1.º grado, and the ministry's own word for this part of the day.",
+   "evidence": [
+    "MEC, guide for the 2.º ciclo 2021, p. 62: Tembiapo pyhareve.  Tembiapo ka'aru.  Tembiapo pyhare."
+   ]
+  },
+  {
+   "id": "u4.n1.w.1",
+   "by": "use",
+   "gn": "Apáy",
+   "verdict": "ok",
+   "back": "Me despierto",
+   "why": "The everyday verb for waking, and a different step from getting up: one wakes (opáy), then rises (opu'ã).",
+   "evidence": [
+    "cv: Peteĩ ára ko'ẽme opáy ha opu'ã.",
+    "madlad (a lesson for Spanish speakers): Páy= Despertar/se * Pu'â = Levantar/se * Jovahéi = Lavar/se la cara * Jatapy = Hacer fuego * Rambosa = Desayunar",
+    "web: Apáy guive che apysáre oikéma opaichagua GUYRAÑE'Ê porâite."
+   ]
+  },
+  {
+   "id": "u4.n1.w.2",
+   "by": "use",
+   "gn": "Apu'ã",
+   "verdict": "ok",
+   "back": "Me levanto",
+   "why": "Said of getting out of bed as well as of standing up; the children know «Epu'ã» from 2.º grado.",
+   "evidence": [
+    "cv: apu'ã ajejuruhéi, ajovahéi ha aha kosináme",
+    "joj:hackaton: mba'e aravo epu'ã pyharevekue ||| a qué hora te levantas por las mañanas.",
+    "cv: Peteĩ ára ko'ẽme opáy ha opu'ã."
+   ]
+  },
+  {
+   "id": "u4.n1.w.3",
+   "by": "use",
+   "gn": "Ajovahéi",
+   "verdict": "ok",
+   "back": "Me lavo la cara",
+   "why": "One word for washing one's face, the one used at home; it stands beside «Ejepohéi» (the hands), which they have met.",
+   "evidence": [
+    "cv: Ajovahéi ha amopotĩ che rãi.",
+    "cv: Aike kotyjahuhápe ha ajovahéi.",
+    "Guasch, grammar: tereho ejovahéi, tereho ejepohéi"
+   ]
+  },
+  {
+   "id": "u4.n1.w.4",
+   "by": "use",
+   "gn": "Arambosa",
+   "verdict": "ok",
+   "back": "Desayuno",
+   "why": "The living form: arambosa 12 lines, orambosa 44. The two rivals were not found: «arambohasa» 0, «ha'u rambosa» 0. At home one also hears the loan (adesayuna, 1 line): both are right.",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei",
+    "cv: Mba'épa oĩ ñarambosa hag̃ua.",
+    "madlad (a lesson for Spanish speakers): Páy= Despertar/se * Pu'â = Levantar/se * Jovahéi = Lavar/se la cara * Jatapy = Hacer fuego * Rambosa = Desayunar"
+   ]
+  },
+  {
+   "id": "u4.n1.w.5",
+   "by": "use",
+   "gn": "Aha mbo'ehaópe",
+   "verdict": "ok",
+   "back": "Voy a la escuela",
+   "why": "The -pe they know from «Jaha mbo'ehaópe!». At home one also hears «escuela-pe»: both are right.",
+   "evidence": [
+    "tato: Aha mbo'ehaópe.",
+    "opus: Pyhareve aha mbo'ehape,",
+    "joj:hackaton: mitãnguéra oho mbo'ehaópe pyharevekue ||| los niños van a la escuela por la mañana."
+   ]
+  },
+  {
+   "id": "u4.n1.say.1",
+   "by": "use",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "verdict": "ok",
+   "back": "¿Cómo amaneciste?",
+   "why": "Taught since preescolar: the greeting of the morning.",
+   "evidence": [
+    "gscr (a blog of greetings): Mba'éichapa neko'ẽ? - ¡Buenos días! ¿Cómo amaneciste? . Cheko'ẽ porã, ha nde? . Amanecí bien, y tú? - Cheko'ẽ porã avei."
+   ]
+  },
+  {
+   "id": "u4.n1.say.2",
+   "by": "use",
+   "gn": "Cheko'ẽ porã, ha nde?",
+   "verdict": "ok",
+   "back": "Amanecí bien, ¿y vos?",
+   "why": "The usual answer, with the question given back; a blog of greetings and a play have the same three turns.",
+   "evidence": [
+    "gscr (a blog of greetings): Mba'éichapa neko'ẽ? - ¡Buenos días! ¿Cómo amaneciste? . Cheko'ẽ porã, ha nde? . Amanecí bien, y tú? - Cheko'ẽ porã avei.",
+    "gscr (a play): Mba'éichapa neko'ẽ Kito? 68- KITO: Cheko'ẽ porãmínte, ha nde? 69- LEU: Che ko'ẽ porãnte avei..."
+   ]
+  },
+  {
+   "id": "u4.n1.say.3",
+   "by": "use",
+   "gn": "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?",
+   "verdict": "ok",
+   "back": "Yo también amanecí bien. ¿Qué hacés a la mañana?",
+   "why": "It answers the «ha nde?» and opens the next thing. Right after a greeting «pyhareve» might be heard as «this morning», but the child's answer fits both, and the ministry uses the bare word for what one does every day.",
+   "evidence": [
+    "cv: Cheko'ẽ porã avei.",
+    "opus: Mba'épa rejapo pyhareve, asaje, ka'aru, ha pyhare",
+    "MEC, guide for the 2.º ciclo 2021, p. 62: He'i mba'épa ojapo hógape pyhareve, ka'aru ha pyharekue."
+   ]
+  },
+  {
+   "id": "u4.n1.say.4",
+   "by": "use",
+   "gn": "Arambosa ha aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "Desayuno y voy a la escuela.",
+   "why": "It answers the question with two cards of the night; «ha» between two verbs is right.",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei",
+    "opus: Pyhareve aha mbo'ehape,"
+   ]
+  },
+  {
+   "id": "u4.n1.say.5",
+   "by": "use",
+   "gn": "Jaha mbo'ehaópe!",
+   "verdict": "ok",
+   "back": "¡Vamos a la escuela!",
+   "why": "Taught in 2.º grado, and it takes up the child's last words.",
+   "evidence": [
+    "wiki: Néike mitãnguéra jaha mbo'ehaópe"
+   ]
+  },
+  {
+   "id": "u4.n1.say.6",
+   "by": "use",
+   "gn": "Néi, jaha!",
+   "verdict": "ok",
+   "back": "Bueno, ¡vamos!",
+   "why": "«Néi» agrees to what the other proposes, which is what it does here.",
+   "evidence": [
+    "cv: Néi, jaha upéicharõ.",
+    "cv: Néi, jaha lo mitã."
+   ]
+  },
+  {
+   "id": "u4.n2.title",
+   "by": "use",
+   "gn": "Ka'aru ha pyhare",
+   "verdict": "ok",
+   "back": "La tarde y la noche",
+   "why": "Both words taught in 1.º grado."
+  },
+  {
+   "id": "u4.n2.w.1",
+   "by": "use",
+   "gn": "Añembosarái",
+   "verdict": "ok",
+   "back": "Juego",
+   "why": "The plain first person of the «Ñañembosarái!» they know. «Ahuga» is the loan of every yard: both are right.",
+   "evidence": [
+    "joj:hackaton: Añembosarái tenis ||| he jugado al tenis.",
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei",
+    "opus (the loan): Arekópe 10 áño, ahuga jave tuka'ẽkañy"
+   ]
+  },
+  {
+   "id": "u4.n2.w.2",
+   "by": "use",
+   "gn": "Ajapo che rembiaporã",
+   "verdict": "ok",
+   "back": "Hago mi tarea",
+   "why": "«tembiaporã» is tembiapo with -rã, what is to be done, and so homework; with «che» it is «rembiaporã»: right. «tembiapo» alone is any work, done or not, and would say less. The whole line was read aloud by a volunteer. «taréa» is as common at home: both are right.",
+   "evidence": [
+    "cv: Che ajapo che rembiaporã.",
+    "smol: he'i chéve oguerekoha tembiaporã matemáticas-pe mbo'esyry pokõihápe g̃uarã.",
+    "web (the loan): Guille, orekóva 17 áño, ojapopáma itaréa kolehiopegua"
+   ]
+  },
+  {
+   "id": "u4.n2.w.3",
+   "by": "use",
+   "gn": "Aipytyvõ che sýpe",
+   "verdict": "ok",
+   "back": "Ayudo a mi mamá",
+   "why": "«pytyvõ» takes -pe for the person helped, and the accent of «sýpe» is right. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "wiki: ojapopaitéma tembiapo ogapýpegua, oipytyvõ isýpe.",
+    "cv: Aguyje mante ndéve reipytyvõhaguére che sýpe",
+    "cv: Chéniko sapy'amimi aipytyvõ lo mitãme."
+   ]
+  },
+  {
+   "id": "u4.n2.w.4",
+   "by": "use",
+   "gn": "Ajahu",
+   "verdict": "ok",
+   "back": "Me baño",
+   "why": "The everyday verb for a whole bath or shower.",
+   "evidence": [
+    "cv: Aháta ajahu.",
+    "tato: Akóinte ajahu aha mboyve che rupápe."
+   ]
+  },
+  {
+   "id": "u4.n2.w.5",
+   "by": "use",
+   "gn": "Akaru pyhare",
+   "verdict": "fix",
+   "back": "Como a la noche (ceno)",
+   "why": "Only the syllables are wrong. The Guarani stands: «okaru pyhare» is to have dinner and «karu pyhare» the dinner; «akaru» alone is just «I eat». (The first person itself was not found; at home one says «asena», and both are right.) But [A·ka·ru] is left over from the draft «Akaru»: the card would show those three syllables under «Akaru pyhare», and wherever the word is built from its syllables the child would get three boxes for a phrase of six. They should be A·ka·ru·py·ha·re, as «ñandu guasu» has ña·ndu·gua·su, or none, like the unit's other phrases.",
+   "better": "Akaru pyhare [A·ka·ru·py·ha·re]",
+   "evidence": [
+    "gscr (news): okaru pyhare hikuái Enrique Bacchetta rógape.",
+    "glot: oguapy peteĩ mesa jerére okaru pyhare peteĩ Toronto-gua karuhápe.",
+    "opus (the loan): aguahẽ ógape ka'aru putũma, namerendái, ne'ĩra ni asena"
+   ]
+  },
+  {
+   "id": "u4.n2.w.6",
+   "by": "use",
+   "gn": "Ake",
+   "verdict": "ok",
+   "back": "Duermo",
+   "why": "The everyday verb.",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei",
+    "web (a song): Pyhare ake che'año tyre' ỹ."
+   ]
+  },
+  {
+   "id": "u4.n2.s.1",
+   "by": "use",
+   "gn": "Ka'aru añembosarái che irũ ndive.",
+   "verdict": "ok",
+   "back": "A la tarde juego con mi amiga (o mi amigo).",
+   "why": "Time, then the verb, then with whom: the order in which people tell their day. «irũ» is amiga or amigo, so the Spanish may follow the picture. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei",
+    "joj:libro_gn: Che irũ ndive, ojehairãngue Che irũ ndie (con mi compañero)"
+   ]
+  },
+  {
+   "id": "u4.n2.s.2",
+   "by": "use",
+   "gn": "Pyhare ake che rupápe.",
+   "verdict": "ok",
+   "back": "A la noche duermo en mi cama.",
+   "why": "«tupa» with «che» and -pe is «che rupápe»: right. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "web (a song): Pyhare ake che'año tyre' ỹ.",
+    "glot: Tita oñemokunu'ũ ha oke che rupápe",
+    "tato: Akóinte ajahu aha mboyve che rupápe."
+   ]
+  },
+  {
+   "id": "u4.n3.title",
+   "by": "use",
+   "gn": "Aipota, aikotevẽ",
+   "verdict": "ok",
+   "back": "Quiero, necesito",
+   "why": "Two verbs side by side, as a title may; the Spanish joins them with «y»."
+  },
+  {
+   "id": "u4.n3.w.1",
+   "by": "use",
+   "gn": "Chevare'a",
+   "verdict": "ok",
+   "back": "Tengo hambre",
+   "why": "One word, written like the «Chekane'õma!» they know.",
+   "evidence": [
+    "cv: Chevare'a."
+   ]
+  },
+  {
+   "id": "u4.n3.w.2",
+   "by": "use",
+   "gn": "Aipota pe vakapipopo",
+   "verdict": "ok",
+   "back": "Quiero esa pelota",
+   "why": "«Aipota pe …» is right for a thing one points at. «vakapipopo» is the word of the school and the press (there mostly football, but the thing too); at home one says «pelóta», and the old word is «manga»: all are right. It is new and long, so the card must do its work. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "joj:hackaton: mba'éihagua vakapipopo ha'e morotĩva ||| qué pelota es blanca.",
+    "web (on the names of the ball): El otro nombre Guarani que recibe el balón o la pelota es vakapipopo",
+    "cv (the loan): Hatãiterei opyvoíkuri pe pelota-re."
+   ]
+  },
+  {
+   "id": "u4.n3.w.3",
+   "by": "use",
+   "gn": "Ndaipotái",
+   "verdict": "ok",
+   "back": "No quiero",
+   "why": "The plain no to a wish. It is said of a ball and never of food, so nobody at home will mind.",
+   "evidence": [
+    "tato: Ndaipotái péva, itujáma.",
+    "tato: Nahániri, ndaipotái."
+   ]
+  },
+  {
+   "id": "u4.n3.w.4",
+   "by": "use",
+   "gn": "Aikotevẽ haiha ha kuatia",
+   "verdict": "ok",
+   "back": "Necesito lápiz y papel",
+   "why": "Both nouns were taught in 1.º grado («kuatia» as the sheet one asks for). Guarani needs no «un, una», and the pair is an everyday one. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "web: ichupe haiha ha kuatia: “opinta haguã ifuturo”, he'iva Ogwa-pe.",
+    "wiki: Amo mitã'i akã-hatã, ojoguava'ekue kuatia ha haiha kuehe, péina ohóma im-bo'ehaópe.",
+    "tato: Aikotevẽ hína kunu'ũ ha pirapire."
+   ]
+  },
+  {
+   "id": "u4.n3.w.5",
+   "by": "use",
+   "gn": "Ndaikatúi aha",
+   "verdict": "ok",
+   "back": "No puedo ir",
+   "why": "«ndaikatúi» with the second verb bare, in the same person: Guasch gives this very phrase, and in a play the rain is the reason, as in the picture.",
+   "evidence": [
+    "gscr (a play): Tuichaiterei oky ha ndaikatúi aha.",
+    "Guasch, grammar: ndaikatúi aha no puedo ir"
+   ]
+  },
+  {
+   "id": "u4.n3.w.6",
+   "by": "use",
+   "gn": "Ajapova'erã che rembiaporã",
+   "verdict": "ok",
+   "back": "Tengo que hacer mi tarea",
+   "why": "«-va'erã» joined to the verb is having to; a grammar's own example is the homework a teacher leaves. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "wiki (a grammar's example): Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára",
+    "cv: Che ajapo che rembiaporã."
+   ]
+  },
+  {
+   "id": "u4.n3.s.1",
+   "by": "use",
+   "gn": "Ndaikatúi aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "No puedo ir a la escuela.",
+   "why": "The card of the rain with the card of the school. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "gscr (a play): Tuichaiterei oky ha ndaikatúi aha.",
+    "opus: Pyhareve aha mbo'ehape,"
+   ]
+  },
+  {
+   "id": "u4.n3.s.2",
+   "by": "use",
+   "gn": "Ha'use chipa ha kamby.",
+   "verdict": "ok",
+   "back": "Quiero comer chipa y tomar leche.",
+   "why": "-'use holds for milk: «ha'u» is to eat, and to drink anything but water («hay'u»). With chipa the usual drink is cocido («chipa ha kojói»), but milk is just as true of a child. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "web (a grammar, p. 71): ha'use kamby haku vai, quiero leche bien caliente.",
+    "joj:anlp: Ha'usete chokoláte kambýre. ||| Me gustaría un vaso de leche con chocolate.",
+    "joj:anlp: Ndaikatúi ha'u kamby. ||| No puedo beber leche."
+   ]
+  },
+  {
+   "id": "u4.n3.say.1",
+   "by": "use",
+   "gn": "Mba'épa reipota?",
+   "verdict": "ok",
+   "back": "¿Qué querés?",
+   "why": "The everyday question to someone who comes to you.",
+   "evidence": [
+    "web: Ajúma. Mba'épa reipota!"
+   ]
+  },
+  {
+   "id": "u4.n3.say.2",
+   "by": "use",
+   "gn": "Chevare'a. Ha'use chipa.",
+   "verdict": "ok",
+   "back": "Tengo hambre. Quiero comer chipa.",
+   "why": "It answers with the reason and the wish, as children ask at home.",
+   "evidence": [
+    "cv: Chevare'a.",
+    "cv: Che ha'use chipa héva.",
+    "web (title of a poem): MAMA, HA'USE GALLÉTA"
+   ]
+  },
+  {
+   "id": "u4.n3.say.3",
+   "by": "use",
+   "gn": "Ejapyhy. Ñañembosarái!",
+   "verdict": "ok",
+   "back": "Agarrá. ¡Juguemos!",
+   "why": "Right, and taught since 1.º grado: «take it», said as the chipa is held out. At home one hands a thing over with «Kóina» more often («kóina» 260 lines, «ejapyhy» 66, both with other uses too), and one story has both ways in one breath. Worth teaching one day; no reason to change a line the children know.",
+   "evidence": [
+    "gscr (a story: handing over money, both ways): ¡Kóina nde pirapire, … eipyhy nde virumi! Ha ambohasa chupe",
+    "joj:blogs: Kóina ápe he'u kóva. ||| Aquí tienes esto.",
+    "Guasch, grammar: eipyhy ko kyse (= kóina ápe ko kyse)"
+   ]
+  },
+  {
+   "id": "u4.n3.say.4",
+   "by": "use",
+   "gn": "Ndaikatúi, Mborevi'i. Ajapova'erã che rembiaporã.",
+   "verdict": "ok",
+   "back": "No puedo, Mborevi'i. Tengo que hacer mi tarea.",
+   "why": "A polite no: «I can't», the friend's name, the reason. It answers «Ñañembosarái!», not the chipa. A grandmother would want an «Aguyje» for the chipa first; the thanks come in the last line.",
+   "evidence": [
+    "gscr (a play): Tuichaiterei oky ha ndaikatúi aha.",
+    "wiki (a grammar's example): Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára",
+    "cv: Che ajapo che rembiaporã."
+   ]
+  },
+  {
+   "id": "u4.n3.say.5",
+   "by": "use",
+   "gn": "Roipytyvõta. Ha upéi ñañembosarái!",
+   "verdict": "ok",
+   "back": "Te voy a ayudar. ¡Y después jugamos!",
+   "why": "«ro-» is I to one person, the child, and the children know «Héẽ, roipytyvõta»; to several it would be «poipytyvõta». The line answers the reason just given.",
+   "evidence": [
+    "cv: Ani rekyhyjéti, che roipytyvõta.",
+    "cv: Tanepytyvõna ha upéi jaha jaterere."
+   ]
+  },
+  {
+   "id": "u4.n3.say.6",
+   "by": "use",
+   "gn": "Néi, aguyje!",
+   "verdict": "ok",
+   "back": "Bueno, ¡gracias!",
+   "why": "It takes the offer and thanks for it.",
+   "evidence": [
+    "web: Néi, aguyje ndéve"
+   ]
+  },
+  {
+   "id": "u4.day.title",
+   "by": "use",
+   "gn": "Ko'ẽ guive pyhare peve",
+   "verdict": "ok",
+   "back": "Desde que amanece hasta la noche",
+   "why": "Attested word for word, by three people telling of their work. As the name of a game it says just what is played.",
+   "evidence": [
+    "tato: Amba'apo ko'ẽ guive pyhare peve.",
+    "wiki: omombe'u chéve omba'apoha ko'ẽ guive pyhare peve hogayguakuérandi.",
+    "web (a tale): Che ambohyru péra, ko'ẽ guive pyhare peve."
+   ]
+  },
+  {
+   "id": "u4.day.open",
+   "by": "use",
+   "gn": "Mba'épa ajapo pyhareve, ka'aru ha pyhare?",
+   "verdict": "ok",
+   "back": "¿Qué hago a la mañana, a la tarde y a la noche?",
+   "why": "The ministry's guide has the same three words in the same order for the same exercise. The «I» is the child who tells the day. What a native misses is «asaje», the hours of the siesta, which people name when they tell theirs; but the app has taught three parts and the ministry keeps to three. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "MEC, guide for the 2.º ciclo 2021, p. 62: Jahecha ta'anga ohechaukáva tembiapo jajapóva ógape pyhareve, ka'aru ha pyhare.",
+    "MEC, guide for the 2.º ciclo 2021, p. 62: He'i mba'épa ojapo hógape pyhareve, ka'aru ha pyharekue.",
+    "opus: Mba'épa rejapo pyhareve, asaje, ka'aru, ha pyhare"
+   ]
+  },
+  {
+   "id": "u4.day.ask",
+   "by": "use",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "The general word for «when», taught in 3.º grado; a part of the day answers it well (for the clock one asks «Mba'e aravópe?»). No line was found where «pyhareve» or «ka'aru» is the answer.",
+   "evidence": [
+    "tato: Araka'épa rehóta?",
+    "cv: Araka'épa jajoechajeýta."
+   ]
+  },
+  {
+   "id": "u4.day.1",
+   "by": "use",
+   "gn": "Pyhareve apu'ã.",
+   "verdict": "ok",
+   "back": "A la mañana me levanto.",
+   "why": "The bare time word first and the verb after it is how people tell their day: see the glot line. «pyharevekue» would say «in the mornings» more plainly, but the ministry uses the bare words for the same thing. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "glot: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake. Ha nde",
+    "bible (1 Re 3:21): Pyhareve apu'ãvo amokambu haguã che memby, ahecha omano hague.",
+    "MEC, guide for the 2.º ciclo 2021, p. 62: Jahecha ta'anga ohechaukáva tembiapo jajapóva ógape pyhareve, ka'aru ha pyhare."
+   ]
+  },
+  {
+   "id": "u4.day.2",
+   "by": "use",
+   "gn": "Pyhareve ajovahéi.",
+   "verdict": "ok",
+   "back": "A la mañana me lavo la cara.",
+   "why": "Same pattern as u4.day.1, same verb as the card. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "cv: Ajovahéi ha amopotĩ che rãi.",
+    "glot: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake. Ha nde"
+   ]
+  },
+  {
+   "id": "u4.day.3",
+   "by": "use",
+   "gn": "Pyhareve arambosa.",
+   "verdict": "ok",
+   "back": "A la mañana desayuno.",
+   "why": "Attested word for word in people's accounts of their day.",
+   "evidence": [
+    "glot: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake. Ha nde",
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.day.4",
+   "by": "use",
+   "gn": "Pyhareve aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "A la mañana voy a la escuela.",
+   "why": "Attested but for the loose spelling «mbo'ehape» of the opus line; the card's «mbo'ehaópe» is the right one.",
+   "evidence": [
+    "opus: Pyhareve aha mbo'ehape,",
+    "joj:hackaton: mitãnguéra oho mbo'ehaópe pyharevekue ||| los niños van a la escuela por la mañana."
+   ]
+  },
+  {
+   "id": "u4.day.5",
+   "by": "use",
+   "gn": "Ka'aru aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "A la tarde voy a la escuela.",
+   "why": "As true as the one before: many children have the afternoon shift. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "opus: Che angirû oho mbo'ehaópe ka'arukue.",
+    "cv: Pyhareve ha ka'aru omba'apo upépe."
+   ]
+  },
+  {
+   "id": "u4.day.6",
+   "by": "use",
+   "gn": "Ka'aru ajapo che rembiaporã.",
+   "verdict": "ok",
+   "back": "A la tarde hago mi tarea.",
+   "why": "Same pattern as u4.day.1, same phrase as the card. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "cv: Che ajapo che rembiaporã.",
+    "glot: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake. Ha nde"
+   ]
+  },
+  {
+   "id": "u4.day.7",
+   "by": "use",
+   "gn": "Ka'aru añembosarái.",
+   "verdict": "ok",
+   "back": "A la tarde juego.",
+   "why": "Attested word for word.",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.day.8",
+   "by": "use",
+   "gn": "Ka'aru aipytyvõ che sýpe.",
+   "verdict": "ok",
+   "back": "A la tarde ayudo a mi mamá.",
+   "why": "Same pattern as u4.day.1, same phrase as the card. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "wiki: ojapopaitéma tembiapo ogapýpegua, oipytyvõ isýpe.",
+    "cv: Aguyje mante ndéve reipytyvõhaguére che sýpe",
+    "glot: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake. Ha nde"
+   ]
+  },
+  {
+   "id": "u4.day.9",
+   "by": "use",
+   "gn": "Pyhare ajahu.",
+   "verdict": "ok",
+   "back": "A la noche me baño.",
+   "why": "Right and true of many homes. Others bathe the children at dusk (cv, the second line), but the sentence names its own time, so no child can place it wrong. The exact pair of words was not found.",
+   "evidence": [
+    "cv: Pyhare oújepi ojahu ho'u ho'úva ha oñeno oke.",
+    "cv: Ka'arupytũvo, mitã ojahu ha ipotĩ'asýma",
+    "tato: Akóinte ajahu aha mboyve che rupápe."
+   ]
+  },
+  {
+   "id": "u4.day.10",
+   "by": "use",
+   "gn": "Pyhare ajohéi che rãi.",
+   "verdict": "ok",
+   "back": "A la noche me lavo los dientes.",
+   "why": "«ajohéi che rãi» is to wash one's teeth, as Paraguayan Spanish says it too; «amopotĩ che rãi» is as good. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "tato: Che ajohéi aína che rãi.",
+    "wiki: iñakãjohéi porã ha ojohéi avei hãi ha ijuru.",
+    "cv: Ajovahéi ha amopotĩ che rãi."
+   ]
+  },
+  {
+   "id": "u4.day.11",
+   "by": "use",
+   "gn": "Pyhare ake.",
+   "verdict": "ok",
+   "back": "A la noche duermo.",
+   "why": "Attested word for word, and it closes the accounts of the day just so.",
+   "evidence": [
+    "glot: Pyhareve arambosa kamby arroz , asaje apurahéi Ñane Retã Purahéi Guasu, ka'aru añembo'e tupãsyme, ha pyhare ake. Ha nde",
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive, asaje aguata parque Ñu Guasume, ka'aru añembosarái play, ha pyhare ake avei",
+    "web (a song): Pyhare ake che'año tyre' ỹ."
+   ]
+  },
+  {
+   "id": "u4.day.done",
+   "by": "use",
+   "gn": "Tandepyhare porãite!",
+   "verdict": "ok",
+   "back": "¡Que tengas muy buenas noches!",
+   "why": "Taught since preescolar; right when the stars are out.",
+   "evidence": [
+    "smol: Tandepyhare porãite, chemborayhu"
+   ]
+  },
+  {
+   "id": "u4.day.12",
+   "by": "use",
+   "gn": "Akaru pyhare.",
+   "verdict": "ok",
+   "back": "Como a la noche (ceno).",
+   "why": "The card of night 2 said as a sentence. Here the time word comes last and in the others first; «pyhare» is heard all the same. Not found word for word; the evidence shows its parts.",
+   "evidence": [
+    "gscr (news): okaru pyhare hikuái Enrique Bacchetta rógape.",
+    "glot: oguapy peteĩ mesa jerére okaru pyhare peteĩ Toronto-gua karuhápe.",
+    "tato: Tom, mba'e reipota karu pyharerã?"
+   ]
+  },
+  {
+   "id": "u4.es.care",
+   "by": "use",
+   "gn": "En casa también se dice ahuga, taréa y asena: usen las dos palabras.",
+   "verdict": "doubt",
+   "why": "Spanish. It is true: the three loans are everyday words. It is not clear: it names three words and then says «las dos palabras», and it does not tell which card each one goes with. «Tarea» is easy to guess; that «asena» is «akaru pyhare» is not, for a parent who has not seen the card. Naming the pairs settles both. If there is room, «pelóta (vakapipopo)» is the other word a home will miss.",
+   "better": "En casa también se dice ahuga (añembosarái), taréa (tembiaporã) y asena (akaru pyhare). Las dos formas valen: usen las dos.",
+   "evidence": [
+    "opus (the loan): Arekópe 10 áño, ahuga jave tuka'ẽkañy",
+    "web (the loan): Guille, orekóva 17 áño, ojapopáma itaréa kolehiopegua",
+    "opus (the loan): aguahẽ ógape ka'aru putũma, namerendái, ne'ĩra ni asena"
+   ]
+  },
+  {
+   "id": "u4.es.day.1",
+   "by": "use",
+   "gn": "Escuchá y tocá cuándo es.",
+   "verdict": "ok",
+   "why": "Spanish. Clear with the three parts of the day in sight."
+  },
+  {
+   "id": "u4.es.day.2",
+   "by": "use",
+   "gn": "¿Cuándo es? ¿A la mañana, a la tarde o a la noche?",
+   "verdict": "ok",
+   "why": "Spanish. «A la mañana, a la tarde, a la noche» is how it is said in Paraguay."
+  },
+  {
+   "id": "u4.es.day.3",
+   "by": "use",
+   "gn": "Esa es la tarde.",
+   "verdict": "ok",
+   "why": "Spanish. It tells the child what it tapped, without scolding."
+  },
+  {
+   "id": "u4.es.day.4",
+   "by": "use",
+   "gn": "5 de 6 a la primera. ¡Mirá cómo pasa el día!",
+   "verdict": "ok",
+   "why": "Spanish. Clear, and it compares the child with nobody."
+  }
+ ],
+ "changed": [
+  {
+   "id": "u4.title",
+   "from": "Che ára · Mi día",
+   "to": "Ára ha ára · Cada día: lo que hago y lo que quiero",
+   "why": "«Che ára» is first one's feast day or one's hour (Sy ára, Mitã ára); «ára ha ára», every day, is in over a thousand lines of the texts and covers the three nights."
+  },
+  {
+   "id": "u4.n2.w.5",
+   "from": "Akaru pyhare · Ceno, with the syllables A·ka·ru",
+   "to": "Akaru pyhare · Ceno, with no syllables under it",
+   "why": "They were those of an earlier card, «Akaru», and spelled half of this one."
+  },
+  {
+   "id": "u4.n3.s.2",
+   "from": "Ha'use chipa ha kamby. · Quiero chipa y leche.",
+   "to": "Ha'use chipa ha kamby. · Quiero comer chipa y tomar leche.",
+   "why": "On the night that teaches «aipota» as «quiero», «ha'use» is «quiero comer» (and drink: milk goes with it, water with «hay'use»)."
+  },
+  {
+   "id": "u4.n3.say.4",
+   "from": "Ndaikatúi, Mborevi'i. Ajapova'erã che rembiaporã. · No puedo, Mborevi'i. Tengo que hacer mi tarea.",
+   "to": "Aguyje! Ndaikatúi, ajapova'erã che rembiaporã. · ¡Gracias! No puedo: tengo que hacer mi tarea.",
+   "why": "A chipa has just been handed over: first the thanks, as in every earlier dialogue of the app."
+  },
+  {
+   "id": "u4.es.care",
+   "from": "En casa también se dice ahuga, taréa y asena: usen las dos palabras.",
+   "to": "También se dice ahuga (añembosarái), taréa (tembiaporã) y asena (akaru pyhare): usen las dos formas.",
+   "why": "Three words were named and then «las dos»; each now stands beside the card it goes with."
+  },
+  {
+   "id": "u4.es.day.1",
+   "from": "Escuchá y tocá cuándo es.",
+   "to": "Escuchá y elegí cuándo es.",
+   "why": "«Tocá cuando…» is also «wait, and tap then»."
+  }
+ ],
+ "rejected": [],
+ "rechecks": [
+  {
+   "id": "u4.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ára ha ára",
+   "verdict": "ok",
+   "back": "Día a día (todos los días)",
+   "why": "Right, and the common way to say «todos los días»: 1,555 lines in the corpus, beside «opa ára» (2,563) and «ko'ẽ ko'ẽre» (249), so nothing would do the work clearly better. It is found as a heading and in a definition of what a habit is. It covers the three nights: the morning, the afternoon and the night are the day, and wanting and needing is what a child says every day. The app's Spanish adds what the unit is about; it does not mistranslate the name.",
+   "evidence": [
+    "joj:anlp: Ña Faulk omboguata peteî HONDA sa'yju ára ha ára oho haĝua omba'apo. ||| La señora Faulk conducía un Honda amarillo todos los días para ir a trabajar.",
+    "opus: Jepokuaa: tapiate, he'ise upe jajapóva manterei, ára ha ára.",
+    "hplt (heading): Finanzas Personales ha Jeporu ára ha ára"
+   ]
+  },
+  {
+   "id": "u4.n1.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhareve",
+   "verdict": "ok",
+   "back": "La mañana (a la mañana)",
+   "why": "The app has taught it as «la mañana».",
+   "evidence": [
+    "madlad (dictionary): mañana. f. Pyhareve."
+   ]
+  },
+  {
+   "id": "u4.n1.w.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Apáy",
+   "verdict": "ok",
+   "back": "Me despierto",
+   "why": "Right: the accent stands because the stress falls on the first vowel of the closing áy. It is the waking itself, before getting up.",
+   "evidence": [
+    "madlad (dictionary): despertar. tr. Mombáy. 2. prnl. Páy.",
+    "cv: Peteĩ ára ko'ẽme opáy ha opu'ã."
+   ]
+  },
+  {
+   "id": "u4.n1.w.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Apu'ã",
+   "verdict": "ok",
+   "back": "Me levanto",
+   "why": "Right, puso and nasal mark in place; no accent, since the stress is on the last syllable.",
+   "evidence": [
+    "joj:hackaton: mba'e aravo epu'ã pyharevekue ||| a qué hora te levantas por las mañanas",
+    "cv: apu'ã ajejuruhéi, ajovahéi ha aha kosináme"
+   ]
+  },
+  {
+   "id": "u4.n1.w.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ajovahéi",
+   "verdict": "ok",
+   "back": "Me lavo la cara",
+   "why": "Right: one verb for washing one's own face; found in the first person right after getting up, as in the app's order.",
+   "evidence": [
+    "madlad (dictionary): lavarse la c. Jovahéi.",
+    "cv: apu'ã ajejuruhéi, ajovahéi ha aha kosináme",
+    "Guasch: tereho ejovahéi"
+   ]
+  },
+  {
+   "id": "u4.n1.w.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Arambosa",
+   "verdict": "ok",
+   "back": "Desayuno",
+   "why": "Right. The same dictionary also lists rambosa under «almorzar», but set beside karu and merenda in one sentence it is the meal translated «desayunar», and that is how the learners' texts use it.",
+   "evidence": [
+    "joj:abc: orambosa, okaru ha omerenda. ||| …desayunar, almorzar o merendar.",
+    "madlad (dictionary): desayunar. intr. Rambosa.",
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive"
+   ]
+  },
+  {
+   "id": "u4.n1.w.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aha mbo'ehaópe",
+   "verdict": "ok",
+   "back": "Voy a la escuela",
+   "why": "Right, word for word as people write it.",
+   "evidence": [
+    "tato: Aha mbo'ehaópe.",
+    "web: Vou à escola. Aha mbo'ehaópe."
+   ]
+  },
+  {
+   "id": "u4.n1.say.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'éichapa neko'ẽ?",
+   "verdict": "ok",
+   "back": "¡Buen día! ¿Cómo amaneciste?",
+   "why": "The greeting the app has taught since preescolar, joined as the Academia joins it.",
+   "evidence": [
+    "gscr (play, a mother and her sons at breakfast): Mba'éichapa che sy?. Mba'éichapa neko'ê?."
+   ]
+  },
+  {
+   "id": "u4.n1.say.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Cheko'ẽ porã, ha nde?",
+   "verdict": "ok",
+   "back": "Amanecí bien, ¿y vos?",
+   "why": "Right, and the usual answer to that greeting.",
+   "evidence": [
+    "gscr (same play): Cheko'ê porâ che memby ha nde?."
+   ]
+  },
+  {
+   "id": "u4.n1.say.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?",
+   "verdict": "ok",
+   "back": "Yo también amanecí bien. ¿Qué hacés a la mañana?",
+   "why": "Right: it answers «ha nde?» and then asks what the unit is about. The bare «pyhareve» for a habit is attested in this very question.",
+   "evidence": [
+    "gscr (same play): Cheko'ê porâ avei.",
+    "opus: Mba'épa rejapo pyhareve, asaje, ka'aru, ha pyhare"
+   ]
+  },
+  {
+   "id": "u4.n1.say.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Arambosa ha aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "Desayuno y voy a la escuela.",
+   "why": "Right: both verbs in the first person, and it answers «Mba'épa rejapo pyhareve?» with two cards of the night.",
+   "evidence": [
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive",
+    "tato: Aha mbo'ehaópe."
+   ]
+  },
+  {
+   "id": "u4.n1.say.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Jaha mbo'ehaópe!",
+   "verdict": "ok",
+   "back": "¡Vamos a la escuela!",
+   "why": "Taught word for word in 2.º grado; it takes up the school the child has just named."
+  },
+  {
+   "id": "u4.n1.say.6",
+   "by": "a fifth reader, after the settling",
+   "gn": "Néi, jaha!",
+   "verdict": "ok",
+   "back": "¡Dale, vamos!",
+   "why": "Right and natural as a yes to «Jaha…!».",
+   "evidence": [
+    "cv: Néi, jaha lo mitã."
+   ]
+  },
+  {
+   "id": "u4.n2.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'aru ha pyhare",
+   "verdict": "ok",
+   "back": "La tarde y la noche",
+   "why": "Two words the app has taught, joined by «ha»."
+  },
+  {
+   "id": "u4.n2.w.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Añembosarái",
+   "verdict": "ok",
+   "back": "Juego",
+   "why": "Right: ñembosarái in the first person, accent on the closing ái. The everyday loan «ahuga» is told to the grown-ups.",
+   "evidence": [
+    "wiki: Ñembosarái: To play (Che añembosarái: I play)",
+    "opus: ka'aru añembosarái play, ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.n2.w.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ajapo che rembiaporã",
+   "verdict": "ok",
+   "back": "Hago mi tarea",
+   "why": "Right: tembiaporã turns to rembiaporã after «che».",
+   "evidence": [
+    "cv: Che ajapo che rembiaporã.",
+    "madlad (dictionary): tarea. f. Tembiapo, mba'apo, tembiaporã."
+   ]
+  },
+  {
+   "id": "u4.n2.w.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aipytyvõ che sýpe",
+   "verdict": "ok",
+   "back": "Ayudo a mi mamá",
+   "why": "Right: aipytyvõ, and the person helped takes -pe (sýpe).",
+   "evidence": [
+    "opus: Pe mitã hekombo'e porã oipytyvõ che sýpe.",
+    "cv: Aguyje mante ndéve reipytyvõhaguére che sýpe"
+   ]
+  },
+  {
+   "id": "u4.n2.w.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ajahu",
+   "verdict": "ok",
+   "back": "Me baño",
+   "why": "Right: said of bathing the whole body.",
+   "evidence": [
+    "cv: Aháta ajahu.",
+    "tato: Akóinte ajahu aha mboyve che rupápe."
+   ]
+  },
+  {
+   "id": "u4.n2.w.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Akaru pyhare",
+   "verdict": "ok",
+   "back": "Como a la noche (ceno)",
+   "why": "Right: «karu pyhare» is the Guarani for «cenar», and the bare «Akaru» would only be «como». The everyday loan «asena» is told to the grown-ups.",
+   "evidence": [
+    "madlad (dictionary): cenar. intr. Karu pyhare.",
+    "gscr: Ropyta rokaru pyhare ore departamento-pe ha rohecha película"
+   ]
+  },
+  {
+   "id": "u4.n2.w.6",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ake",
+   "verdict": "ok",
+   "back": "Duermo",
+   "why": "Right.",
+   "evidence": [
+    "opus: ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.n2.s.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'aru añembosarái che irũ ndive.",
+   "verdict": "ok",
+   "back": "A la tarde juego con mi amigo (con mi amiga).",
+   "why": "Right. «Irũ» has no gender (taught as «amiga, amigo»), so «mi amiga» is one of its two true readings.",
+   "evidence": [
+    "opus: ka'aru añembosarái play, ha pyhare ake avei",
+    "joj:libro_gn: Che irũ ndive"
+   ]
+  },
+  {
+   "id": "u4.n2.s.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhare ake che rupápe.",
+   "verdict": "ok",
+   "back": "A la noche duermo en mi cama.",
+   "why": "Right: tupa turns to rupa after «che», and rupápe carries its accent.",
+   "evidence": [
+    "glot: Tita oñemokunu'ũ ha oke che rupápe",
+    "cv: Apytamive che rupápe."
+   ]
+  },
+  {
+   "id": "u4.n3.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aipota, aikotevẽ",
+   "verdict": "ok",
+   "back": "Quiero, necesito",
+   "why": "Right: the two verbs the night teaches, side by side; the same two are found together in running text.",
+   "evidence": [
+    "web: mba'épa oipota ha oikotevẽ"
+   ]
+  },
+  {
+   "id": "u4.n3.w.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Chevare'a",
+   "verdict": "ok",
+   "back": "Tengo hambre",
+   "why": "Right, joined as the Academia joins che- with these verbs.",
+   "evidence": [
+    "cv: Chevare'a.",
+    "joj:anlp: Che vare'a. ||| …Tenía hambre."
+   ]
+  },
+  {
+   "id": "u4.n3.w.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aipota pe vakapipopo",
+   "verdict": "ok",
+   "back": "Quiero esa pelota",
+   "why": "Right. The word is defined as the leather ball, the picture is a football, and unit 2 already uses it. In speech pelóta and manga are the everyday words, so expect a grandmother to say those; that is no error to mend.",
+   "evidence": [
+    "madlad (dictionary): pelota. f. Apu'apopo. p. de cuero. Vakapipopo.",
+    "joj:hackaton: mba'éihagua vakapipopo ha'e morotĩva ||| qué pelota es blanca",
+    "web: Irundy: Aipota pe kuatia aty"
+   ]
+  },
+  {
+   "id": "u4.n3.w.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ndaipotái",
+   "verdict": "ok",
+   "back": "No quiero",
+   "why": "Right: the whole negation, nda-…-i, with its accent.",
+   "evidence": [
+    "joj:hackaton: ndaipotái upéva itujáma ||| no quiero eso está viejo"
+   ]
+  },
+  {
+   "id": "u4.n3.w.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aikotevẽ haiha ha kuatia",
+   "verdict": "ok",
+   "back": "Necesito lápiz y papel (un lápiz y una hoja)",
+   "why": "Right. No article is needed; «un lápiz y una hoja» is how the app has taught both words.",
+   "evidence": [
+    "wiki: Amo mitã'i akã-hatã, ojoguava'ekue kuatia ha haiha kuehe",
+    "web: ichupe haiha ha kuatia: “opinta haguã ifuturo”"
+   ]
+  },
+  {
+   "id": "u4.n3.w.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ndaikatúi aha",
+   "verdict": "ok",
+   "back": "No puedo ir",
+   "why": "Right, and found with the very rain of the picture.",
+   "evidence": [
+    "Guasch: ndaikatúi aha",
+    "gscr (Rudi Torga): Tuichaiterei oky ha ndaikatúi aha."
+   ]
+  },
+  {
+   "id": "u4.n3.w.6",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ajapova'erã che rembiaporã",
+   "verdict": "ok",
+   "back": "Tengo que hacer mi tarea",
+   "why": "Right: -va'erã joined to the verb gives «tengo que».",
+   "evidence": [
+    "wiki: Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára",
+    "cv: Che ajapo che rembiaporã."
+   ]
+  },
+  {
+   "id": "u4.n3.s.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ndaikatúi aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "No puedo ir a la escuela.",
+   "why": "Right: the card's words plus a place the child knows.",
+   "evidence": [
+    "glot: ndaikatúi oho mbo'ehaópe",
+    "Guasch: ndaikatúi aha"
+   ]
+  },
+  {
+   "id": "u4.n3.s.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ha'use chipa ha kamby.",
+   "verdict": "ok",
+   "back": "Quiero comer chipa y tomar leche. (al pie de la letra: quiero «ingerir» chipa y leche, un solo verbo para las dos)",
+   "why": "Right, and the Spanish is right to use two verbs: 'u takes what is eaten and also milk, while y'u is for water, so one «ha'use» serves both things without a slip.",
+   "evidence": [
+    "cv: Che ha'use chipa héva.",
+    "joj:anlp: Ndaikatúi ha'u kamby. ||| No puedo beber leche.",
+    "madlad (dictionary): t. alimento líquido o sólido. 'U. t. agua. Y'u."
+   ]
+  },
+  {
+   "id": "u4.n3.say.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'épa reipota?",
+   "verdict": "ok",
+   "back": "¿Qué querés?",
+   "why": "Right and usual.",
+   "evidence": [
+    "opus: Mba'épa reipota? - he'i ichupe Tobías."
+   ]
+  },
+  {
+   "id": "u4.n3.say.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Chevare'a. Ha'use chipa.",
+   "verdict": "ok",
+   "back": "Tengo hambre. Quiero comer chipa.",
+   "why": "Right: it answers the question, first why, then what.",
+   "evidence": [
+    "cv: Chevare'a.",
+    "cv: Che ha'use chipa héva."
+   ]
+  },
+  {
+   "id": "u4.n3.say.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ejapyhy. Ñañembosarái!",
+   "verdict": "ok",
+   "back": "Tomá (agarrá). ¡Juguemos!",
+   "why": "Both parts are taught («Ejapyhy ko mbujape.», «Ñañembosarái!»). It hands over the chipa just asked for and opens the invitation that the next line declines."
+  },
+  {
+   "id": "u4.n3.say.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aguyje! Ndaikatúi, ajapova'erã che rembiaporã.",
+   "verdict": "ok",
+   "back": "¡Gracias! No puedo, tengo que hacer mi tarea.",
+   "why": "Right, and it answers both halves of the line before: «Aguyje!» the chipa, «Ndaikatúi» the game. The reason follows with no joining word, as in speech.",
+   "evidence": [
+    "wiki: Ndaikatúi, cero a cero gueterei",
+    "wiki: Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára"
+   ]
+  },
+  {
+   "id": "u4.n3.say.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Roipytyvõta. Ha upéi ñañembosarái!",
+   "verdict": "ok",
+   "back": "Te voy a ayudar. ¡Y después jugamos!",
+   "why": "Right: ro- for «yo a vos», -ta for what comes next; «ha upéi» with the let-us form is found in speech.",
+   "evidence": [
+    "cv: Ani rekyhyjéti, che roipytyvõta.",
+    "cv: Tanepytyvõna ha upéi jaha jaterere."
+   ]
+  },
+  {
+   "id": "u4.n3.say.6",
+   "by": "a fifth reader, after the settling",
+   "gn": "Néi, aguyje!",
+   "verdict": "ok",
+   "back": "¡Dale, gracias!",
+   "why": "Right: it says yes to the help and thanks for it, so the talk closes.",
+   "evidence": [
+    "web: Néi, aguyje ndéve"
+   ]
+  },
+  {
+   "id": "u4.day.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ko'ẽ guive pyhare peve",
+   "verdict": "ok",
+   "back": "Desde que amanece hasta la noche",
+   "why": "Right: guive and peve stand apart after a noun. To the letter it is «desde que amanece hasta la noche», which is what the Spanish says.",
+   "evidence": [
+    "tato: Amba'apo ko'ẽ guive pyhare peve.",
+    "wiki: ko'ë guive pyhare peve"
+   ]
+  },
+  {
+   "id": "u4.day.open",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'épa ajapo pyhareve, ka'aru ha pyhare?",
+   "verdict": "ok",
+   "back": "¿Qué hago a la mañana, a la tarde y a la noche?",
+   "why": "Right; the same question is found with the same bare time words.",
+   "evidence": [
+    "opus: Mba'épa rejapo pyhareve, asaje, ka'aru, ha pyhare"
+   ]
+  },
+  {
+   "id": "u4.day.ask",
+   "by": "a fifth reader, after the settling",
+   "gn": "Araka'épa?",
+   "verdict": "ok",
+   "back": "¿Cuándo?",
+   "why": "Taught in unit 2 of this grade and answered there with the same three words."
+  },
+  {
+   "id": "u4.day.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhareve apu'ã.",
+   "verdict": "ok",
+   "back": "A la mañana me levanto.",
+   "why": "Right. The time word stands first and bare, as in the learners' and writers' sentences found; pyharevekue is found too, and is no better here.",
+   "evidence": [
+    "bible: Pyhareve apu'ãvo amokambu haguã che memby",
+    "joj:hackaton: mba'e aravo epu'ã pyharevekue ||| a qué hora te levantas por las mañanas"
+   ]
+  },
+  {
+   "id": "u4.day.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhareve ajovahéi.",
+   "verdict": "ok",
+   "back": "A la mañana me lavo la cara.",
+   "why": "Right.",
+   "evidence": [
+    "cv: apu'ã ajejuruhéi, ajovahéi ha aha kosináme"
+   ]
+  },
+  {
+   "id": "u4.day.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhareve arambosa.",
+   "verdict": "ok",
+   "back": "A la mañana desayuno.",
+   "why": "Right, and found in this very order.",
+   "evidence": [
+    "glot: Pyhareve arambosa kamby arroz",
+    "opus: Che pyhareve arambosa cocido ryguasu rupi'a ndive"
+   ]
+  },
+  {
+   "id": "u4.day.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhareve aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "A la mañana voy a la escuela.",
+   "why": "Right.",
+   "evidence": [
+    "opus: Pyhareve aha mbo'ehape",
+    "joj:hackaton: mitãnguéra oho mbo'ehaópe pyharevekue ||| los niños van a la escuela por la mañana"
+   ]
+  },
+  {
+   "id": "u4.day.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'aru aha mbo'ehaópe.",
+   "verdict": "ok",
+   "back": "A la tarde voy a la escuela.",
+   "why": "Right, and true for the children of the afternoon shift.",
+   "evidence": [
+    "opus: Che angirû oho mbo'ehaópe ka'arukue."
+   ]
+  },
+  {
+   "id": "u4.day.6",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'aru ajapo che rembiaporã.",
+   "verdict": "ok",
+   "back": "A la tarde hago mi tarea.",
+   "why": "Right.",
+   "evidence": [
+    "cv: Che ajapo che rembiaporã."
+   ]
+  },
+  {
+   "id": "u4.day.7",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'aru añembosarái.",
+   "verdict": "ok",
+   "back": "A la tarde juego.",
+   "why": "Right, and found in this very order.",
+   "evidence": [
+    "opus: ka'aru añembosarái play, ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.day.8",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ka'aru aipytyvõ che sýpe.",
+   "verdict": "ok",
+   "back": "A la tarde ayudo a mi mamá.",
+   "why": "Right.",
+   "evidence": [
+    "opus: Pe mitã hekombo'e porã oipytyvõ che sýpe."
+   ]
+  },
+  {
+   "id": "u4.day.9",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhare ajahu.",
+   "verdict": "ok",
+   "back": "A la noche me baño.",
+   "why": "Right. Some children bathe earlier, but the sentence names its own part of the day, so the answer is never in doubt.",
+   "evidence": [
+    "tato: Akóinte ajahu aha mboyve che rupápe."
+   ]
+  },
+  {
+   "id": "u4.day.10",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhare ajohéi che rãi.",
+   "verdict": "ok",
+   "back": "A la noche me lavo los dientes.",
+   "why": "Right: johéi is the verb used for teeth, also in the dictionary's word for the toothbrush; tãi turns to rãi after «che».",
+   "evidence": [
+    "tato: Che ajohéi aína che rãi.",
+    "madlad (dictionary): c. de dientes. Tãi joheiha.",
+    "wiki: ojohéi avei hãi"
+   ]
+  },
+  {
+   "id": "u4.day.11",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pyhare ake.",
+   "verdict": "ok",
+   "back": "A la noche duermo.",
+   "why": "Right, and found in this very order.",
+   "evidence": [
+    "glot: ha pyhare ake",
+    "opus: ha pyhare ake avei"
+   ]
+  },
+  {
+   "id": "u4.day.done",
+   "by": "a fifth reader, after the settling",
+   "gn": "Tandepyhare porãite!",
+   "verdict": "ok",
+   "back": "¡Que tengas muy buenas noches!",
+   "why": "The app's own good night, taught since preescolar with this Spanish."
+  },
+  {
+   "id": "u4.day.12",
+   "by": "a fifth reader, after the settling",
+   "gn": "Akaru pyhare.",
+   "verdict": "ok",
+   "back": "Como a la noche. (Ceno.)",
+   "why": "Right. Here «pyhare» closes the sentence and also says the part of the day, so it can be answered like the others.",
+   "evidence": [
+    "madlad (dictionary): cenar. intr. Karu pyhare.",
+    "gscr: Ropyta rokaru pyhare ore departamento-pe ha rohecha película"
+   ]
+  },
+  {
+   "id": "u4.es.care",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "True, clear and natural. The three loans are in everyday use and each is set beside a form that means the same. A remark, not a doubt: the first and the third are quoted as on their cards, but «tembiaporã» stands on none, since the card says «che rembiaporã»; the dictionary form is right, and the line is for grown-ups.",
+   "evidence": [
+    "opus: Che ermána memby ohuga pe mitâ ndive korapýpe.",
+    "opus: Ñamoĩ chupe rejapo va'erãha nde taréa eskuelapegua",
+    "web: ne'ĩra ni asena ha omokõ hína ko'ápe"
+   ]
+  },
+  {
+   "id": "u4.es.day.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Clear, and in the app's own words («Escuchá y elegí»)."
+  },
+  {
+   "id": "u4.es.day.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Clear, and as people in Paraguay say the parts of the day; the same words as in unit 2."
+  },
+  {
+   "id": "u4.es.day.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "True: it names what was tapped and blames no one."
+  },
+  {
+   "id": "u4.es.day.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Clear; «a la primera» is the line the other games close with."
+  },
+  {
+   "id": "u4.n3.say.4",
+   "by": "a sixth reader, of the line cut in two",
+   "gn": "Aguyje! Ndaikatúi.",
+   "verdict": "ok",
+   "back": "Gracias. No me es posible.",
+   "why": "Bare «Ndaikatúi.» is a normal first-person refusal: in the two web examples it answers a request, once as a full sentence and once with the reason after it; spelling and accent are right. On its own it could also be the impersonal «no se puede», but between «Ñañembosarái!» and the reason in the next line it reads as the child's own «I can't».",
+   "evidence": [
+    "web: Ndaikatúi. Amoha'eño rire ha'éta ndéve",
+    "web: Ndaikatúi, ahata ysyrýpe añakãkarãi.",
+    "tato: Aguyje! — Mba'evére."
+   ]
+  },
+  {
+   "id": "u4.n3.say.5",
+   "by": "a sixth reader, of the line cut in two",
+   "gn": "Ajapova'erã che rembiaporã.",
+   "verdict": "ok",
+   "back": "Debo hacer mis deberes.",
+   "why": "A complete, correctly spelled sentence with the usual school word for homework; a Guarani Wikipedia article has almost the same sentence about what the teacher left. Right after the refusal it reads as the reason with no linking word needed, as in the madlad line, where Juan turns down an invitation because he has to work.",
+   "evidence": [
+    "wiki: Jajapova'erã tembiaporã ohejava'ekue ñandéve mbo'ehára",
+    "cv: Che ajapo che rembiaporã.",
+    "madlad: Juan — Ndikatúi, chéko amba'apo va'erã."
+   ]
+  }
+ ],
+ "revised": [
+  {
+   "where": "night 3, the fourth line of the talk",
+   "from": [
+    "Aguyje! Ndaikatúi, ajapova'erã che rembiaporã. · ¡Gracias! No puedo: tengo que hacer mi tarea."
+   ],
+   "to": [
+    "Aguyje! Ndaikatúi. · ¡Gracias! No puedo.",
+    "Ajapova'erã che rembiaporã. · Tengo que hacer mi tarea."
+   ],
+   "why": "Two lines in place of a long one: a child says them more easily, each with its own picture, the two the night has just taught; and the voice, which lost the puso of «ajapova'erã» in the middle of the long line in every one of 40 takes, says it at the beginning of a line. The two were read again («rechecks»)."
+  }
+ ],
+ "left": [
+  "u4.title: «Ára ha ára», every day, in over a thousand lines of the texts, is the unit's name; «Che ára», «Mi día» word for word, is first one's feast day or one's hour, as in Sy ára. Would a teacher name it otherwise, for example «Che rembiapo ára ha ára»?",
+  "For what one does every day, is the bare word as good as the one with -kue (pyharevekue, ka'arukue, pyharekue)? Both are in the texts, and the ministry's own line has one of each.",
+  "The day has three parts, as the ministry's item has: is asaje, with the midday meal and the siesta, missed?",
+  "ajapo che rembiaporã, aikotevẽ, añembosarái and akaru pyhare, or the loans many homes use (che taréa, ahuga, asena)? The line for grown-ups gives both.",
+  "Aipytyvõ che sýpe names the mother. Is there a natural way to say «ayudo en casa», for a child who lives with a grandmother or a father?",
+  "Pyhare ajahu: do most children bathe at night, or at dusk (ka'arupytũ)?",
+  "Ejapyhy, as the app says since 1.º grado, or Kóina or Na'ápe, to hand someone something?",
+  "Ha'use chipa ha kamby: does milk go with «ha'use», as here, and water with «hay'use», as 2.º grado has it?",
+  "vakapipopo, or what a class says, pelóta or manga?",
+  "Aikotevẽ haiha ha kuatia, with no «peteĩ»: right as it stands? The Spanish says «un lápiz y una hoja».",
+  "Aguyje! Ndaikatúi. Ajapova'erã che rembiaporã: is it how a child turns down a friend?",
+  "Of the dialogue that opens the day: do children answer «Cheko'ẽ porã, ha nde?», as the courses teach, or «Iporã, ha nde?»?"
+ ],
+ "final": {
+  "unit": {
+   "gn": "Ára ha ára",
+   "es": "Cada día: lo que hago y lo que quiero"
+  },
+  "nights": [
+   {
+    "gn": "Pyhareve",
+    "es": "La mañana",
+    "steps": true,
+    "foils": [
+     "Ake",
+     "Akaru pyhare"
+    ],
+    "words": [
+     {
+      "gn": "Apáy",
+      "es": "Me despierto",
+      "syl": [
+       "A",
+       "páy"
+      ]
+     },
+     {
+      "gn": "Apu'ã",
+      "es": "Me levanto",
+      "syl": [
+       "A",
+       "pu",
+       "'ã"
+      ]
+     },
+     {
+      "gn": "Ajovahéi",
+      "es": "Me lavo la cara",
+      "syl": [
+       "A",
+       "jo",
+       "va",
+       "héi"
+      ]
+     },
+     {
+      "gn": "Arambosa",
+      "es": "Desayuno",
+      "syl": [
+       "A",
+       "ra",
+       "mbo",
+       "sa"
+      ]
+     },
+     {
+      "gn": "Aha mbo'ehaópe",
+      "es": "Voy a la escuela"
+     }
+    ],
+    "say": [
+     {
+      "gn": "Mba'éichapa neko'ẽ?",
+      "es": "¡Buen día! ¿Cómo amaneciste?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Cheko'ẽ porã, ha nde?",
+      "es": "Amanecí bien, ¿y vos?"
+     },
+     {
+      "gn": "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?",
+      "es": "Yo también amanecí bien. ¿Qué hacés a la mañana?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Arambosa ha aha mbo'ehaópe.",
+      "es": "Desayuno y voy a la escuela."
+     },
+     {
+      "gn": "Jaha mbo'ehaópe!",
+      "es": "¡Vamos a la escuela!",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Néi, jaha!",
+      "es": "¡Bueno, vamos!"
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "steps",
+      "say"
+     ]
+    }
+   },
+   {
+    "gn": "Ka'aru ha pyhare",
+    "es": "La tarde y la noche",
+    "words": [
+     {
+      "gn": "Añembosarái",
+      "es": "Juego",
+      "syl": [
+       "A",
+       "ñe",
+       "mbo",
+       "sa",
+       "rái"
+      ]
+     },
+     {
+      "gn": "Ajapo che rembiaporã",
+      "es": "Hago mi tarea"
+     },
+     {
+      "gn": "Aipytyvõ che sýpe",
+      "es": "Ayudo a mi mamá"
+     },
+     {
+      "gn": "Ajahu",
+      "es": "Me baño",
+      "syl": [
+       "A",
+       "ja",
+       "hu"
+      ]
+     },
+     {
+      "gn": "Akaru pyhare",
+      "es": "Ceno"
+     },
+     {
+      "gn": "Ake",
+      "es": "Duermo",
+      "syl": [
+       "A",
+       "ke"
+      ]
+     }
+    ],
+    "day": [
+     {
+      "gn": "Pyhareve apu'ã.",
+      "es": "A la mañana me levanto.",
+      "when": "pyhareve"
+     },
+     {
+      "gn": "Pyhareve ajovahéi.",
+      "es": "A la mañana me lavo la cara.",
+      "when": "pyhareve"
+     },
+     {
+      "gn": "Pyhareve arambosa.",
+      "es": "A la mañana desayuno.",
+      "when": "pyhareve"
+     },
+     {
+      "gn": "Pyhareve aha mbo'ehaópe.",
+      "es": "A la mañana voy a la escuela.",
+      "when": "pyhareve"
+     },
+     {
+      "gn": "Ka'aru aha mbo'ehaópe.",
+      "es": "A la tarde voy a la escuela.",
+      "when": "ka'aru"
+     },
+     {
+      "gn": "Ka'aru ajapo che rembiaporã.",
+      "es": "A la tarde hago mi tarea.",
+      "when": "ka'aru"
+     },
+     {
+      "gn": "Ka'aru añembosarái.",
+      "es": "A la tarde juego.",
+      "when": "ka'aru"
+     },
+     {
+      "gn": "Ka'aru aipytyvõ che sýpe.",
+      "es": "A la tarde ayudo a mi mamá.",
+      "when": "ka'aru"
+     },
+     {
+      "gn": "Pyhare ajahu.",
+      "es": "A la noche me baño.",
+      "when": "pyhare"
+     },
+     {
+      "gn": "Akaru pyhare.",
+      "es": "Ceno a la noche.",
+      "when": "pyhare"
+     },
+     {
+      "gn": "Pyhare ajohéi che rãi.",
+      "es": "A la noche me lavo los dientes.",
+      "when": "pyhare"
+     },
+     {
+      "gn": "Pyhare ake.",
+      "es": "A la noche duermo.",
+      "when": "pyhare"
+     }
+    ],
+    "sentences": [
+     {
+      "gn": "Ka'aru añembosarái che irũ ndive.",
+      "es": "A la tarde juego con mi amiga."
+     },
+     {
+      "gn": "Pyhare ake che rupápe.",
+      "es": "A la noche duermo en mi cama."
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "day",
+      "sentence"
+     ]
+    }
+   },
+   {
+    "gn": "Aipota, aikotevẽ",
+    "es": "Quiero y necesito",
+    "words": [
+     {
+      "gn": "Chevare'a",
+      "es": "Tengo hambre",
+      "syl": [
+       "Che",
+       "va",
+       "re",
+       "'a"
+      ]
+     },
+     {
+      "gn": "Aipota pe vakapipopo",
+      "es": "Quiero esa pelota"
+     },
+     {
+      "gn": "Ndaipotái",
+      "es": "No quiero",
+      "syl": [
+       "Ndai",
+       "po",
+       "tái"
+      ]
+     },
+     {
+      "gn": "Aikotevẽ haiha ha kuatia",
+      "es": "Necesito un lápiz y una hoja"
+     },
+     {
+      "gn": "Ndaikatúi aha",
+      "es": "No puedo ir"
+     },
+     {
+      "gn": "Ajapova'erã che rembiaporã",
+      "es": "Tengo que hacer mi tarea"
+     }
+    ],
+    "sentences": [
+     {
+      "gn": "Ndaikatúi aha mbo'ehaópe.",
+      "es": "No puedo ir a la escuela."
+     },
+     {
+      "gn": "Ha'use chipa ha kamby.",
+      "es": "Quiero comer chipa y tomar leche."
+     }
+    ],
+    "say": [
+     {
+      "gn": "Mba'épa reipota?",
+      "es": "¿Qué querés?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Chevare'a. Ha'use chipa.",
+      "es": "Tengo hambre. Quiero comer chipa."
+     },
+     {
+      "gn": "Ejapyhy. Ñañembosarái!",
+      "es": "Tomá. ¡Juguemos!",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Aguyje! Ndaikatúi.",
+      "es": "¡Gracias! No puedo."
+     },
+     {
+      "gn": "Ajapova'erã che rembiaporã.",
+      "es": "Tengo que hacer mi tarea."
+     },
+     {
+      "gn": "Roipytyvõta. Ha upéi ñañembosarái!",
+      "es": "Te voy a ayudar. ¡Y después jugamos!",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Néi, aguyje!",
+      "es": "¡Bueno, gracias!"
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "sentence",
+      "say"
+     ]
+    }
+   }
+  ],
+  "games": {
+   "day": {
+    "gn": "Ko'ẽ guive pyhare peve",
+    "es": "De la mañana a la noche",
+    "end": {
+     "gn": "Tandepyhare porãite!",
+     "es": "¡Que tengas buenas noches!"
+    }
+   }
+  }
+ },
+ "voice": [
+  {
+   "key": "w:apáy",
+   "text": "Apáy",
+   "made": "take 4 of make_sound.py's schedule (rate 0.85, seed 1092490836, the pause first), read as a word",
+   "threads": 2,
+   "heard": "apáy",
+   "ms": 800,
+   "sha1": "b5ee013a38",
+   "id": "cd3038758"
+  },
+  {
+   "key": "w:apu'ã",
+   "text": "Apu'ã",
+   "made": "cut from take 8 of «apu'ã ha arambosa» (rate 0.8556, seed 1959556233), to 714.0 ms",
+   "threads": 2,
+   "heard": "apu'ã",
+   "ms": 834,
+   "sha1": "fb57525787",
+   "id": "c3b35f7d8"
+  },
+  {
+   "key": "w:ajovahéi",
+   "text": "Ajovahéi",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 5329048), read as a word",
+   "threads": 2,
+   "heard": "ajovahéi",
+   "ms": 1007,
+   "sha1": "4e4a145a50",
+   "id": "ceb7b687d"
+  },
+  {
+   "key": "w:arambosa",
+   "text": "Arambosa",
+   "made": "take 4 of make_sound.py's schedule (rate 0.85, seed 2552906318, the pause first), read as a word",
+   "threads": 2,
+   "heard": "arambosa",
+   "ms": 1126,
+   "sha1": "188663c8f2",
+   "id": "c65bf7a91"
+  },
+  {
+   "key": "w:aha mbo'ehaópe",
+   "text": "Aha mbo'ehaópe",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 2806010099), read as a word",
+   "threads": 2,
+   "heard": "aha mbo'ehaópe",
+   "ms": 1439,
+   "sha1": "ff5c61c17d",
+   "id": "c11301c3d"
+  },
+  {
+   "key": "w:cheko'ẽ porã, ha nde",
+   "text": "Cheko'ẽ porã, ha nde?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3484998939), read as a phrase",
+   "threads": 2,
+   "heard": "che ko'ẽ porã ha nde",
+   "ms": 1894,
+   "sha1": "3634814fcd",
+   "id": "c40f26e8f"
+  },
+  {
+   "key": "w:cheko'ẽ porã avei. mba'épa rejapo pyhareve",
+   "text": "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2590382428), read as a phrase",
+   "threads": 2,
+   "heard": "che ko'ẽ porã avei mba'épa rejapo pyha reve",
+   "ms": 3173,
+   "sha1": "bf7f46eeee",
+   "id": "c19530fa5"
+  },
+  {
+   "key": "w:arambosa ha aha mbo'ehaópe",
+   "text": "Arambosa ha aha mbo'ehaópe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 985705230), read as a phrase",
+   "threads": 2,
+   "heard": "ára mbosa ha aha mbo'eha ópe",
+   "ms": 2324,
+   "sha1": "e8c7322f41",
+   "id": "cf580af8e"
+  },
+  {
+   "key": "w:néi, jaha",
+   "text": "Néi, jaha!",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 187907372), read as a phrase",
+   "threads": 2,
+   "heard": "néijaha",
+   "ms": 859,
+   "sha1": "d590fb9646",
+   "id": "c3f3aaf0b"
+  },
+  {
+   "key": "w:añembosarái",
+   "text": "Añembosarái",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 118518474), read as a word",
+   "threads": 2,
+   "heard": "añembosarái",
+   "ms": 1218,
+   "sha1": "28d33d736b",
+   "id": "cd4aee7c3"
+  },
+  {
+   "key": "w:ajapo che rembiaporã",
+   "text": "Ajapo che rembiaporã",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 1592670389), read as a word",
+   "threads": 2,
+   "heard": "ajapo che rembiaporã",
+   "ms": 1714,
+   "sha1": "52b8be956c",
+   "id": "c11a7c3a3"
+  },
+  {
+   "key": "w:aipytyvõ che sýpe",
+   "text": "Aipytyvõ che sýpe",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 823916), read as a word",
+   "threads": 2,
+   "heard": "aipytyvõ che sýpe",
+   "ms": 1671,
+   "sha1": "8ff4c632b8",
+   "id": "c41946a87"
+  },
+  {
+   "key": "w:ajahu",
+   "text": "Ajahu",
+   "made": "cut from take 7 of «ajahu ha ake» (rate 0.92, seed 3583682841), to 633.0 ms",
+   "threads": 2,
+   "heard": "ajahu",
+   "ms": 753,
+   "sha1": "a05311facb",
+   "id": "c25d59981"
+  },
+  {
+   "key": "w:akaru pyhare",
+   "text": "Akaru pyhare",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 2554536389), read as a word",
+   "threads": 2,
+   "heard": "akaru pyhare",
+   "ms": 1317,
+   "sha1": "54c80015c6",
+   "id": "c00f68702"
+  },
+  {
+   "key": "w:ake",
+   "text": "Ake",
+   "made": "cut from take 4 of «ake ha apáy» (rate 0.92, seed 4237235189, the pause first), to 501.0 ms",
+   "threads": 2,
+   "heard": "ake",
+   "ms": 621,
+   "sha1": "84eda0c5f0",
+   "id": "ce08255ab"
+  },
+  {
+   "key": "w:pyhareve apu'ã",
+   "text": "Pyhareve apu'ã.",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 842242856), read as a phrase",
+   "threads": 2,
+   "heard": "pyhareve apu'ã",
+   "ms": 1334,
+   "sha1": "1a79de053d",
+   "id": "c9c1e4089"
+  },
+  {
+   "key": "w:pyhareve ajovahéi",
+   "text": "Pyhareve ajovahéi.",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 668889977), read as a phrase",
+   "threads": 2,
+   "heard": "pyhareve ajovahéi",
+   "ms": 1685,
+   "sha1": "c56e9badb1",
+   "id": "c813ded62"
+  },
+  {
+   "key": "w:pyhareve arambosa",
+   "text": "Pyhareve arambosa.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2353092740), read as a phrase",
+   "threads": 2,
+   "heard": "pyhareve arambosa",
+   "ms": 1545,
+   "sha1": "b278dcece8",
+   "id": "c931a9780"
+  },
+  {
+   "key": "w:pyhareve aha mbo'ehaópe",
+   "text": "Pyhareve aha mbo'ehaópe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3530961084), read as a phrase",
+   "threads": 2,
+   "heard": "pyhareve aha mbo'ehaópe",
+   "ms": 1971,
+   "sha1": "7258511493",
+   "id": "c6189da86"
+  },
+  {
+   "key": "w:ka'aru aha mbo'ehaópe",
+   "text": "Ka'aru aha mbo'ehaópe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 755013625), read as a phrase",
+   "threads": 2,
+   "heard": "ka'aru aha mbo'ehaópe",
+   "ms": 1803,
+   "sha1": "c777aa5c65",
+   "id": "c7004a78f"
+  },
+  {
+   "key": "w:ka'aru ajapo che rembiaporã",
+   "text": "Ka'aru ajapo che rembiaporã.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3556174195), read as a phrase",
+   "threads": 2,
+   "heard": "ka'aru ajapo che rembiaporã",
+   "ms": 2091,
+   "sha1": "67000c349b",
+   "id": "c17ee8639"
+  },
+  {
+   "key": "w:ka'aru añembosarái",
+   "text": "Ka'aru añembosarái.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1713686904), read as a phrase",
+   "threads": 2,
+   "heard": "ka'aru añembosarái",
+   "ms": 1719,
+   "sha1": "bea1bde2a1",
+   "id": "c954731fa"
+  },
+  {
+   "key": "w:ka'aru aipytyvõ che sýpe",
+   "text": "Ka'aru aipytyvõ che sýpe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 105240566), read as a phrase",
+   "threads": 2,
+   "heard": "ka'aru aipytyvõ che sýpe",
+   "ms": 2003,
+   "sha1": "1bdb506a87",
+   "id": "cbe7b5f5e"
+  },
+  {
+   "key": "w:pyhare ajahu",
+   "text": "Pyhare ajahu.",
+   "made": "take 3 of make_sound.py's schedule (rate 0.9752, seed 3935494119), read as a phrase",
+   "threads": 2,
+   "heard": "pyhare ajahu",
+   "ms": 1156,
+   "sha1": "eaed4557e1",
+   "id": "c4ff2aba2"
+  },
+  {
+   "key": "w:pyhare ajohéi che rãi",
+   "text": "Pyhare ajohéi che rãi.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2121240694), read as a phrase",
+   "threads": 2,
+   "heard": "pyhare ajohéi cherãi",
+   "ms": 1772,
+   "sha1": "85f3766719",
+   "id": "c32b69aa1"
+  },
+  {
+   "key": "w:pyhare ake",
+   "text": "Pyhare ake.",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 2457565020), read as a phrase",
+   "threads": 2,
+   "heard": "pyhare ake",
+   "ms": 1109,
+   "sha1": "ca5a4545cc",
+   "id": "c208acca0"
+  },
+  {
+   "key": "w:ka'aru añembosarái che irũ ndive",
+   "text": "Ka'aru añembosarái che irũ ndive.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 975892210), read as a phrase",
+   "threads": 2,
+   "heard": "ka'aru añembosarái che irũ ndive",
+   "ms": 2491,
+   "sha1": "944bcbbf4d",
+   "id": "c653b960a"
+  },
+  {
+   "key": "w:pyhare ake che rupápe",
+   "text": "Pyhare ake che rupápe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2611320530), read as a phrase",
+   "threads": 2,
+   "heard": "pyhare ake che rupápe",
+   "ms": 1835,
+   "sha1": "61eba98053",
+   "id": "c509c3972"
+  },
+  {
+   "key": "w:chevare'a",
+   "text": "Chevare'a",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 2539219073), read as a word",
+   "threads": 2,
+   "heard": "chevare'a",
+   "ms": 933,
+   "sha1": "73b764def4",
+   "id": "c6a52b316"
+  },
+  {
+   "key": "w:aipota pe vakapipopo",
+   "text": "Aipota pe vakapipopo",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 100741417), read as a word",
+   "threads": 2,
+   "heard": "aipota peva kapi popo",
+   "ms": 1828,
+   "sha1": "80fa7ef3e4",
+   "id": "c5c892c32"
+  },
+  {
+   "key": "w:ndaipotái",
+   "text": "Ndaipotái",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 1237143572), read as a word",
+   "threads": 2,
+   "heard": "ndaipotái",
+   "ms": 1086,
+   "sha1": "f9435ecb7a",
+   "id": "cc98a562f"
+  },
+  {
+   "key": "w:aikotevẽ haiha ha kuatia",
+   "text": "Aikotevẽ haiha ha kuatia",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 2420608905), read as a word",
+   "threads": 2,
+   "heard": "aikotevẽ haiha ha kuatia",
+   "ms": 2306,
+   "sha1": "491a68e100",
+   "id": "c95553491"
+  },
+  {
+   "key": "w:ndaikatúi aha",
+   "text": "Ndaikatúi aha",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 1859517135), read as a word",
+   "threads": 2,
+   "heard": "ndaikatúi aha",
+   "ms": 1570,
+   "sha1": "3b5dab7350",
+   "id": "c92dbd53e"
+  },
+  {
+   "key": "w:ajapova'erã che rembiaporã",
+   "text": "Ajapova'erã che rembiaporã",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 1838823464), read as a word",
+   "threads": 2,
+   "heard": "ajapova'erã che rembiaporã",
+   "ms": 2169,
+   "sha1": "a8ae478e96",
+   "id": "c0bef38a2"
+  },
+  {
+   "key": "w:ndaikatúi aha mbo'ehaópe",
+   "text": "Ndaikatúi aha mbo'ehaópe.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3261108793), read as a phrase",
+   "threads": 2,
+   "heard": "ndaikatúi aha mbo'ehaópe",
+   "ms": 1930,
+   "sha1": "414f715397",
+   "id": "cb521d532"
+  },
+  {
+   "key": "w:ha'use chipa ha kamby",
+   "text": "Ha'use chipa ha kamby.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2041748058), read as a phrase",
+   "threads": 2,
+   "heard": "ha use chipa ha kamby",
+   "ms": 1969,
+   "sha1": "d1265d4235",
+   "id": "c2c1bbcdb"
+  },
+  {
+   "key": "w:mba'épa reipota",
+   "text": "Mba'épa reipota?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 4089134916), read as a phrase",
+   "threads": 2,
+   "heard": "mba'épa reipota",
+   "ms": 1357,
+   "sha1": "9815abb1c6",
+   "id": "c467c4a8f"
+  },
+  {
+   "key": "w:chevare'a. ha'use chipa",
+   "text": "Chevare'a. Ha'use chipa.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2325834029), read as a phrase",
+   "threads": 2,
+   "heard": "chévare a ha use chipa",
+   "ms": 1977,
+   "sha1": "f98d2b77f7",
+   "id": "ca468f1b5"
+  },
+  {
+   "key": "w:ejapyhy. ñañembosarái",
+   "text": "Ejapyhy. Ñañembosarái!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3028512095), read as a phrase",
+   "threads": 2,
+   "heard": "ejapyhy ñañembosarái",
+   "ms": 2551,
+   "sha1": "d900c0dba8",
+   "id": "cbed14894"
+  },
+  {
+   "key": "w:aguyje! ndaikatúi",
+   "text": "Aguyje! Ndaikatúi.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 4222029198), read as a phrase",
+   "threads": 2,
+   "heard": "aguyje ndaikatúi",
+   "ms": 1461,
+   "sha1": "e78e57878a",
+   "id": "cf81e8ecb"
+  },
+  {
+   "key": "w:roipytyvõta. ha upéi ñañembosarái",
+   "text": "Roipytyvõta. Ha upéi ñañembosarái!",
+   "made": "take 2 of make_sound.py's schedule (rate 0.8556, seed 2226357742), read as a phrase",
+   "threads": 2,
+   "heard": "roipytyvõta ha upéi ñañembosarái",
+   "ms": 3393,
+   "sha1": "5979e83d14",
+   "id": "cccb97ec6"
+  },
+  {
+   "key": "w:néi, aguyje",
+   "text": "Néi, aguyje!",
+   "made": "take 7 of make_sound.py's schedule (rate 0.92, seed 223914298), read as a phrase",
+   "threads": 2,
+   "heard": "néi aguyje",
+   "ms": 1109,
+   "sha1": "3d76c38ebb",
+   "id": "c134f2464"
+  }
+ ],
+ "copied": [
+  {
+   "key": "w:mba'éichapa neko'ẽ",
+   "text": "Mba'éichapa neko'ẽ?",
+   "files": [
+    "pre",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:jaha mbo'ehaópe",
+   "text": "Jaha mbo'ehaópe!",
+   "files": [
+    "g2",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:tandepyhare porãite",
+   "text": "Tandepyhare porãite!",
+   "files": [
+    "pre",
+    "g1",
+    "g2",
+    "g3"
+   ]
+  }
+ ],
+ "still_held": []
+}

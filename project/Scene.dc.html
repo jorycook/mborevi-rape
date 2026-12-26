@@ -177,7 +177,7 @@ itakua: (c) => [[FAR, c.far, c.ink, 3], [treeTrunk(24, 186, 0.62), c.trunk, c.in
    him: each keeps its place in the list, so each walks from page to page */
 const OUT = -90;
 const race = (a, b, more, goal) => [Object.assign({ pic: 'og̃uahẽ', x: 326, y: 180, w: 40, thing: true }, goal), Object.assign({ pic: 'ñandu guasu', x: OUT, y: 258, w: 132 }, a), Object.assign({ pic: 'karumbe', x: OUT, y: 268, w: 84 }, b)].concat(more || []);
-const cave = (a, b, c, d, e) => [Object.assign({ pic: 'jaguarete-hasy', x: 264, y: 268, w: 108 }, a), Object.assign({ pic: "ka'i-walk", x: OUT, y: 284, w: 114 }, b), Object.assign({ pic: 'tatu', x: OUT, y: 284, w: 70 }, c), Object.assign({ pic: 'kururu', x: OUT - 60, y: 286, w: 60 }, d), Object.assign({ pic: 'guasu-walk', x: OUT - 120, y: 284, w: 100 }, e)];
+const cave = (a, b, c, d, e) => [Object.assign({ pic: 'jaguarete-hasy', x: 264, y: 268, w: 108 }, a), Object.assign({ pic: "ka'i-walk", x: OUT, y: 284, w: 114 }, b), Object.assign({ pic: 'tatu', x: OUT, y: 284, w: 70 }, c), Object.assign({ pic: 'kururu', x: OUT - 60, y: 286, w: 52 }, d), Object.assign({ pic: 'guasu-walk', x: OUT - 120, y: 284, w: 100 }, e)];
 const IN = [[150, 270, 0.9, 84], [124, 282, 0.9, 96], [178, 283, 0.9, 88], [98, 271, 0.9, 92], [206, 271, 0.9, 86]];
 const CORNERS = [[22, 298, 1.1], [332, 298, 1.15]];
 const SCENES = {
@@ -197,7 +197,7 @@ const SCENES = {
 'cave:7': { at: 'itakua', when: "ka'aru", cast: cave({ pic: 'jaguarete-oops', y: 262, w: 96 }, { pic: "ka'i-run", x: 62, w: 120, flip: true, act: 'run' }), prints: IN, says: { x: 92, y: 128, sign: '!' } }
 };
 /* how far down its box a picture stands (most stand at 93 %) */
-const FEET = { tatu: 0.8, kururu: 0.87, 'jaguarete-oops': 0.84, 'ñandu guasu-run~2': 0.9, mbyja: 0.86, yvoty: 0.95, pelota: 0.88, aranduka: 0.84 };
+const FEET = { tatu: 0.8, kururu: 0.83, 'jaguarete-oops': 0.84, 'ñandu guasu-run~2': 0.9, mbyja: 0.86, yvoty: 0.95, pelota: 0.88, aranduka: 0.84 };
 /* what each act looks like: the turns its two frames take, and how it moves; seconds it lasts when nobody talks */
 const ACTS = { walk: { turn: 520 }, run: { turn: 260 }, hop: { move: 'tp-hop-a', ms: 1100 }, nod: { move: 'tp-bob', ms: 1500 } };
 const LAST = 4500;

@@ -15,9 +15,10 @@
 //     6's big star, played to its end, and Shine (when this version of the engine offers no unit 6, the big star
 //     before it); the first game of 3.º grado's unit 1 (its cards have a row more), each game that unit brings (what a
 //     task needs, the house at night, the recipe in order, a sentence in its words), each game its unit 2 brings (a
-//     tale, its pages in order, who, where and when, a tale of one's own) and the big star of both. A unit may be
-//     missing from a mix only when it is new in this version: one the old version offers must be offered still. Each
-//     step is a page load with the child's progress for it kept on the device.
+//     tale, its pages in order, who, where and when, a tale of one's own), its unit 3 (the fireflies, the missing
+//     letter) and its unit 4 (the day), and the big star of each. A unit may be missing from a mix only when it is new
+//     in this version: one the old version offers must be offered still. Each step is a page load with the child's
+//     progress for it kept on the device.
 //     A board is walked through the steps that draw it, a script or a voice file through those that ask for it (the
 //     control tells which), and every file through the first one: the others would be the control's again;
 //   - also with tp-course.js and tp-grades.js failing together («pair»), tp-course.js and tp-pics.js («pair of
@@ -195,7 +196,7 @@ async function plan(b, base) {
     const before = C.sessions('g2').filter((s) => s.kind === 'check' && s.unit < 6).pop();
     steps.push({ name: 'unit 6\'s big star, played to its end, and Shine', kind: 'star', grade: 'g2', id: star.id, seed: put(child('g2', at('g2', star.id))),
       instead: { id: before.id, seed: put(child('g2', at('g2', before.id))) } });
-    [['meet', 'use', 'house', 'steps', 'sentence'], ['tale', 'order', 'wh', 'make']].forEach((brings, i) => {
+    [['meet', 'use', 'house', 'steps', 'sentence'], ['tale', 'order', 'wh', 'make'], ['jars', 'letters'], ['day']].forEach((brings, i) => {
       const unit = C.sessions('g3').filter((s) => s.unit === i + 1), asked = {};
       unit.filter((s) => s.kind === 'night' && s.ready !== false).forEach((s) => {
         const games = C.gamesFor(s, 'L2');

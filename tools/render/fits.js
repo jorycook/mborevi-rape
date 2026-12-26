@@ -4,8 +4,8 @@
 // holds is measured against its own floor: a screen whose content goes past it fails. A board that says nothing is
 // measured at the whole drawing's height, 844. At its end, for each game: the least room that was left under its
 // content, where, and the smallest picture shown there.
-// Not opened here: the path, tonight's games, the star's own screen, and what only a person does (the microphone while
-// it listens, the tale that a child tells).
+// So are the night's list of games («tonight»: nothing played yet, and all of it) and the star's own screen («shine»).
+// Not opened here: the path, and what only a person does (the microphone while it listens, the tale a child tells).
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/fits.js
 // [grade:track,…] [game,…]: every written night of Preescolar and 1.º grado by ear, of 1.º grado and 3.º grado read at
 // home and of 2.º grado, four at once, about a minute; HEIGHT=780 measures every board at that height instead.
@@ -60,9 +60,24 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
     await app(`const st = C.sample('${g}', '${t}', 99); st.home = '${g}'; C.store(st);`);
     await p.reload({ waitUntil: 'load' });
     await open();
-    const nights = await app(`return C.sessions('${g}').filter((s) => s.ready).map((s) => [s.id, s.kind === 'check' ? ['check'] : C.gamesFor(s, '${t}')]);`);
+    const nights = await app(`return C.sessions('${g}').filter((s) => s.ready).map((s) => [s.id, s.kind === 'check' ? ['check', 'shine'] : ['tonight'].concat(C.gamesFor(s, '${t}'))]);`);
     for (const [id, games] of nights) for (const game of games) {
       if (ONLY.length && !ONLY.includes(game)) continue;
+      if (game === 'tonight' || game === 'shine') {
+        for (const all of [true, false]) {
+          await app(`const done = Object.assign({}, a.state.done), was = done['${id}']; if (!${all}) delete done['${id}']; a.kept = a.kept || {}; a.kept['${id}'] = a.kept['${id}'] || was;
+            a.setState({ cur: '${id}', game: null, screen: '${game === 'shine' ? 'Shine' : 'Tonight'}', walk: null, earned: null, done });`);
+          await p.waitForTimeout(60);
+          const r = await p.evaluate(ROOM), at = `${game} ${id} ${t}, ${all ? 'all played' : 'nothing played yet'}`;
+          seen++;
+          if (!r) { errors.push('no board found: ' + at); continue; }
+          if (r.left < 0) over.push(`${at}: ${-r.left} px past its floor at ${r.height}`);
+          if (!least[game] || r.left < least[game].left) least[game] = Object.assign({ at }, r);
+        }
+        await app(`a.setState({ screen: 'Main', cur: null, game: null, done: Object.assign({}, a.state.done, { '${id}': a.kept['${id}'] }) });`);
+        await p.waitForTimeout(30);
+        continue;
+      }
       await app(`const s = C.session('${id}'), big = '${game}' === 'check'; a.setState({ cur: '${id}', game: big ? null : '${game}', screen: big ? 'Check' : C.screenOf('${game}', s), walk: null, earned: null, warmed: '${id}' });`);
       await p.waitForTimeout(60);
       const note = async (what) => {

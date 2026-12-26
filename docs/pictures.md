@@ -36,3 +36,7 @@ files of earlier versions.
   `project/Mborevi.dc.html`, frozen mid-stride, his body, head and ear one silhouette (`union` in
   `tools/art/paths.js`), mitã's child drawn whole a step behind him, and a small school at the end of the path, in six
   fills.
+- **The games' own.** Each game has a picture, `g:` and its name in `C.GAMES` (`g:jars`, the fireflies' jar), which its
+  `pic` there names. Tonight's list shows it beside the game's title in a tile of 58 px, so that a child who does not
+  read knows which game comes; so it is drawn with few, large shapes. A new game needs one of its own:
+  `tests/test-pics.js` fails without it.

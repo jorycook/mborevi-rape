@@ -16,18 +16,21 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    - main's engine and pictures together beside this version's boards and lessons: the two biggest files, the last to
      come on a slow line. A word drawn since then has the picture it had (window.__tpHad, tp-grades.js) here too, and
      its unit can be played;
-   - the same five with the version just before 3.º grado (4a58ba0: BEFORE), which plays unit 6, and with the one just
-     before 3.º grado's unit 2 (25adc67: LAST), which plays its unit 1 and shows unit 2, whose nights have tales, as
-     being written: the mixes a phone meets on the day each is put on the site;
+   - the same five with the version just before 3.º grado (4a58ba0: BEFORE), which plays unit 6; with the one just
+     before 3.º grado's unit 2 (25adc67: TOLD), which plays its unit 1 and shows unit 2, whose nights have tales, as
+     being written; and with the one just before its units 3 and 4 (0533a50: LAST), which plays the first two and shows
+     those, whose nights have jars and a day, as being written: the mixes a phone meets on the day each is put on the
+     site;
    - this version as it is.
    And an App board of another version beside this engine and these lessons, every night played through: each game
-   opens on a screen that App has (the one before 3.º grado has no House, the one before its unit 2 no Map and no Make;
-   the App tells its screens, tpCourse.screens),
+   opens on a screen that App has (the one before 3.º grado has no House, the one before its unit 2 no Map and no Make,
+   the one before its unit 3 no Jars and no Day; the App tells its screens, tpCourse.screens),
    and its star is kept under its own name, whatever its screen calls it (Pick in the House's place, or a board of the
    version before, which knows only the game it had then), so that the night has its own three games again next time.
    And the record of a child of Preescolar, whose family was not asked for the language of home, read by the engine of
-   each of those versions, which asked for it from the start: it opens on its first screen, and neither that nor going
-   through the start again there loses a night; here the record opens on the path, before and after.
+   each of those versions but the last one, which asked for it from the start: it opens on its first screen, and
+   neither that nor going through the start again there loses a night; here the record opens on the path, before and
+   after.
    Every step that can be played in Preescolar and 1.º to 3.º grado, on every track: the path (Main) on it; on a night,
    tonight's list (Tonight) and each of its games' screens (Meet, Pick, Say…); on a big star, the big star (Check) and
    the star it lights (Shine); each grade played through, and as far as it is written: the path, the sky, Shine, the
@@ -47,17 +50,22 @@ const vm = require('vm');
 const { execFileSync, spawn } = require('child_process');
 const MAIN = 'ed00032';
 const BEFORE = '4a58ba0';
-const LAST = '25adc67';
+const TOLD = '25adc67';
+const LAST = '0533a50';
 const THIS = [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js'], ['tp-pics.js'], ['tp-sky.js']];
-/* unit6, g3, tales: 2.º grado's unit 6, 3.º grado's unit 1 and its unit 2 written (they can be played), or shown as
-   being written */
-const MIXES = { this: { what: 'this version', files: THIS, unit6: true, g3: true, tales: true } };
-[[MAIN, "main's", 'main', false, false], [BEFORE, "the last but one version's", 'before', true, false], [LAST, "the last version's", 'last', true, true]].forEach(([rev, whose, name, unit6, g3]) => {
-  MIXES[name + '-engine'] = { what: whose + ' engine (' + rev + ') beside these boards and lessons', files: [['tp-sound.js'], ['tp-course.js', rev], ['tp-grades.js'], ['tp-pics.js'], ['tp-sky.js']], unit6, g3, tales: false };
-  MIXES[name + '-lessons-first'] = { what: whose + ' engine (' + rev + '), the lessons run before it', files: [['tp-sound.js'], ['tp-grades.js'], ['tp-course.js', rev], ['tp-pics.js'], ['tp-sky.js']], unit6: true, g3: true, tales: true };
-  MIXES[name + '-pictures'] = { what: 'this version beside ' + whose + ' pictures (' + rev + ')', files: [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js'], ['tp-pics.js', rev], ['tp-sky.js']], unit6, g3, tales: false };
-  MIXES[name + '-engine-pictures'] = { what: whose + ' engine and pictures (' + rev + ') beside these boards and lessons', files: [['tp-sound.js'], ['tp-course.js', rev], ['tp-grades.js'], ['tp-pics.js', rev], ['tp-sky.js']], unit6, g3, tales: false };
-  MIXES[name + '-lessons'] = { what: 'this engine beside ' + whose + ' lessons (' + rev + ')', files: [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js', rev], ['tp-pics.js'], ['tp-sky.js']], unit6, g3, tales: false };
+/* unit6, g3, tales, jars, day: 2.º grado's unit 6 and 3.º grado's units 1, 2, 3 and 4 written (they can be played),
+   or shown as being written */
+const ALL = { unit6: true, g3: true, tales: true, jars: true, day: true };
+const MIXES = { this: Object.assign({ what: 'this version', files: THIS }, ALL) };
+const VERSIONS = [[MAIN, "main's", 'main', { unit6: false, g3: false, tales: false }], [BEFORE, "the version's before 3.º grado", 'before', { g3: false, tales: false }],
+  [TOLD, "the last but one version's", 'told', { tales: false }], [LAST, "the last version's", 'last', {}]];
+VERSIONS.forEach(([rev, whose, name, lacks]) => {
+  const old = Object.assign({}, ALL, lacks, { jars: false, day: false });
+  MIXES[name + '-engine'] = Object.assign({ what: whose + ' engine (' + rev + ') beside these boards and lessons', files: [['tp-sound.js'], ['tp-course.js', rev], ['tp-grades.js'], ['tp-pics.js'], ['tp-sky.js']] }, old);
+  MIXES[name + '-lessons-first'] = Object.assign({ what: whose + ' engine (' + rev + '), the lessons run before it', files: [['tp-sound.js'], ['tp-grades.js'], ['tp-course.js', rev], ['tp-pics.js'], ['tp-sky.js']] }, ALL);
+  MIXES[name + '-pictures'] = Object.assign({ what: 'this version beside ' + whose + ' pictures (' + rev + ')', files: [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js'], ['tp-pics.js', rev], ['tp-sky.js']] }, old);
+  MIXES[name + '-engine-pictures'] = Object.assign({ what: whose + ' engine and pictures (' + rev + ') beside these boards and lessons', files: [['tp-sound.js'], ['tp-course.js', rev], ['tp-grades.js'], ['tp-pics.js', rev], ['tp-sky.js']] }, old);
+  MIXES[name + '-lessons'] = Object.assign({ what: 'this engine beside ' + whose + ' lessons (' + rev + ')', files: [['tp-sound.js'], ['tp-course.js'], ['tp-grades.js', rev], ['tp-pics.js'], ['tp-sky.js']] }, old);
 });
 /* The names the boards (and the lessons) feature-detect, each deleted from this version's engine in turn: where each
    check is, the modes that reach it (probe: h holds the helpers below), and what it falls back to. walk: every step
@@ -66,9 +74,12 @@ const MIXES = { this: { what: 'this version', files: THIS, unit6: true, g3: true
    name opened the way, as for the names in BEHIND: listenSeq by Meet's text card and the speaking game's tongue
    twister and song (textOf); TEXT_UI by the big star's rhyme (rhymeQuestion), the rhyme game (rhymeRounds), the
    tongue twister and the song (textOf); textParts by Meet's poem card, the tongue twister and the song (textOf). */
-const GAMES_NEW = ['rhyme', 'twister', 'song', 'use', 'house', 'steps', 'sentence', 'tale', 'wh', 'make'];
+const GAMES_NEW = ['rhyme', 'twister', 'song', 'use', 'house', 'steps', 'sentence', 'tale', 'wh', 'make', 'jars', 'day'];
 const OF_G3 = ['use', 'house', 'steps', 'sentence'];
+const OF_G3_DAY = ['steps', 'sentence']; /* those of its unit 1 that its unit 4 plays too */
 const OF_TALES = ['tale', 'wh', 'make'];
+const OF_JARS = ['jars'];
+const OF_DAY = ['day'];
 const SYNTH = [
   { drop: 'sampleOf', does: 'each board on its own (Check, Meet, Pick, Say, Shine) draws its own sample, as when no step is asked',
     probe: (h) => ['Check', 'Meet', 'Pick', 'Say', 'Shine'].forEach((b) => {
@@ -86,8 +97,10 @@ const SYNTH = [
   { drop: 'textOf', walk: true, unit6: false, does: "the lessons write 2.º grado's unit 6, whose nights have texts, as being written" },
   /* a game main's engine does not know (tpCourse.GAMES[k]): the lessons write a unit whose nights play it as being
      written (Tonight leaves such a game out when the lessons ran first: the mix with main's engine above) */
-  ...GAMES_NEW.map((k) => (OF_TALES.indexOf(k) >= 0 ? { drop: 'GAMES.' + k, tales: false, does: "the lessons write 3.º grado's unit 2, whose nights play it, as being written" } : OF_G3.indexOf(k) < 0 ? { drop: 'GAMES.' + k, unit6: false, does: "the lessons write 2.º grado's unit 6, whose nights play it, as being written" }
-    : { drop: 'GAMES.' + k, g3: false, does: "the lessons write 3.º grado's unit 1, whose nights play it, as being written" })),
+  ...GAMES_NEW.map((k) => (OF_DAY.indexOf(k) >= 0 ? { drop: 'GAMES.' + k, day: false, does: "the lessons write 3.º grado's unit 4, whose nights play it, as being written" }
+    : OF_JARS.indexOf(k) >= 0 ? { drop: 'GAMES.' + k, jars: false, does: "the lessons write 3.º grado's unit 3, whose nights play it, as being written" }
+    : OF_TALES.indexOf(k) >= 0 ? { drop: 'GAMES.' + k, tales: false, does: "the lessons write 3.º grado's unit 2, whose nights play it, as being written" } : OF_G3.indexOf(k) < 0 ? { drop: 'GAMES.' + k, unit6: false, does: "the lessons write 2.º grado's unit 6, whose nights play it, as being written" }
+    : { drop: 'GAMES.' + k, g3: false, day: OF_G3_DAY.indexOf(k) < 0, does: "the lessons write 3.º grado's unit 1" + (OF_G3_DAY.indexOf(k) < 0 ? '' : ', and its unit 4') + ', whose nights play it, as being written' })),
   { drop: 'textOf', first: true, walk: true, does: "the big star asks words, the first game has no text card, the speaking game plays its say game",
     probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
       const ch = h.draw('Check', h.step('g2', t, 'g2u06c'), 'g2u06c ' + t);
@@ -229,13 +242,13 @@ const SYNTH = [
       h.steps((s, st, where) => {
         if (s.kind !== 'check') return;
         const got = h.draw('Check', st, where), want = h.whole(() => h.draw('Check', st, where + ' (the whole engine)'));
-        const asks = (d) => d.c.qList.map((q) => (q.kind || 'word') + ' ' + q.gn).join(', '), more = (d) => d.c.qList.some((q) => q.kind);
+        const asks = (d) => d.c.qList.map((q) => (q.kind || 'word') + ' ' + q.gn).join(', '), more = (d) => d.c.qList.some((q) => q.kind && q.kind !== 'letter');
         if (!got || !want) return;
         const has = h.whole(() => h.C.sessions(s.grade).some((x) => x.unit === s.unit && !!h.C.asksOf(x)));
         if (s.grade === 'g3') { if (has) n++; if (more(got) || more(want) !== has) h.fail('the big star at ' + where + ' asks ' + asks(got) + '; with asksOf, ' + asks(want)); }
         else if (asks(got) !== asks(want)) h.fail('the big star at ' + where + ' asks ' + asks(got) + ', not ' + asks(want));
       });
-      if (n < 6) h.fail('of the big stars of 3.º grado, ' + n + ' have more than words to ask about on the three tracks: its units 1 and 2 have');
+      if (n < 9) h.fail('of the big stars of 3.º grado, ' + n + ' have more than words to ask about on the three tracks: its units 1, 2 and 4 have');
     } },
   { drop: 'missedOf', does: 'the big star asks as it does when no word was missed',
     probe: (h) => {
@@ -258,7 +271,7 @@ const SYNTH = [
   { drop: 'hasty', does: 'every game is the same, and a tap answers from the first moment of a question on, as before',
     probe: (h) => {
       h.asWhole((v) => v);
-      const cards = { pick: 'options', read: 'options', recall: 'options', place: 'options', use: 'options', rhyme: 'options', letters: 'keys', catch: 'stars', yesno: 'answers', house: 'rooms', wh: 'options', make: 'options', check: 'options' };
+      const cards = { pick: 'options', read: 'options', recall: 'options', place: 'options', use: 'options', rhyme: 'options', letters: 'keys', catch: 'stars', yesno: 'answers', house: 'rooms', jars: 'jars', day: 'times', wh: 'options', make: 'options', check: 'options' };
       const tried = {};
       h.steps((s, st, where) => (s.kind === 'night' ? h.C.gamesFor(s, st.track) : ['check']).forEach((k) => {
         if (!cards[k] || tried[k]) return;
@@ -394,7 +407,7 @@ const SYNTH = [
         if (s.kind === 'night' && st.track === 'L2') ['Tonight', 'Words'].forEach((b) => each(b, st, where));
       });
       window.__tpVoiced = index;
-      const reach = ['Build', 'Catch', 'Check', 'House', 'Letters', 'Make', 'Map', 'Meet', 'Order', 'Pairs', 'Pick', 'Say', 'Story', 'Tonight', 'Words', 'YesNo'].filter((b) => !other.has(b));
+      const reach = ['Build', 'Catch', 'Check', 'Day', 'House', 'Jars', 'Letters', 'Make', 'Map', 'Meet', 'Order', 'Pairs', 'Pick', 'Say', 'Story', 'Tonight', 'Words', 'YesNo'].filter((b) => !other.has(b));
       if (reach.length) h.fail('with tpCourse.lost ' + reach.join(', ') + ' draw nothing else after a failure: the check is not reached');
     } },
   /* 3.º grado's unit 2, its tales */
@@ -414,17 +427,34 @@ const SYNTH = [
       const d = h.draw(b, h.step('g3', t, id, { game }), id + ' ' + t + ' ' + game), want = h.whole(() => h.draw(b, h.step('g3', t, id, { game }), id + ' ' + t + ' ' + game + ' (the whole engine)'));
       if (d && (d.v.finished || d.v[list].length !== 4 || d.v[list].some((x) => x.word))) h.fail(b + ' at ' + id + ' ' + t + ' shows ' + JSON.stringify(d.v[list].map((x) => x.word)));
       if (want && want.v[list].some((x) => !x.word)) h.fail('with whOf ' + b + ' at ' + id + ' ' + t + ' has a window without its word: the check is not reached');
-    })) }
+    })) },
+  /* 3.º grado's unit 3, its letters of two */
+  { drop: 'jarsPlan', does: "the fireflies' game: nothing to catch, its end card at once",
+    probe: (h) => h.over('jars', 'Jars') },
+  /* and its unit 4, the day */
+  { drop: 'dayPlan', does: 'the day game: nothing to hear, its end card at once',
+    probe: (h) => h.over('day', 'Day') },
+  { drop: 'jarOf', does: "a word's letter of two is not marked on its card",
+    probe: (h) => {
+      let n = 0;
+      h.steps((s, st, where) => {
+        if (s.kind !== 'night' || !(s.data || {}).jars) return;
+        const go = () => h.draw('Meet', Object.assign({}, st, { game: 'meet' }), where + ' meet'), d = go(), w = h.whole(go);
+        if (d && (d.v.card.cut || !d.v.card.gn)) h.fail('Meet at ' + where + ' marks «' + d.v.card.b + '» in «' + d.v.card.gn + '»');
+        if (w && w.v.card.cut) n++;
+      });
+      if (!n) h.fail('no word is marked beside the whole engine: the check is not reached');
+    } }
 ];
 SYNTH.forEach((x) => {
   MIXES['without-' + x.drop + (x.first ? '-first' : '')] = {
     what: 'this engine without ' + x.drop + (x.first ? ', the lessons run before it' : '') + ': ' + x.does,
     files: x.first ? [['tp-sound.js'], ['tp-grades.js'], ['tp-course.js'], ['tp-pics.js'], ['tp-sky.js']] : THIS,
-    drop: x.drop, walk: !!x.walk, unit6: x.unit6 !== false, g3: x.g3 !== false, tales: x.tales !== false, probe: x.probe
+    drop: x.drop, walk: !!x.walk, unit6: x.unit6 !== false, g3: x.g3 !== false, tales: x.tales !== false, jars: x.jars !== false, day: x.day !== false, probe: x.probe
   };
 });
 /* the names main's engine lacks that the boards read only where a name in SYNTH opened the way, and which one */
-const BEHIND = { textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf', missedFirst: 'missedOf', missedWords: 'missedOf', RECALL: 'recallWords' };
+const BEHIND = { GAME_END: 'jarsPlan', textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf', JARS: 'jarOf', missedFirst: 'missedOf', missedWords: 'missedOf', RECALL: 'recallWords' };
 /* the names by which the lessons tell apart the engines before this one (the pictures a word had, __tpHad): both ways
    are taken by those engines themselves, beside their own pictures and these */
 const TELLS = ['fitPics', 'shows'];
@@ -434,8 +464,9 @@ const source = (f, rev) => (rev ? execFileSync('git', ['show', rev + ':project/'
 if (!process.env.TP_MIX) {
   /* the parent: each mix in a process of its own, all at once */
   let history = true;
-  [MAIN, BEFORE, LAST].forEach((rev) => { try { execFileSync('git', ['cat-file', '-e', rev + ':project/tp-course.js'], { stdio: 'ignore' }); } catch (e) { history = false; } });
-  if (!history) console.log('(the git history is not here: the mixes with ' + [MAIN, BEFORE, LAST].join(', ') + ' are skipped)');
+  const REVS = VERSIONS.map((x) => x[0]);
+  REVS.forEach((rev) => { try { execFileSync('git', ['cat-file', '-e', rev + ':project/tp-course.js'], { stdio: 'ignore' }); } catch (e) { history = false; } });
+  if (!history) console.log('(the git history is not here: the mixes with ' + REVS.join(', ') + ' are skipped)');
   const problems = [];
   /* every name a board or the lessons read that main's engine lacks: one the boards feature-detect (SYNTH), one read
      only behind such a name (BEHIND) or one that tells the engines apart (TELLS) */
@@ -511,8 +542,8 @@ if (!process.env.TP_MIX) {
     if (own.moved) problems.push('beside this App ' + own.moved + ' games open on another screen than their own');
     notes.push('this one, ' + own.n + ' games');
     if (history) {
-      /* (the one before 3.º grado does not tell its screens, the one before its unit 2 does) */
-      [[BEFORE, false], [LAST, true]].forEach(([rev, tells]) => {
+      /* (the one before 3.º grado does not tell its screens, those after it do) */
+      [[BEFORE, false], [TOLD, true], [LAST, true]].forEach(([rev, tells]) => {
         const app = source('App.dc.html', rev), old = onSite(app), has = screensOf(app);
         if (!!old.screens !== tells) problems.push('the App of ' + rev + (tells ? ' does not tell' : ' tells') + ' its screens');
         const r = play(old, has, 'the App of ' + rev);
@@ -521,7 +552,7 @@ if (!process.env.TP_MIX) {
       });
     }
     /* and beside an App without one of the other games' screens, as an older App beside a later board */
-    const lack = ['House', 'Map', 'Make', 'Order', 'YesNo', 'Catch', 'Letters', 'Story', 'Build'];
+    const lack = ['House', 'Map', 'Make', 'Jars', 'Day', 'Order', 'YesNo', 'Catch', 'Letters', 'Story', 'Build'];
     lack.forEach((name) => {
       C.screens = all.filter((x) => x !== name);
       if (!play(C, C.screens, 'an App without ' + name).moved) problems.push('no night opens ' + name + ': the check is not reached');
@@ -533,7 +564,8 @@ if (!process.env.TP_MIX) {
      storage, opened by this version, by another and by this one again */
   if (history) {
     const seen = [];
-    [MAIN, BEFORE, LAST].forEach((rev) => {
+    /* (all but the last one, which does not ask for it in Preescolar either) */
+    REVS.filter((rev) => rev !== LAST).forEach((rev) => {
       const kept = {};
       const on = (r) => {
         const ctx = { console, setTimeout() {}, clearTimeout() {}, document: { addEventListener() {} }, navigator: {}, __tpSite: { key: 'kid', build: () => r || 'now' },
@@ -800,26 +832,25 @@ if (MIX.probe) MIX.probe(h);
   const title = card && card.v.card ? card.v.card.title : '?';
   if (!MIX.unit6 && title !== 'Noches en preparación') problems.push('with units 1 to 5 done, the path shows «' + title + '», not «Noches en preparación»');
   notes.push('unit 6 ' + (written ? 'written' : 'being written') + ', the path after unit 5: ' + title);
-  /* 3.º grado's unit 1, the same way: written where the engine knows its games; else being written, with its title */
-  const v = C.units('g3').filter((x) => x.n === 1)[0];
-  const open = !!v && (v.nights || []).some((n) => n.words && n.words.length);
-  if (!v || C.norm(v.gn) !== "Mba'éichapa ojeporu?") problems.push('3.º grado unit 1 is «' + (v && v.gn) + '»');
-  if (open !== MIX.g3) problems.push('3.º grado unit 1 is ' + (open ? 'written' : 'being written') + ', not ' + (MIX.g3 ? 'written' : 'being written'));
-  notes.push('3.º grado unit 1 ' + (open ? 'written' : 'being written'));
-  /* and its unit 2 */
-  const w = C.units('g3').filter((x) => x.n === 2)[0];
-  const told = !!w && (w.nights || []).some((n) => n.words && n.words.length);
-  if (!w || C.norm(w.gn) !== "Mombe'u") problems.push('3.º grado unit 2 is «' + (w && w.gn) + '»');
-  if (told !== MIX.tales) problems.push('3.º grado unit 2 is ' + (told ? 'written' : 'being written') + ', not ' + (MIX.tales ? 'written' : 'being written'));
-  notes.push('unit 2 ' + (told ? 'written' : 'being written'));
+  /* 3.º grado's units, the same way: written where the engine knows their games; else being written, with their title
+     (the lessons of the versions before had another for units 3 and 4, as they announced them) */
+  const before = MIX.files.some(([f, rev]) => f === 'tp-grades.js' && rev);
+  [[1, "Mba'éichapa ojeporu?", MIX.g3], [2, "Mombe'u", MIX.tales], [3, before ? 'Pundiekõi' : 'Pundiekõi ha g̃', MIX.jars],
+    [4, before ? 'Che ára' : 'Ára ha ára', MIX.day]].forEach(([n, title, can]) => {
+    const v = C.units('g3').filter((x) => x.n === n)[0];
+    const open = !!v && (v.nights || []).some((x) => x.words && x.words.length);
+    if (!v || C.norm(v.gn) !== title) problems.push('3.º grado unit ' + n + ' is «' + (v && v.gn) + '»');
+    if (open !== can) problems.push('3.º grado unit ' + n + ' is ' + (open ? 'written' : 'being written') + ', not ' + (can ? 'written' : 'being written'));
+    notes.push((n > 1 ? '' : '3.º grado ') + 'unit ' + n + ' ' + (open ? 'written' : 'being written'));
+  });
 }
 /* every other unit has as many nights written as the lesson file this mix runs gives it (read alone, with no engine to
    ask what it can play). A unit added later that an older engine cannot play, or that lacks a picture of an older
-   version, is being written there: it needs a mark of its own in MIXES, as these three have */
+   version, is being written there: it needs a mark of its own in MIXES, as these five have */
 {
   const alone = {};
   vm.runInNewContext(source('tp-grades.js', MIX.files.find(([f]) => f === 'tp-grades.js')[1]), { window: alone });
-  const mark = { 'g2 6': MIX.unit6, 'g3 1': MIX.g3, 'g3 2': MIX.tales };
+  const mark = { 'g2 6': MIX.unit6, 'g3 1': MIX.g3, 'g3 2': MIX.tales, 'g3 3': MIX.jars, 'g3 4': MIX.day };
   const nights = (g) => (alone.__tpGrades[g].units || []).filter((u) => mark[g + ' ' + u.n] !== false).flatMap((u) => u.nights || []).filter((n) => n.words && n.words.length).length;
   const has = C.grades().map((g) => g.written).join(), want = C.ORDER().map(nights).join();
   if (has !== want) problems.push('the grades have ' + has + ' nights written, not ' + want + ', as the lesson file has');

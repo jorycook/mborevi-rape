@@ -29,9 +29,9 @@ picture and its voice; the other two change from night to night. Three nights ma
 star, a quiz of up to five questions. A wrong answer costs nothing: Mborevi'i says the word again, and after two misses
 the right picture glows. From a grade's second night on, a night opens with two or three words of the nights before.
 
-![Ten of the games: the letters, the floating stars, the pairs, yes or no, the syllables, where a thing is, the song, the house at night, the recipe in order, and a tale of the child's own](docs/screens/games.png)
+![Ten of the games: the letters, the floating stars, the pairs, yes or no, the syllables, the song, the house at night, a tale of the child's own, the fireflies and their jars, and the hours of the day](docs/screens/games.png)
 
-The 22 games, the ability each one trains and how a night is put together are in [docs/games.md](docs/games.md).
+The 24 games, the ability each one trains and how a night is put together are in [docs/games.md](docs/games.md).
 
 ## What is written
 
@@ -40,10 +40,10 @@ The 22 games, the ability each one trains and how a night is put together are in
 | Preescolar | 6 | All written, all played by ear |
 | 1.º grado | 8 | All written |
 | 2.º grado | 6 | All written |
-| 3.º grado | 6 | Two written: «Mba'éichapa ojeporu?», how to use things, and «Mombe'u», tales; the others are outlined |
+| 3.º grado | 6 | Four written: «Mba'éichapa ojeporu?», how to use things; «Mombe'u», tales; «Pundiekõi ha g̃», the double letters; and «Ára ha ára», a child's day; the others are outlined |
 | 4.º–9.º grado | 5–6 each | Outlined: titles, what the MEC's program asks and what the app will do with it |
 
-Mborevi'i's voice is synthetic: 297 clips, each checked by speech recognition. Five more wait for a person who approves
+Mborevi'i's voice is synthetic: 373 clips, each checked by speech recognition. Five more wait for a person who approves
 them ([docs/voice.md](docs/voice.md)).
 
 **Who has checked the Guarani: programs, not people.** It was drafted and checked by artificial intelligence working

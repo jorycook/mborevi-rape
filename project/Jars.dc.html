@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las luciérnagas</title>
+<script src="./support.js"></script>
+<script src="./tp-sound.js"></script>
+<script src="./tp-course.js"></script>
+<script src="./tp-grades.js"></script>
+<script src="./tp-pics.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
+button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
+@keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+@keyframes tp-talk-a{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes tp-talk-b{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes tp-hop-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop2-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-hop2-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-recoil-a{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-fade{from{opacity:0}to{opacity:1}}
+/* the firefly comes with its picture, now from the right, now from the left */
+@keyframes tp-come-a{0%{transform:translate(300px,-46px) rotate(9deg)}70%{transform:translate(-10px,5px) rotate(-3deg)}100%{transform:none}}
+@keyframes tp-come-b{0%{transform:translate(-300px,-46px) rotate(-9deg)}70%{transform:translate(10px,5px) rotate(3deg)}100%{transform:none}}
+@keyframes tp-hang{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
+@keyframes tp-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+@keyframes tp-light{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:none}}
+@keyframes tp-drift-a{0%,100%{transform:translate(0,0)}25%{transform:translate(5px,-4px)}50%{transform:translate(-3px,-7px)}75%{transform:translate(-6px,2px)}}
+@keyframes tp-drift-b{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,3px)}50%{transform:translate(4px,6px)}75%{transform:translate(6px,-3px)}}
+/* a lid opens, lets the firefly in, and shuts: the first jar's and the last one's on the hinge of their outer side, the
+   middle one's set down beside it, so that none covers the word over them */
+@keyframes tp-lid-l{0%,100%{transform:none}16%,68%{transform:rotate(-88deg)}84%{transform:rotate(4deg)}}
+@keyframes tp-lid-r{0%,100%{transform:none}16%,68%{transform:rotate(88deg)}84%{transform:rotate(-4deg)}}
+@keyframes tp-lid-m{0%,100%{transform:none}16%,68%{transform:translate(-62px,18px) rotate(-64deg)}84%{transform:rotate(-4deg)}}
+@keyframes tp-shake-a{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-shake-b{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-yes{0%{transform:scale(1)}35%{transform:scale(1.1)}65%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
+@keyframes tp-glow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+@keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-need="776" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 45%, #3A2A8C 74%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+
+<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<g opacity="{{ sky }}" style="transition: opacity 1400ms ease-out">
+<path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.45"/>
+<path d="{{ field.dots }}" fill="#FFF6DD" style="animation: tp-tw 3.6s ease-in-out infinite"/>
+</g>
+<path d="M0 588C52 556 118 552 176 574C240 598 316 590 390 548V844H0Z" fill="#241C66"/>
+<path d="M0 634C70 612 150 612 214 626C282 640 340 634 390 616V844H0Z" fill="#153C46"/>
+<path d="M0 716C96 700 178 706 252 716C312 724 356 720 390 712V844H0Z" fill="#113239"/>
+<path d="M18 640q3-15 9-20M26 640q0-13 2-21M34 641q-2-12-7-18M352 636q3-15 9-20M360 635q0-13 2-21M368 635q-2-12-7-18M186 640q3-13 8-18M193 640q0-11 1-18M200 641q-2-11-6-16M132 726q3-14 8-19M139 726q0-12 1-19M146 727q-2-11-6-17M330 734q3-14 8-19M337 734q0-12 1-19M344 734q-2-11-6-17" fill="none" stroke="#2F7A66" stroke-width="3" stroke-linecap="round"/>
+<g style="animation: tp-tw 2.8s ease-in-out infinite"><circle cx="40" cy="566" r="2.600" fill="#FFE27A"/><circle cx="330" cy="560" r="2.200" fill="#FFE27A"/><circle cx="196" cy="596" r="2" fill="#FFE27A"/></g>
+</svg>
+
+<div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0; z-index: 1">
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div data-ring="head" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
+<h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</h1>
+<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
+</div>
+<div role="img" aria-label="{{ dotsAria }}" style="display: flex; gap: 5px; flex-shrink: 0">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="6">
+<div style="width: 12px; height: 12px; border-radius: 6px; background: {{ d.bg }}; border: 2px solid #FFF7EC; box-sizing: border-box; animation: {{ d.anim }}"></div>
+</sc-for>
+</div>
+</div>
+
+<sc-for list="{{ jars }}" as="j" hint-placeholder-count="2">
+<button type="button" onClick="{{ j.pick }}" aria-label="{{ j.aria }}" aria-disabled="{{ j.off }}" style="position: absolute; left: {{ j.x }}; top: 408px; width: {{ j.w }}; height: 240px; padding: 0; border: 0; background: none; animation: {{ j.anim }}">
+<sc-if value="{{ j.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: -2px; top: 40px; right: -2px; bottom: -4px; border-radius: 40px; border: 5px solid #FFD34E; pointer-events: none; animation: tp-glow 1.2s ease-in-out infinite"></div></sc-if>
+<svg width="{{ j.wide }}" height="240" viewBox="{{ j.box }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible">
+<ellipse cx="{{ j.mid }}" cy="234" rx="{{ j.shade }}" ry="8" fill="#0B2229" opacity="0.7"/>
+<path d="{{ j.glass }}" fill="#BFE3FF" fill-opacity="0.2"/>
+<g opacity="{{ j.glow }}" style="transition: opacity {{ j.glowIn }}"><ellipse cx="{{ j.mid }}" cy="146" rx="{{ j.halo2 }}" ry="124" fill="#FFE27A" opacity="0.07"/><ellipse cx="{{ j.mid }}" cy="146" rx="{{ j.halo1 }}" ry="112" fill="#FFE27A" opacity="0.09"/><ellipse cx="{{ j.mid }}" cy="146" rx="{{ j.halo }}" ry="101" fill="#FFE27A" opacity="0.12"/><path d="{{ j.glass }}" fill="#FFE27A" fill-opacity="0.7"/></g>
+<path d="{{ j.glass }}" fill="none" stroke="#DDF1FF" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ j.shine }}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+<g style="transform-box: fill-box; transform-origin: {{ j.hinge }} {{ j.hingeY }}; transform: {{ j.lid }}; transition: transform 320ms ease-out; animation: {{ j.lets }}">
+<path d="{{ j.cap }}" fill="{{ j.tint }}" stroke="#2A1B3D" stroke-width="3.500" stroke-linejoin="round"/>
+<path d="{{ j.ribs }}" fill="none" stroke="#2A1B3D" stroke-width="2.600" stroke-linecap="round" opacity="0.4"/>
+</g>
+</svg>
+<div lang="gn" aria-hidden="true" style="position: absolute; left: {{ j.inset }}; right: {{ j.inset }}; top: 112px; height: 74px; box-sizing: border-box; border-radius: 18px; background: #FFF7EC; border: 3px solid #2A1B3D; color: #2A1B3D; display: flex; align-items: center; justify-content: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ j.size }}; line-height: 1; white-space: nowrap">{{ j.t }}</div>
+</button>
+</sc-for>
+
+<svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position: absolute; left: 0; top: 0; pointer-events: none">
+<sc-for list="{{ lights }}" as="l" hint-placeholder-count="0">
+<g style="transform: {{ l.at }}; transition: {{ l.goes }}"><g style="transform-box: fill-box; transform-origin: center; animation: {{ l.comes }}"><g style="animation: {{ l.drift }}"><circle r="15" fill="#FFE27A" opacity="0.28"/><circle r="9" fill="#FFE27A" opacity="0.5"/><circle r="5" fill="#FFF8D6"/></g></g></g>
+</sc-for>
+</svg>
+
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; top: 96px; width: 390px; height: 262px; pointer-events: none; animation: {{ fly.comes }}">
+<div style="position: absolute; inset: 0; transform-origin: 50% 0; animation: {{ fly.hang }}">
+<div style="position: absolute; left: 100px; top: 84px; width: 190px; height: 172px">
+<svg width="190" height="40" viewBox="0 0 190 40" aria-hidden="true" style="position: absolute; left: 0; top: -30px; opacity: {{ fly.ropes }}; transition: {{ fly.lets }}"><path d="M82 4L40 34M108 4L150 34" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round"/></svg>
+<sc-if value="{{ wave.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; right: -30px; bottom: -14px; width: 60px; height: 60px; box-sizing: border-box; border-radius: 30px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="pointer-events: auto; position: absolute; inset: 0; padding: 0; border-radius: 32px; background: {{ card.bg }}; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; color: #2A1B3D; display: flex; align-items: center; justify-content: center; transition: {{ card.turns }}; animation: {{ card.anim }}">
+<svg viewBox="0 0 100 100" width="150" height="150" aria-hidden="true">
+<path d="{{ pic.f0.d }}" fill="{{ pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ pic.rule }}"/>
+<path d="{{ pic.f1.d }}" fill="{{ pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ pic.f2.d }}" fill="{{ pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ pic.f3.d }}" fill="{{ pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ pic.f4.d }}" fill="{{ pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ pic.f5.d }}" fill="{{ pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ pic.white }}" fill="#FFFFFF"/>
+<path d="{{ pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span aria-hidden="true" style="position: absolute; right: -27px; bottom: -14px; width: 56px; height: 56px; box-sizing: border-box; border-radius: 28px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; display: flex; align-items: center; justify-content: center">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16.5 9.500l5 5M21.500 9.500l-5 5" opacity="{{ wave.mute }}"/></svg>
+</span>
+</button>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 135px; top: -4px; width: 120px; height: 100px; transform: {{ fly.x }}; transition: {{ fly.xt }}">
+<div style="width: 120px; height: 100px; transform: {{ fly.y }}; opacity: {{ fly.seen }}; transition: {{ fly.yt }}">
+<svg width="120" height="100" viewBox="0 0 120 100" style="overflow: visible">
+<g style="animation: tp-glow 1.7s ease-in-out infinite"><circle cx="60" cy="62" r="46" fill="#FFE27A" opacity="0.2"/><circle cx="60" cy="66" r="32" fill="#FFE27A" opacity="0.32"/></g>
+<g style="transform-box: fill-box; transform-origin: 100% 60%; animation: tp-flap 260ms ease-in-out infinite"><path d="M52 46C40 22 12 20 8 34C5 48 30 58 52 52Z" fill="#E4F4FF" fill-opacity="0.92" stroke="#2A1B3D" stroke-width="2.600" stroke-linejoin="round"/></g>
+<g style="transform-box: fill-box; transform-origin: 0% 60%; animation: tp-flap 260ms ease-in-out infinite"><path d="M68 46C80 22 108 20 112 34C115 48 90 58 68 52Z" fill="#E4F4FF" fill-opacity="0.92" stroke="#2A1B3D" stroke-width="2.600" stroke-linejoin="round"/></g>
+<path d="M60 44C76 44 80 60 77 72C74 84 67 90 60 90C53 90 46 84 43 72C40 60 44 44 60 44Z" fill="#FFD34E" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="M43.500 64q16.500 6 33 0M45.500 76q14.500 6 29 0" fill="none" stroke="#C98A1B" stroke-width="3" stroke-linecap="round"/>
+<path d="M53 16C50 8 44 4 38 5M67 16C70 8 76 4 82 5" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="5" r="3.400" fill="#FFF7EC"/><circle cx="83" cy="5" r="3.400" fill="#FFF7EC"/>
+<path d="M60 13C74 13 81 21 81 31C81 42 72 49 60 49C48 49 39 42 39 31C39 21 46 13 60 13Z" fill="#E98A4B" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="52" cy="30" r="3.300" fill="#2A1B3D"/><circle cx="68" cy="30" r="3.300" fill="#2A1B3D"/>
+<path d="{{ fly.mouth }}" fill="none" stroke="#2A1B3D" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="46.500" cy="37" rx="3.600" ry="2.400" fill="#FF8FAB" opacity="0.9"/><ellipse cx="73.500" cy="37" rx="3.600" ry="2.400" fill="#FF8FAB" opacity="0.9"/>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; top: 362px; width: 390px; height: 44px; display: flex; align-items: center; justify-content: center; pointer-events: none">
+<sc-if value="{{ word.on }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ word.aria }}" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ word.size }}; line-height: 1.1; white-space: nowrap; animation: tp-fade 260ms ease-out"><span lang="gn" style="white-space: nowrap">{{ word.a }}<span style="margin: 0 2px; padding: 0 5px; border-radius: 10px; background: {{ word.bg }}; color: #2A1B3D; outline: {{ word.line }}; outline-offset: -3px">{{ word.b }}</span>{{ word.c }}</span></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; min-height: 108px; padding: 8px 14px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<svg viewBox="0 0 64 64" width="76" height="76" aria-hidden="true" style="flex-shrink: 0"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">Iporãite!</div>
+<sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2">Rehupyty peteĩ mbyja.</div></sc-if>
+<div style="font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #5C4E86">{{ doneLine }}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ fin.on }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 66px; right: 66px; top: 356px; text-align: center; pointer-events: none; animation: tp-fade 700ms ease-out 1900ms backwards">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 21px; line-height: 1.15">{{ fin.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #CFC6FF">{{ fin.es }}</div>
+</div>
+</sc-if>
+
+<div style="flex-grow: 1"></div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0">
+<div style="flex-shrink: 0; animation: tp-bob 2.6s ease-in-out infinite">
+<dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="96" hint-size="96px,78px"></dc-import>
+</div>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div style="flex-grow: 1; min-width: 0; margin-bottom: 10px; display: flex; flex-direction: column">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; color: {{ say.ink }}">{{ say.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #CFC6FF">{{ say.es }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 64px; margin-bottom: 6px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
+</a>
+</sc-if>
+</div>
+
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
+/* The fireflies (3.º grado unit 3, «Pundiekõi ha g̃»): in a meadow at night, a glass jar for each of the night's
+   letters: the double ones (mb, nd, rr) and the g̃ (data.jars in tp-grades.js). A firefly flies in carrying a picture,
+   its word is heard, and the child taps the jar whose letter the word has: the ear finds the sound, the eye the two
+   signs that write it (the MEC's «digramas»). One word a round, in a new order at every play (tpCourse.jarsPlan), each
+   in one jar only.
+   - In the app the word plays by itself as its picture comes, and a tap on the picture plays it again. The word is not
+     written: it is once it is found, with its letter marked, and with a space for it after two misses. Where it has no
+     clip, or with the voice off (the speaker is then crossed out), it is written with the space from the start.
+   - Right: the lid opens, the firefly flies in and stays there as a light, and the jar glows a little more with each; a
+     chime, and the word again as it is written; then the next one comes, from the other side.
+   - Another jar: the firefly bumps on its lid and comes back, a soft note, «Eha'ã jey» (try again), and the word again;
+     after two misses the right jar's ring glows.
+   At the end the lids open and all the lights rise to the sky; a star (a game played again keeps the one it had), said
+   and announced, then what the sky looks like now (tpCourse.GAME_END), and «Jaha!», which takes the focus. The close
+   button, and the phone's Back, go back to tonight's games, keeping the star once the game is over. With reduced motion
+   everything changes at once.
+   On its own (silent, the same game every time): 3.º grado, unit 3, night 1; or the step a test or a screenshot asks
+   for (tpCourse.sampleOf). */
+/* where the lights stay in a jar (parts of its width; down from its top), over and under its label: the first ones
+   caught where they can be seen best */
+const SPOTS = [[0.3, 92], [0.72, 206], [0.68, 88], [0.28, 210], [0.5, 100], [0.5, 200]];
+/* how a jar is drawn, by its width: the glass with its neck, its shine, its lid and the lid's ribs */
+const jarOf = (w) => ({
+glass: 'M26 46H' + (w - 26) + 'V54C' + (w - 26) + ' 68 ' + (w - 6) + ' 66 ' + (w - 6) + ' 92V202Q' + (w - 6) + ' 232 ' + (w - 36) + ' 232H36Q6 232 6 202V92C6 66 26 68 26 54Z',
+shine: 'M18 104v64M18 184v8',
+cap: 'M22 20H' + (w - 22) + 'Q' + (w - 16) + ' 20 ' + (w - 16) + ' 26V42Q' + (w - 16) + ' 48 ' + (w - 22) + ' 48H22Q16 48 16 42V26Q16 20 22 20Z',
+ribs: [0.3, 0.5, 0.7].map((k) => 'M' + Math.round(w * k) + ' 27v14').join('')
+});
+/* how each lid opens, and stays at the end: the first jar's on its left, the last one's on its right, the middle one's
+   aside */
+const LID = {
+l: { hinge: '0%', open: 'rotate(-88deg)', lets: 'tp-lid-l' },
+m: { hinge: '50%', open: 'translate(-62px,18px) rotate(-64deg)', lets: 'tp-lid-m' },
+r: { hinge: '100%', open: 'rotate(88deg)', lets: 'tp-lid-r' }
+};
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { q: 0, wrong: [], right: false, bump: -1, said: false, voiced: false, oops: false, first: 0, finished: false };
+this.timers = [];
+/* mixed into every seed: a new game at every play, '' on its own and in the tests */
+this.salt = window.tpCourse.salt(props);
+this.misses = 0;
+this.doneRef = (el) => { this.doneEl = el; };
+}
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+/* the phone's Back on the site (App) asks this screen what its close button would do */
+componentDidMount() { this.onBack(); this.autoPlay(); }
+onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
+offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
+componentDidUpdate() {
+const f = !!this.state.finished;
+if (f && !this.wasFinished) {
+this.keep();
+if (this.doneEl) this.doneEl.focus();
+this.beep('star');
+window.tpCourse.say(this.endLine);
+/* the sky full of lights, said once the star has been, and once they are up there */
+const S = window.tpSound, end = this.lastKey, star = S && S.ms ? S.ms('u:' + window.tpCourse.fold(this.endLine)) || 0 : 0;
+if (this.props.act && end && S && S.has && S.has(end)) this.timers.push(setTimeout(() => window.tpCourse.listen(this, end), Math.max(2600, star + 600)));
+}
+this.wasFinished = f;
+this.autoPlay();
+}
+/* a little sound that is not a voice (it answers with the voice off too), in the app only */
+beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
+/* a word to hear plays by itself as its picture arrives, in the app only (on its own the board stays silent), unless
+   the child was quicker: a tap on the picture or on a jar */
+autoPlay() {
+const id = this.askId;
+if (!this.props.act || id === undefined || id === this.spoken) return;
+this.spoken = id;
+this.help(id);
+if (!id || !this.askHeard || !this.listenNow) return;
+const listen = this.listenNow;
+this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
+const st = this.state;
+if (this.spoken === id && this.askId === id && this.heardIn !== id && !st.right && !st.wrong.length && !st.finished) listen();
+}), 700));
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears the word again and its picture bounces; the second
+   time the jars bounce too, one after another (at once for a word to read). */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+const st = this.state;
+if (this.askId !== id || st.right || st.finished) return;
+this.setState({ help: n, helped: id });
+if (this.askHeard && this.listenNow) this.listenNow();
+});
+}
+view() {
+const C = window.tpCourse;
+if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
+if (!this.sample) {
+const id = 'g3u03n1';
+const st = C.sample('g3', 'L2', Math.max(0, C.sessions('g3').findIndex((x) => x.id === id)));
+st.cur = id; st.done[id] = { meet: 1 }; st.game = 'jars';
+this.sample = C.view(st);
+}
+return this.sample;
+}
+/* this play's jars and its words in their order, made once */
+plan() {
+const C = window.tpCourse;
+const s = this.view().step;
+const key = (s ? s.id : '') + '|' + (this.salt || '');
+if (this.made && this.made.key === key) return this.made;
+const p = s && C.jarsPlan ? C.jarsPlan(s, s.id + 'jars' + (this.salt || '')) : { keys: [], asks: [] };
+this.made = { key, keys: p.keys, asks: p.asks };
+return this.made;
+}
+renderVals() {
+const C = window.tpCourse;
+const S = window.tpSound;
+const act = this.props.act;
+const app = this.view();
+const s = app.step;
+const st = this.state;
+const G = C.GAMES.jars || { gn: '', es: '' };
+const TINT = C.JARS || ['#8EC5FF'];
+const P = this.plan();
+const n = P.asks.length;
+const q = Math.min(st.q, Math.max(0, n - 1));
+const ask = P.asks[q] || { jar: 0, a: '', b: '', c: '', word: C.word({ gn: '', es: '', pic: '' }) };
+const finished = st.finished || n === 0;
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).jars);
+this.endLine = again ? C.VOICE.good : C.VOICE.star;
+const END = C.GAME_END ? C.GAME_END.jars : null;
+const w = ask.word;
+const key = 'w:' + C.fold(w.gn);
+const quiet = app.voice === false;
+this.lastKey = END && !quiet ? 'w:' + C.fold(END.gn) : '';
+/* read: no clip of it, the voice off, or its voice file failed (tpCourse.lost: until it comes); its speaker is crossed
+   out then */
+const read = quiet || !C.voiced(w) || (!!C.lost && C.lost(app, key));
+const id = finished ? '' : (s ? s.id : '') + ':' + q;
+const listen = () => { this.heardIn = id; C.listen(this, key); };
+this.askId = id;
+this.askHeard = !read;
+this.listenNow = listen;
+const wrong = st.wrong;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
+const open = !finished && !st.right;
+const hint = wrong.length >= 2 && open;
+const three = P.keys.length > 2;
+const W = three ? 116 : 158;
+const X = three ? [13, 137, 261] : [27, 205];
+const side = (j) => (!j ? 'l' : j === P.keys.length - 1 ? 'r' : 'm');
+/* a tap reads the question as it is when it comes: one after the right answer does nothing; nor does a second tap on
+   a jar that has just missed, with no other tap between (a double tap is one miss) */
+const pick = (j) => () => {
+const now = this.state;
+if (now.finished || now.right || now.q !== q) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
+if (this.missed && this.missed.at === j && this.missed.q === q && Math.abs(Date.now() - this.missed.t) < 450) return;
+if (j === ask.jar) {
+this.missed = null;
+this.beep('right');
+/* the word again, after the chime, as it is written: when it has a clip */
+const said = !quiet && !!(S && S.has && S.has(key));
+if (said) listen(); else C.say(C.VOICE.good);
+const wait = Math.max(1900, said && S.ms ? S.ms(key) + 900 : 0);
+this.setState({ right: true, oops: false, bump: -1, first: now.first + (now.wrong.length ? 0 : 1) });
+this.timers.push(setTimeout(() => {
+if (q + 1 < n) this.setState({ q: q + 1, wrong: [], right: false, said: false, voiced: false, oops: false });
+else this.setState({ finished: true, right: false, said: false, voiced: false, oops: false });
+}, wait));
+} else {
+this.beep('wrong');
+C.say(C.VOICE.again);
+const m = ++this.misses;
+this.missed = { at: j, q, t: Date.now() };
+this.setState({ wrong: now.wrong.concat([j]), oops: true, bump: j });
+/* it bumps on the lid and comes back; surprised for a moment, then listening again; the word again once «Eha'ã jey»
+   has been said */
+this.timers.push(setTimeout(() => { if (this.misses === m) this.setState({ bump: -1 }); }, 300));
+this.timers.push(setTimeout(() => { if (this.misses === m) this.setState({ oops: false }); }, 900));
+this.timers.push(setTimeout(() => {
+const later = this.state;
+if (this.misses === m && later.q === q && !later.right && !later.finished && !read) listen();
+}, 1500));
+}
+};
+/* the words already in their jars: every one before this, and this one once it is found */
+const caught = P.asks.slice(0, finished ? n : st.right ? q + 1 : q);
+const count = P.keys.map((x, j) => caught.filter((a) => a.jar === j).length);
+const last = wrong[wrong.length - 1];
+const jars = P.keys.map((k, j) => {
+const d = jarOf(W);
+const goes = st.right && j === ask.jar;
+return {
+t: k, x: X[j] + 'px', w: W + 'px', wide: W, box: '0 0 ' + W + ' 240', mid: W / 2, shade: W / 2 - 8, halo: W / 2 - 1, halo1: W / 2 + 10, halo2: W / 2 + 22,
+glass: d.glass, shine: d.shine, cap: d.cap, ribs: d.ribs, tint: TINT[j % TINT.length],
+size: three ? '36px' : '50px', inset: three ? '20px' : '21px',
+/* (at the end the lights take their glow with them) */
+glow: finished ? 0.1 : Math.min(1, count[j] * 0.26), glowIn: finished ? '1500ms ease-in 500ms' : '600ms ease-out' + (goes ? ' 760ms' : ''),
+hinge: LID[side(j)].hinge, hingeY: side(j) === 'm' ? '50%' : '100%',
+lid: finished ? LID[side(j)].open : 'none',
+lets: goes ? LID[side(j)].lets + ' 1250ms ease-in-out' : 'none',
+aria: 'Frasco ' + (j + 1) + ', ' + C.chars(k).join(' ') + (count[j] ? ', con ' + count[j] + (count[j] === 1 ? ' luciérnaga' : ' luciérnagas') : ''),
+off: open ? 'false' : 'true',
+hint: hint && j === ask.jar,
+pick: pick(j),
+anim: goes ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1) 780ms' : st.oops && last === j ? 'tp-shake-' + (this.misses % 2 ? 'a' : 'b') + ' 420ms ease-out 200ms' : open && help > (read ? 0 : 1) ? nudge(j) : 'none'
+};
+});
+/* one light for each firefly caught, at its place in its jar; at the end they rise, one after another, and stay in an
+   arch over the jars, as new stars */
+const at = P.keys.map(() => 0);
+const lights = caught.map((a, i) => {
+const p = SPOTS[at[a.jar]++ % SPOTS.length];
+const x = finished ? 40 + (310 * i) / Math.max(1, n - 1) : X[a.jar] + p[0] * W;
+const y = finished ? 338 - 90 * Math.sin((Math.PI * i) / Math.max(1, n - 1)) : 408 + p[1];
+return {
+at: 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)',
+goes: finished ? 'transform 1700ms cubic-bezier(.45,0,.2,1) ' + (260 + i * 130) + 'ms' : 'none',
+comes: st.right && i === q ? 'tp-light 420ms ease-out 760ms backwards' : 'none',
+drift: 'tp-drift-' + (i % 2 ? 'b' : 'a') + ' ' + (4 + (i % 3)) + 's ease-in-out infinite'
+};
+});
+/* the firefly: carrying its picture; off to the jar it was sent to, in through its mouth, small; or only to the lid of
+   another, and back. Its way across and its way down are two moves, so that it flies in a curve */
+const to = st.right ? ask.jar : st.bump;
+const dx = to >= 0 ? X[to] + W / 2 - 195 : 0;
+const fly = {
+comes: 'tp-come-' + (q % 2 ? 'b' : 'a') + ' 820ms cubic-bezier(.3,.7,.3,1)',
+hang: st.right ? 'none' : 'tp-hang 3.4s ease-in-out infinite',
+/* (what fades, fades as it goes: the next firefly comes with its ropes and its card as they are) */
+ropes: to >= 0 ? 0 : 1, lets: st.right || wrong.length ? 'opacity 160ms ease-out' : 'none',
+x: 'translateX(' + Math.round(dx) + 'px)',
+xt: st.right ? 'transform 640ms cubic-bezier(.3,.1,.3,1)' : st.bump >= 0 || wrong.length ? 'transform 280ms ease-out' : 'none',
+y: st.right ? 'translateY(362px) scale(.34)' : st.bump >= 0 ? 'translateY(262px) scale(.72)' : 'none',
+yt: st.right ? 'transform 820ms cubic-bezier(.5,0,.6,1), opacity 120ms linear 800ms' : st.bump >= 0 ? 'transform 280ms cubic-bezier(.5,0,.8,.6)' : wrong.length ? 'transform 420ms cubic-bezier(.2,.8,.3,1.2)' : 'none',
+seen: st.right ? 0 : 1,
+mouth: st.oops ? 'M56 41a4 3.6 0 1 1 8 0' : 'M53 38q7 6.500 14 0'
+};
+/* a word playing: the speaker rings and its bars move, and Mborevi'i talks */
+const talk = !!(st.said && st.voiced);
+const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+/* what is written under the picture: the word once found, its double letter in its jar's colour; with a space for it
+   where it is read, after two misses, or when it was asked for and could not play */
+const gap = !st.right && (read || wrong.length >= 2 || (st.said && !st.voiced));
+const len = C.chars(w.gn).length;
+/* …which a screen reader is told letter by letter, as «¿Qué letra falta?» does */
+const spaced = 'La palabra, letra por letra: ' + (C.letters ? C.letters(ask.a).concat(['espacio vacío'], C.letters(ask.c)) : []).map((l) => (l === "'" ? 'puso' : l)).join(', ');
+const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
+const meant = '«' + w.es + '».';
+const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + meant, misses: wrong.length, why: wrong.length ? 'Ese frasco es de ' + C.chars(P.keys[last] || '').join(' ') + '.' : '', at: q, of: n, more: w.es + '.' }) : '';
+const filled = finished ? n - 1 : st.right ? q : q - 1;
+const doneLine = (C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.') + ' ¡Mirá cómo suben!';
+/* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
+   whose last answer is in while its end card is still to come) */
+this.leave = () => { if (finished || (st.right && q + 1 >= n)) act.finish('jars'); else act.go('Tonight'); };
+return {
+/* (no star on the line of the word either) */
+field: C.starfield('jars', 390, 40, 500, 58, C.SKY_CLEAR.concat([[16, 350, 374, 416]])),
+sky: finished ? 1 : 0.55,
+titleGn: G.gn, titleEs: G.es,
+dots: P.asks.map((x, k) => ({ bg: finished || k < q || (k === q && st.right) ? '#FFD34E' : k === q ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
+dotsAria: 'Luciérnaga ' + Math.min(q + 1, n) + ' de ' + n,
+playing: !finished, finished,
+jars, lights, fly,
+pic: w.pic,
+card: { bg: st.right ? '#B8F0E0' : '#FFF7EC', turns: st.right ? 'background-color 260ms ease-out' : 'none', anim: st.right ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help ? nudge(0) : 'none' },
+word: { on: st.right || gap, a: ask.a, b: st.right ? ask.b : '\u00a0\u00a0\u00a0', c: ask.c, size: len > 14 ? '26px' : len > 11 ? '30px' : '35px', bg: st.right ? TINT[ask.jar % TINT.length] : '#FFFFFF', line: st.right ? '0' : '3px dashed #6B4FD8', aria: st.right ? w.gn : spaced },
+listen,
+listenAria: (read ? (quiet ? 'Voz apagada' : 'Sin voz todavía') + ': ' : 'Escuchar la palabra: ') + w.es,
+wave: { on: talk, arcs: talk || read ? 0 : 1, bars: talk ? 1 : 0, mute: read ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+say: st.right ? { gn: C.VOICE.good, es: '¡Muy bien! ' + meant, ink: '#B8F0E0' }
+: wrong.length ? { gn: C.VOICE.again, es: 'Ese frasco es de «' + (P.keys[last] || '') + '». Probá otra vez.', ink: '#FFB98A' }
+: read ? { gn: "Emoñe'ẽ", es: '¿Qué letra falta? Tocá su frasco.', ink: '#FFF7EC' }
+: { gn: 'Ehendu', es: 'Escuchá: ¿en qué frasco va?', ink: '#FFF7EC' },
+pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
+talk,
+doneLine,
+fresh: !again,
+announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine : told,
+readGn: finished && n && END ? ' ' + END.gn : st.right ? ' ' + stop(w.gn) : '',
+fin: { on: finished && !!END, gn: END ? END.gn : '', es: END ? END.es : '' },
+doneRef: this.doneRef,
+bigStar: C.puffyD(32, 33.5, 28),
+close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
+done: (e) => { if (act) { e.preventDefault(); act.finish('jars'); } }
+};
+}
+}
+</script>
+</body>
+</html>

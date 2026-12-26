@@ -1,20 +1,22 @@
 /* The big star of every unit, as Check deals it: its questions (the attempt's words, in their order, the ones brought
    back from earlier units marked) and, round by round, whether the question is heard or read, or is about a letter of
-   its word, and the pictures (or the letters) it shows, in their order. Every written unit but 2.º grado's unit 6 (the songs, rhymes and tongue twisters, whose
-   questions have rules of their own, below) must deal exactly what tests/bigstar.json says, on every track, with three
-   salts (three attempts), every unit before it lit (C.sample) and none lit (no word brought back, the unit's own words
-   in their place). A unit added later fails until it is in the snapshot: node tests/test-bigstar.js --write takes the
-   snapshot again, and says how many attempts are new, changed or gone. Only for a unit added, or a change meant to
-   change a big star, such as a held clip approved (what is asked by ear follows the voice index). It was first taken
-   from Check as it was before the rhyme and line questions came, and again since for the clips approved, for the
-   pictures of a question asked in 1.º grado's units 6 to 8 (a raised hand and what is asked for, no longer the plain
-   thing: 26 attempts changed), for 3.º grado's unit 1 (18 added), for its recipe's question, whose wrong pictures are
-   now steps already done (its 18 changed), for 3.º grado's unit 2 (18 added), for the pictures drawn again and the
-   greetings people use in place of «Ko'ẽ porã» and its like (76 changed, then 109), for the wrong pictures of every
-   other question, which came from the unit's last night first and now come from any of its nights alike (every attempt
-   changed), for the wrong pictures that would have been right too (tpCourse.SHOWS: 55 changed, each asking the same
-   word as before), and for the questions on letters (1.º grado's unit 2, 2.º grado's unit 4) and the fourth picture
-   that every word has from 1.º grado on (every attempt but Preescolar's changed).
+   its word, and the pictures (or the letters) it shows, in their order. Every written unit but 2.º grado's unit 6 (the
+   songs, rhymes and tongue twisters, whose questions have rules of their own, below) must deal exactly what
+   tests/bigstar.json says, on every track, with three salts (three attempts), every unit before it lit (C.sample) and
+   none lit (no word brought back, the unit's own words in their place). A unit added later fails until it is in the
+   snapshot: node tests/test-bigstar.js --write takes the snapshot again, and says how many attempts are new, changed or
+   gone. Only for a unit added, or a change meant to change a big star, such as a held clip approved (what is asked by
+   ear follows the voice index). It was first taken from Check as it was before the rhyme and line questions came, and
+   again since for the clips approved, for the pictures of a question asked in 1.º grado's units 6 to 8 (a raised hand
+   and what is asked for, no longer the plain thing: 26 attempts changed), for 3.º grado's unit 1 (18 added), for its
+   recipe's question, whose wrong pictures are now steps already done (its 18 changed), for 3.º grado's unit 2 (18
+   added), for the pictures drawn again and the greetings people use in place of «Ko'ẽ porã» and its like (76 changed,
+   then 109), for the wrong pictures of every other question, which came from the unit's last night first and now come
+   from any of its nights alike (every attempt changed), for the wrong pictures that would have been right too
+   (tpCourse.SHOWS: 55 changed, each asking the same word as before), for the questions on letters (1.º grado's unit 2,
+   2.º grado's unit 4) and the fourth picture that every word has from 1.º grado on (every attempt but Preescolar's
+   changed), for the picture of meat, red too, which is no longer a wrong one for «pytã» (4 changed), and for 3.º
+   grado's units 3 and 4 (36 added).
    Then how often the right picture can be told without knowing the word, as the only one that is not of the unit's last
    night: in no more than 30 of 100 of any big star's questions (it was in up to 68).
    Then the words a child has missed, which come first (tpCourse.missedOf), and the picking games and the big star

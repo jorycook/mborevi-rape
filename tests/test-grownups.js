@@ -506,10 +506,12 @@ for (const g of C.ORDER()) {
 }
 for (const text of ['LAS CUATRO CAPACIDADES', 'Los juegos que ya hizo, de los que hay en']) check('a grade with no game yet has no «' + text + '»', within('Grownups', text).join() === 'hasSkills', within('Grownups', text));
 check('the app says that it does not hear the child speak', within('Grownups', 'Al hablar, la app no escucha ni graba').join() === 'hasSkills,speaks', within('Grownups', 'Al hablar, la app no escucha ni graba'));
-/* the unit with scissors and a fire in it says so, and the one whose tale is won by a trick asks to talk about it */
+/* the unit with scissors and a fire in it says so, the one whose tale is won by a trick asks to talk about it, the one
+   of the letters sends the child to look for them in print, and the one of the day gives the words people use too */
 const units3 = new Board.Grownups({ app: C.view(Object.assign(C.fresh(), { grade: 'g3', home: 'g3' })), act: {} }).renderVals().units;
-check('3.º grado\'s unit 1 says who is there for its scissors and its fire, unit 2 asks to talk about the race\'s trick, and no other unit says anything',
-  /tijera.*fuego.*persona grande/.test(units3[0].care) && /carrera.*trampa.*conversen/.test(units3[1].care) && units3.slice(2).every((u) => !u.hasCare), units3.map((u) => u.care));
+const CARE3 = [/tijera.*fuego.*persona grande/, /carrera.*trampa.*conversen/, /busquen palabras.*mb, nd, ng, nt, rr o g̃/, /ahuga \(añembosarái\).*asena \(akaru pyhare\)/];
+check('3.º grado\'s units 1 to 4 each say their own line for a grown-up, and no other unit says anything',
+  CARE3.every((re, i) => re.test(units3[i].care)) && units3.slice(CARE3.length).every((u) => !u.hasCare), units3.map((u) => u.care));
 /* an engine from before a unit could be opened: the units to read */
 {
   const app = C.view(Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' }));

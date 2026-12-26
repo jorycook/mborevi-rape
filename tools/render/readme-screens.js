@@ -41,11 +41,11 @@ const SHEETS = {
     { name: 'pairs', at: 'g1u07n2', game: 'pairs', then: [900, /^Carta/, 900] },
     { name: 'yesno', at: 'g1u03n3', game: 'yesno', then: [900] },
     { name: 'build', at: 'g2u02n1', game: 'build', then: [900] },
-    { name: 'place', at: 'g2u05n1', game: 'place', then: [900] },
     { name: 'song', at: 'g2u06n3', game: 'song', then: [900] },
     { name: 'house', at: 'g3u01n2', game: 'house', then: [1500] },
-    { name: 'steps', at: 'g3u01n3', game: 'steps', then: [900] },
-    { name: 'make', at: 'g3u02n3', game: 'make', then: [1500] }
+    { name: 'make', at: 'g3u02n3', game: 'make', then: [1500] },
+    { name: 'jars', at: 'g3u03n1', game: 'jars', then: [1500] },
+    { name: 'day', at: 'g3u04n2', game: 'day', then: [1500] }
   ]
 };
 
@@ -57,7 +57,7 @@ const SHEETS = {
     /* (motion asked to rest: else a picture would hold the moment its stars and its Mborevi'i were at) */
     const ctx = await b.newContext({ viewport: PHONE, serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await ctx.newPage();
     p.setDefaultTimeout(20000);
-    /* (one deal, the engine's own for a board shown alone: with it the game of places opens on a place) */
+    /* (one deal, the engine's own for a board shown alone) */
     await p.addInitScript(() => { window.__tpSalt = ''; });
     try {
       await p.goto(BASE, { waitUntil: 'load' });

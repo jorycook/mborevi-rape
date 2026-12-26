@@ -2,7 +2,7 @@
 
 This file covers what the app says about the teaching of Guarani in Paraguay, the MEC document and page behind each
 statement, and what the app does not cover yet. It was checked in November 2026 against the MEC documents listed below,
-and 2.º grado's unit 6, 3.º grado's first two units and the greetings in December 2026.
+and 2.º grado's unit 6, 3.º grado's first four units and the greetings in December 2026.
 
 **Who checked it: programs, not people.** The drafts, readings and checks this file tells of were made by artificial
 intelligence working from those documents and from written Guarani: corpora, dictionaries, grammars. No Guarani speaker
@@ -17,13 +17,24 @@ project, not an app of the MEC.
 | Document | What was used | Pages |
 | --- | --- | --- |
 | Ley 1264/98 General de Educación | Art. 31, the languages of teaching | |
-| Programa de estudio, 2.º grado, Educación Escolar Básica | The three models of bilingual education; the Test de Competencia Lingüística; the second language and passing the grade; the capacities of 2.º grado as mother tongue and as second language, and how to teach the second language | printed pp. 28–31, 49, 53, 56–58, 63–64 |
-| Priorización curricular 2021, 1.er y 2.º ciclo | The Comunicación tables (Castellano and Guaraní) for both cycles; weekly hours | PDF pp. 21–28, 41–47 (printed page = PDF page − 6) |
-| Guía para la planificación de clases en tiempos de pandemia, 1.er ciclo (2021) | Comunicación Guaraní, 1.º to 3.º grado, week by week | printed pp. 50–70 |
+| [Programa de estudio, 2.º grado, Educación Escolar Básica][p2] | The three models of bilingual education; the Test de Competencia Lingüística; the second language and passing the grade; the capacities of 2.º grado as mother tongue and as second language, and how to teach the second language | printed pp. 28–31, 49, 53, 56–58, 63–64 |
+| [Programa de estudio, 3.º grado, Educación Escolar Básica][p3] | What 3.º grado asks of Guarani as mother tongue and as second language: greetings, dialogues, agreeing and disagreeing, wishes and needs | printed pp. 52–58, 62–64 |
+| [Priorización curricular 2021, 1.er y 2.º ciclo][pr] | The Comunicación tables (Castellano and Guaraní) for both cycles; weekly hours | PDF pp. 21–28, 41–47 (printed page = PDF page − 6) |
+| [Guía para la planificación de clases en tiempos de pandemia, 1.er ciclo (2021)][g1] | Comunicación Guaraní, 1.º to 3.º grado, week by week | printed pp. 50–70 (PDF page = printed page + 7) |
+| [The same guide, 2.º ciclo (2021)][g2] | The MEC's own Guarani for what one does in the morning, the afternoon and at night, in 4.º grado | printed pp. 59–62 (PDF page = printed page + 7) |
 | Marco conceptual de la Jornada Escolar Extendida (draft, «versión a validar») | The TCL before learning to read; the second language in the 1.er ciclo | |
 | Comunicación 1.º grado, guía didáctica, Unidad 1 (draft for validation) | Castellano literacy in 1.º grado: the vowels come first | |
 | Comunicación 2.º grado, guía didáctica, Unidad 1 (draft for validation) | Tongue twisters (in Castellano): what they are for, and how a class says them | PDF pp. 35–36 |
 | Educación Inicial: Preescolar poem activity; Pre Jardín and Jardín activity proposal | Nothing on Guarani; the poem activity's way of saying a poem, line by line and with gestures | |
+
+The five with an address are on the State's public-information portal, attached to answers to public requests; each was
+opened there on 26 December 2026. The portal sometimes drops a connection, and a second try works.
+
+[p2]: https://informacionpublica.paraguay.gov.py/public/2026/1792503349_2_107.587Programa2Grado1.pdf
+[p3]: https://informacionpublica.paraguay.gov.py/public/2026/1792503349_3_107.587Programa3Grado1.pdf
+[pr]: https://informacionpublica.paraguay.gov.py/public/1771978-1-PRIO1Y2CICLODGDEfinalverif2pdf-1-PRIO1Y2CICLO.DGDE.final.verif.2.pdf
+[g1]: https://informacionpublica.paraguay.gov.py/public/2722769-2-GUADELELAB_1CICLODGDEFINALreempl3pdf-2-GUADELELAB_1CICLO.DGDE.FINAL.reempl3.pdf
+[g2]: https://informacionpublica.paraguay.gov.py/public/3226537-3-GUADELELAB-2CICLODGDEFINALverifpdf-3-GUADELELAB-2CICLO.DGDE.FINAL.verif.pdf
 
 ## The law
 
@@ -302,9 +313,9 @@ Unit 4 of 2.º grado, «Pundie» (Consonantes, tilde y marca nasal), follows the
 
 The Priorización asks the same in 2.º grado (items 19–20, p. 28): «Utiliza la grafía correspondiente para representar
 sonidos» and «Aplica normas acerca del uso de: […] La tilde y la marca de nasalidad». The unit's outline used to be the
-double letters (ch, mb, nd, ng, nt, rr, g̃); the guide has those in 3.º grado («Digramas», week 12, p. 67; «Digramas
-nasales», week 19, p. 69), so they moved to 3.º grado's unit 3, «Pundiekõi», with the g̃. The ch stays here, since
-week 16 names it.
+double letters (ch, mb, nd, ng, nt, rr) and the g̃, which is one letter; the guide has the double ones in 3.º grado
+(«Digramas», week 12, p. 67; «Digramas nasales», week 19, p. 69), so they moved to 3.º grado's unit 3, «Pundiekõi
+ha g̃» (see «Added: the double letters in 3.º grado»). The ch stays here, since week 16 names it.
 
 | Night | Letter game | Words | Dialogue (Say) |
 | --- | --- | --- | --- |
@@ -505,7 +516,7 @@ only the refrain is said on the beat.
 - **The tongue twister** is said three times on a beat, from slow to faster than the voice (with Guarani as a second
   language, as fast as the voice): the Programa's «la fluidez y el ritmo». The mb is drawn as one sound, a digraph
   (p. 54, with Guarani as mother tongue: «Reconoce: […] Digramas en el caso del guaraní.»), not taught as a letter:
-  3.º grado's «Pundiekõi» does that.
+  3.º grado's «Pundiekõi ha g̃» does that.
 - **The big star** asks a rhyme, a question about a line of the tongue twister («Mba'épa ho'u?», «¿Qué comen?») or of
   the song («Mávapepa omomaitei?», «¿A quién saluda?») (item 8), now one, now the other, a word of the night left over,
   and two words of the grade's earlier units.
@@ -524,9 +535,8 @@ Preescolar and 1.º grado can: the grade card and the grown-ups' screen no longe
 (`C.writtenLine` is empty for it), «En la app» lists all six units with no «Pronto:» («…, sigue instrucciones para
 ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.»), the site's descriptions named it with them
 («Ya se juegan Preescolar, 1.º grado y 2.º grado.»), and Shine, at the grade's last star, opened the sky rather than
-promise 3.º grado, whose nights were still to be written. 3.º grado has its first two units since («Added: instructions
-in 3.º grado», «Added: tales in 3.º grado»), so that star's button goes on to it, and the descriptions say «…2.º grado y
-parte de 3.º grado.».
+promise 3.º grado, whose nights were still to be written. 3.º grado has its first units since (see «The 3.º grado
+outline»), so that star's button goes on to it, and the descriptions say «…2.º grado y parte de 3.º grado.».
 
 **How the Guarani was checked.** Every Guarani string of the unit (its nights' titles, the three texts with their
 syllables and the alternate tongue twister, the big star's questions, the rhyme bank, and the words of its games and
@@ -836,6 +846,137 @@ changed, among others:
 - Bare «ka'aru» for «a la tarde», or «ka'arúpe», «ka'arukue»?
 - A child's ball: «vakapipopo», «manga» or the loan «pelota»?
 
+## Added: the double letters in 3.º grado
+
+Unit 3 of 3.º grado, «Pundiekõi ha g̃» (Las letras dobles mb, nd, ng, nt y rr, y la g̃), follows the planning guide's
+weeks 12 and 19 (pp. 67 and 69). Both have the aim «Aplica la grafía correspondiente para representar los sonidos.», the
+first with «Digramas.», the second with «Digramas nasales.» The Priorización 2021 has it in its Guarani table for 3.º
+grado (p. 28), and the program of the mother tongue too («Digramas en el caso del guaraní.», p. 54):
+
+- **Item 19:** «Aplica la grafía correspondiente para representar los sonidos.»
+- **Item 20:** «Aplica normas acerca del uso de: […] La tilde y la marca de nasalidad.» The g̃ is where a consonant
+  bears that mark.
+
+| Night | Cards | What the child does |
+| --- | --- | --- |
+| Mb ha nd · Las letras mb y nd | kumanda · andai · manduvi · mbokaja · mbói | hears a word and sends its firefly to the jar of the letter it has, mb or nd («Embyaty muã»); says what there is in the field, until a snake turns up |
+| Ng ha nt · Las letras ng y nt | anguja · angu'a · kangue · pehẽngue · peteĩnte · iporãnte | puts back the letter a word has lost («¿Qué letra falta?»), ng, nt or nd; learns that each is one letter, never parted, and that -nte says «nomás»; plays a mouse that takes the moon for a piece of cheese |
+| Rr ha g̃ · Las letras rr y g̃ | karréta · arro · karréra vosa · karameg̃ua · ko'ág̃a | the fireflies again, with three jars, rr, g̃ and mb; welcomes a guest who comes by ox cart with a chest full of stars |
+
+**The same three nights on every track.** The word is said, and written with its letter missing; with the voice off, the
+written word asks alone. The big star asks for the unit's words and for the letter that one of them has.
+
+**A word that has the letter, not one that begins with it.** The guide's first activity is «Presentación de imágenes
+cuyos nombres inician con digramas a estudiar». In Guarani that can be done with mb (mbokaja, mbói, mbeju), hardly with
+nd, and with no word that can be drawn for ng, nt and rr. So every game asks for the letter that a word has, wherever it
+stands. And the g̃ is one letter, not a double one: the unit's name says so («… ha g̃»), and so do its games.
+
+**What it does not do.** The sixth double letter, the ch, was taught in 2.º grado's «Pundie» (week 16 of its guide names
+it) and has no card here. Two more activities of the guide are left to people: «Búsqueda de palabras que contengan
+digramas en periódicos o revistas», which the grown-ups' screen asks for under the unit («En casa: busquen palabras en
+guaraní con mb, nd, ng, nt, rr o g̃ en diarios, revistas y carteles.»), and «Elaboración de textos breves utilizando
+digramas», for the class.
+
+**How the Guarani was checked.** Two drafts made apart, 105 strings between them, one from a teacher's side, with the
+sentences of the written texts that have these letters, and one from the side of what people tell, the riddles and the
+sayings; a merge into 46 strings; three checks of every string by readers who had written none (the form; the text read
+back with no Spanish beside it; whether it is said so): 138 verdicts; a settling, 8 changes made and 1 turned down; and
+a fifth reader over the whole. The record is `docs/g3-unit3-check.json`, and `tests/test-g3-unit3.js` holds the app to
+it, string for string. The checks changed, among others:
+
+- the unit's name, which was «Pundiekõi» alone and so put the g̃ among the double letters: «Pundiekõi ha g̃»;
+- the mouse's plea, «¡Dame uno nomás!», right after the moon, when nobody could tell one of what: «Eme'ẽmína chéve
+  peteĩnte pehẽngue!», one piece;
+- the flight from the snake, «Jaha mombyry!», which alone sounds like setting out on a long journey: «Jaha mombyry
+  ko'águi!»;
+- the keys of the missing letter, which had a g: it made another word of a__uja, the Spanish «aguja», so the third key
+  is nd;
+- the syllables under «andai»: where its last vowels part is a question for a teacher, so the card shows none.
+
+**Kept for unit 6**, which has the riddles: that of the beetle, «Omburea, ha ndaha'éi tóro…», and of the cart, «Inambi
+rehe oguatáva», with the belief about the donkey, «Chavurro hasẽramo, okýta». The first is in «Maravichu maravichu ha
+kũjererã», gathered by Feliciano Acosta, Domingo Adolfo Aguilera and Carlos Villagra Marsal, as is the moon's, which the
+mouse tells here; the second in David Galeano Olivera's list of riddles; the third in the Guarani Wikipedia. The record
+has them among its drafts.
+
+**Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its clips yet. First:
+
+- «Pundiekõi» is the word of the Ateneo's lessons, of the dictionaries and of the Ko'ẽmbota schoolbooks. The Academia's
+  rules say «pundie itaipukõiva», and the ministry's guide «digramas». Which one does a class use?
+- The rr: is it strong in a child's mouth today, or one soft r («karéta», «aro»)? The app writes «arro» and never calls
+  «aro» a mistake. Is its stress on the last syllable, as people write «arrógui»?
+- «karréta» and «arro» come from Spanish, as nearly every word with rr does. Would a teacher rather show «avati'i» and
+  «yvyrajere», or both?
+- «karameg̃ua»: do children of eight know it, or only «baúl»? Is there a better thing with a g̃ to draw?
+- «angu'a» is the mortar and also a drum: which one does a child think of? And nobody from Paraguay has looked at the
+  pictures of the yard mortar, the ox cart and the sack race.
+- For a piece and no more, «peteĩnte pehẽngue», or, as a grandmother may sooner say, «peteĩ pehẽnguemi»?
+- Where do the last vowels of «andai» part, a·ndai or a·nda·i, and so in «Maitei» and «peteĩ»?
+- «Embyaty muã», for gathering fireflies: do children say «muã», «muãmuã» or «ysoindy»?
+- The voice has no g̃ of its own: the app has the takes where it sounds most nasal. A person's recording of night 3
+  would teach the letter better.
+
+## Added: a child's day in 3.º grado
+
+Unit 4 of 3.º grado, «Ára ha ára» (Cada día: lo que hago y lo que quiero), answers four items of the Priorización 2021's
+Guarani table for 3.º grado (pp. 27–28), each of which has its week in the planning guide (p. 68):
+
+- **Item 13** (week 13): «Sostiene diálogos breves sobre temas cotidianos.»
+- **Item 14** (week 14): «Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche.»
+  The guide asks for the «Clasificación de las actividades realizadas según el horario.»
+- **Item 15** (week 15): «Expresa sus ideas, acuerdos/desacuerdos, gustos/disgustos sobre situaciones habituales.»
+- **Item 16** (week 16): «Comunica sus deseos y necesidades en situaciones sociales cotidianas.»
+
+Its first talk is a greeting of the morning, for week 4 (p. 65): «El saludo en diferentes tiempos del día.»
+
+| Night | Cards | What the child does |
+| --- | --- | --- |
+| Pyhareve · La mañana | Apáy · Apu'ã · Ajovahéi · Arambosa · Aha mbo'ehaópe | puts the steps of a morning in their order («Mba'épa jajapo raẽ?»); says good morning, and what they do before school |
+| Ka'aru ha pyhare · La tarde y la noche | Añembosarái · Ajapo che rembiaporã · Aipytyvõ che sýpe · Ajahu · Akaru pyhare · Ake | hears what a child does («Pyhareve arambosa.») and taps when it is, morning, afternoon or night: the sky over the house turns to that hour («Ko'ẽ guive pyhare peve»); builds sentences of the day from their words |
+| Aipota, aikotevẽ · Quiero y necesito | Chevare'a · Aipota pe vakapipopo · Ndaipotái · Aikotevẽ haiha ha kuatia · Ndaikatúi aha · Ajapova'erã che rembiaporã | builds sentences that want, need, cannot and must; says no to a game, with thanks and the reason, and is offered help |
+
+**The same three nights on every track.** The child speaks of their own day, in the first person. The big star asks what
+comes next in a morning, when something is done, and for the words of the unit.
+
+**The ministry's own words.** The planning guide of the 2.º ciclo, which is written in Guarani, asks the same of 4.º
+grado (week 14, p. 62): «He'i mba'épa ojapo hógape pyhareve, ka'aru ha pyharekue.», with «Tembiapo pyhareve.», «Tembiapo
+ka'aru.» and «Tembiapo pyhare.» The unit's three parts of the day are those. School is in two of them, since a school in
+Paraguay may have a morning shift or an afternoon one, and a play asks one or the other.
+
+**What it does not do.** Of item 15 it has what one wants and does not want, and one polite no: nobody gives an opinion
+on something yet (the guide's «Emisión de opinión sobre las imágenes observadas.»). Nobody draws their day
+(«Representación gráfica de actividades realizadas durante el día y la noche.»): that is for the class. And the day has
+no «asaje», the hour of the midday meal and the siesta: the program names three parts.
+
+**How the Guarani was checked.** Two drafts made apart, 119 strings between them; a merge into 52; three checks of every
+string by readers who had written none, the lines the app says around them among them: 174 verdicts; a settling, 6
+changes; and a fifth reader over the whole. The record is `docs/g3-unit4-check.json`, and `tests/test-g3-unit4.js` holds
+the app to it, string for string. The checks changed, among others:
+
+- the unit's name, which was «Che ára»: that is first one's feast day, or one's hour, as in «Sy ára». «Ára ha ára»,
+  every day, is in over a thousand lines of the texts;
+- the answer to a friend who offers a chipa and a game, which began with the no: now it says thanks first, «Aguyje!
+  Ndaikatúi.», and then why, «Ajapova'erã che rembiaporã.»;
+- the Spanish of «Ha'use chipa ha kamby.», on the night that teaches «aipota» as «quiero»: «Quiero comer chipa y tomar
+  leche.»;
+- the line for grown-ups, which gives the loans that many homes say beside the words the cards teach: «También se dice
+  ahuga (añembosarái), taréa (tembiaporã) y asena (akaru pyhare): usen las dos formas.»
+
+**Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its clips yet. First:
+
+- «Ára ha ára», as the name of a unit on what a child does every day: would a teacher name it otherwise?
+- For what one does every day, «pyhareve», «ka'aru» and «pyhare», as here, or «pyharevekue», «ka'arukue» and
+  «pyharekue»? The ministry's line above has one of each.
+- Is «asaje» missed, as a fourth part of the day?
+- «Akaru pyhare», for «ceno»: does it sound like a meal, or only like eating at night, now that many say «asena»?
+- «Aipytyvõ che sýpe» names the mother. Is there a natural way to say «ayudo en casa», for a child who lives with a
+  grandmother or a father?
+- «Pyhare ajahu»: do most children bathe at night, or at dusk?
+- Milk with «ha'use», as here, and water with «hay'use», as 2.º grado has it?
+- To hand someone something, «Ejapyhy», as the app says since 1.º grado, or «Kóina»?
+- «Aikotevẽ haiha ha kuatia», with no «peteĩ»: right as it stands?
+- «Cheko'ẽ porã, ha nde?», as the courses teach, or «Iporã, ha nde?», to answer a good morning?
+
 ## Added: the grade in 1.º grado
 
 1.º grado's personal data now has the grade (Priorización item 5, p. 26: «Comprende el significado de preguntas acerca
@@ -925,27 +1066,25 @@ sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» 
 
 ## The 3.º grado outline
 
-3.º grado's first two units are written (see «Added: instructions in 3.º grado» and «Added: tales in 3.º grado»); the
-other four are not yet. Their titles follow its planning guide, and were checked like the lessons
-(`docs/strings6-check.json`):
+3.º grado's first four units are written (see «Added: instructions in 3.º grado», «Added: tales in 3.º grado», «Added:
+the double letters in 3.º grado» and «Added: a child's day in 3.º grado»); the other two are not yet. The titles follow
+its planning guide, and were checked like the lessons (`docs/strings6-check.json`; units 3 and 4 got another name as
+they were written, which their own records tell):
 
 | Unit | Title | Source |
 | --- | --- | --- |
 | 1 | Mba'éichapa ojeporu? · Instrucciones: usar objetos y aparatos | week E (p. 64); Priorización item 3 (p. 26) |
 | 2 | Mombe'u · Cuentos y fábulas: quién, dónde, cuándo y qué pasó | weeks 6 and 11 (pp. 66–67); items 6 and 11 (p. 27) |
-| 3 | Pundiekõi · Las letras dobles mb, nd, ng, nt y rr, y la g̃ | «Digramas», week 12 (p. 67); «Digramas nasales», week 19 (p. 69) |
-| 4 | Che ára · Mi día: saludos, lo que hago, quiero y necesito | weeks 4, 14 and 16 (pp. 65, 68); items 14 (p. 27) and 16 (p. 28) |
+| 3 | Pundiekõi ha g̃ · Las letras dobles mb, nd, ng, nt y rr, y la g̃ | «Digramas», week 12 (p. 67); «Digramas nasales», week 19 (p. 69); items 19 and 20 (p. 28) |
+| 4 | Ára ha ára · Cada día: lo que hago y lo que quiero | weeks 4 and 13 to 16 (pp. 65, 68); items 13 to 16 (pp. 27–28) |
 | 5 | Mombe'ugua'u · Leyendas, también las del cielo guaraní | item 7 (p. 27) |
 | 6 | Ñe'ẽpoty ha maravichu · Poesías, adivinanzas y descripciones | weeks 7, 17 and 22 (pp. 66, 68, 70); item 17 (p. 28) |
 
-Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿Cómo se usa?», not as the greeting;
-«Mombe'u» or the MEC's «mombe'urã»; «Pundiekõi» is Guarani Wikipedia's word, and a teacher may know only «digramas»;
-«Che ára», for which one check proposed «Ko'ẽ guive pyhare peve».
+Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿Cómo se usa?», not as the greeting; «Mombe'u»
+or the MEC's «mombe'urã».
 
 ## In the program, not in the app yet
 
-- **Asking for things, 3.º grado.** 1.º and 2.º grado now have their own units (see «Added»). Still missing: 3.º
-  grado, planning guide week 16 (p. 68): «Comunica sus deseos y necesidades en situaciones sociales cotidianas».
 - **Following short instructions** (item 3, p. 26): «manipular objetos y electrodomésticos, ubicarlos en un lugar
   determinado y trasladarse de un lugar a otro». 2.º grado places things and goes to a place, and 3.º grado uses the
   things of the house, turns its light and its television on and off and follows a recipe (see «Added»); not in 1.º
@@ -966,12 +1105,15 @@ Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿C�
     sobre el contenido del texto.», «Reconoce personajes y lugares mencionados en textos escuchados.», «Identifica los
     personajes del texto y su actitud emocional.»), but for 2.º grado's questions on a line (above). And, in 3.º grado
     too, how the characters feel and why they do what they do.
-- **Dialogues, agreeing and disagreeing, and what one does in the day** (items 13–15, p. 27). The units have short
-  dialogues, said in turns with Mborevi'i; nobody agrees or disagrees in them yet. The sky unit teaches the words for
-  morning, afternoon and night, but not the day's activities.
+- **What one does in the day, before 3.º grado** (item 14, p. 27: «Describe las actividades que realiza durante el día…»
+  in 1.º grado, «Narra las actividades…» in 2.º). 3.º grado has it in its unit 4; before it, 1.º grado's sky unit
+  teaches the words for morning, afternoon and night, but no unit tells what one does in them.
+- **Agreeing, disagreeing and giving an opinion** (item 15, p. 27). The units have short dialogues, said in turns with
+  Mborevi'i. In 3.º grado's unit 4 the child says what they want and do not want, and turns down a game politely; nobody
+  says what they think of something yet.
 - **Writing short texts:** cards, riddles, dialogues (item 17, p. 28). The app builds words from their syllables and, in
-  3.º grado's first unit, three sentences from their words; in its second the child makes a story of their own, but
-  chooses and tells it: no child writes a text in the app.
+  3.º grado's units 1 and 4, sentences from their words; in its unit 2 the child makes a story of their own, but chooses
+  and tells it: no child writes a text in the app.
 - **2.º grado:**
   - introducing classmates and family (item 12): unit 6's song greets, but nobody is introduced
   - capital letters (item 20, p. 28; planning guide week 20, p. 63): the tilde and the nasal mark of the same item are
@@ -997,7 +1139,7 @@ the other differences were left as they are.
 - **The puso:** the guide has it in 2.º grado (week 19, p. 62); the app teaches it in 1.º grado, and 2.º grado's unit 4
   says it again in its dialogue («Hay'use»).
 - **The double letters mb, nd, ng, nt, rr:** the guide has them in 3.º grado (weeks 12 and 19, pp. 67 and 69), and so
-  does the app: 3.º grado's unit 3, «Pundiekõi», with the g̃.
+  does the app: 3.º grado's unit 3, «Pundiekõi ha g̃».
 
 ## Not checked
 

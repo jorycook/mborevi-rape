@@ -141,7 +141,8 @@ const ALIKE = [['maitei', 'jajotopáta'], ['jasy', 'pyhare'], ['pyhare', 'pytũ'
   ['mitã', 'maitei'], ['mitã', "neko'ẽ"], ['mitã', "ndeka'aru"], ['mitã', 'tandepyhare'], ['mitã', 'ikatu-ike'], ['mitã', 'irũ'],
   ["neko'ẽ", "ko'ẽ", 'kuarahy'], ["ndeka'aru", "ka'aru", 'kuarahy'], ['tandepyhare', 'pyhare', 'jasy'], ["neko'ẽ", 'tupa'], ['tandepyhare', 'tupa'],
   ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
-  ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi'], ['óga', 'tapỹi'], ['c-hovy', 'y']];
+  ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi'], ['óga', 'tapỹi'], ['c-hovy', 'y'],
+  ['apáy', "neko'ẽ"], ['apáy', "araka'e", "ko'ág̃a"], ['ake', 'tandepyhare']];
 ALIKE.forEach((grp) => grp.forEach((a) => grp.forEach((b) => {
   if (a < b && !C.LOOKALIKE.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0)) problems.push('C.LOOKALIKE no longer keeps «' + a + '» and «' + b + '» apart');
 })));
@@ -463,16 +464,17 @@ nights.forEach((s) => {
   Object.keys(STORE).forEach((k) => delete STORE[k]);
 }
 
-/* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6), of the instructions and of the
-   tales (3.º grado units 1 and 2): each has its screen and its ability (the rhyme game and what a task needs, modes
-   of Pick, listen, as do the house at night, the recipe in order, a mode of Order, and who, where and when; the
-   tongue twister and the song, modes of Say, speak, and so does the story a child makes, which is told aloud: nobody
-   writes in it; the sentence, a mode of Build, writes; a tale is read), its screen's back button leads to tonight's
-   games, and a record keeps them as it keeps every game it knows ---------- */
+/* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6), of the instructions, the tales, the
+   letters of two and the day (3.º grado units 1 to 4): each has its screen and its ability (the rhyme game and what a
+   task needs, modes of Pick, listen, as do the house at night, the recipe in order, a mode of Order, who, where and
+   when, the fireflies and the day; the tongue twister and the song, modes of Say, speak, and so does the story a child
+   makes, which is told aloud: nobody writes in it; the sentence, a mode of Build, writes; a tale is read), its screen's
+   back button leads to tonight's games, and a record keeps them as it keeps every game it knows ---------- */
 {
   const want = { rhyme: ['Pick', 'ahendu'], twister: ['Say', "añe'ẽ"], song: ['Say', "añe'ẽ"],
     use: ['Pick', 'ahendu'], house: ['House', 'ahendu'], steps: ['Order', 'ahendu'], sentence: ['Build', 'ahai'],
-    tale: ['Story', "amoñe'ẽ"], wh: ['Map', 'ahendu'], make: ['Make', "añe'ẽ"] };
+    tale: ['Story', "amoñe'ẽ"], wh: ['Map', 'ahendu'], make: ['Make', "añe'ẽ"], jars: ['Jars', 'ahendu'],
+    day: ['Day', 'ahendu'] };
   Object.keys(want).forEach((k) => {
     const G = C.GAMES[k] || {};
     if (G.screen !== want[k][0] || G.skill !== want[k][1] || !G.gn || !G.es) problems.push('GAMES.' + k + ' is ' + JSON.stringify(G) + ', not a game of ' + want[k][0] + ' that trains ' + want[k][1]);
@@ -497,14 +499,18 @@ nights.forEach((s) => {
   };
   kept('g2', 6, [{ meet: 1, rhyme: 1, eye: 1 }, { meet: 1, build: 1, twister: 1, eye: 1, ok: 1 }, { song: 1, eye: 1 }], 6, 'songs');
   kept('g3', 1, [{ meet: 1, use: 1 }, { meet: 1, house: 1, ear: 1 }, { steps: 1, sentence: 1, eye: 1 }], 6, 'instructions');
+  kept('g3', 2, [{ tale: 1, order: 1 }, { meet: 1, wh: 1, ear: 1 }, { make: 1, eye: 1 }], 5, 'tales');
+  kept('g3', 3, [{ meet: 1, jars: 1 }, { meet: 1, letters: 1, say: 1 }, { jars: 1, ear: 1 }], 6, 'letters of two');
+  kept('g3', 4, [{ meet: 1, steps: 1 }, { day: 1, sentence: 1, eye: 1 }, { meet: 1, sentence: 1, say: 1 }], 7, 'day');
 }
 
 /* ---------- a phone loads the voice file of the grade in play only (tpCourse.view asks for it): every clip a written
    night of a grade can ask for that the voice index lists (the index is the same for every grade) is in that grade's
-   own file, project/tp-sound-<grade>.js: its words, its say lines, its text's lines, the words of its rhymes and of its
-   rhyme bank, its big star's questions about a line, its story's pages. Else a word the games count as heard (a
-   listening game is dealt it) would never sound on that phone. Mborevi'i's own lines are in the shared file,
-   tp-sound-ui.js ---------- */
+   own file, project/tp-sound-<grade>.js: its words, the other words and the sentences its games deal (the letters', the
+   jars', the day's, those to build), its say lines, its text's lines, the words of its rhymes and of its rhyme bank,
+   its big star's questions about a line, its story's pages, what a game says as its last scene ends. Else a word the
+   games count as heard (a listening game is dealt it) would never sound on that phone. Mborevi'i's own lines are in the
+   shared file, tp-sound-ui.js ---------- */
 {
   const keysIn = (f) => (fs.existsSync('project/' + f)
     ? new Set([...fs.readFileSync('project/' + f, 'utf8').matchAll(/^\s*c\[("(?:[^"\\]|\\.)*")\]\s*=\s*\{/gm)].map((m) => JSON.parse(m[1])))
@@ -517,6 +523,8 @@ nights.forEach((s) => {
     C.sessions(g).filter((s) => s.ready && s.kind === 'night').forEach((s) => {
       const n = s.data, t = n.text || {};
       (n.words || []).forEach((w) => ask(W(w.gn), s.id + ', a word'));
+      [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || []).forEach((w) => ask(W(w.gn), s.id + ', in one of its games'));
+      Object.keys(C.GAME_END).forEach((k) => { if (['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).includes(k))) ask(W(C.GAME_END[k].gn), s.id + ', the end of a game'); });
       (n.say || []).forEach((l) => ask(W(l.gn), s.id + ', a line to say'));
       (t.lines || []).forEach((l) => ask(W(l.gn), s.id + ', a line of its text'));
       (t.rhymes || []).forEach((p) => p.forEach((gn) => ask(W(gn), s.id + ', a rhyme')));
@@ -642,13 +650,14 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
     if (k.length !== 3 || new Set(k).size !== 3 || k[0] !== v || k[1] !== twin || N.indexOf(k[2]) < 0) problems.push('C.nasalKeys(' + v + '): ' + k.join(' '));
   });
 
-  /* C.letterQuestion: for every letter night, track and forty attempts, a word that can be heard, with its picture; two
-     or three keys, one of them right, each with a name of its own; the word whole again with the letter in its place;
-     nothing where the child does not play that night's letter game, nor a word or a picture that is in the attempt */
+  /* C.letterQuestion: for every letter night and every night of the jars, track and forty attempts, a word that can be
+     heard, with its picture; two or three keys (two for two spellings of a word, and for a night of two jars), one of
+     them right, each with a name of its own; the word whole again with the letter in its place; nothing where the child
+     does not play that night's game of letters, nor a word or a picture that is in the attempt */
   let asked = 0;
   const found = {};
   C.ORDER().forEach((g) => C.sessions(g).forEach((s) => ['L1', 'L2', 'BI'].forEach((t) => {
-    const mode = s.kind === 'night' && s.ready && s.data.letters, plays = !!mode && C.gamesFor(s, t).indexOf('letters') >= 0;
+    const mode = s.kind === 'night' && s.ready && (s.data.letters || (s.data.jars && 'jars')), plays = !!mode && C.gamesFor(s, t).indexOf(mode === 'jars' ? 'jars' : 'letters') >= 0;
     for (let k = 0; k < 40; k++) {
       const q = C.letterQuestion(s, t, 'try' + k, {}), at = s.id + ' ' + t + ' question on letters ' + k;
       if (!q) { if (plays) problems.push(at + ': none, though its letter game is played'); break; }
@@ -657,7 +666,7 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
       const w = q.word, spelt = mode === 'puso' || mode === 'marks', keys = q.keys.map((x) => x.t);
       (found[s.id] = found[s.id] || new Set()).add(w.gn);
       if (!C.voiced(w) || !C.pic(w.picKey).has) problems.push(at + ': «' + w.gn + '» has no clip or no picture');
-      if (keys.length !== (spelt ? 2 : 3) || new Set(keys).size !== keys.length || keys.indexOf(q.right) < 0) problems.push(at + ' «' + w.gn + '»: its keys are ' + keys.join(' ') + ', right ' + q.right);
+      if (keys.length !== (spelt ? 2 : mode === 'jars' ? Math.min(3, s.data.jars.keys.length) : 3) || new Set(keys).size !== keys.length || keys.indexOf(q.right) < 0) problems.push(at + ' «' + w.gn + '»: its keys are ' + keys.join(' ') + ', right ' + q.right);
       if (new Set(q.keys.map((x) => x.aria)).size !== keys.length) problems.push(at + ' «' + w.gn + '»: two keys read alike: ' + q.keys.map((x) => x.aria).join(' | '));
       if (spelt ? q.a + q.b + q.c || q.right !== w.gn : q.a + q.b + q.c !== C.norm(w.gn) || !q.b) problems.push(at + ' «' + w.gn + '»: written «' + q.a + '[' + q.b + ']' + q.c + '»');
       const starts = mode === 'first' || mode === 'start';
@@ -829,18 +838,22 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
 {
   const sample = (x) => { window.__tpSample = x; const v = C.sampleOf(); delete window.__tpSample; return v; };
   [{ id: 'g2u06n1', game: 'twister', track: 'L1' }, { id: 'g2u06n2', game: 'rhyme', track: 'L2' }, { id: 'g2u06n3', game: 'catch', track: 'L1' },
-    { id: 'g3u01n1', game: 'house', track: 'L2' }, { id: 'g3u01n3', game: 'order', track: 'L2' }].forEach((x) => {
+    { id: 'g3u01n1', game: 'house', track: 'L2' }, { id: 'g3u01n3', game: 'order', track: 'L2' }, { id: 'g3u03n2', game: 'jars', track: 'L2' },
+    { id: 'g3u04n1', game: 'day', track: 'BI' }].forEach((x) => {
     if (sample(x)) problems.push('tpCourse.sampleOf opens ' + x.game + ' on ' + x.id + ' (' + x.track + '), a night that does not play it there');
   });
   [{ id: 'g2u06n2', game: 'twister', track: 'L1' }, { id: 'g2u06n3', game: 'catch', track: 'L2' }, { id: 'g2u06n3', game: 'pairs', track: 'L1' },
-    { id: 'g3u01n1', game: 'use', track: 'BI' }, { id: 'g3u01n2', game: 'house', track: 'L1' }, { id: 'g3u01n3', game: 'sentence', track: 'L2' }].forEach((x) => {
+    { id: 'g3u01n1', game: 'use', track: 'BI' }, { id: 'g3u01n2', game: 'house', track: 'L1' }, { id: 'g3u01n3', game: 'sentence', track: 'L2' },
+    { id: 'g3u03n1', game: 'jars', track: 'L1' }, { id: 'g3u03n2', game: 'letters', track: 'L2' }, { id: 'g3u04n1', game: 'steps', track: 'L2' },
+    { id: 'g3u04n2', game: 'day', track: 'BI' }].forEach((x) => {
     const v = sample(x);
     if (!v || v.game !== x.game || v.step.id !== x.id) problems.push('tpCourse.sampleOf does not open ' + x.game + ' on ' + x.id + ' (' + x.track + ')');
   });
   const { spawnSync } = require('child_process');
   const runs = [['{"id":"g2u06n1","game":"twister","track":"L1"}', 'Say', 1], ['{"id":"g2u06n1","game":"rhyme","track":"L2"}', 'Say', 1], ['{"id":"g2u06c","track":"L2"}', 'Meet', 1],
     ['{"id":"g2u06n1","game":"rhyme","track":"L2"}', 'Pick', 0], ['{"id":"g2u06n1","track":"L2"}', 'Meet', 0], ['{"id":"g2u06c","track":"L2"}', 'Check', 0],
-    ['{"id":"g3u01n2","game":"house","track":"L2"}', 'Order', 1], ['{"id":"g3u01n3","game":"steps","track":"L1"}', 'Order', 0], ['{"id":"g3u01n3","game":"sentence","track":"L2"}', 'Build', 0]];
+    ['{"id":"g3u01n2","game":"house","track":"L2"}', 'Order', 1], ['{"id":"g3u01n3","game":"steps","track":"L1"}', 'Order', 0], ['{"id":"g3u01n3","game":"sentence","track":"L2"}', 'Build', 0],
+    ['{"id":"g3u03n2","game":"letters","track":"L2"}', 'Jars', 1], ['{"id":"g3u03n3","game":"jars","track":"BI"}', 'Jars', 0], ['{"id":"g3u04n2","game":"day","track":"L1"}', 'Day', 0]];
   runs.forEach(([x, board, want]) => {
     const r = spawnSync(process.execPath, ['tests/runlogic.js', 'project/' + board + '.dc.html'], { env: Object.assign({}, process.env, { TP_SAMPLE: x }), encoding: 'utf8' });
     if (r.status !== want) problems.push('runlogic.js on ' + board + ' with TP_SAMPLE ' + x + ' exits ' + r.status + ', not ' + want + ': ' + String(r.stdout).trim().split('\n')[0]);

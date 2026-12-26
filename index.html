@@ -315,7 +315,8 @@
   var CREAM = '#FFF7EC', SKY = 'linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%)', NIGHT = 'linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%)';
   var GROUND = {
     Story: CREAM, Make: CREAM, Grownups: CREAM, Words: CREAM,
-    Welcome: 'linear-gradient(180deg, #0E0832 0%, #1E1460 50%, #3B2585 100%)', Grade: NIGHT, Home: NIGHT, Ready: NIGHT, Players: NIGHT, Tonight: NIGHT, House: NIGHT,
+    Welcome: 'linear-gradient(180deg, #0E0832 0%, #1E1460 50%, #3B2585 100%)', Grade: NIGHT, Home: NIGHT, Ready: NIGHT, Players: NIGHT, Tonight: NIGHT, House: NIGHT, Day: NIGHT,
+    Jars: 'linear-gradient(180deg, #110A38 0%, #1E1460 42%, #3A2A8C 70%, #241C66 72%, #241C66 79%, #153C46 80%, #153C46 91%, #113239 92%)',
     Main: 'linear-gradient(180deg, #110A38 0%, #1E1460 42%, #33207E 78%, #4A2A8F 100%)',
     Check: 'linear-gradient(180deg, #2C1B74 0%, #33207E 25%, #1E1460 70%, #110A38 100%)',
     Shine: 'linear-gradient(180deg, #1E1460 0%, #1E1460 60%, #0E0832 100%)',
@@ -467,7 +468,8 @@
      they show), rather than in three waves (App, then its screens, then him) one after another on a slow line.
      tests/test-boards.js checks that this is the list of boards App.dc.html imports, directly or through another. */
   var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words',
-    'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check',
+    'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'Jars', 'Day', 'YesNo', 'Catch',
+    'Check',
     'Shine', 'Scene', 'Mborevi'];
   /* the loading picture (Mborevi'i asleep on the moon), whose bar fills as the page's own files come in, one step each
      as it arrives (React's two, the runtime, the boards and the engine's scripts, not the voice files): on a slow line

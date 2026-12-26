@@ -178,18 +178,20 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    Spanish writes for the Guarani j's sound), as «¿Con qué letra empieza?» (the keys are the night's own, in their
    order; the space is the word's first letter, so ch is one key), and then the tilde and the nasal mark as «¿Cuál está
    bien escrita?»: two keys, the word and a wrong spelling of it (óga and oga, mokõi and mokoi, Iporã and Iporá), and no
-   tiles. So that no key is always the right one, the nights of the nasal vowels and of the spellings ask for words
-   without the mark too (data.more: ita, jagua, whose wrong spelling carries one). Those nights carry their keys, rule
-   and ask (tp-grades.js) and the subtitle is the night's own; the alphabet unit's are written here. The question is on
-   the card in Guarani («Mba'éichapa oñepyrũ?», «Mba'éichapa ojehai?»: tpCourse.LETTER_ASK) and Mborevi'i says to listen
-   well, or, where there is nothing to hear or the answer is in the spelling, to look well. On «¿Con qué letra empieza?»
-   the Spanish under the picture stays hidden (its place kept) until the right key: «sol», «chipa» or «carne» would give
-   a first letter away or point to a wrong one, the c of «casa» being the Guarani k. So it does on the vowels' «¿con qué
-   vocal empieza?», where «agua» under «y» would point to the a. They are questions about sound: in the app each word
-   plays by itself as its round opens, «Ehendu» or a tap on the picture plays it again (its bars move while it plays,
-   and Mborevi'i talks), and after a wrong key it comes back once «Eha'ã jey» has been said. On the oral vowels' night
-   the letters above the keys sound too: each plays the word of the night that starts with it, for a child who does not
-   know the letters yet. By ear (1.º grado with Guarani as a second language) only the words that can be heard are asked
+   tiles. 3.º grado's «Pundiekõi ha g̃» asks for the letter of two (ng, nt, nd) that is missing in the word («¿Qué letra
+   falta?», the mode 'double'): the keys are the night's, and the space is as wide in every word. So that no key is
+   always the right one, the nights of the nasal vowels and of the spellings ask for words without the mark too
+   (data.more: ita, jagua, whose wrong spelling carries one). Those nights carry their keys, rule and ask (tp-grades.js)
+   and the subtitle is the night's own; the alphabet unit's are written here. The question is on the card in Guarani
+   («Mba'éichapa oñepyrũ?», «Mba'éichapa ojehai?»: tpCourse.LETTER_ASK) and Mborevi'i says to listen well, or, where
+   there is nothing to hear or the answer is in the spelling, to look well. On «¿Con qué letra empieza?» the Spanish
+   under the picture stays hidden (its place kept) until the right key: «sol», «chipa» or «carne» would give a first
+   letter away or point to a wrong one, the c of «casa» being the Guarani k. So it does on the vowels' «¿con qué vocal
+   empieza?», where «agua» under «y» would point to the a. They are questions about sound: in the app each word plays by
+   itself as its round opens, «Ehendu» or a tap on the picture plays it again (its bars move while it plays, and
+   Mborevi'i talks), and after a wrong key it comes back once «Eha'ã jey» has been said. On the oral vowels' night the
+   letters above the keys sound too: each plays the word of the night that starts with it, for a child who does not know
+   the letters yet. By ear (1.º grado with Guarani as a second language) only the words that can be heard are asked
    (tpCourse.letterWords; the night's games never give this game by ear with fewer than two). For a child who reads, a
    word with no voice yet has no «Ehendu» (a written stand-in would give the answer away), nor has any word while the
    voice is off, and its place stays empty so that the keys do not move: such a round is read (in «Pundie», kavaju,
@@ -216,11 +218,18 @@ const NASAL_MARK = /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/;
 const MARKS = [['´', 'tilde', ACUTE], ['~', 'marca nasal', NASAL_MARK]];
 /* how far each mark's ink sits from the middle of a line (Andika: ´ high above it, ~ just under it) */
 const MARK_DY = { '´': '0.27em', '~': '-0.18em' };
+/* how a screen reader says a letter: a nasal vowel, or g̃, by its plain letter; a letter of two, one after the other */
+const called = (o) => (PAIR[o] ? PAIR[o] + ' nasal' : /^g\u0303/i.test(o) ? 'g nasal' : window.tpCourse.chars(o).join(' '));
 /* how a screen reader says one of two spellings: «con» or «sin» each mark the two do not share (óga «con tilde», oga
-   «sin tilde»; Iporá «con tilde y sin marca nasal») */
+   «sin tilde»; Iporá «con tilde y sin marca nasal»); or, with the same marks in both, the letters the other has not
+   («con r r») */
 const spelled = (t, other) => {
 const diff = MARKS.filter((m) => m[2].test(t) !== m[2].test(other));
-const said = (diff.length ? diff : MARKS).map((m) => (m[2].test(t) ? 'con ' : 'sin ') + m[1]).sort();
+if (!diff.length) {
+const his = window.tpCourse.letters(other), own = window.tpCourse.letters(t).filter((l) => his.indexOf(l) < 0);
+return 'Se escribe ' + t + (own.length ? ', con ' + own.map(called).join(' y ') : '');
+}
+const said = diff.map((m) => (m[2].test(t) ? 'con ' : 'sin ') + m[1]).sort();
 return 'Se escribe ' + t + ', ' + said.join(' y ');
 };
 /* the rule of each night of the alphabet unit; its examples are words of other nights of the app, never one asked
@@ -312,6 +321,8 @@ const mode = night.letters || 'first';
    puso night, the keys are two spellings of the word */
 const start = mode === 'start';
 const marks = mode === 'marks';
+/* «¿Qué letra falta?» (3.º grado): the word's own letter of two is left out, or its g̃ */
+const double = mode === 'double';
 /* the Spanish under the picture waits for the right key where it could point to a key: on «¿Con qué letra empieza?»
    («sol», «carne») and on the vowels' «¿Con qué vocal empieza?» («agua» under «y» points to the a) */
 const hideGloss = start || mode === 'first';
@@ -334,11 +345,12 @@ const bang = (t) => (/[!?…]$/.test(t) ? t : t + '!');
 let gap = 0;
 /* on the nasal night a word with no nasal vowel (data.more) is asked for its last one */
 if (mode === 'nasal') { gap = letters.findIndex((l) => NASAL.indexOf(l.toLowerCase()) >= 0); if (gap < 0) gap = Math.max(0, letters.length - 1); }
+if (double) gap = Math.max(0, letters.findIndex((l) => (night.keys || []).indexOf(l.toLowerCase()) >= 0));
 const want = (letters[gap] || '').toLowerCase();
 const wantKey = mode === 'first' || start ? (BASE[want] || want) : want;
 let options;
 if (mode === 'first') options = ORAL.slice();
-else if (start) options = (night.keys || []).slice();
+else if (start || double) options = (night.keys || []).slice();
 else if (mode === 'nasal') options = C.shuffle(C.nasalKeys ? C.nasalKeys(want) : [want, PAIR[want] || 'a', NASAL[(NASAL.indexOf(want) + 3) % 6]], w.gn + salt);
 /* the word and its wrong spelling, in a new order each round (as the puso night's two) */
 else if (marks) options = C.shuffle([w.gn, w.wrong || ''], w.gn + salt);
@@ -378,7 +390,7 @@ const tried = st.tried.indexOf(j) >= 0;
 return {
 t: o,
 /* the vowels' and the consonants' keys are wide (ch is one key), a spelling's key wider still */
-w: spelt ? '140px' : mode === 'first' || start ? '96px' : '64px',
+w: spelt ? '140px' : mode === 'first' || start ? '96px' : double ? '76px' : '64px',
 size: spelt ? '26px' : '30px',
 bg: right && isRight ? '#B8F0E0' : bad || tried ? '#FFB98A' : '#FFD34E',
 /* a and b take turns, so that a second wrong tap shakes again; the right key bounces */
@@ -386,7 +398,7 @@ anim: bad ? 'tp-shake-' + (st.miss % 2 ? 'a' : 'b') + ' 420ms ease-out' : right 
 opacity: right && !isRight ? 0.4 : 1,
 off: right || tried ? 'true' : 'false',
 hint: isRight && !right && !finished && st.tried.length >= 2,
-aria: mode === 'puso' ? 'Se escribe ' + o + (o.indexOf("'") >= 0 ? ', con puso' : ', sin puso') : marks ? spelled(o, options[1 - j] || '') : 'Letra ' + (PAIR[o] ? PAIR[o] + ' nasal' : o),
+aria: mode === 'puso' ? 'Se escribe ' + o + (o.indexOf("'") >= 0 ? ', con puso' : ', sin puso') : marks ? spelled(o, options[1 - j] || '') : 'Letra ' + called(o),
 /* a tap reads the round as it is when it comes: one after the right answer, or on a key already tried, does nothing */
 tap: () => {
 const now = this.state;
@@ -417,7 +429,7 @@ if (this.peeks === peeks && later.miss === m && later.r === r && !later.right &&
 /* a long word keeps to one row with narrower tiles; the right letter lands in the space (the box stays). On a night
    whose keys hold a letter of two (ch), every word's space is wide enough for it, so that its size tells nothing */
 const long = letters.length > 7;
-const wide = start && (night.keys || []).some((x) => x.length > 1);
+const wide = (start || double) && (night.keys || []).some((x) => C.chars(x).length > 1);
 const tiles = letters.map((l, k) => ({
 t: k === gap && !right ? '' : l,
 w: k === gap && wide ? (long ? '50px' : '54px') : long ? '30px' : '40px',
@@ -442,7 +454,7 @@ this.peeks = (this.peeks || 0) + 1;
 this.setState({ vowel: t });
 C.listen(this, 'w:' + C.fold(wordOf(t).gn));
 };
-const lit = (t) => right && (marks ? MARKS.some((m) => m[0] === t && m[2].test(w.gn) && !m[2].test(w.wrong || '')) : mode !== 'puso' && t === wantKey);
+const lit = (t) => right && (marks ? MARKS.some((m) => m[0] === t && m[2].test(w.gn) && !m[2].test(w.wrong || '')) || (letters.indexOf(t) >= 0 && C.letters(w.wrong || '').indexOf(t) < 0) : mode !== 'puso' && t === wantKey);
 /* the word playing: Mborevi'i talks, and the speaker's bars move (still under reduced motion) unless it is a vowel's
    word, whose letter above is lit instead */
 const talk = !!(st.said && st.voiced) && !finished;
@@ -491,7 +503,7 @@ listen: quiet ? () => { if (!this.state.right && !this.state.finished) this.setS
 /* a tap on the picture is a tap on «Ehendu», where there is one */
 /* less in a window that makes the drawing shorter; and how short the page may make it (index.html): six vowels take two
    rows of keys */
-picSize: options.length > 3 ? '110px' : 'clamp(120px, calc(var(--list-h, 844px) - 644px), 160px)', need: options.length > 3 ? 840 : 772,
+picSize: options.length > 3 ? '110px' : 'clamp(120px, calc(var(--list-h, 844px) - ' + (double ? 660 : 644) + 'px), 160px)', need: options.length > 3 ? 840 : double ? 784 : 772,
 tapPic: () => { if (voiced) listen(); else if (quiet && !this.state.right && !this.state.finished) this.setState({ wrote: r }); },
 /* the word itself is not in the label: a screen reader would say the answer (its first letter, its marks) */
 listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la palabra escrita' : 'Ehendu: escuchá la palabra',

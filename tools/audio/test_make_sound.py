@@ -3041,6 +3041,11 @@ class Places(unittest.TestCase):
         self.assertEqual(self.find('peche akã', 'che akã', own=True), ((2, 7), None))
         self.assertEqual(self.find('hypira', 'pira', own=True), ((2, 5), None))
         self.assertEqual(self.find('jasyl', 'jasy', own=True), ((0, 3), None))
+        # a g̃ the recognizer writes as a g, or as the mark on the vowel after it; never the other way round
+        self.assertEqual(self.find('peteĩ karamegua', 'karameg̃ua'), ((5, 13), None))
+        self.assertEqual(self.find('peteĩ karamegũa', 'karameg̃ua'), ((5, 13), None))
+        self.assertEqual(self.find('peteĩ karanegua', 'karameg̃ua'), (None, '«karameg̃ua» not heard'))
+        self.assertEqual(self.find('ko oguãta', 'oguata'), (None, '«oguata» not heard'))
         # heard as the word alone (its spacing aside): nothing to cut off
         self.assertEqual(self.find('che akã', 'che akã', own=True), (None, 'heard as «che akã» alone: a take, not a cut'))
         self.assertEqual(self.find('cheakã', 'che akã', own=True), (None, 'heard as «che akã» alone: a take, not a cut'))

@@ -5,9 +5,9 @@
 # held to what tools/render/site-images.js draws, every voice clip decoded, five nights played through the site's start
 # page (1.º grado's first, the first of 2.º grado's unit 6, 3.º grado's second, and the two of its tales in which a
 # child answers on the map and makes a story), every game drawn as short as a small phone's window makes it
-# (tools/render/fits.js), and five passes of tools/render/overflow.js (a minute or so each): the sky's sheets of units
-# and the pairs game's word cards (--words), the path's header with every unit (--heads), 3.º grado's unit 1 (--g3) and
-# unit 2 (--tales), screen by screen, and the app's other screens (--screens).
+# (tools/render/fits.js), and seven passes of tools/render/overflow.js (a minute or two each): the sky's sheets of units
+# and the pairs game's word cards (--words), the path's header with every unit (--heads), 3.º grado's units 1 to 4
+# (--g3, --tales, --jars, --day), screen by screen, and the app's other screens (--screens).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
 # On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about 40 minutes),
 # and tools/render/mix-check.js (about 16 minutes here), in a job of its own. GitHub Pages publishes the site from the
@@ -91,6 +91,16 @@ jobs:
           TP_SAMPLE='{"id":"g3u02n3","game":"make","track":"BI"}' node tests/runlogic.js project/Make.dc.html
           TP_SAMPLE='{"id":"g3u02n3","game":"say","track":"L2"}' node tests/runlogic.js project/Say.dc.html
           TP_SAMPLE='{"id":"g3u02c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
+          # 3.º grado's units 3 and 4: the letters of two marked on a card, the fireflies with three jars and the voice
+          # off, the missing letter, the morning's steps, the day, a sentence to build, and both big stars
+          TP_SAMPLE='{"id":"g3u03n1","track":"L2"}' node tests/runlogic.js project/Meet.dc.html
+          TP_SAMPLE='{"id":"g3u03n3","game":"jars","track":"L1","voice":false}' node tests/runlogic.js project/Jars.dc.html
+          TP_SAMPLE='{"id":"g3u03n2","game":"letters","track":"L2"}' node tests/runlogic.js project/Letters.dc.html
+          TP_SAMPLE='{"id":"g3u04n1","game":"steps","track":"L2"}' node tests/runlogic.js project/Order.dc.html
+          TP_SAMPLE='{"id":"g3u04n2","game":"day","track":"BI","voice":false}' node tests/runlogic.js project/Day.dc.html
+          TP_SAMPLE='{"id":"g3u04n3","game":"sentence","track":"L2"}' node tests/runlogic.js project/Build.dc.html
+          TP_SAMPLE='{"id":"g3u03c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
+          TP_SAMPLE='{"id":"g3u04c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
           # the words from before that a night opens with, heard and read
           TP_SAMPLE='{"id":"g1u02n3","game":"recall","track":"L2"}' node tests/runlogic.js project/Pick.dc.html
           TP_SAMPLE='{"id":"g1u04n1","game":"recall","track":"L1"}' node tests/runlogic.js project/Pick.dc.html
@@ -128,7 +138,7 @@ jobs:
 
       # on the walk's server (8766): every unit's name whole in the sky's sheets, and every word card the pairs game can
       # deal whole on its card, each at 12 px or more; the path's header with each unit, off Mborevi'i, its ring over
-      # him, measured again as each font comes in; 3.º grado's units 1 and 2, every screen of their games, their big
+      # him, measured again as each font comes in; 3.º grado's units 1 to 4, every screen of their games, their big
       # stars and their end cards, in three phone windows, with the voice on and off; the app's other screens in two,
       # each thing to tap at least 64 px of the drawing and no star on a line of text (each exits 1 on a problem)
       - name: The sky's sheets, word cards, path headers, 3.º grado's units and the app's screens (overflow.js)
@@ -137,6 +147,8 @@ jobs:
           node tools/render/overflow.js --heads
           node tools/render/overflow.js --g3
           node tools/render/overflow.js --tales
+          node tools/render/overflow.js --jars
+          node tools/render/overflow.js --day
           node tools/render/overflow.js --screens
 
       # on the same server: every game of every written night, each round as it opens, missed and answered, on a board as

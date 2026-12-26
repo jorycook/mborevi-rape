@@ -2,9 +2,10 @@
    six outlined fills, since tpCourse.pic keeps f0 to f5 and drops a seventh without a word; every word of every lesson
    has its picture; every scene card shows its own scene, of a relation its ref allows, and the scene of every relation
    that ref allows is drawn (the place game shows them side by side); project/tp-pics.js is what tools/art/pics.js
-   writes now. And two picture fixes stay fixed: asking leave has pictures of its own, apart from the thing and the
-   wish (2.º grado «Aikotevẽ»), and a word written the same is drawn the same in every grade (Preescolar's «Mba'éichapa?»
-   is the question picture, as in 1.º grado, and «Mba'éichapa nde réra?» has its own). Fails (exit code 1) on any. */
+   writes now. And two picture fixes stay fixed: asking leave has pictures of its own, apart from the thing and the wish
+   (2.º grado «Aikotevẽ»), and a word written the same is drawn the same in every grade (Preescolar's «Mba'éichapa?» is
+   the question picture, as in 1.º grado, and «Mba'éichapa nde réra?» has its own). And every game has a picture of its
+   own (g:…), which tonight's list shows beside its title, and no word has one of those. Fails (exit code 1) on any. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-course.js', 'tp-grades.js', 'tp-pics.js'].forEach((f) => require('../project/' + f));
@@ -67,6 +68,19 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
   if (a && a === b) problems.push('2.º grado: asking leave to drink and to eat share a picture');
 }
 
+/* every game's own picture, by its name in C.GAMES, no two games with one drawing; and none of them on a word's card */
+{
+  const by = {};
+  Object.keys(C.GAMES).forEach((k) => {
+    const key = C.GAMES[k].pic;
+    if (key !== 'g:' + k || !PICS[key]) { problems.push('the game ' + k + ': its picture is ' + key + (PICS[key] ? '' : ', which is not drawn')); return; }
+    const drawn = JSON.stringify(PICS[key]);
+    if (by[drawn]) problems.push('the games ' + by[drawn] + ' and ' + k + ' have one drawing'); else by[drawn] = k;
+  });
+  Object.keys(PICS).filter((k) => k.indexOf('g:') === 0 && !C.GAMES[k.slice(2)]).forEach((k) => problems.push(k + ' is no game\'s picture'));
+  words.filter(({ w }) => (w.pic || w.gn).indexOf('g:') === 0).forEach(({ g, w }) => problems.push(g + ' «' + w.gn + '» has a game\'s picture'));
+}
+
 /* a word written the same is drawn the same in every grade (po is two words: «mano» and «cinco»); the child who waves
    is «Maitei» only; «Mba'éichapa nde réra?» has its own picture, apart from réra and the question */
 {
@@ -87,6 +101,6 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
   });
 }
 
-console.log(Object.keys(PICS).length + ' pictures, ' + Object.keys(PICS).filter((k) => C.sceneOf(k)).length + ' of them scenes; the most outlined fills: ' + Math.max(...Object.keys(PICS).map((k) => PICS[k].f.length)));
+console.log(Object.keys(PICS).length + ' pictures, ' + Object.keys(PICS).filter((k) => C.sceneOf(k)).length + ' of them scenes, ' + Object.keys(C.GAMES).length + ' the games\'; the most outlined fills: ' + Math.max(...Object.keys(PICS).map((k) => PICS[k].f.length)));
 console.log(problems.length ? 'PROBLEMS:\n' + problems.slice(0, 40).join('\n') + (problems.length > 40 ? '\n… ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

@@ -13,11 +13,11 @@ or of [MEC.md](../MEC.md), can be left there too.
 
 ## The clips the app has
 
-There are 297 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
-sound the app plays (see [Making the voice clips](#making-the-clips)). Each grade loads only its own sound file,
-so a clip is in the file of every grade whose nights ask for it: Preescolar's has 54 clips, 1.º grado's 94, 2.º grado's
-93 and 3.º grado's 117, and Mborevi'i's own 11 lines, most of them said in every grade, are in a file every grade loads
-(`tp-sound-ui.js`): 369 in all, 297 different. No person has listened yet to the clips made since 2026-12-13.
+There are 373 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
+sound the app plays (see [Making the voice clips](#making-the-clips)). Each grade loads only its own sound file, so a
+clip is in the file of every grade whose nights ask for it: Preescolar's has 54 clips, 1.º grado's 95, 2.º grado's 93
+and 3.º grado's 201, and Mborevi'i's own 11 lines, most of them said in every grade, are in a file every grade loads
+(`tp-sound-ui.js`): 454 in all, 373 different. No person has listened yet to the clips made since 2026-12-13.
 
 - **Held back** until a person approves one on the listening page, whose marks decide what enters the app: five. Four
   are left of the 33 that the page held back on 2026-12-13, when each was made again by the re-take rule and 29 entered
@@ -40,18 +40,21 @@ so a clip is in the file of every grade whose nights ask for it: Preescolar's ha
   voice clips](#making-the-clips); every clip of the app with an end is now firm, and so are the ten held words
   with an end whose new clips entered the app on 2026-12-13.
 - **3.º grado:** 26 clips and the recipe's question were made for its unit 1 (`docs/g3-unit1-check.json`), and 84 for
-  its unit 2 (`docs/g3-unit2-check.json`), which plays seven words of earlier grades too, copied from their files. Each
-  record's «voice» gives the take, its rate and its seed.
+  its unit 2 (`docs/g3-unit2-check.json`), which plays seven words of earlier grades too, copied from their files; 34
+  for its unit 3 and 42 for its unit 4 (`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`), which play eight more.
+  All 76 are heard as they are written, a g̃ as [a g̃ is measured](#making-the-clips). Seven of them are cut from a
+  phrase, as the voice does not say them right alone: *angu'a*, *karréta*, *arro*, *karameg̃ua*, *apu'ã*, *ajahu* and
+  *ake*. Each record's «voice» gives the take, its rate and its seed.
 - **The greetings:** twelve clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?», «Tandepyhare
   porãite» and «Ndeháma!» among it (`docs/greetings-check.json`, «voice»). The clips of the five phrases it no longer
   says are gone.
 
-The listening page (`voces/`) has 361 clips: the 297, the 5 held, and 59 alternates that are not in the app, for a
+The listening page (`voces/`) has 437 clips: the 373, the 5 held, and 59 alternates that are not in the app, for a
 listener to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*,
 the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again,
 the two Jajotopáta had and the two avati had, another take of avati, the 29 held takes the new clips replaced, a new
 take of two keys still held, heard right but not firm, and the clip «Tereguahẽ porãite» had before it was written and
-said with its g̃). Of the clips the app says, the nine with a g̃ come first there, with a note that asks the listener
+said with its g̃). Of the clips the app says, the sixteen with a g̃ come first there, with a note that asks the listener
 for that letter: it is the one the check is least sure of.
 
 ## Making the clips
@@ -382,54 +385,57 @@ takes heard «avati», neither firm at its start), so its clip was then cut from
 a starts. `docs/g2-unit6-check.json` lists each in «voice»: how it was made, what was heard, its margins, the clip it
 replaced.
 
-A second round held each of these words to its end in `recheck.py` itself (none failed) and measured each last
-syllable like for like, the word and its rival spelled alike: óga beats «ova» by +2.28 (with the accent on both sides
-or on neither; an earlier measure that set «óga» against «ova» gave −1.31) and was kept. A weak or failing clip is made
-again by a rule, which `tools/audio/takes.py` applies (`--exact` stops at the first take heard exactly, so it is not
-the rule's tool). `takes.py` makes takes of a key's `make_sound.py` schedule from any number to any other, byte for
-byte as `make_sound.py` makes them (its own `Voice` and `mp3`), and measures each from its MP3 with `recheck.py`'s
-recognizer: heard exactly with the end and the right first sign (*c* for *k* counts), its last syllable's margin like
-for like and nothing before it, and whether it is firm, still so after four small changes (30 ms more silence before it,
-peak 0.7, its MP3 encoded again, an MP3 at 64 kbps). The last syllable's rivals are the text with that syllable's
-consonant changed into each of `takes.CONS` (h, k, g, t, d, j, p, b, m, n, r, l, s, v, ch, mb, nd, ng, nt, ñ and x),
-dropped or made a puso, and what the clip was heard as when the check counts a letter of it wrong; nothing before it is
-the text with one of `takes.BEFORE` before it. *y* is not among those consonants: before a vowel the recognizer writes
-*y* for *j*, as Spanish spells the same sound («mbaracaya» for mbarakaja), as it writes *c* for *k*, and a rival is
-another sound. The check is no less strict for that: it reads the *c* as *k* but counts the *y* a wrong letter, so a
-clip heard «mbaracaya» is not heard exactly, and one heard so under a change is not firm and is made again, as
-mbarakaja's was (heard «mbaracaya» at peak 0.7). Its new clip beats «mbarakaya» by +2.93 from its MP3 and by +1.69, the
-least, under the changes (at 64 kbps), heard «mbarakaja» exactly under each; the record notes it. With `--pick` it
-applies the rule against the installed clip, read from the sound files: the firm candidate with the largest smallest
-margin is installed when that margin is at least +2 and beats the installed clip's by at least +1, or, when the
-installed clip is not firm, +2 alone, as for a held key, which no sound file has a clip of, and so has none to beat; it
-writes the take as a run's `report.json`, which goes on as a re-take run's does: `recheck.py --run --pick` hears it
-again, then `swap_clips.py` and `merge_review.py` install it. The rule is for a word the rhyme game names aloud (a key
-with an end) and for a held key: one with no end in the inventory (a phrase, a story page, a word no rhyme game deals)
-is made and measured with its text's last word as its end (`takes.item_end`: *juru* for *Che juru*), and its report
-has that end, which `recheck.py --run --pick` judges it with too; a key with no end that a sound file has a clip of is
-refused. `--installed` measures every installed clip with an end (a clip a listener let into the app is listed, not
-measured), and names apart a key with an end that no sound file has a clip of (a held word the game would deal once
-voiced). `tools/audio/cut.py` cuts a word out of takes of carrier phrases where the recognizer's alignment puts it, for
-a word the voice does not say right alone, and measures each cut the same way (a held word's with the word as its end),
-so that `takes.py --pick --rows` ranks cuts and takes together; given a recorded cut's phrase, take and point, it makes
-that clip again and compares it with the sound files'. It cuts where the check hears the word once in what was heard,
-with something before or after it: the shortest run of the transcript that `judge` hears as the word exactly, with its
-end, the recognizer's own spelling forgiven as `judge` forgives it, its spacing too, so a word heard joined to the one
-before it («tesa hatĩ» for *tesa ha tĩ*) or with the acute («ypíra») is found; never inside a digraph (*ch*, *mb*,
-*nd*, *ng*, *nt*, *rr*) or before a letter's mark, and not in a take heard as the word alone or with it twice. A phrase
-(a key of several words) is found so too, its words one after another, and a word or a phrase is cut out of its own
-takes too (`{"own": true}` in the list of phrases, `--own` for one cut), where the voice said something before or after
-it («peche akã» for «Che akã»), as avati's first new clip was cut from its take 71 where its a starts. ka'i beat «kai»
-by only +1.59: of its 48 takes, its take 7 (+4.77) replaced it, and `takes.py` makes it again byte for byte. avati, a
-wrong card in more than half the plays of the rhyme game, had the thinnest margins (+1.82): every route was tried, 144
-more takes of its schedule (more takes are the only other seeds `make_sound.py` has; it has no option for other rates)
-and cuts from six carrier phrases, and its clip is now cut from «avati ha kumanda» where avati ends (+5.12), which
-`cut.py` makes again byte for byte. A third round measured every installed clip with an end (38): none was under +2, and
-six were not firm (Jajotopáta, heard «jajotopãta» with 30 ms more silence before it, mbarakaja, mbyja, nambi, ryguasu
-and the poem's «Oĩ peteĩ ype,»). Each was made again by the rule over takes 1 to 96 of its schedule and, for a word,
-cuts from carrier phrases: Jajotopáta's take 61, nambi's take 39 and the line's take 69 were chosen, and mbarakaja,
-mbyja and ryguasu are cut from «Ko'ã mbarakaja», «mbyja ha jasy» and «ryguasu ha guyra». Every installed clip with an
-end is now firm, the smallest margin óga's +2.28.
+A second round held each of these words to its end in `recheck.py` itself (none failed) and measured each last syllable
+like for like, the word and its rival spelled alike: óga beats «ova» by +2.28 (with the accent on both sides or on
+neither; an earlier measure that set «óga» against «ova» gave −1.31) and was kept. A weak or failing clip is made again
+by a rule, which `tools/audio/takes.py` applies (`--exact` stops at the first take heard exactly, so it is not the
+rule's tool). `takes.py` makes takes of a key's `make_sound.py` schedule from any number to any other, byte for byte as
+`make_sound.py` makes them (its own `Voice` and `mp3`), and measures each from its MP3 with `recheck.py`'s recognizer:
+heard exactly with the end and the right first sign (*c* for *k* counts), its last syllable's margin like for like and
+nothing before it, and whether it is firm, still so after four small changes (30 ms more silence before it, peak 0.7,
+its MP3 encoded again, an MP3 at 64 kbps). The last syllable's rivals are the text with that syllable's consonant
+changed into each of `takes.CONS` (h, k, g, t, d, j, p, b, m, n, r, l, s, v, ch, mb, nd, ng, nt, ñ and x), dropped or
+made a puso, and what the clip was heard as when the check counts a letter of it wrong; nothing before it is the text
+with one of `takes.BEFORE` before it. *y* is not among those consonants: before a vowel the recognizer writes *y* for
+*j*, as Spanish spells the same sound («mbaracaya» for mbarakaja), as it writes *c* for *k*, and a rival is another
+sound. The check is no less strict for that: it reads the *c* as *k* but counts the *y* a wrong letter, so a clip heard
+«mbaracaya» is not heard exactly, and one heard so under a change is not firm and is made again, as mbarakaja's was
+(heard «mbaracaya» at peak 0.7). Its new clip beats «mbarakaya» by +2.93 from its MP3 and by +1.69, the least, under the
+changes (at 64 kbps), heard «mbarakaja» exactly under each; the record notes it. With `--pick` it applies the rule
+against the installed clip, read from the sound files: the firm candidate with the largest smallest margin is installed
+when that margin is at least +2 and beats the installed clip's by at least +1, or, when the installed clip is not firm,
++2 alone, as for a held key, which no sound file has a clip of, and so has none to beat; it writes the take as a run's
+`report.json`, which goes on as a re-take run's does: `recheck.py --run --pick` hears it again, then `swap_clips.py` and
+`merge_review.py` install it. The rule is for a word the rhyme game names aloud (a key with an end) and for a held key:
+one with no end in the inventory (a phrase, a story page, a word no rhyme game deals) is made and measured with its
+text's last word as its end (`takes.item_end`: *juru* for *Che juru*), and its report has that end, which `recheck.py
+--run --pick` judges it with too; a key with no end that a sound file has a clip of is refused. `--installed` measures
+every installed clip with an end (a clip a listener let into the app is listed, not measured), and names apart a key
+with an end that no sound file has a clip of (a held word the game would deal once voiced). `tools/audio/cut.py` cuts a
+word out of takes of carrier phrases where the recognizer's alignment puts it, for a word the voice does not say right
+alone, and measures each cut the same way (a held word's with the word as its end), so that `takes.py --pick --rows`
+ranks cuts and takes together; given a recorded cut's phrase, take and point, it makes that clip again and compares it
+with the sound files'. It cuts where the check hears the word once in what was heard, with something before or after it:
+the shortest run of the transcript that `judge` hears as the word exactly, with its end, the recognizer's own spelling
+forgiven as `judge` forgives it, its spacing too, so a word heard joined to the one before it («tesa hatĩ» for *tesa ha
+tĩ*) or with the acute («ypíra») is found, and so is one whose g̃ is heard as a g, for the recognizer seldom writes that
+mark (how nasal it sounds is measured on the cut); never inside a digraph (*ch*, *mb*, *nd*, *ng*, *nt*, *rr*) or before
+a letter's mark, and not in a take heard as the word alone or with it twice. A phrase (a key of several words) is found
+so too, its words one after another, and a word or a phrase is cut out of its own takes too (`{"own": true}` in the list
+of phrases, `--own` for one cut), where the voice said something before or after it («peche akã» for «Che akã»), as
+avati's first new clip was cut from its take 71 where its a starts. ka'i beat «kai» by only +1.59: of its 48 takes, its
+take 7 (+4.77) replaced it, and `takes.py` makes it again byte for byte. avati, a wrong card in more than half the plays
+of the rhyme game, had the thinnest margins (+1.82): every route was tried, 144 more takes of its schedule (more takes
+are the only other seeds `make_sound.py` has; it has no option for other rates) and cuts from six carrier phrases, and
+its clip is now cut from «avati ha kumanda» where avati ends (+5.12), which `cut.py` makes again byte for byte. A third
+round measured every installed clip with an end (38): none was under +2, and six were not firm (Jajotopáta, heard
+«jajotopãta» with 30 ms more silence before it, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,»). Each
+was made again by the rule over takes 1 to 96 of its schedule and, for a word, cuts from carrier phrases: Jajotopáta's
+take 61, nambi's take 39 and the line's take 69 were chosen, and mbarakaja, mbyja and ryguasu are cut from «Ko'ã
+mbarakaja», «mbyja ha jasy» and «ryguasu ha guyra». Every installed clip with an end is now firm, the smallest margin
+óga's +2.28. Where the quietest point still leaves a sound of the word before, the cut can be tried a few hundredths of
+a second to either side with `--from` or `--to`: *angu'a*, heard «ãngu'a» from «peteĩ angu'a» as it is cut by itself, is
+right from 20 ms later (+4.20).
 
 On 2026-12-13 the rule made every held key again (the held clips round, `docs/held-voice-check.json`): of the 33 clips
 the listening page held back, takes 1 to 96 of each key's schedule and, for the 25 single words, cuts of takes 1 to 24

@@ -27,6 +27,9 @@
 // Then 3.º grado's unit 2 (its two tales), the same way: the words from before that open a night, every page of both
 // tales, the guess, the pictures in order, each question with its page open, the tale a child makes and tells, and the
 // big star.
+// Then 3.º grado's units 3 (the letters of two: the fireflies, the missing letter) and 4 (the day: its steps, the day
+// game, the sentences), the same way: every card, a miss and a right answer on each game, each word or sentence as it
+// is written with the voice off, each line of the dialogues, the ends and the big stars.
 // Then every unit's big star played to its end in those two phone windows: no star of the sky on its end card's lines.
 // Then the path's header (the unit's place in its grade, its title, its Spanish) with each unit of every grade, those
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
@@ -84,10 +87,10 @@
 // blurred, cut or covered, a card on another, a game's word cards not one for each of its words, an animation it cannot
 // hold, its pixel reader reading its fixture cards wrong, or a long phone's window that the drawing does not fit.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
-// --unit6, --g3, --tales, --ends, --heads or --words runs only that pass: every board on its own, the app's screens in
-// two phone windows (and whether the drawing fits a long phone's), 2.º grado's unit 6, 3.º grado's unit 1, its unit 2,
-// the big stars' end cards, the path's headers, the sky's sheets of units and the pairs game's word cards (several may
-// be named, so that the whole can be split over several commands)
+// --unit6, --g3, --tales, --jars, --day, --ends, --heads or --words runs only that pass: every board on its own, the
+// app's screens in two phone windows (and whether the drawing fits a long phone's), 2.º grado's unit 6, 3.º grado's
+// units 1, 2, 3 and 4, the big stars' end cards, the path's headers, the sky's sheets of units and the pairs game's
+// word cards (several may be named, so that the whole can be split over several commands)
 // HINTING=none, slight, medium or full launches Chromium with --font-render-hinting= that value (nothing when it is
 // unset, as before; any other value stops the run with exit code 2). Where fonts are hinted, a line's width does not
 // follow its size in proportion. Headless Chromium hints them in full unless told otherwise, as on GitHub's runner,
@@ -108,12 +111,16 @@ if (HINTING && !/^(none|slight|medium|full)$/.test(HINTING)) {
   console.error('HINTING is none, slight, medium or full (--font-render-hinting), not «' + HINTING + '»');
   process.exit(2);
 }
+/* only the boards named, or, with a pass of a unit's screens, only the screens named there (--jars Check+two), each
+   with the voice on and off */
 const only = process.argv.slice(2).filter((a) => !/^--/.test(a));
+let looked = 0;
 /* only the passes named: --boards (every board on its own), --screens (the app's screens in two phone windows),
-   --unit6 (2.º grado's unit 6), --g3 (3.º grado's unit 1), --tales (its unit 2), --ends (the big stars' end cards),
-   --heads (the path's headers), --words (the sky's sheets of units, the pairs game's word cards) */
+   --unit6 (2.º grado's unit 6), --g3 (3.º grado's unit 1), --tales (its unit 2), --jars (its unit 3), --day (its unit
+   4), --ends (the big stars' end cards), --heads (the path's headers), --words (the sky's sheets of units, the pairs
+   game's word cards) */
 const pass = process.argv.slice(2).filter((a) => /^--/.test(a)).map((a) => a.slice(2));
-const PASSES = ['boards', 'screens', 'unit6', 'g3', 'tales', 'ends', 'heads', 'words'];
+const PASSES = ['boards', 'screens', 'unit6', 'g3', 'tales', 'jars', 'day', 'ends', 'heads', 'words'];
 if (pass.some((x) => !PASSES.includes(x))) {
   console.error('no such pass: --' + pass.filter((x) => !PASSES.includes(x)).join(', --') + ' (they are --' + PASSES.join(', --') + ')');
   process.exit(2);
@@ -402,10 +409,14 @@ const BOARD = (method) => `(() => { const el = document.getElementById('frame');
   return null; })()`;
 /* the board on the screen whose state has every one of these fields (the question game has no method of its own) */
 const HOLDS = (fields) => BOARD('renderVals').replace("typeof s[" + JSON.stringify('renderVals') + "] === 'function'", JSON.stringify(fields) + '.every((f) => f in s.state)');
+/* the cards to choose among: the pictures, or a letter question's keys (the big star's) */
+const PICTURES = '#frame button[aria-label^="Dibujo:"]', KEYS = '#frame button[aria-disabled]';
+const KEYED = '(b, q) => b.renderVals().options.findIndex((o) => o.text === q.letter.right)';
 /* where the big star or the rhyme game is (its question or round, 'end' once over), and which of its cards is right */
 const ROUND = `(() => { const b = ${BOARD('questions')} || ${BOARD('roundsOf')}; return !b ? null : b.state.finished ? 'end' : b.state.r; })()`;
 const RIGHT = `(() => { const b = ${BOARD('questions')};
   if (b) { const q = b.qList[Math.min(b.state.r, b.qList.length - 1)]; const right = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q;
+    if (q.kind === 'letter') return { at: (${KEYED})(b, q), kind: 'letter' };
     /* a question on a word keeps no cards of its own: its card on the screen, by the Spanish its label begins with */
     const at = q.cards ? q.cards.findIndex((c) => c.picKey === right.picKey) : [...document.querySelectorAll('#frame button[aria-label^="Dibujo:"]')]
       .map((e) => e.getAttribute('aria-label')).findIndex((l) => l === 'Dibujo: ' + right.es || l.indexOf('Dibujo: ' + right.es + ', ') === 0);
@@ -414,12 +425,13 @@ const RIGHT = `(() => { const b = ${BOARD('questions')};
   return R ? { at: R.options.findIndex((o) => o.right), kind: R.options.length + ' cards' } : { at: -1, kind: '' }; })()`;
 /* the big star's cards in the order to try them: the right one first (its Spanish begins its label: «Dibujo: pato» or
    «Dibujo: pato, ype»), then the others (on any unit's big star, whose questions on words keep no cards of their
-   own) */
+   own); keys: they are a letter question's */
 const PICK = `(() => { const b = ${BOARD('questions')}; const labels = [...document.querySelectorAll('#frame button[aria-label^="Dibujo:"]')].map((e) => e.getAttribute('aria-label'));
-  const all = labels.map((l, k) => k); if (!b || b.state.finished) return all;
+  const all = labels.map((l, k) => k); if (!b || b.state.finished) return { keys: false, order: all };
   const q = b.qList[Math.min(b.state.r, b.qList.length - 1)]; const right = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q;
+  if (q.kind === 'letter') { const at = (${KEYED})(b, q); return { keys: true, order: [at].concat(b.renderVals().options.map((o, j) => j).filter((j) => j !== at)) }; }
   const k = labels.findIndex((l) => l === 'Dibujo: ' + right.es || l.indexOf('Dibujo: ' + right.es + ', ') === 0);
-  return k < 0 ? all : [k].concat(all.filter((x) => x !== k)); })()`;
+  return { keys: false, order: k < 0 ? all : [k].concat(all.filter((x) => x !== k)) }; })()`;
 /* how much of an element is drawn: the product of the opacity (and a filter's opacity()) of it and every box it is in,
    0 where it is not visible; and, of a text, its colour's alpha too */
 const SHOWS = `((el) => { let a = 1;
@@ -562,7 +574,13 @@ const DO = {
   /* a word that comes back: its picture, or another */
   recall: [BOARD('roundsOf'), `const w = b.wordsList[b.state.r]; b.renderVals().options.filter((o) => (o.key === w.picKey) === right)[0].pick();`],
   /* a question on a tale: its answer, or another card */
-  wh: [HOLDS(['t', 'open']), `const a = window.tpCourse.talesOf(b.view().step)[b.state.t].asks; const q = ['who', 'where', 'when', 'what'].map((k) => a.filter((x) => x.wh === k)[0])[b.state.q]; b.renderVals().options.filter((o) => (o.gn === q.right.gn) === right)[0].pick();`]
+  wh: [HOLDS(['t', 'open']), `const a = window.tpCourse.talesOf(b.view().step)[b.state.t].asks; const q = ['who', 'where', 'when', 'what'].map((k) => a.filter((x) => x.wh === k)[0])[b.state.q]; b.renderVals().options.filter((o) => (o.gn === q.right.gn) === right)[0].pick();`],
+  /* the fireflies: the jar whose letters the word has, or the next one */
+  jars: [BOARD('plan'), `const P = b.plan(), a = P.asks[b.state.q]; b.renderVals().jars[right ? a.jar : (a.jar + 1) % P.keys.length].pick();`],
+  /* the missing letter: its key, or another one not tried yet */
+  gap: [BOARD('wordsOf'), `const C = window.tpCourse, s = b.view().step, want = C.jarOf(b.wordsList[b.state.r], s.data.keys).b.toLowerCase(); b.renderVals().keys.filter((k) => k.off !== 'true' && (k.t === want) === right)[0].tap();`],
+  /* the day: the part of the day the sentence tells, or the next one */
+  day: [BOARD('plan'), `const T = window.tpCourse.DAY, at = T.indexOf(b.plan().asks[b.state.q].when); b.renderVals().times[right ? at : (at + 1) % 3].pick();`]
 };
 /* the boards that carry the state of the told tale, the question game and the tale a child makes */
 const TALE = BOARD('still'), WH = HOLDS(['t', 'open']), MAKE = BOARD('anew');
@@ -676,10 +694,91 @@ const G3B = [
     await u.look('end');
   }]
 ];
-/* a unit's pass (2.º grado's unit 6: U6; 3.º grado's units 1 and 2: G3, G3B): in each window, from its grade with the
-   units before it lit, every screen with the voice on, then off; the windows one after another, or (at once) all at
-   the same time */
-async function unitPass(b, grade, unit, screens, atOnce) {
+/* a night's cards, its dialogue and its sentences to build, each to its end; and a big star, each of its questions as
+   it is asked and once it is answered */
+const cards = (name, id) => [name, id, 'meet', async (u) => {
+  const n = await u.of(null, `C.session(${JSON.stringify(id)}).data.words.length`);
+  for (let w = 1; w <= n; w++) { await u.look('word ' + w); await u.next(400); }
+  await u.look('end');
+}];
+const lines = (name, id) => [name, id, 'say', async (u) => {
+  const n = await u.of(null, `C.session(${JSON.stringify(id)}).data.say.length`);
+  for (let k = 0; k < n; k++) { await u.look('line ' + (k + 1)); await u.next(400); }
+  await u.look('end');
+}];
+const wholes = (name, id) => [name, id, 'sentence', async (u) => {
+  const seen = [], all = await u.sentences();
+  await u.look('sentence 1'); await u.do('sentence', false); await u.look('a miss');
+  for (let play = 0; play < 12 && seen.length < all.length; play++) {
+    await u.again('play' + play);
+    const dealt = await u.dealt('wordsOf');
+    for (let r = 0; r < dealt.length; r++) {
+      if (seen.includes(dealt[r])) continue;
+      seen.push(dealt[r]);
+      await u.over('wordsOf', { r, got: [], used: [], bad: null, done: false });
+      for (let k = 0; k < 9 && !(await u.state('wordsOf', 'done')); k++) await u.do('sentence', true, 60);
+      await u.look('whole ' + seen.length + ', ' + dealt[r].split(/\s+/).length + ' words');
+    }
+  }
+  if (seen.length < all.length) throw new Error('only ' + seen.length + ' of the ' + all.length + ' sentences were dealt');
+  await u.over('wordsOf'); await u.look('end');
+}];
+const star = (name, id) => [name, id, null, async (u) => {
+  for (let k = 0; k < 6 && (await u.where()) !== 'end'; k++) { const kind = (await u.right()).kind; await u.look('question ' + (k + 1) + ', ' + kind); await u.answer(); if (kind === 'line') await u.look('answered ' + (k + 1)); await u.round(); }
+  await u.look('end');
+}];
+/* the rounds of a game that has a plan (the fireflies, the day): the first as it opens, after a miss, after two (the
+   right place rings) and answered; each of the others as it is asked (with the voice off it is written: every word and
+   every sentence); and the end. An answer is held still to be looked at (an empty set stops what would go on) */
+const rounds = (what, clear) => async (u) => {
+  const n = await u.of(BOARD('plan'), 'b.plan().asks.length');
+  await u.look('round 1'); await u.do(what, false); await u.look('a miss'); await u.wait(1000); await u.do(what, false); await u.look('two misses');
+  await u.do(what, true); await u.wait(700); await u.set(BOARD('plan'), {}); await u.look('found');
+  for (let q = 1; q < n; q++) { await u.set(BOARD('plan'), Object.assign({ q }, clear)); await u.look('round ' + (q + 1)); }
+  await u.do(what, true); await u.wait(700); await u.set(BOARD('plan'), {}); await u.look('the last one found');
+  await u.over('plan'); await u.wait(1600); await u.look('end');
+};
+const TWOS = { wrong: [], right: false, bump: -1, said: false, voiced: false, oops: false };
+/* 3.º grado's unit 3 (the letters of two): its cards, whose letter lies on its jar's colour; the fireflies with two
+   jars and with three; the missing letter, each of its words with its space and whole; its dialogues; its big star */
+const G3C = [
+  cards('Meet+two1', 'g3u03n1'), cards('Meet+two2', 'g3u03n2'), cards('Meet+two3', 'g3u03n3'),
+  ['Jars', 'g3u03n1', 'jars', rounds('jars', TWOS)],
+  ['Jars+three', 'g3u03n3', 'jars', rounds('jars', TWOS)],
+  ['Letters+two', 'g3u03n2', 'letters', async (u) => {
+    const n = await u.of(BOARD('wordsOf'), 'b.wordsList.length');
+    await u.look('word 1'); await u.do('gap', false); await u.look('a miss'); await u.wait(1000); await u.do('gap', false); await u.look('two misses');
+    for (let r = 0; r < n; r++) {
+      await u.set(BOARD('wordsOf'), { r, bad: null, tried: [], right: false, missed: false, said: false, voiced: false });
+      if (r) await u.look('word ' + (r + 1));
+      await u.do('gap', true); await u.set(BOARD('wordsOf'), {}); await u.look('whole ' + (r + 1));
+    }
+    await u.over('wordsOf'); await u.look('end');
+  }],
+  lines('Say+two1', 'g3u03n1'), lines('Say+two2', 'g3u03n2'), lines('Say+two3', 'g3u03n3'),
+  star('Check+two', 'g3u03c')
+];
+/* its unit 4 (the day): its cards, the longest of them sentences; the steps of the morning; the day game; the sentences
+   to build; its dialogues; its big star, and the path once all that is written of the grade is played */
+const G3D = [
+  cards('Meet+day1', 'g3u04n1'), cards('Meet+day2', 'g3u04n2'), cards('Meet+day3', 'g3u04n3'),
+  ['Steps+day', 'g3u04n1', 'steps', async (u) => {
+    await u.look('round 1'); await u.do('steps', false); await u.look('a miss'); await u.do('steps', true); await u.look('a step in');
+    await u.over('plan', { r: 1, placed: [], finished: false }); await u.look('round 2'); await u.over('plan'); await u.look('end');
+  }],
+  ['Day', 'g3u04n2', 'day', rounds('day', { wrong: [], right: false, said: false, voiced: false, oops: false })],
+  wholes('Sentence+day2', 'g3u04n2'), wholes('Sentence+day3', 'g3u04n3'),
+  lines('Say+day1', 'g3u04n1'), lines('Say+day3', 'g3u04n3'),
+  star('Check+day', 'g3u04c'),
+  ['Shine+day', null, null, async (u) => { await u.allDone(); await u.look('its star'); await u.main(); await u.look('the path, all that is written played', true); }]
+];
+/* a unit's pass (2.º grado's unit 6: U6; 3.º grado's units 1 to 4: G3, G3B, G3C, G3D): in each window, from its grade
+   with the units before it lit, every screen with the voice on, then off; the windows one after another, or (at once)
+   all at the same time */
+async function unitPass(b, grade, unit, all, atOnce) {
+  const screens = only.length ? all.filter(([name]) => only.includes(name)) : all;
+  if (!screens.length) return;
+  looked++;
   fs.mkdirSync(SHOTS, { recursive: true });
   const visitAll = async ([w, h]) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
@@ -751,7 +850,7 @@ async function unitPass(b, grade, unit, screens, atOnce) {
             const r = await p.evaluate(RIGHT);
             if (r.at < 0) throw new Error('no right card found');
             was = await p.evaluate(ROUND);
-            await p.locator('#frame button[aria-label^="Dibujo:"]').nth(r.at).click(); await wait(450);
+            await p.locator(r.kind === 'letter' ? KEYS : PICTURES).nth(r.at).click(); await wait(450);
           },
           round: async () => { await p.waitForFunction(`(${ROUND}) !== ${JSON.stringify(was)}`, null, { timeout: 9000 }); await wait(800); },
           /* every step of the grade that is written, done, and Shine */
@@ -819,14 +918,14 @@ async function ends(b) {
       await p.waitForTimeout(700);
       let ok = true;
       for (let k = 0; k < 8 && ok && (await p.evaluate(ROUND)) !== 'end'; k++) {
-        /* the right card first (its Spanish in its label), then, should the question stay, each card left in turn; not
+        /* the right card first, then, should the question stay, each card left in turn; not
            in the question's first moment, when no tap counts (tpCourse.hasty) */
         await p.waitForTimeout(700);
         const was = await p.evaluate(ROUND);
-        const order = await p.evaluate(PICK);
+        const { keys, order } = await p.evaluate(PICK);
         ok = false;
         for (const at of order) {
-          const card = p.locator('#frame button[aria-label^="Dibujo:"]').nth(at);
+          const card = p.locator(keys ? KEYS : PICTURES).nth(at);
           if ((await card.getAttribute('aria-disabled')) === 'true') continue;
           await card.click();
           if (await p.waitForFunction(`(${ROUND}) !== ${JSON.stringify(was)}`, null, { timeout: 4000 }).then(() => true, () => false)) { ok = true; break; }
@@ -1855,6 +1954,7 @@ let problems = 0;
   const b = await chromium.launch(HINTING ? { args: ['--font-render-hinting=' + HINTING] } : {});
   for (const name of canvas.order) {
     if (pass.length && !pass.includes('boards') || only.length && !only.includes(name)) continue;
+    looked++;
     const fr = canvas.boards[name];
     const p = await b.newPage({ viewport: { width: fr.w, height: fr.h }, deviceScaleFactor: 1 });
     await p.goto(require('./url.js')(name), { waitUntil: 'networkidle' });
@@ -1892,6 +1992,7 @@ let problems = 0;
     await p.close();
   }
   if (!only.length && (!pass.length || pass.includes('screens'))) {
+    looked++;
     /* a phone's browser gives such a window as large as the drawing until that is fitted: it is as wide as the window
        all the same, with nothing of it past an edge */
     await Promise.all(LONG.map(async ([w, h, w2, h2]) => {
@@ -1984,13 +2085,14 @@ let problems = 0;
       await ctx.close();
     }
   }
-  if (!only.length && (!pass.length || pass.includes('unit6'))) await unitPass(b, 'g2', 6, U6);
-  if (!only.length && (!pass.length || pass.includes('g3'))) await unitPass(b, 'g3', 1, G3, true);
-  if (!only.length && (!pass.length || pass.includes('tales'))) await unitPass(b, 'g3', 2, G3B, true);
-  if (!only.length && (!pass.length || pass.includes('ends'))) await ends(b);
-  if (!only.length && (!pass.length || pass.includes('heads'))) await heads(b);
-  if (!only.length && (!pass.length || pass.includes('words'))) { await sheets(b); await pairs(b); }
+  for (const [name, ...of] of [['unit6', 'g2', 6, U6], ['g3', 'g3', 1, G3, true], ['tales', 'g3', 2, G3B, true], ['jars', 'g3', 3, G3C, true], ['day', 'g3', 4, G3D, true]]) {
+    if (pass.includes(name) || !pass.length && !only.length) await unitPass(b, ...of);
+  }
+  if (!only.length && (!pass.length || pass.includes('ends'))) { looked++; await ends(b); }
+  if (!only.length && (!pass.length || pass.includes('heads'))) { looked++; await heads(b); }
+  if (!only.length && (!pass.length || pass.includes('words'))) { looked++; await sheets(b); await pairs(b); }
   await b.close();
+  if (!looked) { console.error('nothing was looked at: no board, and no screen of that pass, is called ' + only.join(' or ')); process.exitCode = 2; return; }
   console.log(problems ? problems + ' problems' : 'no problems');
   process.exitCode = problems ? 1 : 0;
 })();

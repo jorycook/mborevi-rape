@@ -236,7 +236,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; flex-shrink: 0">
 <div lang="gn" role="status" style="position: absolute; left: 70px; bottom: 70px">
 <sc-if value="{{ bubble.on }}" hint-placeholder-val="{{ false }}">
-<div style="padding: 6px 12px; border-radius: 16px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 17px; white-space: nowrap; animation: tp-pop 300ms ease-out">{{ bubble.text }}</div>
+<div style="padding: 6px 12px; border-radius: 16px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ bubble.size }}; line-height: 1.3; white-space: {{ bubble.wrap }}; width: max-content; max-width: 288px; box-sizing: border-box; animation: tp-pop 300ms ease-out">{{ bubble.text }}</div>
 </sc-if>
 </div>
 <div style="animation: tp-bob {{ bob }} ease-in-out infinite">
@@ -350,6 +350,12 @@ const LEAST = 1000;
 /* what a screen reader is told when «Upéi» is tapped before the child has said their part: more, that it can be left */
 const MISSING = (more) => 'Falta decirlo: tocá el micrófono' + (more ? ', o «Upéi» otra vez para seguir.' : '.');
 /* nothing under way on a beat */
+/* a line written in Mborevi'i's bubble: a long one smaller, so that it stays on the screen; one of more than 34 letters
+   in two rows */
+const inBubble = (text) => {
+const n = window.tpCourse.chars(text || '').length;
+return { text, wrap: n > 34 ? 'normal' : 'nowrap', size: (n > 34 ? 15 : Math.min(17, Math.floor(500 / Math.max(1, n)))) + 'px' };
+};
 const IDLE = { phase: 'idle', count: 0, lit: -1, whole: false, playing: -1, talk: false, bubble: '', beatP: 0 };
 class Component extends DCLogic {
 constructor(props) {
@@ -787,8 +793,9 @@ const clear = C.SKY_CLEAR.concat([[16, 552, 374, 622]], items.some((x) => x.cloz
 return Object.assign(this.offBeat(), {
 mode: 'say',
 /* how short the page may draw this board (index.html): a night's words, with their large pictures, less than its
-   dialogue */
-need: items.some((x) => !x.by && x.hasPic && x.picSize !== '96px') ? 780 : 744,
+   dialogue; one with a long line to say, in three rows or its Spanish in two, less too */
+need: items.some((x) => !x.by && x.hasPic && x.picSize !== '96px') ? 780
+: items.some((x) => x.by !== 'mborevi' && (C.chars(x.gn).length > 36 || (x.es || '').length > 40)) ? 792 : 744,
 title: { gn: C.GAMES.say.gn, es: 'Decilo en voz alta con Mborevi\'i' },
 field: C.starfield('say', 390, 40, 760, 46, clear),
 dots: items.map((x, k) => ({ bg: finished || k < i ? '#FFD34E' : k === i ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
@@ -853,7 +860,7 @@ wave: { arcs: sounding ? 0 : 1, bars: sounding ? 1 : 0, a0: bar(0), a1: bar(130)
 listen: hear, next,
 talk,
 /* the written stand-in of the child's model, when no clip plays (the other's line is on its card, marked) */
-bubble: { on: st.said && !st.voiced && !finished && mine, text: it.gn },
+bubble: Object.assign(inBubble(it.gn), { on: st.said && !st.voiced && !finished && mine }),
 pose: finished ? 'cheer' : step === 'heard' ? 'happy' : step === 'listening' ? 'listen' : st.said ? (by === 'mborevi' ? 'stand' : 'listen') : 'stand',
 bob: '2.6s',
 doneRef: this.doneRef,
@@ -1141,7 +1148,7 @@ listen: playModel, next,
 talk: !!st.talk && !finished,
 /* his line written in his bubble, during his turn when it cannot play (the tongue twister writes nothing there: its
    lines are too long for it, and its chips are written) */
-bubble: { on: !!st.bubble && !finished, text: st.bubble },
+bubble: Object.assign(inBubble(st.bubble), { on: !!st.bubble && !finished }),
 pose: finished ? 'cheer' : praised ? 'happy' : running || ph === 'mine' ? 'listen' : 'stand',
 /* Mborevi'i bobs once every two beats during a run */
 bob: running && st.beatP ? ((2 * st.beatP) / 1000).toFixed(2) + 's' : '2.6s',

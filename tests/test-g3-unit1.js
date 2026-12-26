@@ -25,7 +25,8 @@ const now = {
   nights: unit.nights.map((n) => Object.assign({ gn: n.gn, es: n.es, words: n.words.map((w) => keep(w, ['gn', 'es', 'syl', 'use', 'turn', 'who'])) },
     n.say ? { say: n.say.map((l) => keep(l, ['gn', 'es', 'syl', 'use', 'turn', 'who'])) } : {}, { games: n.games })),
   games: Object.fromEntries(Object.keys(record.final.games).map((k) => [k, keep(C.GAMES[k] || {}, ['gn', 'es'])])),
-  asks: Object.fromEntries(Object.keys(C.ASK_UI).map((k) => [k, keep(C.ASK_UI[k], ['gn', 'es'])]))
+  /* (what its big star asks; the question on the day, «when», is unit 4's) */
+  asks: Object.fromEntries(['need', 'next'].map((k) => [k, keep(C.ASK_UI[k], ['gn', 'es'])]))
 };
 R.same('', now, record.final, bad);
 /* the games the unit plays are all recorded */
@@ -56,7 +57,7 @@ const { said, silent } = R.voice(record, bad);
    units' records say how theirs were made) */
 const others = R.unitsOf('g3').said;
 Object.keys(R.sounds).filter((k) => R.sounds[k].some((c) => c.file === 'tp-sound-g3.js')).forEach((k) => { if (!said.has(k) && !others.has(k)) bad(k + ' is in tp-sound-g3.js, and no record says how it was made'); });
-const heard = unit.nights.flatMap((n) => n.words.flatMap((w) => [w.gn].concat(w.use ? [w.use.gn, w.use.full] : [])).concat((n.say || []).map((l) => l.gn))).concat(Object.values(C.ASK_UI).map((a) => a.gn)).map((s) => 'w:' + C.fold(s));
+const heard = unit.nights.flatMap((n) => n.words.flatMap((w) => [w.gn].concat(w.use ? [w.use.gn, w.use.full] : [])).concat((n.say || []).map((l) => l.gn))).concat(Object.values(now.asks).map((a) => a.gn)).map((s) => 'w:' + C.fold(s));
 new Set(heard).forEach((k) => { if (!said.has(k) && !silent.has(k)) bad(k + ' has no clip on record, and is not said to be held'); });
 
 console.log(new Set(strings).size + ' strings of the unit, each read by the checker; ' + record.voice.length + ' clips as recorded, ' + record.still_held.length + ' still held');

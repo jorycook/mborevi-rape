@@ -564,6 +564,7 @@
    "es": "perro",
    "page_note": "toma nueva, recortada de la frase «mbarakaja ha jagua» (la de antes está debajo)",
    "files": [
+    "tp-sound-g1.js",
     "tp-sound-g2.js",
     "tp-sound-pre.js"
    ],
@@ -1686,7 +1687,8 @@
    "es": "leche",
    "page_note": "toma nueva (la de antes está debajo)",
    "files": [
-    "tp-sound-g2.js"
+    "tp-sound-g2.js",
+    "tp-sound-g3.js"
    ],
    "sha1": "a158026c6e",
    "ms": 715,

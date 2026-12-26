@@ -1,22 +1,27 @@
-// Every clip the boards can ask for, per grade: the night's words and say-phrases ('w:' + fold), the words of its rhyme
-// bank (night.rhymeBank: pairs met before, maybe in another grade, which the rhyme game names aloud: words, with their
-// gloss), the lines of its text (night.text: a poem, a tongue twister or a song; kind 'line', and a poem's line with
-// its last word, end, which the clip must end with) and the questions the big star asks about it (night.text.asks,
-// phrases), the tasks of its things (a word's use, without the thing and whole: 3.º grado's instructions) and what the
-// big star asks about them, or about a recipe's steps (C.asksOf), phrases too, the story pages ('s:' + story + ':' +
-// page), and 3.º grado's tales (C.taleOf: their pages, the guess with its two choices and what Mborevi'i says to it,
-// the questions and their whole answers; a question's cards are never named, so they are not listed) and the story a
-// child makes (C.makeOf: its questions, every choice and every line). Every rhyme word (the text's rhymes,
-// night.text.rhymes, and the bank's) has itself as its end, so that its clip is heard to end with the whole word, its
-// last syllable the rhyme; so has every word the rhyme game can deal as a wrong card (see wrongCards), which it names
-// aloud too: each in every grade that lists its key, since a key has one clip in every sound file that has it. A text's
-// alternate lines (night.text.alt) and their questions (night.text.altAsks) are not asked for until the lessons swap
-// them in: unit_keys.js lists them apart. Prints JSON: [{grade, key, text, kind, es[, end]}]
+// Every clip the boards can ask for, per grade: the night's words and say-phrases ('w:' + fold), what its games deal
+// that is no card of the night (others, below: the letters' and the jars' other words, the day's sentences, those to
+// build), the words of its rhyme bank (night.rhymeBank: pairs met before, maybe in another grade, which the rhyme game
+// names aloud: words, with their gloss), the lines of its text (night.text: a poem, a tongue twister or a song; kind
+// 'line', and a poem's line with its last word, end, which the clip must end with) and the questions the big star asks
+// about it (night.text.asks, phrases), the tasks of its things (a word's use, without the thing and whole: 3.º grado's
+// instructions) and what the big star asks about them, or about a recipe's steps (C.asksOf), phrases too, the story
+// pages ('s:' + story + ':' + page), and 3.º grado's tales (C.taleOf: their pages, the guess with its two choices and
+// what Mborevi'i says to it, the questions and their whole answers; a question's cards are never named, so they are not
+// listed) and the story a child makes (C.makeOf: its questions, every choice and every line), and what a game of the
+// night says as its last scene ends (C.GAME_END). Every rhyme word (the text's rhymes, night.text.rhymes, and the
+// bank's) has itself as its end, so that its clip is heard to end with the whole word, its last syllable the rhyme; so
+// has every word the rhyme game can deal as a wrong card (see wrongCards), which it names aloud too: each in every
+// grade that lists its key, since a key has one clip in every sound file that has it. A text's alternate lines
+// (night.text.alt) and their questions (night.text.altAsks) are not asked for until the lessons swap them in:
+// unit_keys.js lists them apart. Prints JSON: [{grade, key, text, kind, es[, end]}]
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 const P = require('path').resolve(__dirname, '..', '..', 'project') + '/';
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require(P + f));
 const C = window.tpCourse;
 const out = []; const seen = {};
+/* what a night's games deal and say that is no card of it: other words with the letters asked (night.more, and
+   night.jars.more in the fireflies' jars), the sentences of the day (night.day) and those to build (night.sentences) */
+const others = (n) => [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || []);
 /* each key once per grade; a poem's line that was listed before as a phrase, or a rhyme word listed before as a word,
    keeps its end there too (one clip) */
 function add(grade, key, text, kind, es, more) {
@@ -35,6 +40,7 @@ C.grades().forEach((g) => {
     if (s.kind === 'night') {
       const text = s.data.text || {};
       (s.data.words || []).forEach((w) => add(g.code, 'w:' + C.fold(w.gn), w.gn, 'word', w.es));
+      others(s.data).forEach((w) => add(g.code, 'w:' + C.fold(w.gn), w.gn, /\s/.test(w.gn) ? 'phrase' : 'word', w.es));
       /* the rhyme words, each its own end: the bank's (listed here when the grade has not met them yet), then the
          text's rhymes, which are tonight's words by how they are written (listed above: they gain their end) */
       (s.data.rhymeBank || []).forEach((p) => (p || []).forEach((w) => { if (w && w.gn) add(g.code, 'w:' + C.fold(w.gn), w.gn, 'word', w.es, { end: lastWord(w.gn) }); }));
@@ -69,6 +75,11 @@ C.grades().forEach((g) => {
         Object.keys(make.go).forEach((k) => say(make.go[k]));
         [make.end, make.fin, make.tell].forEach((x) => say(x));
       }
+      /* what a game says as its last scene ends, on a night that plays it on some track */
+      Object.keys(C.GAME_END).forEach((k) => {
+        const end = C.GAME_END[k];
+        if (['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf(k) >= 0)) add(g.code, 'w:' + C.fold(end.gn), end.gn, 'phrase', end.es);
+      });
     } else {
       C.unitWords(g.code, s.unit).forEach((w) => add(g.code, 'w:' + C.fold(w.gn), w.gn, 'word', w.es));
     }

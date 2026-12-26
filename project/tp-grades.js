@@ -291,7 +291,7 @@ window.__tpHad = {
       /* the consonants a reader of Spanish writes or says otherwise, in the planning guide's 2.º grado weeks: k, ch
          and s (week 16), j and h (week 19), then the tilde and the nasal mark (week 20). The letter game asks «¿Con
          qué letra empieza?» on the first two nights and «¿Cuál está bien escrita?» on the third, with each night's
-         keys, rule and ask; the double letters (mb, nd, ng, nt, rr) and the g̃ are 3.º grado's («Pundiekõi») */
+         keys, rule and ask; the double letters (mb, nd, ng, nt, rr) and the g̃ are 3.º grado's («Pundiekõi ha g̃») */
       { n: 4, gn: 'Pundie', es: 'Consonantes, tilde y marca nasal',
         mec: 'guía de planificación 2021, semanas 16, 19 y 20 (pp. 62 y 63); Priorización 2021, guaraní, puntos 19 y 20 (p. 28)',
         nights: [
@@ -530,8 +530,102 @@ window.__tpHad = {
             fin: { gn: "Ha upépe opa ko mombe'u.", es: 'Y ahí termina este cuento.' }, tell: { gn: "Ko'ág̃a nde emombe'u!", es: '¡Ahora contalo vos!' } },
           games: { all: ['meet', 'say', 'make'] } }
       ] },
-      soon(3, 'Pundiekõi', 'Las letras dobles mb, nd, ng, nt y rr, y la g̃'),
-      soon(4, 'Che ára', 'Mi día: saludos, lo que hago, quiero y necesito'),
+      /* «Digramas» and «Digramas nasales» (the planning guide's weeks 12 and 19: pictures whose names have them, saying
+         them well, hunting for words that have them in newspapers and magazines, and short texts; the letters mb, nd,
+         ng, nt and rr are written with two signs, and ch, which 2.º grado has taught, is the sixth) and the g̃, which
+         is one letter. A letter of two is never parted: a·ngu·ja, ka·mby. Nights 1 and 3: the fireflies (jars: the
+         letters of the jars, and the words met before that come back, more). Night 2: the missing letter (letters:
+         'double'; its keys ng, nt and nd, never a g, which would make the Spanish «aguja» of a__uja). Few Guarani nouns
+         begin with these letters, but for mb: most have them inside, where the ear finds them best. nt is nearly always
+         the ending -nte, «nomás»; rr is only in words from Spanish. The mouse who takes the moon for cheese says the
+         old riddle of the moon, «ñu hovy mbytépe kesu pehẽngue». docs/g3-unit3-check.json says who checked each string
+         and with what */
+      { n: 3, gn: 'Pundiekõi ha g̃', es: 'Las letras dobles mb, nd, ng, nt y rr, y la g̃',
+        mec: 'guía de planificación 2021, semanas 12 y 19 (pp. 67 y 69); Priorización 2021, guaraní, puntos 19 y 20 (p. 28)',
+        care: 'En casa: busquen palabras en guaraní con mb, nd, ng, nt, rr o g̃ en diarios, revistas y carteles.', nights: [
+        { gn: 'Mb ha nd', es: 'Las letras mb y nd',
+          words: [w('kumanda', 'poroto', 'kumanda', ['ku', 'ma', 'nda']), w('andai', 'andaí (calabaza)', 'andai'),
+            w('manduvi', 'maní', 'manduvi', ['ma', 'ndu', 'vi']), w('mbokaja', 'cocotero', 'mbokaja', ['mbo', 'ka', 'ja']),
+            w('mbói', 'víbora', 'mbói')],
+          jars: { keys: ['mb', 'nd'],
+            more: [w('kamby', 'leche', 'kamby'), w('karumbe', 'tortuga', 'karumbe'), w("mandi'o", 'mandioca', "mandi'o")] },
+          say: [{ gn: "Mba'épa oĩ kokuépe?", es: '¿Qué hay en la chacra?', who: 'mborevi' }, { gn: "Oĩ kumanda, andai ha mandi'o.", es: 'Hay poroto, andaí y mandioca.', pic: 'kumanda' },
+            { gn: 'Ha mbokaja guýpe?', es: '¿Y debajo del cocotero?', who: 'mborevi' }, { gn: 'Cháke mbói! Ani repoko hese!', es: '¡Cuidado, una víbora! ¡No la toques!', pic: 'mbói' },
+            { gn: "Jaha mombyry ko'águi!", es: '¡Vámonos lejos de acá!', who: 'mborevi' }],
+          games: { all: ['meet', 'jars', 'say'] } },
+        { gn: 'Ng ha nt', es: 'Las letras ng y nt',
+          words: [w('anguja', 'ratón', 'anguja', ['a', 'ngu', 'ja']), w("angu'a", 'mortero', "angu'a", ['a', 'ngu', "'a"]),
+            w('kangue', 'hueso', 'kangue', ['ka', 'ngue']), w('pehẽngue', 'pedazo', 'pehẽngue', ['pe', 'hẽ', 'ngue']),
+            w('peteĩnte', 'uno nomás', 'peteĩnte', ['pe', 'teĩ', 'nte']), w('iporãnte', 'bien nomás', 'iporã', ['i', 'po', 'rã', 'nte'])],
+          letters: 'double', keys: ['ng', 'nt', 'nd'], more: [w("mandi'o", 'mandioca', "mandi'o"), w('kumanda', 'poroto', 'kumanda')],
+          rule: { a: 'La ng y la nt son una sola letra cada una: sus dos partes no se separan. Y -nte quiere decir «nomás»: ', gn: 'mokõinte', b: ', «dos nomás».' },
+          ask: '¿Qué letra falta?',
+          say: [{ gn: "Anguja ojupi angu'a ári.", es: 'El ratón se sube al mortero.', who: 'mborevi' }, { gn: 'Ñu hovy mbytépe, kesu pehẽngue!', es: '¡En medio de un campo azul, un pedazo de queso!', pic: 'jasy' },
+            { gn: 'Nahániri, anguja! Amóva jasy!', es: '¡No, ratón! ¡Aquella es la luna!', who: 'mborevi' }, { gn: "Eme'ẽmína chéve peteĩnte pehẽngue!", es: '¡Dame un pedazo nomás, por favor!', pic: 'anguja' },
+            { gn: 'Néi, ejapyhy ko kesu pehẽngue.', es: 'Bueno, tomá este pedazo de queso.', who: 'mborevi' }, { gn: 'Aguyjevete!', es: '¡Muchas gracias!', pic: 'aguyje' }],
+          games: { all: ['meet', 'letters', 'say'] } },
+        { gn: 'Rr ha g̃', es: 'Las letras rr y g̃',
+          words: [w('karréta', 'carreta', 'karréta', ['ka', 'rré', 'ta']), w('arro', 'arroz', 'arro', ['a', 'rro']), w('karréra vosa', 'carrera de bolsas', 'karréra vosa'),
+            w('karameg̃ua', 'baúl', 'karameg̃ua', ['ka', 'ra', 'me', 'g̃ua']), w("ko'ág̃a", 'ahora', "ko'ág̃a", ['ko', "'á", 'g̃a'])],
+          jars: { keys: ['rr', 'g̃', 'mb'], more: [w('og̃uahẽ', 'llega', 'og̃uahẽ'), w('panambi', 'mariposa', 'panambi'), w('mbeju', 'mbejú', 'mbeju')] },
+          say: [{ gn: 'Ag̃uahẽma! Aju karrétape.', es: '¡Ya llegué! Vine en carreta.', who: 'mborevi' }, { gn: "Tereg̃uahẽ porãite, Mborevi'i!", es: "¡Bienvenido, Mborevi'i!", pic: 'tereguahẽ' },
+            { gn: 'Aru ndéve arro ha peteĩ karameg̃ua.', es: 'Te traigo arroz y un baúl.', who: 'mborevi' }, { gn: 'Chéve g̃uarãpa?', es: '¿Para mí?', pic: 'karameg̃ua' },
+            { gn: "Mba'épa oĩ ipype?", es: '¿Qué hay adentro?', pic: 'karameg̃ua' },
+            { gn: "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!", es: '¡Está lleno de estrellas! ¡Abrilo ahora!', who: 'mborevi' }, { gn: "Aguyjevete, Mborevi'i!", es: "¡Muchas gracias, Mborevi'i!", pic: 'aguyje' }],
+          games: { all: ['meet', 'jars', 'say'] } }
+      ] },
+      /* «Reproduce las actividades que realiza durante el día: a la mañana, a la tarde y a la noche», «Sostiene
+         diálogos breves sobre temas cotidianos», «Expresa sus ideas, acuerdos/desacuerdos, gustos/disgustos sobre
+         situaciones habituales» and «Comunica sus deseos y necesidades en situaciones sociales cotidianas»
+         (Priorización 2021, 3.º grado, items 14, 13, 15 and 16, pp. 27 and 28; the planning guide's weeks 4 and 13 to
+         16). A child tells its own day, in the first person. Night 1: the morning, its steps in their order. Night 2:
+         the afternoon and the night, then the whole day (day: what is done in each part of it, in the order of a day;
+         school is in both of the shifts it has in Paraguay, and a play asks one of them), and four sentences to build
+         (sentences: those that are no card). Night 3: wanting, needing, not wanting, not being able to and having to;
+         a talk that says no once, politely, with its reason. docs/g3-unit4-check.json says who checked each string
+         and with what */
+      { n: 4, gn: 'Ára ha ára', es: 'Cada día: lo que hago y lo que quiero',
+        mec: 'Priorización 2021, guaraní, puntos 13 a 16 (pp. 27 y 28); guía de planificación, semanas 4 y 13 a 16 (pp. 65 y 68)',
+        care: 'También se dice ahuga (añembosarái), taréa (tembiaporã) y asena (akaru pyhare): usen las dos formas.', nights: [
+        { gn: 'Pyhareve', es: 'La mañana', steps: true, foils: ['Ake', 'Akaru pyhare'],
+          words: [w('Apáy', 'Me despierto', 'apáy', ['A', 'páy']), w("Apu'ã", 'Me levanto', "apu'ã", ['A', 'pu', "'ã"]),
+            w('Ajovahéi', 'Me lavo la cara', 'ajovahéi', ['A', 'jo', 'va', 'héi']), w('Arambosa', 'Desayuno', 'arambosa', ['A', 'ra', 'mbo', 'sa']),
+            w("Aha mbo'ehaópe", 'Voy a la escuela', "aha-mbo'ehaópe")],
+          say: [{ gn: "Mba'éichapa neko'ẽ?", es: '¡Buen día! ¿Cómo amaneciste?', who: 'mborevi' }, { gn: "Cheko'ẽ porã, ha nde?", es: 'Amanecí bien, ¿y vos?', pic: "neko'ẽ" },
+            { gn: "Cheko'ẽ porã avei. Mba'épa rejapo pyhareve?", es: 'Yo también amanecí bien. ¿Qué hacés a la mañana?', who: 'mborevi' },
+            { gn: "Arambosa ha aha mbo'ehaópe.", es: 'Desayuno y voy a la escuela.', pic: 'arambosa' },
+            { gn: "Jaha mbo'ehaópe!", es: '¡Vamos a la escuela!', who: 'mborevi' }, { gn: 'Néi, jaha!', es: '¡Bueno, vamos!', pic: 'jaha' }],
+          games: { all: ['meet', 'steps', 'say'] } },
+        { gn: "Ka'aru ha pyhare", es: 'La tarde y la noche',
+          words: [w('Añembosarái', 'Juego', 'añembosarái', ['A', 'ñe', 'mbo', 'sa', 'rái']), w('Ajapo che rembiaporã', 'Hago mi tarea', 'ajapo-tembiaporã'),
+            w('Aipytyvõ che sýpe', 'Ayudo a mi mamá', 'aipytyvõ-sýpe'), w('Ajahu', 'Me baño', 'ajahu', ['A', 'ja', 'hu']),
+            w('Akaru pyhare', 'Ceno', 'akaru-pyhare'), w('Ake', 'Duermo', 'ake', ['A', 'ke'])],
+          day: [
+            { gn: "Pyhareve apu'ã.", es: 'A la mañana me levanto.', pic: "apu'ã", when: 'pyhareve' },
+            { gn: 'Pyhareve ajovahéi.', es: 'A la mañana me lavo la cara.', pic: 'ajovahéi', when: 'pyhareve' },
+            { gn: 'Pyhareve arambosa.', es: 'A la mañana desayuno.', pic: 'arambosa', when: 'pyhareve' },
+            { gn: "Pyhareve aha mbo'ehaópe.", es: 'A la mañana voy a la escuela.', pic: "aha-mbo'ehaópe", when: 'pyhareve' },
+            { gn: "Ka'aru aha mbo'ehaópe.", es: 'A la tarde voy a la escuela.', pic: "aha-mbo'ehaópe", when: "ka'aru" },
+            { gn: "Ka'aru ajapo che rembiaporã.", es: 'A la tarde hago mi tarea.', pic: 'ajapo-tembiaporã', when: "ka'aru" },
+            { gn: "Ka'aru añembosarái.", es: 'A la tarde juego.', pic: 'añembosarái', when: "ka'aru" },
+            { gn: "Ka'aru aipytyvõ che sýpe.", es: 'A la tarde ayudo a mi mamá.', pic: 'aipytyvõ-sýpe', when: "ka'aru" },
+            { gn: 'Pyhare ajahu.', es: 'A la noche me baño.', pic: 'ajahu', when: 'pyhare' },
+            { gn: 'Akaru pyhare.', es: 'Ceno a la noche.', pic: 'akaru-pyhare', when: 'pyhare' },
+            { gn: 'Pyhare ajohéi che rãi.', es: 'A la noche me lavo los dientes.', pic: 'ajohéi-tãi', when: 'pyhare' },
+            { gn: 'Pyhare ake.', es: 'A la noche duermo.', pic: 'ake', when: 'pyhare' }],
+          sentences: [w("Ka'aru añembosarái che irũ ndive.", 'A la tarde juego con mi amiga.', 'añembosarái'), w('Pyhare ake che rupápe.', 'A la noche duermo en mi cama.', 'ake')],
+          games: { all: ['meet', 'day', 'sentence'] } },
+        { gn: 'Aipota, aikotevẽ', es: 'Quiero y necesito',
+          words: [w("Chevare'a", 'Tengo hambre', "chevare'a", ['Che', 'va', 're', "'a"]), w('Aipota pe vakapipopo', 'Quiero esa pelota', 'aipota-vakapipopo'),
+            w('Ndaipotái', 'No quiero', 'ndaipotái', ['Ndai', 'po', 'tái']), w('Aikotevẽ haiha ha kuatia', 'Necesito un lápiz y una hoja', 'kuatia-haiha'),
+            w('Ndaikatúi aha', 'No puedo ir', 'ndaikatúi-aha'), w("Ajapova'erã che rembiaporã", 'Tengo que hacer mi tarea', "ajapova'erã")],
+          sentences: [w("Ndaikatúi aha mbo'ehaópe.", 'No puedo ir a la escuela.', 'ndaikatúi-aha'), w("Ha'use chipa ha kamby.", 'Quiero comer chipa y tomar leche.', "chevare'a")],
+          say: [{ gn: "Mba'épa reipota?", es: '¿Qué querés?', who: 'mborevi' }, { gn: "Chevare'a. Ha'use chipa.", es: 'Tengo hambre. Quiero comer chipa.', pic: "chevare'a" },
+            { gn: 'Ejapyhy. Ñañembosarái!', es: 'Tomá. ¡Juguemos!', who: 'mborevi' },
+            { gn: 'Aguyje! Ndaikatúi.', es: '¡Gracias! No puedo.', pic: 'ndaikatúi-aha' }, { gn: "Ajapova'erã che rembiaporã.", es: 'Tengo que hacer mi tarea.', pic: "ajapova'erã" },
+            { gn: 'Roipytyvõta. Ha upéi ñañembosarái!', es: 'Te voy a ayudar. ¡Y después jugamos!', who: 'mborevi' }, { gn: 'Néi, aguyje!', es: '¡Bueno, gracias!', pic: 'aguyje' }],
+          games: { all: ['meet', 'sentence', 'say'] } }
+      ] },
       soon(5, "Mombe'ugua'u", 'Leyendas, también las del cielo guaraní'),
       soon(6, "Ñe'ẽpoty ha maravichu", 'Poesías, adivinanzas y descripciones')
     ] },

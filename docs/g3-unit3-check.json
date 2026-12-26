@@ -1,0 +1,3632 @@
+{
+ "about": "How the Guarani of 3.º grado, unit 3 («Pundiekõi ha g̃», Las letras dobles mb, nd, ng, nt y rr, y la g̃) was written, on 2026-12-26: two drafts made apart from each other («drafts»: one from a teacher's side, with every sentence in the texts that has the letters, and one from the side of what people tell, the riddles and the sayings), put together («merged», 46 strings); three checks of every string by readers who had written none («verdicts»: the form; the text read back with no Spanish beside it; whether it is said so); a settling («changed», and what was turned down, «rejected»); and a fifth reader over the settled whole («rechecks»). The evidence is quoted from written texts: joj (Jojajovai), wiki (Vikipetã), cv (Common Voice), tato (Tatoeba), anlp24 (AmericasNLP 2024), smol (SMOL), madlad, opus, hplt, glot, gscr and web (web text), bible (the Bible in Guarani), tw (tweets), pdf; and from dictionaries and the ministry's own documents, named where they are quoted. None of this is a Guarani speaker's approval: what is still open is in «left» and in MEC.md. «final» is the unit as it is in project/tp-grades.js, without its pictures, and the title of its new game with what it says as its last scene ends (tests/test-g3-unit3.js compares them string for string). «voice» says how each of its clips was made (the take of tools/audio/make_sound.py's schedule, or the phrase it is cut from; the same take is the same sound byte for byte only with the same number of threads) and what the recognizer heard in it; «copied», the clips of words an earlier grade teaches, the same audio in this grade's file; «still_held», what has no clip.",
+ "made_by": "Every draft, reading, check and verdict told of here was made by artificial intelligence programs working from written sources, not by people (a «listener» is a person). No Guarani speaker has approved it.",
+ "mec": [
+  {
+   "page": "planning guide, 3.º grado, week 12 (p. 67)",
+   "says": "Aplica la grafía correspondiente para representar los sonidos. · Digramas. · Presentación de imágenes cuyos nombres inician con digramas a estudiar. · Orientación en la pronunciación correcta de la combinación de digramas con vocales. · Búsqueda de palabras que contengan digramas en periódicos o revistas. · Elaboración de textos breves utilizando digramas.",
+   "here": "the unit: the cards, the fireflies sent to the jar of their letter, and the line for grown-ups, which sends the child to look for the letters in print"
+  },
+  {
+   "page": "planning guide, 3.º grado, week 19 (p. 69)",
+   "says": "Aplica la grafía correspondiente para representar los sonidos. · Digramas nasales. · Orientación en la pronunciación correcta de la combinación de digramas nasales.",
+   "here": "nights 1 and 2: mb, nd, ng and nt"
+  },
+  {
+   "page": "planning guide, 3.º grado, week 3 (p. 65)",
+   "says": "Clasificación de vocales y consonantes nasales.",
+   "here": "night 3: the g̃, one letter, a nasal consonant"
+  },
+  {
+   "page": "Priorización curricular 2021, Guarani, 3.º grado, items 19 and 20 (p. 28)",
+   "says": "Aplica la grafía correspondiente para representar los sonidos. / Aplica normas acerca del uso de: · Las letras. · Las mayúsculas. · La tilde y la marca de nasalidad.",
+   "here": "the unit"
+  },
+  {
+   "page": "Priorización curricular 2021, mother tongue, 3.º grado, item 6 (p. 23)",
+   "says": "Reconoce los sonidos y grafemas que las palabras contienen.",
+   "here": "the fireflies' game: the letter heard in a word"
+  },
+  {
+   "page": "Programa de Estudio, 3.º grado, mother tongue (p. 54)",
+   "says": "Digramas en el caso del guaraní.",
+   "here": "the unit"
+  }
+ ],
+ "drafts": [
+  {
+   "by": "a teacher's side",
+   "strings": [
+    {
+     "id": "u3.title",
+     "gn": "Pundiekõi",
+     "es": "Las letras dobles mb, nd, ng, nt y rr, y la g̃"
+    },
+    {
+     "id": "u3.n1.title",
+     "gn": "Mb ha nd",
+     "es": "Las letras mb y nd"
+    },
+    {
+     "id": "u3.n2.title",
+     "gn": "Ng ha nt",
+     "es": "Las letras ng y nt"
+    },
+    {
+     "id": "u3.n3.title",
+     "gn": "Rr ha g̃",
+     "es": "Las letras rr y g̃"
+    },
+    {
+     "id": "u3.n1.w.mbokaja",
+     "gn": "mbokaja",
+     "es": "cocotero"
+    },
+    {
+     "id": "u3.n1.w.mboi",
+     "gn": "mbói",
+     "es": "víbora"
+    },
+    {
+     "id": "u3.n1.w.kumanda",
+     "gn": "kumanda",
+     "es": "poroto"
+    },
+    {
+     "id": "u3.n1.w.andai",
+     "gn": "andai",
+     "es": "andaí (calabaza)"
+    },
+    {
+     "id": "u3.n1.w.manduvi",
+     "gn": "manduvi",
+     "es": "maní"
+    },
+    {
+     "id": "u3.n1.r.mainumby",
+     "gn": "mainumby",
+     "es": "picaflor"
+    },
+    {
+     "id": "u3.n1.r.tataindy",
+     "gn": "tataindy",
+     "es": "vela"
+    },
+    {
+     "id": "u3.n2.w.anguja",
+     "gn": "anguja",
+     "es": "ratón"
+    },
+    {
+     "id": "u3.n2.w.angua",
+     "gn": "angu'a",
+     "es": "mortero"
+    },
+    {
+     "id": "u3.n2.w.kangue",
+     "gn": "kangue",
+     "es": "hueso"
+    },
+    {
+     "id": "u3.n2.w.peteinte",
+     "gn": "peteĩnte",
+     "es": "uno nomás"
+    },
+    {
+     "id": "u3.n2.w.iporante",
+     "gn": "iporãnte",
+     "es": "bien nomás"
+    },
+    {
+     "id": "u3.n2.r.mitanguera",
+     "gn": "mitãnguéra",
+     "es": "niñas, niños"
+    },
+    {
+     "id": "u3.n3.w.karreta",
+     "gn": "karréta",
+     "es": "carreta"
+    },
+    {
+     "id": "u3.n3.w.karrera-vosa",
+     "gn": "karréra vosa",
+     "es": "carrera de bolsas"
+    },
+    {
+     "id": "u3.n3.w.arro",
+     "gn": "arro",
+     "es": "arroz"
+    },
+    {
+     "id": "u3.n3.w.karamegua",
+     "gn": "karameg̃ua",
+     "es": "baúl"
+    },
+    {
+     "id": "u3.n3.w.koaga",
+     "gn": "ko'ág̃a",
+     "es": "ahora"
+    },
+    {
+     "id": "u3.n1.rule",
+     "gn": "mbyja",
+     "es": "La mb y la nd se escriben con dos letras, pero son una sola y nunca se separan. Empiezan en la nariz y terminan en la boca: mbyja, «estrella»."
+    },
+    {
+     "id": "u3.n2.rule",
+     "gn": "mokõinte",
+     "es": "La ng y la nt también son una sola letra cada una. La nt vive casi siempre en -nte, que quiere decir «nomás»: mokõinte, «dos nomás»."
+    },
+    {
+     "id": "u3.n3.rule",
+     "gn": "ryguasu",
+     "es": "En guaraní la r es siempre suave, también al empezar: ryguasu, «gallina». La rr, fuerte, vino del castellano. La g̃ sale por la nariz."
+    },
+    {
+     "id": "u3.n1.say.1",
+     "gn": "Mba'épa oĩ kokuépe?",
+     "es": "¿Qué hay en la chacra?"
+    },
+    {
+     "id": "u3.n1.say.2",
+     "gn": "Oĩ kumanda, andai ha mandi'o.",
+     "es": "Hay poroto, andaí y mandioca."
+    },
+    {
+     "id": "u3.n1.say.3",
+     "gn": "Ha mbokaja guýpe?",
+     "es": "¿Y debajo del cocotero?"
+    },
+    {
+     "id": "u3.n1.say.4",
+     "gn": "Cháke mbói! Ani repoko hese!",
+     "es": "¡Cuidado, una víbora! ¡No la toques!"
+    },
+    {
+     "id": "u3.n1.say.5",
+     "gn": "Jaha mombyry!",
+     "es": "¡Vámonos lejos!"
+    },
+    {
+     "id": "u3.n2.say.1",
+     "gn": "Mba'éichapa, anguja?",
+     "es": "¿Cómo estás, ratón?"
+    },
+    {
+     "id": "u3.n2.say.2",
+     "gn": "Iporãnte, ha nde?",
+     "es": "Bien nomás, ¿y vos?"
+    },
+    {
+     "id": "u3.n2.say.3",
+     "gn": "Anguja oike angu'ápe.",
+     "es": "El ratón entra en el mortero."
+    },
+    {
+     "id": "u3.n2.say.4",
+     "gn": "Anguja osẽ angu'águi.",
+     "es": "El ratón sale del mortero."
+    },
+    {
+     "id": "u3.n2.say.5",
+     "gn": "Peteĩnte anguja, peteĩnte angu'a!",
+     "es": "¡Un solo ratón, un solo mortero!"
+    },
+    {
+     "id": "u3.n3.say.1",
+     "gn": "Ag̃uahẽma! Aju karrétape.",
+     "es": "¡Ya llegué! Vine en carreta."
+    },
+    {
+     "id": "u3.n3.say.2",
+     "gn": "Tereg̃uahẽ porãite, Mborevi'i!",
+     "es": "¡Bienvenido, Mborevi'i!"
+    },
+    {
+     "id": "u3.n3.say.3",
+     "gn": "Aru ndéve arro ha peteĩ karameg̃ua.",
+     "es": "Te traigo arroz y un baúl."
+    },
+    {
+     "id": "u3.n3.say.4",
+     "gn": "Chéve g̃uarã? Mba'épa oĩ ipype?",
+     "es": "¿Para mí? ¿Qué hay adentro?"
+    },
+    {
+     "id": "u3.n3.say.5",
+     "gn": "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!",
+     "es": "¡Está lleno de estrellas! ¡Abrilo ahora!"
+    },
+    {
+     "id": "u3.n3.say.6",
+     "gn": "Aguyjevete, Mborevi'i!",
+     "es": "¡Muchas gracias, Mborevi'i!"
+    },
+    {
+     "id": "u3.fireflies.title",
+     "gn": "Muã rendy",
+     "es": "La luz de las luciérnagas"
+    },
+    {
+     "id": "u3.fireflies.open",
+     "gn": "Pytũma. Oĩ heta muã ñúme!",
+     "es": "Ya está oscuro. ¡Hay muchas luciérnagas en el campo!"
+    },
+    {
+     "id": "u3.fireflies.do",
+     "gn": "Emoinge muã hyrúpe.",
+     "es": "Meté la luciérnaga en su frasco."
+    },
+    {
+     "id": "u3.fireflies.ask",
+     "gn": "",
+     "es": "¿En qué frasco va?"
+    },
+    {
+     "id": "u3.fireflies.done",
+     "gn": "Ehecha! Yvága henyhẽ muãgui!",
+     "es": "¡Mirá! ¡El cielo se llenó de luciérnagas!"
+    },
+    {
+     "id": "u3.letters.ask",
+     "gn": "",
+     "es": "¿Qué letra falta?"
+    },
+    {
+     "id": "u3.letters.title",
+     "gn": "Tai okañýva",
+     "es": "La letra perdida"
+    },
+    {
+     "id": "u3.letters.open",
+     "gn": "Okañy chehegui umi tai. Chepytyvõmína!",
+     "es": "Se me perdieron las letras. ¡Ayudame, por favor!"
+    },
+    {
+     "id": "u3.letters.done",
+     "gn": "Oĩmbáma umi tai. Aguyje!",
+     "es": "Ya están todas las letras. ¡Gracias!"
+    }
+   ]
+  },
+  {
+   "by": "the side of what people tell: riddles, sayings, beliefs",
+   "strings": [
+    {
+     "id": "u3.title",
+     "gn": "Pundiekõi",
+     "es": "Las letras dobles mb, nd, ng, nt y rr, y la g̃"
+    },
+    {
+     "id": "u3.n1.title",
+     "gn": "Lembu ha ñandu",
+     "es": "El escarabajo y la araña"
+    },
+    {
+     "id": "u3.n1.w.lembu",
+     "gn": "lembu",
+     "es": "escarabajo"
+    },
+    {
+     "id": "u3.n1.w.mbaraka",
+     "gn": "mbaraka",
+     "es": "guitarra"
+    },
+    {
+     "id": "u3.n1.w.kambuchi",
+     "gn": "kambuchi",
+     "es": "cántaro"
+    },
+    {
+     "id": "u3.n1.w.nandu",
+     "gn": "ñandu",
+     "es": "araña"
+    },
+    {
+     "id": "u3.n1.w.manduvi",
+     "gn": "manduvi",
+     "es": "maní"
+    },
+    {
+     "id": "u3.n1.rule",
+     "gn": "mbohapy",
+     "es": "En las palabras guaraníes, la b va siempre con la m, y la d con la n. Cada par es una sola letra: mbohapy, «tres»."
+    },
+    {
+     "id": "u3.n1.say.1",
+     "gn": "Maravichu, maravichu, mba'émotepa?",
+     "es": "Maravilla, maravilla, ¿qué será?"
+    },
+    {
+     "id": "u3.n1.say.2",
+     "gn": "Omburea, ha ndaha'éi tóro.",
+     "es": "Muge, y no es toro."
+    },
+    {
+     "id": "u3.n1.say.3",
+     "gn": "Oyvyjo'o, ha ndaha'éi tatu.",
+     "es": "Cava la tierra, y no es tatú."
+    },
+    {
+     "id": "u3.n1.say.4",
+     "gn": "Oveve, ha ndaha'éi guyra.",
+     "es": "Vuela, y no es pájaro."
+    },
+    {
+     "id": "u3.n1.say.5",
+     "gn": "Lembu!",
+     "es": "¡El escarabajo!"
+    },
+    {
+     "id": "u3.n1.spare.1",
+     "gn": "Mbarakaja ombopu mbaraka.",
+     "es": "El gato toca la guitarra."
+    },
+    {
+     "id": "u3.n1.spare.2",
+     "gn": "Aháta roha'arõ, he'i karumbe.",
+     "es": "Voy y te espero, dice la tortuga."
+    },
+    {
+     "id": "u3.n1.spare.3",
+     "gn": "Ndaipóri jagua tapépe, he'íje mbarakaja oho javérõ aviõme.",
+     "es": "No hay perros en el camino, dijo el gato cuando iba en avión."
+    },
+    {
+     "id": "u3.n2.title",
+     "gn": "Anguja ha angu'a",
+     "es": "El ratón y el mortero"
+    },
+    {
+     "id": "u3.n2.w.anguja",
+     "gn": "anguja",
+     "es": "ratón"
+    },
+    {
+     "id": "u3.n2.w.angua",
+     "gn": "angu'a",
+     "es": "mortero"
+    },
+    {
+     "id": "u3.n2.w.pehengue",
+     "gn": "pehẽngue",
+     "es": "pedazo"
+    },
+    {
+     "id": "u3.n2.w.peteinte",
+     "gn": "peteĩnte",
+     "es": "uno nomás"
+    },
+    {
+     "id": "u3.n2.w.mokointe",
+     "gn": "mokõinte",
+     "es": "dos nomás"
+    },
+    {
+     "id": "u3.n2.w.mentai",
+     "gn": "menta'i",
+     "es": "menta"
+    },
+    {
+     "id": "u3.n2.rule",
+     "gn": "ta'ãngambyry",
+     "es": "La ng y la nt suenan como en «mango» y «canto», pero en guaraní cada una es una sola letra y no se separa: ta'ãngambyry, «televisor»."
+    },
+    {
+     "id": "u3.n2.say.1",
+     "gn": "Anguja ojupi angu'a ári.",
+     "es": "El ratón se sube al mortero."
+    },
+    {
+     "id": "u3.n2.say.2",
+     "gn": "Ñu hovy mbytépe, kesu pehẽngue!",
+     "es": "¡En medio de un campo azul, un pedazo de queso!"
+    },
+    {
+     "id": "u3.n2.say.3",
+     "gn": "Eme'ẽmína chéve peteĩnte!",
+     "es": "¡Dame uno nomás, por favor!"
+    },
+    {
+     "id": "u3.n2.say.4",
+     "gn": "Nahániri, anguja! Amóva jasy!",
+     "es": "¡No, ratón! ¡Aquella es la luna!"
+    },
+    {
+     "id": "u3.n2.say.5",
+     "gn": "Peteĩnte, peteĩnte!",
+     "es": "¡Uno nomás, uno nomás!"
+    },
+    {
+     "id": "u3.n2.say.6",
+     "gn": "Néi, ejapyhy ko kesu pehẽngue.",
+     "es": "Bueno, tomá este pedazo de queso."
+    },
+    {
+     "id": "u3.n2.spare.1",
+     "gn": "Nderehénte aime, he'i jatevu.",
+     "es": "Estoy solo por vos, dice la garrapata."
+    },
+    {
+     "id": "u3.n2.spare.2",
+     "gn": "Jagua oúrõ aháma, he'i tungusu.",
+     "es": "Si viene un perro, ya me voy, dice la pulga."
+    },
+    {
+     "id": "u3.n3.title",
+     "gn": "Og̃uahẽma karréta",
+     "es": "Ya llega la carreta"
+    },
+    {
+     "id": "u3.n3.w.karreta",
+     "gn": "karréta",
+     "es": "carreta"
+    },
+    {
+     "id": "u3.n3.w.chavurro",
+     "gn": "chavurro",
+     "es": "burro"
+    },
+    {
+     "id": "u3.n3.w.arro",
+     "gn": "arro",
+     "es": "arroz"
+    },
+    {
+     "id": "u3.n3.w.karamegua",
+     "gn": "karameg̃ua",
+     "es": "baúl"
+    },
+    {
+     "id": "u3.n3.w.oguahe",
+     "gn": "og̃uahẽ",
+     "es": "llega"
+    },
+    {
+     "id": "u3.n3.rule",
+     "gn": "ko'ág̃a",
+     "es": "La rr es fuerte, como en «carro», y viene en palabras tomadas del castellano. La g̃ es una g que suena por la nariz: ko'ág̃a, «ahora»."
+    },
+    {
+     "id": "u3.n3.say.1",
+     "gn": "Maravichu, maravichu, mba'émotepa?",
+     "es": "Maravilla, maravilla, ¿qué será?"
+    },
+    {
+     "id": "u3.n3.say.2",
+     "gn": "Inambi rehe oguatáva.",
+     "es": "Camina sobre sus orejas."
+    },
+    {
+     "id": "u3.n3.say.3",
+     "gn": "Karréta! Og̃uahẽma karréta!",
+     "es": "¡La carreta! ¡Ya llega la carreta!"
+    },
+    {
+     "id": "u3.n3.say.4",
+     "gn": "Mba'épa ogueru?",
+     "es": "¿Qué trae?"
+    },
+    {
+     "id": "u3.n3.say.5",
+     "gn": "Arro, manduvi ha karameg̃ua!",
+     "es": "¡Arroz, maní y un baúl!"
+    },
+    {
+     "id": "u3.n3.say.6",
+     "gn": "Chavurro hasẽramo, okýta!",
+     "es": "¡Si rebuzna el burro, va a llover!"
+    },
+    {
+     "id": "u3.n3.spare.1",
+     "gn": "Jajotopáta lata'ípe, he'íje kavaju chavurrópe.",
+     "es": "Nos vemos en la latita, le dijo el caballo al burro."
+    },
+    {
+     "id": "u3.game.fireflies.title",
+     "gn": "Embyaty muã",
+     "es": "Juntá luciérnagas"
+    },
+    {
+     "id": "u3.game.fireflies.open",
+     "gn": "Ehendu ha eraha muã ikambuchípe.",
+     "es": "Escuchá y llevá la luciérnaga a su cántaro."
+    },
+    {
+     "id": "u3.game.fireflies.done",
+     "gn": "Opaite muã omimbi yvágape!",
+     "es": "¡Todas las luciérnagas brillan en el cielo!"
+    },
+    {
+     "id": "u3.game.fireflies.spare",
+     "gn": "Ñati'ũ jepe ñande reka lintérna reheve!",
+     "es": "¡Hasta los mosquitos nos buscan con linterna!"
+    },
+    {
+     "id": "u3.game.missing.title",
+     "gn": "Emoĩmba ñe'ẽ",
+     "es": "Completá la palabra"
+    },
+    {
+     "id": "u3.game.missing.open",
+     "gn": "Ehendu ha emoĩmba ñe'ẽ.",
+     "es": "Escuchá y completá la palabra."
+    },
+    {
+     "id": "u3.game.missing.done",
+     "gn": "Oĩmbáma!",
+     "es": "¡Ya está todo!"
+    },
+    {
+     "id": "u3.game.right.title",
+     "gn": "Mba'éichapa ojehai?",
+     "es": "¿Cómo se escribe?"
+    },
+    {
+     "id": "u3.game.right.open",
+     "gn": "Eiporavo ñe'ẽ ojehai porãva.",
+     "es": "Elegí la palabra bien escrita."
+    }
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "id": "u3.title",
+   "gn": "Pundiekõi",
+   "es": "Las letras dobles mb, nd, ng, nt y rr, y la g̃"
+  },
+  {
+   "id": "u3.n1.title",
+   "gn": "Mb ha nd",
+   "es": "Las letras mb y nd"
+  },
+  {
+   "id": "u3.n1.w.1",
+   "gn": "kumanda",
+   "es": "poroto"
+  },
+  {
+   "id": "u3.n1.w.2",
+   "gn": "andai",
+   "es": "andaí (calabaza)"
+  },
+  {
+   "id": "u3.n1.w.3",
+   "gn": "manduvi",
+   "es": "maní"
+  },
+  {
+   "id": "u3.n1.w.4",
+   "gn": "mbokaja",
+   "es": "cocotero"
+  },
+  {
+   "id": "u3.n1.w.5",
+   "gn": "mbói",
+   "es": "víbora"
+  },
+  {
+   "id": "u3.n1.say.1",
+   "gn": "Mba'épa oĩ kokuépe?",
+   "es": "¿Qué hay en la chacra?"
+  },
+  {
+   "id": "u3.n1.say.2",
+   "gn": "Oĩ kumanda, andai ha mandi'o.",
+   "es": "Hay poroto, andaí y mandioca."
+  },
+  {
+   "id": "u3.n1.say.3",
+   "gn": "Ha mbokaja guýpe?",
+   "es": "¿Y debajo del cocotero?"
+  },
+  {
+   "id": "u3.n1.say.4",
+   "gn": "Cháke mbói! Ani repoko hese!",
+   "es": "¡Cuidado, una víbora! ¡No la toques!"
+  },
+  {
+   "id": "u3.n1.say.5",
+   "gn": "Jaha mombyry!",
+   "es": "¡Vámonos lejos!"
+  },
+  {
+   "id": "u3.n2.title",
+   "gn": "Ng ha nt",
+   "es": "Las letras ng y nt"
+  },
+  {
+   "id": "u3.n2.w.1",
+   "gn": "anguja",
+   "es": "ratón"
+  },
+  {
+   "id": "u3.n2.w.2",
+   "gn": "angu'a",
+   "es": "mortero"
+  },
+  {
+   "id": "u3.n2.w.3",
+   "gn": "kangue",
+   "es": "hueso"
+  },
+  {
+   "id": "u3.n2.w.4",
+   "gn": "pehẽngue",
+   "es": "pedazo"
+  },
+  {
+   "id": "u3.n2.w.5",
+   "gn": "peteĩnte",
+   "es": "uno nomás"
+  },
+  {
+   "id": "u3.n2.w.6",
+   "gn": "iporãnte",
+   "es": "bien nomás"
+  },
+  {
+   "id": "u3.n2.rule",
+   "gn": "mokõinte",
+   "es": "La ng y la nt son una sola letra cada una: sus dos partes no se separan. Y -nte quiere decir «nomás»: mokõinte, «dos nomás»."
+  },
+  {
+   "id": "u3.n2.say.1",
+   "gn": "Anguja ojupi angu'a ári.",
+   "es": "El ratón se sube al mortero."
+  },
+  {
+   "id": "u3.n2.say.2",
+   "gn": "Ñu hovy mbytépe, kesu pehẽngue!",
+   "es": "¡En medio de un campo azul, un pedazo de queso!"
+  },
+  {
+   "id": "u3.n2.say.3",
+   "gn": "Nahániri, anguja! Amóva jasy!",
+   "es": "¡No, ratón! ¡Aquella es la luna!"
+  },
+  {
+   "id": "u3.n2.say.4",
+   "gn": "Eme'ẽmína chéve peteĩnte!",
+   "es": "¡Dame uno nomás, por favor!"
+  },
+  {
+   "id": "u3.n2.say.5",
+   "gn": "Néi, ejapyhy ko kesu pehẽngue.",
+   "es": "Bueno, tomá este pedazo de queso."
+  },
+  {
+   "id": "u3.n2.say.6",
+   "gn": "Aguyjevete!",
+   "es": "¡Muchas gracias!"
+  },
+  {
+   "id": "u3.n3.title",
+   "gn": "Rr ha g̃",
+   "es": "Las letras rr y g̃"
+  },
+  {
+   "id": "u3.n3.w.1",
+   "gn": "karréta",
+   "es": "carreta"
+  },
+  {
+   "id": "u3.n3.w.2",
+   "gn": "arro",
+   "es": "arroz"
+  },
+  {
+   "id": "u3.n3.w.3",
+   "gn": "karréra vosa",
+   "es": "carrera de bolsas"
+  },
+  {
+   "id": "u3.n3.w.4",
+   "gn": "karameg̃ua",
+   "es": "baúl"
+  },
+  {
+   "id": "u3.n3.w.5",
+   "gn": "ko'ág̃a",
+   "es": "ahora"
+  },
+  {
+   "id": "u3.n3.say.1",
+   "gn": "Ag̃uahẽma! Aju karrétape.",
+   "es": "¡Ya llegué! Vine en carreta."
+  },
+  {
+   "id": "u3.n3.say.2",
+   "gn": "Tereg̃uahẽ porãite, Mborevi'i!",
+   "es": "¡Bienvenido, Mborevi'i!"
+  },
+  {
+   "id": "u3.n3.say.3",
+   "gn": "Aru ndéve arro ha peteĩ karameg̃ua.",
+   "es": "Te traigo arroz y un baúl."
+  },
+  {
+   "id": "u3.n3.say.4",
+   "gn": "Chéve g̃uarã? Mba'épa oĩ ipype?",
+   "es": "¿Para mí? ¿Qué hay adentro?"
+  },
+  {
+   "id": "u3.n3.say.5",
+   "gn": "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!",
+   "es": "¡Está lleno de estrellas! ¡Abrilo ahora!"
+  },
+  {
+   "id": "u3.n3.say.6",
+   "gn": "Aguyjevete, Mborevi'i!",
+   "es": "¡Muchas gracias, Mborevi'i!"
+  },
+  {
+   "id": "u3.jars.title",
+   "gn": "Embyaty muã",
+   "es": "Juntá luciérnagas"
+  },
+  {
+   "id": "u3.jars.done",
+   "gn": "Yvága henyhẽ muãgui!",
+   "es": "¡El cielo se llenó de luciérnagas!"
+  },
+  {
+   "id": "u3.es.care",
+   "gn": "",
+   "es": "En casa: busquen palabras con mb, nd, ng, nt, rr y g̃ en diarios, revistas y carteles."
+  },
+  {
+   "id": "u3.es.jars.1",
+   "gn": "",
+   "es": "Escuchá: ¿en qué frasco va?"
+  },
+  {
+   "id": "u3.es.jars.2",
+   "gn": "",
+   "es": "¿Qué letras faltan? Tocá su frasco."
+  },
+  {
+   "id": "u3.es.jars.3",
+   "gn": "",
+   "es": "Ese frasco es de «nd». Probá otra vez."
+  },
+  {
+   "id": "u3.es.jars.4",
+   "gn": "",
+   "es": "6 de 8 a la primera. ¡Mirá cómo suben!"
+  },
+  {
+   "id": "u3.es.letters",
+   "gn": "",
+   "es": "¿Qué letra falta?"
+  }
+ ],
+ "readers": {
+  "form": "form: spelling, joining, endings, syllables",
+  "blind": "blind: read back with no Spanish beside it",
+  "use": "use: is it said so, and does it hold together"
+ },
+ "verdicts": [
+  {
+   "id": "u3.title",
+   "by": "form",
+   "gn": "Pundiekõi",
+   "verdict": "doubt",
+   "back": "Los dígrafos (las consonantes de dos signos)",
+   "why": "The word is right and is the school's own: dictionaries, the Ateneo's lessons and school books give pundiekõi for «dígrafo, digrama», and Pu·ndie·kõi keeps nd whole. In doubt is what the name leaves out. The same sources count six pundiekõi (ch, mb, nd, ng, nt, rr) and class the g̃ apart, with the plain nasals. The Spanish says so («…y rr, y la g̃»); the Guarani alone, over a unit whose third night is «Rr ha g̃», files the g̃ among the double letters, the one thing the unit must not teach. «Pundiekõi ha g̃» says what the Spanish says, on the pattern of the nights' own names.",
+   "better": "Pundiekõi ha g̃",
+   "evidence": [
+    "madlad (l. 561793): digrama. m. Pundiekõi.",
+    "wiki (l. 35005): Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año.",
+    "madlad (l. 528070): cuatro (4) son consonantes nasales plenas (pundie tîguaite): ĝ - m - n - ñ"
+   ]
+  },
+  {
+   "id": "u3.n1.title",
+   "by": "form",
+   "gn": "Mb ha nd",
+   "verdict": "ok",
+   "back": "Mb y nd",
+   "why": "Two letters joined with ha, like the names of the nights of 2.º grado; only the first sign takes the capital, as in Mborevi. Read aloud, the letters are said with an e: mbe ha nde.",
+   "evidence": [
+    "wiki (l. 34938): Guarani pundiekuéra réra ja'e hagua tekotevẽ ñambojoa-ju hesekuéra pu'ae “e” (che, ge, he, je, ke, le, me, mbe, ne, nde, nge, nte, ñe, pe, re, se, te, ve)."
+   ]
+  },
+  {
+   "id": "u3.n1.w.1",
+   "by": "form",
+   "gn": "kumanda",
+   "verdict": "ok",
+   "back": "poroto",
+   "why": "The usual spelling (370 times); stress on the last vowel, so no accent; ku·ma·nda keeps nd whole.",
+   "evidence": [
+    "web (l. 310726): (mandyju), mani (manduvi), arroz (arro), porotos (kumanda), batata (jety),"
+   ]
+  },
+  {
+   "id": "u3.n1.w.2",
+   "by": "form",
+   "gn": "andai",
+   "verdict": "ok",
+   "back": "andaí, calabaza",
+   "why": "Spelling right: the stress is on the last vowel, so Guarani writes no accent where Paraguayan Spanish writes andaí. The cut keeps nd whole and follows the app's own way (Mai·tei, pe·teĩ). A note, not a change for this card alone: the Ateneo's rule gives a stressed i after another vowel a syllable of its own (a·nda·i, three beats, as in Spanish andaí), while the same author's pages break their lines ka-rai and pe-teĩ. I could not settle it; it goes with pe·teĩ, Mai·tei and peteĩnte in one question to a teacher.",
+   "evidence": [
+    "web (l. 249529): ANDAI o CALABAZA. Cucurbita moschata.",
+    "wiki (l. 34176, on two vowels that do not sound in one syllable): Péicha jave pe muanduhe (hai térã pureko) ojehekuavo pu'ae kangy ári.",
+    "wiki (l. 34182, its example): uay (Pa / ra / gua / y)"
+   ]
+  },
+  {
+   "id": "u3.n1.w.3",
+   "by": "form",
+   "gn": "manduvi",
+   "verdict": "ok",
+   "back": "maní",
+   "why": "The usual spelling (340 times), no accent because the stress is last; ma·ndu·vi is cut only after vowels.",
+   "evidence": [
+    "cv (l. 411057): Chipa manduvi ha chipa mbokaja"
+   ]
+  },
+  {
+   "id": "u3.n1.w.4",
+   "by": "form",
+   "gn": "mbokaja",
+   "verdict": "ok",
+   "back": "cocotero (la palmera), y su coco",
+   "why": "Right and common (518 times); mbo·ka·ja keeps mb whole. The same word is the palm and its fruit, so the picture has to show the palm.",
+   "evidence": [
+    "cv (l. 411057): Chipa manduvi ha chipa mbokaja"
+   ]
+  },
+  {
+   "id": "u3.n1.w.5",
+   "by": "form",
+   "gn": "mbói",
+   "verdict": "ok",
+   "back": "víbora",
+   "why": "The accent is needed: the stress is on the o and not on the last vowel (mbói 1135 times; mboi 310, mostly other languages). For the same reason the i stays with the o: one syllable.",
+   "evidence": [
+    "cv (l. 411070): Cháke mbói"
+   ]
+  },
+  {
+   "id": "u3.n1.say.1",
+   "by": "form",
+   "gn": "Mba'épa oĩ kokuépe?",
+   "verdict": "ok",
+   "back": "¿Qué hay en la chacra?",
+   "why": "Mba'épa with its -pa, kokue + -pe with the accent on the é: right. A plain everyday question."
+  },
+  {
+   "id": "u3.n1.say.2",
+   "by": "form",
+   "gn": "Oĩ kumanda, andai ha mandi'o.",
+   "verdict": "ok",
+   "back": "Hay porotos, andaí y mandioca.",
+   "why": "A list of bare nouns after Oĩ, with a comma and ha before the last: right and natural."
+  },
+  {
+   "id": "u3.n1.say.3",
+   "by": "form",
+   "gn": "Ha mbokaja guýpe?",
+   "verdict": "ok",
+   "back": "¿Y debajo del cocotero?",
+   "why": "guýpe has two syllables and stands apart; the accent is on the y. A question that only carries on the one before with Ha does without -pa, like the taught «ha nde?».",
+   "evidence": [
+    "pdf (l. 999548): Paz: Ha ro'y tiémpope?"
+   ]
+  },
+  {
+   "id": "u3.n1.say.4",
+   "by": "form",
+   "gn": "Cháke mbói! Ani repoko hese!",
+   "verdict": "ok",
+   "back": "¡Ojo, una víbora! ¡No la toques!",
+   "why": "Cháke with its accent, then the bare noun: just what one shouts. Ani takes the verb with re-, and poko asks for hese: right.",
+   "evidence": [
+    "cv (l. 411070): Cháke mbói",
+    "gscr (l. 440061): Ani repoko hese",
+    "bible (l. 449024): Ani repoko upévare."
+   ]
+  },
+  {
+   "id": "u3.n1.say.5",
+   "by": "form",
+   "gn": "Jaha mombyry!",
+   "verdict": "ok",
+   "back": "¡Vámonos lejos!",
+   "why": "Jaha takes mombyry with nothing between them. The bare pair has no hit of its own, but «jaha mombyryve» (vamos más lejos) is found several times.",
+   "evidence": [
+    "wiki (l. 51352): Jaha mombyryve va'erã jajo'o haguã"
+   ]
+  },
+  {
+   "id": "u3.n2.title",
+   "by": "form",
+   "gn": "Ng ha nt",
+   "verdict": "ok",
+   "back": "Ng y nt",
+   "why": "As night 1. Read aloud: nge ha nte."
+  },
+  {
+   "id": "u3.n2.w.1",
+   "by": "form",
+   "gn": "anguja",
+   "verdict": "ok",
+   "back": "ratón",
+   "why": "a·ngu·ja is the Ateneo's own example of how to divide a word with ng.",
+   "evidence": [
+    "wiki (l. 35085): Anguja - a / ngu / ja",
+    "tato (l. 590454): Mbarakaja omuña ko anguja."
+   ]
+  },
+  {
+   "id": "u3.n2.w.2",
+   "by": "form",
+   "gn": "angu'a",
+   "verdict": "ok",
+   "back": "mortero",
+   "why": "Right, with the puso opening the last syllable: a·ngu·'a. The note that keeps the key mb away from it (ambu'a) is right too.",
+   "evidence": [
+    "web (l. 124247): el mortero (angu'a)"
+   ]
+  },
+  {
+   "id": "u3.n2.w.3",
+   "by": "form",
+   "gn": "kangue",
+   "verdict": "ok",
+   "back": "hueso",
+   "why": "Right and common (552 times); ng and the vowels ue make one syllable: ka·ngue.",
+   "evidence": [
+    "cv (l. 410454): Ahunga che jyva kangue."
+   ]
+  },
+  {
+   "id": "u3.n2.w.4",
+   "by": "form",
+   "gn": "pehẽngue",
+   "verdict": "ok",
+   "back": "pedazo, trozo",
+   "why": "The h does not carry the nasal sound, so the ẽ must keep its mark (pehẽngue 2227 times, pehengue 294). pe·hẽ·ngue is right.",
+   "evidence": [
+    "opus (l. 837059): Maravichu, maravichu, mba'émotepa: ñu hovy mbytépe kesu pehẽngue."
+   ]
+  },
+  {
+   "id": "u3.n2.w.5",
+   "by": "form",
+   "gn": "peteĩnte",
+   "verdict": "ok",
+   "back": "uno nomás, uno solo",
+   "why": "-nte is joined, and the mark of the ĩ does the work of the accent. A fair card: the word is in constant use (914 times), also by itself. Its cut follows the app's pe·teĩ; the open question is the one told at andai.",
+   "evidence": [
+    "joj:abc (l. 1875): Ikyvy peteînte ||| ÚNICO HERMANO",
+    "web (l. 128892): karai Loréto ombohasa peteïnte"
+   ]
+  },
+  {
+   "id": "u3.n2.w.6",
+   "by": "form",
+   "gn": "iporãnte",
+   "verdict": "ok",
+   "back": "bien nomás",
+   "why": "A real answer to «Mba'éichapa?», said by itself; -nte joined, no accent beside the nasal mark, i·po·rã·nte rightly cut. A good card, because the child can use it the same day.",
+   "evidence": [
+    "cv (l. 412104): Iporãnte.",
+    "cc100 (l. 668116): Iporãnte ha nde."
+   ]
+  },
+  {
+   "id": "u3.n2.rule",
+   "by": "form",
+   "gn": "mokõinte",
+   "verdict": "ok",
+   "back": "dos nomás, solo dos",
+   "why": "Every word of it is true. One letter each, whose parts do not come apart: so say an announcement of the official alphabet, the Ateneo and, in other words, the Academia's rules of 2016. And -nte is «nomás»: an article on what Guarani does to Paraguay's Spanish pairs the two by name, and Guasch gives mokõinte and peteĩnte as his examples of «solo, solos». mokõinte needs no accent.",
+   "evidence": [
+    "glot (l. 624538): Umi pundiekôi ndojeíri ojuehegui ha ojerereko peteî tai año ramo.",
+    "hplt (ll. 1124294-1124295): El caso del “nomás (nte)” / -Ajúnte ne rendápe -Vengo nomás junto a vos",
+    "bible (l. 447534): ha mokõinte che memby kuimba'e"
+   ]
+  },
+  {
+   "id": "u3.n2.say.1",
+   "by": "form",
+   "gn": "Anguja ojupi angu'a ári.",
+   "verdict": "ok",
+   "back": "El ratón se sube al mortero.",
+   "why": "ojupi with ári is how one climbs on a thing; ári stands apart with its accent. The two ng words side by side do their work.",
+   "evidence": [
+    "gscr (l. 426792): Peteĩ jey, Chavurro ojupi óga ári",
+    "wiki (l. 46054): ojupi kavaju ári"
+   ]
+  },
+  {
+   "id": "u3.n2.say.2",
+   "by": "form",
+   "gn": "Ñu hovy mbytépe, kesu pehẽngue!",
+   "verdict": "ok",
+   "back": "¡En medio de un campo azul, un pedazo de queso!",
+   "why": "Word for word the old riddle whose answer is jasy, with a comma where the verse breaks. In the mouse's mouth it works: he says in earnest what the riddle says in play. A child who does not know the riddle is told by the next line.",
+   "evidence": [
+    "web (ll. 110770-110771): ñu hovy mbytépe / kesu pehẽngue. (Jasy)",
+    "opus (l. 837059): Maravichu, maravichu, mba'émotepa: ñu hovy mbytépe kesu pehẽngue."
+   ]
+  },
+  {
+   "id": "u3.n2.say.3",
+   "by": "form",
+   "gn": "Nahániri, anguja! Amóva jasy!",
+   "verdict": "ok",
+   "back": "¡No, ratón! ¡Aquella es la luna!",
+   "why": "No verb is missing: Guarani says «that one, moon» with nothing between, and this very pair is in a folk joke that many pages copy. amóva is right for a thing far off and in sight; comma before the name, as it should be.",
+   "evidence": [
+    "cv (l. 414125): Peteĩ he'íhina “Amóva Jasy”.",
+    "wiki (l. 32293): “Amóva Jasy”. Ambue katu he'i: “Nahániri. Péva kuarahy”.",
+    "tato (l. 591082): Amóva che róga."
+   ]
+  },
+  {
+   "id": "u3.n2.say.4",
+   "by": "form",
+   "gn": "Eme'ẽmína chéve peteĩnte!",
+   "verdict": "ok",
+   "back": "¡Dame uno nomás, por favor!",
+   "why": "Eme'ẽmína is the taught polite «dame», with its accent on the stressed í, and a bare peteĩnte does stand for the thing handed over. On the scene: right after «Amóva jasy!» the only thing named is the moon, so for a moment the mouse seems to ask for one moon; his «kesu pehẽngue» before and the answer after clear it up. The words can stay if the cheese is in sight at this line.",
+   "evidence": [
+    "web (l. 257059): Eme'ẽmína chéve michĩmi nde y ne kambuchígui hay'u hag̃ua",
+    "web (l. 128892): karai Loréto ombohasa peteïnte"
+   ]
+  },
+  {
+   "id": "u3.n2.say.5",
+   "by": "form",
+   "gn": "Néi, ejapyhy ko kesu pehẽngue.",
+   "verdict": "ok",
+   "back": "Bueno, tomá este pedazo de queso.",
+   "why": "ejapyhy is the taught «tomá»; ko goes before the noun; the comma after Néi is right. It names the cheese again, which closes the scene."
+  },
+  {
+   "id": "u3.n2.say.6",
+   "by": "form",
+   "gn": "Aguyjevete!",
+   "verdict": "ok",
+   "back": "¡Muchas gracias!",
+   "why": "Taught since 1.º grado. Without a name it is right here, because the child is the mouse."
+  },
+  {
+   "id": "u3.n3.title",
+   "by": "form",
+   "gn": "Rr ha g̃",
+   "verdict": "ok",
+   "back": "Rr y g̃",
+   "why": "As the other nights. That rr begins no word of its own in Guarani does no harm in a name of letters."
+  },
+  {
+   "id": "u3.n3.w.1",
+   "by": "form",
+   "gn": "karréta",
+   "verdict": "ok",
+   "back": "carreta",
+   "why": "The very word the Ateneo's grammar picks to show how a Spanish loan is written in Guarani: k, rr, and an accent because the stress is not last (karréta 183 times, karreta 33, kareta 5). ka·rré·ta keeps rr whole.",
+   "evidence": [
+    "wiki (l. 34082): Péicha “carreta” castellano-pe ojehai upépe “c” reheve ha oikévo Avañe'ẽme ojehaíma Guaraníme ojehaiháicha “karréta”."
+   ]
+  },
+  {
+   "id": "u3.n3.w.2",
+   "by": "form",
+   "gn": "arro",
+   "verdict": "ok",
+   "back": "arroz",
+   "why": "The usual spelling of today (218 times); the stress is last, so no accent; a·rro. Guasch writes aro and allows the soft r in loans, so it is right that aro is never shown as a mistake.",
+   "evidence": [
+    "web (l. 310726): arroz (arro)",
+    "tato (l. 593059): Ha'e ho'u akue arro",
+    "hplt (l. 1063275, Guasch, against): y aun entonces se puede pronunciar suave (arroz, aro)"
+   ]
+  },
+  {
+   "id": "u3.n3.w.3",
+   "by": "form",
+   "gn": "karréra vosa",
+   "verdict": "ok",
+   "back": "carrera de bolsas",
+   "why": "karréra takes its accent for the same reason as karréta. The other spellings are more frequent (carrera vosa 28, karrera vosa 11, karréra vosa 3), but the first is Spanish and the second lacks the accent the rule asks for. vosa is «bolsa», and the game is known by this name.",
+   "evidence": [
+    "cv (l. 412372): Karréra vosa",
+    "web (l. 284606): oha'ã pelóta tata, karréra vosa, yvyra sỹi, páila jeheréi",
+    "web (l. 238689): Karrera Vosa (carrera en bolsa)"
+   ]
+  },
+  {
+   "id": "u3.n3.w.4",
+   "by": "form",
+   "gn": "karameg̃ua",
+   "verdict": "ok",
+   "back": "baúl",
+   "why": "The older karameguã (so still in the Bible) in today's spelling, as haguã became hag̃ua: the mark goes on the g̃ and the vowel takes none; ka·ra·me·g̃ua is right. An eight-year-old meets it in tales of buried treasure more than at home, so the picture has to teach it; but it is alive: country people and teachers use it even for the computer.",
+   "evidence": [
+    "joj:libro_gn (l. 13688): karameg̃ua (baúl), ogueromandu'a hag̃ua computadora ha karameg̃ua'i (pequeño baúl)",
+    "cv (l. 414251): Pya'evoi ndaje ojuhu peteĩ karameg̃ua'i."
+   ]
+  },
+  {
+   "id": "u3.n3.w.5",
+   "by": "form",
+   "gn": "ko'ág̃a",
+   "verdict": "ok",
+   "back": "ahora",
+   "why": "The Academia's spelling: puso, accent on the á, mark on the g̃ and none on the last a (ko'ág̃a 5143 times, ko'ag̃a 112). ko·'á·g̃a is right."
+  },
+  {
+   "id": "u3.n3.say.1",
+   "by": "form",
+   "gn": "Ag̃uahẽma! Aju karrétape.",
+   "verdict": "ok",
+   "back": "¡Ya llegué! Vengo en carreta.",
+   "why": "-ma joined; aju is «vengo» and «vine» alike. One goes karrétape, with -pe and the accent kept on the é.",
+   "evidence": [
+    "tato (l. 593300): Aguahẽma javete.",
+    "web (l. 338629): roviaha karrétape térã kavaju ári"
+   ]
+  },
+  {
+   "id": "u3.n3.say.2",
+   "by": "form",
+   "gn": "Tereg̃uahẽ porãite, Mborevi'i!",
+   "verdict": "ok",
+   "back": "¡Bienvenido, Mborevi'i!",
+   "why": "The taught welcome, with the comma before the name."
+  },
+  {
+   "id": "u3.n3.say.3",
+   "by": "form",
+   "gn": "Aru ndéve arro ha peteĩ karameg̃ua.",
+   "verdict": "ok",
+   "back": "Te traigo arroz y un baúl.",
+   "why": "aru ndéve is how one hands something over; ha joins the two things. Right and natural.",
+   "evidence": [
+    "web (l. 269090): -Na'ápe aru ndéve la nde rajy- He'i chupe."
+   ]
+  },
+  {
+   "id": "u3.n3.say.4",
+   "by": "form",
+   "gn": "Chéve g̃uarã? Mba'épa oĩ ipype?",
+   "verdict": "doubt",
+   "back": "¿Para mí? ¿Qué hay adentro?",
+   "why": "The second question is right. In the first only the Spanish tune asks: a yes/no question in Guarani carries -pa (Guasch and the Ateneo give it as the rule), and so does every one the children have been taught (Ikatúpa aike?, Ikatúpa hay'u?). Of the short yes/no questions in the Tatoeba sentences and the Bible, by my count, 175 carry pa or piko and 21 do not. The bare form exists (a newspaper has «¿Ombyaty corona-pe guarã?») and is no blunder, but «Chéve g̃uarã?» itself is not found, while the hare of a children's tale, just as surprised, asks «Chévepiko?». -pa is joined: g̃uarãpa. («Chéve g̃uarã piko?» would add the surprise, but piko is new to the children.)",
+   "better": "Chéve g̃uarãpa? Mba'épa oĩ ipype?",
+   "evidence": [
+    "web (l. 179484): —Chévepiko—oporandu, oimo'ã'ỹhágui Tapiti.",
+    "bible (l. 455958): Ndéve guarãpa che pohýi mba'e?",
+    "madlad (l. 528108): FORMA INTERROGATIVA (YSAJA PORANDÚVA) Esta forma utiliza para su conjugación la particula sufija átona “ pa”."
+   ]
+  },
+  {
+   "id": "u3.n3.say.5",
+   "by": "form",
+   "gn": "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!",
+   "verdict": "ok",
+   "back": "¡Está lleno de estrellas! ¡Abrilo ahora!",
+   "why": "henyhẽ asks for -gui, joined, with the accent on mbyjágui. eipe'a is «abrí» for a chest too: in the treasure tale the little trunk is opened with this verb.",
+   "evidence": [
+    "joj:blogs (l. 12726): Yvága henyhê mbyjágui ||| El cielo se llenó de estrellas.",
+    "wiki (l. 37200): ha oipe'ávo ojuhu hyepypegua omimbipáva"
+   ]
+  },
+  {
+   "id": "u3.n3.say.6",
+   "by": "form",
+   "gn": "Aguyjevete, Mborevi'i!",
+   "verdict": "ok",
+   "back": "¡Muchas gracias, Mborevi'i!",
+   "why": "Taught words; comma before the name."
+  },
+  {
+   "id": "u3.jars.title",
+   "by": "form",
+   "gn": "Embyaty muã",
+   "verdict": "ok",
+   "back": "Juntá luciérnagas",
+   "why": "ombyaty with a bare noun is the normal way to gather things, and embyaty is its command. muã is in the dictionary for luciérnaga and is said today; its ã needs the mark, being a syllable of its own.",
+   "evidence": [
+    "madlad (l. 567132): luciérnaga. f. Ysoindy, muã.",
+    "cv (l. 413004): Muã oiko ka'aguýpe.",
+    "web (l. 314584): Ombyaty yva aju ka'aguygui"
+   ]
+  },
+  {
+   "id": "u3.jars.done",
+   "by": "form",
+   "gn": "Yvága henyhẽ muãgui!",
+   "verdict": "ok",
+   "back": "¡El cielo está lleno de luciérnagas!",
+   "why": "The same build as a sentence a person wrote and put into Spanish with «se llenó». muãgui: -gui joined, and no accent beside the nasal mark.",
+   "evidence": [
+    "joj:blogs (l. 12726): Yvága henyhê mbyjágui ||| El cielo se llenó de estrellas.",
+    "joj:anlp (l. 23026): Snake River henyhê mbóigui. ||| Snake River está lleno de serpientes."
+   ]
+  },
+  {
+   "id": "u3.es.care",
+   "by": "form",
+   "gn": "En casa: busquen palabras con mb, nd, ng, nt, rr y g̃ en diarios, revistas y carteles.",
+   "verdict": "fix",
+   "why": "It does not say in which language. Most of what a family finds printed is in Spanish, and there mb, nd, ng and nt turn up in también, cuando, domingo, gente: two letters that do part (tam-bién, cuan-do, do-min-go, gen-te), against the rule of night 2. The ministry's line stands in the pages of its guide for Guarani, where the language goes without saying; at home it does not. Two words mend it, and there is no clip to make again.",
+   "better": "En casa: busquen palabras en guaraní con mb, nd, ng, nt, rr y g̃ en diarios, revistas y carteles.",
+   "evidence": [
+    "wiki (l. 35005): Nañamboja'óiva'erã pundieköi araka'eve.",
+    "ministry's guide, week 12 (mec.json): Búsqueda de palabras que contengan digramas en periódicos o revistas."
+   ]
+  },
+  {
+   "id": "u3.es.jars.1",
+   "by": "form",
+   "gn": "Escuchá: ¿en qué frasco va?",
+   "verdict": "ok",
+   "why": "True, clear, natural voseo."
+  },
+  {
+   "id": "u3.es.jars.2",
+   "by": "form",
+   "gn": "¿Qué letras faltan? Tocá su frasco.",
+   "verdict": "fix",
+   "why": "It contradicts the unit. The rule says that each is «una sola letra», the sister game asks «¿Qué letra falta?», and in the jar of the g̃ one letter is missing by any count: with the plural the app calls the g̃ double. The singular also makes «su frasco» plain: the jar of that letter.",
+   "better": "¿Qué letra falta? Tocá su frasco.",
+   "evidence": [
+    "madlad (l. 546608): inseparables porque constituyen una sola letra con un solo sonido (CH - MB - ND - NG - NT - RR)",
+    "joj:spl (l. 19296): Pundie itaipukõiva ojerereko peteĩ taipu añóramo. ||| Los dígrafos o letras bilíteras representan un solo fonema."
+   ]
+  },
+  {
+   "id": "u3.es.jars.3",
+   "by": "form",
+   "gn": "Ese frasco es de «nd». Probá otra vez.",
+   "verdict": "ok",
+   "why": "Kind and clear: it says whose jar it is and asks again. Checked in code: each of the eight words of night 1 and of night 3 has exactly one of its night's letters, so no jar called wrong could be right."
+  },
+  {
+   "id": "u3.es.jars.4",
+   "by": "form",
+   "gn": "6 de 8 a la primera. ¡Mirá cómo suben!",
+   "verdict": "ok",
+   "why": "Clear and natural; «suben» needs the lights rising on the same screen, as planned."
+  },
+  {
+   "id": "u3.es.letters",
+   "by": "form",
+   "gn": "¿Qué letra falta?",
+   "verdict": "doubt",
+   "why": "The question is right, and I put every key in every gap and looked the result up: in Guarani only the right key makes a word, all eight times. But the key g makes a__uja into aguja, a Spanish word every child here knows (Guarani says ju), and a wrong mark on a real word confuses: the same care as mb beside a__u'a. The others give nothing (one slip each of pehẽgue and jangua).",
+   "better": "¿Qué letra falta? (the same text; never the key g beside a__uja)",
+   "evidence": [
+    "web (l. 252134): Ju – aguja"
+   ]
+  },
+  {
+   "id": "u3.title",
+   "by": "blind",
+   "gn": "Pundiekõi",
+   "verdict": "doubt",
+   "back": "Las consonantes dobles (las letras mellizas) [otra lectura: para quien no conoce la palabra, nada; «kõi» solo es «mellizo, doble»]",
+   "why": "For mb, nd, ng, nt and rr the name is right: it is the grammar's own word, and the school's. But the g̃ is not a pundiekõi, it is one of the nasal consonants, and the unit teaches it. The Spanish sets it apart («…y la g̃»); the Guarani puts it under the name of the double ones, which is what must never happen. «Pundiekõi ha g̃» says what the Spanish says, on the pattern of night 3 («Rr ha g̃»). It is a doubt and not a fix because the short name is true for five letters of six and no line calls the g̃ double. Few families know the word: the Spanish must stay beside it.",
+   "better": "Pundiekõi ha g̃",
+   "evidence": [
+    "wiki: Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año.",
+    "wiki: Pundie tĩgua: g̃ - m - mb - n - nd - ng - nt - ñ.",
+    "madlad: digrama. m. Pundiekõi."
+   ]
+  },
+  {
+   "id": "u3.n1.title",
+   "by": "blind",
+   "gn": "Mb ha nd",
+   "verdict": "ok",
+   "back": "Mb y nd",
+   "why": "Reads like the earlier nights' names."
+  },
+  {
+   "id": "u3.n1.w.1",
+   "by": "blind",
+   "gn": "kumanda",
+   "verdict": "ok",
+   "back": "el poroto",
+   "why": "The plain word; the split is right.",
+   "evidence": [
+    "madlad: poroto. m. Kumanda."
+   ]
+  },
+  {
+   "id": "u3.n1.w.2",
+   "by": "blind",
+   "gn": "andai",
+   "verdict": "fix",
+   "back": "el andaí [otra lectura: la calabaza, el zapallo]",
+   "why": "The word and its Spanish are right and no clip changes: only the split a·ndai is wrong. Written without an accent, andai is stressed on its last vowel, andaí, as Paraguay's Spanish says it and as the forms with an ending show (andaígui, andaícha; andái- never). The grammar's rule: when the stress falls on the weak vowel (i, u, y) the two vowels are two syllables. So a·nda·i, against mbói, whose accent on the ó makes it one. The app's Mai·tei and pe·teĩ have the same short split, kept on purpose; this word is new and can be right from the start. Not found: a text that writes andai itself out in syllables.",
+   "better": "andai, with the syllables a·nda·i",
+   "evidence": [
+    "smol: …rome'ẽvo chupe galleta andaígui guare.",
+    "hplt: Mba'e hu'ũ ojejapóva andaígui.",
+    "wiki: Péicha jave pe muanduhe (hai térã pureko) ojehekuavo pu'ae kangy ári."
+   ]
+  },
+  {
+   "id": "u3.n1.w.3",
+   "by": "blind",
+   "gn": "manduvi",
+   "verdict": "ok",
+   "back": "el maní",
+   "why": "The plain word; the split is right.",
+   "evidence": [
+    "madlad: maní. m. Manduvi."
+   ]
+  },
+  {
+   "id": "u3.n1.w.4",
+   "by": "blind",
+   "gn": "mbokaja",
+   "verdict": "ok",
+   "back": "el coco [otra lectura: el cocotero, la planta]",
+   "why": "The app's «cocotero» is better than my «coco»: the word names the palm, and the fruit is mbokaja'a.",
+   "evidence": [
+    "madlad: cocotero. m. Mbokaja, mbokaja máta.",
+    "madlad: mbokaja'a es el fruto (coco), no la palmera (mbokaja)"
+   ]
+  },
+  {
+   "id": "u3.n1.w.5",
+   "by": "blind",
+   "gn": "mbói",
+   "verdict": "ok",
+   "back": "la víbora",
+   "why": "One syllable is right here: the accent is on the ó, the strong vowel."
+  },
+  {
+   "id": "u3.n1.say.1",
+   "by": "blind",
+   "gn": "Mba'épa oĩ kokuépe?",
+   "verdict": "ok",
+   "back": "¿Qué hay en la chacra?",
+   "why": "Plain and natural; I read exactly what the app says."
+  },
+  {
+   "id": "u3.n1.say.2",
+   "by": "blind",
+   "gn": "Oĩ kumanda, andai ha mandi'o.",
+   "verdict": "ok",
+   "back": "Hay poroto, andaí y mandioca.",
+   "why": "A list with no articles, as Guarani does it; I read exactly what the app says."
+  },
+  {
+   "id": "u3.n1.say.3",
+   "by": "blind",
+   "gn": "Ha mbokaja guýpe?",
+   "verdict": "ok",
+   "back": "¿Y debajo del cocotero?",
+   "why": "guýpe is taught («apyka guýpe»). «mbokaja guýpe» itself: not found; the pattern is the everyday one."
+  },
+  {
+   "id": "u3.n1.say.4",
+   "by": "blind",
+   "gn": "Cháke mbói! Ani repoko hese!",
+   "verdict": "ok",
+   "back": "¡Cuidado, una víbora! ¡No la toques!",
+   "why": "Both halves are what people say; hese is the right form after repoko.",
+   "evidence": [
+    "cv: Cháke mbói",
+    "gscr: Ani repoko hese",
+    "cv: Ani repoko che pizza rehe."
+   ]
+  },
+  {
+   "id": "u3.n1.say.5",
+   "by": "blind",
+   "gn": "Jaha mombyry!",
+   "verdict": "ok",
+   "back": "¡Vamos lejos! [otra lectura: ¡Vámonos lejos de acá!]",
+   "why": "Blind I wrote «¡Vamos lejos!»; said on seeing a snake it is the app's «¡Vámonos lejos!». People say it with these words.",
+   "evidence": [
+    "web: jaha mombyry, mombyry umi ka'aguy mbytére",
+    "cv: Asẽta aha mombyry ko'águi."
+   ]
+  },
+  {
+   "id": "u3.n2.title",
+   "by": "blind",
+   "gn": "Ng ha nt",
+   "verdict": "ok",
+   "back": "Ng y nt",
+   "why": "Reads like the other nights' names."
+  },
+  {
+   "id": "u3.n2.w.1",
+   "by": "blind",
+   "gn": "anguja",
+   "verdict": "ok",
+   "back": "el ratón [otra lectura: la rata]",
+   "why": "The word, its Spanish and the split are right.",
+   "evidence": [
+    "joj:libro_gn: Anguja ||| Ratón",
+    "wiki: Anguja - a / ngu / ja"
+   ]
+  },
+  {
+   "id": "u3.n2.w.2",
+   "by": "blind",
+   "gn": "angu'a",
+   "verdict": "ok",
+   "back": "el mortero",
+   "why": "Right, and right to keep the key mb away from it: ambu'a is a word (43 in the corpus).",
+   "evidence": [
+    "madlad: mortero. m. Angu'a."
+   ]
+  },
+  {
+   "id": "u3.n2.w.3",
+   "by": "blind",
+   "gn": "kangue",
+   "verdict": "ok",
+   "back": "el hueso",
+   "why": "The plain word; the split is right.",
+   "evidence": [
+    "madlad: Kangue = Hueso"
+   ]
+  },
+  {
+   "id": "u3.n2.w.4",
+   "by": "blind",
+   "gn": "pehẽngue",
+   "verdict": "ok",
+   "back": "el pedazo",
+   "why": "Right: a piece taken from a whole is what the word means, and the picture described (a piece cut out of a whole cheese) says so. I have not seen the picture.",
+   "evidence": [
+    "madlad: pedazo. m. Vo, vore, pehẽ, akytã, pehẽngue, pesẽngue."
+   ]
+  },
+  {
+   "id": "u3.n2.w.5",
+   "by": "blind",
+   "gn": "peteĩnte",
+   "verdict": "doubt",
+   "back": "uno nomás [otra lectura: uno solo]",
+   "why": "The word and «uno nomás» are right; the split is what I doubt. The tilde puts the stress on the ĩ, a weak vowel, so by the grammar's rule it is a syllable of its own (in mokõinte the mark is on the õ, so kõi is one). The project's own records quote the grammar's table with this very word, «eĩ (pe / te / ĩ)»; the copy of that page in the corpus here has lost the table, so I could not see it myself. The app has taught pe·teĩ since 1.º grado and chose to keep it: settle it for the whole app at once (peteĩ, poteĩ, Maitei), not on this card alone. No clip changes either way.",
+   "better": "peteĩnte, with the syllables pe·te·ĩ·nte",
+   "evidence": [
+    "docs/g2-unit6-check.json, quoting the page «Pu'ae aty guaraníme» of Guarani Wikipedia: eĩ (pe / te / ĩ)",
+    "wiki: Péicha jave pe muanduhe (hai térã pureko) ojehekuavo pu'ae kangy ári.",
+    "wiki: Muanduhe tĩgua ( ~ ) omyengovia muanduhe haípe ( ' ), umi pu'ae atã tĩguávape."
+   ]
+  },
+  {
+   "id": "u3.n2.w.6",
+   "by": "blind",
+   "gn": "iporãnte",
+   "verdict": "ok",
+   "back": "está bien nomás [otra lectura: es lindo nomás]",
+   "why": "The everyday answer to «¿cómo estás?». Alone it could also be «es lindo nomás»; the app's Spanish picks the common one.",
+   "evidence": [
+    "tw: Iporãnte, ha nde Madi?",
+    "cv: Iporãnte."
+   ]
+  },
+  {
+   "id": "u3.n2.rule",
+   "by": "blind",
+   "gn": "mokõinte",
+   "verdict": "ok",
+   "back": "dos nomás [otra lectura: solamente dos]",
+   "why": "Every word of the rule is true: ng and nt are each one letter and are never divided, -nte is «nomás» (also «solamente»), and mokõinte is «dos nomás».",
+   "evidence": [
+    "wiki: Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año.",
+    "wiki: Nañamboja'óiva'erã pundieköi araka'eve.",
+    "bible: ha mokõinte che memby kuimba'e"
+   ]
+  },
+  {
+   "id": "u3.n2.say.1",
+   "by": "blind",
+   "gn": "Anguja ojupi angu'a ári.",
+   "verdict": "ok",
+   "back": "El ratón se sube al mortero.",
+   "why": "ojupi … ári is the right pattern for climbing onto something.",
+   "evidence": [
+    "bible: ojupi hikuái pe óga ári"
+   ]
+  },
+  {
+   "id": "u3.n2.say.2",
+   "by": "blind",
+   "gn": "Ñu hovy mbytépe, kesu pehẽngue!",
+   "verdict": "ok",
+   "back": "¡En medio del campo azul, un pedazo de queso! [otra lectura: en medio del campo verde]",
+   "why": "It is the traditional riddle of the moon, word for word. In plain prose ñu hovy is a green field; the riddle plays on that, and for the night sky «azul» is right.",
+   "evidence": [
+    "opus: Maravichu, maravichu, mba'émotepa: ñu hovy mbytépe kesu pehẽngue."
+   ]
+  },
+  {
+   "id": "u3.n2.say.3",
+   "by": "blind",
+   "gn": "Nahániri, anguja! Amóva jasy!",
+   "verdict": "ok",
+   "back": "¡No, ratón! ¡Aquella es la luna!",
+   "why": "Plain and right; no verb is needed. It is also the first line of a joke that goes round (two drunks look up at the sky): nothing in the scene recalls it.",
+   "evidence": [
+    "wiki: “Amóva Jasy”. Ambue katu he'i: “Nahániri. Péva kuarahy”.",
+    "cv: Amóva Jasy",
+    "tato: Amóva che róga."
+   ]
+  },
+  {
+   "id": "u3.n2.say.4",
+   "by": "blind",
+   "gn": "Eme'ẽmína chéve peteĩnte!",
+   "verdict": "doubt",
+   "back": "¡Dame uno nomás, por favor! [otra lectura: no queda claro uno de qué: un pedazo, o una luna]",
+   "why": "The grammar is good, but blind I could not tell one of what: the last thing named is the moon, and the piece is two lines back. The app's Spanish has the same gap. With the noun the line says itself, and it uses two of the night's words: «¡Dame un pedazo nomás, por favor!». The pattern peteĩnte + noun is attested, this exact sentence is not; «peteĩ pehẽnguénte» is the other order and as good. It can stay as it is if the picture shows the cheese by then.",
+   "better": "Eme'ẽmína chéve peteĩnte pehẽngue!",
+   "evidence": [
+    "web: mokõivévape Ijapohare ome'ẽ peteĩnte hembiaporã",
+    "bible: name'ẽmo'ãi peẽme peteĩ pehẽnguénte jepe pe yvy",
+    "web: che rembireko Raquel ome'ẽ hague chéve mokõinte."
+   ]
+  },
+  {
+   "id": "u3.n2.say.5",
+   "by": "blind",
+   "gn": "Néi, ejapyhy ko kesu pehẽngue.",
+   "verdict": "ok",
+   "back": "Bueno, agarrá este pedazo de queso.",
+   "why": "The frame is taught («Ejapyhy ko mbujape») and a piece of food is said this way. It is a kind end to the joke: the mouse gets real cheese.",
+   "evidence": [
+    "tato: Che ha'únte peteĩ mbujape pehẽngue."
+   ]
+  },
+  {
+   "id": "u3.n2.say.6",
+   "by": "blind",
+   "gn": "Aguyjevete!",
+   "verdict": "ok",
+   "back": "¡Muchas gracias!",
+   "why": "The bare word is enough: here the child is the mouse."
+  },
+  {
+   "id": "u3.n3.title",
+   "by": "blind",
+   "gn": "Rr ha g̃",
+   "verdict": "ok",
+   "back": "Rr y g̃",
+   "why": "Reads like the other nights' names, and it sets the g̃ beside the rr without calling it double."
+  },
+  {
+   "id": "u3.n3.w.1",
+   "by": "blind",
+   "gn": "karréta",
+   "verdict": "ok",
+   "back": "la carreta",
+   "why": "The loan with rr and its accent is the usual form (in the corpus karréta 197, karreta 33, and carreta, as in Spanish, 123).",
+   "evidence": [
+    "madlad: RR = karréta"
+   ]
+  },
+  {
+   "id": "u3.n3.w.2",
+   "by": "blind",
+   "gn": "arro",
+   "verdict": "ok",
+   "back": "el arroz",
+   "why": "arro is the usual form (254; aro 34, few of them rice). Guasch's old word list has aro, and León Cadogan's letter of 1959 corrects it to arró, with rr and the stress at the end, which is today's arro. A few still write aro, so it is right never to show that as a mistake.",
+   "evidence": [
+    "web: p. 38 aro, arroz, debe ser arró.",
+    "web: arroz (arro), porotos (kumanda)"
+   ]
+  },
+  {
+   "id": "u3.n3.w.3",
+   "by": "blind",
+   "gn": "karréra vosa",
+   "verdict": "ok",
+   "back": "la carrera de bolsas (carrera vosa)",
+   "why": "The race of San Juan, by the name people give it. Written karréra vosa, karrera vosa and carrera vosa; alone, karréra is far ahead of karrera, and the accent follows the rule, as in karréta. Paraguay's Spanish also says «carrera vosa».",
+   "evidence": [
+    "cv: Karréra vosa",
+    "opus: pelóta tata, karréra vosa, yvyra sỹi"
+   ]
+  },
+  {
+   "id": "u3.n3.w.4",
+   "by": "blind",
+   "gn": "karameg̃ua",
+   "verdict": "ok",
+   "back": "el baúl",
+   "why": "Right by the app's rule for the g̃. Most texts write karameguã, the older way (457 against 59), mostly for the ark of the Bible; it is the same word. It belongs to tales more than to every day, so the picture must carry it.",
+   "evidence": [
+    "wiki: ojuhu peteĩ karameg̃ua'i",
+    "glot: Karameguã (karaiñe'ẽ: baúl) mba'yru ao ha tembiporu takate'ỹha renda"
+   ]
+  },
+  {
+   "id": "u3.n3.w.5",
+   "by": "blind",
+   "gn": "ko'ág̃a",
+   "verdict": "ok",
+   "back": "ahora",
+   "why": "One of the commonest words there are, in the right spelling (more than 5000 in the corpus)."
+  },
+  {
+   "id": "u3.n3.say.1",
+   "by": "blind",
+   "gn": "Ag̃uahẽma! Aju karrétape.",
+   "verdict": "ok",
+   "back": "¡Ya llegué! Vengo en carreta.",
+   "why": "Going or coming in a cart takes -pe, and karrétape is what people write. aju is «vengo» and «vine»: I wrote the first, and after «¡Ya llegué!» the app's «Vine» is right.",
+   "evidence": [
+    "web: Roke písope ha roviaha karrétape térã kavaju ári",
+    "web: ha aĝuahẽma nde jaho'ívo"
+   ]
+  },
+  {
+   "id": "u3.n3.say.2",
+   "by": "blind",
+   "gn": "Tereg̃uahẽ porãite, Mborevi'i!",
+   "verdict": "ok",
+   "back": "¡Bienvenido, Mborevi'i!",
+   "why": "Taught already, and the set welcome.",
+   "evidence": [
+    "joj:libro_gn: Tereg̃uahẽ porãite ||| Benvenido/a"
+   ]
+  },
+  {
+   "id": "u3.n3.say.3",
+   "by": "blind",
+   "gn": "Aru ndéve arro ha peteĩ karameg̃ua.",
+   "verdict": "ok",
+   "back": "Te traigo arroz y un baúl.",
+   "why": "«Aru ndéve» + what is brought is attested as it stands. aru and agueru are both alive (491 and 176); 2.º grado taught egueru, so a child may not see that aru is the same verb: the Spanish helps.",
+   "evidence": [
+    "bible: Ápe aru ndéve che ra'y",
+    "bible: aru peẽme marandu iporãva"
+   ]
+  },
+  {
+   "id": "u3.n3.say.4",
+   "by": "blind",
+   "gn": "Chéve g̃uarã? Mba'épa oĩ ipype?",
+   "verdict": "ok",
+   "back": "¿Para mí? ¿Qué hay adentro?",
+   "why": "«Chéve g̃uarã?» has no question word: the voice asks, and the grammar keeps the question marks for just that case. The clip must rise. The second question is what tales say of a closed box.",
+   "evidence": [
+    "wiki: jaipurukuaa ñe'ẽjoajúpe ndaipóriramo ñe'ẽpehẽtai ysaja porandúvaguigua",
+    "web: Kóva ohecha aja mba'épa oĩ ipype"
+   ]
+  },
+  {
+   "id": "u3.n3.say.5",
+   "by": "blind",
+   "gn": "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!",
+   "verdict": "ok",
+   "back": "¡Está lleno de estrellas! ¡Abrilo ahora! [otra lectura de «eipe'a»: sacalo]",
+   "why": "Being full of something takes -gui, and opening a chest takes ipe'a. Alone «eipe'a» could also be «sacalo»; before a closed chest it cannot.",
+   "evidence": [
+    "joj:blogs: Yvága henyhê mbyjágui ||| El cielo se llenó de estrellas.",
+    "bible: oipe'ava'ekue karameguã, ohechaségui mba'épa oĩ hyepýpe",
+    "web: hetaiterei karamegua henyhëva jeguakágui"
+   ]
+  },
+  {
+   "id": "u3.n3.say.6",
+   "by": "blind",
+   "gn": "Aguyjevete, Mborevi'i!",
+   "verdict": "ok",
+   "back": "¡Muchas gracias, Mborevi'i!",
+   "why": "Taught words; nothing to object to."
+  },
+  {
+   "id": "u3.jars.title",
+   "by": "blind",
+   "gn": "Embyaty muã",
+   "verdict": "ok",
+   "back": "Juntá luciérnagas",
+   "why": "embyaty is right for gathering things, and muã is the name people know; one needs no plural mark.",
+   "evidence": [
+    "web: Embyaty raẽ nde pláta",
+    "cv: Muã oiko ka'aguýpe.",
+    "madlad: luciérnaga. f. Ysoindy, muã."
+   ]
+  },
+  {
+   "id": "u3.jars.done",
+   "by": "blind",
+   "gn": "Yvága henyhẽ muãgui!",
+   "verdict": "ok",
+   "back": "¡El cielo está lleno de luciérnagas!",
+   "why": "The same sentence as an attested one, with fireflies for stars. I wrote «está lleno»; the app's «se llenó» is as true, and it is how a translator put it.",
+   "evidence": [
+    "joj:blogs: Yvága henyhê mbyjágui ||| El cielo se llenó de estrellas."
+   ]
+  },
+  {
+   "id": "u3.es.care",
+   "by": "blind",
+   "gn": "En casa: busquen palabras con mb, nd, ng, nt, rr y g̃ en diarios, revistas y carteles.",
+   "verdict": "fix",
+   "why": "Papers, magazines and posters in Paraguay are mostly in Spanish, and there también, cuando, tengo, gente and perro have the same pairs without being one letter: a family would do as told and collect the wrong words. In the ministry's guide the activity stands under Comunicación Guaraní (3.er grado, weeks 12 and 19), so the language is understood there and not here. «en guaraní» settles it, and there is no clip to change.",
+   "better": "En casa: busquen palabras en guaraní con mb, nd, ng, nt, rr y g̃ en diarios, revistas y carteles.",
+   "evidence": [
+    "guia.txt: Búsqueda de palabras que contengan digramas"
+   ]
+  },
+  {
+   "id": "u3.es.jars.1",
+   "by": "blind",
+   "gn": "Escuchá: ¿en qué frasco va?",
+   "verdict": "ok",
+   "why": "Clear, short, natural voseo."
+  },
+  {
+   "id": "u3.es.jars.2",
+   "by": "blind",
+   "gn": "¿Qué letras faltan? Tocá su frasco.",
+   "verdict": "fix",
+   "why": "The plural says that the pair is two letters, against the unit's own rule («una sola letra cada una») and the other game's «¿Qué letra falta?»; on night 3 the one missing can be the g̃, which is never two. The rest of the line is right, and there is no clip to change.",
+   "better": "¿Qué letra falta? Tocá su frasco."
+  },
+  {
+   "id": "u3.es.jars.3",
+   "by": "blind",
+   "gn": "Ese frasco es de «nd». Probá otra vez.",
+   "verdict": "ok",
+   "why": "Clear and kind: it says what the jar holds and asks for another try."
+  },
+  {
+   "id": "u3.es.jars.4",
+   "by": "blind",
+   "gn": "6 de 8 a la primera. ¡Mirá cómo suben!",
+   "verdict": "ok",
+   "why": "«a la primera» is natural, and «suben» is the fireflies on the screen."
+  },
+  {
+   "id": "u3.es.letters",
+   "by": "blind",
+   "gn": "¿Qué letra falta?",
+   "verdict": "fix",
+   "why": "The question is right and stays; the keys are not. In a__uja the key g makes aguja, a real word (Spanish, and used inside Guarani texts): the same reason the app gives for keeping mb away from angu'a. In ka__ue the g makes something that sounds like «cague», and a class will laugh at that. Every other key in every other gap makes no word.",
+   "better": "¿Qué letra falta? (the same question; no key g for a__uja, and better none for ka__ue)",
+   "evidence": [
+    "gscr: Ambue hakã ojejapo minimalistave haĝua, aguja ha hakã simple reheve."
+   ]
+  },
+  {
+   "id": "u3.title",
+   "by": "use",
+   "gn": "Pundiekõi",
+   "verdict": "doubt",
+   "back": "Dígrafos (letras de dos signos)",
+   "why": "The word is right: it is the one the Ateneo's spelling lesson and the Ko'ẽmbota school books use (the Academia's own rule says «pundie itaipukõiva», the ministry's guide «digramas»; all three are correct, and «letras dobles» is a fair gloss for a child). What is in doubt is that the Guarani title says less than its Spanish: alone, «Pundiekõi» files the g̃ of night 3 under the letters of two signs, which is just what a Guarani teacher will object to, while the Spanish adds «y la g̃». «Pundiekõi ha g̃» says what the Spanish says and follows the pattern of the night's own title «Rr ha g̃». The exact title «Pundiekõi ha g̃» was not found anywhere; it is plain grammar.",
+   "better": "Pundiekõi ha g̃",
+   "evidence": [
+    "madlad: Los digramas (pundiekôi) son seis (6) consonantes dobles o compuestas, inseparables porque constituyen una sola letra con un solo sonido (CH - MB - ND - NG - NT - RR). Forman sílaba con la vocal que les sigue.",
+    "madlad: digrama. m. Pundiekõi.",
+    "wiki: 5.4) Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año."
+   ]
+  },
+  {
+   "id": "u3.n1.title",
+   "by": "use",
+   "gn": "Mb ha nd",
+   "verdict": "ok",
+   "back": "Mb y nd",
+   "why": "Names two letters, in the pattern the children know from 2.º grado («J ha h»).",
+   "evidence": [
+    "wiki: 5.4) Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año."
+   ]
+  },
+  {
+   "id": "u3.n1.w.1",
+   "by": "use",
+   "gn": "kumanda",
+   "verdict": "ok",
+   "back": "poroto",
+   "why": "The everyday word at home and in the chacra; «poroto» is the Spanish of Paraguay.",
+   "evidence": [
+    "joj:abc: Rogueru mandi'o, kumanda, avati, opáicha ore roñemitÿva. ||| “Trajimos mandioca, poroto, maíz"
+   ]
+  },
+  {
+   "id": "u3.n1.w.2",
+   "by": "use",
+   "gn": "andai",
+   "verdict": "ok",
+   "back": "andaí (la calabaza del kivevé)",
+   "why": "Every house says it, in both languages; the Spanish with its accent, «andaí», is how it is written here. Draw the orange squash of the kiveve.",
+   "evidence": [
+    "madlad: calabaza. f. Andai.",
+    "gscr: mandi'o, kumanda, manduvi, avati, avati chipa, kurapepë, andaí (calabaza)"
+   ]
+  },
+  {
+   "id": "u3.n1.w.3",
+   "by": "use",
+   "gn": "manduvi",
+   "verdict": "ok",
+   "back": "maní",
+   "why": "The Paraguayan form, with v (339 lines of the collection; «mandubi» none).",
+   "evidence": [
+    "wiki: Oĩ manduvi guasu, manduvi pytã, manduvi hũ'ĩ."
+   ]
+  },
+  {
+   "id": "u3.n1.w.4",
+   "by": "use",
+   "gn": "mbokaja",
+   "verdict": "ok",
+   "back": "cocotero, coco paraguayo",
+   "why": "Right, and known by every child. It is OUR coco, the thorny palm with small round fruit: the picture must not be the palm of a beach, or a grandmother will laugh.",
+   "evidence": [
+    "madlad: cocotero. m. Mbokaja, mbokaja máta."
+   ]
+  },
+  {
+   "id": "u3.n1.w.5",
+   "by": "use",
+   "gn": "mbói",
+   "verdict": "ok",
+   "back": "víbora",
+   "why": "The everyday word; in Paraguay any snake is «víbora».",
+   "evidence": [
+    "madlad: víbora. f. Mbói."
+   ]
+  },
+  {
+   "id": "u3.n1.say.1",
+   "by": "use",
+   "gn": "Mba'épa oĩ kokuépe?",
+   "verdict": "ok",
+   "back": "¿Qué hay en la chacra?",
+   "why": "How one asks it: «Mba'épa oĩ» with a place is found as a question, and «kokuépe oĩ» as its answer.",
+   "evidence": [
+    "web: ¿Mba'épa oĩ hardín de Edén entrádape",
+    "opus: Kokuépe oî heta ñana vai.",
+    "pdf: Ore kokuépe oĩ avati, mandi'o, jety, kumanda, hm, sólo kumanda."
+   ]
+  },
+  {
+   "id": "u3.n1.say.2",
+   "by": "use",
+   "gn": "Oĩ kumanda, andai ha mandi'o.",
+   "verdict": "ok",
+   "back": "Hay poroto, andaí y mandioca.",
+   "why": "Exactly what a farmer's family answers; three things that really grow together.",
+   "evidence": [
+    "pdf: Ore kokuépe oĩ avati, mandi'o, jety, kumanda, hm, sólo kumanda."
+   ]
+  },
+  {
+   "id": "u3.n1.say.3",
+   "by": "use",
+   "gn": "Ha mbokaja guýpe?",
+   "verdict": "ok",
+   "back": "¿Y debajo del cocotero?",
+   "why": "Natural as a short second question. «Mbokaja guýpe» word for word was not found, but the same with other trees is common. The children know both halves («Ha nde?», «apyka guýpe»).",
+   "evidence": [
+    "cv: peteĩ mangoguýpe oho hikuái oguapy.",
+    "web: Amo yvapovõ guýpe tapeho che ra'ãrõ",
+    "web: Oikéramo pindo guýpe ndaje, ikangypáma"
+   ]
+  },
+  {
+   "id": "u3.n1.say.4",
+   "by": "use",
+   "gn": "Cháke mbói! Ani repoko hese!",
+   "verdict": "ok",
+   "back": "¡Cuidado, víbora! ¡No la toques!",
+   "why": "This is what is shouted in the chacra, and it is what a parent wants a child to learn.",
+   "evidence": [
+    "cv: Cháke mbói",
+    "gscr: Ani repoko hese",
+    "cv: Ani repoko che pizza rehe."
+   ]
+  },
+  {
+   "id": "u3.n1.say.5",
+   "by": "use",
+   "gn": "Jaha mombyry!",
+   "verdict": "doubt",
+   "back": "¡Vamos lejos!",
+   "why": "Not ungrammatical, but it sounds like leaving on a long journey, not like getting away from a snake. Where people say «jaha mombyry» it is going off to a faraway place; when they get away from something they name what they leave: «Jaha ko'águi!» is the shout for leaving at once (11 lines), and «mombyry» takes «ko'águi» with it (17 lines). «Jaha mombyry ko'águi!» keeps the mb of the night and still says «vámonos lejos (de acá)»; the shortest and most usual is «Jaha ko'águi!». Seen only in told stories, a play and the Bible: no real shout about a snake with either form was found.",
+   "better": "Jaha mombyry ko'águi!",
+   "evidence": [
+    "cv: Asẽta aha mombyry ko'águi.",
+    "web: jaguerahánte chugui ilánsa ha pe hi'y ryru ha jaha ko'águi",
+    "web: mba'épa ere che karai ñasêna jaha mombyry, mombyry umi ka'aguy mbytére avave ñanderechave'ŷ haĝuáme"
+   ]
+  },
+  {
+   "id": "u3.n2.title",
+   "by": "use",
+   "gn": "Ng ha nt",
+   "verdict": "ok",
+   "back": "Ng y nt",
+   "why": "As the title of night 1.",
+   "evidence": [
+    "wiki: 5.4) Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año."
+   ]
+  },
+  {
+   "id": "u3.n2.w.1",
+   "by": "use",
+   "gn": "anguja",
+   "verdict": "ok",
+   "back": "ratón",
+   "why": "The common word for rat and mouse; its division a·ngu·ja is the very example of the spelling lesson.",
+   "evidence": [
+    "web: Anguja: Ratón / Nombre genérico para todas las ratas y ratones.",
+    "wiki: Anguja - a / ngu / ja"
+   ]
+  },
+  {
+   "id": "u3.n2.w.2",
+   "by": "use",
+   "gn": "angu'a",
+   "verdict": "ok",
+   "back": "mortero",
+   "why": "Right; grandparents have one or remember it. The same word also names a drum, so the picture has to be the wooden mortar with its pestle. The note on mb is right too: ambu'a (ciempiés) is a real word (36 lines).",
+   "evidence": [
+    "madlad: mortero. m. Angu'a.",
+    "wiki: Angu'a ha'e peteĩ tembiporu ojeporuetereími va'ekue yma ha pea ojejapo yvyra poguasúgui"
+   ]
+  },
+  {
+   "id": "u3.n2.w.3",
+   "by": "use",
+   "gn": "kangue",
+   "verdict": "ok",
+   "back": "hueso",
+   "why": "Everyday word.",
+   "evidence": [
+    "madlad: Kangue = Hueso"
+   ]
+  },
+  {
+   "id": "u3.n2.w.4",
+   "by": "use",
+   "gn": "pehẽngue",
+   "verdict": "ok",
+   "back": "pedazo",
+   "why": "Right, and very common. It also means «pariente», so the picture of the piece cut from the cheese is needed.",
+   "evidence": [
+    "madlad: trozo. m. Pehẽngue, vore, akytã."
+   ]
+  },
+  {
+   "id": "u3.n2.w.5",
+   "by": "use",
+   "gn": "peteĩnte",
+   "verdict": "ok",
+   "back": "uno nomás, uno solo",
+   "why": "Natural, and «uno nomás» is exactly our Spanish.",
+   "evidence": [
+    "madlad: Tenondeguápe oheja 5 vosa pláta, pe ambuépe mokõi vosa, pe tapykueguápe katu peteĩnte."
+   ]
+  },
+  {
+   "id": "u3.n2.w.6",
+   "by": "use",
+   "gn": "iporãnte",
+   "verdict": "ok",
+   "back": "bien nomás",
+   "why": "A usual answer to «Mba'éichapa?»; every grandmother says it.",
+   "evidence": [
+    "web: ¿Bien y tú? Iporânte …ha nde?",
+    "web: Bien también Iporânte avei",
+    "cv: Iporãnte."
+   ]
+  },
+  {
+   "id": "u3.n2.rule",
+   "by": "use",
+   "gn": "mokõinte",
+   "verdict": "ok",
+   "back": "dos nomás",
+   "why": "True in every word and clear for eight years: ng and nt are one letter each and are not divided, and -nte is our «nomás». «Mokõinte» is really said (41 lines).",
+   "evidence": [
+    "wiki: mokõinte oĩmbáva ojeiporavo aja Rrúsia ojapo hag̃ua ko Tembiesarái.",
+    "hplt: -Ajúnte ne rendápe -Vengo nomás junto a vos",
+    "opus: Umi pundiekôi ndojeíri ojuehegui ha ojerereko peteî tai año ramo."
+   ]
+  },
+  {
+   "id": "u3.n2.say.1",
+   "by": "use",
+   "gn": "Anguja ojupi angu'a ári.",
+   "verdict": "ok",
+   "back": "El ratón sube sobre el mortero.",
+   "why": "Natural: «ojupi … ári» is how one says climbing on top of a thing.",
+   "evidence": [
+    "gscr: Peteĩ jey, Chavurro ojupi óga ári",
+    "wiki: Peru ojupi cerro ári ohecha hag̃ua mávapa ou"
+   ]
+  },
+  {
+   "id": "u3.n2.say.2",
+   "by": "use",
+   "gn": "Ñu hovy mbytépe, kesu pehẽngue!",
+   "verdict": "ok",
+   "back": "¡En medio del campo azul, un pedazo de queso!",
+   "why": "It is our old riddle of the moon, word for word, and a grandmother will know it at once. In daily speech «ñu hovy» is a green field; the riddle plays on that, and with the children's «hovy = azul» the Spanish is right.",
+   "evidence": [
+    "opus: Maravichu, maravichu, mba'émotepa: ñu hovy mbytépe kesu pehẽngue.",
+    "gscr: Oguatajoáva ñu hovy mbytére"
+   ]
+  },
+  {
+   "id": "u3.n2.say.3",
+   "by": "use",
+   "gn": "Nahániri, anguja! Amóva jasy!",
+   "verdict": "ok",
+   "back": "¡No, ratón! ¡Aquella es la luna!",
+   "why": "Without a verb, as people say it.",
+   "evidence": [
+    "web: Peteĩ he'íhina: “Amóva Jasy”. Ambue katu he'i: “Nahániri. Péva kuarahy”.",
+    "tato: Amóva che róga."
+   ]
+  },
+  {
+   "id": "u3.n2.say.4",
+   "by": "use",
+   "gn": "Eme'ẽmína chéve peteĩnte!",
+   "verdict": "doubt",
+   "back": "¡Dame uno nomás, por favor!",
+   "why": "Good Guarani and a polite tone. The doubt is the place: it comes right after «Amóva jasy!», and Guarani has no gender, so «peteĩnte» points to the moon just named; in the Spanish the masculine «uno» leads back to «pedazo», in the Guarani nothing does. It is the one jump of this dialogue, and the note «(one piece, just one)» shows it needs explaining. Naming the thing closes it, keeps the card «peteĩnte» and repeats a phrase the child has just said; shorter would be «Eme'ẽmína chéve peteĩ pehẽnguénte!». Neither line was found as such; the first is the taught «Eme'ẽmína chéve mbujape» with the riddle's «kesu pehẽngue». If the clip must stay, the picture has to show the cheese beside Mborevi'i.",
+   "better": "Eme'ẽmína chéve kesu pehẽngue, peteĩnte!",
+   "evidence": [
+    "web: eme'ẽmína chéve mbohapy pan, angete ningo og̃uahẽ peteĩ che amígo",
+    "bible: name'ẽmo'ãi peẽme peteĩ pehẽnguénte jepe pe yvy che ame'ẽva'ekue chupekuéragui"
+   ]
+  },
+  {
+   "id": "u3.n2.say.5",
+   "by": "use",
+   "gn": "Néi, ejapyhy ko kesu pehẽngue.",
+   "verdict": "ok",
+   "back": "Bueno, agarrá este pedazo de queso.",
+   "why": "The taught «Ejapyhy ko mbujape» with the cheese; natural."
+  },
+  {
+   "id": "u3.n2.say.6",
+   "by": "use",
+   "gn": "Aguyjevete!",
+   "verdict": "ok",
+   "back": "¡Muchas gracias!",
+   "why": "Taught since 1.º grado, and natural for one who has just been given what he asked for; the name is not needed."
+  },
+  {
+   "id": "u3.n3.title",
+   "by": "use",
+   "gn": "Rr ha g̃",
+   "verdict": "ok",
+   "back": "Rr y g̃",
+   "why": "Keeps the two letters side by side without calling the g̃ double.",
+   "evidence": [
+    "wiki: 5.4) Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año."
+   ]
+  },
+  {
+   "id": "u3.n3.w.1",
+   "by": "use",
+   "gn": "karréta",
+   "verdict": "ok",
+   "back": "carreta",
+   "why": "The word and the thing are ours. Written with é, as the spelling lesson and a dictionary entry write it (karréta 183 lines, karreta 33).",
+   "evidence": [
+    "wiki: ha oikévo Avañe'ẽme ojehaíma Guaraníme ojehaiháicha “karréta”",
+    "hplt: Jaháta jagueru mandi'o karrétape."
+   ]
+  },
+  {
+   "id": "u3.n3.w.2",
+   "by": "use",
+   "gn": "arro",
+   "verdict": "ok",
+   "back": "arroz",
+   "why": "What is said in the kitchen. The dictionary puts the native «avati'i» first; both are right, and at home it is «arro». «Aro» is heard and written too, though much less: right not to show it as a mistake.",
+   "evidence": [
+    "madlad: arroz. m. Avati'i, arro.",
+    "wiki: Arro (Karaiñe'ẽme arroz,",
+    "web: Kamby arro (arroz con leche)"
+   ]
+  },
+  {
+   "id": "u3.n3.w.3",
+   "by": "use",
+   "gn": "karréra vosa",
+   "verdict": "ok",
+   "back": "carrera de bolsas, embolsados",
+   "why": "The game of San Juan and of every school feast, under its real name. In print one meets «carrera vosa» and «karrera vosa» more often; with é it follows the rule and the word as it is pronounced (karréra 98 lines, karrera 17). The card shows only the game, so no family of any church need object.",
+   "evidence": [
+    "cv: Karréra vosa",
+    "web: oha'ã pelóta tata, karréra vosa, yvyra sỹi, páila jeheréi"
+   ]
+  },
+  {
+   "id": "u3.n3.w.4",
+   "by": "use",
+   "gn": "karameg̃ua",
+   "verdict": "ok",
+   "back": "baúl, cofre",
+   "why": "Right, and it is in Perurima's own stories. It is a word of tales more than of every day (at home many say «baúl» in Guarani too), so eight-year-olds need the picture. Older print writes «karameguã»; the spelling of the unit is the Academia's.",
+   "evidence": [
+    "joj:libro_gn: utilizar, por ejemplo, karameg̃ua (baúl) para referirse a la computadora",
+    "wiki: oporandu chupe mba'epa oĩ karameg̃ua ryepýpe",
+    "web: el baúl (karameĝua)"
+   ]
+  },
+  {
+   "id": "u3.n3.w.5",
+   "by": "use",
+   "gn": "ko'ág̃a",
+   "verdict": "ok",
+   "back": "ahora",
+   "why": "Taught already; one of the commonest words there is."
+  },
+  {
+   "id": "u3.n3.say.1",
+   "by": "use",
+   "gn": "Ag̃uahẽma! Aju karrétape.",
+   "verdict": "ok",
+   "back": "¡Ya llegué! Vengo en carreta.",
+   "why": "Said just so; -pe on what one rides in is usual.",
+   "evidence": [
+    "tato: Aguahẽma javete.",
+    "hplt: Jaháta jagueru mandi'o karrétape.",
+    "cv: Ohupi karrétape ha ogueraha hikuái hógape."
+   ]
+  },
+  {
+   "id": "u3.n3.say.2",
+   "by": "use",
+   "gn": "Tereg̃uahẽ porãite, Mborevi'i!",
+   "verdict": "ok",
+   "back": "¡Bienvenido, Mborevi'i!",
+   "why": "Taught already, and the right welcome for one who arrives."
+  },
+  {
+   "id": "u3.n3.say.3",
+   "by": "use",
+   "gn": "Aru ndéve arro ha peteĩ karameg̃ua.",
+   "verdict": "ok",
+   "back": "Te traigo arroz y un baúl.",
+   "why": "Natural, and a good visitor's line.",
+   "evidence": [
+    "bible: Ápe aru ndéve che ra'y",
+    "pdf: Aru ndéve momarandu iporáva"
+   ]
+  },
+  {
+   "id": "u3.n3.say.4",
+   "by": "use",
+   "gn": "Chéve g̃uarã? Mba'épa oĩ ipype?",
+   "verdict": "ok",
+   "back": "¿Para mí? ¿Qué hay adentro?",
+   "why": "What a child really asks; both questions are found, the second even about a karameg̃ua.",
+   "evidence": [
+    "tato: Rehejáta piko ne ména chéve guarã?",
+    "web: Kóva ohecha aja mba'épa oĩ ipype",
+    "wiki: oporandu chupe mba'epa oĩ karameg̃ua ryepýpe"
+   ]
+  },
+  {
+   "id": "u3.n3.say.5",
+   "by": "use",
+   "gn": "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!",
+   "verdict": "ok",
+   "back": "¡Está lleno de estrellas! ¡Abrilo ahora!",
+   "why": "Right: henyhẽ takes -gui. A pretty line, and it answers the child's question.",
+   "evidence": [
+    "web: Upe pyhare henyhëte mbyjágui.",
+    "web: Oguereko ave hetaiterei karamegua henyhëva jeguakágui."
+   ]
+  },
+  {
+   "id": "u3.n3.say.6",
+   "by": "use",
+   "gn": "Aguyjevete, Mborevi'i!",
+   "verdict": "ok",
+   "back": "¡Muchas gracias, Mborevi'i!",
+   "why": "Taught; closes the visit well."
+  },
+  {
+   "id": "u3.jars.title",
+   "by": "use",
+   "gn": "Embyaty muã",
+   "verdict": "ok",
+   "back": "Juntá luciérnagas",
+   "why": "«Muã» is the word of the dictionary and of our poetry for children (Feliciano Acosta's book «Muã sa vera»); doubled, «muãmuã», it is said too, and «ysoindy» is its other name, in one word list only the glow-worm. All are right. «Mbyaty» is what one does with fruit, stones or animals brought to one place; with fireflies it was not found, but nothing speaks against it.",
+   "evidence": [
+    "madlad: luciérnaga. f. Ysoindy, muã.",
+    "cv: Muã oiko ka'aguýpe.",
+    "web: Ombyaty yva aju ka'aguygui ha ogueroja chupe kuéra."
+   ]
+  },
+  {
+   "id": "u3.jars.done",
+   "by": "use",
+   "gn": "Yvága henyhẽ muãgui!",
+   "verdict": "ok",
+   "back": "¡El cielo está lleno de luciérnagas!",
+   "why": "The same sentence with stars is in print with this very Spanish. It is also the right ending for a family: the lights are let go, nothing dies in a jar.",
+   "evidence": [
+    "joj:blogs: Yvága henyhê mbyjágui ||| El cielo se llenó de estrellas."
+   ]
+  },
+  {
+   "id": "u3.es.care",
+   "by": "use",
+   "gn": "En casa: busquen palabras con mb, nd, ng, nt, rr y g̃ en diarios, revistas y carteles.",
+   "verdict": "fix",
+   "back": "(ya está en español) En casa: busquen palabras con esas letras.",
+   "why": "As it stands it sends the family to the wrong words. Our newspapers and magazines are almost all in Spanish, and a parent will cut out «también», «cuando», «tengo», «antes», «perro»: all have the letters asked for, none is Guarani, and in Spanish tam·bién, cuan·do, ten·go, an·tes DO split the two letters, against the rule the child has just learned. «En guaraní» must be said. And «o» for «y»: with «y» it asks for words that have all of them.",
+   "better": "En casa: busquen palabras en guaraní con mb, nd, ng, nt, rr o g̃ en diarios, revistas y carteles."
+  },
+  {
+   "id": "u3.es.jars.1",
+   "by": "use",
+   "gn": "Escuchá: ¿en qué frasco va?",
+   "verdict": "ok",
+   "back": "(ya está en español) Escuchá: ¿en qué frasco va?",
+   "why": "Clear, short, natural voseo."
+  },
+  {
+   "id": "u3.es.jars.2",
+   "by": "use",
+   "gn": "¿Qué letras faltan? Tocá su frasco.",
+   "verdict": "fix",
+   "back": "(ya está en español) ¿Qué letras faltan? Tocá su frasco.",
+   "why": "The plural contradicts the unit's own rule on night 2 («son una sola letra cada una»), the other game's question («¿Qué letra falta?») and, on night 3, the facts: in ko'á_a one single letter is missing, the g̃, and here it is called several. The gap itself is sound: with every jar of the night tried in every word, no wrong jar makes a Guarani word (kumamba, mambuvi, ndokaja, ndói, kandy, karunde, mambi'o, kambéta, karamembua, ko'ámba, ombuahẽ, panarri, rreju and the rest: none in the collection; «ambai» only in Bolivian Guarani, «ambo» only as Spanish).",
+   "better": "¿Qué letra falta? Tocá su frasco."
+  },
+  {
+   "id": "u3.es.jars.3",
+   "by": "use",
+   "gn": "Ese frasco es de «nd». Probá otra vez.",
+   "verdict": "ok",
+   "back": "(ya está en español) Ese frasco es de «nd». Probá otra vez.",
+   "why": "True, kind, and it teaches what the wrong jar was."
+  },
+  {
+   "id": "u3.es.jars.4",
+   "by": "use",
+   "gn": "6 de 8 a la primera. ¡Mirá cómo suben!",
+   "verdict": "ok",
+   "back": "(ya está en español) 6 de 8 a la primera. ¡Mirá cómo suben!",
+   "why": "Natural here; praises without shaming who missed two."
+  },
+  {
+   "id": "u3.es.letters",
+   "by": "use",
+   "gn": "¿Qué letra falta?",
+   "verdict": "doubt",
+   "back": "(ya está en español) ¿Qué letra falta?",
+   "why": "The question is right. The doubt is the key «g» beside two of its words: a__uja + g is «aguja», a Spanish word every child knows (in Guarani a needle is «ju»), and ka__ue + g is «kague», which an eight-year-old reads aloud as «cague»; the class will laugh and a parent may complain. a__u'a + g also looks like «agua», a smaller matter. The four keys were tried in all eight words: no wrong key gives a Guarani word (anduja, antuja, andu'a, antu'a, agu'a, kandue, kantue, kague, pehẽndue, pehẽntue, peteĩnde, peteĩnge, peteĩge, iporãnde, iporãnge, iporãge, manti'o, mangi'o, magi'o, jandua, jantua: none in the collection; pehẽgue once, a misspelling; jangua once, noise). That «kague» will be heard so is my judgement as a teacher; it was not found written.",
+   "better": "¿Qué letra falta? (la pregunta queda igual; en a__uja y ka__ue, sin la tecla «g»)",
+   "evidence": [
+    "madlad: aguja. f. Ju."
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "id": "u3.title",
+   "from": "Pundiekõi · Las letras dobles mb, nd, ng, nt y rr, y la g̃",
+   "to": "Pundiekõi ha g̃ · Las letras dobles mb, nd, ng, nt y rr, y la g̃",
+   "why": "The g̃ is one letter, not one of the six pundiekõi: the Guarani says so now, as the Spanish does (all three readers)."
+  },
+  {
+   "id": "u3.n1.w.2",
+   "from": "andai · andaí (calabaza), with the syllables a·ndai",
+   "to": "andai · andaí (calabaza), with no syllables under it",
+   "why": "Where the vowels part in it (a·ndai or a·nda·i) is a question kept for a teacher, with Mai·tei and pe·teĩ; a new card need not take a side."
+  },
+  {
+   "id": "u3.n1.say.5",
+   "from": "Jaha mombyry! · ¡Vámonos lejos!",
+   "to": "Jaha mombyry ko'águi! · ¡Vámonos lejos de acá!",
+   "why": "Alone it sounds like setting out on a long journey; who gets away from something names the place."
+  },
+  {
+   "id": "u3.n2.say.4",
+   "from": "Eme'ẽmína chéve peteĩnte! · ¡Dame uno nomás, por favor!",
+   "to": "Eme'ẽmína chéve peteĩnte pehẽngue! · ¡Dame un pedazo nomás, por favor!",
+   "why": "Right after the moon nobody could tell one of what; now it says so, with two of the night's words."
+  },
+  {
+   "id": "u3.n3.say.4",
+   "from": "Chéve g̃uarã? Mba'épa oĩ ipype? · ¿Para mí? ¿Qué hay adentro?",
+   "to": "Chéve g̃uarãpa? Mba'épa oĩ ipype? · ¿Para mí? ¿Qué hay adentro?",
+   "why": "A question of yes or no carries -pa, as every one the children have been taught."
+  },
+  {
+   "id": "u3.es.care",
+   "from": "En casa: busquen palabras con mb, nd, ng, nt, rr y g̃ en diarios, revistas y carteles.",
+   "to": "En casa: busquen palabras en guaraní con mb, nd, ng, nt, rr o g̃ en diarios, revistas y carteles.",
+   "why": "Most of what a family finds printed is in Spanish (también, cuando, gente, perro), where the two letters do part."
+  },
+  {
+   "id": "u3.es.jars.2",
+   "from": "¿Qué letras faltan? Tocá su frasco.",
+   "to": "¿Qué letra falta? Tocá su frasco.",
+   "why": "Each of them is one letter, and the g̃ by any count."
+  },
+  {
+   "id": "u3.es.letters",
+   "from": "¿Qué letra falta?, with the keys ng, nt, nd and g",
+   "to": "¿Qué letra falta?, with the keys ng, nt and nd",
+   "why": "The key g made «aguja» of a__uja and something that sounds like «cague» of ka__ue; jagua, whose letter it was, gives its place to kumanda."
+  }
+ ],
+ "rejected": [
+  "u3.n2.w.5: pe·teĩ·nte stays: the app has cut peteĩ so since 1.º grado, and where the vowels of eĩ part is a question kept for a teacher, for all its cards at once."
+ ],
+ "rechecks": [
+  {
+   "id": "u3.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Pundiekõi ha g̃",
+   "verdict": "ok",
+   "back": "Las consonantes dobles (los dígrafos, letras que se escriben con dos signos) y la g̃",
+   "why": "The school name of the letters of two signs, and «ha g̃» sets the g̃ apart, so it is not called double. The Academia's own term, «pundie itaipukõiva», is another name for the same thing, not a correction. ch is one of the six too; 2.º grado taught it.",
+   "evidence": [
+    "madlad (Ateneo, D. Galeano Olivera): Los digramas (pundiekôi) son seis (6) consonantes dobles o compuestas, inseparables porque constituyen una sola letra con un solo sonido (CH - MB - ND - NG - NT - RR).",
+    "wiki: Guarani pundiekõi (ch, mb, nd, ng, nt, rr) hína peteĩ tai año.",
+    "madlad (dictionary): digrama. m. Pundiekõi."
+   ]
+  },
+  {
+   "id": "u3.n1.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mb ha nd",
+   "verdict": "ok",
+   "back": "Mb y nd",
+   "why": "Same pattern as the taught title «J ha h». Read aloud it has to be the names of the letters: mbe ha nde."
+  },
+  {
+   "id": "u3.n1.w.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "kumanda",
+   "verdict": "ok",
+   "back": "poroto",
+   "why": "Everyday word, right spelling; of the night's letters it has only nd.",
+   "evidence": [
+    "madlad (dictionary): poroto. m. Kumanda."
+   ]
+  },
+  {
+   "id": "u3.n1.w.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "andai",
+   "verdict": "ok",
+   "back": "zapallo (andai)",
+   "why": "Everyday word, stressed at the end, so no accent in Guarani; only nd. The dictionary gives calabaza, and it is what kiveve is made of.",
+   "evidence": [
+    "madlad (dictionary): calabaza. f. Andai.",
+    "wiki: ojejapóva andaigui, Paraguáipe ojehero guaraníme: “andai”"
+   ]
+  },
+  {
+   "id": "u3.n1.w.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "manduvi",
+   "verdict": "ok",
+   "back": "maní",
+   "why": "Everyday word (340 lines in the corpus), right spelling; only nd.",
+   "evidence": [
+    "cv: Chipa manduvi ha chipa mbokaja"
+   ]
+  },
+  {
+   "id": "u3.n1.w.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "mbokaja",
+   "verdict": "ok",
+   "back": "coco, cocotero (la palma y su fruto)",
+   "why": "The palm and its fruit; «cocotero» is what the palm is called in Paraguay. Only mb.",
+   "evidence": [
+    "madlad (dictionary): cocotero. m. Mbokaja, mbokaja máta.",
+    "gscr: Mbokaja ha mboriahúrenteko aratiri ho'áva - Sólo por el cocotero y el pobre caen rayos"
+   ]
+  },
+  {
+   "id": "u3.n1.w.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "mbói",
+   "verdict": "ok",
+   "back": "víbora",
+   "why": "The accent is right: the stress is not on the last vowel. One syllable; only mb.",
+   "evidence": [
+    "joj:blogs: Mbói ndaikatúirõ guare ho'u ju'ípe"
+   ]
+  },
+  {
+   "id": "u3.n1.say.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Mba'épa oĩ kokuépe?",
+   "verdict": "ok",
+   "back": "¿Qué hay en la chacra?",
+   "why": "Natural question; kokuépe with its accent and -pe joined.",
+   "evidence": [
+    "cv: Are omba'apojepékuri itúva ndive kokuépe.",
+    "web: Kóva ohecha aja mba'épa oĩ ipype ndaje he'íkuri"
+   ]
+  },
+  {
+   "id": "u3.n1.say.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Oĩ kumanda, andai ha mandi'o.",
+   "verdict": "ok",
+   "back": "Hay poroto, zapallo y mandioca.",
+   "why": "Words of the night plus the taught mandi'o; oĩ is «hay». It answers the question before it."
+  },
+  {
+   "id": "u3.n1.say.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ha mbokaja guýpe?",
+   "verdict": "ok",
+   "back": "¿Y debajo del cocotero?",
+   "why": "guýpe goes after its noun, as in the taught «Mbarakaja oĩ apyka guýpe». «Ha …?» for «¿Y …?» as in the taught «ha nde?».",
+   "evidence": [
+    "taught (2.º grado, unit 5): Mbarakaja oĩ apyka guýpe = El gato está debajo de la silla"
+   ]
+  },
+  {
+   "id": "u3.n1.say.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Cháke mbói! Ani repoko hese!",
+   "verdict": "ok",
+   "back": "¡Cuidado, una víbora! ¡No la toques!",
+   "why": "Cháke is the warning people shout; «Ani re-» is the right command not to do something, and poko takes hese.",
+   "evidence": [
+    "cv: Cháke mbói",
+    "cv: Ani repoko che pizza rehe.",
+    "gscr: Ani repoko hese"
+   ]
+  },
+  {
+   "id": "u3.n1.say.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Jaha mombyry ko'águi!",
+   "verdict": "ok",
+   "back": "¡Vámonos lejos de acá!",
+   "why": "I did not find the whole string, but each pair of its words is found, in this order: «jaha mombyry» (7), «mombyry ko'águi» (11), «jaha ko'águi» (11). It says what the Spanish says, and it fits right after the snake.",
+   "evidence": [
+    "cv: Asẽta aha mombyry ko'águi.",
+    "web: mba'épa ere che karai ñasêna jaha mombyry, mombyry umi ka'aguy mbytére",
+    "glot: Jaha ko'águi, peẽ mitã."
+   ]
+  },
+  {
+   "id": "u3.n2.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ng ha nt",
+   "verdict": "ok",
+   "back": "Ng y nt",
+   "why": "As night 1. Read aloud: nge ha nte."
+  },
+  {
+   "id": "u3.n2.w.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "anguja",
+   "verdict": "ok",
+   "back": "ratón",
+   "why": "Right word and right division, a·ngu·ja. In the missing letter, antuja and anduja are not words. Keep the key g out for good: «aguja» is Spanish.",
+   "evidence": [
+    "tato: Mbarakaja omuña ko anguja.",
+    "wiki: Anguja - a / ngu / ja"
+   ]
+  },
+  {
+   "id": "u3.n2.w.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "angu'a",
+   "verdict": "ok",
+   "back": "mortero",
+   "why": "Right, with its puso. antu'a and andu'a are not words; the warning about the key mb is right (ambu'a is «ciempiés»).",
+   "evidence": [
+    "madlad (dictionary): mortero. m. Angu'a.",
+    "wiki: Angu'a ha'e peteĩ tembiporu ojeporuetereími va'ekue yma"
+   ]
+  },
+  {
+   "id": "u3.n2.w.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "kangue",
+   "verdict": "ok",
+   "back": "hueso",
+   "why": "The bone as a thing by itself, which is what a card shows. kantue and kandue are not words.",
+   "evidence": [
+    "cv: Ahunga che jyva kangue."
+   ]
+  },
+  {
+   "id": "u3.n2.w.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "pehẽngue",
+   "verdict": "ok",
+   "back": "pedazo (parte sacada de algo)",
+   "why": "A piece taken from something, as the picture shows. pehẽntue and pehẽndue are not words.",
+   "evidence": [
+    "madlad (dictionary): pedazo. m. Vo, vore, pehẽ, akytã, pehẽngue, pesẽngue.",
+    "web: kesu pehẽngue. (Jasy)"
+   ]
+  },
+  {
+   "id": "u3.n2.w.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "peteĩnte",
+   "verdict": "ok",
+   "back": "uno nomás, uno solo",
+   "why": "Right: -nte is joined and the ĩ keeps its tilde. peteĩnge and peteĩnde are not words.",
+   "evidence": [
+    "wiki: Peteĩnte Tupã oĩ."
+   ]
+  },
+  {
+   "id": "u3.n2.w.6",
+   "by": "a fifth reader, after the settling",
+   "gn": "iporãnte",
+   "verdict": "ok",
+   "back": "lindo nomás; está bien nomás",
+   "why": "What people answer to «Mba'éichapa?». iporãnge and iporãnde are not words (one tweet runs «iporã nde» together, nothing more).",
+   "evidence": [
+    "cv: Iporãnte.",
+    "cc100: Iporãnte ha nde."
+   ]
+  },
+  {
+   "id": "u3.n2.rule",
+   "by": "a fifth reader, after the settling",
+   "gn": "mokõinte",
+   "verdict": "ok",
+   "back": "dos nomás, solamente dos",
+   "why": "True on both counts: the Academia and the Ateneo hold each of these as one letter that is not divided, and -nte is «nomás». The example is well formed.",
+   "evidence": [
+    "joj:spl (Academia): Pundie itaipukõiva ojerereko peteĩ taipu añóramo. ||| Los dígrafos o letras bilíteras representan un solo fonema.",
+    "opus: Umi pundiekôi ndojeíri ojuehegui ha ojerereko peteî tai año ramo.",
+    "bible (2 S 14:6): ha mokõinte che memby kuimba'e; umíva oñorãirõ oñondive ñúme"
+   ]
+  },
+  {
+   "id": "u3.n2.say.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Anguja ojupi angu'a ári.",
+   "verdict": "ok",
+   "back": "El ratón se sube encima del mortero.",
+   "why": "«ojupi … ári» is how people say climbing onto something, and «angu'a ári» is found too. Good opening of the scene.",
+   "evidence": [
+    "gscr: Peteĩ jey, Chavurro ojupi óga ári, upépe oñepyrũ opopo ápe ha pépe",
+    "pdf: oñembiso oguapy pe angu'a ári ojoso avati tupi"
+   ]
+  },
+  {
+   "id": "u3.n2.say.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ñu hovy mbytépe, kesu pehẽngue!",
+   "verdict": "ok",
+   "back": "¡En medio del campo azul, un pedazo de queso!",
+   "why": "The traditional riddle word for word; its answer is the moon, so the mouse falls into it. Only the comma is the app's: in one source a line ends there.",
+   "evidence": [
+    "opus: Maravichu, maravichu, mba'émotepa: ñu hovy mbytépe kesu pehẽngue.",
+    "web (four short lines): -Maravichu maravichu, / mba'émotepa: / ñu hovy mbytépe / kesu pehẽngue. (Jasy)"
+   ]
+  },
+  {
+   "id": "u3.n2.say.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Nahániri, anguja! Amóva jasy!",
+   "verdict": "ok",
+   "back": "¡No, ratón! ¡Aquella es la luna!",
+   "why": "«Amóva jasy» is said just so, with «Nahániri» right after it, in a joke about two men looking at the moon that several sites copy. No verb is needed.",
+   "evidence": [
+    "gscr (story told by R. Torga): “Amóva Jasy”. Ambue katu he'i: “Nahániri. Péva kuarahy”.",
+    "tato: Amóva che róga."
+   ]
+  },
+  {
+   "id": "u3.n2.say.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Eme'ẽmína chéve peteĩnte pehẽngue!",
+   "verdict": "ok",
+   "back": "¡Dame un pedacito nomás, por favor! (un solo pedazo)",
+   "why": "It stands. A number with -nte goes before its noun when it means «only one», which is what the line wants, and it repeats the card «peteĩnte, uno nomás». These two words together I did not find. «peteĩ pehẽnguemi(nte)», «un pedacito (nomás)», is the commoner way to ask, but it says «just a bit», not «just one»: a matter of taste, not a mistake. eme'ẽmína chéve is taught.",
+   "evidence": [
+    "web, for: mokõivévape Ijapohare ome'ẽ peteĩnte hembiaporã",
+    "wiki, for: Aravia Mymbakandu (dromedario) oguereko peteĩnte atukupe kandu, ha Asia Mymba'akãndu oguereko mokõi atukupe kandu.",
+    "web, the commoner order: Eme'ëmína chéve peteï vaso y ha peteï pan pehenguemi."
+   ]
+  },
+  {
+   "id": "u3.n2.say.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Néi, ejapyhy ko kesu pehẽngue.",
+   "verdict": "ok",
+   "back": "Bueno, agarrá este pedazo de queso.",
+   "why": "Same frame as the taught «Ejapyhy ko mbujape»; «Néi» is taught; «kesu pehẽngue» comes from the riddle. In the corpus I find «ejapyhy pe …» and «ejapyhy peteĩ …» but not «ejapyhy ko …»; ko in the place of pe is regular.",
+   "evidence": [
+    "taught (2.º grado, unit 2): Ejapyhy ko mbujape.",
+    "smol: ejapyhy peteĩ haiha ha eñepyrũ emoha'ãnga!"
+   ]
+  },
+  {
+   "id": "u3.n2.say.6",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aguyjevete!",
+   "verdict": "ok",
+   "back": "¡Muchas gracias!",
+   "why": "Taught in 1.º grado; it closes the scene well.",
+   "evidence": [
+    "taught (1.º grado, unit 6): Aguyjevete = Muchas gracias"
+   ]
+  },
+  {
+   "id": "u3.n3.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Rr ha g̃",
+   "verdict": "ok",
+   "back": "Rr y g̃",
+   "why": "Neither letter is called double, which is right for the g̃. Read aloud: rre ha g̃e."
+  },
+  {
+   "id": "u3.n3.w.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "karréta",
+   "verdict": "ok",
+   "back": "carreta",
+   "why": "The accent is right (the stress is not on the last vowel). A loan, but the word people use: 284 hits with its endings, written with or without the accent, against 11 of yvyrajere. Only rr.",
+   "evidence": [
+    "madlad (dictionary): carreta. f. Yvyrajere, karréta.",
+    "cv: Hesaho hikuái peteĩ karréta nandíre."
+   ]
+  },
+  {
+   "id": "u3.n3.w.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "arro",
+   "verdict": "ok",
+   "back": "arroz",
+   "why": "Stressed at the end, so no accent. A loan, but the word people use: 218 hits against 7 of avati'i. Only rr.",
+   "evidence": [
+    "madlad (dictionary): arroz. m. Avati'i, arro.",
+    "web: kamby arro ha kandial"
+   ]
+  },
+  {
+   "id": "u3.n3.w.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "karréra vosa",
+   "verdict": "ok",
+   "back": "carrera de embolsados (carrera de bolsas)",
+   "why": "The name of the game in the San Juan lists; only rr (the r of -ra and the v are not letters of the night).",
+   "evidence": [
+    "cv: Karréra vosa",
+    "web: oha'ã pelóta tata, karréra vosa, yvyra sỹi",
+    "web: Karrera Vosa (carrera en bolsa)"
+   ]
+  },
+  {
+   "id": "u3.n3.w.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "karameg̃ua",
+   "verdict": "ok",
+   "back": "baúl, cofre",
+   "why": "By the Academia's rule the g̃ already makes its vowel nasal, so g̃ua without a tilde on the a; «karameguã» in older texts is the same word. Only g̃.",
+   "evidence": [
+    "joj:libro_gn: karameg̃ua (baúl)",
+    "madlad (dictionary): cofre. m. Karameguã.",
+    "glot: Karameguã (karaiñe'ẽ: baúl) mba'yru ao ha tembiporu takate'ỹha renda, ojejapopyre yvyrágui."
+   ]
+  },
+  {
+   "id": "u3.n3.w.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "ko'ág̃a",
+   "verdict": "ok",
+   "back": "ahora",
+   "why": "The Academia's spelling and the most common one (5143 lines against 1462 of ko'ãga). Only g̃.",
+   "evidence": [
+    "cv: Che atererese ko'ág̃a."
+   ]
+  },
+  {
+   "id": "u3.n3.say.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "Ag̃uahẽma! Aju karrétape.",
+   "verdict": "ok",
+   "back": "¡Ya llegué! Vengo en carreta.",
+   "why": "-ma is «ya»; g̃uahẽ is taught («Che raẽ ag̃uahẽ!»); arriving «in» a cart takes -pe. «Aju» covers both «vengo» and «vine».",
+   "evidence": [
+    "bible: Ápe aguahẽma ndéve!",
+    "gscr (pilgrims to Caacupé): opaga promesa ymaite guive oguahëvo karreta-pe guéy omboguatáva",
+    "wiki: Pe naranja ojeguerúmi carrétape ha Maciel estaciónpe oñemoĩ oho trénpe Paraguaýpe."
+   ]
+  },
+  {
+   "id": "u3.n3.say.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "Tereg̃uahẽ porãite, Mborevi'i!",
+   "verdict": "ok",
+   "back": "¡Bienvenido, Mborevi'i!",
+   "why": "The set welcome, taught from pre-school on.",
+   "evidence": [
+    "joj:libro_gn: Tereg̃uahẽ porãite ||| Benvenido/a"
+   ]
+  },
+  {
+   "id": "u3.n3.say.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aru ndéve arro ha peteĩ karameg̃ua.",
+   "verdict": "ok",
+   "back": "Te traigo arroz y un baúl.",
+   "why": "«aru ndéve» and then the things: regular and used.",
+   "evidence": [
+    "bible: Ápe aru ndéve che ra'y"
+   ]
+  },
+  {
+   "id": "u3.n3.say.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "Chéve g̃uarãpa? Mba'épa oĩ ipype?",
+   "verdict": "ok",
+   "back": "¿Es para mí? ¿Qué hay adentro?",
+   "why": "Both questions are as people ask them. g̃uarã has two syllables, so it is written apart, as it is about 600 times in the corpus against 48 joined, mostly in the older spelling with the circumflex; -pa goes at the end of the whole.",
+   "evidence": [
+    "gscr: Ha ñande rúpe g̃uarãpa ndaipóri.",
+    "web: Kóva ohecha aja mba'épa oĩ ipype ndaje he'íkuri",
+    "wiki (Perurima): oporandu chupe mba'epa oĩ karameg̃ua ryepýpe"
+   ]
+  },
+  {
+   "id": "u3.n3.say.5",
+   "by": "a fifth reader, after the settling",
+   "gn": "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!",
+   "verdict": "ok",
+   "back": "¡Está lleno de estrellas! ¡Abrilo ahora!",
+   "why": "henyhẽ takes -gui, and mbyjágui has its accent. It answers the question before it. eipe'a is taught for the door and is said of opening a trunk as well.",
+   "evidence": [
+    "web: Upe pyhare henyhëte mbyjágui.",
+    "bible (1 S 6:19): oipe'ava'ekue karameguã, ohechaségui mba'épa oĩ hyepýpe",
+    "wiki (a small trunk dug up): Onohẽ raka'e hikuái ha oipe'avo ojuhu hyepype gua omimbipáva"
+   ]
+  },
+  {
+   "id": "u3.n3.say.6",
+   "by": "a fifth reader, after the settling",
+   "gn": "Aguyjevete, Mborevi'i!",
+   "verdict": "ok",
+   "back": "¡Muchas gracias, Mborevi'i!",
+   "why": "Taught words; it closes the scene."
+  },
+  {
+   "id": "u3.jars.title",
+   "by": "a fifth reader, after the settling",
+   "gn": "Embyaty muã",
+   "verdict": "ok",
+   "back": "Juntá luciérnagas",
+   "why": "mbyaty is said of small things gathered by hand, and muã is the firefly in the dictionary and in real sentences. The two words together I did not find; the grammar is regular.",
+   "evidence": [
+    "madlad (dictionary): luciérnaga. f. Ysoindy, muã.",
+    "cv: Muã oiko ka'aguýpe.",
+    "web: pukavy isa'y hováre ombyaty mbokaja"
+   ]
+  },
+  {
+   "id": "u3.jars.done",
+   "by": "a fifth reader, after the settling",
+   "gn": "Yvága henyhẽ muãgui!",
+   "verdict": "ok",
+   "back": "¡El cielo está lleno de luciérnagas!",
+   "why": "The same sentence exists about stars, with this very Spanish. «muãgui» itself I did not find, but -gui after a nasal vowel is regular (mitãgui, tetãgui).",
+   "evidence": [
+    "joj:blogs: Yvága henyhê mbyjágui ||| El cielo se llenó de estrellas.",
+    "madlad (dictionary): cocuyo. m. Muã, ysoindy."
+   ]
+  },
+  {
+   "id": "u3.es.care",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Clear, and something a family can really do. It is the ministry's own activity, and it lists the g̃ without calling it double.",
+   "evidence": [
+    "MEC, Guía 2021, 3.er grado, weeks 12 and 19: Búsqueda de palabras que contengan digramas en periódicos o revistas."
+   ]
+  },
+  {
+   "id": "u3.es.jars.1",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Clear and short, natural voseo."
+  },
+  {
+   "id": "u3.es.jars.2",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Clear. «letra» is true for mb and nd (one letter each) and for the g̃. On night 1 the gap na__i fits both nambi and nandi («vacío»); the picture of the ear settles it, but it is safer to leave nambi out there."
+  },
+  {
+   "id": "u3.es.jars.3",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Kind and clear; it says what the jar is and not the answer. The letters have to change with the jar tapped."
+  },
+  {
+   "id": "u3.es.jars.4",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Natural in Paraguay; «a la primera» is clear to a child."
+  },
+  {
+   "id": "u3.es.letters",
+   "by": "a fifth reader, after the settling",
+   "gn": "",
+   "verdict": "ok",
+   "why": "Clear, and true: each pair is one letter. I tried the sixteen wrong fillings (antuja, anduja, antu'a, andu'a, kantue, kandue, pehẽntue, pehẽndue, peteĩnge, peteĩnde, iporãnge, iporãnde, mangi'o, manti'o, kumanga, kumanta): none is a word of Guarani or Spanish, and none is anything to laugh at."
+  }
+ ],
+ "revised": [
+  {
+   "where": "night 3, the fourth line of the talk",
+   "from": [
+    "Chéve g̃uarãpa? Mba'épa oĩ ipype? · ¿Para mí? ¿Qué hay adentro?"
+   ],
+   "to": [
+    "Chéve g̃uarãpa? · ¿Para mí?",
+    "Mba'épa oĩ ipype? · ¿Qué hay adentro?"
+   ],
+   "why": "Its two questions are two lines now, word for word: each is easier to say after the voice; and the voice, which has no g̃, says that of «g̃uarãpa» near enough when the question stands alone (a measure of -5.22, where -6 is asked for), and in no take of 53 of the long line that is right otherwise."
+  }
+ ],
+ "left": [
+  "u3.title: «pundiekõi» is the word of the Ateneo's lessons, of the dictionaries and of the Ko'ẽmbota schoolbooks for the letters of two signs; the Academia's rules say «pundie itaipukõiva» and the ministry's guide «digramas». Which one does a class use today?",
+  "The six pundiekõi are ch, mb, nd, ng, nt and rr. The ch was taught in 2.º grado («Pundie», its night of the j and the ch) and is in no word of this unit: will a teacher miss it here?",
+  "andai: where do its last vowels part, a·ndai or a·nda·i, and so in Maitei and peteĩ, which the app cuts Mai·tei and pe·teĩ? The card shows no syllables until a teacher says (blind, form).",
+  "The rr: is it strong in a child's mouth today, or one soft r (karéta, aro), as an old man in the country says it and the old grammar allows? The app shows arro and never calls aro a mistake. And is the stress of arro on its last syllable, as people write «arrógui»?",
+  "karréta and arro are loans (rr lives almost only in them), and the cards use what people say: would a teacher rather show avati'i and yvyrajere beside them?",
+  "karameg̃ua: do children of eight know the word, or only «baúl»? Is there a better thing with a g̃ to draw?",
+  "angu'a is the mortar and also a drum: the picture is the yard mortar with its pestle. Nobody from Paraguay has looked at it, nor at the ox cart and the sack race.",
+  "u3.n2.say.4: «peteĩnte pehẽngue», only one piece, or, as a grandmother may sooner say, «peteĩ pehẽnguemi»?",
+  "peteĩnte and iporãnte are words with the ending -nte («nomás»): good words to meet the nt with, or would a teacher teach the ending apart?",
+  "The voice is synthetic and has no g̃ (it reads it as g): of its takes, the most nasal is the one in the app. A person's recording of night 3 would teach the letter better.",
+  "The game's name, «Embyaty muã»: is it what one would tell a child who gathers fireflies, and do children say muã, muãmuã or ysoindy?",
+  "Kept for unit 6, which has the riddles: the beetle's (lembu), the cart's («Inambi rehe oguatáva») and the moon's, which the mouse of night 2 already tells."
+ ],
+ "final": {
+  "unit": {
+   "gn": "Pundiekõi ha g̃",
+   "es": "Las letras dobles mb, nd, ng, nt y rr, y la g̃"
+  },
+  "nights": [
+   {
+    "gn": "Mb ha nd",
+    "es": "Las letras mb y nd",
+    "words": [
+     {
+      "gn": "kumanda",
+      "es": "poroto",
+      "syl": [
+       "ku",
+       "ma",
+       "nda"
+      ]
+     },
+     {
+      "gn": "andai",
+      "es": "andaí (calabaza)"
+     },
+     {
+      "gn": "manduvi",
+      "es": "maní",
+      "syl": [
+       "ma",
+       "ndu",
+       "vi"
+      ]
+     },
+     {
+      "gn": "mbokaja",
+      "es": "cocotero",
+      "syl": [
+       "mbo",
+       "ka",
+       "ja"
+      ]
+     },
+     {
+      "gn": "mbói",
+      "es": "víbora"
+     }
+    ],
+    "jars": {
+     "keys": [
+      "mb",
+      "nd"
+     ],
+     "more": [
+      {
+       "gn": "kamby",
+       "es": "leche"
+      },
+      {
+       "gn": "karumbe",
+       "es": "tortuga"
+      },
+      {
+       "gn": "mandi'o",
+       "es": "mandioca"
+      }
+     ]
+    },
+    "say": [
+     {
+      "gn": "Mba'épa oĩ kokuépe?",
+      "es": "¿Qué hay en la chacra?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Oĩ kumanda, andai ha mandi'o.",
+      "es": "Hay poroto, andaí y mandioca."
+     },
+     {
+      "gn": "Ha mbokaja guýpe?",
+      "es": "¿Y debajo del cocotero?",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Cháke mbói! Ani repoko hese!",
+      "es": "¡Cuidado, una víbora! ¡No la toques!"
+     },
+     {
+      "gn": "Jaha mombyry ko'águi!",
+      "es": "¡Vámonos lejos de acá!",
+      "who": "mborevi"
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "jars",
+      "say"
+     ]
+    }
+   },
+   {
+    "gn": "Ng ha nt",
+    "es": "Las letras ng y nt",
+    "words": [
+     {
+      "gn": "anguja",
+      "es": "ratón",
+      "syl": [
+       "a",
+       "ngu",
+       "ja"
+      ]
+     },
+     {
+      "gn": "angu'a",
+      "es": "mortero",
+      "syl": [
+       "a",
+       "ngu",
+       "'a"
+      ]
+     },
+     {
+      "gn": "kangue",
+      "es": "hueso",
+      "syl": [
+       "ka",
+       "ngue"
+      ]
+     },
+     {
+      "gn": "pehẽngue",
+      "es": "pedazo",
+      "syl": [
+       "pe",
+       "hẽ",
+       "ngue"
+      ]
+     },
+     {
+      "gn": "peteĩnte",
+      "es": "uno nomás",
+      "syl": [
+       "pe",
+       "teĩ",
+       "nte"
+      ]
+     },
+     {
+      "gn": "iporãnte",
+      "es": "bien nomás",
+      "syl": [
+       "i",
+       "po",
+       "rã",
+       "nte"
+      ]
+     }
+    ],
+    "letters": "double",
+    "keys": [
+     "ng",
+     "nt",
+     "nd"
+    ],
+    "more": [
+     {
+      "gn": "mandi'o",
+      "es": "mandioca"
+     },
+     {
+      "gn": "kumanda",
+      "es": "poroto"
+     }
+    ],
+    "rule": {
+     "a": "La ng y la nt son una sola letra cada una: sus dos partes no se separan. Y -nte quiere decir «nomás»: ",
+     "gn": "mokõinte",
+     "b": ", «dos nomás»."
+    },
+    "ask": "¿Qué letra falta?",
+    "say": [
+     {
+      "gn": "Anguja ojupi angu'a ári.",
+      "es": "El ratón se sube al mortero.",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Ñu hovy mbytépe, kesu pehẽngue!",
+      "es": "¡En medio de un campo azul, un pedazo de queso!"
+     },
+     {
+      "gn": "Nahániri, anguja! Amóva jasy!",
+      "es": "¡No, ratón! ¡Aquella es la luna!",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Eme'ẽmína chéve peteĩnte pehẽngue!",
+      "es": "¡Dame un pedazo nomás, por favor!"
+     },
+     {
+      "gn": "Néi, ejapyhy ko kesu pehẽngue.",
+      "es": "Bueno, tomá este pedazo de queso.",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Aguyjevete!",
+      "es": "¡Muchas gracias!"
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "letters",
+      "say"
+     ]
+    }
+   },
+   {
+    "gn": "Rr ha g̃",
+    "es": "Las letras rr y g̃",
+    "words": [
+     {
+      "gn": "karréta",
+      "es": "carreta",
+      "syl": [
+       "ka",
+       "rré",
+       "ta"
+      ]
+     },
+     {
+      "gn": "arro",
+      "es": "arroz",
+      "syl": [
+       "a",
+       "rro"
+      ]
+     },
+     {
+      "gn": "karréra vosa",
+      "es": "carrera de bolsas"
+     },
+     {
+      "gn": "karameg̃ua",
+      "es": "baúl",
+      "syl": [
+       "ka",
+       "ra",
+       "me",
+       "g̃ua"
+      ]
+     },
+     {
+      "gn": "ko'ág̃a",
+      "es": "ahora",
+      "syl": [
+       "ko",
+       "'á",
+       "g̃a"
+      ]
+     }
+    ],
+    "jars": {
+     "keys": [
+      "rr",
+      "g̃",
+      "mb"
+     ],
+     "more": [
+      {
+       "gn": "og̃uahẽ",
+       "es": "llega"
+      },
+      {
+       "gn": "panambi",
+       "es": "mariposa"
+      },
+      {
+       "gn": "mbeju",
+       "es": "mbejú"
+      }
+     ]
+    },
+    "say": [
+     {
+      "gn": "Ag̃uahẽma! Aju karrétape.",
+      "es": "¡Ya llegué! Vine en carreta.",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Tereg̃uahẽ porãite, Mborevi'i!",
+      "es": "¡Bienvenido, Mborevi'i!"
+     },
+     {
+      "gn": "Aru ndéve arro ha peteĩ karameg̃ua.",
+      "es": "Te traigo arroz y un baúl.",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Chéve g̃uarãpa?",
+      "es": "¿Para mí?"
+     },
+     {
+      "gn": "Mba'épa oĩ ipype?",
+      "es": "¿Qué hay adentro?"
+     },
+     {
+      "gn": "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!",
+      "es": "¡Está lleno de estrellas! ¡Abrilo ahora!",
+      "who": "mborevi"
+     },
+     {
+      "gn": "Aguyjevete, Mborevi'i!",
+      "es": "¡Muchas gracias, Mborevi'i!"
+     }
+    ],
+    "games": {
+     "all": [
+      "meet",
+      "jars",
+      "say"
+     ]
+    }
+   }
+  ],
+  "games": {
+   "jars": {
+    "gn": "Embyaty muã",
+    "es": "Juntá luciérnagas",
+    "end": {
+     "gn": "Yvága henyhẽ muãgui!",
+     "es": "¡El cielo se llenó de luciérnagas!"
+    }
+   }
+  }
+ },
+ "voice": [
+  {
+   "key": "w:kumanda",
+   "text": "kumanda",
+   "made": "take 2 of make_sound.py's schedule (rate 0.7905, seed 3827624462), read as a word",
+   "threads": 2,
+   "heard": "kumanda",
+   "ms": 901,
+   "sha1": "c54245aa28",
+   "id": "c2fcd4bb7"
+  },
+  {
+   "key": "w:andai",
+   "text": "andai",
+   "made": "take 3 of make_sound.py's schedule (rate 0.901, seed 2812890073), read as a word",
+   "threads": 2,
+   "heard": "andai",
+   "ms": 729,
+   "sha1": "2c00f2ac07",
+   "id": "c69bf2b3b"
+  },
+  {
+   "key": "w:manduvi",
+   "text": "manduvi",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 2598272978), read as a word",
+   "threads": 2,
+   "heard": "manduvi",
+   "ms": 883,
+   "sha1": "83719255c5",
+   "id": "cc2780092"
+  },
+  {
+   "key": "w:mbokaja",
+   "text": "mbokaja",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 3268168077), read as a word",
+   "threads": 2,
+   "heard": "mbokaja",
+   "ms": 913,
+   "sha1": "68bcaf5b31",
+   "id": "cd26c9519"
+  },
+  {
+   "key": "w:mbói",
+   "text": "mbói",
+   "made": "take 8 of make_sound.py's schedule (rate 0.7905, seed 704325581), read as a word",
+   "threads": 2,
+   "heard": "mboi",
+   "ms": 801,
+   "sha1": "5d46a7e75c",
+   "id": "c89a095fa"
+  },
+  {
+   "key": "w:mba'épa oĩ kokuépe",
+   "text": "Mba'épa oĩ kokuépe?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2810869969), read as a phrase",
+   "threads": 2,
+   "heard": "mba'épa oĩ kokuépe",
+   "ms": 1765,
+   "sha1": "7ed3a3f57a",
+   "id": "c83d096cc"
+  },
+  {
+   "key": "w:oĩ kumanda, andai ha mandi'o",
+   "text": "Oĩ kumanda, andai ha mandi'o.",
+   "made": "take 6 of make_sound.py's schedule (rate 0.9752, seed 467445528, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "oĩ kumanda andai ha mandi'o",
+   "ms": 2342,
+   "sha1": "21e49eedc8",
+   "id": "c6afccb23"
+  },
+  {
+   "key": "w:ha mbokaja guýpe",
+   "text": "Ha mbokaja guýpe?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 461952839), read as a phrase",
+   "threads": 2,
+   "heard": "ha mbokajaguýpe",
+   "ms": 1381,
+   "sha1": "71429e8a29",
+   "id": "cc4f4e7d5"
+  },
+  {
+   "key": "w:cháke mbói! ani repoko hese",
+   "text": "Cháke mbói! Ani repoko hese!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 3468860215), read as a phrase",
+   "threads": 2,
+   "heard": "cháke mbói ani repoko hese",
+   "ms": 2394,
+   "sha1": "d96822611f",
+   "id": "ca64b512e"
+  },
+  {
+   "key": "w:jaha mombyry ko'águi",
+   "text": "Jaha mombyry ko'águi!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1874970092), read as a phrase",
+   "threads": 2,
+   "heard": "jaha mombyry ko'águi",
+   "ms": 1507,
+   "sha1": "3eeaa4439f",
+   "id": "c666b0d08"
+  },
+  {
+   "key": "w:yvága henyhẽ muãgui",
+   "text": "Yvága henyhẽ muãgui!",
+   "made": "take 4 of make_sound.py's schedule (rate 0.92, seed 1664400963, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "yvága henyhẽ muãgui",
+   "ms": 1828,
+   "sha1": "3c0b1ed9f2",
+   "id": "c6f15af60"
+  },
+  {
+   "key": "w:anguja",
+   "text": "anguja",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 720734886), read as a word",
+   "threads": 2,
+   "heard": "anguja",
+   "ms": 825,
+   "sha1": "e7a6d2954f",
+   "id": "c7b621fcd"
+  },
+  {
+   "key": "w:angu'a",
+   "text": "angu'a",
+   "made": "cut from take 8 of «peteĩ angu'a» (rate 0.8556, seed 467621340), from 507.0 ms",
+   "threads": 2,
+   "heard": "angu'a",
+   "ms": 699,
+   "sha1": "5b2f78e00a",
+   "id": "c3eb52e85"
+  },
+  {
+   "key": "w:kangue",
+   "text": "kangue",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 2132909240), read as a word",
+   "threads": 2,
+   "heard": "kangue",
+   "ms": 676,
+   "sha1": "94b28e54b1",
+   "id": "cf0345969"
+  },
+  {
+   "key": "w:pehẽngue",
+   "text": "pehẽngue",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 478068281), read as a word",
+   "threads": 2,
+   "heard": "pehẽngue",
+   "ms": 828,
+   "sha1": "561167cf01",
+   "id": "c0d515315"
+  },
+  {
+   "key": "w:peteĩnte",
+   "text": "peteĩnte",
+   "made": "take 1 of make_sound.py's schedule (rate 0.85, seed 3627485349), read as a word",
+   "threads": 2,
+   "heard": "peteĩnte",
+   "ms": 1063,
+   "sha1": "4e9c51ff47",
+   "id": "cf3cd342d"
+  },
+  {
+   "key": "w:iporãnte",
+   "text": "iporãnte",
+   "made": "take 2 of make_sound.py's schedule (rate 0.7905, seed 2279305639), read as a word",
+   "threads": 2,
+   "heard": "iporãnte",
+   "ms": 1050,
+   "sha1": "b6306a67fd",
+   "id": "c6162392b"
+  },
+  {
+   "key": "w:anguja ojupi angu'a ári",
+   "text": "Anguja ojupi angu'a ári.",
+   "made": "take 44 of make_sound.py's schedule (rate 0.8556, seed 2460324718), read as a phrase",
+   "threads": 2,
+   "heard": "anguja ojupi angu'a ári",
+   "ms": 2145,
+   "sha1": "fc463fcf68",
+   "id": "c436c9149"
+  },
+  {
+   "key": "w:ñu hovy mbytépe, kesu pehẽngue",
+   "text": "Ñu hovy mbytépe, kesu pehẽngue!",
+   "made": "take 4 of make_sound.py's schedule (rate 0.92, seed 993733393, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "ñu hovy mbyté pe kesú pehẽngue",
+   "ms": 2428,
+   "sha1": "f06dc097cb",
+   "id": "c6b1c5efb"
+  },
+  {
+   "key": "w:nahániri, anguja! amóva jasy",
+   "text": "Nahániri, anguja! Amóva jasy!",
+   "made": "take 13 of make_sound.py's schedule (rate 0.92, seed 2093722911), read as a phrase",
+   "threads": 2,
+   "heard": "nahániri anguja amóva jasy",
+   "ms": 2579,
+   "sha1": "b84d44d23f",
+   "id": "c45aa210a"
+  },
+  {
+   "key": "w:eme'ẽmína chéve peteĩnte pehẽngue",
+   "text": "Eme'ẽmína chéve peteĩnte pehẽngue!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 4146023474), read as a phrase",
+   "threads": 2,
+   "heard": "eme'ẽmína chéve peteĩnte pehẽngue",
+   "ms": 2653,
+   "sha1": "2e68dbb277",
+   "id": "c791277c3"
+  },
+  {
+   "key": "w:néi, ejapyhy ko kesu pehẽngue",
+   "text": "Néi, ejapyhy ko kesu pehẽngue.",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 1042660999), read as a phrase",
+   "threads": 2,
+   "heard": "néi ejapyhy kokesu pehẽngue",
+   "ms": 2436,
+   "sha1": "2668e86fd2",
+   "id": "ca86bf269"
+  },
+  {
+   "key": "w:karréta",
+   "text": "karréta",
+   "made": "cut from take 4 of «peteĩ karréta» (rate 0.92, seed 621867377, the pause first), from 625.0 ms",
+   "threads": 2,
+   "heard": "karreta",
+   "ms": 765,
+   "sha1": "29f910788e",
+   "id": "cea0f9239"
+  },
+  {
+   "key": "w:arro",
+   "text": "arro",
+   "made": "cut from take 11 of «Che arro» (rate 0.8556, seed 2207940861, the pause first), from 495.0 ms",
+   "threads": 2,
+   "heard": "arro",
+   "ms": 658,
+   "sha1": "00a77dbecf",
+   "id": "c589f7718"
+  },
+  {
+   "key": "w:karréra vosa",
+   "text": "karréra vosa",
+   "made": "take 2 of make_sound.py's schedule (rate 0.7905, seed 1862084946), read as a word",
+   "threads": 2,
+   "heard": "karréravosa",
+   "ms": 1322,
+   "sha1": "d148896832",
+   "id": "c43fe4a06"
+  },
+  {
+   "key": "w:karameg̃ua",
+   "text": "karameg̃ua",
+   "made": "cut from take 9 of «peteĩ karameg̃ua» (rate 0.9752, seed 2512804057), from 450.0 ms",
+   "threads": 2,
+   "heard": "karamegua",
+   "ms": 790,
+   "sha1": "a1c85d03ae",
+   "id": "c9776e7f4"
+  },
+  {
+   "key": "w:ko'ág̃a",
+   "text": "ko'ág̃a",
+   "made": "take 9 of make_sound.py's schedule (rate 0.901, seed 2413270747), read as a word",
+   "threads": 2,
+   "heard": "ko'ága",
+   "ms": 788,
+   "sha1": "db50548917",
+   "id": "cd0ccaef5"
+  },
+  {
+   "key": "w:ag̃uahẽma! aju karrétape",
+   "text": "Ag̃uahẽma! Aju karrétape.",
+   "made": "take 4 of make_sound.py's schedule (rate 0.92, seed 3535395882, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "aguahẽma aju karrétape",
+   "ms": 1973,
+   "sha1": "91a54930ce",
+   "id": "c378a40b0"
+  },
+  {
+   "key": "w:tereg̃uahẽ porãite, mborevi'i",
+   "text": "Tereg̃uahẽ porãite, Mborevi'i!",
+   "made": "take 9 of make_sound.py's schedule (rate 0.9752, seed 3076906101), read as a phrase",
+   "threads": 2,
+   "heard": "tereguahẽ porãite mborevi'i",
+   "ms": 1930,
+   "sha1": "2fba4c0201",
+   "id": "ce886fee4"
+  },
+  {
+   "key": "w:aru ndéve arro ha peteĩ karameg̃ua",
+   "text": "Aru ndéve arro ha peteĩ karameg̃ua.",
+   "made": "take 106 of make_sound.py's schedule (rate 0.92, seed 2806329718, the pause first), read as a phrase",
+   "threads": 2,
+   "heard": "aru ndéve árro ha peteĩ karamegua",
+   "ms": 2786,
+   "sha1": "21ed500a3f",
+   "id": "c93dfb094"
+  },
+  {
+   "key": "w:chéve g̃uarãpa",
+   "text": "Chéve g̃uarãpa?",
+   "made": "take 7 of make_sound.py's schedule (rate 0.92, seed 4228240719), read as a phrase",
+   "threads": 2,
+   "heard": "chéve guarãpa",
+   "ms": 1243,
+   "sha1": "665bcf8068",
+   "id": "c5e5315fd"
+  },
+  {
+   "key": "w:mba'épa oĩ ipype",
+   "text": "Mba'épa oĩ ipype?",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 786300512), read as a phrase",
+   "threads": 2,
+   "heard": "mba'épa oĩ ipype",
+   "ms": 1417,
+   "sha1": "4d48f107ef",
+   "id": "c90c0d1df"
+  },
+  {
+   "key": "w:henyhẽ mbyjágui! eipe'a ko'ág̃a",
+   "text": "Henyhẽ mbyjágui! Eipe'a ko'ág̃a!",
+   "made": "take 14 of make_sound.py's schedule (rate 0.8556, seed 4247013114), read as a phrase",
+   "threads": 2,
+   "heard": "henyhẽ mbyjágui eipe'a ko'ága",
+   "ms": 2976,
+   "sha1": "36ff012170",
+   "id": "cb422affd"
+  },
+  {
+   "key": "w:aguyjevete, mborevi'i",
+   "text": "Aguyjevete, Mborevi'i!",
+   "made": "take 1 of make_sound.py's schedule (rate 0.92, seed 2800112459), read as a phrase",
+   "threads": 2,
+   "heard": "aguyjevete mborevi'i",
+   "ms": 1668,
+   "sha1": "e77bdfeb25",
+   "id": "c6410ecb2"
+  }
+ ],
+ "copied": [
+  {
+   "key": "w:kamby",
+   "text": "kamby",
+   "files": [
+    "g2",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:mandi'o",
+   "text": "mandi'o",
+   "files": [
+    "g1",
+    "g2",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:aguyjevete",
+   "text": "Aguyjevete!",
+   "files": [
+    "g1",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:panambi",
+   "text": "panambi",
+   "files": [
+    "pre",
+    "g2",
+    "g3"
+   ]
+  },
+  {
+   "key": "w:mbeju",
+   "text": "mbeju",
+   "files": [
+    "g2",
+    "g3"
+   ]
+  }
+ ],
+ "still_held": []
+}

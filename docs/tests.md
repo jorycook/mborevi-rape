@@ -85,47 +85,49 @@ node tests/test-mix.js
 ```
 
 `test-mix.js` plays the app's screens with two versions mixed, as a phone's copy of the site can run them when a request
-drops on the first visit after a deploy (`sw.js` answers it with the copy it kept). It runs three older engines
-(`tp-course.js` as it was at `ed00032`, before 2.º grado's unit 6, at `4a58ba0`, before 3.º grado's unit 1, and at
-`25adc67`, before its unit 2, read from git) beside these boards and lessons, the same with the lessons run first, this
-engine beside the lessons of each, this version beside the pictures of each (`tp-pics.js`), and this version, each in a
-process of its own. On every step of Preescolar and 1.º to 3.º grado that can be played, on every track, it draws the
-path, tonight's list and each game, or the big star and Shine; for each grade played through, or as far as it is
-written, the path, the sky, Shine, the grown-ups' screen and their words. A screen that throws fails it. So does a unit
-written beside an engine that cannot play it (2.º grado's unit 6 at `ed00032`, 3.º grado's unit 1 at the first two, its
-unit 2 at all three), when the engine runs before the lessons as on every page: it must show as being written («Noches
-en preparación» after 2.º grado's unit 5), as it did there. With the lessons run first (no engine to ask yet) it stays
-written, and its screens must draw all the same. Beside older pictures a unit with a word that has none must show as
-being written too, and no word of a night that can be played may be without a picture, in any of these. An App board of
-another version beside this engine is checked apart: every night, on every track, is played through, each of its three
-games must open on a screen that App has (`4a58ba0`'s has no House, `25adc67`'s no Map and no Make, and an App without
-each of the other games' screens is tried too), and, whichever of its games' names the screen gives, the night must keep
-its own three and have them again the next time. The record of a child of Preescolar, kept with no language of home,
-goes through each of those engines too: one opens it on its first screen, the start is gone through again there, and
-nothing played may be lost; this version opens it on the path, before and after. Without the git history the mixes with
-the older versions are skipped. An older engine lacks every name added since, so beside it some of the boards' checks
-for those names are never reached; so it also runs this engine with one name deleted, for each name the boards check for
-(`sampleOf`, `listenSeq`, `textOf` and `taleOf` with the lessons after them and before them, the ten games of those
-three units, `rhymeQuestion`, `lineQuestion`, `TEXT_UI`, `textParts`, `rhymeRounds`, `gradeReady`, `usesOf`, `stepsOf`,
-`sentencesOf`, `housePlan`, `endingOf`, `asksOf`, `missedOf`, `told`, `idle`, `firstTry`, `holds`, `hasty`, `newerKept`,
-`recallWords`, `recalls`, `longAgo`, `unpointed`, `PLAYERS`, `hears`, `lost`, `talesOf`, `makeOf`, `whOf`,
-`letterQuestion`, `twice`, `nasalKeys`, `LETTER_ASK`, `nameOf`), each in a process of its own (these need no history).
-It draws the boards in the modes that reach that check, plays the big star and the rhyme game through where the check
-sits further in, and holds what each check falls back to against the whole engine: each board on its own draws its own
-sample; nothing is heard and the game goes on to its end; the unit shows as being written; the big star asks words; the
-first game has no text card; the speaking game plays its say game and says each line whole; the rhyme game and «Mba'épa
-reikotevẽ?» are the pick game, the recipe the story's order game, the sentence the word's building game; the house at
-night goes to its end card; Shine draws as before; a tale's night tells the story of the sky and orders it, and a tale's
-questions and the child's own tale go to their end cards; the big star, the pairs, the picking game, the games' status
-lines, their help and the grown-ups' gate are as they were before those names; the alphabet's big stars ask words, a
-picking or a catching game each word once, the letter game in Spanish, and the night of orders has the place game's own
-name; nothing is said of a newer version's record; a voice file that failed is not told from one that is there; the
-board that asks who plays draws its cards without the question, and the App hears only of what is kept under the page's
-own key. With the history it also fails on a name a board reads that an older engine lacks, unless the boards check for
-it or read it only behind another (`textLines`, `tempo`, `TEMPO`, `beats` and `textHeard` behind `textOf`, `MAKE` and
-`madeTale` behind `makeOf`, `missedFirst` and `missedWords` behind `missedOf`, `RECALL` behind `recallWords`), and when
-the games the older engines lack are not those it goes without. The 66 runs go side by side (about a minute of a
-processor's time in all).
+drops on the first visit after a deploy (`sw.js` answers it with the copy it kept). It runs four older engines
+(`tp-course.js` as it was at `ed00032`, before 2.º grado's unit 6, at `4a58ba0`, before 3.º grado's unit 1, at
+`25adc67`, before its unit 2, and at `0533a50`, before its units 3 and 4, read from git) beside these boards and
+lessons, the same with the lessons run first, this engine beside the lessons of each, this version beside the pictures
+of each (`tp-pics.js`), and this version, each in a process of its own. On every step of Preescolar and 1.º to 3.º grado
+that can be played, on every track, it draws the path, tonight's list and each game, or the big star and Shine; for each
+grade played through, or as far as it is written, the path, the sky, Shine, the grown-ups' screen and their words. A
+screen that throws fails it. So does a unit written beside an engine that cannot play it (2.º grado's unit 6 at
+`ed00032`, 3.º grado's unit 1 at the first two, its unit 2 at the first three, its units 3 and 4 at all four), when the
+engine runs before the lessons as on every page: it must show as being written («Noches en preparación» after 2.º
+grado's unit 5), as it did there. With the lessons run first (no engine to ask yet) it stays written, and its screens
+must draw all the same. Beside older pictures a unit with a word that has none must show as being written too, and no
+word of a night that can be played may be without a picture, in any of these. An App board of another version beside
+this engine is checked apart: every night, on every track, is played through, each of its three games must open on a
+screen that App has (`4a58ba0`'s has no House, `25adc67`'s no Map and no Make, `0533a50`'s no Jars and no Day, and an
+App without each of the other games' screens is tried too), and, whichever of its games' names the screen gives, the
+night must keep its own three and have them again the next time. The record of a child of Preescolar, kept with no
+language of home, goes through each of those engines too: one opens it on its first screen, the start is gone through
+again there, and nothing played may be lost; this version opens it on the path, before and after. Without the git
+history the mixes with the older versions are skipped. An older engine lacks every name added since, so beside it some
+of the boards' checks for those names are never reached; so it also runs this engine with one name deleted, for each
+name the boards check for (`sampleOf`, `listenSeq`, `textOf` and `taleOf` with the lessons after them and before them,
+the twelve games of those five units, `rhymeQuestion`, `lineQuestion`, `TEXT_UI`, `textParts`, `rhymeRounds`,
+`gradeReady`, `usesOf`, `stepsOf`, `sentencesOf`, `housePlan`, `endingOf`, `asksOf`, `missedOf`, `told`, `idle`,
+`firstTry`, `holds`, `hasty`, `newerKept`, `recallWords`, `recalls`, `longAgo`, `unpointed`, `PLAYERS`, `hears`, `lost`,
+`talesOf`, `makeOf`, `whOf`, `letterQuestion`, `twice`, `nasalKeys`, `LETTER_ASK`, `nameOf`, `jarOf`, `jarsPlan`,
+`dayPlan`), each in a process of its own (these need no history). It draws the boards in the modes that reach that
+check, plays the big star and the rhyme game through where the check sits further in, and holds what each check falls
+back to against the whole engine: each board on its own draws its own sample; nothing is heard and the game goes on to
+its end; the unit shows as being written; the big star asks words; the first game has no text card; the speaking game
+plays its say game and says each line whole; the rhyme game and «Mba'épa reikotevẽ?» are the pick game, the recipe the
+story's order game, the sentence the word's building game; the house at night goes to its end card; Shine draws as
+before; a tale's night tells the story of the sky and orders it, and a tale's questions, the child's own tale, the
+fireflies and the day go to their end cards; the big star, the pairs, the picking game, the games' status lines, their
+help and the grown-ups' gate are as they were before those names; the alphabet's big stars ask words, a picking or a
+catching game each word once, the letter game in Spanish, and the night of orders has the place game's own name; nothing
+is said of a newer version's record; a voice file that failed is not told from one that is there; the board that asks
+who plays draws its cards without the question, and the App hears only of what is kept under the page's own key. With
+the history it also fails on a name a board reads that an older engine lacks, unless the boards check for it or read it
+only behind another (`textLines`, `tempo`, `TEMPO`, `beats` and `textHeard` behind `textOf`, `MAKE` and `madeTale`
+behind `makeOf`, `missedFirst` and `missedWords` behind `missedOf`, `RECALL` behind `recallWords`, `GAME_END` behind
+`jarsPlan`), and when the games the older engines lack are not those it goes without. The 66 runs go side by side (about
+a minute of a processor's time in all).
 
 ```bash
 node tests/test-ignore.js
@@ -233,7 +235,7 @@ first tries. A word that plays by itself waits for a file that is only slow, and
 card says it, with the grade's own name, only on the site, and on a unit a grown-up opened keeps the way back to the
 child's own path beside it. So do the words of «Para grandes», where only a word with no clip is counted as one with no
 voice yet; the two screens that list them say that there are talks for the two to say only where there is one, on each
-of the 22 units written, and the words to practise, with no night played yet, that there are none, before the tips on
+of the 24 units written, and the words to practise, with no night played yet, that there are none, before the tips on
 saying them.
 
 ```bash
@@ -255,9 +257,10 @@ node tests/test-pics.js
 
 `test-pics.js` checks the pictures as the app draws them: at most six outlined fills each (`tpCourse.pic` drops a
 seventh without a word); a picture for every word, and for every scene a card shows and each scene the place game shows
-beside it; `project/tp-pics.js` as `tools/art/pics.js` writes it now; asking leave («Ikatúpa hay'u?», «Ikatúpa
-akaru?») drawn apart from the thing and the wish; and a word written the same drawn the same in every grade
-(Preescolar's «Mba'éichapa?» is 1.º grado's question picture; «Mba'éichapa nde réra?» has its own).
+beside it; `project/tp-pics.js` as `tools/art/pics.js` writes it now; asking leave («Ikatúpa hay'u?», «Ikatúpa akaru?»)
+drawn apart from the thing and the wish; and a word written the same drawn the same in every grade (Preescolar's
+«Mba'éichapa?» is 1.º grado's question picture; «Mba'éichapa nde réra?» has its own); and a picture of its own for every
+game, the one tonight's list shows.
 
 ```bash
 node tests/test-texts.js
@@ -398,6 +401,40 @@ can make is told in the words the lesson has for it, with nobody in its picture 
 star is won once, however many stories are made; a hand that never stops choosing comes to the end of its story too.
 Then a child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by keys or hears
 the screen read.
+
+```bash
+node tests/test-g3-unit3.js
+```
+
+```bash
+node tests/test-g3-unit4.js
+```
+
+`test-g3-unit3.js` and `test-g3-unit4.js` hold 3.º grado's units 3 and 4 the same way to their records
+(`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`), with the names of the game each brings. What is looked at is
+in `tests/settled.js`, which `test-g3-unit2.js` uses too.
+
+```bash
+node tests/test-jars.js
+```
+
+`test-jars.js` plays the games of the unit of letters of two, on every track, forty plays of each, with the voice, with
+it off and with no clip at all. In the lessons every word has one of the jars' letters, once, and there are enough for
+each jar. A firefly's word is heard, and written, with a space for its letter, after two misses or where it cannot be
+heard; a wrong jar says so, sends the firefly back and lights nothing; the right one keeps the light, so that at every
+moment each jar has as many lights as words were found for it, and at the end every light is in the sky, clear of the
+end card. In «¿Qué letra falta?» one key alone is right, every key is right for some word, and a screen reader is told
+of a space, never of the letter.
+
+```bash
+node tests/test-day.js
+```
+
+`test-day.js` plays the day's game in the same way. Six sentences are dealt, two for each part of the day, never two
+with one picture, and the last thing of the day is always among them. A sentence is heard, and written after a miss or
+where it cannot be heard; a wrong part of the day says which one it was and moves nothing in the sky; the right one
+brings its hour, the sky always turning onward, and keeps the picture. At the end the day goes by with its pictures in
+order. The big star's question on the day is held too: a sentence, «Araka'épa?» and three parts to choose among.
 
 ```bash
 node tests/test-strings.js
@@ -724,11 +761,12 @@ mark is there from the moment it begins, so that no later visit sets them aside 
 every file it tries which one gives way to which, in what order, that no more go than it takes, and that what went for
 nothing comes back.
 
-Two files there are no tests of their own. `tests/child.js` plays the boards on a clock and a sound of its own for
+Three files there are no tests of their own. `tests/child.js` plays the boards on a clock and a sound of its own for
 test-tales.js, test-games.js, test-help.js, test-recall.js, test-star.js and test-lost.js, and `tests/records.js` holds
-a record's clips for test-g3-unit1.js, test-g3-unit2.js, test-greetings.js and test-docs.js, and tells the tests of the
-lessons which words a listener has taken the clip of since (`marks.py`, further on); `tests/test-records.js` tries it on
-small trees of its own, with a mark applied, taken back or left half applied.
+a record's clips for test-g3-unit1.js, `tests/settled.js`, test-greetings.js and test-docs.js, and tells the tests of
+the lessons which words a listener has taken the clip of since (`marks.py`, further on); `tests/test-records.js` tries
+it on small trees of its own, with a mark applied, taken back or left half applied. `tests/settled.js` holds a unit to
+the record of how its Guarani was settled, for test-g3-unit2.js and the tests of the units after it.
 
 ```bash
 node tests/test-clips.js
@@ -747,17 +785,19 @@ GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pu
 `test-clips.js`, `voiced.js --check`, the twelve `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
 with `TP_SAMPLE`, on the screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister, the
 song, the first game on the poem's night and the big star), of 3.º grado's units 1 (its first game, what a task needs,
-the house at night, the recipe, the sentence and the big star) and 2 (a tale, its pictures in order, its map, a story
-made, the race said in turns and the big star), and of the words a night opens with, the voice check's 175 tests
-(`tools/audio/test_make_sound.py`, once numpy and scipy are installed at `tools/audio/requirements.txt`'s versions: its
-tests on waves run there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so that
-one test is skipped there, saying so), then, in Chromium, that `site/og.png` is the picture `site-images.js` draws now
-(`site-images.js --check`, on a server of its own), `test-clips.js`, five nights played through the site's start page,
-1.º grado's first, the first of 2.º grado's unit 6, 3.º grado's second and the last two of its tales (`SITE=1
-tools/render/walk-site.js`), and on the walk's server `tools/render/overflow.js --words` (the sky's sheets of units and
-every word card the pairs game can deal), `--heads` (the path's header with every unit), `--g3` and `--tales` (3.º
-grado's units 1 and 2, screen by screen, with a wrong answer and a right one given; one that changes nothing is a
-problem too), `tools/render/fits.js` (every game of every written night drawn as short as its board says it can be:
+the house at night, the recipe, the sentence and the big star), 2 (a tale, its pictures in order, its map, a story made,
+the race said in turns and the big star), 3 (a card whose letter is marked, the fireflies, the missing letter and the
+big star) and 4 (the morning's steps, the day, a sentence and the big star), and of the words a night opens with, the
+voice check's 175 tests (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at
+`tools/audio/requirements.txt`'s versions: its tests on waves run there, and the MP3 step's only where ffmpeg has LAME;
+GitHub's Ubuntu images list no ffmpeg, so that one test is skipped there, saying so), then, in Chromium, that
+`site/og.png` is the picture `site-images.js` draws now (`site-images.js --check`, on a server of its own),
+`test-clips.js`, five nights played through the site's start page, 1.º grado's first, the first of 2.º grado's unit 6,
+3.º grado's second and the last two of its tales (`SITE=1 tools/render/walk-site.js`), and on the walk's server
+`tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can deal), `--heads`
+(the path's header with every unit), `--g3`, `--tales`, `--jars` and `--day` (3.º grado's units 1 to 4, screen by
+screen, with a wrong answer and a right one given; one that changes nothing is a problem too), `tools/render/fits.js`
+(every game of every written night, tonight's list and the night's star drawn as short as each board says it can be:
 nothing may go past its floor; about a minute) and `overflow.js --screens` (the app's other screens in two phone
 windows, each thing to tap at least 64 px of the drawing, and the drawing as wide as the window of a long phone), which
 take a minute or two each, here and on GitHub's runner. GitHub's runner lays text out as Chromium does here with

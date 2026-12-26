@@ -95,6 +95,18 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
 @keyframes tp-float-b{0%,100%{transform:translate(0,0)}25%{transform:translate(-12px,6px)}50%{transform:translate(-4px,-12px)}75%{transform:translate(8px,-6px)}}
 @keyframes tp-float-c{0%,100%{transform:translate(0,0)}33%{transform:translate(12px,10px)}66%{transform:translate(-10px,4px)}}
 @keyframes tp-float-d{0%,100%{transform:translate(0,0)}33%{transform:translate(-8px,-10px)}66%{transform:translate(14px,-2px)}}
+@keyframes tp-come-a{0%{transform:translate(300px,-46px) rotate(9deg)}70%{transform:translate(-10px,5px) rotate(-3deg)}100%{transform:none}}
+@keyframes tp-come-b{0%{transform:translate(-300px,-46px) rotate(-9deg)}70%{transform:translate(10px,5px) rotate(3deg)}100%{transform:none}}
+@keyframes tp-hang{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
+@keyframes tp-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+@keyframes tp-light{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:none}}
+@keyframes tp-drift-a{0%,100%{transform:translate(0,0)}25%{transform:translate(5px,-4px)}50%{transform:translate(-3px,-7px)}75%{transform:translate(-6px,2px)}}
+@keyframes tp-drift-b{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,3px)}50%{transform:translate(4px,6px)}75%{transform:translate(6px,-3px)}}
+@keyframes tp-lid-l{0%,100%{transform:none}16%,68%{transform:rotate(-88deg)}84%{transform:rotate(4deg)}}
+@keyframes tp-lid-r{0%,100%{transform:none}16%,68%{transform:rotate(88deg)}84%{transform:rotate(-4deg)}}
+@keyframes tp-lid-m{0%,100%{transform:none}16%,68%{transform:translate(-62px,18px) rotate(-64deg)}84%{transform:rotate(-4deg)}}
+@keyframes tp-rise-a{0%{transform:translateY(90px) scale(.5);opacity:0}65%{transform:translateY(-6px) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
+@keyframes tp-rise-b{0%{transform:translateY(90px) scale(.5);opacity:0}65%{transform:translateY(-6px) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -120,6 +132,8 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
 <sc-if value="{{ at.House }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="House" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Map }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Map" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Make }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Make" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Jars }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Jars" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Day }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Day" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.YesNo }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="YesNo" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Catch }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Catch" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Check }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Check" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -155,7 +169,7 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
      answers by itself asked to keep them;
    - a grade's voice file that fails, or comes after all, has the open screen drawn again (tpCourse.lost).
    On the canvas none of this happens. */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check', 'Shine'];
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'Jars', 'Day', 'YesNo', 'Catch', 'Check', 'Shine'];
 /* how many steps back a state has before the path or the first screen (tpCourse.depth); the big star has one more, so
    that Back on its end lights it and stops on Shine (as its close button does), not on the path */
 function depthOf(st) { return window.tpCourse.depth(st); }
