@@ -1,10 +1,13 @@
 /* Mborevi Rape's service worker: the site's files kept on the phone, so that the app opens without a connection.
+   - The start page is asked of the network first, and past the browser's own cache (today, below): it names the version
+     of every file the app is made of (window.__tpFiles), and asks for each by it, so a visit with a good connection
+     runs what the site has now.
    - A file whose address says which version of it is meant (?v= and the first ten signs of its SHA-1), and one that
      never changes under its name (React, the letters), is answered by its copy at once where the phone has that very
      file, and nothing is asked (atOnce, below).
-   - Every other request for a file of the site goes to the network first: a visit with a good connection gets what the
-     site has now. On a line so slow that no answer begins within LIMIT ms, or that the page has not all come by then,
-     that visit may run the version before; what comes late is kept for the next one.
+   - Every other request for a file of the site goes to the network first, too. On a line so slow that no answer begins
+     within LIMIT ms, or that the page has not all come by then, that visit may run the version before; what comes late
+     is kept for the next one.
    - A copy of each good answer is kept in the phone's Cache Storage, one per file (a new answer replaces it, whatever
      its ?v=, and only once it is written whole: a phone that is full, or a browser closed halfway, keeps the copy it
      had; a file that has not changed is not written again), and it answers only when the network does not: no
@@ -157,6 +160,7 @@ function tagOf(res) { return ((res && res.headers.get('etag')) || '').replace(/^
      beside it. */
 function keep(req, res) {
   var tag = tagOf(res), as = { status: res.status, statusText: res.statusText, headers: res.headers };
+  if (startOf(req.url)) sent = res.headers.get('date'); /* (see today, below) */
   return caches.open(CACHE).then(function (c) {
     return Promise.all((startOf(req.url) || [req.url.split('#')[0]]).map(function (u) {
       return here(c, u).then(function (hit) {
@@ -315,9 +319,14 @@ function marked(hit) {
    network is waited for LIMIT ms at most (for its answer to begin: a big file that comes slowly is not cut; a page, for
    all of it), and then the copy answers, marked as any other. For the next QUIET ms every file that has a copy is
    answered with it at once, while its request still goes out: the first answer of the network, to any of them, ends
-   that. An answer that comes after its copy has answered is kept all the same, for the next visit. The network's answer
-   waits for nothing the phone keeps: the copy is looked for meanwhile. */
+   that. (A page may ask for nothing more, once its copy has answered: the phone has the rest. So the site is then asked
+   whether it is there, with a request that brings no file: were the line back, the next visit would otherwise get the
+   copy all the same.) An answer that comes after its copy has answered is kept all the same, for the next visit. The
+   network's answer waits for nothing the phone keeps: the copy is looked for meanwhile. */
 var LIMIT = 6000, QUIET = 60000, dead = 0, more = [];
+function alive() {
+  return fetch(own(''), { method: 'HEAD', cache: 'no-store' }).then(function () { dead = 0; }, function () {});
+}
 
 /* A page, once all of it has come. Half a page (the line dropped in the middle of it, or went silent) would stay on the
    screen as it is, «cargando» for ever: the browser tells it nothing. And loaded again it may get the same half, while
@@ -331,17 +340,20 @@ function whole(res) {
 /* What the copy answers at once, and the network is not asked: a deploy gives every file of the site a new mark, also
    those that are the same, and they would all come down again, the grade's voice (up to 1 MB) among them. The copy must
    be, beyond doubt, the file that is meant:
-   - one whose address names its version (named: ?v= and the first ten signs of its SHA-1, as window.__tpSoundHashes in
-     project/tp-sound.js has the voices'), when it is that version. That is worked out each time from what is in the
-     copy, not taken from the address it was kept under: a site caught between two versions, for the minutes a deploy
-     takes to reach all of its servers, may give the one before under the new one's address. Such a copy serves, marked,
-     where the network does not answer, but the next visit asks for the file again. A browser that cannot work it out
-     asks for every one;
+   - one whose address names its version (named: ?v= and the first ten signs of its SHA-1, as window.__tpFiles in
+     index.html has the boards' and their scripts', and window.__tpSoundHashes in project/tp-sound.js the voices'), when
+     it is that version. That is worked out each time from what is in the copy, not taken from the address it was kept
+     under: a site caught between two versions, for the minutes a deploy takes to reach all of its servers, may give the
+     one before under the new one's address. Such a copy serves, marked, where the network does not answer, but the next
+     visit asks for the file again. A browser that cannot work it out asks for every one. So does this worker where the
+     site gave the copy no mark (ETag): that is somebody's own computer (python3 -m http.server), where a board changes
+     from one moment to the next and its version not. The answer says which version it is (X-Mborevi-Version), so that
+     the page need not work it out again, nor take it for a word from the network;
    - React (runtime/vendor/) and the letters (runtime/fonts/), which never change under their names: a new version of
      one has a new name (tests/test-files.js sees to that).
    A copy is read to its end before it is given: one that has come to harm on a phone's worn disk would otherwise stand
-   in the way of the site's own file for good. And a Cache Storage that answers nothing (no browser seen doing it) is
-   waited for PATIENCE ms, and for a minute after that not at all. */
+   in the way of the site's own file for good. One that is in doubt (look, below) is not given. And a Cache Storage that
+   answers nothing (no browser seen doing it) is waited for PATIENCE ms, and for a minute after that not at all. */
 var SAME = /\/runtime\/(vendor\/[^\/?]+\.js|fonts\/[^\/?]+\.woff2)$/, PATIENCE = 3000, stuck = 0;
 function named(url) { return (/[?&]v=([0-9a-f]{10})(?=&|$)/.exec(url) || [])[1]; }
 function versionOf(body) {
@@ -354,13 +366,17 @@ function knowable(url) {
   return named(url) ? !!(self.crypto && self.crypto.subtle) : SAME.test(url);
 }
 /* that copy, under whatever address it was kept, as an answer; or nothing */
-function meant(c, url) {
+function meant(c, url, doubts) {
   var version = named(url), found = null;
   return each([[url, EXACT], [beside(url), EXACT], [url, LOOSE]], function (way) {
     return found || c.match(way[0], way[1]).then(function (hit) {
+      if (hit && (version && !tagOf(hit) || tagOf(hit) && doubts[bare(url)] === tagOf(hit))) return drop(hit);
       return hit && hit.arrayBuffer().then(function (body) {
         return Promise.resolve(version && versionOf(body)).then(function (is) {
-          if (is === version) found = new Response(body, { status: hit.status, statusText: hit.statusText, headers: hit.headers });
+          if (is !== version) return;
+          var head = new Headers(hit.headers);
+          if (version) head.set('X-Mborevi-Version', version);
+          found = new Response(body, { status: hit.status, statusText: hit.statusText, headers: head });
         });
       });
     }).catch(function () {});
@@ -372,8 +388,52 @@ function atOnce(url) {
       if (!quick) stuck = Date.now() + QUIET;
       ok(null);
     }, quick ? 0 : PATIENCE);
-    caches.open(CACHE).then(function (c) { return meant(c, url); }, function () {}).then(function (res) { clearTimeout(timer); ok(res); });
+    caches.open(CACHE).then(function (c) {
+      return (looked = looked || lastLook(c)).then(function (last) { return meant(c, url, last.files); });
+    }).catch(function () {}).then(function (res) { clearTimeout(timer); ok(res); });
   });
+}
+
+/* Is the site what its lists say? Somebody may change a board, on GitHub's own page say, and not renew the list
+   (tools/files.js, or voiced.js for a voice): a phone whose copy is as the list says would show the board as it was for
+   good. So once after each deploy (the start page has another mark), when the app has started, the site is asked for
+   the size of each file that has a copy, one after another: a request with no body to its answer (HEAD), where the
+   file's mark ends with its size, as GitHub Pages writes them. A copy of another size is in doubt: from the next visit
+   on it answers only when the network does not, until a new one takes its place. A site that writes its marks otherwise
+   leaves nothing in doubt; and a change that leaves the file as long as it was is not seen: the phones that have the
+   file wait for the list.
+   What was found is kept beside the copies (LOOK: the start page's mark, and that of each copy in doubt), once every
+   file has been looked at: a look that breaks off is taken again at the next visit. So is one at the copies in doubt.
+   (On a phone that has nothing kept there yet, the copies are what the site has just given) */
+var LOOK = 'sw-look', looked = null, looking = Promise.resolve();
+function look() { return (looking = looking.then(lookAll)); }
+function lastLook(c) {
+  return c.match(own(LOOK)).then(function (hit) { return hit.json(); }).catch(function () { return { files: {} }; });
+}
+function sizeIn(tag) { return (/-([0-9a-f]+)"$/.exec(tag) || [])[1]; }
+function lookAll() {
+  return caches.open(CACHE).then(function (c) {
+    return Promise.all([lastLook(c), c.match(own(''), LOOSE), c.keys()]).then(function (got) {
+      var last = got[0], page = tagOf(got[1]), files = {};
+      drop(got[1]);
+      if (!page) return null;
+      return each(got[2].filter(function (r) {
+        return /\/(project|runtime)\//.test(r.url) && (last.page !== page ? last.page : last.files[bare(r.url)]);
+      }), function (r) {
+        return c.match(r, EXACT).then(function (hit) {
+          var tag = tagOf(hit), size = sizeIn(tag);
+          drop(hit);
+          return size && fetch(bare(r.url), { method: 'HEAD', cache: 'no-store' }).then(function (res) {
+            var now = res.ok && sizeIn(tagOf(res));
+            if (now && now !== size) files[bare(r.url)] = tag;
+          });
+        });
+      }).then(function () {
+        var now = JSON.stringify({ page: page, files: files });
+        return now === JSON.stringify(last) ? null : c.put(own(LOOK), new Response(now));
+      });
+    });
+  }).catch(function () {});
 }
 
 self.addEventListener('fetch', function (e) {
@@ -386,10 +446,39 @@ self.addEventListener('fetch', function (e) {
 /* the worker is to live until that is done. (A browser from before 2017 takes no word of it once the event is over: it
    lets the worker live on for a while by itself) */
 function until(e, done) { try { e.waitUntil(done); } catch (err) {} }
-/* The network's answer, and where it gives none the copy's; what comes is kept. (past: past the browser's own cache,
-   which holds for ten minutes what an address brought: the wrong version, where the site was caught between two) */
-function fromSite(e, req, past) {
-  var asked = past ? fetch(req, { cache: 'no-cache' }) : fetch(req);
+/* The start page as the site has it today. The browser may answer with one it keeps itself, for ten minutes as GitHub
+   Pages lets it, and whatever its age where a tab is opened again or gone back to: it would name the files of the
+   version before, and hold a deploy back. A page that is wanted so is asked for past that cache; and one that came from
+   there, by the date the site sent it with (the last one's, or one some time ago), once more. (Not every page past that
+   cache: where this worker starts with the request, the browser has sent it already, and it would come twice) */
+var sent = '';
+function today(req) {
+  var past = function () { return fetch(req.url, { cache: 'no-cache' }); }, last = sent;
+  if (req.cache === 'force-cache') return past().then(function (res) { return good(res) ? res : fetch(req); });
+  return fetch(req).then(function (res) {
+    var date = res.headers.get('date'), age = Date.now() - Date.parse(date);
+    if (!good(res) || !(date && date === last || age > 20000 && age < 660000)) return res;
+    return past().then(function (now) {
+      if (!good(now)) return res;
+      drop(res);
+      return now;
+    }, function () { return res; });
+  });
+}
+/* A file asked for by its version, past the browser's own cache too, which holds for ten minutes what an address
+   brought: the wrong version, where the site was caught between two. But not a script that the page has just asked for
+   past it (runtime/dc.js, which then runs it): what runs is what it read */
+var read = {};
+function byVersion(req) {
+  var url = req.url, just = Date.now() - read[url] < QUIET;
+  if (req.cache === 'no-cache') return fetch(req).then(function (res) { read[url] = Date.now(); return res; });
+  return fetch(req, just || req.cache === 'force-cache' ? {} : { cache: 'no-cache' });
+}
+/* the network's answer, and where it gives none the copy's; what comes is kept (sure: asked for by its version) */
+function fromSite(e, req, sure) {
+  var start = req.mode === 'navigate' && startOf(req.url);
+  if (start) looked = null; /* (a visit begins) */
+  var asked = start ? today(req) : sure ? byVersion(req) : fetch(req);
   until(e, asked.then(function (res) {
     dead = 0;
     if (good(res)) return keep(req, res.clone());
@@ -420,7 +509,12 @@ function fromSite(e, req, past) {
     var give = function (hit) { if (!over) { over = true; answer(marked(hit)); } };
     looked.then(function (hit) {
       if (!hit || over) return;
-      timer = setTimeout(function () { dead = Date.now() + QUIET; late = true; give(hit); }, Date.now() < dead ? 0 : LIMIT);
+      timer = setTimeout(function () {
+        dead = Date.now() + QUIET;
+        late = true;
+        give(hit);
+        if (page) until(e, alive());
+      }, Date.now() < dead ? 0 : LIMIT);
     });
     net.then(function (res) {
       var take = function (hit) { clearTimeout(timer); if (hit) give(hit); else if (!over) { over = true; answer(res); looked.then(drop); } };
@@ -434,12 +528,12 @@ function fromSite(e, req, past) {
 /* the files the page loaded before this worker was in charge: kept too (from the browser's own cache while it still
    has them), each unless a copy is kept already, under whatever address (a voice asked for twice, tp-sound.js, does not
    come down once more); then what a full phone left undone as this worker took charge (bring), and, with the room that
-   makes, the files that still have no copy */
+   makes, the files that still have no copy; and then the copies are looked at (look) */
 self.addEventListener('message', function (e) {
   if (e.data && e.data.turn) { self.skipWaiting(); return; }
   var urls = e.data && Array.isArray(e.data.keep) ? e.data.keep.slice(0, 500) : [];
   if (!urls.length) return;
-  e.waitUntil(keepAll(urls).then(bring).then(function () { return keepAll(urls); }));
+  e.waitUntil(keepAll(urls).then(bring).then(function () { return keepAll(urls); }).then(look));
 });
 function keepAll(urls) {
   return caches.open(CACHE).then(function (c) {

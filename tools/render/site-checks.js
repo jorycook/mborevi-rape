@@ -3,26 +3,28 @@
 // are open, or when the browser keeps nothing), «Abrir sin lo jugado», the phone's Back (also with the browser's own
 // Back, which skips entries a page adds without a tap), windows too short for the app and phones held sideways, a board
 // that fails to load or to draw, a file missing from the site, a slow connection (also over HTTP/2, the boards one
-// after another), no connection at all (sw.js: a second visit, a reload, a deploy, the kill switch; «Probar de nuevo»
-// offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a tongue twister, with the voice
-// off), the early sound file, a voice file late, stalled, failed or with a damaged clip, the loading screen and its one
-// wave of boards, the fonts a first visit loads, the share tags, a few runtime details; and the screens around the
-// path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being
-// written and a grade played through, a unit reopened, the home language and the grade changed from the grown-ups'
-// screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone advice and where the progress is
-// kept, the windows of small phones; a tongue twister's run stopped by a page put aside; the words from before that a
-// night opens on; several children on one phone, each with a path of their own; larger letters on the screens a family
-// reads; the path where all of these meet; the grown-ups' screen of such a phone (away and back, its questions, an
-// opened unit put away) and its board that asks who plays, held sideways too; a visit cut after a deploy, with the
-// site's worker of today and of before (sw.js, runtime/dc.js, index.html); and the listening page (voces/voces.html),
-// whose marks stay in the browser. A context whose requests page.route rewrites blocks the service worker, which would
-// hide them.
+// after another), what a phone that has the site asks for, on an ordinary day and after a deploy (sw.js, and the list
+// of the files in index.html, tools/files.js), no connection at all (a second visit, a reload, a deploy, the kill
+// switch; «Probar de nuevo» offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a
+// tongue twister, with the voice off), the early sound file, a voice file late, stalled, failed or with a damaged clip,
+// the loading screen and its one wave of boards, the fonts a first visit loads, the share tags, a few runtime details;
+// and the screens around the path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's
+// pick, a grade still being written and a grade played through, a unit reopened, the home language and the grade
+// changed from the grown-ups' screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone
+// advice and where the progress is kept, the windows of small phones; a tongue twister's run stopped by a page put
+// aside; the words from before that a night opens on; several children on one phone, each with a path of their own;
+// larger letters on the screens a family reads; the path where all of these meet; the grown-ups' screen of such a phone
+// (away and back, its questions, an opened unit put away) and its board that asks who plays, held sideways too; a visit
+// cut after a deploy, with the site's worker of today and of before (sw.js, runtime/dc.js, index.html); and the
+// listening page (voces/voces.html), whose marks stay in the browser. A context whose requests page.route rewrites
+// blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 // ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
 // commands at once: about 40 minutes in one, much of it checks 21 to 34 (lines that are slow, or answer nothing).
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
 const recall = require('./recall.js');
+const LIST = require('../files.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -240,12 +242,16 @@ async function slowH2(b0, pause) {
   }
 }
 
-/* A server of the repository that behaves as GitHub Pages does for caching (max-age, a strong ETag, 304), for the
-   checks without a connection: set({ maxAge }) changes the time the browser may keep a file, set({ down: true }) drops
-   every connection (no network at all, whatever asks: the page, its service worker or the browser), and
-   set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch), set({ hang: '/path' })
-   leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists when each ask
-   for the watched files came (set({ watch: '/path' or /re/ }): its address with its query, and the time).
+/* A server of the repository that behaves as GitHub Pages does for caching (max-age, a strong ETag that ends with the
+   file's size, 304), for the checks without a connection: set({ maxAge }) changes the time the browser may keep a file,
+   set({ down: true }) drops every connection (no network at all, whatever asks: the page, its service worker or the
+   browser), and set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch), set({ hang:
+   '/path' }) leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists when
+   each ask for the watched files came (set({ watch: '/path' or /re/ }): its address with its query, and the time).
+   The start page's list of the files' versions (tools/files.js) is always that of the files as they are served, as a
+   deploy's is; unless set({ listed: { '/path': text } }) says how the list has one: a list that nobody renewed, or a
+   deploy whose files have not all reached the server. Asks for a file's size alone (HEAD) are not among asks(): heads()
+   has their paths. set({ ago: seconds }) dates every answer so long before (one that the browser has kept for a while).
    set({ deploy: text }) makes another ETag of every file, also of those that are the same, as each deploy on GitHub
    Pages does (without it, a file that has not changed is answered with a 304). set({ dead: true })
    takes every ask and answers none (a line that is up and goes nowhere); dead: 'after index' does so from the start
@@ -257,28 +263,36 @@ async function slowH2(b0, pause) {
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
-  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stall: null, stamp: '', wait: 0, lose: null, sent: null, deploy: '' };
-  const asks = [];
+  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stall: null, stamp: '', wait: 0, lose: null, sent: null, deploy: '', listed: {}, ago: 0 };
+  const asks = [], heads = [];
+  /* a file as it is served (its path) */
+  const served = (u) => {
+    const body = opts.files[u] != null ? Buffer.from(opts.files[u]) : fs.readFileSync(path.join(ROOT, u));
+    return opts.stamp && /\.(html|js|css)$/.test(u) ? Buffer.concat([body, Buffer.from(opts.stamp)]) : body;
+  };
+  const listed = (f) => (opts.listed['/' + f] != null ? Buffer.from(opts.listed['/' + f]) : served('/' + f));
   const srv = http.createServer((req, res) => { if (opts.wait) setTimeout(() => answer(req, res), opts.wait); else answer(req, res); });
   const answer = (req, res) => {
     if (opts.down) { req.socket.destroy(); return; }
     let u = decodeURIComponent(req.url.split('?')[0]);
-    if (opts.watch && (opts.watch.test ? opts.watch.test(u) : u === opts.watch)) asks.push({ url: req.url, at: Date.now() });
-    if (opts.hang && u === opts.hang) { opts.hang = ''; return; }
+    const size = req.method === 'HEAD';
+    if (!size && opts.watch && (opts.watch.test ? opts.watch.test(u) : u === opts.watch)) asks.push({ url: req.url, at: Date.now() });
+    if (!size && opts.hang && u === opts.hang) { opts.hang = ''; return; }
     if (opts.dead === true) return;
     if (opts.lose && opts.lose.test(u)) { req.socket.destroy(); return; }
     if (u.endsWith('/')) u += 'index.html';
     if (opts.dead && u === '/index.html') opts.dead = true;
     const file = path.join(ROOT, u);
     if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
-    const own = opts.files[u];
     let body;
-    try { body = own != null ? Buffer.from(own) : fs.readFileSync(file); } catch (e) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
-    if (opts.stamp && /\.(html|js|css)$/.test(u)) body = Buffer.concat([body, Buffer.from(opts.stamp)]);
-    const etag = '"' + crypto.createHash('sha1').update(body).update(opts.deploy).digest('hex').slice(0, 16) + '"';
+    try { body = served(u); } catch (e) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
+    if (u === '/index.html' && Object.keys(LIST.listed(String(body))).length) body = Buffer.from(LIST.renewed(String(body), listed));
+    const etag = '"' + crypto.createHash('sha1').update(body).update(opts.deploy).digest('hex').slice(0, 16) + '-' + body.length.toString(16) + '"';
     const head = { 'cache-control': 'max-age=' + opts.maxAge, etag, 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+    if (opts.ago) head.date = new Date(Date.now() - 1000 * opts.ago).toUTCString();
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); res.end(); return; }
     head['content-length'] = body.length;
+    if (size) { heads.push(u); res.writeHead(200, head); res.end(); return; }
     if (opts.sent) opts.sent(u, body);
     res.writeHead(200, head);
     if (opts.stall && opts.stall.test(u)) { opts.stall = null; res.write(body.subarray(0, body.length >> 1)); return; }
@@ -286,7 +300,7 @@ async function pagesLike() {
     res.end(body);
   };
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
-  return { url: 'http://127.0.0.1:' + srv.address().port + '/', set: (o) => Object.assign(opts, o), asks: () => asks.slice(),
+  return { url: 'http://127.0.0.1:' + srv.address().port + '/', set: (o) => Object.assign(opts, o), asks: () => asks.slice(), heads: () => heads.slice(),
     close: () => { srv.closeAllConnections(); return new Promise((ok) => srv.close(ok)); } };
 }
 
@@ -1522,16 +1536,18 @@ const copiesOf = (p) => p.evaluate(async () => {
            made to fail (the context's routes reach the worker's own requests). Dropped twice, the third ask gets the
            new engine, which runs, and the version mark is the one of a visit where nothing dropped; dropped every time,
            the copy is taken after three asks, and the mark counts the copy's text (the version before the deploy). With
-           no connection at all, the copies are taken at once; with the phone online but no answer from the site (a line
-           that is down), the runtime's own file waits for its asks and the boards and scripts then take their copies
-           at once. What the page asks for is read from its own fetch() */
+           no connection at all, the copies are taken at once. So they are with the phone online but no answer from the
+           site (a line that is down), where they are the very versions that the page names; where they are not (the
+           start page of a deploy has come, and none of its files), the runtime's own file waits for its asks and the
+           boards and scripts then take their copies at once. What the page asks for is read from its own fetch(): copy,
+           an answer the worker marks so; sure, one it says to be the version asked for */
         site.set({ files: {}, maxAge: 2 });
         const ctx = await b.newContext(phone);
         await ctx.addInitScript(() => {
           const asks = window.__tpAsks = [], f = window.fetch;
           window.fetch = function (u) {
             const url = String(u && u.url || u), at = performance.now();
-            return f.apply(this, arguments).then((r) => { asks.push({ url, copy: !!r.headers.get('X-Mborevi-Copy'), at: Math.round(at) }); return r; });
+            return f.apply(this, arguments).then((r) => { asks.push({ url, copy: !!r.headers.get('X-Mborevi-Copy'), sure: !!r.headers.get('X-Mborevi-Version'), at: Math.round(at) }); return r; });
           };
         });
         const markOf = async (p) => { let m = ''; for (let i = 0; i < 40 && !m; i++) { m = await p.evaluate(() => (window.DC && window.DC.build()) || '').catch(() => ''); if (!m) await p.waitForTimeout(250); } return m; };
@@ -1562,7 +1578,7 @@ const copiesOf = (p) => p.evaluate(async () => {
           const asks = window.__tpAsks = [], f = window.fetch;
           window.fetch = function (u) {
             const url = String(u && u.url || u), at = performance.now();
-            return f.apply(this, arguments).then((r) => { asks.push({ url, copy: !!r.headers.get('X-Mborevi-Copy'), at: Math.round(at) }); return r; });
+            return f.apply(this, arguments).then((r) => { asks.push({ url, copy: !!r.headers.get('X-Mborevi-Copy'), sure: !!r.headers.get('X-Mborevi-Version'), at: Math.round(at) }); return r; });
           };
         });
         const first2 = await firstVisit(ctx2);
@@ -1582,24 +1598,41 @@ const copiesOf = (p) => p.evaluate(async () => {
         const t0 = Date.now();
         const v3 = await visit(ctx2);
         const secs3 = (Date.now() - t0) / 1000;
-        const off = { dc: await asked(v3.p, /runtime\/dc\.js/), course: await asked(v3.p, /tp-course\.js/), boards: await asked(v3.p, /\.dc\.html/) };
+        const askedAll = async (v) => ({ dc: await asked(v.p, /runtime\/dc\.js/), course: await asked(v.p, /tp-course\.js/), boards: await asked(v.p, /\.dc\.html/) });
+        const once = (l) => l.length >= 20 && new Set(l.map((a) => a.url)).size === l.length;
+        const told = (secs, a) => `${secs.toFixed(1)} s; asks: runtime ${a.dc.length}, engine ${a.course.length}, boards ${a.boards.length} (${new Set(a.boards.map((x) => x.url)).size} files; ${a.boards.filter((x) => x.copy).length} marked copies, ${a.boards.filter((x) => x.sure).length} the version asked for)`;
+        const off = await askedAll(v3);
         await v3.p.close();
         await offline(ctx2, false);
         check('…without a connection the copies are taken at once: one ask for each file, and the app opens on the path',
-          /NOCHE/.test(v3.t) && off.dc.length === 1 && off.course.length === 1 && off.boards.length >= 20 && new Set(off.boards.map((a) => a.url)).size === off.boards.length && off.boards.every((a) => a.copy),
-          `${secs3.toFixed(1)} s; asks: runtime ${off.dc.length}, engine ${off.course.length}, boards ${off.boards.length} (${new Set(off.boards.map((a) => a.url)).size} files)`);
-        /* the phone online, the site not answering (every connection dropped): the runtime's own file is asked three
-           times, then the line is down and the boards and scripts take their copies at once */
+          /NOCHE/.test(v3.t) && off.dc.length === 1 && off.course.length === 1 && off.course[0].copy && once(off.boards) && off.boards.concat(off.dc).every((a) => a.sure), told(secs3, off));
+        /* the phone online, the site not answering (every connection dropped): what the phone has of the version that
+           the page names waits for nothing; then a deploy that changed every file, of which only the start page has
+           come: the runtime's own file is asked three times, then the line is down and the boards and scripts take
+           their copies at once */
+        site.set({ files: {}, down: false });
+        const whole = await visit(ctx2); await copied(whole.p); await whole.p.close();
         site.set({ down: true });
         const t1 = Date.now();
         const v4 = await visit(ctx2);
-        const secs4 = (Date.now() - t1) / 1000;
-        const down = { dc: await asked(v4.p, /runtime\/dc\.js/), course: await asked(v4.p, /tp-course\.js/), boards: await asked(v4.p, /\.dc\.html/) };
+        const secs4 = (Date.now() - t1) / 1000, down = await askedAll(v4);
         await v4.p.close();
+        check('…online with a line that is down, the files that the phone has as the page names them are asked for once, and wait for nothing',
+          /NOCHE/.test(v4.t) && down.dc.length === 1 && down.course.length === 1 && once(down.boards) && down.boards.concat(down.dc, down.course).every((a) => a.sure), told(secs4, down));
+        site.set({ down: false, stamp: '\n', lose: /^\/(project|runtime)\// });
+        const v5 = await visit(ctx2), marks = [await markOf(v5.p)], came = await askedAll(v5);
+        await v5.p.close();
+        site.set({ down: true, stamp: '', lose: null });
+        const t2 = Date.now();
+        const v6 = await visit(ctx2);
+        const secs6 = (Date.now() - t2) / 1000, stale = await askedAll(v6);
+        marks.push(await markOf(v6.p));
+        await v6.p.close();
         site.set({ down: false });
-        check('…online with a line that is down: the runtime\'s file is asked three times, then the boards and scripts take their copies at once, and the app opens on the path',
-          /NOCHE/.test(v4.t) && down.dc.length === 3 && down.dc.every((a) => a.copy) && down.course.length === 1 && down.boards.length >= 20 && new Set(down.boards.map((a) => a.url)).size === down.boards.length,
-          `${secs4.toFixed(1)} s; asks: runtime ${down.dc.length}, engine ${down.course.length}, boards ${down.boards.length} (${new Set(down.boards.map((a) => a.url)).size} files)`);
+        const thrice = (a) => a.dc.length === 3 && a.course.length === 1 && once(a.boards) && a.boards.concat(a.dc, a.course).every((x) => x.copy);
+        check('…where the start page of a deploy has come and none of its files, the runtime\'s file is asked three times, then the boards and scripts take their copies at once, and the app opens on the path; so it does with the whole line down',
+          /NOCHE/.test(v5.t) && thrice(came) && /NOCHE/.test(v6.t) && thrice(stale), told(0, came) + ' | ' + told(secs6, stale));
+        check('…and the version mark is that of the files that run, the ones before the deploy', marks.every((m) => m && m === marks[0]) && marks[0] === before, marks.join(', ') + '; before: ' + before);
         site.set({ files: {}, maxAge: 600 });
         await ctx2.close();
         await ctx.close();
@@ -4226,7 +4259,8 @@ const copiesOf = (p) => p.evaluate(async () => {
       const ctx = await b.newContext(phone), first = await firstVisit(ctx);
       const had = new Set(site.asks().map((a) => a.url.split('?')[0]));
       await first.p.close();
-      /* a visit: what it asks for of all that, which voice it has, and how many of the letters' files it is written in */
+      /* a visit: what it asks for of all that, which voice it has, and how many of the letters' files it is
+         written in */
       const next = async (o) => {
         const n = site.asks().length;
         site.set(o || {});
@@ -4251,6 +4285,110 @@ const copiesOf = (p) => p.evaluate(async () => {
       check('a site caught between two versions gives the voice before under the new one\'s address: that one is heard, and the next visit asks again and has the new one',
         half.voice === 2 && half.clips > 0 && half.asks.length === 1 && whole.voice === 3 && whole.asks.length === 1 && last.voice === 3 && !last.asks.length, JSON.stringify([half, whole, last]));
       await ctx.close();
+    } finally { await site.close(); }
+  }
+
+  // 85. the list of the files the app is made of, each with its version (window.__tpFiles, index.html: every board, its
+  //     scripts and the runtime; tools/files.js writes it). On an ordinary day a visit asks for the start page and for
+  //     none of them, and after a deploy for the ones that have changed, though every file has another ETag: a board
+  //     that changed is on the screen at that visit, and later without a connection. The deploy is there too for a
+  //     visit within ten minutes of the last one, for which the browser has a start page of its own, and in a tab that
+  //     is gone back to. Where the site is caught halfway through a deploy (the start page of the new version, a board
+  //     of the one before), that visit runs what came, and the next one has it all. Where somebody changed a board and
+  //     did not renew the list, a phone that has the board shows it as it was, finds out from the file's size, which it
+  //     asks for once the app has started, and has the new one from the next visit on; a phone that has it not shows
+  //     the new one at once. The version mark is the same at each visit of one version, however its files came
+  if (want(85)) {
+    const site = await pagesLike(), { START, visit, offline, copied, firstVisit } = visits(site);
+    const MAIN = '/project/Main.dc.html', was = fs.readFileSync(path.join(ROOT, MAIN), 'utf8');
+    const main = (n) => { const text = was.replace("|| 'Para grandes'", "|| 'Para grandes " + n + "'"); if (text === was) throw new Error('Main.dc.html has no button for the grown-ups'); return { [MAIN]: text }; };
+    const markOf = async (p) => { let m = ''; for (let i = 0; i < 40 && !m; i++) { m = await p.evaluate(() => (window.DC && window.DC.build()) || '').catch(() => ''); if (!m) await p.waitForTimeout(250); } return m; };
+    /* the worker has looked at its copies: it has noted the start page it has now */
+    const noted = async (p) => {
+      for (let i = 0; i < 60; i++) {
+        const ok = await p.evaluate(async () => {
+          const c = await caches.open('mborevi-rape-1'), page = await c.match('./', { ignoreSearch: true }), note = await c.match('sw-look');
+          return !!page && !!note && (await note.json()).page === page.headers.get('etag');
+        }).catch(() => false);
+        if (ok) return true;
+        await p.waitForTimeout(250);
+      }
+      return false;
+    };
+    const ctx = await b.newContext(phone);
+    /* a visit: which button for the grown-ups the path has, what was asked for (the start page, and the app's own
+       files), how many sizes, how much came down (KB, as the files are), and the version mark */
+    const next = async (o, how) => {
+      /* (a start page with the date of the last one, to the second, is taken for that one: sw.js, today) */
+      await new Promise((ok) => setTimeout(ok, 1100));
+      const n = site.asks().length, h = site.heads().length;
+      let bytes = 0;
+      site.set({ files: {}, listed: {}, sent: (u, body) => { bytes += body.length; }, ...o });
+      const v = how ? { p: how, t: await how.goBack({ waitUntil: 'load' }).then(() => how.waitForSelector('text=NOCHE 3 DE 3', { timeout: 20000 })).then(() => frameText(how)) } : await visit(ctx);
+      const mark = await markOf(v.p), kept = await copied(v.p), look = await noted(v.p);
+      const asks = site.asks().slice(n).map((a) => a.url.slice(1));
+      if (!how) await v.p.close();
+      return { opens: /NOCHE 3 DE 3/.test(v.t), says: (/Para grandes( \w+)?(?= UNIDAD)/.exec(v.t) || ['?'])[0], page: asks.filter((u) => !u || /^index\.html/.test(u)).length, app: asks.filter((u) => /^(project|runtime)\//.test(u)), others: asks.filter((u) => u && !/^(index\.html|project\/|runtime\/)/.test(u)), sizes: site.heads().length - h, kb: Math.round(bytes / 1024), mark, kept: kept && look };
+    };
+    const said = (r) => JSON.stringify(r), only = (r, re) => r.app.length === 1 && re.test(r.app[0]), MARKED = /^project\/Main\.dc\.html\?v=[0-9a-f]{10}$/;
+    try {
+      site.set({ deploy: 'one', maxAge: 0, watch: /./ });
+      const first = await firstVisit(ctx), mark = await markOf(first.p);
+      await noted(first.p); await first.p.close();
+      const day = await next();
+      check('an ordinary day: a visit asks for the start page, and for none of the files the app is made of', day.opens && day.kept && day.page === 1 && !day.app.length && !day.sizes && day.others.length <= 3 && day.says === 'Para grandes', said(day));
+      const same = await next({ deploy: 'two' });
+      check('…and so does the first one after a deploy that changed none of them, which gives every file another ETag; it asks for their sizes, once', same.opens && same.page === 1 && !same.app.length && same.sizes > 30 && same.kb < 150, said(same));
+      const two = await next({ deploy: 'three', files: main('dos') });
+      await offline(ctx, true);
+      const off = await next({ files: main('dos') });
+      await offline(ctx, false);
+      const then = await next({ files: main('dos') });
+      check('a deploy that changes one board brings that board and the start page alone, and it is on the screen at that visit', two.opens && two.says === 'Para grandes dos' && only(two, MARKED) && two.page === 1 && two.kb < 400, said(two));
+      check('…and later, without a connection and with one, and nothing more is asked for', [off, then].every((r) => r.opens && r.says === 'Para grandes dos' && !r.app.length && !r.sizes), said([off, then]));
+      check('the version mark is the same at each visit of one version, also without a connection, and another once a board has changed', !!mark && day.mark === mark && same.mark === mark && !!two.mark && two.mark !== mark && off.mark === two.mark && then.mark === two.mark, [mark, day.mark, same.mark, two.mark, off.mark, then.mark].join(' '));
+      /* within ten minutes of the last visit */
+      await next({ files: main('dos'), maxAge: 600 });
+      const soon = await next({ files: main('tres'), deploy: 'four' });
+      /* …and some minutes after it, the worker started anew */
+      await next({ files: main('tres'), ago: 200, deploy: 'five' });
+      const side = await ctx.newPage(), cdp = await ctx.newCDPSession(side);
+      await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); await cdp.detach(); await side.close();
+      const later = await next({ files: main('cuatro'), ago: 0, deploy: 'six' });
+      check('a deploy is there at the next visit too where the browser would answer with the start page it keeps for ten minutes: seconds after the last visit, or minutes, with the worker started anew',
+        soon.says === 'Para grandes tres' && only(soon, MARKED) && later.says === 'Para grandes cuatro' && only(later, MARKED), said([soon, later]));
+      /* a tab gone back to: the browser would show it the page as it was, whatever its age */
+      const tab = await ctx.newPage();
+      await tab.goto(START, { waitUntil: 'load' }); await tab.waitForSelector('text=NOCHE 3 DE 3', { timeout: 20000 });
+      await tab.goto(site.url + 'README.md', { waitUntil: 'load' });
+      const back = await next({ files: main('cinco'), deploy: 'seven' }, tab);
+      await tab.close();
+      check('…and in a tab that is gone back to', back.says === 'Para grandes cinco' && only(back, MARKED), said(back));
+      /* the site caught halfway: the new start page, whose list has the new board, and the board as it was */
+      site.set({ maxAge: 0 });
+      const half = await next({ files: main('cinco'), listed: main('seis'), deploy: 'eight' }), whole = await next({ files: main('seis') }), last = await next({ files: main('seis') });
+      check('a site caught halfway through a deploy gives the board before under the new one\'s address: that visit runs it, the next one asks again and has the new one, and the one after that asks for nothing',
+        half.opens && half.says === 'Para grandes cinco' && only(half, MARKED) && whole.says === 'Para grandes seis' && only(whole, MARKED) && last.says === 'Para grandes seis' && !last.app.length, said([half, whole, last]));
+      check('…and the version mark is that of the files that run: at that visit, the version before', !!half.mark && half.mark === back.mark && !!whole.mark && whole.mark !== half.mark && last.mark === whole.mark, [back.mark, half.mark, whole.mark, last.mark].join(' '));
+      /* a board changed, and nobody renewed the list */
+      const wrong = { files: main('siete'), listed: main('seis'), deploy: 'nine' };
+      const old = await next(wrong), found = await next(wrong);
+      await offline(ctx, true);
+      const kept = await next(wrong);
+      await offline(ctx, false);
+      const other = await b.newContext(phone), fresh = await firstVisit(other), shows = await frameText(fresh.p);
+      await other.close();
+      check('a board changed without renewing the list: a phone that has it shows it as it was, and asks for the files\' sizes', old.opens && old.says === 'Para grandes seis' && !old.app.length && old.sizes > 30, said(old));
+      check('…from the next visit on it has the new one, without a connection too; a phone that has it not shows it at once', found.says === 'Para grandes siete' && only(found, MARKED) && kept.opens && kept.says === found.says && /Para grandes siete/.test(shows), said([found, kept]) + ' | ' + shows.slice(0, 40));
+      await ctx.close();
+      /* a browser that cannot work out a file's version, nor let go of a request, in a window that has no worker */
+      site.set({ files: main('nueve'), listed: {}, deploy: 'ten' });
+      const poor = await b.newContext({ ...phone, serviceWorkers: 'block' }), good = await b.newContext({ ...phone, serviceWorkers: 'block' });
+      await poor.addInitScript(() => { Object.defineProperty(Crypto.prototype, 'subtle', { value: undefined }); window.AbortController = undefined; });
+      const marks = [];
+      for (const c of [poor, good, poor]) { const v = await visit(c); marks.push([/Epáy/.test(v.t), await markOf(v.p)]); await v.p.close(); }
+      await poor.close(); await good.close();
+      check('a browser with no crypto.subtle, no AbortController and no worker opens the app, with the same version mark', marks.every(([opens, m]) => opens && m && m === marks[1][1]), said(marks));
     } finally { await site.close(); }
   }
 

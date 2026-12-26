@@ -469,6 +469,49 @@
   var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words',
     'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'YesNo', 'Catch', 'Check',
     'Shine', 'Scene', 'Mborevi'];
+  /* The version of each file the app is made of: the first ten signs of its SHA-1. (tools/files.js writes them, after
+     any change to one of the files; tests/test-files.js fails while one is not right.) A file is asked for with its
+     version in the address, which the site's worker answers with the phone's own copy where that is the very version
+     (sw.js): so after a deploy only what has changed comes down, and on an ordinary day this page alone. The runtime is
+     handed the list, for the boards and their scripts. A file that is not in it is asked for by its name alone */
+  window.__tpFiles = {
+    'project/App.dc.html': 'a82b8e12af',
+    'project/Build.dc.html': 'c74a146ae3',
+    'project/Catch.dc.html': '2b02810173',
+    'project/Check.dc.html': 'dbf024a57e',
+    'project/Grade.dc.html': 'f6f1a7f448',
+    'project/Grownups.dc.html': '894e9c6608',
+    'project/Home.dc.html': '052b4886f4',
+    'project/House.dc.html': '0f040b4e3d',
+    'project/Letters.dc.html': '071ae62d2f',
+    'project/Main.dc.html': 'ba7f3c79b3',
+    'project/Make.dc.html': 'd991f7e0bc',
+    'project/Map.dc.html': 'fd4afeb1c6',
+    'project/Mborevi.dc.html': '50c702f445',
+    'project/Meet.dc.html': '05f7df7ae7',
+    'project/Order.dc.html': '21e89a26f1',
+    'project/Pairs.dc.html': 'a633ff9ab3',
+    'project/Pick.dc.html': 'c74893c160',
+    'project/Players.dc.html': 'ef217b7f17',
+    'project/Ready.dc.html': '55412bcb14',
+    'project/Say.dc.html': '6b7e35844c',
+    'project/Scene.dc.html': 'f6ab88c56b',
+    'project/Shine.dc.html': '79b7233dd7',
+    'project/Sky.dc.html': 'c545c313b9',
+    'project/Story.dc.html': '7ce2b7bf70',
+    'project/Tonight.dc.html': '21674f4fe6',
+    'project/Welcome.dc.html': 'a69dfd3521',
+    'project/Words.dc.html': 'fcd9a97ee7',
+    'project/YesNo.dc.html': '605e3f82bf',
+    'project/tp-course.js': '3e80b57a54',
+    'project/tp-grades.js': 'ec5f2f5f62',
+    'project/tp-pics.js': 'ee6e2f36d7',
+    'project/tp-sky.js': '53c551a285',
+    'project/tp-sound.js': '877564b820',
+    'runtime/dc.js': '5899760cb1',
+    'runtime/fonts/fonts.css': 'f0ff2f6287'
+  };
+  function versioned(file) { var v = (window.__tpFiles || {})[file]; return v ? file + '?v=' + v : file; }
   /* the loading picture (Mborevi'i asleep on the moon), whose bar fills as the page's own files come in, one step each
      as it arrives (React's two, the runtime, the boards and the engine's scripts, not the voice files): on a slow line
      they come one after another, and the bar moves with them. Without a way to see the files arrive (an old browser),
@@ -596,8 +639,8 @@
      only after the network has been asked again twice, 0.8 s later and 2 s after that, as the runtime does for the
      boards and their scripts (a copy may be of an earlier version of the site); at once when the phone says it has no
      connection. When every ask met the copy, the line is down, and the runtime is told so (it then takes the copies
-     at once). Its text goes into the app's version mark (DC.build): read again from the browser's cache when this
-     download did not come through */
+     at once). Its text is looked at for the app's version mark (DC.build): read again from the browser's cache when
+     this download did not come through */
   var runtimeText = '', lineDown = 0, AGAIN = [800, 2000];
   function fetchRuntime() {
     var ctl = null, n = 0;
@@ -620,7 +663,7 @@
     var ask = function () {
       ctl = typeof AbortController === 'function' ? new AbortController() : null;
       since = Date.now();
-      return fetch('runtime/dc.js', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      return fetch(versioned('runtime/dc.js'), { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
         since = Date.now();
         if (!r.ok) { var e = new Error('runtime/dc.js answered ' + r.status); e.answered = true; throw e; }
         var copy = !!(r.headers && r.headers.get('X-Mborevi-Copy'));
@@ -658,7 +701,7 @@
     if (window.DC) return Promise.resolve();
     return new Promise(function (ok, no) {
       var s = document.createElement('script');
-      s.src = 'runtime/dc.js';
+      s.src = versioned('runtime/dc.js');
       s.onload = ok;
       s.onerror = function () { var e = new Error('runtime/dc.js did not load'); e.network = true; no(e); };
       document.head.appendChild(s);
@@ -670,15 +713,16 @@
     if (setUp) return;
     setUp = true;
     if (!runtimeText) {
-      fetch('runtime/dc.js', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      fetch(versioned('runtime/dc.js'), { cache: 'force-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
         if (t) { runtimeText = t; DC.configure({ also: [t] }); }
       }, function () {});
     }
     /* a link between boards opens the app again; the fonts come from this site, not from Google; a screen that keeps
        failing at once may be broken by what is kept: the page can then offer to open the app without it, which sets it
        aside until the app has changed */
-    DC.configure({ boardLinks: 'app', fonts: { 'https://fonts.googleapis.com/css2': 'runtime/fonts/fonts.css' },
-      also: [runtimeText], down: lineDown, startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
+    DC.configure({ files: window.__tpFiles, also: [runtimeText], down: lineDown, boardLinks: 'app',
+      fonts: { 'https://fonts.googleapis.com/css2': versioned('runtime/fonts/fonts.css') },
+      startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
     /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere */
     window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); }, shows: shows, install: install };
   }

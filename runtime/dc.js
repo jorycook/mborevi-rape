@@ -20,7 +20,8 @@
   var SELF = (document.currentScript && document.currentScript.src) || document.baseURI; /* this file's URL */
   /* boardLinks: 'viewer' opens a linked board in runtime/board.html, 'app' opens the page that mounted the app (a new
      tab then starts the app again). fonts: a map from a stylesheet URL prefix to the URL to use instead (the site
-     serves its own copy of the Google fonts). */
+     serves its own copy of the Google fonts). files: the version of each file of the app, by its address from the page
+     (window.__tpFiles, index.html), for at() and build(), below; every other page goes without. */
   var options = { boardLinks: 'viewer', fonts: null };
   var NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/; /* a sibling board's name: no slashes, no scheme */
 
@@ -429,20 +430,28 @@
   /* ---------- boards: load, compile, wrap ---------- */
   var boards = {}, scripts = {};
   function resolve(url, base) { return new URL(url, base || document.baseURI).href; }
+  /* The address a file is asked for at: with its version, where the page has a list of them (configure's files). The
+     site's worker answers such an address with the phone's own copy, at once, where that is the very version (sw.js),
+     so that after a deploy only what has changed comes down. Everything else here knows a file by its plain address. */
+  var listed = {};
+  function at(url) { return listed[url] ? url + '?v=' + listed[url] : url; }
   /* a script is revalidated first (GitHub Pages lets browsers keep files for 10 minutes; a board revalidated next to
      an engine from the cache would not match after a deploy), then added as a <script> that the browser runs in
      order; one that throws while it runs counts as failed */
   function runScript(src) {
     if (scripts[src]) return scripts[src];
     var p = new Promise(function (ok, fail) {
-      var el = document.createElement('script'), err = null;
-      var onerr = function (ev) { if (ev.filename === src) err = ev.error || new Error(ev.message); };
+      var el = document.createElement('script'), err = null, from = at(src);
+      var onerr = function (ev) { if (ev.filename === from) err = ev.error || new Error(ev.message); };
       window.addEventListener('error', onerr);
-      el.src = src;
+      el.src = from;
       el.async = false;
       el.onload = function () { window.removeEventListener('error', onerr); if (err) fail(err); else ok(); };
       el.onerror = function () { window.removeEventListener('error', onerr); var e = new Error('could not load ' + src); e.network = true; fail(e); };
       document.head.appendChild(el);
+      /* (its download has begun, so this changes none: tp-sound.js looks for its own tag by its plain address, to ask
+         for the voices beside it) */
+      el.setAttribute('src', src);
     }).catch(function (e) { delete scripts[src]; throw e; });
     return (scripts[src] = p);
   }
@@ -464,9 +473,10 @@
      not the connection's; a request that does not come through is left to the <script>, which asks again. An answer
      from the service worker's copy is taken only once the network has been asked again (ask(), below). */
   function revalidate(src) {
-    return ask(src).then(function (text) { marks[src] = hash(text); }, function (e) {
+    var counts = count(src);
+    return ask(src).then(function (got) { took(src, got); }, function (e) {
       if (e && e.answered) { delete freshness[src]; throw e; }
-      unread[src] = true;
+      if (counts) unread[src] = true;
     });
   }
   /* The site's service worker (sw.js) answers a request the network did not answer with the copy it keeps of the
@@ -475,7 +485,10 @@
      go together: so a copy is taken only after the network has been asked again twice, 0.8 s later and 2 s after
      that. It is taken at once when the phone says it has no connection, and when the line is down: the asks for
      another file met the copy every time, and nothing has come from the network since (each file would only wait in
-     turn; DC.configure({ down }) passes on the page's own finding). The version mark counts the text that is taken. */
+     turn; DC.configure({ down }) passes on the page's own finding). The version mark counts the text that is taken.
+     A copy that is the very version asked for (at) is no such answer: the worker gives it at once, without a word to
+     the network, and says which version it is (X-Mborevi-Version). It is taken as it comes, and says nothing of the
+     line. */
   var AGAIN = [800, 2000];
   var line = { net: 0, down: 0 }; /* when an answer last came from the network, and when a file's asks last all met the copy */
   function offline() { return typeof navigator !== 'undefined' && navigator.onLine === false; }
@@ -484,30 +497,32 @@
     return down > 0 && down >= line.net;
   }
   function later(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-  /* one request for a file, read as it comes: its text, and whether the copy answered */
+  /* one request for a file, read as it comes: its text, whether the copy answered, and whether that is, for sure, the
+     version the page names */
   function once(url) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var stop = ctl ? watch(ctl) : function () {};
-    return fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+    return fetch(at(url), { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
       heard();
       if (!r.ok) { var e = new Error(url + ' answered ' + r.status); e.answered = true; throw e; }
       var copy = !!(r.headers && r.headers.get('X-Mborevi-Copy'));
-      if (!copy) line.net = Date.now();
-      return readText(r).then(function (text) { stop(); return { text: text, copy: copy }; });
+      var sure = !!(r.headers && listed[url] && r.headers.get('X-Mborevi-Version') === listed[url]);
+      if (!copy && !sure) line.net = Date.now();
+      return readText(r).then(function (text) { stop(); return { text: text, copy: copy, sure: sure }; });
     }).catch(function (e) { stop(); throw e; });
   }
-  /* a file's text: the network's answer, or the copy's once the network has been asked again (an ask again that does
-     not come through counts as the network not answering; one the site answers with an error fails, as a first
+  /* a file as it is taken: the network's answer, or the copy's once the network has been asked again (an ask again that
+     does not come through counts as the network not answering; one the site answers with an error fails, as a first
      answer would) */
   function ask(url) {
     return once(url).then(function (got) {
-      if (!got.copy || offline() || lineDown()) return got.text;
+      if (!got.copy || offline() || lineDown()) return got;
       var n = 0;
       var again = function () {
-        if (offline()) return got.text;
-        if (n >= AGAIN.length) { line.down = Date.now(); return got.text; }
+        if (offline()) return got;
+        if (n >= AGAIN.length) { line.down = Date.now(); return got; }
         return later(AGAIN[n++]).then(function () { return once(url); }).then(function (next) {
-          if (!next.copy) return next.text;
+          if (!next.copy) return next;
           got = next;
           return again();
         }, function (e) {
@@ -523,10 +538,10 @@
   function reread(src) {
     if (unread[src] !== true) return;
     unread[src] = 'asking';
-    fetch(src, { cache: 'force-cache' }).then(function (r) {
+    fetch(at(src), { cache: 'force-cache' }).then(function (r) {
       if (!r.ok) throw new Error(src + ' answered ' + r.status);
       return r.text();
-    }).then(function (text) { marks[src] = hash(text); delete unread[src]; }, function () { unread[src] = true; });
+    }).then(function (text) { delete unread[src]; took(src, { text: text }); }, function () { unread[src] = true; });
   }
   /* A download is given up when nothing has arrived for 45 s, counted for all of the page's downloads together (and at
      least 45 s from its own start): on a slow line the boards come one after another (HTTP/2 sends them in turn), and
@@ -570,9 +585,10 @@
      worker in charge such a request is answered with its copy, which ask() takes only once the network has been asked
      again) */
   function fetchText(url, tries) {
-    return ask(url).then(function (text) {
-      marks[url] = hash(text);
-      return text;
+    count(url);
+    return ask(url).then(function (got) {
+      took(url, got);
+      return got.text;
     }).catch(function (e) {
       /* a request that did not come through (not one the site answered with an error): the connection */
       if (e && (e.name === 'TypeError' || e.name === 'AbortError')) e.network = true;
@@ -580,20 +596,61 @@
       return later(800).then(function () { return fetchText(url, 1); });
     });
   }
-  /* Which version of the app this is: a short mark made from the text of every board and script the page has loaded,
-     and of any text the page hands over (DC.configure({ also: [text] }), the runtime's own). The same files give the
-     same mark, however their downloads went; a deploy that changed any of them gives another. '' while a text is
-     missing (a script still being read again, the runtime's text not handed over): the page cannot tell then. */
-  var marks = {}, unread = {};
+  /* Which version of the app this is: a short mark. The same files give the same mark, however their downloads went; a
+     deploy that changed any of them gives another; '' while the page cannot tell (a text still being looked at, a
+     script still being read again, the runtime's text not handed over: DC.configure({ also: [text] })).
+     - Where the page has a list of the files with their versions, the mark is made from the list (but for the letters,
+       .css, which this does not read), whichever of them this visit has asked for. But a file that turned out not to be
+       as the list has it counts as what it is (odd): the phone's older copy, where the network did not answer, or what
+       a site caught between two versions gave.
+     - Elsewhere it is made from the text of every board and script the page has loaded, and the runtime's.
+     Either way it says what the app started with: a file first asked for once the app runs (begun) does not count, or
+     the mark would change under a record set aside by it (tpCourse.forget), which the next visit would take for one of
+     another version, and give back. */
+  var marks = {}, unread = {}, odd = {}, counted = {}, finding = 0, begun = false;
+  function count(url) { if (!begun) counted[url] = true; return !!counted[url]; }
+  /* the version of a text, as the list has it: the first ten signs of its SHA-1; '' in a browser that cannot tell */
+  function versionOf(text) {
+    var can = window.crypto && window.crypto.subtle && typeof TextEncoder === 'function';
+    return !can ? Promise.resolve('') : window.crypto.subtle.digest('SHA-1', new TextEncoder().encode(text)).then(function (sum) {
+      return Array.prototype.map.call(new Uint8Array(sum, 0, 5), function (n) { return (n < 16 ? '0' : '') + n.toString(16); }).join('');
+    }, function () { return ''; });
+  }
+  /* what was taken of a file. (A browser that cannot tell the version takes the network's answer for the one listed,
+     and the copy for another) */
+  function took(url, got) {
+    if (!counted[url]) return;
+    if (!hasList()) { marks[url] = hash(got.text); return; }
+    if (got.sure) { delete odd[url]; return; }
+    finding++;
+    versionOf(got.text).then(function (is) {
+      finding--;
+      if (listed[url] && (is ? is === listed[url] : !got.copy)) { delete odd[url]; return; }
+      odd[url] = is || hash(got.text).toString(16);
+      if (!got.copy) console.warn('dc runtime: ' + url + ' is not as the page lists it (node tools/files.js writes the list)');
+    });
+  }
+  function hasList() { return Object.keys(listed).length > 0; }
+  /* once every text has been looked at, for the mark; the start waits for that two seconds at most */
+  function looked() {
+    var since = Date.now();
+    return new Promise(function (ok) {
+      (function look() { if (!finding || Date.now() - since > 2000) ok(); else setTimeout(look, 10); })();
+    });
+  }
   function hash(text) {
     var h = 2166136261;
     for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
   function build() {
-    if (Object.keys(unread).length) return '';
+    if (Object.keys(unread).length || finding) return '';
     var also = options.also || [], sum = 0;
     for (var i = 0; i < also.length; i++) if (!also[i]) return '';
+    if (hasList()) {
+      var all = Object.assign({}, listed, odd), read = Object.keys(all).filter(function (u) { return !/\.css$/.test(u); });
+      return hash(read.sort().map(function (u) { return u + ' ' + all[u]; }).join('\n')).toString(16);
+    }
     Object.keys(marks).forEach(function (u) { sum = (sum + marks[u]) >>> 0; });
     also.forEach(function (t) { sum = (sum + hash(String(t))) >>> 0; });
     return sum ? sum.toString(16) : '';
@@ -740,8 +797,10 @@
   /* mounts a board (by URL) in an element; resolves when it is on the page */
   var roots = typeof WeakMap === 'function' ? new WeakMap() : null;
   function mount(url, el, props) {
-    return load(url).then(function (board) {
+    var board;
+    return load(url).then(function (b) { board = b; return looked(); }).then(function () {
       var root = roots && roots.get(el);
+      begun = true;
       if (!root) {
         el.textContent = ''; /* a loading message goes */
         root = ReactDOM.createRoot(el);
@@ -751,6 +810,15 @@
       return { board: board, root: root };
     });
   }
-  function configure(o) { Object.keys(o || {}).forEach(function (k) { options[k] = o[k]; }); }
+  function configure(o) {
+    Object.keys(o || {}).forEach(function (k) { options[k] = o[k]; });
+    if (o && o.files) { listed = {}; Object.keys(o.files).forEach(function (f) { listed[resolve(f)] = o.files[f]; }); }
+    /* the runtime's own text, as the page got it: is this the runtime that the list has? */
+    if (o && o.also && o.also[0] && hasList()) {
+      var self = SELF.split('?')[0];
+      counted[self] = true;
+      took(self, { text: o.also[0] });
+    }
+  }
   window.DC = { mount: mount, load: load, configure: configure, build: build, DCLogic: DCLogic };
 })();

@@ -60,7 +60,9 @@ questions for one, in Spanish and on one page, are in [PREGUNTAS.md](PREGUNTAS.m
   «Suena mal».
 - **You found a mistake.** Say it in the [issues](https://github.com/jorycook/mborevi-rape/issues).
 - **You program.** The app is plain HTML and JavaScript, with no build step: what is in this repository is what the
-  site serves. [docs/units.md](docs/units.md) tells how a unit is added.
+  site serves. After any change to a board or a script, run `node tools/files.js`: it writes the file's new version into
+  `index.html`, by which a phone knows what to ask for ([more](docs/offline.md)). [docs/units.md](docs/units.md) tells
+  how a unit is added.
 
 ## On your computer
 

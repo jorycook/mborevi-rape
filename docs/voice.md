@@ -146,7 +146,9 @@ python3 tools/audio/install.py tools/audio/out
 `snapshot_download(..., cache_dir='tools/hf')`. If a download stalls behind a proxy, set `HF_HUB_DISABLE_XET=1`.
 
 `install.py` and `merge_clips.py` then run `node tools/audio/voiced.js`, which writes the index of the clips the
-screens can count on (`window.__tpVoiced` in `project/tp-sound.js`).
+screens can count on (`window.__tpVoiced` in `project/tp-sound.js`) and the version of each sound file beside it, and
+then that file's own version into `index.html` (as `tools/files.js` does): the phones ask for what has another version
+than theirs, and for nothing else ([Without a connection](offline.md)).
 
 A listener marks each clip on the listening page «Suena bien» or «Suena mal», and the marks decide what enters the app.
 The site's page keeps them in the listener's browser; the owner's copy of it on claude.ai, in its database's `marks`

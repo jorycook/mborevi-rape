@@ -1,6 +1,7 @@
 // Word pictures for Mborevi Rape: each picture is drawn in a 100x100 box as layers; the scenes and the pictures made
 // of other pictures are put together from them (compose(), with the path tools of paths.js).
-// Usage: node -e "require('./tools/art/pics.js').exportJs('project/tp-pics.js')" writes the app's pictures;
+// Usage: node -e "require('./tools/art/pics.js').exportJs('project/tp-pics.js')" writes the app's pictures (and their
+// file's new version into index.html: tools/files.js);
 // node tools/art/pics.js writes a preview sheet (pics.html) next to this file, drawn as the app draws; with
 // --sizes 196,84,64,48 and some keys, those pictures at the sizes the screens use (see the end of this file).
 // Layer slots (drawing order): f0..f5 = filled shapes outlined in ink; pink = cheeks/tongue (no outline);
@@ -1790,6 +1791,8 @@ function exportJs(file) {
   const d = exportData();
   require('fs').writeFileSync(file, '/* Mborevi Rape word pictures: made by tools/art/pics.js, drawn in a 100x100 box as ten layers (see tpCourse.pic) */\nwindow.__tpPics = ' + JSON.stringify(d.pics) + ';\n' +
     '/* the relations each scene\'s ref allows: a scene obj@rel@ref is drawn for each, and the place game shows them */\nwindow.__tpScenes = ' + JSON.stringify(d.scenes) + ';\n');
+  const path = require('path');
+  if (path.resolve(file) === path.resolve(__dirname, '../../project/tp-pics.js')) require('../files.js').write();
 }
 module.exports.exportJs = exportJs;
 module.exports.exportData = exportData;

@@ -8,18 +8,41 @@ in play. `sw.js`, a service worker, does it:
   another `ETag`, also those that have not changed, so a browser would bring them all down once more, the voice of the
   grade in play (up to 1 MB) among them. The copy answers at once, and the site is not asked, where it is beyond doubt
   the file that is meant:
-  - One whose address names its version, `?v=` and the first ten signs of its SHA-1, as a grade's voice has
-    (`window.__tpSoundHashes`, which `tools/audio/voiced.js` writes). The worker works out which version its copy is
-    each time, and does not take the address's word for it: a site caught between two versions, for the minutes a
-    deploy takes to reach all of its servers, may give the version before under the new one's address. That one serves
-    the visit, and the next visit asks again. (A browser that cannot work it out asks for the file, as for any other.)
+  - One whose address names its version, `?v=` and the first ten signs of its SHA-1. Every file of the app has one: the
+    boards, their scripts, the runtime and the list of the letters (`window.__tpFiles` in `index.html`), and each
+    grade's voice (`window.__tpSoundHashes` in `project/tp-sound.js`). The worker works out which version its copy is
+    each time, and does not take the address's word for it: a site caught between two versions, for the minutes a deploy
+    takes to reach all of its servers, may give the version before under the new one's address. That one serves the
+    visit, and the next visit asks again. (A browser that cannot work it out asks for the file, as for any other. So
+    does every browser where the site gives its files no `ETag`, as `python3 -m http.server` does: on a computer where
+    the app is being changed, a change shows at the next reload.)
   - React and the letters (`runtime/vendor/*.js`, `runtime/fonts/*.woff2`), which never change under their names. **A
     new version of one of them takes a new name**: under the old one, every phone that knows the site would keep the
     file it has for good. `tests/test-files.js` fails when one changes under its name, and says what to add to its list
     for a new one. `index.html` asks for React, in two places, and `runtime/fonts/fonts.css` for the letters. The old
     file can then go from the site: a phone that still opens on the page from before has its copy.
-- Every other request for a file of the site goes to the network first, so a visit with a good connection runs what
-  `main` has now: **a deploy reaches everyone at their next visit with a good connection**.
+- **The start page is asked for first, and it names the version of all the rest.** So a visit with a good connection
+  runs what `main` has now: **a deploy reaches everyone at their next visit with a good connection**, and brings down
+  the page and the files that have changed. On an ordinary day the page alone is asked for, and it is the same. (A
+  browser keeps a page for ten minutes, since GitHub Pages lets it, and one whose tab is opened again for as long as it
+  likes. Such a page would name the files of the version before. The worker tells it by its date, and asks the site once
+  more.)
+- **The list in `index.html` has to be right: `node tools/files.js` writes it.** Run it after any change to a board, a
+  script of `project/`, `runtime/dc.js` or `runtime/fonts/fonts.css`, and after a merge. (`tools/audio/voiced.js` and
+  `tools/art/pics.js` run it themselves.) `tests/test-files.js` fails while the list is not right, and CI with it.
+  Should somebody change a board and not renew the list, on GitHub's own page say, the site still works, and nobody
+  stays behind for good:
+  - A phone that has no copy of the board, or one that is not as the list says, gets the new one at once. It asks for it
+    at every visit until the list is renewed.
+  - A phone whose copy is as the list says shows the board as it was, for that visit. Once after each deploy, when the
+    app has started, the worker asks the site for the size of each file that it has a copy of, and for nothing of the
+    file itself (a `HEAD` request: the `ETag` that GitHub Pages gives ends with the size). A copy of another size
+    answers no more while there is a connection, so the new board is there at the next visit.
+  - A change that leaves the file exactly as long as it was goes unseen there. Those phones get it once the list is
+    renewed, at their next visit.
+  - A file that is not in the list is asked for by its name alone, from the network first, at every visit; and so is
+    every file when a page has no list at all.
+- Every other request for a file of the site goes to the network first too.
 - It keeps a copy of each good answer (one per file, in the browser's Cache Storage; two for a while, when the browser
   is closed as one is replaced), and answers with the copy when the network does not: at once when the request fails, or
   when the site answers that it is in trouble (500 or more, or 429; not 404, which is an answer), and after 6 s when no
@@ -64,11 +87,14 @@ in play. `sw.js`, a service worker, does it:
   MB free: the voice of the grade in play was there after each of 32 deploys.) With nothing left at all the browser may
   even lose this worker (it did after 2 of them): the copies stay, and the app needs a connection to open until a visit
   can register it again.
-- An answer from a copy says so (`X-Mborevi-Copy: 1`), and the page asks the network again, 0.8 s later and then 2 s
-  after that, before it takes one (`runtime/dc.js` for the boards and their scripts, `index.html` for the runtime):
-  after a deploy, a request dropped on a weak line would otherwise run the earlier version's file beside the new ones.
-  Without a connection the copies are taken at once; on a line that is down (the phone online, the site not answering)
-  only the runtime's own file waits for its asks. The version mark counts the text that is taken.
+- A copy that answers because the network did not says so (`X-Mborevi-Copy: 1`), and the page asks the network again,
+  0.8 s later and then 2 s after that, before it takes one (`runtime/dc.js` for the boards and their scripts,
+  `index.html` for the runtime): after a deploy, a request dropped on a weak line would otherwise run the earlier
+  version's file beside the new ones. (A copy that is the very version the page names is no such answer: it says which
+  version it is, `X-Mborevi-Version`, and is taken as it comes.) Without a connection the copies are taken at once; on a
+  line that is down (the phone online, the site not answering) only the runtime's own file waits for its asks. The
+  version mark, by which the app knows whether it has changed since a record was set aside (`DC.build()`), is made from
+  the list; a file that came in another version than the list has counts as what it is.
 - A worker from before 2026-12-03 does not mark its copies, and where one is still in charge it answers the whole start
   of the first visit after a deploy (the browser takes the new one about two seconds in); and a copy that is marked is
   taken too, in the end. So the boards and the lessons also work beside an older engine: the boards ask the engine for
@@ -99,13 +125,16 @@ in play. `sw.js`, a service worker, does it:
   aside and the earlier worker loses what it cannot write: this one then brings back first what the app needs to open,
   and the rest, letters, voice or a screen, as there is room for it. Where the phone's disk has nothing left at all, the
   browser may not even take this worker in: then the app may need a connection to open, until it does.)
-- **To withdraw a version,** put right, or put back, the file at fault alone: each file of the version before works
-  beside the new ones, as a phone's copy brings them anyway (`mix-check.js` tries every one). Leave `sw.js`,
-  `index.html`, `project/tp-course.js` and `project/tp-grades.js` as they are, unless the fault is theirs. Should every
-  file have to go back, nothing a child has won is erased, and all of it shows again once the newer version returns.
-  Until then (tried with the version before several children could share a phone): a night renamed since counts as not
-  played, three stars fewer, and its grade's path goes back to it (unless `project/tp-grades.js`, put back, is given the
-  rename the other way round in `window.__tpRenamed`: the new name first, then the old); a child who began in
+- **To withdraw a version,** put right, or put back, the file at fault alone, **and renew the list** (`node
+  tools/files.js`; `node tools/audio/voiced.js` for a grade's voice): each file of the version before works beside the
+  new ones, as a phone's copy brings them anyway (`mix-check.js` tries every one). Without the list's new line the
+  phones that have the version at fault would go on with it for a visit more, or for good where the two are of one
+  length. Leave `sw.js`, the rest of `index.html`, `project/tp-course.js` and `project/tp-grades.js` as they are, unless
+  the fault is theirs. Should every file have to go back (a version from before the list has none, and its files are
+  asked for by their names alone), nothing a child has won is erased, and all of it shows again once the newer version
+  returns. Until then (tried with the version before several children could share a phone): a night renamed since counts
+  as not played, three stars fewer, and its grade's path goes back to it (unless `project/tp-grades.js`, put back, is
+  given the rename the other way round in `window.__tpRenamed`: the new name first, then the old); a child who began in
   Preescolar, which no longer asks for the language of home, sees the first screen, as if nothing were kept; of several
   children only the first one's path shows. And since the mark `sw-2` stays, the next deploy's first visit is not
   guarded as above: if it breaks off, the app may not open without a connection until a visit ends well.

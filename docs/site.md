@@ -35,6 +35,10 @@ repository's `main` branch as it is, with no build step:
 - React 18.3.1 runs it (`runtime/vendor/`, MIT licence in `LICENSE-react.txt`). The fonts are served by the site too
   (`runtime/fonts/`), so a visit asks nothing of any other server. A phone that has these files does not ask for them
   again, so a new version of one takes a new name ([Without a connection](offline.md); `tests/test-files.js`).
+- `index.html` has a list of the files the app is made of, each with its version (`window.__tpFiles`), so that a phone
+  asks only for what has changed since its last visit. After any change to a board, a script of `project/`,
+  `runtime/dc.js` or `runtime/fonts/fonts.css`, `node tools/files.js` writes the list again ([Without a
+  connection](offline.md) tells what happens where it is not right; `tests/test-files.js` fails).
 - `sw.js` keeps the site's files on the phone, so that after one visit the app opens without a connection too (see
   [Without a connection](offline.md)).
 - A phone may also be set to larger letters (on Android), and a browser may then make the text alone larger. With
@@ -127,13 +131,13 @@ What the site adds to the boards:
     already loaded (offline too) and goes back to the path. If it breaks again at once, «Abrir sin lo jugado» is
     offered. It does not erase the saved progress: it sets it aside (under `mborevi-rape-aside`) and the app starts from
     the Moon. The progress comes back the first time the app opens after it has been updated, which may have mended what
-    broke; with the same version it stays aside. (The page tells the version by the text of the files it loaded; a visit
-    that cannot tell, because a download did not come through, leaves the progress where it is.) Any other copy of the
-    app open at the time starts over too (its own «Abrir sin lo jugado» then sets nothing more aside). With several
-    children all of this is about the one who was playing: the app goes back to that child's path, and only their
-    progress is set aside; the app then asks who plays, and that child's row in «Para grandes» says what is kept apart.
-    Where it cannot be set aside (nothing can be written, or a newer version's record is in the way) it stays as it is,
-    and that page goes on without it.
+    broke; with the same version it stays aside. (The page tells the version by its list of the files, and by the text
+    of any that came in another version than the list has; a visit that cannot tell, because a download did not come
+    through, leaves the progress where it is.) Any other copy of the app open at the time starts over too (its own
+    «Abrir sin lo jugado» then sets nothing more aside). With several children all of this is about the one who was
+    playing: the app goes back to that child's path, and only their progress is set aside; the app then asks who plays,
+    and that child's row in «Para grandes» says what is kept apart. Where it cannot be set aside (nothing can be
+    written, or a newer version's record is in the way) it stays as it is, and that page goes on without it.
   - A slow connection is told apart from a failure: a download is only given up after 45 s in which nothing arrives for
     any of the page's downloads (on a slow line they come one after another, and a weak signal can pause), and after
     25 s the page says it is still loading. A download of the page's own files that breaks off is asked for again. The

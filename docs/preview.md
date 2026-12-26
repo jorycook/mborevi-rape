@@ -9,6 +9,11 @@ python3 -m http.server 8766
 - http://127.0.0.1:8766/ is the whole app, as on the public site.
 - http://127.0.0.1:8766/runtime/board.html?b=Meet.dc.html is one board on its own.
 
+After any change to a board, a script of `project/`, `runtime/dc.js` or `runtime/fonts/fonts.css`, `node tools/files.js`
+writes the file's new version into `index.html`, and `node tools/files.js --check` says whether the list there is right
+([Without a connection](offline.md) tells what it is for). On this server a change shows at the next reload even before
+that: it gives its files no `ETag`, and such a server is asked for every one of them.
+
 The screenshot tools in `tools/render/` use Playwright (see [Tests](tests.md) for how to get it), open the boards with
 this project's runtime, and write to `render/`. Their Python helpers, `parity_diff.py` and `site_icons.py`, need Pillow
 (`pip install pillow`).
@@ -163,8 +168,9 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   renamed, with two copies of the app open, and in a browser that keeps nothing), the phone's Back (also with Chrome's
   own Back button, through a small test extension), short windows and phones held sideways, a screen that fails to load
   or breaks, «Abrir sin lo jugado», a slow connection (also one that sends the boards one after another, over HTTP/2),
-  what a deploy brings down to a phone that has the site (of the voice, React and the fonts, only what has changed; also
-  where the site is caught between two versions),
+  what a phone that has the site asks for on an ordinary day (the start page alone) and after a deploy (that page, and
+  of all the rest what has changed; also where the site is caught between two versions, where somebody changed a board
+  and did not renew the list of the files, and with no list at all),
   no connection at all (a second visit, a reload, a deploy, the start page under either address, a new `sw.js` whose
   copies go under another name, the kill switch, «Probar de nuevo», also tapped twice, or in a visit that broke off; and
   the visit that brings a new worker, closed as it sets the copies aside, broken off at the runtime or at the boards, or
@@ -211,8 +217,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top with two children
   and something to say there, and the words of its card's two buttons, with larger letters too; a second child in
   Preescolar, asked no language either; the words of one unit read while another is open: they and its card say that the
-  voice could not come, and the card keeps «Volver al camino»). Its 312 checks take about 40 minutes; `ONLY=1-12,40`
-  runs those of its 81 parts alone (numbered 1 to 66 and 70 to 84), so that the whole can be split over several commands
+  voice could not come, and the card keeps «Volver al camino»). Its 326 checks take about 40 minutes; `ONLY=1-12,40`
+  runs those of its 82 parts alone (numbered 1 to 66 and 70 to 85), so that the whole can be split over several commands
   at once. It runs them without a connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a

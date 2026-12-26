@@ -1,9 +1,15 @@
-/* The files that never change under their name: React (runtime/vendor/*.js) and the letters (runtime/fonts/*.woff2). A
-   phone that has one never asks the site for it again (sw.js, SAME): were one of them changed under the name it has,
-   every phone that knows the site would keep the old one for good. So each is held here to what it was when its name
-   was first used. A new version of one takes a new name (docs/offline.md), which index.html (React) or
-   runtime/fonts/fonts.css (the letters) then asks for. A name stays in this list after its file has gone, for some
-   phone may still have what it was. Usage: node tests/test-files.js (exit code 1 on any problem) */
+/* What a phone goes by to keep a file, and not ask the site for it again:
+   - the list of the files the app is made of, in index.html (window.__tpFiles), each with its version. A phone that has
+     the version listed is not sent the file: one that changed, and whose line did not, would reach no phone that knows
+     the site (sw.js finds most such files out by their size, a visit later, but not all). node tools/files.js writes
+     the list: run it after any change to a board, a script of the boards, the runtime or the list of the letters;
+   - the names of the files that never change under them: React (runtime/vendor/*.js) and the letters
+     (runtime/fonts/*.woff2). A phone that has one never asks for it again (sw.js, SAME): were one of them changed under
+     the name it has, every phone that knows the site would keep the old one for good. So each is held here to what it
+     was when its name was first used. A new version of one takes a new name (docs/offline.md), which index.html (React)
+     or runtime/fonts/fonts.css (the letters) then asks for. A name stays in this list after its file has gone, for some
+     phone may still have what it was.
+   Usage: node tests/test-files.js (exit code 1 on any problem) */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 process.chdir(path.join(__dirname, '..'));
 const problems = [], bad = (what) => problems.push(what);
@@ -48,5 +54,30 @@ const asked = [...fs.readFileSync('runtime/fonts/fonts.css', 'utf8').matchAll(/u
   .concat([...fs.readFileSync('index.html', 'utf8').matchAll(/<script defer src="([^"]+)"/g)].map((m) => m[1]));
 asked.filter((f) => !there.includes(f)).forEach((f) => bad('fonts.css or index.html asks for ' + f + ', which is not one of them'));
 if (there.length < 10 || asked.length < 10) bad('only ' + there.length + ' such files were found, and ' + asked.length + ' asked for');
-console.log(problems.length ? problems.join('\n') : 'The files that never change under their name: ' + there.length + ', each what it was; no problems');
+
+/* the list of the app's files */
+const LIST = require('../tools/files.js');
+const page = fs.readFileSync('index.html', 'utf8'), list = Object.keys(LIST.listed(page));
+const off = LIST.wrong(page);
+if (off.length) bad('The list of files in index.html (window.__tpFiles) is not right: ' + off.join('; ') + '. Run node tools/files.js');
+list.filter(byName).forEach((f) => bad(f + ' is in the list of files, and never changes under its name'));
+/* the runtime works out what version a file is from its text: so the text must give the file's own bytes again */
+list.filter((f) => fs.existsSync(f)).forEach((f) => {
+  const body = fs.readFileSync(f), text = body.toString('utf8');
+  if (text[0] === '\uFEFF' || !Buffer.from(text, 'utf8').equals(body)) bad(f + ' is not plain UTF-8 text (no byte order mark at its start): the runtime could not tell its version');
+});
+/* what the page asks for by its version is in it */
+[...page.matchAll(/\bversioned\('([^']+)'\)/g)].map((m) => m[1]).filter((f) => !list.includes(f)).forEach((f) => bad('index.html asks for ' + f + ' by its version, and the list has none'));
+/* the tool sees what is wrong, and puts right that alone */
+{
+  const MEET = 'project/Meet.dc.html', now = LIST.renewed(page), read = (f) => (f === MEET ? Buffer.from('another Meet') : fs.readFileSync(f)), other = LIST.renewed(now, read);
+  const says = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad('tools/files.js, ' + what + ': ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
+  says('of the list as it writes it', LIST.wrong(now), []);
+  says('of a board that changed', LIST.wrong(now, read), [MEET + ' has changed']);
+  says('once written again', [LIST.wrong(other, read), other.length === now.length, other.split('\n').filter((l, i) => l !== now.split('\n')[i]).length], [[], true, 1]);
+  says('of a list with a file less and one more', LIST.wrong(now.replace("'" + MEET + "'", "'project/Old.dc.html'")), [MEET + ' is not in it', 'project/Old.dc.html is none of them']);
+  let none = ''; try { LIST.renewed(page.replace('window.__tpFiles = {', 'window.__tpFiles = null; ({')); } catch (e) { none = e.message; }
+  says('of a page without a list', none, 'index.html has no list of files (window.__tpFiles)');
+}
+console.log(problems.length ? problems.join('\n') : 'The app\'s files: ' + list.length + ' in the list, each with the version it has; ' + there.length + ' that never change under their name, each what it was; no problems');
 process.exit(problems.length ? 1 : 0);
