@@ -41,7 +41,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-deal-a{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
 @keyframes tp-deal-b{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
-@keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes tp-ring-card{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.12);opacity:0}}
 @keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
@@ -129,12 +129,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div style="position: relative; margin-top: 16px; display: grid; grid-template-columns: repeat({{ cols }}, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
+<div style="position: relative; margin: 16px 0 30px; flex: 0 1 {{ cardsH }}; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px">
 <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
-<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: {{ o.h }}; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
-<sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
+<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; grid-column: {{ o.at }}; min-height: 0; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
+<sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring-card 1.4s ease-out infinite"></div></sc-if>
 <sc-if value="{{ o.naming }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -3px; border-radius: 24px; border: 4px solid #FFD34E; pointer-events: none"></div></sc-if>
-<svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true">
+<svg viewBox="0 0 100 100" aria-hidden="true" style="width: 100%; flex: 1 1 0; min-height: 0">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
 <path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ o.pic.f2.d }}" fill="{{ o.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -146,7 +146,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ o.pic.ink }}" fill="#2A1B3D"/>
 <path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div style="font-size: 13px; font-weight: 800; line-height: 1.1; text-align: center; min-height: 15px">{{ o.label }}<sc-if value="{{ o.wordOn }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.wordSize }}; white-space: nowrap">{{ o.head }}<span style="border-radius: 5px; background: {{ o.tailBg }}">{{ o.tail }}</span></span></sc-if></div>
+<div style="font-size: 15px; font-weight: 800; line-height: 1.1; text-align: center; min-height: {{ labelH }}; flex-shrink: 0">{{ o.label }}<sc-if value="{{ o.wordOn }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.wordSize }}; white-space: nowrap">{{ o.head }}<span style="border-radius: 5px; background: {{ o.tailBg }}">{{ o.tail }}</span></span></sc-if></div>
 </button>
 </sc-for>
 </div>
@@ -192,11 +192,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* One round per word of the night: hear it (or, for a child who reads Guarani at home, read it) and tap its picture
-   among three. In the app each round to hear plays its word by itself as it opens; the big speaker plays it again,
-   and shows while it plays. By ear (Preescolar, 1.º grado with Guarani as a second language) only the words that
-   can be heard are asked, one per picture; a child who reads gets a word with no voice yet to read. Right: the card
-   turns mint and Mborevi'i jumps («Iporãite!»; in a round to read he says the word instead, when it has a clip), and
-   the next round comes once that is over. Not yet: the card
+   among three: two above and one below, as big as the room under the question allows (a small child finds a picture,
+   and hits it, the better the bigger it is). In the app each round to hear plays its word by itself as it opens; the
+   big speaker plays it again, and shows while it plays. By ear (Preescolar, 1.º grado with Guarani as a second
+   language) only the words that can be heard are asked, one per picture; a child who reads gets a word with no voice
+   yet to read. Right: the card turns mint and Mborevi'i jumps («Iporãite!»; in a round to read he says the word
+   instead, when it has a clip), and the next round comes once that is over. Not yet: the card
    shakes, Mborevi'i is surprised for a moment, «Eha'ã jey» (try again), then the word again; after two misses the
    right card glows. The round goes on: nothing is lost. The other pictures are tonight's words first (beside a
    request for permission, the same thing wished: tpCourse.CONTRAST), never two that look alike. A new game at every
@@ -208,8 +209,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    a new order, each heard (or read, a card with no voice yet: 2.º grado reads on every track), and «Ehendu ha
    eiporavo» (or the read game's «Emoñe'ẽ ha eiporavo») under its title. A card that shows where something is (a
    scene: the book on the chair) is answered among the scenes of every relation its thing of reference allows, the
-   same things placed otherwise (on, under or beside the chair; near or far from Mborevi'i, two pictures, drawn
-   bigger), in a new order; another card (the door opened, the door closed, going to school) among the night's other
+   same things placed otherwise (on, under or beside the chair; near or far from Mborevi'i, two pictures),
+   in a new order; another card (the door opened, the door closed, going to school) among the night's other
    pictures as here, those that are not scenes first, so that the open door always comes with the closed one
    (tpCourse.placeOptions). A screen reader hears each scene said in Spanish (sobre, debajo de, dentro de, al lado de,
    cerca de, lejos de), and a scene tapped shows where under it.
@@ -403,8 +404,7 @@ const on = quiet || !C.voiced(o) || bad || good || st.written.indexOf(k) >= 0;
 const part = split(o);
 return {
 pic: o.pic, key: o.picKey,
-size: two ? 108 : 84,
-h: two ? '156px' : '132px',
+at: k === 2 ? '2 / span 2' : 'span 2',
 label: '',
 aria: 'Dibujo: ' + o.es + (on ? ', ' + o.gn : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
@@ -414,7 +414,7 @@ hint: hint && o.right,
 opacity: st.right && !o.right ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
 wordOn: on, head: part.head, tail: part.tail, tailBg: good ? MARK : 'transparent',
-wordSize: two ? '20px' : C.chars(o.gn).length > 8 ? '16px' : '18px',
+wordSize: '20px',
 /* the card whose name plays now: its border lit (still: no motion) */
 naming: st.naming === k && !finished,
 /* a tap answers at any time and stops the naming; one after the right answer, or on a card already tried, does
@@ -489,7 +489,7 @@ ask: { gn: C.TEXT_UI.rhymeAsk.gn, es: C.TEXT_UI.rhymeAsk.es },
 target: R.right, wordSize: '42px',
 options, listen, say,
 earAnim: help ? nudge(0) : 'none',
-cols: two ? 2 : 3,
+cardsH: two ? '190px' : '390px', labelH: '22px',
 wave: { on: talk, arcs: talk || quiet ? 0 : 1, bars: talk ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la palabra escrita' : 'Escuchar la palabra y los dibujos',
 talk,
@@ -593,7 +593,7 @@ const read = reads(r);
 const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
 : C.shuffle([target].concat(C.distractors(target, s.grade, recall ? target.unitN : s.unit, 2, s.id + (recall ? 'recall' : '') + r + salt,
 recall ? target.nightN : s.night, { contrast: true })), s.id + 'o' + r + salt);
-/* two pictures (near or far) are drawn bigger, side by side */
+/* two pictures (near or far): one row */
 const two = opts.length === 2;
 const id = finished ? '' : s.id + ':' + r;
 /* the recall's first round opens with his question (autoPlay) */
@@ -621,8 +621,7 @@ const good = st.right && isT;
 const said = o.es.charAt(0).toUpperCase() + o.es.slice(1);
 return {
 pic: o.pic, key: o.picKey,
-size: two ? 108 : 84,
-h: two ? '156px' : '132px',
+at: k === 2 ? '2 / span 2' : 'span 2',
 label: good || bad ? (place ? o.place : o.es) : '',
 aria: read ? said : 'Dibujo: ' + o.es,
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
@@ -721,7 +720,7 @@ ask: use ? { gn: G.gn, es: G.es } : read ? { gn: C.GAMES.read.gn, es: C.GAMES.re
 target: task ? { gn: st.right ? task.full : task.gn } : target, wordSize: task ? '26px' : len > 14 ? '30px' : '42px',
 options, listen, say,
 earAnim: help ? nudge(0) : 'none',
-cols: two ? 2 : 3,
+cardsH: two ? '190px' : '390px', labelH: '17px',
 /* with the voice off (or its file failed) the speaker is crossed out, and the word written in his bubble, for a
    grown-up to say, until the round is answered (a tap writes it again) */
 wave: { on: wave, arcs: wave || quiet ? 0 : 1, bars: wave ? 1 : 0, mute: quiet ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },

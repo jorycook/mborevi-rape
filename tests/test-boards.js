@@ -259,9 +259,9 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
      loading as the path opens, «loadingdone», fonts.ready) and whenever the header's box changes size (a
      ResizeObserver, a moment later), its measures kept only for the fonts they were taken in;
    - the pairs game (Pairs.dc.html) writes a word card's word whole: it wraps only at its spaces (overflow-wrap and
-     word-break normal, set on the word itself), drawn at 26 px, else half a pixel smaller at a time until its widest
-     word fits the card's 96 px, never under 12 px (wordFit), measured in the card's own font; where nothing can be
-     measured, as drawn before (from the longest word's letters). A reader's cards face up are drawn at those sizes,
+     word-break normal, set on the word itself), drawn at 32 px, else half a pixel smaller at a time until its widest
+     word fits the card's 157 px, never under 12 px (wordFit), measured in the card's own font; where nothing can be
+     measured, from the longest word's letters. A reader's cards face up are drawn at those sizes,
      measured again as each font comes in, and the game leaves no listener or ruler behind when it closes. */
 {
   const C = window.tpCourse;
@@ -276,7 +276,7 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
         forEach: (cb) => [early, { status: 'loaded', loaded: later() }].forEach(cb), ready } };
   };
   /* a word's width at 13 px (others: 30 px), drawn at any size in proportion; how many times a width was measured */
-  const W13 = { Maitei: 40, Ancho: 73.5, 'Anchísimo': 76, 'Mymbakuéra': 82.1, 'Larguísimapalabra': 120, ha: 14, aranduka: 61.3, 'Ñañembosarái!': 96.85, jaguarete: 61.65 };
+  const W13 = { Maitei: 40, Ancho: 73.5, 'Anchísimo': 76, 'Mymbakuéra': 82.1, 'Larguísimapalabra': 120, 'Larguísimapalabralarguísima': 190, ha: 14, aranduka: 61.3, 'Ñañembosarái!': 96.85, jaguarete: 61.65 };
   let measured = 0;
   const page = (fonts) => ({ addEventListener() {}, fonts, body: { appendChild(el) { el.parentNode = this; }, removeChild(el) { el.parentNode = null; } },
     createElement: () => { const el = { style: {}, textContent: '', parentNode: null, setAttribute() {},
@@ -407,20 +407,19 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     global.document = page();
     const pself = { fonts: 0 };
     const wfit = (gn) => { try { return Pairs.prototype.wordFit.call(pself, gn); } catch (e) { return 'throws ' + e.message; } };
-    [['Maitei', 26], ['aranduka', 20], ['jaguarete', 20], ['Mymbakuéra', 15], ['Ñañembosarái!', 12.5], ['Larguísimapalabra', 12], ['Che aranduka', 20]].forEach(([gn, px]) => {
+    [['Maitei', 32], ['aranduka', 32], ['jaguarete', 32], ['Mymbakuéra', 24.5], ['Ñañembosarái!', 21], ['Larguísimapalabra', 17], ['Larguísimapalabralarguísima', 12], ['Che aranduka', 32]].forEach(([gn, px]) => {
       const f = wfit(gn);
-      if (f !== px) problems.push('Pairs.dc.html: a word card whose widest word is ' + 2 * (W13[gn.split(' ').pop()] || 30) + ' px at 26 px («' + gn + '») is drawn at ' + JSON.stringify(f) + ' px, not ' + px + ' (26 px, half a pixel smaller at a time to fit 96 px, never under 12)');
+      if (f !== px) problems.push('Pairs.dc.html: a word card whose widest word is ' + 2 * (W13[gn.split(' ').pop()] || 30) + ' px at 26 px («' + gn + '») is drawn at ' + JSON.stringify(f) + ' px, not ' + px + ' (32 px, half a pixel smaller at a time to fit 157 px, never under 12)');
     });
     const pfresh = { fonts: 0 };
     Pairs.prototype.wordFit.call(pfresh, 'aranduka'); measured = 0; pfresh.fonts++; Pairs.prototype.wordFit.call(pfresh, 'aranduka');
     if (!measured) problems.push('Pairs.dc.html: a word card is not measured again once a font comes in (wordFit keeps a measure across fonts)');
-    /* where nothing can be measured (no page, or a page not laid out), as drawn before: from the longest word's
-       letters */
-    const before = [['Maitei', 26], ['aranduka', 20], ['Mymbakuéra', 16], ['Ñañembosarái!', 12]];
+    /* where nothing can be measured (no page, or a page not laid out): from the longest word's letters */
+    const before = [['Maitei', 32], ['aranduka', 32], ['Mymbakuéra', 26], ['Ñañembosarái!', 20]];
     [['no page', { addEventListener() {} }], ['a page not laid out', Object.assign(page(), { createElement: () => ({ style: {}, setAttribute() {}, getBoundingClientRect: () => ({ width: 0 }) }) })]].forEach(([what, doc]) => {
       global.document = doc;
       const got = before.map(([gn]) => { try { return Pairs.prototype.wordFit.call({ fonts: 0 }, gn); } catch (e) { return 'throws ' + e.message; } });
-      if (got.join() !== before.map((x) => x[1]).join()) problems.push('Pairs.dc.html: with ' + what + ' the word cards are drawn at ' + got.join(', ') + ' px, not as before (' + before.map((x) => x[0] + ' ' + x[1]).join(', ') + ')');
+      if (got.join() !== before.map((x) => x[1]).join()) problems.push('Pairs.dc.html: with ' + what + ' the word cards are drawn at ' + got.join(', ') + ' px, not as its letters ask (' + before.map((x) => x[0] + ' ' + x[1]).join(', ') + ')');
     });
     /* a reader's night with the pairs game (2.º grado, Guarani at home), every card face up: each word card at the size
        wordFit measures; and measured again as each font comes in, the listeners gone once the game closes */

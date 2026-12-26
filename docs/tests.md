@@ -77,7 +77,7 @@ the header's box changes size, and its title again at the size it draws it at, a
 its one line fits (never under 18 px) with at least 1 px to spare in the header, as a hinted font's line does not follow
 its size in proportion (held with stand-in rulers whose lines are 6, 4.6 or 12 px wider than in proportion under 28 px,
 down to 19 or 18 px: one quarter pixel smaller, or three); the pairs game writes a word card's word whole (it wraps only
-at its spaces, at 26 px, or half a pixel smaller at a time until its widest word fits the card, never under 12 px),
+at its spaces, at 32 px, or half a pixel smaller at a time until its widest word fits the card, never under 12 px),
 measured in the card's own font and again as each font comes in.
 
 ```bash

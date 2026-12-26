@@ -129,7 +129,7 @@ night. Each unit ends with its big star, a quiz.
   speaks) or far from him. The place game, a mode of «Ehendu ha eiporavo» (`project/Pick.dc.html`), asks each card of
   the night once, by ear (a card with no voice yet is read), and shows its scene among the scenes of every relation its
   thing of reference allows, the same things placed otherwise: on, under and beside the chair; in, on (turned upside
-  down) and beside the basket; beside, on and under the bed; near and far from Mborevi'i (two pictures, drawn bigger).
+  down) and beside the basket; beside, on and under the bed; near and far from Mborevi'i (two pictures).
   A card that is not a scene (the door opened, the door closed, going to school) is answered among the night's other
   pictures, the open door always beside the closed one. A screen reader hears each scene in Spanish («el libro sobre la
   silla»).

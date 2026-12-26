@@ -68,17 +68,17 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="position: relative; margin-top: 8px; font-size: 14px; font-weight: 700; color: #E4DDFF; line-height: 1.4; flex-shrink: 0">{{ hint }}</div>
 
-<div style="position: relative; margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
+<div style="position: relative; margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
 <sc-for list="{{ cards }}" as="c" hint-placeholder-count="6">
-<button type="button" onClick="{{ c.flip }}" aria-label="{{ c.aria }}" aria-disabled="{{ c.off }}" style="height: 150px; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 3px solid #3B2418; background: {{ c.bg }}; box-shadow: {{ c.shadow }}; color: #2A1B3D; animation: {{ c.anim }}">
+<button type="button" onClick="{{ c.flip }}" aria-label="{{ c.aria }}" aria-disabled="{{ c.off }}" style="height: 144px; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 3px solid #3B2418; background: {{ c.bg }}; box-shadow: {{ c.shadow }}; color: #2A1B3D; animation: {{ c.anim }}">
 <sc-if value="{{ c.back }}" hint-placeholder-val="{{ true }}">
-<svg viewBox="0 0 80 80" width="70" height="70" aria-hidden="true">
+<svg viewBox="0 0 80 80" width="88" height="88" aria-hidden="true">
 <path d="{{ backStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ backSpark }}" fill="#FFF6DD"/>
 </svg>
 </sc-if>
 <sc-if value="{{ c.showPic }}" hint-placeholder-val="{{ false }}">
-<svg viewBox="0 0 100 100" width="80" height="80" aria-hidden="true">
+<svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true">
 <path d="{{ c.pic.f0.d }}" fill="{{ c.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ c.pic.rule }}"/>
 <path d="{{ c.pic.f1.d }}" fill="{{ c.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ c.pic.f2.d }}" fill="{{ c.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -95,8 +95,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ c.size }}; line-height: 1.1; text-align: center; overflow-wrap: normal; word-break: normal">{{ c.gn }}</div>
 </sc-if>
 <sc-if value="{{ c.showSound }}" hint-placeholder-val="{{ false }}">
-<div aria-hidden="true" style="width: 76px; height: 76px; box-sizing: border-box; border-radius: 38px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center">
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ c.wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ c.wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ c.wave.mute }}"/></svg>
+<div aria-hidden="true" style="width: 96px; height: 96px; box-sizing: border-box; border-radius: 48px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center">
+<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ c.wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ c.wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ c.wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ c.wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ c.wave.mute }}"/></svg>
 </div>
 </sc-if>
 </button>
@@ -148,18 +148,18 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    picture is silent), and a found pair says it once more with its picture. With fewer words that can be heard, a pair
    is the same picture twice; a child who reads Guarani matches a picture with its written word. A word card writes
    its word whole: it wraps only at its spaces, never inside a word, and a word too wide for the card is drawn smaller,
-   half a pixel at a time from 26 px down to 12 px, measured in the card's font as each font comes in (wordFit). A new
+   half a pixel at a time from 32 px down to 12 px, measured in the card's font as each font comes in (wordFit). A new
    game at every play (which three words, where they lie), the same during it. A found pair bounces and chimes and its
    mark in the header fills; the end card comes once the last pair's word has been said. The line under the cards
    names what each card shows, for a screen reader too. Where a clip is missing or the voice is off, Mborevi'i shows a
    sound star's word in his bubble. On its own (silent, the same game every time): 1.º grado, unit 7 (the numbers),
    night 2, by ear. */
 /* a word card's word: the size it is drawn at, the smallest (the least the app draws a word a child reads, as the
-   sky's unit names: about 8 px on the smallest phone's screen), and the room it has on its card (the card's 98.7 px
-   inside its border and padding, less 2.7 px for the fonts' rounding) */
-const WORD_PX = 26;
+   sky's unit names: about 8 px on the smallest phone's screen), and the room it has on its card (the card's 160 px
+   inside its border and padding, less 3 px for the fonts' rounding) */
+const WORD_PX = 32;
 const WORD_MIN = 12;
-const WORD_W = 96;
+const WORD_W = 157;
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -222,7 +222,7 @@ px = WORD_PX;
 while (px > WORD_MIN && w > WORD_W) { px -= 0.5; w = widest(px); }
 } catch (e) {
 const lw = Math.max.apply(null, String(gn).split(' ').map((t) => window.tpCourse.chars(t).length));
-px = Math.min(WORD_PX, Math.floor(96 / (0.6 * lw)));
+px = Math.min(WORD_PX, Math.floor(WORD_W / (0.6 * lw)));
 }
 this.fits[memo] = px;
 return px;

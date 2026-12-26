@@ -43,7 +43,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-deal-a{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
 @keyframes tp-deal-b{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
 @keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
-@keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes tp-ring-card{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.12);opacity:0}}
 @keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
 @keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 @keyframes tp-pop-big{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
@@ -128,12 +128,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div style="position: relative; margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
+<div style="position: relative; margin: 16px 0 30px; flex: 0 1 {{ cardsH }}; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px">
 <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
-<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: 128px; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: 0 3px 0 #3B2418; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
-<sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
+<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; grid-column: {{ o.at }}; min-height: 0; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: 0 3px 0 #3B2418; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
+<sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring-card 1.4s ease-out infinite"></div></sc-if>
 <sc-if value="{{ o.naming }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -3px; border-radius: 24px; border: 4px solid #FFD34E; pointer-events: none"></div></sc-if>
-<svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true">
+<svg viewBox="0 0 100 100" aria-hidden="true" style="width: 100%; flex: 1 1 0; min-height: 0">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
 <path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ o.pic.f2.d }}" fill="{{ o.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -145,7 +145,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ o.pic.ink }}" fill="#2A1B3D"/>
 <path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div style="font-size: 13px; font-weight: 800; line-height: 1.1; text-align: center; min-height: 15px">{{ o.label }}<sc-if value="{{ o.wordOn }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.wordSize }}; white-space: nowrap">{{ o.head }}<span style="border-radius: 5px; background: {{ o.tailBg }}">{{ o.tail }}</span></span></sc-if></div>
+<div style="font-size: 15px; font-weight: 800; line-height: 1.1; text-align: center; min-height: {{ labelH }}; flex-shrink: 0">{{ o.label }}<sc-if value="{{ o.wordOn }}" hint-placeholder-val="{{ false }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.wordSize }}; white-space: nowrap">{{ o.head }}<span style="border-radius: 5px; background: {{ o.tailBg }}">{{ o.tail }}</span></span></sc-if></div>
 </button>
 </sc-for>
 </div>
@@ -578,8 +578,7 @@ const word = kind === 'rhyme' && (quiet || !C.voiced(o) || bad || good || st.wri
 const part = kind === 'rhyme' ? split(o) : { head: '', tail: '' };
 const label = kind !== 'rhyme' && (good || bad) ? o.es : '';
 return {
-/* (a caption of three lines, under a smaller picture: both keep inside the card) */
-size: C.chars(label).length > 25 ? 62 : 82,
+at: k === 2 ? '2 / span 2' : 'span 2',
 pic: o.pic, key: o.picKey, label, aria: 'Dibujo: ' + o.es + (word ? ', ' + o.gn : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && !quiet ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
@@ -587,7 +586,7 @@ hint: hint && isT,
 opacity: st.right && !isT ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
 wordOn: word, head: part.head, tail: part.tail, tailBg: good ? MARK : 'transparent',
-wordSize: C.chars(o.gn).length > 8 ? '15px' : '17px',
+wordSize: '20px',
 /* the rhyme's card whose name plays now: its border lit (still: no motion) */
 naming: kind === 'rhyme' && st.naming === k && !finished,
 /* a tap reads the question as it is when it comes: one after the right answer, or on a card already tried, does nothing */
@@ -707,6 +706,7 @@ askOne: kind === 'word', askTwo: kind !== 'word',
 ask: target.turn ? (read ? '¿Cómo queda?' : 'Escuchá: ¿cómo queda?') : read ? '¿Qué dibujo es?' : 'Escuchá y tocá el dibujo',
 two: rh ? { gn: C.TEXT_UI.rhymeAsk.gn, es: C.TEXT_UI.rhymeAsk.es } : ln ? { gn: ln.ask.gn, es: ln.ask.es } : { gn: '', es: '' },
 options, listen,
+cardsH: opts.length > 2 ? '390px' : '190px', labelH: kind === 'rhyme' ? '22px' : '17px',
 earAnim: help ? nudge(0) : 'none',
 /* with the voice off (or its file failed) the speaker is crossed out, and the word written in his bubble, for a
    grown-up to say, until it is answered (a tap writes it again) */
