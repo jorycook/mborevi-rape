@@ -341,13 +341,14 @@
   function headNode(el, baseUrl, shared) {
     var tag = el.localName;
     if (tag !== 'style' && tag !== 'link' && tag !== 'meta') return null;
-    var key = tag === 'style' ? 'style:' + el.textContent : tag + ':' + el.outerHTML;
-    if (shared && heads[key]) return null;
     var n = document.createElement(tag);
     for (var i = 0; i < el.attributes.length; i++) n.setAttribute(el.attributes[i].name, el.attributes[i].value);
     if (tag === 'style') n.textContent = cssURLs(el.textContent, baseUrl);
     if (tag === 'link' && el.getAttribute('href')) n.href = fontURL(new URL(el.getAttribute('href'), baseUrl).href);
-    if (shared) heads[key] = 1;
+    /* (known by what it is in the page: on the site one list of the letters stands for each that a board asks Google
+       for, and in the page twice it would have every letter loaded twice) */
+    if (shared && heads[n.outerHTML]) return null;
+    if (shared) heads[n.outerHTML] = 1;
     document.head.appendChild(n);
     return n;
   }

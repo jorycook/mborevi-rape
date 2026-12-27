@@ -1933,6 +1933,8 @@ const copiesOf = (p) => p.evaluate(async () => {
     await clickName(p, 'link', /¡Vamos!/);
     await clickName(p, 'link', /^Jaha!/);
     check('the first word card loads no latin-ext font file', fonts.length > 0 && !fonts.some((f) => /latin-ext/.test(f)), fonts.join(', '));
+    const lists = await p.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.href.split('/').pop())), faces = await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => [f.family, f.weight, f.style, f.unicodeRange].join(' ')));
+    check('…and each letter once: their list is in the page once, whatever each board asks for', lists.length === 1 && /^fonts\.css/.test(lists[0]) && faces.length > 1 && new Set(faces).size === faces.length, `${lists.join(', ')}: ${faces.length} files in use, ${new Set(faces).size} of them different`);
     const share = await p.evaluate(() => (document.querySelector('meta[property="og:description"]') || {}).content || '');
     check('the share text says the app is free and needs no account', /gratis, sin cuenta/i.test(share), share);
     await ctx.close();
