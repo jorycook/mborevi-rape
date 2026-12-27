@@ -10,13 +10,17 @@
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/fits.js
 // [grade:track,…] [game,…]: every written night of Preescolar and 1.º grado by ear, of 1.º grado and 3.º grado read at
 // home and of 2.º grado, and all of them once more with the voice off (grade:track:off), when a hint or a line that is
-// written needs more room; four at once, about two minutes; HEIGHT=780 measures every board at that height instead.
+// written needs more room; four at once, about six minutes; HEIGHT=780 measures every board at that height instead.
+// Letters are a hair wider on one computer than on another, and a line that just fits on this one may take two rows
+// there: HINTING=full measures them as GitHub's runner draws them (overflow.js tells more).
+// What a game asks changes at every play, and one of its questions may take a row more than the others: each game is
+// opened with three deals, always the same (DEALS=30 for thirty: to run once when a game's lessons or its board change).
 // It exits with code 1 when a screen goes past its floor or the page throws an error.
 const { chromium } = require('playwright');
 const { BASE } = require('./url.js');
 const PARTS = (process.argv[2] || 'g1:L2,g2:L2,g1:L1,g3:L1,pre:L2,g1:L2:off,g2:L2:off,g1:L1:off,g3:L1:off,pre:L2:off').split(',').filter(Boolean);
 const ONLY = (process.argv[3] || '').split(',').filter(Boolean);
-const HEIGHT = +process.env.HEIGHT || 0;
+const HEIGHT = +process.env.HEIGHT || 0, HINTING = process.env.HINTING || '', DEALS = +process.env.DEALS || 3;
 /* the first component of React's tree under the page's frame for which test, a function's text, gives something */
 const walk = (test) => `(() => { const el = document.getElementById('frame'), k = Object.keys(el).find((x) => x.startsWith('__reactContainer'));
   if (!k) return null;
@@ -46,15 +50,18 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
   const slides = [document.getElementById('box')].concat([...f.querySelectorAll('div')].filter((e) => e.style.width === '390px')).some((e) => { e.scrollTop = 40; const is = e.scrollTop > 0; e.scrollTop = 0; return is; });
   return { left: Math.round(root.clientHeight - 34 - end + spare), pic: pics.length ? Math.round(Math.min(...pics)) : 0, height: root.clientHeight, slides }; })()`;
 /* the moments that only some boards have, as [what, state] (c the board, st its state, v what it shows): a picture just
-   put in its place, its page written below (order, steps); a question's page open (wh); a tale made of the longest
+   put in its place, its page written below, each page that may come there (order, steps); a question's page open (wh); a tale made of the longest
    choices, told page by page, then to be told by the child, without its words and with them, and its end (make); and a
    round of the tongue twister or the song under way, in each turn of his and of the child's (each line that is said is
    written larger than the rest, and may then take two rows), and once it has been praised */
 const MORE = `const l = [];
   if ('placed' in st && c.plan) {
     const P = c.plan();
-    (P.rounds || []).forEach((list, r) => list.forEach((p, j) => l.push(['round ' + (r + 1) + ', picture ' + (j + 1) + ' in',
-      { r, placed: list.slice(0, j + 1).map((x) => P.decks[r].indexOf(x)), done: false, miss: 0, on: p, said: true, voiced: false, oops: false, yay: 0, finished: false }])));
+    (P.rounds || []).forEach((list, r) => list.forEach((p, j) => P.pages.forEach((page, on) => {
+      if (on < j || on > P.pages.length - list.length + j) return;
+      l.push(['round ' + (r + 1) + ', picture ' + (j + 1) + ' in, page ' + (on + 1),
+        { r, placed: list.slice(0, j + 1).map((x) => P.decks[r].indexOf(x)), done: false, miss: 0, on, said: true, voiced: false, oops: false, yay: 0, finished: false }]);
+    })));
   }
   if ('open' in st && 't' in st) for (let t = 0; t < 2; t++) for (let q = 0; q < 4; q++) l.push(['tale ' + (t + 1) + ', question ' + (q + 1) + ', its page', { t, q, wrong: [], right: false, open: true, finished: false }]);
   if ('part' in st && C.makeOf) {
@@ -81,7 +88,7 @@ const MORE = `const l = [];
   }
   return l;`;
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(HINTING ? { args: ['--font-render-hinting=' + HINTING] } : {});
   const least = {}, over = [], slid = [], errors = [];
   let seen = 0;
   const part = async (gt) => {
@@ -100,8 +107,10 @@ const MORE = `const l = [];
     await open();
     const nights = await app(`return C.sessions('${g}').filter((s) => s.ready).map((s) => [s.id, s.kind === 'check' ? ['check', 'shine'] : ['tonight'].concat(C.gamesFor(s, '${lang}'))]);`);
     if (off) { await app('a.act.save({ voice: false });'); await p.waitForTimeout(200); }
-    for (const [id, games] of nights) for (const game of games) {
+    for (const [id, games] of nights) for (const game of games) for (let deal = 1; deal <= DEALS; deal++) {
       if (ONLY.length && !ONLY.includes(game)) continue;
+      const dealt = deal > 1 ? `, deal ${deal}` : '';
+      await p.evaluate((x) => { window.__tpSalt = x; }, 'fit' + deal);
       if (game === 'tonight' || game === 'shine') {
         for (const all of [true, false]) {
           await app(`const done = Object.assign({}, a.state.done), was = done['${id}']; if (!${all}) delete done['${id}']; a.kept = a.kept || {}; a.kept['${id}'] = a.kept['${id}'] || was;
@@ -116,13 +125,13 @@ const MORE = `const l = [];
         }
         await app(`a.setState({ screen: 'Main', cur: null, game: null, done: Object.assign({}, a.state.done, { '${id}': a.kept['${id}'] }) });`);
         await p.waitForTimeout(30);
-        continue;
+        break;
       }
       await app(`const s = C.session('${id}'), big = '${game}' === 'check'; a.setState({ cur: '${id}', game: big ? null : '${game}', screen: big ? 'Check' : C.screenOf('${game}', s), walk: null, earned: null, warmed: '${id}' });`);
       await p.waitForTimeout(60);
       const note = async (what) => {
         await p.waitForTimeout(25);
-        const r = await p.evaluate(ROOM), at = `${game} ${id} ${t}, ${what}`;
+        const r = await p.evaluate(ROOM), at = `${game} ${id} ${t}, ${what}${dealt}`;
         seen++;
         if (!r) { errors.push('no board found: ' + at); return; }
         if (r.left < 0) over.push(`${at}: ${-r.left} px past its floor at ${r.height}`);

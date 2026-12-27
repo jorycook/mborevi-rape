@@ -51,7 +51,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div data-need="808" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="{{ need }}" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -609,6 +609,9 @@ dots: P.rounds.map((x, k) => ({ bg: finished || k < r || (k === r && st.done) ? 
 dotsAria: 'Ronda ' + Math.min(r + 1, R) + ' de ' + R,
 playing: !finished, finished,
 table: { h: px(top + rows * block + Math.max(0, rows - 1) * ROW_GAP) },
+/* how short this can be drawn (the site's start page fits it to the window; measured by tools/render/fits.js): a page of
+   a tale takes up to three rows beside Mborevi'i */
+need: P.tale ? 832 : 808,
 card: { w: px(CARD_W), h: px(CARD_H), k: Math.round(K * 100000) / 100000 },
 art: this.art,
 slots, cards, badges,

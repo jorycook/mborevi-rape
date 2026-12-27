@@ -1,20 +1,18 @@
-# The checks, on every push (main's too) and every pull request, and on demand: the app's logic in Node (every
-# tests/test-*.js but test-clips.js, which has its own step, the flow tests, and every board's logic, also on the
-# screens of 2.º grado's unit 6, of 3.º grado's units and of the words a night opens with), the voice check's tests
-# (numpy and scipy installed for those on waves and of the MP3 step), then a browser: the share picture (site/og.png)
-# held to what tools/render/site-images.js draws, every voice clip decoded, five nights played through the site's start
-# page (1.º grado's first, the first of 2.º grado's unit 6, 3.º grado's second, and the two of its tales in which a
-# child answers on the map and makes a story), every game drawn as short as a small phone's window makes it
-# (tools/render/fits.js), with the voice on and off, and eight passes of tools/render/overflow.js (a minute or two
-# each): the sky's sheets of units and the pairs game's word cards (--words), the path's header with every unit
-# (--heads), 2.º grado's unit 6 (--unit6) and 3.º grado's units 1 to 4 (--g3, --tales, --jars, --day), screen by screen,
-# and the app's other screens (--screens).
+# The checks, on every push (main's too) and every pull request, and on demand. They are those of tests/all.js, which
+# runs as many at once as the machine has processors, so that the same command gives the same here and at home:
+# - the app's logic in Node (node tests/all.js): every tests/test-*.js, each grade played in each track, every board's
+#   logic; and the voice check's own tests (numpy and scipy installed for those on waves and of the MP3 step);
+# - what a browser draws (node tests/all.js --screens): five nights played through the site's start page (1.º grado's
+#   first, the first of 2.º grado's unit 6, 3.º grado's second, and the two of its tales in which a child answers on the
+#   map and makes a story), every pass of tools/render/overflow.js (each board, the sky's sheets, the pairs game's word
+#   cards, the path's headers, 2.º grado's unit 6 and all of 3.º grado's, the big stars' end cards, the app's other
+#   screens), every game drawn as short as a small phone's window makes it (fits.js), with the voice on and off, the
+#   share picture (site/og.png) held to what tools/render/site-images.js draws, and every voice clip decoded.
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
-# On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about 40 minutes), and
-# before it tests/faults.js, which tries the tests themselves with faults put into a copy of the app (about 8), and
-# tools/render/mix-check.js (about 16 minutes here), in a job of its own. GitHub Pages publishes the site from the
-# branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going
-# live.
+# On demand (Actions, «CI», «Run workflow», with its box ticked), each in a job of its own: what the site adds
+# (tools/render/site-checks.js, by node tests/all.js --site), after tests/faults.js, which tries the tests themselves
+# with faults put into a copy of the app; and tools/render/mix-check.js. GitHub Pages publishes the site from the branch
+# itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going live.
 name: CI
 
 on:
@@ -23,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       site_checks:
-        description: Also run tests/faults.js and tools/render/site-checks.js (about 50 minutes)
+        description: Also run tests/faults.js and tools/render/site-checks.js (about 30 minutes)
         type: boolean
         default: false
       mix_check:
@@ -37,9 +35,49 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    # bash with -eo pipefail (GitHub's default shell has no pipefail): a command that fails inside a pipe, as the walk
-    # piped through tee, fails its step
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # the whole history: tests/test-mix.js plays the lessons of earlier versions beside these
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: The app's logic, in Node (tests/all.js)
+        run: node tests/all.js
+
+      # the versions of tools/audio/requirements.txt: the voice check's tests on waves (the four changes, cut.py) and of
+      # the MP3 step need them (the MP3 step's also needs ffmpeg with LAME, and is skipped, saying so, without it)
+      - name: numpy and scipy for the voice check
+        run: python3 -m pip install numpy==2.5.5 scipy==1.18.1
+
+      - name: The voice check (no models needed)
+        run: python3 tools/audio/test_make_sound.py
+
+      - name: A browser (Playwright's Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: What a browser draws (tests/all.js --screens)
+        run: node tests/all.js --screens
+
+  # what the site adds to the app, and before it whether the tests are awake: small faults put into a copy of the app
+  # one at a time, each to be seen by the test named beside it
+  site:
+    if: ${{ inputs.site_checks }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash
@@ -57,115 +95,16 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: The app's logic, in Node (each test exits 1 on a problem)
-        run: |
-          for t in tests/test-*.js; do
-            if [ "$t" != tests/test-clips.js ]; then echo "== $t"; node "$t"; fi
-          done
-          node tools/audio/voiced.js --check
-          for track in L1 L2 BI; do
-            for grade in pre g1 g2 g3; do QUIET=1 node tests/flow-test.js "$track" "$grade"; done
-          done
-          node tests/flow-test2.js
-          for board in project/*.dc.html; do node tests/runlogic.js "$board"; done
-          # 2.º grado's unit 6, each board showing the step asked for (TP_SAMPLE: tpCourse.sampleOf) instead of its own
-          # sample: the rhyme game, the poem's hidden word, the tongue twister (with the voice off), the song, the first
-          # game on the poem's night (its text card follows the words) and the big star that asks about the texts
-          TP_SAMPLE='{"id":"g2u06n1","game":"rhyme","track":"L2"}' node tests/runlogic.js project/Pick.dc.html
-          TP_SAMPLE='{"id":"g2u06n1","game":"say","track":"L2"}' node tests/runlogic.js project/Say.dc.html
-          TP_SAMPLE='{"id":"g2u06n2","game":"twister","track":"L1","voice":false}' node tests/runlogic.js project/Say.dc.html
-          TP_SAMPLE='{"id":"g2u06n3","game":"song","track":"BI"}' node tests/runlogic.js project/Say.dc.html
-          TP_SAMPLE='{"id":"g2u06n1","track":"L2"}' node tests/runlogic.js project/Meet.dc.html
-          TP_SAMPLE='{"id":"g2u06c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
-          # 3.º grado's unit 1: the first game with what each thing is used for, what a task needs, the house at night,
-          # the recipe in order, a sentence to build, and the big star that asks about the tasks and the recipe
-          TP_SAMPLE='{"id":"g3u01n1","track":"L2"}' node tests/runlogic.js project/Meet.dc.html
-          TP_SAMPLE='{"id":"g3u01n1","game":"use","track":"L2"}' node tests/runlogic.js project/Pick.dc.html
-          TP_SAMPLE='{"id":"g3u01n2","game":"house","track":"L1","voice":false}' node tests/runlogic.js project/House.dc.html
-          TP_SAMPLE='{"id":"g3u01n3","game":"steps","track":"L2"}' node tests/runlogic.js project/Order.dc.html
-          TP_SAMPLE='{"id":"g3u01n3","game":"sentence","track":"BI"}' node tests/runlogic.js project/Build.dc.html
-          TP_SAMPLE='{"id":"g3u01c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
-          # 3.º grado's unit 2: a tale told, its pictures in order, its map of questions (with the voice off), a story
-          # made, the race said with Mborevi'i, and the big star that asks about the tales
-          TP_SAMPLE='{"id":"g3u02n1","game":"tale","track":"L2"}' node tests/runlogic.js project/Story.dc.html
-          TP_SAMPLE='{"id":"g3u02n1","game":"order","track":"L2"}' node tests/runlogic.js project/Order.dc.html
-          TP_SAMPLE='{"id":"g3u02n2","game":"wh","track":"L1","voice":false}' node tests/runlogic.js project/Map.dc.html
-          TP_SAMPLE='{"id":"g3u02n3","game":"make","track":"BI"}' node tests/runlogic.js project/Make.dc.html
-          TP_SAMPLE='{"id":"g3u02n3","game":"say","track":"L2"}' node tests/runlogic.js project/Say.dc.html
-          TP_SAMPLE='{"id":"g3u02c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
-          # 3.º grado's units 3 and 4: the letters of two marked on a card, the fireflies with three jars and the voice
-          # off, the missing letter, the morning's steps, the day, a sentence to build, and both big stars
-          TP_SAMPLE='{"id":"g3u03n1","track":"L2"}' node tests/runlogic.js project/Meet.dc.html
-          TP_SAMPLE='{"id":"g3u03n3","game":"jars","track":"L1","voice":false}' node tests/runlogic.js project/Jars.dc.html
-          TP_SAMPLE='{"id":"g3u03n2","game":"letters","track":"L2"}' node tests/runlogic.js project/Letters.dc.html
-          TP_SAMPLE='{"id":"g3u04n1","game":"steps","track":"L2"}' node tests/runlogic.js project/Order.dc.html
-          TP_SAMPLE='{"id":"g3u04n2","game":"day","track":"BI","voice":false}' node tests/runlogic.js project/Day.dc.html
-          TP_SAMPLE='{"id":"g3u04n3","game":"sentence","track":"L2"}' node tests/runlogic.js project/Build.dc.html
-          TP_SAMPLE='{"id":"g3u03c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
-          TP_SAMPLE='{"id":"g3u04c","track":"L2"}' node tests/runlogic.js project/Check.dc.html
-          # the words from before that a night opens with, heard and read
-          TP_SAMPLE='{"id":"g1u02n3","game":"recall","track":"L2"}' node tests/runlogic.js project/Pick.dc.html
-          TP_SAMPLE='{"id":"g1u04n1","game":"recall","track":"L1"}' node tests/runlogic.js project/Pick.dc.html
-
-      # the versions of tools/audio/requirements.txt: the voice check's tests on waves (the four changes, cut.py) and of
-      # the MP3 step need them (the MP3 step's also needs ffmpeg with LAME, and is skipped, saying so, without it)
-      - name: numpy and scipy for the voice check
-        run: python3 -m pip install numpy==2.5.5 scipy==1.18.1
-
-      - name: The voice check (no models needed)
-        run: python3 tools/audio/test_make_sound.py
-
       - name: A browser (Playwright's Chromium)
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
 
-      # site/og.png, the picture a shared link shows, held to what tools/render/site-images.js draws now (a chip or the
-      # Welcome screen changed without the picture drawn again fails), on a server of its own (exits 1 when apart)
-      - name: The share picture is the one site-images.js draws (site-images.js --check)
-        run: |
-          python3 -m http.server 8767 --bind 127.0.0.1 > /dev/null 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8767/index.html > /dev/null && break; sleep 1; done
-          BASE=http://127.0.0.1:8767/ node tools/render/site-images.js --check
-
-      - name: Every voice clip decodes
-        run: node tests/test-clips.js
-
-      - name: Five nights played through the site's start page (walk-site.js exits 1 on a stop or a page error)
-        run: |
-          python3 -m http.server 8766 --bind 127.0.0.1 > /dev/null 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8766/index.html > /dev/null && break; sleep 1; done
-          SITE=1 node tools/render/walk-site.js | tee walk.log
-          if grep -E '^(stopped|pageerror)' walk.log; then echo 'the walk did not get through'; exit 1; fi
-
-      # on the walk's server (8766): every unit's name whole in the sky's sheets, and every word card the pairs game can
-      # deal whole on its card, each at 12 px or more; the path's header with each unit, off Mborevi'i, its ring over
-      # him, measured again as each font comes in; 2.º grado's unit 6 and 3.º grado's units 1 to 4, every screen of
-      # their games, their big stars and their end cards, in three phone windows, with the voice on and off; the app's
-      # other screens in two, each thing to tap at least 64 px of the drawing and no star on a line of text (each exits
-      # 1 on a problem)
-      - name: The sky's sheets, word cards, path headers, the later units and the app's screens (overflow.js)
-        run: |
-          bad=0
-          for pass in words heads unit6 g3 tales jars day screens; do
-            echo "== --$pass"; node tools/render/overflow.js "--$pass" || bad=1
-          done
-          exit $bad
-
-      # on the same server: every game of every written night, with the voice on and off, each round as it opens, missed
-      # and answered, on a board as short as it says it can be drawn (data-need): nothing past its floor (exits 1 when
-      # something is)
-      - name: Every game in a short window (fits.js)
-        run: node tools/render/fits.js
-
-      # small faults put into a copy of the app one at a time: the test named beside each must see it
       - name: The tests are awake (tests/faults.js)
-        if: ${{ inputs.site_checks }}
         run: node tests/faults.js --site
 
-      - name: What the site adds (tools/render/site-checks.js)
-        if: ${{ inputs.site_checks }}
-        run: node tools/render/site-checks.js
+      - name: What the site adds (tests/all.js --site)
+        run: node tests/all.js --site
 
   # main's files and these mixed on a returning child's phone (tools/render/mix-check.js serves both on a server of its
   # own); main is the version the phone has: a branch's checkout has main only as origin/main, so it is named main here

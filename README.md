@@ -68,10 +68,10 @@ questions for one, in Spanish and on one page, are in [PREGUNTAS.md](PREGUNTAS.m
 python3 -m http.server 8766
 ```
 
-Then http://127.0.0.1:8766/ is the whole app, as on the public site. The logic's tests run in Node, one by one:
+Then http://127.0.0.1:8766/ is the whole app, as on the public site. The logic's tests run in Node, all of them at once:
 
 ```bash
-node tests/test-engine.js
+node tests/all.js
 ```
 
 ## To read more

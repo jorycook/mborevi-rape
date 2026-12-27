@@ -1,6 +1,19 @@
 # Tests
 
-From the repository root (made with Node 22):
+From the repository root (made with Node 22), before a push:
+
+```bash
+node tests/all.js
+```
+
+`all.js` runs everything here that Node does alone, as many at once as the computer has processors (about three minutes
+with four): every `tests/test-*.js`, each grade played from end to end in each track, and every board's logic. Each is
+told as it ends; what those that failed have said comes at the end. With words it runs only those whose name has one of
+them (`node tests/all.js jars day`), and `--list` tells the names. Two more runs need a browser (see [Previewing
+locally](preview.md)): `node tests/all.js --screens`, everything that is measured on the screens, and `node tests/all.js
+--site`, every part of `site-checks.js`, some at a time. Each opens the site on servers of its own.
+
+Each test also runs by itself:
 
 ```bash
 node tests/test-engine.js
@@ -857,34 +870,27 @@ repository (there is no `package.json`); from its root, this gets it, and the Ch
 npm install --no-save playwright@1.63.0 && npx playwright install chromium
 ```
 
-GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: every `tests/test-*.js` but
-`test-clips.js`, `voiced.js --check`, the twelve `flow-test.js` runs, `flow-test2.js`, `runlogic.js` on every board and,
-with `TP_SAMPLE`, on the screens of 2.º grado's unit 6 (the rhyme game, the poem's hidden word, the tongue twister, the
-song, the first game on the poem's night and the big star), of 3.º grado's units 1 (its first game, what a task needs,
-the house at night, the recipe, the sentence and the big star), 2 (a tale, its pictures in order, its map, a story made,
-the race said in turns and the big star), 3 (a card whose letter is marked, the fireflies, the missing letter and the
-big star) and 4 (the morning's steps, the day, a sentence and the big star), and of the words a night opens with, the
+GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: `node tests/all.js`; the
 voice check's 175 tests (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at
 `tools/audio/requirements.txt`'s versions: its tests on waves run there, and the MP3 step's only where ffmpeg has LAME;
-GitHub's Ubuntu images list no ffmpeg, so that one test is skipped there, saying so), then, in Chromium, that
-`site/og.png` is the picture `site-images.js` draws now (`site-images.js --check`, on a server of its own),
-`test-clips.js`, five nights played through the site's start page, 1.º grado's first, the first of 2.º grado's unit 6,
-3.º grado's second and the last two of its tales (`SITE=1 tools/render/walk-site.js`), and on the walk's server
-`tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can deal), `--heads`
-(the path's header with every unit), `--unit6` (2.º grado's unit 6), `--g3`, `--tales`, `--jars` and `--day` (3.º
-grado's units 1 to 4, screen by screen, with a wrong answer and a right one given; one that changes nothing is a problem
-too), `tools/render/fits.js` (every game of every written night, tonight's list and the night's star drawn as short as
-each board says it can be, with the voice on and off: nothing may go past its floor) and `overflow.js --screens` (the
-app's other screens in two phone windows, each thing to tap at least 64 px of the drawing, and the drawing as wide as
-the window of a long phone), which take a minute or two each, here and on GitHub's runner. GitHub's runner lays text out
-as Chromium does here with `--font-render-hinting` `medium` or `full`: headless Chromium hints in full unless told
-otherwise, and nothing tells it otherwise there (here, a launcher script passed it `none`). It also draws that text with
-colour fringes, which Chromium here does not (see «Sharing the link»), but they move no line's width. So its first run
-of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in the path's header (which now measures its title
-again at the size it draws it at), and `HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On
-demand (Actions, «CI», «Run workflow», each with its box ticked, `site_checks` and `mix_check`): `tests/faults.js
---site` and then `tools/render/site-checks.js` (about 50 minutes together), and `tools/render/mix-check.js` (about 16
-minutes here) in a job of its own, the phone having `main`'s files. Canvas parity cannot run there, since the canvas's
-runtime is not in the repository. The workflow's actions (`actions/checkout`, `actions/setup-node`,
+GitHub's Ubuntu images list no ffmpeg, so that one test is skipped there, saying so); and, in Chromium, `node
+tests/all.js --screens`: five nights played through the site's start page (`walk-site.js`: 1.º grado's first, the first
+of 2.º grado's unit 6, 3.º grado's second and the last two of its tales), every pass of `overflow.js`, every game of
+every written night drawn as short as its board says it can be, with the voice on and off (`fits.js`), that
+`site/og.png` is the picture `site-images.js` draws now, and `test-clips.js`. The flow tests are all twelve, and besides
+its own sample a board is run on the steps that `all.js` lists: the games, texts and big stars of 2.º grado's unit 6 and
+of 3.º grado's units, and the words a night opens with.
+
+GitHub's runner lays text out as Chromium does here with `--font-render-hinting` `medium` or `full`: headless Chromium
+hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script passed it `none`). It
+also draws that text with colour fringes, which Chromium here does not (see «Sharing the link»), but they move no line's
+width. So its first run of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in the path's header (which
+now measures its title again at the size it draws it at), and `HINTING=full node tools/render/overflow.js --heads` shows
+here what CI sees (`HINTING=full` for `fits.js` too).
+
+On demand (Actions, «CI», «Run workflow», each with its box ticked, `site_checks` and `mix_check`), each in a job of its
+own: `tests/faults.js --site` and then `node tests/all.js --site` (about 30 minutes together), and
+`tools/render/mix-check.js` (about 16 minutes here), the phone having `main`'s files. Canvas parity cannot run there,
+since the canvas's runtime is not in the repository. The workflow's actions (`actions/checkout`, `actions/setup-node`,
 `actions/setup-python`) are v7, which run on Node 24. The workflow publishes nothing: GitHub Pages serves the branch as
 it is, so a check that fails never keeps the site from going live.

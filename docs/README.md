@@ -25,8 +25,8 @@ project/          the app as published on the canvas
   tp-pics.js      the drawings
   tp-sound*.js    the voice player and the clips (MP3, base64)
   canvas.json     where each board sits on the canvas (a Claude Design canvas of the project's owner)
-tests/            the app's logic run in Node, no browser, the lesson names the site has used, and every unit's big
-                  star as it is dealt (test-clips.js decodes every voice clip in Chromium)
+tests/            the app's logic run in Node, no browser (all.js runs every test), the lesson names the site has used,
+                  and every unit's big star as it is dealt (test-clips.js decodes every voice clip in Chromium)
 index.html        the public site's start page (and manifest.webmanifest, for the home screen)
 sw.js             the site's service worker: the app opens without a connection after one visit
 runtime/          the runtime that plays the boards in any browser (dc.js, board.html, vendor/, fonts/)
