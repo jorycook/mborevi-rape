@@ -3,9 +3,9 @@
    its end; with the voice off (the clips are there, the speaker is crossed out); and with no clip at all.
    - The lessons: a tale's pages have each a scene that Scene draws; its guess comes after one of them, never the last,
      between two pictures, one of them what happens; its four questions (who, where, when, what) name the page that
-     tells them, whose words the right card has, and their three pictures, each its own word's, are distinct and never
-     look alike; every story a child can make has its line for each hero in each place, and its heroes, places, hours
-     and things are drawn by Make.
+     tells them, whose words the right card has, and their three pictures, each its word's where a night teaches the
+     word (tests/test-lessons.js holds them all), are distinct and never look alike; every story a child can make has
+     its line for each hero in each place, and its heroes, places, hours and things are drawn by Make.
    - «Mombe'u» (a mode of Story): each page says itself once it is open and is heard to its end before the next one
      comes, however quick the taps (a page read before, or on another night, turns at once); at the guess «Upéi» waits
      for a picture, asking again; the picture's words are said, then what Mborevi'i answers; the choice can be changed;

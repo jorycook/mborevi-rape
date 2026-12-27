@@ -1,0 +1,1184 @@
+{
+ "pre": [
+  "grade: age 5 años · can Escucha y dice saludos y palabras de todos los días, todo de oído. · code",
+  "pre · cycle Educación Inicial · cycleShort Inicial · gn  · label Preescolar · mec La ley pide",
+  "enseñar desde el comienzo en la lengua materna de la niña o del niño, y también desde el inicio la",
+  "otra lengua oficial, como segunda lengua (Ley 1264/98, art. 31). En Preescolar o al empezar 1.º",
+  "grado, la escuela puede aplicar el Test de Competencia Lingüística, oral, para saber qué lengua",
+  "domina mejor cada niña o niño. · sky jasy"
+ ],
+ "pre unit 1": [
+  "unit: es ¡Hola! · gn Maitei · n 1"
+ ],
+ "pre unit 2": [
+  "unit: es Mi cuerpo · gn Che rete · n 2"
+ ],
+ "pre unit 3": [
+  "unit: es Los animales · gn Mymba · n 3"
+ ],
+ "pre unit 4": [
+  "unit: es Los colores · gn Sa'y · n 4"
+ ],
+ "pre unit 5": [
+  "unit: es Los números · gn Papapy · n 5"
+ ],
+ "pre unit 6": [
+  "unit: es La luna y las estrellas · gn Jasy ha mbyja · n 6"
+ ],
+ "preu01n1": [
+  "night: es ¡Hola! ¿Cómo estás? · gn Mba'éichapa?",
+  "say: es ¿Cómo estás? · gn Mba'éichapa? · pic porandu · who mborevi",
+  "say: es Bien, ¿y vos? · gn Iporã, ha nde? · pic iporã",
+  "words: es ¡Hola! ¿Cómo estás? · gn Mba'éichapa? · pic porandu",
+  "words: es Bien · gn Iporã · pic iporã",
+  "words: es Gracias · gn Aguyje · pic aguyje",
+  "words: es ¡Nos vemos! · gn Jajotopáta · pic jajotopáta"
+ ],
+ "preu01n2": [
+  "night: es Me llamo… · gn Che réra",
+  "say: es Me llamo… (decí tu nombre) · gn Che réra… · pic réra",
+  "say: es ¿Cómo te llamás? · gn Mba'éichapa nde réra? · pic nde-réra",
+  "words: es Me llamo Mborevi'i · gn Che réra Mborevi'i · pic réra",
+  "words: es ¿Cómo te llamás? · gn Mba'éichapa nde réra? · pic nde-réra",
+  "words: es ¡Bienvenida! ¡Bienvenido! · gn Tereg̃uahẽ porãite · pic tereguahẽ"
+ ],
+ "preu01n3": [
+  "night: es Buenas noches · gn Tandepyhare porãite",
+  "say: es ¡Buenas noches! ¿Cómo estás? · gn Mba'éichapa ndepyhare? · pic pyhare · who mborevi",
+  "say: es Bien, ¿y vos? · gn Iporã, ha nde? · pic iporã",
+  "say: es Bien también. · gn Iporã avei. · pic iporã · who mborevi",
+  "say: es ¡Que tengas buenas noches! · gn Tandepyhare porãite! · pic tandepyhare · who mborevi",
+  "say: es ¡Que tengas buenas noches! · gn Tandepyhare porãite! · pic tandepyhare",
+  "words: es ¡Buen día! ¿Cómo amaneciste? · gn Mba'éichapa neko'ẽ? · pic neko'ẽ",
+  "words: es ¡Buenas tardes! ¿Cómo estás? · gn Mba'éichapa ndeka'aru? · pic ndeka'aru",
+  "words: es ¡Que tengas buenas noches! · gn Tandepyhare porãite · pic tandepyhare"
+ ],
+ "preu02n1": [
+  "night: es Mi cabeza · gn Che akã",
+  "words: es Mi cabeza · gn Che akã · pic akã",
+  "words: es Mis ojos · gn Che resa · pic resa",
+  "words: es Mi nariz · gn Che tĩ · pic tĩ"
+ ],
+ "preu02n2": [
+  "night: es Mis manos · gn Che po",
+  "words: es Mi boca · gn Che juru · pic juru",
+  "words: es Mi oreja · gn Che nambi · pic nambi",
+  "words: es Mi mano · gn Che po · pic po",
+  "words: es Mi pie · gn Che py · pic py"
+ ],
+ "preu02n3": [
+  "night: es Cantemos · gn Japurahéi",
+  "say: es ¡Cabeza, ojos, nariz, boca! (tocalos mientras cantás) · gn Akã, tesa, tĩ, juru! · pic akã",
+  "words: es Mi cabeza · gn Che akã · pic akã",
+  "words: es Mis ojos · gn Che resa · pic resa",
+  "words: es Mi boca · gn Che juru · pic juru",
+  "words: es Mi mano · gn Che po · pic po"
+ ],
+ "preu03n1": [
+  "night: es El perro y el gato · gn Jagua ha mbarakaja",
+  "words: es perro · gn jagua · pic jagua",
+  "words: es gato · gn mbarakaja · pic mbarakaja",
+  "words: es gallina · gn ryguasu · pic ryguasu"
+ ],
+ "preu03n2": [
+  "night: es El caballo y la vaca · gn Kavaju ha vaka",
+  "words: es vaca · gn vaka · pic vaka",
+  "words: es caballo · gn kavaju · pic kavaju",
+  "words: es pájaro · gn guyra · pic guyra"
+ ],
+ "preu03n3": [
+  "night: es El pez y la mariposa · gn Pira ha panambi",
+  "words: es pez · gn pira · pic pira",
+  "words: es mariposa · gn panambi · pic panambi",
+  "words: es sapo · gn kururu · pic kururu",
+  "words: es tapir · gn mborevi · pic mborevi"
+ ],
+ "preu04n1": [
+  "night: es Rojo, amarillo, azul · gn Pytã, sa'yju, hovy",
+  "words: es rojo · gn pytã · pic c-pytã",
+  "words: es amarillo · gn sa'yju · pic c-sa'yju",
+  "words: es azul · gn hovy · pic c-hovy"
+ ],
+ "preu04n2": [
+  "night: es Blanco y negro · gn Morotĩ ha hũ",
+  "words: es blanco · gn morotĩ · pic c-morotĩ",
+  "words: es negro · gn hũ · pic c-hũ",
+  "words: es estrella amarilla · gn mbyja sa'yju · pic mbyja"
+ ],
+ "preu04n3": [
+  "night: es Todos los colores · gn Sa'ykuéra",
+  "words: es rojo · gn pytã · pic c-pytã",
+  "words: es amarillo · gn sa'yju · pic c-sa'yju",
+  "words: es azul · gn hovy · pic c-hovy",
+  "words: es blanco · gn morotĩ · pic c-morotĩ",
+  "words: es negro · gn hũ · pic c-hũ"
+ ],
+ "preu05n1": [
+  "night: es Uno, dos, tres · gn Peteĩ, mokõi, mbohapy",
+  "words: es uno · gn peteĩ · pic n1",
+  "words: es dos · gn mokõi · pic n2",
+  "words: es tres · gn mbohapy · pic n3"
+ ],
+ "preu05n2": [
+  "night: es Cuatro y cinco · gn Irundy ha po",
+  "words: es cuatro · gn irundy · pic n4",
+  "words: es cinco · gn po · pic n5",
+  "words: es Mi mano (¡tiene cinco dedos!) · gn Che po · pic po"
+ ],
+ "preu05n3": [
+  "night: es ¿Cuántos hay? · gn Mboýpa?",
+  "words: es dos · gn mokõi · pic n2",
+  "words: es tres · gn mbohapy · pic n3",
+  "words: es cuatro · gn irundy · pic n4",
+  "words: es cinco · gn po · pic n5"
+ ],
+ "preu06n1": [
+  "night: es El sol y la luna · gn Kuarahy ha jasy",
+  "words: es sol · gn kuarahy · pic kuarahy",
+  "words: es luna · gn jasy · pic jasy",
+  "words: es estrella · gn mbyja · pic mbyja"
+ ],
+ "preu06n2": [
+  "night: es Las nubes y la lluvia · gn Arai ha ama",
+  "words: es nube · gn arai · pic arai",
+  "words: es lluvia · gn ama · pic ama",
+  "words: es noche · gn pyhare · pic pyhare"
+ ],
+ "preu06n3": [
+  "night: es El camino del tapir · gn Mborevi Rape · story rape",
+  "games: all meet, story, order",
+  "words: es la Vía Láctea · gn Mborevi Rape · pic mborevirape",
+  "words: es tapir · gn mborevi · pic mborevi",
+  "words: es luna · gn jasy · pic jasy"
+ ],
+ "g1": [
+  "grade: age 6 años · can Saluda, dice su nombre, su edad y su grado, nombra su cuerpo, su familia, su",
+  "casa y su escuela, pide ayuda y permiso, cuenta hasta 10 y conoce las vocales. Si el guaraní es su",
+  "lengua materna, empieza a leer y escribir. · code g1 · cycle 1.er ciclo · cycleShort 1.er ciclo · gn",
+  "Mbo'esyry peteĩha · label 1.º grado · mec 1.er ciclo. Como lengua materna, el guaraní se empieza a",
+  "leer y escribir. Como segunda lengua, sobre todo se escucha y se habla, y se empiezan a escribir",
+  "textos cortos; para pasar de grado cuenta lo oral. Temas: saludos, datos personales (nombre, edad,",
+  "grado), su cuerpo, su familia, su casa, su escuela y su país, las actividades del día, las vocales y",
+  "las consonantes, pedir ayuda o permiso. · sky eichu"
+ ],
+ "g1 unit 1": [
+  "unit: ear true · es Saludar, presentarse y despedirse · gn Maitei · n 1"
+ ],
+ "g1 unit 2": [
+  "unit: es El alfabeto: las vocales y el puso · gn Achegety · mec guía de planificación 2021, 1.º",
+  "grado, semanas 4 y 12 (pp. 52 y 54); el puso, 2.º grado, semana 19 (p. 62) · n 2"
+ ],
+ "g1 unit 3": [
+  "unit: es Mi familia y mi casa · gn Che rogaygua · n 3"
+ ],
+ "g1 unit 4": [
+  "unit: es Mi cuerpo · gn Che rete · n 4"
+ ],
+ "g1 unit 5": [
+  "unit: es Mi escuela · gn Che mbo'ehao · n 5"
+ ],
+ "g1 unit 6": [
+  "unit: es Pedir con cortesía y agradecer · gn Ikatúpa? · mec Priorización 2021, guaraní, puntos 16 y",
+  "18 (p. 28); guía de planificación, semanas D y 15 (pp. 51 y 54) · n 6"
+ ],
+ "g1 unit 7": [
+  "unit: es Los números del 1 al 10 · gn Papapy · n 7"
+ ],
+ "g1 unit 8": [
+  "unit: es Nuestro cielo, de la mañana a la noche · gn Ñande yvága · n 8"
+ ],
+ "g1u01n1": [
+  "night: es Saludar · gn Maitei",
+  "say: es ¡Hola! ¿Cómo estás? · gn Maitei! Mba'éichapa? · pic maitei · who mborevi",
+  "say: es Bien, ¿y vos? · gn Iporã, ha nde? · pic iporã",
+  "words: es ¡Hola! (un saludo) · gn Maitei · pic maitei · syl Mai, tei",
+  "words: es ¿Cómo estás? · gn Mba'éichapa? · pic porandu · syl Mba, 'éi, cha, pa",
+  "words: es Bien · gn Iporã · pic iporã · syl I, po, rã",
+  "words: es ¡Bienvenida! ¡Bienvenido! · gn Tereg̃uahẽ porãite · pic tereguahẽ"
+ ],
+ "g1u01n2": [
+  "night: es Mi nombre · gn Che réra",
+  "say: es Me llamo… (decí tu nombre) · gn Che réra… · pic réra",
+  "say: es ¿Cuántos años tenés? · gn Mboy arýpa reguereko? · pic ary · who mborevi",
+  "say: es Tengo … años. (decí tu edad) · gn Aguereko … ary. · pic ary",
+  "say: es ¿En qué grado estás? · gn Mba'e mbo'esyrýpepa reime? · pic mbo'esyry-1 · who mborevi",
+  "say: es Estoy en primer grado. · gn Aime mbo'esyry peteĩhápe. · pic mbo'esyry-1",
+  "words: es Me llamo… · gn Che réra… · pic réra",
+  "words: es Tengo seis años · gn Aguereko poteĩ ary · pic poteĩ-ary",
+  "words: es Estoy en primer grado · gn Aime mbo'esyry peteĩhápe · pic mbo'esyry-1",
+  "words: es Soy de Paraguay · gn Che paraguaigua · pic poyvi"
+ ],
+ "g1u01n3": [
+  "night: es Despedirse · gn Jajotopáta",
+  "say: es ¿Cómo estás? · gn Mba'éichapa? · pic porandu",
+  "say: es Bien, ¿y vos? · gn Iporã, ha nde? · pic iporã · who mborevi",
+  "say: es Bien también, gracias. · gn Iporã avei, aguyje. · pic aguyje",
+  "say: es ¡Nos vemos! · gn Jajotopáta! · pic jajotopáta · who mborevi",
+  "say: es ¡Nos vemos! · gn Jajotopáta! · pic jajotopáta",
+  "say: es ¡Que tengas buenas noches! · gn Tandepyhare porãite! · pic tandepyhare",
+  "words: es Gracias · gn Aguyje · pic aguyje · syl A, guy, je",
+  "words: es ¡Nos vemos! · gn Jajotopáta · pic jajotopáta · syl Ja, jo, to, pá, ta",
+  "words: es ¡Que tengas buenas noches! · gn Tandepyhare porãite · pic tandepyhare"
+ ],
+ "g1u02n1": [
+  "night: es Las vocales orales · gn A, e, i, o, u, y · letters first",
+  "games: BI meet, letters, build · L1 meet, letters, build · L2 meet, letters, say",
+  "words: es maíz · gn avati · pic avati · syl a, va, ti",
+  "words: es las Cabrillas (Pléyades) · gn Eichu · pic eichu · syl Ei, chu",
+  "words: es piedra · gn ita · pic ita · syl i, ta",
+  "words: es casa · gn óga · pic óga · syl ó, ga",
+  "words: es lechuza · gn urukure'a · pic urukure'a · syl u, ru, ku, re, 'a",
+  "words: es agua · gn y · pic y"
+ ],
+ "g1u02n2": [
+  "night: es Las vocales nasales · gn Ã, ẽ, ĩ, õ, ũ, ỹ · letters nasal",
+  "games: BI meet, letters, build · L1 meet, letters, build · L2 meet, letters, say",
+  "more: es maíz · gn avati · pic avati",
+  "more: es piedra · gn ita · pic ita",
+  "words: es rojo · gn pytã · pic c-pytã · syl py, tã",
+  "words: es palabra, idioma · gn ñe'ẽ · pic ñe'ẽ · syl ñe, 'ẽ",
+  "words: es nariz · gn tĩ · pic tĩ",
+  "words: es dos · gn mokõi · pic n2 · syl mo, kõi",
+  "words: es oscuro · gn pytũ · pic pytũ · syl py, tũ",
+  "words: es rancho · gn tapỹi · pic tapỹi · syl ta, pỹi"
+ ],
+ "g1u02n3": [
+  "night: es El puso ( ' ) · gn Puso · letters puso",
+  "games: BI meet, letters, build · L1 meet, letters, build · L2 meet, pick, say",
+  "more: es perro · gn jagua · pic jagua · syl  · wrong jagu'a",
+  "more: es las Cabrillas (Pléyades) · gn Eichu · pic eichu · syl  · wrong E'ichu",
+  "words: es mono · gn ka'i · pic ka'i · syl ka, 'i",
+  "words: es carne · gn so'o · pic so'o · syl so, 'o",
+  "words: es mandioca · gn mandi'o · pic mandi'o · syl ma, ndi, 'o"
+ ],
+ "g1u03n1": [
+  "night: es Mi mamá y mi papá · gn Che sy ha che ru",
+  "say: es Esta es mi mamá. · gn Kóva ha'e che sy. · pic sy",
+  "say: es Este es mi papá. · gn Kóva ha'e che ru. · pic ru",
+  "words: es Mi mamá · gn Che sy · pic sy",
+  "words: es Mi papá · gn Che ru · pic ru",
+  "words: es niña, niño · gn mitã · pic mitã · syl mi, tã"
+ ],
+ "g1u03n2": [
+  "night: es Mi abuela y mi abuelo · gn Che jarýi ha che ramói",
+  "words: es Mi abuela · gn Che jarýi · pic jarýi",
+  "words: es Mi abuelo · gn Che ramói · pic ramói",
+  "words: es Mi mamá · gn Che sy · pic sy"
+ ],
+ "g1u03n3": [
+  "night: es Mi casa · gn Che róga",
+  "words: es casa · gn óga · pic óga · syl ó, ga",
+  "words: es cama · gn tupa · pic tupa · syl tu, pa",
+  "words: es silla · gn apyka · pic apyka · syl a, py, ka"
+ ],
+ "g1u04n1": [
+  "night: es La cabeza y los ojos · gn Akã ha tesa",
+  "words: es cabeza · gn akã · pic akã · syl a, kã",
+  "words: es ojo · gn tesa · pic resa · syl te, sa",
+  "words: es nariz · gn tĩ · pic tĩ",
+  "words: es boca · gn juru · pic juru · syl ju, ru"
+ ],
+ "g1u04n2": [
+  "night: es La oreja, las manos y los pies · gn Nambi, po ha py",
+  "words: es oreja · gn nambi · pic nambi · syl na, mbi",
+  "words: es mano · gn po · pic po",
+  "words: es pie · gn py · pic py"
+ ],
+ "g1u04n3": [
+  "night: es Mis ojos: tesa con che · gn Che resa",
+  "games: BI meet, catch, pairs · L1 meet, read, pairs · L2 meet, yesno, say",
+  "say: es Cabeza · gn Akã · pic akã · who mborevi",
+  "say: es Mi cabeza · gn Che akã · pic akã",
+  "say: es Ojos · gn Tesa · pic resa · who mborevi",
+  "say: es Mis ojos · gn Che resa · pic resa",
+  "say: es Mano · gn Po · pic po · who mborevi",
+  "say: es Mi mano · gn Che po · pic po",
+  "words: es Mi cabeza · gn Che akã · pic akã",
+  "words: es Mis ojos · gn Che resa · pic resa",
+  "words: es Mi mano · gn Che po · pic po"
+ ],
+ "g1u05n1": [
+  "night: es La escuela · gn Mbo'ehao",
+  "words: es escuela · gn mbo'ehao · pic mbo'ehao · syl mbo, 'e, ha, o",
+  "words: es maestra, maestro · gn mbo'ehára · pic mbo'ehára · syl mbo, 'e, há, ra",
+  "words: es amiga, amigo · gn irũ · pic irũ · syl i, rũ"
+ ],
+ "g1u05n2": [
+  "night: es El libro y el lápiz · gn Aranduka ha haiha",
+  "words: es libro · gn aranduka · pic aranduka · syl a, ra, ndu, ka",
+  "words: es lápiz · gn haiha · pic haiha · syl hai, ha",
+  "words: es hoja de papel · gn kuatia · pic kuatia"
+ ],
+ "g1u05n3": [
+  "night: es La puerta y la ventana · gn Okẽ ha ovetã",
+  "words: es puerta · gn okẽ · pic okẽ · syl o, kẽ",
+  "words: es ventana · gn ovetã · pic ovetã · syl o, ve, tã",
+  "words: es ¡Juguemos! · gn Ñañembosarái! · pic pelota"
+ ],
+ "g1u06n1": [
+  "night: es Pedir ayuda y favores · gn Chepytyvõmína",
+  "say: es Maestra, ayudame, por favor. · gn Mbo'ehára, chepytyvõmína. · pic pytyvõ",
+  "say: es Sí, te ayudo. · gn Héẽ, roipytyvõta. · who mbo'ehára",
+  "say: es ¡Gracias! · gn Aguyje! · pic aguyje",
+  "words: es maestra, maestro · gn mbo'ehára · pic mbo'ehára · syl mbo, 'e, há, ra",
+  "words: es Ayudame · gn Chepytyvõ · pic pytyvõ · syl Che, py, ty, võ",
+  "words: es Abrí la ventana, por favor · gn Eipe'amína ovetã · pic ovetã",
+  "words: es Gracias · gn Aguyje · pic aguyje · syl A, guy, je"
+ ],
+ "g1u06n2": [
+  "night: es Pedir permiso · gn Ikatúpa aike?",
+  "say: es ¿Puedo pasar? · gn Ikatúpa aike? · pic ikatu-ike",
+  "say: es Sí, pasá. Sentate. · gn Héẽ, eike. Eguapy. · who mbo'ehára",
+  "say: es Gracias, maestra. · gn Aguyje, mbo'ehára. · pic aguyje",
+  "words: es ¿Puedo pasar? · gn Ikatúpa aike? · pic ikatu-ike",
+  "words: es ¿Puedo sentarme? · gn Ikatúpa aguapy? · pic ikatu-guapy",
+  "words: es ¿Puedo ver? · gn Ikatúpa ahecha? · pic ikatu-hecha",
+  "words: es ¿Puedo jugar? · gn Ikatúpa añembosarái? · pic ikatu-nembosarai"
+ ],
+ "g1u06n3": [
+  "night: es Pedir prestado y dar las gracias · gn Aguyjevete",
+  "say: es ¿Puedo usar tu lápiz? · gn Ikatúpa aiporu nde haiha? · pic ikatu-haiha",
+  "say: es Sí, tomá. · gn Héẽ, ejapyhy. · who irũ",
+  "say: es ¡Muchas gracias, amiga! · gn Aguyjevete, che irũ! · pic aguyje",
+  "words: es amiga, amigo · gn irũ · pic irũ · syl i, rũ",
+  "words: es ¿Puedo usar tu lápiz? · gn Ikatúpa aiporu nde haiha? · pic ikatu-haiha",
+  "words: es Dame una hoja, por favor · gn Eme'ẽmína chéve kuatia · pic kuatia",
+  "words: es Muchas gracias · gn Aguyjevete · pic aguyje · syl A, guy, je, ve, te"
+ ],
+ "g1u07n1": [
+  "night: es Del uno al cinco · gn 1 – 5",
+  "words: es uno · gn peteĩ · pic n1 · syl pe, teĩ",
+  "words: es dos · gn mokõi · pic n2 · syl mo, kõi",
+  "words: es tres · gn mbohapy · pic n3 · syl mbo, ha, py",
+  "words: es cuatro · gn irundy · pic n4 · syl i, ru, ndy",
+  "words: es cinco · gn po · pic n5"
+ ],
+ "g1u07n2": [
+  "night: es Del seis al diez · gn 6 – 10",
+  "words: es seis · gn poteĩ · pic n6 · syl po, teĩ",
+  "words: es siete · gn pokõi · pic n7 · syl po, kõi",
+  "words: es ocho · gn poapy · pic n8 · syl po, a, py",
+  "words: es nueve · gn porundy · pic n9 · syl po, ru, ndy",
+  "words: es diez · gn pa · pic n10"
+ ],
+ "g1u07n3": [
+  "night: es ¿Cuántos años? · gn Mboy arýpa?",
+  "say: es ¿Cuántos años tenés? · gn Mboy arýpa reguereko? · pic ary · who mborevi",
+  "say: es Tengo … años. (decí tu edad) · gn Aguereko … ary. · pic ary",
+  "words: es tres · gn mbohapy · pic n3 · syl mbo, ha, py",
+  "words: es seis · gn poteĩ · pic n6 · syl po, teĩ",
+  "words: es ocho · gn poapy · pic n8 · syl po, a, py",
+  "words: es diez · gn pa · pic n10"
+ ],
+ "g1u08n1": [
+  "night: es El sol y la luna · gn Kuarahy ha jasy",
+  "words: es sol · gn kuarahy · pic kuarahy · syl kua, ra, hy",
+  "words: es luna · gn jasy · pic jasy · syl ja, sy",
+  "words: es estrella · gn mbyja · pic mbyja · syl mby, ja"
+ ],
+ "g1u08n2": [
+  "night: es La mañana, la tarde y la noche · gn Pyhareve, ka'aru, pyhare",
+  "words: es la mañana · gn pyhareve · pic ko'ẽ · syl py, ha, re, ve",
+  "words: es la tarde · gn ka'aru · pic ka'aru · syl ka, 'a, ru",
+  "words: es la noche · gn pyhare · pic pyhare · syl py, ha, re"
+ ],
+ "g1u08n3": [
+  "night: es El camino del tapir · gn Mborevi Rape · story rape",
+  "games: all meet, story, order",
+  "words: es la Vía Láctea · gn Mborevi Rape · pic mborevirape",
+  "words: es las Cabrillas (Pléyades) · gn Eichu · pic eichu · syl Ei, chu",
+  "words: es la Cruz del Sur · gn Ñandu Pysã · pic nandupysa"
+ ],
+ "g2": [
+  "grade: age 7 años · can Lee y escribe palabras de animales y comida, pide lo que necesita, aprende",
+  "las letras k, ch, s, j y h, la tilde y la marca nasal, sigue instrucciones para ubicar cosas e ir a",
+  "un lugar, y aprende canciones, rimas y trabalenguas. · code g2 · cycle 1.er ciclo · cycleShort 1.er",
+  "ciclo · gn Mbo'esyry mokõiha · label 2.º grado · mec 1.er ciclo. Como segunda lengua, el guaraní ya",
+  "se usa en forma oral y escrita: se leen y se escriben textos cortos, como tarjetas, adivinanzas y",
+  "poemas. Como lengua materna, se sigue desarrollando la lectoescritura. Temas: presentarse y",
+  "presentar a otros, pedir lo que necesita (ir al baño, tomar agua, comida, permiso), seguir",
+  "instrucciones, el abecedario. · sky nandupysa",
+  "canBy: 1, 2",
+  "canBy: lee y escribe palabras de animales y comida",
+  "canBy: palabras de animales y comida",
+  "canBy: 3",
+  "canBy: pide lo que necesita",
+  "canBy: pedir lo que necesita",
+  "canBy: 4",
+  "canBy: aprende las letras k, ch, s, j y h, la tilde y la marca nasal",
+  "canBy: las letras k, ch, s, j y h, la tilde y la marca nasal",
+  "canBy: 5",
+  "canBy: sigue instrucciones para ubicar cosas e ir a un lugar",
+  "canBy: instrucciones para ubicar cosas e ir a un lugar",
+  "canBy: 6",
+  "canBy: aprende canciones, rimas y trabalenguas",
+  "canBy: canciones, rimas y trabalenguas"
+ ],
+ "g2 unit 1": [
+  "unit: es Los animales · gn Mymbakuéra · n 1"
+ ],
+ "g2 unit 2": [
+  "unit: es La comida · gn Tembi'u · n 2"
+ ],
+ "g2 unit 3": [
+  "unit: es Pedir lo que necesito · gn Aikotevẽ · mec Priorización 2021, guaraní, punto 16 (p. 28);",
+  "guía de planificación, semana 4 (p. 59) · n 3"
+ ],
+ "g2 unit 4": [
+  "unit: es Consonantes, tilde y marca nasal · gn Pundie · mec guía de planificación 2021, semanas 16,",
+  "19 y 20 (pp. 62 y 63); Priorización 2021, guaraní, puntos 19 y 20 (p. 28) · n 4"
+ ],
+ "g2 unit 5": [
+  "unit: es Instrucciones y lugares · gn Moõpa? · mec programa de 2.º grado (pp. 56 y 57); Priorización",
+  "2021, guaraní, punto 3 (p. 26); guía de planificación, semanas 7 y 22 (pp. 59 y 63) · n 5"
+ ],
+ "g2 unit 6": [
+  "unit: es Canciones, rimas y trabalenguas · gn Purahéi ha kũjererã · mec programa de 2.º grado (pp.",
+  "53, 56, 57, 63 y 64); Priorización 2021, guaraní, puntos 7, 8 y 12 (p. 27); guía de planificación,",
+  "semanas C, D y 7 (pp. 57 a 59) · n 6"
+ ],
+ "g2u01n1": [
+  "night: es Animales en la casa · gn Mymba ógape",
+  "words: es perro · gn jagua · pic jagua · syl ja, gua",
+  "words: es gato · gn mbarakaja · pic mbarakaja · syl mba, ra, ka, ja",
+  "words: es gallina · gn ryguasu · pic ryguasu · syl ry, gua, su",
+  "words: es pato · gn ype · pic ype · syl y, pe"
+ ],
+ "g2u01n2": [
+  "night: es Animales en el monte · gn Mymba ka'aguýpe",
+  "words: es mono · gn ka'i · pic ka'i · syl ka, 'i",
+  "words: es tatú · gn tatu · pic tatu · syl ta, tu",
+  "words: es yaguareté · gn jaguarete · pic jaguarete · syl ja, gua, re, te",
+  "words: es sapo · gn kururu · pic kururu · syl ku, ru, ru"
+ ],
+ "g2u01n3": [
+  "night: es Animales que están en el cielo · gn Mymba yvágape",
+  "words: es ñandú · gn ñandu guasu · pic ñandu guasu",
+  "words: es venado · gn guasu · pic guasu · syl gua, su",
+  "words: es tapir · gn mborevi · pic mborevi · syl mbo, re, vi"
+ ],
+ "g2u02n1": [
+  "night: es Chipa y mandioca · gn Chipa ha mandi'o",
+  "words: es chipa · gn chipa · pic chipa · syl chi, pa",
+  "words: es mandioca · gn mandi'o · pic mandi'o · syl ma, ndi, 'o",
+  "words: es maíz · gn avati · pic avati · syl a, va, ti"
+ ],
+ "g2u02n2": [
+  "night: es Agua y leche · gn Y ha kamby",
+  "words: es agua · gn y · pic y",
+  "words: es leche · gn kamby · pic kamby · syl ka, mby",
+  "words: es pan · gn mbujape · pic mbujape · syl mbu, ja, pe"
+ ],
+ "g2u02n3": [
+  "night: es Frutas y mbejú · gn Yva ha mbeju",
+  "words: es naranja · gn narã · pic narã · syl na, rã",
+  "words: es banana · gn pakova · pic pakova · syl pa, ko, va",
+  "words: es mbejú · gn mbeju · pic mbeju · syl mbe, ju"
+ ],
+ "g2u03n1": [
+  "night: es Pedir agua y comida · gn Hay'use, akaruse",
+  "say: es Maestra, quiero comer. · gn Mbo'ehára, akaruse. · pic karu",
+  "say: es Tomá este pan. · gn Ejapyhy ko mbujape. · who mbo'ehára",
+  "say: es ¡Gracias! · gn Aguyje! · pic aguyje",
+  "words: es Quiero tomar agua · gn Hay'use · pic y · syl Ha, y, 'u, se",
+  "words: es Quiero comer · gn Akaruse · pic karu · syl A, ka, ru, se",
+  "words: es Dame pan, por favor · gn Eme'ẽmína chéve mbujape · pic mbujape"
+ ],
+ "g2u03n2": [
+  "night: es Ir al baño y pedir permiso · gn Ikatúpa asẽ?",
+  "say: es ¿Puedo salir un ratito? (al baño) · gn Ikatúpa asẽ sapy'aite? · pic baño",
+  "say: es Sí, podés. · gn Héẽ, ikatu. · who mbo'ehára",
+  "say: es Gracias, maestra. · gn Aguyje, mbo'ehára. · pic aguyje",
+  "words: es ¿Puedo salir un ratito? (al baño) · gn Ikatúpa asẽ sapy'aite? · pic baño",
+  "words: es ¿Puedo tomar agua? · gn Ikatúpa hay'u? · pic ikatu-y",
+  "words: es ¿Puedo comer? · gn Ikatúpa akaru? · pic ikatu-karu"
+ ],
+ "g2u03n3": [
+  "night: es Prestar algo · gn Ejapyhy",
+  "say: es Necesito un borrador. · gn Aikotevẽ mbogueha. · pic mbogueha",
+  "say: es Tomá mi borrador. · gn Ejapyhy che mbogueha. · who irũ",
+  "say: es ¡Muchas gracias, amiga! · gn Aguyjevete, che irũ! · pic aguyje",
+  "words: es borrador · gn mbogueha · pic mbogueha · syl mbo, gue, ha",
+  "words: es Tomá · gn Ejapyhy · pic ejapyhy · syl E, ja, py, hy",
+  "words: es Usá mi lápiz · gn Eiporu che haiha · pic haiha"
+ ],
+ "g2u04n1": [
+  "night: ask ¿Con qué letra empieza? · es Las letras k, ch y s · gn K, ch ha s · keys k, ch, s ·",
+  "letters start",
+  "games: all meet, letters, say",
+  "rule: a La ch suena casi «shhh», no como en castellano; la s, «sss»; y la k, como la c de «casa»:  ·",
+  "b , «sapo». · gn kururu",
+  "say: es Esta es mi mamá. · gn Kóva ha'e che sy. · pic sy",
+  "say: es Este es mi papá. · gn Kóva ha'e che ru. · pic ru",
+  "words: es sol · gn kuarahy · pic kuarahy · syl kua, ra, hy",
+  "words: es caballo · gn kavaju · pic kavaju · syl ka, va, ju",
+  "words: es Ayudame · gn Chepytyvõ · pic pytyvõ · syl Che, py, ty, võ",
+  "words: es chipa · gn chipa · pic chipa · syl chi, pa",
+  "words: es amarillo · gn sa'yju · pic c-sa'yju · syl sa, 'y, ju",
+  "words: es carne · gn so'o · pic so'o · syl so, 'o"
+ ],
+ "g2u04n2": [
+  "night: ask ¿Con qué letra empieza? · es Las letras j y h · gn J ha h · keys j, h, y · letters start",
+  "games: all meet, letters, say",
+  "rule: a La h no es muda: suena como una j suave. La j, casi como la y de «yo». La y es vocal:  · b ,",
+  "«noche». · gn pyhare",
+  "say: es Quiero tomar agua. · gn Hay'use. · pic y",
+  "say: es Sí, tomá. · gn Héẽ, ejapyhy. · who irũ",
+  "say: es ¡Gracias! · gn Aguyje! · pic aguyje",
+  "words: es yaguareté · gn jaguarete · pic jaguarete · syl ja, gua, re, te",
+  "words: es luna · gn jasy · pic jasy · syl ja, sy",
+  "words: es azul · gn hovy · pic c-hovy · syl ho, vy",
+  "words: es lápiz · gn haiha · pic haiha · syl hai, ha",
+  "words: es pato · gn ype · pic ype · syl y, pe",
+  "words: es agua · gn y · pic y"
+ ],
+ "g2u04n3": [
+  "night: ask ¿Cuál está bien escrita? · es La tilde y la marca nasal · gn Á ha ã · keys ´, ~ · letters",
+  "marks",
+  "games: all meet, letters, say",
+  "more: es maíz · gn avati · pic avati · syl  · wrong avatí",
+  "more: es sapo · gn kururu · pic kururu · syl  · wrong kururú",
+  "rule: a ´ va en la vocal donde carga la voz, si no es la última:  · b . · gn Ikatúpa",
+  "two: a La vocal con ~ suena por la nariz y no lleva ´:  · b . · gn akã",
+  "say: es ¿Cómo estás? · gn Mba'éichapa? · who mborevi",
+  "say: es Bien, ¿y vos? · gn Iporã, ha nde? · pic iporã",
+  "words: es casa · gn óga · pic óga · syl ó, ga · wrong oga",
+  "words: es maestra, maestro · gn mbo'ehára · pic mbo'ehára · syl mbo, 'e, há, ra · wrong mbo'ehara",
+  "words: es ¡Nos vemos! · gn Jajotopáta · pic jajotopáta · syl Ja, jo, to, pá, ta · wrong Jajotopata",
+  "words: es dos · gn mokõi · pic n2 · syl mo, kõi · wrong mokoi",
+  "words: es blanco · gn morotĩ · pic c-morotĩ · syl mo, ro, tĩ · wrong moroti",
+  "words: es Bien · gn Iporã · pic iporã · syl I, po, rã · wrong Iporá"
+ ],
+ "g2u05n1": [
+  "night: es Seguir instrucciones en la clase · gn Epu'ã, eguapy · orders true",
+  "games: all meet, place, say",
+  "say: es Levantate y traé tu hoja. · gn Epu'ã ha egueru nde kuatia. · who mbo'ehára",
+  "say: es Sí, maestra. · gn Héẽ, mbo'ehára. · pic iporã",
+  "say: es Gracias. Sentate. · gn Aguyje. Eguapy. · who mbo'ehára",
+  "words: es Sentate · gn Eguapy · pic mitã@on@apyka · syl E, gua, py",
+  "scene: obj mitã · ref apyka · rel on",
+  "words: es Vení acá · gn Eju ko'ápe · pic mitã@near@mborevi",
+  "scene: obj mitã · ref mborevi · rel near",
+  "words: es Abrí la puerta · gn Eipe'a okẽ · pic eipe'a",
+  "words: es Cerrá la puerta · gn Emboty okẽ · pic okẽ"
+ ],
+ "g2u05n2": [
+  "night: es Sobre y debajo · gn Ári ha guýpe",
+  "games: all meet, place, say",
+  "say: es Poné tu libro sobre la silla. · gn Emoĩ ne aranduka apyka ári. · who mbo'ehára",
+  "say: es Ya está, maestra. · gn Oĩma, mbo'ehára. · pic aranduka@on@apyka",
+  "say: es ¡Bien! · gn Iporã! · who mbo'ehára",
+  "words: es El libro está sobre la silla · gn Aranduka oĩ apyka ári · pic aranduka@on@apyka",
+  "scene: obj aranduka · ref apyka · rel on",
+  "words: es El gato está debajo de la silla · gn Mbarakaja oĩ apyka guýpe · pic mbarakaja@under@apyka",
+  "scene: obj mbarakaja · ref apyka · rel under",
+  "words: es La naranja está dentro de la canasta · gn Narã oĩ ajaka ryepýpe · pic narã@in@ajaka",
+  "scene: obj narã · ref ajaka · rel in",
+  "words: es El perro está al lado de la cama · gn Jagua oĩ tupa ykére · pic jagua@beside@tupa",
+  "scene: obj jagua · ref tupa · rel beside"
+ ],
+ "g2u05n3": [
+  "night: es Acá y allá · gn Ko'ápe ha amo",
+  "games: all meet, place, say",
+  "say: es ¿Dónde está mi lápiz? · gn Moõpa oĩ che haiha? · pic haiha",
+  "say: es Está ahí, a tu lado. · gn Oĩ pépe, nde ykére. · who irũ",
+  "say: es ¡Muchas gracias, amiga! · gn Aguyjevete, che irũ! · pic aguyje",
+  "words: es El perro está acá · gn Jagua oĩ ko'ápe · pic jagua@near@mborevi",
+  "scene: obj jagua · ref mborevi · rel near",
+  "words: es El perro está allá · gn Jagua oĩ amo · pic jagua@far@mborevi",
+  "scene: obj jagua · ref mborevi · rel far",
+  "words: es ¡Vamos a la escuela! · gn Jaha mbo'ehaópe! · pic jaha"
+ ],
+ "g2u06n1": [
+  "night: es El pato y la mariposa · gn Ype ha panambi",
+  "games: all meet, rhyme, say",
+  "rhymeBank: es estrella · gn mbyja · pic mbyja · syl mby, ja",
+  "rhymeBank: es gato · gn mbarakaja · pic mbarakaja · syl mba, ra, ka, ja",
+  "rhymeBank: es lápiz · gn haiha · pic haiha · syl hai, ha",
+  "rhymeBank: es borrador · gn mbogueha · pic mbogueha · syl mbo, gue, ha",
+  "rhymeBank: es amarillo · gn sa'yju · pic c-sa'yju · syl sa, 'y, ju",
+  "rhymeBank: es mbejú · gn mbeju · pic mbeju · syl mbe, ju",
+  "rhymeBank: es silla · gn apyka · pic apyka · syl a, py, ka",
+  "rhymeBank: es libro · gn aranduka · pic aranduka · syl a, ra, ndu, ka",
+  "say: es Hay un pato (hacé un pico con la mano) · gn Oĩ peteĩ ype, · who mborevi",
+  "say: cloze 2 · es ¡Se come mi pan! (picoteá con la mano) · gn Ho'u che mbujape!",
+  "say: es Hay una mariposa (mové las manos como alas) · gn Oĩ peteĩ panambi, · who mborevi",
+  "say: cloze 2 · es ¡Me toca la oreja! (tocate la oreja) · gn Opoko che nambi!",
+  "text: kind poem",
+  "lines: es Hay un pato (hacé un pico con la mano) · gn Oĩ peteĩ ype, · sy o·Ĩ pe·TEĨ y·PE · who",
+  "mborevi",
+  "lines: cloze 2 · es ¡Se come mi pan! (picoteá con la mano) · gn Ho'u che mbujape! · sy ho·'U che",
+  "mbu·ja·PE · who nde",
+  "lines: es Hay una mariposa (mové las manos como alas) · gn Oĩ peteĩ panambi, · sy o·Ĩ pe·TEĨ",
+  "pa·na·MBI · who mborevi",
+  "lines: cloze 2 · es ¡Me toca la oreja! (tocate la oreja) · gn Opoko che nambi! · sy o·po·KO che",
+  "na·MBI · who nde",
+  "rhymes: ype, mbujape",
+  "rhymes: panambi, nambi",
+  "words: es pato · gn ype · pic ype · syl y, pe",
+  "words: es pan · gn mbujape · pic mbujape · syl mbu, ja, pe",
+  "words: es mariposa · gn panambi · pic panambi · syl pa, na, mbi",
+  "words: es oreja · gn nambi · pic nambi · syl na, mbi"
+ ],
+ "g2u06n2": [
+  "night: es Un trabalenguas · gn Kũjererã",
+  "games: all meet, build, twister",
+  "say: es El tapir y el gato comen mbejú. · gn Mborevi ha mbarakaja ho'u mbeju.",
+  "say: es El gato y el tapir comen mbejú. · gn Mbarakaja ha mborevi ho'u mbeju.",
+  "text: kind twister",
+  "alt: es El tapir y el gato cocinan mbejú. · gn Mborevi ha mbarakaja ombojy mbeju. · sy mbo·re·VI ha",
+  "mba·ra·ka·JA o·mbo·JY mbe·JU",
+  "alt: es El gato y el tapir cocinan mbejú. · gn Mbarakaja ha mborevi ombojy mbeju. · sy mba·ra·ka·JA",
+  "ha mbo·re·VI o·mbo·JY mbe·JU",
+  "altAsks: es ¿Qué cocinan? · foils mandi'o, avati, pakova · gn Mba'épa ombojy? · line 0 · right mbeju",
+  "asks: es ¿Qué comen? · foils mandi'o, avati, pakova · gn Mba'épa ho'u? · line 0 · right mbeju",
+  "lines: es El tapir y el gato comen mbejú. · gn Mborevi ha mbarakaja ho'u mbeju. · sy mbo·re·VI ha",
+  "mba·ra·ka·JA ho·'U mbe·JU",
+  "lines: es El gato y el tapir comen mbejú. · gn Mbarakaja ha mborevi ho'u mbeju. · sy mba·ra·ka·JA ha",
+  "mbo·re·VI ho·'U mbe·JU",
+  "words: es tapir · gn mborevi · pic mborevi · syl mbo, re, vi",
+  "words: es gato · gn mbarakaja · pic mbarakaja · syl mba, ra, ka, ja",
+  "words: es mbejú · gn mbeju · pic mbeju · syl mbe, ju"
+ ],
+ "g2u06n3": [
+  "night: es La canción de la estrella · gn Mbyja purahéi",
+  "games: BI meet, catch, song · L1 meet, pairs, song · L2 meet, catch, song",
+  "say: es ¡Hola, estrella amarilla! (saludá con la mano) · gn Maitei, mbyja sa'yju! · who mborevi",
+  "say: es ¡Estrella, estrella, brillá! (abrí y cerrá las manos) · gn Mbyja, mbyja, emimbi!",
+  "say: es ¡Que tengas buenas noches, estrella! (apoyá la cara en las manos) · gn Tandepyhare porãite,",
+  "mbyja! · who mborevi",
+  "say: es ¡Estrella, estrella, brillá! (abrí y cerrá las manos) · gn Mbyja, mbyja, emimbi!",
+  "text: kind song",
+  "asks: es ¿A quién saluda? · foils ype, mbarakaja, panambi, ka'i · gn Mávapepa omomaitei? · line 0 ·",
+  "right mbyja",
+  "lines: es ¡Hola, estrella amarilla! (saludá con la mano) · gn Maitei, mbyja sa'yju! · sy mai·TEI",
+  "mby·JA sa·'y·JU · who mborevi",
+  "lines: es ¡Estrella, estrella, brillá! (abrí y cerrá las manos) · gn Mbyja, mbyja, emimbi! · sy",
+  "mby·JA mby·JA e·mi·MBI · who nde",
+  "lines: es ¡Que tengas buenas noches, estrella! (apoyá la cara en las manos) · gn Tandepyhare",
+  "porãite, mbyja! · sy ta·nde·py·ha·RE po·rãi·TE mby·JA · who mborevi",
+  "lines: es ¡Estrella, estrella, brillá! (abrí y cerrá las manos) · gn Mbyja, mbyja, emimbi! · sy",
+  "mby·JA mby·JA e·mi·MBI · who nde",
+  "words: es ¡Hola! (un saludo) · gn Maitei · pic maitei · syl Mai, tei",
+  "words: es estrella · gn mbyja · pic mbyja · syl mby, ja",
+  "words: es ¡Que tengas buenas noches! · gn Tandepyhare porãite · pic tandepyhare",
+  "words: es canción · gn purahéi · pic purahéi · syl pu, ra, héi"
+ ],
+ "g3": [
+  "grade: age 8 años · can Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú,",
+  "escucha cuentos y cuenta el suyo, aprende las letras dobles y la g̃, cuenta su día, lee leyendas, y",
+  "lee y escribe poesías, adivinanzas y descripciones. · code g3 · cycle 1.er ciclo · cycleShort 1.er",
+  "ciclo · gn Mbo'esyry mbohapyha · label 3.º grado · mec 1.er ciclo. Como lengua materna, al terminar",
+  "3.º grado se logra la competencia del ciclo: tema e idea principal, orden de los hechos,",
+  "instrucciones como reglas de juegos y recetas. Como segunda lengua, se lee y se escribe en guaraní:",
+  "orden de los hechos; personajes, acciones, lugar y tiempo de un cuento; instrucciones breves.",
+  "Todavía puede haber errores propios de quien aprende una segunda lengua. · sky nanduguasu",
+  "canBy: 1",
+  "canBy: sigue instrucciones para usar las cosas de la casa y cocinar un mbejú",
+  "canBy: instrucciones para usar las cosas de la casa",
+  "canBy: 2",
+  "canBy: escucha cuentos y cuenta el suyo",
+  "canBy: cuentos y fábulas",
+  "canBy: 3",
+  "canBy: aprende las letras dobles y la g̃",
+  "canBy: las letras dobles y la g̃",
+  "canBy: 4",
+  "canBy: cuenta su día",
+  "canBy: contar su día",
+  "canBy: 5",
+  "canBy: lee leyendas",
+  "canBy: leyendas",
+  "canBy: 6",
+  "canBy: lee y escribe poesías, adivinanzas y descripciones",
+  "canBy: poesías, adivinanzas y descripciones"
+ ],
+ "g3 unit 1": [
+  "unit: care La tijera y el fuego, siempre con una persona grande. · es Instrucciones: usar objetos y",
+  "aparatos · gn Mba'éichapa ojeporu? · mec Priorización 2021, guaraní, puntos 3, 7, 17 y 20 (pp. 26 a",
+  "28); guía de planificación, semana E (p. 64) · n 1"
+ ],
+ "g3 unit 2": [
+  "unit: care En la carrera, la tortuga gana con una trampa: conversen si les parece justo. · es",
+  "Cuentos y fábulas: quién, dónde, cuándo y qué pasó · gn Mombe'u · mec Priorización 2021, guaraní,",
+  "puntos 1, 2, 6, 7, 9, 11, 13 y 17 (pp. 26 a 28); guía de planificación, semanas 6 y 11 (pp. 66 y 67)",
+  "· n 2"
+ ],
+ "g3 unit 3": [
+  "unit: care En casa: busquen palabras en guaraní con mb, nd, ng, nt, rr o g̃ en diarios, revistas y",
+  "carteles. · es Las letras mb, nd, ng, nt, rr y g̃ · gn Pundiekõi ha g̃ · mec guía de planificación",
+  "2021, semanas 12 y 19 (pp. 67 y 69); Priorización 2021, guaraní, puntos 19 y 20 (p. 28) · n 3"
+ ],
+ "g3 unit 4": [
+  "unit: care También se dice ahuga (añembosarái), taréa (tembiaporã) y asena (akaru pyhare): usen las",
+  "dos formas. · es Cada día: lo que hago y lo que quiero · gn Ára ha ára · mec Priorización 2021,",
+  "guaraní, puntos 13 a 16 (pp. 27 y 28); guía de planificación, semanas 4 y 13 a 16 (pp. 65 y 68) · n",
+  "4"
+ ],
+ "g3 unit 5": [
+  "unit: es Leyendas, también las del cielo guaraní · gn Mombe'ugua'u · n 5"
+ ],
+ "g3 unit 6": [
+  "unit: es Poesías, adivinanzas y descripciones · gn Ñe'ẽpoty ha maravichu · n 6"
+ ],
+ "g3u01n1": [
+  "night: es Las cosas de la casa y para qué se usan · gn Typycha ha jetapa",
+  "games: all meet, use, build",
+  "words: es escoba · gn typycha · pic typycha · syl ty, py, cha",
+  "use: es Barré la casa · full Eitypei óga typychápe · fullEs Barré la casa con la escoba · gn Eitypei",
+  "óga",
+  "words: es tijera · gn jetapa · pic jetapa · syl je, ta, pa",
+  "use: es Cortá el papel · full Eikytĩ kuatia jetapápe · fullEs Cortá el papel con la tijera · gn",
+  "Eikytĩ kuatia",
+  "words: es jabón · gn havõ · pic havõ · syl ha, võ",
+  "use: es Lavate las manos · full Ejepohéi havõme · fullEs Lavate las manos con jabón · gn Ejepohéi",
+  "words: es olla · gn japepo · pic japepo · syl ja, pe, po",
+  "use: es Cocinemos la mandioca · full Ñambojy mandi'o japepópe · fullEs Cocinemos la mandioca en la",
+  "olla · gn Ñambojy mandi'o"
+ ],
+ "g3u01n2": [
+  "night: es Prender y apagar · gn Emyendy, embogue",
+  "games: all meet, house, say",
+  "say: es Ya está oscuro. Prendé la luz, por favor. · gn Pytũma. Emyendymína tesape. · who mborevi",
+  "say: es Ya está, Mborevi'i. · gn Oĩma, Mborevi'i. · pic tesape-on",
+  "say: es Vamos a dormir. Apagá el televisor, por favor. · gn Jaha jake. Emboguemína ta'ãngambyry. ·",
+  "who mborevi",
+  "say: es ¡Bueno! ¡Que tengas buenas noches! · gn Néi. Tandepyhare porãite! · pic tandepyhare",
+  "words: es Prendé la luz · gn Emyendy tesape · pic tesape-on",
+  "turn: on true · thing tesape",
+  "words: es Apagá la luz · gn Embogue tesape · pic tesape-off",
+  "turn: on false · thing tesape",
+  "words: es Prendé el televisor · gn Emyendy ta'ãngambyry · pic ta'ãngambyry-on",
+  "turn: on true · thing ta'ãngambyry",
+  "words: es Apagá el televisor · gn Embogue ta'ãngambyry · pic ta'ãngambyry-off",
+  "turn: on false · thing ta'ãngambyry"
+ ],
+ "g3u01n3": [
+  "night: es Un mbejú, paso a paso · foils typycha, jetapa · gn Jajapo mbeju · ordered Pusiste en orden",
+  "todos los pasos. Para cocinar de verdad, llamá a una persona grande. · steps true",
+  "games: all meet, steps, sentence",
+  "words: es Lavate las manos con jabón · gn Ejepohéi havõme · pic jepohei",
+  "words: es Poné almidón, grasa y queso · gn Emoĩ aramirõ, ñandy ha kesu · pic mbeju-1",
+  "words: es Después poné sal y leche · gn Upéi emoĩ juky ha kamby · pic mbeju-2",
+  "words: es Mezclá con la mano · gn Embojehe'a nde pópe · pic mbeju-3",
+  "words: es Cocinemos el mbejú en la sartén · gn Ñambojy mbeju páilape · pic mbeju-4",
+  "words: es ¡Comamos juntos! · gn Jakaru oñondive! · pic jakaru"
+ ],
+ "g3u02n1": [
+  "night: es El ñandú y la tortuga · gn Ñandu guasu ha karumbe",
+  "games: all meet, tale, order",
+  "tale: credit Un cuento popular del Paraguay, que recogió Domingo Aguilera Jiménez. Acá, con palabras",
+  "nuestras. · id karrera",
+  "alike: 1, 3",
+  "alike: 2, 3",
+  "alike: 5, 6",
+  "asks: es ¿Quién llegó primero? · gn Máva raẽpa og̃uahẽ? · page 7 · wh who",
+  "foils: es el ñandú · gn ñandu guasu · pic ñandu guasu",
+  "foils: es el mono · gn ka'i · pic ka'i",
+  "right: es la tortuga · gn karumbe · pic karumbe",
+  "said: es La tortuga llegó primero. · gn Karumbe raẽ og̃uahẽ.",
+  "asks: es ¿Dónde se encontraron? · gn Moõpa ojotopa hikuái? · page 1 · wh where",
+  "foils: es en el arroyo · gn ysyrýpe · pic ysyry",
+  "foils: es en el monte · gn ka'aguýpe · pic ka'aguy",
+  "right: es en el campo · gn ñúme · pic ñu",
+  "said: es Se encontraron en el campo. · gn Ojotopa hikuái ñúme.",
+  "asks: es ¿Cuándo se encontraron? · gn Araka'épa ojotopa hikuái? · page 1 · wh when",
+  "foils: es a la tarde · gn ka'aru · pic ára-ka'aru",
+  "foils: es a la noche · gn pyhare · pic ára-pyhare",
+  "right: es a la mañana · gn pyhareve · pic ára-pyhareve",
+  "said: es Se encontraron a la mañana. · gn Ojotopa hikuái pyhareve.",
+  "asks: es ¿Qué hace la tortuga? · gn Mba'épa ojapo karumbe? · page 4 · wh what",
+  "foils: es Duerme. · gn Oke. · pic karumbe-oke",
+  "foils: es Va al arroyo. · gn Oho ysyrýpe. · pic karumbe-ysyry",
+  "right: es Llama a sus amigas. · gn Ohenói iñirũnguérape. · pic karumbe-ohenói",
+  "said: es Llama a sus amigas. · gn Ohenói iñirũnguérape.",
+  "guess: after 3 · es ¿Quién va a llegar primero? · gn Máva raẽpa og̃uahẽta?",
+  "options: es el ñandú · gn ñandu guasu · pic ñandu guasu",
+  "options: es la tortuga · gn karumbe · pic karumbe · was true",
+  "see: es ¡Ya vamos a ver! · gn Jahecháta!",
+  "pages: es Dicen que una mañana el ñandú y la tortuga se encontraron en el campo. · gn Peteĩ pyhareve",
+  "ndaje ñandu guasu ha karumbe ojotopa ñúme. · scene race:1",
+  "pages: es «¡Yo corro rápido! Vos caminás despacio», dice el ñandú. · gn «Che añani pya'e! Nde",
+  "reguata mbegue», he'i ñandu guasu. · scene race:2",
+  "pages: es «¡Vamos a correr!», dice la tortuga. · gn «Jaha ñañani!», he'i karumbe. · scene race:3",
+  "pages: es La tortuga llama a sus amigas. Muchas tortugas se esconden al lado del camino. · gn",
+  "Karumbe ohenói iñirũnguérape. Heta karumbe okañy tape ykére. · scene race:4",
+  "pages: es El ñandú corre y pregunta: «¿Dónde estás, tortuga?» · gn Ñandu guasu oñani ha oporandu:",
+  "«Moõpa reime, karumbe?» · scene race:5",
+  "pages: es «¡Acá estoy!», dice una tortuga delante de él. · gn «Ko'ápe aime!», he'i peteĩ karumbe",
+  "henondépe. · scene race:6",
+  "pages: es ¡La tortuga llegó primero! · gn Karumbe raẽ og̃uahẽ! · scene race:7",
+  "words: es ñandú · gn ñandu guasu · pic ñandu guasu · syl ña, ndu, gua, su",
+  "words: es tortuga · gn karumbe · pic karumbe · syl ka, ru, mbe",
+  "words: es campo · gn ñu · pic ñu · syl ñu",
+  "words: es corre · gn oñani · pic oñani · syl o, ña, ni",
+  "words: es llega · gn og̃uahẽ · pic og̃uahẽ · syl o, g̃ua, hẽ"
+ ],
+ "g3u02n2": [
+  "night: es El mono y el yaguareté · gn Ka'i ha jaguarete",
+  "games: all meet, tale, wh",
+  "tale: credit Un cuento popular del Paraguay, de los que recogieron Feliciano Acosta y Domingo",
+  "Aguilera en «Ka'i rembihasakue». Acá, con palabras nuestras. · id itakua",
+  "alike: 3, 4, 6",
+  "asks: es ¿Quién está en la cueva? · gn Mávapa oĩ itakuápe? · page 1 · wh who",
+  "foils: es el mono · gn ka'i · pic ka'i",
+  "foils: es la tortuga · gn karumbe · pic karumbe",
+  "right: es el yaguareté · gn jaguarete · pic jaguarete",
+  "said: es El yaguareté está en la cueva. · gn Jaguarete oĩ itakuápe.",
+  "asks: es ¿Dónde entran esas huellas? · gn Moõpa oike umi pypore? · page 5 · wh where",
+  "foils: es en la casa · gn ógape · pic óga",
+  "foils: es en el monte · gn ka'aguýpe · pic ka'aguy",
+  "right: es en la cueva · gn itakuápe · pic itakua",
+  "said: es Entran en la cueva. · gn Oike itakuápe.",
+  "asks: es ¿Cuándo va el mono? · gn Araka'épa oho ka'i? · page 3 · wh when",
+  "foils: es a la mañana · gn pyhareve · pic ára-pyhareve",
+  "foils: es a la noche · gn pyhare · pic ára-pyhare",
+  "right: es a la tarde · gn ka'aru · pic ára-ka'aru",
+  "said: es El mono va a la tarde. · gn Ka'i oho ka'aru.",
+  "asks: es ¿Qué ve el mono? · gn Mba'épa ohecha ka'i? · page 4 · wh what",
+  "foils: es un libro · gn aranduka · pic aranduka",
+  "foils: es una pelota · gn vakapipopo · pic pelota",
+  "right: es huellas · gn pypore · pic pypore",
+  "said: es El mono ve huellas. · gn Ka'i ohecha pypore.",
+  "guess: after 6 · es ¿Va a entrar el mono? · gn Oikétapa ka'i?",
+  "options: es Va a entrar. · gn Oikéta. · pic itakua",
+  "options: es Se va a ir a su casa. · gn Ohóta hógape. · pic óga · was true",
+  "see: es ¡Ya vamos a ver! · gn Jahecháta!",
+  "pages: es Dicen que el yaguareté está en la cueva. «Estoy enfermo», dice. · gn Jaguarete ndaje oĩ",
+  "itakuápe. «Cherasy», he'i. · scene cave:1",
+  "pages: es Los animales van a verlo. · gn Mymbakuéra oho ohecha chupe. · scene cave:2",
+  "pages: es Una tarde, también va el mono. · gn Peteĩ ka'aru oho avei ka'i. · scene cave:3",
+  "pages: es El mono ve huellas delante de la cueva. · gn Ka'i ohecha pypore itakua renondépe. · scene",
+  "cave:4",
+  "pages: es Todas las huellas entran en la cueva. ¡Ninguna sale! · gn Opaite pypore oike itakuápe.",
+  "Ndaipóri osẽva! · scene cave:5",
+  "pages: es «¡Entrá, mono!», dice el yaguareté. · gn «Eike, ka'i!», he'i jaguarete. · scene cave:6",
+  "pages: es «¡No!», dice el mono, y se va corriendo a su casa. · gn «Nahániri!», he'i ka'i, ha oñani",
+  "oho hógape. · scene cave:7",
+  "words: es huella · gn pypore · pic pypore · syl py, po, re",
+  "words: es cueva · gn itakua · pic itakua · syl i, ta, kua",
+  "words: es ¿Quién? · gn Mávapa? · pic máva · syl Má, va, pa",
+  "words: es ¿Dónde? · gn Moõpa? · pic moõ · syl Mo, õ, pa",
+  "words: es ¿Cuándo? · gn Araka'épa? · pic araka'e · syl A, ra, ka, 'é, pa",
+  "words: es ¿Qué? · gn Mba'épa? · pic mba'e · syl Mba, 'é, pa"
+ ],
+ "g3u02n3": [
+  "night: es Lo cuento yo · gn Che amombe'u",
+  "games: all meet, say, make",
+  "make:",
+  "ask:",
+  "what: es ¿Qué encuentra? · gn Mba'épa ojuhu?",
+  "when: es ¿Cuándo? · gn Araka'épa?",
+  "where: es ¿Adónde va? · gn Moõpa oho?",
+  "who: es ¿Quién? · gn Mávapa?",
+  "end: es Se alegra mucho y lleva a su casa lo que encontró. · gn Ovy'aiterei ha ogueraha hógape.",
+  "fin: es Y ahí termina este cuento. · gn Ha upépe opa ko mombe'u.",
+  "go:",
+  "kai.kaaguy: es el mono va al monte. · gn ka'i oho ka'aguýpe.",
+  "kai.nu: es el mono va al campo. · gn ka'i oho ñúme.",
+  "kai.ysyry: es el mono va al arroyo. · gn ka'i oho ysyrýpe.",
+  "karumbe.kaaguy: es la tortuga va al monte. · gn karumbe oho ka'aguýpe.",
+  "karumbe.nu: es la tortuga va al campo. · gn karumbe oho ñúme.",
+  "karumbe.ysyry: es la tortuga va al arroyo. · gn karumbe oho ysyrýpe.",
+  "mborevii.kaaguy: es Mborevi'i va al monte. · gn Mborevi'i oho ka'aguýpe.",
+  "mborevii.nu: es Mborevi'i va al campo. · gn Mborevi'i oho ñúme.",
+  "mborevii.ysyry: es Mborevi'i va al arroyo. · gn Mborevi'i oho ysyrýpe.",
+  "nandu.kaaguy: es el ñandú va al monte. · gn ñandu guasu oho ka'aguýpe.",
+  "nandu.nu: es el ñandú va al campo. · gn ñandu guasu oho ñúme.",
+  "nandu.ysyry: es el ñandú va al arroyo. · gn ñandu guasu oho ysyrýpe.",
+  "tell: es ¡Ahora contalo vos! · gn Ko'ág̃a nde emombe'u!",
+  "what: es una estrella · gn mbyja · id mbyja · pic mbyja",
+  "line: es Ahí encuentra una estrella. · gn Upépe ojuhu peteĩ mbyja.",
+  "what: es una flor · gn yvoty · id yvoty · pic yvoty",
+  "line: es Ahí encuentra una flor. · gn Upépe ojuhu peteĩ yvoty.",
+  "what: es una pelota · gn vakapipopo · id pelota · pic pelota",
+  "line: es Ahí encuentra una pelota. · gn Upépe ojuhu peteĩ vakapipopo.",
+  "what: es un libro · gn aranduka · id aranduka · pic aranduka",
+  "line: es Ahí encuentra un libro. · gn Upépe ojuhu peteĩ aranduka.",
+  "when: es a la mañana · gn pyhareve · id pyhareve · pic ára-pyhareve",
+  "line: es Una mañana, dicen que… · gn Peteĩ pyhareve ndaje…",
+  "when: es a la tarde · gn ka'aru · id kaaru · pic ára-ka'aru",
+  "line: es Una tarde, dicen que… · gn Peteĩ ka'aru ndaje…",
+  "when: es a la noche · gn pyhare · id pyhare · pic ára-pyhare",
+  "line: es Una noche, dicen que… · gn Peteĩ pyhare ndaje…",
+  "where: es al arroyo · gn ysyrýpe · id ysyry · pic ysyry",
+  "where: es al monte · gn ka'aguýpe · id kaaguy · pic ka'aguy",
+  "where: es al campo · gn ñúme · id nu · pic ñu",
+  "who: es Mborevi'i · gn Mborevi'i · id mborevii · pic mborevi",
+  "who: es la tortuga · gn karumbe · id karumbe · pic karumbe",
+  "who: es el mono · gn ka'i · id kai · pic ka'i",
+  "who: es el ñandú · gn ñandu guasu · id nandu · pic ñandu guasu",
+  "say: es Tortuga, ¿dónde estás? · gn Karumbe, moõpa reime? · who mborevi",
+  "say: es ¡Acá estoy! · gn Ko'ápe aime! · pic karumbe",
+  "say: es ¿Y ahora dónde estás? · gn Ha ko'ág̃a, moõpa reime? · who mborevi",
+  "say: es ¡Acá, delante de vos! · gn Ko'ápe, ne renondépe! · pic karumbe",
+  "say: es ¡Ya estoy cansado! · gn Chekane'õma! · who mborevi",
+  "say: es ¡Yo llegué primero! · gn Che raẽ ag̃uahẽ! · pic og̃uahẽ",
+  "words: es arroyo · gn ysyry · pic ysyry · syl y, sy, ry",
+  "words: es monte · gn ka'aguy · pic ka'aguy · syl ka, 'a, guy",
+  "words: es flor · gn yvoty · pic yvoty · syl y, vo, ty",
+  "words: es encuentra · gn ojuhu · pic ojuhu · syl o, ju, hu"
+ ],
+ "g3u03n1": [
+  "night: es Las letras mb y nd · gn Mb ha nd",
+  "games: all meet, jars, say",
+  "jars: keys mb, nd",
+  "more: es leche · gn kamby · pic kamby",
+  "more: es tortuga · gn karumbe · pic karumbe",
+  "more: es mandioca · gn mandi'o · pic mandi'o",
+  "say: es ¿Qué hay en la chacra? · gn Mba'épa oĩ kokuépe? · who mborevi",
+  "say: es Hay poroto, andaí y mandioca. · gn Oĩ kumanda, andai ha mandi'o. · pic kumanda",
+  "say: es ¿Y debajo del cocotero? · gn Ha mbokaja guýpe? · who mborevi",
+  "say: es ¡Cuidado, una víbora! ¡No la toques! · gn Cháke mbói! Ani repoko hese! · pic mbói",
+  "say: es ¡Vámonos lejos de acá! · gn Jaha mombyry ko'águi! · who mborevi",
+  "words: es poroto · gn kumanda · pic kumanda · syl ku, ma, nda",
+  "words: es andaí (calabaza) · gn andai · pic andai",
+  "words: es maní · gn manduvi · pic manduvi · syl ma, ndu, vi",
+  "words: es cocotero · gn mbokaja · pic mbokaja · syl mbo, ka, ja",
+  "words: es víbora · gn mbói · pic mbói"
+ ],
+ "g3u03n2": [
+  "night: ask ¿Qué letra falta? · es Las letras ng y nt · gn Ng ha nt · keys ng, nt, nd · letters",
+  "double",
+  "games: all meet, letters, say",
+  "more: es mandioca · gn mandi'o · pic mandi'o",
+  "more: es poroto · gn kumanda · pic kumanda",
+  "rule: a La ng y la nt son una sola letra cada una: sus dos partes no se separan. Y -nte quiere decir",
+  "«nomás»:  · b , «dos nomás». · gn mokõinte",
+  "say: es El ratón se sube al mortero. · gn Anguja ojupi angu'a ári. · who mborevi",
+  "say: es ¡En medio de un campo azul, un pedazo de queso! · gn Ñu hovy mbytépe, kesu pehẽngue! · pic",
+  "jasy",
+  "say: es ¡No, ratón! ¡Aquella es la luna! · gn Nahániri, anguja! Amóva jasy! · who mborevi",
+  "say: es ¡Dame un pedazo nomás, por favor! · gn Eme'ẽmína chéve peteĩnte pehẽngue! · pic anguja",
+  "say: es Bueno, tomá este pedazo de queso. · gn Néi, ejapyhy ko kesu pehẽngue. · who mborevi",
+  "say: es ¡Muchas gracias! · gn Aguyjevete! · pic aguyje",
+  "words: es ratón · gn anguja · pic anguja · syl a, ngu, ja",
+  "words: es mortero · gn angu'a · pic angu'a · syl a, ngu, 'a",
+  "words: es hueso · gn kangue · pic kangue · syl ka, ngue",
+  "words: es pedazo · gn pehẽngue · pic pehẽngue · syl pe, hẽ, ngue",
+  "words: es uno nomás · gn peteĩnte · pic peteĩnte · syl pe, teĩ, nte",
+  "words: es bien nomás · gn iporãnte · pic iporã · syl i, po, rã, nte"
+ ],
+ "g3u03n3": [
+  "night: es Las letras rr y g̃ · gn Rr ha g̃",
+  "games: all meet, jars, say",
+  "jars: keys mb, rr, g̃",
+  "more: es llega · gn og̃uahẽ · pic og̃uahẽ",
+  "more: es mariposa · gn panambi · pic panambi",
+  "more: es mbejú · gn mbeju · pic mbeju",
+  "say: es ¡Ya llegué! Vine en carreta. · gn Ag̃uahẽma! Aju karrétape. · who mborevi",
+  "say: es ¡Bienvenido, Mborevi'i! · gn Tereg̃uahẽ porãite, Mborevi'i! · pic tereguahẽ",
+  "say: es Te traigo arroz y un baúl. · gn Aru ndéve arro ha peteĩ karameg̃ua. · who mborevi",
+  "say: es ¿Para mí? · gn Chéve g̃uarãpa? · pic karameg̃ua",
+  "say: es ¿Qué hay adentro? · gn Mba'épa oĩ ipype? · pic karameg̃ua",
+  "say: es ¡Está lleno de estrellas! ¡Abrilo ahora! · gn Henyhẽ mbyjágui! Eipe'a ko'ág̃a! · who mborevi",
+  "say: es ¡Muchas gracias, Mborevi'i! · gn Aguyjevete, Mborevi'i! · pic aguyje",
+  "words: es carreta · gn karréta · pic karréta · syl ka, rré, ta",
+  "words: es arroz · gn arro · pic arro · syl a, rro",
+  "words: es carrera de bolsas · gn karréra vosa · pic karréra vosa",
+  "words: es baúl · gn karameg̃ua · pic karameg̃ua · syl ka, ra, me, g̃ua",
+  "words: es ahora · gn ko'ág̃a · pic ko'ág̃a · syl ko, 'á, g̃a"
+ ],
+ "g3u04n1": [
+  "night: es La mañana · foils Ake, Akaru pyhare · gn Pyhareve · ordered Pusiste en orden los pasos de",
+  "la mañana. · steps true",
+  "games: all meet, steps, say",
+  "say: es ¡Buen día! ¿Cómo amaneciste? · gn Mba'éichapa neko'ẽ? · who mborevi",
+  "say: es Amanecí bien, ¿y vos? · gn Cheko'ẽ porã, ha nde? · pic neko'ẽ",
+  "say: es Yo también amanecí bien. ¿Qué hacés a la mañana? · gn Cheko'ẽ porã avei. Mba'épa rejapo",
+  "pyhareve? · who mborevi",
+  "say: es Desayuno y voy a la escuela. · gn Arambosa ha aha mbo'ehaópe. · pic arambosa",
+  "say: es ¡Vamos a la escuela! · gn Jaha mbo'ehaópe! · who mborevi",
+  "say: es ¡Bueno, vamos! · gn Néi, jaha! · pic jaha",
+  "words: es Me despierto · gn Apáy · pic apáy · syl A, páy",
+  "words: es Me levanto · gn Apu'ã · pic apu'ã · syl A, pu, 'ã",
+  "words: es Me lavo la cara · gn Ajovahéi · pic ajovahéi · syl A, jo, va, héi",
+  "words: es Desayuno · gn Arambosa · pic arambosa · syl A, ra, mbo, sa",
+  "words: es Voy a la escuela · gn Aha mbo'ehaópe · pic aha-mbo'ehaópe"
+ ],
+ "g3u04n2": [
+  "night: es La tarde y la noche · gn Ka'aru ha pyhare",
+  "day: es A la mañana me levanto. · gn Pyhareve apu'ã. · pic apu'ã · when pyhareve",
+  "day: es A la mañana me lavo la cara. · gn Pyhareve ajovahéi. · pic ajovahéi · when pyhareve",
+  "day: es A la mañana desayuno. · gn Pyhareve arambosa. · pic arambosa · when pyhareve",
+  "day: es A la mañana voy a la escuela. · gn Pyhareve aha mbo'ehaópe. · pic aha-mbo'ehaópe · when",
+  "pyhareve",
+  "day: es A la tarde voy a la escuela. · gn Ka'aru aha mbo'ehaópe. · pic aha-mbo'ehaópe · when ka'aru",
+  "day: es A la tarde hago mi tarea. · gn Ka'aru ajapo che rembiaporã. · pic ajapo-tembiaporã · when",
+  "ka'aru",
+  "day: es A la tarde juego. · gn Ka'aru añembosarái. · pic añembosarái · when ka'aru",
+  "day: es A la tarde ayudo a mi mamá. · gn Ka'aru aipytyvõ che sýpe. · pic aipytyvõ-sýpe · when ka'aru",
+  "day: es A la noche me baño. · gn Pyhare ajahu. · pic ajahu · when pyhare",
+  "day: es Ceno a la noche. · gn Akaru pyhare. · pic akaru-pyhare · when pyhare",
+  "day: es A la noche me lavo los dientes. · gn Pyhare ajohéi che rãi. · pic ajohéi-tãi · when pyhare",
+  "day: es A la noche duermo. · gn Pyhare ake. · pic ake · when pyhare",
+  "games: all meet, day, sentence",
+  "sentences: es A la tarde juego con mi amiga. · gn Ka'aru añembosarái che irũ ndive. · pic",
+  "añembosarái",
+  "sentences: es A la noche duermo en mi cama. · gn Pyhare ake che rupápe. · pic ake",
+  "words: es Juego · gn Añembosarái · pic añembosarái · syl A, ñe, mbo, sa, rái",
+  "words: es Hago mi tarea · gn Ajapo che rembiaporã · pic ajapo-tembiaporã",
+  "words: es Ayudo a mi mamá · gn Aipytyvõ che sýpe · pic aipytyvõ-sýpe",
+  "words: es Me baño · gn Ajahu · pic ajahu · syl A, ja, hu",
+  "words: es Ceno · gn Akaru pyhare · pic akaru-pyhare",
+  "words: es Duermo · gn Ake · pic ake · syl A, ke"
+ ],
+ "g3u04n3": [
+  "night: es Quiero y necesito · gn Aipota, aikotevẽ",
+  "games: all meet, sentence, say",
+  "say: es ¿Qué querés? · gn Mba'épa reipota? · who mborevi",
+  "say: es Tengo hambre. Quiero comer chipa. · gn Chevare'a. Ha'use chipa. · pic chevare'a",
+  "say: es Tomá. ¡Juguemos! · gn Ejapyhy. Ñañembosarái! · who mborevi",
+  "say: es ¡Gracias! No puedo. · gn Aguyje! Ndaikatúi. · pic ajapova'erã",
+  "say: es Tengo que hacer mi tarea. · gn Ajapova'erã che rembiaporã. · pic ajapova'erã",
+  "say: es Te voy a ayudar. ¡Y después jugamos! · gn Roipytyvõta. Ha upéi ñañembosarái! · who mborevi",
+  "say: es ¡Bueno, gracias! · gn Néi, aguyje! · pic aguyje",
+  "sentences: es No puedo ir a la escuela. · gn Ndaikatúi aha mbo'ehaópe. · pic ndaikatúi-aha",
+  "sentences: es Quiero comer chipa y tomar leche. · gn Ha'use chipa ha kamby. · pic chevare'a",
+  "words: es Tengo hambre · gn Chevare'a · pic chevare'a · syl Che, va, re, 'a",
+  "words: es Quiero esa pelota · gn Aipota pe vakapipopo · pic aipota-vakapipopo",
+  "words: es No quiero · gn Ndaipotái · pic ndaipotái · syl Ndai, po, tái",
+  "words: es Necesito un lápiz y una hoja · gn Aikotevẽ haiha ha kuatia · pic kuatia-haiha",
+  "words: es No puedo ir · gn Ndaikatúi aha · pic ndaikatúi-aha",
+  "words: es Tengo que hacer mi tarea · gn Ajapova'erã che rembiaporã · pic ajapova'erã"
+ ],
+ "g4": [
+  "grade: age 9 años · can Escribe cartas y esquelas, describe, y sigue instrucciones orales y",
+  "escritas. · code g4 · cycle 2.º ciclo · cycleShort 2.º ciclo · gn Mbo'esyry irundyha · label 4.º",
+  "grado · mec 2.º ciclo: entiende textos escritos y escuchados, ni muy largos ni muy cortos, con",
+  "palabras de todos los días; cuenta, hablando y escribiendo, lo que necesita y lo que pasa en su",
+  "comunidad. · sky guasu"
+ ],
+ "g4 unit 1": [
+  "unit: es Cartas y esquelas · gn Kuatiañe'ẽ · n 1"
+ ],
+ "g4 unit 2": [
+  "unit: es Describir · gn  · n 2"
+ ],
+ "g4 unit 3": [
+  "unit: es Instrucciones orales y escritas · gn  · n 3"
+ ],
+ "g4 unit 4": [
+  "unit: es Lo bueno y lo malo · gn Mba'e porã ha mba'e vai · n 4"
+ ],
+ "g4 unit 5": [
+  "unit: es Juegos de antes y de ahora · gn  · n 5"
+ ],
+ "g4 unit 6": [
+  "unit: es La oración y el verbo · gn Ñe'ẽjoaju ha ñe'ẽtéva · n 6"
+ ],
+ "g5": [
+  "grade: age 10 años · can Lee mitos, leyendas y poesías, cuenta historias y cuida los acentos. · code",
+  "g5 · cycle 2.º ciclo · cycleShort 2.º ciclo · gn Mbo'esyry poha · label 5.º grado · mec 2.º ciclo:",
+  "empieza a leer con soltura y entiende textos orales y escritos con palabras un poco más difíciles;",
+  "cuenta, hablando y escribiendo, lo que necesita, lo que siente y lo que pasa a su alrededor. · sky",
+  "mborevi"
+ ],
+ "g5 unit 1": [
+  "unit: es El camino del tapir: leyendas del cielo guaraní · gn Mborevi Rape · n 1"
+ ],
+ "g5 unit 2": [
+  "unit: es Mitos y leyendas · gn Mombe'ugua'u · n 2"
+ ],
+ "g5 unit 3": [
+  "unit: es Poesía · gn Ñe'ẽpoty · n 3"
+ ],
+ "g5 unit 4": [
+  "unit: es Sentimientos y palabras contrarias · gn  · n 4"
+ ],
+ "g5 unit 5": [
+  "unit: es Dónde va el acento · gn  · n 5"
+ ],
+ "g5 unit 6": [
+  "unit: es Mío, tuyo, nuestro: los posesivos · gn  · n 6"
+ ],
+ "g6": [
+  "grade: age 11 años · can Escucha y lee noticias, describe personajes y deduce lo que un texto no",
+  "dice. · code g6 · cycle 2.º ciclo · cycleShort 2.º ciclo · gn Mbo'esyry poteĩha · label 6.º grado ·",
+  "mec 2.º ciclo, último grado: ya lee con buena soltura textos con palabras más difíciles y cuenta lo",
+  "que necesita, siente y piensa; todavía puede tener pequeños errores. · sky tuyai"
+ ],
+ "g6 unit 1": [
+  "unit: es Noticias de la radio y la tele · gn Marandu · n 1"
+ ],
+ "g6 unit 2": [
+  "unit: es Los personajes de un cuento · gn  · n 2"
+ ],
+ "g6 unit 3": [
+  "unit: es Leer entre líneas · gn  · n 3"
+ ],
+ "g6 unit 4": [
+  "unit: es Los pronombres · gn  · n 4"
+ ],
+ "g6 unit 5": [
+  "unit: es Conjugar el verbo · gn Ñe'ẽtéva · n 5"
+ ],
+ "g6 unit 6": [
+  "unit: es Lo que cuentan los abuelos · gn  · n 6"
+ ],
+ "g7": [
+  "grade: age 12 años · can Lee y escribe relatos, poesía y noticias en guaraní. · code g7 · cycle 3.er",
+  "ciclo · cycleShort 3.er ciclo · gn Mbo'esyry pokõiha · label 7.º grado · mec 3.er ciclo: la materia",
+  "se llama Guarani Ñe'ẽ ha Iñe'ẽporãhaipyre, la lengua y su literatura. · sky rokai"
+ ],
+ "g7 unit 1": [
+  "unit: es Relatos y leyendas · gn  · n 1"
+ ],
+ "g7 unit 2": [
+  "unit: es Poesía guaraní · gn  · n 2"
+ ],
+ "g7 unit 3": [
+  "unit: es La noticia · gn  · n 3"
+ ],
+ "g7 unit 4": [
+  "unit: es El verbo y sus tiempos · gn  · n 4"
+ ],
+ "g7 unit 5": [
+  "unit: es La entrevista · gn  · n 5"
+ ],
+ "g7 unit 6": [
+  "unit: es Teatro · gn  · n 6"
+ ],
+ "g8": [
+  "grade: age 13 años · can Escribe cuentos y ensayos breves, debate y traduce. · code g8 · cycle 3.er",
+  "ciclo · cycleShort 3.er ciclo · gn Mbo'esyry poapyha · label 8.º grado · mec 3.er ciclo: Guarani",
+  "Ñe'ẽ ha Iñe'ẽporãhaipyre. · sky koe"
+ ],
+ "g8 unit 1": [
+  "unit: es El cuento · gn  · n 1"
+ ],
+ "g8 unit 2": [
+  "unit: es El ensayo breve · gn  · n 2"
+ ],
+ "g8 unit 3": [
+  "unit: es Debatir · gn  · n 3"
+ ],
+ "g8 unit 4": [
+  "unit: es Traducir entre guaraní y castellano · gn  · n 4"
+ ],
+ "g8 unit 5": [
+  "unit: es Escritores en guaraní · gn  · n 5"
+ ],
+ "g9": [
+  "grade: age 14 años · can Lee la literatura en guaraní y argumenta por escrito. · code g9 · cycle",
+  "3.er ciclo · cycleShort 3.er ciclo · gn Mbo'esyry porundyha · label 9.º grado · mec 3.er ciclo:",
+  "Guarani Ñe'ẽ ha Iñe'ẽporãhaipyre. Cierra la Educación Escolar Básica. · sky kuarahy"
+ ],
+ "g9 unit 1": [
+  "unit: es Literatura paraguaya en guaraní · gn  · n 1"
+ ],
+ "g9 unit 2": [
+  "unit: es Argumentar por escrito · gn  · n 2"
+ ],
+ "g9 unit 3": [
+  "unit: es Los medios en guaraní · gn  · n 3"
+ ],
+ "g9 unit 4": [
+  "unit: es El alfabeto y la Academia · gn  · n 4"
+ ],
+ "g9 unit 5": [
+  "unit: es La escritura formal · gn  · n 5"
+ ],
+ "g9 unit 6": [
+  "unit: es Proyecto final · gn  · n 6"
+ ]
+}

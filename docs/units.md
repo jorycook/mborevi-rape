@@ -58,8 +58,9 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    node tools/audio/voiced.js
    ```
 
-6. **Take the snapshot of its big star,** once its questions have been read: `node tests/test-bigstar.js --write`, which
-   says how many attempts are new and which older ones changed (none should).
+6. **Take its snapshots:** what it shows and says, `node tests/test-lessons.js --write`; and, once the questions of its
+   big star have been read, `node tests/test-bigstar.js --write`. Each says what is new, and what of the older units
+   changed (nothing should).
 7. **Test it.** First `node tools/files.js`: the lessons have changed, and it writes the new version of each file into
    `index.html`, by which every phone knows what to ask for ([Without a connection](offline.md)). A new game's board
    goes into `BOARDS` there too, after the first nine, which are all that the start waits for. Then every

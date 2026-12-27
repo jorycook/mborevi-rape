@@ -1,303 +1,303 @@
 {
- "jasy, gn": [
+ "figure jasy, gn": [
   "Jasy"
  ],
- "jasy, es": [
+ "figure jasy, es": [
   "la Luna"
  ],
- "jasy, stars": [
+ "figure jasy, stars": [
   "30,22 20,40 20,60 30,78 50,88 70,84"
  ],
- "jasy, lines": [
+ "figure jasy, lines": [
   "0,1 1,2 2,3 3,4 4,5"
  ],
- "jasy, figure": [
+ "figure jasy, figure": [
   "M58 10C34 12 16 30 16 52C16 74 34 92 56 92C70 92 82 86 88 76C80 80 72 82 64 80C46 76 34 60 36 42C38",
   "28 46 16 58 10Z"
  ],
- "jasy, when": [
+ "figure jasy, when": [
   "casi todas las noches: en luna nueva no se ve, y muchos días también se ve de día"
  ],
- "jasy, who": [
+ "figure jasy, who": [
   "Todos los pueblos guaraní"
  ],
- "jasy, note": [
+ "figure jasy, note": [
   "La Luna cuida la noche. En guaraní, a las estrellas también se les dice jasytata: «fuego de la",
   "luna»."
  ],
- "eichu, gn": [
+ "figure eichu, gn": [
   "Eichu"
  ],
- "eichu, es": [
+ "figure eichu, es": [
   "las Cabrillas (Pléyades)"
  ],
- "eichu, stars": [
+ "figure eichu, stars": [
   "34,30 52,24 68,34 44,48 62,54 36,66 56,74 76,62"
  ],
- "eichu, lines": [
+ "figure eichu, lines": [
   "0,1 1,2 0,3 3,4 2,4 3,5 5,6 4,6 4,7 6,7"
  ],
- "eichu, figure": [
+ "figure eichu, figure": [
   "M50 12L80 28L80 62L50 80L20 62L20 28Z"
  ],
- "eichu, when": [
+ "figure eichu, when": [
   "vuelve a verse en junio, antes del amanecer"
  ],
- "eichu, who": [
+ "figure eichu, who": [
   "Guaraní del Paraguay"
  ],
- "eichu, note": [
+ "figure eichu, note": [
   "Eichu es un panal de avispas. Cuando reaparece en junio empieza el frío: para muchos, es el año",
   "nuevo guaraní. Los guaraní occidentales, del Chaco, le dicen Oñembyatýva, «los que se juntan»."
  ],
- "nandupysa, gn": [
+ "figure nandupysa, gn": [
   "Ñandu Pysã"
  ],
- "nandupysa, es": [
+ "figure nandupysa, es": [
   "la pata del ñandú (Cruz del Sur)"
  ],
- "nandupysa, stars": [
+ "figure nandupysa, stars": [
   "50,16 50,82 24,44 76,44 64,62 30,60"
  ],
- "nandupysa, lines": [
+ "figure nandupysa, lines": [
   "0,1 2,3"
  ],
- "nandupysa, figure": [
+ "figure nandupysa, figure": [
   "M55.5 60L55.5 16A5.5 5.5 0 0 0 44.5 16L44.5 60A5.5 5.5 0 0 0 55.5 60ZM49.9 55.9L26.9 39.9A5 5 0 0 0",
   "21.1 48.1L44.1 64.1A5 5 0 0 0 49.9 55.9ZM55.9 64.1L78.9 48.1A5 5 0 0 0 73.1 39.9L50.1 55.9A5 5 0 0 0",
   "55.9 64.1ZM41 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z"
  ],
- "nandupysa, when": [
+ "figure nandupysa, when": [
   "todo el año, alta en otoño e invierno"
  ],
- "nandupysa, who": [
+ "figure nandupysa, who": [
   "Guaraní del Paraguay"
  ],
- "nandupysa, note": [
+ "figure nandupysa, note": [
   "Las cuatro estrellas grandes de la Cruz del Sur son los dedos de la pata del ñandú: parecen la",
   "huella que deja al caminar."
  ],
- "nanduguasu, gn": [
+ "figure nanduguasu, gn": [
   "Ñandu Guasu"
  ],
- "nanduguasu, es": [
+ "figure nanduguasu, es": [
   "el ñandú"
  ],
- "nanduguasu, stars": [
+ "figure nanduguasu, stars": [
   "74,14 70,34 62,52 44,60 26,58 40,82"
  ],
- "nanduguasu, lines": [
+ "figure nanduguasu, lines": [
   "0,1 1,2 2,3 3,4 3,5"
  ],
- "nanduguasu, figure": [
+ "figure nanduguasu, figure": [
   "M74 8C82 8 86 14 84 20L92 22L82 26C78 32 74 40 72 50C70 60 62 70 48 72L52 92H44L42 74C28 74 14 68 14",
   "58C14 48 26 44 40 46C52 48 60 44 64 38C66 30 66 20 68 14C70 10 72 8 74 8Z"
  ],
- "nanduguasu, when": [
+ "figure nanduguasu, when": [
   "aparece al este en la segunda mitad de junio: llega el invierno"
  ],
- "nanduguasu, who": [
+ "figure nanduguasu, who": [
   "Guaraní del Brasil (Guyra Nhandu), según Germano Afonso"
  ],
- "nanduguasu, note": [
+ "figure nanduguasu, note": [
   "La Cruz del Sur le sostiene la cabeza al ñandú. Si se soltara, se tomaría toda el agua de la Tierra."
  ],
- "guasu, gn": [
+ "figure guasu, gn": [
   "Guasu"
  ],
- "guasu, es": [
+ "figure guasu, es": [
   "el venado"
  ],
- "guasu, stars": [
+ "figure guasu, stars": [
   "66,16 72,34 56,46 32,46 26,70 58,76"
  ],
- "guasu, lines": [
+ "figure guasu, lines": [
   "0,1 1,2 2,3 3,4 2,5"
  ],
- "guasu, figure": [
+ "figure guasu, figure": [
   "M62 8L60 18L54 12L58 24C62 30 66 34 70 34L80 30L76 38C74 46 66 52 60 54L62 84H56L52 58H34L30",
   "84H24L24 56C18 52 16 44 22 40C30 36 44 40 54 38C58 34 56 28 52 22L46 18L54 18L50 10Z"
  ],
- "guasu, when": [
+ "figure guasu, when": [
   "aparece al anochecer a fines del verano: llega el otoño"
  ],
- "guasu, who": [
+ "figure guasu, who": [
   "Mbya guaraní (Guaxu), según Germano Afonso"
  ],
- "guasu, note": [
+ "figure guasu, note": [
   "El venado corre por la Vía Láctea, cerca de la Cruz del Sur. Cuando sale al anochecer, empieza el",
   "otoño."
  ],
- "mborevi, gn": [
+ "figure mborevi, gn": [
   "Mborevi"
  ],
- "mborevi, es": [
+ "figure mborevi, es": [
   "el tapir del norte"
  ],
- "mborevi, stars": [
+ "figure mborevi, stars": [
   "84,40 68,30 46,28 24,40 30,66 62,66"
  ],
- "mborevi, lines": [
+ "figure mborevi, lines": [
   "0,1 1,2 2,3 3,4 2,5 1,5"
  ],
- "mborevi, figure": [
+ "figure mborevi, figure": [
   "M90 44C94 50 90 56 84 54L78 52C76 58 70 62 64 62L64 80H56L54 64H34L32 80H24L22 62C14 58 12 48 18",
   "40C24 30 38 26 52 26C62 26 70 28 76 32L80 26L84 32C88 36 90 40 90 44Z"
  ],
- "mborevi, when": [
+ "figure mborevi, when": [
   "a fines de septiembre anuncia la primavera en el norte del Brasil; desde el Paraguay casi no se ve,",
   "porque queda pegado al horizonte norte"
  ],
- "mborevi, who": [
+ "figure mborevi, who": [
   "Guaraní y otros pueblos del Brasil (Tapi'i, la Anta del Norte), según Germano Afonso"
  ],
- "mborevi, note": [
+ "figure mborevi, note": [
   "El tapir del norte camina dentro de la Vía Láctea, que en guaraní se llama Mborevi Rape: el camino",
   "del tapir."
  ],
- "tuyai, gn": [
+ "figure tuyai, gn": [
   "Tuja'i"
  ],
- "tuyai, es": [
+ "figure tuyai, es": [
   "el viejito"
  ],
- "tuyai, stars": [
+ "figure tuyai, stars": [
   "50,12 40,30 50,48 60,48 34,72 66,74"
  ],
- "tuyai, lines": [
+ "figure tuyai, lines": [
   "0,1 1,2 2,3 2,4 3,5"
  ],
- "tuyai, figure": [
+ "figure tuyai, figure": [
   "M50 10C56 10 60 14 60 20C60 26 56 30 50 30C44 30 40 26 40 20C40 14 44 10 50 10ZM56 12C58 6 64 2 70",
   "4C66 6 62 10 60 14ZM40 34H60C66 34 70 40 70 48V58H62V84H54V62H46V84H38V58H30V48C30 40 34 34 40",
   "34ZM74 26C76 26 78 28 78 30V90C78 92 76 94 74 94C72 94 70 92 70 90V30C70 28 72 26 74 26Z"
  ],
- "tuyai, when": [
+ "figure tuyai, when": [
   "aparece en la segunda mitad de diciembre: llega el verano"
  ],
- "tuyai, who": [
+ "figure tuyai, who": [
   "Mbya y guaraní del Brasil (Tuya'i, en la grafía de Germano Afonso)"
  ],
- "tuyai, note": [
+ "figure tuyai, note": [
   "Un viejito con su bastón. Su penacho de plumas son las Eichu, y las Tres Marías están en su cintura."
  ],
- "rokai, gn": [
+ "figure rokai, gn": [
   "Mborevi Tupã Rokái"
  ],
- "rokai, es": [
+ "figure rokai, es": [
   "el cerco de la chacra del dios tapir"
  ],
- "rokai, stars": [
+ "figure rokai, stars": [
   "24,30 42,22 62,26 76,40 60,62 34,60"
  ],
- "rokai, lines": [
+ "figure rokai, lines": [
   "0,1 1,2 2,3 3,4 4,5 5,0"
  ],
- "rokai, figure": [
+ "figure rokai, figure": [
   "M14 70H86M14 54H86M20 46V78M36 46V78M50 46V78M64 46V78M80 46V78"
  ],
- "rokai, when": [
+ "figure rokai, when": [
   "alto en las noches de invierno, en Sagitario"
  ],
- "rokai, who": [
+ "figure rokai, who": [
   "Los guaraní de Bolivia y del norte argentino, según Lehmann-Nitsche (1924); nombre escrito por Blas",
   "Servín"
  ],
- "rokai, note": [
+ "figure rokai, note": [
   "Los guaraní de Bolivia ven en Sagitario el cerco de la chacra de Mborevi Tupã, el dios tapir. Al",
   "lado, en Escorpio, el del dios zorro, Aguara Tupã."
  ],
- "koe, gn": [
+ "figure koe, gn": [
   "Mbyja Ko'ẽ"
  ],
- "koe, es": [
+ "figure koe, es": [
   "el lucero del alba (Venus)"
  ],
- "koe, stars": [
+ "figure koe, stars": [
   "50,12 86,40 72,84 28,84 14,40"
  ],
- "koe, lines": [
+ "figure koe, lines": [
   "0,2 2,4 4,1 1,3 3,0"
  ],
- "koe, figure": [
+ "figure koe, figure": [
   "M50 30C54 42 58 46 70 50C58 54 54 58 50 70C46 58 42 54 30 50C42 46 46 42 50 30Z"
  ],
- "koe, when": [
+ "figure koe, when": [
   "brilla antes del amanecer"
  ],
- "koe, who": [
+ "figure koe, who": [
   "Guaraní del Paraguay"
  ],
- "koe, note": [
+ "figure koe, note": [
   "La estrella de la mañana: cuando aparece, el día ya viene."
  ],
- "kuarahy, gn": [
+ "figure kuarahy, gn": [
   "Kuarahy"
  ],
- "kuarahy, es": [
+ "figure kuarahy, es": [
   "el Sol"
  ],
- "kuarahy, stars": [
+ "figure kuarahy, stars": [
   "50,10 84,30 84,70 50,90 16,70 16,30"
  ],
- "kuarahy, lines": [
+ "figure kuarahy, lines": [
   "0,1 1,2 2,3 3,4 4,5 5,0"
  ],
- "kuarahy, figure": [
+ "figure kuarahy, figure": [
   "M28 50a22 22 0 1 0 44 0a22 22 0 1 0 -44 0ZM50 22V14M50 78V86M22 50H14M78 50H86M30 30L25 25M70 30L75",
   "25M30 70L25 75M70 70L75 75"
  ],
- "kuarahy, when": [
+ "figure kuarahy, when": [
   "sale cada mañana"
  ],
- "kuarahy, who": [
+ "figure kuarahy, who": [
   "Todos los pueblos guaraní"
  ],
- "kuarahy, note": [
+ "figure kuarahy, note": [
   "Al final del camino de la noche, sale el Sol: terminaste la Educación Escolar Básica."
  ],
- "rape, gn": [
+ "story rape, gn": [
   "Mborevi Rape"
  ],
- "rape, es": [
+ "story rape, es": [
   "El camino del tapir"
  ],
- "rape, credit": [
+ "story rape, credit": [
   "Así lo explica el astrónomo paraguayo Blas Servín: el tapir camina siempre por el mismo sendero",
   "entre su casa y el agua; las hojas secas que pisa brillan con la luna, y los abuelos vieron ese",
   "sendero en el cielo."
  ],
- "rape, page 1": [
+ "story rape, page 1": [
   "picture: forest",
   "Kóva ha'e mborevi. Oiko ka'aguýpe.",
   "Este es el tapir. Vive en el monte."
  ],
- "rape, page 2": [
+ "story rape, page 2": [
   "picture: night",
   "Mborevi oguata pyhare.",
   "El tapir camina de noche."
  ],
- "rape, page 3": [
+ "story rape, page 3": [
   "picture: stream",
   "Opa pyhare oho ysyrýpe hoy'u hag̃ua.",
   "Todas las noches va al arroyo a tomar agua."
  ],
- "rape, page 4": [
+ "story rape, page 4": [
   "picture: trail",
   "Oguata akóinte pe tape rupi.",
   "Camina siempre por el mismo caminito."
  ],
- "rape, page 5": [
+ "story rape, page 5": [
   "picture: shine",
   "Jasy ombohesape tape, ha umi yvyra rogue piru omimbi.",
   "La luna ilumina el camino, y las hojas secas brillan."
  ],
- "rape, page 6": [
+ "story rape, page 6": [
   "picture: sky",
   "Yvágape oĩ avei Mborevi Rape.",
   "En el cielo también está el camino del tapir: la Vía Láctea."
  ],
- "rape, page 7": [
+ "story rape, page 7": [
   "picture: together",
   "Jaha, Mborevi'i! Jaguata yvága rupi.",
   "¡Vamos, Mborevi'i! Caminemos por el cielo."

@@ -5,9 +5,10 @@
      end: the project itself is never touched.
    - A fault whose text is no longer in its file, or is there twice, is told too: the code has changed, and the fault is
      to be written again beside it.
-   - Those of index.html, and what lies over what on a screen, are seen only in a browser (Playwright: docs/preview.md):
-     with --site, by the parts of tools/render/site-checks.js named beside them, or by fits.js.
-   To run before a release, and after a change to a test or to what it holds. About three minutes; with --site, five more.
+   - Most of those of index.html, some of the runtime's, a night whole and what lies over what on a screen are seen only
+     in a browser (Playwright: docs/preview.md): with --site, by the parts of tools/render/site-checks.js named beside
+     them, or by fits.js and walk-site.js.
+   To run before a release, and after a change to a test or to what it holds. Three minutes; with --site, ten more.
    Usage: node tests/faults.js [--site] [--list] [WORD…]   (with words: the faults whose line has one of them) */
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
@@ -37,6 +38,11 @@ const FAULTS = [
     'test-engine.js'],
   ['from the night just played he walks back to one left behind, not on to the next', C,
     'for (var j = i + 1; j < list.length; j++) if (', 'for (var j = 0; j < list.length; j++) if (', 'test-engine.js'],
+  ['a night over, he walks to the first one left of the grade, not on from where he is', C,
+    'var nx = C.onward(then, id);', 'var nx = C.next(then, C.gradeOf(id));', 'test-engine.js'],
+  ['a big star lit, he walks to the first night left of the grade, not on from where he is', C,
+    'var nx = C.onward(Object.assign({}, st, { checks: checks }), id);',
+    'var nx = C.next(Object.assign({}, st, { checks: checks }), C.gradeOf(id));', 'test-engine.js'],
   ['a child with nights left in their own grade is sent to a lower one meanwhile', C,
     '    if (home && left(home)) return home;\n', '', 'test-engine.js'],
   ['of the two results of a big star, in two copies of the app, the worse one stays', C,
@@ -49,15 +55,31 @@ const FAULTS = [
   ['no word sounds on any phone: its clip is not joined to the loudspeaker', SOUND,
     '        node.connect(ctx.destination);\n', '', 'test-tune.js'],
   ['no word starts on any phone', SOUND, '        else node.start();\n', '', 'test-tune.js'],
+  ['every word plays, and is silent: its clip has no sound in it', SOUND, '        node.buffer = buffer;\n', '',
+    'test-tune.js'],
+  ['after a call no word sounds: the phone\'s output is left asleep', SOUND,
+    "if (ctx.state !== 'running' && ctx.state !== 'closed') {", "if (ctx.state === 'running') {", 'test-tune.js'],
+  ['on an iPhone with its silent switch on no word sounds', SOUND, '      if (api.any()) media(ctx);\n', '',
+    'test-tune.js'],
   ['a right answer and a mistake make no sound', SOUND,
     '        g.connect(c.destination);\n        o.start(at);', '        o.start(at);', 'test-tune.js'],
+  ['a right answer and a mistake sound so softly that nobody hears them', SOUND,
+    '        g.gain.linearRampToValueAtTime(peak, at + 0.01);\n', '', 'test-tune.js'],
+  ['a right answer and a mistake stop sounding as they start', SOUND, 'o.stop(at + 0.15);', 'o.stop(at);',
+    'test-tune.js'],
   ["Mborevi'i never says a word: the file of his lines is not in the player's list", SOUND,
     '"tp-sound-pre.js", "tp-sound-ui.js"];', '"tp-sound-pre.js"];', 'test-engine.js'],
   /* the site round the app, which GitHub serves from a folder (index.html's too is seen here without a browser) */
   ['on GitHub the app never opens without a connection: its worker is asked for at the root of the server', SITE,
     "sw.register('sw.js')", "sw.register('/sw.js')", 'test-boards.js'],
+  ['on GitHub the app never opens without a connection: its worker is to serve the whole server, which GitHub refuses',
+    SITE, "sw.register('sw.js')", "sw.register('sw.js', { scope: '/' })", 'test-boards.js'],
+  ['on GitHub the app never opens without a connection: its worker is asked for one folder above the site', SITE,
+    "sw.register('sw.js')", "sw.register('../sw.js')", 'test-boards.js'],
   ["the app's icon on a phone opens a page that is not there", 'manifest.webmanifest',
     '"start_url": "./"', '"start_url": "/"', 'test-boards.js'],
+  ["the app's icon on a phone opens the folder above the site", 'manifest.webmanifest',
+    '"start_url": "./"', '"start_url": "../"', 'test-boards.js'],
   /* what draws the boards on the site */
   ["the app's own letters are not taken: g̃ is drawn with those that the phone has", DC,
     'if (href.indexOf(k) === 0) return', 'if (href.indexOf(k) === 1) return', 'test-boards.js'],
@@ -115,11 +137,21 @@ const FAULTS = [
       "[pick(\"ka'aru\", 'a la tarde', \"ára-ka'aru\")",
     "es: 'Se encontraron a la mañana.' },\n                pick('pyhareve', 'a la mañana', \"ára-ka'aru\"), " +
       "[pick(\"ka'aru\", 'a la tarde', 'ára-pyhareve')", 'test-tales.js'],
+  ["what comes next in the monkey's tale: «Va a entrar» shows his house, and «Se va a ir a su casa» the cave", G,
+    "'Va a entrar.', 'itakua'), pick('Ohóta hógape.', 'Se va a ir a su casa.', 'óga', true)",
+    "'Va a entrar.', 'óga'), pick('Ohóta hógape.', 'Se va a ir a su casa.', 'itakua', true)", 'test-lessons.js'],
+  ['the night «Mymba ógape», the animals of the house, is «Animales en el monte»', G,
+    "gn: 'Mymba ógape', es: 'Animales en la casa'", "gn: 'Mymba ógape', es: 'Animales en el monte'", 'test-lessons.js'],
+  ['the rule of the h says that it is mute', G, 'La h no es muda: suena', 'La h es muda: no suena', 'test-lessons.js'],
+  ["«Eha'ã jey» («Probá otra vez») is «¡Muy bien!» among the falling stars", B('Catch'),
+    "gn: \"Eha'ã jey\", es: 'Probá otra vez.'", "gn: \"Eha'ã jey\", es: '¡Muy bien!'", 'test-lines.js'],
   /* the sky */
   ["a star of 1.º grado's figure is drawn out of its card", SKY,
     '[[34,30],[52,24],', '[[34,30],[52,124],', 'test-sky.js'],
   ['the lines of the tapir of the north join other stars', SKY,
     '"lines":[[0,1],[1,2],[2,3],[3,4],[2,5],[1,5]]', '"lines":[[0,1],[1,3],[3,2],[2,4],[3,5],[1,5]]', 'test-sky.js'],
+  ['no line joins the stars of a figure: each ends where it begins', C,
+    'var a = f.stars[l[0]], b = f.stars[l[1]];', 'var a = f.stars[l[1]], b = f.stars[l[1]];', 'test-sky.js'],
   ['the Pleiades come back in July, not in June', SKY,
     'vuelve a verse en junio, antes', 'vuelve a verse en julio, antes', 'test-sky.js'],
   ['where the tapir goes to drink, the picture has no stream', SKY,
@@ -163,6 +195,12 @@ const FAULTS = [
   ["the path's stars have the unit's number, not the night's", B('Main'), 'num = String(s.night);', 'num = String(s.unit);', 'test-shown.js main'],
   ["a word's speaker in «Palabras para practicar» says another word", B('Words'),
     'C.listen(this, it.key); }', "C.listen(this, 'w:' + it.id.slice(1)); }", 'test-grownups.js'],
+  ['of the words to go over, each speaker says the first', B('Words'), 'items: again.map((it) => row(it.g)(it))',
+    'items: again.map((it) => row(it.g)(Object.assign({}, it, { key: again[0].key })))', 'test-grownups.js'],
+  ['the words of the other grades played cannot be heard: their voice is never asked for', B('Words'),
+    'this.lists(this.view()).grades.forEach((g) => S.need(g));', "S.need('ui');", 'test-grownups.js'],
+  ['the card of a grade counts the words learnt in every grade', B('Grownups'),
+    'const learned = C.learned(app, g).length;', 'const learned = C.learned(app).length;', 'test-grownups.js'],
   ['the switch of the voice does nothing', B('Grownups'),
     'act.save({ voice: !voiceOn });', 'act.save({ voice: voiceOn });', 'test-grownups.js'],
   ['a unit opened from the sky of another grade opens in the grade in play', B('Sky'), 'act.view(u.n, g.code)', 'act.view(u.n)', 'test-shown.js sky'],
@@ -192,7 +230,13 @@ const FAULTS = [
   ['with the voice off his bubble lies on «Héẽ», and a tap there does nothing', B('YesNo'), 'need: silent && !finished ? 810 : 720,', 'need: 720,', 'fits.js g1:L2:off yesno', 'site'],
   ['with no voice the last word of a long sentence is written past the edge of the screen', B('Build'), 'width: max-content; max-width: 288px; text-wrap: balance;', 'white-space: nowrap;', 'fits.js g3:L1:off sentence', 'site'],
   ['with the voice off his bubble lies on «Nadie te graba»', B('Say'), "show: quiet ? 'none' : 'flex' },\nwave", "show: 'flex' },\nwave", 'fits.js g1:L2:off say', 'site'],
-  /* the page round the boards: seen in a browser */
+  /* the page round the boards, and the runtime that draws them: seen in a browser */
+  ['on GitHub the app never opens without a connection: the address of its worker is put together from the server\'s',
+    SITE, "sw.register('sw.js')", "sw.register(new URL('sw.js', location.origin))", '72', 'site'],
+  ['a screen that has not come to the phone leaves the page empty, with no way back', DC,
+    'if (!p.whole) return null;', 'if (p.whole) return null;', '65', 'site'],
+  ['a screen that has not come to the phone is taken for a piece of one, and nothing is said', DC,
+    'child.late ? { whole: n.whole, props: props } : props', 'child.late ? { props: props } : props', '65', 'site'],
   ['a screen that says how short it can be is not drawn so', SITE, 'if (is !== list || n !== need) {', 'if (is !== list) {', '67', 'site'],
   ['a screen left does not give back its height', SITE, "n = (el && +el.getAttribute('data-need')) || 844;", "n = (el && +el.getAttribute('data-need')) || need;", '67', 'site'],
   ['the empty strip is taken off at the wrong end, and the foot of the screen is cut', SITE, "'translateY(' + -top * s + 'px) '", "'translateY(' + top * s + 'px) '", '67', 'site'],

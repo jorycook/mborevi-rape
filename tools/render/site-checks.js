@@ -268,8 +268,10 @@ async function slowH2(b0, pause) {
   }
 }
 
-/* A server of the repository that behaves as GitHub Pages does for caching (max-age, a strong ETag that ends with the
-   file's size, 304), for the checks without a connection: set({ maxAge }) changes the time the browser may keep a file,
+/* A server of the repository that behaves as GitHub Pages does: the site lies one folder down and there is nothing
+   outside it, so that an address from the root of the server, or from one folder up, finds nothing here either (every
+   path below is from the site's folder); and for caching (max-age, a strong ETag that ends with the file's size, 304),
+   for the checks without a connection: set({ maxAge }) changes the time the browser may keep a file,
    set({ down: true }) drops every connection (no network at all, whatever asks: the page, its service worker or the
    browser), and set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch), set({ hang:
    '/path' }) leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists the
@@ -290,6 +292,7 @@ async function slowH2(b0, pause) {
    set({ stamp: text }) adds a text to the end of every page, script and board (a deploy that changed them all); set({
    wait: ms }) answers each ask that much later (a phone's round trip), set({ slow: [/re/, ms] }) those for the paths it
    names. */
+const FOLDER = '/mborevi-rape';
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
@@ -309,8 +312,11 @@ async function pagesLike() {
   const answer = (req, res, came) => {
     if (opts.down) { req.socket.destroy(); return; }
     let u = decodeURIComponent(req.url.split('?')[0]);
+    u = u.indexOf(FOLDER + '/') ? '/outside the site' : u.slice(FOLDER.length);
     const size = req.method === 'HEAD';
-    if (!size && opts.watch && (opts.watch.test ? opts.watch.test(u) : u === opts.watch)) asks.push({ url: req.url, came, at: Date.now() });
+    if (!size && opts.watch && (opts.watch.test ? opts.watch.test(u) : u === opts.watch)) {
+      asks.push({ url: req.url.slice(FOLDER.length), came, at: Date.now() });
+    }
     if (!size && opts.hang && u === opts.hang) { opts.hang = ''; return; }
     if (opts.dead === true) return;
     if (opts.lose && opts.lose.test(u)) { req.socket.destroy(); return; }
@@ -337,7 +343,8 @@ async function pagesLike() {
     res.end(body);
   };
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
-  return { url: 'http://127.0.0.1:' + srv.address().port + '/', set: (o) => Object.assign(opts, o), asks: () => asks.slice(), heads: () => heads.slice(),
+  return { url: 'http://127.0.0.1:' + srv.address().port + FOLDER + '/', set: (o) => Object.assign(opts, o),
+    asks: () => asks.slice(), heads: () => heads.slice(),
     close: () => { srv.closeAllConnections(); return new Promise((ok) => srv.close(ok)); } };
 }
 
@@ -443,12 +450,14 @@ function earlierWorker() {
     return src.replace(now[0], () => was[name]);
   }, today);
 }
-/* the copies the phone keeps, by name */
-const copiesOf = (p) => p.evaluate(async () => {
+/* the copies the phone keeps, by name, each told by its path from the site's folder */
+const copiesOf = (p) => p.evaluate(async (folder) => {
   const out = {};
-  for (const n of (await caches.keys()).filter((k) => k.indexOf('mborevi-rape-') === 0)) out[n] = (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname);
+  for (const n of (await caches.keys()).filter((k) => k.indexOf('mborevi-rape-') === 0)) {
+    out[n] = (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname.replace(folder, ''));
+  }
   return out;
-}).catch(() => ({}));
+}, FOLDER).catch(() => ({}));
 
 (async () => {
   const b = await chromium.launch();
@@ -3121,7 +3130,12 @@ const copiesOf = (p) => p.evaluate(async () => {
         const before = await first(ctx);
         /* a deploy: every script and board says something new, so no answer is «not modified» */
         const files = {};
-        for (const u of Object.keys(before)) { const f = new URL(u).pathname; if (/\.(js|html)$/.test(f) && f !== '/sw.js') files[f] = fs.readFileSync(path.join(ROOT, f), 'utf8') + (/\.js$/.test(f) ? '\n/* two */\n' : '\n<!-- two -->\n'); }
+        for (const u of Object.keys(before)) {
+          const f = new URL(u).pathname.replace(FOLDER, '');
+          if (!/\.(js|html)$/.test(f) || f === '/sw.js') continue;
+          const two = /\.js$/.test(f) ? '\n/* two */\n' : '\n<!-- two -->\n';
+          files[f] = fs.readFileSync(path.join(ROOT, f), 'utf8') + two;
+        }
         site.set({ files, cut: how === 'cut' });
         const q = await ctx.newPage();
         if (how === 'full') { const cdp = await ctx.newCDPSession(q); await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(START).origin, quotaSize: 1 }); }

@@ -8,8 +8,9 @@
    - The first game, the story, the word to build and the letters: a tap on the big picture plays its word or page.
    - The vowels (1.º grado, unit 2, night 1): each letter above plays a word of the night that starts with it, unless
      the round is answered or a word of the six cannot be heard; the letters of the other nights are for looking.
-   And what a child who speaks Spanish at home holds on to, the Spanish of all that is said, is right (below).
-   Usage: node tests/test-lines.js */
+   And what a child who speaks Spanish at home holds on to, the Spanish of all that is said, is right (below). After a
+   change of it in the lessons that is meant, node tests/test-lines.js --write makes it on the listening page too.
+   Usage: node tests/test-lines.js [--write] */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {}, removeEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -206,28 +207,69 @@ const OTHERWISE = [
   ['Akaru pyhare.', 'Ceno a la noche.', 'Ceno', 'the day asks when, and the sentence says it']
 ];
 {
-  const there = {}, met = new Set();
-  JSON.parse(fs.readFileSync('voces/clips.json', 'utf8')).forEach((c) => {
+  const PAGE = 'voces/clips.json', there = {}, met = new Set();
+  let page = fs.readFileSync(PAGE, 'utf8'), beside = 0;
+  const clips = JSON.parse(page);
+  clips.forEach((c) => {
     if (c.status !== 'alt') there[c.key] = String(c.es).split(' · ')[0]; /* (a note on the clip comes after the dot) */
   });
   const bare = (es) => es.toLowerCase().replace(/[.!?¡¿]/g, '').replace(/^(en |al? )?((el|la|los|las|un|una) )?/, '');
-  let beside = 0;
-  const look = (x, id) => {
-    if (!x || typeof x !== 'object') return;
-    [[x.gn, x.es], [x.full, x.fullEs]].forEach(([gn, es]) => {
-      const page = gn && es && there['w:' + C.fold(gn)];
-      if (!page) return;
-      beside++;
-      if (bare(es) === bare(page)) return;
-      const why = OTHERWISE.find((o) => C.fold(o[0]) === C.fold(gn) && o[1] === es && o[2] === page);
-      met.add(why);
-      check(id + ' «' + gn + '»: its Spanish is not the listening page\'s', !!why, '«' + es + '», not «' + page + '»');
-    });
-    Object.values(x).forEach((y) => look(y, id));
+  /* what the nights say otherwise than the page, OTHERWISE apart */
+  const others = () => {
+    const found = [];
+    const look = (x, id) => {
+      if (!x || typeof x !== 'object') return;
+      [[x.gn, x.es], [x.full, x.fullEs]].forEach(([gn, es]) => {
+        const key = gn && es && 'w:' + C.fold(gn), was = there[key];
+        if (!was) return;
+        beside++;
+        if (bare(es) === bare(was)) return;
+        const why = OTHERWISE.find((o) => C.fold(o[0]) === C.fold(gn) && o[1] === es && o[2] === was);
+        if (why) met.add(why); else found.push({ id, gn, es, key, was });
+      });
+      Object.values(x).forEach((y) => look(y, id));
+    };
+    nights.forEach(({ s }) => Object.values(s.data).forEach((x) => look(x, s.id)));
+    return found;
   };
-  nights.forEach(({ s }) => Object.values(s.data).forEach((x) => look(x, s.id)));
+  if (process.argv.includes('--write')) {
+    /* the page takes the lessons' Spanish, for every take of the clip (key#…), each keeping its note, and no more */
+    others().forEach(({ gn, es, key, was }) => {
+      if (there[key] !== was) return;
+      there[key] = es;
+      clips.filter((c) => c.key.split('#')[0] === key).forEach((c) => {
+        const entry = '"key": ' + JSON.stringify(c.key) + ', "text": ' + JSON.stringify(c.text) + ', "es": ';
+        const now = [es].concat(c.es.split(' · ').slice(1)).join(' · ');
+        page = page.replace(entry + JSON.stringify(c.es), () => entry + JSON.stringify(now));
+      });
+      console.log(PAGE + ': «' + gn + '» is «' + es + '», and was «' + was + '»');
+    });
+    fs.writeFileSync(PAGE, page);
+  }
+  others().forEach(({ id, gn, es, was }) => check(id + ' «' + gn + '»: its Spanish is not the listening page\'s', false,
+    '«' + es + '», not «' + was + '» (if it is meant: node tests/test-lines.js --write writes it in ' + PAGE +
+    ' too, or tell why in OTHERWISE)'));
   check('too few texts were found on the listening page', beside > 500, beside);
   OTHERWISE.forEach((o) => check('no lesson says «' + o[0] + '» as OTHERWISE has it any more', met.has(o), o[1]));
+
+  /* …and each line of his own (C.VOICE) has one Spanish, on whichever board it stands: what is written with it there
+     (gn: '…', es: …) or under it begins as the page has it, or by quoting the word asked («…») */
+  let his = 0;
+  const boards = fs.readdirSync('project').filter((f) => /\.dc\.html$|^tp-course\.js$/.test(f));
+  Object.values(C.VOICE).forEach((gn) => boards.forEach((f) => {
+    const was = (there['u:' + C.fold(gn)] || '').replace(/[.!?]$/, '');
+    fs.readFileSync('project/' + f, 'utf8').split(gn).slice(1).forEach((rest) => {
+      const code = /^["'], es: ([^}]*)/.exec(rest), under = /^<\/\w+>\s*<\w+[^>]*>([^<]+)/.exec(rest);
+      const sentences = code && code[1].split(/, \w+: /)[0].matchAll(/(["'])([«¡¿A-ZÁÉÍÓÚÑ].*?)\1/g);
+      const texts = code ? [...sentences].map((m) => m[2]) : under ? [under[1]] : [];
+      texts.forEach((es) => {
+        his++;
+        check(f + ' «' + gn + '»: its Spanish is not the other boards\'', es.startsWith(was) || es.startsWith('«'),
+          '«' + es + '», not «' + was + '», as in ' + PAGE);
+      });
+    });
+  }));
+  check('too few of his own lines were found on the boards', his > 20, his);
 }
 
 console.log(lines + ' lines of the child\'s own said; ' + asks.length + ' requests');

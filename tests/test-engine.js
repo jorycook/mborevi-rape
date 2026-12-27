@@ -851,6 +851,15 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
     problems.push('from ' + from + ', with ' + open.join(' and ') + ' left to play, the tapir walks to ' + at +
       ', not to ' + g1[to].id);
   });
+  /* …and so he does as a screen ends a step: played with nothing before it played, the first unit's second night leads
+     to its third, and its big star to the next unit */
+  [g1[1], g1.find((s) => s.kind === 'check')].forEach((s) => {
+    state = Object.assign(C.fresh(), { started: true, grade: 'g1', home: 'g1', track: 'L2', cur: s.id });
+    if (s.kind === 'check') H.checked(5, 5); else C.gamesFor(s, 'L2').forEach((k) => H.finish(k));
+    const to = g1[g1.indexOf(s) + 1].id, at = state.walk && state.walk.to;
+    if (at === to) return;
+    problems.push(s.id + ' played with nothing before it played: the tapir walks to ' + at + ', not to ' + to);
+  });
 }
 
 /* ---------- «Mientras tanto»: the child's own grade, else the nearest written grade below it with nights left ---------- */

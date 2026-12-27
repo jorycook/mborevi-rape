@@ -2,8 +2,9 @@
    stand-in for the browser's audio, with timers and a wall clock of the test's own: an output that runs at once, one
    that starts late, one that never starts, a clock that stands still, the iPhone's silent switch, and every way a run
    ends (by itself, its handle, stop(), the page put aside), while a clip never stops it. And that a clip, and the short
-   sounds of right and wrong, come out of the phone: each is started, and joined to the output. Each case loads the
-   sound file afresh in a context of its own. Usage: node tests/test-tune.js */
+   sounds of right and wrong, come out of the phone: each has its sound in it, is started, and is joined to the output;
+   and that a word wakes an output that sleeps, and is heard with the silent switch on. Each case loads the sound file
+   afresh in a context of its own. Usage: node tests/test-tune.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const vm = require('vm');
@@ -26,7 +27,7 @@ function param() {
 /* the sound file in a page of its own: o.state is the output's state when made ('running', 'suspended'), o.clock its
    audio clock, o.resume what its resume() gives back, o.navigator the phone, o.noAudio a browser without Web Audio */
 function load(o = {}) {
-  const w = { now: 1e12, timers: [], seq: 0, contexts: [], osc: [], gains: [], clips: [], plays: 0 };
+  const w = { now: 1e12, timers: [], seq: 0, contexts: [], osc: [], gains: [], sounds: [], clips: [], plays: 0 };
   w.setTimeout = (fn, ms) => { const id = ++w.seq; w.timers.push({ id, fn, at: w.now + (ms || 0) }); return id; };
   w.clearTimeout = (id) => { w.timers = w.timers.filter((t) => t.id !== id); };
   /* the wall clock moves on by ms, each timer firing at its time */
@@ -56,9 +57,13 @@ function load(o = {}) {
     addEventListener() {}
     resume() { this.resumes++; return o.resume ? o.resume(this) : Promise.resolve(); }
     close() { this.state = 'closed'; return Promise.resolve(); }
-    /* a clip decodes on the next turn; its source node is kept to see what it was joined to, how many times it was
-       started, and whether it was stopped */
-    decodeAudioData(data, ok) { const b = { duration: 0.8 }; return Promise.resolve().then(() => { ok(b); return b; }); }
+    /* a clip decodes on the next turn; its source node is kept to see which sound it was given, what it was joined to,
+       how many times it was started, and whether it was stopped */
+    decodeAudioData(data, ok) {
+      const b = { duration: 0.8 };
+      w.sounds.push(b);
+      return Promise.resolve().then(() => { ok(b); return b; });
+    }
     createBufferSource() {
       const n = {
         buffer: null, onended: null, outs: [], starts: 0, stopped: false,
@@ -124,8 +129,10 @@ const TICKS = [
   { at: 1500, f: 784, dur: 50, gain: 0.04 }
 ];
 const TONES = 6; /* four ticks, two of them with a second partial */
-const peak = (g) => (g.gain.events.find((e) => e[0] === 'ramp') || [])[1];
-const silenced = (w) => w.osc.every((n) => n.disconnects > 0) && w.gains.every((n) => n.disconnects > 0);
+const peak = (g) => ((g && g.gain.events.find((e) => e[0] === 'ramp')) || [])[1];
+const silenced = (w) => w.osc.every((n) => n.disconnects > 0 && n.outs.every((g) => g.disconnects > 0));
+/* does a sound come to the output, straight or through what lies between them (a gain)? */
+const joined = (n, out) => n === out || (n.outs || []).some((next) => joined(next, out));
 
 (async () => {
   /* ---------- no Web Audio: no handle, and the clock says nothing ---------- */
@@ -188,7 +195,9 @@ const silenced = (w) => w.osc.every((n) => n.disconnects > 0) && w.gains.every((
     await flush();
     const clip = w.clips[0] || { starts: 0, outs: [] }, out = w.ctx().destination;
     check('a clip that plays is started, and once', w.clips.length === 1 && clip.starts === 1, clip.starts + ' times');
-    check('a clip that plays is heard: it is joined to the output', clip.outs.length === 1 && clip.outs[0] === out,
+    check('a clip that plays is heard: it has its sound in it', !!clip.buffer && clip.buffer === w.sounds[0],
+      'no, ' + (clip.buffer ? 'another' : 'none'));
+    check('a clip that plays is heard: it is joined to the output', joined(clip, out),
       clip.outs.length ? 'no, to something else' : 'no, to nothing');
     w.S.play('w:mbyja');
     await flush();
@@ -202,6 +211,15 @@ const silenced = (w) => w.osc.every((n) => n.disconnects > 0) && w.gains.every((
     check('stop() ends the clip and the run', w.clips[2].stopped && h.state === 'stopped' && silenced(w), h.state);
   }
 
+  /* ---------- a word on an output that sleeps, as it does until the first tap and after a call ---------- */
+  {
+    const w = load({ clip: true, state: 'suspended' });
+    w.S.play('w:mbyja');
+    check('a word wakes an output that sleeps', (w.ctx() || {}).resumes >= 1, 'it is left asleep, and nothing sounds');
+    const { type } = w.nav.audioSession;
+    check('a word asks the phone for media playback (the iPhone\'s silent switch)', type === 'playback', type);
+  }
+
   /* ---------- the short sounds that are no voice: every tone of each comes out, the voice off too ---------- */
   ['right', 'wrong', 'pair', 'star'].forEach((kind) => {
     const w = load({});
@@ -209,7 +227,11 @@ const silenced = (w) => w.osc.every((n) => n.disconnects > 0) && w.gains.every((
     check('the sound «' + kind + '» plays', w.S.beep(kind) === true && w.osc.length > 0, w.osc.length + ' tones');
     const out = w.ctx() && w.ctx().destination;
     check('the sound «' + kind + '» is heard: each of its tones is started, and joined to the output through its gain',
-      w.osc.every((n, i) => n.startAt !== null && n.outs[0] === w.gains[i] && w.gains[i].outs[0] === out));
+      w.osc.every((n) => n.startAt !== null && w.gains.includes(n.outs[0]) && joined(n, out)));
+    const long = (n) => Math.round((n.stops[0] - n.startAt) * 1000);
+    check('the sound «' + kind + '» can be heard: each of its tones is loud enough, and long enough',
+      w.osc.every((n) => peak(n.outs[0]) >= 0.05 && long(n) >= 100),
+      w.osc.map((n) => 'up to ' + (peak(n.outs[0]) || 0) + ' for ' + long(n) + ' ms').join(', '));
   });
 
   /* ---------- an output given up on (it went quiet) is replaced at the next tap, and its run ends with it ---------- */

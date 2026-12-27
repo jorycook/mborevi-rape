@@ -504,6 +504,18 @@ for (const g of C.ORDER()) {
     }
   }
 }
+/* nights of two grades played: the card counts the words of the grade in play, not the other's too */
+const twoGrades = () => {
+  const st = Object.assign(C.sample('g1', 'L2', 2), { home: 'g1' });
+  Object.assign(st.done, C.sample('g2', 'L2', 1).done);
+  return st;
+};
+{
+  const line = new Board.Grownups({ app: C.view(twoGrades()), act: {} }).renderVals().progressLine;
+  const own = new Set([].concat(...C.sessions('g1').slice(0, 2).map((s) => s.data.words.map((w) => w.gn)))).size;
+  check('nights of two grades played: the card counts the words learnt in the grade in play, ' + own,
+    line.replace(/\u00a0/g, ' ').endsWith(' · ' + own + ' palabras'), line);
+}
 for (const text of ['LAS CUATRO CAPACIDADES', 'Los juegos que ya hizo, de los que hay en']) check('a grade with no game yet has no «' + text + '»', within('Grownups', text).join() === 'hasSkills', within('Grownups', text));
 check('the app says that it does not hear the child speak', within('Grownups', 'Al hablar, la app no escucha ni graba').join() === 'hasSkills,speaks', within('Grownups', 'Al hablar, la app no escucha ni graba'));
 /* the unit with scissors and a fire in it says so, the one whose tale is won by a trick asks to talk about it, the one
@@ -576,6 +588,15 @@ check('3.º grado\'s units 1 to 4 each say their own line for a grown-up, and no
 check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups({ app: C.view(C.sample('pre', 'L1', 2)), act: {} }).renderVals().off));
 
 /* ---------- «Palabras para practicar» ---------- */
+/* each row's speaker (C.listen, here only written down) says the words beside it */
+const speaks = (rows, where) => {
+  const listen = C.listen, keys = [];
+  C.listen = (board, key) => { keys.push(key); };
+  rows.forEach((r) => r.listen());
+  C.listen = listen;
+  const other = rows.findIndex((r, i) => keys[i] !== 'w:' + C.fold(r.gn)), its = (rows[other] || {}).gn;
+  check(where + ': each speaker says the words beside it', other < 0, '«' + its + '» plays ' + keys[other]);
+};
 {
   const WHOSE = { mborevi: /^Vos, de Mborevi'i$/, "mbo'ehára": /^Vos, de maestra o maestro$/, 'irũ': /^Vos, de amiga o amigo$/ };
   let talks = 0;
@@ -596,20 +617,10 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
     return want;
   };
   const kickers = (nights) => [...new Set(nights.map((s) => (C.meta(s.grade).label + ' · unidad ' + s.unit).toUpperCase()))];
-  /* what a row's speaker plays (C.listen, here only written down) */
-  const heard = (rows) => {
-    const listen = C.listen, keys = [];
-    C.listen = (board, key) => { keys.push(key); };
-    rows.forEach((r) => r.listen());
-    C.listen = listen;
-    return keys;
-  };
   /* the list a board shows, held to those nights: the units in their order, then every line of each, whose speaker
      says that line and no other */
   const holdTo = (v, nights, where) => {
-    const rows = [].concat(...v.groups.map((x) => x.items)), keys = heard(rows);
-    const other = rows.findIndex((r, i) => keys[i] !== 'w:' + C.fold(r.gn)), its = (rows[other] || {}).gn;
-    check(where + ': each speaker says the words beside it', other < 0, '«' + its + '» plays ' + keys[other]);
+    speaks([].concat(...v.groups.map((x) => x.items)), where);
     check(where + ': the units, the one last played first', v.groups.map((x) => x.kicker).join() === kickers(nights).join(), v.groups.map((x) => x.kicker));
     const want = holds(nights), got = [].concat(...v.groups.map((x) => x.items)).map((r) => [r.gn, r.es, r.role, r.head]);
     const same = got.length === want.length && want.every((w, i) => got[i][0] === w[0] && got[i][1] === w[1] && got[i][3] === w[3]
@@ -634,6 +645,15 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
     holdTo(v, nights, where);
   }
   check('the talks of the nights are listed', talks > 20, talks);
+  /* as it opens it asks for the voice of every grade it lists, not only of the one in play */
+  {
+    const sound = window.tpSound, asked = [];
+    window.tpSound = Object.assign({}, sound, { need: (g) => { asked.push(g); } });
+    new Board.Words({ app: C.view(twoGrades()), act: { go() {} } }).componentDidMount();
+    window.tpSound = sound;
+    check('with nights of 1.º and 2.º grado played, the voice of each is asked for',
+      asked.includes('g1') && asked.includes('g2'), asked.join() || 'none is');
+  }
   /* played on the engine, in an order that is not the grade's: a unit a grown-up opened, a night played again */
   {
     const ids = (list) => list.map((id) => C.session(id));
@@ -698,6 +718,7 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   check('the grown-ups\' screen counts the words missed and names the latest three', v.g.on && v.g.n === '5' && v.g.words === late.slice(0, 3).join(', ') && v.g.more === '…', v.g);
   check('«Palabras para practicar» has them all first, the latest first, then the units and the tips', v.w.parts[0] === v.w.again && v.w.again.kicker === 'PARA REPASAR' && v.w.again.gn === 'Jahecha jey' && v.w.parts[v.w.parts.length - 1].tips && v.w.parts.slice(1, -1).every((x, i) => x === v.w.groups[i])
     && v.w.again.items.map((i) => i.gn).join() === late.join() && v.w.again.items.every((i) => i.es && i.hasPic), v.w.again && v.w.again.items.map((i) => i.gn));
+  speaks(v.w.again.items, 'the words to go over');
   /* one word lights its row there alone, not the one in its unit */
   const c = new Board.Words({ app: C.view(a.state), act: a.act });
   c.renderVals().again.items[0].listen(); c.setState({ said: true });

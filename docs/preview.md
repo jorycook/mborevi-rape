@@ -172,8 +172,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   monkey and the jaguar page by page, the guess before the end and the map; and the third, with the race told in turns
   and a story made, told and told again, and then the unit's big star. `PART=1` to `5` (with `SITE=1`) walks one of the
   five alone, so that they can go side by side. Both exit with code 1 when the walk stops (or cannot start) or the page
-  throws an error. Through the site it stops, too, at a night of which nothing was heard (no clip started joined to the
-  loudspeaker), and when the app's own letters (`runtime/fonts/`) have not come.
+  throws an error. Through the site it stops, too, at a night of which nothing was heard (no clip with a sound in it
+  started, joined to the loudspeaker), and when the app's own letters (`runtime/fonts/`) have not come.
 - `node tools/render/site-checks.js` checks what the site adds: progress kept (also across lessons put in, taken out and
   renamed, with two copies of the app open, and in a browser that keeps nothing), the phone's Back (also with Chrome's
   own Back button, through a small test extension), short windows and phones held sideways, a screen that fails to load
@@ -239,7 +239,7 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   40 minutes; `ONLY=1-12,40` runs those of its numbered parts alone, so that the whole can be split over several
   commands at once. It runs them without a connection on a server of its own, which serves the repository as GitHub
   Pages does.
-- `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
+- `node tools/render/mix-check.js` (on demand, about 25 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of
   its own; a phone visits `main` first (its worker, and a copy of every file); then, for each file the site loads (every

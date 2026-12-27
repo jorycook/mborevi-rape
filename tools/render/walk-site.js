@@ -16,7 +16,8 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
 // can tell. Through the site it stops too when a night is not heard, or not drawn in the app's own letters
 // (runtime/fonts): neither changes anything that it taps.
 
-/* put into the page before its own scripts: counts the clips that start joined to the loudspeaker */
+/* put into the page before its own scripts: counts the clips that start with a sound in them and joined to the
+   loudspeaker */
 const LISTEN = () => {
   const { connect } = AudioNode.prototype, { start } = AudioBufferSourceNode.prototype, to = new WeakMap();
   const joined = (node) => node instanceof AudioDestinationNode || (to.get(node) || []).some(joined);
@@ -26,7 +27,7 @@ const LISTEN = () => {
     return connect.apply(this, arguments);
   };
   AudioBufferSourceNode.prototype.start = function () {
-    if (joined(this)) window.__heard++;
+    if (joined(this) && this.buffer && this.buffer.duration) window.__heard++;
     return start.apply(this, arguments);
   };
 };
@@ -84,7 +85,8 @@ const LISTEN = () => {
   const walked = async (n) => {
     if (!process.env.SITE) return;
     const clips = await p.evaluate(() => window.__heard), missing = (await letters()).filter((x) => !x[1]);
-    if (!clips) throw new Error('nothing was heard in night ' + n + ': no clip started joined to the loudspeaker');
+    if (!clips) throw new Error('nothing was heard in night ' + n + ': no clip with a sound in it started, joined to ' +
+      'the loudspeaker');
     if (missing.length) throw new Error('night ' + n + ': none of the letters ' + missing.map((x) => x[0]) + ' came');
     log.push('night ' + n + ': ' + clips + ' clips heard');
   };

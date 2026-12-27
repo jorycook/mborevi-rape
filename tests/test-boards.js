@@ -127,27 +127,33 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   });
 });
 if (links < 50) problems.push('only ' + links + ' links of the boards were looked at');
-/* no address begins at the root of the server («/sw.js»): GitHub serves the site from a folder, so there it would lead
-   nowhere, though it is found wherever the site itself is the root. Looked for in all that the site is made of (but the
-   voices' files): a text, an attribute or a CSS url() of one word that begins with a single «/». A «/» alone in code is
-   no address, as in split('/') */
+/* no address leads out of the site: none begins at the root of the server («/sw.js»), and none goes one folder above
+   the site («../sw.js» in index.html). GitHub serves the site from a folder, so there it would lead nowhere, though it
+   is found wherever the site itself is the root. Looked for in all that the site is made of (but the voices' files): a
+   text, an attribute or a CSS url() of one word that begins with a single «/» or with «../», which is read from its
+   file's folder (a script's from the start page's). Two such texts are no addresses: one that is only looked for in
+   another (endsWith('/index.html'), split('/')), and one that goes on from what stands before it (done + '/4'), unless
+   that is the server itself (location.origin + '/sw.js') */
 {
-  const ROOTED = /\b(src|href|url)(?:=["']?|\(["']?)(\/(?!\/)[^"'\s<>)]*)|(["'`])(\/(?!\/)[^"'`\s<>]*)\3/g;
+  const OUT = /(?:(["'`])|\b(?:src|href)=|\burl\()((?:\/(?!\/)|\.\.?(?=[/"'`]))[^"'`\s<>)]*)\1/g;
+  const NONE = /\.(split|join|indexOf|lastIndexOf|includes|endsWith)\($|(?<!\borigin\s*)\+\s*$/;
   ['.', 'project', 'runtime', 'runtime/fonts', 'voces'].forEach((dir) => fs.readdirSync(dir).forEach((name) => {
     if (!/\.(html|js|css|webmanifest)$/.test(name) || /^tp-sound-/.test(name)) return;
-    const f = path.join(dir, name);
-    [...fs.readFileSync(f, 'utf8').matchAll(ROOTED)].forEach((m) => {
-      const to = m[2] || m[4];
-      if (to === '/' && !m[1] && /\.(js|html)$/.test(f)) return;
-      problems.push(f + ': the address «' + to + '» begins at the root of the server: GitHub serves the site from a ' +
-        'folder, and there it leads nowhere');
+    const f = path.join(dir, name), text = fs.readFileSync(f, 'utf8');
+    [...text.matchAll(OUT)].forEach((m) => {
+      const to = m[2], root = to[0] === '/', above = path.join(/\.js$/.test(name) ? '.' : dir, to).startsWith('..');
+      if (!root && !above || NONE.test(text.slice(Math.max(0, m.index - 40), m.index))) return;
+      const why = root ? 'begins at the root of the server' : 'leads one folder above the site';
+      problems.push(f + ': the address «' + to + '» ' + why + ': GitHub serves the site from a folder, and there it ' +
+        'leads nowhere (a text that is no address, but is looked for in one, passes in endsWith(), indexOf(), ' +
+        'includes() or split())');
     });
   }));
 }
 /* three rules of the runtime (runtime/dc.js), taken from its text and run here:
    - where what a board has to say is false or true it writes nothing, and not «false»;
-   - where a screen of App cannot be had it says so, with the way back, because App says that the screen fills the page
-     (hint-size): a smaller piece only leaves its place empty;
+   - where a screen of App cannot be had it says so, with the way back (a browser draws that: site-checks.js, part 65),
+     because App says that the screen fills the page (hint-size): a smaller piece only leaves its place empty;
    - where a board asks Google for its letters, as on the canvas, it takes the site's own (DC.configure in index.html):
      the page lets in nothing of Google's, and g̃ would be drawn with whatever letters the phone has */
 {
@@ -165,7 +171,11 @@ if (links < 50) problems.push('only ' + links + ' links of the boards were looke
       problems.push('where a board has nothing to say, runtime/dc.js writes a word of the code on the screen: ' + said);
     }
     const size = (tag) => ((/\bhint-size="([^"]*)"/.exec(tag) || [])[1] || '').split(',').map(parseFloat);
-    const small = read('project/App.dc.html').match(/<dc-import\b[^>]*>/g).filter((tag) => !whole(size(tag)));
+    /* (the screens, which App shows one at a time; a piece it draws over them may be small) */
+    const app = read('project/App.dc.html');
+    const screens = [...app.matchAll(/<sc-if value="\{\{ at\.\w+ \}\}".*?(<dc-import\b[^>]*>)/g)];
+    if (screens.length < 20) problems.push('only ' + screens.length + ' of the screens of App.dc.html were looked at');
+    const small = screens.map((m) => m[1]).filter((tag) => !whole(size(tag)));
     if (small.length) {
       problems.push('screens of App.dc.html that runtime/dc.js takes for small pieces (hint-size), so that the page ' +
         'stays empty when one cannot be had, with nothing said and no way back: ' +
