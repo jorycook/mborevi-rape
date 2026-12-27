@@ -113,9 +113,10 @@ async function act(p, step, errors) {
       /* each card in turn: a wrong one turns off and the others stay; the right one turns them all off until the next
          round or question comes */
       const was = await p.evaluate(AT);
-      /* the pictures to choose among: «Dibujo: …», the fireflies' jars, the parts of the day, the letters' keys, or
-         (the tale's map) each with its words, «itakuápe: en la cueva» */
-      const kinds = ['button[aria-label^="Dibujo:"]', 'button[aria-label^="Frasco"]', 'button[aria-disabled][aria-label*=", a la "]', 'button[aria-disabled][aria-label^="Letra "]'];
+      /* the pictures to choose among: «Dibujo: …», the fireflies' jars, the parts of the day (their comma written
+         \2c, since enabled() parts a list at its commas), the letters' keys, or (the tale's map) each with its words,
+         «itakuápe: en la cueva» */
+      const kinds = ['button[aria-label^="Dibujo:"]', 'button[aria-label^="Frasco"]', 'button[aria-disabled][aria-label*="\\2c  a la "]', 'button[aria-disabled][aria-label^="Letra "]'];
       let card = 'button[aria-disabled][aria-label*=": "]';
       for (const k of kinds) if (await p.locator(k).count()) { card = k; break; }
       for (let k = 0; k < 4; k++) {
