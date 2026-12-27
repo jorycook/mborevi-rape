@@ -327,7 +327,7 @@ this.setState({ help: n, helped: id });
 if (P.listen) this.listenNow();
 });
 if (!P.listen) return;
-this.later(() => window.tpCourse.shown(this, () => { if (this.state.r === r && !this.state.caught && !this.state.finished && !this.state.wrong.length) this.listenNow(); }), 450);
+this.later(() => window.tpCourse.shown(this, () => { if (this.heardIn !== id && this.state.r === r && !this.state.caught && !this.state.finished && !this.state.wrong.length) this.listenNow(); }), 450);
 }
 /* the right star: it flies into the jar while its word plays; the next round comes when the word has ended */
 catchIt(r) {

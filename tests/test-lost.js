@@ -358,8 +358,8 @@ function slow() {
       same(where + ': a tap before the word is no answer', [K.beeps.length, told.length, st.first || 0, (st.wrong || []).length, !!(st.right || st.caught)], [0, 0, 0, 0, false]);
       /* it is put now: written, or (a whole sentence) waited for a moment more */
       same(where + ': the word is put, written until it can be said', !!(st.said || st.quiet || b.c.seq), true);
-      K.comes(); v = pass(b, 700);
-      same(where + ': the word is said once its file is in', words() > 0, true);
+      pass(b, 100); K.comes(); v = pass(b, 700);
+      same(where + ': the word is said once its file is in, and once only', words(), 1);
       v = pass(b, 4000);
       if (P) {
         const r = P.right(v, b)[0];

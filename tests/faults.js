@@ -183,6 +183,7 @@ const FAULTS = [
   ['the house judges a tap made before the order is heard', B('House'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
   ['the day judges a tap made before its sentence is heard', B('Day'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
   ['a star tapped before its word has come counts as a mistake', B('Catch'), "if (this.props.act && listen && this.heardIn !== P.id + ':' + r) { this.listenNow(); return; }", '', 'test-lost.js late'],
+  ['a star tapped before its word has come: the word is said twice', B('Catch'), 'if (this.heardIn !== id && this.state.r === r', 'if (this.state.r === r', 'test-lost.js late'],
   ['the voice fails with a game open, and the page keeps the room it had given the screen', B('App'), 'this.setState({}, () => this.tell(this.state.screen));', 'this.setState({});', 'test-shown.js app'],
   /* a night played through the start page: seen in a browser */
   ['a whole night is played, and nothing of it is heard', SOUND, '        node.connect(ctx.destination);\n', '', 'walk-site.js 1', 'site'],
