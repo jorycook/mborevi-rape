@@ -1175,8 +1175,8 @@
      nights and units to come (the rhyme game's wrong cards are taken from the same bands). A picture that shows what
      is asked too is no wrong one (C.shows); with opts.said it is this word's picture that is shown, by itself, and the
      other word that is said of it («Ehendu porã»: is it a star?). opts.old (Pick: every round from 1.º grado on, a word
-     asked the second time in Preescolar) takes one of them from an earlier night, where there is one: tonight's
-     pictures alone would tell which are left */
+     asked the second time in Preescolar) takes one of them from an earlier night, where there is one: among tonight's
+     pictures alone, keeping off those that were right before would find most of the words left */
   function bandsOf(g, unitN, night) {
     var bands = [[], [], [], []];
     C.units(g).forEach(function (u) {

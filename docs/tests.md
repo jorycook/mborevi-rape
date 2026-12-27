@@ -871,20 +871,20 @@ GitHub's Ubuntu images list no ffmpeg, so that one test is skipped there, saying
 `test-clips.js`, five nights played through the site's start page, 1.º grado's first, the first of 2.º grado's unit 6,
 3.º grado's second and the last two of its tales (`SITE=1 tools/render/walk-site.js`), and on the walk's server
 `tools/render/overflow.js --words` (the sky's sheets of units and every word card the pairs game can deal), `--heads`
-(the path's header with every unit), `--g3`, `--tales`, `--jars` and `--day` (3.º grado's units 1 to 4, screen by
-screen, with a wrong answer and a right one given; one that changes nothing is a problem too), `tools/render/fits.js`
-(every game of every written night, tonight's list and the night's star drawn as short as each board says it can be:
-nothing may go past its floor; about a minute) and `overflow.js --screens` (the app's other screens in two phone
-windows, each thing to tap at least 64 px of the drawing, and the drawing as wide as the window of a long phone), which
-take a minute or two each, here and on GitHub's runner. GitHub's runner lays text out as Chromium does here with
-`--font-render-hinting` `medium` or `full`: headless Chromium hints in full unless told otherwise, and nothing tells it
-otherwise there (here, a launcher script passed it `none`). It also draws that text with colour fringes, which Chromium
-here does not (see «Sharing the link»), but they move no line's width. So its first run of `--heads` found 3.º and 4.º
-grado's unit 6 titles on two lines in the path's header (which now measures its title again at the size it draws it at),
-and `HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On demand (Actions, «CI», «Run
-workflow», each with its box ticked, `site_checks` and `mix_check`): `tests/faults.js --site` and then
-`tools/render/site-checks.js` (about 50 minutes together), and `tools/render/mix-check.js` (about 16 minutes here) in a
-job of its own, the phone having `main`'s files. Canvas parity cannot run there, since the canvas's runtime is not in
-the repository. The workflow's actions (`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which
-run on Node 24. The workflow publishes nothing: GitHub Pages serves the branch as it is, so a check that fails never
-keeps the site from going live.
+(the path's header with every unit), `--unit6` (2.º grado's unit 6), `--g3`, `--tales`, `--jars` and `--day` (3.º
+grado's units 1 to 4, screen by screen, with a wrong answer and a right one given; one that changes nothing is a problem
+too), `tools/render/fits.js` (every game of every written night, tonight's list and the night's star drawn as short as
+each board says it can be, with the voice on and off: nothing may go past its floor) and `overflow.js --screens` (the
+app's other screens in two phone windows, each thing to tap at least 64 px of the drawing, and the drawing as wide as
+the window of a long phone), which take a minute or two each, here and on GitHub's runner. GitHub's runner lays text out
+as Chromium does here with `--font-render-hinting` `medium` or `full`: headless Chromium hints in full unless told
+otherwise, and nothing tells it otherwise there (here, a launcher script passed it `none`). It also draws that text with
+colour fringes, which Chromium here does not (see «Sharing the link»), but they move no line's width. So its first run
+of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in the path's header (which now measures its title
+again at the size it draws it at), and `HINTING=full node tools/render/overflow.js --heads` shows here what CI sees. On
+demand (Actions, «CI», «Run workflow», each with its box ticked, `site_checks` and `mix_check`): `tests/faults.js
+--site` and then `tools/render/site-checks.js` (about 50 minutes together), and `tools/render/mix-check.js` (about 16
+minutes here) in a job of its own, the phone having `main`'s files. Canvas parity cannot run there, since the canvas's
+runtime is not in the repository. The workflow's actions (`actions/checkout`, `actions/setup-node`,
+`actions/setup-python`) are v7, which run on Node 24. The workflow publishes nothing: GitHub Pages serves the branch as
+it is, so a check that fails never keeps the site from going live.

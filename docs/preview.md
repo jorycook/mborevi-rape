@@ -142,18 +142,19 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   grado's units 1, 2, 3 and 4, the big stars' end cards, the path's headers, or the sky's sheets of units and the pairs
   game's word cards; several commands with a pass each make the whole, at once. A name after it looks at that screen of
   the unit alone (`--jars Check+two`), and a name with no pass at that board (`Jars.dc.html`); a name that is not there
-  is said, with exit code 2. CI runs `--words`, `--heads`, `--g3`, `--tales`, `--jars`, `--day` and `--screens` on every
-  push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with `--font-render-hinting=` that value
-  (unset, nothing is passed; any other value stops the run, with exit code 2). Where fonts are hinted, a line's width
-  does not follow its size in proportion: GitHub's runner lays text out as `medium` or `full` do here (headless Chromium
-  hints in full unless told otherwise; the colour fringes it also draws move no width), so `HINTING=full node
-  tools/render/overflow.js --heads` shows what CI sees.
+  is said, with exit code 2. CI runs `--words`, `--heads`, `--unit6`, `--g3`, `--tales`, `--jars`, `--day` and
+  `--screens` on every push. `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with
+  `--font-render-hinting=` that value (unset, nothing is passed; any other value stops the run, with exit code 2). Where
+  fonts are hinted, a line's width does not follow its size in proportion: GitHub's runner lays text out as `medium` or
+  `full` do here (headless Chromium hints in full unless told otherwise; the colour fringes it also draws move no
+  width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/fits.js` opens every game of every written night on a board as short as it says it can be drawn
   (`data-need` on its root, what a small phone's window makes of it; see [The public site](site.md)): each round as it
-  opens, after a miss, answered, and the end card; and so tonight's list, with nothing played yet and with all of it,
-  and the screen of a night's star. It tells, for each game, the least room left above its floor, and exits with code 1
-  when something goes past it or the page throws an error. `node tools/render/fits.js g2:L1,g3:L1 pick,say` does only
-  those grades, tracks and games, and `HEIGHT=780` measures all of them at that height: how the number on a new board,
+  opens, after a miss, answered, and the end card, with the voice on and with it off, when a hint or a written line
+  needs more room; and so tonight's list, with nothing played yet and with all of it, and the screen of a night's star.
+  It tells, for each game, the least room left above its floor, and exits with code 1 when something goes past it or the
+  page throws an error. `node tools/render/fits.js g2:L1,g3:L1 pick,say` does only those grades, tracks and games
+  (`g2:L1:off` with the voice off), and `HEIGHT=780` measures all of them at that height: how the number on a new board,
   or a changed one, is found.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays four more nights there: the first

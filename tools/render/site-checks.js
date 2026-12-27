@@ -3435,7 +3435,8 @@ const copiesOf = (p) => p.evaluate(async () => {
   // title's lines take that empty room, and a game that needs more than the drawing's height (the four lines of a song
   // on their card, a tongue twister) is drawn as tall as its lowest button asks, so that a child can go on. And a game
   // that says how short it can be (data-need) is drawn so, larger than the path in the same window, which has its own
-  // size again once the game is left
+  // size again once the game is left. Beside a drawing narrower than its window (a tablet's) the band of the path's sky
+  // fades away at its sides, and the house's; on a phone it goes on to the edge
   if (want(67)) {
     for (const clip of [true, false]) {
       const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 560 }, serviceWorkers: clip ? 'allow' : 'block' }), p = await ctx.newPage(), moved = [];
@@ -3498,6 +3499,28 @@ const copiesOf = (p) => p.evaluate(async () => {
       }
       await ctx.close();
     }
+    /* (from a photograph: the rows where the colour 3 px inside a side of the drawing is not the one 2 px outside it. A
+       star that the side cuts is a few of them; the band was a third) */
+    const sides = [];
+    for (const [w, h] of [[768, 1024], [390, 844]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), p = await ctx.newPage();
+      await seeded(p, `return Object.assign(C.sample('g3', 'L1', 6), { home: 'g3' });`); await p.waitForTimeout(400);
+      const seam = await p.evaluate(async (png) => {
+        const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode();
+        const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = im.width; c.height = im.height; g.drawImage(im, 0, 0);
+        const r = document.getElementById('box').getBoundingClientRect(), at = (x) => g.getImageData(Math.round(x), 0, 1, im.height).data;
+        if (r.left < 4) return null;
+        return [[r.left, -1], [r.right, 1]].map(([x, d]) => { const out = at(x + 2 * d), inn = at(x - 3 * d); let n = 0; for (let y = 0; y < im.height; y++) if ([0, 1, 2].some((k) => Math.abs(out[4 * y + k] - inn[4 * y + k]) > 6)) n++; return n; });
+      }, (await p.screenshot()).toString('base64'));
+      const ends = () => p.evaluate(() => [...document.querySelectorAll('#frame linearGradient[gradientUnits="userSpaceOnUse"]')].map((e) => [e.firstElementChild, e.lastElementChild].map((x) => getComputedStyle(x).stopOpacity).join()));
+      const path = await ends();
+      await p.evaluate(`((app) => { app.act.open('g3u01n2', 'house'); })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(600);
+      sides.push({ seam, path, house: await ends() });
+      await ctx.close();
+    }
+    const all = (list, is) => list.length > 1 && list.every((x) => x === is);
+    check('beside a drawing narrower than its window the band of the sky fades away, on the path and at the house; on a phone it goes on to the edge',
+      sides[0].seam && Math.max(...sides[0].seam) < 60 && all(sides[0].path, '0,0') && all(sides[0].house, '0,0') && !sides[1].seam && all(sides[1].path, '1,1') && all(sides[1].house, '1,1'), JSON.stringify(sides));
   }
 
   // 68. the note beside the app on a phone held sideways stands beside the games too, which are drawn a little larger

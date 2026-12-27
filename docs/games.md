@@ -97,12 +97,13 @@ night. Each unit ends with its big star, a quiz.
     comes ([Without a connection](offline.md)).
 - **Each word is asked twice** in the picking and the catching games: once each, then once more in another order, six
   rounds or one for each word where there are more (`C.twice`). One of the wrong pictures is a word of an earlier night
-  (in Preescolar, the second time a word is asked), so that tonight's pictures alone do not tell which are left. Asked
-  once each, half the words could be found by keeping off the pictures that were right before: a child who listened to
-  nothing and did only that got 61 rounds of 100 right at the first try. That rule now finds no more than chance does
-  (about 20 of 100 among four pictures, a third among Preescolar's three). One sharper rule is left: the picture from
-  another night is never the right one, and whoever saw that, and kept off both, would be right about half the time.
-  `tests/test-guess.js` plays such children, in the fireflies and the day too, and holds how far each rule may get.
+  (in Preescolar, the second time a word is asked). Asked once each, among tonight's pictures alone, half the words
+  could be found by keeping off the pictures that were right before: a child who listened to nothing and did only that
+  got 61 rounds of 100 right at the first try. That rule now finds no more than chance does (about 20 of 100 among four
+  pictures, a third among Preescolar's three). One sharper rule is left: the picture from another night is never the
+  right one, and a child who keeps to tonight's pictures, just met in the first game, and off those right before is
+  right about half the time. `tests/test-guess.js` plays such children, in the fireflies and the day too, and holds how
+  far each rule may get.
 - **Mistakes are gentle.** After a miss Mborevi'i says «Eha'ã jey», then what the picture tapped is called, its card
   lit, and then the word asked, again; after a right answer the word is said once more, and «Iporãite!» only at the end
   (in the picking and catching games and the big star). After two misses the right answer glows (in the building and

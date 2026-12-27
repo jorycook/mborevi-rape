@@ -59,16 +59,20 @@ a[data-ring="chip"]:focus-visible{outline:none}a[data-ring="chip"]:focus-visible
 <defs>
 <filter id="tp-main-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
 <filter id="tp-main-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+<linearGradient id="tp-main-way" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0"><stop offset="0.07" stop-color="#A996FF" style="stop-opacity: var(--edge, 1)"/><stop offset="0.23" stop-color="#A996FF"/><stop offset="0.77" stop-color="#A996FF"/><stop offset="0.93" stop-color="#A996FF" style="stop-opacity: var(--edge, 1)"/></linearGradient>
+<linearGradient id="tp-main-rose" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0"><stop offset="0.07" stop-color="#FFC7DD" style="stop-opacity: var(--edge, 1)"/><stop offset="0.23" stop-color="#FFC7DD"/><stop offset="0.77" stop-color="#FFC7DD"/><stop offset="0.93" stop-color="#FFC7DD" style="stop-opacity: var(--edge, 1)"/></linearGradient>
+<linearGradient id="tp-main-milk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0"><stop offset="0.07" stop-color="#FFF1D0" style="stop-opacity: var(--edge, 1)"/><stop offset="0.23" stop-color="#FFF1D0"/><stop offset="0.77" stop-color="#FFF1D0"/><stop offset="0.93" stop-color="#FFF1D0" style="stop-opacity: var(--edge, 1)"/></linearGradient>
+<linearGradient id="tp-main-trail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0"><stop offset="0.07" stop-color="#FFE9A8" style="stop-opacity: var(--edge, 1)"/><stop offset="0.23" stop-color="#FFE9A8"/><stop offset="0.77" stop-color="#FFE9A8"/><stop offset="0.93" stop-color="#FFE9A8" style="stop-opacity: var(--edge, 1)"/></linearGradient>
 </defs>
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.4"/>
 <path d="{{ field.dots }}" fill="#FFF6DD" style="animation: tp-tw 3.6s ease-in-out infinite"/>
 <path d="{{ field.sparks }}" fill="#FFF6DD" style="animation: tp-tw 2.8s 1.2s ease-in-out infinite"/>
-<path d="{{ band }}" fill="none" stroke="#A996FF" stroke-width="150" stroke-linecap="round" opacity="0.22" filter="url(#tp-main-blur)"/>
-<path d="{{ band }}" fill="none" stroke="#FFC7DD" stroke-width="70" stroke-linecap="round" opacity="0.2" filter="url(#tp-main-blur)"/>
-<path d="{{ band }}" fill="none" stroke="#FFF1D0" stroke-width="26" stroke-linecap="round" opacity="0.24" filter="url(#tp-main-soft)"/>
+<path d="{{ band }}" fill="none" stroke="url(#tp-main-way)" stroke-width="150" stroke-linecap="round" opacity="0.22" filter="url(#tp-main-blur)"/>
+<path d="{{ band }}" fill="none" stroke="url(#tp-main-rose)" stroke-width="70" stroke-linecap="round" opacity="0.2" filter="url(#tp-main-blur)"/>
+<path d="{{ band }}" fill="none" stroke="url(#tp-main-milk)" stroke-width="26" stroke-linecap="round" opacity="0.24" filter="url(#tp-main-soft)"/>
 <path d="{{ dust.a }}" fill="#FFF3D6" opacity="0.75"/>
 <path d="{{ dust.b }}" fill="#FFF3D6" opacity="0.4"/>
-<path d="{{ band }}" fill="none" stroke="#FFE9A8" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round" opacity="0.7"/>
+<path d="{{ band }}" fill="none" stroke="url(#tp-main-trail)" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round" opacity="0.7"/>
 </svg>
 
 <div style="position: absolute; left: 16px; right: 16px; top: 50px; height: 44px; display: flex; align-items: center; gap: {{ who.gap }}">

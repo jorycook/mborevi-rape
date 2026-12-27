@@ -9,11 +9,12 @@
 // Not opened here: the path, and what only a person does (the microphone while it listens).
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/fits.js
 // [grade:track,…] [game,…]: every written night of Preescolar and 1.º grado by ear, of 1.º grado and 3.º grado read at
-// home and of 2.º grado, four at once, about a minute; HEIGHT=780 measures every board at that height instead.
+// home and of 2.º grado, and all of them once more with the voice off (grade:track:off), when a hint or a line that is
+// written needs more room; four at once, about two minutes; HEIGHT=780 measures every board at that height instead.
 // It exits with code 1 when a screen goes past its floor or the page throws an error.
 const { chromium } = require('playwright');
 const { BASE } = require('./url.js');
-const PARTS = (process.argv[2] || 'g1:L2,g2:L2,g1:L1,g3:L1,pre:L2').split(',').filter(Boolean);
+const PARTS = (process.argv[2] || 'g1:L2,g2:L2,g1:L1,g3:L1,pre:L2,g1:L2:off,g2:L2:off,g1:L1:off,g3:L1:off,pre:L2:off').split(',').filter(Boolean);
 const ONLY = (process.argv[3] || '').split(',').filter(Boolean);
 const HEIGHT = +process.env.HEIGHT || 0;
 /* the first component of React's tree under the page's frame for which test, a function's text, gives something */
@@ -44,9 +45,11 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
   const pics = [...root.querySelectorAll('svg[viewBox="0 0 100 100"]')].map((e) => { const c = getComputedStyle(e); return Math.min(parseFloat(c.width) || 999, parseFloat(c.height) || 999); }).filter((x) => x > 40);
   const slides = [document.getElementById('box')].concat([...f.querySelectorAll('div')].filter((e) => e.style.width === '390px')).some((e) => { e.scrollTop = 40; const is = e.scrollTop > 0; e.scrollTop = 0; return is; });
   return { left: Math.round(root.clientHeight - 34 - end + spare), pic: pics.length ? Math.round(Math.min(...pics)) : 0, height: root.clientHeight, slides }; })()`;
-/* the moments that only some boards have, as [what, state] (c the board, st its state): a picture just put in its place,
-   its page written below (order, steps); a question's page open (wh); and a tale made of the longest choices, told page
-   by page, then to be told by the child, without its words and with them, and its end (make) */
+/* the moments that only some boards have, as [what, state] (c the board, st its state, v what it shows): a picture just
+   put in its place, its page written below (order, steps); a question's page open (wh); a tale made of the longest
+   choices, told page by page, then to be told by the child, without its words and with them, and its end (make); and a
+   round of the tongue twister or the song under way, in each turn of his and of the child's (each line that is said is
+   written larger than the rest, and may then take two rows), and once it has been praised */
 const MORE = `const l = [];
   if ('placed' in st && c.plan) {
     const P = c.plan();
@@ -64,13 +67,25 @@ const MORE = `const l = [];
       l.push(['at its end', Object.assign({}, on, { part: 'end', star: true, pick })]);
     }
   }
+  if (v.beat && v.beat.on) {
+    const s = c.view().step, lines = C.textLines(s), song = v.mode === 'song', on = { count: 0, stars: {}, praised: '', finished: false };
+    [0, 1, 2].forEach((r) => {
+      (song ? lines.map((x, k) => k) : [-1]).forEach((row) => {
+        const mine = !song || (lines[row].who === 'nde') !== (r === 2);
+        if (song && !r && !mine) return;
+        (!mine ? ['his'] : song && r === 2 ? ['mine', 'wait'] : ['count', 'run']).forEach((phase) =>
+          l.push(['round ' + (r + 1) + (song ? ', line ' + (row + 1) : '') + ', ' + phase, Object.assign({}, on, { r, row, phase, count: phase === 'count' ? 3 : 0 })]));
+      });
+      l.push(['round ' + (r + 1) + ', praised', Object.assign({}, on, { r, row: -1, phase: 'idle', stars: { [r]: 1 }, praised: s.id + ':' + v.mode + ':' + r })]);
+    });
+  }
   return l;`;
 (async () => {
   const b = await chromium.launch();
   const least = {}, over = [], slid = [], errors = [];
   let seen = 0;
   const part = async (gt) => {
-    const [g, t] = gt.split(':');
+    const [g, lang, off] = gt.split(':'), t = off ? lang + ', the voice off' : lang;
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(gt + ': ' + String(e).slice(0, 300)));
@@ -80,10 +95,11 @@ const MORE = `const l = [];
     await p.goto(BASE + 'index.html', { waitUntil: 'load' });
     await open();
     /* the whole grade played, so that every night can be opened */
-    await app(`const st = C.sample('${g}', '${t}', 99); st.home = '${g}'; C.store(st);`);
+    await app(`const st = C.sample('${g}', '${lang}', 99); st.home = '${g}'; C.store(st);`);
     await p.reload({ waitUntil: 'load' });
     await open();
-    const nights = await app(`return C.sessions('${g}').filter((s) => s.ready).map((s) => [s.id, s.kind === 'check' ? ['check', 'shine'] : ['tonight'].concat(C.gamesFor(s, '${t}'))]);`);
+    const nights = await app(`return C.sessions('${g}').filter((s) => s.ready).map((s) => [s.id, s.kind === 'check' ? ['check', 'shine'] : ['tonight'].concat(C.gamesFor(s, '${lang}'))]);`);
+    if (off) { await app('a.act.save({ voice: false });'); await p.waitForTimeout(200); }
     for (const [id, games] of nights) for (const game of games) {
       if (ONLY.length && !ONLY.includes(game)) continue;
       if (game === 'tonight' || game === 'shine') {

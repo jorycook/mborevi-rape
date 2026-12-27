@@ -303,8 +303,9 @@ nights.forEach((s) => TRACKS.forEach((track) => {
 }));
 
 /* ---------- the words to go over: missed in a play and right the second time it is asked in it, a word is still there as
-   it ends; right at the first try in another play, it goes */
-let gone = 0;
+   it ends; right at the first try in another play, it goes; but not in «¿Sí o no?», where a guess is right half the
+   time */
+let gone = 0, kept = 0;
 [['Pick', 'pick', 'preu03n1', 'L2'], ['Pick', 'pick', 'g1u04n1', 'L2'], ['Pick', 'read', 'g2u01n1', 'L1'], ['Pick', 'read', 'g3u01n1', 'BI'], ['Catch', 'catch', 'preu04n2', 'L2'],
   ['Catch', 'catch', 'g2u01n2', 'L1'], ['YesNo', 'yesno', 'g1u03n3', 'L2'], ['YesNo', 'yesno', 'preu02n3', 'L2']].forEach(([name, game, id, track]) => {
   const s = nights.find((x) => x.id === id), where = game + ' on ' + id + ' ' + track;
@@ -341,9 +342,11 @@ let gone = 0;
   if ((st.missed || {})[s.grade] === undefined || st.missed[s.grade].join() !== w) bad(where + ': «' + w + '», missed once and then right, is kept to go over as ' + JSON.stringify(st.missed));
   /* (and one that asks that word: a play asks some of the night's) */
   for (let j = 0; j < 20 && !play('again' + j, false)[2][w]; j++);
-  if (((st.missed || {})[s.grade] || []).length) bad(where + ': all right at the first try in another play, there is still ' + JSON.stringify(st.missed)); else gone++;
+  const left = ((st.missed || {})[s.grade] || []).join();
+  if (left !== (game === 'yesno' ? w : '')) bad(where + ': all right at the first try in another play, there is ' + (left ? 'still ' + left : 'nothing to go over any more'));
+  else if (left) kept++; else gone++;
 });
-if (gone < 8) bad('only ' + gone + ' plays took a word off those to go over');
+if (gone < 6 || kept < 2) bad('only ' + gone + ' plays took a word off those to go over, and ' + kept + ' kept it');
 
 /* ---------- what it is for: a child who plays every step once, one a day, warm-up and big star answered right */
 const Check = load('Check');

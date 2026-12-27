@@ -79,6 +79,7 @@ const FAULTS = [
   ['the empty strip is taken off at the wrong end, and the foot of the screen is cut', SITE, "'translateY(' + -top * s + 'px) '", "'translateY(' + top * s + 'px) '", '67', 'site'],
   ['on a phone with larger letters the button that goes on is cut off a long card', SITE, 'larger ? reach() :', 'larger ? 844 :', '67', 'site'],
   ['on a large phone held sideways the note to turn it comes and goes from game to game', SITE, 'h * zoom < 450 && side >= 120', 's < 0.6 && side >= 120', '68', 'site'],
+  ['in a tablet\'s window the band of the sky ends in a straight edge', SITE, "side > 1 ? '0' : '1'", "'1'", '67', 'site'],
   ['the browser\'s offer to install the app is not kept', SITE, "window.addEventListener('beforeinstallprompt', function (e) { offer = e;", "window.addEventListener('beforeinstallprompt', function (e) { offer = null;", '69', 'site'],
   ['on paper the list is cut at the height of the window', SITE, '#frame [style*="--list-h"], #frame [style*="overflow-y"] { display: block', '#frame [style*="--long"] { display: block', '69', 'site']
 ];

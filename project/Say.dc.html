@@ -1074,7 +1074,8 @@ const clear = C.SKY_CLEAR.concat([song ? [16, 500, 374, 660] : [16, 600, 374, 74
 /* what the close button does, which the phone's Back does too: a run stops; a game that is over keeps its star */
 this.leave = () => { this.halt(); if (finished) act.finish(mode); else act.go('Tonight'); };
 return Object.assign(off, {
-mode, need: song ? 744 : 824,
+/* (the song: as much as its longest line needs, larger as its turn comes; and the line for a grown-up, below the hint) */
+mode, need: song ? (clause ? 792 : 772) : clause ? 840 : 824,
 title: { gn: C.GAMES[mode].gn, es: C.GAMES[mode].es },
 field: C.starfield('say', 390, 40, 760, 46, clear),
 dots: [0, 1, 2].map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),

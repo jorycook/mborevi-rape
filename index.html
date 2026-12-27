@@ -334,6 +334,8 @@
     /* the note stands by the window, not by how large the screen of the moment is drawn, or it would come and go from
        one game to the next. (No phone held sideways is higher than 440 px) */
     var side = (w - 390 * s) / 2;
+    /* (beside a drawing narrower than its window a band of the sky fades away at its sides: --edge, House and Main) */
+    frame.style.setProperty('--edge', side > 1 ? '0' : '1');
     putAway(turn, !(sideways && !large && h * zoom < 450 && side >= 120));
     if (!turn.hidden) turn.style.width = Math.min(220, side - 32) + 'px';
   }
