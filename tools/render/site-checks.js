@@ -268,7 +268,7 @@ async function slowH2(b0, pause) {
    The start page's list of the files' versions (tools/files.js) is always that of the files as they are served, as a
    deploy's is; unless set({ listed: { '/path': text } }) says how the list has one: a list that nobody renewed, or a
    deploy whose files have not all reached the server. Asks for a file's size alone (HEAD) are not among asks(): heads()
-   has their paths. set({ ago: seconds }) dates every answer so long before (one that the browser has kept for a while).
+   has their paths. set({ ago: seconds }) dates every answer so long before (to a phone whose clock is ahead by as much).
    set({ deploy: text }) makes another ETag of every file, also of those that are the same, as each deploy on GitHub
    Pages does (without it, a file that has not changed is answered with a 304); set({ deploy: 3 }), a number, writes them
    as GitHub Pages itself does: the time of the deploy (so many hours after the first) on the server that answers, which
@@ -4444,13 +4444,27 @@ const copiesOf = (p) => p.evaluate(async () => {
       /* within ten minutes of the last visit */
       await next({ files: main('dos'), maxAge: 600 });
       const soon = await next({ files: main('tres'), deploy: 4 });
-      /* …and some minutes after it, the worker started anew */
-      await next({ files: main('tres'), ago: 200, deploy: 5 });
+      /* …and longer after it than the twenty seconds for which a page passes for one just sent (sw.js, today), the
+         worker started anew */
+      await next({ files: main('tres'), deploy: 5 });
       const side = await ctx.newPage(), cdp = await ctx.newCDPSession(side);
       await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); await cdp.detach(); await side.close();
-      const later = await next({ files: main('cuatro'), ago: 0, deploy: 6 });
-      check('a deploy is there at the next visit too where the browser would answer with the start page it keeps for ten minutes: seconds after the last visit, or minutes, with the worker started anew',
+      await new Promise((ok) => setTimeout(ok, 21000));
+      const later = await next({ files: main('cuatro'), deploy: 6 });
+      check('a deploy is there at the next visit too where the browser would answer with the start page it keeps for ten minutes: seconds after the last visit, or half a minute, with the worker started anew',
         soon.says === 'Para grandes tres' && only(soon, MARKED) && later.says === 'Para grandes cuatro' && only(later, MARKED), said([soon, later]));
+      /* a phone whose clock is minutes ahead of the site's: every page would look like one that the browser has kept */
+      const fast = await b.newContext(phone), pages = [];
+      site.set({ files: {}, listed: {}, deploy: 7, maxAge: 0, ago: 200 });
+      const one = await firstVisit(fast); await noted(one.p); await one.p.close();
+      for (let i = 0; i < 3; i++) {
+        await new Promise((ok) => setTimeout(ok, 1100));
+        const n = site.asks().length, v = await visit(fast);
+        await copied(v.p); await noted(v.p); await v.p.close();
+        pages.push(site.asks().slice(n).filter((a) => /^\/index\.html/.test(a.url)).length);
+      }
+      await fast.close(); site.set({ ago: 0 });
+      check('a phone whose clock is minutes ahead of the site\'s asks for the start page once a visit, as any other, from its third visit on', pages.length === 3 && pages.slice(1).every((n) => n === 1), pages.join(', ') + ' asks');
       /* a tab gone back to: the browser would show it the page as it was, whatever its age */
       const tab = await ctx.newPage();
       await tab.goto(START, { waitUntil: 'load' }); await tab.waitForSelector('text=NOCHE 3 DE 3', { timeout: 20000 });

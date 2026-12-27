@@ -12,12 +12,14 @@ const ROOT = path.resolve(__dirname, '..');
 const PAGE = path.join(ROOT, 'index.html');
 const LIST = /window\.__tpFiles = \{([^}]*)\};/;
 const own = (file) => fs.readFileSync(path.join(ROOT, file));
-const version = (body) => crypto.createHash('sha1').update(body).digest('hex').slice(0, 10);
+/* (of the file as Git keeps it and the site serves it, with LF at the ends of its lines (.gitattributes): a computer or
+   an editor that writes those of Windows changes the file on its own disk alone) */
+const version = (body) => crypto.createHash('sha1').update(Buffer.from(body).toString('latin1').replace(/\r\n/g, '\n'), 'latin1').digest('hex').slice(0, 10);
 /* the files, by the page's own list of boards; read(file): what is in one (the repository's own, unless told) */
 function files(page, read) {
   const boards = [...(/var BOARDS = \[([\s\S]*?)\]/.exec(page) || ['', ''])[1].matchAll(/'([^']+)'/g)].map((m) => 'project/' + m[1] + '.dc.html');
   if (!boards.length) throw new Error('index.html has no list of its boards (BOARDS)');
-  const scripts = boards.flatMap((b) => [...String((read || own)(b)).matchAll(/<script src="\.\/([^"]+)"/g)].map((m) => 'project/' + m[1]));
+  const scripts = boards.flatMap((b) => [...String((read || own)(b)).matchAll(/<script\b[^>]*?\ssrc\s*=\s*["']?(?:\.\/)?([\w.-]+\.js)\b/g)].map((m) => 'project/' + m[1]));
   return [...new Set(boards.concat(scripts, 'runtime/dc.js', 'runtime/fonts/fonts.css'))].filter((f) => f !== 'project/support.js').sort();
 }
 /* the page with its list as the files are */

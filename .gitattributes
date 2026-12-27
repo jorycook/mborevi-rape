@@ -1,0 +1,4 @@
+# Every text file has LF at the ends of its lines, on every computer, also where Git is set to write those of Windows:
+# each file's version in index.html is worked out from its bytes (tools/files.js), and so is what some tests hold files
+# to. (A file that Git finds to be no text is left as it is.)
+* text=auto eol=lf

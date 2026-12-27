@@ -19,8 +19,14 @@ in play. `sw.js`, a service worker, does it:
   - React and the letters (`runtime/vendor/*.js`, `runtime/fonts/*.woff2`), which never change under their names. **A
     new version of one of them takes a new name**: under the old one, every phone that knows the site would keep the
     file it has for good. `tests/test-files.js` fails when one changes under its name, and says what to add to its list
-    for a new one. `index.html` asks for React, in two places, and `runtime/fonts/fonts.css` for the letters. The old
-    file can then go from the site: a phone that still opens on the page from before has its copy.
+    for a new one. The letters are asked for in `runtime/fonts/fonts.css`; React in three places of `index.html` (its
+    two `<script>` tags, `held` and `vendor`), in `runtime/board.html` and in `tools/render/site-images.js`, and the
+    test fails too where one of them is left with the old name. The old file can then go from the site: a phone that
+    still opens on the page from before has its copy.
+  - A new React has a price, which no other change of the app has: no phone has a copy under the new name. One whose
+    next visit breaks off before React has come does not open without a connection until another visit brings it, and
+    one with no room for every file lets go of as many others as it takes (further on). So it is for a deploy of its
+    own, and only for a fault that has to go. (React 19 no longer comes as a script that a page can load as it is.)
 - **The start page is asked for first, and it names the version of all the rest.** So a visit with a good connection
   runs what `main` has now: **a deploy reaches everyone at their next visit with a good connection**, and brings down
   the page and the files that have changed. On an ordinary day the page alone is asked for, and it is the same. (A
@@ -29,7 +35,9 @@ in play. `sw.js`, a service worker, does it:
   more. A phone's clock may be minutes from the site's: how far it is, the worker learns from the site's answers.)
 - **The list in `index.html` has to be right: `node tools/files.js` writes it.** Run it after any change to a board, a
   script of `project/`, `runtime/dc.js` or `runtime/fonts/fonts.css`, and after a merge. (`tools/audio/voiced.js` and
-  `tools/art/pics.js` run it themselves.) `tests/test-files.js` fails while the list is not right, and CI with it.
+  `tools/art/pics.js` run it themselves.) `tests/test-files.js` fails while the list is not right, and CI with it. A
+  version is the same on every computer: `.gitattributes` has Git write each text file with the line ends it has here,
+  also where it is set to write those of Windows, and the tool takes the one for the other.
   Should somebody change a board and not renew the list, on GitHub's own page say, the site still works, and nobody
   stays behind for good:
   - A phone that has no copy of the board, or one that is not as the list says, gets the new one at once. It asks for it

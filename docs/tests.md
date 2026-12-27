@@ -740,11 +740,15 @@ node tests/test-files.js
 
 `test-files.js` holds the files that never change under their names, React and the fonts, which a phone that has them
 does not ask for again: each is what it was, by its SHA-1, when its name was first used, and a new version of one takes
-a new name. Which files those are it reads from `sw.js` itself; and it checks that `index.html` and
-`runtime/fonts/fonts.css` ask for names that are there. It holds the list of the app's files in `index.html` as well
-(`window.__tpFiles`), by which a phone knows what has changed: every board, the scripts the boards list, the runtime and
-the list of the letters, each with the version it has. Where that fails, `node tools/files.js` writes the list again,
-and the commit takes `index.html` along.
+a new name. Which files those are it reads from `sw.js` itself; and it checks that whatever asks for them does so by
+names that are there (`runtime/fonts/fonts.css` for the fonts; for React three places of `index.html`,
+`runtime/board.html` and `tools/render/site-images.js`, all by the same two names). It holds the list of the app's files
+in `index.html` as well (`window.__tpFiles`), by which a phone knows what has changed: every board, the scripts the
+boards list, the runtime and the list of the letters, each with the version it has. Where that fails,
+`node tools/files.js` writes the list again, and the commit takes `index.html` along. What that tool overlooks, the test
+finds: it looks for the files itself, by every name of a file that the page and its boards have, and works out each
+version again. And it checks that a file's version is the same where Git, or an editor, writes the line ends of Windows
+(`.gitattributes`).
 
 Two files there are no tests of their own. `tests/child.js` plays the boards on a clock and a sound of its own for
 test-tales.js, test-games.js, test-help.js, test-recall.js, test-star.js and test-lost.js, and `tests/records.js` holds

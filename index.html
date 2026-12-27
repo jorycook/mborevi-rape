@@ -807,12 +807,13 @@
   document.addEventListener('DOMContentLoaded', function () {
     start(Promise.resolve(window.__tpAside).then(function () { return runtime; }));
   });
-  /* The site's files kept on the phone, so that the app opens without a connection: sw.js answers every request from
-     the network, as before, and keeps a copy of each good answer, which it uses only when the network does not
-     answer. It is asked for once the app has started, so that it never slows the start, and handed the files this
-     visit loaded before it was in charge, so that one visit is enough. Where it does not come (the line dropped just
-     then), it is asked for again, as soon as the phone is back online or some seconds later, and later still: a first
-     visit without it leaves nothing on the phone, however long it goes on. */
+  /* The site's files kept on the phone, so that the app opens without a connection: sw.js keeps a copy of each good
+     answer. A file whose copy is the very version that the page asks for (versioned, above) is answered from it at
+     once; the start page, and whatever is in no list, only when the network does not answer. The worker is asked for
+     once the app has started, so that it never slows the start, and handed the files this visit loaded before it was in
+     charge, so that one visit is enough. Where it does not come (the line dropped just then), it is asked for again, as
+     soon as the phone is back online or some seconds later, and later still: a first visit without it leaves nothing on
+     the phone, however long it goes on. */
   var handed = null, watching = false;
   function register(sw, wait) {
     return sw.register('sw.js').catch(function () {

@@ -21,7 +21,8 @@ function keys() {
 }
 function hashes() {
   const out = {};
-  for (const f of FILES) out[f] = crypto.createHash('sha1').update(fs.readFileSync(path.join(PROJECT, f))).digest('hex').slice(0, 10);
+  /* (each as Git keeps it, with LF at the ends of its lines, as tools/files.js takes the others) */
+  for (const f of FILES) out[f] = crypto.createHash('sha1').update(fs.readFileSync(path.join(PROJECT, f), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 10);
   return out;
 }
 const LINE = (k) => 'window.__tpVoiced = window.__tpVoiced || ' + JSON.stringify(k) + ';';
