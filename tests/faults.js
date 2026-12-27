@@ -129,7 +129,9 @@ const one = async (at, [name, file, from, to, test, where]) => {
   try {
     if (where === 'site') {
       const s = await serve(at);
-      r = await run('node', ['tools/render/site-checks.js'], at, { BASE: 'http://127.0.0.1:' + s.address().port + '/', ONLY: test });
+      /* (Playwright may be in the project's own node_modules, which a copy has not) */
+      const mods = [process.env.NODE_PATH, path.join(ROOT, 'node_modules')].filter(Boolean).join(path.delimiter);
+      r = await run('node', ['tools/render/site-checks.js'], at, { BASE: 'http://127.0.0.1:' + s.address().port + '/', ONLY: test, NODE_PATH: mods });
       s.closeAllConnections(); s.close();
     } else r = await run('node', ['tests/' + test.split(' ')[0]].concat(test.split(' ').slice(1)), at);
   } finally { fs.writeFileSync(f, was); }
