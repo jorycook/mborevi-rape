@@ -721,18 +721,18 @@ node tests/test-sw.js
 the phone is sure to have (its address names its version, or it is React or a font) is answered by the copy at once,
 which says which version it is, and nothing is asked, whatever mark a deploy gave it and however full the phone is; a
 copy that is another version than the address names, or cannot be read, is asked for, and the next visit is right. The
-start page is the one the site has today, never one that the browser kept. Once after each deploy the site is asked for
-the size of each file whose copy is from before it, and a copy of another size, which the page's list did not tell of,
-is asked for at the next visit. On the days that follow no size is asked for, whichever of the site's servers answers
-(their `ETag`s for one deploy are seconds apart); a look taken minutes after a deploy is taken once more at the next
-visit, for a server may have been behind. With a connection every other file comes from the network and its copy is kept;
-without one, with a request dropped, or where the site is in trouble, the copy answers; on a line that is up and answers
-nothing the copy answers after six seconds, and the next files at once for a minute. Whatever breaks a visit off (a full
-phone, a browser closed at any step of the writing, an answer cut in the middle), every file keeps a copy, so that the
-app still opens without a connection; so do the copies an earlier worker kept, as this one takes over, on a phone with
-room for one file more or for none, and its mark is there from the moment it begins, so that no later visit sets them
-aside again. And on a phone with no room for every file it tries which one gives way to which, in what order, that no
-more go than it takes, and that what went for nothing comes back.
+start page is the one the site has today, never one that the browser kept, whatever the phone's clock says. Once after
+each deploy the site is asked for the size of each file whose copy is from before it, and a copy of another size, which
+the page's list did not tell of, is asked for at the next visit. On the days that follow no size is asked for, whichever
+of the site's servers answers (their `ETag`s for one deploy are seconds apart); a look taken minutes after a deploy is
+taken once more at the next visit, for a server may have been behind. With a connection every other file comes from the
+network and its copy is kept; without one, with a request dropped, or where the site is in trouble, the copy answers; on
+a line that is up and answers nothing the copy answers after six seconds, and the next files at once for a minute.
+Whatever breaks a visit off (a full phone, a browser closed at any step of the writing, an answer cut in the middle),
+every file keeps a copy, so that the app still opens without a connection; so do the copies an earlier worker kept, as
+this one takes over, on a phone with room for one file more or for none, and its mark is there from the moment it
+begins, so that no later visit sets them aside again. And on a phone with no room for every file it tries which one
+gives way to which, in what order, that no more go than it takes, and that what went for nothing comes back.
 
 ```bash
 node tests/test-files.js

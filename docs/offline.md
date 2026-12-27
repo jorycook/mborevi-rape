@@ -26,7 +26,7 @@ in play. `sw.js`, a service worker, does it:
   the page and the files that have changed. On an ordinary day the page alone is asked for, and it is the same. (A
   browser keeps a page for ten minutes, since GitHub Pages lets it, and one whose tab is opened again for as long as it
   likes. Such a page would name the files of the version before. The worker tells it by its date, and asks the site once
-  more.)
+  more. A phone's clock may be minutes from the site's: how far it is, the worker learns from the site's answers.)
 - **The list in `index.html` has to be right: `node tools/files.js` writes it.** Run it after any change to a board, a
   script of `project/`, `runtime/dc.js` or `runtime/fonts/fonts.css`, and after a merge. (`tools/audio/voiced.js` and
   `tools/art/pics.js` run it themselves.) `tests/test-files.js` fails while the list is not right, and CI with it.

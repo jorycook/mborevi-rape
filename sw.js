@@ -409,12 +409,12 @@ function atOnce(url) {
      So a look taken within SETTLED ms of the deploy is taken again at the next visit, at every file that has a copy.
      (How long ago the deploy was, the start page's headers say: the date it was sent on, less that of its file, both by
      the site's own clock)
-   What was found is kept beside the copies (LOOK: the start page's mark, that of each copy in doubt, and, for a look
-   that is to be taken again, the date of the visit that took it), once every file has been looked at: a look that
-   breaks off is taken again at the next visit. So is one at the copies in doubt. Where nothing is kept yet the same
-   holds: what a first visit has just brought is of the start page's own deploy, and not asked for; what was left by one
-   that was closed before its look may be from before the deploy there is now, and is. (The note is written before
-   anything is asked for, too: a phone that writes nothing more could not keep what is found) */
+   What was found is kept beside the copies (LOOK: the start page's mark; that of each copy in doubt; for a look that is
+   to be taken again, the date of the visit that took it; and the phone's clock: today, below), once every file has been
+   looked at: a look that breaks off is taken again at the next visit. So is one at the copies in doubt. Where nothing
+   is kept yet the same holds: what a first visit has just brought is of the start page's own deploy, and not asked for;
+   what was left by one that was closed before its look may be from before the deploy there is now, and is. (The note is
+   written before anything is asked for, too: a phone that writes nothing more could not keep what is found) */
 var LOOK = 'sw-look', SETTLED = 900000, looked = null, looking = Promise.resolve();
 function look() { return (looking = looking.then(lookAll)); }
 function lastLook(c) {
@@ -452,6 +452,8 @@ function lookAll() {
       }).then(function () {
         var now = known && !again ? { page: last.page, files: files, young: last.young }
           : { page: page, files: files, young: young ? date : undefined };
+        var off = ahead === null ? last.ahead : ahead; /* (null: this worker has seen no start page) */
+        if (Math.abs(off) > NEAR) now.ahead = off;
         return JSON.stringify(now) === JSON.stringify(last) ? null : note(now);
       });
     });
@@ -472,19 +474,49 @@ function until(e, done) { try { e.waitUntil(done); } catch (err) {} }
    Pages lets it, and whatever its age where a tab is opened again or gone back to: it would name the files of the
    version before, and hold a deploy back. A page that is wanted so is asked for past that cache; and one that came from
    there, by the date the site sent it with (the last one's, or one some time ago), once more. (Not every page past that
-   cache: where this worker starts with the request, the browser has sent it already, and it would come twice) */
-var sent = '';
+   cache: where this worker starts with the request, the browser has sent it already, and it would come twice)
+   How long ago that was, the phone's clock says, which may be minutes from the site's: such a phone would ask twice at
+   every visit, or take an old page for today's. How far it is ahead of the site's (behind: less than nothing) is
+   learned from the answers: at most as far as it is ahead of an answer's date when that one comes in; and at least as
+   far as it was when it asked for one that surely came from the site itself (the second one, or one that looks older
+   than the browser keeps any). More than NEAR ms of it goes into the note of the last look */
+var sent = '', ahead = null, NEAR = 20000;
+/* …as the note has it: once in this worker's life, and no longer than PATIENCE ms */
+function clock() {
+  return new Promise(function (ok) {
+    var timer = setTimeout(ok, PATIENCE);
+    caches.open(CACHE).then(lastLook).then(function (note) {
+      if (ahead === null) ahead = note.ahead || 0;
+    }).catch(function () {}).then(function () { clearTimeout(timer); ok(); });
+  });
+}
 function today(req) {
-  var past = function () { return fetch(req.url, { cache: 'no-cache' }); }, last = sent;
+  var last = sent, asked = Date.now();
+  var past = function () { asked = Date.now(); return fetch(req.url, { cache: 'no-cache' }); };
   if (req.cache === 'force-cache') return past().then(function (res) { return good(res) ? res : fetch(req); });
+  var noted = ahead === null && clock();
+  var learn = function (date, sure) {
+    if (!date) return;
+    ahead = Math.min(ahead, Date.now() - Date.parse(date));
+    if (sure) ahead = Math.max(ahead, asked - Date.parse(date));
+  };
   return fetch(req).then(function (res) {
-    var date = res.headers.get('date'), age = Date.now() - Date.parse(date);
-    if (!good(res) || !(date && date === last || age > 20000 && age < 660000)) return res;
-    return past().then(function (now) {
-      if (!good(now)) return res;
-      drop(res);
-      return now;
-    }, function () { return res; });
+    var date = res.headers.get('date'), far = asked - Date.parse(date);
+    if (!good(res)) return res;
+    /* (a page whose date is about what the phone's clock says waits for no note) */
+    return Promise.resolve(Math.abs(far) > NEAR && noted).then(function () {
+      var age = far - ahead;
+      if (!(date && date === last || age > NEAR && age < 660000)) {
+        learn(date, age >= 660000);
+        return res;
+      }
+      return past().then(function (now) {
+        if (!good(now)) return res;
+        learn(now.headers.get('date'), true);
+        drop(res);
+        return now;
+      }, function () { return res; });
+    });
   });
 }
 /* A file asked for by its version, past the browser's own cache too, which holds for ten minutes what an address

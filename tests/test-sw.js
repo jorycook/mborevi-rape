@@ -7,7 +7,8 @@
      for, past the browser's own cache: a site caught between two versions gives the one before, and the next visit is
      right;
    - the start page is the one the site has today: one that the browser's own cache gave, minutes old or, where a tab is
-     opened again, of any age, is asked for once more past it, and serves only where nothing better comes;
+     opened again, of any age, is asked for once more past it, and serves only where nothing better comes. A page that
+     the site has just sent is not, however far the phone's clock is from the site's, from the second visit on;
    - once after each deploy the site is asked for the size of each file whose copy is from before it, with no body: a
      copy of another size, though it is the version that the address names (somebody changed the file and not the list),
      is asked for from the next visit on, until the site's own has taken its place. On the days that follow nothing is
@@ -445,6 +446,32 @@ const ALL = FILES.map(bare).sort();
     /* a phone with no room for the note asks for nothing, and goes on as it was */
     P = await unseen(); P.frozen = true;
     same('a phone that cannot write the note down asks for no sizes', row(await visit(P, site(2, NEW))), [[], [], []]);
+    /* the note has the phone's clock, too, where that is not the site's (so many seconds ahead of it, or behind). How
+       often each of some visits asks for the start page, a day after the one before it, or four minutes, for which the
+       browser has the page it keeps: only that one is to be asked for once more */
+    const AGO = 240, clocked = async (P, ahead, visits, o) => {
+      const got = [];
+      for (const ago of visits) {
+        P.day = (P.day || 1e9) + (ago ? AGO : DAY);
+        const from = (text, at) => { const r = answer(text, { deploy: mark(1, 'start') }); r.headers.set('date', new Date(1000 * at).toUTCString()); return r; };
+        const W = worker(P, async (u, how) => { if (o && o.slow) { const t = W.clock.now; await new Promise((ok) => W.clock.queue.push({ f: ok, at: t + 1000 * o.slow })); } return how && how.cache ? from('now', P.day) : from(ago ? 'kept' : 'now', P.day - ago); }, never);
+        W.clock.now = 1000 * (P.day + ahead);
+        const page = W.ask('', { mode: 'navigate' }); await W.pass(10 + (o && o.slow ? 2000 * o.slow : 0));
+        await W.fire('message', { data: { keep: [''] } }); await W.pass(10);
+        got.push(page.text === 'now' ? W.asked.length : page.text);
+      }
+      return got;
+    };
+    for (const [who, ahead, first] of [['right', 0, 1], ['a minute ahead', 60, 2], ['nine minutes ahead', 540, 2], ['twelve minutes ahead', 720, 1], ['two hours ahead', 7200, 1], ['five minutes behind', -300, 1], ['a day behind', -DAY, 1]]) {
+      P = phone();
+      same('a phone whose clock is ' + who + ' asks for the start page once a visit, from the second one on', await clocked(P, ahead, [0, 0, 0, 0]), [first, 1, 1, 1]);
+      same('…and knows the page that the browser kept', await clocked(P, ahead, [AGO, 0]), [2, 1]);
+      const right = await clocked(P, 0, [0, 0, 0, AGO]);
+      same('…also once the clock is put right', right.slice(1), [1, 1, 2]);
+    }
+    P = phone(); await clocked(P, 60, [0]); P.frozen = true; P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => x.url !== SITE + LOOK);
+    same('…where the phone writes nothing it is asked for twice, and never one time too few', await clocked(P, 60, [0, 0, AGO]), [2, 2, 2]);
+    same('an answer that is half a minute on its way is not taken for one that the browser kept', await clocked(phone(), 0, [0, 0], { slow: 30 }), [1, 1]);
   }
   /* no connection */
   {
