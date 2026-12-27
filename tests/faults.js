@@ -39,6 +39,7 @@ const FAULTS = [
   ['the card tapped no longer shows its word', B('Pick'), "wordOn: tapped, head: tapped ? o.gn : ''", "wordOn: false, head: tapped ? o.gn : ''", 'test-games.js pick'],
   ['three pictures, not four, from 1.º grado on', B('Pick'), 'four ? 3 : 2, s.id', '2, s.id', 'test-games.js pick'],
   ['the next round cuts off a long word that has just been praised', B('Pick'), 'const wait = Math.max(task ? 1600 : 1100, word && S.ms ? S.ms(after) + (task ? 700 : 400) : 0);\nthis.setState({ right: true, oops: false, naming: -1,', 'const wait = task ? 1600 : 1100;\nthis.setState({ right: true, oops: false, naming: -1,', 'test-heard.js'],
+  ['a screen reader is not told which answer glows after two misses', B('Pick'), "(hint && isT ? ', brilla' : '')", "''", 'test-games.js pick'],
   /* the star catching */
   ['a star missed is not kept to go over', B('Catch'), 'if (this.props.act && this.props.act.tried && !st.wrong.length) this.props.act.tried(P.rounds[r].target.gn, false);', '', 'test-recall.js'],
   ['after a mistake he names another star', B('Catch'), "'w:' + C.fold((P.rounds[r].stars[z] || {}).gn || '');", "'w:' + C.fold((P.rounds[r].stars[0] || {}).gn || '');", 'test-games.js catch'],

@@ -609,7 +609,7 @@ return {
 at: lt && opts.length === 3 ? 'span 4' : k === 2 && opts.length === 3 ? '4 / span 6' : 'span 6',
 /* a letter to choose, or a spelling (the two alike in size), in the picture's place */
 textOn: !!lt, picOn: !lt, text: lt ? o.gn : '', textSize: opts.length === 3 ? '52px' : longest > 8 ? '26px' : longest > 6 ? '32px' : '40px',
-pic: o.pic, key: o.picKey, label, aria: lt ? o.aria : 'Dibujo: ' + o.es + (word ? ', ' + o.gn : ''),
+pic: o.pic, key: o.picKey, label, aria: (lt ? o.aria : 'Dibujo: ' + o.es + (word ? ', ' + o.gn : '')) + (hint && isT ? ', brilla' : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && !quiet ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
 hint: hint && isT,
@@ -720,7 +720,7 @@ const tries = C.firstTry ? C.firstTry(first, n) : first + ' de ' + n + ' a la pr
 /* a screen reader: the question as it is written (what is asked of a line or of a rhyme, how a lamp ends up, what to do
    with a word to read), then the word or the line to read itself, as Guarani (readGn) */
 const reads = kind === 'line' ? read || !!st.lineOut : kind === 'word' && read;
-const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, at: r, of: n, more: kind !== 'word' || target.turn ? two.es : read ? 'Leé y tocá el dibujo:' : '' }) : say.es;
+const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, glows: hint, at: r, of: n, more: kind !== 'word' || target.turn ? two.es : read ? 'Leé y tocá el dibujo:' : '' }) : say.es;
 return {
 field: C.starfield('check', 390, 40, 760, 60, finished ? C.SKY_CLEAR.concat([END_CLEAR], keptLine ? [KEPT_CLEAR] : []) : C.SKY_CLEAR),
 /* the figure's name beside the unit's, where the line has room for both (188 px, some 33 letters) */

@@ -412,7 +412,7 @@ glow: finished ? 0.1 : Math.min(1, count[j] * 0.26), glowIn: finished ? '1500ms 
 hinge: LID[side(j)].hinge, hingeY: side(j) === 'm' ? '50%' : '100%',
 lid: finished ? LID[side(j)].open : 'none',
 lets: goes ? LID[side(j)].lets + ' 1250ms ease-in-out' : 'none',
-aria: 'Frasco ' + (j + 1) + ', ' + called(k) + (count[j] ? ', con ' + count[j] + (count[j] === 1 ? ' luciérnaga' : ' luciérnagas') : ''),
+aria: 'Frasco ' + (j + 1) + ', ' + called(k) + (count[j] ? ', con ' + count[j] + (count[j] === 1 ? ' luciérnaga' : ' luciérnagas') : '') + (hint && j === ask.jar ? ', brilla' : ''),
 off: open ? 'false' : 'true',
 hint: hint && j === ask.jar,
 pick: pick(j),
@@ -460,7 +460,7 @@ const len = C.chars(w.gn).length;
 const spaced = 'La palabra, letra por letra: ' + (C.letters ? C.letters(ask.a).concat(['espacio vacío'], C.letters(ask.c)) : []).map((l) => (l === "'" ? 'puso' : l)).join(', ');
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const meant = '«' + w.es + '».';
-const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + meant, misses: wrong.length, why: wrong.length ? 'Ese frasco es de ' + called(P.keys[last] || '') + '.' : '', at: q, of: n, more: w.es + '.' }) : '';
+const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + meant, misses: wrong.length, glows: hint, why: wrong.length ? 'Ese frasco es de ' + called(P.keys[last] || '') + '.' : '', at: q, of: n, more: w.es + '.' }) : '';
 const filled = finished ? n - 1 : st.right ? q : q - 1;
 const doneLine = (C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.') + ' ¡Mirá cómo suben!';
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one

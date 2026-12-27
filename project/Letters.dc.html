@@ -383,6 +383,7 @@ if (r + 1 < n) this.setState({ r: r + 1, bad: null, tried: [], right: false, mis
 else this.setState({ finished: true, right: false, said: false, voiced: false });
 }, 1200));
 };
+const glows = !right && !finished && st.tried.length >= 2;
 const keys = options.map((o, j) => {
 const isRight = spelt ? o === w.gn : o === wantKey;
 const bad = st.bad === j;
@@ -398,8 +399,8 @@ bg: right && isRight ? '#B8F0E0' : bad || tried ? '#FFB98A' : '#FFD34E',
 anim: bad ? 'tp-shake-' + (st.miss % 2 ? 'a' : 'b') + ' 420ms ease-out' : right && isRight ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : !right && !tried && help > (voiced ? 1 : 0) ? nudge(j) : 'none',
 opacity: right && !isRight ? 0.4 : 1,
 off: right || tried ? 'true' : 'false',
-hint: isRight && !right && !finished && st.tried.length >= 2,
-aria: mode === 'puso' ? 'Se escribe ' + o + (o.indexOf("'") >= 0 ? ', con puso' : ', sin puso') : marks ? spelled(o, options[1 - j] || '') : 'Letra ' + called(o),
+hint: isRight && glows,
+aria: (mode === 'puso' ? 'Se escribe ' + o + (o.indexOf("'") >= 0 ? ', con puso' : ', sin puso') : marks ? spelled(o, options[1 - j] || '') : 'Letra ' + called(o)) + (isRight && glows ? ', brilla' : ''),
 /* a tap reads the round as it is when it comes: one after the right answer, or on a key already tried, does nothing */
 tap: () => {
 const now = this.state;
@@ -473,7 +474,7 @@ const say = right ? { gn: bang(w.gn), es: '¡Muy bien! ' + meant(w.es) } : misse
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('letters'); else act.go('Tonight'); };
 const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
-const told = C.told ? C.told(this, { right: right && say.es, misses: missed, at: r, of: n, more: wrote ? 'La palabra:' : hideGloss ? '' : w.es }) : say.es;
+const told = C.told ? C.told(this, { right: right && say.es, misses: missed, glows, at: r, of: n, more: wrote ? 'La palabra:' : hideGloss ? '' : w.es }) : say.es;
 return {
 /* no star on the title, on the lines Mborevi'i says (where the word answered is written) and behind the rule's
    see-through panel (up to four lines of rule): a dot by a letter would read as one more mark, on the nights that

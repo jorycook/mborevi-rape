@@ -510,7 +510,7 @@ tap: { left: sc.tap.left + 'px', top: sc.tap.top + 'px', pose: sc.tap.pose === '
 rim: isIn ? '#B8F0E0' : st.bad === k ? '#FFB98A' : playing ? '#8EC5FF' : hint && isNext ? '#FFD34E' : '#FFF7EC',
 anim,
 hint: hint && isNext && !isIn,
-aria: isIn ? 'Dibujo ' + (j + 1) + ', en su lugar: ' + page.es : 'Dibujo: ' + page.es,
+aria: isIn ? 'Dibujo ' + (j + 1) + ', en su lugar: ' + page.es : 'Dibujo: ' + page.es + (hint && isNext ? ', brilla' : ''),
 off: isIn || st.done || finished ? 'true' : 'false',
 ear: {
 x: px(at.x + (CARD_W - EAR) / 2), y: px(at.y + CARD_H + EAR_GAP),
@@ -620,7 +620,7 @@ doneLine,
 fresh: !again,
 praise: finished && R ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
 announce: finished && R ? doneLine
-: C.told ? C.told(this, { right: st.done && doneEs, misses: st.miss, at: placed.length ? 0 : r, of: R, more: placed.length ? '¡Muy bien! ' + placed.length + ' de ' + n + ' en su lugar.' : '' }) : st.done || st.miss ? line.es : '',
+: C.told ? C.told(this, { right: st.done && doneEs, misses: st.miss, glows: hint, at: placed.length ? 0 : r, of: R, more: placed.length ? '¡Muy bien! ' + placed.length + ' de ' + n + ' en su lugar.' : '' }) : st.done || st.miss ? line.es : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

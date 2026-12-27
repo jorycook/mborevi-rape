@@ -221,6 +221,9 @@ maps.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.from
       if (spanish() !== 'visible,visible,visible,visible') bad(at, 'its Spanish is ' + spanish() + ' after a miss');
       const ring = v.options.map((o, j) => (o.hint ? j : -1)).filter((j) => j >= 0).join();
       if (ring !== (i ? String(right) : '')) bad(at, 'after ' + (i + 1) + ' misses the ring is on «' + ring + '»');
+      /* (what glows is told to a screen reader too: on its label, and in the line it reads out) */
+      const told = v.options.map((o, j) => (/, brilla$/.test(o.aria) ? j : -1)).filter((j) => j >= 0).join();
+      if (told !== ring || /la respuesta brilla\./i.test(v.announce) !== !!i) bad(at, 'after ' + (i + 1) + ' misses a screen reader is told that «' + told + '» glows: ' + v.announce);
     });
     if (!misses.length) first++;
     hush(); hand(1000); v.options[right].pick(); v = b.draw();

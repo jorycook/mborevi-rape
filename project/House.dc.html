@@ -371,7 +371,7 @@ const say = (thing) => { const T = THINGS[thing]; return (thing === 'tesape' ? '
 const move = (thing) => (st.right && isRight(k, thing) ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)'
 : st.oops && last === k + thing ? 'tp-shake-' + (this.misses % 2 ? 'a' : 'b') + ' 420ms ease-out'
 : open && help > (read ? 0 : 1) ? nudge(k * 2 + (thing === 'tesape' ? 0 : 1)) : 'none');
-const thingOf = (thing) => ({ pick: pick(k, thing), aria: say(thing), off: open ? 'false' : 'true', hint: hint && isRight(k, thing), anim: move(thing) });
+const thingOf = (thing) => ({ pick: pick(k, thing), aria: say(thing) + (hint && isRight(k, thing) ? ', brilla' : ''), off: open ? 'false' : 'true', hint: hint && isRight(k, thing), anim: move(thing) });
 return {
 x: ROOM_X[k] + 'px',
 wall: lamp ? '#FFE7A3' : '#33296B',
@@ -398,7 +398,7 @@ const show = read || wrong.length > 0 || (st.said && !st.voiced) || st.right;
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 /* an order to read, or one that could not be heard, is told to a screen reader as it is written */
 const wrote = read || (st.said && !st.voiced);
-const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + stop(w.es), misses: wrong.length, why: st.why, at: q, of: n, more: wrote ? "Mborevi'i dice:" : '' }) : '';
+const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + stop(w.es), misses: wrong.length, glows: hint, why: st.why, at: q, of: n, more: wrote ? "Mborevi'i dice:" : '' }) : '';
 const lamps = lit.filter((x) => x.tesape).length;
 const filled = finished ? n - 1 : st.right ? q : q - 1;
 const doneLine = (C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.') + ' Con las luces apagadas se ve mejor el cielo.';

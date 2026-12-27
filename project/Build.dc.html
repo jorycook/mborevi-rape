@@ -321,7 +321,7 @@ const bad = st.bad === j;
 return {
 t: k.t,
 star: C.puffyD(39, 41, 36, 0.62),
-aria: (sentence ? 'Palabra ' : 'Sílaba ') + k.t,
+aria: (sentence ? 'Palabra ' : 'Sílaba ') + k.t + (j === hintAt ? ', brilla' : ''),
 off: used || st.done ? 'true' : 'false',
 hint: j === hintAt,
 /* a key used sinks and fades (its button keeps the press and the shake) */
@@ -433,7 +433,7 @@ builtLine: built,
 fresh: !again,
 praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
 announce: finished && n ? built
-: C.told ? C.told(this, { right: st.done && say.es, misses: st.boxMiss && st.miss, why: sentence ? 'Esa palabra no va ahí.' : 'Esa sílaba no va ahí.', at: got.length ? 0 : r, of: n,
+: C.told ? C.told(this, { right: st.done && say.es, misses: st.boxMiss && st.miss, glows: hintAt >= 0, why: sentence ? 'Esa palabra no va ahí.' : 'Esa sílaba no va ahí.', at: got.length ? 0 : r, of: n,
 more: got.length ? 'Armaste: ' + got.join(' ') + '. Falta' + (left > 1 ? 'n ' : ' ') + left + '.' : w.es }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),

@@ -355,7 +355,7 @@ const long = C.chars(o.gn).length, run = Math.max.apply(null, o.gn.split(' ').ma
 return {
 pic: o.pic, key: o.picKey, gn: o.gn, es: o.es, esVis: told ? 'visible' : 'hidden',
 size: long > 16 ? 72 : 84, gnSize: run > 13 ? '13px' : long > 16 ? '14px' : long > 10 ? '15px' : '16px',
-aria: o.gn + ': ' + o.es,
+aria: o.gn + ': ' + o.es + (hint && o.yes ? ', brilla' : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
 anim: bad ? 'tp-shake-' + (wrong.indexOf(k) % 2 ? 'b' : 'a') + ' 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (mute ? 0 : 1) ? nudge(k) : deal + k * 70 + 'ms backwards',
@@ -453,8 +453,8 @@ scoreLine: score,
 fresh: !again,
 praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
 announce: finished && n ? score
-: this.pageRead === id && !st.right ? 'La página dice: ' + pg.es
-: C.told ? C.told(this, { right: st.right && say.es + ' ' + ask.said.es, misses: wrong.length, at: q, of, more: (t && !q ? 'Otro cuento: ' + tale.es + '. ' : '') + ask.es }) : say.es,
+: this.pageRead === id && !st.right ? 'La página dice: ' + pg.es + (hint ? ' La respuesta brilla.' : '')
+: C.told ? C.told(this, { right: st.right && say.es + ' ' + ask.said.es, misses: wrong.length, glows: hint, at: q, of, more: (t && !q ? 'Otro cuento: ' + tale.es + '. ' : '') + ask.es }) : say.es,
 doneRef: this.doneRef, pageRef: this.pageRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },

@@ -390,6 +390,8 @@ const playing = !finished;
 const R = P.rounds[r] || { target: C.word({ gn: '', es: '', pic: '' }), tz: -1, stars: [] };
 const target = R.target;
 const caught = !!st.caught && playing;
+/* (after two misses the right star glows, and its label says so) */
+const glows = playing && !caught && st.wrong.length >= 2;
 const listen = P.listen;
 /* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
 const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).catch);
@@ -423,14 +425,14 @@ enter: enter + z * 70 + 'ms both',
 float: FLOAT[z][0] + ' ' + FLOAT[z][1] + 's ease-in-out ' + FLOAT[z][2] + 's infinite',
 pic: w ? w.pic : C.pic(''),
 disc: flying ? '#B8F0E0' : '#FFF7EC',
-aria: w ? 'Dibujo: ' + w.es : '',
+aria: w ? 'Dibujo: ' + w.es + (glows && isT ? ', brilla' : '') : '',
 off: !w || caught || bad ? 'true' : 'false',
 hide: w ? 'false' : 'true',
 tab: w ? 0 : -1,
 vis: w ? 'visible' : 'hidden',
 o: bad ? 0.45 : caught && !isT ? 0.6 : 1,
 anim: flying ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : bad && shook ? (shook % 2 ? 'tp-shake-a' : 'tp-shake-b') + ' 420ms ease-out' : !caught && help > (listen && !quiet && !none ? 1 : 0) ? nudge(z) : 'none',
-hint: isT && !caught && st.wrong.length >= 2,
+hint: glows && isT,
 pick: () => {
 const now = this.state;
 if (!w || now.finished || now.caught || now.r !== r || now.wrong.indexOf(z) >= 0) return;
@@ -448,7 +450,7 @@ const say = caught
 : st.wrong.length
 ? { gn: "Eha'ã jey", es: 'Probá otra vez.', ink: '#FFB98A' }
 : { gn: listen ? 'Ehendu' : "Emoñe'ẽ", es: listen ? 'Escuchá: ¿cuál dice? Atrapala.' : 'Leé: ¿qué dice? Atrapala.', ink: '#FFF7EC' };
-const told = C.told ? C.told(this, { right: caught && '¡Muy bien! ' + say.es, misses: st.wrong.length, at: r, of: n, more: listen ? '' : '¿Qué dice?' }) : say.es;
+const told = C.told ? C.told(this, { right: caught && '¡Muy bien! ' + say.es, misses: st.wrong.length, glows, at: r, of: n, more: listen ? '' : '¿Qué dice?' }) : say.es;
 const playingWord = !!(st.said && st.voiced);
 const len = C.chars(target.gn).length;
 /* stars in the jar: one per round done, and this round's once it has landed */

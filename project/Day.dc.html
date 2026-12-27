@@ -414,7 +414,7 @@ hill: k % 2 ? 'M-4 70C28 58 62 60 112 72V90H-4Z' : 'M-4 72C34 76 68 60 112 62V90
 bg: finished ? (showing && showing.when === t ? '#FFE7A3' : '#FFF7EC') : st.right && isIt ? '#B8F0E0' : wrong.indexOf(t) >= 0 ? '#FFB98A' : '#FFF7EC',
 pick: pick(t),
 /* its name in both languages, and what it holds so far */
-aria: C.norm(t) + ', a ' + D.es + (had.length ? ': ' + had.map((a) => a.word.es.replace(/[.!]$/, '')).join('; ') : ''),
+aria: C.norm(t) + ', a ' + D.es + (had.length ? ': ' + had.map((a) => a.word.es.replace(/[.!]$/, '')).join('; ') : '') + (hint && isIt ? ', brilla' : ''),
 off: open ? 'false' : 'true',
 hint: hint && isIt,
 anim: st.right && isIt ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : st.oops && last === t ? 'tp-shake-' + (this.misses % 2 ? 'a' : 'b') + ' 420ms ease-out' : open && help > (read ? 0 : 1) ? nudge(k) : 'none'
@@ -430,7 +430,7 @@ const show = read || wrong.length > 0 || (st.said && !st.voiced) || st.right, ma
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const wrote = read || (st.said && !st.voiced);
 const whyNot = wrong.length ? 'Esa es ' + (PARTS[last] || { es: '' }).es + '.' : '';
-const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + stop(w.es), misses: wrong.length, why: whyNot, at: q, of: n, more: wrote ? 'Dice:' : '' }) : '';
+const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + stop(w.es), misses: wrong.length, glows: hint, why: whyNot, at: q, of: n, more: wrote ? 'Dice:' : '' }) : '';
 const filled = finished ? n - 1 : st.right ? q : q - 1;
 const doneLine = bye ? END.es : (C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.') + ' ¡Mirá cómo pasa el día!';
 const now = PARTS[st.at] || NOON;

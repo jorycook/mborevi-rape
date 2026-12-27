@@ -410,7 +410,7 @@ return {
 pic: o.pic, key: o.picKey,
 at: k === 2 ? '2 / span 2' : 'span 2',
 label: '',
-aria: 'Dibujo: ' + o.es + (on ? ', ' + o.gn : ''),
+aria: 'Dibujo: ' + o.es + (on ? ', ' + o.gn : '') + (hint && o.right ? ', brilla' : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
 anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && app.voice !== false ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
@@ -505,7 +505,7 @@ scoreSize: '15px',
 fresh: !again,
 praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
 announce: finished && n ? '¡Muy bien! ' + tries
-: C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, at: r, of: n }) : say.es,
+: C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, glows: hint, at: r, of: n }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
 close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
@@ -635,7 +635,7 @@ return {
 pic: o.pic, key: o.picKey,
 at: k === 2 && opts.length === 3 ? '2 / span 2' : 'span 2',
 label: good || bad ? (!place ? o.es : isT && s.data.orders ? target.es : o.place) : '',
-aria: (read ? said : 'Dibujo: ' + o.es) + (tapped ? ', ' + o.gn : ''),
+aria: (read ? said : 'Dibujo: ' + o.es) + (tapped ? ', ' + o.gn : '') + (hint && isT ? ', brilla' : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
 anim: bad ? 'tp-shake 420ms ease-out' : good ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (this.roundHeard && !quiet ? 1 : 0) ? nudge(k) : deal + k * 70 + 'ms backwards',
@@ -713,7 +713,7 @@ this.leave = () => { if (!recall && (finished || (st.right && r + 1 >= n))) act.
 const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
 /* a screen reader: what to do with the task to read, or with the word (at the first, and after one that was heard),
    then the task or the word itself, as Guarani (readGn) */
-const told = C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, at: r, of: n, more: !read ? '' : task ? stop(G.es) : r && reads(r - 1) ? '' : 'Leé y tocá el dibujo:' }) : say.es;
+const told = C.told ? C.told(this, { right: st.right && say.es, misses: wrong.length, glows: hint, at: r, of: n, more: !read ? '' : task ? stop(G.es) : r && reads(r - 1) ? '' : 'Leé y tocá el dibujo:' }) : say.es;
 return {
 field: C.starfield('pick', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,

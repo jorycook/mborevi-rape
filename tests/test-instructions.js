@@ -221,7 +221,7 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
       let v = b.draw();
       run(700); v = b.draw();
       const btn = (r, th) => v.rooms[r][th === 'tesape' ? 'lamp' : 'tv'];
-      const names = () => v.rooms.map((m) => m.lamp.aria + '; ' + m.tv.aria).join(' | ');
+      const names = () => v.rooms.map((m) => [m.lamp, m.tv].map((x) => x.aria.replace(/, brilla$/, '')).join('; ')).join(' | ');
       const want = () => rooms.map((x, r) => 'Luz ' + ['de la izquierda', 'de la derecha'][r] + ', ' + (x.tesape ? 'prendida' : 'apagada') + '; Televisor ' + ['de la izquierda', 'de la derecha'][r] + ', ' + (x["ta'ãngambyry"] ? 'prendido' : 'apagado')).join(' | ');
       if (names() !== want()) bad(where, 'the house shows ' + names() + ', not ' + want());
       if (on && (said.join() !== W(a.word.gn) || v.order.gn !== 'Ehendu')) bad(where, '«' + a.word.gn + '» opens saying ' + list(said) + ', written «' + v.order.gn + '»');
@@ -240,6 +240,8 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
       if (names() !== want() || !/^Eso es /.test(v.say.es)) bad(where, 'another thing: «' + v.say.es + '», the house ' + names());
       const rung = []; v.rooms.forEach((m, r) => things.forEach((th) => { if (btn(r, th).hint) rung.push(th + r); }));
       if (rung.join() !== a.thing + a.room) bad(where, 'after two misses rings ' + list(rung));
+      const read = []; v.rooms.forEach((m, r) => things.forEach((th) => { if (/, brilla$/.test(btn(r, th).aria)) read.push(th + r); }));
+      if (read.join() !== rung.join()) bad(where, 'after two misses a screen reader is told that ' + list(read) + ' glows');
       /* the right one: it lights or goes out at once */
       said = []; now += 1000; btn(a.room, a.thing).pick(); rooms[a.room][a.thing] = a.on; v = b.draw();
       if (names() !== want() || v.say.gn !== C.VOICE.good || v.order.gn !== a.word.gn + '.' || v.order.es.indexOf(a.word.es) !== 0) bad(where, 'done, it shows ' + names() + ' and «' + v.order.gn + '» «' + v.order.es + '»');

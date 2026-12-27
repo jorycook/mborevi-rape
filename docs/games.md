@@ -107,20 +107,21 @@ night. Each unit ends with its big star, a quiz.
 - **Mistakes are gentle.** After a miss Mborevi'i says «Eha'ã jey», then what the picture tapped is called, its card
   lit, and then the word asked, again; after a right answer the word is said once more, and «Iporãite!» only at the end
   (in the picking and catching games and the big star). After two misses the right answer glows (in the building and
-  letter games, the key that goes next rings; in the order game, the card that comes next); a double tap on a wrong
-  answer is one miss, and nothing is lost. A tap is no answer yet in the first 0.6 seconds of a question, nor while a
-  finger goes on tapping the place it was tapping as the question came (`C.hasty`), until it has rested, twice as long
-  as it had been pausing (0.6 seconds at the least, 1.2 at the most), or the question is 4 seconds old: a child who taps
-  the right card again and again for joy does not answer the next one by it, not even when the finger slips off its
-  edge, or onto the card beside it (44 px at the most); a tap on another card, farther from the last one, always counts,
-  whatever a second finger does. The card that brings a star stays for its first 0.6 seconds, whoever taps, and for a
-  second and a half before a finger that drums where its button comes (three taps or more, less than 0.8 seconds apart).
-  The other pictures are words the child has met (tonight's first), never two drawings that look alike (`C.LOOKALIKE`),
-  and never one the word would be right for too (`C.SHOWS`: the night, which has stars in it, for «mbyja»; the hen for
-  «guyra»; the moon, the maize or the fish for «sa'yju»); nor is a word said of a picture it is right for, the eyes or
-  the mouth of a face (`C.ALONE`). In 2.º grado's «Aikotevẽ» a request for permission is mostly asked beside the same
-  thing wished, the difference that unit teaches: «Ikatúpa hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop
-  of water); in 1.º grado it is asked, as a rule, beside the thing alone (the door, the chair).
+  letter games, the key that goes next rings; in the order game, the card that comes next), and a screen reader says so:
+  «Probá otra vez: la respuesta brilla.», and «brilla» at the end of its label; a double tap on a wrong answer is one
+  miss, and nothing is lost. A tap is no answer yet in the first 0.6 seconds of a question, nor while a finger goes on
+  tapping the place it was tapping as the question came (`C.hasty`), until it has rested, twice as long as it had been
+  pausing (0.6 seconds at the least, 1.2 at the most), or the question is 4 seconds old: a child who taps the right card
+  again and again for joy does not answer the next one by it, not even when the finger slips off its edge, or onto the
+  card beside it (44 px at the most); a tap on another card, farther from the last one, always counts, whatever a second
+  finger does. The card that brings a star stays for its first 0.6 seconds, whoever taps, and for a second and a half
+  before a finger that drums where its button comes (three taps or more, less than 0.8 seconds apart). The other
+  pictures are words the child has met (tonight's first), never two drawings that look alike (`C.LOOKALIKE`), and never
+  one the word would be right for too (`C.SHOWS`: the night, which has stars in it, for «mbyja»; the hen for «guyra»;
+  the moon, the maize or the fish for «sa'yju»); nor is a word said of a picture it is right for, the eyes or the mouth
+  of a face (`C.ALONE`). In 2.º grado's «Aikotevẽ» a request for permission is mostly asked beside the same thing
+  wished, the difference that unit teaches: «Ikatúpa hay'u?» (a raised hand and a glass) beside «Hay'use» (a drop of
+  water); in 1.º grado it is asked, as a rule, beside the thing alone (the door, the chair).
 - **Help comes by itself.** A child who touches nothing for 8 s hears the question again and what there is to touch
   bounces, once more 8 s later, and then no more, so that a phone left on a table falls silent (`C.idle`). A story or a
   recipe that is half put in order says its last card again, and «Ha upéi?» («¿Y después?») is what stands under it.

@@ -125,7 +125,9 @@ for (const [s, t, game] of list) {
       if (missed === 2) {
         const on = P.rings(v), at = P.at(v, P.right(v, b)[0]);
         check(where + ', ' + was + ': after two misses the right one rings, and it alone', on[at] === true && on.filter(Boolean).length === 1, on);
-      } else check(where + ', ' + was + ': with fewer than two misses nothing rings', !P.rings(v).some(Boolean));
+        const tells = P.labels(v).map((x) => /, brilla$/.test(x));
+        check(where + ', ' + was + ': …and a screen reader says so, on its label and in the line it reads out', tells.join() === on.join() && /Probá otra vez: la respuesta brilla\./.test(v.announce), [P.labels(v), v.announce]);
+      } else check(where + ', ' + was + ': with fewer than two misses nothing rings, nor says that it does', !P.rings(v).some(Boolean) && !/brilla/.test(P.labels(v).concat(v.announce).join()), [P.labels(v), v.announce]);
       v = answer(b, P, v);
       if (!check(where + ', ' + was + ': the right answer is taken', !!v && P.good(v))) break;
       rounds++;
@@ -308,7 +310,7 @@ if (on('check')) STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
         if (k === 0 && w2 >= 0) {
           if (!slip) v = pass(b, 3000);
           hand(GAPS); v.options[w2].pick(); v = b.draw();
-          check(where + ': after two misses the right card rings, and it alone', v.options.every((o, j) => !!o.hint === (j === r)), v.options.map((o) => o.hint));
+          check(where + ': after two misses the right card rings, and it alone, and a screen reader says so', v.options.every((o, j) => !!o.hint === (j === r) && /, brilla$/.test(o.aria) === (j === r)) && /la respuesta brilla\./.test(v.announce), v.options.map((o) => [o.hint, o.aria]).concat(v.announce));
         }
         v.close(E);
         check(where + ', closed halfway: not lit', ended.join() === 'go Main', ended.join());

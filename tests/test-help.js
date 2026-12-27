@@ -94,6 +94,7 @@ const bare = (alone) => ({ props: alone ? {} : { act: {}, app: {} }, state: {}, 
   same('C.told, the third question', told({ at: 2, of: 5, more: 'el gato' }), '3 de 5. el gato');
   same('C.told, a question with nothing to add', told({ at: 1, of: 5 }), '2 de 5.');
   same('C.told, a miss', told({ at: 1, of: 5, misses: 1, why: 'Eso es el gato.' }), 'Eso es el gato. Probá otra vez.');
+  same('C.told, a miss with the right answer glowing', told({ at: 1, of: 5, misses: 3, why: 'Eso es el gato.', glows: true }), 'Eso es el gato. Probá otra vez: la respuesta brilla.');
   const two = [1, 2, 3].map((k) => told({ misses: k }));
   if (two[0] === two[1] || two[1] === two[2]) bad('C.told', 'two misses running say the same words, which would not be read again: ' + JSON.stringify(two));
   same('C.told, the answer', told({ at: 1, of: 5, misses: 2, right: 'El gato: mbarakaja' }), 'El gato: mbarakaja');

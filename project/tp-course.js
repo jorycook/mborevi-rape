@@ -700,14 +700,15 @@
   };
   /* What a game's status line says: nobody sees it, and a screen reader reads it out each time it changes. The answer
      (right: that it is right, and Mborevi'i's line in Spanish; his voice says the Guarani); a miss (misses: how many so
-     far; why: what the tap was instead); and, as a question comes, where it is (at, of) and what the eye sees and the
-     ear needs (more: the picture to judge, what to do with a word to read, a card's meaning). What his line on the
-     screen says at every question («Escuchá: ¿qué dice…?») is not told each time: it would cover the word. The same
-     words twice running would not be read, so every second miss ends in a space; and what a page holds as it opens is
-     not read either, so the first question's line comes a moment later. */
+     far; why: what the tap was instead; glows: whether the right answer glows now, as it does after two, and its label
+     says «brilla» too); and, as a question comes, where it is (at, of) and what the eye sees and the ear needs (more:
+     the picture to judge, what to do with a word to read, a card's meaning). What his line on the screen says at every
+     question («Escuchá: ¿qué dice…?») is not told each time: it would cover the word. The same words twice running
+     would not be read, so every second miss ends in a space; and what a page holds as it opens is not read either, so
+     the first question's line comes a moment later. */
   C.told = function (board, o) {
     if (o.right) return o.right;
-    if (o.misses) return (o.why ? o.why + ' ' : '') + 'Probá otra vez.' + (o.misses % 2 ? '' : '\u00a0');
+    if (o.misses) return (o.why ? o.why + ' ' : '') + 'Probá otra vez' + (o.glows ? ': la respuesta brilla.' : '.') + (o.misses % 2 ? '' : '\u00a0');
     if (!board.props || !board.props.act) return '';
     if (!board.since) {
       board.since = Date.now();
