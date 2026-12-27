@@ -884,12 +884,14 @@
      file, and on a line that brings one file after another they would come after it. But where a file it starts with is
      the phone's older copy (the line fell once the start page of a deploy had come), the app waits for those boards
      too, asked for all at once: they come from the same copies, so that no game of the new version runs beside an
-     engine of the one before, and the version mark counts them as they are. */
+     engine of the one before, and the version mark counts them as they are. It waits five seconds at most: a board that
+     the deploy added has no copy, and on a line that answers nothing it would hold the app up for a minute and a half. */
   var roots = typeof WeakMap === 'function' ? new WeakMap() : null;
   function mount(url, el, props) {
     var board;
     return load(url).then(function (b) { board = b; return looked(); }).then(function () {
-      return older && Promise.all(missing().map(function (u) { return load(u).catch(function () {}); })).then(looked);
+      var all = older && Promise.all(missing().map(function (u) { return load(u).catch(function () {}); }));
+      return all && Promise.race([all, later(5000)]).then(looked);
     }).then(function () {
       var root = roots && roots.get(el);
       begun = true;

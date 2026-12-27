@@ -151,8 +151,9 @@ in play. `sw.js`, a service worker, does it:
     in the order they are asked for, sends a new voice before the other games: on a line under 1 Mbit/s those are then,
     for that visit, the version before.
   - Where a file that the app starts with is an older copy (the line fell once the start page of a deploy had come), the
-    app does not open without them: they come from the same copies, all at once, so that no game of the new version runs
-    beside an engine of the one before, and the version mark counts them as they are.
+    app waits for them before it opens, five seconds at most: they come from the same copies, all at once, so that no
+    game of the new version runs beside an engine of the one before, and the version mark counts them as they are. (A
+    board that the deploy added has no copy, and says so when it is opened.)
 - A first visit has no copies yet. A start page of which only a part has come then loads itself again ten seconds later,
   once a minute at most, and opens if the line is back (its first script waits for its last line). While the phone says
   it has no connection it waits: the browser's own error page would take its place.

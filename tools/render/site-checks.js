@@ -3389,7 +3389,8 @@ const copiesOf = (p) => p.evaluate(async () => {
   // 65. a deploy adds boards, and the visit that was to bring them is cut before they come: the phone has the new App
   // and no copy of them. The app still opens without a connection; the night whose game needs one says so, with a way
   // back; the rest plays; and once the line is back the game comes by itself, in its place. On a visit with a line, a
-  // board that drops does not keep the app from opening either, and is asked for again
+  // board that drops does not keep the app from opening either, and is asked for again; nor do they where the line
+  // answers nothing once the start page of the deploy has come, and the app starts on the copies it has
   if (want(65)) {
     const site = await pagesLike();
     const { visit, offline, copied } = visits(site);
@@ -3442,6 +3443,14 @@ const copiesOf = (p) => p.evaluate(async () => {
       let came = false;
       for (let i = 0; i < 60 && !came; i++) { await w.p.waitForTimeout(500); came = await here(); }
       check('with a line, a board that drops twice does not keep a phone that has the rest from opening the app, and is asked for again', PATH.test(t6) && came, `${t6.slice(0, 160)} | came later: ${came}`);
+      await copied(w.p); await forget(w.p); await w.p.close();
+      site.set({ stamp: '\n', dead: 'after index' });
+      const t7 = Date.now(), q = await ctx.newPage();
+      await q.goto(site.url + 'index.html', { waitUntil: 'commit', timeout: 60000 }).catch(() => {});
+      let t8 = '';
+      while (Date.now() - t7 < 60000 && !PATH.test(t8)) { await q.waitForTimeout(250); t8 = await text(q); }
+      const secs = (Date.now() - t7) / 1000;
+      check('…nor three boards with no copy, on a line that answers nothing once the start page of that deploy has come', PATH.test(t8) && secs < 40, `${secs.toFixed(1)} s: ${t8.slice(0, 80)}`);
       await ctx.close();
     } finally { await site.close(); }
   }

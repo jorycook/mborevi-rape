@@ -219,7 +219,7 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top with two children
   and something to say there, and the words of its card's two buttons, with larger letters too; a second child in
   Preescolar, asked no language either; the words of one unit read while another is open: they and its card say that the
-  voice could not come, and the card keeps «Volver al camino»). Its 337 checks take about 40 minutes; `ONLY=1-12,40`
+  voice could not come, and the card keeps «Volver al camino»). Its 338 checks take about 40 minutes; `ONLY=1-12,40`
   runs those of its 83 parts alone (numbered 1 to 66 and 70 to 86), so that the whole can be split over several commands
   at once. It runs them without a connection on a server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
