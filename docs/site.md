@@ -51,9 +51,12 @@ repository's `main` branch as it is, with no build step:
   keep theirs inside them, and a long title takes a second line, as the question of the board that asks who plays does,
   under Mborevi'i, and as a unit's name does in the list under a grade's figure (parts 74 and 75 of `site-checks.js`,
   and `overflow.js --screens`). A game is measured then, and again when the letters change while it is open: its drawing
-  is as tall as its lines need (`--tall`), and its pictures stay as they were (`--list-h`), so that its words are larger
-  on the glass too, by a tenth to a quarter. What needs more than the whole height (the four lines of a song on their
-  card, a tongue twister) is all there, the button that goes on included (parts 67 and 87).
+  is as tall as its lines need (`--tall`), from its first question on, so that it keeps its size from one to the next;
+  its pictures get what the lines leave of that (`--list-h`), and never less than what can still be seen; and its words
+  are larger on the glass too, by a tenth to a quarter. A long word is only as large as its box is wide
+  (`tpCourse.sized`, by how many times larger the letters are, `--letters`), and what is written in Mborevi'i's bubble
+  takes a second line. What needs more than the whole height (the four lines of a song on their card, a tongue
+  twister) is all there, the button that goes on included (parts 67 and 87).
 - **Browsers.** The tools here drive Chromium. On 24 December 2026 the walks of `tools/render/` were played in others
   too: Firefox 162, WebKitGTK 2.52 (the engine of Safari, on Linux) and Chromium 119, 106 and 95, where the Chrome of a
   phone with Android 7, 6 or 5 stops. Each walk went to its end, with no error, and the screens compared looked as they

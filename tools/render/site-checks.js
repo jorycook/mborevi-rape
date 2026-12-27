@@ -4878,7 +4878,9 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
 
   // 87. letters made larger with a game open, in the phone's own settings: the board is measured again though nothing
   // tells the page, all of it is there, the last line and the tale's page included, and its words are larger on the
-  // glass too; a game whose lines have the room is drawn as large as before
+  // glass too; a game whose lines have the room is drawn no smaller than its whole height asks. And a card that gets
+  // its words, after a miss or as the right one, keeps a picture to see, and the drawing its size; a long word keeps
+  // inside its box, and what is written in Mborevi'i's bubble on the screen
   if (want(87)) {
     /* how large the largest word in Guarani is on the glass, and what of the screen is not whole: a line of text
        outside the window or cut by its card, a button */
@@ -4908,11 +4910,50 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       for (const by of [1.15, 1.3]) {
         await aA(p, by); await p.waitForTimeout(200); const now = await look();
         now.out.forEach((x) => cut.push(game + ', letters ' + by + ' times larger: ' + x)); if (now.word < (1 + (by - 1) / 8) * was.word) less.push(game + ' ' + by + ': ' + Math.round(was.word) + ' px, then ' + Math.round(now.word));
-        if (game === 'pick' && now.s < 0.995 * was.s) less.push('pick, whose lines have the room, is drawn smaller: ' + [was.s, now.s].map((x) => x.toFixed(3)).join(', '));
+        if (game === 'pick' && now.s < 0.995 * 664 / (844 - 56)) less.push('pick, whose lines have the room, is drawn smaller: ' + [was.s, now.s].map((x) => x.toFixed(3)).join(', '));
       }
     }
     check('letters made larger with a game open: all of it is still there', !cut.length, cut.slice(0, 6).join(' | '));
     check('…and its words are larger on the glass', !less.length, less.join(' | '));
+    const small = [], jumps = []; let seen = 0;
+    for (const [id, game, method] of [['g1u01n1', 'pick', 'roundsOf'], ['g2u03n2', 'read', 'roundsOf'], ['g3u01c', '', 'questions']]) for (const by of [1.15, 1.3]) {
+      const board = (js) => p.evaluate(`((b) => { ${js} })(${BOARD(method)})`), name = `${id} ${game || 'the big star'}, letters ${by} times larger`;
+      await aA(p, by); await go("app.act.go('Main');");
+      await go(`const C = window.tpCourse; app.setState({ cur: '${id}', game: '${game}' || null, screen: '${game}' ? C.screenOf('${game}', C.session('${id}')) : 'Check', walk: null, warmed: '${id}' });`);
+      const rounds = await board('return b.renderVals().dots.length;'); let was = 0;
+      for (let r = 0; r < rounds; r++) for (const [what, state] of [['opens', { wrong: [], right: false }], ['after two misses', { wrong: [0, 1] }], ['answered', { right: true }]]) {
+        await board(`b.setState(${JSON.stringify(Object.assign({ r }, state))});`); await p.waitForTimeout(60);
+        const now = await p.evaluate(() => ({ s: document.getElementById('frame').getBoundingClientRect().width / 390,
+          pics: [...document.querySelectorAll('#frame [data-need] button > svg[viewBox="0 0 100 100"]')].map((e) => { const c = e.getBoundingClientRect(); return Math.round(Math.min(c.width, c.height)); }) }));
+        seen += now.pics.length; was = was || now.s;
+        if (Math.min(...now.pics) < 40) small.push(`${name}, question ${r + 1} ${what}: pictures of ${now.pics} px`);
+        if (Math.abs(now.s / was - 1) > 0.06) jumps.push(`${name}, question ${r + 1} ${what}: ${was.toFixed(3)}, then ${now.s.toFixed(3)}`);
+      }
+    }
+    check('…and a card that gets its words keeps a picture to see', seen > 300 && !small.length, small.slice(0, 4).join(' | ') || seen + ' pictures');
+    check('…the drawing as large as the first question was', !jumps.length, jumps.slice(0, 4).join(' | '));
+    /* a long word in its box, a sentence written in Mborevi'i's bubble (the voice off) on the screen, over no title */
+    const out = []; let long = 0;
+    for (const by of [1.15, 1.3]) for (const [id, game, state] of [['g1u05n3', ''], ['g1u01n1', ''], ['g3u02n3', 'make'], ['g3u02n2', 'wh'], ...[0, 1, 2, 3, 4, 5].map((r) => ['g1u05n3', 'read', { r }]),
+      ['g1u06n3', 'meet', { i: 1, said: true, voiced: false }], ['g1u06n1', 'pick', { r: 1, said: true, voiced: false }], ['g2u05c', 'check', { r: 3, said: true, voiced: false }]]) {
+      await aA(p, by); await go("app.act.go('Main');");
+      await go(`const C = window.tpCourse, k = '${game}'; app.setState({ grade: '${id.slice(0, 2)}', voice: false, cur: '${id}', game: k && k !== 'check' ? k : null, screen: !k ? 'Tonight' : k === 'check' ? 'Check' : C.screenOf(k, C.session('${id}')), walk: null, warmed: '${id}' });`);
+      if (state) { await p.evaluate(`((b) => { b.setState(${JSON.stringify(state)}); })(${BOARD('onBack')})`); await p.waitForTimeout(150); }
+      const [n, bad] = await p.evaluate(() => {
+        const f = document.getElementById('frame'), x = f.getBoundingClientRect(), s = x.width / 390, bad = []; let n = 0;
+        for (const e of f.querySelectorAll('div, h1, span')) {
+          if (e.firstElementChild || !e.textContent.trim() || getComputedStyle(e).display === 'inline') continue;
+          n++; const r = e.getBoundingClientRect(), what = '«' + e.textContent.trim().slice(0, 30) + '»';
+          if (e.scrollWidth > e.clientWidth + 8 && !/rect\(0/.test(getComputedStyle(e).clip)) bad.push(what + ' ' + (e.scrollWidth - e.clientWidth) + ' px out of its box');
+          else if (r.right > x.right + 1 || r.left < x.left - 1) bad.push(what + ' off the screen');
+        }
+        const bubble = f.querySelector('[role="status"] > div'), title = bubble && bubble.closest('[data-need] > div').querySelector('div[lang="gn"]:not([role])');
+        if (title) { const a = bubble.getBoundingClientRect(), b = title.getBoundingClientRect(); if (a.right > b.left && a.bottom > b.top + 9 * s) bad.push('the bubble over «' + title.textContent + '», ' + Math.round((a.bottom - b.top) / s) + ' px'); }
+        return [n, bad];
+      });
+      long += n; for (const x of bad) out.push(`${id} ${game || 'tonight'}, letters ${by} times larger: ${x}`);
+    }
+    check('…a long word keeps inside its box, and a sentence in his bubble on the screen, over no title', long > 150 && !out.length, out.slice(0, 5).join(' | ') || long + ' lines');
     await ctx.close();
   }
 

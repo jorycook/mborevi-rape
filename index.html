@@ -332,10 +332,15 @@
     zoom = Math.max(zoom, already(now));
     last = now;
     var over = window.getComputedStyle(letter), bar = parseFloat(over.paddingTop) || 0, line = parseFloat(over.paddingBottom) || 0;
-    larger = letter.offsetHeight - bar - line > 105;
+    var times = (letter.offsetHeight - bar - line) / 100;
+    larger = times > 1.05;
+    if (larger) frame.style.setProperty('--letters', times.toFixed(2)); else frame.style.removeProperty('--letters');
     var says = !list && !!frame.querySelector('[data-need]'), edges = !larger || says;
     var above = edges ? Math.max(0, 36 - bar) : 0, empty = edges ? above + Math.max(0, 20 - line) : 0;
-    var full = Math.min(w * zoom / 390, 1.5), short = larger ? reach() : Math.min(need, 844), whole = Math.max(844, short);
+    /* with larger letters a board is as tall as it lays itself out (reach), and from its first question on as tall as
+       the lines still to come mostly need: or it would be drawn smaller from one question to the next */
+    var low = Math.min(need, 844), asked = larger ? reach() : low;
+    var full = Math.min(w * zoom / 390, 1.5), short = larger ? Math.max(asked, Math.min(844, low + 300 * (times - 1))) : low, whole = Math.max(844, short);
     var s = Math.min(full, h * zoom / (short - empty));
     var sideways = phoneSideways();
     var least = sideways ? (large ? Math.min(1, w / 390) : 0.2) : 0.6;
@@ -345,7 +350,7 @@
     var room = h * zoom / s, cut = Math.min(empty, Math.max(0, whole - room)), top = empty ? cut * above / empty : 0;
     var tall = Math.min(whole, Math.max(list ? LIST_H + cut : short, room + cut));
     /* (what larger letters take of that height is not there for a board's pictures) */
-    var words = larger && !list ? Math.max(0, short - Math.min(need, 844)) : 0;
+    var words = larger && !list ? Math.max(0, asked - low) : 0;
     if (words) frame.style.setProperty('--tall', tall + 'px'); else frame.style.removeProperty('--tall');
     if (tall - words !== 844) frame.style.setProperty('--list-h', tall - words + 'px'); else frame.style.removeProperty('--list-h');
     frame.style.height = tall + 'px';
@@ -571,8 +576,8 @@
   window.__tpFiles = {
     'project/App.dc.html': '7dccc297d1',
     'project/Build.dc.html': 'a3c6a694c7',
-    'project/Catch.dc.html': 'c94105e266',
-    'project/Check.dc.html': '504e78a23e',
+    'project/Catch.dc.html': 'c7d5e66f3c',
+    'project/Check.dc.html': '34e8ddb9d5',
     'project/Day.dc.html': 'cb8f2b960d',
     'project/Grade.dc.html': 'f6f1a7f448',
     'project/Grownups.dc.html': 'a7b4613ac3',
@@ -581,13 +586,13 @@
     'project/Jars.dc.html': 'fb3a9dc4a9',
     'project/Letters.dc.html': 'f46fcd3c2b',
     'project/Main.dc.html': '642596adbe',
-    'project/Make.dc.html': '9fa3d84885',
-    'project/Map.dc.html': '90bf045f06',
+    'project/Make.dc.html': 'cd8f3b284f',
+    'project/Map.dc.html': '19167933db',
     'project/Mborevi.dc.html': '50c702f445',
-    'project/Meet.dc.html': 'ea7b9fd496',
+    'project/Meet.dc.html': '6f79cba5d8',
     'project/Order.dc.html': '0b2e2d914d',
-    'project/Pairs.dc.html': '91fdeb2c1c',
-    'project/Pick.dc.html': '4c5ba81fee',
+    'project/Pairs.dc.html': 'c95b6aeb00',
+    'project/Pick.dc.html': '77457d7845',
     'project/Players.dc.html': 'ef217b7f17',
     'project/Ready.dc.html': '55412bcb14',
     'project/Say.dc.html': 'b53c15c85f',
@@ -595,11 +600,11 @@
     'project/Shine.dc.html': '2a13d09221',
     'project/Sky.dc.html': 'e4cdb95487',
     'project/Story.dc.html': '4a110b76f7',
-    'project/Tonight.dc.html': 'd347152b4f',
+    'project/Tonight.dc.html': '090c2120bd',
     'project/Welcome.dc.html': 'e06f59daea',
     'project/Words.dc.html': 'fcd9a97ee7',
-    'project/YesNo.dc.html': 'f20810238a',
-    'project/tp-course.js': '9c01b8f168',
+    'project/YesNo.dc.html': 'd64bd4b8c5',
+    'project/tp-course.js': 'c12daee705',
     'project/tp-grades.js': '33c04a98f4',
     'project/tp-pics.js': 'a30a305321',
     'project/tp-sky.js': '53c551a285',

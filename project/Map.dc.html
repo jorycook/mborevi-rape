@@ -76,7 +76,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<div style="position: relative; margin-top: 10px; display: flex; align-items: baseline; gap: 8px; min-height: 20px; white-space: nowrap; flex-shrink: 0; animation: {{ turn }}">
+<div style="position: relative; margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; min-height: 20px; flex-shrink: 0; animation: {{ turn }}">
 <span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 15px; line-height: 20px">{{ tale.gn }}</span>
 <span style="font-size: 13px; font-weight: 700; color: #CFC6FF">{{ tale.es }}</span>
 </div>
@@ -103,7 +103,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-for>
 </div>
 
-<div style="position: relative; margin-top: 14px; box-sizing: border-box; height: 92px; padding: 0 14px; border-radius: 26px; background: {{ ask.bg }}; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; min-height: 92px; padding: 3px 14px; border-radius: 26px; background: {{ ask.bg }}; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2A1B3D; animation: {{ earAnim }}">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
 </button>
@@ -399,7 +399,7 @@ const a = asks[i], w = C.whOf ? C.whOf(s, k) : blank;
 const full = i < q || (i === q && st.right);
 const now = i === q && !st.right;
 return {
-word: w.gn, size: C.chars(w.gn).length > 9 ? '12px' : C.chars(w.gn).length > 7 ? '13px' : '15px', pic: full && a ? a.right.pic : w.pic,
+word: w.gn, size: (C.sized || ((px) => px + 'px'))(C.chars(w.gn).length > 9 ? 12 : C.chars(w.gn).length > 7 ? 13 : 15, 72, w.gn), pic: full && a ? a.right.pic : w.pic,
 aria: w.es + (full && a ? ' ' + a.said.es : now ? ' (la pregunta de ahora)' : ''),
 bg: full ? '#B8F0E0' : '#FFF7EC', rim: '#3B2418', o: full || now ? 1 : 0.62, now,
 anim: full && i === q ? 'tp-pop 420ms ease-out' : 'none'

@@ -434,6 +434,15 @@ const SYNTH = [
   /* and its unit 4, the day */
   { drop: 'dayPlan', does: 'the day game: nothing to hear, its end card at once',
     probe: (h) => h.over('day', 'Day') },
+  /* a phone with larger letters: how large a long word may be in its box */
+  { drop: 'sized', does: 'a long word is as large as its board says, on a phone with larger letters too',
+    probe: (h) => [['Tonight', 'g1', 'g1u05n3', null], ['Pick', 'g1', 'g1u05n3', 'read'], ['Check', 'g2', 'g2u05c', null], ['Catch', 'g1', 'g1u05n3', 'catch'], ['Make', 'g3', 'g3u02n3', 'make'], ['Map', 'g3', 'g3u02n2', 'wh']].forEach(([b, g, id, game]) => {
+      const st = h.step(g, 'L1', id, { game }), got = h.draw(b, st, id + ' ' + b), want = h.whole(() => h.draw(b, st, id + ' ' + b + ' (the whole engine)'));
+      if (!got || !want) return;
+      const now = h.snap(got.v), whole = h.snap(want.v), plain = whole.replace(/min\((\d+px), calc\([\d.]+px \/ var\(--letters, 1\)\)\)/g, '$1');
+      if (plain === whole) h.fail('with sized ' + b + ' at ' + id + ' holds no word to its box: the check is not reached');
+      if (now !== plain) h.fail(b + ' at ' + id + ' does not write its words as large as it says');
+    }) },
   { drop: 'jarOf', does: "a word's letter of two is not marked on its card",
     probe: (h) => {
       let n = 0;

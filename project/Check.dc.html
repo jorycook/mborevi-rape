@@ -126,13 +126,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="display: flex; flex-direction: column; align-items: center; text-align: center"><div lang="gn" style="font-size: 16px; font-weight: 800; line-height: 22px">{{ two.gn }}</div><div style="font-size: 15px; font-weight: 800; line-height: 20px; color: #5C4E86">{{ two.es }}</div></div>
 </div>
 
-<div style="position: relative; margin: 16px 0 30px; flex: 0 1 {{ cardsH }}; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px">
+<div style="position: relative; margin: 16px 0 30px; flex: 0 1 {{ cardsH }}; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(min-content, 1fr); gap: 10px">
 <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
 <button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; grid-column: {{ o.at }}; min-height: 0; box-sizing: border-box; padding: 8px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: 0 3px 0 #3B2418; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
 <sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring-card 1.4s ease-out infinite"></div></sc-if>
 <sc-if value="{{ o.naming }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -3px; border-radius: 24px; border: 4px solid #FFD34E; pointer-events: none"></div></sc-if>
-<sc-if value="{{ o.textOn }}" hint-placeholder-val="{{ false }}"><div lang="gn" style="flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.textSize }}; line-height: 1; white-space: nowrap">{{ o.text }}</div></sc-if>
-<sc-if value="{{ o.picOn }}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 100 100" aria-hidden="true" style="width: 100%; flex: 1 1 0; min-height: 0">
+<sc-if value="{{ o.textOn }}" hint-placeholder-val="{{ false }}"><div lang="gn" style="flex: 1 1 0; display: flex; align-items: center; justify-content: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.textSize }}; line-height: 1; white-space: nowrap">{{ o.text }}</div></sc-if>
+<sc-if value="{{ o.picOn }}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 100 100" aria-hidden="true" style="width: 100%; flex: 1 1 0; min-height: 60px">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
 <path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ o.pic.f2.d }}" fill="{{ o.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -175,12 +175,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-if>
 
-<div style="flex-grow: 1"></div>
+<div style="flex-grow: 1; min-height: {{ bubble.room }}"></div>
 <div style="position: relative; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0">
 <div style="position: relative; flex-shrink: 0">
-<div lang="gn" role="status" style="position: absolute; left: 70px; bottom: 70px">
+<div lang="gn" role="status" style="position: absolute; left: 70px; bottom: calc(70px + (var(--letters, 1) - 1) * 90px)">
 <sc-if value="{{ bubble.on }}" hint-placeholder-val="{{ false }}">
-<div style="padding: 6px 12px; border-radius: 16px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px; white-space: nowrap; animation: tp-pop 300ms ease-out">{{ bubble.text }}</div>
+<div style="padding: 6px 12px; border-radius: 16px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px; box-sizing: border-box; width: max-content; max-width: 300px; text-wrap: balance; animation: tp-pop 300ms ease-out">{{ bubble.text }}</div>
 </sc-if>
 </div>
 <div style="animation: tp-bob 2.6s ease-in-out infinite">
@@ -616,7 +616,7 @@ hint: hint && isT,
 opacity: st.right && !isT ? 0.55 : 1,
 off: st.right || bad ? 'true' : 'false',
 wordOn: word, head: part.head, tail: part.tail, tailBg: good ? MARK : 'transparent',
-wordSize: kind === 'rhyme' ? '20px' : C.chars(o.gn).length > 14 ? '15px' : '18px', wordWrap: kind === 'rhyme' ? 'nowrap' : 'normal',
+wordSize: kind === 'rhyme' ? '20px' : (C.sized || ((px) => px + 'px'))(C.chars(o.gn).length > 14 ? 15 : 18, 150, o.gn), wordWrap: kind === 'rhyme' ? 'nowrap' : 'normal',
 /* the card whose name plays now (the rhyme's, or a picture tapped by mistake): its border lit (still: no motion) */
 naming: st.naming === k && !finished,
 /* a tap reads the question as it is when it comes: one after the right answer, or on a card tried already, does
@@ -745,7 +745,7 @@ gap: { on: !!lt && !!lt.b, lang: st.right ? 'gn' : 'es', a: lt ? lt.a : '', b: l
 border: st.right ? '3px solid #3B2418' : '3px dashed #6B4FD8', bg: st.right ? '#B8F0E0' : '#FFFFFF', anim: st.right ? 'tp-pop 300ms ease-out' : 'none',
 aria: !lt ? '' : st.right ? target.gn : 'La palabra, letra por letra: ' + C.letters(lt.a).concat(['espacio vacío'], C.letters(lt.c)).map((l) => (l === "'" ? 'puso' : l)).join(', ') },
 line: { gn: ln ? ln.gn : '' },
-target, wordSize: C.chars(target.gn).length > 14 ? '28px' : '40px',
+target, wordSize: (C.sized || ((px) => px + 'px'))(C.chars(target.gn).length > 14 ? 28 : 40, 330, target.gn),
 two: { gn: two.gn, es: two.es },
 options, listen,
 cardsH: lt ? '104px' : opts.length > 2 ? '390px' : '190px', labelH: kind === 'rhyme' ? '22px' : lt ? '0px' : '17px',
@@ -757,7 +757,7 @@ wave: { on: wave, arcs: wave || quiet ? 0 : 1, bars: wave ? 1 : 0, mute: quiet ?
 listenAria: quiet ? (off ? 'Voz apagada' : 'Sin voz todavía') + ': mostrar la palabra escrita' : kind === 'rhyme' ? 'Escuchar la palabra y los dibujos' : kind === 'line' ? 'Escuchar la línea' : 'Escuchar la palabra',
 talk,
 say,
-bubble: { on: st.said && !st.voiced && !finished && !st.right && (!lt || quiet), text: rh ? rh.cue.gn : target.gn },
+bubble: { on: st.said && !st.voiced && !finished && !st.right && (!lt || quiet), text: rh ? rh.cue.gn : target.gn, room: quiet ? 'calc((var(--letters, 1) - 1) * 84px)' : '0px' },
 earVis: lt && quiet && !oral ? 'hidden' : 'visible',
 pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
 bigStar: C.puffyD(95, 98, 78),

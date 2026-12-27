@@ -53,6 +53,12 @@
     }
     return t.match(/[\s\S][̀-ͯ]*/g) || [];
   };
+  /* A word's size in a box so many px wide: as given, but on a phone with larger letters (--letters: how many times
+     larger, index.html) no larger than its longest word has room for, one letter with another .58 as wide as high */
+  C.sized = function (px, room, gn) {
+    var most = Math.max.apply(null, C.norm(gn).split(/\s+/).map(function (x) { return C.chars(x).length; }));
+    return 'min(' + px + 'px, calc(' + Math.max(px, Math.round(10 * room / (0.58 * (most || 1))) / 10) + 'px / var(--letters, 1)))';
+  };
   /* the letters of the achegety as a reader sees them: ch mb nd ng nt rr g̃ are one letter each */
   var DIGRAPHS = ['ch', 'mb', 'nd', 'ng', 'nt', 'rr'];
   C.letters = function (word) {

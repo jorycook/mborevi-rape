@@ -484,7 +484,7 @@ ask: () => { this.askN++; this.listenNow(); },
 bubble: {
 on: playing && !caught && (!listen || st.shown === r || (!!st.said && !st.voiced)),
 text: target.gn,
-size: listen ? '18px' : len > 12 ? '22px' : '28px',
+size: (C.sized || ((px) => px + 'px'))(listen ? 18 : len > 12 ? 22 : 28, 180, target.gn),
 anim: listen ? 'tp-pop 300ms ease-out' : enter + '0ms both'
 },
 pose: finished || st.full ? 'cheer' : caught ? 'happy' : st.oops ? 'oops' : st.said ? 'listen' : 'stand',

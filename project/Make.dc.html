@@ -443,7 +443,7 @@ const on = st.pick[k] === o.id;
 return {
 pic: o.pic, gn: o.gn, es: o.es, aria: o.gn + ': ' + o.es, on: on ? 'true' : 'false',
 /* the longest words beside their picture, a little smaller, so that they keep inside the card */
-font: row && /\S{10}/.test(o.gn) ? '15px' : '17px',
+font: (C.sized || ((px) => px + 'px'))(row && /\S{10}/.test(o.gn) ? 15 : 17, row ? 95 : 140, o.gn),
 size: row ? 62 : 84, h: row ? '76px' : '146px', way: row ? 'row' : 'column', just: row ? 'flex-start' : 'center', gap: row ? '8px' : '3px', align: row ? 'left' : 'center',
 bg: on ? '#FFE7A3' : '#FFFFFF', shadow: on ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
 anim: on && st.act === k ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (mute ? 0 : 1) ? nudge(j) : deal + j * 60 + 'ms backwards',
@@ -454,7 +454,7 @@ const chosen = (x) => (make ? make[x].filter((o) => o.id === st.pick[x])[0] : nu
 const parts = KEYS.map((x, j) => {
 const o = chosen(x), w = C.whOf ? C.whOf(s, x) : { gn: '', es: '', pic: C.pic('') }, now = making && j === st.i;
 return {
-word: w.gn, size: C.chars(w.gn).length > 7 ? '12px' : '14px', pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.65, bg: o ? '#B8F0E0' : '#FFFFFF',
+word: w.gn, size: (C.sized || ((px) => px + 'px'))(C.chars(w.gn).length > 7 ? 12 : 14, 72, w.gn), pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.65, bg: o ? '#B8F0E0' : '#FFFFFF',
 anim: o && st.act === x ? 'tp-pop 420ms ease-out' : 'none',
 aria: w.es + (o ? ' ' + o.es + '. Cambiarlo' : now ? ' (la pregunta de ahora)' : ''), off: o && !now ? 'false' : 'true',
 go: () => { if (o && !now && this.state.part === 'make' && calm()) to({ i: j }); }

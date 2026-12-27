@@ -253,7 +253,7 @@ const x = C.word(w);
 const can = app.voice !== false && C.voiced(x) && !(C.lost && C.lost(app, 'w:' + C.fold(x.gn)));
 const playing = this.state.said && this.state.on === i;
 return Object.assign(x, {
-fs: long ? '13px' : '14px', ps: long ? 44 : 52,
+fs: (C.sized || ((px) => px + 'px'))(long ? 13 : 14, 100, w.gn), ps: long ? 44 : 52,
 can, mute: !can,
 aria: 'Ehendu: ' + x.gn,
 bg: playing ? '#CFE6FF' : '#FFF7EC',
