@@ -189,7 +189,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    child reads Guarani: from 1.º grado with Guarani at home, from 2.º grado as a second language) and «Ehendu» to hear
    it again. In the app each card says its word by itself a moment after it comes in, and «Upéi» waits, dimmed, until
    the word has been heard to its end: a small child taps and taps, and cut every word short. A tap on it before the
-   word has begun says it at once; a word that cannot play (its clip missing, the voice off) keeps nobody waiting. Then
+   word has begun says it at once (while its file is still coming, «Ehendu» bounces); a word that cannot play (its clip
+   missing, the voice off), or whose file has not come in nine seconds, keeps nobody waiting. Then
    «Upéi» lights up and bounces once to say what comes next; while a word plays the speaker's bars move and Mborevi'i
    talks. The sound is a recorded clip, keyed «w:» + the word (tp-sound.js, one file per grade); where a clip is missing
    or the voice is off, Mborevi'i says the word in a bubble instead. With the voice off, and on a word that has no clip
@@ -367,7 +368,10 @@ const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' 
 /* a card heard to its end (the word, and the thing's use after it); «Upéi» waits for it, when it can play */
 if (id && st.said) this.sounded = id;
 if (id && this.sounded === id && !st.said && !this.seq) this.over = id;
-const unheard = !onText && !finished && !!act && this.over !== id && !!(S && S.has && S.has(key));
+/* (nor is one on its way passed by unheard, the grade's voice still coming on a first evening: «Upéi» waits for as long
+   as the card itself does, tpCourse.shown, and works once the word has been put, said or written) */
+const due = !!(S && S.coming && S.coming(key)) && this.heardIn !== id;
+const unheard = !onText && !finished && !!act && this.over !== id && (due || !!(S && S.has && S.has(key)));
 /* a double tap is one tap: it must not skip a card; a word still playing stops, so the next picture never comes
    with the last word. On the text card, before every line has had its turn, a tap while nothing plays plays the lines
    not heard yet, in order (a row tapped while the whole text played cut it short), and «Ehendupaite», which plays the
@@ -381,6 +385,7 @@ return;
 this.calm = Date.now();
 /* every word is heard to its end, however quick the taps: one that comes before the card has said it says it at once,
    and while it plays a tap waits */
+if (unheard && due) { this.setState({ bump: this.state.bump + 1, bumped: id }); return; }
 if (unheard) { if (this.heardIn !== id) hear(true); return; }
 if (this.seq && this.seq.stop) this.seq.stop();
 this.timers.forEach((t) => clearTimeout(t));

@@ -217,8 +217,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    The scene changes with each page and Mborevi'i walks it, facing the way he goes, and stands still once there. In
    the app each page reads itself a moment after it opens (the clip keyed «s:» + the story + «:» + the page number,
    s:rape:1…), the Guarani line marked while it plays; when that reading has ended «Upéi» bounces once, and until then
-   it waits, dimmed (a tap on it before the reading has begun begins it): the story is heard, not leafed through. Not
-   so for a page read before, on a story heard on another night, or where nothing can play: there it turns at once.
+   it waits, dimmed (a tap on it before the reading has begun begins it; while its file is still coming, nine seconds at
+   most and once, «Ehendu» bounces): the story is heard, not leafed through. Not so for a page read before, on a story
+   heard on another night, or where nothing can play: there it turns at once.
    «Ehendu», or a tap on the picture, reads the page again (not while its first reading is on: that one goes to its
    end, and «Ehendu» bounces); where a clip is missing or the voice is off, the line is only marked. With the voice
    off, and on a page that has no clip at all (held until a listener approves it: page 3 for now), the speaker is
@@ -366,7 +367,10 @@ if (id && this.sounded === id && !st.said) { this.readIn = id; this.heardOut[id]
 /* The first time a story is told «Upéi» waits until its page has been read: a child who taps ahead heard only how the
    pages begin. A page already read, a story from another night, and a page that cannot play turn at once; back is
    always free. */
-const waits = !!act && !again && !asking && !finished && !this.heardOut[id] && !!(S && S.has && S.has(key));
+/* (nor is a page passed by unheard whose clip is on its way: «Upéi» waits as long as the page itself does,
+   tpCourse.shown, and works once its line has been put, said or marked) */
+const due = !!(S && S.coming && S.coming(key)) && this.heardIn !== id;
+const waits = !!act && !again && !asking && !finished && !this.heardOut[id] && (due || !!(S && S.has && S.has(key)));
 /* a page turn: the reading stops, Mborevi'i turns to face where he goes and walks there (WALK_MS), then stands */
 const turn = (to) => {
 if (to < 0 || to >= n || to === p) return;
@@ -490,6 +494,7 @@ calm();
 /* a guess waits for its answer: the question again */
 if (asking && !chosen) { listen(); return; }
 /* a page is read to its end: a tap that comes before it has begun begins it at once */
+if (waits && due) { this.setState({ bump: this.state.bump + 1, bumped: id }); return; }
 if (waits) { if (this.heardIn !== id) hear(true); return; }
 if (p < n - 1) { turn(p + 1); return; }
 /* «Opa!»: the end card, with its star */

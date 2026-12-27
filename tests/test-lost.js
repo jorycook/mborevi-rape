@@ -29,7 +29,9 @@
    6. Every game that asks by ear, and every big star, with the file still on its way: a tap that comes before the word
       is no answer yet, neither right nor wrong. The word is put then, written, and said once the file is in; and the
       right tap after it is a first try. A question that is there to be read, or to be seen, is answered at once.
-      The letters' game is one of those: after a wrong key its word is said, once, whenever the file comes. */
+      The letters' game is one of those: after a wrong key its word is said, once, whenever the file comes. And a new
+      word, and a page of a story, are not passed by unheard: «Upéi» waits for the file, nine seconds at most, and at
+      the next card no more. */
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
@@ -386,6 +388,30 @@ function slow() {
     }
   }));
   if (keys < 60) bad('the letters with a slow voice', 'only ' + keys + ' were tried');
+  /* the words and the story's pages are heard, not leafed through, also while the voice is still on its way: «Upéi»
+     waits for it, nine seconds at most, and once: at the next card no more */
+  let cards = 0;
+  K.steps().filter((s) => s.kind !== 'check').forEach((s) => TRACKS.forEach((t) => K.games(s, t).forEach((g) => {
+    if (!/^(meet|story|tale)$/.test(g)) return;
+    const o = { late: true, game: g }, meet = g === 'meet', at = (b) => (meet ? b.c.state.i : b.c.state.p) || 0, where = s.id + ' ' + t + ' ' + g + ', the voice on its way';
+    const off = (v) => (meet ? v.nextOff : v.waits) === 'true', turn = (b, v) => { hand(700); (meet ? v.next : v.forward)(K.E); return b.draw(); };
+    let b = open(SCREEN(g), s, t, o), v = pass(b, 600);
+    if (v.wave.mute) { same(where + ': the first has no voice, and keeps nobody waiting', off(v), false); b.close(); return; }
+    same(where + ': «Upéi» waits for it', off(v), true);
+    v = turn(b, v);
+    same(where + ': a tap meanwhile turns nothing, and «Ehendu» bounces', [at(b), words(), /tp-nudge/.test(meet ? v.card.earAnim : v.bumpAnim)], [0, 0, true]);
+    pass(b, 1500); K.comes(); v = pass(b, 700);
+    same(where + ': the first is said once its file is in', [words(), off(v)], [1, true]);
+    for (let k = 0; k < 120 && off(v); k++) v = pass(b, 200);
+    v = turn(b, v); same(where + ': heard to its end, a tap turns to the next', at(b), 1);
+    b.close();
+    b = open(SCREEN(g), s, t, o); v = pass(b, 7000); const early = off(v); v = pass(b, 3500);
+    same(where + ', and never in: «Upéi» waits, then works', [early, off(v)], [true, false]);
+    v = turn(b, v); v = pass(b, 700); same(where + ', and never in: at the second it does not wait again', [at(b), off(v)], [1, false]);
+    b.close(); K.comes(); b = open(SCREEN(g), s, t, { game: g }); pass(b, 700); b.close();
+    cards++;
+  })));
+  if (cards < 60) bad('the words and the pages with a slow voice', 'only ' + cards + ' were tried');
   if (Object.keys(first).length < 8 || count.ear < 400 || count.read < 100) bad('the slow voice', 'only ' + JSON.stringify([first, count]) + ' were tried');
   console.log(count.ear + ' taps before the voice had come, in ' + Object.keys(first).length + ' games asked by ear, were no answers; ' + count.read + ' on questions to read or to see were');
 }
