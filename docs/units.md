@@ -28,6 +28,16 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    node -p "JSON.stringify(require('./tools/audio/unit.json').map((x) => x.key))" > tools/audio/keys.json
    ```
 
+   The clips go into the grade's own voice file, `project/tp-sound-g3.js`, and the tools below add to what it has. Only
+   a grade that has none yet, as 4.º grado, needs an empty one made first: another grade's file under the new name, with
+   its head and the few lines round the clips, and no clip.
+
+   ```bash
+   sed -e '/^  c\[/d' -e 's/(g3), [0-9]* clips/(g4), 0 clips/' project/tp-sound-g3.js > project/tp-sound-g4.js
+   ```
+
+   Then the clips that another grade has:
+
    ```bash
    python3 tools/audio/copy_clips.py project g3 tools/audio/keys.json tools/audio/out-copy
    ```
@@ -41,7 +51,8 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    listening page holds its best take (`merge_review.py`), and the record names it in `still_held`, with its id there
    and what the recognizer heard. The new record lists the copied keys (`copied`) and how each new clip was made
    (`voice`), and a record that lists where a copied clip is (`files`) gets the new file. Then the index of the voice is
-   written again:
+   written again, and with it the list of the voice files (`window.__tpSoundFiles` in `project/tp-sound.js`): the player
+   asks for none that is not in it, so without this a new grade would be silent in all its nights.
 
    ```bash
    node tools/audio/voiced.js

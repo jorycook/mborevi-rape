@@ -5,6 +5,7 @@
                                    site's start page, the layout passes, every game in a short window, the clips
      node tests/all.js --site      what the site adds, every part of tools/render/site-checks.js
    With words, only those whose name has one of them (node tests/all.js jars day); --list tells their names and runs none.
+   (A word that ends in a figure ends there: 'part 9' is not part 90.)
    As many at once as the computer has processors, but three where each opens a browser of its own (JOBS=1: one after
    another). Each is told as it ends, with its seconds; what those that failed have said comes at the end, whole. It
    exits with code 1 when one fails, and with 2 when no name has the words. */
@@ -68,19 +69,33 @@ const rank = (t) => { const k = LONG.findIndex((x) => (t.name + (t.more || '')).
 const screens = has('--screens') || has('--site');
 const known = ['--screens', '--site', '--list'], odd = args.filter((a) => /^--/.test(a) && known.indexOf(a) < 0);
 if (odd.length) { console.error('no such option: ' + odd.join(' ')); process.exit(2); }
-const all = (has('--site') ? inSite() : has('--screens') ? inScreens() : inNode()).filter((t) => !words.length || words.some((w) => (t.name + (t.more || '')).toLowerCase().indexOf(w) >= 0));
+const says = (name, w) => name.split(w).slice(1).some((rest) => !/\d$/.test(w) || !/^\d/.test(rest));
+const all = (has('--site') ? inSite() : has('--screens') ? inScreens() : inNode())
+  .filter((t) => !words.length || words.some((w) => says((t.name + (t.more || '')).toLowerCase(), w)));
 if (!all.length) { console.error('nothing here has ' + words.join(' or ') + ' in its name (--list tells them)'); process.exit(2); }
 if (has('--list')) { all.forEach((t) => console.log(t.name + (t.more || ''))); process.exit(0); }
 
-/* the site on a port of its own for each that asks for it, as docs/preview.md serves it by hand */
+/* the site on a port of its own for each that asks for it, one folder down as GitHub serves it, so that an address from
+   the root of the server finds nothing here either. (The folder above holds a link to this one and nothing more; it is
+   taken away at the end) */
+const DOWN = 'mborevi-rape', above = screens ? fs.mkdtempSync(path.join(os.tmpdir(), 'site-')) : '';
+if (above) {
+  const link = path.join(above, DOWN);
+  fs.symlinkSync(process.cwd(), link, 'junction');
+  process.on('exit', () => { fs.unlinkSync(link); fs.rmdirSync(above); });
+}
 const free = () => new Promise((done) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => done(port)); }); });
-const answers = (port) => new Promise((done) => { require('http').get({ host: '127.0.0.1', port, path: '/index.html' }, (r) => { r.resume(); done(r.statusCode === 200); }).on('error', () => done(false)); });
+const answers = (at) => new Promise((done) => {
+  const ask = require('http').get(at + 'index.html', (r) => { r.resume(); done(r.statusCode === 200); });
+  ask.on('error', () => done(false));
+});
 const servers = new Set(), stop = (s) => { servers.delete(s); s.kill(); };
 const serve = async () => {
-  const port = await free(), s = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { stdio: 'ignore' });
+  const port = String(await free()), at = 'http://127.0.0.1:' + port + '/' + DOWN + '/';
+  const s = spawn('python3', ['-m', 'http.server', port, '--bind', '127.0.0.1'], { cwd: above, stdio: 'ignore' });
   s.on('error', () => {}); servers.add(s);
-  for (let k = 0; k < 100 && !(await answers(port)); k++) await new Promise((r) => setTimeout(r, 100));
-  return { s, at: 'http://127.0.0.1:' + port + '/' };
+  for (let k = 0; k < 100 && !(await answers(at)); k++) await new Promise((r) => setTimeout(r, 100));
+  return { s, at };
 };
 ['SIGINT', 'SIGTERM'].forEach((x) => process.on(x, () => { servers.forEach(stop); process.exit(130); }));
 

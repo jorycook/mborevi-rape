@@ -86,7 +86,7 @@ node tests/all.js
 | [docs/units.md](docs/units.md) | adding a unit, step by step |
 | [docs/voice.md](docs/voice.md) | the listening page, the clips, how they are made and checked, a melody or a person's voice later |
 | [docs/pictures.md](docs/pictures.md) | how the pictures are drawn |
-| [docs/tests.md](docs/tests.md) | what each test looks at, and what GitHub runs at every push |
+| [docs/tests.md](docs/tests.md) | what each test looks at, what GitHub runs at a push, and when it runs nothing |
 | [docs/preview.md](docs/preview.md) | the tools that open, measure and photograph the screens |
 | [docs/README.md](docs/README.md) | every folder and file, and the records of how the Guarani was settled |
 

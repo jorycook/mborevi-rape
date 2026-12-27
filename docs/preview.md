@@ -142,12 +142,12 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   grado's units 1, 2, 3 and 4, the big stars' end cards, the path's headers, or the sky's sheets of units and the pairs
   game's word cards; several commands with a pass each make the whole, at once. A name after it looks at that screen of
   the unit alone (`--jars Check+two`), and a name with no pass at that board (`Jars.dc.html`); a name that is not there
-  is said, with exit code 2. CI runs every pass on every push (`node tests/all.js --screens`). `HINTING=none`, `slight`,
-  `medium` or `full` launches its Chromium with `--font-render-hinting=` that value (unset, nothing is passed; any other
-  value stops the run, with exit code 2). Where fonts are hinted, a line's width does not follow its size in proportion:
-  GitHub's runner lays text out as `medium` or `full` do here (headless Chromium hints in full unless told otherwise;
-  the colour fringes it also draws move no width), so `HINTING=full node tools/render/overflow.js --heads` shows what CI
-  sees.
+  is said, with exit code 2. CI runs every pass on every push but one that says «[skip ci]» (`node tests/all.js
+  --screens`). `HINTING=none`, `slight`, `medium` or `full` launches its Chromium with `--font-render-hinting=` that
+  value (unset, nothing is passed; any other value stops the run, with exit code 2). Where fonts are hinted, a line's
+  width does not follow its size in proportion: GitHub's runner lays text out as `medium` or `full` do here (headless
+  Chromium hints in full unless told otherwise; the colour fringes it also draws move no width), so `HINTING=full node
+  tools/render/overflow.js --heads` shows what CI sees.
 - `node tools/render/fits.js` opens every game of every written night on a board as short as it says it can be drawn
   (`data-need` on its root, what a small phone's window makes of it; see [The public site](site.md)): each round as it
   opens, after a miss, answered, and the end card, with the voice on and with it off, when a hint or a written line
@@ -166,7 +166,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   monkey and the jaguar page by page, the guess before the end and the map; and the third, with the race told in turns
   and a story made, told and told again, and then the unit's big star. `PART=1` to `5` (with `SITE=1`) walks one of the
   five alone, so that they can go side by side. Both exit with code 1 when the walk stops (or cannot start) or the page
-  throws an error.
+  throws an error. Through the site it stops, too, at a night of which nothing was heard (no clip started joined to the
+  loudspeaker), and when the app's own letters (`runtime/fonts/`) have not come.
 - `node tools/render/site-checks.js` checks what the site adds: progress kept (also across lessons put in, taken out and
   renamed, with two copies of the app open, and in a browser that keeps nothing), the phone's Back (also with Chrome's
   own Back button, through a small test extension), short windows and phones held sideways, a screen that fails to load

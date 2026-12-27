@@ -12,7 +12,23 @@ const recall = require('./recall.js');
 const OUT = require('path').resolve(__dirname, '..', '..') + (process.env.SITE ? '/render/site-' : '/render/walk-');
 const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.split(',').indexOf(String(n)) >= 0;
 // It exits with code 1 when the walk stopped (or could not start) or the page threw an error, so that a script or a CI
-// can tell.
+// can tell. Through the site it stops too when a night is not heard, or not drawn in the app's own letters
+// (runtime/fonts): neither changes anything that it taps.
+
+/* put into the page before its own scripts: counts the clips that start joined to the loudspeaker */
+const LISTEN = () => {
+  const { connect } = AudioNode.prototype, { start } = AudioBufferSourceNode.prototype, to = new WeakMap();
+  const joined = (node) => node instanceof AudioDestinationNode || (to.get(node) || []).some(joined);
+  window.__heard = 0;
+  AudioNode.prototype.connect = function (next) {
+    to.set(this, (to.get(this) || []).concat(next));
+    return connect.apply(this, arguments);
+  };
+  AudioBufferSourceNode.prototype.start = function () {
+    if (joined(this)) window.__heard++;
+    return start.apply(this, arguments);
+  };
+};
 (async () => {
   const log = [];
   let b = null, p = null;
@@ -57,12 +73,30 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await upei(p);
     }
   };
+  /* the families of the app's own letters, and whether any file of each has come */
+  const letters = () => p.evaluate(() => {
+    const come = {};
+    document.fonts.forEach((f) => { come[f.family] = come[f.family] || f.status === 'loaded'; });
+    return Object.entries(come);
+  });
+  /* a night walked to its end was heard, and drawn in every family */
+  const walked = async (n) => {
+    if (!process.env.SITE) return;
+    const clips = await p.evaluate(() => window.__heard), missing = (await letters()).filter((x) => !x[1]);
+    if (!clips) throw new Error('nothing was heard in night ' + n + ': no clip started joined to the loudspeaker');
+    if (missing.length) throw new Error('night ' + n + ': none of the letters ' + missing.map((x) => x[0]) + ' came');
+    log.push('night ' + n + ': ' + clips + ' clips heard');
+  };
   try {
     b = await chromium.launch();
     p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    await p.addInitScript(LISTEN);
     p.on('pageerror', (e) => log.push('pageerror: ' + String(e).slice(0, 200)));
     await p.goto(process.env.SITE ? require('./url.js').BASE + 'index.html' : require('./url.js')('App.dc.html'), { waitUntil: 'networkidle' });
     await wait(1200);
+    if (process.env.SITE && !(await letters()).some((x) => x[1])) {
+      throw new Error('none of the app\'s own letters came: all words, g̃ too, are drawn with those the phone has');
+    }
     if (part(1)) {
       await click('link', /Epáy/); await wait(900);
       await shot('01-welcome-awake');
@@ -105,6 +139,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await p.evaluate(() => { document.querySelectorAll('*').forEach((el) => { const s = getComputedStyle(el); if (s.overflowY === 'auto' && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; }); });
       await wait(400);
       await shot('12-grownups-voice');
+      await walked(1);
     }
     if (process.env.SITE && part(2)) {
       // 2.º grado's unit 6, its first night (the poem's), from the path with units 1 to 5 lit, kept on the device
@@ -136,6 +171,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /¡Vamos!/);
       await wait(1800);
       await shot('21-unit6-night-done');
+      await walked(2);
     }
     if (process.env.SITE && part(3)) {
       // 3.º grado's second night, from its path with the first night done, kept on the device
@@ -170,6 +206,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /¡Vamos!/);
       await wait(1800);
       await shot('27-grade3-night-done');
+      await walked(3);
     }
     /* a night of 3.º grado's second unit, from the path with what comes before it done, kept on the device, as far as
        its first game's end: the words from before, then the words */
@@ -221,6 +258,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /¡Vamos!/);
       await wait(1800);
       await shot('35-tales-night-done');
+      await walked(4);
     }
     if (process.env.SITE && part(5)) {
       await night('g3u02n3');
@@ -257,6 +295,7 @@ const part = (n) => !process.env.SITE || !process.env.PART || process.env.PART.s
       await click('link', /¡Vamos!/);
       await wait(700);
       await shot('43-tales-big-star');
+      await walked(5);
     }
   } catch (e) {
     log.push('stopped: ' + String(e).split('\n')[0].slice(0, 300));

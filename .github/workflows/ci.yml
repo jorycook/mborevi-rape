@@ -1,5 +1,7 @@
-# The checks, on every push (main's too) and every pull request, and on demand. They are those of tests/all.js, which
-# runs as many at once as the machine has processors, so that the same command gives the same here and at home:
+# The checks, on every push (main's too) and every pull request, and on demand. But a push whose last commit says
+# «[skip ci]» is checked by nobody, though the site goes live all the same, so the last commit pushed to main never says
+# it. They are those of tests/all.js, which runs as many at once as the machine has processors, so that the same command
+# gives the same here and at home:
 # - the app's logic in Node (node tests/all.js): every tests/test-*.js, each grade played in each track, every board's
 #   logic; and the voice check's own tests (numpy and scipy installed for those on waves and of the MP3 step);
 # - what a browser draws (node tests/all.js --screens): five nights played through the site's start page (1.º grado's
@@ -7,9 +9,11 @@
 #   map and makes a story), every pass of tools/render/overflow.js (each board, the sky's sheets, the pairs game's word
 #   cards, the path's headers, 2.º grado's unit 6 and all of 3.º grado's, the big stars' end cards, the app's other
 #   screens), every game drawn as short as a small phone's window makes it (fits.js), with the voice on and off, the
-#   share picture (site/og.png) held to what tools/render/site-images.js draws, and every voice clip decoded.
+#   share picture (site/og.png) held to what tools/render/site-images.js draws, and every voice clip decoded;
+# - what the start page promises to small fingers and worried parents (node tests/all.js --site, ten short parts of
+#   tools/render/site-checks.js; the step below says which).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
-# On demand (Actions, «CI», «Run workflow», with its box ticked), each in a job of its own: what the site adds
+# On demand (Actions, «CI», «Run workflow», with its box ticked), each in a job of its own: all that the site adds
 # (tools/render/site-checks.js, by node tests/all.js --site), after tests/faults.js, which tries the tests themselves
 # with faults put into a copy of the app; and tools/render/mix-check.js. GitHub Pages publishes the site from the branch
 # itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going live.
@@ -71,6 +75,15 @@ jobs:
 
       - name: What a browser draws (tests/all.js --screens)
         run: node tests/all.js --screens
+
+      # the share tags and the icons (9), «Abrir sin lo jugado» (25), a file missing from the site (28), the grown-ups'
+      # door that no tap opens (38), the space bar (51), a finger that slides or rests (57), a page two fingers enlarged
+      # (58), the grown-ups' screen on paper and the app on the home screen (69), «1 o 2 megas» and the app without a
+      # connection (72), the browser asked to keep the stars (73)
+      - name: What the start page promises (tests/all.js --site, its short parts)
+        run: >-
+          node tests/all.js --site 'part 9' 'part 25' 'part 28' 'part 38' 'part 51'
+          'part 57' 'part 58' 'part 69' 'part 72' 'part 73'
 
   # what the site adds to the app, and before it whether the tests are awake: small faults put into a copy of the app
   # one at a time, each to be seen by the test named beside it

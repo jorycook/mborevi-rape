@@ -1,5 +1,5 @@
-/* The app's boards played in Node as a child plays them on a phone, for tests/test-tales.js, test-help.js,
-   test-lost.js, test-games.js, test-recall.js and test-star.js (this file is no test of its own): a clock of its own;
+/* The app's boards played in Node as a child plays them on a phone, for the tests that play the boards (this file is no
+   test of its own; grep -l child.js tests/*.js names those that ask for it): a clock of its own;
    a sound on it, whose every clip lasts CLIP ms (or the words longer: lasts) and plays to its end unless another one
    begins (cuts), beside the short sounds that are no voice (beeps: right, wrong, pair, star); the voice can be off, the
    clips missing, the grade's voice file failed or still on its way (late, until comes()); a finger that touches the screen (hand), each time at another place or again and again at

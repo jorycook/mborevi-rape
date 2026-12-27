@@ -596,8 +596,20 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
     return want;
   };
   const kickers = (nights) => [...new Set(nights.map((s) => (C.meta(s.grade).label + ' · unidad ' + s.unit).toUpperCase()))];
-  /* the list a board shows, held to those nights: the units in their order, then every line of each */
+  /* what a row's speaker plays (C.listen, here only written down) */
+  const heard = (rows) => {
+    const listen = C.listen, keys = [];
+    C.listen = (board, key) => { keys.push(key); };
+    rows.forEach((r) => r.listen());
+    C.listen = listen;
+    return keys;
+  };
+  /* the list a board shows, held to those nights: the units in their order, then every line of each, whose speaker
+     says that line and no other */
   const holdTo = (v, nights, where) => {
+    const rows = [].concat(...v.groups.map((x) => x.items)), keys = heard(rows);
+    const other = rows.findIndex((r, i) => keys[i] !== 'w:' + C.fold(r.gn)), its = (rows[other] || {}).gn;
+    check(where + ': each speaker says the words beside it', other < 0, '«' + its + '» plays ' + keys[other]);
     check(where + ': the units, the one last played first', v.groups.map((x) => x.kicker).join() === kickers(nights).join(), v.groups.map((x) => x.kicker));
     const want = holds(nights), got = [].concat(...v.groups.map((x) => x.items)).map((r) => [r.gn, r.es, r.role, r.head]);
     const same = got.length === want.length && want.every((w, i) => got[i][0] === w[0] && got[i][1] === w[1] && got[i][3] === w[3]
@@ -795,6 +807,11 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   check('the voice\'s card says to turn the volume up', within('Grownups', '¿No se escucha? Subí el volumen del aparato.').join() === 'voice.on' && see().voice.on === true);
   a.act.save({ voice: false });
   check('…not with the voice off', see().voice.on === false);
+  /* the card's switch: from off to on, and off again, in what the app keeps */
+  see().voice.toggle();
+  check('the switch of the voice turns it on', a.state.voice && see().voice.on, 'it stays off');
+  see().voice.toggle();
+  check('the switch of the voice turns it off again', a.state.voice === false && !see().voice.on, 'it stays on');
 }
 /* the points of the program under a unit's words: only there, for the units that have them, each page as MEC.md has it */
 {

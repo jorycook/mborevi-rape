@@ -13,6 +13,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const B = (name) => 'project/' + name + '.dc.html', C = 'project/tp-course.js', G = 'project/tp-grades.js', SOUND = 'project/tp-sound.js', SITE = 'index.html';
+const SKY = 'project/tp-sky.js', DC = 'runtime/dc.js';
 
 /* what a child would meet · the file · what is there · what is put in its place · the test that must tell */
 const FAULTS = [
@@ -31,6 +32,39 @@ const FAULTS = [
   ['the big star shows the morning where the afternoon is said', C, "{ gn: 'pyhareve', es: 'a la mañana', pic: 'ára-pyhareve' }, { gn: \"ka'aru\", es: 'a la tarde', pic: \"ára-ka'aru\" }", "{ gn: 'pyhareve', es: 'a la mañana', pic: \"ára-ka'aru\" }, { gn: \"ka'aru\", es: 'a la tarde', pic: 'ára-pyhareve' }", 'test-bigstar.js'],
   ['the big star tells the meaning of a word whose first letter it asks', C, "hide: mode === 'first' || mode === 'start' };", 'hide: false };', 'test-engine.js'],
   ['a right guess in «¿Sí o no?» takes a word missed off those to go over', C, "ok && st.game === 'yesno' ? st.missed : ", '', 'test-engine.js'],
+  /* the engine: what was played, kept and counted */
+  ['a night played whole is to be played again once its games are others', C, '    if (had.ok) return true;\n', '',
+    'test-engine.js'],
+  ['from the night just played he walks back to one left behind, not on to the next', C,
+    'for (var j = i + 1; j < list.length; j++) if (', 'for (var j = 0; j < list.length; j++) if (', 'test-engine.js'],
+  ['a child with nights left in their own grade is sent to a lower one meanwhile', C,
+    '    if (home && left(home)) return home;\n', '', 'test-engine.js'],
+  ['of the two results of a big star, in two copies of the app, the worse one stays', C,
+    'b.stars > a.stars || (b.stars === a.stars && b.score > a.score) ? b : a; }',
+    'b.stars < a.stars || (b.stars === a.stars && b.score < a.score) ? b : a; }', 'test-engine.js'],
+  ['the words learnt in every grade are counted in each', C,
+    '      if (g && C.gradeOf(id) !== g) return;\n      var s = C.session(id);', '      var s = C.session(id);',
+    'test-engine.js'],
+  /* the player */
+  ['no word sounds on any phone: its clip is not joined to the loudspeaker', SOUND,
+    '        node.connect(ctx.destination);\n', '', 'test-tune.js'],
+  ['no word starts on any phone', SOUND, '        else node.start();\n', '', 'test-tune.js'],
+  ['a right answer and a mistake make no sound', SOUND,
+    '        g.connect(c.destination);\n        o.start(at);', '        o.start(at);', 'test-tune.js'],
+  ["Mborevi'i never says a word: the file of his lines is not in the player's list", SOUND,
+    '"tp-sound-pre.js", "tp-sound-ui.js"];', '"tp-sound-pre.js"];', 'test-engine.js'],
+  /* the site round the app, which GitHub serves from a folder (index.html's too is seen here without a browser) */
+  ['on GitHub the app never opens without a connection: its worker is asked for at the root of the server', SITE,
+    "sw.register('sw.js')", "sw.register('/sw.js')", 'test-boards.js'],
+  ["the app's icon on a phone opens a page that is not there", 'manifest.webmanifest',
+    '"start_url": "./"', '"start_url": "/"', 'test-boards.js'],
+  /* what draws the boards on the site */
+  ["the app's own letters are not taken: g̃ is drawn with those that the phone has", DC,
+    'if (href.indexOf(k) === 0) return', 'if (href.indexOf(k) === 1) return', 'test-boards.js'],
+  ['where a board has nothing to say the screen says «false»', DC,
+    'if (v == null || v === false || v === true)', 'if (v == null)', 'test-boards.js'],
+  ['a screen that cannot be had leaves the page empty, with no way back', DC,
+    'whole: size[0] >= 390 &&', 'whole: size[0] > 390 &&', 'test-boards.js'],
   /* listen and choose */
   ['after a mistake he says the word asked, not what the picture tapped is called', B('Pick'), "const own = 'w:' + C.fold(o.gn || '')", "const own = 'w:' + C.fold(target.gn || '')", 'test-games.js pick'],
   ['the card named after a mistake is not lit', B('Pick'), 'this.setState({ naming: k }); C.listen(this, own);', 'C.listen(this, own);', 'test-games.js pick'],
@@ -74,6 +108,22 @@ const FAULTS = [
   /* the lessons */
   ['the beans have the picture of the peanuts', G, "w('kumanda', 'poroto', 'kumanda', ['ku', 'ma', 'nda'])", "w('kumanda', 'poroto', 'manduvi', ['ku', 'ma', 'nda'])", 'test-pics.js'],
   ['the big star takes for a mistake what may come first in the morning too', G, "steps: true, foils: ['Ake', 'Akaru pyhare'],", 'steps: true,', 'test-bigstar.js'],
+  ['«Aguereko poteĩ ary», seis años, is «Tengo siete años»', G,
+    "'Aguereko poteĩ ary', 'Tengo seis años',", "'Aguereko poteĩ ary', 'Tengo siete años',", 'test-lines.js'],
+  ['the ñandú and the tortoise met in the morning, and the right card shows the afternoon', G,
+    "es: 'Se encontraron a la mañana.' },\n                pick('pyhareve', 'a la mañana', 'ára-pyhareve'), " +
+      "[pick(\"ka'aru\", 'a la tarde', \"ára-ka'aru\")",
+    "es: 'Se encontraron a la mañana.' },\n                pick('pyhareve', 'a la mañana', \"ára-ka'aru\"), " +
+      "[pick(\"ka'aru\", 'a la tarde', 'ára-pyhareve')", 'test-tales.js'],
+  /* the sky */
+  ["a star of 1.º grado's figure is drawn out of its card", SKY,
+    '[[34,30],[52,24],', '[[34,30],[52,124],', 'test-sky.js'],
+  ['the lines of the tapir of the north join other stars', SKY,
+    '"lines":[[0,1],[1,2],[2,3],[3,4],[2,5],[1,5]]', '"lines":[[0,1],[1,3],[3,2],[2,4],[3,5],[1,5]]', 'test-sky.js'],
+  ['the Pleiades come back in July, not in June', SKY,
+    'vuelve a verse en junio, antes', 'vuelve a verse en julio, antes', 'test-sky.js'],
+  ['where the tapir goes to drink, the picture has no stream', SKY,
+    '"scene":"stream"', '"scene":"night"', 'test-sky.js'],
   /* what a screen shows and says, beside right and wrong */
   ['the syllables tapped are written in the boxes from the end', B('Build'), "t: i < got.length ? got[i] : '',", "t: i < got.length ? got[got.length - 1 - i] : '',", 'test-shown.js build'],
   ['he walks backwards across the story', B('Story'), 'flip: dx < 0 ? true : dx > 0 ? false : this.state.flip', 'flip: dx < 0 ? false : dx > 0 ? true : this.state.flip', 'test-shown.js story'],
@@ -110,6 +160,10 @@ const FAULTS = [
   ['the television that is on is drawn dark', B('House'), 'face: tv ? 1 : 0,', 'face: tv ? 0 : 1,', 'test-shown.js house'],
   ['under Héẽ it says «No»', B('YesNo'), "{ gn: 'Héẽ', es: 'Sí',", "{ gn: 'Héẽ', es: 'No',", 'test-shown.js yesno'],
   ["the path's stars have the unit's number, not the night's", B('Main'), 'num = String(s.night);', 'num = String(s.unit);', 'test-shown.js main'],
+  ["a word's speaker in «Palabras para practicar» says another word", B('Words'),
+    'C.listen(this, it.key); }', "C.listen(this, 'w:' + it.id.slice(1)); }", 'test-grownups.js'],
+  ['the switch of the voice does nothing', B('Grownups'),
+    'act.save({ voice: !voiceOn });', 'act.save({ voice: voiceOn });', 'test-grownups.js'],
   ['a unit opened from the sky of another grade opens in the grade in play', B('Sky'), 'act.view(u.n, g.code)', 'act.view(u.n)', 'test-shown.js sky'],
   ['the voice switch says «no» while it is on', B('Grownups'), "label: voiceOn ? 'sí' : 'no',", "label: voiceOn ? 'no' : 'sí',", 'test-shown.js grownups'],
   ['a big star of one small star shows two, one of three none', B('Grownups'), '[0, 1, 2].filter((i) => i < got)', '[0, 1, 2].filter((i) => i >= got)', 'test-shown.js grownups'],

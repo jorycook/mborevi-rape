@@ -8,6 +8,7 @@
    - The first game, the story, the word to build and the letters: a tap on the big picture plays its word or page.
    - The vowels (1.º grado, unit 2, night 1): each letter above plays a word of the night that starts with it, unless
      the round is answered or a word of the six cannot be heard; the letters of the other nights are for looking.
+   And what a child who speaks Spanish at home holds on to, the Spanish of all that is said, is right (below).
    Usage: node tests/test-lines.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {}, removeEventListener() {} }; global.navigator = {};
@@ -187,6 +188,46 @@ nights.filter(({ s }) => s.data.letters && s.data.letters !== 'first').forEach((
   const v = mount('Letters', 'g1', 'L1', 'g1u02n1', 'letters').v();
   check('a vowel whose word cannot be heard: all six are for looking', !v.keyStrip && v.plainStrip);
   window.__tpVoiced = has;
+}
+
+/* ---------- the Spanish of what is said ----------
+   Each word, line, answer and card of the nights has the Spanish that the listening page (voces/clips.json) gives its
+   clip, where whoever listens reads it beside the voice. Capitals, marks and what stands before a noun («el ñandú»,
+   «en el campo») make no difference. These say it otherwise on purpose: what is said, its Spanish in the lessons and
+   there, and why */
+const OTHERWISE = [
+  ["Mba'éichapa?", '¿Cómo estás?', '¡Hola! ¿Cómo estás?', 'it greets and it asks: here it is the question'],
+  ['Che réra…', 'Me llamo…', 'Me llamo… (decí tu nombre)', 'what the child does then is told once, with its line'],
+  ['po', 'cinco', 'mano', 'one word, and one clip, for the hand and for five'],
+  ['Che po', 'Mi mano (¡tiene cinco dedos!)', 'Mi mano', 'why five is called as the hand'],
+  ["ñe'ẽ", 'palabra, idioma', 'palabra, lengua', '«lengua» is the tongue too, which has another word'],
+  ['Tesa', 'Ojos', 'ojo', 'a child points at both, and Guarani needs no plural'],
+  ['pypore', 'huellas', 'huella', 'the monkey sees many'],
+  ['Akaru pyhare.', 'Ceno a la noche.', 'Ceno', 'the day asks when, and the sentence says it']
+];
+{
+  const there = {}, met = new Set();
+  JSON.parse(fs.readFileSync('voces/clips.json', 'utf8')).forEach((c) => {
+    if (c.status !== 'alt') there[c.key] = String(c.es).split(' · ')[0]; /* (a note on the clip comes after the dot) */
+  });
+  const bare = (es) => es.toLowerCase().replace(/[.!?¡¿]/g, '').replace(/^(en |al? )?((el|la|los|las|un|una) )?/, '');
+  let beside = 0;
+  const look = (x, id) => {
+    if (!x || typeof x !== 'object') return;
+    [[x.gn, x.es], [x.full, x.fullEs]].forEach(([gn, es]) => {
+      const page = gn && es && there['w:' + C.fold(gn)];
+      if (!page) return;
+      beside++;
+      if (bare(es) === bare(page)) return;
+      const why = OTHERWISE.find((o) => C.fold(o[0]) === C.fold(gn) && o[1] === es && o[2] === page);
+      met.add(why);
+      check(id + ' «' + gn + '»: its Spanish is not the listening page\'s', !!why, '«' + es + '», not «' + page + '»');
+    });
+    Object.values(x).forEach((y) => look(y, id));
+  };
+  nights.forEach(({ s }) => Object.values(s.data).forEach((x) => look(x, s.id)));
+  check('too few texts were found on the listening page', beside > 500, beside);
+  OTHERWISE.forEach((o) => check('no lesson says «' + o[0] + '» as OTHERWISE has it any more', met.has(o), o[1]));
 }
 
 console.log(lines + ' lines of the child\'s own said; ' + asks.length + ' requests');

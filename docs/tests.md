@@ -11,7 +11,8 @@ with four): every `tests/test-*.js`, each grade played from end to end in each t
 told as it ends; what those that failed have said comes at the end. With words it runs only those whose name has one of
 them (`node tests/all.js jars day`), and `--list` tells the names. Two more runs need a browser (see [Previewing
 locally](preview.md)): `node tests/all.js --screens`, everything that is measured on the screens, and `node tests/all.js
---site`, every part of `site-checks.js`, some at a time. Each opens the site on servers of its own.
+--site`, every part of `site-checks.js`, some at a time. Each opens the site on servers of its own, one folder down, as
+GitHub serves it.
 
 Each test also runs by itself:
 
@@ -91,7 +92,11 @@ its one line fits (never under 18 px) with at least 1 px to spare in the header,
 its size in proportion (held with stand-in rulers whose lines are 6, 4.6 or 12 px wider than in proportion under 28 px,
 down to 19 or 18 px: one quarter pixel smaller, or three); the pairs game writes a word card's word whole (it wraps only
 at its spaces, at 32 px, or half a pixel smaller at a time until its widest word fits the card, never under 12 px),
-measured in the card's own font and again as each font comes in.
+measured in the card's own font and again as each font comes in. Then the site's files and its runtime. No address in
+them begins at the root of the server («/sw.js»): GitHub serves the site from a folder, and there it would lead nowhere.
+Three rules of `runtime/dc.js` are tried, taken from its text: a value that is false or true writes nothing on the
+screen; a screen that cannot be had says so, with the way back (it needs its `hint-size` in `App.dc.html`); and the
+letters that a board asks of Google are the site's own.
 
 ```bash
 node tests/test-mix.js
@@ -164,37 +169,40 @@ node tests/test-keyframes.js
 ```
 
 `test-keyframes.js` checks that every animation a board uses is defined in its own helmet (and App's), as in
-`tests/keyframes.css`. `test-engine.js` also checks the voice index against the clip files (and that a word in the sound
-files of two grades is one clip, on the listening page as the app plays it), the words of oral nights still without a
-voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the rotation of games, and that no round
-puts look-alike pictures side by side (against a list of its own, so a group taken out of `C.LOOKALIKE` is caught), nor
-a scene beside a picture it shows (the dog beside the bed, and the dog), nor as a wrong picture one that shows what is
-asked too (`C.SHOWS`, and `C.ALONE` for a picture with a word said of it: against lists of its own, both ways, so that
-nothing is in one and not in the other, and by measuring the pictures: one of which half or more is of a colour is never
-a wrong picture for that colour's word), with three wrong ones left for every word, while no contrast a lesson teaches
-is kept apart (the open and the closed door), that a request for permission is asked beside the same thing wished, and
-the wish never beside its request (`C.CONTRAST`), and that the light, or the television, is asked with both its pictures
-there, on and off, whichever of the two is asked. It checks that one of a word's wrong pictures is from an earlier
-night, wherever there is one that may stand there, and one only while tonight has others, and none from a night still to
-come; that the games which ask each word twice do (`C.twice`); that on the letter nights the words brought back (`more`)
-were met before, can be heard, and have no mark where the wrong spelling beside them has one; and that a question on a
-letter of the big star has two or three keys, one right and each read otherwise (of two spellings, by the marks that one
-has and the other has not), the word whole again with the letter in its place, and never a word or a picture the attempt
-has already. It checks 1.º grado's order too: the alphabet unit second, nothing to read before it on any track, progress
-kept from before the move still on the same lessons, and the tapir walking past steps already done once the moved unit's
-big star lights; that BI builds words as often as L2; that how a night was played (by ear or reading) is kept with it
-and counted by it; that the letter game is never given by ear with fewer than two words heard; 2.º grado's letter nights
-(every word starts with one of the night's keys and every key starts a word; every wrong spelling is its word with a
-tilde or nasal mark changed; the rule's example is never a word of its night; the strings are NFC with the ASCII puso;
-each night is read, with its dialogue); 1.º grado's grade card, right after the age, and its question and answer; the
-big star's review words (also on a big star played again with every unit lit: only words of the units before it, never
-one the unit teaches too); «Mientras tanto» (the nearest grade below the child's own with nights left); a unit of
-another grade reopened from the sky (Back and «¡Vamos! A la noche de hoy» lead back to the grade in play, which is the
-one kept); a word due while its voice file is still coming (kept written however long, then played); and the order game
-on the two story nights: after the story on every track, a listening game whatever the track, never on a night without a
-story, and a night half played before it came keeps its game and its story (a night played through stays done). And
-`tpCourse.sampleOf` opens a game only on a night that plays it on that track, and `runlogic.js` fails such a step, or
-one another board shows.
+`tests/keyframes.css`. `test-engine.js` also checks the voice index, and the list of the sound files, against the files
+there are (and that a word in the sound files of two grades is one clip, on the listening page as the app plays it), the
+words of oral nights still without a voice (`tests/unvoiced.json`; `--write` updates it once clips are approved), the
+rotation of games, and that no round puts look-alike pictures side by side (against a list of its own, so a group taken
+out of `C.LOOKALIKE` is caught), nor a scene beside a picture it shows (the dog beside the bed, and the dog), nor as a
+wrong picture one that shows what is asked too (`C.SHOWS`, and `C.ALONE` for a picture with a word said of it: against
+lists of its own, both ways, so that nothing is in one and not in the other, and by measuring the pictures: one of which
+half or more is of a colour is never a wrong picture for that colour's word), with three wrong ones left for every word,
+while no contrast a lesson teaches is kept apart (the open and the closed door), that a request for permission is asked
+beside the same thing wished, and the wish never beside its request (`C.CONTRAST`), and that the light, or the
+television, is asked with both its pictures there, on and off, whichever of the two is asked. It checks that one of a
+word's wrong pictures is from an earlier night, wherever there is one that may stand there, and one only while tonight
+has others, and none from a night still to come; that the games which ask each word twice do (`C.twice`); that on the
+letter nights the words brought back (`more`) were met before, can be heard, and have no mark where the wrong spelling
+beside them has one; and that a question on a letter of the big star has two or three keys, one right and each read
+otherwise (of two spellings, by the marks that one has and the other has not), the word whole again with the letter in
+its place, and never a word or a picture the attempt has already. It checks 1.º grado's order too: the alphabet unit
+second, nothing to read before it on any track, progress kept from before the move still on the same lessons, and the
+tapir walking past steps already done once the moved unit's big star lights, on to the next one left and never back past
+the one just played while there is one after it; that BI builds words as often as L2; that how a night was played (by
+ear or reading) is kept with it and counted by it; that a night kept as played whole stays so, whatever its games are
+now; that where two copies of the app come together the better result of a big star stays; that the words learnt are
+those of the nights played whole, and in a grade's count that grade's alone; that the letter game is never given by ear
+with fewer than two words heard; 2.º grado's letter nights (every word starts with one of the night's keys and every key
+starts a word; every wrong spelling is its word with a tilde or nasal mark changed; the rule's example is never a word
+of its night; the strings are NFC with the ASCII puso; each night is read, with its dialogue); 1.º grado's grade card,
+right after the age, and its question and answer; the big star's review words (also on a big star played again with
+every unit lit: only words of the units before it, never one the unit teaches too); «Mientras tanto» (the child's own
+grade while it has nights left, else the nearest one below it that has); a unit of another grade reopened from the sky
+(Back and «¡Vamos! A la noche de hoy» lead back to the grade in play, which is the one kept); a word due while its voice
+file is still coming (kept written however long, then played); and the order game on the two story nights: after the
+story on every track, a listening game whatever the track, never on a night without a story, and a night half played
+before it came keeps its game and its story (a night played through stays done). And `tpCourse.sampleOf` opens a game
+only on a night that plays it on that track, and `runlogic.js` fails such a step, or one another board shows.
 
 ```bash
 node tests/test-ear.js
@@ -339,7 +347,8 @@ own: every tick scheduled at once, 50 ms after the output runs, with the synthet
 for media playback (the iPhone's silent switch); an output that starts late (the ticks wait for it) or not within
 1.5 s (the run is silent, and nothing sounds late); a clock that stands still; a word played during a run, which never
 stops it; and every way a run ends (by itself, its handle, `stop()`, the page put aside, an output replaced at the next
-tap), each tone stopped and disconnected.
+tap), each tone stopped and disconnected. It also holds that a word is heard at all: its clip is started, once, and
+joined to the output, as is each tone of the short sounds that are no voice (right, wrong, a pair, a star).
 
 ```bash
 node tests/test-u6-say.js
@@ -414,13 +423,14 @@ node tests/test-tales.js
 
 `test-tales.js` plays that unit's games as the boards deal them, on every track, with the voice, with it off and with no
 clip at all. A page of a tale is heard to its end before the next one comes, however quick the taps; the guess waits for
-a picture, and the end card never says that the child was wrong. On the map one of the two wrong answers is the right
-one to another question of the tale, the Spanish waits until a card is tapped, a miss opens the page that tells the
-answer, two misses ring the right card alone, and looking at the page first is no miss. Each of the 144 stories a child
-can make is told in the words the lesson has for it, with nobody in its picture on top of another or out of it, and the
-star is won once, however many stories are made; a hand that never stops choosing comes to the end of its story too.
-Then a child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by keys or hears
-the screen read.
+a picture, and the end card never says that the child was wrong. On the map the right card says what the whole answer
+and the tale's page say, each card shows its own word's picture (an hour's, that hour), one of the two wrong answers is
+the right one to another question of the tale, the Spanish waits until a card is tapped, a miss opens the page that
+tells the answer, two misses ring the right card alone, and looking at the page first is no miss. Each of the 144
+stories a child can make is told in the words the lesson has for it, with nobody in its picture on top of another or out
+of it, and the star is won once, however many stories are made; a hand that never stops choosing comes to the end of its
+story too. Then a child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by keys
+or hears the screen read.
 
 ```bash
 node tests/test-g3-unit3.js
@@ -516,6 +526,16 @@ place. A letter, a tilde or a puso that is not the recorded one fails too. So no
 goes into a record first.
 
 ```bash
+node tests/test-sky.js
+```
+
+`test-sky.js` holds the sky (`project/tp-sky.js`). Each grade's figure has a star for each of the grade's units, whole
+inside its card, and its lines join stars that are there. And what every figure and every page of the sky's story shows
+and says (a page's picture beside its words, when a figure is seen, who tells of it) is what `tests/sky.json` has, so
+that two pages cannot change places, nor the Pleiades their month, unseen. After a change that is meant, `node
+tests/test-sky.js --write` takes that snapshot again, and says what is new, changed or gone.
+
+```bash
 node tests/test-greetings.js
 ```
 
@@ -559,7 +579,10 @@ node tests/test-lines.js
 a picture over each line of their own in the speaking game, and in Mborevi'i's bubble, which plays the line when tapped,
 the same picture for the same line everywhere; asking leave drawn apart from the thing, and the two side by side where
 the child picks; the big picture of the first game, the story, the building and the letter game, which says its word or
-page; and 1.º grado's vowels, each of which plays a word of the night that starts with it.
+page; and 1.º grado's vowels, each of which plays a word of the night that starts with it. And it holds the Spanish of
+all that the nights say, words, lines, answers and cards, to what the listening page gives the same clip
+(`voces/clips.json`), but for a few that say it otherwise on purpose (`OTHERWISE`, each with its reason): a change of
+one is made in both places.
 
 ```bash
 node tests/test-games.js
@@ -644,19 +667,20 @@ path (all its nights and its big star open, in any order; the path stays on it, 
 «Volver al camino» or until all of it is played; Back leaves it open; the list says so and marks it), the grade changed
 with everything played kept, and what the screen says of the child (each unit's state, a bar only for an ability the
 grade has games of on this track, never more played than there are, and 3.º grado's line on the scissors and the fire).
-A grade's last big star lit before its unit's nights must leave the grade open: what Shine says and where its button
-leads, the sky, and the unit's line. Beside an engine that cannot open a unit, the units must be a list to read. And
-«Palabras para practicar»: the night last played first, each word once, each dialogue once, whole and in its order, with
-whose each line is, the tips on saying them after all of them; and a unit's own words, played or not, with how many have
-no voice yet, and the points of the MEC's program it covers, each with its pages as MEC.md has them. With another grade
-in play the screen says how the child's own goes. On Android, in a tab, it says how to have the app on the home screen,
-with a button only while the browser offers it, and asks once; the keys that make the app large on a class's screen show
-in a wide window with a mouse, and «Imprimir» wherever there is one. It also holds the language of home that Preescolar
-does not ask for (its path opens with none; a later grade asks for it before it is put in play, and until it is chosen
-nothing changes; what its screen says of each choice), what is said where nothing can be kept, or over a newer version's
-record (on the grown-ups' screen, the path and the last start screen; nothing on the canvas), what the first screen and
-the grown-ups' say of working without a connection, with the iPhone's two steps in Safari, and the text about a mistake
-that can be copied, which names the unit the path shows.
+The switch of the voice turns it off and on. A grade's last big star lit before its unit's nights must leave the grade
+open: what Shine says and where its button leads, the sky, and the unit's line. Beside an engine that cannot open a
+unit, the units must be a list to read. And «Palabras para practicar»: the night last played first, each word once, each
+dialogue once, whole and in its order, with whose each line is, each speaker saying the words beside it, the tips on
+saying them after all of them; and a unit's own words, played or not, with how many have no voice yet, and the points of
+the MEC's program it covers, each with its pages as MEC.md has them. With another grade in play the screen says how the
+child's own goes. On Android, in a tab, it says how to have the app on the home screen, with a button only while the
+browser offers it, and asks once; the keys that make the app large on a class's screen show in a wide window with a
+mouse, and «Imprimir» wherever there is one. It also holds the language of home that Preescolar does not ask for (its
+path opens with none; a later grade asks for it before it is put in play, and until it is chosen nothing changes; what
+its screen says of each choice), what is said where nothing can be kept, or over a newer version's record (on the
+grown-ups' screen, the path and the last start screen; nothing on the canvas), what the first screen and the grown-ups'
+say of working without a connection, with the iPhone's two steps in Safari, and the text about a mistake that can be
+copied, which names the unit the path shows.
 
 ```bash
 node tests/test-players.js
@@ -869,10 +893,10 @@ node tests/faults.js --site
 `tests/faults.js` tries the tests themselves. It puts small faults into a copy of the app, one at a time (a picture that
 is another word's, a mistake that sounds like a right answer, a sun that rises in the west), and the test named beside
 each must fail: one that says «no problems» with its fault in place does not hold what it says it holds. The project
-itself is not touched. It takes about three minutes; the faults of `index.html` are seen only in a browser, and are
-tried only with `--site`, five minutes more. To run before a release, and after a change to a test or to what one holds:
-with words after it, it tries the faults that have one of them (`node tests/faults.js jars`), and `--list` names them
-all. A fault whose text is no longer in its file is told too, to be written again.
+itself is not touched. It takes about three minutes; the faults that only a browser shows, nearly all of `index.html`,
+are tried only with `--site`, five minutes more. To run before a release, and after a change to a test or to what one
+holds: with words after it, it tries the faults that have one of them (`node tests/faults.js jars`), and `--list` names
+them all. A fault whose text is no longer in its file is told too, to be written again.
 
 ```bash
 node tests/test-clips.js
@@ -887,16 +911,27 @@ repository (there is no `package.json`); from its root, this gets it, and the Ch
 npm install --no-save playwright@1.63.0 && npx playwright install chromium
 ```
 
-GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request: `node tests/all.js`; the
-voice check's 175 tests (`tools/audio/test_make_sound.py`, once numpy and scipy are installed at
-`tools/audio/requirements.txt`'s versions: its tests on waves run there, and the MP3 step's only where ffmpeg has LAME;
-GitHub's Ubuntu images list no ffmpeg, so that one test is skipped there, saying so); and, in Chromium, `node
-tests/all.js --screens`: five nights played through the site's start page (`walk-site.js`: 1.º grado's first, the first
+GitHub runs `.github/workflows/ci.yml` on every push (`main`'s too) and every pull request, but for a push whose last
+commit says «[skip ci]»: nobody checks that one, though the site goes live all the same. So the last commit pushed to
+`main` never says it.
+
+It runs `node tests/all.js`; the voice check's 175 tests (`tools/audio/test_make_sound.py`, once
+numpy and scipy are installed at `tools/audio/requirements.txt`'s versions: its tests on waves run
+there, and the MP3 step's only where ffmpeg has LAME; GitHub's Ubuntu images list no ffmpeg, so that
+one test is skipped there, saying so); and, in Chromium, `node tests/all.js --screens`: five nights
+played through the site's start page (`walk-site.js`: 1.º grado's first, the first
 of 2.º grado's unit 6, 3.º grado's second and the last two of its tales), every pass of `overflow.js`, every game of
 every written night drawn as short as its board says it can be, with the voice on and off, nothing past its floor or
 over another thing (`fits.js`), that `site/og.png` is the picture `site-images.js` draws now, and `test-clips.js`. The
 flow tests are all twelve, and besides its own sample a board is run on the steps that `all.js` lists: the games, texts
 and big stars of 2.º grado's unit 6 and of 3.º grado's units, and the words a night opens with.
+
+Last come ten short parts of `site-checks.js`, those that hold what the start page promises to small fingers and worried
+parents (`node tests/all.js --site 'part 9'` and so on; two minutes here, two at once): the share tags and the icons
+(9), «Abrir sin lo jugado» (25), what is said when a file is missing from the site (28), the grown-ups' door that no tap
+opens (38), the space bar (51), a finger that slides, or another that rests on the glass (57), the button that shows the
+whole of an enlarged page again (58), the grown-ups' screen on paper and its button for the home screen (69), the «1 o 2
+megas» of a first visit, and the app without a connection after it (72), and the browser asked to keep the stars (73).
 
 GitHub's runner lays text out as Chromium does here with `--font-render-hinting` `medium` or `full`: headless Chromium
 hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script passed it `none`). It

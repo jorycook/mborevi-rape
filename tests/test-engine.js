@@ -113,6 +113,15 @@ nights.forEach((s) => {
     }
   });
 });
+/* a night kept as played whole (ok) stays so, whatever its games are now: it may have been played with others */
+{
+  const st = (s, track) => ({ track, done: { [s.id]: { meet: 1, ok: 1 } } });
+  const open = nights.filter((s) => ORAL_TRACKS.some((t) => !C.complete(st(s, t), s)));
+  if (open.length) {
+    problems.push(open.length + ' nights played whole are to be played again once their games are others, ' +
+      open[0].id + ' one of them');
+  }
+}
 C.ORDER().forEach((g) => ['L1', 'L2', 'BI'].forEach((t) => {
   let run = 1, prev = '';
   C.sessions(g).filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
@@ -486,6 +495,51 @@ nights.forEach((s) => {
   Object.keys(STORE).forEach((k) => delete STORE[k]);
 }
 
+/* ---------- two copies of the app come together: of the two results of a big star the better one stays, on the screen
+   and in what is kept (the one with more stars; with as many, the one with the higher score) ---------- */
+{
+  window.__tpSite = { key: 'tp-test' };
+  const big = C.checkId('g1', 1);
+  const mine = { started: true, grade: 'g1', home: 'g1', track: 'L2' };
+  const of = (r) => Object.assign(C.fresh(), mine, { checks: { [big]: r } });
+  const tell = (st) => {
+    const r = st && st.checks[big];
+    return r ? r.stars + (r.stars === 1 ? ' star (' : ' stars (') + r.score + ' right)' : 'none';
+  };
+  const both = (here, there, best) => {
+    Object.keys(STORE).forEach((k) => delete STORE[k]);
+    C.restore(); C.store(of(there)); /* the other copy's */
+    C.restore();
+    const seen = tell(C.withKept(of(here)) || of(here));
+    C.store(of(here));
+    const kept = tell(C.restore());
+    if (seen !== tell(of(best)) || kept !== seen) {
+      problems.push('a big star of ' + tell(of(here)) + ' in this copy of the app and of ' + tell(of(there)) +
+        ' in another shows ' + seen + ' and keeps ' + kept + ': the better of the two is lost');
+    }
+  };
+  const three = { score: 5, of: 5, stars: 3 }, one = { score: 2, of: 5, stars: 1 };
+  const more = { score: 4, of: 5, stars: 2 }, less = { score: 3, of: 5, stars: 2 };
+  both(three, one, three); both(one, three, three); both(more, less, more); both(less, more, more);
+  delete window.__tpSite;
+  Object.keys(STORE).forEach((k) => delete STORE[k]);
+}
+
+/* ---------- the words learnt, which «Para grandes» counts: those of the nights played whole, and in a grade's count
+   those of that grade alone ---------- */
+{
+  const [a, b, half] = C.sessions('g1'), [c] = C.sessions('g2');
+  const st = { track: 'L2', done: Object.assign({}, C.sample('g1', 'L2', 2).done, C.sample('g2', 'L2', 1).done) };
+  st.done[half.id] = { meet: 1 };
+  [['g1', [a, b]], ['g2', [c]], ['pre', []], [undefined, [a, b, c]]].forEach(([g, nights]) => {
+    const want = new Set([].concat(...nights.map((s) => s.data.words.map((w) => w.gn)))), got = C.learned(st, g);
+    if (got.length !== want.size || got.some((gn) => !want.has(gn))) {
+      problems.push('two nights of 1.º grado and one of 2.º played whole, and one of 1.º half played: ' + got.length +
+        ' words are learnt ' + (g ? 'in ' + C.meta(g).label : 'in all') + ', not ' + want.size);
+    }
+  });
+}
+
 /* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6), of the instructions, the tales, the
    letters of two and the day (3.º grado units 1 to 4): each has its screen and its ability (the rhyme game and what a
    task needs, modes of Pick, listen, as do the house at night, the recipe in order, a mode of Order, who, where and
@@ -787,6 +841,16 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   const first = C.sessions('pre')[0];
   state.cur = first.id; C.gamesFor(first, 'L2').forEach((k) => H.finish(k));
   if (!state.walk || state.walk.to !== C.sessions('pre')[1].id) problems.push('a night finished does not walk to the next night: ' + JSON.stringify(state.walk));
+  /* with nights left on both sides he goes on, not back; back only when all after it are played */
+  const g1 = C.sessions('g1');
+  [[[0, 2], 2], [[0], 0]].forEach(([left, to]) => {
+    const st = C.sample('g1', 'L2', 999), from = g1[1].id, open = left.map((k) => g1[k].id);
+    open.forEach((id) => { delete st.done[id]; });
+    const at = (C.onward(st, from) || {}).id;
+    if (at === g1[to].id) return;
+    problems.push('from ' + from + ', with ' + open.join(' and ') + ' left to play, the tapir walks to ' + at +
+      ', not to ' + g1[to].id);
+  });
 }
 
 /* ---------- «Mientras tanto»: the child's own grade, else the nearest written grade below it with nights left ---------- */
@@ -798,6 +862,8 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   const both = Object.assign({}, two, { done: Object.assign({}, g1.done, g2.done), checks: Object.assign({}, g1.checks, g2.checks) });
   if ((C.meanwhile(both, 'g2') || {}).code !== 'pre') problems.push('with 1.º grado all played, a 2.º grado child is sent to ' + (C.meanwhile(both, 'g2') || {}).code + ', not to Preescolar');
   const pre = C.sample('pre', 'L1', 0);
+  const own = (C.meanwhile(Object.assign({}, pre, { home: 'g1' }), 'g2') || {}).code;
+  if (own !== 'g1') problems.push('a 1.º grado child with nights left there is sent to ' + own + ' meanwhile');
   if ((C.meanwhile(Object.assign({}, pre, { home: 'pre' }), 'g9') || {}).code !== 'pre') problems.push('a grade still being written does not offer the child\'s own grade (Preescolar) meanwhile');
 }
 

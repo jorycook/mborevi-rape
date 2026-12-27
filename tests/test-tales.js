@@ -3,8 +3,9 @@
    its end; with the voice off (the clips are there, the speaker is crossed out); and with no clip at all.
    - The lessons: a tale's pages have each a scene that Scene draws; its guess comes after one of them, never the last,
      between two pictures, one of them what happens; its four questions (who, where, when, what) name the page that
-     tells them, and their three pictures are distinct and never look alike; every story a child can make has its line
-     for each hero in each place, and its heroes, places, hours and things are drawn by Make.
+     tells them, whose words the right card has, and their three pictures, each its own word's, are distinct and never
+     look alike; every story a child can make has its line for each hero in each place, and its heroes, places, hours
+     and things are drawn by Make.
    - «Mombe'u» (a mode of Story): each page says itself once it is open and is heard to its end before the next one
      comes, however quick the taps (a page read before, or on another night, turns at once); at the guess «Upéi» waits
      for a picture, asking again; the picture's words are said, then what Mborevi'i answers; the choice can be changed;
@@ -39,10 +40,18 @@ const nights = C.ORDER().flatMap((g) => C.sessions(g)).filter((s) => s.kind === 
 const tales = nights.filter((s) => C.taleOf(s)), makes = nights.filter((s) => C.makeOf(s)), maps = nights.filter((s) => TRACKS.some((t) => C.gamesFor(s, t).indexOf('wh') >= 0));
 if (tales.length < 2 || !makes.length || !maps.length) { console.log('PROBLEMS:\n  the tales of 3.º grado\'s unit 2 are not written: ' + tales.length + ' tales, ' + makes.length + ' stories to make, ' + maps.length + ' maps'); process.exit(1); }
 const alike = (a, b) => a === b || C.LOOKALIKE.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0);
+/* the pictures each word of the lessons has: a card that says one shows it too, and an hour's card may show the one
+   named after it («pyhareve», ára-pyhareve) */
+const shows = {};
+nights.forEach((s) => (s.data.words || []).forEach((w) => {
+  (shows[C.fold(w.gn)] = shows[C.fold(w.gn)] || []).push(w.pic || w.gn, 'ára-' + w.gn);
+}));
 const distinct = (where, cards) => {
   cards.forEach((o, i) => {
     if (!window.__tpPics[o.picKey]) bad(where, 'the card «' + o.gn + '» has no picture (' + o.picKey + ')');
     if (!o.gn || !o.es) bad(where, 'a card without its words: ' + JSON.stringify([o.gn, o.es]));
+    const own = shows[C.fold(o.gn)] || [o.picKey];
+    if (!own.includes(o.picKey)) bad(where, 'the card «' + o.gn + '» shows the picture of another word, ' + o.picKey);
     cards.slice(0, i).forEach((x) => { if (alike(x.picKey, o.picKey) || C.fold(x.gn) === C.fold(o.gn)) bad(where, 'the cards «' + x.gn + '» and «' + o.gn + '» look alike'); });
   });
 };
@@ -66,6 +75,12 @@ tales.forEach((s) => {
     if (!(a.page >= 1 && a.page <= t.pages.length)) bad(where, '«' + a.gn + '» is told by page ' + a.page);
     if (a.foils.length !== 2 || !a.said.gn || !a.said.es) bad(where, '«' + a.gn + '»: ' + a.foils.length + ' other cards, its answer «' + a.said.gn + '»');
     distinct(where + ' «' + a.gn + '»', [a.right].concat(a.foils));
+    /* the right card says what the whole answer says, and the page that tells it */
+    const words = (gn) => ' ' + C.fold(gn).replace(/[.!?¡¿«»,:;]/g, '') + ' ';
+    [a.said, t.pages[a.page - 1] || a.said].forEach((x) => {
+      if (words(x.gn).indexOf(words(a.right.gn)) >= 0) return;
+      bad(where, '«' + a.gn + '»: the right card says «' + a.right.gn + '», which «' + x.gn + '» does not');
+    });
   });
 });
 /* the animals that went to see the jaguar are in its cave too, by the tale's own end («Ndaipóri osẽva!»): none of them

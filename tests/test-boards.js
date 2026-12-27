@@ -114,6 +114,58 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   });
 });
 if (links < 50) problems.push('only ' + links + ' links of the boards were looked at');
+/* no address begins at the root of the server («/sw.js»): GitHub serves the site from a folder, so there it would lead
+   nowhere, though it is found wherever the site itself is the root. Looked for in all that the site is made of (but the
+   voices' files): a text, an attribute or a CSS url() of one word that begins with a single «/». A «/» alone in code is
+   no address, as in split('/') */
+{
+  const ROOTED = /\b(src|href|url)(?:=["']?|\(["']?)(\/(?!\/)[^"'\s<>)]*)|(["'`])(\/(?!\/)[^"'`\s<>]*)\3/g;
+  ['.', 'project', 'runtime', 'runtime/fonts', 'voces'].forEach((dir) => fs.readdirSync(dir).forEach((name) => {
+    if (!/\.(html|js|css|webmanifest)$/.test(name) || /^tp-sound-/.test(name)) return;
+    const f = path.join(dir, name);
+    [...fs.readFileSync(f, 'utf8').matchAll(ROOTED)].forEach((m) => {
+      const to = m[2] || m[4];
+      if (to === '/' && !m[1] && /\.(js|html)$/.test(f)) return;
+      problems.push(f + ': the address «' + to + '» begins at the root of the server: GitHub serves the site from a ' +
+        'folder, and there it leads nowhere');
+    });
+  }));
+}
+/* three rules of the runtime (runtime/dc.js), taken from its text and run here:
+   - where what a board has to say is false or true it writes nothing, and not «false»;
+   - where a screen of App cannot be had it says so, with the way back, because App says that the screen fills the page
+     (hint-size): a smaller piece only leaves its place empty;
+   - where a board asks Google for its letters, as on the canvas, it takes the site's own (DC.configure in index.html):
+     the page lets in nothing of Google's, and g̃ would be drawn with whatever letters the phone has */
+{
+  const read = (f) => fs.readFileSync(f, 'utf8'), dc = read('runtime/dc.js'), at = 'https://site.test/';
+  const rule = (re, ...names) => new Function(...names, 'return ' + (re.exec(dc) || [])[1]);
+  const textOf = rule(/\n  (function textOf\([\s\S]*?\n  \})/)(), whole = rule(/\bwhole: ([^{}]*?) \}/, 'size');
+  const [, google, own] = /\bfonts: \{ '([^']+)':[^']*'([^']+)'/.exec(page) || [];
+  const fontURL = rule(/\n  (function fontURL\([\s\S]*?\n  \})/, 'options', 'document')(
+    { fonts: { [google]: own } }, { baseURI: at });
+  if (!textOf || !fontURL || whole([390, 844]) === undefined) {
+    problems.push('the three rules of runtime/dc.js that are tried here are not found in it');
+  } else {
+    const said = [false, true, null, undefined, ['a', false, 'b'], 0].map(textOf).join('|');
+    if (said !== '||||ab|0') {
+      problems.push('where a board has nothing to say, runtime/dc.js writes a word of the code on the screen: ' + said);
+    }
+    const size = (tag) => ((/\bhint-size="([^"]*)"/.exec(tag) || [])[1] || '').split(',').map(parseFloat);
+    const small = read('project/App.dc.html').match(/<dc-import\b[^>]*>/g).filter((tag) => !whole(size(tag)));
+    if (small.length) {
+      problems.push('screens of App.dc.html that runtime/dc.js takes for small pieces (hint-size), so that the page ' +
+        'stays empty when one cannot be had, with nothing said and no way back: ' +
+        small.map((tag) => /\bname="(\w+)"/.exec(tag)[1]).join(', '));
+    }
+    const far = want.filter((n) => [...read('project/' + n + '.dc.html').matchAll(/<link href="([^"]+)"/g)]
+      .some((m) => fontURL(m[1]) !== at + own));
+    if (far.length) {
+      problems.push('boards whose letters runtime/dc.js asks of another site, which the page forbids, so that every ' +
+        'word, g̃ too, is drawn with whatever letters the phone has: ' + far.join(', '));
+    }
+  }
+}
 /* every page of the site says it is UTF-8 within its first 1024 bytes, where a browser looks: a server that sends no
    charset (python's http.server, a local preview) would otherwise show «REVISIÃ³N» for «REVISIÓN» */
 ['index.html', 'runtime/board.html', 'voces/voces.html'].concat(fs.readdirSync('project').filter((f) => /\.html$/.test(f)).map((f) => 'project/' + f)).forEach((f) => {

@@ -1,8 +1,9 @@
 /* The beat of the songs and tongue twisters (tpSound.tune, since and latency, project/tp-sound.js), played on a
    stand-in for the browser's audio, with timers and a wall clock of the test's own: an output that runs at once, one
    that starts late, one that never starts, a clock that stands still, the iPhone's silent switch, and every way a run
-   ends (by itself, its handle, stop(), the page put aside), while a clip never stops it. Each case loads the sound file
-   afresh in a context of its own. Usage: node tests/test-tune.js */
+   ends (by itself, its handle, stop(), the page put aside), while a clip never stops it. And that a clip, and the short
+   sounds of right and wrong, come out of the phone: each is started, and joined to the output. Each case loads the
+   sound file afresh in a context of its own. Usage: node tests/test-tune.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const vm = require('vm');
@@ -55,10 +56,14 @@ function load(o = {}) {
     addEventListener() {}
     resume() { this.resumes++; return o.resume ? o.resume(this) : Promise.resolve(); }
     close() { this.state = 'closed'; return Promise.resolve(); }
-    /* a clip decodes on the next turn; its source node is kept to see whether it was stopped */
+    /* a clip decodes on the next turn; its source node is kept to see what it was joined to, how many times it was
+       started, and whether it was stopped */
     decodeAudioData(data, ok) { const b = { duration: 0.8 }; return Promise.resolve().then(() => { ok(b); return b; }); }
     createBufferSource() {
-      const n = { buffer: null, onended: null, stopped: false, connect() {}, disconnect() {}, start() {}, stop() { this.stopped = true; } };
+      const n = {
+        buffer: null, onended: null, outs: [], starts: 0, stopped: false,
+        connect(x) { this.outs.push(x); }, disconnect() {}, start() { this.starts++; }, stop() { this.stopped = true; }
+      };
       w.clips.push(n);
       return n;
     }
@@ -181,7 +186,10 @@ const silenced = (w) => w.osc.every((n) => n.disconnects > 0) && w.gains.every((
     const h = w.S.tune(TICKS);
     check('a clip can play during a run', w.S.play('w:mbyja') === true);
     await flush();
-    check('the clip started', w.clips.length === 1, w.clips.length);
+    const clip = w.clips[0] || { starts: 0, outs: [] }, out = w.ctx().destination;
+    check('a clip that plays is started, and once', w.clips.length === 1 && clip.starts === 1, clip.starts + ' times');
+    check('a clip that plays is heard: it is joined to the output', clip.outs.length === 1 && clip.outs[0] === out,
+      clip.outs.length ? 'no, to something else' : 'no, to nothing');
     w.S.play('w:mbyja');
     await flush();
     check('a second clip stops the first (as before)', w.clips[0].stopped && w.clips.length === 2);
@@ -193,6 +201,16 @@ const silenced = (w) => w.osc.every((n) => n.disconnects > 0) && w.gains.every((
     w.S.stop();
     check('stop() ends the clip and the run', w.clips[2].stopped && h.state === 'stopped' && silenced(w), h.state);
   }
+
+  /* ---------- the short sounds that are no voice: every tone of each comes out, the voice off too ---------- */
+  ['right', 'wrong', 'pair', 'star'].forEach((kind) => {
+    const w = load({});
+    w.S.synthetic(false);
+    check('the sound «' + kind + '» plays', w.S.beep(kind) === true && w.osc.length > 0, w.osc.length + ' tones');
+    const out = w.ctx() && w.ctx().destination;
+    check('the sound «' + kind + '» is heard: each of its tones is started, and joined to the output through its gain',
+      w.osc.every((n, i) => n.startAt !== null && n.outs[0] === w.gains[i] && w.gains[i].outs[0] === out));
+  });
 
   /* ---------- an output given up on (it went quiet) is replaced at the next tap, and its run ends with it ---------- */
   {

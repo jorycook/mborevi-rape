@@ -26,7 +26,8 @@ project/          the app as published on the canvas
   tp-sound*.js    the voice player and the clips (MP3, base64)
   canvas.json     where each board sits on the canvas (a Claude Design canvas of the project's owner)
 tests/            the app's logic run in Node, no browser (all.js runs every test), the lesson names the site has used,
-                  and every unit's big star as it is dealt (test-clips.js decodes every voice clip in Chromium)
+                  every unit's big star as it is dealt, and what the sky shows and says (test-clips.js decodes every
+                  voice clip in Chromium)
 index.html        the public site's start page (and manifest.webmanifest, for the home screen)
 sw.js             the site's service worker: the app opens without a connection after one visit
 runtime/          the runtime that plays the boards in any browser (dc.js, board.html, vendor/, fonts/)
@@ -37,7 +38,7 @@ tools/art/        draws the word pictures and the scenes (pics.js writes project
                   moves and joins their shapes)
 tools/fonts/      cuts the font Nunito to the characters the app needs
 voces/            the listening page, its clips (clips.json) and the ids they have had (ids.json)
-.github/          the checks GitHub runs on every push
+.github/          the checks GitHub runs on every push, but for one whose last commit says «[skip ci]»
 MEC.md            what the app says about the MEC's program, with the document and page, and what each unit leaves open
 PREGUNTAS.md      the open questions for a Guarani teacher, in Spanish, numbered
 docs/
