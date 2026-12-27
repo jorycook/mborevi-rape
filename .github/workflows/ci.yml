@@ -9,8 +9,9 @@
 # and the pairs game's word cards (--words), the path's header with every unit (--heads), 3.º grado's units 1 to 4
 # (--g3, --tales, --jars, --day), screen by screen, and the app's other screens (--screens).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
-# On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about 40 minutes),
-# and tools/render/mix-check.js (about 16 minutes here), in a job of its own. GitHub Pages publishes the site from the
+# On demand (Actions, «CI», «Run workflow», with its box ticked): tools/render/site-checks.js (about 40 minutes), and
+# before it tests/faults.js, which tries the tests themselves with faults put into a copy of the app (about 8), and
+# tools/render/mix-check.js (about 16 minutes here), in a job of its own. GitHub Pages publishes the site from the
 # branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going
 # live.
 name: CI
@@ -21,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       site_checks:
-        description: Also run tools/render/site-checks.js (about 40 minutes)
+        description: Also run tests/faults.js and tools/render/site-checks.js (about 50 minutes)
         type: boolean
         default: false
       mix_check:
@@ -35,7 +36,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     # bash with -eo pipefail (GitHub's default shell has no pipefail): a command that fails inside a pipe, as the walk
     # piped through tee, fails its step
     defaults:
@@ -143,18 +144,21 @@ jobs:
       # each thing to tap at least 64 px of the drawing and no star on a line of text (each exits 1 on a problem)
       - name: The sky's sheets, word cards, path headers, 3.º grado's units and the app's screens (overflow.js)
         run: |
-          node tools/render/overflow.js --words
-          node tools/render/overflow.js --heads
-          node tools/render/overflow.js --g3
-          node tools/render/overflow.js --tales
-          node tools/render/overflow.js --jars
-          node tools/render/overflow.js --day
-          node tools/render/overflow.js --screens
+          bad=0
+          for pass in words heads g3 tales jars day screens; do
+            echo "== --$pass"; node tools/render/overflow.js "--$pass" || bad=1
+          done
+          exit $bad
 
       # on the same server: every game of every written night, each round as it opens, missed and answered, on a board as
       # short as it says it can be drawn (data-need): nothing past its floor (exits 1 when something is)
       - name: Every game in a short window (fits.js)
         run: node tools/render/fits.js
+
+      # small faults put into a copy of the app one at a time: the test named beside each must see it
+      - name: The tests are awake (tests/faults.js)
+        if: ${{ inputs.site_checks }}
+        run: node tests/faults.js --site
 
       - name: What the site adds (tools/render/site-checks.js)
         if: ${{ inputs.site_checks }}

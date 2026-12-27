@@ -100,12 +100,14 @@ The Priorización curricular 2021 agrees:
   the L1 track, which reads and writes from 1.º grado, also speaks: it says the dialogues and lines of the units that
   have them («Maitei», the presentation lines of «Che rogaygua», «Ikatúpa?» and the last night of «Papapy» in 1.º grado;
   «Aikotevẽ», «Pundie», «Moõpa?» and «Purahéi ha kũjererã», the most spoken of all, in 2.º grado; the evening's talk of
-  «Mba'éichapa ojeporu?» and the race and the child's own story of «Mombe'u» in 3.º grado). It listens in each night's
-  first game, in the sky story and the tales, in putting a story's pictures in order, in finding where things are
-  («Moõpa?»), in the words that rhyme («Purahéi ha kũjererã»), in doing what is asked («Mba'éichapa ojeporu?») and in
-  saying who, where, when and what («Mombe'u»); 3.º grado's nights are the same on every track. Apart from 1.º grado's
-  first unit («Maitei»), which every track plays by ear, with its listening games, the listening games for single words
-  are left to the other tracks, since a child who speaks Guarani at home already knows those words by ear.
+  «Mba'éichapa ojeporu?», the race and the child's own story of «Mombe'u», and the talks of «Pundiekõi ha g̃» and «Ára
+  ha ára» in 3.º grado). It listens in each night's first game, in the sky story and the tales, in putting a story's
+  pictures in order, in finding where things are («Moõpa?»), in the words that rhyme («Purahéi ha kũjererã»), in doing
+  what is asked («Mba'éichapa ojeporu?»), in saying who, where, when and what («Mombe'u»), in finding the letter that a
+  word has («Pundiekõi ha g̃») and in telling when a thing is done («Ára ha ára»); 3.º grado's nights are the same on
+  every track. Apart from 1.º grado's first unit («Maitei»), which every track plays by ear, with its listening games,
+  the listening games for single words are left to the other tracks, since a child who speaks Guarani at home already
+  knows those words by ear.
 
 ### Who decides the track
 
@@ -136,9 +138,11 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | 2.º grado, «Lo que pide el programa» | Priorización p. 23 (mother tongue), p. 26 (the 2.º grado scope), item 3 (p. 26), item 12 (p. 27), items 16–17 (p. 28). Planning guide week 12 («Abecedario», p. 61) |
 | 2.º grado, unit 4 («Pundie») and «aprende las letras k, ch, s, j y h, la tilde y la marca nasal» | Planning guide, 2.º grado weeks 16 and 19 (p. 62) and 20 (p. 63); Priorización items 19–20 (p. 28) |
 | 3.º grado, «Lo que pide el programa» | Priorización p. 23 (mother-tongue scope and item 4), p. 24 (item 9), p. 26 (L2 scope and item 3), item 6 and item 11 (p. 27) |
-| 3.º grado, the six units of its outline | Planning guide, 3.º grado: week E (p. 64), weeks 4, 6 and 7 (pp. 65–66), 11 and 12 (p. 67), 14, 16 and 17 (p. 68), 19 (p. 69) and 22 (p. 70); Priorización items 3, 6, 7, 11, 14 (pp. 26–27) and 16–17 (p. 28) |
+| 3.º grado, the six units of its outline | Planning guide, 3.º grado: week E (p. 64), weeks 4, 6 and 7 (pp. 65–66), 11 and 12 (p. 67), 13 to 17 (p. 68), 19 (p. 69) and 22 (p. 70); Priorización items 3, 6, 7, 11, 13, 14 and 15 (pp. 26–27) and 16, 17, 19 and 20 (p. 28) |
 | 4.º–6.º grado, «Lo que pide el programa» | Priorización, the 2.º ciclo Guarani scope of each grade, p. 45 (written in Guarani) |
-| 3.º grado, «En la app»: «Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, y escucha cuentos y cuenta el suyo» (the rest of the line is still being written, and the screens say so) | Priorización item 3 (p. 26) and, for the recipe, item 9 of the mother-tongue table (p. 24); items 7 and 17 (pp. 27–28) |
+| 3.º grado, «En la app»: «Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, …» (what is still being written comes after «Pronto:») | Priorización item 3 (p. 26) and, for the recipe, item 9 of the mother-tongue table (p. 24); items 7 and 17 (pp. 27–28) |
+| 3.º grado, «En la app»: «aprende las letras dobles y la g̃» (unit 3) | Planning guide, 3.º grado weeks 12 (p. 67, «Digramas.») and 19 (p. 69, «Digramas nasales.»); Priorización items 19–20 (p. 28); Programa 3.º grado p. 54 («Digramas en el caso del guaraní.») |
+| 3.º grado, «En la app»: «cuenta su día» (unit 4) | Priorización items 14 (p. 27), 13 and 15 (p. 27) and 16 (p. 28); planning guide, 3.º grado weeks 4 (p. 65) and 13 to 16 (p. 68) |
 | Units of 2.º grado 5–6 and of 3.º grado 1 | Priorización item 3 (p. 26) and item 7 (p. 27); «kũjererã» is the document's own word (item 11, p. 46) |
 | 2.º grado unit 5 («Moõpa?»): its nights and the place game | Programa 2.º grado, Segunda Lengua, pp. 56–58; Priorización item 3 (p. 26); planning guide 1.º grado week E (p. 51), 2.º grado weeks 7 and 22 (pp. 59, 63) |
 | 2.º grado unit 6 («Purahéi ha kũjererã»): its poem, tongue twister and song, the rhyme game, the poem's hidden word, the beat, the song in turns with its greetings never chanted, and the big star's questions about the texts | Programa 2.º grado p. 53 (and its footnote on greetings), pp. 56–57, 63–64; Priorización items 7, 8 and 12 (p. 27); planning guide 2.º grado weeks C and D (pp. 57–58) and 7 (p. 59), 1.º grado week 7 (p. 52); Comunicación 2.º grado, guía didáctica, Unidad 1 (PDF pp. 35–36) |
@@ -173,7 +177,7 @@ does not cover the point: programs all of them, as said above.
 - **«En la app» of 2.º grado** says only what is written, and «Pronto:» for the units still being written, built from
   the units' nights so that it changes as they are written; «frases cortas» is gone until such phrases are in the app.
   The grade card of the setup and Grownups say which units can be played and which are being written, from the same
-  nights («Ya se juegan las unidades 1 y 2; las unidades 3 a 6 se están escribiendo.» for 3.º grado today; nothing for a
+  nights («Ya se juegan las unidades 1 a 4; las unidades 5 y 6 se están escribiendo.» for 3.º grado today; nothing for a
   grade written in full, as Preescolar, 1.º and 2.º grado are: `C.writtenLine` is empty), and for a grade with nothing
   written yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
 - **Vowels for L2.** L2 1.º grado now plays the letter game in the two vowel nights.
@@ -319,9 +323,9 @@ ha g̃» (see «Added: the double letters in 3.º grado»). The ch stays here, s
 
 | Night | Letter game | Words | Dialogue (Say) |
 | --- | --- | --- | --- |
-| K, ch ha s · Las letras k, ch y s | ¿Con qué letra empieza? k · ch · s | kuarahy, kavaju, Chepytyvõ, chipa, sa'yju, so'o | Kóva ha'e che sy. — Kóva ha'e che ru. |
-| J ha h · Las letras j y h | ¿Con qué letra empieza? j · h · y | jaguarete, jasy, hovy, haiha, ype, y | Hay'use. — Héẽ, ejapyhy. — Aguyje! |
-| Á ha ã · La tilde y la marca nasal | ¿Cuál está bien escrita? | óga, mbo'ehára, Jajotopáta (tilde); mokõi, morotĩ, Iporã (marca nasal) | Mba'éichapa? — Iporã, ha nde? |
+| K, ch ha s · Las letras k, ch y s | Mba'éichapa oñepyrũ? (¿Cómo empieza?) k · ch · s | kuarahy, kavaju, Chepytyvõ, chipa, sa'yju, so'o | Kóva ha'e che sy. — Kóva ha'e che ru. |
+| J ha h · Las letras j y h | Mba'éichapa oñepyrũ? (¿Cómo empieza?) j · h · y | jaguarete, jasy, hovy, haiha, ype, y | Hay'use. — Héẽ, ejapyhy. — Aguyje! |
+| Á ha ã · La tilde y la marca nasal | Mba'éichapa ojehai? (¿Cómo se escribe?) | óga, mbo'ehára, Jajotopáta (tilde); mokõi, morotĩ, Iporã (marca nasal) | Mba'éichapa? — Iporã, ha nde? |
 
 - **Every word is one the child has met**, with its gloss and picture: no new word and no new picture. The third key
   of night 2 is y, because Spanish writes the Guarani j's sound with y (the app's own gloss «yaguareté»), and y is a
@@ -333,7 +337,7 @@ ha g̃» (see «Added: the double letters in 3.º grado»). The ch stays here, s
   tilde (´): Ikatúpa; si carga al final, no. La vocal con marca nasal (~) suena por la nariz y no lleva tilde (´).»
 - **The wrong spellings** drop the word's one mark (oga, mbo'ehara, Jajotopata, mokoi, moroti); «Iporá» puts the
   tilde where the nasal mark goes, as a reader of Spanish writes a stressed last vowel (sofá).
-- **On «¿Con qué letra empieza?» the Spanish waits** for the right key: «sol», «chipa» or «carne» would give a letter
+- **On «Mba'éichapa oñepyrũ?» the Spanish waits** for the right key: «sol», «chipa» or «carne» would give a letter
   away, or point to the k, which the rule says sounds like the c of «casa».
 - **Every night is read on every track**: the words, the letter game and the dialogue.
 
@@ -848,7 +852,7 @@ changed, among others:
 
 ## Added: the double letters in 3.º grado
 
-Unit 3 of 3.º grado, «Pundiekõi ha g̃» (Las letras dobles mb, nd, ng, nt y rr, y la g̃), follows the planning guide's
+Unit 3 of 3.º grado, «Pundiekõi ha g̃» (Las letras mb, nd, ng, nt, rr y g̃), follows the planning guide's
 weeks 12 and 19 (pp. 67 and 69). Both have the aim «Aplica la grafía correspondiente para representar los sonidos.», the
 first with «Digramas.», the second with «Digramas nasales.» The Priorización 2021 has it in its Guarani table for 3.º
 grado (p. 28), and the program of the mother tongue too («Digramas en el caso del guaraní.», p. 54):
@@ -860,7 +864,7 @@ grado (p. 28), and the program of the mother tongue too («Digramas en el caso d
 | Night | Cards | What the child does |
 | --- | --- | --- |
 | Mb ha nd · Las letras mb y nd | kumanda · andai · manduvi · mbokaja · mbói | hears a word and sends its firefly to the jar of the letter it has, mb or nd («Embyaty muã»); says what there is in the field, until a snake turns up |
-| Ng ha nt · Las letras ng y nt | anguja · angu'a · kangue · pehẽngue · peteĩnte · iporãnte | puts back the letter a word has lost («¿Qué letra falta?»), ng, nt or nd; learns that each is one letter, never parted, and that -nte says «nomás»; plays a mouse that takes the moon for a piece of cheese |
+| Ng ha nt · Las letras ng y nt | anguja · angu'a · kangue · pehẽngue · peteĩnte · iporãnte | puts back the letter a word has lost («Mba'éichapa ojehai?»), ng, nt or nd; learns that each is one letter, never parted, and that -nte says «nomás»; plays a mouse that takes the moon for a piece of cheese |
 | Rr ha g̃ · Las letras rr y g̃ | karréta · arro · karréra vosa · karameg̃ua · ko'ág̃a | the fireflies again, with three jars, rr, g̃ and mb; welcomes a guest who comes by ox cart with a chest full of stars |
 
 **The same three nights on every track.** The word is said, and written with its letter missing; with the voice off, the
@@ -1075,7 +1079,7 @@ they were written, which their own records tell):
 | --- | --- | --- |
 | 1 | Mba'éichapa ojeporu? · Instrucciones: usar objetos y aparatos | week E (p. 64); Priorización item 3 (p. 26) |
 | 2 | Mombe'u · Cuentos y fábulas: quién, dónde, cuándo y qué pasó | weeks 6 and 11 (pp. 66–67); items 6 and 11 (p. 27) |
-| 3 | Pundiekõi ha g̃ · Las letras dobles mb, nd, ng, nt y rr, y la g̃ | «Digramas», week 12 (p. 67); «Digramas nasales», week 19 (p. 69); items 19 and 20 (p. 28) |
+| 3 | Pundiekõi ha g̃ · Las letras mb, nd, ng, nt, rr y g̃ | «Digramas», week 12 (p. 67); «Digramas nasales», week 19 (p. 69); items 19 and 20 (p. 28) |
 | 4 | Ára ha ára · Cada día: lo que hago y lo que quiero | weeks 4 and 13 to 16 (pp. 65, 68); items 13 to 16 (pp. 27–28) |
 | 5 | Mombe'ugua'u · Leyendas, también las del cielo guaraní | item 7 (p. 27) |
 | 6 | Ñe'ẽpoty ha maravichu · Poesías, adivinanzas y descripciones | weeks 7, 17 and 22 (pp. 66, 68, 70); item 17 (p. 28) |

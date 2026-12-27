@@ -191,32 +191,35 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   from it (all its nights open; a reload keeps it, Back leaves with it open, a tap on «Volver al camino» only says to
   hold it, and held it puts the unit away, by the keyboard and by a screen reader's second tap too, the focus then on
   the path's title), small and long phones' windows (the path whole with nothing to scroll, the grown-ups' lists as wide
-  as the window lets them), «Palabras para practicar», the iPhone advice (its two steps, in five windows, Mborevi'i
-  asleep and awake, and that it covers nothing), what the family is told where nothing can be kept (the last start
-  screen's line, the path's chip, which opens the grown-ups' screen when held), what a first visit in each grade
-  downloads, against «1 o 2 megas», and that each opens offline then, when the browser is asked to keep the data (in a
-  tab only a browser made on Chromium, from the first star on), what the family reads with letters 1.3 times larger (the
-  first screen, the chip, the last start screen and the long titles, nothing over anything), the newer games played to
-  their end with Back keeping their star (¿sí o no?, the catch, and the order game, whose question Mborevi'i asks as it
-  opens), the app in a high-contrast theme, by the space bar, and in a browser whose zoom is on as it opens, a page two
-  fingers enlarged (a round button shows the whole screen again), a tap heard while a thumb rests on the glass or as the
-  finger slides, the grown-ups' door for a screen reader's tap, the keyboard kept in the sky's sheet, a star that does
-  not open yet and shakes when touched, the words from before that open a night, a child who listens, taps ahead or does
-  nothing (a word heard to its end before «Upéi», the next one said to a screen reader, a question asked again twice and
-  then silence), the listening page (its marks kept, copied, and sent nowhere), a deploy cut halfway on a phone in the
-  charge of today's worker and of the one before, several children on one phone (one added by the animals, with Back at
-  each step; each on a path of their own; the button on the path and the board that asks who plays, aloud; a reload,
-  Back and no connection; «Quitar» and «Empezar de cero» asked once more, with no «Sí» under the finger that asks, and
-  nothing to tap under it where the answer was; two taps half a second apart on what brings the animals, which pick
-  none; away from «Para grandes» and back to the same button; the cards of the board cut through in a short window; the
-  first child taken away while another page is open on them; a phone with no room), a deploy on a phone with hardly any
-  room left, a finger that goes on tapping through a big star, a second one that taps a corner of it all the while, a
-  palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top with two children
-  and something to say there, and the words of its card's two buttons, with larger letters too; a second child in
-  Preescolar, asked no language either; the words of one unit read while another is open: they and its card say that the
-  voice could not come, and the card keeps «Volver al camino»). Its 309 checks take about 40 minutes; `ONLY=1-12,40`
-  runs those of its 80 parts alone (numbered 1 to 66 and 70 to 83), so that the whole can be split over several commands
-  at once. It runs them without a connection on a server of its own, which serves the repository as GitHub Pages does.
+  as the window lets them; in one shorter than the drawing its empty edges cut, nothing cut that scrolls, and each game
+  as large as its board can be), the note beside a phone held sideways, the grown-ups' screen and the words to practise
+  on paper, the button that puts the app on the home screen, «Palabras para practicar», the iPhone advice (its two
+  steps, in five windows, Mborevi'i asleep and awake, and that it covers nothing), what the family is told where nothing
+  can be kept (the last start screen's line, the path's chip, which opens the grown-ups' screen when held), what a first
+  visit in each grade downloads, against «1 o 2 megas», and that each opens offline then, when the browser is asked to
+  keep the data (in a tab only a browser made on Chromium, from the first star on), what the family reads with letters
+  1.3 times larger (the first screen, the chip, the last start screen and the long titles, nothing over anything), the
+  newer games played to their end with Back keeping their star (¿sí o no?, the catch, and the order game, whose question
+  Mborevi'i asks as it opens), the app in a high-contrast theme, by the space bar, and in a browser whose zoom is on as
+  it opens, a page two fingers enlarged (a round button shows the whole screen again), a tap heard while a thumb rests
+  on the glass or as the finger slides, the grown-ups' door for a screen reader's tap, the keyboard kept in the sky's
+  sheet, a star that does not open yet and shakes when touched, the words from before that open a night, a child who
+  listens, taps ahead or does nothing (a word heard to its end before «Upéi», the next one said to a screen reader, a
+  question asked again twice and then silence), the listening page (its marks kept, copied, and sent nowhere), a deploy
+  cut halfway on a phone in the charge of today's worker and of the one before, several children on one phone (one added
+  by the animals, with Back at each step; each on a path of their own; the button on the path and the board that asks
+  who plays, aloud; a reload, Back and no connection; «Quitar» and «Empezar de cero» asked once more, with no «Sí» under
+  the finger that asks, and nothing to tap under it where the answer was; two taps half a second apart on what brings
+  the animals, which pick none; away from «Para grandes» and back to the same button; the cards of the board cut through
+  in a short window; the first child taken away while another page is open on them; a phone with no room), a deploy on a
+  phone with hardly any room left, a finger that goes on tapping through a big star, a second one that taps a corner of
+  it all the while, a palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top
+  with two children and something to say there, and the words of its card's two buttons, with larger letters too; a
+  second child in Preescolar, asked no language either; the words of one unit read while another is open: they and its
+  card say that the voice could not come, and the card keeps «Volver al camino»). Its checks, more than 300, take about
+  40 minutes; `ONLY=1-12,40` runs those of its numbered parts alone, so that the whole can be split over several
+  commands at once. It runs them without a connection on a server of its own, which serves the repository as GitHub
+  Pages does.
 - `node tools/render/mix-check.js` (on demand, about 16 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of

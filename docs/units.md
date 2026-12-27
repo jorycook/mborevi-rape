@@ -53,7 +53,8 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
    its record (`tests/settled.js`). If the unit has a game that the version before cannot play, or a picture that it
    lacks, `tests/test-mix.js` has to say so in `MIXES`: that version shows it as being written. Then its screens with
    `fits.js` and `overflow.js`, and the site with `site-checks.js` ([Previewing locally](preview.md)).
-8. **Say it:** its section in [MEC.md](../MEC.md), what a teacher should look at first in
+8. **Say it:** its section in [MEC.md](../MEC.md), with its nights and the source of what the screens say of it
+   (`tests/test-mec.js` holds that page to the lessons), what a teacher should look at first in
    [PREGUNTAS.md](../PREGUNTAS.md), [What is written](../README.md#what-is-written) in README.md, and the share picture,
    which counts the grades (`tools/render/site-images.js`). The screens that say what is written (the grades at the
    start, the sky, «Para grandes») read it from the lessons.
@@ -77,7 +78,9 @@ fireflies, `jars`, whose board is `project/Jars.dc.html`:
 4. **Its picture,** `g:jars`, in `tools/art/pics.js` ([Pictures](pictures.md)), and the words it says besides the
    night's own (`others` in `tools/audio/inventory.js` and in `unit_keys.js`), so that the grade's voice file has them.
 5. **Its tests:** one of its own that plays every deal (`tests/test-jars.js`), and its way to be played in the tests
-   that play every game: `test-games.js` (the taps), `test-help.js` (what bounces), `test-ear.js`, `test-engine.js`,
-   `test-mix.js` (what an older version does without it) and `test-players.js`.
+   that play every game: `tests/answers.js` (which taps are right, for `test-games.js` and `test-heard.js`),
+   `test-help.js` (what bounces), `test-ear.js`, `test-engine.js`, `test-mix.js` (what an older version does without it)
+   and `test-players.js`; `test-guess.js` too, where a child could answer by a rule. And a few faults of it in
+   `tests/faults.js`, so that it is known that those tests see them.
 6. **Its looks:** a pass of its own in `tools/render/overflow.js`, `fits.js` to find its `data-need`, its steps in
    `parity.js`, and its row in [The games](games.md).
