@@ -166,47 +166,47 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
-/* The achegety (the Guarani alphabet of the Academia), on the letter nights of two units. 1.º grado's alphabet unit has
-   three: the six oral vowels, y included («¿con qué vocal empieza?»), the six nasal vowels with their nasal mark («¿qué
-   vocal falta?»; the keys are the vowel, the same one without its mark and another nasal one: tpCourse.nasalKeys), and
-   the puso, the little catch in the voice («¿cuál está bien escrita?»). 2.º grado's «Pundie» takes the letters a reader
-   of Spanish writes or says otherwise, in the planning guide's weeks: k, ch and s, then j and h (with y, the letter
-   Spanish writes for the Guarani j's sound), as «¿Con qué letra empieza?» (the keys are the night's own, in their
-   order; the space is the word's first letter, so ch is one key), and then the tilde and the nasal mark as «¿Cuál está
-   bien escrita?»: two keys, the word and a wrong spelling of it (óga and oga, mokõi and mokoi, Iporã and Iporá), and no
-   tiles. 3.º grado's «Pundiekõi ha g̃» asks for the letter of two (ng, nt, nd) that is missing in the word («¿Qué letra
-   falta?», the mode 'double'): the keys are the night's, and the space is as wide in every word. So that no key is
-   always the right one, the nights of the nasal vowels and of the spellings ask for words without the mark too
-   (data.more: ita, jagua, whose wrong spelling carries one). Those nights carry their keys, rule and ask (tp-grades.js)
-   and the subtitle is the night's own; the alphabet unit's are written here. The question is on the card in Guarani
-   («Mba'éichapa oñepyrũ?», «Mba'éichapa ojehai?»: tpCourse.LETTER_ASK) and Mborevi'i says to listen well, or, where
-   there is nothing to hear or the answer is in the spelling, to look well. On «¿Con qué letra empieza?» the Spanish
-   under the picture stays hidden (its place kept) until the right key: «sol», «chipa» or «carne» would give a first
-   letter away or point to a wrong one, the c of «casa» being the Guarani k. So it does on the vowels' «¿con qué vocal
-   empieza?», where «agua» under «y» would point to the a. They are questions about sound: in the app each word plays by
-   itself as its round opens, «Ehendu» or a tap on the picture plays it again (its bars move while it plays, and
-   Mborevi'i talks), and after a wrong key it comes back once «Eha'ã jey» has been said. On the oral vowels' night the
-   letters above the keys sound too: each plays the word of the night that starts with it, for a child who does not know
-   the letters yet. By ear (1.º grado with Guarani as a second language) only the words that can be heard are asked
-   (tpCourse.letterWords; the night's games never give this game by ear with fewer than two). For a child who reads, a
-   word with no voice yet has no «Ehendu» (a written stand-in would give the answer away), nor has any word while the
-   voice is off, and its place stays empty so that the keys do not move: such a round is read (in «Pundie», kavaju,
-   chipa, so'o and jasy, whose clips the voice cannot say right). By ear with the voice off the speaker is there,
-   crossed out, and a tap writes the word in Mborevi'i's line until the round is answered, for a grown-up to say it
-   aloud (the grown-ups' screen asks them to): a child who matches shapes may find the letter asked in it, which is
-   still better than a word nobody can say. A word whose clip is still on its way (a slow line) plays when it comes, if
-   its round is still open. The rounds come in a new order at every play (the letter keys stay in their order, and the
-   two spellings come in a new order each round), and the rule above them never shows a word of the night. Letters are
-   counted as a reader sees them: mb, nd, ch and the puso are one letter each. A screen reader hears the word spelled,
-   with the empty space, and the keys say «nasal», «con puso» or «con tilde» out loud. The right key bounces and its
-   letter lands in the space; a wrong key shakes and stays out of play for the round, nothing is lost, and after two
-   misses the right key rings. «Tilde» is kept for the written accent (óga), as the MEC's «la tilde y la marca de
-   nasalidad». On its own (silent, the same game every time): 1.º grado, unit 2, night 1 (the vowels), Guarani at home.
-   */
+/* The achegety (the Guarani alphabet of the Academia), on the letter nights. The card asks one of two questions, in
+   Guarani (tpCourse.LETTER_ASK): how the word begins, «Mba'éichapa oñepyrũ?», or how it is written, «Mba'éichapa
+   ojehai?»; and Mborevi'i says to listen well, or, where there is nothing to hear or the answer is in the spelling, to
+   look well. (The longer questions in Spanish, in RULES below and in a night's ask, show only beside an engine from
+   before those two.) 1.º grado's alphabet unit has three nights: the six oral vowels, y included, as the letter a word
+   begins with; the six nasal vowels with their nasal mark, as the vowel that is missing (the keys are the vowel, the
+   same one without its mark and another nasal one: tpCourse.nasalKeys); and the puso, the little catch in the voice, as
+   the spelling that is right. 2.º grado's «Pundie» takes the letters a reader of Spanish writes or says otherwise, in
+   the planning guide's weeks: k, ch and s, then j and h (with y, the letter Spanish writes for the Guarani j's sound),
+   as the letter a word begins with (the keys are the night's own, in their order; the space is the word's first letter,
+   so ch is one key), and then the tilde and the nasal mark, as the spelling that is right: two keys, the word and a
+   wrong spelling of it (óga and oga, mokõi and mokoi, Iporã and Iporá), and no tiles. 3.º grado's «Pundiekõi ha g̃»
+   asks for the letter of two (ng, nt, nd) that is missing in the word (the mode 'double'): the keys are the night's,
+   and the space is as wide in every word. So that no key is always the right one, the nights of the nasal vowels and of
+   the spellings ask for words without the mark too (data.more: ita, jagua, whose wrong spelling carries one). 2.º and
+   3.º grado's nights carry their keys and their rule (tp-grades.js), and the subtitle is the night's own; the alphabet
+   unit's are written here. Where the question is how a word begins, the Spanish under the picture stays hidden (its
+   place kept) until the right key: «sol», «chipa» or «carne» would give a first letter away or point to a wrong one,
+   the c of «casa» being the Guarani k, and on the vowels' night «agua» under «y» would point to the a. They are
+   questions about sound: in the app each word plays by itself as its round opens, «Ehendu» or a tap on the picture
+   plays it again (its bars move while it plays, and Mborevi'i talks), and after a wrong key it comes back once «Eha'ã
+   jey» has been said. On the oral vowels' night the letters above the keys sound too: each plays the word of the night
+   that starts with it, for a child who does not know the letters yet. By ear (1.º grado with Guarani as a second
+   language) only the words that can be heard are asked (tpCourse.letterWords; the night's games never give this game by
+   ear with fewer than two). For a child who reads, a word with no voice yet has no «Ehendu» (a written stand-in would
+   give the answer away), nor has any word while the voice is off, and its place stays empty so that the keys do not
+   move: such a round is read. By ear with the voice off the speaker is there, crossed out, and a tap writes the word in
+   Mborevi'i's line until the round is answered, for a grown-up to say it aloud (the grown-ups' screen asks them to): a
+   child who matches shapes may find the letter asked in it, which is still better than a word nobody can say. A word
+   whose clip is still on its way (a slow line) plays when it comes, if its round is still open. The rounds come in a
+   new order at every play (the letter keys stay in their order, and the two spellings come in a new order each round),
+   and the rule above them never shows a word of the night. Letters are counted as a reader sees them: mb, nd, ch and
+   the puso are one letter each. A screen reader hears the word spelled, with the empty space, and the keys say «nasal»,
+   «con puso» or «con tilde» out loud. The right key bounces and its letter lands in the space; a wrong key shakes and
+   stays out of play for the round, nothing is lost, and after two misses the right key rings. «Tilde» is kept for the
+   written accent (óga), as the MEC's «la tilde y la marca de nasalidad». On its own (silent, the same game every time):
+   1.º grado, unit 2, night 1 (the vowels), Guarani at home. */
 const ORAL = ['a', 'e', 'i', 'o', 'u', 'y'];
 const NASAL = ['ã', 'ẽ', 'ĩ', 'õ', 'ũ', 'ỹ'];
 const BASE = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y' };
@@ -317,17 +317,18 @@ const st = this.state;
 const salt = this.salt || '';
 const night = (s && s.data) || {};
 const mode = night.letters || 'first';
-/* «¿Con qué letra empieza?» and «¿Cuál está bien escrita?» (2.º grado): the night's keys; on the second, and on the
-   puso night, the keys are two spellings of the word */
+/* 2.º grado's nights, how a word begins and how it is spelt: the night's keys; on the second, and on the puso night, the
+   keys are two spellings of the word */
 const start = mode === 'start';
 const marks = mode === 'marks';
-/* «¿Qué letra falta?» (3.º grado): the word's own letter of two is left out, or its g̃ */
+/* 3.º grado's: the word's own letter of two is left out, or its g̃ */
 const double = mode === 'double';
-/* the Spanish under the picture waits for the right key where it could point to a key: on «¿Con qué letra empieza?»
-   («sol», «carne») and on the vowels' «¿Con qué vocal empieza?» («agua» under «y» points to the a) */
+/* the Spanish under the picture waits for the right key where it could point to a key: where the question is how the word
+   begins («sol», «carne»; and on the vowels' night «agua» under «y» points to the a) */
 const hideGloss = start || mode === 'first';
 const spelt = marks || mode === 'puso';
-/* the question in Guarani, on the card (an engine from before it has none: the Spanish stays there) */
+/* the question on the card, in Guarani (an engine from before it has none: the night's ask in Spanish stays there, the
+   longer «¿Con qué letra empieza?», «¿Cuál está bien escrita?» and their like, which nothing else shows) */
 const asked = C.LETTER_ASK ? (hideGloss ? C.LETTER_ASK.starts : C.LETTER_ASK.written) : null;
 const words = this.wordsOf(s, mode, !!s && C.isOral(s, app.track || 'L2'));
 const n = words.length;
@@ -440,8 +441,8 @@ anim: k === gap && right ? 'tp-land 300ms cubic-bezier(.2,.8,.2,1)' : 'none'
 }));
 /* a night with its own keys (2.º grado) shows them, its rule and its ask, under its Spanish title */
 const R = night.keys ? { sub: night.es || '', strip: night.keys, rule: night.rule || { a: '', gn: '', b: '' }, ask: night.ask || '' } : RULES[mode] || RULES.first;
-/* the strip: the key that was right lights up; on «¿Cuál está bien escrita?», the mark the word has and its wrong
-   spelling has not (´ for óga, ~ for mokõi and Iporã) */
+/* the strip: the key that was right lights up; of two spellings, the mark the word has and its wrong spelling has not
+   (´ for óga, ~ for mokõi and Iporã) */
 /* the vowels' strip (1.º grado): each letter plays the night's word that starts with it, for a child who does not know
    the letters yet. The voice cannot be trusted with a vowel on its own, and its word says it in its place. Only while
    every one of the six can be heard; otherwise the strip is for looking, as on the other nights */
@@ -495,7 +496,7 @@ dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF
 dotsAria: 'Palabra ' + Math.min(r + 1, n) + ' de ' + n,
 playing: !finished, finished,
 word: w,
-/* «¿Con qué letra empieza?» and «¿Con qué vocal empieza?»: the Spanish waits for the right key, in its place */
+/* where the question is how the word begins, the Spanish waits for the right key, in its place */
 glossVis: hideGloss && !right ? 'hidden' : 'visible',
 /* each word's picture comes in (a and b take turns, so that it does again at the next word) */
 picAnim: 'tp-in-' + (r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
@@ -522,7 +523,8 @@ say,
 pose: finished ? 'cheer' : right ? 'happy' : st.bad != null ? 'oops' : st.said ? 'listen' : 'stand',
 doneLine: tries,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + tries
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? tries
 : told,
 /* the word his line writes, after «La palabra:», as Guarani */
 readGn: finished || right || !wrote || missed || !told ? '' : ' ' + w.gn,

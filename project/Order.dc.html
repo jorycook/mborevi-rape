@@ -78,7 +78,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<div style="position: relative; margin-top: 16px; width: 358px; height: {{ table.h }}; flex-shrink: 0">
+<div style="position: relative; margin-top: clamp(11px, calc(var(--list-h, 844px) - 797px), 16px); width: 358px; height: {{ table.h }}; flex-shrink: 0">
 <sc-for list="{{ slots }}" as="s" hint-placeholder-count="3">
 <div aria-hidden="true" style="position: absolute; left: {{ s.x }}; top: 0; width: {{ s.w }}; height: {{ s.h }}; box-sizing: border-box; border-radius: 16px; border: 3px {{ s.line }} {{ s.ink }}; background: {{ s.bg }}; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; color: {{ s.ink }}">{{ s.n }}</div>
 </sc-for>
@@ -202,7 +202,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -236,7 +236,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    way: a mode of this game (app.game 'steps') on a night whose cards are steps (tpCourse.stepsOf). Its cards are the
    night's pictures on a light ground, each with its speaker (the card's own clip), and the round tells the recipe again
    step by step; three steps in the first round, always with the first and the last, then four, so that each of the six
-   is in one round or the other. Its end card says to cook it for real with a grown-up.
+   is in one round or the other. Its end card says what the night has for it (ordered): of the recipe, to cook it for
+   real with a grown-up; of a morning (unit 4), that it is all in order.
    A tale's pages (3.º grado unit 2, «Mombe'u»; tpCourse.taleOf) are put in order as the sky story's are, after the
    tale: each card its page's scene, drawn by Scene and still, and the tale says which of its pages look alike on a
    small card (alike).
@@ -593,8 +594,8 @@ const line = heard ? { page: true, said: false, ask: false, gn: C.norm(heard.gn)
 : st.yay ? { page: false, said: true, ask: true, gn: 'Iporãite!', es: '¡Muy bien!', ink: '#B8F0E0' }
 : Object.assign({ page: false, said: true, ask: true, ink: '#FFF7EC' }, placed.length ? { gn: 'Ha upéi?', es: '¿Y después?' }
 : { gn: P.recipe ? C.VOICE.steps : C.VOICE.first, es: G.es });
-/* a recipe put in order makes one want to cook it: with a grown-up */
-const doneLine = P.recipe ? 'Pusiste en orden todos los pasos. Para cocinar de verdad, llamá a una persona grande.' : P.tale ? 'Pusiste en orden «' + P.tale.es + '».' : 'Ordenaste el cuento del cielo.';
+/* (a recipe put in order makes one want to cook it: its night says, with a grown-up) */
+const doneLine = P.recipe ? (s && s.data && s.data.ordered) || 'Pusiste en orden todos los pasos.' : P.tale ? 'Pusiste en orden «' + P.tale.es + '».' : 'Ordenaste el cuento del cielo.';
 /* the dot that has just filled: the round just put together */
 const filledDot = finished ? R - 1 : st.done ? r : r - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
@@ -617,7 +618,8 @@ pose: finished ? 'cheer' : st.done ? 'happy' : st.oops ? 'oops' : heard ? 'liste
 talk: !!st.intro && !finished,
 doneLine,
 fresh: !again,
-announce: finished && R ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine
+praise: finished && R ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && R ? doneLine
 : C.told ? C.told(this, { right: st.done && doneEs, misses: st.miss, at: placed.length ? 0 : r, of: R, more: placed.length ? '¡Muy bien! ' + placed.length + ' de ' + n + ' en su lugar.' : '' }) : st.done || st.miss ? line.es : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),

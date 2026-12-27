@@ -10,13 +10,14 @@
 // path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's pick, a grade still being
 // written and a grade played through, a unit reopened, the home language and the grade changed from the grown-ups'
 // screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone advice and where the progress is
-// kept, the windows of small phones; a tongue twister's run stopped by a page put aside; the words from before that a
-// night opens on; several children on one phone, each with a path of their own; larger letters on the screens a family
-// reads; the path where all of these meet; the grown-ups' screen of such a phone (away and back, its questions, an
-// opened unit put away) and its board that asks who plays, held sideways too; a visit cut after a deploy, with the
-// site's worker of today and of before (sw.js, runtime/dc.js, index.html); and the listening page (voces/voces.html),
-// whose marks stay in the browser. A context whose requests page.route rewrites blocks the service worker, which would
-// hide them.
+// kept, the windows of small phones (what is cut of a drawing, and how large a game is), the note beside a phone held
+// sideways, the grown-ups' screen on paper and its button for the home screen; a tongue twister's run stopped by a page
+// put aside; the words from before that a night opens on; several children on one phone, each with a path of their own;
+// larger letters on the screens a family reads; the path where all of these meet; the grown-ups' screen of such a phone
+// (away and back, its questions, an opened unit put away) and its board that asks who plays, held sideways too; a visit
+// cut after a deploy, with the site's worker of today and of before (sw.js, runtime/dc.js, index.html); and the
+// listening page (voces/voces.html), whose marks stay in the browser. A context whose requests page.route rewrites
+// blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 // ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
 // commands at once: about 40 minutes in one, much of it checks 21 to 34 (lines that are slow, or answer nothing).
@@ -3425,6 +3426,145 @@ const copiesOf = (p) => p.evaluate(async () => {
       check('and a visit that breaks off after that sets nothing aside, loses nothing, and leaves an app that opens', /NOCHE 3 DE 3/.test(y.t) && Object.keys(left).join() === 'mborevi-rape-1' && !had.some((u) => !left['mborevi-rape-1'].includes(u)), Object.keys(left).join(', ') + ' | ' + y.t.slice(0, 60));
       await ctx.close();
     } finally { await site.close(); }
+  }
+
+  // 67. a window shorter than the drawing: its empty edges are cut (36 px at the top, 20 at the bottom), and what is
+  // cut never scrolls, whatever the browser brings into sight by itself (a focus, its own search, scrollIntoView): the
+  // screen would stay pushed up, and no finger could bring it back. In a browser that cannot say so (before 2022:
+  // overflow: clip) the page puts it back at once. On a phone whose owner asks for larger letters nothing is cut: a
+  // title's lines take that empty room, and a game that needs more than the drawing's height (the four lines of a song
+  // on their card, a tongue twister) is drawn as tall as its lowest button asks, so that a child can go on. And a game
+  // that says how short it can be (data-need) is drawn so, larger than the path in the same window, which has its own
+  // size again once the game is left
+  if (want(67)) {
+    for (const clip of [true, false]) {
+      const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 560 }, serviceWorkers: clip ? 'allow' : 'block' }), p = await ctx.newPage(), moved = [];
+      if (!clip) {
+        await p.addInitScript(() => { const was = CSS.supports.bind(CSS); CSS.supports = (...a) => (/clip/.test(a.join(' ')) ? false : was(...a)); });
+        await p.route(/\/(index\.html)?(\?.*)?$/, async (route) => { const r = await route.fetch(); route.fulfill({ response: r, body: (await r.text()).replace(/overflow: clip( !important)?;/g, '') }); });
+      }
+      await seeded(p, `return Object.assign(C.sample('g3', 'L2', 9), { home: 'g3' });`);
+      const go = async (js) => { await p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(500); };
+      /* everything that can be cut asked into sight, one thing after another, and the box itself moved */
+      const push = async (where) => {
+        const at = await p.evaluate(async () => {
+          const box = document.getElementById('box'), fr = document.getElementById('frame'), root = fr.querySelector('[data-need]') || fr.firstElementChild;
+          for (const e of [...fr.querySelectorAll('a, button, h1, div[role="status"]')]) e.scrollIntoView({ block: 'nearest' });
+          box.scrollTop = 30; root.scrollTop = 60;
+          await new Promise((ok) => setTimeout(ok, 120));
+          return [box.scrollTop, root.scrollTop, getComputedStyle(root).overflowY];
+        });
+        if (at[0] || at[1] || at[2] !== (clip ? 'clip' : 'hidden')) moved.push(where + ' ' + at.join(', '));
+      };
+      await push('the path');
+      await go("app.act.open('g3u01n1', 'pick');"); await push('a game');
+      await go("app.act.go('Grownups');"); await p.evaluate(() => { [...document.querySelectorAll('#frame button')].pop().focus(); }); await go("app.act.go('Main');"); await push('the path, from the grown-ups\' screen');
+      check(clip ? 'in a short window what is cut of the drawing never scrolls, whatever is brought into sight' : '…in a browser that cannot say so, it is put back at once', !moved.length, moved.join(' | '));
+      if (clip) {
+        /* the drawing's top and foot against the window's, with the phone's letters as they are and 1.3 times larger */
+        const cut = () => p.evaluate(() => { const f = document.getElementById('frame').getBoundingClientRect(), x = document.getElementById('box').getBoundingClientRect(), s = f.width / 390, h1 = document.querySelector('#frame h1'), g = document.createRange(); g.selectNodeContents(h1);
+          return { top: Math.round((x.top - f.top) / s), foot: Math.round((f.bottom - x.bottom) / s), title: Math.round((g.getBoundingClientRect().top - x.top) / s), high: Math.round(x.height), window: innerHeight }; });
+        /* the size of each screen against its own need: the path, the fireflies, the path again, a talk */
+        const size = () => p.evaluate(() => { const e = document.querySelector('#frame [data-need]'); return [Math.round(document.getElementById('frame').getBoundingClientRect().width / 390 * 1000) / 1000, e ? +e.getAttribute('data-need') : 844, innerHeight]; });
+        const sizes = [await size()];
+        for (const js of ["app.act.open('g3u03n1', 'jars');", "app.act.go('Main');", "app.act.open('g3u01n1', 'pick');"]) { await go(js); sizes.push(await size()); }
+        check('…a game is drawn as large as its board can be, the path at its own size before and after', sizes[1][1] < 844 && sizes[3][1] < 844 && sizes[2][1] === 844 && sizes.every(([s, need, h]) => Math.abs(s - h / (need - 56)) < 0.003), JSON.stringify(sizes));
+        await go("app.act.open('g3u02n1', 'tale');"); const plain = await cut();
+        await p.evaluate(() => { document.getElementById('letter').style.fontSize = '130px'; window.dispatchEvent(new Event('resize')); }); await larger(p, 1.3); await p.waitForTimeout(150);
+        const large = await cut();
+        check('…its empty edges are cut, and with larger letters nothing is: the title is whole', plain.top === 36 && plain.foot === 20 && large.top === 0 && large.foot === 0 && large.title >= 0 && large.high <= large.window, JSON.stringify([plain, large]));
+        /* the button that goes on, each time something new is on the board, until the last thing, in a small phone's
+           window; in one shorter still, where the drawing would be under its smallest size, the page scrolls to it.
+           And the path after it */
+        const button = () => p.evaluate(() => { const e = [...document.querySelectorAll('#frame a, #frame button')].find((x) => /Upéi/.test(x.textContent)), r = e && e.getBoundingClientRect(); return !!r && r.height > 20 && r.top >= 0 && r.bottom <= innerHeight; });
+        const lost = []; let tallest = 0, seen = 0;
+        await p.setViewportSize({ width: 360, height: 640 });
+        for (const [id, game, steps] of [['g2u06n3', 'meet', 5], ['g2u06n2', 'twister', 1]]) {
+          await go(`app.act.go('Tonight'); setTimeout(() => app.act.open('${id}', '${game}'), 450);`); await p.waitForTimeout(700);
+          for (let k = 0; k < steps; k++) {
+            await larger(p, 1.3); await p.evaluate(() => { document.querySelector('#frame h1').appendChild(document.createTextNode('')); }); await p.waitForTimeout(150);
+            tallest = Math.max(tallest, await p.evaluate(() => document.querySelector('#frame [data-need]').offsetHeight)); seen++;
+            if (!(await button())) lost.push(game + ' ' + (k + 1));
+            if (k === 4) {
+              await p.setViewportSize({ width: 360, height: 560 }); await p.waitForTimeout(150);
+              await p.evaluate(() => window.scrollTo(0, 9999)); if (!(await button())) lost.push(game + ' ' + (k + 1) + ', the page scrolled');
+              await p.evaluate(() => window.scrollTo(0, 0)); await p.setViewportSize({ width: 360, height: 640 });
+            }
+            if (k < steps - 1) await upei(p);
+          }
+        }
+        await go("app.act.go('Main');"); const after = await p.evaluate(() => document.getElementById('frame').offsetHeight);
+        check('…a game whose lines need more than the drawing\'s height is drawn so tall that the button to go on is always there', !lost.length && seen === 6 && tallest > 900 && after === 844, JSON.stringify([lost, seen, tallest, after]));
+      }
+      await ctx.close();
+    }
+  }
+
+  // 68. the note beside the app on a phone held sideways stands beside the games too, which are drawn a little larger
+  // than the path (each says how short it can be): at half their size nobody reads them
+  if (want(68)) {
+    const seen = [];
+    for (const [w, h] of [[844, 390], [932, 380], [800, 360]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
+      await seeded(p, `return Object.assign(C.sample('g3', 'L1', 9), { home: 'g3' });`);
+      const look = (at) => p.evaluate((at) => ({ at, s: +(document.getElementById('box').getBoundingClientRect().width / 390).toFixed(2), note: !document.getElementById('turn').hidden }), at);
+      seen.push(await look(w + 'x' + h + ' the path'));
+      for (const [id, game] of [['g3u01n1', 'read'], ['g3u02n1', 'tale'], ['g3u02n1', 'order'], ['g3u01n1', 'say']]) {
+        await p.evaluate(`((app) => { app.setState({ cur: '${id}', game: '${game}', screen: window.tpCourse.screenOf('${game}', window.tpCourse.session('${id}')), walk: null, warmed: '${id}' }); })(${APPSTATE.replace('return s.state;', 'return s;')})`);
+        await p.waitForTimeout(250); seen.push(await look(w + 'x' + h + ' ' + game));
+      }
+      await ctx.close();
+    }
+    check('a phone held sideways: the note stands beside the path and beside every game', seen.length === 15 && seen.every((x) => x.note && x.s < 0.6), seen.map((x) => x.at + ' ' + x.s + (x.note ? '' : ' without it')).join(', '));
+  }
+
+  // 69. the grown-ups' screen on paper: every unit, to play or in preparation, and all in dark ink; no button but those.
+  // Its button for the home screen: once the browser has put the app there the line says so, and the focus is on it. And
+  // on the first screen Mborevi'i, awake, is a button that a keyboard reaches: he says hello again
+  if (want(69)) {
+    const ctx = await b.newContext({ ...phone, userAgent: 'Mozilla/5.0 (Linux; Android 12; moto e20) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36' }), p = await ctx.newPage();
+    await seeded(p, `return Object.assign(C.sample('g3', 'L2', 12), { home: 'g3' });`);
+    const go = async (js) => { await p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(500); };
+    await go("app.act.go('Grownups');");
+    await p.emulateMedia({ media: 'print' });
+    const paper = await p.evaluate(() => {
+      const fr = document.getElementById('frame'), C = window.tpCourse, on = (e) => e.getClientRects().length > 0;
+      const part = [...fr.querySelectorAll('section')].find((x) => /LAS UNIDADES/.test(x.textContent)), text = part.innerText.replace(/\s+/g, ' '), pale = [], w = document.createTreeWalker(fr, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const e = w.currentNode.parentElement; if (w.currentNode.data.trim() && !e.closest('svg') && on(e)) { const c = getComputedStyle(e).color.match(/\d+/g).map(Number); if (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 130) pale.push(w.currentNode.data.trim().slice(0, 30)); } }
+      return { units: C.units('g3').length, there: C.units('g3').filter((u) => text.indexOf(C.norm(u.gn)) >= 0).length, others: [...fr.querySelectorAll('button')].filter((e) => on(e) && !e.hasAttribute('data-print')).map((e) => e.textContent.trim().slice(0, 30)), pale };
+    });
+    /* and nothing of a list is left out: no part keeps the window's height, and the page goes on to its last line */
+    const whole = () => p.evaluate(() => { const fr = document.getElementById('frame'), end = [...fr.querySelectorAll('section')].pop().getBoundingClientRect().bottom + scrollY, page = document.documentElement.scrollHeight;
+      return { page, end: Math.round(end), window: innerHeight, cut: [...fr.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && getComputedStyle(e).overflowY !== 'visible' && e.clientHeight && e.scrollHeight > e.clientHeight + 2).map((e) => e.clientHeight + ' of ' + e.scrollHeight) }; });
+    const long = [await whole()];
+    await go("app.act.go('Words');"); long.push(await whole());
+    await go("app.act.go('Grownups');");
+    await p.emulateMedia({ media: null });
+    check('…and so has «Palabras para practicar» all its words: neither is cut at the height of the window', long.every((x) => x.end > x.window && x.page >= x.end - 1 && !x.cut.length), JSON.stringify(long));
+    check('the grown-ups\' screen on paper has every unit, in dark ink, and no other button', paper.units === 6 && paper.there === 6 && !paper.others.length && !paper.pale.length, JSON.stringify(paper));
+    /* the browser's offer, and what it does once they have said yes (stand-ins) */
+    const part = () => p.evaluate(() => { const x = [...document.querySelectorAll('#frame section')].find((e) => /PARA TENERLA A MANO/.test(e.textContent)), a = document.activeElement; return { says: x.innerText.replace(/\s+/g, ' ').replace('PARA TENERLA A MANO ', ''), button: !!x.querySelector('button'), on: x.contains(a) && a.getAttribute('role') === 'status' }; });
+    await p.evaluate(() => { window.__asked = 0; window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt: () => { window.__asked++; return Promise.resolve(); } })); });
+    await go("app.act.go('Main');"); await go("app.act.go('Grownups');");
+    const offered = await part();
+    if (offered.button) { await p.getByRole('button', { name: 'Ponerla en la pantalla de inicio' }).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300); }
+    const asked = await part();
+    await p.evaluate(() => window.dispatchEvent(new Event('appinstalled'))); await p.waitForTimeout(300);
+    const there = await part();
+    check('the button that puts the app on the home screen: asked once, the focus stays in its part, and once it is there the line says so',
+      offered.button && !asked.button && asked.on && /menú/.test(asked.says) && (await p.evaluate(() => window.__asked)) === 1 && there.on && !there.button && there.says === 'Listo: ya está en la pantalla de inicio. Abrila desde su ícono.', JSON.stringify([offered, asked, there]));
+    const p2 = await ctx.newPage();
+    await p2.goto(SITE, { waitUntil: 'networkidle' }); await p2.evaluate(() => localStorage.clear()); await p2.reload({ waitUntil: 'networkidle' }); await p2.waitForTimeout(600);
+    await p2.evaluate(() => { const S = window.tpSound, was = S.play; window.__said = []; S.play = function (k) { window.__said.push(k); return was.apply(S, arguments); }; });
+    const names = () => p2.evaluate(() => [...document.querySelectorAll('#frame a, #frame button')].map((e) => e.getAttribute('aria-label') || e.textContent.trim()));
+    const asleep = await names();
+    await p2.getByRole('link', { name: /Epáy/ }).focus(); await p2.keyboard.press('Enter'); await p2.waitForTimeout(1500);
+    const him = p2.getByRole('button', { name: "Mborevi'i: que salude otra vez" });
+    let steps = 0; for (; steps < 6 && !(await him.evaluate((e) => document.activeElement === e)); steps++) await p2.keyboard.press(steps < 3 ? 'Tab' : 'Shift+Tab');
+    await p2.keyboard.press('Enter'); await p2.waitForTimeout(400);
+    const said = await p2.evaluate(() => window.__said);
+    check('on the first screen Mborevi\'i, once awake, is a button that the keyboard reaches and that says hello again', !asleep.some((x) => /otra vez/.test(x)) && steps < 6 && said.length === 2 && said[0] === said[1], JSON.stringify([asleep, steps, said]));
+    await ctx.close();
   }
 
   // 70. a grade whose voice file fails (no connection, on a grade never loaded): the word is written and its speaker

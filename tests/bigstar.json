@@ -2638,14 +2638,14 @@
  ],
  "g3u03c L1 «»": [
   "A andai @andai | mb, nd",
-  "A karréta @karréta | rr, g̃, mb",
+  "A karréta @karréta | mb, rr, g̃",
   "R *Embogue tesape @tesape-off | tesape-off, ta'ãngambyry-on, tesape-on, jakaru",
   "R *Jakaru oñondive! @jakaru | tesape-on, jakaru, mbeju-3, typycha",
   "R pehẽngue @pehẽngue | kumanda, anguja, pehẽngue, angu'a"
  ],
  "g3u03c L1 «» none lit": [
   "A andai @andai | mb, nd",
-  "A karréta @karréta | rr, g̃, mb",
+  "A karréta @karréta | mb, rr, g̃",
   "R ko'ág̃a @ko'ág̃a | ko'ág̃a, andai, manduvi, pehẽngue",
   "R anguja @anguja | mbói, anguja, kumanda, karréta",
   "R pehẽngue @pehẽngue | kumanda, anguja, pehẽngue, angu'a"
@@ -2653,41 +2653,41 @@
  "g3u03c L1 «a»": [
   "R *Ejepohéi havõme @jepohei | jepohei, ta'ãngambyry-on, japepo, typycha",
   "R anguja @anguja | anguja, angu'a, karréra vosa, pehẽngue",
-  "A karameg̃ua @karameg̃ua | rr, g̃, mb",
+  "A karameg̃ua @karameg̃ua | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "R *ojuhu @ojuhu | ñandu guasu, oñani, ojuhu, pypore"
  ],
  "g3u03c L1 «a» none lit": [
   "R karréra vosa @karréra vosa | karréra vosa, mbói, karréta, kumanda",
   "R anguja @anguja | anguja, angu'a, karréra vosa, pehẽngue",
-  "A karameg̃ua @karameg̃ua | rr, g̃, mb",
+  "A karameg̃ua @karameg̃ua | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "R kumanda @kumanda | kangue, andai, kumanda, anguja"
  ],
  "g3u03c L1 «b»": [
   "R *ka'aguy @ka'aguy | moõ, ka'aguy, pypore, ojuhu",
-  "A ko'ág̃a @ko'ág̃a | rr, g̃, mb",
+  "A ko'ág̃a @ko'ág̃a | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "R *itakua @itakua | og̃uahẽ, itakua, karumbe, yvoty",
   "R peteĩnte @peteĩnte | peteĩnte, mbokaja, ko'ág̃a, karameg̃ua"
  ],
  "g3u03c L1 «b» none lit": [
   "R karréra vosa @karréra vosa | andai, karréra vosa, angu'a, anguja",
-  "A ko'ág̃a @ko'ág̃a | rr, g̃, mb",
+  "A ko'ág̃a @ko'ág̃a | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "R mbói @mbói | andai, mbói, peteĩnte, karréta",
   "R peteĩnte @peteĩnte | peteĩnte, mbokaja, ko'ág̃a, karameg̃ua"
  ],
  "g3u03c L2 «»": [
   "A andai @andai | mb, nd",
-  "A karréta @karréta | rr, g̃, mb",
+  "A karréta @karréta | mb, rr, g̃",
   "L *Embogue tesape @tesape-off | tesape-off, ta'ãngambyry-on, tesape-on, jakaru",
   "R *Jakaru oñondive! @jakaru | tesape-on, jakaru, mbeju-3, typycha",
   "L pehẽngue @pehẽngue | kumanda, anguja, pehẽngue, angu'a"
  ],
  "g3u03c L2 «» none lit": [
   "A andai @andai | mb, nd",
-  "A karréta @karréta | rr, g̃, mb",
+  "A karréta @karréta | mb, rr, g̃",
   "L ko'ág̃a @ko'ág̃a | ko'ág̃a, andai, manduvi, pehẽngue",
   "R anguja @anguja | mbói, anguja, kumanda, karréta",
   "L pehẽngue @pehẽngue | kumanda, anguja, pehẽngue, angu'a"
@@ -2695,41 +2695,41 @@
  "g3u03c L2 «a»": [
   "L *Ejepohéi havõme @jepohei | jepohei, ta'ãngambyry-on, japepo, typycha",
   "R anguja @anguja | anguja, angu'a, karréra vosa, pehẽngue",
-  "A karameg̃ua @karameg̃ua | rr, g̃, mb",
+  "A karameg̃ua @karameg̃ua | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "L *ojuhu @ojuhu | ñandu guasu, oñani, ojuhu, pypore"
  ],
  "g3u03c L2 «a» none lit": [
   "L karréra vosa @karréra vosa | karréra vosa, mbói, karréta, kumanda",
   "R anguja @anguja | anguja, angu'a, karréra vosa, pehẽngue",
-  "A karameg̃ua @karameg̃ua | rr, g̃, mb",
+  "A karameg̃ua @karameg̃ua | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "L kumanda @kumanda | kangue, andai, kumanda, anguja"
  ],
  "g3u03c L2 «b»": [
   "L *ka'aguy @ka'aguy | moõ, ka'aguy, pypore, ojuhu",
-  "A ko'ág̃a @ko'ág̃a | rr, g̃, mb",
+  "A ko'ág̃a @ko'ág̃a | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "R *itakua @itakua | og̃uahẽ, itakua, karumbe, yvoty",
   "L peteĩnte @peteĩnte | peteĩnte, mbokaja, ko'ág̃a, karameg̃ua"
  ],
  "g3u03c L2 «b» none lit": [
   "L karréra vosa @karréra vosa | andai, karréra vosa, angu'a, anguja",
-  "A ko'ág̃a @ko'ág̃a | rr, g̃, mb",
+  "A ko'ág̃a @ko'ág̃a | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "R mbói @mbói | andai, mbói, peteĩnte, karréta",
   "L peteĩnte @peteĩnte | peteĩnte, mbokaja, ko'ág̃a, karameg̃ua"
  ],
  "g3u03c BI «»": [
   "A andai @andai | mb, nd",
-  "A karréta @karréta | rr, g̃, mb",
+  "A karréta @karréta | mb, rr, g̃",
   "L *Embogue tesape @tesape-off | tesape-off, ta'ãngambyry-on, tesape-on, jakaru",
   "R *Jakaru oñondive! @jakaru | tesape-on, jakaru, mbeju-3, typycha",
   "L pehẽngue @pehẽngue | kumanda, anguja, pehẽngue, angu'a"
  ],
  "g3u03c BI «» none lit": [
   "A andai @andai | mb, nd",
-  "A karréta @karréta | rr, g̃, mb",
+  "A karréta @karréta | mb, rr, g̃",
   "L ko'ág̃a @ko'ág̃a | ko'ág̃a, andai, manduvi, pehẽngue",
   "R anguja @anguja | mbói, anguja, kumanda, karréta",
   "L pehẽngue @pehẽngue | kumanda, anguja, pehẽngue, angu'a"
@@ -2737,27 +2737,27 @@
  "g3u03c BI «a»": [
   "L *Ejepohéi havõme @jepohei | jepohei, ta'ãngambyry-on, japepo, typycha",
   "R anguja @anguja | anguja, angu'a, karréra vosa, pehẽngue",
-  "A karameg̃ua @karameg̃ua | rr, g̃, mb",
+  "A karameg̃ua @karameg̃ua | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "L *ojuhu @ojuhu | ñandu guasu, oñani, ojuhu, pypore"
  ],
  "g3u03c BI «a» none lit": [
   "L karréra vosa @karréra vosa | karréra vosa, mbói, karréta, kumanda",
   "R anguja @anguja | anguja, angu'a, karréra vosa, pehẽngue",
-  "A karameg̃ua @karameg̃ua | rr, g̃, mb",
+  "A karameg̃ua @karameg̃ua | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "L kumanda @kumanda | kangue, andai, kumanda, anguja"
  ],
  "g3u03c BI «b»": [
   "L *ka'aguy @ka'aguy | moõ, ka'aguy, pypore, ojuhu",
-  "A ko'ág̃a @ko'ág̃a | rr, g̃, mb",
+  "A ko'ág̃a @ko'ág̃a | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "R *itakua @itakua | og̃uahẽ, itakua, karumbe, yvoty",
   "L peteĩnte @peteĩnte | peteĩnte, mbokaja, ko'ág̃a, karameg̃ua"
  ],
  "g3u03c BI «b» none lit": [
   "L karréra vosa @karréra vosa | andai, karréra vosa, angu'a, anguja",
-  "A ko'ág̃a @ko'ág̃a | rr, g̃, mb",
+  "A ko'ág̃a @ko'ág̃a | mb, rr, g̃",
   "A andai @andai | mb, nd",
   "R mbói @mbói | andai, mbói, peteĩnte, karréta",
   "L peteĩnte @peteĩnte | peteĩnte, mbokaja, ko'ág̃a, karameg̃ua"
@@ -2777,14 +2777,14 @@
   "R Aikotevẽ haiha ha kuatia @kuatia-haiha | ake, kuatia-haiha, ndaipotái, aipota-vakapipopo"
  ],
  "g3u04c L1 «a»": [
-  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apáy, apu'ã",
+  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apu'ã, apáy",
   "R *karréta @karréta | peteĩnte, mbói, karréta, angu'a",
   "L pyhareve @ára-pyhareve | ára-pyhare, ára-ka'aru, ára-pyhareve",
   "R Ndaipotái @ndaipotái | akaru-pyhare, ndaipotái, arambosa, ajapo-tembiaporã",
   "R *Embojehe'a nde pópe @mbeju-3 | mbeju-2, mbeju-3, typycha, jepohei"
  ],
  "g3u04c L1 «a» none lit": [
-  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apáy, apu'ã",
+  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apu'ã, apáy",
   "R Aikotevẽ haiha ha kuatia @kuatia-haiha | chevare'a, ake, kuatia-haiha, añembosarái",
   "L pyhareve @ára-pyhareve | ára-pyhare, ára-ka'aru, ára-pyhareve",
   "R Ndaipotái @ndaipotái | akaru-pyhare, ndaipotái, arambosa, ajapo-tembiaporã",
@@ -2819,14 +2819,14 @@
   "L Aikotevẽ haiha ha kuatia @kuatia-haiha | ake, kuatia-haiha, ndaipotái, aipota-vakapipopo"
  ],
  "g3u04c L2 «a»": [
-  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apáy, apu'ã",
+  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apu'ã, apáy",
   "R *karréta @karréta | peteĩnte, mbói, karréta, angu'a",
   "L pyhareve @ára-pyhareve | ára-pyhare, ára-ka'aru, ára-pyhareve",
   "R Ndaipotái @ndaipotái | akaru-pyhare, ndaipotái, arambosa, ajapo-tembiaporã",
   "L *Embojehe'a nde pópe @mbeju-3 | mbeju-2, mbeju-3, typycha, jepohei"
  ],
  "g3u04c L2 «a» none lit": [
-  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apáy, apu'ã",
+  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apu'ã, apáy",
   "R Aikotevẽ haiha ha kuatia @kuatia-haiha | chevare'a, ake, kuatia-haiha, añembosarái",
   "L pyhareve @ára-pyhareve | ára-pyhare, ára-ka'aru, ára-pyhareve",
   "R Ndaipotái @ndaipotái | akaru-pyhare, ndaipotái, arambosa, ajapo-tembiaporã",
@@ -2861,14 +2861,14 @@
   "L Aikotevẽ haiha ha kuatia @kuatia-haiha | ake, kuatia-haiha, ndaipotái, aipota-vakapipopo"
  ],
  "g3u04c BI «a»": [
-  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apáy, apu'ã",
+  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apu'ã, apáy",
   "R *karréta @karréta | peteĩnte, mbói, karréta, angu'a",
   "L pyhareve @ára-pyhareve | ára-pyhare, ára-ka'aru, ára-pyhareve",
   "R Ndaipotái @ndaipotái | akaru-pyhare, ndaipotái, arambosa, ajapo-tembiaporã",
   "L *Embojehe'a nde pópe @mbeju-3 | mbeju-2, mbeju-3, typycha, jepohei"
  ],
  "g3u04c BI «a» none lit": [
-  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apáy, apu'ã",
+  "L Aha mbo'ehaópe @aha-mbo'ehaópe | aha-mbo'ehaópe, apu'ã, apáy",
   "R Aikotevẽ haiha ha kuatia @kuatia-haiha | chevare'a, ake, kuatia-haiha, añembosarái",
   "L pyhareve @ára-pyhareve | ára-pyhare, ára-ka'aru, ára-pyhareve",
   "R Ndaipotái @ndaipotái | akaru-pyhare, ndaipotái, arambosa, ajapo-tembiaporã",

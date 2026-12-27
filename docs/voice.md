@@ -13,11 +13,11 @@ or of [MEC.md](../MEC.md), can be left there too.
 
 ## The clips the app has
 
-There are 373 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
+There are 375 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
 sound the app plays (see [Making the voice clips](#making-the-clips)). Each grade loads only its own sound file, so a
 clip is in the file of every grade whose nights ask for it: Preescolar's has 54 clips, 1.º grado's 95, 2.º grado's 93
-and 3.º grado's 201, and Mborevi'i's own 11 lines, most of them said in every grade, are in a file every grade loads
-(`tp-sound-ui.js`): 454 in all, 373 different. No person has listened yet to the clips made since 2026-12-13.
+and 3.º grado's 201, and Mborevi'i's own 13 lines, most of them said in every grade, are in a file every grade loads
+(`tp-sound-ui.js`): 456 in all, 375 different. No person has listened yet to the clips made since 2026-12-13.
 
 - **Held back** until a person approves one on the listening page, whose marks decide what enters the app: five. Four
   are left of the 33 that the page held back on 2026-12-13, when each was made again by the re-take rule and 29 entered
@@ -48,8 +48,14 @@ and 3.º grado's 201, and Mborevi'i's own 11 lines, most of them said in every g
 - **The greetings:** twelve clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?», «Tandepyhare
   porãite» and «Ndeháma!» among it (`docs/greetings-check.json`, «voice»). The clips of the five phrases it no longer
   says are gone.
+- **«Héẽ» and «Nahániri»**, the two answers of ¿sí o no?, were made on 2026-12-26, so that a child who does not read yet
+  hears what they tap (the same record). «Nahániri» is, of forty takes, the one with the widest margins, and the
+  recognizer writes its accent where it is. The voice does not say «Héẽ» right alone: it is cut from «Che sy he'i: héẽ,
+  roipytyvõta.», where a pause comes after it. The check forgives a puso that the recognizer writes between two vowels,
+  and «he'ẽ» is another word («dulce»): a cut that it heard so, with wider margins, was turned down for its loudness,
+  which falls by 39 dB between the two vowels, where the voice closes. In the one the app has it falls by 10.
 
-The listening page (`voces/`) has 437 clips: the 373, the 5 held, and 59 alternates that are not in the app, for a
+The listening page (`voces/`) has 439 clips: the 375, the 5 held, and 59 alternates that are not in the app, for a
 listener to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*,
 the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again,
 the two Jajotopáta had and the two avati had, another take of avati, the 29 held takes the new clips replaced, a new
@@ -370,12 +376,12 @@ picture set aside (a deal can only set pictures aside, so the list holds whateve
 grado's unit 6, 32 words. The game deals only words that have a clip, so the deal looks ahead: it runs as if every key
 the lessons ask for had one, and a held word it would deal once voiced has its end already, which its re-take is made
 and judged with (none today: of the ten held so on 2026-12-13, jagua, kavaju, kururu, jasy, so'o, tatu, guasu, chipa and
-kamby got their clips that day, made and judged with it, and narã in the held clips round's fifth pass; 86 of the
-inventory's 376 items, 48 keys, have an end). A key has the end in every grade that lists it, and `recheck.py` judges a
-key with the end any grade gives it (apyka, 1.º grado's chair, is 2.º grado's rhyme word too). A word can also be made
-again as an item with its own `end` (in a re-take run's list: `{"grade": "pre", "key": "w:sa'yju", "text": "sa'yju",
-"kind": "word", "es": "amarillo", "end": "sa'yju"}`): the check then passes a take only when the whole word is heard
-last, and with `--exact` the run goes on, up to `--takes`, until a take is heard exactly. For *sa'yju* none was.
+kamby got their clips that day, made and judged with it, and narã in the held clips round's fifth pass). A key has the
+end in every grade that lists it, and `recheck.py` judges a key with the end any grade gives it (apyka, 1.º grado's
+chair, is 2.º grado's rhyme word too). A word can also be made again as an item with its own `end` (in a re-take run's
+list: `{"grade": "pre", "key": "w:sa'yju", "text": "sa'yju", "kind": "word", "es": "amarillo", "end": "sa'yju"}`): the
+check then passes a take only when the whole word is heard last, and with `--exact` the run goes on, up to `--takes`,
+until a take is heard exactly. For *sa'yju* none was.
 
 When unit 6 was reviewed, every word its rhyme game can name aloud (its 12 rhyme words, and the 22 other words
 `C.rhymeFoils` can deal as wrong cards on the poem's night) was heard again from its MP3, with the word as its end:

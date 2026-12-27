@@ -863,14 +863,13 @@
   };
   /* The words the alphabet game (Letters) asks on a letter night, in the night's mode (data.letters): 'first', 'nasal'
      and 'puso' in 1.º grado's alphabet unit, 'start' and 'marks' in 2.º grado's «Pundie», 'double' in 3.º grado's
-     «Pundiekõi ha g̃». «¿Con qué vocal empieza?» asks only the words that start with a vowel, «¿Con qué letra empieza?»
-     only those whose first letter (ch is one) is one of the night's keys, «¿Cuál está bien escrita?» on the tilde and
-     the nasal mark only those written beside a wrong spelling (data.words[].wrong), and «¿Qué letra falta?» only those
-     that have one of the night's keys, a letter of two or g̃, once. Words met before come back with them (data.more):
-     on the spelling nights, words whose right form has no mark (avati, kururu), so that «the one with the little sign»
-     is not always right; on the nasal night, such words asked for their last vowel; on the night of the letter of two,
-     enough that every key is right for one. By ear (oral) only the words that can be heard, since a word with no voice
-     would be a guess there. */
+     «Pundiekõi ha g̃». 'first' asks only the words that start with a vowel, 'start' only those whose first letter (ch is
+     one) is one of the night's keys, 'marks', on the tilde and the nasal mark, only those written beside a wrong
+     spelling (data.words[].wrong), and 'double' only those that have one of the night's keys, a letter of two or g̃,
+     once. Words met before come back with them (data.more): on the spelling nights, words whose right form has no mark
+     (avati, kururu), so that «the one with the little sign» is not always right; on the nasal night, such words asked
+     for their last vowel; on the night of the letter of two, enough that every key is right for one. By ear (oral) only
+     the words that can be heard, since a word with no voice would be a guess there. */
   var VOWELS = ['a', 'e', 'i', 'o', 'u', 'y'];
   var PLAIN = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y' };
   C.letterWords = function (s, oral) {
@@ -902,10 +901,12 @@
     return [v, i >= 0 ? VOWELS[k] : NASALS[k], NASALS[(k + 3) % 6]];
   };
   C.LETTER_ASK = { starts: { gn: "Mba'éichapa oñepyrũ?", es: '¿Cómo empieza?' }, written: { gn: "Mba'éichapa ojehai?", es: '¿Cómo se escribe?' } };
-  function letterSaid(l) {
+  /* a letter as a voice reads it out: a nasal one by its name (its sign alone is hardly said), one of two sign by sign */
+  C.letterName = function (l) {
     var i = NASALS.indexOf(l);
-    return 'Letra ' + (i >= 0 ? VOWELS[i] + ' nasal' : /^g\u0303/i.test(l) ? 'g nasal' : C.chars(l).join(' '));
-  }
+    return i >= 0 ? VOWELS[i] + ' nasal' : /^g\u0303/i.test(l) ? 'g nasal' : C.chars(l).join(' ');
+  };
+  function letterSaid(l) { return 'Letra ' + C.letterName(l); }
   function spellingSaid(t, other) {
     var marks = [['con puso', 'sin puso', /'/], ['con tilde', 'sin tilde', /[áéíóúýÁÉÍÓÚÝ]/], ['con marca nasal', 'sin marca nasal', /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/]];
     var said = marks.filter(function (m) { return m[2].test(t) !== m[2].test(other); }).map(function (m) { return m[2].test(t) ? m[0] : m[1]; });
@@ -1105,7 +1106,8 @@
     ["neko'ẽ", "ko'ẽ", 'kuarahy'], ["ndeka'aru", "ka'aru", 'kuarahy'], ['tandepyhare', 'pyhare', 'jasy'], ["neko'ẽ", 'tupa'], ['tandepyhare', 'tupa'],
     ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
     ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi'],
-    ['óga', 'tapỹi'], ['c-hovy', 'y'], ['apáy', "neko'ẽ"], ['apáy', "araka'e", "ko'ág̃a"], ['ake', 'tandepyhare']];
+    ['óga', 'tapỹi'], ['c-hovy', 'y'], ['apáy', "neko'ẽ"], ['apáy', "araka'e", "ko'ág̃a"], ['ake', 'tandepyhare'],
+    ['ajapo-tembiaporã', "ajapova'erã"]];
   /* What else shows the thing asked: beside a word (by its picture's key) none of these is dealt as a wrong picture,
      for the word would be right there too. One way only: the night's picture has stars in it, but a star is a fair
      wrong picture for «pyhare»; rain falls from a cloud, a school is a house, the thumb up is a hand, the tapir also
@@ -1367,8 +1369,9 @@
   }
   C.jarOf = jarOf;
   /* The fireflies' game: the night's jars (data.jars.keys) and the words that go in them, in a new order for each seed:
-     those of the night, and those met before that it brings back (data.jars.more), once each. The first two go to two
-     jars, and no more than two running to the same one */
+     those of the night, and those met before that it brings back (data.jars.more), once each. Any order will do, also
+     three running for one jar: in one kept well mixed, whoever only changed jars each time was right three times in
+     four without listening */
   function jarsPlan(s, seed) {
     var j = s && s.data && s.data.jars, keys = (j && j.keys) || [], had = {};
     var list = ((s && s.data && s.data.words) || []).concat((j && j.more) || []).filter(function (w) {
@@ -1376,43 +1379,30 @@
       had[k] = true;
       return !was;
     }).map(function (w) { return jarOf(w, keys); }).filter(Boolean);
-    return { keys: keys, asks: spread(list, function (x) { return x.jar; }, String(seed) + 'jars') };
+    return { keys: keys, asks: C.shuffle(list, String(seed) + 'jars') };
   }
   C.jarsPlan = jarsPlan;
   /* The day game: the parts of a day, in their order, and what the night says is done in them (data.day: { gn, es, pic,
-     when }, in the order of a day). Two for each part in a play, in a new order for each seed; never two with one
-     picture (the school, which some have in the morning and some in the afternoon: now one, now the other), and always
-     the last of the list, which ends the day. Each: { word, when, at, a, b, c }: its place in the day, and the sentence
-     cut where it tells the hour (b), which is marked once it is found */
+     when }, in the order of a day). Six in a play, in a new order for each seed: three for one part, two for another
+     and one for the third, never the same way for long (with two for each, the last could be told by what was missing);
+     never two with one picture (the school, which some have in the morning and some in the afternoon: now one, now the
+     other), and always the last of the list, which ends the day. Each: { word, when, at, a, b, c }: its place in the
+     day, and the sentence cut where it tells the hour (b), which is marked once it is found */
   var DAY = C.DAY = ['pyhareve', "ka'aru", 'pyhare'];
   function dayOf(s) { var n = s && (s.data || s); return ((n && n.day) || []).filter(function (x) { return DAY.indexOf(x.when) >= 0; }); }
   function dayPlan(s, seed) {
-    var all = dayOf(s), had = {}, asks = [];
+    var all = dayOf(s), had = {}, asks = [], most = {};
+    C.shuffle(DAY, String(seed) + 'most').forEach(function (t, i) { most[t] = 3 - i; });
     var mixed = C.shuffle(all.slice(0, -1), String(seed) + 'day');
     (all.length ? [all[all.length - 1]].concat(mixed) : []).forEach(function (x) {
-      if (had[x.pic] || asks.filter(function (a) { return a.when === x.when; }).length > 1) return;
+      if (had[x.pic] || asks.filter(function (a) { return a.when === x.when; }).length >= most[x.when]) return;
       had[x.pic] = true;
       var t = C.norm(x.gn), m = /pyhareve|ka'aru|pyhare/i.exec(t), i = m ? m.index : t.length, b = m ? m[0] : '';
       asks.push({ word: C.word(x), when: x.when, at: all.indexOf(x), a: t.slice(0, i), b: b, c: t.slice(i + b.length) });
     });
-    return { times: DAY.slice(), asks: spread(asks, function (x) { return x.when; }, String(seed) + 'hour') };
+    return { times: DAY.slice(), asks: C.shuffle(asks, String(seed) + 'hour') };
   }
   C.dayPlan = dayPlan;
-  /* a list in a new order for each seed, its kinds (of) well mixed: the first two of two kinds, no more than two of one
-     kind running while others are left */
-  function spread(list, of, seed) {
-    var left = C.shuffle(list, seed), out = [];
-    while (left.length) {
-      var n = out.length, last = n ? of(out[n - 1]) : null, stay = n === 1 || (n > 1 && of(out[n - 2]) === last);
-      var many = {}, most = null;
-      left.forEach(function (x) { var k = of(x); many[k] = (many[k] || 0) + 1; if (most === null || many[k] > many[most]) most = k; });
-      /* the kind with the most left goes now where it would otherwise be left to the end, too many in a row */
-      var press = many[most] > 2 * (left.length - many[most]) - 1 && !(stay && most === last);
-      var i = left.findIndex(function (x) { var k = of(x); return !(stay && k === last) && (!press || k === most); });
-      out.push(left.splice(Math.max(0, i), 1)[0]);
-    }
-    return out;
-  }
   /* what the big star asks after a line (C.asksOf): what a task needs, what comes next, or when it is done */
   C.ASK_UI = {
     need: { gn: "Mba'épa reikotevẽ?", es: '¿Qué necesitás?' },
@@ -1447,8 +1437,9 @@
         /* the wrong pictures are steps already done: of one still to come «¿Y después?» would be true too, as it would
            of the step whose own words begin with «Upéi» (después), and of washing the hands, which is done again by
            whoever has had one in the dough or is about to eat. Beside a step left alone goes a thing that no recipe
-           needs (the night's foils, now one, now the other) */
-        var foils = steps.filter(function (x, k) { return k < i && !/^upéi/i.test(C.norm(x.gn)) && x.pic !== 'jepohei'; }).map(gnOf);
+           needs (the night's foils, now one, now the other). Nor is washing the face one of them: many do it after
+           their breakfast */
+        var foils = steps.filter(function (x, k) { return k < i && !/^upéi/i.test(C.norm(x.gn)) && ['jepohei', 'ajovahéi'].indexOf(x.pic) < 0; }).map(gnOf);
         if (foils.length === 1 && n.foils) foils.push(n.foils[i % n.foils.length]);
         return { line: i, gn: C.ASK_UI.next.gn, es: C.ASK_UI.next.es, right: steps[i + 1].gn, foils: foils,
           said: { gn: steps[i + 1].gn, es: steps[i + 1].es } };
@@ -3256,6 +3247,9 @@
     steps: "Mba'épa jajapo raẽ?",
     /* the child's turn, as the song's turns swap */
     turn: 'Ndeháma!',
+    /* the two answers of the yes-or-no game, each as it is tapped */
+    yes: 'Héẽ',
+    no: 'Nahániri',
     /* the words from before, as they open (C.RECALL) */
     recall: C.RECALL.gn,
     /* the board that asks who plays (C.PLAYERS) */
@@ -3441,11 +3435,13 @@
        question. It comes where the last thing tapped was, with its own button there, and one tap too many would take
        the star away before anybody saw it */
     var card = null, up = null;
+    /* the words missed in the play under way (tried) */
+    var slips = {};
     function early() { return !free && !!up && C.hasty(up); }
     function cardOf(id, kind) { return card && card.id === id && card.kind === kind ? card : null; }
     /* another child's state, or nobody's, in the place of this one's (worked out before it is set: C.store then keeps
        each state under its own child) */
-    function change(to) { card = up = null; setState(function () { return to; }); }
+    function change(to) { card = up = null; slips = {}; setState(function () { return to; }); }
     /* the board that asks who plays: the child who was playing is put down, kept as they are */
     function toBoard() { C.store(get()); change(opening()); }
     /* the child who plays, kept as they are now; true when another copy has taken them away, or started them over, and
@@ -3669,6 +3665,7 @@
         if (!guard()) return;
         wake();
         card = up = null;
+        slips = {};
         set(function (st) {
           var s = C.session(id);
           var screen = s && s.kind === 'check' ? 'Check' : game ? C.screenOf(game, s) : 'Tonight';
@@ -3710,6 +3707,7 @@
       finish: function (kind) {
         if (early()) return;
         up = null;
+        slips = {};
         if (!free) last = Date.now();
         wake();
         set(function (st) {
@@ -3744,9 +3742,12 @@
       },
       /* a word picked at the first try, right or not, in a picking game or the big star: one missed is kept to go over
          again, one known goes (C.tried); either way it has been asked now, and has come back unless its own night is
-         being played for the first time (C.asked). of: the word's own grade, where it is not the night's (a warm-up's
-         word from the grade before). The screen stays as it is */
+         being played for the first time (C.asked). A game may ask a word twice (C.twice): one missed in this play is
+         still to go over when it is right the second time, a minute after its answer was told. of: the word's own
+         grade, where it is not the night's (a warm-up's word from the grade before). The screen stays as it is */
       tried: function (gn, ok, of) {
+        var k = C.fold(gn || '');
+        if (!ok) slips[k] = true; else if (slips[k]) ok = false;
         set(function (st) {
           var s = st.cur ? C.session(st.cur) : C.tonight(st, st.grade || ORDER[0]);
           var g = of || (s ? s.grade : st.grade || ORDER[0]);

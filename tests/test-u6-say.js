@@ -382,7 +382,7 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
   v(c).forward(E); run(500);
   x = v(c);
   check('twister: the end card names the three tempos, and its note', x.finished && x.endLine === '¡Dijiste el trabalenguas despacio, rápido y más rápido!' && x.note.on && x.note.text === 'Para grandes: la voz lo dice una vez, a su ritmo; lo rápido lo hacen ustedes. Pregunten en casa por otro trabalenguas en guaraní.', [x.endLine, x.note]);
-  check('twister: the end card\'s status', x.announce === 'Iporãite! Rehupyty peteĩ mbyja. ¡Dijiste el trabalenguas despacio, rápido y más rápido!', x.announce);
+  check('twister: the end card\'s status', x.praise + '|' + x.announce === 'Iporãite! Rehupyty peteĩ mbyja. |¡Dijiste el trabalenguas despacio, rápido y más rápido!', x.praise + '|' + x.announce);
   x.forward(E);
   check('twister: «Jaha!» finishes the tongue twister', same(acts[acts.length - 1], ['finish', 'twister']), acts);
   unmount(c);
@@ -1042,11 +1042,12 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     /* and what came later: a status line that tells each line and each card (it was empty until the end card), a
        microphone whose bounce has two names (so that it bounces again), an end card that says the child spoke only once
        the microphone was used, one that names what it counts (words, a recipe's steps, phrases, or cards of both kinds;
-       the markup had «palabras» after the count), and so do the dots; Mborevi'i with both arms up at the end; and a
-       word's picture as large as the page leaves room for (it was 120) */
+       the markup had «palabras» after the count), and so do the dots; Mborevi'i with both arms up at the end; a word's
+       picture as large as the page leaves room for (it was 120); and the end's praise, in Guarani, in a part of its own
+       before the Spanish (it was one line) */
     const later = (a, b) => {
       if (!a || !b || typeof a === 'string' || typeof b === 'string') return b;
-      const out = Object.assign({}, b);
+      const out = Object.assign({}, b, { announce: (b.praise || '') + b.announce });
       if (!b.finished && a.announce === '') out.announce = '';
       if (b.mic) out.mic = Object.assign({}, b.mic, { anim: String(b.mic.anim).replace(/^tp-nudge-[ab] /, 'tp-nudge ') });
       const words = 'las ' + a.count + ' palabras', other = ['los ' + a.count + ' pasos', 'las ' + a.count + ' frases', 'las ' + a.count + ' tarjetas'];

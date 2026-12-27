@@ -454,7 +454,7 @@ SYNTH.forEach((x) => {
   };
 });
 /* the names main's engine lacks that the boards read only where a name in SYNTH opened the way, and which one */
-const BEHIND = { GAME_END: 'jarsPlan', textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf', JARS: 'jarOf', missedFirst: 'missedOf', missedWords: 'missedOf', RECALL: 'recallWords' };
+const BEHIND = { GAME_END: 'jarsPlan', letterName: 'jarsPlan', textLines: 'textOf', tempo: 'textOf', TEMPO: 'textOf', beats: 'textOf', textHeard: 'textOf', MAKE: 'makeOf', madeTale: 'makeOf', JARS: 'jarOf', missedFirst: 'missedOf', missedWords: 'missedOf', RECALL: 'recallWords' };
 /* the names by which the lessons tell apart the engines before this one (the pictures a word had, __tpHad): both ways
    are taken by those engines themselves, beside their own pictures and these */
 const TELLS = ['fitPics', 'shows'];

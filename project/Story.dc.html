@@ -207,7 +207,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </a>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -474,7 +474,8 @@ opa: p === n - 1 && !finished,
 firstOff: p === 0 ? 'true' : 'false',
 prevO: p === 0 ? 0.4 : 1,
 fresh: !again, again,
-announce: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + (tale ? 'Escuchaste «' + tale.es + '».' : 'Escuchaste el cuento del cielo.')
+praise: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished ? (tale ? 'Escuchaste «' + tale.es + '».' : 'Escuchaste el cuento del cielo.')
 /* a screen reader: which page it is, then what the page says once it has been read; a guess, and what was chosen */
 : C.told ? C.told(this, asking ? { right: chosen && 'Elegiste: ' + stop(chosen.es) + (g.see ? ' ' + g.see.es : ''), more: g.es }
 : { more: quiet || none ? pageAt + ' ' + page.es : this.readIn === id ? page.es : pageAt }) : '',

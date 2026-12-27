@@ -173,13 +173,17 @@ Object.keys(C.CONTRAST || {}).forEach((k) => {
 });
 /* what else shows the thing asked: the word by its picture, then the pictures that are never a wrong answer to it
    (C.SHOWS; written here too, so that none is dropped). One way: the star stays a fair wrong picture for «pyhare» */
-const SHOWS = { mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape', 'tandepyhare', 'n1', 'n2', 'n3', 'n4', 'n5'], arai: ['ama'], 'óga': ["mbo'ehao"],
+const SHOWS = { mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape', 'tandepyhare', 'ake', 'akaru-pyhare', 'n1', 'n2', 'n3', 'n4', 'n5'], arai: ['ama'], 'óga': ["mbo'ehao"],
   maitei: ['porandu'], porandu: ['maitei'], guyra: ['ryguasu', 'ype', "urukure'a", 'ñandu guasu'], mbujape: ['ikatu-karu'], 'ñu': ['og̃uahẽ', 'ysyry'],
   'jagua@near@mborevi': ['jagua@beside@tupa'], 'jagua@far@mborevi': ['jagua@beside@tupa'], 'mitã@near@mborevi': ['jagua@near@mborevi'],
-  po: ['iporã'], 'mitã': ['akã'], 'irũ': ['porandu'], mborevi: ['réra'], sy: ['tereguahẽ'], 'okẽ': ['tereguahẽ', 'ikatu-ike'], 'havõ': ['jepohei'],
+  po: ['iporã'], 'mitã': ['akã'], 'irũ': ['porandu'], mborevi: ['réra'], sy: ['tereguahẽ'], 'okẽ': ['tereguahẽ', 'ikatu-ike'], 'havõ': ['jepohei', 'ajahu'],
   "ñe'ẽ": ['porandu', 'réra', 'aguyje'], y: ['ikatu-y'], karu: ['ikatu-karu'], haiha: ['ikatu-haiha'], pelota: ['ikatu-nembosarai'],
-  "c-sa'yju": ['kuarahy', 'chipa', 'narã'], 'c-morotĩ': ['vaka'] };
+  'pehẽngue': ['andai'], chipa: ['peteĩnte'], mbokaja: ['ñu'], kangue: ["so'o"],
+  'c-pytã': ['juru', "so'o"], "c-sa'yju": ['jasy', 'mbyja', 'kuarahy', 'pakova', 'haiha', 'avati', 'chipa', 'narã', 'pira', 'jaguarete'],
+  'c-hovy': ['guyra', 'pyhare', 'mborevirape', 'n1', 'n2', 'n3', 'n4', 'n5', "neko'ẽ", "mbo'ehára"], 'c-morotĩ': ['arai', 'kamby', 'ype', 'ryguasu', 'vaka', 'resa', 'baño', 'aranduka@on@apyka'] };
 Object.keys(SHOWS).forEach((a) => SHOWS[a].forEach((p) => { if (!C.shows(a, p)) problems.push('«' + p + '» shows «' + a + '» too, and may be dealt as a wrong picture for it (C.SHOWS)'); }));
+/* (and none is there that is not written here: one more is to be held as well) */
+Object.keys(C.SHOWS).forEach((a) => C.SHOWS[a].forEach((p) => { if (!SHOWS[a] || SHOWS[a].indexOf(p) < 0) problems.push('C.SHOWS has «' + p + '» for «' + a + '», which this test does not hold: write it here too'); }));
 /* …and what a picture shows as well only while it is alone, with a word said of it: beside the eye, the face is a fair
    wrong picture for «Che resa» */
 const ALONE = { resa: ['akã'], juru: ['akã'], nambi: ['akã'], 'tĩ': ['akã'] };
@@ -269,15 +273,26 @@ nights.forEach((s) => {
 });
 
 /* a word asked with one picture from an earlier night among the wrong ones (opts.old: Pick), wherever there is a night
-   before with one that may stand there: with tonight's alone, those left to ask are told by those asked already */
+   before with one that may stand there: with tonight's alone, those left to ask are told by those asked already. One,
+   and no more, where tonight has enough (else tonight's only one would be the answer); and, that night's or not, none
+   of a night to come while there are others: the child has not met its word */
 {
   let old = 0, none = 0;
+  const whole = (a, b) => (' ' + C.fold(a).replace(/[¿?¡!.,]/g, '') + ' ').indexOf(' ' + C.fold(b).replace(/[¿?¡!.,]/g, '') + ' ') >= 0;
   nights.forEach((s) => {
     const tonight = new Set((s.data.words || []).map((w) => w.pic || w.gn));
+    const met = new Set([].concat(...C.sessions(s.grade).filter((x) => x.kind === 'night' && x.ready && (x.unit < s.unit || (x.unit === s.unit && x.night <= s.night))).map((x) => (x.data.words || []).map((w) => w.pic || w.gn))));
     (s.data.words || []).map(C.word).forEach((w, r) => ['', 'a', 'b'].forEach((salt) => {
       const three = C.distractors(w, s.grade, s.unit, 3, s.id + r + salt, s.night, { old: true });
       if (three.length < 3 || new Set(three.map((o) => o.picKey).concat(w.picKey)).size !== 4) problems.push(s.id + ' «' + w.gn + '»: with one from before, its other pictures are ' + three.map((o) => o.picKey).join(', '));
       const from = three.filter((o) => !tonight.has(o.picKey));
+      /* (two or more from before only when nothing more of tonight can stand there: like the word asked, or like another
+         of the three) */
+      const more = from.length > 1 && (s.data.words || []).map(C.word).find((x) => three.concat(w).every((o) => o.picKey !== x.picKey) && !whole(x.gn, w.gn) && !whole(w.gn, x.gn) && !C.shows(w.picKey, x.picKey) && !C.alike(w.picKey, x.picKey) &&
+        three.filter((o) => o !== from[from.length - 1]).every((o) => !C.alike(o.picKey, x.picKey)));
+      if (more) problems.push(s.id + ' «' + w.gn + '»: ' + from.length + ' of its other pictures are not of tonight, though «' + more.picKey + '» is: ' + three.map((o) => o.picKey).join(', '));
+      const later = three.filter((o) => !met.has(o.picKey));
+      if (later.length && C.distractors(w, s.grade, s.unit, 99, s.id + r + salt, s.night, { old: true }).filter((o) => met.has(o.picKey)).length >= 3) problems.push(s.id + ' «' + w.gn + '»: a picture the child has not met yet stands beside it: ' + later[0].picKey);
       if (from.length) { old++; return; }
       none++;
       const could = C.distractors(w, s.grade, s.unit, 99, s.id + r + salt, s.night).filter((o) => !tonight.has(o.picKey) && C.sessions(s.grade).some((x) => x.kind === 'night' && x.ready && (x.unit < s.unit || (x.unit === s.unit && x.night < s.night)) && (x.data.words || []).some((y) => (y.pic || y.gn) === o.picKey)));
@@ -414,7 +429,7 @@ nights.forEach((s) => {
 }
 
 /* ---------- the words to go over (tpCourse.tried): one missed is kept in its grade, the latest last, 24 at most; one
-   picked right goes; the record keeps them, and another copy's take the place of this one's; a record without them, or
+   picked right goes, but for one missed in the same play, a minute before; the record keeps them, and another copy's take the place of this one's; a record without them, or
    with something else in their place, is read as it always was; starting over leaves none, and they come back with what
    was set aside ---------- */
 {
@@ -424,7 +439,9 @@ nights.forEach((s) => {
   let state = Object.assign(C.sample('g1', 'L2', 9), { home: 'g1', started: true, cur: C.sessions('g1')[9].id });
   const H = C.handlers(() => state, (fn) => { state = Object.assign({}, state, fn(state)); C.store(state); });
   const kept = () => (JSON.parse(STORE['tp-test'] || '{}').missed || {});
-  H.tried('Che sy', false); H.tried('Óga', false); H.tried('Che ru', false); H.tried('Che sy', false); H.tried('Che ru', true); H.tried('mbyja', true);
+  H.tried('Che sy', false); H.tried('Óga', false); H.tried('Che ru', false); H.tried('Che sy', false); H.tried('Che ru', true);
+  if (JSON.stringify(state.missed) !== '{"g1":["óga","che sy","che ru"]}') problems.push('right the second time it is asked in a play, a word missed in it is no longer to go over: ' + JSON.stringify(state.missed));
+  H.open(state.cur, 'pick'); H.tried('Che ru', true); H.tried('mbyja', true);
   if (JSON.stringify(state.missed) !== '{"g1":["óga","che sy"]}' || JSON.stringify(kept()) !== JSON.stringify(state.missed)) problems.push('the words missed are ' + JSON.stringify(state.missed) + ', kept ' + JSON.stringify(kept()));
   if (JSON.stringify((C.restore() || {}).missed) !== JSON.stringify(state.missed)) problems.push('the words missed are lost when the app opens again: ' + JSON.stringify((C.restore() || {}).missed));
   const same = state.missed;
@@ -679,7 +696,21 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   })));
   if (asked < 40 * 15) problems.push('only ' + asked + ' questions on letters made');
   Object.keys(found).forEach((id) => { if (found[id].size < 3) problems.push(id + ': forty questions on letters ask only ' + [...found[id]].join(', ')); });
-  /* two spellings of one word: read by their marks, with and without */
+  /* two spellings of one word: read by their marks, with and without: each by those it has and the other has not */
+  const SPELT = { puso: /'/, tilde: /[áéíóúýÁÉÍÓÚÝ]/, 'marca nasal': /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/ };
+  let marked = 0;
+  C.ORDER().forEach((g) => C.sessions(g).filter((s) => s.kind === 'night' && s.ready && /^(puso|marks)$/.test(s.data.letters)).forEach((s) => ['L1', 'L2', 'BI'].forEach((t) => {
+    for (let k = 0; k < 40; k++) {
+      const q = C.letterQuestion(s, t, 'mark' + k, {});
+      if (!q) break;
+      q.keys.forEach((x, i) => {
+        const other = q.keys[1 - i].t, want = Object.keys(SPELT).filter((m) => SPELT[m].test(x.t) !== SPELT[m].test(other)).map((m) => (SPELT[m].test(x.t) ? 'con ' : 'sin ') + m);
+        marked++;
+        if (!want.length || x.aria !== 'Se escribe ' + x.t + ', ' + want.join(' y ')) problems.push(s.id + ' ' + t + ': the key «' + x.t + '» beside «' + other + '» is read «' + x.aria + '»');
+      });
+    }
+  })));
+  if (marked < 100) problems.push('only ' + marked + ' spellings read');
   const says = (id) => { for (let k = 0; ; k++) { const q = C.letterQuestion(C.session(id), 'L1', 'say' + k, {}); if (q) return q.keys.map((x) => x.aria).sort(); } };
   if (!says('g1u02n3').every((x, i, all) => /^Se escribe .+, (con|sin) puso$/.test(x) && all.length === 2)) problems.push('the two spellings of a word with the puso are read ' + says('g1u02n3').join(' | '));
 }

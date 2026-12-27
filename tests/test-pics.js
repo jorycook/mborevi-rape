@@ -4,7 +4,9 @@
    that ref allows is drawn (the place game shows them side by side); project/tp-pics.js is what tools/art/pics.js
    writes now. And two picture fixes stay fixed: asking leave has pictures of its own, apart from the thing and the wish
    (2.º grado «Aikotevẽ»), and a word written the same is drawn the same in every grade (Preescolar's «Mba'éichapa?» is
-   the question picture, as in 1.º grado, and «Mba'éichapa nde réra?» has its own). And every game has a picture of its
+   the question picture, as in 1.º grado, and «Mba'éichapa nde réra?» has its own). A word that has a picture of its
+   name shows that one; and two words show one picture only where one is the other in a phrase, or in another form (each
+   pair of those is written below): a child would learn the wrong name of a thing. And every game has a picture of its
    own (g:…), which tonight's list shows beside its title, and no word has one of those. Fails (exit code 1) on any. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
@@ -98,6 +100,27 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
     if (['réra', 'porandu', 'maitei'].indexOf(p) >= 0) problems.push("Preescolar «Mba'éichapa nde réra?» has the picture " + p + ', which other words have');
     const others = words.filter(({ w }) => (w.pic || w.gn) === p && C.fold(w.gn) !== C.fold("Mba'éichapa nde réra?"));
     if (others.length) problems.push("the picture of «Mba'éichapa nde réra?» stands for " + others.map(({ w }) => '«' + w.gn + '»').join(', ') + ' too');
+  });
+}
+
+/* a word and its picture go together: one drawn under a word's own name is that word's, and two words on one picture
+   have a word in common («juru», «Che juru»), or are forms of one word, or a thing and the wish for it, written here */
+{
+  const TWO = [['iporã', 'iporãnte'], ['aguyje', 'aguyjevete'], ['che resa', 'tesa'], ['y', "hay'use"]];
+  const named = {}, by = {}, parts = (gn) => gn.split(/[^\p{L}'\u0303]+/u).filter((x) => x.length > 1);
+  Object.keys(PICS).forEach((k) => { named[C.fold(k)] = k; });
+  C.ORDER().forEach((g) => C.units(g).forEach((u) => (u.nights || []).forEach((n) => [].concat(n.words || [], n.more || [], n.day || [], n.steps || []).forEach((w) => {
+    const key = w.pic || w.gn, gn = C.fold(w.gn);
+    (by[key] = by[key] || new Set()).add(gn);
+    /* («po» is «mano» and «cinco») */
+    if (named[gn] && named[gn] !== key && !(gn === 'po' && key === 'n5')) problems.push(g + ' unit ' + u.n + ' «' + w.gn + '» has the picture ' + key + ', and there is one of its own');
+  }))));
+  Object.keys(by).forEach((k) => {
+    const all = [...by[k]];
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+      if (parts(a).some((x) => parts(b).indexOf(x) >= 0) || TWO.some((p) => p.indexOf(a) >= 0 && p.indexOf(b) >= 0)) return;
+      problems.push('«' + a + '» and «' + b + '» have one picture, ' + k);
+    }));
   });
 }
 

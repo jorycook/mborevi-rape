@@ -1,11 +1,12 @@
 // Every game in a short window. A board says on its root how short it can be drawn (data-need, in the drawing's px),
 // and the site draws it so where the window is short, which makes it wider (index.html, fit). Here each night's games
-// are opened that short, in each round as it opens, after a miss and answered, and at their end, and what each board
-// holds is measured against its own floor: a screen whose content goes past it fails. A board that says nothing is
-// measured at the whole drawing's height, 844. At its end, for each game: the least room that was left under its
-// content, where, and the smallest picture shown there.
+// are opened that short, in each round as it opens, after a miss and answered, in the moments only some boards have
+// (MORE, below), and at their end, and what each board holds is measured against its own floor: a screen whose content
+// goes past it fails. A board that says nothing is measured at the whole drawing's height, 844. And what is cut off
+// does not scroll (a drawing that does loses its title as soon as a screen reader looks for a place in it). At its end,
+// for each game: the least room that was left under its content, where, and the smallest picture shown there.
 // So are the night's list of games («tonight»: nothing played yet, and all of it) and the star's own screen («shine»).
-// Not opened here: the path, and what only a person does (the microphone while it listens, the tale a child tells).
+// Not opened here: the path, and what only a person does (the microphone while it listens).
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/fits.js
 // [grade:track,…] [game,…]: every written night of Preescolar and 1.º grado by ear, of 1.º grado and 3.º grado read at
 // home and of 2.º grado, four at once, about a minute; HEIGHT=780 measures every board at that height instead.
@@ -32,7 +33,7 @@ const walk = (test) => `(() => { const el = document.getElementById('frame'), k 
 const APP = walk('(s) => (s.state && typeof s.state.screen === "string" && s.act ? s : null)');
 const BOARD = walk('(s) => [s, s.logic, s.inst, s.comp].find((x) => x && typeof x.renderVals === "function" && !x.act && x.props && x.props.act) || null');
 /* the board made as tall as it says it needs (or HEIGHT); then the room left under what stands in its column, the
-   spacers' own height counted as room, the smallest picture shown, and the board's height */
+   spacers' own height counted as room, the smallest picture shown, the board's height, and whether it can be scrolled */
 const ROOM = `(() => { const f = document.getElementById('frame'), said = f.querySelector('[data-need]'), H = ${HEIGHT} || (said && +said.getAttribute('data-need')) || 844;
   f.style.setProperty('--list-h', H + 'px'); f.style.height = H + 'px';
   const root = [...f.querySelectorAll('div')].find((e) => { const c = getComputedStyle(e); return e.style.width === '390px' && e.style.position === 'relative' && c.paddingBottom === '34px' && c.display === 'flex'; });
@@ -41,10 +42,32 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
   const end = Math.max(...flow.map((e) => e.offsetTop + e.offsetHeight));
   const spare = flow.filter((e) => !e.children.length && !e.textContent && +getComputedStyle(e).flexGrow >= 1).reduce((a, e) => a + e.offsetHeight, 0);
   const pics = [...root.querySelectorAll('svg[viewBox="0 0 100 100"]')].map((e) => { const c = getComputedStyle(e); return Math.min(parseFloat(c.width) || 999, parseFloat(c.height) || 999); }).filter((x) => x > 40);
-  return { left: Math.round(root.clientHeight - 34 - end + spare), pic: pics.length ? Math.round(Math.min(...pics)) : 0, height: root.clientHeight }; })()`;
+  const slides = [document.getElementById('box')].concat([...f.querySelectorAll('div')].filter((e) => e.style.width === '390px')).some((e) => { e.scrollTop = 40; const is = e.scrollTop > 0; e.scrollTop = 0; return is; });
+  return { left: Math.round(root.clientHeight - 34 - end + spare), pic: pics.length ? Math.round(Math.min(...pics)) : 0, height: root.clientHeight, slides }; })()`;
+/* the moments that only some boards have, as [what, state] (c the board, st its state): a picture just put in its place,
+   its page written below (order, steps); a question's page open (wh); and a tale made of the longest choices, told page
+   by page, then to be told by the child, without its words and with them, and its end (make) */
+const MORE = `const l = [];
+  if ('placed' in st && c.plan) {
+    const P = c.plan();
+    (P.rounds || []).forEach((list, r) => list.forEach((p, j) => l.push(['round ' + (r + 1) + ', picture ' + (j + 1) + ' in',
+      { r, placed: list.slice(0, j + 1).map((x) => P.decks[r].indexOf(x)), done: false, miss: 0, on: p, said: true, voiced: false, oops: false, yay: 0, finished: false }])));
+  }
+  if ('open' in st && 't' in st) for (let t = 0; t < 2; t++) for (let q = 0; q < 4; q++) l.push(['tale ' + (t + 1) + ', question ' + (q + 1) + ', its page', { t, q, wrong: [], right: false, open: true, finished: false }]);
+  if ('part' in st && C.makeOf) {
+    const make = C.makeOf(c.view().step), pick = {}, on = { said: true, voiced: false, act: '', peek: false, nudge: '' };
+    if (make) {
+      C.MAKE.forEach((k) => { pick[k] = make[k].slice().sort((x, y) => (y.line ? y.line.gn : y.gn).length - (x.line ? x.line.gn : x.gn).length)[0].id; });
+      C.MAKE.forEach((k, i) => l.push(['question ' + (i + 1), Object.assign({}, on, { part: 'make', i, pick: {} })]));
+      C.madeTale(make, pick).forEach((x, p) => { l.push(['told, page ' + (p + 1), Object.assign({}, on, { part: 'told', p, pick })]);
+        [false, true].forEach((peek) => l.push(['to tell, page ' + (p + 1) + (peek ? ', its words' : ''), Object.assign({}, on, { part: 'mine', p, pick, peek })])); });
+      l.push(['at its end', Object.assign({}, on, { part: 'end', star: true, pick })]);
+    }
+  }
+  return l;`;
 (async () => {
   const b = await chromium.launch();
-  const least = {}, over = [], errors = [];
+  const least = {}, over = [], slid = [], errors = [];
   let seen = 0;
   const part = async (gt) => {
     const [g, t] = gt.split(':');
@@ -72,6 +95,7 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
           seen++;
           if (!r) { errors.push('no board found: ' + at); continue; }
           if (r.left < 0) over.push(`${at}: ${-r.left} px past its floor at ${r.height}`);
+          if (r.slides) slid.push(`${at}: the drawing scrolls`);
           if (!least[game] || r.left < least[game].left) least[game] = Object.assign({ at }, r);
         }
         await app(`a.setState({ screen: 'Main', cur: null, game: null, done: Object.assign({}, a.state.done, { '${id}': a.kept['${id}'] }) });`);
@@ -86,6 +110,7 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
         seen++;
         if (!r) { errors.push('no board found: ' + at); return; }
         if (r.left < 0) over.push(`${at}: ${-r.left} px past its floor at ${r.height}`);
+        if (r.slides) slid.push(`${at}: the drawing scrolls`);
         if (!least[game] || r.left < least[game].left) least[game] = Object.assign({ at }, r);
       };
       const rounds = Math.min((await board('return (v.dots || []).length;')) || 1, 12);
@@ -97,6 +122,7 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
         await board(`const o = {}; ['right', 'done', 'joy'].forEach((x) => { if (x in st) o[x] = true; }); if ('written' in st) o.written = [0, 1, 2, 3]; if ('oops' in st) o.oops = false; if ('step' in st) o.step = 'ready'; c.setState(o);`);
         await note(`round ${k + 1} answered`);
       }
+      for (const [what, state] of (await board(MORE)) || []) { await board(`c.setState(${JSON.stringify(state)});`); await note(what); }
       if (await board(`return 'finished' in st;`)) { await board('c.setState({ finished: true });'); await note('at its end'); }
       await app(`a.setState({ screen: 'Main', cur: null, game: null });`);
       await p.waitForTimeout(30);
@@ -106,8 +132,8 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
   const queue = PARTS.slice();
   await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await part(queue.shift()); }));
   Object.keys(least).sort().forEach((k) => console.log(k.padEnd(9), `${least[k].left} px left of ${least[k].height}, pictures of ${least[k].pic} px or more: ${least[k].at}`));
-  console.log(`${seen} screens of ${Object.keys(least).length} games drawn as short as each says it can be: ${over.length} past their floor`);
-  over.concat(errors).slice(0, 60).forEach((x) => console.log('  ' + x));
+  console.log(`${seen} screens of ${Object.keys(least).length} games drawn as short as each says it can be: ${over.length} past their floor, ${slid.length} that scroll`);
+  over.concat(slid, errors).slice(0, 60).forEach((x) => console.log('  ' + x));
   await b.close();
-  process.exitCode = over.length || errors.length || !seen ? 1 : 0;
+  process.exitCode = over.length || slid.length || errors.length || !seen ? 1 : 0;
 })().catch((e) => { console.error(String(e).slice(0, 400)); process.exitCode = 1; });

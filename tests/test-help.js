@@ -16,9 +16,11 @@
      play waits, a tap before they have begun begins them; with nothing to hear it turns at once;
    - a speaking game shows its microphone before it goes on: the first «Upéi» on the child's own line bounces it, draws
      a ring round it that stays, and tells a screen reader what is missing; the second goes on (not the second tap of a
-     double tap), and one after the microphone was used goes on at once; a hidden word asks for it at every tap; a
-     double tap on the microphone is one tap, with nothing praised yet; and the end card says «practicaste» only to a
-     child who used it (also to one who goes on with «Upéi» while it still listens, not to one who only touched it).
+     double tap), and one after the microphone was used goes on at once; a hidden word asks for it at every tap;
+     «Ndeháma!» (your turn) is said the first time the microphone bounces in a game of lines, and never again in it (in
+     the song, in the round where the turns have swapped); a double tap on the microphone is one tap, with nothing
+     praised yet; and the end card says «practicaste» only to a child who used it (also to one who goes on with «Upéi»
+     while it still listens, not to one who only touched it).
    All of it also when the phone's clock is put back meanwhile. */
 const { C, S, CLIP, open, pass, run, hand, reader, said, ended, hush, page, tell, now, clock, E, TRACKS, steps, games } = require('./child.js');
 const problems = [];
@@ -324,6 +326,10 @@ each((s, t, m, g, where, o) => {
       if (beat) rounds++; else if (mine) lines++;
     }
     if (ok && !v.finished) bad(it, 'does not end');
+    if (ok && child === 'walks by') {
+      const turns = said.filter((k) => k === 'u:' + C.fold(C.VOICE.turn)).length, want = g === 'twister' || m.o.voice === false || m.o.clips === false ? 0 : 1;
+      if (turns !== want) bad(it, '«' + C.VOICE.turn + '» is said ' + turns + ' times, not ' + (want ? 'once' : 'at all'));
+    }
     if (ok && v.finished) {
       if (/[Pp]racticaste|[Dd]ijiste|[Hh]iciste/.test(v.endLine) !== used) bad(it, 'the end card says «' + v.endLine + '»');
       if (!used && m.o.voice === false && /[Ee]scuchaste/.test(v.endLine)) bad(it, 'the end card says that a child with the voice off listened: «' + v.endLine + '»');

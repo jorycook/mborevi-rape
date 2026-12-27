@@ -255,7 +255,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </a>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
 <div lang="gn" role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ reveal.sr }}</div>
 </div>
 </x-dc>
@@ -824,7 +824,8 @@ fresh: !again,
 endLine: endText,
 /* a screen reader: whose line it is and what it means, what «Upéi» misses, then the praise once the child has said
    theirs (a hidden word is told by itself: reveal, below); the same words twice running would not be read */
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + endText
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? endText
 : asked ? MISSING(shown) + (st.nth % 2 ? '' : '\u00a0')
 : C.told ? C.told(this, { right: step === 'heard' && !cz && mic.es, at: i, of: n, more: (by ? WHO[by].label : 'Tu parte:') + ' ' + it.es }) : '',
 item: Object.assign({}, it, {
@@ -1138,7 +1139,8 @@ endLine: endText,
 note: { on: true, text: NOTE[mode] },
 /* the status region: «Empieza…» as a run starts, «Mborevi'i saluda.» on his turns, «¡Listo! Iporãite!» at the end of
    a run or a round, what «Upéi» misses before the round has been said, nothing in between; then the end card */
-announce: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + endText : asked ? MISSING(true) + (st.nth % 2 ? '' : '\u00a0') : st.status,
+praise: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished ? endText : asked ? MISSING(true) + (st.nth % 2 ? '' : '\u00a0') : st.status,
 item: { gn: C.norm(first.gn), es: first.es, by: '', pic: C.pic(''), tapPic: () => {}, hasPic: false, picSize: '96px', size: '24px', mine: true, byOther: false, byMborevi: false, plain: true, label: '', mark: 'transparent', listenGn: '', listenEs: '', listenAria: '', anim: 'none' },
 lay: { drop: 0, rest: 1, below: '0px' },
 mic: { gn: '', es: '', bg: '#FFD34E', live: false, asked: false, aria: '', tap, anim: 'none' },

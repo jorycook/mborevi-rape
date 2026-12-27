@@ -38,11 +38,11 @@ NIGHTS.concat(STARS).forEach((s) => TRACKS.forEach((t) => (s.kind === 'check' ? 
   check(board + ' (' + g + ') keeps no star while it is played', kept.length === 0, kept);
   /* (its last round over, whatever each board calls that) */
   b.c.setState(Object.assign({ finished: true, over: true, first: 3 }, board === 'Make' ? { part: 'end', star: true } : {}));
-  const card = (x) => JSON.stringify([b.c.endLine, x.fresh, x.announce]), came = card(b.c.renderVals());
+  const card = (x) => JSON.stringify([b.c.endLine, x.fresh, x.praise, x.announce]), came = card(b.c.renderVals());
   v = b.draw(); v = b.draw();
   const n = g === 'check' ? b.c.qList.length : 0;
   check(board + ' (' + g + '): its card goes on saying what it came with', card(v) === came, came + ' became ' + card(v));
-  if (!n) check(board + ' (' + g + '): its card says the star is new', v.fresh === true && /Rehupyty peteĩ mbyja\./.test(v.announce) && b.c.endLine === C.VOICE.star, card(v));
+  if (!n) check(board + ' (' + g + '): its card says the star is new', v.fresh === true && /Rehupyty peteĩ mbyja\./.test(v.praise) && b.c.endLine === C.VOICE.star, card(v));
   check(board + ' (' + g + ') has its star kept as its card comes, once', v.finished && kept.join() === (n ? 'won 3/' + n : 'won') && !ended.length, [kept, ended]);
   const says = () => JSON.stringify([b.c.endLine, b.draw()], (k, x) => (typeof x === 'function' ? undefined : x));
   const before = says(), was = b.c.props.app;

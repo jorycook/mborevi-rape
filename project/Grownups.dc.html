@@ -66,7 +66,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ handy.on }}" hint-placeholder-val="{{ false }}">
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; background: #EDE6FF; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
 <h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">PARA TENERLA A MANO</h2>
-<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">Poné la app en la pantalla de inicio: se ve más grande, y lo jugado queda más seguro.<sc-if value="{{ handy.how }}" hint-placeholder-val="{{ true }}"> Es en el menú ⋮ del navegador: «Agregar a la pantalla…» o «Instalar».</sc-if></div>
+<div ref="{{ handy.lineRef }}" tabindex="-1" role="status" style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45"><sc-if value="{{ handy.there }}" hint-placeholder-val="{{ false }}">Listo: ya está en la pantalla de inicio. Abrila desde su ícono.</sc-if><sc-if value="{{ handy.asks }}" hint-placeholder-val="{{ true }}">Poné la app en la pantalla de inicio: se ve más grande, y lo jugado queda más seguro.</sc-if><sc-if value="{{ handy.how }}" hint-placeholder-val="{{ true }}"> Es en el menú ⋮ del navegador: «Agregar a la pantalla…» o «Instalar».</sc-if></div>
 <sc-if value="{{ handy.can }}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{ handy.put }}" style="align-self: flex-start; min-height: 64px; margin: -8px 0; padding: 0; border: 0; background: none; color: #2A1B3D; display: flex; align-items: center">
 <div style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; border: 2px solid #3B2418; background: #FFFFFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px">
@@ -162,7 +162,7 @@ Agregar otra niña u otro niño
 <sc-for list="{{ units }}" as="u" hint-placeholder-count="8">
 <sc-if value="{{ u.can }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; align-items: stretch; gap: 10px">
-<button type="button" onClick="{{ u.open }}" aria-disabled="{{ u.off }}" aria-label="{{ u.aria }}" style="box-sizing: border-box; cursor: {{ u.cursor }}; flex: 1 1 0; min-width: 0; min-height: 64px; padding: 6px 8px 6px 8px; border-radius: 18px; border: 2px solid #3B2418; background: {{ u.bg }}; color: #2A1B3D; display: flex; align-items: center; gap: 10px; text-align: left">
+<button type="button" data-print="" onClick="{{ u.open }}" aria-disabled="{{ u.off }}" aria-label="{{ u.aria }}" style="box-sizing: border-box; cursor: {{ u.cursor }}; flex: 1 1 0; min-width: 0; min-height: 64px; padding: 6px 8px 6px 8px; border-radius: 18px; border: 2px solid #3B2418; background: {{ u.bg }}; color: #2A1B3D; display: flex; align-items: center; gap: 10px; text-align: left">
 <div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 2px">
 <div style="position: relative; width: 44px; height: 44px">
 <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><path d="{{ u.star }}" fill="{{ u.fill }}" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -421,12 +421,16 @@ this.refs = {};
 this.noteRef = (el) => { this.noteEl = el; };
 this.listRef = (el) => { this.listEl = el; };
 }
-/* whether the browser offers, now, to put the app on the home screen (an older index.html keeps no offer) */
+/* whether the browser offers, now, to put the app on the home screen, and whether it has just been put there (an older
+   index.html keeps no offer, or does not say) */
 offer() { const site = window.__tpSite; return !!(site && typeof site.install === 'function' && site.install()); }
+there() { const site = window.__tpSite; return !!(site && typeof site.installed === 'function' && site.installed()); }
 /* back from a screen that a button here opened: as far down as it was, and on that button (the engine keeps where:
    app.spot; the App leaves the focus where a screen has put it). Come through a sign of the path («Voz apagada», «No se
    guarda lo jugado»): that part first, on the voice's switch or on the part's title */
 componentDidMount() {
+this.placed = () => { if (!this.gone) this.setState({}); };
+if (window.addEventListener) window.addEventListener('appinstalled', this.placed);
 const app = this.props.app, spot = app && app.spot, el = spot && this.els[spot.at], list = this.listEl;
 if (!el || !list) return;
 list.scrollTop = spot.top === undefined ? el.closest('section').offsetTop - list.offsetTop : spot.top;
@@ -438,7 +442,10 @@ const app = this.props.app, act = this.props.act;
 if (app && app.spot !== undefined && this.listEl) act.save({ spot: { at, top: this.listEl.scrollTop } });
 go();
 }
-componentWillUnmount() { this.gone = true; }
+componentWillUnmount() {
+this.gone = true;
+if (window.removeEventListener) window.removeEventListener('appinstalled', this.placed);
+}
 /* one of the section's elements, by name, for the focus (one function for each, so that it is not taken away and given
    back at every drawing) */
 refOf(name) { return this.refs[name] || (this.refs[name] = (el) => { if (el) this.els[name] = el; else delete this.els[name]; }); }
@@ -744,14 +751,15 @@ lost: !!window.__tpSite && !!C.lost && C.lost(app),
 toggle: () => { if (act) act.save({ voice: !voiceOn }); }
 },
 /* until it is opened from its icon: where that is in the browser's menu, or, when the browser itself offers to put it
-   there (index.html keeps the offer), a button that asks for it */
+   there (index.html keeps the offer), a button that asks for it. The button goes with the tap: the focus stays in its
+   part, on the line that says where it is in the menu (they said no) or that it is there now */
 handy: {
-on: site && android, how: !this.offer(), can: this.offer(),
-put: () => { if (this.offer()) { window.__tpSite.install(true); this.setState({ put: true }); } }
+on: site && android, there: this.there(), asks: !this.there(), how: !this.there() && !this.offer(), can: !this.there() && this.offer(), lineRef: this.refOf('handy'),
+put: () => { if (this.offer()) { window.__tpSite.install(true); this.focusTo = 'handy'; this.setState({ put: true }); } }
 },
 /* a class's screen: a wide window with a mouse */
 wide: !!window.__tpSite && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine)').matches,
-kept: { on: site, cannot: site && cannot, newer: site && newer, can: site && !cannot && !newer, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false, android: site && !cannot && !newer && android },
+kept: { on: site, cannot: site && cannot, newer: site && newer, can: site && !cannot && !newer, icon: site && !cannot && standalone === true, safari: site && !cannot && standalone === false, android: site && !cannot && !newer && android && !this.there() },
 offline,
 /* (the listening page is beside the site's page; the canvas has none) */
 about: { made, hasMade: !!made, voices: !!this.props.app && !!window.__tpSite },

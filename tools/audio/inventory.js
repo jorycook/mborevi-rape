@@ -33,7 +33,8 @@ function add(grade, key, text, kind, es, more) {
 /* a poem line's last word (a rhyme word's: the word), as its clip must end with it: folded (lower case, one puso),
    without its punctuation */
 const lastWord = (t) => { const ws = C.fold(t).replace(/[.,;:!?¿¡…"«»()]/g, ' ').trim().split(/\s+/); return ws[ws.length - 1] || ''; };
-const VOICE_ES = { hello: "¡Hola! Me llamo Mborevi'i.", good: '¡Muy bien!', again: 'Probá otra vez.', star: 'Ganaste una estrella.', big: '¡La estrella grande brilla!', joy: '¡Felicitaciones!', first: '¿Qué pasó primero?', steps: '¿Qué hacemos primero?' };
+const VOICE_ES = { hello: "¡Hola! Me llamo Mborevi'i.", good: '¡Muy bien!', again: 'Probá otra vez.', star: 'Ganaste una estrella.', big: '¡La estrella grande brilla!', joy: '¡Felicitaciones!', first: '¿Qué pasó primero?', steps: '¿Qué hacemos primero?',
+  yes: 'Sí.', no: 'No.', turn: '¡Ahora vos!', recall: C.RECALL.es, who: C.PLAYERS.es };
 C.grades().forEach((g) => {
   C.sessions(g.code).forEach((s) => {
     if (!s.ready) return;

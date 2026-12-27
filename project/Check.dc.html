@@ -118,7 +118,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-if>
 <sc-if value="{{ gap.on }}" hint-placeholder-val="{{ false }}">
-<div role="img" aria-label="{{ gap.aria }}" lang="gn" style="display: flex; align-items: center; justify-content: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 32px; line-height: 44px; white-space: nowrap">{{ gap.a }}<span style="min-width: {{ gap.w }}; height: 44px; box-sizing: border-box; margin: 0 3px; padding: 0 5px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; border: {{ gap.border }}; background: {{ gap.bg }}; animation: {{ gap.anim }}">{{ gap.b }}</span>{{ gap.c }}</div>
+<div role="img" aria-label="{{ gap.aria }}" lang="{{ gap.lang }}" style="display: flex; align-items: center; justify-content: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 32px; line-height: 44px; white-space: nowrap">{{ gap.a }}<span style="min-width: {{ gap.w }}; height: 44px; box-sizing: border-box; margin: 0 3px; padding: 0 5px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; border: {{ gap.border }}; background: {{ gap.bg }}; animation: {{ gap.anim }}">{{ gap.b }}</span>{{ gap.c }}</div>
 </sc-if>
 <sc-if value="{{ lineRead }}" hint-placeholder-val="{{ false }}">
 <div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.25; text-align: center">{{ line.gn }}</div>
@@ -201,7 +201,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -738,7 +738,7 @@ tileMode: kind === 'rhyme' || !!lt, rhymeMode: kind === 'rhyme', lineRead: kind 
 cue: rh ? { size: '96px', align: 'flex-start', pic: rh.cue.pic, aria: 'Palabra: ' + rh.cue.gn + ' (' + rh.cue.es + ')', wordOn: !oral, head: cp.head, tail: cp.tail, tailBg: st.right ? MARK : 'transparent' }
 : { size: 'clamp(96px, calc(var(--list-h, 844px) - 560px), 140px)', align: 'center', pic: lt ? target.pic : C.pic(''), aria: !lt ? '' : lt.hide && !st.right ? 'El dibujo de la palabra' : 'Dibujo: ' + target.es, wordOn: false, head: '', tail: '', tailBg: 'transparent' },
 /* the word with its letter left out (as wide a space in every word, so that it tells nothing), which lands in it */
-gap: { on: !!lt && !!lt.b, a: lt ? lt.a : '', b: lt && st.right ? lt.b : '', c: lt ? lt.c : '', w: '44px',
+gap: { on: !!lt && !!lt.b, lang: st.right ? 'gn' : 'es', a: lt ? lt.a : '', b: lt && st.right ? lt.b : '', c: lt ? lt.c : '', w: '44px',
 border: st.right ? '3px solid #3B2418' : '3px dashed #6B4FD8', bg: st.right ? '#B8F0E0' : '#FFFFFF', anim: st.right ? 'tp-pop 300ms ease-out' : 'none',
 aria: !lt ? '' : st.right ? target.gn : 'La palabra, letra por letra: ' + C.letters(lt.a).concat(['espacio vacío'], C.letters(lt.c)).map((l) => (l === "'" ? 'puso' : l)).join(', ') },
 line: { gn: ln ? ln.gn : '' },
@@ -763,7 +763,8 @@ resultLine: tries,
 earned,
 earnedAria: stars + ' de 3 estrellas',
 hasKept: finished && !!keptLine, keptLine, doneEs: had ? '¡Vamos! Al camino' : 'Encender la estrella',
-announce: finished && n ? "Mbyja guasu omimbi! ¡La estrella grande brilla! " + tries + ' ' + stars + ' de 3 estrellas.' + (keptLine ? ' ' + keptLine : '')
+praise: finished && n ? 'Mbyja guasu omimbi! ' : '',
+announce: finished && n ? '¡La estrella grande brilla! ' + tries + ' ' + stars + ' de 3 estrellas.' + (keptLine ? ' ' + keptLine : '')
 : told,
 readGn: finished || !reads || st.right || wrong.length || !told ? '' : ' ' + (ln ? ln.gn : target.gn),
 doneRef: this.doneRef,

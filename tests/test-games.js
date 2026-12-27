@@ -27,152 +27,19 @@
      the most), the first one does; one on another card, farther off, always does, whatever a second finger does
      meanwhile; and a question 4 seconds old takes them all. In a question's first moment no tap counts, whoever makes
      it.
-   tests/test-help.js holds what is said by itself, the waits and the help; tests/test-tales.js the tales' games.
-   Usage: node tests/test-games.js */
+   tests/test-help.js holds what is said by itself, the waits and the help; tests/test-tales.js the tales' games;
+   tests/test-heard.js that a word is heard to its end.
+   Usage: node tests/test-games.js [pick catch…]: with the names of games, only those are played (check: the big stars),
+   and what is common to all is left out: quicker for who works on one. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const K = require('./child.js');
 const { C, S, TRACKS, open, pass, run, hand, said, ended, kept, E } = K;
 const problems = [];
 const check = (what, ok, got) => { if (!ok && problems.length < 60) problems.push(what + (got === undefined ? '' : ': ' + (typeof got === 'string' ? got : JSON.stringify(got)))); return !!ok; };
 const NIGHTS = K.steps().filter((s) => s.kind === 'night'), STARS = K.steps().filter((s) => s.kind === 'check');
-const GAPS = 700, AGAIN = "Eha'ã jey", GOOD = 'Iporãite!';
-const same = (a, b) => C.fold(a) === C.fold(b);
-const lower = (t) => String(t || '').toLowerCase();
-/* the word of a night, a unit or a grade that a clip or a line says */
-const words = {};
-const wordsOf = (s) => words[s.grade] || (words[s.grade] = [].concat(...C.units(s.grade).map((u) => C.unitWords(s.grade, u.n))).map((w) => C.word(w)));
-const known = (s, gn) => wordsOf(s).filter((w) => same(w.gn, gn));
-/* what the child has just heard or reads: the last word said, or the one written */
-const lastWord = () => { const w = said.filter((k) => /^w:/.test(k)); return w.length ? w[w.length - 1].slice(2) : ''; };
-
-/* ---------- one player for each game: where the right answer is, worked out from what is heard or read ----------
-   right(v, b): the taps that answer the round, one or several, right; wrong(v, b): a wrong one (none: the round has
-   none left); wait: how long the word that opens a round takes to come */
-const cards = (v, is) => v.options.map((o, k) => ({ k, o, is: is(o) }));
-const pickOne = (s, game) => {
-  /* what a card shows: its picture and its Spanish */
-  const shows = (o, w) => o.key === w.picKey && o.aria.replace('Dibujo: ', '').toLowerCase() === w.es.toLowerCase();
-  return {
-    right(v) {
-      const heard = v.listenMode || (game === 'use' && !v.readMode) ? lastWord() : v.target.gn;
-      let is;
-      if (game === 'use') { const w = C.usesOf(s).find((x) => same(x.use.gn, heard)); is = (o) => !!w && o.key === w.picKey; }
-      else if (game === 'place') { const w = known(s, heard)[0]; is = (o) => !!w && o.key === w.picKey; }
-      else { const all = known(s, heard); is = (o) => all.some((w) => shows(o, w)); }
-      const list = cards(v, is).filter((x) => x.is);
-      return list.length === 1 ? [v.options[list[0].k].pick] : [];
-    },
-    wrong(v, b) { const r = this.right(v, b)[0]; const o = v.options.find((x) => x.pick !== r && x.off !== 'true'); return o && o.pick; },
-    rings: (v) => v.options.map((o) => !!o.hint), at: (v, f) => v.options.findIndex((o) => o.pick === f),
-    good: (v) => v.say.gn === GOOD
-  };
-};
-const PLAYERS = {
-  pick: (s) => pickOne(s, 'pick'), read: (s) => pickOne(s, 'read'), recall: (s) => pickOne(s, 'recall'), place: (s) => pickOne(s, 'place'), use: (s) => pickOne(s, 'use'),
-  rhyme: (s) => ({
-    /* the card whose word the lessons pair with the one heard */
-    right(v) {
-      const cue = v.cue.aria.replace(/^Palabra: /, '').replace(/ \(.*$/, '');
-      this.cue = C.fold(cue);
-      const mates = C.rhymePairs(s).filter((p) => same(p.a.gn, cue) || same(p.b.gn, cue)).map((p) => (same(p.a.gn, cue) ? p.b : p.a));
-      const list = v.options.filter((o) => mates.some((w) => o.key === w.picKey && o.aria.indexOf('Dibujo: ' + w.es) === 0));
-      return list.length === 1 ? [list[0].pick] : [];
-    },
-    wrong(v) { const r = this.right(v)[0]; const o = v.options.find((x) => x.pick !== r && x.off !== 'true'); return o && o.pick; },
-    rings: (v) => v.options.map((o) => !!o.hint), at: (v, f) => v.options.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
-  }),
-  catch: (s) => ({
-    right(v) {
-      const heard = v.canAsk ? lastWord() : v.bubble.text, all = known(s, heard);
-      const list = v.stars.filter((o) => o.hide !== 'true' && all.some((w) => o.aria === 'Dibujo: ' + w.es));
-      return list.length === 1 ? [list[0].pick] : [];
-    },
-    wrong(v) { const r = this.right(v)[0]; const o = v.stars.find((x) => x.hide !== 'true' && x.pick !== r && x.off !== 'true'); return o && o.pick; },
-    rings: (v) => v.stars.map((o) => !!o.hint), at: (v, f) => v.stars.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
-  }),
-  yesno: (s) => ({
-    right(v) { const fits = known(s, lastWord()).some((w) => w.es === v.card.es); return [v.answers[fits ? 0 : 1].pick]; },
-    wrong(v) { const fits = known(s, lastWord()).some((w) => w.es === v.card.es); return v.answers[fits ? 1 : 0].pick; },
-    rings: (v) => v.answers.map((o) => !!o.hint), at: (v, f) => v.answers.findIndex((o) => o.pick === f), good: (v) => v.say.ink === '#B8F0E0'
-  }),
-  letters: (s) => {
-    const night = C.unit(s.grade, s.unit).nights[s.night - 1];
-    const PLAIN = { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y', 'ã': 'a', 'ẽ': 'e', 'ĩ': 'i', 'õ': 'o', 'ũ': 'u', 'ỹ': 'y' };
-    return {
-      right(v) {
-        const w = v.word.gn;
-        let is;
-        if (v.tilesMode) { const at = v.tiles.findIndex((t) => !t.t), l = lower(C.letters(w)[at]); is = (k) => k.t === (night.letters === 'nasal' ? l : PLAIN[l] || l); }
-        else is = (k) => k.t === w;
-        const list = v.keys.filter(is);
-        return list.length === 1 ? [list[0].tap] : [];
-      },
-      wrong(v) { const r = this.right(v)[0]; const o = v.keys.find((x) => x.tap !== r && x.off !== 'true'); return o && o.tap; },
-      rings: (v) => v.keys.map((o) => !!o.hint), at: (v, f) => v.keys.findIndex((o) => o.tap === f), good: (v) => v.pose === 'happy', bad: (v) => v.say.gn === AGAIN
-    };
-  },
-  build: () => builder(false), sentence: () => builder(true),
-  order: (s) => orderer(s), steps: (s) => orderer(s),
-  house: () => {
-    /* «Emyendy tesape» lights the lamp that is dark; «Embogue ta'ãngambyry» puts the lit set out */
-    const goes = (v, says) => {
-      const on = /^emyendy/i.test(says), tv = /ta'ãngambyry/i.test(says);
-      const list = [].concat(...v.rooms.map((r) => [r.lamp, r.tv])).filter((x) => (/^Televisor/.test(x.aria)) === tv && (/apagad/.test(x.aria)) === on);
-      return list;
-    };
-    return {
-      right(v) { const l = goes(v, lastWord() || v.order.gn); return l.length === 1 ? [l[0].pick] : []; },
-      wrong(v) { const r = this.right(v)[0]; const o = [].concat(...v.rooms.map((x) => [x.lamp, x.tv])).filter((x) => x.pick !== r); return o[(this.i = (this.i || 0) + 1) % o.length].pick; },
-      rings: (v) => [].concat(...v.rooms.map((r) => [!!r.lamp.hint, !!r.tv.hint])), at: (v, f) => [].concat(...v.rooms.map((r) => [r.lamp.pick, r.tv.pick])).indexOf(f), good: (v) => v.say.gn === GOOD
-    };
-  },
-  /* the jar whose letters the word heard has (or, where it is read, the word of this picture) */
-  jars: (s) => ({
-    right(v) {
-      const said = lastWord(), all = C.jarsPlan(s, '').asks, a = all.find((x) => (said ? same(x.word.gn, said) : v.word.on && x.a === v.word.a && x.c === v.word.c));
-      const list = a ? v.jars.filter((o) => o.t === lower(a.b)) : [];
-      return list.length === 1 ? [list[0].pick] : [];
-    },
-    wrong(v) { const r = this.right(v)[0]; const o = v.jars.find((x) => x.pick !== r); return o && o.pick; },
-    rings: (v) => v.jars.map((o) => !!o.hint), at: (v, f) => v.jars.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
-  }),
-  /* the part of the day the sentence heard, or written, tells of */
-  day: (s) => ({
-    right(v) {
-      const said = lastWord(), a = s.data.day.find((x) => same(x.gn, said || v.order.a + v.order.b + v.order.c));
-      const list = a ? v.times.filter((o) => o.gn === a.when) : [];
-      return list.length === 1 ? [list[0].pick] : [];
-    },
-    wrong(v) { const r = this.right(v)[0]; const o = v.times.find((x) => x.pick !== r); return o && o.pick; },
-    rings: (v) => v.times.map((o) => !!o.hint), at: (v, f) => v.times.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
-  })
-};
-/* the word's syllables (or the sentence's words), one after another: the lessons say them in order */
-function builder(sentence) {
-  const next = (v) => { const at = v.slots.findIndex((x) => !x.t); return at < 0 ? null : lower(v.word.parts[at]) === undefined ? null : v.word.parts[at]; };
-  const isIt = (v, k) => { const t = next(v); return k.off !== 'true' && (sentence ? k.t === t : k.t === lower(t)); };
-  return {
-    right(v) { const k = v.keys.find((x) => isIt(v, x)); return k ? [k.tap] : []; },
-    wrong(v) { const k = v.keys.find((x) => x.off !== 'true' && !isIt(v, x)); return k && k.tap; },
-    rings: (v) => v.keys.map((o) => !!o.hint), at: (v, f) => v.keys.findIndex((o) => o.tap === f), many: true,
-    good: (v) => v.slots.every((x) => x.t) && v.pose === 'happy', bad: (v) => v.say.gn === AGAIN
-  };
-}
-/* the pages of the story (or the steps of the recipe) in the lessons' order; each card tells its page in Spanish */
-function orderer(s) {
-  const pages = () => { const st = C.stepsOf(s); return (st && st.length ? st : C.taleOf && C.taleOf(s) ? C.taleOf(s).pages : (window.__tpStories[(s.data || {}).story] || window.__tpStories.rape).pages).map((p) => p.es); };
-  const left = (v) => v.cards.map((c, k) => ({ c, k, at: pages().indexOf(c.aria.replace(/^Dibujo( \d+, en su lugar)?: /, '')) })).filter((x) => x.c.off !== 'true');
-  return {
-    right(v) { const l = left(v); if (!l.length || l.some((x) => x.at < 0)) return []; return [l.sort((a, b) => a.at - b.at)[0].c.pick]; },
-    wrong(v) { const l = left(v).sort((a, b) => a.at - b.at); return l.length > 1 ? l[1 + (this.i = (this.i || 0) + 1) % (l.length - 1)].c.pick : null; },
-    rings: (v) => v.cards.map((o) => !!o.hint), at: (v, f) => v.cards.findIndex((o) => o.pick === f), many: true, quietAgain: true,
-    good: (v) => v.pose === 'happy' && v.cards.every((c) => c.off === 'true'), bad: (v) => v.line.gn === AGAIN || v.pose === 'oops'
-  };
-}
-/* the line under the game, in both languages */
-const lineOf = (v) => { const x = v.say || v.line; return x.gn + ' · ' + x.es; };
-const SCREEN = (game) => (game === 'recall' ? 'Pick' : C.GAMES[game].screen);
-const roundOf = (v) => v.dotsAria;
+const { same, lower, known, wordsOf, lastWord, calledOf, PLAYERS, SCREEN, roundOf, lineOf, AGAIN, GOOD } = require('./answers.js');
+const GAPS = 700;
+const ONLY = process.argv.slice(2), on = (g) => !ONLY.length || ONLY.indexOf(g) >= 0;
 /* the games with rounds, on the nights and tracks that have them; the recall on every night that opens with it */
 const list = [];
 NIGHTS.forEach((s) => TRACKS.forEach((t) => {
@@ -194,9 +61,33 @@ const answer = (b, P, v) => {
   return v;
 };
 const NOSTAR = { recall: true };
+/* the games that say what the picture tapped by mistake is called, before the word asked comes again */
+const NAMED = { pick: 1, read: 1, recall: 1, catch: 1 };
+/* a mistake as a child hears it: its sound; «Eha'ã jey»; where the game names pictures, what the one tapped is called,
+   its card lit meanwhile, and no other; and the word asked, once. tap: a wrong one; asked: the word asked; card: what
+   was tapped, at its place; quiet: the word asked stays written, and is not said */
+const mistake = (b, where, tap, asked, card, at, quiet) => {
+  const n = said.length, k = K.beeps.length, lit = [];
+  hand(GAPS); tap();
+  let v = b.draw();
+  check(where + ': a mistake sounds as one', K.beeps.slice(k).join() === 'wrong', K.beeps.slice(k));
+  return { v, why: lineOf(v), after: () => {
+    v = pass(b, 4000, (now) => (now.options || []).forEach((o, i) => { if (o.naming && lit.indexOf(i) < 0) lit.push(i); }));
+    const heard = said.slice(n), names = card ? calledOf(card) : [], last = quiet ? 0 : 1;
+    const own = card ? heard.filter((x) => /^w:/.test(x))[0] : '';
+    check(where + ': after a mistake he says «Eha\'ã jey», ' + (card ? 'what the picture tapped is called and ' : '') + (quiet ? 'no more' : 'the word asked again'),
+      heard.indexOf('u:' + C.fold(AGAIN)) >= 0 && (!card || names.indexOf(own) >= 0) && heard.filter((x) => /^w:/.test(x)).join() === (card ? [own] : []).concat(last ? ['w:' + asked] : []).join(), [heard, names]);
+    if (card && v.options) {
+      check(where + ': the card tapped, and it alone, is lit as it is named, and then no more', lit.join() === String(at) && !v.options.some((o) => o.naming), lit);
+      check(where + ': …and keeps its word written under it', v.options[at].wordOn && own === 'w:' + C.fold(v.options[at].head), [v.options[at].wordOn, v.options[at].head]);
+    }
+    return v;
+  } };
+};
 /* the games whose end card counts the answers right at the first try */
 const COUNTED = { pick: 1, read: 1, place: 1, use: 1, rhyme: 1, recall: 1, letters: 1, yesno: 1, catch: 1, house: 1, jars: 1, day: 1 };
 for (const [s, t, game] of list) {
+  if (!on(game)) continue;
   const where = game + ' at ' + s.id + ' ' + t, salt = 'g' + s.id + t;
   const line = (v) => v.scoreLine || v.doneLine || '';
   const first = (v) => { const m = /(\d+) de (\d+) a la primera\./.exec(line(v)), all = /Te salieron las (\d+)\./.exec(line(v)); return m ? [+m[1], +m[2]] : all ? [0, +all[1]] : null; };
@@ -209,20 +100,23 @@ for (const [s, t, game] of list) {
     for (let k = 0; k < 12 && !v.finished; k++) {
       const was = roundOf(v);
       if (!check(where + ', ' + was + ': its right answer can be told from what is heard or read', P.right(v, b).length === 1, { heard: lastWord(), written: v.target && v.target.gn })) break;
-      const n = said.length, heard = P.cue || lastWord();
+      const byEar = said.length > 0;
+      const asked = P.cue || (v.readMode || v.canAsk === false ? C.fold((v.target || v.bubble || {}).gn || (v.bubble || {}).text) : lastWord());
+      if (/^(pick|read)$/.test(game)) check(where + ', ' + was + ': ' + (s.grade === 'pre' ? 'three' : 'four') + ' pictures to choose from', v.options.length === (s.grade === 'pre' ? 3 : 4), v.options.length);
       let missed = 0, why = '';
       for (let m = 0; m < 2; m++) {
-        const w = P.wrong(b.draw(), b);
+        const now = b.draw(), w = P.wrong(now, b), at = w ? P.at(now, w) : -1;
         if (!w) break;
-        hand(GAPS); w(); missed++;
-        v = b.draw();
+        const slip = mistake(b, where + ', ' + was, w, asked, NAMED[game] ? (now.options || now.stars)[at] : null, at, P.quietAgain || (game === 'catch' && now.canAsk === false));
+        missed++;
+        v = slip.v;
         check(where + ', ' + was + ': a wrong answer is «Eha\'ã jey»', P.bad ? P.bad(v) : v.say.gn === AGAIN, v.say || v.line);
         check(where + ', ' + was + ': a wrong answer leaves the round open', roundOf(v) === was && !v.finished && !P.good(v));
-        why = lineOf(v);
-        if (m === 0 && !P.quietAgain && heard && (game === 'rhyme' || (v.listenMode !== false && v.canAsk !== false))) {
-          v = pass(b, 3000);
-          check(where + ', ' + was + ': the word comes back after a miss', said.slice(n).some((x) => x === 'w:' + heard), said.slice(n));
-        } else v = pass(b, 1000);
+        why = slip.why;
+        /* the letters' help says where the answer is: in the word's sound, or, with two spellings or nothing to hear, in
+           how it is written */
+        if (game === 'letters') check(where + ', ' + was + ': after a miss, where to find the letter', why.endsWith('Probá otra vez: ' + (v.tilesMode && byEar ? 'escuchá cómo suena.' : 'mirá bien la palabra.')), [why, v.tilesMode, byEar]);
+        v = m === 0 ? slip.after() : pass(b, 1000);
       }
       if (missed) {
         v = pass(b, 4000);
@@ -249,9 +143,10 @@ for (const [s, t, game] of list) {
     const { P, b, v: v0 } = start();
     let v = v0, rounds = 0;
     for (let k = 0; k < 12 && !v.finished; k++) {
-      const was = roundOf(v), other = P.wrong(v, b), right = P.right(v, b)[0];
+      const was = roundOf(v), other = P.wrong(v, b), right = P.right(v, b)[0], n = K.beeps.length;
       if (!right) break;
       hand(GAPS); right();
+      check(where + ', ' + was + ': a right answer sounds as one', /^(right|pair)$/.test(K.beeps.slice(n).join()), K.beeps.slice(n));
       if (!P.many) { if (other) other(); v = b.draw(); check(where + ', ' + was + ': a second card struck with the right one does nothing', P.good(v) && !P.rings(v).some(Boolean), v.say); }
       v = answer(b, P, b.draw());
       rounds++;
@@ -293,7 +188,7 @@ for (const [s, t, game] of list) {
 
 /* ---------- the pairs ---------- */
 let unlike = 0;
-NIGHTS.forEach((s) => TRACKS.forEach((t) => {
+if (on('pairs')) NIGHTS.forEach((s) => TRACKS.forEach((t) => {
   if (K.games(s, t).indexOf('pairs') < 0) return;
   for (let k = 0; k < 6; k++) {
     const where = 'pairs at ' + s.id + ' ' + t + ', play ' + k;
@@ -362,12 +257,12 @@ NIGHTS.forEach((s) => TRACKS.forEach((t) => {
   }
 }));
 
-check('two cards that do not go together were turned over', unlike > 40, unlike);
+if (on('pairs')) check('two cards that do not go together were turned over', unlike > 40, unlike);
 
 /* ---------- the big stars ---------- */
 const keep = (st) => { const a = { state: Object.assign(C.fresh(), { started: true, screen: 'Check' }, st) }; const h = C.handlers(() => a.state, (fn) => { a.state = Object.assign({}, a.state, fn(a.state) || {}); }); a.checked = (n, of) => { run(1000); h.checked(n, of); return a.state.checks[a.state.cur || s0.id] || a.state.checks[s0.id]; }; const s0 = C.session(st.cur); return a; };
-let letters = 0;
-STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
+let letters = 0, whole = 0;
+if (on('check')) STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
   const where = 'the big star ' + s.id + ' ' + t;
   const rounds = (b) => /(\d+) de (\d+)/.exec(b.draw().dotsAria).slice(1).map(Number);
   /* the right card of a question: of a word, by what is heard or read; of a text's question, by the lessons' own; of
@@ -380,6 +275,7 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
       /* (or, of two spellings, both on the cards and none over them) */
       const over = v.gap.on ? v.gap.b === '' : v.options.length === 2 && fits.length === 1;
       check(where + ': a question on a letter shows it nowhere', over && !v.bubble.on && !v.listenMode && !v.readMode && v.tileMode, [v.gap, v.bubble]);
+      check(where + ': a word with a letter left out is read out in Spanish («Le falta una letra…»)', !v.gap.on || v.gap.lang === 'es', v.gap);
       return fits.length === 1 ? fits[0] : -1;
     }
     if (q.kind) return v.options.findIndex((o) => o.key === q.picKey && o.aria.indexOf('Dibujo: ' + q.es) === 0);
@@ -401,13 +297,16 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
       const r = right(b, v);
       if (!check(where + ', question ' + (k + 1) + ': its right card can be told', r >= 0, { heard: lastWord(), written: v.target.gn })) break;
       if (k < miss) {
-        const w = v.options.findIndex((o, j) => j !== r);
-        hand(GAPS); v.options[w].pick(); v = b.draw();
+        const w = v.options.findIndex((o, j) => j !== r), q = b.c.qList[k], word = !q.kind || q.kind === 'word';
+        const slip = word || q.kind === 'letter' ? mistake(b, where + ', question ' + (k + 1), v.options[w].pick, v.readMode ? C.fold(v.target.gn) : lastWord(), word ? v.options[w] : null, w) : null;
+        if (!slip) { hand(GAPS); v.options[w].pick(); }
+        v = b.draw();
         check(where + ', question ' + (k + 1) + ': a wrong card is «Eha\'ã jey», and the question stays', v.say.gn === AGAIN && rounds(b)[0] === k + 1, v.say.gn);
         /* (of two spellings, one missed, only the right one is left) */
         const w2 = v.options.findIndex((o, j) => j !== r && o.off !== 'true');
+        if (slip) v = slip.after();
         if (k === 0 && w2 >= 0) {
-          v = pass(b, 3000);
+          if (!slip) v = pass(b, 3000);
           hand(GAPS); v.options[w2].pick(); v = b.draw();
           check(where + ': after two misses the right card rings, and it alone', v.options.every((o, j) => !!o.hint === (j === r)), v.options.map((o) => o.hint));
         }
@@ -416,11 +315,15 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
         ended.length = 0;
         v = pass(b, 3000);
       }
+      const heard = K.beeps.length;
       hand(GAPS); v.options[r].pick();
+      check(where + ', question ' + (k + 1) + ': a right answer sounds as one', /^(right|pair)$/.test(K.beeps.slice(heard).join()), K.beeps.slice(heard));
       const other = v.options.findIndex((o, j) => j !== r && o.off !== 'true');
       if (other >= 0) v.options[other].pick();
       v = b.draw();
       check(where + ', question ' + (k + 1) + ': the right card is taken, and one struck with it does nothing', v.say.gn === GOOD && !v.options.some((o) => o.hint), v.say.gn);
+      if (v.gap.on) check(where + ', question ' + (k + 1) + ': the word, whole now, is written with its letter in its place, and read out in Guarani',
+        v.gap.b && C.fold(v.gap.a + v.gap.b + v.gap.c) === lastWord() && v.gap.lang === 'gn' && !/Le falta/.test(v.gap.aria) && ++whole, [v.gap, lastWord()]);
       if (k === n - 1) { v.close(E); check(where + ', closed with the last answer in: lit, with its count', ended.join() === 'checked ' + (n - miss) + '/' + n, ended.join()); ended.length = 0; }
       v = pass(b, 4200);
     }
@@ -434,9 +337,9 @@ STARS.forEach((s, at) => TRACKS.forEach((t, ti) => {
     played.check = (played.check || 0) + 1;
   });
 }));
-check('questions on a letter were asked in the big stars', letters >= 40, letters);
+if (on('check')) check('questions on a letter were asked in the big stars, and most of their words were whole at the end', letters >= 40 && whole >= 20, [letters, whole]);
 /* the limits themselves, and a big star played again */
-{
+if (on('check')) {
   const s = STARS[0], of = (n, m) => keep({ cur: s.id, grade: s.grade, home: s.grade, track: 'L2' }).checked(n, m).stars;
   [[0, 5, 1], [59, 100, 1], [60, 100, 2], [3, 5, 2], [89, 100, 2], [9, 10, 3], [90, 100, 3], [5, 5, 3]].forEach(([n, m, want]) => check(n + ' of ' + m + ' at the first try is ' + want + ' small stars', of(n, m) === want, of(n, m)));
   [[1, 3, 3], [2, 3, 3], [3, 1, 3], [2, 1, 2], [1, 2, 2]].forEach(([was, now, want]) => {
@@ -450,7 +353,7 @@ check('questions on a letter were asked in the big stars', letters >= 40, letter
 }
 
 /* ---------- left halfway: quiet; over: its «Iporãite!» ends ---------- */
-{
+if (!ONLY.length) {
   const s = NIGHTS[0], calls = [];
   const stop = S.stop;
   S.stop = () => { calls.push('stop'); stop(); };
@@ -476,7 +379,7 @@ check('questions on a letter were asked in the big stars', letters >= 40, letter
 }
 
 /* ---------- a question that is read, to a screen reader ---------- */
-{
+if (!ONLY.length) {
   const read = {}, TAPS = {
     Pick: (v) => v.options.map((o) => o.pick), Check: (v) => v.options.map((o) => o.pick), Catch: (v) => v.stars.map((o) => o.pick),
     House: (v) => [].concat(...v.rooms.map((r) => [r.lamp.pick, r.tv.pick])), Letters: (v) => v.keys.map((o) => o.tap)
@@ -529,7 +432,7 @@ check('questions on a letter were asked in the big stars', letters >= 40, letter
 }
 
 /* ---------- the phone's clock put back an hour in the middle of it all ---------- */
-{
+if (!ONLY.length) {
   const HOUR = 36e5;
   let st = Object.assign(C.sample('g1', 'L2', 0), { home: 'g1', screen: 'Main', cur: null });
   const act = C.handlers(() => st, (fn) => { st = Object.assign({}, st, fn(st) || {}); });
@@ -598,7 +501,7 @@ check('questions on a letter were asked in the big stars', letters >= 40, letter
 }
 
 /* ---------- a finger that goes on tapping ---------- */
-{
+if (!ONLY.length) {
   const tales = {
     wh: (s) => ({
       right: (v, b) => { const now = b.c.state, a = C.talesOf(s)[now.t].asks[now.q]; return v.options.filter((o) => o.key === a.right.picKey).map((o) => o.pick); },
@@ -813,7 +716,7 @@ check('questions on a letter were asked in the big stars', letters >= 40, letter
 }
 
 const missing = Object.keys(C.GAMES).filter((g) => !played[g] && ['meet', 'say', 'story', 'song', 'twister', 'tale', 'wh', 'make'].indexOf(g) < 0);
-check('every game was played', missing.length === 0, missing);
+if (!ONLY.length) check('every game was played', missing.length === 0, missing);
 check('every way to play has a night', list.length > 200 && STARS.length > 20, [list.length, STARS.length]);
 console.log(Object.keys(played).sort().map((g) => g + ' ' + played[g]).join(', ') + ': games played to their end with every answer right, and again with every round missed twice');
 if (problems.length) { console.log('PROBLEMS:\n  ' + problems.join('\n  ')); process.exit(1); }

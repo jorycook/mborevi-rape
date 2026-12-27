@@ -6,15 +6,17 @@
      put in them, three or more for each jar where there are two and two where there are three; each word has one of the
      jars' letters, once, a picture of its own, and is asked once. Of a night that asks for the missing letter, every
      word that has one is asked, and the keys are those of the jars at least.
-   - The fireflies (Jars): a round for each word, in a new order at every play, the first two for two jars and never
-     more than two running for one. Its word is said as its picture comes, and is not written: it is once it is found
-     (its letter marked), and with a space for that letter after two misses, or from the start where it cannot be heard.
-     A tap on another jar is one miss (a double tap too), says so, moves the firefly to that lid and back, and lights
-     nothing; two misses ring the right jar alone. The right one opens its lid and keeps the light: at every moment each
-     jar has as many lights as words found for it. At the end every lid is open and every light is in the sky, inside
-     the screen and clear of the end card; «Jaha!» gives the star.
+   - The fireflies (Jars): a round for each word, in a new order at every play (test-guess.js: what a rule finds
+     without the ear). Its word is said as its picture comes, and is not written: it is once it is found (its letter
+     marked), and with a space for that letter after two misses, or from the start where it cannot be heard. A tap on
+     another jar is one miss (a double tap too), says so, moves the firefly to that lid and back, and lights nothing;
+     two misses ring the right jar alone. The right one opens its lid and keeps the light: at every moment each jar has
+     as many lights as words found for it. At the end every lid is open and every light is in the sky, inside the screen
+     and clear of the end card; «Jaha!» gives the star. To a screen reader a jar has its letter's name (the g̃ is «g
+     nasal»: its sign alone is hardly said), and the word is in Guarani only once it is whole.
    - «¿Qué letra falta?» (Letters, 'double'): the space is where the letter was, as wide in every word; the word's own
-     letter is among the keys, and it alone is right; a screen reader is told of a space, never of the letter.
+     letter is among the keys, and it alone is right; a screen reader is told of a space, never of the letter; and the
+     night's rule stands under its letters.
    Usage: node tests/test-jars.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {}, removeEventListener() {} }; global.navigator = {};
@@ -125,8 +127,7 @@ jarNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
     const where = s.id + ' ' + t + m.tag + ' ' + k, b = open('Jars', s.id, t, { game: 'jars', voice: m.voice, clips: m.clips });
     const P = b.c.plan(), J = P.keys.length, n = P.asks.length;
     if (on) orders[s.id + P.asks.map((a) => a.word.gn).join()] = 1;
-    if (P.asks[0].jar === P.asks[1].jar) bad(where, 'its first two go to one jar');
-    P.asks.forEach((a, i) => { if (i > 1 && a.jar === P.asks[i - 1].jar && a.jar === P.asks[i - 2].jar) bad(where, 'three running go to «' + P.keys[a.jar] + '»'); });
+    const NAMES = P.keys.map((x) => (x === 'g\u0303' ? 'g nasal' : x.split('').join(' ')));
     const count = P.keys.map(() => 0);
     P.asks.forEach((a, i) => {
       said = [];
@@ -135,6 +136,8 @@ jarNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
       const lit = () => P.keys.map((x, j) => v.jars[j]).map((j) => +(/con (\d+)/.exec(j.aria) || [0, 0])[1]).join();
       if (v.jars.map((x) => x.t).join() !== P.keys.join() || lit() !== count.join() || v.lights.length !== i) bad(where, 'round ' + (i + 1) + ' has jars ' + v.jars.map((x) => x.aria).join('; ') + ', ' + v.lights.length + ' lights');
       if (v.pic.f0.d !== C.pic(a.word.picKey).f0.d) bad(where, '«' + a.word.gn + '»: another picture');
+      v.jars.forEach((x, j) => { if (x.aria.split(', ')[1] !== NAMES[j]) bad(where, 'the jar of «' + P.keys[j] + '» is named «' + x.aria + '»'); });
+      if (v.word.on && v.word.lang !== 'es') bad(where, '«' + a.word.gn + '», with its space, is read out («' + v.word.aria + '») as ' + v.word.lang);
       if (on && (said.join() !== W(a.word.gn) || v.word.on || v.wave.mute)) bad(where, '«' + a.word.gn + '» comes saying ' + list(said) + (v.word.on ? ', written' : ''));
       if (!on && (said.length || !v.word.on || v.word.a !== a.a || v.word.c !== a.c || v.word.b.trim() || !v.wave.mute)) bad(where, '«' + a.word.gn + '» is written «' + v.word.a + '_' + v.word.c + '», saying ' + list(said));
       if (!on && (v.word.aria.indexOf('espacio vacío') < 0 || v.word.aria.split(/[:,] /).filter((x) => /^(ch|mb|nd|ng|nt|rr|g\u0303)$/i.test(x) && x.toLowerCase() === P.keys[a.jar]).length)) bad(where, 'a screen reader is told «' + v.word.aria + '»');
@@ -149,6 +152,7 @@ jarNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
         if (Math.abs(dx - mid) > 1 || v.fly.y === 'none' || v.fly.seen !== 1) bad(where, 'after a miss the firefly goes to ' + v.fly.x + ', not to its lid at ' + mid);
         if (v.say.gn !== C.VOICE.again || v.say.es.indexOf('«' + P.keys[other] + '»') < 0 || lit() !== count.join() || v.jars.some((x) => x.lid !== 'none' || x.hint)) bad(where, 'a miss: «' + v.say.gn + '» «' + v.say.es + '», ' + lit());
         if (on && v.word.on) bad(where, 'the word is written after one miss');
+        if (v.announce.indexOf('Ese frasco es de ' + NAMES[other] + '.') !== 0) bad(where, 'after a miss a screen reader is told «' + v.announce + '»');
         said = []; run(2600); v = b.draw();
         if (v.fly.x !== 'translateX(0px)' || v.fly.y !== 'none') bad(where, 'the firefly does not come back: ' + v.fly.x);
         if (on && said[said.length - 1] !== W(a.word.gn)) bad(where, 'after a miss it says ' + list(said));
@@ -164,7 +168,7 @@ jarNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
       if (!v.word.on || v.word.a + v.word.b + v.word.c !== C.norm(a.word.gn) || v.say.gn !== C.VOICE.good || v.say.es.indexOf('«' + a.word.es + '»') < 0) bad(where, '«' + a.word.gn + '» found, it writes «' + v.word.a + v.word.b + v.word.c + '», «' + v.say.es + '»');
       if (v.word.bg !== v.jars[a.jar].tint) bad(where, 'its letter is marked in another colour than its jar\'s lid');
       if (on && said.join() !== W(a.word.gn)) bad(where, 'found, it says ' + list(said));
-      if (v.announce.indexOf('¡Muy bien!') !== 0 || v.readGn !== ' ' + C.norm(a.word.gn) + '.' || v.word.aria !== a.word.gn) bad(where, 'found, a screen reader is told «' + v.announce + v.readGn + '», «' + v.word.aria + '»');
+      if (v.announce.indexOf('¡Muy bien!') !== 0 || v.readGn !== ' ' + C.norm(a.word.gn) + '.' || v.word.aria !== a.word.gn || v.word.lang !== 'gn') bad(where, 'found, a screen reader is told «' + v.announce + v.readGn + '», «' + v.word.aria + '»');
       /* the light is in its jar (the last one): inside the glass */
       const p = /translate\((-?\d+)px,(-?\d+)px\)/.exec(v.lights[i].at), x0 = parseInt(v.jars[a.jar].x, 10);
       if (+p[1] < x0 + 14 || +p[1] > x0 + v.jars[a.jar].wide - 14 || +p[2] < 408 + 66 || +p[2] > 408 + 226) bad(where, 'its light is at ' + p[1] + ',' + p[2] + ', out of its jar');
@@ -227,6 +231,8 @@ gapNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
       if (v.keys.map((x) => x.t).join() !== s.data.keys.join()) bad(where, 'its keys are ' + list(v.keys.map((x) => x.t)));
       if (v.tilesAria.indexOf('espacio vacío') < 0 || (v.tilesAria + v.listenAria + v.announce).indexOf(w.gn) >= 0) bad(where, 'a screen reader is told «' + v.tilesAria + '»');
       if (v.glossVis !== 'visible') bad(where, 'the word\'s meaning is hidden');
+      const R = s.data.rule, parts = (x) => [x.a, x.gn, x.b].join('|');
+      if (parts(v.rule) !== parts(R) || !!v.rule2.on !== !!R.two) bad(where, 'its rule reads «' + parts(v.rule) + '»' + (v.rule2.on ? ', and half of another' : ''));
       const wrongKey = v.keys.findIndex((x) => x.t !== cut.b.toLowerCase());
       now += 1000; v.keys[wrongKey].tap(); v = b.draw();
       if (b.c.state.right || v.say.gn !== C.VOICE.again) bad(where, '«' + v.keys[wrongKey].t + '» is taken in «' + w.gn + '»');

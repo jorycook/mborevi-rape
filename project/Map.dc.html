@@ -186,7 +186,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -451,7 +451,8 @@ say, talk,
 pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : st.said ? 'listen' : 'stand',
 scoreLine: score,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + score
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? score
 : this.pageRead === id && !st.right ? 'La página dice: ' + pg.es
 : C.told ? C.told(this, { right: st.right && say.es + ' ' + ask.said.es, misses: wrong.length, at: q, of, more: (t && !q ? 'Otro cuento: ' + tale.es + '. ' : '') + ask.es }) : say.es,
 doneRef: this.doneRef, pageRef: this.pageRef,

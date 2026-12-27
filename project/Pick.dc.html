@@ -189,7 +189,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -503,7 +503,8 @@ scoreLine: '¡Muy bien! ' + tries,
 /* the end card's line, larger in the rhyme game (2.º grado unit 6: read on small phones, the card has room) */
 scoreSize: '15px',
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? '¡Muy bien! ' + tries
 : C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, at: r, of: n }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),
@@ -625,14 +626,15 @@ const options = opts.map((o, k) => {
 const isT = place ? o.right : o.gn === target.gn;
 const bad = wrong.indexOf(k) >= 0;
 const good = st.right && isT;
-/* what the picture shows, in Spanish (a scene: «el libro sobre la silla»; under it once tapped, only where) */
+/* what the picture shows, in Spanish (a scene: «el libro sobre la silla»; under it once tapped, only where, or, on the
+   night of the orders, the order it answers) */
 const said = o.es.charAt(0).toUpperCase() + o.es.slice(1);
 /* a picture tapped says what it is called in Guarani too, above the Spanish (a scene says only where) */
 const tapped = (good || bad) && !place && !!o.gn;
 return {
 pic: o.pic, key: o.picKey,
 at: k === 2 && opts.length === 3 ? '2 / span 2' : 'span 2',
-label: good || bad ? (place ? o.place : o.es) : '',
+label: good || bad ? (!place ? o.es : isT && s.data.orders ? target.es : o.place) : '',
 aria: (read ? said : 'Dibujo: ' + o.es) + (tapped ? ', ' + o.gn : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
@@ -746,7 +748,8 @@ pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length 
 scoreLine: '¡Muy bien! ' + tries,
 scoreSize: '14px',
 fresh: !again && !recall,
-announce: finished && n ? 'Iporãite! ' + (again || recall ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries : told,
+praise: finished && n ? 'Iporãite! ' + (again || recall ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? '¡Muy bien! ' + tries : told,
 readGn: finished || !read || st.right || wrong.length || !told ? '' : ' ' + (task ? task.gn : target.gn),
 doneRef: this.doneRef,
 /* the end card's star, or the recall's full moon, with the same face */

@@ -11,7 +11,7 @@ night. Each unit ends with its big star, a quiz.
 | Ehendu ha eiporavo · *Escuchá y elegí* | hears a word and taps its picture, among three in Preescolar and four from 1.º grado on; each word is asked twice | Ahendu |
 | Emoñe'ẽ ha eiporavo · *Leé y elegí* | reads a word and taps its picture, the same way | Amoñe'ẽ |
 | Ejapyhy mbyja · *Atrapá la estrella* | catches the floating star whose picture Mborevi'i names (on reading nights he writes it) | Ahendu, Amoñe'ẽ |
-| Ehendu porã · *Escuchá bien: ¿sí o no?* | hears Mborevi'i name a picture, sometimes wrongly on purpose, and answers Héẽ or Nahániri | Ahendu |
+| Ehendu porã · *Escuchá bien: ¿sí o no?* | hears Mborevi'i name a picture, sometimes wrongly on purpose, and answers Héẽ or Nahániri, each said as it is tapped | Ahendu |
 | Moõpa oĩ? · *¿Dónde está?* | hears where a thing is (or reads it) and taps the scene that shows it, among the same things placed otherwise: on, under or beside the chair, near or far from Mborevi'i (2.º grado unit 5; its first night, all orders, calls the game «Mborevi'i he'i») | Ahendu |
 | Mba'épa reikotevẽ? · *¿Qué necesitás?* | hears a task («Eitypei óga», sweep the house) and taps the thing it needs (the broom), then hears the whole of it with the thing in its place, «Eitypei óga typychápe» (3.º grado unit 1) | Ahendu |
 | Mborevi'i he'i · *Mborevi'i dice* | does what Mborevi'i says in a house of two rooms at night: turns the light or the television on or off, in the room where that is still to be done (3.º grado unit 1) | Ahendu |
@@ -99,7 +99,10 @@ night. Each unit ends with its big star, a quiz.
   rounds or one for each word where there are more (`C.twice`). One of the wrong pictures is a word of an earlier night
   (in Preescolar, the second time a word is asked), so that tonight's pictures alone do not tell which are left. Asked
   once each, half the words could be found by keeping off the pictures that were right before: a child who listened to
-  nothing and did only that got 61 rounds of 100 right at the first try, and now gets 26, as by chance.
+  nothing and did only that got 61 rounds of 100 right at the first try. That rule now finds no more than chance does
+  (about 20 of 100 among four pictures, a third among Preescolar's three). One sharper rule is left: the picture from
+  another night is never the right one, and whoever saw that, and kept off both, would be right about half the time.
+  `tests/test-guess.js` plays such children, in the fireflies and the day too, and holds how far each rule may get.
 - **Mistakes are gentle.** After a miss Mborevi'i says «Eha'ã jey», then what the picture tapped is called, its card
   lit, and then the word asked, again; after a right answer the word is said once more, and «Iporãite!» only at the end
   (in the picking and catching games and the big star). After two misses the right answer glows (in the building and
@@ -142,7 +145,8 @@ night. Each unit ends with its big star, a quiz.
   its plain twin among its three keys.
 - **The big stars of the alphabet units ask letters too** (`C.letterQuestion`): one from each of up to two of their
   letter nights, on a tile with the word's letter left out and three keys, or with the word and its wrong spelling on
-  two cards. With the voice off nothing on the screen gives the letter away.
+  two cards. With the voice off nothing on the screen gives the letter away, until a tap on the crossed-out speaker
+  writes the word, for a grown-up to say it to a child who plays by ear.
 - **Where things are** (2.º grado's «Moõpa?»). A card that says where something is shows it as a scene: the book on the
   chair, the cat under it, the orange in the basket, the dog beside the bed, near Mborevi'i (who stands for the one who
   speaks) or far from him. The place game, a mode of «Ehendu ha eiporavo» (`project/Pick.dc.html`), asks each card of
@@ -219,21 +223,25 @@ night. Each unit ends with its big star, a quiz.
   muã» (`project/Jars.dc.html`) a firefly flies in with a picture and its word is heard; the child taps the jar of the
   letter that the word has, and the lid opens, the firefly goes in and stays there as a light: the ear finds the sound,
   the eye the two letters that write it. After a miss the firefly bumps on that lid and comes back; after two the word
-  is written with a space where its letter goes, and the right jar glows. Each word goes in one jar only (`C.jarsPlan`),
-  words met in earlier units come back among them, and no jar has a letter that the voice says like another's: never an
-  ng beside the g̃. Once found, the word is written whole, its letter on its jar's colour, as on its card in the night's
-  first game. At the end the lids open and the sky fills («Yvága henyhẽ muãgui!»). On the second night the letter game
-  asks «¿Qué letra falta?», with ng, nt and nd for its three keys, each one key; the rule above them says that a double
-  letter is never parted. The big star asks up to two questions of the letters, as the alphabets' do.
+  is written with a space where its letter goes, and the right jar glows. Each word goes in one jar only, and words met
+  in earlier units come back among them. Whoever listens to nothing gains little from their order (`C.jarsPlan`: the
+  best rule is right two times in three where there are two jars). No jar has a letter that the voice says like
+  another's: never an ng beside the g̃, which a screen reader calls «g nasal». Once found, the word is written whole,
+  its letter on its jar's colour, as on its card in the night's first game. At the end the lids open and the sky fills
+  («Yvága henyhẽ muãgui!»). On the second night the letter game asks for the letter that a word has lost, with ng, nt
+  and nd for its three keys, each one key; the rule above them says that a double letter is never parted. The big star
+  asks up to two questions of the letters, as the alphabets' do.
 - **A child's day** (3.º grado's unit 4, «Ára ha ára»). Three nights, on every track, all in the child's own voice
   («Apáy», «Añembosarái»). The first: the steps of a morning, put in order. The second: «Ko'ẽ guive pyhare peve»
   (`project/Day.dc.html`): a sentence is heard, the child taps the part of the day it tells of, the sun goes across the
   sky over Mborevi'i's house until it is that hour, and what is done stays there as a small picture. Six sentences at a
-  play, two for each part, always with the one that ends the day (`C.dayPlan`); school is of the morning in one play and
-  of the afternoon in another, as its shifts are. At the end the whole day goes by, from dawn to the stars, and the game
-  says good night. The third: what one wants, needs, cannot and must, in sentences to build and in a talk that turns
-  down a game with thanks and a reason. The grown-ups' screen gives the words from Spanish that many homes say for some
-  of these (`care`).
+  play, three for one part, two for another and one for the third, now one and now the other, always with the one that
+  ends the day (`C.dayPlan`): each is asked under a midday sky, and a part of the day with nothing in it yet has one
+  empty place, so that neither says where the next one goes; school is of the morning in one play and of the afternoon
+  in another, as its shifts are. At the end the whole day goes by, from dawn to the stars, and the game says good night.
+  The third: what one wants, needs, cannot and must, in sentences to build and in a talk that turns down a game with
+  thanks and a reason. The grown-ups' screen gives the words from Spanish that many homes say for some of these
+  (`care`).
 - **For a child who does not read yet** every line of a talk in the speaking game has its picture, their own above it
   and Mborevi'i's in his speech bubble (`pic` on the line, in `project/tp-grades.js`); the first time in a game that it
   is their turn he says so («Ndeháma!», as the microphone bounces); and a tap on a big picture says its word, line or
@@ -259,10 +267,10 @@ night. Each unit ends with its big star, a quiz.
   earned lands on tonight's list once the child is looking at it, the big star's stars are counted out, a new star flies
   into its place in the grade's figure, and stays a little larger than the others, and screens enter from the side the
   child is going. The stars of the sky twinkle in steps, and the small cards of the order game stand still: drawn anew
-  sixty times a second, they kept a slow phone at work while nothing else moved. What a child touches answers: a tap
-  on Mborevi'i asleep on the first screen wakes him, as «Epáy, Mborevi'i!» does, and a star of the path that does not
-  open yet shakes, with the soft note of a miss, while he hops on the one that does. With reduced motion (the system
-  setting) all of it is off, and nothing a child needs waits for an animation.
+  sixty times a second, they kept a slow phone at work while nothing else moved. What a child touches answers: a tap on
+  Mborevi'i asleep on the first screen wakes him, as «Epáy, Mborevi'i!» does, and awake he greets again at each tap, and
+  a star of the path that does not open yet shakes, with the soft note of a miss, while he hops on the one that does.
+  With reduced motion (the system setting) all of it is off, and nothing a child needs waits for an animation.
 - **Small sounds** that are not a voice answer each tap (right, wrong, a pair, a star), also with the synthetic voice
   turned off.
 - **The child's own grade** is the one chosen at the start (none is picked beforehand: «Jaha!» waits for one); it moves

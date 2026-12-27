@@ -153,11 +153,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="M62 14a20 20 0 1 0 14 29a18 18 0 0 1-14-29Z" fill="#FFF1D0" stroke="#3B2418" stroke-width="3" stroke-linejoin="round" opacity="{{ t.moon }}"/>
 <path d="{{ t.hill }}" fill="{{ t.ground }}" stroke="#3B2418" stroke-width="3"/>
 </svg>
-<div style="width: 100%; border-top: 3px solid #3B2418; box-sizing: border-box; padding-top: 5px; text-align: center"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.15">{{ t.gn }}</div></div>
-<div style="flex-grow: 1; display: flex; align-items: center; justify-content: center; gap: 5px">
+<div style="width: 100%; border-top: 3px solid #3B2418; box-sizing: border-box; padding-top: 5px; text-align: center"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px; line-height: 1.25">{{ t.gn }}</div></div>
+<div style="flex-grow: 1; display: flex; align-items: center; justify-content: center; gap: {{ t.gap }}">
 <sc-for list="{{ t.kept }}" as="k" hint-placeholder-count="2">
-<div style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; background: {{ k.bg }}; border: {{ k.edge }}; animation: {{ k.anim }}; display: flex; align-items: center; justify-content: center">
-<svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true">
+<div style="width: {{ t.size }}; height: {{ t.size }}; box-sizing: border-box; border-radius: 13px; background: {{ k.bg }}; border: {{ k.edge }}; animation: {{ k.anim }}; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="{{ t.pic }}" height="{{ t.pic }}" aria-hidden="true">
 <path d="{{ k.pic.f0.d }}" fill="{{ k.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round" fill-rule="{{ k.pic.rule }}"/>
 <path d="{{ k.pic.f1.d }}" fill="{{ k.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
 <path d="{{ k.pic.f2.d }}" fill="{{ k.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
@@ -195,19 +195,20 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* The day (3.º grado unit 4, «Ára ha ára»): what is done in the morning, in the afternoon and at night. A sentence is
    heard («Pyhareve…»), and the child taps the part of the day it tells of: the sun goes across the sky over Mborevi'i's
    house until it is that hour (from the dawn's colours to the stars), and the picture of what is done comes up (the
-   MEC's «actividades que realiza durante el día»). Six sentences, two for each part of the day, in a new order at every
-   play (tpCourse.dayPlan), the last of the day always among them: each stays in its part of the day as a small picture,
-   so that a whole day is put together.
+   MEC's «actividades que realiza durante el día»). Six sentences, one to three for each part of the day, in a new order
+   at every play (tpCourse.dayPlan), the last of the day always among them: each stays in its part of the day as a small
+   picture, so that a whole day is put together. With the next sentence the sky goes on to midday, which is none of the
+   three: it tells an hour only as an answer.
    - In the app the sentence plays by itself, and the speaker plays it again. It is heard, not written: it shows written
-     after a miss, and once it is found, whole, with the word that tells the hour marked and its Spanish. Where it has
-     no clip, or with the voice off (the speaker is then crossed out), it is written from the start, to be read.
+     after a miss, with the word that tells the hour marked, and once it is found, with its Spanish too. Where it has no
+     clip, or with the voice off (the speaker is then crossed out), it is written from the start, to be read.
    - Another part of the day: it shakes, a soft note, «Eha'ã jey» (try again), and the line says which one it was; then
      the sentence again; after two misses the right one's ring glows.
    At the end the day goes by from dawn to night, each of its pictures at its hour, and with the night comes a good
@@ -264,7 +265,8 @@ this.timers.push(setTimeout(() => this.goesBy(k + 1), 1500));
 }
 /* this play's sentences as the day has them */
 inOrder() { return this.plan().asks.slice().sort((a, b) => a.at - b.at); }
-/* the wheel goes on to a part of the day, always forward: from the afternoon to a morning it is through the night */
+/* the wheel goes on to a part of the day ('': to noon), always forward: from the afternoon to a morning it is through
+   the night */
 goes(now, when) {
 if (now.at === when) return {};
 const to = (PARTS[when] || NOON).turn;
@@ -374,7 +376,7 @@ if (said) listen(); else C.say(C.VOICE.good);
 const wait = Math.max(2600, said && S.ms ? S.ms(key) + 1100 : 0);
 this.setState(Object.assign({ right: true, oops: false, first: now.first + (now.wrong.length ? 0 : 1) }, this.goes(now, when)));
 this.timers.push(setTimeout(() => {
-if (q + 1 < n) this.setState({ q: q + 1, wrong: [], right: false, said: false, voiced: false, oops: false });
+if (q + 1 < n) this.setState((then) => Object.assign({ q: q + 1, wrong: [], right: false, said: false, voiced: false, oops: false }, this.goes(then, '')));
 else this.setState({ finished: true, right: false, said: false, voiced: false, oops: false });
 }, wait));
 } else {
@@ -392,22 +394,20 @@ if (this.misses === m && later.q === q && !later.right && !later.finished && !re
 }
 };
 const last = wrong[wrong.length - 1];
-/* the sentences found: each a small picture under its part of the day, beside the places still empty */
+/* the sentences found: each a small picture under its part of the day. How many a part will have in the end is not
+   told: it has one empty place until its first comes */
 const found = P.asks.slice(0, finished ? n : st.right ? q + 1 : q);
-const places = Math.max(1, Math.max.apply(null, P.times.map((t) => P.asks.filter((a) => a.when === t).length).concat([1])));
 const all = finished ? this.inOrder() : [];
 const showing = finished ? all[Math.max(0, st.show)] : st.right ? ask : null;
 const times = P.times.map((t, k) => {
 const D = PARTS[t] || NOON;
 const had = found.filter((a) => a.when === t);
 const isIt = t === ask.when;
-const kept = [];
-for (let i = 0; i < places; i++) {
-const a = had[i];
-kept.push({ pic: a ? a.word.pic : C.pic(''), bg: a ? '#FFFFFF' : 'rgba(42,27,61,.06)', edge: a ? '2px solid #3B2418' : '2px dashed rgba(42,27,61,.35)', anim: st.right && isIt && i === had.length - 1 ? 'tp-pop 420ms ease-out 900ms backwards' : 'none' });
-}
+const kept = (had.length || finished ? had : [null]).map((a, i) => ({ pic: a ? a.word.pic : C.pic(''), bg: a ? '#FFFFFF' : 'rgba(42,27,61,.06)', edge: a ? '2px solid #3B2418' : '2px dashed rgba(42,27,61,.35)',
+anim: st.right && isIt && i === had.length - 1 ? 'tp-pop 420ms ease-out 900ms backwards' : 'none' }));
+const many = had.length > 2;
 return {
-gn: t, kept, sky: D.sky, low: D.low, ground: D.ground, x: D.x,
+gn: t, kept, size: many ? '33px' : '44px', pic: many ? '29px' : '38px', gap: many ? '3px' : '5px', sky: D.sky, low: D.low, ground: D.ground, x: D.x,
 sun: t === 'pyhare' ? 0 : 1, moon: t === 'pyhare' ? 1 : 0,
 stars: t === 'pyhare' ? C.sparkleD(24, 22, 7) + C.sparkleD(88, 18, 6) + C.sparkleD(38, 46, 5) + C.sparkleD(94, 48, 4) : EMPTY,
 hill: k % 2 ? 'M-4 70C28 58 62 60 112 72V90H-4Z' : 'M-4 72C34 76 68 60 112 62V90H-4Z',
@@ -424,8 +424,9 @@ anim: st.right && isIt ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : st.oops && la
 const talk = !!(st.said && st.voiced);
 const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
 /* what is written on the card: only to listen, while it is heard; the sentence itself to read, after a miss, or when it
-   was asked for and could not play; with its Spanish once found, the word that tells the hour marked then */
-const show = read || wrong.length > 0 || (st.said && !st.voiced) || st.right;
+   was asked for and could not play; with its Spanish once found. The word that tells the hour is marked then, and after
+   a miss already: there is where to look */
+const show = read || wrong.length > 0 || (st.said && !st.voiced) || st.right, marked = st.right || wrong.length > 0;
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const wrote = read || (st.said && !st.voiced);
 const whyNot = wrong.length ? 'Esa es ' + (PARTS[last] || { es: '' }).es + '.' : '';
@@ -446,7 +447,7 @@ playing: !finished, finished,
 listen,
 listenAria: read ? (quiet ? 'Voz apagada' : 'Sin voz todavía') + ': la oración está escrita' : 'Escuchar la oración',
 wave: { on: talk, arcs: talk || read ? 0 : 1, bars: talk ? 1 : 0, mute: read ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
-order: show ? { a: st.right ? ask.a : stop(w.gn), b: st.right ? ask.b : '', c: st.right ? stop(ask.c) : '', bg: '#FFD34E', es: st.right ? stop(w.es) : read ? 'Leé y elegí cuándo es.' : 'Elegí cuándo es.', size: len > 26 ? '19px' : len > 18 ? '21px' : '23px' }
+order: show ? { a: marked ? ask.a : stop(w.gn), b: marked ? ask.b : '', c: marked ? stop(ask.c) : '', bg: '#FFD34E', es: st.right ? stop(w.es) : read ? 'Leé y elegí cuándo es.' : 'Elegí cuándo es.', size: len > 26 ? '19px' : len > 18 ? '21px' : '23px' }
 : { a: 'Ehendu', b: '', c: '', bg: 'transparent', es: 'Escuchá y elegí cuándo es.', size: '23px' },
 scene: {
 dawn: now.dawn, dusk: now.dusk, night: now.night, dark: now.dark,
@@ -464,7 +465,8 @@ pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length 
 talk,
 doneLine,
 fresh: !again && !bye, bye: { on: bye, gn: END ? END.gn : '' },
-announce: finished && n ? (bye ? '' : 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine) : told,
+praise: finished && n && !bye ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? (bye ? '' : doneLine) : told,
 /* the sentence written, after «Dice:», as Guarani; and the good night */
 readGn: bye ? END.gn : finished || !wrote || st.right || wrong.length || !told ? '' : ' ' + stop(w.gn),
 doneRef: this.doneRef,

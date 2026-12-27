@@ -150,13 +150,15 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Ehendu porã, «¿sí o no?»: a listening game with no reading. Each round shows a picture and Mborevi'i names it, by
    himself, a moment after the round opens; sometimes he names it wrong on purpose. The child answers «Héẽ» (sí, the
    mint button with a check mark, always on the left) or «Nahániri» (no, the peach one with a cross, on the right).
+   Each answer is said as it is tapped (C.VOICE.yes, C.VOICE.no), so that a child who does not read yet hears the two
+   words, and what follows waits for it.
    - Héẽ on a right name: a chime, «Iporãite!», he jumps for joy, and the line gives the word and its meaning.
    - Nahániri on a wrong name: caught! He is startled ('oops'), says the picture's own word, and is happy again.
    - Not yet: the button shakes, a soft note, «Eha'ã jey» (try again), and he says the word again; after two misses
@@ -303,6 +305,12 @@ this.setState({ nudge: true, nudged: true });
 }
 return { played, ms };
 }
+/* the word of an answer, said as it is tapped: how long what follows waits for it (0 with the voice off, or where it has
+   no clip) */
+own(k) {
+const C = window.tpCourse, S = window.tpSound, line = C.VOICE[k ? 'no' : 'yes'];
+return line && C.say(line) && S && S.ms ? (S.ms('u:' + C.fold(line)) || 0) + 60 : 0;
+}
 /* k: 0 «Héẽ», 1 «Nahániri». The state is read when the tap comes: a tap after the right one does nothing, a tap
    before he has named the picture is not an answer yet: he names it now; and a second tap on the answer that has just
    missed, with no other tap between, is the same slip (a double tap is one miss) */
@@ -321,18 +329,26 @@ this.missed = null;
 /* the first try at a picture's word, right or not, is kept for the big star (act.tried; an older engine keeps none) */
 const act = this.props.act;
 if (act && act.tried && !st.miss) act.tried(round.word.gn, (k === 0) === round.right);
-if ((k === 0) === round.right) {
-this.beep('right');
+const right = (k === 0) === round.right;
+this.beep(right ? 'right' : 'wrong');
+/* (he stops, if he was saying the word) */
+if (S && S.stop) S.stop();
+const mine = this.own(k), asked = ++this.asked;
+/* what he says of it, after it, unless the word has been asked for again meanwhile, or another answer has come */
+const then = (line) => {
+if (!mine) { C.say(line); return; }
+this.later(() => { if (this.state.r === r && this.asked === asked) C.say(line); }, mine);
+};
+if (right) {
 const first = st.first + (st.miss === 0 ? 1 : 0);
 if (round.right) {
-C.say(C.VOICE.good);
+then(C.VOICE.good);
 this.setState({ right: true, picked: k, first, nudge: false });
-this.later(() => this.next(r), 1100);
+this.later(() => this.next(r), mine + 1100);
 return;
 }
-/* caught: he stops, is startled, says the picture's own word 400 ms later, and is happy again; the next round comes
-   600 ms after that word (at most 2.2 s after the tap) */
-if (S && S.stop) S.stop();
+/* caught: he is startled, says the picture's own word 400 ms later (once the answer has been heard), and is happy
+   again; the next round comes 600 ms after that word (at most 1.8 s after it began) */
 this.setState({ right: true, picked: k, fix: true, joy: false, first, nudge: false, said: false });
 this.later(() => {
 if (this.state.r !== r || this.state.finished) return;
@@ -340,12 +356,11 @@ const out = this.speak(r);
 const ms = out.played ? out.ms : 1000;
 this.later(() => { if (this.state.r === r) this.setState({ joy: true }); }, Math.min(ms, 1200));
 this.later(() => this.next(r), Math.min(ms + 600, 1800));
-}, 400);
+}, Math.max(400, mine + 100));
 return;
 }
 /* not yet: his word again 1.4 s after «Eha'ã jey», if the round is still open and no other miss came since */
-this.beep('wrong');
-C.say(C.VOICE.again);
+then(C.VOICE.again);
 const miss = st.miss + 1;
 this.missed = { k, r, at: Date.now() };
 this.setState({ miss, nudge: false });
@@ -353,7 +368,7 @@ this.later(() => {
 const now = this.state;
 if (now.r !== r || now.right || now.finished || now.miss !== miss) return;
 this.speak(r);
-}, 1400);
+}, mine + 1400);
 }
 next(r) {
 const st = this.state;
@@ -432,7 +447,8 @@ pose: finished ? 'cheer' : st.right ? (st.fix && !st.joy ? 'oops' : 'happy') : s
 talk: !!(st.said && st.voiced),
 scoreLine: '¡Muy bien! ' + tries,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + '¡Muy bien! ' + tries
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? '¡Muy bien! ' + tries
 : C.told ? C.told(this, { right: st.right && say.es, misses: st.miss, at: r, of: n, more: 'Dibujo: ' + stop(word.es) }) : say.es,
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),

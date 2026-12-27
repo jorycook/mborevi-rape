@@ -83,8 +83,9 @@ function madeAsSaid(v, at, bad) {
   if (!own && !cut) { bad(at + ': made as «' + v.made + '», which no form says'); return; }
   const n = +(own || cut)[1] - 1;
   const rate = Math.round((own && own[5] === 'word' ? 0.85 : 0.92) * FACTOR[n % 3] * 1e4) / 1e4;
-  /* a phrase's seed is of the phrase as written */
-  const seeds = own ? [v.key + '#' + n] : ['w:' + fold(cut[2]) + '#' + n, cut[2] + '#' + n];
+  /* a phrase's seed is of the phrase as written, or of its key as the voice tools make it (make_sound.py's clean) */
+  const clean = (t) => t.replace(/[¿¡?!.,;:«»"“”()]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const seeds = own ? [v.key + '#' + n] : ['w:' + fold(cut[2]) + '#' + n, 'w:' + clean(cut[2]) + '#' + n, cut[2] + '#' + n];
   const got = own ? { rate: +own[2], seed: +own[3], pause: !!own[4] } : { rate: +cut[3], seed: +cut[4], pause: !!cut[5] };
   if (got.rate !== rate) bad(at + ': rate ' + got.rate + ', and the schedule gives that take ' + rate);
   if (seeds.map((s) => zlib.crc32(Buffer.from(s, 'utf8')) >>> 0).indexOf(got.seed) < 0) bad(at + ': seed ' + got.seed + ', which that take of the schedule has not');

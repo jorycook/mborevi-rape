@@ -7,7 +7,8 @@ process.chdir(require('path').join(__dirname, '..')); // paths below are from th
    and run in a context of their own; then every code a clip of the page carries (voces/clips.json), and every code the
    voice tools write (make_sound.py's WHY, recheck.py's «letters», marks.py's «Suena mal»), must have its words, and
    every clip of the page gets a line it can show. Every grade with clips has its name there, and its button in the
-   filter of grades. What a row says of the recognizer (score: «lo oyó igual», «lo oyó casi igual», «6 % distinto») is
+   filter of grades, and every clip its Spanish (es), so that whoever listens knows what is meant. What a row says of the
+   recognizer (score: «lo oyó igual», «lo oyó casi igual», «6 % distinto») is
    «igual» only when the text it heard has every letter of the clip's, marks too; and the line over the list (waiting)
    counts the clips of the grade chosen that wait for a person, one marked «Suena mal» not among them.
    The page's foot also hands the marks to whoever looks after the app (marks.py reads them): folded away, «Para quien
@@ -118,6 +119,7 @@ if (why) clips.forEach((c) => {
   try { t = why(c); } catch (e) { problems.push(c.key + ' (' + c.id + '): why() throws ' + e.message); return; }
   if (t) lines++;
   if (/undefined|null|NaN/.test(t)) problems.push(c.key + ' (' + c.id + '): «' + t + '»');
+  if (typeof c.es !== 'string' || !c.es.trim()) problems.push(c.key + ' (' + c.id + ') has no Spanish');
   if (c.status === 'held' && !/^(Todavía no|No) suena en la app porque /.test(t)) problems.push(c.key + ' (' + c.id + ') is held, and its line does not say why: «' + t + '»');
 });
 

@@ -320,6 +320,14 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
   }
 }));
 if (Object.keys(decks).length < 10) bad('steps', 'only ' + Object.keys(decks).length + ' deals over ' + PLAYS + ' plays');
+/* …and the other nights that are put in order (a morning): each ends with its own words, and none speaks of cooking */
+C.sessions('g3').filter((s) => s.kind === 'night' && s.ready && s.data.steps && s.id !== N[2].id).forEach((s) => {
+  const b = open('Order', s.id, 'L2', { game: 'steps' });
+  b.c.setState({ finished: true });
+  const v = b.draw();
+  if (!s.data.ordered || v.doneLine !== s.data.ordered || /cocinar|persona grande/.test(v.doneLine) || v.announce.indexOf(v.doneLine) < 0) bad('steps ' + s.id, 'its end card says «' + v.doneLine + '»');
+  b.close();
+});
 
 /* ---------- «Ejapo ñe'ẽjoaju» ---------- */
 let built = 0;

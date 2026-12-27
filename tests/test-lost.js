@@ -198,12 +198,13 @@ function games() {
       shows.push(draws(v));
       v = pass(b, 9000);
       shows.push(draws(v));
-      /* every card of the round in turn, a second and a half apart, until the end card */
+      /* every card of the round in turn, a second and a half after all that the last one brings (with the file failed
+         Mborevi'i's own lines are still heard, and what follows one waits for it), until the end card */
       for (let k = 0; k < 60 && !v.finished; k++) {
         const list = taps(v);
         hand(1500);
         if (list.length) list[k % list.length](E); else if (v.next || v.forward) (v.next || v.forward)(E); else break;
-        v = pass(b, 2600);
+        v = pass(b, 3300);
         shows.push(draws(v));
       }
       b.close();

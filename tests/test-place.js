@@ -7,8 +7,8 @@
    otherwise), in a new order; another card's are the night's other pictures, those that are not scenes first (the open
    door always with the closed one); the pictures of a round are distinct and never two look-alikes; a card with a clip
    is asked by ear, one with none is read (every card of the unit has a clip now, so a card is taken out of the voice
-   index to try that); the title is the game's (on the night of orders, «Mborevi'i he'i»), and so is the line under it; the right picture is the one the board takes as
-   right; the game ends with its star. Fails (exit code 1) on any. */
+   index to try that); the title is the game's (on the night of orders, «Mborevi'i he'i»), and so is the line under it;
+   the right picture is the one the board takes as right; the game ends with its star. Fails (exit code 1) on any. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require('../project/' + f));
@@ -158,6 +158,9 @@ function playNight(s, tag, n) {
           }
         }
         if (right !== target.picKey) bad(r + ': the board takes ' + right + ' as right, not ' + target.picKey);
+        /* what is written under it: where the thing is, or, on the night of orders, the order it answers («sentate») */
+        const under = (v.options.find((o) => o.key === right) || {}).label, orders = s.data.orders;
+        if (orders ? under !== target.es : !(sc ? /^(sobre|debajo de|dentro de|al lado de|cerca de|lejos de) / : /./).test(under)) bad(r + ': the right card is labelled «' + under + '»');
         flush();
         v = c.renderVals();
       }

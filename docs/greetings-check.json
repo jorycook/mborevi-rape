@@ -1999,6 +1999,26 @@
    "ms": 1285,
    "sha1": "2c01293a76",
    "id": "c157a6911"
+  },
+  {
+   "key": "u:héẽ",
+   "text": "Héẽ",
+   "made": "cut from take 10 of «Che sy he'i: héẽ, roipytyvõta.» (rate 0.92, seed 2285768765, the pause first), from 1304.0 ms, to 2015.0 ms",
+   "threads": 2,
+   "heard": "héẽ",
+   "ms": 693,
+   "sha1": "fc903b9cbb",
+   "id": "cf42ac0a6"
+  },
+  {
+   "key": "u:nahániri",
+   "text": "Nahániri",
+   "made": "take 10 of make_sound.py's schedule (rate 0.92, seed 1496851061, the pause first), read as a line",
+   "threads": 2,
+   "heard": "nahániri",
+   "ms": 1060,
+   "sha1": "2c603046be",
+   "id": "cc439cd16"
   }
  ],
  "still_held": []

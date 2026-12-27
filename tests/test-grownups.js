@@ -691,7 +691,8 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   c.renderVals().again.items[0].listen(); c.setState({ said: true });
   const lit = c.renderVals();
   check('a word playing there lights its own row alone', lit.again.items.filter((i) => i.bg === '#CFE6FF').length === 1 && !lit.groups.some((x) => x.items.some((i) => i.bg === '#CFE6FF')));
-  words.slice(0, 4).forEach((w) => a.act.tried(w.gn, true));
+  /* (in another play: one missed and then right in the same one is still to go over, test-recall.js) */
+  a.act.open('g1u04n1', 'pick'); words.slice(0, 4).forEach((w) => a.act.tried(w.gn, true)); a.act.go('Main');
   v = see();
   check('picked right at the first try, a word goes', v.g.n === '1' && v.g.words === late[0] && v.g.more === '' && v.w.again.items.length === 1 && /^ · La que/.test(v.w.again.es), v.g);
   /* another grade's come after the grade in play's; and the grown-ups' screen speaks of the grade in play */
@@ -747,13 +748,29 @@ check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups
   site.install = (ask) => { if (!offers) return false; if (ask) { asked++; offers = false; } return true; };
   check('…and so with a page that has no offer yet', see().handy.how && !see().handy.can);
   offers = true;
-  const b = new Board.Grownups({ app: C.view(a.state), act: a.act });
-  v = b.renderVals().handy;
-  check('the browser offers it: a button, in the place of where it is in the menu', v.on && v.can && !v.how && !asked, v);
-  v.put(); v = b.renderVals().handy;
-  check('…which asks for it once, and then says where it is', asked === 1 && !v.can && v.how, [asked, v]);
+  const heard = {}, b = new Board.Grownups({ app: C.view(a.state), act: a.act });
+  window.addEventListener = (n, fn) => { (heard[n] = heard[n] || []).push(fn); };
+  window.removeEventListener = (n, fn) => { heard[n] = (heard[n] || []).filter((x) => x !== fn); };
+  v = b.renderVals().handy; b.componentDidMount();
+  check('the browser offers it: a button, in the place of where it is in the menu', v.on && v.can && v.asks && !v.how && !v.there && !asked, v);
+  /* the button goes with the tap: the focus stays in its part, on the line that says where it is in the menu */
+  const line = { focus() { line.on = (line.on || 0) + 1; } };
+  v.lineRef(line); v.put(); v = b.renderVals().handy; b.componentDidUpdate();
+  check('…which asks for it once, and then says where it is', asked === 1 && !v.can && v.how && v.asks, [asked, v]);
+  check('…with the focus on that line, once', line.on === 1 && (b.componentDidUpdate(), line.on === 1), line);
+  check('…which a screen reader is told too', /<div ref="\{\{ handy\.lineRef \}\}" tabindex="-1" role="status"/.test(fs.readFileSync('project/Grownups.dc.html', 'utf8')));
   b.renderVals().handy.put();
   check('…and asks for nothing more', asked === 1, asked);
+  /* they said yes: the page knows when it is there (appinstalled), and the line says so, asking for nothing any more */
+  let there = false, drawn = b.state;
+  site.installed = () => there;
+  check('not there yet, it goes on saying where it is, and why, beside what was played', b.renderVals().handy.how && !b.renderVals().handy.there && b.renderVals().kept.android);
+  there = true; (heard.appinstalled || []).forEach((fn) => fn());
+  v = b.renderVals().handy;
+  check('once there, the screen is drawn again and says so', b.state !== drawn && v.on && v.there && !v.asks && !v.how && !v.can && !b.renderVals().kept.android, v);
+  b.componentWillUnmount();
+  check('…and listens no more once it is left', !(heard.appinstalled || []).length);
+  delete site.installed; delete window.addEventListener; delete window.removeEventListener;
   media('(display-mode: standalone)');
   check('opened from its icon, it says nothing of it', !see().handy.on);
   global.navigator = { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }; media();

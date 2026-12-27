@@ -158,7 +158,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -298,8 +298,8 @@ const finished = st.finished || n === 0;
 const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {})[mode]);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
 /* the word's meaning, quoted after the praise: bare, a gloss such as «Ayudame» or «¡Nos vemos!» would read as
-   Mborevi'i's own words */
-const meant = (t) => '«' + t + '».';
+   Mborevi'i's own words. A sentence's own full stop gives way to the one after the quote */
+const meant = (t) => '«' + t.replace(/\.$/, '') + '».';
 const bang = (t) => (/[!?…]$/.test(t) ? t : t + '!');
 /* the round's word, now: by itself as the round opens, on «Ehendu», after a wrong key, and once it is built */
 const id = finished ? '' : sid + ':' + r;
@@ -431,7 +431,8 @@ say,
 pose: finished ? 'cheer' : st.done ? 'happy' : st.bad != null ? 'oops' : st.said ? 'listen' : 'stand',
 builtLine: built,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + built
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? built
 : C.told ? C.told(this, { right: st.done && say.es, misses: st.boxMiss && st.miss, why: sentence ? 'Esa palabra no va ahí.' : 'Esa sílaba no va ahí.', at: got.length ? 0 : r, of: n,
 more: got.length ? 'Armaste: ' + got.join(' ') + '. Falta' + (left > 1 ? 'n ' : ' ') + left + '.' : w.es }) : say.es,
 doneRef: this.doneRef,

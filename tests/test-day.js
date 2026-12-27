@@ -5,13 +5,18 @@
      order of a day: each sentence says its hour, in words, once; three or more for each part, two of them at least with
      pictures of their own; the last is of the night, and ends the day. The night's further sentences to build
      (data.sentences) have three words or more, and none is a card's.
-   - The day (Day): six sentences, two for each part, never two with one picture, the last of the day always among them,
-     in a new order at every play, never more than two running of one part. A sentence is said as it is asked, and is
-     not written: it is after a miss, or from the start where it cannot be heard, and whole once it is found, the word
-     that tells the hour marked. A tap on another part is one miss (a double tap too), says which part that was, and
-     moves nothing in the sky; two misses ring the right part alone. The right one brings its hour, the wheel always
-     going on, and keeps the picture: at every moment each part has as many as were found for it. At the end the day
-     goes by, its pictures in the order of the day; «Jaha!» gives the star.
+   - The day (Day): six sentences, three for one part, two for another and one for the third (now one, now the other),
+     never two with one picture, the last of the day always among them, in a new order at every play (test-guess.js:
+     what a rule finds without the ear). A sentence is said as it is asked, and is not written: it is after a miss, or
+     from the start where it cannot be heard, with the word that tells the hour marked once it was missed or found. It
+     is asked at midday, whatever the hour of the one before. A tap on another part is one miss (a double tap too), says
+     which part that was, and moves nothing in the sky; two misses ring the right part alone. The right one brings its
+     hour, the wheel always going on, and keeps the picture: at every moment each part has as many as were found for it,
+     and one with none has one empty place, which tells nothing of how many are to come. What is in the sky is true: the
+     sun low in the east in the morning, high at midday, low in the west in the afternoon, and at night the moon alone,
+     over the house (worked out from the drawing, turned as far as the wheel is); of the three small skies the night's
+     has the moon, the others the sun. At the end the day goes by, its pictures in the order of the day; «Jaha!» gives
+     the star.
    - The big star's question on the day: a sentence, «Araka'épa?», and the three parts to choose among.
    Usage: node tests/test-day.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
@@ -73,6 +78,23 @@ const open = (id, track, more) => {
 };
 const list = (xs) => xs.join(', ') || 'nothing';
 const TIMES = ['pyhareve', "ka'aru", 'pyhare'];
+const CALLED = { pyhareve: 'la mañana', "ka'aru": 'la tarde', pyhare: 'la noche' };
+/* the sky as it is drawn: the wheel's middle, the sun on it and, on its other side, the moon; and, with the wheel
+   turned, which part of the day it looks like (the hills begin at 150, and end at 232 at the lowest) */
+const wheel = (v) => parseFloat(/-?[\d.]+/.exec(v.scene.wheel)[0]);
+const skyOf = (() => {
+  const src = fs.readFileSync('project/Day.dc.html', 'utf8');
+  const m = /<g style="transform-origin: (\d+)px (\d+)px; transform: \{\{ scene\.wheel \}\}[^>]*>\s*<g><circle cx="(\d+)" cy="(\d+)"[\s\S]*?<g style="transform-origin: \1px \2px; transform: rotate\((\d+)deg\)"><circle cx="(\d+)" cy="(\d+)"/.exec(src);
+  if (!m) { bad('Day', 'its sky has no wheel with a sun and a moon'); return () => ''; }
+  const [cx, cy, sx, sy, half, mx, my] = m.slice(1).map(Number);
+  const at = (x, y, deg) => { const a = (deg * Math.PI) / 180, dx = x - cx, dy = y - cy; return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)]; };
+  return (v) => {
+    const sun = at(sx, sy, wheel(v)), moon = at(mx, my, half + wheel(v));
+    const up = (p) => p[1] < 125 && p[0] > 30 && p[0] < 322, down = (p) => p[1] > 232;
+    if (up(sun) && down(moon)) return Math.abs(sun[0] - cx) < 20 ? 'midday' : sun[0] < cx - 60 ? 'pyhareve' : sun[0] > cx + 60 ? "ka'aru" : 'a sun at ' + Math.round(sun[0]);
+    return up(moon) && down(sun) ? 'pyhare' : 'the sun at ' + sun.map(Math.round) + ', the moon at ' + moon.map(Math.round);
+  };
+})();
 const hoursIn = (gn) => C.norm(gn).toLowerCase().match(/pyhareve|ka'aru|pyhare/g) || [];
 const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 
@@ -121,7 +143,7 @@ more.forEach((s) => {
 
 /* ---------- the day ---------- */
 let done = 0;
-const orders = {}, asked = {};
+const orders = {}, asked = {}, most = {};
 dayNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
   const on = m.voice && m.clips;
   for (let k = 0; k < (on ? PLAYS : 4); k++) {
@@ -130,22 +152,28 @@ dayNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
     const P = b.c.plan(), n = P.asks.length, gn = P.asks.map((a) => C.norm(a.word.gn));
     if (on) orders[s.id + gn.join()] = 1;
     gn.forEach((x) => { asked[s.id + x] = 1; });
-    if (n !== 6 || TIMES.some((x) => P.asks.filter((a) => a.when === x).length !== 2)) bad(where, 'asks ' + list(P.asks.map((a) => a.when)));
+    const many = TIMES.map((x) => P.asks.filter((a) => a.when === x).length);
+    if (n !== 6 || many.slice().sort().join() !== '1,2,3') bad(where, 'asks ' + list(P.asks.map((a) => a.when)));
+    if (on) most[many.join()] = 1;
     if (new Set(P.asks.map((a) => a.word.picKey)).size !== n) bad(where, 'a picture twice: ' + list(gn));
     if (gn.indexOf(C.norm(s.data.day[s.data.day.length - 1].gn)) < 0) bad(where, 'the last thing of the day is not among ' + list(gn));
-    P.asks.forEach((a, i) => { if (i > 1 && a.when === P.asks[i - 1].when && a.when === P.asks[i - 2].when) bad(where, 'three running of «' + a.when + '»'); });
     let turn = 0;
     P.asks.forEach((a, i) => {
       const full = stop(C.norm(a.word.gn)), other = P.times.find((x) => x !== a.when);
       const by = (v, x) => v.times.find((o) => o.gn === x);
       const count = (v) => v.times.map((o) => o.kept.filter((z) => z.edge.indexOf('solid') >= 0).length).join();
       const want = (upTo) => TIMES.map((x) => P.asks.slice(0, upTo).filter((z) => z.when === x).length).join();
-      const wheel = (v) => parseInt(/-?\d+/.exec(v.scene.wheel)[0], 10);
       said = [];
       let v = b.draw();
       run(900); v = b.draw();
       if (v.times.map((x) => x.gn).join() !== TIMES.join() || count(v) !== want(i)) bad(where, 'round ' + (i + 1) + ' shows ' + count(v) + ' pictures kept, not ' + want(i));
       if (v.shown.on) bad(where, '«' + full + '»: its picture is there before it is answered');
+      /* the sky of the answer before goes on to midday: it says nothing of this one's hour */
+      if ([v.scene.dawn, v.scene.dusk, v.scene.night].join() !== '0,0,0' || wheel(v) < turn) bad(where, '«' + full + '» is asked under the sky ' + [v.scene.dawn, v.scene.dusk, v.scene.night].join() + ', the wheel at ' + wheel(v) + ' after ' + turn);
+      if (skyOf(v) !== 'midday') bad(where, '«' + full + '» is asked with the sky of ' + skyOf(v));
+      v.times.forEach((o) => { if (o.sun !== (o.gn === 'pyhare' ? 0 : 1) || o.moon !== 1 - o.sun) bad(where, 'the small sky of «' + o.gn + '» has ' + (o.sun ? 'the sun' : '') + (o.moon ? ' the moon' : '')); });
+      turn = wheel(v);
+      v.times.forEach((o, j) => { const had = want(i).split(',')[j]; if (o.kept.length !== Math.max(1, had)) bad(where, 'with ' + had + ' found for it, «' + o.gn + '» has ' + o.kept.length + ' places'); });
       if (on && (said.join() !== W(a.word.gn) || v.order.a !== 'Ehendu' || v.wave.mute)) bad(where, '«' + full + '» comes saying ' + list(said) + ', written «' + v.order.a + '»');
       if (!on && (said.length || v.order.a !== full || !v.wave.mute || (v.announce + v.readGn).indexOf(full) < 0)) bad(where, '«' + full + '» is written «' + v.order.a + '», saying ' + list(said) + ', and a screen reader is told «' + v.announce + v.readGn + '»');
       if (on && (v.listenAria + v.announce + v.readGn + v.times.map((x) => x.aria).join()).indexOf(full) >= 0) bad(where, 'a screen reader is told «' + full + '» before it is found');
@@ -154,8 +182,8 @@ dayNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
         /* another part of the day, tapped twice: one miss, and the sky stays as it is */
         now += 1000; by(v, other).pick(); now += 90; by(v, other).pick(); v = b.draw();
         if (b.c.state.wrong.length !== 1) bad(where, 'a double tap counts ' + b.c.state.wrong.length + ' misses');
-        if (v.say.gn !== C.VOICE.again || !/^Esa es la (mañana|tarde|noche)\./.test(v.say.es) || wheel(v) !== turn || count(v) !== want(i) || v.times.some((x) => x.hint)) bad(where, 'a miss: «' + v.say.gn + '» «' + v.say.es + '», the wheel at ' + wheel(v));
-        if (v.order.a !== full) bad(where, 'after a miss it writes «' + v.order.a + '»');
+        if (v.say.gn !== C.VOICE.again || v.say.es.indexOf('Esa es ' + CALLED[other] + '. ') !== 0 || wheel(v) !== turn || count(v) !== want(i) || v.times.some((x) => x.hint)) bad(where, 'a miss: «' + v.say.gn + '» «' + v.say.es + '», the wheel at ' + wheel(v));
+        if (v.order.a + v.order.b + v.order.c !== full || v.order.b.toLowerCase() !== a.when || v.order.es === stop(a.word.es)) bad(where, 'after a miss it writes «' + v.order.a + '|' + v.order.b + '|' + v.order.c + '» «' + v.order.es + '»');
         said = []; run(2600); v = b.draw();
         if (on && said[said.length - 1] !== W(a.word.gn)) bad(where, 'after a miss it says ' + list(said));
         now += 1000; by(v, other).pick(); v = b.draw();
@@ -167,6 +195,7 @@ dayNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
       if (!v.shown.on || v.shown.pic.f0.d !== C.pic(a.word.picKey).f0.d || count(v) !== want(i + 1)) bad(where, '«' + full + '» found: ' + count(v) + ' kept, not ' + want(i + 1) + ', or another picture');
       if (wheel(v) < turn || (wheel(v) === turn && i > 0 && P.asks[i - 1].when !== a.when)) bad(where, 'the sky goes from ' + turn + ' to ' + wheel(v) + ' for «' + a.when + '»');
       if ([v.scene.dawn, v.scene.dusk, v.scene.night].join() !== TIMES.map((x) => (x === a.when ? 1 : 0)).join()) bad(where, '«' + full + '»: the sky is ' + [v.scene.dawn, v.scene.dusk, v.scene.night].join());
+      if (skyOf(v) !== a.when) bad(where, '«' + full + '»: the sky is of ' + skyOf(v));
       turn = wheel(v);
       if (v.order.a + v.order.b + v.order.c !== full || v.order.b.toLowerCase() !== a.when || v.order.es !== stop(a.word.es) || v.say.gn !== C.VOICE.good) bad(where, '«' + full + '» found, it writes «' + v.order.a + '|' + v.order.b + '|' + v.order.c + '», «' + v.order.es + '»');
       if (on && said.join() !== W(a.word.gn)) bad(where, 'found, it says ' + list(said));
@@ -181,14 +210,19 @@ dayNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
     let v = b.draw();
     if (!v.finished) bad(where, 'it does not end');
     if (k < 4 ? v.doneLine.indexOf('Te salieron las ' + n + '. ') !== 0 : v.doneLine.indexOf(n - 3 + ' de ' + n + ' a la primera.') !== 0) bad(where, 'its end card says «' + v.doneLine + '»');
-    if (v.bye.on || v.announce.indexOf('Iporãite! ') !== 0) bad(where, 'as it ends, it says «' + v.bye.gn + '» already, or a screen reader is told «' + v.announce + '»');
+    if (v.bye.on || v.praise.indexOf('Iporãite! ') !== 0 || v.announce !== v.doneLine) bad(where, 'as it ends, it says «' + v.bye.gn + '» already, or a screen reader is told «' + v.praise + '|' + v.announce + '»');
     said = [];
     const seen = [], END = C.GAME_END.day;
-    for (let z = 0; z < n; z++) { seen.push(v.scene.aria.split(': ').pop()); run(1500); v = b.draw(); }
+    for (let z = 0; z < n; z++) {
+      seen.push(v.scene.aria.split(': ').pop());
+      const at = s.data.day.find((x) => stop(x.es) === seen[z]);
+      if (!at || skyOf(v) !== at.when) bad(where, 'as the day goes by, «' + seen[z] + '» has the sky of ' + skyOf(v));
+      run(1500); v = b.draw();
+    }
     const real = P.asks.slice().sort((x, y) => s.data.day.findIndex((d) => C.norm(d.gn) === C.norm(x.word.gn)) - s.data.day.findIndex((d) => C.norm(d.gn) === C.norm(y.word.gn))).map((x) => stop(x.word.es));
     if (seen.join() !== real.join()) bad(where, 'the day goes by as ' + list(seen) + ', not ' + list(real));
     if (!v.scene.night || v.times.some((x) => x.kept.some((z) => z.edge.indexOf('solid') < 0))) bad(where, 'the end is not at night, or a place is empty');
-    if (!v.bye.on || v.bye.gn !== END.gn || v.doneLine !== END.es || v.readGn !== END.gn || v.announce) bad(where, 'the day over, it says «' + v.bye.gn + '» «' + v.doneLine + '», and a screen reader is told «' + v.announce + v.readGn + '»');
+    if (!v.bye.on || v.bye.gn !== END.gn || v.doneLine !== END.es || v.readGn !== END.gn || v.announce || v.praise) bad(where, 'the day over, it says «' + v.bye.gn + '» «' + v.doneLine + '», and a screen reader is told «' + v.announce + v.readGn + '»');
     if (said.filter((x) => x === W(END.gn)).length !== (on ? 1 : 0)) bad(where, 'the day over, it plays ' + list(said));
     v.done(E);
     if (ended.join() !== 'day') bad(where, '«Jaha!» ends ' + list(ended));
@@ -198,6 +232,7 @@ dayNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
 dayNights.forEach((s) => {
   const n = Object.keys(orders).filter((x) => x.indexOf(s.id) === 0).length;
   if (n < 30) bad(s.id, 'only ' + n + ' orders over ' + PLAYS + ' plays');
+  if (Object.keys(most).length !== 6) bad(s.id, 'morning, afternoon and night have, over ' + PLAYS + ' plays, only ' + list(Object.keys(most)));
   s.data.day.forEach((x) => { if (!asked[s.id + C.norm(x.gn)]) bad(s.id, '«' + x.gn + '» was never asked'); });
 });
 /* tapped before it was heard, the sentence is said once found; and Back once the last answer is in keeps the star */

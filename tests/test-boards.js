@@ -196,6 +196,20 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
     if (/^<div [^>]*flex-direction: column/.test(block) && /^<div [^>]*font-size/.test(after) && !/data-ring="head"/.test(block) && !/gap: [1-9]/.test(block)) problems.push(n + '.dc.html: the title\'s ring would cross the line under it');
   });
 }
+/* What a screen reader is told as a game ends begins in Guarani («Iporãite! Rehupyty peteĩ mbyja.»: a star of tonight)
+   and goes on in Spanish: the Guarani is marked as Guarani, in a part of its own (praise), so that a voice that has
+   both languages, or a braille display, does not read it by the rules of the other; and none is left in the Spanish */
+{
+  let praised = 0;
+  fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
+    const src = fs.readFileSync('project/' + f, 'utf8');
+    [...src.matchAll(/^.*\bannounce: .*$/gm)].forEach((m) => { if (/Iporãite|Rehupyty|Mbyja/.test(m[0])) problems.push(f + ': what a screen reader is told as a game ends has Guarani among its Spanish: ' + m[0].trim().slice(0, 100)); });
+    if (!/^\s*praise: /m.test(src)) return;
+    praised++;
+    if (!src.includes('<span lang="gn">{{ praise }}</span>{{ announce }}')) problems.push(f + ' does not say its praise in Guarani, before the Spanish');
+  });
+  if (praised < 16) problems.push('only ' + praised + ' boards praise in Guarani as a game ends');
+}
 /* The rhyme game's end card (2.º grado unit 6) draws its line, «¡Muy bien! 4 de 4 a la primera.», at 15 px: unit 6's
    small text was raised from 14 px (9.3 px on a 360×560 phone), and the card has room. The size the template gives
    that line, as the board's logic fills it in once the rhyme game is over */

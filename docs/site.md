@@ -41,7 +41,9 @@ repository's `main` branch as it is, with no build step:
   room for, each shown whole or not at all, the path's chip grows with its words, the two buttons of the path's card
   keep theirs inside them, and a long title takes a second line, as the question of the board that asks who plays does,
   under Mborevi'i, and as a unit's name does in the list under a grade's figure (parts 74 and 75 of `site-checks.js`,
-  and `overflow.js --screens`).
+  and `overflow.js --screens`). A game whose lines then need more than the drawing's height (the four lines of a song on
+  their card, a tongue twister) is drawn as tall as its lowest button asks, and so a little smaller: the button that
+  goes on is always there (part 67).
 - **Browsers.** The tools here drive Chromium. On 24 December 2026 the walks of `tools/render/` were played in others
   too: Firefox 162, WebKitGTK 2.52 (the engine of Safari, on Linux) and Chromium 119, 106 and 95, where the Chrome of a
   phone with Android 7, 6 or 5 stops. Each walk went to its end, with no error, and the screens compared looked as they
@@ -161,9 +163,9 @@ What the site adds to the boards:
   pixel but for anti-aliasing: a chip changed, or the Welcome screen, needs the picture drawn again, at a new address.
   `node tools/render/site-images.js --check` makes that comparison alone (in about two seconds, writing nothing), and CI
   makes it on every push. Letters are drawn differently from one browser set-up to another: the tool sets its own (its
-  header says which, and why), so that the picture comes out the same everywhere. The two pictures of the app in this
-  file are drawn from the app too, whenever its screens have changed enough: `node tools/render/readme-screens.js`, then
-  `python3 tools/render/site_icons.py --screens`.
+  header says which, and why), so that the picture comes out the same everywhere. The pictures of the app in README.md
+  and docs/games.md are drawn from it too, whenever its screens have changed enough: `node
+  tools/render/readme-screens.js`, then `python3 tools/render/site_icons.py --screens`.
 
 Every push to `main` updates the site within a minute or two. To turn the site on, or back on: in the repository's
 Settings, open Pages, choose «Deploy from a branch», then the branch `main` and the folder `/ (root)`, and save.

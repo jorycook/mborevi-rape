@@ -339,7 +339,7 @@ makes.forEach((s) => {
   [true, false].forEach((first) => {
     let v = b.draw();
     for (let i = 0; i < 40 && !v.finished; i++) { hand(1000); hush(); if (v.making) v.options[0].pick(); else v.forward(E); v = pass(b, 2600); }
-    if (!v.finished || v.fresh !== first || /peteĩ mbyja/.test(v.announce) !== first || said[0] !== 'u:' + C.fold(first ? C.VOICE.star : C.VOICE.good)) bad(where, (first ? 'the first' : 'it') + ' ends with ' + JSON.stringify([v.finished, v.fresh, v.announce, said[0]]));
+    if (!v.finished || v.fresh !== first || /peteĩ mbyja/.test(v.praise) !== first || said[0] !== 'u:' + C.fold(first ? C.VOICE.star : C.VOICE.good)) bad(where, (first ? 'the first' : 'it') + ' ends with ' + JSON.stringify([v.finished, v.fresh, v.announce, said[0]]));
     hand(1000); v.another();
   });
   /* (a third, left as its first choice is said: the star is the first one's, and the voice falls silent) */

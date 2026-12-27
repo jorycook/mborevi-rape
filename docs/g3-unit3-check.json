@@ -2890,6 +2890,16 @@
     "Mba'épa oĩ ipype? · ¿Qué hay adentro?"
    ],
    "why": "Its two questions are two lines now, word for word: each is easier to say after the voice; and the voice, which has no g̃, says that of «g̃uarãpa» near enough when the question stands alone (a measure of -5.22, where -6 is asked for), and in no take of 53 of the long line that is right otherwise."
+  },
+  {
+   "where": "the unit's title, in Spanish",
+   "from": [
+    "Pundiekõi ha g̃ · Las letras dobles mb, nd, ng, nt y rr, y la g̃"
+   ],
+   "to": [
+    "Pundiekõi ha g̃ · Las letras mb, nd, ng, nt, rr y g̃"
+   ],
+   "why": "Shorter: with a phone's larger letters the line went under the unit's star on the path, and two of its letters could not be read. The Guarani has not changed, and says itself that they are of two signs."
   }
  ],
  "left": [
@@ -2909,7 +2919,7 @@
  "final": {
   "unit": {
    "gn": "Pundiekõi ha g̃",
-   "es": "Las letras dobles mb, nd, ng, nt y rr, y la g̃"
+   "es": "Las letras mb, nd, ng, nt, rr y g̃"
   },
   "nights": [
    {
@@ -3170,9 +3180,9 @@
     ],
     "jars": {
      "keys": [
+      "mb",
       "rr",
-      "g̃",
-      "mb"
+      "g̃"
      ],
      "more": [
       {

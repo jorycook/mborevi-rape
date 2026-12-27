@@ -181,7 +181,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -523,7 +523,8 @@ listen, next,
 known,
 textEnd,
 fresh: !again, again,
-announce: finished && n ? 'Iporãite! ' + (again ? '¡Muy bien! Esta estrella ya era tuya.' : 'Rehupyty peteĩ mbyja. ¡Muy bien! Ganaste una estrella.') + ' Ya conocés ' + known + ' de esta noche' + textEnd + '.'
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? '¡Muy bien! ' + (again ? 'Esta estrella ya era tuya.' : 'Ganaste una estrella.') + ' Ya conocés ' + known + ' de esta noche' + textEnd + '.'
 : C.told ? C.told(this, { at: i, of: total, more: onText ? ui.the : w.es + (use ? '. ' + use.fullEs : '') }) : '',
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),

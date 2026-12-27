@@ -1,7 +1,8 @@
 /* The app's boards played in Node as a child plays them on a phone, for tests/test-tales.js, test-help.js,
    test-lost.js, test-games.js, test-recall.js and test-star.js (this file is no test of its own): a clock of its own;
-   a sound on it, whose every clip lasts CLIP ms and plays to its end (the voice can be off, the clips missing, the
-   grade's voice file failed); a finger that touches the screen (hand), each time at another place or again and again at
+   a sound on it, whose every clip lasts CLIP ms (or the words longer: lasts) and plays to its end unless another one
+   begins (cuts), beside the short sounds that are no voice (beeps: right, wrong, pair, star); the voice can be off, the
+   clips missing, the grade's voice file failed; a finger that touches the screen (hand), each time at another place or again and again at
    the same one, or a tap that none made (reader: a screen reader's, a keyboard's); and each board opened on a step of
    the path, in the app or on its own, and drawn again after every change, as the App draws it. A line that ends in two
    marks («¡Hola!.», «Va a entrar..»), whether the eye or a screen reader gets it, stops the test. */
@@ -49,21 +50,24 @@ const button = (k) => {
    number from 0 to 99: the same one each time, for a finger that goes on tapping there); a tap no finger made, which
    names a button and no point of it */
 let spot = 0;
+let touched = -1;
 const hand = (ms, at) => {
   const target = button(at === undefined ? 100 + (spot = (spot + 1) % 100) : at), box = target.getBoundingClientRect();
   const e = { target, pointerType: 'touch', clientX: box.left + 50, clientY: box.top + 50 };
-  now += ms; tell('pointerdown', e); tell('click', Object.assign({ detail: 1 }, e));
+  now += ms; touched = now; tell('pointerdown', e); tell('click', Object.assign({ detail: 1 }, e));
 };
-const reader = (ms, at) => { now += ms; tell('click', { target: button(at === undefined ? 100 + (spot = (spot + 1) % 100) : at), detail: 0, pointerType: '', clientX: 0, clientY: 0 }); };
+const reader = (ms, at) => { now += ms; touched = now; tell('click', { target: button(at === undefined ? 100 + (spot = (spot + 1) % 100) : at), detail: 0, pointerType: '', clientX: 0, clientY: 0 }); };
 
-/* the sound: said, what it was asked for, one after another */
-let voice = true, clips = true, lost = false, cur = null;
-const said = [], ended = [], kept = [];
+/* the sound: said, what it was asked for, one after another; cuts: a clip that began while another was playing, and by
+   itself, not by a tap; beeps: the short sounds */
+let voice = true, clips = true, lost = false, cur = null, word = CLIP;
+const said = [], ended = [], kept = [], beeps = [], cuts = [];
+const clipMs = S.ms, long = (k) => (word === 'real' ? clipMs.call(S, k) || CLIP : /^w:/.test(k || '') ? word : CLIP);
 /* a grade's file that failed takes its words with it, not Mborevi'i's own lines (u:, a file apart) */
-S.has = (k) => clips && voice && (!lost || /^u:/.test(k)); S.lost = () => lost; S.coming = () => false; S.ms = () => CLIP; S.unlock = () => true; S.halt = () => {}; S.beep = () => {};
-S.play = (k) => { if (!voice || !S.has(k)) return false; said.push(k); cur = { k, t: now }; return true; };
-S.at = () => (cur ? Math.min(now - cur.t, CLIP) : -1);
-S.over = () => (cur && now - cur.t >= CLIP ? now - cur.t - CLIP : -1);
+S.has = (k) => clips && voice && (!lost || /^u:/.test(k)); S.lost = () => lost; S.coming = () => false; S.ms = (k) => long(k); S.unlock = () => true; S.halt = () => {}; S.beep = (k) => { beeps.push(k); };
+S.play = (k) => { if (!voice || !S.has(k)) return false; said.push(k); if (cur && now - cur.t < long(cur.k) && now !== touched) cuts.push(cur.k + ' by ' + k); cur = { k, t: now }; return true; };
+S.at = () => (cur ? Math.min(now - cur.t, long(cur.k)) : -1);
+S.over = () => (cur && now - cur.t >= long(cur.k) ? now - cur.t - long(cur.k) : -1);
 S.stop = () => { cur = null; };
 /* the sound comes out (after deaf(true) it does not, as on a phone that holds it back until a tap) */
 let out = true;
@@ -72,9 +76,10 @@ const deaf = (yes) => { out = !yes; };
 const all = new Proxy({}, { get: () => 1, has: () => true });
 window.__tpVoiced = all;
 
-/* the first text in what a board draws (its values, and those in them) with a full stop after another closing mark */
+/* the first text in what a board draws (its values, and those in them) with a full stop after another closing mark, or
+   after a quote that has its own */
 const twoMarks = (x, deep) => {
-  if (typeof x === 'string') return /[!?…]\.|[^.]\.\.(?!\.)/.test(x) ? x : '';
+  if (typeof x === 'string') return /[!?…]\.|[^.]\.\.(?!\.)|\.»\./.test(x) ? x : '';
   if (!x || typeof x !== 'object' || deep > 5) return '';
   for (const k in x) { const at = twoMarks(x[k], deep + 1); if (at) return at; }
   return '';
@@ -84,7 +89,7 @@ const twoMarks = (x, deep) => {
    what the board asked the app to do; kept: the stars it asked the app to keep, before it is left */
 const open = (name, s, track, more) => {
   const o = more || {};
-  queue = []; cur = null; said.length = ended.length = kept.length = 0; page.state = 'visible'; out = true;
+  queue = []; cur = null; said.length = ended.length = kept.length = beeps.length = cuts.length = 0; page.state = 'visible'; out = true;
   clips = o.clips !== false;
   voice = clips && o.voice !== false;
   lost = !!o.lost;
@@ -108,11 +113,13 @@ const open = (name, s, track, more) => {
   if (c.componentDidMount) c.componentDidMount();
   return { c, draw, close: () => { if (c.componentWillUnmount) c.componentWillUnmount(); }, left: () => queue.length };
 };
-/* time passes with the board drawn again after each change, as the App draws it */
-const pass = (b, ms) => { let v = b.draw(), was = b.c.state; for (let t = 0; t < ms; t += 100) { run(100); if (b.c.state !== was) { v = b.draw(); was = b.c.state; } } return v; };
+/* time passes with the board drawn again after each change, as the App draws it (each: told of every drawing) */
+const pass = (b, ms, each) => { let v = b.draw(), was = b.c.state; for (let t = 0; t < ms; t += 100) { run(100); if (b.c.state !== was) { v = b.draw(); was = b.c.state; if (each) each(v); } } return v; };
 
 module.exports = {
-  C, S, CLIP, load, script, open, pass, run, hand, reader, said, ended, kept, page, tell,
+  C, S, CLIP, load, script, open, pass, run, hand, reader, said, ended, kept, beeps, cuts, page, tell,
+  /* from now on every word lasts so many ms, or every clip as long as it is in the app ('real'), or CLIP again */
+  lasts: (ms) => { word = ms || CLIP; if (ms === 'real') fs.readdirSync(__dirname + '/../project').filter((f) => /^tp-sound-\w+\.js$/.test(f)).forEach((f) => require('../project/' + f)); },
   now: () => now,
   /* the phone's clock moved by so many ms */
   clock: (ms) => { skew += ms; },

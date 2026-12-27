@@ -54,13 +54,17 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div data-need="800" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 55%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<defs>
+<linearGradient id="tp-house-way" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0"><stop offset="0" stop-color="#A996FF" stop-opacity="0"/><stop offset="0.16" stop-color="#A996FF"/><stop offset="0.84" stop-color="#A996FF"/><stop offset="1" stop-color="#A996FF" stop-opacity="0"/></linearGradient>
+<linearGradient id="tp-house-milk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0"><stop offset="0" stop-color="#FFF1D0" stop-opacity="0"/><stop offset="0.16" stop-color="#FFF1D0"/><stop offset="0.84" stop-color="#FFF1D0"/><stop offset="1" stop-color="#FFF1D0" stop-opacity="0"/></linearGradient>
+</defs>
 <g opacity="{{ sky.stars }}" style="transition: opacity 900ms ease-out">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.45"/>
 <path d="{{ field.dots }}" fill="#FFF6DD" style="animation: tp-tw 3.6s ease-in-out infinite"/>
 </g>
 <g opacity="{{ sky.way }}" style="transition: opacity 1400ms ease-out">
-<path d="M-20 560C40 470 70 360 130 270C190 180 280 130 410 96" fill="none" stroke="#A996FF" stroke-width="120" stroke-linecap="round" opacity="0.22"/>
-<path d="M-20 560C40 470 70 360 130 270C190 180 280 130 410 96" fill="none" stroke="#FFF1D0" stroke-width="34" stroke-linecap="round" opacity="0.2"/>
+<path d="M-20 560C40 470 70 360 130 270C190 180 280 130 410 96" fill="none" stroke="url(#tp-house-way)" stroke-width="120" stroke-linecap="round" opacity="0.22"/>
+<path d="M-20 560C40 470 70 360 130 270C190 180 280 130 410 96" fill="none" stroke="url(#tp-house-milk)" stroke-width="34" stroke-linecap="round" opacity="0.2"/>
 <path d="{{ sky.dust }}" fill="#FFF3D6" opacity="0.9"/>
 </g>
 </svg>
@@ -174,7 +178,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}<span lang="gn">{{ readGn }}</span></div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -428,7 +432,8 @@ pose: finished ? 'cheer' : st.right ? 'happy' : st.oops ? 'oops' : wrong.length 
 talk,
 doneLine,
 fresh: !again,
-announce: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') + doneLine
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? doneLine
 : told,
 /* the order written, after «Mborevi'i dice:», as Guarani */
 readGn: finished || !wrote || st.right || wrong.length || !told ? '' : ' ' + stop(w.gn),

@@ -100,6 +100,7 @@ play('L1', 'g2', 'g2u04n3', 'letters');
 const ACUTE = /[áéíóúýÁÉÍÓÚÝ]/, NASAL = /[ãẽĩõũỹÃẼĨÕŨỸ\u0303]/;
 const VOWELS = { keys: ['a', 'e', 'i', 'o', 'u', 'y'], es: 'Las vocales' };
 const Letters = load('Letters');
+let halves = 0;
 function letterRounds(track, grade, id) {
   const s = C.session(id);
   /* the vowels' night carries no keys nor title of its own (the board writes them) */
@@ -118,6 +119,10 @@ function letterRounds(track, grade, id) {
       asked.push(w.gn);
       const strip = v.strip.map((x) => x.t), keys = v.keys.map((k) => k.t);
       if (strip.join(' ') !== n.keys.join(' ') || v.subtitle !== n.es || v.ask.lang !== 'gn' || v.ask.text !== ask || v.rule.gn !== n.rule.gn) problems.push(where + ': the strip, title, ask or rule are not the night\'s: ' + strip.join(' ') + ' | ' + v.subtitle + ' | ' + v.ask.text);
+      /* the night's rule whole, both halves of it where it has two (´ and ~, on «¿Cuál está bien escrita?») */
+      const two = n.rule.two, parts = (x) => [x.a, x.gn, x.b].join('|');
+      if (!vowels && (parts(v.rule) !== parts(n.rule) || !!v.rule2.on !== !!two || (two && parts(v.rule2) !== parts(two)))) problems.push(where + ': the rule reads «' + parts(v.rule) + '» «' + (v.rule2.on ? parts(v.rule2) : '') + '»');
+      if (two) halves++;
       let want;
       if (n.letters === 'start' || vowels) {
         want = (C.letters(w.gn)[0] || '').toLowerCase();
@@ -162,6 +167,7 @@ function letterRounds(track, grade, id) {
 }
 ['L1', 'L2', 'BI'].forEach((t) => ['g2u04n1', 'g2u04n2', 'g2u04n3'].forEach((id) => letterRounds(t, 'g2', id)));
 ['L1', 'L2', 'BI'].forEach((t) => letterRounds(t, 'g1', 'g1u02n1'));
+if (!halves) problems.push('no night has a rule of two halves');
 /* 2.º grado unit 5 («Moõpa?»), every step before it done (C.sample): the place game on each night (every card has a
    clip, so every round is by ear; test-place.js tries a card with none), its scene cards met, a dialogue */
 play('L2', 'g2', 'g2u05n1', 'place');
@@ -265,7 +271,7 @@ play('BI', 'g2', 'g2u06c', null);
 
 /* The big buttons of the path and the sky never send a child round in a circle, and a child's own grade with nights to
    play stays in sight (docs/games.md, «The child's own grade»), as the boards draw them (Main's card, the sky's first pick):
-   - 2.º grado played through, 3.º grado with nights to play (its first two units): the path opens the sky, which
+   - 2.º grado played through, 3.º grado with nights to play: the path opens the sky, which
      picks 3.º grado; with 3.º grado's written nights played too, 1.º grado not played: the path's big button goes to
      1.º grado («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º grado.»), and the sky picks 1.º grado;
    - 3.º grado's written nights played while the rest of it is being written («Noches en preparación»): its big button

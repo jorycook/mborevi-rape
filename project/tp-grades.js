@@ -1,8 +1,8 @@
 /* Mborevi Rape: the grades and their lessons.
  * The levels are the grades of Paraguayan schooling in which the MEC teaches Guarani: Preescolar (Educación Inicial)
  * and the nine grades of the Educación Escolar Básica in three cycles. Each grade is a figure of the Guarani sky and
- * has as many units as the figure has stars. Preescolar, 1.º grado, 2.º grado and 3.º grado's first two units are
- * written; the other units show their titles while their nights are being written (as Epu'ã shows A2 to C2).
+ * has as many units as the figure has stars. A unit whose nights have words can be played; one whose nights have none
+ * yet (soon, below) shows its title while they are being written (as Epu'ã shows A2 to C2).
  * What the MEC asks for, checked against the MEC's own documents (Ley 1264/98; Programa de estudio 2.º grado;
  * Priorización curricular 2021; Guía para la planificación de clases, 1.er ciclo, 2021):
  * - Programa de estudio, the three bilingual proposals: in the mother tongue (L1) a child reads and writes from 1.º
@@ -41,7 +41,7 @@ window.__tpMeta = [
       [[6], 'aprende canciones, rimas y trabalenguas', 'canciones, rimas y trabalenguas']],
     mec: '1.er ciclo. Como segunda lengua, el guaraní ya se usa en forma oral y escrita: se leen y se escriben textos cortos, como tarjetas, adivinanzas y poemas. Como lengua materna, se sigue desarrollando la lectoescritura. Temas: presentarse y presentar a otros, pedir lo que necesita (ir al baño, tomar agua, comida, permiso), seguir instrucciones, el abecedario.' },
   { code: 'g3', label: '3.º grado', gn: "Mbo'esyry mbohapyha", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '8 años', sky: 'nanduguasu',
-    can: 'Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, aprende las letras dobles, cuenta su día, lee leyendas, y lee y escribe poesías, adivinanzas y descripciones.',
+    can: 'Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, aprende las letras dobles y la g̃, cuenta su día, lee leyendas, y lee y escribe poesías, adivinanzas y descripciones.',
     canBy: [[[1], 'sigue instrucciones para usar las cosas de la casa y cocinar un mbejú', 'instrucciones para usar las cosas de la casa'],
       [[2], 'escucha cuentos y cuenta el suyo', 'cuentos y fábulas'],
       [[3], 'aprende las letras dobles y la g̃', 'las letras dobles y la g̃'],
@@ -89,8 +89,7 @@ window.__tpHad = {
 
 (function () {
   /* a word: gn as written, es as said in Spanish, the picture, its syllables (for armar la palabra), and on a night
-     that asks how a word is written («¿Cuál está bien escrita?»), the wrong spelling set beside it. A night's say
-     lines are what the child practises aloud; in a dialogue, who says each line that is not the child's own:
+     that asks how a word is written, the wrong spelling set beside it. A night's say lines are what the child practises aloud; in a dialogue, who says each line that is not the child's own:
      'mborevi' (Mborevi'i), "mbo'ehára" (the teacher), 'irũ' (a friend) */
   function w(gn, es, pic, syl, wrong) { var o = { gn: gn, es: es, pic: pic || gn }; if (syl) o.syl = syl; if (wrong) o.wrong = wrong; return o; }
   /* a card whose picture is a scene: a thing (obj) put somewhere by a relation (rel) to another (ref), as on, under,
@@ -289,9 +288,10 @@ window.__tpHad = {
           say: [{ gn: 'Aikotevẽ mbogueha.', es: 'Necesito un borrador.', pic: 'mbogueha' }, { gn: 'Ejapyhy che mbogueha.', es: 'Tomá mi borrador.', who: 'irũ' }, { gn: 'Aguyjevete, che irũ!', es: '¡Muchas gracias, amiga!', pic: 'aguyje' }] }
       ] },
       /* the consonants a reader of Spanish writes or says otherwise, in the planning guide's 2.º grado weeks: k, ch
-         and s (week 16), j and h (week 19), then the tilde and the nasal mark (week 20). The letter game asks «¿Con
-         qué letra empieza?» on the first two nights and «¿Cuál está bien escrita?» on the third, with each night's
-         keys, rule and ask; the double letters (mb, nd, ng, nt, rr) and the g̃ are 3.º grado's («Pundiekõi ha g̃») */
+         and s (week 16), j and h (week 19), then the tilde and the nasal mark (week 20). The letter game asks how
+         a word begins («¿Cómo empieza?») on the first two nights and how it is written («¿Cómo se escribe?») on the
+         third, with each night's keys and rule (its ask is for an engine from before 3.º grado's unit 3: see
+         Letters.dc.html); the double letters (mb, nd, ng, nt, rr) and the g̃ are 3.º grado's («Pundiekõi ha g̃») */
       { n: 4, gn: 'Pundie', es: 'Consonantes, tilde y marca nasal',
         mec: 'guía de planificación 2021, semanas 16, 19 y 20 (pp. 62 y 63); Priorización 2021, guaraní, puntos 19 y 20 (p. 28)',
         nights: [
@@ -385,8 +385,8 @@ window.__tpHad = {
     /* ---------- 3.º grado ----------
        Its units follow its planning guide: instructions for objects and appliances (week E), stories: who, where,
        when and what happened (weeks 6 and 11), the double letters and the g̃ («Digramas», «Digramas nasales»: weeks
-       12 and 19), the day (weeks 4, 14 and 16), legends, then poems, riddles and descriptions (weeks 7, 17 and 22).
-       Units 1 and 2 are written; the nights of the others are in preparation. */
+       12 and 19), the day (weeks 4 and 13 to 16), legends, then poems, riddles and descriptions (weeks 7, 17 and
+       22). */
     g3: { units: [
       /* «Nombre de electrodomésticos. Instrucciones de manipulaciones» (planning guide, week E, p. 64) and «Sigue
          instrucciones breves para realizar determinadas acciones como manipular objetos y electrodomésticos»
@@ -416,6 +416,7 @@ window.__tpHad = {
             { gn: 'Néi. Tandepyhare porãite!', es: '¡Bueno! ¡Que tengas buenas noches!', pic: 'tandepyhare' }],
           games: { all: ['meet', 'house', 'say'] } },
         { gn: 'Jajapo mbeju', es: 'Un mbejú, paso a paso', steps: true, foils: ['typycha', 'jetapa'],
+          ordered: 'Pusiste en orden todos los pasos. Para cocinar de verdad, llamá a una persona grande.',
           words: [w('Ejepohéi havõme', 'Lavate las manos con jabón', 'jepohei'), w('Emoĩ aramirõ, ñandy ha kesu', 'Poné almidón, grasa y queso', 'mbeju-1'),
             w('Upéi emoĩ juky ha kamby', 'Después poné sal y leche', 'mbeju-2'), w("Embojehe'a nde pópe", 'Mezclá con la mano', 'mbeju-3'),
             w('Ñambojy mbeju páilape', 'Cocinemos el mbejú en la sartén', 'mbeju-4'), w('Jakaru oñondive!', '¡Comamos juntos!', 'jakaru')],
@@ -540,7 +541,7 @@ window.__tpHad = {
          the ending -nte, «nomás»; rr is only in words from Spanish. The mouse who takes the moon for cheese says the
          old riddle of the moon, «ñu hovy mbytépe kesu pehẽngue». docs/g3-unit3-check.json says who checked each string
          and with what */
-      { n: 3, gn: 'Pundiekõi ha g̃', es: 'Las letras dobles mb, nd, ng, nt y rr, y la g̃',
+      { n: 3, gn: 'Pundiekõi ha g̃', es: 'Las letras mb, nd, ng, nt, rr y g̃',
         mec: 'guía de planificación 2021, semanas 12 y 19 (pp. 67 y 69); Priorización 2021, guaraní, puntos 19 y 20 (p. 28)',
         care: 'En casa: busquen palabras en guaraní con mb, nd, ng, nt, rr o g̃ en diarios, revistas y carteles.', nights: [
         { gn: 'Mb ha nd', es: 'Las letras mb y nd',
@@ -567,7 +568,7 @@ window.__tpHad = {
         { gn: 'Rr ha g̃', es: 'Las letras rr y g̃',
           words: [w('karréta', 'carreta', 'karréta', ['ka', 'rré', 'ta']), w('arro', 'arroz', 'arro', ['a', 'rro']), w('karréra vosa', 'carrera de bolsas', 'karréra vosa'),
             w('karameg̃ua', 'baúl', 'karameg̃ua', ['ka', 'ra', 'me', 'g̃ua']), w("ko'ág̃a", 'ahora', "ko'ág̃a", ['ko', "'á", 'g̃a'])],
-          jars: { keys: ['rr', 'g̃', 'mb'], more: [w('og̃uahẽ', 'llega', 'og̃uahẽ'), w('panambi', 'mariposa', 'panambi'), w('mbeju', 'mbejú', 'mbeju')] },
+          jars: { keys: ['mb', 'rr', 'g̃'], more: [w('og̃uahẽ', 'llega', 'og̃uahẽ'), w('panambi', 'mariposa', 'panambi'), w('mbeju', 'mbejú', 'mbeju')] },
           say: [{ gn: 'Ag̃uahẽma! Aju karrétape.', es: '¡Ya llegué! Vine en carreta.', who: 'mborevi' }, { gn: "Tereg̃uahẽ porãite, Mborevi'i!", es: "¡Bienvenido, Mborevi'i!", pic: 'tereguahẽ' },
             { gn: 'Aru ndéve arro ha peteĩ karameg̃ua.', es: 'Te traigo arroz y un baúl.', who: 'mborevi' }, { gn: 'Chéve g̃uarãpa?', es: '¿Para mí?', pic: 'karameg̃ua' },
             { gn: "Mba'épa oĩ ipype?", es: '¿Qué hay adentro?', pic: 'karameg̃ua' },
@@ -587,7 +588,7 @@ window.__tpHad = {
       { n: 4, gn: 'Ára ha ára', es: 'Cada día: lo que hago y lo que quiero',
         mec: 'Priorización 2021, guaraní, puntos 13 a 16 (pp. 27 y 28); guía de planificación, semanas 4 y 13 a 16 (pp. 65 y 68)',
         care: 'También se dice ahuga (añembosarái), taréa (tembiaporã) y asena (akaru pyhare): usen las dos formas.', nights: [
-        { gn: 'Pyhareve', es: 'La mañana', steps: true, foils: ['Ake', 'Akaru pyhare'],
+        { gn: 'Pyhareve', es: 'La mañana', steps: true, foils: ['Ake', 'Akaru pyhare'], ordered: 'Pusiste en orden toda la mañana.',
           words: [w('Apáy', 'Me despierto', 'apáy', ['A', 'páy']), w("Apu'ã", 'Me levanto', "apu'ã", ['A', 'pu', "'ã"]),
             w('Ajovahéi', 'Me lavo la cara', 'ajovahéi', ['A', 'jo', 'va', 'héi']), w('Arambosa', 'Desayuno', 'arambosa', ['A', 'ra', 'mbo', 'sa']),
             w("Aha mbo'ehaópe", 'Voy a la escuela', "aha-mbo'ehaópe")],
@@ -622,7 +623,7 @@ window.__tpHad = {
           sentences: [w("Ndaikatúi aha mbo'ehaópe.", 'No puedo ir a la escuela.', 'ndaikatúi-aha'), w("Ha'use chipa ha kamby.", 'Quiero comer chipa y tomar leche.', "chevare'a")],
           say: [{ gn: "Mba'épa reipota?", es: '¿Qué querés?', who: 'mborevi' }, { gn: "Chevare'a. Ha'use chipa.", es: 'Tengo hambre. Quiero comer chipa.', pic: "chevare'a" },
             { gn: 'Ejapyhy. Ñañembosarái!', es: 'Tomá. ¡Juguemos!', who: 'mborevi' },
-            { gn: 'Aguyje! Ndaikatúi.', es: '¡Gracias! No puedo.', pic: 'ndaikatúi-aha' }, { gn: "Ajapova'erã che rembiaporã.", es: 'Tengo que hacer mi tarea.', pic: "ajapova'erã" },
+            { gn: 'Aguyje! Ndaikatúi.', es: '¡Gracias! No puedo.', pic: "ajapova'erã" }, { gn: "Ajapova'erã che rembiaporã.", es: 'Tengo que hacer mi tarea.', pic: "ajapova'erã" },
             { gn: 'Roipytyvõta. Ha upéi ñañembosarái!', es: 'Te voy a ayudar. ¡Y después jugamos!', who: 'mborevi' }, { gn: 'Néi, aguyje!', es: '¡Bueno, gracias!', pic: 'aguyje' }],
           games: { all: ['meet', 'sentence', 'say'] } }
       ] },

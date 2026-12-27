@@ -178,8 +178,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
-<div style="position: relative; margin-top: 16px; box-sizing: border-box; padding: 18px; border-radius: 30px; background: #FFFFFF; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
-<svg viewBox="0 0 64 64" width="80" height="80" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="position: relative; margin-top: 16px; box-sizing: border-box; padding: clamp(10px, calc(var(--list-h, 844px) - 762px), 18px) 18px; border-radius: 30px; background: #FFFFFF; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<svg viewBox="0 0 64 64" width="80" height="80" aria-hidden="true" style="flex-shrink: 0; width: clamp(50px, calc(var(--list-h, 844px) - 722px), 80px); height: clamp(50px, calc(var(--list-h, 844px) - 722px), 80px)"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ endEs }}</div>
@@ -200,7 +200,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-if>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ announce }}</div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -521,7 +521,8 @@ another: () => { if (calm()) { quietNow(); this.turns++; this.spoken = ''; this.
 fresh, endEs,
 /* a screen reader: the question, then what was chosen; a page told, its meaning once it has been read; and, for the
    child's own telling, which page it is and its pictures (the last one has none) */
-announce: finished ? 'Iporãite! ' + (fresh ? 'Rehupyty peteĩ mbyja. ' : '') + endEs
+praise: finished ? 'Iporãite! ' + (fresh ? 'Rehupyty peteĩ mbyja. ' : '') : '',
+announce: finished ? endEs
 : !C.told ? '' : C.told(this, making ? { right: st.act && chosen(k) && 'Elegiste: ' + stop(chosen(k).es), at: st.i, of: KEYS.length, more: ask.es }
 : { more: told ? (st.nudge === id ? pageEs : pageAt) : st.peek ? (st.said ? '' : pageEs) : (p || !make.tell ? pageAt : make.tell.es) + ' ' + (cluesAria || 'El final del cuento.') }),
 doneRef: this.doneRef, earRef: this.earRef,

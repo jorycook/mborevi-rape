@@ -60,7 +60,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <dc-import name="Mborevi" pose="{{ tap.pose }}" size="190" hint-size="190px,154px"></dc-import>
 </div>
 </div>
+<sc-if value="{{ asleep }}" hint-placeholder-val="{{ true }}">
 <div data-tap="" onClick="{{ wake }}" aria-hidden="true" style="position: absolute; left: 50px; top: 110px; width: 300px; height: 372px"></div>
+</sc-if>
+<sc-if value="{{ awake }}" hint-placeholder-val="{{ false }}">
+<button type="button" data-tap="" onClick="{{ wake }}" aria-label="Mborevi'i: que salude otra vez" style="position: absolute; left: 50px; top: 110px; width: 300px; height: 372px; padding: 0; border: 0; border-radius: 60px; background: none"></button>
+</sc-if>
 
 <sc-if value="{{ awake }}" hint-placeholder-val="{{ false }}">
 <div role="status" style="position: absolute; left: 150px; right: 20px; bottom: 575px; box-sizing: border-box; padding: 12px 14px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; flex-direction: column; gap: 2px; animation: tp-pop 420ms ease-out">
@@ -140,7 +145,9 @@ this.setState({ awake: true, hop: true });
 this.timers.push(setTimeout(() => this.setState({ hop: false }), 1200));
 };
 /* one button: the first tap wakes him, the next one (not a double tap) goes on to the grades. A tap on him or on the
-   Moon wakes him too (what a child who does not read touches first), and never goes on: the button does */
+   Moon wakes him too (what a child who does not read touches first), and never goes on: the button does. Awake, he is
+   a button too, with a name, for whoever comes to him with the keyboard or a screen reader (asleep, the button under
+   him is the same) */
 const main = (e) => {
 if (!this.state.awake) { e.preventDefault(); wake(); return; }
 if (Math.abs(Date.now() - (this.wokeAt || 0)) < 600) { e.preventDefault(); return; }

@@ -129,6 +129,10 @@ const SIZES = [[360, 560], [390, 664]];
 /* windows narrower than the drawing and longer for their width than it, as the app has on a long phone's home screen,
    with no browser's bars; and one that becomes so while the app is open (a phone folded, two apps side by side) */
 const LONG = [[360, 776], [360, 800], [375, 812], [320, 712], [412, 915, 360, 800]];
+/* where the drawing shows (its box, in the window's px: left, top, right, bottom), and how much of it is cut off at its
+   top and at its bottom, in the drawing's own px */
+const SHOWN = `(() => { const q = document.getElementById('box').getBoundingClientRect(), f = document.getElementById('frame').getBoundingClientRect(), s = f.width / 390;
+  return { box: [q.left, q.top, q.right, q.bottom], cut: [q.top - f.top, f.bottom - q.bottom].map((x) => Math.max(0, Math.round(x / s))) }; })()`;
 /* the screens visited in each window, through the App's own handlers (as a tap would), from 1.º grado with unit 1
    lit; 'Sky+units' is the sky with its sheet of units open («Jugar otra vez»), whose stars a child taps; a game is
    opened on its night (GAMES), as from tonight's list: the order game, and the games with a listen button under the
@@ -448,7 +452,7 @@ const CLIPPED_AT = (drawn) => `(() => {
   const fb = fr.getBoundingClientRect(), shows = ${SHOWS};
   let root = null;
   for (const el of fr.querySelectorAll('div')) { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    if (Math.abs(r.width - fb.width) < 2 && Math.abs(r.height - fb.height) < 2 && (cs.overflow === 'hidden' || cs.overflowY === 'hidden')) root = el; }
+    if (Math.abs(r.width - fb.width) < 2 && Math.abs(r.height - fb.height) < 2 && /^(hidden|clip)$/.test(cs.overflowY)) root = el; }
   if (!root) return ['no screen found'];
   const rr = root.getBoundingClientRect(), rcs = getComputedStyle(root);
   const bottom = rr.bottom - parseFloat(rcs.paddingBottom) * s, right = rr.right - parseFloat(rcs.borderRightWidth) * s;
@@ -1961,7 +1965,7 @@ let problems = 0;
     await p.waitForTimeout(1000);
     const r = await p.evaluate(() => {
       let root = null;
-      for (const el of document.body.querySelectorAll('div')) { const cs = getComputedStyle(el); if (el.getBoundingClientRect().width >= 380 && (cs.overflow === 'hidden' || cs.overflowY === 'hidden')) { root = el; break; } }
+      for (const el of document.body.querySelectorAll('div')) { const cs = getComputedStyle(el); if (el.getBoundingClientRect().width >= 380 && /^(hidden|clip)$/.test(cs.overflowY)) { root = el; break; } }
       if (!root) return { note: 'no clipped root' };
       const rr = root.getBoundingClientRect(); const cs = getComputedStyle(root);
       const bottom = rr.bottom - parseFloat(cs.paddingBottom), right = rr.right;
@@ -1994,16 +1998,18 @@ let problems = 0;
   if (!only.length && (!pass.length || pass.includes('screens'))) {
     looked++;
     /* a phone's browser gives such a window as large as the drawing until that is fitted: it is as wide as the window
-       all the same, with nothing of it past an edge */
+       all the same, with nothing of it past an edge but the strips where it draws nothing (its first 36 px and its last
+       20), which a window a little too short for it cuts off (index.html, fit) */
     await Promise.all(LONG.map(async ([w, h, w2, h2]) => {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
       const p = await ctx.newPage();
       await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
       if (w2) { await p.setViewportSize({ width: w2, height: h2 }); await p.waitForTimeout(500); }
-      const [W, H] = [w2 || w, h2 || h], r = await p.evaluate(() => { const q = document.getElementById('frame').getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; });
-      const fits = Math.abs(r[2] - r[0] - W) < 1.5 && r[0] > -1 && r[1] > -1 && r[2] < W + 1 && r[3] < H + 1;
+      const [W, H] = [w2 || w, h2 || h], { box: r, cut } = await p.evaluate(SHOWN);
+      const fits = Math.abs(r[2] - r[0] - W) < 1.5 && r[0] > -1 && r[1] > -1 && r[2] < W + 1 && r[3] < H + 1 && cut[0] <= 36 && cut[1] <= 20;
       if (!fits) problems++;
-      console.log(`${W}x${H}${w2 ? ` (from ${w}x${h})` : ''} the drawing ${fits ? 'fits' : 'does not fit'}: ${Math.round(r[2] - r[0])}x${Math.round(r[3] - r[1])}`);
+      console.log(`${W}x${H}${w2 ? ` (from ${w}x${h})` : ''} the drawing ${fits ? 'fits' : 'does not fit'}: ${Math.round(r[2] - r[0])}x${Math.round(r[3] - r[1])}` +
+        (cut[0] || cut[1] ? `, without its first ${cut[0]} px and its last ${cut[1]}` : ''));
       await ctx.close();
     }).concat((async () => {
       /* a touch laptop, whose scroll bars take room beside the page: they are there for a moment as its window is made
@@ -2015,11 +2021,12 @@ let problems = 0;
       const r = await p.evaluate(() => {
         const box = document.createElement('div'); box.style.cssText = 'position: absolute; width: 90px; height: 90px; overflow: scroll'; document.body.appendChild(box);
         const bar = box.offsetWidth - box.clientWidth; box.remove();
-        return { h: document.getElementById('frame').getBoundingClientRect().height, bar, coarse: matchMedia('(pointer: coarse)').matches };
+        return { bar, coarse: matchMedia('(pointer: coarse)').matches };
       });
-      const fits = r.coarse && r.bar > 4 && Math.abs(r.h - 480) < 1.5;
+      const { box, cut } = await p.evaluate(SHOWN), tall = box[3] - box[1];
+      const fits = r.coarse && r.bar > 4 && Math.abs(tall - 480) < 1.5 && cut[0] <= 36 && cut[1] <= 20;
       if (!fits) problems++;
-      console.log(`500x480 (from 500x700), scroll bars ${r.bar} px wide: the drawing is ${Math.round(r.h)} px tall`);
+      console.log(`500x480 (from 500x700), scroll bars ${r.bar} px wide: the drawing shows ${Math.round(tall)} px tall, without its first ${cut[0]} px and its last ${cut[1]}`);
       await t.close();
     })()));
     for (const [w, h] of SIZES) {

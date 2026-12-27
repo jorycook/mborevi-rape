@@ -22,6 +22,8 @@
      heard in turns, among pictures of its own unit; the rounds stay the same while the record changes with every answer;
      each first try is told; once right, the word is said again (where it has a clip); the end shows no star.
    - What it is for: a child who plays every step once is asked again far more of the words, and a week later too.
+   - The words to go over: one missed in a play of Pick, Read, Catch or yes or no is still among them as it ends, though
+     it was right the second time it was asked (tpCourse.twice); in a play where it is right at the first try, it goes.
    Run it: node tests/test-recall.js */
 const child = require('./child.js');
 const { C, S, CLIP, load, open, pass, run, hand, said, ended, E, TRACKS, steps } = child;
@@ -292,13 +294,56 @@ nights.forEach((s) => TRACKS.forEach((track) => {
   });
   if (JSON.stringify(st.missed) !== JSON.stringify({ [s.grade]: [fold(words[0].gn)] })) bad(where + ': the first word, missed once, is kept to go over as ' + JSON.stringify(st.missed));
   if (Object.keys(st.asked[s.grade]).join() !== words.map((w) => fold(w.gn)).join()) bad(where + ': asked, in order: ' + Object.keys(st.asked[s.grade]).join(', '));
-  if (!v.finished || v.fresh || /mbyja/.test(v.announce) || v.bigStar === C.puffyD(32, 33.5, 28)) bad(where + ': its end ' + (v.finished ? 'shows a star' : 'does not come'));
+  if (!v.finished || v.fresh || /mbyja/.test(v.praise + v.announce) || v.bigStar === C.puffyD(32, 33.5, 28)) bad(where + ': its end ' + (v.finished ? 'shows a star' : 'does not come'));
   if (!/2 de 3 a la primera/.test(v.scoreLine) && words.length === 3) bad(where + ': its end says «' + v.scoreLine + '»');
   b.c.leave();
   v.done(E);
   if (ended.join() !== 'go Tonight,recall') bad(where + ': closed and then done, it asks for ' + ended.join(', '));
   b.close();
 }));
+
+/* ---------- the words to go over: missed in a play and right the second time it is asked in it, a word is still there as
+   it ends; right at the first try in another play, it goes */
+let gone = 0;
+[['Pick', 'pick', 'preu03n1', 'L2'], ['Pick', 'pick', 'g1u04n1', 'L2'], ['Pick', 'read', 'g2u01n1', 'L1'], ['Pick', 'read', 'g3u01n1', 'BI'], ['Catch', 'catch', 'preu04n2', 'L2'],
+  ['Catch', 'catch', 'g2u01n2', 'L1'], ['YesNo', 'yesno', 'g1u03n3', 'L2'], ['YesNo', 'yesno', 'preu02n3', 'L2']].forEach(([name, game, id, track]) => {
+  const s = nights.find((x) => x.id === id), where = game + ' on ' + id + ' ' + track;
+  if (!s) { bad(where + ': no such night'); return; }
+  let st = Object.assign(before(s, track), { cur: s.id, game, screen: name, warmed: s.id });
+  const act = C.handlers(() => st, (fn) => { const p = fn(st); if (p) st = Object.assign({}, st, p); });
+  const play = (salt, slip) => {
+    hand(900); act.open(s.id, game); hand(900);
+    const b = open(name, s, track, { game, salt }), asked = {};
+    b.c.props.act.tried = act.tried;
+    let first = '', v = b.draw();
+    for (let r = 0; r < 14 && !v.finished; r++) {
+      /* the round's word, and a tap on the right answer, or on a wrong one */
+      const round = name === 'Catch' ? b.c.plan(b.c.props.app).rounds[b.c.state.r] : name === 'YesNo' ? b.c.plan()[b.c.state.r] : null, w = !round ? v.target : round.target || round.word;
+      const tap = (ok) => {
+        v = b.draw();
+        const k = name === 'YesNo' ? (round.right === ok ? 0 : 1) : round ? round.stars.findIndex((x, z) => (z === round.tz) === ok) : v.options.findIndex((o) => (o.key === w.picKey) === ok);
+        (v.answers || (round ? v.stars : v.options))[k].pick();
+      };
+      first = first || fold(w.gn); asked[fold(w.gn)] = (asked[fold(w.gn)] || 0) + 1;
+      pass(b, 1500); hand(900);
+      if (slip && !r) { tap(false); pass(b, 3600); hand(900); }
+      tap(true); v = pass(b, 4200);
+    }
+    if (!v.finished) bad(where + ': it does not end');
+    b.close();
+    return [first, asked[first], asked];
+  };
+  /* (a play that asks the first of its words twice) */
+  const clean = st;
+  let k = 0, [w, times] = play('slip' + k, true);
+  while (times < 2 && k < 20) { st = clean; [w, times] = play('slip' + ++k, true); }
+  if (times < 2) { bad(where + ': «' + w + '», the first asked, is asked once in every play'); return; }
+  if ((st.missed || {})[s.grade] === undefined || st.missed[s.grade].join() !== w) bad(where + ': «' + w + '», missed once and then right, is kept to go over as ' + JSON.stringify(st.missed));
+  /* (and one that asks that word: a play asks some of the night's) */
+  for (let j = 0; j < 20 && !play('again' + j, false)[2][w]; j++);
+  if (((st.missed || {})[s.grade] || []).length) bad(where + ': all right at the first try in another play, there is still ' + JSON.stringify(st.missed)); else gone++;
+});
+if (gone < 8) bad('only ' + gone + ' plays took a word off those to go over');
 
 /* ---------- what it is for: a child who plays every step once, one a day, warm-up and big star answered right */
 const Check = load('Check');
