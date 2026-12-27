@@ -85,6 +85,15 @@ const COVER = (spent) => `(() => { const f = document.getElementById('frame'), o
    round of the tongue twister or the song under way, in each turn of his and of the child's (each line that is said is
    written larger than the rest, and may then take two rows), and once it has been praised */
 const MORE = `const l = [];
+  if ('matched' in st && c.deckVal) {
+    const D = c.deckVal.cards, on = { matched: [], last: null, apart: [], busy: false, over: false, said: false, voiced: false };
+    D.forEach((a, i) => {
+      const says = a.kind === 'sound' ? { heard: i, said: true } : {};
+      l.push(['card ' + (i + 1) + ' up', Object.assign({}, on, { open: [i] }, says)]);
+      D.forEach((b, j) => { if (j > i && a.i !== b.i) l.push(['cards ' + (i + 1) + ' and ' + (j + 1) + ', no pair', Object.assign({}, on, { open: [i, j] })]); });
+    });
+    c.deckVal.words.forEach((w, i) => l.push(['the pair of «' + w.gn + '» found', Object.assign({}, on, { open: [], matched: [0, 1, 2, 3, 4, 5].filter((k) => D[k] && D[k].i === i), last: w })]));
+  }
   if ('placed' in st && c.plan) {
     const P = c.plan();
     (P.rounds || []).forEach((list, r) => list.forEach((p, j) => P.pages.forEach((page, on) => {
@@ -190,7 +199,11 @@ const MORE = `const l = [];
         await written(`round ${k + 1} answered`, true);
       }
       for (const [what, state] of (await board(MORE)) || []) { await board(`c.setState(${JSON.stringify(state)});`); await note(what); }
-      if (await board(`return 'finished' in st;`)) { await board('c.setState({ finished: true });'); await note('at its end'); }
+      /* (the pairs game's end is called over, and all its cards are found by then) */
+      if (await board(`return 'finished' in st || 'over' in st;`)) {
+        await board(`c.setState('over' in st ? { over: true, open: [], matched: c.deckVal.cards.map((x, k) => k) } : { finished: true });`);
+        await note('at its end');
+      }
       await app(`a.setState({ screen: 'Main', cur: null, game: null });`);
       await p.waitForTimeout(30);
     }

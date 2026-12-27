@@ -229,6 +229,8 @@ const FAULTS = [
   /* what lies over what: seen in a browser */
   ['with the voice off his bubble lies on «Héẽ», and a tap there does nothing', B('YesNo'), 'need: silent && !finished ? 810 : 720,', 'need: 720,', 'fits.js g1:L2:off yesno', 'site'],
   ['with no voice the last word of a long sentence is written past the edge of the screen', B('Build'), 'width: max-content; max-width: 288px; text-wrap: balance;', 'white-space: nowrap;', 'fits.js g3:L1:off sentence', 'site'],
+  ['in a short window the button at the end of the pairs game is below the edge, and nothing scrolls', B('Pairs'),
+    "(finished ? 'clamp('", "(finished && !1 ? 'clamp('", 'fits.js g1:L2 pairs', 'site'],
   ['with the voice off his bubble lies on «Nadie te graba»', B('Say'), "show: quiet ? 'none' : 'flex' },\nwave", "show: 'flex' },\nwave", 'fits.js g1:L2:off say', 'site'],
   /* the page round the boards, and the runtime that draws them: seen in a browser */
   ['on GitHub the app never opens without a connection: the address of its worker is put together from the server\'s',
