@@ -30,6 +30,7 @@ const FAULTS = [
   ['the end of the day wishes no good night', C, "es: '¡Que tengas buenas noches!'", "es: '¡El cielo se llenó de luciérnagas!'", 'test-g3-unit4.js'],
   ['the big star shows the morning where the afternoon is said', C, "{ gn: 'pyhareve', es: 'a la mañana', pic: 'ára-pyhareve' }, { gn: \"ka'aru\", es: 'a la tarde', pic: \"ára-ka'aru\" }", "{ gn: 'pyhareve', es: 'a la mañana', pic: \"ára-ka'aru\" }, { gn: \"ka'aru\", es: 'a la tarde', pic: 'ára-pyhareve' }", 'test-bigstar.js'],
   ['the big star tells the meaning of a word whose first letter it asks', C, "hide: mode === 'first' || mode === 'start' };", 'hide: false };', 'test-engine.js'],
+  ['a right guess in «¿Sí o no?» takes a word missed off those to go over', C, "ok && st.game === 'yesno' ? st.missed : ", '', 'test-engine.js'],
   /* listen and choose */
   ['after a mistake he says the word asked, not what the picture tapped is called', B('Pick'), "const own = 'w:' + C.fold(o.gn || '')", "const own = 'w:' + C.fold(target.gn || '')", 'test-games.js pick'],
   ['the card named after a mistake is not lit', B('Pick'), 'this.setState({ naming: k }); C.listen(this, own);', 'C.listen(this, own);', 'test-games.js pick'],
@@ -77,6 +78,7 @@ const FAULTS = [
   ['a screen left does not give back its height', SITE, "n = (el && +el.getAttribute('data-need')) || 844;", "n = (el && +el.getAttribute('data-need')) || need;", '67', 'site'],
   ['the empty strip is taken off at the wrong end, and the foot of the screen is cut', SITE, "'translateY(' + -top * s + 'px) '", "'translateY(' + top * s + 'px) '", '67', 'site'],
   ['on a phone with larger letters the button that goes on is cut off a long card', SITE, 'larger ? reach() :', 'larger ? 844 :', '67', 'site'],
+  ['on a large phone held sideways the note to turn it comes and goes from game to game', SITE, 'h * zoom < 450 && side >= 120', 's < 0.6 && side >= 120', '68', 'site'],
   ['the browser\'s offer to install the app is not kept', SITE, "window.addEventListener('beforeinstallprompt', function (e) { offer = e;", "window.addEventListener('beforeinstallprompt', function (e) { offer = null;", '69', 'site'],
   ['on paper the list is cut at the height of the window', SITE, '#frame [style*="--list-h"], #frame [style*="overflow-y"] { display: block', '#frame [style*="--long"] { display: block', '69', 'site']
 ];

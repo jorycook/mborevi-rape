@@ -3501,21 +3501,22 @@ const copiesOf = (p) => p.evaluate(async () => {
   }
 
   // 68. the note beside the app on a phone held sideways stands beside the games too, which are drawn a little larger
-  // than the path (each says how short it can be): at half their size nobody reads them
+  // than the path (each says how short it can be): at half their size nobody reads them. So on the largest phones, where
+  // some games are drawn at more than six tenths: it does not come and go from one to the next
   if (want(68)) {
     const seen = [];
-    for (const [w, h] of [[844, 390], [932, 380], [800, 360]]) {
+    for (const [w, h] of [[844, 390], [932, 380], [800, 360], [956, 440]]) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
       await seeded(p, `return Object.assign(C.sample('g3', 'L1', 9), { home: 'g3' });`);
       const look = (at) => p.evaluate((at) => ({ at, s: +(document.getElementById('box').getBoundingClientRect().width / 390).toFixed(2), note: !document.getElementById('turn').hidden }), at);
       seen.push(await look(w + 'x' + h + ' the path'));
-      for (const [id, game] of [['g3u01n1', 'read'], ['g3u02n1', 'tale'], ['g3u02n1', 'order'], ['g3u01n1', 'say']]) {
+      for (const [id, game] of [['g3u01n1', 'read'], ['g3u02n1', 'tale'], ['g3u02n1', 'order'], ['g3u01n1', 'say'], ['g1u01n1', 'yesno']]) {
         await p.evaluate(`((app) => { app.setState({ cur: '${id}', game: '${game}', screen: window.tpCourse.screenOf('${game}', window.tpCourse.session('${id}')), walk: null, warmed: '${id}' }); })(${APPSTATE.replace('return s.state;', 'return s;')})`);
         await p.waitForTimeout(250); seen.push(await look(w + 'x' + h + ' ' + game));
       }
       await ctx.close();
     }
-    check('a phone held sideways: the note stands beside the path and beside every game', seen.length === 15 && seen.every((x) => x.note && x.s < 0.6), seen.map((x) => x.at + ' ' + x.s + (x.note ? '' : ' without it')).join(', '));
+    check('a phone held sideways: the note stands beside the path and beside every game', seen.length === 24 && seen.every((x) => x.note && x.s < 0.7), seen.map((x) => x.at + ' ' + x.s + (x.note ? '' : ' without it')).join(', '));
   }
 
   // 69. the grown-ups' screen on paper: every unit, to play or in preparation, and all in dark ink; no button but those.

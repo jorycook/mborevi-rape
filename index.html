@@ -331,8 +331,10 @@
     box.style.width = 390 * s + 'px';
     box.style.height = (tall - cut) * s + 'px';
     frame.style.transform = (cut ? 'translateY(' + -top * s + 'px) ' : '') + 'scale(' + s + ')';
+    /* the note stands by the window, not by how large the screen of the moment is drawn, or it would come and go from
+       one game to the next. (No phone held sideways is higher than 440 px) */
     var side = (w - 390 * s) / 2;
-    putAway(turn, !(sideways && s < 0.6 && side >= 120));
+    putAway(turn, !(sideways && !large && h * zoom < 450 && side >= 120));
     if (!turn.hidden) turn.style.width = Math.min(220, side - 32) + 'px';
   }
   /* what shows beside the drawing, in a window of another shape, goes on with the colours of its screen's own ground */

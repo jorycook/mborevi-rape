@@ -429,9 +429,10 @@ nights.forEach((s) => {
 }
 
 /* ---------- the words to go over (tpCourse.tried): one missed is kept in its grade, the latest last, 24 at most; one
-   picked right goes, but for one missed in the same play, a minute before; the record keeps them, and another copy's take the place of this one's; a record without them, or
-   with something else in their place, is read as it always was; starting over leaves none, and they come back with what
-   was set aside ---------- */
+   picked right goes, but for one missed in the same play, a minute before, and not by a right answer in «¿Sí o no?»,
+   which half of all guesses are; the record keeps them, and another copy's take the place of this one's; a record without
+   them, or with something else in their place, is read as it always was; starting over leaves none, and they come back
+   with what was set aside ---------- */
 {
   window.__tpSite = { key: 'tp-test', build: () => 'one' };
   Object.keys(STORE).forEach((k) => delete STORE[k]);
@@ -444,6 +445,10 @@ nights.forEach((s) => {
   H.open(state.cur, 'pick'); H.tried('Che ru', true); H.tried('mbyja', true);
   if (JSON.stringify(state.missed) !== '{"g1":["óga","che sy"]}' || JSON.stringify(kept()) !== JSON.stringify(state.missed)) problems.push('the words missed are ' + JSON.stringify(state.missed) + ', kept ' + JSON.stringify(kept()));
   if (JSON.stringify((C.restore() || {}).missed) !== JSON.stringify(state.missed)) problems.push('the words missed are lost when the app opens again: ' + JSON.stringify((C.restore() || {}).missed));
+  const times = state.asked.g1['óga'];
+  state = Object.assign({}, state, { game: 'yesno' }); H.tried('Óga', true);
+  if (JSON.stringify(state.missed) !== '{"g1":["óga","che sy"]}' || state.asked.g1['óga'] !== times + 1) problems.push('right in «¿Sí o no?», a word missed before is no longer to go over, or has not been asked: ' + JSON.stringify([state.missed, state.asked]));
+  state = Object.assign({}, state, { game: 'pick' });
   const same = state.missed;
   H.tried('mbyja', true); H.tried('Che sy', false);
   if (state.missed !== same) problems.push('a try that changes nothing changes the state');

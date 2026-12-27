@@ -254,9 +254,10 @@ night. Each unit ends with its big star, a quiz.
   word the unit teaches too, and shows it among pictures of its own unit, so that it is not the one picture from
   elsewhere: never beside two pictures this unit shows too (1.º grado's «Ikatúpa?» shows «Che mbo'ehao»'s again), where
   one of its unit's others takes the second place. The words a child picked wrong at the first try, in a picking game or
-  a big star, come first in both, until each is picked right at the first try; «Palabras para practicar» lists them
-  first («Para repasar») and the grown-ups' screen names the latest three. Among the rest, the word asked longest ago
-  comes first (`C.missedOf`, `C.longAgo`).
+  a big star, come first in both, until each is picked right at the first try, in a later play (a right answer in «¿Sí o
+  no?», which may be a guess, takes none away); «Palabras para practicar» lists them first («Para repasar») and the
+  grown-ups' screen names the latest three. Among the rest, the word asked longest ago comes first (`C.missedOf`,
+  `C.longAgo`).
 - **A new game at every play.** Rounds, options, cards and the big star's questions change each time a game is played,
   and stay put while it is played. The pairs never deal a word beside one that holds it (*po*, a hand, beside *Che po*,
   my hand), so that what is heard names one card only; and the wrong pictures of a big star's question come from all the

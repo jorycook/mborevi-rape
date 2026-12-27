@@ -3743,8 +3743,9 @@
       /* a word picked at the first try, right or not, in a picking game or the big star: one missed is kept to go over
          again, one known goes (C.tried); either way it has been asked now, and has come back unless its own night is
          being played for the first time (C.asked). A game may ask a word twice (C.twice): one missed in this play is
-         still to go over when it is right the second time, a minute after its answer was told. of: the word's own
-         grade, where it is not the night's (a warm-up's word from the grade before). The screen stays as it is */
+         still to go over when it is right the second time, a minute after its answer was told. And a right answer in
+         «¿Sí o no?» may be a coin's: a word missed before stays to go over. of: the word's own grade, where it is not
+         the night's (a warm-up's word from the grade before). The screen stays as it is */
       tried: function (gn, ok, of) {
         var k = C.fold(gn || '');
         if (!ok) slips[k] = true; else if (slips[k]) ok = false;
@@ -3752,7 +3753,7 @@
           var s = st.cur ? C.session(st.cur) : C.tonight(st, st.grade || ORDER[0]);
           var g = of || (s ? s.grade : st.grade || ORDER[0]);
           var own = !!s && s.kind === 'night' && !C.complete(st, s) && (s.data.words || []).some(function (w) { return C.fold(w.gn) === C.fold(gn); });
-          var to = C.tried(st.missed, g, gn, ok), asked = C.asked(st.asked, g, [gn], !own);
+          var to = ok && st.game === 'yesno' ? st.missed : C.tried(st.missed, g, gn, ok), asked = C.asked(st.asked, g, [gn], !own);
           return to === st.missed && asked === st.asked ? null : { missed: to, asked: asked };
         });
       },
