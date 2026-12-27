@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       site_checks:
-        description: Also run tests/faults.js and tools/render/site-checks.js (about 45 minutes)
+        description: Also run tests/faults.js and tools/render/site-checks.js (about 50 minutes)
         type: boolean
         default: false
       mix_check:

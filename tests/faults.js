@@ -8,7 +8,8 @@
    - Most of those of index.html, some of the runtime's, a night whole and what lies over what on a screen are seen only
      in a browser (Playwright: docs/preview.md): with --site, by the parts of tools/render/site-checks.js named beside
      them, or by fits.js and walk-site.js.
-   To run before a release, and after a change to a test or to what it holds. Three minutes; with --site, twenty more.
+   To run before a release, and after a change to a test or to what it holds. Three minutes; with --site, half an hour
+   more.
    Usage: node tests/faults.js [--site] [--list] [WORD…]   (with words: the faults whose line has one of them) */
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn, execFileSync } = require('child_process');

@@ -5059,8 +5059,15 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
         check('after a deploy that changed those boards, a phone that has the voice need not wait for them to be heard', /^1\.º grado/.test(w.t) && heard > 0 && !came && !site.asks().slice(n).some((a) => VOICE.test(a.url)), `${heard} words with their voice, ${came} of the boards there`);
         /* …under whatever address the phone has it: beside its own (where a deploy brought it down again, as each did
            before the list of the files: sw.js, beside), or with the number of the ask that it came at (tp-sound.js) */
+        /* (the boards of a visit are let come before the next one: a browser asks a server of this kind for six files at a
+           time, and those still on their way would keep the next visit's waiting) */
+        const over = async (p) => {
+          site.set({ slow: null });
+          await p.waitForFunction(([re, all]) => performance.getEntriesByType('resource').filter((r) => new RegExp(re).test(r.name)).length >= all, [GAMES.source, Object.keys(files).length], { timeout: 30000 }).catch(() => {});
+          await p.close();
+        };
+        await over(w.p);
         for (const more of ['&next', '&r=2']) {
-          await w.p.close();
           const q = await ctx.newPage(); await q.goto(site.url + 'manifest.webmanifest');
           const moved = await q.evaluate(async (more) => {
             const c = await caches.open('mborevi-rape-1'), r = (await c.keys()).filter((x) => /tp-sound-g1/.test(x.url))[0], hit = await c.match(r), body = await hit.arrayBuffer();
@@ -5073,7 +5080,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
           site.set({ files, slow: [GAMES, 6000], deploy: 'games' + more });
           const x = await visit(ctx), heard = await words(x.p), came = await x.p.evaluate((re) => performance.getEntriesByType('resource').filter((r) => new RegExp(re).test(r.name)).length, GAMES.source);
           check('…also where its copy lies under ' + more, /^1\.º grado/.test(x.t) && heard > 0 && came < 5 && !site.asks().slice(n).some((a) => VOICE.test(a.url)), `${moved.split('/').pop()}: ${heard} words with their voice, ${came} of the boards there`);
-          await x.p.close();
+          await over(x.p);
         }
         await ctx.close();
         /* a phone in the charge of a worker from before the list, which asks the site for every file: the voice it has
