@@ -61,8 +61,9 @@ const inSite = () => [...new Set((fs.readFileSync(RENDER + 'site-checks.js', 'ut
   .map((k) => Object.assign(site('site-checks.js', { ONLY: String(k) }), { more: ', part ' + k }));
 
 /* the ones that take longest go first, so that none of them is left to run alone at the end */
-const LONG = ['test-games', 'test-roles', 'test-help', 'test-mix', 'test-ear', 'test-players', 'test-lost', 'test-bigstar', 'test-u6-say', 'test-yesno', 'test-tales',
-  'fits.js', '--unit6', '--ends', '--jars', '--day', '--tales', '--g3', '--screens', 'walk-site.js'];
+const LONG = ['test-games', 'test-help', 'test-roles', 'test-ear', 'test-players', 'test-mix', 'test-lost', 'test-bigstar', 'test-u6-say', 'test-yesno', 'test-tales',
+  '--unit6', '--ends', 'fits.js', '--jars', '--day', '--tales', '--g3', 'walk-site.js', '--screens',
+  'part 22', 'part 31', 'part 34', 'part 81', 'part 12', 'part 79', 'part 33', 'part 13', 'part 78'];
 const rank = (t) => { const k = LONG.findIndex((x) => (t.name + (t.more || '')).indexOf(x) >= 0); return k < 0 ? LONG.length : k; };
 const screens = has('--screens') || has('--site');
 const known = ['--screens', '--site', '--list'], odd = args.filter((a) => /^--/.test(a) && known.indexOf(a) < 0);
