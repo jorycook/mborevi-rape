@@ -148,7 +148,11 @@ const MORE = `const l = [];
         await note(`round ${k + 1} answered`);
       }
       for (const [what, state] of (await board(MORE)) || []) { await board(`c.setState(${JSON.stringify(state)});`); await note(what); }
-      if (await board(`return 'finished' in st;`)) { await board('c.setState({ finished: true });'); await note('at its end'); }
+      /* (the pairs game's end is called over, and all its cards are found by then) */
+      if (await board(`return 'finished' in st || 'over' in st;`)) {
+        await board(`c.setState('over' in st ? { over: true, open: [], matched: c.deckVal.cards.map((x, k) => k) } : { finished: true });`);
+        await note('at its end');
+      }
       await app(`a.setState({ screen: 'Main', cur: null, game: null });`);
       await p.waitForTimeout(30);
     }
