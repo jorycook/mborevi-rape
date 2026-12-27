@@ -269,8 +269,9 @@ saying them. Last, the file is still on its way: in every game and big star that
 the word is no answer, neither right nor wrong; the word is put at that tap, written, and said once its file is in, and
 the right tap after it is a first try; a question to be read or seen is answered at once, and in the letters' game, one
 of those, the word that comes after a wrong key is said once. A new word, and a page of a story, are not passed by
-unheard: «Upéi» waits for the file, 9 s at most, and at the next card no more (`node tests/test-lost.js late` tries that
-part alone).
+unheard: «Upéi» waits for the file, 9 s at most, and at the next card no more, whatever the child does meanwhile: one
+who taps «Upéi» as it lights up and one who sits still are both held once and not again, in a night's words, in a story
+and at the questions of a game (`node tests/test-lost.js late` tries that part alone).
 
 ```bash
 node tests/test-place.js

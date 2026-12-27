@@ -599,9 +599,10 @@
   /* A word a board plays by itself (as a round opens, or again after a miss) comes due: now; or, while the page is
      hidden (a call, the lock screen, another app), a moment after it is back, so that a word nobody heard is not
      counted as heard; or, while the grade's voice file is still coming (with the voice on), once the file is in, or
-     after WAIT at most, when the word shows written as without a voice and plays if the file comes while the board
-     still says it (C.listen). After a wait in vain, the next words do not wait for the same file again, nor does any
-     for a file that has failed (C.lost). fn checks again, when it runs, that its round is still open. */
+     WAIT after the first word that had to wait for it (waited: when that is), when the word shows written as without a
+     voice and plays if the file comes while the board still says it (C.listen). Whatever question the child is at by
+     then, no word waits longer for that file (the help that comes by itself, C.idle, puts a word sooner than that), nor
+     does any for a file that has failed (C.lost). fn checks again, when it runs, that its round is still open. */
   var WAIT = 9000, waited = {};
   /* A tap that no finger, pen or mouse made: the keyboard's, or what a screen reader, a switch or a voice sends. Such
      a click counts no taps (detail 0) and names no pointer; TalkBack's names a mouse whose button is still down as it
@@ -683,15 +684,9 @@
     var g = (app && app.step && app.step.grade) || '';
     var coming = function () { return !!(S && S.pending && S.pending(g) && (!S.synthetic || S.synthetic()) && !(S.lost && S.lost(g))); };
     if (!coming()) delete waited[g];
-    else if (!waited[g]) {
-      var until = Date.now() + WAIT;
-      var poll = function () {
-        if (board.gone) return;
-        if (coming() && Date.now() < until) { (board.timers = board.timers || []).push(setTimeout(poll, 200)); return; }
-        if (coming()) waited[g] = true;
-        C.shown(board, fn);
-      };
-      (board.timers = board.timers || []).push(setTimeout(poll, 200));
+    /* (no more than WAIT from now, though the clock was put back) */
+    else if (Date.now() < (waited[g] = Math.min(waited[g] || Infinity, Date.now() + WAIT))) {
+      (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) C.shown(board, fn); }, 200));
       return;
     }
     /* (each reading waits once: two that come one after the other within that time do not send each other back) */

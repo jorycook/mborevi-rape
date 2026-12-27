@@ -218,28 +218,30 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   visit in each grade downloads, against «1 o 2 megas», and that each opens offline then, when the browser is asked to
   keep the data (in a tab only a browser made on Chromium, from the first star on), what the family reads with letters
   1.3 times larger (the first screen, the chip, the last start screen and the long titles, nothing over anything), what
-  a game shows with its letters made larger while it is open (all of it, and no word smaller than before), the
-  newer games played to their end with Back keeping their star (¿sí o no?, the catch, and the order game, whose question
-  Mborevi'i asks as it opens), the app in a high-contrast theme, by the space bar, and in a browser whose zoom is on as
-  it opens, a page two fingers enlarged (a round button shows the whole screen again), a tap heard while a thumb rests
-  on the glass or as the finger slides, the grown-ups' door for a screen reader's tap, the keyboard kept in the sky's
-  sheet, a star that does not open yet and shakes when touched, the words from before that open a night, a child who
-  listens, taps ahead or does nothing (a word heard to its end before «Upéi», the next one said to a screen reader, a
-  question asked again twice and then silence), the listening page (its marks kept, copied, and sent nowhere), a deploy
-  cut halfway on a phone in the charge of today's worker and of the one before, several children on one phone (one added
-  by the animals, with Back at each step; each on a path of their own; the button on the path and the board that asks
-  who plays, aloud; a reload, Back and no connection; «Quitar» and «Empezar de cero» asked once more, with no «Sí» under
-  the finger that asks, and nothing to tap under it where the answer was; two taps half a second apart on what brings
-  the animals, which pick none; away from «Para grandes» and back to the same button; the cards of the board cut through
-  in a short window; the first child taken away while another page is open on them; a phone with no room), a deploy on a
-  phone with hardly any room left, a finger that goes on tapping through a big star, a second one that taps a corner of
-  it all the while, a palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top
-  with two children and something to say there, and the words of its card's two buttons, with larger letters too; a
-  second child in Preescolar, asked no language either; the words of one unit read while another is open: they and its
-  card say that the voice could not come, and the card keeps «Volver al camino»). Its checks, more than 350, take about
-  50 minutes; `ONLY=1-12,40` runs those of its numbered parts alone, so that the whole can be split over several
-  commands at once. It runs them without a connection on a server of its own, which serves the repository as GitHub
-  Pages does.
+  a game shows with its letters made larger while it is open (all of it, no word smaller than before, a picture to see
+  on every card, a sentence on its own card, and what is written in Mborevi'i's bubble over no picture there is to
+  choose), the three answers to what is spoken at home, all in sight with them, a screen's title clear of the status bar
+  that a phone draws over the page, the newer games played to their end with Back keeping their star (¿sí o no?, the
+  catch, and the order game, whose question Mborevi'i asks as it opens), the app in a high-contrast theme, by the space
+  bar, and in a browser whose zoom is on as it opens, a page two fingers enlarged (a round button shows the whole screen
+  again), a tap heard while a thumb rests on the glass or as the finger slides, the grown-ups' door for a screen
+  reader's tap, the keyboard kept in the sky's sheet, a star that does not open yet and shakes when touched, the words
+  from before that open a night, a child who listens, taps ahead or does nothing (a word heard to its end before «Upéi»,
+  the next one said to a screen reader, a question asked again twice and then silence), the listening page (its marks
+  kept, copied, and sent nowhere), a deploy cut halfway on a phone in the charge of today's worker and of the one
+  before, several children on one phone (one added by the animals, with Back at each step; each on a path of their own;
+  the button on the path and the board that asks who plays, aloud; a reload, Back and no connection; «Quitar» and
+  «Empezar de cero» asked once more, with no «Sí» under the finger that asks, and nothing to tap under it where the
+  answer was; two taps half a second apart on what brings the animals, which pick none; away from «Para grandes» and
+  back to the same button; the cards of the board cut through in a short window; the first child taken away while
+  another page is open on them; a phone with no room), a deploy on a phone with hardly any room left, a finger that goes
+  on tapping through a big star, a second one that taps a corner of it all the while, a palm laid on two of its cards
+  (it chooses neither), and the path where all of these meet (its top with two children and something to say there, and
+  the words of its card's two buttons, with larger letters too; a second child in Preescolar, asked no language either;
+  the words of one unit read while another is open: they and its card say that the voice could not come, and the card
+  keeps «Volver al camino»). Its checks, more than 350, take about 50 minutes; `ONLY=1-12,40` runs those of its numbered
+  parts alone, so that the whole can be split over several commands at once. It runs them without a connection on a
+  server of its own, which serves the repository as GitHub Pages does.
 - `node tools/render/mix-check.js` (on demand, about 25 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of

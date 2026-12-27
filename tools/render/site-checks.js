@@ -4881,8 +4881,9 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
   // tells the page, all of it is there, the last line and the tale's page included, and its words are larger on the
   // glass too; a game whose lines have the room is drawn no smaller than its whole height asks. And a card that gets
   // its words, after a miss or as the right one, keeps a picture to see, and the drawing its size; a long word keeps
-  // inside its box, each row of words within the border of its card, and what is written in Mborevi'i's bubble on the
-  // screen
+  // inside its box, each row of words within the border of its card, a sentence put together on its card, and what is
+  // written in Mborevi'i's bubble on the screen and over no picture; and of what is spoken at home all three answers
+  // show
   if (want(87)) {
     /* how large the largest word in Guarani is on the glass, and what of the screen is not whole: a line of text
        outside the window or cut by its card, a button */
@@ -4945,16 +4946,19 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     }
     check('…and a card that gets its words keeps a picture to see', seen > 500 && !small.length, small.slice(0, 4).join(' | ') || seen + ' pictures');
     check('…the drawing as large as the first question was', !jumps.length, jumps.slice(0, 4).join(' | '));
-    /* a long word in its box, a sentence written in Mborevi'i's bubble (the voice off) on the screen, over no title
+    /* a long word in its box, a sentence written in Mborevi'i's bubble (the voice off) on the screen, over no title and
+       over no picture there is to choose, a sentence put together on its card
        (the deal is always the same here too: with this one the day game asks for its three longest sentences) */
     const out = []; let long = 0;
-    for (const by of [1.15, 1.3]) for (const [id, game, state] of [['g1u05n3', ''], ['g1u01n1', ''], ['g3u02n3', 'make'], ['g3u02n2', 'wh'], ...[0, 1, 2, 3, 4, 5].map((r) => ['g1u05n3', 'read', { r }]),
+    const SOME = [['g1u05n3', ''], ['g1u01n1', ''], ['g3u02n3', 'make'], ['g3u02n2', 'wh'], ...[0, 1, 2, 3, 4, 5].map((r) => ['g1u05n3', 'read', { r }]),
       ['g1u06n3', 'meet', { i: 1, said: true, voiced: false }], ['g1u06n1', 'pick', { r: 1, said: true, voiced: false }], ['g2u05c', 'check', { r: 3, said: true, voiced: false }],
-      ['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }], ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u04n2', 'day', { q, right: true, said: true, voiced: true }])]) {
-      await aA(p, by); await go("window.__tpSalt = 'fit1'; app.act.go('Main');");
+      ['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }], ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u04n2', 'day', { q, right: true, said: true, voiced: true }]), ...[0, 1, 2].map((r) => ['g3u04n2', 'sentence', { r, done: true }])];
+    const LARGE = [['g2u03n1', 'pick', { r: 0, wrong: [0, 1, 2] }], ['g1u06c', 'check', { r: 1, wrong: [0, 1, 2] }], ['g2u03n1', 'pick', { r: 0, said: true, voiced: false }], ['g2u05n2', 'place', { r: 0, said: true, voiced: false }]];
+    for (const [size, by, list] of [[[390, 664], 1.15, SOME], [[390, 664], 1.3, SOME], [[360, 640], 1.5, LARGE], [[360, 640], 1.8, [['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }]]]]) for (const [id, game, state] of list) {
+      await p.setViewportSize({ width: size[0], height: size[1] }); await aA(p, by); await go("window.__tpSalt = 'fit1'; app.act.go('Main');");
       await go(`const C = window.tpCourse, k = '${game}'; app.setState({ grade: '${id.slice(0, 2)}', voice: false, cur: '${id}', game: k && k !== 'check' ? k : null, screen: !k ? 'Tonight' : k === 'check' ? 'Check' : C.screenOf(k, C.session('${id}')), walk: null, warmed: '${id}' });`);
-      if (state) { await p.evaluate(`((b) => { b.setState(${JSON.stringify(state)}); })(${BOARD('onBack')})`); await p.waitForTimeout(150); }
-      const [n, bad] = await p.evaluate(() => {
+      if (state) { await p.evaluate(`((b) => { const s = ${JSON.stringify(state)}; if ('${game}' === 'sentence') { const w = b.wordsList[s.r]; s.got = w.parts.slice(); s.used = w.parts.map((_, k) => k); } b.setState(s); })(${BOARD('onBack')})`); await p.waitForTimeout(150); }
+      const [n, bad] = await p.evaluate((slack) => {
         const f = document.getElementById('frame'), x = f.getBoundingClientRect(), s = x.width / 390, bad = []; let n = 0;
         for (const e of f.querySelectorAll('div, h1, span')) {
           if (e.firstElementChild || !e.textContent.trim() || getComputedStyle(e).display === 'inline') continue;
@@ -4962,24 +4966,54 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
           if (e.scrollWidth > e.clientWidth + 8 && !/rect\(0/.test(getComputedStyle(e).clip)) bad.push(what + ' ' + (e.scrollWidth - e.clientWidth) + ' px out of its box');
           else if (r.right > x.right + 1 || r.left < x.left - 1) bad.push(what + ' off the screen');
         }
+        /* (a line for a screen reader alone is clipped away) */
+        const quiet = (e) => { for (; e && e !== f; e = e.parentElement) if (/rect\(0/.test(getComputedStyle(e).clip)) return true; return false; };
         /* and each row of words on its own card or button, within its border */
         const boxed = (e) => { for (; e && e.offsetWidth < 380; e = e.parentElement) { const c = getComputedStyle(e); if (c.display !== 'inline' && (parseFloat(c.borderTopWidth) || !/, 0\)$/.test(c.backgroundColor))) return e; } return null; };
         const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
         while (w.nextNode()) {
-          const e = w.currentNode.parentElement, box = w.currentNode.data.trim() && !e.closest('style, script, svg') && !/rect\(0/.test(getComputedStyle(e).clip) && boxed(e); if (!box) continue;
-          const g = document.createRange(), q = box.getBoundingClientRect(), edge = parseFloat(getComputedStyle(box).borderTopWidth) * s; g.selectNodeContents(w.currentNode);
+          const e = w.currentNode.parentElement, seen = w.currentNode.data.trim() && !e.closest('style, script, svg') && !quiet(e), box = seen && boxed(e), g = document.createRange();
+          g.selectNodeContents(w.currentNode);
+          if (seen && [...g.getClientRects()].some((r) => r.right > x.right + 1 || r.left < x.left - 1)) bad.push('«' + w.currentNode.data.trim().slice(0, 30) + '» off the screen');
+          if (!box) continue;
+          const q = box.getBoundingClientRect(), edge = parseFloat(getComputedStyle(box).borderTopWidth) * s;
           for (const r of g.getClientRects()) {
             const blank = Math.max(0, (r.height - parseFloat(getComputedStyle(e).fontSize) * s) / 2), over = Math.max(q.left - r.left, r.right - q.right, q.top + edge - r.top - blank, r.bottom - blank - q.bottom + edge);
-            if (r.width > 1 && over > 1.5) { bad.push('«' + w.currentNode.data.trim().slice(0, 30) + '» ' + over.toFixed(1) + ' px over the edge of its card'); break; }
+            if (r.width > 1 && over > slack) { bad.push('«' + w.currentNode.data.trim().slice(0, 30) + '» ' + over.toFixed(1) + ' px over the edge of its card'); break; }
           }
+          /* (and a tile that lies on a card, within that) */
+          const card = getComputedStyle(box).position !== 'absolute' && boxed(box.parentElement), c = card && card.getBoundingClientRect();
+          if (c && Math.max(c.left - q.left, q.right - c.right) > 1) bad.push('the tile «' + box.textContent.trim().slice(0, 30) + '» ' + Math.max(c.left - q.left, q.right - c.right).toFixed(1) + ' px past its card');
         }
         const bubble = f.querySelector('[role="status"] > div'), title = bubble && bubble.closest('[data-need] > div').querySelector('div[lang="gn"]:not([role])');
         if (title) { const a = bubble.getBoundingClientRect(), b = title.getBoundingClientRect(); if (a.right > b.left && a.bottom > b.top + 9 * s) bad.push('the bubble over «' + title.textContent + '», ' + Math.round((a.bottom - b.top) / s) + ' px'); }
+        if (bubble) for (const e of f.querySelectorAll('[data-need] button > svg[viewBox="0 0 100 100"]')) {
+          const a = bubble.getBoundingClientRect(), b = e.getBoundingClientRect(), high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (a.right > b.left && a.left < b.right && high > 3 * s) bad.push('the bubble over a picture, ' + Math.round(high / s) + ' of its ' + Math.round(b.height / s) + ' px');
+        }
         return [n, bad];
-      });
+      }, by > 1.5 ? 4 : 1.5);
       long += n; for (const x of bad) out.push(`${id} ${game || 'tonight'}, letters ${by} times larger: ${x}`);
     }
-    check('…a long word keeps inside its box, and a sentence in his bubble on the screen, over no title', long > 150 && !out.length, out.slice(0, 5).join(' | ') || long + ' lines');
+    check('…a long word keeps inside its box, a sentence on its card, and one in his bubble on the screen, over no title or picture', long > 150 && !out.length, out.slice(0, 5).join(' | ') || long + ' lines');
+    /* what is spoken at home has three answers, and the last is seen to be there */
+    const third = [];
+    for (const [w, h] of [[390, 664], [360, 640]]) {
+      await p.setViewportSize({ width: w, height: h }); await aA(p, 1.3); await go("app.act.go('Main');"); await go("app.setState({ screen: 'Home', walk: null });");
+      const [low, foot] = await p.evaluate(() => {
+        const f = document.getElementById('frame'), e = [...f.querySelectorAll('button *, a *')].find((x) => !x.firstElementChild && x.textContent.trim() === 'Las dos por igual');
+        let foot = innerHeight; for (let a = e; a; a = a.parentElement) if (getComputedStyle(a).overflowY !== 'visible') foot = Math.min(foot, a.getBoundingClientRect().bottom);
+        return [e.getBoundingClientRect().bottom, foot].map(Math.round);
+      });
+      third.push(`${w}x${h}: ends at ${low}, of ${foot} in sight`); if (low > foot) third.bad = true;
+    }
+    check('…and of what is spoken at home all three answers show', !third.bad, third.join('; '));
+    /* (the empty top of the page is cut for that, as in any short window, but not where a phone's status bar lies over it) */
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34, left: 0, right: 0 } });
+    await p.setViewportSize({ width: 390, height: 664 }); await p.waitForTimeout(350);
+    const [head, foot] = await p.evaluate(() => { const f = document.getElementById('frame'); return [f.querySelector('h1').getBoundingClientRect().top, [...f.querySelectorAll('button, a')].find((e) => /Jaha/.test(e.textContent)).getBoundingClientRect().bottom].map(Math.round); });
+    check('…its title clear of a status bar that lies over the page', head >= 47 && foot <= 664 - 20, `from ${head} px, under a bar of 47; its button ends at ${foot} of 664`);
     await ctx.close();
   }
 

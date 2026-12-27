@@ -10,22 +10,22 @@ repository's `main` branch as it is, with no build step:
   wider: at 360×640 a night's first game fills the width, where a tenth of it was left empty on either side. («¿Sí o
   no?» asks for more height with the voice off, when his word is written in his bubble: it would lie on the two
   answers.) On a phone set to larger letters a game gets the height that its lines need as well (below). A board that
-  says nothing is drawn whole, and there larger letters keep those edges. Beside a drawing narrower than its window the
-  page goes on with the screen's own ground, at the same height (`--ground`), and the bands of the sky fade away at the
-  drawing's sides (`--edge`). (`tools/render/fits.js` opens every game that short, and sees that
-  everything has its place and nothing lies over another thing.) A phone held sideways shows the
-  whole screen, smaller, with a note beside it to turn the phone (a tap on the note, for whoever cannot turn it, draws
-  the app at its own size, and the page scrolls). Any other window too short to show it at a size that can still be read
-  (a split screen, a big zoom) scrolls instead, and each new screen starts at its top. The grown-ups' two screens and
-  the three a grown-up reads before the first night, whose text is a list that scrolls by itself, fill a short window's
-  width instead, up to their own size, so that their text can be read on a small phone; so does the board that asks who
-  plays (where its cards do not all fit, the last ones in sight are cut through, which shows that there are more). A
-  phone narrower than the drawing gives its window as large as the drawing until the page is fitted, so on a touch
-  screen the width is read from the page itself: taken at its word, the window of a long phone with the app on its home
-  screen (360×800) was never fitted, and the app was cut at its right edge. After a change of size it is measured once
-  more, since the scroll bars of a touch laptop take room for a moment as its window is made smaller. The browser's own
-  zoom (Ctrl +) enlarges it, made while the app is open or in force as it opens. The screen is the page's main area
-  (`role="main"`), so a screen reader can go straight to it.
+  says nothing is drawn whole, and there larger letters keep those edges (but for the lists below, which scroll by
+  themselves). Beside a drawing narrower than its window the page goes on with the screen's own ground, at the same
+  height (`--ground`), and the bands of the sky fade away at the drawing's sides (`--edge`). (`tools/render/fits.js`
+  opens every game that short, and sees that everything has its place and nothing lies over another thing.) A phone held
+  sideways shows the whole screen, smaller, with a note beside it to turn the phone (a tap on the note, for whoever
+  cannot turn it, draws the app at its own size, and the page scrolls). Any other window too short to show it at a size
+  that can still be read (a split screen, a big zoom) scrolls instead, and each new screen starts at its top. The
+  grown-ups' two screens and the three a grown-up reads before the first night, whose text is a list that scrolls by
+  itself, fill a short window's width instead, up to their own size, so that their text can be read on a small phone; so
+  does the board that asks who plays (where its cards do not all fit, the last ones in sight are cut through, which
+  shows that there are more). A phone narrower than the drawing gives its window as large as the drawing until the page
+  is fitted, so on a touch screen the width is read from the page itself: taken at its word, the window of a long phone
+  with the app on its home screen (360×800) was never fitted, and the app was cut at its right edge. After a change of
+  size it is measured once more, since the scroll bars of a touch laptop take room for a moment as its window is made
+  smaller. The browser's own zoom (Ctrl +) enlarges it, made while the app is open or in force as it opens. The screen
+  is the page's main area (`role="main"`), so a screen reader can go straight to it.
 - **Small fingers, keys and eyes.** A tap is heard while a thumb rests on the glass, when two fingers land on one button
   (as one tap), and when the finger slides as it taps, as a small child's does; on what is no button too, a picture that
   says its word again or a grade's name in the sky (`data-tap` on it says so), though not a swipe across it, as one
@@ -55,9 +55,11 @@ repository's `main` branch as it is, with no build step:
   its pictures get what the lines leave of that (`--list-h`), and never less than what can still be seen; and its words
   are larger on the glass too, by a tenth to a quarter. A long word is only as large as its box is wide
   (`tpCourse.sized`, by how many times larger the letters are, `--letters`), what is written in Mborevi'i's bubble
-  takes a second line, and the card of the day game and of the house has room from the start for the sentence that it
-  shows once answered. What needs more than the whole height (the four lines of a song on their card, a tongue
-  twister) is all there, the button that goes on included (parts 67 and 87).
+  takes a second line, a sentence put together is no wider than its card, the card of the day game and of the house has
+  room from the start for the sentence that it shows once answered, and the cards of tonight's list and of the question
+  map are taller where they say a whole sentence.
+  What needs more than the whole height (the four lines of a song on their card, a tongue twister) is all there, the
+  button that goes on included (parts 67 and 87).
 - **Browsers.** The tools here drive Chromium. On 24 December 2026 the walks of `tools/render/` were played in others
   too: Firefox 162, WebKitGTK 2.52 (the engine of Safari, on Linux) and Chromium 119, 106 and 95, where the Chrome of a
   phone with Android 7, 6 or 5 stops. Each walk went to its end, with no error, and the screens compared looked as they

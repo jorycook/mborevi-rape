@@ -29,7 +29,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; flex-shrink: 0">
 <a href="{{ back.href }}" onClick="{{ back.go }}" aria-label="{{ back.aria }}" style="position: relative; z-index: 1; width: 64px; height: 64px; margin: -10px -10px -10px -18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; line-height: 1">¿Qué se habla en casa?</h1>
+<h1 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: min(26px, calc(29px / var(--letters, 1))); font-weight: 800; line-height: 1">¿Qué se habla en casa?</h1>
 </div>
 <div style="position: relative; flex-grow: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -16px; padding: 0 16px 4px; display: flex; flex-direction: column">
 <div style="position: relative; margin-top: 2px; font-size: 14px; font-weight: 700; color: #CFC6FF; line-height: 1.35; flex-shrink: 0">{{ intro }}</div>
@@ -122,7 +122,8 @@ const every = app && app.players && app.players.list.length > 1 ? ' Vale para to
 /* the way back, the same as the phone's own Back (an older engine asks from the start, in Preescolar too) */
 const up = (app && C.up(app)) || 'Grade';
 return {
-/* no star on the title and the lines under it: a dot by a letter would read as one more mark */
+/* no star on the title and the lines under it: a dot by a letter would read as one more mark. (The title keeps to one
+   row with larger letters too, --letters: a second one would push the third answer out of sight) */
 field: C.starfield('home', 390, 40, 760, 46, [[16, 46, 374, every ? 222 : 192]]),
 intro: (now === 'pre'
 ? 'Preescolar se juega igual en todas las casas. Desde 1.º grado, el camino cambia según lo que más se habla.'

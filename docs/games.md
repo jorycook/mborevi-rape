@@ -73,9 +73,10 @@ night. Each unit ends with its big star, a quiz.
   - A quick tap does not skip it: where a question is asked by ear, a tap that comes before its word is no answer yet,
     neither right nor wrong. The word is put at that tap (written, if its voice is still on its way), and the next one
     answers. A word that comes due while the phone is put away waits until it is back. One that comes due before its
-    grade's voice file has arrived (a slow line) waits for it, 9 s at most, then shows written, and still plays when the
-    file comes if the screen still shows it; a tap on the speaker meanwhile does the same. A game that is left stops
-    what it is saying; one that is over says its «Iporãite!» to the end.
+    grade's voice file has arrived (a slow line) waits for it, until nine seconds have gone by since the first one that
+    did, then shows written, and still plays when the file comes if the screen still shows it; a tap on the speaker
+    meanwhile does the same. A game that is left stops what it is saying; one that is over says its «Iporãite!» to the
+    end.
   - A word with no voice clip yet is never asked by ear: the listening games, the speaking game and the letter game
     choose among the words that have one (`window.__tpVoiced`, written from the clip files by `tools/audio/voiced.js`),
     and a dialogue by ear keeps only its lines that have one. `tests/unvoiced.json` lists the words of nights played by
@@ -132,12 +133,12 @@ night. Each unit ends with its big star, a quiz.
   `C.unpointed`) nothing comes by itself, since whoever uses one may be reading the screen all that while. Tonight's
   words and the story's pages are heard, not leafed through: «Upéi» waits, dimmed, until the word or page has been heard
   once (never where nothing can play, nor on the pages of a story the child has been told before). While the grade's
-  voice file is still on its way, as on a first evening, it waits for it too, 9 s at most and only once, and Mborevi'i
-  cups his ear meanwhile. In the speaking game a first «Upéi» shows where the microphone is before it goes on, and a
-  hidden word is not passed until it has been said or shown. The microphone is a key that only marks the child's turn
-  (the app hears and records nothing): it stays lit for a second at least, so that the second tap of a double tap does
-  not end it, and the end card says «¡Practicaste en voz alta con Mborevi'i!» only to a child who used it, else
-  «¡Escuchaste a Mborevi'i! La próxima, decilo vos también.»
+  voice file is still on its way, as on a first evening, it waits for it too, nine seconds in all from the first word
+  that had to, and at no word after that, and Mborevi'i cups his ear meanwhile. In the speaking game a first «Upéi»
+  shows where the microphone is before it goes on, and a hidden word is not passed until it has been said or shown. The
+  microphone is a key that only marks the child's turn (the app hears and records nothing): it stays lit for a second at
+  least, so that the second tap of a double tap does not end it, and the end card says «¡Practicaste en voz alta con
+  Mborevi'i!» only to a child who used it, else «¡Escuchaste a Mborevi'i! La próxima, decilo vos también.»
   `tests/test-help.js` plays every game left alone and every one of these waits.
 - **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys and the rule shown
   above them (with an example that is not a word of the night); the question is in Guarani, as the rest of the game is.

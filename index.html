@@ -253,7 +253,7 @@
      (data-need on its board: a game, whose pictures give way) is made as short as the window needs, and so is drawn
      wider: every word and button in it larger. Where the phone's own setting makes the letters larger, its lines need
      more height than it says, and sometimes more than the whole's (reach, below); and a screen that says nothing keeps
-     the empty room too, which its lines take then. */
+     the empty room too, which its lines take then (but for a list, which scrolls by itself). */
   var zoom = 1, last = null, list = false, large = false, larger = false;
   /* The zoom in force as the page opens, read once the window's outer size is known: with a mouse (a phone has no such
      zoom), one of the browser's own steps (Chrome's and Edge's) by which the page's window, grown, is as wide as the
@@ -335,7 +335,7 @@
     var times = (letter.offsetHeight - bar - line) / 100;
     larger = times > 1.05;
     if (larger) frame.style.setProperty('--letters', times.toFixed(2)); else frame.style.removeProperty('--letters');
-    var says = !list && !!frame.querySelector('[data-need]'), edges = !larger || says;
+    var says = !list && !!frame.querySelector('[data-need]'), edges = !larger || says || list;
     var above = edges ? Math.max(0, 36 - bar) : 0, empty = edges ? above + Math.max(0, 20 - line) : 0;
     /* with larger letters a board is as tall as it lays itself out (reach), and from its first question on as tall as
        the lines still to come mostly need: or it would be drawn smaller from one question to the next */
@@ -575,13 +575,13 @@
      handed the list, for the boards and their scripts. A file that is not in it is asked for by its name alone */
   window.__tpFiles = {
     'project/App.dc.html': '7dccc297d1',
-    'project/Build.dc.html': 'a3c6a694c7',
+    'project/Build.dc.html': '27fa8cd2e8',
     'project/Catch.dc.html': 'c7d5e66f3c',
-    'project/Check.dc.html': '6523953e62',
+    'project/Check.dc.html': '140fd27265',
     'project/Day.dc.html': 'edee7bca11',
     'project/Grade.dc.html': 'f6f1a7f448',
     'project/Grownups.dc.html': 'a7b4613ac3',
-    'project/Home.dc.html': '052b4886f4',
+    'project/Home.dc.html': 'bc83108290',
     'project/House.dc.html': '0cc53e5410',
     'project/Jars.dc.html': 'fb3a9dc4a9',
     'project/Letters.dc.html': '98fc116c59',
@@ -592,10 +592,10 @@
     'project/Meet.dc.html': 'ff5eb8d4c5',
     'project/Order.dc.html': '0b2e2d914d',
     'project/Pairs.dc.html': 'c95b6aeb00',
-    'project/Pick.dc.html': '77457d7845',
+    'project/Pick.dc.html': 'db9b9ccff9',
     'project/Players.dc.html': 'ef217b7f17',
     'project/Ready.dc.html': '55412bcb14',
-    'project/Say.dc.html': '37d5f4859e',
+    'project/Say.dc.html': 'f717252c16',
     'project/Scene.dc.html': 'e0a0e53a70',
     'project/Shine.dc.html': '350e8e3a4d',
     'project/Sky.dc.html': 'e4cdb95487',
@@ -603,8 +603,8 @@
     'project/Tonight.dc.html': '6ea697b349',
     'project/Welcome.dc.html': 'e06f59daea',
     'project/Words.dc.html': 'fcd9a97ee7',
-    'project/YesNo.dc.html': 'd64bd4b8c5',
-    'project/tp-course.js': 'c12daee705',
+    'project/YesNo.dc.html': '928170fb66',
+    'project/tp-course.js': '2eafc837a1',
     'project/tp-grades.js': '33c04a98f4',
     'project/tp-pics.js': 'a30a305321',
     'project/tp-sky.js': '53c551a285',

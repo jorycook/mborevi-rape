@@ -409,9 +409,36 @@ function slow() {
     same(where + ', and never in: «Upéi» waits, then works', [early, off(v)], [true, false]);
     v = turn(b, v); v = pass(b, 700); same(where + ', and never in: at the second it does not wait again', [at(b), off(v)], [1, false]);
     b.close(); K.comes(); b = open(SCREEN(g), s, t, { game: g }); pass(b, 700); b.close();
+    /* …nor for a calm child, who touches nothing until «Upéi» lights up and taps it then: the help that comes by itself
+       lights it a second before the wait is over */
+    b = open(SCREEN(g), s, t, o); v = pass(b, 100); const held = [];
+    for (let card = 0; card < 3 && v && !v.finished; card++) {
+      let ms = 0; while (off(v) && ms < 20000) { v = pass(b, 100); ms += 100; }
+      held.push(ms); v = pass(b, 400); v = turn(b, v);
+    }
+    same(where + ', and never in, with a child who waits for «Upéi»: the first holds nine seconds or so, the next two hardly', [held[0] > 7000 && held[0] < 10000, held.slice(1).filter((ms) => ms > 1500)], [true, []]);
+    b.close(); K.comes(); b = open(SCREEN(g), s, t, { game: g }); pass(b, 700); b.close();
     cards++;
   })));
   if (cards < 60) bad('the words and the pages with a slow voice', 'only ' + cards + ' were tried');
+  /* and so each question asked by ear: a child who answers once its word has been put (written, by the help that comes
+     by itself) has the next one put as soon as any */
+  let calm = 0;
+  ['pick', 'place', 'use', 'catch', 'yesno', 'house', 'day'].forEach((g) => TRACKS.forEach((t) => {
+    const s = K.steps().find((x) => x.kind !== 'check' && K.games(x, t).indexOf(g) >= 0); if (!s) return;
+    const where = s.id + ' ' + t + ' ' + g + ', the voice never in, with a calm child', b = open(SCREEN(g), s, t, { late: true, game: g, salt: where });
+    let v = pass(b, 100);
+    const put = () => !!(b.c.state.said || b.c.state.quiet || b.c.seq), round = () => b.c.state.r || b.c.state.q || 0, held = [];
+    for (let q = 0; q < 2; q++) {
+      let ms = 0; while (!put() && ms < 20000) { v = pass(b, 100); ms += 100; }
+      held.push(ms);
+      /* (the word is written: which card is right this child finds by trying) */
+      for (let k = 0; k < 8 && round() === q; k++) { const tap = all(v)[k % all(v).length]; hand(700); if (tap) tap(K.E); v = pass(b, 100); if (b.c.state.right || b.c.state.caught) for (let n = 0; n < 80 && round() === q; n++) v = pass(b, 100); }
+    }
+    same(where + ': the first word is put after nine seconds or so, the next at once', [held[0] > 7000 && held[0] < 10000, round(), held[1] < 1500], [true, 2, true]);
+    b.close(); K.comes(); const c = open(SCREEN(g), s, t, { game: g }); pass(c, 700); c.close(); calm++;
+  }));
+  if (calm < 14) bad('the calm child', 'only ' + calm + ' games were tried');
   if (Object.keys(first).length < 8 || count.ear < 400 || count.read < 100) bad('the slow voice', 'only ' + JSON.stringify([first, count]) + ' were tried');
   console.log(count.ear + ' taps before the voice had come, in ' + Object.keys(first).length + ' games asked by ear, were no answers; ' + count.read + ' on questions to read or to see were');
 }

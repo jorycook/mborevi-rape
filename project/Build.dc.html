@@ -392,6 +392,9 @@ const left = w.parts.length - got.length;
 /* how wide a sentence is once whole, its tiles of this letter, side space and gap (a letter is .547 of its size, a
    tile's border 3 px) */
 const wide = (fs, pad, gap) => C.chars(w.parts.join('')).length * fs * 0.547 + w.parts.length * (pad * 2 + 6 + gap) - gap;
+/* on a phone with larger letters (--letters, index.html) a sentence's tiles are written no larger than their row has
+   room for, as tpCourse.sized does for one word */
+const fit = (fs, pad, gap, row) => 'min(' + fs + 'px, calc(' + Math.max(fs, Math.round(10 * fs * (row - wide(0, pad, gap)) / (wide(fs, pad, gap) - wide(0, pad, gap))) / 10) + 'px / var(--letters, 1)))';
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come) */
 this.leave = () => { if (finished || (st.done && r + 1 >= n)) act.finish(mode); else act.go('Tonight'); };
@@ -407,8 +410,8 @@ picSize: sentence ? '148px' : 'clamp(140px, calc(var(--list-h, 844px) - 620px), 
    they do not tell their word; a filled one is as wide as its word at least, and the others share what is left. Five
    words or more, or fewer that are long, stand closer and a little smaller, and the longest sentences closer still, in
    a row as wide as the card itself, so that the sentence whole stays inside it */
-box: sentence ? Object.assign({ flex: '1 1 0', w: 'max-content', wrap: 'nowrap' }, w.parts.length < 5 && wide(19, 8, 6) <= 314 ? { pad: '8px', fs: '19px', gap: '6px', row: '314px' }
-: wide(17, 5, 5) <= 344 ? { pad: '5px', fs: '17px', gap: '5px', row: '314px' } : { pad: '4px', fs: '16px', gap: '4px', row: '344px' })
+box: sentence ? Object.assign({ flex: '1 1 0', w: 'max-content', wrap: 'nowrap' }, w.parts.length < 5 && wide(19, 8, 6) <= 314 ? { pad: '8px', fs: fit(19, 8, 6, 314), gap: '6px', row: '314px' }
+: wide(17, 5, 5) <= 344 ? { pad: '5px', fs: fit(17, 5, 5, 340), gap: '5px', row: '314px' } : { pad: '4px', fs: fit(16, 4, 4, 344), gap: '4px', row: '344px' })
 : { flex: '0 0 auto', w: '52px', pad: '8px', fs: '24px', wrap: 'wrap', row: 'auto', gap: '6px' },
 dots: words.map((x, k) => ({ bg: finished || k < r ? '#FFD34E' : k === r ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: (sentence ? 'Oración ' : 'Palabra ') + Math.min(r + 1, n) + ' de ' + n,
