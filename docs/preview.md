@@ -195,13 +195,15 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   hold it, and held it puts the unit away, by the keyboard and by a screen reader's second tap too, the focus then on
   the path's title), small and long phones' windows (the path whole with nothing to scroll, the grown-ups' lists as wide
   as the window lets them; in one shorter than the drawing its empty edges cut, nothing cut that scrolls, and each game
-  as large as its board can be), the note beside a phone held sideways, the grown-ups' screen and the words to practise
+  as large as its board can be; its ground, which goes on beside a narrower drawing with no edge to be seen), the note
+  beside a phone held sideways, the grown-ups' screen and the words to practise
   on paper, the button that puts the app on the home screen, «Palabras para practicar», the iPhone advice (its two
   steps, in five windows, Mborevi'i asleep and awake, and that it covers nothing), what the family is told where nothing
   can be kept (the last start screen's line, the path's chip, which opens the grown-ups' screen when held), what a first
   visit in each grade downloads, against «1 o 2 megas», and that each opens offline then, when the browser is asked to
   keep the data (in a tab only a browser made on Chromium, from the first star on), what the family reads with letters
-  1.3 times larger (the first screen, the chip, the last start screen and the long titles, nothing over anything), the
+  1.3 times larger (the first screen, the chip, the last start screen and the long titles, nothing over anything), what
+  a game shows with its letters made larger while it is open (all of it, and no word smaller than before), the
   newer games played to their end with Back keeping their star (¿sí o no?, the catch, and the order game, whose question
   Mborevi'i asks as it opens), the app in a high-contrast theme, by the space bar, and in a browser whose zoom is on as
   it opens, a page two fingers enlarged (a round button shows the whole screen again), a tap heard while a thumb rests

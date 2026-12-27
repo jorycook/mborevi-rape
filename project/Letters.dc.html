@@ -59,7 +59,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ field.dots }}" fill="#FFF6DD" opacity="0.8" style="animation: tp-tw 3.6s ease-in-out infinite"/>
 </svg>
 
-<div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0">
+<div style="position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; flex-shrink: 0">
 <a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div data-ring="head" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">Achegety</h1>
@@ -72,7 +72,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </div>
 
-<div style="position: relative; margin: 10px {{ panel.side }} 0; box-sizing: border-box; padding: {{ panel.pad }}; border-radius: {{ panel.round }}; background: rgba(255, 247, 236, 0.1); border-style: solid; border-color: rgba(255, 247, 236, 0.35); border-width: {{ panel.edge }}; display: flex; flex-direction: column; gap: {{ panel.gap }}; flex-shrink: 0">
+<div style="position: relative; margin: 10px {{ panel.side }} 0; box-sizing: border-box; padding: {{ panel.pad }}; border-radius: {{ panel.round }}; background: {{ panel.ground }}; border-style: solid; border-color: rgba(255, 247, 236, 0.35); border-width: {{ panel.edge }}; border-image: {{ panel.line }}; display: flex; flex-direction: column; gap: {{ panel.gap }}; flex-shrink: 0">
 <sc-if value="{{ keyStrip }}" hint-placeholder-val="{{ true }}">
 <div role="group" aria-label="Las vocales" style="display: flex; justify-content: center">
 <sc-for list="{{ strip }}" as="l" hint-placeholder-count="6">
@@ -448,6 +448,9 @@ const R = night.keys ? { sub: night.es || '', strip: night.keys, rule: night.rul
    the letters yet. The voice cannot be trusted with a vowel on its own, and its word says it in its place. Only while
    every one of the six can be heard; otherwise the strip is for looking, as on the other nights */
 const wordOf = (t) => (mode === 'first' ? (night.words || []).map((x) => C.word(x)).find((x) => { const f = (C.letters(x.gn)[0] || '').toLowerCase(); return (BASE[f] || f) === t; }) : null);
+/* a band of the drawing's whole width, light at this strength: it ends at the drawing's sides, or, where the window
+   goes on beside it (--edge), fades away over its last 24 px */
+const fades = (o) => { const at = (x) => 'rgba(255, 247, 236, ' + x + ')', end = at('calc(' + o + ' * var(--edge, 1))'); return 'linear-gradient(90deg, ' + end + ' 0, ' + at(o) + ' 24px, ' + at(o) + ' calc(100% - 24px), ' + end + ' 100%)'; };
 const keyStrip = mode === 'first' && !off && ORAL.every((t) => { const x = wordOf(t); return !!x && C.voiced(x) && !lost('w:' + C.fold(x.gn)); });
 const hearVowel = (t) => () => {
 const now = this.state;
@@ -484,8 +487,10 @@ subtitle: R.sub,
 /* a mark on its own is a small glyph drawn high (´) or low (~): bigger, and moved to the middle of its box */
 keyStrip, plainStrip: !keyStrip,
 /* the vowels to tap: a band over the whole width, so that each has a place 64 wide for a small finger, side by side
-   (its key is drawn a little smaller), as high as the panel to look at */
-panel: keyStrip ? { side: '-16px', pad: '4px 0 6px', round: '0', edge: '2px 0', gap: '0', text: '32px' } : { side: '0', pad: '10px 14px', round: '20px', edge: '2px', gap: '6px', text: '0' },
+   (its key is drawn a little smaller), as high as the panel to look at. Beside a drawing narrower than its window it
+   fades away at its sides (--edge, index.html) */
+panel: keyStrip ? { side: '-16px', pad: '4px 0 6px', round: '0', edge: '2px 0', gap: '0', text: '32px', ground: fades(0.1), line: fades(0.35) + ' 1' }
+: { side: '0', pad: '10px 14px', round: '20px', edge: '2px', gap: '6px', text: '0', ground: 'rgba(255, 247, 236, 0.1)', line: 'none' },
 strip: R.strip.map((t) => ({
 t, bg: lit(t) ? '#B8F0E0' : keyStrip ? (talk && st.vowel === t ? '#FFD34E' : '#8EC5FF') : '#FFE7A3', size: MARK_DY[t] ? '34px' : '19px', dy: MARK_DY[t] || '0',
 /* the word is not named: the label would say the answer to a screen reader */

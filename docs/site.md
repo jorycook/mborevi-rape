@@ -9,9 +9,10 @@ repository's `main` branch as it is, with no build step:
   (`data-need` on its root) is made that short, its pictures a little smaller where they must be, so that it is drawn
   wider: at 360×640 a night's first game fills the width, where a tenth of it was left empty on either side. («¿Sí o
   no?» asks for more height with the voice off, when his word is written in his bubble: it would lie on the two
-  answers.) Not on a phone set to larger letters, which need the room. A board that says nothing is drawn whole. Beside
-  a drawing narrower than its window the page takes the screen's own colour, and the band of the sky, on the path and at
-  the house, fades away at its sides (`--edge`). (`tools/render/fits.js` opens every game that short, and sees that
+  answers.) On a phone set to larger letters a game gets the height that its lines need as well (below). A board that
+  says nothing is drawn whole, and there larger letters keep those edges. Beside a drawing narrower than its window the
+  page goes on with the screen's own ground, at the same height (`--ground`), and the bands of the sky fade away at the
+  drawing's sides (`--edge`). (`tools/render/fits.js` opens every game that short, and sees that
   everything has its place and nothing lies over another thing.) A phone held sideways shows the
   whole screen, smaller, with a note beside it to turn the phone (a tap on the note, for whoever cannot turn it, draws
   the app at its own size, and the page scrolls). Any other window too short to show it at a size that can still be read
@@ -44,9 +45,10 @@ repository's `main` branch as it is, with no build step:
   room for, each shown whole or not at all, the path's chip grows with its words, the two buttons of the path's card
   keep theirs inside them, and a long title takes a second line, as the question of the board that asks who plays does,
   under Mborevi'i, and as a unit's name does in the list under a grade's figure (parts 74 and 75 of `site-checks.js`,
-  and `overflow.js --screens`). A game whose lines then need more than the drawing's height (the four lines of a song on
-  their card, a tongue twister) is drawn as tall as its lowest button asks, and so a little smaller: the button that
-  goes on is always there (part 67).
+  and `overflow.js --screens`). A game is measured then, and again when the letters change while it is open: its drawing
+  is as tall as its lines need (`--tall`), and its pictures stay as they were (`--list-h`), so that its words are larger
+  on the glass too, by a tenth to a quarter. What needs more than the whole height (the four lines of a song on their
+  card, a tongue twister) is all there, the button that goes on included (parts 67 and 87).
 - **Browsers.** The tools here drive Chromium. On 24 December 2026 the walks of `tools/render/` were played in others
   too: Firefox 162, WebKitGTK 2.52 (the engine of Safari, on Linux) and Chromium 119, 106 and 95, where the Chrome of a
   phone with Android 7, 6 or 5 stops. Each walk went to its end, with no error, and the screens compared looked as they

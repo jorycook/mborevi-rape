@@ -64,19 +64,19 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </helmet>
 <div data-need="776" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 45%, #3A2A8C 74%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
-<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0; overflow: visible" aria-hidden="true">
 <g opacity="{{ sky }}" style="transition: opacity 1400ms ease-out">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.45"/>
 <path d="{{ field.dots }}" fill="#FFF6DD" style="animation: tp-tw 3.6s ease-in-out infinite"/>
 </g>
-<path d="M0 588C52 556 118 552 176 574C240 598 316 590 390 548V844H0Z" fill="#241C66"/>
-<path d="M0 634C70 612 150 612 214 626C282 640 340 634 390 616V844H0Z" fill="#153C46"/>
-<path d="M0 716C96 700 178 706 252 716C312 724 356 720 390 712V844H0Z" fill="#113239"/>
+<path d="M-4 572H0C50 572 100 554 152 560C226 569 268 596 322 588C348 584 368 572 390 572H394V844H-4Z" fill="#241C66"/>
+<path d="M-4 625H0C60 625 108 609 166 614C240 621 288 641 338 634C360 631 374 625 390 625H394V844H-4Z" fill="#153C46"/>
+<path d="M-4 714H0C60 714 108 701 170 705C240 710 288 723 338 719C360 717 374 714 390 714H394V844H-4Z" fill="#113239"/>
 <path d="M18 640q3-15 9-20M26 640q0-13 2-21M34 641q-2-12-7-18M352 636q3-15 9-20M360 635q0-13 2-21M368 635q-2-12-7-18M186 640q3-13 8-18M193 640q0-11 1-18M200 641q-2-11-6-16M132 726q3-14 8-19M139 726q0-12 1-19M146 727q-2-11-6-17M330 734q3-14 8-19M337 734q0-12 1-19M344 734q-2-11-6-17" fill="none" stroke="#2F7A66" stroke-width="3" stroke-linecap="round"/>
 <g style="animation: tp-tw 2.8s ease-in-out infinite"><circle cx="40" cy="566" r="2.600" fill="#FFE27A"/><circle cx="330" cy="560" r="2.200" fill="#FFE27A"/><circle cx="196" cy="596" r="2" fill="#FFE27A"/></g>
 </svg>
 
-<div style="position: relative; display: flex; align-items: center; gap: 10px; height: 44px; flex-shrink: 0; z-index: 1">
+<div style="position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; flex-shrink: 0; z-index: 1">
 <a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div data-ring="head" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
 <h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</h1>

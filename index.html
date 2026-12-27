@@ -140,6 +140,8 @@
      reader or the browser's own search, looking for a place in a drawing that can, would leave its title and its close
      button out of sight. (A browser that does not know clip keeps the hidden the board has) */
   @media screen { #frame [style*="height: var(--list-h"][style*="overflow: hidden"] { overflow: clip !important; } }
+  /* (with larger letters a game's drawing is taller than what its pictures go by, --list-h: reach, below) */
+  @media screen { #frame [style*="height: var(--list-h"] { min-height: var(--tall, 0px); } }
   /* a high-contrast theme of the system keeps the app's own colours, whose contrast is good: with the theme's, the
      close and back keys, the speaker and the option chosen were lost */
   @media (forced-colors: active) { #frame, #turn, #whole { forced-color-adjust: none; } }
@@ -173,7 +175,7 @@
     margin: 0; padding: 12px 8px; border: 0; background: none; font: 700 15px/1.35 system-ui, sans-serif; cursor: pointer; }
   #turn[hidden] { display: none; }
   #turn svg { display: block; margin: 0 auto 8px; }
-  #turn b { color: #FFD34E; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  #turn b { color: var(--link, #FFD34E); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   /* the way back from a page two fingers enlarged (see below), in a corner of the part in view */
   #whole { position: fixed; left: 0; top: 0; z-index: 9; width: 64px; height: 64px; box-sizing: border-box; padding: 0; border-radius: 32px;
     border: 3px solid #3B2418; background: #FFD34E; display: flex; align-items: center; justify-content: center; transform-origin: 0 0; cursor: pointer; }
@@ -211,7 +213,7 @@
 <noscript><p class="msg">Mborevi Rape necesita JavaScript: activalo en el navegador para jugar.</p></noscript>
 </div></div>
 <div id="letter" aria-hidden="true">a</div>
-<button type="button" id="turn" hidden><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="10" width="22" height="40" rx="5" stroke="#FFF7EC" stroke-width="4"/><path d="M34 44h6" stroke="#FFF7EC" stroke-width="4"/><path d="M9 40A22 22 0 0 1 12 15" stroke="#FFD34E" stroke-width="4"/><path d="M5 21l7-6 6 7" stroke="#FFD34E" stroke-width="4"/></svg>Girá el aparato para verlo más grande, <b>o tocá acá</b></button>
+<button type="button" id="turn" hidden><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="10" width="22" height="40" rx="5" stroke="currentColor" stroke-width="4"/><path d="M34 44h6" stroke="currentColor" stroke-width="4"/><path d="M9 40A22 22 0 0 1 12 15" style="stroke: var(--link, #FFD34E)" stroke-width="4"/><path d="M5 21l7-6 6 7" style="stroke: var(--link, #FFD34E)" stroke-width="4"/></svg>Girá el aparato para verlo más grande, <b>o tocá acá</b></button>
 <button type="button" id="whole" aria-label="Ver toda la pantalla" hidden><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3B2418" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 <script>
 (function () {
@@ -249,8 +251,9 @@
      drawing keeps for a phone's own status bar and for the line at its bottom, where nothing is drawn (its first 36 px
      and its last 20), but for what the phone does draw over the page there. Then a screen that says how short it can be
      (data-need on its board: a game, whose pictures give way) is made as short as the window needs, and so is drawn
-     wider: every word and button in it larger. Not where the phone's own setting makes the letters larger already: its
-     lines then need the height of the whole, and sometimes more (reach, below). */
+     wider: every word and button in it larger. Where the phone's own setting makes the letters larger, its lines need
+     more height than it says, and sometimes more than the whole's (reach, below); and a screen that says nothing keeps
+     the empty room too, which its lines take then. */
   var zoom = 1, last = null, list = false, large = false, larger = false;
   /* The zoom in force as the page opens, read once the window's outer size is known: with a mouse (a phone has no such
      zoom), one of the browser's own steps (Chrome's and Edge's) by which the page's window, grown, is as wide as the
@@ -294,18 +297,33 @@
     if (own > 0 && own < w && media('(pointer: coarse)')) { h = Math.floor(h * own / w); w = own; }
     return { w: w, h: h, ow: window.outerWidth, oh: window.outerHeight, r: window.devicePixelRatio || 1 };
   }
-  /* With the phone's letters larger, a game can need more height than its drawing has (the four lines of a song on their
-     card): its lowest button, the one that goes on, would be cut off with what the drawing lacks. How tall the drawing
-     has to be for every button of the board to be in it, as the board lays itself out in its own 844 px */
+  /* With the phone's letters larger, a game needs more height than it says, and can need more than the drawing's 844
+     (the four lines of a song on their card): what stands lowest, the button that goes on, or Mborevi'i and his line,
+     would be cut off with what the drawing lacks. How tall the drawing has to be for each thing in the board's column,
+     with a little room above it, and for every button to be in it, as the board lays itself out in the least height it
+     says, its pictures as small as they get. No taller, or the drawing would be so small that larger letters gave
+     smaller words; and no shorter than it has had to be since the screen opened (most), so that it does not change size
+     from one question to the next */
+  var most = 0;
   function reach() {
-    var root = list ? null : frame.querySelector('[data-need]'), low = 844;
-    if (!root) return low;
-    frame.style.removeProperty('--list-h');
+    var root = list ? null : frame.querySelector('[data-need]'), low = Math.min(need, 844), end = 0;
+    if (!root) return 844;
+    frame.style.setProperty('--list-h', low + 'px');
+    frame.style.removeProperty('--tall');
+    var foot = parseFloat(window.getComputedStyle(root).paddingBottom) || 0;
+    [].forEach.call(root.children, function (el) {
+      var css = window.getComputedStyle(el), from = el.offsetTop, tall = el.offsetHeight || 0;
+      /* (an empty one only takes what height is left over) */
+      if (css.position === 'absolute' || !el.firstElementChild) return;
+      low = Math.max(low, from + Math.max(tall, el.scrollHeight || 0) + foot + Math.max(0, 10 - (from - end)));
+      end = +css.flexGrow ? 0 : from + tall;
+    });
     [].forEach.call(root.querySelectorAll('button, a[href]'), function (el) {
       for (var foot = el.offsetHeight + 20, at = el; at && at !== root; at = at.offsetParent) foot += at.offsetTop;
       low = Math.max(low, foot);
     });
-    return low;
+    most = Math.max(most, low);
+    return most;
   }
   function fit() {
     var now = measure(), w = now.w, h = now.h;
@@ -314,19 +332,22 @@
     zoom = Math.max(zoom, already(now));
     last = now;
     var over = window.getComputedStyle(letter), bar = parseFloat(over.paddingTop) || 0, line = parseFloat(over.paddingBottom) || 0;
-    /* (with the phone's letters larger the lines take that empty room too, and all of a board's height) */
     larger = letter.offsetHeight - bar - line > 105;
-    var above = larger ? 0 : Math.max(0, 36 - bar), empty = larger ? 0 : above + Math.max(0, 20 - line);
-    var full = Math.min(w * zoom / 390, 1.5), short = larger ? reach() : Math.min(need, 844);
+    var says = !list && !!frame.querySelector('[data-need]'), edges = !larger || says;
+    var above = edges ? Math.max(0, 36 - bar) : 0, empty = edges ? above + Math.max(0, 20 - line) : 0;
+    var full = Math.min(w * zoom / 390, 1.5), short = larger ? reach() : Math.min(need, 844), whole = Math.max(844, short);
     var s = Math.min(full, h * zoom / (short - empty));
     var sideways = phoneSideways();
     var least = sideways ? (large ? Math.min(1, w / 390) : 0.2) : 0.6;
     if (!(s > least)) s = least;
     if (list) s = Math.max(s, Math.min(w * zoom / 390, Math.max(s, 1), h * zoom / LIST_H));
     /* the drawing's height that shows at that size; what it lacks of the whole comes off the empty room first */
-    var room = h * zoom / s, cut = Math.min(empty, Math.max(0, 844 - room)), top = empty ? cut * above / empty : 0;
-    var tall = Math.min(Math.max(844, short), Math.max(list ? LIST_H + cut : short, room + cut));
-    if (tall !== 844) frame.style.setProperty('--list-h', tall + 'px'); else frame.style.removeProperty('--list-h');
+    var room = h * zoom / s, cut = Math.min(empty, Math.max(0, whole - room)), top = empty ? cut * above / empty : 0;
+    var tall = Math.min(whole, Math.max(list ? LIST_H + cut : short, room + cut));
+    /* (what larger letters take of that height is not there for a board's pictures) */
+    var words = larger && !list ? Math.max(0, short - Math.min(need, 844)) : 0;
+    if (words) frame.style.setProperty('--tall', tall + 'px'); else frame.style.removeProperty('--tall');
+    if (tall - words !== 844) frame.style.setProperty('--list-h', tall - words + 'px'); else frame.style.removeProperty('--list-h');
     frame.style.height = tall + 'px';
     box.style.width = 390 * s + 'px';
     box.style.height = (tall - cut) * s + 'px';
@@ -334,17 +355,21 @@
     /* the note stands by the window, not by how large the screen of the moment is drawn, or it would come and go from
        one game to the next. (No phone held sideways is higher than 440 px) */
     var side = (w - 390 * s) / 2;
-    /* (beside a drawing narrower than its window a band of the sky fades away at its sides: --edge, House and Main) */
+    /* (beside a drawing narrower than its window a band of the sky fades away at its sides: --edge; and the page's
+       ground begins where the drawing's does, which is above the window where its empty top is cut) */
     frame.style.setProperty('--edge', side > 1 ? '0' : '1');
+    document.body.style.setProperty('--ground', cut ? '0 ' + -top * s + 'px / 100% ' + tall * s + 'px' : '0 0 / 100% 100%');
+    document.body.style.setProperty('--px', s + 'px');
     putAway(turn, !(sideways && !large && h * zoom < 450 && side >= 120));
     if (!turn.hidden) turn.style.width = Math.min(220, side - 32) + 'px';
   }
-  /* what shows beside the drawing, in a window of another shape, goes on with the colours of its screen's own ground */
+  /* what shows beside the drawing, in a window of another shape, goes on with the colours of its screen's own ground
+     (its layers, the one in front first; --px is a px of the drawing: the fireflies' hills are so many from its top) */
   var CREAM = '#FFF7EC', SKY = 'linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%)', NIGHT = 'linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%)';
   var GROUND = {
     Story: CREAM, Make: CREAM, Grownups: CREAM, Words: CREAM,
     Welcome: 'linear-gradient(180deg, #0E0832 0%, #1E1460 50%, #3B2585 100%)', Grade: NIGHT, Home: NIGHT, Ready: NIGHT, Players: NIGHT, Tonight: NIGHT, House: NIGHT, Day: NIGHT,
-    Jars: 'linear-gradient(180deg, #110A38 0%, #1E1460 42%, #3A2A8C 70%, #241C66 72%, #241C66 79%, #153C46 80%, #153C46 91%, #113239 92%)',
+    Jars: ['linear-gradient(180deg, transparent calc(572 * var(--px, 1px)), #241C66 0, #241C66 calc(625 * var(--px, 1px)), #153C46 0, #153C46 calc(714 * var(--px, 1px)), #113239 0)', 'linear-gradient(180deg, #110A38 0%, #1E1460 45%, #3A2A8C 74%)'],
     Main: 'linear-gradient(180deg, #110A38 0%, #1E1460 42%, #33207E 78%, #4A2A8F 100%)',
     Check: 'linear-gradient(180deg, #2C1B74 0%, #33207E 25%, #1E1460 70%, #110A38 100%)',
     Shine: 'linear-gradient(180deg, #1E1460 0%, #1E1460 60%, #0E0832 100%)',
@@ -354,7 +379,12 @@
      short it can be by that (one from an earlier version says nothing, and is drawn whole), and from the first star on
      the browser is asked to keep them (keepData, below) */
   function shows(name, stars) {
-    document.body.style.background = name ? GROUND[name] || SKY : '';
+    var ground = name ? GROUND[name] || SKY : '', light = ground === CREAM;
+    document.body.style.background = /gradient/.test(ground) ? [].concat(ground).map(function (g) { return g + ' var(--ground, 0 0 / 100% 100%)'; }).join() : ground;
+    /* (the note's own cream could not be read beside a cream screen) */
+    turn.style.color = light ? '#2A1B3D' : '';
+    if (light) turn.style.setProperty('--link', '#5B3FD0'); else turn.style.removeProperty('--link');
+    most = 0;
     var is = LISTS.indexOf(name) >= 0, el = is ? null : frame.querySelector('[data-need]'), n = (el && +el.getAttribute('data-need')) || 844;
     if (is !== list || n !== need) { list = is; need = n; fit(); }
     if (stars > 0) keepData();
@@ -380,6 +410,8 @@
     if (el === box || (el.style && el.style.overflow === 'hidden')) { el.scrollTop = 0; el.scrollLeft = 0; }
   }, true);
   window.addEventListener('resize', function () { fit(); soon(); });
+  /* (made larger with the page open, Safari's «aA», the letters send no resize) */
+  if (window.ResizeObserver) new ResizeObserver(function () { most = 0; fit(); }).observe(letter);
   /* (with larger letters each thing a board shows can change the height it needs) */
   if (window.MutationObserver) new MutationObserver(function () { if (larger) fit(); }).observe(frame, { childList: true, characterData: true, subtree: true });
   try { if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', fit); } catch (e) {}

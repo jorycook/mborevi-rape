@@ -131,6 +131,12 @@ const larger = (p, by) => p.evaluate((by) => {
   all.forEach((e, i) => { const css = e.getAttribute('style') || ''; if (/\dem\b/.test(css)) e.setAttribute('style', css.replace(/(-?[\d.]+)em\b/g, (x, n) => n * size[i] + 'px')); });
   all.forEach((e, i) => { e.style.fontSize = size[i] * by + 'px'; });
 }, by);
+/* and as the browser of a phone does it (its text size, or Safari's «aA»): to the letters alone, and it tells the page
+   nothing */
+const aA = (p, by) => p.evaluate((by) => {
+  const e = document.getElementById('aA') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'aA' }));
+  e.textContent = by === 1 ? '' : 'html, body, body * { -webkit-text-size-adjust: ' + by * 100 + '% !important; text-size-adjust: ' + by * 100 + '% !important; }';
+}, by);
 /* what a page measures with, in the drawing's px: the lines a thing's words are written in (as high as its font asks,
    blank and all), its own box, and the last (innermost) box whose words start so */
 const RULER = `const fr = document.getElementById('frame'), o = fr.getBoundingClientRect(), s = o.width / 390, px = (r) => ({ l: (r.left - o.left) / s, t: (r.top - o.top) / s, r: (r.right - o.left) / s, b: (r.bottom - o.top) / s });
@@ -3431,12 +3437,11 @@ const copiesOf = (p) => p.evaluate(async () => {
   // 67. a window shorter than the drawing: its empty edges are cut (36 px at the top, 20 at the bottom), and what is
   // cut never scrolls, whatever the browser brings into sight by itself (a focus, its own search, scrollIntoView): the
   // screen would stay pushed up, and no finger could bring it back. In a browser that cannot say so (before 2022:
-  // overflow: clip) the page puts it back at once. On a phone whose owner asks for larger letters nothing is cut: a
-  // title's lines take that empty room, and a game that needs more than the drawing's height (the four lines of a song
-  // on their card, a tongue twister) is drawn as tall as its lowest button asks, so that a child can go on. And a game
-  // that says how short it can be (data-need) is drawn so, larger than the path in the same window, which has its own
-  // size again once the game is left. Beside a drawing narrower than its window (a tablet's) the band of the path's sky
-  // fades away at its sides, and the house's; on a phone it goes on to the edge
+  // overflow: clip) the page puts it back at once. On a phone whose owner asks for larger letters a game's title is
+  // whole there, and a game that needs more than the drawing's height (the four lines of a song on their card, a tongue
+  // twister) is drawn as tall as its lowest button asks, so that a child can go on. And a game that says how short it
+  // can be (data-need) is drawn so, larger than the path in the same window, which has its own size again once the game
+  // is left (87 and 88 look at the letters made larger with a game open, and beside the drawing)
   if (want(67)) {
     for (const clip of [true, false]) {
       const ctx = await b.newContext({ ...phone, viewport: { width: 360, height: 560 }, serviceWorkers: clip ? 'allow' : 'block' }), p = await ctx.newPage(), moved = [];
@@ -3473,7 +3478,7 @@ const copiesOf = (p) => p.evaluate(async () => {
         await go("app.act.open('g3u02n1', 'tale');"); const plain = await cut();
         await p.evaluate(() => { document.getElementById('letter').style.fontSize = '130px'; window.dispatchEvent(new Event('resize')); }); await larger(p, 1.3); await p.waitForTimeout(150);
         const large = await cut();
-        check('…its empty edges are cut, and with larger letters nothing is: the title is whole', plain.top === 36 && plain.foot === 20 && large.top === 0 && large.foot === 0 && large.title >= 0 && large.high <= large.window, JSON.stringify([plain, large]));
+        check('…its empty edges are cut, with larger letters too, and the title is whole', [plain, large].every((x) => x.top === 36 && x.foot === 20 && x.title >= 0 && x.high <= x.window), JSON.stringify([plain, large]));
         /* the button that goes on, each time something new is on the board, until the last thing, in a small phone's
            window; in one shorter still, where the drawing would be under its smallest size, the page scrolls to it.
            And the path after it */
@@ -3499,33 +3504,12 @@ const copiesOf = (p) => p.evaluate(async () => {
       }
       await ctx.close();
     }
-    /* (from a photograph: the rows where the colour 3 px inside a side of the drawing is not the one 2 px outside it. A
-       star that the side cuts is a few of them; the band was a third) */
-    const sides = [];
-    for (const [w, h] of [[768, 1024], [390, 844]]) {
-      const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), p = await ctx.newPage();
-      await seeded(p, `return Object.assign(C.sample('g3', 'L1', 6), { home: 'g3' });`); await p.waitForTimeout(400);
-      const seam = await p.evaluate(async (png) => {
-        const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode();
-        const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = im.width; c.height = im.height; g.drawImage(im, 0, 0);
-        const r = document.getElementById('box').getBoundingClientRect(), at = (x) => g.getImageData(Math.round(x), 0, 1, im.height).data;
-        if (r.left < 4) return null;
-        return [[r.left, -1], [r.right, 1]].map(([x, d]) => { const out = at(x + 2 * d), inn = at(x - 3 * d); let n = 0; for (let y = 0; y < im.height; y++) if ([0, 1, 2].some((k) => Math.abs(out[4 * y + k] - inn[4 * y + k]) > 6)) n++; return n; });
-      }, (await p.screenshot()).toString('base64'));
-      const ends = () => p.evaluate(() => [...document.querySelectorAll('#frame linearGradient[gradientUnits="userSpaceOnUse"]')].map((e) => [e.firstElementChild, e.lastElementChild].map((x) => getComputedStyle(x).stopOpacity).join()));
-      const path = await ends();
-      await p.evaluate(`((app) => { app.act.open('g3u01n2', 'house'); })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(600);
-      sides.push({ seam, path, house: await ends() });
-      await ctx.close();
-    }
-    const all = (list, is) => list.length > 1 && list.every((x) => x === is);
-    check('beside a drawing narrower than its window the band of the sky fades away, on the path and at the house; on a phone it goes on to the edge',
-      sides[0].seam && Math.max(...sides[0].seam) < 60 && all(sides[0].path, '0,0') && all(sides[0].house, '0,0') && !sides[1].seam && all(sides[1].path, '1,1') && all(sides[1].house, '1,1'), JSON.stringify(sides));
   }
 
   // 68. the note beside the app on a phone held sideways stands beside the games too, which are drawn a little larger
-  // than the path (each says how short it can be): at half their size nobody reads them. So on the largest phones, where
-  // some games are drawn at more than six tenths: it does not come and go from one to the next
+  // than the path (each says how short it can be): at half their size nobody reads them. So on the largest phones,
+  // where some games are drawn at more than six tenths: it does not come and go from one to the next. And it can be
+  // read beside every kind of screen: a tale's and the grown-ups' are cream, as the note is beside the others
   if (want(68)) {
     const seen = [];
     for (const [w, h] of [[844, 390], [932, 380], [800, 360], [956, 440]]) {
@@ -3537,6 +3521,27 @@ const copiesOf = (p) => p.evaluate(async () => {
         await p.evaluate(`((app) => { app.setState({ cur: '${id}', game: '${game}', screen: window.tpCourse.screenOf('${game}', window.tpCourse.session('${id}')), walk: null, warmed: '${id}' }); })(${APPSTATE.replace('return s.state;', 'return s;')})`);
         await p.waitForTimeout(250); seen.push(await look(w + 'x' + h + ' ' + game));
       }
+      await ctx.close();
+    }
+    {
+      const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), p = await ctx.newPage(), ink = [];
+      await seeded(p, `return Object.assign(C.sample('g3', 'L1', 9), { home: 'g3' });`);
+      for (const [name, js] of [['the path', ''], ['a game', "app.setState({ cur: 'g3u01n1', game: 'pick', screen: 'Pick', walk: null, warmed: 'g3u01n1' });"], ['a tale', "app.setState({ cur: 'g3u02n1', game: 'tale', screen: 'Story', walk: null, warmed: 'g3u02n1' });"],
+        ['a story to make', "app.setState({ cur: 'g3u02n3', game: 'make', screen: 'Make', walk: null, warmed: 'g3u02n3' });"], ['the grown-ups', "app.act.go('Grownups');"], ['the words', "app.act.go('Words');"], ['the path again', "app.act.go('Main');"]]) {
+        if (js) { await p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(400); }
+        /* the note's words, the part that says «tocá acá» and the lines of its drawing, against the ground they are on
+           */
+        const least = await p.evaluate(async (png) => {
+          const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode();
+          const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = im.width; c.height = im.height; g.drawImage(im, 0, 0);
+          const t = document.getElementById('turn'), r = t.getBoundingClientRect(), of = (x) => x.match(/[\d.]+/g).slice(0, 3).map(Number);
+          const light = (x) => { const [a, b, d] = x.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a + 0.7152 * b + 0.0722 * d; };
+          const at = light([...g.getImageData(Math.round(r.left) - 3, Math.round((r.top + r.bottom) / 2), 1, 1).data]), inks = [getComputedStyle(t).color, getComputedStyle(t.querySelector('b')).color, ...[...t.querySelectorAll('rect, path')].map((x) => getComputedStyle(x).stroke)];
+          return Math.min(...inks.map((x) => { const l = light(of(x)); return (Math.max(l, at) + 0.05) / (Math.min(l, at) + 0.05); }));
+        }, (await p.screenshot()).toString('base64'));
+        ink.push([name, Math.round(least * 10) / 10]);
+      }
+      check('…and it can be read there, beside a cream screen too', ink.length === 7 && ink.every((x) => x[1] >= 4.5), ink.map((x) => x.join(' ')).join(', '));
       await ctx.close();
     }
     check('a phone held sideways: the note stands beside the path and beside every game', seen.length === 24 && seen.every((x) => x.note && x.s < 0.7), seen.map((x) => x.at + ' ' + x.s + (x.note ? '' : ' without it')).join(', '));
@@ -4360,6 +4365,83 @@ const copiesOf = (p) => p.evaluate(async () => {
     check('…and in a browser just opened the page that did not come in time is kept even so, for the next visit', late.open && late.at > 6000 && late.kept === 'new,new', said(late) + ', its copies: ' + late.kept);
     check('…and where that request is not answered either, the next visit does not wait for it: the new page comes at once', next.before === false && next.twice === 2 && next.after === true && next.at < 4000, JSON.stringify(next));
     check('…on a first visit it loads itself again ten seconds later; one that came whole is let be', first.open && first.again === true && first.at > 9500 && whole.open && whole.again === false, said(first) + ' | ' + said(whole));
+  }
+
+  // 87. letters made larger with a game open, in the phone's own settings: the board is measured again though nothing
+  // tells the page, all of it is there, the last line and the tale's page included, and its words are larger on the
+  // glass too; a game whose lines have the room is drawn as large as before
+  if (want(87)) {
+    /* how large the largest word in Guarani is on the glass, and what of the screen is not whole: a line of text
+       outside the window or cut by its card, a button */
+    const ctx = await b.newContext({ ...phone, viewport: { width: 390, height: 664 }, reducedMotion: 'reduce' }), p = await ctx.newPage(), cut = [], less = [];
+    const go = async (js) => { await p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(350); };
+    const look = () => p.evaluate(() => {
+      const f = document.getElementById('frame'), s = f.getBoundingClientRect().width / 390, out = []; let word = 0;
+      const name = (e) => (e.getAttribute('aria-label') || e.textContent).trim().replace(/\s+/g, ' ').slice(0, 30);
+      const hidden = (e) => { for (; e && e !== f; e = e.parentElement) { const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity < 0.05 || /rect\(0/.test(c.clip)) return true; } return false; };
+      /* what of the window, and of what cuts it, is there for it */
+      const room = (e) => { let top = 0, foot = innerHeight; for (let a = e.parentElement; a; a = a.parentElement) if (getComputedStyle(a).overflowY !== 'visible') { const r = a.getBoundingClientRect(); top = Math.max(top, r.top); foot = Math.min(foot, r.bottom); } return [top, foot]; };
+      const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) {
+        const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || e.closest('style, script, svg') || hidden(e)) continue;
+        const g = document.createRange(); g.selectNodeContents(w.currentNode); const [top, foot] = room(e), high = parseFloat(getComputedStyle(e).fontSize) * s;
+        for (const r of g.getClientRects()) { const blank = Math.max(0, (r.height - high) / 2); if (r.width > 1 && (r.top + blank < top - 1 || r.bottom - blank > foot + 1)) { out.push(name(e)); break; } if (e.closest('[lang="gn"]')) word = Math.max(word, r.height); }
+      }
+      f.querySelectorAll('a[href], button').forEach((e) => { const r = e.getBoundingClientRect(), [top, foot] = room(e); if (r.height > 2 && !hidden(e) && (r.top < top - 1 || r.bottom > foot + 1)) out.push('the button ' + name(e)); });
+      return { word, s, out: [...new Set(out)] };
+    });
+    await seeded(p, `return Object.assign(C.sample('g3', 'L2', 9), { home: 'g3' });`);
+    for (const [id, game, then] of [['g1u02n1', 'letters'], ['g1u05n1', 'pick'], ['g2u06n3', 'song'], ['g3u01n1', 'meet'], ['g3u02n1', 'tale'], ['g3u02n2', 'wh', 'Mirá bien la página'], ['g3u04n1', 'steps']]) {
+      await aA(p, 1); await go("app.act.go('Main');");
+      await go(`const C = window.tpCourse; app.setState({ cur: '${id}', game: '${game}', screen: C.screenOf('${game}', C.session('${id}')), walk: null, warmed: '${id}' });`);
+      if (then) { await p.locator('button', { hasText: then }).click(); await p.waitForTimeout(500); }
+      const was = await look(); was.out.forEach((x) => cut.push(game + ': ' + x));
+      for (const by of [1.15, 1.3]) {
+        await aA(p, by); await p.waitForTimeout(200); const now = await look();
+        now.out.forEach((x) => cut.push(game + ', letters ' + by + ' times larger: ' + x)); if (now.word < (1 + (by - 1) / 8) * was.word) less.push(game + ' ' + by + ': ' + Math.round(was.word) + ' px, then ' + Math.round(now.word));
+        if (game === 'pick' && now.s < 0.995 * was.s) less.push('pick, whose lines have the room, is drawn smaller: ' + [was.s, now.s].map((x) => x.toFixed(3)).join(', '));
+      }
+    }
+    check('letters made larger with a game open: all of it is still there', !cut.length, cut.slice(0, 6).join(' | '));
+    check('…and its words are larger on the glass', !less.length, less.join(' | '));
+    await ctx.close();
+  }
+
+  // 88. beside a drawing narrower than its window (a tablet's, a phone's with its browser's bars) the band of the
+  // path's sky fades away at its sides, and the house's; on a phone it goes on to the edge. The page's own ground goes
+  // on there with the screen's: no straight edge beside a big star, the star that lights up after it, the grades' sky,
+  // the strip of the vowels or the fireflies' hills
+  if (want(88)) {
+    /* (from a photograph: the rows where the colour 3 px inside a side of the drawing is not the one 2 px outside it. A
+       star that the side cuts is a few of them; the band was a third) */
+    const sides = [], edges = [];
+    for (const [w, h] of [[768, 1024], [390, 664], [390, 844]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' }), p = await ctx.newPage();
+      await seeded(p, `return Object.assign(C.sample('g3', 'L1', 6), { home: 'g3' });`); await p.waitForTimeout(400);
+      const seam = async () => p.evaluate(async (png) => {
+        const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode();
+        const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = im.width; c.height = im.height; g.drawImage(im, 0, 0);
+        const r = document.getElementById('box').getBoundingClientRect(), at = (x) => g.getImageData(Math.round(x), 0, 1, im.height).data;
+        if (r.left < 4) return null;
+        return [[r.left, -1], [r.right, 1]].map(([x, d]) => { const out = at(x + 2 * d), inn = at(x - 3 * d); let n = 0; for (let y = 0; y < im.height; y++) if ([0, 1, 2].some((k) => Math.abs(out[4 * y + k] - inn[4 * y + k]) > 6)) n++; return n; });
+      }, (await p.screenshot()).toString('base64'));
+      const main = await seam();
+      const ends = () => p.evaluate(() => [...document.querySelectorAll('#frame linearGradient[gradientUnits="userSpaceOnUse"]')].map((e) => [e.firstElementChild, e.lastElementChild].map((x) => getComputedStyle(x).stopOpacity).join()));
+      const path = await ends();
+      await p.evaluate(`((app) => { app.act.open('g3u01n2', 'house'); })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(600);
+      sides.push({ seam: main, path, house: await ends() });
+      for (const [name, js] of [['a big star', "app.setState({ cur: 'g1u03c', game: null, screen: 'Check', walk: null, earned: null });"], ['the sky', "app.act.go('Sky');"],
+        ['a new star', "app.setState({ cur: 'g3u01c', game: null, screen: 'Shine', walk: null, earned: null });"], ['the fireflies', "app.setState({ cur: 'g3u03n3', game: 'jars', screen: 'Jars', walk: null, warmed: 'g3u03n3' });"],
+        ['the vowels', "app.setState({ cur: 'g1u02n1', game: 'letters', screen: 'Letters', walk: null, warmed: 'g1u02n1' });"]]) {
+        await p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(900);
+        const rows = await seam(); if (h === 844 ? rows && !/vowels|fireflies/.test(name) : !rows || Math.max(...rows) > 24) edges.push(w + 'x' + h + ' ' + name + ': ' + JSON.stringify(rows));
+      }
+      await ctx.close();
+    }
+    const all = (list, is) => list.length > 1 && list.every((x) => x === is);
+    check('beside a drawing narrower than its window the band of the sky fades away, on the path and at the house; on a phone it goes on to the edge',
+      sides.slice(0, 2).every((x) => x.seam && Math.max(...x.seam) < 60 && all(x.path, '0,0') && all(x.house, '0,0')) && !sides[2].seam && all(sides[2].path, '1,1') && all(sides[2].house, '1,1'), JSON.stringify(sides));
+    check('…and there is no straight edge beside a big star, a new one, the sky of the grades, the strip of the vowels and the fireflies\' hills', !edges.length, edges.join(' | '));
   }
 
   await b.close();

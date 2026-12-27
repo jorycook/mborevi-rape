@@ -316,8 +316,10 @@ renderVals() {
 const s = this.state;
 const at = {};
 SCREENS.forEach((n) => { at[n] = s.screen === n; });
-/* what is behind a screen as it comes in, half seen for a moment: a page's paper, or the night */
-const ground = at.Story || at.Make || at.Grownups || at.Words ? '#FFF7EC' : 'linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%)';
+/* what is behind a screen as it comes in, half seen for a moment: a page's paper, or the night. On the site it is the
+   page's own ground, which index.html paints for each screen, so that no other colour shows at the drawing's sides */
+const site = window.__tpSite;
+const ground = site && typeof site.shows === 'function' ? 'transparent' : at.Story || at.Make || at.Grownups || at.Words ? '#FFF7EC' : 'linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%)';
 return { at, app: window.tpCourse.view(s), act: this.act, screenRef: this.screenRef, enter: this.entrance(s), ground };
 }
 }
