@@ -137,7 +137,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="position: relative; margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
 <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
-<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: 150px; box-sizing: border-box; padding: 6px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
+<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: calc(150px + max(0px, (var(--letters, 1) - 1.15) * 200px)); box-sizing: border-box; padding: 6px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
 <sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
 <svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
@@ -354,7 +354,7 @@ const bad = wrong.indexOf(k) >= 0, good = st.right && o.yes;
 const long = C.chars(o.gn).length, run = Math.max.apply(null, o.gn.split(' ').map((x) => C.chars(x).length));
 return {
 pic: o.pic, key: o.picKey, gn: o.gn, es: o.es, esVis: told ? 'visible' : 'hidden',
-size: long > 16 ? 72 : 84, gnSize: run > 13 ? '13px' : long > 16 ? '14px' : long > 10 ? '15px' : '16px',
+size: long > 16 ? 72 : 84, gnSize: (C.sized || ((px) => px + 'px'))(run > 13 ? 13 : long > 16 ? 14 : long > 10 ? 15 : 16, 90, o.gn),
 aria: o.gn + ': ' + o.es + (hint && o.yes ? ', brilla' : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
 shadow: good ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
@@ -435,7 +435,7 @@ listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: u
 page: {
 shut: !st.open, open: st.open, scene: pg.scene, gn: pg.gn, es: pg.es, aria: (quiet ? 'Voz apagada: un grande lee la página en voz alta: ' : mutes(pg.key) ? 'Sin voz todavía: un grande lee la página en voz alta: ' : 'Escuchar la página: ') + pg.es,
 talk: talk && st.on === 'page', mark: st.said && st.on === 'page' ? '#FFE7A3' : 'transparent',
-size: C.chars(pg.gn).length > 48 ? '15px' : '17px'
+size: (C.sized || ((px) => px + 'px'))(C.chars(pg.gn).length > 48 ? 15 : 17, 142, pg.gn)
 },
 /* (opened by keys or a screen reader, which first says what the page is: it is read a moment later) */
 look: (e) => {

@@ -90,9 +90,9 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <dc-import name="Mborevi" pose="{{ pose }}" size="104" talk="{{ talk }}" hint-size="104px,84px"></dc-import>
 </div>
 <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 8px">
-<a href="{{ cta.href }}" onClick="{{ cta.go }}" style="height: 60px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
+<a href="{{ cta.href }}" onClick="{{ cta.go }}" style="min-height: 60px; box-sizing: border-box; padding: 4px 12px; border-radius: 30px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">{{ cta.gn }}</span>
-<span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ cta.es }}</span>
+<span style="font-size: 15px; font-weight: 800; line-height: 1.2; text-wrap: balance; color: #5C4E86">{{ cta.es }}</span>
 </a>
 <sc-if value="{{ soon.on }}" hint-placeholder-val="{{ false }}">
 <div style="margin-top: 2px; font-size: 14px; font-weight: 700; line-height: 1.3; color: #E4DDFF; text-align: center">{{ soon.text }}</div>

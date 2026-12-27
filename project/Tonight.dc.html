@@ -61,7 +61,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex-shrink: 0">
 <sc-for list="{{ words }}" as="w" hint-placeholder-count="3">
 <sc-if value="{{ w.can }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ w.listen }}" aria-label="{{ w.aria }}" lang="gn" style="position: relative; min-width: 0; box-sizing: border-box; height: 92px; padding: 6px 4px; border-radius: 18px; background: {{ w.bg }}; color: #2A1B3D; border: 2px solid #3B2418; box-shadow: 0 3px 0 #3B2418; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<button type="button" onClick="{{ w.listen }}" aria-label="{{ w.aria }}" lang="gn" style="position: relative; min-width: 0; box-sizing: border-box; height: {{ chipH }}; padding: 6px 4px; border-radius: 18px; background: {{ w.bg }}; color: #2A1B3D; border: 2px solid #3B2418; box-shadow: 0 3px 0 #3B2418; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
 <svg viewBox="0 0 100 100" width="{{ w.ps }}" height="{{ w.ps }}" aria-hidden="true">
 <path d="{{ w.pic.f0.d }}" fill="{{ w.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ w.pic.rule }}"/>
 <path d="{{ w.pic.f1.d }}" fill="{{ w.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -79,7 +79,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </button>
 </sc-if>
 <sc-if value="{{ w.mute }}" hint-placeholder-val="{{ false }}">
-<div style="box-sizing: border-box; height: 92px; padding: 6px 4px; border-radius: 18px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<div style="box-sizing: border-box; height: {{ chipH }}; padding: 6px 4px; border-radius: 18px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
 <svg viewBox="0 0 100 100" width="{{ w.ps }}" height="{{ w.ps }}" aria-hidden="true">
 <path d="{{ w.pic.f0.d }}" fill="{{ w.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ w.pic.rule }}"/>
 <path d="{{ w.pic.f1.d }}" fill="{{ w.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -202,7 +202,7 @@ const sky = (title) => C.starfield('tonight', 390, 40, 760, 50, [[0, 90, 390, Ar
 const field = sky(s && s.kind === 'night' ? C.norm(s.gn) : 'Esta noche no hay juegos');
 const talk = !!(this.state.said && this.state.voiced);
 if (!s || s.kind !== 'night') {
-return { field, need: 844, kicker: '', kickerGn: '', title: 'Esta noche no hay juegos', sub: 'Volvé al camino.', words: [], games: [], pose: 'stand', talk, cta: { gn: 'Jaha!', es: '¡Vamos!', href: 'Main.dc.html', go: nav('Main') }, toMain: nav('Main') };
+return { field, need: 844, chipH: '92px', kicker: '', kickerGn: '', title: 'Esta noche no hay juegos', sub: 'Volvé al camino.', words: [], games: [], pose: 'stand', talk, cta: { gn: 'Jaha!', es: '¡Vamos!', href: 'Main.dc.html', go: nav('Main') }, toMain: nav('Main') };
 }
 const landing = this.landed(app);
 const unit = C.unit(s.grade, s.unit) || { gn: '', es: '', nights: [] };
@@ -263,12 +263,16 @@ listen: () => { this.setState({ on: i }); C.listen(this, 'w:' + C.fold(x.gn)); }
 const nextG = nextKey ? (C.nameOf ? C.nameOf(nextKey, s) : C.GAMES[nextKey]) : null;
 /* the button says what its tap opens: the words from before, on a night that starts with them */
 const warm = nextKey === 'meet' && C.recalls && C.recalls(app, s);
+/* a night with phrases or whole sentences among its words: with larger letters they take more lines, and the cards are
+   taller by as much, so that each keeps a picture to see */
+const most = Math.max.apply(null, words.map((w) => (/\s/.test(w.gn) ? Array.from(C.norm(w.gn)).length : 0)).concat(0));
+const chipH = most > 8 ? 'calc(92px + (var(--letters, 1) - 1) * ' + (most > 22 ? 160 : most > 14 ? 100 : 60) + 'px)' : '92px';
 /* how short this night's list can be drawn (index.html, fit): by its rows of words, and what takes a second line, a
    title of over 20 letters or a game's name of over 22 */
 const over = (text, most) => Array.from(text).length > most;
 const need = 560 + 100 * Math.ceil(words.length / 3) + (over(C.norm(s.gn), 20) ? 33 : 0) + 21 * games.filter((g) => over(g.gn, 22)).length;
 return {
-field, need,
+field, need, chipH,
 /* the night's place in Spanish, then the unit's name, marked as Guarani */
 kicker: ('Noche ' + s.night + ' de ' + unit.nights.length + ' · unidad ' + s.unit + (unit.gn ? ' · ' : '')).toUpperCase(),
 kickerGn: C.norm(unit.gn || '').toUpperCase(),

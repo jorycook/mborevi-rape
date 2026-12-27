@@ -4933,7 +4933,17 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
         if (Math.abs(now.s / was - 1) > 0.06) jumps.push(`${name}, question ${r + 1} ${what}: ${was.toFixed(3)}, then ${now.s.toFixed(3)}`);
       }
     }
-    check('…and a card that gets its words keeps a picture to see', seen > 450 && !small.length, small.slice(0, 4).join(' | ') || seen + ' pictures');
+    /* (and the cards of a night whose words are whole sentences, of up to four lines, and the answers of a tale's questions) */
+    for (const by of [1.15, 1.3]) for (const [id, screen, game, least] of [['g3u01n3', 'Tonight', null, 24], ['g3u02n2', 'Map', 'wh', 40]]) {
+      await aA(p, by); await go("window.__tpSalt = 'fit1'; app.act.go('Main');");
+      await go(`app.setState({ cur: '${id}', game: ${JSON.stringify(game)}, screen: '${screen}', walk: null, warmed: '${id}' });`);
+      for (let k = 0; k < (game ? 8 : 1); k++) {
+        if (game) { await p.evaluate(`((b) => { b.setState({ t: ${k >> 2}, q: ${k % 4}, right: false, wrong: [] }); })(${BOARD('onBack')})`); await p.waitForTimeout(60); }
+        const pics = await p.evaluate(() => [...document.querySelectorAll('#frame [data-need] button > svg[viewBox="0 0 100 100"]')].map((e) => { const c = e.getBoundingClientRect(); return Math.round(Math.min(c.width, c.height)); }));
+        seen += pics.length; if (!pics.length || Math.min(...pics) < least) small.push(`${id} ${screen}, letters ${by} times larger${game ? ', question ' + (k + 1) : ''}: pictures of ${pics} px`);
+      }
+    }
+    check('…and a card that gets its words keeps a picture to see', seen > 500 && !small.length, small.slice(0, 4).join(' | ') || seen + ' pictures');
     check('…the drawing as large as the first question was', !jumps.length, jumps.slice(0, 4).join(' | '));
     /* a long word in its box, a sentence written in Mborevi'i's bubble (the voice off) on the screen, over no title
        (the deal is always the same here too: with this one the day game asks for its three longest sentences) */

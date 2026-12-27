@@ -84,10 +84,11 @@ fireflies, `jars`, whose board is `project/Jars.dc.html`:
    (`C.jarsPlan`), so that a test plays the rounds the child gets; in `gamesFor`, what is played in its place where too
    little can be heard; in `C.sampleOf`, the night its board shows by itself.
 2. **The board.** It listens with `C.listen`, tells a screen reader how it goes with `C.told`, helps with `C.idle`,
-   takes no tap for an answer that was meant for the question before (`C.hasty`), and ends with the star and «Jaha!».
-   Its root says how short it can be drawn (`data-need`), and its animations are those of `tests/keyframes.css`, word
-   for word; a new one goes there and into `App.dc.html` too. What it takes from the engine that an older version lacks,
-   it checks for first.
+   takes no tap for an answer that was meant for the question before (`C.hasty`), and ends with the star and «Jaha!»,
+   when its state is `finished` (`fits.js` looks there that the end fits as well, and fails for a game whose end it does
+   not find). Its root says how short it can be drawn (`data-need`), and its animations are those of
+   `tests/keyframes.css`, word for word; a new one goes there and into `App.dc.html` too. What it takes from the engine
+   that an older version lacks, it checks for first.
 3. **Where the app finds it:** `SCREENS` and its `dc-import` in `project/App.dc.html`; `BOARDS`, and `GROUND` (the
    colour beside the drawing), in `index.html`; its place in `project/canvas.json`.
 4. **Its picture,** `g:jars`, in `tools/art/pics.js` ([Pictures](pictures.md)), and the words it says besides the
