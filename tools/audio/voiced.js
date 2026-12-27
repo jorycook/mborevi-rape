@@ -5,6 +5,7 @@
 // (window.__tpSoundHashes: the start of the SHA-1 of its text), which the public site puts in the file's address
 // (tp-sound-g1.js?v=…), so that a copy the browser keeps never lags behind this index. install.py and merge_clips.py
 // run it after writing the clip files; tests/test-engine.js fails when the index or the versions and the files differ.
+// project/tp-sound.js has a version of its own, in index.html, which is then written too (tools/files.js).
 // Usage: node tools/audio/voiced.js [--check]
 const fs = require('fs');
 const path = require('path');
@@ -21,7 +22,8 @@ function keys() {
 }
 function hashes() {
   const out = {};
-  for (const f of FILES) out[f] = crypto.createHash('sha1').update(fs.readFileSync(path.join(PROJECT, f))).digest('hex').slice(0, 10);
+  /* (each as Git keeps it, with LF at the ends of its lines, as tools/files.js takes the others) */
+  for (const f of FILES) out[f] = crypto.createHash('sha1').update(fs.readFileSync(path.join(PROJECT, f), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 10);
   return out;
 }
 const LINE = (k) => 'window.__tpVoiced = window.__tpVoiced || ' + JSON.stringify(k) + ';';
@@ -57,4 +59,6 @@ if (process.argv.includes('--check')) {
   else out = out.replace(/^(window\.__tpVoiced = .*)$/m, (all) => all + '\n' + hashLine);
   fs.writeFileSync(file, out);
   console.log('wrote the index of ' + Object.keys(keys()).length + ' clips and the versions of ' + FILES.length + ' sound files into project/tp-sound.js');
+  /* (a project of a test's own has no page) */
+  if (fs.existsSync(path.join(PROJECT, '..', 'index.html'))) console.log('wrote the versions of ' + require('../files.js').write() + ' files into index.html');
 }

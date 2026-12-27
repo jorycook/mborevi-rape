@@ -3,7 +3,9 @@
 # @expo-google-fonts/nunito 0.4.2, Google Fonts version 3.602; SIL Open Font License 1.1, no reserved font name):
 # the characters of Google's latin, latin-ext and vietnamese subsets plus every combining mark (U+0300-036F), in one
 # file per weight, so that a letter and its mark (g̃ is g + U+0303) are drawn by the same font. Its @font-face rules
-# are in runtime/fonts/fonts.css. Needs npm and Python with fontTools and brotli (pip install fonttools brotli).
+# are in runtime/fonts/fonts.css. A phone that has a font does not ask for it again: a file that comes out otherwise
+# than it was takes a new name, here and there (tests/test-files.js says which one; docs/offline.md says why).
+# Needs npm and Python with fontTools and brotli (pip install fonttools brotli).
 # Usage: tools/fonts/subset-nunito.sh [python]
 set -euo pipefail
 PY=${1:-python3}

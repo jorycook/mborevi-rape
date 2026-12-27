@@ -1,7 +1,22 @@
 /* The service worker (sw.js: the site's files kept on the phone) run in Node beside a network, a cache and a clock of
    the test's own:
-   - with a connection every file comes from the network, whatever is kept (and also when the phone's Cache Storage
-     answers nothing), and its copy is kept: one per file, whatever its ?v=, the start page's under both of its
+   - a file whose address names its version (?v= and the first ten signs of its SHA-1), and React and the letters, are
+     answered by the copy at once, unmarked, and nothing is asked or written, whatever mark a deploy gave them and
+     however full the phone is; but only by a copy that is that very version, whatever address it came under, which the
+     answer names. Where it is another, or cannot be read, or the browser cannot work out which it is, the file is asked
+     for, past the browser's own cache: a site caught between two versions gives the one before, and the next visit is
+     right;
+   - the start page is the one the site has today: one that the browser's own cache gave, minutes old or, where a tab is
+     opened again, of any age, is asked for once more past it, and serves only where nothing better comes. A page that
+     the site has just sent is not, however far the phone's clock is from the site's, from the second visit on;
+   - once after each deploy the site is asked for the size of each file whose copy is from before it, with no body: a
+     copy of another size, though it is the version that the address names (somebody changed the file and not the list),
+     is asked for from the next visit on, until the site's own has taken its place. On the days that follow nothing is
+     asked for, though the site's servers give one deploy marks that are seconds apart; a look taken minutes after a
+     deploy, which a server that is behind may have answered, is taken once more at the next visit; and one that a visit
+     closed early never took is taken after the next deploy;
+   - with a connection every other file comes from the network, whatever is kept (and also when the phone's Cache
+     Storage answers nothing), and its copy is kept: one per file, whatever its ?v=, the start page's under both of its
      addresses; a file that has not changed is not written again, but a second copy that a browser closed halfway left
      goes;
    - with none, a request dropped, or a site in trouble (503, 429), the copy answers, marked; a file with no copy fails
@@ -37,9 +52,10 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { createHash } = require('crypto');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 const SITE = 'https://site.test/app/';
-const MARK = 'sw-2';
+const MARK = 'sw-2', LOOK = 'sw-look';
 const problems = [];
 const bad = (t) => problems.push(t);
 let checks = 0;
@@ -53,18 +69,19 @@ const bare = (u) => u.split('?')[0];
    it), frozen (almost out of space: it keeps what it has and writes nothing, whatever is let go of), or killed after so
    many steps; and how many were made. An answer taken out of a cache and neither read nor cancelled (P.open) keeps the
    room of its copy, also once the copy is let go of, for as long as the page or the worker that took it is there
-   (Chromium does so on the phone's disk) */
+   (Chromium does so on the phone's disk). A copy that has come to harm (torn) breaks off as it is read */
 const phone = () => {
   const store = {};
   const P = { store, full: false, room: Infinity, frozen: false, steps: Infinity, killed: false, writes: 0, meanwhile: null, open: new Set() };
+  const size = (x) => (x.url === SITE + LOOK ? 0 : x.text.length); /* (some hundred bytes, beside files of a megabyte) */
   P.used = () => {
     const l = Object.values(store).flat(), gone = [...new Set([...P.open].map((a) => a.x))].filter((x) => !l.includes(x));
-    return l.concat(gone).reduce((n, x) => n + x.text.length, 0);
+    return l.concat(gone).reduce((n, x) => n + size(x), 0);
   };
   const lend = (x) => {
     const mine = P.open, a = { x };
     if (x.text) mine.add(a);
-    const body = new ReadableStream({ pull(c) { mine.delete(a); if (x.text) c.enqueue(new TextEncoder().encode(x.text)); c.close(); }, cancel() { mine.delete(a); } }, { highWaterMark: 0 });
+    const body = new ReadableStream({ pull(c) { mine.delete(a); if (x.torn) return c.error(new TypeError('ERR_CACHE_READ_FAILURE')); if (x.text) c.enqueue(new TextEncoder().encode(x.text)); c.close(); }, cancel() { mine.delete(a); } }, { highWaterMark: 0 });
     return new Response(body, { status: 200, headers: x.headers });
   };
   const step = async () => { await null; if (P.killed) return new Promise(() => {}); if (P.steps-- <= 0) { P.killed = true; return new Promise(() => {}); } };
@@ -75,8 +92,8 @@ const phone = () => {
       async match(r, o) { await null; const x = find(r, o)[0]; return x ? lend(x) : undefined; },
       async keys(r, o) { await null; return (r === undefined ? list().slice() : find(r, o)).map((x) => ({ url: x.url })); },
       async put(r, res) {
-        const text = await res.text(), none = P.frozen || P.full === true || (P.full && text.length > P.full) || P.used() + text.length > P.room;
-        const url = address(r);
+        const text = await res.text(), url = address(r), more = size({ url, text });
+        const none = P.frozen || P.full === true || (P.full && more > P.full) || P.used() + more > P.room;
         if (P.meanwhile) P.meanwhile(name, url);
         await step();
         if (none) throw new Error('QuotaExceededError');
@@ -92,35 +109,42 @@ const phone = () => {
     has: async (n) => { await null; return n in store; },
     open: async (n) => { await null; if (!store[n]) store[n] = []; return cache(n); }, keys: async () => Object.keys(store), delete: async (n) => { await step(); const had = n in store; delete store[n]; return had; } };
   /* what is kept: each file's address (without the site's, nor the «next» of a copy beside it) and its text; and how
-     many copies there are in all */
-  P.kept = () => Object.fromEntries(Object.values(store).flat().filter((x) => x.url !== SITE + MARK).map((x) => [x.url.slice(SITE.length).replace(/[?&]next$/, ''), x.text]).sort());
-  P.count = () => Object.values(store).flat().filter((x) => x.url !== SITE + MARK).length;
+     many copies there are in all (the worker's own two notes, its mark and its last look at the copies, are none) */
+  const files = () => Object.values(store).flat().filter((x) => x.url !== SITE + MARK && x.url !== SITE + LOOK);
+  P.kept = () => Object.fromEntries(files().map((x) => [x.url.slice(SITE.length).replace(/[?&]next$/, ''), x.text]).sort());
+  P.count = () => files().length;
   P.marked = () => (store['mborevi-rape-1'] || []).some((x) => x.url === SITE + MARK);
   /* whoever took copies out has done with every one of them */
   P.done = (who) => { checks++; if (!P.killed && P.open.size) bad(who + ' holds on to copies it only looked at: ' + [...new Set([...P.open].map((a) => a.x.url.slice(SITE.length)))].join(', ')); };
   return P;
 };
-/* the worker on a phone, on a network: net(address) is an answer, or a promise of one */
-const worker = (P, net) => {
+/* (at once, so that no check hangs on how long the machine takes) */
+const CRYPTO = { subtle: { digest: async (kind, body) => { if (kind !== 'SHA-1') throw new Error(kind); return new Uint8Array(createHash('sha1').update(new Uint8Array(body)).digest()).buffer; } } };
+/* the worker on a phone, on a network: net(address) is an answer, or a promise of one; head(address), one to a request
+   that brings no file (HEAD), which finds nobody unless a check says otherwise */
+const worker = (P, net, head) => {
   const on = {}, clock = { now: 1e12, queue: [] }, waiting = new Set();
   P.open = new Set();
-  const self = { AbortController, addEventListener: (t, f) => { on[t] = f; }, skipWaiting() { W.turns++; }, clients: { claim: async () => {} }, registration: { scope: SITE } };
-  const asked = [];
+  const self = { AbortController, crypto: CRYPTO, addEventListener: (t, f) => { on[t] = f; }, skipWaiting() { W.turns++; }, clients: { claim: async () => {} }, registration: { scope: SITE } };
+  const asked = [], past = [], heads = [];
   const gone = [];
   vm.runInNewContext(SRC, { self, caches: P.caches, Headers, Response, Request, URL, Promise, console,
     get AbortController() { if (!self.AbortController) throw new ReferenceError('AbortController is not defined'); return self.AbortController; },
     fetch: (r, o) => {
+      if (o && o.method === 'HEAD') { heads.push(address(r).slice(SITE.length) + ' ' + o.cache); return Promise.resolve().then(() => (head || never)(address(r), o)).then((res) => new Response(null, { status: res.status, headers: res.headers })); }
       asked.push(address(r));
-      const sent = Promise.resolve().then(() => net(address(r))), stop = o && o.signal && new Promise((_, no) => o.signal.addEventListener('abort', () => { gone.push(address(r)); no(new DOMException('let go of', 'AbortError')); }));
+      if (o && o.cache) past.push(address(r).slice(SITE.length) + ' ' + o.cache);
+      const sent = Promise.resolve().then(() => net(address(r), o)), stop = o && o.signal && new Promise((_, no) => o.signal.addEventListener('abort', () => { gone.push(address(r)); no(new DOMException('let go of', 'AbortError')); }));
       return Promise.race([sent, r.dropped, stop].filter(Boolean));
     },
-    Date: { now: () => clock.now },
+    Date: { now: () => clock.now, parse: Date.parse },
     setTimeout: (f, ms) => { const t = { f, at: clock.now + ms }; clock.queue.push(t); return t; },
     clearTimeout: (t) => { clock.queue = clock.queue.filter((x) => x !== t); } });
-  const W = { asked, gone, self, P, waits: [], turns: 0 };
+  const W = { asked, past, heads, gone, self, P, clock, waits: [], turns: 0 };
   /* a request: what it was answered with, once it is (text, whether it is marked as the copy), and when (o.cold: for a
      page, as the worker starts; that request is the browser's own, and Chromium lets go of it once the page has its
-     answer) */
+     answer; o.early: in a browser from before 2017, which takes no word of what to wait for once the event is over;
+     o.cache: how it is to use the browser's own cache) */
   W.ask = (url, o) => {
     const got = { at: null, text: null, mark: false, error: null, left: false }, t0 = clock.now;
     let taken = false;
@@ -129,9 +153,11 @@ const worker = (P, net) => {
     let drop = () => {};
     const dropped = o && o.cold && new Promise((_, no) => { drop = () => no(new TypeError('Failed to fetch')); });
     if (dropped) dropped.catch(() => {});
-    on.fetch({ request: { url: new URL(url, SITE).href, method: (o && o.method) || 'GET', headers, mode: (o && o.mode) || 'no-cors', dropped }, waitUntil: (p) => W.waits.push(p),
-      respondWith: (p) => { taken = true; Promise.resolve(p).then(drop, drop); Promise.resolve(p).then(async (r) => { got.at = clock.now - t0; got.mark = r.headers.get('X-Mborevi-Copy') === '1'; got.tag = r.headers.get('etag'); try { got.text = await r.text(); } catch (e) { got.error = String(e.message || e); } }, (e) => { got.at = clock.now - t0; got.error = String(e.message || e); }); } });
+    let over = false;
+    on.fetch({ request: { url: new URL(url, SITE).href, method: (o && o.method) || 'GET', headers, mode: (o && o.mode) || 'no-cors', cache: (o && o.cache) || 'default', dropped }, waitUntil: (p) => { if (over && o && o.early) throw new Error('InvalidStateError'); W.waits.push(p); },
+      respondWith: (p) => { taken = true; Promise.resolve(p).then(drop, drop); Promise.resolve(p).then(async (r) => { got.at = clock.now - t0; got.mark = r.headers.get('X-Mborevi-Copy') === '1'; got.is = r.headers.get('X-Mborevi-Version'); got.tag = r.headers.get('etag'); try { got.text = await r.text(); } catch (e) { got.error = String(e.message || e); } }, (e) => { got.at = clock.now - t0; got.error = String(e.message || e); }); } });
     got.left = !taken;
+    over = true;
     return got;
   };
   const rest = () => { if ([...waiting].every((got) => got.left || got.at !== null)) P.done('the worker'); };
@@ -139,12 +165,13 @@ const worker = (P, net) => {
   W.fire = async (type, more) => { const waits = []; on[type](Object.assign({ waitUntil: (p) => waits.push(p) }, more || {})); await settle(); await Promise.race([Promise.all(waits), settle()]); };
   return W;
 };
-/* an answer of the site: with its ETag and its length, as GitHub Pages gives them (o.bare: without); and how many of
-   them the worker has read to their end, to keep them */
+/* an answer of the site: with its ETag and its length, as GitHub Pages gives them (o.bare: without; o.deploy: under a
+   mark that is another at each deploy, also where the file is the same); and how many of them the worker has read to
+   their end, to keep them */
 let read = 0;
 const answer = (text, o) => {
   const bare = typeof text !== 'string' || (o && o.bare);
-  const r = new Response(text, { status: (o && o.status) || 200, headers: bare ? {} : { etag: 'W/"' + text + '"', 'content-length': String(text.length) } });
+  const r = new Response(text, { status: (o && o.status) || 200, headers: bare ? {} : { etag: 'W/"' + ((o && o.deploy) || text) + '"', 'content-length': String(text.length) } });
   Object.defineProperty(r, 'type', { value: 'basic' });
   Object.defineProperty(r, 'redirected', { value: !!(o && o.redirected) });
   const clone = r.clone.bind(r);
@@ -181,6 +208,270 @@ const ALL = FILES.map(bare).sort();
     const err = worker(P, () => answer('gone', { status: 404 })), d = err.ask('runtime/dc.js'), e = worker(P, () => answer('portal', { redirected: true })), f = e.ask('runtime/dc.js');
     await err.pass(10); await e.pass(10);
     same('an error, or an answer that came by a redirect, is answered as it is and not kept', [d.text, f.text, P.kept()['runtime/dc.js']], ['gone', 'portal', 'runtime/dc.js one']);
+  }
+  /* what the copy answers at once: a file whose address names its version, and those that never change under a name */
+  {
+    const sign = (text) => createHash('sha1').update(text).digest('hex').slice(0, 10), at = (file, text) => file + '?v=' + sign(text);
+    const VOICE = 'project/tp-sound-g1.js', REACT = 'runtime/vendor/react.production.min.js', LETTERS = 'runtime/fonts/nunito-700-normal.woff2', RUNTIME = 'runtime/dc.js', FACES = 'runtime/fonts/fonts.css';
+    /* the site after a deploy (its number): this voice, and every other file as it always was, each under a new mark */
+    const site = (deploy, voice) => (u) => { const f = bare(u).slice(SITE.length), text = f === VOICE ? voice : f; return answer(text, { deploy: deploy + ' ' + text.length }); };
+    /* a visit: what it asks for, then the files handed over, once the app has started */
+    const open = async (P, net, asks, o) => { const W = worker(P, net); if (o) o(W); P.writes = 0; const got = asks.map((f) => (Array.isArray(f) ? W.ask(...f) : W.ask(f))); await W.pass(10); await W.fire('message', { data: { keep: asks.map((f) => [].concat(f)[0]) } }); await W.pass(10); return { W, got, texts: got.map((g) => g.text), marks: got.map((g) => g.mark), at: got.map((g) => g.at), asked: W.asked.map((u) => u.slice(SITE.length)).sort() }; };
+    const ONE = [at(VOICE, 'voice one'), REACT, LETTERS, FACES, RUNTIME], SAID = ['voice one', REACT, LETTERS, FACES, RUNTIME], SURE = 3, no = ONE.map(() => false);
+    const phoneOf = async () => { const P = phone(); await open(P, site(1, 'voice one'), ONE); return P; };
+    let P = phone(), r = await open(P, site(1, 'voice one'), ONE);
+    same('a file the phone has not got is asked for, whatever its address says; and kept', [r.texts, r.asked, Object.keys(P.kept()).sort()], [SAID, ONE.slice().sort(), ONE.slice().sort()]);
+    r = await open(P, site(2, 'voice one'), ONE);
+    same('after a deploy that changed nothing of it, the voice, React and the letters are answered by the copy at once, unmarked, and not asked for; the others are, and written again', [r.texts, r.marks, r.at, r.asked, P.writes, P.count()], [SAID, no, no.map(() => 0), ONE.slice(SURE).sort(), 2, ONE.length]);
+    same('…and the answer says which version it is, where the address names one, and only then', r.got.map((g) => g.is), [sign('voice one'), null, null, null, null]);
+    r = await open(P, never, ONE.slice(0, SURE));
+    same('…on a line that answers nothing too', [r.texts, r.marks, r.at, r.asked], [SAID.slice(0, SURE), no.slice(0, SURE), [0, 0, 0], []]);
+    r = await open(P, down, ONE);
+    same('…and without a connection, where the others are marked', [r.texts, r.marks], [SAID, [false, false, false, true, true]]);
+    r = await open(P, site(2, 'voice one'), [at(VOICE, 'voice one') + '&r=2', at(VOICE, 'voice one') + '#x']);
+    same('…asked for a second time, at an address of its own, too', [r.texts, r.asked, P.writes, P.count()], [['voice one', 'voice one'], [], 0, ONE.length]);
+    /* a new version */
+    r = await open(P, site(3, 'voice two'), [at(VOICE, 'voice two')]);
+    same('a new version is asked for, and takes the place of the one before', [r.texts, r.asked, P.kept()[at(VOICE, 'voice two')], P.count()], [['voice two'], [at(VOICE, 'voice two')], 'voice two', ONE.length]);
+    r = await open(P, site(4, 'voice two'), [at(VOICE, 'voice two')]);
+    same('…and is answered at once from the next visit on', [r.texts, r.asked], [['voice two'], []]);
+    /* the site caught between two versions: the page says the new one, and its server still gives the one before. A
+       phone that has that one, under its own address and with its mark; and a phone that has none */
+    for (const [who, make] of [['a phone that has it', phoneOf], ['a phone that has none', async () => phone()]]) {
+      P = await make();
+      const NEW = at(VOICE, 'voice two');
+      r = await open(P, site(1, 'voice one'), [NEW]);
+      same('a site caught between two versions gives the voice before under the new address, ' + who + ': it is given, and kept', [r.texts, r.marks, Object.values(P.kept()).filter((t) => /^voice/.test(t))], [['voice one'], [false], ['voice one']]);
+      r = await open(P, down, [NEW]);
+      same('…without a connection that copy answers, marked, for it is not the one that was asked for', [r.texts, r.marks, r.got[0].is], [['voice one'], [true], null]);
+      r = await open(P, site(2, 'voice two'), [NEW]);
+      same('…and the next visit asks again, past the browser\'s own cache, and has the new one', [r.texts, r.W.past, P.kept()[NEW]], [['voice two'], [NEW + ' no-cache'], 'voice two']);
+      r = await open(P, site(3, 'voice two'), [NEW]);
+      same('…which is then answered at once', [r.texts, r.asked], [['voice two'], []]);
+    }
+    /* a script that the page has just had from the site, past the browser's own cache, and now runs: that cache may
+       give it, so that what runs is what was read; a minute later no more. And what the page wants from that cache it
+       has from there */
+    P = await phoneOf(); P.frozen = true;
+    { const W = worker(P, site(3, 'voice two')), NEW = at(VOICE, 'voice two'), want = async (o) => { const n = W.asked.length; W.past.length = 0; const g = W.ask(NEW, o); await W.pass(10); return [g.text, W.asked.length - n, W.past.length]; };
+      same('a file that the page has just had, past the browser\'s own cache, may come from there for a minute', [await want(), await want({ cache: 'no-cache' }), await want(), (await W.pass(61000), await want()), await want({ cache: 'force-cache' })],
+        [['voice two', 1, 1], ['voice two', 1, 0], ['voice two', 1, 0], ['voice two', 1, 1], ['voice two', 1, 0]]); }
+    /* a full phone */
+    P = await phoneOf(); P.full = true;
+    r = await open(P, site(2, 'voice one'), ONE);
+    same('on a full phone they are answered at once all the same, and nothing gives way', [r.texts, r.asked, P.writes, Object.values(P.kept()).sort()], [SAID, ONE.slice(SURE).sort(), 0, SAID.slice().sort()]);
+    r = await open(P, site(3, 'voice two'), [at(VOICE, 'voice two'), REACT]);
+    same('…a new version that finds no room is given, not kept, and the copy before stays', [r.texts, r.asked, P.kept()[ONE[0]]], [['voice two', REACT], [at(VOICE, 'voice two')], 'voice one']);
+    r = await open(P, down, [at(VOICE, 'voice two')]);
+    same('…to answer, marked, without a connection', [r.texts, r.marks], [['voice one'], [true]]);
+    P = phone(); await open(P, site(1, 'voice one'), [at(VOICE, 'voice two'), REACT]); P.full = true;
+    r = await open(P, site(1, 'voice one'), [at(VOICE, 'voice two')]);
+    same('…and one the site was caught giving under the new address is asked for at each visit until the site has the new one', [r.texts, r.asked.length], [['voice one'], 1]);
+    r = await open(P, site(2, 'voice two'), [at(VOICE, 'voice two')]);
+    same('…which is then given, though there is no room to keep it', [r.texts, r.marks, r.asked.length], [['voice two'], [false], 1]);
+    P.full = false;
+    await open(P, site(2, 'voice two'), [at(VOICE, 'voice two')]); r = await open(P, site(3, 'voice two'), [at(VOICE, 'voice two')]);
+    same('…and with room again it is kept, and answered at once', [r.texts, r.asked, P.count()], [['voice two'], [], 2]);
+    /* a browser that cannot work out what a copy is; one that takes no word of what to wait for once the event is over;
+       one that cannot let go of a request */
+    P = await phoneOf();
+    r = await open(P, site(2, 'voice one'), ONE, (W) => { delete W.self.crypto; });
+    same('in a browser that cannot work out what a copy is, every file whose address names a version is asked for, as any other', [r.texts, r.asked, r.W.past], [SAID, [ONE[0]].concat(ONE.slice(SURE)).sort(), []]);
+    r = await open(P, site(2, 'voice one'), ONE, (W) => { W.self.crypto = {}; });
+    same('…nor one that says so', [r.texts, r.asked], [SAID, [ONE[0]].concat(ONE.slice(SURE)).sort()]);
+    r = await open(P, site(3, 'voice two'), [[at(VOICE, 'voice two'), { early: true }], [REACT, { early: true }]], (W) => { delete W.self.AbortController; });
+    same('a browser from before 2017 is given the answers too, and they are kept', [r.texts, P.kept()[at(VOICE, 'voice two')], r.W.waits], [['voice two', REACT], 'voice two', []]);
+    /* a copy that has come to harm */
+    P = await phoneOf();
+    P.store['mborevi-rape-1'].forEach((x) => { x.torn = true; });
+    r = await open(P, site(2, 'voice one'), ONE);
+    same('a copy that cannot be read to its end is no answer: the file is asked for', [r.texts, r.marks, r.asked], [SAID, no, ONE.slice().sort()]);
+    r = await open(P, site(3, 'voice one'), ONE);
+    same('…and the site\'s own is kept in its place', [r.texts, r.asked, P.count()], [SAID, ONE.slice(SURE).sort(), ONE.length]);
+    /* …or that says nothing, no browser seen doing it: three seconds, and then not at all for a minute */
+    P = await phoneOf();
+    P.caches = Object.assign({}, P.caches, { open: never });
+    { const W = worker(P, site(2, 'voice one')), a = ONE.map((f) => W.ask(f));
+      await W.pass(2900); const waited = a.map((g) => g.at);
+      await W.pass(200); const b = W.ask(ONE[0]);
+      await W.pass(10); const quick = b.at; await W.pass(61000); const c = W.ask(REACT);
+      await W.pass(2900); const again = c.at; await W.pass(200);
+      same('where the phone\'s Cache Storage answers nothing the network does, after three seconds; for the next minute at once', [waited, a.map((g) => [g.text, g.at]), quick, b.text, again, c.at, c.text],
+        [[null, null, null, 0, 0], SAID.map((t, i) => [t, i < SURE ? 3000 : 0]), 0, 'voice one', null, 3000, REACT]); }
+    /* what is not such an address: a version of another kind, a file opened as a page, the letters' licence */
+    const LIKE = ['project/tp-sound-g1.js?v=4', 'project/tp-sound-g1.js?v=' + sign('voice one').toUpperCase().replace(/^./, 'A'), 'project/tp-sound-g1.js?v=' + sign('voice one') + '0', 'project/tp-sound-g1.js?rev=' + sign('voice one'), 'runtime/vendor/LICENSE-react.txt', 'runtime/fonts/OFL-nunito.txt', 'project/vendor/x.js'];
+    P = phone(); await open(P, site(1, 'voice one'), LIKE);
+    r = await open(P, site(2, 'voice one'), LIKE.concat([[at(VOICE, 'voice one'), { mode: 'navigate' }]]));
+    same('any other address is asked for, and so is a file opened as a page', r.asked.length, LIKE.length + 1);
+    /* the files handed over: one that is there under another address is not asked for once more */
+    P = await phoneOf();
+    { const W = worker(P, site(2, 'voice one')); await W.fire('message', { data: { keep: [at(VOICE, 'voice one') + '&r=2', at(VOICE, 'voice two'), '?from=here', LETTERS, 'project/tp-sound-g2.js?v=0123456789'] } }); await W.pass(10);
+      same('of the files the page hands over only those with no copy at all, under whatever address, are asked for', W.asked.map((u) => u.slice(SITE.length)), ['?from=here', 'project/tp-sound-g2.js?v=0123456789']); }
+    /* a deploy that brings a new version, the browser closed after any step of the writing: every file has a copy, the
+       app opens without a connection, and the next visit has the new version */
+    let shut = 0;
+    for (let steps = 0, on = true; on && steps < 60; steps++) {
+      P = await phoneOf(); P.steps = steps;
+      const TWO = [at(VOICE, 'voice two')].concat(ONE.slice(1));
+      await open(P, site(2, 'voice two'), TWO);
+      on = P.killed; P.killed = false; P.steps = Infinity;
+      if (on) shut++;
+      const off = await open(P, down, TWO), next = await open(P, site(3, 'voice two'), TWO);
+      same('closed after ' + steps + ' steps of a deploy that brings a new voice: without a connection every file answers, and the next visit has the new one', [/^voice (one|two)$/.test(off.texts[0]), off.texts.slice(1), next.texts, P.count()], [true, SAID.slice(1), ['voice two'].concat(SAID.slice(1)), ONE.length]);
+    }
+    if (shut < 4) bad('only ' + shut + ' steps of a deploy with a new voice were tried');
+  }
+  /* the start page as the site has it today: the browser's own cache may give one that is up to ten minutes old, or of
+     any age where a tab is opened again or gone back to. (own: what that cache gives, sent so many seconds ago; now:
+     what comes past it) */
+  {
+    const sent = (text, ago, o) => { const r = answer(text, o); r.headers.set('date', new Date(1e12 - 1000 * ago).toUTCString()); return r; };
+    const visit = async (own, now, o, url) => { const P = await visited('one'), W = worker(P, (u, how) => (how && how.cache ? now() : own())), a = W.ask(url || '', Object.assign({ mode: 'navigate' }, o)); await W.pass(10); return [a.text, a.mark, W.asked.length, W.past.length, P.kept()[''], P.kept()['index.html']]; };
+    const three = () => sent('three', 0), kept = (t) => [t, false, t, t].concat([]);
+    const row = (text, asked, past, k) => [text, false, asked, past, k || text, k || text];
+    same('a start page that the site has just sent is taken as it comes', await visit(() => sent('two', 1), three), row('two', 1, 0));
+    for (const ago of [21, 180, 599]) same('one that is ' + ago + ' seconds old came from the browser\'s own cache: it is asked for past it', await visit(() => sent('two', ago), three), row('three', 2, 1));
+    { const P = await visited('one'), ask = async (W) => { const a = W.ask('', { mode: 'navigate' }); await W.pass(10); return a.text; }, net = (u, how) => (how && how.cache ? three() : sent('two', 1)), W = worker(P, net);
+      const first = await ask(W), again = await ask(W), other = worker(phone(), net);
+      await other.fire('message', { data: { keep: [''] } }); await other.pass(10);
+      same('…or that has come already, some seconds ago, to this worker or, on a first visit, before it was there', [first, again, W.past.length, await ask(other)], ['two', 'three', 1, 'three']); }
+    same('…under its other address too', await visit(() => sent('two', 180), three, null, 'index.html?from=a'), row('three', 2, 1));
+    same('…and serves where that does not come', await visit(() => sent('two', 180), down), row('two', 2, 1));
+    for (const o of [{ status: 503 }, { status: 404 }, { redirected: true }]) same('…or is no page: ' + JSON.stringify(o), await visit(() => sent('two', 180), () => answer('no', o)), row('two', 2, 1));
+    same('a phone whose clock is hours or days wrong, or a site that gives no date, asks once', [await visit(() => sent('two', 7200), three), await visit(() => sent('two', -7200), three), await visit(() => answer('two'), three)], [row('two', 1, 0), row('two', 1, 0), row('two', 1, 0)]);
+    same('a tab that is opened again, or gone back to, has the page past that cache at once, whatever its age', await visit(() => sent('two', 864000), three, { cache: 'force-cache' }), row('three', 1, 1));
+    same('…that cache\'s, where what comes is no page', await visit(() => sent('two', 864000), () => answer('no', { status: 404 }), { cache: 'force-cache' }), row('two', 2, 1));
+    same('…and the phone\'s copy without a connection', await visit(down, down, { cache: 'force-cache' }), ['start one', true, 1, 1, 'start one', 'start one']);
+    same('any other page is taken as it comes', (await visit(() => sent('two', 180), three, null, 'voces/voces.html')).slice(0, 4), ['two', false, 1, 0]);
+    const P = await visited('one'), W = worker(P, (u, how) => (how && how.cache ? never() : sent('two', 180))), a = W.ask('', { mode: 'navigate' });
+    await W.pass(5900); const six = a.at; await W.pass(200);
+    same('on a line that answers nothing the copy answers after six seconds, as ever', [six, a.at, a.text, a.mark], [null, 6000, 'start one', true]);
+  }
+  /* the look at the copies, once after each deploy: somebody changed a file and did not renew the list (the page asks
+     for the version it was). The marks are as GitHub Pages writes them: the time of the file on the server that answers,
+     in seconds, and its size; and the start page says when it was sent, and of when its file is */
+  {
+    const sign = (text) => createHash('sha1').update(text).digest('hex').slice(0, 10);
+    const [A, B, R, REACT, FACE] = ['project/Meet.dc.html', 'project/Pick.dc.html', 'runtime/dc.js', 'runtime/vendor/react.production.min.js', 'runtime/fonts/nunito-700-normal.woff2'], IN = [A, B, R, REACT, FACE];
+    const DAY = 86400, time = (deploy, o) => 1e9 + deploy * 30 * DAY - ((o && o.server) || 0), mark = (deploy, text, o) => time(deploy, o).toString(16) + '-' + text.length.toString(16);
+    /* the site after a deploy (its number, a month after the one before it), a day later unless o.ago says how many
+       seconds, on the server whose clock is o.server seconds behind: each file is its name, but for those that are
+       given; o.head: what it answers when it is asked for a size */
+    const site = (deploy, is, o) => {
+      const at = time(deploy) + ((o && o.ago) || DAY), date = (r) => { r.headers.set('date', new Date(1000 * at).toUTCString()); r.headers.set('last-modified', new Date(1000 * time(deploy, o)).toUTCString()); return r; };
+      return Object.assign((u, how) => { const f = bare(u).slice(SITE.length), text = is && f in is ? is[f] : f || 'start'; return how && how.method === 'HEAD' && o && o.head ? o.head(f, text) : date(answer(text, { deploy: (o && o.mark) ? o.mark(text) : mark(deploy, text, o) })); }, { at });
+    };
+    /* a visit: the page, its files, and then those handed over, twice, as the page does (the second time what has come
+       since the app is there). list: what the page takes for the files' versions */
+    const visit = async (P, net, list) => {
+      const W = worker(P, net, net), at = (f) => (f === REACT || f === FACE ? f : f + '?v=' + sign((list || {})[f] || f));
+      if (net.at) W.clock.now = 1000 * net.at;
+      P.writes = 0;
+      const page = W.ask('', { mode: 'navigate' }); await W.pass(10);
+      const got = IN.map((f) => W.ask(at(f), { cache: f === REACT || f === FACE ? 'default' : 'no-cache' })); await W.pass(10);
+      const over = async (files) => { const n = W.heads.length; await W.fire('message', { data: { keep: files } }); await W.pass(10); return W.heads.slice(n).map((h) => h.split(' ')); };
+      const heads = await over([''].concat(IN.map(at))), after = await over([at(B)]);
+      return { said: got.map((g, i) => (g.text === IN[i] ? 'as it was' : g.text)).filter((t) => t !== 'as it was'), marked: got.filter((g) => g.mark).length, asked: W.asked.map((u) => bare(u).slice(SITE.length)).filter(Boolean), heads, after, page, writes: P.writes, note: (P.store['mborevi-rape-1'].find((x) => x.url === SITE + LOOK) || {}).text };
+    };
+    const row = (r) => [r.said, r.asked, r.heads.map((h) => h[0]).sort()], ALLIN = IN.slice().sort(), NEW = { [A]: 'the new Meet' };
+    let P = phone(), r = await visit(P, site(1));
+    same('a first visit asks for nothing more', row(r), [[], IN, []]);
+    r = await visit(P, site(1));
+    same('…nor does an ordinary day, which writes nothing', [row(r), r.writes], [[[], [], []], 0]);
+    r = await visit(P, site(2));
+    same('after a deploy the size of each file that has a copy is asked for, and no file comes', [row(r), r.heads.every((h) => h[1] === 'no-store')], [[[], [], ALLIN], true]);
+    same('…once', r.after, []);
+    { const note = r.note, asked = []; /* (…and is not again on any of the ten days after it, whichever of the site's servers answers) */
+      for (const server of [0, 3, 3, 1, 0, 2, 0, 3, 1, 1]) { r = await visit(P, site(2, null, { server, ago: DAY * (2 + asked.length) })); asked.push(r.heads.length + r.after.length); if (r.note !== note || r.writes > 2) bad('an ordinary day writes more than the start page: ' + r.writes + ', ' + r.note); }
+      same('…and on none of the days that follow, though the site\'s servers have times seconds apart for the same deploy', asked, asked.map(() => 0)); }
+    r = await visit(P, site(3, NEW));
+    same('a file that was changed and not the list is answered as it was, that visit', row(r), [[], [], ALLIN]);
+    r = await visit(P, down);
+    same('…without a connection too, marked, for it is in doubt', [row(r), r.marked], [[[], [A], [A]], 1]);
+    r = await visit(P, site(3, NEW));
+    same('…and the next visit has the new one, which has come since the deploy: no size is asked for', row(r), [['the new Meet'], [A], []]);
+    r = await visit(P, site(3, NEW));
+    same('…which is then asked for each time, for it is not the version the page names', row(r), [['the new Meet'], [A], []]);
+    r = await visit(P, site(4, NEW), NEW);
+    same('…until the list is renewed', row(r), [['the new Meet'], [], ALLIN]);
+    r = await visit(P, site(5, { [A]: 'Meet once more', [B]: 'the new Pick' }), { [A]: 'Meet once more' });
+    same('after a deploy that brings a file, the others alone are looked at', row(r), [['Meet once more'], [A], ALLIN.filter((f) => f !== A)]);
+    r = await visit(P, site(5, { [A]: 'Meet once more', [B]: 'the new Pick' }), { [A]: 'Meet once more' });
+    same('…and one of them that has changed is there at the next visit', row(r), [['Meet once more', 'the new Pick'], [B], []]);
+    /* a look that breaks off: at the third file the line does */
+    P = phone(); await visit(P, site(1)); let n = 0;
+    r = await visit(P, site(2, NEW, { head: (f, text) => (++n > 2 ? down() : answer(text, { deploy: mark(2, text) })) }));
+    const short = r.heads.length; r = await visit(P, site(2, NEW));
+    same('a look that breaks off is taken again at the next visit', [short, row(r)], [3, [[], [], ALLIN]]);
+    r = await visit(P, site(2, NEW));
+    same('…and holds from the one after it', row(r), [['the new Meet'], [A], []]);
+    /* minutes after a deploy a server may still have the file of before, and say that one's size */
+    P = phone(); await visit(P, site(1));
+    r = await visit(P, site(2, NEW, { ago: 300, head: (f) => answer(f, { deploy: mark(1, f) }) }));
+    same('a look minutes after the deploy finds a server that is behind: nothing is in doubt, and it is taken once that visit', [row(r), r.after], [[[], [], ALLIN], []]);
+    r = await visit(P, site(2, NEW));
+    same('…and again at the next', [row(r), r.after.map((h) => h[0])], [[[], [], ALLIN], [A]]);
+    r = await visit(P, site(2, NEW));
+    same('…so that the one after it has the new file', row(r), [['the new Meet'], [A], []]);
+    r = await visit(P, site(2, NEW));
+    same('…and no look is taken any more', row(r), [['the new Meet'], [A], []]);
+    P = phone(); await visit(P, site(1)); await visit(P, site(2, NEW, { ago: 60 }), NEW);
+    r = await visit(P, site(2, { [A]: 'Meet put right by hand' }, { server: -100 }), NEW);
+    same('two deploys less than two minutes apart: a phone that was there between them looks at every file at its next visit', row(r), [['the new Meet'], [], ALLIN]);
+    r = await visit(P, site(2, { [A]: 'Meet put right by hand' }, { server: -100 }), NEW);
+    same('…and has the second one\'s at the one after', row(r), [['Meet put right by hand'], [A], []]);
+    /* a visit that was closed before its look: nothing is noted down */
+    const unseen = async () => { const P = phone(); await visit(P, site(1)); P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => x.url !== SITE + LOOK); return P; };
+    P = await unseen(); r = await visit(P, site(1));
+    same('a phone whose first visit was closed before any look asks for nothing on an ordinary day', row(r), [[], [], []]);
+    P = await unseen(); r = await visit(P, site(2, NEW));
+    same('…and after the next deploy looks at every file from before it', row(r), [[], [], ALLIN]);
+    r = await visit(P, site(2, NEW));
+    same('…so that the visit after that has what was changed', row(r), [['the new Meet'], [A], []]);
+    /* a site whose marks do not end with a size, one whose marks do not begin with a time, one that gives none, and one
+       that has not got the file any more */
+    let deploys = 0;
+    for (const [who, o] of [['whose marks do not end with a size', { mark: (text) => deploys + 'x' + text.length }], ['that gives no marks', { head: (f, text) => answer(text, { bare: true }) }], ['that has not got the file any more', { head: (f, text) => answer('gone', { status: 404 }) }]]) {
+      P = phone(); await visit(P, site(1, null, o)); deploys++; await visit(P, site(2, NEW, o));
+      same('a site ' + who + ' leaves nothing in doubt', row(await visit(P, site(2, NEW, o))), [[], [], []]);
+    }
+    { const o = { mark: (text) => sign(text + deploys) + 'abcdef-' + text.length.toString(16) };
+      P = phone(); await visit(P, site(1, null, o)); r = await visit(P, site(1, null, o)); const day = r.heads.length;
+      deploys++; r = await visit(P, site(2, NEW, o));
+      same('one whose marks do not begin with a time is looked at when the start page has another', [day, row(r), row(await visit(P, site(2, NEW, o)))[0]], [0, [[], [], ALLIN], ['the new Meet']]); }
+    /* …and with no mark on anything: on somebody's own computer a file changes, and nothing else */
+    { const own = (is) => (u) => { const f = bare(u).slice(SITE.length); return answer((is && is[f]) || f || 'start', { bare: true }); };
+      P = phone(); await visit(P, own()); r = await visit(P, own(NEW));
+      same('a server that gives its files no mark is asked for each of them, but for those that never change', row(r), [['the new Meet'], [A, B, R], []]); }
+    /* a phone with no room for the note asks for nothing, and goes on as it was */
+    P = await unseen(); P.frozen = true;
+    same('a phone that cannot write the note down asks for no sizes', row(await visit(P, site(2, NEW))), [[], [], []]);
+    /* the note has the phone's clock, too, where that is not the site's (so many seconds ahead of it, or behind). How
+       often each of some visits asks for the start page, a day after the one before it, or four minutes, for which the
+       browser has the page it keeps: only that one is to be asked for once more */
+    const AGO = 240, clocked = async (P, ahead, visits, o) => {
+      const got = [];
+      for (const ago of visits) {
+        P.day = (P.day || 1e9) + (ago ? AGO : DAY);
+        const from = (text, at) => { const r = answer(text, { deploy: mark(1, 'start') }); r.headers.set('date', new Date(1000 * at).toUTCString()); return r; };
+        const W = worker(P, async (u, how) => { if (o && o.slow) { const t = W.clock.now; await new Promise((ok) => W.clock.queue.push({ f: ok, at: t + 1000 * o.slow })); } return how && how.cache ? from('now', P.day) : from(ago ? 'kept' : 'now', P.day - ago); }, never);
+        W.clock.now = 1000 * (P.day + ahead);
+        const page = W.ask('', { mode: 'navigate' }); await W.pass(10 + (o && o.slow ? 2000 * o.slow : 0));
+        await W.fire('message', { data: { keep: [''] } }); await W.pass(10);
+        got.push(page.text === 'now' ? W.asked.length : page.text);
+      }
+      return got;
+    };
+    for (const [who, ahead, first] of [['right', 0, 1], ['a minute ahead', 60, 2], ['nine minutes ahead', 540, 2], ['twelve minutes ahead', 720, 1], ['two hours ahead', 7200, 1], ['five minutes behind', -300, 1], ['a day behind', -DAY, 1]]) {
+      P = phone();
+      same('a phone whose clock is ' + who + ' asks for the start page once a visit, from the second one on', await clocked(P, ahead, [0, 0, 0, 0]), [first, 1, 1, 1]);
+      same('…and knows the page that the browser kept', await clocked(P, ahead, [AGO, 0]), [2, 1]);
+      const right = await clocked(P, 0, [0, 0, 0, AGO]);
+      same('…also once the clock is put right', right.slice(1), [1, 1, 2]);
+    }
+    P = phone(); await clocked(P, 60, [0]); P.frozen = true; P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => x.url !== SITE + LOOK);
+    same('…where the phone writes nothing it is asked for twice, and never one time too few', await clocked(P, 60, [0, 0, AGO]), [2, 2, 2]);
+    same('an answer that is half a minute on its way is not taken for one that the browser kept', await clocked(phone(), 0, [0, 0], { slow: 30 }), [1, 1]);
   }
   /* no connection */
   {
@@ -232,6 +523,20 @@ const ALL = FILES.map(bare).sort();
     const f = W.ask('runtime/dc.js');
     await W.pass(100);
     same('the first answer of the network ends the minute', [P.kept()['project/tp-sound-g1.js'], f.at], ['two', null]);
+  }
+  /* …also where the page is all that is asked for (the phone has the rest): the site is asked whether it is there */
+  {
+    let head = never;
+    const P = await visited('one'), W = worker(P, never, () => head()), nav = { mode: 'navigate' }, a = W.ask('', nav);
+    await W.pass(6100);
+    const b = W.ask('', nav); await W.pass(5);
+    same('for the minute after that a page is answered at once too, and each time the site is asked whether it is there', [a.at, b.at, b.text, W.heads], [6000, 0, 'start one', [' no-store', ' no-store']]);
+    head = () => answer('two');
+    W.ask('', nav); await W.pass(5);
+    const c = W.ask('', nav); await W.pass(5900);
+    same('…and its answer ends the minute', c.at, null);
+    await W.pass(200);
+    same('…though the page still does not come', [c.at, c.text], [6000, 'start one']);
   }
   /* an answer that comes after its copy has answered; a request that fails after it */
   {

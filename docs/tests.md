@@ -62,8 +62,10 @@ TP_SAMPLE='{"id":"g2u06n2","game":"twister","track":"L1","voice":false}' node te
 node tests/test-boards.js
 ```
 
-`test-boards.js` checks that the boards `index.html` asks for at once (`BOARDS`) are the boards `App.dc.html` imports,
-directly or through another board: a board added to the app must be added there too. It also checks that the order
+`test-boards.js` checks that the boards `index.html` asks for (`BOARDS`) are the boards `App.dc.html` imports, directly
+or through another: a board added to the app must be added there too. The start waits for the first nine alone (the app,
+its screens up to tonight's games, Mborevi'i), and none of them may show one that comes later; of those, the two that
+a night opens on (its first game, and the words from before) head the list. It checks that the order
 game's cards draw the story's scenes as `Story.dc.html` does (`Order.dc.html` repeats that art, smaller): the same
 scenes, drawing, stars and Milky Way. And that `index.html`'s two descriptions (search results, a shared link) say what
 can be played as the lessons have it (each grade written in full by name, a grade written in part as «parte de» it, no
@@ -252,7 +254,8 @@ node tests/test-lost.js
 and a clock of its own: `tpSound.lost` says yes once a download failed, never while it is only slow, and no again as
 soon as a later one is answered; a screen drawn again does not ask for the file again for 3 seconds; the phone back
 online asks at once. It holds too where the file is asked for: on the site, on the design canvas and by a board opened
-alone. Then every game of every night and every big star, on every track, is played with the file failed and with the
+alone; and that a grade's file is asked for there as the least urgent of all, which the lines of the first screens are
+not. Then every game of every night and every big star, on every track, is played with the file failed and with the
 voice off, the same cards dealt: both draw the same all the way, but for the words that tell why, and count the same
 first tries. A word that plays by itself waits for a file that is only slow, and not for one that failed. And the path's
 card says it, with the grade's own name, only on the site, and on a unit a grown-up opened keeps the way back to the
@@ -631,10 +634,11 @@ node tests/test-recall.js
 `test-recall.js` holds the words a night opens with («Nemandu'ápa?»): two or three, each of an earlier night, never one
 the night teaches nor its picture, by ear only what can be heard, a word missed before the others and then the one asked
 longest ago; and the last words of the grade before, one to a night until all have come back, by ear only while that
-grade's voice file is there, each kept in its own grade's record. It plays that game on every night and track, checks
-that the phone keeps when each word was last asked, that a word missed at the first try in a game that asks each word
-twice is still one to go over when the game ends, and counts what it is for: how many words a child who plays every step
-once is never asked again.
+grade's voice file is there, each kept in its own grade's record. On the site the night opens on them too where the
+board that asks them is still on its way, and not where one from before they were there has come. It plays that game on
+every night and track, checks that the phone keeps when each word was last asked, that a word missed at the first try in
+a game that asks each word twice is still one to go over when the game ends, and counts what it is for: how many words a
+child who plays every step once is never asked again.
 
 ```bash
 node tests/test-path.js
@@ -868,15 +872,38 @@ seleccionado.» when neither did; the text stays selected either way, and the li
 node tests/test-sw.js
 ```
 
-`test-sw.js` runs the service worker (`sw.js`) in Node, beside a network, a cache and a clock of the test's own. With a
-connection every file comes from the network and its copy is kept; without one, with a request dropped, or where the
-site is in trouble, the copy answers; on a line that is up and answers nothing the copy answers after six seconds, and
-the next files at once for a minute. Whatever breaks a visit off (a full phone, a browser closed at any step of the
-writing, an answer cut in the middle), every file keeps a copy, so that the app still opens without a connection; so do
-the copies an earlier worker kept, as this one takes over, on a phone with room for one file more or for none, and its
-mark is there from the moment it begins, so that no later visit sets them aside again. And on a phone with no room for
-every file it tries which one gives way to which, in what order, that no more go than it takes, and that what went for
-nothing comes back.
+`test-sw.js` runs the service worker (`sw.js`) in Node, beside a network, a cache and a clock of the test's own. A file
+the phone is sure to have (its address names its version, or it is React or a font) is answered by the copy at once,
+which says which version it is, and nothing is asked, whatever mark a deploy gave it and however full the phone is; a
+copy that is another version than the address names, or cannot be read, is asked for, and the next visit is right. The
+start page is the one the site has today, never one that the browser kept, whatever the phone's clock says. Once after
+each deploy the site is asked for the size of each file whose copy is from before it, and a copy of another size, which
+the page's list did not tell of, is asked for at the next visit. On the days that follow no size is asked for, whichever
+of the site's servers answers (their `ETag`s for one deploy are seconds apart); a look taken minutes after a deploy is
+taken once more at the next visit, for a server may have been behind. With a connection every other file comes from the
+network and its copy is kept; without one, with a request dropped, or where the site is in trouble, the copy answers; on
+a line that is up and answers nothing the copy answers after six seconds, and the next files at once for a minute.
+Whatever breaks a visit off (a full phone, a browser closed at any step of the writing, an answer cut in the middle),
+every file keeps a copy, so that the app still opens without a connection; so do the copies an earlier worker kept, as
+this one takes over, on a phone with room for one file more or for none, and its mark is there from the moment it
+begins, so that no later visit sets them aside again. And on a phone with no room for every file it tries which one
+gives way to which, in what order, that no more go than it takes, and that what went for nothing comes back.
+
+```bash
+node tests/test-files.js
+```
+
+`test-files.js` holds the files that never change under their names, React and the fonts, which a phone that has them
+does not ask for again: each is what it was, by its SHA-1, when its name was first used, and a new version of one takes
+a new name. Which files those are it reads from `sw.js` itself; and it checks that whatever asks for them does so by
+names that are there (`runtime/fonts/fonts.css` for the fonts; for React three places of `index.html`,
+`runtime/board.html` and `tools/render/site-images.js`, all by the same two names). It holds the list of the app's files
+in `index.html` as well (`window.__tpFiles`), by which a phone knows what has changed: every board, the scripts the
+boards list, the runtime and the list of the letters, each with the version it has. Where that fails,
+`node tools/files.js` writes the list again, and the commit takes `index.html` along. What that tool overlooks, the test
+finds: it looks for the files itself, by every name of a file that the page and its boards have, and works out each
+version again. And it checks that a file's version is the same where Git, or an editor, writes the line ends of Windows
+(`.gitattributes`).
 
 Five files there are no tests of their own. `tests/child.js` plays the boards on a clock and a sound of its own for the
 tests that play as a child does, `tests/answers.js` tells three of them which answer is right, from what a child hears

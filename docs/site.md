@@ -37,7 +37,12 @@ repository's `main` branch as it is, with no build step:
   speaker and the option chosen were lost.
 - `runtime/dc.js` is this project's own runtime for the `.dc.html` boards, written from the format's specification.
 - React 18.3.1 runs it (`runtime/vendor/`, MIT licence in `LICENSE-react.txt`). The fonts are served by the site too
-  (`runtime/fonts/`), so a visit asks nothing of any other server.
+  (`runtime/fonts/`), so a visit asks nothing of any other server. A phone that has these files does not ask for them
+  again, so a new version of one takes a new name ([Without a connection](offline.md); `tests/test-files.js`).
+- `index.html` has a list of the files the app is made of, each with its version (`window.__tpFiles`), so that a phone
+  asks only for what has changed since its last visit. After any change to a board, a script of `project/`,
+  `runtime/dc.js` or `runtime/fonts/fonts.css`, `node tools/files.js` writes the list again ([Without a
+  connection](offline.md) tells what happens where it is not right; `tests/test-files.js` fails).
 - `sw.js` keeps the site's files on the phone, so that after one visit the app opens without a connection too (see
   [Without a connection](offline.md)).
 - A phone may also be set to larger letters (on Android), and a browser may then make the text alone larger. With
@@ -118,44 +123,59 @@ What the site adds to the boards:
   site. The page keeps one browser history entry per step back (the big star has two, so that Back on its end stops on
   Shine), added only by a tap, because Chrome's Back skips entries a page adds without one.
 - **When something fails**, the page says so in Spanish and offers to try again.
-  - On a first visit, a screen that cannot load stops the start with «No se pudo abrir la app»: «Revisá la conexión a
-    internet» when a request did not come through, «Probá de nuevo en un rato» when the fault is the app's own (a file
-    the site answers with an error, a mistake in the code). «Probar de nuevo» loads the page again; without a
-    connection, where a reload would land on the browser's own error page, it waits for the connection and then tries
-    again in place (once, also when the slow note's button and the failure's were both tapped). (On a phone that has
-    copies of the site it loads the page again from those first, once a minute at most: what a visit that broke off took
-    away is put back as the page loads.)
-  - On a phone that has opened the app before, a screen no answer brings (one a deploy has added, on a visit cut before
-    it came) stops nothing else. Its place says «Esta pantalla todavía no llegó a este aparato», with «Probar de nuevo»
-    and «Volver»; it is asked for again now and then and when the connection is back, and once it comes it opens in that
-    place (`runtime/dc.js`).
+  - On a first visit, one of the first screens that cannot load (up to the path and tonight's games) stops the start
+    with «No se pudo abrir la app»: «Revisá la conexión a internet» when a request did not come through, «Probá de nuevo
+    en un rato» when the fault is the app's own (a file the site answers with an error, a mistake in the code). «Probar
+    de nuevo» loads the page again; without a connection, where a reload would land on the browser's own error page, it
+    waits for the connection and then tries again in place (once, also when the slow note's button and the failure's
+    were both tapped). (On a phone that has copies of the site it loads the page again from those first, once a minute
+    at most: what a visit that broke off took away is put back as the page loads.)
+  - Every other screen (a game, the sky, the grown-ups') comes once the first one is there, and stops nothing. Opened
+    before its board has come it says «Ya viene…», with «Volver» after some seconds, and the game opens in that place as
+    soon as the board is in. Where the board could not come the place says «Esta pantalla todavía no llegó a este
+    aparato» or, when the fault is the app's own, «Esta pantalla no se pudo abrir», with «Probar de nuevo» and «Volver»;
+    it is asked for again now and then and when the connection is back. The same goes for a first screen that no answer
+    brings to a phone that has opened the app before (one a deploy has added, on a visit cut before it came). A screen
+    reader and the keys are on the title of whatever shows there, also after «Volver»; «Probar de nuevo» keeps them
+    while it looks, and a screen reader is told when it still did not come (`runtime/dc.js`). A child who goes on
+    tapping while «Ya viene…» shows chooses nothing on the screen that comes: its first moment takes no tap, nor does it
+    take those of a finger that has not rested since (`index.html`; `tpCourse.hasty`).
   - A screen that breaks while playing shows «Algo no salió bien»; «Abrir otra vez» draws the app again from what is
     already loaded (offline too) and goes back to the path. If it breaks again at once, «Abrir sin lo jugado» is
     offered. It does not erase the saved progress: it sets it aside (under `mborevi-rape-aside`) and the app starts from
     the Moon. The progress comes back the first time the app opens after it has been updated, which may have mended what
-    broke; with the same version it stays aside. (The page tells the version by the text of the files it loaded; a visit
-    that cannot tell, because a download did not come through, leaves the progress where it is.) Any other copy of the
-    app open at the time starts over too (its own «Abrir sin lo jugado» then sets nothing more aside). With several
-    children all of this is about the one who was playing: the app goes back to that child's path, and only their
-    progress is set aside; the app then asks who plays, and that child's row in «Para grandes» says what is kept apart.
-    Where it cannot be set aside (nothing can be written, or a newer version's record is in the way) it stays as it is,
-    and that page goes on without it.
+    broke; with the same version it stays aside. (The page tells the version by its list of the files, and by the text
+    of any that it started with in another version than the list has; a visit that cannot tell, because a download did
+    not come through, leaves the progress where it is.) Any other copy of the app open at the time starts over too (its
+    own «Abrir sin lo jugado» then sets nothing more aside). With several children all of this is about the one who was
+    playing: the app goes back to that child's path, and only their progress is set aside; the app then asks who plays,
+    and that child's row in «Para grandes» says what is kept apart. Where it cannot be set aside (nothing can be
+    written, or a newer version's record is in the way) it stays as it is, and that page goes on without it.
   - A slow connection is told apart from a failure: a download is only given up after 45 s in which nothing arrives for
     any of the page's downloads (on a slow line they come one after another, and a weak signal can pause), and after
     25 s the page says it is still loading. A download of the page's own files that breaks off is asked for again. The
     runtime's own check for a newer version is given up the same way, so a line that answers nothing at all ends in the
     message above, or in the app from what the browser keeps, not in an endless «cargando».
   - Meanwhile the page shows Mborevi'i asleep on the moon, as on the first screen, with a bar that fills as the files
-    come (a step as each of the page's own files arrives). Every board the app shows is asked for at once, as soon as
-    the runtime runs (the list `BOARDS` in `index.html`; `tests/test-boards.js` checks it is the boards `App.dc.html`
-    imports).
+    that the start waits for come, a step each. Of the boards those are the first nine of the list `BOARDS` in
+    `index.html`: the app, its screens up to the path and tonight's games, and Mborevi'i. They are asked for at once, as
+    soon as the runtime runs.
+  - The boards of the games, the sky and the grown-ups (`LATER`, the rest of that list) weigh four times as much,
+    and nobody sees one before a few taps. They come by themselves once the app is on the page, four at a time and in
+    the list's order, the first game of every night at its head; a screen that is opened goes ahead of the others. Each
+    is read while the phone has nothing else to do and nobody has touched it for a moment, or as its screen opens: read
+    one after another as the path shows, they kept a slow phone from answering the first tap for a second. The voice of
+    the grade, by far the largest file, is asked for once they have come, so that none of them waits behind it: thirty
+    seconds later at most, and at once where the phone has it already. (`tests/test-boards.js` checks that the list is
+    the boards `App.dc.html` imports, and that the two that a night opens on head the later ones.)
   - A grade's voice file (`project/tp-sound-<grade>.js`) is fetched with its version in its address (`?v=`, written by
-    `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips. A download of it
-    that brings nothing for a minute is given up and asked for again, and one that failed is asked for again as soon as
-    the phone is back online, each time at an address of its own (`&r=2`…), which a download still hanging in the
-    service worker cannot hold up. (The design canvas gives each board copies of its scripts, at addresses that say no
-    folder: there the file is fetched from the canvas's own folder, out of the copy the browser already holds. A board
-    opened alone, `runtime/board.html`, loads it by name, as a plain script.)
+    `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips, and a phone that has
+    that version does not bring it down again after a deploy that changed other files. A download of it that brings
+    nothing for a minute is given up and asked for again, and one that failed is asked for again as soon as the phone is
+    back online, each time at an address of its own (`&r=2`…), which a download still hanging in the service worker
+    cannot hold up. (The design canvas gives each board copies of its scripts, at addresses that say no folder: there
+    the file is fetched from the canvas's own folder, out of the copy the browser already holds. A board opened alone,
+    `runtime/board.html`, loads it by name, as a plain script.)
 - **On iPhones the silent switch does not mute the voice**: the page says it plays media (`navigator.audioSession`, or a
   silent `<audio>` on older iPhones), only once a clip can actually be heard, or when the child starts the beat of a
   song or a tongue twister (with the voice off too), since media playback stops other music.
@@ -167,9 +187,9 @@ What the site adds to the boards:
   its address. `site-checks.js` checks both, and that `site/og.png` is the picture `site-images.js` draws now, pixel for
   pixel but for anti-aliasing: a chip changed, or the Welcome screen, needs the picture drawn again, at a new address.
   `node tools/render/site-images.js --check` makes that comparison alone (in about two seconds, writing nothing), and CI
-  makes it on every push. Letters are drawn differently from one browser set-up to another: the tool sets its own (its
-  header says which, and why), so that the picture comes out the same everywhere. The pictures of the app in README.md
-  and docs/games.md are drawn from it too, whenever its screens have changed enough: `node
+  makes it at each push it checks. Letters are drawn differently from one browser set-up to another: the tool sets its
+  own (its header says which, and why), so that the picture comes out the same everywhere. The pictures of the app in
+  README.md and docs/games.md are drawn from it too, whenever its screens have changed enough: `node
   tools/render/readme-screens.js`, then `python3 tools/render/site_icons.py --screens`.
 
 Every push to `main` updates the site within a minute or two. To turn the site on, or back on: in the repository's

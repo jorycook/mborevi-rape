@@ -11,7 +11,8 @@
      since;
    - a download given up because the phone came back online has not failed: it is asked for anew;
    - where the file is asked for: on the site beside this file, with its version; on the design canvas, whose boards get
-     copies of their scripts, in the canvas's own folder and from the browser's copy; elsewhere beside this file.
+     copies of their scripts, in the canvas's own folder and from the browser's copy; elsewhere beside this file. A
+     grade's is asked for as what can wait (the boards go first), Mborevi'i's own lines are not.
    2. Every game of every night and every big star, on every track, with the file failed and with the voice off, the
       same cards dealt: opened, left until the first help, then played with every card tapped in turn. Both draw the
       same all the way (but for the words that tell why there is no voice), and the same first tries are counted: a word
@@ -51,7 +52,7 @@ function page(site, srcs) {
     setTimeout: (f, ms) => { timers.push({ f, at: P.now + (ms || 0), n: ++id }); return id; }, clearTimeout: (n) => { timers = timers.filter((t) => t.n !== n); },
     setInterval: (f, ms) => { timers.push({ f, at: P.now + ms, n: ++id, every: ms }); return id; }, clearInterval: (n) => { timers = timers.filter((t) => t.n !== n); },
     fetch: (url, o) => new Promise((ok, no) => {
-      const ask = { url, cache: o && o.cache, ok: (r) => ok(r), no: () => no(new TypeError('Failed to fetch')), given: false };
+      const ask = { url, cache: o && o.cache, priority: o && o.priority, ok: (r) => ok(r), no: () => no(new TypeError('Failed to fetch')), given: false };
       if (o && o.signal) o.signal.addEventListener('abort', () => { ask.given = true; no(new Error('aborted')); });
       P.asks.push(ask);
     })
@@ -99,6 +100,9 @@ async function loader() {
   same('the loader, a file asked for', [S(), P.asks.length, P.said()], [[false, true, false], 1, []]);
   const at = (Q) => Q.asks.map((a) => [a.url, a.cache]), version = 'project/' + FILE + '?v=' + JSON.parse(/^window\.__tpSoundHashes = .*?(\{.*\});$/m.exec(SOUND)[1])[FILE];
   same('the loader, where the site asks', at(P), [[version, undefined]]);
+  const Q = page(true);
+  Q.S.need('pre'); Q.S.need('ui');
+  same('the loader, how urgent a grade\'s file is, and Mborevi\'i\'s lines', Q.asks.map((a) => a.priority), ['low', undefined]);
   P.pass(50000); await settled();
   same('the loader, 50 seconds without a byte: only slow', [S(), P.said()], [[false, true, false], []]);
   P.asks[0].no(); await settled();

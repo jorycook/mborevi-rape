@@ -20,7 +20,7 @@
 // change). It exits with code 1 when a screen goes past its floor or its sides, when something lies over another, or
 // the page throws an error.
 const { chromium } = require('playwright');
-const { BASE } = require('./url.js');
+const { BASE, boards } = require('./url.js');
 const PARTS = (process.argv[2] || 'g1:L2,g2:L2,g1:L1,g3:L1,pre:L2,g1:L2:off,g2:L2:off,g1:L1:off,g3:L1:off,pre:L2:off').split(',').filter(Boolean);
 const ONLY = (process.argv[3] || '').split(',').filter(Boolean);
 const HEIGHT = +process.env.HEIGHT || 0, HINTING = process.env.HINTING || '', DEALS = +process.env.DEALS || 3;
@@ -130,7 +130,7 @@ const MORE = `const l = [];
     p.on('pageerror', (e) => errors.push(gt + ': ' + String(e).slice(0, 300)));
     const app = (js) => p.evaluate(`(() => { const a = ${APP}, C = window.tpCourse; ${js} })()`);
     const board = (js) => p.evaluate(`(() => { const c = ${BOARD}, C = window.tpCourse; if (!c) return null; const v = c.renderVals(), st = c.state; ${js} })()`);
-    const open = async () => { await p.waitForFunction(() => !!document.querySelector('#frame h1')); await p.waitForTimeout(300); };
+    const open = async () => { await p.waitForFunction(() => !!document.querySelector('#frame h1')); await boards(p); await p.waitForTimeout(300); };
     await p.goto(BASE + 'index.html', { waitUntil: 'load' });
     await open();
     /* the whole grade played, so that every night can be opened */

@@ -20,7 +20,10 @@
   var SELF = (document.currentScript && document.currentScript.src) || document.baseURI; /* this file's URL */
   /* boardLinks: 'viewer' opens a linked board in runtime/board.html, 'app' opens the page that mounted the app (a new
      tab then starts the app again). fonts: a map from a stylesheet URL prefix to the URL to use instead (the site
-     serves its own copy of the Google fonts). */
+     serves its own copy of the Google fonts). files: the version of each file of the app, by its address from the page
+     (window.__tpFiles, index.html), for at() and build(), below; every other page goes without. later: the boards that
+     the app starts without, by their addresses from the page, in the order they are to come (rest, below). drawn:
+     called when a screen that waited for its board shows it. */
   var options = { boardLinks: 'viewer', fonts: null };
   var NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/; /* a sibling board's name: no slashes, no scheme */
 
@@ -338,13 +341,14 @@
   function headNode(el, baseUrl, shared) {
     var tag = el.localName;
     if (tag !== 'style' && tag !== 'link' && tag !== 'meta') return null;
-    var key = tag === 'style' ? 'style:' + el.textContent : tag + ':' + el.outerHTML;
-    if (shared && heads[key]) return null;
     var n = document.createElement(tag);
     for (var i = 0; i < el.attributes.length; i++) n.setAttribute(el.attributes[i].name, el.attributes[i].value);
     if (tag === 'style') n.textContent = cssURLs(el.textContent, baseUrl);
     if (tag === 'link' && el.getAttribute('href')) n.href = fontURL(new URL(el.getAttribute('href'), baseUrl).href);
-    if (shared) heads[key] = 1;
+    /* (known by what it is in the page: on the site one list of the letters stands for each that a board asks Google
+       for, and in the page twice it would have every letter loaded twice) */
+    if (shared && heads[n.outerHTML]) return null;
+    if (shared) heads[n.outerHTML] = 1;
     document.head.appendChild(n);
     return n;
   }
@@ -374,21 +378,45 @@
      without that. A board inside another is not guarded on its own: a screen with a hole in it would leave a child with no
      way on. */
   var guards = []; /* the guards on the page, the last one drawn at the end */
+  /* The first screen, painted: the boards that the app starts without are read only after that (calm), so that a phone
+     that has them all (its copies are there at once) sees its first screen no later for them. (A page that is hidden
+     paints nothing: a second is waited, no more.) */
+  var onPage = null, painted = new Promise(function (ok) { onPage = ok; });
+  function paints() {
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { setTimeout(onPage, 0); });
+    setTimeout(onPage, 1000);
+  }
+  /* (off: it takes no tap for now, and keeps the focus it has: a button that is disabled loses it to nothing) */
   function button(text, main, onClick, off) {
-    return h('button', { type: 'button', onClick: onClick, disabled: !!off, style: { display: 'block',
+    return h('button', { type: 'button', onClick: off ? null : onClick, 'aria-disabled': off ? true : null, style: { display: 'block',
       margin: '18px auto 0', padding: '14px 26px', borderRadius: '999px', border: '3px solid #3B2418',
       background: main ? '#FFD34E' : '#FFF7EC', color: '#3B2418', font: '800 17px system-ui, sans-serif', cursor: 'pointer' } }, text);
   }
+  /* Where another screen has come in the place of the one that had the focus, for whoever listens to the screen or
+     moves by keys: the focus goes to its title (unless the screen has put it somewhere itself) */
+  function focusOn(title) {
+    var on = document.activeElement;
+    if (!title || (on && on !== document.body)) return;
+    if (!title.hasAttribute('tabindex')) title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }
   class Guard extends React.Component {
     constructor(props) { super(props); this.state = { failed: false, n: 0, again: false }; this.anew = false; }
-    componentDidMount() { guards.push(this); }
+    componentDidMount() { guards.push(this); paints(); }
     componentWillUnmount() { guards.splice(guards.indexOf(this), 1); }
     static getDerivedStateFromError() { return { failed: true }; }
     componentDidCatch(error, info) {
       console.error('dc runtime: ' + this.props.name + ' failed:', error, info && info.componentStack || '');
       if (this.anew) { this.anew = false; this.setState({ again: true }); }
     }
-    componentDidUpdate() { if (!this.state.failed) this.anew = false; }
+    componentDidUpdate() {
+      if (this.state.failed) return;
+      if (this.anew) {
+        var el = ReactDOM.findDOMNode(this);
+        focusOn(el && el.parentNode && el.parentNode.querySelector('h1'));
+      }
+      this.anew = false;
+    }
     restart(wipe) {
       if (wipe && typeof options.startOver === 'function') { try { options.startOver(); } catch (e) {} }
       this.anew = true;
@@ -429,20 +457,28 @@
   /* ---------- boards: load, compile, wrap ---------- */
   var boards = {}, scripts = {};
   function resolve(url, base) { return new URL(url, base || document.baseURI).href; }
+  /* The address a file is asked for at: with its version, where the page has a list of them (configure's files). The
+     site's worker answers such an address with the phone's own copy, at once, where that is the very version (sw.js),
+     so that after a deploy only what has changed comes down. Everything else here knows a file by its plain address. */
+  var listed = {};
+  function at(url) { return listed[url] ? url + '?v=' + listed[url] : url; }
   /* a script is revalidated first (GitHub Pages lets browsers keep files for 10 minutes; a board revalidated next to
      an engine from the cache would not match after a deploy), then added as a <script> that the browser runs in
      order; one that throws while it runs counts as failed */
   function runScript(src) {
     if (scripts[src]) return scripts[src];
     var p = new Promise(function (ok, fail) {
-      var el = document.createElement('script'), err = null;
-      var onerr = function (ev) { if (ev.filename === src) err = ev.error || new Error(ev.message); };
+      var el = document.createElement('script'), err = null, from = at(src);
+      var onerr = function (ev) { if (ev.filename === from) err = ev.error || new Error(ev.message); };
       window.addEventListener('error', onerr);
-      el.src = src;
+      el.src = from;
       el.async = false;
       el.onload = function () { window.removeEventListener('error', onerr); if (err) fail(err); else ok(); };
       el.onerror = function () { window.removeEventListener('error', onerr); var e = new Error('could not load ' + src); e.network = true; fail(e); };
       document.head.appendChild(el);
+      /* (its download has begun, so this changes none: tp-sound.js looks for its own tag by its plain address, to ask
+         for the voices beside it) */
+      el.setAttribute('src', src);
     }).catch(function (e) { delete scripts[src]; throw e; });
     return (scripts[src] = p);
   }
@@ -464,9 +500,10 @@
      not the connection's; a request that does not come through is left to the <script>, which asks again. An answer
      from the service worker's copy is taken only once the network has been asked again (ask(), below). */
   function revalidate(src) {
-    return ask(src).then(function (text) { marks[src] = hash(text); }, function (e) {
+    var counts = count(src);
+    return ask(src).then(function (got) { took(src, got); }, function (e) {
       if (e && e.answered) { delete freshness[src]; throw e; }
-      unread[src] = true;
+      if (counts) unread[src] = true;
     });
   }
   /* The site's service worker (sw.js) answers a request the network did not answer with the copy it keeps of the
@@ -475,7 +512,10 @@
      go together: so a copy is taken only after the network has been asked again twice, 0.8 s later and 2 s after
      that. It is taken at once when the phone says it has no connection, and when the line is down: the asks for
      another file met the copy every time, and nothing has come from the network since (each file would only wait in
-     turn; DC.configure({ down }) passes on the page's own finding). The version mark counts the text that is taken. */
+     turn; DC.configure({ down }) passes on the page's own finding). The version mark counts the text that is taken.
+     A copy that is the very version asked for (at) is no such answer: the worker gives it at once, without a word to
+     the network, and says which version it is (X-Mborevi-Version). It is taken as it comes, and says nothing of the
+     line. */
   var AGAIN = [800, 2000];
   var line = { net: 0, down: 0 }; /* when an answer last came from the network, and when a file's asks last all met the copy */
   function offline() { return typeof navigator !== 'undefined' && navigator.onLine === false; }
@@ -484,30 +524,32 @@
     return down > 0 && down >= line.net;
   }
   function later(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-  /* one request for a file, read as it comes: its text, and whether the copy answered */
+  /* one request for a file, read as it comes: its text, whether the copy answered, and whether that is, for sure, the
+     version the page names */
   function once(url) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var stop = ctl ? watch(ctl) : function () {};
-    return fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+    return fetch(at(url), { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function (r) {
       heard();
       if (!r.ok) { var e = new Error(url + ' answered ' + r.status); e.answered = true; throw e; }
       var copy = !!(r.headers && r.headers.get('X-Mborevi-Copy'));
-      if (!copy) line.net = Date.now();
-      return readText(r).then(function (text) { stop(); return { text: text, copy: copy }; });
+      var sure = !!(r.headers && listed[url] && r.headers.get('X-Mborevi-Version') === listed[url]);
+      if (!copy && !sure) line.net = Date.now();
+      return readText(r).then(function (text) { stop(); return { text: text, copy: copy, sure: sure }; });
     }).catch(function (e) { stop(); throw e; });
   }
-  /* a file's text: the network's answer, or the copy's once the network has been asked again (an ask again that does
-     not come through counts as the network not answering; one the site answers with an error fails, as a first
+  /* a file as it is taken: the network's answer, or the copy's once the network has been asked again (an ask again that
+     does not come through counts as the network not answering; one the site answers with an error fails, as a first
      answer would) */
   function ask(url) {
     return once(url).then(function (got) {
-      if (!got.copy || offline() || lineDown()) return got.text;
+      if (!got.copy || offline() || lineDown()) return got;
       var n = 0;
       var again = function () {
-        if (offline()) return got.text;
-        if (n >= AGAIN.length) { line.down = Date.now(); return got.text; }
+        if (offline()) return got;
+        if (n >= AGAIN.length) { line.down = Date.now(); return got; }
         return later(AGAIN[n++]).then(function () { return once(url); }).then(function (next) {
-          if (!next.copy) return next.text;
+          if (!next.copy) return next;
           got = next;
           return again();
         }, function (e) {
@@ -523,10 +565,10 @@
   function reread(src) {
     if (unread[src] !== true) return;
     unread[src] = 'asking';
-    fetch(src, { cache: 'force-cache' }).then(function (r) {
+    fetch(at(src), { cache: 'force-cache' }).then(function (r) {
       if (!r.ok) throw new Error(src + ' answered ' + r.status);
       return r.text();
-    }).then(function (text) { marks[src] = hash(text); delete unread[src]; }, function () { unread[src] = true; });
+    }).then(function (text) { delete unread[src]; took(src, { text: text }); }, function () { unread[src] = true; });
   }
   /* A download is given up when nothing has arrived for 45 s, counted for all of the page's downloads together (and at
      least 45 s from its own start): on a slow line the boards come one after another (HTTP/2 sends them in turn), and
@@ -570,9 +612,10 @@
      worker in charge such a request is answered with its copy, which ask() takes only once the network has been asked
      again) */
   function fetchText(url, tries) {
-    return ask(url).then(function (text) {
-      marks[url] = hash(text);
-      return text;
+    count(url);
+    return ask(url).then(function (got) {
+      took(url, got);
+      return got.text;
     }).catch(function (e) {
       /* a request that did not come through (not one the site answered with an error): the connection */
       if (e && (e.name === 'TypeError' || e.name === 'AbortError')) e.network = true;
@@ -580,76 +623,235 @@
       return later(800).then(function () { return fetchText(url, 1); });
     });
   }
-  /* Which version of the app this is: a short mark made from the text of every board and script the page has loaded,
-     and of any text the page hands over (DC.configure({ also: [text] }), the runtime's own). The same files give the
-     same mark, however their downloads went; a deploy that changed any of them gives another. '' while a text is
-     missing (a script still being read again, the runtime's text not handed over): the page cannot tell then. */
-  var marks = {}, unread = {};
+  /* Which version of the app this is: a short mark. The same files give the same mark, however their downloads went; a
+     deploy that changed any of them gives another; '' while the page cannot tell (a text still being looked at, a
+     script still being read again, the runtime's text not handed over: DC.configure({ also: [text] })).
+     - Where the page has a list of the files with their versions, the mark is made from the list (but for the letters,
+       .css, which this does not read), whichever of them this visit has asked for. But a file that turned out not to be
+       as the list has it counts as what it is (odd): the phone's older copy, where the network did not answer, or what
+       a site caught between two versions gave.
+     - Elsewhere it is made from the text of every board and script the page has loaded, and the runtime's.
+     Either way it says what the app started with: a file first asked for once the app runs (begun) does not count, or
+     the mark would change under a record set aside by it (tpCourse.forget), which the next visit would take for one of
+     another version, and give back. */
+  var marks = {}, unread = {}, odd = {}, older = false, counted = {}, finding = 0, begun = false;
+  function count(url) { if (!begun) counted[url] = true; return !!counted[url]; }
+  /* the version of a text, as the list has it: the first ten signs of its SHA-1; '' in a browser that cannot tell */
+  function versionOf(text) {
+    var can = window.crypto && window.crypto.subtle && typeof TextEncoder === 'function';
+    return !can ? Promise.resolve('') : window.crypto.subtle.digest('SHA-1', new TextEncoder().encode(text)).then(function (sum) {
+      return Array.prototype.map.call(new Uint8Array(sum, 0, 5), function (n) { return (n < 16 ? '0' : '') + n.toString(16); }).join('');
+    }, function () { return ''; });
+  }
+  /* what was taken of a file. (A browser that cannot tell the version takes the network's answer for the one listed,
+     and the copy for another) */
+  function took(url, got) {
+    var counts = !!counted[url], list = hasList();
+    if (counts && !list) marks[url] = hash(got.text);
+    if (counts && got.sure) delete odd[url];
+    if (!list || got.sure) return;
+    if (counts) finding++;
+    versionOf(got.text).then(function (is) {
+      var right = listed[url] && (is ? is === listed[url] : !got.copy);
+      if (counts) finding--;
+      if (counts && right) delete odd[url];
+      else if (counts) { odd[url] = is || hash(got.text).toString(16); if (got.copy) older = true; }
+      if (!right && !got.copy) console.warn('dc runtime: ' + url + ' is not as the page lists it (node tools/files.js writes the list)');
+    });
+  }
+  function hasList() { return Object.keys(listed).length > 0; }
+  /* once every text has been looked at, for the mark; the start waits for that two seconds at most */
+  function looked() {
+    var since = Date.now();
+    return new Promise(function (ok) {
+      (function look() { if (!finding || Date.now() - since > 2000) ok(); else setTimeout(look, 10); })();
+    });
+  }
   function hash(text) {
     var h = 2166136261;
     for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
   function build() {
-    if (Object.keys(unread).length) return '';
+    if (Object.keys(unread).length || finding) return '';
     var also = options.also || [], sum = 0;
     for (var i = 0; i < also.length; i++) if (!also[i]) return '';
+    if (hasList()) {
+      var all = Object.assign({}, listed, odd), read = Object.keys(all).filter(function (u) { return !/\.css$/.test(u); });
+      return hash(read.sort().map(function (u) { return u + ' ' + all[u]; }).join('\n')).toString(16);
+    }
     Object.keys(marks).forEach(function (u) { sum = (sum + marks[u]) >>> 0; });
     also.forEach(function (t) { sum = (sum + hash(String(t))) >>> 0; });
     return sum ? sum.toString(16) : '';
   }
   function Missing() { return null; }
 
-  /* ---------- a board that has not come to this phone yet ---------- */
-  /* A deploy can add a board, and the visit that was to bring it can be cut: the phone then has the new App, which
-     asks for that board, and no copy of it to open without a connection. So where the site's worker is in charge (an
-     earlier visit left copies of the rest), a board that no answer brings does not fail the board that imports it: the
-     app opens, and only the screen that needs the missing one goes without. A whole screen says so, with a way back;
-     a part of one (a scene, Mborevi'i) is left out. It is asked for again when it is to be drawn, when it is told to,
-     when the connection is back, and now and then; once it comes it is drawn in its place. On a first visit, or when
-     the site itself answers that a board is not there, the start fails, as before, and the page offers to try again. */
-  var late = {}, nextAsk = 0;
+  /* ---------- a board that has not come yet ---------- */
+  /* There are two ways a board can be missing while the app is on the page:
+     - The app starts without it (DC.configure({ later })): on a slow line its first screens would wait seconds for the
+       boards of the games, which nobody sees before a few taps. Those come once the app is on the page, a few at a
+       time, so that a screen opened before its board has come need not wait for all the others, and are read when the
+       phone has nothing else to do.
+     - A deploy added it, and the visit that was to bring it was cut: the phone then has the new App, which asks for
+       that board, and no copy of it to open without a connection. So where the site's worker is in charge (an earlier
+       visit left copies of the rest), a board that no answer brings does not fail the board that imports it. (On a
+       first visit, or when the site itself answers that it is not there, the start fails, and the page offers to try
+       again.)
+     Either way only the screen that needs the missing one goes without. A whole screen says that it is on its way or,
+     when an ask has failed, that it has not come, with a way back; a part of one (a scene, Mborevi'i) is left out. It
+     is asked for as it is to be drawn, when it is told to, when the connection is back, and now and then; once it comes
+     it is drawn in its place. */
+  var late = {}, rest = [], failed = {}, nextAsk = 0;
   function here() { return typeof navigator !== 'undefined' && !!(navigator.serviceWorker && navigator.serviceWorker.controller); }
   function had(url) { return !!(boards[url] && boards[url].Component); }
+  function missing() {
+    return rest.concat(Object.keys(late)).filter(function (u, i, all) { return !had(u) && all.indexOf(u) === i; });
+  }
   function setLate(url) {
     if (!late[url]) { late[url] = lateBoard(url); askLate(10000); }
   }
+  /* Those that are missing, four at a time, the next one as soon as a text is in (or will not come): were it asked for
+     once that text is read, the line would stand still while a slow phone reads, and the voice of the grade, which waits
+     for them (brought; index.html), with it. What is still missing then is asked for now and then */
+  var brought = Promise.resolve();
+  function bring() {
+    var urls = missing();
+    var next = function () {
+      var u = urls.shift();
+      if (!u) return;
+      load(u).catch(function () {});
+      return Promise.resolve(boards[u] && boards[u].text).then(next, next);
+    };
+    return Promise.all([next(), next(), next(), next()]);
+  }
+  /* Reading one takes a slow phone a tenth of a second, and on an ordinary evening the phone has them all at once: read
+     one after another as the first screen shows, they would keep the child's first taps waiting for a second. So they
+     are read one at a time, while the browser has nothing to do and nobody has touched the screen for CALM ms (for
+     eight seconds at most: some children never stop). But one that is wanted is read at once, with those it needs: its
+     screen is open (or somebody has asked for it: DC.load) */
+  var toRead = [], hurried = {}, touched = 0, soon = false, CALM = 700;
+  function calm(url) {
+    return painted.then(function () {
+      return hurried[url] ? null : new Promise(function (ok) {
+        toRead.push({ url: url, ok: ok, since: Date.now() });
+        readNext();
+      });
+    });
+  }
+  function readNext() {
+    if (soon || !toRead.length) return;
+    var idle = window.requestIdleCallback;
+    var wait = function () { return Math.min(touched + CALM, toRead[0].since + 8000) - Date.now(); };
+    var again = function (ms) { soon = true; setTimeout(function () { soon = false; readNext(); }, ms); };
+    var go = function () {
+      soon = false;
+      if (!toRead.length) return;
+      if (wait() > 0) return again(wait());
+      toRead.shift().ok();
+      again(0); /* (once this one is read) */
+    };
+    if (wait() > 0) return again(wait());
+    soon = true;
+    if (idle) idle.call(window, go, { timeout: 1000 }); else setTimeout(go, 30);
+  }
+  function hurry(url) {
+    if (hurried[url]) return;
+    hurried[url] = true;
+    toRead = toRead.filter(function (x) { if (x.url === url) x.ok(); return x.url !== url; });
+    var kids = boards[url] ? boards[url].children : {};
+    Object.keys(kids).forEach(function (name) { if (needs(url, kids[name])) hurry(kids[name]); });
+  }
+  /* Does a board wait for this one, which it imports? Not for one that the app starts without, unless it is such a one
+     itself: a tale is not told without its scenes */
+  function needs(url, kid) { return rest.indexOf(kid) < 0 || rest.indexOf(url) >= 0; }
+  /* is this board one that the app started without, and still on its way? (not once an ask for it has failed) */
+  function coming(url) { url = resolve(url); return rest.indexOf(url) >= 0 && !had(url) && !failed[url]; }
   function askLate(wait) {
     clearTimeout(nextAsk);
     nextAsk = setTimeout(function () {
-      var urls = Object.keys(late).filter(function (u) { return !had(u); });
-      if (!urls.length) return;
-      Promise.all(urls.map(function (u) { return load(u).catch(function () {}); })).then(function () { askLate(Math.min(wait * 2, 300000)); });
+      if (missing().length) bring().then(function () { askLate(Math.min(wait * 2, 300000)); });
     }, wait);
   }
-  if (typeof window.addEventListener === 'function') window.addEventListener('online', function () { if (Object.keys(late).length) askLate(300); });
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('online', function () { if (begun && missing().length) askLate(300); });
+    ['touchstart', 'touchmove', 'pointerdown', 'pointermove', 'keydown'].forEach(function (what) {
+      window.addEventListener(what, function () { touched = Date.now(); }, { capture: true, passive: true });
+    });
+  }
+  /* the ink that can be read on what is behind an element: the night, or the paper of the tales and the lists */
+  function inkOn(el) {
+    for (; el && el.nodeType === 1; el = el.parentNode) {
+      var is = window.getComputedStyle(el), rgb = (is.backgroundColor.match(/[\d.]+/g) || []).map(Number);
+      if (is.backgroundImage !== 'none') break;
+      if (rgb.length >= 3 && rgb[3] !== 0) return rgb[0] + rgb[1] + rgb[2] > 450 ? '#3B2418' : '#FFF7EC';
+    }
+    return '#FFF7EC';
+  }
   function lateBoard(url) {
     var shown = [];
-    /* the board drawn in the place of the message: whoever listens to the screen, or moves by keys, is on its title */
+    /* In its place, until it is there: «Ya viene…» while it is asked for the first time, then what the matter is. The
+       title of either is there at once, for whoever listens to the screen or moves by keys (App puts the focus on it);
+       what the eye sees comes half a second later, so that nothing blinks where the board is there before that; and a
+       way back after six more, for a line that hangs. What comes of «Probar de nuevo» is told in a line that only a
+       screen reader reads. The board that comes is drawn in the place of the message (the page is told, and whether
+       anybody can have seen the message: options.drawn) */
     class Late extends React.Component {
-      constructor(props) { super(props); this.state = { asking: false }; this.box = React.createRef(); }
-      componentDidMount() { shown.push(this); this.was = had(url); if (!this.was) this.ask(); }
-      componentWillUnmount() { shown.splice(shown.indexOf(this), 1); }
-      componentDidUpdate() {
-        if (this.was || !had(url)) return;
-        this.was = true;
-        var t = this.box.current && this.box.current.querySelector('h1');
-        if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); }
+      constructor(props) { super(props); this.state = { first: true, asking: false, again: false, seen: false, slow: false, ink: '#FFF7EC' }; }
+      componentDidMount() {
+        var self = this;
+        shown.push(this);
+        this.was = had(url);
+        if (this.was) return;
+        this.title = this.head();
+        /* (its ink goes by the ground it is on, which the page paints once the app has said which screen this is) */
+        this.timers = [setTimeout(function () { self.setState({ ink: inkOn(self.place()) }); }, 0),
+          setTimeout(function () { self.setState({ seen: true }); }, 500), setTimeout(function () { self.setState({ slow: true }); }, 6500)];
+        this.ask();
       }
+      componentWillUnmount() { shown.splice(shown.indexOf(this), 1); (this.timers || []).forEach(clearTimeout); }
+      componentDidUpdate() {
+        if (this.was) return;
+        this.was = had(url);
+        if (this.was) this.timers.forEach(clearTimeout);
+        /* (another title in the place of the one that had the focus: the message's, or the board's) */
+        var t = this.head();
+        if (t !== this.title) focusOn(t);
+        this.title = t;
+        if (this.was && this.props.whole && typeof options.drawn === 'function') options.drawn(this.state.seen);
+      }
+      /* the element that holds this screen, and the screen's title */
+      place() { var el = ReactDOM.findDOMNode(this); return el && el.parentNode; }
+      head() { var at = this.props.whole && this.place(); return at && at.querySelector('h1'); }
       ask() {
         var self = this;
         this.setState({ asking: true });
-        load(url).catch(function () {}).then(function () { if (shown.indexOf(self) >= 0) self.setState({ asking: false }); });
+        hurry(url);
+        load(url).catch(function () { self.fails = true; }).then(function () {
+          if (shown.indexOf(self) >= 0) self.setState({ asking: false, first: self.state.first && !self.fails });
+        });
       }
       render() {
-        var self = this, p = this.props;
-        if (had(url)) return p.whole ? h('div', { ref: this.box }, h(boards[url].Component, p.props)) : h(boards[url].Component, p.props);
+        var self = this, p = this.props, ink = this.state.ink;
+        if (had(url)) return h(boards[url].Component, p.props);
         if (!p.whole) return null;
-        return h('div', { ref: this.box, style: { padding: '120px 28px', textAlign: 'center', color: '#FFF7EC', font: '700 17px/1.45 system-ui, sans-serif' } },
-          h('h1', { tabIndex: -1, style: { margin: 0, font: 'inherit', fontSize: '20px', outline: 'none' } }, 'Esta pantalla todavía no llegó a este aparato.'),
-          h('p', { style: { margin: '12px 0 0', fontWeight: 600 } }, 'Hace falta internet una vez para bajarla. Lo demás de la app anda igual.'),
-          button(this.state.asking ? 'Buscando…' : 'Probar de nuevo', true, function () { self.ask(); }, this.state.asking),
-          button('Volver', false, function () { var g = guards[guards.length - 1]; if (g) g.restart(false); }));
+        var box = { padding: 'calc(var(--list-h, 844px) * .2) 28px', textAlign: 'center', color: ink, font: '700 17px/1.45 system-ui, sans-serif' };
+        var title = function (text) { return h('h1', { tabIndex: -1, style: { margin: 0, font: 'inherit', fontSize: '20px', outline: 'none' } }, text); };
+        var back = button('Volver', false, function () { var g = guards[guards.length - 1]; if (g) g.restart(false); });
+        if (this.state.first) {
+          return h('div', { style: Object.assign(box, { padding: 'calc(var(--list-h, 844px) * .355) 28px 0', opacity: this.state.seen ? 1 : 0, transition: 'opacity 300ms ease-out' }) },
+            h('svg', { viewBox: '0 0 24 24', width: 44, height: 44, 'aria-hidden': true, style: { display: 'block', margin: '0 auto 16px', animation: 'tp-tw 1.4s infinite' } },
+              h('path', { d: STAR, fill: '#FFD34E', stroke: '#3B2418', strokeWidth: 1.6, strokeLinejoin: 'round' })),
+            title('Ya viene…'), this.state.slow ? back : null);
+        }
+        /* (one that the site itself has not got, or that is broken, is none of the connection's doing) */
+        var net = !failed[url] || failed[url].network || offline();
+        return h('div', { style: box },
+          title(net ? 'Esta pantalla todavía no llegó a este aparato.' : 'Esta pantalla no se pudo abrir.'),
+          h('p', { style: { margin: '12px 0 0', fontWeight: 600 } }, (net ? 'Hace falta internet una vez para bajarla.' : 'Probá de nuevo en un rato.') + ' Lo demás de la app anda igual.'),
+          button(this.state.asking ? 'Buscando…' : 'Probar de nuevo', true, function () { self.setState({ again: true }); self.ask(); }, this.state.asking),
+          back,
+          h('p', { role: 'status', style: { position: 'absolute', width: '1px', height: '1px', margin: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } },
+            this.state.asking ? 'Buscando…' : !this.state.again ? '' : net ? 'Todavía no llegó.' : 'Todavía no se pudo abrir.'));
       }
     }
     Late.displayName = url.split('/').pop().replace('.dc.html', '') + ' (late)';
@@ -657,6 +859,7 @@
     Late.come = function () { shown.forEach(function (x) { x.setState({ asking: false }); }); };
     return Late;
   }
+  var STAR = 'M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z';
 
   function load(url, chain) {
     url = resolve(url);
@@ -666,7 +869,10 @@
     var board = { url: url, imports: [], children: {}, names: {} };
     boards[url] = board;
     var below = chain.concat(url);
-    board.ready = fetchText(url).then(function (text) {
+    board.text = fetchText(url);
+    board.ready = board.text.then(function (text) {
+      return begun ? calm(url).then(function () { return text; }) : text;
+    }).then(function (text) {
       /* <dc-import … /> is not closed by an HTML parser: close it, so what follows stays its sibling */
       text = text.replace(/<dc-import\b((?:[^>"']|"[^"]*"|'[^']*')*?)\s*\/>/g, '<dc-import$1></dc-import>');
       var doc = new DOMParser().parseFromString(text, 'text/html');
@@ -694,6 +900,11 @@
         if (!NAME.test(name)) { console.error('dc runtime: ' + url + ' imports a board with a bad name: ' + name); return null; }
         var u = resolve(name + '.dc.html', url);
         board.children[name] = u;
+        if (!needs(url, u)) {
+          if (!had(u) && !late[u]) late[u] = lateBoard(u);
+          return null;
+        }
+        if (hurried[url]) hurry(u);
         /* a board that cannot load fails the one that imports it: the page offers to try again. Not so one that has
            not come to a phone with the rest of the app (above) */
         return load(u, below).catch(function (e) {
@@ -726,31 +937,62 @@
       };
       Board.displayName = url.split('/').pop().replace('.dc.html', '');
       board.Component = Board;
+      delete failed[url];
       if (late[url]) late[url].come();
       return board;
     }).catch(function (e) {
       delete boards[url]; /* not kept, so that trying again can work */
       var out = e instanceof Error && e.message.indexOf(url) >= 0 ? e : new Error('dc runtime: ' + url + ': ' + (e && e.message || e));
       if (e && e.network) out.network = true;
+      /* (nobody else says so of a board that comes once the app is on the page; once, though it is asked for again) */
+      else if (begun && !(failed[url] && !failed[url].network)) console.error(out);
+      failed[url] = out;
       throw out;
     });
     return board.ready;
   }
 
-  /* mounts a board (by URL) in an element; resolves when it is on the page */
+  /* mounts a board (by URL) in an element; resolves when it is on the page. The boards that the app starts without are
+     asked for as it is put there, before React draws it: once drawn it asks for the voice of the grade, a far larger
+     file, and on a line that brings one file after another they would come after it. But where a file it starts with is
+     the phone's older copy (the line fell once the start page of a deploy had come), the app waits for those boards
+     too, asked for all at once: they come from the same copies, so that no game of the new version runs beside an
+     engine of the one before, and the version mark counts them as they are. It waits five seconds at most: a board that
+     the deploy added has no copy, and on a line that answers nothing it would hold the app up for a minute and a half. */
   var roots = typeof WeakMap === 'function' ? new WeakMap() : null;
   function mount(url, el, props) {
-    return load(url).then(function (board) {
+    var board;
+    return load(url).then(function (b) { board = b; return looked(); }).then(function () {
+      var all = older && Promise.all(missing().map(function (u) { return load(u).catch(function () {}); }));
+      return all && Promise.race([all, later(5000)]).then(looked);
+    }).then(function () {
       var root = roots && roots.get(el);
+      begun = true;
       if (!root) {
         el.textContent = ''; /* a loading message goes */
         root = ReactDOM.createRoot(el);
         if (roots) roots.set(el, root);
       }
+      if (rest.length) {
+        brought = bring();
+        brought.then(function () { askLate(10000); });
+      }
       root.render(h(Guard, { name: board.Component.displayName }, h(board.Component, props || {})));
       return { board: board, root: root };
     });
   }
-  function configure(o) { Object.keys(o || {}).forEach(function (k) { options[k] = o[k]; }); }
-  window.DC = { mount: mount, load: load, configure: configure, build: build, DCLogic: DCLogic };
+  function configure(o) {
+    Object.keys(o || {}).forEach(function (k) { options[k] = o[k]; });
+    if (o && o.files) { listed = {}; Object.keys(o.files).forEach(function (f) { listed[resolve(f)] = o.files[f]; }); }
+    if (o && o.later) rest = o.later.map(function (f) { return resolve(f); });
+    /* the runtime's own text, as the page got it: is this the runtime that the list has? */
+    if (o && o.also && o.also[0] && hasList()) {
+      var self = SELF.split('?')[0];
+      counted[self] = true;
+      took(self, { text: o.also[0], copy: offline() || lineDown() });
+    }
+  }
+  /* (brought: once the boards that the app started without have come, as texts, or will not) */
+  window.DC = { mount: mount, configure: configure, build: build, coming: coming, DCLogic: DCLogic,
+    load: function (url) { hurry(resolve(url)); return load(url); }, brought: function () { return brought; } };
 })();

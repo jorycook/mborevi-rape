@@ -2,7 +2,8 @@
 
 The word pictures are drawn in code, in `tools/art/pics.js`, as layers in a 100×100 box: at most six outlined fills,
 then cheeks, highlights, solid ink and ink lines above them all (`tpCourse.pic` drops a seventh fill without a word, so
-the export refuses one and `tests/test-pics.js` fails on it). After adding or changing one, write the app's file again:
+the export refuses one and `tests/test-pics.js` fails on it). After adding or changing one, write the app's file again
+(this renews the file's version in `index.html` too, as `tools/files.js` does):
 
 ```bash
 node -e "require('./tools/art/pics.js').exportJs('project/tp-pics.js')"

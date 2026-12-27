@@ -184,6 +184,9 @@ const FAULTS = [
   ['the day judges a tap made before its sentence is heard', B('Day'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
   ['a star tapped before its word has come counts as a mistake', B('Catch'), "if (this.props.act && listen && this.heardIn !== P.id + ':' + r) { this.listenNow(); return; }", '', 'test-lost.js late'],
   ['the voice fails with a game open, and the page keeps the room it had given the screen', B('App'), 'this.setState({}, () => this.tell(this.state.screen));', 'this.setState({});', 'test-shown.js app'],
+  /* a night played through the start page: seen in a browser */
+  ['a whole night is played, and nothing of it is heard', SOUND, '        node.connect(ctx.destination);\n', '', 'walk-site.js 1', 'site'],
+  ['a whole night is drawn with the letters that the phone has', DC, 'if (href.indexOf(k) === 0) return', 'if (href.indexOf(k) === 1) return', 'walk-site.js 1', 'site'],
   /* what lies over what: seen in a browser */
   ['with the voice off his bubble lies on «Héẽ», and a tap there does nothing', B('YesNo'), 'need: silent && !finished ? 810 : 720,', 'need: 720,', 'fits.js g1:L2:off yesno', 'site'],
   ['with no voice the last word of a long sentence is written past the edge of the screen', B('Build'), 'width: max-content; max-width: 288px; text-wrap: balance;', 'white-space: nowrap;', 'fits.js g3:L1:off sentence', 'site'],
@@ -206,6 +209,9 @@ const FAULTS = [
   ['with larger letters the last line of a game is cut', SITE, "low = Math.max(low, from + Math.max(tall, el.scrollHeight || 0) + foot + Math.max(0, 10 - (from - end)));", '', '87', 'site'],
   ['with larger letters the pictures take the height that the words need', SITE, 'var words = larger && !list ? Math.max(0, short - Math.min(need, 844)) : 0;', 'var words = 0;', '87', 'site'],
   ['with larger letters the page of the tale at the question map is cut', B('Map'), 'min-height: 176px; box-sizing', 'height: 176px; box-sizing', '87', 'site'],
+  ['«Ya viene…» is written in white on the cream paper of a tale', 'runtime/dc.js', 'self.setState({ ink: inkOn(self.place()) }); }, 0)', '}, 0)', '90', 'site'],
+  ['while the sky is on its way a column of another colour stands in the middle', 'project/App.dc.html', "typeof site.shows === 'function' ? 'transparent' :", "typeof site.shows === 'function' && !at.Sky ? 'transparent' :", '90', 'site'],
+  ['on a phone held sideways the way back from «Ya viene…» is cut', 'runtime/dc.js', 'calc(var(--list-h, 844px) * .355) 28px 0', '300px 28px 0', '90', 'site'],
   ['the note to turn the phone is written in white on a cream screen', SITE, "turn.style.color = light ? '#2A1B3D' : '';", '', '68', 'site'],
   ['the browser\'s offer to install the app is not kept', SITE, "window.addEventListener('beforeinstallprompt', function (e) { offer = e;", "window.addEventListener('beforeinstallprompt', function (e) { offer = null;", '69', 'site'],
   ['on paper the list is cut at the height of the window', SITE, '#frame [style*="--list-h"], #frame [style*="overflow-y"] { display: block', '#frame [style*="--long"] { display: block', '69', 'site']
@@ -258,7 +264,7 @@ const one = async (at, [name, file, from, to, test, where]) => {
       /* (Playwright may be in the project's own node_modules, which a copy has not) */
       const mods = [process.env.NODE_PATH, path.join(ROOT, 'node_modules')].filter(Boolean).join(path.delimiter);
       const [tool, ...more] = /^\d/.test(test) ? ['site-checks.js'] : test.split(' '), env = { BASE: 'http://127.0.0.1:' + s.address().port + '/', NODE_PATH: mods };
-      r = await run('node', ['tools/render/' + tool, ...more], at, Object.assign(env, tool === 'site-checks.js' ? { ONLY: test } : { DEALS: '1' }));
+      r = await run('node', ['tools/render/' + tool, ...more], at, Object.assign(env, tool === 'site-checks.js' ? { ONLY: test } : tool === 'walk-site.js' ? { SITE: '1', PART: more[0] } : { DEALS: '1' }));
       s.closeAllConnections(); s.close();
     } else r = await run('node', ['tests/' + test.split(' ')[0]].concat(test.split(' ').slice(1)), at);
   } finally { fs.writeFileSync(f, was); }

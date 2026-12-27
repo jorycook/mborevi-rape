@@ -34,7 +34,7 @@
 // A case fails on «Algo no salió bien», «No se pudo abrir la app», an error the page throws, or a screen that does
 // not become usable (one with a button to go on) within 25 s. It reports, for each case, how many requests for F
 // were made and failed, and whether the first visit's version mark (DC.build) is the new version's (the copy was not
-// taken) or not. Exit code 1 when a case fails. It needs no server: it runs its own.
+// taken, or is the same file) or not. Exit code 1 when a case fails. It needs no server: it runs its own.
 //   OLD=main          the version the phone has before the deploy (a git ref, as origin/main where the branch of
 //                     here is behind the one published; or a folder with the site's files)
 //   NEW=<git ref>     the version deployed (default: the working tree; a folder works too)
@@ -147,7 +147,11 @@ const DRAWN = `(() => {
     if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); }
   return [...out];
 })()`;
-/* a screen whose board has not come to the phone */
+/* the files the page has loaded, wherever they came from (what the phone has already never reaches the server) */
+const LOADED = `performance.getEntriesByType('resource').map((r) => r.name.split('?')[0]).filter((u) => u.indexOf(location.origin + '${PREFIX}') === 0)
+  .map((u) => decodeURIComponent(u.slice((location.origin + '${PREFIX}').length)))`;
+/* a screen whose board is on its way, and one whose board has not come to the phone */
+const COMING = /^Ya viene…/;
 const GONE = /Esta pantalla todavía no llegó a este (aparato|teléfono)/;
 
 /* the child's progress for each step of the walk, written by the new version's engine (each a page load with ?seed=n,
@@ -250,7 +254,11 @@ async function visit(profile, site, plan_, opts) {
   const wait = (ms) => p.waitForTimeout(ms);
   const look = async () => {
     const s = await p.evaluate(SCREEN).catch(() => ({ text: '', screen: null, actions: 0 }));
-    if (now) { (await p.evaluate(DRAWN).catch(() => [])).forEach((x) => now.drawn.add(x)); if (s.screen) now.screens.add(s.screen); }
+    if (now) {
+      (await p.evaluate(DRAWN).catch(() => [])).forEach((x) => now.drawn.add(x));
+      (await p.evaluate(LOADED).catch(() => [])).concat('index.html').forEach((f) => { opts.seen.add(f); now.files.add(f); });
+      if (s.screen) now.screens.add(s.screen);
+    }
     return s;
   };
   /* the screen once it is usable (want: what it must be), or why it is not */
@@ -261,7 +269,7 @@ async function visit(profile, site, plan_, opts) {
       if (/Algo no salió bien/.test(s.text)) throw new Error(what + ': «Algo no salió bien»');
       if (/No se pudo abrir la app/.test(s.text)) throw new Error(what + ': «' + s.text.slice(0, 70) + '»');
       if (GONE.test(s.text) && !opts.fresh) throw new Error(what + ': «' + s.text.slice(0, 70) + '»');
-      if (!s.loading && s.screen && s.actions > 0 && (!want || want(s))) return s;
+      if (!s.loading && s.screen && s.actions > 0 && !COMING.test(s.text) && (!want || want(s))) return s;
       await wait(250);
     }
     throw new Error(what + ': not usable after 25 s (' + (s.screen || 'no screen') + ': ' + s.text.slice(0, 70) + ')');

@@ -60,10 +60,13 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
 
 6. **Take the snapshot of its big star,** once its questions have been read: `node tests/test-bigstar.js --write`, which
    says how many attempts are new and which older ones changed (none should).
-7. **Test it.** Every `tests/test-*.js`, with a test of its own like `tests/test-g3-unit4.js`, one line that holds it to
-   its record (`tests/settled.js`). If the unit has a game that the version before cannot play, or a picture that it
-   lacks, `tests/test-mix.js` has to say so in `MIXES`: that version shows it as being written. Then its screens with
-   `fits.js` and `overflow.js`, and the site with `site-checks.js` ([Previewing locally](preview.md)).
+7. **Test it.** First `node tools/files.js`: the lessons have changed, and it writes the new version of each file into
+   `index.html`, by which every phone knows what to ask for ([Without a connection](offline.md)). A new game's board
+   goes into `BOARDS` there too, after the first nine, which are all that the start waits for. Then every
+   `tests/test-*.js`, with a test of its own like `tests/test-g3-unit4.js`, one line that holds it to its record
+   (`tests/settled.js`). If the unit has a game that the version before cannot play, or a picture that it lacks,
+   `tests/test-mix.js` has to say so in `MIXES`: that version shows it as being written. Then its screens with `fits.js`
+   and `overflow.js`, and the site with `site-checks.js` ([Previewing locally](preview.md)).
 8. **Say it:** its section in [MEC.md](../MEC.md), with its nights and the source of what the screens say of it
    (`tests/test-mec.js` holds that page to the lessons), what a teacher should look at first in
    [PREGUNTAS.md](../PREGUNTAS.md), [What is written](../README.md#what-is-written) in README.md, and the share picture,

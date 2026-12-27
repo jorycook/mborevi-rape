@@ -32,6 +32,7 @@ index.html        the public site's start page (and manifest.webmanifest, for th
 sw.js             the site's service worker: the app opens without a connection after one visit
 runtime/          the runtime that plays the boards in any browser (dc.js, board.html, vendor/, fonts/)
 site/             the site's icons and share picture
+tools/files.js    writes the version of each of the app's files into index.html (window.__tpFiles)
 tools/render/     screenshots and layout checks with Playwright
 tools/audio/      makes the voice clips
 tools/art/        draws the word pictures and the scenes (pics.js writes project/tp-pics.js; paths.js reads,

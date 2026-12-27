@@ -101,6 +101,7 @@
 // what CI sees.
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
+const { boards } = require('./url.js');
 const fs = require('fs');
 const zlib = require('zlib');
 const S = require('path').resolve(__dirname, '..', '..');
@@ -794,7 +795,7 @@ async function unitPass(b, grade, unit, all, atOnce) {
     const before = `const C = window.tpCourse; const st = C.sample('${grade}', 'L2', C.sessions('${grade}').findIndex((s) => s.unit === ${unit}));`;
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
     await p.evaluate(`(() => { localStorage.clear(); ${before} st.home = '${grade}'; C.store(st); })()`);
-    await p.reload({ waitUntil: 'networkidle' }); await wait(900);
+    await p.reload({ waitUntil: 'networkidle' }); await boards(p); await wait(900);
     await p.evaluate(() => { window.__tpSalt = ''; });
     for (const off of [false, true]) {
       await app(`a.act.save({ voice: ${!off} });`);
@@ -913,7 +914,7 @@ async function ends(b) {
     const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    await p.reload({ waitUntil: 'networkidle' }); await boards(p); await p.waitForTimeout(900);
     await p.evaluate(() => { window.__tpSalt = ''; });
     const checks = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...['pre', 'g1', 'g2', 'g3'].map((g) => C.sessions(g).filter((s) => s.kind === 'check' && s.ready).map((s) => [g, s.id]))); });
     for (const [g, id] of checks) {
@@ -1159,7 +1160,7 @@ async function heads(b) {
     const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    await p.reload({ waitUntil: 'networkidle' }); await boards(p); await p.waitForTimeout(900);
     const units = await p.evaluate(() => { const C = window.tpCourse; return [].concat(...C.ORDER().map((g) =>
     C.units(g).map((u) => [g, u.n, C.sessions(g).some((s) => s.unit === u.n && s.ready)]))); });
     let bad = 0;
@@ -1231,7 +1232,7 @@ async function sheets(b) {
     const app = (js) => p.evaluate(`(() => { const a = ${APP}; if (a) { ${js} } })()`);
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 0); st.home = 'g1'; C.store(st); });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    await p.reload({ waitUntil: 'networkidle' }); await boards(p); await p.waitForTimeout(900);
     const grades = await p.evaluate(() => window.tpCourse.grades().filter((g) => g.ready).map((g) => g.code));
     const rows = async (g) => {
       for (const n of [1.3, 1]) {
@@ -1733,7 +1734,7 @@ async function pairs(b) {
     await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
     /* a child who reads (2.º grado, Guarani at home), on a night whose third game is the pairs */
     await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g2', 'L1', C.sessions('g2').findIndex((s) => s.id === 'g2u01n2')); st.home = 'g2'; C.store(st); });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+    await p.reload({ waitUntil: 'networkidle' }); await boards(p); await p.waitForTimeout(900);
     await p.evaluate(() => { window.__tpSalt = ''; });
     await app(`a.act.open('g2u01n2', 'pairs');`); await p.waitForTimeout(900);
     await p.evaluate(() => document.fonts.ready);
@@ -2034,7 +2035,7 @@ let problems = 0;
       const p = await ctx.newPage();
       await p.goto(require('./url.js').BASE + 'index.html', { waitUntil: 'networkidle' });
       await p.evaluate(() => { localStorage.clear(); const C = window.tpCourse; const st = C.sample('g1', 'L2', 5); st.home = 'g1'; C.store(st); });
-      await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900);
+      await p.reload({ waitUntil: 'networkidle' }); await boards(p); await p.waitForTimeout(900);
       await p.evaluate(() => { window.__tpSalt = ''; });
       const measured = async (screen) => {
         const m = await atRest(p, MEASURE);
