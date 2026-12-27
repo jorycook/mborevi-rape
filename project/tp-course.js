@@ -652,6 +652,8 @@
     if (age < HASTE || here.n > board.askedIn) return age < HASTE;
     return board.end ? age < SEEN && longest(here) < DRUM : age < LONG;
   };
+  /* what to ask C.hasty with of a whole screen that has just come by itself, in the place of «Ya viene…» (index.html) */
+  C.cameLate = function () { return { idleFor: 'late', askedAt: Date.now(), askedIn: runs }; };
   /* how much longer a word that plays by itself waits after a tap with no pointer behind it: a screen reader is still
      reading out what the tap did (C.told, a few words), and would cover the word */
   var READER = 1500;

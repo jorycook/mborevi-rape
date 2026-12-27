@@ -129,7 +129,10 @@ What the site adds to the boards:
     aparato» or, when the fault is the app's own, «Esta pantalla no se pudo abrir», with «Probar de nuevo» and «Volver»;
     it is asked for again now and then and when the connection is back. The same goes for a first screen that no answer
     brings to a phone that has opened the app before (one a deploy has added, on a visit cut before it came). A screen
-    reader and the keys are on the title of whatever shows there (`runtime/dc.js`).
+    reader and the keys are on the title of whatever shows there, also after «Volver»; «Probar de nuevo» keeps them
+    while it looks, and a screen reader is told when it still did not come (`runtime/dc.js`). A child who goes on
+    tapping while «Ya viene…» shows chooses nothing on the screen that comes: its first moment takes no tap, nor does it
+    take those of a finger that has not rested since (`index.html`; `tpCourse.hasty`).
   - A screen that breaks while playing shows «Algo no salió bien»; «Abrir otra vez» draws the app again from what is
     already loaded (offline too) and goes back to the path. If it breaks again at once, «Abrir sin lo jugado» is
     offered. It does not erase the saved progress: it sets it aside (under `mborevi-rape-aside`) and the app starts from

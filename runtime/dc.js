@@ -385,10 +385,19 @@
     if (window.requestAnimationFrame) window.requestAnimationFrame(function () { setTimeout(onPage, 0); });
     setTimeout(onPage, 1000);
   }
+  /* (off: it takes no tap for now, and keeps the focus it has: a button that is disabled loses it to nothing) */
   function button(text, main, onClick, off) {
-    return h('button', { type: 'button', onClick: onClick, disabled: !!off, style: { display: 'block',
+    return h('button', { type: 'button', onClick: off ? null : onClick, 'aria-disabled': off ? true : null, style: { display: 'block',
       margin: '18px auto 0', padding: '14px 26px', borderRadius: '999px', border: '3px solid #3B2418',
       background: main ? '#FFD34E' : '#FFF7EC', color: '#3B2418', font: '800 17px system-ui, sans-serif', cursor: 'pointer' } }, text);
+  }
+  /* Where another screen has come in the place of the one that had the focus, for whoever listens to the screen or moves
+     by keys: the focus goes to its title (unless the screen has put it somewhere itself) */
+  function focusOn(title) {
+    var on = document.activeElement;
+    if (!title || (on && on !== document.body)) return;
+    if (!title.hasAttribute('tabindex')) title.tabIndex = -1;
+    title.focus({ preventScroll: true });
   }
   class Guard extends React.Component {
     constructor(props) { super(props); this.state = { failed: false, n: 0, again: false }; this.anew = false; }
@@ -399,7 +408,14 @@
       console.error('dc runtime: ' + this.props.name + ' failed:', error, info && info.componentStack || '');
       if (this.anew) { this.anew = false; this.setState({ again: true }); }
     }
-    componentDidUpdate() { if (!this.state.failed) this.anew = false; }
+    componentDidUpdate() {
+      if (this.state.failed) return;
+      if (this.anew) {
+        var el = ReactDOM.findDOMNode(this);
+        focusOn(el && el.parentNode && el.parentNode.querySelector('h1'));
+      }
+      this.anew = false;
+    }
     restart(wipe) {
       if (wipe && typeof options.startOver === 'function') { try { options.startOver(); } catch (e) {} }
       this.anew = true;
@@ -775,9 +791,11 @@
     /* In its place, until it is there: «Ya viene…» while it is asked for the first time, then what the matter is. The
        title of either is there at once, for whoever listens to the screen or moves by keys (App puts the focus on it);
        what the eye sees comes half a second later, so that nothing blinks where the board is there before that; and a
-       way back after six more, for a line that hangs. The board that comes is drawn in the place of the message. */
+       way back after six more, for a line that hangs. What comes of «Probar de nuevo» is told in a line that only a
+       screen reader reads. The board that comes is drawn in the place of the message (the page is told, and whether
+       anybody can have seen the message: options.drawn) */
     class Late extends React.Component {
-      constructor(props) { super(props); this.state = { first: true, asking: false, seen: false, slow: false, ink: '#FFF7EC' }; }
+      constructor(props) { super(props); this.state = { first: true, asking: false, again: false, seen: false, slow: false, ink: '#FFF7EC' }; }
       componentDidMount() {
         var self = this;
         shown.push(this);
@@ -793,12 +811,11 @@
         if (this.was) return;
         this.was = had(url);
         if (this.was) this.timers.forEach(clearTimeout);
-        /* another title in the place of the one that had the focus, the message's or the board's: the focus goes to it
-           (unless the board has put it somewhere itself) */
-        var t = this.head(), on = document.activeElement;
-        if (t && t !== this.title && (!on || on === document.body)) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); }
+        /* (another title in the place of the one that had the focus: the message's, or the board's) */
+        var t = this.head();
+        if (t !== this.title) focusOn(t);
         this.title = t;
-        if (this.was && this.props.whole && typeof options.drawn === 'function') options.drawn();
+        if (this.was && this.props.whole && typeof options.drawn === 'function') options.drawn(this.state.seen);
       }
       /* the element that holds this screen, and the screen's title */
       place() { var el = ReactDOM.findDOMNode(this); return el && el.parentNode; }
@@ -829,8 +846,10 @@
         return h('div', { style: box },
           title(net ? 'Esta pantalla todavía no llegó a este aparato.' : 'Esta pantalla no se pudo abrir.'),
           h('p', { style: { margin: '12px 0 0', fontWeight: 600 } }, (net ? 'Hace falta internet una vez para bajarla.' : 'Probá de nuevo en un rato.') + ' Lo demás de la app anda igual.'),
-          button(this.state.asking ? 'Buscando…' : 'Probar de nuevo', true, function () { self.ask(); }, this.state.asking),
-          back);
+          button(this.state.asking ? 'Buscando…' : 'Probar de nuevo', true, function () { self.setState({ again: true }); self.ask(); }, this.state.asking),
+          back,
+          h('p', { role: 'status', style: { position: 'absolute', width: '1px', height: '1px', margin: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } },
+            this.state.asking ? 'Buscando…' : !this.state.again ? '' : net ? 'Todavía no llegó.' : 'Todavía no se pudo abrir.'));
       }
     }
     Late.displayName = url.split('/').pop().replace('.dc.html', '') + ' (late)';

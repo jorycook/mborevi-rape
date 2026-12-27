@@ -3430,8 +3430,8 @@ const copiesOf = (p) => p.evaluate(async () => {
       await tap(/¡Vamos!/);
       const t1 = await tap(/Mávapa, moõpa/), f1 = await on();
       check('…the game that needs one says that it has not come to this phone, and the focus is on that title', /Esta pantalla todavía no llegó a este aparato/.test(t1) && /^H1 Esta pantalla/.test(f1), `${t1.slice(0, 90)} | focus: ${f1}`);
-      const t2 = await tap(/Probar de nuevo/), t3 = await tap(/^Volver$/);
-      check('…«Probar de nuevo» without a connection changes nothing, «Volver» leads to the path', /Esta pantalla todavía no llegó/.test(t2) && PATH.test(t3), `${t2.slice(0, 50)} → ${t3.slice(0, 60)}`);
+      const t2 = await tap(/Probar de nuevo/), f2 = await on(), told = await p.evaluate(() => [...document.querySelectorAll('#frame [role="status"]')].map((e) => e.textContent).join(' ')), t3 = await tap(/^Volver$/), f3 = await on();
+      check('…«Probar de nuevo» without a connection changes nothing, says so to a screen reader and keeps the focus; «Volver» leads to the path, to its title', /Esta pantalla todavía no llegó/.test(t2) && /^BUTTON Probar de nuevo/.test(f2) && told === 'Todavía no llegó.' && PATH.test(t3) && /^H1 ./.test(f3), `${t2.slice(0, 50)} | focus: ${f2} | told: ${told} → ${t3.slice(0, 60)} | focus: ${f3}`);
       await tap(/¡Vamos!/);
       const t4 = await tap(/^Mombe'u/);
       check('…the tale is told without its pictures', /Ñaimo'ãvo|Página|Ka'i|jaguarete/i.test(t4) && !/no salió bien|todavía no llegó/.test(t4), t4.slice(0, 90));
@@ -4489,7 +4489,7 @@ const copiesOf = (p) => p.evaluate(async () => {
   //     for after the last of them. A game opened before its board says «Ya viene…» in its place, with the focus on that title, and its
   //     board goes ahead of the others; where it takes long there is a way back, and the phone's own Back leads there
   //     too. Once it comes it opens there by itself, the focus on its title, drawn as large as a small phone's window
-  //     lets it. A night still opens on the words from before, also for a child who is quicker than their board. And a
+  //     lets it; and a finger that went on tapping meanwhile chooses nothing on it. A night still opens on the words from before, also for a child who is quicker than their board. And a
   //     record set aside before those boards have come («Abrir sin lo jugado») stays aside when the same app opens
   //     again
   if (want(86)) {
@@ -4524,11 +4524,11 @@ const copiesOf = (p) => p.evaluate(async () => {
       const early = await p.getByRole('button', { name: /^Volver$/ }).count();
       await p.waitForTimeout(6000);
       await clickName(p, 'button', /^Volver$/);
-      const t2 = await screenText(p);
+      const t2 = await screenText(p), f2 = await focusedText(p);
       await clickName(p, 'link', /¡Vamos!/); const t3 = await screenText(p);
       await p.goBack(); await p.waitForTimeout(700);
-      const t4 = await screenText(p);
-      check('…while it takes long, a way back: «Volver», after some seconds, and the phone\'s own', !early && [t2, t4].every((x) => /^1\.º grado/.test(x)) && /^Ya viene/.test(t3), [t2, t3, t4].map((x) => x.slice(0, 24)).join(' | '));
+      const t4 = await screenText(p), f4 = await focusedText(p);
+      check('…while it takes long, a way back: «Volver», after some seconds, and the phone\'s own; both leave the focus on the path\'s title', !early && [t2, t4].every((x) => /^1\.º grado/.test(x)) && /^Ya viene/.test(t3) && /^H1 ./.test(f2) && f2 === f4, [t2, t3, t4].map((x) => x.slice(0, 24)).join(' | ') + ` | focus: ${f2}, ${f4}`);
       await clickName(p, 'link', /¡Vamos!/);
       const wide = () => p.evaluate(() => Math.round(document.getElementById('box').getBoundingClientRect().width));
       const w1 = await wide();
@@ -4557,6 +4557,28 @@ const copiesOf = (p) => p.evaluate(async () => {
       go();
       const t1 = await until(/Nemandu/), f1 = await focusedText(p);
       check('a night opens on the words from before, also with a tap that comes before their board', /Te acordás/.test(says) && /^Ya viene…$/.test(t) && /Nemandu'ápa/.test(t1) && /^H1 Nemandu/.test(f1), `the button: ${says.replace(/\s+/g, ' ')} | ${t} | ${t1.slice(0, 40)} | ${f1}`);
+      await ctx.close();
+    }
+    {
+      /* a finger that goes on tapping the sky's sign, where the sky has its way back */
+      const ctx = await b.newContext(routed), { p, go, until, store } = await holding(ctx);
+      await p.goto(SITE); await until(/Epáy/);
+      await store(5); await p.reload(); await until(/^1\.º grado/); await p.waitForTimeout(700);
+      const sign = await p.getByRole('link', { name: /Abrí el cielo/ }).first().boundingBox(), seen = [];
+      const tapping = async (ms) => {
+        for (const end = Date.now() + ms; Date.now() < end;) {
+          await p.touchscreen.tap(sign.x + 6, sign.y + sign.height / 2); await p.waitForTimeout(250);
+          const t = await p.evaluate(() => document.querySelector('#frame h1').textContent);
+          if (t !== seen[seen.length - 1]) seen.push(t);
+        }
+      };
+      await tapping(1800); go(); await tapping(2500);
+      const way = await p.getByRole('link', { name: 'Volver al camino' }).boundingBox();
+      await p.waitForTimeout(1300);
+      await p.touchscreen.tap(sign.x + 6, sign.y + sign.height / 2); await p.waitForTimeout(700);
+      const t = await screenText(p);
+      check('a finger that goes on tapping while the sky is on its way does not leave it as it comes; once it has rested, a tap in that same place does',
+        seen.join() === 'Ya viene…,El cielo de los grados' && !!way && way.x <= sign.x + 6 && way.x + way.width >= sign.x + 6 && /^1\.º grado/.test(t), `${seen.join(' → ')}; then ${t.slice(0, 24)}`);
       await ctx.close();
     }
     {

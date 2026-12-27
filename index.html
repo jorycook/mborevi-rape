@@ -440,6 +440,21 @@
       f.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, detail: 1, clientX: t.clientX, clientY: t.clientY }));
     });
   }, { passive: false, capture: true });
+  /* A screen that comes in the place of «Ya viene…» comes by itself, and a child may be tapping there meanwhile: the
+     sky, say, whose way back lies where the finger is, would be left as it shows. So no tap counts in its first moment,
+     nor one of a finger that goes on from before it came, as at a new question (tpCourse.hasty). A tap that no finger
+     made does (tpCourse.unpointed) */
+  var late = null;
+  function cameLate() {
+    var C = window.tpCourse;
+    late = C && C.cameLate ? C.cameLate() : null;
+  }
+  document.addEventListener('click', function (e) {
+    var C = window.tpCourse;
+    if (!late || C.unpointed(e) || !C.hasty(late)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   /* Two fingers that slide apart enlarge the page. That stays (whoever sees little needs it), but a child who did it by
      chance has no button left in view and no way to know how to undo it: while the page is enlarged, a round button in
      the corner of the part in view, as big as ever, shows the whole screen again. The browser goes back to its first
@@ -511,12 +526,12 @@
     'project/Welcome.dc.html': 'a69dfd3521',
     'project/Words.dc.html': 'fcd9a97ee7',
     'project/YesNo.dc.html': '605e3f82bf',
-    'project/tp-course.js': '46198fa72e',
+    'project/tp-course.js': '672f962c33',
     'project/tp-grades.js': 'ec5f2f5f62',
     'project/tp-pics.js': 'ee6e2f36d7',
     'project/tp-sky.js': '53c551a285',
     'project/tp-sound.js': '348cb7e5f4',
-    'runtime/dc.js': 'acd7eba36c',
+    'runtime/dc.js': 'aabcb4818e',
     'runtime/fonts/fonts.css': 'f0ff2f6287'
   };
   function versioned(file) { var v = (window.__tpFiles || {})[file]; return v ? file + '?v=' + v : file; }
@@ -727,9 +742,10 @@
     }
     /* a link between boards opens the app again; the fonts come from this site, not from Google; a screen that keeps
        failing at once may be broken by what is kept: the page can then offer to open the app without it, which sets it
-       aside until the app has changed; and a screen that had to wait for its board is fitted once it shows */
+       aside until the app has changed; and a screen that had to wait for its board is fitted once it shows (and takes
+       no hasty tap: seen, below) */
     DC.configure({ files: window.__tpFiles, also: [runtimeText], down: lineDown, boardLinks: 'app',
-      later: LATER.map(file), drawn: function () { if (showing) shows(showing[0], showing[1]); },
+      later: LATER.map(file), drawn: function (seen) { if (showing) shows(showing[0], showing[1]); if (seen) cameLate(); },
       fonts: { 'https://fonts.googleapis.com/css2': versioned('runtime/fonts/fonts.css') },
       startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
     /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere.
