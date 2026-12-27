@@ -23,7 +23,8 @@
 // blocks the service worker, which would hide them.
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/site-checks.js
 // ONLY=1-12,40 runs those checks alone (the numbers of the comments below), so that the whole can be split over several
-// commands at once: about 40 minutes in one, much of it checks 21 to 34 (lines that are slow, or answer nothing).
+// commands at once: about 50 minutes in one, much of it checks 21 to 34 (lines that are slow, or answer nothing).
+// HINTING=full draws the letters as GitHub's runner does, a hair wider (overflow.js tells more).
 const { chromium } = require('playwright');
 const upei = require('./upei.js');
 const recall = require('./recall.js');
@@ -460,7 +461,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
 }, FOLDER).catch(() => ({}));
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.HINTING ? { args: ['--font-render-hinting=' + process.env.HINTING] } : {});
   const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true };
   /* a context whose requests page.route rewrites has no service worker: a worker in charge of the page hides its requests from page.route */
   const routed = { ...phone, serviceWorkers: 'block' };
@@ -4916,10 +4917,11 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     }
     check('letters made larger with a game open: all of it is still there', !cut.length, cut.slice(0, 6).join(' | '));
     check('…and its words are larger on the glass', !less.length, less.join(' | '));
+    /* (always the same questions: the last two big stars have the longest tasks there are, and one of them is the answer) */
     const small = [], jumps = []; let seen = 0;
-    for (const [id, game, method] of [['g1u01n1', 'pick', 'roundsOf'], ['g2u03n2', 'read', 'roundsOf'], ['g3u01c', '', 'questions']]) for (const by of [1.15, 1.3]) {
+    for (const [id, game, method, salt] of [['g1u01n1', 'pick', 'roundsOf', 'fit1'], ['g2u03n2', 'read', 'roundsOf', 'fit1'], ['g3u01c', '', 'questions', 'fit7'], ['g3u02c', '', 'questions', 'fit12']]) for (const by of [1.15, 1.3]) {
       const board = (js) => p.evaluate(`((b) => { ${js} })(${BOARD(method)})`), name = `${id} ${game || 'the big star'}, letters ${by} times larger`;
-      await aA(p, by); await go("app.act.go('Main');");
+      await aA(p, by); await go(`window.__tpSalt = '${salt}'; app.act.go('Main');`);
       await go(`const C = window.tpCourse; app.setState({ cur: '${id}', game: '${game}' || null, screen: '${game}' ? C.screenOf('${game}', C.session('${id}')) : 'Check', walk: null, warmed: '${id}' });`);
       const rounds = await board('return b.renderVals().dots.length;'); let was = 0;
       for (let r = 0; r < rounds; r++) for (const [what, state] of [['opens', { wrong: [], right: false }], ['after two misses', { wrong: [0, 1] }], ['answered', { right: true }]]) {
@@ -4931,14 +4933,15 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
         if (Math.abs(now.s / was - 1) > 0.06) jumps.push(`${name}, question ${r + 1} ${what}: ${was.toFixed(3)}, then ${now.s.toFixed(3)}`);
       }
     }
-    check('…and a card that gets its words keeps a picture to see', seen > 300 && !small.length, small.slice(0, 4).join(' | ') || seen + ' pictures');
+    check('…and a card that gets its words keeps a picture to see', seen > 450 && !small.length, small.slice(0, 4).join(' | ') || seen + ' pictures');
     check('…the drawing as large as the first question was', !jumps.length, jumps.slice(0, 4).join(' | '));
-    /* a long word in its box, a sentence written in Mborevi'i's bubble (the voice off) on the screen, over no title */
+    /* a long word in its box, a sentence written in Mborevi'i's bubble (the voice off) on the screen, over no title
+       (the deal is always the same here too: with this one the day game asks for its three longest sentences) */
     const out = []; let long = 0;
     for (const by of [1.15, 1.3]) for (const [id, game, state] of [['g1u05n3', ''], ['g1u01n1', ''], ['g3u02n3', 'make'], ['g3u02n2', 'wh'], ...[0, 1, 2, 3, 4, 5].map((r) => ['g1u05n3', 'read', { r }]),
       ['g1u06n3', 'meet', { i: 1, said: true, voiced: false }], ['g1u06n1', 'pick', { r: 1, said: true, voiced: false }], ['g2u05c', 'check', { r: 3, said: true, voiced: false }],
       ['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }], ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u04n2', 'day', { q, right: true, said: true, voiced: true }])]) {
-      await aA(p, by); await go("app.act.go('Main');");
+      await aA(p, by); await go("window.__tpSalt = 'fit1'; app.act.go('Main');");
       await go(`const C = window.tpCourse, k = '${game}'; app.setState({ grade: '${id.slice(0, 2)}', voice: false, cur: '${id}', game: k && k !== 'check' ? k : null, screen: !k ? 'Tonight' : k === 'check' ? 'Check' : C.screenOf(k, C.session('${id}')), walk: null, warmed: '${id}' });`);
       if (state) { await p.evaluate(`((b) => { b.setState(${JSON.stringify(state)}); })(${BOARD('onBack')})`); await p.waitForTimeout(150); }
       const [n, bad] = await p.evaluate(() => {

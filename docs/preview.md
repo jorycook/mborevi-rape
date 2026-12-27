@@ -159,11 +159,12 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   needs more room; and so tonight's list, with nothing played yet and with all of it, and the screen of a night's star.
   It tells, for each game, the least room left above its floor, and exits with code 1 when something goes past it, when
   something lies over another thing (a button that a tap in its middle does not reach, a text under his bubble), when a
-  text goes past the side of the drawing or the page throws an error. `node tools/render/fits.js g2:L1,g3:L1 pick,say`
-  does only those grades, tracks and games (`g2:L1:off` with the voice off), and `HEIGHT=780` measures all of them at
-  that height: how the number on a new board, or a changed one, is found. What a game asks changes at every play, so
-  each is opened with three deals, always the same; `DEALS=30` opens it with thirty, which is to be done once for a new
-  game, or new lessons.
+  text goes past the side of the drawing, when the end of a game was not looked at (its board calls it by a name that is
+  not known there) or the page throws an error. `node tools/render/fits.js g2:L1,g3:L1 pick,say` does only those grades,
+  tracks and games (`g2:L1:off` with the voice off), and `HEIGHT=780` measures all of them at that height: how the
+  number on a new board, or a changed one, is found. What a game asks changes at every play, so each is opened with
+  three deals, always the same; `DEALS=30` opens it with thirty, which is to be done once for a new game, or new
+  lessons.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays four more nights there: the first
   of 2.º grado's unit 6, from the path with units 1 to 5 lit (kept on the device as a child's would be), with the text
@@ -235,8 +236,8 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   it all the while, a palm laid on two of its cards (it chooses neither), and the path where all of these meet (its top
   with two children and something to say there, and the words of its card's two buttons, with larger letters too; a
   second child in Preescolar, asked no language either; the words of one unit read while another is open: they and its
-  card say that the voice could not come, and the card keeps «Volver al camino»). Its checks, more than 300, take about
-  40 minutes; `ONLY=1-12,40` runs those of its numbered parts alone, so that the whole can be split over several
+  card say that the voice could not come, and the card keeps «Volver al camino»). Its checks, more than 350, take about
+  50 minutes; `ONLY=1-12,40` runs those of its numbered parts alone, so that the whole can be split over several
   commands at once. It runs them without a connection on a server of its own, which serves the repository as GitHub
   Pages does.
 - `node tools/render/mix-check.js` (on demand, about 25 minutes; in CI, «Run workflow» with `mix_check` ticked) checks

@@ -189,18 +189,18 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    child reads Guarani: from 1.º grado with Guarani at home, from 2.º grado as a second language) and «Ehendu» to hear
    it again. In the app each card says its word by itself a moment after it comes in, and «Upéi» waits, dimmed, until
    the word has been heard to its end: a small child taps and taps, and cut every word short. A tap on it before the
-   word has begun says it at once (while its file is still coming, «Ehendu» bounces); a word that cannot play (its clip
-   missing, the voice off), or whose file has not come in nine seconds, keeps nobody waiting. Then
-   «Upéi» lights up and bounces once to say what comes next; while a word plays the speaker's bars move and Mborevi'i
-   talks. The sound is a recorded clip, keyed «w:» + the word (tp-sound.js, one file per grade); where a clip is missing
-   or the voice is off, Mborevi'i says the word in a bubble instead. With the voice off, and on a word that has no clip
-   at all (held until a listener approves it: the voice index does not list it), the speaker is crossed out, and its
-   label says why («Voz apagada…», «Sin voz todavía…»: what a screen reader reads; the button still shows «Ehendu»); so
-   too while the grade's voice file has failed (tpCourse.lost: no connection, and none kept on the phone). A word whose
-   clip is still coming, however slow the line, keeps its speaker, and plays when its file comes. A thing with a use
-   (3.º grado's instructions: C.usesOf) says the word and then its whole task, which a row under «Ehendu» shows, the
-   thing in its place with the ending that joins it to the task marked (jetapa, «Eikytĩ kuatia jetapápe»); the row says
-   it again.
+   word has begun says it at once (while its file is still coming, «Ehendu» bounces, and Mborevi'i cups his ear); a word
+   that cannot play (its clip missing, the voice off), or whose file has not come in nine seconds, keeps nobody waiting.
+   Then «Upéi» lights up and bounces once to say what comes next; while a word plays the speaker's bars move and
+   Mborevi'i talks. The sound is a recorded clip, keyed «w:» + the word (tp-sound.js, one file per grade); where a clip
+   is missing or the voice is off, Mborevi'i says the word in a bubble instead. With the voice off, and on a word that
+   has no clip at all (held until a listener approves it: the voice index does not list it), the speaker is crossed out,
+   and its label says why («Voz apagada…», «Sin voz todavía…»: what a screen reader reads; the button still shows
+   «Ehendu»); so too while the grade's voice file has failed (tpCourse.lost: no connection, and none kept on the phone).
+   A word whose clip is still coming, however slow the line, keeps its speaker, and plays when its file comes. A thing
+   with a use (3.º grado's instructions: C.usesOf) says the word and then its whole task, which a row under «Ehendu»
+   shows, the thing in its place with the ending that joins it to the task marked (jetapa, «Eikytĩ kuatia jetapápe»);
+   the row says it again.
    On a night of 3.º grado's letters of two (the jars' and the missing letter's: C.jarOf) the word's own, mb, nd…, lies
    on the colour of its jar in the fireflies' game (a ground behind the word, which stays whole for a screen reader).
    On a night with a text (a poem, a tongue twister, a song: C.textOf) one more card follows the words, as the
@@ -523,7 +523,7 @@ nudge: help && go ? nudge(0) : !finished && st.nudge === id ? 'tp-nudge 1.6s eas
 nextOff: go ? 'false' : 'true',
 nextO: go ? 1 : 0.4,
 bubble: { on: st.said && !st.voiced && !finished && !onText && !useOn, text: w.gn },
-pose: finished ? 'cheer' : st.said ? 'listen' : 'stand',
+pose: finished ? 'cheer' : st.said || (unheard && due) ? 'listen' : 'stand',
 listen, next,
 known,
 textEnd,

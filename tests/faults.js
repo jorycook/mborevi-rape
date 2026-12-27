@@ -8,7 +8,7 @@
    - Most of those of index.html, some of the runtime's, a night whole and what lies over what on a screen are seen only
      in a browser (Playwright: docs/preview.md): with --site, by the parts of tools/render/site-checks.js named beside
      them, or by fits.js and walk-site.js.
-   To run before a release, and after a change to a test or to what it holds. Three minutes; with --site, ten more.
+   To run before a release, and after a change to a test or to what it holds. Three minutes; with --site, twenty more.
    Usage: node tests/faults.js [--site] [--list] [WORD…]   (with words: the faults whose line has one of them) */
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
@@ -262,7 +262,7 @@ const FAULTS = [
   ['with larger letters the picture of a card shrinks to a dot as the card gets its words', B('Pick'),
     'width: 100%; flex: 1 1 0; min-height: 60px', 'width: 100%; flex: 1 1 0; min-height: 0', '87', 'site'],
   ['with larger letters the pictures of the big star shrink to dots as their cards get their words', B('Check'),
-    'width: 100%; flex: 1 1 0; min-height: 60px', 'width: 100%; flex: 1 1 0; min-height: 0', '87', 'site'],
+    'width: 100%; flex: 1 1 0; min-height: 56px', 'width: 100%; flex: 1 1 0; min-height: 0', '87', 'site'],
   ['with larger letters the drawing gets smaller from one question to the next', SITE,
     'larger ? Math.max(asked, Math.min(844, low + 300 * (times - 1))) : low', 'asked', '87', 'site'],
   ['the visit that brings the app a new worker brings the whole voice again, before the games', SITE, 'if (is[0] && is[1]) return true;', 'if (is[0]) return true;', '89', 'site'],

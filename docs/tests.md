@@ -944,9 +944,10 @@ node tests/faults.js --site
 is another word's, a mistake that sounds like a right answer, a sun that rises in the west), and the test named beside
 each must fail: one that says «no problems» with its fault in place does not hold what it says it holds. The project
 itself is not touched. It takes about three minutes; the faults that only a browser shows, most of those of `index.html`
-and some of the runtime's, are tried only with `--site`, ten minutes more. To run before a release, and after a change
-to a test or to what one holds: with words after it, it tries the faults that have one of them (`node tests/faults.js
-jars`), and `--list` names them all. A fault whose text is no longer in its file is told too, to be written again.
+and some of the runtime's, are tried only with `--site`, twenty minutes more. To run before a release, and after a
+change to a test or to what one holds: with words after it, it tries the faults that have one of them (`node
+tests/faults.js jars`), and `--list` names them all. A fault whose text is no longer in its file is told too, to be
+written again.
 
 ```bash
 node tests/test-clips.js
@@ -989,11 +990,11 @@ hints in full unless told otherwise, and nothing tells it otherwise there (here,
 also draws that text with colour fringes, which Chromium here does not (see «Sharing the link»), but they move no line's
 width. So its first run of `--heads` found 3.º and 4.º grado's unit 6 titles on two lines in the path's header (which
 now measures its title again at the size it draws it at), and `HINTING=full node tools/render/overflow.js --heads` shows
-here what CI sees (`HINTING=full` for `fits.js` too).
+here what CI sees (`HINTING=full` for `fits.js` and `site-checks.js` too).
 
 On demand (Actions, «CI», «Run workflow», each with its box ticked, `site_checks` and `mix_check`), each in a job of its
-own: `tests/faults.js --site` and then `node tests/all.js --site` (about 35 minutes together), and
-`tools/render/mix-check.js` (about 25 minutes), the phone having `main`'s files. Canvas parity cannot run there,
-since the canvas's runtime is not in the repository. The workflow's actions (`actions/checkout`, `actions/setup-node`,
+own: `tests/faults.js --site` and then `node tests/all.js --site` (about 45 minutes together), and
+`tools/render/mix-check.js` (about 25 minutes), the phone having `main`'s files. Canvas parity cannot run there, since
+the canvas's runtime is not in the repository. The workflow's actions (`actions/checkout`, `actions/setup-node`,
 `actions/setup-python`) are v7, which run on Node 24. The workflow publishes nothing: GitHub Pages serves the branch as
 it is, so a check that fails never keeps the site from going live.

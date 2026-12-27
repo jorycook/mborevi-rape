@@ -17,8 +17,8 @@
 // there: HINTING=full measures them as GitHub's runner draws them (overflow.js tells more).
 // What a game asks changes at every play, and one of its questions may take a row more than the others: each game is
 // opened with three deals, always the same (DEALS=30 for thirty: to run once when a game's lessons or its board
-// change). It exits with code 1 when a screen goes past its floor or its sides, when something lies over another, or
-// the page throws an error.
+// change). It exits with code 1 when a screen goes past its floor or its sides, when something lies over another, when
+// the end of a game was not looked at, or the page throws an error.
 const { chromium } = require('playwright');
 const { BASE, boards } = require('./url.js');
 const PARTS = (process.argv[2] || 'g1:L2,g2:L2,g1:L1,g3:L1,pre:L2,g1:L2:off,g2:L2:off,g1:L1:off,g3:L1:off,pre:L2:off').split(',').filter(Boolean);
@@ -198,12 +198,13 @@ const MORE = `const l = [];
         await note(`round ${k + 1} answered`);
         await written(`round ${k + 1} answered`, true);
       }
-      for (const [what, state] of (await board(MORE)) || []) { await board(`c.setState(${JSON.stringify(state)});`); await note(what); }
+      let ended = false;
+      for (const [what, state] of (await board(MORE)) || []) { await board(`c.setState(${JSON.stringify(state)});`); await note(what); ended = ended || what === 'at its end'; }
       /* (the pairs game's end is called over, and all its cards are found by then) */
       if (await board(`return 'finished' in st || 'over' in st;`)) {
         await board(`c.setState('over' in st ? { over: true, open: [], matched: c.deckVal.cards.map((x, k) => k) } : { finished: true });`);
         await note('at its end');
-      }
+      } else if (!ended) errors.push(`the end of ${game} was not looked at (${id} ${t}): its board calls it by a name that is not known here`);
       await app(`a.setState({ screen: 'Main', cur: null, game: null });`);
       await p.waitForTimeout(30);
     }

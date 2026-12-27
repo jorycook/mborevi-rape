@@ -132,12 +132,12 @@ night. Each unit ends with its big star, a quiz.
   `C.unpointed`) nothing comes by itself, since whoever uses one may be reading the screen all that while. Tonight's
   words and the story's pages are heard, not leafed through: «Upéi» waits, dimmed, until the word or page has been heard
   once (never where nothing can play, nor on the pages of a story the child has been told before). While the grade's
-  voice file is still on its way, as on a first evening, it waits for it too, 9 s at most and only once. In the speaking
-  game a first «Upéi» shows where the microphone is before it goes on, and a hidden word is not passed until it has been
-  said or shown. The microphone is a key that only marks the child's turn (the app hears and records nothing): it stays
-  lit for a second at least, so that the second tap of a double tap does not end it, and the end card says «¡Practicaste
-  en voz alta con Mborevi'i!» only to a child who used it, else «¡Escuchaste a Mborevi'i! La próxima, decilo vos
-  también.»
+  voice file is still on its way, as on a first evening, it waits for it too, 9 s at most and only once, and Mborevi'i
+  cups his ear meanwhile. In the speaking game a first «Upéi» shows where the microphone is before it goes on, and a
+  hidden word is not passed until it has been said or shown. The microphone is a key that only marks the child's turn
+  (the app hears and records nothing): it stays lit for a second at least, so that the second tap of a double tap does
+  not end it, and the end card says «¡Practicaste en voz alta con Mborevi'i!» only to a child who used it, else
+  «¡Escuchaste a Mborevi'i! La próxima, decilo vos también.»
   `tests/test-help.js` plays every game left alone and every one of these waits.
 - **The letter game asks what the night teaches.** Each letter night of 2.º grado carries its keys and the rule shown
   above them (with an example that is not a word of the night); the question is in Guarani, as the rest of the game is.

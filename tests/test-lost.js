@@ -399,7 +399,7 @@ function slow() {
     if (v.wave.mute) { same(where + ': the first has no voice, and keeps nobody waiting', off(v), false); b.close(); return; }
     same(where + ': «Upéi» waits for it', off(v), true);
     v = turn(b, v);
-    same(where + ': a tap meanwhile turns nothing, and «Ehendu» bounces', [at(b), words(), /tp-nudge/.test(meet ? v.card.earAnim : v.bumpAnim)], [0, 0, true]);
+    same(where + ': a tap meanwhile turns nothing, «Ehendu» bounces and he cups his ear', [at(b), words(), /tp-nudge/.test(meet ? v.card.earAnim : v.bumpAnim), meet ? v.pose : g === 'tale' ? v.teller : v.tap.pose], [0, 0, true, 'listen']);
     pass(b, 1500); K.comes(); v = pass(b, 700);
     same(where + ': the first is said once its file is in', [words(), off(v)], [1, true]);
     for (let k = 0; k < 120 && off(v); k++) v = pass(b, 200);
