@@ -838,20 +838,37 @@
      of it already: that takes nothing from the line, and the first game would be silent for nothing */
   var workerCame = null, worker = new Promise(function (ok) { workerCame = ok; });
   function voiceTurn(url) {
-    var sw = navigator.serviceWorker, here = Promise.resolve(false);
+    var sw = navigator.serviceWorker, here = Promise.resolve([false, false]);
+    /* (under whatever address the phone has it, if the version is that one: a copy that took the place of another is
+       beside it, &next, sw.js; one that came at a second ask has its number, &r=2, project/tp-sound.js) */
+    var kept = function (name) {
+      var at = new URL(name, location.href).href, v = (/[?&]v=\w+/.exec(at) || [''])[0];
+      return caches.keys().then(function (names) {
+        return Promise.all(names.map(function (n) {
+          return caches.open(n).then(function (c) { return c.keys(at, { ignoreSearch: true, ignoreVary: true }); });
+        }));
+      }).then(function (all) {
+        return all.some(function (reqs) { return reqs.some(function (r) { return r.url.indexOf(v) >= 0; }); });
+      });
+    };
+    /* (the worker from before the list of the files asks the site for every file, so also for the voice that the phone
+       has. It is known by what it does not leave: a note of its looks. There the voice waits for today's worker too) */
+    var today = function () {
+      return sw.getRegistration().then(function (reg) {
+        return reg.update().then(function () {
+          if (reg.installing || reg.waiting) return new Promise(function (ok) { sw.addEventListener('controllerchange', ok); });
+        });
+      }).catch(function () {});
+    };
     try {
-      if (sw && sw.controller) {
-        here = caches.match(new URL(url, location.href).href, { ignoreVary: true }).then(function (hit) {
-          if (hit && hit.body) hit.body.cancel();
-          return !!hit;
-        }).catch(function () { return false; });
-      }
+      if (sw && sw.controller) here = Promise.all([kept(url), kept('sw-look')]).catch(function () { return [false, false]; });
     } catch (e) {}
-    return here.then(function (is) {
-      return is || Promise.race([
-        Promise.all([worker, DC.brought && DC.brought()]),
-        new Promise(function (ok) { setTimeout(ok, 30000); })]);
-    });
+    /* (the thirty seconds count from the start: on a phone whose copies never answer the voice would never come) */
+    return Promise.race([here.then(function (is) {
+      if (is[0] && is[1]) return true;
+      var first = Promise.all([worker, DC.brought && DC.brought()]);
+      return is[0] ? first.then(today) : first;
+    }), new Promise(function (ok) { setTimeout(ok, 30000); })]);
   }
   /* the first boards, all at once (one that fails here is asked for again by the one that imports it, which then fails
      the start, and the page says so; on a phone that has copies of the rest, only the screen that needs it goes

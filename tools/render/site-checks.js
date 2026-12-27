@@ -448,7 +448,7 @@ function earlierWorker() {
     const now = new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}\\n').exec(src);
     if (!now) throw new Error('sw.js has no function ' + name + '(): the earlier worker cannot be made of it');
     return src.replace(now[0], () => was[name]);
-  }, today);
+  }, today).replace('looking.then(lookAll)', 'looking'); /* (nor does it look at its copies: it leaves no note of that) */
 }
 /* the copies the phone keeps, by name, each told by its path from the site's folder */
 const copiesOf = (p) => p.evaluate(async (folder) => {
@@ -5031,7 +5031,48 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
         site.set({ files, slow: [GAMES, 6000], deploy: 'games' });
         const w = await visit(ctx), heard = await words(w.p), came = await w.p.evaluate((re) => performance.getEntriesByType('resource').filter((r) => new RegExp(re).test(r.name)).length, GAMES.source);
         check('after a deploy that changed those boards, a phone that has the voice need not wait for them to be heard', /^1\.º grado/.test(w.t) && heard > 0 && !came && !site.asks().slice(n).some((a) => VOICE.test(a.url)), `${heard} words with their voice, ${came} of the boards there`);
+        /* …under whatever address the phone has it: beside its own (where a deploy brought it down again, as each did
+           before the list of the files: sw.js, beside), or with the number of the ask that it came at (tp-sound.js) */
+        for (const more of ['&next', '&r=2']) {
+          await w.p.close();
+          const q = await ctx.newPage(); await q.goto(site.url + 'manifest.webmanifest');
+          const moved = await q.evaluate(async (more) => {
+            const c = await caches.open('mborevi-rape-1'), r = (await c.keys()).filter((x) => /tp-sound-g1/.test(x.url))[0], hit = await c.match(r), body = await hit.arrayBuffer();
+            await c.delete(r); await c.put(r.url.replace(/&.*/, '') + more, new Response(body, { headers: hit.headers }));
+            return (await c.keys()).map((x) => x.url).filter((u) => /tp-sound-g1/.test(u)).join(' ');
+          }, more);
+          await q.close();
+          for (const f of Object.keys(files)) files[f] += '\n';
+          const n = site.asks().length;
+          site.set({ files, slow: [GAMES, 6000], deploy: 'games' + more });
+          const x = await visit(ctx), heard = await words(x.p), came = await x.p.evaluate((re) => performance.getEntriesByType('resource').filter((r) => new RegExp(re).test(r.name)).length, GAMES.source);
+          check('…also where its copy lies under ' + more, /^1\.º grado/.test(x.t) && heard > 0 && came < 5 && !site.asks().slice(n).some((a) => VOICE.test(a.url)), `${moved.split('/').pop()}: ${heard} words with their voice, ${came} of the boards there`);
+          await x.p.close();
+        }
         await ctx.close();
+        /* a phone in the charge of a worker from before the list, which asks the site for every file: the voice it has
+           does not come down again with the visit that brings today's worker */
+        {
+          site.set({ files: { '/sw.js': earlierWorker() }, slow: null, deploy: 'before', maxAge: 0 });
+          const ctx = await played(2, phone), v = await visit(ctx), said = await words(v.p); await copied(v.p); await v.p.close();
+          const n = site.asks().length; site.set({ files: {}, deploy: 'now' });
+          const x = await visit(ctx), heard = await words(x.p), again = site.asks().slice(n).filter((a) => VOICE.test(a.url));
+          check('the visit that brings this worker to a phone that has the voice does not bring the voice again', said > 0 && heard === said && !again.length, `${heard} words with their voice, asked for ${again.length} times`);
+          await ctx.close(); site.set({ maxAge: 600 });
+        }
+        /* a phone whose copies never answer the page: thirty seconds, here three, and the voice is asked for */
+        {
+          site.set({ deploy: '' });
+          const ctx = await played(2, phone), v = await visit(ctx), said = await words(v.p); await copied(v.p); await v.p.close();
+          await ctx.addInitScript(() => {
+            const never = () => new Promise(() => {}), after = window.setTimeout;
+            CacheStorage.prototype.keys = never; CacheStorage.prototype.match = never;
+            window.setTimeout = (f, ms, ...more) => after(f, ms === 30000 ? 3000 : ms, ...more);
+          });
+          const x = await visit(ctx), heard = await words(x.p);
+          check('and where the copies never answer the page, the voice comes all the same', said > 0 && heard === said, `${heard} words with their voice of ${said}`);
+          await ctx.close();
+        }
         /* the worker's file is dropped, twice; then the phone loses the connection, and has it again */
         site.set({ files: {}, slow: null, deploy: '', lose: WORKER });
         const other = await played(2, phone), from = site.asks().length, x = await visit(other);

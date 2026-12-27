@@ -162,7 +162,9 @@ in play. `sw.js`, a service worker, does it:
     they have come (or will not), and the worker's own file with them, after thirty seconds at the latest: most servers
     send the files one after another, so whatever is asked for after the voice waits for all of it. A visit closed after
     some seconds so brings the new games, and one that lasts the voice too. A phone that has that very version of the
-    voice asks for it at once, and its copy answers.
+    voice, under whatever address, asks for it at once, and its copy answers. (Not on the visit that brings this worker
+    to a phone, still in the charge of the one before, which would bring the voice down again: there it waits for this
+    one too.)
   - Where a file that the app starts with is an older copy (the line fell once the start page of a deploy had come), the
     app waits for them before it opens, five seconds at most: they come from the same copies, all at once, so that no
     game of the new version runs beside an engine of the one before, and the version mark counts them as they are. (A
