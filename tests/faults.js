@@ -12,7 +12,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const B = (name) => 'project/' + name + '.dc.html', C = 'project/tp-course.js', G = 'project/tp-grades.js', SITE = 'index.html';
+const B = (name) => 'project/' + name + '.dc.html', C = 'project/tp-course.js', G = 'project/tp-grades.js', SOUND = 'project/tp-sound.js', SITE = 'index.html';
 
 /* what a child would meet · the file · what is there · what is put in its place · the test that must tell */
 const FAULTS = [
@@ -74,6 +74,54 @@ const FAULTS = [
   /* the lessons */
   ['the beans have the picture of the peanuts', G, "w('kumanda', 'poroto', 'kumanda', ['ku', 'ma', 'nda'])", "w('kumanda', 'poroto', 'manduvi', ['ku', 'ma', 'nda'])", 'test-pics.js'],
   ['the big star takes for a mistake what may come first in the morning too', G, "steps: true, foils: ['Ake', 'Akaru pyhare'],", 'steps: true,', 'test-bigstar.js'],
+  /* what a screen shows and says, beside right and wrong */
+  ['the syllables tapped are written in the boxes from the end', B('Build'), "t: i < got.length ? got[i] : '',", "t: i < got.length ? got[got.length - 1 - i] : '',", 'test-shown.js build'],
+  ['he walks backwards across the story', B('Story'), 'flip: dx < 0 ? true : dx > 0 ? false : this.state.flip', 'flip: dx < 0 ? false : dx > 0 ? true : this.state.flip', 'test-shown.js story'],
+  ['the numbers on the ordered cards are not their order', B('Order'), 'const badges = placed.map((k, j) => ({ x: px(slotX(j) - 8), n: String(j + 1) }));', 'const badges = placed.map((k, j) => ({ x: px(slotX(j) - 8), n: String(k + 1) }));', 'test-shown.js order'],
+  ["in the made story the afternoon is «pyhare» and the night «ka'aru»", B('Make'), 'const HOURS = { pyhareve: \'pyhareve\', kaaru: "ka\'aru", pyhare: \'pyhare\' };', 'const HOURS = { pyhareve: \'pyhareve\', kaaru: \'pyhare\', pyhare: "ka\'aru" };', 'test-shown.js make'],
+  ['two cards that are no pair turn back before they can be looked at', B('Pairs'), 'this.setState(hushed({ open: [], apart: [a, k], busy: false, turns: t2 }));\n}, 1000));', 'this.setState(hushed({ open: [], apart: [a, k], busy: false, turns: t2 }));\n}, 100));', 'test-shown.js pairs'],
+  ['the Héẽ button has the cross', B('YesNo'), "size: '24px', icon: CHECK, bg: '#B8F0E0' },", "size: '24px', icon: CROSS, bg: '#B8F0E0' },", 'test-shown.js yesno'],
+  ["the grown-ups' button opens at a touch", B('Main'), 'const HOLD_MS = 1500;', 'const HOLD_MS = 150;', 'test-shown.js main'],
+  ['the sky says «tu grado» of the grade looked at', B('Sky'), 'mine: i === mine,\naria:', 'mine: i === here,\naria:', 'test-shown.js sky'],
+  ["Mborevi'i does not say hello at the first tap", B('Welcome'), 'C.say(C.VOICE.hello);', '', 'test-shown.js welcome'],
+  ["in the words of a unit the child's lines of a talk are Mborevi'i's, and his the child's", B('Words'), 'child: !his(l) }));', 'child: his(l) }));', 'test-shown.js words'],
+  ['the written grades say «en preparación», the unwritten ones do not', B('Grade'), "(written ? '' : ', en preparación'),", "(written ? ', en preparación' : ''),", 'test-shown.js grade'],
+  ['a game comes in from the side that is the way back', B('App'), "else if (this.enterDepth > deep) this.enterAnim = 'tp-enter-fwd' + ease;", "else if (this.enterDepth > deep) this.enterAnim = 'tp-enter-back' + ease;", 'test-shown.js app'],
+  ['the big star that lights is the next one of the figure', B('Shine'), 'const p = sky.stars[Math.max(0, lit - 1)] || [50, 50];', 'const p = sky.stars[lit] || [50, 50];', 'test-shown.js shine'],
+  ["the line of the teacher is said to be the friend's, and hers the teacher's", B('Say'), 'label: \'La maestra dice:\', pic: "mbo\'ehára" },\n\'irũ\': { label: \'Tu amiga dice:\', pic: \'irũ\' }', 'label: \'Tu amiga dice:\', pic: "mbo\'ehára" },\n\'irũ\': { label: \'La maestra dice:\', pic: \'irũ\' }', 'test-shown.js say'],
+  ['the card tapped flies to another place than its own', B('Order'), "'translate(' + px(slotX(j) - at.x)", "'translate(' + px(slotX(k) - at.x)", 'test-shown.js order'],
+  ["in the made story the arroyo is «ka'aguy» and the monte «ysyry»", B('Make'), 'const PLACES = { ysyry: \'ysyry\', kaaguy: "ka\'aguy", nu: \'ñu\' };', 'const PLACES = { ysyry: "ka\'aguy", kaaguy: \'ysyry\', nu: \'ñu\' };', 'test-shown.js make'],
+  ['each window of the map shows the picture of the question asked now', B('Map'), 'pic: full && a ? a.right.pic : w.pic,', 'pic: full && a ? ask.right.pic : w.pic,', 'test-shown.js map'],
+  ['the sound card that has found its picture does not show it', B('Pairs'), "showPic: up && (c.kind === 'pic' || (got && c.kind === 'sound')),", "showPic: up && c.kind === 'pic',", 'test-shown.js pairs'],
+  ['of a lamp that is on already he says that it is off', B('House'), '(ask.on ? T.lit : T.dark)', '(ask.on ? T.dark : T.lit)', 'test-shown.js house'],
+  ['after a slip he says the picture is what he had said wrongly', B('YesNo'), "'¡Uy! Era «' + word.gn + '»: '", "'¡Uy! Era «' + round.said.gn + '»: '", 'test-shown.js yesno'],
+  ['the tapir walks the path backwards', B('Main'), 'flip: p1[0] < p0[0] - 0.5', 'flip: p1[0] > p0[0] + 0.5', 'test-shown.js main'],
+  ['after flying to a grade the one before is named', B('Sky'), 'enter(to);\n}, end + 900));', 'enter(at);\n}, end + 900));', 'test-shown.js sky'],
+  ['the first screen says that the app ends a grade before it does', B('Welcome'), "now[now.length - 1] + '.'", "now[now.length - 2] + '.'", 'test-shown.js welcome'],
+  ['the day the page was put out is told a month late', B('Grownups'), 'MONTHS[d.getMonth()]', 'MONTHS[(d.getMonth() + 1) % 12]', 'test-shown.js grownups'],
+  ['the units still to light have the yellow of those that are lit', B('Ready'), "i < lit ? '#FFD34E' : '#FFE7A3',", "i >= lit ? '#FFD34E' : '#FFE7A3',", 'test-shown.js ready'],
+  ['the grades that can be played are drawn as those that cannot', B('Grade'), "written ? '#FFF7EC' : '#2F2569',", "written ? '#2F2569' : '#FFF7EC',", 'test-shown.js grade'],
+  ['a new screen opens scrolled down as the last one was', B('App'), 'if (window.__tpSite) { try { window.scrollTo(0, 0); } catch (e) {} }', '', 'test-shown.js app'],
+  ['the star is already in the sky before it flies there', B('Shine'), 'const before = C.figure(meta.sky, Math.max(0, lit - 1));', 'const before = C.figure(meta.sky, lit);', 'test-shown.js shine'],
+  ['the word game says «palabra por palabra» and the sentence game «sílaba por sílaba»', B('Build'), "sentence ? 'Armá la oración, palabra por palabra' : 'Armá la palabra, sílaba por sílaba'", "sentence ? 'Armá la palabra, sílaba por sílaba' : 'Armá la oración, palabra por palabra'", 'test-shown.js build'],
+  ['the end of a story does not say who tells it', B('Story'), 'credit: story.credit,', "credit: '',", 'test-shown.js story'],
+  ['he walks backwards on the cards put in order', B('Order'), 'flips.push(at < was ? true : at > was ? false :', 'flips.push(at < was ? false : at > was ? true :', 'test-shown.js order'],
+  ['a card face down tells a screen reader what it hides', B('Pairs'), "'Carta ' + (k + 1) + ', boca abajo'", "'Carta ' + (k + 1) + ', boca abajo: ' + c.w.es", 'test-shown.js pairs'],
+  ['the television that is on is drawn dark', B('House'), 'face: tv ? 1 : 0,', 'face: tv ? 0 : 1,', 'test-shown.js house'],
+  ['under Héẽ it says «No»', B('YesNo'), "{ gn: 'Héẽ', es: 'Sí',", "{ gn: 'Héẽ', es: 'No',", 'test-shown.js yesno'],
+  ["the path's stars have the unit's number, not the night's", B('Main'), 'num = String(s.night);', 'num = String(s.unit);', 'test-shown.js main'],
+  ['a unit opened from the sky of another grade opens in the grade in play', B('Sky'), 'act.view(u.n, g.code)', 'act.view(u.n)', 'test-shown.js sky'],
+  ['the voice switch says «no» while it is on', B('Grownups'), "label: voiceOn ? 'sí' : 'no',", "label: voiceOn ? 'no' : 'sí',", 'test-shown.js grownups'],
+  ['a big star of one small star shows two, one of three none', B('Grownups'), '[0, 1, 2].filter((i) => i < got)', '[0, 1, 2].filter((i) => i >= got)', 'test-shown.js grownups'],
+  ['whoever listens to the screen stays where the last one was', B('App'), 'if (!on || on === el || !el.contains(on)) {', 'if (false) {', 'test-shown.js app'],
+  ["after the child speaks Mborevi'i does not say «Iporãite!»", B('Say'), "praise() { this.beep('right'); window.tpCourse.say(window.tpCourse.VOICE.good); }", "praise() { this.beep('right'); }", 'test-shown.js say'],
+  ["Mborevi'i says nothing as the big star lights", B('Shine'), 'if (act) C.say(C.VOICE.joy);', '', 'test-shown.js shine'],
+  ['the dog is «gato» in Spanish', G, "w('jagua', 'perro', 'jagua', ['ja', 'gua'])", "w('jagua', 'gato', 'jagua', ['ja', 'gua'])", 'test-shown.js lessons'],
+  ['the words of a night half played count as learnt', C, 'if (s && C.complete(state, s)) (s.data.words || [])', 'if (s) (s.data.words || [])', 'test-shown.js lessons'],
+  ['right sounds low, and wrong bright', SOUND, "right: [[660, 0], [990, 80]],\n    wrong: [[196, 0, 'triangle', 0.06]],", "wrong: [[660, 0], [990, 80]],\n    right: [[196, 0, 'triangle', 0.06]],", 'test-shown.js sound'],
+  ['«kavaju» is cut in two, not in its three syllables', G, "w('kavaju', 'caballo', 'kavaju', ['ka', 'va', 'ju'])", "w('kavaju', 'caballo', 'kavaju', ['ka', 'vaju'])", 'test-shown.js lessons'],
+  ["a grade's voice file is not in the player's list, and its nights stay silent", SOUND, '"tp-sound-g2.js", "tp-sound-g3.js", "tp-sound-pre.js"', '"tp-sound-g2.js", "tp-sound-pre.js"', 'test-shown.js sound'],
+  ['a page of the sky story says the words of the page after it', 'project/tp-sky.js', '"gn":"Mborevi oguata pyhare."', '"gn":"Opa pyhare oho ysyrýpe hoy\'u hag̃ua."', 'test-shown.js lessons'],
   /* the page round the boards: seen in a browser */
   ['a screen that says how short it can be is not drawn so', SITE, 'if (is !== list || n !== need) {', 'if (is !== list) {', '67', 'site'],
   ['a screen left does not give back its height', SITE, "n = (el && +el.getAttribute('data-need')) || 844;", "n = (el && +el.getAttribute('data-need')) || need;", '67', 'site'],

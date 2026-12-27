@@ -469,6 +469,20 @@ catching no star lies over another nor over the title, and the one caught ends i
 in a high one.
 
 ```bash
+node tests/test-shown.js
+```
+
+`test-shown.js` holds small things that a slip of the hand turns round, which a child or a parent would meet at once
+while every other test goes on saying «no problems»: the tick on «Héẽ» and the cross on «Nahániri»; two cards that are
+no pair stay up long enough to be looked at; the ordered cards stand in their places, each with its number; who says
+each line of a talk; Mborevi'i looks the way he walks; a television that is on is drawn on; a screen comes in from the
+side the child is going, and opens at its top; the grown-ups' button opens only once it has been held; the star that
+lights lands on its own place of the figure; a word's Spanish is that of the listening page, and its pieces are
+syllables; every grade's voice file is in the player's list. A review put some hundred and fifty such slips into the
+app: 47 of them no test saw, and this one was written for those. With words after it, it looks at those parts only
+(`node tests/test-shown.js pairs sky`), as `tests/faults.js`, which holds each of the 47, has it do.
+
+```bash
 node tests/test-guess.js
 ```
 
