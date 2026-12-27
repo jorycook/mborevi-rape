@@ -241,7 +241,7 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   });
   if (small < 20) problems.push('only ' + small + ' small controls were looked at for their ring');
   const sky = fs.readFileSync('project/Sky.dc.html', 'utf8');
-  if (!/overflow: hidden; font-size: 12px;[^"]*line-height: 1.36em; color: #6B4FD8">\n<div aria-hidden="true" style="width: 0; visibility: hidden">1<\/div>\n<div style="position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 0.3em">/.test(sky) || !sky.includes('max-height: max(1.15em, calc(74px - 1.8em))')) problems.push('Sky.dc.html: with larger letters the card\'s lines are cut at the foot');
+  if (!/overflow: hidden; font-size: min\(12px, calc\(17px \/ var\(--letters, 1\)\)\);[^"]*line-height: 1.36em; color: #6B4FD8">\n<div aria-hidden="true" style="width: 0; visibility: hidden">1<\/div>\n<div style="position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 0.3em">/.test(sky) || !sky.includes('max-height: max(calc(1.15 * min(19px * var(--letters, 1), 25px)), calc(74px - 1.8 * min(19px * var(--letters, 1), 25px)))')) problems.push('Sky.dc.html: with larger letters the card\'s lines are cut at the foot');
   if (!/button\[data-ring="pill"\]:focus-visible\{outline:none\}button\[data-ring="pill"\]:focus-visible>div\{outline:2px solid/.test(sky) || !/openUnits \}\}"[^>]*data-ring="pill"/.test(sky)) problems.push('Sky.dc.html: the ring of «Jugar otra vez» goes through the line above it');
 }
 /* What answers a tap though it is no button (a picture that says its word again, a grade's name in the sky, Mborevi'i

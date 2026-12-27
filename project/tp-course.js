@@ -775,12 +775,13 @@
      child: max(1200 ms, 70 ms a letter), or what opts.readMs(item) gives, in ms, for a call whose items a grown-up
      reads aloud on their own (the song's lines of Mborevi'i). One whose clip is on its way (the grade's voice file is
      coming) is waited for, as C.listen waits for one, but 2.5 s at most, since the list goes on, and no longer than any
-     word waits for that file (C.shown: waited), then shown written; one asked for that never starts (sound held back)
-     is shown written after 2.5 s. opts.onItem(i, how, item) says what item i does: 'playing', 'waiting', 'written',
-     then 'end'; opts.onEnd(true) comes once the last item is over, opts.onEnd(false) when the sound took the list away
-     (the page put aside, the voice turned off, another clip asked for). A new list for the same board, the board gone
-     (Back, another screen) and the handle's stop() end it with no word; stop() also silences its clip. A list never
-     picks up again in the middle. Its timers go in board.timers, which each board clears as it goes. */
+     word waits for that file (C.shown: waited), then shown written, and said after all if it comes while it stands
+     there; one asked for that never starts (sound held back) is shown written after 2.5 s. opts.onItem(i, how, item)
+     says what item i does: 'playing', 'waiting', 'written', then 'end'; opts.onEnd(true) comes once the last item is
+     over, opts.onEnd(false) when the sound took the list away (the page put aside, the voice turned off, another clip
+     asked for). A new list for the same board, the board gone (Back, another screen) and the handle's stop() end it
+     with no word; stop() also silences its clip. A list never picks up again in the middle. Its timers go in
+     board.timers, which each board clears as it goes. */
   C.listenSeq = function (board, items, opts) {
     var o = opts || {}, S = window.tpSound;
     var gap = typeof o.gap === 'number' ? o.gap : 250;
@@ -829,11 +830,19 @@
       else later(next, gap);
     };
     var written = function () {
-      var x = list[at] || {};
+      var x = list[at] || {}, key = x.key || '';
       var ms = typeof o.readMs === 'function' ? +o.readMs(x) : 0;
+      var due = !!(S && S.coming && S.coming(key));
       sounding = false;
       tell('written');
-      later(over, ms > 0 ? ms : Math.max(1200, 70 * C.chars(x.gn || '').length));
+      /* (counted in steps, not by the clock: a phone that puts its own right would leave the line there) */
+      var look = function (left) {
+        var step = due ? Math.min(100, left) : left;
+        if (due && S.has(key)) play(key);
+        else if (left <= 0) over();
+        else later(function () { look(left - step); }, step);
+      };
+      look(ms > 0 ? ms : Math.max(1200, 70 * C.chars(x.gn || '').length));
     };
     var wait = function (key, until) {
       tell('waiting');

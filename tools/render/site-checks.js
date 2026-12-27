@@ -5249,7 +5249,8 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
   // syllables of the building game, the numbers of the units (of a figure to come, in the sheet of a grade's stars and
   // on the grown-ups' screen). The button after a big star, the titles of the lists and what a grade's own button says
   // are whole; in the grades' sky no name lies over another, nor the header over one, and the card says which grade is
-  // picked; and with several children on the phone too all three answers to what is spoken at home show
+  // picked and leaves every grade's figure to be tapped; and with several children on the phone too all three answers
+  // to what is spoken at home show
   if (want(91)) {
     const ctx = await b.newContext({ ...phone, reducedMotion: 'reduce' }), p = await ctx.newPage(), sunk = [], cut = [], third = []; let marks = 0;
     const go = async (js) => { await p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(350); };
@@ -5286,6 +5287,14 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
           if (nine) { const e = [...fr.querySelectorAll('div')].filter((d) => /^1\.º GRADO$/i.test(d.textContent.trim()) && !d.firstElementChild).pop(); let a = e; while (a && getComputedStyle(a).overflow !== 'hidden') a = a.parentElement; if (!a || !whole(e, box(a), 0)) out.push('the card does not say which grade is picked'); }
           return { out, title: h1 ? h1.textContent : '', nine: !!nine }; })()`);
         r.out.forEach((x) => cut.push(`${name}, letters ${by} times larger: ${x} of 390`)); if (name === 'Sky' && !r.nine) cut.push('the name of 9.º grado is not found');
+        if (name !== 'Sky') continue;
+        /* (the card of a grade with no star yet is the highest) */
+        const under = await p.evaluate(async () => {
+          const all = [...document.querySelectorAll('#frame button[aria-pressed]')], say = (e) => e.getAttribute('aria-label').split(',')[0], q = (e) => e.getBoundingClientRect();
+          all.find((e) => say(e) === '3.º grado').click(); await new Promise((ok) => setTimeout(ok, 500));
+          return all.filter((e) => !e.contains(document.elementFromPoint(q(e).left + q(e).width / 2, q(e).top + q(e).height / 2))).map(say);
+        });
+        if (under.length) cut.push(`Sky, letters ${by} times larger: the card lies over ${under.join(', ')}`);
       }
     }
     check('…the button after a big star, the titles of the lists and the grades\' buttons are whole, and in the grades\' sky nothing lies over a name', !cut.length, cut.slice(0, 5).join(' | '));

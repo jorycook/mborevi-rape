@@ -432,6 +432,26 @@ function slow() {
     cards++;
   })));
   if (cards < 60 || texts < 4) bad('the words and the pages with a slow voice', 'only ' + cards + ' were tried, and ' + texts + ' texts');
+  /* a game that opens with a list (C.listenSeq: a card and its use, a rhyme, the lines of a text), its nine seconds
+     over, and the voice comes while the first of it stands written: it is said then, from its start, and the rest after
+     it, as if the voice had been there all along */
+  let lists = 0; const opened = {};
+  K.steps().forEach((s) => TRACKS.forEach((t) => (s.kind === 'check' ? ['check'] : K.games(s, t)).forEach((g) => {
+    if (!/^(meet|rhyme|make|twister|song|check)$/.test(g)) return;
+    const where = s.id + ' ' + t + ' ' + g, screen = g === 'check' ? 'Check' : SCREEN(g), o = { game: g === 'check' ? null : g, salt: where };
+    const toEnd = (b) => { for (let k = 0; k < 400 && b.c.seq; k++) pass(b, 100); return K.said.slice(); };
+    K.comes(); let b = open(screen, s, t, o); pass(b, 600); if (!b.c.seq) { b.close(); return; }
+    const all = toEnd(b); b.close();
+    [200, 600, 1000].forEach((ms) => {
+      b = open(screen, s, t, Object.assign({ late: true }, o)); pass(b, 9500); b.close();
+      b = open(screen, s, t, Object.assign({ late: true }, o)); pass(b, 600 + ms); const before = K.said.length; K.comes(); pass(b, 250);
+      const at = K.said.slice(); toEnd(b);
+      same(where + ', its nine seconds over, and the voice in ' + ms + ' ms after the first is written: it is said, and the others after it', [before, at, K.said.slice(0, all.length)], [0, all.slice(0, 1), all]);
+      b.close(); K.comes(); b = open(screen, s, t, o); pass(b, 700); b.close(); lists++;
+    });
+    opened[g] = 1;
+  })));
+  if (lists < 60 || Object.keys(opened).length < 5) bad('a list with a slow voice', 'only ' + lists + ' were tried: ' + Object.keys(opened).join(', '));
   /* and so each question asked by ear: a child who answers once its word has been put (written, by the help that comes
      by itself) has the next one put as soon as any */
   let calm = 0;

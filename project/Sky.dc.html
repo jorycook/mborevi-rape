@@ -96,14 +96,14 @@ button[data-ring="pill"]:focus-visible{outline:none}button[data-ring="pill"]:foc
 
 <div style="position: absolute; left: 16px; right: 16px; bottom: 34px; box-sizing: border-box; padding: 12px 12px 12px 16px; border-radius: 26px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; gap: 12px">
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
-<div style="position: relative; overflow: hidden; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.36em; color: #6B4FD8">
+<div style="position: relative; overflow: hidden; font-size: min(12px, calc(17px / var(--letters, 1))); font-weight: 800; letter-spacing: 0.06em; line-height: 1.36em; color: #6B4FD8">
 <div aria-hidden="true" style="width: 0; visibility: hidden">1</div>
 <div style="position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 0.3em">
 <div>{{ sel.kicker }}</div>
 <div>{{ sel.cycle }}</div>
 </div>
 </div>
-<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: min(19px, calc(25px / var(--letters, 1))); line-height: 1.15; max-height: max(1.15em, calc(74px - 1.8em)); padding-bottom: 7px; margin-bottom: -7px; display: flex; flex-flow: column wrap; overflow: hidden">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: min(19px, calc(25px / var(--letters, 1))); line-height: 1.15; max-height: max(calc(1.15 * min(19px * var(--letters, 1), 25px)), calc(74px - 1.8 * min(19px * var(--letters, 1), 25px))); padding-bottom: 7px; margin-bottom: -7px; display: flex; flex-flow: column wrap; overflow: hidden">
 <div style="width: 100%">{{ sel.title }}</div>
 <sc-if value="{{ sel.gn }}" hint-placeholder-val="{{ true }}"><div style="width: 100%; font-size: 15px">{{ sel.gn }}</div></sc-if>
 </div>
@@ -416,8 +416,9 @@ const replay = pg.lit > 0 && units.length > 0;
 const close = () => this.shut();
 const sel = {
 /* (the kicker's second half, the cycle, and the second line, the grade in Guarani, are each left out whole where
-   larger letters would take a line more and send the card over the sky: a figure that nobody sees keeps the kicker one
-   row high, whichever way a phone makes its letters larger) */
+   larger letters would take a line more and send the card over the sky, onto Preescolar's figure: one that nobody sees
+   keeps the kicker one row high, and the title's box goes by the size its letters are drawn at, whichever way a phone
+   makes them larger) */
 kicker: g.label.toUpperCase(), cycle: '· ' + g.cycle.toUpperCase(),
 title: fig.gn, gn: g.gn,
 line: g.ready ? pg.lit + ' de ' + pg.total + ' estrellas encendidas.' : 'Sus noches se están escribiendo.',
