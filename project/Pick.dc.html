@@ -651,6 +651,9 @@ const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
 /* (nor does a finger that goes on from the question before: C.hasty) */
 if (C.hasty && C.hasty(this)) return;
+/* (nor, in the app, where the word comes by itself, a tap that comes before it: on a slow line its voice may still be
+   on the way. It is put now: said, or written until it can be) */
+if (act && !read && this.heardIn !== id) { listen(); return; }
 /* a word's first try, right or not: the big star asks one missed again, first (act.tried; an older engine keeps none).
    What a task needs is no word missed */
 if (!task && !now.wrong.length && act && act.tried) act.tried(target.gn, isT, target.of);

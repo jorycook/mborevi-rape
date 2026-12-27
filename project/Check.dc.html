@@ -626,6 +626,9 @@ const now = this.state;
 if (now.finished || now.right || now.r !== r || now.wrong.indexOf(k) >= 0) return;
 /* (nor does a finger that goes on from the question before: C.hasty) */
 if (C.hasty && C.hasty(this)) return;
+/* (nor, in the app, where it comes by itself, a tap before what is asked by ear: on a slow line its voice may still be
+   on the way. It is put now: said, or written until it can be) */
+if (act && !lt && this.roundHeard && this.heardIn !== id) { listen(); return; }
 this.hush();
 /* a word's first try, right or not: one missed is asked again, first (act.tried; an older engine keeps none) */
 if (kind === 'word' && !now.wrong.length && act && act.tried) act.tried(target.gn, isT);

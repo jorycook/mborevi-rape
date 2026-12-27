@@ -1,5 +1,6 @@
-/* A grade's voice file that fails (a phone with no connection, on a grade it never loaded): node tests/test-lost.js,
-   from the project's root (about 10 seconds). No browser, no network.
+/* A grade's voice file that fails (a phone with no connection, on a grade it never loaded), or that is slow to come:
+   node tests/test-lost.js [late], from the project's root (about 10 seconds; late: part 6 alone). No browser, no
+   network.
 
    1. The loader (project/tp-sound.js) on a page of its own, with a network and a clock made here:
    - tpSound.lost says yes once a download failed (no connection, an error for an answer, one cut short, one that
@@ -23,7 +24,10 @@
       not with the voice off, nor while no file has failed, nor on the canvas.
    5. The words screen, of every written unit and of what was played: over the words, the same line (or, of several
       grades, one that names those whose file failed); none of theirs plays, and only the words with no clip are counted
-      as words that have no voice yet. */
+      as words that have no voice yet.
+   6. Every game that asks by ear, and every big star, with the file still on its way: a tap that comes before the word
+      is no answer yet, neither right nor wrong. The word is put then, written, and said once the file is in; and the
+      right tap after it is a first try. A question that is there to be read, or to be seen, is answered at once. */
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
@@ -318,10 +322,56 @@ function games() {
   same('the words of what was played in two grades: which file failed', [['g1'], ['pre'], ['g1', 'pre'], ['g2']].map((fail) => listed(s, both, { fail }).note),
     ['La voz de 1.º grado todavía no está en este aparato: abrí este grado una vez con internet.', 'La voz de Preescolar todavía no está en este aparato: abrí este grado una vez con internet.',
       'La voz de Preescolar y 1.º grado todavía no está en este aparato: abrí cada grado una vez con internet.', '']);
+  slow();
   console.log(played + ' games and big stars played with the voice file failed as with the voice off, ' + crossed + ' of them saying that there is no voice yet; ' + tries + ' first tries counted the same; ' + paths + ' paths; the words of ' + units + ' units, ' + spoken + ' of them with a talk to say');
 }
 
-loader().then(() => { games(); }).catch((e) => { problems.push(String((e && e.stack) || e)); }).then(() => {
+/* ---------- 6. a file still on its way ---------- */
+function slow() {
+  const K = require('./child.js'), { C, TRACKS, open, pass, hand } = K, { PLAYERS, SCREEN } = require('./answers.js');
+  const count = { ear: 0, read: 0 }, first = {};
+  /* what was said, but for Mborevi'i's own lines */
+  const words = () => K.said.filter((k) => !/^u:/.test(k)).length;
+  const all = (v) => (v.options || v.stars || v.answers || v.jars || v.times || (v.rooms ? v.rooms.flatMap((r) => [r.lamp, r.tv]) : null) || []).map((o) => o.pick).filter((f) => typeof f === 'function');
+  K.steps().forEach((s) => TRACKS.forEach((t) => (s.kind === 'check' ? ['check'] : K.games(s, t)).forEach((g) => {
+    if (g !== 'check' && !/^(pick|place|use|catch|yesno|house|day|read|rhyme|letters|jars)$/.test(g)) return;
+    const where = s.id + ' ' + t + ' ' + g + ', the voice slow to come', o = { game: g === 'check' ? null : g, salt: where };
+    const P = g === 'check' ? null : PLAYERS[g](s), screen = P ? SCREEN(g) : 'Check';
+    /* what is asked by ear: with its file there, a word is said, and the board neither writes it nor shows its picture */
+    let b = open(screen, s, t, o), v = pass(b, 2500);
+    const many = all(v).length;
+    const ear = g === 'catch' ? v.canAsk : g === 'check' ? words() > 0 && !v.options[0].textOn && b.c.roundHeard : !/^(read|rhyme|letters|jars)$/.test(g) && !(g === 'use' && v.readMode);
+    b.close();
+    for (let k = 0; k < many; k++) {
+      b = open(screen, s, t, Object.assign({ late: true }, o));
+      const told = [];
+      b.c.props.act.tried = (gn, ok) => told.push(ok);
+      v = pass(b, 2500);
+      same(where + ': nothing said before it is in', words(), 0);
+      hand(700); all(v)[k](K.E); v = b.draw();
+      if (!ear) { same(where + ', to read or to see: the tap answers', K.beeps.length > 0, true); count.read++; b.close(); continue; }
+      const st = b.c.state;
+      same(where + ': a tap before the word is no answer', [K.beeps.length, told.length, st.first || 0, (st.wrong || []).length, !!(st.right || st.caught)], [0, 0, 0, 0, false]);
+      /* it is put now: written, or (a whole sentence) waited for a moment more */
+      same(where + ': the word is put, written until it can be said', !!(st.said || st.quiet || b.c.seq), true);
+      K.comes(); v = pass(b, 700);
+      same(where + ': the word is said once its file is in', words() > 0, true);
+      v = pass(b, 4000);
+      if (P) {
+        const r = P.right(v, b)[0];
+        if (!r) { bad(where, 'the word heard does not tell the right card'); b.close(); continue; }
+        hand(700); r(K.E); v = pass(b, 200);
+        same(where + ': the right tap after it is a first try', [K.beeps[0], told.filter((x) => !x).length, b.c.state.first], [g === 'yesno' && K.beeps[0] === 'pair' ? 'pair' : 'right', 0, 1]);
+      }
+      count.ear++; first[g] = (first[g] || 0) + 1;
+      b.close();
+    }
+  })));
+  if (Object.keys(first).length < 8 || count.ear < 400 || count.read < 100) bad('the slow voice', 'only ' + JSON.stringify([first, count]) + ' were tried');
+  console.log(count.ear + ' taps before the voice had come, in ' + Object.keys(first).length + ' games asked by ear, were no answers; ' + count.read + ' on questions to read or to see were');
+}
+
+(process.argv[2] === 'late' ? Promise.resolve().then(slow) : loader().then(() => { games(); })).catch((e) => { problems.push(String((e && e.stack) || e)); }).then(() => {
   if (problems.length) { console.log('PROBLEMS:\n  ' + problems.slice(0, 40).join('\n  ')); process.exit(1); }
   console.log('no problems');
 });

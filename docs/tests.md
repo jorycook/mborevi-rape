@@ -251,7 +251,10 @@ card says it, with the grade's own name, only on the site, and on a unit a grown
 child's own path beside it. So do the words of «Para grandes», where only a word with no clip is counted as one with no
 voice yet; the two screens that list them say that there are talks for the two to say only where there is one, on each
 of the 24 units written, and the words to practise, with no night played yet, that there are none, before the tips on
-saying them.
+saying them. Last, the file is still on its way: in every game and big star that asks by ear, a tap that comes before
+the word is no answer, neither right nor wrong; the word is put at that tap, written, and said once its file is in, and
+the right tap after it is a first try; a question to be read or seen is answered at once (`node tests/test-lost.js late`
+tries that part alone).
 
 ```bash
 node tests/test-place.js
@@ -890,10 +893,10 @@ voice check's 175 tests (`tools/audio/test_make_sound.py`, once numpy and scipy 
 GitHub's Ubuntu images list no ffmpeg, so that one test is skipped there, saying so); and, in Chromium, `node
 tests/all.js --screens`: five nights played through the site's start page (`walk-site.js`: 1.º grado's first, the first
 of 2.º grado's unit 6, 3.º grado's second and the last two of its tales), every pass of `overflow.js`, every game of
-every written night drawn as short as its board says it can be, with the voice on and off (`fits.js`), that
-`site/og.png` is the picture `site-images.js` draws now, and `test-clips.js`. The flow tests are all twelve, and besides
-its own sample a board is run on the steps that `all.js` lists: the games, texts and big stars of 2.º grado's unit 6 and
-of 3.º grado's units, and the words a night opens with.
+every written night drawn as short as its board says it can be, with the voice on and off, nothing past its floor or
+over another thing (`fits.js`), that `site/og.png` is the picture `site-images.js` draws now, and `test-clips.js`. The
+flow tests are all twelve, and besides its own sample a board is run on the steps that `all.js` lists: the games, texts
+and big stars of 2.º grado's unit 6 and of 3.º grado's units, and the words a night opens with.
 
 GitHub's runner lays text out as Chromium does here with `--font-render-hinting` `medium` or `full`: headless Chromium
 hints in full unless told otherwise, and nothing tells it otherwise there (here, a launcher script passed it `none`). It

@@ -7,10 +7,12 @@ repository's `main` branch as it is, with no build step:
   that for its width, most phones' in a browser, the room goes first that the drawing keeps for a phone's own bars (36
   px above, 20 below, less what the phone itself draws over the page); then a board that says how short it can be drawn
   (`data-need` on its root) is made that short, its pictures a little smaller where they must be, so that it is drawn
-  wider: at 360×640 a night's first game fills the width, where a tenth of it was left empty on either side. Not on a
-  phone set to larger letters, which need the room. A board that says nothing is drawn whole. Beside a drawing narrower
-  than its window the page takes the screen's own colour, and the band of the sky, on the path and at the house, fades
-  away at its sides (`--edge`). (`tools/render/fits.js` opens every game that short.) A phone held sideways shows the
+  wider: at 360×640 a night's first game fills the width, where a tenth of it was left empty on either side. («¿Sí o
+  no?» asks for more height with the voice off, when his word is written in his bubble: it would lie on the two
+  answers.) Not on a phone set to larger letters, which need the room. A board that says nothing is drawn whole. Beside
+  a drawing narrower than its window the page takes the screen's own colour, and the band of the sky, on the path and at
+  the house, fades away at its sides (`--edge`). (`tools/render/fits.js` opens every game that short, and sees that
+  everything has its place and nothing lies over another thing.) A phone held sideways shows the
   whole screen, smaller, with a note beside it to turn the phone (a tap on the note, for whoever cannot turn it, draws
   the app at its own size, and the page scrolls). Any other window too short to show it at a size that can still be read
   (a split screen, a big zoom) scrolls instead, and each new screen starts at its top. The grown-ups' two screens and

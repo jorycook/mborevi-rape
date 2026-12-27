@@ -588,7 +588,7 @@ window.__tpHad = {
       { n: 4, gn: 'Ára ha ára', es: 'Cada día: lo que hago y lo que quiero',
         mec: 'Priorización 2021, guaraní, puntos 13 a 16 (pp. 27 y 28); guía de planificación, semanas 4 y 13 a 16 (pp. 65 y 68)',
         care: 'También se dice ahuga (añembosarái), taréa (tembiaporã) y asena (akaru pyhare): usen las dos formas.', nights: [
-        { gn: 'Pyhareve', es: 'La mañana', steps: true, foils: ['Ake', 'Akaru pyhare'], ordered: 'Pusiste en orden toda la mañana.',
+        { gn: 'Pyhareve', es: 'La mañana', steps: true, foils: ['Ake', 'Akaru pyhare'], ordered: 'Pusiste en orden los pasos de la mañana.',
           words: [w('Apáy', 'Me despierto', 'apáy', ['A', 'páy']), w("Apu'ã", 'Me levanto', "apu'ã", ['A', 'pu', "'ã"]),
             w('Ajovahéi', 'Me lavo la cara', 'ajovahéi', ['A', 'jo', 'va', 'héi']), w('Arambosa', 'Desayuno', 'arambosa', ['A', 'ra', 'mbo', 'sa']),
             w("Aha mbo'ehaópe", 'Voy a la escuela', "aha-mbo'ehaópe")],

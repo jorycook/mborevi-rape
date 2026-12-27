@@ -332,12 +332,16 @@ const now = this.state;
 if (now.finished || now.right || now.q !== q) return;
 /* (nor does a finger that goes on from the question before: C.hasty) */
 if (C.hasty && C.hasty(this)) return;
+/* (nor, in the app, where the instruction comes by itself, a tap before it: on a slow line its voice may still be on
+   the way. It is put now: said, or written until it can be) */
+if (act && !read && this.heardIn !== id) { listen(); return; }
 const at = room + thing;
 if (this.missed && this.missed.at === at && this.missed.q === q && Math.abs(Date.now() - this.missed.t) < 450) return;
 if (isRight(room, thing)) {
 this.missed = null;
 this.beep('right');
-/* touched before it was heard (a quick tap), or read: the instruction now, after the chime, when it has a clip */
+/* touched before it was heard (the board on its own, where it does not come by itself), or read: the instruction now,
+   after the chime, when it has a clip */
 const said = (read || this.heardIn !== id) && !quiet && !!(S && S.has && S.has(key));
 if (said) listen(); else C.say(C.VOICE.good);
 const last = q + 1 >= n || P.asks[q + 1].h !== ask.h;

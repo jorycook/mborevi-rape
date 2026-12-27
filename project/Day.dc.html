@@ -366,6 +366,9 @@ const now = this.state;
 if (now.finished || now.right || now.q !== q) return;
 /* (nor does a finger that goes on from the question before: C.hasty) */
 if (C.hasty && C.hasty(this)) return;
+/* (nor, in the app, where the sentence comes by itself, a tap before it: on a slow line its voice may still be on the
+   way. It is put now: said, or written until it can be) */
+if (act && !read && this.heardIn !== id) { listen(); return; }
 if (this.missed && this.missed.at === when && this.missed.q === q && Math.abs(Date.now() - this.missed.t) < 450) return;
 if (when === ask.when) {
 this.missed = null;

@@ -2,7 +2,7 @@
    test-lost.js, test-games.js, test-recall.js and test-star.js (this file is no test of its own): a clock of its own;
    a sound on it, whose every clip lasts CLIP ms (or the words longer: lasts) and plays to its end unless another one
    begins (cuts), beside the short sounds that are no voice (beeps: right, wrong, pair, star); the voice can be off, the
-   clips missing, the grade's voice file failed; a finger that touches the screen (hand), each time at another place or again and again at
+   clips missing, the grade's voice file failed or still on its way (late, until comes()); a finger that touches the screen (hand), each time at another place or again and again at
    the same one, or a tap that none made (reader: a screen reader's, a keyboard's); and each board opened on a step of
    the path, in the app or on its own, and drawn again after every change, as the App draws it. A line that ends in two
    marks («¡Hola!.», «Va a entrar..»), whether the eye or a screen reader gets it, stops the test. */
@@ -60,11 +60,12 @@ const reader = (ms, at) => { now += ms; touched = now; tell('click', { target: b
 
 /* the sound: said, what it was asked for, one after another; cuts: a clip that began while another was playing, and by
    itself, not by a tap; beeps: the short sounds */
-let voice = true, clips = true, lost = false, cur = null, word = CLIP;
+let voice = true, clips = true, lost = false, late = false, cur = null, word = CLIP;
 const said = [], ended = [], kept = [], beeps = [], cuts = [];
 const clipMs = S.ms, long = (k) => (word === 'real' ? clipMs.call(S, k) || CLIP : /^w:/.test(k || '') ? word : CLIP);
-/* a grade's file that failed takes its words with it, not Mborevi'i's own lines (u:, a file apart) */
-S.has = (k) => clips && voice && (!lost || /^u:/.test(k)); S.lost = () => lost; S.coming = () => false; S.ms = (k) => long(k); S.unlock = () => true; S.halt = () => {}; S.beep = (k) => { beeps.push(k); };
+/* a grade's file that failed or is on its way takes its words with it, not Mborevi'i's own lines (u:, a file apart) */
+S.has = (k) => clips && voice && (!(lost || late) || /^u:/.test(k)); S.lost = () => lost; S.pending = () => late;
+S.coming = (k) => late && !/^u:/.test(k); S.ms = (k) => long(k); S.unlock = () => true; S.halt = () => {}; S.beep = (k) => { beeps.push(k); };
 S.play = (k) => { if (!voice || !S.has(k)) return false; said.push(k); if (cur && now - cur.t < long(cur.k) && now !== touched) cuts.push(cur.k + ' by ' + k); cur = { k, t: now }; return true; };
 S.at = () => (cur ? Math.min(now - cur.t, long(cur.k)) : -1);
 S.over = () => (cur && now - cur.t >= long(cur.k) ? now - cur.t - long(cur.k) : -1);
@@ -84,7 +85,7 @@ const twoMarks = (x, deep) => {
   for (const k in x) { const at = twoMarks(x[k], deep + 1); if (at) return at; }
   return '';
 };
-/* a board in the app, on a step, mounted (more: the app's state besides, { game, voice, clips, lost, salt, done … });
+/* a board in the app, on a step, mounted (more: the app's state besides: game, voice, clips, lost, late, salt, done …);
    alone: the board on its own, with no app behind it. b.draw() draws it again after a change, as the App would; ended:
    what the board asked the app to do; kept: the stars it asked the app to keep, before it is left */
 const open = (name, s, track, more) => {
@@ -93,6 +94,7 @@ const open = (name, s, track, more) => {
   clips = o.clips !== false;
   voice = clips && o.voice !== false;
   lost = !!o.lost;
+  late = !!o.late;
   window.__tpVoiced = clips ? all : {};
   window.__tpSalt = o.salt || '';
   const at = C.sessions(s.grade).findIndex((x) => x.id === s.id);
@@ -124,6 +126,8 @@ module.exports = {
   /* the phone's clock moved by so many ms */
   clock: (ms) => { skew += ms; },
   deaf,
+  /* the grade's voice file is in, after all */
+  comes: () => { late = false; },
   /* forget what was said so far */
   hush: () => { said.length = 0; },
   E: { preventDefault() {} },

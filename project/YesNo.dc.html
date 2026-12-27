@@ -52,7 +52,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div data-need="720" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="{{ need }}" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0; pointer-events: none" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -430,6 +430,9 @@ pick: () => this.answer(k)
 this.leave = () => { if (finished || (st.right && r + 1 >= n)) act.finish('yesno'); else act.go('Tonight'); };
 const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
 return {
+/* how short the page may draw this board (index.html): less so while the word shows written in his bubble, which
+   stands over his head and would lie on the answers (and on «Héẽ» a tap would then do nothing) */
+need: quiet && !finished ? 810 : 720,
 field: C.starfield('yesno', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
 dots: rounds.map((x, k) => ({

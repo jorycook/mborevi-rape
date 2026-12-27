@@ -1031,13 +1031,15 @@ const lightsAt = (x) => x.beat.rows.map((r) => r.words.map((w) => w.chips.map((c
     };
     const pics = new Map();
     /* and the sky of the say game keeps clear of the microphone's hint: its stars are the old board's but those in the
-       hint's box, and then the old board's are put back too */
-    const HINT = [16, 552, 374, 622], LABEL = [16, 480, 374, 540];
+       hint's box, and then the old board's are put back too. (With no voice «Ehendu» gives its place up, and both boxes
+       are higher by it, 72) */
+    const HINT = [16, 552, 374, 622], LABEL = [16, 480, 374, 540], up = (box, by) => [box[0], box[1] - by, box[2], box[3] - by];
     const sky = (eng, boxes) => JSON.stringify(eng.starfield('say', 390, 40, 760, 46, eng.SKY_CLEAR.concat(boxes)));
     const barer = (a, b, eng) => {
       if (!a || !b || typeof a === 'string' || typeof b === 'string' || !a.field || !b.field) return b;
       const was = [[], [LABEL]].filter((boxes) => JSON.stringify(a.field) === sky(eng, boxes))[0];
-      return was && JSON.stringify(b.field) === sky(eng, [HINT].concat(was)) ? Object.assign({}, b, { field: a.field }) : b;
+      const by = b.ear && b.ear.show === 'none' ? 72 : 0;
+      return was && JSON.stringify(b.field) === sky(eng, [HINT].concat(was).map((box) => up(box, by))) ? Object.assign({}, b, { field: a.field }) : b;
     };
     /* and what came later: a status line that tells each line and each card (it was empty until the end card), a
        microphone whose bounce has two names (so that it bounces again), an end card that says the child spoke only once

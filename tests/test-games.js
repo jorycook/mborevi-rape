@@ -644,7 +644,10 @@ if (!ONLY.length) {
     [[hand, 'a finger'], [K.reader, 'a key']].forEach(([by, who]) => {
       const alone = play((ms, since, at) => (goes(ms) ? at : -1), by);
       check(who + ' every ' + gap + ' ms on the card that was right: the next question is answered only as it is 4 seconds old', alone >= 4000 && alone < 4000 + gap, alone);
-      check('…and an answer on another card counts, though that goes on', play((ms, since, at, is) => (goes(ms) ? [at] : []).concat(since === 700 ? is : []), by) === 700);
+      /* (after a key the word waits for what the screen reader is saying: an answer before it puts the word, and the
+         next one counts) */
+      const first = by === hand ? 700 : 1000, got = play((ms, since, at, is) => (goes(ms) ? [at] : []).concat(since === 700 || since === first ? is : []), by);
+      check('…and an answer on another card counts, once the question has been heard, though ' + who + ' goes on there', got === first, got);
     });
     check('a second finger every ' + gap + ' ms where no card is: the answer counts', play((ms, since, at, is) => (goes(ms) ? [OTHER] : []).concat(since === 700 ? is : [])) === 700);
     const over = play((ms) => (goes(ms) ? (ms / gap) % 3 : -1));

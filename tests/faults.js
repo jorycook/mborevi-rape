@@ -5,8 +5,8 @@
      end: the project itself is never touched.
    - A fault whose text is no longer in its file, or is there twice, is told too: the code has changed, and the fault is
      to be written again beside it.
-   - Those of index.html are seen only in a browser (Playwright: docs/preview.md): with --site, by the parts of
-     tools/render/site-checks.js named beside them.
+   - Those of index.html, and what lies over what on a screen, are seen only in a browser (Playwright: docs/preview.md):
+     with --site, by the parts of tools/render/site-checks.js named beside them, or by fits.js.
    To run before a release, and after a change to a test or to what it holds. About three minutes; with --site, five more.
    Usage: node tests/faults.js [--site] [--list] [WORD…]   (with words: the faults whose line has one of them) */
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -122,6 +122,16 @@ const FAULTS = [
   ['«kavaju» is cut in two, not in its three syllables', G, "w('kavaju', 'caballo', 'kavaju', ['ka', 'va', 'ju'])", "w('kavaju', 'caballo', 'kavaju', ['ka', 'vaju'])", 'test-shown.js lessons'],
   ["a grade's voice file is not in the player's list, and its nights stay silent", SOUND, '"tp-sound-g2.js", "tp-sound-g3.js", "tp-sound-pre.js"', '"tp-sound-g2.js", "tp-sound-pre.js"', 'test-shown.js sound'],
   ['a page of the sky story says the words of the page after it', 'project/tp-sky.js', '"gn":"Mborevi oguata pyhare."', '"gn":"Opa pyhare oho ysyrýpe hoy\'u hag̃ua."', 'test-shown.js lessons'],
+  /* a tap that comes before the word, on a slow line */
+  ['a picture tapped before its word has come counts as a mistake', B('Pick'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
+  ['the big star judges a tap made before its question is heard', B('Check'), 'if (act && !lt && this.roundHeard && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
+  ['the house judges a tap made before the order is heard', B('House'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
+  ['the day judges a tap made before its sentence is heard', B('Day'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
+  ['a star tapped before its word has come counts as a mistake', B('Catch'), "if (this.props.act && listen && this.heardIn !== P.id + ':' + r) { this.listenNow(); return; }", '', 'test-lost.js late'],
+  ['the voice fails with a game open, and the page keeps the room it had given the screen', B('App'), 'this.setState({}, () => this.tell(this.state.screen));', 'this.setState({});', 'test-shown.js app'],
+  /* what lies over what: seen in a browser */
+  ['with the voice off his bubble lies on «Héẽ», and a tap there does nothing', B('YesNo'), 'need: quiet && !finished ? 810 : 720,', 'need: 720,', 'fits.js g1:L2:off yesno', 'site'],
+  ['with the voice off his bubble lies on «Nadie te graba»', B('Say'), "show: quiet ? 'none' : 'flex' },\nwave", "show: 'flex' },\nwave", 'fits.js g1:L2:off say', 'site'],
   /* the page round the boards: seen in a browser */
   ['a screen that says how short it can be is not drawn so', SITE, 'if (is !== list || n !== need) {', 'if (is !== list) {', '67', 'site'],
   ['a screen left does not give back its height', SITE, "n = (el && +el.getAttribute('data-need')) || 844;", "n = (el && +el.getAttribute('data-need')) || need;", '67', 'site'],
@@ -136,7 +146,7 @@ const FAULTS = [
 const args = process.argv.slice(2), words = args.filter((a) => !/^--/.test(a)).map((w) => w.toLowerCase()), has = (o) => args.indexOf(o) >= 0;
 const mine = FAULTS.filter((f) => !words.length || words.some((w) => (f[0] + ' ' + f[1] + ' ' + f[4]).toLowerCase().indexOf(w) >= 0));
 const chosen = mine.filter((f) => f[5] !== 'site' || has('--site'));
-if (has('--list')) { mine.forEach((f) => console.log(f[1] + ' · ' + f[0] + ' · ' + (f[5] ? 'site-checks.js ' : '') + f[4])); process.exit(0); }
+if (has('--list')) { mine.forEach((f) => console.log(f[1] + ' · ' + f[0] + ' · ' + (/^\d/.test(f[4]) ? 'site-checks.js ' : '') + f[4])); process.exit(0); }
 
 const problems = [];
 /* each fault fits its file as it is today */
@@ -179,7 +189,8 @@ const one = async (at, [name, file, from, to, test, where]) => {
       const s = await serve(at);
       /* (Playwright may be in the project's own node_modules, which a copy has not) */
       const mods = [process.env.NODE_PATH, path.join(ROOT, 'node_modules')].filter(Boolean).join(path.delimiter);
-      r = await run('node', ['tools/render/site-checks.js'], at, { BASE: 'http://127.0.0.1:' + s.address().port + '/', ONLY: test, NODE_PATH: mods });
+      const [tool, ...more] = /^\d/.test(test) ? ['site-checks.js'] : test.split(' '), env = { BASE: 'http://127.0.0.1:' + s.address().port + '/', NODE_PATH: mods };
+      r = await run('node', ['tools/render/' + tool, ...more], at, Object.assign(env, tool === 'site-checks.js' ? { ONLY: test } : { DEALS: '1' }));
       s.closeAllConnections(); s.close();
     } else r = await run('node', ['tests/' + test.split(' ')[0]].concat(test.split(' ').slice(1)), at);
   } finally { fs.writeFileSync(f, was); }

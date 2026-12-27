@@ -241,8 +241,9 @@ window.addEventListener('storage', this.onKept);
    for there may be room by now */
 this.onHide = () => { const C = window.tpCourse; if (document.visibilityState === 'hidden' && C.cannotKeep && C.cannotKeep()) C.store(this.state); };
 document.addEventListener('visibilitychange', this.onHide);
-/* a voice file that has failed, or that comes after all (tpSound.lost), changes what the open screen says of it */
-this.onLost = () => this.setState({});
+/* a voice file that has failed, or that comes after all (tpSound.lost), changes what the open screen says of it, and
+   how much room it needs (a word that shows written has its place): the page is told */
+this.onLost = () => this.setState({}, () => this.tell(this.state.screen));
 document.addEventListener('tplost', this.onLost);
 }
 /* the page fits the grown-ups' two lists its own way: they fill a short window's width; and the first star has it ask

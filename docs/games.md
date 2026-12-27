@@ -70,11 +70,12 @@ night. Each unit ends with its big star, a quiz.
   ([MEC.md](../MEC.md)).
 - **Every word is heard.** Each card, line, story page and round to hear plays its word by itself, with a listen button
   to hear it again; a round to read says its word once it is answered.
-  - A quick tap does not skip it: a right answer tapped before its word was heard says the word first, and a word that
-    comes due while the phone is put away waits until it is back. A word that comes due before its grade's voice file
-    has arrived (a slow line) waits for it, 9 s at most, then shows written, and still plays when the file comes if the
-    screen still shows it; a tap on the speaker meanwhile does the same. A game that is left stops what it is saying;
-    one that is over says its «Iporãite!» to the end.
+  - A quick tap does not skip it: where a question is asked by ear, a tap that comes before its word is no answer yet,
+    neither right nor wrong. The word is put at that tap (written, if its voice is still on its way), and the next one
+    answers. A word that comes due while the phone is put away waits until it is back. One that comes due before its
+    grade's voice file has arrived (a slow line) waits for it, 9 s at most, then shows written, and still plays when the
+    file comes if the screen still shows it; a tap on the speaker meanwhile does the same. A game that is left stops
+    what it is saying; one that is over says its «Iporãite!» to the end.
   - A word with no voice clip yet is never asked by ear: the listening games, the speaking game and the letter game
     choose among the words that have one (`window.__tpVoiced`, written from the clip files by `tools/audio/voiced.js`),
     and a dialogue by ear keeps only its lines that have one. `tests/unvoiced.json` lists the words of nights played by

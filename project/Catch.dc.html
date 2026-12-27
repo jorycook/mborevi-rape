@@ -303,6 +303,7 @@ const P = this.plan(this.view());
 const r = Math.min(this.state.r, P.n - 1);
 const R = P.rounds[r];
 if (!R) return false;
+this.heardIn = P.id + ':' + r;
 const played = C.listen(this, 'w:' + C.fold(R.target.gn));
 if (!played && this.state.shown !== r) this.setState({ shown: r });
 return played;
@@ -438,6 +439,9 @@ const now = this.state;
 if (!w || now.finished || now.caught || now.r !== r || now.wrong.indexOf(z) >= 0) return;
 /* (nor does a finger that goes on from the question before: C.hasty) */
 if (C.hasty && C.hasty(this)) return;
+/* (nor, in the app, where the word comes by itself, a tap that comes before it: on a slow line its voice may still be
+   on the way. It is put now: said, or written until it can be) */
+if (this.props.act && listen && this.heardIn !== P.id + ':' + r) { this.listenNow(); return; }
 if (isT) this.catchIt(r);
 else this.miss(r, z);
 }

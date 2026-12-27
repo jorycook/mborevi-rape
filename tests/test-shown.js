@@ -334,6 +334,21 @@ part('app', () => {
   [document.activeElement, window.scrollTo, window.__tpSite] = was;
   if (was[2] === undefined) delete window.__tpSite;
   check('a new screen opens at its top, with the focus on its title', did.join() === 'top 0 0,focus', did);
+  /* a voice that fails with a game open: what he says is written from then on, and the page is told the screen again, so
+     that it asks how much room that one needs now */
+  const told = [], site = window.__tpSite, had = [window.addEventListener, window.removeEventListener], c = new App({});
+  window.addEventListener = window.removeEventListener = () => {};
+  window.__tpSite = { key: 'x', shows: (name) => told.push(name) };
+  c.setState = (x, then) => { c.state = Object.assign({}, c.state, typeof x === 'function' ? x(c.state) : x); if (then) then(); };
+  c.componentDidMount();
+  c.state.screen = 'YesNo'; told.length = 0;
+  K.tell('tplost');
+  check('a voice file that fails: the page is told of the screen again', told.join() === 'YesNo', told);
+  c.componentWillUnmount(); told.length = 0;
+  K.tell('tplost');
+  check('…and no more once the app is gone', !told.length, told);
+  [window.addEventListener, window.removeEventListener] = had;
+  if (site === undefined) delete window.__tpSite; else window.__tpSite = site;
 });
 
 /* ---------- the lessons ---------- */

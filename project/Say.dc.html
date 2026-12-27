@@ -122,7 +122,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 </sc-if>
 <div style="font-size: 16px; font-weight: 800; color: #5C4E86; line-height: 1.3">{{ item.es }}</div>
-<button type="button" onClick="{{ listen }}" aria-label="{{ item.listenAria }}" aria-hidden="{{ ear.hidden }}" tabindex="{{ ear.tab }}" style="visibility: {{ ear.vis }}; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D">
+<button type="button" onClick="{{ listen }}" aria-label="{{ item.listenAria }}" aria-hidden="{{ ear.hidden }}" tabindex="{{ ear.tab }}" style="visibility: {{ ear.vis }}; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: {{ ear.show }}; align-items: center; gap: 8px; color: #2A1B3D">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/></svg>
 <span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px">{{ item.listenGn }}</span>
 <span style="font-size: 13px; font-weight: 800">{{ item.listenEs }}</span>
@@ -772,7 +772,9 @@ const mic = step === 'listening'
 const go = finished || can();
 /* the end card says what the child did: practised aloud, if the microphone was used at all */
 const endText = this.usedMic ? '¡Practicaste en voz alta con Mborevi\'i!' : LISTENED[app.voice === false || (C.lost && C.lost(app)) ? 1 : 0];
-/* «Ehendu» is there only for a line that can play: it has a clip and the voice is on (its place stays) */
+/* «Ehendu» is there only for a line that can play: it has a clip and the voice is on. For a line without a clip its
+   place stays, so that the card is the same from line to line; with no voice at all it goes, and what is under the card
+   comes up: in a short window his bubble would lie on the microphone's hint, «Nadie te graba» */
 const canHear = !!it.gn && C.voiced({ gn: it.gn }) && !quiet;
 /* a line playing: it is marked, the speaker's bars move (still under reduced motion), and Mborevi'i talks, but not
    over the teacher's or the friend's words */
@@ -788,8 +790,9 @@ this.leave = () => { if (finished) act.finish('say'); else act.go('Tonight'); };
 /* the sky keeps clear of the microphone's hint wherever the line above leaves it (a child's line with its picture
    brings it down to between 554 and 620), and on a poem's night, whose lines with their last word hidden are laid out
    otherwise (their picture and the blank take a row of their own), of the label too: the same for every line of a
-   night, so that the sky does not change from line to line */
-const clear = C.SKY_CLEAR.concat([[16, 552, 374, 622]], items.some((x) => x.cloze) ? [[16, 480, 374, 540]] : []);
+   night, so that the sky does not change from line to line (with no voice they stand higher by «Ehendu» and its gap) */
+const up = quiet ? 72 : 0;
+const clear = C.SKY_CLEAR.concat([[16, 552 - up, 374, 622 - up]], items.some((x) => x.cloze) ? [[16, 480 - up, 374, 540 - up]] : []);
 return Object.assign(this.offBeat(), {
 mode: 'say',
 /* how short the page may draw this board (index.html): a night's words, with their large pictures, less than its
@@ -856,7 +859,7 @@ pic: cz.pic, bg: shown ? '#B8F0E0' : 'transparent', vis: shown ? 'visible' : 'hi
 reveal: { sr: cz && shown && st.voiced ? it.gn : '' },
 lay: { drop: his ? 1 : 0, rest: his ? 0 : 1, below: his ? '46px' : '0px' },
 mic: Object.assign(mic, { tap, asked, anim: mine && step === 'ready' && !finished && st.nudge === id ? 'tp-nudge-' + (st.nth % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' : 'none' }),
-ear: { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1 },
+ear: { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1, show: quiet ? 'none' : 'flex' },
 wave: { arcs: sounding ? 0 : 1, bars: sounding ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listen: hear, next,
 talk,
@@ -1064,7 +1067,7 @@ const done = [0, 1, 2].filter((k) => st.stars[k]).length;
 const endText = !done ? LISTENED[quiet || lines.some(lost) ? 1 : 0] : song ? (done === ROUNDS ? "¡Hiciste la canción con Mborevi'i, por turnos!" : "¡Practicaste la canción con Mborevi'i!") : allTempos ? '¡Dijiste el trabalenguas despacio, rápido y más rápido!' : "¡Practicaste el trabalenguas con Mborevi'i!";
 const sounding = st.playing >= 0 && st.talk && !finished;
 const bar = (ms) => (sounding ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
-const ear = { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1 };
+const ear = { vis: canHear ? 'visible' : 'hidden', hidden: canHear ? 'false' : 'true', tab: canHear ? 0 : -1, show: 'flex' };
 const go = finished || can();
 const filled = finished ? ROUNDS - 1 : r - 1;
 const first = lines[modelRows[0]] || { gn: '', es: '' };

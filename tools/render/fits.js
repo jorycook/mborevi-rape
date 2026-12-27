@@ -3,8 +3,9 @@
 // are opened that short, in each round as it opens, after a miss and answered, in the moments only some boards have
 // (MORE, below), and at their end, and what each board holds is measured against its own floor: a screen whose content
 // goes past it fails. A board that says nothing is measured at the whole drawing's height, 844. And what is cut off
-// does not scroll (a drawing that does loses its title as soon as a screen reader looks for a place in it). At its end,
-// for each game: the least room that was left under its content, where, and the smallest picture shown there.
+// does not scroll (a drawing that does loses its title as soon as a screen reader looks for a place in it). Nor does
+// anything lie over another thing (COVER): a tap in the middle of a button reaches it, and no text is covered. At its
+// end, for each game: the least room that was left under its content, where, and the smallest picture shown there.
 // So are the night's list of games («tonight»: nothing played yet, and all of it) and the star's own screen («shine»).
 // Not opened here: the path, and what only a person does (the microphone while it listens).
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/fits.js
@@ -14,8 +15,9 @@
 // Letters are a hair wider on one computer than on another, and a line that just fits on this one may take two rows
 // there: HINTING=full measures them as GitHub's runner draws them (overflow.js tells more).
 // What a game asks changes at every play, and one of its questions may take a row more than the others: each game is
-// opened with three deals, always the same (DEALS=30 for thirty: to run once when a game's lessons or its board change).
-// It exits with code 1 when a screen goes past its floor or the page throws an error.
+// opened with three deals, always the same (DEALS=30 for thirty: to run once when a game's lessons or its board
+// change). It exits with code 1 when a screen goes past its floor, when something lies over another, or the page throws
+// an error.
 const { chromium } = require('playwright');
 const { BASE } = require('./url.js');
 const PARTS = (process.argv[2] || 'g1:L2,g2:L2,g1:L1,g3:L1,pre:L2,g1:L2:off,g2:L2:off,g1:L1:off,g3:L1:off,pre:L2:off').split(',').filter(Boolean);
@@ -49,6 +51,30 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
   const pics = [...root.querySelectorAll('svg[viewBox="0 0 100 100"]')].map((e) => { const c = getComputedStyle(e); return Math.min(parseFloat(c.width) || 999, parseFloat(c.height) || 999); }).filter((x) => x > 40);
   const slides = [document.getElementById('box')].concat([...f.querySelectorAll('div')].filter((e) => e.style.width === '390px')).some((e) => { e.scrollTop = 40; const is = e.scrollTop > 0; e.scrollTop = 0; return is; });
   return { left: Math.round(root.clientHeight - 34 - end + spare), pic: pics.length ? Math.round(Math.min(...pics)) : 0, height: root.clientHeight, slides }; })()`;
+/* what lies over what, as the board then stands: a button that a tap in its middle (or half way to a corner) would not
+   reach, for something else is there; and a text under something painted over it, or under another text's letters (what
+   lets taps through, a bubble or a hint, is seen too: for this one all of the board takes them). A text that what lies
+   on it says again is not lost: the number of a place, when the picture put there bears it */
+const COVER = `(() => { const f = document.getElementById('frame'), out = [], known = new Map();
+  if (!document.getElementById('all-taps')) { const s = document.createElement('style'); s.id = 'all-taps'; s.textContent = '#frame.taps * { pointer-events: auto !important }'; document.head.appendChild(s); }
+  const solid = (e) => { if (!e || e === f) return 1; if (known.has(e)) return known.get(e); const c = getComputedStyle(e), o = c.visibility === 'hidden' || c.display === 'none' || /^rect\\(0/.test(c.clip) ? 0 : +c.opacity * solid(e.parentElement); known.set(e, o); return o; };
+  const name = (e) => ((e && (e.getAttribute('aria-label') || e.textContent)) || '').trim().replace(/\\s+/g, ' ').slice(0, 36) || (e ? e.tagName.toLowerCase() : 'nothing');
+  const inside = (x, y) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
+  f.querySelectorAll('button, a[href]').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width < 4 || solid(e) < 0.2 || getComputedStyle(e).pointerEvents === 'none') return;
+    for (const [a, b] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) { const x = r.left + r.width * a, y = r.top + r.height * b, h = inside(x, y) ? document.elementFromPoint(x, y) : e;
+      if (h && h !== e && !e.contains(h) && !h.contains(e)) { out.push(['a tap on «' + name(e) + '» falls on something else', name(h)]); break; } } });
+  const letters = (h, x, y) => [...h.childNodes].some((n) => { if (n.nodeType !== 3 || !n.data.trim()) return false; const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()].some((b) => x > b.left && x < b.right && y > b.top + b.height * 0.25 && y < b.bottom - b.height * 0.25); });
+  const again = (h, said) => { const own = h.closest('button, a[href]') || h.parentElement; return ((own.getAttribute('aria-label') || '') + ' ' + own.textContent).includes(said); };
+  const paints = (h, x, y) => { if (solid(h) < 0.35) return false; const c = getComputedStyle(h); if (h.ownerSVGElement) return c.fill !== 'none' && +c.fillOpacity > 0.35 && +c.opacity > 0.35; const m = /rgba\\(.*,\\s*([\\d.]+)\\)/.exec(c.backgroundColor), n = m ? +m[1] : 1; return n > 0.35 || /url|gradient/.test(c.backgroundImage) || letters(h, x, y); };
+  f.classList.add('taps');
+  const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (!n.data.trim() || solid(e) < 0.2) continue;
+    const range = document.createRange(); range.selectNodeContents(n);
+    for (const b of range.getClientRects()) { if (b.width < 4) continue; let under = 0, by = null;
+      for (let k = 1; k < 8; k++) for (const q of [0.36, 0.64]) { const x = b.left + b.width * k / 8, y = b.top + b.height * q, h = inside(x, y) ? document.elementFromPoint(x, y) : e; if (h && h !== e && !e.contains(h) && !h.contains(e) && paints(h, x, y) && !again(h, n.data.trim())) { under++; by = h; } }
+      if (under > 1) { out.push(['«' + n.data.trim().slice(0, 36) + '» is under something', name(by)]); break; } } }
+  f.classList.remove('taps');
+  return out; })()`;
 /* the moments that only some boards have, as [what, state] (c the board, st its state, v what it shows): a picture just
    put in its place, its page written below, each page that may come there (order, steps); a question's page open (wh); a tale made of the longest
    choices, told page by page, then to be told by the child, without its words and with them, and its end (make); and a
@@ -89,7 +115,9 @@ const MORE = `const l = [];
   return l;`;
 (async () => {
   const b = await chromium.launch(HINTING ? { args: ['--font-render-hinting=' + HINTING] } : {});
-  const least = {}, over = [], slid = [], errors = [];
+  const least = {}, over = [], slid = [], errors = [], covered = {};
+  /* (told once for each game and thing covered, with the first place it was seen at, and by what) */
+  const cover = async (p, at) => { for (const [x, by] of await p.evaluate(COVER)) { const k = at.split(' ')[0] + ': ' + x; if (!covered[k]) covered[k] = { at, by, n: 0 }; covered[k].n++; } };
   let seen = 0;
   const part = async (gt) => {
     const [g, lang, off] = gt.split(':'), t = off ? lang + ', the voice off' : lang;
@@ -121,6 +149,7 @@ const MORE = `const l = [];
           if (!r) { errors.push('no board found: ' + at); continue; }
           if (r.left < 0) over.push(`${at}: ${-r.left} px past its floor at ${r.height}`);
           if (r.slides) slid.push(`${at}: the drawing scrolls`);
+          await cover(p, at);
           if (!least[game] || r.left < least[game].left) least[game] = Object.assign({ at }, r);
         }
         await app(`a.setState({ screen: 'Main', cur: null, game: null, done: Object.assign({}, a.state.done, { '${id}': a.kept['${id}'] }) });`);
@@ -136,12 +165,18 @@ const MORE = `const l = [];
         if (!r) { errors.push('no board found: ' + at); return; }
         if (r.left < 0) over.push(`${at}: ${-r.left} px past its floor at ${r.height}`);
         if (r.slides) slid.push(`${at}: the drawing scrolls`);
+        await cover(p, at);
         if (!least[game] || r.left < least[game].left) least[game] = Object.assign({ at }, r);
       };
       const rounds = Math.min((await board('return (v.dots || []).length;')) || 1, 12);
       for (let k = 0; k < rounds; k++) {
         await board(`const o = {}; ['r', 'i', 'q', 'p'].forEach((x) => { if (x in st) o[x] = ${k}; }); ['wrong', 'tried', 'got', 'used', 'placed'].forEach((x) => { if (x in st) o[x] = []; }); ['right', 'done'].forEach((x) => { if (x in st) o[x] = false; }); if ('written' in st) o.written = []; c.setState(o);`);
         await note(`round ${k + 1}`);
+        /* with the voice off, what he would say is written: in his bubble, or on the board */
+        if (off && (await board(`const o = {}; if (!('said' in st)) return false; ['said', 'quiet', 'heard'].forEach((x) => { if (x in st) o[x] = true; }); o.voiced = false; c.setState(o); return true;`))) {
+          await note(`round ${k + 1}, what he says is written`);
+          await board(`const o = {}; ['said', 'quiet', 'heard'].forEach((x) => { if (x in st) o[x] = false; }); c.setState(o);`);
+        }
         await board(`const o = {}; if (Array.isArray(st.wrong)) o.wrong = [0, 1]; ['fix', 'oops'].forEach((x) => { if (x in st) o[x] = true; }); if ('miss' in st) o.miss = 1; if ('step' in st) o.step = 'heard'; c.setState(o);`);
         await note(`round ${k + 1} missed`);
         await board(`const o = {}; ['right', 'done', 'joy'].forEach((x) => { if (x in st) o[x] = true; }); if ('written' in st) o.written = [0, 1, 2, 3]; if ('oops' in st) o.oops = false; if ('step' in st) o.step = 'ready'; c.setState(o);`);
@@ -158,7 +193,9 @@ const MORE = `const l = [];
   await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await part(queue.shift()); }));
   Object.keys(least).sort().forEach((k) => console.log(k.padEnd(9), `${least[k].left} px left of ${least[k].height}, pictures of ${least[k].pic} px or more: ${least[k].at}`));
   console.log(`${seen} screens of ${Object.keys(least).length} games drawn as short as each says it can be: ${over.length} past their floor, ${slid.length} that scroll`);
-  over.concat(slid, errors).slice(0, 60).forEach((x) => console.log('  ' + x));
+  const under = Object.keys(covered).sort().map((k) => `${k}: «${covered[k].by}» (${covered[k].n} times, first at ${covered[k].at})`);
+  console.log(`${under.length} things lie over others`);
+  over.concat(slid, errors, under).slice(0, 60).forEach((x) => console.log('  ' + x));
   await b.close();
-  process.exitCode = over.length || slid.length || errors.length || !seen ? 1 : 0;
+  process.exitCode = over.length || slid.length || errors.length || under.length || !seen ? 1 : 0;
 })().catch((e) => { console.error(String(e).slice(0, 400)); process.exitCode = 1; });

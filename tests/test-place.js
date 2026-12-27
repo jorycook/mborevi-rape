@@ -146,6 +146,8 @@ function playNight(s, tag, n) {
         }
         /* the picture the board takes as right is the card's own; after two misses it rings */
         let right = null, misses = 0;
+        /* (heard first: a tap before it would only put it) */
+        if (!toRead) v.listen();
         now += 1000;
         for (let x = 0; x < v.options.length && right === null; x++) {
           v.options[x].pick();
