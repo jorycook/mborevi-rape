@@ -150,10 +150,11 @@ in play. `sw.js`, a service worker, does it:
     visit with a connection brings what is missing.
   - They are asked for four at a time, so that the six seconds above are each file's own. Asked for all at once on a
     slow line, the last ones would be answered with the version before, for having waited behind the others.
-  - The grade's voice is by far the largest file. It is asked for after the first four of them, and as the least urgent
-    (`priority: 'low'`), so that a server that heeds this sends the boards first. One that does not, and sends the files
-    in the order they are asked for, sends a new voice before the other games: on a line under 1 Mbit/s those are then,
-    for that visit, the version before.
+  - The grade's voice is by far the largest file, and no word of it plays until all of it is in. It is asked for once
+    they have come (or will not), and the worker's own file with them, after thirty seconds at the latest: most servers
+    send the files one after another, so whatever is asked for after the voice waits for all of it. A visit closed after
+    some seconds so brings the new games, and one that lasts the voice too. A phone that has that very version of the
+    voice asks for it at once, and its copy answers.
   - Where a file that the app starts with is an older copy (the line fell once the start page of a deploy had come), the
     app waits for them before it opens, five seconds at most: they come from the same copies, all at once, so that no
     game of the new version runs beside an engine of the one before, and the version mark counts them as they are. (A
@@ -162,12 +163,14 @@ in play. `sw.js`, a service worker, does it:
   once a minute at most, and opens if the line is back (its first script waits for its last line). While the phone says
   it has no connection it waits: the browser's own error page would take its place.
 - `index.html` registers the worker only once the app has started, so it never slows a start, and hands it the files the
-  first visit loaded before it was in charge, and again to each new worker that takes charge. (A new worker waits while
-  the one before it is at something, and a browser may look again only half a minute later: the page has it ask for its
-  turn each second.) A new `sw.js` whose copies go under another name carries the earlier copies over before that name
-  goes. Opened from the home screen, the page also asks the browser to keep the site's data when the phone runs short of
-  space (`navigator.storage.persist()`). In a browser's tab it asks once the child has a star, and only a browser made
-  on Chromium, which answers by itself: another one might put a question to the child.
+  first visit loaded before it was in charge, and again to each new worker that takes charge. Where the worker's file
+  does not come (the line dropped just then), it is asked for again once the phone is back online, or four seconds
+  later, then eight, and so on: a first visit without it would leave nothing on the phone, however long it went on. (A
+  new worker waits while the one before it is at something, and a browser may look again only half a minute later: the
+  page has it ask for its turn each second.) A new `sw.js` whose copies go under another name carries the earlier copies
+  over before that name goes. Opened from the home screen, the page also asks the browser to keep the site's data when
+  the phone runs short of space (`navigator.storage.persist()`). In a browser's tab it asks once the child has a star,
+  and only a browser made on Chromium, which answers by itself: another one might put a question to the child.
 - The family is told, where the browser can do all this. The first screen says «La primera vez baja 1 o 2 megas. Después
   anda sin internet; cada grado pide internet una vez, para su voz.» (in Safari on an iPhone, the steps to the home
   screen are there instead), and so does the grown-ups' screen. The figure is measured: a first visit in one grade, its

@@ -152,10 +152,12 @@ What the site adds to the boards:
     soon as the runtime runs.
   - The boards of the games, the sky and the grown-ups (`LATER`, the rest of that list) weigh nearly four times as much,
     and nobody sees one before a few taps. They come by themselves once the app is on the page, four at a time and in
-    the list's order, the first game of every night at its head; a screen that is opened goes ahead of the others. The
-    voice of the grade, larger than all of them together, is asked for after the first four and as the least urgent of
-    all, so that they need not wait behind it. (`tests/test-boards.js` checks that the list is the boards `App.dc.html`
-    imports.)
+    the list's order, the first game of every night at its head; a screen that is opened goes ahead of the others. Each
+    is read while the phone has nothing else to do and nobody has touched it for a moment, or as its screen opens: read
+    one after another as the path shows, they kept a slow phone from answering the first tap for a second. The voice of
+    the grade, by far the largest file, is asked for once they have come, so that none of them waits behind it: thirty
+    seconds later at most, and at once where the phone has it already. (`tests/test-boards.js` checks that the list is
+    the boards `App.dc.html` imports.)
   - A grade's voice file (`project/tp-sound-<grade>.js`) is fetched with its version in its address (`?v=`, written by
     `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips, and a phone that has
     that version does not bring it down again after a deploy that changed other files. A download of it that brings

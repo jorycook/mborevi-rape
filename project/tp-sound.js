@@ -362,7 +362,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     }, 5000);
     var init = { signal: ctl ? ctl.signal : undefined };
     /* (a grade's file is by far the largest the app has, and no word of it plays until all of it is in: whatever else
-       the page asks for goes first, as the boards of the games, which come once the app has started) */
+       the page asks for goes first) */
     if (grade !== 'ui') init.priority = 'low';
     if (how) init.cache = how;
     fetch(url, init).then(function (r) {
@@ -405,8 +405,12 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"93a7db61e8
     var v = (window.__tpSoundHashes || {})[f];
     if (window.__tpSite && typeof fetch === 'function') {
       var n = tries[f] = (tries[f] || 0) + 1;
-      var q = [v ? 'v=' + v : '', n > 1 ? 'r=' + n : ''].filter(Boolean).join('&');
-      return fetchFile(f, base + f + (q ? '?' + q : ''), grade);
+      var q = [v ? 'v=' + v : '', n > 1 ? 'r=' + n : ''].filter(Boolean).join('&'), url = base + f + (q ? '?' + q : '');
+      var ask = function () { fetchFile(f, url, grade); };
+      /* (the page says when: the boards of the games come first, as long as the phone has not got the file) */
+      if (grade === 'ui' || typeof window.__tpSite.turn !== 'function') return ask();
+      window.__tpSite.turn(url).then(ask, ask);
+      return;
     }
     if (!own && shelf && typeof fetch === 'function') return fetchFile(f, shelf[1] + 'project/' + f + (shelf[2] || ''), grade, 'force-cache');
     var el = document.createElement('script');

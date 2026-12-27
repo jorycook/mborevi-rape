@@ -262,8 +262,9 @@ async function slowH2(b0, pause) {
    file's size, 304), for the checks without a connection: set({ maxAge }) changes the time the browser may keep a file,
    set({ down: true }) drops every connection (no network at all, whatever asks: the page, its service worker or the
    browser), and set({ files: { '/path': text } }) serves other text for a file (a deploy, the kill switch), set({ hang:
-   '/path' }) leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists when
-   each ask for the watched files came (set({ watch: '/path' or /re/ }): its address with its query, and the time).
+   '/path' }) leaves the next ask for that file unanswered (a download that hangs, whoever asks), and asks() lists the
+   asks for the watched files (set({ watch: '/path' or /re/ })): the address with its query, when it came, and when it
+   was answered (at).
    The start page's list of the files' versions (tools/files.js) is always that of the files as they are served, as a
    deploy's is; unless set({ listed: { '/path': text } }) says how the list has one: a list that nobody renewed, or a
    deploy whose files have not all reached the server. Asks for a file's size alone (HEAD) are not among asks(): heads()
@@ -277,11 +278,12 @@ async function slowH2(b0, pause) {
    paths it names, half a second after they began (so that the browser has begun to take them), set({ stall: /re/ })
    sends half of the next one of them and then nothing more, and set({ lose: /re/ }) drops the asks for those it names;
    set({ stamp: text }) adds a text to the end of every page, script and board (a deploy that changed them all); set({
-   wait: ms }) answers each ask that much later (a phone's round trip). */
+   wait: ms }) answers each ask that much later (a phone's round trip), set({ slow: [/re/, ms] }) those for the paths it
+   names. */
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
-  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stall: null, stamp: '', wait: 0, lose: null, sent: null, deploy: '', listed: {}, ago: 0 };
+  const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stall: null, stamp: '', wait: 0, slow: null, lose: null, sent: null, deploy: '', listed: {}, ago: 0 };
   const asks = [], heads = [], born = Math.floor(Date.now() / 1000) - 40 * 86400;
   let turn = 0;
   /* a file as it is served (its path) */
@@ -290,12 +292,15 @@ async function pagesLike() {
     return opts.stamp && /\.(html|js|css)$/.test(u) ? Buffer.concat([body, Buffer.from(opts.stamp)]) : body;
   };
   const listed = (f) => (opts.listed['/' + f] != null ? Buffer.from(opts.listed['/' + f]) : served('/' + f));
-  const srv = http.createServer((req, res) => { if (opts.wait) setTimeout(() => answer(req, res), opts.wait); else answer(req, res); });
-  const answer = (req, res) => {
+  const srv = http.createServer((req, res) => {
+    const wait = opts.slow && opts.slow[0].test(req.url.split('?')[0]) ? opts.slow[1] : opts.wait, came = Date.now();
+    if (wait) setTimeout(() => answer(req, res, came), wait); else answer(req, res, came);
+  });
+  const answer = (req, res, came) => {
     if (opts.down) { req.socket.destroy(); return; }
     let u = decodeURIComponent(req.url.split('?')[0]);
     const size = req.method === 'HEAD';
-    if (!size && opts.watch && (opts.watch.test ? opts.watch.test(u) : u === opts.watch)) asks.push({ url: req.url, at: Date.now() });
+    if (!size && opts.watch && (opts.watch.test ? opts.watch.test(u) : u === opts.watch)) asks.push({ url: req.url, came, at: Date.now() });
     if (!size && opts.hang && u === opts.hang) { opts.hang = ''; return; }
     if (opts.dead === true) return;
     if (opts.lose && opts.lose.test(u)) { req.socket.destroy(); return; }
@@ -336,12 +341,13 @@ function visits(site) {
     p.evaluate(() => { const f = document.getElementById('frame'); return f ? f.innerText.replace(/\s+/g, ' ').slice(0, 400) : ''; }).catch((e) => 'no page: ' + e.message.split('\n')[0]),
     p.waitForTimeout(4000).then(() => 'no page: it runs nothing', () => 'no page: closed')
   ]);
-  /* the worker in charge of the page, with a copy of every file the page loaded, and of every board (those of the games
-     come once the app is there) */
+  /* the worker in charge of the page, with a copy of every file the page loaded, and of every board and the voice of the
+     grade (which come once the app is there) */
   const copied = async (p) => {
     for (let i = 0; i < 40; i++) {
       const ok = await p.evaluate(async () => {
         if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
+        if (window.tpSound && window.tpSound.pending && window.tpSound.pending()) return false;
         const names = (await caches.keys()).filter((n) => n.indexOf('mborevi-rape-') === 0);
         if (!names.length) return false;
         /* (a copy may be kept beside its address: sw.js, keep) */
@@ -4479,8 +4485,8 @@ const copiesOf = (p) => p.evaluate(async () => {
   }
 
   // 86. the first screens first: the first screen shows while the boards of the games are still on their way (held back
-  //     here, as on a slow line), a few of them asked for, and those before the voice of the grade, which would hold
-  //     them up. A game opened before its board says «Ya viene…» in its place, with the focus on that title, and its
+  //     here, as on a slow line), a few of them asked for. The voice of the grade, which would hold them up, is asked
+  //     for after the last of them. A game opened before its board says «Ya viene…» in its place, with the focus on that title, and its
   //     board goes ahead of the others; where it takes long there is a way back, and the phone's own Back leads there
   //     too. Once it comes it opens there by itself, the focus on its title, drawn as large as a small phone's window
   //     lets it. A night still opens on the words from before, also for a child who is quicker than their board. And a
@@ -4508,8 +4514,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       p.on('request', (r) => { const m = /\/project\/([\w-]+)\.(dc\.html|js)/.exec(r.url()); if (m) order.push(m[1]); });
       await store(3); asked.length = 0;
       await p.reload(); await until(/^1\.º grado/); await p.waitForTimeout(500);
-      const before = asked.slice(), voice = order.indexOf('tp-sound-g1');
-      check('…and those are asked for before the voice of the grade', before.length > 0 && voice > 0 && before.every((n) => order.indexOf(n) < voice), order.slice(order.indexOf('App')).join(', '));
+      const before = asked.slice();
       await p.getByRole('link', { name: /¡Vamos!/ }).first().click(); await p.waitForTimeout(200);
       const t1 = await screenText(p), f1 = await focusedText(p);
       await p.waitForTimeout(1300);
@@ -4536,6 +4541,9 @@ const copiesOf = (p) => p.evaluate(async () => {
       const w3 = await wide(), again = await screenText(p);
       check('…once the board comes the game opens by itself, the focus on its title, drawn as large as with its board there from the start', st && st.screen === 'Check' && !/Ya viene/.test(t5) && /^H1 /.test(f5) && !/Ya viene/.test(f5) && w1 < w2 && w2 === w3 && /Mbyja guasu/i.test(again),
         `${t5.slice(0, 50)} | ${f5} | ${w1}, then ${w2} px wide; opened again ${w3}: ${again.slice(0, 24)}`);
+      for (let i = 0; i < 40 && !order.includes('tp-sound-g1'); i++) await p.waitForTimeout(250);
+      const last = order.indexOf('tp-sound-g1');
+      check('the voice of the grade is asked for once all of those have been', last > 0 && asked.length >= 19 && asked.every((n) => order.indexOf(n) < last), order.slice(order.lastIndexOf('App')).join(', '));
       await ctx.close();
     }
     {
@@ -4570,6 +4578,100 @@ const copiesOf = (p) => p.evaluate(async () => {
       const s = await q.evaluate(APPSTATE), still = await kept(q, KEY + '-aside');
       check('a record set aside before the boards of the games have come stays aside when the same app opens again', /Epáy/.test(t) && n < 28 && aside && !!mark && mark === mark2 && s && s.screen === 'Welcome' && !!still,
         `${n} boards there, version ${mark}, then ${mark2}; ${s && s.screen}, ${still ? 'set aside still' : 'given back'}`);
+      await ctx.close();
+    }
+  }
+
+  // 89. who goes first. On a first visit the voice of the grade, by far the largest file, waits for the boards of the
+  //     games and for the site's worker: on most lines whatever is asked for after it comes after it, and a connection
+  //     that broke meanwhile would leave nothing on the phone. (It does not wait for ever: a board that hangs holds it
+  //     up for half a minute.) A worker whose file the line dropped is asked for again, some seconds later and as soon as the
+  //     phone is back online, and that visit too leaves the whole app on the phone. After a deploy that changed the
+  //     games, a phone that has the voice does not wait for them to be heard. And the boards of the games, which a phone
+  //     that has them all gets at once, are read when nobody has touched the screen for a moment; the one whose screen
+  //     is opened, at once
+  if (want(89)) {
+    /* what a child who has played so many nights keeps */
+    const nights = await (async () => {
+      const ctx = await b.newContext(routed), p = await ctx.newPage();
+      await p.goto(SITE); await p.waitForSelector('text=Epáy');
+      const was = await p.evaluate((key) => [0, 1, 2, 3].map((n) => { const C = window.tpCourse; C.store(C.sample('g1', 'L2', n)); return localStorage.getItem(key); }), KEY);
+      await ctx.close();
+      return was;
+    })();
+    /* a phone that has that, and nothing of the site */
+    const played = async (n, o) => { const ctx = await b.newContext(o); await ctx.addInitScript(([key, was]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, was); } catch (e) {} }, [KEY, nights[n]]); return ctx; };
+    const VOICE = /tp-sound-g1\.js/, WORKER = /\/sw\.js$/;
+    {
+      const site = await pagesLike(), { visit, words, copied, offline } = visits(site);
+      try {
+        /* the worker's file comes two seconds late */
+        site.set({ watch: /./, slow: [WORKER, 2000] });
+        const ctx = await played(2, phone), v = await visit(ctx), said = await words(v.p), asks = site.asks();
+        const at = (re) => asks.find((a) => re.test(a.url)), voice = at(VOICE), games = asks.filter((a) => GAMES.test(a.url));
+        check('a first visit asks for the voice of the grade once the boards of the games have come and the site\'s worker is there', /^1\.º grado/.test(v.t) && said > 0 && games.length >= 19 && !!voice && [at(WORKER), ...games].every((a) => a && a.at <= voice.came),
+          `${games.length} boards, the last ${Math.max(...games.map((a) => a.at)) - asks[0].came} ms after the page; the worker ${at(WORKER) && at(WORKER).at - asks[0].came}; the voice ${voice && voice.came - asks[0].came}`);
+        await copied(v.p); await v.p.close();
+        /* a deploy that changed the boards of the games, and a line that takes long over them */
+        const files = {};
+        for (const f of Object.keys(LIST.listed(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')))) if (GAMES.test('/' + f)) files['/' + f] = fs.readFileSync(path.join(ROOT, f), 'utf8') + '\n';
+        const n = site.asks().length;
+        site.set({ files, slow: [GAMES, 6000], deploy: 'games' });
+        const w = await visit(ctx), heard = await words(w.p), came = await w.p.evaluate((re) => performance.getEntriesByType('resource').filter((r) => new RegExp(re).test(r.name)).length, GAMES.source);
+        check('after a deploy that changed those boards, a phone that has the voice need not wait for them to be heard', /^1\.º grado/.test(w.t) && heard > 0 && !came && !site.asks().slice(n).some((a) => VOICE.test(a.url)), `${heard} words with their voice, ${came} of the boards there`);
+        await ctx.close();
+        /* the worker's file is dropped, twice; then the phone loses the connection, and has it again */
+        site.set({ files: {}, slow: null, deploy: '', lose: WORKER });
+        const other = await played(2, phone), from = site.asks().length, x = await visit(other);
+        /* (Chromium itself asks twice, at once, where a connection is dropped) */
+        const tries = () => site.asks().slice(from).filter((a) => WORKER.test(a.url)).map((a) => a.came).filter((at, i, all) => !i || at - all[i - 1] > 300);
+        for (let i = 0; i < 80 && tries().length < 2; i++) await x.p.waitForTimeout(250);
+        await offline(other, true); site.set({ lose: null }); await x.p.waitForTimeout(500);
+        const back = Date.now();
+        await offline(other, false);
+        const kept = await copied(x.p), [one, two, three] = tries();
+        await x.p.close(); await offline(other, true);
+        const off = await visit(other), spoken = await words(off.p);
+        check('a first visit whose line dropped the worker\'s file asks for it again, some seconds later and as soon as the phone is back online; the app then opens without a connection, with its voice',
+          two - one > 3000 && two - one < 15000 && three - back < 3000 && kept && /^1\.º grado/.test(off.t) && spoken > 0, `asked again after ${two - one} ms, and ${three - back} ms after the line was back; then offline: ${off.t.slice(0, 40)}, ${spoken} words`);
+        await other.close();
+      } finally { await site.close(); }
+    }
+    {
+      /* one of the boards never comes: the voice, thirty seconds later (by the page's own clock, which is put forward) */
+      const ctx = await played(2, routed), p = await ctx.newPage(), asked = [];
+      p.on('request', (r) => { if (VOICE.test(r.url())) asked.push(1); });
+      await p.clock.install();
+      await p.route('**/project/Sky.dc.html*', () => {});
+      await p.goto(SITE); await p.waitForSelector('text=UNIDAD'); await p.waitForTimeout(3000);
+      const early = asked.length;
+      await p.clock.fastForward(30000); await p.waitForTimeout(1000);
+      check('a board that hangs holds the voice up for half a minute, no longer', !early && asked.length === 1, `asked for ${early} times before, ${asked.length} after`);
+      await ctx.close();
+    }
+    {
+      /* a finger that never rests, from the first moment on; when each board of the games has been read (it no longer
+         counts as on its way) */
+      const ctx = await played(3, routed), p = await ctx.newPage(), names = Object.keys(LIST.listed(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'))).filter((f) => GAMES.test('/' + f)).map((f) => f.slice(8, -8));
+      await p.addInitScript((names) => {
+        const log = window.__log = { touches: [], read: {}, still: false };
+        const finger = setInterval(() => { if (log.still) return clearInterval(finger); log.touches.push(performance.now()); window.dispatchEvent(new Event('pointerdown')); }, 100);
+        setInterval(() => { const s = window.__tpSite; if (s && s.coming) names.forEach((n) => { if (!log.read[n] && !s.coming(n)) log.read[n] = performance.now(); }); }, 20);
+      }, names);
+      await p.goto(SITE); await p.waitForSelector('text=UNIDAD');
+      await p.waitForFunction((n) => performance.getEntriesByType('resource').filter((r) => /\.dc\.html/.test(r.name)).length >= n, names.length + 9, { timeout: 20000 });
+      await p.waitForTimeout(400);
+      const texts = await p.evaluate(() => [performance.now(), Object.keys(window.__log.read).length]);
+      await p.getByRole('link', { name: /¡Vamos!/ }).first().click();
+      let t = '';
+      for (let i = 0; i < 40 && !/Mbyja guasu/i.test(t); i++) { await p.waitForTimeout(100); t = await screenText(p); }
+      await p.evaluate(() => { window.__log.still = true; });
+      for (let i = 0; i < 80 && (await p.evaluate(() => Object.keys(window.__log.read).length)) < names.length; i++) await p.waitForTimeout(250);
+      const log = await p.evaluate(() => window.__log), rest = names.filter((n) => n !== 'Check' && log.read[n]).map((n) => log.read[n]);
+      /* (a board is read all the same once it has waited eight seconds) */
+      const calm = rest.every((at) => at - Math.max(...log.touches.filter((x) => x < at)) > 500 || at > texts[0] + 6000);
+      check('the boards of the games come all the same while a finger goes on tapping, and are read once it rests; the one whose screen it opens, at once', names.length >= 19 && texts[1] === 0 && /Mbyja guasu/i.test(t) && log.read.Check < Math.min(...rest) && calm && rest.length === names.length - 1,
+        `all there ${Math.round(texts[0])} ms after the page began, ${texts[1]} read; the big star's at ${Math.round(log.read.Check)}, the finger rests at ${Math.round(Math.max(...log.touches))}, the others from ${Math.round(Math.min(...rest))} to ${Math.round(Math.max(...rest))}`);
       await ctx.close();
     }
   }

@@ -377,9 +377,9 @@
      without that. A board inside another is not guarded on its own: a screen with a hole in it would leave a child with no
      way on. */
   var guards = []; /* the guards on the page, the last one drawn at the end */
-  /* The first screen, painted: the boards that the app starts without are read only then, so that a phone that has them
-     all (its copies are there at once) sees its first screen no later for them. (A page that is hidden paints nothing:
-     a second is waited, no more.) */
+  /* The first screen, painted: the boards that the app starts without are read only after that (calm), so that a phone
+     that has them all (its copies are there at once) sees its first screen no later for them. (A page that is hidden
+     paints nothing: a second is waited, no more.) */
   var onPage = null, painted = new Promise(function (ok) { onPage = ok; });
   function paints() {
     if (window.requestAnimationFrame) window.requestAnimationFrame(function () { setTimeout(onPage, 0); });
@@ -673,7 +673,8 @@
   /* There are two ways a board can be missing while the app is on the page:
      - The app starts without it (DC.configure({ later })): on a slow line its first screens would wait seconds for the
        boards of the games, which nobody sees before a few taps. Those come once the app is on the page, a few at a
-       time, so that a screen opened before its board has come need not wait for all the others.
+       time, so that a screen opened before its board has come need not wait for all the others, and are read when the
+       phone has nothing else to do.
      - A deploy added it, and the visit that was to bring it was cut: the phone then has the new App, which asks for
        that board, and no copy of it to open without a connection. So where the site's worker is in charge (an earlier
        visit left copies of the rest), a board that no answer brings does not fail the board that imports it. (On a
@@ -692,15 +693,60 @@
   function setLate(url) {
     if (!late[url]) { late[url] = lateBoard(url); askLate(10000); }
   }
-  /* those that are missing, four at a time; and what still is then, now and then */
+  /* Those that are missing, four at a time, the next one as soon as a text is in (or will not come): were it asked for
+     once that text is read, the line would stand still while a slow phone reads, and the voice of the grade, which waits
+     for them (brought; index.html), with it. What is still missing then is asked for now and then */
+  var brought = Promise.resolve();
   function bring() {
     var urls = missing();
     var next = function () {
       var u = urls.shift();
-      return u && load(u).catch(function () {}).then(next);
+      if (!u) return;
+      load(u).catch(function () {});
+      return Promise.resolve(boards[u] && boards[u].text).then(next, next);
     };
     return Promise.all([next(), next(), next(), next()]);
   }
+  /* Reading one takes a slow phone a tenth of a second, and on an ordinary evening the phone has them all at once: read
+     one after another as the first screen shows, they would keep the child's first taps waiting for a second. So they
+     are read one at a time, while the browser has nothing to do and nobody has touched the screen for CALM ms (for
+     eight seconds at most: some children never stop). But one that is wanted is read at once, with those it needs: its
+     screen is open (or somebody has asked for it: DC.load) */
+  var toRead = [], hurried = {}, touched = 0, soon = false, CALM = 700;
+  function calm(url) {
+    return painted.then(function () {
+      return hurried[url] ? null : new Promise(function (ok) {
+        toRead.push({ url: url, ok: ok, since: Date.now() });
+        readNext();
+      });
+    });
+  }
+  function readNext() {
+    if (soon || !toRead.length) return;
+    var idle = window.requestIdleCallback;
+    var wait = function () { return Math.min(touched + CALM, toRead[0].since + 8000) - Date.now(); };
+    var again = function (ms) { soon = true; setTimeout(function () { soon = false; readNext(); }, ms); };
+    var go = function () {
+      soon = false;
+      if (!toRead.length) return;
+      if (wait() > 0) return again(wait());
+      toRead.shift().ok();
+      again(0); /* (once this one is read) */
+    };
+    if (wait() > 0) return again(wait());
+    soon = true;
+    if (idle) idle.call(window, go, { timeout: 1000 }); else setTimeout(go, 30);
+  }
+  function hurry(url) {
+    if (hurried[url]) return;
+    hurried[url] = true;
+    toRead = toRead.filter(function (x) { if (x.url === url) x.ok(); return x.url !== url; });
+    var kids = boards[url] ? boards[url].children : {};
+    Object.keys(kids).forEach(function (name) { if (needs(url, kids[name])) hurry(kids[name]); });
+  }
+  /* Does a board wait for this one, which it imports? Not for one that the app starts without, unless it is such a one
+     itself: a tale is not told without its scenes */
+  function needs(url, kid) { return rest.indexOf(kid) < 0 || rest.indexOf(url) >= 0; }
   /* is this board one that the app started without, and still on its way? (not once an ask for it has failed) */
   function coming(url) { url = resolve(url); return rest.indexOf(url) >= 0 && !had(url) && !failed[url]; }
   function askLate(wait) {
@@ -709,7 +755,12 @@
       if (missing().length) bring().then(function () { askLate(Math.min(wait * 2, 300000)); });
     }, wait);
   }
-  if (typeof window.addEventListener === 'function') window.addEventListener('online', function () { if (begun && missing().length) askLate(300); });
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('online', function () { if (begun && missing().length) askLate(300); });
+    ['touchstart', 'touchmove', 'pointerdown', 'pointermove', 'keydown'].forEach(function (what) {
+      window.addEventListener(what, function () { touched = Date.now(); }, { capture: true, passive: true });
+    });
+  }
   /* the ink that can be read on what is behind an element: the night, or the paper of the tales and the lists */
   function inkOn(el) {
     for (; el && el.nodeType === 1; el = el.parentNode) {
@@ -755,6 +806,7 @@
       ask() {
         var self = this;
         this.setState({ asking: true });
+        hurry(url);
         load(url).catch(function () { self.fails = true; }).then(function () {
           if (shown.indexOf(self) >= 0) self.setState({ asking: false, first: self.state.first && !self.fails });
         });
@@ -796,8 +848,9 @@
     var board = { url: url, imports: [], children: {}, names: {} };
     boards[url] = board;
     var below = chain.concat(url);
-    board.ready = fetchText(url).then(function (text) {
-      return begun ? painted.then(function () { return text; }) : text;
+    board.text = fetchText(url);
+    board.ready = board.text.then(function (text) {
+      return begun ? calm(url).then(function () { return text; }) : text;
     }).then(function (text) {
       /* <dc-import … /> is not closed by an HTML parser: close it, so what follows stays its sibling */
       text = text.replace(/<dc-import\b((?:[^>"']|"[^"]*"|'[^']*')*?)\s*\/>/g, '<dc-import$1></dc-import>');
@@ -826,12 +879,11 @@
         if (!NAME.test(name)) { console.error('dc runtime: ' + url + ' imports a board with a bad name: ' + name); return null; }
         var u = resolve(name + '.dc.html', url);
         board.children[name] = u;
-        /* one that the app starts without is not waited for here (above). Those it needs itself come with it: a tale is
-           not told without its scenes */
-        if (rest.indexOf(u) >= 0 && rest.indexOf(url) < 0) {
+        if (!needs(url, u)) {
           if (!had(u) && !late[u]) late[u] = lateBoard(u);
           return null;
         }
+        if (hurried[url]) hurry(u);
         /* a board that cannot load fails the one that imports it: the page offers to try again. Not so one that has
            not come to a phone with the rest of the app (above) */
         return load(u, below).catch(function (e) {
@@ -900,7 +952,10 @@
         root = ReactDOM.createRoot(el);
         if (roots) roots.set(el, root);
       }
-      if (rest.length) bring().then(function () { askLate(10000); });
+      if (rest.length) {
+        brought = bring();
+        brought.then(function () { askLate(10000); });
+      }
       root.render(h(Guard, { name: board.Component.displayName }, h(board.Component, props || {})));
       return { board: board, root: root };
     });
@@ -916,5 +971,7 @@
       took(self, { text: o.also[0], copy: offline() || lineDown() });
     }
   }
-  window.DC = { mount: mount, load: load, configure: configure, build: build, coming: coming, DCLogic: DCLogic };
+  /* (brought: once the boards that the app started without have come, as texts, or will not) */
+  window.DC = { mount: mount, configure: configure, build: build, coming: coming, DCLogic: DCLogic,
+    load: function (url) { hurry(resolve(url)); return load(url); }, brought: function () { return brought; } };
 })();

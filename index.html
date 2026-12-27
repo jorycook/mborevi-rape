@@ -515,8 +515,8 @@
     'project/tp-grades.js': 'ec5f2f5f62',
     'project/tp-pics.js': 'ee6e2f36d7',
     'project/tp-sky.js': '53c551a285',
-    'project/tp-sound.js': 'b04c26d7e0',
-    'runtime/dc.js': 'e3a1a7910b',
+    'project/tp-sound.js': '348cb7e5f4',
+    'runtime/dc.js': 'acd7eba36c',
     'runtime/fonts/fonts.css': 'f0ff2f6287'
   };
   function versioned(file) { var v = (window.__tpFiles || {})[file]; return v ? file + '?v=' + v : file; }
@@ -735,7 +735,29 @@
     /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere.
        (coming: is this screen's board still on its way?) */
     window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); }, shows: shows, install: install,
-      coming: function (name) { return !!DC.coming && DC.coming(file(name)); } };
+      coming: function (name) { return !!DC.coming && DC.coming(file(name)); }, turn: voiceTurn };
+  }
+  /* When may the voice of a grade be asked for (project/tp-sound.js)? No word of it plays until all of it is in, and it
+     is by far the largest file: most servers send one file after another, and whatever is asked for after it (the sky,
+     the next game, the worker that keeps the app on the phone) would come after it too. So it waits for the worker and
+     for the boards that the app started without, thirty seconds at most. But not where the phone has that very version
+     of it already: that takes nothing from the line, and the first game would be silent for nothing */
+  var workerCame = null, worker = new Promise(function (ok) { workerCame = ok; });
+  function voiceTurn(url) {
+    var sw = navigator.serviceWorker, here = Promise.resolve(false);
+    try {
+      if (sw && sw.controller) {
+        here = caches.match(new URL(url, location.href).href, { ignoreVary: true }).then(function (hit) {
+          if (hit && hit.body) hit.body.cancel();
+          return !!hit;
+        }).catch(function () { return false; });
+      }
+    } catch (e) {}
+    return here.then(function (is) {
+      return is || Promise.race([
+        Promise.all([worker, DC.brought && DC.brought()]),
+        new Promise(function (ok) { setTimeout(ok, 30000); })]);
+    });
   }
   /* the first boards, all at once (one that fails here is asked for again by the one that imports it, which then fails
      the start, and the page says so; on a phone that has copies of the rest, only the screen that needs it goes
@@ -772,13 +794,26 @@
   /* The site's files kept on the phone, so that the app opens without a connection: sw.js answers every request from
      the network, as before, and keeps a copy of each good answer, which it uses only when the network does not
      answer. It is asked for once the app has started, so that it never slows the start, and handed the files this
-     visit loaded before it was in charge, so that one visit is enough. */
+     visit loaded before it was in charge, so that one visit is enough. Where it does not come (the line dropped just
+     then), it is asked for again, as soon as the phone is back online or some seconds later, and later still: a first
+     visit without it leaves nothing on the phone, however long it goes on. */
   var handed = null, watching = false;
+  function register(sw, wait) {
+    return sw.register('sw.js').catch(function () {
+      workerCame();
+      return new Promise(function (ok) {
+        var go = function () { clearTimeout(timer); window.removeEventListener('online', go); ok(); };
+        var timer = wait < 300000 ? setTimeout(go, wait) : 0;
+        window.addEventListener('online', go);
+      }).then(function () { return register(sw, wait * 2); });
+    });
+  }
   function keepOffline() {
     try {
       var sw = navigator.serviceWorker;
-      if (!sw || !window.isSecureContext) return;
-      sw.register('sw.js').then(function (reg) {
+      if (!sw || !window.isSecureContext) return workerCame();
+      register(sw, 4000).then(function (reg) {
+        workerCame();
         /* a new version of sw.js waits while the one before it is at something, and a browser that found it so may look
            again only half a minute after that one's last answer: so it is told, each second of the first two minutes,
            to ask for its turn. The sooner it has it, the shorter the time in which the earliest workers can lose a
@@ -811,7 +846,7 @@
         sw.addEventListener('controllerchange', hand);
       }).catch(function () {});
       if (media('(display-mode: standalone)') || navigator.standalone === true) keepData(true);
-    } catch (e) {}
+    } catch (e) { workerCame(); }
   }
   /* The browser asked to keep the site's data (the progress, the copies) when the phone runs short of space: opened
      from the home screen, whatever the browser, as the app starts; in a tab, once there is a star to lose, and only in
