@@ -220,6 +220,7 @@ const FAULTS = [
   ['the big star judges a tap made before its question is heard', B('Check'), 'if (act && !lt && this.roundHeard && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
   ['the house judges a tap made before the order is heard', B('House'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
   ['the day judges a tap made before its sentence is heard', B('Day'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
+  ['after a wrong letter the word is said twice, where the voice comes just then', B('Letters'), '!st.right && !st.finished && !st.tried.length) listen();', '!st.right && !st.finished && st.bad === null) listen();', 'test-lost.js late'],
   ['a star tapped before its word has come counts as a mistake', B('Catch'), "if (this.props.act && listen && this.heardIn !== P.id + ':' + r) { this.listenNow(); return; }", '', 'test-lost.js late'],
   ['a star tapped before its word has come: the word is said twice', B('Catch'), 'if (this.heardIn !== id && this.state.r === r', 'if (this.state.r === r', 'test-lost.js late'],
   ['the voice fails with a game open, and the page keeps the room it had given the screen', B('App'), 'this.setState({}, () => this.tell(this.state.screen));', 'this.setState({});', 'test-shown.js app'],

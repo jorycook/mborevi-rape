@@ -28,7 +28,8 @@
       as words that have no voice yet.
    6. Every game that asks by ear, and every big star, with the file still on its way: a tap that comes before the word
       is no answer yet, neither right nor wrong. The word is put then, written, and said once the file is in; and the
-      right tap after it is a first try. A question that is there to be read, or to be seen, is answered at once. */
+      right tap after it is a first try. A question that is there to be read, or to be seen, is answered at once.
+      The letters' game is one of those: after a wrong key its word is said, once, whenever the file comes. */
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
@@ -371,6 +372,20 @@ function slow() {
       b.close();
     }
   })));
+  /* the letters' game is answered in the spelling, its word heard or not: the word comes after a wrong key, once,
+     whenever its file comes */
+  let keys = 0;
+  K.steps().filter((s) => s.kind !== 'check').forEach((s) => TRACKS.forEach((t) => {
+    if (K.games(s, t).indexOf('letters') < 0) return;
+    const P = PLAYERS.letters(s);
+    for (let late = 100; late < 2000; late += 200) {
+      const where = s.id + ' ' + t + ' letters, the voice in ' + late + ' ms after a wrong key', b = open('Letters', s, t, { late: true, game: 'letters', salt: where });
+      let v = pass(b, 1500); hand(700); P.wrong(v, b)(K.E); pass(b, late); K.comes(); pass(b, 4000);
+      same(where + ': the word is said, and once only', words(), 1);
+      keys++; b.close();
+    }
+  }));
+  if (keys < 60) bad('the letters with a slow voice', 'only ' + keys + ' were tried');
   if (Object.keys(first).length < 8 || count.ear < 400 || count.read < 100) bad('the slow voice', 'only ' + JSON.stringify([first, count]) + ' were tried');
   console.log(count.ear + ' taps before the voice had come, in ' + Object.keys(first).length + ' games asked by ear, were no answers; ' + count.read + ' on questions to read or to see were');
 }

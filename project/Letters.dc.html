@@ -265,7 +265,7 @@ this.autoPlay();
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
 beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
 /* A round's word plays by itself a moment after the round opens, in the app only (on its own the board stays
-   silent), unless the child was quicker on «Ehendu», or a wrong key is being answered (the word comes after it). */
+   silent), unless the child was quicker on «Ehendu», or on a wrong key (the word comes after it). */
 autoPlay() {
 const id = this.roundId;
 if (!this.props.act || id === undefined || id === this.spoken) return;
@@ -275,7 +275,7 @@ if (!id || !this.listenNow) return;
 const listen = this.listenNow;
 this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
 const st = this.state;
-if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.right && !st.finished && st.bad === null) listen();
+if (this.spoken === id && this.roundId === id && this.heardIn !== id && !st.right && !st.finished && !st.tried.length) listen();
 }), 450));
 }
 /* A child who touches nothing for a while (tpCourse.idle) hears the word again and «Ehendu» bounces; the second time
