@@ -1,8 +1,9 @@
 // The words from before («Nemandu'ápa?», tpCourse.RECALL), which a night not begun yet opens on, played as a child
 // would: in each round, after a rest (a question takes no tap in its first moment: tpCourse.hasty), the pictures tapped
-// one after another until one is right, then «¡Vamos!» (after a rest too), on to the night's first game. Nothing on any
-// other screen. Used by the walkers and site-checks.js after the tap that opens a night's first game: await
-// recall(page), how many rounds it played.
+// one after another until one is right, and round them again where none was (a tap before the word has been heard is no
+// answer, it brings the word: so it is where the voice is still on its way), then «¡Vamos!» (after a rest too), on to
+// the night's first game. Nothing on any other screen. Used by the walkers and site-checks.js after the tap that opens
+// a night's first game: await recall(page), how many rounds it played.
 module.exports = async (p) => {
   const title = () => p.evaluate(() => (document.querySelector('h1') || {}).textContent || '');
   const name = await p.evaluate(() => (window.tpCourse && window.tpCourse.RECALL ? window.tpCourse.RECALL.gn : ''));
@@ -14,8 +15,10 @@ module.exports = async (p) => {
     const was = await round();
     if (!was) break;
     await p.waitForTimeout(700);
-    for (let k = 0; k < (await cards.count()); k++) {
-      await cards.nth(k).click(); await p.waitForTimeout(150);
+    const n = await cards.count();
+    for (let k = 0; k < 2 * n; k++) {
+      if ((await cards.nth(k % n).getAttribute('aria-disabled')) === 'true') continue;
+      await cards.nth(k % n).click(); await p.waitForTimeout(150);
       if (await cards.evaluateAll((l) => l.every((x) => x.getAttribute('aria-disabled') === 'true'))) break;
     }
     await p.waitForFunction((was) => { const d = document.querySelector('[role="img"][aria-label^="Ronda "]'); return !document.querySelector('button[aria-disabled]') || (d && d.getAttribute('aria-label') !== was); }, was, { timeout: 8000 });
