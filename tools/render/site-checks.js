@@ -269,18 +269,21 @@ async function slowH2(b0, pause) {
    deploy whose files have not all reached the server. Asks for a file's size alone (HEAD) are not among asks(): heads()
    has their paths. set({ ago: seconds }) dates every answer so long before (one that the browser has kept for a while).
    set({ deploy: text }) makes another ETag of every file, also of those that are the same, as each deploy on GitHub
-   Pages does (without it, a file that has not changed is answered with a 304). set({ dead: true })
-   takes every ask and answers none (a line that is up and goes nowhere); dead: 'after index' does so from the start
-   page's answer on. set({ cut: true }) breaks every answer off in the middle, set({ tear: /re/ }) those of the paths it
-   names, half a second after they began (so that the browser has begun to take them), set({ stall: /re/ }) sends half
-   of the next one of them and then nothing more, and set({ lose: /re/ }) drops the asks for those it names; set({
-   stamp: text }) adds a text to the end of every page, script and board (a deploy that changed them all); set({ wait:
-   ms }) answers each ask that much later (a phone's round trip). */
+   Pages does (without it, a file that has not changed is answered with a 304); set({ deploy: 3 }), a number, writes them
+   as GitHub Pages itself does: the time of the deploy (so many hours after the first) on the server that answers, which
+   is one of three with times some seconds apart, another at each ask for the start page; and the size of the file. set({
+   dead: true }) takes every ask and answers none (a line that is up and goes nowhere); dead: 'after index' does so from
+   the start page's answer on. set({ cut: true }) breaks every answer off in the middle, set({ tear: /re/ }) those of the
+   paths it names, half a second after they began (so that the browser has begun to take them), set({ stall: /re/ })
+   sends half of the next one of them and then nothing more, and set({ lose: /re/ }) drops the asks for those it names;
+   set({ stamp: text }) adds a text to the end of every page, script and board (a deploy that changed them all); set({
+   wait: ms }) answers each ask that much later (a phone's round trip). */
 async function pagesLike() {
   const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8' };
   const opts = { maxAge: 600, down: false, files: {}, hang: '', dead: false, cut: false, tear: null, stall: null, stamp: '', wait: 0, lose: null, sent: null, deploy: '', listed: {}, ago: 0 };
-  const asks = [], heads = [];
+  const asks = [], heads = [], born = Math.floor(Date.now() / 1000) - 40 * 86400;
+  let turn = 0;
   /* a file as it is served (its path) */
   const served = (u) => {
     const body = opts.files[u] != null ? Buffer.from(opts.files[u]) : fs.readFileSync(path.join(ROOT, u));
@@ -303,8 +306,11 @@ async function pagesLike() {
     let body;
     try { body = served(u); } catch (e) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
     if (u === '/index.html' && Object.keys(LIST.listed(String(body))).length) body = Buffer.from(LIST.renewed(String(body), listed));
-    const etag = '"' + crypto.createHash('sha1').update(body).update(opts.deploy).digest('hex').slice(0, 16) + '-' + body.length.toString(16) + '"';
+    if (u === '/index.html' && !size) turn++;
+    const at = typeof opts.deploy === 'number' ? born + 3600 * opts.deploy - [0, 1, 3][turn % 3] : 0;
+    const etag = '"' + (at ? at.toString(16) : crypto.createHash('sha1').update(body).update(opts.deploy).digest('hex').slice(0, 16)) + '-' + body.length.toString(16) + '"';
     const head = { 'cache-control': 'max-age=' + opts.maxAge, etag, 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+    if (at) head['last-modified'] = new Date(1000 * at).toUTCString();
     if (opts.ago) head.date = new Date(Date.now() - 1000 * opts.ago).toUTCString();
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); res.end(); return; }
     head['content-length'] = body.length;
@@ -4368,7 +4374,8 @@ const copiesOf = (p) => p.evaluate(async () => {
 
   // 85. the list of the files the app is made of, each with its version (window.__tpFiles, index.html: every board, its
   //     scripts and the runtime; tools/files.js writes it). On an ordinary day a visit asks for the start page and for
-  //     none of them, and after a deploy for the ones that have changed, though every file has another ETag: a board
+  //     none of them, nor for their sizes, though another of the site's servers answers, whose ETags are not the same;
+  //     and after a deploy for the ones that have changed, though every file has another ETag: a board
   //     that changed is on the screen at that visit, and later without a connection. The deploy is there too for a
   //     visit within ten minutes of the last one, for which the browser has a start page of its own, and in a tab that
   //     is gone back to. Where the site is caught halfway through a deploy (the start page of the new version, a board
@@ -4381,12 +4388,13 @@ const copiesOf = (p) => p.evaluate(async () => {
     const MAIN = '/project/Main.dc.html', was = fs.readFileSync(path.join(ROOT, MAIN), 'utf8');
     const main = (n) => { const text = was.replace("|| 'Para grandes'", "|| 'Para grandes " + n + "'"); if (text === was) throw new Error('Main.dc.html has no button for the grown-ups'); return { [MAIN]: text }; };
     const markOf = async (p) => { let m = ''; for (let i = 0; i < 40 && !m; i++) { m = await p.evaluate(() => (window.DC && window.DC.build()) || '').catch(() => ''); if (!m) await p.waitForTimeout(250); } return m; };
-    /* the worker has looked at its copies: it has noted the start page it has now */
+    /* the worker has looked at its copies: it has noted the start page's deploy (its ETag begins with the time) */
     const noted = async (p) => {
       for (let i = 0; i < 60; i++) {
         const ok = await p.evaluate(async () => {
           const c = await caches.open('mborevi-rape-1'), page = await c.match('./', { ignoreSearch: true }), note = await c.match('sw-look');
-          return !!page && !!note && (await note.json()).page === page.headers.get('etag');
+          const time = (etag) => parseInt(etag.slice(1), 16);
+          return !!page && !!note && Math.abs(time((await note.json()).page) - time(page.headers.get('etag'))) < 120;
         }).catch(() => false);
         if (ok) return true;
         await p.waitForTimeout(250);
@@ -4410,14 +4418,14 @@ const copiesOf = (p) => p.evaluate(async () => {
     };
     const said = (r) => JSON.stringify(r), only = (r, re) => r.app.length === 1 && re.test(r.app[0]), MARKED = /^project\/Main\.dc\.html\?v=[0-9a-f]{10}$/;
     try {
-      site.set({ deploy: 'one', maxAge: 0, watch: /./ });
+      site.set({ deploy: 1, maxAge: 0, watch: /./ });
       const first = await firstVisit(ctx), mark = await markOf(first.p);
       await noted(first.p); await first.p.close();
       const day = await next();
-      check('an ordinary day: a visit asks for the start page, and for none of the files the app is made of', day.opens && day.kept && day.page === 1 && !day.app.length && !day.sizes && day.others.length <= 3 && day.says === 'Para grandes', said(day));
-      const same = await next({ deploy: 'two' });
+      check('an ordinary day: a visit asks for the start page, and for none of the files the app is made of, though another of the site\'s servers answers', day.opens && day.kept && day.page === 1 && !day.app.length && !day.sizes && day.others.length <= 3 && day.says === 'Para grandes', said(day));
+      const same = await next({ deploy: 2 });
       check('…and so does the first one after a deploy that changed none of them, which gives every file another ETag; it asks for their sizes, once', same.opens && same.page === 1 && !same.app.length && same.sizes > 30 && same.kb < 150, said(same));
-      const two = await next({ deploy: 'three', files: main('dos') });
+      const two = await next({ deploy: 3, files: main('dos') });
       await offline(ctx, true);
       const off = await next({ files: main('dos') });
       await offline(ctx, false);
@@ -4427,29 +4435,29 @@ const copiesOf = (p) => p.evaluate(async () => {
       check('the version mark is the same at each visit of one version, also without a connection, and another once a board has changed', !!mark && day.mark === mark && same.mark === mark && !!two.mark && two.mark !== mark && off.mark === two.mark && then.mark === two.mark, [mark, day.mark, same.mark, two.mark, off.mark, then.mark].join(' '));
       /* within ten minutes of the last visit */
       await next({ files: main('dos'), maxAge: 600 });
-      const soon = await next({ files: main('tres'), deploy: 'four' });
+      const soon = await next({ files: main('tres'), deploy: 4 });
       /* …and some minutes after it, the worker started anew */
-      await next({ files: main('tres'), ago: 200, deploy: 'five' });
+      await next({ files: main('tres'), ago: 200, deploy: 5 });
       const side = await ctx.newPage(), cdp = await ctx.newCDPSession(side);
       await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); await cdp.detach(); await side.close();
-      const later = await next({ files: main('cuatro'), ago: 0, deploy: 'six' });
+      const later = await next({ files: main('cuatro'), ago: 0, deploy: 6 });
       check('a deploy is there at the next visit too where the browser would answer with the start page it keeps for ten minutes: seconds after the last visit, or minutes, with the worker started anew',
         soon.says === 'Para grandes tres' && only(soon, MARKED) && later.says === 'Para grandes cuatro' && only(later, MARKED), said([soon, later]));
       /* a tab gone back to: the browser would show it the page as it was, whatever its age */
       const tab = await ctx.newPage();
       await tab.goto(START, { waitUntil: 'load' }); await tab.waitForSelector('text=NOCHE 3 DE 3', { timeout: 20000 });
       await tab.goto(site.url + 'README.md', { waitUntil: 'load' });
-      const back = await next({ files: main('cinco'), deploy: 'seven' }, tab);
+      const back = await next({ files: main('cinco'), deploy: 7 }, tab);
       await tab.close();
       check('…and in a tab that is gone back to', back.says === 'Para grandes cinco' && only(back, MARKED), said(back));
       /* the site caught halfway: the new start page, whose list has the new board, and the board as it was */
       site.set({ maxAge: 0 });
-      const half = await next({ files: main('cinco'), listed: main('seis'), deploy: 'eight' }), whole = await next({ files: main('seis') }), last = await next({ files: main('seis') });
+      const half = await next({ files: main('cinco'), listed: main('seis'), deploy: 8 }), whole = await next({ files: main('seis') }), last = await next({ files: main('seis') });
       check('a site caught halfway through a deploy gives the board before under the new one\'s address: that visit runs it, the next one asks again and has the new one, and the one after that asks for nothing',
         half.opens && half.says === 'Para grandes cinco' && only(half, MARKED) && whole.says === 'Para grandes seis' && only(whole, MARKED) && last.says === 'Para grandes seis' && !last.app.length, said([half, whole, last]));
       check('…and the version mark is that of the files that run: at that visit, the version before', !!half.mark && half.mark === back.mark && !!whole.mark && whole.mark !== half.mark && last.mark === whole.mark, [back.mark, half.mark, whole.mark, last.mark].join(' '));
       /* a board changed, and nobody renewed the list */
-      const wrong = { files: main('siete'), listed: main('seis'), deploy: 'nine' };
+      const wrong = { files: main('siete'), listed: main('seis'), deploy: 9 };
       const old = await next(wrong), found = await next(wrong);
       await offline(ctx, true);
       const kept = await next(wrong);
@@ -4460,7 +4468,7 @@ const copiesOf = (p) => p.evaluate(async () => {
       check('…from the next visit on it has the new one, without a connection too; a phone that has it not shows it at once', found.says === 'Para grandes siete' && only(found, MARKED) && kept.opens && kept.says === found.says && /Para grandes siete/.test(shows), said([found, kept]) + ' | ' + shows.slice(0, 40));
       await ctx.close();
       /* a browser that cannot work out a file's version, nor let go of a request, in a window that has no worker */
-      site.set({ files: main('nueve'), listed: {}, deploy: 'ten' });
+      site.set({ files: main('nueve'), listed: {}, deploy: 10 });
       const poor = await b.newContext({ ...phone, serviceWorkers: 'block' }), good = await b.newContext({ ...phone, serviceWorkers: 'block' });
       await poor.addInitScript(() => { Object.defineProperty(Crypto.prototype, 'subtle', { value: undefined }); window.AbortController = undefined; });
       const marks = [];

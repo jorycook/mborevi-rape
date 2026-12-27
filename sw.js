@@ -396,41 +396,63 @@ function atOnce(url) {
 
 /* Is the site what its lists say? Somebody may change a board, on GitHub's own page say, and not renew the list
    (tools/files.js, or voiced.js for a voice): a phone whose copy is as the list says would show the board as it was for
-   good. So once after each deploy (the start page has another mark), when the app has started, the site is asked for
-   the size of each file that has a copy, one after another: a request with no body to its answer (HEAD), where the
-   file's mark ends with its size, as GitHub Pages writes them. A copy of another size is in doubt: from the next visit
-   on it answers only when the network does not, until a new one takes its place. A site that writes its marks otherwise
-   leaves nothing in doubt; and a change that leaves the file as long as it was is not seen: the phones that have the
-   file wait for the list.
-   What was found is kept beside the copies (LOOK: the start page's mark, and that of each copy in doubt), once every
-   file has been looked at: a look that breaks off is taken again at the next visit. So is one at the copies in doubt.
-   (On a phone that has nothing kept there yet, the copies are what the site has just given) */
-var LOOK = 'sw-look', looked = null, looking = Promise.resolve();
+   good. So once after each deploy, when the app has started, the site is asked for the size of each file whose copy is
+   from before it, one after another: a request with no body to its answer (HEAD), where the file's mark ends with its
+   size, as GitHub Pages writes them. A copy of another size is in doubt: from the next visit on it answers only when
+   the network does not, until a new one takes its place. A site that writes its marks otherwise leaves nothing in
+   doubt; and a change that leaves the file as long as it was is not seen: the phones that have the file wait for the
+   list.
+   - A deploy is known by the time in the start page's mark, give or take two minutes, and not by the whole mark: the
+     site has several servers, each with a time of its own for the same deploy, some seconds from the others', and one
+     answers today and another tomorrow. (Nor by what the page says: a board changed by hand leaves it as it was.)
+   - A deploy takes some minutes to reach all of those servers, and one that is behind says the size that the file had.
+     So a look taken within SETTLED ms of the deploy is taken again at the next visit, at every file that has a copy.
+     (How long ago the deploy was, the start page's headers say: the date it was sent on, less that of its file, both by
+     the site's own clock)
+   What was found is kept beside the copies (LOOK: the start page's mark, that of each copy in doubt, and, for a look
+   that is to be taken again, the date of the visit that took it), once every file has been looked at: a look that
+   breaks off is taken again at the next visit. So is one at the copies in doubt. Where nothing is kept yet the same
+   holds: what a first visit has just brought is of the start page's own deploy, and not asked for; what was left by one
+   that was closed before its look may be from before the deploy there is now, and is. (The note is written before
+   anything is asked for, too: a phone that writes nothing more could not keep what is found) */
+var LOOK = 'sw-look', SETTLED = 900000, looked = null, looking = Promise.resolve();
 function look() { return (looking = looking.then(lookAll)); }
 function lastLook(c) {
   return c.match(own(LOOK)).then(function (hit) { return hit.json(); }).catch(function () { return { files: {} }; });
 }
 function sizeIn(tag) { return (/-([0-9a-f]+)"$/.exec(tag) || [])[1]; }
+/* the seconds that a mark begins with (none where the site writes them otherwise), and whether two are of one deploy */
+function timeIn(tag) { return parseInt((/^"([0-9a-f]{8})-/.exec(tag) || [])[1], 16); }
+function oneDeploy(a, b) { return a === b || Math.abs(timeIn(a) - timeIn(b)) < 120; }
 function lookAll() {
   return caches.open(CACHE).then(function (c) {
+    var note = function (what) { return c.put(own(LOOK), new Response(JSON.stringify(what))); };
     return Promise.all([lastLook(c), c.match(own(''), LOOSE), c.keys()]).then(function (got) {
-      var last = got[0], page = tagOf(got[1]), files = {};
+      var last = got[0], page = tagOf(got[1]), files = {}, due = [];
+      if (!page) return drop(got[1]);
+      var head = got[1].headers, date = sent || head.get('date');
+      var young = Date.parse(date) - Date.parse(head.get('last-modified')) < SETTLED;
       drop(got[1]);
-      if (!page) return null;
+      var known = !!last.page && oneDeploy(last.page, page), again = known && !!last.young && last.young !== date;
       return each(got[2].filter(function (r) {
-        return /\/(project|runtime)\//.test(r.url) && (last.page !== page ? last.page : last.files[bare(r.url)]);
+        return /\/(project|runtime)\//.test(r.url) && (!known || again || last.files[bare(r.url)]);
       }), function (r) {
         return c.match(r, EXACT).then(function (hit) {
-          var tag = tagOf(hit), size = sizeIn(tag);
+          var tag = tagOf(hit), u = bare(r.url);
           drop(hit);
-          return size && fetch(bare(r.url), { method: 'HEAD', cache: 'no-store' }).then(function (res) {
+          if (sizeIn(tag) && (again || last.files[u] === tag || !oneDeploy(tag, page))) due.push({ url: u, tag: tag });
+        });
+      }).then(function () { return due.length ? note(last) : null; }).then(function () {
+        return each(due, function (x) {
+          return fetch(x.url, { method: 'HEAD', cache: 'no-store' }).then(function (res) {
             var now = res.ok && sizeIn(tagOf(res));
-            if (now && now !== size) files[bare(r.url)] = tag;
+            if (now && now !== sizeIn(x.tag)) files[x.url] = x.tag;
           });
         });
       }).then(function () {
-        var now = JSON.stringify({ page: page, files: files });
-        return now === JSON.stringify(last) ? null : c.put(own(LOOK), new Response(now));
+        var now = known && !again ? { page: last.page, files: files, young: last.young }
+          : { page: page, files: files, young: young ? date : undefined };
+        return JSON.stringify(now) === JSON.stringify(last) ? null : note(now);
       });
     });
   }).catch(function () {});

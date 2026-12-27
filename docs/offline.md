@@ -35,9 +35,13 @@ in play. `sw.js`, a service worker, does it:
   - A phone that has no copy of the board, or one that is not as the list says, gets the new one at once. It asks for it
     at every visit until the list is renewed.
   - A phone whose copy is as the list says shows the board as it was, for that visit. Once after each deploy, when the
-    app has started, the worker asks the site for the size of each file that it has a copy of, and for nothing of the
-    file itself (a `HEAD` request: the `ETag` that GitHub Pages gives ends with the size). A copy of another size
-    answers no more while there is a connection, so the new board is there at the next visit.
+    app has started, the worker asks the site for the size of each file whose copy is from before it, and for nothing of
+    the file itself (a `HEAD` request: the `ETag` that GitHub Pages gives ends with the size). A copy of another size
+    answers no more while there is a connection, so the new board is there at the next visit. The worker knows a deploy
+    by the time that the page's `ETag` begins with, give or take two minutes: the site's servers have the same deploy
+    with times some seconds apart, and now one of them answers, now another. In the first quarter of an hour some of
+    them may still have the file of before, so a look taken then is taken once more at the next visit, and the new board
+    is there at the one after.
   - A change that leaves the file exactly as long as it was goes unseen there. Those phones get it once the list is
     renewed, at their next visit.
   - A file that is not in the list is asked for by its name alone, from the network first, at every visit; and so is

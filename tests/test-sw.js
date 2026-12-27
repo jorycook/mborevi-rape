@@ -8,9 +8,12 @@
      right;
    - the start page is the one the site has today: one that the browser's own cache gave, minutes old or, where a tab is
      opened again, of any age, is asked for once more past it, and serves only where nothing better comes;
-   - once after each deploy the site is asked for the size of each file that has a copy, with no body: a copy of another
-     size, though it is the version that the address names (somebody changed the file and not the list), is asked for
-     from the next visit on, until the site's own has taken its place;
+   - once after each deploy the site is asked for the size of each file whose copy is from before it, with no body: a
+     copy of another size, though it is the version that the address names (somebody changed the file and not the list),
+     is asked for from the next visit on, until the site's own has taken its place. On the days that follow nothing is
+     asked for, though the site's servers give one deploy marks that are seconds apart; a look taken minutes after a
+     deploy, which a server that is behind may have answered, is taken once more at the next visit; and one that a visit
+     closed early never took is taken after the next deploy;
    - with a connection every other file comes from the network, whatever is kept (and also when the phone's Cache
      Storage answers nothing), and its copy is kept: one per file, whatever its ?v=, the start page's under both of its
      addresses; a file that has not changed is not written again, but a second copy that a browser closed halfway left
@@ -344,20 +347,30 @@ const ALL = FILES.map(bare).sort();
     same('on a line that answers nothing the copy answers after six seconds, as ever', [six, a.at, a.text, a.mark], [null, 6000, 'start one', true]);
   }
   /* the look at the copies, once after each deploy: somebody changed a file and did not renew the list (the page asks
-     for the version it was). The marks are as GitHub Pages writes them, the file's size at their end */
+     for the version it was). The marks are as GitHub Pages writes them: the time of the file on the server that answers,
+     in seconds, and its size; and the start page says when it was sent, and of when its file is */
   {
     const sign = (text) => createHash('sha1').update(text).digest('hex').slice(0, 10);
     const [A, B, R, REACT, FACE] = ['project/Meet.dc.html', 'project/Pick.dc.html', 'runtime/dc.js', 'runtime/vendor/react.production.min.js', 'runtime/fonts/nunito-700-normal.woff2'], IN = [A, B, R, REACT, FACE];
-    /* the site after a deploy (its number): each file is its name, but for those that are given; list: what the page
-       takes for the files' versions */
-    const site = (deploy, is, o) => (u, how) => { const f = bare(u).slice(SITE.length), text = is && f in is ? is[f] : f || 'start'; if (o && o.head && how && how.method === 'HEAD') return o.head(f, text, deploy); return answer(text, { deploy: (o && o.plain) ? deploy + text.length : deploy + 'a-' + text.length.toString(16) }); };
+    const DAY = 86400, time = (deploy, o) => 1e9 + deploy * 30 * DAY - ((o && o.server) || 0), mark = (deploy, text, o) => time(deploy, o).toString(16) + '-' + text.length.toString(16);
+    /* the site after a deploy (its number, a month after the one before it), a day later unless o.ago says how many
+       seconds, on the server whose clock is o.server seconds behind: each file is its name, but for those that are
+       given; o.head: what it answers when it is asked for a size */
+    const site = (deploy, is, o) => {
+      const at = time(deploy) + ((o && o.ago) || DAY), date = (r) => { r.headers.set('date', new Date(1000 * at).toUTCString()); r.headers.set('last-modified', new Date(1000 * time(deploy, o)).toUTCString()); return r; };
+      return Object.assign((u, how) => { const f = bare(u).slice(SITE.length), text = is && f in is ? is[f] : f || 'start'; return how && how.method === 'HEAD' && o && o.head ? o.head(f, text) : date(answer(text, { deploy: (o && o.mark) ? o.mark(text) : mark(deploy, text, o) })); }, { at });
+    };
+    /* a visit: the page, its files, and then those handed over, twice, as the page does (the second time what has come
+       since the app is there). list: what the page takes for the files' versions */
     const visit = async (P, net, list) => {
       const W = worker(P, net, net), at = (f) => (f === REACT || f === FACE ? f : f + '?v=' + sign((list || {})[f] || f));
+      if (net.at) W.clock.now = 1000 * net.at;
       P.writes = 0;
       const page = W.ask('', { mode: 'navigate' }); await W.pass(10);
       const got = IN.map((f) => W.ask(at(f), { cache: f === REACT || f === FACE ? 'default' : 'no-cache' })); await W.pass(10);
-      await W.fire('message', { data: { keep: [''].concat(IN.map(at)) } }); await W.pass(10);
-      return { said: got.map((g, i) => (g.text === IN[i] ? 'as it was' : g.text)).filter((t) => t !== 'as it was'), marked: got.filter((g) => g.mark).length, asked: W.asked.map((u) => bare(u).slice(SITE.length)).filter(Boolean), heads: W.heads.map((h) => h.split(' ')), page, writes: P.writes };
+      const over = async (files) => { const n = W.heads.length; await W.fire('message', { data: { keep: files } }); await W.pass(10); return W.heads.slice(n).map((h) => h.split(' ')); };
+      const heads = await over([''].concat(IN.map(at))), after = await over([at(B)]);
+      return { said: got.map((g, i) => (g.text === IN[i] ? 'as it was' : g.text)).filter((t) => t !== 'as it was'), marked: got.filter((g) => g.mark).length, asked: W.asked.map((u) => bare(u).slice(SITE.length)).filter(Boolean), heads, after, page, writes: P.writes, note: (P.store['mborevi-rape-1'].find((x) => x.url === SITE + LOOK) || {}).text };
     };
     const row = (r) => [r.said, r.asked, r.heads.map((h) => h[0]).sort()], ALLIN = IN.slice().sort(), NEW = { [A]: 'the new Meet' };
     let P = phone(), r = await visit(P, site(1));
@@ -366,43 +379,71 @@ const ALL = FILES.map(bare).sort();
     same('…nor does an ordinary day, which writes nothing', [row(r), r.writes], [[[], [], []], 0]);
     r = await visit(P, site(2));
     same('after a deploy the size of each file that has a copy is asked for, and no file comes', [row(r), r.heads.every((h) => h[1] === 'no-store')], [[[], [], ALLIN], true]);
-    r = await visit(P, site(2));
-    same('…once', [row(r), r.writes], [[[], [], []], 0]);
+    same('…once', r.after, []);
+    { const note = r.note, asked = []; /* (…and is not again on any of the ten days after it, whichever of the site's servers answers) */
+      for (const server of [0, 3, 3, 1, 0, 2, 0, 3, 1, 1]) { r = await visit(P, site(2, null, { server, ago: DAY * (2 + asked.length) })); asked.push(r.heads.length + r.after.length); if (r.note !== note || (server ? r.writes > 2 : r.writes > 2)) bad('an ordinary day writes more than the start page: ' + r.writes + ', ' + r.note); }
+      same('…and on none of the days that follow, though the site\'s servers have times seconds apart for the same deploy', asked, asked.map(() => 0)); }
     r = await visit(P, site(3, NEW));
     same('a file that was changed and not the list is answered as it was, that visit', row(r), [[], [], ALLIN]);
     r = await visit(P, down);
     same('…without a connection too, marked, for it is in doubt', [row(r), r.marked], [[[], [A], [A]], 1]);
     r = await visit(P, site(3, NEW));
-    same('…and the next visit has the new one, and looks at that one again', row(r), [['the new Meet'], [A], [A]]);
+    same('…and the next visit has the new one, which has come since the deploy: no size is asked for', row(r), [['the new Meet'], [A], []]);
     r = await visit(P, site(3, NEW));
     same('…which is then asked for each time, for it is not the version the page names', row(r), [['the new Meet'], [A], []]);
     r = await visit(P, site(4, NEW), NEW);
     same('…until the list is renewed', row(r), [['the new Meet'], [], ALLIN]);
+    r = await visit(P, site(5, { [A]: 'Meet once more', [B]: 'the new Pick' }), { [A]: 'Meet once more' });
+    same('after a deploy that brings a file, the others alone are looked at', row(r), [['the new Meet', 'Meet once more'].slice(1), [A], ALLIN.filter((f) => f !== A)]);
+    r = await visit(P, site(5, { [A]: 'Meet once more', [B]: 'the new Pick' }), { [A]: 'Meet once more' });
+    same('…and one of them that has changed is there at the next visit', row(r), [['Meet once more', 'the new Pick'], [B], []]);
     /* a look that breaks off: at the third file the line does */
     P = phone(); await visit(P, site(1)); let n = 0;
-    r = await visit(P, site(2, NEW, { head: (f, text) => (++n > 2 ? down() : answer(text, { deploy: '2a-' + text.length.toString(16) })) }));
+    r = await visit(P, site(2, NEW, { head: (f, text) => (++n > 2 ? down() : answer(text, { deploy: mark(2, text) })) }));
     const short = r.heads.length; r = await visit(P, site(2, NEW));
     same('a look that breaks off is taken again at the next visit', [short, row(r)], [3, [[], [], ALLIN]]);
     r = await visit(P, site(2, NEW));
-    same('…and holds from the one after it', row(r), [['the new Meet'], [A], [A]]);
-    /* a server that the deploy has not reached yet: the copy is the new one, and the size it says is the old one's */
+    same('…and holds from the one after it', row(r), [['the new Meet'], [A], []]);
+    /* minutes after a deploy a server may still have the file of before, and say that one's size */
     P = phone(); await visit(P, site(1));
-    r = await visit(P, site(2, NEW, { head: (f, text) => answer(f, { deploy: '1a-' + f.length.toString(16) }) }), NEW);
-    same('a deploy that has not reached every server leaves the new copy in doubt', [r.said, r.asked, r.heads.length], [['the new Meet'], [A], IN.length]);
-    r = await visit(P, site(2, NEW), NEW);
-    const once = row(r); r = await visit(P, site(2, NEW), NEW);
-    same('…for one visit', [once, row(r)], [[['the new Meet'], [A], [A]], [['the new Meet'], [], []]]);
-    /* a site whose marks do not end with a size, one that gives none, and one that has not got the file any more */
-    for (const [who, o] of [['whose marks do not end with a size', { plain: true }], ['that gives no marks', { head: (f, text) => answer(text, { bare: true }) }], ['that has not got the file any more', { head: (f, text) => answer('gone', { status: 404 }) }]]) {
-      P = phone(); await visit(P, site(1, null, o)); await visit(P, site(2, NEW, o));
+    r = await visit(P, site(2, NEW, { ago: 300, head: (f) => answer(f, { deploy: mark(1, f) }) }));
+    same('a look minutes after the deploy finds a server that is behind: nothing is in doubt, and it is taken once that visit', [row(r), r.after], [[[], [], ALLIN], []]);
+    r = await visit(P, site(2, NEW));
+    same('…and again at the next', [row(r), r.after.map((h) => h[0])], [[[], [], ALLIN], [A]]);
+    r = await visit(P, site(2, NEW));
+    same('…so that the one after it has the new file', row(r), [['the new Meet'], [A], []]);
+    r = await visit(P, site(2, NEW));
+    same('…and no look is taken any more', row(r), [['the new Meet'], [A], []]);
+    P = phone(); await visit(P, site(1)); await visit(P, site(2, NEW, { ago: 60 }), NEW);
+    r = await visit(P, site(2, { [A]: 'Meet put right by hand' }, { server: -100 }), NEW);
+    same('two deploys less than two minutes apart: a phone that was there between them looks at every file at its next visit', row(r), [['the new Meet'], [], ALLIN]);
+    r = await visit(P, site(2, { [A]: 'Meet put right by hand' }, { server: -100 }), NEW);
+    same('…and has the second one\'s at the one after', row(r), [['Meet put right by hand'], [A], []]);
+    /* a visit that was closed before its look: nothing is noted down */
+    const unseen = async () => { const P = phone(); await visit(P, site(1)); P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => x.url !== SITE + LOOK); return P; };
+    P = await unseen(); r = await visit(P, site(1));
+    same('a phone whose first visit was closed before any look asks for nothing on an ordinary day', row(r), [[], [], []]);
+    P = await unseen(); r = await visit(P, site(2, NEW));
+    same('…and after the next deploy looks at every file from before it', row(r), [[], [], ALLIN]);
+    r = await visit(P, site(2, NEW));
+    same('…so that the visit after that has what was changed', row(r), [['the new Meet'], [A], []]);
+    /* a site whose marks do not end with a size, one whose marks do not begin with a time, one that gives none, and one
+       that has not got the file any more */
+    let deploys = 0;
+    for (const [who, o] of [['whose marks do not end with a size', { mark: (text) => deploys + 'x' + text.length }], ['that gives no marks', { head: (f, text) => answer(text, { bare: true }) }], ['that has not got the file any more', { head: (f, text) => answer('gone', { status: 404 }) }]]) {
+      P = phone(); await visit(P, site(1, null, o)); deploys++; await visit(P, site(2, NEW, o));
       same('a site ' + who + ' leaves nothing in doubt', row(await visit(P, site(2, NEW, o))), [[], [], []]);
     }
-    /* …and the last two ways, with no mark on anything: on somebody's own computer a file changes, and nothing else */
+    { const o = { mark: (text) => sign(text + deploys) + 'abcdef-' + text.length.toString(16) };
+      P = phone(); await visit(P, site(1, null, o)); r = await visit(P, site(1, null, o)); const day = r.heads.length;
+      deploys++; r = await visit(P, site(2, NEW, o));
+      same('one whose marks do not begin with a time is looked at when the start page has another', [day, row(r), row(await visit(P, site(2, NEW, o)))[0]], [0, [[], [], ALLIN], ['the new Meet']]); }
+    /* …and with no mark on anything: on somebody's own computer a file changes, and nothing else */
     { const own = (is) => (u) => { const f = bare(u).slice(SITE.length); return answer((is && is[f]) || f || 'start', { bare: true }); };
       P = phone(); await visit(P, own()); r = await visit(P, own(NEW));
       same('a server that gives its files no mark is asked for each of them, but for those that never change', row(r), [['the new Meet'], [A, B, R], []]); }
     /* a phone with no room for the note asks for nothing, and goes on as it was */
-    P = phone(); await visit(P, site(1)); P.store['mborevi-rape-1'] = P.store['mborevi-rape-1'].filter((x) => x.url !== SITE + LOOK); P.frozen = true;
+    P = await unseen(); P.frozen = true;
     same('a phone that cannot write the note down asks for no sizes', row(await visit(P, site(2, NEW))), [[], [], []]);
   }
   /* no connection */
