@@ -4,8 +4,9 @@
 // (MORE, below), and at their end, and what each board holds is measured against its own floor: a screen whose content
 // goes past it fails. A board that says nothing is measured at the whole drawing's height, 844. And what is cut off
 // does not scroll (a drawing that does loses its title as soon as a screen reader looks for a place in it). Nor does
-// anything lie over another thing (COVER): a tap in the middle of a button reaches it, and no text is covered. At its
-// end, for each game: the least room that was left under its content, where, and the smallest picture shown there.
+// anything lie over another thing (COVER): a tap in the middle of a button reaches it, no text is covered, and none
+// goes past the side of the drawing. At its end, for each game: the least room that was left under its content, where,
+// and the smallest picture shown there.
 // So are the night's list of games («tonight»: nothing played yet, and all of it) and the star's own screen («shine»).
 // Not opened here: the path, and what only a person does (the microphone while it listens).
 // Needs a server on the repository (BASE=http://127.0.0.1:8766/ by default). Usage: node tools/render/fits.js
@@ -16,8 +17,8 @@
 // there: HINTING=full measures them as GitHub's runner draws them (overflow.js tells more).
 // What a game asks changes at every play, and one of its questions may take a row more than the others: each game is
 // opened with three deals, always the same (DEALS=30 for thirty: to run once when a game's lessons or its board
-// change). It exits with code 1 when a screen goes past its floor, when something lies over another, or the page throws
-// an error.
+// change). It exits with code 1 when a screen goes past its floor or its sides, when something lies over another, or
+// the page throws an error.
 const { chromium } = require('playwright');
 const { BASE } = require('./url.js');
 const PARTS = (process.argv[2] || 'g1:L2,g2:L2,g1:L1,g3:L1,pre:L2,g1:L2:off,g2:L2:off,g1:L1:off,g3:L1:off,pre:L2:off').split(',').filter(Boolean);
@@ -54,13 +55,15 @@ const ROOM = `(() => { const f = document.getElementById('frame'), said = f.quer
 /* what lies over what, as the board then stands: a button that a tap in its middle (or half way to a corner) would not
    reach, for something else is there; and a text under something painted over it, or under another text's letters (what
    lets taps through, a bubble or a hint, is seen too: for this one all of the board takes them). A text that what lies
-   on it says again is not lost: the number of a place, when the picture put there bears it */
-const COVER = `(() => { const f = document.getElementById('frame'), out = [], known = new Map();
+   on it says again is not lost: the number of a place, when the picture put there bears it. Nor is a button that takes
+   no tap any more, where the word it helped to build is written over it (spent). And a text that goes past the side of
+   the drawing, where it would be cut */
+const COVER = (spent) => `(() => { const f = document.getElementById('frame'), off = (e) => ${!!spent} && !!e.closest('[aria-disabled="true"]'), side = document.getElementById('box').getBoundingClientRect(), out = [], known = new Map();
   if (!document.getElementById('all-taps')) { const s = document.createElement('style'); s.id = 'all-taps'; s.textContent = '#frame.taps * { pointer-events: auto !important }'; document.head.appendChild(s); }
   const solid = (e) => { if (!e || e === f) return 1; if (known.has(e)) return known.get(e); const c = getComputedStyle(e), o = c.visibility === 'hidden' || c.display === 'none' || /^rect\\(0/.test(c.clip) ? 0 : +c.opacity * solid(e.parentElement); known.set(e, o); return o; };
   const name = (e) => ((e && (e.getAttribute('aria-label') || e.textContent)) || '').trim().replace(/\\s+/g, ' ').slice(0, 36) || (e ? e.tagName.toLowerCase() : 'nothing');
   const inside = (x, y) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
-  f.querySelectorAll('button, a[href]').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width < 4 || solid(e) < 0.2 || getComputedStyle(e).pointerEvents === 'none') return;
+  f.querySelectorAll('button, a[href]').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width < 4 || solid(e) < 0.2 || off(e) || getComputedStyle(e).pointerEvents === 'none') return;
     for (const [a, b] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) { const x = r.left + r.width * a, y = r.top + r.height * b, h = inside(x, y) ? document.elementFromPoint(x, y) : e;
       if (h && h !== e && !e.contains(h) && !h.contains(e)) { out.push(['a tap on «' + name(e) + '» falls on something else', name(h)]); break; } } });
   const letters = (h, x, y) => [...h.childNodes].some((n) => { if (n.nodeType !== 3 || !n.data.trim()) return false; const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()].some((b) => x > b.left && x < b.right && y > b.top + b.height * 0.25 && y < b.bottom - b.height * 0.25); });
@@ -68,9 +71,10 @@ const COVER = `(() => { const f = document.getElementById('frame'), out = [], kn
   const paints = (h, x, y) => { if (solid(h) < 0.35) return false; const c = getComputedStyle(h); if (h.ownerSVGElement) return c.fill !== 'none' && +c.fillOpacity > 0.35 && +c.opacity > 0.35; const m = /rgba\\(.*,\\s*([\\d.]+)\\)/.exec(c.backgroundColor), n = m ? +m[1] : 1; return n > 0.35 || /url|gradient/.test(c.backgroundImage) || letters(h, x, y); };
   f.classList.add('taps');
   const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (!n.data.trim() || solid(e) < 0.2) continue;
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (!n.data.trim() || solid(e) < 0.2 || off(e)) continue;
     const range = document.createRange(); range.selectNodeContents(n);
     for (const b of range.getClientRects()) { if (b.width < 4) continue; let under = 0, by = null;
+      if (b.left < side.left - 1 || b.right > side.right + 1) { out.push(['«' + n.data.trim().slice(0, 36) + '» goes past the side of the drawing', Math.round(Math.max(side.left - b.left, b.right - side.right)) + ' px']); break; }
       for (let k = 1; k < 8; k++) for (const q of [0.36, 0.64]) { const x = b.left + b.width * k / 8, y = b.top + b.height * q, h = inside(x, y) ? document.elementFromPoint(x, y) : e; if (h && h !== e && !e.contains(h) && !h.contains(e) && paints(h, x, y) && !again(h, n.data.trim())) { under++; by = h; } }
       if (under > 1) { out.push(['«' + n.data.trim().slice(0, 36) + '» is under something', name(by)]); break; } } }
   f.classList.remove('taps');
@@ -117,7 +121,7 @@ const MORE = `const l = [];
   const b = await chromium.launch(HINTING ? { args: ['--font-render-hinting=' + HINTING] } : {});
   const least = {}, over = [], slid = [], errors = [], covered = {};
   /* (told once for each game and thing covered, with the first place it was seen at, and by what) */
-  const cover = async (p, at) => { for (const [x, by] of await p.evaluate(COVER)) { const k = at.split(' ')[0] + ': ' + x; if (!covered[k]) covered[k] = { at, by, n: 0 }; covered[k].n++; } };
+  const cover = async (p, at, spent) => { for (const [x, by] of await p.evaluate(COVER(spent))) { const k = at.split(' ')[0] + ': ' + x; if (!covered[k]) covered[k] = { at, by, n: 0 }; covered[k].n++; } };
   let seen = 0;
   const part = async (gt) => {
     const [g, lang, off] = gt.split(':'), t = off ? lang + ', the voice off' : lang;
@@ -158,29 +162,32 @@ const MORE = `const l = [];
       }
       await app(`const s = C.session('${id}'), big = '${game}' === 'check'; a.setState({ cur: '${id}', game: big ? null : '${game}', screen: big ? 'Check' : C.screenOf('${game}', s), walk: null, earned: null, warmed: '${id}' });`);
       await p.waitForTimeout(60);
-      const note = async (what) => {
+      const note = async (what, spent) => {
         await p.waitForTimeout(25);
         const r = await p.evaluate(ROOM), at = `${game} ${id} ${t}, ${what}${dealt}`;
         seen++;
         if (!r) { errors.push('no board found: ' + at); return; }
         if (r.left < 0) over.push(`${at}: ${-r.left} px past its floor at ${r.height}`);
         if (r.slides) slid.push(`${at}: the drawing scrolls`);
-        await cover(p, at);
+        await cover(p, at, spent);
         if (!least[game] || r.left < least[game].left) least[game] = Object.assign({ at }, r);
+      };
+      const written = async (when, spent) => {
+        if (!off || !(await board(`const o = {}; if (!('said' in st)) return false; ['said', 'quiet', 'heard'].forEach((x) => { if (x in st) o[x] = true; }); o.voiced = false; c.setState(o); return true;`))) return;
+        await note(when + ', what he says is written', spent);
+        await board(`const o = {}; ['said', 'quiet', 'heard'].forEach((x) => { if (x in st) o[x] = false; }); c.setState(o);`);
       };
       const rounds = Math.min((await board('return (v.dots || []).length;')) || 1, 12);
       for (let k = 0; k < rounds; k++) {
         await board(`const o = {}; ['r', 'i', 'q', 'p'].forEach((x) => { if (x in st) o[x] = ${k}; }); ['wrong', 'tried', 'got', 'used', 'placed'].forEach((x) => { if (x in st) o[x] = []; }); ['right', 'done'].forEach((x) => { if (x in st) o[x] = false; }); if ('written' in st) o.written = []; c.setState(o);`);
         await note(`round ${k + 1}`);
         /* with the voice off, what he would say is written: in his bubble, or on the board */
-        if (off && (await board(`const o = {}; if (!('said' in st)) return false; ['said', 'quiet', 'heard'].forEach((x) => { if (x in st) o[x] = true; }); o.voiced = false; c.setState(o); return true;`))) {
-          await note(`round ${k + 1}, what he says is written`);
-          await board(`const o = {}; ['said', 'quiet', 'heard'].forEach((x) => { if (x in st) o[x] = false; }); c.setState(o);`);
-        }
+        await written(`round ${k + 1}`);
         await board(`const o = {}; if (Array.isArray(st.wrong)) o.wrong = [0, 1]; ['fix', 'oops'].forEach((x) => { if (x in st) o[x] = true; }); if ('miss' in st) o.miss = 1; if ('step' in st) o.step = 'heard'; c.setState(o);`);
         await note(`round ${k + 1} missed`);
         await board(`const o = {}; ['right', 'done', 'joy'].forEach((x) => { if (x in st) o[x] = true; }); if ('written' in st) o.written = [0, 1, 2, 3]; if ('oops' in st) o.oops = false; if ('step' in st) o.step = 'ready'; c.setState(o);`);
         await note(`round ${k + 1} answered`);
+        await written(`round ${k + 1} answered`, true);
       }
       for (const [what, state] of (await board(MORE)) || []) { await board(`c.setState(${JSON.stringify(state)});`); await note(what); }
       if (await board(`return 'finished' in st;`)) { await board('c.setState({ finished: true });'); await note('at its end'); }

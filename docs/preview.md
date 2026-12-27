@@ -153,11 +153,12 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   opens, after a miss, answered, and the end card, with the voice on and with it off, when a hint or a written line
   needs more room; and so tonight's list, with nothing played yet and with all of it, and the screen of a night's star.
   It tells, for each game, the least room left above its floor, and exits with code 1 when something goes past it, when
-  something lies over another thing (a button that a tap in its middle does not reach, a text under his bubble) or the
-  page throws an error. `node tools/render/fits.js g2:L1,g3:L1 pick,say` does only those grades, tracks and games
-  (`g2:L1:off` with the voice off), and `HEIGHT=780` measures all of them at that height: how the number on a new board,
-  or a changed one, is found. What a game asks changes at every play, so each is opened with three deals, always the
-  same; `DEALS=30` opens it with thirty, which is to be done once for a new game, or new lessons.
+  something lies over another thing (a button that a tap in its middle does not reach, a text under his bubble), when a
+  text goes past the side of the drawing or the page throws an error. `node tools/render/fits.js g2:L1,g3:L1 pick,say`
+  does only those grades, tracks and games (`g2:L1:off` with the voice off), and `HEIGHT=780` measures all of them at
+  that height: how the number on a new board, or a changed one, is found. What a game asks changes at every play, so
+  each is opened with three deals, always the same; `DEALS=30` opens it with thirty, which is to be done once for a new
+  game, or new lessons.
 - `node tools/render/walk-app.js` plays a night of the App board like a child would. `SITE=1 node
   tools/render/walk-site.js` does the same through the site's start page, then plays four more nights there: the first
   of 2.º grado's unit 6, from the path with units 1 to 5 lit (kept on the device as a child's would be), with the text

@@ -409,6 +409,8 @@ const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' 
 const now = st.fix ? word : round.said;
 /* the voice off, or the word he says not to be heard since its voice file failed (tpCourse.lost) */
 const off = app.voice === false, quiet = off || (!!C.lost && C.lost(app, 'w:' + C.fold(now.gn)));
+/* (or not yet: on a slow line its file can still be on its way when the word is due, and it is written then too) */
+const S = window.tpSound, silent = quiet || !(S && S.has && S.has('w:' + C.fold(now.gn)));
 /* (after two misses the right one glows, and its label says so) */
 const glows = !st.right && st.miss >= 2;
 const answers = [
@@ -432,7 +434,7 @@ const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a
 return {
 /* how short the page may draw this board (index.html): less so while the word shows written in his bubble, which
    stands over his head and would lie on the answers (and on «Héẽ» a tap would then do nothing) */
-need: quiet && !finished ? 810 : 720,
+need: silent && !finished ? 810 : 720,
 field: C.starfield('yesno', 390, 40, 760, 46, C.SKY_CLEAR),
 titleGn: G.gn, titleEs: G.es,
 dots: rounds.map((x, k) => ({

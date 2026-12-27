@@ -6,6 +6,9 @@
      again. The next round's word waits for all of it.
    - A child who mends a miss while its word is still being said is not told «Eha'ã jey» after the right one.
    - The word asked for again (the speaker) before he has said what he says of the answer: it is not cut by it.
+   - Where the word may come to be written (the voice off, its file failed, or still on its way as the game opens) the
+     board asks for the height at which his bubble lies on neither answer, from its first moment on: the page reads it
+     as the screen opens. With the voice there it is shorter, and drawn larger.
    - With the voice off nothing is said, and nothing is waited for. Beside a sound file with no clip of the two words (a
      phone whose copy mixes two versions of the app), or an engine that does not know them, the game goes as before them.
    Usage: node tests/test-yesno.js */
@@ -80,6 +83,16 @@ for (const track of TRACKS) for (const s of nights) {
     const over = hear(g, 1000);
     if (over.some(([key]) => key === AGAIN)) bad(where, 'the word asked for again is cut by «' + C.VOICE.again + '»: ' + told(over));
     g.close();
+
+    /* the room his bubble takes, asked for as the game opens */
+    [[{}, 720], [{ voice: false }, 810], [{ lost: true }, 810], [{ late: true }, 810]].forEach(([how, need]) => {
+      const w = open('YesNo', s, track, Object.assign({ game: 'yesno', salt }, how)), as = Object.keys(how)[0] || 'the voice there', asked = w.draw().need;
+      let written = false;
+      for (let t = 0; t < 12000 && !written; t += 250) { run(250); written = w.draw().bubble.on; }
+      if (asked !== need) bad(where, as + ': the game opens in ' + asked + ' px, not ' + need);
+      if (written !== (need === 810)) bad(where, as + ': the word is ' + (written ? '' : 'not ') + 'written in his bubble');
+      w.close();
+    });
 
     /* the voice off: silent, and the next round as soon as before */
     const off = open('YesNo', s, track, { game: 'yesno', salt, voice: false });

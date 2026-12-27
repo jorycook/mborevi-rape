@@ -158,6 +158,7 @@ const FAULTS = [
   ['he walks backwards on the cards put in order', B('Order'), 'flips.push(at < was ? true : at > was ? false :', 'flips.push(at < was ? false : at > was ? true :', 'test-shown.js order'],
   ['a card face down tells a screen reader what it hides', B('Pairs'), "'Carta ' + (k + 1) + ', boca abajo'", "'Carta ' + (k + 1) + ', boca abajo: ' + c.w.es", 'test-shown.js pairs'],
   ['the television that is on is drawn dark', B('House'), 'face: tv ? 1 : 0,', 'face: tv ? 0 : 1,', 'test-shown.js house'],
+  ['on a slow line the word he writes comes to lie on «Héẽ», and a tap there does nothing', B('YesNo'), "silent = quiet || !(S && S.has && S.has('w:' + C.fold(now.gn)));", 'silent = quiet;', 'test-yesno.js'],
   ['under Héẽ it says «No»', B('YesNo'), "{ gn: 'Héẽ', es: 'Sí',", "{ gn: 'Héẽ', es: 'No',", 'test-shown.js yesno'],
   ["the path's stars have the unit's number, not the night's", B('Main'), 'num = String(s.night);', 'num = String(s.unit);', 'test-shown.js main'],
   ["a word's speaker in «Palabras para practicar» says another word", B('Words'),
@@ -184,7 +185,8 @@ const FAULTS = [
   ['a star tapped before its word has come counts as a mistake', B('Catch'), "if (this.props.act && listen && this.heardIn !== P.id + ':' + r) { this.listenNow(); return; }", '', 'test-lost.js late'],
   ['the voice fails with a game open, and the page keeps the room it had given the screen', B('App'), 'this.setState({}, () => this.tell(this.state.screen));', 'this.setState({});', 'test-shown.js app'],
   /* what lies over what: seen in a browser */
-  ['with the voice off his bubble lies on «Héẽ», and a tap there does nothing', B('YesNo'), 'need: quiet && !finished ? 810 : 720,', 'need: 720,', 'fits.js g1:L2:off yesno', 'site'],
+  ['with the voice off his bubble lies on «Héẽ», and a tap there does nothing', B('YesNo'), 'need: silent && !finished ? 810 : 720,', 'need: 720,', 'fits.js g1:L2:off yesno', 'site'],
+  ['with no voice the last word of a long sentence is written past the edge of the screen', B('Build'), 'width: max-content; max-width: 288px; text-wrap: balance;', 'white-space: nowrap;', 'fits.js g3:L1:off sentence', 'site'],
   ['with the voice off his bubble lies on «Nadie te graba»', B('Say'), "show: quiet ? 'none' : 'flex' },\nwave", "show: 'flex' },\nwave", 'fits.js g1:L2:off say', 'site'],
   /* the page round the boards: seen in a browser */
   ['a screen that says how short it can be is not drawn so', SITE, 'if (is !== list || n !== need) {', 'if (is !== list) {', '67', 'site'],
