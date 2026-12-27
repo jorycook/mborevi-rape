@@ -4880,7 +4880,8 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
   // tells the page, all of it is there, the last line and the tale's page included, and its words are larger on the
   // glass too; a game whose lines have the room is drawn no smaller than its whole height asks. And a card that gets
   // its words, after a miss or as the right one, keeps a picture to see, and the drawing its size; a long word keeps
-  // inside its box, and what is written in Mborevi'i's bubble on the screen
+  // inside its box, each row of words within the border of its card, and what is written in Mborevi'i's bubble on the
+  // screen
   if (want(87)) {
     /* how large the largest word in Guarani is on the glass, and what of the screen is not whole: a line of text
        outside the window or cut by its card, a button */
@@ -4935,7 +4936,8 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     /* a long word in its box, a sentence written in Mborevi'i's bubble (the voice off) on the screen, over no title */
     const out = []; let long = 0;
     for (const by of [1.15, 1.3]) for (const [id, game, state] of [['g1u05n3', ''], ['g1u01n1', ''], ['g3u02n3', 'make'], ['g3u02n2', 'wh'], ...[0, 1, 2, 3, 4, 5].map((r) => ['g1u05n3', 'read', { r }]),
-      ['g1u06n3', 'meet', { i: 1, said: true, voiced: false }], ['g1u06n1', 'pick', { r: 1, said: true, voiced: false }], ['g2u05c', 'check', { r: 3, said: true, voiced: false }]]) {
+      ['g1u06n3', 'meet', { i: 1, said: true, voiced: false }], ['g1u06n1', 'pick', { r: 1, said: true, voiced: false }], ['g2u05c', 'check', { r: 3, said: true, voiced: false }],
+      ['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }], ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u04n2', 'day', { q, right: true, said: true, voiced: true }])]) {
       await aA(p, by); await go("app.act.go('Main');");
       await go(`const C = window.tpCourse, k = '${game}'; app.setState({ grade: '${id.slice(0, 2)}', voice: false, cur: '${id}', game: k && k !== 'check' ? k : null, screen: !k ? 'Tonight' : k === 'check' ? 'Check' : C.screenOf(k, C.session('${id}')), walk: null, warmed: '${id}' });`);
       if (state) { await p.evaluate(`((b) => { b.setState(${JSON.stringify(state)}); })(${BOARD('onBack')})`); await p.waitForTimeout(150); }
@@ -4946,6 +4948,17 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
           n++; const r = e.getBoundingClientRect(), what = '«' + e.textContent.trim().slice(0, 30) + '»';
           if (e.scrollWidth > e.clientWidth + 8 && !/rect\(0/.test(getComputedStyle(e).clip)) bad.push(what + ' ' + (e.scrollWidth - e.clientWidth) + ' px out of its box');
           else if (r.right > x.right + 1 || r.left < x.left - 1) bad.push(what + ' off the screen');
+        }
+        /* and each row of words on its own card or button, within its border */
+        const boxed = (e) => { for (; e && e.offsetWidth < 380; e = e.parentElement) { const c = getComputedStyle(e); if (c.display !== 'inline' && (parseFloat(c.borderTopWidth) || !/, 0\)$/.test(c.backgroundColor))) return e; } return null; };
+        const w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) {
+          const e = w.currentNode.parentElement, box = w.currentNode.data.trim() && !e.closest('style, script, svg') && !/rect\(0/.test(getComputedStyle(e).clip) && boxed(e); if (!box) continue;
+          const g = document.createRange(), q = box.getBoundingClientRect(), edge = parseFloat(getComputedStyle(box).borderTopWidth) * s; g.selectNodeContents(w.currentNode);
+          for (const r of g.getClientRects()) {
+            const blank = Math.max(0, (r.height - parseFloat(getComputedStyle(e).fontSize) * s) / 2), over = Math.max(q.left - r.left, r.right - q.right, q.top + edge - r.top - blank, r.bottom - blank - q.bottom + edge);
+            if (r.width > 1 && over > 1.5) { bad.push('«' + w.currentNode.data.trim().slice(0, 30) + '» ' + over.toFixed(1) + ' px over the edge of its card'); break; }
+          }
         }
         const bubble = f.querySelector('[role="status"] > div'), title = bubble && bubble.closest('[data-need] > div').querySelector('div[lang="gn"]:not([role])');
         if (title) { const a = bubble.getBoundingClientRect(), b = title.getBoundingClientRect(); if (a.right > b.left && a.bottom > b.top + 9 * s) bad.push('the bubble over «' + title.textContent + '», ' + Math.round((a.bottom - b.top) / s) + ' px'); }

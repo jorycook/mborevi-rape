@@ -73,7 +73,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<div style="position: relative; margin-top: 14px; box-sizing: border-box; height: 108px; padding: 0 14px 0 12px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; min-height: calc(108px + (var(--letters, 1) - 1) * 80px); padding: 0 14px 0 12px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <div style="position: relative; width: 76px; height: 76px; flex-shrink: 0">
 <sc-if value="{{ wave.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -7px; border-radius: 45px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
 <button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="position: relative; width: 76px; height: 76px; padding: 0; border-radius: 38px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; animation: {{ earAnim }}">
@@ -153,7 +153,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="M62 14a20 20 0 1 0 14 29a18 18 0 0 1-14-29Z" fill="#FFF1D0" stroke="#3B2418" stroke-width="3" stroke-linejoin="round" opacity="{{ t.moon }}"/>
 <path d="{{ t.hill }}" fill="{{ t.ground }}" stroke="#3B2418" stroke-width="3"/>
 </svg>
-<div style="width: 100%; border-top: 3px solid #3B2418; box-sizing: border-box; padding-top: 5px; text-align: center"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px; line-height: 1.25">{{ t.gn }}</div></div>
+<div style="width: 100%; border-top: 3px solid #3B2418; box-sizing: border-box; padding-top: 5px; text-align: center"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ t.fs }}; line-height: 1.25">{{ t.gn }}</div></div>
 <div style="flex-grow: 1; display: flex; align-items: center; justify-content: center; gap: {{ t.gap }}">
 <sc-for list="{{ t.kept }}" as="k" hint-placeholder-count="2">
 <div style="width: {{ t.size }}; height: {{ t.size }}; box-sizing: border-box; border-radius: 13px; background: {{ k.bg }}; border: {{ k.edge }}; animation: {{ k.anim }}; display: flex; align-items: center; justify-content: center">
@@ -410,7 +410,7 @@ const kept = (had.length || finished ? had : [null]).map((a, i) => ({ pic: a ? a
 anim: st.right && isIt && i === had.length - 1 ? 'tp-pop 420ms ease-out 900ms backwards' : 'none' }));
 const many = had.length > 2;
 return {
-gn: t, kept, size: many ? '33px' : '44px', pic: many ? '29px' : '38px', gap: many ? '3px' : '5px', sky: D.sky, low: D.low, ground: D.ground, x: D.x,
+gn: t, fs: (C.sized || ((px) => px + 'px'))(18, 98, P.times.join(' ')), kept, size: many ? '33px' : '44px', pic: many ? '29px' : '38px', gap: many ? '3px' : '5px', sky: D.sky, low: D.low, ground: D.ground, x: D.x,
 sun: t === 'pyhare' ? 0 : 1, moon: t === 'pyhare' ? 1 : 0,
 stars: t === 'pyhare' ? C.sparkleD(24, 22, 7) + C.sparkleD(88, 18, 6) + C.sparkleD(38, 46, 5) + C.sparkleD(94, 48, 4) : EMPTY,
 hill: k % 2 ? 'M-4 70C28 58 62 60 112 72V90H-4Z' : 'M-4 72C34 76 68 60 112 62V90H-4Z',

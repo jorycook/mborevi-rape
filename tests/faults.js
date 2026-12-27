@@ -268,6 +268,8 @@ const FAULTS = [
   ['with larger letters a long word runs out of its card', SITE, "if (larger) frame.style.setProperty('--letters', times.toFixed(2));", 'if (!frame) return;', '87', 'site'],
   ["with larger letters the end of a sentence in Mborevi'i's bubble is off the screen", B('Meet'), 'width: max-content; max-width: 300px; text-wrap: balance', 'white-space: nowrap', '87', 'site'],
   ["with larger letters Mborevi'i's bubble lies over what he says", B('Pick'), 'bottom: calc(70px + (var(--letters, 1) - 1) * 90px)', 'bottom: 70px', '87', 'site'],
+  ["with larger letters the day game's sentence, once found, runs over its card", B('Day'), 'min-height: calc(108px + (var(--letters, 1) - 1) * 80px)', 'height: 108px', '87', 'site'],
+  ['with larger letters the slow speed of the tongue twister runs out of its place', B('Say'), 'flex: 1 1 0; min-width: min-content; min-height: 40px', 'flex: 1 1 0; min-width: 0; min-height: 40px', '87', 'site'],
   ['with larger letters the page of the tale at the question map is cut', B('Map'), 'min-height: 176px; box-sizing', 'height: 176px; box-sizing', '87', 'site'],
   ['«Ya viene…» is written in white on the cream paper of a tale', 'runtime/dc.js', 'self.setState({ ink: inkOn(self.place()) }); }, 0)', '}, 0)', '90', 'site'],
   ['while the sky is on its way a column of another colour stands in the middle', 'project/App.dc.html', "typeof site.shows === 'function' ? 'transparent' :", "typeof site.shows === 'function' && !at.Sky ? 'transparent' :", '90', 'site'],

@@ -83,7 +83,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 
 <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
-<div style="position: relative; margin-top: 14px; box-sizing: border-box; height: 108px; padding: 0 14px 0 12px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; min-height: calc(108px + (var(--letters, 1) - 1) * 40px); padding: 0 14px 0 12px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <div style="position: relative; width: 76px; height: 76px; flex-shrink: 0">
 <sc-if value="{{ wave.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -7px; border-radius: 45px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
 <button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="position: relative; width: 76px; height: 76px; padding: 0; border-radius: 38px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; animation: {{ earAnim }}">
