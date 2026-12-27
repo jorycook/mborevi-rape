@@ -331,8 +331,9 @@ const act = this.props.act;
 if (act && act.tried && !st.miss) act.tried(round.word.gn, (k === 0) === round.right);
 const right = (k === 0) === round.right;
 this.beep(right ? 'right' : 'wrong');
-/* (he stops, if he was saying the word) */
+/* (he stops, if he was saying the word, and one written until its voice comes waits no more) */
 if (S && S.stop) S.stop();
+this.dueWord = null;
 const mine = this.own(k), asked = ++this.asked;
 /* what he says of it, after it, unless the word has been asked for again meanwhile, or another answer has come */
 const then = (line) => {

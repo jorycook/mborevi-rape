@@ -311,8 +311,9 @@ this.askAgain();
 }
 /* a little sound that is not a voice (it answers with the voice off too), in the app only */
 beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
-/* Mborevi'i asks the question a moment after the game opens, once, in the app only (on its own the board stays
-   silent), unless the child was quicker: a card or a speaker tapped first. He talks while its clip plays. */
+/* Mborevi'i asks the question a moment after the game opens, once, in the app only (on its own the board stays silent),
+   unless the child was quicker: a card or a speaker tapped first. He talks while its clip plays. (The clip is one of
+   his own lines, so the question does not wait for the grade's voice) */
 ask() {
 if (!this.props.act) return;
 const C = window.tpCourse;
@@ -320,12 +321,13 @@ this.timers.push(setTimeout(() => C.shown(this, () => {
 if (this.asked || this.state.finished) return;
 this.asked = true;
 this.question();
-}), 450));
+}, 'u:' + C.fold(this.line())), 450));
 }
+line() { const C = window.tpCourse; return this.steps() ? C.VOICE.steps : C.VOICE.first; }
 question() {
 const C = window.tpCourse;
 const S = window.tpSound;
-const line = this.steps() ? C.VOICE.steps : C.VOICE.first;
+const line = this.line();
 if (!C.say(line)) return;
 const ms = S && S.ms ? S.ms('u:' + C.fold(line)) : 0;
 this.setState({ intro: true });

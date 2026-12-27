@@ -166,7 +166,7 @@ Agregar otra niña u otro niño
 <div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 2px">
 <div style="position: relative; width: 44px; height: 44px">
 <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><path d="{{ u.star }}" fill="{{ u.fill }}" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/></svg>
-<div style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; line-height: 18px; color: #3B2418">{{ u.n }}</div>
+<div style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; line-height: calc(18px / var(--letters, 1)); color: #3B2418">{{ u.n }}</div>
 </div>
 <sc-if value="{{ u.lit }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 54 18" width="48" height="16" aria-hidden="true"><path d="{{ u.won }}" fill="#FFD34E" stroke="#3B2418" stroke-width="1.6" stroke-linejoin="round"/><path d="{{ u.left }}" fill="#FFFFFF" stroke="#8C7CC8" stroke-width="1.6" stroke-linejoin="round"/></svg></sc-if>
 </div>
@@ -190,7 +190,7 @@ Agregar otra niña u otro niño
 <div style="box-sizing: border-box; width: 100%; min-height: 56px; padding: 4px 10px 4px 8px; border-radius: 18px; border: 2px dashed #8F80E6; color: #2A1B3D; display: flex; align-items: center; gap: 10px">
 <div style="position: relative; width: 44px; height: 44px; flex-shrink: 0">
 <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><path d="{{ u.star }}" fill="none" stroke="#8F80E6" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"/></svg>
-<div style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; line-height: 18px; color: #5C4E86">{{ u.n }}</div>
+<div style="position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 16px; line-height: calc(18px / var(--letters, 1)); color: #5C4E86">{{ u.n }}</div>
 </div>
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
 <sc-if value="{{ u.hasGn }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px; line-height: 1.15">{{ u.gn }}</div></sc-if>

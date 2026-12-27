@@ -224,7 +224,7 @@ const ask = (app && app.asking) || null;
 const list = app ? (app.players || { list: [] }).list : KIDS.map((k) => ({ pic: k[0], es: k[1], art: C.pic(k[0]), label: k[2] ? C.meta(k[2]).label : '', stars: k[3] }));
 const other = !!ask && !!ask.other, of = ask && (ask.mine || other) ? ask.of : null;
 const head = !ask
-? { lang: 'gn', title: words.gn, line: words.es, size: '32px', lineSize: '18px', w: 'min-content', least: '250px' }
+? { lang: 'gn', title: words.gn, line: words.es, size: 'min(32px, calc(48px / var(--letters, 1)))', lineSize: '18px', w: 'min-content', least: '250px' }
 : { lang: 'es', size: '25px', lineSize: '15px', w: 'auto', least: '0',
 title: other ? 'Otro animal en lugar ' + ofThe(of.es) : of ? 'Primero, el animal de quien ya juega' : list.length ? 'El animal de quien empieza' : 'Ahora, el animal de quien empieza',
 line: of ? (of.label ? 'Está en ' + of.label + (of.stars ? ' y tiene ' + starsSaid(of.stars) : ' y todavía no tiene estrellas') + '. ' : '') + '¿Con qué dibujo va a encontrar su camino?'

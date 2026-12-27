@@ -267,11 +267,14 @@ voice yet; the two screens that list them say that there are talks for the two t
 of the 24 units written, and the words to practise, with no night played yet, that there are none, before the tips on
 saying them. Last, the file is still on its way: in every game and big star that asks by ear, a tap that comes before
 the word is no answer, neither right nor wrong; the word is put at that tap, written, and said once its file is in, and
-the right tap after it is a first try; a question to be read or seen is answered at once, and in the letters' game, one
-of those, the word that comes after a wrong key is said once. A new word, and a page of a story, are not passed by
-unheard: «Upéi» waits for the file, 9 s at most, and at the next card no more, whatever the child does meanwhile: one
-who taps «Upéi» as it lights up and one who sits still are both held once and not again, in a night's words, in a story
-and at the questions of a game (`node tests/test-lost.js late` tries that part alone).
+the right tap after it is a first try; a question to be read or seen is answered at once. After a wrong answer, in those
+games and in the letters' and the building games, the word is said once, whenever its file comes, and not over «Eha'ã
+jey»; with the phone put away it is said once the child is back; and the question of the order game, which is on the
+phone already, is put at once. A new word, and a page of a story, are not passed by unheard: «Upéi» waits for the file,
+9 s at most, and at the next card no more (nor at the lines of a poem, a twister or a song), whatever the child does
+meanwhile: one who taps «Upéi» as it lights up and one who sits still are both held once and not again, in a night's
+words, in a story and at the questions of a game (`node tests/test-lost.js late` tries that part alone, about 20
+seconds).
 
 ```bash
 node tests/test-place.js

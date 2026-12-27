@@ -64,7 +64,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ fig.on }}" fill="#FFD34E" stroke="#3B2418" stroke-width="0.9" stroke-linejoin="round"/>
 </svg>
 <sc-for list="{{ marks }}" as="m" hint-placeholder-count="6">
-<div aria-hidden="true" style="position: absolute; left: {{ m.left }}; top: {{ m.top }}; width: 20px; height: 20px; border-radius: 10px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 12px; line-height: 16px; text-align: center; box-sizing: border-box">{{ m.n }}</div>
+<div aria-hidden="true" style="position: absolute; left: {{ m.left }}; top: {{ m.top }}; width: 20px; height: 20px; border-radius: 10px; background: #FFF7EC; color: #2A1B3D; border: 2px solid #3B2418; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 12px; line-height: calc(16px / var(--letters, 1)); text-align: center; box-sizing: border-box">{{ m.n }}</div>
 </sc-for>
 <div style="position: absolute; left: -4px; bottom: -6px; animation: tp-bob 2.6s ease-in-out infinite">
 <dc-import name="Mborevi" pose="stand" size="104" hint-size="104px,84px"></dc-import>
@@ -80,7 +80,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div style="position: relative; margin-top: 4px; display: flex; flex-direction: column; gap: 1px; flex-shrink: 0">
 <sc-for list="{{ units }}" as="u" hint-placeholder-count="7">
 <div style="display: flex; align-items: flex-start; gap: 6px; min-width: 0; opacity: {{ u.o }}">
-<div aria-hidden="true" style="width: 16px; height: 16px; margin-top: 1px; box-sizing: border-box; border-radius: 8px; border: {{ u.ring }}; background: {{ u.dot }}; color: {{ u.ink }}; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 11px; line-height: {{ u.lh }}; text-align: center; flex-shrink: 0">{{ u.n }}</div>
+<div aria-hidden="true" style="width: 16px; height: 16px; margin-top: 1px; box-sizing: border-box; border-radius: 8px; border: {{ u.ring }}; background: {{ u.dot }}; color: {{ u.ink }}; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 11px; line-height: calc({{ u.lh }} / var(--letters, 1)); text-align: center; flex-shrink: 0">{{ u.n }}</div>
 <div style="min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.38"><span lang="gn" style="font-weight: 800">{{ u.gn }}</span>{{ u.soon }} {{ u.es }}</div>
 </div>
 </sc-for>

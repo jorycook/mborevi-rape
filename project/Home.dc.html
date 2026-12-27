@@ -126,10 +126,10 @@ return {
    row with larger letters too, --letters: a second one would push the third answer out of sight) */
 field: C.starfield('home', 390, 40, 760, 46, [[16, 46, 374, every ? 222 : 192]]),
 intro: (now === 'pre'
-? 'Preescolar se juega igual en todas las casas. Desde 1.º grado, el camino cambia según lo que más se habla.'
+? 'Preescolar se juega igual en todas las casas. Desde 1.º grado, el camino cambia según lo que más se habla.' + every
 : up === 'Grownups'
-? 'El camino cambia según lo que más se habla. Lo jugado queda guardado.'
-: 'Que elija un grande: el camino cambia según lo que más se habla. Después se puede cambiar.') + every,
+? 'El camino cambia según lo que más se habla. Lo jugado queda guardado.' + every
+: 'Que elija un grande: el camino cambia según lo que más se habla. ' + (every ? 'Vale para todos los caminos; se puede cambiar.' : 'Después se puede cambiar.')),
 options,
 back: { href: up + '.dc.html', aria: BACK[up] || 'Volver', go: (e) => { if (act) { e.preventDefault(); act.go(up); } } },
 nextOff: pick ? 'false' : 'true',

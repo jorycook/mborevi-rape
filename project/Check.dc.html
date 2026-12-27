@@ -259,11 +259,12 @@ componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) 
 /* what a rhyme or a line plays stops (its clip, and the names still to come), when a card is tapped or the big star is
    left */
 hush() { this.listN = (this.listN || 0) + 1; if (this.seq && this.seq.stop) this.seq.stop(); }
-/* A rhyme's or a line's words heard one after another (tpCourse.listenSeq), 250 ms apart: first (the rhyme's word,
-   and the word found once answered; the line and its question), and 300 ms after the first list ends, names (the
-   rhyme's cards, each card's border lit while its name plays). While a word plays Mborevi'i talks and the speaker shows
-   it; one that cannot play (no clip yet, its file late) shows written: the rhyme's word in his bubble, a card's word on
-   its card, the line in the question's card. Only for the question it was asked in (id), while nothing newer was
+/* A rhyme's or a line's words heard one after another (tpCourse.listenSeq), 250 ms apart: first (the rhyme's word, and
+   the word found once answered; the line and its question), and 300 ms after the first list ends, names (the rhyme's
+   cards, each card's border lit while its name plays). While a word plays Mborevi'i talks and the speaker shows it; one
+   that cannot play (no clip) shows written: the rhyme's word in his bubble, a card's word on its card, the line in the
+   question's card. While its clip is on its way the rhyme's word and the line are written from the start: the question
+   is put by then, and the next tap answers it. Only for the question it was asked in (id), while nothing newer was
    asked (and never beside an older engine, which has no listenSeq: it asks no rhyme nor line). */
 hear(id, first, names) {
 const C = window.tpCourse;
@@ -278,9 +279,9 @@ const x = list[i];
 if (how === 'end') { this.setState({ said: false, voiced: false, naming: -1 }); return; }
 const now = this.state;
 this.setState({
-said: how === 'playing' || (how === 'written' && !!x.bubble), voiced: how === 'playing', naming: x.k,
+said: how === 'playing' || !!x.bubble, voiced: how === 'playing', naming: x.k,
 written: how === 'written' && x.k >= 0 && now.written.indexOf(x.k) < 0 ? now.written.concat([x.k]) : now.written,
-lineOut: now.lineOut || (how === 'written' && !!x.line)
+lineOut: now.lineOut || (how !== 'playing' && !!x.line)
 });
 },
 onEnd: (over) => {
@@ -663,6 +664,8 @@ else this.setState({ finished: true, right: false, said: false, oops: false, nam
 }, wait));
 } else {
 this.beep('wrong');
+/* (the word written until its voice comes waits no more: it is said again after «Eha'ã jey») */
+this.dueWord = null;
 C.say(C.VOICE.again);
 const m = ++this.misses;
 this.setState({ wrong: now.wrong.concat([k]), oops: true, naming: -1 });

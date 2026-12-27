@@ -5245,6 +5245,66 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     check('a screen that is still on its way stands on its own ground from side to side, is read there, and its way back is whole', !amiss.length, amiss.join(' | ') || seen.join(' | '));
   }
 
+  // 91. letters made much larger, up to twice. What is written on a star or on a disc stays at its middle: the
+  // syllables of the building game, the numbers of the units (of a figure to come, in the sheet of a grade's stars and
+  // on the grown-ups' screen). The button after a big star, the titles of the lists and what a grade's own button says
+  // are whole; in the grades' sky no name lies over another, nor the header over one, and the card says which grade is
+  // picked; and with several children on the phone too all three answers to what is spoken at home show
+  if (want(91)) {
+    const ctx = await b.newContext({ ...phone, reducedMotion: 'reduce' }), p = await ctx.newPage(), sunk = [], cut = [], third = []; let marks = 0;
+    const go = async (js) => { await p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(350); };
+    await seeded(p, `return Object.assign(C.sample('g1', 'L2', 9), { home: 'g1' });`);
+    /* how far the middle of what is written on each star or disc lies from the middle of that (px of the drawing) */
+    const middles = () => p.evaluate(`(() => { ${RULER}
+      return [...fr.querySelectorAll('div, button[aria-label^="Sílaba "] span')].filter((e) => !e.firstElementChild && e.offsetWidth && (e.tagName === 'SPAN' || /^\\d+$/.test(e.textContent.trim()))).map((e) => {
+        const g = document.createRange(); g.selectNodeContents(e); const r = px(g.getBoundingClientRect()), q = box((!parseFloat(getComputedStyle(e).borderTopWidth) && e.parentElement.querySelector(':scope > svg')) || e);
+        return [e.textContent.trim(), Math.round(5 * (r.t + r.b - q.t - q.b)) / 10]; }); })()`);
+    const night = "app.setState({ cur: 'g1u07n1', game: 'build', screen: 'Build', walk: null, warmed: 'g1u07n1' });";
+    for (const [name, js, least] of [['the syllables of the building game', "window.__tpSalt = 'fit1'; " + night, 3], ['the figure to come', "app.setState({ screen: 'Ready', walk: null });", 16], ["the sheet of a grade's stars", "app.setState({ screen: 'Sky', sheet: 'g1', walk: null });", 8], ["the grown-ups' screen", "app.setState({ screen: 'Grownups', walk: null });", 8]]) {
+      await go("app.setState({ sheet: null }); app.act.go('Main');"); await aA(p, 1); await go(js); const was = await middles(); marks += was.length;
+      if (was.length < least) sunk.push(name + ': only ' + was.length + ' found');
+      for (const by of [1.5, 2]) {
+        await aA(p, by); await p.waitForTimeout(250); const now = await middles(), off = now.filter((x, k) => !was[k] || x[0] !== was[k][0] || Math.abs(x[1] - was[k][1]) > 1.6);
+        if (off.length || now.length !== was.length) sunk.push(`${name}, letters ${by} times larger: ${off.slice(0, 3).map((x) => '«' + x[0] + '» ' + x[1] + ' px under the middle').join(', ') || now.length + ' of ' + was.length}`);
+      }
+    }
+    check('with much larger letters what is written on a star or a disc stays at its middle', !sunk.length, sunk.slice(0, 5).join(' | ') || marks + ' marks');
+    for (const by of [1.4, 1.6, 2]) {
+      await aA(p, by);
+      for (const [name, js] of [...['Grade', 'Players', 'Home', 'Sky'].map((x) => [x, `app.setState({ screen: '${x}', sheet: null, walk: null });`]), ['after a star', "app.setState({ cur: 'g1u02c', game: null, screen: 'Shine', walk: null, earned: null });"]]) {
+        await go("app.act.go('Main');"); await go(js);
+        const r = await p.evaluate(`(() => { ${RULER}
+          const h1 = fr.querySelector('h1'), star = ${JSON.stringify(name)} === 'after a star', button = [...fr.querySelectorAll('a[href]')].pop(), out = [], end = (e) => Math.max(...lines(e).map((x) => x.r));
+          if (star) { const q = box(button), far = Math.max(end(button), q.r); if (far > 374.5) out.push('its button ends at ' + Math.round(far)); if (q.b - q.t < 64) out.push('its button is ' + Math.round(q.b - q.t) + ' px high'); }
+          else if (end(h1) > 390 - 4) out.push('its title ends at ' + Math.round(end(h1)));
+          const nine = [...fr.querySelectorAll('*')].find((e) => !e.firstElementChild && e.offsetWidth && /^9\\.º grado$/.test(e.textContent.trim()));
+          if (nine) { const foot = Math.max(...lines(h1.parentElement).map((x) => x.b)), top = Math.min(...lines(nine).map((x) => x.t)); if (foot > top + 4) out.push('its header ends at ' + Math.round(foot) + ', and 9.º grado begins at ' + Math.round(top)); }
+          const names = [...fr.querySelectorAll('[data-tap]')].map(box).sort((a, b) => a.t - b.t); if (nine && names.some((q, k) => k && q.t < names[k - 1].b - 1)) out.push('the name of a grade lies over the next');
+          /* (a line is as high as its font asks, blank and all) */
+          const whole = (e, q, edge) => { const f = parseFloat(getComputedStyle(e).fontSize); return lines(e).every((x) => x.t + (x.b - x.t - f) / 2 > q.t + edge - 1.5 && x.b - (x.b - x.t - f) / 2 < q.b - edge + 1.5); };
+          fr.querySelectorAll('button[aria-pressed] > div').forEach((e) => { if (!e.firstElementChild && e.textContent.trim() && !whole(e, box(e.parentElement), 3)) out.push('«' + e.textContent.trim() + '» runs out of its button'); });
+          if (nine) { const e = [...fr.querySelectorAll('div')].filter((d) => /^1\.º GRADO$/i.test(d.textContent.trim()) && !d.firstElementChild).pop(); let a = e; while (a && getComputedStyle(a).overflow !== 'hidden') a = a.parentElement; if (!a || !whole(e, box(a), 0)) out.push('the card does not say which grade is picked'); }
+          return { out, title: h1 ? h1.textContent : '', nine: !!nine }; })()`);
+        r.out.forEach((x) => cut.push(`${name}, letters ${by} times larger: ${x} of 390`)); if (name === 'Sky' && !r.nine) cut.push('the name of 9.º grado is not found');
+      }
+    }
+    check('…the button after a big star, the titles of the lists and the grades\' buttons are whole, and in the grades\' sky nothing lies over a name', !cut.length, cut.slice(0, 5).join(' | '));
+    /* a second child, and what is spoken at home asked from the child's grade */
+    await aA(p, 1); for (const code of ["go('Grownups')", 'add()', "pick('jagua', true)", "pick('guyra', false)", "startGrade('g1')"]) { await go('app.act.' + code + ';'); await p.waitForTimeout(150); }
+    const kids = await p.evaluate(() => JSON.parse(localStorage.getItem('mborevi-rape-players') || '{"list":[]}').list.length);
+    for (const [w, h] of [[390, 664], [360, 640]]) {
+      await p.setViewportSize({ width: w, height: h }); await aA(p, 1.3); await go("app.act.go('Main');"); await go("app.setState({ screen: 'Home', walk: null });");
+      const [low, foot] = await p.evaluate(() => {
+        const f = document.getElementById('frame'), e = [...f.querySelectorAll('button *, a *')].find((x) => !x.firstElementChild && x.textContent.trim() === 'Las dos por igual');
+        let foot = innerHeight; for (let a = e; a; a = a.parentElement) if (getComputedStyle(a).overflowY !== 'visible') foot = Math.min(foot, a.getBoundingClientRect().bottom);
+        return [e.getBoundingClientRect().bottom, foot].map(Math.round);
+      });
+      third.push(`${w}x${h}: ends at ${low}, of ${foot} in sight`); if (low > foot) third.bad = true;
+    }
+    check('…and with two children on the phone all three answers to what is spoken at home show', kids === 2 && !third.bad, kids + ' children; ' + third.join('; '));
+    await ctx.close();
+  }
+
   await b.close();
   const bad = results.filter((r) => !r.ok);
   console.log(`\n${results.length - bad.length} of ${results.length} checks passed`);

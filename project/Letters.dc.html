@@ -414,6 +414,8 @@ this.setState({ right: true, bad: null, first: now.first + (now.missed ? 0 : 1) 
 advance();
 } else {
 this.beep('wrong');
+/* (the word written until its voice comes waits no more: it is said again after «Eha'ã jey») */
+this.dueWord = null;
 C.say(C.VOICE.again);
 const m = now.miss + 1;
 this.setState({ bad: j, missed: true, miss: m, tried: now.tried.concat([j]) });

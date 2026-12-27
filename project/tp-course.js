@@ -554,15 +554,26 @@
     if (!props || !props.act) return '';
     return Math.random().toString(36).slice(2, 8);
   };
+  /* fn now; or, while the page is hidden (a call, the lock screen, another app), a moment after it is back */
+  var inSight = function (board, fn) {
+    if (typeof document === 'undefined' || !document.addEventListener || document.visibilityState !== 'hidden') return fn();
+    var back = function () {
+      if (document.visibilityState === 'hidden') return;
+      document.removeEventListener('visibilitychange', back);
+      (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) inSight(board, fn); }, 450));
+    };
+    document.addEventListener('visibilitychange', back);
+  };
   /* A word heard now (a listen button, or a word that plays as its card opens): the sound wakes; the board shows that
      it is playing (said; voiced when a clip plays) until the clip has ended, or for a moment when there is none, while
      the written stand-in shows. A word whose clip is still on its way (its grade's voice file is coming) shows written
      meanwhile, for as long as the file is coming (however slow the line: the voice's own loader gives a stalled file up
-     after a minute), and plays once the file is in if the board still says it then: the board is still there (its
-     timers run), no other word was asked for since, and it has not moved on (said: each board turns it off when it
-     goes to its next round or card). stay: a word that cannot be heard (the voice off, say) stays written until the
-     board moves on, not a moment: in a round asked by ear it is all the child has to go by. The timers go in
-     board.timers, which every game board clears when it goes. */
+     after a minute), and plays once the file is in and somebody is there to hear it (inSight), if the board still says
+     it then: the board is still there (its timers run), no other word was asked for since, no wrong answer was given
+     (the board lets go of dueWord then, and says the word again after «Eha'ã jey»), and it has not moved on (said: each
+     board turns it off when it goes to its next round or card). stay: a word that cannot be heard (the voice off, say)
+     stays written until the board moves on, not a moment: in a round asked by ear it is all the child has to go by. The
+     timers go in board.timers, which every game board clears when it goes. */
   C.listen = function (board, key, stay) {
     var S = window.tpSound;
     if (S && S.unlock) S.unlock();
@@ -581,8 +592,11 @@
     var poll = function () {
       if (board.dueWord !== due || board.gone) return;
       if (S.has(key)) {
-        board.dueWord = null;
-        if (board.state && board.state.said && !board.state.voiced) C.listen(board, key, stay);
+        inSight(board, function () {
+          if (board.dueWord !== due || board.gone) return;
+          board.dueWord = null;
+          if (board.state && board.state.said && !board.state.voiced) C.listen(board, key, stay);
+        });
         return;
       }
       if (S.coming(key)) { (board.timers = board.timers || []).push(setTimeout(poll, 200)); return; }
@@ -597,13 +611,16 @@
     return played;
   };
   /* A word a board plays by itself (as a round opens, or again after a miss) comes due: now; or, while the page is
-     hidden (a call, the lock screen, another app), a moment after it is back, so that a word nobody heard is not
-     counted as heard; or, while the grade's voice file is still coming (with the voice on), once the file is in, or
-     WAIT after the first word that had to wait for it (waited: when that is), when the word shows written as without a
-     voice and plays if the file comes while the board still says it (C.listen). Whatever question the child is at by
-     then, no word waits longer for that file (the help that comes by itself, C.idle, puts a word sooner than that), nor
-     does any for a file that has failed (C.lost). fn checks again, when it runs, that its round is still open. */
+     hidden, a moment after it is back (inSight), so that a word nobody heard is not counted as heard; or, while the
+     grade's voice file is still coming (with the voice on), once the file is in, or WAIT after the first word that had
+     to wait for it (waited: when that is), when the word shows written as without a voice and plays if the file comes
+     while the board still says it (C.listen). Whatever question the child is at by then, no word waits longer for that
+     file (the help that comes by itself, C.idle, puts a word sooner than that), nor does any for a file that has failed
+     (C.lost), nor one whose clip is on the phone already (key, where the board gives it: Mborevi'i's own lines have a
+     file of their own). fn checks again, when it runs, that its round is still open. */
   var WAIT = 9000, waited = {};
+  /* the grade whose voice file a board's words are in */
+  var fileOf = function (board) { var app = board && board.props && board.props.app; return (app && app.step && app.step.grade) || ''; };
   /* A tap that no finger, pen or mouse made: the keyboard's, or what a screen reader, a switch or a voice sends. Such
      a click counts no taps (detail 0) and names no pointer; TalkBack's names a mouse whose button is still down as it
      clicks, and one through Firefox an unknown source. */
@@ -679,30 +696,19 @@
   /* how much longer a word that plays by itself waits after a tap with no pointer behind it: a screen reader is still
      reading out what the tap did (C.told, a few words), and would cover the word */
   var READER = 1500;
-  C.shown = function (board, fn) {
-    var S = window.tpSound, app = board && board.props && board.props.app;
-    var g = (app && app.step && app.step.grade) || '';
-    var coming = function () { return !!(S && S.pending && S.pending(g) && (!S.synthetic || S.synthetic()) && !(S.lost && S.lost(g))); };
-    if (!coming()) delete waited[g];
+  C.shown = function (board, fn, key) {
+    var S = window.tpSound, g = fileOf(board);
+    var again = function (ms) { (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) C.shown(board, fn, key); }, ms)); };
+    var coming = !!(S && S.pending && S.pending(g) && (!S.synthetic || S.synthetic()) && !(S.lost && S.lost(g)));
+    if (!coming) delete waited[g];
     /* (no more than WAIT from now, though the clock was put back) */
-    else if (Date.now() < (waited[g] = Math.min(waited[g] || Infinity, Date.now() + WAIT))) {
-      (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) C.shown(board, fn); }, 200));
-      return;
-    }
+    else if (!(key && S.has && S.has(key)) && Date.now() < (waited[g] = Math.min(waited[g] || Infinity, Date.now() + WAIT))) return again(200);
     /* (each reading waits once: two that come one after the other within that time do not send each other back) */
     if (!hand && !fn.rested) {
       fn.rested = true;
-      (board.timers = board.timers || []).push(setTimeout(function () { if (!board.gone) C.shown(board, fn); }, READER));
-      return;
+      return again(READER);
     }
-    if (typeof document === 'undefined' || !document.addEventListener || document.visibilityState !== 'hidden') return fn();
-    var back = function () {
-      if (document.visibilityState === 'hidden') return;
-      document.removeEventListener('visibilitychange', back);
-      if (board.gone) return;
-      (board.timers = board.timers || []).push(setTimeout(fn, 450));
-    };
-    document.addEventListener('visibilitychange', back);
+    inSight(board, fn);
   };
   /* What a game's status line says: nobody sees it, and a screen reader reads it out each time it changes. The answer
      (right: that it is right, and Mborevi'i's line in Spanish; his voice says the Guarani); a miss (misses: how many so
@@ -768,13 +774,13 @@
      play (no clip, or the voice off) is shown written instead, for as long as a grown-up takes to read it with the
      child: max(1200 ms, 70 ms a letter), or what opts.readMs(item) gives, in ms, for a call whose items a grown-up
      reads aloud on their own (the song's lines of Mborevi'i). One whose clip is on its way (the grade's voice file is
-     coming) is waited for, as C.listen waits for one, but 2.5 s at most, since the list goes on, then shown written;
-     one asked for that never starts (sound held back) is shown written after 2.5 s. opts.onItem(i, how, item) says what
-     item i does: 'playing', 'waiting', 'written', then 'end'; opts.onEnd(true) comes once the last item is over,
-     opts.onEnd(false) when the sound took the list away (the page put aside, the voice turned off, another clip asked
-     for). A new list for the same board, the board gone (Back, another screen) and the handle's stop() end it with no
-     word; stop() also silences its clip. A list never picks up again in the middle. Its timers go in board.timers,
-     which every game board clears when it goes. */
+     coming) is waited for, as C.listen waits for one, but 2.5 s at most, since the list goes on, and no longer than any
+     word waits for that file (C.shown: waited), then shown written; one asked for that never starts (sound held back)
+     is shown written after 2.5 s. opts.onItem(i, how, item) says what item i does: 'playing', 'waiting', 'written',
+     then 'end'; opts.onEnd(true) comes once the last item is over, opts.onEnd(false) when the sound took the list away
+     (the page put aside, the voice turned off, another clip asked for). A new list for the same board, the board gone
+     (Back, another screen) and the handle's stop() end it with no word; stop() also silences its clip. A list never
+     picks up again in the middle. Its timers go in board.timers, which each board clears as it goes. */
   C.listenSeq = function (board, items, opts) {
     var o = opts || {}, S = window.tpSound;
     var gap = typeof o.gap === 'number' ? o.gap : 250;
@@ -811,9 +817,9 @@
     var next = function () {
       at++;
       if (at >= list.length) { close(true); return; }
-      var key = (list[at] || {}).key || '';
+      var key = (list[at] || {}).key || '', now = Date.now(), until = Math.min(now + 2500, waited[fileOf(board)] || Infinity);
       if (S && S.has && S.has(key)) play(key);
-      else if (S && S.coming && S.coming(key)) wait(key, Date.now() + 2500);
+      else if (S && S.coming && S.coming(key) && now < until) wait(key, until);
       else written();
     };
     var over = function () {

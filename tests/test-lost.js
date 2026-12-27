@@ -1,5 +1,5 @@
 /* A grade's voice file that fails (a phone with no connection, on a grade it never loaded), or that is slow to come:
-   node tests/test-lost.js [late], from the project's root (about 10 seconds; late: part 6 alone). No browser, no
+   node tests/test-lost.js [late], from the project's root (about 30 seconds; late: part 6 alone). No browser, no
    network.
 
    1. The loader (project/tp-sound.js) on a page of its own, with a network and a clock made here:
@@ -29,9 +29,10 @@
    6. Every game that asks by ear, and every big star, with the file still on its way: a tap that comes before the word
       is no answer yet, neither right nor wrong. The word is put then, written, and said once the file is in; and the
       right tap after it is a first try. A question that is there to be read, or to be seen, is answered at once.
-      The letters' game is one of those: after a wrong key its word is said, once, whenever the file comes. And a new
-      word, and a page of a story, are not passed by unheard: «Upéi» waits for the file, nine seconds at most, and at
-      the next card no more. */
+      The letters' game is one of those. After a wrong answer the word is said once, whenever the file comes, and not
+      over «Eha'ã jey». A new word, and a page of a story, are not passed by unheard: «Upéi» waits for the file, nine
+      seconds at most, and at the next card no more, a poem, a twister or a song neither. With the phone put away the
+      word waits for the child; and the order game's question, which is on the phone already, waits for nothing. */
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
@@ -359,8 +360,8 @@ function slow() {
       if (!ear) { same(where + ', to read or to see: the tap answers', K.beeps.length > 0, true); count.read++; b.close(); continue; }
       const st = b.c.state;
       same(where + ': a tap before the word is no answer', [K.beeps.length, told.length, st.first || 0, (st.wrong || []).length, !!(st.right || st.caught)], [0, 0, 0, 0, false]);
-      /* it is put now: written, or (a whole sentence) waited for a moment more */
-      same(where + ': the word is put, written until it can be said', !!(st.said || st.quiet || b.c.seq), true);
+      /* it is put now: written (in his bubble, or a line on its card) */
+      same(where + ': the word is put, written until it can be said', !!(st.said || st.quiet || st.lineOut), true);
       pass(b, 100); K.comes(); v = pass(b, 700);
       same(where + ': the word is said once its file is in, and once only', words(), 1);
       v = pass(b, 4000);
@@ -383,14 +384,16 @@ function slow() {
     for (let late = 100; late < 2000; late += 200) {
       const where = s.id + ' ' + t + ' letters, the voice in ' + late + ' ms after a wrong key', b = open('Letters', s, t, { late: true, game: 'letters', salt: where });
       let v = pass(b, 1500); hand(700); P.wrong(v, b)(K.E); pass(b, late); K.comes(); pass(b, 4000);
-      same(where + ': the word is said, and once only', words(), 1);
+      same(where + ': the word is said, once only, and over nothing else', [words(), K.cuts.slice()], [1, []]);
       keys++; b.close();
     }
   }));
   if (keys < 60) bad('the letters with a slow voice', 'only ' + keys + ' were tried');
   /* the words and the story's pages are heard, not leafed through, also while the voice is still on its way: «Upéi»
      waits for it, nine seconds at most, and once: at the next card no more */
-  let cards = 0;
+  let cards = 0, texts = 0;
+  /* how long the lines of a text stay marked, one after another, with no voice (tpCourse.listenSeq) */
+  const reads = (lines) => lines.reduce((ms, l) => ms + Math.max(1200, 70 * C.chars(C.norm(l.gn)).length) + 250, 0);
   K.steps().filter((s) => s.kind !== 'check').forEach((s) => TRACKS.forEach((t) => K.games(s, t).forEach((g) => {
     if (!/^(meet|story|tale)$/.test(g)) return;
     const o = { late: true, game: g }, meet = g === 'meet', at = (b) => (meet ? b.c.state.i : b.c.state.p) || 0, where = s.id + ' ' + t + ' ' + g + ', the voice on its way';
@@ -412,15 +415,23 @@ function slow() {
     /* …nor for a calm child, who touches nothing until «Upéi» lights up and taps it then: the help that comes by itself
        lights it a second before the wait is over */
     b = open(SCREEN(g), s, t, o); v = pass(b, 100); const held = [];
-    for (let card = 0; card < 3 && v && !v.finished; card++) {
-      let ms = 0; while (off(v) && ms < 20000) { v = pass(b, 100); ms += 100; }
-      held.push(ms); v = pass(b, 400); v = turn(b, v);
+    /* (as far as a tale's guess, which waits for the child's answer) */
+    for (let card = 0; card < (g === 'tale' ? 3 : 12) && v && !v.finished; card++) {
+      const most = card && v.textCard ? reads(C.textLines(s)) + 1000 : 1500;
+      let ms = 0; while (off(v) && ms < 60000) { v = pass(b, 100); ms += 100; }
+      held.push(card && ms > most ? ms + ', not ' + most : card ? 0 : ms > 7000 && ms < 10000); v = pass(b, 400); v = turn(b, v);
     }
-    same(where + ', and never in, with a child who waits for «Upéi»: the first holds nine seconds or so, the next two hardly', [held[0] > 7000 && held[0] < 10000, held.slice(1).filter((ms) => ms > 1500)], [true, []]);
+    same(where + ', and never in, with a child who waits for «Upéi»: the first holds nine seconds or so, the next hardly', held, [true].concat(held.slice(1).map(() => 0)));
+    if (meet) K.games(s, t).filter((x) => /^(twister|song)$/.test(x)).forEach((x) => {
+      const c = open(SCREEN(x), s, t, { late: true, game: x }), lines = C.textLines(s); let u = pass(c, 100), ms = 100;
+      while (u.fwdOff === 'true' && ms < 60000) { u = pass(c, 100); ms += 100; }
+      same(s.id + ' ' + t + ' ' + x + ', the voice never in, its nine seconds over: «Upéi» is grey no longer than it takes to read', ms <= reads(x === 'song' ? lines.filter((l) => l.who === 'nde').slice(0, 1) : lines) + 1500 ? '' : ms, '');
+      c.close(); texts++;
+    });
     b.close(); K.comes(); b = open(SCREEN(g), s, t, { game: g }); pass(b, 700); b.close();
     cards++;
   })));
-  if (cards < 60) bad('the words and the pages with a slow voice', 'only ' + cards + ' were tried');
+  if (cards < 60 || texts < 4) bad('the words and the pages with a slow voice', 'only ' + cards + ' were tried, and ' + texts + ' texts');
   /* and so each question asked by ear: a child who answers once its word has been put (written, by the help that comes
      by itself) has the next one put as soon as any */
   let calm = 0;
@@ -439,6 +450,60 @@ function slow() {
     b.close(); K.comes(); const c = open(SCREEN(g), s, t, { game: g }); pass(c, 700); c.close(); calm++;
   }));
   if (calm < 14) bad('the calm child', 'only ' + calm + ' games were tried');
+  /* a night, or a big star, with each game: on every track (some are given on one alone) */
+  const each = (games, f) => games.forEach((g) => TRACKS.forEach((t) => {
+    const s = K.steps().find((x) => (g === 'check' ? x.kind === 'check' : x.kind !== 'check' && K.games(x, t).indexOf(g) >= 0));
+    if (s) f(s, t, g, g === 'check' ? 'Check' : SCREEN(g), { late: true, game: g === 'check' ? null : g, salt: s.id + t + g + ' late' }, s.id + ' ' + t + ' ' + g);
+  }));
+  const EAR = ['pick', 'place', 'use', 'catch', 'yesno', 'house', 'day', 'jars', 'check'];
+  /* the word stands written, the phone is put away, and the voice comes: it is said to nobody then, and once the child
+     is back */
+  let away = 0;
+  each(EAR.concat('meet', 'story'), (s, t, g, screen, o, where) => {
+    const b = open(screen, s, t, o); pass(b, 10000);
+    if (b.c.dueWord) {
+      K.page.put('hidden'); pass(b, 3000); K.comes(); pass(b, 5000);
+      const gone = words(); K.page.put('visible'); pass(b, 1000);
+      same(where + ', the voice comes while the phone is put away: said to nobody, and once the child is back', [gone, words()], [0, 1]);
+      away++;
+    }
+    b.close();
+  });
+  if (away < 24) bad('the phone put away', 'only ' + away + ' games were tried');
+  /* a wrong answer, and the voice comes so many ms later: the word is said once, after «Eha'ã jey». The word stands
+     written by then: put by itself, the nine seconds being over (spent), or, before they are, by a first tap, which is no
+     answer (in the building games the first tap is one, and comes before the word) */
+  let after = 0;
+  const taps = (v) => all(v).concat((v.keys || []).map((k) => k.tap).filter((f) => typeof f === 'function'));
+  const missed = (st) => !!((st.wrong && st.wrong.length) || st.miss), found = (st) => !!(st.right || st.caught || (st.got && st.got.length));
+  each(EAR.concat('build', 'sentence'), (s, t, g, screen, o, where) => {
+    for (let ms = 100; ms < 2000; ms += 200) [true, false].forEach((spent) => {
+      for (let k = 0; k < 6; k++) {
+        K.comes(); let b = open(screen, s, t, Object.assign({}, o, { late: false })); pass(b, 700); b.close();
+        if (spent) { b = open(screen, s, t, o); pass(b, 9500); b.close(); }
+        b = open(screen, s, t, o); let v = pass(b, 2000);
+        const tap = () => { hand(700); taps(v)[k](K.E); v = b.draw(); };
+        if (!taps(v)[k]) { b.close(); break; }
+        tap();
+        if (!missed(b.c.state) && !found(b.c.state)) { v = pass(b, 900); tap(); }
+        if (found(b.c.state) || !missed(b.c.state)) { b.close(); continue; }
+        pass(b, ms); K.comes(); pass(b, 4500);
+        same(where + ', a wrong answer to a word ' + (spent ? 'put by itself' : 'put by a tap') + ', and the voice ' + ms + ' ms later: it is said once, over nothing else', [words(), K.cuts.slice()], [1, []]);
+        after++; b.close(); break;
+      }
+    });
+  });
+  if (after < 500) bad('a wrong answer before the voice', 'only ' + after + ' were tried');
+  /* the order game asks at once: its question is one of Mborevi'i's own lines */
+  let asked = 0;
+  K.steps().filter((s) => s.kind !== 'check').forEach((s) => TRACKS.forEach((t) => K.games(s, t).filter((g) => g === 'order' || g === 'steps').forEach((g) => {
+    K.comes(); let b = open('Order', s, t, { game: g }); pass(b, 700); b.close();
+    b = open('Order', s, t, { late: true, game: g }); pass(b, 800);
+    const q = K.said.slice(); pass(b, 6500);
+    same(s.id + ' ' + t + ' ' + g + ', the voice on its way: his question is put at once, and once', [q.length, q.every((k) => /^u:/.test(k)), K.said.length], [1, true, 1]);
+    asked++; b.close();
+  })));
+  if (asked < 10) bad('the order game with a slow voice', 'only ' + asked + ' were tried');
   if (Object.keys(first).length < 8 || count.ear < 400 || count.read < 100) bad('the slow voice', 'only ' + JSON.stringify([first, count]) + ' were tried');
   console.log(count.ear + ' taps before the voice had come, in ' + Object.keys(first).length + ' games asked by ear, were no answers; ' + count.read + ' on questions to read or to see were');
 }

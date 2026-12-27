@@ -224,8 +224,8 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
    its style is written (a second one has the word's speaker's, whose circle is wider, a little further out); the sky's
    «Jugar otra vez», whose area reaches over the line above it, round its pill; and a button that draws a dark edge of
    its own, round that edge, for on it nobody could tell the ring. (And the card of a figure of the sky shows its lines
-   whole with letters one and a half times larger, which overflow.js does not draw; but for the second line of 7.º
-   grado's name, whole at the 1.3 times larger the app promises) */
+   whole with larger letters, which overflow.js does not draw: the first is one row high however a phone makes its
+   letters larger, by a figure that nobody sees, and the cycle goes away whole where it has no room beside the grade) */
 {
   const app = fs.readFileSync('project/App.dc.html', 'utf8'), at = (tag) => tag + '[style*="width: 64px"][style*="margin: -"]:focus-visible';
   if (!app.includes(at('a') + ',' + at('button') + '{outline-offset:-10px}')) problems.push('App.dc.html: the keyboard\'s ring on Back goes round its whole tap area, past the window\'s edge and through the words beside it');
@@ -241,7 +241,7 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
   });
   if (small < 20) problems.push('only ' + small + ' small controls were looked at for their ring');
   const sky = fs.readFileSync('project/Sky.dc.html', 'utf8');
-  if (!sky.includes('line-height: 1.36em; max-height: 1.36em; display: flex; flex-wrap: wrap; gap: 0.3em') || !sky.includes('max-height: max(1.15em, calc(74px - 1.8em))')) problems.push('Sky.dc.html: with letters one and a half times larger the card\'s lines are cut at the foot');
+  if (!/overflow: hidden; font-size: 12px;[^"]*line-height: 1.36em; color: #6B4FD8">\n<div aria-hidden="true" style="width: 0; visibility: hidden">1<\/div>\n<div style="position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 0.3em">/.test(sky) || !sky.includes('max-height: max(1.15em, calc(74px - 1.8em))')) problems.push('Sky.dc.html: with larger letters the card\'s lines are cut at the foot');
   if (!/button\[data-ring="pill"\]:focus-visible\{outline:none\}button\[data-ring="pill"\]:focus-visible>div\{outline:2px solid/.test(sky) || !/openUnits \}\}"[^>]*data-ring="pill"/.test(sky)) problems.push('Sky.dc.html: the ring of «Jugar otra vez» goes through the line above it');
 }
 /* What answers a tap though it is no button (a picture that says its word again, a grade's name in the sky, Mborevi'i

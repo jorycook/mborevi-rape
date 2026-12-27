@@ -117,7 +117,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ k.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 45px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
 <span style="position: absolute; left: 0; top: 0; width: 78px; height: 78px; display: block; transform: {{ k.tf }}; opacity: {{ k.opacity }}; transition: transform 160ms ease-out, opacity 160ms ease-out">
 <svg viewBox="0 0 78 78" width="78" height="78" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="{{ k.star }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/></svg>
-<span lang="gn" style="position: relative; display: block; text-align: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 19px; color: #2A1B3D; line-height: 78px">{{ k.t }}</span>
+<span lang="gn" style="position: relative; display: block; text-align: center; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ k.fs }}; color: #2A1B3D; line-height: calc(78px / var(--letters, 1))">{{ k.t }}</span>
 </span>
 </button>
 </sc-for>
@@ -320,7 +320,7 @@ const used = st.used.indexOf(j) >= 0;
 const bad = st.bad === j;
 return {
 t: k.t,
-star: C.puffyD(39, 41, 36, 0.62),
+star: C.puffyD(39, 41, 36, 0.62), fs: C.sized ? C.sized(19, 38, k.t) : '19px',
 aria: (sentence ? 'Palabra ' : 'Sílaba ') + k.t + (j === hintAt ? ', brilla' : ''),
 off: used || st.done ? 'true' : 'false',
 hint: j === hintAt,
@@ -358,6 +358,9 @@ else this.setState({ finished: true, said: false, voiced: false });
 }
 } else {
 this.beep('wrong');
+/* (the word comes after «Eha'ã jey», once: neither the one the round opens with nor one whose voice is on its way) */
+this.heardIn = id;
+this.dueWord = null;
 C.say(C.VOICE.again);
 const m = now.miss + 1;
 this.missed = { j, r, at: Date.now() };
