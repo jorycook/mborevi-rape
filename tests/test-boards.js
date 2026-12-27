@@ -60,6 +60,11 @@ first.filter((n) => n !== 'App').forEach((n) => importsOf(n).filter((x) => later
   global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
   ['tp-sound.js', 'tp-course.js', 'tp-grades.js'].forEach((f) => require('../project/' + f));
   const C = window.tpCourse;
+  /* (and here, where the lessons are read: the boards that a night opens on, that of its first game and that of the
+     words from before, are the first of those that come after the start. A child who taps on at once waits for no other) */
+  const opens = new Set([C.RECALL.screen]);
+  C.ORDER().forEach((g) => C.sessions(g).filter((s) => s.kind === 'night').forEach((s) => Object.keys(C.TRACKS).forEach((track) => { const games = C.gamesFor(s, track); if (games.length) opens.add(C.screenOf(games[0], s)); })));
+  if (opens.size < 2 || later.slice(0, opens.size).sort().join() !== [...opens].sort().join()) problems.push('a night opens on ' + [...opens].join(' or ') + ', and the first boards that come after the start (index.html, LATER) are ' + later.slice(0, opens.size).join(', '));
   [['description', /<meta name="description" content="([^"]*)"/], ['og:description', /<meta property="og:description" content="([^"]*)"/]].forEach(([name, re]) => {
     const d = (re.exec(page) || [])[1] || '';
     const played = d.split(/Ya se juegan? /)[1] || '';

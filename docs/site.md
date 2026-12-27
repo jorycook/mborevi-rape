@@ -160,7 +160,7 @@ What the site adds to the boards:
     one after another as the path shows, they kept a slow phone from answering the first tap for a second. The voice of
     the grade, by far the largest file, is asked for once they have come, so that none of them waits behind it: thirty
     seconds later at most, and at once where the phone has it already. (`tests/test-boards.js` checks that the list is
-    the boards `App.dc.html` imports.)
+    the boards `App.dc.html` imports, and that the two that a night opens on head the later ones.)
   - A grade's voice file (`project/tp-sound-<grade>.js`) is fetched with its version in its address (`?v=`, written by
     `tools/audio/voiced.js`), so a copy the browser keeps never lags behind the index of the clips, and a phone that has
     that version does not bring it down again after a deploy that changed other files. A download of it that brings

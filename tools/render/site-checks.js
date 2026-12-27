@@ -8,7 +8,8 @@
 // switch; «Probar de nuevo» offline), no JavaScript, the iPhone's silent switch (simulated; also for the beat of a
 // tongue twister, with the voice off), the early sound file, a voice file late, stalled, failed or with a damaged clip,
 // the loading screen and the boards it waits for, the boards that come after it (a game opened before its own says «Ya
-// viene…» and then opens by itself), the fonts a first visit loads, the share tags, a few runtime details;
+// viene…» and then opens by itself) and after them the voice of the grade, the fonts a first visit loads, the share
+// tags, a few runtime details;
 // and the screens around the path: the grown-ups' press-and-hold, «Voz apagada», the child's own grade and the sky's
 // pick, a grade still being written and a grade played through, a unit reopened, the home language and the grade
 // changed from the grown-ups' screen, a unit opened from it (and kept open), «Palabras para practicar», the iPhone
@@ -51,7 +52,7 @@ const GAMES = (() => {
   const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const all = /var BOARDS = \[([^\]]*)\];/.exec(page)[1].match(/\w+/g), first = +/LATER = BOARDS\.slice\((\d+)\)/.exec(page)[1];
   return new RegExp('/project/(' + all.slice(first).join('|') + ')\\.dc\\.html');
-})();
+})(), GAME_NAMES = GAMES.source.match(/\b[A-Z]\w+/g);
 const KEY = 'mborevi-rape';
 const kept = (p, key) => p.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return 'unreadable'; } }, key || KEY);
 /* what a kept record holds, whatever the grade and the lesson's name: each night's games, each big star's result */
@@ -74,6 +75,8 @@ const APPSTATE = `(() => { const el = document.getElementById('frame'); const k 
     const s = n.stateNode; if (s && s.state && typeof s.state.screen === 'string' && s.act) return s.state;
     if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); }
   return null; })()`;
+/* the App itself */
+const APP = APPSTATE.replace('return s.state', 'return s');
 /* the board on screen that has a method of this name (Check's questions) */
 const BOARD = (method) => APPSTATE.replace("typeof s.state.screen === 'string' && s.act) return s.state", 'typeof s[' + JSON.stringify(method) + "] === 'function') return s");
 /* how many steps of each unit of 1.º grado the App shows as done */
@@ -3439,13 +3442,13 @@ const copiesOf = (p) => p.evaluate(async () => {
       check('…the tale is told without its pictures', /Ñaimo'ãvo|Página|Ka'i|jaguarete/i.test(t4) && !/no salió bien|todavía no llegó/.test(t4), t4.slice(0, 90));
       await tap(/Cerrar|Volver/); await tap(/Mávapa, moõpa/);
       await offline(ctx, false);
-      let t5 = '';
-      for (let i = 0; i < 40 && !/itakuápe/.test(t5); i++) { await p.waitForTimeout(300); t5 = await text(p); }
-      const f5 = await on();
+      const back = Date.now(); let t5 = '';
+      for (let i = 0; i < 80 && !/itakuápe/.test(t5); i++) { await p.waitForTimeout(150); t5 = await text(p); }
+      const soon = Date.now() - back, f5 = await on();
       await p.evaluate(() => { window.__title = document.querySelector('#frame h1'); });
       await tap(/karumbe|la tortuga/);
       const kept = await p.evaluate(() => window.__title === document.querySelector('#frame h1') && window.__title.isConnected);
-      check('…the line back, the game comes in its place, the focus on its title, and stays the same while it is played', /itakuápe/.test(t5) && /^H1 Mávapa/.test(f5) && kept, `${t5.slice(0, 60)} | focus: ${f5} | same: ${kept}`);
+      check('…the line back, the game comes in its place at once, the focus on its title, and stays the same while it is played', /itakuápe/.test(t5) && soon < 6000 && /^H1 Mávapa/.test(f5) && kept, `after ${soon} ms: ${t5.slice(0, 60)} | focus: ${f5} | same: ${kept}`);
       await copied(p);
       await forget(p);
       await p.close();
@@ -4502,12 +4505,15 @@ const copiesOf = (p) => p.evaluate(async () => {
 
   // 86. the first screens first: the first screen shows while the boards of the games are still on their way (held back
   //     here, as on a slow line), a few of them asked for. The voice of the grade, which would hold them up, is asked
-  //     for after the last of them. A game opened before its board says «Ya viene…» in its place, with the focus on that title, and its
-  //     board goes ahead of the others; where it takes long there is a way back, and the phone's own Back leads there
-  //     too. Once it comes it opens there by itself, the focus on its title, drawn as large as a small phone's window
-  //     lets it; and a finger that went on tapping meanwhile chooses nothing on it. A night still opens on the words from before, also for a child who is quicker than their board. And a
-  //     record set aside before those boards have come («Abrir sin lo jugado») stays aside when the same app opens
-  //     again
+  //     for after the last of them. A game opened before its board says «Ya viene…» in its place (nothing the eye can
+  //     see in the first half second), with the focus on that title, and its board goes ahead of the others; where it
+  //     takes long there is a way back, and the phone's own Back leads there too. Once it comes it opens there by
+  //     itself, the focus on its title, drawn as large as a small phone's window lets it; and a finger that went on
+  //     tapping meanwhile chooses nothing on it. A tale waits for the board of its scenes. What stands in the place of
+  //     a board that does not come can be read on every screen, on the paper of the tales as on the night, and gives
+  //     way to the screen once the phone is back online. A night still opens on the words from before, also for a child
+  //     who is quicker than their board. The version mark is that of the files the app started with; so a record set
+  //     aside before those boards have come («Abrir sin lo jugado») stays aside when the same app opens again
   if (want(86)) {
     /* a page whose requests for those boards wait until go() */
     const holding = async (ctx) => {
@@ -4531,12 +4537,17 @@ const copiesOf = (p) => p.evaluate(async () => {
       await store(3); asked.length = 0;
       await p.reload(); await until(/^1\.º grado/); await p.waitForTimeout(500);
       const before = asked.slice();
+      /* (how much of the message can be seen the moment it is on the page) */
+      await p.evaluate(() => {
+        const at = document.getElementById('frame'), seen = () => { let o = 1; for (let e = document.querySelector('#frame h1'); e && e !== at; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
+        new MutationObserver((l, self) => { if (/^Ya viene/.test((document.querySelector('#frame h1') || {}).textContent)) { window.__atFirst = seen(); self.disconnect(); } }).observe(at, { childList: true, subtree: true });
+      });
       await p.getByRole('link', { name: /¡Vamos!/ }).first().click(); await p.waitForTimeout(200);
       const t1 = await screenText(p), f1 = await focusedText(p);
       await p.waitForTimeout(1300);
-      const shown = await p.evaluate(() => { const h = document.querySelector('#frame h1'); let o = 1; for (let e = h; e && e.id !== 'frame'; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; });
-      check('a tap that reaches a game before its board: «Ya viene…» in its place, the focus on it, and the board asked for ahead of the others', /^Ya viene…$/.test(t1) && f1 === 'H1 Ya viene…' && shown === 1 && !before.includes('Check') && asked.includes('Check'),
-        `«${t1}», focus: ${f1}, seen after a moment: ${shown}; asked for before it: ${before.join(', ')}, then ${asked.slice(before.length).join(', ')}`);
+      const shown = await p.evaluate(() => { const h = document.querySelector('#frame h1'); let o = 1; for (let e = h; e && e.id !== 'frame'; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; }), atFirst = await p.evaluate(() => window.__atFirst);
+      check('a tap that reaches a game before its board: «Ya viene…» in its place, not seen at first, the focus on it, and the board asked for ahead of the others', /^Ya viene…$/.test(t1) && f1 === 'H1 Ya viene…' && atFirst === 0 && shown === 1 && !before.includes('Check') && asked.includes('Check'),
+        `«${t1}», focus: ${f1}, seen at first: ${atFirst}, after a moment: ${shown}; asked for before it: ${before.join(', ')}, then ${asked.slice(before.length).join(', ')}`);
       const early = await p.getByRole('button', { name: /^Volver$/ }).count();
       await p.waitForTimeout(6000);
       await clickName(p, 'button', /^Volver$/);
@@ -4573,6 +4584,68 @@ const copiesOf = (p) => p.evaluate(async () => {
       go();
       const t1 = await until(/Nemandu/), f1 = await focusedText(p);
       check('a night opens on the words from before, also with a tap that comes before their board', /Te acordás/.test(says) && /^Ya viene…$/.test(t) && /Nemandu'ápa/.test(t1) && /^H1 Nemandu/.test(f1), `the button: ${says.replace(/\s+/g, ' ')} | ${t} | ${t1.slice(0, 40)} | ${f1}`);
+      await ctx.close();
+    }
+    {
+      /* the message in the place of every one of those screens, whose boards do not come */
+      const ctx = await b.newContext(routed), p = await ctx.newPage(), inks = [];
+      await p.goto(SITE); await p.waitForSelector('text=Epáy');
+      await p.evaluate(() => { const C = window.tpCourse; C.store(Object.assign(C.sample('g3', 'L2', 5), { started: true })); });
+      await p.route(GAMES, (r) => r.abort());
+      await p.reload(); await p.waitForSelector('text=UNIDAD');
+      const open = async (name) => { await p.evaluate(`void ${APP}.setState({ screen: '${name}' })`); await p.waitForFunction(() => /^(Ya viene|Esta pantalla)/.test((document.querySelector('#frame h1') || {}).textContent)); await p.waitForTimeout(100); };
+      for (const name of GAME_NAMES.filter((n) => n !== 'Scene')) {
+        await open(name);
+        /* the contrast between the title and what is under it, or the least of them where that goes from one colour to
+           another */
+        inks.push([name, await p.evaluate(() => {
+          const light = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const title = document.querySelector('#frame h1'), at = title.getBoundingClientRect(), ink = light(getComputedStyle(title).color);
+          for (const e of document.elementsFromPoint(at.left + at.width / 2, at.top + at.height / 2)) {
+            const s = getComputedStyle(e), under = s.backgroundImage !== 'none' ? s.backgroundImage.match(/rgba?\([^)]*\)/g) || [] : /, 0\)$/.test(s.backgroundColor) ? [] : [s.backgroundColor];
+            if (under.length) return Math.min(...under.map(light).map((x) => (Math.max(ink, x) + 0.05) / (Math.min(ink, x) + 0.05)));
+          }
+          return 0;
+        })]);
+      }
+      check('the message in the place of a screen whose board has not come can be read on every one of them', inks.length === GAME_NAMES.length - 1 && inks.every(([, ratio]) => ratio >= 4.5), inks.map(([name, ratio]) => name + ' ' + ratio.toFixed(1)).join(', '));
+      /* …and the screen comes by itself, whoever asked for its board */
+      await open('Sky'); await p.waitForFunction(() => /^Esta pantalla/.test(document.querySelector('#frame h1').textContent));
+      const t = await screenText(p);
+      await p.unroute(GAMES); await p.waitForTimeout(500);
+      const still = await screenText(p), since = Date.now();
+      await p.evaluate(() => window.dispatchEvent(new Event('online')));
+      let sky = '';
+      for (let i = 0; i < 60 && !/^El cielo/.test(sky); i++) { await p.waitForTimeout(100); sky = await p.evaluate(() => (document.querySelector('#frame h1') || {}).textContent); }
+      const soon = Date.now() - since;
+      check('…and once the phone is back online the screen comes in its place, with no tap', /todavía no llegó/.test(t) && /todavía no llegó/.test(still) && /^El cielo/.test(sky) && soon < 3000, `${t.slice(0, 40)} → ${sky} after ${soon} ms`);
+      await ctx.close();
+    }
+    {
+      /* a tale, whose scenes are a board of their own */
+      const ctx = await b.newContext(routed), p = await ctx.newPage(); let go; const held = new Promise((ok) => { go = ok; });
+      await p.goto(SITE); await p.waitForSelector('text=Epáy');
+      await p.evaluate(() => { const C = window.tpCourse; C.store(Object.assign(C.sample('g3', 'L2', 5), { started: true })); });
+      await p.route('**/project/Scene.dc.html*', async (r) => { await held; r.continue().catch(() => {}); });
+      await p.reload(); await p.waitForSelector('text=UNIDAD');
+      await clickName(p, 'link', /¡Vamos!/); await clickName(p, 'link', /^Mombe'u/);
+      await p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => /Story\.dc\.html/.test(r.name) && r.responseEnd)); await p.waitForTimeout(1000);
+      const t = await screenText(p), few = await p.evaluate(() => document.querySelectorAll('#frame svg').length);
+      go(); await p.waitForFunction(() => !/^Ya viene/.test((document.querySelector('#frame h1') || {}).textContent), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(500);
+      const t1 = await screenText(p), more = await p.evaluate(() => document.querySelectorAll('#frame svg').length);
+      check('a tale is not told while the board of its scenes is on its way', /^Ya viene…$/.test(t) && !/Ya viene|Esta pantalla/.test(t1) && more > few, `${t}, ${few} drawings | then ${t1.slice(0, 60)}, ${more} drawings`);
+      await ctx.close();
+    }
+    {
+      /* the version mark on a page with no list of the files, where it is made from their texts */
+      const ctx = await b.newContext(routed), { p, go, until } = await holding(ctx), own = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), bare = own.replace(/window\.__tpFiles = \{[^}]*\};/, 'window.__tpFiles = {};');
+      await p.route(SITE, (r) => r.fulfill({ contentType: 'text/html', body: bare }));
+      await p.goto(SITE); await until(/Epáy/);
+      const mark = await p.evaluate(() => window.DC.build()), n = await came(p);
+      go();
+      await p.waitForFunction((names) => names.every((x) => !window.__tpSite.coming(x)), GAME_NAMES, { timeout: 30000 }).catch(() => {});
+      const mark2 = await p.evaluate(() => window.DC.build()), n2 = await came(p);
+      check('the version mark is that of what the app started with, also on a page with no list of its files: the boards that come later leave it as it is', bare !== own && !!mark && mark === mark2 && n < n2 && n2 >= 28, `${n} boards there, version ${mark}; ${n2}, version ${mark2}`);
       await ctx.close();
     }
     {
@@ -4623,11 +4696,11 @@ const copiesOf = (p) => p.evaluate(async () => {
   // 89. who goes first. On a first visit the voice of the grade, by far the largest file, waits for the boards of the
   //     games and for the site's worker: on most lines whatever is asked for after it comes after it, and a connection
   //     that broke meanwhile would leave nothing on the phone. (It does not wait for ever: a board that hangs holds it
-  //     up for half a minute.) A worker whose file the line dropped is asked for again, some seconds later and as soon as the
-  //     phone is back online, and that visit too leaves the whole app on the phone. After a deploy that changed the
-  //     games, a phone that has the voice does not wait for them to be heard. And the boards of the games, which a phone
-  //     that has them all gets at once, are read when nobody has touched the screen for a moment; the one whose screen
-  //     is opened, at once
+  //     up for half a minute.) A worker whose file the line dropped is asked for again, some seconds later and as soon
+  //     as the phone is back online, and that visit too leaves the whole app on the phone. After a deploy that changed
+  //     the games, a phone that has the voice does not wait for them to be heard. And the boards of the games, which a
+  //     phone that has them all gets at once, are read once the first screen has been painted, when nobody has touched
+  //     it for a moment; the one whose screen is opened, at once
   if (want(89)) {
     /* what a child who has played so many nights keeps */
     const nights = await (async () => {
@@ -4690,7 +4763,7 @@ const copiesOf = (p) => p.evaluate(async () => {
     {
       /* a finger that never rests, from the first moment on; when each board of the games has been read (it no longer
          counts as on its way) */
-      const ctx = await played(3, routed), p = await ctx.newPage(), names = Object.keys(LIST.listed(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'))).filter((f) => GAMES.test('/' + f)).map((f) => f.slice(8, -8));
+      const ctx = await played(3, routed), p = await ctx.newPage(), names = GAME_NAMES;
       await p.addInitScript((names) => {
         const log = window.__log = { touches: [], read: {}, still: false };
         const finger = setInterval(() => { if (log.still) return clearInterval(finger); log.touches.push(performance.now()); window.dispatchEvent(new Event('pointerdown')); }, 100);
@@ -4710,6 +4783,22 @@ const copiesOf = (p) => p.evaluate(async () => {
       const calm = rest.every((at) => at - Math.max(...log.touches.filter((x) => x < at)) > 500 || at > texts[0] + 6000);
       check('the boards of the games come all the same while a finger goes on tapping, and are read once it rests; the one whose screen it opens, at once', names.length >= 19 && texts[1] === 0 && /Mbyja guasu/i.test(t) && log.read.Check < Math.min(...rest) && calm && rest.length === names.length - 1,
         `all there ${Math.round(texts[0])} ms after the page began, ${texts[1]} read; the big star's at ${Math.round(log.read.Check)}, the finger rests at ${Math.round(Math.max(...log.touches))}, the others from ${Math.round(Math.min(...rest))} to ${Math.round(Math.max(...rest))}`);
+      await ctx.close();
+    }
+    {
+      /* a page that is never painted, as a hidden one: the first of them is read a second after the path is there */
+      const ctx = await played(3, routed), p = await ctx.newPage();
+      await p.addInitScript((names) => {
+        window.requestAnimationFrame = () => 0;
+        const log = window.__log = { path: 0, read: {} };
+        new MutationObserver((l, self) => { if (document.querySelector('#frame h1')) { log.path = performance.now(); self.disconnect(); } }).observe(document, { childList: true, subtree: true });
+        setInterval(() => { const s = window.__tpSite; if (s && s.coming) names.forEach((n) => { if (!log.read[n] && !s.coming(n)) log.read[n] = performance.now(); }); }, 20);
+      }, GAME_NAMES);
+      await p.goto(SITE); await p.waitForSelector('text=UNIDAD');
+      for (let i = 0; i < 80 && (await p.evaluate(() => Object.keys(window.__log.read).length)) < GAME_NAMES.length; i++) await p.waitForTimeout(250);
+      const log = await p.evaluate(() => window.__log), read = Object.values(log.read), came = await p.evaluate((re) => Math.min(...performance.getEntriesByType('resource').filter((r) => new RegExp(re).test(r.name)).map((r) => r.responseEnd)), GAMES.source);
+      check('the boards of the games are read only once the first screen has been painted (a hidden page paints nothing: after a second)', log.path > 0 && read.length === GAME_NAMES.length && Math.min(...read) - log.path > 900,
+        `the path there at ${Math.round(log.path)} ms, the first board's text at ${Math.round(came)}, the first one read at ${Math.round(Math.min(...read))}`);
       await ctx.close();
     }
   }

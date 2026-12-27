@@ -50,7 +50,8 @@ node tests/test-boards.js
 
 `test-boards.js` checks that the boards `index.html` asks for (`BOARDS`) are the boards `App.dc.html` imports, directly
 or through another: a board added to the app must be added there too. The start waits for the first nine alone (the app,
-its screens up to tonight's games, Mborevi'i), and none of them may show one that comes later. It checks that the order
+its screens up to tonight's games, Mborevi'i), and none of them may show one that comes later; of those, the two that
+a night opens on (its first game, and the words from before) head the list. It checks that the order
 game's cards draw the story's scenes as `Story.dc.html` does (`Order.dc.html` repeats that art, smaller): the same
 scenes, drawing, stars and Milky Way. And that `index.html`'s two descriptions (search results, a shared link) say what
 can be played as the lessons have it (each grade written in full by name, a grade written in part as «parte de» it, no

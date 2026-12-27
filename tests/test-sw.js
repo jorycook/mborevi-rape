@@ -382,7 +382,7 @@ const ALL = FILES.map(bare).sort();
     same('after a deploy the size of each file that has a copy is asked for, and no file comes', [row(r), r.heads.every((h) => h[1] === 'no-store')], [[[], [], ALLIN], true]);
     same('…once', r.after, []);
     { const note = r.note, asked = []; /* (…and is not again on any of the ten days after it, whichever of the site's servers answers) */
-      for (const server of [0, 3, 3, 1, 0, 2, 0, 3, 1, 1]) { r = await visit(P, site(2, null, { server, ago: DAY * (2 + asked.length) })); asked.push(r.heads.length + r.after.length); if (r.note !== note || (server ? r.writes > 2 : r.writes > 2)) bad('an ordinary day writes more than the start page: ' + r.writes + ', ' + r.note); }
+      for (const server of [0, 3, 3, 1, 0, 2, 0, 3, 1, 1]) { r = await visit(P, site(2, null, { server, ago: DAY * (2 + asked.length) })); asked.push(r.heads.length + r.after.length); if (r.note !== note || r.writes > 2) bad('an ordinary day writes more than the start page: ' + r.writes + ', ' + r.note); }
       same('…and on none of the days that follow, though the site\'s servers have times seconds apart for the same deploy', asked, asked.map(() => 0)); }
     r = await visit(P, site(3, NEW));
     same('a file that was changed and not the list is answered as it was, that visit', row(r), [[], [], ALLIN]);
@@ -395,7 +395,7 @@ const ALL = FILES.map(bare).sort();
     r = await visit(P, site(4, NEW), NEW);
     same('…until the list is renewed', row(r), [['the new Meet'], [], ALLIN]);
     r = await visit(P, site(5, { [A]: 'Meet once more', [B]: 'the new Pick' }), { [A]: 'Meet once more' });
-    same('after a deploy that brings a file, the others alone are looked at', row(r), [['the new Meet', 'Meet once more'].slice(1), [A], ALLIN.filter((f) => f !== A)]);
+    same('after a deploy that brings a file, the others alone are looked at', row(r), [['Meet once more'], [A], ALLIN.filter((f) => f !== A)]);
     r = await visit(P, site(5, { [A]: 'Meet once more', [B]: 'the new Pick' }), { [A]: 'Meet once more' });
     same('…and one of them that has changed is there at the next visit', row(r), [['Meet once more', 'the new Pick'], [B], []]);
     /* a look that breaks off: at the third file the line does */
