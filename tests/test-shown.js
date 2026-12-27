@@ -225,10 +225,11 @@ part('grade', () => {
 /* the grade before the path: the units whose star is lit already */
 part('ready', () => {
   C.ORDER().filter((g) => C.writtenUnits(g).now.length).forEach((g) => {
-    const all = C.sessions(g), big = all.filter((s) => s.kind === 'check' && s.ready), st = C.sample(g, 'L2', all.findIndex((s) => s.id === big[1].id) + 1);
-    st.home = g; st.checks = {}; big.slice(0, 2).forEach((s) => { st.checks[s.id] = { stars: 2 }; });
+    /* (two lit, or one, in a grade whose first unit alone is written) */
+    const all = C.sessions(g), big = all.filter((s) => s.kind === 'check' && s.ready).slice(0, 2), st = C.sample(g, 'L2', all.indexOf(big[big.length - 1]) + 1);
+    st.home = g; st.checks = {}; big.forEach((s) => { st.checks[s.id] = { stars: 2 }; });
     const lit = C.progress(C.view(st), g).lit, units = board('Ready', C.view(st)).renderVals().units;
-    check(g + ': the units lit have the star\'s own yellow', lit === 2 && units.every((u, i) => (u.dot === '#FFD34E') === i < lit), [lit, units.map((u) => u.dot)]);
+    check(g + ': the units lit have the star\'s own yellow', lit === big.length && units.every((u, i) => (u.dot === '#FFD34E') === i < lit), [lit, units.map((u) => u.dot)]);
   });
 });
 /* the path: each star has its night's number; he walks the way he looks; and the grown-ups' button opens once it has
