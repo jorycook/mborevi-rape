@@ -524,10 +524,10 @@ or the nearest star, or nothing (the belly), as the board says. Nine parts are a
 star lights by itself and the bird wakes; then four more, never one twice running, and each lights one of the four stars
 of the Southern Cross, which are faint until then. The question is heard, and written after a miss or where it cannot be
 heard, the part's word marked; another star says which part it is and lights nothing; two misses ring the right one
-alone; the right one lights its part, joins it to those lit beside it and says its word, and once the bird is awake it
-moves that part and no other. At the end the rhea's head is at the water while the legend's first line stands, five
-seconds at least where it is only written, and those four stars hold it up with the second; each is said once, and the
-card says who tells it and when the rhea can be seen.
+alone; the right one lights its part, joins it to those lit beside it, says its word and writes it beside the star, not
+on it, and once the bird is awake it moves that part and no other. At the end the rhea's head is at the water while the
+legend's first line stands, five seconds at least where it is only written, and those four stars hold it up with the
+second; each is said once, and the card says who tells it and when the rhea can be seen.
 
 ```bash
 node tests/test-why.js

@@ -184,6 +184,7 @@ const FAULTS = [
   ['the legend of the stars leaves out its first line', B('Stars'), 'this.lastLines = END ? [END.first, END]', 'this.lastLines = END ? [END]', 'test-stars.js'],
   ['the star game knows who tells its legend and does not show it', B('Stars'), '>{{ bye.credit }}<', '><', 'test-boards.js'],
   ['a tale\'s last page does not show who gathered it', B('Story'), '>{{ credit }}<', '><', 'test-boards.js'],
+  ['the word of a star just found is put on the star', B('Stars'), "up: low ? 'none' : 'translateY(-100%)'", "up: 'none'", 'test-stars.js'],
   ['the word beside a star of the rhea grows twice with larger letters', B('Stars'), 'font-size: min(20px, calc(30px / var(--letters, 1)))', 'font-size: min(20px * var(--letters, 1), 30px)', 'test-boards.js'],
   ['the rhea runs out of the race backwards', B('Scene'), "{ x: OUT, pic: 'ñandu guasu-run', flip: true }", "{ x: OUT, pic: 'ñandu guasu-run' }", 'test-pics.js'],
   ['the warm-up shows again the pictures that were right before in it', B('Pick'), 'map((o) => (got(o) && spare.shift()) || o)', 'map((o) => o)', 'test-guess.js'],

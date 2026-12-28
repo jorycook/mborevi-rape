@@ -227,6 +227,9 @@ nights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
       const have = i < 5 ? PARTS.filter((x) => row.slice(0, i + 1).indexOf(x) >= 0) : PARTS;
       if (!b.c.state.right || litOf(v) !== have.join()) bad(where, '«' + full + '» found: ' + litOf(v) + ' alight, not ' + have.join());
       if (!v.tag.on || v.tag.gn !== word || v.ask.a !== word || v.ask.es !== a.word.es || v.say.gn !== C.VOICE.good) bad(where, '«' + full + '» found, it writes «' + v.tag.gn + '», «' + v.ask.a + '» «' + v.ask.es + '»');
+      /* …beside its star, over it or under it (one alight reaches 18 px over its middle, and 15 under it) */
+      const mid = OFF[1] + AT[a.part][1] * K, edge = parseFloat(v.tag.y);
+      if (v.tag.up === 'none' ? edge < mid + 15 : v.tag.up !== 'translateY(-100%)' || edge > mid - 18) bad(where, '«' + word + '» lies over its star');
       if (on && said.join() !== W(word)) bad(where, 'found, it says ' + list(said));
       if (crossOf(v) !== Math.max(0, i - 4)) bad(where, '«' + full + '» found, the Cross has ' + crossOf(v) + ' alight, not ' + Math.max(0, i - 4));
       if (popping(v) !== a.part || v.scene.aria !== skyOf(i + 1, i > 4, Math.max(0, i - 4))) bad(where, '«' + full + '» found, the star of the ' + (popping(v) || 'nothing') + ' jumps, and a screen reader is told «' + v.scene.aria + '»');
