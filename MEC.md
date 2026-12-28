@@ -1045,10 +1045,11 @@ escuchados.», p. 56), which the grown-ups' screen asks for.
 
 **How the Guarani was checked.** Two drafts made apart, 162 strings between them, 73 of the 81 alike in both; a merge
 into 81; three checks of every string by readers who had written none (the form; the text read back with no Spanish
-beside it; whether it is said so): 243 verdicts; a settling, 5 changes and 20 suggestions turned down, each with its
-reason; a fifth reader over the whole, with no Spanish beside it; and two more over the question changed after that and
-its answers, one of them with no Spanish. The record is `docs/g3-unit5-check.json`, and `tests/test-g3-unit5.js` holds
-the app to it, string for string. The checks changed, among others:
+beside it; whether it is said so): 243 verdicts; a settling, 5 changes (the words of four strings, and one card no
+longer cut into syllables) and 20 suggestions turned down, each with its reason; a fifth reader over the whole, with no
+Spanish beside it; and two more over the question changed after that and its answers, one of them with no Spanish. The
+record is `docs/g3-unit5-check.json`, and `tests/test-g3-unit5.js` holds the app to it, string for string. The checks
+changed, among others:
 
 - the question about how the old man feels: asked of the whole legend, «contento» would be as true as «triste», for in
   the end they let him in and give him to eat. Now it says when: «Avave ndoipe'ái okẽ. Mba'éichapa oñeñandu tujami?»;

@@ -305,6 +305,11 @@ akaru?») drawn apart from the thing and the wish; and a word written the same d
 (Preescolar's «Mba'éichapa?» is 1.º grado's question picture; «Mba'éichapa nde réra?» has its own); a word that has a
 picture under its own name shows that one, and two words show one picture only where one is said in the other («juru»,
 «Che juru») or is another form of it; and a picture of its own for every game, the one tonight's list shows.
+And each scene of the tales and of the why game is what `tests/scenes.json` has: the place and the hour, who and what is
+seen in it, where, how large and what they do, what a bubble shows and a word as it is written there. So the yerba mate
+grows before the door on the page that tells of it, and nobody leaves a page unseen. After a change that is meant, `node
+tests/test-pics.js --write` takes that snapshot again, and says which scenes are new, changed or gone: look at those,
+then commit it with the change.
 
 ```bash
 node tests/test-texts.js
@@ -992,7 +997,7 @@ or reads and from the lesson, never from the board, and `tests/records.js` holds
 taken the clip of since (`marks.py`, further on); `tests/test-records.js` tries it on small trees of its own, with a
 mark applied, taken back or left half applied. `tests/settled.js` holds a unit to the record of how its Guarani was
 settled, for test-g3-unit2.js and the tests of the units after it. `tests/snapshot.js` takes the snapshots of
-test-lessons.js and test-sky.js and tells what is no longer as they have it.
+test-lessons.js, test-sky.js and test-pics.js and tells what is no longer as they have it.
 
 ```bash
 node tests/faults.js --site

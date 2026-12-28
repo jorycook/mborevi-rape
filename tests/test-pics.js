@@ -8,7 +8,10 @@
    the question picture, as in 1.º grado, and «Mba'éichapa nde réra?» has its own). A word that has a picture of its
    name shows that one; and two words show one picture only where one is the other in a phrase, or in another form (each
    pair of those is written below): a child would learn the wrong name of a thing. And every game has a picture of its
-   own (g:…), which tonight's list shows beside its title, and no word has one of those. Fails (exit code 1) on any. */
+   own (g:…), which tonight's list shows beside its title, and no word has one of those. Fails (exit code 1) on any.
+   What each scene shows is what tests/scenes.json has. After a change that is meant, node tests/test-pics.js --write
+   takes that snapshot again, and says what is new, changed or gone: look at those scenes, then commit it with the change.
+   Usage: node tests/test-pics.js [--write] */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
 global.DCLogic = class { constructor() { this.props = {}; this.state = {}; } };
@@ -76,13 +79,24 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
       problems.push(k + ' is drawn by the scenes alone: it belongs with them (STAGE in tools/art/pics.js), for the first screen waits for every picture here');
     }
   });
-  /* each scene, drawn: nobody in it is an empty box */
+  /* each scene, drawn: nobody in it is an empty box; and who and what is seen in it, where, how large and what they do,
+     what a bubble says and a word as it is written there are what the snapshot has. Nothing else would tell that
+     nobody opens the door, or that no yerba mate grows before it, on the page that tells of it */
+  const shown = {}, at = (x) => (/translate\(([^)]*)\)/.exec(x) || [])[1];
+  const inside = (k) => { const x = parseFloat(at(k.at)); return !!k.o && x < 352 && x + parseFloat(k.w) > 0; };
   Object.keys(STORIES).forEach((show) => {
     const board = new Component(); board.props = { show };
     const v = board.renderVals(), sc = STORIES[show];
     (sc.cast || []).forEach((k, i) => { if (!v.cast[i].a.has) problems.push('the scene ' + show + ': no picture ' + k.pic); });
     if (sc.says && sc.says.pic && !v.says.p.has) problems.push('the scene ' + show + ': no picture ' + sc.says.pic + ' in its bubble');
+    shown[show] = [[sc.at, sc.when, sc.open && 'open', sc.other && 'the other door', v.glow.on && 'glows at ' + v.glow.x + ' ' + v.glow.y].filter(Boolean).join(', ')]
+      .concat(v.cast.map((k, i) => (inside(k) ? [sc.cast[i].pic, at(k.at), k.w, k.face !== 'none' && 'turned', sc.cast[i].act].filter(Boolean).join(' ') : '')).filter(Boolean),
+        v.tapir.on && inside({ at: v.tapir.at, w: v.tapir.size, o: 1 }) ? "Mborevi'i " + [v.tapir.pose, at(v.tapir.at), v.tapir.size].join(' ') : [],
+        v.says.on ? 'says ' + (sc.says.pic || v.says.sign) + ' ' + v.says.x + ' ' + v.says.y : [],
+        v.word.on ? 'the word ' + v.word.rows.map((r) => r.parts.map((p) => p.t + (p.bg === 'none' ? '' : '*')).join('|')).join(' / ') : [],
+        (sc.prints || []).length ? sc.prints.length + ' prints' : []);
   });
+  require('./snapshot.js').keep('tests/scenes.json', shown, problems);
 }
 
 /* asking leave (2.º grado unit 3, night 2) has its own picture: neither the thing's (y, the water) nor the wish's

@@ -1963,12 +1963,12 @@
     return null;
   };
   /* A question about a line of a night (C.asksOf: a text's lines, a thing's use, a recipe's step, a moment of the day,
-     a tale's page, what somebody does and why: the line it asks about, the question, gn and es, the word that answers it and the words to choose among): the line heard or read,
-     then the question, and the answer's picture among two of the others not already in the attempt (exclude), never two
-     that look alike. line: which line it asks about (the ask whose line it is; when none is given, a text's first, and
-     of the others one by the seed). By ear (oral) only a line that has a clip. night: the night (a session, or its
-     data). null when it cannot be asked: no such ask, a line by ear with no clip, the answer's picture already shown,
-     fewer than two others left.
+     a tale's page, what somebody does and why: the line it asks about, the question, gn and es, the word that answers
+     it and the words to choose among): the line heard or read, then the question, and the answer's picture among two of
+     the others not already in the attempt (exclude), never two that look alike. line: which line it asks about (the ask
+     whose line it is; when none is given, a text's first, and of the others one by the seed). By ear (oral) only a line
+     that has a clip. night: the night (a session, or its data). null when it cannot be asked: no such ask, a line by
+     ear with no clip, the answer's picture already shown, fewer than two others left.
      { ...the right word, kind: 'line', night, text, line: { key, gn, es, ask: { gn, es, key }, right, foils, said }, shows } */
   C.lineQuestion = function (night, line, oral, seed, exclude) {
     var from = asksOf(night);

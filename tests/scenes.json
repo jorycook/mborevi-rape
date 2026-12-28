@@ -1,0 +1,380 @@
+{
+ "race:1": [
+  "ñu, pyhareve",
+  "ñandu guasu 170px, 135.2px 132px turned",
+  "karumbe 70px, 189.9px 84px walk"
+ ],
+ "race:2": [
+  "ñu, pyhareve",
+  "ñandu guasu-run 156px, 135.2px 132px run",
+  "karumbe 40px, 189.9px 84px",
+  "says ! 252px 65px"
+ ],
+ "race:3": [
+  "ñu, pyhareve",
+  "og̃uahẽ 306px, 142.8px 40px",
+  "ñandu guasu 182px, 135.2px 132px turned",
+  "karumbe 56px, 178.7px 96px nod",
+  "says ! 118px 133px"
+ ],
+ "race:4": [
+  "ñu, pyhareve",
+  "og̃uahẽ 306px, 142.8px 40px",
+  "karumbe 19px, 178.6px 66px",
+  "karumbe 103px, 174.6px 66px",
+  "karumbe 189px, 170.6px 66px",
+  "karumbe 273px, 166.6px 66px"
+ ],
+ "race:5": [
+  "ñu, pyhareve",
+  "og̃uahẽ 306px, 142.8px 40px",
+  "ñandu guasu-run 57px, 129.9px 142px run",
+  "karumbe 273px, 166.6px 66px",
+  "says ? 180px 65px"
+ ],
+ "race:6": [
+  "ñu, pyhareve",
+  "og̃uahẽ 306px, 142.8px 40px",
+  "ñandu guasu 9px, 142.8px 126px",
+  "karumbe 220px, 168.7px 96px turned nod",
+  "says ! 212px 115px"
+ ],
+ "race:7": [
+  "ñu, pyhareve",
+  "og̃uahẽ 236px, 145.8px 112px",
+  "ñandu guasu-tired 6px, 153.3px 104px",
+  "karumbe 144px, 175px 100px hop"
+ ],
+ "cave:1": [
+  "itakua, pyhareve",
+  "jaguarete-hasy 205px, 158.3px 118px nod",
+  "says … 180px 99px"
+ ],
+ "cave:2": [
+  "itakua, pyhareve",
+  "jaguarete-hasy~eye 210px, 167.6px 108px",
+  "tatu 3px, 228px 70px nod",
+  "kururu 72px, 242.8px 52px hop",
+  "guasu-walk 114px, 191px 100px walk"
+ ],
+ "cave:3": [
+  "itakua, ka'aru",
+  "jaguarete-hasy 210px, 167.6px 108px",
+  "ka'i-walk 29px, 178px 114px walk",
+  "3 prints"
+ ],
+ "cave:4": [
+  "itakua, ka'aru",
+  "ka'i-look 1px, 178px 114px",
+  "5 prints"
+ ],
+ "cave:5": [
+  "itakua:near, ka'aru",
+  "8 prints"
+ ],
+ "cave:6": [
+  "itakua, ka'aru",
+  "jaguarete-hasy~eye 210px, 167.6px 108px nod",
+  "ka'i-look 1px, 178px 114px",
+  "says ! 180px 99px",
+  "5 prints"
+ ],
+ "cave:7": [
+  "itakua, ka'aru",
+  "jaguarete-oops 216px, 181.4px 96px",
+  "ka'i-run 2px, 172.4px 120px turned run",
+  "says ! 58px 109px",
+  "5 prints"
+ ],
+ "guest:1": [
+  "ñu, ka'aru",
+  "tujami 43px, 128.5px 150px walk"
+ ],
+ "guest:2": [
+  "ñu, ka'aru",
+  "tujami-ikane'õ 88px, 122.9px 156px nod",
+  "says óga 222px 97px"
+ ],
+ "guest:3": [
+  "korapy, ka'aru, the other door",
+  "tranquera 138px, 185.3px 104px",
+  "tujami-ojepopete 7px, 142.2px 146px walk"
+ ],
+ "guest:4": [
+  "korapy, pyhare, open",
+  "tujami~2 -9px, 144.2px 146px",
+  "karai-eike 116px, 151.5px 136px turned",
+  "says apyka 108px 79px"
+ ],
+ "guest:5": [
+  "koty, pyhare",
+  "tupa 244px, 116.7px 124px turned",
+  "tujami-okaru -10px, 142.6px 152px nod",
+  "karai 173px, 159.4px 134px turned",
+  "itajýra-ome'ẽ 109px, 187.4px 106px",
+  "tujami-akãnguaha 116px, 111px 100px"
+ ],
+ "guest:6": [
+  "korapy, pyhareve, open",
+  "tujami-oho 16px, 144.8px 68px walk",
+  "karai 246px, 155.2px 132px turned",
+  "itajýra-ovy'a 92px, 183.6px 108px turned hop",
+  "ka'a-heñói 180px, 197px 100px"
+ ],
+ "guest:7": [
+  "korapy, pyhareve, open, glows at -44px 54px",
+  "tujami-ome'ẽ 2px, 105.8px 112px",
+  "karai-ka'ay 246px, 155.2px 132px turned",
+  "itajýra-ovy'a 92px, 183.6px 108px",
+  "ka'a 170px, 174.7px 124px"
+ ],
+ "moon:1": [
+  "yvága, pyhare",
+  "jasy -15px, 63px 214px nod",
+  "mbyja 143px, 208.1px 58px",
+  "mbyja 208px, 228.7px 48px",
+  "mbyja 265px, 204.7px 62px",
+  "mbyja 170px, 103.6px 40px",
+  "mbyja 278px, 74.2px 44px"
+ ],
+ "moon:2": [
+  "yvága, pyhare",
+  "jasy -15px, 63px 214px",
+  "mbyja-omimbi 118px, 128.4px 92px nod",
+  "mbyja-omimbi 181px, 57.7px 82px nod",
+  "mbyja-omimbi 219px, 148.9px 98px nod",
+  "mbyja-omimbi 117px, 30.6px 66px nod",
+  "mbyja-omimbi 268px, 54.2px 88px nod"
+ ],
+ "moon:3": [
+  "yvága, pyhare",
+  "jasy 37px, 51.8px 226px nod",
+  "mbyja 154px, 160.1px 72px",
+  "mbyja 33px, 179.2px 66px",
+  "mbyja 219px, 208.7px 62px",
+  "mbyja 5px, 232.4px 46px",
+  "mbyja 280px, 223.3px 52px",
+  "korasõ 189px, 118.4px 34px nod",
+  "korasõ 54px, 140.2px 32px nod",
+  "korasõ 237px, 172.1px 30px nod",
+  "korasõ 12px, 203.7px 24px nod",
+  "korasõ 287px, 189.8px 26px nod"
+ ],
+ "moon:4": [
+  "yvága, pyhare",
+  "jasy 191px, 70.4px 206px",
+  "mbyja 10px, 195.5px 68px hop",
+  "mbyja 75px, 220.1px 58px hop",
+  "mbyja 129px, 199.2px 66px hop",
+  "mbyja 190px, 225.3px 52px hop",
+  "mbyja 174px, 60.2px 44px hop",
+  "korasõ 220px, 122.2px 32px nod",
+  "the word jasy memby / memby jasy"
+ ],
+ "moon:5": [
+  "yvága, pyhare",
+  "jasy-ohendu 191px, 70.4px 206px",
+  "mbyja 138px, 203.5px 68px hop",
+  "mbyja 186px, 173.8px 56px hop",
+  "mbyja 29px, 205.2px 66px hop",
+  "mbyja 91px, 193.6px 54px hop",
+  "mbyja 242px, 39.6px 40px hop",
+  "pya'e 2px, 87.1px 44px",
+  "pya'e 15px, 126.4px 34px",
+  "the word me|mby*| *|ja*|sy / me|mby*| *|ja*|sy"
+ ],
+ "moon:6": [
+  "yvága, pyhare",
+  "jasy-ohendu 191px, 70.4px 206px",
+  "mbyja 72px, 180px 100px hop",
+  "mbyja 178px, 212.4px 60px hop",
+  "mbyja 14px, 210.4px 60px hop",
+  "mbyja 183px, 166.4px 46px hop",
+  "mbyja 19px, 119.9px 42px hop",
+  "the word mby*|ja*"
+ ],
+ "moon:7": [
+  "yvága, pyhare",
+  "jasy-ovy'a 88px, 48.5px 236px nod",
+  "mbyja 210px, 202.1px 72px nod",
+  "mbyja 88px, 199px 64px nod",
+  "mbyja 267px, 194.7px 62px nod",
+  "mbyja 36px, 223.3px 52px nod",
+  "mbyja 6px, 203.6px 40px nod",
+  "korasõ 279px, 92.9px 42px nod",
+  "the word che memby!"
+ ],
+ "fire:1": [
+  "korapy, pyhare, open, the other door",
+  "jarýi-oguapy 197px, 135.1px 158px nod",
+  "tata 150px, 206.2px 88px nod",
+  "mitã-ohendu -8px, 187.3px 104px",
+  "Mborevi'i listen 52px, 196.5px 116",
+  "says tujami 164px 85px"
+ ],
+ "fire:2": [
+  "korapy, pyhare, open, the other door",
+  "jarýi-oguapy 197px, 135.1px 158px nod",
+  "tata 150px, 206.2px 88px nod",
+  "mitã-ohendu -8px, 187.3px 104px",
+  "Mborevi'i listen 52px, 196.5px 116",
+  "says jasy 164px 85px"
+ ],
+ "home:0": [
+  "koty, pyhare",
+  "tupa 96px, 69.1px 244px turned"
+ ],
+ "home:1": [
+  "koty, pyhare",
+  "tupa 96px, 69.1px 244px turned",
+  "Mborevi'i walk -4px, 191px 132"
+ ],
+ "home:2": [
+  "koty, pyhare",
+  "tupa 96px, 69.1px 244px turned",
+  "Mborevi'i stand 141px, 98px 150"
+ ],
+ "home:3": [
+  "koty, pyhare",
+  "tupa 96px, 69.1px 244px turned",
+  "Mborevi'i sleep 141px, 98px 150"
+ ],
+ "home:4": [
+  "koty, pyhare",
+  "tupa 96px, 69.1px 244px turned",
+  "Mborevi'i rest 141px, 98px 150"
+ ],
+ "hide:1": [
+  "korapy, pyhareve",
+  "anguja 64px, 161px 128px",
+  "says ? 148px 117px"
+ ],
+ "hide:2": [
+  "korapy, pyhareve",
+  "anguja-okañy 183px, 163.7px 138px"
+ ],
+ "hide:3": [
+  "korapy, pyhareve",
+  "mbarakaja-oguata 21px, 132.5px 150px turned walk",
+  "anguja-okañy 183px, 163.7px 138px"
+ ],
+ "corn:1": [
+  "korapy, pyhareve",
+  "anguja 64px, 161px 128px",
+  "says ? 148px 117px"
+ ],
+ "corn:2": [
+  "korapy, pyhareve",
+  "anguja 64px, 161px 128px nod",
+  "avati-pehẽ 151px, 185.2px 74px nod"
+ ],
+ "corn:3": [
+  "korapy, pyhareve",
+  "avati-pehẽ 215px, 219.5px 78px turned",
+  "anguja 64px, 161px 128px nod",
+  "avati-pehẽ 151px, 185.2px 74px nod"
+ ],
+ "nap:1": [
+  "korapy, pyhareve",
+  "anguja 64px, 161px 128px",
+  "says ? 148px 117px"
+ ],
+ "nap:2": [
+  "korapy, pyhareve",
+  "anguja-oke 53px, 148.2px 146px turned nod"
+ ],
+ "nap:3": [
+  "korapy, pyhareve",
+  "jepe'a 206px, 178.7px 124px",
+  "anguja-oke 53px, 148.2px 146px turned nod"
+ ],
+ "stay:1": [
+  "itakua, pyhareve",
+  "ka'i-walk 23px, 161.1px 130px",
+  "says ? 116px 117px"
+ ],
+ "stay:2": [
+  "itakua, pyhareve",
+  "ka'i-look 13px, 161.1px 130px"
+ ],
+ "stay:3": [
+  "itakua, pyhareve",
+  "jaguarete-oguata 196px, 141.2px 132px turned walk",
+  "ka'i-look -3px, 161.1px 130px",
+  "5 prints"
+ ],
+ "fruit:1": [
+  "itakua, pyhareve",
+  "ka'i-walk 23px, 161.1px 130px",
+  "says ? 116px 117px"
+ ],
+ "fruit:2": [
+  "itakua, pyhareve",
+  "ka'i-look 23px, 161.1px 130px nod",
+  "pakova 89px, 185.8px 54px turned nod"
+ ],
+ "fruit:3": [
+  "itakua, pyhareve",
+  "pakova-pire 140px, 221.3px 76px",
+  "ka'i-look 23px, 161.1px 130px nod",
+  "pakova 89px, 185.8px 54px turned nod"
+ ],
+ "perch:1": [
+  "itakua, pyhareve",
+  "ka'i-walk 23px, 161.1px 130px",
+  "says ? 116px 117px"
+ ],
+ "perch:2": [
+  "itakua, pyhareve",
+  "ka'i-oguapy 18px, 151.8px 140px nod"
+ ],
+ "perch:3": [
+  "itakua, pyhareve",
+  "pelota 157px, 227.9px 66px",
+  "ka'i-oguapy 18px, 151.8px 140px nod"
+ ],
+ "flee:1": [
+  "ñu, pyhareve",
+  "ñandu guasu 98px, 126.9px 156px",
+  "says ? 254px 117px"
+ ],
+ "flee:2": [
+  "ñu, pyhareve",
+  "ñandu guasu-okyhyje 132px, 119.2px 160px run"
+ ],
+ "flee:3": [
+  "ñu, pyhareve",
+  "jaguarete-oguata 2px, 124.9px 156px walk",
+  "ñandu guasu-okyhyje 186px, 119.2px 160px run"
+ ],
+ "bloom:1": [
+  "ñu, pyhareve",
+  "ñandu guasu 98px, 126.9px 156px",
+  "says ? 254px 117px"
+ ],
+ "bloom:2": [
+  "ñu, pyhareve",
+  "ñandu guasu-ho'u 93px, 123.6px 166px nod",
+  "yvoty-ñu 230px, 223.8px 76px"
+ ],
+ "bloom:3": [
+  "ñu, pyhareve",
+  "yvoty-rakã 14px, 186.1px 116px",
+  "ñandu guasu-ho'u 93px, 123.6px 166px nod",
+  "yvoty-ñu 230px, 223.8px 76px"
+ ],
+ "rest:1": [
+  "ñu, pyhareve",
+  "ñandu guasu 98px, 126.9px 156px",
+  "says ? 254px 117px"
+ ],
+ "rest:2": [
+  "ñu, pyhareve",
+  "ñandu guasu-opytu'u 128px, 124px 172px"
+ ],
+ "rest:3": [
+  "ñu, pyhareve",
+  "ñandu guasu-opytu'u 128px, 124px 172px",
+  "8 prints"
+ ]
+}

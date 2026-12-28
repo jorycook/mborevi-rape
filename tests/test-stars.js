@@ -255,7 +255,7 @@ nights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
     if (v.scene.aria !== skyOf(6, true, 4)) bad(where, 'at the end a screen reader is told «' + v.scene.aria + '»');
     if (!v.well || v.bye.on || v.bird.hold !== 'none' || v.praise.indexOf('Iporãite! ') !== 0 || v.announce !== v.doneLine) bad(where, 'as it ends, it says «' + v.bye.gn + '» already, or a screen reader is told «' + v.praise + '|' + v.announce + '»');
     said = []; run(1500); v = b.draw();
-    const down = (x) => /^rotate\(1\d\ddeg\)$/.test(x.bird.dip) && /^scaleY/.test(x.water.low), up = (x) => x.bird.dip === 'none' && x.water.low === 'none';
+    const down = (x) => /^rotate\(1\d\ddeg\)$/.test(x.bird.dip) && x.water.h > 0 && /^scaleY/.test(x.water.low), up = (x) => x.bird.dip === 'none' && x.water.low === 'none';
     if (!down(v) || v.bird.hold !== 'none') bad(where, 'the rhea does not bend to the water: ' + v.bird.dip + ', ' + v.bird.hold);
     if (v.bye.on) bad(where, 'the legend is told before the rhea has bent down');
     /* the first line as long as its beak is in the water, the second as the Cross pulls its head up */
